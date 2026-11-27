@@ -175,6 +175,7 @@ import registerSystemMediaIpc from './ipc/systemMedia';
 import registerMemberServices from './memberServices';
 import { applyLaunchSwitches, isDebug } from './launchSwitches';
 import claimTheOnlyCopy from './onlyCopy';
+import { isBesideCopy } from './besideCopy';
 import { registerAppLinks } from './appLinks';
 import { registerPresetLinks } from './presetLinks';
 import { chooseLaunchEngine, registerEngineServices } from './engineServices';
@@ -1175,7 +1176,11 @@ const onAppReady = async () => {
   // which is how a FluidEQ ended from Task Manager stops shaping the audio.
   // See `engineOwnerPipe.ts`. Never rejects.
   await startEngineAnalysisPipe(getMainWindow);
-  await startEngineOwnerPipe();
+  // Not from a copy run beside the one in use: that one holds the pipe, and
+  // with it gone the engine must not take this copy for it (`besideCopy.ts`).
+  if (!isBesideCopy()) {
+    await startEngineOwnerPipe();
+  }
   try {
     await createMainWindow();
     // AFTER THE WINDOW, NOT BEFORE IT.

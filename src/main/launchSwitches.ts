@@ -18,6 +18,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import { app } from 'electron';
+import { BESIDE_DEVTOOLS_PORT, isBesideCopy } from './besideCopy';
 
 /** The development build, or the one production build with source maps. */
 export const isDebug =
@@ -100,7 +101,10 @@ export const applyLaunchSwitches = () => {
    * the browser, not merely a diagnostic.
    */
   if (process.env.NODE_ENV === 'development') {
-    app.commandLine.appendSwitch('remote-debugging-port', '9222');
+    app.commandLine.appendSwitch(
+      'remote-debugging-port',
+      isBesideCopy() ? BESIDE_DEVTOOLS_PORT : '9222',
+    );
     app.commandLine.appendSwitch('remote-debugging-address', '127.0.0.1');
   }
 

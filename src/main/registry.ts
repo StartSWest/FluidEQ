@@ -21,6 +21,7 @@ import fs from 'fs';
 import { app } from 'electron';
 import { promisified as regedit, setExternalVBSLocation } from 'regedit';
 import { TAudioEngine } from '../common/audioEngine';
+import { isBesideCopy } from './besideCopy';
 
 // app will only be defined in the electron main process environment.
 // in the test environment, we expect it to be undefined.
@@ -182,12 +183,18 @@ export const isEqualizerAPOInstalled = async (): Promise<boolean> =>
  * than a lookup.
  */
 export const getFluidEngineConfigDir = (): string =>
-  path.join(
-    process.env.ProgramData ?? 'C:\\ProgramData',
-    'FluidEQ',
-    'engine',
-    'config',
-  );
+  isBesideCopy()
+    ? // Where no engine reads: see `besideCopy.ts`.
+      path.join(app.getPath('userData'), 'beside-engine', 'config')
+    : path.join(getFluidEngineRoot(), 'config');
+
+/**
+ * `%ProgramData%\FluidEQ\engine`, where the engine writes its statuses and
+ * its log. Always the real one: a copy run beside the FluidEQ in use reads
+ * what the engine says like any other, and writes nothing there.
+ */
+export const getFluidEngineRoot = (): string =>
+  path.join(process.env.ProgramData ?? 'C:\\ProgramData', 'FluidEQ', 'engine');
 
 export const getFluidEngineDllPath = (): string =>
   path.join(
@@ -252,6 +259,13 @@ export const getConfigPath = async (engine: TAudioEngine): Promise<string> => {
     // The engine's directory is never in the registry — see
     // `getFluidEngineConfigDir` — so no APO probe belongs on this path.
     return ensureConfigDirWithEmptyConfigFile(getFluidEngineConfigDir());
+  }
+
+  if (isBesideCopy()) {
+    // Equalizer APO's real folder is the other copy's to write.
+    return ensureConfigDirWithEmptyConfigFile(
+      path.join(app.getPath('userData'), 'beside-apo'),
+    );
   }
 
   const apo = await resolveApoInstall();

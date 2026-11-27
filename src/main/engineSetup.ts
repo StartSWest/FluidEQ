@@ -32,6 +32,7 @@ import { execFile } from 'child_process';
 import { existsSync } from 'fs';
 import path from 'path';
 import log from 'electron-log';
+import { BESIDE_SETUP_REFUSAL, isBesideCopy } from './besideCopy';
 import { startHelper } from './helperSpawn';
 import { IFluidEngineEndpoint } from '../common/audioEngine';
 import { windowsAudioRestarted } from './windowsAudioRestarts';
@@ -248,6 +249,20 @@ export const runEngineSetup = (
   exePath: string = getEngineSetupPath(),
 ): Promise<IEngineSetupResult> =>
   new Promise((resolve) => {
+    if (isBesideCopy()) {
+      // The engine, its outputs and Windows audio are the other copy's
+      // (`besideCopy.ts`): nothing here may prompt, attach or restart.
+      log.info(
+        `FluidEQ Engine Setup (${command}) not run: ${BESIDE_SETUP_REFUSAL}`,
+      );
+      resolve({
+        ok: false,
+        declined: false,
+        error: BESIDE_SETUP_REFUSAL,
+        endpoints: [],
+      });
+      return;
+    }
     let stdout = '';
     let stdoutBytes = 0;
     let stdoutOverflowed = false;

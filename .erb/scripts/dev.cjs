@@ -18,6 +18,17 @@ const chalk = require('chalk');
 const net = require('net');
 const path = require('path');
 
+// `--beside`: a second copy, run next to the FluidEQ in use
+// (`src/main/besideCopy.ts`). Its own port unless one was asked for; the
+// renderer's webpack config and main both read `PORT` from here on.
+if (process.argv.includes('--beside')) {
+  process.env.FLUIDEQ_BESIDE = '1';
+}
+const runsBeside = process.env.FLUIDEQ_BESIDE === '1';
+if (runsBeside && !process.env.PORT) {
+  process.env.PORT = '1213';
+}
+
 const port = Number(process.env.PORT || 1212);
 
 process.env.NODE_ENV = process.env.NODE_ENV || 'development';
@@ -146,7 +157,11 @@ probe.once('listening', () => {
       );
       process.exit(1);
     }
-    syncInstalledEngine();
+    // A copy beside the one in use never replaces the engine Windows runs:
+    // that engine is the other copy's, and the swap restarts every stream.
+    if (!runsBeside) {
+      syncInstalledEngine();
+    }
     stampDevElectron();
     startDevServer();
   });

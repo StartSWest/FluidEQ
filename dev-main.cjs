@@ -1,6 +1,14 @@
+const path = require('path');
 const { app } = require('electron');
 
 app.setName('FluidEQ');
+// A copy run beside the FluidEQ in use keeps everything of its own in a
+// folder of its own (`src/main/besideCopy.ts`). Here, before any module is
+// loaded: the data folder is read at import time, and Electron's own lock is
+// keyed on it.
+if (process.env.FLUIDEQ_BESIDE === '1') {
+  app.setPath('userData', path.join(app.getPath('appData'), 'FluidEQ-beside'));
+}
 require('ts-node/register/transpile-only');
 const {
   exitDevSessionOnAppQuit,
