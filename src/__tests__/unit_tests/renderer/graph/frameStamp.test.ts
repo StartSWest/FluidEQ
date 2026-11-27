@@ -13,6 +13,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import {
+  FRESH_READ_AUDIO_MS,
   SHARED_READ_AUDIO_MS,
   animationFrameStamp,
   sharesFrameRead,
@@ -33,7 +34,18 @@ describe('whether two reads are one', () => {
     expect(sharesFrameRead(102.7, 100, 7, 7)).toBe(true);
     expect(sharesFrameRead(105.4, 100, 7, 7)).toBe(true);
     // The control: the same steps in the next frame are a new read.
-    expect(sharesFrameRead(102.7, 100, 8, 7)).toBe(false);
+    expect(sharesFrameRead(106.8, 100, 8, 7)).toBe(false);
+  });
+
+  it('is across two frames of a display faster than the music moves', () => {
+    // The audio clock steps 2.67 ms: a frame one or two steps after a read
+    // draws that read, and the third step is a new one. So 240 Hz reads
+    // every 8 ms of audio, and 120 Hz and slower every frame.
+    expect(sharesFrameRead(102.67, 100, 8, 7)).toBe(true);
+    expect(sharesFrameRead(105.33, 100, 9, 7)).toBe(true);
+    expect(sharesFrameRead(108, 100, 10, 7)).toBe(false);
+    expect(sharesFrameRead(100 + 1000 / 120, 100, 8, 7)).toBe(false);
+    expect(sharesFrameRead(100 + FRESH_READ_AUDIO_MS, 100, 8, 7)).toBe(false);
   });
 
   it('is not, once a frame has taken longer than the share allows', () => {

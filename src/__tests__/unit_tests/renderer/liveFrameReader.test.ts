@@ -155,9 +155,17 @@ describe('live frame reader', () => {
     frames.read();
     expect(fake.reads).toHaveBeenCalledTimes(2);
 
-    // The next screen frame is a new read, however little audio passed.
+    // The next screen frame of a display faster than the music moves draws
+    // the same read: a step or two of the audio clock is not new music, and
+    // at 240 Hz every analyser was transformed 240 times a second.
     stamp = 5004;
     fake.at(100 + SHARED_READ_AUDIO_MS + 2.7);
+    frames.read();
+    expect(fake.reads).toHaveBeenCalledTimes(2);
+
+    // Three steps on is a new read, as every frame of a 120 Hz display is.
+    stamp = 5008;
+    fake.at(100 + SHARED_READ_AUDIO_MS + 8.1);
     frames.read();
     expect(fake.reads).toHaveBeenCalledTimes(3);
   });

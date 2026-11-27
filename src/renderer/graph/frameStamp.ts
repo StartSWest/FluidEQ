@@ -43,6 +43,22 @@ export const animationFrameStamp = (): number | undefined => {
 export const SHARED_READ_AUDIO_MS = 8;
 
 /**
+ * How little audio has to pass before the NEXT screen frame reads again.
+ * The audio clock steps 2.67 ms at 48 kHz, so this is "three steps": a frame
+ * one or two steps after a read draws that read. A display of 120 Hz or
+ * slower still reads every frame; a faster one reads every 8 ms of audio,
+ * 125 times a second at most.
+ *
+ * A read is every analyser's transform, the graph's long window among them,
+ * and what it returns is eased by each drawing on its own frames. At 240 Hz
+ * the readers ran 240 times a second and were 7.7% of the window's main
+ * thread with music on a measuring view (2026-11-27), four times what the
+ * same picture costs on a 60 Hz display, for a spectrum that had moved by
+ * four milliseconds.
+ */
+export const FRESH_READ_AUDIO_MS = 6;
+
+/**
  * Whether a reader that last read at `readAt` (audio ms) under `readStamp`
  * hands the same reading to a caller at `at` under `stamp`.
  */
@@ -55,6 +71,6 @@ export const sharesFrameRead = (
   readAt !== undefined &&
   (at === readAt ||
     (stamp !== undefined &&
-      stamp === readStamp &&
       at > readAt &&
-      at - readAt < SHARED_READ_AUDIO_MS));
+      at - readAt <
+        (stamp === readStamp ? SHARED_READ_AUDIO_MS : FRESH_READ_AUDIO_MS)));
