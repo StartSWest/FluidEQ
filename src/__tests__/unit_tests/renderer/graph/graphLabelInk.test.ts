@@ -207,3 +207,82 @@ it('steps aside, marks off, while a scene on the EQ column reads the figures', (
   expect(workers.posted).toHaveLength(2);
   stop();
 });
+
+describe('on the frames of a screen', () => {
+  // Where the page has a timeline, a frame of the screen has one time
+  // (`frameStamp.ts`): every painter that draws in it reports the same one.
+  const timeline = Object.getOwnPropertyDescriptor(document, 'timeline');
+  let frameTime = 0;
+  beforeEach(() => {
+    frameTime = 10_000;
+    Object.defineProperty(document, 'timeline', {
+      configurable: true,
+      value: {
+        get currentTime() {
+          return frameTime;
+        },
+      },
+    });
+  });
+  afterEach(() => {
+    if (timeline) {
+      Object.defineProperty(document, 'timeline', timeline);
+    } else {
+      Reflect.deleteProperty(document, 'timeline');
+    }
+  });
+
+  /** `frames` of the screen, `painters` drawing in each, `ms` apart. */
+  const screen = (
+    module: TModule,
+    frames: number,
+    painters: number,
+    ms: number,
+  ) => {
+    for (let frame = 0; frame < frames; frame += 1) {
+      frameTime += ms;
+      for (let painter = 0; painter < painters; painter += 1) {
+        module.noteGraphFrame();
+      }
+    }
+  };
+
+  /** How many reads `seconds` of a screen at `hz` start, each one answered. */
+  const readsIn = (hz: number, seconds: number) => {
+    workers.posted = [];
+    const module = load();
+    const { svg } = graph();
+    const stop = module.registerGraphLabels(svg);
+    let answered = 0;
+    for (let frame = 0; frame < hz * seconds; frame += 1) {
+      screen(module, 1, 1, 1000 / hz);
+      if (workers.posted.length > answered) {
+        answered = workers.posted.length;
+        workers.answer([0.05, 0.05]);
+      }
+    }
+    stop();
+    return answered;
+  };
+
+  it('counts a frame once, however many painters drew in it', () => {
+    // The trace and a look both report: counted twice, it read twice as often.
+    const module = load();
+    const { svg } = graph();
+    const stop = module.registerGraphLabels(svg);
+    screen(module, READ_EVERY - 1, 2, 1000 / 60);
+    expect(workers.posted).toHaveLength(0);
+    screen(module, 1, 2, 1000 / 60);
+    expect(workers.posted).toHaveLength(1);
+    stop();
+  });
+
+  it('reads no more often on a faster screen than on a 60 Hz one', () => {
+    // The control first: a 60 Hz screen reads every eight frames, as it did.
+    expect(readsIn(60, 2)).toBe(15);
+    // Every eighth frame of a 240 Hz screen would be sixty reads here.
+    const fast = readsIn(240, 2);
+    expect(fast).toBeGreaterThanOrEqual(13);
+    expect(fast).toBeLessThanOrEqual(16);
+  });
+});

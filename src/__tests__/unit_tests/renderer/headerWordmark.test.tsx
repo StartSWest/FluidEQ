@@ -110,9 +110,41 @@ describe('the name in the header', () => {
     // The song rode the tail once; nothing of it is left to render.
     expect(container.querySelector('.header-wordmark__song')).toBeNull();
     expect(header?.textContent?.replace(/v\d+\.\d+/, '')).toBe('');
-    // The control: the tail it carried is still drawn.
-    expect(
-      container.querySelector('.header-wordmark__tail path')?.getAttribute('d'),
-    ).toMatch(/^M0\.0 /);
+  });
+
+  it('draws its tail on a canvas, from the Q, and never as a path of the page', () => {
+    // A path rewritten per frame had the page laid out and painted again on
+    // every one of them; a canvas is drawn and the page is not asked.
+    const pen = {
+      setTransform: jest.fn(),
+      clearRect: jest.fn(),
+      beginPath: jest.fn(),
+      moveTo: jest.fn(),
+      lineTo: jest.fn(),
+      closePath: jest.fn(),
+      fill: jest.fn(),
+      fillRect: jest.fn(),
+      createLinearGradient: jest.fn(() => ({ addColorStop: jest.fn() })),
+      globalCompositeOperation: 'source-over',
+      fillStyle: '',
+    };
+    const getContext = jest
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue(pen as unknown as CanvasRenderingContext2D);
+    try {
+      const { container } = render(<HeaderWordmark />);
+      const tail = container.querySelector('.header-wordmark__tail');
+      expect(tail).toBeInstanceOf(HTMLCanvasElement);
+      expect(container.querySelector('.header-wordmark__tail path')).toBeNull();
+      // At rest it is drawn all the same: from the Q, at x 0, and filled.
+      expect(pen.moveTo).toHaveBeenCalled();
+      expect(pen.moveTo.mock.calls[0][0]).toBe(0);
+      expect(pen.lineTo.mock.calls.length).toBeGreaterThan(100);
+      expect(pen.fill).toHaveBeenCalled();
+      // The ink runs out toward the end: kept through a fade, never cut.
+      expect(pen.createLinearGradient).toHaveBeenCalled();
+    } finally {
+      getContext.mockRestore();
+    }
   });
 });

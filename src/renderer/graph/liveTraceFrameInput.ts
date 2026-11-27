@@ -74,7 +74,6 @@ export interface IDrawLiveTraceFrameInput {
   isGridHiddenRef: RefObject<boolean>;
   projectedRef: RefObject<[number, number][]>;
   liveProjectedRef: RefObject<[number, number][]>;
-  computedRef: RefObject<CSSStyleDeclaration | null>;
   playingRef: RefObject<boolean>;
   channelLabelsRef: RefObject<readonly [string, string]>;
   legendRef: RefObject<

@@ -310,15 +310,8 @@ export const rainbowBetween = (from: string, to: string): string[] => {
 export const LINE_ON_WHITE = 3;
 const WHITE_LUMINANCE = 1;
 
-/**
- * `colour` (any colour `parseCssColour` reads) moved in OKLab lightness -
- * down when `darker`, up otherwise - its hue kept and its chroma kept as far
- * as the screen can show it, to the nearest step that stands at `target`
- * against a ground of `groundLuminance` (WCAG relative luminance); a colour
- * that already does is returned as it is, and one that cannot be read too.
- * Sixteen halvings land within a 65,000th of the step.
- */
-export const clearedFor = (
+/** `clearedFor`, worked out. */
+const clearFor = (
   colour: string,
   groundLuminance: number,
   target: number,
@@ -365,6 +358,44 @@ export const clearedFor = (
     out = toHex({ ...lab, l: reached });
   }
   return out;
+};
+
+/**
+ * The answers `clearedFor` has given, by what it was asked. The side meter
+ * asks for every stop of its ramp, its three zones and its crest on every
+ * frame it draws, and each answer is sixteen halvings through OKLab and
+ * back: 0.9% of the main thread with music on the EQ page (2026-11-26), for
+ * colours that change when the theme does. Kept to a few hundred, so a
+ * palette that walks through the spectrum cannot grow it without end.
+ */
+const cleared = new Map<string, string>();
+const CLEARED_KEPT = 512;
+
+/**
+ * `colour` (any colour `parseCssColour` reads) moved in OKLab lightness -
+ * down when `darker`, up otherwise - its hue kept and its chroma kept as far
+ * as the screen can show it, to the nearest step that stands at `target`
+ * against a ground of `groundLuminance` (WCAG relative luminance); a colour
+ * that already does is returned as it is, and one that cannot be read too.
+ * Sixteen halvings land within a 65,000th of the step.
+ */
+export const clearedFor = (
+  colour: string,
+  groundLuminance: number,
+  target: number,
+  darker: boolean,
+): string => {
+  const asked = `${colour}|${groundLuminance}|${target}|${darker ? 1 : 0}`;
+  const known = cleared.get(asked);
+  if (known !== undefined) {
+    return known;
+  }
+  const answer = clearFor(colour, groundLuminance, target, darker);
+  if (cleared.size >= CLEARED_KEPT) {
+    cleared.clear();
+  }
+  cleared.set(asked, answer);
+  return answer;
 };
 
 /**

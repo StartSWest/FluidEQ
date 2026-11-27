@@ -22,6 +22,7 @@ import {
   tailRest,
   tailSignal,
   tailWidthShare,
+  traceTail,
 } from 'renderer/shell/wordmark/wordmarkTail';
 
 // Every point of a block at its own size scribbled — worst on the 22px
@@ -146,6 +147,68 @@ describe('the tail’s shape', () => {
     expect(startBottom[1] - startTop[1]).toBeCloseTo(4, 5);
     // It used to stop at a 1.5px square end, which read as sliced off.
     expect(endBottom[1] - endTop[1]).toBeCloseTo(0, 5);
+  });
+
+  it('is traced on a canvas as the same outline, point for point', () => {
+    // The header draws it on a canvas and the still picture as a path: one
+    // shape, so the two can never drift apart.
+    const offsets = tailOffsets(
+      tailSignal(Array.from({ length: 512 }, (_, i) => Math.sin(i / 9) * 0.3)),
+    );
+    const traced: number[][] = [];
+    let closed = 0;
+    traceTail(
+      {
+        moveTo: (x, y) => traced.push([x, y]),
+        lineTo: (x, y) => traced.push([x, y]),
+        closePath: () => {
+          closed += 1;
+        },
+      },
+      offsets,
+      71,
+      12,
+      3.4,
+    );
+    const outlined = tailOutline(offsets, 71, 12, 3.4)
+      .replace(/^M|Z$/g, '')
+      .split('L')
+      .map((pair) => pair.split(' ').map(Number));
+    expect(traced).toHaveLength(outlined.length);
+    expect(closed).toBe(1);
+    traced.forEach(([x, y], index) => {
+      // The path's text is rounded to a tenth and a hundredth of a pixel.
+      expect(Math.abs(x - outlined[index][0])).toBeLessThanOrEqual(0.05);
+      expect(Math.abs(y - outlined[index][1])).toBeLessThanOrEqual(0.005);
+    });
+    // The control: another signal is another outline.
+    const other: number[][] = [];
+    traceTail(
+      {
+        moveTo: (x, y) => other.push([x, y]),
+        lineTo: (x, y) => other.push([x, y]),
+        closePath: () => undefined,
+      },
+      tailOffsets(new Array<number>(TAIL_POINTS).fill(0)),
+      71,
+      12,
+      3.4,
+    );
+    expect(
+      other.some(([, y], index) => Math.abs(y - traced[index][1]) > 0.5),
+    ).toBe(true);
+  });
+
+  it('traces nothing for a tail with no points', () => {
+    const moveTo = jest.fn();
+    traceTail(
+      { moveTo, lineTo: jest.fn(), closePath: jest.fn() },
+      [],
+      71,
+      12,
+      3,
+    );
+    expect(moveTo).not.toHaveBeenCalled();
   });
 });
 

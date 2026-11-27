@@ -254,11 +254,7 @@ const LiveTraceCanvas = ({
   const visibleRef = useRef(true);
   const intersectionRef = useRef<IntersectionObserver | null>(null);
   const transitionRef = useRef(scenes.transition);
-  // Held rather than fetched per frame: the computed style is a live object
-  // bound to the element, and it goes stale with the context if the canvas is
-  // ever replaced, so the two are taken together.
   const contextRef = useRef<CanvasRenderingContext2D | null>(null);
-  const computedRef = useRef<CSSStyleDeclaration | null>(null);
 
   // Only the live trace has a look; every other curve on this chart is the
   // user's own tuning and has one right way to be drawn.
@@ -468,7 +464,6 @@ const LiveTraceCanvas = ({
             isGridHiddenRef,
             projectedRef,
             liveProjectedRef,
-            computedRef,
             playingRef,
             channelLabelsRef,
             legendRef,
@@ -613,7 +608,6 @@ const LiveTraceCanvas = ({
       intersectionRef.current = null;
       canvasRef.current = canvas;
       contextRef.current = canvas ? canvas.getContext('2d') : null;
-      computedRef.current = canvas ? window.getComputedStyle(canvas) : null;
       // A driven drawing draws when its caller says, seen or not.
       if (canvas && !isDrivenRef.current) {
         // A loss of the GPU empties this canvas, and the frame loop hides it

@@ -43,14 +43,48 @@ jest.mock('renderer/player/windowModeStore', () => ({
 
 const { box, tailWidth } = WORDMARK_SHAPE;
 
+/**
+ * Each canvas's last outline, as the tail traced it: the live tail is drawn
+ * on a canvas (`useWordmarkTail`), so its shape is read from the pen it was
+ * drawn with rather than from a path of the page.
+ */
+const outlines = new WeakMap<HTMLCanvasElement, number[][]>();
+
+const recordCanvases = () =>
+  jest
+    .spyOn(HTMLCanvasElement.prototype, 'getContext')
+    .mockImplementation(function pen(this: HTMLCanvasElement) {
+      const canvas = this;
+      const point = (x: number, y: number) => {
+        outlines.get(canvas)?.push([x, y]);
+      };
+      return {
+        canvas,
+        setTransform: jest.fn(),
+        clearRect: jest.fn(),
+        beginPath: () => outlines.set(canvas, []),
+        moveTo: point,
+        lineTo: point,
+        closePath: jest.fn(),
+        fill: jest.fn(),
+        fillRect: jest.fn(),
+        createLinearGradient: () => ({ addColorStop: jest.fn() }),
+      } as unknown as CanvasRenderingContext2D;
+    } as unknown as typeof HTMLCanvasElement.prototype.getContext);
+
+/** The live tail's outline in the bar rendered into `container`. */
+const liveTail = (container: HTMLElement): number[][] => {
+  const canvas = container.querySelector('canvas.header-wordmark__tail');
+  return canvas instanceof HTMLCanvasElement
+    ? (outlines.get(canvas) ?? [])
+    : [];
+};
+
 /** The pen's width where the tail leaves the Q, read from its outline. */
 const tailStartWidth = (container: HTMLElement): number => {
-  const d =
-    container.querySelector('.header-wordmark__tail path')?.getAttribute('d') ??
-    '';
   // The outline opens on the upper edge at the Q, 12px down its box.
-  const [, top] = /^M0\.0 ([\d.]+)/.exec(d) ?? [];
-  return (12 - Number(top)) * 2;
+  const [start] = liveTail(container);
+  return start ? (12 - start[1]) * 2 : Number.NaN;
 };
 
 /** Lays the word out `height` px tall, as a bar's stylesheet would. */
@@ -66,6 +100,7 @@ const drawWordAt = (height: number) =>
 
 beforeEach(() => {
   mockListeners.length = 0;
+  recordCanvases();
   window.electron = {
     platform: 'win32',
     ipcRenderer: {
@@ -117,9 +152,9 @@ describe("the amp's name", () => {
   it('listens to the live sound for its tail, and rests with nothing playing', () => {
     const { container } = render(<PlayerWordmark />);
     expect(mockListeners.length).toBeGreaterThan(0);
-    expect(
-      container.querySelector('.header-wordmark__tail path')?.getAttribute('d'),
-    ).toMatch(/^M0\.0 /);
+    // At rest it is drawn all the same, from the Q at x 0, on its canvas.
+    expect(liveTail(container)[0]?.[0]).toBe(0);
+    expect(container.querySelector('.header-wordmark__tail path')).toBeNull();
   });
 
   it('as a picture, hears nothing at all', () => {
@@ -133,13 +168,13 @@ describe("the tail's pen", () => {
   // to that box instead, it would measure before the ref was attached and
   // start at its thinnest, 1.5px, whatever the word's size.
   it('is as wide as the word it leaves, in the amp and in the main window', () => {
-    drawWordAt(PLAYER_WORDMARK_PX);
+    const ampRect = drawWordAt(PLAYER_WORDMARK_PX);
     const amp = render(<PlayerWordmark />);
     expect(tailStartWidth(amp.container)).toBeCloseTo(
       (tailWidth * PLAYER_WORDMARK_PX) / box.height,
       1,
     );
-    jest.restoreAllMocks();
+    ampRect.mockRestore();
 
     drawWordAt(36);
     const main = render(<HeaderWordmark />);
@@ -157,8 +192,21 @@ describe("the tail's pen", () => {
     drawWordAt(PLAYER_WORDMARK_PX);
     const live = render(<PlayerWordmark />);
     const still = render(<PlayerWordmarkStill />);
-    const tail = (root: HTMLElement) =>
-      root.querySelector('.header-wordmark__tail path')?.getAttribute('d');
-    expect(tail(still.container)).toBe(tail(live.container));
+    const stillTail = (
+      still.container
+        .querySelector('.header-wordmark__tail path')
+        ?.getAttribute('d') ?? ''
+    )
+      .replace(/^M|Z$/g, '')
+      .split('L')
+      .map((pair) => pair.split(' ').map(Number));
+    const drawn = liveTail(live.container);
+    expect(drawn.length).toBeGreaterThan(4);
+    expect(drawn).toHaveLength(stillTail.length);
+    drawn.forEach(([x, y], index) => {
+      // The picture's path text is rounded to a tenth and a hundredth.
+      expect(Math.abs(x - stillTail[index][0])).toBeLessThanOrEqual(0.05);
+      expect(Math.abs(y - stillTail[index][1])).toBeLessThanOrEqual(0.005);
+    });
   });
 });

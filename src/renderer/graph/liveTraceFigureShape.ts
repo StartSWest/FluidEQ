@@ -35,7 +35,7 @@ import {
   type IGraphMotionState,
 } from './graphMotion';
 import { advanceDashTrails, type IDashTrails } from './dashTrails';
-import { IEuphoriaPaint, readEuphoriaHue } from './liveTracePaint';
+import { IEuphoriaPaint, euphoriaHueAt } from './liveTracePaint';
 import { type createEchoWavePaths } from './echoWaves';
 import { type createRoadTripPaths } from './roadTrip';
 import { type createCaveDripsPaths } from './caveDrips';
@@ -144,7 +144,6 @@ interface IShapeFigureInput {
   baseline: number;
   depth: number;
   lookRef: RefObject<IResolvedLook>;
-  computedRef: RefObject<CSSStyleDeclaration | null>;
 }
 
 /**
@@ -191,7 +190,6 @@ const shapeFigure = ({
   baseline,
   depth,
   lookRef,
-  computedRef,
 }: IShapeFigureInput) => {
   let moving = movingIn;
   const isSceneForm = Boolean(
@@ -418,13 +416,8 @@ const shapeFigure = ({
   const isEuphoric = document.documentElement.classList.contains('is-euphoric');
   const euphoria: IEuphoriaPaint = {
     isOn: isEuphoric,
-    // Only read while the mode is on, because this is the one place in the
-    // frame that touches computed style — and outside the mode the answer
-    // is a constant nobody paints with.
-    hue:
-      isEuphoric && computedRef.current
-        ? readEuphoriaHue(computedRef.current)
-        : 0,
+    // From the clock, never read back from the page (`euphoriaHueAt`).
+    hue: isEuphoric ? euphoriaHueAt(performance.now()) : 0,
   };
 
   return {

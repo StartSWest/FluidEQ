@@ -4,9 +4,9 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import useReducedMotion from '../../utils/useReducedMotion';
-import { TailInk, WORDMARK_SHAPE } from './WordmarkLetters';
+import { WORDMARK_SHAPE } from './WordmarkLetters';
 import useWordmarkTail from './useWordmarkTail';
 import { tailBoxStyle } from './wordmarkLayout';
 
@@ -23,15 +23,16 @@ const { box, tailWidth } = WORDMARK_SHAPE;
  * rather than handed a ref to it: a child's layout effect runs before its
  * parent's ref is attached, so a ref handed down is still empty when the
  * tail first measures, and the tail would start at its thinnest.
+ *
+ * Drawn on a canvas, not as a path of the page: see `useWordmarkTail`.
  */
 export default function WordmarkLiveTail({ length }: { length: number }) {
-  const tailRef = useRef<SVGPathElement>(null);
-  const tailInk = `wordmark-tail-${useId().replace(/:/g, '')}`;
+  const tailRef = useRef<HTMLCanvasElement>(null);
   const isStill = useReducedMotion();
   const [scale, setScale] = useState(0);
 
   useLayoutEffect(() => {
-    const word = tailRef.current?.ownerSVGElement?.parentElement;
+    const word = tailRef.current?.parentElement;
     if (!word) {
       return undefined;
     }
@@ -57,15 +58,11 @@ export default function WordmarkLiveTail({ length }: { length: number }) {
   );
 
   return (
-    <svg
+    <canvas
+      ref={tailRef}
       className="header-wordmark__tail"
       style={tailBoxStyle(length)}
       aria-hidden="true"
-    >
-      <defs>
-        <TailInk id={tailInk} />
-      </defs>
-      <path ref={tailRef} fill={`url(#${tailInk})`} />
-    </svg>
+    />
   );
 }

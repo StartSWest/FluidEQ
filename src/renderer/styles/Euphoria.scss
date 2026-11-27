@@ -187,20 +187,13 @@ it under the terms of the GNU General Public License version 3 or later.
   // Everything the mode used to do to the trace was a stylesheet rule over a
   // path — recolour it when it has no colours of its own, reveal the halo,
   // outline the figure for a look that asked for a border, bring the lit tips
-  // up. None of those can reach a canvas, so all four moved into the frame loop
-  // and what is left here is the one thing the loop cannot work out for itself:
-  // where in the wheel the sweep currently is.
-  //
-  // Animating `--euphoria-hue` rather than the colours themselves is what keeps
-  // it cheap: one registered custom property ticks, the painter reads it once a
-  // frame, and nothing is re-rasterised. The duration and the keyframes are the
-  // ones every other euphoric surface in the app uses, which is what keeps the
-  // wave in step with the frame around the window rather than drifting against
-  // it — see the note on the `@property` declaration for why this has to be
-  // animated on the element that reads it rather than inherited from the root.
-  .chart-live-canvas {
-    animation: euphoria-sweep 3.6s linear infinite;
-  }
+  // up. None of those can reach a canvas, so all four moved into the frame
+  // loop, and so did where in the wheel the sweep is: the painter works the
+  // angle out from the clock (`euphoriaHueAt`, `liveTracePaint.ts`). It used
+  // to be a registered `--euphoria-hue` animated on the canvas and read back
+  // from its computed style on every frame, which restyled the canvas on the
+  // main thread each frame and made the read wait for every queued style
+  // change: nothing about the canvas is the stylesheet's any more.
 
   // The EQ curve keeps its own colour, and gains only weight.
   //
@@ -315,29 +308,12 @@ it under the terms of the GNU General Public License version 3 or later.
 // themselves, and each of those is one element with a handful of descendants
 // rather than the whole page. The sweep is applied below to the few things
 // that genuinely travel through the spectrum.
-@property --euphoria-hue {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
-@keyframes euphoria-sweep {
-  from {
-    --euphoria-hue: 0deg;
-  }
-
-  to {
-    --euphoria-hue: 360deg;
-  }
-}
-
-// THE COLOUR ITSELF, for everything the stylesheets colour with the sweep.
-// `--euphoria-hue` turned the wheel, which passes through every colour of the
-// flag; this steps through Rainbow mode's palette instead (`Rainbow.scss`),
-// Lagoon or the Plus visualizer's, in the same 3.6 seconds. Not inherited,
-// for the reason above. `--euphoria-hue` still turns for the live trace,
-// whose painter reads an angle and walks the same palette with it
-// (`liveTracePaint.ts`).
+//
+// THE COLOUR ITSELF, for everything the stylesheets colour with the sweep:
+// it steps through Rainbow mode's palette (`Rainbow.scss`), Lagoon or the
+// Plus visualizer's, in 3.6 seconds. The live trace walks the same palette
+// in the same 3.6 seconds from the clock, with no property here at all
+// (`euphoriaHueAt`, `liveTracePaint.ts`).
 @property --rainbow-now {
   syntax: '<color>';
   inherits: false;

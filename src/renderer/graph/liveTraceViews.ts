@@ -26,9 +26,9 @@ import { type TSceneViewStyle } from 'common/graphSceneViews';
 import { type RefObject } from 'react';
 import {
   IEuphoriaPaint,
+  euphoriaHueAt,
   isEuphoriaFigureStroke,
   isSelfColouredLook,
-  readEuphoriaHue,
   resolveFigureStroke,
 } from './liveTracePaint';
 import {
@@ -86,7 +86,6 @@ interface IDrawMeasuringFrameInput {
   tuning: ILookTuning;
   /** Where the music has moved the look's texture, where it moves. */
   texturePose: ITexturePose | undefined;
-  computedRef: RefObject<CSSStyleDeclaration | null>;
   lookRef: RefObject<IResolvedLook>;
   figureBands: () => IAnalysisBand[];
   ratio: number;
@@ -136,7 +135,6 @@ export const drawMeasuringFrame = ({
   chosen,
   tuning,
   texturePose,
-  computedRef,
   lookRef,
   figureBands,
   ratio,
@@ -169,10 +167,7 @@ export const drawMeasuringFrame = ({
   const isEuphoric = document.documentElement.classList.contains('is-euphoric');
   const euphoria: IEuphoriaPaint = {
     isOn: isEuphoric,
-    hue:
-      isEuphoric && computedRef.current
-        ? readEuphoriaHue(computedRef.current)
-        : 0,
+    hue: isEuphoric ? euphoriaHueAt(performance.now()) : 0,
   };
   // A raster of loudness with one colour to paint it in climbs a ramp made
   // of that colour, whatever Colour by says: a single colour across the
