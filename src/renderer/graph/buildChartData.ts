@@ -18,30 +18,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import { smoothEqCurve } from 'common/eqShape';
-import {
-  convolutionResponse,
-  eqModeGainScale,
-  getStudioEqFilters,
-  getStudioEqGraphic,
-} from 'common/eqMode';
-import {
-  AutoEqFormat,
-  IFilter,
-  isBandEnabled,
-  isBandOnChannel,
-  IState,
-  TApoLayer,
-  TBandChannel,
-} from 'common/constants';
+import { convolutionResponse, eqModeGainScale } from 'common/eqMode';
+import { IState, TApoLayer } from 'common/constants';
 import type {
   IChartCurveData,
   IChartLineDataPointsById,
 } from './ChartController';
-import {
-  getCombinedLineData,
-  getDesignedFilterLineData,
-  getGraphicEqLineData,
-} from './utils';
+import { getCombinedLineData, getGraphicEqLineData } from './utils';
 import type { useTranslation } from '../utils/I18nContext';
 import { getVoicingFilters, getVoicingGraphicEq } from '../../common/voicing';
 import { getDriverFilters, getDriverGraphicEq } from '../../common/driver';
@@ -55,9 +38,16 @@ import { hasEqCut } from '../../common/eqCuts';
 import { getToneFilters, hasTone } from '../../common/tone';
 import type { TMatchedDesign } from './useMatchedDesign';
 import withEqCuts from './eqCutLine';
-import { createLayerLines, layerLines } from './layerLines';
-import { drawBandLines, IBandLineCache } from './bandLines';
+import { createLayerLines, ILayerSource, layerLines } from './layerLines';
+import type { IBandLineCache } from './bandLines';
 import chartCurves, { eqGradientStops } from './chartCurves';
+import {
+  createChartCurveCache,
+  ILayerDrawing,
+  TChartCurveCache,
+  TKept,
+} from './chartCurveCache';
+import { drawEqLines } from './chartEqLines';
 
 export { SUPPORTING_CURVE_OPACITY } from './chartCurves';
 
@@ -137,6 +127,13 @@ export interface IBuildChartDataParams
    */
   rainbow?: readonly string[];
   t: ReturnType<typeof useTranslation>['t'];
+  /**
+   * The graph's memory of its last drawing, layer by layer
+   * (`chartCurveCache.ts`): a graph that redraws keeps one, so a change to
+   * one layer draws that layer and the output alone. Without it every call
+   * draws everything, as a figure drawn once does.
+   */
+  curveCache?: TChartCurveCache;
 }
 
 /** A curve's points, or nothing where none of its lines are drawn. */
@@ -146,10 +143,11 @@ const curveOf = (lines: IChartLineDataPointsById) =>
 /**
  * Every curve the graph draws, built in one pass.
  *
- * Almost all of it a function of the tuning and nothing else. The exception
- * is the band-line cache, which is why it is a parameter: everything else
- * here can be read off the arguments, and saying so in the signature is the
- * point of keeping it out of the component.
+ * Almost all of it a function of the tuning and nothing else. The
+ * exceptions are the two memories, the band lines' and the layers'
+ * (`curveCache`), which is why they are parameters: everything else here can
+ * be read off the arguments, and saying so in the signature is the point of
+ * keeping it out of the component.
  *
  * One pass rather than a builder per curve, because the layers are not
  * independent: the final chain is their sum, and a builder each would mean
@@ -158,6 +156,7 @@ const curveOf = (lines: IChartLineDataPointsById) =>
 export const buildChartData = ({
   bypassed,
   convolution,
+  curveCache,
   customFx,
   driver,
   eqFormat,
@@ -186,8 +185,10 @@ export const buildChartData = ({
   tone,
   voicing,
 }: IBuildChartDataParams): IGraphData => {
-  const lines = createLayerLines(
-    {
+  // A call handed no memory works everything out afresh, as every call did.
+  const kept = curveCache ?? createChartCurveCache();
+  const lines = kept.lines(
+    [
       eqMode,
       curveEqMode,
       isEqDoubleOn,
@@ -195,179 +196,150 @@ export const buildChartData = ({
       eqBandQ,
       curveBandQ,
       curveSmoothing,
-    },
-    matchedDesign,
-    sampleRate,
+      matchedDesign,
+      sampleRate,
+    ],
+    () =>
+      createLayerLines(
+        {
+          eqMode,
+          curveEqMode,
+          isEqDoubleOn,
+          mainBandQ,
+          eqBandQ,
+          curveBandQ,
+          curveSmoothing,
+        },
+        matchedDesign,
+        sampleRate,
+      ),
   );
-  const { strength, curveStrength, mainShape, curveShape } = lines;
-  const eqMatched = lines.matchedFor('eq');
-  const bandLines = drawBandLines(filters, mainShape, eqMatched, sampleRate, {
-    prevFilters,
-    prevFilterLines,
-  });
+  const { strength, curveStrength, curveShape } = lines;
 
   // Each layer a real layer of the chain, so each gets a real curve rather
   // than a note in the UI, and through the same biquad code as the bands,
   // which is what makes the total an honest sum rather than an approximation
-  // of one.
-  const voicingLines = layerLines(lines, {
-    feature: 'voicing',
-    isBypassed: bypassed.includes('voicing'),
+  // of one. Each is drawn again only when it, its switch or the EQ mode moved
+  // (`chartCurveCache.ts`).
+  const drawLayer = (
+    keep: TKept<ILayerDrawing>,
+    feature: TApoLayer & ILayerSource['feature'],
+    layer: unknown,
+    source: () => Omit<ILayerSource, 'feature' | 'isBypassed'>,
+  ) => {
+    const isBypassed = bypassed.includes(feature);
+    return keep([lines, layer, isBypassed], () => {
+      const drawn = layerLines(lines, { ...source(), feature, isBypassed });
+      return { lines: drawn, curve: curveOf(drawn) };
+    });
+  };
+  const voicingLayer = drawLayer(kept.voicing, 'voicing', voicing, () => ({
     graphic: getVoicingGraphicEq(voicing),
     filters: getVoicingFilters(voicing),
     graphicId: 'voicing-graphic',
     filterPrefix: 'voicing',
-  });
-  const driverLines = layerLines(lines, {
-    feature: 'driver',
-    isBypassed: bypassed.includes('driver'),
+  }));
+  const driverLayer = drawLayer(kept.driver, 'driver', driver, () => ({
     graphic: getDriverGraphicEq(driver),
     filters: getDriverFilters(driver),
     graphicId: 'driver-graphic',
     filterPrefix: 'driver',
-  });
+  }));
   // The published headphone correction, which had no curve here at all: no
   // line, no chip, and absent from the total, so the curve labelled "Final
   // output" was not the output. It was reported as "the AutoEQ is being
   // applied as the EQ", which is what a correction with no line of its own
   // looks like from the outside.
-  const headphoneLines = layerLines(lines, {
-    feature: 'headphone',
-    isBypassed: bypassed.includes('headphone'),
-    graphic: getHeadphoneGraphicEq(headphone),
-    filters: getHeadphoneFilters(headphone),
-    graphicId: 'headphone-graphic',
-    filterPrefix: 'headphone',
-  });
-  const smartLines = layerLines(lines, {
-    feature: 'smart',
-    isBypassed: bypassed.includes('smart'),
+  const headphoneLayer = drawLayer(
+    kept.headphone,
+    'headphone',
+    headphone,
+    () => ({
+      graphic: getHeadphoneGraphicEq(headphone),
+      filters: getHeadphoneFilters(headphone),
+      graphicId: 'headphone-graphic',
+      filterPrefix: 'headphone',
+    }),
+  );
+  const smartLayer = drawLayer(kept.smart, 'smart', smartEq, () => ({
     graphic: getSmartEqGraphicEq(smartEq),
     filters: getSmartEqFilters(smartEq),
     graphicId: 'smart-graphic',
     filterPrefix: 'smart-eq',
-  });
+  }));
   // The Tone panel's Bass, Mid and Treble: a layer of their own, drawn beside
   // the bands rather than inside them (`tone.ts`), so a turn of Bass reads as
   // the shelf it is and not only as a change in the total.
-  const toneLines = layerLines(lines, {
-    feature: 'tone',
-    isBypassed: bypassed.includes('tone'),
+  const toneLayer = drawLayer(kept.tone, 'tone', tone, () => ({
     graphic: [],
     filters: getToneFilters(tone),
     graphicId: 'tone-graphic',
     filterPrefix: 'tone',
-  });
+  }));
 
-  const convolutionLines: IChartLineDataPointsById = {};
-  if (!bypassed.includes('convolution')) {
-    const response = smoothEqCurve(
-      convolutionResponse(convolution, curveShape),
-      curveSmoothing,
-    );
-    if (response.length) {
-      convolutionLines['convolution-response'] = getGraphicEqLineData(
-        response.map((point) => ({
-          ...point,
-          gain: point.gain * eqModeGainScale(curveStrength),
-        })),
-      );
-    }
-  }
-
-  // A switched-off EQ has no curve at all, like every other switched-off
-  // layer. It used to be drawn flat, which is not the same claim: flat says
-  // "these bands are doing nothing", and what is true is that they are not in
-  // the chain. The output curve below is where the difference shows.
-  const hasEq = !bypassed.includes('eq');
-  const nativeEqGraphic =
-    hasEq && eqFormat === AutoEqFormat.GRAPHIC && graphicEq?.length
-      ? graphicEq
-      : undefined;
-  let eqLines: IChartLineDataPointsById = {};
-  if (hasEq) {
-    eqLines = nativeEqGraphic
-      ? { 'eq-graphic': getGraphicEqLineData(nativeEqGraphic) }
-      : bandLines;
-  }
-  // The bands are drawn from zero, and the preamp is left to the output
-  // curve: this curve is the thing being edited, its handles sit at the gains
-  // they were given, and folding the preamp in slid the line off its own
-  // handles whenever a band nowhere near them got louder.
-  //
-  // The cuts go to the output curve too, and only there. They were drawn on
-  // this line while the Tone was fitted into the bands; the Tone is a curve
-  // of its own now, this line shows the bands alone, and the cuts are the
-  // Tone panel's (Ivan, 2026-09-23: "the cut applies only to final output
-  // since the cyan eq line now doesn't get affected by tone so cuts
-  // neither").
-  // What the output curve sums for the EQ: the bands as the EQ mode plays
-  // them. Both curves draw the bands at the width Band Q gives them; only
-  // the strength (Studio's gain, Double's second pass) is the output's alone,
-  // because the EQ curve's handles sit at the gains the bands were given.
-  const allEnabledBands = Object.values(filters).filter(isBandEnabled);
-  // Two ears drawn only while a band is actually kept to one: with every
-  // band on both, the two curves are one curve. A GraphicEQ import has no
-  // bands to keep to an ear.
-  const isTwoEared =
-    !nativeEqGraphic &&
-    allEnabledBands.some((filter) => filter.channel !== undefined);
-  // The output curve is the left ear's, the solid line the handles of
-  // both-ear bands stand on; the right ear's dashed line runs beside it.
-  const enabledBands = isTwoEared
-    ? allEnabledBands.filter((filter) => isBandOnChannel(filter, 'left'))
-    : allEnabledBands;
-  const earLines = (ear: TBandChannel): IChartLineDataPointsById =>
-    Object.fromEntries(
-      Object.entries(eqLines).filter(([id]) => {
-        const filter = filters[id];
-        return filter === undefined || isBandOnChannel(filter, ear);
-      }),
-    );
-  const drawBands = (bands: IFilter[]): IChartLineDataPointsById =>
-    Object.fromEntries(
-      bands.map((filter) => [
-        filter.id,
-        getDesignedFilterLineData(filter, eqMatched, sampleRate),
-      ]),
-    );
-  let appliedEqLines = isTwoEared ? earLines('left') : eqLines;
-  if (hasEq && strength === 'studio') {
-    appliedEqLines = nativeEqGraphic
-      ? {
-          'eq-studio-graphic': getGraphicEqLineData(
-            getStudioEqGraphic(nativeEqGraphic),
-          ),
+  const isConvolutionBypassed = bypassed.includes('convolution');
+  const convolutionDrawing = kept.convolution(
+    [lines, convolution, curveSmoothing, isConvolutionBypassed],
+    () => {
+      const drawn: IChartLineDataPointsById = {};
+      if (!isConvolutionBypassed) {
+        const response = smoothEqCurve(
+          convolutionResponse(convolution, curveShape),
+          curveSmoothing,
+        );
+        if (response.length) {
+          drawn['convolution-response'] = getGraphicEqLineData(
+            response.map((point) => ({
+              ...point,
+              gain: point.gain * eqModeGainScale(curveStrength),
+            })),
+          );
         }
-      : drawBands(getStudioEqFilters(enabledBands, mainShape));
-  } else if (hasEq) {
-    // The band lines are already drawn at Band Q's width (`drawBandLines`).
-    const shaped = isTwoEared ? earLines('left') : eqLines;
-    appliedEqLines =
-      strength === 'double'
-        ? { ...shaped, 'eq-second-pass': getCombinedLineData(0, shaped) }
-        : shaped;
-  }
+      }
+      return { lines: drawn, points: getCombinedLineData(0, drawn) };
+    },
+  );
+  const convolutionLines = convolutionDrawing.lines;
+
+  const hasEq = !bypassed.includes('eq');
+  const eqDrawing = kept.eq([lines, filters, hasEq, eqFormat, graphicEq], () =>
+    drawEqLines({
+      filters,
+      eqFormat,
+      graphicEq,
+      lines,
+      hasEq,
+      sampleRate,
+      bandLineCache: { prevFilters, prevFilterLines },
+    }),
+  );
 
   // The custom file is applied after the generated chain. Draw a native
   // GraphicEQ directly; for parametric commands use the same biquad path as
   // every other layer. The parser's GraphicEQ projection is not drawn twice.
-  const customLines: IChartLineDataPointsById = {};
   const customOn = !bypassed.includes('custom') && customFx !== undefined;
-  if (customOn) {
-    Object.values(customFx.filters).forEach((filter) => {
-      customLines[filter.id] = lines.filterLine(filter);
-    });
-    if (customFx.graphicEq?.length) {
-      const graphic = lines.graphicLine(customFx.graphicEq);
-      if (graphic.length > 0) {
-        customLines['custom-graphic'] = graphic;
+  const custom = kept.custom([lines, customFx, customOn], () => {
+    const drawn: IChartLineDataPointsById = {};
+    if (customOn) {
+      Object.values(customFx.filters).forEach((filter) => {
+        drawn[filter.id] = lines.filterLine(filter);
+      });
+      if (customFx.graphicEq?.length) {
+        const graphic = lines.graphicLine(customFx.graphicEq);
+        if (graphic.length > 0) {
+          drawn['custom-graphic'] = graphic;
+        }
       }
     }
-  }
-  const customPreAmp = customOn ? customFx.preAmp : 0;
-  const hasCustom =
-    Object.keys(customLines).length > 0 || Math.abs(customPreAmp) > 0.001;
+    const customPreAmp = customOn ? customFx.preAmp : 0;
+    const hasCustom =
+      Object.keys(drawn).length > 0 || Math.abs(customPreAmp) > 0.001;
+    return {
+      lines: drawn,
+      preAmp: customPreAmp,
+      curve: hasCustom ? getCombinedLineData(customPreAmp, drawn) : undefined,
+    };
+  });
 
   // What actually reaches the ears once every layer is applied: the layers
   // are written separately but heard together, and two gentle corrections in
@@ -398,62 +370,78 @@ export const buildChartData = ({
     // The one curve that carries the cuts.
     hasEqCut(eqCuts),
   );
-  const layersCurve = hasExtraLayers
-    ? getCombinedLineData(preAmp + customPreAmp, {
-        ...appliedEqLines,
-        ...toneLines,
-        ...convolutionLines,
-        ...voicingLines,
-        ...driverLines,
-        ...headphoneLines,
-        ...smartLines,
-        ...customLines,
-      })
-    : [];
+  // The sum of every layer's lines, in the order it always was, so the curve
+  // is the same number to the bit; summed again whenever any of them moved.
+  const output = kept.output(
+    [
+      hasExtraLayers,
+      preAmp,
+      custom,
+      eqDrawing,
+      toneLayer,
+      convolutionDrawing,
+      voicingLayer,
+      driverLayer,
+      headphoneLayer,
+      smartLayer,
+      eqCuts,
+      sampleRate,
+    ],
+    () =>
+      hasExtraLayers
+        ? withEqCuts(
+            getCombinedLineData(preAmp + custom.preAmp, {
+              ...eqDrawing.applied,
+              ...toneLayer.lines,
+              ...convolutionLines,
+              ...voicingLayer.lines,
+              ...driverLayer.lines,
+              ...headphoneLayer.lines,
+              ...smartLayer.lines,
+              ...custom.lines,
+            }),
+            eqCuts,
+            sampleRate,
+          )
+        : [],
+  );
 
   return {
-    chartData: chartCurves({
-      t,
-      convolution:
-        hasConvolution && convolution
+    chartData: kept.curves(
+      chartCurves({
+        t,
+        convolution:
+          hasConvolution && convolution
+            ? { name: convolution.name, points: convolutionDrawing.points }
+            : undefined,
+        voicing: voicingLayer.curve,
+        driver: driverLayer.curve,
+        headphone: headphoneLayer.curve,
+        smart: smartLayer.curve,
+        custom: custom.curve
+          ? { fileName: customFx?.fileName ?? '', points: custom.curve }
+          : undefined,
+        tone: toneLayer.curve,
+        total: hasExtraLayers
           ? {
-              name: convolution.name,
-              points: getCombinedLineData(0, convolutionLines),
+              points: output,
+              isEmphasised: strength !== 'normal' || curveStrength !== 'normal',
             }
           : undefined,
-      voicing: curveOf(voicingLines),
-      driver: curveOf(driverLines),
-      headphone: curveOf(headphoneLines),
-      smart: curveOf(smartLines),
-      custom: hasCustom
-        ? {
-            fileName: customFx?.fileName ?? '',
-            points: getCombinedLineData(customPreAmp, customLines),
-          }
-        : undefined,
-      tone: curveOf(toneLines),
-      total: hasExtraLayers
-        ? {
-            points: withEqCuts(layersCurve, eqCuts, sampleRate),
-            isEmphasised: strength !== 'normal' || curveStrength !== 'normal',
-          }
-        : undefined,
-      eq: hasEq
-        ? {
-            points: getCombinedLineData(
-              0,
-              isTwoEared ? earLines('left') : eqLines,
-            ),
-            isQuiet: isEqQuiet,
-            gradientStops: eqGradientStops(filters, rainbow),
-            ...(isTwoEared
-              ? {
-                  ears: { right: getCombinedLineData(0, earLines('right')) },
-                }
-              : {}),
-          }
-        : undefined,
-    }),
+        eq: hasEq
+          ? {
+              points: eqDrawing.curve,
+              isQuiet: isEqQuiet,
+              gradientStops: kept.gradient([filters, rainbow], () =>
+                eqGradientStops(filters, rainbow),
+              ),
+              ...(eqDrawing.rightEar
+                ? { ears: { right: eqDrawing.rightEar } }
+                : {}),
+            }
+          : undefined,
+      }),
+    ),
     /*
      * THE GRAPH NO LONGER DERIVES THIS. IT REPORTS IT.
      *

@@ -60,6 +60,7 @@ export {
   getMainPreAmp,
   getType,
   lookupSongEq,
+  playSmartEqStep,
   removeEqualizerSlider,
   resetEqMode,
   setDriver,

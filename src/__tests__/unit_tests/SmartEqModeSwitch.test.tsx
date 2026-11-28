@@ -30,6 +30,7 @@ import { setContinuousEq } from 'renderer/utils/continuousEq';
 jest.mock('renderer/utils/equalizerApi', () => ({
   getEqualizerState: jest.fn(),
   setSmartEq: jest.fn(() => Promise.resolve()),
+  playSmartEqStep: jest.fn(() => Promise.resolve()),
 }));
 
 jest.mock('renderer/audio/LiveAudioContext', () => ({

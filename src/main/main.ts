@@ -87,6 +87,7 @@ import { createWindowModes } from './windowMode';
 import { registerFiltersIpc } from './ipc/filters';
 import registerBandDesignsIpc from './ipc/bandDesigns';
 import { registerLayersIpc } from './ipc/layers';
+import { registerSmartEqStepIpc } from './ipc/smartEqStep';
 import registerSongEqHandlers from './ipc/songEq';
 import registerSongSoundIpc from './ipc/songSound';
 import registerSongSoundLibraryIpc from './ipc/songSoundLibrary';
@@ -161,7 +162,8 @@ import {
   shieldReferenceBands,
 } from './profileStore';
 import createApoDiskSync from './apoDiskSync';
-import { createUpdatePath, handleError } from './updatePath';
+import { createUpdatePath } from './updatePath';
+import { handleError } from './updateReply';
 import registerDiagnosticsIpc from './ipc/diagnostics';
 import { registerPerformanceLog } from './ipc/performance';
 import registerRecoveredProfilesIpc from './ipc/recoveredProfiles';
@@ -378,6 +380,7 @@ const {
   updateConfigPath,
   handleUpdateHelper,
   handleUpdate,
+  handleLiveUpdate,
   reflushCurrentState,
   doesFilterIdExist,
 } = createUpdatePath({
@@ -575,6 +578,12 @@ registerFiltersIpc({
 registerLayersIpc({
   state,
   handleUpdate,
+  handleError,
+  applyingLayer: profiles.applyingLayer,
+});
+registerSmartEqStepIpc({
+  state,
+  handleLiveUpdate,
   handleError,
   applyingLayer: profiles.applyingLayer,
 });

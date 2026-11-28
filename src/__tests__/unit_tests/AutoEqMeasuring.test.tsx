@@ -45,6 +45,7 @@ jest.mock('renderer/audio/LiveAudioContext', () => ({
 }));
 jest.mock('renderer/utils/equalizerApi', () => ({
   setSmartEq: jest.fn(() => Promise.resolve()),
+  playSmartEqStep: jest.fn(() => Promise.resolve()),
 }));
 
 const en = (key: Parameters<typeof translate>[1]) => translate('en', key);

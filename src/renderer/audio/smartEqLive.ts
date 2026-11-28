@@ -5,7 +5,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { ISmartEqSettings } from 'common/constants';
-import { setSmartEq as setSmartEqApi } from '../utils/equalizerApi';
+import {
+  playSmartEqStep,
+  setSmartEq as setSmartEqApi,
+} from '../utils/equalizerApi';
 import { gainsOf } from '../utils/smartEqSolve';
 import {
   LIVE_STEP_DB,
@@ -24,6 +27,14 @@ import { noteSmartEqForming, noteSmartEqWrite } from './songEqSession';
  * carries a newer one, taken from what plays then), and the take's curve is
  * sent at once whatever is in flight, so the order the window sends in is the
  * order the engine hears and the take's curve is always the last word.
+ *
+ * Only that last word is saved. A step is played and nothing more
+ * (`playSmartEqStep`); the take's curve, landing, goes the way every other
+ * change to the layer goes (`setSmartEq`) and is what the output's profile
+ * keeps — sent again by `keep` where the walk had already brought what
+ * plays to it, since there is then nothing left to land. A walk a new song
+ * abandons leaves the profile on the last curve that landed, which the next
+ * song's own curve, or its first edit, replaces.
  */
 
 type TBuild = (gains: Record<string, number>) => ISmartEqSettings | undefined;
@@ -70,6 +81,12 @@ export interface ISmartEqLive {
     landed: () => void,
     tap?: AbortController,
   ) => void;
+  /**
+   * What plays is the answer: kept the way a landing is, if a step put it
+   * there and nothing has kept it since. For where the walk has already
+   * brought what plays to the take's curve, so nothing lands to keep it.
+   */
+  keep: () => void;
   /** Whether `tap` is being kept for a walk that has not landed yet. */
   isWalkingOn: (tap: AbortController) => boolean;
   /**
@@ -92,15 +109,18 @@ export const createSmartEqLive = (deps: ISmartEqLiveDeps): ISmartEqLive => {
   let formed: { layer: ISmartEqSettings | undefined } | undefined;
   let walk: IWalk | undefined;
   let isStepInFlight = false;
+  // What plays was put there by a step, which saves nothing (`playSmartEqStep`).
+  let isPlayingUnkept = false;
 
   const send = (
     layer: ISmartEqSettings | undefined,
     announce: (layer: ISmartEqSettings | undefined) => void,
+    write: (layer: ISmartEqSettings | undefined) => Promise<void>,
   ): Promise<void> => {
     // Announced first, so the song recorder knows the echo for ours.
     announce(layer);
     deps.show(layer);
-    return setSmartEqApi(layer).catch(() => {
+    return write(layer).catch(() => {
       // Reported nowhere, like every background Smart EQ write: the next
       // half second, or the take's own curve, writes again.
     });
@@ -111,7 +131,8 @@ export const createSmartEqLive = (deps: ISmartEqLiveDeps): ISmartEqLive => {
     announce: (layer: ISmartEqSettings | undefined) => void,
   ) => {
     isStepInFlight = true;
-    send(layer, announce)
+    isPlayingUnkept = true;
+    send(layer, announce, playSmartEqStep)
       .finally(() => {
         isStepInFlight = false;
       })
@@ -122,7 +143,8 @@ export const createSmartEqLive = (deps: ISmartEqLiveDeps): ISmartEqLive => {
     noteSmartEqForming(layer, deps.songKey());
 
   const arrive = (landing: IWalk | Omit<IWalk, 'tap'>) => {
-    send(landing.layer, noteSmartEqWrite)
+    isPlayingUnkept = false;
+    send(landing.layer, noteSmartEqWrite, setSmartEqApi)
       .finally(() => {
         landing.landed();
         if ('tap' in landing) {
@@ -172,6 +194,15 @@ export const createSmartEqLive = (deps: ISmartEqLiveDeps): ISmartEqLive => {
         return;
       }
       walk = { layer, build, landed, tap };
+    },
+    keep: () => {
+      if (!isPlayingUnkept || walk) {
+        return;
+      }
+      isPlayingUnkept = false;
+      send(deps.playing(), noteSmartEqWrite, setSmartEqApi).catch(
+        () => undefined,
+      );
     },
     isWalkingOn: (tap) => walk?.tap === tap,
     afterTake: (tap, isLast) => {

@@ -28,7 +28,7 @@ import { writePerformanceReport } from './performance';
 import { writeBugReportMark } from '../bugReportMark';
 import { recordFailure } from '../crashRecovery';
 import { openSupportEmail } from '../safeExternal';
-import type { TReplySink } from '../updatePath';
+import type { TReplySink } from '../updateReply';
 import onWindowMessage from './windowMessages';
 
 export interface IDiagnosticsIpcDeps {

@@ -155,6 +155,9 @@ enum ChannelEnum {
   // The measured correction, stored as its own layer. An empty payload removes
   // it; nothing here ever touches the user's bands.
   SET_SMART_EQ = 'setSmartEq',
+  // A step of the correction coming in while a song is measured: heard at
+  // once, and kept only by the SET_SMART_EQ that lands the curve.
+  PLAY_SMART_EQ_STEP = 'playSmartEqStep',
   // What this output remembers about a song. Read on every settled track, so
   // it is a lookup and not a snapshot of the whole store.
   LOOKUP_SONG_EQ = 'lookupSongEq',

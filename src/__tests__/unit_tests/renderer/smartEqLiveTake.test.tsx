@@ -33,9 +33,13 @@ type TEngine = 'fluid' | 'apo';
 let mockEngine: TEngine = 'fluid';
 let mockLayer: ISmartEqSettings | undefined;
 const mockLayerListeners = new Set<() => void>();
+// A step is played and not kept (`playSmartEqStep`); a landing is kept
+// (`setSmartEq`), and is what the output's profile and state file hold.
+type TWriteKind = 'step' | 'land';
 const mockWrites: Array<{
   frame: number;
   layer: ISmartEqSettings | undefined;
+  kind: TWriteKind;
 }> = [];
 const mockHeld: Array<{ frame: number; layer: ISmartEqSettings }> = [];
 const mockFrame = { at: 0 };
@@ -73,7 +77,11 @@ jest.mock('renderer/utils/I18nContext', () => ({
 }));
 jest.mock('renderer/utils/equalizerApi', () => ({
   setSmartEq: (layer: ISmartEqSettings | undefined) => {
-    mockWrites.push({ frame: mockFrame.at, layer });
+    mockWrites.push({ frame: mockFrame.at, layer, kind: 'land' });
+    return Promise.resolve();
+  },
+  playSmartEqStep: (layer: ISmartEqSettings | undefined) => {
+    mockWrites.push({ frame: mockFrame.at, layer, kind: 'step' });
     return Promise.resolve();
   },
 }));
@@ -145,7 +153,11 @@ const deliverFrames = (start: number, count: number, dipDb: number) => {
 };
 
 interface IPlay {
-  writes: Array<{ frame: number; layer: ISmartEqSettings | undefined }>;
+  writes: Array<{
+    frame: number;
+    layer: ISmartEqSettings | undefined;
+    kind: TWriteKind;
+  }>;
   held: { frame: number; layer: ISmartEqSettings } | undefined;
   /** The take as the graph was told it: every range's evidence at the hold. */
   take: string;
@@ -278,6 +290,15 @@ describe('Smart correction put on while it measures', () => {
     // ...and the last word is the take's curve, exactly, with nothing after.
     const last = live.writes[live.writes.length - 1];
     expect(sameLayer(last.layer, endOnly.held?.layer)).toBe(true);
+    // Only that last word is kept: every step before it is played and not
+    // saved, and the take's curve is saved once, the way end-only writing
+    // saves its one write, which is a landing too.
+    expect(live.writes.slice(0, -1).every(({ kind }) => kind === 'step')).toBe(
+      true,
+    );
+    expect(live.writes.filter(({ kind }) => kind === 'land')).toHaveLength(1);
+    expect(last.kind).toBe('land');
+    expect(endOnly.writes[0].kind).toBe('land');
     expect(sameLayer(live.playing, endOnly.held?.layer)).toBe(true);
     expect(last.frame - heldAt).toBeLessThan(Math.round(3000 / FRAME_MS));
   });
@@ -309,10 +330,14 @@ describe('Smart correction put on while it measures', () => {
     walked.slice(1).forEach(({ frame }, index) => {
       expect(frame - walked[index].frame).toBeGreaterThanOrEqual(halfSecond);
     });
-    // ...and the last word is the take's curve, exactly.
+    // ...and the last word is the take's curve, exactly, kept once.
     expect(
       sameLayer(walked[walked.length - 1].layer, endOnly.held?.layer),
     ).toBe(true);
+    expect(switched.writes.map(({ kind }) => kind)).toEqual([
+      ...walked.slice(1).map(() => 'step'),
+      'land',
+    ]);
     expect(sameLayer(switched.playing, endOnly.held?.layer)).toBe(true);
   });
 

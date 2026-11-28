@@ -30,6 +30,7 @@ jest.mock('renderer/utils/I18nContext', () => ({
 }));
 jest.mock('renderer/utils/equalizerApi', () => ({
   setSmartEq: () => Promise.resolve(),
+  playSmartEqStep: () => Promise.resolve(),
 }));
 jest.mock('renderer/audio/songEqSession', () => ({
   noteSmartEqWrite: () => undefined,

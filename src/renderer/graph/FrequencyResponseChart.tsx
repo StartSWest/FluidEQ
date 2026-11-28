@@ -1412,6 +1412,17 @@ const FrequencyResponseChart = ({
     wavePosition,
   ]);
 
+  // The two curves the handles stand on, by themselves: the same objects
+  // while the bands do not move (`chartCurveCache.ts`), so a step of Smart
+  // correction, which moves only its own line and the output, hands every
+  // handle the point it already has and none of them redraws.
+  const eqCurve = chartData.find((curve) => curve.id === 'EQ Response')?.line
+    .points;
+  // A band kept to the right ear stands on the right ear's curve; every
+  // other band on the left's, which is also the both-ears curve.
+  const rightCurve = chartData.find((curve) => curve.id === RIGHT_EAR_CURVE_ID)
+    ?.line.points;
+
   const editablePoints: IEditableChartPoint[] = useMemo(() => {
     // Sliders are ordered by frequency, so use the exact same ordering when
     // assigning the spectrum palette to graph points. The point and its
@@ -1426,14 +1437,6 @@ const FrequencyResponseChart = ({
         return [filter.id, getBandColor(progress, rainbow)] as const;
       }),
     );
-    const eqCurve = chartData.find((curve) => curve.id === 'EQ Response')?.line
-      .points;
-    // A band kept to the right ear stands on the right ear's curve; every
-    // other band on the left's, which is also the both-ears curve.
-    const rightCurve = chartData.find(
-      (curve) => curve.id === RIGHT_EAR_CURVE_ID,
-    )?.line.points;
-
     return Object.values(filters).map((filter) => {
       const bandColor = colorsById.get(filter.id) || getBandColor(0, rainbow);
       // Where the curve puts it, or — when there is no curve, because the EQ is
@@ -1490,7 +1493,8 @@ const FrequencyResponseChart = ({
     });
   }, [
     filters,
-    chartData,
+    eqCurve,
+    rightCurve,
     rainbow,
     t,
     bypassed,

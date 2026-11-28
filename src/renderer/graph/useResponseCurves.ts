@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { IFiltersMap } from '../../common/constants';
 import { useCurrentEngine } from '../utils/audioEngineContext';
 import { useEnginePreampAudible } from '../utils/enginePreamp';
@@ -18,6 +18,7 @@ import { useTranslation } from '../utils/I18nContext';
 import { useRainbowStops } from '../utils/rainbowPalette';
 import useOutputRate from '../utils/useOutputRate';
 import { buildChartData, IGraphData } from './buildChartData';
+import { createChartCurveCache } from './chartCurveCache';
 import type {
   IChartCurveData,
   IChartLineDataPointsById,
@@ -120,12 +121,17 @@ const useResponseCurves = (): IResponseCurves => {
   const prevFilterLines = useRef<IChartLineDataPointsById>({});
   // Rainbow mode's palette: the EQ curve's halo is drawn in it.
   const rainbow = useRainbowStops();
+  // Each layer's last drawing, so a step of Smart correction draws its own
+  // line and the output, and nothing else (`chartCurveCache.ts`). Made once
+  // for the life of the graph.
+  const [curveCache] = useState(createChartCurveCache);
 
   const { chartData, autoPreAmpValue }: IGraphData = useMemo(
     () =>
       buildChartData({
         bypassed,
         convolution,
+        curveCache,
         customFx,
         driver,
         eqFormat,
@@ -158,6 +164,7 @@ const useResponseCurves = (): IResponseCurves => {
     [
       bypassed,
       convolution,
+      curveCache,
       customFx,
       driver,
       eqFormat,

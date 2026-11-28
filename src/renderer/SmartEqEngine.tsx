@@ -584,6 +584,8 @@ const SmartEqEngine = () => {
         describeSmartEqLayer(measured) === describeSmartEqLayer(before);
       showHeld(result, isUnchanged ? 'unchanged' : 'written', gains);
       if (isUnchanged && (isInPlace || !formed)) {
+        // Kept where the walk is what put it there (`live.keep`).
+        live.keep();
         // What plays is this song's measurement: the song's, for this play.
         if (measured) {
           noteSmartEqHeld(measured);
@@ -596,7 +598,10 @@ const SmartEqEngine = () => {
         // The curve has been coming in, heard and drawn, while it formed: no
         // reveal. The take's own curve lands now when it is a step away or
         // nearer, and otherwise on the music's next half seconds.
-        if (!isInPlace) {
+        if (isInPlace) {
+          // The walk has already brought it here; only keeping is left.
+          live.keep();
+        } else {
           live.land(measured, build, () => undefined, controller);
         }
         if (measured) {
@@ -753,6 +758,7 @@ const SmartEqEngine = () => {
     const isInPlace =
       describeSmartEqLayer(measured) === describeSmartEqLayer(playing);
     if (!isNew && isInPlace) {
+      live.keep();
       return { outcome: 'unchanged', gains, layer: measured };
     }
     // The ranges that actually moved, for the graph to light and the bubble
@@ -761,7 +767,8 @@ const SmartEqEngine = () => {
       ? movedRanges(report.regions, gains, gainsOf(before))
       : [];
     if (isInPlace) {
-      // The walk has already brought it here.
+      // The walk has already brought it here: kept, as a landing would be.
+      live.keep();
       flashCorrection(moved);
     } else {
       // Ours, so the song recorder keeps its loan through it. Marked when it
