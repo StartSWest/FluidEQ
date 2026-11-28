@@ -1,5 +1,7 @@
 const wallpaper = {
   'wallpaper.action': 'Definir como fundo da área de trabalho',
+  'wallpaper.scene.onDesktop': 'Na sua área de trabalho',
+  'wallpaper.scene.another': 'Definir em outro monitor',
   'wallpaper.title': 'Fundo da área de trabalho',
   'wallpaper.description':
     'Mantenha esta cena atrás dos ícones da área de trabalho, movendo-se com a sua música ou calmamente por si só.',

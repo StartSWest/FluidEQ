@@ -1,5 +1,7 @@
 const wallpaper = {
   'wallpaper.action': 'Usar como fondo de escritorio',
+  'wallpaper.scene.onDesktop': 'En tu escritorio',
+  'wallpaper.scene.another': 'Ponerla en otro monitor',
   'wallpaper.title': 'Fondo de escritorio',
   'wallpaper.description':
     'Mantén esta escena detrás de los iconos del escritorio, moviéndose con tu música o con calma por su cuenta.',

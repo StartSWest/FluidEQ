@@ -4,6 +4,8 @@ import type { Dictionary } from '../en';
 
 const wallpaper = {
   'wallpaper.action': '데스크탑 배경으로 설정',
+  'wallpaper.scene.onDesktop': '데스크탑에서 재생 중',
+  'wallpaper.scene.another': '다른 모니터에도 설정',
   'wallpaper.title': '데스크탑 배경',
   'wallpaper.description':
     '이 장면을 데스크탑 아이콘 뒤에 두고 음악과 함께 움직이거나 그 자체로 조용히 움직이세요.',
