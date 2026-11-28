@@ -22,15 +22,26 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   YouTube and the browser too, and their names are never kept. **Manage**
   lists every saved song and album, and Reset all settings keeps them. Songs
   saved in an earlier version moved over with you.
+- **A song's sound never overwrites your own EQ.** A preset saved for a song
+  or an album covers the preset, and the bands and Tone under it stay yours;
+  each song keeps its own changes apart.
 - **Album sounds.** Set a sound on an album's page in the Library and every
   song on it plays that sound, except a song with its own.
-- **Smart correction measures each song once and holds it.** It listens to
-  the song from the source, its curve forms on the graph as it settles, and
-  once it has stopped moving the correction is kept for that song, on top of
-  any preset. **Measure again** listens afresh.
+- **A song shared from another FluidEQ** over Share Audio plays this
+  computer's own song and album sounds.
+- **Smart correction measures each song and holds it.** It listens to the
+  song from the source and comes in while it measures, half a decibel at a
+  time, its curve forming on the graph; once it has stopped moving, the
+  correction is kept for that song alone, on top of any preset, and a song
+  without one plays without it. **Measure again** listens afresh.
+- **Smart correction corrects one way,** so its modes are gone, and it no
+  longer slows the window or the graph while it comes in.
 - **Saved EQs.** **Save EQ** beside the bands keeps the EQ you made under a
-  name, to put on again later or give to songs and albums, which follow it
-  when you update it. The same menu renames and deletes them.
+  name, to give to songs and albums, which follow it when you update it. The
+  saved EQ's name loads one, and **Reload** puts back how it was saved; the
+  disk beside it saves, as **Save changes** to the one that is on, with
+  **Undo**, or as **Save as new EQ…**. **Manage saved EQs…** renames and
+  deletes them.
 
 #### Your microphone
 
@@ -61,13 +72,16 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 #### The equaliser and presets
 
 - **The EQ page in three tabs: Your EQ, Preset and Tone,** with each tab's
-  tools on its row and the bands right under the graph.
+  tools on its row and the bands right under the graph. **Clear EQ** clears
+  your bands and leaves the Tone alone; **Reset Tone** clears the Tone.
 - **Your own presets.** **New preset** makes one: a curve shaped on the
   graph for the EQ and a rack for the DSP page, kept with your presets to
-  edit, rename or duplicate.
+  edit, rename or duplicate. Every preset card has a menu, on its button or
+  a right-click, and on FluidEQ's own presets it offers **Edit a copy**.
 - **The playing preset on the title bar.** The wave at the top names the
   preset that is playing; press it to switch to another, None or a
-  favourite.
+  favourite, search every preset by name or by what it does, and star the
+  ones you like.
 - **A band's settings open over its slider.** Hold Shift on a band, or over
   its point on the graph, to see and type its values; the arrows and Tab step
   to the next band, and Ctrl and the mouse wheel over a band set its Q.
@@ -80,9 +94,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   My curves, with OPRA's library beside them.
 - **Every preset card draws its curve,** a preset is starred from its own
   card, and its notes appear when the pointer rests on it.
-- **The Normalizer is yours, not the preset's.** No DSP preset turns it on or
-  off any more, and switching it keeps the preset's name instead of turning
-  it Custom.
+- **The Normalizer and the Master are yours, not the preset's.** No DSP
+  preset turns them on or off or sets them any more, and switching one keeps
+  the preset's name instead of turning it Custom.
 - **The DSP page's stages lie flat,** with the whole chain's bar across the
   top of every filter, so the chain's preset is always at hand.
 - **Dynamics draws each band's curve,** with the band's level riding it live
@@ -115,7 +129,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   can be renamed from their tags, with plays, playlists and lyrics following,
   and **Undo** puts every file back exactly as it was.
 - **Cover Flow in 3D,** on a glossy floor, with covers that turn smoothly and
-  light from the album in front. Videos turn in it too.
+  light from the album in front, and it scrolls without holding the window
+  up. Videos turn in it too.
 - **Videos and subtitles.** The Videos shelf is a list or a grid of frames
   like the music's, full screen is the film alone, and a Subtitles tab
   finds, imports and styles subtitles; a film reopens with the ones it was
@@ -145,6 +160,18 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   their own switches, and lyrics that glide onto the next line. The Maker's
   note grid zooms and scrolls in pitch.
 
+#### The Compact player
+
+- **The Compact player's sound is the EQ page's own.** Its EQ power key
+  leads the row, with Your EQ and Tone as tabs; under the faders stand the
+  EQ page's tools, from the band count, Add, Clear and Save EQ to Curves and
+  EQ mode; and **Auto EQ** takes the Smart key's place, with Smart
+  correction inside its panel. Every menu opens over the player, never in
+  the full window behind it.
+- **New play controls,** their glyphs alone, with play as a large disc.
+- **The pet sits on the player's picture,** beside the song; **Show the
+  pet** in the player's menu sends her away.
+
 #### The window
 
 - **A light window.** Brightness now runs from fully dark to fully white, and
@@ -157,6 +184,18 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   one switch and one checkbox across the app, and the DSP page, Gaming
   Lab, Share Audio and Online Media laid out like the Library, each with a
   rail down its side.
+- **A new name in the title bar,** written in a broad pen after a logo drawn
+  as the app icon, with the tail of its Q carrying the live sound. The
+  Compact player wears it too.
+- **The pet is new:** a small furry creature with headphones, on her button
+  in the title bar, in the Support dialog and on the Compact player. When
+  she hears the music, the bass, the beat and the treble each move a part of
+  her, and the beat game's card dares whoever sees it to beat your score.
+- **Minimise, maximise and close sit in the corner,** as Windows' own do.
+- **At the largest zoom, tabs that no longer fit move into the actions
+  menu,** the least used first. EQ and the page you are on always stay, and
+  the tabs come back as the window grows or the zoom comes down.
+- **The app icon fills the tray,** with a ring you can see.
 - **Notices in one place,** stacked at the bottom right on the player bar,
   instead of scattered over the window.
 - **The title bar's wave has ten new styles and a Recorder,** a plain
@@ -172,6 +211,25 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   process leaves the graph drawn instead of white.
 
 ### Scenes
+
+#### Plus
+
+- **Plus: every scene in the gallery,** FluidEQ's own and the community's,
+  new ones too, on your graph, your desktop and your lights, for as long as
+  you are a member. It is paid monthly or yearly on Stripe's page in your
+  browser, and FluidEQ never sees your card.
+- **One subscription for FluidEQ and FluidWallpapers.** Get it in either app
+  and it counts in both, on every computer you sign in to.
+- **Plus lives in Scenes.** The gallery opens on it, a scene's page offers
+  it first, and the welcome shows it beside the free account. A member's
+  account card wears the pass, and the account panel says when Plus renews,
+  with **Manage Plus**.
+- **Cancelled, every scene still plays until the date shown,** and **Renew
+  Plus** picks it up again. When Plus ends, the scenes it played stop and
+  their downloads leave this computer, and the gallery offers each of them
+  with a credit, or Plus again.
+- **A credit is the extra that keeps one scene for good,** with or without
+  Plus. A scene you keep says **Yours for good**.
 
 #### Scenes and the window colours
 
@@ -192,10 +250,17 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 #### The look picker and the gallery
 
 - **The look picker is laid out like the Library,** with a rail of places and
-  the makers in tabs of their own. It opens on the look that is playing, and
-  every standard look moves in it, drawn live.
-- **Scene tiles play their clips** while they are in view, in the look picker
-  and the gallery alike; with animations off they stand still.
+  the makers in tabs of their own. It opens on the look that is playing,
+  with every look pictured from the first moment, and a maker's name opens
+  the gallery on their scenes.
+- **One tile plays at a time:** the one under the pointer or the keyboard,
+  at your display's full rate, a standard look drawn live and a scene its
+  clip, in the look picker and the gallery alike. The others show their
+  pictures, which keeps the window light; with animations off they all
+  stand still.
+- **Next and Previous walk the looks in the order the picker shows them,**
+  and the switcher under the graph pictures each look by its real still.
+- **Deleting the look on the graph** goes back to the one played before it.
 - **Auto prepares the next scene while the current one plays** and crossfades
   to it, with no loading ring between.
 - **A 3D scene says so** on its card and on its stage, with its keys in a
@@ -208,6 +273,36 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   the Analyzer; a look you made from one keeps its name and colours and now
   draws as the Analyzer.
 
+#### Looks of your own
+
+- **A look's colours are a gradient.** Pick one of twenty-one ready-made
+  gradients, or shape your own on one bar with up to eight points: press the
+  bar to add one, drag it to move it, and open its colours beside it in
+  FluidEQ's own colour picker. Your gradient stays when **Colour by**
+  changes.
+- **Four new patterns,** Bricks, Waves, Honeycomb and Speakers, and every
+  pattern grows and shrinks on **Tile size**. A picture lies over the whole
+  plot or tiled, as **Fit** chooses. On a white window patterns print in
+  black.
+- **A texture can move with the music:** it drifts as the song builds, is
+  pushed on each kick and glints with the cymbals. **Moves with the music**
+  switches it on.
+- **Textures are light now.** The graphics card prints them, and a picture
+  is read once instead of on every frame.
+
+#### How scenes are drawn
+
+- **Scenes draw on the fast graphics card,** on a PC that has two.
+- **One Quality in place of five drawing settings:** **Auto**, the sharpest picture
+  your graphics card keeps smooth; **Balanced**, lighter on the card and
+  never under half size; and **Full**, always full size with full edge
+  smoothing. It is in View beside the frame rate, and in the Studio's
+  Performance tab.
+- **The frame rate you choose holds** on the graph, the Compact player and
+  the Studio's stage, and it is the same on any display.
+- **Scenes open faster.** FluidEQ's own scenes are prepared ahead, and a
+  scene's compiled drawing is kept, so it opens at once the next time.
+
 #### Credits and downloads
 
 - **A new account starts with one free credit,** one scene to keep. Credits
@@ -216,6 +311,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   kept, with a daily allowance per account; when it is used up, FluidEQ says
   so and when downloads start again. A scene you already have is never
   downloaded again.
+- **FluidEQ's emails are new:** the sign-up code, account recovery and a
+  change of email wear the new name, and replies to your support mail come
+  from support@fluideq.com.
 
 #### Studio
 
@@ -229,6 +327,16 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   and **Reset**, and publishing writes the automatic colours into the scene.
 - **The Studio always wears its own scene,** in full screen too, and is laid
   out like the Library, with the chat in a flat column beside the work.
+- **Scenes can be published at up to 10 MB.**
+- **Publish lights up** once there are changes to publish and the chat has
+  finished its turn well.
+- **The Studio warns when a scene will be slow to load** on Windows, and
+  its AI knows the shapes that cause it.
+- **The chat's model menu names every Claude model with its version,** older
+  versions too, and the accounts card shows the usage and plan of the Claude
+  account you are signed in to.
+- **A chat opens again where you left it,** and after a switch of Claude
+  account an open chat answers on the new one.
 
 ---
 
