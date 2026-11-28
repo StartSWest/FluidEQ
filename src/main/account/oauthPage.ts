@@ -1,21 +1,7 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { BRAND_MARK, PRODUCT_NAME } from '../../common/branding';
-
-/**
- * The app icon's wave colours, first stop to last: Lagoon, as every still
- * mark of the app draws them (`rainbowPalette.ts`' `LAGOON`, which lives on
- * the renderer's side and cannot be imported into main).
- */
-const LAGOON = [
-  '#72f7dd',
-  '#00e5cf',
-  '#00dbe6',
-  '#00ccf5',
-  '#27b8ff',
-  '#51a3ff',
-  '#7a95ff',
-] as const;
+import brandLockup from './oauthPageBrand';
 
 const escapeHtml = (text: string) =>
   text.replace(
@@ -30,36 +16,18 @@ const escapeHtml = (text: string) =>
       })[character] ?? character,
   );
 
-const stops = LAGOON.map(
-  (colour, index) =>
-    `<stop offset="${(index / (LAGOON.length - 1)).toFixed(3)}" stop-color="${colour}"/>`,
-).join('');
-
 /**
- * The app icon as the window's header draws it: the icon's dark face inside
- * a Lagoon edge, the wave across it at the icon's weight. Vector, so it is
- * sharp at any zoom and on any screen.
+ * What the page says happened. Each is a ring with a mark that draws itself
+ * in, in the colour the app gives that outcome.
  */
-const logoTile = `<svg class="tile" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-<defs>
-<linearGradient id="face" x1="0" y1="0" x2=".55" y2="1"><stop stop-color="#101722"/><stop offset=".5" stop-color="#080b11"/><stop offset="1" stop-color="#030508"/></linearGradient>
-<linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">${stops}</linearGradient>
-<linearGradient id="wave" x1="0" y1="0" x2="1" y2="0">${stops}</linearGradient>
-</defs>
-<rect x=".75" y=".75" width="46.5" height="46.5" rx="12" fill="url(#face)" stroke="url(#edge)" stroke-width="1.5"/>
-<path d="${BRAND_MARK.path}" transform="translate(4.8 4.8) scale(.8)" fill="none" stroke="url(#wave)" stroke-width="5.6" stroke-linecap="round"/>
-</svg>`;
-
-/** "Fluid" in white and "EQ" in Lagoon, as the header spells the name. */
-const wordmark = PRODUCT_NAME.endsWith('EQ')
-  ? `<span class="word">${escapeHtml(PRODUCT_NAME.slice(0, -2))}<span class="eq">EQ</span></span>`
-  : `<span class="word">${escapeHtml(PRODUCT_NAME)}</span>`;
-
 const GLYPHS = {
-  // A tick in a ring: done.
-  done: '<path d="M8 12.4l2.7 2.7L16.2 9.4"/>',
-  // A bar and a dot in a ring: something to read.
-  failed: '<path d="M12 7.6v5.2"/><path d="M12 16.3v.1"/>',
+  // A tick: done.
+  done: '<path class="mark-in" pathLength="1" d="M8 12.4l2.7 2.7L16.2 9.4"/>',
+  // A bar and a dot: something went wrong, and there is something to read.
+  failed:
+    '<path class="mark-in" pathLength="1" d="M12 7.6v5.2"/><path d="M12 16.3v.1"/>',
+  // A level bar: stopped, nothing changed.
+  cancelled: '<path class="mark-in" pathLength="1" d="M8.2 12h7.6"/>',
 } as const;
 
 export type TOAuthPageTone = keyof typeof GLYPHS;
@@ -67,8 +35,7 @@ export type TOAuthPageTone = keyof typeof GLYPHS;
 /**
  * The credit as the app draws it (`CoinGlyph`, `CreditCoin`): the struck
  * disc with its edge under it, the polished band, the deep field and the
- * app icon's wave. Here in the app's own teal, since the page has none of
- * the window's colours to borrow.
+ * app icon's wave, in the shipped teal.
  */
 const coinSvg = `<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
 <defs>
@@ -97,12 +64,83 @@ export interface IOAuthInvite {
 }
 
 /**
- * The browser tab's last page after Google: FluidEQ's logo and name, what
- * happened and what to do, in the reader's language and the app's own dark
- * glass. Served by the app's loopback server (`oauthLoopback.ts`), never by
- * the sign-in service, in one file with nothing to fetch, so the page's own
- * policy can refuse everything. Ivan, 2026-11-13: it was a plain card that
- * read as a stub; "we need a nice fluid logo there too".
+ * Two schemes, following the browser's, one set of properties each. The
+ * card, its edge and the text are the account emails'
+ * (`fluideq-premium/supabase/templates`), so the mail that brought somebody
+ * here and the page they land on are one family. The invite is a step of
+ * light on the card with no edge of its own and nothing casts a shadow
+ * (Ivan, 2026-11-19: "no dropshadow always clean"). On a light page the
+ * name's run, the rule and the outcome colours are deepened to read on white
+ * (contrast measured: body 7.5:1, muted 4.8:1, every outcome over 4.5:1).
+ */
+const STYLE = `
+:root{color-scheme:dark light;
+--page:#070d14;--light:rgba(0,229,207,.10);--card:#0d1d2c;--card-light:rgba(0,229,207,.07);--edge:#1e3a52;--panel:#13293b;
+--title:#ecf6fb;--body:#bdd2e1;--muted:#7d97ab;
+--ink-from:#67f1b7;--ink-mid:#00e5cf;--ink-to:#54ff8a;
+--done:#00e5cf;--failed:#ffb86b;--cancelled:#9db1c0}
+@media (prefers-color-scheme:light){:root{
+--page:#f2f6f9;--light:rgba(0,190,172,.12);--card:#fff;--card-light:rgba(0,190,172,.07);--edge:#d6e2ea;--panel:#eaf5f4;
+--title:#0b1a24;--body:#3f5868;--muted:#5d7686;
+--ink-from:#049164;--ink-mid:#009181;--ink-to:#009639;
+--done:#007f73;--failed:#a65a00;--cancelled:#5d7686}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{display:grid;place-items:center;min-height:100vh;padding:32px 20px;color:var(--title);
+background:radial-gradient(70% 55% at 50% 0%,var(--light),transparent 70%),var(--page);
+font:15px/1.55 -apple-system,"Segoe UI",Ubuntu,Cantarell,"Noto Sans","DejaVu Sans",sans-serif;
+font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+main{width:min(440px,100%);text-align:center}
+.card{padding:40px 32px 34px;border-radius:18px;border:1px solid var(--edge);
+background:radial-gradient(90% 45% at 50% 0%,var(--card-light),transparent 70%),var(--card)}
+.brand{display:flex;align-items:center;justify-content:center;gap:9px;height:50px}
+.mark{flex:none;width:50px;height:50px}
+.word{flex:none;height:41px;width:auto}
+.ink-from{stop-color:var(--ink-from)}.ink-mid{stop-color:var(--ink-mid)}.ink-to{stop-color:var(--ink-to)}
+.logo-1{stop-color:#67f1b7}.logo-2{stop-color:#61f0ba}.logo-3{stop-color:#5aefbd}.logo-4{stop-color:#53edbf}.logo-5{stop-color:#4cecc2}
+.glow{flood-color:#5aefbd;flood-opacity:.7}
+.rule{width:72px;height:2px;margin:26px auto 30px;border-radius:2px;
+background:linear-gradient(90deg,transparent,var(--ink-mid) 30%,var(--ink-to) 70%,transparent)}
+.glyph{display:block;width:44px;height:44px;margin:0 auto 14px;fill:none;stroke:var(--tone);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.glyph circle{stroke-width:1.5;fill:color-mix(in srgb,var(--tone) 12%,transparent)}
+.done{--tone:var(--done)}.failed{--tone:var(--failed)}.cancelled{--tone:var(--cancelled)}
+h1{margin:0 0 8px;font-size:23px;font-weight:700;line-height:1.3;letter-spacing:-.005em;text-wrap:balance}
+p{margin:0 auto;max-width:40ch;color:var(--body);text-wrap:pretty}
+.invite{display:flex;align-items:center;gap:16px;margin-top:28px;padding:16px 18px;border-radius:14px;text-align:left;
+background:var(--panel)}
+.coin{position:relative;flex:none;width:52px;height:52px}
+.coin svg{display:block;width:100%;height:100%}
+.coin b{position:absolute;right:-6px;bottom:-4px;display:grid;place-items:center;min-width:24px;height:24px;padding:0 5px;border-radius:999px;
+border:3px solid var(--panel);background:linear-gradient(160deg,#fff -40%,#a1fcff 45%,#1bdee7);color:#04211d;font-size:13px;font-weight:700;line-height:1}
+.invite p{margin:0;max-width:none;color:var(--title);font-weight:600;font-size:14.5px;line-height:1.5}
+.site{display:inline-block;margin-top:18px;padding:6px 10px;color:var(--muted);font-size:12.5px;text-decoration:none;border-radius:8px}
+.site:hover,.site:focus-visible{color:var(--body)}
+.site:focus-visible{outline:2px solid var(--done);outline-offset:1px}
+@media (max-width:420px){body{padding:20px 14px}.card{padding:32px 20px 28px}
+.brand{height:44px;gap:8px}.mark{width:44px;height:44px}.word{height:36px}h1{font-size:21px}.invite{gap:14px;padding:14px}}
+@media (prefers-reduced-motion:no-preference){
+.wave{stroke-dasharray:60;stroke-dashoffset:60;animation:draw .9s cubic-bezier(.3,.7,0,1) .15s forwards}
+.glint{opacity:0;animation:show .4s ease 1s forwards}
+.word{clip-path:inset(0 100% 0 0);animation:write 1.1s cubic-bezier(.45,.05,.2,1) .35s forwards}
+.mark-in{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .5s cubic-bezier(.3,.7,0,1) .9s forwards}
+.coin{animation:float 6s ease-in-out 1.4s infinite}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes show{to{opacity:1}}
+@keyframes write{to{clip-path:inset(0)}}
+@keyframes float{50%{transform:translateY(-3px) rotate(3deg)}}
+`;
+
+/**
+ * The browser tab's last page after signing in, with Google for the account
+ * or with GitHub for the forum: FluidEQ's handwritten name, what happened and
+ * what to do, in the reader's language. Served by the app's own loopback
+ * servers (`oauthLoopback.ts`, `githubOAuth.ts`), never by a sign-in service,
+ * in one file with nothing to fetch, so the page's own policy can refuse
+ * everything; the address can carry a code until this page replaces it, so
+ * it sends no referrer anywhere, the one link out included.
+ *
+ * Ivan, 2026-11-28: "improve all screens when login in like this one to
+ * match the app and handwritten title".
  */
 export const oauthPage = (
   lang: string,
@@ -112,51 +150,19 @@ export const oauthPage = (
   invite?: IOAuthInvite,
 ): string => `<!doctype html>
 <html lang="${escapeHtml(lang)}"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
 <title>${escapeHtml(title)} · ${escapeHtml(PRODUCT_NAME)}</title>
-<style>
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
-body{display:grid;place-items:center;min-height:100vh;padding:24px;color:#e8f4f6;
-background:radial-gradient(60% 50% at 30% 18%,rgba(0,204,245,.16),transparent 70%),
-radial-gradient(55% 45% at 78% 88%,rgba(122,149,255,.14),transparent 70%),#060a0f;
-font:15px/1.55 -apple-system,"Segoe UI",Ubuntu,Cantarell,"Noto Sans","DejaVu Sans",sans-serif;
-font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
-main{width:min(460px,100%);padding:40px 36px 30px;border-radius:22px;text-align:center;
-background:linear-gradient(180deg,rgba(0,204,245,.07),transparent 42%) padding-box,
-linear-gradient(#0b1219,#0b1219) padding-box,
-linear-gradient(135deg,rgba(114,247,221,.5),rgba(39,184,255,.16) 45%,rgba(122,149,255,.45)) border-box;
-border:1px solid transparent;
-box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.4)}
-.brand{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:30px}
-.tile{width:64px;height:64px;filter:drop-shadow(0 10px 24px rgba(39,184,255,.3))}
-.tile path{filter:drop-shadow(0 0 1.5px rgba(0,204,245,.7))}
-.word{font-size:26px;font-weight:700;letter-spacing:-.01em;line-height:1}
-.eq{background:linear-gradient(90deg,#00e5cf,#27b8ff 60%,#7a95ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.state{display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:26px;border-top:1px solid rgba(255,255,255,.07)}
-.glyph{width:40px;height:40px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.glyph circle{stroke-width:1.5}
-.done .glyph{stroke:#00e5cf}.done .glyph circle{fill:rgba(0,229,207,.12)}
-.failed .glyph{stroke:#ffb86b}.failed .glyph circle{fill:rgba(255,184,107,.12)}
-h1{margin:0 0 6px;font-size:22px;font-weight:700;line-height:1.3;text-wrap:balance}
-p{margin:0 auto;max-width:40ch;color:#a7bfc6;text-wrap:pretty}
-.wave{display:block;width:100%;height:24px;margin-top:30px;opacity:.45}
-.invite{display:flex;align-items:center;gap:18px;margin-top:24px;padding:16px 18px;border-radius:16px;text-align:left;
-background:linear-gradient(135deg,rgba(0,229,207,.1),rgba(39,184,255,.04));border:1px solid rgba(114,247,221,.28)}
-.coin{position:relative;flex:none;width:64px;height:64px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.45)) drop-shadow(0 0 14px rgba(27,222,231,.35))}
-.coin svg{display:block;width:100%;height:100%}
-.coin b{position:absolute;right:-7px;bottom:-5px;display:grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:999px;
-border:3px solid #0b1219;background:linear-gradient(160deg,#fff -40%,#a1fcff 45%,#1bdee7);color:#060a0f;font-size:15px;font-weight:700;line-height:1}
-.invite p{margin:0;max-width:none;color:#e8f4f6;font-weight:600}
-@keyframes float{50%{transform:translateY(-4px) rotate(3deg)}}
-@media (prefers-reduced-motion:no-preference){.coin{animation:float 6s ease-in-out infinite}}
-</style></head>
-<body><main class="${tone}">
-<div class="brand">${logoTile}${wordmark}</div>
-<div class="state"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.25"/>${GLYPHS[tone]}</svg>
-<div><h1>${escapeHtml(title)}</h1><p>${escapeHtml(body)}</p></div></div>
+<style>${STYLE}</style></head>
+<body><main>
+<div class="card ${tone}">
+${brandLockup()}
+<div class="rule"></div>
+<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.25"/>${GLYPHS[tone]}</svg>
+<h1>${escapeHtml(title)}</h1>
+<p>${escapeHtml(body)}</p>
 ${invite ? `<div class="invite"><span class="coin">${coinSvg}<b>${invite.count}</b></span><p>${escapeHtml(invite.line)}</p></div>` : ''}
-<svg class="wave" viewBox="0 0 440 28" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="line" x1="0" y1="0" x2="1" y2="0">${stops}</linearGradient></defs>
-<path d="M0 14C18 2 37 2 55 14S92 26 110 14 147 2 165 14 202 26 220 14 257 2 275 14 312 26 330 14 367 2 385 14 422 26 440 14" fill="none" stroke="url(#line)" stroke-width="1.5" stroke-linecap="round"/></svg>
+</div>
+<a class="site" href="https://fluideq.com" rel="noreferrer">fluideq.com</a>
 </main></body></html>`;
