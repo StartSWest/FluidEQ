@@ -482,6 +482,20 @@ it under the terms of the GNU General Public License version 3 or later.
     width: 15px;
     height: 15px;
   }
+
+  // On the desktop: the check, in the accent the column's "Included with
+  // Plus" mark wears ($active-ink, the "in your looks" line's, measured too
+  // faint for a 1.5px stroke on the dark page); still pressable, to change
+  // how it plays or where.
+  &.is-on svg {
+    color: $text-accent;
+  }
+
+  // Set during this visit: the check arrives instead of standing there, which
+  // is the whole of the confirmation — nothing is shown and taken away again.
+  &.is-arrived svg {
+    @include animate(pop-in, $motion-base);
+  }
 }
 
 // ---------------------------------------------------------------- the status

@@ -1,5 +1,7 @@
 const wallpaper = {
   'wallpaper.action': 'デスクトップの背景に設定',
+  'wallpaper.scene.onDesktop': 'デスクトップで再生中',
+  'wallpaper.scene.another': '別のモニターにも設定',
   'wallpaper.title': 'デスクトップの背景',
   'wallpaper.description':
     'このシーンをデスクトップアイコンの背面に表示し、音楽に合わせて、または穏やかに単独で動かします。',

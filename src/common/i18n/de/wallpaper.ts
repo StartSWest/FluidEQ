@@ -1,5 +1,7 @@
 const wallpaper = {
   'wallpaper.action': 'Als Desktophintergrund festlegen',
+  'wallpaper.scene.onDesktop': 'Auf Ihrem Desktop',
+  'wallpaper.scene.another': 'Auf einem weiteren Monitor festlegen',
   'wallpaper.title': 'Desktophintergrund',
   'wallpaper.description':
     'Diese Szene bleibt hinter den Desktopsymbolen und bewegt sich zu Ihrer Musik oder ruhig für sich.',

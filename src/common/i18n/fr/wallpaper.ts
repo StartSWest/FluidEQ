@@ -1,5 +1,7 @@
 const wallpaper = {
   'wallpaper.action': 'Définir comme arrière-plan du Bureau',
+  'wallpaper.scene.onDesktop': 'Sur votre Bureau',
+  'wallpaper.scene.another': 'Définir sur un autre écran',
   'wallpaper.title': 'Arrière-plan du Bureau',
   'wallpaper.description':
     'Gardez cette scène derrière les icônes du Bureau, animée par votre musique ou calmement d’elle-même.',

@@ -1,5 +1,7 @@
 const wallpaper = {
   'wallpaper.action': 'Установить как фон рабочего стола',
+  'wallpaper.scene.onDesktop': 'На вашем рабочем столе',
+  'wallpaper.scene.another': 'Установить на другом мониторе',
   'wallpaper.title': 'Фон рабочего стола',
   'wallpaper.description':
     'Оставьте эту сцену за значками рабочего стола: она будет двигаться под вашу музыку или спокойно сама по себе.',

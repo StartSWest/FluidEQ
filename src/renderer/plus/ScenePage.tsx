@@ -21,7 +21,6 @@ import { useTranslation } from '../utils/I18nContext';
 import { setGraphLook } from '../utils/graphStyle';
 import { sceneSkyColour } from '../utils/sceneTint';
 import { useRememberedSceneSky } from '../utils/sceneTintStore';
-import { WallpaperSceneAction } from '../wallpaper/WallpaperControls';
 import useGalleryLocalScenes from './useGalleryLocalScenes';
 import GalleryCard from './GalleryCard';
 import { addGalleryScene, useAddingScenes } from './galleryActions';
@@ -43,6 +42,7 @@ import {
 } from './plusNavigation';
 import ReportDialog from './ReportDialog';
 import SceneGet, { SceneLockedVeil } from './SceneGet';
+import SceneDesktopAction from './SceneDesktopAction';
 import SceneInspectButton from './SceneInspectButton';
 import GalleryScenePreview from './GalleryScenePreview';
 import type { TPreviewTrouble } from './ScenePreview';
@@ -530,6 +530,14 @@ export default function ScenePage({
               className="gallery-like--large"
             />
           }
+          desktop={
+            <SceneDesktopAction
+              scene={scene}
+              name={name}
+              current={current}
+              unavailable={preview.state === 'failed'}
+            />
+          }
         />
         {current && (
           <p className="gallery-scene__have">
@@ -537,7 +545,6 @@ export default function ScenePage({
             {t(inLooksKey)}
           </p>
         )}
-        {current && local && <WallpaperSceneAction lookId={local.lookId} />}
         {scene.official && owned && (
           <SceneInspectButton sceneId={scene.sceneId} />
         )}
