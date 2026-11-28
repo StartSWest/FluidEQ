@@ -1,7 +1,5 @@
 const wallpaper = {
   'wallpaper.action': '设为桌面背景',
-  'wallpaper.scene.onDesktop': '已在桌面上播放',
-  'wallpaper.scene.another': '设到另一台显示器',
   'wallpaper.title': '桌面背景',
   'wallpaper.description':
     '让此场景显示在桌面图标后方，随音乐而动，或独自平静地播放。',

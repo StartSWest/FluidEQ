@@ -1,3 +1,4 @@
+import { useOwnsLook } from '../plus/sceneStore';
 import Glyph from '../community/Glyph';
 import { useTranslation } from '../utils/I18nContext';
 import WallpaperDialog from './WallpaperDialog';
@@ -89,6 +90,23 @@ export function SetDesktopButton({ lookId }: { lookId: string }) {
       {t('wallpaper.action')}
     </button>
   );
+}
+
+/**
+ * Put this scene behind the desktop icons, from its page in the gallery.
+ *
+ * A scene's file stays on disk after Plus lapses, and this page offers the
+ * button from what is installed, so it reached accounts the desktop manager
+ * then refused with `not-entitled` — the press opened the monitors dialog and
+ * the failure only arrived at the end of it. Shown for a scene this account
+ * owns only; the page's own "Get" is the way to the rest. The two entry
+ * points on the graph need no such check: neither exists unless a scene is
+ * drawn there, and only an owned scene is ever drawn.
+ */
+export function WallpaperSceneAction({ lookId }: { lookId: string }) {
+  const canSet = useCanSetDesktop();
+  const owned = useOwnsLook(lookId);
+  return canSet && owned ? <SetDesktopButton lookId={lookId} /> : null;
 }
 
 /** One line for every monitor's background, beside the Visualizers title. */

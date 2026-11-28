@@ -4,8 +4,6 @@ import type { Dictionary } from '../en';
 
 const wallpaper = {
   'wallpaper.action': '設定為桌面背景',
-  'wallpaper.scene.onDesktop': '已在桌面上播放',
-  'wallpaper.scene.another': '設定到另一台顯示器',
   'wallpaper.title': '桌面背景',
   'wallpaper.description': '將此場景放在桌面圖示後面，隨音樂移動或獨自平靜。',
   'wallpaper.manage.description': '每個顯示器在桌面圖示後面顯示的內容。',

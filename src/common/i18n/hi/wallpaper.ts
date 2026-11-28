@@ -1,7 +1,5 @@
 const wallpaper = {
   'wallpaper.action': 'डेस्कटॉप बैकग्राउंड के रूप में सेट करें',
-  'wallpaper.scene.onDesktop': 'आपके डेस्कटॉप पर',
-  'wallpaper.scene.another': 'दूसरे मॉनिटर पर सेट करें',
   'wallpaper.title': 'डेस्कटॉप बैकग्राउंड',
   'wallpaper.description':
     'इस सीन को डेस्कटॉप आइकन के पीछे रखें — आपके संगीत के साथ या अपने आप शांति से चलता हुआ।',
