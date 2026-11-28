@@ -73,7 +73,41 @@ describe('the checkout page a build opens', () => {
     expect(isCheckoutForMode(TEST, 'test')).toBe(true);
     expect(isCheckoutForMode(LIVE, 'test')).toBe(false);
     expect(
+      isCheckoutForMode('https://checkout.stripe.com/c/pay/x', 'test'),
+    ).toBe(false);
+  });
+
+  // Ivan, 2026-11-28: "when trying to get the credits saying error". The
+  // sandbox answered `/g/pay/cs_test_...` (read from the session itself), and
+  // a check pinned to `/c/pay/` refused every page it made.
+  it('reads the session id wherever Stripe puts it in the path', () => {
+    const SANDBOX =
+      'https://checkout.stripe.com/g/pay/cs_test_a1B2c3#fidkdWxOYHwnPyd1blpxYHZxWjA0';
+    expect(isCheckoutForMode(SANDBOX, 'test')).toBe(true);
+    expect(
       isCheckoutForMode('https://checkout.stripe.com/pay/cs_test_x', 'test'),
+    ).toBe(true);
+    expect(
+      isCheckoutForMode(
+        'https://checkout.stripe.com/g/pay/cs_live_a1B2c3#fid',
+        'test',
+      ),
+    ).toBe(false);
+    expect(isCheckoutForMode(SANDBOX, 'live')).toBe(true);
+  });
+
+  it('is never a path that names a live session beside a test one', () => {
+    expect(
+      isCheckoutForMode(
+        'https://checkout.stripe.com/c/pay/cs_live_a1/cs_test_b2',
+        'test',
+      ),
+    ).toBe(false);
+    expect(
+      isCheckoutForMode(
+        'https://checkout.stripe.com/c/pay/cs_test_a1/cs_live_b2',
+        'test',
+      ),
     ).toBe(false);
   });
 

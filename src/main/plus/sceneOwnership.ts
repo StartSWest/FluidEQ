@@ -424,7 +424,7 @@ export const createSceneOwnership = ({
       if (!userId || !auth) {
         return { ok: false, reason: 'signed-out' };
       }
-      const page = await startCreditCheckout(auth, packId, locale);
+      const page = await startCreditCheckout(auth, packId, locale, { logger });
       if (page.ok && accountId() === userId) {
         owe({ userId, balance: known()?.balance ?? 0 });
       }

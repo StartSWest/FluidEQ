@@ -144,17 +144,24 @@ export const STRIPE_CHECKOUT_ORIGIN = 'https://checkout.stripe.com';
 /**
  * A Stripe Checkout page made for this account and this pack, in the Stripe
  * mode this build buys in (`common/billingMode.ts`): test under `pnpm dev`,
- * live in every build that ships. Who is sold a test page is the server's to
- * decide (the admin and its testers); anybody else is told the pack is not
- * on sale, as for a pack with no price. A build that buys in test mode opens
- * a test session's page alone (`isCheckoutForMode`): a server from before
- * premium 0125 ignores the mode and answers a live page.
+ * live in every build that ships. The server sells a test page to any
+ * account (premium 0126), and a pack with no test price is not on sale, as
+ * for a pack with no price. A build that buys in test mode opens a test
+ * session's page alone (`isCheckoutForMode`): a server from before premium
+ * 0126 ignores the mode and answers a live page. Why a page is not opened
+ * goes to `logger`, because the window can only say that something failed.
  */
 export const startCreditCheckout = async (
   auth: IGalleryAuth,
   packId: string,
   locale: TCheckoutLocale,
-  mode: TBillingMode = BILLING_MODE,
+  {
+    mode = BILLING_MODE,
+    logger,
+  }: {
+    mode?: TBillingMode;
+    logger?: { warn(message: string): void };
+  } = {},
 ): Promise<
   { ok: true; url: string } | { ok: false; reason: TCheckoutFailure }
 > => {
@@ -195,8 +202,16 @@ export const startCreditCheckout = async (
     // `pack_not_on_sale`: a pack the store lists with no Stripe price yet. A
     // server without the function answers 404 with no such word.
     if (refusal === 'pack_not_on_sale' || refusal === 'invalid_pack') {
+      logger?.warn(
+        `Get more credits: ${packId} is not on sale in ${mode} mode`,
+      );
       return { ok: false, reason: 'not-on-sale' };
     }
+    logger?.warn(
+      `Get more credits: the server answered ${response.status} (${
+        typeof refusal === 'string' ? refusal : 'no reason'
+      })`,
+    );
     return { ok: false, reason: storeFailureOf(response.status) };
   }
   try {
@@ -205,10 +220,17 @@ export const startCreditCheckout = async (
       typeof body === 'object' && body !== null
         ? (body as Record<string, unknown>).url
         : undefined;
-    return typeof url === 'string' && isCheckoutForMode(url, mode)
-      ? { ok: true, url }
-      : { ok: false, reason: 'server' };
+    if (typeof url === 'string' && isCheckoutForMode(url, mode)) {
+      return { ok: true, url };
+    }
+    // The page itself is never written down: its address opens a session
+    // made for this account.
+    logger?.warn(
+      `Get more credits: the server answered a page that is not a ${mode}-mode Stripe checkout`,
+    );
+    return { ok: false, reason: 'server' };
   } catch {
+    logger?.warn('Get more credits: the server answered no page');
     return { ok: false, reason: 'server' };
   }
 };

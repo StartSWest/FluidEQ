@@ -35,14 +35,27 @@ export const BILLING_MODE: TBillingMode = billingModeOf(process.env.NODE_ENV);
 /** Stripe's own checkout, the one place this app sends anybody to pay. */
 const STRIPE_CHECKOUT = 'https://checkout.stripe.com';
 
+/** A Checkout Session's id as Stripe writes it into its page's path. */
+const SESSION_ID = /^cs_(test|live)_/;
+
 /**
  * A checkout page the server answered is one to open in `mode`: Stripe's
  * own, over https, with no credentials in it, and in test mode a session
- * Stripe made in test mode - its id says so (`/c/pay/cs_test_...`, against
+ * Stripe made in test mode - its id says so (`cs_test_...`, against
  * `cs_live_...`). The server is asked for a test checkout, but one that
  * ignored the word (any server before 0126) would answer a live page, and
  * `pnpm dev` would take a real card on it: such a page is refused instead.
  * A release opens any page of Stripe's checkout, as it always did.
+ *
+ * The id is read from whichever segment of the path carries it, never from
+ * a fixed place: Stripe treats the page's address as its own, and moved it.
+ * Pages were `/c/pay/cs_test_...` when this was written, and the sandbox
+ * credits sell in (API version 2026-09-30) answers `/g/pay/cs_test_...`
+ * (read from the session itself on 2026-11-28). A check pinned to `/c/pay/`
+ * refused every test page that sandbox made, and "Get more credits" in
+ * `pnpm dev` said there was an error while Stripe had made the page fine.
+ * Exactly one segment may look like a session id, so a path cannot carry a
+ * test id beside the live one it really is.
  */
 export const isCheckoutForMode = (
   url: unknown,
@@ -57,10 +70,20 @@ export const isCheckoutForMode = (
   } catch {
     return false;
   }
+  if (
+    parsed.origin !== STRIPE_CHECKOUT ||
+    parsed.username !== '' ||
+    parsed.password !== ''
+  ) {
+    return false;
+  }
+  if (mode === 'live') {
+    return true;
+  }
+  const sessions = parsed.pathname
+    .split('/')
+    .filter((segment) => SESSION_ID.test(segment));
   return (
-    parsed.origin === STRIPE_CHECKOUT &&
-    parsed.username === '' &&
-    parsed.password === '' &&
-    (mode === 'live' || parsed.pathname.startsWith('/c/pay/cs_test_'))
+    sessions.length === 1 && sessions.every((id) => id.startsWith('cs_test_'))
   );
 };

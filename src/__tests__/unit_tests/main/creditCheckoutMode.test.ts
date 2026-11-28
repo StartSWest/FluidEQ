@@ -52,7 +52,7 @@ describe('Get more credits in the Stripe mode the build buys in', () => {
   it('asks for a test page under pnpm dev, and opens it', async () => {
     const { auth, sent } = answering(200, { url: TEST_PAGE });
     await expect(
-      startCreditCheckout(auth, 'pack-5', 'en', 'test'),
+      startCreditCheckout(auth, 'pack-5', 'en', { mode: 'test' }),
     ).resolves.toEqual({
       ok: true,
       url: TEST_PAGE,
@@ -67,7 +67,7 @@ describe('Get more credits in the Stripe mode the build buys in', () => {
   it('asks a release what it always asked, with no mode, and opens a live page', async () => {
     const { auth, sent } = answering(200, { url: LIVE_PAGE });
     await expect(
-      startCreditCheckout(auth, 'pack-5', 'en', 'live'),
+      startCreditCheckout(auth, 'pack-5', 'en', { mode: 'live' }),
     ).resolves.toEqual({
       ok: true,
       url: LIVE_PAGE,
@@ -89,17 +89,60 @@ describe('Get more credits in the Stripe mode the build buys in', () => {
   it('never opens a live page from a development build', async () => {
     const { auth } = answering(200, { url: LIVE_PAGE });
     await expect(
-      startCreditCheckout(auth, 'pack-5', 'en', 'test'),
+      startCreditCheckout(auth, 'pack-5', 'en', { mode: 'test' }),
     ).resolves.toEqual({
       ok: false,
       reason: 'server',
     });
   });
 
+  // Ivan, 2026-11-28: "when trying to get the credits saying error". Stripe's
+  // sandbox makes its pages at /g/pay/, and a refused page used to leave
+  // nothing in the log to say the server had answered fine.
+  it('opens the sandbox page wherever Stripe puts it, and says in the log why a page is refused', async () => {
+    const sandboxPage =
+      'https://checkout.stripe.com/g/pay/cs_test_a1B2c3#fidkdWxOYHwnPyd1blpxYHZxWjA0';
+    const opened = answering(200, { url: sandboxPage });
+    const quiet = { warn: jest.fn() };
+    await expect(
+      startCreditCheckout(opened.auth, 'pack-12', 'en', {
+        mode: 'test',
+        logger: quiet,
+      }),
+    ).resolves.toEqual({ ok: true, url: sandboxPage });
+    expect(quiet.warn).not.toHaveBeenCalled();
+
+    const refused = answering(200, { url: LIVE_PAGE });
+    const logger = { warn: jest.fn() };
+    await startCreditCheckout(refused.auth, 'pack-12', 'en', {
+      mode: 'test',
+      logger,
+    });
+    expect(logger.warn).toHaveBeenCalledWith(
+      'Get more credits: the server answered a page that is not a test-mode Stripe checkout',
+    );
+    // The address opens a session made for the account: never written down.
+    expect(JSON.stringify(logger.warn.mock.calls)).not.toContain('cs_live_');
+  });
+
+  it('says in the log what the server answered when it refuses', async () => {
+    const { auth } = answering(500, { error: 'server' });
+    const logger = { warn: jest.fn() };
+    await expect(
+      startCreditCheckout(auth, 'pack-5', 'en', {
+        mode: 'test',
+        logger,
+      }),
+    ).resolves.toMatchObject({ ok: false });
+    expect(logger.warn).toHaveBeenCalledWith(
+      'Get more credits: the server answered 500 (server)',
+    );
+  });
+
   it('tells an account the server sells no test page to that the pack is not on sale', async () => {
     const { auth } = answering(404, { error: 'pack_not_on_sale' });
     await expect(
-      startCreditCheckout(auth, 'pack-5', 'en', 'test'),
+      startCreditCheckout(auth, 'pack-5', 'en', { mode: 'test' }),
     ).resolves.toEqual({
       ok: false,
       reason: 'not-on-sale',
