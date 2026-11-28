@@ -39,13 +39,14 @@ import {
 import type { LocaleCode } from 'common/i18n';
 import { isMemberLookId } from 'common/memberScenes';
 import type { IGalleryScene } from 'common/plusGallery';
-import { isPremiumLookId, packIdOfLook } from 'common/scenePacks';
+import { isPremiumLookId, lockedLookId, packIdOfLook } from 'common/scenePacks';
 import {
   getCustomLook,
   getCustomLooks,
   subscribeCustomLooks,
 } from './customLooks';
 import {
+  getLockedMemberScenes,
   getUsableMemberScene,
   getUsableMemberScenes,
   isMemberSceneBlocked,
@@ -58,6 +59,7 @@ import {
 } from './memberScenes';
 import {
   getAwayScenes,
+  getLockedScenes,
   getUsableScene,
   getUsableScenes,
   isSceneBlocked,
@@ -655,9 +657,24 @@ const selectionIsGone = (): boolean => {
   if (!isSceneRenderingAvailable()) {
     return false;
   }
-  return isMemberLookId(selectedId)
-    ? isMemberSceneListingLoaded() && !isMemberSceneBlocked(selectedId)
-    : isScenePackListingLoaded() && !isSceneBlocked(packIdOfLook(selectedId));
+  // A scene locked by a lapse (Plus ended, or a scene that needs it) is still
+  // listed, as a locked row: renewing brings it straight back, so it is not
+  // gone and keeps its card in its place (Ivan, 2026-11-14). Only a scene in
+  // no list at all is gone.
+  if (isMemberLookId(selectedId)) {
+    const locked = lockedLookId(selectedId);
+    return (
+      isMemberSceneListingLoaded() &&
+      !isMemberSceneBlocked(selectedId) &&
+      !getLockedMemberScenes().some((scene) => scene.lookId === locked)
+    );
+  }
+  const packId = packIdOfLook(selectedId);
+  return (
+    isScenePackListingLoaded() &&
+    !isSceneBlocked(packId) &&
+    !getLockedScenes().some((scene) => scene.id === packId)
+  );
 };
 
 // A scene can stop being playable underneath the selection. Set aside this

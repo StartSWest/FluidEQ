@@ -161,6 +161,19 @@ describe("a member's scenes in the look store", () => {
     expect(graphStyle.getGraphLookId()).toBe(LOOK_ID);
     expect(window.localStorage.getItem('fluideq-graph-style')).toBe(LOOK_ID);
   });
+
+  // POSITIVE CONTROL for the two lapse cases above: the same scene in no list
+  // at all, locked or not, is gone, and the graph goes to the Analyzer
+  // (Ivan, 2026-11-28). A lapse is a locked row, which is still listed.
+  it('goes to the Analyzer when the chosen scene is in no list at all', () => {
+    const { graphStyle, members } = load(LOOK_ID);
+    members.adoptMemberSceneListingForTesting(listing(true));
+    members.adoptMemberSceneListingForTesting({ scenes: [], locked: [] });
+    expect(graphStyle.getGraphLookId()).not.toBe(LOOK_ID);
+    expect(window.localStorage.getItem('fluideq-graph-style')).not.toBe(
+      LOOK_ID,
+    );
+  });
 });
 
 /**
