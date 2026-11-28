@@ -44,7 +44,11 @@ import LookPickerDrawing from './lookFigures';
 import RailDrawing from './railFigures';
 import MicPageDrawing from './micFigures';
 import OnlineMediaDrawing from './onlineFigure';
-import { SceneDrawing, VisualizersDrawing } from './plusFigures';
+import {
+  PlusOfferDrawing,
+  SceneDrawing,
+  VisualizersDrawing,
+} from './plusFigures';
 import ShareDrawing from './shareFigures';
 import SoundPanelDrawing from './soundPanelFigures';
 import StudioDrawing from './studioFigures';
@@ -119,6 +123,7 @@ const HELP_LIVE_FIGURES: Readonly<Record<THelpLiveId, ComponentType>> = {
   'player-queue': PlayerDrawing,
   'player-sound': PlayerDrawing,
   'player-top': PlayerDrawing,
+  'plus-offer': PlusOfferDrawing,
   'rail-left': RailDrawing,
   'share-page': ShareDrawing,
   'sound-panel': SoundPanelDrawing,

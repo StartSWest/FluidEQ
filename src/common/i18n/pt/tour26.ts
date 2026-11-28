@@ -99,26 +99,28 @@ const tour26 = {
 
   'tour.v26.also': 'Também na 2.6',
   'tour.v26.also.normalizer':
-    'O Normalizador é seu: nenhum preset de DSP o liga ou desliga mais.',
+    'O Normalizador e o Master são seus: nenhum preset de DSP os liga ou desliga mais.',
   'tour.v26.also.deEsser':
     'Sons de “s” mais suaves em mais presets de DSP, e os cortes de graves e agudos ouvidos assim que o botão gira.',
+  'tour.v26.also.amp':
+    'O som do Player compacto é o da página EQ, com EQ automático, Salvar EQ e o mascote sobre a imagem.',
+  'tour.v26.also.saveEq':
+    'O nome de um EQ salvo o carrega, e o disquete ao lado salva suas alterações, com Desfazer.',
   'tour.v26.also.wave':
-    'A onda da barra de título tem dez estilos novos e um Gravador, e mostra o nome do preset que toca.',
-  'tour.v26.also.notices':
-    'Os avisos ficam num só lugar, no canto inferior direito da barra do player.',
+    'Um nome novo na barra de título, cuja onda tem dez estilos novos e um Gravador e mostra o nome do preset que toca.',
   'tour.v26.also.lighter':
     'Menos trabalho para o seu computador: a janela não se redesenha mais a cada bloco de áudio.',
 
   'tour.v26.looks.name': 'O seletor de visuais',
-  'tour.v26.looks.subtitle': 'Todo visual se mexe, desenhado ao vivo',
+  'tour.v26.looks.subtitle': 'Todos os visuais num relance, numa só ordem',
   'tour.v26.looks.kicker': 'CENAS · VISUAIS',
-  'tour.v26.looks.title': 'Todo visual do seletor se mexe',
+  'tour.v26.looks.title': 'Todos os visuais num relance',
   'tour.v26.looks.lead':
-    'O seletor de visuais segue o layout da Biblioteca, abre no visual que está tocando e desenha cada estilo padrão ao vivo, enquanto cada cena à vista toca seu clipe.',
+    'O seletor de visuais segue o layout da Biblioteca e abre no visual que está tocando, com cada visual em imagem desde o primeiro instante. O que está sob o ponteiro se mexe, e as setas percorrem os visuais na ordem do seletor.',
   'tour.v26.looks.point1':
     'Uma barra de lugares, como a da Biblioteca: os estilos, depois as cenas por tipo.',
   'tour.v26.looks.point2':
-    'Cada estilo padrão se mexe no seu bloco, desenhado ao vivo, com o que toca marcado.',
+    'Cada visual em imagem na hora, com o que toca marcado; o que está sob o ponteiro se mexe.',
   'tour.v26.looks.point3': 'Grade ou Detalhes, e a busca sobre todos.',
   'tour.v26.looks.open': 'Abrir o gráfico',
 
@@ -134,20 +136,19 @@ const tour26 = {
   'tour.v26.colours.point3':
     'Automático encontra de novo as cores da própria cena, e Redefinir as traz de volta.',
   'tour.v26.colours.open': 'Abrir Cenas',
-
-  'tour.v26.gallery.name': 'A galeria',
-  'tour.v26.gallery.subtitle': 'No layout da Biblioteca',
-  'tour.v26.gallery.kicker': 'CENAS · GALERIA',
-  'tour.v26.gallery.title': 'A galeria, no layout da Biblioteca',
-  'tour.v26.gallery.lead':
-    'A busca no topo e as categorias numa linha. Uma conta nova começa com um crédito grátis, uma cena para guardar, e as cenas são baixadas com uma cota diária.',
-  'tour.v26.gallery.point1':
-    'A busca no topo e as categorias numa linha, como a barra da Biblioteca.',
-  'tour.v26.gallery.point2':
-    'Cada cena à vista toca seu clipe; com as animações desligadas, elas ficam paradas.',
-  'tour.v26.gallery.point3':
-    'Uma cena para guardar custa um crédito, e uma conta nova começa com um.',
-  'tour.v26.gallery.open': 'Abrir Cenas',
+  'tour.v26.plus.name': 'Plus',
+  'tour.v26.plus.subtitle': 'Todas as cenas da galeria',
+  'tour.v26.plus.kicker': 'CENAS · PLUS',
+  'tour.v26.plus.title': 'Uma assinatura, todas as cenas',
+  'tour.v26.plus.lead':
+    'O Plus toca todas as cenas da galeria, as do FluidEQ e as da comunidade, as novas também, enquanto você for membro, tanto no FluidEQ quanto no FluidWallpapers. Um crédito guarda uma cena para sempre, e uma conta nova começa com um.',
+  'tour.v26.plus.point1':
+    'Todas as cenas, no seu gráfico, na sua área de trabalho e nas suas luzes.',
+  'tour.v26.plus.point2':
+    'Assinar o Plus, mensal ou anual, pago na página da Stripe no seu navegador.',
+  'tour.v26.plus.point3':
+    'Um crédito guarda uma cena para sempre, com ou sem o Plus.',
+  'tour.v26.plus.open': 'Abrir Cenas',
 
   'tour.v26.publish.name': 'Publicar num toque',
   'tour.v26.publish.subtitle': 'A prévia se grava sozinha',
@@ -166,12 +167,14 @@ const tour26 = {
   'tour.v26.alsoScenes': 'Também na 2.6',
   'tour.v26.alsoScenes.auto':
     'Auto prepara a próxima cena enquanto a atual toca e passa para ela num crossfade, sem anel de carregamento.',
+  'tour.v26.alsoScenes.quality':
+    'As cenas são desenhadas na placa de vídeo rápida, com uma só Qualidade: Automática, Equilibrada ou Completa.',
+  'tour.v26.alsoScenes.looks':
+    'Um visual seu aceita um gradiente com pontos, quatro padrões novos e uma textura que se move com a música.',
   'tour.v26.alsoScenes.ambient':
-    'Ambiente mantém os painéis planos, e na Biblioteca uma cena toca atrás da capa.',
-  'tour.v26.alsoScenes.karaoke':
-    'A cena do Karaokê toca na janela da letra, com Transparência e Desfoque próprios.',
+    'Ambiente mantém os painéis planos, e uma cena toca atrás da capa da Biblioteca e na janela da letra do Karaokê.',
   'tour.v26.alsoScenes.studio':
-    'O Estúdio sempre usa a própria cena e segue o layout da Biblioteca.',
+    'O Estúdio publica cenas de até 10 MB, e o chat dele mostra cada modelo do Claude com sua versão.',
 } as const;
 
 export default tour26;

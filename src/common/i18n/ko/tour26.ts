@@ -98,26 +98,28 @@ const tour26 = {
 
   'tour.v26.also': '2.6의 다른 새 기능',
   'tour.v26.also.normalizer':
-    '노멀라이저는 이제 내 것입니다. 어떤 DSP 프리셋도 더 이상 켜거나 끄지 않습니다.',
+    '노멀라이저와 마스터는 이제 내 것입니다. 어떤 DSP 프리셋도 더 이상 켜거나 끄지 않습니다.',
   'tour.v26.also.deEsser':
     '더 많은 DSP 프리셋에서 “s” 소리가 부드러워지고, 로우 컷과 하이 컷은 다이얼을 돌리는 순간 들립니다.',
+  'tour.v26.also.amp':
+    '컴팩트 플레이어의 사운드는 EQ 페이지와 같습니다. Auto EQ, EQ 저장, 그리고 그림 위의 마스코트까지.',
+  'tour.v26.also.saveEq':
+    '저장한 EQ의 이름을 누르면 불러오고, 옆의 디스크는 변경 사항을 저장하며 실행 취소도 됩니다.',
   'tour.v26.also.wave':
-    '제목 표시줄의 파형에 새 스타일 열 가지와 레코더가 추가되었고, 재생 중인 프리셋 이름을 보여 줍니다.',
-  'tour.v26.also.notices':
-    '알림은 한곳, 플레이어 바의 오른쪽 아래에 표시됩니다.',
+    '제목 표시줄의 새 이름. 그 파형에 새 스타일 열 가지와 레코더가 추가되었고, 재생 중인 프리셋 이름을 보여 줍니다.',
   'tour.v26.also.lighter':
     '컴퓨터의 부담이 줄었습니다. 창이 더 이상 오디오 블록마다 다시 그려지지 않습니다.',
 
   'tour.v26.looks.name': '모양 선택기',
-  'tour.v26.looks.subtitle': '모든 모양이 실시간으로 움직입니다',
+  'tour.v26.looks.subtitle': '모든 모양을 한눈에, 하나의 순서로',
   'tour.v26.looks.kicker': '장면 · 모양',
-  'tour.v26.looks.title': '선택기의 모든 모양이 움직입니다',
+  'tour.v26.looks.title': '모든 모양을 한눈에',
   'tour.v26.looks.lead':
-    '모양 선택기는 라이브러리처럼 배치되고, 재생 중인 모양에서 열리며, 모든 표준 모양을 실시간으로 그립니다. 화면에 보이는 장면은 각자 클립을 재생합니다.',
+    '모양 선택기는 라이브러리처럼 배치되고 재생 중인 모양에서 열리며, 모든 모양이 처음부터 그림으로 보입니다. 포인터를 올린 모양이 움직이고, 화살표는 선택기의 순서대로 모양을 넘깁니다.',
   'tour.v26.looks.point1':
     '라이브러리처럼 장소를 모은 레일: 스타일, 그다음 종류별 장면.',
   'tour.v26.looks.point2':
-    '모든 표준 모양이 타일 안에서 실시간으로 움직이고, 재생 중인 것에 표시가 붙습니다.',
+    '모든 모양이 바로 그림으로, 재생 중인 것에 표시. 포인터를 올린 것이 움직입니다.',
   'tour.v26.looks.point3': '그리드 또는 자세히, 그리고 모두를 아우르는 검색.',
   'tour.v26.looks.open': '그래프 열기',
 
@@ -133,20 +135,18 @@ const tour26 = {
   'tour.v26.colours.point3':
     '자동은 장면 고유의 색을 다시 찾고, 장면의 색 사용은 원래대로 되돌립니다.',
   'tour.v26.colours.open': '장면 열기',
-
-  'tour.v26.gallery.name': '갤러리',
-  'tour.v26.gallery.subtitle': '라이브러리처럼 배치',
-  'tour.v26.gallery.kicker': '장면 · 갤러리',
-  'tour.v26.gallery.title': '라이브러리처럼 배치된 갤러리',
-  'tour.v26.gallery.lead':
-    '검색은 위에, 카테고리는 한 줄에. 새 계정은 무료 크레딧 하나, 즉 간직할 장면 하나로 시작하며, 장면은 하루 허용량 안에서 다운로드됩니다.',
-  'tour.v26.gallery.point1':
-    '라이브러리의 바처럼 위에는 검색, 한 줄에는 카테고리.',
-  'tour.v26.gallery.point2':
-    '화면에 보이는 장면은 각자 클립을 재생하고, 애니메이션을 끄면 멈춰 있습니다.',
-  'tour.v26.gallery.point3':
-    '간직할 장면에는 크레딧이 하나 들며, 새 계정은 하나를 갖고 시작합니다.',
-  'tour.v26.gallery.open': '장면 열기',
+  'tour.v26.plus.name': 'Plus',
+  'tour.v26.plus.subtitle': '갤러리의 모든 장면',
+  'tour.v26.plus.kicker': '장면 · PLUS',
+  'tour.v26.plus.title': '구독 하나로 모든 장면을',
+  'tour.v26.plus.lead':
+    'Plus는 FluidEQ의 장면과 커뮤니티의 장면, 새 장면까지 갤러리의 모든 장면을 회원인 동안 재생하며, FluidEQ와 FluidWallpapers 모두에서 쓸 수 있습니다. 크레딧은 장면 하나를 영원히 간직하며, 새 계정은 크레딧 하나로 시작합니다.',
+  'tour.v26.plus.point1': '모든 장면을 그래프, 데스크톱, 조명에서.',
+  'tour.v26.plus.point2':
+    'Plus 가입. 월간 또는 연간으로, 브라우저의 Stripe 페이지에서 결제합니다.',
+  'tour.v26.plus.point3':
+    '크레딧으로 장면 하나를 영원히 간직합니다. Plus가 있든 없든.',
+  'tour.v26.plus.open': '장면 열기',
 
   'tour.v26.publish.name': '누르면 게시',
   'tour.v26.publish.subtitle': '미리 보기가 저절로 녹화됩니다',
@@ -164,12 +164,14 @@ const tour26 = {
   'tour.v26.alsoScenes': '2.6의 다른 새 기능',
   'tour.v26.alsoScenes.auto':
     '자동은 현재 장면이 재생되는 동안 다음 장면을 준비해 크로스페이드로 넘어가며, 로딩 링이 없습니다.',
+  'tour.v26.alsoScenes.quality':
+    '장면은 빠른 그래픽 카드에서 그려지며, 화질은 하나로: 자동, 균형, 최대.',
+  'tour.v26.alsoScenes.looks':
+    '내 모양에 점이 있는 그라데이션, 새 패턴 네 가지, 음악에 맞춰 움직이는 질감을 쓸 수 있습니다.',
   'tour.v26.alsoScenes.ambient':
-    '앰비언트는 패널을 평평하게 유지하고, 라이브러리에서는 커버 뒤에서 장면이 재생됩니다.',
-  'tour.v26.alsoScenes.karaoke':
-    '노래방의 장면은 가사 창에서 재생되며, 자체 투명도와 흐림이 있습니다.',
+    '앰비언트는 패널을 평평하게 유지하고, 장면은 라이브러리의 커버 뒤와 노래방의 가사 창에서 재생됩니다.',
   'tour.v26.alsoScenes.studio':
-    '스튜디오는 항상 자기 장면을 입고, 라이브러리처럼 배치됩니다.',
+    '스튜디오는 10MB까지의 장면을 게시하고, 채팅은 모든 Claude 모델을 버전과 함께 보여 줍니다.',
 } as const;
 
 export default tour26;

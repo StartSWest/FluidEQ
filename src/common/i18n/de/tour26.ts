@@ -99,26 +99,29 @@ const tour26 = {
 
   'tour.v26.also': 'Außerdem in 2.6',
   'tour.v26.also.normalizer':
-    'Die Normalisierung gehört Ihnen: Kein DSP-Preset schaltet sie mehr ein oder aus.',
+    'Normalisierung und Master gehören Ihnen: Kein DSP-Preset schaltet sie mehr ein oder aus.',
   'tour.v26.also.deEsser':
     'Weichere „S“-Laute bei mehr DSP-Presets, und Tiefen- und Höhensperre sind zu hören, sobald sich ihr Regler dreht.',
+  'tour.v26.also.amp':
+    'Der Klang des Kompakten Players ist der der EQ-Seite, mit Auto-EQ, „EQ speichern“ und dem Tier auf seinem Bild.',
+  'tour.v26.also.saveEq':
+    'Der Name eines gespeicherten EQ lädt ihn, und die Diskette daneben speichert Ihre Änderungen, mit Rückgängig.',
   'tour.v26.also.wave':
-    'Die Welle der Titelleiste hat zehn neue Stile und einen Rekorder und nennt das laufende Preset.',
-  'tour.v26.also.notices':
-    'Hinweise stehen an einem Ort, unten rechts auf der Player-Leiste.',
+    'Ein neuer Name in der Titelleiste, deren Welle zehn neue Stile und einen Rekorder hat und das laufende Preset nennt.',
   'tour.v26.also.lighter':
     'Weniger Arbeit für Ihren Computer: Das Fenster zeichnet sich nicht mehr bei jedem Audioblock neu.',
 
   'tour.v26.looks.name': 'Die Auswahl der Darstellungen',
-  'tour.v26.looks.subtitle': 'Jede Darstellung bewegt sich, live gezeichnet',
+  'tour.v26.looks.subtitle':
+    'Jede Darstellung auf einen Blick, in einer Reihenfolge',
   'tour.v26.looks.kicker': 'SZENEN · DARSTELLUNGEN',
-  'tour.v26.looks.title': 'Jede Darstellung in der Auswahl bewegt sich',
+  'tour.v26.looks.title': 'Jede Darstellung auf einen Blick',
   'tour.v26.looks.lead':
-    'Die Auswahl der Darstellungen ist wie die Bibliothek aufgebaut, öffnet bei der laufenden Darstellung und zeichnet jeden Standardstil live, während jede sichtbare Szene ihren Clip abspielt.',
+    'Die Auswahl der Darstellungen ist wie die Bibliothek aufgebaut und öffnet bei der laufenden Darstellung, jede vom ersten Moment an als Bild. Die unter dem Zeiger läuft, und die Pfeile gehen die Darstellungen in der Reihenfolge der Auswahl durch.',
   'tour.v26.looks.point1':
     'Eine Leiste mit Orten wie in der Bibliothek: die Stile, dann die Szenen nach Art.',
   'tour.v26.looks.point2':
-    'Jeder Standardstil bewegt sich in seiner Kachel, live gezeichnet, der laufende markiert.',
+    'Jede Darstellung sofort als Bild, die laufende markiert; die unter dem Zeiger bewegt sich.',
   'tour.v26.looks.point3': 'Raster oder Details, und die Suche über alle.',
   'tour.v26.looks.open': 'Diagramm öffnen',
 
@@ -136,20 +139,19 @@ const tour26 = {
   'tour.v26.colours.point3':
     'Automatisch findet die eigenen Farben der Szene wieder, und Zurücksetzen stellt sie zurück.',
   'tour.v26.colours.open': 'Szenen öffnen',
-
-  'tour.v26.gallery.name': 'Die Galerie',
-  'tour.v26.gallery.subtitle': 'Aufgebaut wie die Bibliothek',
-  'tour.v26.gallery.kicker': 'SZENEN · GALERIE',
-  'tour.v26.gallery.title': 'Die Galerie, aufgebaut wie die Bibliothek',
-  'tour.v26.gallery.lead':
-    'Die Suche oben und die Kategorien in einer Zeile. Ein neues Konto beginnt mit einem kostenlosen Credit, einer Szene zum Behalten, und Szenen werden mit einem Tageskontingent heruntergeladen.',
-  'tour.v26.gallery.point1':
-    'Die Suche oben und die Kategorien in einer Zeile, wie die Leiste der Bibliothek.',
-  'tour.v26.gallery.point2':
-    'Jede sichtbare Szene spielt ihren Clip; mit ausgeschalteten Animationen stehen sie still.',
-  'tour.v26.gallery.point3':
-    'Eine Szene zum Behalten kostet einen Credit, und ein neues Konto beginnt mit einem.',
-  'tour.v26.gallery.open': 'Szenen öffnen',
+  'tour.v26.plus.name': 'Plus',
+  'tour.v26.plus.subtitle': 'Jede Szene der Galerie',
+  'tour.v26.plus.kicker': 'SZENEN · PLUS',
+  'tour.v26.plus.title': 'Ein Abo, jede Szene',
+  'tour.v26.plus.lead':
+    'Plus spielt jede Szene der Galerie, die von FluidEQ und die der Community, auch die neuen, solange Sie Mitglied sind, in FluidEQ wie in FluidWallpapers. Ein Credit behält eine Szene für immer, und ein neues Konto beginnt mit einem.',
+  'tour.v26.plus.point1':
+    'Jede Szene, auf Ihrem Graphen, Ihrem Desktop und Ihren Lichtern.',
+  'tour.v26.plus.point2':
+    'Plus holen, monatlich oder jährlich, bezahlt auf der Seite von Stripe in Ihrem Browser.',
+  'tour.v26.plus.point3':
+    'Ein Credit behält eine Szene für immer, mit oder ohne Plus.',
+  'tour.v26.plus.open': 'Szenen öffnen',
 
   'tour.v26.publish.name': 'Veröffentlichen auf Knopfdruck',
   'tour.v26.publish.subtitle': 'Die Vorschau nimmt sich selbst auf',
@@ -169,12 +171,14 @@ const tour26 = {
   'tour.v26.alsoScenes': 'Außerdem in 2.6',
   'tour.v26.alsoScenes.auto':
     'Auto bereitet die nächste Szene vor, während die aktuelle läuft, und blendet ohne Ladering zu ihr über.',
+  'tour.v26.alsoScenes.quality':
+    'Szenen zeichnen auf der schnellen Grafikkarte, mit einer Qualität: Automatisch, Ausgewogen oder Voll.',
+  'tour.v26.alsoScenes.looks':
+    'Eine eigene Darstellung nimmt einen Verlauf mit Punkten, vier neue Muster und eine Textur, die sich mit der Musik bewegt.',
   'tour.v26.alsoScenes.ambient':
-    'Ambiente hält die Bereiche flach, und in der Bibliothek spielt eine Szene hinter dem Cover.',
-  'tour.v26.alsoScenes.karaoke':
-    'Die Szene von Karaoke spielt im Textfenster, mit eigener Transparenz und Unschärfe.',
+    'Ambiente hält die Bereiche flach, und eine Szene spielt hinter dem Cover der Bibliothek und im Textfenster von Karaoke.',
   'tour.v26.alsoScenes.studio':
-    'Das Studio trägt immer seine eigene Szene und ist wie die Bibliothek aufgebaut.',
+    'Das Studio veröffentlicht Szenen bis 10 MB, und sein Chat nennt jedes Claude-Modell mit seiner Version.',
 } as const;
 
 export default tour26;

@@ -75,7 +75,7 @@ const help = {
   'help.window.steps':
     'Open a page from the header: Scenes, Share Audio, Mic, Gaming Lab, EQ, DSP, Library, Karaoke, Online Media.\nPress the power key at the top of the left rail to turn FluidEQ on, and leave Auto normalize on, so no boost can clip.\nPress the level meter for its next style; Ctrl+press goes back one.\nIn the ≡ menu, slide Brightness anywhere from fully dark to fully white, and give Tint a second colour to draw the bands, the title and the lit controls in a gradient between the two.\nTo switch processing from another app, open the ≡ menu → On/off key and choose your own key combination. No key is assigned at first; the confirmation above other windows says whether FluidEQ is on or off.\nRight-click any text field for Cut, Copy, Paste and Select all. Searches ignore case, accents, spaces and punctuation: typing kpop matches K-pop.',
   'help.window.tip':
-    'Help opens this guide, What’s new, the audio troubleshooter and Report a problem. The ≡ menu beside it has two columns. On the left: the engine card, Fix audio problems, Restart Windows audio, the On/off key, importing EQ settings or an impulse response, Processes, which shows what each part of FluidEQ is using, Reset all settings, animations, Start with Windows (FluidEQ then starts in the tray, shaping your sound with no window open) and the language. On the right, the window’s looks: Brightness, Tint (its two swatches are the window’s colour and a second one for a gradient), Tint app icon (off at first; it puts the taskbar, tray and tray-menu icons in the window’s colours), the EQ sliders and Set as desktop background. Notices stack at the bottom right of the window. The switch after the menus turns the window into the Compact player.',
+    'Help opens this guide, What’s new, the audio troubleshooter and Report a problem. The ≡ menu beside it has two columns. On the left: the engine card, Fix audio problems, Restart Windows audio, the On/off key, importing EQ settings or an impulse response, Processes, which shows what each part of FluidEQ is using, Reset all settings, animations, Start with Windows (FluidEQ then starts in the tray, shaping your sound with no window open) and the language. On the right, the window’s looks: Brightness, Tint (its two swatches are the window’s colour and a second one for a gradient), Tint app icon (off at first; it puts the taskbar, tray and tray-menu icons in the window’s colours), the EQ sliders and Set as desktop background. Notices stack at the bottom right of the window. The switch after the menus turns the window into the Compact player. At the largest zoom, tabs that no longer fit move into the top of the ≡ menu, the least used first.',
   'help.window.keywords':
     'header, tabs, pages, menu, navigation, interface, layout, toolbar, sidebar, top bar, bottom bar, player bar, meter, tint, colour, color, second colour, gradient, theme, dark mode, light mode, dark theme, light theme, language, start with windows, autostart, startup, search, find names, accents, spaces, punctuation, case insensitive, power, power key, on off, brightness, white window, right-click, context menu, cut, copy, paste, notices, mic',
   'help.window.headerLeftCaption': 'The header, up to the signal',
@@ -118,7 +118,7 @@ const help = {
   'help.player.intro':
     'One switch turns FluidEQ’s window into the Compact player, a single narrow column: a scene or style at the top with the song over it and the play controls under it, then Sound, your equaliser, then Up next and your playlists. Whatever is playing keeps playing, and the same switch brings the full app back on the page you left.',
   'help.player.steps':
-    'Press the Compact player switch in the title bar, beside Help. On the player, the same switch brings the full app back.\nFold Sound, or Up next and Playlists, down to its header, and the picture takes the room; press the header to open it again. Drag the player’s top or bottom edge to make it taller or shorter.\nDouble-click the picture to fill the screen with it; Escape gives it back. Press the look’s name beside shuffle and repeat to choose from every style and scene.\nChoose Fold to one line in the FluidEQ mark’s menu to fold the player down to one line; the mark unfolds it.\nIn the same menu, set the player’s own Brightness, the Transparency over a scene or the window’s Tint over a standard style, and a scene’s Daylight. Always on top, there or in the header, keeps it above other windows.\nDrop music files anywhere on the player: they join the Library and the end of Up next or, over the list, the place where you let go.\nIn Sound, choose Tone for Bass, Mid and Treble or Bands for the full EQ. Its preset and EQ mode controls change the same output as the full app. Explore scenes opens the gallery in the full window; automatic scene switching works in the Compact player too.',
+    'Press the Compact player switch in the title bar, beside Help. On the player, the same switch brings the full app back.\nFold Sound, or Up next and Playlists, down to its header, and the picture takes the room; press the header to open it again. Drag the player’s top or bottom edge to make it taller or shorter.\nDouble-click the picture to fill the screen with it; Escape gives it back. Press the look’s name beside shuffle and repeat to choose from every style and scene.\nChoose Fold to one line in the FluidEQ mark’s menu to fold the player down to one line; the mark unfolds it.\nIn the same menu, set the player’s own Brightness, the Transparency over a scene or the window’s Tint over a standard style, and a scene’s Daylight. Always on top, there or in the header, keeps it above other windows.\nDrop music files anywhere on the player: they join the Library and the end of Up next or, over the list, the place where you let go.\nIn Sound, the power key turns your EQ on or off, and Your EQ and Tone open the bands or the Bass, Mid and Treble dials. The row under them holds the EQ page’s own tools, Save EQ and Auto EQ among them, and their menus open over the player; they change the same output as the full app. Explore scenes opens the gallery in the full window; automatic scene switching works in the Compact player too.',
   'help.player.tip':
     'The player’s volume is your computer’s own, the same as in Windows, so it sets the level of everything the computer plays. If the player ends up off the screen, right-click FluidEQ in the taskbar’s tray and choose Recover the window. While a game’s sound is on, the game button shows just the game’s name so it fits the Compact player.',
   'help.player.keywords':
@@ -129,7 +129,7 @@ const help = {
   'help.player.menuCaption': 'The player’s menu',
   'help.player.foldedCaption': 'Folded to one line',
   'help.player.menu':
-    'Back to the full app or to one of its pages; the player’s own Brightness, Transparency or Tint, a scene’s Daylight, Tint app icon and the EQ sliders; Always on top and Fold to one line.',
+    'Back to the full app or to one of its pages; the player’s own Brightness, Transparency or Tint, a scene’s Daylight, Tint app icon and the EQ sliders; Always on top, Fold to one line and Show the pet.',
   'help.player.pin': 'Keeps the player above every other window.',
   'help.player.switch': 'Back to the full app, on the page you left.',
   'help.player.clock': 'Time played. Click it for the time left.',
@@ -189,7 +189,7 @@ const help = {
   'help.requirements.intro':
     'FluidEQ runs on any Windows PC of the last ten years. Two parts ask for more than the rest: the scenes draw on the graphics card, and the karaoke AI downloads its models the first time you use it.',
   'help.requirements.steps':
-    'Check your Windows: Windows 10 version 1803 or later, or Windows 11, 64-bit, 4 GB of memory and about 600 MB of disk. Processing everything the PC plays needs the FluidEQ Engine or Equalizer APO, and Windows asks for permission once while it installs.\nPlay scenes: any graphics card or built-in graphics from 2013 onwards. At 1080p built-in graphics are enough; 4K, or a desktop background on several screens at once, is happier with a dedicated card. On a busy card FluidEQ draws the scene smaller and lets go of the ones you cannot see.\nTry the karaoke AI: separating a voice downloads a 713 MB model the first time, the pitch model adds about 360 MB, and noise removal 11 MB. With a DirectX 12 graphics card a four-minute song separates in around half a minute; on the processor alone it takes about four minutes. Keep 2 GB of memory free while it works.\nAim for this if you can: Windows 11, 8 GB of memory, graphics from 2018 onwards, and 3 GB of disk free if you use the AI features.',
+    'Check your Windows: Windows 10 version 1803 or later, or Windows 11, 64-bit, 4 GB of memory and about 600 MB of disk. Processing everything the PC plays needs the FluidEQ Engine or Equalizer APO, and Windows asks for permission once while it installs.\nPlay scenes: any graphics card or built-in graphics from 2013 onwards. At 1080p built-in graphics are enough; 4K, or a desktop background on several screens at once, is happier with a dedicated card. On a PC with two graphics cards scenes draw on the fast one, and on a busy card FluidEQ draws the scene smaller and lets go of the ones you cannot see.\nTry the karaoke AI: separating a voice downloads a 713 MB model the first time, the pitch model adds about 360 MB, and noise removal 11 MB. With a DirectX 12 graphics card a four-minute song separates in around half a minute; on the processor alone it takes about four minutes. Keep 2 GB of memory free while it works.\nAim for this if you can: Windows 11, 8 GB of memory, graphics from 2018 onwards, and 3 GB of disk free if you use the AI features.',
   'help.requirements.tip':
     'Everything but the AI models is in the installer, and those download only when you first use the feature. Processes, in the actions menu, shows what each part of FluidEQ is using on your machine right now.',
   'help.requirements.keywords':
@@ -547,7 +547,7 @@ const help = {
   'help.graph.intro':
     'The response graph draws your EQ curves over the live sound. Its options rest out of sight and come back under the pointer: the legend in one corner, View and full screen in the other, and along the foot the gallery of looks, the one on the graph in the middle with its switches, the ones before and after it at the ends. What the gallery offers changes with the look: a standard style or a scene.',
   'help.graph.steps':
-    'Click the look’s name to choose a style or scene. The arrows beside it, Space and Ctrl+Space step through them.\nOpen View for what the graph draws — every drawing has its switch, each curve its own — the frequency range, the wave’s height and position, and How it is drawn: the frame rate (every frame your display offers, or 60 or 30, held at 60 on battery), the resolution and smoothing. Standard styles keep their own choices, apart from scenes.\nA scene adds its own controls to View — whatever its author left for you to set — and Use its own wave puts the wave back to the height and position that author chose.\nDouble-click the plot to fill the screen with it, and double-click again to come back. In full screen the window’s top edge brings the header and its bottom edge the transport; a click puts them away.\nKeys: Ctrl+F full screen, Esc back, Ctrl+G the grid, Ctrl+W and Ctrl+S walk Wave only, Wave with curves and Curves only, Ctrl+I which way the wave faces, Ctrl+A every band. On a band’s point, drag to move it, use the arrow keys to step it, and right-click for its menu; Ctrl+scroll changes the Q of a selected point.\nPress a curve’s name in the graph legend to hide or show its drawing. This leaves the sound unchanged. Remove or change the layer under Curves when you want to change what you hear.',
+    'Click the look’s name to choose a style or scene. The arrows beside it, Space and Ctrl+Space step through them.\nOpen View for what the graph draws — every drawing has its switch, each curve its own — the frequency range, the wave’s height and position, and How it is drawn: the frame rate (every frame your display offers, or 60, 30 or 15, held at 60 on battery) and the Quality: Auto, Balanced or Full. Standard styles keep their own choices, apart from scenes.\nA scene adds its own controls to View — whatever its author left for you to set — and Use its own wave puts the wave back to the height and position that author chose.\nDouble-click the plot to fill the screen with it, and double-click again to come back. In full screen the window’s top edge brings the header and its bottom edge the transport; a click puts them away.\nKeys: Ctrl+F full screen, Esc back, Ctrl+G the grid, Ctrl+W and Ctrl+S walk Wave only, Wave with curves and Curves only, Ctrl+I which way the wave faces, Ctrl+A every band. On a band’s point, drag to move it, use the arrow keys to step it, and right-click for its menu; Ctrl+scroll changes the Q of a selected point.\nPress a curve’s name in the graph legend to hide or show its drawing. This leaves the sound unchanged. Remove or change the layer under Curves when you want to change what you hear.',
   'help.graph.tip':
     'Everything here changes only the drawing, never your sound.',
   'help.graph.keywords':
@@ -595,7 +595,7 @@ const help = {
     'Tilts the analyzer by up to 6 dB per octave, so music, which falls towards the treble, reads flatter. Off by default; only on styles that draw the analyzer.',
   'help.graph.meter': 'The output meter in the left rail.',
   'help.graph.drawing':
-    'Frame rate, resolution and smoothing, kept apart for standard styles and scenes.',
+    'Frame rate and Quality, kept apart for standard styles and scenes.',
   'help.graph.sampleScene': 'Aurora',
   'help.graph.sampleScenePrevious': 'Bloom',
   'help.graph.sampleSceneNext': 'Neon City',
@@ -605,9 +605,9 @@ const help = {
   'help.looks.intro':
     'Standard styles are free drawings of the live sound that you can colour and design yourself: Spectrum wave for a clean trace, LED bars and Neon bars for punch, Skyline, Glass towers and Echo for whole scenes. Scenes are living pictures drawn on the graphics card, such as Alpine, Aurora, Bloom and Neon City, where the bass, the beat and the treble each move something different.',
   'help.looks.steps':
-    'Click the look’s name on the graph. Choose a place on the left, or search everything at once.\nUse From to see only FluidEQ’s looks, members’ scenes or your own. A scene that is not yours yet is locked, and choosing it explains how to get it.\nOn a standard style, press New look to change its colours, motion and peaks, then save it; it appears under From: Yours.',
+    'Click the look’s name on the graph. Choose a place on the left, or search everything at once.\nUse From to see only FluidEQ’s looks, members’ scenes or your own. A scene that is not yours yet is locked, and choosing it explains how to get it.\nOn a standard style, press New look to change its colours, motion and peaks, then save it; it appears under From: Yours. Its colours are a gradient: pick a ready-made one, or press the bar to add a point, drag it and click it for its colour. Texture lays a pattern or a picture over it at the Tile size you choose, and Moves with the music lets it move.',
   'help.looks.tip':
-    'A scene brings its own colours: set its attack and release in View. Standard styles have graphics settings of their own in View, apart from scenes: full resolution and plain scaling to start with. If a scene cannot run on this computer, the graph draws a free style instead of a blank plot.',
+    'A scene brings its own colours: set its attack and release in View. Standard styles have graphics settings of their own in View, apart from scenes, both on Auto quality to start with, and scenes draw on the fast graphics card. If a scene cannot run on this computer, the graph draws a free style instead of a blank plot.',
   'help.looks.keywords':
     'styles, style, skins, skin, appearance, scene, scenes, visualizer, visualiser, visualization, colours, colors, look, customize, customise, animation, graphics, graphics settings, resolution, quality',
   'help.looks.searchName': 'Search',
@@ -622,24 +622,31 @@ const help = {
   'help.looks.plus':
     'Each look as a picture. New or Updated marks what changed, and Playing marks the look on the graph.',
 
-  'help.plus.title': 'Your account, credits and the Scenes tab',
+  'help.plus.title': 'Your account, Plus and credits',
   'help.plus.intro':
-    'An account is optional: everything that was free runs on this computer without one. Signed in, the Scenes tab holds the Gallery, the Studio, Dynamic lighting and the desktop background. A scene from the Gallery costs one credit and is yours for good; a confirmed account gets 1 credit free, and packs of credits are paid once.',
+    'An account is optional: everything that was free runs on this computer without one. Signed in, the Scenes tab holds the Gallery, the Studio, Dynamic lighting and the desktop background. Plus, the scene subscription, plays every scene in the Gallery for as long as you are a member, in FluidEQ and FluidWallpapers alike. A credit keeps one scene for good, with or without Plus; a confirmed account gets 1 credit free, and packs of credits are paid once.',
   'help.plus.steps':
-    'Open the Scenes tab and press Sign in, or Create your free account and type the six-digit code sent to your email. Once you are in, your account is the card at the foot of the tab’s left rail.\nChoose Gallery. Open a scene, watch it, and press Get to spend a credit on it.\nFor more credits, open your account from that card and choose a pack. It is paid once on Stripe, in your browser.',
+    'Open the Scenes tab and press Sign in, or Create your free account and type the six-digit code sent to your email. Once you are in, your account is the card at the foot of the tab’s left rail.\nChoose Gallery. Open a scene, watch it, and press Get to keep it for good with a credit, or take Plus for every scene.\nFor Plus, press Get Plus at the head of the Gallery and choose monthly or yearly; it is paid on Stripe, in your browser. Manage Plus, in your account, changes or cancels it, and Renew Plus takes a cancelled one up again.\nFor more credits, open your account from that card and choose a pack. It is paid once on Stripe, in your browser.',
   'help.plus.tip':
-    'The app never sees your card, and nothing renews. An account stays signed in on up to five computers.',
+    'The app never sees your card. Packs of credits are paid once; Plus renews until you cancel it, and once cancelled every scene still plays until the date shown. When Plus ends, the scenes it played stop and leave this computer, and a scene you kept with a credit stays yours. An account stays signed in on up to five computers.',
   'help.plus.keywords':
-    'account, sign in, login, log in, sign up, register, credits, credit, pack, buy, price, pricing, cost, payment, pay, premium, paid, scene, subscription, cancel, membership, member, email code',
+    'account, sign in, login, log in, sign up, register, credits, credit, pack, buy, price, pricing, cost, payment, pay, premium, paid, scene, subscription, cancel, membership, member, email code, plus, get plus, manage plus, renew plus, monthly, yearly, fluidwallpapers',
   'help.plus.visualizers':
     'Scenes by FluidEQ and members, ready for your music.',
   'help.plus.studio': 'Make your own scenes with your AI.',
   'help.plus.lighting': 'Your RGB devices follow the scene.',
   'help.plus.fold': 'Folds the rail to its pictures; it opens again on hover.',
+  'help.plus.offerCaption': 'Plus, at the head of the gallery',
+  'help.plus.offer':
+    'Every scene in the gallery, new ones too, for as long as you are a member, here and in FluidWallpapers.',
+  'help.plus.get':
+    'Opens the plans, monthly or yearly; you pay on Stripe’s page in your browser.',
+  'help.plus.creditName': 'A credit',
+  'help.plus.credit': 'Keeps one scene for good, with or without Plus.',
 
   'help.gallery.title': 'The Scenes gallery',
   'help.gallery.intro':
-    'The gallery brings together FluidEQ’s own scenes and scenes published by members. Anyone with an account can browse the gallery. If a scene has a published preview, its silent ten-second clip loops until you move on. Scenes without a clip show their cover. A scene you get with a credit plays with your music and stays in your looks.',
+    'The gallery brings together FluidEQ’s own scenes and scenes published by members. Anyone with an account can browse the gallery. If a scene has a published preview, its silent ten-second clip loops until you move on. Scenes without a clip show their cover. A scene you get with a credit plays with your music and stays in your looks. With Plus every scene in it plays; without it, the gallery opens on Plus.',
   'help.gallery.steps':
     'Open Scenes → Gallery. Search, sort by Most liked, This week or Newest, or pick a category.\nOpen a scene and press Get to keep it with a credit, then Play on the graph. The arrows, or ← and →, step between scenes.\nLike the scenes you have with the heart, and report one that should not be there.',
   'help.gallery.tip':
@@ -654,13 +661,13 @@ const help = {
   'help.gallery.mine': 'The scenes you published, with their likes.',
   'help.gallery.cardName': 'A scene',
   'help.gallery.card':
-    'Its picture opens the scene. Get keeps it with a credit, and the heart likes it.',
+    'Its picture opens the scene. Get offers Plus, or keeps just this scene with a credit, and the heart likes it.',
   'help.gallery.manage': 'What each monitor shows as a desktop background.',
   'help.gallery.stop': 'Stops every desktop background.',
   'help.gallery.sceneCaption': "A scene's page",
   'help.gallery.back': 'Back to the gallery, where you left it.',
   'help.gallery.play':
-    'Plays the scene on the graph. A scene you do not have yet offers Get, for one credit.',
+    'Plays the scene on the graph. A scene you do not have yet offers Plus first, and keeping just this one with a credit.',
   'help.gallery.desktop': 'Puts the scene behind your desktop icons.',
   'help.gallery.inspect':
     'Opens FluidEQ’s scene in the Studio to see how it is made.',
@@ -671,7 +678,7 @@ const help = {
   'help.studio.steps':
     'Open Scenes → Studio and press New project…. Give it a name; FluidEQ makes its folder with a scene that already moves.\nDescribe your idea, open the folder in your AI assistant, and paste the prompt from Copy AI prompt.\nOr type what should change in the chat beside the stage: Claude Code on this computer, signed in with your own plan, edits the scene and plays each version. Every reply keeps its version, with Bring back.\nWatch the stage as files are saved and try the test signals. Then Add to my looks, Publish… or Export….\nIn Publish…, write a line about the scene or press Write with AI, then Send for review: FluidEQ records the silent ten-second preview for the Gallery on the demo song as it sends.',
   'help.studio.tip':
-    'Double-click the stage for full screen. Look inside a FluidEQ scene… opens one of FluidEQ’s own scenes to learn from; it cannot be published. Scenes that flash hard or run too heavy are held back. A scene you publish is read by FluidEQ’s maker first, and once it is approved it plays free for you everywhere.',
+    'Double-click the stage for full screen. Look inside a FluidEQ scene… opens one of FluidEQ’s own scenes to learn from; it cannot be published. Scenes that flash hard or run too heavy are held back. A scene you publish is read by FluidEQ’s maker first, and once it is approved it plays free for you everywhere. A scene can be published at up to 10 MB, and a chat opens again where you left it.',
   'help.studio.keywords':
     'create a scene, make a scene, create visualizer, make visualizer, shader, glsl, code, ai, chatgpt, claude, prompt, publish, export scene, scene editor, creator, chat, studio chat, ask for a change, claude code, bring back, versions',
   'help.studio.project': 'Your projects, and FluidEQ scenes to look inside.',

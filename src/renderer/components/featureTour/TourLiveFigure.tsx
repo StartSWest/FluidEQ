@@ -125,9 +125,18 @@ export default function TourLiveFigure({
     const measure = () => {
       const scale = zoom || 1;
       const next = drawing.getBoundingClientRect().height / scale;
+      // The same within one DRAWN pixel, as Help's figures judge it
+      // (`sameWithin` in HelpLiveSurface): CSS zoom lays the drawing out at
+      // its drawn size and snaps its boxes to those pixels, so read back in
+      // its own units the height wobbles by up to a drawn pixel as the zoom
+      // moves. Judged within one of its own pixels, a figure whose zoom
+      // comes from the slide's height chased it for good: the Window colours
+      // slide under its list of the rest, at 880 x 620 in German, threw
+      // "Maximum update depth exceeded" and took the window down with it.
+      const within = Math.max(1, 1 / scale);
       if (next > 0) {
         setDrawnHeight((before) =>
-          Math.abs(before - next) < 1 ? before : Math.ceil(next),
+          Math.abs(before - next) < within ? before : Math.ceil(next),
         );
       }
     };

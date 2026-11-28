@@ -1,6 +1,7 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { useMemo } from 'react';
+import type { ISubscriptionState } from '../../../../common/subscription';
 import {
   FLUIDEQ_CREATOR_ID,
   type IGalleryScene,
@@ -9,6 +10,7 @@ import {
 import GalleryCard from '../../../plus/GalleryCard';
 import GalleryList from '../../../plus/GalleryList';
 import GalleryToolbar from '../../../plus/GalleryToolbar';
+import { PlusOffer } from '../../../plus/PlusGalleryHead';
 import { SceneStillsContext } from '../../../plus/scenePictures';
 import aurora from '../../../../../assets/tour/scene-aurora.jpg';
 import bloom from '../../../../../assets/tour/scene-bloom.jpg';
@@ -95,6 +97,21 @@ const SCENES: readonly IMadeUpScene[] = [
   },
 ];
 
+/**
+ * An account without Plus, as the gallery's head meets it. No plans: a price
+ * on a picture would be one Stripe never set, so the drawing names none and
+ * the offer shows its words and Get Plus alone.
+ */
+const NOT_A_MEMBER: ISubscriptionState = {
+  signedIn: true,
+  plans: [],
+  subscribed: false,
+  manageable: false,
+};
+
+/** The cards one row of the gallery holds at the slide's 820 px drawing. */
+const FIRST_ROW = 3;
+
 const STILLS: ReadonlyMap<string, string> = new Map(
   SCENES.map((scene) => [scene.lookId, scene.still]),
 );
@@ -120,15 +137,18 @@ const galleryScene = (scene: IMadeUpScene, now: number): IGalleryScene => ({
 });
 
 /**
- * The gallery's page as the Scenes tab draws it in 2.6: its search and order
- * on top, the categories in one row, and the cards under them — the
- * gallery's own toolbar, list and cards (`GalleryToolbar`, `GalleryList`,
- * `GalleryCard`), on made-up scenes.
+ * The gallery's page as the Scenes tab draws it in 2.6 for an account
+ * without Plus: its search and order on top, the categories in one row, Plus
+ * at the head of the page (`PlusOffer`, the block `PlusGalleryHead` puts
+ * there) and the cards under it — the gallery's own toolbar, head, list and
+ * cards (`GalleryToolbar`, `GalleryList`, `GalleryCard`), on made-up scenes.
  */
 export default function GalleryLive() {
   const scenes = useMemo(() => {
     const now = Date.now();
-    return SCENES.map((scene) => galleryScene(scene, now));
+    // One row under Plus: the slide's subject is the head, and a second row
+    // only made the drawing taller, so the slide drew Plus smaller.
+    return SCENES.slice(0, FIRST_ROW).map((scene) => galleryScene(scene, now));
   }, []);
   return (
     <SceneStillsContext.Provider value={STILLS}>
@@ -139,6 +159,7 @@ export default function GalleryLive() {
             onFilters={nothing}
             onMine={nothing}
           />
+          <PlusOffer plus={NOT_A_MEMBER} />
           <GalleryList
             list={{ scenes, more: false, loading: false, loaded: true }}
             onMore={nothing}

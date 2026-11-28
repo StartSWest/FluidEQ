@@ -9,11 +9,12 @@ import PublishLive from './live26/PublishLive';
 import type { ISlideActions } from './slides';
 
 /**
- * 2.6 in the Scenes tab's own What's New, look A like the sound's: the look
- * picker drawing every look live, the colours a scene lends the window,
- * publishing that records its own preview, and the gallery laid out like the
- * Library last, where the account's one free credit is, with the rest of the
- * release under it.
+ * 2.6 in the Scenes tab's own What's New, look A like the sound's: Plus
+ * first, the main thing (Ivan, 2026-11-28: "make clear plus is the main
+ * thing"), drawn as the gallery's own head over its cards; then the look
+ * picker, publishing that records its own preview, and the colours a scene
+ * lends the window last, with the rest of the release under it (the
+ * Publish slide is a tall one, whose column has no room for that list).
  */
 
 export function LooksSlide({ actions }: { actions: ISlideActions }) {
@@ -57,36 +58,37 @@ export function ColoursSlide({ actions }: { actions: ISlideActions }) {
           ]}
         />
       }
-    />
-  );
-}
-
-export function GallerySlide({ actions }: { actions: ISlideActions }) {
-  return (
-    <LitSlide
-      prefix="tour.v26.gallery"
-      onOpen={() => actions.openTab('community')}
-      figure={
-        <TourLiveFigure
-          Drawing={GalleryLive}
-          width={1000}
-          height={520}
-          marks={[
-            { target: '.gallery-search', side: 'left' },
-            { target: '.gallery-card__thumb', side: 'left' },
-            { target: '.gallery-card__get', side: 'left' },
-          ]}
-        />
-      }
       also={{
         heading: 'tour.v26.alsoScenes',
         lines: [
           'tour.v26.alsoScenes.auto',
+          'tour.v26.alsoScenes.quality',
+          'tour.v26.alsoScenes.looks',
           'tour.v26.alsoScenes.ambient',
-          'tour.v26.alsoScenes.karaoke',
           'tour.v26.alsoScenes.studio',
         ],
       }}
+    />
+  );
+}
+
+export function PlusSlide26({ actions }: { actions: ISlideActions }) {
+  return (
+    <LitSlide
+      prefix="tour.v26.plus"
+      onOpen={() => actions.openTab('community')}
+      figure={
+        <TourLiveFigure
+          Drawing={GalleryLive}
+          width={820}
+          height={300}
+          marks={[
+            { target: '.plus-offer__title', side: 'top' },
+            { target: '.plus-offer__get', side: 'left' },
+            { target: '.plus-offer__extra', side: 'left' },
+          ]}
+        />
+      }
     />
   );
 }

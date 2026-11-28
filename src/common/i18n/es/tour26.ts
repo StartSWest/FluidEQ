@@ -100,26 +100,29 @@ const tour26 = {
 
   'tour.v26.also': 'También en la 2.6',
   'tour.v26.also.normalizer':
-    'El Normalizador es tuyo: ningún preset DSP lo enciende ni lo apaga ya.',
+    'El Normalizador y el Master son tuyos: ningún preset DSP los enciende ni los apaga ya.',
   'tour.v26.also.deEsser':
     'Eses más suaves en más presets DSP, y los cortes de graves y agudos se oyen en cuanto giras su dial.',
+  'tour.v26.also.amp':
+    'El sonido del Reproductor compacto es el de la página EQ, con EQ automático, Guardar EQ y la mascota sobre su imagen.',
+  'tour.v26.also.saveEq':
+    'El nombre de un EQ guardado lo carga, y el disco a su lado guarda tus cambios, con Deshacer.',
   'tour.v26.also.wave':
-    'La onda de la barra de título tiene diez estilos nuevos y una Grabadora, y nombra el preset que suena.',
-  'tour.v26.also.notices':
-    'Los avisos aparecen en un solo sitio, abajo a la derecha, en la barra del reproductor.',
+    'Un nombre nuevo en la barra de título, cuya onda tiene diez estilos nuevos y una Grabadora y nombra el preset que suena.',
   'tour.v26.also.lighter':
     'Menos trabajo para tu equipo: la ventana ya no se redibuja con cada bloque de audio.',
 
   'tour.v26.looks.name': 'El selector de aspectos',
-  'tour.v26.looks.subtitle': 'Cada aspecto se mueve, dibujado en vivo',
+  'tour.v26.looks.subtitle':
+    'Todos los aspectos de un vistazo, en un solo orden',
   'tour.v26.looks.kicker': 'ESCENAS · ASPECTOS',
-  'tour.v26.looks.title': 'Cada aspecto del selector se mueve',
+  'tour.v26.looks.title': 'Todos los aspectos de un vistazo',
   'tour.v26.looks.lead':
-    'El selector de aspectos se organiza como la Biblioteca, se abre en el aspecto que está sonando y dibuja en vivo cada aspecto estándar, mientras cada escena a la vista reproduce su clip.',
+    'El selector de aspectos se organiza como la Biblioteca y se abre en el aspecto que está sonando, con cada aspecto en imagen desde el primer momento. Se reproduce el que tiene el puntero encima, y las flechas recorren los aspectos en el orden del selector.',
   'tour.v26.looks.point1':
     'Una barra de secciones, como la de la Biblioteca: los estilos y luego las escenas por tipo.',
   'tour.v26.looks.point2':
-    'Cada aspecto estándar se mueve en su recuadro, dibujado en vivo, y el que suena va marcado.',
+    'Cada aspecto en imagen al instante, el que suena marcado; el que tiene el puntero encima se mueve.',
   'tour.v26.looks.point3':
     'Cuadrícula o Detalles, y la búsqueda en todos ellos.',
   'tour.v26.looks.open': 'Abrir la gráfica',
@@ -138,20 +141,19 @@ const tour26 = {
   'tour.v26.colours.point3':
     'Automático vuelve a encontrar los colores de la escena, y Restablecer los devuelve.',
   'tour.v26.colours.open': 'Abrir Escenas',
-
-  'tour.v26.gallery.name': 'La galería',
-  'tour.v26.gallery.subtitle': 'Organizada como la Biblioteca',
-  'tour.v26.gallery.kicker': 'ESCENAS · GALERÍA',
-  'tour.v26.gallery.title': 'La galería, organizada como la Biblioteca',
-  'tour.v26.gallery.lead':
-    'La búsqueda arriba y las categorías en una fila. Una cuenta nueva empieza con un crédito gratis, una escena para conservar, y las escenas se descargan con un cupo diario.',
-  'tour.v26.gallery.point1':
-    'La búsqueda arriba y las categorías en una fila, como la barra de la Biblioteca.',
-  'tour.v26.gallery.point2':
-    'Cada escena a la vista reproduce su clip; con las animaciones desactivadas se quedan quietas.',
-  'tour.v26.gallery.point3':
-    'Conservar una escena cuesta un crédito, y una cuenta nueva empieza con uno.',
-  'tour.v26.gallery.open': 'Abrir Escenas',
+  'tour.v26.plus.name': 'Plus',
+  'tour.v26.plus.subtitle': 'Todas las escenas de la galería',
+  'tour.v26.plus.kicker': 'ESCENAS · PLUS',
+  'tour.v26.plus.title': 'Una suscripción, todas las escenas',
+  'tour.v26.plus.lead':
+    'Plus reproduce todas las escenas de la galería, las de FluidEQ y las de la comunidad, también las nuevas, mientras seas miembro, tanto en FluidEQ como en FluidWallpapers. Un crédito conserva una escena para siempre, y una cuenta nueva empieza con uno.',
+  'tour.v26.plus.point1':
+    'Todas las escenas, en tu gráfica, tu escritorio y tus luces.',
+  'tour.v26.plus.point2':
+    'Hazte Plus, mensual o anual, y paga en la página de Stripe en tu navegador.',
+  'tour.v26.plus.point3':
+    'Un crédito conserva una escena para siempre, con o sin Plus.',
+  'tour.v26.plus.open': 'Abrir Escenas',
 
   'tour.v26.publish.name': 'Publicar al pulsar',
   'tour.v26.publish.subtitle': 'La vista previa se graba sola',
@@ -170,12 +172,14 @@ const tour26 = {
   'tour.v26.alsoScenes': 'También en la 2.6',
   'tour.v26.alsoScenes.auto':
     'Auto prepara la siguiente escena mientras suena la actual y pasa a ella con un fundido, sin anillo de carga.',
+  'tour.v26.alsoScenes.quality':
+    'Las escenas se dibujan en la tarjeta gráfica rápida, con una sola Calidad: Automática, Equilibrada o Completa.',
+  'tour.v26.alsoScenes.looks':
+    'Un aspecto propio admite un degradado con puntos, cuatro patrones nuevos y una textura que se mueve con la música.',
   'tour.v26.alsoScenes.ambient':
-    'Ambiente deja los paneles planos, y en la Biblioteca una escena suena detrás de la portada.',
-  'tour.v26.alsoScenes.karaoke':
-    'La escena de Karaoke suena en la ventana de la letra, con su propia Transparencia y su Desenfoque.',
+    'Ambiente deja los paneles planos, y una escena suena detrás de la portada de la Biblioteca y en la ventana de la letra de Karaoke.',
   'tour.v26.alsoScenes.studio':
-    'El Estudio siempre lleva su propia escena y se organiza como la Biblioteca.',
+    'El Estudio publica escenas de hasta 10 MB, y su chat nombra cada modelo de Claude con su versión.',
 } as const;
 
 export default tour26;

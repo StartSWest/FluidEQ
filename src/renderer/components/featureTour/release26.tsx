@@ -156,8 +156,9 @@ export function KaraokeSlide26({ actions }: { actions: ISlideActions }) {
         lines: [
           'tour.v26.also.normalizer',
           'tour.v26.also.deEsser',
+          'tour.v26.also.amp',
+          'tour.v26.also.saveEq',
           'tour.v26.also.wave',
-          'tour.v26.also.notices',
           'tour.v26.also.lighter',
         ],
       }}

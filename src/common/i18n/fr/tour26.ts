@@ -100,26 +100,28 @@ const tour26 = {
 
   'tour.v26.also': 'Aussi dans la 2.6',
   'tour.v26.also.normalizer':
-    'Le Normaliseur est à vous : aucun préréglage DSP ne l’active ni ne le désactive plus.',
+    'Le Normaliseur et le Master sont à vous : aucun préréglage DSP ne les active ni ne les désactive plus.',
   'tour.v26.also.deEsser':
     'Des « s » plus doux sur plus de préréglages DSP, et les coupe-bas et coupe-haut entendus dès que leur molette tourne.',
+  'tour.v26.also.amp':
+    'Le son du Lecteur compact est celui de la page EQ, avec l’Égalisation auto, Enregistrer l’EQ et la mascotte sur son image.',
+  'tour.v26.also.saveEq':
+    'Le nom d’un EQ enregistré le charge, et la disquette à côté enregistre vos changements, avec Annuler.',
   'tour.v26.also.wave':
-    'L’onde de la barre de titre a dix nouveaux styles et un Enregistreur, et nomme le préréglage en cours.',
-  'tour.v26.also.notices':
-    'Les avis se tiennent à un seul endroit, en bas à droite sur la barre du lecteur.',
+    'Un nouveau nom dans la barre de titre, dont l’onde a dix nouveaux styles et un Enregistreur et nomme le préréglage en cours.',
   'tour.v26.also.lighter':
     'Moins de travail pour votre ordinateur : la fenêtre ne se redessine plus à chaque bloc audio.',
 
   'tour.v26.looks.name': 'Le sélecteur de styles',
-  'tour.v26.looks.subtitle': 'Chaque style bouge, dessiné en direct',
+  'tour.v26.looks.subtitle': 'Chaque style d’un coup d’œil, dans un seul ordre',
   'tour.v26.looks.kicker': 'SCÈNES · STYLES',
-  'tour.v26.looks.title': 'Chaque style du sélecteur bouge',
+  'tour.v26.looks.title': 'Chaque style d’un coup d’œil',
   'tour.v26.looks.lead':
-    'Le sélecteur de styles est organisé comme la Bibliothèque, s’ouvre sur le style en cours et dessine chaque style standard en direct, tandis que chaque scène visible joue son clip.',
+    'Le sélecteur de styles est organisé comme la Bibliothèque et s’ouvre sur le style en cours, chaque style en image dès le premier instant. Celui sous votre pointeur s’anime, et les flèches parcourent les styles dans l’ordre du sélecteur.',
   'tour.v26.looks.point1':
     'Un rail de lieux, comme celui de la Bibliothèque : les styles, puis les scènes par genre.',
   'tour.v26.looks.point2':
-    'Chaque style standard bouge dans sa vignette, dessiné en direct, celui en cours marqué.',
+    'Chaque style en image tout de suite, celui en cours marqué ; celui sous votre pointeur bouge.',
   'tour.v26.looks.point3': 'Grille ou Détails, et la recherche sur l’ensemble.',
   'tour.v26.looks.open': 'Ouvrir le graphique',
 
@@ -137,20 +139,19 @@ const tour26 = {
   'tour.v26.colours.point3':
     'Automatique retrouve les couleurs propres de la scène, et Réinitialiser les remet.',
   'tour.v26.colours.open': 'Ouvrir Scènes',
-
-  'tour.v26.gallery.name': 'La galerie',
-  'tour.v26.gallery.subtitle': 'Organisée comme la Bibliothèque',
-  'tour.v26.gallery.kicker': 'SCÈNES · GALERIE',
-  'tour.v26.gallery.title': 'La galerie, organisée comme la Bibliothèque',
-  'tour.v26.gallery.lead':
-    'Sa recherche en haut et ses catégories sur une ligne. Un nouveau compte commence avec un crédit gratuit, une scène à garder, et les scènes se téléchargent avec un quota quotidien.',
-  'tour.v26.gallery.point1':
-    'La recherche en haut et les catégories sur une ligne, comme la barre de la Bibliothèque.',
-  'tour.v26.gallery.point2':
-    'Chaque scène visible joue son clip ; animations désactivées, elles restent immobiles.',
-  'tour.v26.gallery.point3':
-    'Une scène à garder coûte un crédit, et un nouveau compte en a un au départ.',
-  'tour.v26.gallery.open': 'Ouvrir Scènes',
+  'tour.v26.plus.name': 'Plus',
+  'tour.v26.plus.subtitle': 'Chaque scène de la galerie',
+  'tour.v26.plus.kicker': 'SCÈNES · PLUS',
+  'tour.v26.plus.title': 'Un abonnement, toutes les scènes',
+  'tour.v26.plus.lead':
+    'Plus joue chaque scène de la galerie, celles de FluidEQ et celles de la communauté, les nouvelles aussi, tant que vous êtes membre, dans FluidEQ comme dans FluidWallpapers. Un crédit garde une scène pour toujours, et un nouveau compte commence avec un.',
+  'tour.v26.plus.point1':
+    'Chaque scène, sur votre graphique, votre bureau et vos lumières.',
+  'tour.v26.plus.point2':
+    'Passer à Plus, au mois ou à l’année, payé sur la page de Stripe dans votre navigateur.',
+  'tour.v26.plus.point3':
+    'Un crédit garde une scène pour toujours, avec ou sans Plus.',
+  'tour.v26.plus.open': 'Ouvrir Scènes',
 
   'tour.v26.publish.name': 'Publier d’une pression',
   'tour.v26.publish.subtitle': 'L’aperçu s’enregistre tout seul',
@@ -170,12 +171,14 @@ const tour26 = {
   'tour.v26.alsoScenes': 'Aussi dans la 2.6',
   'tour.v26.alsoScenes.auto':
     'Auto prépare la scène suivante pendant que l’actuelle joue et passe à elle en fondu, sans anneau de chargement.',
+  'tour.v26.alsoScenes.quality':
+    'Les scènes se dessinent sur la carte graphique rapide, avec une seule Qualité : Automatique, Équilibrée ou Complète.',
+  'tour.v26.alsoScenes.looks':
+    'Un style à vous prend un dégradé à points, quatre nouveaux motifs et une texture qui bouge avec la musique.',
   'tour.v26.alsoScenes.ambient':
-    'Ambiance garde les panneaux plats, et dans la Bibliothèque une scène joue derrière la pochette.',
-  'tour.v26.alsoScenes.karaoke':
-    'La scène du karaoké joue dans la fenêtre des paroles, avec sa propre Transparence et son propre Flou.',
+    'Ambiance garde les panneaux plats, et une scène joue derrière la pochette de la Bibliothèque et dans la fenêtre des paroles du karaoké.',
   'tour.v26.alsoScenes.studio':
-    'Le Studio porte toujours sa propre scène et est organisé comme la Bibliothèque.',
+    'Le Studio publie des scènes jusqu’à 10 Mo, et son chat nomme chaque modèle Claude avec sa version.',
 } as const;
 
 export default tour26;

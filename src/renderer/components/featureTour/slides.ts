@@ -81,8 +81,8 @@ import {
 } from './release26';
 import {
   ColoursSlide,
-  GallerySlide,
   LooksSlide,
+  PlusSlide26,
   PublishSlide,
 } from './release26Visuals';
 
@@ -515,8 +515,8 @@ const SIGNED: TSlideEntry = {
  * 2.6's sound (Ivan picked look A on 2026-11-25): the window, white or dark,
  * first, then Auto EQ, the Mic tab, the EQ page, Dynamics' curves, the
  * Library and Karaoke's score, each on a live picture of its page; and in
- * the Scenes tab's own, the look picker, a scene's window colours, the
- * publishing on press and the gallery.
+ * the Scenes tab's own, Plus first, then the look picker, the publishing on
+ * press and a scene's window colours.
  */
 const RELEASE_26: TSlideEntry[] = [
   {
@@ -561,20 +561,20 @@ const RELEASE_26: TSlideEntry[] = [
     subtitleKey: 'tour.v26.karaoke.subtitle',
     Body: KaraokeSlide26,
   },
-  // The Scenes tab's own What's New, in the same look.
+  // The Scenes tab's own What's New, in the same look, Plus first.
+  {
+    id: 'plus-26',
+    part: 'visuals',
+    titleKey: 'tour.v26.plus.name',
+    subtitleKey: 'tour.v26.plus.subtitle',
+    Body: PlusSlide26,
+  },
   {
     id: 'looks-26',
     part: 'visuals',
     titleKey: 'tour.v26.looks.name',
     subtitleKey: 'tour.v26.looks.subtitle',
     Body: LooksSlide,
-  },
-  {
-    id: 'colours-26',
-    part: 'visuals',
-    titleKey: 'tour.v26.colours.name',
-    subtitleKey: 'tour.v26.colours.subtitle',
-    Body: ColoursSlide,
   },
   {
     id: 'publish-26',
@@ -584,11 +584,11 @@ const RELEASE_26: TSlideEntry[] = [
     Body: PublishSlide,
   },
   {
-    id: 'gallery-26',
+    id: 'colours-26',
     part: 'visuals',
-    titleKey: 'tour.v26.gallery.name',
-    subtitleKey: 'tour.v26.gallery.subtitle',
-    Body: GallerySlide,
+    titleKey: 'tour.v26.colours.name',
+    subtitleKey: 'tour.v26.colours.subtitle',
+    Body: ColoursSlide,
   },
 ];
 

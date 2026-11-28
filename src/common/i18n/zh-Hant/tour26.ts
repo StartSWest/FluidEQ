@@ -95,23 +95,26 @@ const tour26 = {
 
   'tour.v26.also': '2.6 的其他新功能',
   'tour.v26.also.normalizer':
-    '「正規化器」由你掌控：DSP 預設組不會再開啟或關閉它。',
+    '「正規化器」和「母帶處理」由你掌控：DSP 預設組不會再開啟或關閉它們。',
   'tour.v26.also.deEsser':
     '更多 DSP 預設組讓「s」音更柔和，低切和高切在轉動旋鈕的瞬間就能聽到。',
+  'tour.v26.also.amp':
+    '輕巧播放器的聲音與等化器頁面一致，有 Auto EQ、儲存等化器，吉祥物還坐在它的畫面上。',
+  'tour.v26.also.saveEq':
+    '點已儲存等化器的名稱即可載入，旁邊的磁碟圖示儲存你的變更，還能復原。',
   'tour.v26.also.wave':
-    '標題列的波形新增十種樣式和「錄音機」，並顯示正在播放的預設組名稱。',
-  'tour.v26.also.notices': '通知集中在一處：播放列的右下角。',
+    '標題列有了新名字，它的波形新增十種樣式和「錄音機」，並顯示正在播放的預設組名稱。',
   'tour.v26.also.lighter': '電腦負擔更輕：視窗不再隨每個音訊區塊重繪自己。',
 
   'tour.v26.looks.name': '外觀選擇器',
-  'tour.v26.looks.subtitle': '每種外觀都在動，即時繪製',
+  'tour.v26.looks.subtitle': '所有外觀一目了然，順序一致',
   'tour.v26.looks.kicker': '場景 · 外觀',
-  'tour.v26.looks.title': '選擇器裡的每種外觀都在動',
+  'tour.v26.looks.title': '所有外觀一目了然',
   'tour.v26.looks.lead':
-    '外觀選擇器像媒體庫一樣排列，開啟時停在正在播放的外觀上，即時繪製每種標準外觀，畫面中的每個場景都會播放它的片段。',
+    '外觀選擇器像媒體庫一樣排列，開啟時停在正在播放的外觀上，每種外觀從第一刻起就顯示為圖片。指標停在哪個外觀上，哪個就動起來，箭頭依選擇器裡的順序切換外觀。',
   'tour.v26.looks.point1': '和媒體庫一樣的位置欄：先是樣式，再依類別列出場景。',
   'tour.v26.looks.point2':
-    '每種標準外觀都在自己的方塊裡即時繪製、動起來，正在播放的會被標出。',
+    '每種外觀立即顯示為圖片，正在播放的會被標出；指標下的那個會動起來。',
   'tour.v26.looks.point3': '「網格」或「詳細資料」，以及涵蓋全部內容的搜尋。',
   'tour.v26.looks.open': '開啟圖表',
 
@@ -126,18 +129,16 @@ const tour26 = {
   'tour.v26.colours.point3':
     '「自動」重新找回場景自己的顏色，「使用場景的顏色」把它們還原。',
   'tour.v26.colours.open': '開啟場景',
-
-  'tour.v26.gallery.name': '畫廊',
-  'tour.v26.gallery.subtitle': '像媒體庫一樣排列',
-  'tour.v26.gallery.kicker': '場景 · 畫廊',
-  'tour.v26.gallery.title': '畫廊，像媒體庫一樣排列',
-  'tour.v26.gallery.lead':
-    '搜尋在頂端，類別排成一列。新帳號從一個免費點數開始，也就是一個可以保留的場景；場景依每日額度下載。',
-  'tour.v26.gallery.point1': '搜尋在頂端，類別排成一列，和媒體庫的工具列一樣。',
-  'tour.v26.gallery.point2':
-    '畫面中的每個場景都會播放它的片段；關閉動畫後它們保持靜止。',
-  'tour.v26.gallery.point3': '保留一個場景需要一個點數，新帳號附贈一個。',
-  'tour.v26.gallery.open': '開啟場景',
+  'tour.v26.plus.name': 'Plus',
+  'tour.v26.plus.subtitle': '畫廊中的每個場景',
+  'tour.v26.plus.kicker': '場景 · PLUS',
+  'tour.v26.plus.title': '一個訂閱，所有場景',
+  'tour.v26.plus.lead':
+    '只要你是會員，Plus 就能播放畫廊中的每個場景，包括 FluidEQ 自己的和社群的，新的也包括，在 FluidEQ 和 FluidWallpapers 中都可以。點數可以永久保留一個場景，新帳號會附帶一個。',
+  'tour.v26.plus.point1': '每個場景，都能在你的圖表、桌面和燈光上播放。',
+  'tour.v26.plus.point2': '開通 Plus，按月或按年，在瀏覽器的 Stripe 頁面付款。',
+  'tour.v26.plus.point3': '點數可以永久保留一個場景，有沒有 Plus 都行。',
+  'tour.v26.plus.open': '開啟場景',
 
   'tour.v26.publish.name': '一按即發布',
   'tour.v26.publish.subtitle': '預覽自動錄製',
@@ -154,12 +155,14 @@ const tour26 = {
   'tour.v26.alsoScenes': '2.6 的其他新功能',
   'tour.v26.alsoScenes.auto':
     '「自動」會在目前場景播放時準備好下一個場景並交叉淡入，不再出現載入圈。',
+  'tour.v26.alsoScenes.quality':
+    '場景在高速顯示卡上繪製，只需一個「畫質」：自動、平衡或完整。',
+  'tour.v26.alsoScenes.looks':
+    '你自己的外觀可以使用帶節點的漸層、四種新圖案，以及隨音樂而動的紋理。',
   'tour.v26.alsoScenes.ambient':
-    '「氛圍」讓面板保持平整；在媒體庫裡，場景在封面後方播放。',
-  'tour.v26.alsoScenes.karaoke':
-    '卡拉 OK 的場景在歌詞視窗中播放，有自己的「透明度」和「模糊」。',
+    '「氛圍」讓面板保持平整；場景會在媒體庫的封面後方和卡拉 OK 的歌詞視窗中播放。',
   'tour.v26.alsoScenes.studio':
-    '工作室始終使用自己的場景，並像媒體庫一樣排列。',
+    '工作室可以發布最大 10 MB 的場景，它的聊天會列出每個 Claude 模型及其版本。',
 } as const;
 
 export default tour26;

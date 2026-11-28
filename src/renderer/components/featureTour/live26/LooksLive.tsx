@@ -9,9 +9,10 @@ import { useTranslation } from '../../../utils/I18nContext';
 const nothing = () => undefined;
 
 /**
- * The look picker open on its Animated looks, every one drawn live as the
- * picker draws it (2.6: one loop, a fixed share of one core, nothing drawn
- * out of view), the second one marked as the look that plays. The picker's
+ * The look picker open on its Animated looks, each on its shipped still as
+ * the picker shows it (2.6: only the tile under the pointer plays, and
+ * nothing is ever under it in an inert drawing), the second one marked as
+ * the look that plays. The picker's
  * own body on the factory's looks only; no scene, no account, nothing of
  * the reader's is read.
  */

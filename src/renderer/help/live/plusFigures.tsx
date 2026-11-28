@@ -6,6 +6,7 @@ import {
   type IGalleryScene,
   type TPlusCategory,
 } from 'common/plusGallery';
+import type { ISubscriptionState } from 'common/subscription';
 import { PLACES } from '../../community/CommunityPanel';
 import Avatar from '../../community/Avatar';
 import Glyph from '../../community/Glyph';
@@ -21,6 +22,7 @@ import {
   ScenePicture,
 } from '../../plus/GalleryParts';
 import GalleryToolbar from '../../plus/GalleryToolbar';
+import { PlusOffer } from '../../plus/PlusGalleryHead';
 import { officialLine } from '../../plus/SceneGet';
 import type { TPlusPlace } from '../../plus/plusNavigation';
 import { SceneStillsContext } from '../../plus/scenePictures';
@@ -324,6 +326,36 @@ export const VisualizersDrawing = () => {
     </SceneStillsContext.Provider>
   );
 };
+
+/**
+ * A made-up account without Plus. No plans: a price in a picture would be
+ * one Stripe never set, so the block shows its words and Get Plus alone.
+ */
+const NOT_A_MEMBER: ISubscriptionState = {
+  signedIn: true,
+  plans: [],
+  subscribed: false,
+  manageable: false,
+};
+
+/**
+ * The head of the gallery's front page for an account without Plus, as
+ * `PlusGalleryHead` puts it there: Plus first, a credit as the extra.
+ */
+export const PlusOfferDrawing = () => (
+  <PlusTab shown="visualizers" height={300}>
+    <div className="gallery-visualizers">
+      <div className="gallery-page gallery-gallery">
+        <GalleryToolbar
+          filters={{ sort: 'liked', text: '' }}
+          onFilters={nothing}
+          onMine={nothing}
+        />
+        <PlusOffer plus={NOT_A_MEMBER} />
+      </div>
+    </div>
+  </PlusTab>
+);
 
 /** The step arrows' chevron, as `SceneSteps` draws it. */
 const StepChevron = ({ back }: { back: boolean }) => (

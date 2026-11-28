@@ -2,7 +2,9 @@
 // `release26Visuals.tsx`): look A, picked by Ivan on 2026-11-25. Every line
 // says only what the 2.6.0 notes say (CHANGELOG.md), in the same words where
 // it can: Smart correction measures, settles and holds; lyrics are looked
-// up in the browser, never fetched; every scene in view plays, with no count.
+// up in the browser, never fetched; one tile plays, the one under the
+// pointer (a98b22206). Plus leads the Scenes part and names no price: every
+// price is Stripe's own, and a picture would fix one Stripe never set.
 const tour26 = {
   'tour.v26.window.name': 'A new window',
   'tour.v26.window.subtitle': 'Flat and calm, dark or white',
@@ -103,26 +105,28 @@ const tour26 = {
 
   'tour.v26.also': 'Also in 2.6',
   'tour.v26.also.normalizer':
-    'The Normalizer is yours: no DSP preset turns it on or off any more.',
+    'The Normalizer and the Master are yours: no DSP preset turns them on or off any more.',
   'tour.v26.also.deEsser':
     'Softer “s” sounds on more DSP presets, and the low and high cuts heard the moment their dial turns.',
+  'tour.v26.also.amp':
+    'The Compact player’s sound is the EQ page’s own, with Auto EQ, Save EQ and the pet on its picture.',
+  'tour.v26.also.saveEq':
+    'A saved EQ’s name loads it, and the disk beside it saves your changes, with Undo.',
   'tour.v26.also.wave':
-    'The title bar’s wave has ten new styles and a Recorder, and names the preset that plays.',
-  'tour.v26.also.notices':
-    'Notices stand in one place, at the bottom right on the player bar.',
+    'A new name in the title bar, whose wave has ten new styles and a Recorder and names the preset that plays.',
   'tour.v26.also.lighter':
     'Less work for your computer: the window no longer redraws itself with every block of audio.',
 
   'tour.v26.looks.name': 'The look picker',
-  'tour.v26.looks.subtitle': 'Every look moves, drawn live',
+  'tour.v26.looks.subtitle': 'Every look at a glance, in one order',
   'tour.v26.looks.kicker': 'SCENES · LOOKS',
-  'tour.v26.looks.title': 'Every look in the picker moves',
+  'tour.v26.looks.title': 'Every look at a glance',
   'tour.v26.looks.lead':
-    'The look picker is laid out like the Library, opens on the look that is playing and draws every standard look live, while every scene in view plays its clip.',
+    'The look picker is laid out like the Library and opens on the look that is playing, with every look pictured from the first moment. The one under your pointer plays, and the arrows walk the looks in the picker’s order.',
   'tour.v26.looks.point1':
     'A rail of places, as the Library’s: the styles, then the scenes by kind.',
   'tour.v26.looks.point2':
-    'Every standard look moves in its tile, drawn live, the one playing marked.',
+    'Every look pictured at once, the one playing marked; the one under your pointer moves.',
   'tour.v26.looks.point3': 'Grid or Details, and the search over them all.',
   'tour.v26.looks.open': 'Open the graph',
 
@@ -139,20 +143,19 @@ const tour26 = {
   'tour.v26.colours.point3':
     'Automatic finds the scene’s own colours again, and Reset puts them back.',
   'tour.v26.colours.open': 'Open Scenes',
-
-  'tour.v26.gallery.name': 'The gallery',
-  'tour.v26.gallery.subtitle': 'Laid out like the Library',
-  'tour.v26.gallery.kicker': 'SCENES · GALLERY',
-  'tour.v26.gallery.title': 'The gallery, laid out like the Library',
-  'tour.v26.gallery.lead':
-    'Its search at the top and its categories in one row. A new account starts with one free credit, one scene to keep, and scenes download with a daily allowance.',
-  'tour.v26.gallery.point1':
-    'The search at the top and the categories in one row, as the Library’s bar.',
-  'tour.v26.gallery.point2':
-    'Every scene in view plays its clip; with animations off they stand still.',
-  'tour.v26.gallery.point3':
-    'A scene to keep takes a credit, and a new account starts with one.',
-  'tour.v26.gallery.open': 'Open Scenes',
+  'tour.v26.plus.name': 'Plus',
+  'tour.v26.plus.subtitle': 'Every scene in the gallery',
+  'tour.v26.plus.kicker': 'SCENES · PLUS',
+  'tour.v26.plus.title': 'One subscription, every scene',
+  'tour.v26.plus.lead':
+    'Plus plays every scene in the gallery, FluidEQ’s own and the community’s, new ones too, for as long as you are a member, in FluidEQ and FluidWallpapers alike. A credit keeps one scene for good, and a new account starts with one.',
+  'tour.v26.plus.point1':
+    'Every scene, on your graph, your desktop and your lights.',
+  'tour.v26.plus.point2':
+    'Get Plus, monthly or yearly, paid on Stripe’s page in your browser.',
+  'tour.v26.plus.point3':
+    'A credit keeps one scene for good, with or without Plus.',
+  'tour.v26.plus.open': 'Open Scenes',
 
   'tour.v26.publish.name': 'Publish on press',
   'tour.v26.publish.subtitle': 'The preview records itself',
@@ -171,12 +174,14 @@ const tour26 = {
   'tour.v26.alsoScenes': 'Also in 2.6',
   'tour.v26.alsoScenes.auto':
     'Auto prepares the next scene while the current one plays and crossfades to it, with no loading ring.',
+  'tour.v26.alsoScenes.quality':
+    'Scenes draw on the fast graphics card, at one Quality: Auto, Balanced or Full.',
+  'tour.v26.alsoScenes.looks':
+    'A look of your own takes a gradient with points, four new patterns and a texture that moves with the music.',
   'tour.v26.alsoScenes.ambient':
-    'Ambient keeps the panes flat, and on the Library a scene plays behind the cover.',
-  'tour.v26.alsoScenes.karaoke':
-    'Karaoke’s scene plays in the lyric window, with its own See through and Blur.',
+    'Ambient keeps the panes flat, and a scene plays behind the Library’s cover and in Karaoke’s lyric window.',
   'tour.v26.alsoScenes.studio':
-    'The Studio always wears its own scene and is laid out like the Library.',
+    'The Studio publishes scenes up to 10 MB, and its chat names every Claude model with its version.',
 } as const;
 
 export default tour26;

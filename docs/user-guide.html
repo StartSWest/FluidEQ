@@ -454,7 +454,7 @@
           ><a href="#graph">24 &nbsp; The graph and its controls</a
           ><a href="#looks">25 &nbsp; Styles and scenes</a
           ><span class="part">Scenes and your account</span
-          ><a href="#plus">26 &nbsp; Your account, credits and the Scenes tab</a
+          ><a href="#plus">26 &nbsp; Your account, Plus and credits</a
           ><a href="#gallery">27 &nbsp; The Scenes gallery</a
           ><a href="#studio">28 &nbsp; Make scenes in the Studio</a
           ><a href="#desktop">29 &nbsp; The desktop background</a
@@ -481,7 +481,7 @@
             at your own pace.
           </p>
           <span class="badge"
-            >38 chapters · 59 pictures of the interface · Offline</span
+            >38 chapters · 60 pictures of the interface · Offline</span
           >
           <p><strong>In FluidEQ: Help → User guide, or press F1.</strong></p>
           <button type="button" id="print">Print / Save as PDF</button>
@@ -918,7 +918,8 @@
               and tray-menu icons in the window’s colours), the EQ sliders and
               Set as desktop background. Notices stack at the bottom right of
               the window. The switch after the menus turns the window into the
-              Compact player.
+              Compact player. At the largest zoom, tabs that no longer fit move
+              into the top of the ≡ menu, the least used first.
             </p>
           </aside>
         </section>
@@ -958,8 +959,8 @@
                 ><span class="text"
                   >Back to the full app or to one of its pages; the player’s own
                   Brightness, Transparency or Tint, a scene’s Daylight, Tint app
-                  icon and the EQ sliders; Always on top and Fold to one
-                  line.</span
+                  icon and the EQ sliders; Always on top, Fold to one line and
+                  Show the pet.</span
                 ></span
               >
             </li>
@@ -1079,7 +1080,7 @@
               ><img
                 src="help/player-sound.png"
                 width="1432"
-                height="976"
+                height="890"
                 alt="Sound, your equaliser"
                 loading="lazy"
             /></a>
@@ -1088,38 +1089,6 @@
           <ol class="controls">
             <li>
               <span class="n">1</span
-              ><span
-                ><span class="name"><strong>Sound</strong></span
-                ><span class="text"
-                  >Folds the sound controls down to this row, which keeps the
-                  preset, Smart correction and the switch at hand, and opens
-                  them again.</span
-                ></span
-              >
-            </li>
-            <li>
-              <span class="n">2</span
-              ><span
-                ><span class="name"><strong>Presets</strong></span
-                ><span class="text"
-                  >A ready-made chain for the sound, such as Music or a genre.
-                  None leaves only your own bands.</span
-                ></span
-              >
-            </li>
-            <li>
-              <span class="n">3</span
-              ><span
-                ><span class="name"><strong>Smart correction</strong></span
-                ><span class="text"
-                  >Auto EQ: each song’s saved sound, its album’s sound from the
-                  Library, and Smart correction on top — Detail, Balance or
-                  Target.</span
-                ></span
-              >
-            </li>
-            <li>
-              <span class="n">4</span
               ><span
                 ><span class="name"><strong>System EQ</strong></span
                 ><span class="text"
@@ -1132,17 +1101,38 @@
               >
             </li>
             <li>
-              <span class="n">5</span
+              <span class="n">2</span
               ><span
-                ><span class="name"><strong>Tone</strong></span
+                ><span class="name"><strong>Your EQ</strong></span
                 ><span class="text"
-                  >Tone shows the Bass, Mid and Treble dials; the tab beside it,
-                  every band.</span
+                  >Your EQ shows every band; Tone, the Bass, Mid and Treble
+                  dials. Each says what it holds now.</span
                 ></span
               >
             </li>
             <li>
-              <span class="n">6</span
+              <span class="n">3</span
+              ><span
+                ><span class="name"><strong>Presets</strong></span
+                ><span class="text"
+                  >A ready-made chain for the sound, such as Music or a genre.
+                  None leaves only your own bands.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">4</span
+              ><span
+                ><span class="name"><strong>Sound</strong></span
+                ><span class="text"
+                  >Folds the sound controls down to this row, which keeps Your
+                  EQ, Tone, the preset and the switch at hand, and opens them
+                  again.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">5</span
               ><span
                 ><span class="name"><strong>Preamp</strong></span
                 ><span class="text"
@@ -1154,7 +1144,7 @@
               >
             </li>
             <li>
-              <span class="n">7</span
+              <span class="n">6</span
               ><span
                 ><span class="name"><strong>Bands</strong></span
                 ><span class="text"
@@ -1164,12 +1154,22 @@
               >
             </li>
             <li>
-              <span class="n">8</span
+              <span class="n">7</span
               ><span
                 ><span class="name"><strong>Quick layouts</strong></span
                 ><span class="text"
                   >How many bands: band counts that start every band at one Q,
                   the band designs you saved, and Reset layout.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">8</span
+              ><span
+                ><span class="name"><strong>Clear EQ</strong></span
+                ><span class="text"
+                  >Sets every gain, and the Tone, to 0 dB and keeps your bands.
+                  Asks first.</span
                 ></span
               >
             </li>
@@ -1186,10 +1186,10 @@
             <li>
               <span class="n">10</span
               ><span
-                ><span class="name"><strong>Clear EQ</strong></span
+                ><span class="name"><strong>Auto EQ</strong></span
                 ><span class="text"
-                  >Sets every gain, and the Tone, to 0 dB and keeps your bands.
-                  Asks first.</span
+                  >Auto EQ: each song’s saved sound, its album’s sound from the
+                  Library, and Smart correction on top.</span
                 ></span
               >
             </li>
@@ -1434,10 +1434,13 @@
               the end of Up next or, over the list, the place where you let go.
             </li>
             <li>
-              In Sound, choose Tone for Bass, Mid and Treble or Bands for the
-              full EQ. Its preset and EQ mode controls change the same output as
-              the full app. Explore scenes opens the gallery in the full window;
-              automatic scene switching works in the Compact player too.
+              In Sound, the power key turns your EQ on or off, and Your EQ and
+              Tone open the bands or the Bass, Mid and Treble dials. The row
+              under them holds the EQ page’s own tools, Save EQ and Auto EQ
+              among them, and their menus open over the player; they change the
+              same output as the full app. Explore scenes opens the gallery in
+              the full window; automatic scene switching works in the Compact
+              player too.
             </li>
           </ol>
           <aside class="tip">
@@ -1475,8 +1478,9 @@
               Play scenes: any graphics card or built-in graphics from 2013
               onwards. At 1080p built-in graphics are enough; 4K, or a desktop
               background on several screens at once, is happier with a dedicated
-              card. On a busy card FluidEQ draws the scene smaller and lets go
-              of the ones you cannot see.
+              card. On a PC with two graphics cards scenes draw on the fast one,
+              and on a busy card FluidEQ draws the scene smaller and lets go of
+              the ones you cannot see.
             </li>
             <li>
               Try the karaoke AI: separating a voice downloads a 713 MB model
@@ -1683,15 +1687,27 @@
             <li>
               <span class="n">7</span
               ><span
-                ><span class="name"><strong>Save EQ</strong></span
+                ><span class="name"><strong>Load a saved EQ</strong></span
                 ><span class="text"
-                  >Keeps what plays as a saved EQ, updates the one that is on,
-                  puts another on, or opens them all to manage.</span
+                  >The saved EQ that is on, by name. Opens your saved EQs to
+                  load one, takes the one on back to how it was saved, or opens
+                  them all to manage.</span
                 ></span
               >
             </li>
             <li>
               <span class="n">8</span
+              ><span
+                ><span class="name"><strong>Save EQ</strong></span
+                ><span class="text"
+                  >Saves your changes to the saved EQ that is on, with Undo
+                  until you change something, or saves what plays as a new
+                  EQ.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">9</span
               ><span
                 ><span class="name"><strong>Curves</strong></span
                 ><span class="text"
@@ -1702,7 +1718,7 @@
               >
             </li>
             <li>
-              <span class="n">9</span
+              <span class="n">10</span
               ><span
                 ><span class="name"><strong>EQ mode</strong></span
                 ><span class="text"
@@ -1714,13 +1730,12 @@
               >
             </li>
             <li>
-              <span class="n">10</span
+              <span class="n">11</span
               ><span
                 ><span class="name"><strong>Auto EQ</strong></span
                 ><span class="text"
                   >Auto EQ: each song’s saved sound, its album’s sound from the
-                  Library, and Smart correction on top — Detail, Balance or
-                  Target.</span
+                  Library, and Smart correction on top.</span
                 ></span
               >
             </li>
@@ -4338,8 +4353,8 @@
               ><span
                 ><span class="name"><strong>How it is drawn</strong></span
                 ><span class="text"
-                  >Frame rate, resolution and smoothing, kept apart for standard
-                  styles and scenes.</span
+                  >Frame rate and Quality, kept apart for standard styles and
+                  scenes.</span
                 ></span
               >
             </li>
@@ -4354,9 +4369,9 @@
               Open View for what the graph draws — every drawing has its switch,
               each curve its own — the frequency range, the wave’s height and
               position, and How it is drawn: the frame rate (every frame your
-              display offers, or 60 or 30, held at 60 on battery), the
-              resolution and smoothing. Standard styles keep their own choices,
-              apart from scenes.
+              display offers, or 60, 30 or 15, held at 60 on battery) and the
+              Quality: Auto, Balanced or Full. Standard styles keep their own
+              choices, apart from scenes.
             </li>
             <li>
               A scene adds its own controls to View — whatever its author left
@@ -4476,7 +4491,11 @@
             </li>
             <li>
               On a standard style, press New look to change its colours, motion
-              and peaks, then save it; it appears under From: Yours.
+              and peaks, then save it; it appears under From: Yours. Its colours
+              are a gradient: pick a ready-made one, or press the bar to add a
+              point, drag it and click it for its colour. Texture lays a pattern
+              or a picture over it at the Tile size you choose, and Moves with
+              the music lets it move.
             </li>
           </ol>
           <aside class="tip">
@@ -4484,9 +4503,9 @@
             <p>
               A scene brings its own colours: set its attack and release in
               View. Standard styles have graphics settings of their own in View,
-              apart from scenes: full resolution and plain scaling to start
-              with. If a scene cannot run on this computer, the graph draws a
-              free style instead of a blank plot.
+              apart from scenes, both on Auto quality to start with, and scenes
+              draw on the fast graphics card. If a scene cannot run on this
+              computer, the graph draws a free style instead of a blank plot.
             </p>
           </aside>
         </section>
@@ -4494,29 +4513,29 @@
           <span class="eyebrow part">Scenes and your account</span>
           <header class="chapter-heading">
             <span class="number">26</span>
-            <h2>Your account, credits and the Scenes tab</h2>
+            <h2>Your account, Plus and credits</h2>
           </header>
           <p>
             An account is optional: everything that was free runs on this
             computer without one. Signed in, the Scenes tab holds the Gallery,
-            the Studio, Dynamic lighting and the desktop background. A scene
-            from the Gallery costs one credit and is yours for good; a confirmed
-            account gets 1 credit free, and packs of credits are paid once.
+            the Studio, Dynamic lighting and the desktop background. Plus, the
+            scene subscription, plays every scene in the Gallery for as long as
+            you are a member, in FluidEQ and FluidWallpapers alike. A credit
+            keeps one scene for good, with or without Plus; a confirmed account
+            gets 1 credit free, and packs of credits are paid once.
           </p>
           <figure>
             <a
               href="help/visualizers-rail.png"
-              aria-label="Enlarge screenshot: Your account, credits and the Scenes tab"
+              aria-label="Enlarge screenshot: Your account, Plus and credits"
               ><img
                 src="help/visualizers-rail.png"
                 width="2124"
                 height="644"
-                alt="Your account, credits and the Scenes tab"
+                alt="Your account, Plus and credits"
                 loading="lazy"
             /></a>
-            <figcaption>
-              Your account, credits and the Scenes tab · FluidEQ
-            </figcaption>
+            <figcaption>Your account, Plus and credits · FluidEQ</figcaption>
           </figure>
           <ol class="controls">
             <li>
@@ -4557,6 +4576,51 @@
               >
             </li>
           </ol>
+          <h3>Plus, at the head of the gallery</h3>
+          <figure>
+            <a
+              href="help/plus-offer.png"
+              aria-label="Enlarge screenshot: Plus, at the head of the gallery"
+              ><img
+                src="help/plus-offer.png"
+                width="2124"
+                height="552"
+                alt="Plus, at the head of the gallery"
+                loading="lazy"
+            /></a>
+            <figcaption>Plus, at the head of the gallery · FluidEQ</figcaption>
+          </figure>
+          <ol class="controls">
+            <li>
+              <span class="n">1</span
+              ><span
+                ><span class="name"><strong>Plus</strong></span
+                ><span class="text"
+                  >Every scene in the gallery, new ones too, for as long as you
+                  are a member, here and in FluidWallpapers.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">2</span
+              ><span
+                ><span class="name"><strong>Get Plus</strong></span
+                ><span class="text"
+                  >Opens the plans, monthly or yearly; you pay on Stripe’s page
+                  in your browser.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">3</span
+              ><span
+                ><span class="name"><strong>A credit</strong></span
+                ><span class="text"
+                  >Keeps one scene for good, with or without Plus.</span
+                ></span
+              >
+            </li>
+          </ol>
           <h3>Try it</h3>
           <ol>
             <li>
@@ -4565,8 +4629,14 @@
               your account is the card at the foot of the tab’s left rail.
             </li>
             <li>
-              Choose Gallery. Open a scene, watch it, and press Get to spend a
-              credit on it.
+              Choose Gallery. Open a scene, watch it, and press Get to keep it
+              for good with a credit, or take Plus for every scene.
+            </li>
+            <li>
+              For Plus, press Get Plus at the head of the Gallery and choose
+              monthly or yearly; it is paid on Stripe, in your browser. Manage
+              Plus, in your account, changes or cancels it, and Renew Plus takes
+              a cancelled one up again.
             </li>
             <li>
               For more credits, open your account from that card and choose a
@@ -4576,8 +4646,11 @@
           <aside class="tip">
             <strong>Good to know</strong>
             <p>
-              The app never sees your card, and nothing renews. An account stays
-              signed in on up to five computers.
+              The app never sees your card. Packs of credits are paid once; Plus
+              renews until you cancel it, and once cancelled every scene still
+              plays until the date shown. When Plus ends, the scenes it played
+              stop and leave this computer, and a scene you kept with a credit
+              stays yours. An account stays signed in on up to five computers.
             </p>
           </aside>
         </section>
@@ -4592,6 +4665,8 @@
             If a scene has a published preview, its silent ten-second clip loops
             until you move on. Scenes without a clip show their cover. A scene
             you get with a credit plays with your music and stays in your looks.
+            With Plus every scene in it plays; without it, the gallery opens on
+            Plus.
           </p>
           <figure>
             <a
@@ -4636,8 +4711,8 @@
               ><span
                 ><span class="name"><strong>A scene</strong></span
                 ><span class="text"
-                  >Its picture opens the scene. Get keeps it with a credit, and
-                  the heart likes it.</span
+                  >Its picture opens the scene. Get offers Plus, or keeps just
+                  this scene with a credit, and the heart likes it.</span
                 ></span
               >
             </li>
@@ -4688,7 +4763,8 @@
                 ><span class="name"><strong>Play on the graph</strong></span
                 ><span class="text"
                   >Plays the scene on the graph. A scene you do not have yet
-                  offers Get, for one credit.</span
+                  offers Plus first, and keeping just this one with a
+                  credit.</span
                 ></span
               >
             </li>
@@ -4875,7 +4951,9 @@
               scene… opens one of FluidEQ’s own scenes to learn from; it cannot
               be published. Scenes that flash hard or run too heavy are held
               back. A scene you publish is read by FluidEQ’s maker first, and
-              once it is approved it plays free for you everywhere.
+              once it is approved it plays free for you everywhere. A scene can
+              be published at up to 10 MB, and a chat opens again where you left
+              it.
             </p>
           </aside>
         </section>

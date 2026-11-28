@@ -43,6 +43,34 @@ const PLUS_CHAPTERS = [
           },
         ],
       },
+      {
+        // Plus at the head of the gallery, for an account without it
+        // (2.6): drawn by the block itself (`PlusOffer`), with no price,
+        // because every price is Stripe's own.
+        live: 'plus-offer',
+        width: 1400,
+        height: 300,
+        frame: '.community__main',
+        caption: 'help.plus.offerCaption',
+        still: 'help/plus-offer.png',
+        controls: [
+          {
+            target: '.plus-offer__title',
+            name: 'subscription.name',
+            text: 'help.plus.offer',
+          },
+          {
+            target: '.plus-offer__get',
+            name: 'subscription.get',
+            text: 'help.plus.get',
+          },
+          {
+            target: '.plus-offer__extra',
+            name: 'help.plus.creditName',
+            text: 'help.plus.credit',
+          },
+        ],
+      },
     ],
     // The Plus tour film (approved for 2.0) is not played here any more: it
     // walks through upgrading and paying monthly, and Plus is not sold now.

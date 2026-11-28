@@ -92,23 +92,27 @@ const tour26 = {
   'tour.v26.karaoke.open': '打开卡拉OK',
 
   'tour.v26.also': '2.6 的其他新功能',
-  'tour.v26.also.normalizer': '“标准化”由你掌控：DSP 预设不会再打开或关闭它。',
+  'tour.v26.also.normalizer':
+    '“标准化”和“母带”由你掌控：DSP 预设不会再打开或关闭它们。',
   'tour.v26.also.deEsser':
     '更多 DSP 预设让“s”音更柔和，低切和高切在转动旋钮的瞬间就能听到。',
+  'tour.v26.also.amp':
+    '迷你播放器的声音与均衡器页面一致，有自动均衡、保存均衡器，宠物还坐在它的画面上。',
+  'tour.v26.also.saveEq':
+    '点已保存均衡器的名称即可载入，旁边的磁盘图标保存你的更改，还能撤销。',
   'tour.v26.also.wave':
-    '标题栏的波形新增十种样式和“录音机”，并显示正在播放的预设名称。',
-  'tour.v26.also.notices': '通知集中在一处：播放栏的右下角。',
+    '标题栏有了新名字，它的波形新增十种样式和“录音机”，并显示正在播放的预设名称。',
   'tour.v26.also.lighter': '电脑负担更轻：窗口不再随每个音频块重绘自己。',
 
   'tour.v26.looks.name': '外观选择器',
-  'tour.v26.looks.subtitle': '每种外观都在动，实时绘制',
+  'tour.v26.looks.subtitle': '所有外观一目了然，顺序一致',
   'tour.v26.looks.kicker': '场景 · 外观',
-  'tour.v26.looks.title': '选择器里的每种外观都在动',
+  'tour.v26.looks.title': '所有外观一目了然',
   'tour.v26.looks.lead':
-    '外观选择器像媒体库一样排布，打开时停在正在播放的外观上，实时绘制每种标准外观，视野中的每个场景都会播放它的片段。',
+    '外观选择器像媒体库一样排布，打开时停在正在播放的外观上，每种外观从第一刻起就显示为图片。指针停在哪个外观上，哪个就动起来，箭头按选择器里的顺序切换外观。',
   'tour.v26.looks.point1': '和媒体库一样的位置栏：先是样式，再按类别列出场景。',
   'tour.v26.looks.point2':
-    '每种标准外观都在自己的方块里实时绘制、动起来，正在播放的会被标出。',
+    '每种外观立即显示为图片，正在播放的会被标出；指针下的那个会动起来。',
   'tour.v26.looks.point3': '“网格”或“详细信息”，以及覆盖全部内容的搜索。',
   'tour.v26.looks.open': '打开图表',
 
@@ -123,18 +127,16 @@ const tour26 = {
   'tour.v26.colours.point3':
     '“自动”重新找回场景自己的颜色，“使用场景的颜色”把它们还原。',
   'tour.v26.colours.open': '打开“场景”',
-
-  'tour.v26.gallery.name': '图库',
-  'tour.v26.gallery.subtitle': '像媒体库一样排布',
-  'tour.v26.gallery.kicker': '场景 · 图库',
-  'tour.v26.gallery.title': '图库，像媒体库一样排布',
-  'tour.v26.gallery.lead':
-    '搜索在顶部，分类排成一行。新账户从一个免费点数开始，也就是一个可以保留的场景；场景按每日额度下载。',
-  'tour.v26.gallery.point1': '搜索在顶部，分类排成一行，和媒体库的工具栏一样。',
-  'tour.v26.gallery.point2':
-    '视野中的每个场景都会播放它的片段；关闭动画后它们保持静止。',
-  'tour.v26.gallery.point3': '保留一个场景需要一个点数，新账户自带一个。',
-  'tour.v26.gallery.open': '打开“场景”',
+  'tour.v26.plus.name': 'Plus',
+  'tour.v26.plus.subtitle': '图库中的每个场景',
+  'tour.v26.plus.kicker': '场景 · PLUS',
+  'tour.v26.plus.title': '一个订阅，所有场景',
+  'tour.v26.plus.lead':
+    '只要你是会员，Plus 就能播放图库中的每个场景，包括 FluidEQ 自己的和社区的，新的也包括，在 FluidEQ 和 FluidWallpapers 中都可以。点数可以永久保留一个场景，新账户会附带一个。',
+  'tour.v26.plus.point1': '每个场景，都能在你的图表、桌面和灯光上播放。',
+  'tour.v26.plus.point2': '开通 Plus，按月或按年，在浏览器的 Stripe 页面付款。',
+  'tour.v26.plus.point3': '点数可以永久保留一个场景，有没有 Plus 都行。',
+  'tour.v26.plus.open': '打开“场景”',
 
   'tour.v26.publish.name': '一按即发布',
   'tour.v26.publish.subtitle': '预览自动录制',
@@ -150,12 +152,14 @@ const tour26 = {
   'tour.v26.alsoScenes': '2.6 的其他新功能',
   'tour.v26.alsoScenes.auto':
     '“自动”会在当前场景播放时准备好下一个场景并交叉淡入，不再出现加载圈。',
+  'tour.v26.alsoScenes.quality':
+    '场景在高速显卡上绘制，只需一个“画质”：自动、平衡或完整。',
+  'tour.v26.alsoScenes.looks':
+    '你自己的外观可以用带节点的渐变、四种新图案，以及随音乐而动的纹理。',
   'tour.v26.alsoScenes.ambient':
-    '“氛围”让面板保持平整；在媒体库里，场景在封面后方播放。',
-  'tour.v26.alsoScenes.karaoke':
-    '卡拉OK 的场景在歌词窗口中播放，有自己的“透明度”和“模糊”。',
+    '“氛围”让面板保持平整；场景会在媒体库的封面后方和卡拉OK 的歌词窗口中播放。',
   'tour.v26.alsoScenes.studio':
-    '工作室始终使用自己的场景，并像媒体库一样排布。',
+    '工作室可以发布最大 10 MB 的场景，它的聊天会列出每个 Claude 模型及其版本。',
 } as const;
 
 export default tour26;

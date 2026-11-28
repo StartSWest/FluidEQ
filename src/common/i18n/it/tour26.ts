@@ -99,26 +99,28 @@ const tour26 = {
 
   'tour.v26.also': 'Anche nella 2.6',
   'tour.v26.also.normalizer':
-    'Il Normalizzatore è tuo: nessun preset DSP lo accende o lo spegne più.',
+    'Il Normalizzatore e il Master sono tuoi: nessun preset DSP li accende o li spegne più.',
   'tour.v26.also.deEsser':
     'Suoni «s» più morbidi su più preset DSP, e i tagli bassi e alti si sentono appena si gira la loro manopola.',
+  'tour.v26.also.amp':
+    'Il suono del Lettore compatto è quello della pagina EQ, con EQ automatico, Salva EQ e la mascotte sulla sua immagine.',
+  'tour.v26.also.saveEq':
+    'Il nome di un EQ salvato lo carica, e il dischetto accanto salva le tue modifiche, con Annulla.',
   'tour.v26.also.wave':
-    'L’onda della barra del titolo ha dieci nuovi stili e un Registratore, e indica il preset in riproduzione.',
-  'tour.v26.also.notices':
-    'Gli avvisi stanno in un solo posto, in basso a destra sulla barra del lettore.',
+    'Un nuovo nome nella barra del titolo, la cui onda ha dieci nuovi stili e un Registratore e indica il preset in riproduzione.',
   'tour.v26.also.lighter':
     'Meno lavoro per il tuo computer: la finestra non si ridisegna più a ogni blocco audio.',
 
   'tour.v26.looks.name': 'Il selettore degli aspetti',
-  'tour.v26.looks.subtitle': 'Ogni aspetto si muove, disegnato dal vivo',
+  'tour.v26.looks.subtitle': 'Ogni aspetto a colpo d’occhio, in un solo ordine',
   'tour.v26.looks.kicker': 'SCENE · ASPETTI',
-  'tour.v26.looks.title': 'Ogni aspetto nel selettore si muove',
+  'tour.v26.looks.title': 'Ogni aspetto a colpo d’occhio',
   'tour.v26.looks.lead':
-    'Il selettore degli aspetti è disposto come la Libreria, si apre sull’aspetto in riproduzione e disegna ogni stile standard dal vivo, mentre ogni scena in vista riproduce la sua clip.',
+    'Il selettore degli aspetti è disposto come la Libreria e si apre sull’aspetto in riproduzione, ogni aspetto in immagine dal primo istante. Quello sotto il puntatore si anima, e le frecce percorrono gli aspetti nell’ordine del selettore.',
   'tour.v26.looks.point1':
     'Una barra di luoghi, come quella della Libreria: gli stili, poi le scene per tipo.',
   'tour.v26.looks.point2':
-    'Ogni stile standard si muove nel suo riquadro, disegnato dal vivo, quello in riproduzione segnato.',
+    'Ogni aspetto subito in immagine, quello in riproduzione segnato; quello sotto il puntatore si muove.',
   'tour.v26.looks.point3': 'Griglia o Dettagli, e la ricerca su tutti.',
   'tour.v26.looks.open': 'Apri il grafico',
 
@@ -136,20 +138,19 @@ const tour26 = {
   'tour.v26.colours.point3':
     'Automatico ritrova i colori della scena, e Ripristina li rimette.',
   'tour.v26.colours.open': 'Apri Scene',
-
-  'tour.v26.gallery.name': 'La galleria',
-  'tour.v26.gallery.subtitle': 'Disposta come la Libreria',
-  'tour.v26.gallery.kicker': 'SCENE · GALLERIA',
-  'tour.v26.gallery.title': 'La galleria, disposta come la Libreria',
-  'tour.v26.gallery.lead':
-    'La ricerca in alto e le categorie su una riga. Un nuovo account parte con un credito gratuito, una scena da tenere, e le scene si scaricano con una quota giornaliera.',
-  'tour.v26.gallery.point1':
-    'La ricerca in alto e le categorie su una riga, come la barra della Libreria.',
-  'tour.v26.gallery.point2':
-    'Ogni scena in vista riproduce la sua clip; con le animazioni spente restano ferme.',
-  'tour.v26.gallery.point3':
-    'Una scena da tenere costa un credito, e un nuovo account parte con uno.',
-  'tour.v26.gallery.open': 'Apri Scene',
+  'tour.v26.plus.name': 'Plus',
+  'tour.v26.plus.subtitle': 'Ogni scena della galleria',
+  'tour.v26.plus.kicker': 'SCENE · PLUS',
+  'tour.v26.plus.title': 'Un abbonamento, ogni scena',
+  'tour.v26.plus.lead':
+    'Plus riproduce ogni scena della galleria, quelle di FluidEQ e quelle della community, anche le nuove, finché sei membro, sia in FluidEQ sia in FluidWallpapers. Un credito tiene una scena per sempre, e un nuovo account parte con uno.',
+  'tour.v26.plus.point1':
+    'Ogni scena, sul tuo grafico, sul desktop e sulle tue luci.',
+  'tour.v26.plus.point2':
+    'Passa a Plus, mensile o annuale, pagato sulla pagina di Stripe nel tuo browser.',
+  'tour.v26.plus.point3':
+    'Un credito tiene una scena per sempre, con o senza Plus.',
+  'tour.v26.plus.open': 'Apri Scene',
 
   'tour.v26.publish.name': 'Pubblica con un tocco',
   'tour.v26.publish.subtitle': 'L’anteprima si registra da sola',
@@ -168,12 +169,14 @@ const tour26 = {
   'tour.v26.alsoScenes': 'Anche nella 2.6',
   'tour.v26.alsoScenes.auto':
     'Auto prepara la scena successiva mentre suona quella attuale e ci passa in dissolvenza, senza anello di caricamento.',
+  'tour.v26.alsoScenes.quality':
+    'Le scene si disegnano sulla scheda grafica veloce, con una sola Qualità: Automatica, Bilanciata o Piena.',
+  'tour.v26.alsoScenes.looks':
+    'Un aspetto tuo accetta una sfumatura con punti, quattro nuovi motivi e una trama che si muove con la musica.',
   'tour.v26.alsoScenes.ambient':
-    'Ambiente tiene piatti i pannelli, e nella Libreria una scena suona dietro la copertina.',
-  'tour.v26.alsoScenes.karaoke':
-    'La scena del Karaoke suona nella finestra del testo, con Trasparenza e Sfocatura proprie.',
+    'Ambiente tiene piatti i pannelli, e una scena suona dietro la copertina della Libreria e nella finestra del testo del Karaoke.',
   'tour.v26.alsoScenes.studio':
-    'Lo Studio indossa sempre la sua scena ed è disposto come la Libreria.',
+    'Lo Studio pubblica scene fino a 10 MB, e la sua chat indica ogni modello Claude con la sua versione.',
 } as const;
 
 export default tour26;

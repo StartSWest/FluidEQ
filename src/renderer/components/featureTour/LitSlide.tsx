@@ -22,7 +22,7 @@ export type TLitPrefix =
   | 'tour.v26.karaoke'
   | 'tour.v26.looks'
   | 'tour.v26.colours'
-  | 'tour.v26.gallery'
+  | 'tour.v26.plus'
   | 'tour.v26.publish';
 
 const POINTS = [1, 2, 3] as const;
