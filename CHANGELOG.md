@@ -261,6 +261,10 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **Next and Previous walk the looks in the order the picker shows them,**
   and the switcher under the graph pictures each look by its real still.
 - **Deleting the look on the graph** goes back to the one played before it.
+- **A scene plays its latest version.** A scene's page shows the version it
+  is on and what is new in it; earlier versions are no longer listed, saved
+  or played again, and the older copies an earlier FluidEQ kept on this
+  computer are cleared away.
 - **Auto prepares the next scene while the current one plays** and crossfades
   to it, with no loading ring between.
 - **A 3D scene says so** on its card and on its stage, with its keys in a

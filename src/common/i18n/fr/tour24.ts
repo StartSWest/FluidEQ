@@ -90,7 +90,7 @@ const tour24 = {
   'tour.ai.claudeAsks': 'Demande avant toute nouveauté',
   'tour.controls.kicker': 'SCÈNES',
   'tour.controls.title': 'Des scènes à votre image',
-  'tour.controls.subtitle': 'Palettes, choix, mondes 3D et versions conservées',
+  'tour.controls.subtitle': 'Palettes, choix, mondes 3D et notes de version',
   'tour.controls.lead':
     'Une scène peut maintenant vous proposer des palettes de couleurs, des choix avec icônes, une couleur seule, et des réglages qui n’apparaissent qu’avec les options qui les utilisent.',
   'tour.controls.point1':
@@ -98,12 +98,12 @@ const tour24 = {
   'tour.controls.point2':
     'L’écran de publication montre le poids de votre scène. Sa version n’augmente qu’à la publication, et la ligne d’état indique la version sur laquelle vous êtes.',
   'tour.controls.point3':
-    'La Galerie garde les 10 dernières versions de chaque scène, et vous pouvez enregistrer n’importe laquelle sur cet ordinateur depuis la page de la scène.',
+    'La page d’une scène dans la Galerie indique sa version et ce qu’elle apporte de nouveau.',
   'tour.controls.how':
-    'Ouvrez l’onglet Réglages d’une scène dans le Studio. Les versions d’une scène sont sur sa page dans la Galerie.',
+    'Ouvrez l’onglet Réglages d’une scène dans le Studio. La version d’une scène est sur sa page dans la Galerie.',
   'tour.controls.open': 'Ouvrir Scènes',
   'tour.controls.imageAlt':
-    'L’onglet Réglages avec deux palettes de couleurs et un choix de météo qui passe par Dégagé, Pluie et Neige, avec un réglage de chute de neige qui apparaît avec Neige, à côté de la page d’une scène avec sa taille, sa version et les versions conservées.',
+    'L’onglet Réglages avec deux palettes de couleurs et un choix de météo qui passe par Dégagé, Pluie et Neige, avec un réglage de chute de neige qui apparaît avec Neige, à côté de la page d’une scène avec sa taille et sa version.',
   'tour.controls.weather': 'Météo',
   'tour.controls.clear': 'Dégagé',
   'tour.controls.rain': 'Pluie',

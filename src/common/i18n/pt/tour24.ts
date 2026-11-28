@@ -90,7 +90,7 @@ const tour24 = {
   'tour.ai.claudeAsks': 'Pergunta antes de algo novo',
   'tour.controls.kicker': 'CENAS',
   'tour.controls.title': 'Cenas que você deixa com a sua cara',
-  'tour.controls.subtitle': 'Paletas, escolhas, mundos 3D e versões guardadas',
+  'tour.controls.subtitle': 'Paletas, escolhas, mundos 3D e notas de versão',
   'tour.controls.lead':
     'Uma cena agora pode oferecer paletas de cores, escolhas com ícones, uma cor só e controles que só aparecem nas opções que os usam.',
   'tour.controls.point1':
@@ -98,12 +98,12 @@ const tour24 = {
   'tour.controls.point2':
     'A tela de publicar mostra o peso da sua cena. A versão só sobe quando você publica, e a linha de status diz em qual versão você está.',
   'tour.controls.point3':
-    'A Galeria guarda as últimas 10 versões de cada cena, e você pode salvar qualquer uma neste computador pela página da cena.',
+    'A página de uma cena na Galeria mostra em que versão ela está e o que há de novo nela.',
   'tour.controls.how':
-    'Abra a aba Ajustar de uma cena no Estúdio. As versões de uma cena ficam na página dela na Galeria.',
+    'Abra a aba Ajustar de uma cena no Estúdio. A versão de uma cena fica na página dela na Galeria.',
   'tour.controls.open': 'Abrir Cenas',
   'tour.controls.imageAlt':
-    'A aba Ajustar com duas paletas de cores e uma escolha de clima que passa por Limpo, Chuva e Neve, com um controle de nevasca que aparece em Neve, ao lado da página de uma cena com o tamanho, a versão e as versões guardadas.',
+    'A aba Ajustar com duas paletas de cores e uma escolha de clima que passa por Limpo, Chuva e Neve, com um controle de nevasca que aparece em Neve, ao lado da página de uma cena com o tamanho e a versão.',
   'tour.controls.weather': 'Clima',
   'tour.controls.clear': 'Limpo',
   'tour.controls.rain': 'Chuva',

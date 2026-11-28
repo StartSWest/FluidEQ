@@ -19,6 +19,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { app, BrowserWindow } from 'electron';
 import log from 'electron-log';
+import fs from 'fs';
 import path from 'path';
 import type { IScenePack } from '../common/scenePacks';
 import { ACCOUNT_CONFIG } from '../common/accountConfig';
@@ -41,9 +42,7 @@ import { registerPlusTermsNoticeIpc } from './ipc/plusTermsNotice';
 import { registerSceneAnnouncementsIpc } from './ipc/sceneAnnouncements';
 import { registerSceneStoreIpc } from './ipc/sceneStore';
 import forgetListening from './usage/forgetListening';
-import { registerSceneVersionsIpc } from './ipc/sceneVersions';
-import { registerGalleryVersionSaveIpc } from './ipc/plusGalleryVersionSave';
-import { createVersionPins } from './keptVersions';
+import { VERSION_PINS_FILE } from './keptVersions';
 import { registerScenePacksIpc } from './ipc/scenePacks';
 import { registerStudioInspectIpc } from './ipc/studioInspect';
 import { createEncryptedJsonStore } from './encryptedJsonStore';
@@ -186,16 +185,17 @@ const registerMemberServices = ({
     openExternal: openExternalIfSafe,
   });
 
+  // A scene plays its latest version only: the pins an earlier FluidEQ kept
+  // to play an older one go (`keptVersions.ts`), as the stores let go of
+  // the older copies themselves.
+  fs.rmSync(path.join(userDataDir, VERSION_PINS_FILE), { force: true });
+
   // The premium looks ride on the account: they are listed only while the
   // subscription is live, and fetched on the same "somebody is back at the
   // machine" events. Registering reads the cache; it contacts nothing.
-  // Which earlier version of a scene plays, for both kinds of scene: the
-  // versions themselves are kept by the stores (`keptVersions.ts`).
-  const versionPins = createVersionPins(userDataDir);
   const scenePacksIpc = registerScenePacksIpc({
     getMainWindow,
     userDataDir,
-    pins: versionPins,
     config: ACCOUNT_CONFIG,
     session: accountIpc.session,
     entitlement: accountIpc.entitlement,
@@ -226,7 +226,7 @@ const registerMemberServices = ({
       const me = accountIpc.session.state().identity?.id;
       const official =
         scenePacksIpc.store.newestVersion(sceneId) === version
-          ? scenePacksIpc.store.newest(sceneId)
+          ? scenePacksIpc.store.load(sceneId)
           : undefined;
       const member =
         me &&
@@ -239,7 +239,7 @@ const registerMemberServices = ({
               scene.packId === sceneId &&
               scene.version === version,
           )
-          ? memberScenesIpc.store.newest(me, sceneId)
+          ? memberScenesIpc.store.load(me, sceneId)
           : undefined;
       return [official, member].filter(
         (pack): pack is IScenePack =>
@@ -263,7 +263,6 @@ const registerMemberServices = ({
     documentsDir: app.getPath('documents'),
     session: accountIpc.session,
     ownership: sceneOwnership,
-    pins: versionPins,
     logger: log,
     publishedOf: publishedRecords.stateOf,
     adoptPublished: publishedAdoption.adopt,
@@ -288,14 +287,6 @@ const registerMemberServices = ({
         }
       };
     })(),
-  });
-  const disposeSceneVersions = registerSceneVersionsIpc({
-    pins: versionPins,
-    officialStore: scenePacksIpc.store,
-    memberStore: memberScenesIpc.store,
-    ownership: sceneOwnership,
-    announceOfficial: scenePacksIpc.announce,
-    announceMember: memberScenesIpc.announce,
   });
 
   const looks = createWallpaperScenes(scenePacksIpc, memberScenesIpc);
@@ -421,17 +412,6 @@ const registerMemberServices = ({
     logger: log,
   });
   keptSceneSync.run().catch(() => undefined);
-  // A version the server still keeps, saved by an owner among the scene's
-  // kept versions here (`ipc/plusGalleryVersionSave.ts`).
-  const disposeGalleryVersionSave = registerGalleryVersionSaveIpc({
-    access: galleryAccess,
-    store: memberScenesIpc.store,
-    officialStore: scenePacksIpc.store,
-    refreshBlocked: memberSharingIpc.refreshBlocked,
-    announce: memberScenesIpc.announce,
-    announceOfficial: scenePacksIpc.announce,
-    logger: log,
-  });
   // A published scene's ten-second clip, for the page of a scene this
   // account does not own; kept like the pictures (`ipc/plusGalleryClip.ts`).
   const galleryClipIpc = registerGalleryClipIpc({
@@ -626,12 +606,10 @@ const registerMemberServices = ({
     scenePacksIpc.dispose();
     plusReviewIpc.dispose();
     disposeStudioInspect();
-    disposeSceneVersions();
     disposeSceneBuilds();
     disposeSceneFailures();
     plusPublishingIpc.dispose();
     plusGalleryIpc.dispose();
-    disposeGalleryVersionSave();
     sceneRecoveryIpc.dispose();
     keptSceneSync.dispose();
     galleryClipIpc.dispose();

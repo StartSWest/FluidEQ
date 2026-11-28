@@ -91,7 +91,7 @@ const tour24 = {
   'tour.ai.claudeAsks': 'Asks first before anything new',
   'tour.controls.kicker': 'SCENES',
   'tour.controls.title': 'Scenes you can make your own',
-  'tour.controls.subtitle': 'Palettes, choices, 3D worlds and kept versions',
+  'tour.controls.subtitle': 'Palettes, choices, 3D worlds and version notes',
   'tour.controls.lead':
     'A scene can now hand you colour palettes, choices with icons, a single colour, and controls that appear only for the options that use them.',
   'tour.controls.point1':
@@ -99,12 +99,12 @@ const tour24 = {
   'tour.controls.point2':
     'The publish screen shows how heavy your scene is. Its version goes up only when you publish, and the status line says which version you are on.',
   'tour.controls.point3':
-    'The Gallery keeps the last 10 versions of each scene, and you can save any of them on this computer from the scene’s page.',
+    'A scene’s page in the Gallery shows the version it is on and what is new in it.',
   'tour.controls.how':
-    'Open a scene’s Tune tab in the Studio. A scene’s versions are on its page in the Gallery.',
+    'Open a scene’s Tune tab in the Studio. A scene’s version is on its page in the Gallery.',
   'tour.controls.open': 'Open Scenes',
   'tour.controls.imageAlt':
-    'The Tune tab with two colour palettes and a weather choice moving through Clear, Rain and Snow, with a snowfall slider that appears for Snow, beside a scene’s page with its package size, its version and the versions kept.',
+    'The Tune tab with two colour palettes and a weather choice moving through Clear, Rain and Snow, with a snowfall slider that appears for Snow, beside a scene’s page with its package size and its version.',
   'tour.controls.weather': 'Weather',
   'tour.controls.clear': 'Clear',
   'tour.controls.rain': 'Rain',

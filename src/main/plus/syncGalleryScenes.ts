@@ -51,13 +51,10 @@ export const createGallerySceneSync = ({
       return;
     }
     const official = scene.authorId === FLUIDEQ_CREATOR_ID;
-    // The newest held, never the version a pin plays: measured against a
-    // pinned one, every session would download the newest again to find it
-    // already here.
     const load = () =>
       official
-        ? officialStore?.newest(scene.sceneId)
-        : store.newest(scene.authorId, scene.sceneId);
+        ? officialStore?.load(scene.sceneId)
+        : store.load(scene.authorId, scene.sceneId);
     const current = load();
     // THE MAKER'S OWN SCENE IS IN THEIR LOOKS WHETHER OR NOT IT WAS ADDED
     // (Ivan, 2026-11-25: authoring counts as added). It reached them only

@@ -611,49 +611,6 @@ $loop: 10s;
   }
 }
 
-.controls-visual__versions {
-  display: grid;
-  gap: calc(#{$u} * 0.15);
-}
-
-.controls-visual__versions-title {
-  color: $text-muted;
-  font-size: calc(#{$u} * 0.56);
-  font-weight: $weight-semibold;
-  @include tracking(0.06em);
-  text-transform: uppercase;
-}
-
-.controls-visual__kept {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: calc(#{$u} * 0.25) calc(#{$u} * 0.4);
-  border-radius: $radius-s;
-  color: $text-primary;
-  font-size: calc(#{$u} * 0.6);
-  font-variant-numeric: tabular-nums;
-  gap: calc(#{$u} * 0.4);
-
-  &:nth-child(2) {
-    background: $selected-accent;
-  }
-
-  small {
-    overflow: hidden;
-    color: $text-muted;
-    font-size: calc(#{$u} * 0.54);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-}
-
-.controls-visual__save {
-  padding: calc(#{$u} * 0.1) calc(#{$u} * 0.4);
-  border: 1px solid $border-control;
-  border-radius: $radius-xs;
-}
-
 // ---------------------------------------------------------------------------
 // The camera.
 

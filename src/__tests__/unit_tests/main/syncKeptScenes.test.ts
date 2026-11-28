@@ -50,7 +50,7 @@ const harness = ({
   };
   const store = {
     isBlocked: () => blocked,
-    newest: () => (held === undefined ? undefined : { version: held }),
+    load: () => (held === undefined ? undefined : { version: held }),
     list: () => (ownCopy ? [{ lookId: LOOK, own: true }] : []),
     saveImported,
   } as unknown as IMemberSceneStore;

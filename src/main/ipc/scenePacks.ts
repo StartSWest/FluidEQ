@@ -7,7 +7,6 @@ import {
 } from '../../common/scenePacks';
 import type { IEntitlement } from '../account/entitlement';
 import type { IAccountSession } from '../account/session';
-import type { IVersionPins } from '../keptVersions';
 import { MAX_ENVELOPE_BYTES as MAX_PACK_ENVELOPE_BYTES } from '../plus/officialGallery';
 import { fetchSceneMedia } from '../plus/sceneMediaApi';
 import type { ISceneOwnership } from '../plus/sceneOwnership';
@@ -42,8 +41,6 @@ import {
 export interface IScenePacksIpcDeps {
   getMainWindow: () => BrowserWindow | null;
   userDataDir: string;
-  /** Which earlier version each look plays (`keptVersions.ts`). */
-  pins?: IVersionPins;
   config: IAccountConfig;
   session: IAccountSession;
   entitlement: IEntitlement;
@@ -136,7 +133,6 @@ const readListings = (body: unknown): IScenePackListing[] => {
 export const registerScenePacksIpc = ({
   getMainWindow,
   userDataDir,
-  pins,
   config,
   session,
   entitlement,
@@ -146,7 +142,7 @@ export const registerScenePacksIpc = ({
   now = Date.now,
   fetchImpl = fetch,
 }: IScenePacksIpcDeps): IScenePacksIpcRegistration => {
-  const store = createScenePackStore({ userDataDir, pins, logger });
+  const store = createScenePackStore({ userDataDir, logger });
   const catalogue = createScenePackCatalogue({
     userDataDir,
     config,

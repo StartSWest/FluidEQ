@@ -71,10 +71,7 @@ export const createKeptSceneSync = ({
       // Another account's own editable copy is never replaced by this one's.
       !store.list().some((entry) => entry.lookId === lookId && entry.own);
     const later = (next: number) =>
-      isLaterSceneVersion(
-        next,
-        store.newest(ref.authorId, ref.packId)?.version,
-      );
+      isLaterSceneVersion(next, store.load(ref.authorId, ref.packId)?.version);
     if (!eligible() || !later(version)) {
       settled.add(key);
       return;

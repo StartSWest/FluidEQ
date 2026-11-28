@@ -85,7 +85,7 @@ const tour24 = {
   'tour.ai.claudeAsks': '用新東西前先詢問',
   'tour.controls.kicker': '場景',
   'tour.controls.title': '可以照你心意打造的場景',
-  'tour.controls.subtitle': '調色盤、選項、3D 世界和保留的版本',
+  'tour.controls.subtitle': '調色盤、選項、3D 世界和版本說明',
   'tour.controls.lead':
     '場景現在可以提供調色盤、附圖示的選項、單一顏色，以及只在用到它們的選項下才出現的控制項。',
   'tour.controls.point1':
@@ -93,12 +93,12 @@ const tour24 = {
   'tour.controls.point2':
     '發布畫面會顯示場景有多大。版本只在發布時才升高，狀態列會告訴你目前是哪個版本。',
   'tour.controls.point3':
-    '畫廊為每個場景保留最近 10 個版本，你可以在場景頁面把其中任何一個儲存到這台電腦。',
+    '畫廊中的場景頁面會顯示場景目前的版本以及這一版的新內容。',
   'tour.controls.how':
-    '在工作室開啟場景的「調音」分頁。場景的各個版本在畫廊中它的頁面上。',
+    '在工作室開啟場景的「調音」分頁。場景的版本在畫廊中它的頁面上。',
   'tour.controls.open': '開啟場景',
   'tour.controls.imageAlt':
-    '「調音」分頁：兩個調色盤，以及在晴、雨、雪之間切換的天氣選項，選雪時才出現降雪滑桿；旁邊是場景頁面，顯示大小、版本和保留的版本。',
+    '「調音」分頁：兩個調色盤，以及在晴、雨、雪之間切換的天氣選項，選雪時才出現降雪滑桿；旁邊是場景頁面，顯示大小和版本。',
   'tour.controls.weather': '天氣',
   'tour.controls.clear': '晴',
   'tour.controls.rain': '雨',

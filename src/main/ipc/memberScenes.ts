@@ -2,7 +2,6 @@ import { dialog, ipcMain, shell, type BrowserWindow } from 'electron';
 import { memberLookId, parseMemberLookId } from '../../common/memberScenes';
 import type { IScenePack } from '../../common/scenePacks';
 import type { IAccountSession } from '../account/session';
-import type { IVersionPins } from '../keptVersions';
 import type { IProjectPublished } from '../memberScenes/publishedRecords';
 import type { IMemberCopyMark } from '../memberScenes/studioProjects';
 import type { ISceneOwnership } from '../plus/sceneOwnership';
@@ -62,8 +61,6 @@ export interface IMemberScenesIpcDeps {
   session: IAccountSession;
   /** Which scenes this account may play (`plus/sceneOwnership.ts`). */
   ownership: Pick<ISceneOwnership, 'owns' | 'subscribe'>;
-  /** Which earlier version each look plays (`keptVersions.ts`). */
-  pins?: IVersionPins;
   logger?: { info(message: string): void; warn(message: string): void };
   dialogImpl?: IDialogLike;
   openPath?: (target: string) => Promise<string>;
@@ -137,7 +134,6 @@ export const registerMemberScenesIpc = ({
   documentsDir,
   session,
   ownership,
-  pins,
   logger,
   dialogImpl = dialog,
   openPath = (target) => shell.openPath(target),
@@ -147,7 +143,7 @@ export const registerMemberScenesIpc = ({
   forgetBuild,
   onTrusted,
 }: IMemberScenesIpcDeps): IMemberScenesIpcRegistration => {
-  const store = createMemberSceneStore({ userDataDir, pins, logger });
+  const store = createMemberSceneStore({ userDataDir, logger });
 
   const accountId = () => session.state().identity?.id;
 

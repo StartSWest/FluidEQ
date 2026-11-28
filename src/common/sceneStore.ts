@@ -130,16 +130,6 @@ export const isCheckoutLocale = (value: unknown): value is TCheckoutLocale =>
  */
 export const STARTER_CREDITS = 1;
 
-/**
- * The earlier versions of an owned scene this computer kept, newest first,
- * and the one it plays while that is not the newest (main's
- * `keptVersions.ts`). Empty for a scene not owned.
- */
-export interface IKeptSceneVersions {
-  versions: number[];
-  playing?: number;
-}
-
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 

@@ -490,7 +490,6 @@ export default function ScenePage({
 
         <SceneVersions
           scene={scene}
-          mayKeep={owned && !own}
           inLooks={local?.version}
           onNewerVersion={moreBy.reload}
         />

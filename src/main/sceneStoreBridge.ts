@@ -1,6 +1,5 @@
 import { ipcRenderer, type IpcRendererEvent } from 'electron';
 import type {
-  IKeptSceneVersions,
   ISceneStore,
   TBuyOutcome,
   TCheckoutOutcome,
@@ -60,19 +59,6 @@ export const sceneStoreBridge = {
       ipcRenderer.removeListener('scene-store-credits-arrived', handler);
     };
   },
-  // The earlier versions this computer kept of an owned scene, and going
-  // back to one (`null` is the newest again).
-  keptSceneVersions: (
-    authorId: string,
-    sceneId: string,
-  ): Promise<IKeptSceneVersions> =>
-    ipcRenderer.invoke('scene-versions-kept', authorId, sceneId),
-  playSceneVersion: (
-    authorId: string,
-    sceneId: string,
-    version: number | null,
-  ): Promise<boolean> =>
-    ipcRenderer.invoke('scene-versions-play', authorId, sceneId, version),
   // The server stopped handing out scene downloads until `resetsAt`: this
   // account's daily allowance, or the service's (server 0117).
   onSceneDownloadsPaused: (

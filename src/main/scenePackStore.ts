@@ -16,14 +16,7 @@ import type {
 import { verifyScenePackEnvelope } from './scenePackVerify';
 import { logSceneFailure } from './sceneFailures';
 import { readSceneCache, writeSceneCache } from './sceneCacheFile';
-import {
-  forgetKeptVersions,
-  keepSavedVersion,
-  keptVersionFile,
-  keptVersionsOf,
-  replaceKeepingVersion,
-  type IVersionPins,
-} from './keptVersions';
+import { forgetKeptVersionsIn } from './keptVersions';
 import { createSceneSummaryCache } from './sceneSummaryCache';
 
 /**
@@ -100,37 +93,20 @@ export interface IScenePackStore {
   /** Everything held and verified, minus the shader source. */
   list(): IScenePackSummary[];
   /**
-   * The whole pack, verified afresh, or nothing if it is not fit to run: the
-   * version the look plays, which is an earlier one while it is pinned.
+   * The whole pack, verified afresh, or nothing if it is not fit to run. A
+   * scene plays its latest version only (Ivan, 2026-11-28).
    */
   load(id: string): IScenePack | undefined;
-  /**
-   * The newest version held, whatever plays. What an update is measured
-   * against: measured against a pinned one, every check would download the
-   * newest again and find it already here.
-   */
-  newest(id: string): IScenePack | undefined;
   /** `newest`'s version, from the summary kept while its file is unchanged. */
   newestVersion(id: string): number | undefined;
   /** Take in listings from the server; returns how many changed. */
   adopt(listings: readonly IScenePackListing[], explicit?: boolean): number;
   /** Remove locally and keep background refreshes from adding it again. */
   remove(id: string): boolean;
-  /** The earlier versions this computer kept of a scene, newest first. */
-  keptVersions(id: string): number[];
-  /**
-   * Keeps an earlier version the member saved from the server, beside the
-   * newest held and never in its place. True once that version is on this
-   * computer (the newest held already is); false for anything that does not
-   * verify as exactly `version` of `id`, or a scene not held.
-   */
-  keepSaved(envelope: IScenePackEnvelope, id: string, version: number): boolean;
 }
 
 export interface IScenePackStoreOptions {
   userDataDir: string;
-  /** Which earlier version a look plays (`keptVersions.ts`); none, the newest. */
-  pins?: IVersionPins;
   logger?: { info(message: string): void; warn(message: string): void };
 }
 
@@ -169,7 +145,6 @@ const readJsonRecord = (filePath: string): Record<string, string> => {
 
 export const createScenePackStore = ({
   userDataDir,
-  pins,
   logger,
 }: IScenePackStoreOptions): IScenePackStore => {
   const root = path.join(userDataDir, DIRECTORY);
@@ -192,6 +167,9 @@ export const createScenePackStore = ({
 
   /** Each file's summary while it is unchanged (`sceneSummaryCache.ts`). */
   const summaries = createSceneSummaryCache<IScenePackSummary>();
+
+  // The older versions an earlier FluidEQ kept beside each pack.
+  forgetKeptVersionsIn(packsDir);
 
   /**
    * Read, decrypt and verify one cached envelope. Invalid signed content is
@@ -242,34 +220,6 @@ export const createScenePackStore = ({
     return verified;
   };
 
-  /**
-   * One earlier version, read and verified as the current file is — a copy
-   * that no longer verifies is not played, and is let go of.
-   */
-  const readKept = (id: string, version: number): IScenePack | undefined => {
-    const kept = keptVersionFile(packPath(id), version);
-    return readSceneCache(kept, `official/${id}`, (raw) => {
-      const payload = isScenePackEnvelope(raw)
-        ? verifyScenePackEnvelope(raw)
-        : null;
-      const pack = payload ? parseScenePackPayload(payload) : null;
-      if (!pack || pack.id !== id || pack.version !== version) {
-        fs.rmSync(kept, { force: true });
-        return undefined;
-      }
-      return pack;
-    });
-  };
-
-  /** The version a look is pinned to, while this computer still has it. */
-  const pinnedOf = (id: string): number | undefined => {
-    const version = pins?.pinned(premiumLookId(id));
-    return version !== undefined &&
-      keptVersionsOf(packPath(id)).includes(version)
-      ? version
-      : undefined;
-  };
-
   const heldIds = (): string[] => {
     try {
       return Array.from(
@@ -315,17 +265,10 @@ export const createScenePackStore = ({
       heldIds()
         .filter((id) => !removed[id])
         .flatMap((id) => {
-          const pinned = pinnedOf(id);
-          const summary =
-            pinned === undefined
-              ? summaries.get(fileOf(id), () => {
-                  const pack = readVerified(id);
-                  return pack && summarise(pack);
-                })
-              : summaries.get(keptVersionFile(packPath(id), pinned), () => {
-                  const pack = readKept(id, pinned);
-                  return pack && summarise(pack);
-                });
+          const summary = summaries.get(fileOf(id), () => {
+            const pack = readVerified(id);
+            return pack && summarise(pack);
+          });
           return summary ? [summary] : [];
         }),
 
@@ -338,12 +281,8 @@ export const createScenePackStore = ({
       // FluidEQ that uses nothing new plays here perfectly. A shader that does
       // need a uniform this build has not got fails to compile and is drawn as
       // its own state with Try again, never a standard look in its place.
-      const pinned = pinnedOf(id);
-      return pinned === undefined ? readVerified(id) : readKept(id, pinned);
+      return readVerified(id);
     },
-
-    newest: (id) =>
-      ID.test(id) && !removed[id] ? readVerified(id) : undefined,
 
     newestVersion: (id) =>
       ID.test(id) && !removed[id]
@@ -400,21 +339,11 @@ export const createScenePackStore = ({
           return;
         }
         forgetSummaries(pack.id);
-        // The version being replaced stays playable on this computer. A
-        // legacy file is not kept: it is not the encrypted file a kept
-        // version is read as.
-        const replaced =
-          current &&
-          current.version < pack.version &&
-          fileOf(pack.id) === packPath(pack.id)
-            ? current.version
-            : undefined;
-        replaceKeepingVersion(packPath(pack.id), replaced, () =>
-          writeSceneCache(
-            packPath(pack.id),
-            `official/${pack.id}`,
-            listing.envelope,
-          ),
+        // The version it replaces is not kept: a scene plays its latest.
+        writeSceneCache(
+          packPath(pack.id),
+          `official/${pack.id}`,
+          listing.envelope,
         );
         if (removed[pack.id]) {
           const { [pack.id]: _removed, ...rest } = removed;
@@ -437,38 +366,6 @@ export const createScenePackStore = ({
       forgetSummaries(id);
       fs.rmSync(packPath(id), { force: true });
       fs.rmSync(legacyPath(id), { force: true });
-      forgetKeptVersions(packPath(id));
-      return true;
-    },
-
-    keptVersions: (id) => (ID.test(id) ? keptVersionsOf(packPath(id)) : []),
-
-    keepSaved: (envelope, id, version) => {
-      if (!ID.test(id) || removed[id] || !isScenePackEnvelope(envelope)) {
-        return false;
-      }
-      const payload = verifyScenePackEnvelope(envelope);
-      const pack = payload ? parseScenePackPayload(payload) : null;
-      if (!pack || pack.id !== id || pack.version !== version) {
-        logger?.warn(`Saved scene pack ${id} v${version} did not verify.`);
-        return false;
-      }
-      // Beside the encrypted file only: a legacy copy is not what a kept
-      // version is read as, and the next read migrates it.
-      // Above the newest held too: a copy the update has not reached yet
-      // keeps the saved one beside it, and the update then keeps this one.
-      const newest = fs.existsSync(packPath(id)) ? readVerified(id) : undefined;
-      if (!newest) {
-        return false;
-      }
-      if (version === newest.version) {
-        return true;
-      }
-      summaries.forget(keptVersionFile(packPath(id), version));
-      keepSavedVersion(packPath(id), version, (target) =>
-        writeSceneCache(target, `official/${id}`, envelope),
-      );
-      logger?.info(`Scene pack ${id} v${version} saved from the server.`);
       return true;
     },
   };

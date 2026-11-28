@@ -38,7 +38,7 @@ export type TSceneRecovery =
   { recovered: true; from: 'project' | 'gallery' } | { recovered: false };
 
 export interface ISceneRecoveryDeps {
-  store: Pick<IMemberSceneStore, 'load' | 'newest' | 'save' | 'saveImported'>;
+  store: Pick<IMemberSceneStore, 'load' | 'save' | 'saveImported'>;
   accountId: () => string | undefined;
   /** The folders of the member's own Studio projects, never one only opened. */
   ownProjectFolders: () => readonly string[];
@@ -97,20 +97,17 @@ export const createSceneRecovery = ({
     const me = accountId();
     const tried = failed.get(lookId) ?? new Set<string>();
     failed.set(lookId, tried);
-    const playing = store.load(authorId, packId);
-    const newest = store.newest(authorId, packId);
-    [playing, newest].forEach((pack) => {
-      const revision = pack ? keptRevisionOf(pack) : undefined;
-      if (revision) {
-        tried.add(revision);
-      }
-    });
+    const current = store.load(authorId, packId);
+    const currentRevision = current ? keptRevisionOf(current) : undefined;
+    if (currentRevision) {
+      tried.add(currentRevision);
+    }
     /** A copy worth keeping: a real scene, and not one that failed here. */
     const fresh = (pack: IScenePack) => {
       const revision = keptRevisionOf(pack);
       return revision !== undefined && !tried.has(revision);
     };
-    const held = newest?.version ?? 0;
+    const held = current?.version ?? 0;
 
     /** The project in `folder` kept as the look, when it is a better copy. */
     const fromProject = async (folder: string): Promise<boolean> => {

@@ -24,14 +24,7 @@ import { verifyMemberSceneEnvelope } from '../scenePackVerify';
 import writeFileAtomically from '../atomicWrite';
 import { logSceneFailure } from '../sceneFailures';
 import { readSceneCache, writeSceneCache } from '../sceneCacheFile';
-import {
-  forgetKeptVersions,
-  keepSavedVersion,
-  keptVersionFile,
-  keptVersionsOf,
-  replaceKeepingVersion,
-  type IVersionPins,
-} from '../keptVersions';
+import { forgetKeptVersionsIn } from '../keptVersions';
 import { createSceneSummaryCache } from '../sceneSummaryCache';
 
 /**
@@ -108,12 +101,10 @@ export interface IOwnSaveOptions {
 export interface IMemberSceneStore {
   list(): IMemberSceneSummary[];
   /**
-   * The whole pack, checked afresh, or nothing if it is not fit to run: the
-   * version the look plays, which is an earlier one while it is pinned.
+   * The whole pack, checked afresh, or nothing if it is not fit to run. A
+   * scene plays its latest version only (Ivan, 2026-11-28).
    */
   load(authorId: string, packId: string): IScenePack | undefined;
-  /** The newest version held, whatever plays: what an update is measured against. */
-  newest(authorId: string, packId: string): IScenePack | undefined;
   /**
    * Keeps a scene the member made. Throws if it breaks any rule. Kept as
    * published unless `kept` says it comes from the Studio's bench.
@@ -129,25 +120,6 @@ export interface IMemberSceneStore {
    */
   saveImported(envelope: IScenePackEnvelope): IMemberSceneSummary;
   remove(authorId: string, packId: string): boolean;
-  /**
-   * The earlier versions this computer kept of a scene another member made,
-   * newest first (`keptVersions.ts`). The member's own are their Studio
-   * projects, and keep none here.
-   */
-  keptVersions(authorId: string, packId: string): number[];
-  /**
-   * Keeps an earlier version of another member's scene, saved from the
-   * server, beside the newest held and never in its place. True once that
-   * version is on this computer (the newest held already is); false for
-   * anything that does not verify against the member key as exactly
-   * `version` of that author's `packId`, a scene not held, or a blocked one.
-   */
-  keepSaved(
-    envelope: IScenePackEnvelope,
-    authorId: string,
-    packId: string,
-    version: number,
-  ): boolean;
   /** The maker's block list, as fingerprints; replaces the one held. */
   setBlocked(fingerprints: readonly string[]): void;
   isBlocked(authorId: string, packId: string): boolean;
@@ -155,8 +127,6 @@ export interface IMemberSceneStore {
 
 export interface IMemberSceneStoreOptions {
   userDataDir: string;
-  /** Which earlier version a look plays (`keptVersions.ts`); none, the newest. */
-  pins?: IVersionPins;
   logger?: { warn(message: string): void };
 }
 
@@ -207,7 +177,6 @@ const listDirectory = (directory: string): string[] => {
 
 export const createMemberSceneStore = ({
   userDataDir,
-  pins,
   logger,
 }: IMemberSceneStoreOptions): IMemberSceneStore => {
   const root = path.join(userDataDir, DIRECTORY);
@@ -223,6 +192,12 @@ export const createMemberSceneStore = ({
   /** Each file's summary while it is unchanged (`sceneSummaryCache.ts`). The
    * block list is applied as the list is made, never kept in here. */
   const summaries = createSceneSummaryCache<IMemberSceneSummary>();
+
+  // The older versions an earlier FluidEQ kept beside each imported scene.
+  // A member's own scenes never kept any: their history is the Studio's.
+  listDirectory(importedRoot).forEach((authorId) =>
+    forgetKeptVersionsIn(path.join(importedRoot, authorId)),
+  );
 
   const isBlocked = (authorId: string, packId: string) =>
     blocked.has(memberSceneFingerprint(authorId, packId));
@@ -282,14 +257,9 @@ export const createMemberSceneStore = ({
   const readImported = (
     authorId: string,
     packId: string,
-    version?: number,
   ): { pack: IScenePack; authorName: string | null } | undefined => {
-    const source =
-      version === undefined
-        ? importedFile(authorId, packId)
-        : keptVersionFile(importedFile(authorId, packId), version);
     return readSceneCache(
-      source,
+      importedFile(authorId, packId),
       `imported/${authorId}/${packId}`,
       (envelope) => {
         if (!isScenePackEnvelope(envelope)) {
@@ -300,13 +270,11 @@ export const createMemberSceneStore = ({
         if (
           !parsed ||
           parsed.author.id !== authorId ||
-          parsed.pack.id !== packId ||
-          (version !== undefined && parsed.pack.version !== version)
+          parsed.pack.id !== packId
         ) {
           logSceneFailure(
             {
               lookId: memberLookId(authorId, packId),
-              ...(version !== undefined ? { version: String(version) } : {}),
               surface: 'looks',
               reason: 'signature-refused',
               detail: 'no longer verifies; not offered',
@@ -356,15 +324,6 @@ export const createMemberSceneStore = ({
       `Scene ${meant.id} v${meant.version} did not read back as it was saved; the copy before it was kept.`,
     );
     throw new Error('The scene did not read back as it was saved.');
-  };
-
-  /** The version a look is pinned to, while this computer still has it. */
-  const pinnedOf = (authorId: string, packId: string): number | undefined => {
-    const version = pins?.pinned(memberLookId(authorId, packId));
-    return version !== undefined &&
-      keptVersionsOf(importedFile(authorId, packId)).includes(version)
-      ? version
-      : undefined;
   };
 
   /** Where a summarised copy came from: another member, or the member's own. */
@@ -426,13 +385,8 @@ export const createMemberSceneStore = ({
         return summary && !isBlocked(authorId, packId) ? [summary] : [];
       });
       const imported = held(importedRoot).flatMap(({ authorId, packId }) => {
-        const pinned = pinnedOf(authorId, packId);
-        const source =
-          pinned === undefined
-            ? importedFile(authorId, packId)
-            : keptVersionFile(importedFile(authorId, packId), pinned);
-        const summary = summaries.get(source, () => {
-          const found = readImported(authorId, packId, pinned);
+        const summary = summaries.get(importedFile(authorId, packId), () => {
+          const found = readImported(authorId, packId);
           return (
             found &&
             summarise(authorId, found.pack, {
@@ -448,15 +402,8 @@ export const createMemberSceneStore = ({
       if (!validRef(authorId, packId) || isBlocked(authorId, packId)) {
         return undefined;
       }
-      return (
-        readOwn(authorId, packId) ??
-        readImported(authorId, packId, pinnedOf(authorId, packId))?.pack
-      );
+      return readOwn(authorId, packId) ?? readImported(authorId, packId)?.pack;
     },
-    newest: (authorId, packId) =>
-      validRef(authorId, packId) && !isBlocked(authorId, packId)
-        ? (readOwn(authorId, packId) ?? readImported(authorId, packId)?.pack)
-        : undefined,
     save: (authorId, pack, kept) => {
       const fromBench = kept?.fromBench === true;
       if (!validRef(authorId, pack.id)) {
@@ -509,23 +456,17 @@ export const createMemberSceneStore = ({
         throw new Error('Not a member scene id.');
       }
       summaries.forget(importedFile(author.id, pack.id));
-      // The version being replaced stays playable on this computer.
-      const current = readImported(author.id, pack.id)?.pack;
-      replaceKeepingVersion(
+      // The version it replaces is not kept: a scene plays its latest.
+      writeWhole(
         importedFile(author.id, pack.id),
-        current && current.version < pack.version ? current.version : undefined,
+        pack,
         () =>
-          writeWhole(
+          writeSceneCache(
             importedFile(author.id, pack.id),
-            pack,
-            () =>
-              writeSceneCache(
-                importedFile(author.id, pack.id),
-                `imported/${author.id}/${pack.id}`,
-                envelope,
-              ),
-            () => readImported(author.id, pack.id)?.pack,
+            `imported/${author.id}/${pack.id}`,
+            envelope,
           ),
+        () => readImported(author.id, pack.id)?.pack,
       );
       return summarise(author.id, pack, {
         imported: { authorName: author.name },
@@ -542,50 +483,7 @@ export const createMemberSceneStore = ({
       targets.forEach((target) => summaries.forget(target));
       const existing = targets.filter((target) => fs.existsSync(target));
       existing.forEach((target) => fs.rmSync(target));
-      forgetKeptVersions(importedFile(authorId, packId));
       return existing.length > 0;
-    },
-    keptVersions: (authorId, packId) =>
-      validRef(authorId, packId)
-        ? keptVersionsOf(importedFile(authorId, packId))
-        : [],
-    keepSaved: (envelope, authorId, packId, version) => {
-      if (
-        !validRef(authorId, packId) ||
-        isBlocked(authorId, packId) ||
-        !isScenePackEnvelope(envelope)
-      ) {
-        return false;
-      }
-      const payload = verifyMemberSceneEnvelope(envelope);
-      const parsed = payload ? parseMemberScenePayload(payload) : null;
-      if (
-        !parsed ||
-        parsed.author.id !== authorId ||
-        parsed.pack.id !== packId ||
-        parsed.pack.version !== version
-      ) {
-        logger?.warn(`Saved scene ${packId} v${version} did not verify.`);
-        return false;
-      }
-      // Kept beside the copy this computer imported. The member's own scene
-      // is their Studio project, which keeps its own history, and plays no
-      // version from here.
-      // Above the newest held too: a copy the update has not reached yet
-      // keeps the saved one beside it, and the update then keeps this one.
-      const newest = readImported(authorId, packId)?.pack;
-      if (!newest) {
-        return false;
-      }
-      if (version === newest.version) {
-        return true;
-      }
-      const file = importedFile(authorId, packId);
-      summaries.forget(keptVersionFile(file, version));
-      keepSavedVersion(file, version, (target) =>
-        writeSceneCache(target, `imported/${authorId}/${packId}`, envelope),
-      );
-      return true;
     },
     setBlocked: (fingerprints) => {
       blocked = new Set(

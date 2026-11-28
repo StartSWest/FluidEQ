@@ -15,17 +15,15 @@ import type { IGalleryAuth } from './galleryAccess';
 import { MAX_ENVELOPE_BYTES } from './officialGallery';
 
 /**
- * One of the versions the server keeps of a scene (fluideq-premium 0100: the
- * last ten of each), downloaded for an owner who asked to save it. The
- * database says where it is only to an account that owns the scene while it
- * is in the gallery, and the bucket serves it only to the same account, so
+ * One version of a scene the server holds, downloaded by the maker's
+ * inspector (the admin add-on's `publishedScene.ts`); the app itself no
+ * longer asks for one. Since 2026-11-28 the server holds a scene's latest
+ * version alone (Ivan: "only last version can be loaded"), so an earlier
+ * one answers `gone`. The database says where it is only to an account
+ * allowed to read it, and the bucket serves it only to the same account, so
  * nothing here decides who may have it. Nothing here trusts it either: the
  * path must be the one this version is kept at, and the file is returned only
- * as an envelope for the store to verify.
- *
- * A download happens only on that explicit ask, never to list versions: the
- * list is numbers and dates (`scene_version_history`), and the server's free
- * plan counts every byte that leaves it.
+ * as an envelope for the caller to verify.
  */
 
 export type TVersionFileOutcome =

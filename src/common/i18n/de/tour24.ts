@@ -92,7 +92,7 @@ const tour24 = {
   'tour.controls.kicker': 'SZENEN',
   'tour.controls.title': 'Szenen, die Sie zu Ihren eigenen machen',
   'tour.controls.subtitle':
-    'Paletten, Auswahlen, 3D-Welten und behaltene Versionen',
+    'Paletten, Auswahlen, 3D-Welten und Versionshinweise',
   'tour.controls.lead':
     'Eine Szene kann Ihnen jetzt Farbpaletten, Auswahlen mit Symbolen, eine einzelne Farbe und Regler geben, die nur bei den Optionen erscheinen, die sie nutzen.',
   'tour.controls.point1':
@@ -100,12 +100,12 @@ const tour24 = {
   'tour.controls.point2':
     'Der Veröffentlichen-Bildschirm zeigt, wie schwer Ihre Szene ist. Ihre Version steigt nur beim Veröffentlichen, und die Statuszeile sagt, auf welcher Version Sie sind.',
   'tour.controls.point3':
-    'Die Galerie behält die letzten 10 Versionen jeder Szene, und Sie können jede davon auf der Seite der Szene auf diesem Computer speichern.',
+    'Die Seite einer Szene in der Galerie zeigt, auf welcher Version sie ist und was darin neu ist.',
   'tour.controls.how':
-    'Öffnen Sie im Studio den Tab Abstimmen einer Szene. Die Versionen einer Szene stehen auf ihrer Seite in der Galerie.',
+    'Öffnen Sie im Studio den Tab Abstimmen einer Szene. Die Version einer Szene steht auf ihrer Seite in der Galerie.',
   'tour.controls.open': 'Szenen öffnen',
   'tour.controls.imageAlt':
-    'Der Tab Abstimmen mit zwei Farbpaletten und einer Wetterauswahl, die Klar, Regen und Schnee durchläuft, mit einem Schneefall-Regler, der bei Schnee erscheint, neben der Seite einer Szene mit ihrer Paketgröße, ihrer Version und den behaltenen Versionen.',
+    'Der Tab Abstimmen mit zwei Farbpaletten und einer Wetterauswahl, die Klar, Regen und Schnee durchläuft, mit einem Schneefall-Regler, der bei Schnee erscheint, neben der Seite einer Szene mit ihrer Paketgröße und ihrer Version.',
   'tour.controls.weather': 'Wetter',
   'tour.controls.clear': 'Klar',
   'tour.controls.rain': 'Regen',
