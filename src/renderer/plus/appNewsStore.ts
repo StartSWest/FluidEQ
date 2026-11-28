@@ -28,33 +28,40 @@ const subscribe = (listener: () => void) => {
   listeners.add(listener);
   if (!stop) {
     const off = api()?.onAppNews?.(publish);
-    const read = (refresh = false) => {
+    /** Resolves once the answer is published, or passed over as stale. */
+    const read = async (refresh = false) => {
       const before = revision;
-      api()
-        ?.getAppNews?.(refresh)
-        .then((next) => {
-          if (before === revision) {
-            publish(next);
-          }
-          return undefined;
-        })
-        .catch(() => undefined);
-    };
-    const reconnect = () => read(true);
-    const visible = () => {
-      if (document.visibilityState === 'visible') {
-        read(true);
+      try {
+        const next = await api()?.getAppNews?.(refresh);
+        if (next && before === revision) {
+          publish(next);
+        }
+      } catch {
+        // Main pushes the feed again on its own next refresh.
       }
     };
+    // Main asks the server on launch, on every account change and on its
+    // come-back signal (`sceneAnnouncements.ts`, `comeBackSignals.ts`) and
+    // pushes the answer here. This store used to ask again on every focus,
+    // visibility change and `online`: 26,232 calls on 2026-11-28, 38% of the
+    // server's requests, nearly all answered with an empty list. Only a feed
+    // main could not read is asked for again when the network returns, and
+    // once: not while that read is in flight, and not once the feed answered.
+    let recovering = false;
+    const reconnect = () => {
+      if (!state.offline || recovering) {
+        return;
+      }
+      recovering = true;
+      read(true).finally(() => {
+        recovering = false;
+      });
+    };
     window.addEventListener('online', reconnect);
-    window.addEventListener('focus', reconnect);
-    document.addEventListener('visibilitychange', visible);
-    read();
+    read().catch(() => undefined);
     stop = () => {
       off?.();
       window.removeEventListener('online', reconnect);
-      window.removeEventListener('focus', reconnect);
-      document.removeEventListener('visibilitychange', visible);
     };
   }
   return () => {
