@@ -94,6 +94,8 @@ export default {
     'Ce préréglage n’est plus partagé. Demandez plutôt son code.',
   'presetShare.import.offline':
     'FluidEQ n’a pas pu joindre son serveur pour ouvrir ce lien. Vérifiez la connexion et réessayez.',
+  'presetShare.import.tooLarge':
+    'C’est trop volumineux pour être un préréglage. Collez le message ou le lien lui-même.',
 
   'presetShare.link.title': 'Ajouter ce préréglage ?',
   'presetShare.link.hint':

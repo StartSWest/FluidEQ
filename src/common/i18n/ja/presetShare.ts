@@ -92,6 +92,8 @@ export default {
     'このプリセットはもう共有されていません。代わりにコードを尋ねてください。',
   'presetShare.import.offline':
     'このリンクを開くために FluidEQ のサーバーに接続できませんでした。接続を確認してもう一度お試しください。',
+  'presetShare.import.tooLarge':
+    'プリセットにしては大きすぎます。投稿そのものかリンクを貼り付けてください。',
 
   'presetShare.link.title': 'このプリセットを追加しますか？',
   'presetShare.link.hint':

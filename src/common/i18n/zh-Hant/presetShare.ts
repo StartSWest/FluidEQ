@@ -88,6 +88,8 @@ export default {
   'presetShare.import.gone': '這個預設組已不再分享。請改為索取它的代碼。',
   'presetShare.import.offline':
     'FluidEQ 無法連線到伺服器來開啟這個連結。請檢查網路連線後重試。',
+  'presetShare.import.tooLarge':
+    '內容太大，不可能是預設組。請貼上貼文或連結本身。',
 
   'presetShare.link.title': '要加入這個預設組嗎？',
   'presetShare.link.hint':

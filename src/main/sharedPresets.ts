@@ -1,6 +1,7 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type { IAccountConfig } from '../common/accountConfig';
+import { withoutInvisible } from '../common/userPresetsFile';
 import {
   isSharedPresetId,
   sharedPresetPageUrl,
@@ -117,11 +118,14 @@ export const readSharedPresetRow = (
   if (!isCleanText(name) || !isShareCode(code)) {
     return undefined;
   }
+  // Who shared it is a display name somebody typed: it reaches "Shared by"
+  // without the invisible characters that could make it read as another.
+  const cleanAuthor = isCleanText(author) ? withoutInvisible(author) : '';
   return {
     id,
-    name: name.trim(),
+    name: withoutInvisible(name),
     code,
-    author: isCleanText(author) ? author.trim() : null,
+    author: cleanAuthor === '' ? null : cleanAuthor,
   };
 };
 

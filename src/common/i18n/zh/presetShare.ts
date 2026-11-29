@@ -88,6 +88,8 @@ export default {
   'presetShare.import.gone': '这个预设已不再分享。请改为索取它的代码。',
   'presetShare.import.offline':
     'FluidEQ 无法连接服务器来打开这个链接。请检查网络连接后重试。',
+  'presetShare.import.tooLarge':
+    '内容太大，不可能是预设。请粘贴帖子或链接本身。',
 
   'presetShare.link.title': '添加这个预设？',
   'presetShare.link.hint':

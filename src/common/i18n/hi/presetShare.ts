@@ -91,6 +91,8 @@ export default {
     'यह प्रीसेट अब साझा नहीं है। इसके बजाय इसका कोड माँगें।',
   'presetShare.import.offline':
     'यह लिंक खोलने के लिए FluidEQ अपने सर्वर तक नहीं पहुँच सका। कनेक्शन जाँचें और फिर कोशिश करें।',
+  'presetShare.import.tooLarge':
+    'यह प्रीसेट होने के लिए बहुत बड़ा है। पोस्ट या लिंक ही पेस्ट करें।',
 
   'presetShare.link.title': 'यह प्रीसेट जोड़ें?',
   'presetShare.link.hint':

@@ -93,6 +93,8 @@ export default {
     'Questo preset non è più condiviso. Chiedi il suo codice.',
   'presetShare.import.offline':
     'FluidEQ non è riuscito a raggiungere il suo server per aprire questo link. Controlla la connessione e riprova.',
+  'presetShare.import.tooLarge':
+    'È troppo grande per essere un preset. Incolla il post o il link stesso.',
 
   'presetShare.link.title': 'Aggiungere questo preset?',
   'presetShare.link.hint':

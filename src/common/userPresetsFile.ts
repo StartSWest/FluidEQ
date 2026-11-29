@@ -43,9 +43,57 @@ export interface IUserDspPreset {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
 
-/** A name as it is kept: trimmed, one line, no longer than the field. */
+/**
+ * Characters a name never keeps, because a preset's name can be a
+ * stranger's (a shared code, a pasted post, a file): control characters, and
+ * the invisible ones that change how the text around them is drawn — the
+ * zero-width space, the direction marks, embeddings, overrides and isolates
+ * (the right-to-left override alone makes a name read backwards), the word
+ * joiner and the byte-order mark. The zero-width joiner and non-joiner
+ * stay: Hindi and Persian spell words with them, and emoji sequences use
+ * the joiner. Built from code points, because an escape written into this
+ * file was once turned into the character itself by an editor.
+ */
+const INVISIBLE_IN_NAMES = new RegExp(
+  `[${[
+    // Tab to carriage return (0x09-0x0d) are left for the spaces' rule,
+    // which makes them one space: a name on two lines becomes one line.
+    [0x00, 0x08],
+    [0x0e, 0x1f],
+    [0x7f, 0x9f],
+    [0x200b, 0x200b],
+    [0x200e, 0x200f],
+    [0x202a, 0x202e],
+    [0x2060, 0x2064],
+    [0x2066, 0x2069],
+    [0xfeff, 0xfeff],
+  ]
+    .map(
+      ([from, to]) => `${String.fromCharCode(from)}-${String.fromCharCode(to)}`,
+    )
+    .join('')}]`,
+  'g',
+);
+
+/**
+ * A stranger's line of text — a preset's name, who shared it — on one line
+ * with none of the invisible characters above. They go first: JavaScript
+ * counts the byte-order mark as a space, and it would otherwise stay as one.
+ */
+export const withoutInvisible = (text: string): string =>
+  text.replace(INVISIBLE_IN_NAMES, '').replace(/\s+/g, ' ').trim();
+
+/**
+ * A name as it is kept: trimmed, one line, no longer than the field. Cut by
+ * characters, not UTF-16 units, so an emoji at the fortieth place is kept or
+ * dropped whole, never halved into a broken character — and counted as the
+ * server's short links count it (char_length, premium 0116).
+ */
 export const cleanUserPresetName = (name: string): string =>
-  name.replace(/\s+/g, ' ').trim().slice(0, USER_DSP_PRESET_NAME_MAX).trim();
+  Array.from(withoutInvisible(name))
+    .slice(0, USER_DSP_PRESET_NAME_MAX)
+    .join('')
+    .trim();
 
 const NUMBERED = / \((\d+)\)$/;
 
