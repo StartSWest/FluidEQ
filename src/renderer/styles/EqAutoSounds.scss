@@ -151,18 +151,44 @@ SPDX-License-Identifier: GPL-3.0-or-later
     background: color-mix(in srgb, $secondary-default 9%, transparent);
   }
 
-  // Delete asks in the row: the question takes the row, its answers after it,
-  // falling under it where the words need the width.
+  // Delete and Replace ask under the row they are about, which stays put and
+  // marked as the one chosen while they ask: in the accent for Replace, in
+  // red for Delete, the colour its answer wears.
   &.is-asking {
-    grid-template-columns: minmax(0, 1fr);
+    background: color-mix(in srgb, $secondary-default 9%, transparent);
+    outline: 1px solid color-mix(in srgb, $secondary-default 40%, transparent);
+    outline-offset: -1px;
+  }
 
-    .eq-auto-eq__words > span {
+  &.is-asking-delete {
+    background: color-mix(in srgb, $red 8%, transparent);
+    outline-color: color-mix(in srgb, $red 45%, transparent);
+  }
+}
+
+// The question and its answers on a line of their own across the row, the
+// answers falling under the words where the words need the width.
+.eq-auto-eq__ask {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-xs $spacing-s;
+  padding-top: $spacing-xs + 2px;
+  border-top: 1px solid color-mix(in srgb, $edge-tint 10%, transparent);
+  @include animate(rise-in, $motion-fast);
+
+  .eq-auto-eq__words {
+    flex: 1 1 12em;
+
+    > span {
       white-space: normal;
     }
+  }
 
-    .eq-auto-eq__actions {
-      justify-content: flex-end;
-    }
+  .eq-auto-eq__actions {
+    margin-left: auto;
   }
 }
 

@@ -160,15 +160,43 @@ const AutoEqEqRow = ({
     },
   ];
 
-  if (mode === 'replacing') {
-    const used = usedOf(eq, t);
-    return (
-      <li
-        className={['eq-auto-eq is-asking', rowPhaseClass(phase)]
-          .filter(Boolean)
-          .join(' ')}
-        onAnimationEnd={onAnimationEnd}
-      >
+  // Delete and Replace ask under the row they are about, which stays on
+  // screen and marked while they ask (Ivan, 2026-11-29: "it needs to keep
+  // that one selected and show the [question] below"): the question used to
+  // take the row's place, and the saved EQ being deleted vanished from the
+  // list before anyone said yes.
+  const isAsking = mode === 'deleting' || mode === 'replacing';
+  const used = isAsking ? usedOf(eq, t) : '';
+  const deleteAsk =
+    mode === 'deleting' ? (
+      <div className="eq-auto-eq__ask" role="group">
+        <div className="eq-auto-eq__words">
+          <strong>{t('autoEq.eqs.deleteAsk', { name: eq.name })}</strong>
+          {eq.songCount + eq.albumCount > 0 && (
+            <span>{t('autoEq.eqs.deleteKeeps', { what: used })}</span>
+          )}
+        </div>
+        <div className="eq-auto-eq__actions">
+          <button
+            type="button"
+            className="button small subtle"
+            onClick={() => setMode('idle')}
+          >
+            {t('autoEq.eqs.cancel')}
+          </button>
+          <button
+            type="button"
+            className="button small danger"
+            onClick={() => deleteEq(eq.id).catch(report('deleted'))}
+          >
+            {t('myCurves.delete')}
+          </button>
+        </div>
+      </div>
+    ) : undefined;
+  const replaceAsk =
+    mode === 'replacing' ? (
+      <div className="eq-auto-eq__ask" role="group">
         <div className="eq-auto-eq__words">
           <strong>{t('autoEq.eqs.replaceAsk', { name: eq.name })}</strong>
           {used !== '' && (
@@ -194,50 +222,16 @@ const AutoEqEqRow = ({
             {t('autoEq.eqs.replace')}
           </button>
         </div>
-      </li>
-    );
-  }
-
-  if (mode === 'deleting') {
-    const users = eq.songCount + eq.albumCount;
-    return (
-      <li
-        className={['eq-auto-eq is-asking', rowPhaseClass(phase)]
-          .filter(Boolean)
-          .join(' ')}
-        onAnimationEnd={onAnimationEnd}
-      >
-        <div className="eq-auto-eq__words">
-          <strong>{t('autoEq.eqs.deleteAsk', { name: eq.name })}</strong>
-          {users > 0 && (
-            <span>{t('autoEq.eqs.deleteKeeps', { what: usedOf(eq, t) })}</span>
-          )}
-        </div>
-        <div className="eq-auto-eq__actions">
-          <button
-            type="button"
-            className="button small subtle"
-            onClick={() => setMode('idle')}
-          >
-            {t('autoEq.eqs.cancel')}
-          </button>
-          <button
-            type="button"
-            className="button small danger"
-            onClick={() => deleteEq(eq.id).catch(report('deleted'))}
-          >
-            {t('myCurves.delete')}
-          </button>
-        </div>
-      </li>
-    );
-  }
+      </div>
+    ) : undefined;
 
   return (
     <li
       className={[
         'eq-auto-eq',
         state === 'playing' ? 'is-playing' : undefined,
+        mode === 'deleting' ? 'is-asking is-asking-delete' : undefined,
+        mode === 'replacing' ? 'is-asking' : undefined,
         rowPhaseClass(phase),
       ]
         .filter(Boolean)
@@ -292,37 +286,43 @@ const AutoEqEqRow = ({
           <span title={meta}>{meta}</span>
         </div>
       )}
-      <div className="eq-auto-eq__actions">
-        {state === 'changed' && (
-          // Keeping what plays is the suggestion once it moved off the EQ.
-          <button type="button" className="button small" onClick={update}>
-            {t('autoEq.eqs.update')}
-          </button>
-        )}
-        {state === undefined && (
+      {/* While it asks, its own Load and menu step aside: the answers are
+          the only presses that row has. */}
+      {!isAsking && (
+        <div className="eq-auto-eq__actions">
+          {state === 'changed' && (
+            // Keeping what plays is the suggestion once it moved off the EQ.
+            <button type="button" className="button small" onClick={update}>
+              {t('autoEq.eqs.update')}
+            </button>
+          )}
+          {state === undefined && (
+            <button
+              type="button"
+              className="button small subtle"
+              disabled={!canPutOn}
+              onClick={putOn}
+            >
+              <MenuIcon name="playSolid" />
+              {t('autoEq.eqs.load')}
+            </button>
+          )}
           <button
+            ref={setAnchor}
             type="button"
-            className="button small subtle"
-            disabled={!canPutOn}
-            onClick={putOn}
+            className="button small subtle eq-auto-eq__more"
+            aria-label={more}
+            title={more}
+            aria-haspopup="menu"
+            aria-expanded={isMenuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
           >
-            <MenuIcon name="playSolid" />
-            {t('autoEq.eqs.load')}
+            <MenuIcon name="menu" />
           </button>
-        )}
-        <button
-          ref={setAnchor}
-          type="button"
-          className="button small subtle eq-auto-eq__more"
-          aria-label={more}
-          title={more}
-          aria-haspopup="menu"
-          aria-expanded={isMenuOpen}
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <MenuIcon name="menu" />
-        </button>
-      </div>
+        </div>
+      )}
+      {deleteAsk}
+      {replaceAsk}
       <AnchoredMenu
         anchor={anchor}
         isOpen={isMenuOpen}
