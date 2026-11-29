@@ -238,10 +238,6 @@ const studio = {
     'जिन्होंने इसे जोड़ा है, उन्हें अपडेट करें दिखेगा, और दबाने तक पुराना संस्करण रहेगा।',
   'studio.publish.read': 'शर्तें पढ़ें',
   'studio.publish.cancel': 'रद्द करें',
-  'studio.publish.go': 'प्रकाशित करें',
-  'studio.publish.goUpdate': 'अपडेट प्रकाशित करें',
-  'studio.publish.agree': 'सहमत हों और प्रकाशित करें',
-  'studio.publish.running': 'प्रकाशित हो रहा है…',
   'studio.publish.done': '{name} गैलरी में है और आपके ग्राफ़ पर चल रहा है।',
   'studio.publish.updated':
     'गैलरी में {name} का नया संस्करण है, और आपके ग्राफ़ पर भी।',

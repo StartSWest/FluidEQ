@@ -106,8 +106,8 @@ $rail-glyph-centre: math.div($studio-rail-folded, 2);
 }
 
 // A place: the Library's shelf row - a glyph and a name on one line, the one
-// mark where the reader is. An add-on's places (`RailPlaces`) and the
-// visualizers' What's New are drawn with the same markup and get the same row.
+// mark where the reader is. The visualizers' What's New is drawn with the
+// same markup and gets the same row.
 .community--plus .community__channel {
   position: relative;
   min-height: 0;
@@ -180,8 +180,7 @@ $rail-glyph-centre: math.div($studio-rail-folded, 2);
   box-shadow: none;
 }
 
-// An add-on's places and What's New stand apart from the app's places by
-// the rail's own hairline.
+// What's New stands apart from the app's places by the rail's own hairline.
 .community--plus .community__rail-rule {
   display: block;
   height: 1px;

@@ -31,7 +31,6 @@ import {
   without,
   withRoot,
   writeProjectList,
-  type IMemberCopyMark,
   type IProjectList,
   type IStoredProject,
 } from '../memberScenes/studioProjects';
@@ -114,8 +113,6 @@ export interface IStudioProjectsIpcRegistration {
   restoreOwnProject(pack: IScenePack): Promise<TProjectRestore>;
   /** One of FluidEQ's own, written out as a project to look inside. */
   openInspection(pack: IScenePack): Promise<TInspection>;
-  /** Another member's published scene, written out as a copy to look inside. */
-  openMemberCopy(pack: IScenePack, mark: IMemberCopyMark): Promise<TInspection>;
   /** The project the member's AI names by folder, or the open one (`agentProject.ts`). */
   agentProject(folder?: string): TAgentProject;
   /** Whether a project's chat must ask before every command (`projectOrigin.ts`). */
@@ -302,7 +299,7 @@ export const registerStudioProjectsIpc = ({
   // Making a project out of a scene, and the folder dialog both "open a
   // folder" paths use: `studioProjectMaking.ts`, which writes to the list
   // through `adopt` like everything else here.
-  const { restoreOwnProject, openInspection, openMemberCopy, chooseFolder } =
+  const { restoreOwnProject, openInspection, chooseFolder } =
     createProjectMaking({
       getMainWindow,
       list: () => projects,
@@ -514,7 +511,6 @@ export const registerStudioProjectsIpc = ({
     mayUseActive,
     restoreOwnProject,
     openInspection,
-    openMemberCopy,
     agentProject: (folder) => findAgentProject(projects, folder, usable),
     chatMustAsk: (id) => {
       const project = projects.projects.find((entry) => entry.id === id);

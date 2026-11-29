@@ -5,7 +5,6 @@ import { useEntitlement } from '../account/entitlementStore';
 import Glyph from '../community/Glyph';
 import { useTranslation } from '../utils/I18nContext';
 import { toggleGalleryLike } from './galleryActions';
-import { useAddonCapabilities } from '../addons';
 import { useScenePicture } from './scenePictures';
 import { useOwnsLook } from './sceneStore';
 
@@ -157,29 +156,21 @@ interface ISceneHeartProps {
  * A scene's heart as this member can use it.
  *
  * FluidEQ's own scenes have one too (server 0048): they are most of the
- * gallery, and without it nobody could see which of them members like. To
- * the account that publishes them they are its own scenes and show the count
- * alone, as the server refuses their publisher's like. Only a scene
+ * gallery, and without it nobody could see which of them members like. Only a scene
  * this account owns can be liked by it (server 0056): a like is somebody who
  * has it saying it is good.
  */
 export function SceneHeart({ scene, name, own, className }: ISceneHeartProps) {
   const { t } = useTranslation();
   const owned = useOwnsLook(scene.lookId);
-  const { ownsOfficialScenes } = useAddonCapabilities();
   const count = String(scene.likes);
-  // A helper account's scenes are FluidEQ's (premium 0121), so theirs too.
-  const mine =
-    own ||
-    ((scene.official === true || scene.fromFluidEQ === true) &&
-      ownsOfficialScenes);
-  if (mine || !owned) {
+  if (own || !owned) {
     return (
       <LikeCount
         scene={scene}
         className={className}
         title={
-          mine
+          own
             ? t('plus.like.own', { count })
             : t('store.like.ownersOnly', { count })
         }

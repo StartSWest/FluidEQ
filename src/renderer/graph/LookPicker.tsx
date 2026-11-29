@@ -14,7 +14,6 @@ import {
   useState,
 } from 'react';
 import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react';
-import { useAddonCapabilities } from '../addons';
 import Chevron from '../icons/Chevron';
 import LookIcon from '../icons/LookIcon';
 import SceneLookIcon from '../icons/SceneLookIcon';
@@ -137,8 +136,6 @@ const LookPicker = ({
   const lockedMembers = useLockedMemberScenes();
   const fluidEqHelpers = useFluidEqHelpers();
   const findInGallery = useGalleryFinder();
-  // FluidEQ's own scenes are this account's too when it publishes them.
-  const { ownsOfficialScenes } = useAddonCapabilities();
   // Read for its changes: a look played at a new version loses its mark.
   useSeenSceneVersions();
 
@@ -349,7 +346,7 @@ const LookPicker = ({
       lastPlace = own;
       setPlace(own);
     }
-    if (!keepFrom(current, from, ownsOfficialScenes)) {
+    if (!keepFrom(current, from)) {
       lastFrom = 'all';
       setFrom('all');
     }
@@ -436,7 +433,6 @@ const LookPicker = ({
           sorts={sorts}
           view={view}
           openedAt={openedAt}
-          ownsOfficialScenes={ownsOfficialScenes}
           onQuery={search}
           onPlace={choosePlace}
           onFrom={chooseFrom}

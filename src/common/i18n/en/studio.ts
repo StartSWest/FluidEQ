@@ -247,10 +247,6 @@ const studio = {
     'Members who added it see Update, and keep the old version until they press it.',
   'studio.publish.read': 'Read the terms',
   'studio.publish.cancel': 'Cancel',
-  'studio.publish.go': 'Publish',
-  'studio.publish.goUpdate': 'Publish update',
-  'studio.publish.agree': 'Agree and publish',
-  'studio.publish.running': 'Publishing…',
   'studio.publish.done': '{name} is in the gallery and playing on your graph.',
   'studio.publish.updated':
     'The gallery has the new version of {name}, and so does your graph.',

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { TPlusCategory } from 'common/plusGallery';
 import type { IScenePack } from 'common/scenePacks';
@@ -19,7 +19,6 @@ import usePublishNoteSend from './usePublishNoteSend';
 import type { ISceneFrame } from '../graph/sceneGl';
 import type { ISceneTuning } from '../graph/useSceneRunner';
 import MenuIcon from '../icons/MenuIcon';
-import { refreshAddons, useAddonCapabilities } from '../addons';
 import { useTranslation } from '../utils/I18nContext';
 import useModalKeys from '../utils/useModalKeys';
 import usePortalSlot from '../utils/usePortalSlot';
@@ -115,7 +114,6 @@ export default function StudioPublishDialog({
   onCancel,
 }: IStudioPublishDialogProps) {
   const { t, locale } = useTranslation();
-  const { publishesWithoutReview } = useAddonCapabilities();
   // The scene as it is built, which is what main weighs before it sends it
   // (`tooLargeToPublish`): past the limit, the press is held and says why.
   const size = useMemo(() => scenePackSize(pack), [pack]);
@@ -177,12 +175,6 @@ export default function StudioPublishDialog({
   const previewReady = preview?.source === source;
   // The way to start a take, filled by the camera (`StudioPublishCamera`).
   const recordRef = useRef<(() => void) | undefined>(undefined);
-  // Asked again on opening: an answer that failed earlier — offline at
-  // launch — would say this account's scene waits for review when it does
-  // not. The reply lands while the covers are drawn.
-  useEffect(() => {
-    refreshAddons(me);
-  }, [me]);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const firstRef = useRef<HTMLButtonElement>(null);
   // The clip's status sits with the covers, though its take is the camera's.
@@ -350,24 +342,18 @@ export default function StudioPublishDialog({
   // A member's publication waits for the admin before anybody sees it
   // (server migration 0037), and the dialog says so before the press rather
   // than after it: the button sends it for review, and the first point says
-  // what that means. An account whose publications go straight out
-  // (`useAddonCapabilities`) is told so.
-  const reviewed = !publishesWithoutReview;
+  // what that means.
   let go: string;
   if (!draft.agreed) {
-    go = t(reviewed ? 'studio.publish.agreeReview' : 'studio.publish.agree');
+    go = t('studio.publish.agreeReview');
   } else if (update) {
-    go = t(
-      reviewed ? 'studio.publish.goReviewUpdate' : 'studio.publish.goUpdate',
-    );
+    go = t('studio.publish.goReviewUpdate');
   } else {
-    go = t(reviewed ? 'studio.publish.goReview' : 'studio.publish.go');
+    go = t('studio.publish.goReview');
   }
   let buttonLabel = go;
   if (running) {
-    buttonLabel = t(
-      reviewed ? 'studio.publish.runningReview' : 'studio.publish.running',
-    );
+    buttonLabel = t('studio.publish.runningReview');
     if (phase === 'preparing' || phase === 'uploading') {
       buttonLabel = t('studio.publish.videoUploading');
     }
@@ -424,7 +410,7 @@ export default function StudioPublishDialog({
         closeLabel={t('support.close')}
         // Away while the scene is being sent, as Escape and the backdrop are.
         onClose={canCancel ? cancel : undefined}
-        rail={<StudioPublishTicks reviewed={reviewed} update={update} />}
+        rail={<StudioPublishTicks update={update} />}
         footer={
           <>
             <button

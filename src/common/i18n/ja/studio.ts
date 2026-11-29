@@ -238,10 +238,6 @@ const studio = {
     '追加済みのメンバーには「更新」が表示され、押すまでは以前のバージョンのままです。',
   'studio.publish.read': '利用規約を読む',
   'studio.publish.cancel': 'キャンセル',
-  'studio.publish.go': '公開',
-  'studio.publish.goUpdate': '更新を公開',
-  'studio.publish.agree': '同意して公開',
-  'studio.publish.running': '公開中…',
   'studio.publish.done': '{name} をギャラリーに公開し、グラフに表示しました。',
   'studio.publish.updated':
     'ギャラリーの {name} を新しいバージョンにし、グラフにも反映しました。',

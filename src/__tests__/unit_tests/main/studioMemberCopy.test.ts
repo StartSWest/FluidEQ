@@ -9,15 +9,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 /**
- * A member's published scene opened in the Studio as a copy to look inside:
- * locked like one of FluidEQ's own, careful whatever its stored mark says,
- * never trusted, and still all of that after the list is saved and read.
+ * A member's published scene in the Studio as a copy to look inside: locked
+ * like one of FluidEQ's own, careful whatever its stored mark says, never
+ * trusted, and still all of that after the list is saved and read. Only the
+ * admin add-on ever opened one, and it left FluidEQ in 2.6; a copy already
+ * on a computer is still read this way.
  */
 
+import { randomUUID } from 'crypto';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { createProjectMaking } from '../../../main/ipc/studioProjectMaking';
 import { studioStateOf } from '../../../main/ipc/studioProjectTypes';
 import {
   originOf,
@@ -28,12 +30,10 @@ import {
   readMemberCopyMark,
   readProjectList,
   withFolder,
-  withMemberCopy,
   writeProjectList,
   type IMemberCopyMark,
   type IProjectList,
 } from '../../../main/memberScenes/studioProjects';
-import { memberPack } from '../../utils/memberSceneFixtures';
 
 const KAI = '5e1f0c2a-7b3d-4c8e-9f10-2a3b4c5d6e7f';
 const mark = (over: Partial<IMemberCopyMark> = {}): IMemberCopyMark => ({
@@ -43,6 +43,23 @@ const mark = (over: Partial<IMemberCopyMark> = {}): IMemberCopyMark => ({
   maker: 'kai',
   ...over,
 });
+
+/** A list with a member copy's folder in it, marked and open, as the admin left one. */
+const withMemberCopy = (
+  list: IProjectList,
+  folder: string,
+  now: number,
+  member: IMemberCopyMark,
+): IProjectList => {
+  const id = randomUUID();
+  return {
+    projects: [
+      ...list.projects,
+      { id, folder, openedAt: now, member, origin: 'opened' },
+    ],
+    active: id,
+  };
+};
 
 let root: string;
 const file = () => path.join(root, 'member-scenes', 'studio.json');
@@ -79,11 +96,6 @@ describe('a member copy on the Studio’s list', () => {
     const own = list.projects.find((project) => !project.member);
     expect(own && originOf(own)).toBe('own');
     expect(own && isLookInside(own)).toBe(false);
-  });
-
-  it('never takes over a folder already listed', () => {
-    const mine = withFolder({ projects: [] }, folderAt('mine'), 1);
-    expect(withMemberCopy(mine, folderAt('mine'), 2, mark())).toBe(mine);
   });
 
   it('keeps its mark and its care through saving and reading again', () => {
@@ -206,68 +218,5 @@ describe('a member copy on the Studio’s list', () => {
     // admin's to publish.
     expect(state.projects[0]?.published).toBeUndefined();
     expect(state.projects[0]?.official).toBeUndefined();
-  });
-});
-
-describe('opening a member copy', () => {
-  const making = () => {
-    let list: IProjectList = { projects: [] };
-    const refreshNames = jest.fn(async () => undefined);
-    const made = createProjectMaking({
-      getMainWindow: () => null,
-      list: () => list,
-      projectsRoot: () => folderAt('Scenes'),
-      adopt: (next) => {
-        list = next;
-      },
-      refreshNames,
-    });
-    return { made, list: () => list, refreshNames };
-  };
-
-  it('writes the scene out as a folder of its own and opens it', async () => {
-    const { made, list } = making();
-    const pack = memberPack({
-      id: 'glass-garden',
-      names: { en: 'Glass Garden' },
-    });
-    expect(await made.openMemberCopy(pack, mark())).toBe('opened');
-    const [copy] = list().projects;
-    expect(copy?.member).toEqual(mark());
-    expect(list().active).toBe(copy?.id);
-    expect(path.basename(copy?.folder ?? '')).toBe('Glass Garden (kai v6)');
-    expect(fs.existsSync(path.join(copy?.folder ?? '', 'pack.json'))).toBe(
-      true,
-    );
-  });
-
-  it('opens the copy already made for the same version, and makes another for another', async () => {
-    const { made, list } = making();
-    const pack = memberPack({
-      id: 'glass-garden',
-      names: { en: 'Glass Garden' },
-    });
-    await made.openMemberCopy(pack, mark());
-    const first = list().projects[0]?.id;
-    expect(await made.openMemberCopy(pack, mark())).toBe('present');
-    expect(list().projects).toHaveLength(1);
-    expect(list().active).toBe(first);
-    expect(await made.openMemberCopy(pack, mark({ version: 5 }))).toBe(
-      'opened',
-    );
-    expect(list().projects).toHaveLength(2);
-    expect(list().active).not.toBe(first);
-  });
-
-  it('names a copy whose maker is unknown by its version alone', async () => {
-    const { made, list } = making();
-    const pack = memberPack({
-      id: 'glass-garden',
-      names: { en: 'Glass Garden' },
-    });
-    await made.openMemberCopy(pack, mark({ maker: '' }));
-    expect(path.basename(list().projects[0]?.folder ?? '')).toBe(
-      'Glass Garden (v6)',
-    );
   });
 });

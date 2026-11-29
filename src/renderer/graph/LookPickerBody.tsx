@@ -64,11 +64,6 @@ interface ILookPickerBodyProps {
   view: TPickerView;
   /** When the picker opened, for what counts as new; none marks nothing. */
   openedAt?: number;
-  /**
-   * The account publishes FluidEQ's own scenes, so they are Yours as well
-   * (`fromsOfScene`). Help's drawing passes none.
-   */
-  ownsOfficialScenes?: boolean;
   onQuery: (query: string) => void;
   onPlace: (place: TPickerPlace) => void;
   onFrom: (from: TPickerFrom) => void;
@@ -105,7 +100,6 @@ const LookPickerBody = ({
   sorts = DEFAULT_LOOK_SORTS,
   view,
   openedAt,
-  ownsOfficialScenes = false,
   onQuery,
   onPlace,
   onFrom,
@@ -126,7 +120,7 @@ const LookPickerBody = ({
     }
   });
   const families = stylePlaces(styleRows);
-  const froms = pickerFroms(plusRows, ownsOfficialScenes);
+  const froms = pickerFroms(plusRows);
   const searching = query.trim().length > 0;
   // A family that has nothing left in it (the member deleted their last
   // saved style) is no longer in the rail; standing in it would be nowhere.
@@ -143,16 +137,7 @@ const LookPickerBody = ({
     at: TPickerPlace | undefined,
     by: TPickerFrom,
     typed: string,
-  ) =>
-    selectLooks(
-      styleRows,
-      plusRows,
-      freshness,
-      at,
-      by,
-      typed,
-      ownsOfficialScenes,
-    );
+  ) => selectLooks(styleRows, plusRows, freshness, at, by, typed);
   const picked = select(activePlace, activeFrom, query);
   // In the order the arrows walk (`orderLooks`): every place but New and
   // updates is the walk with what it does not hold left out.

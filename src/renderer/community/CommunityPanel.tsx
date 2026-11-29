@@ -3,12 +3,6 @@ import type { TranslationKey } from 'common/i18n/en';
 import { requestAccountPanel } from '../account/accountPanel';
 import { useAccount, useAccountKnown } from '../account/accountStore';
 import { useEntitlementKnown } from '../account/entitlementStore';
-import {
-  addonForPlace,
-  isAddonPlace,
-  refreshAddons,
-  rendererAddons,
-} from '../addons';
 import { useTranslation } from '../utils/I18nContext';
 import Avatar from './Avatar';
 import Glyph, { type TCommunityGlyph } from './Glyph';
@@ -57,7 +51,7 @@ interface IPlace {
 
 /**
  * The rail, top to bottom: visualizers, Studio, then dynamic lighting — the places that make scenes before the one that takes them off
- * the screen. An add-on's places follow (`renderer/addons.ts`), when there is one.
+ * the screen.
  */
 export const PLACES: readonly IPlace[] = [
   {
@@ -132,12 +126,6 @@ export default function CommunityPanel({
     plusTabOpened();
   }, []);
 
-  // An add-on asks what it needs whenever the tab opens and whenever another
-  // account signs in.
-  useEffect(() => {
-    refreshAddons(accountId);
-  }, [accountId]);
-
   // What a place said back under its head belongs to the tab's visit. Cleared
   // here, not by each place as it closes: a scene answered from its own page
   // sends somebody to another place, and the answer goes along.
@@ -165,9 +153,7 @@ export default function CommunityPanel({
   const ownName = profile?.displayName || account.identity?.name || '';
   const ownHandle = profile?.handle ?? account.identity?.email ?? '';
 
-  // A place remembered from an add-on that is not loaded is the gallery.
-  const addon = isAddonPlace(view) ? addonForPlace(view) : undefined;
-  const shown: TPlusPlace = isAddonPlace(view) && !addon ? 'visualizers' : view;
+  const shown: TPlusPlace = view;
 
   const openPlace = (place: TPlusPlace) => {
     if (place !== shown) {
@@ -217,18 +203,6 @@ export default function CommunityPanel({
                 </button>
               );
             })}
-            {accountId &&
-              rendererAddons().map(
-                ({ name, RailPlaces }) =>
-                  RailPlaces && (
-                    <RailPlaces
-                      key={name}
-                      accountId={accountId}
-                      activePlace={shown}
-                      openPlace={openPlace}
-                    />
-                  ),
-              )}
             {/* The visualizers' own What's New, apart from the sound's. */}
             <span className="community__rail-rule" aria-hidden="true" />
             <VisualsNewsEntry />
@@ -247,16 +221,10 @@ export default function CommunityPanel({
             >
               <Avatar handle={ownHandle} displayName={ownName} size="rail" />
               <span className="community__account-text studio-rail__word">
-                {/* A role an add-on gives stands by the name as a small tag,
-                    off the status line, which has no width to spare. */}
                 <span className="community__account-head">
                   <span className="community__name">
                     {ownName || ownHandle}
                   </span>
-                  {rendererAddons().map(
-                    ({ name, AccountBadge }) =>
-                      AccountBadge && <AccountBadge key={name} />,
-                  )}
                 </span>
                 {/* One status: a member's pass and "Plus" in the window's
                     accent, then the handle; cancelled, when Plus ends, quiet
@@ -310,9 +278,6 @@ export default function CommunityPanel({
         )}
         {shown === 'studio' && <StudioPanel onShowGraph={onShowGraph} />}
         {shown === 'lighting' && <LightingPanel onShowGraph={onShowGraph} />}
-        {isAddonPlace(shown) && addon?.Place && accountId && (
-          <addon.Place place={shown} accountId={accountId} />
-        )}
       </section>
     </div>
   );

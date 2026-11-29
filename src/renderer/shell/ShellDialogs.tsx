@@ -59,7 +59,6 @@ import { useFluidEqShell } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
 import { resetRhythmRun } from '../utils/rhythmRun';
 import type { TWorkspaceTab } from '../workspaceTabs';
-import { rendererAddons } from '../addons';
 import { ImportNotice, RecoverableErrorNotice } from './ShellNotices';
 import {
   FEATURE_TOUR_DISMISSED_KEY,
@@ -266,10 +265,6 @@ const ShellDialogs = ({
       {/* The starter credits, offered once a new member is in, then once
           more if put away (`StarterWelcome`). */}
       <StarterWelcome />
-      {/* An add-on's own corner notices (`renderer/addons.ts`). */}
-      {rendererAddons().map(
-        ({ name, Notices }) => Notices && <Notices key={name} />,
-      )}
       {/* A scene reported from the looks: the menu it was asked from
           closes under the dialog, so the dialog lives here. */}
       <SceneReportHost />

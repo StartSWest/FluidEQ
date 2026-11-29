@@ -243,10 +243,6 @@ const studio = {
     'Quien la añadió verá Actualizar y conserva la versión anterior hasta que lo pulse.',
   'studio.publish.read': 'Leer las condiciones',
   'studio.publish.cancel': 'Cancelar',
-  'studio.publish.go': 'Publicar',
-  'studio.publish.goUpdate': 'Publicar actualización',
-  'studio.publish.agree': 'Aceptar y publicar',
-  'studio.publish.running': 'Publicando…',
   'studio.publish.done': '{name} está en la galería y en tu gráfica.',
   'studio.publish.updated':
     'La galería tiene la nueva versión de {name}, y tu gráfica también.',

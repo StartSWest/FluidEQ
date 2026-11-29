@@ -95,12 +95,10 @@ describe('who made it', () => {
     expect(pickerFroms([])).toEqual(['all']);
   });
 
-  it('offers Yours to the account that publishes FluidEQ’s scenes, with none of its own', () => {
-    expect(pickerFroms([scene({ id: 'a' })], true)).toEqual([
-      'all',
-      'fluideq',
-      'yours',
-    ]);
+  // FluidEQ's own scenes are FluidEQ's alone to every account in this app:
+  // the account that publishes them does so from FluidWallpapers (2.6).
+  it('offers no Yours for FluidEQ’s scenes alone', () => {
+    expect(pickerFroms([scene({ id: 'a' })])).toEqual(['all', 'fluideq']);
   });
 
   it('narrows any place to one maker without throwing the place away', () => {
@@ -153,20 +151,8 @@ describe('what each From tab counts', () => {
     scene({ id: 'prism', maker: 'members', author: 'Prime' }),
     scene({ id: 'mine', maker: 'mine' }),
   ];
-  const count = (
-    place: TPickerPlace | undefined,
-    from: TPickerFrom,
-    ownsOfficial = false,
-  ) => {
-    const picked = selectLooks(
-      STYLES,
-      SCENES,
-      new Map(),
-      place,
-      from,
-      '',
-      ownsOfficial,
-    );
+  const count = (place: TPickerPlace | undefined, from: TPickerFrom) => {
+    const picked = selectLooks(STYLES, SCENES, new Map(), place, from, '');
     return { styles: picked.styles.length, scenes: picked.scenes.length };
   };
 
@@ -179,31 +165,11 @@ describe('what each From tab counts', () => {
     expect(count('everything', 'all')).toEqual({ styles: 3, scenes: 5 });
   });
 
-  it('counts FluidEQ’s scenes as Yours too for the account that publishes them', () => {
-    const fluideq = count('everything', 'fluideq', true);
-    const yours = count('everything', 'yours', true);
-    expect(fluideq).toEqual({ styles: 0, scenes: 3 });
-    // FluidEQ's three and its own one: FluidEQ inside Yours.
-    expect(yours).toEqual({ styles: 0, scenes: 4 });
-    expect(
-      selectLooks(
-        [],
-        SCENES,
-        new Map(),
-        'everything',
-        'yours',
-        '',
-        true,
-      ).scenes.map((row) => row.id),
-    ).toEqual(['aurora', 'reef', 'ember', 'mine']);
-    // Every other account: one maker each, as before.
-    expect(count('everything', 'yours', false)).toEqual({
-      styles: 0,
-      scenes: 1,
-    });
-    expect(keepFrom(SCENES[0], 'yours', true)).toBe(true);
-    expect(keepFrom(SCENES[0], 'yours', false)).toBe(false);
-    expect(keepFrom(SCENES[3], 'yours', true)).toBe(false);
+  it('keeps FluidEQ’s scenes out of Yours', () => {
+    expect(count('everything', 'yours')).toEqual({ styles: 0, scenes: 1 });
+    expect(keepFrom(SCENES[0], 'yours')).toBe(false);
+    // The control: the member's own scene is Yours.
+    expect(keepFrom(SCENES[4], 'yours')).toBe(true);
   });
 
   it('leaves a family of styles whole, whatever tab is left on', () => {

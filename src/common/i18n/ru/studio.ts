@@ -235,10 +235,6 @@ const studio = {
     'Кто её добавил, увидит «Обновить» и сохранит старую версию, пока не нажмёт.',
   'studio.publish.read': 'Прочитать условия',
   'studio.publish.cancel': 'Отмена',
-  'studio.publish.go': 'Опубликовать',
-  'studio.publish.goUpdate': 'Опубликовать обновление',
-  'studio.publish.agree': 'Принять и опубликовать',
-  'studio.publish.running': 'Публикация…',
   'studio.publish.done': '«{name}» теперь в галерее и на вашем графике.',
   'studio.publish.updated':
     'В галерее новая версия «{name}», и на вашем графике тоже.',

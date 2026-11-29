@@ -25,7 +25,6 @@ import type { IScenePack } from '../common/scenePacks';
 import { ACCOUNT_CONFIG } from '../common/accountConfig';
 import type { TAudioEngine } from '../common/audioEngine';
 import { createEngineCount } from './account/engineCount';
-import { startMainAddons } from './addons';
 import { appVersion } from './appVersion';
 import { registerAccountIpc } from './ipc/account';
 import { registerCreatorIpc } from './ipc/creator';
@@ -570,35 +569,6 @@ const registerMemberServices = ({
     session: accountIpc.session,
   });
 
-  // Add-ons kept in this checkout's own `addons/` folder, loaded by
-  // development alone (`addons.ts`); none in any build that ships.
-  const addons = startMainAddons({
-    getMainWindow,
-    userDataDir,
-    config: ACCOUNT_CONFIG,
-    session: accountIpc.session,
-    access: galleryAccess,
-    onAccountChange: (listener) => {
-      const offMembership = accountIpc.entitlement.subscribe(listener);
-      const offIdentity = accountIpc.onIdentityChange(listener);
-      return () => {
-        offMembership();
-        offIdentity();
-      };
-    },
-    openExternal: openExternalIfSafe,
-    refresh: {
-      blockList: () => memberSharingIpc.refreshBlocked(),
-      gallery: async () => {
-        await plusGalleryIpc.refreshIfDue(true);
-      },
-      reviewNews: () => plusReviewIpc.refreshNow(),
-      announcements: (reason) => sceneAnnouncementsIpc.refreshIfDue(reason),
-    },
-    studio: { openMemberCopy: memberScenesIpc.openMemberCopy },
-    logger: log,
-  });
-
   /** Everything above let go of, at quit. */
   const dispose = () => {
     // Aborts a sign-in that is still waiting on the browser. Without it the
@@ -632,7 +602,6 @@ const registerMemberServices = ({
     studioChat.dispose();
     plusProfileIpc.dispose();
     sceneAnnouncementsIpc.dispose();
-    addons.dispose();
   };
 
   return {
@@ -650,7 +619,6 @@ const registerMemberServices = ({
     plusReviewIpc,
     sceneAnnouncementsIpc,
     wallpaperIpc,
-    addons,
     dispose,
   };
 };

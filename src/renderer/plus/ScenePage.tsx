@@ -11,7 +11,6 @@ import type { IGalleryScene } from 'common/plusGallery';
 import { sceneMakerOf } from 'common/sceneMaker';
 import { resolveSceneName, type IScenePack } from 'common/scenePacks';
 import type { TGallerySceneFailure } from 'main/ipc/plusGallery';
-import { addonsHideSceneReport, rendererAddons } from '../addons';
 import Avatar from '../community/Avatar';
 import Glyph from '../community/Glyph';
 import type { ISceneFrame } from '../graph/sceneGl';
@@ -84,8 +83,6 @@ interface IScenePageProps {
   scene: IGalleryScene;
   /** The list it was opened from, for stepping to the next one. */
   from?: TListQuery;
-  /** What an add-on opened the page with (`TGalleryPage.context`). */
-  context?: unknown;
   me: string | undefined;
   onShowGraph: () => void;
 }
@@ -105,7 +102,6 @@ interface IScenePageProps {
 export default function ScenePage({
   scene: opened,
   from: openedFrom,
-  context,
   me,
   onShowGraph,
 }: IScenePageProps) {
@@ -476,18 +472,6 @@ export default function ScenePage({
           </div>
         </header>
 
-        {rendererAddons().map(
-          ({ name: addon, SceneHeadExtras }) =>
-            SceneHeadExtras && (
-              <SceneHeadExtras
-                key={addon}
-                scene={scene}
-                name={name}
-                context={context}
-              />
-            ),
-        )}
-
         <SceneVersions
           scene={scene}
           inLooks={local?.version}
@@ -548,23 +532,11 @@ export default function ScenePage({
         {scene.official && owned && (
           <SceneInspectButton sceneId={scene.sceneId} />
         )}
-        {rendererAddons().map(
-          ({ name: addon, SceneActionExtras }) =>
-            SceneActionExtras && (
-              <SceneActionExtras
-                key={addon}
-                scene={scene}
-                name={name}
-                context={context}
-              />
-            ),
-        )}
         <footer className="gallery-scene__foot">
           <p className="gallery-fine">
             {t(byFluidEQ ? 'store.official.fine' : 'store.scene.fine')}
           </p>
-          {/* Not on a page an add-on opened to deal with its reports. */}
-          {!own && !byFluidEQ && !addonsHideSceneReport(context) && (
+          {!own && !byFluidEQ && (
             <button
               type="button"
               className="gallery-scene__report"

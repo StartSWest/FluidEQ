@@ -38,8 +38,7 @@ import { useLayoutEffect, useReducer, useSyncExternalStore } from 'react';
  *   one before the song's own sound, one card at a time), and full screen,
  *   which keeps the picture clear. Then the outputs whose lost profile
  *   the launch replaced, then the Plus terms notice, then news of a scene
- *   reviewed, then an add-on's own corner notices in the add-on's order
- *   (`renderer/addons.ts`), then new scenes announced.
+ *   reviewed, then new scenes announced.
  *
  * - **Auto EQ's panel**, open, holds every notice back, engine and news:
  *   it opens above its button when the page has no room below, up to the
@@ -72,13 +71,6 @@ export type TNoticeClaim =
   | 'memberNotice'
   /** The starter credits offered to a new member (`StarterWelcome`). */
   | 'starterWelcome'
-  /**
-   * An add-on's corner notices, first to last (`renderer/addons.ts`). Three
-   * places in the order rather than a name each: the app knows no add-on.
-   */
-  | 'addonA'
-  | 'addonB'
-  | 'addonC'
   /** New scenes announced, big (`SceneAnnouncementDialog`). */
   | 'sceneAnnouncement'
   | 'appNews'
@@ -135,30 +127,6 @@ export const NOTICE_WAITS_FOR: Readonly<
     'sceneReview',
     'memberNotice',
   ],
-  addonA: [
-    ...CORNER_WAITS_FOR,
-    'profiles',
-    'plusTerms',
-    'sceneReview',
-    'memberNotice',
-  ],
-  addonB: [
-    ...CORNER_WAITS_FOR,
-    'profiles',
-    'plusTerms',
-    'sceneReview',
-    'memberNotice',
-    'addonA',
-  ],
-  addonC: [
-    ...CORNER_WAITS_FOR,
-    'profiles',
-    'plusTerms',
-    'sceneReview',
-    'memberNotice',
-    'addonA',
-    'addonB',
-  ],
   // Waits for every notice that carries something to do or to know first:
   // an announcement is news, never urgent.
   sceneAnnouncement: [
@@ -167,9 +135,6 @@ export const NOTICE_WAITS_FOR: Readonly<
     'plusTerms',
     'sceneReview',
     'memberNotice',
-    'addonA',
-    'addonB',
-    'addonC',
     'starterWelcome',
   ],
   appFull: [],
@@ -180,9 +145,6 @@ export const NOTICE_WAITS_FOR: Readonly<
     'plusTerms',
     'sceneReview',
     'memberNotice',
-    'addonA',
-    'addonB',
-    'addonC',
     'starterWelcome',
     'sceneAnnouncement',
   ],

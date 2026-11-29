@@ -70,8 +70,6 @@ export interface IAccountRefreshers {
   /** The anonymous daily engine count (premium 0110), after the notice it waits on. */
   engineCount: { countIfDue(reason: string): Promise<void> };
   sceneAnnouncements: { refreshIfDue(reason: string): Promise<void> };
-  /** Add-ons from this checkout's own `addons/` folder (`addons.ts`). */
-  addons: { refreshIfDue(reason: string): Promise<void> };
 }
 
 /**
@@ -93,7 +91,6 @@ export const accountComeBackSteps = ({
   sceneAnnouncements,
   sceneReviews,
   scenePacks,
-  addons,
 }: IAccountRefreshers): IComeBackStep[] => [
   { name: 'membership', run: (reason) => entitlement.checkIfDue(reason) },
   // First of the scene steps: the server's R2 switch may have been turned on
@@ -119,8 +116,6 @@ export const accountComeBackSteps = ({
     name: 'scene announcements',
     run: (reason) => sceneAnnouncements.refreshIfDue(reason),
   },
-  // Last: nothing above waits on an add-on, and none ships.
-  { name: 'add-ons', run: (reason) => addons.refreshIfDue(reason) },
 ];
 
 export interface IComeBackWatchDeps {

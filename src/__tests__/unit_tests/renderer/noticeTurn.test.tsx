@@ -41,9 +41,6 @@ const NOTICES: readonly TNotice[] = [
   'songSound',
   'plusTerms',
   'sceneReview',
-  'addonA',
-  'addonB',
-  'addonC',
 ];
 
 /** Everything that can hold a notice back: the notices, a dialog, full
@@ -79,18 +76,9 @@ const CORNER_GIVES_WAY_TO: readonly TNoticeClaim[] = [
 const CSS_ENCODED: readonly (readonly [TNotice, TNoticeClaim])[] = [
   // SceneReviewNotice.scss, first rule: `.plus-terms-notice` and everything
   // the terms notice steps aside for hide `.scene-review-notice`.
-  ...(['sceneReview', 'addonA', 'addonB', 'addonC'] as const).flatMap((loser) =>
-    [...CORNER_GIVES_WAY_TO, 'plusTerms' as const].map(
-      (winner) => [loser, winner] as const,
-    ),
+  ...[...CORNER_GIVES_WAY_TO, 'plusTerms' as const].map(
+    (winner) => ['sceneReview', winner] as const,
   ),
-  // SceneReviewNotice.scss, second rule; an add-on's notices then in order.
-  ...(['addonA', 'addonB', 'addonC'] as const).map(
-    (loser) => [loser, 'sceneReview'] as const,
-  ),
-  ['addonB', 'addonA'],
-  ['addonC', 'addonA'],
-  ['addonC', 'addonB'],
   // PlusTermsNotice.scss.
   ...CORNER_GIVES_WAY_TO.map((winner) => ['plusTerms', winner] as const),
   // EngineUpdateNotice.scss: `.device-apo-notice:not(.engine-update-notice)`.
@@ -217,7 +205,6 @@ describe('the order the stylesheets encoded', () => {
       <>
         <Probe notice="plusTerms" />
         <Probe notice="sceneReview" />
-        <Probe notice="addonA" />
       </>,
     );
     expect(screen.queryByTestId('plusTerms')).toBeNull();
@@ -226,7 +213,6 @@ describe('the order the stylesheets encoded', () => {
     act(releaseOutput);
     expect(screen.getByTestId('plusTerms')).toBeInTheDocument();
     expect(screen.queryByTestId('sceneReview')).toBeNull();
-    expect(screen.queryByTestId('addonA')).toBeNull();
   });
 
   it('gives the corner back the moment the notice in front is put away', () => {
@@ -285,12 +271,12 @@ describe('dialogs', () => {
   });
 
   it('pays no attention to anything else coming and going', async () => {
-    render(<Probe notice="addonA" />);
+    render(<Probe notice="plusTerms" />);
     const row = document.createElement('div');
     row.innerHTML = '<span role="row"><button type="button">x</button></span>';
     document.body.appendChild(row);
     await settle();
-    expect(screen.getByTestId('addonA')).toBeInTheDocument();
+    expect(screen.getByTestId('plusTerms')).toBeInTheDocument();
     row.remove();
   });
 

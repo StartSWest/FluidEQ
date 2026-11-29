@@ -104,7 +104,6 @@ export default function VisualizersView({
         key={page.scene.lookId}
         scene={page.scene}
         from={page.from}
-        context={page.context}
         me={me}
         onShowGraph={onShowGraph}
       />

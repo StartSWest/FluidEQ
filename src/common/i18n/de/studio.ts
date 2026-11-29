@@ -246,10 +246,6 @@ const studio = {
     'Wer sie hinzugefügt hat, sieht „Aktualisieren“ und behält die alte Version, bis er darauf klickt.',
   'studio.publish.read': 'Bedingungen lesen',
   'studio.publish.cancel': 'Abbrechen',
-  'studio.publish.go': 'Veröffentlichen',
-  'studio.publish.goUpdate': 'Update veröffentlichen',
-  'studio.publish.agree': 'Zustimmen und veröffentlichen',
-  'studio.publish.running': 'Wird veröffentlicht…',
   'studio.publish.done': '{name} ist in der Galerie und in Ihrem Diagramm.',
   'studio.publish.updated':
     'Die Galerie hat die neue Version von {name}, und Ihr Diagramm auch.',

@@ -311,9 +311,8 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
-// An add-on's places (`renderer/addons.ts`), below a rule of their own under
-// the app's: they are not among them. A count on a place's tile says what
-// waits there.
+// What's New, below a rule of its own under the app's places: it is not
+// among them.
 .community__rail-rule {
   // Solid and flat, and quiet: the menus' own inner line (`$menu-rule`), in
   // from the rail's edges and round at its ends (Ivan, 2026-09-27: "the top
@@ -327,35 +326,6 @@ it under the terms of the GNU General Public License version 3 or later.
   @container eq-panel (max-width: 600px) {
     display: none;
   }
-}
-
-.community__channel-count {
-  position: absolute;
-  top: -5px;
-  right: -7px;
-  display: inline-grid;
-  place-items: center;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  color: $white;
-  border-radius: $radius-2xs;
-  background: color-mix(in srgb, $red 78%, $surface-base);
-  box-shadow: 0 0 0 2px $block-lift;
-  font-size: $text-micro;
-  font-weight: $weight-bold;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
-// A place while it waits to know what to show — an add-on's, while the server
-// says whether this account may see it: the ring the tab shows while the
-// account is checked, late on purpose for the same reason.
-.community__place-checking {
-  display: grid;
-  flex: 1 1 auto;
-  place-items: center;
-  @include animate(fade-in, $motion-base, ease-out, 180ms);
 }
 
 // The Plus tab's foot: the member's own card, which opens their account, and
@@ -456,8 +426,7 @@ it under the terms of the GNU General Public License version 3 or later.
   gap: 3px;
 }
 
-// The name, and beside it a role an add-on gives (the maker's): a small tag
-// in the card's own ink, never the loud capitals the boards use for it.
+// The name, alone on its line.
 .community__account-head {
   display: flex;
   align-items: center;
@@ -468,19 +437,6 @@ it under the terms of the GNU General Public License version 3 or later.
     @include truncate;
     font-size: $text-body;
     font-weight: $weight-semibold;
-  }
-
-  .community__role {
-    flex: 0 0 auto;
-    padding: 0 5px;
-    color: $text-muted;
-    border: 0;
-    background: color-mix(in srgb, $edge-tint 10%, transparent);
-    font-size: $text-micro;
-    font-weight: $weight-semibold;
-    @include tracking(0);
-    line-height: 1.6;
-    text-transform: none;
   }
 }
 

@@ -70,8 +70,14 @@ describe('the place the Plus tab reopens on', () => {
     expect(reload().place()).toBe('visualizers');
   });
 
-  // The leaderboard was a place until 2026-10-21; a window left on it opens
+  // The leaderboard was a place until 2026-10-21, and the admin add-on's
+  // places were offered in development until 2.6: a window left on one opens
   // the gallery rather than an empty page.
+  it('opens the Visualizers when an admin place was the last place', () => {
+    window.localStorage.setItem('fluideq.plusPlace', 'addon:admin-review');
+    expect(reload().place()).toBe('visualizers');
+  });
+
   it('opens the Visualizers when the leaderboard was the last place', () => {
     window.localStorage.setItem('fluideq.plusPlace', 'board');
     expect(reload().place()).toBe('visualizers');

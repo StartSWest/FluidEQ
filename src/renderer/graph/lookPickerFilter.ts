@@ -103,24 +103,15 @@ export const originOf = (row: IStyleRow | IPlusRow): TPickerFrom => {
 };
 
 /**
- * Every From tab a scene is shown under besides All. FluidEQ's own scenes
- * are also Yours to the account that publishes them (`ownsOfficialScenes`,
- * the same word the gallery's hearts go by): Ivan, 2026-11-25, on the
- * account he publishes them from, "all should be on both sides: all mine
- * and all FluidEQ, same number". It counted only its two member scenes as
- * its own. A helper account's scenes are FluidEQ's (premium 0121), so they
- * are among those, and to the helper itself they are Yours and FluidEQ's
- * both (`alsoFluidEQ`). For every other account a scene has one maker.
+ * Every From tab a scene is shown under besides All. A helper account's
+ * scenes are FluidEQ's (premium 0121), and to the helper itself they are
+ * Yours and FluidEQ's both (`alsoFluidEQ`): Ivan, 2026-11-25, "all should
+ * be on both sides: all mine and all FluidEQ, same number". For every other
+ * account a scene has one maker.
  */
-export const fromsOfScene = (
-  row: IPlusRow,
-  ownsOfficialScenes: boolean,
-): TPickerFrom[] => {
+export const fromsOfScene = (row: IPlusRow): TPickerFrom[] => {
   const origin = originOf(row);
-  if (origin === 'yours' && row.alsoFluidEQ === true) {
-    return ['fluideq', 'yours'];
-  }
-  return origin === 'fluideq' && ownsOfficialScenes
+  return origin === 'yours' && row.alsoFluidEQ === true
     ? ['fluideq', 'yours']
     : [origin];
 };
@@ -137,13 +128,8 @@ export const fromsOfScene = (
  * From is not offered (`LookPickerBody`) and narrows nothing, so a tab left
  * on Members never empties Analysis.
  */
-export const keepFrom = (
-  row: IStyleRow | IPlusRow,
-  from: TPickerFrom,
-  ownsOfficialScenes = false,
-) =>
-  from === 'all' ||
-  (!('look' in row) && fromsOfScene(row, ownsOfficialScenes).includes(from));
+export const keepFrom = (row: IStyleRow | IPlusRow, from: TPickerFrom) =>
+  from === 'all' || (!('look' in row) && fromsOfScene(row).includes(from));
 
 export const isStylePlace = (place: TPickerPlace): place is TGraphStyleFamily =>
   (GRAPH_STYLE_FAMILIES as readonly string[]).includes(place);
@@ -182,14 +168,9 @@ export const stylePlaces = (rows: readonly IStyleRow[]): TGraphStyleFamily[] =>
  * when there was somebody to pick. None at all - no scene on this computer
  * yet - and there is nothing to choose between: only All.
  */
-export const pickerFroms = (
-  plusRows: readonly IPlusRow[],
-  ownsOfficialScenes = false,
-): TPickerFrom[] => {
+export const pickerFroms = (plusRows: readonly IPlusRow[]): TPickerFrom[] => {
   const has = (from: TPickerFrom) =>
-    plusRows.some((row) =>
-      fromsOfScene(row, ownsOfficialScenes).includes(from),
-    );
+    plusRows.some((row) => fromsOfScene(row).includes(from));
   const makers: TPickerFrom[] = ['fluideq', 'members', 'yours'];
   return ['all', ...makers.filter(has)];
 };
@@ -223,13 +204,12 @@ export const selectLooks = (
   place: TPickerPlace | undefined,
   from: TPickerFrom,
   query: string,
-  ownsOfficialScenes = false,
 ): ISelectedLooks => {
   const typed = query.trim().length > 0;
   // A family of styles is outside From's question (`keepFrom`).
   const styleFrom = place !== undefined && isStylePlace(place) ? 'all' : from;
   const keep = (row: IStyleRow | IPlusRow) =>
-    keepFrom(row, 'look' in row ? styleFrom : from, ownsOfficialScenes) &&
+    keepFrom(row, 'look' in row ? styleFrom : from) &&
     (!typed || matchesSearch(row.search, query));
   return {
     styles: styleRows.filter(

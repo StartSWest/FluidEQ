@@ -57,11 +57,7 @@ const SCENES: readonly IPlusRow[] = [
   scene({ id: 'member:me:own', name: 'My Own', maker: 'mine' }),
 ];
 
-const open = (
-  place: TPickerPlace,
-  from: TPickerFrom,
-  ownsOfficialScenes = false,
-) =>
+const open = (place: TPickerPlace, from: TPickerFrom) =>
   render(
     <I18nProvider>
       <LookPickerBody
@@ -72,7 +68,6 @@ const open = (
         place={place}
         from={from}
         view="grid"
-        ownsOfficialScenes={ownsOfficialScenes}
         onQuery={jest.fn()}
         onPlace={jest.fn()}
         onFrom={jest.fn()}
@@ -155,16 +150,6 @@ describe('a member’s From tabs', () => {
     open('everything', 'yours');
     expect(sceneTiles()).toEqual(['My Own']);
     expect(headingCount()).toBe(1);
-  });
-});
-
-describe('the account that publishes FluidEQ’s scenes', () => {
-  it('has every FluidEQ scene under Yours as well, beside its own', () => {
-    open('everything', 'yours', true);
-    const counts = fromCounts();
-    expect(counts).toEqual({ All: 4, FluidEQ: 2, Members: 1, Yours: 3 });
-    expect(sceneTiles()).toEqual(['Alpine', 'My Own', 'Reef Light']);
-    expect(headingCount()).toBe(counts.Yours);
   });
 });
 

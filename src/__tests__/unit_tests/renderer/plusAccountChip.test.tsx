@@ -9,17 +9,10 @@ import { act, render } from '@testing-library/react';
 import type { ISubscriptionState } from '../../../common/subscription';
 import { resetAccountStore } from '../../../renderer/account/accountStore';
 import { resetEntitlementStore } from '../../../renderer/account/entitlementStore';
-import {
-  registerRendererAddon,
-  resetRendererAddons,
-} from '../../../renderer/addons';
 import CommunityPanel from '../../../renderer/community/CommunityPanel';
 import { resetPlusNavigation } from '../../../renderer/plus/plusNavigation';
 import { resetPlusSubscriptionStore } from '../../../renderer/plus/plusSubscriptionStore';
-import {
-  resetProfileStore,
-  useProfile,
-} from '../../../renderer/plus/profileStore';
+import { resetProfileStore } from '../../../renderer/plus/profileStore';
 
 // Every word shows as its key and its values, so a test reads which line is
 // on the card and with what date.
@@ -83,7 +76,6 @@ beforeEach(() => {
   resetProfileStore();
   resetPlusNavigation();
   resetPlusSubscriptionStore();
-  resetRendererAddons();
   bridge.getAccountState.mockResolvedValue({
     status: 'signed-in',
     identity: { id: 'acct-1', email: 'me@example.com', name: 'Me' },
@@ -121,20 +113,11 @@ const showCard = async (plus: ISubscriptionState) => {
   };
 };
 
-/** The badge the private admin add-on gives the maker, markup and all. */
-function MakerBadge() {
-  const { profile } = useProfile();
-  return profile?.role === 'admin' ? (
-    <span className="community__role community__role--admin">Maker</span>
-  ) : null;
-}
-
 /**
  * Ivan, 2026-11-28, of the card before: "tjhis mega sucks". Three colours on
  * one line - the name in its hue, Plus in the accent, the maker's tag in
  * pink caps - and on the narrowest rail the tag stood out of the card. Now
- * the name is ink, one status line goes under it, and a role stands beside
- * the name.
+ * the name is ink and one status line goes under it.
  */
 describe('the account card at the foot of the Scenes rail', () => {
   it('says the handle alone for an account without Plus', async () => {
@@ -171,24 +154,5 @@ describe('the account card at the foot of the Scenes rail', () => {
     // between its words, as French did: "27 / déc.".
     expect(words?.textContent).toBe('subscription.chip.until:Dec\u00a027');
     expect(line?.querySelector('.community__handle')).toBeNull();
-  });
-
-  it('stands the maker’s badge beside the name, off the status line', async () => {
-    bridge.plusProfile.mockResolvedValue({
-      ok: true,
-      value: {
-        userId: 'acct-1',
-        handle: 'ivanc',
-        displayName: 'Ivan Carmenates',
-        role: 'admin',
-      },
-    });
-    registerRendererAddon({ name: 'admin', AccountBadge: MakerBadge });
-    const { head, line } = await showCard(cancelled);
-    expect(head?.querySelector('.community__role')).toHaveTextContent('Maker');
-    expect(line?.querySelector('.community__role')).toBeNull();
-    // Raw text: `toHaveTextContent` folds the joined date's space into an
-    // ordinary one.
-    expect(line?.textContent).toBe('subscription.chip.until:Dec\u00a027');
   });
 });

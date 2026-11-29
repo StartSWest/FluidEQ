@@ -12,10 +12,6 @@ import {
   resetAccountStore,
   subscribeAccount,
 } from '../../../renderer/account/accountStore';
-import {
-  registerRendererAddon,
-  resetRendererAddons,
-} from '../../../renderer/addons';
 import StudioProjects from '../../../renderer/studio/StudioProjects';
 import StudioPublishDialog from '../../../renderer/studio/StudioPublishDialog';
 import type { IPublishDraft } from '../../../renderer/studio/useStudioPublish';
@@ -76,8 +72,6 @@ const state: IStudioState = {
   ],
 };
 
-const PUBLISHER = '33333333-3333-4333-8333-333333333333';
-
 const bridge = {
   selectStudioProject: jest.fn(),
   createStudioStarter: jest.fn(),
@@ -97,10 +91,9 @@ beforeEach(() => {
   });
 });
 
-// Signed out and with no add-on, every test starts as a member again.
+// Signed out, every test starts as a member again.
 afterEach(() => {
   resetAccountStore();
-  resetRendererAddons();
 });
 
 describe('the Studio’s projects', () => {
@@ -315,69 +308,6 @@ describe('the publish dialog', () => {
     );
     expect(go).toBeEnabled();
     expect(go).not.toHaveAttribute('aria-disabled');
-    await userEvent.click(go);
-    expect(onPublish).toHaveBeenCalledWith(
-      'space',
-      undefined,
-      FIRST_LINE,
-      expect.objectContaining({ durationMs: 10000, blob: expect.any(Blob) }),
-    );
-  });
-
-  // An add-on (`renderer/addons.ts`) can say this account's publications go
-  // straight out; the test above, with none, is its control.
-  it('publishes straight to the gallery when an add-on says the account needs no review', async () => {
-    bridge.getAccountState.mockResolvedValue({
-      status: 'signed-in',
-      identity: { id: PUBLISHER },
-    });
-    let straight = false;
-    const listeners = new Set<() => void>();
-    const refresh = jest.fn(() => {
-      straight = true;
-      listeners.forEach((listener) => listener());
-    });
-    registerRendererAddon({
-      name: 'test-addon',
-      refresh,
-      capabilities: {
-        subscribe: (listener) => {
-          listeners.add(listener);
-          return () => listeners.delete(listener);
-        },
-        get: () => ({ publishesWithoutReview: straight }),
-      },
-    });
-    const onPublish = jest.fn();
-    render(
-      <StudioPublishDialog
-        name="Neon City"
-        identity={CITY}
-        pack={pack}
-        tuning={{}}
-        onCapture={jest.fn()}
-        onChoose={jest.fn()}
-        draft={draft({ suggestedNotes: FIRST_LINE })}
-        running={false}
-        onPublish={onPublish}
-        onTranslateNote={jest.fn().mockResolvedValue(false)}
-        onCancel={jest.fn()}
-      />,
-    );
-    // Asked on opening, for the account signed in: the answer the dialog
-    // opened with may have been a failure.
-    const go = await screen.findByRole('button', { name: 'studio.publish.go' });
-    expect(refresh).toHaveBeenCalled();
-    expect(
-      screen.queryByText('studio.publish.pointReview'),
-    ).not.toBeInTheDocument();
-    // Nothing reviews it, so nothing can turn it down.
-    expect(
-      screen.queryByText('studio.publish.pointQuality'),
-    ).not.toBeInTheDocument();
-    await userEvent.click(
-      screen.getByRole('button', { name: 'plus.category.space' }),
-    );
     await userEvent.click(go);
     expect(onPublish).toHaveBeenCalledWith(
       'space',

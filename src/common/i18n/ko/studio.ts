@@ -235,10 +235,6 @@ const studio = {
     '추가한 회원은 업데이트를 볼 수 있으며, 이를 누를 때까지 이전 버전을 유지합니다.',
   'studio.publish.read': '약관 읽기',
   'studio.publish.cancel': '취소',
-  'studio.publish.go': '게시',
-  'studio.publish.goUpdate': '업데이트 게시',
-  'studio.publish.agree': '동의 및 게시',
-  'studio.publish.running': '게시 중…',
   'studio.publish.done': '{name}가 갤러리에 있으며 그래프에서 재생 중입니다.',
   'studio.publish.updated':
     '갤러리에는 {name}의 새 버전이 있으며 그래프도 마찬가지입니다.',

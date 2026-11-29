@@ -90,8 +90,8 @@ describe('the Scenes rail’s account card, as laid out', () => {
   /**
    * On the narrowest rail the old card had a handle, Plus and the maker's
    * tag on one line, the last two refusing to shrink, and the tag stood out
-   * of the card. Now a role stands by the name, which is what gives way, the
-   * line holds one thing that never shrinks, and a cancelled date wraps.
+   * of the card. Now the name is what gives way, the line holds one thing
+   * that never shrinks, and a cancelled date wraps.
    */
   it('gives way on a narrow rail instead of spilling out of the card', () => {
     const name = ruleOf(
@@ -136,21 +136,6 @@ describe('the Scenes rail’s account card, as laid out', () => {
     );
     expect(card?.declarations.get('grid-template-columns')).toBe(
       '36px minmax(0, 1fr)',
-    );
-  });
-
-  // The maker's tag on the boards stays loud capitals; on the card it is a
-  // small tag in the card's own ink.
-  it('sets a role beside the name quietly, in the card’s ink', () => {
-    const role = ruleOf(
-      community,
-      '.community__account-head .community__role',
-    ).declarations;
-    expect(role.get('text-transform')).toBe('none');
-    expect(role.get('border')).toBe('0');
-    expect(role.get('flex')).toBe('0 0 auto');
-    expect(value(community, '.community__role', 'text-transform')).toBe(
-      'uppercase',
     );
   });
 });

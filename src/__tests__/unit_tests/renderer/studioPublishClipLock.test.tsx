@@ -19,7 +19,6 @@ import {
   resetAccountStore,
   subscribeAccount,
 } from '../../../renderer/account/accountStore';
-import { resetRendererAddons } from '../../../renderer/addons';
 import StudioPublishDialog from '../../../renderer/studio/StudioPublishDialog';
 import StudioPublishVideo from '../../../renderer/studio/StudioPublishVideo';
 import type { IPublishDraft } from '../../../renderer/studio/useStudioPublish';
@@ -131,7 +130,6 @@ beforeEach(async () => {
 
 afterEach(() => {
   resetAccountStore();
-  resetRendererAddons();
 });
 
 describe("the publish dialog's clip", () => {

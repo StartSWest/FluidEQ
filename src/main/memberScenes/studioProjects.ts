@@ -250,30 +250,6 @@ export const withFolder = (
 };
 
 /**
- * The list with a member copy's new folder in it, marked and open. Always a
- * folder FluidEQ has just written (`openMemberCopy`), so never one already
- * listed: a folder that is would be the member's own, and is left alone.
- */
-export const withMemberCopy = (
-  list: IProjectList,
-  folder: string,
-  now: number,
-  member: IMemberCopyMark,
-): IProjectList => {
-  if (list.projects.some((project) => sameFolder(project.folder, folder))) {
-    return list;
-  }
-  const id = randomUUID();
-  const projects = byRecent({
-    projects: [
-      ...list.projects,
-      { id, folder, openedAt: now, member, origin: 'opened' },
-    ],
-  }).slice(0, MAX_STUDIO_PROJECTS);
-  return { ...list, projects, active: id };
-};
-
-/**
  * The list with every one of `folders` in it and the first of them open. A
  * folder already there is reopened rather than listed twice, and keeps its
  * mark. Each is dated a millisecond behind the one before it, so the list

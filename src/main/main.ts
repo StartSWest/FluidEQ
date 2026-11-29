@@ -969,7 +969,6 @@ const comeBack = createComeBackWatch({
     plusTermsNotice: members.plusTermsNoticeIpc,
     engineCount: members.engineCount,
     sceneAnnouncements: members.sceneAnnouncementsIpc,
-    addons: members.addons,
   }),
   getActiveAutoUpdater: updates.getActiveAutoUpdater,
   applyUpdateIfUnattended: updates.applyUpdateIfUnattended,

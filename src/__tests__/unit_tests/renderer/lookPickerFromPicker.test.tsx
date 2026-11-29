@@ -2,15 +2,13 @@
 
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { registerRendererAddon, resetRendererAddons } from 'renderer/addons';
 import LookPicker from 'renderer/graph/LookPicker';
 import type { IPlusRow } from 'renderer/graph/lookPickerRows';
 
 /**
- * The picker itself around the From tabs (Ivan, 2026-11-25): the account
- * that publishes FluidEQ's scenes has them under Yours, and a family of
- * styles hands back every maker, so the rail's numbers are what the next
- * place shows.
+ * The picker itself around the From tabs (Ivan, 2026-11-25): Yours is the
+ * member's own scenes, and a family of styles hands back every maker, so the
+ * rail's numbers are what the next place shows.
  */
 
 const scene = (
@@ -46,10 +44,6 @@ jest.mock('renderer/plus/galleryStore', () => ({
 
 const PICKER = 'Styles and scenes';
 
-afterEach(() => {
-  resetRendererAddons();
-});
-
 const openPicker = () => {
   render(<LookPicker value="analyzer" disabled={false} onChoose={jest.fn()} />);
   fireEvent.click(screen.getByRole('button', { name: PICKER }));
@@ -74,22 +68,10 @@ const place = (title: string) => {
 const countIn = (element: HTMLElement, selector: string) =>
   Number(element.querySelector(selector)?.textContent ?? NaN);
 
-it('counts FluidEQ’s scenes under Yours for the account that publishes them', () => {
-  registerRendererAddon({
-    name: 'publisher',
-    capabilities: {
-      subscribe: () => () => undefined,
-      get: () => ({ ownsOfficialScenes: true }),
-    },
-  });
-  openPicker();
-  expect(countIn(fromTab(/^Yours/), '.look-picker__from-count')).toBe(3);
-  expect(countIn(fromTab(/^FluidEQ/), '.look-picker__from-count')).toBe(2);
-});
-
-it('keeps Yours to the member’s own scenes for everybody else', () => {
+it('keeps Yours to the member’s own scenes, and FluidEQ to its own', () => {
   openPicker();
   expect(countIn(fromTab(/^Yours/), '.look-picker__from-count')).toBe(1);
+  expect(countIn(fromTab(/^FluidEQ/), '.look-picker__from-count')).toBe(2);
 });
 
 it('hands every maker back on a family of styles, so the next place shows what the rail said', () => {
