@@ -52,7 +52,7 @@ const tour26 = {
   'tour.v26.eq.point2':
     'Les vôtres, où Nouveau préréglage en crée un : une courbe façonnée sur le graphique et un rack pour la page DSP.',
   'tour.v26.eq.point3':
-    'Chaque carte de préréglage dessine sa courbe, et son étoile la garde parmi vos favoris.',
+    'Chaque carte de préréglage dessine sa courbe et porte son étoile ; Partager envoie les vôtres en lien, à la communauté ou en fichier.',
   'tour.v26.eq.open': 'Ouvrir l’Égaliseur',
 
   'tour.v26.dynamics.name': 'Dynamique',

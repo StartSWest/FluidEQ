@@ -58,7 +58,7 @@ const tour26 = {
   'tour.v26.eq.point2':
     'Yours, where New preset makes one: a curve shaped on the graph and a rack for the DSP page.',
   'tour.v26.eq.point3':
-    'Every preset card draws its curve, and its star keeps it with your favourites.',
+    'Every preset card draws its curve and has its star; Share sends yours as a link, to the community or as a file.',
   'tour.v26.eq.open': 'Open the EQ',
 
   'tour.v26.dynamics.name': 'Dynamics',

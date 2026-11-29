@@ -78,6 +78,11 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   graph for the EQ and a rack for the DSP page, kept with your presets to
   edit, rename or duplicate. Every preset card has a menu, on its button or
   a right-click, and on FluidEQ's own presets it offers **Edit a copy**.
+- **Share a preset of yours.** Its card's Share button posts it to the
+  community on the Forum, **Copy share link** makes a short link that opens
+  it on fluideq.com and in FluidEQ, and **Export…** writes it for any forum,
+  as a file or as an Equalizer APO curve. **Import** takes a pasted post, a
+  link or a file, and a link you open asks before anything plays or saves.
 - **The playing preset on the title bar.** The wave at the top names the
   preset that is playing; press it to switch to another, None or a
   favourite, search every preset by name or by what it does, and star the

@@ -52,7 +52,7 @@ const tour26 = {
   'tour.v26.eq.point2':
     'Seus, onde Novo preset cria um: uma curva moldada no gráfico e um rack para a página DSP.',
   'tour.v26.eq.point3':
-    'Cada cartão de preset desenha sua curva, e a estrela o guarda nos seus favoritos.',
+    'Cada cartão de preset desenha sua curva e tem sua estrela; Compartilhar envia os seus como link, para a comunidade ou como arquivo.',
   'tour.v26.eq.open': 'Abrir EQ',
 
   'tour.v26.dynamics.name': 'Dinâmica',

@@ -52,7 +52,7 @@ const tour26 = {
   'tour.v26.eq.point2':
     'Eigene, wo Neues Preset eines erstellt: eine im Diagramm geformte Kurve und ein Rack für die DSP-Seite.',
   'tour.v26.eq.point3':
-    'Jede Preset-Karte zeichnet ihre Kurve, und ihr Stern legt sie zu Ihren Favoriten.',
+    'Jede Preset-Karte zeichnet ihre Kurve und hat ihren Stern; Teilen schickt Ihre eigenen als Link, an die Community oder als Datei.',
   'tour.v26.eq.open': 'EQ öffnen',
 
   'tour.v26.dynamics.name': 'Dynamik',
