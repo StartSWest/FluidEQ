@@ -30,7 +30,7 @@ const termsNotice = {
   'termsNotice.change.14':
     'Neue Konten erhalten zum Start jetzt einen kostenlosen Credit statt drei.',
   'termsNotice.change.15':
-    'Plus ist jetzt ein Abonnement, monatlich oder jährlich, das jede Szene aus „Szenen“ in FluidEQ und FluidWallpapers abspielt, solange es läuft. Endet es, laufen die Szenen, die Sie nur über Plus hatten, nicht mehr, und ihre Downloads werden gelöscht; mit Credits geholte Szenen gehören Ihnen für immer.',
+    'Plus ist jetzt ein Abonnement, monatlich oder jährlich, das jede Szene aus „Szenen“ in FluidEQ und FluidWallpapers abspielt, solange es läuft. Endet es, laufen die Szenen, die Sie nur über Plus hatten, nicht mehr, und ihre Downloads werden gelöscht; mit Credits geholte Szenen gehören Ihnen für immer. Ein Preset, das Sie als Link teilen, wird im Dienst von FluidEQ gespeichert, damit sich der Link öffnet, und die Szenen-Downloads jedes Kontos werden pro Tag gezählt, um ein Kontingent einzuhalten.',
 } as const;
 
 export default termsNotice;

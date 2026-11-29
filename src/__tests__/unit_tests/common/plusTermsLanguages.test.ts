@@ -295,9 +295,14 @@ describe('terms revision 15: Plus is the scene subscription', () => {
    * in English is about scenes, prices, payments or the account.
    */
   it('cover scenes only, never sound', () => {
+    // "the presets you share(d) as links" is a free feature of every account
+    // that the intro and the deletion list name beside Plus (2.6, terms 15
+    // amended 2026-11-29); naming it there sells nothing with Plus.
     const sellsSound = (text: string) =>
       /\bPlus\b/.test(text) &&
-      /\b(?:presets?|dials?|Room|EQ|equali[sz]er|rack|sound)\b/.test(text);
+      /\b(?:presets?|dials?|Room|EQ|equali[sz]er|rack|sound)\b/.test(
+        text.replace(/\bthe presets you shared? as links\b/g, ''),
+      );
     const sound = Object.entries(enTerms).filter(([, text]) =>
       sellsSound(text),
     );
@@ -305,6 +310,9 @@ describe('terms revision 15: Plus is the scene subscription', () => {
     // The positive controls: a sentence that names both is found, and the
     // sentence about the free equaliser, which names no Plus, is not.
     expect(sellsSound('Plus unlocks every preset')).toBe(true);
+    expect(
+      sellsSound('Plus, and the presets you share as links, unlock every EQ'),
+    ).toBe(true);
     expect(sellsSound(enTerms['terms.short.free.title'])).toBe(false);
   });
 

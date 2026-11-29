@@ -40,7 +40,7 @@ const termsNotice = {
   'termsNotice.change.14':
     'New accounts now get one free credit to start, instead of three.',
   'termsNotice.change.15':
-    'Plus is now a subscription, monthly or yearly, that plays every scene in Scenes, in FluidEQ and FluidWallpapers, while it lasts. When it ends, the scenes you had only through Plus stop playing and their downloads are deleted; scenes you got with credits stay yours for good.',
+    'Plus is now a subscription, monthly or yearly, that plays every scene in Scenes, in FluidEQ and FluidWallpapers, while it lasts. When it ends, the scenes you had only through Plus stop playing and their downloads are deleted; scenes you got with credits stay yours for good. A preset you share as a link is kept on FluidEQ’s service so the link opens, and each account’s scene downloads are counted per day to hold an allowance.',
 } as const;
 
 export default termsNotice;

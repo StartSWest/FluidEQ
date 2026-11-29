@@ -3,22 +3,22 @@ const terms = {
   'terms.title': 'Condizioni e privacy',
   'terms.meta': 'Versione {version} · In vigore dal {date}',
   'terms.intro':
-    'Queste condizioni riguardano il tuo account FluidEQ: i crediti e le scene che ottieni con essi, l’abbonamento Plus, Scene, lo Studio e le scene che condividi. Elencano tutto ciò che l’app invia al servizio di FluidEQ, quando lo invia e chi può vederlo, e, verso la fine, ogni altro luogo a cui FluidEQ si collega.',
+    'Queste condizioni riguardano il tuo account FluidEQ: i crediti e le scene che ottieni con essi, l’abbonamento Plus, Scene, i preset che condividi con un link, lo Studio in FluidWallpapers e le scene che condividi. Elencano tutto ciò che l’app invia al servizio di FluidEQ, quando lo invia e chi può vederlo, e, verso la fine, ogni altro luogo a cui FluidEQ si collega.',
   'terms.introPayouts':
-    'Queste condizioni riguardano il tuo account FluidEQ: i crediti e le scene che ottieni con essi, l’abbonamento Plus, Scene, lo Studio, e le scene che condividi e i pagamenti per esse. Elencano tutto ciò che l’app invia al servizio di FluidEQ, quando lo invia e chi può vederlo, e, verso la fine, ogni altro luogo a cui FluidEQ si collega.',
+    'Queste condizioni riguardano il tuo account FluidEQ: i crediti e le scene che ottieni con essi, l’abbonamento Plus, Scene, i preset che condividi con un link, lo Studio in FluidWallpapers, e le scene che condividi e i pagamenti per esse. Elencano tutto ciò che l’app invia al servizio di FluidEQ, quando lo invia e chi può vederlo, e, verso la fine, ogni altro luogo a cui FluidEQ si collega.',
   'terms.link': 'Condizioni e privacy',
 
   'terms.short.title': 'La versione breve',
   'terms.short.free.title':
     'L’equalizzatore, il rack e i player restano gratuiti',
   'terms.short.free.body':
-    'FluidEQ continua a funzionare offline e senza account, come sempre. Anche lo Studio e la pubblicazione sono gratuiti.',
+    'FluidEQ continua a funzionare offline e senza account, come sempre. Anche lo Studio, in FluidWallpapers, e la pubblicazione sono gratuiti.',
   'terms.short.choice.title': 'Scegli tu cosa condividere',
   'terms.short.choice.body':
-    'Nulla di ciò che crei lascia il tuo computer se non lo esporti o lo pubblichi.',
+    'Nulla di ciò che crei lascia il tuo computer se non lo condividi, lo esporti o lo pubblichi.',
   'terms.short.music.title': 'Mai la tua musica',
   'terms.short.music.body':
-    'Il servizio di FluidEQ non riceve mai il tuo audio, i titoli dei tuoi brani né il tuo EQ.',
+    'Il servizio di FluidEQ non riceve mai il tuo audio né i titoli dei tuoi brani. Riceve il tuo EQ solo come preset che scegli di condividere con un link.',
 
   'terms.subscription.title': 'Plus',
   'terms.subscription.p1':
@@ -84,7 +84,13 @@ const terms = {
   'terms.sent.looks.when':
     'All’avvio dell’app, quando torni al computer e quando apri l’elenco degli aspetti, per scaricare le nuove versioni e sapere quali scene condivise sono state rimosse',
   'terms.sent.looks.who':
-    'Non viene conservato nulla. Ogni aspetto è firmato, e il tuo computer controlla la firma prima di riprodurlo.',
+    'Non viene conservato nulla oltre al conteggio giornaliero dei download. Ogni aspetto è firmato, e il tuo computer controlla la firma prima di riprodurlo.',
+  'terms.sent.downloads.what':
+    'Il tuo token di accesso e quale scena, immagine o clip scaricare',
+  'terms.sent.downloads.when':
+    'Quando FluidEQ scarica una scena che riproduci, o l’immagine o la clip di una scena in Scene. Un file già sul tuo computer non viene mai scaricato di nuovo',
+  'terms.sent.downloads.who':
+    'I file arrivano da Cloudflare, tramite link validi due minuti. Per rispettare un limite giornaliero, il servizio di FluidEQ conta quanti file e byte scarica ogni account ogni giorno e conserva il conteggio 90 giorni; un giorno in cui un account usa metà del suo limite o più viene annotato con l’ora e le scene richieste. Solo il creatore li vede.',
   'terms.sent.catalogue.what': 'Nulla su di te',
   'terms.sent.catalogue.when':
     'All’avvio di FluidEQ, al massimo ogni poche ore, per mostrare quali scene di FluidEQ esistono, con o senza account',
@@ -93,10 +99,11 @@ const terms = {
   'terms.sent.profile.what': 'Il nickname e il nome visualizzato che scegli',
   'terms.sent.profile.when': 'Quando li scegli o li cambi nel pannello Account',
   'terms.sent.profile.who':
-    'Ogni account che ha effettuato l’accesso: sulle scene che pubblichi e sulla tua pagina di autore in Scene, dove si possono cercare. I nomi che si spacciano per FluidEQ o per il suo staff vengono rifiutati.',
+    'Ogni account che ha effettuato l’accesso: sulle scene che pubblichi e sulla tua pagina di autore in Scene, dove si possono cercare. I nomi che si spacciano per FluidEQ o per il suo staff vengono rifiutati. Il tuo nome visualizzato compare anche sui preset che condividi con un link, per chiunque abbia il link.',
   'terms.sent.sceneExport.what':
     'Una scena che esporti: il suo codice, le impostazioni, le immagini, i modelli 3D e gli elementi d’ambiente',
-  'terms.sent.sceneExport.when': 'Quando premi Esporta nello Studio',
+  'terms.sent.sceneExport.when':
+    'Quando premi Esporta nello Studio, in FluidWallpapers',
   'terms.sent.sceneExport.who':
     'Il servizio controlla la scena, rimuove i commenti dal suo codice e la firma, aggiungendo al file il tuo nome visualizzato e il tuo id account. Conserva un registro di quale scena e versione hai esportato, quando, e un’impronta del file. Chi riceve il file vede il tuo nome visualizzato e il tuo id account; la scena si riproduce per quella persona quando le appartiene.',
   'terms.sent.sceneLike.what':
@@ -119,7 +126,8 @@ const terms = {
     'Si conservano solo totali giornalieri: un numero per motore al giorno. Niente li collega a te, al tuo account o al tuo computer, e il creatore di FluidEQ vede solo quanti.',
   'terms.sent.scenePublish.what':
     'Una scena che pubblichi, come per un’esportazione, con un’immagine di copertina, fino a due categorie e una nota sulle novità, se ne scrivi una',
-  'terms.sent.scenePublish.when': 'Quando premi Pubblica nello Studio',
+  'terms.sent.scenePublish.when':
+    'Quando premi Pubblica nello Studio, in FluidWallpapers',
   'terms.sent.scenePublish.who':
     'Una volta approvata dal creatore di FluidEQ, in Scene, finché non la ritiri, chiunque abbia effettuato l’accesso a FluidEQ vede la sua immagine, il nome, le categorie, le note di versione, i mi piace e le aggiunte, con il tuo nome visualizzato, il tuo nickname e la tua pagina da creatore, e può guardarla per {tasteSeconds} secondi. I membri che l’hanno ottenuta con un credito la riproducono e la aggiungono, e i membri Plus la riproducono finché hanno Plus. Il creatore di FluidEQ conserva la scena e il registro della pubblicazione, come per un’esportazione.',
   'terms.sent.gallery.what':
@@ -128,6 +136,18 @@ const terms = {
     'Quando esplori Scene o premi Aggiungi o Segnala, e quando l’app cerca nuove versioni delle scene che hai aggiunto chiedendo le scene dei loro autori',
   'terms.sent.gallery.who':
     'Le ricerche e ciò che apri non vengono conservati. Un’aggiunta viene conservata con il tuo account; i membri vedono quanti hanno aggiunto una scena, mai chi. Una segnalazione viene conservata con il tuo account e con un’impronta della scena com’era; il creatore di FluidEQ vede quante segnalazioni ha una scena e perché, mai chi le ha inviate.',
+  'terms.sent.presetLink.what':
+    'Un tuo preset che condividi con un link: il suo nome e le sue impostazioni, la curva e il rack che suona',
+  'terms.sent.presetLink.when':
+    'Quando scegli Copia link di condivisione sulla scheda del preset',
+  'terms.sent.presetLink.who':
+    'Chiunque abbia il link, su fluideq.com e in FluidEQ: vede il nome del preset, le sue impostazioni e il tuo nome visualizzato, mai la tua email o l’id del tuo account. Il link funziona finché non viene rimosso o il tuo account non viene eliminato.',
+  'terms.sent.presetOpen.what':
+    'Le otto lettere e cifre di un link di preset che apri',
+  'terms.sent.presetOpen.when':
+    'Quando apri un link di preset in FluidEQ, per recuperare quel preset; non viene aggiunto nulla finché non dici di sì',
+  'terms.sent.presetOpen.who':
+    'Non viene conservato nulla. Per aprire un link non serve un account.',
   'terms.sent.forum.what':
     'Nel Forum: il tuo accesso GitHub, e poi ciò che leggi, cerchi, visualizzi in anteprima, pubblichi, modifichi o a cui reagisci',
   'terms.sent.forum.when':
@@ -138,11 +158,12 @@ const terms = {
   'terms.never.title': 'Cosa non riceve mai il servizio di FluidEQ',
   'terms.never.p1':
     'Il tuo audio, e tutto ciò che riguarda cosa ascolti: titoli, artisti, file, cartelle e playlist.',
-  'terms.never.p2': 'Le tue impostazioni EQ, i preset e i profili.',
+  'terms.never.p2':
+    'Le tue impostazioni EQ, i preset e i profili, a meno che tu non condivida un preset con un link.',
   'terms.never.p3':
     'I tuoi dispositivi audio, i monitor e le luci RGB, i loro nomi, e le altre app del tuo computer.',
   'terms.never.p4':
-    'I tuoi progetti dello Studio, le loro foto, i loro modelli 3D e le tue note, a meno che tu non esporti o pubblichi una scena. Il prompt che copi per il tuo assistente IA va solo dove lo incolli.',
+    'I tuoi progetti dello Studio, le loro foto, i loro modelli 3D e le tue note, a meno che tu non esporti o pubblichi una scena. Il prompt che copi per il tuo assistente IA, e il testo che il Karaoke Maker copia per uno, vanno solo dove li incolli.',
   'terms.never.p5':
     'Ciò che FluidEQ ricorda sul tuo computer per funzionare: i tuoi sfondi del desktop e l’illuminazione, la tua Libreria (le cartelle che hai aggiunto, ciò che ha letto dai file al loro interno e le copertine), le versioni delle scene che hai visto, e ogni scena che ha fatto ripristinare il tuo driver grafico.',
 
@@ -153,11 +174,11 @@ const terms = {
   'terms.protect.p3':
     'Scene mostra nickname e nomi visualizzati, mai indirizzi email. Gli id degli account non vengono mai mostrati, ma si trovano nei file delle scene e in ciò che Scene invia all’app.',
   'terms.protect.p4':
-    'Il creatore gestisce il servizio e può vedere ciò che conserva, per tenerlo in funzione, collegare i pagamenti e moderare ciò che i membri pubblicano. Nulla viene venduto o usato per pubblicità, e non c’è tracciamento. L’unico conteggio è quanti computer hanno usato ciascun motore audio ogni giorno, conservato solo come totali anonimi (vedi Cosa invia l’app, e quando).',
+    'Il creatore gestisce il servizio e può vedere ciò che conserva, per tenerlo in funzione, collegare i pagamenti e moderare ciò che i membri pubblicano e condividono. Nulla viene venduto o usato per pubblicità, e non c’è tracciamento. Gli unici conteggi sono quanti computer hanno usato ciascun motore audio ogni giorno, conservato solo come totali anonimi, e quanti file di scene scarica ogni account ogni giorno, conservato per rispettarne il limite (vedi Cosa invia l’app, e quando).',
   'terms.protect.p5':
-    'Il servizio funziona su Supabase (accesso, database e file) e invia email tramite Resend; i crediti e Plus si pagano tramite Stripe, e il Forum passa da GitHub. Ognuno riceve solo ciò che serve alla sua parte.',
+    'Il servizio funziona su Supabase (accesso, database e file), serve i file delle scene da Cloudflare e invia email tramite Resend; i crediti e Plus si pagano tramite Stripe, e il Forum passa da GitHub. Le email che scrivi a {contact} arrivano tramite Cloudflare e si leggono in Gmail, il servizio di posta di Google, e le risposte partono tramite Resend. Ognuno riceve solo ciò che serve alla sua parte.',
   'terms.protect.p5Payouts':
-    'Il servizio funziona su Supabase (accesso, database e file) e invia email tramite Resend; i crediti e Plus si pagano tramite Stripe, che paga anche i creatori, e il Forum passa da GitHub. Ognuno riceve solo ciò che serve alla sua parte.',
+    'Il servizio funziona su Supabase (accesso, database e file), serve i file delle scene da Cloudflare e invia email tramite Resend; i crediti e Plus si pagano tramite Stripe, che paga anche i creatori, e il Forum passa da GitHub. Le email che scrivi a {contact} arrivano tramite Cloudflare e si leggono in Gmail, il servizio di posta di Google, e le risposte partono tramite Resend. Ognuno riceve solo ciò che serve alla sua parte.',
   'terms.protect.p6':
     'FluidEQ non conserva indirizzi IP. Supabase registra l’indirizzo di ogni richiesta in log di breve durata, e conserva l’indirizzo e i dettagli dell’app di ogni computer connesso insieme alla sessione di quel computer e nel registro di sicurezza degli accessi di Supabase stesso, per mantenere l’accesso funzionante e sicuro.',
   'terms.protect.p7':
@@ -165,11 +186,11 @@ const terms = {
 
   'terms.rules.title': 'Regole per ciò che pubblichi',
   'terms.rules.p1':
-    'Sii gentile. Niente molestie, odio, minacce, spam, contenuti illegali o dati personali di chiunque — in una scena, nel suo nome, nella sua immagine o nella sua nota. Chiunque abbia effettuato l’accesso può vedere ciò che pubblichi, quindi condividi solo ciò che ti va di far vedere.',
+    'Sii gentile. Niente molestie, odio, minacce, spam, contenuti illegali o dati personali di chiunque — in una scena, nel suo nome, nella sua immagine o nella sua nota, o nel nome di un preset che condividi. Chiunque abbia effettuato l’accesso può vedere ciò che pubblichi, e chiunque abbia un link vede un preset che condividi, quindi condividi solo ciò che ti va di far vedere.',
   'terms.rules.p2':
     'Prendi pure idee dalle scene di FluidEQ, ma crea le tue: una scena che è in gran parte una copia di una di esse viene rifiutata quando la esporti o la pubblichi.',
   'terms.rules.p3':
-    'Puoi ritirare le tue scene in qualsiasi momento. Chiunque abbia effettuato l’accesso può segnalare una scena pubblicata. Il creatore di FluidEQ può rimuovere una scena, il che ne impedisce l’apertura ovunque e la segna come rimossa nelle tue scene. Quando rifiuta una scena inviata in revisione, o rimuove o elimina una scena pubblicata, può anche impedire che quella scena, o tutte le tue, vengano esportate, pubblicate o inviate in revisione per un periodo che sceglie lui; l’app ti dice per quanto. Un account bloccato prima di questa versione delle condizioni resta bloccato: le sue scene sono nascoste, e non può pubblicare, mettere mi piace né segnalare.',
+    'Puoi ritirare le tue scene in qualsiasi momento. Chiunque abbia effettuato l’accesso può segnalare una scena pubblicata. Il creatore di FluidEQ può rimuovere una scena, il che ne impedisce l’apertura ovunque e la segna come rimossa nelle tue scene. Quando rifiuta una scena inviata in revisione, o rimuove o elimina una scena pubblicata, può anche impedire che quella scena, o tutte le tue, vengano esportate, pubblicate o inviate in revisione per un periodo che sceglie lui; l’app ti dice per quanto. Un account bloccato prima di questa versione delle condizioni resta bloccato: le sue scene sono nascoste, e non può pubblicare, mettere mi piace né segnalare. Il creatore di FluidEQ può anche rimuovere un link di preset condiviso, che smette di aprirsi per tutti e resta rimosso.',
   'terms.rules.p4':
     'Per mantenere il servizio funzionante per tutti, un account può esportare o pubblicare fino a {sharesPerHour} scene all’ora, tentativi rifiutati compresi, e tenere pubblicate fino a {maxPublished} scene. Una scena che pubblichi, e ogni sua nuova versione, aspetta che il creatore di FluidEQ la legga prima che chiunque altro la veda. Una scena compare in Scene con il tuo nome visualizzato e il tuo @nickname, quindi un account ha bisogno di entrambi per pubblicare.',
   'terms.rules.p5':
@@ -183,9 +204,13 @@ const terms = {
   'terms.keep.p3':
     'Plus: il piano, lo stato e il periodo, se si rinnova, e gli id di Stripe per te come cliente e per il tuo abbonamento Plus sono conservati per darti l’accesso, insieme alle scene dei membri che hai impostato o aggiunto per la prima volta mentre avevi Plus, per contarle ciascuna una sola volta per chi l’ha fatta. Tutto viene cancellato con il tuo account, ed eliminare il tuo account termina prima Plus, così non viene addebitato altro. Il registro di ogni evento di Stripe conserva solo l’id di Stripe e l’ora.',
   'terms.keep.p4':
-    'Il tuo account: chiedi di eliminarlo e sparisce entro {deletionDays} giorni, insieme al tuo profilo, ai tuoi crediti, alle scene che possiedi, al tuo abbonamento Plus, alle accettazioni, ai mi piace, alle aggiunte, alle segnalazioni e alle scene che hai pubblicato con i loro file. I crediti rimasti su un account eliminato spariscono con esso.',
+    'Il tuo account: chiedi di eliminarlo e sparisce entro {deletionDays} giorni, insieme al tuo profilo, ai tuoi crediti, alle scene che possiedi, al tuo abbonamento Plus, alle accettazioni, ai mi piace, alle aggiunte, alle segnalazioni, ai preset che hai condiviso con un link e alle scene che hai pubblicato con i loro file. I crediti rimasti su un account eliminato spariscono con esso.',
   'terms.keep.p5':
     'Scene: ritirare una scena la rimuove da Scene insieme alla cronologia delle versioni; se altri membri l’hanno già ottenuta, FluidEQ conserva per loro il suo file e la sua immagine, leggibili solo da loro, finché il tuo account non viene eliminato. I mi piace, le aggiunte e le segnalazioni che ha ricevuto restano finché quegli account non vengono eliminati, e tornano a contare se la pubblichi di nuovo. Una scena bloccata per aver violato queste condizioni conserva un’impronta ricavata dall’id del tuo account e dall’id della scena, con il motivo e la data, così resta bloccata.',
+  'terms.keep.p10':
+    'Preset condivisi: ogni preset che hai condiviso con un link, con il suo nome, le sue impostazioni e quando l’hai condiviso, è conservato con il tuo account perché il link continui a funzionare, anche dopo che il link è stato rimosso. Un link smette di aprirsi quando il creatore di FluidEQ lo rimuove o finché il tuo account è sospeso; per farne rimuovere uno, scrivi a {contact}. Tutto viene eliminato con il tuo account.',
+  'terms.keep.p11':
+    'Download: il conteggio giornaliero dei file di scene e dei byte scaricati dal tuo account, e l’annotazione di un giorno in cui ha usato metà del suo limite o più, sono conservati 90 giorni ed eliminati con il tuo account.',
   'terms.keep.p6':
     'Sul tuo computer: le scene di FluidEQ e le scene che hai aggiunto, cifrate; i tuoi crediti, le scene che possiedi e lo stato del tuo Plus, cifrati; le scene scaricate con Plus, cifrate, finché non termina; le immagini della galleria, fino a 128 MB; e l’elenco delle scene bloccate. Restano finché non li rimuovi o non disinstalli FluidEQ.',
 
@@ -193,7 +218,7 @@ const terms = {
   'terms.looks.p1':
     'Le scene di FluidEQ sono opera del creatore stesso, concesse in licenza per il tuo uso personale finché hai Plus, o per sempre quando una è tua — ottenuta con un credito o resa gratuita. Per favore non copiarle, condividerle o rivenderle.',
   'terms.looks.p2':
-    'Se possiedi una delle scene di FluidEQ, puoi aprirla nello Studio per guardarci dentro e prendere spunti. Una copia aperta così non può essere aggiunta ai tuoi aspetti, esportata o pubblicata.',
+    'Se possiedi una delle scene di FluidEQ, puoi aprirla nello Studio, in FluidWallpapers, per guardarci dentro e prendere spunti. Una copia aperta così non può essere aggiunta ai tuoi aspetti, esportata o pubblicata.',
   'terms.looks.p3':
     'FluidEQ resta software libero sotto licenza GPL. Nulla di tutto questo cambia un diritto che la GPL ti dà.',
 
@@ -229,7 +254,7 @@ const terms = {
   'terms.elsewhere.p3':
     'Modelli che usi: il Creatore di karaoke scarica da Hugging Face i suoi modelli per il parlato, la voce e la melodia, e la riduzione del rumore per la voce scarica il suo modello da GitHub. Il tuo audio viene elaborato sul tuo computer.',
   'terms.elsewhere.p9':
-    'Il tuo assistente IA: solo mentre «Lascia che la tua IA veda la scena» è attivo nello Studio (copiare il prompt per la tua IA lo attiva, a meno che tu non l’abbia disattivato), uno strumento di IA su questo computer che ha la tua chiave può chiedere a FluidEQ immagini delle tue scene dello Studio, con i motivi di FluidEQ quando una non può essere riprodotta, e numeri che descrivono come si muove la musica che ascolti: mai il suono in sé e mai di quale brano si tratta. Ciò che quello strumento ne fa è regolato dalle sue condizioni.',
+    'Il tuo assistente IA: solo mentre «Lascia che la tua IA veda la scena» è attivo nello Studio, in FluidWallpapers (copiare il prompt per la tua IA lo attiva, a meno che tu non l’abbia disattivato), uno strumento di IA su questo computer che ha la tua chiave può chiedere a FluidWallpapers immagini delle tue scene dello Studio, con i suoi motivi quando una non può essere riprodotta, e numeri che descrivono come si muove la musica che ascolti: mai il suono in sé e mai di quale brano si tratta. Ciò che quello strumento ne fa è regolato dalle sue condizioni.',
   'terms.elsewhere.p4':
     'Condividi audio: l’audio, ciò che è in riproduzione e il nome di questo computer vanno, cifrati, solo al computer che abbini sulla tua rete locale. Il nome di questo computer viene anche annunciato su quella rete, così l’altro computer può trovarlo.',
   'terms.elsewhere.p5':
@@ -239,9 +264,9 @@ const terms = {
   'terms.elsewhere.p7':
     'Illuminazione e sfondi del desktop: l’illuminazione comunica solo con Razer Chroma e Windows su questo computer, e gli sfondi del desktop non vanno mai online.',
   'terms.elsewhere.p8':
-    'Il tuo browser: il pagamento dei crediti e di Plus su Stripe, la pagina di Stripe per gestire il tuo Plus e la pagina a cui riporta, i link di supporto e l’accesso con GitHub del Forum si aprono lì, secondo le condizioni di quei siti.',
+    'Il tuo browser: il pagamento dei crediti e di Plus su Stripe, la pagina di Stripe per gestire il tuo Plus e la pagina a cui riporta, i link di supporto, l’accesso con GitHub del Forum e una ricerca di testi o sottotitoli, che apre LRCLIB, Genius, Musixmatch o un sito di sottotitoli solo con l’artista e il titolo del brano o il titolo del video, si aprono lì, secondo le condizioni di quei siti.',
   'terms.elsewhere.p8Payouts':
-    'Il tuo browser: il pagamento dei crediti e di Plus su Stripe, la pagina di Stripe per gestire il tuo Plus e la pagina a cui riporta, la registrazione e la dashboard di Stripe per i pagamenti ai creatori, i link di supporto e l’accesso con GitHub del Forum si aprono lì, secondo le condizioni di quei siti.',
+    'Il tuo browser: il pagamento dei crediti e di Plus su Stripe, la pagina di Stripe per gestire il tuo Plus e la pagina a cui riporta, la registrazione e la dashboard di Stripe per i pagamenti ai creatori, i link di supporto, l’accesso con GitHub del Forum e una ricerca di testi o sottotitoli, che apre LRCLIB, Genius, Musixmatch o un sito di sottotitoli solo con l’artista e il titolo del brano o il titolo del video, si aprono lì, secondo le condizioni di quei siti.',
 
   'terms.changes.title': 'Modifiche, e le clausole in piccolo',
   'terms.changes.p1':

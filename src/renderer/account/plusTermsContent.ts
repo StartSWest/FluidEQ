@@ -154,6 +154,17 @@ const sentRows = (payoutsOpen: boolean): readonly ITermsSentRow[] => [
     who: 'terms.sent.looks.who',
   },
   {
+    // Since premium 0117 every scene file, picture and clip comes from R2
+    // through a link the scene-media function signs for two minutes, and
+    // each account's links are counted per UTC day for its allowance
+    // (scene_media_days, kept 90 days; scene_media_marks past half of it).
+    id: 'scene-downloads',
+    glyph: 'download',
+    what: 'terms.sent.downloads.what',
+    when: 'terms.sent.downloads.when',
+    who: 'terms.sent.downloads.who',
+  },
+  {
     id: 'catalogue',
     glyph: 'lock',
     what: 'terms.sent.catalogue.what',
@@ -210,6 +221,25 @@ const sentRows = (payoutsOpen: boolean): readonly ITermsSentRow[] => [
     what: 'terms.sent.gallery.what',
     when: 'terms.sent.gallery.when',
     who: 'terms.sent.gallery.who',
+  },
+  {
+    // Copy share link (premium 0116, share_preset): the preset's name and its
+    // share code are kept under an eight-character id, with the author's id;
+    // shared_preset answers the name, the code and the author's display name
+    // to anyone, never the author's id.
+    id: 'preset-link',
+    glyph: 'link',
+    what: 'terms.sent.presetLink.what',
+    when: 'terms.sent.presetLink.when',
+    who: 'terms.sent.presetLink.who',
+  },
+  {
+    // Opening a link reads shared_preset with the public key alone.
+    id: 'preset-open',
+    glyph: 'eye',
+    what: 'terms.sent.presetOpen.what',
+    when: 'terms.sent.presetOpen.when',
+    who: 'terms.sent.presetOpen.who',
   },
   {
     // Not Plus, but not only GitHub either: reading and posting go to GitHub
@@ -341,7 +371,9 @@ const sections = (payoutsOpen: boolean): readonly ITermsSection[] => [
       'terms.keep.p3',
       'terms.keep.p4',
       'terms.keep.p5',
+      'terms.keep.p10',
       'terms.keep.p7',
+      'terms.keep.p11',
       // What payouts keep: said only while creators can be paid.
       ...(payoutsOpen ? ['terms.keep.p8' as const] : []),
       'terms.keep.p9',

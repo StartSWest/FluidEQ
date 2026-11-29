@@ -20,21 +20,21 @@ const terms = {
   'terms.title': 'Terms and privacy',
   'terms.meta': 'Version {version} · In effect since {date}',
   'terms.intro':
-    'These terms cover your FluidEQ account: credits and the scenes you get with them, the Plus subscription, Scenes, the Studio, and the scenes you share. They list everything the app sends to FluidEQ’s service, when it goes and who can see it, and, near the end, every other place FluidEQ connects to.',
+    'These terms cover your FluidEQ account: credits and the scenes you get with them, the Plus subscription, Scenes, the presets you share as links, the Studio in FluidWallpapers, and the scenes you share. They list everything the app sends to FluidEQ’s service, when it goes and who can see it, and, near the end, every other place FluidEQ connects to.',
   'terms.introPayouts':
-    'These terms cover your FluidEQ account: credits and the scenes you get with them, the Plus subscription, Scenes, the Studio, and the scenes you share and getting paid for them. They list everything the app sends to FluidEQ’s service, when it goes and who can see it, and, near the end, every other place FluidEQ connects to.',
+    'These terms cover your FluidEQ account: credits and the scenes you get with them, the Plus subscription, Scenes, the presets you share as links, the Studio in FluidWallpapers, and the scenes you share and getting paid for them. They list everything the app sends to FluidEQ’s service, when it goes and who can see it, and, near the end, every other place FluidEQ connects to.',
   'terms.link': 'Terms and privacy',
 
   'terms.short.title': 'The short version',
   'terms.short.free.title': 'The equaliser, the rack and the players stay free',
   'terms.short.free.body':
-    'FluidEQ keeps working offline and without an account, as it always has. The Studio and publishing are free too.',
+    'FluidEQ keeps working offline and without an account, as it always has. The Studio, in FluidWallpapers, and publishing are free too.',
   'terms.short.choice.title': 'You choose what is shared',
   'terms.short.choice.body':
-    'Nothing you make leaves your computer unless you export or publish it.',
+    'Nothing you make leaves your computer unless you share, export or publish it.',
   'terms.short.music.title': 'Never your music',
   'terms.short.music.body':
-    'FluidEQ’s service never receives your audio, your track names or your EQ.',
+    'FluidEQ’s service never receives your audio or your track names. It receives your EQ only as a preset you choose to share as a link.',
 
   'terms.subscription.title': 'Plus',
   'terms.subscription.p1':
@@ -100,7 +100,13 @@ const terms = {
   'terms.sent.looks.when':
     'When the app starts, when you come back to the computer and when you open the list of looks, to fetch new versions and to learn which shared scenes were taken down',
   'terms.sent.looks.who':
-    'Nothing is kept. Every look is signed, and your computer checks the signature before playing it.',
+    'Nothing is kept beyond the daily download count. Every look is signed, and your computer checks the signature before playing it.',
+  'terms.sent.downloads.what':
+    'Your sign-in token and which scene, picture or clip to download',
+  'terms.sent.downloads.when':
+    'When FluidEQ downloads a scene you play, or a scene’s picture or clip in Scenes. A file already on your computer is never downloaded again',
+  'terms.sent.downloads.who':
+    'The files come from Cloudflare, through links that work for two minutes. To hold a daily allowance, FluidEQ’s service counts how many files and bytes each account downloads each day and keeps the count 90 days; a day on which an account uses half its allowance or more is noted with the time and the scenes it asked for. Only the maker sees them.',
   'terms.sent.catalogue.what': 'Nothing about you',
   'terms.sent.catalogue.when':
     'When FluidEQ starts, at most every few hours, to show which of FluidEQ’s scenes exist, with or without an account',
@@ -110,10 +116,11 @@ const terms = {
   'terms.sent.profile.when':
     'When you choose or change them in the Account panel',
   'terms.sent.profile.who':
-    'Every signed-in account: on the scenes you publish and on your maker page in Scenes, where they can be searched. Names that pose as FluidEQ or its staff are refused.',
+    'Every signed-in account: on the scenes you publish and on your maker page in Scenes, where they can be searched. Names that pose as FluidEQ or its staff are refused. Your display name also shows on the presets you share as links, to anyone with the link.',
   'terms.sent.sceneExport.what':
     'A scene you export: its code, settings, pictures, 3D models and ambient elements',
-  'terms.sent.sceneExport.when': 'When you press Export in the Studio',
+  'terms.sent.sceneExport.when':
+    'When you press Export in the Studio, in FluidWallpapers',
   'terms.sent.sceneExport.who':
     'The service checks the scene, removes the comments from its code and signs it, adding your display name and account id to the file. It keeps a record of which scene and version you exported, when, and a fingerprint of the file. Whoever you send the file to sees your display name and account id; the scene plays for them once they own it.',
   'terms.sent.sceneLike.what':
@@ -136,7 +143,8 @@ const terms = {
     'Only daily totals are kept: one number per engine per day. Nothing ties it to you, your account or your computer, and FluidEQ’s maker sees only how many.',
   'terms.sent.scenePublish.what':
     'A scene you publish, as for an export, with one cover picture, up to two categories and a note about what is new, if you write one',
-  'terms.sent.scenePublish.when': 'When you press Publish in the Studio',
+  'terms.sent.scenePublish.when':
+    'When you press Publish in the Studio, in FluidWallpapers',
   'terms.sent.scenePublish.who':
     'Once FluidEQ’s maker approves it, in Scenes, until you unpublish it, anyone signed in to FluidEQ sees its picture, name, categories, version notes, likes and adds, with your display name, handle and maker page, and can watch it for {tasteSeconds} seconds. Members who got it with a credit play it and add it, and Plus members play it while they have Plus. FluidEQ’s maker keeps the scene and the record that you published it, as for an export.',
   'terms.sent.gallery.what':
@@ -145,6 +153,18 @@ const terms = {
     'When you browse Scenes or press Add or Report, and when the app looks for new versions of the scenes you added by asking for their makers’ scenes',
   'terms.sent.gallery.who':
     'Searches and what you open are not kept. An add is kept with your account; members see how many added a scene, never who. A report is kept with your account and a fingerprint of the scene as it was; FluidEQ’s maker sees how many reports a scene has and why, never who sent them.',
+  'terms.sent.presetLink.what':
+    'A preset of yours you share as a link: its name and its settings, the curve and the rack it plays',
+  'terms.sent.presetLink.when':
+    'When you press Copy share link on the preset’s card',
+  'terms.sent.presetLink.who':
+    'Anyone with the link, on fluideq.com and in FluidEQ: they see the preset’s name, its settings and your display name, never your email or account id. The link keeps working until it is taken down or your account is deleted.',
+  'terms.sent.presetOpen.what':
+    'The eight letters and digits of a preset link you open',
+  'terms.sent.presetOpen.when':
+    'When you open a preset link in FluidEQ, to fetch that preset; nothing is added until you say so',
+  'terms.sent.presetOpen.who':
+    'Nothing is kept. Opening a link needs no account.',
   'terms.sent.forum.what':
     'In the Forum: your GitHub sign-in, and then what you read, search, preview, post, edit or react to',
   'terms.sent.forum.when':
@@ -155,11 +175,12 @@ const terms = {
   'terms.never.title': 'What FluidEQ’s service never receives',
   'terms.never.p1':
     'Your audio, and anything about what you play: track names, artists, files, folders and playlists.',
-  'terms.never.p2': 'Your EQ settings, presets and profiles.',
+  'terms.never.p2':
+    'Your EQ settings, presets and profiles, unless you share a preset as a link.',
   'terms.never.p3':
     'Your audio devices, monitors and RGB lights, their names, and the other apps on your computer.',
   'terms.never.p4':
-    'Your Studio projects, their photos, their 3D models and your notes, unless you export or publish a scene. The prompt you copy for your AI assistant goes only where you paste it.',
+    'Your Studio projects, their photos, their 3D models and your notes, unless you export or publish a scene. The prompt you copy for your AI assistant, and the lyrics the Karaoke Maker copies for one, go only where you paste them.',
   'terms.never.p5':
     'What FluidEQ remembers on your computer to work: your desktop backgrounds and lighting, your Library — the folders you added, what it read from the files in them, and their cover pictures — the scene versions you have seen, and any scene that made your graphics driver reset.',
 
@@ -170,11 +191,11 @@ const terms = {
   'terms.protect.p3':
     'Scenes shows handles and display names, never email addresses. Account ids are never shown, but they are inside scene files and in what Scenes sends to the app.',
   'terms.protect.p4':
-    'The maker runs the service and can see what it stores, to keep it working, to match payments and to moderate what members publish. Nothing is sold or used for advertising, and there is no tracking. The one count is how many computers ran each audio engine each day, kept only as anonymous totals (see What the app sends, and when).',
+    'The maker runs the service and can see what it stores, to keep it working, to match payments and to moderate what members publish and share. Nothing is sold or used for advertising, and there is no tracking. The only counts are how many computers ran each audio engine each day, kept only as anonymous totals, and how many scene files each account downloads each day, kept to hold its allowance (see What the app sends, and when).',
   'terms.protect.p5':
-    'The service runs on Supabase (sign-in, database and files) and sends email through Resend; credits and Plus are paid through Stripe, and the Forum goes through GitHub. Each receives only what its part needs.',
+    'The service runs on Supabase (sign-in, database and files), serves scene files from Cloudflare and sends email through Resend; credits and Plus are paid through Stripe, and the Forum goes through GitHub. Mail you write to {contact} arrives through Cloudflare and is read in Gmail, Google’s mail service, and replies go out through Resend. Each receives only what its part needs.',
   'terms.protect.p5Payouts':
-    'The service runs on Supabase (sign-in, database and files) and sends email through Resend; credits and Plus are paid through Stripe, which also pays creators, and the Forum goes through GitHub. Each receives only what its part needs.',
+    'The service runs on Supabase (sign-in, database and files), serves scene files from Cloudflare and sends email through Resend; credits and Plus are paid through Stripe, which also pays creators, and the Forum goes through GitHub. Mail you write to {contact} arrives through Cloudflare and is read in Gmail, Google’s mail service, and replies go out through Resend. Each receives only what its part needs.',
   'terms.protect.p6':
     'FluidEQ keeps no IP addresses. Supabase records the address of each request in short-lived logs, and keeps the address and app details of each signed-in computer with that computer’s session and in Supabase’s own sign-in security log, to keep sign-in working and safe.',
   'terms.protect.p7':
@@ -182,11 +203,11 @@ const terms = {
 
   'terms.rules.title': 'Rules for what you publish',
   'terms.rules.p1':
-    'Be kind. No harassment, hate, threats, spam, illegal content, or anyone’s personal information — in a scene, its name, its picture or its note. Everyone signed in can see what you publish, so share only what you are happy to have seen.',
+    'Be kind. No harassment, hate, threats, spam, illegal content, or anyone’s personal information — in a scene, its name, its picture or its note, or in the name of a preset you share. Everyone signed in can see what you publish, and anyone with a link sees a preset you share, so share only what you are happy to have seen.',
   'terms.rules.p2':
     'Take ideas from FluidEQ’s scenes, but make your own: a scene that is mostly a copy of one of them is refused when you export or publish it.',
   'terms.rules.p3':
-    'You can unpublish your own scenes at any time. Anyone signed in can report a published scene. FluidEQ’s maker can take a scene down, which stops it opening everywhere and marks it as taken down in your scenes. When declining a scene sent for review, or taking down or deleting a published one, FluidEQ’s maker can also stop that scene, or every scene of yours, being exported, published or sent for review for a period the maker chooses; the app tells you how long. An account banned before this version of the terms stays banned: its scenes are hidden, and it cannot publish, like or report.',
+    'You can unpublish your own scenes at any time. Anyone signed in can report a published scene. FluidEQ’s maker can take a scene down, which stops it opening everywhere and marks it as taken down in your scenes. When declining a scene sent for review, or taking down or deleting a published one, FluidEQ’s maker can also stop that scene, or every scene of yours, being exported, published or sent for review for a period the maker chooses; the app tells you how long. An account banned before this version of the terms stays banned: its scenes are hidden, and it cannot publish, like or report. FluidEQ’s maker can also take down a shared preset link, which stops it opening for everyone and keeps it down.',
   'terms.rules.p4':
     'To keep the service working for everyone, an account can export or publish up to {sharesPerHour} scenes an hour, refused attempts included, and keep up to {maxPublished} scenes published. A scene you publish, and each new version of it, waits for FluidEQ’s maker to read it before anyone else sees it. A scene is shown in Scenes under your display name and @handle, so an account needs both to publish.',
   'terms.rules.p5':
@@ -200,9 +221,13 @@ const terms = {
   'terms.keep.p3':
     'Plus: its plan, status and period, whether it renews, and Stripe’s ids for you as a customer and for your Plus subscription are kept to give you access, and the member scenes you first set or added while you had Plus, to count each once for its maker. All of it is deleted with your account, and deleting your account ends Plus first, so nothing more is charged. The record of each Stripe event keeps only Stripe’s id and the time.',
   'terms.keep.p4':
-    'Your account: ask for it to be deleted and it is gone within {deletionDays} days, together with your profile, credits, the scenes you own, your Plus subscription, agreements, likes, adds, reports, and the scenes you published with their files. Credits left on an account that is deleted are gone with it.',
+    'Your account: ask for it to be deleted and it is gone within {deletionDays} days, together with your profile, credits, the scenes you own, your Plus subscription, agreements, likes, adds, reports, the presets you shared as links, and the scenes you published with their files. Credits left on an account that is deleted are gone with it.',
   'terms.keep.p5':
     'Scenes: unpublishing removes a scene from Scenes with its version history; if members already got it, FluidEQ keeps its file and picture for them, readable by them alone, until your account is deleted. Likes, adds and reports on it stay until those accounts are deleted, and count again if you publish it once more. A scene blocked for breaking these terms keeps a fingerprint made from your account id and the scene’s id, with the reason and the date, so it stays blocked.',
+  'terms.keep.p10':
+    'Shared presets: each preset you shared as a link, with its name, its settings and when you shared it, is kept with your account so its link keeps working, also after the link is taken down. A link stops opening when FluidEQ’s maker takes it down or while your account is suspended; to have one taken down, write to {contact}. All of it is deleted with your account.',
+  'terms.keep.p11':
+    'Downloads: each day’s count of the scene files and bytes your account downloaded, and the note on a day it used half its allowance or more, are kept 90 days and deleted with your account.',
   'terms.keep.p6':
     'On your computer: FluidEQ’s scenes and the scenes you added, encrypted; your credits, the scenes you own and how your Plus stands, encrypted; the scenes downloaded with Plus, encrypted, until it ends; gallery pictures, up to 128 MB; and the list of blocked scenes. They stay until you remove them or uninstall FluidEQ.',
 
@@ -210,7 +235,7 @@ const terms = {
   'terms.looks.p1':
     'FluidEQ’s own scenes are the maker’s own work, licensed to you for personal use while you have Plus, or for good once you own one — got with a credit or made free. Please do not copy, share or resell them.',
   'terms.looks.p2':
-    'If you own one of FluidEQ’s own scenes, you can open it in the Studio to look inside and take ideas. A copy opened that way cannot be added to your looks, exported or published.',
+    'If you own one of FluidEQ’s own scenes, you can open it in the Studio, in FluidWallpapers, to look inside and take ideas. A copy opened that way cannot be added to your looks, exported or published.',
   'terms.looks.p3':
     'FluidEQ itself stays free software under the GPL. Nothing here changes a right the GPL gives you.',
 
@@ -246,7 +271,7 @@ const terms = {
   'terms.elsewhere.p3':
     'Models you use: the Karaoke Maker downloads its speech, vocal and melody models from Hugging Face, and the voice denoiser its model from GitHub. Your audio is processed on your computer.',
   'terms.elsewhere.p9':
-    'Your AI assistant: only while “Let your AI see the stage” is on in the Studio (copying the prompt for your AI turns it on, unless you turned it off yourself), an AI tool on this computer that has your key can ask FluidEQ for pictures of your Studio scenes, with FluidEQ’s reasons when one cannot play, and for numbers describing how the music you play moves — never the sound itself, and never which song it is. What that tool does with them is under its own terms.',
+    'Your AI assistant: only while “Let your AI see the stage” is on in the Studio, in FluidWallpapers (copying the prompt for your AI turns it on, unless you turned it off yourself), an AI tool on this computer that has your key can ask FluidWallpapers for pictures of your Studio scenes, with its reasons when one cannot play, and for numbers describing how the music you play moves — never the sound itself, and never which song it is. What that tool does with them is under its own terms.',
   'terms.elsewhere.p4':
     'Share Audio: the audio, what is playing and this computer’s name go only to the computer you pair with on your local network, encrypted. This computer’s name is also announced on that network, so the other computer can find it.',
   'terms.elsewhere.p5':
@@ -256,9 +281,9 @@ const terms = {
   'terms.elsewhere.p7':
     'Lighting and desktop backgrounds: lighting talks only to Razer Chroma and Windows on this computer, and desktop backgrounds never go online.',
   'terms.elsewhere.p8':
-    'Your browser: payment for credits and for Plus on Stripe, Stripe’s page to manage your Plus and the page it returns to, the support links and the Forum’s GitHub sign-in open there, under those sites’ own terms.',
+    'Your browser: payment for credits and for Plus on Stripe, Stripe’s page to manage your Plus and the page it returns to, the support links, the Forum’s GitHub sign-in, and a lyrics or subtitle search, which opens LRCLIB, Genius, Musixmatch or a subtitle site with only the song’s artist and title or the video’s title, open there, under those sites’ own terms.',
   'terms.elsewhere.p8Payouts':
-    'Your browser: payment for credits and for Plus on Stripe, Stripe’s page to manage your Plus and the page it returns to, Stripe’s sign-up and dashboard for creator payouts, the support links and the Forum’s GitHub sign-in open there, under those sites’ own terms.',
+    'Your browser: payment for credits and for Plus on Stripe, Stripe’s page to manage your Plus and the page it returns to, Stripe’s sign-up and dashboard for creator payouts, the support links, the Forum’s GitHub sign-in, and a lyrics or subtitle search, which opens LRCLIB, Genius, Musixmatch or a subtitle site with only the song’s artist and title or the video’s title, open there, under those sites’ own terms.',
 
   'terms.changes.title': 'Changes, and the fine print',
   'terms.changes.p1':

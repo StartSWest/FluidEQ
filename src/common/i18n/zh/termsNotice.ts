@@ -30,7 +30,7 @@ const termsNotice = {
   'termsNotice.change.14':
     '新账户现在开始时可以免费获得 1 个点数，而不是 3 个。',
   'termsNotice.change.15':
-    'Plus 现在是按月或按年的订阅，在有效期间可在 FluidEQ 和 FluidWallpapers 中播放“场景”里的所有场景。Plus 结束后，你只通过 Plus 拥有的场景会停止播放，其下载内容会被删除；你用点数获取的场景永久归你。',
+    'Plus 现在是按月或按年的订阅，在有效期间可在 FluidEQ 和 FluidWallpapers 中播放“场景”里的所有场景。Plus 结束后，你只通过 Plus 拥有的场景会停止播放，其下载内容会被删除；你用点数获取的场景永久归你。你用链接分享的预设会保存在 FluidEQ 的服务中，以便链接能打开；每个账户每天的场景下载会被计数，以执行限额。',
 } as const;
 
 export default termsNotice;

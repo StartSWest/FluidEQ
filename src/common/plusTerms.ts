@@ -206,6 +206,20 @@
  * The server's `plus_terms_version()` is 15 from premium 0122, and its
  * subscription checkout refuses anything below 15; the credit checkout and
  * publishing keep their older floors.
+ *
+ * Amended, not raised, before its first release (2026-11-29, for FluidEQ
+ * 2.6), because three of its sentences were already false of what 2.6 does:
+ * "FluidEQ's service never receives your presets" while Copy share link keeps
+ * a preset on the service for anybody holding the link (premium 0116); "the
+ * one count is the audio engine" and "nothing is kept" of downloads while
+ * every scene file comes through R2 with each account's links counted per
+ * day for 90 days (premium 0117, `scene_media_days` and `scene_media_marks`);
+ * and the Studio "in FluidEQ" when it left for FluidWallpapers in 2.6. So the
+ * text names the preset link, opening one, the downloads and their count,
+ * Cloudflare beside Supabase, where mail to the support address is read, the
+ * lyric and subtitle searches that open in the browser, and the Studio in
+ * FluidWallpapers. The effective date moves with it: no release had carried
+ * revision 15.
  */
 /** Internal acceptance revision used by checkout, publishing and saved agreements.
  * Do not reset it: pre-release revisions may already be recorded by the server.
@@ -224,7 +238,7 @@ export const PLUS_TERMS_EDITION = 9;
 export const PLUS_TERMS_FIRST_PUBLIC_REVISION = 7;
 
 /** The day this version took effect, as a calendar date. */
-export const PLUS_TERMS_EFFECTIVE = '2026-11-27';
+export const PLUS_TERMS_EFFECTIVE = '2026-11-29';
 
 /**
  * Days Plus keeps working without the server confirming the subscription: a

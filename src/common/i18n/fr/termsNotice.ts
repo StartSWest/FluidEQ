@@ -30,7 +30,7 @@ const termsNotice = {
   'termsNotice.change.14':
     'Les nouveaux comptes reçoivent désormais un crédit gratuit pour commencer, au lieu de trois.',
   'termsNotice.change.15':
-    'Plus est désormais un abonnement, mensuel ou annuel, qui lance toutes les scènes de Scènes dans FluidEQ et FluidWallpapers tant qu’il dure. Quand il prend fin, les scènes que vous n’aviez que par Plus cessent de se lancer et leurs téléchargements sont supprimés ; les scènes obtenues avec des crédits restent à vous pour toujours.',
+    'Plus est désormais un abonnement, mensuel ou annuel, qui lance toutes les scènes de Scènes dans FluidEQ et FluidWallpapers tant qu’il dure. Quand il prend fin, les scènes que vous n’aviez que par Plus cessent de se lancer et leurs téléchargements sont supprimés ; les scènes obtenues avec des crédits restent à vous pour toujours. Un préréglage que vous partagez par lien est gardé sur le service de FluidEQ pour que le lien s’ouvre, et les téléchargements de scènes de chaque compte sont comptés par jour pour tenir une limite.',
 } as const;
 
 export default termsNotice;

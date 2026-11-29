@@ -30,7 +30,7 @@ const termsNotice = {
   'termsNotice.change.14':
     'I nuovi account ora ricevono un credito gratis per iniziare, invece di tre.',
   'termsNotice.change.15':
-    'Plus ora è un abbonamento, mensile o annuale, che riproduce ogni scena di Scene in FluidEQ e FluidWallpapers finché dura. Quando termina, le scene che avevi solo tramite Plus smettono di riprodursi e i loro download vengono cancellati; le scene ottenute con i crediti restano tue per sempre.',
+    'Plus ora è un abbonamento, mensile o annuale, che riproduce ogni scena di Scene in FluidEQ e FluidWallpapers finché dura. Quando termina, le scene che avevi solo tramite Plus smettono di riprodursi e i loro download vengono cancellati; le scene ottenute con i crediti restano tue per sempre. Un preset che condividi con un link viene conservato sul servizio di FluidEQ perché il link si apra, e i download di scene di ogni account vengono contati per giorno per rispettare un limite.',
 } as const;
 
 export default termsNotice;
