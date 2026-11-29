@@ -159,6 +159,8 @@ const eq: Partial<Dictionary> = {
   'graph.autoSwitch.label': 'シーンの自動切り替え',
   'graph.autoSwitch.off': '自動: オフ',
   'graph.autoSwitch.every': '自動: {seconds}秒',
+  'graph.autoSwitch.choiceOff': 'オフ',
+  'graph.autoSwitch.choiceEvery': '{seconds}秒ごと',
   'graph.sceneTint.mode.off': 'アプリのテーマ',
   'graph.sceneTint.mode.tint': 'シーンの色',
   'graph.sceneTint.mode.pulse': 'シーンの色と、ウィンドウの周りを舞うその要素',

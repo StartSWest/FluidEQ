@@ -75,7 +75,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
   display: grid;
   min-width: 180px;
   height: $control-height-sm;
-  flex: 1 1 240px;
+  // A thousand to the order and Auto's one (`.look-picker__tools`): on a
+  // shared row the free space is the search's to the pixel.
+  flex: 1000 1 240px;
   align-items: center;
   gap: 8px;
   grid-template-columns: 15px minmax(0, 1fr) auto;
@@ -184,6 +186,76 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .look-picker__sort-text {
   @include truncate;
+}
+
+// The order and Auto travel together. Beside the search and the views they
+// take only their own width; once the bar is too narrow for all of it (the
+// amp, a long translation) they wrap as one onto a row of their own, which
+// they then span: the order stays under the search's edge and Auto goes to
+// the far end, under the views (Ivan, 2026-11-28, the space he marked). Their
+// grow of one against the search's thousand takes nothing from the search on
+// a shared row, and is all of the free space on a row of their own. (A
+// fractional grow cannot do it: grows summing under one take only that
+// fraction of the space, even alone.)
+.look-picker__tools {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+// Auto on the Sort's face; lit in the accent while it is counting, the glyph
+// and the words alike, so on and off read before the words are read.
+.look-picker__auto {
+  .look-picker__auto-icon {
+    width: 13px;
+    height: 13px;
+    flex: 0 0 auto;
+    fill: none;
+    opacity: 0.7;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+  }
+
+  .look-picker__auto-text {
+    display: grid;
+    white-space: nowrap;
+
+    > span {
+      grid-area: 1 / 1;
+      visibility: hidden;
+    }
+
+    > .is-shown {
+      visibility: visible;
+    }
+  }
+
+  &:not(.is-on) {
+    color: $text-muted;
+  }
+
+  &.is-on {
+    color: $secondary-light;
+
+    .look-picker__auto-icon {
+      opacity: 1;
+    }
+  }
+}
+
+// The menu's name, as the rail names its groups; it wraps rather than
+// widening the menu in the languages where the name is long.
+.look-picker__auto-heading {
+  max-width: 220px;
+  padding: 6px 8px 4px;
+  @include studio-rail-heading;
+  white-space: normal;
 }
 
 // *** The rail ****************************************************************

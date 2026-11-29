@@ -12,6 +12,7 @@ import {
 } from '../../graph/graphFrequencyRanges';
 import { Group, Icon } from '../../graph/GraphViewMenuFrame';
 import ViewMenuSwitch from '../../graph/ViewMenuSwitch';
+import AutoCycleIcon from '../../icons/AutoCycleIcon';
 import LookIcon from '../../icons/LookIcon';
 import PaletteIcon from '../../icons/PaletteIcon';
 import { FluidEqProviderWrapper } from '../../utils/FluidEqContext';
@@ -95,15 +96,6 @@ const Edge = ({
   );
 };
 
-const CYCLE_ICON = (
-  <svg className="graph-auto-cycle__icon" viewBox="0 0 16 16" aria-hidden>
-    <path d="M13.2 7.2a5.2 5.2 0 0 0-9.3-2.6" />
-    <path d="M3.4 1.9v2.9h2.9" />
-    <path d="M2.8 8.8a5.2 5.2 0 0 0 9.3 2.6" />
-    <path d="M12.6 14.1v-2.9H9.7" />
-  </svg>
-);
-
 const AutoCycle = () => {
   const { t } = useTranslation();
   const label = t('graph.autoSwitch.every', { seconds: 120 });
@@ -111,7 +103,7 @@ const AutoCycle = () => {
     <Dropdown
       name={t('graph.autoSwitch.label')}
       className="graph-auto-cycle is-on"
-      leading={CYCLE_ICON}
+      leading={<AutoCycleIcon />}
       options={[{ value: '120', label, display: label }]}
       value="120"
       isDisabled={false}

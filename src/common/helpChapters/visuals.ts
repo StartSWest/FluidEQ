@@ -217,6 +217,11 @@ const VISUAL_CHAPTERS = [
             name: 'help.looks.viewName',
             text: 'help.looks.view',
           },
+          {
+            target: '.look-picker__auto',
+            name: 'graph.autoSwitch.label',
+            text: 'help.graph.auto',
+          },
         ],
       },
     ],

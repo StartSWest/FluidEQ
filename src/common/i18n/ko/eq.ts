@@ -141,6 +141,8 @@ const eq = {
   'graph.autoSwitch.label': '자동 장면 전환',
   'graph.autoSwitch.off': '자동: 꺼짐',
   'graph.autoSwitch.every': '자동: {seconds}초',
+  'graph.autoSwitch.choiceOff': '꺼짐',
+  'graph.autoSwitch.choiceEvery': '{seconds}초마다',
   'graph.sceneTint.mode.off': '앱 테마',
   'graph.sceneTint.mode.tint': '장면의 색상',
   'graph.sceneTint.mode.pulse': '장면의 색상과 창 주위를 떠다니는 장면의 요소',

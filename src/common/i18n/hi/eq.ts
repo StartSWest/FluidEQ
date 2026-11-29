@@ -158,6 +158,8 @@ const eq: Partial<Dictionary> = {
   'graph.autoSwitch.label': 'सीन अपने आप बदलें',
   'graph.autoSwitch.off': 'ऑटो: बंद',
   'graph.autoSwitch.every': 'ऑटो: {seconds}से',
+  'graph.autoSwitch.choiceOff': 'बंद',
+  'graph.autoSwitch.choiceEvery': 'हर {seconds} सेकंड',
   'graph.sceneTint.mode.off': 'ऐप की थीम',
   'graph.sceneTint.mode.tint': 'सीन के रंग',
   'graph.sceneTint.mode.pulse':

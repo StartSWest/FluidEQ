@@ -151,6 +151,8 @@ const eq: Partial<Dictionary> = {
   'graph.autoSwitch.label': '自动切换场景',
   'graph.autoSwitch.off': '自动：关',
   'graph.autoSwitch.every': '自动：{seconds}秒',
+  'graph.autoSwitch.choiceOff': '关',
+  'graph.autoSwitch.choiceEvery': '每 {seconds} 秒',
   'graph.sceneTint.mode.off': '应用主题',
   'graph.sceneTint.mode.tint': '场景的颜色',
   'graph.sceneTint.mode.pulse': '场景的颜色，以及在窗口周围飘动的场景元素',

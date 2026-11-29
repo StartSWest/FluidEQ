@@ -134,6 +134,8 @@ const eq = {
   'graph.autoSwitch.label': '自動切換場景',
   'graph.autoSwitch.off': '自動：關閉',
   'graph.autoSwitch.every': '自動：{seconds}秒',
+  'graph.autoSwitch.choiceOff': '關閉',
+  'graph.autoSwitch.choiceEvery': '每 {seconds} 秒',
   'graph.sceneTint.mode.off': '應用程式主題',
   'graph.sceneTint.mode.tint': '場景的顏色',
   'graph.sceneTint.mode.pulse': '場景的顏色，以及在視窗周圍飄動的場景元素',

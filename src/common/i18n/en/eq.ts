@@ -158,6 +158,9 @@ const eq = {
   'graph.autoSwitch.label': 'Automatic scene switching',
   'graph.autoSwitch.off': 'Auto: Off',
   'graph.autoSwitch.every': 'Auto: {seconds}s',
+  // The choices in the look picker's Auto menu, under its full name.
+  'graph.autoSwitch.choiceOff': 'Off',
+  'graph.autoSwitch.choiceEvery': 'Every {seconds} s',
   // The switch beside a Plus visualizer that puts the whole window in the
   // colour of its sky. Named for what pressing it will do, like Show/Hide.
   'graph.sceneTint.mode.off': 'the app theme',

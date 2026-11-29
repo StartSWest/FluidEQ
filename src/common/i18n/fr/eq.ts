@@ -163,6 +163,8 @@ const eq: Partial<Dictionary> = {
   'graph.autoSwitch.label': 'Défilement automatique des scènes',
   'graph.autoSwitch.off': 'Auto : Non',
   'graph.autoSwitch.every': 'Auto : {seconds}s',
+  'graph.autoSwitch.choiceOff': 'Désactivé',
+  'graph.autoSwitch.choiceEvery': 'Toutes les {seconds} s',
   'graph.sceneTint.mode.off': 'le thème de l’application',
   'graph.sceneTint.mode.tint': 'les couleurs de la scène',
   'graph.sceneTint.mode.pulse':

@@ -22,6 +22,7 @@ import LookPickerMore from './LookPickerMore';
 import LookPickerRail from './LookPickerRail';
 import LookPickerSearch from './LookPickerSearch';
 import LookPickerSort from './LookPickerSort';
+import LookPickerAuto from './LookPickerAuto';
 import LookStyleGrid from './LookStyleGrid';
 import { LookPickerSceneTile, LookPickerStyleTile } from './LookPickerTiles';
 import {
@@ -341,11 +342,14 @@ const LookPickerBody = ({
             </button>
           ))}
         </div>
-        <LookPickerSort
-          sort={sort}
-          disabled={!sortable}
-          onSort={(next) => onSort(shelf, next)}
-        />
+        <div className="look-picker__tools">
+          <LookPickerSort
+            sort={sort}
+            disabled={!sortable}
+            onSort={(next) => onSort(shelf, next)}
+          />
+          <LookPickerAuto />
+        </div>
       </div>
       <div ref={bodyRef} className="look-picker__body">
         <LookPickerRail
