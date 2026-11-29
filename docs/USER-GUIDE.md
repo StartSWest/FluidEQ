@@ -756,14 +756,13 @@ The response graph draws your EQ curves over the live sound. Its options rest ou
 2. **Previous style** (`Ctrl+Space`) — Steps back to the previous look.
 3. **Styles and scenes** — Opens every style and scene.
 4. **Place in the walk** — Where this look stands among the ones the arrows step through.
-5. **Automatic scene switching** — Changes the look every 10 seconds to 2 minutes.
-6. **Colouring** — Colours the style: Auto, Flat, Frequency, Level or Heat.
-7. **New look** — Designs a look of your own from this style.
-8. **Grid** (`Ctrl+G`) — Shows or hides the grid and scales.
-9. **How to edit on the graph** — Point at it for the moves: drag a point, Ctrl or Shift to select, Ctrl+scroll for Q, Ctrl+drag to move a group as a bell.
-10. **Next style** (`Space`) — Steps forward to the next look.
-11. **View** — What the graph draws and how: every curve, the labels, the legend, the wave, the grid, the frequency range and the meter.
-12. **Full screen** (`Ctrl+F`) — The graph fills the screen.
+5. **Colouring** — Colours the style: Auto, Flat, Frequency, Level or Heat.
+6. **New look** — Designs a look of your own from this style.
+7. **Grid** (`Ctrl+G`) — Shows or hides the grid and scales.
+8. **How to edit on the graph** — Point at it for the moves: drag a point, Ctrl or Shift to select, Ctrl+scroll for Q, Ctrl+drag to move a group as a bell.
+9. **Next style** (`Space`) — Steps forward to the next look.
+10. **View** — What the graph draws and how: every curve, the labels, the legend, the wave, the grid, the frequency range and the meter.
+11. **Full screen** (`Ctrl+F`) — The graph fills the screen.
 
 ### With a scene
 

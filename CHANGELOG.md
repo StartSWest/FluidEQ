@@ -275,10 +275,10 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   is on and what is new in it; earlier versions are no longer listed, saved
   or played again, and the older copies an earlier FluidEQ kept on this
   computer are cleared away.
-- **Auto is in the look picker's bar,** beside Sort, in the Compact player
-  and the full window alike: Off, or a new look every 10 seconds to 2
-  minutes. It is the same setting as the Auto under the graph, so either
-  one shows what the other chose.
+- **Auto has moved into the look picker's bar,** beside Sort, in the Compact
+  player and the full window alike: Off, or a new look every 10 seconds to 2
+  minutes. The bar under the graph no longer carries it, so there is one
+  place to set it.
 - **Auto prepares the next scene while the current one plays** and crossfades
   to it, with no loading ring between.
 - **Set as desktop background, on a scene's page, works for any scene you

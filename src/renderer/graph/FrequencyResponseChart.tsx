@@ -147,7 +147,10 @@ import { useTranslation } from '../utils/I18nContext';
 import FILTER_TYPE_NAME_KEYS from '../utils/filterTypeNames';
 import LookDesigner from '../components/LookDesigner';
 import { ROW_ORDER } from '../components/activeLayerList';
-import GraphAutoCycle from './GraphAutoCycle';
+import {
+  useGraphAutoCycle,
+  useGraphAutoCycleSeconds,
+} from '../utils/graphAutoCycle';
 import { isGraphWaveDrawn } from './graphScenePlace';
 import GraphUpdateNotice from './GraphUpdateNotice';
 import GraphWallpaperToggle from './GraphWallpaperToggle';
@@ -674,6 +677,15 @@ const FrequencyResponseChart = ({
     isEngineUsable,
     isWaveHidden,
   });
+  // Auto (scene switching) runs here, for as long as the graph is: its one
+  // control is in the look picker's bar (`LookPickerAuto`), which writes the
+  // interval and runs no cycle of its own. It rests while the designer edits
+  // a look and while no wave is drawn to change.
+  useGraphAutoCycle(
+    useGraphAutoCycleSeconds(),
+    isDisplayedWaveHidden || isDesignerOpen,
+    selectedLookId,
+  );
   // The live trace over the response curve is the plot's whole reason to be
   // reading frames, so the plot owns the capture for as long as it is drawn.
   useLiveAudioCapture(isGraphViewOn && !isClean);
@@ -1582,11 +1594,6 @@ const FrequencyResponseChart = ({
           onChoose={chooseGraphLook}
           tools={
             <>
-              <GraphAutoCycle
-                selectedLookId={selectedLookId}
-                isWaveHidden={isDisplayedWaveHidden}
-                isEditing={isDesignerOpen}
-              />
               {/* How the chosen form is coloured: one control cycling the
                   three palettes. Disabled on a look somebody built, which
                   carries the palette it was designed with. A Plus scene

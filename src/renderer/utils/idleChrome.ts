@@ -76,11 +76,10 @@ const ACTIVITY_EVENTS = [
 ];
 
 // Every page's options row (`ViewBar`), and the menus portalled out of one:
-// the graph's look and interval lists, and every anchored menu (the
-// Karaoke's text size and microphone, a film's captions). Each holds the row
+// the graph's look list, and every anchored menu (the Karaoke's text size and
+// microphone, a film's captions, the look picker's Auto). Each holds the row
 // up while it is in use.
-const TOP_CHROME_SELECTOR =
-  '.view-bar, .graph-look-menu, .graph-auto-cycle-menu, [data-anchored-menu]';
+const TOP_CHROME_SELECTOR = '.view-bar, .graph-look-menu, [data-anchored-menu]';
 const isTopChrome = (target: EventTarget | null): boolean =>
   target instanceof Element && target.closest(TOP_CHROME_SELECTOR) !== null;
 let topPointerTarget: Element | null = null;

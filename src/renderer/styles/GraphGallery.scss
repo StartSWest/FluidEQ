@@ -409,12 +409,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // out of one keeps its own styling.
 .live-output-controls
   :is(.graph-gallery-credit, .graph-gallery-keys)
-  :is(
-    .graph-solo,
-    .graph-look-step,
-    .view-bar__icon,
-    .dropdown.graph-auto-cycle > [role='menu']
-  ) {
+  :is(.graph-solo, .graph-look-step, .view-bar__icon) {
   min-height: $graph-strip-button;
   border-color: transparent;
   background: none;
@@ -446,8 +441,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
   :is(
     .graph-look-step--toggle[aria-pressed='true'],
     .graph-solo.is-on,
-    .graph-auto-cycle.is-on > [role='menu'],
-    .graph-auto-cycle.dropdown--open > [role='menu'],
     .view-bar__icon.is-on,
     .view-bar__icon.is-live
   ) {

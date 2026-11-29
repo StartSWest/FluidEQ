@@ -12,13 +12,11 @@ import {
 } from '../../graph/graphFrequencyRanges';
 import { Group, Icon } from '../../graph/GraphViewMenuFrame';
 import ViewMenuSwitch from '../../graph/ViewMenuSwitch';
-import AutoCycleIcon from '../../icons/AutoCycleIcon';
 import LookIcon from '../../icons/LookIcon';
 import PaletteIcon from '../../icons/PaletteIcon';
 import { FluidEqProviderWrapper } from '../../utils/FluidEqContext';
 import { useTranslation } from '../../utils/I18nContext';
 import DesktopGlyph from '../../wallpaper/DesktopGlyph';
-import Dropdown from '../../widgets/Dropdown';
 import { HelpEqGraphCard } from './HelpEqGraph';
 import helpEqState from './helpEqState';
 import aurora from '../../../../assets/tour/scene-aurora.jpg';
@@ -33,8 +31,7 @@ import neonCity from '../../../../assets/tour/scene-neon-city.jpg';
  * The plot is `HelpEqGraph`'s (the graph's own `Chart`, made-up bands). The
  * options — the gallery reel along the plot's foot with the look's credit
  * and its switches, and the View menu — are their markup, class for class
- * (`GraphGallery`, `GraphAutoCycle`, `LightingToggle`, `GraphWallpaperToggle`,
- * `SceneLikeButton`, `GraphViewMenu`, `GraphScaleChoices`), around the
+ * (`GraphGallery`, `LightingToggle`, `GraphWallpaperToggle`, `SceneLikeButton`, `GraphViewMenu`, `GraphScaleChoices`), around the
  * menu's own groups and switches: the real ones read and change the reader's
  * graph settings, their scenes and their likes. A scene is a still the app
  * already ships, laid where its canvas would be.
@@ -93,23 +90,6 @@ const Edge = ({
         </svg>
       </span>
     </button>
-  );
-};
-
-const AutoCycle = () => {
-  const { t } = useTranslation();
-  const label = t('graph.autoSwitch.every', { seconds: 120 });
-  return (
-    <Dropdown
-      name={t('graph.autoSwitch.label')}
-      className="graph-auto-cycle is-on"
-      leading={<AutoCycleIcon />}
-      options={[{ value: '120', label, display: label }]}
-      value="120"
-      isDisabled={false}
-      placement="down"
-      handleChange={nothing}
-    />
   );
 };
 
@@ -208,7 +188,6 @@ const StyleReel = () => {
         byline={t('graph.family.analysis')}
         tools={
           <>
-            <AutoCycle />
             <button
               type="button"
               className="graph-look-step graph-look-step--toggle"
@@ -269,7 +248,6 @@ const SceneReel = () => {
         }
         tools={
           <>
-            <AutoCycle />
             <button
               type="button"
               className="graph-look-step graph-look-step--toggle graph-lighting is-live"

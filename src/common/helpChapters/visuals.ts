@@ -42,11 +42,6 @@ const VISUAL_CHAPTERS = [
             text: 'help.graph.place',
           },
           {
-            target: '.graph-auto-cycle',
-            name: 'graph.autoSwitch.label',
-            text: 'help.graph.auto',
-          },
-          {
             target:
               '.graph-gallery-credit__tools-row > .graph-look-step:first-of-type',
             name: 'look.palette.cycle',

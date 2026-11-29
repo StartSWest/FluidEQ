@@ -22,11 +22,11 @@ import '../styles/SceneChoice.scss';
  * at all: its stage runs the cycle (`PlayerHero`) and the only control sat at
  * the graph's foot, out of sight behind the player.
  *
- * The same setting as the graph's foot (`GraphAutoCycle`), read and written
- * through the one store (`graphAutoCycle.ts`), never a copy of its own: a
- * change here is what the foot shows, and the other way round. It runs no
- * cycle — the graph and the stage do — and needs no hold: the picker is open
- * whenever this is on screen, and the open picker already holds the cycle.
+ * The one place Auto is set: the graph's foot had a copy, taken away the
+ * same day ("quita auto de la barra, ya está dentro"). It reads and writes the
+ * one store (`graphAutoCycle.ts`). It runs no cycle — the graph and the
+ * stage do — and needs no hold: the picker is open whenever this is on
+ * screen, and the open picker already holds the cycle.
  *
  * Dressed as the Sort beside it and opening the same menu, an AnchoredMenu,
  * so a press in it is inside a menu and leaves the picker open and Escape
@@ -56,7 +56,7 @@ export default function LookPickerAuto() {
         title={name}
         onClick={menu.toggle}
       >
-        <AutoCycleIcon className="look-picker__auto-icon" />
+        <AutoCycleIcon />
         {/* Every interval's words in one cell, only the current one seen:
             the button keeps the widest one's width, so choosing another
             interval never nudges the bar (the button is named by its
