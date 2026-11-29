@@ -600,7 +600,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 }
 
 .karaoke-maker__capture-coach.is-end .karaoke-maker__capture-coach-enter {
-  color: $amber;
+  // Words take the caution ink, which reads on a white window too.
+  color: $ink-caution;
   background: tone-fill-hover($amber);
   border-color: tone-edge-lit($amber);
 }
