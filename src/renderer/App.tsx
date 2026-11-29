@@ -17,14 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import {
-  Activity,
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-} from 'react';
+import { Activity, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { ErrorCode, ErrorDescription } from 'common/errors';
 import { useKaraokeBackgroundChoice } from './karaoke/karaokeWorkspacePrefs';
 import usePerformanceContext from './utils/performanceContext';
@@ -39,16 +32,10 @@ import {
 import GameSound from './games/GameSound';
 import EngineKeySwitch from './components/EngineKeySwitch';
 import SceneDownloadsPausedNotice from './plus/SceneDownloadsPausedNotice';
-import { OPEN_GAMING_LAB_EVENT } from './games/gamingLabEvents';
-import { OPEN_AUTO_EQ_EVENT } from './eq/autoEq/autoEqOpen';
 import RackFollowsEngine from './dsp/RackFollowsEngine';
 import useMainEditorWhile from './utils/useMainEditorWhile';
 import PresetToneFeed from './dsp/PresetToneFeed';
 import PresetEditLive from './eq/ownPresets/PresetEditLive';
-import {
-  OPEN_PRESET_EDIT_PAGE_EVENT,
-  presetEditPageOf,
-} from './eq/ownPresets/presetEditPages';
 import './styles/App.scss';
 // After App.scss: these are the accents in their rainbow form, and they have to
 // win against the cyan ones they replace without reaching for `!important`.
@@ -76,7 +63,6 @@ import {
   useGraphFullScreen,
   useGraphView,
 } from './utils/graphStyle';
-import { reportError } from './utils/logger';
 import { useSystemMediaSource } from './audio/useSystemMediaSource';
 import SongEqSessionHost from './audio/SongEqSessionHost';
 import useCaptureBridge from './audio/useCaptureBridge';
@@ -91,10 +77,7 @@ import useWindowFloor from './utils/windowFloor';
 import { type TEngineState } from './components/ActionsMenu';
 import type { IHelpHandlers } from './help/helpMenuActions';
 import MiniPlayer from './player/MiniPlayer';
-import type { TPlayerPage } from './player/PlayerTitleStrip';
-import { setWindowMode, useWindowMode } from './player/windowModeStore';
-import { startComposeIn } from './forum/forumStore';
-import { OPEN_FORUM_COMPOSE_EVENT, PRESETS_BOARD } from './forum/presetTopic';
+import { useWindowMode } from './player/windowModeStore';
 import PresetLinkReceiver from './eq/ownPresets/share/PresetLinkReceiver';
 import { applyThemeScope } from './utils/theme';
 import {
@@ -121,8 +104,6 @@ import { importConvolutionFile, importEqFile } from './utils/equalizerApi';
 import { AudioEngineContext } from './utils/audioEngineContext';
 import { startScenePrebuild } from './graph/scenePrebuild';
 import { engineDisplayName } from './utils/audioEngineApi';
-import { preloadTab } from './workspacePages';
-import type { TWorkspaceTab } from './workspaceTabs';
 import {
   SHORT_WINDOW_QUERY,
   SOUND_PANE_DRAWER_QUERY,
@@ -140,6 +121,7 @@ import usePlayerMounts from './shell/usePlayerMounts';
 import useTabGraph from './shell/useTabGraph';
 import useSectionRuleFade from './shell/useSectionRuleFade';
 import useShellDialogs from './shell/useShellDialogs';
+import useShellPageRequests from './shell/useShellPageRequests';
 import AppTitlebar from './shell/AppTitlebar';
 import SoundPanel from './shell/SoundPanel';
 import WorkspacePages, { EqGroupPills } from './shell/WorkspacePages';
@@ -190,70 +172,13 @@ const AppContent = () => {
   // away, so it comes back already showing it.
   const { mode: windowMode } = useWindowMode();
 
-  // Asked for the Gaming Lab — by the DSP page, paused while a game's own
-  // sound is on, and by the presets pick, which while a game is loaded is
-  // the way to its sound — wherever the ask comes from: from the amp's
-  // sound deck, the page is loaded and the app comes back already on it,
-  // as the amp's own page buttons do.
-  useEffect(() => {
-    const open = () => {
-      if (windowMode !== 'player') {
-        selectTopWorkspaceTab('games');
-        return;
-      }
-      preloadTab('games')
-        .catch((error: unknown) => {
-          reportError('Loading the games page', error);
-        })
-        .finally(() => {
-          selectTopWorkspaceTab('games');
-          setWindowMode('app').catch(() => undefined);
-        });
-    };
-    window.addEventListener(OPEN_GAMING_LAB_EVENT, open);
-    return () => window.removeEventListener(OPEN_GAMING_LAB_EVENT, open);
-  }, [selectTopWorkspaceTab, windowMode]);
-
-  // Asked for Auto EQ (the Output panel's note about the old switch, the
-  // sound on a song's card): the EQ page, where its button opens its panel
-  // (`autoEqOpen.ts`). Not from the amp, which has Auto EQ of its own under
-  // its faders and opens it there, its sound unfolded (`PlayerSound`): the
-  // amp's controls open over the amp and never send the listener to the full
-  // window (Ivan, 2026-11-27). It used to bring the app back on the EQ page,
-  // from before the amp had Auto EQ.
-  useEffect(() => {
-    const open = () => {
-      if (windowMode !== 'player') {
-        selectTopWorkspaceTab('eq');
-      }
-    };
-    window.addEventListener(OPEN_AUTO_EQ_EVENT, open);
-    return () => window.removeEventListener(OPEN_AUTO_EQ_EVENT, open);
-  }, [selectTopWorkspaceTab, windowMode]);
-
-  // Asked by a preset being edited: its curve on the EQ page, its rack on
-  // the DSP page (`presetEditPages.ts`).
-  useEffect(() => {
-    const open = (event: Event) => {
-      const page = presetEditPageOf(event);
-      if (page) {
-        selectTopWorkspaceTab(page);
-      }
-    };
-    window.addEventListener(OPEN_PRESET_EDIT_PAGE_EVENT, open);
-    return () => window.removeEventListener(OPEN_PRESET_EDIT_PAGE_EVENT, open);
-  }, [selectTopWorkspaceTab]);
-
-  // Asked by a preset's Share: the Forum, on the topic it wrote
-  // (`presetTopic.ts`).
-  useEffect(() => {
-    const open = () => {
-      startComposeIn(PRESETS_BOARD);
-      selectTopWorkspaceTab('forum');
-    };
-    window.addEventListener(OPEN_FORUM_COMPOSE_EVENT, open);
-    return () => window.removeEventListener(OPEN_FORUM_COMPOSE_EVENT, open);
-  }, [selectTopWorkspaceTab]);
+  // Every page the rest of the window asks for, and the amp's way back onto
+  // one: from the amp, the page loaded, chosen, and the app back on it.
+  const openPageFromPlayer = useShellPageRequests({
+    windowMode,
+    selectTopWorkspaceTab,
+    lastEqTab,
+  });
   usePerformanceContext(activeWorkspaceTab, windowMode);
   /**
    * THE AMP'S QUEUE DECK NEEDS THE LIBRARY'S PLAYER, whether or not anything
@@ -293,26 +218,6 @@ const AppContent = () => {
   useBackdropVeilOnRoot();
   // How much of a Plus scene comes through the EQ page's panels.
   useScenePanelsOnRoot();
-  const openPageFromPlayer = useCallback(
-    (page: TPlayerPage) => {
-      let tab: TWorkspaceTab = page === 'plus' ? 'community' : lastEqTab;
-      if (page !== 'eq' && page !== 'plus') {
-        tab = page;
-      }
-      // The amp stays until the page it opens onto has arrived, so the app
-      // comes back already showing that page rather than the one it was left
-      // on and then changing.
-      preloadTab(tab)
-        .catch((error: unknown) => {
-          reportError(`Loading the ${tab} page`, error);
-        })
-        .finally(() => {
-          selectTopWorkspaceTab(tab);
-          setWindowMode('app').catch(() => undefined);
-        });
-    },
-    [lastEqTab, selectTopWorkspaceTab],
-  );
   /**
    * What sleeps while the window is the amp.
    *
