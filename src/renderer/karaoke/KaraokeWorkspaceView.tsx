@@ -23,6 +23,7 @@ import KaraokePaneSplitter from './KaraokePaneSplitter';
 import KaraokeBackdrop, { karaokeBackdropKind } from './KaraokeBackdrop';
 import KaraokeChordGuide from './KaraokeChordGuide';
 import KaraokeLyrics from './KaraokeLyrics';
+import useStageTranslations from './useStageTranslations';
 import KaraokePitchScore from './KaraokePitchScore';
 import Spinner from '../icons/Spinner';
 import karaokeMicrophoneImage from '../../../assets/karaoke-microphone.png';
@@ -169,6 +170,9 @@ const KaraokeWorkspaceView = ({
     makerAudio,
     isMakerShown,
   } = songs;
+  // The words with every language the Maker keeps for the song, however
+  // the song was opened (`useStageTranslations`).
+  const lyricsSong = useStageTranslations(song);
   // No scene behind the Maker, the Karaoke's or the window's (Ivan,
   // 2026-11-16: "it is very slow ... the Maker cannot show the scene
   // behind"): its own backdrop is not mounted while it is open, and taking
@@ -586,7 +590,7 @@ const KaraokeWorkspaceView = ({
               <KaraokeLiveValue value={playhead}>
                 {(playheadMs) => (
                   <KaraokeLyrics
-                    song={song}
+                    song={lyricsSong ?? song}
                     playheadMs={playheadMs}
                     isActive={!isMakerShown}
                     onSeek={handleSelectLyric}

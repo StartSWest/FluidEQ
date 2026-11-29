@@ -16,6 +16,7 @@ import {
   parseKaraokeLyricFile,
   selectKaraokeStageMedia,
 } from '../../common/karaoke/files';
+import { karaokeSongKey } from '../../common/karaoke/songTranslations';
 import { IKaraokeSong, KaraokeParseError } from '../../common/karaoke/types';
 import readKaraokeSongChords from './karaokeSongChords';
 import { materializeRestoredMedia } from './karaokeRestoredFiles';
@@ -39,7 +40,7 @@ const displayTitleFromFile = (file: File): string => {
 
 /** A song by its audio file: what its Maker drafts and the Library's link to it are kept under. */
 export const karaokeSongIdForFile = (file: File): string =>
-  `${karaokeFileBaseName(file.name)}-${file.size}-${file.lastModified}`;
+  karaokeSongKey(karaokeFileBaseName(file.name), file.size, file.lastModified);
 
 /** The song, from its audio, its lyrics if they parsed, and its folder. */
 export const assembleKaraokeSong = async ({

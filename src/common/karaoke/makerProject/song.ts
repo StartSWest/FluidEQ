@@ -270,6 +270,16 @@ const makePlayableTranslations = (
       };
     });
 
+/**
+ * Every language the project carries besides the original, each line
+ * restamped with the id of the original line it translates — the same sheets
+ * a song applied with "Use in player" carries as `translations`.
+ */
+export const karaokeMakerProjectTranslations = (
+  project: IKaraokeMakerProject,
+): { language: string; lines: IKaraokeLine[] }[] =>
+  makePlayableTranslations(project);
+
 export const karaokeMakerProjectToSong = (
   project: IKaraokeMakerProject,
   audioAsset: IKaraokeAsset,

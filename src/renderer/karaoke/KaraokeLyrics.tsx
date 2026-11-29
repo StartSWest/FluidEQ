@@ -27,7 +27,6 @@ import {
 import { findActiveKaraokeLine } from '../../common/karaoke/clock';
 import { IKaraokeSong } from '../../common/karaoke/types';
 import MenuIcon from '../icons/MenuIcon';
-import Dropdown from '../widgets/Dropdown';
 import { useTranslation } from '../utils/I18nContext';
 import observeShown from '../utils/observeShown';
 import { toggleChromeNow } from '../utils/idleChrome';
@@ -45,10 +44,10 @@ import {
 } from './karaokeLyricText';
 import {
   karaokeLyricsTranslationBudget,
-  karaokeLyricsTranslationOptions,
   paintKaraokeLyricsTranslationLine,
   useKaraokeLyricsTranslationSelection,
 } from './karaokeLyricsTranslation';
+import LyricsLanguagePicker from './LyricsLanguagePicker';
 import { rainbowColourAt } from '../utils/rainbowPalette';
 import {
   readAccent,
@@ -232,7 +231,6 @@ const KaraokeLyrics = ({
   const overPictureRef = useRef(overPicture);
   overPictureRef.current = overPicture;
   const {
-    hasTranslations,
     isSelectedTranslationEmpty,
     originalLanguage,
     setTranslationLanguage,
@@ -1104,15 +1102,6 @@ const KaraokeLyrics = ({
   // `translationLanguage` through so the row keeps painting -- a translation
   // editor whose preview cannot show translations would be the feature
   // failing at the one place it matters most.
-  const translationPickerVisible = showTranslationPicker && hasTranslations;
-  const translationPickerOptions = translationPickerVisible
-    ? karaokeLyricsTranslationOptions(
-        originalLanguage,
-        translations,
-        t('karaoke.translation.original'),
-      )
-    : [];
-
   return (
     <div
       className={`karaoke-lyrics-shell${isFollowing ? '' : ' is-browsing'}`}
@@ -1134,25 +1123,13 @@ const KaraokeLyrics = ({
         onClick={onCanvasClick}
         onKeyDown={onCanvasKeyDown}
       />
-      {(translationPickerVisible || isSelectedTranslationEmpty) && (
-        <div className="karaoke-lyrics__translation-picker">
-          {translationPickerVisible && (
-            <Dropdown
-              name={t('karaoke.translation.picker')}
-              options={translationPickerOptions}
-              value={translationLanguage}
-              isDisabled={false}
-              placement="up"
-              handleChange={setTranslationLanguage}
-            />
-          )}
-          {isSelectedTranslationEmpty && (
-            <p className="karaoke-lyrics__translation-empty">
-              {t('karaoke.translation.empty')}
-            </p>
-          )}
-        </div>
-      )}
+      <LyricsLanguagePicker
+        originalLanguage={originalLanguage}
+        languages={showTranslationPicker ? translations : []}
+        value={translationLanguage}
+        onChange={setTranslationLanguage}
+        isEmpty={isSelectedTranslationEmpty}
+      />
       {showFollowButton && !isFollowing && (
         <button
           type="button"

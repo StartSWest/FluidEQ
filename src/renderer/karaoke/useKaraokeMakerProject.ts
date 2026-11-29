@@ -27,6 +27,7 @@ import { IKaraokeSong } from '../../common/karaoke/types';
 import { Translate } from '../../common/i18n';
 import { extractKaraokeMakerWaveform } from './makerAnalysis';
 import { upsertProvenance } from './makerAi/audio';
+import { publishKaraokeMakerTranslations } from './songTranslationsStore';
 
 interface IUseKaraokeMakerProject {
   song: IKaraokeSong;
@@ -199,6 +200,10 @@ const useKaraokeMakerProject = ({
       .saveKaraokeMakerDraft(snapshot)
       .then(() => {
         persistedDraftUpdatedAtRef.current = snapshot.updatedAt;
+        // The stage and the Library's Lyrics tab show the languages kept
+        // here; they take the newest as it is kept, not when the song is
+        // next opened.
+        publishKaraokeMakerTranslations(snapshot);
         return undefined;
       })
       .catch(() => undefined)

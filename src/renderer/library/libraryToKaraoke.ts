@@ -33,9 +33,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import {
   KARAOKE_AUDIO_EXTENSIONS,
+  karaokeFileBaseName,
   setKaraokeRelativePath,
   setKaraokeSourceLocalPath,
 } from '../../common/karaoke/files';
+import { karaokeSongKey } from '../../common/karaoke/songTranslations';
 import type { ILyricsLine } from '../../common/library/lyrics';
 import { lrcFromLines } from '../../common/library/lyricsLrc';
 import { ILibraryTrack } from '../../common/library/types';
@@ -66,6 +68,18 @@ const extensionOf = (track: ILibraryTrack): string => {
   const dot = name.lastIndexOf('.');
   return dot < 0 ? '' : name.slice(dot + 1).toLowerCase();
 };
+
+/**
+ * The key the Karaoke and its Maker know this song by: the same file read the
+ * way `trackAsKaraokeFile` hands it over, so the Lyrics tab finds the
+ * languages the Maker keeps for it (`common/karaoke/songTranslations.ts`).
+ */
+export const karaokeSongKeyOfTrack = (track: ILibraryTrack): string =>
+  karaokeSongKey(
+    karaokeFileBaseName(fileNameOf(track)),
+    track.sizeBytes,
+    track.mtimeMs,
+  );
 
 /**
  * Whether the Karaoke tab could open this at all.

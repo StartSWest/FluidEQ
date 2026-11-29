@@ -16,11 +16,13 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { ReactNode, useMemo, useRef, useState } from 'react';
+import { ReactNode, useCallback, useMemo } from 'react';
 import { readTextInk } from '../utils/theme';
 import { IKaraokeLine, IKaraokeSong } from '../../common/karaoke/types';
 import { KARAOKE_ORIGINAL_LANGUAGE } from '../../common/karaoke/makerProject';
+import { karaokeSongKeyOfId } from '../../common/karaoke/songTranslations';
 import karaokeLanguageName from './karaokeLanguageName';
+import { useSongLanguageChoice } from './songLanguageChoice';
 import {
   clamp,
   groupKaraokeTokensIntoWords,
@@ -66,13 +68,13 @@ export interface IKaraokeLyricsTranslationSelection {
    * use below. */
   originalLanguage: string;
   translations: readonly { language: string; lines: IKaraokeLine[] }[];
-  hasTranslations: boolean;
   /** The language currently showing as the second row -- `originalLanguage`
-   * means "no row". Either this instance's own picker state, or, when
-   * `externalLanguage` was supplied, exactly that value. */
+   * means "no row". Either the song's kept choice (`songLanguageChoice.ts`),
+   * or, when `externalLanguage` was supplied, exactly that value. */
   translationLanguage: string;
-  /** Drives this instance's own picker. Harmless to call when an
-   * `externalLanguage` is in effect -- nothing reads the state it would set. */
+  /** Keeps the song's choice, for every surface that shows its words.
+   * Harmless when an `externalLanguage` is in effect -- this instance then
+   * paints that one whatever is kept. */
   setTranslationLanguage: (language: string) => void;
   /** The selected sheet exists but has nothing paintable in it — no lines, or
    * only section markers and blanks: the row must say so rather than paint
@@ -89,8 +91,8 @@ export interface IKaraokeLyricsTranslationSelection {
 /**
  * Which translation is showing, and everything derived from that choice.
  *
- * `externalLanguage`, when supplied, overrides this instance's own picker
- * state entirely -- see `KaraokeLyrics.tsx`'s `translationLanguage` prop for
+ * `externalLanguage`, when supplied, overrides the song's kept choice
+ * entirely -- see `KaraokeLyrics.tsx`'s `translationLanguage` prop for
  * why an embedded preview needs this: its own picker is hidden, but the row
  * still has to paint whatever an *external* picker (the Maker's toolbar)
  * selected.
@@ -105,17 +107,24 @@ export const useKaraokeLyricsTranslationSelection = (
   // Mirrors `KaraokeMakerToolbar.tsx`'s own `originalLanguage`.
   const originalLanguage = song.meta.language ?? KARAOKE_ORIGINAL_LANGUAGE;
   const translations = song.translations ?? [];
-  const hasTranslations = translations.length > 0;
-  const [pickedLanguage, setPickedLanguage] = useState(originalLanguage);
-  // Reset synchronously with the incoming song, same as KaraokeLyrics.tsx's
-  // own entranceStateRef: a stale language tag left over from the previous
-  // song would either paint the wrong translation for one frame or fail to
-  // find a sheet at all before this could otherwise run as an effect.
-  const songIdRef = useRef(song.id);
-  if (songIdRef.current !== song.id) {
-    songIdRef.current = song.id;
-    setPickedLanguage(originalLanguage);
-  }
+  // One choice per song, kept, and the same one wherever the song's words
+  // are shown (`songLanguageChoice.ts`): keyed by the song, so a new song
+  // reads its own choice in the same render that brings it, never one frame
+  // of the previous song's language.
+  const [chosenLanguage, chooseLanguage] = useSongLanguageChoice(
+    karaokeSongKeyOfId(song.id),
+  );
+  // A kept language the song no longer carries shows the song as recorded.
+  const pickedLanguage =
+    chosenLanguage !== undefined &&
+    translations.some((entry) => entry.language === chosenLanguage)
+      ? chosenLanguage
+      : originalLanguage;
+  const setPickedLanguage = useCallback(
+    (language: string) =>
+      chooseLanguage(language === originalLanguage ? undefined : language),
+    [chooseLanguage, originalLanguage],
+  );
   const translationLanguage = externalLanguage ?? pickedLanguage;
   const activeTranslationSheet =
     translationLanguage === originalLanguage
@@ -144,7 +153,6 @@ export const useKaraokeLyricsTranslationSelection = (
   return {
     originalLanguage,
     translations,
-    hasTranslations,
     translationLanguage,
     setTranslationLanguage: setPickedLanguage,
     isSelectedTranslationEmpty,
@@ -165,7 +173,7 @@ export interface IKaraokeLyricsTranslationOption {
  */
 export const karaokeLyricsTranslationOptions = (
   originalLanguage: string,
-  translations: readonly { language: string; lines: IKaraokeLine[] }[],
+  translations: readonly { language: string }[],
   originalLabel: string,
 ): IKaraokeLyricsTranslationOption[] => [
   {

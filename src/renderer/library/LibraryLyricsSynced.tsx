@@ -90,6 +90,8 @@ const LyricsRow = memo(
     positionMs,
     isPlaying,
     onSeek,
+    translation,
+    translationLanguage,
   }: {
     line: ILyricsLine;
     index: number;
@@ -97,6 +99,9 @@ const LyricsRow = memo(
     positionMs: number | undefined;
     isPlaying: boolean;
     onSeek: (line: ILyricsLine) => void;
+    /** The line in the language the reader chose, under its own words. */
+    translation?: string;
+    translationLanguage?: string;
   }) => {
     const stateClass = state === 'next' ? '' : ` is-${state}`;
     if (line.text === '') {
@@ -126,6 +131,16 @@ const LyricsRow = memo(
           ) : (
             line.text
           )}
+          {translation !== undefined && (
+            // Never lit word by word: its words are in another order than
+            // the ones being sung, and a lit word there would be a wrong one.
+            <span
+              className="library-lyrics__translation"
+              lang={translationLanguage}
+            >
+              {translation}
+            </span>
+          )}
         </button>
       </li>
     );
@@ -149,12 +164,17 @@ export const LibraryLyricsSyncedView = ({
   positionMs,
   isPlaying,
   onPlayFrom,
+  translationOf,
+  translationLanguage,
 }: {
   lines: readonly ILyricsLine[];
   positionMs: number;
   isPlaying: boolean;
   /** A press on a line: play the song from its time. */
   onPlayFrom: (timeMs: number) => void;
+  /** Each line in the language the reader chose, by the line itself. */
+  translationOf?: ReadonlyMap<ILyricsLine, string>;
+  translationLanguage?: string;
 }) => {
   // The words and their times, and the stanzas as the file parts them -
   // never a row of dots, which drew pauses between lines sung straight
@@ -296,6 +316,8 @@ export const LibraryLyricsSyncedView = ({
               positionMs={state === 'active' ? positionMs : undefined}
               isPlaying={isPlaying}
               onSeek={handleSeek}
+              translation={translationOf?.get(line)}
+              translationLanguage={translationLanguage}
             />
           );
         })}
@@ -313,8 +335,18 @@ export const LibraryLyricsSyncedView = ({
   );
 };
 
-/** The Library's: the lines on its own player's clock. */
-const LibraryLyricsSynced = ({ lines }: { lines: readonly ILyricsLine[] }) => {
+/** The Library's: the lines on its own player's clock, each with its line in
+ * the language chosen for the song where the Karaoke Maker gave it others
+ * (`useLyricsTranslation`). */
+const LibraryLyricsSynced = ({
+  lines,
+  translationOf,
+  translationLanguage,
+}: {
+  lines: readonly ILyricsLine[];
+  translationOf?: ReadonlyMap<ILyricsLine, string>;
+  translationLanguage?: string;
+}) => {
   const { positionMs, isPlaying, seek, toggle } = useLibraryPlayer();
   // A press plays the song from that line, paused or stopped as it may be:
   // the jump alone left a paused song sitting silent at the new line, which
@@ -335,6 +367,8 @@ const LibraryLyricsSynced = ({ lines }: { lines: readonly ILyricsLine[] }) => {
       positionMs={positionMs}
       isPlaying={isPlaying}
       onPlayFrom={playFrom}
+      translationOf={translationOf}
+      translationLanguage={translationLanguage}
     />
   );
 };

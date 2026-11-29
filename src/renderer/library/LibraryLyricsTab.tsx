@@ -17,16 +17,25 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import { type DragEvent, type ReactNode, useCallback, useState } from 'react';
-import type { ILibraryLyrics } from '../../common/library/lyrics';
+import type { ILibraryLyrics, ILyricsLine } from '../../common/library/lyrics';
 import type { ILibraryTrack } from '../../common/library/types';
 import MenuIcon from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
 import LibraryLyricsActions from './LibraryLyricsActions';
 import LibraryLyricsFinder from './LibraryLyricsFinder';
+import LibraryLyricsLanguage from './LibraryLyricsLanguage';
 import LibraryLyricsSynced from './LibraryLyricsSynced';
 import LibrarySubtitles from './LibrarySubtitles';
 import { type TLyricsImportState, useLyricsImport } from './useLyricsImport';
 import { useTrackLyrics } from './useTrackLyrics';
+import {
+  type ILyricsTranslation,
+  useLyricsTranslation,
+} from './useLyricsTranslation';
+
+/** No timed lines: one array for every render, so nothing derived from them
+ * is worked out again for a song with none. */
+const NO_LINES: readonly ILyricsLine[] = [];
 
 type TSaved = Extract<TLyricsImportState, { state: 'saved' }>;
 
@@ -44,6 +53,7 @@ const SourceFoot = ({
   lyrics,
   forKaraoke,
   saved,
+  translation,
   onFind,
   onRemoved,
 }: {
@@ -51,6 +61,7 @@ const SourceFoot = ({
   lyrics: ILibraryLyrics;
   forKaraoke: ILibraryLyrics | undefined;
   saved: TSaved | undefined;
+  translation: ILyricsTranslation;
   onFind: () => void;
   onRemoved: () => void;
 }) => {
@@ -82,6 +93,7 @@ const SourceFoot = ({
         forKaraoke={forKaraoke}
         onFind={onFind}
         onRemoved={onRemoved}
+        language={<LibraryLyricsLanguage translation={translation} />}
         source={
           <p
             className={`library-lyrics__source${
@@ -111,6 +123,13 @@ const TrackLyrics = ({ track }: { track: ILibraryTrack }) => {
     reload();
   }, [reload]);
   const lyricsImport = useLyricsImport(track.id, onSaved);
+  // Asked before any early return, of the timed lines or none: the
+  // languages the Karaoke Maker keeps for the song, laid under these lines.
+  const shown = read.state === 'ready' ? read.answer.lyrics : undefined;
+  const translation = useLyricsTranslation(
+    track,
+    shown?.kind === 'synced' ? shown.lines : NO_LINES,
+  );
   const { dismiss: dismissImport } = lyricsImport;
   // What is left is read again; a "saved" line about the file just removed
   // would otherwise stay under the words that replace it.
@@ -183,7 +202,11 @@ const TrackLyrics = ({ track }: { track: ILibraryTrack }) => {
     content = (
       <>
         {lyrics.kind === 'synced' ? (
-          <LibraryLyricsSynced lines={lyrics.lines} />
+          <LibraryLyricsSynced
+            lines={lyrics.lines}
+            translationOf={translation.textOf}
+            translationLanguage={translation.language}
+          />
         ) : (
           <div className="library-lyrics__plain">{lyrics.text}</div>
         )}
@@ -196,6 +219,7 @@ const TrackLyrics = ({ track }: { track: ILibraryTrack }) => {
               ? lyricsImport.status
               : undefined
           }
+          translation={translation}
           onFind={() => setIsFinding(true)}
           onRemoved={onRemoved}
         />
