@@ -204,8 +204,8 @@ const TrackLyrics = ({ track }: { track: ILibraryTrack }) => {
         {lyrics.kind === 'synced' ? (
           <LibraryLyricsSynced
             lines={lyrics.lines}
-            translationOf={translation.textOf}
-            translationLanguage={translation.language}
+            shownOf={translation.shownOf}
+            shownLanguage={translation.language}
           />
         ) : (
           <div className="library-lyrics__plain">{lyrics.text}</div>

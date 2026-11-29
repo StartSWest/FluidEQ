@@ -5,11 +5,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useCallback, useMemo } from 'react';
-import type { ILyricsLine } from '../../common/library/lyrics';
+import type { ILyricsLine, ILyricsWord } from '../../common/library/lyrics';
 import type { ILibraryTrack } from '../../common/library/types';
 import { KARAOKE_ORIGINAL_LANGUAGE } from '../../common/karaoke/makerProject';
 import { alignKaraokeTranslation } from '../../common/karaoke/songTranslations';
-import { karaokeLyricsTranslationTextById } from '../karaoke/karaokeLyricsTranslation';
+import {
+  groupKaraokeTokensIntoWords,
+  karaokeVisualWordDisplayText,
+} from '../karaoke/karaokeLyricText';
 import { useSongLanguageChoice } from '../karaoke/songLanguageChoice';
 import { useKaraokeSongTranslations } from '../karaoke/songTranslationsStore';
 import { karaokeSongKeyOfTrack } from './libraryToKaraoke';
@@ -22,13 +25,22 @@ export interface ILyricsTranslation {
   /** The language on show: `originalLanguage` for the song as recorded. */
   language: string;
   choose: (language: string) => void;
-  /** Each line's translation in the language on show, by the line itself;
-   * undefined while the song is shown as recorded. */
-  textOf?: ReadonlyMap<ILyricsLine, string>;
+  /** Each line in the language on show, by the line itself; undefined while
+   * the song is shown as recorded. */
+  shownOf?: ReadonlyMap<ILyricsLine, ILyricsShownLine>;
+}
+
+/** A line in another language: its words, lit as they are sung where every
+ * one is timed, and the whole line as text. */
+export interface ILyricsShownLine {
+  text: string;
+  words?: ILyricsWord[];
 }
 
 /**
- * The Lyrics tab's second language: the languages the Karaoke Maker keeps
+ * The Lyrics tab's language - the chosen one shown as the line itself, lit
+ * as it is sung, with the original small under it, as on the stage: the
+ * languages the Karaoke Maker keeps
  * for this song (`songTranslationsStore.ts`), each laid under the tab's own
  * lines by when they start — a Library file carries no line ids — and the
  * song's kept choice of which one shows (`songLanguageChoice.ts`), the same
@@ -64,21 +76,33 @@ export const useLyricsTranslation = (
   const shown = aligned.find((entry) => entry.language === chosen);
   const language = shown?.language ?? originalLanguage;
 
-  const textOf = useMemo(() => {
+  const shownOf = useMemo(() => {
     if (shown === undefined) {
       return undefined;
     }
-    // Restamped by the line's place, so the Karaoke's own text rule (words
-    // joined as the stage paints them, section markers left out) reads them.
-    const byIndex = karaokeLyricsTranslationTextById(
-      [...shown.partners].map(([key, line]) => ({ ...line, id: key })),
-    );
-    const byLine = new Map<ILyricsLine, string>();
-    byIndex.forEach((text, key) => {
+    const byLine = new Map<ILyricsLine, ILyricsShownLine>();
+    shown.partners.forEach((partner, key) => {
       const line = lines[Number(key)];
-      if (line !== undefined) {
-        byLine.set(line, text);
+      if (line === undefined || partner.kind === 'section') {
+        return;
       }
+      // The words joined as the stage paints them, each lit at the time the
+      // Maker seeded it with inside the line.
+      const visual = groupKaraokeTokensIntoWords(partner.tokens);
+      const words = visual.map((word, index) => ({
+        timeMs: word.tokens[0]?.startMs ?? line.timeMs,
+        text: karaokeVisualWordDisplayText(word, index, visual[index - 1]),
+      }));
+      const text = words.map((word) => word.text).join('');
+      if (text.trim() === '') {
+        return;
+      }
+      byLine.set(line, {
+        text,
+        words: partner.tokens.every((token) => token.startMs !== undefined)
+          ? words
+          : undefined,
+      });
     });
     return byLine;
   }, [lines, shown]);
@@ -93,6 +117,6 @@ export const useLyricsTranslation = (
     languages: aligned,
     language,
     choose,
-    textOf,
+    shownOf,
   };
 };

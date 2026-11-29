@@ -134,11 +134,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   color: $text-primary;
 }
 
-// The line in the language the reader chose, under its own words: smaller,
-// regular and in the quiet ink, so the words being sung stay the ones read
-// first, and never lit word by word - its words are not sung in that order.
+// The original's words under a line shown in another language: smaller,
+// regular and in the quiet ink, so the language the reader chose is read
+// first, and never lit word by word - what is sung is the line above it.
 // It takes the line's state with it, one step quieter.
-.library-lyrics__translation {
+.library-lyrics__original {
   display: block;
   margin-top: 2px;
   color: $studio-t3;
@@ -147,7 +147,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   line-height: 1.4;
 }
 
-.library-lyrics__line.is-active .library-lyrics__translation {
+.library-lyrics__line.is-active .library-lyrics__original {
   color: $studio-t2;
 }
 

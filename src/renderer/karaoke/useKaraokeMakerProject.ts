@@ -319,6 +319,24 @@ const useKaraokeMakerProject = ({
           // Keep the saved work one Undo away, but use the player's normalized
           // timing now. This prevents a stale shifted draft from making an
           // existing karaoke look out of sync only inside the Maker.
+          //
+          // The other languages come along: they are not timing, and the
+          // draft is the only place they live. Left behind the Undo, the
+          // Maker of a song with timing of its own offered "As recorded"
+          // alone (Ivan, 2026-11-29: "fix maker sometimes not showing the
+          // languages"), and the first edit then saved a draft without them.
+          // Each sheet finds its lines by the original line ids, which the
+          // player's song carries too (its file's parser makes the same ids
+          // every time, and an applied song is the Maker's own).
+          const languages = saved.lyrics.translations;
+          if (languages?.length && !projectRef.current.lyrics.translations) {
+            const withLanguages: IKaraokeMakerProject = {
+              ...projectRef.current,
+              lyrics: { ...projectRef.current.lyrics, translations: languages },
+            };
+            projectRef.current = withLanguages;
+            setProject(withLanguages);
+          }
           persistedDraftUpdatedAtRef.current = projectRef.current.updatedAt;
           setPast([saved]);
           setRestoreToast(t('karaoke.maker.playerTimingLoaded'));

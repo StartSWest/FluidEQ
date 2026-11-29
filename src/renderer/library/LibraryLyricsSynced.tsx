@@ -26,6 +26,7 @@ import { useTranslation } from '../utils/I18nContext';
 import { prefersReducedMotion } from '../utils/bandReveal';
 import { useLibraryPlayer } from './player/LibraryPlayerContext';
 import { useSungWord } from './useSungWord';
+import type { ILyricsShownLine } from './useLyricsTranslation';
 
 type TLineState = 'past' | 'active' | 'next';
 
@@ -77,6 +78,25 @@ const SungWords = ({
   );
 };
 
+/** A line's words: lit one by one where they are timed and the line is the
+ * one being sung, its plain text otherwise. */
+const LineWords = ({
+  words,
+  text,
+  positionMs,
+  isPlaying,
+}: {
+  words: readonly ILyricsWord[] | undefined;
+  text: string;
+  positionMs: number | undefined;
+  isPlaying: boolean;
+}) =>
+  words !== undefined && positionMs !== undefined ? (
+    <SungWords words={words} positionMs={positionMs} isPlaying={isPlaying} />
+  ) : (
+    text
+  );
+
 /**
  * One line. Only the active one hears the clock (`positionMs`), so a reading
  * re-renders the line being sung and the two whose state changed, never the
@@ -90,8 +110,8 @@ const LyricsRow = memo(
     positionMs,
     isPlaying,
     onSeek,
-    translation,
-    translationLanguage,
+    shown,
+    shownLanguage,
   }: {
     line: ILyricsLine;
     index: number;
@@ -99,9 +119,10 @@ const LyricsRow = memo(
     positionMs: number | undefined;
     isPlaying: boolean;
     onSeek: (line: ILyricsLine) => void;
-    /** The line in the language the reader chose, under its own words. */
-    translation?: string;
-    translationLanguage?: string;
+    /** The line in the language the reader chose: shown in its place, with
+     * the original's words small under it. */
+    shown?: ILyricsShownLine;
+    shownLanguage?: string;
   }) => {
     const stateClass = state === 'next' ? '' : ` is-${state}`;
     if (line.text === '') {
@@ -122,24 +143,26 @@ const LyricsRow = memo(
           aria-current={state === 'active' ? 'true' : undefined}
           onClick={() => onSeek(line)}
         >
-          {line.words !== undefined && positionMs !== undefined ? (
-            <SungWords
+          {shown === undefined ? (
+            <LineWords
               words={line.words}
+              text={line.text}
               positionMs={positionMs}
               isPlaying={isPlaying}
             />
           ) : (
-            line.text
-          )}
-          {translation !== undefined && (
-            // Never lit word by word: its words are in another order than
-            // the ones being sung, and a lit word there would be a wrong one.
-            <span
-              className="library-lyrics__translation"
-              lang={translationLanguage}
-            >
-              {translation}
-            </span>
+            <>
+              <span lang={shownLanguage}>
+                <LineWords
+                  words={shown.words}
+                  text={shown.text}
+                  positionMs={positionMs}
+                  isPlaying={isPlaying}
+                />
+              </span>
+              {/* The reference, never lit: what is sung is the row above. */}
+              <span className="library-lyrics__original">{line.text}</span>
+            </>
           )}
         </button>
       </li>
@@ -164,8 +187,8 @@ export const LibraryLyricsSyncedView = ({
   positionMs,
   isPlaying,
   onPlayFrom,
-  translationOf,
-  translationLanguage,
+  shownOf,
+  shownLanguage,
 }: {
   lines: readonly ILyricsLine[];
   positionMs: number;
@@ -173,8 +196,8 @@ export const LibraryLyricsSyncedView = ({
   /** A press on a line: play the song from its time. */
   onPlayFrom: (timeMs: number) => void;
   /** Each line in the language the reader chose, by the line itself. */
-  translationOf?: ReadonlyMap<ILyricsLine, string>;
-  translationLanguage?: string;
+  shownOf?: ReadonlyMap<ILyricsLine, ILyricsShownLine>;
+  shownLanguage?: string;
 }) => {
   // The words and their times, and the stanzas as the file parts them -
   // never a row of dots, which drew pauses between lines sung straight
@@ -316,8 +339,8 @@ export const LibraryLyricsSyncedView = ({
               positionMs={state === 'active' ? positionMs : undefined}
               isPlaying={isPlaying}
               onSeek={handleSeek}
-              translation={translationOf?.get(line)}
-              translationLanguage={translationLanguage}
+              shown={shownOf?.get(line)}
+              shownLanguage={shownLanguage}
             />
           );
         })}
@@ -340,12 +363,12 @@ export const LibraryLyricsSyncedView = ({
  * (`useLyricsTranslation`). */
 const LibraryLyricsSynced = ({
   lines,
-  translationOf,
-  translationLanguage,
+  shownOf,
+  shownLanguage,
 }: {
   lines: readonly ILyricsLine[];
-  translationOf?: ReadonlyMap<ILyricsLine, string>;
-  translationLanguage?: string;
+  shownOf?: ReadonlyMap<ILyricsLine, ILyricsShownLine>;
+  shownLanguage?: string;
 }) => {
   const { positionMs, isPlaying, seek, toggle } = useLibraryPlayer();
   // A press plays the song from that line, paused or stopped as it may be:
@@ -367,8 +390,8 @@ const LibraryLyricsSynced = ({
       positionMs={positionMs}
       isPlaying={isPlaying}
       onPlayFrom={playFrom}
-      translationOf={translationOf}
-      translationLanguage={translationLanguage}
+      shownOf={shownOf}
+      shownLanguage={shownLanguage}
     />
   );
 };

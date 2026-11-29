@@ -296,7 +296,6 @@ const KaraokeDrawing = () => {
             song={HELP_SONG}
             playheadMs={HELP_PLAYHEAD_MS}
             onSeek={nothing}
-            showTranslationPicker={false}
           />
           <div className="karaoke-stage__guides" style={PITCH_STYLE}>
             <KaraokeChordGuide

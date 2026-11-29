@@ -47,7 +47,6 @@ import {
   paintKaraokeLyricsTranslationLine,
   useKaraokeLyricsTranslationSelection,
 } from './karaokeLyricsTranslation';
-import LyricsLanguagePicker from './LyricsLanguagePicker';
 import { rainbowColourAt } from '../utils/rainbowPalette';
 import {
   readAccent,
@@ -91,25 +90,17 @@ interface IKaraokeLyricsProps {
   captureLineId?: string;
   captureLineState?: 'pending' | 'started' | 'complete';
   /**
-   * Whether this instance renders its own language picker. Default true.
+   * Which language the words are shown in, chosen by something other than
+   * the song's kept choice.
    *
-   * False for an embedded preview whose own surrounding chrome already owns
-   * the choice of language -- `KaraokeMakerPreview.tsx` passes `false` and
-   * its own `translationLanguage` prop instead, so a second, independently
-   * scoped picker never appears stacked against the Maker toolbar's one.
-   * Independent of `translationLanguage` below: hiding the picker never
-   * hides the row it controls.
-   */
-  showTranslationPicker?: boolean;
-  /**
-   * Which language paints as the second row, chosen by something other than
-   * this instance's own picker.
+   * Undefined (the stage) means the choice kept for the song
+   * (`songLanguageChoice.ts`), which the stage bar's picker sets
+   * (`KaraokeStageLanguage`). Supplied (the Maker preview) overrides it
+   * entirely: the preview shows the sheet its toolbar is editing.
    *
-   * Undefined (the player's own usage) means this instance's internal picker
-   * state decides. Supplied (the Maker preview's usage) overrides it
-   * entirely, so an instance with its picker hidden still paints the row for
-   * whatever an *external* picker selected -- the row is not the picker's
-   * to withhold.
+   * The words draw no picker of their own: the choice lives in the bar above
+   * them, with the stage's other choices (Ivan, 2026-11-29: "put that on top
+   * ... in the bar"). A chip at the corner of the canvas was not seen.
    */
   translationLanguage?: string;
   /**
@@ -185,7 +176,7 @@ interface ILyricEntranceState {
 }
 
 const KaraokeLyrics = ({
-  song,
+  song: givenSong,
   playheadMs,
   onSeek,
   followRequestKey = 0,
@@ -195,7 +186,6 @@ const KaraokeLyrics = ({
   activeLineId,
   captureLineId,
   captureLineState,
-  showTranslationPicker = true,
   translationLanguage: externalTranslationLanguage,
   isActive = true,
   overPicture = false,
@@ -214,14 +204,14 @@ const KaraokeLyrics = ({
   /** Wakes the drawing loop; nothing while it is not running. */
   const kickLyricsRef = useRef<() => void>(() => undefined);
   const entranceStateRef = useRef<ILyricEntranceState>({
-    songId: song.id,
+    songId: givenSong.id,
     startedAtMs: performance.now(),
   });
   // Reset synchronously with the incoming song. Waiting for an effect would
   // allow one fully opaque frame from a newly loaded song to flash first.
-  if (entranceStateRef.current.songId !== song.id) {
+  if (entranceStateRef.current.songId !== givenSong.id) {
     entranceStateRef.current = {
-      songId: song.id,
+      songId: givenSong.id,
       startedAtMs: performance.now(),
     };
   }
@@ -232,12 +222,12 @@ const KaraokeLyrics = ({
   overPictureRef.current = overPicture;
   const {
     isSelectedTranslationEmpty,
-    originalLanguage,
-    setTranslationLanguage,
-    translationLanguage,
-    translations,
+    shownSong: song,
     translationTextById,
-  } = useKaraokeLyricsTranslationSelection(song, externalTranslationLanguage);
+  } = useKaraokeLyricsTranslationSelection(
+    givenSong,
+    externalTranslationLanguage,
+  );
   const detectedActiveIndex = findActiveKaraokeLine(song.lines, playheadMs);
   const requestedActiveIndex = activeLineId
     ? song.lines.findIndex((line) => line.id === activeLineId)
@@ -1092,16 +1082,6 @@ const KaraokeLyrics = ({
     );
   }
 
-  // A language switched while singing cannot be two clicks deep, so this
-  // lives beside the canvas rather than in the transport menu. Whether *this
-  // instance* draws the picker is `showTranslationPicker` (a prop, default
-  // true) -- deliberately independent of whether the row itself paints
-  // (`translationTextById`, from the hook above): `KaraokeMakerPreview.tsx`
-  // hides its own picker, because the Maker toolbar's own translation picker
-  // already owns that choice for the same screen, but still passes its own
-  // `translationLanguage` through so the row keeps painting -- a translation
-  // editor whose preview cannot show translations would be the feature
-  // failing at the one place it matters most.
   return (
     <div
       className={`karaoke-lyrics-shell${isFollowing ? '' : ' is-browsing'}`}
@@ -1123,13 +1103,15 @@ const KaraokeLyrics = ({
         onClick={onCanvasClick}
         onKeyDown={onCanvasKeyDown}
       />
-      <LyricsLanguagePicker
-        originalLanguage={originalLanguage}
-        languages={showTranslationPicker ? translations : []}
-        value={translationLanguage}
-        onChange={setTranslationLanguage}
-        isEmpty={isSelectedTranslationEmpty}
-      />
+      {isSelectedTranslationEmpty && (
+        // A chosen language with nothing in it yet says so, rather than the
+        // stage quietly showing the original as if nothing were chosen.
+        <div className="karaoke-lyrics__translation-picker">
+          <p className="karaoke-lyrics__translation-empty">
+            {t('karaoke.translation.empty')}
+          </p>
+        </div>
+      )}
       {showFollowButton && !isFollowing && (
         <button
           type="button"

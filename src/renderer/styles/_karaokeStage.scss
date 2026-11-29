@@ -95,6 +95,24 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 // A two- or three-way switch: a hairline round it, the chosen part on the
 // Library's chosen tint.
+// The words' language beside the background choice, on the Library's quiet
+// dropdown face (`_libraryWorkspace.scss`): sized to its language's name,
+// on one line, never squeezed by the row - the crumb gives way first.
+.karaoke-stage-bar__language {
+  display: flex;
+  flex: 0 0 auto;
+
+  .dropdown > [role='menu'] {
+    white-space: nowrap;
+  }
+
+  .karaoke-button__icon {
+    width: 15px;
+    height: 15px;
+    flex: none;
+  }
+}
+
 // The scene picker beside the background choice: the graph strip's pill,
 // as long as its name allows and never wider than the row can give.
 .karaoke-stage-bar__look {
@@ -227,6 +245,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
     > span {
       display: none;
     }
+  }
+
+  // The words' language folds to its globe with them; its menu, portalled
+  // outside the bar, still names every language.
+  .karaoke-stage-bar__language .karaoke-stage-bar__language-name {
+    display: none;
   }
 }
 

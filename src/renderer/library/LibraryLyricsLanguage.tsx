@@ -15,10 +15,10 @@ import type { ILyricsTranslation } from './useLyricsTranslation';
  * Maker keeps for the song, by its own name — the stage's choice, kept for
  * the song (`songLanguageChoice.ts`). One press to open, one to pick.
  *
- * In the foot and not floated over the lines as the stage's chip is: in a
- * pane this narrow a chip at a corner of the lines covered the end of the
- * line passing under it. It wears the Library's quiet dropdown face, the one
- * a video's subtitle language wore in this same row.
+ * In the foot and not floated over the lines: in a pane this narrow a chip
+ * at a corner of the lines covered the end of the line passing under it. It
+ * wears the Library's quiet dropdown face, as the stage bar's does
+ * (`KaraokeStageLanguage`).
  */
 const LibraryLyricsLanguage = ({
   translation,

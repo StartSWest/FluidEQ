@@ -18,7 +18,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { ReactNode, useCallback, useMemo } from 'react';
 import { readTextInk } from '../utils/theme';
-import { IKaraokeLine, IKaraokeSong } from '../../common/karaoke/types';
+import {
+  IKaraokeLine,
+  IKaraokeSong,
+  IKaraokeToken,
+} from '../../common/karaoke/types';
 import { KARAOKE_ORIGINAL_LANGUAGE } from '../../common/karaoke/makerProject';
 import { karaokeSongKeyOfId } from '../../common/karaoke/songTranslations';
 import karaokeLanguageName from './karaokeLanguageName';
@@ -31,8 +35,8 @@ import {
 } from './karaokeLyricText';
 
 /**
- * The player's second lyric row: which language it shows, and how it is
- * painted.
+ * The player's language: which one the words are sung in on screen, and the
+ * quiet second row that carries the original under them.
  *
  * `useKaraokeLyricsTranslationSelection` and `karaokeLyricsTranslationOptions`
  * are the pure-derivation half — which sheet is selected, whether its row is
@@ -40,18 +44,18 @@ import {
  * that render component holds only the JSX and the draw loop, not the state
  * arithmetic behind them.
  *
- * `karaokeLyricsTranslationBudget` and `paintKaraokeLyricsTranslationLine`
- * below are the paint half: one quiet, line-level label under whichever
- * language is currently focused, painted without the original's per-word
- * highlight.
+ * A chosen language is the main text: its lines take the original's place on
+ * the stage, big and lit word by word on the times the Maker seeded them with
+ * over the original's own window (`seedKaraokeTranslation`), and the
+ * original goes under each one, small (Ivan, 2026-11-29: "it needs to be the
+ * main text and the original smaller below"). It used to be the other way
+ * round, a small translation under the English, which put the language the
+ * singer asked for in the type nobody can read while singing.
  *
- * No highlight, ever, on purpose. `KaraokeLyrics.tsx` times its progress fill
- * to the Nth *original* word, and a translation's word order is not the
- * original's — the third Spanish word is routinely not what is being sung
- * when the third English word lights up. A wrong highlight reads as
- * confident and is worse than none, so this row paints static text only, the
- * same rule Task 9 wrote into the Maker's own
- * `makerCanvas/paintTranslation.ts`.
+ * `karaokeLyricsTranslationBudget` and `paintKaraokeLyricsTranslationLine`
+ * below are the paint half of that second row: one quiet, line-level label,
+ * never lit word by word — it is the reference, and what is being sung is
+ * the row above it.
  *
  * The other half of that task's lesson is what this module exists to keep out
  * of `KaraokeLyrics.tsx`'s own draw loop: a second row of text is a budgeted
@@ -68,8 +72,11 @@ export interface IKaraokeLyricsTranslationSelection {
    * use below. */
   originalLanguage: string;
   translations: readonly { language: string; lines: IKaraokeLine[] }[];
-  /** The language currently showing as the second row -- `originalLanguage`
-   * means "no row". Either the song's kept choice (`songLanguageChoice.ts`),
+  /** The song as the stage draws it: its own, or with the chosen language's
+   * lines in the original's place (`karaokeSongInLanguage`). */
+  shownSong: IKaraokeSong;
+  /** The language the words are shown in -- `originalLanguage` means the
+   * song as recorded, with no second row. Either the song's kept choice (`songLanguageChoice.ts`),
    * or, when `externalLanguage` was supplied, exactly that value. */
   translationLanguage: string;
   /** Keeps the song's choice, for every surface that shows its words.
@@ -80,7 +87,8 @@ export interface IKaraokeLyricsTranslationSelection {
    * only section markers and blanks: the row must say so rather than paint
    * nothing. */
   isSelectedTranslationEmpty: boolean;
-  /** Undefined means no row this frame, and an empty sheet counts as none —
+  /** The original's words under each line shown in another language, by the
+   * line's id. Undefined means no row this frame, and an empty sheet counts as none —
    * the caller reserves this row's height on the field being defined. Rebuilt
    * only when the selected sheet itself changes, not every frame: sixty times
    * a second across up to seven visible lines is a lot of token-joining for
@@ -130,12 +138,25 @@ export const useKaraokeLyricsTranslationSelection = (
     translationLanguage === originalLanguage
       ? undefined
       : translations.find((entry) => entry.language === translationLanguage);
+  const shownSong = useMemo(
+    () =>
+      activeTranslationSheet
+        ? karaokeSongInLanguage(song, activeTranslationSheet)
+        : song,
+    [activeTranslationSheet, song],
+  );
   const translationTextById = useMemo(() => {
     if (!activeTranslationSheet) {
       return undefined;
     }
+    // Under the lines that are shown in the other language only: a line the
+    // sheet has no partner for stays in the original, and a copy of it under
+    // itself would be noise.
+    const shownInLanguage = new Set(
+      activeTranslationSheet.lines.map((line) => line.id),
+    );
     const textById = karaokeLyricsTranslationTextById(
-      activeTranslationSheet.lines,
+      song.lines.filter((line) => shownInLanguage.has(line.id)),
     );
     // Undefined rather than an empty Map. `KaraokeLyrics.tsx` budgets this
     // row's height on the map being *defined*, so a sheet whose lines are all
@@ -143,7 +164,7 @@ export const useKaraokeLyricsTranslationSelection = (
     // row with nothing painted in it — an emptier stage for no reason a reader
     // could name.
     return textById.size ? textById : undefined;
-  }, [activeTranslationSheet]);
+  }, [activeTranslationSheet, song.lines]);
   // A sheet with no lines at all and a sheet with nothing paintable in them
   // are the same thing to a reader: both need the row to say so rather than
   // silently show nothing.
@@ -153,10 +174,87 @@ export const useKaraokeLyricsTranslationSelection = (
   return {
     originalLanguage,
     translations,
+    shownSong,
     translationLanguage,
     setTranslationLanguage: setPickedLanguage,
     isSelectedTranslationEmpty,
     translationTextById,
+  };
+};
+
+/** From the first timed word's start to the last one's end. */
+const timedSpan = (
+  tokens: readonly IKaraokeToken[],
+): { startMs: number; endMs: number } | undefined => {
+  const starts = tokens.flatMap((token) =>
+    token.startMs === undefined ? [] : [token.startMs],
+  );
+  const ends = tokens.flatMap((token) =>
+    token.endMs === undefined ? [] : [token.endMs],
+  );
+  return starts.length && ends.length
+    ? { startMs: Math.min(...starts), endMs: Math.max(...ends) }
+    : undefined;
+};
+
+/**
+ * A translated line's words, moved and scaled from the span they were
+ * seeded over (the original's words, as the Maker had them) into the span
+ * the original's words have on this stage. The two are the same whenever the
+ * song's timing and the Maker's agree; when the player's timing won over a
+ * shifted draft, the words would otherwise light before or after the line
+ * they belong to is sung.
+ */
+const fitTokens = (
+  tokens: readonly IKaraokeToken[],
+  original: readonly IKaraokeToken[],
+): IKaraokeToken[] => {
+  const seeded = timedSpan(tokens);
+  const target = timedSpan(original);
+  if (!seeded || !target || target.endMs <= target.startMs) {
+    return [...tokens];
+  }
+  const { startMs, endMs } = target;
+  const from = seeded.startMs;
+  const span = seeded.endMs - from;
+  if (span <= 0 || (from === startMs && span === endMs - startMs)) {
+    return [...tokens];
+  }
+  const scale = (endMs - startMs) / span;
+  const place = (ms: number | undefined) =>
+    ms === undefined ? undefined : startMs + (ms - from) * scale;
+  return tokens.map((token) => ({
+    ...token,
+    startMs: place(token.startMs),
+    endMs: place(token.endMs),
+  }));
+};
+
+/**
+ * The song with a language's lines in the original's place, each keeping the
+ * original line's id and window — so which line is being sung, a press on a
+ * line, the capture guide's line and the follow all go on exactly as they do
+ * in the original — and its own words timed inside it (`fitTokens`). A line
+ * the sheet has no words for stays as recorded, and section markers stay as
+ * they are.
+ */
+export const karaokeSongInLanguage = (
+  song: IKaraokeSong,
+  sheet: { language: string; lines: readonly IKaraokeLine[] },
+): IKaraokeSong => {
+  const byId = new Map(sheet.lines.map((line) => [line.id, line]));
+  return {
+    ...song,
+    lines: song.lines.map((line) => {
+      const partner = line.kind === 'section' ? undefined : byId.get(line.id);
+      return partner?.tokens.length
+        ? {
+            ...line,
+            tokens: fitTokens(partner.tokens, line.tokens),
+          }
+        : line;
+    }),
+    meta: { ...song.meta, language: sheet.language },
   };
 };
 

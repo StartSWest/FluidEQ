@@ -17,6 +17,8 @@ import type { IKaraokeSong } from 'common/karaoke/types';
 import type { ILibraryLyricsAnswer } from 'common/library/lyrics';
 import type { ILibraryTrack } from 'common/library/types';
 import KaraokeLyrics from 'renderer/karaoke/KaraokeLyrics';
+import KaraokeStageLanguage from 'renderer/karaoke/KaraokeStageLanguage';
+import { karaokeSongInLanguage } from 'renderer/karaoke/karaokeLyricsTranslation';
 import useStageTranslations from 'renderer/karaoke/useStageTranslations';
 import LibraryLyricsTab from 'renderer/library/LibraryLyricsTab';
 
@@ -142,17 +144,28 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-/** The stage as the Karaoke workspace mounts it. */
+/** The stage as the Karaoke workspace mounts it: the language in the bar,
+ * the words under it. */
 const Stage = ({ song }: { song: IKaraokeSong }) => {
-  const lyricsSong = useStageTranslations(song);
+  const lyricsSong = useStageTranslations(song) ?? song;
   return (
-    <KaraokeLyrics
-      song={lyricsSong ?? song}
-      playheadMs={8_200}
-      onSeek={jest.fn()}
-    />
+    <>
+      <KaraokeStageLanguage song={lyricsSong} />
+      <KaraokeLyrics song={lyricsSong} playheadMs={8_200} onSeek={jest.fn()} />
+    </>
   );
 };
+
+/** The language the stage's words are drawn in. */
+const stageLanguage = () =>
+  screen.getByRole('button', { name: /Lyric line/ }).getAttribute('lang');
+
+/** Each Library line: what it shows, and the original small under it. */
+const libraryLines = (container: HTMLElement) =>
+  [...container.querySelectorAll('.library-lyrics__line')].map((line) => ({
+    shown: line.querySelector('[lang]')?.textContent ?? line.textContent ?? '',
+    original: line.querySelector('.library-lyrics__original')?.textContent,
+  }));
 
 const settle = () =>
   act(async () => {
@@ -205,6 +218,17 @@ describe('the Karaoke stage', () => {
     expect(choices()).toEqual(['As recorded', 'español', 'français']);
   });
 
+  it('draws the chosen language as the words, with the original under them', async () => {
+    const { key } = songFile();
+    drafts[`maker-${key}`] = draft(key, 2);
+    await showStage(key);
+    expect(stageLanguage()).toBeNull();
+    pick('español');
+    expect(stageLanguage()).toBe('es');
+    pick('As recorded');
+    expect(stageLanguage()).toBeNull();
+  });
+
   it('offers nothing for a song whose draft has no other language', async () => {
     const { key } = songFile();
     drafts[`maker-${key}`] = draft(key, 0);
@@ -226,22 +250,25 @@ describe('the Karaoke stage', () => {
 });
 
 describe('the Library Lyrics tab', () => {
-  it('offers the same three choices, and lays the chosen language under each line', async () => {
+  it('offers the same three choices, and shows the chosen language with the original under it', async () => {
     const { key, mtimeMs } = songFile();
     drafts[`maker-${key}`] = draft(key, 2);
     const { container } = await showLibrary(mtimeMs);
     expect(choices()).toEqual(['As recorded', 'español', 'français']);
-    expect(container.querySelector('.library-lyrics__translation')).toBeNull();
+    expect(libraryLines(container)).toEqual(
+      ORIGINAL.map((text) => ({ shown: text, original: undefined })),
+    );
 
     pick('français');
-    const translations = [
-      ...container.querySelectorAll('.library-lyrics__translation'),
-    ];
-    expect(translations.map((node) => node.textContent)).toEqual(FRENCH);
-    expect(translations[0]).toHaveAttribute('lang', 'fr');
+    expect(libraryLines(container)).toEqual(
+      FRENCH.map((text, index) => ({ shown: text, original: ORIGINAL[index] })),
+    );
+    expect(
+      container.querySelector('.library-lyrics__line [lang]'),
+    ).toHaveAttribute('lang', 'fr');
 
     pick('As recorded');
-    expect(container.querySelector('.library-lyrics__translation')).toBeNull();
+    expect(container.querySelector('.library-lyrics__original')).toBeNull();
   });
 
   it('offers nothing for a song with no other language', async () => {
@@ -252,7 +279,7 @@ describe('the Library Lyrics tab', () => {
       screen.getByRole('button', { name: ORIGINAL[0] }),
     ).toBeInTheDocument();
     expect(picker()).toBeNull();
-    expect(container.querySelector('.library-lyrics__translation')).toBeNull();
+    expect(container.querySelector('.library-lyrics__original')).toBeNull();
   });
 });
 
@@ -266,11 +293,7 @@ describe('one choice per song', () => {
 
     const { container } = await showLibrary(mtimeMs);
     expect(picker()).toHaveTextContent('español');
-    expect(
-      [...container.querySelectorAll('.library-lyrics__translation')].map(
-        (node) => node.textContent,
-      ),
-    ).toEqual(SPANISH);
+    expect(libraryLines(container).map((line) => line.shown)).toEqual(SPANISH);
 
     pick('français');
     cleanup();
@@ -289,5 +312,48 @@ describe('one choice per song', () => {
     cleanup();
     await showStage(second.key);
     expect(picker()).toHaveTextContent('As recorded');
+  });
+});
+
+describe('a song in another language', () => {
+  it('keeps every line where it was and times its words inside the line', () => {
+    const song = karaokeSong('swap-1-1');
+    const [first] = song.lines;
+    const shifted = {
+      language: 'es',
+      lines: [
+        {
+          id: first.id,
+          // Seeded 500 ms later than the stage has the line: the words are
+          // moved back into the line's own span, not lit after it.
+          tokens: [
+            { text: 'Cuerdas', startsWord: true, startMs: 1_500, endMs: 2_500 },
+            {
+              text: 'del puerto',
+              startsWord: true,
+              startMs: 2_500,
+              endMs: 4_500,
+            },
+          ],
+        },
+      ],
+    };
+    const shown = karaokeSongInLanguage(song, shifted);
+    expect(shown.meta.language).toBe('es');
+    expect(shown.lines.map((line) => line.id)).toEqual(
+      song.lines.map((line) => line.id),
+    );
+    expect(shown.lines[0]).toMatchObject({
+      startMs: first.startMs,
+      endMs: first.endMs,
+    });
+    expect(
+      shown.lines[0].tokens.map((token) => [token.startMs, token.endMs]),
+    ).toEqual([
+      [1_000, 2_000],
+      [2_000, 4_000],
+    ]);
+    // A line the sheet has no words for stays as recorded.
+    expect(shown.lines[1]).toBe(song.lines[1]);
   });
 });

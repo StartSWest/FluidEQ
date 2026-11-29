@@ -24,6 +24,7 @@ import KaraokeBackdrop, { karaokeBackdropKind } from './KaraokeBackdrop';
 import KaraokeChordGuide from './KaraokeChordGuide';
 import KaraokeLyrics from './KaraokeLyrics';
 import useStageTranslations from './useStageTranslations';
+import KaraokeStageLanguage from './KaraokeStageLanguage';
 import KaraokePitchScore from './KaraokePitchScore';
 import Spinner from '../icons/Spinner';
 import karaokeMicrophoneImage from '../../../assets/karaoke-microphone.png';
@@ -247,6 +248,7 @@ const KaraokeWorkspaceView = ({
     <KaraokeStageToolbar
       leading={playlistExpand}
       song={song}
+      language={lyricsSong && <KaraokeStageLanguage song={lyricsSong} />}
       guides={guides}
       setGuides={setGuides}
       background={background}
