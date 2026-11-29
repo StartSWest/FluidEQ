@@ -208,18 +208,24 @@
  * publishing keep their older floors.
  *
  * Amended, not raised, before its first release (2026-11-29, for FluidEQ
- * 2.6), because three of its sentences were already false of what 2.6 does:
+ * 2.6), because two of its sentences were already false of what 2.6 does:
  * "FluidEQ's service never receives your presets" while Copy share link keeps
- * a preset on the service for anybody holding the link (premium 0116); "the
- * one count is the audio engine" and "nothing is kept" of downloads while
- * every scene file comes through R2 with each account's links counted per
- * day for 90 days (premium 0117, `scene_media_days` and `scene_media_marks`);
- * and the Studio "in FluidEQ" when it left for FluidWallpapers in 2.6. So the
- * text names the preset link, opening one, the downloads and their count,
- * Cloudflare beside Supabase, where mail to the support address is read, the
- * lyric and subtitle searches that open in the browser, and the Studio in
- * FluidWallpapers. The effective date moves with it: no release had carried
+ * a preset on the service for anybody holding the link (premium 0116); and
+ * "the one count is the audio engine" and "nothing is kept" of downloads
+ * while every scene file comes through R2 with each account's links counted
+ * per day for 90 days (premium 0117, `scene_media_days` and
+ * `scene_media_marks`). So the text names the preset link, opening one, the
+ * downloads and their count, Cloudflare beside Supabase, where mail to the
+ * support address is read, and the lyric and subtitle searches that open in
+ * the browser. The effective date moves with it: no release had carried
  * revision 15.
+ *
+ * The first amendment also put the Studio "in FluidWallpapers", when FluidEQ
+ * 2.6 was to lose its Studio. Ivan kept it (2026-11-29: "users can create
+ * scenes for FluidEQ there, and other users can create general live
+ * wallpapers on FluidWallpapers"), so "the Studio" is FluidEQ's own again, as
+ * revision 15 first had it; FluidWallpapers, which vendors this text, reads
+ * the same words of its own Studio.
  *
  * And again the same day, still before any release: shared presets'
  * ratings, reviews and reports ship in 2.6 (premium 0128, the app's

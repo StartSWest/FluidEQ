@@ -20,15 +20,15 @@ const terms = {
   'terms.title': 'Terms and privacy',
   'terms.meta': 'Version {version} · In effect since {date}',
   'terms.intro':
-    'These terms cover your FluidEQ account: credits and the scenes you get with them, the Plus subscription, Scenes, the presets you share as links, the Studio in FluidWallpapers, and the scenes you share. They list everything the app sends to FluidEQ’s service, when it goes and who can see it, and, near the end, every other place FluidEQ connects to.',
+    'These terms cover your FluidEQ account: credits and the scenes you get with them, the Plus subscription, Scenes, the presets you share as links, the Studio, and the scenes you share. They list everything the app sends to FluidEQ’s service, when it goes and who can see it, and, near the end, every other place FluidEQ connects to.',
   'terms.introPayouts':
-    'These terms cover your FluidEQ account: credits and the scenes you get with them, the Plus subscription, Scenes, the presets you share as links, the Studio in FluidWallpapers, and the scenes you share and getting paid for them. They list everything the app sends to FluidEQ’s service, when it goes and who can see it, and, near the end, every other place FluidEQ connects to.',
+    'These terms cover your FluidEQ account: credits and the scenes you get with them, the Plus subscription, Scenes, the presets you share as links, the Studio, and the scenes you share and getting paid for them. They list everything the app sends to FluidEQ’s service, when it goes and who can see it, and, near the end, every other place FluidEQ connects to.',
   'terms.link': 'Terms and privacy',
 
   'terms.short.title': 'The short version',
   'terms.short.free.title': 'The equaliser, the rack and the players stay free',
   'terms.short.free.body':
-    'FluidEQ keeps working offline and without an account, as it always has. The Studio, in FluidWallpapers, and publishing are free too.',
+    'FluidEQ keeps working offline and without an account, as it always has. The Studio and publishing are free too.',
   'terms.short.choice.title': 'You choose what is shared',
   'terms.short.choice.body':
     'Nothing you make leaves your computer unless you share, export or publish it.',
@@ -119,8 +119,7 @@ const terms = {
     'Every signed-in account: on the scenes you publish and on your maker page in Scenes, where they can be searched. Names that pose as FluidEQ or its staff are refused. Your display name also shows on the presets you share as links, to anyone with the link.',
   'terms.sent.sceneExport.what':
     'A scene you export: its code, settings, pictures, 3D models and ambient elements',
-  'terms.sent.sceneExport.when':
-    'When you press Export in the Studio, in FluidWallpapers',
+  'terms.sent.sceneExport.when': 'When you press Export in the Studio',
   'terms.sent.sceneExport.who':
     'The service checks the scene, removes the comments from its code and signs it, adding your display name and account id to the file. It keeps a record of which scene and version you exported, when, and a fingerprint of the file. Whoever you send the file to sees your display name and account id; the scene plays for them once they own it.',
   'terms.sent.sceneLike.what':
@@ -143,8 +142,7 @@ const terms = {
     'Only daily totals are kept: one number per engine per day. Nothing ties it to you, your account or your computer, and FluidEQ’s maker sees only how many.',
   'terms.sent.scenePublish.what':
     'A scene you publish, as for an export, with one cover picture, up to two categories and a note about what is new, if you write one',
-  'terms.sent.scenePublish.when':
-    'When you press Publish in the Studio, in FluidWallpapers',
+  'terms.sent.scenePublish.when': 'When you press Publish in the Studio',
   'terms.sent.scenePublish.who':
     'Once FluidEQ’s maker approves it, in Scenes, until you unpublish it, anyone signed in to FluidEQ sees its picture, name, categories, version notes, likes and adds, with your display name, handle and maker page, and can watch it for {tasteSeconds} seconds. Members who got it with a credit play it and add it, and Plus members play it while they have Plus. FluidEQ’s maker keeps the scene and the record that you published it, as for an export.',
   'terms.sent.gallery.what':
@@ -251,7 +249,7 @@ const terms = {
   'terms.looks.p1':
     'FluidEQ’s own scenes are the maker’s own work, licensed to you for personal use while you have Plus, or for good once you own one — got with a credit or made free. Please do not copy, share or resell them.',
   'terms.looks.p2':
-    'If you own one of FluidEQ’s own scenes, you can open it in the Studio, in FluidWallpapers, to look inside and take ideas. A copy opened that way cannot be added to your looks, exported or published.',
+    'If you own one of FluidEQ’s own scenes, you can open it in the Studio to look inside and take ideas. A copy opened that way cannot be added to your looks, exported or published.',
   'terms.looks.p3':
     'FluidEQ itself stays free software under the GPL. Nothing here changes a right the GPL gives you.',
 
@@ -287,7 +285,7 @@ const terms = {
   'terms.elsewhere.p3':
     'Models you use: the Karaoke Maker downloads its speech, vocal and melody models from Hugging Face, and the voice denoiser its model from GitHub. Your audio is processed on your computer.',
   'terms.elsewhere.p9':
-    'Your AI assistant: only while “Let your AI see the stage” is on in the Studio, in FluidWallpapers (copying the prompt for your AI turns it on, unless you turned it off yourself), an AI tool on this computer that has your key can ask FluidWallpapers for pictures of your Studio scenes, with its reasons when one cannot play, and for numbers describing how the music you play moves — never the sound itself, and never which song it is. What that tool does with them is under its own terms.',
+    'Your AI assistant: only while “Let your AI see the stage” is on in the Studio (copying the prompt for your AI turns it on, unless you turned it off yourself), an AI tool on this computer that has your key can ask FluidEQ for pictures of your Studio scenes, with FluidEQ’s reasons when one cannot play, and for numbers describing how the music you play moves — never the sound itself, and never which song it is. What that tool does with them is under its own terms.',
   'terms.elsewhere.p4':
     'Share Audio: the audio, what is playing and this computer’s name go only to the computer you pair with on your local network, encrypted. This computer’s name is also announced on that network, so the other computer can find it.',
   'terms.elsewhere.p5':

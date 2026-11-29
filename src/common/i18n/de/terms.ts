@@ -3,16 +3,16 @@ const terms = {
   'terms.title': 'Bedingungen und Datenschutz',
   'terms.meta': 'Version {version} · Gültig seit {date}',
   'terms.intro':
-    'Diese Bedingungen gelten für Ihr FluidEQ-Konto: Credits und die Szenen, die Sie damit holen, das Plus-Abonnement, „Szenen“, die Presets, die Sie als Link teilen, das Studio in FluidWallpapers sowie die Szenen, die Sie teilen. Sie führen alles auf, was die App an den Dienst von FluidEQ sendet, wann es gesendet wird und wer es sehen kann, und gegen Ende jeden anderen Ort, mit dem FluidEQ sich verbindet.',
+    'Diese Bedingungen gelten für Ihr FluidEQ-Konto: Credits und die Szenen, die Sie damit holen, das Plus-Abonnement, „Szenen“, die Presets, die Sie als Link teilen, das Studio sowie die Szenen, die Sie teilen. Sie führen alles auf, was die App an den Dienst von FluidEQ sendet, wann es gesendet wird und wer es sehen kann, und gegen Ende jeden anderen Ort, mit dem FluidEQ sich verbindet.',
   'terms.introPayouts':
-    'Diese Bedingungen gelten für Ihr FluidEQ-Konto: Credits und die Szenen, die Sie damit holen, das Plus-Abonnement, „Szenen“, die Presets, die Sie als Link teilen, das Studio in FluidWallpapers sowie die Szenen, die Sie teilen, und die Bezahlung dafür. Sie führen alles auf, was die App an den Dienst von FluidEQ sendet, wann es gesendet wird und wer es sehen kann, und gegen Ende jeden anderen Ort, mit dem FluidEQ sich verbindet.',
+    'Diese Bedingungen gelten für Ihr FluidEQ-Konto: Credits und die Szenen, die Sie damit holen, das Plus-Abonnement, „Szenen“, die Presets, die Sie als Link teilen, das Studio sowie die Szenen, die Sie teilen, und die Bezahlung dafür. Sie führen alles auf, was die App an den Dienst von FluidEQ sendet, wann es gesendet wird und wer es sehen kann, und gegen Ende jeden anderen Ort, mit dem FluidEQ sich verbindet.',
   'terms.link': 'Bedingungen und Datenschutz',
 
   'terms.short.title': 'Die Kurzfassung',
   'terms.short.free.title':
     'Der Equalizer, das Rack und die Player bleiben kostenlos',
   'terms.short.free.body':
-    'FluidEQ funktioniert weiterhin offline und ohne Konto, wie immer. Das Studio in FluidWallpapers und das Veröffentlichen sind ebenfalls kostenlos.',
+    'FluidEQ funktioniert weiterhin offline und ohne Konto, wie immer. Das Studio und das Veröffentlichen sind ebenfalls kostenlos.',
   'terms.short.choice.title': 'Sie entscheiden, was geteilt wird',
   'terms.short.choice.body':
     'Nichts, was Sie erstellen, verlässt Ihren Computer, solange Sie es nicht teilen, exportieren oder veröffentlichen.',
@@ -102,8 +102,7 @@ const terms = {
     'Jedes angemeldete Konto: bei den Szenen, die Sie veröffentlichen, und auf Ihrer Ersteller-Seite unter „Szenen“, wo man nach ihnen suchen kann. Namen, die sich als FluidEQ oder dessen Mitarbeiter ausgeben, werden abgelehnt. Ihr Anzeigename steht auch auf den Presets, die Sie als Link teilen, für alle mit dem Link.',
   'terms.sent.sceneExport.what':
     'Eine Szene, die Sie exportieren: ihr Code, ihre Einstellungen, Bilder, 3D-Modelle und Ambiente-Elemente',
-  'terms.sent.sceneExport.when':
-    'Wenn Sie im Studio in FluidWallpapers auf Exportieren klicken',
+  'terms.sent.sceneExport.when': 'Wenn Sie im Studio auf Exportieren klicken',
   'terms.sent.sceneExport.who':
     'Der Dienst prüft die Szene, entfernt die Kommentare aus ihrem Code und signiert sie, wobei Ihr Anzeigename und Ihre Konto-ID in die Datei geschrieben werden. Er speichert, welche Szene und Version Sie wann exportiert haben, und einen Fingerabdruck der Datei. Wer die Datei erhält, sieht Ihren Anzeigenamen und Ihre Konto-ID; die Szene läuft für diese Person, sobald sie ihr gehört.',
   'terms.sent.sceneLike.what':
@@ -127,7 +126,7 @@ const terms = {
   'terms.sent.scenePublish.what':
     'Eine Szene, die Sie veröffentlichen, wie bei einem Export, mit einem Titelbild, bis zu zwei Kategorien und einer Notiz dazu, was neu ist, falls Sie eine schreiben',
   'terms.sent.scenePublish.when':
-    'Wenn Sie im Studio in FluidWallpapers auf „Veröffentlichen“ klicken',
+    'Wenn Sie im Studio auf „Veröffentlichen“ klicken',
   'terms.sent.scenePublish.who':
     'Sobald der Macher von FluidEQ sie freigibt, sehen unter „Szenen“, bis Sie sie zurückziehen, alle bei FluidEQ Angemeldeten ihr Bild, ihren Namen, ihre Kategorien, Versionsnotizen, „Gefällt mir“-Angaben und Hinzufügungen, mit Ihrem Anzeigenamen, Kürzel und Ihrer Macherseite, und können sie {tasteSeconds} Sekunden lang ansehen. Mitglieder, die sie mit einem Credit geholt haben, spielen sie ab und fügen sie hinzu, und Plus-Mitglieder spielen sie ab, solange sie Plus haben. Der Macher von FluidEQ speichert die Szene und den Nachweis, dass Sie sie veröffentlicht haben, wie bei einem Export.',
   'terms.sent.gallery.what':
@@ -234,7 +233,7 @@ const terms = {
   'terms.looks.p1':
     'FluidEQs eigene Szenen sind die eigene Arbeit des Machers und werden Ihnen zur persönlichen Nutzung lizenziert, solange Sie Plus haben, oder für immer, sobald Ihnen eine gehört — mit einem Credit geholt oder kostenlos gemacht. Bitte kopieren, teilen oder verkaufen Sie sie nicht weiter.',
   'terms.looks.p2':
-    'Wenn Ihnen eine von FluidEQs eigenen Szenen gehört, können Sie sie im Studio in FluidWallpapers öffnen, um hineinzuschauen und Ideen zu sammeln. Eine so geöffnete Kopie lässt sich weder zu Ihren Darstellungen hinzufügen noch exportieren oder veröffentlichen.',
+    'Wenn Ihnen eine von FluidEQs eigenen Szenen gehört, können Sie sie im Studio öffnen, um hineinzuschauen und Ideen zu sammeln. Eine so geöffnete Kopie lässt sich weder zu Ihren Darstellungen hinzufügen noch exportieren oder veröffentlichen.',
   'terms.looks.p3':
     'FluidEQ selbst bleibt freie Software unter der GPL. Nichts hiervon ändert ein Recht, das Ihnen die GPL gibt.',
 
@@ -270,7 +269,7 @@ const terms = {
   'terms.elsewhere.p3':
     'Modelle, die Sie nutzen: Der „Karaoke-Editor“ lädt seine Sprach-, Gesangs- und Melodiemodelle von Hugging Face herunter, die Rauschentfernung für Stimmen ihr Modell von GitHub. Ihr Audio wird auf Ihrem Computer verarbeitet.',
   'terms.elsewhere.p9':
-    'Ihr KI-Assistent: Nur solange „Ihre KI die Bühne sehen lassen“ im Studio in FluidWallpapers eingeschaltet ist (das Kopieren des Prompts für Ihre KI schaltet es ein, es sei denn, Sie haben es selbst ausgeschaltet), kann ein KI-Werkzeug auf diesem Computer, das Ihren Schlüssel hat, FluidWallpapers um Bilder Ihrer Studio-Szenen bitten – mit den Gründen von FluidWallpapers, wenn sich eine nicht abspielen lässt – und um Zahlen, die beschreiben, wie sich die Musik bewegt, die Sie abspielen: nie um den Klang selbst und nie darum, welcher Song es ist. Was dieses Werkzeug damit macht, unterliegt dessen eigenen Bedingungen.',
+    'Ihr KI-Assistent: Nur solange „Ihre KI die Bühne sehen lassen“ im Studio eingeschaltet ist (das Kopieren des Prompts für Ihre KI schaltet es ein, es sei denn, Sie haben es selbst ausgeschaltet), kann ein KI-Werkzeug auf diesem Computer, das Ihren Schlüssel hat, FluidEQ um Bilder Ihrer Studio-Szenen bitten – mit den Gründen von FluidEQ, wenn sich eine nicht abspielen lässt – und um Zahlen, die beschreiben, wie sich die Musik bewegt, die Sie abspielen: nie um den Klang selbst und nie darum, welcher Song es ist. Was dieses Werkzeug damit macht, unterliegt dessen eigenen Bedingungen.',
   'terms.elsewhere.p4':
     '„Audio teilen“: Das Audio, was gerade läuft, und der Name dieses Computers gehen verschlüsselt nur an den Computer, mit dem Sie sich in Ihrem lokalen Netzwerk koppeln. Der Name dieses Computers wird außerdem in diesem Netzwerk bekannt gegeben, damit der andere Computer ihn finden kann.',
   'terms.elsewhere.p5':

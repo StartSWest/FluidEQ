@@ -3,16 +3,16 @@ const terms = {
   'terms.title': 'Condiciones y privacidad',
   'terms.meta': 'Versión {version} · En vigor desde el {date}',
   'terms.intro':
-    'Estas condiciones cubren tu cuenta de FluidEQ: los créditos y las escenas que consigues con ellos, la suscripción Plus, Escenas, los presets que compartes como enlace, el Studio en FluidWallpapers y las escenas que compartes. Enumeran todo lo que la app envía al servicio de FluidEQ, cuándo lo envía y quién puede verlo, y, cerca del final, cada uno de los demás lugares a los que se conecta FluidEQ.',
+    'Estas condiciones cubren tu cuenta de FluidEQ: los créditos y las escenas que consigues con ellos, la suscripción Plus, Escenas, los presets que compartes como enlace, el Estudio y las escenas que compartes. Enumeran todo lo que la app envía al servicio de FluidEQ, cuándo lo envía y quién puede verlo, y, cerca del final, cada uno de los demás lugares a los que se conecta FluidEQ.',
   'terms.introPayouts':
-    'Estas condiciones cubren tu cuenta de FluidEQ: los créditos y las escenas que consigues con ellos, la suscripción Plus, Escenas, los presets que compartes como enlace, el Studio en FluidWallpapers, y las escenas que compartes y cobrar por ellas. Enumeran todo lo que la app envía al servicio de FluidEQ, cuándo lo envía y quién puede verlo, y, cerca del final, cada uno de los demás lugares a los que se conecta FluidEQ.',
+    'Estas condiciones cubren tu cuenta de FluidEQ: los créditos y las escenas que consigues con ellos, la suscripción Plus, Escenas, los presets que compartes como enlace, el Estudio, y las escenas que compartes y cobrar por ellas. Enumeran todo lo que la app envía al servicio de FluidEQ, cuándo lo envía y quién puede verlo, y, cerca del final, cada uno de los demás lugares a los que se conecta FluidEQ.',
   'terms.link': 'Condiciones y privacidad',
 
   'terms.short.title': 'La versión corta',
   'terms.short.free.title':
     'El ecualizador, el rack y los reproductores siguen siendo gratis',
   'terms.short.free.body':
-    'FluidEQ sigue funcionando sin conexión y sin cuenta, como siempre. El Studio, en FluidWallpapers, y publicar también son gratis.',
+    'FluidEQ sigue funcionando sin conexión y sin cuenta, como siempre. El Estudio y publicar también son gratis.',
   'terms.short.choice.title': 'Tú eliges qué se comparte',
   'terms.short.choice.body':
     'Nada de lo que haces sale de tu ordenador a menos que lo compartas, lo exportes o lo publiques.',
@@ -102,8 +102,7 @@ const terms = {
     'Todas las cuentas con sesión iniciada: en las escenas que publicas y en tu página de creador en Escenas, donde se pueden buscar. Se rechazan los nombres que se hacen pasar por FluidEQ o por su equipo. Tu nombre visible aparece también en los presets que compartes como enlace, para cualquiera que tenga el enlace.',
   'terms.sent.sceneExport.what':
     'Una escena que exportas: su código, sus ajustes, sus imágenes, sus modelos 3D y sus elementos de ambiente',
-  'terms.sent.sceneExport.when':
-    'Cuando pulsas Exportar en el Studio, en FluidWallpapers',
+  'terms.sent.sceneExport.when': 'Cuando pulsas Exportar en el Estudio',
   'terms.sent.sceneExport.who':
     'El servicio revisa la escena, quita los comentarios de su código y la firma, añadiendo tu nombre visible y tu id de cuenta al archivo. Guarda un registro de qué escena y versión exportaste, cuándo, y una huella del archivo. Quien reciba el archivo verá tu nombre visible y tu id de cuenta; la escena se reproduce para esa persona cuando es suya.',
   'terms.sent.sceneLike.what':
@@ -126,8 +125,7 @@ const terms = {
     'Solo se guardan totales diarios: un número por motor y por día. Nada lo vincula contigo, con tu cuenta ni con tu ordenador, y el creador de FluidEQ solo ve cuántos.',
   'terms.sent.scenePublish.what':
     'Una escena que publicas, igual que en una exportación, con una imagen de portada, hasta dos categorías y una nota sobre lo que hay de nuevo, si la escribes',
-  'terms.sent.scenePublish.when':
-    'Cuando pulsas Publicar en el Studio, en FluidWallpapers',
+  'terms.sent.scenePublish.when': 'Cuando pulsas Publicar en el Estudio',
   'terms.sent.scenePublish.who':
     'Una vez que el creador de FluidEQ la aprueba, en Escenas, hasta que la retires, cualquiera con sesión iniciada en FluidEQ ve su imagen, nombre, categorías, notas de versión, me gusta y veces añadida, con tu nombre visible, tu alias y tu página de creador, y puede verla durante {tasteSeconds} segundos. Los miembros que la consiguieron con un crédito la reproducen y la añaden, y los miembros de Plus la reproducen mientras tengan Plus. El creador de FluidEQ guarda la escena y el registro de que la publicaste, como en una exportación.',
   'terms.sent.gallery.what':
@@ -234,7 +232,7 @@ const terms = {
   'terms.looks.p1':
     'Las escenas propias de FluidEQ son obra del propio creador, y tienes licencia para usarlas personalmente mientras tengas Plus, o para siempre cuando una es tuya —conseguida con un crédito o hecha gratis—. Por favor, no las copies, compartas ni revendas.',
   'terms.looks.p2':
-    'Si tienes una de las escenas propias de FluidEQ, puedes abrirla en el Studio, en FluidWallpapers, para ver por dentro y sacar ideas. Una copia abierta así no se puede añadir a tus estilos, exportar ni publicar.',
+    'Si tienes una de las escenas propias de FluidEQ, puedes abrirla en el Estudio para ver por dentro y sacar ideas. Una copia abierta así no se puede añadir a tus estilos, exportar ni publicar.',
   'terms.looks.p3':
     'FluidEQ sigue siendo software libre bajo la GPL. Nada de esto cambia ningún derecho que te da la GPL.',
 
@@ -270,7 +268,7 @@ const terms = {
   'terms.elsewhere.p3':
     'Modelos que usas: el Creador de karaoke descarga sus modelos de habla, de voz y de melodía desde Hugging Face, y el reductor de ruido de voz descarga su modelo desde GitHub. Tu audio se procesa en tu ordenador.',
   'terms.elsewhere.p9':
-    'Tu asistente de IA: solo mientras «Deja que tu IA vea el escenario» esté activado en el Studio, en FluidWallpapers (copiar el prompt para tu IA lo activa, salvo que lo hayas desactivado tú), una herramienta de IA de este ordenador que tenga tu clave puede pedir a FluidWallpapers imágenes de tus escenas del Studio, con sus motivos cuando una no puede reproducirse, y números que describen cómo se mueve la música que pones; nunca el sonido en sí ni qué canción es. Lo que esa herramienta haga con ellos se rige por sus propias condiciones.',
+    'Tu asistente de IA: solo mientras «Deja que tu IA vea el escenario» esté activado en el Estudio (copiar el prompt para tu IA lo activa, salvo que lo hayas desactivado tú), una herramienta de IA de este ordenador que tenga tu clave puede pedir a FluidEQ imágenes de tus escenas del Estudio, con los motivos de FluidEQ cuando una no puede reproducirse, y números que describen cómo se mueve la música que pones; nunca el sonido en sí ni qué canción es. Lo que esa herramienta haga con ellos se rige por sus propias condiciones.',
   'terms.elsewhere.p4':
     'Compartir audio: el audio, lo que está sonando y el nombre de este ordenador van cifrados y solo al ordenador con el que te emparejas en tu red local. El nombre de este ordenador también se anuncia en esa red, para que el otro ordenador pueda encontrarlo.',
   'terms.elsewhere.p5':

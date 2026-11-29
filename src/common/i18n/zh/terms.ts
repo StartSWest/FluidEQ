@@ -3,15 +3,15 @@ const terms = {
   'terms.title': '条款与隐私',
   'terms.meta': '第 {version} 版 · 自 {date} 起生效',
   'terms.intro':
-    '这些条款适用于你的 FluidEQ 账户：点数以及你用点数获取的场景、Plus 订阅、“场景”、你用链接分享的预设、FluidWallpapers 中的工作室，以及你分享的场景。它们列出了应用发送给 FluidEQ 服务的所有内容、发送时间和谁能看到，并在接近末尾处列出 FluidEQ 连接的其他所有地方。',
+    '这些条款适用于你的 FluidEQ 账户：点数以及你用点数获取的场景、Plus 订阅、“场景”、你用链接分享的预设、工作室，以及你分享的场景。它们列出了应用发送给 FluidEQ 服务的所有内容、发送时间和谁能看到，并在接近末尾处列出 FluidEQ 连接的其他所有地方。',
   'terms.introPayouts':
-    '这些条款适用于你的 FluidEQ 账户：点数以及你用点数获取的场景、Plus 订阅、“场景”、你用链接分享的预设、FluidWallpapers 中的工作室，以及你分享的场景及其收益。它们列出了应用发送给 FluidEQ 服务的所有内容、发送时间和谁能看到，并在接近末尾处列出 FluidEQ 连接的其他所有地方。',
+    '这些条款适用于你的 FluidEQ 账户：点数以及你用点数获取的场景、Plus 订阅、“场景”、你用链接分享的预设、工作室，以及你分享的场景及其收益。它们列出了应用发送给 FluidEQ 服务的所有内容、发送时间和谁能看到，并在接近末尾处列出 FluidEQ 连接的其他所有地方。',
   'terms.link': '条款与隐私',
 
   'terms.short.title': '简要版本',
   'terms.short.free.title': '均衡器、机架和播放器依然免费',
   'terms.short.free.body':
-    'FluidEQ 一如既往地可以离线使用，也无需账户。FluidWallpapers 中的工作室和发布同样免费。',
+    'FluidEQ 一如既往地可以离线使用，也无需账户。工作室和发布同样免费。',
   'terms.short.choice.title': '分享什么由你决定',
   'terms.short.choice.body':
     '你创作的任何内容都不会离开你的电脑，除非你分享、导出或发布它。',
@@ -94,7 +94,7 @@ const terms = {
     '所有已登录的账户：显示在你发布的场景上，以及你在“场景”中的作者主页上，并可在“场景”中被搜索到。冒充 FluidEQ 或其工作人员的名称会被拒绝。你的显示名称也会显示在你用链接分享的预设上，拥有链接的人都能看到。',
   'terms.sent.sceneExport.what':
     '你导出的场景：它的代码、设置、图片、3D 模型和氛围元素',
-  'terms.sent.sceneExport.when': '在 FluidWallpapers 的工作室中点击“导出”时',
+  'terms.sent.sceneExport.when': '在工作室中点击“导出”时',
   'terms.sent.sceneExport.who':
     '服务会检查场景，删除其代码中的注释并为其签名，同时把你的显示名称和账户 ID 写入文件。它会记录你导出了哪个场景、哪个版本、导出时间，以及文件的指纹。收到文件的人会看到你的显示名称和账户 ID；场景归他们所有后才会为他们播放。',
   'terms.sent.sceneLike.what': '屏幕上正在显示哪位会员的场景，以及你对它的赞',
@@ -115,7 +115,7 @@ const terms = {
     '只保存每日总数：每个引擎每天一个数字。没有任何内容把它与你、你的账户或你的电脑关联起来，FluidEQ 的作者只能看到数量。',
   'terms.sent.scenePublish.what':
     '你发布的场景，内容与导出时相同，并附带一张封面图片、最多两个分类，以及一段关于新内容的说明（如果你写了的话）',
-  'terms.sent.scenePublish.when': '在 FluidWallpapers 的工作室中点击“发布”时',
+  'terms.sent.scenePublish.when': '在工作室中点击“发布”时',
   'terms.sent.scenePublish.who':
     '经 FluidEQ 的作者批准后，在“场景”中，直到你取消发布为止，所有已登录 FluidEQ 的人都能看到它的图片、名称、分类、版本说明、点赞数和添加次数，以及你的显示名称、用户名和作者页面，并可以观看 {tasteSeconds} 秒。用点数获取它的会员可以播放和添加它，Plus 会员在拥有 Plus 期间可以播放它。FluidEQ 的作者会保存该场景以及你发布它的记录，与导出时相同。',
   'terms.sent.gallery.what':
@@ -217,7 +217,7 @@ const terms = {
   'terms.looks.p1':
     'FluidEQ 自己的场景是作者本人的作品，在你拥有 Plus 期间授权你个人使用；一旦某个场景归你所有——用点数获取或被设为免费——则永久授权。请勿复制、分享或转售。',
   'terms.looks.p2':
-    '如果你拥有 FluidEQ 的某个场景，可以在 FluidWallpapers 的工作室中打开它，查看内部结构并获取灵感。以这种方式打开的副本不能添加到你的外观、导出或发布。',
+    '如果你拥有 FluidEQ 的某个场景，可以在工作室中打开它，查看内部结构并获取灵感。以这种方式打开的副本不能添加到你的外观、导出或发布。',
   'terms.looks.p3':
     'FluidEQ 本身仍是基于 GPL 的自由软件。这里的任何内容都不会改变 GPL 赋予你的权利。',
 
@@ -253,7 +253,7 @@ const terms = {
   'terms.elsewhere.p3':
     '你使用的模型：“卡拉OK 制作器”从 Hugging Face 下载其语音、人声和旋律模型，语音降噪器从 GitHub 下载其模型。你的音频在你的电脑上处理。',
   'terms.elsewhere.p9':
-    '你的 AI 助手：只有在 FluidWallpapers 的工作室中打开“让你的 AI 看到舞台”时（复制给 AI 的提示词也会将其打开，除非你自己关掉过它），这台电脑上持有你密钥的 AI 工具才能向 FluidWallpapers 请求你工作室场景的图片（场景无法播放时附上它给出的原因），以及描述你所播放音乐如何变化的数字——绝不包括声音本身，也绝不透露是哪首歌。该工具如何使用这些内容，受其自身条款约束。',
+    '你的 AI 助手：只有在工作室中打开“让你的 AI 看到舞台”时（复制给 AI 的提示词也会将其打开，除非你自己关掉过它），这台电脑上持有你密钥的 AI 工具才能向 FluidEQ 请求你工作室场景的图片（场景无法播放时附上 FluidEQ 给出的原因），以及描述你所播放音乐如何变化的数字——绝不包括声音本身，也绝不透露是哪首歌。该工具如何使用这些内容，受其自身条款约束。',
   'terms.elsewhere.p4':
     '“共享音频”：音频、正在播放的内容和这台电脑的名称只会以加密方式发送到你在局域网中配对的那台电脑。这台电脑的名称也会在该网络上广播，以便另一台电脑找到它。',
   'terms.elsewhere.p5':
