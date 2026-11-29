@@ -309,6 +309,9 @@ const KEPT_FILES = [
 
 /** Named in the source and not a remembered choice of the app's. */
 const NOT_SETTING_FILES = [
+  // What 2.4 and 2.5 pinned an older scene version with: named now only so
+  // the launch can take it away (`keptVersions.ts`, 22a9cb0a0), never kept.
+  'version-pins.json',
   // Inside a Studio project, a scene or a chat's own folder.
   'pack.json',
   'scene.json',
