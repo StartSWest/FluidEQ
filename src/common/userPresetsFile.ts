@@ -5,6 +5,7 @@ import {
   portableDspChainSettings,
   portableDspCurve,
 } from './dsp/dspChainPresetFile';
+import { isSharedPresetId } from './presetShare/sharedPresetLink';
 
 /**
  * The listener's own presets: a curve for the main EQ and a rack for the DSP
@@ -38,6 +39,12 @@ export interface IUserDspPreset {
    * tone left the rack have none, and carry theirs in the rack's EQ.
    */
   curve?: IEqSettings;
+  /**
+   * The short link it came in by, or the one the listener shared it under:
+   * what its stars and reviews are read by (premium 0128). An optional field
+   * an older FluidEQ drops, which is all an older FluidEQ needs to do.
+   */
+  sharedId?: string;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -144,11 +151,13 @@ export const readStoredUserPreset = (
     return undefined;
   }
   const curve = portableDspCurve(value.curve);
+  const { sharedId } = value;
   return {
     id,
     name: cleanUserPresetName(name),
     settings: portableDspChainSettings(clampDspSettings(settings)),
     ...(curve ? { curve } : {}),
+    ...(isSharedPresetId(sharedId) ? { sharedId } : {}),
   };
 };
 
@@ -197,11 +206,12 @@ export const toUserPresetStore = (presets: readonly IUserDspPreset[]): string =>
   `${JSON.stringify(
     {
       version: USER_PRESETS_STORE_VERSION,
-      presets: presets.map(({ id, name, settings, curve }) => ({
+      presets: presets.map(({ id, name, settings, curve, sharedId }) => ({
         id,
         name,
         settings,
         ...(curve ? { curve } : {}),
+        ...(sharedId ? { sharedId } : {}),
       })),
     },
     null,

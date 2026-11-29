@@ -9,6 +9,7 @@ import type { IDspCatalogEntry } from '../../dsp/dspPresetCatalog';
 import MenuIcon from '../../icons/MenuIcon';
 import { useTranslation } from '../../utils/I18nContext';
 import { PresetNotesBody } from '../presetCard/PresetNotes';
+import PresetRatingPanel from './rating/PresetRatingPanel';
 
 interface IOwnPresetNotesProps {
   preset: IDspCatalogEntry;
@@ -133,6 +134,11 @@ export const OwnPresetNotes = ({
             {t('myCurves.delete')}
           </button>
         </div>
+      )}
+      {/* A preset that came by a short link, or that went out under one:
+          its stars and reviews, above what it is made of. */}
+      {preset.sharedId && (
+        <PresetRatingPanel sharedId={preset.sharedId} name={preset.name} />
       )}
       <PresetNotesBody preset={preset} />
     </>

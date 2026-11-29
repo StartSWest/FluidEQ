@@ -32,6 +32,7 @@ import { registerCreatorIpc } from './ipc/creator';
 import { registerMemberScenesIpc } from './ipc/memberScenes';
 import { registerMemberSharingIpc } from './ipc/memberSharing';
 import registerSharedPresetLinksIpc from './ipc/sharedPresetLinks';
+import registerSharedPresetRatingsIpc from './ipc/sharedPresetRatings';
 import { registerPlusGalleryIpc } from './ipc/plusGallery';
 import { registerGalleryClipIpc } from './ipc/plusGalleryClip';
 import registerSceneDownloadsPausedNotice from './ipc/sceneDownloadsPaused';
@@ -344,6 +345,12 @@ const registerMemberServices = ({
     session: accountIpc.session,
     logger: log,
   });
+  // Their stars, reviews and reports: read by anyone, given by members.
+  const sharedPresetRatingsIpc = registerSharedPresetRatingsIpc({
+    config: ACCOUNT_CONFIG,
+    session: accountIpc.session,
+    logger: log,
+  });
 
   // The Plus gallery: members' published scenes, found, added and reported;
   // and the member's own side of it — the Studio's Publish, their published
@@ -616,6 +623,7 @@ const registerMemberServices = ({
     disposeDownloadsPaused();
     memberSharingIpc.dispose();
     sharedPresetLinksIpc.dispose();
+    sharedPresetRatingsIpc.dispose();
     memberScenesIpc.dispose();
     // Its listening socket, like the forum's, must not outlive the app.
     studioAgentDoor.dispose().catch(() => undefined);

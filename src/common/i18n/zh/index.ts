@@ -35,6 +35,7 @@ import dspDynamics from './dspDynamics';
 import dspStageSave from './dspStageSave';
 import ownPresets from './ownPresets';
 import presetShare from './presetShare';
+import presetRating from './presetRating';
 import wavePreset from './wavePreset';
 import gaming from './gaming';
 import mic from './mic';
@@ -102,6 +103,7 @@ const zh: Partial<Dictionary> = {
   ...dspStageSave,
   ...ownPresets,
   ...presetShare,
+  ...presetRating,
   ...wavePreset,
   ...gaming,
   ...mic,

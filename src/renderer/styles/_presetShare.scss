@@ -224,8 +224,10 @@ $share-tint: color-mix(in srgb, var(--ink-preset) 13%, transparent);
 .dialog-frame.preset-share-dialog {
   @include dialog.size(720px, 640px);
 
+  // Tall enough for the preset's card and, under it, its stars and two
+  // newest reviews (`PresetRatingGlance`) without a scroll.
   &.is-question {
-    @include dialog.size(560px, 460px);
+    @include dialog.size(560px, 640px);
   }
 }
 

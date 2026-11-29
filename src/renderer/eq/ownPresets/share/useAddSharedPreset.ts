@@ -29,11 +29,18 @@ const useAddSharedPreset = () => {
     persistDspSettings,
     true,
   );
-  return async (preset: IPortableDspChain): Promise<IUserDspPreset> => {
+  return async (
+    preset: IPortableDspChain,
+    sharedId?: string,
+  ): Promise<IUserDspPreset> => {
+    // A preset that came by a short link keeps its id, so its notes can show
+    // its stars and the listener can rate it once they have heard it.
     const saved = await addUserDspPreset(
       preset.name,
       preset.settings,
       preset.curve,
+      undefined,
+      sharedId,
     );
     await apply(saved.id);
     return saved;

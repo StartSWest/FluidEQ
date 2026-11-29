@@ -12,6 +12,16 @@ import {
   type TSharePresetLinkOutcome,
   type TSharedPresetFetchOutcome,
 } from '../common/presetShare/sharedPresetLink';
+import {
+  RATE_SHARED_PRESET,
+  REPORT_SHARED_PRESET,
+  SHARED_PRESET_RATING,
+  UNRATE_SHARED_PRESET,
+  type TPresetRatingAct,
+  type TPresetRatingFetch,
+  type TPresetReportReason,
+  type TStars,
+} from '../common/presetShare/presetRatings';
 
 // A shared preset opened from fluideq.com (`presetLinks.ts`): the window asks
 // for the id waiting when it starts, and again whenever main says one came.
@@ -36,4 +46,24 @@ export const presetLinkBridge = {
     ipcRenderer.invoke(SHARE_PRESET_LINK, name, code),
   fetchSharedPreset: (id: string): Promise<TSharedPresetFetchOutcome> =>
     ipcRenderer.invoke(FETCH_SHARED_PRESET, id),
+  // Its stars, reviews and reports (`ipc/sharedPresetRatings.ts`).
+  fetchPresetRating: (
+    id: string,
+    reviews: number,
+  ): Promise<TPresetRatingFetch> =>
+    ipcRenderer.invoke(SHARED_PRESET_RATING, id, reviews),
+  ratePreset: (
+    id: string,
+    stars: TStars,
+    words: string,
+  ): Promise<TPresetRatingAct> =>
+    ipcRenderer.invoke(RATE_SHARED_PRESET, id, stars, words),
+  unratePreset: (id: string): Promise<TPresetRatingAct> =>
+    ipcRenderer.invoke(UNRATE_SHARED_PRESET, id),
+  reportPreset: (
+    id: string,
+    reason: TPresetReportReason,
+    review: number | null,
+  ): Promise<TPresetRatingAct> =>
+    ipcRenderer.invoke(REPORT_SHARED_PRESET, id, reason, review),
 };

@@ -1,0 +1,78 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+/** 共享預設的評分、評價和檢舉。見 `en/presetRating.ts`。 */
+export default {
+  'presetRating.title': '評分',
+  'presetRating.count': '{count} 個評分',
+  'presetRating.count.one': '1 個評分',
+  'presetRating.new': '新',
+  'presetRating.outOfFive': '{value} 星（滿分 5 星）',
+  'presetRating.spreadRow': '{stars} 星：{count}',
+  'presetRating.notRated': '尚未評分',
+  'presetRating.none': '還沒有評分',
+  'presetRating.noneHint': '聽過之後再來評分。',
+  'presetRating.ownHint':
+    '這是你分享的預設。透過你的連結加入它的人會在這裡評分。',
+  'presetRating.yours': '你的評分',
+  'presetRating.rate': '評分',
+  'presetRating.change': '修改',
+  'presetRating.hidden': '審核期間，你的評價已隱藏。',
+  'presetRating.you': '你',
+  'presetRating.member': '一位 FluidEQ 成員',
+  'presetRating.report': '檢舉',
+  'presetRating.reported': '已檢舉',
+  'presetRating.reportPreset': '檢舉預設',
+  'presetRating.reportedPreset': '你已檢舉此預設',
+  'presetRating.allReviews': '全部 {count} 則評價',
+  'presetRating.fewerReviews': '收合評價',
+  'presetRating.gone': '此預設已不再分享，無法評分。',
+  'presetRating.offline': '評分未能載入。',
+  'presetRating.retry': '重試',
+
+  'presetRating.rateTitle': '為 {name} 評分',
+  'presetRating.rateLead':
+    '你的星級和評價會和你的帳號名稱一起顯示在這裡和預設頁面上。',
+  'presetRating.star.1': '差',
+  'presetRating.star.2': '普通',
+  'presetRating.star.3': '好',
+  'presetRating.star.4': '很好',
+  'presetRating.star.5': '極好',
+  'presetRating.pickStars': '選擇星級',
+  'presetRating.words': '說幾句（選填）',
+  'presetRating.wordsPlaceholder': '它哪裡好？用什麼聽的？',
+  'presetRating.noLinks': '不可含連結',
+  'presetRating.wordsCount': '{count} / {max}',
+  'presetRating.post': '發布評分',
+  'presetRating.update': '更新評分',
+  'presetRating.remove': '刪除我的評分',
+  'presetRating.cancel': '取消',
+  'presetRating.changeLater': '之後可以在同一位置修改。',
+
+  'presetRating.error.suspended': '此帳號目前不能評分或檢舉。',
+  'presetRating.error.own': '這是你自己的預設。',
+  'presetRating.error.takenDown': '你對此預設的評分已被移除。',
+  'presetRating.error.rateLimited': '這一小時內次數太多，請稍後再試。',
+  'presetRating.error.hasLink': '請移除連結：評價中不能包含網址。',
+  'presetRating.error.tooLong': '最多 280 個字元。',
+  'presetRating.error.missing': '此預設已不再分享。',
+  'presetRating.error.offline': 'FluidEQ 伺服器沒有回應。',
+
+  'presetRating.reportTitle': '檢舉 {name}',
+  'presetRating.reportReviewTitle': '檢舉這則評價',
+  'presetRating.reportLead': '告訴我們哪裡有問題。作者看不到是誰檢舉的。',
+  'presetRating.reason.loud': '太大聲或刺耳',
+  'presetRating.reason.loudHint': '聽著難受，或嚴重削波失真',
+  'presetRating.reason.offensive': '名稱或文字令人不適',
+  'presetRating.reason.offensiveHint': '仇恨、騷擾或成人內容',
+  'presetRating.reason.copied': '抄襲他人',
+  'presetRating.reason.copiedHint': '把別人的預設當作自己的發布',
+  'presetRating.reason.spam': '垃圾訊息或廣告',
+  'presetRating.reason.spamHint': '推銷東西的名稱或評價',
+  'presetRating.reportNote': '三次檢舉會將其隱藏，直到審核完成。',
+  'presetRating.send': '送出檢舉',
+  'presetRating.sending': '正在送出…',
+} as const;

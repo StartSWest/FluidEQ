@@ -96,6 +96,8 @@ export interface IDspCatalogEntry {
   /** The tone it plays in the main EQ, if any: see `presetCurve.ts`. */
   curve?: IEqSettings;
   group: string;
+  /** One of the listener's: the short link its stars are read by. */
+  sharedId?: string;
 }
 
 const catalogOf = (

@@ -193,6 +193,7 @@ const presetOf = (
   name: string,
   settings: IDspSettings,
   curve: IEqSettings | undefined,
+  sharedId?: string,
 ): IUserDspPreset => {
   const tone = portableDspCurve(curve);
   return {
@@ -200,6 +201,7 @@ const presetOf = (
     name,
     settings: portableDspChainSettings(settings),
     ...(tone ? { curve: tone } : {}),
+    ...(sharedId ? { sharedId } : {}),
   };
 };
 
@@ -242,22 +244,46 @@ export const addUserDspPreset = (
   name: string,
   settings: IDspSettings,
   curve: IEqSettings | undefined,
-  id: string = newUserPresetId(),
+  id?: string,
+  sharedId?: string,
 ): Promise<IUserDspPreset> =>
   change((current) => {
     const saved = presetOf(
-      id,
+      id ?? newUserPresetId(),
       uniqueUserPresetName(
         name,
         current.map((preset) => preset.name),
       ),
       settings,
       curve,
+      sharedId,
     );
     return { next: [saved, ...current], value: saved };
   });
 
-/** A preset's rack and curve replaced; its name and place kept. */
+/**
+ * The short link a preset of the listener's was shared under, kept with it
+ * so its notes can show what people made of it. A preset that already names
+ * a link keeps that one: a preset taken in from somebody's link and shared
+ * again is still rated under the link it came by.
+ */
+export const rememberSharedId = (
+  id: string,
+  sharedId: string,
+): Promise<IUserDspPreset | undefined> =>
+  change((current) => {
+    const already = current.find((preset) => preset.id === id);
+    if (!already || already.sharedId) {
+      return { next: current, value: already };
+    }
+    const kept = { ...already, sharedId };
+    return {
+      next: current.map((preset) => (preset.id === id ? kept : preset)),
+      value: kept,
+    };
+  });
+
+/** A preset's rack and curve replaced; its name, place and link kept. */
 export const updateUserDspPreset = (
   id: string,
   settings: IDspSettings,
@@ -268,7 +294,7 @@ export const updateUserDspPreset = (
     if (!already) {
       return { next: current, value: undefined };
     }
-    const saved = presetOf(id, already.name, settings, curve);
+    const saved = presetOf(id, already.name, settings, curve, already.sharedId);
     return {
       next: current.map((preset) => (preset.id === id ? saved : preset)),
       value: saved,

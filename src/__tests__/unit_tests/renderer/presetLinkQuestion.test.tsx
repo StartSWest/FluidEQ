@@ -101,8 +101,10 @@ describe('a preset link from a page', () => {
       );
     });
     expect(mockAdd).toHaveBeenCalledTimes(1);
+    // With the link it came by, so its notes can show and take ratings.
     expect(mockAdd).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'Preset Ab3dE6gH' }),
+      'Ab3dE6gH',
     );
   });
 
