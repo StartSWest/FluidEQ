@@ -150,6 +150,18 @@ const terms = {
     'Quand vous ouvrez un lien de préréglage dans FluidEQ, pour récupérer ce préréglage ; rien n’est ajouté avant que vous l’acceptiez',
   'terms.sent.presetOpen.who':
     'Rien n’est conservé. Ouvrir un lien ne demande aucun compte.',
+  'terms.sent.presetRate.what':
+    'Vos étoiles pour un préréglage que quelqu’un a partagé, de une à cinq, et le texte de votre avis si vous en écrivez un, jusqu’à 280 caractères et sans lien',
+  'terms.sent.presetRate.when':
+    'Quand vous notez un préréglage partagé, changez votre note ou la retirez. Vous ne pouvez pas noter le vôtre',
+  'terms.sent.presetRate.who':
+    'Toute personne qui ouvre le préréglage, sur fluideq.com et dans FluidEQ : combien l’ont noté, combien ont donné chaque étoile, la moyenne dès que trois l’ont noté, et les avis avec texte les plus récents, chacun avec le nom affiché de son auteur. Jamais votre e-mail ni votre identifiant de compte.',
+  'terms.sent.presetReport.what':
+    'Un préréglage partagé ou un avis que vous signalez, avec l’un de quatre motifs : trop fort, offensant, copié ou spam',
+  'terms.sent.presetReport.when':
+    'Quand vous cliquez sur Signaler sur un préréglage partagé ou un avis',
+  'terms.sent.presetReport.who':
+    'Gardé avec votre compte. Le créateur de FluidEQ voit combien de signalements un élément a reçus et pourquoi, jamais qui les a envoyés. Trois signalements de comptes différents masquent l’élément jusqu’à ce que le créateur l’ait examiné.',
   'terms.sent.forum.what':
     'Dans le Forum : votre connexion GitHub, puis ce que vous lisez, recherchez, prévisualisez, publiez ou modifiez, et vos réactions',
   'terms.sent.forum.when':
@@ -193,6 +205,8 @@ const terms = {
     'Inspirez-vous des scènes de FluidEQ, mais créez les vôtres : une scène qui est pour l’essentiel une copie de l’une d’elles est refusée quand vous l’exportez ou la publiez.',
   'terms.rules.p3':
     'Vous pouvez dépublier vos propres scènes à tout moment. Toute personne connectée peut signaler une scène publiée. Le créateur de FluidEQ peut retirer une scène, ce qui l’empêche de s’ouvrir où que ce soit et la marque comme retirée dans vos scènes. En refusant une scène envoyée en relecture, ou en retirant ou supprimant une scène publiée, il peut aussi empêcher cette scène, ou toutes vos scènes, d’être exportées, publiées ou envoyées en relecture pendant une durée qu’il choisit ; l’app vous dit combien de temps. Un compte banni avant cette version des conditions reste banni : ses scènes sont masquées, et il ne peut ni publier, ni aimer, ni signaler. Le créateur de FluidEQ peut aussi retirer un lien de préréglage partagé, qui cesse alors de s’ouvrir pour tout le monde et reste retiré.',
+  'terms.rules.p6':
+    'Les règles de ce que vous publiez s’appliquent aux avis que vous écrivez. Toute personne connectée peut signaler un préréglage partagé ou un avis, une fois chacun ; trois signalements le masquent jusqu’à ce que le créateur de FluidEQ le garde, le retire ou le rétablisse, et un avis retiré part avec ses étoiles. Un compte peut noter jusqu’à 60 préréglages par heure et envoyer jusqu’à 30 signalements par heure.',
   'terms.rules.p4':
     'Pour que le service fonctionne pour tout le monde, un compte peut exporter ou publier jusqu’à {sharesPerHour} scènes par heure, tentatives refusées comprises, et garder jusqu’à {maxPublished} scènes publiées. Une scène que vous publiez, et chacune de ses nouvelles versions, attend que le créateur de FluidEQ la lise avant que quiconque d’autre la voie. Une scène est présentée dans Scènes sous votre nom affiché et votre @pseudo ; un compte a donc besoin des deux pour publier.',
   'terms.rules.p5':
@@ -206,11 +220,13 @@ const terms = {
   'terms.keep.p3':
     'Plus : sa formule, son état et sa période, s’il se renouvelle, et les identifiants Stripe de vous comme client et de votre abonnement Plus sont conservés pour vous donner l’accès, ainsi que les scènes de membres que vous avez mises ou ajoutées pour la première fois pendant que vous aviez Plus, pour compter chacune une seule fois pour son auteur. Tout est effacé avec votre compte, et supprimer votre compte met d’abord fin à Plus, pour que plus rien ne soit prélevé. La trace de chaque événement Stripe ne garde que l’identifiant Stripe et l’horodatage.',
   'terms.keep.p4':
-    'Votre compte : demandez sa suppression et il disparaît sous {deletionDays} jours, avec votre profil, vos crédits, les scènes que vous possédez, votre abonnement Plus, les acceptations, les j’aime, les ajouts, les signalements, les préréglages que vous avez partagés par lien, et les scènes que vous avez publiées avec leurs fichiers. Les crédits restant sur un compte supprimé disparaissent avec lui.',
+    'Votre compte : demandez sa suppression et il disparaît sous {deletionDays} jours, avec votre profil, vos crédits, les scènes que vous possédez, votre abonnement Plus, les acceptations, les j’aime, les ajouts, les signalements, vos notes et avis, les préréglages que vous avez partagés par lien, et les scènes que vous avez publiées avec leurs fichiers. Les crédits restant sur un compte supprimé disparaissent avec lui.',
   'terms.keep.p5':
     'Scènes : dépublier une scène la retire de Scènes avec son historique de versions ; si d’autres membres l’ont déjà obtenue, FluidEQ conserve pour eux son fichier et son image, lisibles par eux seuls, jusqu’à la suppression de votre compte. Les J’aime, les ajouts et les signalements qu’elle a reçus restent jusqu’à la suppression des comptes dont ils proviennent, et comptent à nouveau si vous la publiez une nouvelle fois. Une scène bloquée pour non-respect de ces conditions garde une empreinte faite à partir de l’identifiant de votre compte et de celui de la scène, avec le motif et la date, pour rester bloquée.',
   'terms.keep.p10':
     'Préréglages partagés : chaque préréglage que vous avez partagé par lien, avec son nom, ses réglages et la date du partage, est gardé avec votre compte pour que son lien continue de fonctionner, y compris après le retrait du lien. Un lien cesse de s’ouvrir quand le créateur de FluidEQ le retire ou tant que votre compte est suspendu ; pour en faire retirer un, écrivez à {contact}. Tout cela est supprimé avec votre compte.',
+  'terms.keep.p12':
+    'Notes et avis : vos étoiles et votre texte sont gardés jusqu’à ce que vous les retiriez ou que votre compte soit supprimé, et un avis retiré par le créateur de FluidEQ reste gardé, masqué, jusque-là. Tant qu’un compte est suspendu, ses notes ne comptent pas. Les signalements sont gardés jusqu’à la suppression du compte qui les a envoyés ou du préréglage.',
   'terms.keep.p11':
     'Téléchargements : le décompte quotidien des fichiers de scènes et des octets téléchargés par votre compte, et la note d’un jour où il a utilisé la moitié de sa limite ou plus, sont gardés 90 jours et supprimés avec votre compte.',
   'terms.keep.p6':

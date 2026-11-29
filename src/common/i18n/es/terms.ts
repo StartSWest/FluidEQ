@@ -148,6 +148,18 @@ const terms = {
     'Cuando abres un enlace de preset en FluidEQ, para traer ese preset; no se añade nada hasta que dices que sí',
   'terms.sent.presetOpen.who':
     'No se guarda nada. Abrir un enlace no necesita cuenta.',
+  'terms.sent.presetRate.what':
+    'Tus estrellas para un preset que alguien compartió, de una a cinco, y el texto de tu reseña si escribes uno, de hasta 280 caracteres y sin enlaces',
+  'terms.sent.presetRate.when':
+    'Cuando valoras un preset compartido, cambias tu valoración o la retiras. No puedes valorar el tuyo',
+  'terms.sent.presetRate.who':
+    'Cualquiera que abra el preset, en fluideq.com y en FluidEQ: cuántos lo valoraron, cuántos dieron cada estrella, la media cuando lo han valorado tres, y las reseñas con texto más recientes, cada una con el nombre visible de quien la escribió. Nunca tu correo ni tu id de cuenta.',
+  'terms.sent.presetReport.what':
+    'Un preset compartido o una reseña que denuncias, con uno de cuatro motivos: demasiado alto, ofensivo, copiado o spam',
+  'terms.sent.presetReport.when':
+    'Cuando pulsas Denunciar en un preset compartido o en una reseña',
+  'terms.sent.presetReport.who':
+    'Se guarda con tu cuenta. El creador de FluidEQ ve cuántas denuncias tiene algo y por qué, nunca quién las envió. Tres denuncias de cuentas distintas lo ocultan hasta que el creador lo revisa.',
   'terms.sent.forum.what':
     'En el Foro: tu sesión de GitHub y, después, lo que lees, buscas, previsualizas, publicas o editas, y aquello a lo que reaccionas',
   'terms.sent.forum.when':
@@ -191,6 +203,8 @@ const terms = {
     'Toma ideas de las escenas de FluidEQ, pero haz las tuyas: una escena que sea en su mayor parte una copia de una de ellas se rechaza cuando la exportas o la publicas.',
   'terms.rules.p3':
     'Puedes retirar tus propias escenas cuando quieras. Cualquiera con sesión iniciada puede denunciar una escena publicada. El creador de FluidEQ puede retirar una escena, lo que hace que deje de abrirse en todas partes y la marca como retirada en tus escenas. Al rechazar una escena enviada a revisión, o al retirar o borrar una publicada, el creador de FluidEQ también puede impedir que esa escena, o todas las tuyas, se exporten, se publiquen o se envíen a revisión durante el tiempo que él elija; la app te dice cuánto. Una cuenta bloqueada antes de esta versión de las condiciones sigue bloqueada: sus escenas están ocultas y no puede publicar, dar me gusta ni denunciar. El creador de FluidEQ también puede retirar un enlace de preset compartido, que deja de abrirse para todos y sigue retirado.',
+  'terms.rules.p6':
+    'Las reglas de lo que publicas se aplican a las reseñas que escribes. Cualquiera con sesión iniciada puede denunciar un preset compartido o una reseña, una vez cada uno; tres denuncias lo ocultan hasta que el creador de FluidEQ lo mantiene, lo retira o lo devuelve, y una reseña retirada se va con sus estrellas. Una cuenta puede valorar hasta 60 presets por hora y enviar hasta 30 denuncias por hora.',
   'terms.rules.p4':
     'Para que el servicio funcione para todos, una cuenta puede exportar o publicar hasta {sharesPerHour} escenas por hora, contando los intentos rechazados, y tener hasta {maxPublished} escenas publicadas. Una escena que publicas, y cada nueva versión de ella, espera a que el creador de FluidEQ la lea antes de que nadie más la vea. Una escena se muestra en Escenas con tu nombre visible y tu @alias, así que una cuenta necesita ambos para publicar.',
   'terms.rules.p5':
@@ -204,11 +218,13 @@ const terms = {
   'terms.keep.p3':
     'Plus: su plan, su estado y su periodo, si se renueva, y los ids de Stripe de ti como cliente y de tu suscripción Plus se guardan para darte acceso, y las escenas de miembros que pusiste o añadiste por primera vez mientras tenías Plus, para contar cada una una sola vez para quien la hizo. Todo se borra con tu cuenta, y borrar tu cuenta termina antes Plus, para que no se cobre nada más. El registro de cada evento de Stripe solo conserva el id de Stripe y la hora.',
   'terms.keep.p4':
-    'Tu cuenta: pide que la borren y desaparece en un plazo de {deletionDays} días, junto con tu perfil, tus créditos, las escenas que tienes, tu suscripción Plus, los acuerdos, los me gusta, las veces que añadiste, las denuncias, los presets que compartiste como enlace y las escenas que publicaste con sus archivos. Los créditos que queden en una cuenta borrada desaparecen con ella.',
+    'Tu cuenta: pide que la borren y desaparece en un plazo de {deletionDays} días, junto con tu perfil, tus créditos, las escenas que tienes, tu suscripción Plus, los acuerdos, los me gusta, las veces que añadiste, las denuncias, tus valoraciones y reseñas, los presets que compartiste como enlace y las escenas que publicaste con sus archivos. Los créditos que queden en una cuenta borrada desaparecen con ella.',
   'terms.keep.p5':
     'Escenas: retirar una escena la quita de Escenas junto con su historial de versiones; si otros miembros ya la obtuvieron, FluidEQ conserva su archivo y su imagen para ellos, que solo ellos pueden leer, hasta que se borre tu cuenta. Los me gusta, las veces que se añadió y las denuncias que recibió se conservan hasta que se borren esas cuentas, y vuelven a contar si la publicas de nuevo. Una escena bloqueada por incumplir estas condiciones conserva una huella hecha a partir del id de tu cuenta y del id de la escena, con el motivo y la fecha, para que siga bloqueada.',
   'terms.keep.p10':
     'Presets compartidos: cada preset que compartiste como enlace, con su nombre, sus ajustes y cuándo lo compartiste, se guarda con tu cuenta para que su enlace siga funcionando, también después de retirarse el enlace. Un enlace deja de abrirse cuando el creador de FluidEQ lo retira o mientras tu cuenta está suspendida; para que retiren uno, escribe a {contact}. Todo ello se borra con tu cuenta.',
+  'terms.keep.p12':
+    'Valoraciones y reseñas: tus estrellas y tu texto se guardan hasta que los retiras o se borra tu cuenta, y una reseña que retira el creador de FluidEQ queda guardada, oculta, hasta entonces. Mientras una cuenta está suspendida, sus valoraciones no cuentan. Las denuncias se guardan hasta que se borra la cuenta que las envió o el preset.',
   'terms.keep.p11':
     'Descargas: el recuento diario de los archivos de escenas y bytes que descargó tu cuenta, y la anotación de un día en que usó la mitad de su límite o más, se guardan 90 días y se borran con tu cuenta.',
   'terms.keep.p6':

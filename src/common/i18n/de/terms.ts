@@ -148,6 +148,18 @@ const terms = {
     'Wenn Sie in FluidEQ einen Preset-Link öffnen, um dieses Preset zu laden; hinzugefügt wird nichts, bevor Sie zustimmen',
   'terms.sent.presetOpen.who':
     'Nichts wird gespeichert. Zum Öffnen eines Links ist kein Konto nötig.',
+  'terms.sent.presetRate.what':
+    'Ihre Sterne für ein Preset, das jemand geteilt hat, von eins bis fünf, und der Text Ihrer Bewertung, wenn Sie einen schreiben, bis zu 280 Zeichen und ohne Links',
+  'terms.sent.presetRate.when':
+    'Wenn Sie ein geteiltes Preset bewerten, Ihre Bewertung ändern oder zurücknehmen. Ihr eigenes können Sie nicht bewerten',
+  'terms.sent.presetRate.who':
+    'Alle, die das Preset öffnen, auf fluideq.com und in FluidEQ: wie viele es bewertet haben, wie viele welchen Stern gaben, den Durchschnitt, sobald drei bewertet haben, und die neuesten Bewertungen mit Text, jeweils mit dem Anzeigenamen der bewertenden Person. Nie Ihre E-Mail-Adresse oder Konto-ID.',
+  'terms.sent.presetReport.what':
+    'Ein geteiltes Preset oder eine Bewertung, die Sie melden, mit einem von vier Gründen: zu laut, beleidigend, kopiert oder Spam',
+  'terms.sent.presetReport.when':
+    'Wenn Sie bei einem geteilten Preset oder einer Bewertung auf „Melden“ klicken',
+  'terms.sent.presetReport.who':
+    'Bei Ihrem Konto gespeichert. Der Macher von FluidEQ sieht, wie viele Meldungen ein Eintrag hat und warum, nie, wer sie geschickt hat. Drei Meldungen von verschiedenen Konten blenden den Eintrag aus, bis der Macher ihn geprüft hat.',
   'terms.sent.forum.what':
     'Im Forum: Ihre GitHub-Anmeldung und danach, was Sie lesen, wonach Sie suchen, was Sie in der Vorschau ansehen, schreiben oder bearbeiten und worauf Sie reagieren',
   'terms.sent.forum.when':
@@ -191,6 +203,8 @@ const terms = {
     'Holen Sie sich Ideen aus den Szenen von FluidEQ, aber machen Sie Ihre eigenen: Eine Szene, die größtenteils eine Kopie einer davon ist, wird beim Exportieren oder Veröffentlichen abgelehnt.',
   'terms.rules.p3':
     'Ihre eigenen Szenen können Sie jederzeit zurückziehen. Alle Angemeldeten können eine veröffentlichte Szene melden. Der Macher von FluidEQ kann eine Szene entfernen – dann öffnet sie sich nirgends mehr und wird unter Ihren Szenen als entfernt markiert. Wenn er eine zur Prüfung eingereichte Szene ablehnt oder eine veröffentlichte entfernt oder löscht, kann er außerdem für eine von ihm gewählte Zeit verhindern, dass diese Szene oder alle Ihre Szenen exportiert, veröffentlicht oder zur Prüfung eingereicht werden; die App sagt Ihnen, wie lange. Ein Konto, das vor dieser Fassung der Bedingungen gesperrt wurde, bleibt gesperrt: Seine Szenen sind ausgeblendet, und es kann nichts veröffentlichen, mit „Gefällt mir“ markieren oder melden. Der Macher von FluidEQ kann auch einen geteilten Preset-Link entfernen; dann öffnet er sich für niemanden mehr und bleibt entfernt.',
+  'terms.rules.p6':
+    'Die Regeln für das, was Sie veröffentlichen, gelten auch für Ihre Bewertungen. Alle Angemeldeten können ein geteiltes Preset oder eine Bewertung melden, jeweils einmal; drei Meldungen blenden es aus, bis der Macher von FluidEQ es behält, entfernt oder wiederherstellt, und eine entfernte Bewertung verliert auch ihre Sterne. Ein Konto kann bis zu 60 Presets pro Stunde bewerten und bis zu 30 Meldungen pro Stunde senden.',
   'terms.rules.p4':
     'Damit der Dienst für alle funktioniert, kann ein Konto bis zu {sharesPerHour} Szenen pro Stunde exportieren oder veröffentlichen, abgelehnte Versuche eingerechnet, und bis zu {maxPublished} veröffentlichte Szenen haben. Eine Szene, die Sie veröffentlichen, und jede neue Version davon wartet darauf, dass der Macher von FluidEQ sie liest, bevor jemand anderes sie sieht. Eine Szene wird in „Szenen“ unter Ihrem Anzeigenamen und Ihrem @Kürzel gezeigt, daher braucht ein Konto beides, um zu veröffentlichen.',
   'terms.rules.p5':
@@ -204,11 +218,13 @@ const terms = {
   'terms.keep.p3':
     'Plus: Plan, Status und Zeitraum, ob es sich verlängert, und die IDs von Stripe für Sie als Kunden und für Ihr Plus-Abonnement werden gespeichert, um Ihnen Zugang zu geben, und die Mitgliederszenen, die Sie zum ersten Mal festgelegt oder hinzugefügt haben, während Sie Plus hatten, damit jede für ihren Ersteller nur einmal zählt. Alles wird mit Ihrem Konto gelöscht, und das Löschen Ihres Kontos beendet zuerst Plus, damit nichts mehr abgebucht wird. Der Eintrag zu jedem Stripe-Ereignis enthält nur die ID von Stripe und den Zeitpunkt.',
   'terms.keep.p4':
-    'Ihr Konto: Beantragen Sie die Löschung, und es ist innerhalb von {deletionDays} Tagen gelöscht, zusammen mit Ihrem Profil, Ihren Credits, den Szenen, die Ihnen gehören, Ihrem Plus-Abonnement, Zustimmungen, „Gefällt mir“-Angaben, Hinzufügungen, Meldungen, den Presets, die Sie als Link geteilt haben, und den Szenen, die Sie veröffentlicht haben, mit ihren Dateien. Credits, die auf einem gelöschten Konto übrig sind, verfallen mit ihm.',
+    'Ihr Konto: Beantragen Sie die Löschung, und es ist innerhalb von {deletionDays} Tagen gelöscht, zusammen mit Ihrem Profil, Ihren Credits, den Szenen, die Ihnen gehören, Ihrem Plus-Abonnement, Zustimmungen, „Gefällt mir“-Angaben, Hinzufügungen, Meldungen, Ihren Bewertungen, den Presets, die Sie als Link geteilt haben, und den Szenen, die Sie veröffentlicht haben, mit ihren Dateien. Credits, die auf einem gelöschten Konto übrig sind, verfallen mit ihm.',
   'terms.keep.p5':
     'Szenen: Das Zurückziehen entfernt eine Szene samt Versionsverlauf aus „Szenen“; haben andere Mitglieder sie bereits erhalten, bewahrt FluidEQ ihre Datei und ihr Bild für sie auf, nur für sie lesbar, bis Ihr Konto gelöscht wird. „Gefällt mir“, Hinzufügungen und Meldungen dazu bleiben, bis die Konten, von denen sie stammen, gelöscht werden, und zählen wieder, wenn Sie die Szene erneut veröffentlichen. Von einer wegen Verstoßes gegen diese Bedingungen gesperrten Szene bleibt ein Fingerabdruck aus Ihrer Konto-ID und der ID der Szene gespeichert, mit Grund und Datum, damit sie gesperrt bleibt.',
   'terms.keep.p10':
     'Geteilte Presets: Jedes Preset, das Sie als Link geteilt haben, mit seinem Namen, seinen Einstellungen und dem Zeitpunkt des Teilens, wird bei Ihrem Konto aufbewahrt, damit sein Link funktioniert, auch nachdem der Link entfernt wurde. Ein Link öffnet sich nicht mehr, wenn der Macher von FluidEQ ihn entfernt oder solange Ihr Konto gesperrt ist; um einen entfernen zu lassen, schreiben Sie an {contact}. Alles davon wird mit Ihrem Konto gelöscht.',
+  'terms.keep.p12':
+    'Bewertungen: Ihre Sterne und Ihr Text werden aufbewahrt, bis Sie sie zurücknehmen oder Ihr Konto gelöscht wird, und eine Bewertung, die der Macher von FluidEQ entfernt, bleibt bis dahin ausgeblendet gespeichert. Solange ein Konto gesperrt ist, zählen seine Bewertungen nicht. Meldungen werden aufbewahrt, bis das Konto, das sie geschickt hat, oder das Preset gelöscht wird.',
   'terms.keep.p11':
     'Downloads: Die tägliche Zählung der Szenendateien und Bytes, die Ihr Konto heruntergeladen hat, und der Vermerk zu einem Tag, an dem es die Hälfte seines Kontingents oder mehr nutzte, werden 90 Tage aufbewahrt und mit Ihrem Konto gelöscht.',
   'terms.keep.p6':

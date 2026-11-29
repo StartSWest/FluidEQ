@@ -242,6 +242,26 @@ const sentRows = (payoutsOpen: boolean): readonly ITermsSentRow[] => [
     who: 'terms.sent.presetOpen.who',
   },
   {
+    // Ratings and reviews of shared presets (premium 0128): one per account
+    // per preset, never the author's own, words cleaned and link-free; the
+    // reader answers counts, the average from three ratings, and the newest
+    // reviews with each reviewer's display name, never an account id.
+    id: 'preset-rate',
+    glyph: 'text-mark',
+    what: 'terms.sent.presetRate.what',
+    when: 'terms.sent.presetRate.when',
+    who: 'terms.sent.presetRate.who',
+  },
+  {
+    // Four reasons and nothing to type; three reports hide the item until
+    // the admin keeps it, takes it down or restores it.
+    id: 'preset-report',
+    glyph: 'report',
+    what: 'terms.sent.presetReport.what',
+    when: 'terms.sent.presetReport.when',
+    who: 'terms.sent.presetReport.who',
+  },
+  {
     // Not Plus, but not only GitHub either: reading and posting go to GitHub
     // directly, while signing in, renewing and signing out pass through this
     // server's `github-token` function, which holds the app's secret.
@@ -357,6 +377,7 @@ const sections = (payoutsOpen: boolean): readonly ITermsSection[] => [
       'terms.rules.p1',
       'terms.rules.p2',
       'terms.rules.p3',
+      'terms.rules.p6',
       'terms.rules.p4',
       payoutsOpen ? 'terms.rules.p5Payouts' : 'terms.rules.p5',
     ],
@@ -372,6 +393,7 @@ const sections = (payoutsOpen: boolean): readonly ITermsSection[] => [
       'terms.keep.p4',
       'terms.keep.p5',
       'terms.keep.p10',
+      'terms.keep.p12',
       'terms.keep.p7',
       'terms.keep.p11',
       // What payouts keep: said only while creators can be paid.

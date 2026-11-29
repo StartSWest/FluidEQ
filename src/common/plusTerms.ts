@@ -220,6 +220,14 @@
  * lyric and subtitle searches that open in the browser, and the Studio in
  * FluidWallpapers. The effective date moves with it: no release had carried
  * revision 15.
+ *
+ * And again the same day, still before any release: shared presets'
+ * ratings, reviews and reports ship in 2.6 (premium 0128, the app's
+ * PresetRatingPanel; Ivan: "Yes, with ratings"). Two rows say what rating and
+ * reporting send and who sees it, a rule says reviews follow the publishing
+ * rules, how three reports hide an item and the hourly limits (60 ratings,
+ * 30 reports, as the server counts them), and What is kept says how long
+ * each lasts and that a suspended account's ratings do not count.
  */
 /** Internal acceptance revision used by checkout, publishing and saved agreements.
  * Do not reset it: pre-release revisions may already be recorded by the server.

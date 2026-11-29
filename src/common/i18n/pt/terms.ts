@@ -149,6 +149,18 @@ const terms = {
     'Quando você abre um link de preset no FluidEQ, para buscar esse preset; nada é adicionado até você dizer que sim',
   'terms.sent.presetOpen.who':
     'Nada é armazenado. Abrir um link não exige conta.',
+  'terms.sent.presetRate.what':
+    'Suas estrelas para um preset que alguém compartilhou, de uma a cinco, e o texto da sua avaliação se você escrever um, com até 280 caracteres e sem links',
+  'terms.sent.presetRate.when':
+    'Quando você avalia um preset compartilhado, muda sua avaliação ou a retira. Você não pode avaliar o seu',
+  'terms.sent.presetRate.who':
+    'Qualquer pessoa que abrir o preset, em fluideq.com e no FluidEQ: quantos o avaliaram, quantos deram cada estrela, a média depois que três avaliaram, e as avaliações com texto mais recentes, cada uma com o nome de exibição de quem a escreveu. Nunca seu e-mail nem o id da sua conta.',
+  'terms.sent.presetReport.what':
+    'Um preset compartilhado ou uma avaliação que você denuncia, com um de quatro motivos: alto demais, ofensivo, copiado ou spam',
+  'terms.sent.presetReport.when':
+    'Quando você clica em Denunciar num preset compartilhado ou numa avaliação',
+  'terms.sent.presetReport.who':
+    'Fica guardado com a sua conta. O criador do FluidEQ vê quantas denúncias um item tem e por quê, nunca quem as enviou. Três denúncias de contas diferentes ocultam o item até o criador analisá-lo.',
   'terms.sent.forum.what':
     'No Fórum: seu login do GitHub e, depois, o que você lê, pesquisa, pré-visualiza, publica, edita ou aquilo a que você reage',
   'terms.sent.forum.when':
@@ -192,6 +204,8 @@ const terms = {
     'Tire ideias das cenas do FluidEQ, mas faça as suas: uma cena que seja sobretudo uma cópia de uma delas é recusada quando você a exporta ou publica.',
   'terms.rules.p3':
     'Você pode despublicar suas próprias cenas a qualquer momento. Qualquer pessoa conectada pode denunciar uma cena publicada. O criador do FluidEQ pode retirar uma cena, o que a impede de abrir em qualquer lugar e a marca como retirada nas suas cenas. Ao recusar uma cena enviada para revisão, ou ao retirar ou apagar uma publicada, ele também pode impedir que essa cena, ou todas as suas, sejam exportadas, publicadas ou enviadas para revisão por um período que ele escolher; o app diz a você por quanto tempo. Uma conta banida antes desta versão dos termos continua banida: as cenas dela ficam ocultas, e ela não pode publicar, curtir nem denunciar. O criador do FluidEQ também pode retirar um link de preset compartilhado, que para de abrir para todos e continua retirado.',
+  'terms.rules.p6':
+    'As regras para o que você publica valem para as avaliações que você escreve. Qualquer pessoa conectada pode denunciar um preset compartilhado ou uma avaliação, uma vez cada; três denúncias o ocultam até o criador do FluidEQ mantê-lo, retirá-lo ou restaurá-lo, e uma avaliação retirada vai embora com suas estrelas. Uma conta pode avaliar até 60 presets por hora e enviar até 30 denúncias por hora.',
   'terms.rules.p4':
     'Para manter o serviço funcionando para todos, uma conta pode exportar ou publicar até {sharesPerHour} cenas por hora, incluindo tentativas recusadas, e manter até {maxPublished} cenas publicadas. Uma cena que você publica, e cada nova versão dela, espera que o criador do FluidEQ a leia antes de qualquer outra pessoa a ver. Uma cena aparece em Cenas com o seu nome visível e o seu @nome de usuário, então uma conta precisa dos dois para publicar.',
   'terms.rules.p5':
@@ -205,11 +219,13 @@ const terms = {
   'terms.keep.p3':
     'Plus: o plano, o status e o período, se ele se renova, e os ids da Stripe para você como cliente e para a sua assinatura Plus são guardados para lhe dar acesso, e as cenas de membros que você definiu ou adicionou pela primeira vez enquanto tinha o Plus, para contar cada uma uma única vez para quem a fez. Tudo é apagado com a sua conta, e excluir a sua conta encerra o Plus antes, para que nada mais seja cobrado. O registro de cada evento da Stripe guarda só o id da Stripe e a hora.',
   'terms.keep.p4':
-    'Sua conta: peça para excluí-la e ela some em até {deletionDays} dias, junto com seu perfil, seus créditos, as cenas que você tem, a sua assinatura Plus, os aceites, as curtidas, as adições, as denúncias, os presets que você compartilhou por link e as cenas que você publicou com os arquivos delas. Os créditos que restarem numa conta excluída somem com ela.',
+    'Sua conta: peça para excluí-la e ela some em até {deletionDays} dias, junto com seu perfil, seus créditos, as cenas que você tem, a sua assinatura Plus, os aceites, as curtidas, as adições, as denúncias, suas avaliações, os presets que você compartilhou por link e as cenas que você publicou com os arquivos delas. Os créditos que restarem numa conta excluída somem com ela.',
   'terms.keep.p5':
     'Cenas: despublicar remove uma cena de Cenas com o histórico de versões dela; se outros membros já a obtiveram, o FluidEQ guarda o arquivo e a imagem dela para eles, que só eles podem ler, até sua conta ser apagada. As curtidas, adições e denúncias que ela recebeu ficam até essas contas serem apagadas, e voltam a contar se você a publicar de novo. Uma cena bloqueada por violar estes termos mantém uma impressão digital feita a partir do id da sua conta e do id da cena, com o motivo e a data, para continuar bloqueada.',
   'terms.keep.p10':
     'Presets compartilhados: cada preset que você compartilhou por link, com o nome, as configurações e quando foi compartilhado, fica guardado com a sua conta para o link continuar funcionando, também depois que o link é retirado. Um link para de abrir quando o criador do FluidEQ o retira ou enquanto sua conta estiver suspensa; para pedir a retirada de um, escreva para {contact}. Tudo isso é excluído com a sua conta.',
+  'terms.keep.p12':
+    'Avaliações: suas estrelas e seu texto ficam guardados até você retirá-los ou sua conta ser excluída, e uma avaliação que o criador do FluidEQ retira fica guardada, oculta, até lá. Enquanto uma conta está suspensa, suas avaliações não contam. As denúncias ficam guardadas até a conta que as enviou, ou o preset, ser excluída.',
   'terms.keep.p11':
     'Downloads: a contagem diária dos arquivos de cenas e bytes que a sua conta baixou, e a anotação de um dia em que ela usou metade do limite ou mais, ficam guardadas por 90 dias e são excluídas com a sua conta.',
   'terms.keep.p6':

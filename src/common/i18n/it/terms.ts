@@ -148,6 +148,18 @@ const terms = {
     'Quando apri un link di preset in FluidEQ, per recuperare quel preset; non viene aggiunto nulla finché non dici di sì',
   'terms.sent.presetOpen.who':
     'Non viene conservato nulla. Per aprire un link non serve un account.',
+  'terms.sent.presetRate.what':
+    'Le tue stelle per un preset che qualcuno ha condiviso, da una a cinque, e il testo della tua recensione se ne scrivi una, fino a 280 caratteri e senza link',
+  'terms.sent.presetRate.when':
+    'Quando valuti un preset condiviso, cambi la tua valutazione o la ritiri. Non puoi valutare il tuo',
+  'terms.sent.presetRate.who':
+    'Chiunque apra il preset, su fluideq.com e in FluidEQ: quanti lo hanno valutato, quanti hanno dato ogni stella, la media una volta che lo hanno valutato in tre, e le recensioni con testo più recenti, ognuna con il nome visualizzato di chi l’ha scritta. Mai la tua email o l’id del tuo account.',
+  'terms.sent.presetReport.what':
+    'Un preset condiviso o una recensione che segnali, con uno di quattro motivi: troppo forte, offensivo, copiato o spam',
+  'terms.sent.presetReport.when':
+    'Quando premi Segnala su un preset condiviso o una recensione',
+  'terms.sent.presetReport.who':
+    'Conservato con il tuo account. Il creatore di FluidEQ vede quante segnalazioni ha un elemento e perché, mai chi le ha inviate. Tre segnalazioni da account diversi nascondono l’elemento finché il creatore non lo ha esaminato.',
   'terms.sent.forum.what':
     'Nel Forum: il tuo accesso GitHub, e poi ciò che leggi, cerchi, visualizzi in anteprima, pubblichi, modifichi o a cui reagisci',
   'terms.sent.forum.when':
@@ -191,6 +203,8 @@ const terms = {
     'Prendi pure idee dalle scene di FluidEQ, ma crea le tue: una scena che è in gran parte una copia di una di esse viene rifiutata quando la esporti o la pubblichi.',
   'terms.rules.p3':
     'Puoi ritirare le tue scene in qualsiasi momento. Chiunque abbia effettuato l’accesso può segnalare una scena pubblicata. Il creatore di FluidEQ può rimuovere una scena, il che ne impedisce l’apertura ovunque e la segna come rimossa nelle tue scene. Quando rifiuta una scena inviata in revisione, o rimuove o elimina una scena pubblicata, può anche impedire che quella scena, o tutte le tue, vengano esportate, pubblicate o inviate in revisione per un periodo che sceglie lui; l’app ti dice per quanto. Un account bloccato prima di questa versione delle condizioni resta bloccato: le sue scene sono nascoste, e non può pubblicare, mettere mi piace né segnalare. Il creatore di FluidEQ può anche rimuovere un link di preset condiviso, che smette di aprirsi per tutti e resta rimosso.',
+  'terms.rules.p6':
+    'Le regole per ciò che pubblichi valgono anche per le recensioni che scrivi. Chiunque abbia effettuato l’accesso può segnalare un preset condiviso o una recensione, una volta ciascuno; tre segnalazioni lo nascondono finché il creatore di FluidEQ non lo tiene, lo rimuove o lo ripristina, e una recensione rimossa se ne va con le sue stelle. Un account può valutare fino a 60 preset all’ora e inviare fino a 30 segnalazioni all’ora.',
   'terms.rules.p4':
     'Per mantenere il servizio funzionante per tutti, un account può esportare o pubblicare fino a {sharesPerHour} scene all’ora, tentativi rifiutati compresi, e tenere pubblicate fino a {maxPublished} scene. Una scena che pubblichi, e ogni sua nuova versione, aspetta che il creatore di FluidEQ la legga prima che chiunque altro la veda. Una scena compare in Scene con il tuo nome visualizzato e il tuo @nickname, quindi un account ha bisogno di entrambi per pubblicare.',
   'terms.rules.p5':
@@ -204,11 +218,13 @@ const terms = {
   'terms.keep.p3':
     'Plus: il piano, lo stato e il periodo, se si rinnova, e gli id di Stripe per te come cliente e per il tuo abbonamento Plus sono conservati per darti l’accesso, insieme alle scene dei membri che hai impostato o aggiunto per la prima volta mentre avevi Plus, per contarle ciascuna una sola volta per chi l’ha fatta. Tutto viene cancellato con il tuo account, ed eliminare il tuo account termina prima Plus, così non viene addebitato altro. Il registro di ogni evento di Stripe conserva solo l’id di Stripe e l’ora.',
   'terms.keep.p4':
-    'Il tuo account: chiedi di eliminarlo e sparisce entro {deletionDays} giorni, insieme al tuo profilo, ai tuoi crediti, alle scene che possiedi, al tuo abbonamento Plus, alle accettazioni, ai mi piace, alle aggiunte, alle segnalazioni, ai preset che hai condiviso con un link e alle scene che hai pubblicato con i loro file. I crediti rimasti su un account eliminato spariscono con esso.',
+    'Il tuo account: chiedi di eliminarlo e sparisce entro {deletionDays} giorni, insieme al tuo profilo, ai tuoi crediti, alle scene che possiedi, al tuo abbonamento Plus, alle accettazioni, ai mi piace, alle aggiunte, alle segnalazioni, alle tue valutazioni e recensioni, ai preset che hai condiviso con un link e alle scene che hai pubblicato con i loro file. I crediti rimasti su un account eliminato spariscono con esso.',
   'terms.keep.p5':
     'Scene: ritirare una scena la rimuove da Scene insieme alla cronologia delle versioni; se altri membri l’hanno già ottenuta, FluidEQ conserva per loro il suo file e la sua immagine, leggibili solo da loro, finché il tuo account non viene eliminato. I mi piace, le aggiunte e le segnalazioni che ha ricevuto restano finché quegli account non vengono eliminati, e tornano a contare se la pubblichi di nuovo. Una scena bloccata per aver violato queste condizioni conserva un’impronta ricavata dall’id del tuo account e dall’id della scena, con il motivo e la data, così resta bloccata.',
   'terms.keep.p10':
     'Preset condivisi: ogni preset che hai condiviso con un link, con il suo nome, le sue impostazioni e quando l’hai condiviso, è conservato con il tuo account perché il link continui a funzionare, anche dopo che il link è stato rimosso. Un link smette di aprirsi quando il creatore di FluidEQ lo rimuove o finché il tuo account è sospeso; per farne rimuovere uno, scrivi a {contact}. Tutto viene eliminato con il tuo account.',
+  'terms.keep.p12':
+    'Valutazioni e recensioni: le tue stelle e il tuo testo sono conservati finché non li ritiri o il tuo account non viene eliminato, e una recensione rimossa dal creatore di FluidEQ resta conservata, nascosta, fino ad allora. Mentre un account è sospeso, le sue valutazioni non contano. Le segnalazioni sono conservate finché non viene eliminato l’account che le ha inviate o il preset.',
   'terms.keep.p11':
     'Download: il conteggio giornaliero dei file di scene e dei byte scaricati dal tuo account, e l’annotazione di un giorno in cui ha usato metà del suo limite o più, sono conservati 90 giorni ed eliminati con il tuo account.',
   'terms.keep.p6':

@@ -165,6 +165,18 @@ const terms = {
     'When you open a preset link in FluidEQ, to fetch that preset; nothing is added until you say so',
   'terms.sent.presetOpen.who':
     'Nothing is kept. Opening a link needs no account.',
+  'terms.sent.presetRate.what':
+    'Your stars for a preset someone shared, from one to five, and the words of your review if you write any, up to 280 characters and no links',
+  'terms.sent.presetRate.when':
+    'When you rate a shared preset, change your rating or take it back. You cannot rate your own',
+  'terms.sent.presetRate.who':
+    'Anyone who opens the preset, on fluideq.com and in FluidEQ: how many rated it, how many gave each star, the average once three have rated, and the newest reviews with words, each with its reviewer’s display name. Never your email or account id.',
+  'terms.sent.presetReport.what':
+    'A shared preset or a review you report, with one of four reasons: too loud, offensive, copied or spam',
+  'terms.sent.presetReport.when':
+    'When you press Report on a shared preset or a review',
+  'terms.sent.presetReport.who':
+    'Kept with your account. FluidEQ’s maker sees how many reports an item has and why, never who sent them. Three reports from different accounts hide the item until the maker has looked at it.',
   'terms.sent.forum.what':
     'In the Forum: your GitHub sign-in, and then what you read, search, preview, post, edit or react to',
   'terms.sent.forum.when':
@@ -208,6 +220,8 @@ const terms = {
     'Take ideas from FluidEQ’s scenes, but make your own: a scene that is mostly a copy of one of them is refused when you export or publish it.',
   'terms.rules.p3':
     'You can unpublish your own scenes at any time. Anyone signed in can report a published scene. FluidEQ’s maker can take a scene down, which stops it opening everywhere and marks it as taken down in your scenes. When declining a scene sent for review, or taking down or deleting a published one, FluidEQ’s maker can also stop that scene, or every scene of yours, being exported, published or sent for review for a period the maker chooses; the app tells you how long. An account banned before this version of the terms stays banned: its scenes are hidden, and it cannot publish, like or report. FluidEQ’s maker can also take down a shared preset link, which stops it opening for everyone and keeps it down.',
+  'terms.rules.p6':
+    'The rules for what you publish apply to the reviews you write. Anyone signed in can report a shared preset or a review, once each; three reports hide it until FluidEQ’s maker keeps it, takes it down or puts it back, and a review taken down goes with its stars. An account can rate up to 60 presets an hour and send up to 30 reports an hour.',
   'terms.rules.p4':
     'To keep the service working for everyone, an account can export or publish up to {sharesPerHour} scenes an hour, refused attempts included, and keep up to {maxPublished} scenes published. A scene you publish, and each new version of it, waits for FluidEQ’s maker to read it before anyone else sees it. A scene is shown in Scenes under your display name and @handle, so an account needs both to publish.',
   'terms.rules.p5':
@@ -221,11 +235,13 @@ const terms = {
   'terms.keep.p3':
     'Plus: its plan, status and period, whether it renews, and Stripe’s ids for you as a customer and for your Plus subscription are kept to give you access, and the member scenes you first set or added while you had Plus, to count each once for its maker. All of it is deleted with your account, and deleting your account ends Plus first, so nothing more is charged. The record of each Stripe event keeps only Stripe’s id and the time.',
   'terms.keep.p4':
-    'Your account: ask for it to be deleted and it is gone within {deletionDays} days, together with your profile, credits, the scenes you own, your Plus subscription, agreements, likes, adds, reports, the presets you shared as links, and the scenes you published with their files. Credits left on an account that is deleted are gone with it.',
+    'Your account: ask for it to be deleted and it is gone within {deletionDays} days, together with your profile, credits, the scenes you own, your Plus subscription, agreements, likes, adds, reports, your ratings and reviews, the presets you shared as links, and the scenes you published with their files. Credits left on an account that is deleted are gone with it.',
   'terms.keep.p5':
     'Scenes: unpublishing removes a scene from Scenes with its version history; if members already got it, FluidEQ keeps its file and picture for them, readable by them alone, until your account is deleted. Likes, adds and reports on it stay until those accounts are deleted, and count again if you publish it once more. A scene blocked for breaking these terms keeps a fingerprint made from your account id and the scene’s id, with the reason and the date, so it stays blocked.',
   'terms.keep.p10':
     'Shared presets: each preset you shared as a link, with its name, its settings and when you shared it, is kept with your account so its link keeps working, also after the link is taken down. A link stops opening when FluidEQ’s maker takes it down or while your account is suspended; to have one taken down, write to {contact}. All of it is deleted with your account.',
+  'terms.keep.p12':
+    'Ratings and reviews: your stars and words are kept until you take them back or your account is deleted, and a review FluidEQ’s maker takes down stays kept, hidden, until then. While an account is suspended its ratings do not count. Reports are kept until the account that sent them, or the preset, is deleted.',
   'terms.keep.p11':
     'Downloads: each day’s count of the scene files and bytes your account downloaded, and the note on a day it used half its allowance or more, are kept 90 days and deleted with your account.',
   'terms.keep.p6':
