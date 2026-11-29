@@ -12,6 +12,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.getAgain': 'Plus wieder holen',
   'subscription.manage': 'Plus verwalten',
   'subscription.included': 'In Plus enthalten',
+  'subscription.veil.withPlus': 'Läuft mit Ihrem Plus',
 
   'subscription.plan.monthly': 'Monatlich',
   'subscription.plan.yearly': 'Jährlich',

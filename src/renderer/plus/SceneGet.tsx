@@ -14,6 +14,7 @@ import BuySceneDialog from './BuySceneDialog';
 import { creditsText } from './credits';
 import { addGalleryScene } from './galleryActions';
 import GetPlusButton from './GetPlusButton';
+import PlusMark from './PlusMark';
 import { plusOnSale, usePlusSubscription } from './plusSubscriptionStore';
 import { TASTE_SECONDS } from './SceneTaste';
 
@@ -94,6 +95,19 @@ export function SceneLockedVeil({
 }) {
   const { t } = useTranslation();
   const plus = usePlusSubscription();
+  // A Plus member is never asked to get a scene Plus already plays: the
+  // stage says so in Plus's own chip (Ivan, 2026-11-29: "instead of saying
+  // this show playing with plus or something nice with nice icon and chip").
+  if (plus?.subscribed) {
+    return (
+      <span className="gallery-preview__plus is-plus">
+        <span className="gallery-preview__plus-chip">
+          <PlusMark />
+          {t('subscription.veil.withPlus')}
+        </span>
+      </span>
+    );
+  }
   return (
     <span className={`gallery-preview__plus${tasted ? ' is-tasted' : ''}`}>
       <Glyph name="credit" />

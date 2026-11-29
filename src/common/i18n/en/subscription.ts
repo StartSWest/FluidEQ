@@ -17,6 +17,7 @@ const subscription = {
   'subscription.getAgain': 'Get Plus again',
   'subscription.manage': 'Manage Plus',
   'subscription.included': 'Included with Plus',
+  'subscription.veil.withPlus': 'Plays with your Plus',
 
   'subscription.plan.monthly': 'Monthly',
   'subscription.plan.yearly': 'Yearly',

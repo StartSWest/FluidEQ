@@ -12,6 +12,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.getAgain': 'Plus に再登録',
   'subscription.manage': 'Plus を管理',
   'subscription.included': 'Plus に含まれます',
+  'subscription.veil.withPlus': 'あなたの Plus で再生されます',
 
   'subscription.plan.monthly': '月額',
   'subscription.plan.yearly': '年額',

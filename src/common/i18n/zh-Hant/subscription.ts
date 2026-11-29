@@ -12,6 +12,7 @@ const subscription = {
   'subscription.getAgain': '重新開通 Plus',
   'subscription.manage': '管理 Plus',
   'subscription.included': 'Plus 包含',
+  'subscription.veil.withPlus': '用你的 Plus 播放',
 
   'subscription.plan.monthly': '按月',
   'subscription.plan.yearly': '按年',

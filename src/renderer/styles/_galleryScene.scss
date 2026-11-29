@@ -419,6 +419,37 @@ it under the terms of the GNU General Public License version 3 or later.
   min-width: 0;
 }
 
+// A Plus member's stage: no ask, only Plus's own chip, lit in the pass's
+// colours (`.plus-pass`) with its mark, low on the picture where the ask was.
+.gallery-preview__plus.is-plus {
+  padding-top: 40px;
+}
+
+.gallery-preview__plus-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px 5px 9px;
+  color: $on-accent;
+  border-radius: $radius-pill;
+  background: linear-gradient(
+    115deg,
+    var(--accent-start) 0%,
+    var(--accent) 55%,
+    var(--active) 100%
+  );
+  font-size: $text-small;
+  font-weight: $weight-bold;
+  @include tracking(0.02em);
+  text-shadow: none;
+
+  .plus-mark {
+    width: 16px;
+    height: 16px;
+    color: currentColor;
+  }
+}
+
 .gallery-preview__spinner {
   width: 26px;
   height: 26px;

@@ -12,6 +12,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.getAgain': 'Plus फिर से लें',
   'subscription.manage': 'Plus प्रबंधित करें',
   'subscription.included': 'Plus में शामिल',
+  'subscription.veil.withPlus': 'आपके Plus के साथ चलती है',
 
   'subscription.plan.monthly': 'मासिक',
   'subscription.plan.yearly': 'वार्षिक',

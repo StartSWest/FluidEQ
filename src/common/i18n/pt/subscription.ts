@@ -12,6 +12,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.getAgain': 'Assinar o Plus de novo',
   'subscription.manage': 'Gerenciar Plus',
   'subscription.included': 'Incluída no Plus',
+  'subscription.veil.withPlus': 'Toca com o seu Plus',
 
   'subscription.plan.monthly': 'Mensal',
   'subscription.plan.yearly': 'Anual',

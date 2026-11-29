@@ -12,6 +12,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.getAgain': 'Riattiva Plus',
   'subscription.manage': 'Gestisci Plus',
   'subscription.included': 'Inclusa in Plus',
+  'subscription.veil.withPlus': 'Si riproduce con il tuo Plus',
 
   'subscription.plan.monthly': 'Mensile',
   'subscription.plan.yearly': 'Annuale',

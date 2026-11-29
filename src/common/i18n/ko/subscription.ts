@@ -12,6 +12,7 @@ const subscription = {
   'subscription.getAgain': 'Plus 다시 가입',
   'subscription.manage': 'Plus 관리',
   'subscription.included': 'Plus에 포함',
+  'subscription.veil.withPlus': '내 Plus로 재생됩니다',
 
   'subscription.plan.monthly': '월간',
   'subscription.plan.yearly': '연간',
