@@ -162,15 +162,25 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 
 #### The Compact player
 
-- **The Compact player's sound is the EQ page's own.** Its EQ power key
-  leads the row, with Your EQ and Tone as tabs; under the faders stand the
-  EQ page's tools, from the band count, Add, Clear and Save EQ to Curves and
-  EQ mode; and **Auto EQ** takes the Smart key's place, with Smart
-  correction inside its panel. Every menu opens over the player, never in
-  the full window behind it.
+- **The Compact player's sound is the EQ page's own.** After the EQ power
+  key, Your EQ, the preset and Tone sit on one line in the EQ page's order,
+  and Tone's dials stand exactly as tall as the faders, so switching between
+  them moves nothing below. Under them, on either tab, one row: the tools as
+  icons, from the band count, Add, Clear and Save EQ (or Reset Tone), then
+  Curves, EQ mode and, always at the right end, **Auto EQ**, which takes the
+  Smart key's place, with Smart correction inside its panel.
+- **Every menu opens over the player,** never in the full window behind it,
+  and a press that leads to a page, such as the preset Auto EQ names for a
+  song, brings the full window back on that page.
+- **EQ mode has an icon of its own,** a band's bell with its handle, on the
+  player and on the EQ page, and every drop-down arrow in the app is drawn
+  the same way.
 - **New play controls,** their glyphs alone, with play as a large disc.
-- **The pet sits on the player's picture,** beside the song; **Show the
-  pet** in the player's menu sends her away.
+- **The pet sits on the player's picture,** beside the song, and at the right
+  end of the player folded to one line, whose wave of the song now reads
+  clearly; **Show the pet** in the player's menu sends her away.
+- **The player's picture no longer fills the screen:** its full-screen key
+  and the double-click are gone. Full screen is the full window's.
 
 #### The window
 
@@ -265,8 +275,16 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   is on and what is new in it; earlier versions are no longer listed, saved
   or played again, and the older copies an earlier FluidEQ kept on this
   computer are cleared away.
+- **Auto is in the look picker's bar,** beside Sort, in the Compact player
+  and the full window alike: Off, or a new look every 10 seconds to 2
+  minutes. It is the same setting as the Auto under the graph, so either
+  one shows what the other chose.
 - **Auto prepares the next scene while the current one plays** and crossfades
   to it, with no loading ring between.
+- **Set as desktop background, on a scene's page, works for any scene you
+  play,** with Plus or kept with a credit, and adds it to your looks first
+  when it is not there yet. Once the scene is on your desktop the button
+  says so, and offers another monitor.
 - **A 3D scene says so** on its card and on its stage, with its keys in a
   tip.
 - **The gallery is drawn like the Library,** with its search at the top and
@@ -318,6 +336,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **FluidEQ's emails are new:** the sign-up code, account recovery and a
   change of email wear the new name, and replies to your support mail come
   from support@fluideq.com.
+- **The pages your browser shows when you sign in** with Google, or to the
+  forum with GitHub, wear the title bar's logo and name too, in a dark or
+  light page as your browser prefers.
 
 #### Studio
 

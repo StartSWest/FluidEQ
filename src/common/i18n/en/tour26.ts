@@ -109,7 +109,7 @@ const tour26 = {
   'tour.v26.also.deEsser':
     'Softer “s” sounds on more DSP presets, and the low and high cuts heard the moment their dial turns.',
   'tour.v26.also.amp':
-    'The Compact player’s sound is the EQ page’s own, with Auto EQ, Save EQ and the pet on its picture.',
+    'The Compact player’s sound is the EQ page’s own: Your EQ, the preset and Tone on one line, Auto EQ and Save EQ under them, and the pet on its picture.',
   'tour.v26.also.saveEq':
     'A saved EQ’s name loads it, and the disk beside it saves your changes, with Undo.',
   'tour.v26.also.wave':
@@ -173,7 +173,7 @@ const tour26 = {
 
   'tour.v26.alsoScenes': 'Also in 2.6',
   'tour.v26.alsoScenes.auto':
-    'Auto prepares the next scene while the current one plays and crossfades to it, with no loading ring.',
+    'Auto sits in the look picker’s bar, and prepares the next scene while the current one plays, crossfading to it with no loading ring.',
   'tour.v26.alsoScenes.quality':
     'Scenes draw on the fast graphics card, at one Quality: Auto, Balanced or Full.',
   'tour.v26.alsoScenes.looks':

@@ -103,7 +103,7 @@ const tour26 = {
   'tour.v26.also.deEsser':
     'Weichere „S“-Laute bei mehr DSP-Presets, und Tiefen- und Höhensperre sind zu hören, sobald sich ihr Regler dreht.',
   'tour.v26.also.amp':
-    'Der Klang des Kompakten Players ist der der EQ-Seite, mit Auto-EQ, „EQ speichern“ und dem Tier auf seinem Bild.',
+    'Der Klang des Kompakten Players ist der der EQ-Seite: Ihr EQ, das Preset und Klang in einer Zeile, Auto-EQ und „EQ speichern“ darunter, und das Tier auf seinem Bild.',
   'tour.v26.also.saveEq':
     'Der Name eines gespeicherten EQ lädt ihn, und die Diskette daneben speichert Ihre Änderungen, mit Rückgängig.',
   'tour.v26.also.wave':
@@ -170,7 +170,7 @@ const tour26 = {
 
   'tour.v26.alsoScenes': 'Außerdem in 2.6',
   'tour.v26.alsoScenes.auto':
-    'Auto bereitet die nächste Szene vor, während die aktuelle läuft, und blendet ohne Ladering zu ihr über.',
+    'Auto steht in der Leiste der Darstellungsauswahl und bereitet die nächste Szene vor, während die aktuelle läuft, und blendet ohne Ladering zu ihr über.',
   'tour.v26.alsoScenes.quality':
     'Szenen zeichnen auf der schnellen Grafikkarte, mit einer Qualität: Automatisch, Ausgewogen oder Voll.',
   'tour.v26.alsoScenes.looks':

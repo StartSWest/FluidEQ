@@ -104,7 +104,7 @@ const tour26 = {
   'tour.v26.also.deEsser':
     'Eses más suaves en más presets DSP, y los cortes de graves y agudos se oyen en cuanto giras su dial.',
   'tour.v26.also.amp':
-    'El sonido del Reproductor compacto es el de la página EQ, con EQ automático, Guardar EQ y la mascota sobre su imagen.',
+    'El sonido del Reproductor compacto es el de la página EQ: Tu EQ, el preset y Tono en una línea, EQ automático y Guardar EQ debajo, y la mascota sobre su imagen.',
   'tour.v26.also.saveEq':
     'El nombre de un EQ guardado lo carga, y el disco a su lado guarda tus cambios, con Deshacer.',
   'tour.v26.also.wave':
@@ -171,7 +171,7 @@ const tour26 = {
 
   'tour.v26.alsoScenes': 'También en la 2.6',
   'tour.v26.alsoScenes.auto':
-    'Auto prepara la siguiente escena mientras suena la actual y pasa a ella con un fundido, sin anillo de carga.',
+    'Auto está en la barra del selector de aspectos, y prepara la siguiente escena mientras suena la actual, pasando a ella con un fundido, sin anillo de carga.',
   'tour.v26.alsoScenes.quality':
     'Las escenas se dibujan en la tarjeta gráfica rápida, con una sola Calidad: Automática, Equilibrada o Completa.',
   'tour.v26.alsoScenes.looks':

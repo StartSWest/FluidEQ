@@ -103,7 +103,7 @@ const tour26 = {
   'tour.v26.also.deEsser':
     'Sons de “s” mais suaves em mais presets de DSP, e os cortes de graves e agudos ouvidos assim que o botão gira.',
   'tour.v26.also.amp':
-    'O som do Player compacto é o da página EQ, com EQ automático, Salvar EQ e o mascote sobre a imagem.',
+    'O som do Player compacto é o da página EQ: Seu EQ, o preset e Tom em uma linha, EQ automático e Salvar EQ abaixo, e o mascote sobre a imagem.',
   'tour.v26.also.saveEq':
     'O nome de um EQ salvo o carrega, e o disquete ao lado salva suas alterações, com Desfazer.',
   'tour.v26.also.wave':
@@ -166,7 +166,7 @@ const tour26 = {
 
   'tour.v26.alsoScenes': 'Também na 2.6',
   'tour.v26.alsoScenes.auto':
-    'Auto prepara a próxima cena enquanto a atual toca e passa para ela num crossfade, sem anel de carregamento.',
+    'Auto fica na barra do seletor de visuais, e prepara a próxima cena enquanto a atual toca, passando para ela num crossfade, sem anel de carregamento.',
   'tour.v26.alsoScenes.quality':
     'As cenas são desenhadas na placa de vídeo rápida, com uma só Qualidade: Automática, Equilibrada ou Completa.',
   'tour.v26.alsoScenes.looks':

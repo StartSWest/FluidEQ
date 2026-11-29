@@ -103,7 +103,7 @@ const tour26 = {
   'tour.v26.also.deEsser':
     'Suoni «s» più morbidi su più preset DSP, e i tagli bassi e alti si sentono appena si gira la loro manopola.',
   'tour.v26.also.amp':
-    'Il suono del Lettore compatto è quello della pagina EQ, con EQ automatico, Salva EQ e la mascotte sulla sua immagine.',
+    'Il suono del Lettore compatto è quello della pagina EQ: Il tuo EQ, il preset e Tono su una riga, EQ automatico e Salva EQ sotto, e la mascotte sulla sua immagine.',
   'tour.v26.also.saveEq':
     'Il nome di un EQ salvato lo carica, e il dischetto accanto salva le tue modifiche, con Annulla.',
   'tour.v26.also.wave':
@@ -168,7 +168,7 @@ const tour26 = {
 
   'tour.v26.alsoScenes': 'Anche nella 2.6',
   'tour.v26.alsoScenes.auto':
-    'Auto prepara la scena successiva mentre suona quella attuale e ci passa in dissolvenza, senza anello di caricamento.',
+    'Auto è nella barra del selettore degli aspetti, e prepara la scena successiva mentre suona quella attuale, passandoci in dissolvenza, senza anello di caricamento.',
   'tour.v26.alsoScenes.quality':
     'Le scene si disegnano sulla scheda grafica veloce, con una sola Qualità: Automatica, Bilanciata o Piena.',
   'tour.v26.alsoScenes.looks':

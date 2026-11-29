@@ -217,7 +217,7 @@ One switch turns FluidEQ’s window into the Compact player, a single narrow col
 4. Choose Fold to one line in the FluidEQ mark’s menu to fold the player down to one line; the mark unfolds it.
 5. In the same menu, set the player’s own Brightness, the Transparency over a scene or the window’s Tint over a standard style, and a scene’s Daylight. Always on top, there or in the header, keeps it above other windows.
 6. Drop music files anywhere on the player: they join the Library and the end of Up next or, over the list, the place where you let go.
-7. In Sound, the power key turns your EQ on or off, and Your EQ and Tone open the bands or the Bass, Mid and Treble dials. The row under them holds the EQ page’s own tools, Save EQ and Auto EQ among them, and their menus open over the player; they change the same output as the full app. Explore scenes opens the gallery in the full window; automatic scene switching works in the Compact player too.
+7. In Sound, the power key turns your EQ on or off, and beside it Your EQ, the preset and Tone sit on one line, as on the EQ page: Your EQ and Tone open the bands or the Bass, Mid and Treble dials. The row under them holds the EQ page’s own tools as icons, then the curves, EQ mode and, at the right end, Auto EQ; their menus open over the player, and they change the same output as the full app. A press that leads to a page, such as the preset Auto EQ names, opens the full window on it. Explore scenes opens the gallery in the full window, and Auto, in the look picker’s bar, switches scenes by itself in the Compact player too.
 
 > **Good to know:** The player’s volume is your computer’s own, the same as in Windows, so it sets the level of everything the computer plays. If the player ends up off the screen, right-click FluidEQ in the taskbar’s tray and choose Recover the window. While a game’s sound is on, the game button shows just the game’s name so it fits the Compact player.
 
@@ -882,7 +882,7 @@ The gallery brings together FluidEQ’s own scenes and scenes published by membe
 2. Open a scene and press Get to keep it with a credit, then Play on the graph. The arrows, or ← and →, step between scenes.
 3. Like the scenes you have with the heart, and report one that should not be there.
 
-> **Good to know:** Scenes in your looks update themselves, and a scene’s page says what changed in each version. A scene you publish appears once FluidEQ’s maker has approved it. Open in Studio shows how FluidEQ’s own scenes are made. A 3D scene says so on its card and its page, with the keys that move its camera. While a scene plays, View → Window colours chooses what the window wears: Original, Colours or Ambient.
+> **Good to know:** Scenes in your looks update themselves, and a scene’s page shows the version it is on and what is new in it; only the latest version plays. A scene you publish appears once FluidEQ’s maker has approved it. Open in Studio shows how FluidEQ’s own scenes are made. A 3D scene says so on its card and its page, with the keys that move its camera. While a scene plays, View → Window colours chooses what the window wears: Original, Colours or Ambient.
 
 <a id="studio"></a>
 
@@ -927,7 +927,7 @@ The desktop background puts a scene behind your desktop icons, on one monitor or
 
 ### Try it
 
-1. Put a scene on the graph and press the monitor button beside its name, or choose View → Set as desktop background.
+1. Put a scene on the graph and press the monitor button beside its name, or choose View → Set as desktop background. A scene’s page in Scenes → Gallery has Set as desktop background too, for any scene you play; it adds the scene to your looks first.
 2. Press the monitors on the map, choose With the music or Calm, and press Set background.
 3. To change or stop it, open Scenes → Gallery and use Manage or Stop at the top.
 

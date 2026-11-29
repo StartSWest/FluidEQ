@@ -104,7 +104,7 @@ const tour26 = {
   'tour.v26.also.deEsser':
     'Des « s » plus doux sur plus de préréglages DSP, et les coupe-bas et coupe-haut entendus dès que leur molette tourne.',
   'tour.v26.also.amp':
-    'Le son du Lecteur compact est celui de la page EQ, avec l’Égalisation auto, Enregistrer l’EQ et la mascotte sur son image.',
+    'Le son du Lecteur compact est celui de la page EQ : Votre égaliseur, le préréglage et Tonalité sur une ligne, l’Égalisation auto et Enregistrer l’EQ en dessous, et la mascotte sur son image.',
   'tour.v26.also.saveEq':
     'Le nom d’un EQ enregistré le charge, et la disquette à côté enregistre vos changements, avec Annuler.',
   'tour.v26.also.wave':
@@ -170,7 +170,7 @@ const tour26 = {
 
   'tour.v26.alsoScenes': 'Aussi dans la 2.6',
   'tour.v26.alsoScenes.auto':
-    'Auto prépare la scène suivante pendant que l’actuelle joue et passe à elle en fondu, sans anneau de chargement.',
+    'Auto est dans la barre du sélecteur de styles, et prépare la scène suivante pendant que l’actuelle joue, puis passe à elle en fondu, sans anneau de chargement.',
   'tour.v26.alsoScenes.quality':
     'Les scènes se dessinent sur la carte graphique rapide, avec une seule Qualité : Automatique, Équilibrée ou Complète.',
   'tour.v26.alsoScenes.looks':
