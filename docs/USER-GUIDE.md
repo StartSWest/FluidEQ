@@ -153,15 +153,14 @@ One switch turns FluidEQ’s window into the Compact player, a single narrow col
 1. **Player menu** — Back to the full app or to one of its pages; the player’s own Brightness, Transparency or Tint, a scene’s Daylight, Tint app icon and the EQ sliders; Always on top, Fold to one line and Show the pet.
 2. **Always on top** — Keeps the player above every other window.
 3. **Compact player** — Back to the full app, on the page you left.
-4. **Full screen** — Fills the screen with the scene or style. Double-clicking the picture does the same, and Escape gives the screen back.
-5. **Source** — Where the song is coming from: the Library, Online Media, Karaoke, another computer or another program on this PC. Pressing it opens that page in the full app.
-6. **Output level** — The level of the sound leaving FluidEQ, in decibels.
-7. **Add to Favourites** — Adds a song from the Library to your Favourites, or takes it out.
-8. **Position in the song** — Where the song is. Drag to jump.
-9. **Play controls** — Previous, back five seconds, play or pause, forward five seconds, next and stop.
-10. **System volume** — Your computer’s volume, the same as in Windows: it sets the level of everything the computer plays.
-11. **Shuffle and repeat** — Shuffles Up Next, and repeats nothing, everything or this song.
-12. **Look** — The style or scene on the player. Press it to choose from all of them.
+4. **Source** — Where the song is coming from: the Library, Online Media, Karaoke, another computer or another program on this PC. Pressing it opens that page in the full app.
+5. **Output level** — The level of the sound leaving FluidEQ, in decibels.
+6. **Add to Favourites** — Adds a song from the Library to your Favourites, or takes it out.
+7. **Position in the song** — Where the song is. Drag to jump.
+8. **Play controls** — Previous, back five seconds, play or pause, forward five seconds, next and stop.
+9. **System volume** — Your computer’s volume, the same as in Windows: it sets the level of everything the computer plays.
+10. **Shuffle and repeat** — Shuffles Up Next, and repeats nothing, everything or this song.
+11. **Look** — The style or scene on the player. Press it to choose from all of them.
 
 ### Sound, your equaliser
 
@@ -214,7 +213,7 @@ One switch turns FluidEQ’s window into the Compact player, a single narrow col
 
 1. Press the Compact player switch in the title bar, beside Help. On the player, the same switch brings the full app back.
 2. Fold Sound, or Up next and Playlists, down to its header, and the picture takes the room; press the header to open it again. Drag the player’s top or bottom edge to make it taller or shorter.
-3. Double-click the picture to fill the screen with it; Escape gives it back. Press the look’s name beside shuffle and repeat to choose from every style and scene.
+3. Press the look’s name beside shuffle and repeat to choose from every style and scene.
 4. Choose Fold to one line in the FluidEQ mark’s menu to fold the player down to one line; the mark unfolds it.
 5. In the same menu, set the player’s own Brightness, the Transparency over a scene or the window’s Tint over a standard style, and a scene’s Daylight. Always on top, there or in the header, keeps it above other windows.
 6. Drop music files anywhere on the player: they join the Library and the end of Up next or, over the list, the place where you let go.
@@ -812,6 +811,7 @@ Standard styles are free drawings of the live sound that you can colour and desi
 3. **From** — Who made it: FluidEQ, members, or you.
 4. **Styles and scenes** — Each look as a picture. New or Updated marks what changed, and Playing marks the look on the graph.
 5. **View and order** — Pictures or a detailed list, sorted by newest, recently updated, name or most used.
+6. **Automatic scene switching** — Changes the look every 10 seconds to 2 minutes.
 
 ### Try it
 
