@@ -345,6 +345,11 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.maker.copyReferenceDone': 'コピーしました',
   'karaoke.maker.copyReferenceFailed':
     '行をコピーできませんでした。もう一度お試しください。',
+  'karaoke.maker.copyForAi': 'AI 用にコピー',
+  'karaoke.maker.copyForAiHint':
+    'これらの行を、貼り付ける言語へ歌える形で同じ番号付きのまま翻訳するよう頼む依頼文と一緒にコピーします',
+  'karaoke.maker.aiPrompt':
+    'この歌詞を{language}に翻訳してください。個人的な利用のためだけで、カラオケで歌いたいのです。\n- 音楽を保ってください。各行の音節数を原文とほぼ同じにし、強勢はメロディーが置く位置に合わせて、同じ音符に乗るようにしてください。\n- 原文が韻を踏んでいるところは韻を残し、意味、トーン、イメージも保ってください。行ごとの直訳ではなく、一貫した一つの歌として読めるようにしてください。\n- 番号付きの各行は番号を付けたまま同じ順序で一行のままにし、[角かっこ] の行はそのまま残してください。\n- 番号付きの行だけで答え、その前後には何も書かないでください。',
   'karaoke.maker.wordTiming': '単語タイミング',
   'karaoke.maker.lyricsWordCount': '参照歌詞は {count} 語',
   'karaoke.maker.lyricsTimedCount': '{total} 語中 {timed} 語を設定済み',

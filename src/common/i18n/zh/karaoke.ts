@@ -323,6 +323,11 @@ const karaoke: Partial<Dictionary> = {
     '连同编号复制这些行，到别处翻译后再把带编号的译文粘贴回这里',
   'karaoke.maker.copyReferenceDone': '已复制',
   'karaoke.maker.copyReferenceFailed': '无法复制这些行，请重试。',
+  'karaoke.maker.copyForAi': '复制给 AI',
+  'karaoke.maker.copyForAiHint':
+    '连同一段请求复制这些行，让聊天 AI 把它们译成你要粘贴的语言，可以唱，编号不变',
+  'karaoke.maker.aiPrompt':
+    '请把这首歌的歌词翻译成{language}，仅供我个人使用：我想在卡拉 OK 里跟着唱。\n- 保留音乐感。每行的音节数与原文大致相同，重音落在旋律所放的位置，让它能配上同样的音符。\n- 原文押韵的地方保留押韵，也保留原意、语气和意象。各段要读起来是一首连贯的歌，而不是逐行直译。\n- 每个编号行保持为一行，带着它的编号，顺序不变；[方括号] 里的行原样保留。\n- 只用编号行回答，前后不要有任何其他内容。',
   'karaoke.maker.wordTiming': '词语时间',
   'karaoke.maker.lyricsWordCount': '参考中有 {count} 个词',
   'karaoke.maker.lyricsTimedCount': '已定时 {timed}/{total}',

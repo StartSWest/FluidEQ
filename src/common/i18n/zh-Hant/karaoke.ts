@@ -304,6 +304,11 @@ const karaoke = {
     '連同編號複製這些行，到別處翻譯後再把帶編號的譯文貼回這裡',
   'karaoke.maker.copyReferenceDone': '已複製',
   'karaoke.maker.copyReferenceFailed': '無法複製這些行，請再試一次。',
+  'karaoke.maker.copyForAi': '複製給 AI',
+  'karaoke.maker.copyForAiHint':
+    '連同一段請求複製這些行，讓聊天 AI 把它們譯成你要貼上的語言，可以唱，編號不變',
+  'karaoke.maker.aiPrompt':
+    '請把這首歌的歌詞翻譯成{language}，僅供我個人使用：我想在卡拉 OK 裡跟著唱。\n- 保留音樂感。每行的音節數與原文大致相同，重音落在旋律所放的位置，讓它能配上同樣的音符。\n- 原文押韻的地方保留押韻，也保留原意、語氣和意象。各段要讀起來是一首連貫的歌，而不是逐行直譯。\n- 每個編號行保持為一行，帶著它的編號，順序不變；[方括號] 裡的行原樣保留。\n- 只用編號行回答，前後不要有任何其他內容。',
   'karaoke.maker.wordTiming': '單字計時',
   'karaoke.maker.lyricsWordCount': '參考文獻中的 {count} 字樣',
   'karaoke.maker.lyricsTimedCount': '{timed} 或 {total} 定時',

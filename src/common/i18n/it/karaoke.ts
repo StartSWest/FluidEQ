@@ -355,6 +355,11 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.maker.copyReferenceDone': 'Copiate',
   'karaoke.maker.copyReferenceFailed':
     'Non è stato possibile copiare le righe. Riprova.',
+  'karaoke.maker.copyForAi': 'Copia per l’IA',
+  'karaoke.maker.copyForAiHint':
+    'Copia queste righe con una richiesta a un’IA di chat di tradurle nella lingua che stai incollando, cantabili e numerate allo stesso modo',
+  'karaoke.maker.aiPrompt':
+    'Traduci questo testo di canzone in {language}, solo per mio uso personale: voglio cantarlo al karaoke.\n- Mantieni la musica. Dai a ogni riga più o meno le stesse sillabe dell’originale, con gli accenti dove li mette la melodia, così che stia sulle stesse note.\n- Mantieni le rime dove l’originale rima, e il suo senso, il tono e le immagini. Le strofe devono leggersi come una canzone coerente, non come una traduzione letterale riga per riga.\n- Tieni ogni riga numerata come una sola riga, con il suo numero e nello stesso ordine, e lascia le righe tra [parentesi quadre] esattamente come sono.\n- Rispondi solo con le righe numerate, niente prima o dopo.',
   'karaoke.maker.wordTiming': 'Tempo della parola',
   'karaoke.maker.lyricsWordCount': '{count} parole nel riferimento',
   'karaoke.maker.lyricsTimedCount': '{timed} di {total} temporizzate',
