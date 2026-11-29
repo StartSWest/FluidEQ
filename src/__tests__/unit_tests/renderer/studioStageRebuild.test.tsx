@@ -417,8 +417,10 @@ it('keeps the picture for a save that does not compile, and builds the version t
 
 it('comes back at the size it had climbed to, and a new save starts small again', async () => {
   const { rerender } = await running();
-  // A run of smooth frames climbs the warm-up (`sceneLadder.ts`).
-  for (let frame = 0; frame < 12; frame += 1) {
+  // A run of smooth frames climbs the warm-up (`sceneLadder.ts`). Since
+  // 57cefe7c3 Auto judges a second of drawn frames at a time
+  // (`sceneAutoRule.ts`), so the run covers more than one second at 16 ms.
+  for (let frame = 0; frame < 80; frame += 1) {
     drawFrame();
   }
   drawFrame();
