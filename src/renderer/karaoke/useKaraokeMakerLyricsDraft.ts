@@ -69,6 +69,12 @@ export const normalizedLyricsText = (value: string): string =>
     .filter(Boolean)
     .join('\n');
 
+/** The sung words in a lyric text, section headings left out. */
+export const lyricWordCount = (text: string): number =>
+  makerLinesFromPlainText(text)
+    .filter((line) => !karaokeMakerLineIsSection(line))
+    .reduce((count, line) => count + line.tokens.length, 0);
+
 /**
  * The lyric editor's text, and whether it still matches the project.
  *
@@ -133,13 +139,7 @@ export const useKaraokeMakerLyricsDraft = (
     // with it. Stable in practice: its own dependency is memoized upstream.
   }, [projectText, setDraft]);
 
-  const draftWordCount = useMemo(
-    () =>
-      makerLinesFromPlainText(draft)
-        .filter((line) => !karaokeMakerLineIsSection(line))
-        .reduce((count, line) => count + line.tokens.length, 0),
-    [draft],
-  );
+  const draftWordCount = useMemo(() => lyricWordCount(draft), [draft]);
 
   const draftChanged =
     normalizedLyricsText(draft) !== normalizedLyricsText(projectText);

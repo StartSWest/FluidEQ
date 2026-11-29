@@ -339,6 +339,12 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.maker.lyricsReferenceHint':
     '[Verse] や [Chorus] などのマーカーと繰り返し行を含む完全な歌詞を入力してください。FluidEQ はこのテキストを保持し、ローカル音声認識でタイミングを検出します。',
   'karaoke.maker.referenceLyrics': '参照歌詞',
+  'karaoke.maker.copyReference': '番号付きでコピー',
+  'karaoke.maker.copyReferenceHint':
+    'これらの行を番号付きでコピーします。ほかの場所で翻訳し、番号ごとここに貼り付けて戻せます',
+  'karaoke.maker.copyReferenceDone': 'コピーしました',
+  'karaoke.maker.copyReferenceFailed':
+    '行をコピーできませんでした。もう一度お試しください。',
   'karaoke.maker.wordTiming': '単語タイミング',
   'karaoke.maker.lyricsWordCount': '参照歌詞は {count} 語',
   'karaoke.maker.lyricsTimedCount': '{total} 語中 {timed} 語を設定済み',
@@ -509,7 +515,7 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.translation.remove': 'この言語を削除',
   'karaoke.translation.target': '貼り付ける歌詞の言語',
   'karaoke.translation.paste':
-    'その言語の歌詞を、曲の1行につき1行になるように貼り付けてください。',
+    'その言語の歌詞を、曲の1行につき1行になるように貼り付けてください。「番号付きでコピー」で得られる番号付きの行でもかまいません。',
   'karaoke.translation.mismatch':
     'この曲の歌詞行は{expected}行ですが、このテキストは{received}行です。入力欄の横にある番号付きの行に合わせてください。',
   'karaoke.translation.fit': '{syllables} 音節、{notes} 音符',

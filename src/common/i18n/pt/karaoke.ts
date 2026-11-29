@@ -347,6 +347,12 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.maker.lyricsReferenceHint':
     'Forneça a letra completa, incluindo linhas repetidas e marcadores como [Verso] ou [Refrão]. O FluidEQ mantém esse texto e usa reconhecimento de voz local para encontrar o tempo.',
   'karaoke.maker.referenceLyrics': 'Letra de referência',
+  'karaoke.maker.copyReference': 'Copiar numerada',
+  'karaoke.maker.copyReferenceHint':
+    'Copia estas linhas com seus números, para traduzi-las em outro lugar e colar a tradução aqui, com números e tudo',
+  'karaoke.maker.copyReferenceDone': 'Copiada',
+  'karaoke.maker.copyReferenceFailed':
+    'Não foi possível copiar as linhas. Tente de novo.',
   'karaoke.maker.wordTiming': 'Tempo da palavra',
   'karaoke.maker.lyricsWordCount': '{count} palavras na referência',
   'karaoke.maker.lyricsTimedCount': '{timed} de {total} com tempo',
@@ -516,7 +522,7 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.translation.remove': 'Remover este idioma',
   'karaoke.translation.target': 'Idioma da letra que você está colando',
   'karaoke.translation.paste':
-    'Cole a letra nesse idioma, uma linha para cada linha da música.',
+    'Cole a letra nesse idioma, uma linha para cada linha da música. Linhas numeradas, como Copiar numerada as entrega, também funcionam.',
   'karaoke.translation.mismatch':
     'A música tem {expected} linhas cantadas e este texto tem {received}. Alinhe-as com as linhas numeradas ao lado da caixa.',
   'karaoke.translation.fit': '{syllables} sílabas, {notes} notas',

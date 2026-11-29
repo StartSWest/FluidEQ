@@ -163,6 +163,7 @@ export const MakerLyricsDrawing = () => {
             value={DRAFT}
             disabled={false}
             project={HELP_MAKER_PROJECT}
+            readsLineNumbers={false}
             onChange={nothing}
             placeholder={t('karaoke.maker.lyricsPlaceholder')}
           />

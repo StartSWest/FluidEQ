@@ -10,7 +10,10 @@ import {
   IKaraokeMakerProject,
   IKaraokeMakerToken,
   karaokeMakerLineIsSection,
+  lyricLineNumberLength,
+  withoutLyricLineNumbers,
 } from '../../common/karaoke/makerProject';
+import { isKaraokeSectionText } from '../../common/karaoke/sections';
 
 interface IKaraokeMakerLyricsSourceEditorProps {
   value: string;
@@ -18,12 +21,17 @@ interface IKaraokeMakerLyricsSourceEditorProps {
   disabled: boolean;
   placeholder: string;
   textareaRef?: RefObject<HTMLTextAreaElement | null>;
+  /**
+   * A translation's paste, whose line numbers are read past: they are shown
+   * as numbers then. An original keeps whatever it says as its words.
+   */
+  readsLineNumbers: boolean;
   onChange: (value: string) => void;
 }
 
 interface IHighlightSegment {
   text: string;
-  timing?: 'timed' | 'untimed' | 'section';
+  timing?: 'timed' | 'untimed' | 'section' | 'number';
 }
 
 const wordsInLine = (line: IKaraokeMakerLine): IKaraokeMakerToken[][] => {
@@ -107,8 +115,14 @@ const highlightedLine = (
 const highlightSegments = (
   value: string,
   project: IKaraokeMakerProject,
+  readsLineNumbers: boolean,
 ): IHighlightSegment[] => {
   const lines = value.split('\n');
+  // A numbered translation (the reference column's copy, come back
+  // translated) shows its numbers as numbers: they are read past, never as
+  // words (`seedKaraokeTranslation`).
+  const isNumbered =
+    readsLineNumbers && withoutLyricLineNumbers(value) !== value;
   let projectLineIndex = 0;
   return lines.flatMap((rawLine, index) => {
     const line = rawLine.trim()
@@ -117,7 +131,17 @@ const highlightSegments = (
     if (rawLine.trim()) {
       projectLineIndex += 1;
     }
-    const segments = highlightedLine(rawLine, line);
+    const numberLength =
+      isNumbered && !isKaraokeSectionText(rawLine)
+        ? lyricLineNumberLength(rawLine)
+        : 0;
+    const segments: IHighlightSegment[] =
+      numberLength > 0
+        ? [
+            { text: rawLine.slice(0, numberLength), timing: 'number' },
+            ...highlightedLine(rawLine.slice(numberLength), line),
+          ]
+        : highlightedLine(rawLine, line);
     return index < lines.length - 1 ? [...segments, { text: '\n' }] : segments;
   });
 };
@@ -134,12 +158,13 @@ const KaraokeMakerLyricsSourceEditor = ({
   disabled,
   placeholder,
   textareaRef,
+  readsLineNumbers,
   onChange,
 }: IKaraokeMakerLyricsSourceEditorProps) => {
   const [scroll, setScroll] = useState({ left: 0, top: 0 });
   const segments = useMemo(
-    () => highlightSegments(value, project),
-    [project, value],
+    () => highlightSegments(value, project, readsLineNumbers),
+    [project, readsLineNumbers, value],
   );
   return (
     <div className="karaoke-maker__lyrics-source-editor">

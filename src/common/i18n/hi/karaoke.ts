@@ -336,6 +336,12 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.maker.lyricsReferenceHint':
     '[Verse] या [Chorus] जैसे चिह्न और दोहराई गई पंक्तियों सहित पूरे बोल दें। FluidEQ इस पाठ को रखता है और स्थानीय वाणी पहचान से उसका समय खोजता है।',
   'karaoke.maker.referenceLyrics': 'संदर्भ बोल',
+  'karaoke.maker.copyReference': 'क्रमांक सहित कॉपी करें',
+  'karaoke.maker.copyReferenceHint':
+    'इन पंक्तियों को उनके क्रमांकों के साथ कॉपी करें, ताकि कहीं और अनुवाद करके अनुवाद को क्रमांकों सहित यहाँ वापस चिपका सकें',
+  'karaoke.maker.copyReferenceDone': 'कॉपी हो गया',
+  'karaoke.maker.copyReferenceFailed':
+    'पंक्तियाँ कॉपी नहीं हो सकीं। फिर से कोशिश करें।',
   'karaoke.maker.wordTiming': 'शब्द का समय',
   'karaoke.maker.lyricsWordCount': 'संदर्भ में {count} शब्द',
   'karaoke.maker.lyricsTimedCount': '{total} में से {timed} का समय तय',
@@ -502,7 +508,7 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.translation.remove': 'यह भाषा हटाएँ',
   'karaoke.translation.target': 'चिपकाए जा रहे बोल की भाषा',
   'karaoke.translation.paste':
-    'उस भाषा में बोल चिपकाएँ, गीत की हर पंक्ति के लिए एक पंक्ति।',
+    'उस भाषा में बोल चिपकाएँ, गीत की हर पंक्ति के लिए एक पंक्ति। क्रमांक वाली पंक्तियाँ, जैसी “क्रमांक सहित कॉपी करें” देता है, भी चलती हैं।',
   'karaoke.translation.mismatch':
     'गीत में {expected} गाई गई पंक्तियाँ हैं और इस टेक्स्ट में {received} हैं। इन्हें बॉक्स के बगल की क्रमांकित पंक्तियों से मिलाएँ।',
   'karaoke.translation.fit': '{syllables} अक्षरांश, {notes} सुर',

@@ -318,6 +318,11 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.maker.lyricsReferenceHint':
     '请提供完整歌词，包括重复行以及 [主歌]、[副歌] 等标记。FluidEQ 会保留这些文字，并使用本地语音识别查找时间。',
   'karaoke.maker.referenceLyrics': '参考歌词',
+  'karaoke.maker.copyReference': '带编号复制',
+  'karaoke.maker.copyReferenceHint':
+    '连同编号复制这些行，到别处翻译后再把带编号的译文粘贴回这里',
+  'karaoke.maker.copyReferenceDone': '已复制',
+  'karaoke.maker.copyReferenceFailed': '无法复制这些行，请重试。',
   'karaoke.maker.wordTiming': '词语时间',
   'karaoke.maker.lyricsWordCount': '参考中有 {count} 个词',
   'karaoke.maker.lyricsTimedCount': '已定时 {timed}/{total}',
@@ -473,7 +478,8 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.translation.add': '添加语言',
   'karaoke.translation.remove': '移除此语言',
   'karaoke.translation.target': '待粘贴歌词的语言',
-  'karaoke.translation.paste': '粘贴该语言的歌词，每行对应歌曲的一行。',
+  'karaoke.translation.paste':
+    '粘贴该语言的歌词，每行对应歌曲的一行。也可以粘贴“带编号复制”给出的带编号的行。',
   'karaoke.translation.mismatch':
     '这首歌有 {expected} 行演唱歌词，这段文本有 {received} 行。请参照文本框旁的编号行对齐。',
   'karaoke.translation.fit': '{syllables} 个音节，{notes} 个音符',

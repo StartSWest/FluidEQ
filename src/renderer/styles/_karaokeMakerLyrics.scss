@@ -156,6 +156,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   .is-section {
     color: $secondary-light;
   }
+
+  // A numbered paste's numbers, bold like the reference column's beside it.
+  // A stroke, never a heavier face: the textarea's own text over this layer
+  // is regular, and a bold run would be wider than it and put the caret and
+  // the selection off the words they stand on.
+  .is-number {
+    color: $text-accent;
+    -webkit-text-stroke: 0.5px currentColor;
+  }
 }
 
 .karaoke-maker__lyrics-timing-editor {
@@ -212,6 +221,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   min-width: 18px;
   color: $text-accent;
   font-size: $text-body;
+  font-weight: $weight-bold;
   text-align: right;
 }
 

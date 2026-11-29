@@ -4,11 +4,13 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   IKaraokeMakerProject,
   karaokeMakerLineIsSection,
+  numberedLyricsText,
 } from '../../common/karaoke/makerProject';
+import MenuIcon from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
 import { plainLyrics } from './useKaraokeMakerLyricsDraft';
 
@@ -63,11 +65,55 @@ const KaraokeMakerLyricsReferenceView = ({
     });
   }, [project]);
 
+  // The lines as numbered here, for a translator or an AI to hand back one
+  // line per line; the paste reads past the numbers (`lyricLineNumbers.ts`).
+  const copyText = useMemo(
+    () => numberedLyricsText(originalLineRows),
+    [originalLineRows],
+  );
+  // What was copied, not a flag: "Copied" holds while those are still the
+  // lines, and goes by itself the moment they change.
+  const [copied, setCopied] = useState<string | undefined>(undefined);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const copyLines = () => {
+    setCopyFailed(false);
+    navigator.clipboard
+      .writeText(copyText)
+      .then(() => setCopied(copyText))
+      // The note under the button says so; the clipboard gives no reason
+      // worth more to the user than trying again.
+      .catch(() => {
+        setCopied(undefined);
+        setCopyFailed(true);
+      });
+  };
+  const isCopied = copied === copyText;
+
   return (
     <section className="karaoke-maker__lyrics-reference">
       <div className="karaoke-maker__lyrics-reference-head">
         <div className="karaoke-maker__lyrics-section-head">
           <strong>{t('karaoke.maker.referenceLyrics')}</strong>
+          <div className="karaoke-maker__lyrics-source-actions">
+            <button
+              type="button"
+              disabled={copyText.trim() === ''}
+              title={t('karaoke.maker.copyReferenceHint')}
+              onClick={copyLines}
+            >
+              <MenuIcon name={isCopied ? 'check' : 'duplicate'} />
+              <span>
+                {isCopied
+                  ? t('karaoke.maker.copyReferenceDone')
+                  : t('karaoke.maker.copyReference')}
+              </span>
+            </button>
+          </div>
+          {copyFailed && (
+            <p className="karaoke-maker__lyrics-paste-note" role="status">
+              {t('karaoke.maker.copyReferenceFailed')}
+            </p>
+          )}
         </div>
         {mismatch && (
           <p className="karaoke-maker__translation-mismatch" role="status">

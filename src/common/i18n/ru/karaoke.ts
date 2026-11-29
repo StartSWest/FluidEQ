@@ -345,6 +345,12 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.maker.lyricsReferenceHint':
     'Укажите полный текст, включая повторяющиеся строки и метки вроде [Куплет] или [Припев]. FluidEQ сохраняет этот текст и использует локальное распознавание речи для определения времени.',
   'karaoke.maker.referenceLyrics': 'Эталонный текст',
+  'karaoke.maker.copyReference': 'Копировать с номерами',
+  'karaoke.maker.copyReferenceHint':
+    'Копирует эти строки с номерами, чтобы перевести их в другом месте и вставить перевод сюда вместе с номерами',
+  'karaoke.maker.copyReferenceDone': 'Скопировано',
+  'karaoke.maker.copyReferenceFailed':
+    'Не удалось скопировать строки. Попробуйте ещё раз.',
   'karaoke.maker.wordTiming': 'Время слова',
   'karaoke.maker.lyricsWordCount': '{count} слов в тексте',
   'karaoke.maker.lyricsTimedCount': '{timed} из {total} с временем',
@@ -513,7 +519,7 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.translation.remove': 'Удалить этот язык',
   'karaoke.translation.target': 'Язык вставляемого текста',
   'karaoke.translation.paste':
-    'Вставьте текст на этом языке, по одной строке на каждую строку песни.',
+    'Вставьте текст на этом языке, по одной строке на каждую строку песни. Подойдут и строки с номерами, как их даёт «Копировать с номерами».',
   'karaoke.translation.mismatch':
     'В песне {expected} спетых строк, а в этом тексте — {received}. Совместите их с пронумерованными строками рядом с полем.',
   'karaoke.translation.fit': '{syllables} слогов, {notes} нот',

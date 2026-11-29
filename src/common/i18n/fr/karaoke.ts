@@ -351,6 +351,12 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.maker.lyricsReferenceHint':
     'Fournissez les paroles complètes, y compris les lignes répétées et les repères comme [Couplet] ou [Refrain]. FluidEQ conserve ce texte et utilise la reconnaissance vocale locale pour trouver son calage.',
   'karaoke.maker.referenceLyrics': 'Paroles de référence',
+  'karaoke.maker.copyReference': 'Copier numérotées',
+  'karaoke.maker.copyReferenceHint':
+    'Copie ces lignes avec leurs numéros, pour les traduire ailleurs et recoller ici la traduction, numéros compris',
+  'karaoke.maker.copyReferenceDone': 'Copiées',
+  'karaoke.maker.copyReferenceFailed':
+    'Impossible de copier les lignes. Réessayez.',
   'karaoke.maker.wordTiming': 'Calage du mot',
   'karaoke.maker.lyricsWordCount': '{count} mots dans la référence',
   'karaoke.maker.lyricsTimedCount': '{timed} sur {total} calés',
@@ -519,7 +525,7 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.translation.remove': 'Supprimer cette langue',
   'karaoke.translation.target': 'Langue des paroles que vous collez',
   'karaoke.translation.paste':
-    'Collez les paroles dans cette langue, une ligne par ligne de la chanson.',
+    'Collez les paroles dans cette langue, une ligne par ligne de la chanson. Les lignes numérotées, telles que Copier numérotées les donne, fonctionnent aussi.',
   'karaoke.translation.mismatch':
     'La chanson comporte {expected} lignes chantées et ce texte en a {received}. Alignez-les sur les lignes numérotées à côté de la zone de texte.',
   'karaoke.translation.fit': '{syllables} syllabes, {notes} notes',

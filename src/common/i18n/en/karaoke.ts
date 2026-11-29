@@ -341,6 +341,12 @@ const karaoke = {
   'karaoke.maker.lyricsReferenceHint':
     'Provide the complete lyrics, including repeated lines and markers such as [Verse] or [Chorus]. FluidEQ keeps this text and uses local speech recognition to find its timing.',
   'karaoke.maker.referenceLyrics': 'Reference lyrics',
+  'karaoke.maker.copyReference': 'Copy numbered',
+  'karaoke.maker.copyReferenceHint':
+    'Copy these lines with their numbers, to translate them elsewhere and paste the translation back here, numbers and all',
+  'karaoke.maker.copyReferenceDone': 'Copied',
+  'karaoke.maker.copyReferenceFailed':
+    'The lines couldn’t be copied. Try again.',
   'karaoke.maker.wordTiming': 'Word timing',
   'karaoke.maker.lyricsWordCount': '{count} words in the reference',
   'karaoke.maker.lyricsTimedCount': '{timed} of {total} timed',
@@ -506,7 +512,7 @@ const karaoke = {
   'karaoke.translation.remove': 'Remove this language',
   'karaoke.translation.target': 'Language of the lyrics you are pasting',
   'karaoke.translation.paste':
-    'Paste the lyrics in that language, one line per line of the song.',
+    'Paste the lyrics in that language, one line per line of the song. Numbered lines, as Copy numbered gives them, work too.',
   'karaoke.translation.mismatch':
     'The song has {expected} sung lines and this text has {received}. Line them up against the numbered lines beside the box.',
   'karaoke.translation.fit': '{syllables} syllables, {notes} notes',

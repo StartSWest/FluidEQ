@@ -4,8 +4,12 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { RefObject, useRef } from 'react';
-import { IKaraokeMakerProject } from '../../common/karaoke/makerProject';
+import { RefObject, useMemo, useRef } from 'react';
+import {
+  IKaraokeMakerProject,
+  withoutLyricLineNumbers,
+} from '../../common/karaoke/makerProject';
+import { lyricWordCount } from './useKaraokeMakerLyricsDraft';
 import MenuIcon from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
 import usePasteIntoField from '../utils/usePasteIntoField';
@@ -53,6 +57,15 @@ const KaraokeMakerLyricsPasteView = ({
 }: IKaraokeMakerLyricsPasteViewProps) => {
   const { t } = useTranslation();
   const isTranslationTarget = targetLanguage !== originalLanguage;
+  // A translation's numbers are read past (`withoutLyricLineNumbers`), so
+  // they are not counted as its words either.
+  const wordCount = useMemo(
+    () =>
+      isTranslationTarget
+        ? lyricWordCount(withoutLyricLineNumbers(lyricsDraft))
+        : draftLyricsWordCount,
+    [draftLyricsWordCount, isTranslationTarget, lyricsDraft],
+  );
   // Lyrics come from somewhere else almost always: the box's own Paste, in
   // the Maker's face beside Load lyrics file (`usePasteIntoField`).
   const boxRef = useRef<HTMLTextAreaElement>(null);
@@ -91,7 +104,7 @@ const KaraokeMakerLyricsPasteView = ({
           <span title={lyricsFileName}>
             {lyricsFileName ??
               t('karaoke.maker.lyricsWordCount', {
-                count: draftLyricsWordCount,
+                count: wordCount,
               })}
           </span>
           <button
@@ -138,6 +151,7 @@ const KaraokeMakerLyricsPasteView = ({
         value={lyricsDraft}
         disabled={lyricsProcessing}
         project={previewProject}
+        readsLineNumbers={isTranslationTarget}
         onChange={onDraftChange}
         placeholder={
           isTranslationTarget

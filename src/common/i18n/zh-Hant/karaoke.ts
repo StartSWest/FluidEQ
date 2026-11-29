@@ -299,6 +299,11 @@ const karaoke = {
   'karaoke.maker.lyricsReferenceHint':
     '提供完整的歌詞，包括重複的歌詞和標記，例如 [Verse] 或 [Chorus]。 FluidEQ 保留此文字並使用本地語音辨識來尋找其時間。',
   'karaoke.maker.referenceLyrics': '參考歌詞',
+  'karaoke.maker.copyReference': '帶編號複製',
+  'karaoke.maker.copyReferenceHint':
+    '連同編號複製這些行，到別處翻譯後再把帶編號的譯文貼回這裡',
+  'karaoke.maker.copyReferenceDone': '已複製',
+  'karaoke.maker.copyReferenceFailed': '無法複製這些行，請再試一次。',
   'karaoke.maker.wordTiming': '單字計時',
   'karaoke.maker.lyricsWordCount': '參考文獻中的 {count} 字樣',
   'karaoke.maker.lyricsTimedCount': '{timed} 或 {total} 定時',
@@ -451,7 +456,8 @@ const karaoke = {
   'karaoke.translation.add': '新增語言',
   'karaoke.translation.remove': '刪除該語言',
   'karaoke.translation.target': '您貼上的歌詞的語言',
-  'karaoke.translation.paste': '以此語言貼上歌詞，歌曲的一行一行。',
+  'karaoke.translation.paste':
+    '以此語言貼上歌詞，歌曲的一行對應一行。也可以貼上「帶編號複製」給出的帶編號的行。',
   'karaoke.translation.mismatch':
     '該歌曲有 {expected} 演唱的臺詞，此文有 {received}。將它們與盒子旁邊的編號線對齊。',
   'karaoke.translation.fit': '{syllables} 音節，{notes} 音符',
