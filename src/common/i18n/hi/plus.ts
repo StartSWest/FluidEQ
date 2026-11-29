@@ -28,6 +28,9 @@ const plus = {
   'plus.gallery.sort.weekUpdatedChosen': 'हफ़्ता: अपडेट',
   'plus.gallery.sort.weekUpdatedHint': 'नया संस्करण',
   'plus.gallery.notMine': 'अभी मेरे नहीं',
+  'plus.gallery.wallpapers': 'लाइव वॉलपेपर',
+  'plus.gallery.wallpapersHint':
+    'FluidWallpapers में बने लाइव वॉलपेपर भी दिखाएँ',
   'plus.gallery.empty.weekNew': 'इस हफ़्ते अभी कोई नया सीन नहीं है।',
   'plus.gallery.empty.weekUpdated': 'इस हफ़्ते अभी कोई सीन अपडेट नहीं हुआ है।',
   'plus.gallery.empty.allMine':
@@ -72,6 +75,7 @@ const plus = {
   'plus.card.updateTo': 'v{version} पर अपडेट करें',
   'plus.version.new': 'नया संस्करण',
   'plus.card.newScene': 'नया',
+  'plus.card.wallpaper': 'वॉलपेपर',
   'plus.move.badge': '3D',
   'plus.move.title': 'ऐसा 3D सीन जिसे आप घुमा सकते हैं',
   'plus.move.drag': 'खींचें',

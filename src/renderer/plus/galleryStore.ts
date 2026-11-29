@@ -3,7 +3,11 @@ import type { IGalleryQuery, IGalleryScene } from 'common/plusGallery';
 import type { TGalleryListOutcome } from 'main/ipc/plusGallery';
 import { recallRecent, rememberRecent } from '../utils/recentMap';
 import { getAccountSnapshot, subscribeAccount } from '../account/accountStore';
-import type { IBrowseFilters } from './plusNavigation';
+import {
+  showsWallpapers,
+  WALLPAPERS_BY_DEFAULT,
+  type IBrowseFilters,
+} from './plusNavigation';
 
 /**
  * The gallery's lists, as the renderer holds them: one per question asked —
@@ -102,7 +106,11 @@ export const galleryListKey = (query: TListQuery) =>
     query.authorId ?? '',
     query.query ?? '',
     query.notMine === true,
+    query.kind ?? '',
   ]);
+
+/** The question for the scenes made for FluidEQ alone (fluideq-premium 0130). */
+const FLUIDEQ_SCENES_ONLY = { kind: 'fluideq' } as const;
 
 /**
  * What the gallery asks the server for, from what its toolbar holds and the
@@ -119,7 +127,18 @@ export const browseQuery = (
   ...(filters.category ? { category: filters.category } : {}),
   ...(asked ? { query: asked } : {}),
   ...(filters.notMine && signedIn ? { notMine: true } : {}),
+  ...(showsWallpapers(filters) ? {} : FLUIDEQ_SCENES_ONLY),
 });
+
+/**
+ * The type part of the lists a visit opens on, for the lists that show the
+ * gallery outside its own page — the look picker's count of new scenes, the
+ * pictures behind Get Plus — so they hold what the gallery opens with, and
+ * ask the same question it does.
+ */
+export const OPENING_KIND: Pick<TListQuery, 'kind'> = WALLPAPERS_BY_DEFAULT
+  ? {}
+  : FLUIDEQ_SCENES_ONLY;
 
 /**
  * Whether the server has shown it knows when each scene first went out
@@ -132,6 +151,16 @@ export const browseQuery = (
 let serverViews = false;
 
 export const galleryServerViews = (): boolean => serverViews;
+
+/**
+ * Whether the server has shown it answers each scene's type
+ * (fluideq-premium 0130), learned from its rows and kept for the session.
+ * Until then the type filter is not offered: on a server before it every
+ * scene is FluidEQ's, and a switch would change nothing.
+ */
+let serverKinds = false;
+
+export const galleryServerKinds = (): boolean => serverKinds;
 
 type TGalleryFinder = (lookId: string) => IGalleryScene | undefined;
 
@@ -218,6 +247,9 @@ const load = async (query: TListQuery, offset: number) => {
       outcome.scenes.some((scene) => scene.firstPublishedAt !== undefined))
   ) {
     serverViews = true;
+  }
+  if (outcome.typed) {
+    serverKinds = true;
   }
   const kept = offset === 0 ? [] : latest.list.scenes;
   // A scene can move between pages while they are fetched; it is shown once.
@@ -404,6 +436,9 @@ export const useGalleryFinder = (): TGalleryFinder =>
 export const useGalleryServerViews = (): boolean =>
   useSyncExternalStore(subscribe, galleryServerViews, galleryServerViews);
 
+export const useGalleryServerKinds = (): boolean =>
+  useSyncExternalStore(subscribe, galleryServerKinds, galleryServerKinds);
+
 export const useGalleryScene = (scene: IGalleryScene): IGalleryScene =>
   useSyncExternalStore(
     subscribe,
@@ -420,4 +455,5 @@ export const resetGalleryStore = () => {
   finder = undefined;
   owner = ownerNow();
   serverViews = false;
+  serverKinds = false;
 };

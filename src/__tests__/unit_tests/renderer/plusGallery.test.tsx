@@ -361,8 +361,10 @@ describe('Visualizers', () => {
       screen.getByRole('button', { name: 'Deep Sea' }),
     ).toBeInTheDocument();
     // Newest, every time the gallery opens (Ivan, 2026-11-09).
+    // Made for FluidEQ alone, as a visit opens (Ivan, 2026-11-29).
     expect(bridge.listGallery).toHaveBeenCalledWith({
       sort: 'new',
+      kind: 'fluideq',
       offset: 0,
     });
   });
@@ -377,6 +379,7 @@ describe('Visualizers', () => {
       expect(bridge.listGallery).toHaveBeenLastCalledWith({
         sort: 'new',
         category: 'water',
+        kind: 'fluideq',
         offset: 0,
       }),
     );
@@ -387,6 +390,7 @@ describe('Visualizers', () => {
       expect(bridge.listGallery).toHaveBeenLastCalledWith({
         sort: 'liked',
         category: 'water',
+        kind: 'fluideq',
         offset: 0,
       }),
     );
@@ -409,6 +413,7 @@ describe('Visualizers', () => {
     expect(bridge.listGallery).toHaveBeenLastCalledWith({
       sort: 'new',
       query: 'n',
+      kind: 'fluideq',
       offset: 0,
     });
     const asked = bridge.listGallery.mock.calls.length;
@@ -417,6 +422,7 @@ describe('Visualizers', () => {
       expect(bridge.listGallery).toHaveBeenLastCalledWith({
         sort: 'new',
         query: 'neo',
+        kind: 'fluideq',
         offset: 0,
       }),
     );

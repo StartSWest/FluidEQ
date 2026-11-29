@@ -14,14 +14,35 @@ export const categoryKey = (category: TPlusCategory): TranslationKey =>
 /**
  * Every category a scene is filed under, named, first first: "Cities · Water".
  * For the places with room to say both; a card's tag names the first alone.
+ * A live wallpaper made in FluidWallpapers says so ahead of them
+ * (fluideq-premium 0130): "Wallpaper · Cities · Water".
  */
 export const categoriesLabel = (
   t: (key: TranslationKey) => string,
-  scene: { category: TPlusCategory; category2?: TPlusCategory },
+  scene: {
+    category: TPlusCategory;
+    category2?: TPlusCategory;
+    wallpaper?: true;
+  },
 ) =>
-  [scene.category, scene.category2]
-    .flatMap((category) => (category ? [t(categoryKey(category))] : []))
-    .join(' · ');
+  [
+    ...(scene.wallpaper ? [t('plus.card.wallpaper')] : []),
+    ...[scene.category, scene.category2].flatMap((category) =>
+      category ? [t(categoryKey(category))] : [],
+    ),
+  ].join(' · ');
+
+/**
+ * A card's tag: the first category, and a live wallpaper's word ahead of it,
+ * so a list showing both types tells them apart at a glance.
+ */
+export const cardTagLabel = (
+  t: (key: TranslationKey) => string,
+  scene: Pick<IGalleryScene, 'category' | 'wallpaper'>,
+) =>
+  scene.wallpaper
+    ? `${t('plus.card.wallpaper')} · ${t(categoryKey(scene.category))}`
+    : t(categoryKey(scene.category));
 
 /**
  * Whether this member has Plus. Anybody signed in browses the gallery; what

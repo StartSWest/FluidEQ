@@ -28,6 +28,9 @@ const plus = {
   'plus.gallery.sort.weekUpdatedChosen': 'Неделя: обновлённые',
   'plus.gallery.sort.weekUpdatedHint': 'новая версия',
   'plus.gallery.notMine': 'Ещё не мои',
+  'plus.gallery.wallpapers': 'Живые обои',
+  'plus.gallery.wallpapersHint':
+    'Показывать и живые обои, созданные в FluidWallpapers',
   'plus.gallery.empty.weekNew': 'На этой неделе новых сцен пока нет.',
   'plus.gallery.empty.weekUpdated': 'На этой неделе сцены пока не обновлялись.',
   'plus.gallery.empty.allMine': 'Все сцены отсюда вам уже доступны.',
@@ -73,6 +76,7 @@ const plus = {
   'plus.card.updateTo': 'Обновить до v{version}',
   'plus.version.new': 'Новая версия',
   'plus.card.newScene': 'Новая',
+  'plus.card.wallpaper': 'Обои',
   'plus.move.badge': '3D',
   'plus.move.title': '3D-сцена, которую можно двигать',
   'plus.move.drag': 'тянуть',

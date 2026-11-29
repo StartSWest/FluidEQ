@@ -9,6 +9,7 @@ import {
   useAddingScenes,
 } from './galleryActions';
 import {
+  cardTagLabel,
   categoryKey,
   OfficialBadge,
   SceneHeart,
@@ -125,9 +126,7 @@ export default function GalleryCard({
       >
         <ScenePicture scene={scene} />
         {clip && <SceneClip url={clip} className="gallery-card__clip" />}
-        <span className="gallery-card__tag">
-          {t(categoryKey(scene.category))}
-        </span>
+        <span className="gallery-card__tag">{cardTagLabel(t, scene)}</span>
         {isNew && (
           <span className="gallery-card__new">{t('plus.card.newScene')}</span>
         )}

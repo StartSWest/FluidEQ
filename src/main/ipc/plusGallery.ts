@@ -11,6 +11,7 @@ import {
   type IGalleryScene,
   type IGalleryVersion,
 } from '../../common/plusGallery';
+import { isSceneKind } from '../../common/sceneKind';
 import {
   premiumLookId,
   type IScenePack,
@@ -64,7 +65,13 @@ import { keptScenePath } from '../plus/keptScene';
  */
 
 export type TGalleryListOutcome =
-  | { ok: true; scenes: IGalleryScene[]; more: boolean }
+  | {
+      ok: true;
+      scenes: IGalleryScene[];
+      more: boolean;
+      /** The server answers each scene's type (fluideq-premium 0130). */
+      typed?: true;
+    }
   | { ok: false; reason: TGalleryFailure };
 
 export type TGalleryVersionsOutcome =
@@ -185,6 +192,7 @@ const readQuery = (value: unknown): IGalleryQuery => {
   return {
     sort: isGallerySort(raw.sort) ? raw.sort : 'liked',
     ...(raw.notMine === true ? { notMine: true } : {}),
+    ...(isSceneKind(raw.kind) ? { kind: raw.kind } : {}),
     offset,
     ...(isPlusCategory(raw.category) ? { category: raw.category } : {}),
     ...(author ? { authorId: author } : {}),
@@ -403,6 +411,7 @@ export const registerPlusGalleryIpc = ({
         (scene) => !store.isBlocked(scene.authorId, scene.sceneId),
       ),
       more: listed.more,
+      ...(listed.typed ? { typed: true } : {}),
     };
   };
 

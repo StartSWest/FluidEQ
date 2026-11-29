@@ -33,6 +33,9 @@ const plus = {
   'plus.gallery.sort.weekUpdatedChosen': 'This week: updated',
   'plus.gallery.sort.weekUpdatedHint': 'new version',
   'plus.gallery.notMine': 'Not mine yet',
+  'plus.gallery.wallpapers': 'Live wallpapers',
+  'plus.gallery.wallpapersHint':
+    'Also list the live wallpapers made in FluidWallpapers',
   'plus.gallery.empty.weekNew': 'No new scenes this week yet.',
   'plus.gallery.empty.weekUpdated': 'No scene has been updated this week yet.',
   'plus.gallery.empty.allMine': 'You can already play every scene here.',
@@ -76,6 +79,7 @@ const plus = {
   'plus.card.updateTo': 'Update to v{version}',
   'plus.version.new': 'New version',
   'plus.card.newScene': 'New',
+  'plus.card.wallpaper': 'Wallpaper',
   'plus.move.badge': '3D',
   'plus.move.title': 'A 3D scene you can move',
   'plus.move.drag': 'drag',

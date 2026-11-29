@@ -28,6 +28,9 @@ const plus = {
   'plus.gallery.sort.weekUpdatedChosen': 'Esta semana: actualizadas',
   'plus.gallery.sort.weekUpdatedHint': 'nueva versión',
   'plus.gallery.notMine': 'Aún no son mías',
+  'plus.gallery.wallpapers': 'Fondos animados',
+  'plus.gallery.wallpapersHint':
+    'Mostrar también los fondos animados creados en FluidWallpapers',
   'plus.gallery.empty.weekNew': 'Todavía no hay escenas nuevas esta semana.',
   'plus.gallery.empty.weekUpdated':
     'Todavía no se ha actualizado ninguna escena esta semana.',
@@ -75,6 +78,7 @@ const plus = {
   'plus.card.updateTo': 'Actualizar a v{version}',
   'plus.version.new': 'Nueva versión',
   'plus.card.newScene': 'Nueva',
+  'plus.card.wallpaper': 'Fondo animado',
   'plus.move.badge': '3D',
   'plus.move.title': 'Una escena 3D que puedes mover',
   'plus.move.drag': 'arrastrar',

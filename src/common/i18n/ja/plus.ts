@@ -29,6 +29,9 @@ const plus = {
   'plus.gallery.sort.weekUpdatedChosen': '今週：更新',
   'plus.gallery.sort.weekUpdatedHint': '新バージョン',
   'plus.gallery.notMine': 'まだ持っていない',
+  'plus.gallery.wallpapers': 'ライブ壁紙',
+  'plus.gallery.wallpapersHint':
+    'FluidWallpapers で作られたライブ壁紙も表示します',
   'plus.gallery.empty.weekNew': '今週はまだ新しいシーンがありません。',
   'plus.gallery.empty.weekUpdated': '今週はまだ更新されたシーンがありません。',
   'plus.gallery.empty.allMine': 'ここのシーンはすべてもう使えます。',
@@ -75,6 +78,7 @@ const plus = {
   'plus.card.updateTo': 'v{version} に更新',
   'plus.version.new': '新しいバージョン',
   'plus.card.newScene': '新作',
+  'plus.card.wallpaper': '壁紙',
   'plus.move.badge': '3D',
   'plus.move.title': '自分で動かせる3Dシーン',
   'plus.move.drag': 'ドラッグ',

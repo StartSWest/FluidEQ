@@ -31,6 +31,9 @@ const plus = {
   'plus.gallery.sort.weekUpdatedChosen': '이번 주: 업데이트',
   'plus.gallery.sort.weekUpdatedHint': '새 버전',
   'plus.gallery.notMine': '아직 내 것이 아님',
+  'plus.gallery.wallpapers': '라이브 배경화면',
+  'plus.gallery.wallpapersHint':
+    'FluidWallpapers에서 만든 라이브 배경화면도 표시합니다',
   'plus.gallery.empty.weekNew': '이번 주에는 아직 새 장면이 없습니다.',
   'plus.gallery.empty.weekUpdated':
     '이번 주에는 아직 업데이트된 장면이 없습니다.',
@@ -74,6 +77,7 @@ const plus = {
   'plus.card.updateTo': 'v{version}로 업데이트',
   'plus.version.new': '새 버전',
   'plus.card.newScene': '신작',
+  'plus.card.wallpaper': '배경화면',
   'plus.move.badge': '3D',
   'plus.move.title': '직접 움직일 수 있는 3D 장면',
   'plus.move.drag': '드래그',

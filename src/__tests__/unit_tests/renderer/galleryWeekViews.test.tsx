@@ -303,15 +303,19 @@ it('asks for Not mine yet only for somebody signed in', () => {
     category: 'cities',
     notMine: true,
   };
+  // The scenes made for FluidEQ alone either way, as a visit opens
+  // (fluideq-premium 0130, `galleryKindFilter.test.tsx`).
   expect(browseQuery(filters, 'neon', true)).toEqual({
     sort: 'week-new',
     category: 'cities',
     query: 'neon',
     notMine: true,
+    kind: 'fluideq',
   });
   expect(browseQuery(filters, 'neon', false)).toEqual({
     sort: 'week-new',
     category: 'cities',
     query: 'neon',
+    kind: 'fluideq',
   });
 });

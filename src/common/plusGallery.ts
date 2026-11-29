@@ -6,6 +6,7 @@ import {
   type IMemberLookRef,
 } from './memberScenes';
 import { readSceneCamera, type ISceneCameraLimits } from './sceneCamera';
+import { isWallpaperKind, type TSceneKind } from './sceneKind';
 import {
   isPremiumLookId,
   packIdOfLook,
@@ -109,6 +110,10 @@ export interface IGalleryQuery {
    * ("Not mine yet", Ivan 2026-11-12).
    */
   notMine?: boolean;
+  /**
+   * Only scenes of this type (fluideq-premium 0130); absent, every type.
+   */
+  kind?: TSceneKind;
   offset?: number;
 }
 
@@ -174,6 +179,12 @@ export interface IGalleryScene {
    * not send it yet.
    */
   camera?: ISceneCameraLimits;
+  /**
+   * A general live wallpaper made in FluidWallpapers rather than a scene
+   * made for FluidEQ (fluideq-premium 0130). Absent for FluidEQ's, and for
+   * every row from a server before the type, where every scene is FluidEQ's.
+   */
+  wallpaper?: true;
 }
 
 /**
@@ -406,6 +417,8 @@ export const parseGalleryRow = (value: unknown): IGalleryScene | undefined => {
     ...readVersionFields(value, version),
     ...readFirstPublished(value),
     ...(camera ? { camera } : {}),
+    // FluidEQ's own scenes are never wallpapers, whatever a row says.
+    ...(!official && isWallpaperKind(value.kind) ? { wallpaper: true } : {}),
   };
 };
 

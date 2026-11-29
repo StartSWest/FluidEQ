@@ -92,7 +92,26 @@ export interface IBrowseFilters {
   text: string;
   /** "Not mine yet": only the scenes this member cannot play yet. */
   notMine?: boolean;
+  /**
+   * Whether FluidWallpapers' live wallpapers are listed beside the scenes
+   * made for FluidEQ (fluideq-premium 0130); absent, as a visit opens
+   * (`WALLPAPERS_BY_DEFAULT`).
+   */
+  wallpapers?: boolean;
 }
+
+/**
+ * Whether a visit to the gallery opens with the live wallpapers made in
+ * FluidWallpapers listed beside the scenes made for FluidEQ (Ivan,
+ * 2026-11-29: "scenes created for FluidEQ inside fluid needs to have a type
+ * so we can filter out those"). It does not: shown both ways, he chose the
+ * scenes made for FluidEQ alone, the switch off until a member turns it on.
+ */
+export const WALLPAPERS_BY_DEFAULT = false;
+
+/** Whether these filters list the live wallpapers too. */
+export const showsWallpapers = (filters: IBrowseFilters): boolean =>
+  filters.wallpapers ?? WALLPAPERS_BY_DEFAULT;
 
 interface IPlusNavigation {
   place: TPlusPlace;
@@ -118,12 +137,20 @@ const INITIAL: IPlusNavigation = {
  * The filters as a new visit finds them: Newest, and every scene - "Not mine
  * yet" off - the rest as they were. Left on from an earlier visit, that
  * filter made a member who owns every scene find the gallery empty, and it
- * read as the scenes not loading (Ivan, 2026-11-15).
+ * read as the scenes not loading (Ivan, 2026-11-15). The wallpapers go back
+ * to how a visit opens, as the order does: no choice outlives the visit.
  */
 const opened = (filters: IBrowseFilters): IBrowseFilters =>
-  filters.sort === OPENING_SORT && filters.notMine !== true
+  filters.sort === OPENING_SORT &&
+  filters.notMine !== true &&
+  filters.wallpapers === undefined
     ? filters
-    : { ...filters, sort: OPENING_SORT, notMine: undefined };
+    : {
+        ...filters,
+        sort: OPENING_SORT,
+        notMine: undefined,
+        wallpapers: undefined,
+      };
 
 let navigation: IPlusNavigation = { ...INITIAL, place: storedPlace() };
 const listeners = new Set<() => void>();
