@@ -52,7 +52,7 @@ const tour26 = {
   'tour.v26.eq.point2':
     'Tuyos, donde Nuevo preset crea uno: una curva trazada en la gráfica y un rack para la página DSP.',
   'tour.v26.eq.point3':
-    'Cada tarjeta de preset dibuja su curva y tiene su estrella; Compartir envía los tuyos como enlace, a la comunidad o como archivo.',
+    'Cada tarjeta de preset dibuja su curva y tiene su estrella; Compartir envía los tuyos como enlace o archivo, y otros pueden valorarlos.',
   'tour.v26.eq.open': 'Abrir EQ',
 
   'tour.v26.dynamics.name': 'Dinámica',
@@ -89,7 +89,7 @@ const tour26 = {
   'tour.v26.karaoke.kicker': 'KARAOKE',
   'tour.v26.karaoke.title': 'Canta y mira lo cerca que estuviste',
   'tour.v26.karaoke.lead':
-    'Karaoke puntúa cada nota que cantas, nombra las notas en la tonalidad de la canción, reconoce los acordes con mucha más precisión y suena por el reproductor de la Biblioteca.',
+    'Karaoke puntúa cada nota donde la cantaste, nombra las notas en la tonalidad de la canción, reconoce los acordes con mucha más precisión y te deja cantar en otro idioma.',
   'tour.v26.karaoke.point1':
     'La guía de afinación se llena con los colores de tu voz mientras cantas.',
   'tour.v26.karaoke.point2':

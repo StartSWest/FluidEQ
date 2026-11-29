@@ -142,7 +142,7 @@ const terms = {
     '任何開啟該預設的人，在 fluideq.com 和 FluidEQ 中：可以看到多少人評分、每個星級各多少人、有三人評分後的平均分，以及最新的帶文字評論，每則都附有作者的顯示名稱。絕不會看到您的電子郵件或帳戶 ID。',
   'terms.sent.presetReport.what':
     '您舉報的分享預設或評論，附四個理由之一：太大聲、冒犯、抄襲或垃圾訊息',
-  'terms.sent.presetReport.when': '您在分享的預設或評論上按「舉報」時',
+  'terms.sent.presetReport.when': '您在分享的預設或評論上按「檢舉」時',
   'terms.sent.presetReport.who':
     '隨您的帳戶保存。FluidEQ 的製作者能看到某項內容有多少舉報以及原因，絕不會看到是誰舉報的。來自不同帳戶的三次舉報會把該內容隱藏起來，直到製作者查看。',
   'terms.sent.forum.what':

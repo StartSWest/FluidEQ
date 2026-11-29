@@ -83,6 +83,15 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   it on fluideq.com and in FluidEQ, and **Export…** writes it for any forum,
   as a file or as an Equalizer APO curve. **Import** takes a pasted post, a
   link or a file, and a link you open asks before anything plays or saves.
+  Import refuses anything too large to be a preset, and takes from a name
+  the hidden characters that could make it read as another.
+- **Ratings and reviews for shared presets.** A preset that came to you by
+  a short link, or one you shared, shows its ratings in its notes on the
+  Preset tab: the average once three people have rated, and the newest
+  reviews. **Rate** gives it one to five stars and a few words, and
+  **Report** sends a preset or a review that breaks the rules to FluidEQ's
+  maker. A link you open shows the preset's stars and newest reviews before
+  you add it, and its page on fluideq.com shows them too.
 - **The playing preset on the title bar.** The wave at the top names the
   preset that is playing; press it to switch to another, None or a
   favourite, search every preset by name or by what it does, and star the
@@ -164,6 +173,20 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   that fills with the colours of your voice as you sing, Pitch and Chords as
   their own switches, and lyrics that glide onto the next line. The Maker's
   note grid zooms and scrolls in pitch.
+- **Scored where you sang it.** Karaoke takes your microphone's lag back,
+  so each pitch you sing is drawn and scored where you sang it, not a beat
+  late. The delay it learns survives Reset all settings.
+- **Sing a song in another language.** In the Karaoke Maker, **Add a
+  language** and paste the words in it, one line per line of the song; each
+  line says whether its syllables fit the melody's notes. **Copy numbered**
+  copies the song's lines with their numbers to translate elsewhere, and
+  **Copy for AI** puts them under a request for a singable translation, to
+  paste into a chat AI; a translation pasted back with its numbers lines up
+  by itself. Lyric files can be written in the chosen language.
+- **Lyrics language, wherever the words are shown.** A song with other
+  languages offers them in Karaoke's bar, in the Maker and in the Library's
+  Lyrics tab, as one choice kept for the song: the chosen language as the
+  words, with the original small under them.
 
 #### The Compact player
 

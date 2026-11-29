@@ -58,7 +58,7 @@ const tour26 = {
   'tour.v26.eq.point2':
     'Yours, where New preset makes one: a curve shaped on the graph and a rack for the DSP page.',
   'tour.v26.eq.point3':
-    'Every preset card draws its curve and has its star; Share sends yours as a link, to the community or as a file.',
+    'Every preset card draws its curve and has its star; Share sends yours as a link or a file, and others can rate it.',
   'tour.v26.eq.open': 'Open the EQ',
 
   'tour.v26.dynamics.name': 'Dynamics',
@@ -94,7 +94,7 @@ const tour26 = {
   'tour.v26.karaoke.kicker': 'KARAOKE',
   'tour.v26.karaoke.title': 'Sing, and see how close you came',
   'tour.v26.karaoke.lead':
-    'Karaoke scores every note you sing, names notes in the song’s own key, hears chords far more accurately and plays through the Library’s player.',
+    'Karaoke scores every note where you sang it, names notes in the song’s own key, hears chords far more accurately and lets you sing in another language.',
   'tour.v26.karaoke.point1':
     'The pitch strip fills with the colours of your voice as you sing.',
   'tour.v26.karaoke.point2':

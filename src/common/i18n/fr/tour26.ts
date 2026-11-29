@@ -52,7 +52,7 @@ const tour26 = {
   'tour.v26.eq.point2':
     'Les vôtres, où Nouveau préréglage en crée un : une courbe façonnée sur le graphique et un rack pour la page DSP.',
   'tour.v26.eq.point3':
-    'Chaque carte de préréglage dessine sa courbe et porte son étoile ; Partager envoie les vôtres en lien, à la communauté ou en fichier.',
+    'Chaque carte de préréglage dessine sa courbe et porte son étoile ; Partager envoie les vôtres en lien ou en fichier, et d’autres peuvent les noter.',
   'tour.v26.eq.open': 'Ouvrir l’Égaliseur',
 
   'tour.v26.dynamics.name': 'Dynamique',
@@ -89,7 +89,7 @@ const tour26 = {
   'tour.v26.karaoke.kicker': 'KARAOKÉ',
   'tour.v26.karaoke.title': 'Chantez, et voyez à quel point vous étiez juste',
   'tour.v26.karaoke.lead':
-    'Karaoké évalue chaque note que vous chantez, nomme les notes dans la tonalité propre à la chanson, entend les accords bien plus justement et joue par le lecteur de la Bibliothèque.',
+    'Karaoké note chaque note là où vous l’avez chantée, nomme les notes dans la tonalité propre à la chanson, entend les accords bien plus justement et vous laisse chanter dans une autre langue.',
   'tour.v26.karaoke.point1':
     'La bande de justesse se remplit des couleurs de votre voix pendant que vous chantez.',
   'tour.v26.karaoke.point2':

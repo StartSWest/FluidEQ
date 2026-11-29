@@ -155,7 +155,7 @@ const terms = {
   'terms.sent.presetReport.what':
     'Un preset compartido o una reseña que denuncias, con uno de cuatro motivos: demasiado alto, ofensivo, copiado o spam',
   'terms.sent.presetReport.when':
-    'Cuando pulsas Denunciar en un preset compartido o en una reseña',
+    'Cuando pulsas Reportar en un preset compartido o en una reseña',
   'terms.sent.presetReport.who':
     'Se guarda con tu cuenta. El creador de FluidEQ ve cuántas denuncias tiene algo y por qué, nunca quién las envió. Tres denuncias de cuentas distintas lo ocultan hasta que el creador lo revisa.',
   'terms.sent.forum.what':
