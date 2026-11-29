@@ -105,7 +105,7 @@ const PinnedEqModeCard = ({ isPaneShown, scrollRef }: IEqModeCardProps) => {
       key={generation}
       ref={section}
       className={`eq-mode-card${arrival === generation ? ' is-arriving' : ''}`}
-      glyph={<MenuIcon name="settings" />}
+      glyph={<MenuIcon name="eqMode" />}
       title={t('eq.mode')}
       status={t(choices.customized ? 'eq.mode.customized' : 'eq.mode.normal')}
       aside={

@@ -238,11 +238,6 @@ const START_CHAPTERS = [
             text: 'help.player.switch',
           },
           {
-            target: '.player-hero__key',
-            name: 'graph.view.fullscreen',
-            text: 'help.player.fullScreen',
-          },
-          {
             target: '.player-source',
             name: 'help.player.sourceName',
             text: 'help.player.source',
@@ -300,7 +295,9 @@ const START_CHAPTERS = [
             text: 'help.window.systemEq',
           },
           {
-            target: '.player-sound__tabs',
+            // The first tab: the list lays its tabs into the head's row and
+            // draws no box of its own to point at (`_miniPlayerSound.scss`).
+            target: '.player-sound__tabs > .eq-layer-tabs__tab',
             name: 'eq.tabs.bands',
             text: 'help.player.tone',
           },

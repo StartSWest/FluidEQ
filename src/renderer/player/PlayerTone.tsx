@@ -9,7 +9,7 @@ import { MAX_GAIN, PREAMP_MIN_GAIN } from 'common/constants';
 import { ErrorDescription } from 'common/errors';
 import { TONE_MAX_DB } from 'common/tone';
 import useAutoPreAmp from '../components/useAutoPreAmp';
-import AutoEqButton from '../eq/autoEq/AutoEqButton';
+import EqToolGroup from '../eq/EqToolGroup';
 import { isToneInUse, resetToneAndCuts } from '../eq/toneCuts';
 import useTone, { TONE_CONTROLS } from '../eq/useTone';
 import MenuIcon from '../icons/MenuIcon';
@@ -20,7 +20,9 @@ import { useFluidEqContext, useFluidEqLayers } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
 import Button from '../widgets/Button';
 import ToneKnob from '../widgets/ToneKnob';
+import type { TPlayerPage } from './PlayerMarkMenu';
 import PlayerToolRow from './PlayerToolRow';
+import PlayerViewTools from './PlayerViewTools';
 
 /**
  * The equalizer's other face: Bass, Mid and Treble, the EQ page's own three
@@ -30,14 +32,20 @@ import PlayerToolRow from './PlayerToolRow';
  * 2026-10-25, the one amp: "your three tone knobs and the preamp").
  * Ctrl+click puts one back to flat. Under them, the EQ page's Tone tools:
  * Reset Tone, which puts the three dials and the cuts back together, as the
- * page's does, and Auto EQ at the row's end as under the faders.
+ * page's does, where the faders' face has its band tools, and then the same
+ * right half as under the faders (Ivan, 2026-11-28: "en tone muestra lo
+ * mismo ... las curvas y eq mode y auto eq same icons to the right").
  *
  * The preamp is the side bar's dial in every way: -60 to +20 with unity at
  * the top of its sweep, and under Auto normalize set for the listener —
  * drawn where it stands, reading AUTO, and not turnable until its name, which
  * is the Auto switch, hands it back.
  */
-const PlayerTone = () => {
+const PlayerTone = ({
+  onOpenPage,
+}: {
+  onOpenPage: (page: TPlayerPage) => void;
+}) => {
   const { t } = useTranslation();
   const { tone, isDisabled, turnTone, resetTone, resetAllTone } = useTone();
   const { isAutoPreAmpOn, preAmp, setGlobalError, setPreAmp } =
@@ -130,19 +138,21 @@ const PlayerTone = () => {
         ))}
       </div>
       <PlayerToolRow>
-        <Button
-          ariaLabel={t('eq.tone.reset')}
-          title={t('eq.tone.reset')}
-          isDisabled={isDisabled || !isToneInUse(tone, eqCuts)}
-          className="small subtle"
-          handleChange={() => {
-            resetToneTab().catch(() => undefined);
-          }}
-        >
-          <MenuIcon name="reset" className="eq-toolbar__icon" />
-          <span className="eq-toolbar__word">{t('eq.tone.reset')}</span>
-        </Button>
-        <AutoEqButton />
+        <EqToolGroup caption={t('eq.tone')}>
+          <Button
+            ariaLabel={t('eq.tone.reset')}
+            title={t('eq.tone.reset')}
+            isDisabled={isDisabled || !isToneInUse(tone, eqCuts)}
+            className="small subtle"
+            handleChange={() => {
+              resetToneTab().catch(() => undefined);
+            }}
+          >
+            <MenuIcon name="reset" className="eq-toolbar__icon" />
+            <span className="eq-toolbar__word">{t('eq.tone.reset')}</span>
+          </Button>
+        </EqToolGroup>
+        <PlayerViewTools onOpenPage={onOpenPage} />
       </PlayerToolRow>
     </>
   );

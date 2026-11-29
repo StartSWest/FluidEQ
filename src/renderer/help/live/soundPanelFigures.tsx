@@ -94,7 +94,7 @@ const EqModeCardStill = () => {
   return (
     <SidebarSection
       className="eq-mode-card"
-      glyph={<MenuIcon name="settings" />}
+      glyph={<MenuIcon name="eqMode" />}
       title={t('eq.mode')}
       status={t('eq.mode.normal')}
       aside={

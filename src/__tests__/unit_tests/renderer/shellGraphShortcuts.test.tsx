@@ -39,9 +39,6 @@ jest.mock('../../../renderer/player/windowModeStore', () => ({
   afterNextFrame: () => Promise.resolve(),
   untilViewportIsWindow: () => Promise.resolve(),
 }));
-jest.mock('../../../renderer/player/playerLayout', () => ({
-  setPlayerVisFull: jest.fn(),
-}));
 jest.mock('../../../renderer/graph/graphArrival', () => ({
   holdGraphUntil: jest.fn(),
 }));
@@ -58,7 +55,6 @@ function Shell({
     activeWorkspaceTab: page,
     showsGraph,
     graphView: 'normal',
-    isPlayerVisFull: false,
     setActiveTabGraphVisibility: enableGraph,
   });
   return null;

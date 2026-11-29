@@ -79,7 +79,7 @@ const tour = {
   'tour.player.point2':
     '{upNext} and {playlists} wait at the foot. Fold either part away for a bigger picture, and drop music anywhere on the player to add it to the queue.',
   'tour.player.point3':
-    'It keeps one width, and its height is yours from the top or bottom edge. Fold it to one line, keep it on top, or double-click the picture to fill the screen.',
+    'It keeps one width, and its height is yours from the top or bottom edge. Fold it to one line or keep it on top.',
   'tour.player.how':
     'Press the Compact player switch in the title bar, beside Help. On the player, the same switch brings the full app back.',
   'tour.player.open': 'Try the Compact player',

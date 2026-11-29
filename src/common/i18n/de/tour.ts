@@ -69,7 +69,7 @@ const tour: Partial<Dictionary> = {
   'tour.player.point2':
     '„{upNext}“ und {playlists} stehen unten; klappen Sie sie für ein größeres Bild ein. Musik, die Sie irgendwo auf dem Player ablegen, kommt in die Warteschlange.',
   'tour.player.point3':
-    'Feste Breite, die Höhe ziehen Sie am oberen oder unteren Rand. Auf eine Zeile einklappen, über anderen Fenstern halten oder per Doppelklick aufs Bild als Vollbild.',
+    'Feste Breite, die Höhe ziehen Sie am oberen oder unteren Rand. Auf eine Zeile einklappen oder über anderen Fenstern halten.',
   'tour.player.how':
     'Drücken Sie in der Titelleiste neben Hilfe den Schalter Kompakter Player. Im Player holt derselbe Schalter die vollständige App zurück.',
   'tour.player.open': 'Kompakter Player ausprobieren',

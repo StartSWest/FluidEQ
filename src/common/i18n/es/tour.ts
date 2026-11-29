@@ -70,7 +70,7 @@ const tour: Partial<Dictionary> = {
   'tour.player.point2':
     '{upNext} y {playlists} esperan abajo. Pliega cualquiera de las dos partes para ver más imagen, y suelta música en cualquier parte del reproductor para añadirla a la cola.',
   'tour.player.point3':
-    'Tiene un solo ancho, y la altura la eliges tú desde el borde superior o el inferior. Pliégalo en una línea, mantenlo por encima de las demás ventanas o haz doble clic en la imagen para verla a pantalla completa.',
+    'Tiene un solo ancho, y la altura la eliges tú desde el borde superior o el inferior. Pliégalo en una línea o mantenlo por encima de las demás ventanas.',
   'tour.player.how':
     'Pulsa el interruptor del Reproductor compacto en la barra de título, junto a Ayuda. En el reproductor, el mismo interruptor te devuelve a la app completa.',
   'tour.player.open': 'Probar el Reproductor compacto',

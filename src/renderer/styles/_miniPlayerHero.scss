@@ -167,14 +167,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
   gap: 4px;
 }
 
-// EVERY KEY ON THE PICTURE: the full screen, and the graph's own switches
-// brought here — the automatic switching, a member scene's heart, what the
+// EVERY KEY ON THE PICTURE: the graph's own switches brought here — the
+// automatic switching, a member scene's heart, what the
 // scene does to the window, the desk lights and the desktop. They are the
 // graph's controls, whose look is scoped to the graph's strip, so their
 // whole face is said here: a small glass tile, lit in the accent's light
 // while on.
 .player-hero__keys {
-  .player-hero__key,
   .graph-look-step,
   .graph-like,
   .dropdown.graph-auto-cycle > [role='menu'] {
@@ -226,7 +225,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     stroke-width: 1.5;
   }
 
-  .player-hero__key[aria-pressed='true'],
   .graph-look-step[aria-pressed='true'],
   .dropdown.graph-auto-cycle.is-on > [role='menu'] {
     border-color: color-mix(in srgb, var(--accent) 55%, transparent);

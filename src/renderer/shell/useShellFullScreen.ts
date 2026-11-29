@@ -20,7 +20,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { IWindowState } from 'common/windowMode';
 import { holdGraphUntil } from '../graph/graphArrival';
-import { setPlayerVisFull } from '../player/playerLayout';
 import {
   afterNextFrame,
   untilViewportIsWindow,
@@ -55,8 +54,6 @@ export interface IShellFullScreenInput {
   /** Whether the open tab draws its response graph. */
   showsGraph: boolean;
   graphView: ReturnType<typeof getGraphView>;
-  /** The player's visualizer on the whole screen, which claims it too. */
-  isPlayerVisFull: boolean;
   /** Switches the open tab's graph on or off, for the graph shortcuts. */
   setActiveTabGraphVisibility: (next: boolean) => void;
 }
@@ -70,7 +67,6 @@ const useShellFullScreen = ({
   activeWorkspaceTab,
   showsGraph,
   graphView,
-  isPlayerVisFull,
   setActiveTabGraphVisibility,
 }: IShellFullScreenInput) => {
   // WHICH playback workspace owns the native-window full screen, not merely
@@ -142,10 +138,7 @@ const useShellFullScreen = ({
    * step — which is the "I have to do it twice" this exists to end.
    */
   const windowFullScreenClaimRef = useRef(false);
-  // The player's visualizer counts as a claim too: its picture on the whole
-  // screen is the window changing, and without this the reconciliation below
-  // would take the window straight back out of the mode it was just put in.
-  windowFullScreenClaimRef.current = isAppFullScreen || isPlayerVisFull;
+  windowFullScreenClaimRef.current = isAppFullScreen;
 
   // Watched only in full screen, and stopped on the way out — see the store for
   // why leaving it running would strand a faded workspace.
@@ -488,7 +481,6 @@ const useShellFullScreen = ({
         if (getGraphView() === 'fullscreen') {
           exitGraphFullScreen();
         }
-        setPlayerVisFull(false);
       }
       wasFullScreen = false;
       mediaFullScreenRequestedRef.current = false;

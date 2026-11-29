@@ -7,10 +7,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'color' as *;
 @use 'theme' as *;
 @use 'miniPlayerParts' as *;
+@use 'mainContentTokens' as *;
 
 // SOUND (`PlayerSound`): the amp's equalizer as a section that folds to its
-// head. The head is the EQ page's tabs, Your EQ then the Tone, with the
-// preset, the power and the fold at its right; the bottom row is the EQ
+// head. The head is the power, then Your EQ, the preset and the Tone in the
+// EQ page's order, and the fold at its right; the bottom row is the EQ
 // page's tool row (`PlayerToolRow`). Both wear the page's own classes
 // (`_eqLayerTabs.scss`), so they look and give up their words as the page's
 // do (Ivan, 2026-11-27: "same style as in the app").
@@ -30,21 +31,104 @@ SPDX-License-Identifier: GPL-3.0-or-later
   // The round power key leads at the left, so the left end is the right
   // end's 10px: each end's round key sits the same distance from its edge.
   padding: 6px 10px;
+}
 
-  // The power and the tabs at the left; the preset and the fold at the right.
-  > .player-sound__tabs + * {
+// YOUR EQ, THE PRESET, THE TONE (Ivan, 2026-11-28: "your eq, presets, and
+// tone like in the app on one line", "a flat option dropdown menu"): the
+// preset menu stands between the two tabs, where the page has its Preset
+// tab. It is no tab, so it is kept out of the tab list in the markup, and the
+// list lays its two tabs straight into the head's row so the three can be
+// put in the page's order. The fold keeps the far right.
+.mini-player .player-sound__head {
+  > .player-sound__tabs.eq-layer-tabs__list {
+    display: contents;
+  }
+
+  // Laid straight into the head, the tabs are its items now: they keep
+  // their width like every other key in it (`.player-eq__keys > *`), so a
+  // row too narrow overflows and gives up words (`useRowFit`) rather than
+  // squeezing the tabs into each other.
+  .eq-layer-tabs__tab {
+    flex: none;
+  }
+
+  .eq-layer-tabs__tab:first-child {
+    order: 1;
+  }
+
+  > .voicing-pick {
+    order: 2;
+  }
+
+  .eq-layer-tabs__tab:last-child {
+    order: 3;
+  }
+
+  > .player-sound__fold {
+    order: 4;
     margin-left: auto;
   }
 }
 
-// The page's tabs at the head's height on the dark window, where the open
-// one is underlined at the row's foot, which is the head's own. The white
-// window's sunken selector keeps the page's own height.
-:root:not([data-window-ink='dark'])
-  .mini-player
-  .player-sound__tabs.eq-layer-tabs__list {
-  height: 36px;
-  gap: 18px;
+// The tabs at the head's full height, where the open one is underlined at
+// the row's foot, which is the head's own, and the three stand about as far
+// apart as the page's tabs do. The white window's pills are set outside the
+// amp's scope (`MiniPlayer.scss`), where `:root` can be named.
+.mini-player .player-sound__head {
+  gap: 14px;
+
+  .eq-layer-tabs__tab {
+    height: $eq-row-height;
+  }
+}
+
+// The preset as the flat menu it is everywhere in the amp: its glyph, its
+// name, its caret, no edge until the pointer is on it.
+.mini-player .player-sound__head .voicing-pick .rich-pick__trigger {
+  @include player-quiet(30px);
+  font-size: 13px;
+
+  .rich-pick__glyph {
+    width: 13px;
+    height: 13px;
+    color: var(--player-ink);
+  }
+}
+
+// A preset applied is said by its name, never by a face: lit, it read as a
+// switch.
+.mini-player
+  .player-sound__head
+  .rich-pick__trigger.is-active:not([aria-expanded='true']):not(:hover) {
+  background: none;
+  color: var(--player-text);
+}
+
+// A game's own sound on (`GameSoundPresetButton`): the game's icon and its
+// name, capped, and nothing else (Ivan, 2026-11-04: "no wide pls short it
+// its making the amp player wider"). The preset it plays is left to the
+// Gaming Lab the button opens.
+.mini-player .player-sound__head .voicing-pick:has(.voicing-pick__game) {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.mini-player .player-sound__head .voicing-pick .voicing-pick__game {
+  max-width: 100%;
+  min-width: 0;
+
+  .rich-pick__label {
+    min-width: 2.5em;
+    max-width: 10em;
+    flex: 0 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .voicing-pick__game-preset {
+    display: none;
+  }
 }
 
 // Folded, no tab is open, and none is drawn open: the line under the one
@@ -60,61 +144,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
   .player-sound.is-folded & {
     transform: rotate(180deg);
-  }
-}
-
-// The preset: its glyph in the accent, its name, its caret.
-.mini-player .player-sound__head .rich-pick__trigger {
-  @include player-quiet(30px);
-  font-size: 13px;
-
-  .rich-pick__glyph {
-    width: 13px;
-    height: 13px;
-    color: var(--player-ink);
-  }
-}
-
-// A preset applied is said by its name, never by a face: lit, it read as a
-// switch beside Smart.
-.mini-player
-  .player-sound__head
-  .rich-pick__trigger.is-active:not([aria-expanded='true']):not(:hover) {
-  background: none;
-  color: var(--player-text);
-}
-
-// A game's own sound on (`GameSoundPresetButton`): the game's icon and its
-// name, no longer than a preset's, and nothing else. The amp's width rises
-// to what its head needs on one line (`useRowNeed`), measured at the
-// content's full width, so "Heroes of the Storm · MOBA and strategy" made the
-// whole amp wider rather than giving way (Ivan, 2026-11-04: "no wide pls
-// short it its making the amp player wider"). The preset it plays is left to
-// the Gaming Lab the button opens, as the main toolbar leaves it below three
-// columns; the name is capped, so its need is the cap and never the title.
-// The selectors outweigh the amp's inline-names rule
-// (`_miniPlayerEqKeys.scss`) on purpose.
-.mini-player .player-sound__head .voicing-pick:has(.voicing-pick__game) {
-  min-width: 0;
-  flex: 0 1 auto;
-}
-
-.mini-player .player-sound__head .voicing-pick .voicing-pick__game {
-  max-width: 100%;
-  min-width: 0;
-
-  .rich-pick__label {
-    min-width: 2.5em;
-    // The head then needs about 450px in English, under the amp's own 480.
-    max-width: 10em;
-    flex: 0 1 auto;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .voicing-pick__game-preset {
-    display: none;
   }
 }
 
@@ -306,17 +335,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 // THE TONE: Bass, Mid, Treble and the preamp, four across, each with its name
-// over the dial and its reading under it.
+// over the dial and its reading under it, in a face exactly as tall as the
+// faders' (Ivan, 2026-11-28: "keep tone same height as the EQ"): switching
+// tabs moves nothing under the section, and the dials grow into the room.
 .player-sound .player-tone {
-  --tone-knob-size: 70px;
+  --tone-knob-size: 96px;
 
   display: grid;
   flex: none;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-content: center;
   gap: 6px;
+  height: calc(var(--player-band-min) + 64px);
   min-height: 0;
-  padding: 4px 0 2px;
+  padding: 0;
 
   .tone-knob {
     gap: 2px;
@@ -374,19 +406,4 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // full strength whatever the dial is doing, because the name is the switch.
 .player-sound .tone-knob--disabled .tone-knob__name:has(.player-tone__auto) {
   opacity: 1;
-}
-
-// ======================================================= the bottom row ====
-//
-// The EQ page's tool row (`PlayerToolRow`) under the faders or the dials, at
-// the start of the row rather than its end, with none of the page's own
-// height, padding or rule along its foot: the section's pane is its ground.
-.mini-player .player-sound__tools.eq-layer-tabs {
-  height: 34px;
-  padding: 0;
-  border-bottom: 0;
-
-  .eq-layer-tabs__slot {
-    justify-content: flex-start;
-  }
 }

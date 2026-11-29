@@ -4,11 +4,10 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { type ReactNode, useRef } from 'react';
+import type { ReactNode } from 'react';
 import '../../styles/EqLayers.scss';
 import '../../styles/EqAutoPanel.scss';
 import EqModeTriggerFace from '../eqMode/EqModeTriggerFace';
-import useToolRowFit from '../../eq/useToolRowFit';
 import Chevron from '../../icons/Chevron';
 import MenuIcon from '../../icons/MenuIcon';
 import VoicingIcon from '../../icons/VoicingIcon';
@@ -23,7 +22,7 @@ import { PICTURE_BANDS } from './playerPictureData';
  * touching no state, so Help and What's New show the rows the amp has.
  */
 
-/** The head: Your EQ and the Tone, the preset, the power, the fold. */
+/** The head: the power, Your EQ, the preset and the Tone, the fold. */
 export const PictureSoundHead = ({ face }: { face: 'tone' | 'bands' }) => {
   const { t } = useTranslation();
   const tab = (
@@ -103,27 +102,14 @@ const PictureAutoEq = () => {
   );
 };
 
-/**
- * The bottom row as the amp draws it, fitted the amp's own way
- * (`useToolRowFit`): a fit written in by hand was one level short of the
- * amp's in English once the saved EQ's name joined the row, and three in
- * French, whose Auto EQ ran off the picture's end.
- */
-const PictureToolRow = ({ children }: { children: ReactNode }) => {
-  const row = useRef<HTMLDivElement>(null);
-  const slot = useRef<HTMLDivElement>(null);
-  const tools = useRef<HTMLDivElement>(null);
-  useToolRowFit(row, slot, tools);
-  return (
-    <div className="eq-layer-tabs player-sound__tools" ref={row}>
-      <div className="eq-layer-tabs__slot" ref={slot}>
-        <div className="eq-layer-tabs__tools" ref={tools}>
-          {children}
-        </div>
-      </div>
+/** The bottom row in the amp's own markup and layout (`PlayerToolRow`). */
+const PictureToolRow = ({ children }: { children: ReactNode }) => (
+  <div className="eq-layer-tabs player-sound__tools">
+    <div className="eq-layer-tabs__slot">
+      <div className="eq-layer-tabs__tools">{children}</div>
     </div>
-  );
-};
+  </div>
+);
 
 const group = (caption: string, children: ReactNode) => (
   <div className="eq-tool-group" role="group" aria-label={caption}>
@@ -133,6 +119,45 @@ const group = (caption: string, children: ReactNode) => (
     <div className="eq-tool-group__tools">{children}</div>
   </div>
 );
+
+/** The row's right half on both faces (`PlayerViewTools`): VIEW, then Auto EQ. */
+const PictureViewTools = () => {
+  const { t } = useTranslation();
+  return (
+    <>
+      <span className="eq-layer-tabs__rule" aria-hidden="true" />
+      {group(
+        t('eq.tools.view'),
+        <>
+          <span className="eq-mode is-subtle active-layers__picker">
+            <button
+              type="button"
+              className="button small subtle eq-mode__main active-layers__trigger"
+              aria-label={t('graph.curves')}
+            >
+              <span className="active-layers__dots" aria-hidden>
+                <i style={{ color: LAYER_SWATCH.eq }} />
+                <i style={{ color: LAYER_SWATCH.tone }} />
+              </span>
+              <span className="eq-toolbar__word">{t('graph.curves')}</span>
+              <Chevron />
+            </button>
+          </span>
+          <div className="eq-toolbar__option">
+            <button
+              type="button"
+              className="eq-mode-trigger"
+              aria-label={t('eq.mode')}
+            >
+              <EqModeTriggerFace customized={false} end={<Chevron />} />
+            </button>
+          </div>
+        </>,
+      )}
+      <PictureAutoEq />
+    </>
+  );
+};
 
 /** Your EQ's tools: BANDS, then VIEW, then Auto EQ. */
 export const PictureBandsTools = () => {
@@ -192,50 +217,24 @@ export const PictureBandsTools = () => {
           </button>
         </>,
       )}
-      <span className="eq-layer-tabs__rule" aria-hidden="true" />
-      {group(
-        t('eq.tools.view'),
-        <>
-          <span className="eq-mode is-subtle active-layers__picker">
-            <button
-              type="button"
-              className="button small subtle eq-mode__main active-layers__trigger"
-              aria-label={t('graph.curves')}
-            >
-              <span className="active-layers__dots" aria-hidden>
-                <i style={{ color: LAYER_SWATCH.eq }} />
-                <i style={{ color: LAYER_SWATCH.tone }} />
-              </span>
-              <span className="eq-toolbar__word">{t('graph.curves')}</span>
-              <Chevron />
-            </button>
-          </span>
-          <div className="eq-toolbar__option">
-            <button
-              type="button"
-              className="eq-mode-trigger"
-              aria-label={t('eq.mode')}
-            >
-              <EqModeTriggerFace customized={false} end={<Chevron />} />
-            </button>
-          </div>
-        </>,
-      )}
-      <PictureAutoEq />
+      <PictureViewTools />
     </PictureToolRow>
   );
 };
 
-/** The Tone's tools: Reset Tone, then Auto EQ. */
+/** The Tone's tools: Reset Tone, then the same right half. */
 export const PictureToneTools = () => {
   const { t } = useTranslation();
   return (
     <PictureToolRow>
-      <button type="button" className="button small subtle">
-        <MenuIcon name="reset" className="eq-toolbar__icon" />
-        <span className="eq-toolbar__word">{t('eq.tone.reset')}</span>
-      </button>
-      <PictureAutoEq />
+      {group(
+        t('eq.tone'),
+        <button type="button" className="button small subtle">
+          <MenuIcon name="reset" className="eq-toolbar__icon" />
+          <span className="eq-toolbar__word">{t('eq.tone.reset')}</span>
+        </button>,
+      )}
+      <PictureViewTools />
     </PictureToolRow>
   );
 };

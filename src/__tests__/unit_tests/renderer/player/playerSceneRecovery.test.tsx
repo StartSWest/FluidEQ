@@ -49,7 +49,6 @@ jest.mock('renderer/player/playerLayout', () => ({
   }),
   usePlayerShelfOpen: () => ({ isShelfOpen: true }),
   usePlayerSound: () => ({ sound: { face: 'eq', isOpen: true } }),
-  usePlayerVisFull: () => false,
 }));
 jest.mock('renderer/player/useGraphScenePack', () => ({
   __esModule: true,

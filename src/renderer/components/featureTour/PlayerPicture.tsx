@@ -139,15 +139,7 @@ const PictureHero = ({ picture }: { picture: TPlayerPicture }) => {
       )}
       <div className="player-hero__shade" />
       <div className="player-hero__top">
-        <span className="player-hero__keys">
-          <button
-            type="button"
-            className="player-hero__key"
-            aria-label={t('graph.view.fullscreen')}
-          >
-            <PlayerIcon name="expand" />
-          </button>
-        </span>
+        <span className="player-hero__keys" />
       </div>
       <div className="player-hero__now">
         <span className="player-hero__art">

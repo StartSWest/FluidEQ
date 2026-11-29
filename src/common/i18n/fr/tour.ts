@@ -69,7 +69,7 @@ const tour: Partial<Dictionary> = {
   'tour.player.point2':
     '« {upNext} » et {playlists} attendent en bas ; repliez-les pour agrandir l’image. La musique déposée n’importe où sur le lecteur rejoint la file d’attente.',
   'tour.player.point3':
-    'Une seule largeur, et la hauteur se règle par le bord du haut ou du bas. Repliez-le sur une ligne, gardez-le au premier plan, ou double-cliquez sur l’image pour le plein écran.',
+    'Une seule largeur, et la hauteur se règle par le bord du haut ou du bas. Repliez-le sur une ligne ou gardez-le au premier plan.',
   'tour.player.how':
     'Appuyez sur l’interrupteur Lecteur compact dans la barre de titre, à côté d’Aide. Sur le lecteur, le même interrupteur ramène l’application complète.',
   'tour.player.open': 'Essayer le Lecteur compact',

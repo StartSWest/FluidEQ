@@ -99,6 +99,26 @@ describe('the amp’s sound rows', () => {
     expect(head?.lastElementChild).toHaveClass('player-sound__fold');
   });
 
+  // Ivan, 2026-11-28: "your eq, presets, and tone like in the app on one
+  // line", the preset "a flat option dropdown menu", not a page. The page's
+  // order is drawn by the stylesheet; here, the menu is in the head and kept
+  // out of the tab list, which holds tabs and nothing else.
+  it('keeps the preset menu in the head, out of the tab list, before the fold', () => {
+    const { container } = render(<PlayerSound onOpenPage={() => undefined} />);
+    const head = container.querySelector('.player-sound__head');
+    const tabList = screen.getByRole('tablist');
+    const preset = head?.querySelector('[data-tool="preset"]');
+    expect(preset).not.toBeNull();
+    expect(tabList.contains(preset as Element)).toBe(false);
+    expect(
+      [...tabList.children].every(
+        (child) => child.getAttribute('role') === 'tab',
+      ),
+    ).toBe(true);
+    expect(head?.lastElementChild).toHaveClass('player-sound__fold');
+    expect(head?.querySelector('[data-tool="auto eq"]')).toBeNull();
+  });
+
   it('opens the tab pressed, and the drawer with it', () => {
     const { container } = render(<PlayerSound onOpenPage={() => undefined} />);
     fireEvent.click(

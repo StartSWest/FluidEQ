@@ -42,6 +42,11 @@ const PATHS: Record<string, string> = {
   // this size and leave a grey blob.
   settings:
     'M9.5 3.8h5l.7 2.1 2 1.2 2.2-.4 2.1 3.6M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6',
+  // A band's bell with its handle at the peak: how the EQ's bands are shaped
+  // and applied, which is what EQ mode sets (Ivan, 2026-11-28: "find a nice
+  // icon"). It wore `settings`, a broken cog nobody could read at 14px.
+  eqMode:
+    'M2.5 18.5c3.6 0 5.3-6.6 7.7-9.2M13.8 9.3c2.4 2.6 4.1 9.2 7.7 9.2M14.3 7.6a2.3 2.3 0 1 1-4.6 0 2.3 2.3 0 0 1 4.6 0',
   // Arrow coming up out of a tray: bring a file in.
   import:
     'M12 15V5m0 0L8.5 8.5M12 5l3.5 3.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3',

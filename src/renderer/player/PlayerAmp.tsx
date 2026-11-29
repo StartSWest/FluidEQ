@@ -29,7 +29,6 @@ import {
   usePlayerFold,
   usePlayerShelfOpen,
   usePlayerSound,
-  usePlayerVisFull,
 } from './playerLayout';
 import useGraphScenePack from './useGraphScenePack';
 import usePlayerHeightFloor from './usePlayerHeightFloor';
@@ -69,7 +68,6 @@ const PlayerAmp = ({
   const { t } = useTranslation();
   const rootRef = useRef<HTMLDivElement>(null);
   const { isFolded, fold, unfold } = usePlayerFold(rootRef);
-  const isVisFull = usePlayerVisFull();
   const { isShelfOpen } = usePlayerShelfOpen();
   const { sound } = usePlayerSound();
   // The top panel itself, held as state: the Backdrop's stage stands before
@@ -150,8 +148,8 @@ const PlayerAmp = ({
     <div
       ref={rootRef}
       className={`mini-player${isFolded ? ' is-folded' : ''}${
-        isVisFull ? ' is-vis-full' : ''
-      }${drawn ? ' has-scene' : ''}${isBackdrop ? ' is-backdrop' : ''}${
+        drawn ? ' has-scene' : ''
+      }${isBackdrop ? ' is-backdrop' : ''}${
         isShelfOpen ? '' : ' is-shelf-folded'
       }`}
       tabIndex={-1}
@@ -174,7 +172,7 @@ const PlayerAmp = ({
           {drawn === undefined &&
             scene.state !== 'loading' &&
             sceneChosen === undefined && <FoldTrace />}
-          <FoldStrip onUnfold={unfold} />
+          <FoldStrip onUnfold={unfold} hasContributed={hasContributed} />
         </>
       ) : (
         <>

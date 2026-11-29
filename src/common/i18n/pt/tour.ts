@@ -69,7 +69,7 @@ const tour: Partial<Dictionary> = {
   'tour.player.point2':
     '{upNext} e {playlists} ficam embaixo; recolha-os para ter uma imagem maior. Músicas soltas em qualquer lugar do player vão para a fila.',
   'tour.player.point3':
-    'Uma só largura, e a altura é você quem escolhe, pela borda de cima ou de baixo. Recolha-o em uma linha, mantenha-o por cima ou clique duas vezes na imagem para tela cheia.',
+    'Uma só largura, e a altura é você quem escolhe, pela borda de cima ou de baixo. Recolha-o em uma linha ou mantenha-o por cima.',
   'tour.player.how':
     'Pressione o botão Player compacto na barra de título, ao lado de Ajuda. No player, o mesmo botão traz o app completo de volta.',
   'tour.player.open': 'Experimentar o Player compacto',

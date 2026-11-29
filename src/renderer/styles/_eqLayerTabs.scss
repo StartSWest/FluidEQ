@@ -270,8 +270,10 @@ $eq-row-ink-quiet: color-mix(in srgb, $text-primary 62%, transparent);
   }
 
   // What a tool is set to reads in the text's own ink, bold: the count, the
-  // EQ mode's state. Those two are their value alone, with no glyph before
-  // it, until the row is down to glyphs (`data-fit` below).
+  // EQ mode's state. The count is its value alone, with no glyph before it,
+  // until the row is down to glyphs (`data-fit` below); the EQ mode keeps
+  // its glyph before "Normal" (Ivan, 2026-11-28: "we need to use a better
+  // icon here and in full app"), a word that alone named no control.
   .band-designs__current,
   .eq-mode-trigger__summary {
     color: $text-primary;
@@ -279,8 +281,7 @@ $eq-row-ink-quiet: color-mix(in srgb, $text-primary 62%, transparent);
     font-weight: $weight-bold;
   }
 
-  .quick-layouts__trigger .eq-toolbar__icon,
-  .eq-mode-trigger .eq-toolbar__icon {
+  .quick-layouts__trigger .eq-toolbar__icon {
     display: none;
   }
 

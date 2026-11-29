@@ -8,10 +8,7 @@ import { type KeyboardEvent, useEffect, useId, useRef } from 'react';
 import { hasTone } from 'common/tone';
 import BandLayoutMenu from '../components/BandLayoutMenu';
 import ClearEqButton from '../components/ClearEqButton';
-import CurvesPicker from '../components/CurvesPicker';
-import EqModeSelect from '../components/EqModeSelect';
 import VoicingQuickPick from '../components/VoicingQuickPick';
-import AutoEqButton from '../eq/autoEq/AutoEqButton';
 import { OPEN_AUTO_EQ_EVENT } from '../eq/autoEq/autoEqOpen';
 import SavedEqKeys from '../eq/autoEq/SavedEqKeys';
 import EqToolGroup from '../eq/EqToolGroup';
@@ -25,6 +22,7 @@ import PlayerAddBand from './PlayerAddBand';
 import PlayerIcon from './PlayerIcon';
 import PlayerTone from './PlayerTone';
 import PlayerToolRow from './PlayerToolRow';
+import PlayerViewTools from './PlayerViewTools';
 import type { TPlayerPage } from './PlayerMarkMenu';
 import { type TPlayerSoundFace, usePlayerSound } from './playerLayout';
 import useRowNeed from './useRowNeed';
@@ -40,18 +38,9 @@ const FACE_ICON: Record<TPlayerSoundFace, 'eqBars' | 'waveform'> = {
 /**
  * Under the faders, the EQ page's Your EQ tools in the page's order (Ivan,
  * 2026-11-27: "same order as in the full app"): BANDS — how many, Add,
- * Clear, the saved EQs' name and disk; VIEW — the curves and the EQ mode;
- * and Auto EQ at the end, the page's own button, with Smart correction inside
- * its panel (Ivan, 2026-11-27: "smart eq button need to go, instead we show
- * the auto eq with that menu that have smart eq inside"). Its panel opens
- * over its button.
- *
- * Every one opens over the amp, anchored to itself (Ivan, 2026-11-27: "it
- * tries to show on side pane not good for amp"): the EQ mode is the menu,
- * never the page's pinnable one, whose pinned card stands in the full app's
- * sound panel; and the Curves menu's way to a headphone correction takes the
- * amp back to the full app's page for it rather than opening that page
- * unseen behind the amp.
+ * Clear, the saved EQs — and then the row's right half (`PlayerViewTools`).
+ * Each one its glyph and its tooltip (Ivan, 2026-11-28: "on the bottom we do
+ * all others as icons"; `PlayerToolRow`).
  */
 const BandsTools = ({
   onOpenPage,
@@ -67,22 +56,19 @@ const BandsTools = ({
         <ClearEqButton label={t('eq.tools.clear')} />
         <SavedEqKeys />
       </EqToolGroup>
-      <span className="eq-layer-tabs__rule" aria-hidden="true" />
-      <EqToolGroup caption={t('eq.tools.view')}>
-        <CurvesPicker onAddCorrection={() => onOpenPage('presets')} />
-        <EqModeSelect />
-      </EqToolGroup>
-      <AutoEqButton />
+      <PlayerViewTools onOpenPage={onOpenPage} />
     </PlayerToolRow>
   );
 };
 
 /**
  * SOUND (Ivan, 2026-10-25): the one amp's equalizer, as a section that folds
- * to its head. The head is the EQ page's tabs — Your EQ with its band count,
- * the Tone with whether it is on — then the preset and FluidEQ's own switch,
- * and the fold at its right end, as Up next's is (Ivan, 2026-11-27: "instead
- * of having sound", "we save space for your EQ and tone there"). Open: the
+ * to its head. The head reads as the EQ page's row, on one line: Your EQ with
+ * its band count, the preset, the Tone with whether it is on (Ivan,
+ * 2026-11-28: "your eq, presets, and tone like in the app on one line") —
+ * after FluidEQ's own switch, and the fold at its right end, as Up next's
+ * is. The preset is the flat preset menu and not a third face: "no es una
+ * page, solo una option there, a flat option dropdown menu". Open: the
  * faders or the tone dials, and under them that tab's tools.
  *
  * No curve screen above the faders: the picture at the top of the amp is
@@ -207,6 +193,9 @@ const PlayerSound = ({
             </button>
           ))}
         </div>
+        {/* Drawn between the two tabs, where the page has its Preset tab
+            (`_miniPlayerSound.scss` orders the row): kept out of the tab
+            list itself, which holds tabs and nothing else. */}
         <VoicingQuickPick />
         <button
           type="button"
@@ -238,14 +227,13 @@ const PlayerSound = ({
         inert={!sound.isOpen}
       >
         <div className="player-sound__body">
-          {sound.face === 'tone' ? (
-            <PlayerTone />
-          ) : (
+          {sound.face === 'bands' && (
             <>
               <MiniBands />
               <BandsTools onOpenPage={onOpenPage} />
             </>
           )}
+          {sound.face === 'tone' && <PlayerTone onOpenPage={onOpenPage} />}
         </div>
       </div>
     </section>

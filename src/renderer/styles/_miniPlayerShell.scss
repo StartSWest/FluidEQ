@@ -296,68 +296,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
   transition: none;
 }
 
-// ================================================== the picture, alone ====
-//
-// A double-press on the picture takes the screen (Ivan, 2026-09-22). The amp
-// keeps everything mounted — the equalizer is still applying, the queue is
-// still the queue — and puts it out of the way for the duration, so coming
-// back is the amp returning rather than being built again. Escape and a
-// second double-press give the window back (`PlayerHero`).
-.mini-player.is-vis-full {
-  // BLACK, AND NOT THE THEME'S FLOOR (Ivan, 2026-09-22: "FULL SCREEN need to
-  // be black BG"): a scene that does not reach every pixel — one still
-  // loading, one letterboxed by its own aspect — showed the surround.
-  background: $black;
-
-  .player-title,
-  .player-dock,
-  .player-sound,
-  .player-shelf,
-  .player-foot,
-  .player-height-grip,
-  .player-hero__now,
-  .player-hero__shade {
-    display: none;
-  }
-
-  // The picture the whole column, and the rows of what is put away nothing.
-  .player-body {
-    grid-template-rows: minmax(0, 1fr) max-content max-content 0;
-    overflow: hidden;
-    transition: none;
-  }
-
-  .player-stage {
-    background: $black;
-
-    &::after {
-      display: none;
-    }
-  }
-
-  // The picture's keys stand back until the pointer is on them — far enough
-  // to stop being the subject, not so far that they cannot be found.
-  .player-hero__top {
-    opacity: 0.42;
-    transition: opacity 160ms ease;
-
-    &:hover,
-    &:focus-within {
-      opacity: 1;
-    }
-  }
-}
-
-// Black over the whole amp while its picture takes the screen, lifted once
-// the window is full screen and back in view (`visFullScreen.ts`).
-.mini-player__cover {
-  position: absolute;
-  z-index: 100;
-  inset: 0;
-  background: $black;
-  pointer-events: none;
-}
-
 // A Mac's traffic lights at the head of the header (`TrafficLightSlot`), and
 // of the folded line too: in from the window's edge about as far as the
 // strip's middle is down from its top, as a Mac sets them in its own title

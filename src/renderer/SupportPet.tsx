@@ -182,8 +182,11 @@ const PERCHED_PET_ART = 72;
  */
 export function SupportPetPerched({
   hasContributed,
+  art = PERCHED_PET_ART,
 }: {
   hasContributed: boolean;
+  /** Her square's side, where a smaller surface seats her (the folded line). */
+  art?: number;
 }) {
   const { hearing, isListening, isPaused, readMusic } = usePetAudio();
   return (
@@ -193,7 +196,7 @@ export function SupportPetPerched({
     >
       {hearing}
       <PetCanvas
-        art={PERCHED_PET_ART}
+        art={art}
         readMusic={readMusic}
         isCelebrating={hasContributed}
         isListening={isListening}

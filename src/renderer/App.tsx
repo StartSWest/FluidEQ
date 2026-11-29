@@ -92,7 +92,6 @@ import { type TEngineState } from './components/ActionsMenu';
 import type { IHelpHandlers } from './help/helpMenuActions';
 import MiniPlayer from './player/MiniPlayer';
 import type { TPlayerPage } from './player/PlayerTitleStrip';
-import { usePlayerVisFull } from './player/playerLayout';
 import { setWindowMode, useWindowMode } from './player/windowModeStore';
 import { startComposeIn } from './forum/forumStore';
 import { OPEN_FORUM_COMPOSE_EVENT, PRESETS_BOARD } from './forum/presetTopic';
@@ -477,12 +476,10 @@ const AppContent = () => {
     onAbout: () => dialogs.setShowAbout(true),
   };
 
-  const isPlayerVisFull = usePlayerVisFull();
   const fullScreen = useShellFullScreen({
     activeWorkspaceTab,
     showsGraph,
     graphView,
-    isPlayerVisFull,
     setActiveTabGraphVisibility,
   });
   const {

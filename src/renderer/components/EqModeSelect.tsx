@@ -94,7 +94,7 @@ export default function EqModeSelect({
         <div ref={content} className="eq-mode-menu__content eq-mode-choices">
           <div className="eq-mode-menu__heading">
             <span>
-              <MenuIcon name="settings" />
+              <MenuIcon name="eqMode" />
               {t('eq.mode')}
             </span>
             <div className="eq-mode-menu__actions">

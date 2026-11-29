@@ -4,32 +4,28 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { type ReactNode, useRef } from 'react';
+import type { ReactNode } from 'react';
 import '../styles/EqLayers.scss';
-import useToolRowFit from '../eq/useToolRowFit';
 
 /**
  * The sound section's bottom row: the EQ page's own tools in the EQ page's
- * own row (Ivan, 2026-11-27: "on the bottom we can have this", "same order as
- * in the full app"), in the classes that page draws them with, so they wear
- * its flat face and give up its words in its order as the amp's width runs
- * out (`useToolRowFit`): the groups' names, then Add's and Clear's words,
- * then every word. It never wraps.
+ * own order (Ivan, 2026-11-27: "same order as in the full app"), in the
+ * classes that page draws them with, so they wear its flat face.
+ *
+ * Laid out the amp's own way rather than fitted the page's way (Ivan,
+ * 2026-11-28: "on the bottom we do all others as icons", "curves ... all
+ * room left so auto eq on the right always"): the band tools as their glyphs,
+ * the curves stretched over whatever room is left, the EQ mode saying its
+ * state, Auto EQ at the right end with its name (`_miniPlayerSound.scss`).
+ * At the amp's one width that is one line in every language, so nothing is
+ * measured and nothing gives up its word at a narrower moment.
  */
-const PlayerToolRow = ({ children }: { children: ReactNode }) => {
-  const row = useRef<HTMLDivElement>(null);
-  const slot = useRef<HTMLDivElement>(null);
-  const tools = useRef<HTMLDivElement>(null);
-  useToolRowFit(row, slot, tools);
-  return (
-    <div className="eq-layer-tabs player-sound__tools" ref={row}>
-      <div className="eq-layer-tabs__slot" ref={slot}>
-        <div className="eq-layer-tabs__tools" ref={tools}>
-          {children}
-        </div>
-      </div>
+const PlayerToolRow = ({ children }: { children: ReactNode }) => (
+  <div className="eq-layer-tabs player-sound__tools">
+    <div className="eq-layer-tabs__slot">
+      <div className="eq-layer-tabs__tools">{children}</div>
     </div>
-  );
-};
+  </div>
+);
 
 export default PlayerToolRow;

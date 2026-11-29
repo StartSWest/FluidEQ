@@ -99,7 +99,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // header stands over the top of the column instead of above it, and the
 // column keeps its room under it; the header keeps a shade of its own for
 // its words and buttons, and no rule across the picture.
-.mini-player.is-backdrop:not(.is-vis-full) {
+.mini-player.is-backdrop {
   // THE HEADER IS PART OF THE PICTURE (Ivan, 2026-10-25: "the top bar on
   // backdrop needs to be kind of same as the viz", "no divider on the header
   // either", "no bg on header", "remove that drop shadow thing"). Nothing
@@ -194,7 +194,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // Not while the picture has the whole screen: there is nothing under it.
 // Over the scene's own canvas, which is positioned and would otherwise paint
 // over a layer that comes before it.
-.mini-player.is-backdrop:not(.is-vis-full) > .player-stage::before {
+.mini-player.is-backdrop > .player-stage::before {
   position: absolute;
   z-index: 1;
   inset: var(--player-frost-top, 50%) 0 0;
@@ -216,7 +216,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // foot (`--player-panel-foot`, measured by `PlayerStage`) a shade eases in
 // and holds, and nothing under the transport is softened: the panes there
 // blur the picture themselves.
-.mini-player.is-backdrop:not(.is-vis-full) > .player-stage::after {
+.mini-player.is-backdrop > .player-stage::after {
   position: absolute;
   inset: var(--player-panel-foot, 50%) 0 0;
   height: auto;

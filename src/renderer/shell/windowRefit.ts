@@ -38,8 +38,7 @@ import { prefersReducedMotion } from '../utils/bandReveal';
  * and the strip beside it are the same colour. The layout and the window
  * change behind it with every transition held (`WindowRefit.scss`), and the
  * new view rises out of it once the page has drawn it at the window's new
- * size: the player's picture goes full screen the same way
- * (`visFullScreen.ts`, Ivan 2026-09-24). The cover goes up at once rather
+ * size. The cover goes up at once rather
  * than fading up: a fade would have to hold the layout back for its length,
  * and every caller of the graph's view reads it the moment it is set.
  *
@@ -48,7 +47,7 @@ import { prefersReducedMotion } from '../utils/bandReveal';
  * it. A later change takes the cover over and the earlier one leaves it to
  * that one. A press on the cover lets it go at once, so nothing can leave the
  * window covered. On a Mac the window animates into a space of its own and
- * this stands aside, as `visFullScreen.ts` does.
+ * this stands aside.
  */
 
 /** The rise, on the full-screen frame's clock (`$motion-base`). */

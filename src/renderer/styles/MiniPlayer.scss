@@ -151,6 +151,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
   );
 }
 
+// The sound's head on a white window: each tab its own pill, the open one
+// raised, at the pills' own height. The page's sunken track held its tabs
+// alone; the amp's preset menu stands between them (`_miniPlayerSound.scss`).
+// Out here for the same reason as the colours above.
+:root[data-window-ink='dark'] .player-sound__head {
+  gap: 8px;
+
+  .eq-layer-tabs__tab {
+    height: 30px;
+    align-self: center;
+  }
+}
+
 @scope (:root[data-amp], .player-picture, .player-part) {
   @include meta.load-css('ampStage');
 }
