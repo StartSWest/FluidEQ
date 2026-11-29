@@ -29,7 +29,7 @@ interface IKaraokePitchScoreProps {
   status: TKaraokePlaybackStatus;
   microphone: Pick<
     TKaraokeMicrophoneInput,
-    'livePitch' | 'pitchAnalysisStatus' | 'status' | 'toggle'
+    'livePitch' | 'pitchAnalysisStatus' | 'singerLag' | 'status' | 'toggle'
   >;
   isActive: boolean;
   durationMs: number;
@@ -77,6 +77,7 @@ const KaraokePitchScore = ({
   } = useKaraokeScore({
     song,
     livePitch: microphone.livePitch,
+    singerLag: microphone.singerLag,
     microphoneStatus: microphone.status,
     status,
     readPlayheadMs,
@@ -107,6 +108,7 @@ const KaraokePitchScore = ({
             isActive={isActive}
             isPlaying={status === 'playing'}
             pitch={pitch}
+            singerLag={microphone.singerLag}
             analysisStatus={microphone.pitchAnalysisStatus}
             microphoneStatus={microphone.status}
             onToggleMicrophone={microphone.toggle}

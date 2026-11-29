@@ -30,6 +30,7 @@ import {
   KARAOKE_CANONICAL_CENTER_MIDI,
   karaokePitchViewportForTargets,
 } from '../../common/karaoke/pitch';
+import { createKaraokeSongTimeline } from '../../common/karaoke/singerLag';
 import { IKaraokeToken, TKaraokePitchTarget } from '../../common/karaoke/types';
 import { VERDICT_KEYS } from './karaokeScoreFormat';
 import { type IKaraokeLaneVerdict } from './useKaraokeScore';
@@ -67,11 +68,21 @@ import { readAccent, readTextInk } from '../utils/theme';
 import { paintNoteBlocks, paintPitchGrid } from './pitchLaneLayers';
 import { pictureKeyFor } from './karaokeCanvasInk';
 import paintTrace from './pitchLaneTrace';
+import {
+  type IKaraokeSingerLag,
+  KARAOKE_NO_SINGER_LAG,
+} from './karaokeSingerLag';
 
 interface IKaraokePitchLaneProps {
   isActive: boolean;
   isPlaying?: boolean;
   pitch?: IKaraokeLivePitch;
+  /**
+   * How long before it is read the pitch was sung. The singer's line is drawn
+   * that far behind the playhead, where it was sung; without it, at the
+   * playhead.
+   */
+  singerLag?: IKaraokeSingerLag;
   analysisStatus: TKaraokePitchAnalysisStatus;
   target?: TKaraokePitchTarget;
   /** The song's clock where there is no `readPlayheadMs` to ask instead. */
@@ -107,6 +118,7 @@ const KaraokePitchLane = ({
   isActive,
   isPlaying = false,
   pitch,
+  singerLag = KARAOKE_NO_SINGER_LAG,
   analysisStatus,
   target,
   playheadMs = 0,
@@ -154,6 +166,8 @@ const KaraokePitchLane = ({
   // same on every pitch.
   const pitchRef = useRef(pitch);
   pitchRef.current = pitch;
+  const singerLagRef = useRef(singerLag);
+  singerLagRef.current = singerLag;
   const playheadMsRef = useRef(playheadMs);
   playheadMsRef.current = playheadMs;
   const readPlayheadMsRef = useRef(readPlayheadMs);
@@ -188,6 +202,16 @@ const KaraokePitchLane = ({
     }
 
     let animationFrame: number | undefined;
+    // The pitch read in a frame was sung a microphone's lag earlier, and is
+    // drawn against the note the singer heard then, never the note under
+    // the playhead now (`singerLag.ts`). The playhead's readings are kept to
+    // say where the song was at that moment.
+    const playheadTimeline = createKaraokeSongTimeline();
+    const heardSongTime = (now: number, playheadMs: number): number => {
+      playheadTimeline.push(now, playheadMs);
+      const lagMs = singerLagRef.current.read();
+      return playheadTimeline.at(now - lagMs) ?? playheadMs - lagMs;
+    };
     const verdictLabel = ({ verdict, octave }: IKaraokeLaneVerdict) =>
       octave
         ? t('karaoke.score.octaveMark', { verdict: t(VERDICT_KEYS[verdict]) })
@@ -198,11 +222,7 @@ const KaraokePitchLane = ({
     // between notes came out as visible corners no amount of easing could
     // round off. The detector already publishes faster than either rate, so
     // this is throwing away less rather than asking for more.
-    const recordSinger = (
-      now: number,
-      synchronizedPlayheadMs: number,
-      centerMidi: number,
-    ) => {
+    const recordSinger = (now: number, heardMs: number, centerMidi: number) => {
       if (!isMicrophoneLive || now - lastTraceSampleRef.current < 30) {
         return;
       }
@@ -216,7 +236,7 @@ const KaraokePitchLane = ({
           : centerMidi;
       const sample: IKaraokePitchPoint = {
         midi: currentPitch?.midi ?? heldMidi,
-        songTimeMs: synchronizedPlayheadMs,
+        songTimeMs: heardMs,
         wallTimeMs: now,
         energy: currentPitch?.rms ?? 0,
         confidence: currentPitch?.confidence ?? 0.25,
@@ -235,7 +255,7 @@ const KaraokePitchLane = ({
         // One latest sample per song-time bucket. Re-singing after a rewind
         // naturally replaces the previous attempt over that same range.
         performanceTraceRef.current.set(
-          Math.round(synchronizedPlayheadMs / PERFORMANCE_BUCKET_MS),
+          Math.round(heardMs / PERFORMANCE_BUCKET_MS),
           sample,
         );
         if (
@@ -347,7 +367,8 @@ const KaraokePitchLane = ({
         keyed,
       });
 
-      recordSinger(now, synchronizedPlayheadMs, centerMidi);
+      const heardMs = heardSongTime(now, synchronizedPlayheadMs);
+      recordSinger(now, heardMs, centerMidi);
       // Only as far back as the lane can actually show. With the trace trailing
       // the cursor rather than the right-hand edge, the visible past is the
       // 1.6 seconds behind the playhead; keeping six seconds of it meant three
@@ -373,7 +394,9 @@ const KaraokePitchLane = ({
         hasTargets && (isMicrophoneLive || trace.some((point) => point.voiced));
       paintNoteBlocks({
         visibleNotes,
-        sung: isSinging ? { trace, centerMidi, octavePolicy } : undefined,
+        sung: isSinging
+          ? { trace, centerMidi, octavePolicy, heardMs }
+          : undefined,
         xForSongTime,
         semitoneHeight,
         synchronizedPlayheadMs,
@@ -423,9 +446,10 @@ const KaraokePitchLane = ({
     // review as it did while every hidden frame was painted; only the
     // painting stops.
     const listen = () => {
+      const now = performance.now();
       recordSinger(
-        performance.now(),
-        readSongTimeMs(),
+        now,
+        heardSongTime(now, readSongTimeMs()),
         viewportRef.current?.viewport.centerMidi ??
           KARAOKE_CANONICAL_CENTER_MIDI,
       );

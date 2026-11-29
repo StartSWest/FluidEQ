@@ -168,6 +168,12 @@ interface IPaintNoteBlocksInput {
     trace: readonly IKaraokePitchPoint[];
     centerMidi: number;
     octavePolicy: TKaraokePitchOctavePolicy;
+    /**
+     * The newest song time the voice is known for: the playhead less the
+     * microphone's lag (`singerLag.ts`). A note fills, and counts as passed
+     * unsung, only up to here — past it nothing sung has arrived yet.
+     */
+    heardMs: number;
   };
   xForSongTime: (timeMs: number) => number;
   semitoneHeight: number;
@@ -240,7 +246,7 @@ export const paintNoteBlocks = ({
         fill: passedNoteFill(context, {
           left,
           right,
-          passedX: xForSongTime(synchronizedPlayheadMs),
+          passedX: xForSongTime(sung.heardMs),
           unsung: unsungNoteFill(kind),
           golden: kind === 'golden',
         }),
@@ -256,7 +262,7 @@ export const paintNoteBlocks = ({
           trace: sung.trace,
           startMs: shape.startMs,
           endMs: shape.endMs,
-          playheadMs: synchronizedPlayheadMs,
+          playheadMs: sung.heardMs,
           targetMidi: midi,
           centerMidi: sung.centerMidi,
           octavePolicy: sung.octavePolicy,

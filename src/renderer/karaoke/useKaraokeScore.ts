@@ -12,11 +12,11 @@ import {
   type TKaraokeVerdict,
 } from '../../common/karaoke/scoring';
 import {
+  createKaraokeEar,
   createKaraokeScoreRun,
   finishKaraokeScore,
+  hearKaraokeFrame,
   type IKaraokeScoreRun,
-  seekKaraokeScore,
-  stepKaraokeScore,
 } from '../../common/karaoke/scoringRun';
 import {
   type IKaraokeRunSummary,
@@ -36,20 +36,12 @@ import {
   readKaraokeSongHistory,
   recordKaraokeAttempt,
 } from './karaokeScoreHistory';
+import { type IKaraokeSingerLag } from './karaokeSingerLag';
 import { type TKaraokePlaybackStatus } from './useKaraokeSession';
 import {
   type IKaraokeLivePitch,
   type TKaraokeMicrophoneStatus,
 } from './useKaraokeMicrophone';
-
-/**
- * How far the song may move between two frames and still be one stretch of
- * listening. Further forward is a jump (or frames the window never painted,
- * when nothing was heard either); any real step backwards is a rewind. A
- * few ms back is the media clock settling, not the singer's doing.
- */
-const STEP_LIMIT_MS = 400;
-const BACKWARD_TOLERANCE_MS = 40;
 
 export interface IKaraokeScoreSnapshot {
   results: readonly (IKaraokeNoteResult | undefined)[];
@@ -85,6 +77,8 @@ export interface IKaraokeEndCard {
 interface IUseKaraokeScoreInput {
   song: IKaraokeSong | undefined;
   livePitch: IKaraokeLiveValue<IKaraokeLivePitch | undefined>;
+  /** How long before it is read each pitch was sung, and what learns it. */
+  singerLag: IKaraokeSingerLag;
   microphoneStatus: TKaraokeMicrophoneStatus;
   status: TKaraokePlaybackStatus;
   readPlayheadMs: () => number;
@@ -111,8 +105,10 @@ const bestState = (
 /**
  * The singer's score through the song on the stage: every note judged as it
  * ends, from the microphone's pitch against the song's own clock, read the
- * way the pitch lane reads both. Listens only while the microphone is on;
- * what passes while it is off is not scored rather than missed.
+ * way the pitch lane reads both: each pitch at the song time it was sung,
+ * the microphone's lag behind the playhead. Listens only while the
+ * microphone is on; what passes while it is off is not scored rather than
+ * missed.
  *
  * The run lives in a ref and is advanced every frame; React hears of it only
  * when a verdict lands, which is a few times a second at most.
@@ -120,6 +116,7 @@ const bestState = (
 const useKaraokeScore = ({
   song,
   livePitch,
+  singerLag,
   microphoneStatus,
   status,
   readPlayheadMs,
@@ -176,38 +173,45 @@ const useKaraokeScore = ({
       return undefined;
     }
     let frame = 0;
-    // Undefined at the start of every listening stretch, so whatever played
-    // while the microphone was off is a jump the run was not there for.
-    let lastMs: number | undefined;
+    const ear = createKaraokeEar();
+    singerLag.forget();
     const tick = () => {
       const run = runRef.current;
       const songMs = readPlayheadRef.current();
       if (run && Number.isFinite(songMs)) {
         const openBefore = run.firstOpen;
-        let judged: number[] = [];
-        let next = run;
-        if (
-          lastMs === undefined ||
-          songMs - lastMs > STEP_LIMIT_MS ||
-          songMs - lastMs < -BACKWARD_TOLERANCE_MS
-        ) {
-          next = seekKaraokeScore(run, songMs);
-        } else if (songMs > lastMs) {
-          judged = stepKaraokeScore(
-            run,
-            lastMs,
-            songMs,
-            livePitch.read()?.midi,
-          );
+        const now = performance.now();
+        // The pitch read now is judged where it was sung, not under the
+        // playhead (`hearKaraokeFrame`).
+        const heard = hearKaraokeFrame(
+          ear,
+          run,
+          now,
+          songMs,
+          livePitch.read()?.midi,
+          singerLag.read(),
+        );
+        if (heard.heardSpan) {
+          singerLag.hear(heard.heardSpan);
+        } else if (heard.playheadJumped) {
+          singerLag.forget();
         }
-        lastMs = songMs;
+        const next = heard.run;
         if (next !== run) {
           runRef.current = next;
           judgedAtRef.current = new Map();
         }
-        const now = performance.now();
-        judged.forEach((index) => judgedAtRef.current.set(index, now));
-        if (next !== run || judged.length || next.firstOpen !== openBefore) {
+        heard.judged.forEach((index) => judgedAtRef.current.set(index, now));
+        if (heard.judged.length) {
+          // A note just ended: the moment the singing has said the most
+          // about where the singer is against the song.
+          singerLag.learn(next.sheet.notes);
+        }
+        if (
+          heard.moved ||
+          heard.judged.length ||
+          next.firstOpen !== openBefore
+        ) {
           publish();
         }
       }
@@ -215,7 +219,7 @@ const useKaraokeScore = ({
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [isListening, livePitch, publish]);
+  }, [isListening, livePitch, publish, singerLag]);
 
   // The song played out: judge what is left and, for a run worth it, keep
   // the attempt and open the card. Once per run, however often it ends.

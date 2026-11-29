@@ -104,6 +104,8 @@ const HelpPitchStrip = () => {
         trace: HELP_TRACE,
         centerMidi,
         octavePolicy: target.octavePolicy,
+        // A made-up singer, drawn with no microphone's lag behind it.
+        heardMs: playheadMs,
       },
       xForSongTime,
       semitoneHeight,

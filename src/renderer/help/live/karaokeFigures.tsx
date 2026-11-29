@@ -11,6 +11,7 @@ import KaraokePlaylistAddMenu from '../../karaoke/KaraokePlaylistAddMenu';
 import KaraokeScoreLines from '../../karaoke/KaraokeScoreLines';
 import KaraokeStageToolbar from '../../karaoke/KaraokeStageToolbar';
 import { createKaraokeLiveValue } from '../../karaoke/karaokeLiveValue';
+import { KARAOKE_NO_SINGER_LAG } from '../../karaoke/karaokeSingerLag';
 import type { TKaraokeMicrophoneInput } from '../../karaoke/useKaraokeMicrophone';
 import LibraryCoverArt from '../../library/LibraryCoverArt';
 import LibraryPlayingBars from '../../library/LibraryPlayingBars';
@@ -59,6 +60,7 @@ export const HELP_MICROPHONE: TKaraokeMicrophoneInput = {
   inputGain: 1,
   livePitch: createKaraokeLiveValue(undefined),
   pitchAnalysisStatus: 'ready',
+  singerLag: KARAOKE_NO_SINGER_LAG,
   selectDevice: nothing,
   setInputGain: nothing,
   toggle: () => Promise.resolve(),
