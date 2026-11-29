@@ -65,6 +65,7 @@ export type GraphStyle =
   | 'ledwall'
   | 'towers'
   | 'halo'
+  | 'synthwave'
   | 'ledbars'
   | 'neonbars'
   | 'bars3d'
@@ -221,6 +222,7 @@ export const GRAPH_STYLES: GraphStyle[] = [
   'ledwall',
   'towers',
   'halo',
+  'synthwave',
   'ledbars',
   'neonbars',
   'bars3d',
@@ -350,6 +352,7 @@ export const GRAPH_STYLE_LABELS: Record<GraphStyle, string> = {
   ledwall: 'LED wall',
   towers: 'Glass towers',
   halo: 'Halo',
+  synthwave: 'Synthwave',
   ledbars: 'LED bars',
   neonbars: 'Neon bars',
   bars3d: '3D bars',
@@ -570,6 +573,7 @@ const OWN_PALETTES: Record<GraphStyle, ResolvedGraphPalette> = {
   ledwall: 'level',
   towers: 'rainbow',
   halo: 'rainbow',
+  synthwave: 'rainbow',
   ledbars: 'level',
   neonbars: 'rainbow',
   bars3d: 'rainbow',

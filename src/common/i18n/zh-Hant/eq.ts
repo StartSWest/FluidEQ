@@ -405,6 +405,7 @@ const eq = {
   'graph.styleName.ledwall': 'LED牆',
   'graph.styleName.towers': '玻璃塔',
   'graph.styleName.halo': '暈',
+  'graph.styleName.synthwave': '合成波',
   'graph.styleName.ledbars': 'LED燈條',
   'graph.styleName.neonbars': '霓虹燈條',
   'graph.styleName.bars3d': '3D 條形',

@@ -11,7 +11,7 @@ and 11, processed by its own audio engine or by
 Tune once per output, and the right sound follows the right device without you
 touching anything again.
 
-![FluidEQ 2.6 on its EQ page, with the Northern Lights scene playing on the graph: green and violet curtains of light over the plot, and over them the EQ’s curve with a point for each of its fifteen bands and the curves of the other layers. Across the top, the title bar with FluidEQ’s name, the tabs either side, and the wave in the middle naming the Custom preset that is playing. Under the graph, the Your EQ, Preset and Tone tabs, the band count, Add, Clear, Saved EQs, Curves, EQ mode on Normal and Auto EQ, then the fifteen band sliders. Down the left, the power key, the preamp, Auto normalize and the output meter; down the right, EQ mode’s Treble choice, the output with its profiles and the second output.](docs/readme/window.jpg)
+![FluidEQ 2.6 on its EQ page, with the Synthwave look playing on the graph: a pale sun dissolving into violet stripes as it sets behind two ranges of mountains, the near one the music's own spectrum, a neon grid rolling toward you under a violet horizon, and over it all the EQ’s curve with a point for each of its fifteen bands and the curves of the other layers. Across the top, the title bar with FluidEQ’s name, the tabs either side, and the wave in the middle naming the Custom preset that is playing. Under the graph, the Your EQ, Preset and Tone tabs, the band count, Add, Clear, Saved EQs, Curves, EQ mode on Normal and Auto EQ, then the fifteen band sliders. Down the left, the power key, the preamp, Auto normalize and the output meter; down the right, EQ mode’s Treble choice, the output with its profiles and the second output.](docs/readme/window.jpg)
 
 ## Coming from another equalizer?
 
@@ -238,12 +238,12 @@ The same switch brings the full app back on the page you left.
 the way studio analysers do: twelve views, from the Analyzer, a spectrogram and
 a waterfall to stereo, loudness and phase, the live sound drawn 80 dB deep and
 down to 10 Hz, a twelfth of an octave per point, on scales that hold still while
-the music moves. Or it draws the music: thirty-two looks in all, every one on
-your graphics card at your screen's own refresh rate — a skyline, a halo, LED
-and neon bars, glass towers, a horizon of bars — each one yours to recolour and
-reshape in a designer that opens on the look you are using. The stereo output
-meter has ten looks of its own: bar, segments, LEDs, fluid, mercury, needle,
-pulse, stack, flow and centre.
+the music moves. Or it draws the music: thirty-three looks in all, every one on
+your graphics card at your screen's own refresh rate — a synthwave sunset, a
+skyline, a halo, LED and neon bars, glass towers, a horizon of bars — each one
+yours to recolour and reshape in a designer that opens on the look you are
+using. The stereo output meter has ten looks of its own: bar, segments, LEDs,
+fluid, mercury, needle, pulse, stack, flow and centre.
 
 ![The graph on its Analyzer with a song playing: the live spectrum as a filled curve from 20 Hz to 20 kHz, its peaks traced above it as a dashed line, and the EQ’s curves on top — the bright line of the bands with a point for each of the fifteen, and the grey and violet curves of the other layers — with the equaliser’s scale on the left, compressed past ±20 dB, the analyser’s 0 to −80 dB on the right, and the Live and Peak key in the corner.](docs/readme/graph-analyzer.jpg)
 

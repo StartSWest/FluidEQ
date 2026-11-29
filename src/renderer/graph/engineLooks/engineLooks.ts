@@ -48,6 +48,7 @@ import mirrorBarsLook from './mirrorBarsLook';
 import pixelBarsLook from './pixelBarsLook';
 import neonBarsLook from './neonBarsLook';
 import silkWavesLook from './silkWavesLook';
+import synthwaveLook from './synthwaveLook';
 
 /**
  * Which of the graph's looks the engine draws, and what it draws them from.
@@ -119,6 +120,7 @@ const LOOKS: Partial<Record<GraphStyle, IEngineLookEntry>> = {
   silkwaves: entry(silkWavesLook),
   sparkbars: entry(sparkBarsLook),
   spectrumwave: entry(spectrumWaveLook),
+  synthwave: entry(synthwaveLook),
   towers: entry(glassTowersLook),
 };
 
@@ -219,7 +221,9 @@ export const engineAnalysisStep = (
 // 12: a Skyline setback's top storey lays its windows across its own
 // narrower width, and the floor at the ledge is wall (`cityFloorGrid`,
 // 2026-11-27).
-const LOOK_PACK_VERSION = 12;
+// 13: Synthwave is back, nicer: a dusk sky, sliding sun cuts, a far range and
+// the sun's reflection (2026-11-29).
+const LOOK_PACK_VERSION = 13;
 
 const packs = new Map<GraphStyle, IScenePack>();
 

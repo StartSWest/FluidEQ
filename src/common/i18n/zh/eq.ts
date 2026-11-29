@@ -431,6 +431,7 @@ const eq: Partial<Dictionary> = {
   'graph.styleName.ledwall': 'LED 墙',
   'graph.styleName.towers': '玻璃塔',
   'graph.styleName.halo': '光环',
+  'graph.styleName.synthwave': '合成波',
   'graph.styleName.ledbars': 'LED 频柱',
   'graph.styleName.neonbars': '霓虹频柱',
   'graph.styleName.bars3d': '3D 频柱',

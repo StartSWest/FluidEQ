@@ -42,6 +42,11 @@ import {
   type IGlassTowersState,
 } from './glassTowers';
 import { createHaloState, drawHalo, type IHaloState } from './halo';
+import {
+  createSynthwaveState,
+  drawSynthwave,
+  type ISynthwaveState,
+} from './synthwave';
 import { createLedBarsState, drawLedBars, type ILedBarsState } from './ledBars';
 import {
   createNeonBarsState,
@@ -125,6 +130,7 @@ export interface ISceneViewState {
   ledWall: ILedWallState;
   towers: IGlassTowersState;
   halo: IHaloState;
+  synthwave: ISynthwaveState;
   ledBars: ILedBarsState;
   neonBars: INeonBarsState;
   bars3d: IBars3dState;
@@ -153,6 +159,7 @@ export const createSceneViewState = (): ISceneViewState => ({
   ledWall: createLedWallState(),
   towers: createGlassTowersState(),
   halo: createHaloState(),
+  synthwave: createSynthwaveState(),
   ledBars: createLedBarsState(),
   neonBars: createNeonBarsState(),
   bars3d: createBars3dState(),
@@ -237,6 +244,7 @@ const DRAW: Record<
   ledwall: (frame, state) => drawLedWall(frame, state.ledWall),
   towers: (frame, state) => drawGlassTowers(frame, state.towers),
   halo: (frame, state) => drawHalo(frame, state.halo),
+  synthwave: (frame, state) => drawSynthwave(frame, state.synthwave),
   ledbars: (frame, state) => drawLedBars(frame, state.ledBars),
   neonbars: (frame, state) => drawNeonBars(frame, state.neonBars),
   bars3d: (frame, state) => drawBars3d(frame, state.bars3d),

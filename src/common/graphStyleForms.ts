@@ -101,6 +101,7 @@ const BALLISTICS: Partial<Record<GraphStyle, IGraphBallistics>> = {
   ledwall: { attackMs: 3, releaseMs: 240 },
   towers: { attackMs: 8, releaseMs: 220 },
   halo: { attackMs: 6, releaseMs: 200 },
+  synthwave: { attackMs: 14, releaseMs: 300 },
   // A segment board snaps like the lamps; bars carry a little weight; the
   // waves are strokes of a brush, slower both ways.
   ledbars: { attackMs: 2, releaseMs: 260 },
@@ -416,6 +417,7 @@ const FILL_OPACITY_OVERRIDES: Partial<Record<GraphStyle, number>> = {
   // the shared half-strength they were a murk over the floor (2026-09-28).
   skyline: 1,
   halo: 1,
+  synthwave: 1,
   ledbars: 1,
   neonbars: 1,
   bars3d: 1,

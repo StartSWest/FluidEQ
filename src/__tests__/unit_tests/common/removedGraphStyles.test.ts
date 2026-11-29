@@ -7,6 +7,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /**
  * Seven standard looks were taken out of the app (Ivan, 2026-11-27):
  * Synthwave, Tide, Invaders, Pulse (`ecg`), Bubbles, Truss and Terrace.
+ * Synthwave came back on 2026-11-29 (Ivan: "put back the standard viz that
+ * was on the old blue"), so the six others are the removed ones, and a
+ * Synthwave saved before or after the gap loads as Synthwave again.
  * Somebody's saved state still names them, and it has to load: a selection
  * of one opens on the Analyzer, and a look made from one keeps its name and
  * colours and draws as the Analyzer. Each case beside the same state on a
@@ -21,15 +24,7 @@ import {
 import { normalizeCustomLook, normalizeTuning } from 'common/customLooks';
 import { isRemovedGraphStyle } from 'common/removedGraphStyles';
 
-const REMOVED = [
-  'synthwave',
-  'tide',
-  'invaders',
-  'ecg',
-  'bubbles',
-  'truss',
-  'terrace',
-];
+const REMOVED = ['tide', 'invaders', 'ecg', 'bubbles', 'truss', 'terrace'];
 
 const saved = (style: string) => ({
   id: 'custom:saved-1',
@@ -84,8 +79,19 @@ describe('a look somebody made from a removed one', () => {
     });
   });
 
+  it('made from Synthwave, which came back, loads as Synthwave, tuning and all', () => {
+    expect(isRemovedGraphStyle('synthwave')).toBe(false);
+    const look = normalizeCustomLook(saved('synthwave'));
+    expect(look).toMatchObject({ style: 'synthwave', name: 'My look' });
+    expect(look?.tuning).toMatchObject({
+      columns: 9,
+      filled: false,
+      attackMs: 40,
+    });
+  });
+
   it('made from a form nobody has heard of is still refused', () => {
-    // So the migration is for the seven, not a door for anything.
+    // So the migration is for the six, not a door for anything.
     expect(normalizeCustomLook(saved('kaleidoscope'))).toBeNull();
   });
 });
@@ -103,7 +109,7 @@ describe('a selection saved on a removed look', () => {
 
   afterEach(() => window.localStorage.clear());
 
-  it.each(['synthwave', 'synthwave-auto', 'ecg-rainbow', 'terrace-level'])(
+  it.each(['tide', 'tide-auto', 'ecg-rainbow', 'terrace-level'])(
     '%s opens on the Analyzer',
     (stored) => {
       expect(selectionAfterLoad(stored)).toBe('analyzer-auto');
@@ -113,5 +119,10 @@ describe('a selection saved on a removed look', () => {
   it('on the Analyzer loads unchanged', () => {
     expect(selectionAfterLoad('analyzer-level')).toBe('analyzer-level');
     expect(selectionAfterLoad('skyline-rainbow')).toBe('skyline-rainbow');
+  });
+
+  it('on Synthwave, which came back, loads unchanged', () => {
+    expect(selectionAfterLoad('synthwave-auto')).toBe('synthwave-auto');
+    expect(selectionAfterLoad('synthwave')).toBe('synthwave');
   });
 });

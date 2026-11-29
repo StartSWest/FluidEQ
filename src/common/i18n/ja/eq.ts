@@ -459,6 +459,7 @@ const eq: Partial<Dictionary> = {
   'graph.styleName.ledwall': 'LEDウォール',
   'graph.styleName.towers': 'ガラスの塔',
   'graph.styleName.halo': 'ハロー',
+  'graph.styleName.synthwave': 'シンセウェイブ',
   'graph.styleName.ledbars': 'LEDバー',
   'graph.styleName.neonbars': 'ネオンバー',
   'graph.styleName.bars3d': '3Dバー',

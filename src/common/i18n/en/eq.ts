@@ -476,6 +476,7 @@ const eq = {
   'graph.styleName.ledwall': 'LED wall',
   'graph.styleName.towers': 'Glass towers',
   'graph.styleName.halo': 'Halo',
+  'graph.styleName.synthwave': 'Synthwave',
   'graph.styleName.ledbars': 'LED bars',
   'graph.styleName.neonbars': 'Neon bars',
   'graph.styleName.bars3d': '3D bars',

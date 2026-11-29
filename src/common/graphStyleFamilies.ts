@@ -53,6 +53,7 @@ const FAMILIES: Record<GraphStyle, TGraphStyleFamily> = {
   ledwall: 'scenes',
   towers: 'scenes',
   halo: 'scenes',
+  synthwave: 'scenes',
   ledbars: 'scenes',
   neonbars: 'scenes',
   bars3d: 'scenes',

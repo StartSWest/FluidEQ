@@ -62,10 +62,10 @@ const DRAWN_HERE = GRAPH_STYLES.filter(
 
 describe('the graph style cycle', () => {
   // Eighty-nine until 2026-11-27, when seven looks were taken out altogether
-  // (`removedGraphStyles.ts`).
-  it('offers eighty-two distinct forms', () => {
-    expect(GRAPH_STYLES).toHaveLength(82);
-    expect(new Set(GRAPH_STYLES).size).toBe(82);
+  // (`removedGraphStyles.ts`); Synthwave came back on 2026-11-29.
+  it('offers eighty-three distinct forms', () => {
+    expect(GRAPH_STYLES).toHaveLength(83);
+    expect(new Set(GRAPH_STYLES).size).toBe(83);
   });
 
   it('gives every form a name of its own', () => {

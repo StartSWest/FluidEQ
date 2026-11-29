@@ -1405,6 +1405,56 @@
     "file": "spectrumwave-auto-light-one.png"
   },
   {
+    "style": "synthwave",
+    "palette": "auto",
+    "side": "dark",
+    "colours": "many",
+    "roles": [
+      "stop-1",
+      "stop-6",
+      "stop-0",
+      "stop-5",
+      "stop-2",
+      "floor",
+      "stop-3",
+      "stop-4"
+    ],
+    "file": "synthwave-auto-dark-many.png"
+  },
+  {
+    "style": "synthwave",
+    "palette": "auto",
+    "side": "dark",
+    "colours": "one",
+    "roles": ["stop", "floor"],
+    "file": "synthwave-auto-dark-one.png"
+  },
+  {
+    "style": "synthwave",
+    "palette": "auto",
+    "side": "light",
+    "colours": "many",
+    "roles": [
+      "stop-1",
+      "stop-0",
+      "stop-6",
+      "stop-2",
+      "floor",
+      "stop-5",
+      "stop-3",
+      "stop-4"
+    ],
+    "file": "synthwave-auto-light-many.png"
+  },
+  {
+    "style": "synthwave",
+    "palette": "auto",
+    "side": "light",
+    "colours": "one",
+    "roles": ["stop", "floor"],
+    "file": "synthwave-auto-light-one.png"
+  },
+  {
     "style": "towers",
     "palette": "auto",
     "side": "dark",

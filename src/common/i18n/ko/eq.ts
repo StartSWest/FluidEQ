@@ -424,6 +424,7 @@ const eq = {
   'graph.styleName.ledwall': 'LED 벽',
   'graph.styleName.towers': '유리 타워',
   'graph.styleName.halo': '헤일로',
+  'graph.styleName.synthwave': '신스웨이브',
   'graph.styleName.ledbars': 'LED 바',
   'graph.styleName.neonbars': '네온 바',
   'graph.styleName.bars3d': '3D 바',

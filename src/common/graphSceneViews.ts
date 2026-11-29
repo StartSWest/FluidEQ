@@ -30,6 +30,7 @@ export const SCENE_VIEW_STYLES = [
   'ledwall',
   'towers',
   'halo',
+  'synthwave',
   'ledbars',
   'neonbars',
   'bars3d',

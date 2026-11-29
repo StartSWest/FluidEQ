@@ -127,6 +127,10 @@ import spectrumwaveAutoDarkMany from './stills/spectrumwave-auto-dark-many.png';
 import spectrumwaveAutoDarkOne from './stills/spectrumwave-auto-dark-one.png';
 import spectrumwaveAutoLightMany from './stills/spectrumwave-auto-light-many.png';
 import spectrumwaveAutoLightOne from './stills/spectrumwave-auto-light-one.png';
+import synthwaveAutoDarkMany from './stills/synthwave-auto-dark-many.png';
+import synthwaveAutoDarkOne from './stills/synthwave-auto-dark-one.png';
+import synthwaveAutoLightMany from './stills/synthwave-auto-light-many.png';
+import synthwaveAutoLightOne from './stills/synthwave-auto-light-one.png';
 import towersAutoDarkMany from './stills/towers-auto-dark-many.png';
 import towersAutoDarkOne from './stills/towers-auto-dark-one.png';
 import towersAutoLightMany from './stills/towers-auto-light-many.png';
@@ -943,6 +947,40 @@ const SHIPPED_STILL_FILES: Readonly<Record<string, IShippedStillFile>> = {
   'spectrumwave auto light one': {
     url: spectrumwaveAutoLightOne,
     roles: ['stop'],
+  },
+  'synthwave auto dark many': {
+    url: synthwaveAutoDarkMany,
+    roles: [
+      'stop-1',
+      'stop-6',
+      'stop-0',
+      'stop-5',
+      'stop-2',
+      'floor',
+      'stop-3',
+      'stop-4',
+    ],
+  },
+  'synthwave auto dark one': {
+    url: synthwaveAutoDarkOne,
+    roles: ['stop', 'floor'],
+  },
+  'synthwave auto light many': {
+    url: synthwaveAutoLightMany,
+    roles: [
+      'stop-1',
+      'stop-0',
+      'stop-6',
+      'stop-2',
+      'floor',
+      'stop-5',
+      'stop-3',
+      'stop-4',
+    ],
+  },
+  'synthwave auto light one': {
+    url: synthwaveAutoLightOne,
+    roles: ['stop', 'floor'],
   },
   'towers auto dark many': {
     url: towersAutoDarkMany,

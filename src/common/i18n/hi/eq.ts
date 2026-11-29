@@ -455,6 +455,7 @@ const eq: Partial<Dictionary> = {
   'graph.styleName.ledwall': 'एलईडी दीवार',
   'graph.styleName.towers': 'कांच की मीनारें',
   'graph.styleName.halo': 'प्रभामंडल',
+  'graph.styleName.synthwave': 'सिंथवेव',
   'graph.styleName.ledbars': 'एलईडी बार',
   'graph.styleName.neonbars': 'नियॉन बार',
   'graph.styleName.bars3d': '3D बार',

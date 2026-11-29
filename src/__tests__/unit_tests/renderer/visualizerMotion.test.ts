@@ -298,8 +298,10 @@ describe('curated forms and settings', () => {
     // and Horizon the day after that; Silk waves and Mirror bars went on
     // 2026-09-28, onto Spectrum wave and the LED bars, and Braid came back;
     // and on 2026-11-27 Synthwave, Tide, Invaders, Pulse, Bubbles, Truss and
-    // Terrace were taken out altogether.
-    expect(GRAPH_FORM_LOOKS).toHaveLength(32);
+    // Terrace were taken out altogether; Synthwave came back, redrawn, on
+    // 2026-11-29.
+    expect(GRAPH_FORM_LOOKS).toHaveLength(33);
+    expect(SELECTABLE_GRAPH_STYLES).toContain('synthwave');
     expect(SELECTABLE_GRAPH_STYLES).toContain('braid');
     expect(SELECTABLE_GRAPH_STYLES).toContain('ledbars');
     expect(SELECTABLE_GRAPH_STYLES).toContain('spectrumwave');
