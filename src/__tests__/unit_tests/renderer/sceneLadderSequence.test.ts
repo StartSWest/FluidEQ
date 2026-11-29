@@ -22,7 +22,8 @@ import {
 } from '../../../renderer/graph/sceneLadder';
 
 /**
- * Auto, as a viewer meets it: a scene played through a passage that is too
+ * The display's rule, which Balanced and Full keep (Auto has its own, held
+ * by `sceneAutoQuality.test.ts`), as a viewer meets it: a scene played through a passage that is too
  * heavy for the GPU and back out of it, frame by frame, its cost following
  * its pixels the way a fragment shader's does (Ivan, 2026-11-27: "fast or
  * best automatically depending on the fps ... always trying to display its
@@ -86,7 +87,7 @@ const downs = (sizes: number[]) =>
 const LIGHT = INTERVAL * 0.1;
 const HEAVY = INTERVAL * 1.8;
 
-describe('Auto through a heavy passage', () => {
+describe('keeping up with the display through a heavy passage', () => {
   it('steps down under load once, and climbs back with room without stepping down again', () => {
     const ladder = createCostLadder(SUPERSAMPLED, SCENE_AUTO_FLOOR);
     const calm = play(ladder, { native: LIGHT, seconds: 5, jitter: 0.1 });

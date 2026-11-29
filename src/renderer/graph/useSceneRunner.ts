@@ -35,7 +35,7 @@ import { createFrameCadence, judgedIntervalMs } from './frameCadence';
 import { NO_POINTS, NO_WAVEFORM } from './liveSpectrumFrames';
 import type { ISceneFrame } from './sceneGl';
 import { SCENE_SLOW_PACE_MS } from './sceneHealth';
-import type { ICostLadder, TLadderFrame } from './sceneLadder';
+import type { ICostLadder, TKeepsUp, TLadderFrame } from './sceneLadder';
 import {
   createRestWatch,
   isSilentWaveform,
@@ -239,12 +239,15 @@ export default function useSceneRunner({
     sceneRulesFor(source.madeBy).createLadder(
       1,
       ladderFloorOf(planRef.current, 1),
+      planRef.current.keepsUp,
     ),
   );
   /** The largest scale the ladder was made for: 1, or the supersampled size. */
   const ladderTopRef = useRef(1);
   /** The smallest it was made for: the quality's floor at the time. */
   const ladderFloorRef = useRef<number>(ladderFloorOf(planRef.current, 1));
+  /** The rate it gives size away for: Auto's 24, or the display's. */
+  const ladderKeepsUpRef = useRef<TKeepsUp>(planRef.current.keepsUp);
   /** Whether nothing has played for a while (`sceneRest.ts`). */
   const restRef = useRef<IRestWatch>(createRestWatch());
   /** The size the last frames were drawn at, and for how many in a row. */
@@ -471,9 +474,10 @@ export default function useSceneRunner({
       if (top !== ladderTopRef.current) {
         ladderTopRef.current = top;
         ladderFloorRef.current = floor;
+        ladderKeepsUpRef.current = quality.keepsUp;
         ladderRef.current = sceneRulesFor(
           sourceRef.current.madeBy,
-        ).createLadder(top, floor);
+        ).createLadder(top, floor, quality.keepsUp);
         const proved =
           ladderProgramRef.current === undefined
             ? undefined
@@ -481,10 +485,15 @@ export default function useSceneRunner({
         if (proved !== undefined) {
           ladderRef.current.resume(proved);
         }
-      } else if (floor !== ladderFloorRef.current) {
-        // A new floor moves the rungs under the picture, never the picture.
+      } else if (
+        floor !== ladderFloorRef.current ||
+        quality.keepsUp !== ladderKeepsUpRef.current
+      ) {
+        // A new floor moves the rungs under the picture, never the picture;
+        // into Auto, a scene FluidEQ made goes to the panel's whole size.
         ladderFloorRef.current = floor;
-        ladderRef.current.refloor(floor);
+        ladderKeepsUpRef.current = quality.keepsUp;
+        ladderRef.current.refloor(floor, quality.keepsUp);
       }
       let scale = ladderRef.current.scale();
       // A recorded frame must be genuinely rendered at its delivered size.
@@ -660,6 +669,7 @@ export default function useSceneRunner({
               result.cost,
               drawnIntervalMs,
               ladderFrameOf(restRef.current),
+              result.shown,
             ) === 'degraded'
           ) {
             // A scene nobody here has watched held the GPU even at an eighth
@@ -918,6 +928,7 @@ export default function useSceneRunner({
     ladderRef.current = sceneRulesFor(sourceRef.current.madeBy).createLadder(
       ladderTopRef.current,
       ladderFloorRef.current,
+      ladderKeepsUpRef.current,
     );
     const proved =
       ladderProgramRef.current === undefined
@@ -1173,6 +1184,7 @@ export default function useSceneRunner({
           ladderRef.current = rules.createLadder(
             ladderTopRef.current,
             ladderFloorRef.current,
+            ladderKeepsUpRef.current,
           );
           ladderProgramRef.current = program;
           const proved = provenScales.get(program);

@@ -17,9 +17,9 @@ import {
 } from '../../../renderer/graph/sceneHealth';
 import {
   createCostLadder,
-  ladderScales,
   type ICostLadder,
 } from '../../../renderer/graph/sceneLadder';
+import { ladderScales } from '../../../renderer/graph/sceneLadderRungs';
 
 /** A hundred-hertz display. */
 const INTERVAL = 10;

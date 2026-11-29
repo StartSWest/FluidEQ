@@ -5,19 +5,43 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import {
+  AUTO_HOLD_SHARE,
+  autoBudgetMs,
+  autoClimbRung,
+  autoStepDownRung,
+  createAutoWindow,
+  createShownFrames,
+  type IAutoPlace,
+  type IAutoShown,
+} from './sceneAutoRule';
+import {
   SCENE_BOUNCE_MS,
   SCENE_CEILING_MS,
   SCENE_CLIMB_MS,
-  SCENE_FINISH_SHARE,
   SCENE_HOLD_MS,
   SCENE_MAX_CEILING_DOUBLINGS,
-  SCENE_OVER_SHARE,
   SCENE_RENDER_SCALES,
   SCENE_SLOW_PACE_MS,
   SCENE_STEP_DOWN_FRAMES,
   SCENE_TARGET_SHARE,
   type ISceneCostReading,
 } from './sceneHealth';
+import {
+  createFinishWatch,
+  framesOf,
+  isOver,
+  ladderScales,
+  panelRung,
+} from './sceneLadderRungs';
+import {
+  WARMUP_CLIMB_RATIO,
+  WARMUP_GOOD_FRAMES_TO_CLIMB,
+  WARMUP_HOPELESS_FACTOR,
+  WARMUP_HOPELESS_FRAMES,
+  WARMUP_STALL_SCALE,
+  type ICostLadder,
+  type TKeepsUp,
+} from './sceneLadderContract';
 
 /**
  * The one size controller behind every scene: how large it is drawn, frame
@@ -25,7 +49,8 @@ import {
  * best automatically depending on the fps ... always trying to display its
  * best quality").
  *
- * It starts at the best picture the quality allows, steps down after a run
+ * Balanced and Full keep up with every frame the display asks for. Each
+ * starts at the best picture the quality allows, steps down after a run
  * of frames the GPU could not finish inside the budget — straight to the
  * rung the measured cost predicts will fit, since a shader's cost is per
  * pixel — and climbs back the same way once frames have run clean with room
@@ -37,15 +62,14 @@ import {
  * on the boundary. Below the smallest picture there is one rung more: the
  * same picture held to `SCENE_SLOW_PACE_MS`.
  *
- * A scene nobody here has watched — a member's, the listener's own — runs
- * on the same rules from the other end (`createWarmupLadder`): its cost is
- * unknown and one heavy enough can hold the GPU until Windows resets the
- * display driver for every program, so it starts at the smallest picture
- * and climbs, each climb at most four times the pixels it has just drawn.
- * Two ladders used to do this with two sets of rules; the members' one only
- * stepped down at three times the interval, so a member's scene running at
- * half the display's rate stayed there, and never climbed back to a size it
- * had once stepped down from.
+ * Auto judges by its own rule (`sceneAutoRule.ts`, Ivan, 2026-11-28): the
+ * panel's whole size from the first frame, smaller only where most of a
+ * second of drawn frames could not be drawn 24 times a second, and larger
+ * again only where the size above would draw at 40.
+ *
+ * A scene nobody here has watched — a member's, the listener's own — climbs
+ * from the smallest picture instead (`createWarmupLadder`), under either
+ * rule: see `sceneLadderContract.ts`.
  *
  * Never a lesser look for being slow (Ivan, 2026-11-08: "remove all low
  * performance laptop fallback scenes ... so only the good one display"): a
@@ -54,171 +78,49 @@ import {
  * unwatched scene that stalls the GPU even at an eighth of the panel.
  *
  * Nothing here has a timer: every wait is counted in frames, from the
- * interval frames are arriving at.
+ * interval frames are arriving at, or in the drawn frames' own gaps.
  */
 
-/**
- * Where a frame was drawn from the ladder's point of view.
- *
- * - `shown`: on screen at the rate the listener chose; judged.
- * - `hidden`: the window is occluded and `backgroundThrottling` drops it to
- *   about a frame a second. Counting those would ratchet the picture down
- *   every minute the window sat minimised.
- * - `resting`: nothing has played for a while and every scene eases to
- *   thirty frames a second (`sceneRest.ts`). Judged at that rate, so a
- *   desktop background that rests for good still finds its best size; and
- *   when the music comes back, the picture goes back to the size it held
- *   before the rest, which is the one its frames were judged at the full
- *   rate for — a climb made at thirty would stutter for a dozen frames at
- *   the first beat before stepping down again.
- */
-export type TLadderFrame = 'shown' | 'hidden' | 'resting';
-
-export interface ICostLadder {
-  scale(): number;
-  /**
-   * On the rung below the smallest picture: the caller holds frames to
-   * `SCENE_SLOW_PACE_MS`, whatever rate the listener chose.
-   */
-  slowed(): boolean;
-  /**
-   * Report one frame's reading against the interval frames arrive at.
-   * Returns `degraded` only where a scene nobody here has watched holds the
-   * GPU so long, at its smallest size, that it would freeze the window and
-   * risk a display-driver reset: then the caller stops it. Being slow is
-   * never a reason - a slow scene rests on its smallest size at the slow
-   * rate and stays on screen.
-   */
-  frame(
-    reading: ISceneCostReading,
-    intervalMs: number,
-    seen: TLadderFrame,
-  ): 'ok' | 'degraded';
-  /** The finishing passes have proved too dear here: use the plain scaler. */
-  cheapFinish(): boolean;
-  /**
-   * The quality now allows a different smallest size. The picture stays
-   * where it is and only the rungs move: a ladder made anew started a
-   * member's scene from the bottom again for a change it had not hit.
-   */
-  refloor(floor: number): void;
-  /**
-   * Start from a size this program has already proved it draws in this
-   * session, rather than from the ladder's own start: a scene built again —
-   * for full screen and back, for a look put away and taken out — began its
-   * climb from the bottom every time, a second of blur for a scene that had
-   * just run whole.
-   */
-  resume(scale: number): void;
-  reset(): void;
-}
-
-/**
- * Smooth frames a scene nobody has watched needs before each climb while it
- * is still finding its size — under a quarter of a second at sixty. After
- * its first step down it waits `SCENE_CLIMB_MS` like any scene.
- */
-export const WARMUP_GOOD_FRAMES_TO_CLIMB = 12;
-
-/**
- * How far one climb of an unwatched scene may go: twice the size each way,
- * four times the pixels. The heaviest frame it can ever submit is then
- * bounded by one it has already drawn, whatever its cost does with size.
- */
-export const WARMUP_CLIMB_RATIO = 2;
-
-/**
- * A frame this many intervals long is not a slow scene but a stalled GPU,
- * and three in a row is proof enough: waiting for the usual count would
- * mean seconds of a frozen window. Above its smallest size the picture steps
- * down at once; at it the scene is drawn again at `WARMUP_STALL_SCALE` and
- * the slow rate; a third time there is the one thing that stops a scene,
- * because one nobody here has watched can hold the GPU until Windows resets
- * the display driver for every program on the machine.
- */
-export const WARMUP_HOPELESS_FACTOR = 10;
-export const WARMUP_HOPELESS_FRAMES = 3;
-
-/** An eighth of the panel each way: where a stalled scene is drawn again. */
-export const WARMUP_STALL_SCALE = 0.125;
-
-const framesOf = (ms: number, intervalMs: number) =>
-  Math.max(1, Math.ceil(ms / Math.max(1, intervalMs)));
-
-/**
- * The rungs a ladder climbs: the largest size — the panel's, or the
- * supersampled size above it — and the scales below it down to the smallest
- * the quality allows. A floor at or above the largest size is a ladder of
- * one rung, which is how Full holds its picture: only the rate can give.
- */
-export const ladderScales = (
-  top: number,
-  floor: number = SCENE_RENDER_SCALES[SCENE_RENDER_SCALES.length - 1],
-): readonly number[] => {
-  if (floor >= top - 1e-6) {
-    return [top];
-  }
-  const allowed = SCENE_RENDER_SCALES.filter((scale) => scale >= floor - 1e-6);
-  const scales = allowed.length > 0 ? allowed : [SCENE_RENDER_SCALES[0]];
-  return top > 1 ? [top, ...scales] : scales;
-};
-
-/**
- * Counts the frames whose finishing was too dear and says when it has been
- * so for a run of them: a decision for the session.
- */
-export const createFinishWatch = () => {
-  let streak = 0;
-  let cheap = false;
-  return {
-    frame: ({ postMs }: ISceneCostReading, intervalMs: number) => {
-      if (cheap || postMs === undefined) {
-        return;
-      }
-      streak = postMs > intervalMs * SCENE_FINISH_SHARE ? streak + 1 : 0;
-      if (streak >= SCENE_STEP_DOWN_FRAMES) {
-        cheap = true;
-      }
-    },
-    cheap: () => cheap,
-    reset: () => {
-      streak = 0;
-      cheap = false;
-    },
-  };
-};
-
-/** Whether a reading is over budget, on an exact clock or on the pipeline. */
-const isOver = (
-  { costMs, behind }: ISceneCostReading,
-  intervalMs: number,
-): boolean => {
-  if (costMs !== undefined) {
-    // On the clock alone. Frames still in hand say nothing here: traced in
-    // the running window at a hundred frames a second, a scene costing
-    // 0.14 ms a frame had one frame in hand on three polls of four and two
-    // on one in ten, because a fence is seen signalled a frame or two after
-    // the GPU is through with it. Counted as late, that held a member's
-    // scene at an eighth of the size for good and reset the clean run every
-    // climb waits for.
-    return costMs > intervalMs * SCENE_OVER_SHARE;
-  }
-  return behind >= 1;
-};
+export type {
+  ICostLadder,
+  TKeepsUp,
+  TLadderFrame,
+} from './sceneLadderContract';
 
 interface ILadderShape {
   top: number;
   floor: number;
   /** A scene nobody here has measured: from the bottom, bounded, guarded. */
   unwatched: boolean;
+  keepsUp: TKeepsUp;
 }
 
-const createLadder = ({ top, floor, unwatched }: ILadderShape): ICostLadder => {
+const createLadder = ({
+  top,
+  floor,
+  unwatched,
+  keepsUp: firstKeepsUp,
+}: ILadderShape): ICostLadder => {
   let scales = ladderScales(top, floor);
   /** The rung past the last scale: the smallest picture at the slow rate. */
   let slowRung = scales.length;
-  const startRung = () => (unwatched ? slowRung - 1 : 0);
+  let keepsUp = firstKeepsUp;
+  /**
+   * Auto starts at the panel's own size, never at the supersampled one above
+   * it: four times the pixels on the first frame was a second of stutter on
+   * any GPU that could not afford them, before the size came down. It climbs
+   * there once the panel's size has plenty of room.
+   */
+  const startRung = () => {
+    if (unwatched) {
+      return slowRung - 1;
+    }
+    return keepsUp === 'display' ? 0 : panelRung(scales);
+  };
   const finish = createFinishWatch();
+  /** Auto's second of drawn frames, and the counter that finds them. */
+  const autoWindow = createAutoWindow();
+  const shownFrames = createShownFrames();
   let rung = startRung();
   /** An unwatched scene still finding its size: short waits between climbs. */
   let warming = unwatched;
@@ -257,6 +159,21 @@ const createLadder = ({ top, floor, unwatched }: ILadderShape): ICostLadder => {
   const withinReach = (at: number) =>
     !unwatched || scaleAt(at) <= scaleAt(rung) * WARMUP_CLIMB_RATIO + 1e-6;
 
+  /**
+   * A step down from a bounce on the boundary bars the rung just left, for
+   * twenty seconds and doubling: shared by both ways of judging.
+   */
+  const noteBounce = (intervalMs: number) => {
+    if (
+      sinceClimb !== undefined &&
+      sinceClimb < framesOf(SCENE_BOUNCE_MS, intervalMs)
+    ) {
+      ceilingRung = Math.max(ceilingRung, rung + 1);
+      ceilingLeft = framesOf(SCENE_CEILING_MS * 2 ** doublings, intervalMs);
+      doublings = Math.min(SCENE_MAX_CEILING_DOUBLINGS, doublings + 1);
+    }
+  };
+
   const stepDown = (intervalMs: number) => {
     const target = SCENE_TARGET_SHARE * intervalMs;
     let next = rung + 1;
@@ -278,14 +195,7 @@ const createLadder = ({ top, floor, unwatched }: ILadderShape): ICostLadder => {
         next = slowRung;
       }
     }
-    const bounced =
-      sinceClimb !== undefined &&
-      sinceClimb < framesOf(SCENE_BOUNCE_MS, intervalMs);
-    if (bounced) {
-      ceilingRung = Math.max(ceilingRung, rung + 1);
-      ceilingLeft = framesOf(SCENE_CEILING_MS * 2 ** doublings, intervalMs);
-      doublings = Math.min(SCENE_MAX_CEILING_DOUBLINGS, doublings + 1);
-    }
+    noteBounce(intervalMs);
     if (next === slowRung) {
       fastIntervalMs = intervalMs;
     }
@@ -293,6 +203,80 @@ const createLadder = ({ top, floor, unwatched }: ILadderShape): ICostLadder => {
     sinceClimb = undefined;
     holdLeft = framesOf(SCENE_HOLD_MS, intervalMs);
     warming = false;
+    autoWindow.clear();
+  };
+
+  /** Where Auto's rules put the picture, from where it is now. */
+  const autoPlace = (budgetMs: number): IAutoPlace => ({
+    scales,
+    rung: Math.min(rung, slowRung - 1),
+    medianCostMs: autoWindow.medianCostMs(),
+    budgetMs,
+  });
+
+  /** Moves the picture to a rung Auto chose, and starts a new window there. */
+  const autoMove = (next: number, intervalMs: number) => {
+    if (next > rung) {
+      noteBounce(intervalMs);
+      sinceClimb = undefined;
+      warming = false;
+    } else {
+      sinceClimb = 0;
+      // Found once it reaches the panel's size; above it, the supersampled
+      // size is climbed to by the rule every scene climbs by.
+      warming = warming && next > panelRung(scales);
+    }
+    rung = next;
+    autoWindow.clear();
+  };
+
+  /** One page frame under Auto: judged by the frames the scene drew. */
+  const autoFrame = (
+    reading: ISceneCostReading,
+    intervalMs: number,
+    minimumFps: number,
+    shown: IAutoShown | undefined,
+  ) => {
+    const drawn = shownFrames.next(shown, intervalMs);
+    if (drawn === undefined) {
+      return;
+    }
+    const budgetMs = autoBudgetMs(intervalMs, minimumFps);
+    for (let index = 0; index < drawn.frames; index += 1) {
+      autoWindow.note(reading, drawn.gapMs, budgetMs);
+    }
+    // A scene nobody has watched, still climbing from the bottom: a dozen
+    // clean frames are enough for each climb, as before, up to the panel.
+    if (
+      warming &&
+      rung > panelRung(scales) &&
+      autoWindow.count() >= WARMUP_GOOD_FRAMES_TO_CLIMB &&
+      autoWindow.clean()
+    ) {
+      const up = autoClimbRung(
+        autoPlace(budgetMs),
+        Math.max(ceilingRung, panelRung(scales)),
+        withinReach,
+        AUTO_HOLD_SHARE,
+      );
+      if (up !== undefined) {
+        autoMove(up, intervalMs);
+      }
+      return;
+    }
+    if (!autoWindow.ready()) {
+      return;
+    }
+    if (autoWindow.slow()) {
+      if (rung < slowRung - 1) {
+        autoMove(autoStepDownRung(autoPlace(budgetMs)), intervalMs);
+      }
+    } else if (rung > 0 && autoWindow.clean()) {
+      const up = autoClimbRung(autoPlace(budgetMs), ceilingRung, withinReach);
+      if (up !== undefined) {
+        autoMove(up, intervalMs);
+      }
+    }
   };
 
   const climb = (intervalMs: number) => {
@@ -385,17 +369,24 @@ const createLadder = ({ top, floor, unwatched }: ILadderShape): ICostLadder => {
     scale: () => (stalled ? WARMUP_STALL_SCALE : scaleAt(rung)),
     slowed: () => stalled || rung === slowRung,
     cheapFinish: finish.cheap,
-    refloor: (next) => {
+    refloor: (next, nextKeepsUp = keepsUp) => {
       const current = scaleAt(rung);
       const wasSlow = rung === slowRung;
+      const intoAuto = nextKeepsUp !== 'display' && keepsUp === 'display';
+      keepsUp = nextKeepsUp;
       scales = ladderScales(top, next);
       slowRung = scales.length;
+      autoWindow.clear();
       // The same picture where the new rungs still have it, the smallest
       // allowed where they do not, and the slow rate stays the slow rate. A
       // rung barred after a bounce is forgotten with the rungs it was among.
       const at = scales.findIndex((scale) => Math.abs(scale - current) < 1e-6);
-      if (wasSlow) {
-        rung = slowRung;
+      if (intoAuto && !unwatched) {
+        rung = panelRung(scales);
+      } else if (wasSlow) {
+        // Auto never holds the rate down: its budget is 24 a second, which
+        // the slow rate's thirty cannot help.
+        rung = keepsUp === 'display' ? slowRung : slowRung - 1;
       } else {
         rung = at >= 0 ? at : slowRung - 1;
       }
@@ -408,15 +399,29 @@ const createLadder = ({ top, floor, unwatched }: ILadderShape): ICostLadder => {
       // moved since; larger than every rung means the largest.
       const at = scales.findIndex((entry) => entry <= proved + 1e-6);
       rung = at >= 0 ? at : slowRung - 1;
+      // Auto starts a scene FluidEQ made at the panel's whole size whatever
+      // a smaller one proved: a size proved under the old rule, or in a
+      // heavy passage, is not where the next build has to begin.
+      if (keepsUp !== 'display' && !unwatched) {
+        rung = Math.min(rung, panelRung(scales));
+      }
       cleanStreak = 0;
+      autoWindow.clear();
     },
-    frame: (reading, intervalMs, seen) => {
+    frame: (reading, intervalMs, seen, shown) => {
       if (seen === 'hidden' || degraded) {
         slowStreak = 0;
         hopelessStreak = 0;
+        // The gap across a time out of sight is no frame's.
+        shownFrames.forget();
         return degraded ? 'degraded' : 'ok';
       }
-      if (seen === 'resting') {
+      // Under Auto a rest is judged like any frame: its budget is 24 a
+      // second whatever rate the frames come at, so what it climbs to at
+      // thirty holds at the full rate too.
+      if (keepsUp !== 'display') {
+        restRung = undefined;
+      } else if (seen === 'resting') {
         restRung ??= rung;
       } else {
         wake(intervalMs);
@@ -445,6 +450,10 @@ const createLadder = ({ top, floor, unwatched }: ILadderShape): ICostLadder => {
         if (guarded !== undefined) {
           return guarded;
         }
+      }
+      if (keepsUp !== 'display') {
+        autoFrame(reading, intervalMs, keepsUp, shown);
+        return 'ok';
       }
       if (isOver(reading, intervalMs)) {
         slowStreak += 1;
@@ -486,6 +495,8 @@ const createLadder = ({ top, floor, unwatched }: ILadderShape): ICostLadder => {
       fastIntervalMs = undefined;
       restRung = undefined;
       finish.reset();
+      autoWindow.clear();
+      shownFrames.forget();
     },
   };
 };
@@ -497,7 +508,8 @@ const createLadder = ({ top, floor, unwatched }: ILadderShape): ICostLadder => {
 export const createCostLadder = (
   top = 1,
   floor: number = SCENE_RENDER_SCALES[SCENE_RENDER_SCALES.length - 1],
-): ICostLadder => createLadder({ top, floor, unwatched: false });
+  keepsUp: TKeepsUp = 'display',
+): ICostLadder => createLadder({ top, floor, unwatched: false, keepsUp });
 
 /**
  * The ladder of a scene nobody here has measured: from its smallest size up,
@@ -506,4 +518,5 @@ export const createCostLadder = (
 export const createWarmupLadder = (
   top = 1,
   floor: number = SCENE_RENDER_SCALES[SCENE_RENDER_SCALES.length - 1],
-): ICostLadder => createLadder({ top, floor, unwatched: true });
+  keepsUp: TKeepsUp = 'display',
+): ICostLadder => createLadder({ top, floor, unwatched: true, keepsUp });

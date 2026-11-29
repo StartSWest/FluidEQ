@@ -9,6 +9,7 @@ import {
   createCostLadder,
   createWarmupLadder,
   type ICostLadder,
+  type TKeepsUp,
 } from './sceneLadder';
 
 /**
@@ -48,9 +49,9 @@ export interface ISceneRules {
    * measured before release. A member's, the listener's included, climbs to
    * it from the smallest the quality allows: a scene nobody has measured can
    * be heavy enough to reset a display driver for every program on the
-   * machine.
+   * machine. `keepsUp` is the quality's rate (`ISceneQualityPlan`).
    */
-  createLadder(top: number, floor: number): ICostLadder;
+  createLadder(top: number, floor: number, keepsUp: TKeepsUp): ICostLadder;
   /**
    * Compiled ahead while out of sight (`warmSceneProgram`), so it is on
    * screen the moment it is shown. FluidEQ's own only: a member's shader

@@ -53,9 +53,10 @@ describe('the visualizer drawing choice', () => {
   });
 
   it('draws a scene by each quality’s own plan', () => {
-    // Auto: from larger than the panel down as far as the rate forces it.
+    // Auto: the whole picture, smaller only under 24 frames a second.
     expect(sceneQualityPlan('auto')).toEqual({
       floor: SCENE_AUTO_FLOOR,
+      keepsUp: 24,
       supersample: true,
       fsr: true,
       fxaa: true,
@@ -63,6 +64,7 @@ describe('the visualizer drawing choice', () => {
     // Balanced: never larger than the panel, never under half of it.
     expect(sceneQualityPlan('balanced')).toEqual({
       floor: SCENE_BALANCED_FLOOR,
+      keepsUp: 'display',
       supersample: false,
       fsr: true,
       fxaa: true,
@@ -71,6 +73,7 @@ describe('the visualizer drawing choice', () => {
     // Full: the whole picture with full smoothing, every frame.
     expect(sceneQualityPlan('full')).toEqual({
       floor: 'top',
+      keepsUp: 'display',
       supersample: true,
       fsr: true,
       fxaa: true,
@@ -82,6 +85,7 @@ describe('the visualizer drawing choice', () => {
     SCENE_QUALITIES.forEach((quality) => {
       const look = sceneQualityPlan(quality, 'look');
       expect(look.floor).toBe(sceneQualityPlan(quality).floor);
+      expect(look.keepsUp).toBe(sceneQualityPlan(quality).keepsUp);
       expect(look).toMatchObject({
         supersample: false,
         fsr: false,

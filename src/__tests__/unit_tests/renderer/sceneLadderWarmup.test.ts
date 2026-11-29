@@ -13,12 +13,14 @@ import {
 } from '../../../renderer/graph/sceneHealth';
 import {
   createWarmupLadder,
+  type ICostLadder,
+} from '../../../renderer/graph/sceneLadder';
+import {
   WARMUP_CLIMB_RATIO,
   WARMUP_GOOD_FRAMES_TO_CLIMB,
   WARMUP_HOPELESS_FRAMES,
   WARMUP_STALL_SCALE,
-  type ICostLadder,
-} from '../../../renderer/graph/sceneLadder';
+} from '../../../renderer/graph/sceneLadderContract';
 
 /**
  * The ladder of a scene nobody here has watched: a member's, the listener's

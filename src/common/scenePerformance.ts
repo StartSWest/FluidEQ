@@ -90,6 +90,16 @@ export const SCENE_SUPERSAMPLE = 2;
  */
 export const SCENE_AUTO_FLOOR = 0.35;
 
+/**
+ * The frame rate Auto gives size away for, and nothing above it (Ivan,
+ * 2026-11-28: "always start at full res then it lowers only if really less
+ * than 24 fps to try achieve a constant 24 as minimum"). Auto starts every
+ * scene at the panel's whole size and makes it smaller only where the
+ * scene's own frames, over a second of them, cannot be drawn this often
+ * (`sceneAutoRule.ts`). A cap under it is judged against the cap.
+ */
+export const SCENE_AUTO_MIN_FPS = 24;
+
 /** Balanced never draws under half the panel each way (Ivan, 2026-11-27). */
 export const SCENE_BALANCED_FLOOR = 0.5;
 
@@ -117,44 +127,70 @@ export type TScenePicture = 'scene' | 'look';
  *   where its passes prove too dear (`SCENE_FINISH_SHARE`).
  * - `fxaa`: whether FXAA runs over whatever the supersample does not fully
  *   resolve, which at 4K is all of it.
+ * - `keepsUp`: the frame rate the size is given away for. `display` is
+ *   every frame the display or the cap asks for: Balanced, the fast one,
+ *   and Full, whose size never gives — only its rate. A number is a floor
+ *   in frames a second, which is Auto's 24.
  */
 export interface ISceneQualityPlan {
   floor: number | 'top';
+  keepsUp: 'display' | number;
   supersample: boolean;
   fsr: boolean;
   fxaa: boolean;
 }
 
 const SCENE_PLANS: Record<TSceneQuality, ISceneQualityPlan> = {
-  // The best the GPU holds at the frame rate: from the supersampled size
-  // down as far as the rate forces it, and back up when there is room.
-  auto: { floor: SCENE_AUTO_FLOOR, supersample: true, fsr: true, fxaa: true },
+  // The whole picture from the first frame, smaller only where it cannot
+  // hold 24 a second, larger than the panel where there is plenty of room.
+  auto: {
+    floor: SCENE_AUTO_FLOOR,
+    keepsUp: SCENE_AUTO_MIN_FPS,
+    supersample: true,
+    fsr: true,
+    fxaa: true,
+  },
   // Lighter: never larger than the panel, never under half of it, FXAA
-  // over every frame.
+  // over every frame, and as many frames as the display asks for.
   balanced: {
     floor: SCENE_BALANCED_FLOOR,
+    keepsUp: 'display',
     supersample: false,
     fsr: true,
     fxaa: true,
   },
   // Full size with full edge smoothing on every frame.
-  full: { floor: 'top', supersample: true, fsr: true, fxaa: true },
+  full: {
+    floor: 'top',
+    keepsUp: 'display',
+    supersample: true,
+    fsr: true,
+    fxaa: true,
+  },
 };
 
 const LOOK_PLANS: Record<TSceneQuality, ISceneQualityPlan> = {
   auto: {
     floor: SCENE_AUTO_FLOOR,
+    keepsUp: SCENE_AUTO_MIN_FPS,
     supersample: false,
     fsr: false,
     fxaa: false,
   },
   balanced: {
     floor: SCENE_BALANCED_FLOOR,
+    keepsUp: 'display',
     supersample: false,
     fsr: false,
     fxaa: false,
   },
-  full: { floor: 'top', supersample: false, fsr: false, fxaa: false },
+  full: {
+    floor: 'top',
+    keepsUp: 'display',
+    supersample: false,
+    fsr: false,
+    fxaa: false,
+  },
 };
 
 export const sceneQualityPlan = (
