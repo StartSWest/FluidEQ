@@ -251,6 +251,8 @@ import './ToneKnob.scss';
 import './ToneTiltEnds.scss';
 import './WindowModeSwitch.scss';
 import './MiniPlayer.scss';
+// The curves over the amp's top panel while its sound is tuned.
+import './PlayerTuneCurves.scss';
 import './RemoteAudio.scss';
 import './RemoteAudioGroup.scss';
 import './Euphoria.scss';

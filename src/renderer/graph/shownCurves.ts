@@ -30,6 +30,10 @@ const CURVE_BY_CHART_ID: Record<string, TGraphCurve> = {
   'Total Response': 'total',
 };
 
+/** Which stored curve a chart curve is: what the View menu and the amp name. */
+export const graphCurveOf = (chartId: string): TGraphCurve | undefined =>
+  CURVE_BY_CHART_ID[chartId];
+
 /**
  * The curves the View menu has not switched off. Dropped rather than drawn
  * transparent: a path at zero alpha is still rebuilt every time a band moves.

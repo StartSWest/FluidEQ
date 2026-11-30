@@ -25,6 +25,7 @@ import PlayerToolRow from './PlayerToolRow';
 import PlayerViewTools from './PlayerViewTools';
 import type { TPlayerPage } from './PlayerMarkMenu';
 import { type TPlayerSoundFace, usePlayerSound } from './playerLayout';
+import useAmpTouchReport, { useAmpPresetReport } from './useAmpTouchReport';
 import useRowNeed from './useRowNeed';
 
 /** Your EQ first and the Tone after it, as the EQ page's tabs stand. */
@@ -80,11 +81,16 @@ const PlayerSound = ({
   onOpenPage: (page: TPlayerPage) => void;
 }) => {
   const { t } = useTranslation();
-  const { filters } = useFluidEqContext();
+  const { filters, voicing } = useFluidEqContext();
   const { tone, eqCuts } = useFluidEqLayers();
   const power = useEqualizerPower();
   const { sound, setSound } = usePlayerSound();
   const headRef = useRef<HTMLDivElement>(null);
+  // A touch of a fader or a dial shows the curves over the top panel
+  // (`PlayerTuneCurves`).
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useAmpTouchReport(bodyRef);
+  useAmpPresetReport(voicing?.profileId ?? '');
   const tabRefs = useRef<Partial<Record<TPlayerSoundFace, HTMLButtonElement>>>(
     {},
   );
@@ -226,7 +232,7 @@ const PlayerSound = ({
         role="tabpanel"
         inert={!sound.isOpen}
       >
-        <div className="player-sound__body">
+        <div className="player-sound__body" ref={bodyRef}>
           {sound.face === 'bands' && (
             <>
               <MiniBands />

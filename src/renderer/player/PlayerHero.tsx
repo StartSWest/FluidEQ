@@ -45,6 +45,7 @@ import usePlayerSource from './usePlayerSource';
 import SongSoundChip from '../components/SongSoundChip';
 import { SupportPetPerched } from '../SupportPet';
 import { usePlayerPetShown } from './playerPet';
+import PlayerTuneCurves from './PlayerTuneCurves';
 
 interface IPlayerHeroProps {
   /** The Plus visualizer drawn behind the panel, when there is one. */
@@ -218,6 +219,9 @@ const PlayerHero = ({
         </div>
       )}
       <div className="player-hero__shade" aria-hidden="true" />
+      {/* Over the look or the scene, under the song's words and the keys,
+          while the sound is being tuned. */}
+      <PlayerTuneCurves />
       {/* No name over the picture, here or on the whole screen (Ivan,
           2026-10-25: "remove the indicator so the viz is fully visible",
           "also in fullscreen"): it lay over a scene's own score and title,
