@@ -356,6 +356,10 @@ const NOT_SETTING_FILES = [
   'higgsfield.json',
   // Another program's sign-in, read where it keeps it.
   '.credentials.json',
+  // FluidWallpapers' own list of the projects it adopted from FluidEQ, read
+  // in FluidWallpapers' data folder and never written by FluidEQ
+  // (`fluidWallpapersStudio.ts`): another program's file, not a choice.
+  'studio-adopted.json',
   // Exports and project files the listener saves where they choose.
   'fluideq.json',
   'fluideq-dsp.json',
