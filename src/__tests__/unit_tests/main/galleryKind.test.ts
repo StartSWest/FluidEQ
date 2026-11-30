@@ -90,15 +90,25 @@ describe('a gallery row’s type', () => {
     });
   });
 
-  it('never marks one of FluidEQ’s own scenes as a wallpaper', () => {
-    const official = parseGalleryRow({
+  // fluideq-premium 0132 (Ivan, 2026-11-29: "this was not made for FluidEQ,
+  // I unticked that check when creating the project"): an official publisher
+  // publishing from FluidWallpapers makes an official wallpaper.
+  it('marks one of FluidEQ’s own scenes as a wallpaper when its row says so', () => {
+    const officialRow = {
       ...row,
       author_id: '00000000-0000-4000-8000-000000000001',
       official: true,
-      kind: 'wallpaper',
+    };
+    const wallpaper = parseGalleryRow({ ...officialRow, kind: 'wallpaper' });
+    expect(wallpaper?.official).toBe(true);
+    expect(wallpaper?.wallpaper).toBe(true);
+    // Controls: an official row that says FluidEQ, or nothing (a server
+    // before 0132 says 'fluideq'; one before 0130 says nothing), is FluidEQ's.
+    ['fluideq', undefined].forEach((kind) => {
+      const scene = parseGalleryRow({ ...officialRow, kind });
+      expect(scene?.official).toBe(true);
+      expect(scene).not.toHaveProperty('wallpaper');
     });
-    expect(official?.official).toBe(true);
-    expect(official).not.toHaveProperty('wallpaper');
   });
 });
 

@@ -417,8 +417,11 @@ export const parseGalleryRow = (value: unknown): IGalleryScene | undefined => {
     ...readVersionFields(value, version),
     ...readFirstPublished(value),
     ...(camera ? { camera } : {}),
-    // FluidEQ's own scenes are never wallpapers, whatever a row says.
-    ...(!official && isWallpaperKind(value.kind) ? { wallpaper: true } : {}),
+    // FluidEQ's own scenes have a type too (fluideq-premium 0132): an
+    // official publisher can publish a wallpaper from FluidWallpapers, and
+    // reading every official row as FluidEQ's showed one as made for FluidEQ
+    // (Ivan, 2026-11-29). A server before 0132 answers 'fluideq' for them.
+    ...(isWallpaperKind(value.kind) ? { wallpaper: true } : {}),
   };
 };
 
