@@ -40,6 +40,7 @@ import {
   type IMakerRef,
 } from './plusNavigation';
 import ReportDialog from './ReportDialog';
+import PlusMark from './PlusMark';
 import SceneGet, { SceneLockedVeil } from './SceneGet';
 import SceneDesktopAction from './SceneDesktopAction';
 import SceneInspectButton from './SceneInspectButton';
@@ -442,6 +443,17 @@ export default function ScenePage({
               the thing to know before buying it. */}
           {camera && preview.state !== 'failed' && (
             <StageMoveBadge limits={camera} />
+          )}
+          {/* On the picture itself, where the eye is: a scene this account
+              plays only because it has Plus says so on the stage, not only
+              in the column beside it (Ivan, 2026-11-30). */}
+          {owned && !keeps && (
+            <span className="gallery-preview__included">
+              <span className="gallery-preview__plus-chip">
+                <PlusMark />
+                {t('subscription.included')}
+              </span>
+            </span>
           )}
         </div>
       </div>

@@ -115,6 +115,21 @@ it under the terms of the GNU General Public License version 3 or later.
   pointer-events: none;
 }
 
+// "Included with Plus" on the stage itself, at its lower left: Plus's own
+// chip (`.gallery-preview__plus-chip`, the pass's colours and mark), so a
+// member sees on the picture why it plays, not only in the column beside it.
+// Over every veil, as the move badge is: it is true before the first frame.
+.gallery-preview__included {
+  position: absolute;
+  z-index: 3;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  max-width: calc(100% - 24px);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 .gallery-preview__live {
   width: 7px;
   height: 7px;

@@ -297,7 +297,8 @@ it('shows official details with likes but no adds or reports', async () => {
   renderGallery();
   await userEvent.click(await screen.findByRole('button', { name: 'Aurora' }));
   expect(await screen.findByTestId('official-preview')).toBeInTheDocument();
-  expect(screen.getByText('subscription.included')).toBeInTheDocument();
+  // Said twice on purpose: Plus's chip on the stage and the line in the panel.
+  expect(screen.getAllByText('subscription.included')).toHaveLength(2);
   expect(screen.getByText('plus.scene.likes')).toBeInTheDocument();
   expect(screen.getByText('plus.scene.week')).toBeInTheDocument();
   expect(screen.queryByText('plus.scene.adds')).not.toBeInTheDocument();

@@ -42,9 +42,11 @@ jest.mock('../../../renderer/utils/I18nContext', () => ({
       vars ? `${key}:${Object.values(vars).join(',')}` : key,
   }),
 }));
+// Plus on, unless a test lets it lapse.
+let mockPlusState = 'active';
 jest.mock('../../../renderer/account/entitlementStore', () => ({
-  useEntitlement: () => ({ state: 'active' }),
-  getEntitlementSnapshot: () => ({ state: 'active' }),
+  useEntitlement: () => ({ state: mockPlusState }),
+  getEntitlementSnapshot: () => ({ state: mockPlusState }),
   subscribeEntitlement: () => () => undefined,
 }));
 jest.mock('../../../renderer/account/accountStore', () => ({
@@ -163,6 +165,7 @@ const bridge = {
 beforeEach(() => {
   jest.resetAllMocks();
   mockDrawn = undefined;
+  mockPlusState = 'active';
   resetPlusNavigation();
   resetGalleryStore();
   resetGalleryActions();
@@ -248,6 +251,36 @@ describe('the panel beside the stage', () => {
     expect(
       panel.getByText('plus.category.cities · plus.category.water'),
     ).toHaveClass('eyebrow');
+  });
+});
+
+describe('the stage of a scene played through Plus', () => {
+  // Ivan, 2026-11-30: "make sure to show in the preview included with plus
+  // pill". The panel said it in small grey words; the stage said nothing.
+  it('wears Plus’s own chip on the stage, beside the panel’s line', async () => {
+    const { container, panel } = await openScene(official);
+    const stage = container.querySelector('.gallery-preview');
+    if (!(stage instanceof HTMLElement)) {
+      throw new Error('the scene page has no stage');
+    }
+    const chip = within(stage).getByText('subscription.included');
+    expect(chip).toHaveClass('gallery-preview__plus-chip');
+    expect(chip.parentElement).toHaveClass('gallery-preview__included');
+    expect(chip.querySelector('svg.plus-mark')).not.toBeNull();
+    expect(panel.getByText('subscription.included')).toHaveClass(
+      'gallery-included',
+    );
+  });
+
+  it('wears no chip where Plus is not what plays it', async () => {
+    mockPlusState = 'none';
+    // Not played, so no preview mounts: the page is waited on by its name.
+    const { container } = render(<VisualizersView onShowGraph={jest.fn()} />);
+    act(() => openGalleryPage({ kind: 'scene', scene: official }));
+    await screen.findByRole('heading', { name: 'Aurora' });
+    expect(container.querySelector('.gallery-preview')).not.toBeNull();
+    expect(screen.queryByTestId('scene-preview')).toBeNull();
+    expect(container.querySelector('.gallery-preview__included')).toBeNull();
   });
 });
 
