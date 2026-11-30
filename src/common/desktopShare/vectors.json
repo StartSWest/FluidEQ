@@ -448,6 +448,231 @@
       }
     },
     {
+      "comment": "A screen's tuning travels with its scene: its controls, timing and wave.",
+      "line": "{\"type\":\"state\",\"engine\":\"on\",\"monitors\":[{\"rect\":{\"x\":0,\"y\":0,\"width\":10,\"height\":10},\"status\":\"live\",\"claimedAt\":0,\"chosenIn\":\"fluideq\",\"scene\":{\"lookId\":\"premium:a\",\"name\":\"A\",\"origin\":\"server\"},\"play\":{\"input\":\"music\",\"interactive\":true,\"tuning\":{\"params\":{\"glow\":0.75,\"colour.mode\":2},\"response\":{\"attack\":40,\"release\":900},\"wave\":{\"height\":0.5,\"position\":0.25}}}}]}",
+      "message": {
+        "type": "state",
+        "engine": "on",
+        "monitors": [
+          {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 10,
+              "height": 10
+            },
+            "status": "live",
+            "claimedAt": 0,
+            "chosenIn": "fluideq",
+            "scene": {
+              "lookId": "premium:a",
+              "name": "A",
+              "origin": "server"
+            },
+            "play": {
+              "input": "music",
+              "interactive": true,
+              "tuning": {
+                "params": {
+                  "glow": 0.75,
+                  "colour.mode": 2
+                },
+                "response": {
+                  "attack": 40,
+                  "release": 900
+                },
+                "wave": {
+                  "height": 0.5,
+                  "position": 0.25
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "comment": "A set carries the tuning too.",
+      "line": "{\"type\":\"set\",\"setId\":\"set-00000001\",\"claimedAt\":5,\"rects\":[{\"x\":0,\"y\":0,\"width\":2560,\"height\":1440}],\"scene\":{\"lookId\":\"premium:a\",\"name\":\"A\",\"origin\":\"server\"},\"play\":{\"input\":\"music\",\"interactive\":true,\"tuning\":{\"params\":{\"glow\":-3}}}}",
+      "message": {
+        "type": "set",
+        "setId": "set-00000001",
+        "claimedAt": 5,
+        "rects": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 2560,
+            "height": 1440
+          }
+        ],
+        "scene": {
+          "lookId": "premium:a",
+          "name": "A",
+          "origin": "server"
+        },
+        "play": {
+          "input": "music",
+          "interactive": true,
+          "tuning": {
+            "params": {
+              "glow": -3
+            }
+          }
+        }
+      }
+    },
+    {
+      "comment": "A tuning with a control past MAX_TUNING_VALUE is left out whole; the line stands.",
+      "line": "{\"type\":\"state\",\"engine\":\"on\",\"monitors\":[{\"rect\":{\"x\":0,\"y\":0,\"width\":10,\"height\":10},\"status\":\"live\",\"claimedAt\":0,\"chosenIn\":\"fluideq\",\"scene\":{\"lookId\":\"premium:a\",\"name\":\"A\",\"origin\":\"server\"},\"play\":{\"input\":\"music\",\"interactive\":true,\"tuning\":{\"params\":{\"glow\":1000001},\"wave\":{\"height\":1,\"position\":0}}}}]}",
+      "message": {
+        "type": "state",
+        "engine": "on",
+        "monitors": [
+          {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 10,
+              "height": 10
+            },
+            "status": "live",
+            "claimedAt": 0,
+            "chosenIn": "fluideq",
+            "scene": {
+              "lookId": "premium:a",
+              "name": "A",
+              "origin": "server"
+            },
+            "play": {
+              "input": "music",
+              "interactive": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "comment": "A tuning with a wave past 1 is left out whole; the line stands.",
+      "line": "{\"type\":\"state\",\"engine\":\"on\",\"monitors\":[{\"rect\":{\"x\":0,\"y\":0,\"width\":10,\"height\":10},\"status\":\"live\",\"claimedAt\":0,\"chosenIn\":\"fluideq\",\"scene\":{\"lookId\":\"premium:a\",\"name\":\"A\",\"origin\":\"server\"},\"play\":{\"input\":\"music\",\"interactive\":true,\"tuning\":{\"wave\":{\"height\":1.5,\"position\":0}}}}]}",
+      "message": {
+        "type": "state",
+        "engine": "on",
+        "monitors": [
+          {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 10,
+              "height": 10
+            },
+            "status": "live",
+            "claimedAt": 0,
+            "chosenIn": "fluideq",
+            "scene": {
+              "lookId": "premium:a",
+              "name": "A",
+              "origin": "server"
+            },
+            "play": {
+              "input": "music",
+              "interactive": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "comment": "A tuning with a control id the rule refuses is left out whole; the line stands.",
+      "line": "{\"type\":\"state\",\"engine\":\"on\",\"monitors\":[{\"rect\":{\"x\":0,\"y\":0,\"width\":10,\"height\":10},\"status\":\"live\",\"claimedAt\":0,\"chosenIn\":\"fluideq\",\"scene\":{\"lookId\":\"premium:a\",\"name\":\"A\",\"origin\":\"server\"},\"play\":{\"input\":\"music\",\"interactive\":true,\"tuning\":{\"params\":{\"not ok\":1}}}}]}",
+      "message": {
+        "type": "state",
+        "engine": "on",
+        "monitors": [
+          {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 10,
+              "height": 10
+            },
+            "status": "live",
+            "claimedAt": 0,
+            "chosenIn": "fluideq",
+            "scene": {
+              "lookId": "premium:a",
+              "name": "A",
+              "origin": "server"
+            },
+            "play": {
+              "input": "music",
+              "interactive": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "comment": "A tuning with a timing past MAX_TUNING_MS is left out whole; the line stands.",
+      "line": "{\"type\":\"state\",\"engine\":\"on\",\"monitors\":[{\"rect\":{\"x\":0,\"y\":0,\"width\":10,\"height\":10},\"status\":\"live\",\"claimedAt\":0,\"chosenIn\":\"fluideq\",\"scene\":{\"lookId\":\"premium:a\",\"name\":\"A\",\"origin\":\"server\"},\"play\":{\"input\":\"music\",\"interactive\":true,\"tuning\":{\"response\":{\"attack\":60001}}}}]}",
+      "message": {
+        "type": "state",
+        "engine": "on",
+        "monitors": [
+          {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 10,
+              "height": 10
+            },
+            "status": "live",
+            "claimedAt": 0,
+            "chosenIn": "fluideq",
+            "scene": {
+              "lookId": "premium:a",
+              "name": "A",
+              "origin": "server"
+            },
+            "play": {
+              "input": "music",
+              "interactive": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "comment": "A tuning that is not an object is left out; the line stands.",
+      "line": "{\"type\":\"state\",\"engine\":\"on\",\"monitors\":[{\"rect\":{\"x\":0,\"y\":0,\"width\":10,\"height\":10},\"status\":\"live\",\"claimedAt\":0,\"chosenIn\":\"fluideq\",\"scene\":{\"lookId\":\"premium:a\",\"name\":\"A\",\"origin\":\"server\"},\"play\":{\"input\":\"music\",\"interactive\":true,\"tuning\":\"loud\"}}]}",
+      "message": {
+        "type": "state",
+        "engine": "on",
+        "monitors": [
+          {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 10,
+              "height": 10
+            },
+            "status": "live",
+            "claimedAt": 0,
+            "chosenIn": "fluideq",
+            "scene": {
+              "lookId": "premium:a",
+              "name": "A",
+              "origin": "server"
+            },
+            "play": {
+              "input": "music",
+              "interactive": true
+            }
+          }
+        ]
+      }
+    },
+    {
       "line": "{\"type\":\"placed\",\"setId\":\"3q2-7wEAAQIDBAUGBwgJCg\",\"placed\":true}",
       "message": {
         "type": "placed",
@@ -612,231 +837,6 @@
             },
             "play": {
               "input": "calm",
-              "interactive": true
-            }
-          }
-        ]
-      }
-    },
-    {
-      "comment": "A screen's tuning travels with its scene: its controls, timing and wave.",
-      "line": "{\"type\":\"state\",\"engine\":\"on\",\"monitors\":[{\"rect\":{\"x\":0,\"y\":0,\"width\":10,\"height\":10},\"status\":\"live\",\"claimedAt\":0,\"chosenIn\":\"fluideq\",\"scene\":{\"lookId\":\"premium:a\",\"name\":\"A\",\"origin\":\"server\"},\"play\":{\"input\":\"music\",\"interactive\":true,\"tuning\":{\"params\":{\"glow\":0.75,\"colour.mode\":2},\"response\":{\"attack\":40,\"release\":900},\"wave\":{\"height\":0.5,\"position\":0.25}}}}]}",
-      "message": {
-        "type": "state",
-        "engine": "on",
-        "monitors": [
-          {
-            "rect": {
-              "x": 0,
-              "y": 0,
-              "width": 10,
-              "height": 10
-            },
-            "status": "live",
-            "claimedAt": 0,
-            "chosenIn": "fluideq",
-            "scene": {
-              "lookId": "premium:a",
-              "name": "A",
-              "origin": "server"
-            },
-            "play": {
-              "input": "music",
-              "interactive": true,
-              "tuning": {
-                "params": {
-                  "glow": 0.75,
-                  "colour.mode": 2
-                },
-                "response": {
-                  "attack": 40,
-                  "release": 900
-                },
-                "wave": {
-                  "height": 0.5,
-                  "position": 0.25
-                }
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "comment": "A set carries the tuning too.",
-      "line": "{\"type\":\"set\",\"setId\":\"set-00000001\",\"claimedAt\":5,\"rects\":[{\"x\":0,\"y\":0,\"width\":10,\"height\":10}],\"scene\":{\"lookId\":\"premium:a\",\"name\":\"A\",\"origin\":\"server\"},\"play\":{\"input\":\"music\",\"interactive\":true,\"tuning\":{\"params\":{\"glow\":-3}}}}",
-      "message": {
-        "type": "set",
-        "setId": "set-00000001",
-        "claimedAt": 5,
-        "rects": [
-          {
-            "x": 0,
-            "y": 0,
-            "width": 10,
-            "height": 10
-          }
-        ],
-        "scene": {
-          "lookId": "premium:a",
-          "name": "A",
-          "origin": "server"
-        },
-        "play": {
-          "input": "music",
-          "interactive": true,
-          "tuning": {
-            "params": {
-              "glow": -3
-            }
-          }
-        }
-      }
-    },
-    {
-      "comment": "A tuning with a control past MAX_TUNING_VALUE is left out whole; the line stands.",
-      "line": "{\"type\":\"state\",\"engine\":\"on\",\"monitors\":[{\"rect\":{\"x\":0,\"y\":0,\"width\":10,\"height\":10},\"status\":\"live\",\"claimedAt\":0,\"chosenIn\":\"fluideq\",\"scene\":{\"lookId\":\"premium:a\",\"name\":\"A\",\"origin\":\"server\"},\"play\":{\"input\":\"music\",\"interactive\":true,\"tuning\":{\"params\":{\"glow\":1000001},\"wave\":{\"height\":1,\"position\":0}}}}]}",
-      "message": {
-        "type": "state",
-        "engine": "on",
-        "monitors": [
-          {
-            "rect": {
-              "x": 0,
-              "y": 0,
-              "width": 10,
-              "height": 10
-            },
-            "status": "live",
-            "claimedAt": 0,
-            "chosenIn": "fluideq",
-            "scene": {
-              "lookId": "premium:a",
-              "name": "A",
-              "origin": "server"
-            },
-            "play": {
-              "input": "music",
-              "interactive": true
-            }
-          }
-        ]
-      }
-    },
-    {
-      "comment": "A tuning with a wave past 1 is left out whole; the line stands.",
-      "line": "{\"type\":\"state\",\"engine\":\"on\",\"monitors\":[{\"rect\":{\"x\":0,\"y\":0,\"width\":10,\"height\":10},\"status\":\"live\",\"claimedAt\":0,\"chosenIn\":\"fluideq\",\"scene\":{\"lookId\":\"premium:a\",\"name\":\"A\",\"origin\":\"server\"},\"play\":{\"input\":\"music\",\"interactive\":true,\"tuning\":{\"wave\":{\"height\":1.5,\"position\":0}}}}]}",
-      "message": {
-        "type": "state",
-        "engine": "on",
-        "monitors": [
-          {
-            "rect": {
-              "x": 0,
-              "y": 0,
-              "width": 10,
-              "height": 10
-            },
-            "status": "live",
-            "claimedAt": 0,
-            "chosenIn": "fluideq",
-            "scene": {
-              "lookId": "premium:a",
-              "name": "A",
-              "origin": "server"
-            },
-            "play": {
-              "input": "music",
-              "interactive": true
-            }
-          }
-        ]
-      }
-    },
-    {
-      "comment": "A tuning with a control id the rule refuses is left out whole; the line stands.",
-      "line": "{\"type\":\"state\",\"engine\":\"on\",\"monitors\":[{\"rect\":{\"x\":0,\"y\":0,\"width\":10,\"height\":10},\"status\":\"live\",\"claimedAt\":0,\"chosenIn\":\"fluideq\",\"scene\":{\"lookId\":\"premium:a\",\"name\":\"A\",\"origin\":\"server\"},\"play\":{\"input\":\"music\",\"interactive\":true,\"tuning\":{\"params\":{\"not ok\":1}}}}]}",
-      "message": {
-        "type": "state",
-        "engine": "on",
-        "monitors": [
-          {
-            "rect": {
-              "x": 0,
-              "y": 0,
-              "width": 10,
-              "height": 10
-            },
-            "status": "live",
-            "claimedAt": 0,
-            "chosenIn": "fluideq",
-            "scene": {
-              "lookId": "premium:a",
-              "name": "A",
-              "origin": "server"
-            },
-            "play": {
-              "input": "music",
-              "interactive": true
-            }
-          }
-        ]
-      }
-    },
-    {
-      "comment": "A tuning with a timing past MAX_TUNING_MS is left out whole; the line stands.",
-      "line": "{\"type\":\"state\",\"engine\":\"on\",\"monitors\":[{\"rect\":{\"x\":0,\"y\":0,\"width\":10,\"height\":10},\"status\":\"live\",\"claimedAt\":0,\"chosenIn\":\"fluideq\",\"scene\":{\"lookId\":\"premium:a\",\"name\":\"A\",\"origin\":\"server\"},\"play\":{\"input\":\"music\",\"interactive\":true,\"tuning\":{\"response\":{\"attack\":60001}}}}]}",
-      "message": {
-        "type": "state",
-        "engine": "on",
-        "monitors": [
-          {
-            "rect": {
-              "x": 0,
-              "y": 0,
-              "width": 10,
-              "height": 10
-            },
-            "status": "live",
-            "claimedAt": 0,
-            "chosenIn": "fluideq",
-            "scene": {
-              "lookId": "premium:a",
-              "name": "A",
-              "origin": "server"
-            },
-            "play": {
-              "input": "music",
-              "interactive": true
-            }
-          }
-        ]
-      }
-    },
-    {
-      "comment": "A tuning that is not an object is left out; the line stands.",
-      "line": "{\"type\":\"state\",\"engine\":\"on\",\"monitors\":[{\"rect\":{\"x\":0,\"y\":0,\"width\":10,\"height\":10},\"status\":\"live\",\"claimedAt\":0,\"chosenIn\":\"fluideq\",\"scene\":{\"lookId\":\"premium:a\",\"name\":\"A\",\"origin\":\"server\"},\"play\":{\"input\":\"music\",\"interactive\":true,\"tuning\":\"loud\"}}]}",
-      "message": {
-        "type": "state",
-        "engine": "on",
-        "monitors": [
-          {
-            "rect": {
-              "x": 0,
-              "y": 0,
-              "width": 10,
-              "height": 10
-            },
-            "status": "live",
-            "claimedAt": 0,
-            "chosenIn": "fluideq",
-            "scene": {
-              "lookId": "premium:a",
-              "name": "A",
-              "origin": "server"
-            },
-            "play": {
-              "input": "music",
               "interactive": true
             }
           }

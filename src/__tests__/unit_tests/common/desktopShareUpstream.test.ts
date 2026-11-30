@@ -20,21 +20,21 @@ import { join } from 'node:path';
 // and move the commit and every hash below in the same commit.
 
 /**
- * FluidWallpapers' commit the copies were taken from: d9741e8, engine
+ * FluidWallpapers' commit the copies were taken from: aa1b63b, engine
  * priority (2026-11-30): the `send` feature and its set / placed / want /
  * pack / unwanted messages, `startPackAssembly`, each screen's
  * `play.frameRate`, `play.quality` and `play.tuning` with `stateThatFits`,
  * and `carryOnDesk`'s `holdsLocal`. `protocol.ts` and `vectors.json` moved
  * with it; the rest are as at its FW-3 merge.
  */
-const UPSTREAM_COMMIT = 'd9741e8d1d0e9e5b48b0e45215befdf443f34cfa';
+const UPSTREAM_COMMIT = 'aa1b63bbf762a63cb90b09b1504ea2414df01046';
 
 /** Each copy, at the same path in both repos, and its bytes' SHA-256. */
 const COPIES: Readonly<Record<string, string>> = {
   'src/common/desktopShare/protocol.ts':
     '5e3a0c8d57de6b2830ee4136c4610021a9913841328b0b59ac77e4b464ef0581',
   'src/common/desktopShare/vectors.json':
-    'd1c54839937def801c91e7d9e7b148d56541b06c6bffae61e33dceded560809e',
+    'df1d2d94b64abbf03cb34ff18214594a0359924850a5c1f027dad1be6f9b9b8a',
   'src/main/desktopShare/peerCrypto.ts':
     '6c0c99ac51ecc5df3124c65e36279043f8b1625937135f12caad3b6e7efdbb41',
   'src/main/desktopShare/peerKey.ts':
