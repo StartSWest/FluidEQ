@@ -1,240 +1,257 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { withoutInvisible } from '../userPresetsFile';
-import { isSharedPresetId } from './sharedPresetLink';
-import type { TPresetRatingRefusal } from './presetRatings';
 
 /**
- * Featured and Community: shared presets to browse in the Preset tab and the
- * EQ's preset picker (premium 0135).
+ * Featured and Community: presets people posted on the forum, to browse in
+ * the Preset tab and the EQ's preset pickers.
  *
- * Ivan, 2026-11-30, picked "A": two groups under "From people". Featured are
- * his picks, made from the admin without an app update; Community is
- * members' shared presets that their authors listed, most liked first, newest
- * first, or this week's. A like is a rating of four or five stars (0128).
+ * Ivan, 2026-11-30: "all community craps needs to be free via github". A
+ * community preset is a post on the forum's Presets board (GitHub
+ * Discussions) whose opening post carries a preset code; its 👍 count is its
+ * likes and its comments its reviews; Featured are the posts Ivan labels
+ * `featured` on GitHub. The repository's own workflow publishes them as
+ * `presets.json` (`.github/scripts/presets-feed.cjs`) and main fetches that
+ * one file. No server of FluidEQ's is asked for any of it.
  *
- * Shared by main (which asks the server and reads its answer as a stranger's
- * text), the preload's bridge and the window. Every entry carries its share
- * code, which the window reads with the strict decoder a pasted code goes
- * through (`readPresetShareCode`): nothing in a listing is ever trusted as a
- * preset until that decoder has read it.
+ * Shared by main (which reads the file as a stranger's text), the preload's
+ * bridge and the window. Every entry carries its share code, which the
+ * window reads with the strict decoder a pasted code goes through
+ * (`readPresetShareCode`): nothing in the file is trusted as a preset until
+ * that decoder has read it.
  */
 
 export const COMMUNITY_SORTS = ['top', 'new', 'week'] as const;
 export type TCommunitySort = (typeof COMMUNITY_SORTS)[number];
 
-export const isCommunitySort = (value: unknown): value is TCommunitySort =>
-  typeof value === 'string' &&
-  (COMMUNITY_SORTS as readonly string[]).includes(value);
+/** The label that makes a Presets post one of Ivan's picks. */
+export const FEATURED_LABEL = 'featured';
 
-/** Presets asked for at a time: one screen of tiles and a little more. */
+/** Presets drawn at a time: one screen of tiles and a little more. */
 export const COMMUNITY_PAGE = 30;
-/** The most the server answers in one page (`community_shared_presets`). */
-export const COMMUNITY_PAGE_MAX = 60;
-/** The deepest page the server serves. */
-export const COMMUNITY_OFFSET_MAX = 10000;
-/** The longest name filter the server reads. */
-export const COMMUNITY_QUERY_MAX = 40;
-/** The most picks a Featured answer may hold before it reads as no answer. */
-const FEATURED_MAX = 200;
-/** The longest a name or a display name may be (`shared_presets`, `profiles`). */
-const NAME_MAX = 40;
-/** The shape of a share code, as the server and `presetLinks` check it. */
-const SHARE_CODE = /^FQP1\.[A-Za-z0-9_-]{8,4000}$/;
-/** More likes than any account count could give is no answer. */
-const LIKES_MAX = 100_000_000;
 
-/** One shared preset as a listing names it: its code still unread. */
-export interface IPeoplePresetRecord {
-  /** The short link's id. */
-  id: string;
-  name: string;
-  code: string;
-  /** The author's display name; null when they have none. */
-  author: string | null;
-  /** When it was listed, or shared for a pick never listed: ISO text. */
+/** More posts than the file could sensibly hold is no file of ours. */
+const PRESETS_MAX = 5000;
+/** The newest comments an entry carries (`presets-feed.cjs`). */
+const LATEST_MAX = 3;
+/** The longest a comment's words may be: the workflow cuts at 280. */
+const TEXT_MAX = 300;
+/** The longest a post's title may be: the workflow cuts at 120. */
+const TITLE_MAX = 120;
+/** Labels read per post, as the workflow asks for them. */
+const LABELS_MAX = 10;
+/** More votes than GitHub has accounts is no answer. */
+const COUNT_MAX = 100_000_000;
+/** A preset code as the app writes it, in any format a newer app may. */
+const SHARE_CODE = /^FQP\d{1,3}\.[A-Za-z0-9_-]{8,4000}$/;
+/** A GitHub login, a bot's included; `ghost` is a deleted account. */
+const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})(?:\[bot\])?$/;
+/** Only a discussion on GitHub itself: the post Like and Review open. */
+const POST_URL =
+  /^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+\/discussions\/\d+$/;
+/** A week, for This week. */
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** One of the newest comments under a post: a review, in the notes. */
+export interface IForumPresetComment {
+  author: string;
   at: string;
-  /** Ratings of four or five stars. */
-  likes: number;
-  /** One of the admin's picks. */
+  text: string;
+}
+
+/** One community preset as the file names it: its code still unread. */
+export interface IForumPresetRecord {
+  /** The discussion's number on GitHub. */
+  post: number;
+  title: string;
+  url: string;
+  /** The sharer's GitHub login. */
+  author: string;
+  /** When it was posted: ISO text. */
+  at: string;
+  /** Its 👍: the vote the Forum casts and GitHub's own pages count. */
+  votes: number;
+  /** Its comments. */
+  replies: number;
+  /** Labelled `featured`: one of Ivan's picks. */
   featured: boolean;
+  code: string;
+  latest: IForumPresetComment[];
 }
 
-export interface ICommunityPage {
-  /** How many presets the sort and filter hold in all. */
-  total: number;
-  presets: IPeoplePresetRecord[];
-}
-
-/** Why a listing came back empty-handed. `unavailable`: 0135 not deployed. */
-export type TPeopleProblem = 'offline' | 'unavailable';
-
-export type TFeaturedFetch =
-  | { ok: true; presets: IPeoplePresetRecord[] }
-  | { ok: false; problem: TPeopleProblem };
-
-export type TCommunityFetch =
-  { ok: true; page: ICommunityPage } | { ok: false; problem: TPeopleProblem };
-
-/** What a Community page is asked for with. */
-export interface ICommunityQuery {
-  sort: TCommunitySort;
-  /** A name filter, or '' for none. */
-  query: string;
-  offset: number;
-}
-
-/** The author's own view of a preset they shared. */
-export interface IPresetListing {
-  /** In Community now: listed, and nothing has hidden it. */
-  listed: boolean;
-  featured: boolean;
-  /** Not taken down or hidden by reports. */
-  visible: boolean;
-}
-
-export type TPresetListingFetch =
-  | { ok: true; listing: IPresetListing | null }
-  | { ok: false; problem: TPeopleProblem | 'signed-out' };
-
-export type TPresetListAct =
-  | { ok: true; listed: boolean }
-  | { ok: false; reason: TPresetRatingRefusal | 'unavailable' };
+export type TPresetFeedFetch =
+  | { ok: true; presets: IForumPresetRecord[] }
+  | { ok: false; problem: 'offline' };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const isCount = (value: unknown, max: number): value is number =>
+const isCount = (value: unknown): value is number =>
   typeof value === 'number' &&
   Number.isInteger(value) &&
   value >= 0 &&
-  value <= max;
+  value <= COUNT_MAX;
 
-/** A name or display name as the window may show it, or undefined. */
-const cleanName = (value: unknown): string | undefined => {
+const isTime = (value: unknown): value is string =>
+  typeof value === 'string' &&
+  value.length <= 40 &&
+  !Number.isNaN(Date.parse(value));
+
+/** A stranger's line of text, on one line, cut to `max` characters. */
+const cleanText = (value: unknown, max: number): string | undefined => {
   if (typeof value !== 'string') {
     return undefined;
   }
   const clean = withoutInvisible(value);
-  return clean !== '' && Array.from(clean).length <= NAME_MAX
-    ? clean
-    : undefined;
+  return Array.from(clean).length <= max ? clean : undefined;
 };
 
-/**
- * One entry of a listing, if every field is what the server may send. The
- * author is optional (a profile with no name); anything else wrong drops the
- * whole answer, never a part of it, so a server answering garbage shows
- * nothing rather than half of a list.
- */
-export const readPeoplePreset = (
-  value: unknown,
-): IPeoplePresetRecord | undefined => {
+const readComment = (value: unknown): IForumPresetComment | undefined => {
   if (!isRecord(value)) {
     return undefined;
   }
-  const { id, code, at, likes } = value;
-  const name = cleanName(value.name);
+  const text = cleanText(value.text, TEXT_MAX);
   if (
-    !isSharedPresetId(id) ||
-    name === undefined ||
+    typeof value.author !== 'string' ||
+    !LOGIN.test(value.author) ||
+    !isTime(value.at) ||
+    text === undefined ||
+    text === ''
+  ) {
+    return undefined;
+  }
+  return { author: value.author, at: value.at, text };
+};
+
+/**
+ * One entry of the file, if every field is what the workflow writes, or
+ * undefined. A wrong entry is left out alone: a post is a stranger's, and
+ * one odd post must not empty Community for everybody.
+ */
+export const readForumPreset = (
+  value: unknown,
+): IForumPresetRecord | undefined => {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  const { post, url, author, code, labels, latest } = value;
+  const title = cleanText(value.title, TITLE_MAX);
+  if (
+    typeof post !== 'number' ||
+    !Number.isInteger(post) ||
+    post <= 0 ||
+    post > 1_000_000_000 ||
+    title === undefined ||
+    typeof url !== 'string' ||
+    !POST_URL.test(url) ||
+    !url.endsWith(`/discussions/${post}`) ||
+    typeof author !== 'string' ||
+    !LOGIN.test(author) ||
+    !isTime(value.at) ||
+    !isCount(value.votes) ||
+    !isCount(value.replies) ||
     typeof code !== 'string' ||
     !SHARE_CODE.test(code) ||
-    typeof at !== 'string' ||
-    Number.isNaN(Date.parse(at)) ||
-    !isCount(likes, LIKES_MAX) ||
-    typeof value.featured !== 'boolean'
+    !Array.isArray(labels) ||
+    labels.length > LABELS_MAX ||
+    !Array.isArray(latest) ||
+    latest.length > LATEST_MAX
   ) {
     return undefined;
   }
+  const comments = latest.map(readComment);
   return {
-    id,
-    name,
+    post,
+    title,
+    url,
+    author,
+    at: value.at,
+    votes: value.votes,
+    replies: value.replies,
+    featured: labels.some(
+      (label) =>
+        typeof label === 'string' &&
+        label.trim().toLowerCase() === FEATURED_LABEL,
+    ),
     code,
-    author: cleanName(value.author) ?? null,
-    at,
-    likes,
-    featured: value.featured,
+    latest: comments.filter(
+      (comment): comment is IForumPresetComment => !!comment,
+    ),
   };
 };
 
-const readAll = (
-  values: unknown,
-  max: number,
-): IPeoplePresetRecord[] | undefined => {
-  if (!Array.isArray(values) || values.length > max) {
-    return undefined;
-  }
-  const presets = values.map(readPeoplePreset);
-  return presets.every((preset) => preset !== undefined)
-    ? presets.filter((preset): preset is IPeoplePresetRecord => !!preset)
-    : undefined;
-};
-
-/** `featured_shared_presets`' answer, or undefined. */
-export const readFeaturedPresets = (
+/**
+ * `presets.json` read whole: its entries, each read alone, a post named
+ * twice kept once. Undefined for a file that is not this file at all, which
+ * main reports as offline.
+ */
+export const readPresetFeed = (
   value: unknown,
-): IPeoplePresetRecord[] | undefined => readAll(value, FEATURED_MAX);
-
-/** `community_shared_presets`' answer, or undefined. */
-export const readCommunityPage = (
-  value: unknown,
-): ICommunityPage | undefined => {
-  if (!isRecord(value) || !isCount(value.total, Number.MAX_SAFE_INTEGER)) {
-    return undefined;
-  }
-  const presets = readAll(value.presets, COMMUNITY_PAGE_MAX);
-  return presets && presets.length <= value.total
-    ? { total: value.total, presets }
-    : undefined;
-};
-
-/** `shared_preset_listing`'s answer: null for a preset not the caller's. */
-export const readPresetListing = (
-  value: unknown,
-): IPresetListing | null | undefined => {
-  if (value === null) {
-    return null;
-  }
+): IForumPresetRecord[] | undefined => {
   if (
     !isRecord(value) ||
-    typeof value.listed !== 'boolean' ||
-    typeof value.featured !== 'boolean' ||
-    typeof value.visible !== 'boolean'
+    !Array.isArray(value.presets) ||
+    value.presets.length > PRESETS_MAX
   ) {
     return undefined;
   }
-  return {
-    listed: value.listed,
-    featured: value.featured,
-    visible: value.visible,
-  };
+  const seen = new Set<number>();
+  return value.presets
+    .map(readForumPreset)
+    .filter((preset): preset is IForumPresetRecord => {
+      if (!preset || seen.has(preset.post)) {
+        return false;
+      }
+      seen.add(preset.post);
+      return true;
+    });
 };
 
-/** A Community query as main will send it: every part clamped. */
-export const cleanCommunityQuery = (
-  sort: unknown,
-  query: unknown,
-  offset: unknown,
-): ICommunityQuery | undefined => {
-  if (!isCommunitySort(sort)) {
-    return undefined;
+/** What the orders read of a preset. */
+interface ISortable {
+  votes: number;
+  at: string;
+}
+
+const newestFirst = (a: ISortable, b: ISortable) =>
+  Date.parse(b.at) - Date.parse(a.at);
+
+const mostVoted = (a: ISortable, b: ISortable) =>
+  b.votes - a.votes || newestFirst(a, b);
+
+/**
+ * Community in one of its orders: Top is the most 👍 first, New the newest
+ * first, This week the posts of the last seven days, most 👍 first. A tie
+ * goes to the newer post. Never changes `presets`.
+ */
+export const sortCommunity = <T extends ISortable>(
+  presets: readonly T[],
+  sort: TCommunitySort,
+  now: number,
+): T[] => {
+  if (sort === 'new') {
+    return [...presets].sort(newestFirst);
   }
-  const text =
-    typeof query === 'string'
-      ? Array.from(withoutInvisible(query).trim())
-          .slice(0, COMMUNITY_QUERY_MAX)
-          .join('')
-      : '';
-  const from =
-    typeof offset === 'number' && Number.isInteger(offset) && offset > 0
-      ? Math.min(offset, COMMUNITY_OFFSET_MAX)
-      : 0;
-  return { sort, query: text, offset: from };
+  const held =
+    sort === 'week'
+      ? presets.filter((preset) => now - Date.parse(preset.at) <= WEEK_MS)
+      : [...presets];
+  return held.sort(mostVoted);
 };
 
-/** The calls the window makes of main (`main/ipc/presetCommunity.ts`). */
-export const FEATURED_SHARED_PRESETS = 'featured-shared-presets';
-export const COMMUNITY_SHARED_PRESETS = 'community-shared-presets';
-export const SHARED_PRESET_LISTING = 'shared-preset-listing';
-export const LIST_SHARED_PRESET = 'list-shared-preset';
+/**
+ * A search of the presets the window holds: every word typed found in the
+ * preset's name, its post's title or its sharer, without case.
+ */
+export const matchesPeopleSearch = (
+  preset: { name: string; title: string; author: string },
+  query: string,
+): boolean => {
+  const words = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const haystack =
+    `${preset.name} ${preset.title} ${preset.author}`.toLocaleLowerCase();
+  return words.every((word) => haystack.includes(word));
+};
+
+/** The call the window makes of main (`main/ipc/forum.ts`). */
+export const FORUM_PRESET_FEED = 'forum-preset-feed';

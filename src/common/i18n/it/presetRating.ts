@@ -6,52 +6,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 /** Valutazioni, recensioni e segnalazioni dei preset condivisi. Vedi `en/presetRating.ts`. */
 export default {
-  'presetRating.title': 'Valutazioni',
-  'presetRating.count': '{count} valutazioni',
-  'presetRating.count.one': '1 valutazione',
-  'presetRating.new': 'Nuovo',
-  'presetRating.outOfFive': '{value} su 5 stelle',
-  'presetRating.spreadRow': '{stars} stelle: {count}',
-  'presetRating.notRated': 'Non ancora valutato',
-  'presetRating.none': 'Ancora nessuna valutazione',
-  'presetRating.noneHint': 'Valutalo dopo averlo ascoltato.',
-  'presetRating.ownHint':
-    'Hai condiviso questo preset. Chi lo aggiunge dal tuo link lo valuta qui.',
-  'presetRating.yours': 'La tua valutazione',
-  'presetRating.rate': 'Valuta',
-  'presetRating.change': 'Cambia',
-  'presetRating.hidden': 'La tua recensione è nascosta mentre viene esaminata.',
-  'presetRating.you': 'Tu',
-  'presetRating.member': 'Un membro di FluidEQ',
-  'presetRating.report': 'Segnala',
-  'presetRating.reported': 'Segnalata',
   'presetRating.reportPreset': 'Segnala il preset',
   'presetRating.reportedPreset': 'Hai segnalato questo preset',
-  'presetRating.allReviews': 'Tutte le {count} recensioni',
-  'presetRating.fewerReviews': 'Meno recensioni',
-  'presetRating.gone':
-    'Questo preset non è più condiviso, quindi non si può valutare.',
-  'presetRating.offline': 'Le valutazioni non si sono caricate.',
-  'presetRating.retry': 'Riprova',
 
-  'presetRating.rateTitle': 'Valuta {name}',
-  'presetRating.rateLead':
-    'Le tue stelle e parole compaiono accanto al nome del tuo account, qui e sulla pagina del preset.',
-  'presetRating.star.1': 'Scarso',
-  'presetRating.star.2': 'Discreto',
-  'presetRating.star.3': 'Buono',
-  'presetRating.star.4': 'Molto buono',
-  'presetRating.star.5': 'Eccellente',
-  'presetRating.pickStars': 'Scegli le stelle',
-  'presetRating.words': 'Qualche parola (facoltativo)',
-  'presetRating.wordsPlaceholder': 'Cosa fa bene, e con cosa?',
-  'presetRating.noLinks': 'Niente link',
-  'presetRating.wordsCount': '{count} / {max}',
-  'presetRating.post': 'Pubblica valutazione',
-  'presetRating.update': 'Aggiorna valutazione',
-  'presetRating.remove': 'Rimuovi la mia valutazione',
   'presetRating.cancel': 'Annulla',
-  'presetRating.changeLater': 'Potrai cambiarla dopo dallo stesso punto.',
 
   'presetRating.error.suspended':
     'Questo account non può valutare né segnalare ora.',

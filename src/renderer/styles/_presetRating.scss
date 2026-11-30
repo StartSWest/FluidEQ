@@ -6,73 +6,22 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 @use 'color' as *;
 @use 'constant' as *;
-@use 'dialog' as dialog;
-@use 'motion' as *;
 @use 'theme' as *;
 @use 'mainContentTokens' as *;
-@use 'libraryTokens' as *;
 
-// *** Ratings and reviews of shared presets (2026-11-29) ********************
+// *** A preset's post on the forum, and reports (2026-11-30) ***************
 //
-// The panel in a preset's notes, the glance under a link's preset, and the
-// Rate and Report dialogs (mockup claude.ai/artifact/4f6BbqVrNv8ZeC2BByL99F).
-// The stars are the favourite star's glyph in its gold (`$ink-star`), filled;
-// everything else is the notes' own type and the panes' hairlines. Flat:
-// surfaces parted by light, no shadows.
-
-$star-off: color-mix(in srgb, $text-faint 32%, transparent);
-
-// --- Five stars, lit to a rating: the dim row, and the lit row over it cut
-// to the rating's share of the width (`--preset-stars-lit`).
-.preset-stars {
-  --preset-stars-size: 13px;
-
-  position: relative;
-  display: inline-flex;
-  flex: none;
-  // In a grid cell the row would stretch, and the lit row is a share of it.
-  justify-self: start;
-  width: max-content;
-  vertical-align: middle;
-  line-height: 0;
-
-  &.is-small {
-    --preset-stars-size: 11px;
-  }
-
-  &.is-mine {
-    --preset-stars-size: 15px;
-  }
-}
-
-.preset-stars__row {
-  display: inline-flex;
-  gap: 1px;
-  color: $star-off;
-
-  &.is-lit {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: var(--preset-stars-lit, 0%);
-    overflow: hidden;
-    color: $ink-star;
-    white-space: nowrap;
-  }
-}
-
-.preset-stars__star.menu-icon,
-.preset-stars__star {
-  width: var(--preset-stars-size);
-  height: var(--preset-stars-size);
-  flex: none;
-  fill: currentcolor;
-  stroke-width: 1;
-}
+// In a preset's notes: its post on the forum's Presets board — its 👍 and
+// comments as two pills, the newest comments as quiet cards, then Like,
+// Review and Report on GitHub — and the Report dialog's rows. Likes and
+// reviews were the 0128 stars and reviews until Ivan moved Community to the
+// forum ("free via github"); the panel keeps that panel's place and type:
+// the notes' own sizes, the panes' hairlines, flat, no shadows.
 
 // --- The panel in a preset's notes.
 // Kept to a readable width: where the notes run under the grid across a
-// narrow window, bars 700px long read as nothing.
-.preset-rating {
+// narrow window, a 700px line of comment reads as nothing.
+.preset-post {
   display: grid;
   gap: 10px;
   min-width: 0;
@@ -81,7 +30,7 @@ $star-off: color-mix(in srgb, $text-faint 32%, transparent);
   border-top: 1px solid $border-subtle;
 }
 
-.preset-rating__eyebrow {
+.preset-post__eyebrow {
   color: $text-faint;
   font-size: $text-eyebrow;
   font-weight: $weight-semibold;
@@ -89,151 +38,55 @@ $star-off: color-mix(in srgb, $text-faint 32%, transparent);
   text-transform: uppercase;
 }
 
-.preset-rating__line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
+.preset-post__line {
   margin: 0;
   color: $text-muted;
   font-size: $text-small;
   line-height: 1.45;
-
-  strong {
-    flex-basis: 100%;
-    color: $text-primary;
-    font-size: $text-body;
-    font-weight: $weight-semibold;
-  }
 }
 
-// The average large beside how many gave each star; the two stack when the
-// pane is too narrow for both.
-.preset-rating__summary {
+// The likes' pill and the comments' beside it; the pair wraps rather than
+// squeeze either.
+.preset-post__counts {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 14px;
   align-items: center;
+  gap: 6px 8px;
   min-width: 0;
-  padding: 12px;
-  border: 1px solid $border-subtle;
-  border-radius: $radius-l;
 
-  // The summary's height, held while it is asked for.
+  // Their height, held while GitHub is asked, so nothing under them moves.
   &.is-loading {
-    display: block;
-    height: 96px;
-    background: color-mix(in srgb, $text-faint 6%, transparent);
+    width: 168px;
+    max-width: 100%;
+    height: 24px;
+    border-radius: 999px;
+    background: color-mix(in srgb, $text-faint 8%, transparent);
   }
 }
 
-.preset-rating__score {
-  display: grid;
+.preset-post__pill {
+  display: inline-flex;
   flex: none;
-  justify-items: center;
-  gap: 4px;
-  min-width: 64px;
-}
-
-.preset-rating__average {
-  color: $text-primary;
-  font-size: 1.7rem;
-  font-weight: $weight-bold;
-  line-height: 1;
-  letter-spacing: -0.02em;
-}
-
-.preset-rating__fresh {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  margin: 0;
-  color: $text-faint;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, $text-faint 10%, transparent);
+  color: $text-muted;
   font-size: $text-small;
-}
-
-.preset-rating__new {
-  color: $secondary-light;
-  font-size: $text-lead;
-  font-weight: $weight-bold;
-  @include tracking(0.04em);
-  text-transform: uppercase;
-}
-
-.preset-rating__count {
-  color: $text-faint;
-  font-size: $text-micro;
+  font-weight: $weight-semibold;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.preset-rating__spread {
-  display: grid;
-  flex: 1 1 140px;
-  gap: 3px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    display: grid;
-    grid-template-columns: 10px minmax(0, 1fr) 3ch;
-    gap: 6px;
-    align-items: center;
-    color: $text-faint;
-    font-size: $text-micro;
-
-    > span:last-child {
-      text-align: end;
-    }
-  }
+// The Forum's own glyphs, drawn at the size its buttons draw them.
+.preset-post__glyph {
+  width: 14px;
+  height: 14px;
+  flex: none;
 }
 
-.preset-rating__bar {
-  display: block;
-  height: 5px;
-  overflow: hidden;
-  border-radius: $radius-pill;
-  background: $star-off;
-
-  span {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: $ink-star;
-  }
-}
-
-// The listener's own: a dashed edge in the accent, the one invitation here.
-.preset-rating__mine {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-  padding: 8px 10px;
-  border: 1px dashed color-mix(in srgb, $secondary-default 45%, transparent);
-  border-radius: $radius-l;
-
-  .button {
-    margin-inline-start: auto;
-  }
-}
-
-// On its own line in every language: in German the button wrapped alone
-// under a label as long as "Deine Bewertung", away from the stars it acts on.
-.preset-rating__mine-label {
-  flex-basis: 100%;
-  color: $text-muted;
-  font-size: $text-small;
-}
-
-.preset-rating__hidden {
-  flex-basis: 100%;
-  color: $ink-caution;
-  font-size: $text-micro;
-}
-
-.preset-rating__reviews {
+.preset-post__comments {
   display: grid;
   gap: 6px;
   margin: 0;
@@ -273,15 +126,45 @@ $star-off: color-mix(in srgb, $text-faint 32%, transparent);
   font-size: $text-micro;
 }
 
-// Report, quiet, pushed to the row's end.
-.button.small.plain.preset-review__report,
-.preset-review__reported {
-  margin-inline-start: auto;
+// Three lines of somebody's comment at most: the rest is on the forum, one
+// press away.
+.preset-review__words {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: $text-muted;
+  font-size: $text-small;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
-.button.small.plain.preset-review__report,
-.button.small.plain.preset-rating__report {
+// Like and Review, quiet; Report on GitHub quieter still, at the row's end.
+.preset-post__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+// A notes press's glyph beside its word. `.button` sizes no glyph of its own
+// and sets no gap, so a MenuIcon in Add to my presets or Show in Community
+// measured 0px wide and drew nothing, and the Forum's thumb sat on its word.
+.preset-post__foot .button,
+.own-preset-notes__actions .button {
+  gap: 6px;
+
+  .menu-icon {
+    width: 14px;
+    height: 14px;
+    flex: none;
+  }
+}
+
+.button.small.plain.preset-post__report {
   min-height: 24px;
+  margin-inline-start: auto;
   padding: 2px 6px;
   gap: 4px;
   color: $text-faint;
@@ -292,165 +175,21 @@ $star-off: color-mix(in srgb, $text-faint 32%, transparent);
     height: 12px;
     flex: none;
   }
+
+  // Alone under a link's notes, it stands at the start like the rest.
+  &.is-alone {
+    justify-self: start;
+    margin-inline-start: 0;
+  }
 }
 
-.preset-review__reported,
-.preset-rating__reported {
+.preset-post__reported {
   color: $text-faint;
   font-size: $text-micro;
 }
 
-.preset-review__words {
-  margin: 0;
-  color: $text-muted;
-  font-size: $text-small;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
-.preset-rating__foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-
-  .preset-rating__report,
-  .preset-rating__reported {
-    margin-inline-start: auto;
-  }
-}
-
-// --- Under a link's preset: one line, then two reviews.
-.preset-rating-glance {
-  display: grid;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.preset-rating-glance__line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  color: $text-faint;
-  font-size: $text-small;
-
-  strong {
-    color: $text-primary;
-    font-size: $text-body;
-    font-weight: $weight-semibold;
-  }
-}
-
-// --- Rate: five stars to press, a word for the one pointed at, the words.
-// The width of a scene's report, so the stars, the words and their count
-// keep one line each beside the frame's title column.
-.dialog-frame.preset-rate-dialog {
-  @include dialog.size(640px, 600px);
-}
-
-.preset-rate-dialog__pick {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-}
-
-.preset-rate-dialog__stars {
-  display: inline-flex;
-  gap: 4px;
-}
-
-.preset-rate-dialog__star {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: $radius-m;
-  color: $star-off;
-  cursor: pointer;
-  transition: $transition-control;
-
-  // Out of sight but still what focus, the arrows and a screen reader land
-  // on; the star shows the state.
-  input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: 0;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .menu-icon {
-    width: 30px;
-    height: 30px;
-    fill: currentcolor;
-    stroke-width: 1;
-  }
-
-  &.is-lit {
-    color: $ink-star;
-  }
-
-  &:has(input:focus-visible) {
-    @include focus-ring;
-  }
-
-  &:has(input:disabled) {
-    cursor: default;
-  }
-}
-
-.preset-rate-dialog__word {
-  color: $secondary-light;
-  font-size: $text-body;
-  font-weight: $weight-semibold;
-}
-
-.preset-rate-dialog__words {
-  display: grid;
-  gap: 6px;
-}
-
-.preset-rate-dialog__text {
-  width: 100%;
-  min-height: 84px;
-  margin: 0;
-  padding: 9px 11px;
-  resize: vertical;
-  color: $text-primary;
-  border: 1px solid $border-subtle;
-  border-radius: $radius-m;
-  background: $surface-field;
-  font: inherit;
-  font-size: $text-body;
-  line-height: 1.45;
-
-  &:focus-visible {
-    @include focus-ring;
-  }
-}
-
-.preset-rate-dialog__count {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  color: $text-faint;
-  font-size: $text-micro;
-
-  > span:last-child {
-    flex: none;
-    white-space: nowrap;
-  }
-
-  .is-over {
-    color: $ink-caution;
-  }
-}
-
+// --- Report: the line under the reasons, and each reason with the line
+// that says what it covers.
 .preset-rate-dialog__note {
   min-width: 0;
   max-width: 34ch;
@@ -459,7 +198,6 @@ $star-off: color-mix(in srgb, $text-faint 32%, transparent);
   line-height: 1.4;
 }
 
-// --- Report: each reason with the line that says what it covers.
 .preset-report-dialog__words {
   display: grid;
   gap: 2px;

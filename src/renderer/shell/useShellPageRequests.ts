@@ -11,8 +11,13 @@ import {
   OPEN_PRESET_EDIT_PAGE_EVENT,
   presetEditPageOf,
 } from '../eq/ownPresets/presetEditPages';
-import { startComposeIn } from '../forum/forumStore';
-import { OPEN_FORUM_COMPOSE_EVENT, PRESETS_BOARD } from '../forum/presetTopic';
+import { openTopic, startComposeIn } from '../forum/forumStore';
+import {
+  OPEN_FORUM_COMPOSE_EVENT,
+  OPEN_FORUM_TOPIC_EVENT,
+  PRESETS_BOARD,
+  forumTopicOf,
+} from '../forum/presetTopic';
 import { OPEN_GAMING_LAB_EVENT } from '../games/gamingLabEvents';
 import type { TPlayerPage } from '../player/PlayerTitleStrip';
 import { setWindowMode } from '../player/windowModeStore';
@@ -120,6 +125,20 @@ const useShellPageRequests = ({
     };
     window.addEventListener(OPEN_FORUM_COMPOSE_EVENT, open);
     return () => window.removeEventListener(OPEN_FORUM_COMPOSE_EVENT, open);
+  }, [showTab]);
+
+  // Asked by a community preset: the Forum, on its post — its Review, and
+  // its Like where GitHub cannot be asked from the notes (`ForumPostPanel`).
+  useEffect(() => {
+    const open = (event: Event) => {
+      const number = forumTopicOf(event);
+      if (number !== undefined) {
+        openTopic(number);
+        showTab('forum');
+      }
+    };
+    window.addEventListener(OPEN_FORUM_TOPIC_EVENT, open);
+    return () => window.removeEventListener(OPEN_FORUM_TOPIC_EVENT, open);
   }, [showTab]);
 
   // The amp's own page buttons: its menu's pages, the song's source, the

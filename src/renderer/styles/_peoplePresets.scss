@@ -159,29 +159,17 @@ $people-ink: var(--ink-preset);
   padding-top: 4px;
 }
 
-// --- The notes: the eyebrow over the name, the likes beside what the trial
-// says, and Report on its own line under the presses, quiet.
+// --- The notes: the eyebrow over the name, and what the trial says under
+// the chips. The post's likes and comments are `.preset-post`'s.
 .people-notes__about {
   gap: 3px;
 }
 
-.people-notes__likes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 10px;
-}
-
 .people-notes__note {
-  min-width: 0;
-  flex: 1 1 160px;
+  margin: 0;
   color: $text-muted;
   font-size: $text-small;
   line-height: 1.45;
-}
-
-.people-notes__report {
-  align-self: flex-start;
 }
 
 // --- One of the listener's presets in Community, in its notes.

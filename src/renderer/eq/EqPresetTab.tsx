@@ -318,9 +318,6 @@ const EqPresetTab = () => {
           {(!peopleGroup || people.listOf(peopleGroup).state === 'ready') && (
             <span>{t('eq.preset.count', { count: shownCount })}</span>
           )}
-          {query && people.isSearching && (
-            <span role="status">{t('presetCommunity.searching')}</span>
-          )}
           {peopleGroup === 'community' && (
             <CommunitySort sort={people.sort} onSort={people.setSort} />
           )}
@@ -393,7 +390,7 @@ const EqPresetTab = () => {
                 group={peopleGroup}
                 list={people.listOf(peopleGroup)}
                 sort={people.sort}
-                onRetry={() => people.retry(peopleGroup)}
+                onRetry={people.retry}
                 onMore={people.more}
               >
                 {people.listOf(peopleGroup).presets.map(people.tile)}
@@ -474,7 +471,6 @@ const EqPresetTab = () => {
           onClose={() => setExporting(undefined)}
         />
       )}
-      {people.dialogs}
       {isImporting && (
         <SharedPresetImportDialog
           mode="paste"

@@ -6,52 +6,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 /** Avaliações, comentários e denúncias de presets compartilhados. Veja `en/presetRating.ts`. */
 export default {
-  'presetRating.title': 'Avaliações',
-  'presetRating.count': '{count} avaliações',
-  'presetRating.count.one': '1 avaliação',
-  'presetRating.new': 'Novo',
-  'presetRating.outOfFive': '{value} de 5 estrelas',
-  'presetRating.spreadRow': '{stars} estrelas: {count}',
-  'presetRating.notRated': 'Ainda sem avaliação',
-  'presetRating.none': 'Nenhuma avaliação ainda',
-  'presetRating.noneHint': 'Avalie depois de ouvir.',
-  'presetRating.ownHint':
-    'Você compartilhou este preset. Quem o adiciona pelo seu link avalia aqui.',
-  'presetRating.yours': 'Sua avaliação',
-  'presetRating.rate': 'Avaliar',
-  'presetRating.change': 'Alterar',
-  'presetRating.hidden': 'Seu comentário fica oculto enquanto é analisado.',
-  'presetRating.you': 'Você',
-  'presetRating.member': 'Um membro do FluidEQ',
-  'presetRating.report': 'Denunciar',
-  'presetRating.reported': 'Denunciado',
   'presetRating.reportPreset': 'Denunciar preset',
   'presetRating.reportedPreset': 'Você denunciou este preset',
-  'presetRating.allReviews': 'Todos os {count} comentários',
-  'presetRating.fewerReviews': 'Menos comentários',
-  'presetRating.gone':
-    'Este preset não é mais compartilhado, então não pode ser avaliado.',
-  'presetRating.offline': 'As avaliações não carregaram.',
-  'presetRating.retry': 'Tentar de novo',
 
-  'presetRating.rateTitle': 'Avaliar {name}',
-  'presetRating.rateLead':
-    'Suas estrelas e palavras aparecem ao lado do nome da sua conta, aqui e na página do preset.',
-  'presetRating.star.1': 'Ruim',
-  'presetRating.star.2': 'Razoável',
-  'presetRating.star.3': 'Bom',
-  'presetRating.star.4': 'Muito bom',
-  'presetRating.star.5': 'Excelente',
-  'presetRating.pickStars': 'Escolha as estrelas',
-  'presetRating.words': 'Algumas palavras (opcional)',
-  'presetRating.wordsPlaceholder': 'O que ele faz bem, e com o quê?',
-  'presetRating.noLinks': 'Sem links',
-  'presetRating.wordsCount': '{count} / {max}',
-  'presetRating.post': 'Publicar avaliação',
-  'presetRating.update': 'Atualizar avaliação',
-  'presetRating.remove': 'Remover minha avaliação',
   'presetRating.cancel': 'Cancelar',
-  'presetRating.changeLater': 'Você pode alterá-la depois no mesmo lugar.',
 
   'presetRating.error.suspended':
     'Esta conta não pode avaliar nem denunciar agora.',

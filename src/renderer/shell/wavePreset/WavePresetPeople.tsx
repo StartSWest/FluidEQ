@@ -47,9 +47,7 @@ const WavePresetPeople = ({ browse }: { browse: TPresetBrowse }) => {
                   name={preset.name}
                   shownName={markedText(preset.name, terms)}
                   hint={
-                    preset.featured
-                      ? t('presetCommunity.pick')
-                      : (preset.author ?? t('presetCommunity.member'))
+                    preset.featured ? t('presetCommunity.pick') : preset.author
                   }
                   checked={preset.id === browse.activeId}
                   disabled={browse.isDisabled}

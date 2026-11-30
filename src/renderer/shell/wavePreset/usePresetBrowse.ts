@@ -34,9 +34,10 @@ import {
 import useFavouriteEdits from './useFavouriteEdits';
 import openEqPresetTab from '../../eq/openEqPresetTab';
 import {
-  ensureCommunity,
-  ensureFeatured,
+  ensurePeople,
+  featuredOf,
   isPeopleId,
+  topPeople,
   usePeoplePresets,
   type IPeoplePreset,
 } from '../../eq/people/peoplePresets';
@@ -100,8 +101,7 @@ const usePresetBrowse = (
   // life (`peoplePresets.ts`).
   useEffect(() => {
     if (isOpen) {
-      ensureFeatured().catch(() => undefined);
-      ensureCommunity('top').catch(() => undefined);
+      ensurePeople().catch(() => undefined);
     }
   }, [isOpen]);
 
@@ -170,18 +170,19 @@ const usePresetBrowse = (
   // Featured and Community under the favourites, as the Preset tab's rail
   // has them; a search finds them by name, after the presets the app holds.
   const typed = query.trim().toLocaleLowerCase();
-  const featuredIds = new Set(people.featured.presets.map(({ id }) => id));
+  const picks = featuredOf(topPeople(people.presets));
+  const featuredIds = new Set(picks.map(({ id }) => id));
   const byName = (preset: IPeoplePreset) =>
     typed === '' || preset.name.toLocaleLowerCase().includes(typed);
   const peopleSections: IPeopleSection[] = (
     [
       {
         group: 'featured',
-        presets: people.featured.presets.filter(byName).slice(0, PEOPLE_ROWS),
+        presets: picks.filter(byName).slice(0, PEOPLE_ROWS),
       },
       {
         group: 'community',
-        presets: people.community.top.presets
+        presets: topPeople(people.presets)
           .filter((preset) => !featuredIds.has(preset.id) && byName(preset))
           .slice(0, PEOPLE_ROWS),
       },

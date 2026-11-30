@@ -18,6 +18,7 @@ import { dspVoicingPresetId } from '../../common/dsp/presetVoicing';
 import type { IVoicingSettings } from '../../common/constants';
 import type { Translate } from '../../common/i18n';
 import type { TranslationKey } from '../../common/i18n/en';
+import type { IPresetForumPost } from '../../common/userPresetsFile';
 import {
   DSP_PRESETS_CHANGED,
   readFavouriteDspPresets,
@@ -96,8 +97,10 @@ export interface IDspCatalogEntry {
   /** The tone it plays in the main EQ, if any: see `presetCurve.ts`. */
   curve?: IEqSettings;
   group: string;
-  /** One of the listener's: the short link its stars are read by. */
+  /** One of the listener's: the short link it came by or went out under. */
   sharedId?: string;
+  /** One of the listener's: its post in Community (`communityListing.ts`). */
+  forumPost?: IPresetForumPost;
 }
 
 const catalogOf = (

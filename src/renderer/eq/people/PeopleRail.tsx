@@ -7,8 +7,7 @@ import {
 } from '../../../common/presetShare/presetCommunity';
 import type { TranslationKey } from '../../../common/i18n/en';
 import { useTranslation } from '../../utils/I18nContext';
-import type { IPeopleList } from './peoplePresets';
-import type { TPeopleGroup } from './usePeopleTab';
+import type { IPeopleList, TPeopleGroup } from './usePeopleTab';
 
 const GROUP_LABEL: Record<TPeopleGroup, TranslationKey> = {
   featured: 'presetCommunity.featured',
@@ -132,7 +131,7 @@ interface IPeopleListBodyProps {
 
 /**
  * What a people group's grid holds while its list is on its way, failed, or
- * empty; and its tiles, with More under them while the server holds more.
+ * empty; and its tiles, with More under them while the order holds more.
  */
 export const PeopleListBody = ({
   group,
@@ -169,18 +168,14 @@ export const PeopleListBody = ({
       </p>
     );
   }
-  const hasMore = group === 'community' && list.fetched < list.total;
   return (
     <>
       {children}
-      {hasMore && (
+      {list.hasMore && (
         <div className="people-list__more">
           <button
             type="button"
-            className={`button small subtle${
-              list.isLoadingMore ? ' is-running' : ''
-            }`}
-            disabled={list.isLoadingMore}
+            className="button small subtle"
             onClick={onMore}
           >
             {t('presetCommunity.more')}

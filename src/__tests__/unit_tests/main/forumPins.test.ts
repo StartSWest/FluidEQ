@@ -30,6 +30,7 @@ const CONFIG = {
   name: 'FluidEQ',
   feedUrl: 'https://example.test/feed.json',
   issuesUrl: 'https://example.test/issues.json',
+  presetsUrl: 'https://example.test/presets.json',
   clientId: 'Iv23liEXAMPLE000000',
   tokenUrl: 'https://example.test/functions/v1/github-token',
 };

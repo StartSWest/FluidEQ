@@ -3,83 +3,67 @@
 import { useSyncExternalStore } from 'react';
 import type { IDspSettings, IEqSettings } from '../../../common/dsp/chain';
 import {
-  type IPeoplePresetRecord,
-  type TCommunitySort,
-  type TPeopleProblem,
+  sortCommunity,
+  type IForumPresetComment,
+  type IForumPresetRecord,
 } from '../../../common/presetShare/presetCommunity';
 import { readPresetShareCode } from '../../../common/presetShare/presetShareCode';
 
 /**
- * Featured and Community as the window holds them for its life: fetched the
- * first time the Preset tab or the preset picker asks, and kept. Each list
- * is one request and then none, because every request is downloaded by
- * every listener who opens the tab — the server's quota is what this spends.
+ * Featured and Community as the window holds them for its life: the forum's
+ * Presets posts that carry a code (`presets.json`, published by the
+ * repository's own workflow), fetched the first time the Preset tab or a
+ * preset picker asks, and kept. One file, one request a window's life,
+ * cached by ETag in main; the orders, the search and the paging are all done
+ * here, on what the file held. Nothing of FluidEQ's server is asked.
  *
  * Every entry's code is read with the strict decoder a pasted code goes
  * through (`readPresetShareCode`) before it becomes a tile: an entry whose
  * code does not read is left out, and its name is the code's own, never the
- * server's.
+ * post's title.
  */
 
 /** The prefix a people preset's id wears among the tab's and picker's ids. */
 export const PEOPLE_ID_PREFIX = 'people:';
 
-export const peopleId = (sharedId: string): string =>
-  `${PEOPLE_ID_PREFIX}${sharedId}`;
+export const peopleId = (post: number): string => `${PEOPLE_ID_PREFIX}${post}`;
 
 export const isPeopleId = (id: string | undefined): id is string =>
   id?.startsWith(PEOPLE_ID_PREFIX) === true;
 
-/** A shared preset read and ready to draw, try and add. */
+/** A community preset read and ready to draw, try and add. */
 export interface IPeoplePreset {
-  /** `people:<sharedId>`, unique beside the catalogue's ids. */
+  /** `people:<post>`, unique beside the catalogue's ids. */
   id: string;
-  sharedId: string;
+  /** Its discussion's number on GitHub. */
+  post: number;
+  url: string;
   name: string;
-  author: string | null;
+  /** The post's title, which a search also reads. */
+  title: string;
+  /** The sharer's GitHub login. */
+  author: string;
   at: string;
-  likes: number;
+  /** Its 👍 on the forum: its likes. */
+  votes: number;
+  /** Its comments: its reviews. */
+  replies: number;
+  latest: readonly IForumPresetComment[];
   featured: boolean;
   settings: IDspSettings;
   curve?: IEqSettings;
 }
 
-export type TPeopleState = 'idle' | 'loading' | 'ready' | TPeopleProblem;
-
-export interface IPeopleList {
-  state: TPeopleState;
-  presets: readonly IPeoplePreset[];
-  /** How many the server holds for this list (Community's count). */
-  total: number;
-  /**
-   * How many the server has sent: the next page's offset. More than
-   * `presets` holds when an entry's code did not read.
-   */
-  fetched: number;
-  /** A further page is on its way. */
-  isLoadingMore: boolean;
-}
+/** `offline`: the file could not be had, and nothing is held from before. */
+export type TPeopleState = 'idle' | 'loading' | 'ready' | 'offline';
 
 export interface IPeopleSnapshot {
-  featured: IPeopleList;
-  community: Readonly<Record<TCommunitySort, IPeopleList>>;
-  /** The search the tab's box last asked the server for. */
-  search: IPeopleList & { query: string };
+  state: TPeopleState;
+  /** Every community preset that read, newest post first. */
+  presets: readonly IPeoplePreset[];
 }
 
-const EMPTY: IPeopleList = {
-  state: 'idle',
-  presets: [],
-  total: 0,
-  fetched: 0,
-  isLoadingMore: false,
-};
-
-let snapshot: IPeopleSnapshot = {
-  featured: EMPTY,
-  community: { top: EMPTY, new: EMPTY, week: EMPTY },
-  search: { ...EMPTY, query: '' },
-};
+let snapshot: IPeopleSnapshot = { state: 'idle', presets: [] };
 const listeners = new Set<() => void>();
 
 const publish = (next: IPeopleSnapshot) => {
@@ -97,17 +81,26 @@ const subscribe = (listener: () => void) => {
 export const usePeoplePresets = (): IPeopleSnapshot =>
   useSyncExternalStore(subscribe, () => snapshot);
 
-/** Every people preset the window holds, for finding one by its id. */
-export const findPeoplePreset = (id: string): IPeoplePreset | undefined => {
-  const { featured, community, search } = snapshot;
-  return [featured, community.top, community.new, community.week, search]
-    .flatMap((list) => list.presets)
-    .find((preset) => preset.id === id);
-};
+/** The picks: Community's posts labelled `featured`. */
+export const featuredOf = (
+  presets: readonly IPeoplePreset[],
+): IPeoplePreset[] => presets.filter((preset) => preset.featured);
+
+/** Every community preset, most liked first: the pickers' short lists. */
+export const topPeople = (presets: readonly IPeoplePreset[]): IPeoplePreset[] =>
+  sortCommunity(presets, 'top', Date.now());
+
+/** One people preset the window holds, by its id. */
+export const findPeoplePreset = (id: string): IPeoplePreset | undefined =>
+  snapshot.presets.find((preset) => preset.id === id);
+
+/** The community preset a post is, when the window holds it. */
+export const findPeoplePost = (post: number): IPeoplePreset | undefined =>
+  snapshot.presets.find((preset) => preset.post === post);
 
 /** The records, each read by the strict decoder; those that do not read go. */
-const readRecords = async (
-  records: readonly IPeoplePresetRecord[],
+export const readPeopleRecords = async (
+  records: readonly IForumPresetRecord[],
 ): Promise<IPeoplePreset[]> => {
   const read = await Promise.all(
     records.map(async (record): Promise<IPeoplePreset | undefined> => {
@@ -116,12 +109,16 @@ const readRecords = async (
         return undefined;
       }
       return {
-        id: peopleId(record.id),
-        sharedId: record.id,
+        id: peopleId(record.post),
+        post: record.post,
+        url: record.url,
         name: code.preset.name,
+        title: record.title,
         author: record.author,
         at: record.at,
-        likes: record.likes,
+        votes: record.votes,
+        replies: record.replies,
+        latest: record.latest,
         featured: record.featured,
         settings: code.preset.settings,
         ...(code.preset.curve ? { curve: code.preset.curve } : {}),
@@ -131,152 +128,79 @@ const readRecords = async (
   return read.filter((preset): preset is IPeoplePreset => !!preset);
 };
 
-const bridge = () => window.electron?.ipcRenderer;
-
-/** The shortest search the server is asked for. */
-const SEARCH_FROM = 2;
-
-/** Featured, asked once; asked again only after it failed. */
-export const ensureFeatured = async (): Promise<void> => {
-  const { state } = snapshot.featured;
-  const ask = bridge()?.fetchFeaturedPresets;
-  if (state === 'loading' || state === 'ready' || state === 'unavailable') {
+/**
+ * The file, asked for once; asked again only after it could not be had.
+ * The tab, the plate's panel and the player's picker all call this, and
+ * share the one request.
+ */
+export const ensurePeople = async (): Promise<void> => {
+  const ask = window.electron?.ipcRenderer?.forumPresetFeed;
+  if (snapshot.state === 'loading' || snapshot.state === 'ready') {
     return;
   }
   if (!ask) {
-    publish({ ...snapshot, featured: { ...EMPTY, state: 'unavailable' } });
+    // No bridge (a test, a harness without one): no presets, and no error.
+    publish({ state: 'ready', presets: [] });
     return;
   }
-  publish({ ...snapshot, featured: { ...EMPTY, state: 'loading' } });
+  publish({ ...snapshot, state: 'loading' });
   const answer = await ask().catch(() => undefined);
   if (!answer?.ok) {
-    publish({
-      ...snapshot,
-      featured: { ...EMPTY, state: answer?.problem ?? 'offline' },
-    });
+    publish({ state: 'offline', presets: [] });
     return;
   }
-  const presets = await readRecords(answer.presets);
-  publish({
-    ...snapshot,
-    featured: {
-      ...EMPTY,
-      state: 'ready',
-      presets,
-      total: presets.length,
-      fetched: answer.presets.length,
-    },
-  });
-};
-
-const setCommunity = (sort: TCommunitySort, list: IPeopleList) =>
-  publish({ ...snapshot, community: { ...snapshot.community, [sort]: list } });
-
-/**
- * One of Community's orders: its first page, asked once; or, with `more`,
- * its next page, added under what is there. Pages already held are never
- * asked again.
- */
-export const ensureCommunity = async (
-  sort: TCommunitySort,
-  more = false,
-): Promise<void> => {
-  const held = snapshot.community[sort];
-  const ask = bridge()?.fetchCommunityPresets;
-  if (held.state === 'unavailable' || held.state === 'loading') {
-    return;
-  }
-  if (more) {
-    if (
-      held.state !== 'ready' ||
-      held.isLoadingMore ||
-      held.fetched >= held.total
-    ) {
-      return;
-    }
-  } else if (held.state === 'ready') {
-    return;
-  }
-  if (!ask) {
-    setCommunity(sort, { ...EMPTY, state: 'unavailable' });
-    return;
-  }
-  setCommunity(
-    sort,
-    more ? { ...held, isLoadingMore: true } : { ...EMPTY, state: 'loading' },
-  );
-  // The server counts the page from what it has sent, not what read well.
-  const answer = await ask(sort, '', more ? held.fetched : 0).catch(
-    () => undefined,
-  );
-  const now = snapshot.community[sort];
-  if (!answer?.ok) {
-    setCommunity(
-      sort,
-      more
-        ? { ...now, isLoadingMore: false }
-        : { ...EMPTY, state: answer?.problem ?? 'offline' },
-    );
-    return;
-  }
-  const read = await readRecords(answer.page.presets);
-  const kept = more ? now.presets : [];
-  const seen = new Set(kept.map((preset) => preset.id));
-  setCommunity(sort, {
-    state: 'ready',
-    presets: [...kept, ...read.filter((preset) => !seen.has(preset.id))],
-    total: answer.page.total,
-    fetched: (more ? now.fetched : 0) + answer.page.presets.length,
-    isLoadingMore: false,
-  });
+  publish({ state: 'ready', presets: await readPeopleRecords(answer.presets) });
 };
 
 /**
- * Community searched by name on the server, for the tab's search box: the
- * presets the window holds are only a page of it. An answer for a search
- * that has been replaced since is dropped, so typing never shows an older
- * word's results over a newer one's.
+ * A preset the listener has just posted, listed at once: the file only
+ * learns of it when the workflow next runs, and the window reads it once.
  */
-export const searchCommunity = async (query: string): Promise<void> => {
-  const text = query.trim();
-  const ask = bridge()?.fetchCommunityPresets;
-  if (text === snapshot.search.query && snapshot.search.state !== 'idle') {
-    return;
-  }
-  // One letter matches most of Community: the presets the window holds
-  // answer it, and the server is asked from the second letter on.
-  if (Array.from(text).length < SEARCH_FROM || !ask) {
-    publish({ ...snapshot, search: { ...EMPTY, query: text } });
+export const addPostedPreset = (preset: IPeoplePreset): void => {
+  if (snapshot.state !== 'ready') {
     return;
   }
   publish({
     ...snapshot,
-    search: { ...snapshot.search, state: 'loading', query: text },
+    presets: [
+      preset,
+      ...snapshot.presets.filter((one) => one.post !== preset.post),
+    ],
   });
-  const answer = await ask('top', text, 0).catch(() => undefined);
-  if (snapshot.search.query !== text) {
-    return;
-  }
-  if (!answer?.ok) {
-    publish({
-      ...snapshot,
-      search: { ...EMPTY, query: text, state: answer?.problem ?? 'offline' },
-    });
-    return;
-  }
-  const presets = await readRecords(answer.page.presets);
-  if (snapshot.search.query !== text) {
+};
+
+/** A post the listener took out of Community, gone from the lists at once. */
+export const dropPostedPreset = (post: number): void => {
+  if (!snapshot.presets.some((one) => one.post === post)) {
     return;
   }
   publish({
     ...snapshot,
-    search: {
-      state: 'ready',
-      presets,
-      total: answer.page.total,
-      fetched: answer.page.presets.length,
-      isLoadingMore: false,
-      query: text,
-    },
+    presets: snapshot.presets.filter((one) => one.post !== post),
   });
+};
+
+/** A post's likes and comments as GitHub answered just now. */
+export const refreshPostCounts = (
+  post: number,
+  counts: { votes: number; replies: number },
+): void => {
+  const held = snapshot.presets.find((one) => one.post === post);
+  if (
+    !held ||
+    (held.votes === counts.votes && held.replies === counts.replies)
+  ) {
+    return;
+  }
+  publish({
+    ...snapshot,
+    presets: snapshot.presets.map((one) =>
+      one.post === post ? { ...one, ...counts } : one,
+    ),
+  });
+};
+
+/** Back to the start, for tests. */
+export const resetPeoplePresets = (): void => {
+  publish({ state: 'idle', presets: [] });
 };

@@ -10,7 +10,6 @@ import PasteButton from '../../../components/PasteButton';
 import MenuIcon from '../../../icons/MenuIcon';
 import { useFluidEqLayers } from '../../../utils/FluidEqContext';
 import { useTranslation } from '../../../utils/I18nContext';
-import PresetRatingGlance from '../rating/PresetRatingGlance';
 import PresetShareCard from './PresetShareCard';
 import useAddSharedPreset from './useAddSharedPreset';
 import useSharedPreset, {
@@ -129,7 +128,7 @@ const SharedPresetImportDialog = ({
       return;
     }
     setAdding(true);
-    add(found, source?.id)
+    add(found, source ? { sharedId: source.id } : undefined)
       .then(() => {
         onClose();
         return true;
@@ -228,7 +227,6 @@ const SharedPresetImportDialog = ({
               curve={found.curve}
               byline={byline}
             />
-            {source && <PresetRatingGlance sharedId={source.id} />}
           </div>
         )}
 

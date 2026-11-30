@@ -15,6 +15,7 @@ import {
   cleanUserPresetName,
   readUserPresetList,
   uniqueUserPresetName,
+  type IPresetForumPost,
   type IUserDspPreset,
 } from '../../common/userPresetsFile';
 import { readUserPresets, writeUserPresets } from '../utils/equalizerApi';
@@ -188,12 +189,18 @@ export const newUserPresetId = (): string =>
     .toString(36)
     .slice(2, 6)}`;
 
+/** Where a preset came from or went out: kept with it across edits. */
+interface IPresetOrigin {
+  sharedId?: string;
+  forumPost?: IPresetForumPost;
+}
+
 const presetOf = (
   id: string,
   name: string,
   settings: IDspSettings,
   curve: IEqSettings | undefined,
-  sharedId?: string,
+  { sharedId, forumPost }: IPresetOrigin = {},
 ): IUserDspPreset => {
   const tone = portableDspCurve(curve);
   return {
@@ -202,6 +209,7 @@ const presetOf = (
     settings: portableDspChainSettings(settings),
     ...(tone ? { curve: tone } : {}),
     ...(sharedId ? { sharedId } : {}),
+    ...(forumPost ? { forumPost } : {}),
   };
 };
 
@@ -245,7 +253,7 @@ export const addUserDspPreset = (
   settings: IDspSettings,
   curve: IEqSettings | undefined,
   id?: string,
-  sharedId?: string,
+  origin?: IPresetOrigin,
 ): Promise<IUserDspPreset> =>
   change((current) => {
     const saved = presetOf(
@@ -256,7 +264,7 @@ export const addUserDspPreset = (
       ),
       settings,
       curve,
-      sharedId,
+      origin,
     );
     return { next: [saved, ...current], value: saved };
   });
@@ -283,7 +291,29 @@ export const rememberSharedId = (
     };
   });
 
-/** A preset's rack and curve replaced; its name, place and link kept. */
+/**
+ * The forum post a preset of the listener's went out as, or what became of
+ * it (taken out, shown again, updated); undefined forgets it, for a post
+ * that is gone from the forum.
+ */
+export const rememberForumPost = (
+  id: string,
+  forumPost: IPresetForumPost | undefined,
+): Promise<IUserDspPreset | undefined> =>
+  change((current) => {
+    const already = current.find((preset) => preset.id === id);
+    if (!already) {
+      return { next: current, value: undefined };
+    }
+    const { forumPost: _old, ...rest } = already;
+    const kept: IUserDspPreset = forumPost ? { ...rest, forumPost } : rest;
+    return {
+      next: current.map((preset) => (preset.id === id ? kept : preset)),
+      value: kept,
+    };
+  });
+
+/** A preset's rack and curve replaced; its name, place and links kept. */
 export const updateUserDspPreset = (
   id: string,
   settings: IDspSettings,
@@ -294,7 +324,7 @@ export const updateUserDspPreset = (
     if (!already) {
       return { next: current, value: undefined };
     }
-    const saved = presetOf(id, already.name, settings, curve, already.sharedId);
+    const saved = presetOf(id, already.name, settings, curve, already);
     return {
       next: current.map((preset) => (preset.id === id ? saved : preset)),
       value: saved,
@@ -334,7 +364,8 @@ export const duplicateUserDspPreset = (
     if (at < 0) {
       return { next: current, value: undefined };
     }
-    const source = current[at];
+    // A copy is a preset of its own: never posted, whatever its source was.
+    const { forumPost: _post, ...source } = current[at];
     const copy: IUserDspPreset = {
       ...source,
       id: newUserPresetId(),

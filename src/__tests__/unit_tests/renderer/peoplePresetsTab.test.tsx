@@ -10,7 +10,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * tries a shared preset live. Nothing plays or saves until Add, except that
  * try, which must put the listener's sound back: on leaving From people, on
  * leaving the tab, on a second press — and never over something the
- * listener chose meanwhile.
+ * listener chose meanwhile. Both lists are the forum's community file
+ * (`presets.json`), asked for once: no server of FluidEQ's.
  */
 
 import '@testing-library/jest-dom';
@@ -102,41 +103,40 @@ Object.assign(globalThis, {
 const chains = DSP_PRESETS.filter((preset) => preset.curve);
 const record = async (index: number, fields: Record<string, unknown> = {}) => {
   const chain = chains[index];
+  const post = 100 + index;
   return {
-    id: `Pp${String(index).padStart(6, '0')}`,
-    name: `Shared ${index}`,
+    post,
+    title: `Shared ${index}`,
+    url: `https://github.com/StartSWest/FluidEQ/discussions/${post}`,
     code: await encodePresetShareCode(
       `Shared ${index}`,
       chain.settings,
       chain.curve,
     ),
-    author: 'Night Owl',
+    author: 'night-owl',
     at: '2026-11-28T12:00:00Z',
-    likes: 300 - index,
+    votes: 300 - index,
+    replies: 0,
+    latest: [],
     featured: false,
     ...fields,
   };
 };
 
-const community = jest.fn();
-const featured = jest.fn();
+const feed = jest.fn();
 
 beforeAll(async () => {
   const rows = await Promise.all([0, 1, 2].map((index) => record(index)));
   // One entry whose code does not read: it must be left out, not drawn.
   const broken = { ...(await record(3)), code: `FQP1.${'A'.repeat(20)}` };
-  community.mockResolvedValue({
+  feed.mockResolvedValue({
     ok: true,
-    page: { total: 4, presets: [...rows, broken] },
-  });
-  featured.mockResolvedValue({
-    ok: true,
-    presets: [await record(4, { id: 'Fe000000', featured: true })],
+    presets: [...rows, broken, await record(4, { featured: true })],
   });
   (window as unknown as { electron: unknown }).electron = {
     ipcRenderer: {
-      fetchFeaturedPresets: featured,
-      fetchCommunityPresets: community,
+      forumPresetFeed: feed,
+      forumState: () => Promise.resolve({ status: 'signed-out' }),
     },
   };
 });
@@ -174,8 +174,8 @@ it('lists Featured and Community under From people, a code that does not read le
   expect(group('Featured')).toBeInTheDocument();
   expect(screen.getByText('Shared 1')).toBeInTheDocument();
   expect(screen.queryByText('Shared 3')).not.toBeInTheDocument();
-  // Asked once per list, never again on a re-render.
-  expect(community).toHaveBeenCalledWith('top', '', 0);
+  // The file is asked for once, never again on a re-render.
+  expect(feed).toHaveBeenCalledTimes(1);
   fireEvent.click(group('Featured'));
   expect(await screen.findByText('Shared 4')).toBeInTheDocument();
   expect(screen.getAllByText('FluidEQ pick').length).toBeGreaterThan(0);

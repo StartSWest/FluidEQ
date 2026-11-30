@@ -10,7 +10,6 @@ export default {
   'presetCommunity.featured': 'Empfohlen',
   'presetCommunity.community': 'Community',
   'presetCommunity.pick': 'FluidEQ-Tipp',
-  'presetCommunity.member': 'Ein FluidEQ-Mitglied',
 
   'presetCommunity.sort.label': 'Reihenfolge',
   'presetCommunity.sort.top': 'Beliebt',
@@ -18,40 +17,62 @@ export default {
   'presetCommunity.sort.week': 'Diese Woche',
 
   'presetCommunity.likes':
-    'Likes: {count}. Ein Like ist eine Bewertung mit vier oder fünf Sternen.',
-  'presetCommunity.byline': 'Geteilt von {author} · {date}',
+    'Likes: {count}. Ein Like ist ein 👍 auf seinem Forumsbeitrag.',
+  'presetCommunity.byline': 'Gepostet von {author} · {date}',
   'presetCommunity.trying':
     'Läuft gerade. Dein Klang kommt zurück, sobald du ein anderes wählst.',
   'presetCommunity.cantTry':
     'Dein EQ wurde in der eigenen Datei von Equalizer APO geändert; das Ausprobieren würde ihn verwerfen. Füge das Preset hinzu, um es zu hören.',
   'presetCommunity.inYours': 'Schon in Eigene',
-  'presetCommunity.copyLink': 'Link kopieren',
-  'presetCommunity.linkCopied': 'Link kopiert',
-  'presetCommunity.report': 'Dieses Preset melden',
-  'presetCommunity.reported': 'Gemeldet',
+  'presetCommunity.report': 'Auf GitHub melden',
   'presetCommunity.more': 'Mehr',
-  'presetCommunity.searching': 'Suche in der Community…',
 
-  'presetCommunity.loading': 'Presets werden von FluidEQ geholt…',
+  'presetCommunity.loading': 'Presets werden aus dem Forum geholt…',
   'presetCommunity.offline':
-    'FluidEQ hat seinen Server nicht erreicht. Prüfe die Verbindung und versuche es erneut.',
+    'FluidEQ hat das Forum nicht erreicht. Prüfe die Verbindung und versuche es erneut.',
   'presetCommunity.retry': 'Erneut versuchen',
   'presetCommunity.empty':
     'Noch nichts hier. Teile eines deiner eigenen: Öffne in Eigene sein ⋯-Menü und wähle In der Community zeigen.',
   'presetCommunity.emptyWeek':
     'Diese Woche wurde noch nichts geteilt. Beliebt und Neu zeigen den Rest.',
 
+  'presetCommunity.onForum': 'Im Forum',
+  'presetCommunity.yourPost': 'Dein Beitrag im Forum',
+  'presetCommunity.comments': '{count} Kommentare',
+  'presetCommunity.comments.one': '1 Kommentar',
+  'presetCommunity.noComments': 'Noch keine Kommentare.',
+  'presetCommunity.countsLater':
+    'Likes und Kommentare erscheinen hier, sobald die Liste des Forums nachgezogen hat.',
+  'presetCommunity.gone': 'Dieser Beitrag ist nicht mehr im Forum.',
+  'presetCommunity.like': 'Gefällt mir',
+  'presetCommunity.liked': 'Gefällt dir',
+  'presetCommunity.likeElsewhere':
+    'Öffnet den Beitrag im Forum, wo du dich bei GitHub anmeldest, um ihn zu liken.',
+  'presetCommunity.review': 'Im Forum bewerten',
+  'presetCommunity.openPost': 'Beitrag öffnen',
+
   'presetCommunity.list': 'In der Community zeigen',
   'presetCommunity.unlist': 'Aus der Community nehmen',
+  'presetCommunity.update': 'In der Community aktualisieren',
   'presetCommunity.listed': 'In der Community',
   'presetCommunity.listedHint':
-    'Mitglieder finden es unter Community, mit deinem Namen. Du kannst es jederzeit herausnehmen.',
+    'Es ist dein Beitrag im Presets-Board des Forums, unter deinem GitHub-Namen. Du kannst es jederzeit herausnehmen.',
   'presetCommunity.notListed':
-    'Nur wer den Link hat, sieht es. Zeige es in der Community, damit alle Mitglieder es finden.',
-  'presetCommunity.listing': 'Wird gespeichert…',
+    'Zeig es in der Community, um es unter deinem GitHub-Namen im Presets-Board des Forums zu posten, damit alle es ausprobieren können.',
+  'presetCommunity.changed':
+    'Du hast es seit dem Posten geändert. Aktualisiere den Beitrag, damit er zeigt, wie es jetzt klingt.',
+  'presetCommunity.listing': 'Einen Moment…',
   'presetCommunity.unlisted': 'Aus der Community genommen',
+  'presetCommunity.updated': 'In der Community aktualisiert',
+  'presetCommunity.compose':
+    'Das Forum ist bei deinem Beitrag geöffnet: Melde dich dort bei GitHub an und drücke auf „Thema erstellen“.',
   'presetCommunity.notYours':
-    'Es kam über den Link eines anderen Mitglieds; teilen darf es diese Person.',
-  'presetCommunity.hidden':
-    'Ausgeblendet, solange FluidEQ Meldungen dazu prüft. Es kommt zurück, wenn es bleibt.',
+    'Es kam aus dem Beitrag eines anderen Mitglieds, also teilt es diese Person.',
+  'presetCommunity.signedOut': 'Melde dich zuerst im Forum bei GitHub an.',
+  'presetCommunity.rateLimited':
+    'GitHub bittet um eine kurze Pause. Versuche es später erneut.',
+  'presetCommunity.unconfigured':
+    'Diese FluidEQ-Version kann nicht im Forum posten.',
+  'presetCommunity.failed':
+    'Das Forum hat nicht geantwortet. Versuche es erneut.',
 } as const;

@@ -1,23 +1,27 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { useEffect, useState } from 'react';
-import type { TCommunitySort } from '../../../common/presetShare/presetCommunity';
-import { sharedPresetPageUrl } from '../../../common/presetShare/sharedPresetLink';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  COMMUNITY_PAGE,
+  matchesPeopleSearch,
+  sortCommunity,
+  type TCommunitySort,
+} from '../../../common/presetShare/presetCommunity';
 import type { ErrorDescription } from '../../../common/errors';
 import type { IDspCatalogEntry } from '../../dsp/dspPresetCatalog';
+import { useForum } from '../../forum/forumStore';
+import { openForumTopic } from '../../forum/presetTopic';
 import { useFluidEqLayers } from '../../utils/FluidEqContext';
 import useAddSharedPreset from '../ownPresets/share/useAddSharedPreset';
-import ReportPresetDialog from '../ownPresets/rating/ReportPresetDialog';
 import type { IPresetCurveDesign } from '../presetCard/presetCardDrawing';
 import PeoplePresetNotes from './PeoplePresetNotes';
 import PeoplePresetTile from './PeoplePresetTile';
 import {
-  ensureCommunity,
-  ensureFeatured,
-  searchCommunity,
+  ensurePeople,
+  featuredOf,
   usePeoplePresets,
-  type IPeopleList,
   type IPeoplePreset,
+  type TPeopleState,
 } from './peoplePresets';
 import usePeopleTrial from './usePeopleTrial';
 
@@ -25,6 +29,16 @@ export type TPeopleGroup = 'featured' | 'community';
 
 export const isPeopleGroup = (group: string): group is TPeopleGroup =>
   group === 'featured' || group === 'community';
+
+/** A people group as its grid draws it: what shows, and whether more does. */
+export interface IPeopleList {
+  state: TPeopleState;
+  /** The tiles shown: a page of the order, or all of it after More. */
+  presets: readonly IPeoplePreset[];
+  /** How many the order holds in all. */
+  total: number;
+  hasMore: boolean;
+}
 
 interface IPeopleTabOptions {
   catalog: readonly IDspCatalogEntry[];
@@ -36,13 +50,13 @@ interface IPeopleTabOptions {
 
 /**
  * Featured and Community in the Preset tab: the two lists, which order
- * Community is in, the trial, Add, Copy link and Report, and the tiles and
+ * Community is in, how much of it shows, the trial, Add, and the tiles and
  * notes they are drawn with — everything the tab needs from "From people",
  * so the tab itself only places them.
  *
- * Both lists are asked for when the tab first opens, and kept for the
- * window's life (`peoplePresets.ts`). A server without them (0135 not
- * deployed) hides the groups, as it hides a preset's stars.
+ * The forum's community file is asked for when the tab first opens and kept
+ * for the window's life (`peoplePresets.ts`); the orders, the search and More
+ * are all worked out here on what it held, with no request of their own.
  */
 const usePeopleTab = ({
   catalog,
@@ -52,59 +66,73 @@ const usePeopleTab = ({
   onPoint,
 }: IPeopleTabOptions) => {
   const { setGlobalError } = useFluidEqLayers();
-  const lists = usePeoplePresets();
+  const { auth } = useForum();
+  const people = usePeoplePresets();
   const trial = usePeopleTrial();
   const add = useAddSharedPreset();
   const [sort, setSort] = useState<TCommunitySort>('top');
-  const [reporting, setReporting] = useState<IPeoplePreset | undefined>(
-    undefined,
-  );
-  const [reported, setReported] = useState<ReadonlySet<string>>(new Set());
+  const [limit, setLimit] = useState(COMMUNITY_PAGE);
+  // This week is the week up to the moment the tab opened: an order that
+  // moved while it was being read would move tiles under the pointer.
+  const [now] = useState(() => Date.now());
 
   useEffect(() => {
-    ensureFeatured().catch(() => undefined);
+    ensurePeople().catch(() => undefined);
   }, []);
-  useEffect(() => {
-    ensureCommunity(sort).catch(() => undefined);
-  }, [sort]);
-  // The server holds far more of Community than a page: a search asks it.
-  useEffect(() => {
-    searchCommunity(query).catch(() => undefined);
-  }, [query]);
+  // Another order starts from its first page again.
+  useEffect(() => setLimit(COMMUNITY_PAGE), [sort]);
 
-  const community = lists.community[sort];
+  const sorted = useMemo(
+    () => sortCommunity(people.presets, sort, now),
+    [people.presets, sort, now],
+  );
+  const picks = useMemo(
+    () => sortCommunity(featuredOf(people.presets), 'top', now),
+    [people.presets, now],
+  );
+  const featured: IPeopleList = {
+    state: people.state,
+    presets: picks,
+    total: picks.length,
+    hasMore: false,
+  };
+  const community: IPeopleList = {
+    state: people.state,
+    presets: sorted.slice(0, limit),
+    total: sorted.length,
+    hasMore: sorted.length > limit,
+  };
   const listOf = (group: TPeopleGroup): IPeopleList =>
-    group === 'featured' ? lists.featured : community;
-  // A server with no such lists shows no such groups; a pick list with
-  // nothing in it yet is no group either, as an empty Favourites is none.
+    group === 'featured' ? featured : community;
+  // Featured is a group once it holds a pick, as an empty Favourites is
+  // none; Community always is, so its grid can say it is empty or offline.
   const groups: TPeopleGroup[] = [
-    ...(lists.featured.state !== 'unavailable' &&
-    !(lists.featured.state === 'ready' && lists.featured.presets.length === 0)
-      ? (['featured'] as const)
-      : []),
-    ...(lists.community.top.state !== 'unavailable'
-      ? (['community'] as const)
-      : []),
+    ...(picks.length > 0 ? (['featured'] as const) : []),
+    'community',
   ];
 
-  const held = [
-    ...lists.featured.presets,
-    ...lists.community.top.presets,
-    ...lists.community.new.presets,
-    ...lists.community.week.presets,
-    ...lists.search.presets,
-  ];
   const find = (id: string | undefined): IPeoplePreset | undefined =>
-    id === undefined ? undefined : held.find((preset) => preset.id === id);
-  const searched = Array.from(
-    new Map(held.map((preset) => [preset.id, preset] as const)).values(),
-  ).filter((preset) => preset.name.toLocaleLowerCase().includes(query));
+    id === undefined
+      ? undefined
+      : people.presets.find((preset) => preset.id === id);
+  const searched = sortCommunity(
+    people.presets.filter((preset) => matchesPeopleSearch(preset, query)),
+    'top',
+    now,
+  );
 
-  const keptIds = new Set(
+  const keptPosts = new Map(
     catalog.flatMap((entry) =>
-      entry.group === 'saved' && entry.sharedId ? [entry.sharedId] : [],
+      entry.group === 'saved' && entry.forumPost
+        ? [[entry.forumPost.post, entry.forumPost.own] as const]
+        : [],
     ),
   );
+  const viewer = auth.status === 'signed-in' ? auth.viewer.login : undefined;
+  const isOwn = (preset: IPeoplePreset) =>
+    keptPosts.get(preset.post) === true ||
+    (viewer !== undefined &&
+      viewer.toLowerCase() === preset.author.toLowerCase());
 
   /** Pressed: tried; pressed again while it plays, the listener's sound back. */
   const press = (preset: IPeoplePreset) => {
@@ -124,7 +152,9 @@ const usePeopleTab = ({
           settings: preset.settings,
           ...(preset.curve ? { curve: preset.curve } : {}),
         },
-        preset.sharedId,
+        // Kept with its post: its notes show the post's likes and comments,
+        // and never offer to post somebody else's preset as the listener's.
+        { forumPost: { post: preset.post, own: false } },
       );
     } catch (error) {
       setGlobalError(error as ErrorDescription);
@@ -144,12 +174,10 @@ const usePeopleTab = ({
       onAdd={() => {
         keep(preset).catch(() => undefined);
       }}
-      onCopyLink={() => {
-        navigator.clipboard
-          .writeText(sharedPresetPageUrl(preset.sharedId))
-          .catch(() => undefined);
+      onOpenPost={() => openForumTopic(preset.post)}
+      onReport={() => {
+        window.open(preset.url, '_blank', 'noopener');
       }}
-      onReport={() => setReporting(preset)}
     />
   );
 
@@ -158,26 +186,10 @@ const usePeopleTab = ({
       preset={preset}
       isTrying={trial.trying === preset.id}
       canTry={trial.canTry}
-      isInYours={keptIds.has(preset.sharedId)}
-      isReported={reported.has(preset.sharedId)}
+      isInYours={keptPosts.has(preset.post)}
+      isOwn={isOwn(preset)}
       isDisabled={isDisabled}
       onAdd={() => keep(preset)}
-      onReport={() => setReporting(preset)}
-    />
-  );
-
-  const dialogs = reporting && (
-    <ReportPresetDialog
-      sharedId={reporting.sharedId}
-      name={reporting.name}
-      review={null}
-      onClose={(sent) => {
-        if (sent) {
-          const { sharedId } = reporting;
-          setReported((before) => new Set(before).add(sharedId));
-        }
-        setReporting(undefined);
-      }}
     />
   );
 
@@ -186,12 +198,13 @@ const usePeopleTab = ({
     listOf,
     /** The rail's count: all of Community, whichever order is showing. */
     railListOf: (group: TPeopleGroup): IPeopleList =>
-      group === 'featured' ? lists.featured : lists.community.top,
+      group === 'featured'
+        ? featured
+        : { ...community, total: people.presets.length },
     sort,
     setSort,
-    /** Searching: the presets held whose names match, and the server's. */
+    /** Searching: the community presets held whose words match. */
     searched,
-    isSearching: lists.search.state === 'loading',
     find,
     trying: trial.trying,
     press,
@@ -199,15 +212,10 @@ const usePeopleTab = ({
     stop: trial.stop,
     tile,
     notes,
-    dialogs,
-    retry: (group: TPeopleGroup) => {
-      (group === 'featured' ? ensureFeatured() : ensureCommunity(sort)).catch(
-        () => undefined,
-      );
+    retry: () => {
+      ensurePeople().catch(() => undefined);
     },
-    more: () => {
-      ensureCommunity(sort, true).catch(() => undefined);
-    },
+    more: () => setLimit((shown) => shown + COMMUNITY_PAGE),
   };
 };
 

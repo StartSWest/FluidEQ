@@ -14,8 +14,7 @@ name: Publish discussions feed
 
 on:
   discussion:
-    types:
-      [
+    types: [
         created,
         edited,
         deleted,
@@ -24,6 +23,12 @@ on:
         category_changed,
         pinned,
         unpinned,
+        # A Featured community preset is a Presets post Ivan labels
+        # "featured" (`presets.json`). Closing a post fires no event an
+        # Action can hear, so a post taken out of Community leaves the file
+        # at the next hourly run below.
+        labeled,
+        unlabeled,
       ]
   discussion_comment:
     types: [created, edited, deleted]
@@ -68,6 +73,15 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # Only the feed's own scripts (`presets.json` is shaped by one the
+      # app's tests run too), never the whole tree.
+      - name: Check out the feed scripts
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+          sparse-checkout-cone-mode: false
+          path: repo
+
       # Every discussion, every board and every comment — paged, rather than
       # the first fifty of each. The app's Forum tab reads this file for
       # anybody who has not signed in to GitHub, and a forum that silently
@@ -121,7 +135,8 @@ jobs:
                   totalCount
                   pageInfo { hasNextPage endCursor }
                   nodes {
-                    id number title bodyText bodyHTML createdAt updatedAt upvoteCount ${VOTES} url locked
+                    id number title body bodyText bodyHTML createdAt updatedAt upvoteCount ${VOTES} url locked closed
+                    labels(first: 10) { nodes { name } }
                     authorAssociation
                     category { name slug emoji emojiHTML }
                     author { ${PERSON} }
@@ -452,6 +467,11 @@ jobs:
           console.log(`${issues.issues.length} issue(s), ${JSON.stringify(issues).length} bytes`);
           NODE
 
+      # Community presets for the app's Preset tab, in a file of their own so
+      # listing them never downloads the whole forum.
+      - name: Shape the community presets
+        run: node repo/.github/scripts/presets-feed.cjs raw.json out/presets.json
+
       - name: Publish it to its own branch
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -461,7 +481,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -q -b discussions-data
-          git add discussions.json issues.json
+          git add discussions.json issues.json presets.json
           git commit -q -m "Publish discussions feed"
           # Force-pushed on purpose: this branch is a file, not a history.
           git push -q --force \

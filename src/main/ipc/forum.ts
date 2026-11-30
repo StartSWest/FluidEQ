@@ -13,7 +13,13 @@ import {
 import { loadLocale, resolveLocale, translate } from '../../common/i18n';
 import { FORUM_CONFIG, type IForumConfig } from '../forum/forumConfig';
 import ForumError from '../forum/forumError';
-import { createForumFeed } from '../forum/forumFeed';
+import {
+  FORUM_PRESET_FEED,
+  readPresetFeed,
+  type TPresetFeedFetch,
+} from '../../common/presetShare/presetCommunity';
+import { createForumFeed, createJsonFeed } from '../forum/forumFeed';
+import { createForumPresetPosts } from '../forum/forumPresetPosts';
 import { createForumIssues } from '../forum/forumIssues';
 import { createIssuesLive } from '../forum/issuesLive';
 import { createForumService } from '../forum/forumService';
@@ -59,7 +65,19 @@ const CHANNELS = [
   'forum-vote',
   'forum-mark-answer',
   'forum-preview',
+  FORUM_PRESET_FEED,
+  'forum-preset-closed',
+  'forum-preset-code',
 ] as const;
+
+/** A post's number as GitHub numbers them. */
+const isPostNumber = (value: unknown): value is number =>
+  typeof value === 'number' &&
+  Number.isInteger(value) &&
+  value > 0 &&
+  value <= 1_000_000_000;
+/** A preset code as the app writes it (`presetShareCode.ts`). */
+const SHARE_CODE = /^FQP\d{1,3}\.[A-Za-z0-9_-]{8,4000}$/;
 
 /** GitHub's node ids: a type prefix and base64url. */
 const NODE_ID = /^[A-Za-z0-9_=-]{4,120}$/;
@@ -145,6 +163,23 @@ export const registerForumIpc = ({
     fetchImpl,
   });
   lookup.viewer = (token) => service.fetchViewer(token);
+  // Community presets: the Presets board's posts with a code, read from the
+  // file the workflow publishes (cached by ETag; absent until it first runs,
+  // which reads as no presets yet), and a member's own post taken out,
+  // shown again or given the preset's new sound.
+  const presetFeed = createJsonFeed(
+    config.presetsUrl,
+    (payload) => {
+      const presets = readPresetFeed(payload);
+      if (!presets) {
+        throw new ForumError('rejected', 'presets.json is not the feed.');
+      }
+      return presets;
+    },
+    fetchImpl,
+    [],
+  );
+  const presetPosts = createForumPresetPosts({ config, session, fetchImpl });
 
   const guard = async <T>(work: () => Promise<T>): Promise<TForumResult<T>> => {
     try {
@@ -302,6 +337,41 @@ export const registerForumIpc = ({
 
   ipcMain.handle('forum-preview', (_event, body: unknown) =>
     guard(async () => service.preview(text(body, FORUM_BODY_MAX))),
+  );
+
+  ipcMain.handle(FORUM_PRESET_FEED, async (): Promise<TPresetFeedFetch> => {
+    try {
+      return { ok: true, presets: await presetFeed.load() };
+    } catch (error) {
+      logger?.warn(`Community presets could not be read: ${error}`);
+      return { ok: false, problem: 'offline' };
+    }
+  });
+
+  ipcMain.handle(
+    'forum-preset-closed',
+    (_event, number: unknown, closed: unknown) =>
+      guard(async () => {
+        if (!isPostNumber(number) || typeof closed !== 'boolean') {
+          throw new ForumError('rejected', 'Malformed preset post.');
+        }
+        return presetPosts.setClosed(number, closed);
+      }),
+  );
+
+  ipcMain.handle(
+    'forum-preset-code',
+    (_event, number: unknown, code: unknown) =>
+      guard(async () => {
+        if (
+          !isPostNumber(number) ||
+          typeof code !== 'string' ||
+          !SHARE_CODE.test(code)
+        ) {
+          throw new ForumError('rejected', 'Malformed preset post.');
+        }
+        return presetPosts.replaceCode(number, code);
+      }),
   );
 
   return {

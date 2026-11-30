@@ -4,13 +4,14 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { IDspCatalogEntry } from '../../dsp/dspPresetCatalog';
 import MenuIcon from '../../icons/MenuIcon';
 import { useTranslation } from '../../utils/I18nContext';
 import { PresetNotesBody } from '../presetCard/PresetNotes';
-import PresetRatingPanel from './rating/PresetRatingPanel';
+import ReportPresetDialog from './rating/ReportPresetDialog';
 import CommunityListingRow from '../people/CommunityListingRow';
+import ForumPostPanel from '../people/ForumPostPanel';
 
 interface IOwnPresetNotesProps {
   preset: IDspCatalogEntry;
@@ -138,12 +139,69 @@ export const OwnPresetNotes = ({
       )}
       {/* In Community or not, and the press that changes it. */}
       {!isAskingDelete && <CommunityListingRow preset={preset} />}
-      {/* A preset that came by a short link, or that went out under one:
-          its stars and reviews, above what it is made of. */}
-      {preset.sharedId && (
-        <PresetRatingPanel sharedId={preset.sharedId} name={preset.name} />
+      {/* A preset that is a post on the forum — the listener's own in
+          Community, or one added from somebody's — its likes and comments,
+          above what it is made of. */}
+      {/* Taken out, the listener's own post is closed: nothing to show
+          until it is shown again. */}
+      {!isAskingDelete && preset.forumPost && !preset.forumPost.out && (
+        <ForumPostPanel
+          post={preset.forumPost.post}
+          isOwn={preset.forumPost.own}
+        />
+      )}
+      {/* One that came by a short link and no post: Report, quiet, as the
+          link's own (premium 0128, kept at Ivan's word). */}
+      {!isAskingDelete && preset.sharedId && !preset.forumPost && (
+        <LinkPresetReport sharedId={preset.sharedId} name={preset.name} />
       )}
       <PresetNotesBody preset={preset} />
+    </>
+  );
+};
+
+/**
+ * Report preset for one that came by a short link: the dialog of four
+ * reasons, kept on FluidEQ's server under the link. On the listener's own
+ * link the server refuses it, and the dialog says it is their own.
+ */
+const LinkPresetReport = ({
+  sharedId,
+  name,
+}: {
+  sharedId: string;
+  name: string;
+}) => {
+  const { t } = useTranslation();
+  const [isOpen, setOpen] = useState(false);
+  const [isSent, setSent] = useState(false);
+  return (
+    <>
+      {isSent ? (
+        <span className="preset-post__reported">
+          {t('presetRating.reportedPreset')}
+        </span>
+      ) : (
+        <button
+          type="button"
+          className="button small plain preset-post__report is-alone"
+          onClick={() => setOpen(true)}
+        >
+          <MenuIcon name="flag" />
+          {t('presetRating.reportPreset')}
+        </button>
+      )}
+      {isOpen && (
+        <ReportPresetDialog
+          sharedId={sharedId}
+          name={name}
+          review={null}
+          onClose={(sent) => {
+            setOpen(false);
+            setSent((before) => before || sent);
+          }}
+        />
+      )}
     </>
   );
 };

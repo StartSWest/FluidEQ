@@ -19,11 +19,11 @@ import PresetMenu, {
 import type { IPresetCurveDesign } from '../presetCard/presetCardDrawing';
 import type { TCopyLinkResult } from './share/presetShareActions';
 import {
-  setCommunityListed,
-  useCommunityListing,
+  showInCommunity,
+  takeOutOfCommunity,
   type TListOutcome,
 } from '../people/communityListing';
-import listOutcomeKey from '../people/communityListingText';
+import listOutcomeKey, { isListDone } from '../people/communityListingText';
 
 /** Copy share link's line in place of the hint, by what came of the press. */
 const LINK_LINE = {
@@ -39,24 +39,28 @@ const LINK_LINE = {
   offline: 'presetShare.linkFailed.offline',
 } as const satisfies Record<TCopyLinkResult | 'making', string>;
 
-const isLinkLine = (state: string): state is keyof typeof LINK_LINE =>
-  Object.prototype.hasOwnProperty.call(LINK_LINE, state);
+/**
+ * A press of Copy share link or of Show in / Take out of Community, and what
+ * came of it: two kinds of answer, kept apart because both have a "signed
+ * out" and an "offline" that mean different things (the account, the forum).
+ */
+type TPressLine =
+  | { from: 'link'; state: TCopyLinkResult | 'making' }
+  | { from: 'community'; state: TListOutcome | 'making' };
 
-/** The line for a press of Copy share link or Show in Community. */
-const lineKey = (
-  state: TCopyLinkResult | TListOutcome | 'making',
-): TranslationKey => {
-  if (isLinkLine(state)) {
-    return LINK_LINE[state];
+const lineKey = (line: TPressLine): TranslationKey => {
+  if (line.from === 'link') {
+    return LINK_LINE[line.state];
   }
-  if (state === 'listed') {
-    return 'presetCommunity.listed';
-  }
-  if (state === 'unlisted') {
-    return 'presetCommunity.unlisted';
-  }
-  return listOutcomeKey(state);
+  return line.state === 'making'
+    ? 'presetCommunity.listing'
+    : listOutcomeKey(line.state);
 };
+
+const isDone = (line: TPressLine): boolean =>
+  line.from === 'link'
+    ? line.state === 'copied'
+    : line.state !== 'making' && isListDone(line.state);
 
 interface IOwnPresetTileProps {
   preset: IDspCatalogEntry;
@@ -123,13 +127,12 @@ const OwnPresetTile = ({
   // "Making the link…", then "Link copied" or why not, in place of the hint
   // until the pointer leaves the tile: said where the press was, and gone
   // with no clock deciding when.
-  const [linkState, setLinkState] = useState<
-    TCopyLinkResult | TListOutcome | 'making' | undefined
-  >(undefined);
-  // In Community or not, as far as the window has heard (its notes ask).
-  const listing = useCommunityListing(preset.id);
-  const isListed = listing.state === 'known' && listing.listing.listed;
-  const canList = listing.state !== 'theirs' && listing.state !== 'unavailable';
+  const [linkState, setLinkState] = useState<TPressLine | undefined>(undefined);
+  // In Community: a post of the listener's, not taken out. A preset from
+  // somebody else's post is theirs to share, and offers neither press.
+  const kept = preset.forumPost;
+  const isListed = kept?.own === true && kept.out !== true;
+  const canList = !kept || kept.own;
   const [tile, setTile] = useState<HTMLDivElement | null>(null);
 
   // The pointer leaving the tile itself, heard on the element: React's own
@@ -142,7 +145,7 @@ const OwnPresetTile = ({
       return undefined;
     }
     const onLeave = () =>
-      setLinkState((state) => (state === 'making' ? state : undefined));
+      setLinkState((line) => (line?.state === 'making' ? line : undefined));
     tile.addEventListener('pointerleave', onLeave);
     return () => tile.removeEventListener('pointerleave', onLeave);
   }, [tile]);
@@ -181,10 +184,15 @@ const OwnPresetTile = ({
               ? t('presetCommunity.unlist')
               : t('presetCommunity.list'),
             run: () => {
-              setLinkState('making');
-              setCommunityListed(preset, !isListed)
-                .then(setLinkState)
-                .catch(() => setLinkState('offline'));
+              setLinkState({ from: 'community', state: 'making' });
+              (isListed
+                ? takeOutOfCommunity(preset)
+                : showInCommunity(preset, t)
+              )
+                .then((state) => setLinkState({ from: 'community', state }))
+                .catch(() =>
+                  setLinkState({ from: 'community', state: 'offline' }),
+                );
             },
           } satisfies IPresetMenuItem,
         ]
@@ -194,13 +202,13 @@ const OwnPresetTile = ({
       icon: 'copyText',
       label: t('presetShare.menu.copyLink'),
       run: () => {
-        setLinkState('making');
+        setLinkState({ from: 'link', state: 'making' });
         onCopyLink()
-          .then((result) => {
-            setLinkState(result);
-            return result;
+          .then((state) => {
+            setLinkState({ from: 'link', state });
+            return state;
           })
-          .catch(() => setLinkState('offline'));
+          .catch(() => setLinkState({ from: 'link', state: 'offline' }));
       },
     },
     {
@@ -220,13 +228,9 @@ const OwnPresetTile = ({
   ];
 
   let linkLineClass: string | undefined;
-  if (
-    linkState === 'copied' ||
-    linkState === 'listed' ||
-    linkState === 'unlisted'
-  ) {
+  if (linkState && isDone(linkState)) {
     linkLineClass = 'own-preset-tile__done';
-  } else if (linkState && linkState !== 'making') {
+  } else if (linkState && linkState.state !== 'making') {
     linkLineClass = 'own-preset-tile__problem';
   }
 

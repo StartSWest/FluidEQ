@@ -45,10 +45,75 @@ export interface IUserDspPreset {
    * an older FluidEQ drops, which is all an older FluidEQ needs to do.
    */
   sharedId?: string;
+  /**
+   * The forum post it came from, or the one the listener posted it as: its
+   * place in Community, and where its likes and reviews are read
+   * (`presetCommunity.ts`). Dropped by an older FluidEQ, like `sharedId`.
+   */
+  forumPost?: IPresetForumPost;
+}
+
+/** A preset's post on the forum's Presets board. */
+export interface IPresetForumPost {
+  /** The discussion's number on GitHub. */
+  post: number;
+  /** The listener posted it: theirs to take out, show again or update. */
+  own: boolean;
+  /**
+   * What the post's code was made of when the listener posted or last
+   * updated it (`presetSound`): told apart from the preset's sound now, it
+   * says the preset was edited since.
+   */
+  sound?: string;
+  /** Taken out of Community by the listener: the post is closed. */
+  out?: boolean;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
+
+const SOUND = /^[0-9a-f]{8}$/;
+
+/** A kept post, checked; or nothing for anything else. */
+export const readPresetForumPost = (
+  value: unknown,
+): IPresetForumPost | undefined => {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  const { post, own, sound, out } = value;
+  if (
+    typeof post !== 'number' ||
+    !Number.isInteger(post) ||
+    post <= 0 ||
+    post > 1_000_000_000 ||
+    typeof own !== 'boolean'
+  ) {
+    return undefined;
+  }
+  return {
+    post,
+    own,
+    ...(typeof sound === 'string' && SOUND.test(sound) ? { sound } : {}),
+    ...(out === true ? { out: true } : {}),
+  };
+};
+
+/**
+ * A short fingerprint of a share code (FNV-1a, 32 bits): enough to tell
+ * whether a preset still sounds as its post does, and nothing to keep the
+ * whole code twice for.
+ */
+export const presetSound = (code: string): string => {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < code.length; index += 1) {
+    // eslint-disable-next-line no-bitwise -- FNV-1a is defined on bits.
+    hash ^= code.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  // eslint-disable-next-line no-bitwise -- unsigned, as the hash is written.
+  return (hash >>> 0).toString(16).padStart(8, '0');
+};
 
 /**
  * Characters a name never keeps, because a preset's name can be a
@@ -152,12 +217,14 @@ export const readStoredUserPreset = (
   }
   const curve = portableDspCurve(value.curve);
   const { sharedId } = value;
+  const forumPost = readPresetForumPost(value.forumPost);
   return {
     id,
     name: cleanUserPresetName(name),
     settings: portableDspChainSettings(clampDspSettings(settings)),
     ...(curve ? { curve } : {}),
     ...(isSharedPresetId(sharedId) ? { sharedId } : {}),
+    ...(forumPost ? { forumPost } : {}),
   };
 };
 
@@ -206,13 +273,16 @@ export const toUserPresetStore = (presets: readonly IUserDspPreset[]): string =>
   `${JSON.stringify(
     {
       version: USER_PRESETS_STORE_VERSION,
-      presets: presets.map(({ id, name, settings, curve, sharedId }) => ({
-        id,
-        name,
-        settings,
-        ...(curve ? { curve } : {}),
-        ...(sharedId ? { sharedId } : {}),
-      })),
+      presets: presets.map(
+        ({ id, name, settings, curve, sharedId, forumPost }) => ({
+          id,
+          name,
+          settings,
+          ...(curve ? { curve } : {}),
+          ...(sharedId ? { sharedId } : {}),
+          ...(forumPost ? { forumPost } : {}),
+        }),
+      ),
     },
     null,
     2,

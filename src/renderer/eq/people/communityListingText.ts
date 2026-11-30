@@ -4,31 +4,26 @@ import type { TranslationKey } from 'common/i18n';
 import type { TListOutcome } from './communityListing';
 
 /**
- * What the window says when a preset could not go into Community or come
- * out of it, in the words its link and its ratings already use for the same
- * refusals. Signed out also opens the sign-in, where it was pressed.
+ * What the window says after a press of Show in Community, Take out of
+ * Community or Update in Community, where the press was.
  */
-const OUTCOME_KEYS: Record<
-  Exclude<TListOutcome, 'listed' | 'unlisted'>,
-  TranslationKey
-> = {
+const OUTCOME_KEYS: Record<TListOutcome, TranslationKey> = {
+  listed: 'presetCommunity.listed',
+  unlisted: 'presetCommunity.unlisted',
+  updated: 'presetCommunity.updated',
+  compose: 'presetCommunity.compose',
+  'signed-out': 'presetCommunity.signedOut',
   'not-yours': 'presetCommunity.notYours',
-  unavailable: 'presetShare.linkFailed.offline',
-  'signed-out': 'presetShare.linkFailed.signedOut',
-  suspended: 'presetShare.linkFailed.suspended',
-  'rate-limited': 'presetShare.linkFailed.rateLimited',
-  'too-many': 'presetShare.linkFailed.tooMany',
-  'taken-down': 'presetShare.linkFailed.takenDown',
-  invalid: 'presetShare.linkFailed.offline',
-  offline: 'presetShare.linkFailed.offline',
-  own: 'presetRating.error.own',
-  'has-link': 'presetRating.error.hasLink',
-  'too-long': 'presetRating.error.tooLong',
-  missing: 'presetCommunity.notYours',
+  'rate-limited': 'presetCommunity.rateLimited',
+  unconfigured: 'presetCommunity.unconfigured',
+  offline: 'presetCommunity.failed',
 };
 
-const listOutcomeKey = (
-  outcome: Exclude<TListOutcome, 'listed' | 'unlisted'>,
-): TranslationKey => OUTCOME_KEYS[outcome];
+const listOutcomeKey = (outcome: TListOutcome): TranslationKey =>
+  OUTCOME_KEYS[outcome];
+
+/** Whether an outcome is the press having done what it said. */
+export const isListDone = (outcome: TListOutcome): boolean =>
+  outcome === 'listed' || outcome === 'unlisted' || outcome === 'updated';
 
 export default listOutcomeKey;

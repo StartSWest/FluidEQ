@@ -27,10 +27,11 @@ import { useKnownAudioEngineStatus } from '../utils/useAudioEngineStatus';
 import type { IRichPickEntry, IRichPickFavourites } from '../widgets/RichPick';
 import openEqPresetTab from '../eq/openEqPresetTab';
 import {
-  ensureCommunity,
-  ensureFeatured,
+  ensurePeople,
+  featuredOf,
   findPeoplePreset,
   isPeopleId,
+  topPeople,
   usePeoplePresets,
 } from '../eq/people/peoplePresets';
 import { askPeopleTry, usePeopleTrying } from '../eq/people/peopleTrialState';
@@ -172,15 +173,15 @@ const useVoicingPick = () => {
   // From people, after the factory's as the tab's rail has them: the picks,
   // then Community's most liked. A pick that is also among the most liked
   // is listed once, as a pick.
-  const featuredIds = new Set(
-    people.featured.presets.map((preset) => preset.id),
-  );
+  const top = topPeople(people.presets);
+  const picks = featuredOf(top);
+  const featuredIds = new Set(picks.map((preset) => preset.id));
   const peopleRows = [
-    ...people.featured.presets.map((preset) => ({
+    ...picks.map((preset) => ({
       preset,
       group: 'featured',
     })),
-    ...people.community.top.presets
+    ...top
       .filter((preset) => !featuredIds.has(preset.id))
       .slice(0, PICK_COMMUNITY_ROWS)
       .map((preset) => ({ preset, group: 'community' })),
@@ -190,7 +191,7 @@ const useVoicingPick = () => {
       id: preset.id,
       name: preset.name,
       group,
-      hint: preset.author ?? t('presetCommunity.member'),
+      hint: preset.author,
       icon: (
         <VoicingIcon
           profileId="ownCurve"
@@ -255,8 +256,7 @@ const useVoicingPick = () => {
     },
     /** The menu opened: From people asked for, once a window's life. */
     onOpen: () => {
-      ensureFeatured().catch(() => undefined);
-      ensureCommunity('top').catch(() => undefined);
+      ensurePeople().catch(() => undefined);
     },
     isDisabled: isBlockingError || !isEnabled || selecting,
   };

@@ -19,20 +19,20 @@ interface IPeoplePresetTileProps {
   onPress: () => void;
   onPoint: () => void;
   onAdd: () => void;
-  onCopyLink: () => void;
+  onOpenPost: () => void;
   onReport: () => void;
 }
 
 /**
  * A Featured or Community preset on the Preset tab: the same card as every
  * preset — glyph, name, a line under it and the curve along its foot — the
- * line saying who shared it and how many liked it, a pick saying "FluidEQ
- * pick" in place of who shared it. Pressed, it is tried, never kept
+ * line saying who posted it and how many liked it, a pick saying "FluidEQ
+ * pick" in place of who posted it. Pressed, it is tried, never kept
  * (`usePeopleTrial`).
  *
  * No star: a star files a preset first in the picks, and a preset that is
- * not the listener's yet is kept with Add, which its ⋯ offers beside Copy
- * link and Report, the presses its notes hold.
+ * not the listener's yet is kept with Add, which its ⋯ offers beside its
+ * post on the forum and Report on GitHub, the presses its notes hold.
  */
 const PeoplePresetTile = ({
   preset,
@@ -42,7 +42,7 @@ const PeoplePresetTile = ({
   onPress,
   onPoint,
   onAdd,
-  onCopyLink,
+  onOpenPost,
   onReport,
 }: IPeoplePresetTileProps) => {
   const { t } = useTranslation();
@@ -56,10 +56,10 @@ const PeoplePresetTile = ({
       isDisabled,
     },
     {
-      key: 'link',
-      icon: 'copyText',
-      label: t('presetCommunity.copyLink'),
-      run: onCopyLink,
+      key: 'post',
+      icon: 'forum',
+      label: t('presetCommunity.review'),
+      run: onOpenPost,
     },
     {
       key: 'report',
@@ -97,10 +97,10 @@ const PeoplePresetTile = ({
               </span>
             ) : (
               <span className="people-preset-tile__author">
-                {preset.author ?? t('presetCommunity.member')}
+                {preset.author}
               </span>
             )}
-            <PeopleLikes count={preset.likes} />
+            <PeopleLikes count={preset.votes} />
           </span>
         </span>
         <PresetCardCurve

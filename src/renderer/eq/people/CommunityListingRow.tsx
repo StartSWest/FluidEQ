@@ -4,11 +4,12 @@ import { useEffect, useState } from 'react';
 import type { IDspCatalogEntry } from '../../dsp/dspPresetCatalog';
 import MenuIcon from '../../icons/MenuIcon';
 import { useTranslation } from '../../utils/I18nContext';
-import listOutcomeKey from './communityListingText';
+import listOutcomeKey, { isListDone } from './communityListingText';
 import {
-  loadCommunityListing,
-  setCommunityListed,
-  useCommunityListing,
+  showInCommunity,
+  soundChanged,
+  takeOutOfCommunity,
+  updateInCommunity,
   type TListOutcome,
 } from './communityListing';
 
@@ -16,38 +17,73 @@ interface ICommunityListingRowProps {
   preset: IDspCatalogEntry;
 }
 
+type TPress = 'show' | 'take-out' | 'update';
+
 /**
- * In one of the listener's presets' notes: whether it is in Community, what
- * that means, and the quiet press that changes it. Nothing at all for a
- * preset that came from another member's link — it is theirs to share — or
- * on a server that has no Community yet.
+ * In one of the listener's presets' notes: whether it is in Community — a
+ * post of theirs on the forum's Presets board — what that means, and the
+ * quiet presses that change it: Show in Community, Take out of Community,
+ * and Update in Community once the preset has been edited since it was
+ * posted. Nothing at all for a preset that came from somebody else's post:
+ * it is theirs to share, and its notes show their post instead.
  */
 const CommunityListingRow = ({ preset }: ICommunityListingRowProps) => {
   const { t } = useTranslation();
-  const known = useCommunityListing(preset.id);
-  const [working, setWorking] = useState(false);
+  const [working, setWorking] = useState<TPress | undefined>(undefined);
   const [outcome, setOutcome] = useState<TListOutcome | undefined>(undefined);
+  const [isChanged, setChanged] = useState(false);
+  const kept = preset.forumPost;
+  const isListed = kept?.own === true && kept.out !== true;
 
   useEffect(() => {
-    loadCommunityListing(preset).catch(() => undefined);
+    let current = true;
+    soundChanged(preset)
+      .then((changed) => {
+        if (current) {
+          setChanged(changed);
+        }
+        return undefined;
+      })
+      .catch(() => undefined);
+    return () => {
+      current = false;
+    };
   }, [preset]);
 
-  if (known.state === 'unavailable' || known.state === 'theirs') {
+  if (kept && !kept.own) {
     return null;
   }
-  const listing = known.state === 'known' ? known.listing : undefined;
-  const isListed = listing?.listed === true;
-  const isHidden = listing !== undefined && !listing.visible;
-  const problem =
-    outcome && outcome !== 'listed' && outcome !== 'unlisted'
-      ? listOutcomeKey(outcome)
-      : undefined;
 
+  const press = (which: TPress) => {
+    const run = {
+      show: () => showInCommunity(preset, t),
+      'take-out': () => takeOutOfCommunity(preset),
+      update: () => updateInCommunity(preset),
+    }[which];
+    setWorking(which);
+    setOutcome(undefined);
+    run()
+      .then(setOutcome)
+      .catch(() => setOutcome('offline'))
+      .finally(() => setWorking(undefined));
+  };
+
+  // A press's own answer, said where it was pressed; a success is said by
+  // the state line above it, so only what went otherwise stands here.
+  const problem = outcome && !isListDone(outcome) ? outcome : undefined;
   let line = t('presetCommunity.notListed');
-  if (isHidden) {
-    line = t('presetCommunity.hidden');
-  } else if (isListed) {
-    line = t('presetCommunity.listedHint');
+  if (isListed) {
+    line = isChanged
+      ? t('presetCommunity.changed')
+      : t('presetCommunity.listedHint');
+  }
+
+  const isToggling = working === 'show' || working === 'take-out';
+  let toggleLabel = isListed
+    ? t('presetCommunity.unlist')
+    : t('presetCommunity.list');
+  if (isToggling) {
+    toggleLabel = t('presetCommunity.listing');
   }
 
   return (
@@ -59,40 +95,40 @@ const CommunityListingRow = ({ preset }: ICommunityListingRowProps) => {
         {isListed && (
           <span className="community-listing__state">
             <MenuIcon name="check" />
-            {listing.featured
-              ? `${t('presetCommunity.listed')} · ${t('presetCommunity.pick')}`
-              : t('presetCommunity.listed')}
+            {t('presetCommunity.listed')}
           </span>
         )}
       </span>
       <span className="community-listing__line">{line}</span>
       {problem && (
         <span className="community-listing__problem" role="status">
-          {t(problem)}
+          {t(listOutcomeKey(problem))}
         </span>
       )}
-      {!isHidden && (
-        <span className="own-preset-notes__actions">
+      <span className="own-preset-notes__actions">
+        {isListed && isChanged && (
           <button
             type="button"
-            className={`button small subtle${working ? ' is-running' : ''}`}
-            disabled={working}
-            onClick={() => {
-              setWorking(true);
-              setOutcome(undefined);
-              setCommunityListed(preset, !isListed)
-                .then(setOutcome)
-                .catch(() => setOutcome('offline'))
-                .finally(() => setWorking(false));
-            }}
+            className={`button small${working === 'update' ? ' is-running' : ''}`}
+            disabled={working !== undefined}
+            onClick={() => press('update')}
           >
-            <MenuIcon name={isListed ? 'clear' : 'forum'} />
-            {working && t('presetCommunity.listing')}
-            {!working && isListed && t('presetCommunity.unlist')}
-            {!working && !isListed && t('presetCommunity.list')}
+            <MenuIcon name="upload" />
+            {working === 'update'
+              ? t('presetCommunity.listing')
+              : t('presetCommunity.update')}
           </button>
-        </span>
-      )}
+        )}
+        <button
+          type="button"
+          className={`button small subtle${isToggling ? ' is-running' : ''}`}
+          disabled={working !== undefined}
+          onClick={() => press(isListed ? 'take-out' : 'show')}
+        >
+          <MenuIcon name={isListed ? 'clear' : 'forum'} />
+          {toggleLabel}
+        </button>
+      </span>
     </section>
   );
 };

@@ -31,8 +31,8 @@ export const makePresetShortLink = async (
     preset.name,
     code ?? (await codeOf(preset)),
   );
-  // One of the listener's own keeps the link it went out under, so its
-  // notes show what people made of it (`PresetRatingPanel`).
+  // One of the listener's own keeps the link it went out under: a report
+  // made on the link names it.
   if (outcome.ok && preset.group === 'saved') {
     await rememberSharedId(preset.id, outcome.id);
   }
@@ -85,7 +85,13 @@ export const sharePresetToForum = async (
   const code = await codeOf(preset);
   const link = await makePresetShortLink(preset, code);
   startPresetTopic(
-    { name: preset.name, code, ...(link.ok ? { link: link.url } : {}) },
+    {
+      name: preset.name,
+      code,
+      ...(link.ok ? { link: link.url } : {}),
+      // Posted, one of the listener's own is in Community.
+      ...(preset.group === 'saved' ? { presetId: preset.id } : {}),
+    },
     t('presetShare.forum.template'),
   );
 };
