@@ -75,11 +75,62 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 // ============================================================ the keys =====
+// Three columns: the keys in the middle, and a side of equal width on each
+// hand, the left one holding Surprise me while the Library plays. Play stays
+// in the middle of the amp whether it is there or not.
 .player-dock__keys {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+
+.player-dock__cluster {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 14px;
+}
+
+.player-dock__side {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+// Surprise me: a disc of the accent made as play is, a size under the keys'
+// 40px so play stays the one large key; the glyph in play's own ink.
+.player-dock__surprise {
+  display: grid;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--accent-light), var(--accent));
+  color: var(--player-play-ink);
+  cursor: pointer;
+  transition:
+    transform 140ms ease,
+    background 160ms ease;
+
+  .library-surprise__icon {
+    width: 17px;
+    height: 17px;
+  }
+
+  &:hover {
+    background: var(--player-play-hover-fill);
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
 }
 
 // The keys round play are their glyphs alone, with a round step of light

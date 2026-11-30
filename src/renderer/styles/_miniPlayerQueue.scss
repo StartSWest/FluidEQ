@@ -22,6 +22,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
   gap: 8px;
   min-width: 0;
   min-height: 0;
+  // Its height is the shelf's to give (flex), never its content's, so it can
+  // be asked how much room the empty queue has (`@container queue`).
+  container: queue / size;
 }
 
 // A Library scan's Stop, beside its bar: the player's quiet pill, a size
@@ -244,5 +247,26 @@ SPDX-License-Identifier: GPL-3.0-or-later
     color: var(--player-text);
     font-size: 14px;
     font-weight: $weight-semibold;
+  }
+}
+
+// At the amp's shortest the queue keeps 73px (480x776, Ivan's laptop), and
+// the empty queue's words and keys took 123: Surprise me and Library were
+// cut off below the fold of the panel. There the note goes, and the title
+// with it when the line in its place says nothing can be played, so both
+// keys stay on screen.
+@container queue (max-height: 120px) {
+  .player-queue__empty {
+    gap: 4px;
+    padding: 6px 12px;
+  }
+
+  .player-queue__note:not(.is-nothing),
+  .player-queue__empty:has(.player-queue__note.is-nothing) strong {
+    display: none;
+  }
+
+  .player-queue__start {
+    margin-top: 0;
   }
 }

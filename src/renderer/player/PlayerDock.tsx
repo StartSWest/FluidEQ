@@ -12,6 +12,7 @@ import { formatDuration } from '../library/player/NowPlayingBar';
 import { setGraphLook, useSelectedLookId } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
 import PlayerIcon from './PlayerIcon';
+import { PlayerSurpriseKey } from './PlayerSurprise';
 import PlayerVolume from './PlayerVolume';
 import SeekRange from './SeekRange';
 import { useLibraryDeck } from './libraryDeck';
@@ -30,7 +31,8 @@ const NUDGE_MS = 5_000;
  * the picture above is drawing, whose press opens the whole list of looks
  * (Ivan: "make sure the viz dropdown opens the menu right to pick not just
  * to cycle"). It offers only what the source can do: no seek for a source
- * that cannot seek, shuffle and repeat only for the Library's queue.
+ * that cannot seek, shuffle and repeat only for the Library's queue, and
+ * Surprise me left of the keys only while the Library plays.
  */
 const PlayerDock = () => {
   const { t } = useTranslation();
@@ -113,25 +115,35 @@ const PlayerDock = () => {
         </span>
       </div>
       <div className="player-dock__keys">
-        {key('previous', t('library.previous'), !source?.previous, () =>
-          source?.previous?.(),
-        )}
-        {key('back5', t('library.back5'), !canNudge, () => nudge(-NUDGE_MS))}
-        <button
-          type="button"
-          className="player-dock__play"
-          aria-label={isPlaying ? t('library.pause') : t('library.play')}
-          title={isPlaying ? t('library.pause') : t('library.play')}
-          disabled={!source || source.canToggle === false}
-          onClick={() => source?.toggle()}
-        >
-          <PlayerIcon name={isPlaying ? 'pause' : 'play'} />
-        </button>
-        {key('forward5', t('library.forward5'), !canNudge, () =>
-          nudge(NUDGE_MS),
-        )}
-        {key('next', t('library.next'), !source?.next, () => source?.next?.())}
-        {key('stop', t('library.stop'), !stop, () => stop?.())}
+        {/* Its own column beside the keys, so its coming and going moves
+            neither play from the middle nor any key round it. */}
+        <span className="player-dock__side">
+          {isLibrary && <PlayerSurpriseKey library={library} />}
+        </span>
+        <span className="player-dock__cluster">
+          {key('previous', t('library.previous'), !source?.previous, () =>
+            source?.previous?.(),
+          )}
+          {key('back5', t('library.back5'), !canNudge, () => nudge(-NUDGE_MS))}
+          <button
+            type="button"
+            className="player-dock__play"
+            aria-label={isPlaying ? t('library.pause') : t('library.play')}
+            title={isPlaying ? t('library.pause') : t('library.play')}
+            disabled={!source || source.canToggle === false}
+            onClick={() => source?.toggle()}
+          >
+            <PlayerIcon name={isPlaying ? 'pause' : 'play'} />
+          </button>
+          {key('forward5', t('library.forward5'), !canNudge, () =>
+            nudge(NUDGE_MS),
+          )}
+          {key('next', t('library.next'), !source?.next, () =>
+            source?.next?.(),
+          )}
+          {key('stop', t('library.stop'), !stop, () => stop?.())}
+        </span>
+        <span className="player-dock__side" aria-hidden="true" />
       </div>
       <div className="player-dock__row">
         <PlayerVolume />

@@ -679,6 +679,7 @@ export const LibraryPlayerProvider = ({
     setShuffle,
     cycleRepeat,
     jumpToQueuePosition,
+    surprise,
     addFiles,
     moveUpNext,
     removeUpNextAt,

@@ -92,6 +92,7 @@ const Publisher = () => {
     setShuffle: () => undefined,
     cycleRepeat: () => undefined,
     jumpToQueuePosition,
+    surprise: () => Promise.resolve(null),
     addFiles,
     moveUpNext,
     removeUpNextAt: () => undefined,

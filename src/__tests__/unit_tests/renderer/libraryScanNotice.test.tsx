@@ -130,6 +130,7 @@ const PublishedDeck = () => {
     setShuffle: () => undefined,
     cycleRepeat: () => undefined,
     jumpToQueuePosition: () => undefined,
+    surprise: () => Promise.resolve(null),
     addFiles: () => Promise.resolve('empty'),
     moveUpNext: () => undefined,
     removeUpNextAt: () => undefined,
