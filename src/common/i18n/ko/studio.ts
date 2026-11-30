@@ -77,6 +77,13 @@ const studio = {
   'studio.project.none': '프로젝트를 선택하세요',
   'studio.project.empty': '아직 프로젝트가 없습니다.',
   'studio.project.add': '폴더 열기…',
+  'studio.project.rescan': '새 프로젝트 찾기',
+  'studio.project.rescanning': '새 프로젝트를 찾는 중…',
+  'studio.project.rescanNone': '새 프로젝트 없음',
+  'studio.project.rescanOne': '새 프로젝트 1개를 찾았습니다',
+  'studio.project.rescanMany': '찾은 새 프로젝트: {count}개',
+  'studio.project.rescanHint':
+    '프로젝트 폴더에서 아직 이 목록에 없는 씬을 찾습니다',
   'studio.project.published': '게시됨',
   'studio.project.publishedHint':
     '이 버전은 모두를 위해 갤러리에 있으며 이후 변경된 것이 없습니다',

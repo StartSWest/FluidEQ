@@ -192,6 +192,9 @@ import './Karaoke.scss';
 import './LookDesigner.scss';
 import './GraphSceneRemove.scss';
 import './LookPicker.scss';
+// The grips of a menu its reader sizes: the look picker's window and the
+// Studio's project picker (`ResizableMenu.tsx`).
+import './ResizableMenu.scss';
 import './GraphTheme.scss';
 // The curves' names in the plot's corner, over the strip's own button rule.
 import './GraphCornerLegend.scss';

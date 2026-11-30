@@ -59,8 +59,12 @@ export interface IProjectList {
   root?: string;
 }
 
-/** More than anyone keeps going at once; the least recent fall off. */
-export const MAX_STUDIO_PROJECTS = 40;
+/**
+ * More than anyone keeps going at once; the least recent fall off. It was
+ * 40, and Ivan's own projects folder held 46 scenes on 2026-11-29: the list
+ * was full, and the seven newest scenes in it could never get on.
+ */
+export const MAX_STUDIO_PROJECTS = 200;
 
 const PROJECT_ID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -280,6 +284,43 @@ export const withFolders = (
     ...list,
     projects: byRecent({ projects }).slice(0, MAX_STUDIO_PROJECTS),
     ...(opened ? { active: opened.id } : {}),
+  };
+};
+
+/**
+ * The list with `folders` added, found by a scan rather than opened: the
+ * project open stays open, and each new one is dated as never opened, so
+ * past `MAX_STUDIO_PROJECTS` it is a found folder that falls off, never one
+ * the member worked on. Each is `origin: 'opened'` - FluidEQ did not make
+ * it here, and a folder copied in or synced from elsewhere is somebody's
+ * files until the member says they trust them (`projectOrigin.ts`).
+ * `added` counts the ones that made it onto the list.
+ */
+export const withScanned = (
+  list: IProjectList,
+  folders: readonly string[],
+): { list: IProjectList; added: number } => {
+  const fresh = folders
+    .filter(
+      (folder, index) =>
+        !list.projects.some((project) => sameFolder(project.folder, folder)) &&
+        folders.findIndex((other) => sameFolder(other, folder)) === index,
+    )
+    .map((folder): IStoredProject => ({
+      id: randomUUID(),
+      folder,
+      openedAt: 0,
+      origin: 'opened',
+    }));
+  if (fresh.length === 0) {
+    return { list, added: 0 };
+  }
+  const projects = byRecent({
+    projects: [...list.projects, ...fresh],
+  }).slice(0, MAX_STUDIO_PROJECTS);
+  return {
+    list: { ...list, projects },
+    added: fresh.filter((entry) => projects.includes(entry)).length,
   };
 };
 

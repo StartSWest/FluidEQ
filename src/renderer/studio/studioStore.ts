@@ -181,6 +181,32 @@ export const linkStudioFolder = async (): Promise<
  */
 export const studioActiveId = () => view.state.activeId;
 
+const adoptScanned = (result: { state: IStudioState; added: number }) => {
+  // The list alone: the state main answers with carries the open project's
+  // build, and `adopt` takes every build that arrives as a new version to
+  // put on the stage - a scan on every opening of the picker recompiled the
+  // scene that was already playing. Nothing found changes nothing.
+  if (result.added > 0) {
+    publish({
+      ...view,
+      state: { ...view.state, projects: result.state.projects },
+    });
+  }
+  return result.added;
+};
+
+/**
+ * Looks through the projects folder again for scenes not on the list yet,
+ * which main puts on it (`projectScan.ts`). How many it found; no scan at
+ * all, and nothing to wait on, where no main answers.
+ */
+export const rescanStudioProjects = (): Promise<number> | undefined => {
+  const api = bridge();
+  return api?.rescanStudioProjects
+    ? api.rescanStudioProjects().then(adoptScanned)
+    : undefined;
+};
+
 /** Puts another project on the bench; the one there stops being watched. */
 export const selectStudioProject = async (id: string) => {
   const state = await bridge()?.selectStudioProject?.(id);

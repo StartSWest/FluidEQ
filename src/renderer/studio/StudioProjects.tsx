@@ -7,6 +7,7 @@ import Chevron from '../icons/Chevron';
 import MenuIcon from '../icons/MenuIcon';
 import { FLUIDEQ_MAKER, openGalleryPage } from '../plus/plusNavigation';
 import { useTranslation } from '../utils/I18nContext';
+import ResizableMenu from '../widgets/ResizableMenu';
 import RichPick, { type IRichPickEntry } from '../widgets/RichPick';
 import StudioRenameProjectDialog from './StudioRenameProjectDialog';
 import SceneReviewBadge from '../plus/SceneReviewBadge';
@@ -21,6 +22,8 @@ import {
 import useProjectsReleased, {
   type TProjectRelease,
 } from './useProjectsReleased';
+import { PROJECT_PICKER_SIZING } from './projectPickerSize';
+import { StudioProjectsRescan, useProjectRescan } from './StudioProjectsRescan';
 
 const GROUP_OWN = 'projects';
 const GROUP_OFFICIAL = 'official';
@@ -160,6 +163,16 @@ export default function StudioProjects({
     path: string;
   }>();
   const closeRename = useCallback(() => setRenaming(undefined), []);
+  const rescan = useProjectRescan();
+  const { mayAddProject } = state;
+  const { run: runRescan } = rescan;
+  // Every opening looks for new projects too: the list on screen at once,
+  // and any new rows joining it when the scan answers (`StudioProjectsRescan`).
+  const scanOnOpen = useCallback(() => {
+    if (mayAddProject) {
+      runRescan(false);
+    }
+  }, [mayAddProject, runRescan]);
 
   const entries = useMemo<IRichPickEntry[]>(
     // The server returns recency order after every selection. A fixed folder
@@ -285,7 +298,6 @@ export default function StudioProjects({
       <RichPick
         className="studio-projects"
         menuClassName="studio-projects-menu"
-        menuMaxHeight={520}
         disabled={switching}
         entries={entries}
         favourites={{
@@ -325,6 +337,27 @@ export default function StudioProjects({
             )}
           </>
         }
+        onOpen={scanOnOpen}
+        // A window its reader sizes, with the look picker's own grips (Ivan,
+        // 2026-11-29: "use same nice resize corners as the scenes browser"):
+        // wider shows more of each folder's path, taller more of the list.
+        renderMenu={(menu) => (
+          <ResizableMenu
+            anchor={menu.anchor}
+            isOpen={menu.isOpen}
+            className={menu.className}
+            sizing={PROJECT_PICKER_SIZING}
+            edgeLabels={{
+              top: t('graph.picker.edgeTop'),
+              bottom: t('graph.picker.edgeBottom'),
+              left: t('graph.picker.edgeLeft'),
+              right: t('graph.picker.edgeRight'),
+            }}
+            fitContent
+          >
+            {menu.children}
+          </ResizableMenu>
+        )}
         renderFooter={(close) => (
           <>
             {state.mayAddProject && (
@@ -341,6 +374,7 @@ export default function StudioProjects({
                   close={close}
                   onPick={onLinkFolder}
                 />
+                <StudioProjectsRescan scan={rescan.scan} run={rescan.run} />
               </>
             )}
             <MenuAction

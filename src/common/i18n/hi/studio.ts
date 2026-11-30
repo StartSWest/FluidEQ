@@ -76,6 +76,13 @@ const studio = {
   'studio.project.none': 'प्रोजेक्ट चुनें',
   'studio.project.empty': 'अभी कोई प्रोजेक्ट नहीं',
   'studio.project.add': 'फ़ोल्डर खोलें…',
+  'studio.project.rescan': 'नए प्रोजेक्ट खोजें',
+  'studio.project.rescanning': 'नए प्रोजेक्ट खोजे जा रहे हैं…',
+  'studio.project.rescanNone': 'कोई नया प्रोजेक्ट नहीं',
+  'studio.project.rescanOne': '1 नया प्रोजेक्ट मिला',
+  'studio.project.rescanMany': 'नए प्रोजेक्ट मिले: {count}',
+  'studio.project.rescanHint':
+    'अपने प्रोजेक्ट फ़ोल्डर में वे सीन खोजें जो अभी इस सूची में नहीं हैं',
   'studio.project.published': 'प्रकाशित',
   'studio.project.publishedHint':
     'यह संस्करण सबके लिए गैलरी में है, और तब से कुछ नहीं बदला',

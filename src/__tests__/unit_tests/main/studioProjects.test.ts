@@ -17,6 +17,7 @@ import {
   readProjectList,
   withActive,
   withFolder,
+  withScanned,
   without,
   writeProjectList,
 } from '../../../main/memberScenes/studioProjects';
@@ -195,5 +196,57 @@ describe('the picture cache', () => {
     expect(cache.get('c')).toBe('cccc');
     cache.clear();
     expect(cache.get('a')).toBeUndefined();
+  });
+});
+
+describe('projects found by a scan', () => {
+  it('adds the folders not listed, leaves the open one open, and lists nothing twice', () => {
+    let list = withFolder({ projects: [] }, folderAt('city'), 5);
+    const open = list.active;
+    const found = withScanned(list, [
+      folderAt('city'),
+      folderAt('sea'),
+      folderAt('sea'),
+      folderAt('forest'),
+    ]);
+    expect(found.added).toBe(2);
+    list = found.list;
+    expect(list.active).toBe(open);
+    expect(list.projects.map((project) => project.folder).sort()).toEqual(
+      [folderAt('city'), folderAt('forest'), folderAt('sea')].sort(),
+    );
+    // Found, not made here: careful until the member trusts it.
+    expect(
+      list.projects.find((project) => project.folder === folderAt('sea'))
+        ?.origin,
+    ).toBe('opened');
+    // Nothing new: the same list back, untouched.
+    const again = withScanned(list, [folderAt('sea')]);
+    expect(again).toEqual({ list, added: 0 });
+  });
+
+  it('never pushes a project the member opened off a full list', () => {
+    let list: ReturnType<typeof readProjectList> = { projects: [] };
+    for (let index = 0; index < MAX_STUDIO_PROJECTS; index += 1) {
+      list = withFolder(list, folderAt(`opened-${index}`), index + 1);
+    }
+    const found = withScanned(list, [folderAt('late')]);
+    expect(found.added).toBe(0);
+    expect(found.list.projects).toHaveLength(MAX_STUDIO_PROJECTS);
+    expect(
+      found.list.projects.some(
+        (project) => project.folder === folderAt('late'),
+      ),
+    ).toBe(false);
+    // The control: one place free, and the found folder takes it.
+    const roomy = withScanned({ ...list, projects: list.projects.slice(1) }, [
+      folderAt('late'),
+    ]);
+    expect(roomy.added).toBe(1);
+  });
+
+  it('keeps more projects than one projects folder held on the day it was raised', () => {
+    // Ivan's OneDrive folder held 46 scenes on 2026-11-29; 40 was the cap.
+    expect(MAX_STUDIO_PROJECTS).toBeGreaterThanOrEqual(100);
   });
 });

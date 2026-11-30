@@ -167,6 +167,9 @@ export const SETTING_STEMS: readonly string[] = [
   // holds.
   'fluideq.lookPicker.window',
   'fluideq.lookPicker.size',
+  // The Studio project picker's window, sized with the same grips
+  // (`projectPickerSize.ts`).
+  'fluideq.studio.projectPicker.window',
   'fluideq.library.keepPlaying',
   'fluideq.library.sort',
   'fluideq.library.sortDirection',

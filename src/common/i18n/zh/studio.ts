@@ -74,6 +74,12 @@ const studio = {
   'studio.project.none': '选择一个项目',
   'studio.project.empty': '还没有项目',
   'studio.project.add': '打开文件夹…',
+  'studio.project.rescan': '查找新项目',
+  'studio.project.rescanning': '正在查找新项目…',
+  'studio.project.rescanNone': '没有新项目',
+  'studio.project.rescanOne': '找到 1 个新项目',
+  'studio.project.rescanMany': '找到的新项目：{count} 个',
+  'studio.project.rescanHint': '在项目文件夹中查找尚未列在此处的场景',
   'studio.project.published': '已发布',
   'studio.project.publishedHint':
     '此版本已在图库中向所有人开放，之后没有任何更改',

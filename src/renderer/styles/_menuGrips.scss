@@ -16,25 +16,26 @@ $grip-reach: 8px;
 $grip-in: 2px;
 $grip-corner: 16px;
 // The light lies inside the hairline, so its corners follow the hairline's
-// inner curve.
+// inner curve - the `menu-surface` hairline every resizable menu wears.
 $light-radius: $card-radius - 1px;
 
-// The look picker's resize grips (`LookPickerWindow.tsx`): just outside the
-// edge, as Windows' resize borders are, invisible until the pointer or the
-// keyboard finds one - then the edge it moves lights in the accent, a step
-// of light on the hairline, and stays lit while it is held. The edge beside
-// the select has none: the window hangs from its select and never covers it.
+// The resize grips of a menu its reader sizes (`ResizableMenu.tsx`: the look
+// picker and the Studio's project picker): just outside the edge, as
+// Windows' resize borders are, invisible until the pointer or the keyboard
+// finds one - then the edge it moves lights in the accent, a step of light
+// on the hairline, and stays lit while it is held. The edge beside the
+// trigger has none: the window hangs from its trigger and never covers it.
 @mixin styles {
   // The window clips its contents, and lets the grips past. The clip keeps
   // the window's rounded corners, grown by its margin, so a margin of only
   // the grips' reach cut the outer tips off the corner grips and a corner
   // missed the pointer; twice the reach covers them whole.
-  .look-picker__menu[data-anchored-menu] {
+  .menu-resizable[data-anchored-menu] {
     overflow: clip;
     overflow-clip-margin: $grip-reach * 2;
   }
 
-  .look-picker__grip {
+  .menu-grip {
     position: absolute;
     z-index: 2;
     touch-action: none;
@@ -65,13 +66,13 @@ $light-radius: $card-radius - 1px;
   // While a grip is held, the light is the edge that moves (`is-lit`), and
   // nothing else lights under the passing pointer: after a flip the grip
   // holding the pointer stands beside the select, where nothing moves.
-  .look-picker__menu--resizing > .look-picker__grip:not(.is-lit)::after {
+  .menu-resizable--resizing > .menu-grip:not(.is-lit)::after {
     opacity: 0;
   }
 
   // The edges: the whole side, short of the corners.
-  .look-picker__grip--left,
-  .look-picker__grip--right {
+  .menu-grip--left,
+  .menu-grip--right {
     top: $grip-corner;
     bottom: $grip-corner;
     width: $grip-reach + $grip-in;
@@ -85,7 +86,7 @@ $light-radius: $card-radius - 1px;
     }
   }
 
-  .look-picker__grip--left {
+  .menu-grip--left {
     left: -$grip-reach;
 
     &::after {
@@ -93,7 +94,7 @@ $light-radius: $card-radius - 1px;
     }
   }
 
-  .look-picker__grip--right {
+  .menu-grip--right {
     right: -$grip-reach;
 
     &::after {
@@ -101,8 +102,8 @@ $light-radius: $card-radius - 1px;
     }
   }
 
-  .look-picker__grip--top,
-  .look-picker__grip--bottom {
+  .menu-grip--top,
+  .menu-grip--bottom {
     right: $grip-corner;
     left: $grip-corner;
     height: $grip-reach + $grip-in;
@@ -116,7 +117,7 @@ $light-radius: $card-radius - 1px;
     }
   }
 
-  .look-picker__grip--top {
+  .menu-grip--top {
     top: -$grip-reach;
 
     &::after {
@@ -124,7 +125,7 @@ $light-radius: $card-radius - 1px;
     }
   }
 
-  .look-picker__grip--bottom {
+  .menu-grip--bottom {
     bottom: -$grip-reach;
 
     &::after {
@@ -133,10 +134,10 @@ $light-radius: $card-radius - 1px;
   }
 
   // The corners: both edges at once, lit as the window's own rounded corner.
-  .look-picker__grip--top-left,
-  .look-picker__grip--top-right,
-  .look-picker__grip--bottom-left,
-  .look-picker__grip--bottom-right {
+  .menu-grip--top-left,
+  .menu-grip--top-right,
+  .menu-grip--bottom-left,
+  .menu-grip--bottom-right {
     width: $grip-reach + $grip-corner;
     height: $grip-reach + $grip-corner;
 
@@ -146,7 +147,7 @@ $light-radius: $card-radius - 1px;
     }
   }
 
-  .look-picker__grip--top-left {
+  .menu-grip--top-left {
     top: -$grip-reach;
     left: -$grip-reach;
     cursor: nwse-resize;
@@ -159,7 +160,7 @@ $light-radius: $card-radius - 1px;
     }
   }
 
-  .look-picker__grip--top-right {
+  .menu-grip--top-right {
     top: -$grip-reach;
     right: -$grip-reach;
     cursor: nesw-resize;
@@ -172,7 +173,7 @@ $light-radius: $card-radius - 1px;
     }
   }
 
-  .look-picker__grip--bottom-left {
+  .menu-grip--bottom-left {
     bottom: -$grip-reach;
     left: -$grip-reach;
     cursor: nesw-resize;
@@ -185,7 +186,7 @@ $light-radius: $card-radius - 1px;
     }
   }
 
-  .look-picker__grip--bottom-right {
+  .menu-grip--bottom-right {
     right: -$grip-reach;
     bottom: -$grip-reach;
     cursor: nwse-resize;
@@ -201,17 +202,17 @@ $light-radius: $card-radius - 1px;
   // Only the edges away from the select move: the one beside it is where
   // the window hangs from. The grip holding a drag stays, even when a flip
   // puts it beside the select, or the pointer would be let go mid-drag.
-  [data-side='down'] > .look-picker__grip--top:not(.is-held),
-  [data-side='down'] > .look-picker__grip--top-left:not(.is-held),
-  [data-side='down'] > .look-picker__grip--top-right:not(.is-held),
-  [data-side='up'] > .look-picker__grip--bottom:not(.is-held),
-  [data-side='up'] > .look-picker__grip--bottom-left:not(.is-held),
-  [data-side='up'] > .look-picker__grip--bottom-right:not(.is-held) {
+  [data-side='down'] > .menu-grip--top:not(.is-held),
+  [data-side='down'] > .menu-grip--top-left:not(.is-held),
+  [data-side='down'] > .menu-grip--top-right:not(.is-held),
+  [data-side='up'] > .menu-grip--bottom:not(.is-held),
+  [data-side='up'] > .menu-grip--bottom-left:not(.is-held),
+  [data-side='up'] > .menu-grip--bottom-right:not(.is-held) {
     display: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .look-picker__grip::after {
+    .menu-grip::after {
       transition: none;
     }
   }

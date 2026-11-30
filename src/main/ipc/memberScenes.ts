@@ -39,6 +39,7 @@ import type { TInspection, TProjectRestore } from './studioProjectTypes';
 export type { IMemberScenesListing } from '../memberScenes/visibleScenes';
 export type {
   ILinkFolderResult,
+  IRescanProjectsResult,
   IStudioProject,
   IStudioState,
   TAddOutcome,

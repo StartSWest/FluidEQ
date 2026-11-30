@@ -84,6 +84,13 @@ const studio = {
   'studio.project.none': 'Choose a project',
   'studio.project.empty': 'No project yet',
   'studio.project.add': 'Open a folder…',
+  'studio.project.rescan': 'Find new projects',
+  'studio.project.rescanning': 'Looking for new projects…',
+  'studio.project.rescanNone': 'No new projects',
+  'studio.project.rescanOne': '1 new project found',
+  'studio.project.rescanMany': 'New projects found: {count}',
+  'studio.project.rescanHint':
+    'Look in your projects folder for scenes that are not on this list yet',
   'studio.project.published': 'Published',
   'studio.project.publishedHint':
     'This version is in the gallery for everyone, and nothing has changed since',

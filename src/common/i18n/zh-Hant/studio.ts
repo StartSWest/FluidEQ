@@ -75,6 +75,12 @@ const studio = {
   'studio.project.none': '選擇一個專案',
   'studio.project.empty': '還沒有專案',
   'studio.project.add': '開啟資料夾...',
+  'studio.project.rescan': '尋找新專案',
+  'studio.project.rescanning': '正在尋找新專案…',
+  'studio.project.rescanNone': '沒有新專案',
+  'studio.project.rescanOne': '找到 1 個新專案',
+  'studio.project.rescanMany': '找到的新專案：{count} 個',
+  'studio.project.rescanHint': '在專案資料夾中尋找尚未列在此處的場景',
   'studio.project.published': '已發佈',
   'studio.project.publishedHint':
     '此版本已在圖庫中向所有人開放，之後沒有任何變更',

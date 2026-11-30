@@ -14,6 +14,7 @@ import {
   defaultProjectsRoot,
   findProjectFolders,
 } from '../memberScenes/projectFolders';
+import findNewScenes from '../memberScenes/projectScan';
 import { renameProjectFolder } from '../memberScenes/projectRename';
 import createStudioLooksCopy from './studioLooksCopy';
 import {
@@ -30,6 +31,7 @@ import {
   withProjectFolder,
   without,
   withRoot,
+  withScanned,
   writeProjectList,
   type IProjectList,
   type IStoredProject,
@@ -38,6 +40,7 @@ import { originOf, withTrusted } from '../memberScenes/projectOrigin';
 import {
   studioStateOf,
   type ILinkFolderResult,
+  type IRescanProjectsResult,
   type IStudioState,
   type TInspection,
   type TNewProjectResult,
@@ -135,6 +138,7 @@ const CHANNELS = [
   'studio-open',
   'studio-close',
   'studio-link-folder',
+  'studio-rescan-projects',
   'studio-select-project',
   'studio-forget-project',
   'studio-trust-project',
@@ -340,6 +344,29 @@ export const registerStudioProjectsIpc = ({
       adopt(withFolders(projects, found, Date.now()));
       await bench.refreshNames();
       return { state: studioState(), outcome: 'linked' };
+    }),
+  );
+
+  // Scenes that appeared where the member keeps them since the list was
+  // made (`projectScan.ts`): put on the list, the open project left open and
+  // nothing written when there is nothing new. Through `oneAtATime`, as
+  // every change that adds to the list is, so a scan and "New project" can
+  // never each write the list they read.
+  ipcMain.handle('studio-rescan-projects', (): Promise<IRescanProjectsResult> =>
+    oneAtATime(async () => {
+      if (!mayAddProject()) {
+        return { state: studioState(), added: 0 };
+      }
+      const found = await findNewScenes(projects, projectsRoot());
+      // Onto the list as it is now: a project picked while the folders
+      // were read stays picked.
+      const scanned = withScanned(projects, found);
+      if (scanned.added === 0 || !mayAddProject()) {
+        return { state: studioState(), added: 0 };
+      }
+      adopt(scanned.list);
+      await bench.refreshNames();
+      return { state: studioState(), added: scanned.added };
     }),
   );
 

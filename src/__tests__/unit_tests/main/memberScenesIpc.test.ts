@@ -618,6 +618,73 @@ describe('member scenes over IPC', () => {
     registration.dispose();
   });
 
+  it('puts the scenes that appeared in the projects folder on the list, and nothing else', async () => {
+    const registration = setup();
+    await invoke<Promise<IStudioState>>('studio-open');
+    expect(await invoke('studio-create-project', 'One')).toBe('written');
+    const projectsRoot = path.join(root, 'Documents', 'FluidEQ Studio');
+    // Copied in, or synced from another computer: a scene FluidEQ never made.
+    const copied = path.join(projectsRoot, 'Copied');
+    fs.mkdirSync(copied);
+    await writeStarterProject(copied, { name: 'Copied', id: 'copied' });
+    // A folder with no scene in it is not a project.
+    fs.mkdirSync(path.join(projectsRoot, 'notes'));
+    // A folder the member opened while it was empty, filled since.
+    const shelf = path.join(root, 'shelf');
+    fs.mkdirSync(shelf);
+    chosen = shelf;
+    await invoke<Promise<ILinkFolderResult>>('studio-link-folder');
+    const later = path.join(shelf, 'later');
+    fs.mkdirSync(later);
+    await writeStarterProject(later, { name: 'Later', id: 'later' });
+    const before = await invoke<Promise<IStudioState>>('studio-open');
+
+    const found = await invoke<Promise<{ state: IStudioState; added: number }>>(
+      'studio-rescan-projects',
+    );
+    expect(found.added).toBe(2);
+    expect(
+      found.state.projects.map((entry) => entry.folderName).sort(),
+    ).toEqual(['Copied', 'One', 'later', 'shelf']);
+    // The open project stays open.
+    expect(found.state.activeId).toBe(before.activeId);
+    // Found, not made here: its chat asks first until the member trusts it.
+    const copiedId = found.state.projects.find(
+      (entry) => entry.folderName === 'Copied',
+    )?.id;
+    expect(registration.chatMustAsk(copiedId ?? '')).toBe(true);
+
+    // Looked again with nothing new: nothing added, nothing listed twice.
+    const again = await invoke<Promise<{ state: IStudioState; added: number }>>(
+      'studio-rescan-projects',
+    );
+    expect(again.added).toBe(0);
+    expect(again.state.projects).toHaveLength(4);
+    registration.dispose();
+  });
+
+  it('finds nothing for an account that may not add projects', async () => {
+    const registration = setup();
+    await invoke<Promise<IStudioState>>('studio-open');
+    const projectsRoot = path.join(root, 'Documents', 'FluidEQ Studio');
+    const copied = path.join(projectsRoot, 'Copied');
+    fs.mkdirSync(copied, { recursive: true });
+    await writeStarterProject(copied, { name: 'Copied', id: 'copied' });
+    me = undefined;
+    const refused = await invoke<
+      Promise<{ state: IStudioState; added: number }>
+    >('studio-rescan-projects');
+    expect(refused.added).toBe(0);
+    expect(refused.state.projects).toHaveLength(0);
+    // The control: signed in, the same folder is found.
+    me = ME;
+    const found = await invoke<Promise<{ state: IStudioState; added: number }>>(
+      'studio-rescan-projects',
+    );
+    expect(found.added).toBe(1);
+    registration.dispose();
+  });
+
   it('keeps a FluidEQ scene open to look inside whatever the account owns', async () => {
     const registration = setup();
     await invoke<Promise<IStudioState>>('studio-open');

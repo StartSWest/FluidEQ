@@ -76,6 +76,13 @@ const studio = {
   'studio.project.none': 'Выберите проект',
   'studio.project.empty': 'Проектов пока нет',
   'studio.project.add': 'Открыть папку…',
+  'studio.project.rescan': 'Найти новые проекты',
+  'studio.project.rescanning': 'Поиск новых проектов…',
+  'studio.project.rescanNone': 'Новых проектов нет',
+  'studio.project.rescanOne': 'Найден 1 новый проект',
+  'studio.project.rescanMany': 'Найдено новых проектов: {count}',
+  'studio.project.rescanHint':
+    'Искать в папке проектов сцены, которых ещё нет в этом списке',
   'studio.project.published': 'Опубликовано',
   'studio.project.publishedHint':
     'Эта версия есть в галерее для всех, и с тех пор ничего не менялось',

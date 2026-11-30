@@ -72,7 +72,7 @@ export const sceneIdFor = (name: string): string => {
 };
 
 /** Whether `folder` holds a scene: a plain `pack.json` of its own. */
-const holdsScene = async (folder: string): Promise<boolean> => {
+export const holdsScene = async (folder: string): Promise<boolean> => {
   try {
     return (await fs.promises.lstat(path.join(folder, MANIFEST_FILE))).isFile();
   } catch {
@@ -81,24 +81,17 @@ const holdsScene = async (folder: string): Promise<boolean> => {
 };
 
 /**
- * The projects a folder the member opened stands for: the folder itself when
- * it holds a scene, or when nothing in it does (an empty folder is where a
- * chat's files get saved); otherwise every folder directly inside it that
- * holds one, in name order. Opened as one project, a folder of scenes showed
- * nothing but "pack.json is missing".
- *
- * One level down, and never through a link: a junction in a projects folder
- * can point anywhere, the folder itself included.
+ * Every folder directly inside `folder` that holds a scene, in name order,
+ * or none when it holds none or cannot be read. One level down, and never
+ * through a link: a junction in a projects folder can point anywhere, the
+ * folder itself included.
  */
-export const findProjectFolders = async (folder: string): Promise<string[]> => {
-  if (await holdsScene(folder)) {
-    return [folder];
-  }
+export const findScenesInside = async (folder: string): Promise<string[]> => {
   let entries: fs.Dirent[];
   try {
     entries = await fs.promises.readdir(folder, { withFileTypes: true });
   } catch {
-    return [folder];
+    return [];
   }
   const inside = entries
     .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
@@ -112,9 +105,23 @@ export const findProjectFolders = async (folder: string): Promise<string[]> => {
       (await holdsScene(candidate)) ? candidate : undefined,
     ),
   );
-  const found = scenes.filter(
+  return scenes.filter(
     (candidate): candidate is string => candidate !== undefined,
   );
+};
+
+/**
+ * The projects a folder the member opened stands for: the folder itself when
+ * it holds a scene, or when nothing in it does (an empty folder is where a
+ * chat's files get saved); otherwise every folder directly inside it that
+ * holds one (`findScenesInside`). Opened as one project, a folder of scenes
+ * showed nothing but "pack.json is missing".
+ */
+export const findProjectFolders = async (folder: string): Promise<string[]> => {
+  if (await holdsScene(folder)) {
+    return [folder];
+  }
+  const found = await findScenesInside(folder);
   return found.length > 0 ? found : [folder];
 };
 

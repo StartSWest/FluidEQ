@@ -77,6 +77,13 @@ const studio = {
   'studio.project.none': 'Scegli un progetto',
   'studio.project.empty': 'Ancora nessun progetto',
   'studio.project.add': 'Apri una cartella…',
+  'studio.project.rescan': 'Cerca nuovi progetti',
+  'studio.project.rescanning': 'Ricerca di nuovi progetti…',
+  'studio.project.rescanNone': 'Nessun nuovo progetto',
+  'studio.project.rescanOne': '1 nuovo progetto trovato',
+  'studio.project.rescanMany': 'Nuovi progetti trovati: {count}',
+  'studio.project.rescanHint':
+    'Cerca nella cartella dei progetti le scene che non sono ancora in questo elenco',
   'studio.project.published': 'Pubblicata',
   'studio.project.publishedHint':
     'Questa versione è nella galleria per tutti e da allora non è cambiato nulla',

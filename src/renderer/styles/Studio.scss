@@ -521,6 +521,27 @@ $studio-stage-floor: 148px;
   }
 }
 
+// "Find new projects" (`StudioProjectsRescan.tsx`): its words change as it
+// looks and answers, on one line always, so the footer never grows a line
+// under the pointer; its arrows turn while the scan is out.
+.studio-projects__rescan {
+  &[aria-disabled='true'] {
+    cursor: progress;
+  }
+}
+
+.studio-projects__rescan-label {
+  @include truncate;
+}
+
+.studio-projects__rescan-turn {
+  animation: control-spin 0.9s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 .studio-projects-step.button.small {
   flex: 0 0 30px;
   width: 30px;

@@ -97,6 +97,15 @@ export type TNewProjectResult =
   /** Nobody is signed in to keep a project under. */
   | 'signed-out';
 
+/**
+ * What a scan for new projects did: the list as it is after, and how many
+ * folders it found that were not on it.
+ */
+export interface IRescanProjectsResult {
+  state: IStudioState;
+  added: number;
+}
+
 /** What "Open a folder…" did. */
 export interface ILinkFolderResult {
   state: IStudioState;

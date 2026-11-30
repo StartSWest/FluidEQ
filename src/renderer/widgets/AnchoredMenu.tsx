@@ -194,20 +194,35 @@ const positionFrom = (
  * of its trigger and never over it: its top and height are set outright,
  * never capped after the fact, so the edge being dragged is the only one
  * that moves.
+ *
+ * A menu that fits its content instead (`fitFrame`) takes the frame's
+ * height as its cap, and is held by the edge that meets the trigger: a short
+ * list stays as short as it always was, a long one uses the height its
+ * reader gave it, and a search that narrows the list shrinks it towards the
+ * trigger as every other menu here does.
  */
 const framedFrom = (
   rect: DOMRect,
   frame: IMenuFrame,
   align: 'left' | 'right',
   minHeight: number,
+  fit: boolean,
 ) => {
-  const placed = placeFrame(frame, bandOf(rect), menuRoom(), minHeight);
+  const band = bandOf(rect);
+  const placed = placeFrame(frame, band, menuRoom(), minHeight);
   const width = Math.min(frame.width, window.innerWidth - 2 * MARGIN);
   const up = placed.side === 'up';
+  let vertical;
+  if (!fit) {
+    vertical = { top: placed.top, height: placed.height };
+  } else if (up) {
+    vertical = { bottom: window.innerHeight - band.top };
+  } else {
+    vertical = { top: placed.top };
+  }
   const style = {
     position: 'fixed' as const,
-    top: placed.top,
-    height: placed.height,
+    ...vertical,
     maxHeight: placed.height,
     // Never wider than the window less its margins; a window resized while
     // it is open places it again (`resize` below).
@@ -249,6 +264,7 @@ const AnchoredMenu = ({
   align = 'right',
   frame,
   minFrameHeight = 0,
+  fitFrame = false,
   children,
 }: {
   /** The control it hangs off. Its position on screen is the whole input. */
@@ -270,6 +286,8 @@ const AnchoredMenu = ({
    * while that side has room for this much (`placeFrame`).
    */
   minFrameHeight?: number;
+  /** A framed menu as tall as its content, up to the frame's height. */
+  fitFrame?: boolean;
   children: ReactNode;
 }) => {
   const [placement, setPlacement] = useState<{
@@ -313,7 +331,7 @@ const AnchoredMenu = ({
     const place = () => {
       const rect = anchor.getBoundingClientRect();
       if (sized) {
-        setPlacement(framedFrom(rect, sized, align, minFrameHeight));
+        setPlacement(framedFrom(rect, sized, align, minFrameHeight, fitFrame));
         return;
       }
       const placed = positionFrom(
@@ -373,6 +391,7 @@ const AnchoredMenu = ({
     frameSide,
     frameHeight,
     minFrameHeight,
+    fitFrame,
   ]);
 
   if (!exit.present || !placement || typeof document === 'undefined') {

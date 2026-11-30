@@ -156,7 +156,7 @@ const open = () => {
 
 const grip = (name: string) => {
   const found = name.includes('-')
-    ? menu().querySelector<HTMLElement>(`.look-picker__grip--${name}`)
+    ? menu().querySelector<HTMLElement>(`.menu-grip--${name}`)
     : screen.getByRole('separator', { name: `graph.picker.${name}` });
   if (!found) {
     throw new Error(`no ${name} grip`);

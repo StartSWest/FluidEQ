@@ -76,6 +76,13 @@ const studio = {
   'studio.project.none': 'プロジェクトを選択',
   'studio.project.empty': 'まだプロジェクトがありません',
   'studio.project.add': 'フォルダーを開く…',
+  'studio.project.rescan': '新しいプロジェクトを探す',
+  'studio.project.rescanning': '新しいプロジェクトを探しています…',
+  'studio.project.rescanNone': '新しいプロジェクトはありません',
+  'studio.project.rescanOne': '新しいプロジェクトが 1 件見つかりました',
+  'studio.project.rescanMany': '見つかった新しいプロジェクト: {count} 件',
+  'studio.project.rescanHint':
+    'プロジェクト フォルダーから、まだこの一覧にないシーンを探します',
   'studio.project.published': '公開中',
   'studio.project.publishedHint':
     'このバージョンは全員向けにギャラリーにあり、その後の変更はありません',
