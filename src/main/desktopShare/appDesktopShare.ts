@@ -19,6 +19,7 @@ import {
   packIdOfLook,
   resolveSceneName,
 } from '../../common/scenePacks';
+import { appVersion } from '../appVersion';
 import type { IWallpaperSharing } from '../wallpaper/sharing';
 import type { IMemberLooks, IOfficialLooks } from '../wallpaper/scenes';
 import { createDesktopShare } from './desktopShare';
@@ -119,7 +120,10 @@ export const createAppDesktopShare = (
           desktopPipeName({ key: keyNow(), sessionId: currentSessionId }),
         listenerAccount: listenerAccountOfPipe,
         app: 'fluideq',
-        appVersion: app.getVersion(),
+        // The shipped version, never Electron's: Electron's own version
+        // call answers Electron's in `pnpm dev`, and FluidWallpapers logs
+        // and compares what is said here.
+        appVersion: appVersion(),
         features: FEATURES,
         readKey,
         logger: log,
