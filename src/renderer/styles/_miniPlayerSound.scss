@@ -147,9 +147,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-// FluidEQ on or off, as the power sign on a round key: bare while off, lit
-// in the accent while on.
+// FluidEQ on or off: the main window's power key in small (Ivan, 2026-11-29:
+// "the power button in the amp is too flat", "add border and some nice style
+// clean"; he picked this face from three, artifact GwtHu7RpU9p7otgXw32hpq).
+// A solid bezel of the well round the key, 2px clear of a face with its own
+// edge; off, the face is the line face, on, a disc of the solid accent with
+// the glyph in its label colour - the same states as `.side-bar__power-button`
+// (SideBar.scss). It was a bare glyph that only took an 18% accent tint when
+// on. Both rings are 2px: a 1px circle at this size anti-aliases into the
+// gnawed line the big key's first bezel was sent back for. The 32px box is
+// the one the head row was laid out around, so nothing beside it moves.
 .player-sound__power {
+  position: relative;
   display: grid;
   flex: none;
   width: 32px;
@@ -161,31 +170,102 @@ SPDX-License-Identifier: GPL-3.0-or-later
   background: none;
   color: var(--player-text-soft);
   cursor: pointer;
-  transition: $transition-control;
+  transition: color 160ms ease;
 
+  // The bezel, on the box's own edge.
+  &::before {
+    position: absolute;
+    inset: 0;
+    border: 2px solid $track-well;
+    border-radius: 50%;
+    content: '';
+    transition: border-color 160ms ease;
+  }
+
+  // The face: 24px, inside the bezel and its 2px gap.
+  &::after {
+    position: absolute;
+    inset: 4px;
+    border: 2px solid $edge-rest;
+    border-radius: 50%;
+    content: '';
+    transition:
+      border-color 160ms ease,
+      background 160ms ease;
+  }
+
+  // Over the face, which is painted after the content.
   .player-icon {
-    width: 15px;
-    height: 15px;
+    position: relative;
+    z-index: 1;
+    width: 13px;
+    height: 13px;
   }
 
   &:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--player-text) 9%, transparent);
     color: var(--player-text);
+
+    &::after {
+      border-color: $edge-hover;
+      background: $fill-hover;
+    }
   }
 
-  &[aria-pressed='true'],
-  &[aria-pressed='true']:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--accent) 18%, transparent);
-    color: var(--accent-light);
+  &:active:not(:disabled)::after {
+    border-color: $edge-lit;
+    background: $fill-lit;
+  }
+
+  &[aria-pressed='true'] {
+    color: $on-accent;
+
+    &::before {
+      border-color: $edge-lit;
+    }
+
+    &::after {
+      border-color: $secondary-default;
+      background: $secondary-default;
+    }
+
+    // The accent's light is a deep ink on the white window whatever the
+    // accent, so the glyph turns the floor's colour over it, as on the big
+    // key.
+    &:hover:not(:disabled) {
+      color: $surface-base;
+
+      &::after {
+        border-color: $secondary-light;
+        background: $secondary-light;
+      }
+    }
+
+    &:active:not(:disabled)::after {
+      border-color: $secondary-default;
+      background: color-mix(in srgb, $secondary-default 78%, $surface-base);
+    }
+  }
+
+  // Keyboard focus is the bezel in the focus colour: a ring on the key
+  // itself would be lost on the lit disc.
+  &:focus-visible {
+    outline: none;
+
+    &::before {
+      border-color: $focus-edge;
+    }
   }
 
   &:disabled {
-    cursor: default;
-    opacity: 0.4;
+    @include control-disabled;
   }
 
-  &:focus-visible {
-    @include focus-ring;
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &::before,
+    &::after {
+      transition: none;
+    }
   }
 }
 
