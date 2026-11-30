@@ -301,16 +301,66 @@ describe('the song shelf', () => {
   );
 
   it('ranks a search exactly as searchTracks does', () => {
-    ['leo', 'nsync', 'blue', 'ELAN', "n'sync", 'pop', 'zz'].forEach(
-      (search) => {
-        const ids = trackIdsOf(
-          all({ shelf: 'tracks', scope: {}, search, direction: 'asc' }),
-        );
-        expect(ids).toEqual(
-          searchTracks(TRACKS, search).map((track) => track.id),
-        );
-      },
+    [
+      'leo',
+      'nsync',
+      'blue',
+      'ELAN',
+      "n'sync",
+      'pop',
+      'milesdavis',
+      'kindofblue',
+      'miles-davis',
+      'zz',
+    ].forEach((search) => {
+      const ids = trackIdsOf(
+        all({ shelf: 'tracks', scope: {}, search, direction: 'asc' }),
+      );
+      expect(ids).toEqual(
+        searchTracks(TRACKS, search).map((track) => track.id),
+      );
+    });
+  });
+
+  it('finds compact names in persisted tags without changing grouping keys', () => {
+    const normal = trackIdsOf(
+      all({
+        shelf: 'tracks',
+        scope: {},
+        search: 'Miles Davis',
+        direction: 'asc',
+      }),
     );
+    expect(normal.length).toBeGreaterThan(0);
+    expect(
+      trackIdsOf(
+        all({
+          shelf: 'tracks',
+          scope: {},
+          search: 'milesdavis',
+          direction: 'asc',
+        }),
+      ),
+    ).toEqual(normal);
+    const album = trackIdsOf(
+      all({
+        shelf: 'tracks',
+        scope: {},
+        search: 'Kind of Blue',
+        direction: 'asc',
+      }),
+    );
+    expect(album.length).toBeGreaterThan(0);
+    expect(
+      trackIdsOf(
+        all({
+          shelf: 'tracks',
+          scope: {},
+          search: 'kindofblue',
+          direction: 'asc',
+        }),
+      ),
+    ).toEqual(album);
   });
 
   it('narrows to the folder the reader stands in, and only it', () => {
@@ -399,7 +449,13 @@ const groupFields = (items: TLibraryListItem[]): Omit<TGroupItem, 'near'>[] =>
     if (item.kind === 'track' || item.kind === 'heading') {
       throw new Error('a group was expected');
     }
+    // `hasFolders` is the tree's own question, asked of the store alone and
+    // held by its own test below; the grouping models never had it.
     const { near: _near, ...rest } = item;
+    if (rest.kind === 'folder') {
+      const { hasFolders: _hasFolders, ...folder } = rest;
+      return folder;
+    }
     return rest;
   });
 
@@ -630,17 +686,83 @@ describe('the folder shelves', () => {
   });
 
   it('lists the roots as rootFolders does', () => {
-    const items = all({
-      shelf: 'roots',
-      scope: {},
-      sort: 'added',
-      direction: 'asc',
-    });
+    const items = groupFields(
+      all({
+        shelf: 'roots',
+        scope: {},
+        sort: 'added',
+        direction: 'asc',
+      }),
+    );
     expect(items).toEqual(
       sortFolders(rootFolders(TRACKS, ROOTS), 'added').map((folder) => ({
         kind: 'folder',
         ...folder,
       })),
+    );
+  });
+
+  // The rail's tree draws a caret only where opening a folder finds one.
+  it('says which folders have a folder of music beneath them', () => {
+    const folders = new Set(TRACKS.map((track) => trackFolderPath(track.path)));
+    const hasBeneath = (id: string) =>
+      Array.from(folders).some((folder) => folder.startsWith(`${id}/`));
+    const listed = [
+      ...all({ shelf: 'roots', scope: {}, direction: 'asc' }),
+      ...all({
+        shelf: 'children',
+        scope: {},
+        parent: 'C:/Music',
+        direction: 'asc',
+      }),
+    ].filter((item) => item.kind === 'folder');
+    // Both answers present, so neither "always" nor "never" can pass.
+    expect(listed.some((item) => item.hasFolders === true)).toBe(true);
+    expect(listed.some((item) => item.hasFolders !== true)).toBe(true);
+    listed.forEach((item) => {
+      expect([item.id, item.hasFolders === true]).toEqual([
+        item.id,
+        hasBeneath(item.id),
+      ]);
+    });
+  });
+});
+
+describe('a list of songs summed', () => {
+  it('counts the songs and adds their lengths in one answer', () => {
+    const query: ILibraryListQuery = {
+      shelf: 'tracks',
+      scope: { beneath: 'C:/Music' },
+      direction: 'asc',
+    };
+    const songs = all(query).flatMap((item) =>
+      item.kind === 'track' ? [item.track] : [],
+    );
+    expect(songs.length).toBeGreaterThan(0);
+    expect(ask({ type: 'totals', query })).toEqual({
+      count: songs.length,
+      durationMs: songs.reduce(
+        (total, track) => total + (track.durationMs ?? 0),
+        0,
+      ),
+    });
+  });
+
+  it('sums only what a search keeps', () => {
+    const query: ILibraryListQuery = {
+      shelf: 'tracks',
+      scope: {},
+      search: 'queen',
+      direction: 'asc',
+    };
+    const songs = all(query).flatMap((item) =>
+      item.kind === 'track' ? [item.track] : [],
+    );
+    // A search that keeps some and not all, or the sum proves nothing.
+    expect(songs.length).toBeGreaterThan(0);
+    expect(songs.length).toBeLessThan(TRACKS.length);
+    expect((ask({ type: 'totals', query }) as { count: number }).count).toBe(
+      songs.length,
     );
   });
 });
@@ -702,38 +824,37 @@ describe('the other questions', () => {
     ).toEqual(ids);
   });
 
-  it('lists an album as pressed, its folder-mates after by title, and lights what the toolbar searched', () => {
+  it('lists an album as pressed and nothing else, and lights what the toolbar searched', () => {
     const album = albumKey(TRACKS[0]);
     const items = all({
       shelf: 'tracks',
-      scope: { album, withFolderMates: true },
+      scope: { album },
       natural: 'disc',
       direction: 'asc',
     });
-    const own =
+    const own = (
       groupIntoAlbums(TRACKS).find((entry) => entry.id === album)?.trackIds ??
-      [];
-    const folders = new Set(
-      own.map((id) => trackFolderPath((byId.get(id) as ILibraryTrack).path)),
+      []
+    ).map((id) => byId.get(id) as ILibraryTrack);
+    const pressed = [...own].sort(
+      (left, right) =>
+        (left.discNo ?? 1) - (right.discNo ?? 1) ||
+        (left.trackNo ?? 0) - (right.trackNo ?? 0),
     );
-    const mates = sortTracks(
-      TRACKS.filter(
-        (track) =>
-          !own.includes(track.id) && folders.has(trackFolderPath(track.path)),
-      ),
-      'title',
-    );
-    expect(trackIdsOf(items)).toEqual([
-      ...own,
-      ...mates.map((track) => track.id),
-    ]);
+    expect(trackIdsOf(items)).toEqual(pressed.map((track) => track.id));
+    // The control: the album's folders hold songs that are not on it, which
+    // its page once listed after it.
+    const folders = new Set(own.map((track) => trackFolderPath(track.path)));
     expect(
-      items.filter((item) => item.kind === 'track' && item.folderOnly).length,
-    ).toBe(mates.length);
+      TRACKS.some(
+        (track) =>
+          !own.includes(track) && folders.has(trackFolderPath(track.path)),
+      ),
+    ).toBe(true);
 
     const marked = all({
       shelf: 'tracks',
-      scope: { album, withFolderMates: true },
+      scope: { album },
       natural: 'disc',
       mark: 'leo',
       direction: 'asc',
@@ -855,7 +976,7 @@ describe('the questions a queue and a panel ask', () => {
     const album = albumKey(TRACKS[0]);
     const query: ILibraryListQuery = {
       shelf: 'tracks',
-      scope: { album, withFolderMates: true },
+      scope: { album },
       natural: 'disc',
       mark: 'leo',
       direction: 'asc',

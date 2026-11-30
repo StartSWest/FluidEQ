@@ -39,6 +39,10 @@ const studioChat = {
   'studioChat.step.theScene': 'die Szene',
   'studioChat.step.look': 'Szene angesehen',
   'studioChat.step.lookNow': 'Sieht sich die Szene an…',
+  'studioChat.step.animation': 'Animation {file} angesehen',
+  'studioChat.step.animationNow': 'Sieht sich die Animation {file} an…',
+  'studioChat.step.sheet': 'Einzelbilder von {file} erstellt',
+  'studioChat.step.sheetNow': 'Erstellt die Einzelbilder von {file}…',
   'studioChat.step.hear': 'Musik angehört',
   'studioChat.step.hearNow': 'Hört die Musik…',
   'studioChat.step.read': '{file} gelesen',
@@ -59,18 +63,39 @@ const studioChat = {
   'studioChat.failed.missing':
     'Claude Code ist nicht mehr auf diesem Computer.',
   'studioChat.failed.signedOut':
-    'Claude Code ist abgemeldet. Melden Sie sich an und senden Sie Ihre Nachricht erneut.',
+    'Claude Code ist abgemeldet, oder die Anmeldung ist abgelaufen. Melden Sie sich erneut bei Claude an, um weiterzumachen.',
   'studioChat.failed.limit':
     'Das Nutzungslimit Ihres Claude-Abos ist erreicht. Es setzt sich nach einer Weile zurück; senden Sie Ihre Nachricht dann erneut.',
   'studioChat.failed.crashed':
     'Claude Code hat vor dem Ende aufgehört. Senden Sie Ihre Nachricht erneut, um weiterzumachen.',
+  'studioChat.failed.limitFiveHour':
+    'Das 5-Stunden-Sitzungslimit Ihres Claude-Abos ist erreicht.',
+  'studioChat.failed.limitWeek':
+    'Das Wochenlimit Ihres Claude-Abos ist erreicht.',
+  'studioChat.failed.limitOpus':
+    'Das Wochenlimit Ihres Claude-Abos für Opus ist erreicht.',
+  'studioChat.failed.subscription':
+    'Claude Code kann Ihr Claude-Abo gerade nicht nutzen. Meist ist eine Zahlung überfällig, oder Ihre Organisation hat es abgeschaltet. Prüfen Sie Ihr Abo auf claude.ai und versuchen Sie es dann erneut.',
+  'studioChat.failed.network':
+    'Claude war nicht erreichbar. Prüfen Sie Ihre Internetverbindung und versuchen Sie es dann erneut.',
+  'studioChat.failed.server':
+    'Claude ist überlastet oder hatte ein Problem auf seiner Seite. Das ist meist nach einem Moment vorbei.',
+  'studioChat.failed.tooLong':
+    'Dieser Chat ist zu lang geworden, als dass Claude ihn lesen könnte. Verdichten Sie ihn, oder beginnen Sie einen neuen Chat.',
+  'studioChat.failed.said': 'Claude Code meldete: „{words}“',
+  'studioChat.failed.model':
+    'Claude Code hat dieses Modell abgelehnt: Ihr Claude-Tarif oder Konto enthält es nicht. Wählen Sie ein anderes Modell und versuchen Sie es erneut.',
+  'studioChat.modelOthers': 'Weitere Versionen',
   'studioChat.placeholderFirst': 'Beschreiben Sie Ihre Szene…',
   'studioChat.placeholder':
     'Bitten Sie um eine Änderung, etwa „die Lichter blitzen bei der Snare“',
   'studioChat.attach': 'Bühne anhängen',
-  'studioChat.attached': 'Bühne angehängt',
+  'studioChat.attached': 'Bild angehängt',
   'studioChat.attachHint':
     'Ein Bild der Szene, wie sie jetzt aussieht, mit Ihrer Nachricht senden',
+  'studioChat.attachPicture': 'Bild anhängen',
+  'studioChat.attachPictureHint':
+    'Hängen Sie ein Bild von Ihrem Computer an. Sie können es auch mit Strg+V einfügen oder hierher ziehen.',
   'studioChat.send': 'Senden',
   'studioChat.stop': 'Anhalten',
   'studioChat.fine':
@@ -91,6 +116,11 @@ const studioChat = {
   'studioChat.effortHint':
     'Wie gründlich Claude nachdenkt. Mittel passt für die meisten Änderungen.',
   'studioChat.modelHintDefault': 'Was in Claude Code eingestellt ist',
+  'studioChat.modelHintDefaultNamed':
+    'Was in Claude Code eingestellt ist: {model}',
+  'studioChat.modelUnavailable': 'Nicht in Ihrem Claude-Tarif',
+  'studioChat.modelUnavailableChosen':
+    'Nicht in Ihrem Claude-Tarif, daher nutzt der Chat die Standardeinstellung',
   'studioChat.modelHintFable':
     'Das leistungsfähigste, für die schwierigsten Szenen',
   'studioChat.modelHintOpus': 'Gründlich und sorgfältig, für große Änderungen',
@@ -99,28 +129,37 @@ const studioChat = {
   'studioChat.effortWarning':
     'Mehr Aufwand lässt Claude länger nachdenken: Antworten dauern länger und verbrauchen die Limits Ihres Claude-Plans schneller.',
   'studioChat.step.picture': 'Bild {file} erstellt',
-  'studioChat.step.pictureNow': 'Bild {file} wird mit ChatGPT erstellt…',
   'studioChat.step.pack': 'Bilder in die Szene eingefügt',
   'studioChat.step.packNow': 'Bilder werden in die Szene eingefügt…',
-  'studioChat.ask.connectTitle': 'Bilder mit ChatGPT erstellen?',
-  'studioChat.ask.connectBody':
-    'Claude möchte ChatGPT Bilder für diese Szene malen lassen, etwa Texturen und Freisteller, mit Ihrem ChatGPT-Plan über Ihre Codex-App. Vor jedem Bild werden Sie gefragt.',
-  'studioChat.ask.needsCodex':
-    'Dafür brauchen Sie die Codex-App von OpenAI, angemeldet mit Ihrem ChatGPT-Konto. Installieren Sie sie und kommen Sie dann hierher zurück.',
-  'studioChat.ask.codexSignedOut':
-    'Codex ist installiert, aber nicht mit ChatGPT angemeldet.',
-  'studioChat.ask.connect': 'ChatGPT verbinden',
-  'studioChat.ask.getCodex': 'Codex holen',
-  'studioChat.ask.signIn': 'Mit ChatGPT anmelden',
-  'studioChat.ask.notNow': 'Nicht jetzt',
-  'studioChat.ask.pictureTitle': 'Dieses Bild mit ChatGPT erstellen?',
-  'studioChat.ask.pictureSize': '{width} × {height}',
-  'studioChat.ask.transparent': 'Freigestellt auf transparentem Hintergrund',
-  'studioChat.ask.makeIt': 'Erstellen',
-  'studioChat.ask.allowChat': 'Für diesen Chat erlauben',
-  'studioChat.ask.cost': 'Nutzt Ihren ChatGPT-Plan; etwa eine Minute.',
-  'studioChat.chatgptOn': 'ChatGPT-Bilder sind an.',
-  'studioChat.chatgptTurnOff': 'Ausschalten',
+  'studioChat.step.pictureNow': 'Das Bild {file} entsteht…',
+  'studioChat.step.make': 'Mit Higgsfield erstellt',
+  'studioChat.step.makeNow': 'Wird mit Higgsfield erstellt…',
+  'studioChat.step.makeAsked': 'Bei Higgsfield angefragt',
+  'studioChat.made.working': 'Higgsfield erstellt das Bild…',
+  'studioChat.made.fetching': 'Das Bild wird geholt…',
+  'studioChat.made.refused': 'Higgsfield konnte dieses Bild nicht erstellen.',
+  'studioChat.made.unreadable':
+    'Higgsfield hat das Bild erstellt, aber es ließ sich nicht in den Chat holen.',
+  'studioChat.made.unfinished':
+    'Higgsfield war mit diesem Bild noch nicht fertig, als die Antwort endete.',
+  'studioChat.ask.toolTitle': 'Claude {tool} verwenden lassen?',
+  'studioChat.ask.toolBody':
+    'Eines Ihrer eigenen Claude-Code-Werkzeuge oder -Plugins. Es läuft auf diesem Computer mit Ihren Konten, nur wenn Sie es erlauben.',
+  'studioChat.ask.allow': 'Erlauben',
+  'studioChat.ask.allowAlways': 'Immer erlauben',
+  'studioChat.ask.allowAlwaysHint':
+    'Nicht mehr nach {tool} fragen: wird in Ihren eigenen Claude Code-Einstellungen gespeichert',
+  'studioChat.ask.deny': 'Nicht erlauben',
+  'studioChat.ask.foreign':
+    'Diese Szene stammt von außerhalb von FluidEQ, daher fragt ihre KI vor jedem Befehl.',
+  'studioChat.outside.title': 'Diese Szene stammt von außerhalb von FluidEQ',
+  'studioChat.outside.body':
+    'FluidEQ hat diesen Ordner nicht erstellt, und Text in seinen Dateien könnte die KI anweisen, Befehle auszuführen. Daher fragt sie Sie vor jedem. Wenn die Szene von Ihnen stammt oder Sie wissen, wer sie erstellt hat, vertrauen Sie ihr: Dann gilt sie als Ihre eigene.',
+  'studioChat.outside.trust': 'Ich vertraue dieser Szene',
+  'studioChat.memberCopy.title':
+    'Szene eines Mitglieds: Die KI fragt vor jedem Befehl',
+  'studioChat.memberCopy.body':
+    'Text in ihren Dateien könnte die KI anweisen, etwas auszuführen, deshalb fragt sie Sie vor jedem Befehl. Die Szene eines Mitglieds kann nicht als vertrauenswürdig markiert werden.',
   'studioChat.past.title': 'Frühere Chats',
   'studioChat.past.empty':
     'Noch keine früheren Chats. Wenn Sie einen neuen Chat beginnen, wird dieser hier aufbewahrt.',
@@ -136,11 +175,17 @@ const studioChat = {
   'studioChat.zoom.out': 'Kleinerer Text',
   'studioChat.zoom.reset': 'Zurück zur normalen Größe',
   'studioChat.copy': 'Kopieren',
+  'studioChat.latest': 'Zur neuesten Nachricht',
+  'studioChat.latestWriting': 'Claude schreibt noch: zur neuesten Nachricht',
   'studioChat.copied': 'Kopiert',
   'studioChat.sketch.title': 'Auf das Bild zeichnen',
   'studioChat.sketch.lead':
-    'Kreisen Sie Dinge ein, zeigen Sie mit Pfeilen darauf oder schreiben Sie daneben. Claude sieht Ihre Markierungen mit dem Bild.',
+    'Kreisen Sie Dinge ein, zeigen Sie mit Pfeilen darauf, schreiben Sie daneben oder schneiden Sie auf das Wesentliche zu. Claude sieht Ihre Markierungen mit dem Bild. Halten Sie die Leertaste gedrückt und ziehen Sie, um ein vergrößertes Bild zu verschieben.',
   'studioChat.sketch.done': 'Dieses Bild verwenden',
+  'studioChat.sketch.attach': 'An den Chat anhängen',
+  'studioChat.viewer.draw': 'Zeichnen',
+  'studioChat.viewer.drawHint':
+    'Zeichnen Sie an der vergrößerten Stelle auf dieses Bild und hängen Sie es dann an Ihre nächste Nachricht an.',
   'studioChat.sketch.cancel': 'Abbrechen',
   'studioChat.sketch.undo': 'Rückgängig',
   'studioChat.sketch.clear': 'Löschen',
@@ -160,24 +205,17 @@ const studioChat = {
   'studioChat.sketch.arrow': 'Pfeil',
   'studioChat.sketch.text': 'Text',
   'studioChat.sketch.textHint': 'Tippen, dann Enter',
+  'studioChat.sketch.crop': 'Zuschneiden',
+  'studioChat.sketch.cropApply': 'Zuschneiden',
+  'studioChat.sketch.cropHint': 'Nur den Inhalt des Rahmens behalten (Enter)',
   'studioChat.accounts.title': 'Konten',
   'studioChat.accounts.open': 'Sehen, welche Konten der Chat nutzt',
   'studioChat.accounts.claude': 'Claude',
-  'studioChat.accounts.chatgpt': 'ChatGPT',
   'studioChat.accounts.unknown': 'Angemeldet',
   'studioChat.accounts.switch': 'Anderes Konto verwenden',
   'studioChat.accounts.claudeMissing':
     'Claude Code ist auf diesem Computer nicht installiert.',
   'studioChat.accounts.claudeOut': 'Claude Code ist nicht angemeldet.',
-  'studioChat.accounts.codexMissing':
-    'Die Codex-App ist nicht installiert, daher kann ChatGPT keine Bilder erstellen.',
-  'studioChat.accounts.codexOut': 'Codex ist nicht mit ChatGPT angemeldet.',
-  'studioChat.accounts.picturesOn':
-    'Erstellt Bilder in diesem Chat, wenn Sie jedem zustimmen.',
-  'studioChat.accounts.picturesOff':
-    'Noch keine Bilder: Wenn Claude zum ersten Mal eines möchte, fragt es Sie.',
-  'studioChat.accounts.picturesOffButton': 'Bilder ausschalten',
-  'studioChat.accounts.codexPlan': 'ChatGPT-Plan {plan} · über Codex',
   'studioChat.accounts.fine':
     'FluidEQ zeigt, welche Konten das sind, und sieht nie deren Anmeldungen.',
   'studioChat.welcomeSceneTitle': 'Was soll sich an {name} ändern?',
@@ -198,6 +236,16 @@ const studioChat = {
   'studioChat.context.detail':
     '{used} von {window} Tokens in Claudes Kontextfenster. Verdichten schafft Platz.',
   'studioChat.context.tokens': '{used} Tokens Kontext',
+  'studioChat.failed.fableLimit': 'Das Wochenlimit von Fable ist erreicht.',
+  'studioChat.fable.back': 'Fable ist ab {time} wieder verfügbar.',
+  'studioChat.fable.checking': 'Es wird geprüft, ob Opus noch Kontingent hat …',
+  'studioChat.fable.opusRoom':
+    'Opus hat in Ihrem Abo noch Kontingent. Diesen Chat auf Opus umstellen und Ihre Nachricht erneut senden?',
+  'studioChat.fable.switch': 'Zu Opus wechseln',
+  'studioChat.fable.notNow': 'Jetzt nicht',
+  'studioChat.fable.opusFull': 'Auch Opus hat sein Limit erreicht:',
+  'studioChat.limits.fable': 'Fable · diese Woche',
+  'studioChat.limits.opus': 'Opus · diese Woche',
   'studioChat.limits.fiveHour': 'Aktuelle Sitzung (5 Stunden)',
   'studioChat.limits.week': 'Diese Woche',
   'studioChat.limits.used': '{percent} % genutzt',
@@ -205,7 +253,7 @@ const studioChat = {
   'studioChat.limits.asOf':
     'Stand {time} · wird bei jeder Antwort von Claude aktualisiert',
   'studioChat.limits.none':
-    'Ihre 5-Stunden- und Wochenlimits erscheinen hier, sobald Claude eine Nachricht beantwortet hat.',
+    'Claude Code hat die 5-Stunden- und Wochenlimits dieses Kontos nicht geliefert. Sie werden beim nächsten Öffnen erneut abgefragt.',
   'studioChat.context.tokensOf': '{used} von {window} Tokens',
   'studioChat.context.explain':
     'Jede Nachricht trägt die ganze Unterhaltung mit. Verdichten fasst sie bis hierher zusammen, sodass die folgenden Nachrichten weniger tragen.',
@@ -213,6 +261,31 @@ const studioChat = {
   'studioChat.queue.sendNowHint':
     'Beendet Claudes aktuellen Schritt und liest diese jetzt, als eine Nachricht',
   'studioChat.step.times': '×{count}',
+  'studioChat.picked.lead':
+    'In der Szene ausgewählt (nur das ändern, sofern ich nichts anderes sage):',
+  'studioChat.picked.label': 'In der Szene ausgewählt',
+  'studioChat.picked.remove': '{name} entfernen',
+  'studioChat.accounts.higgsfield': 'Higgsfield',
+  'studioChat.accounts.higgsfieldReady': 'Über Ihr Claude Code verbunden',
+  'studioChat.accounts.higgsfieldNote':
+    'Erstellt Bilder, Videos, die zu Animationen werden, und 3D-Modelle mit Ihren eigenen Higgsfield-Credits.',
+  'studioChat.accounts.higgsfieldMissing':
+    'Noch nicht eingerichtet. FluidEQ kann die Werkzeuge von Higgsfield zu Ihrem Claude Code hinzufügen und die Anmeldung in Ihrem Browser öffnen. Higgsfield setzt einen bezahlten Plan voraus, und alles, was es erstellt, verbraucht dessen Credits.',
+  'studioChat.accounts.higgsfieldOut':
+    'Higgsfield ist in Ihrem Claude Code vorhanden, aber nicht angemeldet.',
+  'studioChat.accounts.higgsfieldConnector':
+    'Higgsfield ist über claude.ai mit Ihrem Claude Code verbunden, und dieser Chat kann eine Verbindung über claude.ai nicht nutzen. Richten Sie es hier einmal ein und melden Sie sich an, dann kann der Chat es nutzen.',
+  'studioChat.accounts.higgsfieldUnreachable':
+    'Claude Code konnte Higgsfield gerade nicht erreichen.',
+  'studioChat.accounts.higgsfieldConnecting':
+    'Schließen Sie die Anmeldung auf der Higgsfield-Seite in Ihrem Browser ab. Diese Karte aktualisiert sich danach.',
+  'studioChat.accounts.higgsfieldSetUp': 'Higgsfield einrichten',
+  'studioChat.accounts.higgsfieldSignIn': 'Mit Higgsfield anmelden',
+  'studioChat.accounts.higgsfieldAbout': 'Was ist Higgsfield?',
+  'studioChat.accounts.checkAgain': 'Erneut prüfen',
+  'studioChat.accounts.higgsfieldChecking':
+    'Higgsfield wird in Ihrem Claude Code gesucht…',
+  'studioChat.accounts.checking': 'Wird geprüft…',
 } as const;
 
 export default studioChat;

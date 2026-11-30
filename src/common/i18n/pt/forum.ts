@@ -22,12 +22,26 @@ const forum = {
   'forum.board.polls': 'Votações',
   'forum.board.qa': 'Q&A',
   'forum.board.showAndTell': 'Mostre o seu som',
+  'forum.board.tips': 'Dicas e truques',
+  'forum.board.support': 'Apoie o FluidEQ',
+  'forum.board.presets': 'Presets',
   'forum.boardDescription.announcements': 'Novidades do criador',
   'forum.boardDescription.general': 'Tudo sobre o FluidEQ',
   'forum.boardDescription.ideas': 'O que deve fazer a seguir',
   'forum.boardDescription.polls': 'Vote no que vem a seguir',
   'forum.boardDescription.qa': 'Pergunte e marque a resposta que funcionou',
   'forum.boardDescription.showAndTell': 'Um ajuste de que você se orgulha',
+  'forum.boardDescription.tips': 'Recursos que não aparecem na tela',
+  'forum.boardDescription.support': 'Ajude o FluidEQ a continuar',
+  'forum.boardDescription.presets': 'Presets para adicionar com um clique',
+  'reading.textSize.label': 'Tamanho do texto',
+  'reading.textSize.smaller': 'Texto menor',
+  'reading.textSize.larger': 'Texto maior',
+  'reading.textSize.smallerKeys': 'Texto menor (Ctrl −)',
+  'reading.textSize.largerKeys': 'Texto maior (Ctrl +)',
+  'reading.textSize.reset': 'Tamanho do texto {percent}. Voltar a 100%',
+  'reading.textSize.resetKeys': 'Voltar a 100% (Ctrl 0)',
+  'reading.textSize.now': 'Tamanho do texto {percent}',
   'forum.board.issues': 'Problemas',
   'forum.boardDescription.issues':
     'Problemas relatados no GitHub e em que pé está cada um',
@@ -80,6 +94,7 @@ const forum = {
   'forum.topic.replies': 'Respostas: {count}',
   'forum.topic.votes': 'Votos a favor: {count}',
   'forum.topic.answered': 'Respondido',
+  'forum.topic.pinned': 'Fixado',
   'forum.topic.locked': 'Bloqueado',
 
   'forum.backTo': 'Voltar a {board}',
@@ -119,6 +134,11 @@ const forum = {
   'forum.composer.replyPlaceholder': 'Escreva uma resposta…',
   'forum.composer.replyingTo': 'Respondendo a @{login}',
   'forum.composer.hint': 'Aceita Markdown · {keys} publica',
+  'forum.composer.postOnGithub': 'Publicar no GitHub',
+  'forum.composer.copiedForGithub':
+    'Copiado. Cole no GitHub, onde você pode adicionar imagens.',
+  'forum.composer.picturesOnGithub':
+    'Não é possível adicionar imagens aqui. Toque em Publicar no GitHub: seu texto é copiado e o tópico abre no GitHub, onde você pode colar a imagem.',
   'forum.composer.imagesHint': 'Imagens e anexos são adicionados no GitHub.',
   'forum.composer.postReply': 'Responder',
   'forum.composer.posting': 'Publicando…',
@@ -147,6 +167,10 @@ const forum = {
     'Diga o que você estava tentando fazer. Isso, mais do que a ideia em si, decide se ela chega a ser feita.',
   'forum.compose.guidance.showAndTell':
     'Anexe sua exportação .fluideq no GitHub para que os outros ouçam exatamente o que você ouve.',
+  'forum.compose.guidance.tips':
+    'Um truque por tópico. Diga onde fica e o que apertar, e anexe uma imagem no GitHub se ajudar.',
+  'forum.compose.guidance.presets':
+    'Um preset por tópico. Diga para que ele serve e em que você o ouviu; o preset vai anexado abaixo.',
 
   'forum.error.network':
     'Não foi possível contatar o fórum. Verifique a conexão e tente de novo.',

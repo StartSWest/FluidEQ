@@ -75,6 +75,7 @@ const FEED: IForumFeed = {
     topic(2, 'q-a', '2026-09-05T00:00:00Z', { title: 'Headphones sound thin' }),
     topic(3, 'general', '2026-09-03T00:00:00Z'),
   ],
+  pinned: [],
 };
 
 const session = (auth: TForumAuthState): IForumSession => ({
@@ -122,6 +123,34 @@ describe('reading signed out, from the feed', () => {
     expect(page.topics.map((item) => item.number)).toEqual([2]);
   });
 
+  it('finds feed topics without punctuation, accents or spaces', async () => {
+    const permissive = createForumService({
+      config: CONFIG,
+      session: session({ status: 'signed-out' }),
+      feed: {
+        load: () =>
+          Promise.resolve({
+            boards: [],
+            topics: [
+              topic(7, 'general', '2026-09-01T00:00:00Z', {
+                title: 'K-pop — Déjà Café',
+              }),
+              topic(8, 'general', '2026-09-01T00:00:00Z', {
+                title: 'Classical',
+              }),
+            ],
+            pinned: [],
+          }),
+      },
+    });
+    const page = await permissive.topics({
+      board: '',
+      filter: 'all',
+      search: 'dejacafe kpop',
+    });
+    expect(page.topics.map((item) => item.number)).toEqual([7]);
+  });
+
   it('pages in 25s with an offset cursor', async () => {
     const many: IForumFeed = {
       boards: [],
@@ -132,6 +161,7 @@ describe('reading signed out, from the feed', () => {
           `2026-09-01T00:00:${String(59 - index).padStart(2, '0')}Z`,
         ),
       ),
+      pinned: [],
     };
     const paging = createForumService({
       config: CONFIG,

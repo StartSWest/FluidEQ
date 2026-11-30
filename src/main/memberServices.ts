@@ -19,17 +19,25 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { app, BrowserWindow } from 'electron';
 import log from 'electron-log';
+import fs from 'fs';
 import path from 'path';
+import type { IScenePack } from '../common/scenePacks';
 import { ACCOUNT_CONFIG } from '../common/accountConfig';
+import type { TAudioEngine } from '../common/audioEngine';
+import { createEngineCount } from './account/engineCount';
 import type { IDesktopSoundClient } from './coreProcess/coreClient';
 import type { TMainWindowHold } from './windowUnload';
-import { startMainAddons } from './addons';
 import { appVersion } from './appVersion';
 import { registerAccountIpc } from './ipc/account';
 import { registerCreatorIpc } from './ipc/creator';
 import { registerMemberScenesIpc } from './ipc/memberScenes';
 import { registerMemberSharingIpc } from './ipc/memberSharing';
+import registerSharedPresetLinksIpc from './ipc/sharedPresetLinks';
+import registerSharedPresetRatingsIpc from './ipc/sharedPresetRatings';
+import registerPresetCommunityIpc from './ipc/presetCommunity';
 import { registerPlusGalleryIpc } from './ipc/plusGallery';
+import { registerGalleryClipIpc } from './ipc/plusGalleryClip';
+import registerSceneDownloadsPausedNotice from './ipc/sceneDownloadsPaused';
 import { registerPlusProfileIpc } from './ipc/plusProfile';
 import { registerPlusPublishingIpc } from './ipc/plusPublishing';
 import { registerPlusReviewIpc } from './ipc/plusReview';
@@ -37,27 +45,48 @@ import { registerPlusTermsNoticeIpc } from './ipc/plusTermsNotice';
 import { registerSceneAnnouncementsIpc } from './ipc/sceneAnnouncements';
 import { registerSceneStoreIpc } from './ipc/sceneStore';
 import forgetListening from './usage/forgetListening';
-import { registerSceneVersionsIpc } from './ipc/sceneVersions';
-import { createVersionPins } from './keptVersions';
+import { VERSION_PINS_FILE } from './keptVersions';
 import { registerScenePacksIpc } from './ipc/scenePacks';
 import { registerStudioInspectIpc } from './ipc/studioInspect';
 import { createEncryptedJsonStore } from './encryptedJsonStore';
 import { createGalleryAccess } from './plus/galleryAccess';
+import { registerSceneRecoveryIpc } from './ipc/sceneRecovery';
+import { createKeptSceneSync } from './plus/syncKeptScenes';
 import { createLampSceneSource } from './lighting/lampSceneSource';
 import {
   createSceneOwnership,
   isSceneStoreRecord,
 } from './plus/sceneOwnership';
+import { createAccountPush } from './plus/accountPush';
+import { createCreditsPush } from './plus/creditsPush';
+import { registerPlusSubscription } from './plusSubscriptionServices';
 import openExternalIfSafe from './safeExternal';
 import { createStudioAgentDoor } from './studioAgent/studioAgentDoor';
 import { createStudioChat } from './studioChat/studioChat';
+import {
+  readShippedSkills,
+  removePlacedSkills,
+  type IStudioSkill,
+} from './studioChat/studioSkills';
+import { markNotesPublished, stripStoredBrief } from './ipc/studioNotes';
+import { createPublishedAdoption } from './memberScenes/publishedAdoption';
+import { createPublishedRecords } from './memberScenes/publishedRecords';
+import { sceneIdOf } from './studioChat/noteDue';
+import { chatLauncherFor } from './studioChat/chatRelayClient';
+import { getTrayLocale, onTrayLocale } from './tray';
 import { createArrangementStore } from './wallpaper/arrangement';
 import registerWallpaperIpc from './wallpaper/register';
 import { createWallpaperScenes } from './wallpaper/scenes';
+import { createAppDesktopShare } from './desktopShare/appDesktopShare';
+import registerSceneBuildsIpc from './ipc/sceneBuilds';
+import { createSceneBuilds, type ISceneBuilds } from './sceneBuilds';
+import { registerSceneFailureIpc } from './sceneFailures';
 
 export interface IMemberServicesDeps {
   getMainWindow: () => BrowserWindow | null;
   userDataDir: string;
+  /** The audio engine chosen on this computer, for its anonymous daily count. */
+  getEngine: () => TAudioEngine | null;
   /** The music the desktop backgrounds move to, heard by the core. */
   desktopSound: IDesktopSoundClient;
   /** The C++ host that draws backgrounds without a page, where it is. */
@@ -86,6 +115,7 @@ export interface IMemberServicesDeps {
 const registerMemberServices = ({
   getMainWindow,
   userDataDir,
+  getEngine,
   desktopSound,
   sceneHost,
   desktopBusy,
@@ -101,7 +131,7 @@ const registerMemberServices = ({
   // against the compiled-in key.
   const developmentEntitlement =
     !app.isPackaged && process.env.FLUIDEQ_DEV_ENTITLED === '1'
-      ? { state: 'active' as const, plan: 'plus (development)', renewing: true }
+      ? { state: 'active' as const, plan: 'library-monthly', renewing: true }
       : undefined;
 
   const accountIpc = registerAccountIpc({
@@ -126,8 +156,20 @@ const registerMemberServices = ({
     logger: log,
   });
 
+  // How many computers run each engine, as anonymous daily totals (premium
+  // 0110): once a day, for an account shown the terms that say so.
+  const engineCount = createEngineCount({
+    config: ACCOUNT_CONFIG,
+    userDataDir,
+    getEngine,
+    accountId: () => accountIpc.session.state().identity?.id,
+    accessToken: () => accountIpc.session.accessToken(),
+    toldOf: plusTermsNoticeIpc.toldOf,
+    logger: log,
+  });
+
   // Which scenes this account may play: the ones it bought, and every one
-  // while Plus lasts. Every gate below asks it, so a scene is one answer on
+  // while it has Plus. Every gate below asks it, so a scene is one answer on
   // the graph, the desktop and the lamps (premium 0055).
   const sceneOwnership = createSceneOwnership({
     config: ACCOUNT_CONFIG,
@@ -140,6 +182,15 @@ const registerMemberServices = ({
       isSceneStoreRecord,
     ),
     logger: log,
+    // While a pack is paid for in the browser, the server's word that it
+    // landed (premium 0099), so the credits arrive with no click.
+    createCreditsPush: (onCredits) =>
+      createCreditsPush({
+        config: ACCOUNT_CONFIG,
+        session: accountIpc.session,
+        onCredits,
+        logger: log,
+      }),
   });
   // Credits, a buy and a pack paid for in the browser, for the window.
   const sceneStoreIpc = registerSceneStoreIpc({
@@ -157,16 +208,17 @@ const registerMemberServices = ({
     openExternal: openExternalIfSafe,
   });
 
+  // A scene plays its latest version only: the pins an earlier FluidEQ kept
+  // to play an older one go (`keptVersions.ts`), as the stores let go of
+  // the older copies themselves.
+  fs.rmSync(path.join(userDataDir, VERSION_PINS_FILE), { force: true });
+
   // The premium looks ride on the account: they are listed only while the
   // subscription is live, and fetched on the same "somebody is back at the
   // machine" events. Registering reads the cache; it contacts nothing.
-  // Which earlier version of a scene plays, for both kinds of scene: the
-  // versions themselves are kept by the stores (`keptVersions.ts`).
-  const versionPins = createVersionPins(userDataDir);
   const scenePacksIpc = registerScenePacksIpc({
     getMainWindow,
     userDataDir,
-    pins: versionPins,
     config: ACCOUNT_CONFIG,
     session: accountIpc.session,
     entitlement: accountIpc.entitlement,
@@ -179,33 +231,128 @@ const registerMemberServices = ({
 
   // Scenes members make in the Studio. Registering watches nothing: the open
   // project's folder is watched only while the Studio is open.
+  // Which version went out from each project's folder, and what the folder
+  // held then: the project list's Published mark.
+  const publishedRecords = createPublishedRecords(userDataDir, log);
+  // When each of the member's scenes went out at the version the gallery
+  // has, by scene id, as the gallery last said (the Studio asks when it
+  // opens): an update note written before that is that version's.
+  const galleryTimes = new Map<string, number>();
+  // A scene published before records were kept is recognised by the copy
+  // of it that came back here: FluidEQ's own in the scene store, a member's
+  // in the looks. Read only once the Studio asks, after both exist.
+  const publishedAdoption = createPublishedAdoption({
+    records: publishedRecords,
+    // A held copy is decrypted and verified only once its kept summary
+    // names the version asked for: each is a whole scene.
+    heldOf: (sceneId, version) => {
+      const me = accountIpc.session.state().identity?.id;
+      const official =
+        scenePacksIpc.store.newestVersion(sceneId) === version
+          ? scenePacksIpc.store.load(sceneId)
+          : undefined;
+      const member =
+        me &&
+        memberScenesIpc.store
+          .list()
+          .some(
+            (scene) =>
+              scene.own &&
+              scene.authorId === me &&
+              scene.packId === sceneId &&
+              scene.version === version,
+          )
+          ? memberScenesIpc.store.load(me, sceneId)
+          : undefined;
+      return [official, member].filter(
+        (pack): pack is IScenePack =>
+          pack !== undefined && pack.version === version,
+      );
+    },
+    differsFile: path.join(userDataDir, 'studio-published-checked.json'),
+    logger: log,
+  });
+  // The last version of each look that built here (`sceneBuilds.ts`): made
+  // once both stores exist, and told of a look removed from the member's.
+  let sceneBuilds: ISceneBuilds | undefined;
+  // The Studio's chat is made after the projects it works in, so the trust
+  // a project is given reaches it through this, once it exists.
+  const chatTrust: { trusted?: (id: string) => void } = {};
   const memberScenesIpc = registerMemberScenesIpc({
+    onTrusted: (id) => chatTrust.trusted?.(id),
+    forgetBuild: (lookId) => sceneBuilds?.forget(lookId),
     getMainWindow,
     userDataDir,
     documentsDir: app.getPath('documents'),
+    appDataDir: app.getPath('appData'),
     session: accountIpc.session,
     ownership: sceneOwnership,
-    pins: versionPins,
     logger: log,
-  });
-  const disposeSceneVersions = registerSceneVersionsIpc({
-    pins: versionPins,
-    officialStore: scenePacksIpc.store,
-    memberStore: memberScenesIpc.store,
-    ownership: sceneOwnership,
-    announceOfficial: scenePacksIpc.announce,
-    announceMember: memberScenesIpc.announce,
+    publishedOf: publishedRecords.stateOf,
+    adoptPublished: publishedAdoption.adopt,
+    tidyProject: (() => {
+      // What FluidEQ ships, read once: the copies an earlier version placed
+      // are recognised by being, byte for byte, these.
+      let shipped: IStudioSkill[] | undefined;
+      return (folder: string) => {
+        try {
+          shipped ??= readShippedSkills();
+          const briefOut = stripStoredBrief(folder);
+          const skillsOut = removePlacedSkills(folder, shipped);
+          if (briefOut || skillsOut) {
+            log.info(
+              `Took FluidEQ's own ${[briefOut ? 'brief' : '', skillsOut ? 'skills' : ''].filter(Boolean).join(' and ')} back out of ${folder}`,
+            );
+          }
+        } catch (error) {
+          log.warn(
+            `What FluidEQ left in ${folder} could not be taken back out: ${String(error)}`,
+          );
+        }
+      };
+    })(),
   });
 
+  const looks = createWallpaperScenes(scenePacksIpc, memberScenesIpc);
+  const builds = createSceneBuilds({
+    dir: path.join(userDataDir, 'scene-builds'),
+    // A look this account may not play has no last build to hand out either:
+    // FluidEQ's own store loads a pack whatever the membership.
+    loadScene: (lookId) =>
+      sceneOwnership.owns(lookId) ? looks.loadScene(lookId) : undefined,
+    logger: log,
+  });
+  sceneBuilds = builds;
+  const disposeSceneBuilds = registerSceneBuildsIpc(builds);
+  const disposeSceneFailures = registerSceneFailureIpc();
+
+  // Made below, once the gallery's access exists; a desktop background
+  // asks for a repair only after a scene has run, long after that.
+  let recoverLook:
+    ((lookId: string) => Promise<{ recovered: boolean }>) | undefined;
   const wallpaperIpc = registerWallpaperIpc({
     getMainWindow,
     ownership: sceneOwnership,
     arrangement: createArrangementStore(userDataDir, log),
+    ...looks,
+    loadScene: builds.loadScene,
+    sceneDrawn: builds.drawn,
+    sceneWouldNotBuild: builds.wouldNotBuild,
+    recoverScene: async (lookId) =>
+      (await recoverLook?.(lookId))?.recovered === true,
+    locale: getTrayLocale,
+    onLocale: onTrayLocale,
+    // One engine on the desktop with FluidWallpapers, while it is installed;
+    // without it, nothing more than one install check at launch.
+    sharing: createAppDesktopShare({
+      official: scenePacksIpc,
+      member: memberScenesIpc,
+      locale: getTrayLocale,
+    }),
     desktopSound,
     ...(sceneHost ? { sceneHost } : {}),
     ...(desktopBusy ? { onBusy: desktopBusy } : {}),
     holdWindow: (isHeld) => holdWindow('desktop-sound', isHeld),
-    ...createWallpaperScenes(scenePacksIpc, memberScenesIpc),
   });
 
   // Sharing them between members: export signed by the server, import
@@ -225,6 +372,27 @@ const registerMemberServices = ({
     logger: log,
   });
 
+  // Short links for shared presets (fluideq.com/p/<id>): made with the
+  // account's token, opened by anyone.
+  const sharedPresetLinksIpc = registerSharedPresetLinksIpc({
+    config: ACCOUNT_CONFIG,
+    session: accountIpc.session,
+    logger: log,
+  });
+  // Their stars, reviews and reports: read by anyone, given by members.
+  const sharedPresetRatingsIpc = registerSharedPresetRatingsIpc({
+    config: ACCOUNT_CONFIG,
+    session: accountIpc.session,
+    logger: log,
+  });
+  // Featured and Community in the Preset tab: browsed by anyone, listed by
+  // their authors.
+  const presetCommunityIpc = registerPresetCommunityIpc({
+    config: ACCOUNT_CONFIG,
+    session: accountIpc.session,
+    logger: log,
+  });
+
   // The Plus gallery: members' published scenes, found, added and reported;
   // and the member's own side of it — the Studio's Publish, their published
   // scenes, taking one down.
@@ -234,6 +402,27 @@ const registerMemberServices = ({
     entitlement: accountIpc.entitlement,
     ownership: sceneOwnership,
   });
+  // Plus, the scene subscription: its checkout and portal, what an add
+  // means to it, and the downloads it brought, deleted once the server
+  // confirms it ended.
+  const plusSubscription = registerPlusSubscription({
+    getMainWindow,
+    userDataDir,
+    config: ACCOUNT_CONFIG,
+    session: accountIpc.session,
+    entitlement: accountIpc.entitlement,
+    onIdentityChange: accountIpc.onIdentityChange,
+    ownership: sceneOwnership,
+    galleryAccess,
+    official: { store: scenePacksIpc.store, announce: scenePacksIpc.announce },
+    members: {
+      store: memberScenesIpc.store,
+      announce: memberScenesIpc.announce,
+    },
+    forgetBuild: (lookId) => builds.forget(lookId),
+    openExternal: openExternalIfSafe,
+    logger: log,
+  });
   const plusGalleryIpc = registerPlusGalleryIpc({
     access: galleryAccess,
     store: memberScenesIpc.store,
@@ -241,10 +430,48 @@ const registerMemberServices = ({
     announce: memberScenesIpc.announce,
     officialStore: scenePacksIpc.store,
     announceOfficial: scenePacksIpc.announce,
+    onAdded: plusSubscription.added,
     logger: log,
     // Gallery pictures kept between sessions, so a card seen before is not
     // downloaded again (`plus/pictureDiskCache.ts`).
     pictureDir: path.join(userDataDir, 'gallery-pictures'),
+  });
+  // A look that will not play is put right from its maker's project or the
+  // gallery's copy (`memberScenes/sceneRecovery.ts`).
+  const sceneRecoveryIpc = registerSceneRecoveryIpc({
+    access: galleryAccess,
+    store: memberScenesIpc.store,
+    ownProjectFolders: memberScenesIpc.ownProjectFolders,
+    announce: memberScenesIpc.announce,
+    keptVersionOf: (lookId) =>
+      sceneOwnership
+        .known()
+        ?.unpublished?.find((scene) => scene.lookId === lookId)?.version,
+    logger: log,
+  });
+  recoverLook = sceneRecoveryIpc.recover;
+  // Scenes this account owns that their makers unpublished, brought onto
+  // this computer from the copy kept for their owners (premium 0103).
+  const keptSceneSync = createKeptSceneSync({
+    access: galleryAccess,
+    ownership: sceneOwnership,
+    store: memberScenesIpc.store,
+    announce: memberScenesIpc.announce,
+    logger: log,
+  });
+  keptSceneSync.run().catch(() => undefined);
+  // A published scene's ten-second clip, for the page of a scene this
+  // account does not own; kept like the pictures (`ipc/plusGalleryClip.ts`).
+  const galleryClipIpc = registerGalleryClipIpc({
+    access: galleryAccess,
+    isBlocked: (authorId, sceneId) =>
+      memberScenesIpc.store.isBlocked(authorId, sceneId),
+    clipDir: path.join(userDataDir, 'gallery-clips'),
+    logger: log,
+  });
+  // The server's daily download allowance, said in words (server 0117).
+  const disposeDownloadsPaused = registerSceneDownloadsPausedNotice({
+    getMainWindow,
   });
   // Scenes under review (premium migration 0037): a maker's list of what
   // they sent, and the corner notice telling them an answer came. Signing
@@ -262,6 +489,17 @@ const registerMemberServices = ({
         offIdentity();
       };
     },
+    // A scene sent for review decided, heard at once (premium 0102).
+    createReviewPush: (onDecided) =>
+      createAccountPush({
+        config: ACCOUNT_CONFIG,
+        session: accountIpc.session,
+        topicOf: (userId) => `scene-review:${userId}`,
+        event: 'decided',
+        name: 'scene review',
+        onEvent: onDecided,
+        logger: log,
+      }),
     logger: log,
   });
   // The member's own AI looking at the scene it is writing, over MCP on this
@@ -276,24 +514,57 @@ const registerMemberServices = ({
     holdWindow: (isHeld) => holdWindow('studio-agent', isHeld),
   });
   // The Studio's chat: the member's own Claude Code, working in the open
-  // project, looking and hearing as the door above does, and making
-  // pictures with the member's ChatGPT when they say so.
+  // project, looking and hearing as the door above does, and having
+  // pictures, videos and models made with the member's own Higgsfield.
   const studioChat = createStudioChat({
     userDataDir,
     getMainWindow,
-    agentProject: () => memberScenesIpc.agentProject(),
-    door: { look: studioAgentDoor.look, hear: studioAgentDoor.hear },
+    agentProject: (folder) => memberScenesIpc.agentProject(folder),
+    door: {
+      look: studioAgentDoor.look,
+      hear: studioAgentDoor.hear,
+      shapeNow: studioAgentDoor.shapeNow,
+    },
     version: appVersion(),
+    launcher: chatLauncherFor(path.join(userDataDir, 'studio-chat'), log),
+    // An AI may have written into a scene that is not the open one, so the
+    // project list reads its publications again.
+    onReplyEnded: () => memberScenesIpc.publishedMayHaveChanged(),
+    mustAsk: (projectId) => memberScenesIpc.chatMustAsk(projectId),
+    isPublished: (folder) =>
+      publishedRecords.has(folder) || galleryTimes.has(sceneIdOf(folder) ?? ''),
+    galleryAt: (sceneId) => galleryTimes.get(sceneId),
     logger: log,
     onBusy: (isBusy) => holdWindow('studio-chat', isBusy),
   });
+  chatTrust.trusted = studioChat.trusted;
   const plusPublishingIpc = registerPlusPublishingIpc({
     access: galleryAccess,
     userDataDir,
     activeFolder: memberScenesIpc.activeFolder,
     activeIsInspection: memberScenesIpc.activeIsInspection,
+    activeKind: memberScenesIpc.activeKind,
     mayPublishActive: memberScenesIpc.mayUseActive,
     onTermsAgreed: plusTermsNoticeIpc.agreed,
+    // The update note went out with this version: taken from the notes, and
+    // the notes stamped with the moment, first, so the folder recorded is
+    // the folder as it now stays.
+    recordPublished: (folder, sceneId, version) => {
+      markNotesPublished(folder, Date.now());
+      publishedRecords.record(folder, sceneId, version);
+    },
+    onMine: (scenes) => {
+      scenes.forEach(({ sceneId, updatedAt }) => {
+        const at = Date.parse(updatedAt);
+        if (Number.isFinite(at)) {
+          galleryTimes.set(sceneId, at);
+        }
+      });
+    },
+    // One of FluidEQ's own, just published: its maker's copy fetched now.
+    refreshOwnCopy: (sceneId, version) =>
+      scenePacksIpc.refreshFor(sceneId, version),
+    logger: log,
     onPublished: (author, pack) => {
       memberScenesIpc.keepPublished(author, pack);
       // The scene is the author's to play now: the store says so, the
@@ -344,35 +615,6 @@ const registerMemberServices = ({
     session: accountIpc.session,
   });
 
-  // Add-ons kept in this checkout's own `addons/` folder, loaded by
-  // development alone (`addons.ts`); none in any build that ships.
-  const addons = startMainAddons({
-    getMainWindow,
-    userDataDir,
-    config: ACCOUNT_CONFIG,
-    session: accountIpc.session,
-    access: galleryAccess,
-    onAccountChange: (listener) => {
-      const offMembership = accountIpc.entitlement.subscribe(listener);
-      const offIdentity = accountIpc.onIdentityChange(listener);
-      return () => {
-        offMembership();
-        offIdentity();
-      };
-    },
-    openExternal: openExternalIfSafe,
-    refresh: {
-      store: () => sceneOwnership.refreshNow(),
-      blockList: () => memberSharingIpc.refreshBlocked(),
-      gallery: async () => {
-        await plusGalleryIpc.refreshIfDue(true);
-      },
-      reviewNews: () => plusReviewIpc.refreshNow(),
-      announcements: (reason) => sceneAnnouncementsIpc.refreshIfDue(reason),
-    },
-    logger: log,
-  });
-
   /** Everything above let go of, at quit. */
   const dispose = () => {
     // Aborts a sign-in that is still waiting on the browser. Without it the
@@ -382,14 +624,23 @@ const registerMemberServices = ({
     plusTermsNoticeIpc.dispose();
     sceneStoreIpc.dispose();
     creatorIpc.dispose();
+    plusSubscription.dispose();
     sceneOwnership.dispose();
     scenePacksIpc.dispose();
     plusReviewIpc.dispose();
     disposeStudioInspect();
-    disposeSceneVersions();
+    disposeSceneBuilds();
+    disposeSceneFailures();
     plusPublishingIpc.dispose();
     plusGalleryIpc.dispose();
+    sceneRecoveryIpc.dispose();
+    keptSceneSync.dispose();
+    galleryClipIpc.dispose();
+    disposeDownloadsPaused();
     memberSharingIpc.dispose();
+    sharedPresetLinksIpc.dispose();
+    sharedPresetRatingsIpc.dispose();
+    presetCommunityIpc.dispose();
     memberScenesIpc.dispose();
     // Its listening socket, like the forum's, must not outlive the app.
     studioAgentDoor.dispose().catch(() => undefined);
@@ -398,7 +649,6 @@ const registerMemberServices = ({
     studioChat.dispose();
     plusProfileIpc.dispose();
     sceneAnnouncementsIpc.dispose();
-    addons.dispose();
   };
 
   return {
@@ -415,13 +665,13 @@ const registerMemberServices = ({
       sceneOwnership,
     ),
     plusTermsNoticeIpc,
+    engineCount,
     scenePacksIpc,
     memberSharingIpc,
     plusGalleryIpc,
     plusReviewIpc,
     sceneAnnouncementsIpc,
     wallpaperIpc,
-    addons,
     dispose,
   };
 };

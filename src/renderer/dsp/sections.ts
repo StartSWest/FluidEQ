@@ -25,6 +25,7 @@ export type TDspSection =
   | 'bassPunch'
   | 'dimension'
   | 'room'
+  | 'dynamics'
   | 'maximizer'
   | 'master';
 
@@ -36,9 +37,8 @@ export type TDspSection =
  * change the sound by accident.
  */
 export const DSP_SECTIONS: { id: TDspSection; labelKey: TranslationKey }[] = [
-  { id: 'normalizer', labelKey: 'dsp.normalizer.title' },
-  // Beside the Normalizer rather than beside the creative stages: both of
-  // these fix the source, and the rack reads as repair-then-colour.
+  // First under the Normalizer, which stands above them in a group of its
+  // own: Denoise fixes the source, and the rack reads as repair-then-colour.
   { id: 'denoise', labelKey: 'dsp.denoise.title' },
   // Beside Denoise, where the audio runs (`chain_process_deesser` follows the
   // restoration): a harsh S is a fault of the recording, mended before any
@@ -51,10 +51,10 @@ export const DSP_SECTIONS: { id: TDspSection; labelKey: TranslationKey }[] = [
   // rack's two synthesis stages just made.
   { id: 'bassForge', labelKey: 'dsp.bassForge.title' },
   { id: 'eq', labelKey: 'dsp.eq.title' },
-  // After the EQ and before Bass Punch, where the audio runs
-  // (`chain_process_footsteps`): what is quiet is decided on the sound as the
-  // EQ voiced it, and lifted before the level stages and the Room.
-  { id: 'footsteps', labelKey: 'dsp.footsteps.title' },
+  // The Game filter (`footsteps`) runs after the EQ and before Bass Punch
+  // (`chain_process_footsteps`) but has no page here: it is tuned per game,
+  // on the Gaming tab, inside each game's own sound (Ivan, 2026-11-02). Its
+  // card is `DspStageCards` with section `footsteps`, rendered there.
   // After the EQ rather than beside Forge, because that is where the audio
   // runs: `chain_process_bass_punch` sits between the EQ and Dimension so the
   // envelope it shapes is the one the EQ has already voiced, not one the EQ
@@ -66,9 +66,36 @@ export const DSP_SECTIONS: { id: TDspSection; labelKey: TranslationKey }[] = [
   // then widens the binaural pair like any stereo mix. Listed here because
   // the page reads as "shape the stereo picture, then put it in a room".
   { id: 'room', labelKey: 'dsp.room.title' },
+  // Just before the Maximizer, where the audio runs: what Dynamics lifts too
+  // far, the ceiling still catches (`compander.h`).
+  { id: 'dynamics', labelKey: 'dsp.dynamics.title' },
   { id: 'maximizer', labelKey: 'dsp.maximizer.title' },
-  { id: 'master', labelKey: 'dsp.master.title' },
 ];
+
+/**
+ * The source level, first in the audio and first on the rail, but in a group
+ * of its own like the crossfade: no preset switches it or carries it, and
+ * changing it keeps the preset's name (Ivan, 2026-11-15: "es una opción
+ * separada de los presets"). Listed among the filters, its lamp read as one
+ * more stage the chain owned.
+ */
+export const DSP_LEVEL_SECTIONS: {
+  id: TDspSection;
+  labelKey: TranslationKey;
+}[] = [{ id: 'normalizer', labelKey: 'dsp.normalizer.title' }];
+
+/**
+ * The output level, last in the audio and in a group of its own under the
+ * filters, as the Normalizer's is over them: the Master is the listener's
+ * final level and ceiling, so no preset switches it or carries it, and
+ * changing it keeps the preset's name (Ivan, 2026-11-26: "separate the
+ * Master from the preset and from the UI like the Normalizer, so users can
+ * have it enabled for all presets").
+ */
+export const DSP_OUTPUT_SECTIONS: {
+  id: TDspSection;
+  labelKey: TranslationKey;
+}[] = [{ id: 'master', labelKey: 'dsp.master.title' }];
 
 /** Playback transitions are configured here, but are not DSP filter stages. */
 export const DSP_PLAYBACK_SECTIONS: {

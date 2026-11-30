@@ -62,8 +62,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // ============================================================ the header ===
 //
 // THE HANDLE THE WINDOW IS DRAGGED BY: a strip of the amp's floor with the
-// name in small capitals between two double rules in its middle (the one
-// amp, Ivan 2026-10-25: "the title in the center and the side 2 lines"). The
+// name in the main window's broad pen beside the mark, as the main window
+// has it, and a double rule from it to the buttons (Ivan, 2026-11-27: "les t
+// put it left"; it stood centred between two rules from 2026-10-25). The
 // mark and its menu at the left, the window's own buttons at the right. No
 // rule under it in any mode (Ivan, 2026-10-25: "let's remove the header
 // border on the rest of the modes too", then "I like it more like that").
@@ -98,7 +99,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // header stands over the top of the column instead of above it, and the
 // column keeps its room under it; the header keeps a shade of its own for
 // its words and buttons, and no rule across the picture.
-.mini-player.is-backdrop:not(.is-vis-full) {
+.mini-player.is-backdrop {
   // THE HEADER IS PART OF THE PICTURE (Ivan, 2026-10-25: "the top bar on
   // backdrop needs to be kind of same as the viz", "no divider on the header
   // either", "no bg on header", "remove that drop shadow thing"). Nothing
@@ -110,8 +111,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
   // THE FOOT'S GLASS ON THE HEADER, WITH NO EDGE (Ivan, 2026-10-25: "add
   // some bg like the footer to the header but with no visible division,
   // something smooth"): the panes' frost and the foot's touch of dark, on a
-  // layer under the header that runs a little past it and eases out there,
-  // so the picture comes up out of it rather than starting on a line.
+  // layer under the header that eases out in its last few pixels, so the
+  // picture comes up out of it rather than starting on a line. It stays
+  // inside the header (Ivan, 2026-11-29: "the blur on the top part not good,
+  // only add on header"): it ran 26px past it and fogged the top of the
+  // picture and its keys.
   .player-title {
     position: absolute;
     z-index: 3;
@@ -123,7 +127,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     &::before {
       position: absolute;
       z-index: -1;
-      inset: 0 0 -26px;
+      inset: 0;
       background:
         linear-gradient(rgba($black, 0.14), rgba($black, 0.14)),
         var(--player-pane);
@@ -132,19 +136,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
       mask-image: linear-gradient(
         180deg,
         #{$black} 0,
-        #{$black} 30px,
-        eased-ramp($black, 30px, 64px, 1, 0)
+        #{$black} 26px,
+        eased-ramp($black, 26px, 38px, 1, 0)
       );
       pointer-events: none;
     }
   }
 
-  // The name and its double rules in a stronger ink over the picture ("also
-  // the title and the lines more visible").
-  .player-title__name {
-    color: var(--player-text);
-  }
-
+  // The double rules in a stronger ink over the picture ("also the title and
+  // the lines more visible"). The name wears the logo's gradient there too.
   .player-title__line {
     border-color: color-mix(in srgb, var(--player-text) 55%, transparent);
     opacity: 1;
@@ -197,7 +197,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // Not while the picture has the whole screen: there is nothing under it.
 // Over the scene's own canvas, which is positioned and would otherwise paint
 // over a layer that comes before it.
-.mini-player.is-backdrop:not(.is-vis-full) > .player-stage::before {
+.mini-player.is-backdrop > .player-stage::before {
   position: absolute;
   z-index: 1;
   inset: var(--player-frost-top, 50%) 0 0;
@@ -219,7 +219,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // foot (`--player-panel-foot`, measured by `PlayerStage`) a shade eases in
 // and holds, and nothing under the transport is softened: the panes there
 // blur the picture themselves.
-.mini-player.is-backdrop:not(.is-vis-full) > .player-stage::after {
+.mini-player.is-backdrop > .player-stage::after {
   position: absolute;
   inset: var(--player-panel-foot, 50%) 0 0;
   height: auto;
@@ -253,31 +253,29 @@ SPDX-License-Identifier: GPL-3.0-or-later
 .player-title__handle {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 10px;
   min-width: 0;
   cursor: grab;
 }
 
-// The double rule either side of the name, as long as the strip allows.
+// The double rule after the name, out to the buttons.
 .player-title__line {
   flex: 1 1 0;
   min-width: 8px;
-  max-width: 120px;
   height: 5px;
   border-top: 1px solid var(--rule-major);
   border-bottom: 1px solid var(--rule-major);
   opacity: 0.8;
 }
 
-.player-title__name {
+// The name in the main window's broad pen (`PlayerWordmark`, which sets its
+// height and the room its tail runs on into), in the main window's gradient
+// (`SignalBrand.scss`). The tail is laid over that room out of the flow, so
+// the music moving it never moves the rule.
+.player-title__wordmark {
+  position: relative;
+  display: block;
   flex: none;
-  color: var(--player-text-soft);
-  font-size: 10px;
-  font-weight: $weight-bold;
-  text-transform: uppercase;
-  white-space: nowrap;
-  @include tracking(0.32em);
 }
 
 // THE MARK IS THE APP HEADER'S OWN (Ivan, 2026-10-25: "the top menu icon
@@ -339,7 +337,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 
   &:focus-visible {
-    @include focus-ring($white);
+    @include focus-ring;
   }
 }
 

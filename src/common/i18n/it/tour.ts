@@ -2,10 +2,10 @@
 import { Dictionary } from '../en';
 
 const tour: Partial<Dictionary> = {
-  'tour.karaokeBackground.title': 'Visualizzazioni dietro le parole',
+  'tour.karaokeBackground.title': 'Scene dietro le parole',
   'tour.karaokeBackground.subtitle': 'Lo stile scelto, sul palco del Karaoke',
   'tour.karaokeBackground.lead':
-    'Scegli una visualizzazione o una scena come sfondo del Karaoke.',
+    'Scegli una scena o uno stile standard come sfondo del Karaoke.',
   'tour.karaokeBackground.how':
     'Scegli uno stile in {looks} su EQ, poi premi {showGraph} nel Karaoke.',
   'tour.karaokeBackground.open': 'Apri Karaoke',
@@ -62,24 +62,23 @@ const tour: Partial<Dictionary> = {
   'tour.player.title': 'Tutta l’app in una colonna',
   'tour.player.subtitle': 'Un lettore, uguale in ogni colore della finestra',
   'tour.player.lead':
-    'Un interruttore nella barra del titolo racchiude FluidEQ in una colonna: in alto il visualizzatore con il brano sopra, poi i comandi, il tuo suono e cosa viene dopo. È lo stesso lettore in ogni colore della finestra, e la scena che scegli scorre dietro a tutto, in {backdrop}.',
+    'Un interruttore nella barra del titolo racchiude FluidEQ in una colonna: in alto la scena con il brano sopra, poi i comandi, il tuo suono e cosa viene dopo. È lo stesso lettore in ogni colore della finestra, e la scena che scegli scorre dietro a tutto, in {backdrop}.',
   'tour.player.point1':
-    '{sound} contiene le manopole di Bassi, Medi e Alti o le bande del tuo EQ, con il preset, l’EQ intelligente e la modalità EQ accanto.',
+    '{sound} contiene le manopole di Bassi, Medi e Alti o le bande del tuo EQ, con il preset, l’EQ automatico e la modalità EQ accanto.',
   'tour.player.point2':
     '{upNext} e {playlists} stanno in fondo. Riduci una delle due parti per avere un’immagine più grande, e trascina la musica in qualsiasi punto del lettore per aggiungerla alla coda.',
   'tour.player.point3':
-    'Ha una sola larghezza, e l’altezza la scegli tu dal bordo superiore o inferiore. Riducilo a una riga, tienilo sopra le altre finestre o fai doppio clic sull’immagine per riempire lo schermo.',
+    'Ha una sola larghezza, e l’altezza la scegli tu dal bordo superiore o inferiore. Riducilo a una riga o tienilo sopra le altre finestre.',
   'tour.player.how':
     'Premi l’interruttore Lettore compatto nella barra del titolo, accanto ad Aiuto. Sul lettore, lo stesso interruttore riporta l’app completa.',
   'tour.player.open': 'Prova il Lettore compatto',
   'tour.player.imageAlt':
-    'L’angolo della barra del titolo con l’interruttore {player} evidenziato, e il Lettore compatto due volte: su una scena in {backdrop} con le bande dell’EQ aperte, e con un visualizzatore standard dietro al brano e le manopole del Tono aperte.',
+    'L’angolo della barra del titolo con l’interruttore {player} evidenziato, e il Lettore compatto due volte: su una scena in {backdrop} con le bande dell’EQ aperte, e con uno stile standard dietro al brano e le manopole del Tono aperte.',
   'tour.player.scene': 'Con una scena, in {backdrop}',
-  'tour.player.standard': 'Con un visualizzatore standard',
+  'tour.player.standard': 'Con uno stile standard',
   'tour.look.kicker': 'UN NUOVO ASPETTO',
   'tour.look.title': 'Una finestra nuova, con colori nuovi',
-  'tour.look.subtitle':
-    'Un solo cursore del tema e un visualizzatore dietro a tutto',
+  'tour.look.subtitle': 'Un solo cursore del tema e una scena dietro a tutto',
   'tour.look.lead':
     'I pannelli poggiano su un unico piano aperto, nei colori della nuova icona, e un solo cursore, {brightness}, porta tutta la finestra dal quasi nero a un azzurro oceano chiaro. Con una scena sul grafico, la finestra può prendere i suoi colori o mostrarla dietro a tutto.',
   'tour.look.point1':
@@ -87,19 +86,19 @@ const tour: Partial<Dictionary> = {
   'tour.look.point2':
     '{windowColours} offre {original}, {colours}, {ambient} e {backdrop}, ognuno con una riga su cosa fa alla finestra.',
   'tour.look.point3':
-    'Finestre di dialogo e menu condividono un unico materiale, e la {rainbow} percorre i colori dell’icona, o quelli di un visualizzatore.',
+    'Finestre di dialogo e menu condividono un unico materiale, e le bande e i controlli accesi prendono i colori dell’icona, o quelli di una scena.',
   'tour.look.how':
     'Sposta {brightness} nel menu delle azioni dietro l’icona a impulso in alto a destra. Con una scena sul grafico, apri {windowColours} dalla barra del grafico e scegli {backdrop}.',
   'tour.look.open': 'Apri l’EQ',
   'tour.look.imageAlt':
-    'FluidEQ nei suoi colori nella pagina EQ, l’Analizzatore che disegna un brano sotto le curve, e il menu dietro l’icona a impulso aperto sul suo angolo, con la Luminosità a metà e la Modalità colorata attiva.',
-  'tour.gpu.kicker': 'UN NUOVO MOTORE PER I VISUALIZZATORI',
-  'tour.gpu.title': 'Ogni visualizzatore sulla tua scheda grafica',
-  'tour.gpu.subtitle': 'Quaranta stili al ritmo del tuo schermo, e mondi 3D',
+    'FluidEQ nei suoi colori nella pagina EQ, l’Analizzatore che disegna un brano sotto le curve, e il menu dietro l’icona a impulso aperto sul suo angolo, con la Luminosità a metà.',
+  'tour.gpu.kicker': 'UN NUOVO MOTORE PER LE SCENE',
+  'tour.gpu.title': 'Ogni scena sulla tua scheda grafica',
+  'tour.gpu.subtitle': 'Ogni stile al ritmo del tuo schermo, e mondi 3D',
   'tour.gpu.lead':
-    'I quaranta stili del grafico ora si disegnano con il motore delle scene: sulla tua scheda grafica, alla frequenza di aggiornamento del tuo schermo, così barre, particelle e picchi scorrono fluidi dove prima scattavano. E una scena ora può essere un vero mondo 3D.',
+    'I {looks} stili del grafico ora si disegnano con il motore delle scene: sulla tua scheda grafica, alla frequenza di aggiornamento del tuo schermo, così barre, particelle e picchi scorrono fluidi dove prima scattavano. E una scena ora può essere un vero mondo 3D.',
   'tour.gpu.point1':
-    'Diciotto nuovi stili in {scenes}, tra cui {synthwave}, {horizon}, {towers} e {ledwall}; uno stile senza colori propri prende quelli della finestra.',
+    'Nuovi stili in {scenes}, tra cui {halo}, {horizon}, {towers} e {ledwall}; uno stile senza colori propri prende quelli della finestra.',
   'tour.gpu.point2':
     'I mondi 3D battono sulla cassa, ondeggiano con il rullante, saltano sul drop e passano dalla notte al giorno con {brightness}; trascinane uno per vederlo da un altro lato.',
   'tour.gpu.point3':
@@ -108,24 +107,24 @@ const tour: Partial<Dictionary> = {
     'Fai clic sul nome dello stile nel grafico e scegline uno in {scenes}.',
   'tour.gpu.open': 'Apri l’EQ',
   'tour.gpu.imageAlt':
-    'Una scena che è una città 3D di notte, e quattro nuovi stili fotografati sul grafico — {synthwave}, {horizon}, {towers} e {ledwall} — con il selettore degli stili cerchiato sul primo.',
+    'Una scena che è una città 3D di notte, e quattro nuovi stili fotografati sul grafico — {halo}, {horizon}, {towers} e {ledwall} — con il selettore degli stili cerchiato sul primo.',
   'tour.gpu.world': 'Mondo 3D',
   'tour.sparks.kicker': 'SCINTILLE DEL PUNTATORE',
-  'tour.sparks.title': 'Visualizzatori che rispondono al tuo mouse',
+  'tour.sparks.title': 'Scene che rispondono al tuo mouse',
   'tour.sparks.subtitle': 'Scintille, petali o neve dal puntatore',
   'tour.sparks.lead':
     'Passa il mouse su una scena e lancia ciò di cui è fatta — scintille, petali, neve, braci — in una scia dietro il puntatore, ed esplode dove fai clic. Con {ambient} e con {backdrop}, i suoi uccelli, petali e luci fluttuano anche su tutta la finestra.',
   'tour.sparks.point1':
-    'Ogni visualizzatore lancia i suoi: neve da una scena invernale, braci da un falò, petali da un giardino.',
+    'Ogni scena lancia i suoi: neve da una scena invernale, braci da un falò, petali da un giardino.',
   'tour.sparks.point2':
     'Il palco dello Studio le mostra sempre, così chi crea una scena può dare forma a ciò che lancia.',
   'tour.sparks.point3':
-    'Un solo interruttore per tutti i visualizzatori: {sparks}, in {windowColours} sotto {rainbow}.',
+    'Un solo interruttore per tutte le scene: {sparks}, in {windowColours}.',
   'tour.sparks.how':
-    'Con una scena sul grafico, passa il mouse sopra e fai clic. {sparks} è in {windowColours}, sotto {rainbow}.',
+    'Con una scena sul grafico, passa il mouse sopra e fai clic. {sparks} è in {windowColours}.',
   'tour.sparks.open': 'Apri l’EQ',
   'tour.sparks.imageAlt':
-    'Un visualizzatore con un’aurora, una scia di scintille luminose dietro il puntatore e un’esplosione dove ha fatto clic, e {windowColours} con l’interruttore {sparks} cerchiato.',
+    'Una scena con un’aurora, una scia di scintille luminose dietro il puntatore e un’esplosione dove ha fatto clic, e {windowColours} con l’interruttore {sparks} cerchiato.',
   'tour.sound.kicker': 'IL MOTORE FLUIDEQ',
   'tour.sound.title': 'Il suono esattamente come l’hai disegnato',
   'tour.sound.subtitle': 'Alti fedeli, cambi senza clic, livello in un passo',
@@ -163,25 +162,22 @@ const tour: Partial<Dictionary> = {
   'tour.graph.imageAlt':
     'L’Analizzatore del grafico su un brano in riproduzione: lo spettro dal vivo a 80 dB di profondità con i picchi sopra, le curve dell’EQ in cima e, nell’angolo, l’elenco delle viste in Analisi.',
 
-  'tour.games.kicker': 'PRESET DI GIOCO',
+  'tour.games.kicker': 'LABORATORIO GAMING',
   'tour.games.title': 'Ogni gioco, il suo suono',
   'tour.games.subtitle': 'Attivato quando il gioco passa in primo piano',
   'tour.games.lead':
-    'Scegli una volta sola un suono per ogni gioco. Quando il gioco passa in primo piano, FluidEQ lo attiva e lo mantiene finché non chiudi il gioco, per quante volte tu faccia Alt+Tab, poi rimette quello che avevi.',
+    'Ogni gioco riceve una copia tutta sua di un profilo gaming, regolata nel Laboratorio gaming. In primo piano il suo suono si attiva e resta, per quante volte tu faccia Alt+Tab; chiudi il gioco e torna il tuo suono per la musica.',
   'tour.games.point1':
     'Giochi di Steam, Epic Games, EA, GOG, Ubisoft, Battle.net e Xbox, o qualsiasi programma aperto.',
   'tour.games.point2':
-    'I preset Gaming attivano Modalità gioco, che riduce il ritardo aggiunto da FluidEQ, e la pagina mostra il ritardo misurato.',
+    'Scegli fra 33 profili per titoli specifici e 9 tipi di gioco, poi regola Filtro di gioco, EQ, curva e stadi DSP in una sola pagina.',
   'tour.games.point3':
-    'Una scheda sul desktop dice a quale suono è passato FluidEQ, e un’altra quale è tornato quando il gioco si è chiuso.',
+    'Il Laboratorio e la pagina EQ mostrano il gioco in corso e il suo preset.',
   'tour.games.how':
-    'Apri EQ, scegli Preset di gioco e premi Aggiungi un gioco. Poi scegli il suo suono nel selettore sulla sua riga.',
-  'tour.games.open': 'Apri Preset di gioco',
+    'Apri il Laboratorio gaming nella barra del titolo e premi Aggiungi un gioco. Scegli il suo «Profilo gaming», premi «Provalo ora» e regola il suono.',
+  'tour.games.open': 'Apri il Laboratorio gaming',
   'tour.games.imageAlt':
-    'Tre momenti sul desktop: un gioco in primo piano con la scheda di FluidEQ che dice che il suo suono è caricato, lo stesso gioco ridotto a icona con il suono ancora attivo, e il gioco chiuso con la scheda che dice che il suono di prima è tornato.',
-  'tour.games.stepFront': 'In primo piano: si carica il suo suono',
-  'tour.games.stepAway': 'Ridotto a icona o con Alt+Tab: il suono resta',
-  'tour.games.stepClosed': 'Chiuso: torna il tuo suono',
+    'Il Laboratorio gaming con Counter-Strike 2, prima con la tua musica, poi con il suono del gioco: il suo preset nominato in alto, la Modalità gioco attiva e Scarica al posto di Provalo ora.',
   'tour.presets.kicker': 'NUOVI PRESET',
   'tour.presets.title': 'Preset che suonano come la musica',
   'tour.presets.subtitle': 'Catene complete, tutte allo stesso volume',
@@ -215,7 +211,7 @@ const tour: Partial<Dictionary> = {
   'tour.tone.imageAlt':
     'La curva dell’equalizzatore divisa nei terzi dei bassi, dei medi e degli alti, le tre manopole che li muovono e le disposizioni rapide da sei a trentuno bande.',
   'tour.studio.kicker': 'FLUIDEQ PLUS',
-  'tour.studio.title': 'Crea il tuo visualizzatore',
+  'tour.studio.title': 'Crea la tua scena',
   'tour.studio.subtitle': 'Gratis per ogni account',
   'tour.studio.lead':
     'Lo Studio trasforma un’idea in una scena che si muove con la tua musica. È gratuito per ogni account: crea, esporta e pubblica tutte le scene che vuoi.',
@@ -225,9 +221,8 @@ const tour: Partial<Dictionary> = {
     'Le scene possono essere veri mondi 3D che pestano sulla cassa e scattano sul drop.',
   'tour.studio.point3':
     'Copia il prompt per l’IA e il tuo assistente IA potrà vedere la tua scena e sentire come si muove il brano.',
-  'tour.studio.how':
-    'Apri Visualizzatori e scegli Studio nella barra laterale.',
-  'tour.studio.open': 'Apri Visualizzatori',
+  'tour.studio.how': 'Apri Scene e scegli Studio nella barra laterale.',
+  'tour.studio.open': 'Apri Scene',
   'tour.studio.imageAlt':
     'Lo Studio con Alpine sul palco, un lago sotto vette innevate e un’aurora, con sotto i tre passaggi per creare una scena con la tua IA, e due note: gratis per ogni account, e una scena pubblicata suona gratis per chi l’ha creata.',
   'tour.studio.earned': 'Pubblicata: suona gratis per te',
@@ -292,29 +287,29 @@ const tour: Partial<Dictionary> = {
   'tour.room.imageAlt':
     'Una stanza vista dall’alto: sette diffusori e un sub intorno a una testa al centro, ognuno con il suo percorso verso le orecchie.',
 
-  'tour.plus.kicker': 'VISUALIZZATORI',
+  'tour.plus.kicker': 'SCENE',
   'tour.plus.title': 'Scene che sono tue per sempre',
-  'tour.plus.subtitle': 'Visualizzatori, Studio, illuminazione e altro',
+  'tour.plus.subtitle': 'Scene, Studio, illuminazione e altro',
   'tour.plus.lead':
     'Un’intera scheda di extra che fa crescere FluidEQ: scene disegnate sulla tua scheda grafica, uno Studio per creare le tue, sfondi del desktop e l’Illuminazione dinamica. Una scena costa un credito e resta tua, e l’equalizzatore, il rack e i player restano gratuiti, come sempre.',
   'tour.plus.point1':
-    'Accedi da Account nel menu delle azioni: un account confermato riceve crediti gratis per iniziare.',
+    'Accedi dalla scheda Scene: un account confermato riceve un credito gratis per iniziare.',
   'tour.plus.point2':
     'I pacchetti di crediti si pagano una sola volta, con condizioni in parole semplici prima di pagare. Nulla si rinnova, e l’app non vede mai la tua carta.',
   'tour.plus.point3':
     'Ogni scena si può guardare prima, e quelle che ottieni suonano su ogni computer in cui accedi.',
   'tour.plus.how':
-    'Apri la scheda Visualizzatori: Galleria, Studio e Illuminazione dinamica sono sul lato sinistro.',
-  'tour.plus.open': 'Apri Visualizzatori',
+    'Apri la scheda Scene: Galleria, Studio e Illuminazione dinamica sono sul lato sinistro.',
+  'tour.plus.open': 'Apri Scene',
   'tour.plus.imageAlt':
-    'La scheda Visualizzatori: Galleria, Studio e Illuminazione dinamica sul lato, e la Galleria con Cromo, Fioritura, Aurora, Alpino e Città al neon.',
+    'La scheda Scene: Galleria, Studio e Illuminazione dinamica sul lato, e la Galleria con Cromo, Fioritura, Aurora, Alpino e Città al neon.',
   'tour.scene.alpine': 'Alpino',
   'tour.scene.aurora': 'Aurora',
   'tour.scene.bloom': 'Fioritura',
   'tour.scene.chrome': 'Cromo',
   'tour.scene.neonCity': 'Città al neon',
 
-  'tour.visualizers.kicker': 'VISUALIZZATORI',
+  'tour.visualizers.kicker': 'SCENE',
   'tour.visualizers.title': 'Scene che si muovono con la tua musica',
   'tour.visualizers.subtitle': 'Disegnate dalla tua scheda grafica',
   'tour.visualizers.lead':
@@ -326,18 +321,18 @@ const tour: Partial<Dictionary> = {
   'tour.visualizers.point3':
     'Cambia aspetto in automatico, passa a schermo intero e regola attacco e rilascio di una scena in Vista.',
   'tour.visualizers.how':
-    'Fai clic sul nome dell’aspetto sul grafico e scegline una in Visualizzatori, oppure sfogliale tutte in Visualizzatori → Galleria.',
+    'Fai clic sul nome dell’aspetto sul grafico e scegline una in Scene, oppure sfogliale tutte in Scene → Galleria.',
   'tour.visualizers.open': 'Apri l’EQ',
   'tour.visualizers.imageAlt':
     'Alpino, una scena con montagne su un lago di notte, in riproduzione sul grafico sotto le curve dell’EQ, con altre quattro scene più in basso.',
 
-  'tour.desktop.kicker': 'VISUALIZZATORE DEL DESKTOP',
+  'tour.desktop.kicker': 'SFONDO DEL DESKTOP',
   'tour.desktop.title': 'La tua musica dietro il desktop',
   'tour.desktop.subtitle': 'Una scena su ogni monitor',
   'tour.desktop.lead':
     'Metti una scena dietro le icone del desktop. Si muove con ciò che stai ascoltando, o con calma per conto suo, e ogni monitor può mostrare una propria scena.',
   'tour.desktop.point1':
-    'Scegli i monitor su una mappa della tua scrivania, ognuno con il suo visualizzatore.',
+    'Scegli i monitor su una mappa della tua scrivania, ognuno con la sua scena.',
   'tour.desktop.point2':
     'Si mette in pausa mentre le finestre coprono il monitor, con il PC bloccato e quando va a batteria.',
   'tour.desktop.point3': 'Riparte da solo al prossimo avvio di FluidEQ.',
@@ -349,19 +344,18 @@ const tour: Partial<Dictionary> = {
 
   'tour.lighting.kicker': 'ILLUMINAZIONE DINAMICA',
   'tour.lighting.title': 'La tua scrivania si accende con la scena',
-  'tour.lighting.subtitle':
-    'Beta · i tuoi dispositivi RGB seguono il visualizzatore',
+  'tour.lighting.subtitle': 'Beta · i tuoi dispositivi RGB seguono la scena',
   'tour.lighting.lead':
     'Tastiera, mouse, tappetino, cuffie e supporto prendono i colori e il ritmo della scena sul grafico, tramite Windows Dynamic Lighting e Razer Chroma.',
   'tour.lighting.point1':
-    'Quattro stili per ogni visualizzatore: Scena, Onda di colore, Spettro e Onda ritmica.',
+    'Quattro stili per ogni scena: Scena, Onda di colore, Spettro e Onda ritmica.',
   'tour.lighting.point2':
     'Regola ogni dispositivo singolarmente e scegli cosa succede quando la musica si ferma.',
   'tour.lighting.point3':
     'Un’anteprima dal vivo disegna proprio la tua scrivania mentre si illumina. È in beta: facci sapere come si comportano i tuoi dispositivi.',
   'tour.lighting.how':
-    'Apri Visualizzatori → Illuminazione dinamica e attivala, poi metti una scena sul grafico.',
-  'tour.lighting.open': 'Apri Visualizzatori',
+    'Apri Scene → Illuminazione dinamica e attivala, poi metti una scena sul grafico.',
+  'tour.lighting.open': 'Apri Scene',
   'tour.lighting.imageAlt':
     'Una tastiera, un mouse e un tappetino illuminati con il rosa, il viola e il ciano di Città al neon.',
 
@@ -409,7 +403,7 @@ const tour: Partial<Dictionary> = {
   'tour.library.point3':
     'Playlist e una lista Preferiti permanente. Clic destro su un brano per aggiungerlo a una delle due, o alla coda.',
   'tour.library.point4':
-    'Memoria dell’EQ intelligente per brano: mentre l’EQ intelligente continua a misurare, attiva «Salva per questo brano», e dopo due minuti la sua correzione resta memorizzata per quella traccia e torna quando la riascolti.',
+    'EQ automatico: dai a un brano, a una selezione o a un intero album un preset suo dalla Libreria, e suonerà così ogni volta che parte quella musica.',
   'tour.library.how':
     'Apri la scheda Libreria, premi «Aggiungi cartella» o trascina una cartella sulla pagina e lascia finire la scansione. Scegli Album, Artisti, Generi, Brani, Cartelle o Albero, poi premi Riproduci.',
   'tour.library.open': 'Apri la Libreria',
@@ -522,13 +516,25 @@ const tour: Partial<Dictionary> = {
   'tour.film.sound.classic':
     'Scegli Classico per costruire le bande come fa Equalizer APO.',
   'tour.film.games.intro':
-    'FluidEQ può dare a ciascuno dei tuoi giochi un suono tutto suo.',
+    'Il Laboratorio gaming dà a ciascuno dei tuoi giochi un suono tutto suo, regolato in un solo posto.',
   'tour.film.games.add':
-    'Premi Aggiungi un gioco e sceglilo tra i giochi installati dai tuoi launcher.',
-  'tour.film.games.sound': 'Poi scegli il suono che deve avere.',
+    'Premi Aggiungi un gioco e sceglilo tra i giochi di questo PC.',
+  'tour.film.games.profile':
+    'Parte da un profilo gaming: uno per il suo genere di gioco, o uno fatto per quel titolo.',
+  'tour.film.games.try':
+    'Premi Provalo ora. Suona il suo suono, con la Modalità gioco attiva per una bassa latenza.',
+  'tour.film.games.tune':
+    'Regola ogni parte proprio qui: il Filtro Gioco, l’EQ e la sua curva.',
+  'tour.film.games.presets':
+    'Ogni stadio DSP offre preset pensati per i giochi.',
+  'tour.film.games.save':
+    'Tieni la regolazione come un tuo profilo, o ricomincia dall’originale.',
   'tour.film.games.front':
-    'Quando il gioco passa in primo piano, il suo suono si carica da solo.',
-  'tour.film.games.closed': 'Chiudi il gioco e torna il tuo suono.',
+    'Quando il gioco passa in primo piano, il suo suono si attiva da solo.',
+  'tour.film.games.eqPage':
+    'La pagina EQ mostra quale gioco sta suonando, con il suo preset.',
+  'tour.film.games.closed':
+    'Chiudi il gioco e torna il suono della tua musica.',
   'tour.film.compact.intro':
     'Quando ti servono solo i comandi, FluidEQ si richiude in un piccolo lettore.',
   'tour.film.compact.go':
@@ -570,7 +576,7 @@ const tour: Partial<Dictionary> = {
   'tour.film.headphones.intro':
     'FluidEQ può correggere le tue cuffie con misure fatte da altri.',
   'tour.film.headphones.search':
-    'Apri Preset EQ e cerca le tue cuffie nella libreria di OPRA.',
+    'Apri Correzioni cuffie e cerca le tue cuffie nella libreria di OPRA.',
   'tour.film.headphones.measure':
     'Scegli una misura. Ognuna dice chi l’ha fatta.',
   'tour.film.headphones.applied':
@@ -610,59 +616,8 @@ const tour: Partial<Dictionary> = {
   'tour.walkthrough.title': 'Tutto FluidEQ in un solo video',
   'tour.walkthrough.subtitle': 'Guardalo dall’inizio alla fine',
   'tour.walkthrough.lead':
-    'Una visita guidata a tutto ciò che fa FluidEQ, dalla prima banda che trascini fino ai visualizzatori, con una voce che ti dice come usare ogni parte.',
-  'tour.film.walkthrough.intro':
-    'Questo è FluidEQ 2.2: un equalizzatore per tutto ciò che suona sul tuo computer. Facciamo un giro.',
-  'tour.film.walkthrough.graph':
-    'Trascina un punto qualsiasi del grafico per modellare il suono. Ogni banda mostra frequenza e guadagno direttamente sulla curva.',
-  'tour.film.walkthrough.sliders':
-    'I cursori muovono le stesse bande, e la curva li segue subito. La banda che tocchi apre i suoi comandi qui sotto.',
-  'tour.film.walkthrough.tone':
-    'Fai clic altrove e torna il Tono: Bassi, Medi e Alti, con un taglio dei bassi e uno degli alti ai lati.',
-  'tour.film.walkthrough.ears':
-    'Fai clic destro su una banda e scegli Sinistro + destro per regolare ogni orecchio da solo. La linea continua è il sinistro, quella tratteggiata il destro.',
-  'tour.film.walkthrough.eqmode':
-    'La Modalità EQ sta accanto al grafico. Decide quanto forti suonano le tue curve, e Preciso riproduce gli alti esattamente come sono disegnati.',
-  'tour.film.walkthrough.headphones':
-    'In Preset EQ trovi le tue cuffie tra migliaia di modelli misurati, e applichi la loro correzione con un clic.',
-  'tour.film.walkthrough.mycurves':
-    'Salvala in Le mie curve, la tua lista accanto a quella di OPRA, pronta quando ti serve.',
-  'tour.film.walkthrough.outputs':
-    'Ogni uscita tiene il suo suono. Passa alle cuffie e tornano esattamente come le avevi lasciate. Una seconda uscita può suonare la stessa musica su un altro dispositivo.',
-  'tour.film.walkthrough.songs':
-    'Attiva Ricorda il suono di ogni brano, e ogni brano tornerà con il suono che gli hai dato.',
-  'tour.film.walkthrough.games':
-    'I preset di gioco cambiano il suono appena un gioco passa in primo piano, e lo riportano indietro quando lo chiudi.',
-  'tour.film.walkthrough.dsp':
-    'Il rack DSP è una catena di effetti da studio per tutto ciò che ascolti. Scegli un preset per l’intero rack, dai generi musicali ai film e ai giochi.',
-  'tour.film.walkthrough.deesser':
-    'Il nuovo De-esser abbassa solo la S tagliente di una voce, e lascia stare i piatti.',
-  'tour.film.walkthrough.character':
-    'L’Exciter aggiunge brillantezza, la Fucina dei bassi aggiunge corpo e Dimensione allarga lo stereo.',
-  'tour.film.walkthrough.room':
-    'La Stanza ti mette tra gli altoparlanti di uno spazio vero, anche in cuffia.',
-  'tour.film.walkthrough.maximizer':
-    'E il Maximizer tiene tutto forte e pulito, senza mai distorcere.',
-  'tour.film.walkthrough.library':
-    'La Libreria riproduce la tua musica con lo stesso suono, con album, playlist e In coda.',
-  'tour.film.walkthrough.compact':
-    'Il Lettore compatto mette tutto in una piccola finestra: il brano, i comandi e il tuo EQ.',
-  'tour.film.walkthrough.oneline':
-    'Piegalo su una riga e non ti intralcia, con un visualizzatore che si muove piano dietro il brano.',
-  'tour.film.walkthrough.looks':
-    'Il grafico può diventare un visualizzatore. Scegli uno stile, o un’intera scena, e la finestra ne prende i colori.',
-  'tour.film.walkthrough.gallery':
-    'In Visualizzatori, la Galleria raccoglie scene create da FluidEQ e dalla sua comunità. Ognuna è tua per sempre, per un credito.',
-  'tour.film.walkthrough.studio':
-    'Nello Studio descrivi una modifica con parole tue, e guardala prendere forma sul palco.',
-  'tour.film.walkthrough.karaoke':
-    'Karaoke trasforma i tuoi brani in canzoni da cantare, con testi sincronizzati e la tua intonazione sullo schermo.',
-  'tour.film.walkthrough.share':
-    'Condividi audio collega i computer della tua rete di casa, così la musica scorre tra loro, in entrambe le direzioni.',
-  'tour.film.walkthrough.help':
-    'E tutto questo è nella Guida utente, disegnata dall’app stessa.',
-  'tour.film.walkthrough.outro':
-    'Questo è FluidEQ. Fallo suonare, e apparire, come piace a te.',
+    'Una visita guidata a tutto ciò che fa FluidEQ, dalla prima banda che trascini fino alle scene, con una voce che ti dice come usare ogni parte.',
+  'tour.film.walkthrough.intro': 'Tutto FluidEQ in un solo video',
   'tour.film.engine.intro':
     'FluidEQ ha un motore audio tutto suo. Porta il tuo EQ e il rack DSP a tutto ciò che suona sul computer.',
   'tour.film.engine.choose':
@@ -698,9 +653,9 @@ const tour: Partial<Dictionary> = {
     '{exportList} scrive l’intera lista in un file, per un backup o per portarla su un altro computer; {importList} la rilegge e ti dice cosa resta fuori.',
   'tour.myCurves.how':
     'Apri {eqPresets} sotto EQ, scegli {myCurves} e premi {add}.',
-  'tour.myCurves.open': 'Apri Preset EQ',
+  'tour.myCurves.open': 'Apri Correzioni cuffie',
   'tour.myCurves.imageAlt':
-    'La pagina Preset EQ su Le mie curve: una lista di quattro curve per cuffie, ognuna con il nome, la provenienza, il giorno in cui è stata aggiunta e un disegno della sua forma. Una curva appena salvata da Squiglink arriva in cima e suona come correzione delle cuffie.',
+    'La pagina Correzioni cuffie su Le mie curve: una lista di quattro curve per cuffie, ognuna con il nome, la provenienza, il giorno in cui è stata aggiunta e un disegno della sua forma. Una curva appena salvata da Squiglink arriva in cima e suona come correzione delle cuffie.',
 
   'tour.songs.kicker': 'UN SUONO PER OGNI BRANO',
   'tour.songs.title': 'Brani che ricordano come ti piacciono',
@@ -749,14 +704,14 @@ const tour: Partial<Dictionary> = {
     'Funziona con Claude Code installato su questo computer, con il tuo piano, e mostra quanto resta dei tuoi limiti.',
   'tour.chat.how':
     'Apri {plus}, scegli {studio} nella sua barra, scegli una scena o iniziane una e scrivi nella casella accanto al palco.',
-  'tour.chat.open': 'Apri Visualizzatori',
+  'tour.chat.open': 'Apri Scene',
   'tour.chat.imageAlt':
     'Il palco dello Studio accanto alla sua chat: la richiesta di far lampeggiare le luci del palco sul rullante, i passi della risposta spuntati uno a uno, la versione 2 tenuta con Ripristina, e le luci del palco che iniziano a lampeggiare quando suona la versione 2.',
   'tour.chat.ask': 'Fai lampeggiare le luci del palco sul rullante.',
   'tour.chat.reply':
     'Fatto: i due fari lampeggiano bianchi a ogni rullante e tornano al rosa.',
 
-  'tour.looks.kicker': 'IL TUO VISUALIZZATORE',
+  'tour.looks.kicker': 'LA TUA SCENA',
   'tour.looks.title': 'Aspetti personalizzati per il grafico',
   'tour.looks.subtitle': 'Le tue forme, i tuoi colori, il tuo movimento',
   'tour.looks.lead':
@@ -825,6 +780,19 @@ const tour: Partial<Dictionary> = {
   'tour.media.open': 'Apri Media online',
   'tour.studio.free': 'Gratis per ogni account',
   'tour.film.englishAudio': 'Audio in inglese · sottotitoli tradotti',
+  'tour.v23.also': 'Anche nella 2.3',
+  'tour.v23.engineKey':
+    'Scegli un tasto di accensione/spegnimento nel menu per cambiare tutta l’elaborazione di FluidEQ mentre un’altra app è in primo piano. Una scheda conferma il cambio.',
+  'tour.v23.profiles':
+    'Ridimensiona o ripiega l’elenco dei giochi; gli avvisi di cambio indicano il suono. Cerca i profili per gioco, curva o catena; quelli salvati mostrano anche curve e livelli del filtro Gioco.',
+  'tour.v23.dsp':
+    'Preset musicali generali e di genere ritarati per un suono più definito e potente e un’esperienza d’ascolto più uniforme, con nuove misure per 83 generi. Dinamica solleva i suoni deboli in tre bande; il Maximizer più pulito conserva i bassi e True Peak usa un guadagno per brano.',
+  'tour.v23.help':
+    'Le ricerche locali ignorano maiuscole, accenti, spazi e punteggiatura. La Guida offre il tour 2.2 e le note complete; Informazioni ha collegamenti alle sezioni e il QR di supporto, dove disponibile.',
+  'tour.v23.forum':
+    'Ogni sezione del Forum conta l’attività non vista, Problemi conta quelli aperti e discussioni e risposte incomplete restano salvate.',
+  'tour.v23.layout':
+    'Scene apre l’intestazione e Media online la chiude. Il lettore compatto abbrevia i nomi dei giochi, la lettura del volume resta stabile, Aggiungi gioco mantiene i pulsanti visibili e le barre arrivano al bordo.',
 };
 
 export default tour;

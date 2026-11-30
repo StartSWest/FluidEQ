@@ -17,17 +17,20 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import type { ReactNode } from 'react';
 import { isAccountConfigured } from 'common/accountConfig';
 import WorkspaceTabStrip from '../components/WorkspaceTabStrip';
+import { useSoundingGame } from '../games/useGameSound';
 import MenuIcon from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
+import type { TTitlebarPlace } from '../utils/titlebarPlaces';
 import useMediaQuery from '../utils/useMediaQuery';
 import type { TWorkspaceTab } from '../workspaceTabs';
 import { isEqGroupTab, MEDIA_TAB_ONE_WORD_QUERY } from './workspaceGroups';
+import { WORKSPACE_PLACES } from './workspacePlaces';
 
 /**
- * The six places, drawn in the titlebar either side of the live output
- * meter — three on the left, three on the right.
+ * The main places, drawn either side of the live output meter.
  *
  * Above the workspace rather than on it. The meter is the one element that
  * makes this window look like itself and it already floats across the top;
@@ -37,8 +40,8 @@ import { isEqGroupTab, MEDIA_TAB_ONE_WORD_QUERY } from './workspaceGroups';
  * Split, because all six on one end left the spectrum sitting a couple of
  * hundred pixels left of the window's middle while the wrapper around it was
  * perfectly centred — the one drawing in this app that is meant to look
- * centred was the one thing that was not. Share Audio belongs beside Online
- * Media because both move audio between computers rather than shape it.
+ * centred was the one thing that was not. Visualizers opens the left strip;
+ * Online Media closes the right, as Ivan asked on 2026-11-05.
  */
 export interface IWorkspaceTabsProps {
   activeTab: TWorkspaceTab;
@@ -49,7 +52,61 @@ export interface IWorkspaceTabsProps {
   onApproach: (tab: TWorkspaceTab) => void;
 }
 
-/** Media, Share Audio and the equaliser: the left of the meter. */
+/** What every place's tab needs from the strip: where the window is. */
+type TPlaceNav = Omit<IWorkspaceTabsProps, 'lastEqTab'>;
+
+interface IPlaceTabProps {
+  place: TTitlebarPlace;
+  nav: TPlaceNav;
+  /** The word drawn, where it is shorter than the place's full name. */
+  shown?: string;
+  children?: ReactNode;
+}
+
+/**
+ * One place's tab. It carries its place as `data-place`, which is how the bar
+ * takes it out while there is no room for it (`titlebarPlaces.ts`).
+ */
+const PlaceTab = ({ place, nav, shown, children }: IPlaceTabProps) => {
+  const { t } = useTranslation();
+  const { activeTab, onSelect, onApproach } = nav;
+  const { icon, label } = WORKSPACE_PLACES[place];
+  const active = activeTab === place;
+  return (
+    <button
+      type="button"
+      role="tab"
+      data-place={place}
+      aria-selected={active}
+      aria-label={t(label)}
+      className={`workspace-tab${active ? ' is-active' : ''}`}
+      onClick={() => onSelect(place)}
+      onPointerEnter={() => onApproach(place)}
+      onFocus={() => onApproach(place)}
+    >
+      <MenuIcon name={icon} />
+      <span className="workspace-tab__label">{shown ?? t(label)}</span>
+      {children}
+    </button>
+  );
+};
+
+const VisualizersTab = ({ nav }: { nav: TPlaceNav }) =>
+  isAccountConfigured() ? <PlaceTab place="community" nav={nav} /> : null;
+
+const OnlineMediaTab = ({ nav }: { nav: TPlaceNav }) => {
+  const { t } = useTranslation();
+  const short = useMediaQuery(MEDIA_TAB_ONE_WORD_QUERY);
+  return (
+    <PlaceTab
+      place="video"
+      nav={nav}
+      shown={short ? t('tabs.mediaShort') : undefined}
+    />
+  );
+};
+
+/** Visualizers, Share Audio, Gaming Lab and the equaliser: left of the meter. */
 export const WorkspaceTabsLeft = ({
   activeTab,
   lastEqTab,
@@ -57,43 +114,28 @@ export const WorkspaceTabsLeft = ({
   onApproach,
 }: IWorkspaceTabsProps) => {
   const { t } = useTranslation();
-  const isMediaTabOneWord = useMediaQuery(MEDIA_TAB_ONE_WORD_QUERY);
-  const isVideoTab = activeTab === 'video';
-  const isShareTab = activeTab === 'share';
+  const sounding = useSoundingGame();
+  const nav = { activeTab, onSelect, onApproach };
   return (
     <WorkspaceTabStrip label={t('tabs.aria')}>
-      {/* The one tab whose name is too long for its own strip. It shortens for
-          the eye and not for anything else: the accessible name stays the full
-          two words at every width, and the short label is a word out of them,
-          so what is read aloud and what is on screen never disagree. */}
-      <button
-        type="button"
-        role="tab"
-        aria-selected={isVideoTab}
-        aria-label={t('tabs.media')}
-        className={`workspace-tab${isVideoTab ? ' is-active' : ''}`}
-        onClick={() => onSelect('video')}
-        onPointerEnter={() => onApproach('video')}
-        onFocus={() => onApproach('video')}
-      >
-        <MenuIcon name="video" />
-        <span className="workspace-tab__label">
-          {isMediaTabOneWord ? t('tabs.mediaShort') : t('tabs.media')}
-        </span>
-      </button>
-      <button
-        type="button"
-        role="tab"
-        aria-selected={isShareTab}
-        aria-label={t('tabs.share')}
-        className={`workspace-tab${isShareTab ? ' is-active' : ''}`}
-        onClick={() => onSelect('share')}
-        onPointerEnter={() => onApproach('share')}
-        onFocus={() => onApproach('share')}
-      >
-        <MenuIcon name="waveform" />
-        <span className="workspace-tab__label">{t('tabs.share')}</span>
-      </button>
+      <VisualizersTab nav={nav} />
+      <PlaceTab place="share" nav={nav} />
+      {/* Beside Share Audio, the other place about what others hear of
+          you. */}
+      <PlaceTab place="mic" nav={nav} />
+      {/* Beside the equaliser, which it stands in for while a game plays:
+          a game's whole sound is tuned here (Ivan, 2026-11-02: "put it to the
+          left of EQ"). The dot says a game's own sound is the one on, from
+          any page, without a banner over anybody's graph. */}
+      <PlaceTab place="games" nav={nav}>
+        {sounding && (
+          <span
+            className="workspace-tab__live"
+            title={sounding.name}
+            aria-hidden="true"
+          />
+        )}
+      </PlaceTab>
       {/* Six places, not ten. The equaliser and everything that sets it
           are one tab with a row of pills inside — see EQ_GROUP_TABS.
 
@@ -120,80 +162,24 @@ export const WorkspaceTabsLeft = ({
   );
 };
 
-/** The rack, the Library, Karaoke and Plus: the right of the meter. */
+/** The rack, Library, Karaoke and Online Media: right of the meter. */
 export const WorkspaceTabsRight = ({
   activeTab,
   onSelect,
   onApproach,
 }: Omit<IWorkspaceTabsProps, 'lastEqTab'>) => {
   const { t } = useTranslation();
-  const isDspTab = activeTab === 'dsp';
-  const isLibraryTab = activeTab === 'library';
-  const isKaraokeTab = activeTab === 'karaoke';
-  const isCommunityTab = activeTab === 'community';
+  const nav = { activeTab, onSelect, onApproach };
   return (
     <WorkspaceTabStrip label={t('tabs.aria')}>
       {/* First on this side, which keeps it next to the equaliser across the
           meter: the rack is the rest of the signal chain the EQ tab starts,
           and a user who has just set a curve looks for the compressor next —
           not past Library and Karaoke to the far end of the strip. */}
-      <button
-        type="button"
-        role="tab"
-        aria-selected={isDspTab}
-        aria-label={t('tabs.dsp')}
-        className={`workspace-tab${isDspTab ? ' is-active' : ''}`}
-        onClick={() => onSelect('dsp')}
-        onPointerEnter={() => onApproach('dsp')}
-        onFocus={() => onApproach('dsp')}
-      >
-        <MenuIcon name="configure" />
-        <span className="workspace-tab__label">{t('tabs.dsp')}</span>
-      </button>
-      <button
-        type="button"
-        role="tab"
-        aria-selected={isLibraryTab}
-        aria-label={t('tabs.library')}
-        className={`workspace-tab${isLibraryTab ? ' is-active' : ''}`}
-        onClick={() => onSelect('library')}
-        onPointerEnter={() => onApproach('library')}
-        onFocus={() => onApproach('library')}
-      >
-        <MenuIcon name="album" />
-        <span className="workspace-tab__label">{t('tabs.library')}</span>
-      </button>
-      <button
-        type="button"
-        role="tab"
-        aria-selected={isKaraokeTab}
-        aria-label={t('tabs.karaoke')}
-        className={`workspace-tab${isKaraokeTab ? ' is-active' : ''}`}
-        onClick={() => onSelect('karaoke')}
-        onPointerEnter={() => onApproach('karaoke')}
-        onFocus={() => onApproach('karaoke')}
-      >
-        <MenuIcon name="microphone" />
-        <span className="workspace-tab__label">{t('tabs.karaoke')}</span>
-      </button>
-      {/* Only in a build with a backend — every fork and every checkout
-          without a .env has no gallery, board or Studio sharing to show, and
-          a tab that opens an empty room is worse than no tab. */}
-      {isAccountConfigured() && (
-        <button
-          type="button"
-          role="tab"
-          aria-selected={isCommunityTab}
-          aria-label={t('tabs.plus')}
-          className={`workspace-tab${isCommunityTab ? ' is-active' : ''}`}
-          onClick={() => onSelect('community')}
-          onPointerEnter={() => onApproach('community')}
-          onFocus={() => onApproach('community')}
-        >
-          <MenuIcon name="plusTab" />
-          <span className="workspace-tab__label">{t('tabs.plus')}</span>
-        </button>
-      )}
+      <PlaceTab place="dsp" nav={nav} />
+      <PlaceTab place="library" nav={nav} />
+      <PlaceTab place="karaoke" nav={nav} />
+      <OnlineMediaTab nav={nav} />
       {/* No Forum tab: the forum opens from the Help menu, beside the other
           ways to get help, and still fills the workspace like a tab. */}
     </WorkspaceTabStrip>

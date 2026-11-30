@@ -17,11 +17,12 @@ it under the terms of the GNU General Public License version 3 or later.
 // ---------------------------------------------------------------- stage
 
 // The stage's edge: one pixel of the theme's own light rule, the one menus are
-// drawn with. A token rather than a colour, so it follows the theme and the
-// tint a scene gives the window. The panel's colour darkened disappeared into
-// the dark edges most scenes have; the old padded near-black well read as a
-// black band.
-$stage-edge: $border-menu;
+// drawn with, at under half its strength (Ivan, 2026-11-19: "the border is too
+// much, too strong compared to the view"). A token rather than a colour, so it
+// follows the theme and the tint a scene gives the window; still there, so a
+// scene with dark edges keeps its corners. The old padded near-black well
+// read as a black band.
+$stage-edge: color-mix(in srgb, $border-menu 40%, transparent);
 
 // Only places the stage: as tall as the stage it holds and no taller, and
 // nothing drawn around it.
@@ -186,13 +187,28 @@ $stage-edge: $border-menu;
 .studio-stage__screen {
   position: absolute;
   inset: 0;
+
+  // A closer look (`useStageZoom.ts`): the scene drawn larger than the
+  // screen and moved inside it, which shows only its own part.
+  &.is-zoomed {
+    overflow: hidden;
+  }
 }
 
-// The compact player's window on the stage (`StudioStage.tsx` places and
-// sizes it in whole pixels): the stage behind it becomes the desk the empty
-// well is, so the window reads as a window and not as a narrow crop of the
-// scene.
-.studio-stage--player {
+// Space held over a closer look: the hand moves the view.
+.studio-stage__well.is-panning .studio-stage {
+  cursor: grab;
+}
+
+.studio-stage__well.is-panning.is-dragging .studio-stage {
+  cursor: grabbing;
+}
+
+// A preview's window on the stage — the ultra-wide graph, the Compact player
+// (`studioStageScreen.ts` places and sizes it in whole pixels): the stage
+// behind it becomes the desk the empty well is, so the window reads as a
+// window and not as a crop of the scene.
+.studio-stage--windowed {
   background:
     radial-gradient(
       60% 70% at 50% 100%,
@@ -205,7 +221,7 @@ $stage-edge: $border-menu;
 // The window's corners and edge as the stage's own, a ring outside the box
 // so the scene keeps every pixel it measured, and a soft shadow parting it
 // from the desk.
-.studio-stage__screen--player {
+.studio-stage__screen--window {
   inset: auto;
   overflow: hidden;
   border-radius: $radius-m;
@@ -213,6 +229,27 @@ $stage-edge: $border-menu;
   box-shadow:
     0 0 0 1px $stage-edge,
     0 16px 34px -14px rgba($black, 0.75);
+}
+
+// The Compact player over the scene (`StudioStagePlayer`), the screen's size
+// from its top left corner, in a stacking of its own above the scene: the
+// frost of its panes is a layer under the player inside it, and it has to
+// lie over the scene, never under it. It takes no pointer; the scene's hands
+// are under it.
+.studio-stage__player {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+
+  // Nothing of the player's own behind it — neither the window's floor nor
+  // the black its stage lays under a scene — because the scene being made is
+  // under it, where the player's window has its own canvas inside its stage.
+  .mini-player,
+  .player-stage.has-scene {
+    background: none;
+  }
 }
 
 // The graph's grid over the scene (`StudioGraphPaper.tsx`), placed at the
@@ -270,6 +307,85 @@ $stage-edge: $border-menu;
   bottom: $spacing-s;
 }
 
+// WHAT THE SCENE HEARS (`StudioStageMotion`), first on the plate: the
+// music, the demo song while nothing plays, or Calm, and a press swaps them.
+// The plate's own button; where a long language meets a narrow stage its
+// words are cut short rather than pushing the plate onto a second row (the
+// whole of them is its name and its tooltip), and on a small stage they fold
+// away with the plate's others (`.studio-stage__bar` in StudioWork.scss).
+.studio-stage-motion {
+  display: inline-flex;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.studio-stage__bar .studio-stage-motion__button {
+  min-width: 0;
+  flex: 0 1 auto;
+
+  // Calm is the stage away from the music: worn as a chosen button is.
+  &.is-calm {
+    color: $ink;
+    background: $selected-accent;
+  }
+}
+
+// Its space from the glyph and its longest in ems, so both fold away with
+// the words on a small stage, where they are made sizeless; on the button,
+// an em cap took the button itself to nothing there and cut its glyph.
+.studio-stage-motion__label {
+  min-width: 0;
+  // The longest words, the demo song's in it, whole on a wide stage: at 16em
+  // they were cut there too.
+  max-width: 20em;
+  margin-inline-start: 0.5em;
+  // The clip a little past the last letter and taken back from the layout,
+  // so the ellipsis is the only cut there is: clipped at the text's own
+  // edge, the last letter's ink past its advance was cut against the
+  // divider (Ivan, 2026-11-09).
+  padding-inline-end: 0.15em;
+  margin-inline-end: -0.15em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// The demo song: the music's bars with the Gallery's live light on their
+// corner. The light alone stood beside the reading's own as two dots alike
+// once a small stage folded the words away.
+.studio-stage-motion__live {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+
+  .studio-stage__demo-dot {
+    position: absolute;
+    top: -2px;
+    right: -3px;
+    width: 5px;
+    height: 5px;
+  }
+}
+
+// The Gallery's live light: the scene is moving, to music nobody hears.
+.studio-stage__demo-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: $active;
+  animation: studio-stage-demo 2.4s $ease-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes studio-stage-demo {
+  50% {
+    opacity: 0.45;
+  }
+}
+
 // ---------------------------------------------------------------- controls
 
 .studio-segments {
@@ -280,10 +396,7 @@ $stage-edge: $border-menu;
 
 .studio-segment {
   padding: 4px 9px;
-  color: $text-faint;
-  border: 1px solid $border-control;
   border-radius: $radius-xs;
-  background: $surface-control;
   font: inherit;
   font-size: $text-small;
   cursor: pointer;
@@ -291,29 +404,8 @@ $stage-edge: $border-menu;
     background $motion-fast $ease-out,
     color $motion-fast $ease-out,
     border-color $motion-fast $ease-out;
-
-  &:hover:not(:disabled) {
-    color: $text-primary;
-    border-color: $border-control-hover;
-    background: $surface-control-hover;
-  }
-
-  &[aria-pressed='true'] {
-    color: $secondary-light;
-    border-color: $border-control-hover;
-    background: $surface-control-press;
-  }
-
-  // Waiting for a scene, not broken: the choice still shows, unlit.
-  &:disabled {
-    cursor: default;
-    opacity: $disabled-opacity;
-  }
-
-  &:focus-visible {
-    outline: 2px solid $secondary-light;
-    outline-offset: 1px;
-  }
+  // The line tier; pressed, lit (`_buttonFaces.scss`).
+  @include button-line;
 }
 
 // The test card's choices: tiles in four equal columns, a drawing of the
@@ -345,7 +437,7 @@ $stage-edge: $border-menu;
   color: $text-faint;
   border: 1px solid $card-edge;
   border-radius: $radius-xs;
-  background: color-mix(in srgb, $white 2%, transparent);
+  background: color-mix(in srgb, $edge-tint 2%, transparent);
   font: inherit;
   font-size: $text-micro;
   line-height: 1.2;
@@ -371,7 +463,7 @@ $stage-edge: $border-menu;
   &:hover:not(:disabled) {
     color: $text-primary;
     border-color: $border-panel;
-    background: color-mix(in srgb, $white 6%, transparent);
+    background: color-mix(in srgb, $edge-tint 6%, transparent);
   }
 
   // The chosen tile is the accent held, with its drawing lit in the accent's
@@ -395,8 +487,7 @@ $stage-edge: $border-menu;
   }
 
   &:focus-visible {
-    outline: 2px solid $secondary-light;
-    outline-offset: 1px;
+    @include focus-outline(1px);
   }
 }
 
@@ -444,23 +535,12 @@ $stage-edge: $border-menu;
   line-height: 1.45;
 }
 
-// The graph's wave height and position, tried on the stage: a section of the
-// card with its title and reset on one line and the two sliders the scene's
-// settings use under it.
+// The graph's wave height and position, tried on the stage: a block of the
+// Tune tab with its heading and reset on one line (`.studio-tune__head`) and
+// the two sliders the scene's settings use under it.
 .studio-wave {
   display: grid;
-  gap: 9px;
-}
-
-.studio-wave__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: $spacing-s;
-}
-
-.studio-wave__hint {
-  margin-top: -2px;
+  gap: 12px;
 }
 
 // What is playing, read first: its name, and what it is, on a bar of the
@@ -494,23 +574,17 @@ $stage-edge: $border-menu;
 // Three to a row, where the test signals' tiles are four: the graph's
 // Backdrop is not offered here, having no graph to stand behind on this page
 // (Ivan, 2026-09-28: "remove backdrop option from studio only").
+// Colours and Ambient: the Studio has no Theme (2026-11-18).
 .studio-tiles--tint {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-// Each glyph in the colour it would give the window, chosen or not: Theme's
-// ring in the theme's own accent (`--theme-accent`, which no tint writes),
-// the other two's dot, halo and glow in the scene's (`--scene-tint-swatch`,
-// `StudioTintSwitch`). They were the tile's grey ink until chosen, and
-// with Theme chosen they said nothing of the scene they stand for (Ivan,
-// 2026-09-27: "theme in studio need to be current selected theme in the
-// app", "fix all this crap"). The graph's Window colours menu draws them the
-// same (`GraphTheme.scss`).
+// Each glyph in the colour it would give the window, chosen or not: the dot,
+// halo and glow in the scene's (`--scene-tint-swatch`, `StudioTintSwitch`).
+// They were the tile's grey ink until chosen (Ivan, 2026-09-27: "fix all
+// this crap"). The graph's Window colours menu draws them the same
+// (`GraphTheme.scss`).
 .studio-tint__glyph {
-  .tint-icon__theme {
-    stroke: var(--theme-accent, currentcolor);
-  }
-
   .tint-icon__fill,
   .tint-icon__glow {
     fill: var(--scene-tint-swatch, currentcolor);
@@ -528,23 +602,55 @@ $stage-edge: $border-menu;
   }
 }
 
-.studio-tint__hint {
-  margin-top: 0;
-}
-
-// The app's Brightness under the window's colours, split from them by the
-// hairline the card's other parts are ruled off with (`.studio-cost`): the
-// tiles say whose colours the window wears, this how light it stands.
+// The app's Brightness under the window's colours, parted from them by
+// space alone (Ivan, 2026-11-17: "get rid of some division, we need flat
+// nice screen"): the tiles say whose colours the window wears, this how light
+// it stands.
 .studio-brightness {
   display: grid;
-  gap: 9px;
-  margin-top: 3px;
-  padding-top: 11px;
-  border-top: 1px solid $border-subtle;
+  gap: 4px;
+  margin-top: 6px;
 }
 
-.studio-brightness__hint {
-  margin-top: -2px;
+// The two ends of the track named, a crescent under its start and a sun
+// under its end (Ivan, 2026-11-18: "poner algo como día y noche para que se
+// vea también en el slider"), the time the scene's hour is nearer lit as the
+// Window colours tab of that time is pressed. Each glyph's middle sits under
+// where the 14px thumb's middle stops.
+.studio-brightness__times {
+  display: flex;
+  justify-content: space-between;
+  gap: $spacing-s;
+  padding: 0 1px;
+  color: $text-dim;
+  font-size: $text-micro;
+  line-height: 1.3;
+}
+
+.studio-brightness__time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  transition: color $motion-fast $ease-out;
+
+  svg {
+    flex: 0 0 auto;
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 1.4;
+  }
+
+  &.is-now {
+    color: $text-primary;
+
+    svg {
+      color: $secondary-default;
+    }
+  }
 }
 
 // How well it keeps up, under the controls that test it: a hairline above,
@@ -575,18 +681,76 @@ $stage-edge: $border-menu;
  * three hundred pixels apart — so a change that made the scene heavy went
  * unnoticed until somebody happened to glance aside.
  *
- * The first part of the stage's plate (`.studio-stage__bar` in
- * StudioWork.scss), which carries the glass; it takes no press, like the
- * plate around it.
+ * A part of the stage's plate (`.studio-stage__bar` in StudioWork.scss),
+ * which carries the glass; it takes no press, like the plate around it.
+ *
+ * ONE LINE ON THE PLATE'S MIDDLE (Ivan, 2026-11-09, circling it: "center
+ * this"): the light, the words and the figures in a row, centred with the
+ * buttons beside them. The card's two lines - the words over the figures, the
+ * light beside the first - stood here as a block whose first line sat ten
+ * pixels over the plate's middle, with the faint figures under it reading as
+ * an empty band over a bright scene. Where the stage is too narrow to carry
+ * the figures as well, they fold away (StudioWork.scss), and are still on the
+ * Performance card.
  */
 .studio-stage__reading {
+  display: inline-flex;
   flex: none;
+  // The row's whole height, its content centred in it, so the hairline after
+  // it is as tall as the one after the button beside it.
+  align-self: stretch;
+  align-items: center;
+  gap: 6px;
   margin-top: 0;
   padding: 0 4px 0 6px;
   border-top: 0;
   pointer-events: none;
   font-size: $text-micro;
   line-height: 1.35;
+  white-space: nowrap;
+
+  .studio-cost__reading {
+    grid-column: auto;
+  }
+}
+
+// A save's new version building beside the running picture (Ivan,
+// 2026-11-07: "can be reload on hot so we see them more smolty"): a word on
+// the plate with a turning ring, where the whole stage used to be covered
+// with the loading card until the new version's first frame.
+.studio-stage__updating {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  color: $secondary-light;
+  pointer-events: none;
+  font-size: $text-micro;
+  font-weight: $weight-medium;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.studio-stage__updating-ring {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: studio-stage-updating 0.9s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    border-color: currentColor;
+  }
+}
+
+@keyframes studio-stage-updating {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 // The frame cost and rate, on a line of their own under the words so a

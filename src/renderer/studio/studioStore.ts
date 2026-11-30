@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import type { IScenePack } from 'common/scenePacks';
 import type {
   ILinkFolderResult,
+  IRescanProjectsResult,
   IStudioState,
   TAddOutcome,
   TNewProjectResult,
@@ -10,11 +11,12 @@ import type { TExportOutcome, TImportOutcome } from 'main/ipc/memberSharing';
 import type { TPublishOutcome } from 'main/ipc/plusPublishing';
 import type { TInspectOutcome } from 'main/ipc/studioInspect';
 import type { TPlusCategory } from 'common/plusGallery';
+import type { IProjectSource, TProjectBuild } from 'main/memberScenes/project';
+import type { IProjectCodeFile } from 'main/memberScenes/projectCode';
 import type {
-  IProjectSource,
-  TProjectBuild,
-  TSourceWrite,
-} from 'main/memberScenes/project';
+  TCodeCheck,
+  TCodeWrite,
+} from 'main/memberScenes/projectCodeDraft';
 import { forgetChatDraft } from './chat/chatDraftStore';
 
 /**
@@ -126,9 +128,26 @@ export const openStudioSession = (): (() => void) => {
   };
 };
 
-/** Saves the code pane's text into the open project's scene file. */
-export const writeStudioSource = async (text: string): Promise<TSourceWrite> =>
-  (await bridge()?.writeStudioSource?.(text)) ?? 'failed';
+/** Every code file of the open project, for the Code tab; none when it may not be read. */
+export const readStudioProjectCode = async (): Promise<IProjectCodeFile[]> =>
+  (await bridge()?.readStudioProjectCode?.()) ?? [];
+
+/** A Code tab file's unsaved text, checked; refused where nothing answers. */
+export const checkStudioCode = async (
+  file: string,
+  text: string,
+): Promise<TCodeCheck> =>
+  (await bridge()?.checkStudioCode?.(file, text)) ?? {
+    ok: false,
+    refused: 'not-editable',
+  };
+
+/** A Code tab file written, once it passes its check. */
+export const writeStudioCode = async (
+  file: string,
+  text: string,
+): Promise<TCodeWrite> =>
+  (await bridge()?.writeStudioCode?.(file, text)) ?? 'failed';
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -163,9 +182,53 @@ export const linkStudioFolder = async (): Promise<
  */
 export const studioActiveId = () => view.state.activeId;
 
+const adoptScanned = (result: IRescanProjectsResult) => {
+  // A folder of projects that was open as one hands the bench to its first
+  // project: that is another project on the stage, taken as any switch is.
+  if (result.state.activeId !== view.state.activeId) {
+    adopt(result.state);
+    return result.added;
+  }
+  // Otherwise the list alone: the state main answers with carries the open
+  // project's build, and `adopt` takes every build that arrives as a new
+  // version to put on the stage - a scan on every opening of the picker
+  // recompiled the scene that was already playing. Nothing changed changes
+  // nothing.
+  if (result.changed) {
+    publish({
+      ...view,
+      state: { ...view.state, projects: result.state.projects },
+    });
+  }
+  return result.added;
+};
+
+/**
+ * Looks through the projects folder again for scenes not on the list yet,
+ * which main puts on it (`projectScan.ts`). How many it found; no scan at
+ * all, and nothing to wait on, where no main answers.
+ */
+export const rescanStudioProjects = (): Promise<number> | undefined => {
+  const api = bridge();
+  return api?.rescanStudioProjects
+    ? api.rescanStudioProjects().then(adoptScanned)
+    : undefined;
+};
+
 /** Puts another project on the bench; the one there stops being watched. */
 export const selectStudioProject = async (id: string) => {
   const state = await bridge()?.selectStudioProject?.(id);
+  if (state) {
+    adopt(state);
+  }
+};
+
+/**
+ * The member says a scene that came from outside FluidEQ is theirs: its chat
+ * then follows their own Claude Code rules, as their own scenes' do.
+ */
+export const trustStudioProject = async (id: string) => {
+  const state = await bridge()?.trustStudioProject?.(id);
   if (state) {
     adopt(state);
   }
@@ -195,7 +258,8 @@ export const publishStudioScene = async (
   category: TPlusCategory,
   picture: Uint8Array,
   category2?: TPlusCategory,
-  note?: string,
+  note?: import('common/sceneVersionNote').TVersionNotes,
+  preview?: import('common/scenePreviewMedia').IScenePreviewUpload,
 ): Promise<TPublishOutcome> =>
   // The second category and the note only when there are some, so a publish
   // under one category with nothing to say is the same call it always was.
@@ -203,8 +267,9 @@ export const publishStudioScene = async (
     termsVersion,
     category,
     picture,
-    ...(category2 || note?.trim() ? [category2] : []),
-    ...(note?.trim() ? [note] : []),
+    ...(category2 || note || preview ? [category2] : []),
+    ...(note || preview ? [note] : []),
+    ...(preview ? [preview] : []),
   )) ?? {
     ok: false,
     reason: 'offline',

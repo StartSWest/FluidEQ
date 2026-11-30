@@ -28,12 +28,11 @@ const eq = {
     'Designs save band frequencies, each Q value, and Q behavior. Gains and strength stay separate.',
   'eq.layouts.qHint':
     'New layouts start every band at the same Q. More bands use narrower widths.',
-  'eq.layouts.resetQ': 'Reset band Q',
-  'eq.layouts.resetQHint':
-    'Restore one recommended Q for all bell bands. Keep frequencies, gains and Q behavior.',
+  'eq.layouts.resetBands': 'Reset frequencies and Q',
+  'eq.layouts.resetBandsHint':
+    'Put every band back at its layout’s frequency and Q. Gains stay as they are.',
   'eq.mode.mainQHint':
     'Main EQ bands only. Constant keeps Q unchanged as gain moves. Proportional and Asymmetric adjust Q with gain.',
-  'graph.item.eqLabels': 'EQ labels',
   'graph.contents.unlabelled': 'Without EQ labels',
   'eq.mode.linearDelayInactive': '≈ +{ms} ms with active EQ',
   'eq.mode.linearDelay': '≈ +{ms} ms delay',
@@ -52,7 +51,7 @@ const eq = {
   'eq.sliders.rect': 'Rectangle',
   'eq.layouts.clearTitle': 'Empty EQ?',
   'eq.layouts.clearWarning':
-    'Set every band gain and the Bass, Mid and Treble dials to 0 dB, and turn Low cut and High cut off. Keep the current band count, frequencies, Q, EQ mode and preamp.',
+    'Set every band gain to 0 dB. Keep the current band count, frequencies, Q, EQ mode and preamp, and the Tone tab as it is: Reset Tone clears Bass, Mid, Treble and the cuts.',
   'eq.layouts.deleteNamed': 'Delete “{name}”',
   'eq.layouts.deleteWarning':
     'Delete “{name}” from your saved designs? Your current EQ stays unchanged.',
@@ -69,7 +68,7 @@ const eq = {
   'eq.mode.precise': 'Precise',
   'eq.mode.classic': 'Classic',
   'eq.mode.trebleEqPrecise':
-    'Precise: your bands, Tone, Preset, Driver type and Smart EQ play exactly as drawn, up to 20\u00a0kHz.',
+    'Precise: your bands, Tone, Preset, Driver type and Smart correction play exactly as drawn, up to 20\u00a0kHz.',
   'eq.mode.trebleEqClassic':
     'Classic: the way Equalizer APO plays them. Treble bands come out narrower and lower than you set them, most of all near 20\u00a0kHz.',
   'eq.mode.trebleCurvesPrecise':
@@ -109,12 +108,10 @@ const eq = {
   'graph.resize': 'Drag to resize the graph',
   'graph.view.title': 'How much of the screen the graph gets',
   'graph.view.normal': 'View',
-  'graph.view.expanded': 'Expanded',
   'graph.view.fullscreen': 'Full screen',
-  'graph.view.expand': 'Expand view',
   'graph.scene.resetView': 'Reset view',
-  'graph.showing': 'Showing: {content}',
   'graph.contents.everything': 'Everything',
+  'graph.contents.waveCurves': 'Wave with curves',
   'graph.contents.layers': 'Layers over wave',
   'graph.contents.curves': 'Curves only',
   'graph.contents.clean': 'Clean',
@@ -122,11 +119,32 @@ const eq = {
   'graph.show': 'Show {item}',
   'graph.hide': 'Hide {item}',
   'graph.item.wave': 'the wave',
-  'graph.item.topWave': 'top wave',
+  // The View menu's switches name the drawing itself.
+  'graph.switch.eqLabels': 'EQ labels',
+  'graph.switch.legend': 'Legend',
+  'graph.switch.wave': 'Wave',
+  'graph.switch.grid': 'Grid',
+  'graph.switch.meter': 'Level meter',
+  'graph.frequencyRange': 'Frequency range',
+  'graph.frequencyRange.extendedHint':
+    'Extended, 10 Hz to 20 kHz: an octave below hearing, where the low cut and rumble show',
+  'graph.frequencyRange.standardHint':
+    'Standard, 20 Hz to 20 kHz: the range of hearing',
+  'graph.frequencyRange.wideHint':
+    'Wide, 10 Hz to 30 kHz, as professional equalizers draw it. A 48 kHz output has no sound above 24 kHz',
+  'graph.frequencyRange.musicHint':
+    'Music, 20 Hz to 16 kHz: where records have sound',
+  'graph.frequencyRange.gridOffHint':
+    'With the grid off the graph is a picture, from 20 Hz to 16 kHz',
+  'graph.analyserSlope': 'Analyzer slope',
+  'graph.analyserSlopeHint':
+    'Decibels per octave. Tips the display up toward the treble, so a balanced mix reads level.',
+  'graph.analyserSlopeValue': '{value} dB/oct',
+  'graph.legend.slope': 'Slope {value} dB/oct',
+  'graph.analyserSlopeLookHint':
+    'Only the Analysis looks draw a spectrum this can tip',
   'graph.item.grid': 'grid',
-  'graph.item.bands': 'listening bands',
   'graph.item.meter': 'level meter',
-  'graph.item.topBar': 'the top bar',
   'graph.waveHeight': 'Wave height',
   'graph.waveHeightHint':
     'How tall the wave is drawn, from a low ripple to the full plot height',
@@ -137,17 +155,20 @@ const eq = {
   'graph.orientation.mirror': 'Mirror the wave',
   'graph.orientation.centre': 'Mirror from the centre',
   'graph.orientation.up': 'Stand the wave up',
-  'graph.autoSwitch.label': 'Automatic visualizer switching',
+  'graph.autoSwitch.label': 'Automatic scene switching',
   'graph.autoSwitch.off': 'Auto: Off',
   'graph.autoSwitch.every': 'Auto: {seconds}s',
+  // The choices in the look picker's Auto menu, under its full name.
+  'graph.autoSwitch.choiceOff': 'Off',
+  'graph.autoSwitch.choiceEvery': 'Every {seconds} s',
   // The switch beside a Plus visualizer that puts the whole window in the
   // colour of its sky. Named for what pressing it will do, like Show/Hide.
   'graph.sceneTint.mode.off': 'the app theme',
-  'graph.sceneTint.mode.tint': "the visualizer's colours",
+  'graph.sceneTint.mode.tint': "the scene's colours",
   'graph.sceneTint.mode.pulse':
-    "the visualizer's colours, with its light glowing around it",
+    "the scene's colours, with its elements flying around the window",
   'graph.sceneTint.mode.cover':
-    'the visualizer behind the whole window, with its light around it',
+    'the scene behind the whole window, with its elements flying around it',
   'graph.sceneTint.short.off': 'Original',
   'graph.sceneTint.short.tint': 'Colours',
   'graph.sceneTint.short.pulse': 'Ambient',
@@ -156,58 +177,98 @@ const eq = {
   // under each mode saying what it does to the window.
   'graph.sceneTint.label': 'Window colours',
   'graph.sceneTint.about.off': 'The window in your theme.',
-  'graph.sceneTint.about.tint': "The window in the visualizer's colours.",
+  'graph.sceneTint.about.tint': "The window in the scene's colours.",
   'graph.sceneTint.about.pulse':
-    'Its colours, with the window glowing to the music.',
+    'Its colours, with its elements flying around the window.',
   'graph.sceneTint.about.cover':
-    'All of Ambient, with the visualizer behind the whole window.',
+    'All of Ambient, with the scene behind the whole window.',
   // Over the plot while there are band points to drag.
   'graph.editHint':
     'Drag points · Ctrl/Shift select · Ctrl+scroll: Q · Ctrl+drag: bell',
   // The window-colours menu's sliders. The Backdrop's: how much of the scene
   // shows through the panes.
+  'graph.windowTintPick': 'Pick any colour',
+  'graph.windowTintSecond':
+    'Second colour: the bands, the title and the lit controls run from the first colour to this one',
+  'graph.windowTintOneColour': 'Back to one colour',
   'graph.windowTint': 'Tint',
   'graph.windowTintHint':
     "The window's colour while a standard look is on. Double-click for the original colour.",
   'graph.backdropVeil': 'Transparency',
-  'graph.backdropVeilHint':
-    'How much of the visualizer shows through the panels',
+  'graph.backdropVeilHint': 'How much of the scene shows through the panels',
   // The window-colours menu's Brightness: the theme's own slider, which also
   // sets how light a visualizer's colours stand.
   'graph.sceneTint.brightness': 'Brightness',
-  'graph.sceneTint.rainbow': 'Colourful mode',
-  'graph.sceneTint.rainbowHint':
-    'The bands, the title and the lit controls in a palette instead of one colour — a scene’s own colours while one is chosen.',
   'graph.sceneTint.appIcon': 'Tint app icon',
   'graph.sceneTint.appIconHint':
     'The taskbar button and the tray icon in the window’s colours. Off keeps FluidEQ’s own icon.',
   'graph.sceneTint.sparks': 'Pointer sparks',
   'graph.sceneTint.sparksHint':
-    'What the visualizer throws from the mouse: a trail as it crosses the picture and a burst where you click - sparks, petals, snow, whatever the scene is made of.',
+    'What the scene throws from the mouse: a trail as it crosses the picture and a burst where you click - sparks, petals, snow, whatever the scene is made of.',
   'graph.sceneTint.daylight': 'Daylight',
   'graph.sceneTint.daylightHint':
-    "The visualizer's time of day, from night to full day",
+    "The scene's time of day, from night to full day",
   'graph.sceneTint.daylightFollowingHint':
-    "Following Brightness. Choose Off below to set the visualizer's time of day here",
+    "Following Brightness. Choose Off below to set the scene's time of day here",
   'graph.sceneTint.daylightSource': 'Follows',
   'graph.sceneTint.daylightSourceOwn': 'Off',
   'graph.sceneTint.daylightSourceBrightness': 'Brightness',
   'graph.sceneTint.daylightSourceClock': 'Clock',
-  'graph.sceneTint.daylightOwnHint':
-    'The visualizer keeps the Daylight set above.',
+  'graph.sceneTint.daylightOwnHint': 'The scene keeps the Daylight set above.',
   'graph.sceneTint.daylightFollowsHint':
-    'The visualizer turns from night to day with Brightness.',
+    'The scene turns from night to day with Brightness.',
   'graph.sceneTint.daylightClockHint':
-    "The visualizer is night at night and day by day, by this computer's clock.",
+    "The scene is night at night and day by day, by this computer's clock.",
   'graph.sceneTint.daylightFollowingClockHint':
-    "Following the clock. Choose Off below to set the visualizer's time of day here",
+    "Following the clock. Choose Off below to set the scene's time of day here",
   'graph.sceneTint.daylightStudioHint':
-    "While the Studio is open, Brightness sets the visualizer's time of day, so a scene can be tried from night to day. This choice comes back when you leave the Studio",
+    "While the Studio is open, Brightness sets the scene's time of day, so a scene can be tried from night to day. This choice comes back when you leave the Studio",
   'graph.sceneTint.brightnessHint':
-    "How light or dark the window stands, in your theme or in the visualizer's colours",
+    "How light or dark the window stands, in your theme or in the scene's colours",
   // The picker's headings over the scenes members made in the Studio: this
   // member's own, and the ones other members sent them.
   'graph.member.mine': 'Made by you',
+  'graph.sceneColours.preview': 'The window in these colours',
+  'graph.sceneColours.reset': "Use the scene's colours",
+  'graph.sceneColours.pick': 'Change the {role} colour',
+  'graph.windowLook.heldByStudio':
+    'The Studio is colouring the window with its scene. Set it to Theme to change these here.',
+  'graph.sceneColours.surfaceUnused': 'Not used while the window is white',
+  'graph.sceneColours.glowUnused':
+    'Too close to red: FluidEQ keeps its own “on”',
+  // The same, for colours worn as named: there the accent says "on".
+  'graph.sceneColours.glowUnusedAccent':
+    'Too close to red: the accent shows “on” instead',
+  'graph.sceneColours.glowAbout': 'What is switched on',
+  'graph.sceneColours.accentAbout': 'Buttons and the curve',
+  'graph.sceneColours.surfaceAbout': 'Panes and fields',
+  'graph.sceneColours.glow': 'Second colour',
+  'graph.sceneColours.accent': 'Accent',
+  'graph.sceneColours.surface': 'Surface',
+  'graph.sceneColours.yours': 'Yours',
+  'graph.sceneColours.own': "The scene's own",
+  'graph.sceneColours.thisScene': "This scene's colours",
+  'graph.sceneColours.title': "{name}'s colours",
+  'graph.sceneColours.field': 'Colour and brightness',
+  'graph.sceneColours.hue': 'Hue',
+  'graph.sceneColours.dropper': 'Pick a colour from the screen',
+  'graph.sceneColours.hex': 'Hex',
+  'graph.sceneColours.cancel': 'Cancel',
+  'graph.sceneColours.accept': 'Accept',
+  'graph.sceneColours.night': 'Night',
+  'graph.sceneColours.day': 'Day',
+  'graph.sceneColours.sourceYours': 'Yours',
+  'graph.sceneColours.sourceScene': "The scene's",
+  'graph.sceneColours.sourcePalette': 'From its palette',
+  'graph.sceneColours.sourceAuto': 'Automatic',
+  'graph.sceneColours.find': 'Automatic',
+  'graph.sceneColours.findHint':
+    'Look at the scene by day and take its colours for the whole scene. Press again for another.',
+  'graph.sceneColours.finding': 'Looking…',
+  'graph.sceneColours.findNone':
+    'The scene shows no colour to take at this brightness.',
+  'graph.sceneColours.findFailed':
+    'The scene could not be looked at. Try again.',
   'graph.member.theirs': 'Made by members',
   'graph.member.by': 'by {name}',
   // A member who sent a scene without a display name on their account.
@@ -224,79 +285,92 @@ const eq = {
   'graph.scene.badge': 'Scene',
   'graph.scene.report': 'Report {name}',
   'graph.version.new': 'New',
+  'graph.version.short': 'v{version}',
+  'graph.version.haveNewer': 'v{have} · v{version} available',
   'graph.version.caption': 'v{version} · {note}',
   'graph.version.captionBare': 'Updated to v{version}',
   'graph.version.dot': 'A new version since you last played it',
   'graph.version.updated': '{name} is now version {version}',
   'graph.version.updatedNote': '{name} is now version {version}: {note}',
   'graph.version.see': "See what's new",
-  'graph.scene.loading': 'Loading visualizer…',
+  'graph.look.refused.compile':
+    '{name} can’t play on the graph: its code doesn’t build on this computer.',
+  'graph.look.refused.heavy':
+    '{name} is too heavy for this computer’s graphics, even at its smallest size.',
+  'graph.look.refused.unavailable':
+    'This computer’s graphics can’t run scenes, so {name} can’t play here. The standard looks still work: pick one from the looks menu.',
+  'graph.look.refused.driver':
+    'The graphics driver stopped while drawing {name}.',
+  'graph.look.thisScene': 'this scene',
+  'graph.look.refused.gone':
+    '{name} isn’t among your scenes on this computer any more. Pick another look from the looks menu.',
+  'graph.look.retry': 'Try again',
+  'graph.look.reportHint':
+    'If it keeps happening, send us a report from {help} → {report}.',
+  'graph.scene.loading': 'Loading scene…',
   'graph.scene.attack': 'Attack',
   'graph.scene.attackHint':
-    'How fast this visualizer rises to the music. Short is punchy, long swells.',
+    'How fast this scene rises to the music. Short is punchy, long swells.',
   'graph.scene.release': 'Release',
   'graph.scene.releaseHint':
     'How slowly it falls back after each hit. Long leaves a glow.',
   'graph.scene.ms': '{ms} ms',
   'graph.scene.percent': '{percent}%',
   'graph.scene.controlHint':
-    "One of this visualizer's own controls, as its author set it",
+    "One of this scene's own controls, as its author set it",
   'graph.scene.ownWave': 'Use its own wave',
   'graph.scene.ownWaveHint':
     'Put the wave back where the scene’s author set it. Your own height and position are kept per scene until you do.',
   'graph.scene.ownControls': 'Use its own settings',
-  'graph.scene.ownControlsHint':
-    'Back to the settings this visualizer came with',
+  'graph.scene.ownControlsHint': 'Back to the settings this scene came with',
   'graph.scene.ownTiming': 'Use its own timing',
   'graph.scene.ownTimingHint':
-    'Back to the attack and release this visualizer came with',
+    'Back to the attack and release this scene came with',
   'graph.scene.frameRate': 'Frame rate',
+  'graph.scene.camera.key': 'Move the view with',
+  'graph.scene.camera.keyHint':
+    'The key held over a 3D scene to turn it, and with the wheel to move in and out. A plain click is always the scene’s own.',
+  'graph.scene.camera.key.ctrl': 'Ctrl',
+  'graph.scene.camera.key.alt': 'Alt',
+  'graph.scene.camera.key.shift': 'Shift',
+  'graph.scene.camera.key.press': 'Press a key…',
+  'graph.scene.camera.key.pressNote': 'Press the key to use · Esc stops',
+  'graph.scene.camera.key.shiftNote':
+    'Over a scene, Shift and a drag turn it instead of adding bands',
+  'graph.scene.camera.key.ownNote':
+    'Over a scene this key moves the view; elsewhere it does what it always does',
+  'graph.scene.camera.move': 'Turning',
+  'graph.scene.camera.moveHint':
+    'Hold the key and drag, or hold the key and just move the mouse.',
+  'graph.scene.camera.move.drag': 'Hold and drag',
+  'graph.scene.camera.move.move': 'Hold and move',
+  'graph.scene.camera.follow': 'Follow the mouse',
+  'graph.scene.camera.followHint':
+    'A 3D scene leans a few degrees towards the pointer as it moves over it, and settles back when it leaves.',
+  'graph.scene.camera.follow.off': 'Off',
+  'graph.scene.camera.follow.on': 'On',
+  'graph.scene.camera.orbit': 'Circle by itself',
+  'graph.scene.camera.orbitHint':
+    'A scene that turns all the way round circles slowly, like a camera panning round it. Your own turn takes over at once.',
+  'graph.scene.camera.orbit.off': 'Off',
+  'graph.scene.camera.orbit.slow': 'Slow',
+  'graph.scene.camera.orbit.normal': 'Normal',
+  'graph.scene.camera.calmNote': 'Off while motion is reduced',
   'graph.scene.frameRateHint':
-    'How often visualizers are drawn: every frame your display shows, or capped to spare the GPU',
+    'How often scenes are drawn: every frame your display shows, or capped to spare the GPU',
   'graph.scene.frameRate.display': 'Display rate',
   'graph.scene.frameRate.sixty': '60 a second',
   'graph.scene.frameRate.thirty': '30 a second',
-  'graph.scene.resolution': 'Resolution',
+  'graph.scene.frameRate.fifteen': '15 a second',
   'graph.scene.frameRate.displayBattery': 'Display rate · 60 on battery',
-  'graph.scene.resolutionHint':
-    'Automatic draws smaller and upscales only when the GPU cannot keep the frame rate; Full never draws smaller; Quality, Balanced and Performance always draw at that share of the panel and upscale, as DLSS and FSR do in games',
-  'graph.scene.resolution.auto': 'Automatic',
-  'graph.scene.resolution.native': 'Full',
-  'graph.scene.resolution.quality': 'Quality (77%)',
-  'graph.scene.resolution.balanced': 'Balanced (67%)',
-  'graph.scene.resolution.performance': 'Performance (50%)',
-  'graph.scene.floor': 'Smallest size',
-  'graph.scene.floorHint':
-    'How small Automatic may draw before it slows the frame rate instead',
-  'graph.scene.floor.35': '35%',
-  'graph.scene.floor.50': '50%',
-  'graph.scene.floor.67': '67%',
-  'graph.scene.floor.85': '85%',
-  'graph.scene.floor.whenAuto': 'with Automatic',
-  'graph.scene.scaler': 'Scaler',
-  'graph.scene.scalerHint':
-    'What brings a smaller picture up to size: AMD FSR keeps edges sharp; Plain is a soft stretch that costs the GPU nothing',
-  'graph.scene.scaler.fsr': 'AMD FSR',
-  'graph.scene.scaler.simple': 'Plain',
-  'graph.scene.smoothing': 'Smooth edges',
-  'graph.scene.smoothingHint':
-    'Anti-aliasing: Fast smooths edges in one cheap pass; Best draws the scene larger and averages it down, for GPUs with room to spare',
-  'graph.scene.smoothing.off': 'Off',
-  'graph.scene.smoothing.fast': 'Fast',
-  'graph.scene.smoothing.best': 'Best',
-  'graph.scene.gpu': 'Graphics card',
-  'graph.scene.gpuHint':
-    'On a laptop with two graphics cards, run FluidEQ on the fast one; takes effect at the next start',
-  'graph.scene.gpu.auto': 'Windows decides',
-  'graph.scene.gpu.high': 'High performance',
-  'graph.scene.gpu.restart': 'after restart',
   'graph.scene.locked': 'Not yours yet. Choose it to see how to get it.',
   'graph.style.next': 'Next style',
   'graph.style.previous': 'Previous style',
-  'graph.picker.label': 'Styles and visualizers',
-  'graph.picker.search': 'Search styles and visualizers',
+  'graph.picker.label': 'Styles and scenes',
+  'graph.gallery.place': '{index} of {count}',
+  'graph.picker.search': 'Search styles and scenes',
   'graph.picker.styles': 'Styles',
-  'graph.picker.plus': 'Visualizers',
+  'graph.picker.plus': 'Scenes',
   'graph.picker.discover.title': 'Bring your music to life',
   'graph.picker.discover.body':
     'Discover animated scenes to buy and keep, or create your own for free in the Studio.',
@@ -307,8 +381,33 @@ const eq = {
   'graph.picker.more.new': '{count} new',
   'graph.picker.all': 'All',
   'graph.picker.yours': 'Yours',
-  'graph.picker.filterStyles': 'Filter styles',
-  'graph.picker.filterPlus': 'Filter visualizers',
+  'graph.picker.seeMaker': 'See scenes by {name}',
+  'graph.picker.emptyCategory': 'None of your scenes are in this category yet.',
+  'graph.picker.browseCategory': 'See this category in the gallery',
+  'graph.picker.everything': 'Everything',
+  'graph.picker.fresh': 'New and updated',
+  'graph.picker.allScenes': 'All scenes',
+  'graph.picker.places': 'Browse styles and scenes',
+  'graph.picker.from': 'From',
+  'graph.picker.members': 'Members',
+  'graph.picker.sortUpdated': 'Recently updated',
+  'graph.picker.view': 'How looks are shown',
+  'graph.picker.playing': 'Playing',
+  'graph.picker.updated': 'Updated',
+  'graph.picker.yourStyle': 'Your style',
+  'graph.picker.results': 'Results for “{query}”',
+  'graph.picker.keysMove': 'Move',
+  'graph.picker.keysChoose': 'Choose',
+  'graph.picker.keysClose': 'Close',
+  'graph.picker.showEveryone': 'Show from everyone',
+  'graph.picker.nothingNew':
+    'Nothing new or updated since you last played your scenes.',
+  'graph.picker.colKind': 'Kind',
+  'graph.picker.colVersion': 'Version',
+  'graph.picker.edgeTop': 'Window top edge',
+  'graph.picker.edgeBottom': 'Window bottom edge',
+  'graph.picker.edgeLeft': 'Window left edge',
+  'graph.picker.edgeRight': 'Window right edge',
   'graph.channel.left': 'L',
   'graph.channel.right': 'R',
   'graph.legend.live': 'Live',
@@ -325,13 +424,15 @@ const eq = {
   'graph.family.bars': 'Bars',
   'graph.family.points': 'Points',
   'graph.family.scenes': 'Scenes',
+  'graph.family.animated': 'Animated',
   'graph.seeThrough': 'See through',
   'graph.seeThroughHint': 'How much of the page shows through the graph',
+  'graph.scenePanelsHint':
+    "How much of the scene shows through the page's panels over it",
   'graph.blur': 'Blur',
   'graph.blurHint':
     'Blur what shows through, so it reads as light rather than as a second picture',
   'graph.curves': 'Curves',
-  'graph.curvesHint': 'Which curves are drawn',
   'graph.liveOutput': 'Live output',
   'graph.clip': 'CLIPPING — reduce preamp',
   'graph.driverCurve': 'Frequency response of this driver correction',
@@ -349,7 +450,7 @@ const eq = {
   'eq.channels.letter.left': 'L',
   'eq.channels.letter.right': 'R',
   'graph.curve.voicing': 'Preset',
-  'graph.curve.smart': 'Smart EQ',
+  'graph.curve.smart': 'Smart correction',
   'graph.curve.custom': 'Custom FX',
   'graph.curve.tone': 'Tone',
   'graph.curve.total': 'Final output',
@@ -374,7 +475,6 @@ const eq = {
   'graph.styleName.phase': 'Phase history',
   'graph.styleName.ledwall': 'LED wall',
   'graph.styleName.towers': 'Glass towers',
-  'graph.styleName.tide': 'Tide',
   'graph.styleName.halo': 'Halo',
   'graph.styleName.synthwave': 'Synthwave',
   'graph.styleName.ledbars': 'LED bars',
@@ -401,7 +501,6 @@ const eq = {
   'graph.styleName.spikes': 'Spikes',
   'graph.styleName.ridge': 'Ridge',
   'graph.styleName.stems': 'Stems',
-  'graph.styleName.terrace': 'Terrace',
   'graph.styleName.dashes': 'Dashes',
   'graph.styleName.scatter': 'Scatter',
   'graph.styleName.caps': 'Floating caps',
@@ -416,17 +515,13 @@ const eq = {
   'graph.styleName.bezier': 'Silk',
   'graph.styleName.ribbon': 'Ribbon',
   'graph.styleName.feather': 'Feather',
-  'graph.styleName.truss': 'Truss',
   'graph.styleName.zipper': 'Zipper',
   'graph.styleName.slope': 'Slope field',
   'graph.styleName.stalactites': 'Stalactites',
-  'graph.styleName.bubbles': 'Bubbles',
   'graph.styleName.diamonds': 'Diamonds',
   'graph.styleName.sawtooth': 'Sawtooth',
-  'graph.styleName.ecg': 'Pulse',
   'graph.styleName.echo': 'Echo',
   'graph.styleName.racer': 'Road trip',
-  'graph.styleName.invaders': 'Invaders',
   'graph.styleName.starfield': 'Warp speed',
   'graph.styleName.candles': 'Candles',
   'graph.styleName.arches': 'Arches',
@@ -566,7 +661,7 @@ const eq = {
   'profiles.error.duplicate': 'Duplicate name found, please use another.',
   'profiles.edit': 'Edit profile name',
   'autoeq.page.eyebrow': 'MATCH YOUR HEADPHONES',
-  'autoeq.page.title': 'EQ presets',
+  'autoeq.page.title': 'Headphone corrections',
   'autoeq.page.intro': 'Find a headphone correction, or bring your own curve.',
   'autoeq.model.hint':
     'Search by brand or model. If yours is not measured, a close relation from the same range usually gets you most of the way.',
@@ -605,60 +700,17 @@ const eq = {
     'Pick a headphone and a target, then apply — the correction it makes is drawn here.',
   'autoeq.curveAria': 'Response of the applied headphone correction',
   'opra.curveCount': '{count} curves',
-  'squigImport.eyebrow': 'BRING YOUR CURVE WITH YOU',
-  'squigImport.title': 'Import a Squiglink EQ',
-  'squigImport.intro':
-    'Use Squiglink’s calculator, then paste its export here. Apply as EQ replaces your editable bands. Apply as curve replaces the headphone correction, like OPRA, with its own strength and switch; your EQ bands stay unchanged.',
   'squigImport.open': 'Open Squiglink',
-  'squigImport.stepOne': 'On Squiglink, pick your headphone and a target',
-  'squigImport.stepTwo': 'Open its EQ panel and copy the ParametricEQ export',
-  'squigImport.stepThree': 'Paste it below, then choose EQ or curve',
-  'squigImport.pasteLabel': 'EQ import',
-  'squigImport.about':
-    'Squiglink hosts measurement databases from independent reviewers, each with a calculator that fits an EQ to the target you choose.',
-  'squigImport.placeholder':
-    'Paste the ParametricEQ or GraphicEQ text from Squiglink here…',
-  'squigImport.fileAria': 'Choose an EQ export text file',
-  'squigImport.chooseFile': 'Choose a .txt file',
-  'squigImport.applyAria': 'Apply as EQ',
-  'squigImport.importing': 'Applying…',
   'squigImport.apply': 'Apply as EQ',
   'squigImport.applyCurve': 'Apply as curve',
-  'squigImport.replaceTitle': 'Replace the current EQ?',
-  'squigImport.replaceBody':
-    'Replacing the EQ discards its current bands. You can apply this import as a separate correction curve instead. Switching import modes removes the previous import.',
-  'squigImport.replaceEq': 'Replace EQ',
-  'squigImport.applied': 'Applied curve',
-  'squigImport.livePreview': 'Live preview',
   'squigImport.notApplied': 'Not applied',
-  'squigImport.currentText': 'Current EQ text',
-  'squigImport.flatPreview': 'Flat preview',
-  'squigImport.flatCurve': 'No curve applied · 0 dB',
-  'squigImport.bands': '{count} bands',
-  'squigImport.clear': 'Remove import',
-  'squigImport.chartAria': 'Frequency response of the imported EQ',
-  'squigImport.emptyTitle': 'Your imported curve will appear here',
-  'squigImport.emptyHint':
-    'Paste an export to see its shape before you continue fine-tuning it in the EQ.',
-  'eq.eyebrow': 'FINE TUNE',
   'eq.title': 'Parametric EQ',
-  'eq.smart': 'Smart EQ',
-  'eq.smart.cancel': 'Cancel',
-  'eq.smart.stopAria': 'Stop Smart EQ',
-  'eq.smart.aria': 'Smart EQ from the source',
+  'eq.smart': 'Smart correction',
   'eq.smart.continuousAria':
-    'Keep Smart EQ measuring and adjusting while music plays',
-  'eq.smart.modeAria': 'Choose how Smart EQ measures',
-  'eq.smart.mode.once.note': 'One measurement, applied at once',
-  'eq.smart.mode.detail': 'Detail',
-  'eq.smart.mode.detail.note': 'Keeps measuring · peaks and dips only',
-  'eq.smart.mode.balance': 'Balance',
-  'eq.smart.mode.balance.note':
-    'Keeps measuring · also evens out bright and warm',
-  'eq.smart.mode.target': 'Target',
-  'eq.smart.mode.target.note':
-    'Keeps measuring · every record to the same curve',
+    'Keep Smart correction measuring and adjusting while music plays',
   'eq.layers.aria': 'Also shaping this output',
+  'eq.layers.addCorrection': 'Add a headphone correction',
+  'eq.layers.changeCorrection': 'Change the headphone correction',
   'eq.layers.eq': 'EQ',
   'eq.layers.eq.bands': '{count} bands',
   'eq.layers.convolution': 'Convolution',
@@ -669,7 +721,7 @@ const eq = {
   'eq.layers.custom': 'Custom FX',
   'eq.layers.disable': 'Switch {layer} off without removing it',
   'eq.layers.enable': 'Switch {layer} back on',
-  'eq.layers.smart': 'Smart EQ',
+  'eq.layers.smart': 'Smart correction',
   'eq.layers.remove': 'Remove the {layer} layer',
   'eq.layers.clearBands': 'Reset every band to 0 dB',
   'eq.layers.clearTone': 'Reset Bass, Mid and Treble to 0 dB',
@@ -678,12 +730,38 @@ const eq = {
     'Remove the measured correction. Your bands and the reference stay.',
   'eq.layers.clearCustom': 'Clear custom FX filters and text',
   'eq.clear': 'Clear EQ',
-  'eq.addBand': 'Add band',
+  'eq.tools.bands': 'Bands',
+  'eq.tools.view': 'View',
+  'eq.tools.add': 'Add',
+  'eq.tools.clear': 'Clear',
+  'eq.tools.saveEq': 'Save EQ',
+  'eq.tools.loadEq': 'Load a saved EQ',
+  'eq.tools.loadEqOn': 'Saved EQs: {name} is on',
+  'eq.tools.loadEqChanged': 'Saved EQs: {name}, changed',
   'eq.addBandAria': 'Add EQ band',
   'eq.quickLayouts': 'Quick layouts',
   'eq.bandCount': '{count} Band',
-  'eq.selected': 'Selected band',
   'eq.selectedCount': '{count} bands',
+  'eq.popover.title': 'Band {index} · {frequency}',
+  'eq.popover.close': 'Close the band settings',
+  'eq.popover.previous': 'Previous band (Shift+Tab)',
+  'eq.popover.next': 'Next band (Tab)',
+  'eq.tabs.aria': 'EQ layers',
+  'eq.tabs.bands': 'Your EQ',
+  'eq.tabs.preset': 'Preset',
+  'eq.tabs.toneOn': 'On',
+  'eq.tabs.toneOff': 'Off',
+  'eq.tone.reset': 'Reset Tone',
+  'eq.tone.note':
+    'Bass, Mid and Treble are a layer of their own, drawn as the Tone line on the graph. Your bands stay as you set them.',
+  'eq.preset.groups': 'Preset groups',
+  'eq.preset.results': 'Search results',
+  'eq.preset.count': '{count} presets',
+  'eq.preset.empty': 'No preset has that name.',
+  'eq.preset.search': 'Search presets',
+  'eq.preset.rack': 'What the rack does',
+  'eq.preset.factoryAbout':
+    'Built into FluidEQ. Edit a copy to make one of your own from it.',
   'eq.tone': 'Tone',
   'eq.tone.lowCut': 'Low cut',
   'eq.tone.highCut': 'High cut',
@@ -777,12 +855,8 @@ const eq = {
     'The output format changed while measuring. Try again.',
   'eq.smart.error.captureFailed':
     'Unable to capture the processed system output.',
-  'eq.smart.presence.ignoredBelow': 'ignored below {db} dB',
-  'eq.smart.presence.trustedAbove': 'trusted above {db} dB',
-  'eq.smart.presence.reset': 'Reset {range} for this mode',
-  'eq.smart.limit.label': 'Smart EQ limit {db} dB',
-  'convolution.eyebrow': 'APO impulse responses',
-  'convolution.eyebrow.fluid': 'Impulse responses',
+  'convolution.eyebrow': 'APO IMPULSE RESPONSES',
+  'convolution.eyebrow.fluid': 'IMPULSE RESPONSES',
   'convolution.title': 'Convolution library',
   'convolution.intro':
     'Download a verified, minimum-phase headphone impulse and apply it before your parametric EQ. The shared response graph keeps both curves visible.',
@@ -811,13 +885,16 @@ const eq = {
   'voicing.none.hint': 'Your EQ bands only, nothing layered on top',
   'voicing.strength': 'Strength',
   'waveform.style': 'Change the meter style',
-  'waveform.rainbow': 'Colourful',
   'waveform.live': 'LIVE OUTPUT',
   'waveform.signal': 'AUDIO SIGNAL',
   'waveform.clip': 'CLIP',
+  'waveform.recorderHint':
+    'the waveform of the last 9 seconds; LUFS is the loudness of the last 3 seconds',
   'autoeq.deviceAria': 'Audio device',
   'autoeq.targetAria': 'Target frequency response',
   'eq.band.edit': 'Edit {frequency} Hz band',
+  'eq.band.frequencyReset':
+    'Ctrl+click or double-click: back to the layout’s frequency',
   // A band's gain slider, as assistive tech names it (and its arrows).
   'eq.band.gainSlider': '{frequency} gain',
   // A band's handle on the graph: its name for assistive tech, and the
@@ -827,6 +904,7 @@ const eq = {
   'graph.handle.off': 'off',
   'graph.handle.select': 'Click to select',
   'graph.handle.quality': 'Ctrl+scroll changes Q',
+  'graph.handle.popover': 'Shift+click shows its settings',
   'eq.layers.apoEdit': 'Equalizer APO edit',
   'convolution.entryDetail': '{provider} · minimum phase · {rate} kHz WAV',
   'eq.refused.bandLimit':
@@ -840,7 +918,7 @@ const eq = {
   'eq.refused.preampRange.action': 'The preamp was left where it was.',
   'eq.refused.externalEq':
     'The external EQ contains stages FluidEQ cannot safely adopt. Its files were left unchanged.',
-  // My curves, beside OPRA on the EQ Presets page (eq/MyCurvesPanel.tsx).
+  // My curves, beside OPRA on the Headphone corrections page (eq/MyCurvesPanel.tsx).
   'myCurves.intro': 'Your saved sound, ready whenever you need it.',
   'myCurves.importSquiglink': 'Import from Squiglink',
   'myCurves.preview': 'Curve preview',

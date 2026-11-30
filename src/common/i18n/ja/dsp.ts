@@ -104,7 +104,7 @@ const dsp = {
   'dsp.denoise.voiceLibraryOnly':
     'ニューラル音声処理はライブラリ再生のみで利用できます。ヒスノイズ、ハム、クリックの低減は外部音声でも動作します。',
   'dsp.normalizer.liveDescription':
-    '再生中の外部音声を測定し、両チャンネルを同時に調整して、エキサイターとEQの前でピークを保護します。',
+    '再生中の外部音声を測定し、エキサイターとEQの前で両チャンネルに同じ音量を設定します。音楽を潰すことはありません。トゥルーピークは、曲の最大ピークがピーク上限に届くところまで音量を下げるだけです。',
   'dsp.normalizer.liveAnalysis': '入力音声のリアルタイム解析',
   'dsp.normalizer.inputLoudness': '入力ラウドネス（3秒）',
   'dsp.normalizer.outputLoudness': '出力ラウドネス（3秒）',
@@ -131,6 +131,7 @@ const dsp = {
   'dsp.engineDown':
     'ネイティブのオーディオエンジンを起動できなかったため、すべての DSP ステージがオフになっています。下の処理は一切かかっておらず、操作も無効です。再生そのものには影響しません。通常は FluidEQ を再起動すると復帰します。',
   'dsp.presets': 'プリセット',
+  'dsp.wholeChain': 'チェーン全体',
   'dsp.preset.lossyRepair': '圧縮音源を補修',
   'dsp.preset.loud': 'ラウド',
   'dsp.preset.broadcast': '放送',
@@ -139,8 +140,17 @@ const dsp = {
 
   'dsp.normalizer.title': 'ノーマライザー',
   'dsp.normalizer.description':
-    'ソース全体を一度測定し、エキサイターと EQ の前で左右共通の一定ゲインを適用します。ポンピングや追従する RMS はありません。',
+    'ピークとゲインの上限を守りながら、最も大きい3秒間の区間をエフェクトの前で揃えます。静かな区間の相対的な音量は保ちます。ライブラリはファイル全体を測定し、ライブは再生しながら学習します。',
   'dsp.normalizer.mode': 'ノーマライズモード',
+  'dsp.rail.levelGroup': 'ソースのレベル',
+  'dsp.rail.filtersGroup': 'フィルター',
+  'dsp.rail.outputGroup': '出力レベル',
+  'dsp.rail.turnOff': '{name}をオフにする',
+  'dsp.rail.turnOn': '{name}をオンにする',
+  'dsp.normalizer.independent':
+    'プリセットとは別です。プリセットを選んでも変わらず、変更してもプリセットはそのままです。',
+  'dsp.master.independent':
+    'プリセットとは別です。プリセットを選んでも変わらず、変更してもプリセットはそのままです。',
   'dsp.normalizer.off': 'オフ',
   'dsp.normalizer.truePeak': 'トゥルーピーク',
   'dsp.normalizer.loudness': 'ラウドネス',
@@ -152,6 +162,7 @@ const dsp = {
     'このソースは解析できませんでした。元のレベルで再生します。',
   'dsp.normalizer.waiting': 'ライブラリの曲を再生すると測定します。',
   'dsp.normalizer.measuredPeak': '測定ピーク',
+  'dsp.normalizer.foregroundLoudness': '強い区間のラウドネス',
   'dsp.normalizer.measuredLoudness': '統合ラウドネス',
   'dsp.normalizer.appliedGain': '適用ゲイン',
   'dsp.normalizer.limitedByCeiling': '{requested} 必要 — ピーク上限により制限',
@@ -278,6 +289,7 @@ const dsp = {
   'dsp.eqPreset.vShape': 'V字',
   'dsp.eqPreset.rock': 'ロック',
   'dsp.eqPreset.pop': 'ポップ',
+  'dsp.eqPreset.dancePop': 'ダンスポップ',
   'dsp.eqPreset.ballad': 'バラード',
   'dsp.eqPreset.jazz': 'ジャズ',
   'dsp.eqPreset.classical': 'クラシック',
@@ -546,7 +558,7 @@ const dsp = {
   'dsp.dimension.decorrelation': '拡散',
   'dsp.maximizer.title': 'マキシマイザー',
   'dsp.maximizer.description':
-    'ピークが上限を超えないようにしながら全体の音量を上げます。',
+    '固定ゲインで音量を上げ下げし、ピークを制限します。',
   'dsp.maximizer.drive': 'ドライブ',
   'dsp.maximizer.reduction': 'リダクション',
   'dsp.maximizer.ceiling': '上限',
@@ -554,7 +566,7 @@ const dsp = {
   'dsp.maximizer.release': 'リリース',
   'dsp.maximizer.group.loudness': 'ラウドネス',
   'dsp.maximizer.group.loudnessHint':
-    '決して動かない天井へのゲイン。ピークの下にあるものがすべて持ち上がります。',
+    'ピーク上限に入る前の固定ゲイン。ドライブを負にすると余裕が増えます。',
   'dsp.maximizer.group.timing': 'タイミング',
   'dsp.maximizer.group.timingHint':
     'リミッターがピークをどれだけ早く見つけ、離すまでにどれだけかかるか。',
@@ -821,6 +833,7 @@ const dsp = {
   'dsp.scope.rawSender':
     '未処理の音声を送信しています。エフェクトは受信側のPCで適用されます。',
   'tabs.dsp': 'DSP',
+  'dsp.eqPresetGroup.mic': 'マイク',
 };
 
 export default dsp;

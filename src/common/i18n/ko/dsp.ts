@@ -90,7 +90,7 @@ const dsp = {
   'dsp.denoise.voiceLibraryOnly':
     'Neural Voice는 라이브러리 재생에만 사용할 수 있습니다. 히스, 허밍 및 클릭 감소는 외부 오디오에서 작동합니다.',
   'dsp.normalizer.liveDescription':
-    '외부 오디오가 재생되는 동안 측정하여 두 채널을 함께 조절하고, 익사이터와 EQ 앞에서 피크를 보호합니다.',
+    '외부 오디오가 재생되는 동안 측정하여 익사이터와 EQ 앞에서 두 채널에 하나의 볼륨을 적용하며, 음악을 짓누르지 않습니다. 트루피크는 곡의 가장 큰 피크가 피크 상한에 닿을 때까지 볼륨만 낮춥니다.',
   'dsp.normalizer.liveAnalysis': '실시간 음원 분석',
   'dsp.normalizer.inputLoudness': '입력 음량(3초)',
   'dsp.normalizer.outputLoudness': '출력 음량(3초)',
@@ -118,6 +118,7 @@ const dsp = {
   'dsp.engineDown':
     '네이티브 오디오 엔진을 시작할 수 없어 모든 DSP 단계가 꺼져 있습니다. 아래에서는 음악이 처리되지 않으며 컨트롤이 비활성화됩니다. 재생 자체에는 영향을 미치지 않습니다. FluidEQ를 다시 시작하면 일반적으로 다시 나타납니다.',
   'dsp.presets': '프리셋',
+  'dsp.wholeChain': '전체 체인',
   'dsp.preset.lossyRepair': '압축된 수리',
   'dsp.preset.loud': '시끄러운',
   'dsp.preset.broadcast': '방송',
@@ -125,8 +126,17 @@ const dsp = {
   'dsp.enabled': '켜짐',
   'dsp.normalizer.title': '노멀라이저',
   'dsp.normalizer.description':
-    '전체 음원을 한 번 측정한 뒤, 익사이터와 EQ 앞에서 두 채널에 같은 게인을 적용합니다. 펌핑이 없으며, RMS를 계속 추적하며 게인을 바꾸지 않습니다.',
+    '피크와 게인 한도 안에서 가장 큰 3초 구간을 효과 처리 전에 맞춥니다. 조용한 구간은 상대적인 레벨을 유지합니다. 라이브러리는 파일을 측정하고, 라이브는 재생하면서 학습합니다.',
   'dsp.normalizer.mode': '정규화 모드',
+  'dsp.rail.levelGroup': '소스 레벨',
+  'dsp.rail.filtersGroup': '필터',
+  'dsp.rail.outputGroup': '출력 레벨',
+  'dsp.rail.turnOff': '{name} 끄기',
+  'dsp.rail.turnOn': '{name} 켜기',
+  'dsp.normalizer.independent':
+    '프리셋과 별개입니다. 프리셋을 골라도 바뀌지 않고, 바꿔도 프리셋은 그대로입니다.',
+  'dsp.master.independent':
+    '프리셋과 별개입니다. 프리셋을 골라도 바뀌지 않고, 바꿔도 프리셋은 그대로입니다.',
   'dsp.normalizer.off': '꺼짐',
   'dsp.normalizer.truePeak': '트루피크',
   'dsp.normalizer.loudness': '음량',
@@ -138,6 +148,7 @@ const dsp = {
     '이 소스를 분석할 수 없습니다. 원래 수준으로 재생되고 있습니다.',
   'dsp.normalizer.waiting': '측정하려면 라이브러리 트랙을 재생하세요.',
   'dsp.normalizer.measuredPeak': '측정된 피크',
+  'dsp.normalizer.foregroundLoudness': '강한 구간의 라우드니스',
   'dsp.normalizer.measuredLoudness': '통합 음량',
   'dsp.normalizer.appliedGain': '적용된 게인',
   'dsp.normalizer.limitedByCeiling':
@@ -263,6 +274,7 @@ const dsp = {
   'dsp.eqPreset.vShape': 'V자형',
   'dsp.eqPreset.rock': '록',
   'dsp.eqPreset.pop': '팝',
+  'dsp.eqPreset.dancePop': '댄스팝',
   'dsp.eqPreset.ballad': '발라드',
   'dsp.eqPreset.jazz': '재즈',
   'dsp.eqPreset.classical': '클래식',
@@ -524,7 +536,7 @@ const dsp = {
   'dsp.dimension.decorrelation': '스프레드',
   'dsp.maximizer.title': '맥시마이저',
   'dsp.maximizer.description':
-    '피크가 천장을 통과하지 않고 전체 레벨을 높입니다.',
+    '고정 게인으로 음량을 높이거나 낮추고 피크를 제한합니다.',
   'dsp.maximizer.drive': '드라이브',
   'dsp.maximizer.reduction': '감소',
   'dsp.maximizer.ceiling': '출력 상한',
@@ -532,7 +544,7 @@ const dsp = {
   'dsp.maximizer.release': '릴리스',
   'dsp.maximizer.group.loudness': '음량',
   'dsp.maximizer.group.loudnessHint':
-    '절대 움직이지 않는 천장에 들어가 보세요. 봉우리 아래의 모든 것이 나타납니다.',
+    '피크 한도에 도달하기 전의 고정 게인입니다. 드라이브가 음수이면 여유가 늘어납니다.',
   'dsp.maximizer.group.timing': '타이밍',
   'dsp.maximizer.group.timingHint':
     '리미터가 최고점을 얼마나 일찍 확인하고, 놓아두는 데 걸리는 시간입니다.',
@@ -802,6 +814,7 @@ const dsp = {
   'dsp.scope.rawSender':
     '원시 오디오가 전송되고 있습니다. 효과는 수신 PC에 적용됩니다.',
   'tabs.dsp': 'DSP',
+  'dsp.eqPresetGroup.mic': '마이크',
 } satisfies Partial<Dictionary>;
 
 export default dsp;

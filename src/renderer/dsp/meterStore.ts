@@ -17,8 +17,10 @@ import { ANALYSIS_BASS_FORGE_BANDS } from '../../common/dsp/analysisWire';
 import { ILibraryNormalizationAnalysis } from '../../common/library/types';
 import { TDspAnalyserStage } from './monitorOutputs';
 import { setDspDeEsserReport } from './deEsserTelemetry';
-import { setDspFootstepsReport } from './footstepsTelemetry';
+import { setDspDynamicsReport } from './dynamicsTelemetry';
+import { setDspFootstepsReport, setDspGameReport } from './footstepsTelemetry';
 import { setDspRoomReport } from './roomTelemetry';
+import { publishDspSourceAnalysis } from './sourceAnalysis';
 import {
   setDspBandAmounts,
   setDspBandLevels,
@@ -98,6 +100,7 @@ const subscribeInputAnalysis = (listener: () => void) => {
 
 export const setDspInputAnalysis = (next: IDspInputAnalysisState): void => {
   inputAnalysis = next;
+  publishDspSourceAnalysis(next);
   inputAnalysisListeners.forEach((listener) => listener());
 };
 
@@ -421,6 +424,8 @@ export const clearDspMeterTelemetry = (): void => {
   setDspBassPunchActivity(0, 0, 0);
   setDspDeEsserReport(undefined);
   setDspFootstepsReport(undefined);
+  setDspDynamicsReport(undefined);
+  setDspGameReport(undefined);
   setDspLoudness({
     momentaryLufs: -120,
     shortTermLufs: -120,

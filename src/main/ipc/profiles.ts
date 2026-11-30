@@ -70,6 +70,7 @@ import { createOutputFollower } from './followOutputs';
 import { IOutputFormatChange, createOutputFormats } from '../outputFormat';
 import { readRoomHeadText } from '../roomHead';
 import type { IMainSession } from '../mainSession';
+import putPresetInState from '../presetIntoState';
 import { ROOM_HEADS } from '../../common/dsp/chain';
 import {
   createProfileMutationListener,
@@ -187,14 +188,6 @@ export interface IProfilesIpcDeps {
   notifyOutputStateChanged: () => void;
   onPlaybackOutputChanged?: () => Promise<void>;
   /**
-   * A song's own sound comes off before a profile is put on, so the profile
-   * lands on the listener's sound and nothing hands the song's back over it
-   * later (`songMemory.ts`). Absent where no song memory runs.
-   */
-  yieldSongSound?: () => Promise<void>;
-  /** The sound playing is about to be saved as a profile: it stays. */
-  keepSongSound?: () => Promise<void>;
-  /**
    * Given the outputs just read, keeps one engine in Windows' effect lists —
    * `createApoGuard`. Here because this is the one place in the app that
    * learns what is registered on every output — whenever Windows says an
@@ -203,6 +196,16 @@ export interface IProfilesIpcDeps {
    * Device Selector can be run long after it.
    */
   guardAgainstApo: (devices: readonly IAudioDevice[]) => Promise<void>;
+  /**
+   * One of an output's profiles was renamed. A game holding that output
+   * keeps the name of the profile to give back (`renameMusic`), and has to
+   * learn the new one.
+   */
+  onProfileRenamed?: (
+    deviceId: string,
+    oldName: string,
+    newName: string,
+  ) => Promise<void>;
 }
 
 /** Where an answer goes: a request's own event, or a push to the window. */
@@ -221,13 +224,6 @@ export interface IProfilesIpc {
     devices: IAudioDevice[],
     send: (channel: string, payload: unknown) => void,
   ) => Promise<void>;
-  /**
-   * Put the output Windows plays in the editor, as the window's own request
-   * does, and say whether it is there: a game's sound and an engine switch
-   * change the sound that plays, with a second output perhaps left in "Edit
-   * sound". Run inside a profile mutation, like every editor change.
-   */
-  openPlayingOutput: () => Promise<boolean>;
 }
 
 /**
@@ -263,87 +259,18 @@ export const registerProfilesIpc = (deps: IProfilesIpcDeps): IProfilesIpc => {
   const followOutputs = createOutputFollower(deps);
   const onProfileMutation = createProfileMutationListener(deps);
 
-  /**
-   * Open `device` in the editor: its saved sound becomes the state every edit
-   * changes, under a new generation so nothing sent for the editor before it
-   * lands here. This selects an editor only — Windows' main output and every
-   * running receiver keep their streams and their own settings. Whether it is
-   * still the one open once its state is written down.
-   */
-  const openOutputEditor = async (device: IAudioDevice): Promise<boolean> => {
-    session.editingAudioDeviceId = device.isDefault ? undefined : device.id;
-    session.activeAudioDeviceId = device.id;
-    session.activeAudioDevice = device;
-    session.outputEditGeneration = (session.outputEditGeneration ?? 0) + 1;
-    applyDeviceState(
-      getStateForAudioDevice(
-        deviceProfileSettings,
-        device.id,
-        presetDirForDevice,
-      ),
-    );
-    if (!deviceProfileSettings.assignments[device.id]) {
-      createEmptyProfileForActiveDevice();
-    }
-    const generation = session.outputEditGeneration;
-    await save(state, userDataDir);
-    return (
-      session.activeAudioDeviceId === device.id &&
-      session.outputEditGeneration === generation
-    );
-  };
-
   onProfileMutation(ChannelEnum.LOAD_PRESET, 1, async (event, arg, owner) => {
     const channel = ChannelEnum.LOAD_PRESET;
     const presetName = arg[0];
     log.info(`Loading preset: ${presetName}`);
 
     try {
-      await deps.yieldSongSound?.();
       const presetSettings: IPresetV2 = fetchPreset(
         presetName,
         owner.presetDir,
       );
-      state.dsp = presetSettings.dsp;
-      session.outputDspOverrides?.delete(session.activeAudioDeviceId);
-      session.outputStateOverrides?.delete(session.activeAudioDeviceId);
-      state.eqCuts = presetSettings.eqCuts;
-      state.trebleDesigns = presetSettings.trebleDesigns;
-      state.eqPhase = presetSettings.eqPhase;
-      state.curvePhase = presetSettings.curvePhase;
-      state.isAutoPreAmpOn = presetSettings.isAutoPreAmpOn ?? true;
-      session.outputEditGeneration = (session.outputEditGeneration ?? 0) + 1;
-      owner.generation = session.outputEditGeneration;
-      state.preAmp = presetSettings.preAmp;
-      state.filters = presetSettings.filters;
-      state.eqFormat = presetSettings.eqFormat;
-      state.graphicEq = presetSettings.graphicEq;
-      state.convolution = presetSettings.convolution;
-      state.isFlat = presetSettings.isFlat;
-      state.eqMode = getEqMode(presetSettings);
-      state.curveEqMode = getCurveEqMode(presetSettings);
-      state.mainBandQ = presetSettings.mainBandQ;
-      state.eqBandQ = presetSettings.eqBandQ;
-      state.curveBandQ = presetSettings.curveBandQ;
-      state.curveSmoothing = presetSettings.curveSmoothing;
-      state.eqBandDesign = normalizeBandDesign(presetSettings.eqBandDesign);
-      state.isEqDoubleOn = state.eqMode === 'double';
-      state.tone = toTone(presetSettings.tone);
-      state.voicing = presetSettings.voicing;
-      state.driver = presetSettings.driver;
-      state.smartEq = presetSettings.smartEq;
-      state.headphone = presetSettings.headphone;
-      state.headset = presetSettings.headset;
-      state.headsetTarget = presetSettings.headsetTarget;
-      state.headsetSource = presetSettings.headsetSource;
-      state.eqImport = presetSettings.eqImport;
-      // Which layers this profile has switched off comes with it, like the layers
-      // themselves. Keeping the previous profile's list would silence a layer this
-      // one never switched off.
-      state.bypassed = presetSettings.bypassed;
-      // A profile loaded is the listener's own sound; a song's lent one ends
-      // here (the window hands it back first, `songSoundSession.ts`).
-      state.songSoundLoan = undefined;
+      putPresetInState(state, session, presetSettings);
+      owner.generation = session.outputEditGeneration ?? 0;
       hydrateActiveConvolution();
       attachPresetToActiveDevice(presetName);
       await handleUpdate(event, channel, true);
@@ -369,7 +296,6 @@ export const registerProfilesIpc = (deps: IProfilesIpcDeps): IProfilesIpc => {
       const channel = ChannelEnum.RESTORE_PRESET_BASELINE;
       const presetName = arg[0] as string;
       try {
-        await deps.yieldSongSound?.();
         const baseline = fetchPresetBaseline(presetName, owner.baselineDir);
         if (!baseline) {
           handleError(event, channel, ErrorCode.PRESET_FILE_ERROR);
@@ -486,8 +412,6 @@ export const registerProfilesIpc = (deps: IProfilesIpcDeps): IProfilesIpc => {
         return;
       }
 
-      // Saved as heard, a song's own sound included, which then stays.
-      await deps.keepSongSound?.();
       const preset = structuredClone(getCurrentPreset());
       await savePreset(presetName, preset, owner.presetDir, 'manual-save');
       // This is the copy the user chose to keep. Later edits auto-save over the
@@ -522,9 +446,6 @@ export const registerProfilesIpc = (deps: IProfilesIpcDeps): IProfilesIpc => {
       }
 
       const targetName = availableProfileNameForActiveDevice(requestedName);
-      // What plays is what the profile is made of, a song's own sound
-      // included, so that sound stays rather than being handed back.
-      await deps.keepSongSound?.();
       const preset = structuredClone(getCurrentPreset());
       await savePreset(targetName, preset, owner.presetDir, 'profile-created');
       await savePresetBaseline(targetName, preset, owner.baselineDir);
@@ -642,6 +563,7 @@ export const registerProfilesIpc = (deps: IProfilesIpcDeps): IProfilesIpc => {
         oldName,
         newName,
       );
+      await deps.onProfileRenamed?.(owner.deviceId, oldName, newName);
       await saveDeviceProfileSettings(deviceProfileSettings, userDataDir);
       if (owner.checkCurrent()) {
         await handleUpdate(event, channel);
@@ -808,8 +730,32 @@ export const registerProfilesIpc = (deps: IProfilesIpcDeps): IProfilesIpc => {
             handleError(event, channel, ErrorCode.INVALID_PARAMETER);
             return;
           }
+          // This selects an editor only. Windows' main output and every running
+          // receiver keep their streams and their own settings.
+          session.editingAudioDeviceId = device.isDefault
+            ? undefined
+            : device.id;
           session.playbackAudioDevice = devices.find((one) => one.isDefault);
-          if (!(await openOutputEditor(device))) {
+          session.activeAudioDeviceId = device.id;
+          session.activeAudioDevice = device;
+          session.outputEditGeneration =
+            (session.outputEditGeneration ?? 0) + 1;
+          applyDeviceState(
+            getStateForAudioDevice(
+              deviceProfileSettings,
+              device.id,
+              presetDirForDevice,
+            ),
+          );
+          if (!deviceProfileSettings.assignments[device.id]) {
+            createEmptyProfileForActiveDevice();
+          }
+          const generation = session.outputEditGeneration;
+          await save(state, userDataDir);
+          if (
+            session.activeAudioDeviceId !== device.id ||
+            session.outputEditGeneration !== generation
+          ) {
             handleError(event, channel, ErrorCode.INVALID_PARAMETER);
             return;
           }
@@ -973,20 +919,6 @@ export const registerProfilesIpc = (deps: IProfilesIpcDeps): IProfilesIpc => {
         log.error('Failed to follow the outputs Windows reported', e);
         handleError(sink, channel, ErrorCode.FAILURE);
       }
-    },
-    openPlayingOutput: async () => {
-      const playing = session.playbackAudioDevice;
-      if (!playing) {
-        return false;
-      }
-      if (session.activeAudioDeviceId === playing.id) {
-        return true;
-      }
-      const opened = await openOutputEditor(playing);
-      if (opened) {
-        notifyOutputStateChanged();
-      }
-      return opened;
     },
   };
 };

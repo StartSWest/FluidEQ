@@ -356,7 +356,7 @@ const KaraokeMakerCaptureCoach = ({
           ) : (
             <button
               type="button"
-              className="karaoke-maker__capture-coach-start"
+              className="karaoke-maker__capture-coach-start is-primary"
               aria-label={setup?.startLabel}
               aria-keyshortcuts="Enter"
               onClick={onStart}

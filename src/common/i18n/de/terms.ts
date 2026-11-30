@@ -3,9 +3,9 @@ const terms = {
   'terms.title': 'Bedingungen und Datenschutz',
   'terms.meta': 'Version {version} · Gültig seit {date}',
   'terms.intro':
-    'Diese Bedingungen gelten für Ihr FluidEQ-Konto: Credits und die Szenen, die Sie damit holen, die frühere Plus-Mitgliedschaft für die Mitglieder, die sie noch haben, „Visualizer“, das Studio sowie die Szenen, die Sie teilen. Sie führen alles auf, was die App an den Dienst von FluidEQ sendet, wann es gesendet wird und wer es sehen kann, und gegen Ende jeden anderen Ort, mit dem FluidEQ sich verbindet.',
+    'Diese Bedingungen gelten für Ihr FluidEQ-Konto: Credits und die Szenen, die Sie damit holen, das Plus-Abonnement, „Szenen“, die Presets, die Sie als Link teilen, das Studio sowie die Szenen, die Sie teilen. Sie führen alles auf, was die App an den Dienst von FluidEQ sendet, wann es gesendet wird und wer es sehen kann, und gegen Ende jeden anderen Ort, mit dem FluidEQ sich verbindet.',
   'terms.introPayouts':
-    'Diese Bedingungen gelten für Ihr FluidEQ-Konto: Credits und die Szenen, die Sie damit holen, die frühere Plus-Mitgliedschaft für die Mitglieder, die sie noch haben, „Visualizer“, das Studio sowie die Szenen, die Sie teilen, und die Bezahlung dafür. Sie führen alles auf, was die App an den Dienst von FluidEQ sendet, wann es gesendet wird und wer es sehen kann, und gegen Ende jeden anderen Ort, mit dem FluidEQ sich verbindet.',
+    'Diese Bedingungen gelten für Ihr FluidEQ-Konto: Credits und die Szenen, die Sie damit holen, das Plus-Abonnement, „Szenen“, die Presets, die Sie als Link teilen, das Studio sowie die Szenen, die Sie teilen, und die Bezahlung dafür. Sie führen alles auf, was die App an den Dienst von FluidEQ sendet, wann es gesendet wird und wer es sehen kann, und gegen Ende jeden anderen Ort, mit dem FluidEQ sich verbindet.',
   'terms.link': 'Bedingungen und Datenschutz',
 
   'terms.short.title': 'Die Kurzfassung',
@@ -15,26 +15,30 @@ const terms = {
     'FluidEQ funktioniert weiterhin offline und ohne Konto, wie immer. Das Studio und das Veröffentlichen sind ebenfalls kostenlos.',
   'terms.short.choice.title': 'Sie entscheiden, was geteilt wird',
   'terms.short.choice.body':
-    'Nichts, was Sie erstellen, verlässt Ihren Computer, solange Sie es nicht exportieren oder veröffentlichen.',
+    'Nichts, was Sie erstellen, verlässt Ihren Computer, solange Sie es nicht teilen, exportieren oder veröffentlichen.',
   'terms.short.music.title': 'Niemals Ihre Musik',
   'terms.short.music.body':
-    'Der Dienst von FluidEQ erhält niemals Ihr Audio, Ihre Titelnamen oder Ihren EQ.',
+    'Der Dienst von FluidEQ erhält niemals Ihr Audio oder Ihre Titelnamen. Ihren EQ erhält er nur als Preset, das Sie selbst als Link teilen.',
 
-  'terms.membership.title': 'Die frühere Plus-Mitgliedschaft',
-  'terms.membership.p1':
-    'Plus war eine Mitgliedschaft und wird nicht mehr verkauft: An ihre Stelle sind Credits getreten. Eine Mitgliedschaft, die bereits läuft, spielt weiter jede Szene aus „Visualizer“ ab und fügt sie hinzu, mit FluidEQs eigenen Szenen und Szenen auf Ihrem Desktop und Ihrer RGB-Beleuchtung, bis FluidEQ seine Mitglieder auf Credits umstellt. An diesem Tag gehört jede Szene, die ein Mitglied hinzugefügt hat, ihm für immer, und jedes Konto, das für Plus bezahlt hat, erhält mindestens {moveCredits} Credits. Neue Gratis-Testphasen werden nicht mehr angeboten; eine Szene, die der Macher von FluidEQ vor diesem Tag freigibt, kann Ihnen noch einen Monat Mitgliedschaft einbringen. Ohne sie sieht ein Konto jede Szene {tasteSeconds} Sekunden lang, holt Szenen mit Credits und erstellt, exportiert und veröffentlicht Szenen im Studio.',
-  'terms.membership.p2':
-    'Plus wurde über Buy Me a Coffee bezahlt, zu dessen eigenen Bedingungen, und FluidEQ hat Ihre Karten- oder Bankdaten nie gesehen. Eine Mitgliedschaft, für die Sie noch zahlen, können Sie jederzeit bei Buy Me a Coffee kündigen: Sie bleibt bis zum Ende des bezahlten Zeitraums aktiv, und es wird nichts mehr abgebucht. Alles, was Buy Me a Coffee dafür abbucht, nachdem FluidEQ seine Mitglieder auf Credits umgestellt hat, wird erstattet.',
-  'terms.membership.p4':
-    'Endet eine Mitgliedschaft, werden FluidEQs Szenen und die Szenen von Mitgliedern wieder gesperrt — außer denen, die Ihnen gehören, denen, die FluidEQ kostenlos gemacht hat, und Ihren eigenen veröffentlichten Szenen —, und FluidEQ kehrt zu seinen kostenlosen Darstellungen zurück; nichts, was Sie erstellt haben, wird gelöscht. Ohne Verbindung funktioniert eine bezahlte Mitgliedschaft bis zum Ende des bezahlten Zeitraums weiter, und bis zu {graceDays} Tage danach, wenn die App eine Verlängerung nicht bestätigen konnte. Eine Gratis-Testphase, ein Geschenk und ein durch Veröffentlichen verdienter Monat enden an ihrem eigenen Datum, ohne Kulanzzeit danach.',
-  'terms.membership.p5':
-    'Bis zu diesem Tag funktioniert ein Geschenk des Machers an eine E-Mail-Adresse wie eine Mitgliedschaft: Es wird aktiv, sobald ein Konto diese Adresse bestätigt, und gilt bis zum Enddatum, das der Macher gewählt hat, falls es eines gibt, oder bis der Macher es zurücknimmt.',
+  'terms.subscription.title': 'Plus',
+  'terms.subscription.p1':
+    'Plus ist das Abonnement, das jede Szene abspielt, monatlich oder jährlich. Es spielt jede Szene aus „Szenen“ ab — FluidEQs eigene und die, die Mitglieder veröffentlichen — in FluidEQ und in FluidWallpapers, auf jedem Computer, an dem Sie sich mit diesem Konto anmelden, solange es läuft: im Diagramm, auf Ihrem Desktop, an Ihren Lichtern und als Live-Hintergründe, jede in ihrer aktuellen Version. Frühere Versionen und Szenen, die nicht mehr unter „Szenen“ stehen, gehören nicht dazu.',
+  'terms.subscription.p2':
+    'Es wird monatlich oder jährlich verkauft, zu dem Preis und in der Währung, die vor dem Bezahlen und noch einmal auf der Seite von Stripe angezeigt werden, und über Stripe bezahlt, unter dessen eigenen Bedingungen; FluidEQ sieht weder Ihre Karte noch Ihre Bankdaten. Es verlängert sich am Ende jedes bezahlten Zeitraums, bis Sie es kündigen. Es gibt keine Gratis-Testphase, und ein Konto hat jeweils nur ein Plus-Abonnement: Ein zweites wird abgelehnt.',
+  'terms.subscription.p3':
+    'Sie können jederzeit kündigen, Ihre Karte ändern oder zwischen monatlich und jährlich wechseln, auf der Seite von Stripe für Plus, die „Plus verwalten“ öffnet. Gekündigt läuft Plus bis zum Ende des bezahlten Zeitraums weiter, und es wird nichts mehr abgebucht. Kann eine Verlängerung nicht bezahlt werden, versucht Stripe es bis zu etwa zwei Wochen lang erneut, während Plus weiterläuft; kann sie dann immer noch nicht bezahlt werden, endet Plus.',
+  'terms.subscription.p4':
+    'Szenen, die Sie mit Plus abspielen, werden Ihnen nur lizenziert, solange Sie Plus haben. Endet es — gekündigt, unbezahlt oder durch eine vollständig erstattete oder angefochtene Zahlung, die es sofort beendet —, hört jede Szene, die Sie nur über Plus hatten, in FluidEQ und in FluidWallpapers sofort auf zu laufen, und ihre auf Ihre Computer heruntergeladenen Kopien werden dort gelöscht. Die Szenen, die Sie mit Credits geholt haben, Ihre eigenen Szenen und alles, was Sie erstellt haben, bleiben unberührt: Eine mit einem Credit geholte Szene gehört Ihnen für immer. Holen Sie Plus wieder, laufen die Szenen wieder und werden beim nächsten Auswählen erneut heruntergeladen.',
+  'terms.subscription.p5':
+    'Jede Szene lässt sich weiterhin mit einem Credit holen, um sie für immer zu behalten, ob Sie Plus haben oder nicht, und was Sie mit Credits geholt haben, hängt nie von Plus ab.',
+  'terms.subscription.p6':
+    'Ohne Verbindung läuft Plus bis zum Ende des zuletzt bestätigten Zeitraums weiter, und bis zu {graceDays} Tage, nachdem die App es zuletzt bestätigt hat, wenn eine Verlängerung nicht geprüft werden konnte. Ein zum Ende seines Zeitraums gekündigtes Plus endet dann, ohne Kulanzzeit danach.',
 
   'terms.account.title': 'Ihr Konto',
   'terms.account.p1':
     'Ein Konto besteht aus einer E-Mail-Adresse, einem Passwort und, falls Sie einen angeben, einem Namen, und Sie müssen mindestens {age} Jahre alt sein, um eines anzulegen. Das Passwort wird verschlüsselt an den Anmeldedienst übertragen und dort nur als Einweg-Hash gespeichert, den niemand zurücklesen kann, auch der Macher nicht.',
   'terms.account.p2':
-    'An Ihre E-Mail gehen die Codes, die Ihre Adresse bestätigen und Ihr Passwort zurücksetzen. Anderen Mitgliedern wird sie nie gezeigt: Unter „Visualizer“ erscheinen Sie mit dem Kürzel und dem Anzeigenamen, die Sie wählen.',
+    'An Ihre E-Mail gehen die Codes, die Ihre Adresse bestätigen und Ihr Passwort zurücksetzen. Anderen Mitgliedern wird sie nie gezeigt: Unter „Szenen“ erscheinen Sie mit dem Kürzel und dem Anzeigenamen, die Sie wählen.',
   'terms.account.p3':
     'Auf Ihrem Computer speichert die App Ihre Sitzung, verschlüsselt durch das Betriebssystem. Konten sind persönlich: Behalten Sie Ihr Passwort für sich.',
   'terms.account.p4':
@@ -51,20 +55,28 @@ const terms = {
     'Wenn Sie ein Konto anlegen, sich anmelden, Ihre Adresse bestätigen oder Ihr Passwort zurücksetzen',
   'terms.sent.signIn.who':
     'Der Anmeldedienst speichert Ihre E-Mail und Ihren Namen, das Passwort nur als Hash, den niemand lesen kann.',
-  'terms.sent.membership.what': 'Ihr Anmelde-Token und Ihre Konto-ID',
-  'terms.sent.membership.when':
-    'Beim Start der App, wenn Sie sich anmelden, wenn Sie an den Computer zurückkehren (höchstens alle paar Stunden) und wenn Sie auf „Erneut prüfen“ klicken',
-  'terms.sent.membership.who':
-    'Nur Sie und der Macher. Der Dienst bestätigt eine Mitgliedschaft, die Sie bereits haben, sucht nach einer Zahlung bei Buy Me a Coffee mit Ihrer bestätigten E-Mail und liest, welcher Version dieser Bedingungen Sie zugestimmt haben, damit die App Ihnen sagen kann, wenn sie sich ändern. Dasselbe Token fragt, wie es um eine Gratis-Testphase oder einen verdienten Monat auf diesem Konto steht.',
-  'terms.sent.payment.what':
-    'Die E-Mail, mit der Sie bezahlen, Status und Zeitraum Ihrer Mitgliedschaft und die IDs von Buy Me a Coffee für Ihre Mitgliedschaft, gesendet von Buy Me a Coffee',
-  'terms.sent.payment.when': 'Wenn Sie bezahlen, verlängern oder kündigen',
-  'terms.sent.payment.who':
-    'Der Macher, um die Zahlung Ihrem Konto zuzuordnen. Sie wird nur einer bestätigten E-Mail-Adresse zugeordnet, zahlen Sie also mit der E-Mail, mit der Sie sich anmelden.',
+  'terms.sent.subscription.what':
+    'Ihr Anmelde-Token und Ihre Konto-ID, um zu lesen, ob Ihr Konto Plus hat, mit welchem Plan und bis wann',
+  'terms.sent.subscription.when':
+    'Beim Start der App, wenn Sie sich anmelden, wenn Sie an den Computer zurückkehren (höchstens alle paar Stunden, und jedes Mal, nachdem Sie die Zahlung bei Stripe oder dessen Seite für Plus geöffnet haben, bis es sich ändert) und wenn der Dienst meldet, dass sich Ihr Plus geändert hat',
+  'terms.sent.subscription.who':
+    'Nur Sie und der Macher. Ihr Computer speichert die Antwort verschlüsselt, damit Plus ohne Verbindung so lange weiterläuft, wie es darf.',
+  'terms.sent.subscriptionPayment.what':
+    'Der gewählte Plan, die App, über die Sie Plus holen, Ihre Sprache und die Version der Bedingungen, der Sie zugestimmt haben; dann von Stripe: die E-Mail-Adresse, mit der Sie zahlen, Plan, Status und Zeitraum Ihres Plus-Abonnements, ob es sich verlängert, und die IDs von Stripe für Sie als Kunden, für Ihr Plus-Abonnement und seine Zahlungen',
+  'terms.sent.subscriptionPayment.when':
+    'Wenn Sie einen Plan wählen und zur Zahlung weitergehen, wenn Sie „Plus verwalten“ öffnen, und wenn Stripe es bestätigt, verlängert, ändert, kündigt, erstattet oder anficht',
+  'terms.sent.subscriptionPayment.who':
+    'Der Macher, um Ihr Plus ein- und auszuschalten. Ihre Karte geht nur an Stripe.',
+  'terms.sent.subscriptionClaim.what':
+    'Welche Szene eines Mitglieds Sie als Hintergrund festlegen, installieren oder hinzufügen, während Sie Plus haben',
+  'terms.sent.subscriptionClaim.when':
+    'Wenn Sie eine Szene eines Mitglieds, die Ihnen nicht gehört, zum ersten Mal festlegen, installieren oder hinzufügen, während Sie Plus haben',
+  'terms.sent.subscriptionClaim.who':
+    'Mit Ihrem Konto gespeichert, damit sie nur einmal zählt. Solange Ihr Plus bezahlt ist, verdient der Ersteller der Szene daran einen halben Credit und erfährt nie, von wem.',
   'terms.sent.agreement.what':
     'Welcher Version dieser Bedingungen Sie zugestimmt haben, und wann',
   'terms.sent.agreement.when':
-    'Wenn Sie zur Zahlung für Credits weitergehen, eine Szene exportieren oder veröffentlichen',
+    'Wenn Sie zur Zahlung für Credits oder Plus weitergehen, eine Szene exportieren oder veröffentlichen',
   'terms.sent.agreement.who':
     'Der Macher. Die Angabe wird bei Ihrem Konto gespeichert, auch wenn Sie danach nicht bezahlen.',
   'terms.sent.looks.what':
@@ -72,7 +84,13 @@ const terms = {
   'terms.sent.looks.when':
     'Beim Start der App, wenn Sie an den Computer zurückkehren und wenn Sie die Liste der Darstellungen öffnen, um neue Versionen zu holen und zu erfahren, welche geteilten Szenen entfernt wurden',
   'terms.sent.looks.who':
-    'Nichts wird gespeichert. Jede Darstellung ist signiert, und Ihr Computer prüft die Signatur, bevor er sie abspielt.',
+    'Gespeichert wird nur die tägliche Zählung der Downloads. Jede Darstellung ist signiert, und Ihr Computer prüft die Signatur, bevor er sie abspielt.',
+  'terms.sent.downloads.what':
+    'Ihr Anmeldetoken und welche Szene, welches Bild oder welcher Clip heruntergeladen werden soll',
+  'terms.sent.downloads.when':
+    'Wenn FluidEQ eine Szene herunterlädt, die Sie abspielen, oder unter „Szenen“ das Bild oder den Clip einer Szene. Eine Datei, die schon auf Ihrem Computer ist, wird nie erneut heruntergeladen',
+  'terms.sent.downloads.who':
+    'Die Dateien kommen von Cloudflare, über Links, die zwei Minuten gültig sind. Um ein Tageskontingent einzuhalten, zählt der Dienst von FluidEQ, wie viele Dateien und Bytes jedes Konto pro Tag herunterlädt, und bewahrt die Zählung 90 Tage auf; ein Tag, an dem ein Konto die Hälfte seines Kontingents oder mehr nutzt, wird mit der Uhrzeit und den angefragten Szenen vermerkt. Nur der Macher sieht das.',
   'terms.sent.catalogue.what': 'Nichts über Sie',
   'terms.sent.catalogue.when':
     'Beim Start von FluidEQ, höchstens alle paar Stunden, um zu zeigen, welche Szenen von FluidEQ es gibt, mit oder ohne Konto',
@@ -81,7 +99,7 @@ const terms = {
   'terms.sent.profile.what': 'Das Kürzel und der Anzeigename, die Sie wählen',
   'terms.sent.profile.when': 'Wenn Sie sie im Kontobereich wählen oder ändern',
   'terms.sent.profile.who':
-    'Jedes angemeldete Konto: bei den Szenen, die Sie veröffentlichen, und auf Ihrer Ersteller-Seite unter „Visualizer“, wo man nach ihnen suchen kann. Namen, die sich als FluidEQ oder dessen Mitarbeiter ausgeben, werden abgelehnt.',
+    'Jedes angemeldete Konto: bei den Szenen, die Sie veröffentlichen, und auf Ihrer Ersteller-Seite unter „Szenen“, wo man nach ihnen suchen kann. Namen, die sich als FluidEQ oder dessen Mitarbeiter ausgeben, werden abgelehnt. Ihr Anzeigename steht auch auf den Presets, die Sie als Link teilen, für alle mit dem Link.',
   'terms.sent.sceneExport.what':
     'Eine Szene, die Sie exportieren: ihr Code, ihre Einstellungen, Bilder, 3D-Modelle und Ambiente-Elemente',
   'terms.sent.sceneExport.when': 'Wenn Sie im Studio auf Exportieren klicken',
@@ -99,18 +117,48 @@ const terms = {
     'Beim Start von FluidEQ, wenn Sie sich anmelden, und wenn Sie an den Computer zurückkehren',
   'terms.sent.announcements.who':
     'Nichts wird gespeichert. Welche Ankündigungen Sie schon gesehen haben, bleibt auf Ihrem Computer.',
+  'terms.sent.engine.what':
+    'Welche Audio-Engine Sie gewählt haben – die FluidEQ-Engine, Equalizer APO oder noch keine – als ein Wort, ohne etwas über Sie oder diesen Computer',
+  'terms.sent.engine.when':
+    'Höchstens einmal am Tag, während Sie angemeldet sind, nachdem Ihnen diese Bedingungen gezeigt wurden',
+  'terms.sent.engine.who':
+    'Gespeichert werden nur Tagessummen: eine Zahl pro Engine und Tag. Nichts verbindet sie mit Ihnen, Ihrem Konto oder Ihrem Computer, und der Macher von FluidEQ sieht nur, wie viele.',
   'terms.sent.scenePublish.what':
     'Eine Szene, die Sie veröffentlichen, wie bei einem Export, mit einem Titelbild, bis zu zwei Kategorien und einer Notiz dazu, was neu ist, falls Sie eine schreiben',
   'terms.sent.scenePublish.when':
     'Wenn Sie im Studio auf „Veröffentlichen“ klicken',
   'terms.sent.scenePublish.who':
-    'Sobald der Macher von FluidEQ sie freigibt, sehen unter „Visualizer“, bis Sie sie zurückziehen, alle bei FluidEQ Angemeldeten ihr Bild, ihren Namen, ihre Kategorien, Versionsnotizen, „Gefällt mir“-Angaben und Hinzufügungen, mit Ihrem Anzeigenamen, Kürzel und Ihrer Macherseite, und können sie {tasteSeconds} Sekunden lang ansehen. Mitglieder, denen sie gehört — mit einem Credit geholt oder mit einer Mitgliedschaft —, spielen sie ab und fügen sie hinzu. Der Macher von FluidEQ speichert die Szene und den Nachweis, dass Sie sie veröffentlicht haben, wie bei einem Export.',
+    'Sobald der Macher von FluidEQ sie freigibt, sehen unter „Szenen“, bis Sie sie zurückziehen, alle bei FluidEQ Angemeldeten ihr Bild, ihren Namen, ihre Kategorien, Versionsnotizen, „Gefällt mir“-Angaben und Hinzufügungen, mit Ihrem Anzeigenamen, Kürzel und Ihrer Macherseite, und können sie {tasteSeconds} Sekunden lang ansehen. Mitglieder, die sie mit einem Credit geholt haben, spielen sie ab und fügen sie hinzu, und Plus-Mitglieder spielen sie ab, solange sie Plus haben. Der Macher von FluidEQ speichert die Szene und den Nachweis, dass Sie sie veröffentlicht haben, wie bei einem Export.',
   'terms.sent.gallery.what':
-    'Unter „Visualizer“: wonach Sie suchen, welche Szenen und Ersteller Sie öffnen, welche Szenen Sie hinzufügen, und jede Szene, die Sie melden, mit dem Grund',
+    'Unter „Szenen“: wonach Sie suchen, welche Szenen und Ersteller Sie öffnen, welche Szenen Sie hinzufügen, und jede Szene, die Sie melden, mit dem Grund',
   'terms.sent.gallery.when':
-    'Wenn Sie „Visualizer“ durchstöbern oder auf „Hinzufügen“ oder „Diese Szene melden“ klicken, und wenn die App nach neuen Versionen der Szenen sucht, die Sie hinzugefügt haben, indem sie die Szenen der jeweiligen Ersteller abfragt',
+    'Wenn Sie „Szenen“ durchstöbern oder auf „Hinzufügen“ oder „Diese Szene melden“ klicken, und wenn die App nach neuen Versionen der Szenen sucht, die Sie hinzugefügt haben, indem sie die Szenen der jeweiligen Ersteller abfragt',
   'terms.sent.gallery.who':
     'Suchen und was Sie öffnen werden nicht gespeichert. Ein Hinzufügen wird bei Ihrem Konto gespeichert; Mitglieder sehen, wie viele eine Szene hinzugefügt haben, nie, wer. Eine Meldung wird bei Ihrem Konto gespeichert, mit einem Fingerabdruck der Szene in ihrem damaligen Zustand; der Macher von FluidEQ sieht, wie viele Meldungen eine Szene hat und warum, nie, wer sie gesendet hat.',
+  'terms.sent.presetLink.what':
+    'Ein eigenes Preset, das Sie als Link teilen: sein Name und seine Einstellungen, die Kurve und das Rack, die es spielt',
+  'terms.sent.presetLink.when':
+    'Wenn Sie auf der Karte des Presets „Teilen-Link kopieren“ wählen',
+  'terms.sent.presetLink.who':
+    'Alle, die den Link haben, auf fluideq.com und in FluidEQ: Sie sehen den Namen des Presets, seine Einstellungen und Ihren Anzeigenamen, nie Ihre E-Mail-Adresse oder Konto-ID. Der Link funktioniert, bis er entfernt oder Ihr Konto gelöscht wird.',
+  'terms.sent.presetOpen.what':
+    'Die acht Buchstaben und Ziffern eines Preset-Links, den Sie öffnen',
+  'terms.sent.presetOpen.when':
+    'Wenn Sie in FluidEQ einen Preset-Link öffnen, um dieses Preset zu laden; hinzugefügt wird nichts, bevor Sie zustimmen',
+  'terms.sent.presetOpen.who':
+    'Nichts wird gespeichert. Zum Öffnen eines Links ist kein Konto nötig.',
+  'terms.sent.presetRate.what':
+    'Ihre Sterne für ein Preset, das jemand geteilt hat, von eins bis fünf, und der Text Ihrer Bewertung, wenn Sie einen schreiben, bis zu 280 Zeichen und ohne Links',
+  'terms.sent.presetRate.when':
+    'Wenn Sie ein geteiltes Preset bewerten, Ihre Bewertung ändern oder zurücknehmen. Ihr eigenes können Sie nicht bewerten',
+  'terms.sent.presetRate.who':
+    'Alle, die das Preset öffnen, auf fluideq.com und in FluidEQ: wie viele es bewertet haben, wie viele welchen Stern gaben, den Durchschnitt, sobald drei bewertet haben, und die neuesten Bewertungen mit Text, jeweils mit dem Anzeigenamen der bewertenden Person. Nie Ihre E-Mail-Adresse oder Konto-ID.',
+  'terms.sent.presetReport.what':
+    'Ein geteiltes Preset oder eine Bewertung, die Sie melden, mit einem von vier Gründen: zu laut, beleidigend, kopiert oder Spam',
+  'terms.sent.presetReport.when':
+    'Wenn Sie bei einem geteilten Preset oder einer Bewertung auf „Melden“ klicken',
+  'terms.sent.presetReport.who':
+    'Bei Ihrem Konto gespeichert. Der Macher von FluidEQ sieht, wie viele Meldungen ein Eintrag hat und warum, nie, wer sie geschickt hat. Drei Meldungen von verschiedenen Konten blenden den Eintrag aus, bis der Macher ihn geprüft hat.',
   'terms.sent.forum.what':
     'Im Forum: Ihre GitHub-Anmeldung und danach, was Sie lesen, wonach Sie suchen, was Sie in der Vorschau ansehen, schreiben oder bearbeiten und worauf Sie reagieren',
   'terms.sent.forum.when':
@@ -121,11 +169,12 @@ const terms = {
   'terms.never.title': 'Was der Dienst von FluidEQ niemals erhält',
   'terms.never.p1':
     'Ihr Audio und alles darüber, was Sie hören: Titel, Interpreten, Dateien, Ordner und Playlists.',
-  'terms.never.p2': 'Ihre EQ-Einstellungen, Presets und Profile.',
+  'terms.never.p2':
+    'Ihre EQ-Einstellungen, Presets und Profile, es sei denn, Sie teilen ein Preset als Link.',
   'terms.never.p3':
     'Ihre Audiogeräte, Monitore und RGB-Beleuchtung, deren Namen und die anderen Apps auf Ihrem Computer.',
   'terms.never.p4':
-    'Ihre Studio-Projekte, deren Fotos und 3D-Modelle und Ihre Notizen, es sei denn, Sie exportieren oder veröffentlichen eine Szene. Der Prompt, den Sie für Ihren KI-Assistenten kopieren, gelangt nur dorthin, wo Sie ihn einfügen.',
+    'Ihre Studio-Projekte, deren Fotos und 3D-Modelle und Ihre Notizen, es sei denn, Sie exportieren oder veröffentlichen eine Szene. Der Prompt, den Sie für Ihren KI-Assistenten kopieren, und der Liedtext, den der Karaoke Maker für einen kopiert, gelangen nur dorthin, wo Sie sie einfügen.',
   'terms.never.p5':
     'Was sich FluidEQ auf Ihrem Computer merkt, um zu funktionieren: Ihre Desktophintergründe und Beleuchtung, Ihre Bibliothek (die Ordner, die Sie hinzugefügt haben, was aus deren Dateien gelesen wurde, und die Coverbilder), die Szenenversionen, die Sie gesehen haben, und jede Szene, die ein Zurücksetzen Ihres Grafiktreibers ausgelöst hat.',
 
@@ -134,13 +183,13 @@ const terms = {
   'terms.protect.p2':
     'Die Regeln liegen auf dem Server, nicht in der App: Jedes Konto kann nur seine eigenen Daten ändern, und eine veränderte Kopie von FluidEQ bekommt genau dieselben Antworten.',
   'terms.protect.p3':
-    '„Visualizer“ zeigt Kürzel und Anzeigenamen, niemals E-Mail-Adressen. Konto-IDs werden nie angezeigt, stehen aber in Szenendateien und in dem, was „Visualizer“ an die App sendet.',
+    '„Szenen“ zeigt Kürzel und Anzeigenamen, niemals E-Mail-Adressen. Konto-IDs werden nie angezeigt, stehen aber in Szenendateien und in dem, was „Szenen“ an die App sendet.',
   'terms.protect.p4':
-    'Der Macher betreibt den Dienst und kann sehen, was er speichert, um ihn am Laufen zu halten, Zahlungen zuzuordnen und zu moderieren, was Mitglieder veröffentlichen. Nichts wird verkauft oder für Werbung genutzt, und es gibt kein Tracking und keine Analysen.',
+    'Der Macher betreibt den Dienst und kann sehen, was er speichert, um ihn am Laufen zu halten, Zahlungen zuzuordnen und zu moderieren, was Mitglieder veröffentlichen und teilen. Nichts wird verkauft oder für Werbung genutzt, und es gibt kein Tracking. Gezählt wird nur, wie viele Computer an jedem Tag welche Audio-Engine nutzten, nur als anonyme Summe gespeichert, und wie viele Szenendateien jedes Konto pro Tag herunterlädt, gespeichert, um sein Kontingent einzuhalten (siehe Was die App sendet, und wann).',
   'terms.protect.p5':
-    'Der Dienst läuft auf Supabase (Anmeldung, Datenbank und Dateien) und versendet E-Mails über Resend; Credits werden über Stripe bezahlt, die frühere Mitgliedschaft über Buy Me a Coffee, und das Forum läuft über GitHub. Jeder erhält nur, was sein Teil braucht.',
+    'Der Dienst läuft auf Supabase (Anmeldung, Datenbank und Dateien), liefert Szenendateien über Cloudflare aus und versendet E-Mails über Resend; Credits und Plus werden über Stripe bezahlt, und das Forum läuft über GitHub. E-Mails, die Sie an {contact} schreiben, kommen über Cloudflare an und werden in Gmail, dem E-Mail-Dienst von Google, gelesen; Antworten gehen über Resend hinaus. Jeder erhält nur, was sein Teil braucht.',
   'terms.protect.p5Payouts':
-    'Der Dienst läuft auf Supabase (Anmeldung, Datenbank und Dateien) und versendet E-Mails über Resend; Credits werden über Stripe bezahlt, das auch die Ersteller auszahlt, die frühere Mitgliedschaft über Buy Me a Coffee, und das Forum läuft über GitHub. Jeder erhält nur, was sein Teil braucht.',
+    'Der Dienst läuft auf Supabase (Anmeldung, Datenbank und Dateien), liefert Szenendateien über Cloudflare aus und versendet E-Mails über Resend; Credits und Plus werden über Stripe bezahlt, das auch die Ersteller auszahlt, und das Forum läuft über GitHub. E-Mails, die Sie an {contact} schreiben, kommen über Cloudflare an und werden in Gmail, dem E-Mail-Dienst von Google, gelesen; Antworten gehen über Resend hinaus. Jeder erhält nur, was sein Teil braucht.',
   'terms.protect.p6':
     'FluidEQ speichert keine IP-Adressen. Supabase protokolliert die Adresse jeder Anfrage in kurzlebigen Logs und speichert die Adresse und Angaben zur App jedes angemeldeten Computers bei der Sitzung dieses Computers und im eigenen Sicherheitsprotokoll für Anmeldungen von Supabase, damit die Anmeldung funktioniert und sicher bleibt.',
   'terms.protect.p7':
@@ -148,29 +197,41 @@ const terms = {
 
   'terms.rules.title': 'Regeln für das, was Sie veröffentlichen',
   'terms.rules.p1':
-    'Seien Sie freundlich. Keine Belästigung, kein Hass, keine Drohungen, kein Spam, keine illegalen Inhalte und keine persönlichen Daten anderer – weder in einer Szene noch in ihrem Namen, ihrem Bild oder ihrer Notiz. Alle Angemeldeten können sehen, was Sie veröffentlichen, also teilen Sie nur, was gesehen werden darf.',
+    'Seien Sie freundlich. Keine Belästigung, kein Hass, keine Drohungen, kein Spam, keine illegalen Inhalte und keine persönlichen Daten anderer – weder in einer Szene noch in ihrem Namen, ihrem Bild oder ihrer Notiz, noch im Namen eines Presets, das Sie teilen. Alle Angemeldeten können sehen, was Sie veröffentlichen, und alle mit einem Link ein Preset, das Sie teilen, also teilen Sie nur, was gesehen werden darf.',
   'terms.rules.p2':
     'Holen Sie sich Ideen aus den Szenen von FluidEQ, aber machen Sie Ihre eigenen: Eine Szene, die größtenteils eine Kopie einer davon ist, wird beim Exportieren oder Veröffentlichen abgelehnt.',
   'terms.rules.p3':
-    'Ihre eigenen Szenen können Sie jederzeit zurückziehen. Alle Angemeldeten können eine veröffentlichte Szene melden. Der Macher von FluidEQ kann eine Szene entfernen – dann öffnet sie sich nirgends mehr, wird unter Ihren Szenen als entfernt markiert, und Ihr Exportieren und Veröffentlichen wird für {takedownDays} Tage ausgesetzt –, und er kann ein Konto sperren – dann werden dessen Szenen ausgeblendet, und es kann nichts mehr veröffentlichen, mit „Gefällt mir“ markieren oder melden.',
+    'Ihre eigenen Szenen können Sie jederzeit zurückziehen. Alle Angemeldeten können eine veröffentlichte Szene melden. Der Macher von FluidEQ kann eine Szene entfernen – dann öffnet sie sich nirgends mehr und wird unter Ihren Szenen als entfernt markiert. Wenn er eine zur Prüfung eingereichte Szene ablehnt oder eine veröffentlichte entfernt oder löscht, kann er außerdem für eine von ihm gewählte Zeit verhindern, dass diese Szene oder alle Ihre Szenen exportiert, veröffentlicht oder zur Prüfung eingereicht werden; die App sagt Ihnen, wie lange. Ein Konto, das vor dieser Fassung der Bedingungen gesperrt wurde, bleibt gesperrt: Seine Szenen sind ausgeblendet, und es kann nichts veröffentlichen, mit „Gefällt mir“ markieren oder melden. Der Macher von FluidEQ kann auch einen geteilten Preset-Link entfernen; dann öffnet er sich für niemanden mehr und bleibt entfernt.',
+  'terms.rules.p6':
+    'Die Regeln für das, was Sie veröffentlichen, gelten auch für Ihre Bewertungen. Alle Angemeldeten können ein geteiltes Preset oder eine Bewertung melden, jeweils einmal; drei Meldungen blenden es aus, bis der Macher von FluidEQ es behält, entfernt oder wiederherstellt, und eine entfernte Bewertung verliert auch ihre Sterne. Ein Konto kann bis zu 60 Presets pro Stunde bewerten und bis zu 30 Meldungen pro Stunde senden.',
   'terms.rules.p4':
-    'Damit der Dienst für alle funktioniert, kann ein Konto bis zu {sharesPerHour} Szenen pro Stunde exportieren oder veröffentlichen, abgelehnte Versuche eingerechnet, und bis zu {maxPublished} veröffentlichte Szenen haben. Eine Szene, die Sie veröffentlichen, und jede neue Version davon wartet darauf, dass der Macher von FluidEQ sie liest, bevor jemand anderes sie sieht; wie viele Sie in einem Kalendermonat zur Prüfung schicken können, ist begrenzt, und das Studio sagt, wenn die Grenze erreicht ist.',
+    'Damit der Dienst für alle funktioniert, kann ein Konto bis zu {sharesPerHour} Szenen pro Stunde exportieren oder veröffentlichen, abgelehnte Versuche eingerechnet, und bis zu {maxPublished} veröffentlichte Szenen haben. Eine Szene, die Sie veröffentlichen, und jede neue Version davon wartet darauf, dass der Macher von FluidEQ sie liest, bevor jemand anderes sie sieht. Eine Szene wird in „Szenen“ unter Ihrem Anzeigenamen und Ihrem @Kürzel gezeigt, daher braucht ein Konto beides, um zu veröffentlichen.',
+  'terms.rules.p5':
+    'Der Macher von FluidEQ kann ein Konto vorübergehend sperren, das gegen diese Bedingungen verstößt. Ab diesem Moment kann das Konto nichts mehr kaufen, exportieren, veröffentlichen, mit „Gefällt mir“ markieren oder melden, die Szenen, die es besitzt, und sein Plus laufen nicht mehr, sein Plus verlängert sich nicht mehr, und seine eigenen Szenen verlassen „Szenen“; die App sagt es ihm bei jeder Anmeldung. Bis {suspensionDays} Tage nach der Sperre kann das Konto einmal die Erstattung jedes Pakets beantragen, das es in den {suspensionDays} Tagen davor bezahlt hat, bereits ausgegebene Credits eingeschlossen. {suspensionDays} Tage nach der Sperre wird das Konto gelöscht; eine beantragte Erstattung wird dann auf die Karte gezahlt, mit der bezahlt wurde, und die Ersteller der Szenen, die es mit diesen Paketen geholt hat, geben zurück, was diese Käufe ihnen eingebracht haben, wie nach einer Entfernung. Wer seine Szenen geholt hat, kann sie bis dahin weiter abspielen und erhält seinen Credit zurück, wenn es gelöscht wird. Hebt der Macher von FluidEQ eine Sperre vorher auf, wird nichts erstattet, und ein von ihr angehaltenes Plus-Abonnement verlängert sich wieder.',
+  'terms.rules.p5Payouts':
+    'Der Macher von FluidEQ kann ein Konto vorübergehend sperren, das gegen diese Bedingungen verstößt. Ab diesem Moment kann das Konto nichts mehr kaufen, exportieren, veröffentlichen, mit „Gefällt mir“ markieren oder melden, die Szenen, die es besitzt, und sein Plus laufen nicht mehr, sein Plus verlängert sich nicht mehr, seine eigenen Szenen verlassen „Szenen“, und Geld, das seine Szenen verdient haben und das noch nicht ausgezahlt wurde, wird storniert; die App sagt es ihm bei jeder Anmeldung. Bis {suspensionDays} Tage nach der Sperre kann das Konto einmal die Erstattung jedes Pakets beantragen, das es in den {suspensionDays} Tagen davor bezahlt hat, bereits ausgegebene Credits eingeschlossen. {suspensionDays} Tage nach der Sperre wird das Konto gelöscht; eine beantragte Erstattung wird dann auf die Karte gezahlt, mit der bezahlt wurde, und die Ersteller der Szenen, die es mit diesen Paketen geholt hat, geben zurück, was diese Käufe ihnen eingebracht haben, wie nach einer Entfernung. Wer seine Szenen geholt hat, kann sie bis dahin weiter abspielen und erhält seinen Credit zurück, wenn es gelöscht wird. Hebt der Macher von FluidEQ eine Sperre vorher auf, wird nichts erstattet, das stornierte Geld wird wiederhergestellt, und ein von ihr angehaltenes Plus-Abonnement verlängert sich wieder.',
 
   'terms.keep.title': 'Was gespeichert wird, und wie man es löscht',
   'terms.keep.p2':
     'Ihr Kürzel und Anzeigename: gespeichert, solange Sie ein Konto haben, und mit ihm gelöscht.',
   'terms.keep.p3':
-    'Mitgliedschaft: Ihre Zahlungs-E-Mail, der Status und die IDs von Buy Me a Coffee für Ihre Mitgliedschaft werden gespeichert, um Zahlungen Ihrem Konto zuzuordnen, und mit ihm gelöscht. Der Eintrag zu jedem Zahlungsereignis enthält nur die IDs von Buy Me a Coffee und den Zeitpunkt.',
+    'Plus: Plan, Status und Zeitraum, ob es sich verlängert, und die IDs von Stripe für Sie als Kunden und für Ihr Plus-Abonnement werden gespeichert, um Ihnen Zugang zu geben, und die Mitgliederszenen, die Sie zum ersten Mal festgelegt oder hinzugefügt haben, während Sie Plus hatten, damit jede für ihren Ersteller nur einmal zählt. Alles wird mit Ihrem Konto gelöscht, und das Löschen Ihres Kontos beendet zuerst Plus, damit nichts mehr abgebucht wird. Der Eintrag zu jedem Stripe-Ereignis enthält nur die ID von Stripe und den Zeitpunkt.',
   'terms.keep.p4':
-    'Ihr Konto: Beantragen Sie die Löschung, und es ist innerhalb von {deletionDays} Tagen gelöscht, zusammen mit Ihrem Profil, Ihren Credits, den Szenen, die Ihnen gehören, der Mitgliedschaft, Gratis-Testphasen und verdienten Monaten, Zustimmungen, „Gefällt mir“-Angaben, Hinzufügungen, Meldungen und den Szenen, die Sie veröffentlicht haben, mit ihren Dateien. Credits, die auf einem gelöschten Konto übrig sind, verfallen mit ihm. Ein Geschenk an Ihre E-Mail-Adresse bleibt, bis der Macher es entfernt.',
+    'Ihr Konto: Beantragen Sie die Löschung, und es ist innerhalb von {deletionDays} Tagen gelöscht, zusammen mit Ihrem Profil, Ihren Credits, den Szenen, die Ihnen gehören, Ihrem Plus-Abonnement, Zustimmungen, „Gefällt mir“-Angaben, Hinzufügungen, Meldungen, Ihren Bewertungen, den Presets, die Sie als Link geteilt haben, und den Szenen, die Sie veröffentlicht haben, mit ihren Dateien. Credits, die auf einem gelöschten Konto übrig sind, verfallen mit ihm.',
   'terms.keep.p5':
-    'Szenen: Das Zurückziehen entfernt eine Szene samt Bild, Datei und Versionsverlauf aus „Visualizer“. „Gefällt mir“, Hinzufügungen und Meldungen dazu bleiben, bis die Konten, von denen sie stammen, gelöscht werden, und zählen wieder, wenn Sie die Szene erneut veröffentlichen. Von einer wegen Verstoßes gegen diese Bedingungen gesperrten Szene bleibt ein Fingerabdruck aus Ihrer Konto-ID und der ID der Szene gespeichert, mit Grund und Datum, damit sie gesperrt bleibt.',
+    'Szenen: Das Zurückziehen entfernt eine Szene samt Versionsverlauf aus „Szenen“; haben andere Mitglieder sie bereits erhalten, bewahrt FluidEQ ihre Datei und ihr Bild für sie auf, nur für sie lesbar, bis Ihr Konto gelöscht wird. „Gefällt mir“, Hinzufügungen und Meldungen dazu bleiben, bis die Konten, von denen sie stammen, gelöscht werden, und zählen wieder, wenn Sie die Szene erneut veröffentlichen. Von einer wegen Verstoßes gegen diese Bedingungen gesperrten Szene bleibt ein Fingerabdruck aus Ihrer Konto-ID und der ID der Szene gespeichert, mit Grund und Datum, damit sie gesperrt bleibt.',
+  'terms.keep.p10':
+    'Geteilte Presets: Jedes Preset, das Sie als Link geteilt haben, mit seinem Namen, seinen Einstellungen und dem Zeitpunkt des Teilens, wird bei Ihrem Konto aufbewahrt, damit sein Link funktioniert, auch nachdem der Link entfernt wurde. Ein Link öffnet sich nicht mehr, wenn der Macher von FluidEQ ihn entfernt oder solange Ihr Konto gesperrt ist; um einen entfernen zu lassen, schreiben Sie an {contact}. Alles davon wird mit Ihrem Konto gelöscht.',
+  'terms.keep.p12':
+    'Bewertungen: Ihre Sterne und Ihr Text werden aufbewahrt, bis Sie sie zurücknehmen oder Ihr Konto gelöscht wird, und eine Bewertung, die der Macher von FluidEQ entfernt, bleibt bis dahin ausgeblendet gespeichert. Solange ein Konto gesperrt ist, zählen seine Bewertungen nicht. Meldungen werden aufbewahrt, bis das Konto, das sie geschickt hat, oder das Preset gelöscht wird.',
+  'terms.keep.p11':
+    'Downloads: Die tägliche Zählung der Szenendateien und Bytes, die Ihr Konto heruntergeladen hat, und der Vermerk zu einem Tag, an dem es die Hälfte seines Kontingents oder mehr nutzte, werden 90 Tage aufbewahrt und mit Ihrem Konto gelöscht.',
   'terms.keep.p6':
-    'Auf Ihrem Computer: FluidEQs Szenen und die Szenen, die Sie hinzugefügt haben, verschlüsselt; Ihre Credits und die Szenen, die Ihnen gehören, verschlüsselt; Galeriebilder, bis zu 128 MB; und die Liste der gesperrten Szenen. Sie bleiben, bis Sie sie entfernen oder FluidEQ deinstallieren.',
+    'Auf Ihrem Computer: FluidEQs Szenen und die Szenen, die Sie hinzugefügt haben, verschlüsselt; Ihre Credits, die Szenen, die Ihnen gehören, und der Stand Ihres Plus, verschlüsselt; die mit Plus heruntergeladenen Szenen, verschlüsselt, bis es endet; Galeriebilder, bis zu 128 MB; und die Liste der gesperrten Szenen. Sie bleiben, bis Sie sie entfernen oder FluidEQ deinstallieren.',
 
   'terms.looks.title': 'FluidEQs eigene Szenen',
   'terms.looks.p1':
-    'FluidEQs eigene Szenen sind die eigene Arbeit des Machers und werden Ihnen zur persönlichen Nutzung lizenziert, solange Sie Mitglied sind, oder für immer, sobald Ihnen eine gehört — mit einem Credit geholt oder kostenlos gemacht. Bitte kopieren, teilen oder verkaufen Sie sie nicht weiter.',
+    'FluidEQs eigene Szenen sind die eigene Arbeit des Machers und werden Ihnen zur persönlichen Nutzung lizenziert, solange Sie Plus haben, oder für immer, sobald Ihnen eine gehört — mit einem Credit geholt oder kostenlos gemacht. Bitte kopieren, teilen oder verkaufen Sie sie nicht weiter.',
   'terms.looks.p2':
     'Wenn Ihnen eine von FluidEQs eigenen Szenen gehört, können Sie sie im Studio öffnen, um hineinzuschauen und Ideen zu sammeln. Eine so geöffnete Kopie lässt sich weder zu Ihren Darstellungen hinzufügen noch exportieren oder veröffentlichen.',
   'terms.looks.p3':
@@ -184,17 +245,17 @@ const terms = {
   'terms.scenes.p3':
     'Wenn Sie eine Szene exportieren, erlauben Sie FluidEQ, sie zu prüfen — auch im Vergleich mit FluidEQs eigenen Szenen —, die Kommentare aus ihrem Code zu entfernen und sie mit Ihrem Anzeigenamen und Ihrer Konto-ID zu signieren, damit andere Mitglieder, denen sie gehört, sie abspielen und sehen können, dass Sie sie erstellt haben. Das ist die ganze Erlaubnis: Der Macher von FluidEQ verkauft Ihre Szene nicht, nutzt sie nicht für Werbung, macht sie nicht ohne Ihre vorherige Zustimmung zu einer von FluidEQs eigenen Szenen und hindert Sie an nichts anderem, was Sie mit Ihrer eigenen Arbeit tun möchten.',
   'terms.scenes.p4':
-    'Wenn ein Konto eine Ihrer Szenen mit einem Credit aus einem bezahlten Paket holt, verdienen Sie einen halben Credit, und je zwei Hälften sind ein Credit — Guthaben zum Holen von Szenen, nie Bargeld. Eine mit einem kostenlosen oder einem mit Szenen verdienten Credit geholte Szene bringt nichts ein. Und bis FluidEQ seine Mitglieder auf Credits umstellt, bringt Ihnen eine Ihrer Szenen, die der Macher von FluidEQ freigibt, einen Monat Mitgliedschaft ein.',
+    'Wenn ein Konto eine Ihrer Szenen mit einem Credit aus einem bezahlten Paket holt, verdienen Sie einen halben Credit, und je zwei Hälften sind ein Credit — Guthaben zum Holen von Szenen, nie Bargeld. Eine mit einem kostenlosen oder einem mit Szenen verdienten Credit geholte Szene bringt nichts ein. Wenn ein Plus-Mitglied eine Ihrer Szenen zum ersten Mal festlegt, installiert oder hinzufügt, während sein Plus bezahlt ist, verdienen Sie ebenfalls einen halben Credit, einmal pro Plus-Mitglied; nichts, solange sein Plus auf eine Zahlung wartet. Entfernt oder löscht der Ersteller von FluidEQ eine Ihrer Szenen wegen eines Verstoßes gegen diese Bedingungen, erhält jeder Käufer seinen Credit zurück, und was ihre Käufe und die Hinzufügungen von Plus-Mitgliedern Ihnen eingebracht haben, geht mit: Die Credits, die diese Hälften ergeben haben, werden von Ihrem Guthaben abgezogen, nie unter null. Dasselbe gilt für einen Kauf einer Ihrer Szenen, wenn das Konto, das ihn getätigt hat, gesperrt wird und das Paket erstattet bekommt, mit dem es bezahlt hat, und für die Hinzufügung eines Plus-Mitglieds, wenn die Plus-Zahlung für diesen Zeitraum vollständig erstattet oder angefochten wird. Bis der Marktplatz öffnet, bringt Ihnen jede Szene insgesamt höchstens 3 Credits ein, aus Käufen und von Plus-Mitgliedern zusammen, alle ihre Versionen zusammengezählt: Credits sind zum Holen weiterer Szenen da, also soll eine einzige Szene ein Konto nicht damit füllen. Diese Grenze entfällt, wenn der Marktplatz öffnet.',
   'terms.scenes.p4Payouts':
-    'Wenn ein Konto eine Ihrer Szenen mit einem Credit aus einem bezahlten Paket holt, verdienen Sie daran: sobald Sie Auszahlungen im Kontobereich eingerichtet haben, Geld, nach den Bedingungen für Ersteller unter „Für Ihre Szenen bezahlt werden“; bis dahin, oder wo Stripe Sie nicht bezahlen kann, einen halben Credit, und je zwei Hälften sind ein Credit — Guthaben zum Holen von Szenen, nie Bargeld. Eine mit einem kostenlosen oder einem mit Szenen verdienten Credit geholte Szene bringt nichts ein. Und bis FluidEQ seine Mitglieder auf Credits umstellt, bringt Ihnen eine Ihrer Szenen, die der Macher von FluidEQ freigibt, einen Monat Mitgliedschaft ein.',
+    'Wenn ein Konto eine Ihrer Szenen mit einem Credit aus einem bezahlten Paket holt, verdienen Sie daran: sobald Sie Auszahlungen im Kontobereich eingerichtet haben, Geld, nach den Bedingungen für Ersteller unter „Für Ihre Szenen bezahlt werden“; bis dahin, oder wo Stripe Sie nicht bezahlen kann, einen halben Credit, und je zwei Hälften sind ein Credit — Guthaben zum Holen von Szenen, nie Bargeld. Eine mit einem kostenlosen oder einem mit Szenen verdienten Credit geholte Szene bringt nichts ein. Wenn ein Plus-Mitglied eine Ihrer Szenen zum ersten Mal festlegt, installiert oder hinzufügt, während sein Plus bezahlt ist, verdienen Sie einen halben Credit, einmal pro Plus-Mitglied und immer als Credit; nichts, solange sein Plus auf eine Zahlung wartet. Entfernt oder löscht der Ersteller von FluidEQ eine Ihrer Szenen wegen eines Verstoßes gegen diese Bedingungen, erhält jeder Käufer seinen Credit zurück, und was ihre Käufe und die Hinzufügungen von Plus-Mitgliedern Ihnen eingebracht haben, geht mit: Credits werden von Ihrem Guthaben abgezogen, nie unter null, und noch nicht ausgezahltes Geld verfällt; bereits ausgezahltes Geld bleibt Ihres. Dasselbe gilt für einen Kauf einer Ihrer Szenen, wenn das Konto, das ihn getätigt hat, gesperrt wird und das Paket erstattet bekommt, mit dem es bezahlt hat, und für die Hinzufügung eines Plus-Mitglieds, wenn die Plus-Zahlung für diesen Zeitraum vollständig erstattet oder angefochten wird. Als Credits verdient, bringt Ihnen jede Szene bis zur Öffnung des Marktplatzes insgesamt höchstens 3 Credits ein, aus Käufen und von Plus-Mitgliedern zusammen, alle ihre Versionen zusammengezählt; diese Grenze entfällt, wenn der Marktplatz öffnet.',
   'terms.scenes.p6':
     'Teilen Sie nur, was Sie teilen dürfen: Ihre eigenen Fotos, Zeichnungen und 3D-Modelle oder solche, deren Urheber es erlaubt. Die Regeln für das, was Sie veröffentlichen, gelten für jede Szene, die Sie teilen. Der Macher von FluidEQ kann verhindern, dass sich eine Szene öffnet, wenn sie gegen diese Bedingungen oder die Rechte anderer verstößt.',
   'terms.scenes.p7':
-    'Eine Szene, die ein anderes Mitglied teilt, ist dessen Werk und wird Ihnen zur persönlichen Nutzung lizenziert, solange sie Ihnen gehört — für immer, wenn Sie sie mit einem Credit geholt haben — oder solange Sie eine Mitgliedschaft haben. Sie können sie abspielen, mit „Gefällt mir“ markieren und die Datei unverändert weitergeben; für andere läuft sie erst, wenn sie ihnen gehört. Bitte ändern Sie sie nicht, geben Sie sie nicht als Ihre aus, veröffentlichen Sie sie nirgendwo anders und verkaufen Sie sie nicht.',
+    'Eine Szene, die ein anderes Mitglied teilt, ist dessen Werk und wird Ihnen zur persönlichen Nutzung lizenziert, solange sie Ihnen gehört — für immer, wenn Sie sie mit einem Credit geholt haben — oder solange Sie Plus haben. Sie können sie abspielen, mit „Gefällt mir“ markieren und die Datei unverändert weitergeben; für andere läuft sie erst, wenn sie ihnen gehört oder sie Plus haben. Bitte ändern Sie sie nicht, geben Sie sie nicht als Ihre aus, veröffentlichen Sie sie nirgendwo anders und verkaufen Sie sie nicht.',
   'terms.scenes.p8':
     'Eine Datei, die Sie verschickt haben, bleibt bei dem, der sie hat, und das Zurückziehen nimmt Kopien, die Mitglieder bereits geholt haben, nicht zurück; sie bleiben zur persönlichen Nutzung lizenziert, solange sie diesen Mitgliedern gehören. Wenn eine Szene sich nirgends mehr öffnen soll, bitten Sie den Macher von FluidEQ darum, der sie genauso sperren kann wie eine Szene, die gegen die Regeln verstößt.',
   'terms.scenes.p9':
-    'Wenn Sie eine Szene unter „Visualizer“ veröffentlichen, erlauben Sie außerdem dem Macher von FluidEQ, sie zu lesen, bevor jemand anderes sie sieht, und FluidEQ, sie dort zu speichern, bis Sie sie zurückziehen, ihr Bild, ihren Namen, ihre Kategorien und Versionsnotizen mit Ihrem Anzeigenamen und Ihrem Kürzel allen bei FluidEQ Angemeldeten zu zeigen, sie {tasteSeconds} Sekunden lang ansehen zu lassen und Mitgliedern zu erlauben, sie mit einem Credit zu holen oder mit einer Mitgliedschaft abzuspielen. Die Ambiente-Elemente, die Sie ihr mitgeben, werden mit ihr weitergegeben, und Mitglieder, die den Modus „Ambiente“ wählen, sehen sie rund um ihr Fenster. Sie können sie jederzeit zurückziehen.',
+    'Wenn Sie eine Szene unter „Szenen“ veröffentlichen, erlauben Sie außerdem dem Macher von FluidEQ, sie zu lesen, bevor jemand anderes sie sieht, und FluidEQ, sie dort zu speichern, bis Sie sie zurückziehen, ihr Bild, ihren Namen, ihre Kategorien und Versionsnotizen mit Ihrem Anzeigenamen und Ihrem Kürzel allen bei FluidEQ Angemeldeten zu zeigen, sie {tasteSeconds} Sekunden lang ansehen zu lassen, Mitgliedern zu erlauben, sie mit einem Credit zu holen, und Plus-Mitgliedern, sie abzuspielen, solange sie Plus haben. Die Ambiente-Elemente, die Sie ihr mitgeben, werden mit ihr weitergegeben, und Mitglieder, die den Modus „Ambiente“ wählen, sehen sie rund um ihr Fenster. Sie können sie jederzeit zurückziehen.',
   'terms.scenes.p10':
     'Veröffentlichen ist freiwillig und etwas anderes, als eine Datei zu exportieren. Eine Versionsnotiz ist öffentlich wie die Szene, zu der sie gehört.',
 
@@ -204,7 +265,7 @@ const terms = {
   'terms.elsewhere.p2':
     'Kopfhörer-Presets: Beim Öffnen sieht FluidEQ auf GitHub nach neuen Kopfhörer-Presets, und der Tab „Faltung“ lädt AutoEq-Dateien von GitHub herunter, wenn Sie ihn öffnen oder einen Kopfhörer auswählen.',
   'terms.elsewhere.p10':
-    'Das Video „Erste Schritte mit FluidEQ“ im Benutzerhandbuch: Nichts wird geladen, bevor Sie auf Wiedergabe drücken; dann kommen das Video und seine englischen Untertitel von fluideq.com, der eigenen Website von FluidEQ. Die Anfrage enthält kein Cookie und nichts über Sie oder Ihr Konto, und die Website speichert keinen Eintrag darüber. Lässt es sich nicht abspielen, zeigt „Auf fluideq.com öffnen“ es in Ihrem Browser. Die kurzen Filme auf den Folien von „Neu in FluidEQ“ kommen auf dieselbe Weise von fluideq.com und starten von selbst, wenn eine Folie geöffnet wird: kein Cookie, nichts über Sie oder Ihr Konto, und nichts wird gespeichert. Ohne Verbindung zeigt eine Folie stattdessen ihre Zeichnung.',
+    'Filme in Benutzerhandbuch und Neuerungen: Erst wenn Sie Wiedergabe oder Ansehen drücken, wird etwas geladen. Dann kommen Film und Zeit- oder Untertitelspur von fluideq.com, der eigenen Website von FluidEQ. Die Anfragen enthalten weder Cookies noch Angaben zu Ihnen oder Ihrem Konto und werden dort nicht aufgezeichnet. Kann der Rundgang nicht laden, springt das ältere Tutorial ein. Scheitern beide, fragt Erneut versuchen erneut an; der geschriebene Leitfaden und die Zeichnungen bleiben offline verfügbar.',
   'terms.elsewhere.p3':
     'Modelle, die Sie nutzen: Der „Karaoke-Editor“ lädt seine Sprach-, Gesangs- und Melodiemodelle von Hugging Face herunter, die Rauschentfernung für Stimmen ihr Modell von GitHub. Ihr Audio wird auf Ihrem Computer verarbeitet.',
   'terms.elsewhere.p9':
@@ -218,15 +279,15 @@ const terms = {
   'terms.elsewhere.p7':
     'Beleuchtung und Desktophintergründe: Die Beleuchtung kommuniziert nur mit Razer Chroma und Windows auf diesem Computer, und Desktophintergründe gehen nie online.',
   'terms.elsewhere.p8':
-    'Ihr Browser: Die Zahlung für Credits bei Stripe und für die frühere Mitgliedschaft bei Buy Me a Coffee, Ihre Mitgliedschaftsseite, die Support-Links und die GitHub-Anmeldung des Forums öffnen sich dort, unter den Bedingungen dieser Seiten.',
+    'Ihr Browser: Die Zahlung für Credits und für Plus bei Stripe, die Seite von Stripe zum Verwalten Ihres Plus und die Seite, zu der sie zurückführt, die Support-Links, die GitHub-Anmeldung des Forums und eine Suche nach Liedtexten oder Untertiteln, die LRCLIB, Genius, Musixmatch oder eine Untertitelseite nur mit Interpret und Titel des Songs oder dem Titel des Videos öffnet, öffnen sich dort, unter den Bedingungen dieser Seiten.',
   'terms.elsewhere.p8Payouts':
-    'Ihr Browser: Die Zahlung für Credits bei Stripe und für die frühere Mitgliedschaft bei Buy Me a Coffee, die Anmeldung und das Dashboard von Stripe für Auszahlungen an Ersteller, Ihre Mitgliedschaftsseite, die Support-Links und die GitHub-Anmeldung des Forums öffnen sich dort, unter den Bedingungen dieser Seiten.',
+    'Ihr Browser: Die Zahlung für Credits und für Plus bei Stripe, die Seite von Stripe zum Verwalten Ihres Plus und die Seite, zu der sie zurückführt, die Anmeldung und das Dashboard von Stripe für Auszahlungen an Ersteller, die Support-Links, die GitHub-Anmeldung des Forums und eine Suche nach Liedtexten oder Untertiteln, die LRCLIB, Genius, Musixmatch oder eine Untertitelseite nur mit Interpret und Titel des Songs oder dem Titel des Videos öffnet, öffnen sich dort, unter den Bedingungen dieser Seiten.',
 
   'terms.changes.title': 'Änderungen, und das Kleingedruckte',
   'terms.changes.p1':
     'Ändern sich diese Bedingungen, erscheint die neue Version hier mit ihrem Datum, und die App sagt es Ihnen, bevor sie für Sie gilt.',
   'terms.changes.p2':
-    'FluidEQ, die Mitgliedschaft und Credits werden so bereitgestellt, wie sie sind, ohne Gewährleistung, soweit das Gesetz es erlaubt. Der Macher haftet höchstens bis zu dem Betrag, den Sie in den letzten zwölf Monaten für die Mitgliedschaft und für Credits bezahlt haben. Nichts hiervon nimmt Ihnen die Rechte, die Ihnen das Gesetz als Verbraucher gibt.',
+    'FluidEQ, Plus und Credits werden so bereitgestellt, wie sie sind, ohne Gewährleistung, soweit das Gesetz es erlaubt. Der Macher haftet höchstens bis zu dem Betrag, den Sie in den letzten zwölf Monaten für Plus und für Credits bezahlt haben. Nichts hiervon nimmt Ihnen die Rechte, die Ihnen das Gesetz als Verbraucher gibt.',
 
   'terms.contact.title': 'Kontakt',
   'terms.contact.p1':
@@ -235,22 +296,22 @@ const terms = {
   'terms.back': 'Zurück',
   'terms.short.credits.title': 'Eine Szene gehört Ihnen für immer',
   'terms.short.credits.body':
-    'Ein Credit pro Szene, aus Paketen, die Sie einmal bei Stripe bezahlen. Nichts verlängert sich, und FluidEQ sieht Ihre Karte nie.',
+    'Ein Credit pro Szene, aus Paketen, die Sie einmal bei Stripe bezahlen. Oder holen Sie Plus, um jede Szene abzuspielen, solange es läuft; es verlängert sich, bis Sie kündigen. FluidEQ sieht Ihre Karte nie.',
   'terms.credits.title': 'Credits und Ihre Szenen',
   'terms.credits.p1':
-    'Ein Credit bringt Ihnen eine Szene aus „Visualizer“ — eine von FluidEQ oder eine, die ein Mitglied veröffentlicht hat —, und die Szene gehört Ihnen dann für immer: im Diagramm, auf Ihrem Desktop und an Ihren Lichtern, auf jedem Computer, an dem Sie sich anmelden, mit jeder neuen Version, die ihr Ersteller veröffentlicht. Bevor Sie sie holen, läuft jede Szene auf ihrer Seite {tasteSeconds} Sekunden lang. FluidEQ fragt nach, bevor es einen Credit ausgibt, und ein ausgegebener Credit lässt sich nicht zurücknehmen.',
+    'Ein Credit bringt Ihnen eine Szene aus „Szenen“ — eine von FluidEQ oder eine, die ein Mitglied veröffentlicht hat —, und die Szene gehört Ihnen dann für immer: im Diagramm, auf Ihrem Desktop und an Ihren Lichtern, auf jedem Computer, an dem Sie sich anmelden, mit jeder neuen Version, die ihr Ersteller veröffentlicht. Bevor Sie sie holen, läuft jede Szene auf ihrer Seite {tasteSeconds} Sekunden lang. FluidEQ fragt nach, bevor es einen Credit ausgibt, und ein ausgegebener Credit lässt sich nicht zurücknehmen.',
   'terms.credits.p2':
-    'Credits gibt es in Paketen, einmal bei Stripe bezahlt, unter dessen eigenen Bedingungen. FluidEQ sieht weder Ihre Karte noch Ihre Bankdaten, und nichts verlängert sich. Ein bestätigtes Konto erhält einmalig {starterCredits} Credits gratis. Credits haben keinen Geldwert, können weder verkauft noch auf ein anderes Konto übertragen werden und dienen dem Holen von Szenen und nichts anderem.',
+    'Credits gibt es in Paketen, einmal bei Stripe bezahlt, unter dessen eigenen Bedingungen. FluidEQ sieht weder Ihre Karte noch Ihre Bankdaten, und ein Paket verlängert sich nie. Ein bestätigtes Konto erhält einmalig {starterCredits} Credit gratis. Credits haben keinen Geldwert, können weder verkauft noch auf ein anderes Konto übertragen werden und dienen dem Holen von Szenen und nichts anderem.',
   'terms.credits.p3':
     'Wird die Zahlung für ein Paket vollständig erstattet oder angefochten, werden die Credits dieses Pakets zurückgenommen, auch bereits ausgegebene: Ihr Guthaben kann unter null fallen, und bis ein neues Paket es ausgleicht, lässt sich keine Szene holen. Szenen, die Sie bereits haben, bleiben Ihre.',
   'terms.credits.p4':
-    'Szenen, die Sie erstellen, nutzen Sie kostenlos, sobald sie veröffentlicht sind: Wenn der Macher von FluidEQ eine freigibt und sie unter „Visualizer“ steht, läuft sie für Sie überall. Bis dahin ist sie ein Entwurf und läuft nur auf der Bühne des Studios, als Entwurf markiert. Eine Szene, die ein anderes Mitglied erstellt, ist für Sie nie kostenlos; Sie holen sie wie jede andere mit einem Credit.',
+    'Szenen, die Sie erstellen, nutzen Sie kostenlos, sobald sie veröffentlicht sind: Wenn der Macher von FluidEQ eine freigibt und sie unter „Szenen“ steht, läuft sie für Sie überall. Bis dahin ist sie ein Entwurf und läuft nur auf der Bühne des Studios, als Entwurf markiert. Eine Szene, die ein anderes Mitglied erstellt, ist für Sie nie kostenlos; Sie holen sie wie jede andere mit einem Credit oder spielen sie mit Plus ab.',
   'terms.credits.p5':
     'Der Macher von FluidEQ kann einige von FluidEQs eigenen Szenen für alle Konten kostenlos machen und wieder kostenpflichtig. Solange eine Szene kostenlos ist, läuft sie für alle Angemeldeten; ist sie wieder kostenpflichtig, bleibt sie nur Ihre, wenn Sie sie mit einem Credit geholt haben.',
   'terms.credits.p6':
-    'Eine Szene, die ihr Ersteller zurückzieht, kann niemand mehr neu holen; wenn Sie sie schon hatten, läuft sie für Sie weiter. Eine Szene, die wegen eines Verstoßes gegen diese Bedingungen entfernt wird, öffnet sich nirgends mehr, wie es die Regeln für Veröffentlichungen sagen.',
+    'Eine Szene, die ihr Ersteller zurückzieht, kann niemand mehr neu holen; wenn Sie sie schon hatten, bleibt sie Ihre, als zurückgezogen gekennzeichnet, auf jedem Computer, an dem Sie sich anmelden. Eine Szene, die der Ersteller von FluidEQ wegen eines Verstoßes gegen diese Bedingungen entfernt oder löscht, oder deren Ersteller sein Konto löschen lässt, läuft für niemanden mehr, und alle, die sie mit einem Credit geholt haben, erhalten diesen Credit zurück, als dieselbe Art Credit, die er war. Die App sagt es einmal, an dem Tag, an dem es geschieht, und nie vorher.',
   'terms.sent.store.what':
-    'Ihr Anmelde-Token, um Ihre Credits zu lesen, die Szenen, die Ihnen gehören, welche Ihrer eigenen Szenen veröffentlicht sind und welche Szenen von FluidEQ kostenlos sind',
+    'Ihr Anmelde-Token, um Ihre Credits zu lesen, die Szenen, die Ihnen gehören, welche Ihrer eigenen Szenen veröffentlicht sind, welche Szenen von FluidEQ kostenlos sind, die Preise von Plus und den Stand Ihres Plus',
   'terms.sent.store.when':
     'Beim Start der App, wenn Sie sich anmelden, wenn Sie an den Computer zurückkehren (höchstens alle paar Stunden, und jedes Mal, solange eine von Ihnen begonnene Zahlung noch nicht eingegangen ist) und wenn Sie Ihre Credits öffnen oder eine Szene holen',
   'terms.sent.store.who':
@@ -266,13 +327,13 @@ const terms = {
   'terms.sent.sceneGet.when':
     'Wenn Sie bestätigen, eine Szene zu holen, und wenn Sie die Start-Credits nehmen',
   'terms.sent.sceneGet.who':
-    'Mit Ihrem Konto gespeichert, damit die Szene Ihre bleibt. Wurde sie mit einem bezahlten Credit geholt, verdient der Ersteller einer Mitgliederszene daran einen halben Credit und erfährt nie, wer sie geholt hat.',
+    'Mit Ihrem Konto gespeichert, damit die Szene Ihre bleibt. Wurde sie mit einem bezahlten Credit geholt, verdient der Ersteller einer Mitgliederszene daran einen halben Credit und erfährt nie, wer sie geholt hat. Bis der Marktplatz öffnet, bringt jede Szene ihrem Macher höchstens 3 Credits ein.',
   'terms.sent.sceneGet.whoPayouts':
-    'Mit Ihrem Konto gespeichert, damit die Szene Ihre bleibt. Wurde sie mit einem bezahlten Credit geholt, verdient der Ersteller einer Mitgliederszene daran — Geld, sobald Stripe ihn bezahlen kann, bis dahin einen halben Credit — und erfährt nie, wer sie geholt hat.',
+    'Mit Ihrem Konto gespeichert, damit die Szene Ihre bleibt. Wurde sie mit einem bezahlten Credit geholt, verdient der Ersteller einer Mitgliederszene daran — Geld, sobald Stripe ihn bezahlen kann, bis dahin einen halben Credit — und erfährt nie, wer sie geholt hat. Bis der Marktplatz öffnet, bringt jede Szene ihrem Macher höchstens 3 Credits ein.',
   'terms.keep.p7':
     'Credits: Jedes bezahlte Paket, jeder ausgegebene Credit und jede Szene, die Ihnen gehört, wird mit Ihrem Konto gespeichert, damit Ihre Szenen auf jedem Computer Ihre bleiben; die IDs von Stripe zu jeder Zahlung werden gespeichert, um ihre Credits gutzuschreiben und nach einer Erstattung zurückzunehmen. Alles wird mit Ihrem Konto gelöscht.',
   'terms.scenes.p11':
-    'Bis eine Ihrer Szenen veröffentlicht ist, läuft sie nur auf der Bühne des Studios, als Entwurf markiert. Sobald sie unter „Visualizer“ steht, läuft sie für Sie überall, kostenlos.',
+    'Bis eine Ihrer Szenen veröffentlicht ist, läuft sie nur auf der Bühne des Studios, als Entwurf markiert. Sobald sie unter „Szenen“ steht, läuft sie für Sie überall, kostenlos.',
   'terms.credits.p7':
     'Credits, die Sie nicht ausgegeben haben, werden erstattet, wenn Sie innerhalb von {refundDays} Tagen nach dem Kauf ihres Pakets darum bitten: Schreiben Sie an {contact}. Nur diese Credits werden zurückgenommen; ein bereits ausgegebener Credit wird nicht erstattet, und die geholten Szenen bleiben Ihre.',
   'terms.payouts.title': 'Für Ihre Szenen bezahlt werden',
@@ -284,8 +345,16 @@ const terms = {
     'Wenn Sie den Kontobereich öffnen, wenn Sie Auszahlungen einrichten, Einrichtung abschließen oder Erneut prüfen drücken und wenn Sie von der Seite von Stripe zurückkommen; Stripe teilt dem Dienst von FluidEQ mit, wenn sich Ihr Konto dort ändert',
   'terms.sent.payouts.who':
     'Nur Sie und der Macher von FluidEQ. Sie sehen, was zurückgehalten, auszahlbereit und ausgezahlt ist, nie, wer gekauft hat; der Macher sieht, was jedem Ersteller zusteht, um es auszuzahlen. Ihre Angaben zu Identität, Bank und Steuern gehen nur an Stripe.',
+  'terms.sent.notices.what':
+    'Ihr Anmeldetoken, um Hinweise zu Ihren Szenen oder Ihrem Konto zu lesen, einen als gesehen zu markieren und, bei einem gesperrten Konto, seine Erstattung zu beantragen',
+  'terms.sent.notices.when':
+    'Wenn die App Ihre Credits liest, wenn Sie einen Hinweis schließen und wenn ein gesperrtes Konto seine Erstattung beantragt',
+  'terms.sent.notices.who':
+    'Nur Sie und der Macher. Ein gesehener Hinweis wird auf keinem Computer erneut angezeigt.',
   'terms.keep.p8':
     'Auszahlungen: Die ID Ihres Stripe-Kontos, Ihr Land, die Version der Bedingungen für Ersteller, die Sie angenommen haben, jeder Verkauf, den Ihre Szenen eingebracht haben, und jede Auszahlung werden gespeichert, um Sie zu bezahlen und über die Zahlungen Rechenschaft abzulegen, und mit Ihrem Konto gelöscht. Wird das Konto eines Käufers gelöscht, bleiben seine Käufe in den Einnahmen des Erstellers, ohne den Käufer. Was Stripe speichert, richtet sich nach den Bedingungen von Stripe.',
+  'terms.keep.p9':
+    'Hinweise: Was die App Ihnen über Ihre Szenen oder Ihr Konto mitzuteilen hat, wird aufbewahrt, bis Sie es gesehen haben, danach 30 Tage, und mit Ihrem Konto gelöscht. Eine Sperre, der Zeitpunkt, zu dem ihre Erstattung beantragt wurde, und jede Veröffentlichungssperre werden mit dem Konto aufbewahrt und mit ihm gelöscht; jede Erstattung, die eine Sperre gezahlt hat, behält die ID der Zahlung bei Stripe und den Betrag, ohne sonst etwas über das Konto, um die Zahlung zu belegen.',
 } as const;
 
 export default terms;

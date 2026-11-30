@@ -17,7 +17,10 @@ import {
   type IScenePackEnvelope,
 } from '../../common/scenePacks';
 import { MAX_MEMBER_SCENE_FILE_BYTES } from '../../common/memberSceneFile';
+import { rowsCarryKind } from '../../common/sceneKind';
 import { readWebpSize } from '../../common/sceneArtwork';
+import galleryPublishedFile from './galleryPublishedFile';
+import { fetchSceneMedia } from './sceneMediaApi';
 
 /**
  * The gallery's server, spoken to with the member's own token, so every rule
@@ -82,8 +85,46 @@ const failureOf = (status: number): TGalleryFailure => {
 };
 
 type TListOutcome =
-  | { ok: true; scenes: IGalleryScene[]; more: boolean }
+  | {
+      ok: true;
+      scenes: IGalleryScene[];
+      more: boolean;
+      /**
+       * The server answered each scene's type (fluideq-premium 0130), so the
+       * gallery's type filter has something to filter.
+       */
+      typed?: true;
+    }
   | { ok: false; reason: TGalleryFailure };
+
+/**
+ * Servers that have answered they have no scene types (fluideq-premium
+ * 0130), by address, for the life of the process: asked once, then never
+ * again with a parameter they refuse.
+ */
+const serversWithoutKinds = new Set<string>();
+
+/**
+ * Whether a refusal is PostgREST finding no `gallery_scenes` that takes the
+ * arguments sent (PGRST202), which is what a server from before the type
+ * answers to `p_kind`.
+ */
+const refusesArguments = async (response: Response): Promise<boolean> => {
+  if (response.status !== 404) {
+    return false;
+  }
+  try {
+    const body: unknown = await response.json();
+    return (
+      typeof body === 'object' &&
+      body !== null &&
+      'code' in body &&
+      body.code === 'PGRST202'
+    );
+  } catch {
+    return false;
+  }
+};
 
 /** One ask, and whether a failure was the connection rather than the server. */
 const listOnce = async (
@@ -92,6 +133,13 @@ const listOnce = async (
 ): Promise<
   TListOutcome | { ok: false; reason: TGalleryFailure; dropped: true }
 > => {
+  const server = auth.config.supabaseUrl;
+  const kind = serversWithoutKinds.has(server) ? undefined : query.kind;
+  // A server without types holds FluidEQ's scenes alone: every one of them
+  // answers "made for FluidEQ", and none answers "wallpaper".
+  if (kind === undefined && query.kind === 'wallpaper') {
+    return { ok: true, scenes: [], more: false };
+  }
   let response: Response;
   try {
     response = await rpc(auth, 'gallery_scenes', {
@@ -99,11 +147,22 @@ const listOnce = async (
       p_author: query.authorId ?? null,
       p_query: query.query ?? null,
       p_sort: query.sort,
+      // Only when asked: a server from before the week's views
+      // refuses a parameter it does not have, and the window asks for this
+      // only once the rows have shown the server knows it.
+      ...(query.notMine ? { p_not_mine: true } : {}),
+      ...(kind ? { p_kind: kind } : {}),
       p_limit: GALLERY_PAGE_SIZE,
       p_offset: Math.max(0, Math.floor(query.offset ?? 0)),
     });
   } catch {
     return { ok: false, reason: 'offline', dropped: true };
+  }
+  if (!response.ok && kind && (await refusesArguments(response.clone()))) {
+    // FluidEQ 2.6 can reach a server before 0130 is deployed there; the
+    // gallery is then asked as it always was, and stays whole.
+    serversWithoutKinds.add(server);
+    return listOnce(auth, query);
   }
   if (!response.ok) {
     return { ok: false, reason: failureOf(response.status) };
@@ -128,6 +187,7 @@ const listOnce = async (
     // Counted before parsing: a full page with a row dropped still has
     // another page behind it.
     more: rows.length >= GALLERY_PAGE_SIZE,
+    ...(rowsCarryKind(rows) ? { typed: true } : {}),
   };
 };
 
@@ -298,7 +358,24 @@ export const download = async (
   path: string,
   maxBytes: number,
   version?: string,
+  /** Stops the download: it then answers nothing, as any failure does. */
+  signal?: AbortSignal,
 ): Promise<Uint8Array | undefined> => {
+  // From R2 first (`sceneMediaApi.ts`). The name is the one this path reads,
+  // so its read rules are the same; a refusal or a paused allowance answers
+  // nothing, as a refused read here always did, and never falls back.
+  const fromMedia = await fetchSceneMedia(
+    auth,
+    { object: path },
+    maxBytes,
+    signal,
+  );
+  if (fromMedia.kind === 'bytes') {
+    return fromMedia.bytes;
+  }
+  if (fromMedia.kind !== 'fallback') {
+    return undefined;
+  }
   try {
     const url = new URL(objectUrl(auth.config, path));
     if (version !== undefined) {
@@ -307,6 +384,7 @@ export const download = async (
     const response = await (auth.fetchImpl ?? fetch)(url.toString(), {
       headers: headers(auth),
       cache: 'no-store',
+      ...(signal ? { signal } : {}),
     });
     if (!response.ok) {
       return undefined;
@@ -341,20 +419,36 @@ export const isCardPicture = (bytes: Uint8Array) => {
   );
 };
 
-/** The picture a scene was published with, as bytes that are a WebP. */
-export const fetchPicture = async (
+/** Where a scene's published picture is: a file its publication staged, or
+ * the old fixed path (`galleryPublishedFile`). */
+export const publishedPictureFile = (
   auth: IAuthorised,
   authorId: string,
   sceneId: string,
+): Promise<string | undefined> =>
+  galleryPublishedFile(authorId, sceneId, 'picture.webp', (body) =>
+    rpc(auth, 'published_scene_file', body),
+  );
+
+/**
+ * Whether the file's name alone says which picture it holds. A staged file
+ * (`<scene>/preview/<upload>.<format>.<payload digest>.picture.webp`, whose
+ * shape `galleryPublishedFile` already checked) is written once and never
+ * over: the upload service writes it without replacing and refuses other
+ * bytes under that name. The old fixed path is rewritten in place whenever
+ * the scene is republished, so its name says nothing.
+ */
+export const isLastingPictureFile = (file: string) =>
+  file.includes('/preview/');
+
+/** The picture in `file`, as bytes that are a WebP. */
+export const downloadPicture = async (
+  auth: IAuthorised,
+  file: string,
   /** The copy the gallery row names (`download`). */
   version?: string,
 ): Promise<Uint8Array | undefined> => {
-  const bytes = await download(
-    auth,
-    publishedPath(authorId, sceneId, 'picture.webp'),
-    MAX_PICTURE_BYTES,
-    version,
-  );
+  const bytes = await download(auth, file, MAX_PICTURE_BYTES, version);
   return bytes && isCardPicture(bytes) ? bytes : undefined;
 };
 
@@ -366,9 +460,18 @@ export const fetchEnvelope = async (
   /** The version the gallery row names (`download`). */
   version?: number,
 ): Promise<IScenePackEnvelope | undefined> => {
+  const file = await galleryPublishedFile(
+    authorId,
+    sceneId,
+    'scene.json',
+    (body) => rpc(auth, 'published_scene_file', body),
+  );
+  if (!file) {
+    return undefined;
+  }
   const bytes = await download(
     auth,
-    publishedPath(authorId, sceneId, 'scene.json'),
+    file,
     MAX_MEMBER_SCENE_FILE_BYTES,
     version === undefined ? undefined : String(version),
   );

@@ -8,6 +8,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { normalizeScenePerformance } from '../../../common/scenePerformance';
 import type { IWallpaperDisplay } from '../../../common/wallpaper';
 import {
   createArrangementStore,
@@ -40,6 +41,8 @@ const saved = (
 ): ISavedScreen => ({
   displayId,
   choice: { lookId, wave: { height: 1, position: 0 }, motion: 'music' },
+  claimedAt: 0,
+  chosenIn: 'fluideq',
   monitor: savedMonitorOf(monitor),
 });
 
@@ -70,12 +73,17 @@ describe('reading back what each monitor was set to show', () => {
       // A file from before the choice existed means what a fresh install means.
       performance: {
         frameRate: 'display',
-        resolution: 'auto',
-        autoFloor: 0.35,
-        upscaler: 'fsr',
-        smoothing: 'best',
+        quality: 'auto',
+      },
+      cameraControl: {
+        key: 'ctrl' as const,
+        move: 'drag' as const,
+        follow: false,
+        orbit: 'off' as const,
       },
       tuning: {},
+      // A file from before the dates were kept: each choice of unknown age.
+      cleared: [],
       screens: [
         {
           displayId: 782843922,
@@ -84,6 +92,8 @@ describe('reading back what each monitor was set to show', () => {
             wave: { height: 0.4, position: 0.65 },
             motion: 'calm',
           },
+          claimedAt: 0,
+          chosenIn: 'fluideq',
           monitor: {
             label: 'Odyssey G5',
             x: 2560,
@@ -94,6 +104,28 @@ describe('reading back what each monitor was set to show', () => {
         },
       ],
     });
+  });
+
+  // The window's way of moving a camera is kept beside the backgrounds; one
+  // that is not a choice this app writes - a key it refuses - is the default.
+  it('keeps the way a camera is moved, and reads an unknown one as Ctrl and a drag', () => {
+    expect(
+      parseArrangement({
+        ...file,
+        cameraControl: {
+          key: 'code:KeyQ',
+          move: 'move',
+          follow: false,
+          orbit: 'slow',
+        },
+      })?.cameraControl,
+    ).toEqual({ key: 'code:KeyQ', move: 'move', follow: false, orbit: 'slow' });
+    expect(
+      parseArrangement({
+        ...file,
+        cameraControl: { key: 'code:F11', move: 'move' },
+      })?.cameraControl,
+    ).toEqual({ key: 'ctrl', move: 'move', follow: false, orbit: 'off' });
   });
 
   // Backgrounds set before waves and motions were kept were drawn with the
@@ -127,6 +159,53 @@ describe('reading back what each monitor was set to show', () => {
     expect(switchedOff?.screens[0].choice).not.toHaveProperty('followsGraph');
     expect(parseArrangement(file)?.screens[0].choice).not.toHaveProperty(
       'followsGraph',
+    );
+  });
+
+  // A monitor's own time of day, kept beside its following; a file from
+  // before it has none, and its scene plays at its author's hour.
+  it('keeps a monitor’s own time of day, and drops one it cannot read', () => {
+    const [screen] = file.screens;
+    const own = parseArrangement({
+      ...file,
+      screens: [{ ...screen, daylight: { source: 'clock', daylight: 30 } }],
+    });
+    expect(own?.screens[0].choice.daylight).toEqual({
+      source: 'clock',
+      daylight: 30,
+    });
+    // Not a reason to forget the monitor: only the choice goes.
+    const unknown = parseArrangement({
+      ...file,
+      screens: [{ ...screen, daylight: { source: 'moon', daylight: 30 } }],
+    });
+    expect(unknown?.screens).toHaveLength(1);
+    expect(unknown?.screens[0].choice).not.toHaveProperty('daylight');
+    expect(parseArrangement(file)?.screens[0].choice).not.toHaveProperty(
+      'daylight',
+    );
+  });
+
+  // Only "off" is ever written; a file from before the switch, or anything
+  // else in its place, is a scene that answers the mouse — never a reason to
+  // forget the monitor.
+  it('keeps a monitor whose scene does not answer the mouse, and no other word', () => {
+    const [screen] = file.screens;
+    const off = parseArrangement({
+      ...file,
+      screens: [{ ...screen, interactive: false }],
+    });
+    expect(off?.screens[0].choice.interactive).toBe(false);
+    ['yes', true, 1].forEach((interactive) => {
+      const read = parseArrangement({
+        ...file,
+        screens: [{ ...screen, interactive }],
+      });
+      expect(read?.screens).toHaveLength(1);
+      expect(read?.screens[0].choice).not.toHaveProperty('interactive');
+    });
+    expect(parseArrangement(file)?.screens[0].choice).not.toHaveProperty(
+      'interactive',
     );
   });
 
@@ -172,13 +251,17 @@ describe('the file on disk', () => {
       pauseOnBattery: true,
       performance: {
         frameRate: 'display',
-        resolution: 'auto',
-        autoFloor: 0.35,
-        upscaler: 'fsr',
-        smoothing: 'best',
+        quality: 'auto',
+      },
+      cameraControl: {
+        key: 'ctrl' as const,
+        move: 'drag' as const,
+        follow: false,
+        orbit: 'off' as const,
       },
       tuning: {},
       screens: [],
+      cleared: [],
     });
     expect(warn).not.toHaveBeenCalled();
   });
@@ -190,10 +273,13 @@ describe('the file on disk', () => {
       pauseOnBattery: false,
       performance: {
         frameRate: 'sixty' as const,
-        resolution: 'native' as const,
-        autoFloor: 0.67 as const,
-        upscaler: 'simple' as const,
-        smoothing: 'best' as const,
+        quality: 'full' as const,
+      },
+      cameraControl: {
+        key: 'ctrl' as const,
+        move: 'drag' as const,
+        follow: false,
+        orbit: 'off' as const,
       },
       tuning: {
         'premium:aurora': {
@@ -202,6 +288,7 @@ describe('the file on disk', () => {
           wave: { height: 0.35, position: 0.6 },
         },
       },
+      cleared: [],
       screens: [
         {
           ...saved(right.id, right),
@@ -223,6 +310,8 @@ describe('the file on disk', () => {
       lookId: 'premium:aurora',
       wave: { height: 0.35, position: 0.6 },
       motion: 'calm',
+      claimedAt: 0,
+      chosenIn: 'fluideq',
       monitor: {
         label: 'Odyssey G5',
         x: 2560,
@@ -230,6 +319,39 @@ describe('the file on disk', () => {
         width: 2560,
         height: 1440,
       },
+    });
+  });
+
+  it('gives back a monitor’s own time of day as it was written', () => {
+    const store = createArrangementStore(folder, { warn });
+    const right = display(782843922, 2560, 'Odyssey G5');
+    const written = {
+      pauseOnBattery: true,
+      performance: normalizeScenePerformance(undefined),
+      cameraControl: {
+        key: 'ctrl' as const,
+        move: 'drag' as const,
+        follow: false,
+        orbit: 'off' as const,
+      },
+      tuning: {},
+      cleared: [],
+      screens: [
+        {
+          ...saved(right.id, right),
+          choice: {
+            lookId: 'premium:aurora',
+            wave: { height: 1, position: 0 },
+            motion: 'music' as const,
+            daylight: { source: 'brightness' as const, daylight: 45 },
+          },
+        },
+      ],
+    };
+    store.write(written);
+    expect(store.read().screens[0].choice.daylight).toEqual({
+      source: 'brightness',
+      daylight: 45,
     });
   });
 

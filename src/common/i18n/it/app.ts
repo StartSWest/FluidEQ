@@ -29,6 +29,19 @@ const app: Partial<Dictionary> = {
   'recovery.quit': 'Esci',
   'recovery.copy': 'Copia dettagli',
   'recovery.history': 'Errori precedenti',
+  'startFailure.title': 'FluidEQ non è riuscito ad avviarsi',
+  'startFailure.lead':
+    'Si è chiuso più volte di seguito durante l’avvio, quindi ha smesso di riprovare. Inviare il rapporto aiuta a risolvere: contiene il registro dal tuo ultimo rapporto, senza dati personali.',
+  'startFailure.cause': 'Cosa è andato storto',
+  'startFailure.unknown': 'Nessun errore registrato.',
+  'startFailure.send': 'Invia rapporto',
+  'startFailure.sent':
+    'Il rapporto è negli appunti e la pagina per inviarlo è aperta. Grazie.',
+  'startFailure.sendFailed':
+    'Impossibile preparare il rapporto. Apri la cartella del registro e allega il registro.',
+  'startFailure.logs': 'Apri cartella del registro',
+  'startFailure.retry': 'Riprova',
+  'startFailure.quit': 'Esci',
   'app.tagline': 'Il tuo suono. Su ogni dispositivo. Automaticamente.',
   'app.knob.type': 'Fai clic per digitare un valore',
   'app.actions': 'Azioni di FluidEQ',
@@ -39,6 +52,27 @@ const app: Partial<Dictionary> = {
   'app.menu.importEq': 'Importa impostazioni EQ…',
   'app.menu.importConvolution': 'Importa risposta all’impulso…',
   'app.menu.restartAudio': 'Riavvia l’audio di Windows',
+  'app.menu.engineKey': 'Tasto acceso/spento…',
+  'engineKey.title': 'Tasto acceso/spento',
+  'engineKey.body':
+    'Premi i tasti che spengono e riaccendono il motore di FluidEQ da qualsiasi programma, anche da un gioco.',
+  'engineKey.field': 'Tasto',
+  'engineKey.waiting': 'Premi i tasti',
+  'engineKey.none': 'Nessun tasto',
+  'engineKey.use': 'Usa {key}',
+  'engineKey.useKey': 'Usa questo tasto',
+  'engineKey.problem.invalid':
+    'Usa una lettera, un numero o da F1 a F24, con Ctrl, Alt o Shift.',
+  'engineKey.problem.modifier':
+    'Aggiungi Ctrl o Alt, così il tasto non intralcia altri programmi.',
+  'engineKey.problem.altgr':
+    'Ctrl + Alt con una lettera scrive caratteri come € su molte tastiere. Prova Ctrl + Shift.',
+  'engineKey.problem.taken':
+    'Un altro programma usa già {key}. Provane un altro.',
+  'engineKey.toast.off': 'FluidEQ spento',
+  'engineKey.toast.offDetail': 'Non viene elaborato nulla',
+  'engineKey.toast.on': 'FluidEQ acceso',
+  'engineKey.toast.onDetail': 'Il tuo suono, come l’avevi lasciato',
   'engine.apo.reconfigure': 'Riconfigura Equalizer APO',
   'engine.apo.settings': 'Impostazioni di Equalizer APO',
   'app.menu.support': 'Sostieni il progetto',
@@ -49,7 +83,7 @@ const app: Partial<Dictionary> = {
   'app.menu.resetSettings': 'Ripristina tutte le impostazioni…',
   'settingsReset.title': 'Ripristinare tutte le impostazioni?',
   'settingsReset.body':
-    'Il grafico e i visualizzatori, Colori della finestra, il lettore, la Libreria, il punto in cui era rimasta ogni pagina, le Animazioni, Avvia con Windows, lo sfondo del desktop e l’Illuminazione dinamica tornano come in una nuova installazione di FluidEQ.',
+    'Il grafico e le sue scene, Colori della finestra, il lettore, la Libreria, il punto in cui era rimasta ogni pagina, le Animazioni, Avvia con Windows, lo sfondo del desktop e l’Illuminazione dinamica tornano come in una nuova installazione di FluidEQ.',
   'settingsReset.kept':
     'Il tuo EQ, i tuoi preset, le curve e il DSP restano come sono, così come le tue uscite, il motore audio, la lingua e tutto ciò che hai salvato.',
   'settingsReset.action': 'Ripristina impostazioni',
@@ -71,7 +105,7 @@ const app: Partial<Dictionary> = {
     '{place}: {name}, {ms} ms per fotogramma a {fps} fps, disegnato a {drawn} per {shown}',
   'app.processes.sceneRate':
     '{place}: {name} a {fps} fps, disegnato a {drawn} per {shown}',
-  'app.processes.place.graph': 'Visualizzatore del grafico',
+  'app.processes.place.graph': 'Scena del grafico',
   'app.processes.place.studio': 'Palco dello Studio',
   'app.processes.name.window': 'Interfaccia',
   'app.processes.what.window':
@@ -85,21 +119,21 @@ const app: Partial<Dictionary> = {
   'app.processes.name.graphics': 'Grafica',
   'app.processes.what.graphics':
     'Disegna tutto ciò che è sullo schermo sulla scheda grafica: lo spettro, la curva, ogni animazione e le scene. Lavora ogni volta che qualcosa si muove; qui non gira alcun modello.',
-  'app.processes.name.desktop': 'Visualizzatore del desktop',
+  'app.processes.name.desktop': 'Scena del desktop',
   'app.processes.what.desktop':
     'Una scena disegnata come sfondo del desktop di un monitor, separata da questa finestra: una per ogni monitor che ne mostra una. Va in pausa mentre le finestre coprono quel monitor o il PC è bloccato.',
-  'app.processes.name.desktopScenes': 'Visualizzatori del desktop',
+  'app.processes.name.desktopScenes': 'Sfondi del desktop',
   'app.processes.what.desktopScenes':
     'Disegna le scene sugli sfondi del desktop dei tuoi monitor, tutte in un programma separato da questa finestra, e ascolta ciò che riproduce questo PC per loro, così si muovono anche a finestra chiusa. Un monitor riposa finché lo coprono altre finestre, e a schermi spenti non si disegna nulla.',
-  'app.processes.name.desktopHost': 'Assistente del visualizzatore del desktop',
+  'app.processes.name.desktopHost': 'Assistente della scena del desktop',
   'app.processes.what.desktopHost':
-    'Mette il visualizzatore del desktop di quel monitor dietro le icone e lo avvisa quando le finestre coprono lo schermo. Uno per ogni monitor che ne mostra uno.',
+    'Mette la scena del desktop di quel monitor dietro le icone e la avvisa quando le finestre coprono lo schermo. Uno per ogni monitor che ne mostra una.',
   'app.processes.name.listening': 'Ascolto dal vivo',
   'app.processes.what.listening':
-    "Ascolta ciò che suona su questo PC, dopo l'equalizzatore, per il grafico, gli indicatori e i visualizzatori. È attivo solo mentre uno di questi è sullo schermo.",
+    "Ascolta ciò che suona su questo PC, dopo l'equalizzatore, per il grafico, gli indicatori e le scene. È attivo solo mentre uno di questi è sullo schermo.",
   'app.processes.name.shareCapture': 'Acquisizione audio',
   'app.processes.what.shareCapture':
-    "Acquisisce ciò che suona su questo PC, prima dell'equalizzatore, per la scheda Condividi audio, una seconda uscita ed EQ intelligente. È attivo solo mentre uno di questi è in uso.",
+    "Acquisisce ciò che suona su questo PC, prima dell'equalizzatore, per la scheda Condividi audio, una seconda uscita e la Correzione intelligente. È attivo solo mentre uno di questi è in uso.",
   'app.processes.name.sharePlayback': 'Riproduzione dell’audio condiviso',
   'app.processes.what.sharePlayback':
     'Riproduce il suono che un altro FluidEQ condivide con questo PC e avvia le acquisizioni audio, così ciò che questo PC invia non riporta mai indietro quel suono. È attivo solo mentre uno di questi è in uso.',
@@ -267,20 +301,28 @@ const app: Partial<Dictionary> = {
   'tabs.aria': 'Area di lavoro del suono',
   'tabs.eq': 'EQ',
   'tabs.eqMain': 'Bande',
-  'tabs.presets': 'Preset EQ',
+  'tabs.presets': 'Correzioni cuffie',
   'tabs.convolution': 'Convoluzione',
-  'tabs.games': 'Preset di gioco',
   'tabs.config': 'Config',
   'tabs.media': 'Media online',
   'tabs.mediaShort': 'Media',
   'tabs.karaoke': 'Karaoke',
-  'tabs.plus': 'Visualizzatori',
+  'tabs.plus': 'Scene',
   'tabs.scrollBack': 'Scorri le schede indietro',
   'tabs.scrollForward': 'Scorri le schede avanti',
   'notice.apoReconfigured':
     'Equalizer APO è stato installato o riconfigurato. Se manca l’audio, riavvia il servizio audio di Windows invece del PC.',
   'notice.restartNow': 'Riavvia l’audio adesso',
   'notice.importComplete': 'Importazione completata',
+  'notice.profileRecovered.title': 'Un’uscita aveva perso il suo profilo',
+  'notice.profileRecovered.titleMany':
+    'Alcune uscite avevano perso il loro profilo',
+  'notice.profileRecovered.copied':
+    'Mancava «{missing}», quindi è stata ripristinata una copia da un’altra uscita.',
+  'notice.profileRecovered.own':
+    'Mancava «{missing}», quindi ora suona con «{now}».',
+  'notice.profileRecovered.new':
+    'Mancava «{missing}», quindi ora riparte da un nuovo profilo vuoto: «{now}».',
   'notice.apoReconfiguredTitle': 'Equalizer APO è cambiato',
   'notice.captureFailed': 'L’uscita in tempo reale non è partita',
   'notice.captureFailedBody':
@@ -415,19 +457,13 @@ const app: Partial<Dictionary> = {
   'startup.failed': 'Windows non ha permesso la modifica',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
-  'settings.group.picture': 'L’immagine',
-  'settings.group.visualizer': 'Il visualizzatore',
+  'settings.group.picture': 'Grafico',
+  'settings.group.visualizer': 'La scena',
   'settings.group.drawing': 'Come viene disegnato',
   'settings.group.thisView': 'Questa vista',
   'settings.group.studioOnly': 'Solo qui nello Studio',
 
   // Game profiles: the page, its list and what it says.
-  'games.add': 'Aggiungi un gioco',
-  'games.addHint':
-    'Scegli un gioco dai tuoi launcher, o un programma aperto adesso.',
-  'games.choose': 'Scegli un programma…',
-  'games.group.installed': 'Installati',
-  'games.group.running': 'Aperti ora',
   'games.source.steam': 'Steam',
   'games.source.epic': 'Epic Games',
   'games.source.ea': 'EA',
@@ -437,27 +473,8 @@ const app: Partial<Dictionary> = {
   'games.source.xbox': 'Xbox',
   'games.source.running': 'Aperto ora',
   'games.source.file': 'Scelto da te',
-  'games.front.playing': '{name} è in primo piano, e il suo suono è attivo.',
-  'games.front.sounding': '{name} è in esecuzione, e il suo suono è attivo.',
-  'games.front.off':
-    'I preset dei giochi sono disattivati. I tuoi giochi tengono il tuo suono.',
-  'games.switch.hint':
-    'Disattivato: nessun gioco cambia il tuo suono e FluidEQ smette di guardare quale programma è in primo piano. La tua lista resta com’è.',
-  'games.toast.loaded': '{preset} caricato',
   'games.toast.forGame': 'per {game}',
-  'games.toast.restored': 'Di nuovo {preset}',
-  'games.toast.restoredNone': 'Effetti di nuovo spenti',
   'games.toast.afterGame': 'dopo {game}',
-  'games.empty.title': 'Ancora nessun gioco',
-  'games.empty.more':
-    'Aggiungi un gioco, dagli un suono, e FluidEQ passa a quello appena il gioco è in primo piano — e torna indietro quando chiudi il gioco.',
-  'games.preset.none': 'Lascia com’è',
-  'games.preset.noneHint':
-    'Non cambia nulla quando questo gioco è in primo piano.',
-  'games.row.inFront': 'in primo piano',
-  'games.row.sounding': 'suono attivo',
-  'games.row.sound': 'Suono per {name}',
-  'games.row.remove': 'Rimuovi {name}',
   'error.apoMissing': 'Equalizer APO non è installato.',
   'error.apoMissing.action': 'Installa Equalizer APO e riprova.',
   'error.configMissing':

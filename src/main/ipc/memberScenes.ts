@@ -1,8 +1,8 @@
 import { dialog, ipcMain, shell, type BrowserWindow } from 'electron';
-import { parseMemberLookId } from '../../common/memberScenes';
+import { memberLookId, parseMemberLookId } from '../../common/memberScenes';
 import type { IScenePack } from '../../common/scenePacks';
 import type { IAccountSession } from '../account/session';
-import type { IVersionPins } from '../keptVersions';
+import type { IProjectPublished } from '../memberScenes/publishedRecords';
 import type { ISceneOwnership } from '../plus/sceneOwnership';
 import {
   createMemberSceneStore,
@@ -16,7 +16,6 @@ import {
   type ISceneViewer,
   type IVisibleScene,
 } from '../memberScenes/visibleScenes';
-import { isSceneFailure, type TSceneFailure } from '../scenePackStore';
 import {
   registerStudioProjectsIpc,
   type IStudioProjectsIpcRegistration,
@@ -40,6 +39,7 @@ import type { TInspection, TProjectRestore } from './studioProjectTypes';
 export type { IMemberScenesListing } from '../memberScenes/visibleScenes';
 export type {
   ILinkFolderResult,
+  IRescanProjectsResult,
   IStudioProject,
   IStudioState,
   TAddOutcome,
@@ -58,14 +58,24 @@ export interface IMemberScenesIpcDeps {
   userDataDir: string;
   /** The member's Documents folder, where projects go until they choose. */
   documentsDir: string;
+  /** Where every app keeps its data folder (FluidWallpapers' list is there). */
+  appDataDir?: string;
   session: IAccountSession;
   /** Which scenes this account may play (`plus/sceneOwnership.ts`). */
   ownership: Pick<ISceneOwnership, 'owns' | 'subscribe'>;
-  /** Which earlier version each look plays (`keptVersions.ts`). */
-  pins?: IVersionPins;
   logger?: { info(message: string): void; warn(message: string): void };
   dialogImpl?: IDialogLike;
   openPath?: (target: string) => Promise<string>;
+  /** What was last published from a project's folder (`publishedRecords.ts`). */
+  publishedOf?: (folder: string) => Promise<IProjectPublished | undefined>;
+  /** Records the folders holding a publication held here (`publishedAdoption.ts`). */
+  adoptPublished?: (folders: readonly string[]) => Promise<boolean>;
+  /** What an earlier FluidEQ left in a project folder, taken back out (`studioProjectsIpc.ts`). */
+  tidyProject?: (folder: string) => void;
+  /** The member trusted a scene from outside FluidEQ (`studioProjectsIpc.ts`). */
+  onTrusted?: (id: string) => void;
+  /** A look removed from this computer: its last build goes with it (`sceneBuilds.ts`). */
+  forgetBuild?: (lookId: string) => void;
 }
 
 export interface IMemberScenesIpcRegistration {
@@ -83,16 +93,12 @@ export interface IMemberScenesIpcRegistration {
    */
   heldLookIds(): readonly string[];
   subscribeScenes(listener: () => void): () => void;
-  /**
-   * A member's look would not run here, right now. The graph reports through
-   * its channel; a desktop background through main. Logged for operator
-   * visibility only — it does not stop a later attempt at the same scene.
-   */
-  reportFailure(lookId: string, reason: TSceneFailure): void;
   /** The open project's folder, for export and publish. */
   activeFolder(): string | undefined;
   /** Whether the open project is a FluidEQ scene, opened only to look inside. */
   activeIsInspection(): boolean;
+  /** What the open project's scene publishes as. */
+  activeKind: IStudioProjectsIpcRegistration['activeKind'];
   /** Whether the open project may be used; what publishing asks. */
   mayUseActive(): boolean;
   /** The member's own imported scene, back on the Studio's list. */
@@ -101,6 +107,10 @@ export interface IMemberScenesIpcRegistration {
   openInspection(pack: IScenePack): Promise<TInspection>;
   /** The Studio's list, as far as the member's AI may reach it. */
   agentProject: IStudioProjectsIpcRegistration['agentProject'];
+  /** Whether a project's chat must ask before every command (`projectOrigin.ts`). */
+  chatMustAsk: IStudioProjectsIpcRegistration['chatMustAsk'];
+  /** The member's own project folders, for a look that will not play (`sceneRecovery.ts`). */
+  ownProjectFolders: IStudioProjectsIpcRegistration['ownProjectFolders'];
   /** The scene list changed outside this file: an import, a takedown. */
   announce(): void;
   /**
@@ -109,6 +119,8 @@ export interface IMemberScenesIpcRegistration {
    * an scene it needs to show in grahp").
    */
   keepPublished(author: string, pack: IScenePack): void;
+  /** A chat's reply ended: the project list reads its folders again. */
+  publishedMayHaveChanged(): void;
   dispose(): void;
 }
 
@@ -116,21 +128,25 @@ const CHANNELS = [
   'member-scenes-list',
   'member-scenes-load',
   'member-scenes-remove',
-  'member-scenes-report-failure',
 ] as const;
 
 export const registerMemberScenesIpc = ({
   getMainWindow,
   userDataDir,
   documentsDir,
+  appDataDir,
   session,
   ownership,
-  pins,
   logger,
   dialogImpl = dialog,
   openPath = (target) => shell.openPath(target),
+  publishedOf,
+  adoptPublished,
+  tidyProject,
+  forgetBuild,
+  onTrusted,
 }: IMemberScenesIpcDeps): IMemberScenesIpcRegistration => {
-  const store = createMemberSceneStore({ userDataDir, pins, logger });
+  const store = createMemberSceneStore({ userDataDir, logger });
 
   const accountId = () => session.state().identity?.id;
 
@@ -167,12 +183,17 @@ export const registerMemberScenesIpc = ({
     getMainWindow,
     userDataDir,
     documentsDir,
+    ...(appDataDir ? { appDataDir } : {}),
     store,
     accountId,
     announceScenes,
     dialogImpl,
     openPath,
     ...(logger ? { logger } : {}),
+    ...(publishedOf ? { publishedOf } : {}),
+    ...(adoptPublished ? { adoptPublished } : {}),
+    ...(tidyProject ? { tidyProject } : {}),
+    ...(onTrusted ? { onTrusted } : {}),
   });
 
   // A buy, a publication, an account changing, Plus: which scenes play
@@ -204,28 +225,11 @@ export const registerMemberScenesIpc = ({
     }
     const removed = store.remove(ref.authorId, ref.packId);
     if (removed) {
+      forgetBuild?.(memberLookId(ref.authorId, ref.packId));
       announceScenes();
     }
     return removed;
   });
-
-  const reportFailure = (lookId: string, reason: TSceneFailure) => {
-    const ref = parseMemberLookId(lookId);
-    if (!ref) {
-      return;
-    }
-    // Diagnostic only: nothing here gates a later attempt at the same scene.
-    logger?.warn(`Member scene ${lookId} failed to run here: ${reason}.`);
-  };
-
-  ipcMain.handle(
-    'member-scenes-report-failure',
-    (_event, lookId: unknown, reason: unknown) => {
-      if (typeof lookId === 'string' && isSceneFailure(reason)) {
-        reportFailure(lookId, reason);
-      }
-    },
-  );
 
   return {
     store,
@@ -237,14 +241,17 @@ export const registerMemberScenesIpc = ({
         sceneListeners.delete(listener);
       };
     },
-    reportFailure,
     activeFolder: studio.activeFolder,
     activeIsInspection: studio.activeIsInspection,
+    activeKind: studio.activeKind,
     mayUseActive: studio.mayUseActive,
     restoreOwnProject: studio.restoreOwnProject,
     openInspection: studio.openInspection,
     agentProject: studio.agentProject,
+    chatMustAsk: studio.chatMustAsk,
+    ownProjectFolders: studio.ownProjectFolders,
     announce: announceScenes,
+    publishedMayHaveChanged: () => studio.publishedMayHaveChanged(),
     keepPublished: (author, pack) => {
       try {
         store.save(author, pack);

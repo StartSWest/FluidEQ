@@ -21,12 +21,26 @@ const forum = {
   'forum.board.polls': '投票',
   'forum.board.qa': 'Q&A',
   'forum.board.showAndTell': 'ショーケース',
+  'forum.board.tips': 'ヒントと小技',
+  'forum.board.support': 'FluidEQ を支援',
+  'forum.board.presets': 'プリセット',
   'forum.boardDescription.announcements': '作者からのお知らせ',
   'forum.boardDescription.general': 'FluidEQ についてなんでも',
   'forum.boardDescription.ideas': '次に欲しい機能',
   'forum.boardDescription.polls': '次に何を作るか投票',
   'forum.boardDescription.qa': '質問して、役立った回答をマーク',
   'forum.boardDescription.showAndTell': '自慢のチューニング',
+  'forum.boardDescription.tips': '画面には出ていない機能',
+  'forum.boardDescription.support': 'FluidEQ の開発を支える',
+  'forum.boardDescription.presets': 'ワンクリックで追加できるプリセット',
+  'reading.textSize.label': '文字サイズ',
+  'reading.textSize.smaller': '文字を小さく',
+  'reading.textSize.larger': '文字を大きく',
+  'reading.textSize.smallerKeys': '文字を小さく (Ctrl −)',
+  'reading.textSize.largerKeys': '文字を大きく (Ctrl +)',
+  'reading.textSize.reset': '文字サイズ {percent}。100% に戻す',
+  'reading.textSize.resetKeys': '100% に戻す (Ctrl 0)',
+  'reading.textSize.now': '文字サイズ {percent}',
   'forum.board.issues': 'Issue',
   'forum.boardDescription.issues': 'GitHub で報告された問題と、それぞれの状況',
   'forum.issue.open': 'オープン',
@@ -77,6 +91,7 @@ const forum = {
   'forum.topic.replies': '返信 {count} 件',
   'forum.topic.votes': '賛成 {count} 票',
   'forum.topic.answered': '回答済み',
+  'forum.topic.pinned': '固定',
   'forum.topic.locked': 'ロック中',
 
   'forum.backTo': '{board} に戻る',
@@ -117,6 +132,11 @@ const forum = {
   'forum.composer.replyPlaceholder': '返信を書く…',
   'forum.composer.replyingTo': '@{login} に返信',
   'forum.composer.hint': 'Markdown 対応 · {keys} で投稿',
+  'forum.composer.postOnGithub': 'GitHub で投稿',
+  'forum.composer.copiedForGithub':
+    'コピーしました。GitHub に貼り付けてください。画像も追加できます。',
+  'forum.composer.picturesOnGithub':
+    'ここには画像を追加できません。「GitHub で投稿」を押すと、文章がコピーされて GitHub でスレッドが開きます。そこで画像を貼り付けてください。',
   'forum.composer.imagesHint': '画像やファイルは GitHub で追加します。',
   'forum.composer.postReply': '返信する',
   'forum.composer.posting': '投稿中…',
@@ -145,6 +165,10 @@ const forum = {
     '何をしようとしていたのかを書いてください。実装されるかどうかは、アイデアそのものよりもそこで決まります。',
   'forum.compose.guidance.showAndTell':
     'GitHub に .fluideq のエクスポートを添付すると、あなたが聴いている音をほかの人もそのまま聴けます。',
+  'forum.compose.guidance.tips':
+    '1 つのトピックに 1 つの小技を。場所と押すキーを書き、必要なら GitHub で画像を添付してください。',
+  'forum.compose.guidance.presets':
+    '1 つのトピックに 1 つのプリセットを。用途と、何で聴いたかを書いてください。プリセット本体は下に添付されます。',
 
   'forum.error.network':
     'フォーラムに接続できません。接続を確認して、もう一度お試しください。',

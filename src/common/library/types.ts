@@ -55,13 +55,18 @@ export interface ILibraryProgrammeEdges {
  *
  * Versioned independently from the library index so a future improvement to
  * either meter invalidates only these cached numbers, not the user's roots or
- * metadata. LUFS is ITU-R BS.1770 integrated programme loudness; dBTP includes
- * inter-sample peaks.
+ * metadata. Integrated and maximum three-second foreground loudness are
+ * distinct K-weighted measurements; dBTP includes inter-sample peaks.
  */
 export interface ILibraryNormalizationAnalysis {
-  version: 2;
+  /** Version 2 remains readable so upgrading cannot discard a Library. */
+  version: 2 | 3;
   truePeakDbtp: number;
   integratedLufs: number;
+  /** Version 3: maximum complete 3 s / 100 ms-grid foreground loudness.
+   * Short clips use integrated loudness. Missing legacy facts are refreshed
+   * lazily; metadata, edges and noise measurements remain valid. */
+  maxShortTermLufs?: number;
   /**
    * Absent on entries cached before the edges were measured. Not a version
    * bump: the loudness numbers beside them are still correct, and throwing
@@ -130,6 +135,14 @@ export interface ILibraryTrack {
    * never set back to `true` once cleared, since that would mean an already
    * -read file forgot what it learned. */
   isPending?: boolean;
+  /**
+   * How many times the song was heard through FluidEQ: past half its length
+   * or four minutes, whichever came first (`usePlayCounter`). Absent until
+   * the first; kept across rescans, because it is not in the file.
+   */
+  playCount?: number;
+  /** When it was last counted as heard, as `Date.now()`. */
+  lastPlayedAt?: number;
 }
 
 export type TLibraryBrowseMode =
@@ -144,7 +157,11 @@ export type TLibrarySort =
   // The order the record itself puts them in — disc, then track number, off
   // the tags. The one order an album is actually meant to be heard in, and
   // until it was a sort of its own the only way to get it was not to sort.
-  | 'track';
+  | 'track'
+  // The details table's Plays and Time columns (2026-11-14): most played
+  // first, and shortest first.
+  | 'plays'
+  | 'length';
 export type TLibrarySortDirection = 'asc' | 'desc';
 
 export interface ILibraryScanProgress {

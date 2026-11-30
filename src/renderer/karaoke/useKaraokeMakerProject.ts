@@ -27,6 +27,7 @@ import { IKaraokeSong } from '../../common/karaoke/types';
 import { Translate } from '../../common/i18n';
 import { extractKaraokeMakerWaveform } from './makerAnalysis';
 import { upsertProvenance } from './makerAi/audio';
+import { publishKaraokeMakerTranslations } from './songTranslationsStore';
 
 interface IUseKaraokeMakerProject {
   song: IKaraokeSong;
@@ -36,6 +37,12 @@ interface IUseKaraokeMakerProject {
    * draft one Undo away. Decided by the workspace before the editor mounts.
    */
   restoreSavedDraft: boolean;
+  /**
+   * Opened from the Library's Lyrics tab, which says for itself whether a
+   * draft was kept (`useMakerLibraryEntry`): the plain "draft restored" toast
+   * beside that sentence would be two notices for one fact.
+   */
+  fromLibrary?: boolean;
   t: Translate;
   /**
    * A whole project arrived from disk rather than from an edit.
@@ -78,6 +85,7 @@ const useKaraokeMakerProject = ({
   song,
   audioFile,
   restoreSavedDraft,
+  fromLibrary = false,
   onProjectAdopted,
   t,
 }: IUseKaraokeMakerProject) => {
@@ -86,6 +94,8 @@ const useKaraokeMakerProject = ({
   const [future, setFuture] = useState<IKaraokeMakerProject[]>([]);
   const [restoreToast, setRestoreToast] = useState<string>();
   const [draftReady, setDraftReady] = useState(false);
+  // A saved draft became the project, rather than the song's own timing.
+  const [adoptedDraft, setAdoptedDraft] = useState(false);
   const projectRef = useRef(project);
   const draftDecisionReadyRef = useRef(false);
   const persistedDraftUpdatedAtRef = useRef<string | undefined>(undefined);
@@ -190,6 +200,10 @@ const useKaraokeMakerProject = ({
       .saveKaraokeMakerDraft(snapshot)
       .then(() => {
         persistedDraftUpdatedAtRef.current = snapshot.updatedAt;
+        // The stage and the Library's Lyrics tab show the languages kept
+        // here; they take the newest as it is kept, not when the song is
+        // next opened.
+        publishKaraokeMakerTranslations(snapshot);
         return undefined;
       })
       .catch(() => undefined)
@@ -275,14 +289,54 @@ const useKaraokeMakerProject = ({
           return undefined;
         }
         if (restoreSavedDraft) {
+          // A DRAFT WITH NO WORDS NEVER TAKES THE SONG'S. A draft of
+          // "Aquí Voy" saved in August, before the song had its .lrc, held
+          // no lyrics at all, and adopting it whole replaced the 273 timed
+          // words the song had just brought, 22 ms after the Maker opened
+          // with them (Ivan, 2026-11-15: "import lyric in the Maker is
+          // failing, however I go back to the list and it is there"). The
+          // draft's own work - notes, stems, analysis - is kept, under the
+          // song's words, and stamped so the draft on disk takes them too.
+          const songLyrics = projectRef.current.lyrics;
+          const draftHasWords = saved.lyrics.lines.some(
+            (line) => line.tokens.length > 0,
+          );
+          const songHasWords = songLyrics.lines.some(
+            (line) => line.tokens.length > 0,
+          );
+          const adopted =
+            !draftHasWords && songHasWords
+              ? touchKaraokeMakerProject({ ...saved, lyrics: songLyrics })
+              : saved;
           persistedDraftUpdatedAtRef.current = saved.updatedAt;
-          setProject(saved);
-          onProjectAdopted(saved);
-          setRestoreToast(t('karaoke.maker.draftRestored'));
+          setProject(adopted);
+          onProjectAdopted(adopted);
+          setAdoptedDraft(true);
+          if (!fromLibrary) {
+            setRestoreToast(t('karaoke.maker.draftRestored'));
+          }
         } else {
           // Keep the saved work one Undo away, but use the player's normalized
           // timing now. This prevents a stale shifted draft from making an
           // existing karaoke look out of sync only inside the Maker.
+          //
+          // The other languages come along: they are not timing, and the
+          // draft is the only place they live. Left behind the Undo, the
+          // Maker of a song with timing of its own offered "As recorded"
+          // alone (Ivan, 2026-11-29: "fix maker sometimes not showing the
+          // languages"), and the first edit then saved a draft without them.
+          // Each sheet finds its lines by the original line ids, which the
+          // player's song carries too (its file's parser makes the same ids
+          // every time, and an applied song is the Maker's own).
+          const languages = saved.lyrics.translations;
+          if (languages?.length && !projectRef.current.lyrics.translations) {
+            const withLanguages: IKaraokeMakerProject = {
+              ...projectRef.current,
+              lyrics: { ...projectRef.current.lyrics, translations: languages },
+            };
+            projectRef.current = withLanguages;
+            setProject(withLanguages);
+          }
           persistedDraftUpdatedAtRef.current = projectRef.current.updatedAt;
           setPast([saved]);
           setRestoreToast(t('karaoke.maker.playerTimingLoaded'));
@@ -383,6 +437,7 @@ const useKaraokeMakerProject = ({
     clearHistory,
     restoreOriginal,
     draftReady,
+    adoptedDraft,
     restoreToast,
     dismissRestoreToast,
   };

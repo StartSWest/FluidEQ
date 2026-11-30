@@ -1,22 +1,24 @@
 const wallpaper = {
   'wallpaper.action': 'Imposta come sfondo del desktop',
+  'wallpaper.scene.onDesktop': 'Sul tuo desktop',
+  'wallpaper.scene.another': 'Imposta su un altro monitor',
   'wallpaper.title': 'Sfondo del desktop',
   'wallpaper.description':
-    'Mantieni questo visualizzatore dietro le icone del desktop, in movimento con la tua musica o con calma per conto suo.',
+    'Mantieni questa scena dietro le icone del desktop, in movimento con la tua musica o con calma per conto suo.',
   'wallpaper.manage.description':
     'Cosa mostra ogni monitor dietro le icone del desktop.',
   'wallpaper.manage.empty':
     'Tutti i monitor mostrano il normale sfondo di Windows.',
   'wallpaper.monitors': 'Monitor',
   'wallpaper.monitors.hint':
-    'Scegli dove viene riprodotto. Ogni monitor può mostrare un proprio visualizzatore.',
+    'Scegli dove viene riprodotta. Ogni monitor può mostrare una propria scena.',
   'wallpaper.monitors.all': 'Tutti i monitor',
   'wallpaper.monitor.name': 'Monitor {number}',
   'wallpaper.monitor.primary': 'Principale',
   'wallpaper.monitor.size': '{width} × {height}',
   'wallpaper.monitor.ordinary': 'Sfondo di Windows',
   'wallpaper.monitor.disconnected': 'Monitor scollegato',
-  'wallpaper.visualizer.unknown': 'Visualizzatore',
+  'wallpaper.visualizer.unknown': 'Scena',
   'wallpaper.pauseOnBattery': 'Metti in pausa con la batteria',
   'wallpaper.pauseOnBattery.hint':
     'Risparmia energia quando il computer è scollegato.',
@@ -31,6 +33,14 @@ const wallpaper = {
     'Mostra la scena del grafico e cambia con essa, che la scelga tu o il cambio automatico. Finché il grafico mostra uno stile, questo schermo mantiene l’ultima scena.',
   'wallpaper.follow.choice':
     'I monitor scelti cambiano con la scena del grafico, che la scelga tu o il cambio automatico, e mantengono l’ultima finché il grafico mostra uno stile.',
+  'wallpaper.daylight': 'Momento del giorno',
+  'wallpaper.daylight.hint':
+    'Per un monitor che non segue il grafico: un momento del giorno scelto da te, la luminosità dell’app o l’orologio del computer.',
+  'wallpaper.daylight.following':
+    'Questo monitor segue il grafico, quindi ne prende il momento del giorno.',
+  'wallpaper.interactive': 'Interattivo',
+  'wallpaper.interactive.hint':
+    'Risponde al mouse sul desktop libero, come nel grafico.',
   'wallpaper.cancel': 'Annulla',
   'wallpaper.done': 'Fine',
   'wallpaper.start': 'Imposta sfondo',
@@ -38,6 +48,10 @@ const wallpaper = {
   'wallpaper.retry': 'Riprova',
   'wallpaper.stop': 'Interrompi',
   'wallpaper.stopAll': 'Interrompi tutti',
+  'wallpaper.pause': 'Pausa',
+  'wallpaper.resume': 'Riprendi',
+  'wallpaper.pauseAll': 'Metti tutti in pausa',
+  'wallpaper.resumeAll': 'Riprendi tutti',
   'wallpaper.manage': 'Gestisci',
   'wallpaper.phase.playing': 'In riproduzione',
   'wallpaper.phase.starting': 'Avvio',
@@ -63,17 +77,17 @@ const wallpaper = {
   'wallpaper.error.notEntitled':
     'Questa scena non è ancora tua. Ottienila nella Galleria per metterla sul desktop.',
   'wallpaper.error.missingScene':
-    'Questo visualizzatore non è più installato. Aggiungilo di nuovo e riprova.',
+    'Questa scena non è più installata. Aggiungila di nuovo e riprova.',
   'wallpaper.error.refused':
-    'Questo visualizzatore ha avuto problemi con la grafica di questo computer. Impostalo di nuovo per riprovare.',
+    'Questa scena ha avuto problemi con la grafica di questo computer. Impostala di nuovo per riprovare.',
   'wallpaper.error.missingDisplay':
     'Questo monitor è scollegato. Il suo sfondo torna quando lo ricolleghi.',
   'wallpaper.error.host':
-    'Windows non è riuscito a posizionare il visualizzatore sul desktop. Riprova.',
+    'Windows non è riuscito a posizionare la scena sul desktop. Riprova.',
   'wallpaper.error.renderer':
-    'Il visualizzatore non è riuscito a comparire sul desktop. Riprova.',
+    'La scena non è riuscita a comparire sul desktop. Riprova.',
   'wallpaper.error.audio':
-    'Il visualizzatore del desktop ha perso il segnale musicale. Riprova.',
+    'La scena del desktop ha perso il segnale musicale. Riprova.',
 } as const;
 
 export default wallpaper;

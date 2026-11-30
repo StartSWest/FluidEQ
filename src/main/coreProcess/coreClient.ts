@@ -8,19 +8,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * Main's hold on the core's sound services (`core/process/coreServices.ts`),
  * hosted in the core's own process — "FluidEQ Core" — while anything needs
  * to hear the output: the window's live displays, a desktop background
- * following the music, a song memory counting time, Auto normalize on
- * Equalizer APO. With none of those, the process is not running at all, so
+ * following the music, Auto normalize on Equalizer APO. With none of those, the process is not running at all, so
  * a FluidEQ sitting in the tray holds no core.
  *
  * Main keeps what is wanted and hands it over whenever a process starts, so
  * a core that started late, or started again after a crash, picks up where
- * the last one was. What crosses is small (`coreWire.ts`): a clock's step, a
- * desktop frame asked for, a trim to write. The window's port is handed
- * across whole.
+ * the last one was. What crosses is small (`coreWire.ts`): a desktop frame
+ * asked for, a trim to write. The window's port is handed across whole.
  *
- * A core that keeps ending by itself is let go after `MAX_RESTARTS`: its
- * clocks say they are lost (the window's players then tick them), the desktop
- * backgrounds go back to the window, and a window's port is told it failed.
+ * A core that keeps ending by itself is let go after `MAX_RESTARTS`: the
+ * desktop backgrounds go back to the window, and a window's port is told it
+ * failed.
  */
 import type { MessagePortMain } from 'electron';
 import type { ICoreLog } from '../../core/coreLog';
@@ -33,10 +31,7 @@ import {
   type IDesktopFrame,
 } from '../../core/liveFrames/desktopFrames';
 import type { IDesktopSound } from '../../core/liveFrames/desktopSound';
-import type {
-  ICoreServices,
-  IHeardClock,
-} from '../../core/process/coreServices';
+import type { ICoreServices } from '../../core/process/coreServices';
 import { parseFromCore, type TToCore } from '../../core/process/coreWire';
 
 /** The desktop backgrounds' music, as main sees it (`desktopSound.ts`). */
@@ -52,11 +47,6 @@ export interface IDesktopSoundClient {
 export interface ICoreClient {
   attachWindowPort(port: MessagePortMain): void;
   desktopSound: IDesktopSoundClient;
-  createClock(options: {
-    secondsPerStep: number;
-    onStep: () => void;
-    onLost: () => void;
-  }): IHeardClock;
   apoHeadroom: IApoHeadroom;
   /**
    * Told whether anything needs the core now, at once and at every change:
@@ -95,7 +85,6 @@ export const createLocalCoreClient = (
 ): ICoreClient => ({
   attachWindowPort: (port) => services.attachWindowPort(port, () => undefined),
   desktopSound: desktopSoundClientOf(services.desktop),
-  createClock: (options) => services.clock(options),
   apoHeadroom: services.headroom,
   // In this process, whatever it hears for is main's own work: said once.
   onNeeded: (listener) => {
@@ -104,13 +93,6 @@ export const createLocalCoreClient = (
   },
   close: () => undefined,
 });
-
-interface IClockEntry {
-  secondsPerStep: number;
-  wanted: boolean;
-  onStep: () => void;
-  onLost: () => void;
-}
 
 export const createProcessCoreClient = ({
   fork,
@@ -138,9 +120,6 @@ export const createProcessCoreClient = ({
   let isDesktopWanted = false;
   let desktopServes = true;
   const servesListeners = new Set<(serves: boolean) => void>();
-  const clocks = new Map<number, IClockEntry>();
-  /** Clocks that cannot hear the output until they are reset. */
-  const lostClocks = new Set<number>();
   let headroom: IApoHeadroomState | undefined;
   const reads = new Map<number, (frame: IDesktopFrame) => void>();
   const silence = createDesktopFrameReader().read();
@@ -150,7 +129,6 @@ export const createProcessCoreClient = ({
     !isBroken &&
     (ports.size > 0 ||
       (isDesktopWanted && desktopServes) ||
-      [...clocks].some(([id, clock]) => clock.wanted && !lostClocks.has(id)) ||
       headroom?.enabled === true);
 
   const sendNow = (message: TToCore) => {
@@ -171,16 +149,6 @@ export const createProcessCoreClient = ({
     if (isDesktopWanted && desktopServes) {
       to.postMessage({ kind: 'desktop-want', wanted: true });
     }
-    clocks.forEach((clock, id) => {
-      if (clock.wanted && !lostClocks.has(id)) {
-        to.postMessage({
-          kind: 'clock-follow',
-          id,
-          secondsPerStep: clock.secondsPerStep,
-          wanted: true,
-        });
-      }
-    });
     if (headroom?.enabled) {
       to.postMessage({ kind: 'headroom-follow', state: headroom });
     }
@@ -196,14 +164,6 @@ export const createProcessCoreClient = ({
     reads.clear();
   };
 
-  const loseClock = (id: number) => {
-    const clock = clocks.get(id);
-    if (clock && !lostClocks.has(id)) {
-      lostClocks.add(id);
-      clock.onLost();
-    }
-  };
-
   const giveUp = () => {
     isBroken = true;
     log.error(
@@ -216,11 +176,6 @@ export const createProcessCoreClient = ({
     waitingPorts.clear();
     ports.clear();
     tellServes(false);
-    clocks.forEach((clock, id) => {
-      if (clock.wanted) {
-        loseClock(id);
-      }
-    });
   };
 
   /**
@@ -249,12 +204,6 @@ export const createProcessCoreClient = ({
         return false;
       case 'desktop-serves':
         tellServes(message.serves);
-        return true;
-      case 'clock-step':
-        clocks.get(message.id)?.onStep();
-        return false;
-      case 'clock-lost':
-        loseClock(message.id);
         return true;
       case 'trim':
         applyTrim(message.trimDb)
@@ -414,42 +363,6 @@ export const createProcessCoreClient = ({
           servesListeners.delete(listener);
         };
       },
-    },
-
-    createClock: ({ secondsPerStep, onStep, onLost }) => {
-      const id = nextId();
-      const clock: IClockEntry = {
-        secondsPerStep,
-        wanted: false,
-        onStep,
-        onLost,
-      };
-      clocks.set(id, clock);
-      if (isBroken) {
-        lostClocks.add(id);
-      }
-      return {
-        follow: (isWanted) => {
-          clock.wanted = isWanted;
-          if (!lostClocks.has(id)) {
-            sendNow({
-              kind: 'clock-follow',
-              id,
-              secondsPerStep,
-              wanted: isWanted,
-            });
-          }
-          settle();
-        },
-        isLost: () => lostClocks.has(id),
-        reset: () => {
-          if (isBroken) {
-            return;
-          }
-          lostClocks.delete(id);
-          sendNow({ kind: 'clock-reset', id });
-        },
-      };
     },
 
     apoHeadroom: {

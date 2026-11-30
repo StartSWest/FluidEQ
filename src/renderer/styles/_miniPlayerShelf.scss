@@ -53,7 +53,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 
   &:focus-visible {
-    @include focus-ring($white);
+    @include focus-ring;
   }
 }
 
@@ -145,7 +145,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
       height: 2px;
       border-radius: 1px;
       background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
       content: '';
       transition: opacity 220ms ease;
     }
@@ -157,7 +156,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 
   &:focus-visible {
-    @include focus-ring($white);
+    @include focus-ring;
   }
 }
 
@@ -217,7 +216,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 
   &:focus-visible {
-    @include focus-ring($white);
+    @include focus-ring;
   }
 }
 
@@ -283,10 +282,28 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 // The way to the Library, under an empty page.
+// Surprise me, filled, and the quiet way into the Library on one line under
+// the words, so an empty queue at its shortest still shows both.
+.mini-player .player-queue__start {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+// The filled key at the quiet one's 28px (`shelf-key`), so the pair stands
+// on one line at one height.
+.mini-player .player-queue__start .button.player-queue__surprise {
+  min-height: 28px;
+  height: 28px;
+  padding-block: 0;
+}
+
 .mini-player .player-queue__empty .button.player-queue__open {
   @include shelf-key;
-  justify-self: center;
-  margin: 8px auto 0;
+  margin: 0;
   color: var(--player-ink-bright);
 
   .player-icon {

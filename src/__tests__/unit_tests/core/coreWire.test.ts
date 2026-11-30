@@ -22,19 +22,8 @@ describe('what main sends the core', () => {
       wanted: true,
     });
     expect(
-      parseToCore({
-        kind: 'clock-follow',
-        id: 1,
-        secondsPerStep: 0.25,
-        wanted: false,
-        extra: 'dropped',
-      }),
-    ).toEqual({
-      kind: 'clock-follow',
-      id: 1,
-      secondsPerStep: 0.25,
-      wanted: false,
-    });
+      parseToCore({ kind: 'desktop-read', id: 1, extra: 'dropped' }),
+    ).toEqual({ kind: 'desktop-read', id: 1 });
     expect(
       parseToCore({
         kind: 'headroom-follow',
@@ -59,18 +48,14 @@ describe('what main sends the core', () => {
       parseToCore({ kind: 'desktop-want', wanted: 'yes' }),
     ).toBeUndefined();
     expect(
-      parseToCore({
-        kind: 'clock-follow',
-        id: 1,
-        secondsPerStep: 0,
-        wanted: true,
-      }),
+      parseToCore({ kind: 'desktop-read', id: Number.NaN }),
     ).toBeUndefined();
+    // What crossed for the song memories' clocks, gone with them.
     expect(
       parseToCore({
         kind: 'clock-follow',
         id: 1,
-        secondsPerStep: Number.NaN,
+        secondsPerStep: 0.25,
         wanted: true,
       }),
     ).toBeUndefined();
@@ -92,8 +77,8 @@ describe('what the core sends main', () => {
     expect(
       parseFromCore({ kind: 'log', level: 'warn', message: 'helper gone' }),
     ).toEqual({ kind: 'log', level: 'warn', message: 'helper gone' });
-    expect(parseFromCore({ kind: 'clock-step', id: 4 })).toEqual({
-      kind: 'clock-step',
+    expect(parseFromCore({ kind: 'port-gone', id: 4 })).toEqual({
+      kind: 'port-gone',
       id: 4,
     });
     const frame = { points: [], waveform: [0], stereo: [0.1, 0.9] };

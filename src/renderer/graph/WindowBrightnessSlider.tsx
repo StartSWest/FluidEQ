@@ -16,6 +16,13 @@ import {
 import { setThemeShade, useThemeShade } from '../utils/theme';
 import { THEME_SHADE_MAX, THEME_SHADE_MIN } from '../utils/themeShade';
 import useLiveSlider from '../utils/useLiveSlider';
+import rangeFill from '../utils/rangeFill';
+
+// Painted frames between two of the window's restyles while Brightness is
+// dragged (useLiveSlider): each one restyles the whole window, and one a
+// frame apart left the thumb stepping behind the hand (Ivan, 2026-11-18:
+// "when doing the Brightness slider, also like that, so it moves smoother").
+const BRIGHTNESS_REST_FRAMES = 3;
 
 /**
  * How light the window stands, beside Transparency at the head of the
@@ -36,11 +43,16 @@ import useLiveSlider from '../utils/useLiveSlider';
  * the two rows read as two different kinds of control (Ivan: "I dont like
  * that bring slider").
  */
+
 const WindowBrightnessSlider = () => {
   const { t } = useTranslation();
   // The thumb under the pointer, the window's restyle a frame behind it
   // (`useLiveSlider`).
-  const { shown: shade, set } = useLiveSlider(useThemeShade(), setThemeShade);
+  const { shown: shade, set } = useLiveSlider(
+    useThemeShade(),
+    setThemeShade,
+    BRIGHTNESS_REST_FRAMES,
+  );
   const id = useId();
   return (
     <label
@@ -80,6 +92,7 @@ const WindowBrightnessSlider = () => {
           max={THEME_SHADE_MAX}
           step={1}
           value={shade}
+          style={rangeFill(shade, THEME_SHADE_MIN, THEME_SHADE_MAX)}
           onChange={(event) => set(snapPercent(Number(event.target.value)))}
         />
       </span>

@@ -254,7 +254,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   display: grid;
   min-width: 0;
   padding-block: 1px;
-  color: rgba($white, 0.92);
+  color: color-mix(in srgb, $ink 92%, transparent);
   font-size: $text-body;
   line-height: 1.45;
 }
@@ -278,7 +278,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   align-items: center;
   justify-content: center;
   color: $text-muted;
-  border: 1px dashed rgba($edge-tint, 0.22);
+  border: 1px dashed color-mix(in srgb, $edge-tint 22%, transparent);
   border-radius: $radius-s;
   font-size: $text-small;
   font-style: italic;
@@ -350,29 +350,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // The bin alone, in red, with no box round it (Ivan, 2026-09-27: "remove
   // the border also from the delete icon and make it nice red"). The border
   // stays, transparent, so the button is the same size as its neighbours.
-  color: $red;
-  border: 1px solid transparent;
   border-radius: $radius-s;
-  background: transparent;
   white-space: nowrap;
   cursor: pointer;
   transition: $transition-control;
-
-  &:hover:not(:disabled) {
-    color: color-mix(in srgb, $red, $white 20%);
-    background: rgba($red, 0.14);
-  }
-
-  &:focus-visible {
-    color: color-mix(in srgb, $red, $white 20%);
-    background: rgba($red, 0.14);
-    @include focus-ring($red);
-  }
-
-  &:disabled {
-    cursor: default;
-    opacity: $disabled-opacity;
-  }
+  @include button-plain($red);
 
   // Armed: the next press is the one that deletes.
   //
@@ -411,23 +393,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   height: $control-height;
   padding: 0;
   place-items: center;
-  color: $text-primary;
-  border: 1px solid rgba($edge-tint, 0.22);
   border-radius: $radius-s;
-  background: rgba($edge-tint, 0.06);
   white-space: nowrap;
   cursor: pointer;
   transition: $transition-control;
-
-  &:hover {
-    color: $white;
-    border-color: rgba($edge-tint, 0.4);
-    background: rgba($edge-tint, 0.13);
-  }
-
-  &:focus-visible {
-    @include focus-ring($white);
-  }
+  // The line tier (`_buttonFaces.scss`); it had a grey edge and slab of
+  // its own.
+  @include button-line;
 }
 
 .eq-flat-editor__keep-icon {

@@ -1,0 +1,1051 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License version 3 or later.
+*/
+
+@use 'color' as *;
+@use 'motion' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+
+// THE TREE: a row that holds others opens and closes on its arrow, and every
+// row keeps the arrow's room so the names line up down the list.
+.studio-edit__fold {
+  display: inline-flex;
+  width: 16px;
+  height: 24px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: $text-muted;
+  border: 0;
+  border-radius: $radius-2xs;
+  background: none;
+
+  svg {
+    width: 10px;
+    height: 10px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+    transition: transform $motion-fast $ease-out;
+  }
+
+  &[aria-expanded='true'] svg {
+    transform: rotate(90deg);
+  }
+}
+
+button.studio-edit__fold {
+  cursor: pointer;
+  @include button-plain;
+}
+
+// The row of what the pointer rests on in the scene, and the other way.
+.studio-edit__row.is-over:not(.is-picked) {
+  background: $hover-accent;
+}
+
+// THE EDITOR'S FLOOR. In Edit mode the scene stays exactly where it is and
+// the panels float over it; the member stands back from it themselves, with
+// the stage's own zoom, when they want to see what a panel covers (Ivan,
+// 2026-11-11: "it is the user who decides to zoom out to see more, not you
+// auto"). What is then left of the stage round the scene is a ruled grid, as
+// an editor's empty canvas is, with the scene's own edge drawn. The first
+// version shrank the scene by itself to fit beside the panels. The same
+// floor stands behind a stage moved or stood back from out of Edit mode
+// (Ivan, 2026-11-12: "now we could show the grid").
+.studio-stage.is-editing,
+.studio-stage.is-moved,
+.studio-stage__screen--window.is-zoomed {
+  background-color: $surface-well;
+  background-image:
+    linear-gradient($border-subtle 1px, transparent 1px),
+    linear-gradient(90deg, $border-subtle 1px, transparent 1px);
+  background-size: 24px 24px;
+
+  .studio-stage__canvas {
+    outline: 1px solid color-mix(in srgb, $secondary-light 45%, transparent);
+  }
+}
+
+// EDIT MODE ON THE STUDIO'S STAGE (`studio/edit`).
+//
+// The three axes wear the colours every 3D editor gives them — X red, Y
+// green, Z blue — so a hand that has used one knows these.
+$edit-x: #ff6b6b;
+$edit-y: #6fdc8c;
+$edit-z: #5aa9ff;
+
+// Its plate is the stage's own (`.studio-stage__bar`), stood in the other
+// top corner. The stage's plate keeps the right; where the two would meet,
+// this one's tools wrap under its switch rather than run under the other.
+.studio-stage__bar.studio-edit__bar {
+  right: auto;
+  left: $spacing-s;
+  max-width: min(46%, calc(100% - #{2 * $spacing-s}));
+  row-gap: 2px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  pointer-events: auto;
+
+  > .studio-stage-controls:not(:last-child) {
+    padding-right: 4px;
+    border-right: 1px solid $border-subtle;
+  }
+
+  button[aria-disabled='true'] {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.studio-stage__bar .studio-edit__switch {
+  gap: 6px;
+
+  &.is-on {
+    color: $ink;
+    background: $selected-accent;
+  }
+}
+
+.studio-stage__bar .studio-edit__word,
+.studio-stage__bar .studio-edit__save {
+  gap: 4px;
+  padding: 0 6px;
+
+  svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+// Exactly over the scene's canvas. A press on it is Edit mode's, so the
+// arrow, never the hand the scene's own gestures show.
+.studio-edit__overlay {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  cursor: default;
+  touch-action: none;
+  user-select: none;
+
+  &.is-free {
+    cursor: grab;
+  }
+
+  &.is-flat {
+    cursor: crosshair;
+  }
+}
+
+.studio-edit__frame {
+  fill: none;
+  stroke: color-mix(in srgb, $secondary-light 55%, transparent);
+  stroke-width: 1.25;
+  stroke-dasharray: 5 4;
+  pointer-events: none;
+
+  &.is-last {
+    stroke: $secondary-light;
+    stroke-dasharray: none;
+    stroke-width: 1.5;
+    // A dark line under the bright one: seen on a white sky and a night one.
+    filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.9));
+  }
+}
+
+.studio-edit__grip {
+  cursor: pointer;
+
+  &--x {
+    color: $edit-x;
+  }
+
+  &--y {
+    color: $edit-y;
+  }
+
+  &--z {
+    color: $edit-z;
+  }
+
+  &:hover .studio-edit__arm,
+  &:hover .studio-edit__ring {
+    stroke-width: 4;
+  }
+}
+
+// What the hand catches: far wider than what is drawn.
+.studio-edit__reach {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16;
+}
+
+.studio-edit__arm,
+.studio-edit__ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.85));
+  pointer-events: none;
+}
+
+.studio-edit__tip {
+  fill: currentColor;
+  filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.85));
+  pointer-events: none;
+}
+
+.studio-edit__centre {
+  fill: $white;
+  stroke: rgba(0, 0, 0, 0.7);
+  stroke-width: 1;
+  cursor: move;
+}
+
+// A PAINTED SCENE'S MARKS (`StudioEditMarks.tsx`): each taken by the hand -
+// a pin or a box dragged by itself or its number, a box pulled by an edge or
+// a corner once it is taken. The parts that take the hand say so with the
+// cursor; everything else lets a press through to the scene, which makes a
+// new mark.
+.studio-edit__mark {
+  pointer-events: none;
+}
+
+.studio-edit__mark-box {
+  fill: color-mix(in srgb, $secondary-light 8%, transparent);
+  stroke: $secondary-light;
+  stroke-width: 1.5;
+  stroke-dasharray: 7 5;
+  pointer-events: all;
+  cursor: move;
+  transition:
+    fill $motion-fast $ease-out,
+    stroke-width $motion-fast $ease-out;
+
+  &:hover {
+    fill: color-mix(in srgb, $secondary-light 14%, transparent);
+  }
+
+  // The box still being drawn takes nothing: the press is the scene's.
+  &.is-drawing {
+    pointer-events: none;
+  }
+
+  .is-picked > & {
+    fill: color-mix(in srgb, $secondary-light 12%, transparent);
+    stroke-width: 2;
+    stroke-dasharray: none;
+    filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.9));
+  }
+}
+
+.studio-edit__mark-handle {
+  pointer-events: all;
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &:hover .studio-edit__mark-badge {
+    fill: $white;
+  }
+}
+
+// What the hand catches round a pin's spot and a box's grip: far wider than
+// what is drawn, as the 3D handles' reach.
+.studio-edit__mark-reach {
+  fill: transparent;
+}
+
+.studio-edit__mark-stem {
+  stroke: $secondary-light;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.8));
+}
+
+.studio-edit__mark-dot,
+.studio-edit__mark-badge {
+  fill: $secondary-light;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.8));
+  transition: fill $motion-fast $ease-out;
+}
+
+.is-picked .studio-edit__mark-badge {
+  stroke: $white;
+  stroke-width: 2;
+}
+
+.studio-edit__mark-grip {
+  pointer-events: all;
+
+  &.is-n,
+  &.is-s {
+    cursor: ns-resize;
+  }
+
+  &.is-e,
+  &.is-w {
+    cursor: ew-resize;
+  }
+
+  &.is-nw,
+  &.is-se {
+    cursor: nwse-resize;
+  }
+
+  &.is-ne,
+  &.is-sw {
+    cursor: nesw-resize;
+  }
+
+  &:hover .studio-edit__mark-corner {
+    fill: $secondary-light;
+  }
+}
+
+.studio-edit__mark-corner {
+  fill: $white;
+  stroke: color-mix(in srgb, $secondary-light 80%, #000);
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.85));
+  transition: fill $motion-fast $ease-out;
+}
+
+.studio-edit__mark-remove {
+  pointer-events: all;
+  cursor: pointer;
+
+  circle {
+    fill: rgba(8, 14, 20, 0.88);
+    stroke: color-mix(in srgb, $white 55%, transparent);
+    stroke-width: 1;
+    transition: fill $motion-fast $ease-out;
+  }
+
+  path {
+    fill: none;
+    stroke: $white;
+    stroke-linecap: round;
+    stroke-width: 1.6;
+  }
+
+  &:hover circle {
+    fill: $red;
+    stroke: $red;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-edit__mark-box,
+  .studio-edit__mark-badge,
+  .studio-edit__mark-corner,
+  .studio-edit__mark-remove circle {
+    transition: none;
+  }
+}
+
+.studio-edit__mark-number {
+  fill: #03222a;
+  font-size: 12px;
+  font-weight: $weight-bold;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+// WHERE EDIT MODE'S PANELS STAND: under the plates, inside the stage's
+// edges. The list of things down the left, closable, and the picked thing's
+// numbers in a strip along the bottom, so the scene between them stays in
+// view: as one tall panel the two covered a third of an ordinary stage.
+// The dock itself takes no press; the scene under its gaps does.
+.studio-edit__dock {
+  position: absolute;
+  z-index: 3;
+  inset: $spacing-s;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  // The plate, a word when a save fails, the scene's room, the numbers.
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 8px;
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+    transition: opacity $motion-fast $ease-out;
+  }
+
+  // A handle in the hand: the panels stand back so the thing being moved
+  // is seen wherever it goes, and come back when it is let go.
+  &.is-dragging > :not(.studio-stage__bar) {
+    opacity: 0.12;
+    pointer-events: none;
+  }
+
+  > [role='alert'] {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  // The plate heads the panels, so they start under however many rows its
+  // tools take: stood on its own corner it wrapped onto a second row on a
+  // narrow stage and the list covered that row.
+  > .studio-stage__bar.studio-edit__bar {
+    position: static;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: start;
+  }
+}
+
+%edit-glass {
+  color: $text-primary;
+  border: 1px solid $card-edge;
+  border-radius: $radius-s;
+  background: color-mix(in srgb, $surface-menu 84%, transparent);
+  backdrop-filter: blur(14px);
+  font-size: $text-small;
+  line-height: 1.4;
+
+  h3 {
+    margin: 0;
+    font-size: $text-small;
+    font-weight: $weight-semibold;
+  }
+}
+
+.studio-edit__panel {
+  @extend %edit-glass;
+
+  display: flex;
+  width: min(264px, 40vw);
+  min-height: 0;
+  flex-direction: column;
+  grid-column: 1;
+  grid-row: 3;
+  gap: 8px;
+  padding: 10px;
+  overflow: hidden auto;
+
+  h3 {
+    margin: 0;
+    font-size: $text-small;
+    font-weight: $weight-semibold;
+  }
+
+  p {
+    margin: 0;
+    color: $text-muted;
+  }
+}
+
+.studio-edit__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.studio-edit__aside {
+  color: $text-muted;
+  font-size: $text-micro;
+  list-style: none;
+}
+
+.studio-edit__find,
+.studio-edit__rename,
+.studio-edit__number input {
+  min-width: 0;
+  height: $control-height-xs;
+  padding: 0 8px;
+  border-radius: $radius-2xs;
+  font: inherit;
+  // The app's field (`field-surface`): they sat in a well of their own.
+  @include field-surface;
+  @include field-focus;
+}
+
+.studio-edit__rename {
+  flex: 1;
+}
+
+.studio-edit__menu {
+  display: grid;
+  gap: 1px;
+  padding: 4px;
+  // Every menu's face (`menu-face`): it sat in a well with a grey edge.
+  @include menu-face;
+
+  button {
+    display: flex;
+    height: $control-height-xs;
+    align-items: center;
+    gap: 8px;
+    padding: 0 8px;
+    color: $text-primary;
+    border: 0;
+    border-radius: $radius-2xs;
+    background: none;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover {
+      background: $hover-accent;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &.is-ask {
+      color: $text-accent;
+    }
+  }
+}
+
+.studio-edit__list {
+  display: grid;
+  flex: 1 1 96px;
+  min-height: 96px;
+  align-content: start;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden auto;
+  list-style: none;
+}
+
+.studio-edit__row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 2px;
+  border-radius: $radius-2xs;
+
+  &.is-picked {
+    background: $selected-accent;
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, $secondary-light 60%, transparent);
+  }
+
+  &.is-hidden .studio-edit__name {
+    opacity: 0.5;
+  }
+}
+
+.studio-edit__name {
+  display: flex;
+  min-width: 0;
+  height: $control-height-xs;
+  flex: 1;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0 8px;
+  color: $text-primary;
+  border: 0;
+  border-radius: $radius-2xs;
+  background: none;
+  font: inherit;
+  line-height: 26px;
+  text-align: start;
+  cursor: pointer;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  small {
+    flex: none;
+    color: $text-muted;
+    font-size: $text-micro;
+  }
+
+  &:hover {
+    background: $hover-accent;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// A row's flags — Solo, Hide, the lock: faint until the row is under the
+// hand, lit while they hold.
+.studio-edit__flag {
+  display: inline-flex;
+  width: 22px;
+  height: 24px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: $text-muted;
+  border: 0;
+  border-radius: $radius-2xs;
+  background: none;
+  opacity: 0;
+  cursor: pointer;
+
+  svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.4;
+  }
+
+  .studio-edit__row:hover &,
+  &:focus-visible,
+  &[aria-pressed='true'] {
+    opacity: 1;
+  }
+
+  &:hover {
+    color: $ink;
+    background: $hover-accent;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 1.5;
+  }
+}
+
+// Hidden while editing: amber, as every "careful, not as listeners see it"
+// here is.
+.studio-edit__flag--hide[aria-pressed='true'] {
+  color: $ink-caution;
+}
+
+// Solo: lit on the rows it shows, and dimmer but always there on every row
+// that holds one, so a closed group still says something in it is alone.
+.studio-edit__flag--solo {
+  &[aria-pressed='true'] {
+    color: $secondary-light;
+  }
+
+  &.is-inside {
+    color: $secondary-light;
+    opacity: 0.55;
+  }
+}
+
+// EVERYTHING STARTS LOCKED, so a closed lock on every row is the quiet
+// normal and an open one the exception, worn in the accent: a lock shown in
+// amber on every row would shout the one state nothing needs said about.
+// A thing free only because its group is free wears the accent fainter
+// than one unlocked on its own.
+// Doubled, to outrank the pressed flag's full strength above: pressed is
+// what locked is, and locked is every row.
+.studio-edit__flag.studio-edit__flag--lock {
+  opacity: 0.4;
+
+  &.is-free {
+    color: $secondary-light;
+    opacity: 1;
+
+    &.is-inherited {
+      opacity: 0.6;
+    }
+  }
+
+  .studio-edit__row:hover & {
+    opacity: 1;
+  }
+}
+
+// A thing the scene's own file switches off: always there, the one press
+// that turns it back on, as a change.
+.studio-edit__flag--on {
+  color: $ink-caution;
+  opacity: 1;
+}
+
+.studio-edit__name small.is-off {
+  color: $ink-caution;
+}
+
+.studio-edit__thing {
+  @extend %edit-glass;
+
+  display: flex;
+  max-height: 100%;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  grid-row: 4;
+  align-items: center;
+  align-self: end;
+  gap: 6px 14px;
+  padding: 6px 10px;
+  overflow: hidden auto;
+  container: edit-thing / inline-size;
+
+  // The name and what can be done to the thing, a row of their own.
+  > .studio-edit__actions {
+    flex: 1 1 calc(100% - 16em);
+  }
+}
+
+.studio-edit__thing-name {
+  display: flex;
+  max-width: 14em;
+  align-items: center;
+  gap: 6px;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.studio-edit__thing-lock {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: $text-muted;
+
+  &.is-free {
+    color: $secondary-light;
+  }
+}
+
+.studio-edit__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+// Every action wears its picture beside its word.
+.button.small.studio-edit__action,
+.button.small.studio-edit__add {
+  gap: 6px;
+  padding-inline: 9px 11px;
+
+  svg {
+    flex: none;
+    width: 15px;
+    height: 15px;
+  }
+}
+
+.button.small.studio-edit__add {
+  min-height: 26px;
+  padding-block: 2px;
+}
+
+// Too narrow for every word on one row, the pictures stay, each named by
+// its tooltip and its accessible name — all but the suggested action and,
+// on a locked thing, Unlock, which keep theirs: with every word the strip
+// wrapped onto a second row over a stage of ordinary height (measured at
+// 1000px wide, 2026-11-11). Narrower still, those two give theirs up too.
+@container edit-thing (max-width: 1080px) {
+  .button.small.studio-edit__action:not(.is-keep-word) {
+    padding-inline: 7px;
+
+    .studio-edit__action-word {
+      display: none;
+    }
+  }
+}
+
+@container edit-thing (max-width: 560px) {
+  .button.small.studio-edit__action.is-keep-word {
+    padding-inline: 7px;
+
+    .studio-edit__action-word {
+      display: none;
+    }
+  }
+}
+
+// Unlocking is what a locked thing asks of the hand first, so a locked
+// thing's Unlock is the loud action; Delete is the line tier in red
+// (`.button.subtle.danger`).
+
+.studio-edit__field.is-locked input {
+  color: $text-muted;
+  cursor: default;
+}
+
+// The picked thing's lock at its frame's corner, on the scene itself: a
+// round plate that reads on a white sky and a night one.
+.studio-edit__badge {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: $white;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.62);
+  cursor: pointer;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  &.is-free {
+    color: #03222a;
+    border-color: transparent;
+    background: $secondary-light;
+  }
+
+  &:hover {
+    border-color: $white;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// Space held over Edit mode's canvas: the hand that moves the view, over the
+// arrow the overlay keeps for picking.
+.studio-stage__well.is-panning .studio-edit__overlay {
+  cursor: grab;
+}
+
+.studio-stage__well.is-panning.is-dragging .studio-edit__overlay {
+  cursor: grabbing;
+}
+
+.studio-edit__field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+.studio-edit__field-name {
+  color: $text-muted;
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+  @include tracking(0.04em);
+  text-transform: uppercase;
+}
+
+.studio-edit__number {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+
+  span {
+    flex: none;
+    color: $text-muted;
+    font-size: $text-micro;
+  }
+
+  input {
+    width: 52px;
+    padding: 0 6px;
+  }
+
+  // A value that moves on its own wears the amber every "careful" here does.
+  &.is-following input {
+    border-color: color-mix(in srgb, $amber 70%, transparent);
+  }
+}
+
+// A value that moves on its own: one amber pin, which makes it stay.
+.studio-edit__follows {
+  display: inline-flex;
+
+  button {
+    display: inline-flex;
+    width: $control-height-2xs;
+    height: $control-height-2xs;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: $radius-2xs;
+    cursor: pointer;
+    @include button-plain($amber);
+
+    svg {
+      width: 13px;
+      height: 13px;
+    }
+  }
+}
+
+.studio-edit__check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.studio-edit__failure {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 6px 8px;
+  color: $text-primary;
+  border: 1px solid color-mix(in srgb, $red 55%, transparent);
+  border-radius: $radius-2xs;
+  background: color-mix(in srgb, $red 12%, transparent);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    color: $ink-removed;
+  }
+}
+
+// What was picked on the stage, in the chat's box above the typing.
+.studio-chat__picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    max-width: 100%;
+    height: 22px;
+    align-items: center;
+    gap: 2px;
+    padding: 0 2px 0 8px;
+    color: $text-primary;
+    border: 1px solid color-mix(in srgb, $secondary-light 60%, transparent);
+    border-radius: 11px;
+    background: $selected-accent;
+    font-size: $text-micro;
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  button {
+    display: inline-flex;
+    width: 18px;
+    height: 18px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: $radius-xs;
+    cursor: pointer;
+    @include button-plain;
+
+    svg {
+      width: 10px;
+      height: 10px;
+    }
+  }
+}
+
+// What a click would pick, shown before the click: a faint frame and the
+// thing's name over it.
+.studio-edit__frame.is-over {
+  stroke: $white;
+  stroke-dasharray: 3 3;
+  stroke-width: 1;
+  opacity: 0.85;
+}
+
+.studio-edit__over,
+.studio-edit__tag {
+  pointer-events: none;
+}
+
+// A name on the scene: dark round the letters, so it reads on any picture.
+.studio-edit__tag {
+  fill: $white;
+  stroke: rgba(0, 0, 0, 0.75);
+  stroke-width: 3px;
+  paint-order: stroke;
+  font-size: 11px;
+  font-weight: $weight-semibold;
+
+  &.is-picked {
+    fill: $secondary-light;
+  }
+}
+
+// The kind of thing, before its name in the list.
+.studio-edit__kind {
+  flex: none;
+  align-self: center;
+  width: 14px;
+  height: 14px;
+  color: $text-muted;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.3;
+
+  .studio-edit__row.is-picked & {
+    color: $secondary-light;
+  }
+}
+
+// CHANGES NOT SAVED YET: counted on the plate, with Save worn as the one
+// filled button on it and Discard as a quiet word beside it.
+.studio-edit__unsaved {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 6px;
+
+  > span {
+    padding: 0 4px;
+    color: $ink-caution;
+    font-size: $text-micro;
+    font-weight: $weight-semibold;
+    white-space: nowrap;
+  }
+}
+
+.studio-stage__bar .studio-edit__save {
+  padding: 0 12px 0 9px;
+  color: #03222a;
+  background: $secondary-light;
+
+  &:hover {
+    color: #03222a;
+    background: $white;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}

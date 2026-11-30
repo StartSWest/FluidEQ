@@ -17,6 +17,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 @use 'color' as *;
+@use 'constant' as *;
 @use 'theme' as *;
 
 // What is left here belongs to voicing and to nothing else.
@@ -89,6 +90,60 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
+// A game's own sound loaded, the pick is the way to the Gaming Lab
+// (`GameSoundPresetButton`): its chevron points on, not down, because it
+// opens a page rather than a list.
+.voicing-pick__go {
+  transform: rotate(-90deg);
+}
+
+// A preset of the listener's own, in any preset list: its curve glyph in the
+// Preset layer's violet their presets wear (`_ownPresets.scss`), over the
+// accent every other row's glyph takes, lit or not. A shared preset from
+// Featured or Community wears it too: a preset made by a person.
+.rich-pick__glyph:is(.is-own, .is-people),
+.rich-pick__item .rich-pick__glyph:is(.is-own, .is-people),
+.rich-pick__item.is-active .rich-pick__glyph:is(.is-own, .is-people) {
+  color: var(--ink-preset);
+}
+
+// The preset that game's sound is playing, after its name ("Counter-Strike 2
+// · Competitive"): quieter than the name, which it qualifies, and separated
+// the way the strength is, with the glyph its Preset chip wears.
+//
+// Only from `$bp-three-column` up, and not at all below: measured with the
+// side panes open, the name first fits beside the toolbar's title at 1240
+// in English, 1281 in German and past 1366 in French and Russian (all four
+// at 1561), and under that it moved the whole toolbar to a row of its own,
+// pushing the graph down. The glyph alone cost the row too, at 1120 in
+// English and 1300-1330 in French and Russian. The Gaming Lab's top line
+// says what plays at every width (`GamingNowPlaying`).
+.voicing-pick__game-preset {
+  display: none;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.9em;
+  font-weight: $weight-semibold;
+  color: $text-muted;
+  white-space: nowrap;
+
+  &::before {
+    content: '·';
+    color: $text-faint;
+  }
+
+  @media (min-width: $bp-three-column) {
+    display: inline-flex;
+  }
+}
+
+.voicing-pick__game-glyph {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
 // Under the trigger, out of the flow, so a toolbar of eleven controls does not
 // reflow the moment a switch is refused.
 .voicing-pick__refused {
@@ -102,7 +157,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   border: 1px solid rgba($red, 0.5);
   border-radius: $radius-xs;
   background: rgba($red, 0.16);
-  color: rgba($white, 0.92);
+  color: color-mix(in srgb, $ink 92%, transparent);
   font-size: $text-small;
   font-weight: $weight-bold;
   line-height: 1.3;

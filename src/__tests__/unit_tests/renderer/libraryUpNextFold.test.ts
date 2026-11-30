@@ -37,26 +37,37 @@ describe('how the Up next panel folds', () => {
     expect(declarations('.library-up-next.is-collapsed', 'visibility')).toEqual(
       ['hidden'],
     );
+    // It slides from its edge at its full width, never easing the width
+    // itself: a width eased over the move re-laid the shelf every frame and
+    // the cover grid counted its columns again each time (Ivan, 2026-11-15:
+    // "it seems like the grid is trying to figure out how many columns").
     const [opening] = declarations('.library-up-next', 'transition');
-    expect(opening).toMatch(/width var\(--up-next-move\)/);
+    expect(opening).toMatch(/translate var\(--up-next-move\)/);
+    expect(opening).not.toMatch(/width/);
+    // Folding, the width goes in one step once the slide is over.
+    const [folding] = declarations(
+      '.library-up-next.is-collapsed',
+      'transition',
+    );
+    expect(folding).toMatch(/translate var\(--up-next-move\)/);
+    expect(folding).toMatch(/width 0s linear var\(--up-next-move\)/);
     // The arrival-only slide the unmounted panel had is gone with it.
     expect(css).not.toContain('@keyframes up-next-in');
   });
 
-  it('gives the shelf its strip back in the same movement, except under a drag', () => {
-    const shelf = rules.find(
-      ({ selectors, declarations: declared }) =>
-        declared.get('transition') ===
-          'margin-right var(--up-next-move) cubic-bezier(0.32, 0.72, 0, 1)' &&
-        selectors.some((selector) => selector.startsWith('.library-workspace')),
-    );
-    // The drag is excluded in this very selector: a separate override would
-    // be outranked by its chain of `:not()`s, which is how it first shipped.
-    // The card says it is being resized (`LibraryWorkspace`) rather than the
-    // stylesheet asking its subtree with `:has()`.
-    expect(shelf?.selectors.join()).toContain(
-      '.library-workspace:not(.is-resizing-up-next)',
-    );
+  it('gives the shelf its width back in the same movement, except under a drag', () => {
+    // The queue is a column of the card's own grid, sized by the panel: as
+    // the panel narrows the shelf's column takes the width frame by frame,
+    // with no transition of its own to fall out of step. It used to be a
+    // margin on every other child, transitioned to match the panel's.
+    expect(
+      declarations('.library-workspace', 'grid-template-columns'),
+    ).toContain('auto minmax(0, 1fr) auto');
+    expect(declarations('.library-side', 'grid-column')).toContain('3');
+    expect(css).not.toMatch(/transition: margin-right var\(--up-next-move\)/);
+    // A drag moves the edge under the pointer, so the panel's own width
+    // follows it at once. The card says it is being resized
+    // (`LibraryWorkspace`) rather than the stylesheet asking with `:has()`.
     expect(
       declarations(
         '.library-workspace.is-resizing-up-next .library-up-next',
@@ -65,22 +76,30 @@ describe('how the Up next panel folds', () => {
     ).toEqual(['none']);
   });
 
-  it('keeps the full-screen slide in the panel’s own transitions rather than replacing them', () => {
-    const chrome = rules.filter(
-      ({ selectors, declarations: declared }) =>
-        declared.has('transition') &&
-        selectors.some((selector) =>
-          selector.startsWith('.library-workspace.is-video-full'),
-        ),
-    );
-    expect(chrome.length).toBeGreaterThan(0);
-    chrome.forEach(({ selectors }) =>
-      selectors.forEach((selector) =>
-        expect(selector).not.toMatch(/\.library-up-next$/),
+  it('leaves a full-screen film to the picture alone without replacing the panel’s own transitions', () => {
+    // A full-screen film is the film alone (2026-11-15): the panel's column
+    // goes with the rest of the card rather than sliding out of its way.
+    expect(
+      declarations(
+        '.library-workspace.has-video.is-video-full .library-side',
+        'display',
       ),
+    ).toEqual(['none']);
+    // Nothing said for full screen hands the panel a transition list of its
+    // own, which would replace the fold's.
+    const fullScreen = rules.filter(({ selectors }) =>
+      selectors.some((selector) => selector.includes('is-video-full')),
     );
+    expect(fullScreen.length).toBeGreaterThan(0);
+    const transitioned = fullScreen
+      .filter(({ declarations: declared }) => declared.has('transition'))
+      .flatMap(({ selectors }) => selectors);
+    expect(
+      transitioned.filter((selector) => /\.library-up-next$/.test(selector)),
+    ).toEqual([]);
+    // The control: the fold's own list is there to be replaced.
     const [opening] = declarations('.library-up-next', 'transition');
-    expect(opening).toMatch(/transform var\(--up-next-chrome\)/);
+    expect(opening).toMatch(/translate var\(--up-next-move\)/);
   });
 
   it('still folds under reduced motion, shorter, instead of jumping', () => {

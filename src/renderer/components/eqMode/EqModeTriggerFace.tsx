@@ -18,7 +18,7 @@ const EqModeTriggerFace = ({
   end,
 }: {
   customized: boolean;
-  /** The menu's chevron, or the pin of the card it shows instead. */
+  /** What stands at its end: the chevron, pinned or not. */
   end: ReactNode;
 }) => {
   const { t } = useTranslation();
@@ -27,7 +27,7 @@ const EqModeTriggerFace = ({
       {/* Named by a glyph as well as by a word, like every other control
           in these toolbars — and it is the glyph that is left once the row
           runs out of room for words (Ivan, 2026-09-22). */}
-      <MenuIcon name="settings" className="eq-toolbar__icon" />
+      <MenuIcon name="eqMode" className="eq-toolbar__icon" />
       <span className="eq-toolbar__word">{t('eq.mode')}</span>
       <span className="eq-mode-trigger__summary">
         {t(customized ? 'eq.mode.customized' : 'eq.mode.normal')}

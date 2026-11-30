@@ -11,9 +11,11 @@ import {
   levelAtX,
   lightInkAt,
   rampAlong,
+  glowComposite,
   type ISceneDrawn,
   type ISceneFrame,
   type ISceneReading,
+  sparkFill,
 } from './sceneFrame';
 
 /**
@@ -255,7 +257,7 @@ const drawCopy = (
   const { traced } = state;
 
   context.save();
-  context.globalCompositeOperation = 'lighter';
+  context.globalCompositeOperation = glowComposite();
   context.lineJoin = 'round';
   STRANDS.forEach((_, index) => {
     const loudness = strandLoudness(index, music);
@@ -288,7 +290,7 @@ const drawCopy = (
     context.stroke(edge);
   });
   context.globalAlpha = 1;
-  context.fillStyle = 'rgba(255, 255, 255, 0.85)';
+  context.fillStyle = sparkFill(frame.colours, 0.85);
   context.fill(sparks);
   context.restore();
 };

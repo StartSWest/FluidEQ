@@ -10,6 +10,7 @@ const review = {
   'review.reason.rights': '他人の作品',
   'review.reason.offensive': '不快な内容',
   'review.reason.broken': '動かない、または重すぎる',
+  'review.reason.quality': 'まだギャラリーの水準に届いていません',
   'review.reason.other': 'その他',
   'review.state.pending': '審査中',
   'review.state.pendingUpdate': 'バージョン {version} を審査中',
@@ -32,9 +33,16 @@ const review = {
     '{name} のバージョン {version} は承認されませんでした',
   'review.notice.keepsLive':
     'すでに持っている人はバージョン {version} のままです。',
+  'review.notice.blockAccount': '{count} 日間はシーンを審査に送れません。',
+  'review.notice.blockScene':
+    '{count} 日間はこのシーンを再び審査に送れません。',
   'review.notice.gotIt': 'OK',
   'review.notice.openStudio': 'スタジオを開く',
   'review.notice.openMine': 'あなたのシーン',
+  'review.next': '修正して、もう一度公開してください。',
+  'review.mark.rejected': 'ギャラリーへの掲載は承認されませんでした',
+  'review.mark.rejectedOn': '{date} に承認されませんでした',
+  'review.mark.pending': '審査待ち',
 } as const;
 
 export default review;

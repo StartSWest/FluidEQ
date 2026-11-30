@@ -21,6 +21,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'color' as *;
 @use 'spacing' as *;
 @use 'theme' as *;
+@use 'libraryTokens' as *;
 
 .presets-bar {
   position: relative;
@@ -145,7 +146,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
       &:hover,
       &:focus-visible {
-        color: $white;
+        color: $ink;
         background: rgba($red, 0.24);
         outline: none;
       }
@@ -172,17 +173,17 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   .preset-confirm-prompt {
     flex: none;
-    color: $red;
+    color: $ink-removed;
     font-weight: $weight-semibold;
   }
 
   .icons {
     .iconButton:first-child {
-      color: $red;
+      color: $ink-removed;
 
       &:hover,
       &:focus-visible {
-        color: $white;
+        color: $ink;
         background: rgba($red, 0.24);
         outline: none;
       }
@@ -193,8 +194,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
       &:hover,
       &:focus-visible {
-        color: $white;
-        background: rgba($edge-tint, 0.14);
+        color: $ink;
+        background: color-mix(in srgb, $edge-tint 14%, transparent);
         outline: none;
       }
     }
@@ -239,6 +240,53 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
+// FLAT, as the Library's rows are (Ivan, 2026-11-15, of the sound panel's
+// profiles: "make it more flat and remove that background", "same for when
+// not editing"): no box round a row; the profile in use wears the Library's
+// one mark (`studio-mark`) in a rounded row, and the row being renamed stands on the panel
+// with only its field. It was the list's tinted, edged box.
+.profile-list.list-wrapper .list li.preset-list-item {
+  border-color: transparent;
+  border-radius: $radius-xs;
+  background: transparent;
+
+  // The Library's mark, with the app's small corner kept (Ivan: "stop doing
+  // square things"), and the Library's words on it: the text's own ink, as
+  // every chosen Library row has it. It kept the list's accent light, which
+  // on the mark's accent tint stood at under 4:1 on a light window.
+  &.selected {
+    @include studio-mark;
+    border-color: transparent;
+    border-radius: $radius-xs;
+    color: $text-primary;
+  }
+
+  &:has(.preset-rename),
+  &:has(.preset-rename):hover,
+  &:has(.preset-rename):focus-within {
+    background: transparent;
+  }
+
+  // Renaming, the row keeps its height and its name's place (Ivan,
+  // 2026-11-15: "padding, and too tall"): the field is the row's own height,
+  // starts where the name stood, and is the Library search's flat field -
+  // no fill, a hairline inside, the accent's while typing. The app's field
+  // was 38px inside the row's own padding.
+  &:has(.preset-rename) {
+    padding-block: 1px;
+    padding-left: 0;
+  }
+
+  .preset-rename .text-input input[type='text'] {
+    min-height: calc(#{$control-height-sm} - 2px);
+    height: calc(#{$control-height-sm} - 2px);
+    padding: 0 10px;
+    border-radius: $radius-xs;
+    @include field-surface;
+    @include field-focus;
+  }
+}
+
 .profile-list.list-wrapper .list li.preset-list-item {
   display: grid;
   width: 100%;
@@ -268,14 +316,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   .preset-attached {
     flex: 0 0 auto;
     // The same chip as the ACTIVE badge on the output picker above it: one
-    // lime "on", one size, one face.
-    padding: 1px 6px;
-    color: $surface-base;
-    border-radius: $radius-2xs;
-    background: $active;
-    font-size: $text-micro;
-    font-weight: $weight-bold;
-    @include tracking(0.04em);
+    // "on", one size, one face.
+    @include badge-on;
   }
 
   // Revealed on hover/focus so the row stays calm at rest. `visibility`
@@ -286,17 +328,21 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     gap: $spacing-s;
     visibility: hidden;
 
+    // The window's inks, which the glyphs draw in (`currentColor`): they
+    // were painted white, and on a light window the pencil and the cross
+    // were white on white, and white on the chosen row's pale tint.
     .iconButton {
       outline: none;
+      color: $text-muted;
       cursor: pointer;
 
-      &:hover svg path,
-      &:focus-visible:not([aria-disabled='true']) path {
-        fill: $edge-tint;
+      &:hover,
+      &:focus-visible:not([aria-disabled='true']) {
+        color: $ink;
       }
 
-      &:active svg path {
-        fill: $surface-field;
+      &:active {
+        color: $secondary-light;
       }
 
       &[aria-disabled='true'] {

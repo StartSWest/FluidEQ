@@ -10,8 +10,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 import { act, render } from '@testing-library/react';
 import { WINDOW_HOLD_CHANNEL } from '../../../common/windowHold';
-import type { ILibraryPlayerView } from '../../../common/library/playerWire';
-import { NO_PLAYER_VIEW } from '../../../common/library/playerWire';
 import {
   announceWindowHolds,
   holdWindow,
@@ -22,13 +20,15 @@ import WindowHolds from '../../../renderer/shell/WindowHolds';
 import useMakerJobControls from '../../../renderer/karaoke/useMakerJobControls';
 
 let mockOwner: string | undefined;
-let mockView: ILibraryPlayerView = NO_PLAYER_VIEW;
+let mockGamesOn = false;
+let mockGames: { id: string }[] = [];
 
 jest.mock('../../../renderer/audio/playbackOwner', () => ({
   usePlaybackOwner: () => mockOwner,
 }));
-jest.mock('../../../renderer/library/player/corePlayer', () => ({
-  useCorePlayerView: () => mockView,
+jest.mock('../../../renderer/games/useGameSound', () => ({
+  useGamesEnabled: () => mockGamesOn,
+  useGameProfiles: () => mockGames,
 }));
 
 const originalElectron = window.electron;
@@ -47,7 +47,8 @@ beforeEach(() => {
   resetWindowHolds();
   sendMessage.mockReset();
   mockOwner = undefined;
-  mockView = NO_PLAYER_VIEW;
+  mockGamesOn = false;
+  mockGames = [];
   window.electron = {
     ipcRenderer: { sendMessage },
   } as unknown as typeof window.electron;
@@ -120,39 +121,42 @@ describe('the window’s own holds', () => {
     mockOwner = 'karaoke';
     rerender(<WindowHolds />);
     await settle();
-    mockOwner = 'library';
+    // The machine's own player plays without this page.
+    mockOwner = 'system';
     rerender(<WindowHolds />);
     await settle();
     expect(told()).toEqual([[], ['player'], []]);
   });
 
-  it('holds while the Library plays in the page, and never for its host', async () => {
+  it('holds while the Library plays: this page drives its queue and host', async () => {
     const { rerender } = render(<WindowHolds />);
-    mockView = { ...NO_PLAYER_VIEW, deck: 'window', isPlaying: true };
+    mockOwner = 'library';
     rerender(<WindowHolds />);
     await settle();
-    expect(told()).toEqual([['library-window']]);
+    expect(told()).toEqual([['library']]);
 
-    // On the host main plays it, and gives the engine its rack back when it
-    // stops (`sourceAnalysis.ts`): nothing of the page's is needed.
-    mockView = {
-      ...NO_PLAYER_VIEW,
-      deck: 'host',
-      isPlaying: true,
-      libraryGate: { libraryAudible: true, librarySourceReady: false },
-    };
+    // Paused, nothing plays that the page would stop by going.
+    mockOwner = undefined;
     rerender(<WindowHolds />);
     await settle();
-    expect(told()).toEqual([['library-window'], []]);
+    expect(told()).toEqual([['library'], []]);
+  });
 
-    // Paused on the window's own element holds nothing either.
-    mockView = { ...NO_PLAYER_VIEW, deck: 'window', isPlaying: true };
+  it('holds while the game profiles are on, whose sound this page puts on', async () => {
+    const { rerender } = render(<WindowHolds />);
+    mockGamesOn = true;
     rerender(<WindowHolds />);
     await settle();
-    mockView = { ...NO_PLAYER_VIEW, deck: 'window', isPlaying: false };
+    // On with no game to wait for is nothing to do.
+    expect(told()).toEqual([[]]);
+
+    mockGames = [{ id: 'overwatch' }];
     rerender(<WindowHolds />);
     await settle();
-    expect(told()).toEqual([['library-window'], [], ['library-window'], []]);
+    mockGamesOn = false;
+    rerender(<WindowHolds />);
+    await settle();
+    expect(told()).toEqual([[], ['games'], []]);
   });
 
   it('holds while the Maker’s models work, which run in this page', async () => {

@@ -34,79 +34,6 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
-// The auto-switch select, and the window-colours menu beside it, in the View
-// button's face.
-//
-// It kept the settings-page select it is made from: 38px of field with bold
-// body text, between two 28px pills, so the strip read as two rows glued
-// together. Qualified by the strip and the dropdown twice over because the
-// field rule it replaces is `.dropdown > [role='menu']`; the values are the
-// strip's `button` rule, measured off the View button in the running window.
-.live-output-controls
-  :is(.dropdown.graph-auto-cycle > [role='menu'], .graph-scene-look__trigger) {
-  @include ghost-button;
-  min-height: 28px;
-  gap: 5px;
-  padding: 5px 9px;
-  border-radius: $radius-xs;
-  box-shadow: none;
-  @include tracking(0.03em);
-  white-space: nowrap;
-
-  .graph-auto-cycle__icon {
-    width: 11px;
-    height: 11px;
-    flex: 0 0 auto;
-    fill: none;
-    opacity: 0.75;
-    stroke: currentcolor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.5;
-  }
-
-  // The shared chevron draws its 8-unit path in a 16-unit box, so at the View
-  // arrow's width it would be half the size; the box is doubled and the empty
-  // half given back to the gap.
-  .arrow {
-    width: 13px;
-    height: 13px;
-    margin-inline: -3px -4px;
-  }
-
-  // The field's disabled face is a greyed box; in this row a control that
-  // cannot be used keeps the face and edge every control has and says so in
-  // its words alone. At the row's disabled opacity "Auto: Off" was a smudge
-  // over the picture (Ivan, 2026-09-27: "drag points and auto thing" among
-  // the words that need to be clear), and on a face of its own it was the
-  // one box in the row a different colour ("all same as preset").
-  &[aria-disabled='true'] {
-    color: $text-faint;
-    border-color: $border-control;
-    background: $surface-control;
-    cursor: not-allowed;
-  }
-}
-
-// Switching on its own is a state worth seeing, like the View button off
-// Normal, and so is a window in the visualizer's colours; and open, the way
-// every trigger in the row shows its menu is up. Said in white and a lit
-// icon, on the face and the edge every control has: a full-accent edge and a
-// second tint over the face made Backdrop the one box in the row that was a
-// different colour (Ivan, 2026-09-27: "the ambient backdrop still having a
-// different border fix").
-.live-output-controls
-  :is(
-    .dropdown.graph-auto-cycle:is(.is-on, .dropdown--open) > [role='menu'],
-    .graph-scene-look__trigger:is(.is-on, .is-open)
-  ) {
-  color: $white;
-
-  .graph-auto-cycle__icon {
-    opacity: 1;
-  }
-}
-
 // Scrolls inside itself when the window is too short for it, capped from the
 // measurement in GraphViewMenu. `overscroll-behavior` so reaching the end of
 // the list does not carry on and scroll the page behind it, which on a menu
@@ -171,7 +98,7 @@ it under the terms of the GNU General Public License version 3 or later.
     // as disabled — and `$primary-lighter` at any alpha is a muted blue-grey,
     // so every item still looked unavailable. Menu items are the content of a
     // menu; there is nothing for them to recede behind.
-    color: $white;
+    color: $ink;
     font-size: $text-small;
     gap: 8px;
     text-align: left;
@@ -183,7 +110,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
     &:hover {
       background: $hover-accent;
-      color: $white;
+      color: $ink;
     }
 
     // On, rather than merely hovered. The two sizes are exclusive and the tick
@@ -223,7 +150,7 @@ it under the terms of the GNU General Public License version 3 or later.
 .graph-view-menu__divider {
   height: 1px;
   margin: 4px 2px;
-  background: rgba($edge-tint, 0.1);
+  background: color-mix(in srgb, $edge-tint 10%, transparent);
 }
 
 // What the rows under it are about. The same four groups, in the same order,
@@ -343,32 +270,19 @@ it under the terms of the GNU General Public License version 3 or later.
     overflow-wrap: break-word;
   }
 
+  // The one slider (`toggle-knob-slider`), ringed in the menu's floor; its
+  // fill from `rangeFill`.
   input[type='range'] {
+    @include toggle-knob-slider(var(--fill, 0%), $surface-menu-floor);
     width: 100%;
-    height: 3px;
     flex: 0 0 auto;
-    padding: 0;
-    border: none;
-    border-radius: $radius-pill;
-    background: rgba($edge-tint, 0.18);
-    appearance: none;
-    cursor: pointer;
-
-    &::-webkit-slider-thumb {
-      width: 11px;
-      height: 11px;
-      border: none;
-      border-radius: 50%;
-      background: $secondary-light;
-      appearance: none;
-    }
   }
 }
 
 // The wave height slider's snap ticks: the track in a box of its own so the
 // marks can sit on it. A range thumb travels the track minus its own width,
 // so a tick at a value goes at that fraction of the inner 75px, offset by
-// half the 11px thumb — the same place the thumb's centre lands.
+// half the 10px thumb — the same place the thumb's centre lands.
 .graph-view-menu__track {
   position: relative;
   display: inline-flex;
@@ -394,13 +308,13 @@ it under the terms of the GNU General Public License version 3 or later.
   // The value's fraction of the thumb's travel: half a thumb in from each
   // end, whatever the track is wide. It was written against an 86px track,
   // which stopped being true the moment the track became a grid column.
-  left: calc(5.5px + var(--snap-frac, 0) * (100% - 11px));
+  left: calc(5px + var(--snap-frac, 0) * (100% - 10px));
   // A hair the height of the track and a little over, faint: a hint of
   // where the thumb will settle, not a scale.
   width: 1px;
   height: 5px;
   border-radius: 1px;
-  background: rgba($edge-tint, 0.32);
+  background: color-mix(in srgb, $edge-tint 32%, transparent);
   transform: translateY(-50%);
   pointer-events: none;
 }
@@ -416,12 +330,14 @@ it under the terms of the GNU General Public License version 3 or later.
 }
 
 // The window's Tint (`WindowTintSlider`): the colour wheel along the track,
-// every hue at one lightness and strength so no part of it shouts, the thumb
-// white in a dark ring so it reads on any of them, and the colour itself
-// where the other rows put a number.
+// every hue at one lightness and strength so no part of it shouts - the
+// colour under the knob is the value, so there is nothing to fill - and the
+// colour itself where the other rows put a number. The knob is the menu's
+// own, as on Brightness above it (Ivan, 2026-11-18: "it is not the same
+// slider as the others, it has to be the same"): it was painted white, which
+// vanished on a white window.
 .graph-view-menu__slider--hue {
-  input[type='range'] {
-    height: 6px;
+  input[type='range']::-webkit-slider-runnable-track {
     background: linear-gradient(
       90deg,
       oklch(0.72 0.13 0),
@@ -434,11 +350,15 @@ it under the terms of the GNU General Public License version 3 or later.
       oklch(0.72 0.13 315),
       oklch(0.72 0.13 360)
     );
+  }
 
-    &::-webkit-slider-thumb {
-      background: $white;
-      box-shadow: 0 0 0 2px rgba($black, 0.45);
-    }
+  // The row is a group, not one label: the name, the track and the swatch
+  // each answer for themselves (the swatch opens the colour picker).
+  > label {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: break-word;
+    cursor: pointer;
   }
 }
 
@@ -454,17 +374,106 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
-.graph-view-menu__slider > .graph-view-menu__swatch {
+// The Tint's two colours, where the other rows put a number: the window's
+// colour and the other end of its gradient. Both in the value's column, so
+// the track keeps the place and length every other row gives it.
+.graph-view-menu__slider > .graph-view-menu__swatches {
+  display: flex;
+  align-items: center;
   justify-self: end;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: oklch(0.72 0.13 var(--tint-hue, 200));
-  box-shadow: inset 0 0 0 1px rgba($white, 0.25);
+  gap: 5px;
 }
 
-// Rainbow mode's row (`RainbowSwitch`): a switch where the sliders' track and
-// value stand, at the right, the name wrapping as the sliders' names do. Its
+.graph-view-menu__swatch {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  // A button now (it opens FluidEQ's picker): none of a button's own face.
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  appearance: none;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, $edge-tint 35%, transparent);
+  cursor: pointer;
+  transition: box-shadow $motion-fast $ease-out;
+
+  // Pressable: a ring of the accent under the pointer and the keyboard.
+  &:hover,
+  &:focus-visible,
+  &[aria-expanded='true'] {
+    outline: none;
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, $edge-tint 35%, transparent),
+      0 0 0 2px $secondary-light;
+  }
+}
+
+// The second colour while it follows the first: a ring of the first with a
+// plus inside, a slot to fill rather than the same dot twice. Its own colour
+// fills it once picked.
+.graph-view-menu__swatch--follows {
+  background:
+    linear-gradient(var(--swatch), var(--swatch)) center / 8px 2px no-repeat,
+    linear-gradient(var(--swatch), var(--swatch)) center / 2px 8px no-repeat;
+  box-shadow: inset 0 0 0 2px var(--swatch);
+
+  &:hover,
+  &:focus-visible,
+  &[aria-expanded='true'] {
+    box-shadow:
+      inset 0 0 0 2px var(--swatch),
+      0 0 0 2px $secondary-light;
+  }
+}
+
+// The second swatch and the way back to one colour, pinned to its corner.
+.graph-view-menu__second {
+  position: relative;
+  display: flex;
+}
+
+.graph-view-menu__swatch-clear {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  display: grid;
+  width: 13px;
+  height: 13px;
+  padding: 0;
+  place-items: center;
+  color: $text-muted;
+  border: none;
+  border-radius: 50%;
+  background: $surface-menu-floor;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, $edge-tint 45%, transparent);
+  cursor: pointer;
+  transition:
+    color $motion-fast $ease-out,
+    box-shadow $motion-fast $ease-out;
+
+  svg {
+    width: 7px;
+    height: 7px;
+    opacity: 1;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-width: 1.6;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: $text-primary;
+    outline: none;
+    box-shadow: inset 0 0 0 1px $secondary-light;
+  }
+}
+
+// A switch row (`AppIconTintSwitch`, the sparks, the View menu's): a switch
+// where the sliders' track and value stand, at the right, the name wrapping
+// as the sliders' names do. Its
 // own three columns, the glyph's as wide as the sliders' so the names line
 // up: a switch has no track to align, and "Daylight follows Brightness" in a
 // name column sized to leave the track its 96px broke onto two lines.
@@ -483,13 +492,6 @@ it under the terms of the GNU General Public License version 3 or later.
     display: flex;
     grid-column: 3;
     justify-self: end;
-  }
-
-  .switch {
-    --switch-width: 38px;
-    --switch-height: 22px;
-    --switch-thumb: 14px;
-    --switch-inset: 3px;
   }
 }
 
@@ -547,14 +549,7 @@ it under the terms of the GNU General Public License version 3 or later.
 }
 
 .graph-view-menu kbd {
-  flex: 0 0 auto;
-  padding: 1px 5px;
-  border: 1px solid rgba($edge-tint, 0.16);
-  border-radius: 4px;
-  color: $text-muted;
-  font-family: inherit;
-  font-size: $text-eyebrow;
-  white-space: nowrap;
+  @include keycap;
 }
 
 // The graph with no paper: no decibel scale, no frequency marks, no lines
@@ -592,14 +587,7 @@ it under the terms of the GNU General Public License version 3 or later.
   // Keep the options bar as the visible way to change or leave Clean, but
   // remove the legends and editing instructions that describe a drawing which
   // is no longer there.
-  .graph-edit-hint,
-  .graph-legend-menu,
-  .graph-legend-group > .graph-legend:not(.graph-legend--picker),
-  .graph-look-walk > .graph-legend__label {
+  .graph-edit-hint-mark {
     display: none;
-  }
-
-  .graph-legend--picker {
-    margin-inline-start: 0;
   }
 }

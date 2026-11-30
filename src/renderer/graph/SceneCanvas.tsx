@@ -7,28 +7,25 @@ import {
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { sceneMakerOf } from 'common/sceneMaker';
-import type { IScenePack } from 'common/scenePacks';
+import { premiumLookId, type IScenePack } from 'common/scenePacks';
+import type { TSceneFailure } from 'main/scenePackStore';
 import { FULL_VIEW, sceneViewOf, type TSceneView } from 'common/sceneView';
 import { useLiveAudioCapture } from '../audio/LiveAudioContext';
+import { reportSceneColourControls } from '../utils/sceneAppColours';
 import { reportOwnParams, useListenerParams } from '../utils/sceneParamStore';
 import {
   reportOwnResponse,
   useListenerResponse,
 } from '../utils/sceneResponseStore';
-import {
-  blockScene,
-  loadScenePack,
-  reportSceneFailure,
-  type IUsableScene,
-} from '../utils/scenePacks';
-import {
-  blockMemberScene,
-  loadMemberScene,
-  reportMemberSceneFailure,
-  type IUsableMemberScene,
-} from '../utils/memberScenes';
+import { blockScene, loadScenePack } from '../utils/scenePacks';
+import { blockMemberScene, loadMemberScene } from '../utils/memberScenes';
 import { useWatchedSceneWave } from '../utils/sceneWaveStore';
+import { lastSceneBuild, reportSceneBuilt } from '../utils/sceneBuilds';
+import { clearLookRefusal, refuseLook, type TLookRefusal } from './lookRefusal';
+import {
+  memberLookWouldNotBuild,
+  memberVersionWouldNotBuild,
+} from './lookRecovery';
 import useMovableContainer from '../utils/useMovableContainer';
 import { studioSpectrumRect } from '../studio/studioWave';
 import type { ISceneFrame } from './sceneGl';
@@ -36,16 +33,28 @@ import type { ISceneDrawReport } from './sceneRunnerTypes';
 import { forgetSceneDraw, reportSceneDraw } from '../utils/sceneDrawStats';
 import { reportScenePlayed } from './sceneUpdateStore';
 import useSceneRunner, { type ISceneSource } from './useSceneRunner';
-import { reportSceneBeat, reportSceneLeft } from '../utils/scenePulse';
+import useSceneInk from './useSceneInk';
 import { useHoldGraphAutoCycle } from '../utils/graphAutoCycle';
 import { usePointerSparks } from '../utils/pointerSparksStore';
 import { createSceneInteraction } from './sceneInteraction';
+import { readSceneCameraControl } from '../utils/sceneCameraControlStore';
+
 import ScenePointerLayer from './ScenePointerLayer';
 import windowGestures from './windowGestures';
 import { publishGraphSceneRun, type IScenePlot } from './graphScenePlace';
 import { useGraphArriving } from './graphArrival';
+import { useGraphSceneBlur } from '../utils/graphOverlay';
+import {
+  isMemberScene,
+  sceneIdentityOf,
+  sceneMakerOfDrawable,
+  sceneVersionOf,
+  type TDrawableScene,
+} from './sceneIdentity';
+import { settlePreparedScene, takePreparedScene } from './scenePreload';
 
-export type TDrawableScene = IUsableScene | IUsableMemberScene;
+export type { TDrawableScene } from './sceneIdentity';
+export { sceneIdentityOf } from './sceneIdentity';
 
 interface ISceneCanvasProps {
   scene: TDrawableScene;
@@ -82,13 +91,6 @@ const isSameCover = (a: ICoverFrame | undefined, b: ICoverFrame): boolean =>
     (value, index) => Math.abs(value - b.view[index]) < VIEW_EPSILON,
   );
 
-const isMemberScene = (scene: TDrawableScene): scene is IUsableMemberScene =>
-  'kind' in scene && scene.kind === 'member';
-
-/** What a scene is drawn as: a new one starts the clock and the fade again. */
-export const sceneIdentityOf = (scene: TDrawableScene): string =>
-  isMemberScene(scene) ? scene.lookId : scene.id;
-
 /**
  * The graph's Plus look, or a member's scene, drawn on the GPU — one renderer
  * for it, above the pages (`GraphScene`), wherever it is drawn.
@@ -99,15 +101,23 @@ export const sceneIdentityOf = (scene: TDrawableScene): string =>
  * comes from, what failing means for it, and where its canvas stands.
  *
  * EVERY FAILURE PATH IS THE SAME PATH. A shader that will not compile, a GPU
- * context lost, a machine too slow at the ladder's floor — each reports the
- * scene unusable to its store, `useSceneLook` answers null, and the chart
- * mounts the 2D canvas with the scene's own fallback form. Nothing here draws
- * an error; the fallback form is the error state, and it is a working
- * visualizer.
+ * context lost twice running, a GPU stalled even at an eighth of the panel
+ * and the slow rate, no graphics to draw with - each sets the scene aside to
+ * its store with its reason (`lookRefusal.ts`), `useSceneLook` answers null,
+ * and the chart shows the scene's own state in its place with Try again
+ * (`sceneTrouble.ts`). Never a standard look standing in for it (Ivan,
+ * 2026-11-14: "only the full scene can show, always"). A first lost context
+ * is restored by the worker and the same scene drawn again.
  *
- * How it is run — its size ladder, the brightness limiter, whether it is
- * compiled ahead — follows from who made it (`sceneRules.ts`), exactly as it
- * does on the desktop, in the Library's player and on the Studio's stage.
+ * A VERSION THAT WILL NOT COMPILE IS NOT A FAILURE OF THE SCENE. The version
+ * before it plays on — the one already drawn, or the last one that built here
+ * (`sceneBuilds.ts`) — and the driver's words go to the log. Only a scene with
+ * nothing of it that builds is set aside.
+ *
+ * How it is run — its size ladder, whether it is compiled ahead, what a GPU
+ * reset costs it — follows from who made it (`sceneRules.ts`), exactly as it
+ * does on the desktop, in the Library's player and on the Studio's stage. How
+ * its picture reaches the screen does not: that is the same for every scene.
  */
 export default function SceneCanvas({
   scene,
@@ -117,41 +127,88 @@ export default function SceneCanvas({
   const member = isMemberScene(scene);
   // A scene this listener made is one they have watched: the source says so
   // below, and the runner alone decides what follows (`sceneRules.ts`).
-  const madeBy = sceneMakerOf({ member, own: member && scene.own });
+  const madeBy = sceneMakerOfDrawable(scene);
   const key = sceneIdentityOf(scene);
-  const version = scene.revision ?? String(scene.version);
+  const version = sceneVersionOf(scene);
   const name = scene.names.en;
-  const source = useMemo<ISceneSource>(
-    () =>
-      member
-        ? {
-            identity: key,
-            version: String(version),
-            name,
-            load: () => loadMemberScene(key),
-            block: () => blockMemberScene(key),
-            reportFailure: (reason) => {
-              reportMemberSceneFailure(key, reason).catch(() => undefined);
-            },
-            tooSlow: () => blockMemberScene(key),
-            madeBy,
-          }
-        : {
-            identity: key,
-            version: String(version),
-            name,
-            load: () => loadScenePack(key),
-            block: () => blockScene(key),
-            reportFailure: (reason) => {
-              reportSceneFailure(key, reason).catch(() => undefined);
-            },
-            // A slow session is a fact about the machine right now, not about
-            // the pack: fall back until the next launch, write nothing down.
-            tooSlow: () => blockScene(key),
-            madeBy,
+  const { names } = scene;
+  const source = useMemo<ISceneSource>(() => {
+    // What the graph had to put aside, said where it was picked
+    // (`lookRefusal.ts`), and shown in its place (`sceneTrouble.ts`).
+    const lookId = member ? key : premiumLookId(key);
+    const refused = (reason: TLookRefusal) => refuseLook(lookId, names, reason);
+    const failed = (reason: TSceneFailure) =>
+      refused(reason === 'compile' ? 'compile' : 'driver');
+    return member
+      ? {
+          identity: key,
+          surface: 'graph',
+          lookId,
+          version: String(version),
+          name,
+          load: () => loadMemberScene(key),
+          block: () => {
+            refused('unavailable');
+            blockMemberScene(key);
           },
-    [member, madeBy, key, version, name],
-  );
+          // Why, in the driver's words, is the runner's line in the log
+          // (`common/sceneFailureLog.ts`); here it is set aside.
+          reportFailure: (reason) => {
+            // Set aside first: where the graph's choice lands is how the
+            // recovery knows the listener has not chosen something else.
+            blockMemberScene(key);
+            if (reason !== 'compile') {
+              failed(reason);
+              return;
+            }
+            // A better copy before any word of it (`lookRecovery.ts`).
+            memberLookWouldNotBuild(lookId, names).catch(() =>
+              refused('compile'),
+            );
+          },
+          versionFailed: () => {
+            memberVersionWouldNotBuild(lookId).catch(() => undefined);
+          },
+          lastBuilt: () => lastSceneBuild(key),
+          built: () => {
+            clearLookRefusal(lookId);
+            reportSceneBuilt(key, String(version));
+          },
+          tooSlow: () => {
+            refused('heavy');
+            blockMemberScene(key);
+          },
+          madeBy,
+        }
+      : {
+          identity: key,
+          surface: 'graph',
+          lookId,
+          version: String(version),
+          name,
+          load: () => loadScenePack(key),
+          block: () => {
+            refused('unavailable');
+            blockScene(key);
+          },
+          reportFailure: (reason) => {
+            failed(reason);
+            blockScene(key);
+          },
+          lastBuilt: () => lastSceneBuild(premiumLookId(key)),
+          built: () => {
+            clearLookRefusal(lookId);
+            reportSceneBuilt(lookId, String(version));
+          },
+          // A slow session is a fact about the machine right now, not about
+          // the pack: set aside until Try again or the next launch.
+          tooSlow: () => {
+            refused('heavy');
+            blockScene(key);
+          },
+          madeBy,
+        };
+  }, [member, madeBy, key, version, name, names]);
 
   // The music it answers, held open here as well as by the plot: off the
   // graph's page, in the Backdrop, nothing else may be listening.
@@ -165,11 +222,16 @@ export default function SceneCanvas({
   // The automatic switching counts a look's time from its first frame, not
   // from the moment it was chosen (`graphAutoCycle.ts`).
   useHoldGraphAutoCycle(drawnIdentity !== key);
-  // Where the window's pulse starts from: the plot's panel while there is
-  // one, the middle of the window while the scene is only the Backdrop.
+  // The pack of the scene ON SCREEN, for what it throws from the hand
+  // (`ScenePointerLayer`): the pack built is held until its first frame is
+  // drawn. Taken as it was built, the next scene's pieces were thrown over
+  // the last one's picture, which stays up until that frame
+  // (`shownGraphScene.ts`).
+  const builtRef = useRef<{ identity: string; pack: IScenePack } | undefined>(
+    undefined,
+  );
+  const [shownPack, setShownPack] = useState<IScenePack>();
   const panel = plot?.panel;
-  const panelRef = useRef(panel);
-  panelRef.current = panel;
   const onDrawn = useCallback(
     (
       frame: ISceneFrame,
@@ -181,25 +243,20 @@ export default function SceneCanvas({
       if (frame.fade > 0 && drawnRef.current !== key) {
         drawnRef.current = key;
         setDrawnIdentity(key);
+        const built = builtRef.current;
+        if (built?.identity === key) {
+          setShownPack(built.pack);
+        }
       }
-      // The window beats on the beats this scene is drawing, when the
-      // graph's mode asks it to (`ScenePulse.tsx`).
-      reportSceneBeat('graph', frame, panelRef.current);
-      // And the Processes dialog says what it is costing.
+      // The Processes dialog says what it is costing.
       reportSceneDraw('graph', name, report);
     },
     [key, name],
   );
-  // The window's light goes with the graph's scene when it stops being drawn
+  // Its line in the Processes dialog goes when it stops being drawn
   // anywhere. Not when the look changes: the next scene is drawn in this same
-  // place and carries the light on.
-  useEffect(
-    () => () => {
-      reportSceneLeft('graph');
-      forgetSceneDraw('graph');
-    },
-    [],
-  );
+  // place and takes the line over.
+  useEffect(() => () => forgetSceneDraw('graph'), []);
 
   // The listener's own attack and release for this visualizer, from the
   // graph's menu, over the timing its pack came with.
@@ -218,14 +275,19 @@ export default function SceneCanvas({
     [chosen, chosenParams],
   );
   const authorId = isMemberScene(scene) ? scene.authorId : undefined;
-  // The pack drawn, for what it throws from the hand (`ScenePointerLayer`).
-  const [drawnPack, setDrawnPack] = useState<IScenePack>();
   const onLoaded = useCallback(
     (pack: IScenePack) => {
-      setDrawnPack(pack);
+      builtRef.current = { identity: key, pack };
+      // A new version of the scene on screen is drawn from the next frame,
+      // swapped in place; any other waits for its first (`onDrawn`).
+      if (drawnRef.current === key) {
+        setShownPack(pack);
+      }
       reportOwnResponse(lookId, pack.response);
       // What the menu draws a row from: the controls this pack declares.
       reportOwnParams(lookId, pack.params);
+      // And the colours it chose, which the window's own follow.
+      reportSceneColourControls(lookId, pack);
       // Every version that becomes the drawn one, an update swapped in place
       // included: the picker's "new" marks and the graph's one notice.
       reportScenePlayed({
@@ -235,55 +297,73 @@ export default function SceneCanvas({
         ...(authorId ? { authorId } : {}),
       }).catch(() => undefined);
     },
-    [lookId, authorId],
+    [key, lookId, authorId],
   );
 
   // The viewer's hands on the scene: a camera to turn where the scene has
   // one, the pointer and taps where it answers them. One for the life of the
   // renderer, so a camera turned on the plot is still turned when the plot
   // comes back.
-  const interaction = useMemo(createSceneInteraction, []);
-  const dragTurnsRef = useRef(plot?.dragTurns === true);
-  dragTurnsRef.current = plot?.dragTurns === true;
+  const interaction = useMemo(
+    () => createSceneInteraction(readSceneCameraControl),
+    [],
+  );
 
-  // The plot's loading and its reset read this (`ScenePlot`).
+  const layerName = target.dataset.sceneLayer;
+  // The same test as `layer` below: a layer is an element that names one.
+  const isOnLayer = Boolean(layerName);
+  // Whether anybody can see the canvas, as the runner answers it (`onShown`).
+  // Assumed seen until it answers, as the runner assumes: assumed unseen,
+  // the window would let the scene of the picture on screen go before the
+  // runner had said a word (`shownGraphScene.ts`).
+  const [isShown, setIsShown] = useState(true);
+  // The plot's loading and its reset read this (`ScenePlot`), and the
+  // window's elements whether there is a picture to keep them for
+  // (`GraphScene`).
   useLayoutEffect(() => {
     publishGraphSceneRun({
       interaction,
+      isOnLayer,
+      isShown,
       ...(drawnIdentity === undefined ? {} : { drawnIdentity }),
     });
-  }, [interaction, drawnIdentity]);
+  }, [interaction, drawnIdentity, isOnLayer, isShown]);
   useLayoutEffect(() => () => publishGraphSceneRun(undefined), []);
+  // A scene Auto built ahead goes on without the plot's loading ring
+  // (`scenePreload.ts`) until its first frame says so through the run above,
+  // published first in this same commit so the plot never sees neither; and
+  // a scene handed over or put away before drawing gives the claim up.
+  useLayoutEffect(() => {
+    if (drawnIdentity === key) {
+      settlePreparedScene(key);
+    }
+  }, [drawnIdentity, key]);
+  useLayoutEffect(() => () => settlePreparedScene(key), [key]);
 
   // The root marked with the layer the scene is drawn on while it is there
-  // (`data-scene-layer`, `sceneCover.ts`): `is-scene-backdrop` veils the
-  // panes' surfaces (`SceneCover.scss`), and the drawings that read their
-  // colours from the root (`readSurface`, the level meter's wells) are told
-  // by its class, which is what their cache of those colours watches;
-  // `is-scene-column` lifts the EQ head over the picture.
+  // (`data-scene-layer`, `sceneCover.ts`): `is-scene-column` lifts the EQ
+  // head over the picture, and the drawings that read their colours from the
+  // root (`readSurface`, the level meter's wells) are told by its class,
+  // which is what their cache of those colours watches.
   //
-  // The Backdrop's only once this canvas has drawn a picture. The mark turns
-  // every pane to glass and floats it, and the layer under the glass holds
-  // nothing but the floor until the scene's first frame: marked at once, the
-  // window showed its glass over a flat dark ground for as long as the scene
-  // took to compile, then the picture (Ivan, 2026-09-29: "jump straight to
-  // the visualizer graphics so we don't see this"). Unmarked, the layer
-  // stands under the root's floor, out of sight, and the scene draws there
-  // all the same; the window stays as it was and takes the Backdrop whole
-  // with the picture in it. Any look's first frame counts: the next look is
-  // handed to this same canvas, so changing looks inside the Backdrop does
-  // not take the glass away while the next one compiles.
-  const layerName = target.dataset.sceneLayer;
-  const isLayerReady = layerName !== 'backdrop' || drawnIdentity !== undefined;
+  // Only once the canvas has drawn its first frame, which is where the
+  // scene's own fade starts: marked at mount, the head, the tab row and the
+  // legend took their over-the-picture faces while the scene was still
+  // compiling, so the top bar changed first and the picture came in after it
+  // (Ivan, 2026-11-17: "it all has to paint together, with a fade"). Kept
+  // while the next look is handed to this same canvas, so a change of scene
+  // does not take the faces off and put them back. `layerName` is read above,
+  // where the run says whether the canvas is on a layer.
+  const hasDrawn = drawnIdentity !== undefined;
   useLayoutEffect(() => {
-    if (!layerName || !isLayerReady) {
+    if (!layerName || !hasDrawn) {
       return undefined;
     }
     const mark = `is-scene-${layerName}`;
     const root = document.documentElement;
     root.classList.add(mark);
     return () => root.classList.remove(mark);
-  }, [layerName, isLayerReady]);
+  }, [layerName, hasDrawn]);
 
   // On a layer, the layer's size and where the plot's panel stands on it.
   // Measured whenever either box changes: the graph moving down the column
@@ -322,6 +402,9 @@ export default function SceneCanvas({
   // Only the layer's own: the render that moves the canvas onto the plot
   // still holds the last layer's box until the effect above clears it.
   const frame = layer ? cover : undefined;
+  // On the EQ column, the head's words and the graph's figures are inked for
+  // the picture behind them.
+  const ink = useSceneInk(layerName === 'column' ? layer : undefined);
 
   // The wave as the plot last drew it, carried on with the picture off the
   // graph; before any plot, the wave it is watched with where there is no
@@ -347,8 +430,12 @@ export default function SceneCanvas({
   // screen: the plot is framing it through every layout in between, and only
   // a frame of the size it settles at lets it go (`sceneWorkerClient.ts`).
   const arriving = useGraphArriving();
+  // The graph's Blur over this scene, where it lays one: drawn at the
+  // pixels that survive it (`sceneBlurScale.ts`).
+  const blurPx = useGraphSceneBlur();
   const sceneRef = useSceneRunner({
     source,
+    ...(blurPx > 0 ? { blurPx } : {}),
     width,
     height,
     spectrumRect,
@@ -357,8 +444,11 @@ export default function SceneCanvas({
     tuning,
     onDrawn,
     onLoaded,
+    onShown: setIsShown,
     interaction,
     placement: target,
+    ...(ink ? { probe: ink } : {}),
+    adopt: takePreparedScene,
   });
 
   // On the plot, not on the scene's own layer, which takes no pointer: the
@@ -371,11 +461,6 @@ export default function SceneCanvas({
     }
     return interaction.attach(plotElement, {
       frame: () => panel.getBoundingClientRect(),
-      turns: (event) =>
-        event.button === 1 ||
-        event.button === 2 ||
-        (event.button === 0 && dragTurnsRef.current),
-      grabs: () => dragTurnsRef.current,
       owns: (element) =>
         Boolean(
           element.closest('.graph-edit-point, .chart-limit, .chart-presence'),
@@ -395,24 +480,30 @@ export default function SceneCanvas({
           ref={sceneRef}
           className="chart-scene-canvas"
           aria-hidden="true"
-          style={{ width, height }}
+          // The graph's Blur where it is this scene's: on the element itself,
+          // because the scene is often drawn on the layer behind the window,
+          // outside the card that knows the blur.
+          style={{
+            width,
+            height,
+            ...(blurPx > 0 ? { filter: `blur(${blurPx}px)` } : {}),
+          }}
         />,
         container,
       )}
       {/* What it throws from the mouse, while the Window colours menu's
-          switch allows. On a layer behind the whole window - the Backdrop -
-          beside the picture, under the app's glass, following the mouse
-          anywhere over the window; on the plot, over its panel, following
-          the hands the plot gives the scene. */}
+          switch allows. On the column's layer beside the picture, following
+          the mouse anywhere over the window; on the plot, over its panel,
+          following the hands the plot gives the scene. */}
       {sparks &&
-        drawnPack?.pointer &&
+        shownPack?.pointer &&
         (layer
           ? createPortal(
               <ScenePointerLayer
                 gestures={windowGestures}
-                pointer={drawnPack.pointer}
-                ambient={drawnPack.ambient}
-                artwork={drawnPack.artwork}
+                pointer={shownPack.pointer}
+                ambient={shownPack.ambient}
+                artwork={shownPack.artwork}
               />,
               container,
             )
@@ -420,9 +511,9 @@ export default function SceneCanvas({
             createPortal(
               <ScenePointerLayer
                 gestures={interaction.onGesture}
-                pointer={drawnPack.pointer}
-                ambient={drawnPack.ambient}
-                artwork={drawnPack.artwork}
+                pointer={shownPack.pointer}
+                ambient={shownPack.ambient}
+                artwork={shownPack.artwork}
               />,
               panel,
             ))}

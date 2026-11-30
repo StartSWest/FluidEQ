@@ -13,9 +13,17 @@ import type { IChatSession } from './chatLaunch';
 import { userLine, type IChatMessage } from './chatMessage';
 import { chatPictureFromBytes, chatPictureFromDataUrl } from './chatPicture';
 import type { TChatQueue } from './chatQueue';
+import { stopFields, type IChatStop } from './chatStop';
 import type { TChatStreamEvent } from './chatStream';
-import { keepReplyVersion } from './chatVersions';
-import endProcessTree from './endProcessTree';
+import { keepReplyVersion, nextReplyVersion } from './chatVersions';
+import {
+  clearOldNote,
+  noteDue,
+  noteAskWords,
+  noteMarkOf,
+  type INoteTranslation,
+} from './noteDue';
+import { createReplyPictures, type TFetchMade } from './chatPicturesFlow';
 import withEvent from './replyEvents';
 
 type TReply = Extract<TStudioChatEntry, { kind: 'claude' }>;
@@ -31,8 +39,23 @@ interface IChatTurnsDeps {
   /** The chat saved with the reply being written in it, as far as it got. */
   saveWith(projectId: string, reply: TReply): void;
   versionsOf(projectId: string): string;
+  /** The chat's entries, for the number its next kept version shows. */
+  entriesOf(projectId: string): readonly TStudioChatEntry[];
   /** A card waiting on the member, or a picture being made, ends. */
   dropAsks(projectId: string): void;
+  /**
+   * Whether the scene in this folder has a version in the gallery; without
+   * it no turn is followed by a request for the update note.
+   */
+  isPublished?: (folder: string) => boolean;
+  /**
+   * When a scene's version in the gallery went out, as the gallery last
+   * said: an update note written before it is that version's, taken out
+   * before a turn can fold into it (`clearOldNote`).
+   */
+  galleryAt?: (sceneId: string) => number | undefined;
+  /** A finished Higgsfield picture brought in (`chatPicturesFlow.ts`). */
+  fetchMade?: TFetchMade;
 }
 
 /** One of Claude Code's own control requests, as a line of its input. */
@@ -60,14 +83,27 @@ const createChatTurns = ({
   save,
   saveWith,
   versionsOf,
+  entriesOf,
   dropAsks,
+  isPublished = () => false,
+  galleryAt = () => undefined,
+  fetchMade,
 }: IChatTurnsDeps) => {
   const write = (session: IChatSession, line: string) => {
-    session.child.stdin?.write(line);
+    session.process.write(line);
   };
+  const pictures = createReplyPictures({
+    fetchMade,
+    entriesOf,
+    upsert,
+    tell,
+    save,
+    saveWith,
+  });
 
   /** A new reply, working, shown before Claude has said a word. */
   const open = (projectId: string, session: IChatSession, id?: string) => {
+    session.replyFrom = session.process.position();
     session.reply = {
       kind: 'claude',
       id: id ?? randomUUID(),
@@ -88,13 +124,15 @@ const createChatTurns = ({
     projectId: string,
     session: IChatSession,
     state: 'done' | 'stopped' | 'failed',
-    failure?: TStudioChatFailure,
+    stop?: IChatStop,
   ) => {
     const { reply } = session;
     if (!reply) {
       return;
     }
     session.reply = undefined;
+    session.replyFrom = undefined;
+    pictures.forget(reply);
     session.controller?.abort();
     session.controller = undefined;
     dropAsks(projectId);
@@ -102,6 +140,7 @@ const createChatTurns = ({
       reply,
       session.folder,
       versionsOf(projectId),
+      nextReplyVersion(entriesOf(projectId)),
     );
     upsert(projectId, {
       ...reply,
@@ -109,7 +148,7 @@ const createChatTurns = ({
       steps: reply.steps.map((step) =>
         step.state === 'running' ? { ...step, state: 'failed' } : step,
       ),
-      ...(failure && state === 'failed' ? { failure } : {}),
+      ...(stop && state === 'failed' ? stopFields(stop) : {}),
       ...(version === undefined ? {} : { version }),
     });
     save(projectId);
@@ -120,6 +159,11 @@ const createChatTurns = ({
    * next step. The line's uuid, or nothing when nothing waited.
    */
   const hand = (projectId: string, session: IChatSession) => {
+    // On the account the member left: what waits goes to the Claude Code
+    // that follows this one, on the account signed in now.
+    if (session.retiring) {
+      return undefined;
+    }
     const line = randomUUID();
     const messages = queue.send(projectId, line);
     if (messages.length === 0) {
@@ -127,6 +171,61 @@ const createChatTurns = ({
     }
     write(session, userLine(line, ...messages));
     return line;
+  };
+
+  /**
+   * FluidEQ asks for the update note, or for the line the member set to be
+   * written in every language: a reply of its own, nothing shown as the
+   * member's.
+   */
+  const askNote = (
+    projectId: string,
+    session: IChatSession,
+    translation?: INoteTranslation,
+    first = false,
+  ) => {
+    clearOldNote(session.folder, galleryAt);
+    session.askingNote = true;
+    open(projectId, session);
+    write(
+      session,
+      userLine(randomUUID(), {
+        words: noteAskWords(translation, first),
+      }),
+    );
+  };
+
+  /**
+   * A turn ended well with nothing waiting after it: the scene's note is
+   * settled now. Asked for when the turn changed a scene in the gallery and
+   * left its note as it was (`noteDue.ts`); never after FluidEQ's own ask,
+   * which would ask for ever if the AI did not write it.
+   */
+  const settleNote = (projectId: string, session: IChatSession) => {
+    const mark = session.noteMark;
+    const asked = session.askingNote;
+    session.noteMark = undefined;
+    session.askingNote = false;
+    if (asked || !mark) {
+      return;
+    }
+    if (noteDue(mark, noteMarkOf(session.folder))) {
+      askNote(projectId, session);
+    }
+  };
+
+  /** Lines handed over and not read yet taken back from Claude Code: they wait again. */
+  const withdraw = (projectId: string, session: IChatSession) => {
+    queue.lines(projectId).forEach((line) =>
+      write(
+        session,
+        controlLine({
+          subtype: 'cancel_async_message',
+          message_uuid: line,
+        }),
+      ),
+    );
+    queue.unsend(projectId);
   };
 
   /** Claude Code read a line: when it was queued, it joins the chat there. */
@@ -163,9 +262,26 @@ const createChatTurns = ({
       /** The failed reply this one takes the place of, by its id. */
       replacing?: string,
     ) => {
+      // Taken once until the note is settled: turns that end with more
+      // waiting, or stopped, are judged together at the next good end. Only
+      // for a scene in the gallery, which has a version to be new against: a
+      // first version's line is asked for by the publish dialog.
+      if (!session.noteMark && isPublished(session.folder)) {
+        clearOldNote(session.folder, galleryAt);
+        session.noteMark = noteMarkOf(session.folder);
+      }
       open(projectId, session, replacing);
       write(session, userLine(randomUUID(), ...messages));
     },
+
+    /**
+     * A reply a FluidEQ before this one left running, open again under its
+     * own id and empty, for what Claude Code said from where it began to be
+     * read into it again (`chatAdopt.ts`). Nothing is written: Claude Code
+     * has its turn already.
+     */
+    resume: (projectId: string, session: IChatSession, id: string) =>
+      open(projectId, session, id),
 
     /** The member's messages as one, joining the conversation as written. */
     show: (projectId: string, messages: readonly TWords[]) => {
@@ -177,6 +293,23 @@ const createChatTurns = ({
         text: messages.map(({ words }) => words).join('\n\n'),
         ...(shown ? { picture: shown } : {}),
       });
+    },
+
+    /**
+     * The publish dialog found an update with no note: the chat asked for
+     * it now. False when a reply is running, whose end asks by itself.
+     */
+    askForNote: (
+      projectId: string,
+      session: IChatSession,
+      translation?: INoteTranslation,
+      first = false,
+    ) => {
+      if (session.reply || queue.hasSent(projectId)) {
+        return false;
+      }
+      askNote(projectId, session, translation, first);
+      return true;
     },
 
     /** Whether Claude is answering, or about to answer what it was handed. */
@@ -217,6 +350,16 @@ const createChatTurns = ({
       if (!session.reply) {
         return false;
       }
+      // On the account the member left, nothing more is handed to it: the
+      // step it is on ends, and so does the reply, so that what waits is
+      // read next by a Claude Code on the account signed in now.
+      if (session.retiring) {
+        if (queue.list(projectId).length > 0) {
+          session.sendingNow = true;
+          write(session, controlLine({ subtype: 'interrupt' }));
+        }
+        return true;
+      }
       const handed = queue.lines(projectId);
       const line = hand(projectId, session) ?? handed[handed.length - 1];
       if (line === undefined) {
@@ -234,19 +377,26 @@ const createChatTurns = ({
       return true;
     },
 
-    /** One event of Claude Code's stream, into the reply it belongs to. */
+    /**
+     * One event of Claude Code's stream, into the reply it belongs to. At a
+     * reply's end, how it ended.
+     */
     onEvent: (
       projectId: string,
       session: IChatSession,
-      event: Exclude<TChatStreamEvent, { type: 'session' }>,
-    ) => {
+      // A permission question is the member's to answer (`chatPermission.ts`).
+      event: Exclude<
+        TChatStreamEvent,
+        { type: 'session' } | { type: 'permission' }
+      >,
+    ): 'done' | 'stopped' | 'failed' | undefined => {
       if (event.type === 'read') {
         read(projectId, session, event);
-        return;
+        return undefined;
       }
       const { reply } = session;
       if (!reply) {
-        return;
+        return undefined;
       }
       if (event.type === 'end') {
         let state: 'done' | 'stopped' | 'failed' = 'done';
@@ -257,17 +407,38 @@ const createChatTurns = ({
         }
         session.stopping = false;
         session.sendingNow = false;
-        close(projectId, session, state, event.failure);
+        close(
+          projectId,
+          session,
+          state,
+          event.failure ? { ...event, failure: event.failure } : undefined,
+        );
+        // On the account the member left, it takes nothing more: lines it
+        // was handed before the switch and has not read wait again, for the
+        // Claude Code that follows, and the note is judged at that one's
+        // next good end, against the scene as this turn found it.
+        if (session.retiring) {
+          withdraw(projectId, session);
+          return state;
+        }
         // Stopped or done, what waits goes on, read as Claude's next turn
         // (2026-10-16: "stop but read any pending message and continue with
         // those until user stop them"). A failure keeps it waiting: the
         // plan's limit or a sign-in would refuse it the same way.
         if (state !== 'failed') {
-          hand(projectId, session);
+          const handed = hand(projectId, session);
+          if (state === 'done' && handed === undefined) {
+            settleNote(projectId, session);
+          }
         }
-        return;
+        return state;
       }
-      session.reply = withEvent(reply, event);
+      session.reply = withEvent(reply, pictures.hashed(event));
+      if (event.type === 'step') {
+        pictures.began(event.step, session.folder);
+      } else if (event.type === 'step-end') {
+        pictures.ended(projectId, session, event);
+      }
       if (event.type !== 'text') {
         saveWith(projectId, { ...session.reply });
       }
@@ -276,6 +447,7 @@ const createChatTurns = ({
       if (event.type === 'step') {
         hand(projectId, session);
       }
+      return undefined;
     },
 
     /**
@@ -287,26 +459,18 @@ const createChatTurns = ({
      */
     stop: (projectId: string, session: IChatSession) => {
       if (!session.reply) {
-        const lines = queue.lines(projectId);
-        lines.forEach((line) =>
-          write(
-            session,
-            controlLine({
-              subtype: 'cancel_async_message',
-              message_uuid: line,
-            }),
-          ),
-        );
-        queue.unsend(projectId);
+        withdraw(projectId, session);
         return;
       }
       if (session.stopping) {
-        endProcessTree(session.child);
+        session.process.end();
         return;
       }
       session.stopping = true;
-      // A picture being made, or a card waiting on the member, ends with it.
+      // A picture being made or brought in, or a card waiting on the member,
+      // ends with it.
       session.controller?.abort();
+      pictures.end(session);
       dropAsks(projectId);
       write(session, controlLine({ subtype: 'interrupt' }));
     },
@@ -321,14 +485,16 @@ const createChatTurns = ({
       failure: TStudioChatFailure,
     ) => {
       queue.unsend(projectId);
+      pictures.end(session);
       const stopped = session.stopping;
       session.stopping = false;
       session.sendingNow = false;
+      session.askingNote = false;
       close(
         projectId,
         session,
         stopped ? 'stopped' : 'failed',
-        stopped ? undefined : failure,
+        stopped ? undefined : { failure },
       );
     },
   };

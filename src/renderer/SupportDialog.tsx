@@ -36,13 +36,13 @@ import {
   toggleAdBlockRevealed,
   useIsAdBlockRevealed,
 } from './utils/adBlockReveal';
-import { winEuphoria } from './utils/euphoriaMode';
 import supportQrImage from '../../assets/support-qr.png';
 import DialogFrame from './components/DialogFrame';
 import MemoryTraceButton from './components/MemoryTraceButton';
 import QrCode from './components/QrCode';
 import RhythmGame, { IRhythmGameHandle } from './components/RhythmGame';
 import SupportRainbowUnlock from './components/SupportRainbowUnlock';
+import SponsorLink from './components/SponsorLink';
 import { SupportPetHero } from './SupportPet';
 import { useTranslation } from './utils/I18nContext';
 import isOwnAnimationEnd from './utils/ownAnimationEnd';
@@ -247,12 +247,12 @@ export default function SupportDialog({
                 }
               }}
             >
-              <SupportPetHero hasContributed={hasContributed} />
+              <SupportPetHero hasContributed={hasContributed} mood={mood} />
               {/* How long the face the tap earned stays: this mark's hold,
                   keyed on the tap so each one gets the whole of it, and its
                   end is what puts her resting face back. It was a timer,
                   which ran on behind a covered window. Draws nothing — the
-                  face is the classes on the button. */}
+                  face is the mood handed to her. */}
               {mood && (
                 <span
                   key={petTaps}
@@ -305,65 +305,66 @@ export default function SupportDialog({
       >
         {/* The ask comes first, where the eye lands on the right side: the
             ways to give, each with what opens it. */}
-        {(hasCoffee || hasStripe) && (
-          <section className="dialog-frame__group support-dialog__give">
-            {hasCoffee && (
-              <div className="support-method support-method--qr">
-                <div className="support-method__text">
-                  <h3 className="support-method__label">
-                    {t('support.coffee')}
-                  </h3>
-                  <p className="support-method__hint">
-                    {t('support.coffee.hint')}
-                  </p>
-                  <a
-                    className="button small support-dialog__action"
-                    href={SUPPORT_CONFIG.coffeeUrl}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                  >
-                    {t('support.coffee')}
-                    <MenuIcon name="external" />
-                  </a>
-                </div>
-                {/* The artwork ships with the app rather than being generated,
+        <section className="dialog-frame__group support-dialog__give">
+          {hasCoffee && (
+            <div className="support-method support-method--qr">
+              <div className="support-method__text">
+                <h3 className="support-method__label">{t('support.coffee')}</h3>
+                <p className="support-method__hint">
+                  {t('support.coffee.hint')}
+                </p>
+                <a
+                  className="button small support-dialog__action"
+                  href={SUPPORT_CONFIG.coffeeUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  {t('support.coffee')}
+                  <MenuIcon name="external" />
+                </a>
+                <SponsorLink />
+              </div>
+              {/* The artwork ships with the app rather than being generated,
                     so the branded code from Buy Me a Coffee is what people
                     scan. It is therefore pinned to whatever page it was made
                     for — if FLUIDEQ_COFFEE_URL ever changes, replace this file
                     too. */}
-                <img
-                  className="qr-code"
-                  src={supportQrImage}
-                  alt={t('support.qr.coffee')}
-                  width={168}
-                  height={168}
-                />
-              </div>
-            )}
+              <img
+                className="qr-code"
+                src={supportQrImage}
+                alt={t('support.qr.coffee')}
+                width={168}
+                height={168}
+              />
+            </div>
+          )}
 
-            {hasStripe && (
-              <div className="support-method">
-                <div className="support-method__text">
-                  <h3 className="support-method__label">{t('support.card')}</h3>
-                  <p className="support-method__hint">
-                    {t('support.card.hint')}
-                  </p>
-                  {/* The loud face belongs to the one way in with a code
+          {!hasCoffee && (
+            <div className="support-method__actions">
+              <SponsorLink />
+            </div>
+          )}
+
+          {hasStripe && (
+            <div className="support-method">
+              <div className="support-method__text">
+                <h3 className="support-method__label">{t('support.card')}</h3>
+                <p className="support-method__hint">{t('support.card.hint')}</p>
+                {/* The loud face belongs to the one way in with a code
                       beside it; with both on offer, this is the other. */}
-                  <a
-                    className={`button small${hasCoffee ? ' subtle' : ''} support-dialog__action`}
-                    href={SUPPORT_CONFIG.stripeUrl}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                  >
-                    {t('support.card')}
-                    <MenuIcon name="external" />
-                  </a>
-                </div>
+                <a
+                  className={`button small${hasCoffee ? ' subtle' : ''} support-dialog__action`}
+                  href={SUPPORT_CONFIG.stripeUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  {t('support.card')}
+                  <MenuIcon name="external" />
+                </a>
               </div>
-            )}
-          </section>
-        )}
+            </div>
+          )}
+        </section>
 
         {cryptos.map(({ asset, address, uri }) => (
           <section
@@ -446,15 +447,6 @@ export default function SupportDialog({
             labels are deliberately untranslated. */}
         {IS_DEV && (
           <div className="support-dialog__dev-row">
-            {/* Preview the look without inventing a score or a donation. */}
-            <button
-              type="button"
-              className="support-dialog__dev-reset"
-              title="Development build only — switches Rainbow mode on without playing for it"
-              onClick={winEuphoria}
-            >
-              dev: rainbow
-            </button>
             <button
               type="button"
               className="support-dialog__dev-reset"

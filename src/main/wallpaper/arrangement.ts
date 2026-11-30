@@ -6,8 +6,14 @@ import {
   type IScenePerformance,
 } from '../../common/scenePerformance';
 import {
+  DEFAULT_SCENE_CAMERA_CONTROL,
+  normalizeSceneCameraControl,
+  type ISceneCameraControl,
+} from '../../common/sceneCameraControl';
+import {
   DEFAULT_WALLPAPER_WAVE,
   MAX_WALLPAPER_DISPLAYS,
+  isWallpaperDaylightChoice,
   isWallpaperLookId,
   isWallpaperMotion,
   isWallpaperTuningMap,
@@ -16,6 +22,7 @@ import {
   type IWallpaperDisplay,
   type IWallpaperTuning,
 } from '../../common/wallpaper';
+import { APP_IDS, type TAppId } from '../../common/desktopShare/protocol';
 import writeFileAtomically from '../../core/files/atomicWrite';
 
 const FILE_NAME = 'desktop-backgrounds.json';
@@ -29,11 +36,36 @@ export interface ISavedMonitor {
   height: number;
 }
 
-export interface ISavedScreen {
+/**
+ * When the person chose what a monitor shows, and in which app: desktop
+ * sharing's `claimedAt` and `chosenIn` (FluidWallpapers' one-engine design,
+ * §5.3.1), which decide whose choice a monitor plays when FluidEQ and
+ * FluidWallpapers both have one. 0 is unknown: a file written before the
+ * dates were kept, or a choice nobody made by hand.
+ */
+export interface ISavedDate {
+  claimedAt: number;
+  chosenIn: TAppId;
+}
+
+export interface ISavedScreen extends ISavedDate {
   displayId: number;
   choice: IWallpaperChoice;
   monitor: ISavedMonitor;
 }
+
+/**
+ * A monitor the person stopped, and when: nothing on it is a choice too, and
+ * an older scene the other app still remembers for it must not come back
+ * over it.
+ */
+export interface ISavedClear extends ISavedDate {
+  displayId: number;
+  monitor: ISavedMonitor;
+}
+
+/** Nothing known of when it was chosen. */
+export const UNDATED: ISavedDate = { claimedAt: 0, chosenIn: 'fluideq' };
 
 /** What each monitor was last set to show, and the one battery choice. */
 export interface IWallpaperArrangement {
@@ -41,12 +73,19 @@ export interface IWallpaperArrangement {
   /** The window's frame rate and resolution choice, for every monitor. */
   performance: IScenePerformance;
   /**
+   * How a scene's camera is moved, the window's choice: kept so a background
+   * brought back at launch turns as the window does before it has said so.
+   */
+  cameraControl: ISceneCameraControl;
+  /**
    * What the listener set for each visualizer, by look id. Kept here so a
    * background brought back at launch is drawn as they tuned it before the
    * window has read its own store.
    */
   tuning: Record<string, IWallpaperTuning>;
   screens: ISavedScreen[];
+  /** Monitors stopped by the person, dated; none on a monitor with a screen. */
+  cleared: ISavedClear[];
 }
 
 export interface IArrangementStore {
@@ -58,8 +97,10 @@ export interface IArrangementStore {
 export const EMPTY_ARRANGEMENT: IWallpaperArrangement = {
   pauseOnBattery: true,
   performance: DEFAULT_SCENE_PERFORMANCE,
+  cameraControl: DEFAULT_SCENE_CAMERA_CONTROL,
   tuning: {},
   screens: [],
+  cleared: [],
 };
 
 const isRecord = (raw: unknown): raw is Record<string, unknown> =>
@@ -80,12 +121,32 @@ interface IStoredScreen {
   wave?: unknown;
   motion?: unknown;
   followsGraph?: unknown;
+  daylight?: unknown;
+  interactive?: unknown;
+  paused?: unknown;
+  claimedAt?: unknown;
+  chosenIn?: unknown;
   monitor: ISavedMonitor;
 }
 
+/** A stopped monitor as the file lays it out. */
+interface IStoredClear {
+  displayId: number;
+  claimedAt: number;
+  chosenIn: TAppId;
+  monitor: ISavedMonitor;
+}
+
+const isClaimedAt = (raw: unknown): raw is number =>
+  typeof raw === 'number' && Number.isSafeInteger(raw) && raw >= 0;
+
+const isChosenIn = (raw: unknown): raw is TAppId =>
+  APP_IDS.some((app) => app === raw);
+
 // Files written before backgrounds kept a wave, or a motion, have none, and
 // meant the whole band following the music: what those were drawn with. One
-// written before a monitor could follow the graph meant one that did not.
+// written before a monitor could follow the graph meant one that did not, and
+// one written before the dates were kept is a choice of unknown age.
 const isStoredScreen = (raw: unknown): raw is IStoredScreen =>
   isRecord(raw) &&
   Number.isSafeInteger(raw.displayId) &&
@@ -93,7 +154,51 @@ const isStoredScreen = (raw: unknown): raw is IStoredScreen =>
   (raw.wave === undefined || isWallpaperWave(raw.wave)) &&
   (raw.motion === undefined || isWallpaperMotion(raw.motion)) &&
   (raw.followsGraph === undefined || typeof raw.followsGraph === 'boolean') &&
+  (raw.claimedAt === undefined || isClaimedAt(raw.claimedAt)) &&
+  (raw.chosenIn === undefined || isChosenIn(raw.chosenIn)) &&
   isSavedMonitor(raw.monitor);
+
+const isStoredClear = (raw: unknown): raw is IStoredClear =>
+  isRecord(raw) &&
+  Number.isSafeInteger(raw.displayId) &&
+  isClaimedAt(raw.claimedAt) &&
+  isChosenIn(raw.chosenIn) &&
+  isSavedMonitor(raw.monitor);
+
+const monitorOf = (monitor: ISavedMonitor): ISavedMonitor => ({
+  label: monitor.label,
+  x: monitor.x,
+  y: monitor.y,
+  width: monitor.width,
+  height: monitor.height,
+});
+
+/**
+ * The stopped monitors a file lists, or none when the list is unreadable:
+ * losing when a monitor was stopped costs a tie, never a background.
+ */
+const clearedOf = (raw: unknown, screens: readonly ISavedScreen[]) => {
+  if (
+    !Array.isArray(raw) ||
+    raw.length > MAX_WALLPAPER_DISPLAYS ||
+    !raw.every(isStoredClear)
+  ) {
+    return [];
+  }
+  const taken = new Set(screens.map((entry) => entry.displayId));
+  return raw
+    .filter((entry) => !taken.has(entry.displayId))
+    .map((entry): ISavedClear => ({
+      displayId: entry.displayId,
+      claimedAt: entry.claimedAt,
+      chosenIn: entry.chosenIn,
+      monitor: monitorOf(entry.monitor),
+    }))
+    .filter(
+      (entry, index, all) =>
+        all.findIndex((other) => other.displayId === entry.displayId) === index,
+    );
+};
 
 /** The file is read back as untrusted: anything but what this module writes is ignored whole. */
 export const parseArrangement = (
@@ -118,14 +223,25 @@ export const parseArrangement = (
         : DEFAULT_WALLPAPER_WAVE,
       motion: isWallpaperMotion(entry.motion) ? entry.motion : 'music',
       ...(entry.followsGraph === true ? { followsGraph: true } : {}),
+      // A time of day this version cannot read is no choice, and the scene
+      // keeps its author's hour: never a reason to drop the monitor.
+      ...(isWallpaperDaylightChoice(entry.daylight)
+        ? {
+            daylight: {
+              source: entry.daylight.source,
+              daylight: entry.daylight.daylight,
+            },
+          }
+        : {}),
+      // Only "off" is ever written; anything else, a file from before the
+      // switch included, is a scene that answers the mouse.
+      ...(entry.interactive === false ? { interactive: false } : {}),
+      // The person's pause: only "paused" is ever written.
+      ...(entry.paused === true ? { paused: true } : {}),
     },
-    monitor: {
-      label: entry.monitor.label,
-      x: entry.monitor.x,
-      y: entry.monitor.y,
-      width: entry.monitor.width,
-      height: entry.monitor.height,
-    },
+    claimedAt: isClaimedAt(entry.claimedAt) ? entry.claimedAt : 0,
+    chosenIn: isChosenIn(entry.chosenIn) ? entry.chosenIn : 'fluideq',
+    monitor: monitorOf(entry.monitor),
   }));
   if (
     new Set(screens.map((entry) => entry.displayId)).size !== screens.length
@@ -137,18 +253,29 @@ export const parseArrangement = (
     // Files written before the choice existed have none, and meant what a
     // fresh install means.
     performance: normalizeScenePerformance(raw.performance),
+    // Files written before the choice existed meant Ctrl and a drag.
+    cameraControl: normalizeSceneCameraControl(raw.cameraControl),
     // A tuning of an unknown shape is nothing tuned, never a reason to drop
     // every monitor's background with it.
     tuning: isWallpaperTuningMap(raw.tuning) ? raw.tuning : {},
     screens,
+    cleared: clearedOf(raw.cleared, screens),
   };
 };
 
 const storedScreenOf = ({
   displayId,
   choice,
+  claimedAt,
+  chosenIn,
   monitor,
-}: ISavedScreen): IStoredScreen => ({ displayId, ...choice, monitor });
+}: ISavedScreen): IStoredScreen => ({
+  displayId,
+  ...choice,
+  claimedAt,
+  chosenIn,
+  monitor,
+});
 
 export const createArrangementStore = (
   userDataDir: string,
@@ -180,7 +307,14 @@ export const createArrangementStore = (
       }
       return parsed;
     },
-    write: ({ pauseOnBattery, performance, tuning, screens }) =>
+    write: ({
+      pauseOnBattery,
+      performance,
+      cameraControl,
+      tuning,
+      screens,
+      cleared,
+    }) =>
       writeFileAtomically(
         filePath,
         `${JSON.stringify(
@@ -188,8 +322,15 @@ export const createArrangementStore = (
             version: 1,
             pauseOnBattery,
             performance,
+            cameraControl,
             tuning,
             screens: screens.map(storedScreenOf),
+            cleared: cleared.map((entry): IStoredClear => ({
+              displayId: entry.displayId,
+              claimedAt: entry.claimedAt,
+              chosenIn: entry.chosenIn,
+              monitor: entry.monitor,
+            })),
           },
           null,
           2,
@@ -206,8 +347,8 @@ export const savedMonitorOf = (display: IWallpaperDisplay): ISavedMonitor => ({
   height: display.height,
 });
 
-export interface IScreenMatch {
-  saved: ISavedScreen;
+export interface IScreenMatch<T = ISavedScreen> {
+  saved: T;
   display: IWallpaperDisplay;
 }
 
@@ -221,17 +362,19 @@ export interface IScreenMatch {
  * failing that, as the same resolution in the same place. Two monitors never
  * take the same background, and one that is found nowhere is left missing.
  */
-export const matchSavedScreens = (
-  saved: readonly ISavedScreen[],
+export const matchSavedScreens = <
+  T extends Pick<ISavedScreen, 'displayId' | 'monitor'> = ISavedScreen,
+>(
+  saved: readonly T[],
   displays: readonly IWallpaperDisplay[],
-): { matches: IScreenMatch[]; missing: ISavedScreen[] } => {
+): { matches: IScreenMatch<T>[]; missing: T[] } => {
   const free = new Map(displays.map((display) => [display.id, display]));
-  const matches: IScreenMatch[] = [];
-  const claim = (entry: ISavedScreen, display: IWallpaperDisplay) => {
+  const matches: IScreenMatch<T>[] = [];
+  const claim = (entry: T, display: IWallpaperDisplay) => {
     free.delete(display.id);
     matches.push({ saved: entry, display });
   };
-  const unmatched: ISavedScreen[] = [];
+  const unmatched: T[] = [];
   saved.forEach((entry) => {
     const display = free.get(entry.displayId);
     if (display) {
@@ -240,7 +383,7 @@ export const matchSavedScreens = (
       unmatched.push(entry);
     }
   });
-  const missing: ISavedScreen[] = [];
+  const missing: T[] = [];
   unmatched.forEach((entry) => {
     const { monitor } = entry;
     const distance = (display: IWallpaperDisplay) =>

@@ -16,12 +16,12 @@ import { bassPunchPresetSettings } from './bassPunchPresets';
 import { deEsserPresetSettings } from './deEsserPresets';
 import { denoisePresetSettings } from './denoisePresets';
 import { dimensionPresetSettings } from './dimensionPresets';
+import { dynamicsPresetSettings } from './dynamicsPresets';
 import { EQ_PRESETS, eqSettingsForPreset } from './eqPresets';
 import { exciterPresetSettings } from './exciterPresets';
 import { footstepsPresetSettings } from './footstepsPresets';
 import { IGenreRack, TGenreStage, inGenreChain } from './genreRack';
 import { GENRE_RACKS, genreChainId, genreLabelKey } from './genres';
-import { TMasterPresetId, masterPresetSettings } from './masterPresets';
 import { maximizerPresetSettings } from './maximizerPresets';
 import {
   DSP_PRESET_GROUPS,
@@ -35,12 +35,14 @@ import { withRoomTone } from './roomTone';
 import {
   BASS_FORGE_CATALOGUE,
   BASS_PUNCH_CATALOGUE,
+  DE_ESSER_CATALOGUE,
   DIMENSION_CATALOGUE,
   EXCITER_CATALOGUE,
   IStageCatalogue,
   MAXIMIZER_CATALOGUE,
 } from './stageCatalogues';
 import { VOICING_PROFILES } from '../voicing';
+import { FilterTypeEnum } from '../constants';
 import orderRelatedStyles from './presetOrder';
 
 export { DSP_PRESET_GROUPS } from './presetRecipes';
@@ -78,14 +80,6 @@ const eqProfile = (id: string) => {
   }
   return eqSettingsForPreset({ ...DSP_DEFAULTS.eq, enabled: true }, preset);
 };
-
-const masterProfile = (id: TMasterPresetId, gainMatch = false) => ({
-  ...masterPresetSettings(id, DSP_DEFAULTS.master),
-  enabled: true,
-  loudnessMaximize: true,
-  outputTrimDb: 0,
-  matchedBypass: gainMatch,
-});
 
 /**
  * A whole-rack pick owns every stage, including the bypassed ones.
@@ -125,19 +119,43 @@ const recipeEq = (recipe: IDspPresetRecipe): IEqSettings => {
  * What of a recipe's EQ stays in its rack, with its de-essing handed to the
  * De-esser where the chain switches that stage on.
  */
-const recipeSupport = (recipe: IDspPresetRecipe): IEqSettings =>
-  presetSupport(
+const recipeSupport = (recipe: IDspPresetRecipe): IEqSettings => {
+  const support = presetSupport(
     recipe.deEsser ? withoutDeEssBands(recipeEq(recipe)) : recipeEq(recipe),
   );
+  if (recipe.group !== 'gaming' || recipe.id === 'game-night') {
+    return support;
+  }
+  // Factory gameplay starts with the game's image and a steady bed. Dynamic
+  // bass guards also ride music, and bass mono changes the original stereo.
+  // This is a factory recipe policy; saved racks and manual EQ picks keep
+  // every deliberate band and stereo setting.
+  const bands = support.bands.map((band) =>
+    band.dynamic
+      ? {
+          ...band,
+          enabled: false,
+          dynamic: false,
+          gainDb: 0,
+          type: FilterTypeEnum.PK,
+        }
+      : band,
+  );
+  return {
+    ...support,
+    enabled: support.subsonicHz > 0,
+    monoBelowHz: 0,
+    fuzzAmount: 0,
+    bands,
+    sourceBands: bands.map((band) => ({ ...band })),
+  };
+};
 
 const materialize = (recipe: IDspPresetRecipe): IDspSettings =>
   clampDspSettings({
     ...DSP_DEFAULTS,
     enabled: true,
     presetId: recipe.id,
-    normalizer: recipe.normalizer
-      ? { ...DSP_DEFAULTS.normalizer, mode: recipe.normalizer }
-      : DSP_DEFAULTS.normalizer,
     denoise: recipe.denoise
       ? denoisePresetSettings(recipe.denoise, true)
       : DSP_DEFAULTS.denoise,
@@ -150,8 +168,12 @@ const materialize = (recipe: IDspPresetRecipe): IDspSettings =>
     deEsser: recipe.deEsser
       ? deEsserPresetSettings(recipe.deEsser, true)
       : DSP_DEFAULTS.deEsser,
+    // A Room copy is chosen by somebody on headphones: the Game filter may
+    // then switch the Room on for a game with no 3D sound of its own.
     footsteps: recipe.footsteps
-      ? footstepsPresetSettings(recipe.footsteps, true)
+      ? footstepsPresetSettings(recipe.footsteps, true, {
+          useRoom: recipe.room !== undefined,
+        })
       : DSP_DEFAULTS.footsteps,
     exciter: recipe.exciter
       ? exciterPresetSettings(recipe.exciter, true)
@@ -170,9 +192,9 @@ const materialize = (recipe: IDspPresetRecipe): IDspSettings =>
     maximizer: recipe.maximizer
       ? maximizerPresetSettings(recipe.maximizer, true)
       : DSP_DEFAULTS.maximizer,
-    master: recipe.master
-      ? masterProfile(recipe.master, recipe.masterGainMatch)
-      : DSP_DEFAULTS.master,
+    dynamics: recipe.dynamics
+      ? dynamicsPresetSettings(recipe.dynamics, true)
+      : DSP_DEFAULTS.dynamics,
     room: recipe.room
       ? { ...roomPresetSettings(DSP_DEFAULTS.room, recipe.room), enabled: true }
       : DSP_DEFAULTS.room,
@@ -240,19 +262,21 @@ const genreStage = <S>(
  * A genre's chain: its curve, played in the main EQ, and every stage its row
  * sets, each at the genre's own profile.
  *
- * The Normalizer is off because the Maximizer ends every one of these chains
- * and holds the ceiling itself. With both on, a record mastered over full
- * scale was limited twice, at the input and again at the end, and measured
- * on twelve records the chain played 0.15-0.25 dB quieter and pumped more for
- * the first pass than it did with only the last (2026-09-23).
+ * The creative stages receive the original signal level. The Maximizer
+ * supplies the rack's fixed gain and catches peaks after the curve.
  */
 const materializeGenre = (rack: IGenreRack): IDspSettings =>
   clampDspSettings({
     ...DSP_DEFAULTS,
     enabled: true,
     presetId: genreChainId(rack),
-    normalizer: { ...DSP_DEFAULTS.normalizer, mode: 'off' },
     eq: presetSupport(eqProfile(rack.id)),
+    deEsser: genreStage(
+      rack,
+      'deEsser',
+      DE_ESSER_CATALOGUE,
+      DSP_DEFAULTS.deEsser,
+    ),
     exciter: genreStage(
       rack,
       'exciter',
@@ -344,6 +368,16 @@ export const dspPresetSettings = (
     // Crossfade is playback behaviour, not a colour in the DSP rack. A chain
     // choice must never silently start, stop or reshape the next transition.
     crossfade: current?.crossfade ?? preset.settings.crossfade,
+    // The Normalizer is the listener's too, beside the presets rather than
+    // in them (Ivan, 2026-11-15: "es independiente"): every factory chain
+    // has it off, and a pick neither switches it on nor takes away the
+    // level somebody set.
+    normalizer: current?.normalizer ?? preset.settings.normalizer,
+    // The Master likewise, at the other end of the rack (Ivan, 2026-11-26:
+    // "users can have it enabled for all presets"): no factory chain uses it,
+    // so a pick that rebuilt it from the defaults switched off the final
+    // level and ceiling the listener had set.
+    master: current?.master ?? preset.settings.master,
     // And the surround switch is the machine, not the sound: it says which
     // channels of THIS output the rack runs on. Every recipe is built from
     // the defaults, so without this a listener who had chosen the front pair
@@ -367,5 +401,14 @@ export const dspPresetSettings = (
     // of the rack, a chain that does not use it switches it off, and the
     // chains that do are offered as copies — "Gaming · Room".)
     room: chainRoom(current?.room, preset.settings.room),
+    // The Game filter's Room for games follows the chain where the chain is
+    // a Room copy (somebody on headphones chose it), and stays as it was
+    // otherwise: it is about the listener's headphones, not the chain.
+    footsteps: {
+      ...preset.settings.footsteps,
+      useRoom: preset.settings.room.enabled
+        ? true
+        : (current?.footsteps.useRoom ?? false),
+    },
   });
 };

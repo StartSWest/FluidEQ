@@ -17,9 +17,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 /**
- * Ten ways to draw the same measurements.
+ * Twenty-two ways to draw the same measurements. `recorder`, first and the
+ * default, is the real waveform scrolling past (`waveformRecorder.ts`). Of
+ * the rest, the first eleven are also
+ * built here as path data, which the EQ graph's forms draw from; the ten
+ * added on 2026-11-16 are the title bar's alone and are painted there
+ * (`waveformFlatPaint.ts`), as are the first eleven now.
  *
- * EVERY ONE IS A PATH, including the ones that look like bars or dots. That is
+ * EVERY SHAPE BUILT HERE IS A PATH, including the ones that look like bars or
+ * dots. That is
  * the whole design: a bar chart drawn as ninety-six rectangles is ninety-six
  * elements to create when the style is chosen and destroy when it is left, and
  * cycling through the styles would churn the DOM every time. Drawn as
@@ -31,6 +37,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 export type WaveformStyle =
+  | 'recorder'
   | 'line'
   | 'filled'
   | 'bars'
@@ -41,10 +48,21 @@ export type WaveformStyle =
   | 'blocks'
   | 'outline'
   | 'lattice'
-  | 'fluid';
+  | 'fluid'
+  | 'peaks'
+  | 'segments'
+  | 'steps'
+  | 'beads'
+  | 'echo'
+  | 'heat'
+  | 'waterfall'
+  | 'level'
+  | 'reflection'
+  | 'contour';
 
 /** In cycle order, which is the order clicking walks them. */
 export const WAVEFORM_STYLES: WaveformStyle[] = [
+  'recorder',
   'line',
   'filled',
   'bars',
@@ -56,6 +74,16 @@ export const WAVEFORM_STYLES: WaveformStyle[] = [
   'outline',
   'lattice',
   'fluid',
+  'peaks',
+  'segments',
+  'steps',
+  'beads',
+  'echo',
+  'heat',
+  'waterfall',
+  'level',
+  'reflection',
+  'contour',
 ];
 
 export const nextWaveformStyle = (style: WaveformStyle): WaveformStyle => {

@@ -1,0 +1,167 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// THE MIC TAB’S RACK (mockup A, Ivan’s pick 2026-11-23): “Hear the final
+// result” at the live strip’s end, each stage’s switch,
+// delay and live meter on the rail, and the live parts of the Noise
+// cancelling and Gate cards. Apart from `Mic.scss`, which holds the frame and
+// the header, so neither file grows past what one can read.
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'theme' as *;
+@use 'libraryTokens' as *;
+
+// *** Hear the final result **************************************************
+
+// At the live strip's end: the headphones line, then the button. Both hold
+// their size whatever state they are in (`MicMonitor`).
+.mic-monitor {
+  display: flex;
+  min-width: 0;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 14px;
+  margin-left: auto;
+
+  .button {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+.mic-monitor__glyph {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.6;
+}
+
+// Both labels in one cell, the one not said kept invisible, so the button
+// is as wide as the longer of them in every language.
+.mic-monitor__labels {
+  display: inline-grid;
+
+  > span {
+    grid-area: 1 / 1;
+    text-align: left;
+  }
+
+  > .is-hidden {
+    visibility: hidden;
+  }
+}
+
+.mic-monitor__warning {
+  min-width: 0;
+  max-width: 300px;
+  color: $text-faint;
+  font-size: $studio-text-label;
+  text-align: right;
+
+  .mic-monitor.is-on & {
+    color: $ink-caution;
+  }
+}
+
+// *** The rail ************************************************************
+
+// Each row and its switch are the rails' own (`DspRailRow`, `_dspRail.scss`),
+// shared with the DSP page and the Gaming Lab.
+
+// The whole mic, over its stages.
+.mic-rail__master {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding: 2px 0 10px 12px;
+  border-bottom: 1px solid $studio-hair;
+  font-size: $studio-text-row;
+}
+
+.mic-rail__master-name {
+  min-width: 0;
+  flex: 1 1 auto;
+  font-weight: $weight-semibold;
+  @include truncate;
+}
+
+.mic-rail__master-state {
+  color: $text-muted;
+  font-size: $studio-text-label;
+}
+
+// What the stage is doing now: five bars, the newest on the right, scaled
+// from their foot. Flat when the stage is off.
+.mic-rail__meter {
+  display: flex;
+  width: 20px;
+  height: 14px;
+  flex: 0 0 auto;
+  align-items: flex-end;
+  gap: 1px;
+}
+
+.mic-rail__bar {
+  height: 100%;
+  flex: 1 1 0;
+  border-radius: 1px;
+  background: var(--accent);
+  transform: scaleY(0.12);
+  transform-origin: bottom;
+
+  .dsp-rail-row.is-off & {
+    background: color-mix(in srgb, $text-primary 22%, transparent);
+    transform: scaleY(0.12);
+  }
+}
+
+.mic-rail__delay {
+  min-width: 34px;
+  flex: 0 0 auto;
+  color: $text-muted;
+  font-size: $studio-text-label;
+  text-align: right;
+
+  .dsp-rail-tab.is-on & {
+    color: $text-primary;
+  }
+}
+
+// The mic maker's own effects, under the rack's stages and parted from them
+// by the hairline the master row stands on: Windows' processing, not the
+// rack's, so nothing in the rack's list reads as governing it.
+.mic-rail__own {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid $studio-hair;
+}
+
+.mic-rail__note {
+  margin: 12px 12px 0;
+  color: $text-muted;
+  font-size: $studio-text-label;
+  line-height: 1.45;
+}
+
+// *** Narrower cards ********************************************************
+
+// The headphones line under its button, on the left like the rest.
+@container mic-page (max-width: #{$bp-md}) {
+  .mic-monitor {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    margin-left: 0;
+  }
+
+  .mic-monitor__warning {
+    text-align: left;
+  }
+}

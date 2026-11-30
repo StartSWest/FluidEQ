@@ -3,10 +3,13 @@ import type {
   IStudioChat,
   IStudioChatCompact,
   IStudioChatContext,
-  IStudioChatLimits,
+  IStudioChatLimitsAsk,
+  IStudioChatLimitsNews,
+  IStudioChatModels,
   IStudioChatMessage,
   IStudioChatPackAsk,
-  IStudioChatCodexState,
+  IStudioChatPicked,
+  IStudioChatVideoAsk,
   IStudioChatPast,
   IStudioChatQueued,
   TStudioChatAnswer,
@@ -15,7 +18,9 @@ import type {
   TStudioChatEntry,
   TStudioChatPackAnswer,
   TStudioChatRestore,
+  TStudioChatVideoAnswer,
 } from '../common/studioChat';
+import type { THiggsfieldAccount } from '../common/studioMakers';
 import type {
   IStudioChatDraft,
   IStudioChatDraftChange,
@@ -32,13 +37,42 @@ const studioChatBridge = {
   /** Claude Code's own sign-in; settles when it has ended. */
   studioChatSignIn: (): Promise<TStudioChatAvailability> =>
     ipcRenderer.invoke('studio-chat-sign-in'),
+  /** The models Claude Code offers, as main last read them from it. */
+  studioChatModels: (): Promise<IStudioChatModels> =>
+    ipcRenderer.invoke('studio-chat-models'),
+  /** The models again, each time Claude Code's list changes. */
+  onStudioChatModels: (listener: (models: IStudioChatModels) => void) => {
+    const wrapped = (_event: IpcRendererEvent, models: IStudioChatModels) =>
+      listener(models);
+    ipcRenderer.on('studio-chat-models-changed', wrapped);
+    return () => {
+      ipcRenderer.removeListener('studio-chat-models-changed', wrapped);
+    };
+  },
   studioChatLoad: (): Promise<IStudioChat | undefined> =>
     ipcRenderer.invoke('studio-chat-load'),
+  /** The member's model and effort for a project's open chat, kept in it. */
+  studioChatPicks: (picked: IStudioChatPicked): Promise<void> =>
+    ipcRenderer.invoke('studio-chat-picks', picked),
   studioChatSend: (message: IStudioChatMessage): Promise<void> =>
     ipcRenderer.invoke('studio-chat-send', message),
   /** Claude Code's /compact, on the member's picks. */
   studioChatCompact: (picks: IStudioChatCompact): Promise<void> =>
     ipcRenderer.invoke('studio-chat-compact', picks),
+  /**
+   * The publish dialog met an update with no note: the scene's chat asked
+   * to write it, or, with `translate`, to write the line the member set in
+   * every language. True when the ask went.
+   */
+  studioChatAskNote: (
+    picks: IStudioChatCompact & {
+      translate?: { line: string; from: string };
+      /** A first publication: what the scene is, not what changed. */
+      first?: true;
+      /** The member pressed "Write with AI": it may start the first chat. */
+      pressed?: true;
+    },
+  ): Promise<boolean> => ipcRenderer.invoke('studio-chat-ask-note', picks),
   /** The failed reply at the end of the chat, answered again in its place. */
   studioChatRetry: (picks: IStudioChatCompact): Promise<void> =>
     ipcRenderer.invoke('studio-chat-retry', picks),
@@ -80,12 +114,17 @@ const studioChatBridge = {
       ipcRenderer.removeListener('studio-chat-context', wrapped);
     };
   },
-  /** The plan's limits as Claude Code last reported them, if ever. */
-  studioChatLimits: (): Promise<IStudioChatLimits | undefined> =>
-    ipcRenderer.invoke('studio-chat-limits'),
-  onStudioChatLimits: (listener: (limits: IStudioChatLimits) => void) => {
-    const wrapped = (_event: IpcRendererEvent, limits: IStudioChatLimits) =>
-      listener(limits);
+  /**
+   * The plan's usage for the account the window shows: its last reading, if
+   * any, and whether a new one is being read (`planUsage.ts`).
+   */
+  studioChatLimits: (
+    ask: IStudioChatLimitsAsk,
+  ): Promise<IStudioChatLimitsNews> =>
+    ipcRenderer.invoke('studio-chat-limits', ask),
+  onStudioChatLimits: (listener: (news: IStudioChatLimitsNews) => void) => {
+    const wrapped = (_event: IpcRendererEvent, news: IStudioChatLimitsNews) =>
+      listener(news);
     ipcRenderer.on('studio-chat-limits', wrapped);
     return () => {
       ipcRenderer.removeListener('studio-chat-limits', wrapped);
@@ -112,18 +151,41 @@ const studioChatBridge = {
   /** The member's answer to a card the chat put up. */
   studioChatAnswer: (id: string, answer: TStudioChatAnswer): Promise<void> =>
     ipcRenderer.invoke('studio-chat-answer', id, answer),
-  studioChatCodex: (): Promise<IStudioChatCodexState | undefined> =>
-    ipcRenderer.invoke('studio-chat-codex'),
-  /** Codex's own sign-in; settles when it has ended. */
-  studioChatCodexSignIn: (): Promise<IStudioChatCodexState | undefined> =>
-    ipcRenderer.invoke('studio-chat-codex-sign-in'),
-  studioChatCodexDisconnect: (): Promise<IStudioChatCodexState | undefined> =>
-    ipcRenderer.invoke('studio-chat-codex-disconnect'),
+  /** Higgsfield, as the member's own Claude Code has it, checked again. */
+  studioChatMakers: (): Promise<THiggsfieldAccount | undefined> =>
+    ipcRenderer.invoke('studio-chat-makers'),
+  /** Higgsfield as last heard of, kept across runs; nothing is checked. */
+  studioChatMakersKnown: (): Promise<THiggsfieldAccount | undefined> =>
+    ipcRenderer.invoke('studio-chat-makers-known'),
+  /** Higgsfield changed: a chat's own report, or a check that ended. */
+  onStudioChatMakers: (listener: (account: THiggsfieldAccount) => void) => {
+    const wrapped = (_event: IpcRendererEvent, account: THiggsfieldAccount) =>
+      listener(account);
+    ipcRenderer.on('studio-chat-makers-changed', wrapped);
+    return () => {
+      ipcRenderer.removeListener('studio-chat-makers-changed', wrapped);
+    };
+  },
+  /**
+   * Adds Higgsfield to the member's Claude Code, and its sign-in; with
+   * `another`, signs the present account out first. Settles when all of it
+   * has ended.
+   */
+  studioChatHiggsfieldConnect: (
+    another: boolean,
+  ): Promise<THiggsfieldAccount | undefined> =>
+    ipcRenderer.invoke('studio-chat-higgsfield-connect', another),
   /** The artwork main asked for, as WebP, or why there is none. */
   studioChatPacked: (
     id: number,
     answer: TStudioChatPackAnswer,
   ): Promise<void> => ipcRenderer.invoke('studio-chat-packed', id, answer),
+  /** The frames of the video main asked for, or why there are none. */
+  studioChatVideoFrames: (
+    id: number,
+    answer: TStudioChatVideoAnswer,
+  ): Promise<void> =>
+    ipcRenderer.invoke('studio-chat-video-frames', id, answer),
   onStudioChatAsk: (
     listener: (change: { projectId: string; ask?: TStudioChatAsk }) => void,
   ) => {
@@ -134,6 +196,14 @@ const studioChatBridge = {
     ipcRenderer.on('studio-chat-ask', wrapped);
     return () => {
       ipcRenderer.removeListener('studio-chat-ask', wrapped);
+    };
+  },
+  onStudioChatVideo: (listener: (ask: IStudioChatVideoAsk) => void) => {
+    const wrapped = (_event: IpcRendererEvent, ask: IStudioChatVideoAsk) =>
+      listener(ask);
+    ipcRenderer.on('studio-chat-video', wrapped);
+    return () => {
+      ipcRenderer.removeListener('studio-chat-video', wrapped);
     };
   },
   onStudioChatPack: (listener: (ask: IStudioChatPackAsk) => void) => {

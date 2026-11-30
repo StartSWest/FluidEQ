@@ -60,8 +60,11 @@ export const ANALYSIS_BASS_FORGE_BANDS = 8;
  * gains, which is 76 bytes onto 320 and lands on 396 — rounded to 400 by one
  * explicit pad float, for the same alignment reason. The forty actual hiss
  * gain bands append 160 bytes after that complete layout, taking it to 560,
- * the De-esser's fifty-six words 224 more, to 784, and Footsteps' seven and
- * one pad float 32 more, to 816.
+ * the De-esser's fifty-six words 224 more, to 784, Footsteps' seven and one
+ * pad float 32 more, to 816, and the Game filter's five and one pad 24 more,
+ * to 840. Dynamics' tagged readings took it to 872, a mic's gate and the
+ * size of its arrival tap's long window 24 more, to 896, and Voice level's
+ * gain and level 8 more, to 904.
  * Every pre-existing offset is untouched on purpose: this constant, the
  * publisher in `meters.cpp` and the reader in `dspHost/wire.ts` all have to
  * move in one commit, and new fields go after everything already decoded,
@@ -75,7 +78,31 @@ export const ANALYSIS_BASS_FORGE_BANDS = 8;
  * believed: three separate readers of it set out to add a check that has been
  * there since the graphs were first fed from the engine.
  */
-export const ANALYSIS_HEADER_BYTES = 816;
+export const ANALYSIS_HEADER_BYTES = 904;
+
+/**
+ * The header engine 1.32 writes: everything above, without Voice level's
+ * 8 bytes (`ENGINE_VOICE_LEVEL_SINCE`).
+ */
+export const ANALYSIS_VOICE_HEADER_BYTES = 896;
+export const ANALYSIS_GAME_HEADER_BYTES = 840;
+export const ANALYSIS_DYNAMICS_TAG = 0x314e5944;
+
+/**
+ * The header every engine from Dynamics' readings to before a mic's own
+ * (`ENGINE_VOICE_METERS_SINCE`) writes: everything above, without the gate's
+ * and the arrival tap's 24 bytes.
+ */
+export const ANALYSIS_DYNAMICS_HEADER_BYTES = 872;
+
+/** VOI1: the mic's gate and long window, written by both writers. */
+export const ANALYSIS_VOICE_TAG = 0x31494f56;
+
+/**
+ * The header the engines with Footsteps and before the rest of the Game
+ * filter write (`ENGINE_GAME_SINCE`): everything above, without its 24 bytes.
+ */
+export const ANALYSIS_FOOTSTEPS_HEADER_BYTES = 816;
 
 /**
  * The header the engines from the De-esser to before Footsteps write
@@ -116,9 +143,26 @@ export const ANALYSIS_STAGES = [
   // actually runs — would renumber the three taps a running host already
   // publishes and feed each graph its neighbour's spectrum.
   'denoise',
+  'dynamicsIn',
+  'dynamicsOut',
+  // A mic's rack only (engine 1.32): the voice as it arrives, before the
+  // low cut, kept live as the EQ tap is; and as the cleaner hears it, after
+  // the low cut, windowed and smoothed as `denoise` after the cleaner is.
+  'voiceIn',
+  'cleanerIn',
 ] as const;
 
 export type TAnalysisStage = (typeof ANALYSIS_STAGES)[number];
+
+/** Every tap, scope, EQ band, detail bin and five-float live Normalizer tail. */
+export const ANALYSIS_MAX_FRAME_BYTES =
+  ANALYSIS_HEADER_BYTES +
+  (ANALYSIS_STAGES.length * ANALYSIS_BINS +
+    ANALYSIS_SCOPE_PAIRS * 2 +
+    ANALYSIS_MAX_BANDS * 2 +
+    ANALYSIS_EQ_DETAIL_BINS * 2 +
+    5) *
+    Float32Array.BYTES_PER_ELEMENT;
 
 export interface IHostAnalysisRoom {
   active: boolean;
@@ -131,6 +175,8 @@ export interface IHostAnalysisRoom {
 }
 
 export interface IHostAnalysis {
+  /** The actual Dynamics detector and applied gains, when the engine reports them. */
+  dynamics?: IHostAnalysisDynamics;
   /** Absent on older native writers or malformed/unknown report versions. */
   room?: IHostAnalysisRoom;
   sequence: number;
@@ -180,6 +226,8 @@ export interface IHostAnalysis {
   deEsser?: IHostAnalysisDeEsser;
   /** Absent from an engine before Footsteps. */
   footsteps?: IHostAnalysisFootsteps;
+  /** Absent from an engine before the rest of the Game filter. */
+  game?: IHostAnalysisGame;
   /**
    * Said by an engine whose EQ spectrum is the live one: the window ending
    * now, unsmoothed, with a long window for the bass beside it every few
@@ -187,6 +235,41 @@ export interface IHostAnalysis {
    * spectrum is one smoothed window in every 2048 samples.
    */
   eqLive?: IHostAnalysisEqLive;
+  /** A mic's gate and arrival tap, from an engine with them; absent before. */
+  voice?: IHostAnalysisVoice;
+}
+
+/**
+ * A mic's own readings (engine 1.32). The gate's level is what its detector
+ * compares with the threshold: the voice AFTER the cleaner, through the
+ * gate's 90 Hz to 7 kHz band - never the mic's level, which still carries the
+ * room the cleaner took away.
+ */
+export interface IHostAnalysisVoice {
+  /** Whether the rack is a mic's, with its Voice stage on. */
+  active: boolean;
+  /** The gate detector's level, dBFS, -120 when inactive. */
+  gateLevelDb: number;
+  /** The gate's gain: 0 open, down to minus its range closed. */
+  gateGainDb: number;
+  /**
+   * Voice level's gain, dB, and the level it heard, dBFS (engine 1.33):
+   * absent from an engine before it.
+   */
+  levelGainDb?: number;
+  levelHeardDb?: number;
+  /**
+   * The arrival tap's long window, its lowest `ANALYSIS_EQ_DETAIL_BINS` bins
+   * in dB, in a frame that carries one beside a fresh short window.
+   */
+  detail?: Float32Array;
+}
+
+export interface IHostAnalysisDynamics {
+  active: boolean;
+  levelDb: readonly [number, number, number];
+  /** Current gains after attack/release, make-up and the amplitude dry/wet mix. */
+  gainDb: readonly [number, number, number];
 }
 
 export interface IHostAnalysisEqLive {
@@ -239,6 +322,23 @@ export interface IHostAnalysisFootsteps {
   liftDb: readonly [number, number, number];
   /** The rumble's deepest cut, dB, never positive. */
   calmDb: number;
+}
+
+/**
+ * What the Game filter's other two parts did since the last frame: measured,
+ * like the lift's, never derived from the dials.
+ */
+export interface IHostAnalysisGame {
+  /** The bed's gain, dB: the band moved furthest, a lowered bed negative. */
+  environmentDb: number;
+  /** 0 to 1: how much of what was heard was environment. */
+  ambience: number;
+  /** 0 to 1: how sure the stage was that a voice was speaking. */
+  voice: number;
+  /** The voice band's largest lift, dB. */
+  voiceDb: number;
+  /** How far everything else stepped back for a voice, dB, never positive. */
+  duckDb: number;
 }
 
 /**

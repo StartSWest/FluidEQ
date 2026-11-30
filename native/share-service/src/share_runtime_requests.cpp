@@ -279,6 +279,16 @@ ShareRuntime::Answer ShareRuntime::execute(const std::string& method,
     network()->send_audio(chunk_of(arg(args, 0), message));
     return done();
   }
+  if (method == "lan.playback-latency") {
+    // Display reporting only: a report that is not one is dropped, and none
+    // starts the network (`lan?.reportPlayback?.` in the TypeScript).
+    const json::Value& peer_id = arg(args, 0);
+    const json::Value& milliseconds = arg(args, 1);
+    if (lan_ && peer_id.is_string() && milliseconds.is_number()) {
+      lan_->report_playback(peer_id.as_string(), milliseconds.as_number());
+    }
+    return done();
+  }
   if (method == "lan.retry") {
     if (lan_) {
       lan_->retry();

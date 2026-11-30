@@ -10,7 +10,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * Every authenticated link, by peer id: `remoteAudioTransport.ts`. Packets
  * in are opened and handed on as control messages or sound; sound out goes
  * raw, at once, and a link whose sends pile up past what it may hold is
- * called stuck and closed. With it, `remoteAudioNetworkMeter.ts`.
+ * called stuck and closed. With it, `remoteAudioNetworkMeter.ts`, and
+ * each link's lag (`remoteAudioLatency.ts`, `lan_latency.h`) in its reports.
  *
  * One difference, on purpose: the TypeScript decoded sound on Node's pool
  * and handed it on a turn later, so a control message that followed a
@@ -29,6 +30,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "fluideq/share/json.h"
 #include "fluideq/share/lan_protocol.h"
+#include "lan_latency.h"
 #include "websocket.h"
 
 namespace feq::share::service {
@@ -91,6 +93,8 @@ class LanTransport {
   void send_audio(const lan::AudioChunk& chunk);
   /** Throws `LinkError` for a link not open. */
   void send_signal(const json::Value& message);
+  /** This end's playback delay for `peer_id`'s sound, for its lag. */
+  void report_playback(const std::string& peer_id, double milliseconds);
   /** Sending is always raw; music only lets more wait in it. */
   void set_stream_mode(const std::string& peer_id, bool music);
   std::size_t size() const { return sockets_.size(); }
@@ -110,6 +114,7 @@ class LanTransport {
 
   Options options_;
   std::map<std::string, Connection> sockets_;
+  std::map<std::string, std::unique_ptr<LanLatency>> latency_;
   NetworkMeter meter_;
   std::set<std::string> smooth_;
   bool stopping_ = false;

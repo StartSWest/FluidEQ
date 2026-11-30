@@ -1,12 +1,22 @@
-import { useId, useRef, useState } from 'react';
+import { useCallback, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { IWallpaperWave, TWallpaperMotion } from '../../common/wallpaper';
+import { clockDaylight } from '../../common/sceneDaylight';
+import {
+  answersMouse,
+  sameWallpaperDaylight,
+  type IWallpaperDaylight,
+  type IWallpaperWave,
+  type TWallpaperError,
+  type TWallpaperMotion,
+} from '../../common/wallpaper';
 import Glyph from '../community/Glyph';
 import DialogFrame from '../components/DialogFrame';
+import { authoredDaylight, daylightOfShade } from '../graph/sceneDaylight';
 import MenuIcon from '../icons/MenuIcon';
 import { getWatchedGraphWave } from '../utils/graphOverlaySettings';
 import { useSceneLook } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
+import { getThemeShade } from '../utils/theme';
 import useModalKeys from '../utils/useModalKeys';
 import {
   MonitorFace,
@@ -117,10 +127,52 @@ export default function WallpaperDialog({
   const [waveChoice, setWaveChoice] = useState<IWallpaperWave>();
   const shownWave: IWallpaperWave =
     waveChoice ?? wave ?? showing[0]?.wave ?? getWatchedGraphWave();
+  // The chosen monitors' own time of day, for while they do not follow the
+  // graph. Until it is touched: the one they share, if they share one, else
+  // the hour this visualizer was made at, which is what such a monitor plays
+  // at. Left untouched, Set sends none and every monitor keeps its own.
+  const [daylightChoice, setDaylightChoice] = useState<IWallpaperDaylight>();
+  const chosenScreens = screens.filter((screen) =>
+    selected.has(screen.displayId),
+  );
+  const sharedDaylight = chosenScreens.every((screen) =>
+    sameWallpaperDaylight(screen.daylight, chosenScreens[0]?.daylight),
+  )
+    ? chosenScreens[0]?.daylight
+    : undefined;
+  const shownDaylight: IWallpaperDaylight = daylightChoice ??
+    sharedDaylight ?? {
+      source: 'own',
+      daylight: Math.round(preview ? authoredDaylight(preview.pack) : 0),
+    };
+  // What the playing tile reads on each frame it draws: the chosen time of
+  // day, the window's Brightness or the clock as they are at that frame.
+  const shownDaylightRef = useRef(shownDaylight);
+  shownDaylightRef.current = shownDaylight;
+  const readPreviewDaylight = useCallback(() => {
+    const { source, daylight } = shownDaylightRef.current;
+    if (source === 'clock') {
+      return clockDaylight(new Date());
+    }
+    return source === 'brightness'
+      ? daylightOfShade(getThemeShade())
+      : daylight;
+  }, []);
+  // Whether the chosen monitors' scenes answer the mouse. Until it is
+  // touched: off only where every chosen monitor already has it off, so a
+  // fresh background is as interactive as the graph (`answersMouse`). Left
+  // untouched, Set sends none and every monitor keeps its own.
+  const [mouseChoice, setMouseChoice] = useState<boolean>();
+  const interactive =
+    mouseChoice ??
+    (chosenScreens.length === 0 || chosenScreens.some(answersMouse));
   const [focusId] = useState(() => [...selected][0] ?? primary?.id);
   const [batteryChoice, setBatteryChoice] = useState<boolean>();
   const pauseOnBattery = batteryChoice ?? savedBattery;
   const [attempted, setAttempted] = useState(false);
+  // Chosen monitors the last Set left without this visualizer and without an
+  // error of their own (`apply`).
+  const [unanswered, setUnanswered] = useState<number[]>([]);
   // The stop pressed below, told apart from the one `apply` makes itself for
   // monitors it takes this visualizer off: that one is part of setting the
   // background, and must not read as stopping every monitor.
@@ -161,6 +213,8 @@ export default function WallpaperDialog({
       wave: shownWave,
       motion,
       followsGraph: follows,
+      ...(daylightChoice ? { daylight: daylightChoice } : {}),
+      ...(mouseChoice === undefined ? {} : { interactive: mouseChoice }),
     });
     if (leaving.length > 0) {
       next = await stopWallpaper(leaving);
@@ -171,7 +225,19 @@ export default function WallpaperDialog({
         screen.phase === 'error' &&
         chosen.includes(screen.displayId),
     );
-    if (!failed) {
+    // A chosen monitor main does not report as showing this visualizer at
+    // all was not set, whatever else the answer says: the dialog stays and
+    // says so, rather than closing on a desktop where nothing happened.
+    const notTaken = chosen.filter(
+      (displayId) =>
+        !next.screens.some(
+          (screen) =>
+            screen.displayId === displayId && screen.lookId === lookId,
+        ),
+    );
+    if (notTaken.length > 0) {
+      setUnanswered(notTaken);
+    } else if (!failed) {
       onClose();
     }
   };
@@ -187,7 +253,7 @@ export default function WallpaperDialog({
     setStoppingAll(false);
   };
 
-  const failures = attempted
+  const reported = attempted
     ? screens.filter(
         (screen) =>
           screen.lookId === lookId &&
@@ -195,6 +261,20 @@ export default function WallpaperDialog({
           chosen.includes(screen.displayId),
       )
     : [];
+  const failures: { displayId: number; error?: TWallpaperError }[] = [
+    ...reported,
+    ...unanswered
+      .filter(
+        (displayId) =>
+          chosen.includes(displayId) &&
+          !reported.some((screen) => screen.displayId === displayId) &&
+          !screens.some(
+            (screen) =>
+              screen.displayId === displayId && screen.lookId === lookId,
+          ),
+      )
+      .map((displayId) => ({ displayId })),
+  ];
   const starting = operation.pending && !stoppingAll;
   let startLabel = t('wallpaper.start');
   if (starting) {
@@ -308,7 +388,9 @@ export default function WallpaperDialog({
               const screen = screens.find(
                 (entry) => entry.displayId === display.id,
               );
-              const current = screen ? lookOf(screen.lookId) : undefined;
+              const current = screen
+                ? lookOf(screen.lookId, screen.peer)
+                : undefined;
               const showsThis = screen?.lookId === lookId;
               const size = t('wallpaper.monitor.size', {
                 width: display.width,
@@ -351,7 +433,13 @@ export default function WallpaperDialog({
                     follows={tileFollows}
                     scene={
                       preview && isChosen && display.id === previewId ? (
-                        <MonitorScenePreview scene={preview} wave={shownWave} />
+                        <MonitorScenePreview
+                          scene={preview}
+                          wave={shownWave}
+                          // Following the graph, the graph's own, which is
+                          // what the preview reads unless told otherwise.
+                          daylight={follows ? undefined : readPreviewDaylight}
+                        />
                       ) : undefined
                     }
                   />
@@ -372,6 +460,10 @@ export default function WallpaperDialog({
           onWave={setWaveChoice}
           follows={follows}
           onFollows={setFollowChoice}
+          daylight={shownDaylight}
+          onDaylight={setDaylightChoice}
+          interactive={interactive}
+          onInteractive={setMouseChoice}
           pauseOnBattery={pauseOnBattery}
           onPauseOnBattery={setBatteryChoice}
           disabled={operation.pending}

@@ -7,8 +7,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /**
  * Everything the core makes of the output's sound, whichever process hosts
  * it: the window's live displays (blocks down a port the window handed
- * over), the desktop backgrounds' frames, the clocks the song memories count
- * time with, and Auto normalize on Equalizer APO. One hearing feeds them all
+ * over), the desktop backgrounds' frames, and Auto normalize on Equalizer
+ * APO. One hearing feeds them all
  * (`systemSound.ts`), and it runs only while one of them listens.
  *
  * Its own process hosts it (`coreProcess.ts`); where none can be started —
@@ -22,7 +22,6 @@ import {
   createDesktopSound,
   type IDesktopSound,
 } from '../liveFrames/desktopSound';
-import createHeardClock from '../systemSound/heardClock';
 import {
   createSystemSound,
   type ISystemSoundSource,
@@ -36,28 +35,10 @@ export interface ICorePort {
   close(): void;
 }
 
-/** A clock counted by the sound heard (`heardClock.ts`). */
-export interface IHeardClock {
-  /** Count while `isWanted`, and stop when it is not. */
-  follow(isWanted: boolean): void;
-  /** Nothing can hear the output: no step comes until `reset`. */
-  isLost(): boolean;
-  /** The output changed: it may be heard again. */
-  reset(): void;
-}
-
-/** A clock that steps once per `secondsPerStep` of sound heard. */
-export type TCreateHeardClock = (options: {
-  secondsPerStep: number;
-  onStep: () => void;
-  onLost: () => void;
-}) => IHeardClock;
-
 export interface ICoreServices {
   /** Blocks down the window's port until it closes; `gone` when it has. */
   attachWindowPort(port: ICorePort, gone: () => void): void;
   desktop: IDesktopSound;
-  clock: TCreateHeardClock;
   headroom: IApoHeadroom;
 }
 
@@ -131,7 +112,6 @@ export const createCoreServices = ({
   return {
     attachWindowPort,
     desktop: createDesktopSound(systemSound),
-    clock: (options) => createHeardClock({ systemSound, ...options }),
     headroom: createApoHeadroom({ systemSound, applyTrim }),
   };
 };

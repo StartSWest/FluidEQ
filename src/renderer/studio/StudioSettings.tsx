@@ -1,7 +1,14 @@
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import type { TranslationKey } from 'common/i18n';
-import { resolveParamName, type IScenePackParam } from 'common/scenePacks';
+import {
+  resolveParamName,
+  type IScenePackColour,
+  type IScenePackPalette,
+  type IScenePackParam,
+} from 'common/scenePacks';
+import type { IScenePaletteValue } from 'common/scenePalette';
 import { RESPONSE_KEYS, type ISceneResponse } from 'common/sceneResponse';
+import { isShownBy } from 'common/sceneShowWhen';
 import sceneSliderParams from '../graph/sceneSliders';
 import { useTranslation } from '../utils/I18nContext';
 import {
@@ -11,6 +18,10 @@ import {
 } from '../utils/responseSlider';
 import { isAmbientMode, useWindowTintMode } from '../utils/sceneTintStore';
 import StudioAmbientIcon from './StudioAmbientIcon';
+import StudioInfo from './StudioInfo';
+import StudioPalette from './StudioPalette';
+import StudioColour from './StudioColour';
+import SceneChoice from '../graph/SceneChoice';
 import type { IStudioAmbientTuning } from './useStudioAmbientTuning';
 import { SAVED_KEYS, type TTuningSaved } from './useStudioTuning';
 import '../styles/StudioControls.scss';
@@ -125,13 +136,17 @@ export function Setting({
 function Group({
   title,
   lead,
+  note,
   canReset,
   resetsTo,
   onReset,
   children,
 }: {
   title: string;
+  /** What the group does: behind the "i" beside its heading. */
   lead: string;
+  /** Something about its state the member has to see, under the heading. */
+  note?: string | undefined;
   canReset: boolean;
   /** Where Reset puts these, said on the button so it is read before it is pressed. */
   resetsTo: string;
@@ -141,8 +156,9 @@ function Group({
   const { t } = useTranslation();
   return (
     <section className="studio-settings__group">
-      <div className="studio-settings__group-head">
-        <span className="studio-settings__group-title">{title}</span>
+      <div className="studio-tune__head">
+        <span className="studio-card__eyebrow">{title}</span>
+        <StudioInfo text={lead} />
         <button
           type="button"
           className="studio-settings__reset"
@@ -153,7 +169,7 @@ function Group({
           {t('studio.settings.reset')}
         </button>
       </div>
-      <span className="studio-settings__lead">{lead}</span>
+      {note && <span className="studio-tune__lead">{note}</span>}
       {children}
     </section>
   );
@@ -185,6 +201,8 @@ interface IStudioSettingsProps {
    */
   publishedVersion?: number;
   onParam: (id: string, value: number) => void;
+  /** A choice picked: on the stage and saved in one go. */
+  onChoose: (id: string, value: number) => void;
   onResponse: (key: keyof ISceneResponse, value: number) => void;
   onCommit: () => void;
   onResetParams: () => void;
@@ -194,6 +212,30 @@ interface IStudioSettingsProps {
    * any: its elements in the window, shown in the Ambient mode.
    */
   ambient?: IStudioAmbientTuning;
+  /** Its palettes (contract 9), and their colours as the member has them. */
+  palettes?: IStudioPalettes;
+  /** Its single colours (contract 9), and their values as the member has them. */
+  colours?: IStudioColours;
+}
+
+/** A scene's single colours in the column (`useStudioTuning.ts`). */
+export interface IStudioColours {
+  params: readonly IScenePackColour[];
+  values: Readonly<Record<string, string>>;
+  canReset: (id: string) => boolean;
+  onChange: (id: string, value: string) => void;
+  onCommit: (id: string, value: string) => void;
+  onReset: (id: string) => void;
+}
+
+/** A scene's palettes in the column (`useStudioTuning.ts`). */
+export interface IStudioPalettes {
+  params: readonly IScenePackPalette[];
+  values: Readonly<Record<string, IScenePaletteValue>>;
+  canReset: (id: string) => boolean;
+  onChange: (id: string, value: IScenePaletteValue) => void;
+  onCommit: (id: string, value: IScenePaletteValue) => void;
+  onReset: (id: string) => void;
 }
 
 /**
@@ -214,14 +256,27 @@ export default function StudioSettings({
   canResetResponse,
   publishedVersion,
   onParam,
+  onChoose,
   onResponse,
   onCommit,
   onResetParams,
   onResetResponse,
   ambient,
+  palettes,
+  colours,
 }: IStudioSettingsProps) {
   const { t, locale } = useTranslation();
-  const controls = sceneSliderParams(params);
+  // A control whose `showWhen` its choices do not meet is put away, not
+  // switched off: it keeps its value and still reaches the shader
+  // (`sceneShowWhen.ts`).
+  const choiceIds = new Set(
+    params.filter((param) => param.options).map((param) => param.id),
+  );
+  const shown = (control: { showWhen?: IScenePackParam['showWhen'] }) =>
+    isShownBy(control.showWhen, values, choiceIds);
+  const controls = sceneSliderParams(params).filter(shown);
+  const shownPalettes = (palettes?.params ?? []).filter(shown);
+  const shownColours = (colours?.params ?? []).filter(shown);
   // Whether what the ambient sliders set is drawn at all: the scene puts its
   // elements around the app only while the window's look is on Ambient.
   const ambientShows = isAmbientMode(useWindowTintMode());
@@ -258,6 +313,23 @@ export default function StudioSettings({
           >
             {controls.map((param) => {
               const value = values[param.id] ?? param.value;
+              // A choice picks and saves at once: a press is a let-go.
+              if (param.options) {
+                return (
+                  <SceneChoice
+                    key={param.id}
+                    label={resolveParamName(param, locale)}
+                    options={param.options.map((option) => ({
+                      name: resolveParamName(option, locale),
+                      ...(option.icon ? { icon: option.icon } : {}),
+                      ...(option.swatch ? { swatch: option.swatch } : {}),
+                    }))}
+                    value={Math.round(value)}
+                    disabled={idle}
+                    onPick={(index) => onChoose(param.id, index)}
+                  />
+                );
+              }
               const span = param.max - param.min;
               return (
                 <Setting
@@ -277,6 +349,57 @@ export default function StudioSettings({
               );
             })}
           </Group>
+        )}
+
+        {/* The scene's colours, apart from its sliders: each palette resets
+            on its own, beside its name, so there is no group-wide Reset. */}
+        {(shownPalettes.length > 0 || shownColours.length > 0) && (
+          <section className="studio-settings__group">
+            <div className="studio-tune__head">
+              <span className="studio-card__eyebrow">
+                {t('studioPalette.group')}
+              </span>
+              {/* What the colours are, how a strip is used and which palette
+                  the window's own colours follow (`sceneAppColours.ts`),
+                  said once behind the "i" rather than in three grey lines. */}
+              <StudioInfo
+                text={[
+                  t('studioPalette.lead'),
+                  ...(shownPalettes.length > 0
+                    ? [t('studioPalette.hint'), t('studioPalette.appColours')]
+                    : []),
+                ].join(' ')}
+              />
+            </div>
+            {colours &&
+              shownColours.map((colour) => (
+                <StudioColour
+                  key={colour.id}
+                  label={resolveParamName(colour, locale)}
+                  value={colours.values[colour.id] ?? colour.value}
+                  disabled={idle}
+                  canReset={colours.canReset(colour.id)}
+                  resetsTo={resetsTo}
+                  onChange={(value) => colours.onChange(colour.id, value)}
+                  onCommit={(value) => colours.onCommit(colour.id, value)}
+                  onReset={() => colours.onReset(colour.id)}
+                />
+              ))}
+            {palettes &&
+              shownPalettes.map((palette) => (
+                <StudioPalette
+                  key={palette.id}
+                  label={resolveParamName(palette, locale)}
+                  value={palettes.values[palette.id] ?? palette}
+                  disabled={idle}
+                  canReset={palettes.canReset(palette.id)}
+                  resetsTo={resetsTo}
+                  onChange={(value) => palettes.onChange(palette.id, value)}
+                  onCommit={(value) => palettes.onCommit(palette.id, value)}
+                  onReset={() => palettes.onReset(palette.id)}
+                />
+              ))}
+          </section>
         )}
 
         <Group
@@ -311,11 +434,8 @@ export default function StudioSettings({
         {ambient && ambient.params.length > 0 && (
           <Group
             title={t('studio.settings.ambient')}
-            lead={
-              ambientShows
-                ? t('studio.settings.ambientLead')
-                : `${t('studio.settings.ambientLead')} ${t('studio.settings.ambientOff')}`
-            }
+            lead={t('studio.settings.ambientLead')}
+            note={ambientShows ? undefined : t('studio.settings.ambientOff')}
             canReset={ambient.canReset && !idle}
             resetsTo={resetsTo}
             onReset={ambient.reset}
@@ -350,15 +470,17 @@ export default function StudioSettings({
         )}
       </div>
 
-      <span
-        className={`studio-settings__saved${saved === 'failed' ? ' is-failed' : ''}`}
-        role="status"
-      >
-        {saved ? t(SAVED_KEYS[saved]) : t('studio.settings.carries')}
-      </span>
-      {/* Said once, under all three groups: the same Reset serves them all,
-          and where it goes is the thing worth knowing before pressing it. */}
-      <span className="studio-settings__resets">{resetsTo}</span>
+      {/* One line under every block, across the whole tab: whether it saved,
+          then - quieter, since it is not news - where every Reset goes. */}
+      <p className="studio-settings__foot">
+        <span
+          className={`studio-settings__saved${saved === 'failed' ? ' is-failed' : ''}`}
+          role="status"
+        >
+          {saved ? t(SAVED_KEYS[saved]) : t('studio.settings.carries')}
+        </span>{' '}
+        <span className="studio-settings__resets">{resetsTo}</span>
+      </p>
     </section>
   );
 }

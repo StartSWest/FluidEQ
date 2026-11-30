@@ -21,7 +21,7 @@ import { ErrorCode } from '../../common/errors';
 import ChannelEnum from '../../common/channels';
 import { getResolvedPreAmp } from '../flush';
 import { TSuccess } from '../../renderer/utils/equalizerApi';
-import type { TReplySink } from '../updatePath';
+import type { TReplySink } from '../updateReply';
 import onWindowMessage from './windowMessages';
 import mainText from '../mainText';
 

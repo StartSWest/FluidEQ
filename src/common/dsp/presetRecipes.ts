@@ -11,19 +11,24 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * for applying a chain are not.
  */
 
-import { TNormalizerMode } from './chain';
 import { TBassForgePresetId } from './bassForgePresets';
 import { TBassPunchPresetId } from './bassPunchPresets';
 import { TDeEsserPresetId } from './deEsserPresets';
 import { TDenoisePresetId } from './denoisePresets';
 import { TDimensionPresetId } from './dimensionPresets';
+import { TDynamicsPresetId } from './dynamicsPresets';
 import { TExciterPresetId } from './exciterPresets';
 import { TFootstepsPresetId } from './footstepsPresets';
-import { TMasterPresetId } from './masterPresets';
 import { TMaximizerPresetId } from './maximizerPresets';
 import { TRoomPresetId } from './roomPresets';
 
-export const DSP_PRESET_GROUPS = ['basic', 'genre', 'scene', 'repair'] as const;
+export const DSP_PRESET_GROUPS = [
+  'basic',
+  'genre',
+  'scene',
+  'repair',
+  'gaming',
+] as const;
 export type TDspPresetGroup = (typeof DSP_PRESET_GROUPS)[number];
 
 export interface IDspPresetRecipe {
@@ -46,11 +51,8 @@ export interface IDspPresetRecipe {
   bassPunch?: TBassPunchPresetId;
   dimension?: TDimensionPresetId;
   maximizer?: TMaximizerPresetId;
-  master?: TMasterPresetId;
-  /** Compare the processed chain at its incoming level, without LUFS makeup. */
-  masterGainMatch?: boolean;
-  /** The Normalizer's mode, where a chain needs other than the default. */
-  normalizer?: TNormalizerMode;
+  /** The Dynamics stage's profile (`dynamicsPresets.ts`). */
+  dynamics?: TDynamicsPresetId;
   /** Game mode: see `IDspSettings.gameMode`. Only the Gaming chains. */
   gameMode?: boolean;
   /**
@@ -88,41 +90,42 @@ export const DSP_PRESET_RECIPES: readonly IDspPresetRecipe[] = [
     id: 'empty',
     labelKey: 'dsp.preset.none',
     group: 'basic',
-    normalizer: 'off',
   },
   {
     id: 'balanced',
     labelKey: 'dsp.eqPreset.default',
     group: 'basic',
+    // The music chains de-ess a voice's sharp S gently (Ivan, 2026-11-14):
+    // half the everyday cut, in the centre only, spectral, cymbals kept. The
+    // factory audit holds its level change on each source to 0.5 LU.
+    deEsser: 'gentle',
     // Default must be a clean baseline. Enabling Exciter here added fuzz to
     // every source before the user had chosen any character at all; the
     // standalone Exciter preset remains available when that colour is wanted.
     eq: 'balanced',
     dimension: 'default',
-    // A ceiling and a decibel, like every music chain, and no loudness
-    // target: a target is a level somebody chose (Reference, Podcast,
-    // Audiobook, Speech say so by name), and Default's streaming one turned
-    // every loud record down to it — the one preset quieter than none.
+    // A small fixed drive and a ceiling keep the default gain predictable.
     maximizer: 'default',
   },
   {
     id: 'reference',
     labelKey: 'dsp.masterPreset.reference',
     group: 'basic',
-    master: 'reference',
-    masterGainMatch: true,
+    deEsser: 'gentle',
+    maximizer: 'safety',
   },
   {
     id: 'music',
     labelKey: 'dsp.preset.music',
     group: 'basic',
+    deEsser: 'gentle',
     voicing: 'music',
     // The everyday chain, so both additions are the quiet kind: the picture
     // its curve implies, and a ceiling that only catches what the curve's
     // boosts push over. Nothing here invents harmonics — a chain called
     // Music has to be safe on a record of any kind.
     dimension: 'default',
-    maximizer: 'safety',
+    maximizer: 'music',
   },
   {
     // Music on headphones, in the Room's Music Space: the record on a wider
@@ -131,13 +134,14 @@ export const DSP_PRESET_RECIPES: readonly IDspPresetRecipe[] = [
     // Room has placed the speakers, and smears the places the Room just made.
     // And WITH the ceiling: a full-scale stereo record leaves this room up to
     // 3 dB over full scale (measured, `room_profiles_test.cpp`), and the
-    // Maximizer stands after the Room, so `safety` — which adds no level of
-    // its own — is what brings that back under.
+    // Maximizer stands after the Room and reserves fixed headroom for that
+    // reconstructed signal.
     id: 'music-room',
     labelKey: 'dsp.preset.music',
     group: 'basic',
+    deEsser: 'gentle',
     voicing: 'music',
-    maximizer: 'safety',
+    maximizer: 'musicRoom',
     room: 'musicSpaceV2',
   },
   {
@@ -148,30 +152,26 @@ export const DSP_PRESET_RECIPES: readonly IDspPresetRecipe[] = [
     // Every voice's S's, wherever it sits: speech is all voice. Only the S
     // comes down; a dip of the whole sound pumped (see the profile).
     deEsser: 'podcast',
-    // Speech is listened to in the places music is not — a train, a kitchen,
-    // a car — where what costs a sentence is the level, not the tone. This
-    // puts whatever is playing at the level everything else plays at, which
-    // a limiter cannot do.
-    master: 'podcast',
+    maximizer: 'podcast',
   },
   {
     id: 'warm',
     labelKey: 'dsp.eqPreset.warm',
     group: 'basic',
+    deEsser: 'gentle',
     // Warmth is the broad low-mid tilt. Exciter and Bass Forge both added
     // harmonics on top of the EQ's own colour, which turned a tonal preset
     // into audible grit. Keep the chain clean and let its curve own the name.
     eq: 'warm',
     dimension: 'intimate',
-    // Its own profile, the transparent timing with the drive that sets the
-    // chain half a decibel over DSP Off once its curve is limited through
-    // (`maximizerPresets.ts`).
+    // Reserve room for the low-mid voicing on already hot masters.
     maximizer: 'warm',
   },
   {
     id: 'clarity',
     labelKey: 'dsp.eqPreset.air',
     group: 'basic',
+    deEsser: 'gentle',
     eq: 'air',
     // No Exciter. Harmonics were never here — the curve already lifts the
     // top, and exciting it as well is how clarity turns into sibilance — and
@@ -189,6 +189,7 @@ export const DSP_PRESET_RECIPES: readonly IDspPresetRecipe[] = [
     id: 'punch',
     labelKey: 'dsp.maximizerPreset.punch',
     group: 'basic',
+    deEsser: 'gentle',
     // One source of punch, not five stacked versions of it. The old chain
     // boosted both ends, synthesized a sub octave, exaggerated the bass
     // transient, let a slow compressor accent it, then drove a second fast
@@ -212,6 +213,7 @@ export const DSP_PRESET_RECIPES: readonly IDspPresetRecipe[] = [
     id: 'expansive',
     labelKey: 'dsp.dimensionPreset.expansive',
     group: 'basic',
+    deEsser: 'gentle',
     // Width plus space, without exciting and re-limiting the widened side
     // channel. Those extra stages made the diffuse top sound distorted even
     // while the final sample peaks remained numerically safe. No curve: it
@@ -224,12 +226,13 @@ export const DSP_PRESET_RECIPES: readonly IDspPresetRecipe[] = [
     // With it, 0.4 LU over and the limiter touching half a decibel on
     // average (2026-09-23); the harshness the old chain had came from
     // exciting the side and driving a limiter with it, and neither is here.
-    maximizer: 'safety',
+    maximizer: 'expansive',
   },
   {
     id: 'late-night',
     labelKey: 'dsp.eqPreset.lateNight',
     group: 'basic',
+    deEsser: 'gentle',
     eq: 'lateNight',
     /**
      * The bass comes back as harmonics, because the real octave is what the
@@ -315,7 +318,6 @@ export const DSP_PRESET_RECIPES: readonly IDspPresetRecipe[] = [
     id: 'gaming',
     labelKey: 'dsp.eqPreset.gaming',
     group: 'scene',
-    normalizer: 'off',
     eq: 'gaming',
     footsteps: 'competitive',
     gameMode: true,
@@ -332,7 +334,6 @@ export const DSP_PRESET_RECIPES: readonly IDspPresetRecipe[] = [
     id: 'gaming-room',
     labelKey: 'dsp.eqPreset.gaming',
     group: 'scene',
-    normalizer: 'off',
     eq: 'gaming',
     // Before the Room in the rack: a step is lifted on its own speaker and
     // the Room's walls are never lifted with it.
@@ -354,7 +355,6 @@ export const DSP_PRESET_RECIPES: readonly IDspPresetRecipe[] = [
     labelKey: 'dsp.eqPreset.gaming',
     copyLabelKey: 'dsp.room.profile.competitiveV2',
     group: 'scene',
-    normalizer: 'off',
     eq: 'gaming',
     footsteps: 'competitive',
     gameMode: true,
@@ -433,18 +433,7 @@ export const DSP_PRESET_RECIPES: readonly IDspPresetRecipe[] = [
     // the De-esser cuts only what it takes for a voice.
     deEsser: 'podcast',
     eq: 'podcast',
-    /**
-     * A target rather than a limiter, because every show arrives at a
-     * different level and none of them at yours.
-     *
-     * Spoken word is the one programme where the listener cannot ride the
-     * volume: a quiet interview in a car is lost, and the next episode is
-     * four decibels louder for no reason anyone chose. Measured across a
-     * large corpus, podcasts average about -19 LUFS with a spread of ten;
-     * -16 is what the platforms normalise to. This puts the show where every
-     * other show is.
-     */
-    master: 'podcast',
+    maximizer: 'podcast',
   },
   {
     id: 'audiobook',
@@ -453,9 +442,109 @@ export const DSP_PRESET_RECIPES: readonly IDspPresetRecipe[] = [
     denoise: 'audiobook',
     deEsser: 'audiobook',
     eq: 'audiobook',
-    // The same, at the quieter target and the -3 dBTP ceiling a submitted
-    // audiobook is held to: hours of listening, so the level that matters is
-    // the one that does not tire.
-    master: 'audiobook',
+    // Keep the narration's contrast and the book profile's -3 dBTP ceiling.
+    maximizer: 'audiobook',
+  },
+
+  // The Gaming tab's chains (group 'gaming', `presetScope.tsx`), one per
+  // need rather than per title: a game's own profile names the chain its
+  // kind starts from (`gameSeed.ts`). Tone and additive cues keep the score
+  // and the game's stereo placement steady. The old stack of Dynamics,
+  // ambience riding, bass synthesis and widening moved both. Those remain
+  // available as deliberate edits; factory picks do not turn them on.
+  // Night is explicitly for compressing the whole mix at low volume.
+  // No chain carries the Room: a game's pick decides it (`pickGame`).
+  {
+    id: 'game-pinpoint',
+    labelKey: 'dsp.gamingChain.pinpoint',
+    group: 'gaming',
+    eq: 'gameFootstepFocus',
+    footsteps: 'competitive',
+    gameMode: true,
+    maximizer: 'gameCleanCeiling',
+  },
+  {
+    id: 'game-blast',
+    labelKey: 'dsp.gamingChain.blast',
+    group: 'gaming',
+    eq: 'gameBlastTamer',
+    footsteps: 'battleRoyale',
+    gameMode: true,
+    maximizer: 'gameCleanCeiling',
+  },
+  {
+    id: 'game-stealth',
+    labelKey: 'dsp.gamingChain.stealth',
+    group: 'gaming',
+    eq: 'gameFootstepFocus',
+    footsteps: 'tactical',
+    gameMode: true,
+    maximizer: 'gameCleanCeiling',
+  },
+  {
+    id: 'game-cinematic',
+    labelKey: 'dsp.gamingChain.cinematic',
+    group: 'gaming',
+    eq: 'gameCinematic',
+    footsteps: 'story',
+    gameMode: true,
+    maximizer: 'gameCleanCeiling',
+  },
+  {
+    id: 'game-dread',
+    labelKey: 'dsp.gamingChain.dread',
+    group: 'gaming',
+    eq: 'gameDread',
+    footsteps: 'story',
+    gameMode: true,
+    maximizer: 'gameCleanCeiling',
+  },
+  {
+    id: 'game-topdown',
+    labelKey: 'dsp.gamingChain.topDown',
+    group: 'gaming',
+    eq: 'gameAbilityClarity',
+    footsteps: 'topDown',
+    gameMode: true,
+    maximizer: 'gameCleanCeiling',
+  },
+  {
+    id: 'game-worlds',
+    labelKey: 'dsp.gamingChain.worlds',
+    group: 'gaming',
+    eq: 'gameVoicesForward',
+    footsteps: 'worlds',
+    gameMode: true,
+    maximizer: 'gameCleanCeiling',
+  },
+  {
+    id: 'game-speed',
+    labelKey: 'dsp.gamingChain.speed',
+    group: 'gaming',
+    eq: 'gameEngineTyres',
+    footsteps: 'speed',
+    gameMode: true,
+    maximizer: 'gameCleanCeiling',
+  },
+  {
+    id: 'game-impact',
+    labelKey: 'dsp.gamingChain.impact',
+    group: 'gaming',
+    eq: 'gameCinematic',
+    footsteps: 'impact',
+    gameMode: true,
+    maximizer: 'gameCleanCeiling',
+  },
+  {
+    id: 'game-night',
+    labelKey: 'dsp.gamingChain.night',
+    group: 'gaming',
+    eq: 'gameNight',
+    footsteps: 'competitive',
+    gameMode: true,
+    dynamics: 'gameNight',
+    bassPunch: 'gameNight',
+    dimension: 'gamePositionSafe',
+    maximizer: 'gameNight',
   },
 ];

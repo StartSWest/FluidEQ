@@ -9,34 +9,22 @@ import type { TAuthFailure } from 'main/account/authClient';
 import type { TranslationKey } from 'common/i18n/en';
 import { isAccountConfigured } from 'common/accountConfig';
 import { PLUS_TERMS_EDITION } from 'common/plusTerms';
-import { CREATOR_PAYOUTS_OPEN } from 'common/creatorPayouts';
 import { useTranslation } from '../utils/I18nContext';
 import MenuIcon from '../icons/MenuIcon';
 import DialogFrame from '../components/DialogFrame';
 import { identityStyle } from '../community/identity';
-import {
-  createProfile,
-  forgetProfile,
-  loadProfile,
-  updateProfile,
-  useProfile,
-} from '../plus/profileStore';
+import { forgetProfile, loadProfile, useProfile } from '../plus/profileStore';
 import type { TAccountPanelPage } from './accountPanel';
 import { useAccount } from './accountStore';
 import { loadMyScenes, type TMine } from '../plus/myScenes';
 import AccountCover from './AccountCover';
-import AccountPublished from './AccountPublished';
-import AccountScenes from './AccountScenes';
-import AccountStats from './AccountStats';
-import CreditsCard from './CreditsCard';
-import ProfileNameForm from './ProfileNameForm';
+import { ProfileBody, ProfileContact, ProfileRail } from './AccountProfile';
 import PlusTermsDocument from './PlusTermsDocument';
 import { useSceneStore } from '../plus/sceneStore';
-import CreatorPayoutsCard from './CreatorPayoutsCard';
 import { forgetCreator } from './creatorStore';
 import SignInForms from './SignInForms';
-import SignOutConfirm from './SignOutConfirm';
-import AccountPitch from './AccountPitch';
+import { FormAlert } from './AccountFields';
+import { WelcomeCover, WelcomeRail, useWelcome } from './AccountWelcome';
 import initialsOf from './initials';
 // The panel sits on the About panel's backdrop, so it asks for the sheet that
 // defines it: a component that draws with a class it only gets because
@@ -47,7 +35,7 @@ import '../styles/Account.scss';
 /** What the frame's rail and foot say on one page of the panel. */
 interface IAccountFramePage {
   icon: ReactNode;
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   badge?: ReactNode;
   description?: ReactNode;
@@ -138,6 +126,8 @@ export default function AccountDialog({
   }, [onClose]);
 
   const { identity, status } = account;
+  const welcome = useWelcome(page, account);
+  const welcomeKind = welcome.kind;
   const signedIn = status === 'signed-in' && identity !== undefined;
   const termsOffered = isAccountConfigured();
   // Somebody with scenes of their own: signing out locks them, and their
@@ -168,6 +158,15 @@ export default function AccountDialog({
       forgetCreator();
     }
   }, [accountId]);
+  // Opened for the name form (a publication refused for want of a name):
+  // the form is open from the start. Declared after the effect above, which
+  // puts the form away on every account it runs for, mount included, so
+  // this one runs after it and the request stands.
+  useEffect(() => {
+    if (initialPage === 'name') {
+      setEditingName(true);
+    }
+  }, [initialPage]);
 
   // What the account published and sent for review: the rail counts it, the
   // page lists it. Read once per account the panel opens on.
@@ -249,9 +248,7 @@ export default function AccountDialog({
   );
 
   const errorLine = account.error && (
-    <p className="account__error" role="alert">
-      {t(ERROR_KEYS[account.error])}
-    </p>
+    <FormAlert>{t(ERROR_KEYS[account.error])}</FormAlert>
   );
 
   // What the rail says the panel is, page by page: the terms are a
@@ -304,74 +301,40 @@ export default function AccountDialog({
         title: displayName,
         description:
           profile || email ? (
-            <>
-              {profile && (
-                <span className="account__handle">@{profile.handle}</span>
-              )}
-              {profile && email && (
-                <span className="account__dot" aria-hidden="true">
-                  {' · '}
-                </span>
-              )}
-              {email && <span className="account__email">{email}</span>}
-            </>
+            <ProfileContact handle={profile?.handle} email={email} />
           ) : undefined,
         rail: (
-          <>
-            {/* The two things you can do to the account itself, as links
-                under the name they are about rather than as a row of
-                buttons: neither is what anybody opened this panel to be
-                encouraged into, and a button says press me. Signing out
-                asks first — it is one click from every Plus lock closing
-                and the account's scenes leaving the lists — and while it
-                asks, the question stands at the top of the page and these
-                wait for its answer. */}
-            {!signingOut && (
-              <p className="account__links">
-                {/* Only once the server has said whether there is a name:
-                    "choose" offered to somebody who has one would fail on
-                    the first press. */}
-                {profileLoaded && !editingName && (
-                  <button
-                    type="button"
-                    className="account-link"
-                    onClick={() => setEditingName(true)}
-                  >
-                    {t(profile ? 'account.name.change' : 'profile.name.choose')}
-                  </button>
-                )}
-                <button
-                  ref={signOutLinkRef}
-                  type="button"
-                  className="account-link"
-                  onClick={() => setSigningOut(true)}
-                >
-                  {t('account.signOut')}
-                </button>
-              </p>
-            )}
-            {store && (
-              <AccountStats
-                owned={store.owned.length}
-                publishedFromStore={store.published?.length ?? 0}
-                mine={mine}
-              />
-            )}
-          </>
+          <ProfileRail
+            profileLoaded={profileLoaded}
+            hasName={Boolean(profile)}
+            editingName={editingName}
+            onEditName={() => setEditingName(true)}
+            signingOut={signingOut}
+            onSignOut={() => setSigningOut(true)}
+            signOutLinkRef={signOutLinkRef}
+            store={store}
+            mine={mine}
+          />
         ),
         cover: <AccountCover ownsScenes={ownsScenes} />,
       };
     }
-    return {
-      icon: <MenuIcon name="artist" />,
-      eyebrow: t('account.eyebrow'),
-      title: t('account.title'),
-      rail:
-        status === 'unavailable' ? (
+    if (status === 'unavailable') {
+      return {
+        icon: <MenuIcon name="artist" />,
+        eyebrow: t('account.eyebrow'),
+        title: t('account.title'),
+        rail: (
           <p className="dialog-frame__rail-text">{t('account.optional')}</p>
-        ) : (
-          <AccountPitch termsLink={termsLink} />
         ),
+      };
+    }
+    return {
+      icon: null,
+      title: welcome.title,
+      description: welcome.description,
+      cover: <WelcomeCover kind={welcomeKind} />,
+      rail: <WelcomeRail kind={welcomeKind} termsLink={termsLink} />,
     };
   })();
 
@@ -389,7 +352,7 @@ export default function AccountDialog({
         ref={frameRef}
         className={`account${onProfile ? ' account--profile' : ''}${
           onDocument ? ' account--document' : ''
-        }`}
+        }${!signedIn && status !== 'unavailable' ? ' account--welcome' : ''}`}
         icon={frame.icon}
         eyebrow={frame.eyebrow}
         title={frame.title}
@@ -421,62 +384,24 @@ export default function AccountDialog({
             back. */}
         <div className="account__page" hidden={onDocument}>
           {signedIn && (
-            <>
-              {/* First in the page, beside the links that ask for them: the
-                  name form used to appear at the foot, below both sections,
-                  where pressing "Change name" looked like it had done
-                  nothing (Ivan, 2026-09-16). */}
-              {editingName && (
-                <div className="account__name-form">
-                  <ProfileNameForm
-                    initial={
-                      profile
-                        ? {
-                            handle: profile.handle,
-                            displayName: profile.displayName,
-                          }
-                        : undefined
-                    }
-                    save={profile ? updateProfile : createProfile}
-                    onSaved={() => setEditingName(false)}
-                    onCancel={() => setEditingName(false)}
-                  />
-                </div>
-              )}
-              {signingOut && (
-                <SignOutConfirm
-                  ownsScenes={ownsScenes}
-                  onCancel={() => {
-                    returnToSignOut.current = true;
-                    setSigningOut(false);
-                  }}
-                />
-              )}
-
-              {/* What gets scenes: credits. Plus is not sold any more, and
-                  nothing about a subscription is shown (Ivan, 2026-10-21). */}
-              <CreditsCard />
-              {store && <AccountScenes owned={store.owned} onLeave={onClose} />}
-              {accountId && (
-                <AccountPublished
-                  me={accountId}
-                  mine={mine}
-                  onLeave={onClose}
-                />
-              )}
-              {/* Getting paid for the scenes members keep, once FluidEQ
-                  can pay creators; never asked for until then. */}
-              {CREATOR_PAYOUTS_OPEN && accountId && (
-                <CreatorPayoutsCard accountId={accountId} />
-              )}
-
-              {errorLine}
-
-              <div className="account__foot">
-                <p className="account__optional">{t('account.optional')}</p>
-                {termsLink}
-              </div>
-            </>
+            <ProfileBody
+              editingName={editingName}
+              profileLoaded={profileLoaded}
+              profile={profile}
+              onNameDone={() => setEditingName(false)}
+              signingOut={signingOut}
+              ownsScenes={ownsScenes}
+              onSignOutCancel={() => {
+                returnToSignOut.current = true;
+                setSigningOut(false);
+              }}
+              store={store}
+              accountId={accountId}
+              mine={mine}
+              onClose={onClose}
+              errorLine={errorLine}
+              termsLink={termsLink}
+            />
           )}
 
           {status === 'unavailable' && (
@@ -492,9 +417,10 @@ export default function AccountDialog({
             <div className="account__form-column">
               <SignInForms
                 account={account}
-                initialMode={page === 'signUp' ? 'signUp' : 'signIn'}
+                initialMode={welcome.formMode}
+                onModeChange={welcome.setFormMode}
+                notice={errorLine}
               />
-              {errorLine}
             </div>
           )}
         </div>

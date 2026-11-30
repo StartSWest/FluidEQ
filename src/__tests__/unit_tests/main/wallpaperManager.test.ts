@@ -139,46 +139,97 @@ describe('the music a background hears', () => {
 describe('how hard the monitors draw', () => {
   const chosen = {
     frameRate: 'display',
-    resolution: 'auto',
-    autoFloor: 0.35,
-    upscaler: 'fsr',
-    smoothing: 'off',
+    quality: 'auto',
   } as const;
 
-  // The page draws by the scaler and the smoothing as much as by the rate and
-  // the size; comparing two of the five left a background on the scaler it
-  // started with, on the desktop and in the file, until something else moved.
+  // The page draws by the quality as much as by the rate; comparing only one
+  // of the two left a background on the choice it started with, on the
+  // desktop and in the file, until something else moved.
   it('takes every part of the window’s choice to the monitors and remembers it', () => {
     const { deps, file } = setup();
     const manager = createWallpaperManager(deps);
     manager.start(request({ displayIds: [2, 3] }));
 
-    manager.setPerformance({ ...chosen, upscaler: 'simple' });
+    manager.setPerformance({ ...chosen, quality: 'balanced' });
     expect(
       mockSurfaces.map((surface) => surface.retunePerformance.mock.calls[0][0]),
     ).toEqual([
-      { ...chosen, upscaler: 'simple' },
-      { ...chosen, upscaler: 'simple' },
+      { ...chosen, quality: 'balanced' },
+      { ...chosen, quality: 'balanced' },
     ]);
-    expect(file().performance).toEqual({ ...chosen, upscaler: 'simple' });
+    expect(file().performance).toEqual({ ...chosen, quality: 'balanced' });
 
-    manager.setPerformance({ ...chosen, smoothing: 'best' });
-    expect(file().performance).toEqual({ ...chosen, smoothing: 'best' });
+    manager.setPerformance({ ...chosen, frameRate: 'fifteen' });
+    expect(file().performance).toEqual({ ...chosen, frameRate: 'fifteen' });
     expect(mockSurfaces[0].retunePerformance).toHaveBeenCalledTimes(2);
 
     // The same choice again is not a change.
-    manager.setPerformance({ ...chosen, smoothing: 'best' });
+    manager.setPerformance({ ...chosen, frameRate: 'fifteen' });
     expect(mockSurfaces[0].retunePerformance).toHaveBeenCalledTimes(2);
+  });
+
+  // How the window turns a scene travels the same way: every monitor, and the
+  // file, so the next launch's monitors turn as the window does.
+  it('takes the window’s way of moving a camera to the monitors and remembers it', () => {
+    const { deps, file } = setup();
+    const manager = createWallpaperManager(deps);
+    manager.start(request({ displayIds: [2, 3] }));
+    manager.setCameraControl({
+      key: 'code:KeyQ',
+      move: 'move',
+      follow: false,
+      orbit: 'slow',
+    });
+    expect(
+      mockSurfaces.map(
+        (surface) => surface.retuneCameraControl.mock.calls[0][0],
+      ),
+    ).toEqual([
+      { key: 'code:KeyQ', move: 'move', follow: false, orbit: 'slow' },
+      { key: 'code:KeyQ', move: 'move', follow: false, orbit: 'slow' },
+    ]);
+    expect(file().cameraControl).toEqual({
+      key: 'code:KeyQ',
+      move: 'move',
+      follow: false,
+      orbit: 'slow',
+    });
+    // The same choice again is not a change.
+    manager.setCameraControl({
+      key: 'code:KeyQ',
+      move: 'move',
+      follow: false,
+      orbit: 'slow',
+    });
+    expect(mockSurfaces[0].retuneCameraControl).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts a monitor with the way of moving a camera it was left with', () => {
+    const { deps } = setup();
+    const manager = createWallpaperManager(deps);
+    manager.setCameraControl({
+      key: 'alt',
+      move: 'move',
+      follow: true,
+      orbit: 'off',
+    });
+    manager.start(request());
+    expect(mockSurfaces[0].cameraControl).toEqual({
+      key: 'alt',
+      move: 'move',
+      follow: true,
+      orbit: 'off',
+    });
   });
 
   it('starts a monitor with the choice it was left with', () => {
     const { deps } = setup();
     const manager = createWallpaperManager(deps);
-    manager.setPerformance({ ...chosen, resolution: 'balanced' });
+    manager.setPerformance({ ...chosen, quality: 'full' });
     manager.start(request());
     expect(mockSurfaces[0].performance).toEqual({
       ...chosen,
-      resolution: 'balanced',
+      quality: 'full',
     });
   });
 });
@@ -259,13 +310,17 @@ describe('stopping', () => {
       pauseOnBattery: false,
       performance: {
         frameRate: 'thirty',
-        resolution: 'native',
-        autoFloor: 0.5,
-        upscaler: 'simple',
-        smoothing: 'off',
+        quality: 'full',
+      },
+      cameraControl: {
+        key: 'ctrl' as const,
+        move: 'drag' as const,
+        follow: false,
+        orbit: 'off' as const,
       },
       tuning: { 'premium:alpine': { wave: { height: 0.4, position: 0.2 } } },
       screens: [],
+      cleared: [],
     });
     const manager = createWallpaperManager(deps);
     manager.start(request({ displayIds: [1, 2] }));
@@ -288,12 +343,16 @@ describe('coming back at launch', () => {
     pauseOnBattery: false,
     performance: {
       frameRate: 'display',
-      resolution: 'auto',
-      autoFloor: 0.35,
-      upscaler: 'fsr',
-      smoothing: 'off',
+      quality: 'auto',
+    },
+    cameraControl: {
+      key: 'ctrl' as const,
+      move: 'drag' as const,
+      follow: false,
+      orbit: 'off' as const,
     },
     tuning: {},
+    cleared: [],
     screens: [
       {
         displayId: 30,
@@ -302,6 +361,8 @@ describe('coming back at launch', () => {
           wave: { height: 0.4, position: 0.65 },
           motion: 'calm',
         },
+        claimedAt: 0,
+        chosenIn: 'fluideq',
         monitor: {
           label: 'Odyssey G5',
           x: 2560,
@@ -317,6 +378,8 @@ describe('coming back at launch', () => {
           wave: { height: 1, position: 0 },
           motion: 'music',
         },
+        claimedAt: 0,
+        chosenIn: 'fluideq',
         monitor: {
           label: 'Portable',
           x: 5120,
@@ -439,13 +502,17 @@ describe('who may ask', () => {
     expect(mockSurfaces).toHaveLength(1);
   });
 
-  it('ignores a malformed request from the window', () => {
+  // Refused out loud, so the window can say the monitor was not set: taken
+  // in silence, the dialog read the old state as done and closed.
+  it('refuses a malformed request from the window, and starts nothing', () => {
     const { deps, owner } = setup();
     registerWallpaperIpc(deps);
-    mockHandlers.get('wallpaper-start')?.(
-      { sender: owner, senderFrame: owner.mainFrame },
-      { ...request(), displayIds: [2, 2] },
-    );
+    expect(() =>
+      mockHandlers.get('wallpaper-start')?.(
+        { sender: owner, senderFrame: owner.mainFrame },
+        { ...request(), displayIds: [2, 2] },
+      ),
+    ).toThrow();
     expect(mockSurfaces).toHaveLength(0);
   });
 

@@ -1,5 +1,6 @@
 import type { Rectangle, WebContents } from 'electron';
 import log from 'electron-log';
+import type { LocaleCode } from '../../common/i18n';
 import type { TSceneMaker } from '../../common/sceneMaker';
 import type { IScenePack } from '../../common/scenePacks';
 import {
@@ -7,7 +8,15 @@ import {
   type IScenePerformance,
 } from '../../common/scenePerformance';
 import {
+  cameraKeyForHelper,
+  cameraMotionOf,
+  sameSceneCameraControl,
+  type ISceneCameraControl,
+} from '../../common/sceneCameraControl';
+import {
   WALLPAPER,
+  answersMouse,
+  monitorDaylight,
   type IWallpaperChoice,
   type IWallpaperSurfaceState,
   type IWallpaperTuning,
@@ -21,6 +30,7 @@ import {
   type IWallpaperHost,
   type TWallpaperHostEvent,
 } from './nativeHost';
+import { pointerDelivery, type TWallpaperPointer } from './pointerRelay';
 import { createWallpaperWindow, wallpaperUrl } from './window';
 
 /** The cover each of the helper's reports describes. */
@@ -46,6 +56,8 @@ export interface IDesktopSurfaceOptions {
   scene: IWallpaperScene;
   /** The window's frame rate and resolution choice when the monitor starts. */
   performance: IScenePerformance;
+  /** How the window moves a scene's camera when the monitor starts. */
+  cameraControl: ISceneCameraControl;
   /** What the listener set for this visualizer, when they set anything. */
   tuning: IWallpaperTuning | undefined;
   /**
@@ -53,6 +65,15 @@ export interface IDesktopSurfaceOptions {
    * monitor following the graph draws its scene at it, or reads the clock.
    */
   daylight(): TWallpaperDaylight | undefined;
+  /** The window's Brightness as a time of day, once it has said it. */
+  brightness(): number | undefined;
+  /** The window's language, for the words the page shows. */
+  locale(): LocaleCode;
+  /**
+   * The monitor's scale, physical pixels to the page's: the helper reports
+   * the mouse in the first, the page is handed it in the second.
+   */
+  scale: number;
   executable: string;
   /**
    * Why this monitor should not play now, given what keeps its desktop out
@@ -83,19 +104,28 @@ export interface IDesktopSurface {
   readonly scene: IWallpaperScene;
   phase(): IWallpaperSurfaceState['phase'];
   pauseReason(): TWallpaperPause | undefined;
-  /** What it shows, with its wave, motion and following as they are now. */
+  /**
+   * What it shows, with its wave, motion, following and own time of day as
+   * they are now.
+   */
   choice(): IWallpaperChoice;
   /**
    * A new wave or motion for the visualizer already playing: the page moves
    * its band or changes what it hears, with no restart and no blink. Following
-   * the graph turned on or off is kept here too, and tells the page only the
-   * time of day that comes or goes with it.
+   * the graph turned on or off is kept here too, and so is the monitor's own
+   * time of day; each tells the page only the time of day that changes. The
+   * person's pause holds it still, or lets it go, at once.
    */
   retune(
-    next: Pick<IWallpaperChoice, 'wave' | 'motion' | 'followsGraph'>,
+    next: Pick<
+      IWallpaperChoice,
+      'wave' | 'motion' | 'followsGraph' | 'daylight' | 'interactive' | 'paused'
+    >,
   ): void;
   /** The window's frame rate and resolution choice changed: the page follows. */
   retunePerformance(next: IScenePerformance): void;
+  /** The window's way of moving a camera changed: the page follows. */
+  retuneCameraControl(next: ISceneCameraControl): void;
   /**
    * What the listener set for this visualizer — its controls, its timing and
    * the band it is drawn in — as the window has it now. The band becomes this
@@ -103,10 +133,12 @@ export interface IDesktopSurface {
    */
   applyTuning(next: IWallpaperTuning | undefined): void;
   /**
-   * The window's time of day moved: a monitor following the graph tells its
-   * page, and one that is not has nothing to change.
+   * The window's time of day or its Brightness moved: a monitor whose time of
+   * day comes from it tells its page, and the rest have nothing to change.
    */
   applyDaylight(): void;
+  /** The window's language changed: the page's words follow it. */
+  applyLocale(): void;
   /**
    * Another visualizer on this monitor — set by hand, the graph's that it
    * follows, a newer version of its own — drawn by the same page, which
@@ -125,7 +157,8 @@ export interface IDesktopSurface {
   owns(contents: WebContents): boolean;
   /** Re-reads the lock, sleep and battery conditions every monitor shares. */
   applyPolicy(): void;
-  drawn(generation: unknown): void;
+  /** The page drew; true when it drew the scene this surface shows now. */
+  drawn(generation: unknown): boolean;
   fail(error: TWallpaperError): void;
   release(): void;
 }
@@ -169,20 +202,33 @@ export const createDesktopSurface = (
   let pauseReason: TWallpaperPause | undefined;
   let { wave, motion } = options.choice;
   let followsGraph = options.choice.followsGraph === true;
-  let { performance, tuning } = options;
+  let ownDaylight = options.choice.daylight;
+  let interactive = answersMouse(options.choice);
+  // The person's own pause of this monitor (`IWallpaperChoice.paused`).
+  let paused = options.choice.paused === true;
+  // Where the pointer last was in the page, which a leave is said at.
+  let lastPointer = { x: 0, y: 0 };
+  let { performance, tuning, cameraControl } = options;
   // A look the listener has tuned is drawn in the band they tuned it in,
   // whatever band the monitor was set with.
   if (tuning?.wave) {
     wave = tuning.wave;
   }
 
-  // The time of day this monitor's page was last told: the window's, while
-  // it follows the graph, and none otherwise.
-  const shownDaylight = () => (followsGraph ? options.daylight() : undefined);
+  // The time of day this monitor's page was last told (`monitorDaylight`):
+  // the graph's while it follows the graph, else its own, and none where it
+  // has no choice of its own.
+  const shownDaylight = () =>
+    monitorDaylight(
+      { followsGraph, daylight: ownDaylight },
+      { graph: options.daylight(), brightness: options.brightness() },
+    );
   let toldDaylight = shownDaylight();
+  let toldLocale = options.locale();
 
   const surfaceState = (): IWallpaperSurfaceState => {
     toldDaylight = shownDaylight();
+    toldLocale = options.locale();
     return {
       phase,
       renderGeneration,
@@ -191,6 +237,9 @@ export const createDesktopSurface = (
       performance,
       ...(tuning ? { tuning } : {}),
       ...(toldDaylight !== undefined ? { daylight: toldDaylight } : {}),
+      interactive,
+      camera: cameraMotionOf(cameraControl),
+      locale: toldLocale,
     };
   };
 
@@ -220,6 +269,39 @@ export const createDesktopSurface = (
     }
   };
 
+  // Playing and on the desktop: the only time the page may be handed the
+  // mouse. The helper adds its own condition, some of the desktop in sight,
+  // which it knows before main does.
+  let mouseWanted = false;
+  const applyTouch = () => host?.setTouch(interactive && mouseWanted);
+
+  /**
+   * One record of the mouse from the helper, handed to the page. Once the
+   * mouse is off, only a leave still gets through — the helper's own word
+   * that the page should forget the pointer and any press it held.
+   */
+  const relayPointer = (pointer: TWallpaperPointer) => {
+    if (released || window.isDestroyed() || window.webContents.isDestroyed()) {
+      return;
+    }
+    if (pointer.kind !== 'leave' && !(interactive && mouseWanted)) {
+      return;
+    }
+    const delivery = pointerDelivery(pointer, options.scale, lastPointer);
+    if (!delivery) {
+      return;
+    }
+    if ('wheel' in delivery) {
+      window.webContents.send(WALLPAPER.wheel, delivery.wheel);
+      return;
+    }
+    const { input } = delivery;
+    if (input.type !== 'mouseLeave') {
+      lastPointer = { x: input.x, y: input.y };
+    }
+    window.webContents.sendInputEvent(input);
+  };
+
   const applyPolicy = () => {
     // The helper reports whether any of this monitor's desktop is in sight
     // right after placing the window; showing before that report could
@@ -227,7 +309,10 @@ export const createDesktopSurface = (
     if (released || !host || !attached || !coverKnown) {
       return;
     }
-    const reason = options.pauseReason(cover);
+    // The person's pause holds the scene still once it has drawn its first
+    // frame, so a monitor paused before a launch shows its picture, not the
+    // plain desktop.
+    const reason = paused && frameReady ? 'user' : options.pauseReason(cover);
     if (reason) {
       phase = 'paused';
     } else {
@@ -246,6 +331,8 @@ export const createDesktopSurface = (
     // screen comes back.
     const visible = reason !== 'battery' && frameReady;
     host.setVisible(visible);
+    mouseWanted = visible && !reason;
+    applyTouch();
     if (visible && !shown) {
       shown = true;
       // Chromium marks a window's compositor visible only through its own show
@@ -267,14 +354,14 @@ export const createDesktopSurface = (
     options.onChange();
   };
 
-  const drawn = (generation: unknown) => {
+  const drawn = (generation: unknown): boolean => {
     if (released || generation !== renderGeneration || phase === 'paused') {
-      return;
+      return false;
     }
     frameReady = true;
     if (host) {
       applyPolicy();
-      return;
+      return true;
     }
     // Placed only once the scene has a frame, so the desktop never shows an
     // empty window while shaders compile.
@@ -298,11 +385,16 @@ export const createDesktopSurface = (
           }
           applyPolicy();
         },
+        relayPointer,
       );
+      // The key the window chose, before the first mouse report is read.
+      host.setCameraKey(cameraKeyForHelper(cameraControl.key));
     } catch (error) {
       log.warn(`Desktop visualizer attachment: ${error}`);
       fail('host');
     }
+    // The scene drew either way; the window it is in could not be attached.
+    return true;
   };
 
   window.on('closed', () => fail('renderer'));
@@ -339,6 +431,9 @@ export const createDesktopSurface = (
       wave,
       motion,
       ...(followsGraph ? { followsGraph } : {}),
+      ...(ownDaylight ? { daylight: ownDaylight } : {}),
+      ...(interactive ? {} : { interactive: false }),
+      ...(paused ? { paused: true } : {}),
     }),
     retunePerformance: (next) => {
       // The whole choice, not the rate and the size alone: the page reads the
@@ -348,6 +443,14 @@ export const createDesktopSurface = (
         return;
       }
       performance = next;
+      tellPage();
+    },
+    retuneCameraControl: (next) => {
+      if (sameSceneCameraControl(next, cameraControl)) {
+        return;
+      }
+      cameraControl = next;
+      host?.setCameraKey(cameraKeyForHelper(next.key));
       tellPage();
     },
     applyTuning: (next) => {
@@ -368,17 +471,31 @@ export const createDesktopSurface = (
         tellPage();
       }
     },
+    applyLocale: () => {
+      if (options.locale() !== toldLocale) {
+        tellPage();
+      }
+    },
     retune: (next) => {
       followsGraph = next.followsGraph === true;
+      ownDaylight = next.daylight;
+      if ((next.paused === true) !== paused) {
+        paused = next.paused === true;
+        applyPolicy();
+      }
+      const nextInteractive = answersMouse(next);
       if (
         next.wave.height === wave.height &&
         next.wave.position === wave.position &&
         next.motion === motion &&
-        shownDaylight() === toldDaylight
+        shownDaylight() === toldDaylight &&
+        nextInteractive === interactive
       ) {
         return;
       }
       ({ wave, motion } = next);
+      interactive = nextInteractive;
+      applyTouch();
       tellPage();
     },
     changeScene: (nextChoice, nextScene, nextTuning) => {
@@ -387,6 +504,11 @@ export const createDesktopSurface = (
       }
       ({ lookId, wave, motion } = nextChoice);
       followsGraph = nextChoice.followsGraph === true;
+      ownDaylight = nextChoice.daylight;
+      interactive = answersMouse(nextChoice);
+      applyTouch();
+      const wasPaused = paused;
+      paused = nextChoice.paused === true;
       scene = nextScene;
       tuning = nextTuning;
       if (tuning?.wave) {
@@ -395,6 +517,10 @@ export const createDesktopSurface = (
       // The phase stays: the window is on the desktop showing the scene it
       // had until the page has the new one drawn, so nothing is starting.
       renderGeneration += 1;
+      if (paused !== wasPaused) {
+        // A page held by the person's pause draws nothing until let go.
+        applyPolicy();
+      }
       tellPage();
     },
     surfaceState,

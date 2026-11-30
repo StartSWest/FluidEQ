@@ -1,5 +1,9 @@
-// Written by .erb/scripts/generate-sound-hops-fixture.ts from
-// src/renderer/lighting/lampFrameFixture.ts. Do not edit; regenerate.
+// Written on 2026-11-02 by .erb/scripts/generate-sound-hops-fixture.ts from
+// the window's lamp frames (`lampFrames.ts`) of the time, and kept as written since: the page's music
+// hearing changed from 2026-11-09 to 11-13 (the beat clock on the kicks, the
+// drums from a small net, the voice read from partials that move together:
+// 553f7e36e, 6e2725354, bb20b470f), which the C++ hosts do not follow yet.
+// This holds the C++ hearing to what it was proved against. Do not edit.
 #pragma once
 
 #include <cstdint>

@@ -24,71 +24,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'theme' as *;
 @use 'libraryTokens' as *;
 
-.library-empty {
-  display: grid;
-  min-height: 0;
-  flex: 1 1 auto;
-  place-items: center;
-  padding: $spacing-l;
-  overflow: auto;
-}
-
-.library-empty__card {
-  @include card-surface;
-  display: grid;
-  width: min(420px, 100%);
-  justify-items: center;
-  gap: $spacing-xs;
-  padding: $spacing-xl $spacing-l;
-  text-align: center;
-
-  h2 {
-    margin: 0;
-    color: $text-primary;
-    font-size: clamp(1.2rem, 2vw, 1.5rem);
-    line-height: 1.2;
-  }
-
-  p {
-    max-width: 340px;
-    margin: 0;
-    color: $text-muted;
-    font-size: $text-lead;
-    line-height: 1.55;
-  }
-}
-
-.library-empty__add {
-  margin-top: $spacing-s;
-  gap: 7px;
-  font-size: $text-body;
-  font-weight: $weight-bold;
-}
-
-.library-empty__add-icon {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 auto;
-}
-
-.library-empty__hint {
-  display: block;
-  margin-top: $spacing-xxs;
-  color: $text-faint;
-  font-size: $text-small;
-  line-height: 1.5;
-}
-
-.library-empty__karaoke-note {
-  max-width: 340px;
-  margin: $spacing-s 0 0;
-  padding-top: $spacing-s;
-  border-top: 1px solid rgba($edge-tint, 0.12);
-  color: $text-faint;
-  font-size: $text-micro;
-  line-height: 1.5;
-}
-
 // *** The cover art ************************************************************
 //
 // One component, three sizes — `LibraryCoverArt` is reused by every view that
@@ -150,6 +85,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   font-weight: $weight-bold;
   @include tracking(0.02em);
 
+  // The tile is dark on every window (`libraryTileBackground`: a hue at 34%
+  // and 20% lightness), so its initials stay light on a white one, where the
+  // window's ink is near-black: dark letters on the deep hue stood at 2:1
+  // at best on every song without a cover, in the Library, the bar and the
+  // amp (Ivan, 2026-11-24, the white theme).
+  :root[data-window-ink='dark'] & {
+    color: $white;
+  }
+
   .library-cover-art--row & {
     font-size: $text-eyebrow;
   }
@@ -170,31 +114,28 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // container instead of fighting table layout for the cover art and the
 // title-plus-subtitle stack in the same cell.
 
-// The listing is a card of its own, filled a step over the floor (Ivan,
-// 2026-09-26: "some bg color in the listing but subtle"); its rows stand on
-// it unfilled and answer the pointer as before.
+// *** The details table (the "A + C" design, Ivan 2026-11-14) ****************
+//
+// No card round it: a hairline over the header and rows on the shelf's own
+// floor, a faint zebra so the eye keeps its row, a step of light under the
+// pointer, the accent faint under the song that plays. Header 11px capitals
+// at 0.1em in the quietest ink; rows 14px, 10px 12px round each cell.
+// The list reaches into the column's gutters as the grid does
+// (`.library-grid`), 6px short of each hairline: its scrollbar stands where
+// the grid's does, beside the splitter's grip and never under it, and the
+// same 6px on the rail's side (Ivan, 2026-11-19: "the grid view has the right
+// gap, I want that for lists too", "the splitter will be in the middle of
+// the scroll", "the list needs the same gap on the left too").
 .library-list {
-  @include card-surface;
   display: flex;
-  // A floor rather than zero, so the table cannot be squeezed to a single
-  // clipped row when the graph takes half the window. Below this the
-  // workspace above overflows instead, and it scrolls — see its own comment.
-  // Roughly a header and four rows, which is the least that still reads as a
-  // list you can work in.
   min-height: 220px;
   flex: 1 1 auto;
   flex-direction: column;
+  margin-inline: -6px;
   overflow: hidden;
+  border-top: 1px solid $studio-hair;
 }
 
-// `$library-row-height` is the tables' row height, from `_libraryMetrics.scss`
-// — see there for why every kind of row takes it from one place.
-
-// The tab while the index is still being read.
-//
-// A spinner rather than the empty panel, and rather than nothing: the read is
-// usually a few frames and occasionally is not, and a blank card that turns
-// into a library says less than one that says it is working.
 .library-loading {
   display: grid;
   flex: 1 1 auto;
@@ -202,234 +143,200 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   padding: 40px 0;
 }
 
+// The arrow at a folder row's end (`LibraryListGroupRow`): the third step,
+// lit with the row like its words.
+.library-list__more {
+  display: flex;
+  grid-column: -2 / -1;
+  justify-content: flex-end;
+  color: $studio-t3;
+  transition: $transition-control;
+
+  .library-list__row:hover &,
+  .library-list__row--selected & {
+    color: $text-primary;
+  }
+}
+
+.library-list__more-icon {
+  width: 16px;
+  height: 16px;
+}
+
+// `$library-row-height` is every row's height, headings included, so the
+// windowing (`useListWindow`) can measure one and know them all.
 .library-list__header,
 .library-list__row {
   display: grid;
   min-width: 0;
-  height: $library-row-height;
-  // Without this the height above is a suggestion. A row is a flex item in a
-  // column whose content is far taller than it, so it gets shrunk — down to
-  // its automatic minimum, which is the 32px cover inside it. Measured in the
-  // running window: rows declared at 46px came out at 32 and the reserved
-  // space no longer matched them.
   flex-shrink: 0;
   grid-template-columns:
     $control-height-sm minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 1fr)
     64px;
   align-items: center;
-  column-gap: $spacing-s;
-  padding: 0 $spacing-s;
+  // The shelves of records: a gap between the cover and the words, and
+  // between the words and each cell. The details table pads its cells
+  // instead (below), as the mockup's cells are padded.
+  column-gap: 12px;
 }
 
-@keyframes library-scan-progress-in {
-  from {
-    transform: translateY(10px);
-    opacity: 0;
+.library-list__row {
+  height: $library-row-height;
+  padding: 0 12px;
+}
+
+// The details table's columns are the reader's (`libraryColumns.ts`): the
+// template rides in on the table, and every cell pads itself as a `td`.
+.library-list--songs {
+  .library-list__header,
+  .library-list__row {
+    grid-template-columns: var(--library-columns);
+    column-gap: 0;
+    padding: 0;
   }
 
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-// A sortable column header. The arrow is present only on the column actually
-// driving the order — an arrow on every header would say all four are active.
-.library-list__sort {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0;
-  border: 0;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  background: none;
-  cursor: pointer;
-
-  &:hover,
-  &:focus-visible {
-    color: $secondary-light;
+  .library-list__col {
+    padding: 0 12px;
   }
 
-  &.is-active {
-    color: $secondary-light;
+  // A number sits on its right edge, so the space before it is only the
+  // gap to the column beside it: 4px, which is what lets every heading fit
+  // (`TRACKS` in `libraryColumns.ts`).
+  .library-list__col.is-numeric {
+    padding-left: 4px;
   }
-}
-
-// Sits over the numbers rather than beside the word "Title": the same 18px
-// box and right edge `.library-list__track-no` gives every number under it,
-// and the 5px is `.library-list__title-text`'s own gap, so the header lines
-// up with the column it sorts instead of merely being near it.
-.library-list__sort--no {
-  min-width: 18px;
-  margin-right: 5px;
-  justify-content: flex-end;
-  font-variant-numeric: tabular-nums;
-}
-
-.library-list__sort-arrow {
-  opacity: 0;
-  font-size: 0.7em;
-}
-
-.library-list__sort.is-active .library-list__sort-arrow {
-  opacity: 1;
-}
-
-// The cover art doubles as the row's play button: the glyph fades up over it
-// on hover or focus rather than occupying a column of its own on every row
-// for something only ever wanted on the row under the pointer.
-// One radius through the whole stack — button, artwork and hover glyph.
-//
-// The button and the glyph were `$radius-xs` while the art under them is
-// `$radius-s`, so the two layers over a rounded thumbnail had squarer corners
-// than it did and showed as hard edges poking out past the picture. `inherit`
-// rather than another literal, so this cannot drift again the next time the
-// cover's own radius moves.
-.library-list__art-play {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  padding: 0;
-  border: 0;
-  border-radius: $radius-s;
-  background: none;
-  cursor: pointer;
-
-  &:disabled {
-    cursor: default;
-  }
-}
-
-.library-list__art-play-glyph {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  border-radius: inherit;
-  background: color-mix(in srgb, $surface-well 62%, transparent);
-  color: $secondary-light;
-  opacity: 0;
-  inset: 0;
-  transition: opacity $motion-base $ease-out;
-}
-
-.library-list__row:hover .library-list__art-play-glyph,
-.library-list__art-play:focus-visible .library-list__art-play-glyph {
-  opacity: 1;
-}
-
-.library-list__art-play:disabled .library-list__art-play-glyph {
-  display: none;
 }
 
 .library-list__header {
   flex: 0 0 auto;
-  border-bottom: 1px solid color-mix(in srgb, $secondary-light 16%, transparent);
-  color: $text-faint;
-  font-size: $text-micro;
+  margin-inline: 6px;
+  padding: 0 12px;
+  border-bottom: 1px solid $studio-hair;
+  color: $studio-t3;
+  font-size: $studio-text-label;
   font-weight: $weight-bold;
-  @include tracking(0.08em);
+  @include tracking(0.1em);
   text-transform: uppercase;
+
+  .library-list__col {
+    padding-top: 10px;
+    padding-bottom: 8px;
+    font-size: inherit;
+  }
+
+  // A heading never runs into its neighbour: a numeric column's cell lets
+  // its number overflow in the rows, never its label here (Russian's
+  // "ПРОСЛУШИВАНИЯ" ran into Format at 1366px).
+  .library-list__col,
+  .library-list__col.is-numeric {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .library-list__col.is-sorted {
+    color: $text-primary;
+  }
 }
 
-.library-list__body {
-  @include slim-scrollbar;
-  display: flex;
-  min-height: 0;
-  // `flex-basis: 0`, never `auto`, and this is load-bearing.
-  //
-  // `LibraryListView` mounts a few hundred rows and reserves the height of
-  // all fourteen thousand as empty blocks. With a basis of `auto` that
-  // reserved height IS this element's content size, so whenever the chain
-  // above stopped handing down a definite height — which is what a narrow
-  // window does — it grew to 647,542px and took the page with it: a list of
-  // nine rows followed by six hundred screens of nothing, and a scrollbar to
-  // match. From zero, the size comes from the free space it is given and
-  // content cannot inflate it, so this stays a scroll box under every layout
-  // rather than only under the ones that happened to constrain it.
-  flex: 1 1 0;
-  flex-direction: column;
-  overflow-y: auto;
+.library-list__sort-label {
+  @include truncate;
+  min-width: 0;
 }
 
-// A row is a button in every way that matters — it opens or plays something
-// — without being one, since it also has to carry a nested cover image and a
-// two-line title cell that a real `<button>` cannot lay out as a grid.
-.library-list__row {
-  // No `content-visibility` here, deliberately, and it used to be.
-  //
-  // It was how this list avoided decoding cover art it was not showing, back
-  // when it mounted every row it had ever scrolled past. `LibraryListView`
-  // now mounts a few hundred rows at most and drops the rest, which does the
-  // same job and more — and the two together were worse than either alone: a
-  // skipped row reports a height of zero, so the measurement the window takes
-  // to size the space it reserves came back as nothing, and the scrollbar
-  // went with it. Measured in the running window before this was removed: a
-  // row read 32px at the top of the list and 0px anywhere else.
-  color: $text-muted;
-  // Square. A row is a full-width band of a table, not a card: rounded ends
-  // on a highlight that runs edge to edge read as a pill dropped into a list,
-  // and a run of them reads as a stack of loose objects rather than as rows.
-  border-radius: 0;
+.library-list__sort {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
   cursor: pointer;
-  transition: $transition-control;
 
   &:hover,
   &:focus-visible {
     color: $text-primary;
-    background: color-mix(in srgb, $secondary-default 12%, transparent);
+    outline: none;
+  }
+}
+
+.library-list__sort-arrow {
+  flex: 0 0 auto;
+  color: $secondary-light;
+  letter-spacing: 0;
+}
+
+// The rows stand 6px inside the scroller on both sides, as the grid's tiles
+// do inside theirs (`.library-grid`): every list's rows start 12px from the
+// rail's hairline, where the tiles do, and end 6px before the scrollbar. The
+// heading row takes the same inset as a margin, so its hairline lines up.
+.library-list__body {
+  @include slim-scrollbar;
+  display: flex;
+  min-height: 0;
+  flex: 1 1 0;
+  flex-direction: column;
+  padding-inline: 6px;
+  overflow-y: auto;
+}
+
+.library-list__row {
+  color: $studio-t2;
+  cursor: pointer;
+  transition: background $motion-fast ease-out;
+
+  &.is-even {
+    background: color-mix(in srgb, $edge-tint 1.8%, transparent);
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: $studio-raise;
     outline: none;
   }
 
-  // Spec §10: a root missing at rescan keeps its tracks, dimmed rather than
-  // hidden or removed — this is the one place that promise is actually kept.
-  // Still fully clickable: the file may come back the moment its drive is
-  // plugged back in, and a click on a genuinely gone one already gets the
-  // real "cannot play" answer from the `error` listener in
-  // `LibraryPlayerContext`, not a dead row.
   &--offline {
     opacity: 0.5;
   }
 
-  // Pending metadata does not prevent playback. The badge carries that
-  // status; fading the row made a playable song look unavailable.
-  &--pending {
-    opacity: 1;
-  }
-
-  // Whatever the player is on, wherever it appears — the album's own table,
-  // a search result, the folder view. Colour as well as the mark beside the
-  // title, because the mark alone is small and the tint alone is a shade you
-  // would have to compare against neighbours to be sure of.
-  &--playing {
+  &--playing,
+  &--playing.is-even,
+  &--playing:hover {
     color: $text-primary;
-    opacity: 1;
 
-    .library-list__title-label {
+    .library-list__title-label,
+    .library-list__col--no {
       color: $secondary-light;
     }
   }
 
-  // The row the reader last opened, still marked when they come back out of
-  // it. A left edge rather than a fill: the fill is what hover uses, and a
-  // permanently filled row under a moving pointer reads as two things
-  // hovered at once. Wins over the dimming above — an opened row is the one
-  // thing on screen the reader is looking for.
+  // ONE MARK, for the row chosen and the row playing alike (Ivan,
+  // 2026-11-15: "why do we have two styles, only the one with the line
+  // should be"): the faint accent fill and the short line on the leading
+  // edge. The playing row had a fill of its own and no line, and stood
+  // beside the chosen one as a second kind of highlight; what says it is
+  // playing is its bars and its accent title.
+  &--playing,
+  &--playing.is-even,
+  &--playing:hover,
   &--selected {
     position: relative;
     color: $text-primary;
-    background: color-mix(in srgb, $secondary-default 10%, transparent);
-    opacity: 1;
+    background: color-mix(in srgb, $secondary-default 8%, transparent);
 
+    // The Library's one mark's line, clear of the row's top and bottom
+    // (`studio-mark`).
     &::before {
       position: absolute;
-      top: 4px;
-      bottom: 4px;
+      top: $studio-mark-air;
+      bottom: $studio-mark-air;
       left: 0;
-      width: 2px;
-      border-radius: $radius-pill;
+      width: $studio-mark-line;
       background: $secondary-default;
       content: '';
     }
@@ -438,7 +345,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 .library-list__col {
   @include truncate;
-  font-size: $text-body;
+  font-size: $studio-text-row;
+  line-height: 1.5;
 
   &--art {
     display: flex;
@@ -450,53 +358,167 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     gap: 1px;
   }
 
-  // The artist row's only data column — spans past the three tracks a song
-  // or album row fills with Artist/Album/Length, so the name reads at full
-  // width instead of leaving three empty cells trailing it.
   &--span {
     grid-column: 2 / -1;
   }
 
+  // A folder's words stop short of the last column, where its arrow is.
+  &--span.library-list__col--before-more {
+    grid-column: 2 / -2;
+  }
+
+  &.is-numeric,
   &--length {
-    // The duration, and the row's menu button after it. `flex-end` keeps the
-    // number where it has always been — hard right, tabular, a column the eye
-    // runs down — with the button outside it rather than in front of it.
-    //
-    // `overflow: visible` is deliberate and overrides the `truncate` above:
-    // the button is revealed on hover and has nothing to truncate, and the
-    // clip was cutting its focus ring.
     display: flex;
     overflow: visible;
     align-items: center;
     justify-content: flex-end;
     gap: 4px;
-    color: $text-faint;
     font-variant-numeric: tabular-nums;
     text-align: right;
   }
+
+  &--menu {
+    display: flex;
+    overflow: visible;
+    align-items: center;
+    justify-content: center;
+  }
 }
 
-// The row's own way into the track menu.
-//
-// Held at zero opacity rather than `display: none` so it keeps its width in
-// every row: appearing on hover in a cell that then has to grow for it would
-// shove the duration left under the pointer, and a column of numbers that
-// twitches as the mouse passes is worse than a button always drawn. Visible
-// on hover, on focus, and while its own menu is open.
-.library-list__row-menu {
+// `#`: the record's number, the playing song's bars, and the row's play
+// control under the pointer — one cell, right-aligned like every number.
+.library-list__col--no {
+  display: flex;
+  justify-content: flex-end;
+  color: $studio-t3;
+}
+
+.library-list__no-play {
+  position: relative;
   display: grid;
-  width: 20px;
-  height: 20px;
-  flex: 0 0 auto;
-  place-items: center;
+  min-width: 20px;
+  height: 22px;
+  justify-items: end;
+  align-items: center;
   padding: 0;
   border: 0;
   border-radius: $radius-xs;
-  opacity: 0;
   background: none;
-  color: $text-muted;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+    outline: none;
+  }
+}
+
+.library-list__no-glyph {
+  display: grid;
+  place-items: center;
+  color: $text-primary;
+  opacity: 0;
+  transition: opacity $motion-fast ease-out;
+}
+
+// Never on the song that is playing: its bars stay under the pointer (Ivan,
+// 2026-11-15: "I don't want to show the play button on a song already
+// playing, keep it with the animation"). A play glyph there offered what is
+// already happening. Paused, the row is not `--playing` and shows the glyph
+// that resumes it; the keyboard's focus still shows it everywhere.
+.library-list__row:not(.library-list__row--playing):hover
+  .library-list__no-play:not(:disabled),
+.library-list__no-play:focus-visible {
+  .library-list__no-glyph {
+    opacity: 1;
+  }
+
+  // The number or the bars give way to the glyph in the same cell.
+  > :not(.library-list__no-glyph) {
+    opacity: 0;
+  }
+}
+
+.library-list__track-no {
+  font-size: $studio-text-row;
+}
+
+// The file's format as a small badge on a tray: FLAC, MP3, M4A.
+.library-list__format {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: $studio-surface;
+  color: $studio-t2;
+  font-size: $studio-text-label;
+  font-weight: $weight-bold;
+  @include tracking(0.04em);
+}
+
+// The column chooser at the header's end (the mockup's `th.pick`).
+.library-list__chooser {
+  display: grid;
+  width: $control-height-2xs;
+  height: $control-height-2xs;
+  place-items: center;
+  padding: 0;
+  border-radius: $radius-xs;
   cursor: pointer;
   transition: $transition-control;
+  @include button-plain;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    fill: currentcolor;
+  }
+}
+
+.library-columns-menu__tick {
+  display: grid;
+  width: 16px;
+  height: 16px;
+  place-items: center;
+  opacity: 0;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: $secondary-light;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+  }
+
+  &.is-on {
+    opacity: 1;
+  }
+}
+
+// The row's own menu, in the chooser's column, on the row under the pointer.
+.library-list__row-menu {
+  display: grid;
+  width: $control-height-2xs;
+  height: $control-height-2xs;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border-radius: $radius-xs;
+  opacity: 0;
+  cursor: pointer;
+  transition: $transition-control;
+  @include button-plain;
 
   svg {
     width: 14px;
@@ -507,14 +529,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   &:hover,
   &:focus-visible {
     opacity: 1;
-    color: $white;
-    background: color-mix(in srgb, $secondary-default 20%, transparent);
-    outline: none;
   }
 
   .library-list__row:hover &,
   .library-list__row:focus-visible &,
-  .library-list__row.is-selected & {
+  .library-list__row--selected & {
     opacity: 1;
   }
 }
@@ -525,7 +544,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   align-items: center;
   gap: 5px;
   color: $text-primary;
-  font-weight: $weight-bold;
+  font-weight: $weight-medium;
 }
 
 // The app's own curve over bars, in miniature, in front of the playing
@@ -546,58 +565,77 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   flex: 0 0 auto;
 }
 
-// The drawing's frame (`LibraryTrackRow.tsx`). The bars are SVG shapes, and
-// an SVG shape that moves is laid out again on every frame it moves, on the
-// main thread. Straight in the mark, the drawing was an item of the title's
-// flex row, and a flex item is never laid out on its own: every frame of the
-// song took the list's layout with it. A block in a block, with its size and
-// its layout contained, is laid out alone — and this one is the mark's own
-// 14 by 12, so containing it changes nothing about where it stands.
+// The drawing's frame (`LibraryTrackRow.tsx`). Straight in the mark, the
+// drawing was an item of the title's flex row, and a flex item is never laid
+// out on its own: every frame of the song took the list's layout with it. A
+// block in a block, with its size and its layout contained, is laid out
+// alone — and this one is the mark's own 14 by 12, so containing it changes
+// nothing about where it stands.
 .library-list__playing-frame {
   display: block;
   width: 100%;
   height: 100%;
   contain: size layout style;
+}
 
-  svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    // The bars' glow (below), once over the four rather than once on each:
-    // four filters were four shadow passes on every frame of the song, for
-    // one halo around the same bars.
-    filter: drop-shadow(
-      0 0 3px color-mix(in srgb, $secondary-default 55%, transparent)
-    );
-  }
+// The four bars' box, the frame's own size; each bar stands in it where the
+// drawing's 14 by 12 grid put it (below), so the mark keeps its proportions
+// in any frame of that shape. The bars' glow, once over the four rather than
+// once on each: four filters were four shadow passes on every frame of the
+// song, for one halo around the same bars.
+.library-list__playing-bars {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(
+    0 0 3px color-mix(in srgb, $secondary-default 55%, transparent)
+  );
 }
 
 // Solid, and lit. The bars used to be a 32% wash because a curve was drawn
 // over them and an opaque bar would have swallowed it; with the curve gone
 // the wash only made the mark faint. The glow is what carries it at two
 // pixels wide — without it the bars read as punctuation in the title.
-.library-list__playing-bars rect {
-  fill: $secondary-light;
+//
+// Elements of the page moved by `scale` alone, which the compositor runs
+// without the main thread (`LibraryPlayingBars.tsx` has the measurements of
+// the SVG shapes this replaced). Each bar is 2.2 of the grid's 14 across and
+// 10 of its 12 down from 1, its ends rounded to half its width: the drawing's
+// numbers, as shares of the frame.
+.library-list__playing-bars > span {
+  position: absolute;
+  top: calc(100% / 12);
+  display: block;
+  width: calc(100% * 2.2 / 14);
+  height: calc(100% * 10 / 12);
+  border-radius: 50% / 11%;
+  background: $secondary-light;
   animation: library-playing-bar 1000ms ease-in-out infinite;
-  transform-box: fill-box;
   transform-origin: bottom;
+}
+
+.library-list__playing-bars > span:nth-child(1) {
+  left: calc(100% * 0.5 / 14);
 }
 
 // Four periods that do not divide into each other, so the bars never fall
 // back into step. Delays alone drift back together on a shared period and the
 // mark starts pulsing as one block, which is what a level meter never does.
-.library-list__playing-bars rect:nth-child(2) {
+.library-list__playing-bars > span:nth-child(2) {
+  left: calc(100% * 4.1 / 14);
   animation-duration: 1300ms;
   animation-delay: 120ms;
 }
 
-.library-list__playing-bars rect:nth-child(3) {
+.library-list__playing-bars > span:nth-child(3) {
+  left: calc(100% * 7.7 / 14);
   animation-duration: 880ms;
   animation-delay: 260ms;
 }
 
-.library-list__playing-bars rect:nth-child(4) {
+.library-list__playing-bars > span:nth-child(4) {
+  left: calc(100% * 11.3 / 14);
   animation-duration: 1170ms;
   animation-delay: 60ms;
 }
@@ -619,23 +657,29 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
+// Paused, where the mark stays (the folder tree keeps it on the song's
+// folders while it is paused): the bars stop where they are.
+.library-list__playing-frame.is-held .library-list__playing-bars > span {
+  animation-play-state: paused;
+}
+
 // Held at four different heights rather than one, so the mark still reads as
 // a level meter standing still instead of four identical ticks.
 @media (prefers-reduced-motion: reduce) {
-  .library-list__playing-bars rect {
+  .library-list__playing-bars > span {
     animation: none;
     scale: 1 0.55;
   }
 
-  .library-list__playing-bars rect:nth-child(2) {
+  .library-list__playing-bars > span:nth-child(2) {
     scale: 1 1;
   }
 
-  .library-list__playing-bars rect:nth-child(3) {
+  .library-list__playing-bars > span:nth-child(3) {
     scale: 1 0.72;
   }
 
-  .library-list__playing-bars rect:nth-child(4) {
+  .library-list__playing-bars > span:nth-child(4) {
     scale: 1 0.86;
   }
 }
@@ -646,8 +690,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 .library-list__subtitle {
   @include truncate;
-  color: $text-faint;
-  font-size: $text-micro;
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+  line-height: 1.3;
 }
 
 .library-list__badge {
@@ -663,7 +708,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 // A format Chromium cannot decode — marked, not silently broken.
 .library-list__badge--unplayable {
-  color: $red;
+  color: $ink-removed;
 }
 
 // Quiet on purpose: this says the file's own tags could not be read, which
@@ -687,11 +732,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   @include menu-surface;
   z-index: 1000;
   display: grid;
-  // Widened from 190px when this stopped being a one-item menu. "Remove from
-  // Favourites" and a playlist called after an album both have to fit on one
-  // line; past that a name is truncated rather than allowed to wrap, because
-  // a menu whose rows are two lines tall stops scanning as a list.
-  width: 232px;
+  // As wide as its longest entry, from 232px: "Editar etiquetas de 14
+  // canciones…" beside its Ctrl+I was cut to "Editar etiquetas de 1…" in a
+  // menu with room to spare (Ivan, 2026-11-16: "show completely, no
+  // ellipsis"). Past 420px, or the window, a name is truncated rather than
+  // allowed to wrap, because a menu whose rows are two lines tall stops
+  // scanning as a list.
+  width: max-content;
+  min-width: 232px;
+  max-width: min(420px, calc(100vw - 24px));
   padding: 5px;
 
   // Nothing in here may make the menu wider than the menu.
@@ -703,7 +752,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // other from `visible` to `auto`: hence a horizontal scrollbar across the
   // foot of the menu. The floor here is what lets the button shrink so the
   // label's own `truncate` can do its job.
-  button {
+  //
+  // The menu's rows only: an app button inside the menu (`button small`, as
+  // the playlist picker's Create and the sound page's Turn on are) keeps its
+  // own face. This rule outweighed `.button`'s, and painted the filled accent
+  // as a bare word with no fill.
+  button:not(.button) {
     display: flex;
     min-width: 0;
     align-items: center;
@@ -722,8 +776,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
     &:hover,
     &:focus-visible {
-      color: $white;
-      background: color-mix(in srgb, $secondary-default 18%, transparent);
+      color: $ink;
+      background: $fill-hover;
       outline: none;
     }
 
@@ -776,7 +830,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // this" and must not be near it.
 .library-list__menu-icon--on,
 .library-list__badge--favorite {
-  color: $neon-yellow;
+  // A deep gold on a white window (`$ink-star`), where the yellow stood at
+  // 1.2:1 beside the title.
+  color: $ink-star;
 
   svg {
     fill: currentcolor;
@@ -785,7 +841,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 // A disabled entry is a playlist the song is already in. Dimmed rather than
 // hidden — see the menu's own comment for why it stays on the list.
-.library-list__menu button:disabled {
+.library-list__menu button:not(.button):disabled {
   color: $text-faint;
   cursor: default;
 
@@ -817,7 +873,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // Why the press did nothing, said in the menu rather than swallowed.
 .library-list__menu-error {
   margin: 4px 6px 2px;
-  color: $red;
+  color: $ink-removed;
   font-size: $text-small;
   line-height: 1.35;
 }
@@ -868,3 +924,116 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // draws. `auto-fill` rather than a fixed count, same reasoning as
 // `.voicing-grid` in Voicing.scss: the column count is whatever the panel's
 // width allows, never chosen up front.
+
+// A row's Sound (Auto EQ): the song's own in the "added" ink, its album's in
+// the "tuned" one, the same two Auto EQ's panel names them in.
+.library-list__sound {
+  @include truncate;
+  min-width: 0;
+  color: $text-faint;
+
+  &.is-own {
+    color: $sound-own;
+    font-weight: $weight-semibold;
+  }
+
+  &.is-album {
+    color: $sound-album;
+  }
+}
+
+// The Sound page of a Library menu (`LibrarySoundMenu`): where the sound
+// comes from now, as a line rather than an item, and the chain list, which
+// scrolls inside the menu rather than the menu outgrowing the window.
+.library-sound-menu__current {
+  margin: 0;
+  padding: 2px 10px 6px;
+  color: $text-muted;
+  font-size: $text-small;
+}
+
+.library-sound-menu__list {
+  display: grid;
+  max-height: 320px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  > div {
+    display: grid;
+  }
+}
+
+.library-sound-menu__glyph {
+  display: inline-flex;
+  flex: 0 0 auto;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+// A pick kept for a part of Auto EQ that is off (`LibrarySoundPartOff`):
+// what was kept, in the ink of its kind, why it will not play, the switch
+// and Not now, and where to switch it off again. A column narrower than the
+// menu may grow, so the sentences wrap into lines that read rather than
+// stretching the menu to its widest.
+.library-sound-off {
+  display: grid;
+  max-width: 300px;
+  padding: 6px 10px 8px;
+  gap: $spacing-s;
+
+  p {
+    display: flex;
+    align-items: flex-start;
+    margin: 0;
+    gap: $spacing-s;
+    line-height: 1.35;
+  }
+}
+
+.library-sound-off__icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  // On the first line's middle, whatever the line height.
+  margin-top: 0.1em;
+}
+
+// The news is that it will not play: that line leads, and the pick it was
+// kept as stands under it, quieter.
+.library-sound-off__why {
+  color: $ink;
+  font-size: $text-body;
+  font-weight: $weight-semibold;
+
+  .library-sound-off__icon {
+    color: $ink-caution;
+  }
+}
+
+.library-sound-off__kept {
+  color: $text-muted;
+  font-size: $text-small;
+
+  .library-sound-off__icon {
+    color: $sound-own;
+  }
+
+  .is-album & .library-sound-off__icon {
+    color: $sound-album;
+  }
+}
+
+.library-sound-off__actions {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 2px;
+  gap: $spacing-s;
+}
+
+.library-sound-off__where {
+  color: $text-faint;
+  font-size: $text-micro;
+}

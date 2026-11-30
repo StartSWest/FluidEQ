@@ -4,8 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { MouseEvent } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { isMemberLookId } from 'common/memberScenes';
 import { useLastShown } from '../audio/lastShown';
 import { useLiveAudioCapture } from '../audio/LiveAudioContext';
@@ -14,6 +13,8 @@ import LightingToggle from '../graph/LightingToggle';
 import LiveTraceCanvas from '../graph/LiveTraceCanvas';
 import { liveLevelScaleFor } from '../graph/graphPaper';
 import SceneLikeButton from '../graph/SceneLikeButton';
+import SceneTroubleState from '../graph/SceneTroubleState';
+import type { ISceneTrouble } from '../graph/sceneTrouble';
 import LibraryCoverArt from '../library/LibraryCoverArt';
 import {
   useGraphAutoCycle,
@@ -25,9 +26,9 @@ import {
   useGraphGridHidden,
   useGraphLook,
   useSelectedLookId,
+  useSelectedSceneLookId,
 } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
-import { reportError } from '../utils/logger';
 import { useUsableMemberScenes } from '../utils/memberScenes';
 import Marquee from './Marquee';
 import PlayerIcon from './PlayerIcon';
@@ -37,19 +38,25 @@ import PlayerSource from './PlayerSource';
 import type { TPlayerPage } from './PlayerMarkMenu';
 import { playerPaperFor } from './paperRules';
 import { useLibraryDeck } from './libraryDeck';
-import { usePlayerVisFull } from './playerLayout';
 import usePlayerTrace from './playerTrace';
 import { usePlaylistDeck } from './playlistDeck';
 import type { IGraphScenePack } from './useGraphScenePack';
 import usePlayerSource from './usePlayerSource';
-import switchVisFullScreen from './visFullScreen';
+import SongSoundChip from '../components/SongSoundChip';
+import { SupportPetPerched } from '../SupportPet';
+import { usePlayerPetShown } from './playerPet';
 
 interface IPlayerHeroProps {
   /** The Plus visualizer drawn behind the panel, when there is one. */
   scene: IGraphScenePack | undefined;
   /** One is on its way: nothing is drawn here in the meantime. */
   isLoading: boolean;
+  /** The chosen scene cannot play here: said in its place (`PlayerAmp`). */
+  trouble: ISceneTrouble | undefined;
+  onRetry: (lookId: string) => void;
   onOpenPage: (page: TPlayerPage) => void;
+  /** A supporter's pet hears the music (`SupportPet`). */
+  hasContributed: boolean;
 }
 
 /**
@@ -60,16 +67,24 @@ interface IPlayerHeroProps {
  * A standard look is drawn here, in the panel. A Plus visualizer is drawn
  * by the layer behind the panel and the transport (`PlayerStage`), so it
  * runs on behind the keys under it; the panel only lays the song over it.
- * Either way a double-press on the picture takes the screen, and a second
- * one, or Escape, gives it back.
+ *
+ * The picture no longer takes the whole screen (Ivan, 2026-11-28: "remove
+ * the maximizer and the code that makes viz go into full screen").
  */
-const PlayerHero = ({ scene, isLoading, onOpenPage }: IPlayerHeroProps) => {
+const PlayerHero = ({
+  scene,
+  isLoading,
+  trouble,
+  onRetry,
+  onOpenPage,
+  hasContributed,
+}: IPlayerHeroProps) => {
   const { t } = useTranslation();
-  const heroRef = useRef<HTMLElement>(null);
+  const isPetShown = usePlayerPetShown();
   const viewRef = useRef<HTMLDivElement>(null);
-  const isFull = usePlayerVisFull();
   const look = useGraphLook();
   const selectedLookId = useSelectedLookId();
+  const sceneChosen = useSelectedSceneLookId();
   const isGridHidden = useGraphGridHidden();
   const memberScenes = useUsableMemberScenes();
   const memberScene = isMemberLookId(selectedLookId)
@@ -101,25 +116,6 @@ const PlayerHero = ({ scene, isLoading, onOpenPage }: IPlayerHeroProps) => {
     trackId !== undefined && playlists?.isFavorite(trackId) === true;
   const title = shown?.title ?? t('library.nothingPlaying');
 
-  const toggleFull = useCallback((next: boolean) => {
-    switchVisFullScreen(next, heroRef.current).catch((error: unknown) =>
-      reportError('Player full screen switch failed', error),
-    );
-  }, []);
-
-  useEffect(() => {
-    if (!isFull) {
-      return undefined;
-    }
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        toggleFull(false);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [isFull, toggleFull]);
-
   // Ctrl+G turns the grid under a measuring view on and off, as on the graph.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -137,7 +133,10 @@ const PlayerHero = ({ scene, isLoading, onOpenPage }: IPlayerHeroProps) => {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const isTrace = scene === undefined && !isLoading;
+  // A standard look's trace, only ever for a standard look: a chosen scene is
+  // drawn as itself or its state is shown, never a look in its place.
+  const isTrace =
+    scene === undefined && !isLoading && sceneChosen === undefined;
   useEffect(() => {
     const view = viewRef.current;
     if (!view || typeof ResizeObserver === 'undefined') {
@@ -177,23 +176,10 @@ const PlayerHero = ({ scene, isLoading, onOpenPage }: IPlayerHeroProps) => {
   );
   const hasBox = box.width > 0 && box.height > 0;
 
-  // The picture is what takes the screen, never a control laid over it.
-  const onDoubleClick = (event: MouseEvent<HTMLElement>) => {
-    if (
-      event.target instanceof Element &&
-      event.target.closest('button, a, input, [role="menu"], .player-hero__now')
-    ) {
-      return;
-    }
-    toggleFull(!isFull);
-  };
-
   return (
     <section
-      ref={heroRef}
       className={`player-hero${scene ? ' has-scene' : ''}`}
       aria-label={t('player.deck.aria')}
-      onDoubleClick={onDoubleClick}
     >
       {isTrace && (
         <div className="player-hero__view" ref={viewRef} aria-hidden="true">
@@ -226,6 +212,11 @@ const PlayerHero = ({ scene, isLoading, onOpenPage }: IPlayerHeroProps) => {
           )}
         </div>
       )}
+      {trouble && (
+        <div className="player-hero__trouble">
+          <SceneTroubleState trouble={trouble} onRetry={onRetry} />
+        </div>
+      )}
       <div className="player-hero__shade" aria-hidden="true" />
       {/* No name over the picture, here or on the whole screen (Ivan,
           2026-10-25: "remove the indicator so the viz is fully visible",
@@ -234,26 +225,16 @@ const PlayerHero = ({ scene, isLoading, onOpenPage }: IPlayerHeroProps) => {
       <div className="player-hero__top">
         {/* The approved amp's keys (Ivan, 2026-10-25): the desk lights and
             the desktop, which each follow a Plus scene and so stand only
-            beside one, and the full screen. A member's scene carries its
-            heart first. No window-colour modes: the amp is the Backdrop
-            whenever a Plus scene is on ("let's remove colour modes, always
-            backdrop only on the amp"). */}
+            beside one. A member's scene carries its heart first. No
+            window-colour modes: the amp is the Backdrop whenever a Plus
+            scene is on ("let's remove colour modes, always backdrop only on
+            the amp"). */}
         <span className="player-hero__keys">
           {scene && memberScene && (
             <SceneLikeButton key={memberScene.lookId} scene={memberScene} />
           )}
           {scene && <LightingToggle />}
           {scene && <GraphWallpaperToggle lookId={selectedLookId} />}
-          <button
-            type="button"
-            className="player-hero__key"
-            aria-pressed={isFull}
-            aria-label={t('graph.view.fullscreen')}
-            title={t('graph.view.fullscreen')}
-            onClick={() => toggleFull(!isFull)}
-          >
-            <PlayerIcon name="expand" />
-          </button>
         </span>
       </div>
       <div className="player-hero__now">
@@ -271,6 +252,7 @@ const PlayerHero = ({ scene, isLoading, onOpenPage }: IPlayerHeroProps) => {
           {shown?.subtitle && (
             <span className="player-hero__artist">{shown.subtitle}</span>
           )}
+          {shown && <SongSoundChip className="player-hero__sound" />}
           <PlayerReadouts />
         </span>
         {trackId !== undefined && playlists && (
@@ -293,6 +275,9 @@ const PlayerHero = ({ scene, isLoading, onOpenPage }: IPlayerHeroProps) => {
             <PlayerIcon name="heart" />
           </button>
         )}
+        {/* The pet, sitting beside the song unless the amp's menu hides her
+            (Ivan, 2026-11-27, "B"). */}
+        {isPetShown && <SupportPetPerched hasContributed={hasContributed} />}
       </div>
     </section>
   );

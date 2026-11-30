@@ -2,6 +2,11 @@
 import { Dictionary } from '../en';
 
 const remoteAudio: Partial<Dictionary> = {
+  'remoteAudio.lag.in': 'Ritardo in ingresso',
+  'remoteAudio.lag.out': 'Ritardo in uscita',
+  'remoteAudio.lag.value': '≈{milliseconds} ms',
+  'remoteAudio.lag.hint':
+    'Ritardo stimato per direzione: metà del tempo di andata e ritorno misurato in rete, più buffer di riproduzione, ritardo di uscita segnalato e ritardo EQ/DSP noto del ricevitore. Acquisizione e ritardi hardware non segnalati non sono misurabili qui. — indica disattivato, non disponibile o in attesa di dati recenti. Nessun buffer audio aggiuntivo.',
   'remoteAudio.group.add': 'Aggiungi computer',
   'remoteAudio.group.title': 'Tutto il gruppo',
   'remoteAudio.group.mix': 'Il tuo mix',
@@ -26,8 +31,7 @@ const remoteAudio: Partial<Dictionary> = {
   'remoteAudio.group.hint':
     'Collega un computer per unirti al suo gruppo. Ogni computer invia il proprio audio direttamente agli altri; regola ciò che ascolti nel tuo mix.',
   'tabs.share': 'Condividi audio',
-  'remoteAudio.eyebrow': 'COLLEGAMENTO AUDIO LAN',
-  'remoteAudio.title': 'Ascolta qui gli altri computer',
+  'remoteAudio.title': 'Condividi l’audio tra i tuoi computer',
   'remoteAudio.security': 'Proprietà della connessione',
   'remoteAudio.badge.local': 'Solo LAN privata',
   'remoteAudio.badge.lossless': 'Trasporto PCM Float32 senza perdite',

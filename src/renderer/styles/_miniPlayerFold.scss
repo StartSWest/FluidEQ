@@ -47,7 +47,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     background: linear-gradient(
       90deg,
       color-mix(in srgb, var(--surface-base) 80%, transparent),
-      color-mix(in srgb, var(--surface-base) 45%, transparent) 60%,
+      color-mix(in srgb, var(--surface-base) 30%, transparent) 60%,
       color-mix(in srgb, var(--surface-base) 85%, transparent)
     );
     content: '';
@@ -55,30 +55,33 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-// The picture behind the line, quieter than at the top of the amp.
+// The picture behind the line, a little quieter than at the top of the amp
+// (Ivan, 2026-11-28: "make sure the wave shows more"; it stood at 55%).
 .mini-player.is-folded .player-stage.has-scene {
-  opacity: 0.55;
+  opacity: 0.8;
 
   &::after {
     display: none;
   }
 }
 
-// A standard look behind the line (`FoldTrace`), very faint (Ivan,
-// 2026-10-26: "in the bg very suttle", the Whisper of the mockups at 18%):
-// over the amp's floor and under the line's own floor, and fading out toward
-// the top, where the song's title stands, so the song always reads over it.
+// A standard look behind the line (`FoldTrace`). It was the mockups' Whisper,
+// 18% and masked to a quarter at the top (Ivan, 2026-10-26: "in the bg very
+// suttle"), under the line's own floor as well, and read as a faint narrow
+// smear (Ivan, 2026-11-28: "make sure the wave shows more"): now at 85%,
+// with the floor thinner where the song is and the mask keeping only the
+// title's top half quieter, so the song still reads over it.
 .player-fold-trace {
   position: absolute;
   z-index: -1;
   inset: 0;
   overflow: hidden;
-  opacity: 0.18;
+  opacity: 0.85;
   pointer-events: none;
   mask-image: linear-gradient(
     to bottom,
-    color-mix(in srgb, #{$black} 25%, transparent),
-    $black 75%
+    color-mix(in srgb, #{$black} 45%, transparent),
+    $black 55%
   );
 
   canvas {
@@ -94,14 +97,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 .player-fold__mark {
   @include strip-mark(34px, 23px);
 
-  .brand-mark.brand-mark--signal {
-    box-shadow: inset 0 1px 0 color-mix(in srgb, #{$white} 8%, transparent);
-  }
-
+  // The face's own light is drawn in the logo (`SignalBrandMark`); the ring
+  // under the pointer follows its squircle closely enough at this size.
   &:hover .brand-mark.brand-mark--signal {
-    box-shadow:
-      inset 0 1px 0 color-mix(in srgb, #{$white} 12%, transparent),
-      0 0 0 1px color-mix(in srgb, var(--logo-3) 40%, transparent);
+    border-radius: 9px;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--logo-3) 40%, transparent);
   }
 }
 
@@ -137,7 +137,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 
   &:focus-visible {
-    @include focus-ring($white);
+    @include focus-ring;
   }
 }
 
@@ -171,6 +171,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 // The time, a press to switch between played and left. Paused part-way it
 // blinks, as a deck's did.
+// The pet at the line's right, before the time (`FoldStrip`): her square as
+// tall as the line's row allows, standing on the same foot as the song.
+.player-fold .support-pet--perched {
+  flex: none;
+  width: 46px;
+  height: 46px;
+}
+
 .player-fold__time {
   flex: none;
   min-width: 3.2em;
@@ -199,7 +207,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 
   &:focus-visible {
-    @include focus-ring($white);
+    @include focus-ring;
   }
 }
 
@@ -252,46 +260,38 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-// The song's line along the foot: a 2px hairline in the accent over the
-// amp's own solid track, with no glow round the line or its knob (Ivan,
-// 2026-10-26: "the bar not glowing"). The knob shows only under the pointer,
-// while dragged or focused, and is then whole: held in as far from each side
-// as the row, and lifted so its 10px stand clear of the window's foot and
-// rounded corners — the line used to stand on the very edge, and half the
-// knob fell past the window (2026-10-25: "it needs to fully display the
-// knob").
+// The song's line along the foot: the app's one slider (`_ampSliders.scss`)
+// drawn small, because the fold's foot is all the room it has - a 4px line
+// and an 8 by 12 knob that shows only under the pointer, while dragged or
+// focused, held in from each side and lifted so it stands clear of the
+// window's foot and rounded corners (2026-10-25: "it needs to fully display
+// the knob"; 2026-10-26: "the bar not glowing").
 .player-fold__seek.player-range {
-  --track-height: 2px;
-  --thumb-size: 10px;
-  --thumb-halo: transparent;
-  --fill-paint: var(--accent);
-  --glow: 0;
-
   position: absolute;
   right: 12px;
-  bottom: 5px;
+  bottom: 4px;
   left: 12px;
   width: auto;
-  height: 10px;
+  height: 12px;
+
+  &::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+  }
 
   &::-webkit-slider-thumb {
+    width: 8px;
+    height: 12px;
+    margin-top: -4px;
     opacity: 0;
-    box-shadow:
-      0 0 0 1px color-mix(in srgb, #{$black} 30%, transparent),
-      0 1px 2px rgba($black, 0.3);
-    transition: opacity $motion-fast $ease-out;
+    transition:
+      opacity $motion-fast $ease-out,
+      background-color 120ms ease;
   }
 
   &:hover::-webkit-slider-thumb,
-  &:active::-webkit-slider-thumb {
-    opacity: 1;
-  }
-
-  // Reached by the keyboard, the knob wears the transport's focus ring.
+  &:active::-webkit-slider-thumb,
   &:focus-visible::-webkit-slider-thumb {
     opacity: 1;
-    box-shadow:
-      0 0 0 2px var(--player-floor),
-      0 0 0 4px $white;
   }
 }

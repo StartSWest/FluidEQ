@@ -89,13 +89,13 @@ $rail-width: 16.5rem;
   }
 
   &.is-warn {
-    color: $amber;
+    color: $ink-caution;
     border-color: color-mix(in srgb, $amber 32%, transparent);
     background: color-mix(in srgb, $amber 13%, transparent);
   }
 
   &.is-danger {
-    color: $red;
+    color: $ink-removed;
     border-color: color-mix(in srgb, $red 34%, transparent);
     background: color-mix(in srgb, $red 13%, transparent);
   }
@@ -141,15 +141,8 @@ $rail-width: 16.5rem;
 // same name. `tabular-nums` so a version that changed width between builds
 // would not shift the name.
 .dialog-frame__badge {
-  padding: 1px 6px;
-  color: $text-accent;
-  border: 1px solid $border-field;
-  border-radius: $radius-2xs;
-  background: color-mix(in srgb, $secondary-default 10%, transparent);
-  font-size: $text-eyebrow;
   font-variant-numeric: tabular-nums;
-  font-weight: $weight-bold;
-  @include tracking(0.02em);
+  @include badge;
 }
 
 .dialog-frame__description {
@@ -279,16 +272,15 @@ $rail-width: 16.5rem;
   top: 10px;
   right: 10px;
   display: grid;
-  width: 30px;
-  height: 30px;
+  width: $control-height-xs;
+  height: $control-height-xs;
   place-items: center;
   padding: 0;
-  color: $text-muted;
-  border: 1px solid transparent;
   border-radius: $radius-s;
-  background: transparent;
   cursor: pointer;
   transition: $transition-control;
+  // The plain tier (`_buttonFaces.scss`).
+  @include button-plain;
 
   svg {
     width: 14px;
@@ -297,16 +289,6 @@ $rail-width: 16.5rem;
     stroke: currentColor;
     stroke-linecap: round;
     stroke-width: 1.6;
-  }
-
-  &:hover {
-    color: $white;
-    background: $hover-lift;
-  }
-
-  &:focus-visible {
-    color: $white;
-    @include focus-ring;
   }
 }
 
@@ -379,6 +361,14 @@ $rail-width: 16.5rem;
 .is-euphoric .dialog-frame__eyebrow {
   animation: rainbow-cycle 3.6s linear infinite;
   color: color-mix(in srgb, var(--rainbow-now) 55%, white);
+}
+
+// Colourful is always on, so a white window meets the rule above too, and a
+// kicker lifted toward white was pale on a light dialog (2026-11-18). There
+// it is taken toward the ink instead: the stop already holds 3:1 on white,
+// and the ink takes the small caps past a text's 4.5:1.
+:root.is-euphoric[data-window-ink='dark'] .dialog-frame__eyebrow {
+  color: color-mix(in srgb, var(--rainbow-now) 70%, $text-primary);
 }
 
 // A narrow window, the 200% UI on a laptop included: the rail becomes the
@@ -457,6 +447,21 @@ $on-the-window: ':where(:not(.help-live *))';
   overflow: hidden;
 }
 
+// A question grows to its size, and the copy it leaves when it is answered
+// shrinks back while the scrim under it fades (`leaveAsGhost`).
+.compact-frame[aria-modal='true'] {
+  --surface-motion: #{$compact-arrival};
+}
+
+[data-closing]:has(> .compact-frame) {
+  pointer-events: none;
+  @include surface-motion($scrim-leaving);
+
+  > .compact-frame {
+    --surface-motion: #{$compact-leaving};
+  }
+}
+
 // A notice floats over a live page with no scrim under it (not modal: the
 // engine's cards, the update, the review, the Maker's month), and the
 // sheet's last twentieth let the pane behind it read through its text. A
@@ -520,6 +525,25 @@ $on-the-window: ':where(:not(.help-live *))';
   justify-content: flex-end;
   gap: $spacing-s;
   margin-top: 8px;
+}
+
+// A question's own answer is solid (`button-solid`): the accent, or red
+// where the answer cannot be taken back. A notice that floats over the page
+// keeps the lit tier; it is not asking for anything.
+.compact-frame[aria-modal='true'] .compact-frame__actions {
+  .button:not(.subtle, .plain, .link-button) {
+    @include button-solid;
+  }
+
+  .button.danger:not(.subtle, .plain) {
+    @include button-solid($red, linear-gradient($red, $red));
+  }
+}
+
+// The strip's glyph on its tint alone: the tile's hairline in the tone made
+// the small square read muddy beside the question's words.
+.compact-frame__strip .dialog-frame__tile {
+  border-color: transparent;
 }
 
 // A small frame with no close button uses the room it would have taken.

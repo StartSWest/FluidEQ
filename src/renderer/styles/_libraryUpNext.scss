@@ -24,353 +24,289 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'theme' as *;
 @use 'libraryTokens' as *;
 
-.library-up-next {
-  // A card, as the listing beside it is: the pane's flat slate made it the
-  // one grey slab on the tab (Ivan, 2026-09-26: "something nice for the up
-  // next in lib too", "bg color there also"). `card-surface` carries the
-  // inner corner the list, the grid and the video all have.
-  @include card-surface;
-  position: absolute;
+// *** The column ***************************************************************
+//
+// The queue is the studio's third column (`LibraryWorkspaceView`): the
+// rail's surface, a hairline between it and the shelf, running from the top
+// of the card to the status line. It used to stand absolutely over the card
+// below the toolbar while every other child took a margin as wide as it; as a
+// grid column the shelf simply has what is left, and the bar above the shelf
+// keeps exactly the shelf's width.
+.library-side {
+  position: relative;
   z-index: 3;
-  // The card's own padding, restated.
-  //
-  // An absolutely placed child resolves against the padding BOX, which starts
-  // inside the border and takes no notice of the padding itself — so `top: 0`
-  // put this hard against the card's edge while every other thing in the tab
-  // stood 10px in from it. These are the tab panel's own
-  // `padding: 10px 12px 12px`, so the queue stands off the card by what the
-  // shelf stands off it, on every side it touches — the right included, which
-  // used to be flush and so read as 16px once the reserved scrollbar gutter
-  // was counted.
-  //
-  // IT STARTS BELOW THE TOOLBAR, not beside it. The strip used to run the full
-  // height of the tab, which meant the bar had to fit its six shelf chips, a
-  // search, three view chips and a sort control into whatever the queue left —
-  // about 900px of a Full HD card with the panel opened out to 420. Below the
-  // bar instead, the toolbar keeps the whole width at every queue size and the
-  // queue costs the list nothing it was using. The row's height is measured
-  // rather than assumed: it is one line or two depending on what has
-  // collapsed. The 8px is the gap the card already leaves under that row.
-  top: calc(var(--library-chrome-height, 0px) + 10px + 8px);
-  right: var(--up-next-inset);
-  bottom: 12px;
   display: flex;
-  width: var(--up-next-width, 260px);
+  min-width: 0;
+  min-height: 0;
+  grid-column: 3;
+  grid-row: 1;
+  // On the content panel's own tone, parted from the shelf by its hairline
+  // alone: a step of its own was the second tone Ivan did not want
+  // (2026-11-15).
+  background: none;
+
+  // The hairline belongs to an open queue only: folded, the column is gone.
+  .library-workspace.has-up-next & {
+    border-left: 1px solid $studio-hair;
+  }
+}
+
+.library-up-next {
+  position: relative;
+  display: flex;
+  width: var(--up-next-width, 300px);
+  min-height: 0;
+  flex: 0 0 auto;
   flex-direction: column;
-  padding: 6px 4px 8px 10px;
-  gap: 4px;
+  // The Now Playing card, the tabs and the tab's body each keep their own
+  // margins (the mockup's 14px sides), so the column itself pads nothing.
+  padding: 0;
   // Its contents are squeezed while it is narrower than they are, and never
-  // drawn outside it. The focus ring its header draws is inset far enough to
-  // stay inside.
+  // drawn outside it.
   overflow: hidden;
-  // Opening: the surface comes in at once and widens; the contents follow a
-  // quarter of the way in, when the panel is already most of the way open on
-  // this curve. `transform` is the full-screen slide out of the picture's way.
+  // THE COLUMN NEVER WIDENS BY DEGREES (Ivan, 2026-11-15: "fix the glitch in
+  // the grid when animating the side pane in - it seems like the grid is
+  // trying to figure out how many columns"). A width eased over the move
+  // re-laid the shelf on every frame, and the grid of covers counted its
+  // columns again each time: tiles jumping between seven and five across.
+  // Opening, the column takes its width at once - the shelf re-lays once -
+  // and the queue slides in from its edge and fades up in it; folding, the
+  // queue slides out first and the column gives its width back once it has
+  // gone. `translate` carries the slide, as `transform` is the full-screen
+  // slide out of the picture's way.
+  translate: 0 0;
   transition:
-    width var(--up-next-move) $ease-out,
-    padding var(--up-next-move) $ease-out,
+    translate var(--up-next-move) $ease-out,
     opacity var(--up-next-settle) ease-out,
     transform var(--up-next-chrome) $ease-out;
 
-  > * {
-    transition: opacity var(--up-next-settle) ease-out
-      calc(var(--up-next-move) * 0.25);
-  }
-
-  // Folding: the contents go first, quickly, so nothing is seen being
-  // squeezed; the surface follows them out while it closes, its padding
-  // closing with it so no sliver is left standing at the edge, and it is
-  // hidden once shut so nothing in it can be hovered.
+  // Shut: slid out and faded, then the width and the padding go in one step
+  // when the slide is over, and it is hidden so nothing in it can be hovered.
   &.is-collapsed {
     width: 0;
     padding-inline: 0;
     opacity: 0;
+    translate: 24px 0;
     visibility: hidden;
     transition:
-      width var(--up-next-move) $ease-out,
-      padding var(--up-next-move) $ease-out,
-      opacity calc(var(--up-next-move) * 0.5) ease-out
-        calc(var(--up-next-move) * 0.2),
+      translate var(--up-next-move) $ease-out,
+      opacity calc(var(--up-next-move) * 0.6) ease-in,
+      width 0s linear var(--up-next-move),
+      padding 0s linear var(--up-next-move),
       visibility 0s linear var(--up-next-move),
       transform var(--up-next-chrome) $ease-out;
+  }
+}
+
+// ARRIVING OPEN, IT OPENS (Ivan, 2026-11-15: "animate the Up Next pane as it
+// does when opening, but also when coming to the UI if it is open"). The
+// workspace is built anew each time its tab opens, and an open queue stood
+// there from the first frame while the rail rose in beside it. Mounted open,
+// it plays its own opening - the slide in from its edge and the fade, at its
+// full width from the first frame so the shelf lays out once; on a narrow
+// card the sheet slides in from the card's edge.
+@keyframes up-next-open {
+  from {
+    opacity: 0;
+    translate: 24px 0;
+  }
+}
+
+@keyframes up-next-sheet-in {
+  from {
+    transform: translateX(calc(100% + 32px));
+  }
+}
+
+.library-up-next:not(.is-collapsed) {
+  animation: up-next-open var(--up-next-move) $ease-out backwards;
+}
+
+.library-workspace.has-up-next-floating
+  .library-side
+  .library-up-next:not(.is-collapsed) {
+  animation: up-next-sheet-in var(--up-next-move) $ease-out backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .library-up-next:not(.is-collapsed) {
+    animation: none;
+  }
+}
+
+// The column's edge, dragged: the karaoke panes' splitter, centred on the
+// hairline so the grip sits in the seam between shelf and queue.
+.library-up-next__splitter {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  bottom: 0;
+  left: -6px;
+  display: flex;
+  width: 12px;
+
+  // Its own vertical form is 18px wide with the grip centred in that; it
+  // takes these 12 instead so the grip lands on the hairline.
+  .karaoke-pane-splitter.is-vertical {
+    width: 100%;
+  }
+}
+
+// *** A drawer, where the card is narrow ***************************************
+//
+// Below the width that leaves the shelf a table's worth beside a rail and a
+// queue, the queue stands over the shelf instead of beside it: a side sheet,
+// the wide column itself slid over the shelf (Ivan, 2026-11-15: "I don't like
+// the style of the floating pane ... the dropdown, and it does not start more
+// top"). It used to hang under the top bar as a rounded card with a heavy
+// shadow, which read as a menu dropped from the button.
+//
+// So it is the wide column's own box: the card's top to the status line
+// (absolutely placed in the card's first grid row, so the status line's
+// height is never guessed), flush with the card's right edge, the rail's tint
+// and the hairline on its leading edge, and only the faintest shadow on that
+// edge to say it lies over the shelf. It covers the bar's right end, Up next
+// button included, so the pane draws that button again in its own first row
+// (`head` in `LibraryRightPane`); a press outside, the button, or Escape
+// put it away (`useLibraryWorkspaceShelf`). It slides in and out on the
+// queue's own motion rather than widening, and keeps the sheet's look while it
+// goes.
+.library-workspace.has-up-next-floating .library-side {
+  position: absolute;
+  z-index: 6;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  grid-column: 1 / -1;
+  // Both lines named: an absolutely placed item whose end line is left to
+  // auto ends at the card's edge, which ran it over the status line.
+  grid-row: 1 / 2;
+  overflow: hidden;
+  border-left: 0;
+  background: none;
+
+  .library-up-next {
+    width: min(var(--up-next-width, 300px), 100cqw);
+    border-left: 1px solid $studio-hair;
+    // The content panel's own tone, opaque: the wide column stands on that
+    // panel with no step of its own, and a sheet has to cover the shelf.
+    background: $surface-panel;
+    // Its top right is the panel's own rounded corner, which a square sheet
+    // stood over.
+    border-top-right-radius: $card-radius;
+    box-shadow: none;
+    transform: translateX(0);
+    transition:
+      transform var(--up-next-move) $ease-out,
+      visibility 0s linear 0s;
 
     > * {
-      opacity: 0;
-      transition: opacity 90ms ease-out;
+      opacity: 1;
+      transition: none;
+    }
+
+    &.is-collapsed {
+      width: min(var(--up-next-width, 300px), 100cqw);
+      padding-inline: 0;
+      opacity: 1;
+      visibility: hidden;
+      // Past its own shadow, so nothing of it lingers at the edge.
+      transform: translateX(calc(100% + 32px));
+      transition:
+        transform var(--up-next-move) $ease-out,
+        visibility 0s linear var(--up-next-move);
+
+      > * {
+        opacity: 1;
+      }
     }
   }
-  // OPAQUE, overriding `panel-surface`'s translucent one, and the CARD
-  // colour — the same one the right rail's sections and every other block
-  // in the window stand on.
-  //
-  // The mixin lets the shell show through, which is right for a card sitting
-  // in the window and wrong for a list of rows: the queue's own titles were
-  // competing with whatever was behind them. It then took an opaque colour of
-  // its own, a darker slate than any card beside it, so the one panel that
-  // floats over the shelf was also the one panel in a different material.
-  //
-  // Then it was the block colour, opaque — a step lighter than every card
-  // (Ivan, 2026-09-26: "fix up next in library pane darker a bit too"). Now
-  // the card itself, laid over the floor so the shelf does not show through
-  // (`.studio-ship-card` does the same).
-  background: $card-glow, linear-gradient($surface-card 0 0), $surface-base;
+
+  .library-up-next__splitter {
+    display: none;
+  }
+}
+
+// Shut, the sheet's box is still there at the card's edge: it must not take
+// the presses meant for the shelf under it.
+.library-workspace.has-up-next-floating:not(.has-up-next) .library-side {
+  pointer-events: none;
+}
+
+// The drawer's first row: the bar's Up next button again, where the bar's
+// stands — the same 14px from the card's top as the bar (`.library-head`),
+// on the pane's own 14px sides.
+.library-pane__drawer-head {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  padding: 14px 14px 0;
+
+  + .library-now {
+    margin-top: 10px;
+  }
 }
 
 // *** The queue beside a video ************************************************
 //
 // A video is a queue entry like any other, and "what is next" is the question
-// a listener has WHILE one plays — so the panel is drawn there too, the way
-// karaoke keeps its playlist beside the stage, and the way the list sits down
-// the right of every video site this app opens.
-//
-// BESIDE, NOT OVER. It floated on the picture's right-hand edge before, with
-// `has-up-next` withheld so the stage kept the whole tab. Two things were
-// wrong with that and both of them show: the queue covered a quarter of what
-// was playing, and the picture and the list were one rectangle instead of two
-// panes with an edge between them that can be dragged. It takes the strip now
-// like every other view in this tab, so the only thing left here is where the
-// column starts and ends.
+// a listener has WHILE one plays — so the column stays beside the picture, as
+// karaoke keeps its playlist beside the stage. The picture takes what is left
+// under the top bar (`order`).
 .library-workspace.has-video {
-  // The toolbar keeps the top, the picture takes what is left.
-  //
-  // The stage is FIRST in the markup and has to stay there: it is the one
-  // child that survives the tab being hidden, and React reconciles by
-  // position, so moving it in the tree would remount a playing video. Order
-  // is a paint-time answer to a layout question, which is exactly the case
-  // for it.
   .library-video-stage {
     order: 1;
   }
 
-  .library-up-next,
-  .library-up-next__splitter {
-    // Level with the top of the picture beside it, which is now under the
-    // toolbar rather than at the card's own edge — so the queue starts where
-    // it starts on a shelf, from the measured row height, and the base rule
-    // already says exactly that. Nothing to override.
-    //
-    // The full-screen picture is the exception: there the toolbar is gone and
-    // the stage does own the whole card again.
-    top: calc(var(--library-chrome-height, 0px) + 10px + 8px);
-  }
-
+  // Full screen: the picture fills the window, and the queue and its chip
+  // leave it (Ivan, 2026-11-15: "while the video is in full screen we don't
+  // show Up Next"). They floated over its right-hand edge on glass, and a
+  // film is watched, not browsed.
   &.is-video-full {
-    // THE BROWSE BAR IS NOT DRAWN OVER A FULL-SCREEN PICTURE.
-    //
-    // It earns its place while the tab is a tab — it is how you leave the
-    // video and how you search — and none of that applies to a picture
-    // filling the screen, where the way out is Escape or another
-    // double-click. Left up it did real damage rather than merely taking
-    // room: the row sits at `z-index: 5` and the queue at 3, so browse chips,
-    // a search box and the folder buttons were painted straight across the
-    // top of the list, taking its heading and the Keep playing switch with
-    // them.
-    .library-toolbar-row {
-      display: none;
-    }
-
-    // THE PICTURE IS THE SCREEN, and everything else is drawn on top of it.
-    //
-    // Fixed to the viewport rather than laid out in the card, which is what
-    // karaoke's own full-screen stage does and for the same reason: the card
-    // reserves the height of the optional FluidEQ bar at its top (see
-    // `has-top-bar` in App.scss), and a picture that respects that reservation
-    // leaves a band of shell between the bar and the top of the video — the
-    // one thing a full screen is not supposed to have. Fixed, it reaches all
-    // four edges and the bar floats over it, translucent, the way it already
-    // floats over the graph and over a karaoke stage.
-    //
-    // This is the fixed descendant `container-type: normal` above is given
-    // back for: with the card still an inline-size container, `inset: 0` would
-    // resolve against the card and the picture would fill the middle column
-    // instead of the window.
     .library-video-stage {
       position: fixed;
       z-index: 0;
       inset: 0;
     }
 
-    .library-up-next,
-    .library-up-next__splitter {
-      top: 12px;
-    }
-
-    // MORE PRESENT THAN THE SHELF VERSION, and made of the same glass as the
-    // Back button opposite it — the header's own `blur(22px) saturate(130%)`.
-    //
-    // Over a picture the flat field colour the panel wears on a shelf reads as
-    // a dark hole cut in the film; lifted onto the panel tone at 88% it is a
-    // pane the titles sit on and the picture carries on behind it. The two
-    // things drawn on this screen are now one material at two strengths: this
-    // one holds a list somebody is reading, so it is the stronger of them.
-    .library-up-next {
-      background: color-mix(in srgb, $surface-panel 88%, transparent);
-      backdrop-filter: blur(22px) saturate(130%);
-      -webkit-backdrop-filter: blur(22px) saturate(130%);
-    }
-
-    // No toolbar to clear here — the picture owns the whole card — so the
-    // chip goes back to the corner it pairs with the Back button in.
-    .library-up-next__chip--over-video {
-      top: 12px;
-    }
-
-    // The picture is fixed, so the queue has nothing in the flow left to
-    // stand beside and the strip reserved for it would be reserved out of
-    // nothing. It floats on the picture in full screen — which is what
-    // karaoke does too, and it is the only arrangement that lets the video
-    // reach the edges.
-    > *:not(.library-up-next):not(.library-up-next__splitter) {
-      margin-right: 0;
+    .library-side {
+      display: none;
     }
   }
 }
 
-// The queue clears the FluidEQ bar when that bar is kept over a full screen.
-//
-// The card reserves its height as padding, and an absolutely placed child is
-// laid against the padding BOX — which starts inside the border and knows
-// nothing about the padding — so the panel, its splitter and the folded chip
-// all began at the top of the SCREEN and ran up behind the bar: measured, the
-// queue's heading and its Keep playing switch were underneath it. The same
-// arithmetic App.scss uses for the padding, said again here because there is
-// no way for one to read the other.
-.app-workspace.is-app-full.is-media-full.has-top-bar
-  .library-workspace.is-video-full {
-  .library-up-next,
-  .library-up-next__splitter,
-  .library-up-next__chip--over-video {
-    top: calc(#{$title-bar-height} + 8px + 12px);
-  }
-
-  // And so does the way out. The picture runs under the bar now, so a Back
-  // button 12px inside the picture is 12px inside the BAR — the one control
-  // on the screen, behind the one thing drawn over it.
-  .library-video-stage__back {
-    top: calc(#{$title-bar-height} + 8px + 12px);
-  }
+// The header over a full-screen film, when its pin is in (`FullScreenToggles`
+// on the film's row): the picture starts under it, as the Karaoke's stage
+// and the graph's row do, so nothing of the film is behind it.
+.app-workspace.is-app-full.has-top-bar
+  .library-workspace.is-video-full
+  .library-video-stage {
+  top: $title-bar-height;
 }
 
-// *** The chrome over a full-screen picture goes together **********************
-//
-// Back and the queue answer to the same stillness the transport bar answers
-// to, and they leave and arrive with it. Anything else is a picture that is
-// only half uncovered: the bar slides away after two seconds and a button and
-// a list of two thousand songs stay lit over the film.
-//
-// `#root.is-chrome-idle` is the flag App publishes for exactly this — full
-// screen, and either the pointer is away from the chrome or it has been still
-// long enough. The same class the queue already reads to take back the room
-// under a faded bar.
-//
-// Each leaves by its own edge, which is what the bar does rather than merely
-// fading: a panel that only faded would leave its shadow lying over the
-// picture. `pointer-events` goes with them so nothing invisible can swallow a
-// press meant for the video, and the movement that would bring them back has
-// already happened by the time a press could land.
-//
-// The queue panel itself is not in this list: it already moves for its fold,
-// and a list here would replace that one. Its own transitions carry the
-// slide out as well (`.library-up-next`, `--up-next-chrome`).
-.library-workspace.is-video-full {
-  .library-video-stage__back,
-  .library-up-next__splitter,
-  .library-up-next__chip--over-video {
-    transition:
-      opacity $motion-base $ease-out,
-      transform $motion-base $ease-out;
-  }
+// With the pin out the header floats, and the film's row comes down under it
+// while it is out and goes back up with it, on the header's own flag (Ivan,
+// 2026-11-16: "the options at the top too").
+#root:not(.is-chrome-idle)
+  .app-workspace.is-app-full:not(.has-top-bar)
+  .library-video-bar {
+  top: $title-bar-height;
 }
 
-#root.is-chrome-idle .library-workspace.is-video-full {
-  .library-video-stage__back {
-    // Up and out through the top edge it sits against.
-    opacity: 0;
-    transform: translateY(calc(-100% - #{$title-bar-height}));
-    pointer-events: none;
-  }
+// A panel opened over the full screen pushes the row in from its side, as it
+// does the Karaoke's and the graph's, so neither panel covers its controls
+// (Ivan, 2026-11-16: "on the right pane push the options on top too").
+.app-workspace.is-app-full:has(> .right-content.is-open) .library-video-bar {
+  right: $sound-panel-width;
+}
 
-  .library-up-next,
-  .library-up-next__splitter,
-  .library-up-next__chip--over-video {
-    // Out through the right, the edge all three are anchored to.
-    opacity: 0;
-    transform: translateX(calc(100% + 12px));
-    pointer-events: none;
-  }
+.app-workspace.is-app-full:has(> .side-bar.is-open) .library-video-bar {
+  left: min(#{$side-bar-width-compact}, 86vw);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .library-workspace.is-video-full {
-    .library-video-stage__back,
-    .library-up-next__splitter,
-    .library-up-next__chip--over-video {
-      transition: none;
-    }
-  }
-}
-
-// The queue under a floating transport bar, in full screen.
-//
-// Word for word the rule karaoke's playlist keeps, from the same two root
-// classes: `is-floating-bar` says a bar is drawn OVER the content instead of
-// beside it, and `is-chrome-idle` says it has faded out and the room is the
-// panel's again. Without it the bar is laid across the queue's last rows —
-// the ones nearest what plays next, which is the half of the list anybody
-// looks at in full screen.
-#root.has-now-playing.is-floating-bar:not(.is-chrome-idle)
-  .library-workspace.has-video.is-video-full {
-  .library-up-next,
-  .library-up-next__splitter {
-    bottom: calc(var(--now-playing-bar-height, 0px) + 8px);
-  }
-}
-
-// Folded, the way back to the queue is a chip on the picture — the corner the
-// full-screen button used to hold, which is where a video player puts this
-// control and where the eye goes for it.
-.library-up-next__chip--over-video {
-  position: absolute;
-  z-index: 1160;
-  // UNDER THE TOOLBAR, not across it. The browse row is drawn over a video
-  // now (see `has-video`, which orders the picture below it), and at a fixed
-  // inset from the card this chip landed on top of that row — the same
-  // measured height the queue panel starts below is the only number that
-  // cannot be wrong about where the row ends.
-  //
-  // The 12px afterwards is the picture's own inset, which is what pairs it
-  // with the Back button in the opposite corner; an absolute child is placed
-  // against the padding BOX, so the card's own right padding has to be said
-  // again here or the chip rides further out than the control it matches.
-  // The last 12px is the picture's own inset, which is what pairs this with
-  // the Back button in the opposite corner — without it the chip sits exactly
-  // on the top edge of the picture while its partner sits 12px inside it.
-  top: calc(var(--library-chrome-height, 0px) + 10px + 8px + 12px);
-  right: calc(12px + 12px);
-
-  // THE SAME GLASS AS THE BACK BUTTON OPPOSITE IT, for the same reason. In
-  // the toolbar this chip is a quiet pill — 7% of the accent on a muted
-  // label — which is right beside its siblings on a panel and invisible on a
-  // picture: measured over a brown frame it was a ghost of an outline nobody
-  // could read. Over the video it is the way into the queue and the only
-  // thing in that corner, so it takes the header's blur, a white label and
-  // a neutral hairline, exactly as Back does in the other corner.
-  color: $text-primary;
-  border-color: rgba($edge-tint, 0.16);
-  background: color-mix(in srgb, $surface-panel 55%, transparent);
-  box-shadow: 0 6px 18px rgba($black, 0.28);
-  backdrop-filter: blur(22px) saturate(130%);
-  -webkit-backdrop-filter: blur(22px) saturate(130%);
-
-  .library-up-next__count {
-    color: $text-primary;
-  }
-
-  &:hover,
-  &:focus-visible {
-    color: $white;
-    border-color: rgba($edge-tint, 0.3);
-    background: color-mix(in srgb, $surface-menu-top 80%, transparent);
+  .library-video-bar {
+    transition: none;
   }
 }
 
@@ -404,65 +340,17 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
-// The rule between the folder controls and it.
-.library-folder-actions__divider {
-  width: 1px;
-  height: 18px;
-  flex: 0 0 auto;
-  background: color-mix(in srgb, $secondary-light 16%, transparent);
-}
-
-// The edge between the two. `KaraokePaneSplitter` draws itself — this only
-// stands it where the boundary is, and goes with the panel when that folds.
-.library-up-next__splitter {
-  position: absolute;
-  z-index: 4;
-  // The panel's own top, for the same reason: it divides the queue from the
-  // list, and the list starts under the toolbar.
-  top: calc(var(--library-chrome-height, 0px) + 10px + 8px);
-  // Immediately left of the panel, which stands its own inset off the card —
-  // so the splitter has to carry that inset too or it lands under the queue's
-  // left edge.
-  right: calc(var(--up-next-width, 260px) + var(--up-next-inset));
-  bottom: 12px;
-  display: flex;
-  width: 12px;
-
-  // The splitter's own vertical form is 18px wide, and its grip centres
-  // inside that rather than inside the 12px this reserves — so left alone the
-  // grip sat 3px off the middle of the gap. It takes the gap's width instead;
-  // the grip is the same 3px bar either way.
-  .karaoke-pane-splitter.is-vertical {
-    width: 100%;
-  }
-}
-
-// The panel's edge and the chip that stands in for it over a video arrive as
-// the fold ends, not with its first frame: the edge is placed where the open
-// panel's left side will be, and shown at once it would hang in the shelf
-// while the panel was still on its way there. The chip comes in from the side
-// the queue went. `translate` rather than `transform`, which the full-screen
-// slide out of the picture's way already owns.
+// The panel's edge arrives as the fold ends, not with its first frame: it is
+// placed where the open panel's left side will be, and shown at once it would
+// hang in the shelf while the panel was still on its way there.
 @keyframes up-next-edge-in {
   from {
     opacity: 0;
   }
 }
 
-@keyframes up-next-chip-in {
-  from {
-    opacity: 0;
-    translate: 8px 0;
-  }
-}
-
 .library-up-next__splitter {
   animation: up-next-edge-in var(--up-next-settle) ease-out
-    calc(var(--up-next-move) * 0.6) backwards;
-}
-
-.library-up-next__chip--over-video {
-  animation: up-next-chip-in var(--up-next-settle) $ease-out
     calc(var(--up-next-move) * 0.6) backwards;
 }
 
@@ -479,23 +367,129 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // `flex: 0 0 auto` for the reason the header above it carries the same: the
 // list below is the only thing in this column allowed to take the slack, and
 // a row that could shrink would be squeezed out of existence by a long queue.
+//
+// Surprise me shares the row, at its right. Wrapping rather than shrinking:
+// the switch's words keep their width, and where the panel is too narrow
+// for both (its 190px floor, a long translation) the button takes the next
+// line, still at the right, instead of covering them.
 .library-up-next__keep {
   display: flex;
   flex: 0 0 auto;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px 8px;
   padding: 8px 10px;
   border-bottom: 1px solid color-mix(in srgb, $secondary-light 12%, transparent);
 }
 
-// Same recipe as `.song-eq-save__label`, which is the app's other switch with
-// its name beside it — including the pointer, without which the words look
-// like a caption rather than half the control.
+// Allowed to narrow, so its label can wrap: "Продолжать воспроизведение" is
+// 168px on its own and ran past the panel's 190px floor on one line.
+.library-up-next__keep-switch {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+// The queue's foot (`LibraryUpNextFoot`): Surprise me across the column
+// under whatever stands above it - an empty queue's one line, or the list,
+// which takes the height between - pushed down by `margin-top: auto`, a
+// hairline over it. While the queue is empty its line stands under the button.
+.library-up-next__foot {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: auto;
+  padding: 10px;
+  border-top: 1px solid $studio-hair;
+
+  .library-up-next__start-hint {
+    text-align: center;
+  }
+}
+
+// The filled button a size up from the small one, in the panel's lead size
+// rather than the page's 16px: at 16px "Überraschen lassen" broke onto two
+// lines at the panel's 190px floor and stood out of scale with every other
+// line in it. Its words may still wrap in a longer translation rather than
+// run past the column.
+.library-up-next__surprise {
+  min-width: 0;
+  justify-content: center;
+  padding: 8px 12px;
+  font-size: $text-lead;
+  gap: 7px;
+  white-space: normal;
+
+  .library-surprise__icon {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+// The shuffle glyph of Surprise me, stroked in the button's own ink, and
+// its spark, which turns once on a press (`LibrarySurpriseButton`).
+.library-surprise {
+  gap: 6px;
+}
+
+.library-surprise__icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.library-surprise__spark {
+  stroke-width: 1.2;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.library-surprise.is-sparking .library-surprise__spark {
+  animation: library-surprise-spark 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes library-surprise-spark {
+  0% {
+    transform: scale(1) rotate(0);
+  }
+
+  45% {
+    transform: scale(1.6) rotate(90deg);
+  }
+
+  100% {
+    transform: scale(1) rotate(180deg);
+  }
+}
+
+// What Surprise me does, under it at the foot of an empty queue.
+.library-up-next__start-hint {
+  max-width: 28ch;
+  margin: 0 auto;
+  color: $text-faint;
+  font-size: $text-small;
+  line-height: 1.45;
+
+  &.is-nothing {
+    color: $text-muted;
+  }
+}
+
+// The words beside a switch are half the control: the pointer, without which
+// they look like a caption.
 .library-up-next__keep-label {
+  min-width: 0;
   color: $text-muted;
   font-size: $text-body;
   font-weight: $weight-semibold;
-  white-space: nowrap;
+  line-height: 1.25;
   cursor: pointer;
   transition: color $motion-fast ease;
 }
@@ -591,12 +585,16 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // In normal flow a height is a height. Nothing here needs flex: the rows lay
 // themselves out and the panel above is still the column that gives this box
 // its own share.
+// Through the pane's 10px to the card's edge, so its scrollbar stands on
+// the border as the shelf's does beside it (Ivan, 2026-11-19: "on the up
+// next list the scroller more toward the border"); 4px of the 10 come back
+// inside, between the rows' ends and the bar.
 .library-up-next__list {
   display: block;
   min-height: 0;
   flex: 1 1 auto;
-  padding: 0;
-  margin: 0;
+  padding: 0 4px 0 0;
+  margin: 0 -10px 0 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   @include slim-scrollbar;
@@ -623,43 +621,36 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 .library-up-next__group {
   @include truncate;
   display: flex;
-  // Never shrinks. The list is a flex column that overflows, so a child whose
-  // content is shorter than its height gives that height up — one line of
-  // 0.6rem text put these at 9px against the 26 the offset table assumes, and
-  // the spacers then described a list a third longer than the one drawn.
   height: 26px;
   flex: 0 0 auto;
   align-items: flex-end;
   padding: 6px 6px 3px;
   margin: 0;
-  color: $text-accent;
-  font-size: $text-micro;
-  font-weight: $weight-bold;
-  @include tracking(0.08em);
-  text-transform: uppercase;
+  color: $studio-t2;
+  font-size: $studio-text-label;
+  font-weight: $weight-semibold;
 }
 
 // 42px tall, and `LibraryUpNext` says so in a constant: the window that
 // decides which rows are mounted is arithmetic on this number, so the two
 // have to agree. 30px of picture, 6px of padding either side.
 .library-up-next__row {
-  display: flex;
+  display: grid;
   width: 100%;
-  height: 42px;
+  height: 50px;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
   align-items: center;
-  padding: 5px 6px;
+  gap: 10px;
+  padding: 7px 6px;
   border: 0;
-  border-radius: $radius-s;
+  border-radius: $radius-m;
   background: none;
-  gap: 8px;
   text-align: start;
   cursor: pointer;
   transition: $transition-control;
 
-  // The choosing tint on the card; the block colour was a lighter slab laid
-  // in a card that is itself darker now (2026-09-26).
   &:hover {
-    background: $hover-accent;
+    background: $studio-raise;
   }
 
   &:focus-visible {
@@ -668,8 +659,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 
   .library-cover-art--row {
-    width: 30px;
-    height: 30px;
+    width: 36px;
+    height: 36px;
     flex: 0 0 auto;
   }
 }
@@ -682,14 +673,29 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 .library-up-next__track {
   @include truncate;
-  color: rgba($white, 0.88);
-  font-size: $text-body;
+  color: $text-primary;
+  font-size: $studio-text-tree;
+  font-weight: $weight-medium;
+  line-height: 1.4;
 }
 
 .library-up-next__artist {
   @include truncate;
-  color: $text-faint;
-  font-size: $text-micro;
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+  line-height: 1.4;
+}
+
+// The song's length at the row's end, as the mockup's queue shows it; the
+// remove control takes its place under the pointer.
+.library-up-next__time {
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+  font-variant-numeric: tabular-nums;
+}
+
+.library-up-next__entry:hover .library-up-next__time {
+  visibility: hidden;
 }
 
 // Gone: a `@media (max-width: 1080px)` that hid the queue outright and zeroed
@@ -707,19 +713,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // swallows its own click on some pointer sequences, and the click here is
 // what plays the song.
 .library-up-next__entry {
+  position: relative;
   display: flex;
-  // 42px and not a pixel less, for the same reason the heading holds its 26:
-  // the offset table behind the windowing is arithmetic on these two numbers,
-  // and a row that gave ground would put the scrollbar out of step with what
-  // is drawn.
-  height: 42px;
+  height: 50px;
   flex: 0 0 auto;
   align-items: center;
-  border-radius: $radius-s;
-  gap: 2px;
+  border-radius: $radius-m;
 
   &:hover {
-    background: $hover-accent;
+    background: $studio-raise;
   }
 
   &.is-dragging {
@@ -744,29 +746,23 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // row whose main verb is "play this", and a cross on every line reads as a
 // list of things to delete.
 .library-up-next__remove {
+  position: absolute;
+  top: 50%;
+  right: 6px;
   display: grid;
-  width: 22px;
-  height: 22px;
-  flex: 0 0 auto;
+  width: $control-height-2xs;
+  height: $control-height-2xs;
   place-items: center;
   padding: 0;
-  border: 0;
-  border-radius: 50%;
-  margin-right: 4px;
-  background: none;
-  color: $text-faint;
+  // Square-cornered like every other Library button (2026-11-15).
+  border-radius: $radius-xs;
   cursor: pointer;
   opacity: 0;
+  transform: translateY(-50%);
   transition: $transition-control;
-
-  &:hover {
-    color: $white;
-    background: rgba($white, 0.1);
-  }
+  @include button-plain;
 
   &:focus-visible {
-    @include focus-ring;
-    outline: none;
     opacity: 1;
   }
 
@@ -782,12 +778,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 // Play and "add to up next" are two answers to the same question, so they sit
 // on one line rather than stacked like two unrelated decisions.
-.library-detail__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: $spacing-s;
-}
 
 // The two halves of the list, named.
 //
@@ -806,27 +796,98 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   flex: 0 0 auto;
   align-items: flex-end;
   padding: 10px 6px 4px;
-  border-bottom: 1px solid color-mix(in srgb, $secondary-light 12%, transparent);
   margin: 0;
-  color: $text-faint;
-  font-size: $text-eyebrow;
+  color: $studio-t3;
+  font-size: $studio-text-label;
   font-weight: $weight-bold;
-  @include tracking(0.14em);
+  @include tracking(0.12em);
   text-transform: uppercase;
 }
 
 // The listener's own half wears the accent; what merely follows does not.
 .library-up-next__section.is-added {
   color: $secondary-light;
-  border-bottom-color: color-mix(in srgb, $secondary-light 30%, transparent);
 }
 
 // And what the player chose for itself is quieter still than "then": a dashed
 // rule, because everything under it is a guess rather than a list anybody
 // asked for, and the heading has to be able to say so without a sentence.
 .library-up-next__section.is-continued {
-  color: $text-faint;
-  border-bottom-style: dashed;
+  color: $studio-t3;
+}
+
+// *** Keep playing's songs on their way ****************************************
+//
+// The rows a continuation is about to fill, in a row's own measurements
+// (42px, a 30px cover, the same padding and gap), so the answer lands where
+// these stand and nothing below them moves. Faded in rather than cut in: the
+// ask usually answers in a few frames and the bars should not blink.
+.library-up-next__filling {
+  display: flex;
+  flex-direction: column;
+  animation: fade-in $motion-slow ease-out backwards;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.library-up-next__ghost {
+  display: flex;
+  height: 42px;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 5px 6px;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.library-up-next__ghost-cover,
+.library-up-next__ghost-bar {
+  display: block;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, $edge-tint 4%, transparent) 0%,
+    color-mix(in srgb, $edge-tint 9%, transparent) 50%,
+    color-mix(in srgb, $edge-tint 4%, transparent) 100%
+  );
+  background-size: 200% 100%;
+  animation: library-up-next-shimmer 1.6s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.library-up-next__ghost-cover {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: $radius-s;
+}
+
+.library-up-next__ghost-text {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 auto;
+  gap: 6px;
+}
+
+.library-up-next__ghost-bar {
+  width: 70%;
+  height: 8px;
+  border-radius: $radius-pill;
+
+  &.is-short {
+    width: 42%;
+    height: 6px;
+  }
+}
+
+@keyframes library-up-next-shimmer {
+  to {
+    background-position: -200% 0;
+  }
 }
 
 // *** Two groups that are always their glyphs ********************************
@@ -868,3 +929,219 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // not see. The queue starts below the bar now, so the row is the card's full
 // width; the container is still the honest thing to ask, because it is the
 // box the controls actually live in.
+
+// *** The pane: Now Playing and the tabs (the "A + C" design) ****************
+
+.library-now {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  // Flat on the column, no box round it (Ivan, 2026-11-15: "want a more
+  // flat style here too, perhaps just underlines"): the cover and its two
+  // lines, the tabs' hairline under them.
+  margin: 0;
+  padding: 16px 14px 12px;
+
+  .library-cover-art--tile {
+    width: 56px;
+    height: 56px;
+    border-radius: $radius-m;
+  }
+}
+
+.library-now__art-empty {
+  width: 56px;
+  height: 56px;
+  border-radius: $radius-m;
+  background: $studio-raise;
+}
+
+.library-now__text {
+  display: grid;
+  min-width: 0;
+}
+
+.library-now__title {
+  @include truncate;
+  color: $text-primary;
+  font-size: $studio-text-row;
+  font-weight: $weight-bold;
+  line-height: 1.5;
+}
+
+.library-now__who {
+  @include truncate;
+  color: $studio-t2;
+  font-size: $studio-text-meta;
+  line-height: 1.5;
+}
+
+.library-now.is-empty .library-now__title {
+  color: $studio-t2;
+  font-weight: $weight-semibold;
+}
+
+// The three tabs as words over a hairline, the chosen one underlined in the
+// accent - no tray, no step of light (Ivan, 2026-11-15: "perhaps just
+// underlines on those").
+.library-pane__tabs {
+  display: flex;
+  flex: 0 0 auto;
+  // From the start, one after another, the first tab's icon on the cover's
+  // left edge above it (Ivan, 2026-11-15: "too much left padding", then
+  // "don't spread them across the tab, start them from the left").
+  justify-content: flex-start;
+  gap: 14px;
+  margin: 0;
+  padding: 0 8px;
+  border-bottom: 1px solid $studio-hair;
+}
+
+.library-pane__tab {
+  display: inline-flex;
+  min-width: 0;
+  // Each its words' width and no wider (equal thirds cut "A continuación"
+  // while "Letra" sat in room it did not need); the row spaces them. When
+  // the words cannot all fit, the row folds to icons (`usePaneTabsFit`).
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  // The underline sits on the row's hairline: 2px of the tab's own foot,
+  // drawn inside it so nothing moves when it changes hands.
+  margin-bottom: -1px;
+  padding: 9px 6px 8px;
+  line-height: 1.5;
+
+  @include studio-tab('.is-active') {
+    .library-pane__icon {
+      color: $secondary-light;
+    }
+  }
+}
+
+// Each tab's picture beside its word, at the rail's icon size.
+.library-pane__icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+.library-pane__label {
+  @include truncate;
+}
+
+// TOO NARROW FOR THE WORDS: the pictures alone, a size up (Ivan, 2026-11-15:
+// "make it responsive here with icons"). The row measures whether its words
+// fit (`usePaneTabsFit`), so the fold comes exactly when the language on
+// screen needs it.
+.library-pane__tabs.is-compact {
+  .library-pane__label {
+    display: none;
+  }
+
+  .library-pane__icon {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.library-pane__tab-count {
+  color: $studio-t3;
+  font-size: $studio-text-label;
+  font-variant-numeric: tabular-nums;
+}
+
+.library-pane__body {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  padding: 10px;
+  overflow: hidden;
+}
+
+// Up Next inside the body: the list takes what is left and scrolls.
+.library-up-next__body {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.library-pane__empty {
+  margin: 24px 6px;
+  color: $studio-t3;
+  font-size: $studio-text-tree;
+  text-align: center;
+}
+
+.library-pane__heading {
+  margin: 0;
+  padding: 10px 6px 4px;
+  color: $studio-t3;
+  font-size: $studio-text-label;
+  font-weight: $weight-bold;
+  @include tracking(0.12em);
+  text-transform: uppercase;
+}
+
+.library-pane__note {
+  margin: 8px 6px 0;
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+  line-height: 1.5;
+}
+
+// The Details tab: label and value, the label in the quiet ink.
+.library-facts {
+  @include slim-scrollbar;
+  display: grid;
+  min-height: 0;
+  align-content: start;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.library-facts__group dl {
+  display: grid;
+  margin: 0;
+  gap: 2px;
+}
+
+.library-facts__row {
+  display: grid;
+  grid-template-columns: minmax(84px, 40%) minmax(0, 1fr);
+  gap: 10px;
+  padding: 4px 6px;
+  font-size: $studio-text-tree;
+  line-height: 1.5;
+
+  dt {
+    color: $studio-t3;
+  }
+
+  dd {
+    @include truncate;
+    margin: 0;
+    color: $text-primary;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.library-facts__path {
+  margin: 0;
+  padding: 4px 6px 8px;
+  color: $studio-t2;
+  font-size: $studio-text-meta;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.library-facts__reveal {
+  margin: 0 6px;
+  justify-self: start;
+}

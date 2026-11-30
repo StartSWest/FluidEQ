@@ -6,11 +6,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import {
   MAX_WALLPAPER_DISPLAYS,
+  WALLPAPER_CLOCK_DAYLIGHT,
+  answersMouse,
   isWallpaperAudio,
+  isWallpaperDaylightChoice,
   isWallpaperStart,
   isWallpaperState,
   isWallpaperStop,
   isWallpaperTuningMap,
+  monitorDaylight,
   screenNeedsSound,
   wallpaperPauseReason,
   type IWallpaperStart,
@@ -70,6 +74,20 @@ describe('what the window may ask main to put on the desktop', () => {
     expect(isWallpaperStart(start({ motion: 'loud' }))).toBe(false);
     expect(isWallpaperStart(start({ motion: undefined }))).toBe(false);
     expect(isWallpaperStart(start({ pauseOnBattery: 'yes' }))).toBe(false);
+  });
+
+  it('takes the mouse switch as on or off, and nothing else', () => {
+    expect(isWallpaperStart(start({ interactive: false }))).toBe(true);
+    expect(isWallpaperStart(start({ interactive: true }))).toBe(true);
+    expect(isWallpaperStart(start({ interactive: 'no' }))).toBe(false);
+    expect(isWallpaperStart(start({ interactive: 0 }))).toBe(false);
+  });
+
+  // Absent is on: a scene answers the mouse as it does on the graph.
+  it('reads a monitor with no word on the mouse as answering it', () => {
+    expect(answersMouse({})).toBe(true);
+    expect(answersMouse({ interactive: true })).toBe(true);
+    expect(answersMouse({ interactive: false })).toBe(false);
   });
 
   it('stops every monitor with no ids, or the ones named', () => {
@@ -161,6 +179,37 @@ describe('what the window accepts back from main', () => {
       isWallpaperState({
         ...state,
         screens: [{ ...stopped, error: 'haunted' }],
+      }),
+    ).toBe(false);
+  });
+
+  // A monitor another app plays carries that app's name for its scene and a
+  // look id that may be one FluidEQ cannot play: looked up, never run.
+  it('takes a monitor the other app plays, with any look id it names', () => {
+    const [screen] = state.screens;
+    const theirs = {
+      ...screen,
+      lookId: 'studio:their-project',
+      peer: { name: 'Velvet Bloom', author: 'Ivan' },
+    };
+    expect(isWallpaperState({ ...state, screens: [theirs] })).toBe(true);
+    // Its name is text, and bounded; a look id of ours is still checked as ours.
+    expect(
+      isWallpaperState({
+        ...state,
+        screens: [{ ...theirs, peer: { name: 7 } }],
+      }),
+    ).toBe(false);
+    expect(
+      isWallpaperState({
+        ...state,
+        screens: [{ ...theirs, peer: { name: 'x'.repeat(81) } }],
+      }),
+    ).toBe(false);
+    expect(
+      isWallpaperState({
+        ...state,
+        screens: [{ ...screen, lookId: 'studio:their-project' }],
       }),
     ).toBe(false);
   });
@@ -304,5 +353,70 @@ describe('why a monitor pauses', () => {
         cover: 'others',
       }),
     ).toBe('covered');
+  });
+});
+
+/**
+ * What a monitor's page is told: the graph's while it follows the graph, its
+ * own choice otherwise, and nothing where it made none (its scene's own hour).
+ */
+describe('a monitor’s time of day', () => {
+  const told = { graph: 80, brightness: 40 };
+
+  it('is the graph’s while it follows, whatever its own choice says', () => {
+    expect(
+      monitorDaylight(
+        { followsGraph: true, daylight: { source: 'own', daylight: 10 } },
+        told,
+      ),
+    ).toBe(80);
+    expect(
+      monitorDaylight({ followsGraph: true }, { ...told, graph: undefined }),
+    ).toBeUndefined();
+  });
+
+  it('is its own choice while it does not follow', () => {
+    expect(
+      monitorDaylight({ daylight: { source: 'own', daylight: 10 } }, told),
+    ).toBe(10);
+    expect(
+      monitorDaylight(
+        { daylight: { source: 'brightness', daylight: 10 } },
+        told,
+      ),
+    ).toBe(40);
+    expect(
+      monitorDaylight({ daylight: { source: 'clock', daylight: 10 } }, told),
+    ).toBe(WALLPAPER_CLOCK_DAYLIGHT);
+  });
+
+  it('waits on its own Daylight for a Brightness not yet told', () => {
+    expect(
+      monitorDaylight(
+        { daylight: { source: 'brightness', daylight: 15 } },
+        { graph: 80, brightness: undefined },
+      ),
+    ).toBe(15);
+  });
+
+  it('is nothing for a monitor with no choice of its own', () => {
+    expect(monitorDaylight({}, told)).toBeUndefined();
+  });
+
+  it('reads only the three choices, each with a time of day in range', () => {
+    expect(isWallpaperDaylightChoice({ source: 'own', daylight: 0 })).toBe(
+      true,
+    );
+    expect(isWallpaperDaylightChoice({ source: 'clock', daylight: 100 })).toBe(
+      true,
+    );
+    [
+      { source: 'moon', daylight: 10 },
+      { source: 'own', daylight: 101 },
+      { source: 'own', daylight: 'noon' },
+      { source: 'brightness' },
+      'own',
+      null,
+    ].forEach((raw) => expect(isWallpaperDaylightChoice(raw)).toBe(false));
   });
 });

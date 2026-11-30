@@ -38,18 +38,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   align-items: stretch;
   // Keep both halves stationary, so hovering an edge cannot toggle hit testing.
 
-  // And either half lights both, for the same reason: hovering one end of a
-  // control should not make the other end look like a separate one that is not
-  // being hovered.
-  //
-  // Lit by the same filter as a lone filled button, so each half keeps its
-  // fill (`--control-fill`) under the pointer instead of being swapped.
-  &:hover:not(.is-disabled) {
-    .button.eq-mode__main:not([aria-disabled='true']),
-    .eq-mode__caret:not(:disabled) {
-      color: $surface-base;
-      filter: brightness(1.1);
-    }
+  // The caret lights with the half it ends, so the pair is one control: the
+  // lit face's hover (`_buttonFaces.scss`), as the main half takes it.
+  &:hover:not(.is-disabled) .eq-mode__caret:not(:disabled) {
+    @include button-face-lit-hover;
   }
 
   // `.button.small` sets a radius of its own at the same specificity as
@@ -73,23 +65,17 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     align-items: center;
     justify-content: center;
     padding: 0;
-    border: 1px solid $border-field;
-    // The divider, and the only line between them.
-    border-left: 1px solid color-mix(in srgb, $surface-base 28%, transparent);
+    // The same face as the half it is attached to (`_buttonFaces.scss`),
+    // because it is not a second button — it is the end of this one (Ivan,
+    // 2026-09-27: "the dropdown arrow bg color needs to be the same color as
+    // the button"). Its left edge is the divider and the only line between
+    // them: the main half gives up its right edge. Unavailable the way the
+    // half it is attached to is (`control-disabled`), so the pair never
+    // draws two halves by two rules.
     border-radius: 0 $radius-xs $radius-xs 0;
-    // The same fill and the same ink as the half it is attached to, because it
-    // is not a second button — it is the end of this one: the colour the main
-    // half's fill ends in (`--control-end`), so a fill runs on through the
-    // divider rather than starting again. Outside Rainbow mode that is the
-    // accent itself, the main half being flat: it was the span's azure end
-    // beside a flat half, a second colour on one pill (Ivan, 2026-09-27: "the
-    // dropdown arrow bg color needs to be the same color as the button"). No
-    // halo under it and no lit edge, like the button it ends.
-    background: var(--control-end, #{$secondary-default});
-    color: $surface-base;
-    box-shadow: none;
     cursor: pointer;
     transition: $transition-control;
+    @include button-lit;
 
     svg {
       width: 11px;
@@ -101,28 +87,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
       stroke-width: 2;
       transition: transform 150ms ease;
     }
-
-    &:hover:not(:disabled),
-    &:focus-visible:not(:disabled) {
-      filter: brightness(1.1);
-      outline: none;
-    }
-
-    // Unavailable the way the half it is attached to is unavailable: an
-    // outline and dim ink, nothing filled. It used to keep its accent fill and
-    // only fade, while a disabled Button goes to the outline — so for the
-    // second after launch, before the live capture opens, the pair drew as a
-    // dark "Target" with a lit chevron stuck to it, and then snapped whole. It
-    // read as the wrong theme loading first, and it was: two halves of one
-    // control following two different rules for the same state.
-    &:disabled {
-      border-color: $border-subtle;
-      border-left-color: $border-subtle;
-      background: transparent;
-      color: $text-dim;
-      box-shadow: none;
-      cursor: default;
-    }
   }
 
   &.is-open .eq-mode__caret svg {
@@ -130,28 +94,22 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
-// The quiet version of the toolbar's controls. Smart EQ was the one filled
-// button in the row until Ivan asked for it like
-// the others (2026-09-27: "make smart eq button same as the others, no
-// fill"). The caret follows its main half, or a quiet half carries a bright
-// end and the two read as two controls stuck together.
+// The quiet version of the toolbar's controls: the band count, the curves,
+// a DSP rack's picker. Smart EQ was quiet too from 2026-09-27 ("make smart eq
+// button same as the others, no fill") and is the row's one filled button
+// again since the tools went flat (2026-11-17, B1). The caret follows its
+// main half, or a quiet half carries a bright end and the two read as two
+// controls stuck together.
 .eq-mode.is-subtle {
+  // The line tier (`_buttonFaces.scss`), as its main half's.
   .eq-mode__caret {
-    color: $secondary-light;
-    border-color: $border-control;
-    border-left-color: $border-control;
-    // The face and edge every control has (`$surface-control`,
-    // `$border-control`), as its main half's.
-    background: $surface-control;
-    box-shadow: none;
+    @include button-line;
   }
 
   &:hover:not(.is-disabled) {
     .button.eq-mode__main:not([aria-disabled='true']),
     .eq-mode__caret:not(:disabled) {
-      color: $white;
-      border-color: $border-control-hover;
-      background: $surface-control-hover;
+      @include button-face-line-hover;
     }
   }
 }
@@ -187,16 +145,16 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   max-width: 300px;
   align-items: center;
   padding: 5px 10px 5px 7px;
-  border: 1px solid $border-menu;
+  border: 1px solid var(--menu-edge, #{$menu-edge});
   // A rounded rectangle rather than a pill: a pill radius on a box that is
   // sometimes two lines tall turns into a lozenge, which is what it did.
   border-radius: $radius-s;
-  // The same material as an open menu, opaque (`$surface-floating`). It was
+  // The same material as an open menu, opaque (`$surface-menu-floor`). It was
   // cyan at a quarter alpha with a glow around it, which over the graph came
   // out as a lit slab with a tail in a different tone: the tail was a second
   // wash at half the alpha, so where the two overlapped the seam showed. One
   // opaque colour on both and there is no seam to show.
-  background: $surface-floating;
+  background: $surface-menu-floor;
   // Every tooltip's lift (`$tooltip-lift`): a hard pixel, no blur. Nothing
   // else in this row casts one — the buttons under it are flat — and 6px of
   // soft shade round it was still a cloud in a flat window.
@@ -225,11 +183,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     left: calc(var(--bubble-tail, calc(100% - 16px)) - 4px);
     width: 8px;
     height: 8px;
-    border-right: 1px solid $border-menu;
-    border-bottom: 1px solid $border-menu;
+    border-right: 1px solid var(--menu-edge, #{$menu-edge});
+    border-bottom: 1px solid var(--menu-edge, #{$menu-edge});
     // Softens the point, so it reads as drawn rather than as a clipped square.
     border-bottom-right-radius: 2px;
-    background: $surface-floating;
+    background: $surface-menu-floor;
     content: '';
     transform: rotate(45deg);
   }
@@ -258,7 +216,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     // clears the flash (`MainContent.tsx`). A second and a half, as the
     // timer it replaces held it — see `eq-bubble-applied` below.
     .eq-mode__bubble-text {
-      color: $active;
+      color: $active-ink;
       animation: eq-bubble-applied $eq-bubble-applied-hold linear;
     }
   }
@@ -268,10 +226,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   &.is-below::before {
     top: -5px;
     bottom: auto;
-    border-top: 1px solid $border-menu;
+    border-top: 1px solid var(--menu-edge, #{$menu-edge});
     border-right: 0;
     border-bottom: 0;
-    border-left: 1px solid $border-menu;
+    border-left: 1px solid var(--menu-edge, #{$menu-edge});
     border-radius: 0;
     border-top-left-radius: 2px;
   }
@@ -291,7 +249,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     left: calc(var(--bubble-tail, calc(100% - 16px)) - 0.5px);
     width: 1px;
     height: var(--bubble-stem, 0px);
-    background: $border-menu;
+    background: var(--menu-edge, #{$menu-edge});
     content: '';
   }
 
@@ -368,15 +326,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   place-items: center;
   animation: eq-bubble-listen 1800ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
   transform-origin: 50% 85%;
-
-  // The pet's frame (`PetArt`) takes the bubble's size, and the drawing the
-  // frame's: a share of a frame sized by its own contents has nothing to be
-  // a share of. Her layers fill the drawing's square by themselves.
-  .support-pet__frame,
-  .support-pet__art {
-    width: 100%;
-    height: 100%;
-  }
 }
 
 // A head tipped one way, then the other, with a hold at each end — the shape of
@@ -453,11 +402,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
     &:hover,
     &:focus-visible {
-      background: color-mix(in srgb, $secondary-default 18%, transparent);
+      background: $fill-hover;
       outline: none;
 
       .eq-mode__menu-name {
-        color: $white;
+        color: $ink;
       }
     }
   }
@@ -520,16 +469,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   white-space: nowrap;
   cursor: pointer;
 
+  // The app's checkbox (`checkbox-face`, from the global base): it was a
+  // native 13px box in the accent's colour.
   input {
-    width: 13px;
-    height: 13px;
     margin: 0;
-    accent-color: $secondary-default;
-    cursor: pointer;
   }
 
   &:hover {
-    color: rgba($white, 0.9);
+    color: $text-primary;
   }
 
   span {
@@ -537,9 +484,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
-// The save-for-this-song control has its own stylesheet
-// (`SongEqSaveSwitch.scss`), and deliberately does not reuse
-// `.eq-toolbar__option` above: that rule reaches every bare `input` descendant
+// A switch in the toolbar must never sit inside `.eq-toolbar__option`
+// above: that rule reaches every bare `input` descendant
 // to size a native checkbox at 13px, which would override `Switch`'s own
 // `.switch-checkbox` (zero size, hidden behind the pill it draws instead) the
 // moment the switch sat inside it — a real specificity collision

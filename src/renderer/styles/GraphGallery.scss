@@ -1,0 +1,455 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026> <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+@use 'glass' as *;
+
+// THE GRAPH'S LOOKS AS A GALLERY (`GraphGallery`; Ivan, 2026-11-19, round 3's
+// "I"). The strip they hang from spans the plot (`App.scss`,
+// `.live-output-controls`) and lets every press between them through to the
+// bands; its two pieces, the reel at the foot and the corner, are placed in
+// it, and each is a crystal (`scene-crystal`) whose ink is read from the
+// picture behind that piece alone (`useSceneInk.ts`).
+
+// The reel and the corner are each one crystal. On the window's own face
+// they are edged like the card they sit on (Ivan, 2026-11-20: "the borders
+// shouldn't be black, let's use same gray border we have on the card");
+// they were black from 2026-11-19. Over a scene the card's edge is the
+// wrong one: on a white window it is a pale line, and on a night scene it
+// stood out as a white frame ("this white border is too much visible", the
+// same day). There the edge is a faint step of the crystal's own ink, light
+// over a dark picture and dark over a bright one, so it parts the glass from
+// the picture without drawing a frame. Their ink is read from the picture
+// behind each.
+.graph-gallery-reel,
+.graph-gallery-keys {
+  @include scene-crystal;
+
+  border: 1px solid $card-edge;
+
+  :root.is-scene-column & {
+    border-color: color-mix(in srgb, var(--crystal-ink) 14%, transparent);
+  }
+}
+
+:root.is-scene-column
+  :is(.graph-gallery-reel, .graph-gallery-keys)[data-scene-ink='dark'] {
+  @include crystal-dark-ink;
+}
+
+// *** The reel along the plot's foot ****************************************
+
+// One bar: the look before, this look's credit, the look after, centred
+// above the frequency names, the three parted by a seam rather than three
+// boxes. The neighbours stood at the plot's sides first, in its margins, and
+// lay over the dB scales there (session 0's review, 2026-11-19): the margins
+// are the scales', and the foot is the one place along the plot a band
+// reaches only at a deep cut. Its own width, as wide as the strip at most:
+// shrink-to-fit from the middle would stop at the half of the strip right of
+// `left`.
+.graph-gallery-reel {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  align-items: stretch;
+  transform: translateX(-50%);
+
+  // The seams between the neighbours and the credit.
+  // The neighbours light to the bar's own corners under the pointer.
+  > .graph-gallery-edge--previous {
+    border-radius: calc(#{$card-radius} - 1px) 0 0 calc(#{$card-radius} - 1px);
+    border-right: 1px solid color-mix(in srgb, currentcolor 18%, transparent);
+  }
+
+  > .graph-gallery-edge--next {
+    border-radius: 0 calc(#{$card-radius} - 1px) calc(#{$card-radius} - 1px) 0;
+    border-left: 1px solid color-mix(in srgb, currentcolor 18%, transparent);
+  }
+}
+
+// *** The neighbours ***********************************************************
+
+// A tile of the look either side, as tall as the credit beside it: the
+// step's chevron on its outer side and the look's picture beside it, the two
+// side by side on the crystal so the picture is seen whole (Ivan, 2026-11-19:
+// "the next arrows need to be outside the scene thumbnail inside the bar").
+// The name is its tooltip and its label. The strip's ghost pill is not theirs
+// (`App.scss`, `.live-output-controls button`): the crystal is the face.
+.graph-gallery-edge {
+  display: flex;
+  min-height: 42px;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 4px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  gap: 2px;
+
+  &:hover {
+    background: color-mix(in srgb, var(--crystal-ink) 12%, transparent);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  .graph-gallery-picture {
+    width: 52px;
+    align-self: stretch;
+    border-radius: $radius-xs;
+  }
+}
+
+// The previous look's chevron leads, on the outside.
+.graph-gallery-edge--previous {
+  flex-direction: row-reverse;
+}
+
+// The step: the chevron alone, in the crystal's ink.
+.graph-gallery-edge__step {
+  display: grid;
+  width: 18px;
+  flex: 0 0 auto;
+  align-self: stretch;
+  place-items: center;
+  color: var(--crystal-ink-muted);
+
+  .graph-gallery-edge:hover & {
+    color: var(--crystal-ink);
+  }
+
+  svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+  }
+}
+
+// *** A look's picture ********************************************************
+
+.graph-gallery-picture {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  flex: 0 0 auto;
+  background: color-mix(in srgb, var(--crystal-ink) 10%, transparent);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.graph-gallery-picture__glyph {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+// A standard look's glyph sits in its tile rather than filling it; it stands
+// only where no still can be had (`GalleryLookStill`).
+.graph-gallery-picture--look .graph-gallery-picture__glyph {
+  inset: 18%;
+  width: 64%;
+  height: 64%;
+}
+
+// A look's still (`GalleryLookStill`) is drawn for the picker's 16:9 plate
+// (`STILL_BOX`), and these tiles are narrower: it covers its tile as a
+// scene's picture covers the one beside it, in its own shape and centred,
+// so whatever shape the tile takes nothing is squeezed and no edge is bare.
+// The tile is the container whose sides the cover is reckoned from.
+.graph-gallery-picture--look {
+  container-type: size;
+
+  // Over a scene the crystal is frosted over its picture, bright in one
+  // place and dark in the next, and a still is the look as it draws on the
+  // window: there it stands on the window's own floor, as whole as the
+  // scene's picture beside it, never on whatever the glass lets through.
+  :root.is-scene-column & {
+    background: $surface-base;
+  }
+}
+
+.graph-gallery-still {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 100cqh * 16 / 9);
+  height: max(100cqh, 100cqw * 9 / 16);
+  translate: -50% -50%;
+}
+
+// *** The credit: this look's name, who made it, its switches ****************
+
+// In the middle of the reel, with the look's switches always beside it where
+// the plot is wide and under it where it is not (the container query below).
+// Nothing opens or grows: the switches first unfolded under the pointer, and
+// Ivan, in his window: "se expande y apesta".
+.graph-gallery-credit {
+  display: flex;
+  min-width: 0;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  font-size: $text-small;
+}
+
+.graph-gallery-credit__head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: $spacing-xs;
+}
+
+// The picker's trigger: the look's picture and its name, which open the list
+// of every look. A plain press target on the crystal, lit under the pointer,
+// and no ghost pill of the strip's either.
+.graph-gallery-credit__title {
+  display: flex;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+  align-items: center;
+  padding: 0 8px 0 0;
+  border: 0;
+  border-radius: $radius-xs;
+  background: none;
+  box-shadow: none;
+  color: var(--crystal-ink);
+  gap: 9px;
+  text-align: start;
+
+  &:hover:not(:disabled),
+  &[aria-expanded='true'] {
+    background: color-mix(in srgb, var(--crystal-ink) 12%, transparent);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  .graph-gallery-picture {
+    width: 32px;
+    height: 32px;
+    border-radius: $radius-xs;
+  }
+}
+
+// One width whatever the look is called, so the reel does not shift as the
+// looks change (Ivan, 2026-11-19: "the name should have like a nice fixed
+// width so it doesn't move with different scenes"). Every one of the walk's
+// forty names fit whole in Spanish, the longest "RTA de tercio de octava" at
+// 123px of the 168; a longer name, in another language or a member's, ends
+// in an ellipsis and is said whole on hover.
+.graph-gallery-credit__who {
+  display: flex;
+  width: 168px;
+  min-width: 0;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.2;
+}
+
+// The heart beside it holds the room of a four-figure count, so going from a
+// scene liked 9 times to one liked 1280 times moves nothing either: the heart,
+// its gap and four tabular figures inside the strip's button padding and
+// edge (`_graphThemePlot.scss`, `App.scss`).
+.live-output-controls .graph-gallery-credit .graph-like {
+  min-width: calc(11px + 5px + 4ch + 2 * 9px + 2px);
+  justify-content: flex-start;
+}
+
+.graph-gallery-credit__name {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  font-size: $text-body;
+  font-weight: $weight-semibold;
+  white-space: nowrap;
+}
+
+.graph-gallery-credit__name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.graph-gallery-credit__byline {
+  overflow: hidden;
+  color: var(--crystal-ink-muted);
+  font-size: $text-micro;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Where the look stands in the walk, as dots: the long one is this look.
+.graph-gallery-credit__place {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+
+  i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentcolor;
+    opacity: 0.35;
+  }
+
+  i.is-here {
+    width: 14px;
+    border-radius: 3px;
+    opacity: 1;
+  }
+
+  i.is-unlit {
+    opacity: 0.35;
+  }
+}
+
+// The switches' wrapper is no box: its row is the credit's own flex item.
+.graph-gallery-credit__tools {
+  display: contents;
+}
+
+.graph-gallery-credit__tools-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-inline: 6px 2px;
+  white-space: nowrap;
+
+  // A seam between the credit and its switches.
+  &::before {
+    width: 1px;
+    height: 16px;
+    margin-inline-end: 6px;
+    background: currentcolor;
+    content: '';
+    opacity: 0.2;
+  }
+}
+
+// Narrow: the switches stand under the credit, wrapped, rather than off its
+// end and out of the plot. The bar with every switch beside the credit
+// measured 694px on a FluidEQ scene, heart and neighbours included, in
+// Spanish. Where a longer language still runs past the strip between that and
+// 720, the credit wraps its switches under itself on its own (`flex-wrap`).
+@container graph-gallery (max-width: 720px) {
+  .graph-gallery-credit__tools-row {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 4px 0 0;
+    white-space: normal;
+
+    &::before {
+      display: none;
+    }
+  }
+}
+
+// Narrow and short, with a scene's trouble card up: the switches under the
+// credit would take the card's last room, so they step away while the card
+// is there, and the bar is the credit and its neighbours on one line. Its two
+// lines (76px) and the corner left the card nothing on the narrow window's
+// 150px plot, where one line leaves it 29px, a line's worth
+// (`_graphThemePlot.scss`). The grid stays in View; the rest of the switches
+// act on a scene this computer is not drawing.
+@container graph-gallery (max-width: 720px) and (max-height: 160px) {
+  .graph-wrapper:has(.chart-scene-trouble) .graph-gallery-credit__tools-row {
+    display: none;
+  }
+}
+
+// *** The corner: View and full screen ****************************************
+
+.graph-gallery-keys {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+}
+
+// *** Every control on a crystal **********************************************
+
+// Quiet: the crystal is their face, so they carry none of their own — no
+// field, no edge — only the crystal's ink, lit under the pointer, the accent
+// when switched on. Qualified by the strip, whose `button` rule, hover
+// included, outranks a lone class; and by the pieces, so a menu portalled
+// out of one keeps its own styling.
+.live-output-controls
+  :is(.graph-gallery-credit, .graph-gallery-keys)
+  :is(.graph-solo, .graph-look-step, .view-bar__icon) {
+  min-height: $graph-strip-button;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  color: var(--crystal-ink-muted);
+  text-shadow: none;
+
+  svg {
+    filter: none;
+  }
+
+  &:hover:not(:disabled, [aria-disabled='true']) {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--crystal-ink) 12%, transparent);
+    color: var(--crystal-ink);
+  }
+}
+
+// The two that switch something and the steps keep their small glyphs, in a
+// target the row's height.
+.live-output-controls .graph-gallery-credit .graph-look-step {
+  width: 28px;
+  height: $graph-strip-button;
+  border-radius: $radius-xs;
+}
+
+.live-output-controls
+  :is(.graph-gallery-credit, .graph-gallery-keys)
+  :is(
+    .graph-look-step--toggle[aria-pressed='true'],
+    .graph-solo.is-on,
+    .view-bar__icon.is-on,
+    .view-bar__icon.is-live
+  ) {
+  color: var(--crystal-accent);
+}
+
+.live-output-controls .graph-gallery-credit .graph-edit-hint-mark {
+  margin-inline: 5px 3px;
+  border-color: color-mix(in srgb, var(--crystal-ink) 35%, transparent);
+  color: var(--crystal-ink-muted);
+  text-shadow: none;
+}

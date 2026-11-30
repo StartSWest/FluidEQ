@@ -4,6 +4,8 @@ import path from 'path';
 import { createInterface } from 'readline';
 import { app } from 'electron';
 import log from 'electron-log';
+import { startHelper } from '../helperSpawn';
+import { parsePointerRecord, type TWallpaperPointer } from './pointerRelay';
 
 const EXECUTABLE = 'FluidEQ-Wallpaper.exe';
 
@@ -20,6 +22,19 @@ export const wallpaperHostPath = (): string | undefined => {
 
 export interface IWallpaperHost {
   setVisible(visible: boolean): void;
+  /**
+   * Whether the helper passes the mouse on over its monitor's bare desktop
+   * (`native/wallpaper/pointer.h`). It only does while the background is
+   * also shown and not covered; this is main's half of that.
+   */
+  setTouch(touch: boolean): void;
+  /**
+   * Which key the helper reads as the camera's at each report it passes on
+   * (`camera-key`, `native/wallpaper/pointer.h`): `ctrl`, `alt`, `shift`
+   * or `scan:0x..`, as `cameraKeyForHelper` names it. Sent only when it
+   * changes; Ctrl until told.
+   */
+  setCameraKey(name: string): void;
   stop(): void;
 }
 
@@ -47,18 +62,46 @@ export const startWallpaperHost = (
   executable: string,
   handle: Buffer,
   onEvent: (event: TWallpaperHostEvent) => void,
+  onPointer: (pointer: TWallpaperPointer) => void,
   ownerPid: number = process.pid,
 ): IWallpaperHost => {
   const hwnd =
     handle.length === 8
       ? handle.readBigUInt64LE().toString()
       : handle.readUInt32LE().toString();
-  const child = spawn(executable, [hwnd, String(ownerPid)], {
-    windowsHide: true,
-    stdio: ['pipe', 'pipe', 'pipe'],
-  });
+  const child = startHelper(
+    'Desktop visualizer host',
+    () =>
+      spawn(executable, [hwnd, String(ownerPid)], {
+        windowsHide: true,
+        stdio: ['pipe', 'pipe', 'pipe'],
+      }),
+    'the desktop background stays off',
+  );
+  if (!child) {
+    // Refused outright: the host the caller gets does nothing, and says it
+    // failed as a host that failed later does — after this call returns, so
+    // the caller is never called back from inside the start it is making
+    // (the 2.5.2 lighting crash was exactly that).
+    let quiet = false;
+    queueMicrotask(() => {
+      if (!quiet) {
+        onEvent('error');
+      }
+    });
+    return {
+      setVisible: () => undefined,
+      setTouch: () => undefined,
+      setCameraKey: () => undefined,
+      stop: () => {
+        quiet = true;
+      },
+    };
+  }
   let stopped = false;
   let failed = false;
+  let touching = false;
+  let cameraKey = 'ctrl';
   const fail = (detail: string) => {
     if (stopped || failed) {
       return;
@@ -70,6 +113,15 @@ export const startWallpaperHost = (
   const lines = createInterface({ input: child.stdout });
   lines.on('line', (line) => {
     if (stopped || failed) {
+      return;
+    }
+    // The mouse first: while it is passed on, nearly every line is one. Never
+    // logged — where the pointer went is nobody's record.
+    if (line.startsWith('pointer:')) {
+      const pointer = parsePointerRecord(line);
+      if (pointer) {
+        onPointer(pointer);
+      }
       return;
     }
     const report = REPORTS.find((known) => known === line);
@@ -91,6 +143,18 @@ export const startWallpaperHost = (
     setVisible: (visible) => {
       if (!stopped && !failed) {
         child.stdin.write(visible ? 'show\n' : 'hide\n');
+      }
+    },
+    setTouch: (touch) => {
+      if (!stopped && !failed && touch !== touching) {
+        touching = touch;
+        child.stdin.write(touch ? 'touch\n' : 'still\n');
+      }
+    },
+    setCameraKey: (name) => {
+      if (!stopped && !failed && name !== cameraKey) {
+        cameraKey = name;
+        child.stdin.write(`camera-key ${name}\n`);
       }
     },
     stop: () => {

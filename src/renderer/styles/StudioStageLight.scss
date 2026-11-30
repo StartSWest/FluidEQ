@@ -1,0 +1,84 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License version 3 or later.
+*/
+
+@use 'color' as *;
+@use 'theme' as *;
+
+// THE STUDIO'S STAGE ON A WHITE WINDOW, before a scene is on it: while one
+// loads, with no project chosen, and before the first project. The window's
+// well stood in for it as a grey wash with the accent blurred through its
+// middle, which on white read as a smudge (Ivan, 2026-11-18, with a
+// screenshot: "fix the studio bg while loading and when no projects"). A dark
+// slate was tried first and sent back the same minute ("needs to be white
+// too for the white theme"): on a white window the stage waits white, the
+// panel's own surface, with the accent no more than a faint pool at its foot
+// and the words, ring and mark in the window's own inks. The dark window keeps
+// its own well.
+
+:root[data-window-ink='dark'] {
+  .studio-stage__well--empty,
+  .studio-stage__well--start,
+  .studio-stage__loading {
+    background:
+      radial-gradient(
+        70% 45% at 50% 108%,
+        color-mix(in srgb, $secondary-default 7%, transparent),
+        transparent 72%
+      ),
+      $surface-panel;
+  }
+
+  .studio-stage__well--start {
+    // The dark window's receding stage lines, kept as the faintest ink.
+    background:
+      radial-gradient(
+        70% 45% at 50% 108%,
+        color-mix(in srgb, $secondary-default 8%, transparent),
+        transparent 72%
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 47px,
+        color-mix(in srgb, $text-primary 5%, transparent) 47px 48px
+      ),
+      $surface-panel;
+    background-size:
+      auto,
+      100% 42%,
+      auto;
+    background-position:
+      center,
+      center bottom,
+      center;
+    background-repeat: no-repeat;
+  }
+
+  .studio-stage__empty,
+  .studio-stage__loading-name,
+  .studio-stage__start-body {
+    color: $text-muted;
+  }
+
+  // The accent's light mix is for a dark ground; on white the accent itself
+  // carries the ring and the mark.
+  .studio-stage__loading-mark,
+  .studio-stage__start-mark {
+    color: $secondary-default;
+  }
+
+  .studio-stage__loading-mark::before {
+    border-color: color-mix(in srgb, $secondary-default 16%, transparent);
+    border-top-color: $secondary-default;
+  }
+
+  .studio-stage__start-mark {
+    border-color: color-mix(in srgb, $secondary-default 35%, transparent);
+    background: color-mix(in srgb, $secondary-default 6%, $surface-panel);
+    box-shadow: none;
+  }
+}

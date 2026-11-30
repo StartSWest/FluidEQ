@@ -94,6 +94,44 @@ SPDX-License-Identifier: GPL-3.0-or-later
  *        trailer off for one (`ENGINE_FOOTSTEPS_SINCE`). It reports the stage
  *        in its stages and its readings for the page, in a header 28 bytes
  *        longer.
+ *   1.26 runs the Game filter around it (Environment, Dialogue, Heavy) from
+ *        the same trailer at schema 2, which 1.25 refuses, so the app writes
+ *        schema 1 for it (`ENGINE_GAME_SINCE`); its readings take the header
+ *        to 840 bytes.
+ *   1.27 runs Dynamics (`compander.h`), the upward and downward compressor,
+ *        from a tagged trailer of its own (DYNA) that an older engine refuses
+ *        whole, so the app leaves it off for one (`ENGINE_DYNAMICS_SINCE`).
+ *   1.28 adds Dynamics input/output spectra and current applied gain readings.
+ *        Audio processing is identical to 1.27; only the display gains data.
+ *   1.29 supports source-analysis v2 with a separate maximum-three-second
+ *        foreground reference. Library and Live share the -70 LUFS gate,
+ *        +12 dB boost cap and peak-room policy; named songs keep their
+ *        reference through long quiet movements. Status advertises v2.
+ *   1.30 is the engine of FluidEQ 2.4. A song after a pause comes in at its
+ *        level: the Maximizer keeps its platform through silence (and, as
+ *        always, moves on quiet music), and a loud song after silence comes
+ *        in at the Normalizer's target, not over it. Each output keeps its
+ *        Auto normalize level when Windows reopens it. A rack switched away
+ *        from no longer carries its adaptive gain into the sound that
+ *        follows. Game cues stay additive with the mix held steady while
+ *        footsteps lift. Nothing on the wire changed; the app gates nothing
+ *        on 1.30.
+ *   1.31 runs on microphones too: the rack reads a VOIC trailer, the Voice
+ *        stage (`voice.h`: low cut, proximity, pop guard ahead of the
+ *        restoration, the gate behind it), and a low-lag chain keeps the
+ *        voice cleaner one device block ahead instead of four hops (about
+ *        20 ms instead of 50). An engine before 1.31 refuses a line with the
+ *        trailer, so the app takes it off for one (ENGINE_VOICE_SINCE).
+ *   1.32 reports a mic's voice as it arrives and as the cleaner hears it,
+ *        and its gate's own level and gain, for the Mic tab's Low cut, Noise
+ *        cancelling and Gate pictures. Audio is identical to 1.31; an older
+ *        engine's frames read without them (ENGINE_VOICE_METERS_SINCE).
+ *   1.33 runs Voice level on a mic (`voice_level.h`): the voice brought to a
+ *        steady level while it speaks, from the Voice trailer's schema 2,
+ *        which an older engine refuses (ENGINE_VOICE_LEVEL_SINCE), and its
+ *        gain and level in the analysis frame (header 904); and a mic's
+ *        Reverb (`reverb.h`), a REVB trailer an older engine refuses
+ *        (ENGINE_REVERB_SINCE).
  * ENGINE_STATUS_SINCE stays at 1.1: older status-capable engines still report
  * their health even when the new display connection is unavailable.
  */
@@ -105,8 +143,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #endif
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 1, 25, 0, 0
-PRODUCTVERSION 1, 25, 0, 0
+FILEVERSION 1, 33, 0, 0
+PRODUCTVERSION 1, 33, 0, 0
 FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
 FILEFLAGS 0
 FILEOS VOS_NT_WINDOWS32

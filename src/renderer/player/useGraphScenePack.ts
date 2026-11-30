@@ -13,6 +13,7 @@ import type { ISceneTuning } from '../graph/sceneTuner';
 import { useSceneLook } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
 import { loadMemberScene } from '../utils/memberScenes';
+import { reportSceneColourControls } from '../utils/sceneAppColours';
 import { useListenerParams } from '../utils/sceneParamStore';
 import { useListenerResponse } from '../utils/sceneResponseStore';
 import { useWatchedSceneWave } from '../utils/sceneWaveStore';
@@ -27,6 +28,8 @@ export interface IGraphScenePack {
   identity: string;
   /** The graph's look id for it: what the desktop background is asked for. */
   lookId: string;
+  /** Which version of the look the listing names (`sceneBuilds.ts`). */
+  revision: string | undefined;
   pack: IScenePack;
   madeBy: TSceneMaker;
   label: string;
@@ -93,6 +96,11 @@ const useGraphScenePack = (drawsHere = true): TGraphScene => {
       .then((pack) => {
         if (isCurrent) {
           setLoaded({ key: loadKey, pack });
+          // The colours it chose, for the window's own, wherever it plays
+          // without the graph having drawn it.
+          if (pack) {
+            reportSceneColourControls(lookId, pack);
+          }
         }
         return undefined;
       })
@@ -140,6 +148,7 @@ const useGraphScenePack = (drawsHere = true): TGraphScene => {
     state: 'ready',
     identity: loadKey,
     lookId,
+    revision: scene.revision,
     pack: loaded.pack,
     madeBy: sceneMakerOf({
       member: isMember(scene),

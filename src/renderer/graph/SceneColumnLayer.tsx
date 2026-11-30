@@ -8,6 +8,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
 import { useCallback, useLayoutEffect, useState } from 'react';
 import { publishSceneColumnHost } from '../utils/sceneCover';
+import useSceneColumnReach from './useSceneColumnReach';
 
 /**
  * The layer behind an EQ page's head and its graph that a Plus visualizer is
@@ -19,7 +20,11 @@ import { publishSceneColumnHost } from '../utils/sceneCover';
  * As tall as the head and the graph together, measured, because the two are
  * separate items of the column and the page and the divider under them are
  * sized by the split: a layer reaching past the graph's foot would stand over
- * the page, which is painted before it.
+ * the page, which is painted before it. The measure is handed to the
+ * stylesheet as `--scene-column-height` rather than set as the height: on the
+ * EQ page the tab row stands on the graph's surface as its foot, and the
+ * stylesheet runs the picture on under it (`App.scss`, THE ROW STANDS ON THE
+ * GRAPH), from the moment the row is there, which nothing here is told.
  */
 export default function SceneColumnLayer() {
   const [layer, setLayer] = useState<HTMLDivElement | null>(null);
@@ -44,7 +49,26 @@ export default function SceneColumnLayer() {
           ? graph.getBoundingClientRect().bottom -
             (graph.offsetHeight - graph.clientHeight - graph.clientTop)
           : top;
-      layer.style.height = `${Math.max(0, bottom - top)}px`;
+      // And to the bands' card's inside foot, for the picture to carry on
+      // under it while the View menu lets some of it through the card
+      // (`scenePanels.ts`; the stylesheet picks which, `App.scss`). Only the
+      // EQ page has that card under its graph.
+      const card = column.querySelector(
+        ':scope > .middle-content > .workspace-tab-panel--eq',
+      );
+      const cardFoot =
+        card instanceof HTMLElement
+          ? card.getBoundingClientRect().bottom -
+            (card.offsetHeight - card.clientHeight - card.clientTop)
+          : bottom;
+      layer.style.setProperty(
+        '--scene-column-height',
+        `${Math.max(0, bottom - top)}px`,
+      );
+      layer.style.setProperty(
+        '--scene-column-full',
+        `${Math.max(0, cardFoot - top)}px`,
+      );
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -67,11 +91,16 @@ export default function SceneColumnLayer() {
     };
   }, [layer]);
 
+  // How far under the bands' card it runs, and whether that strip is coming
+  // or going (`useSceneColumnReach.ts`); absent, it stops at the row's foot.
+  const reach = useSceneColumnReach(layer);
+
   return (
     <div
       ref={attach}
       className="scene-column-layer"
       data-scene-layer="column"
+      data-reach={reach === 'off' ? undefined : reach}
       aria-hidden="true"
     />
   );

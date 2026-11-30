@@ -51,7 +51,15 @@ jest.mock('renderer/ExtraOutputs', () => () => (
   <div data-testid="second-output" />
 ));
 jest.mock('renderer/PresetsBar', () => () => <div data-testid="presets-bar" />);
-jest.mock('renderer/components/SongSoundSwitch', () => () => null);
+// Auto EQ's song sounds, which a card in the side panel reads from main.
+jest.mock('renderer/audio/songSoundIndex', () => ({
+  useSongSoundIndex: () => ({
+    songs: new Map(),
+    albums: new Map(),
+    eqs: [],
+    eqById: new Map(),
+  }),
+}));
 jest.mock('renderer/utils/equalizerApi', () => ({
   createPreset: jest.fn(),
   deletePreset: jest.fn(),
@@ -67,6 +75,7 @@ const pages = (isBehindAmp: boolean, activeTab: 'eq' | 'dsp' = 'eq') => (
     isBehindAmp={isBehindAmp}
     isEqReachingSound
     isGraphFirst
+    isRuleArriving={false}
     eqGroupPills={null}
     onEqPillApproach={jest.fn()}
     onOpenEngineDialog={jest.fn()}

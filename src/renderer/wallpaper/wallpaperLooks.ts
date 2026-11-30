@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { FLUIDEQ_CREATOR_ID } from '../../common/plusGallery';
+import type { IWallpaperPeerScene } from '../../common/wallpaper';
 import { sceneMakerOf, type TSceneMaker } from '../../common/sceneMaker';
 import { resolveSceneName } from '../../common/scenePacks';
 import type { ILookThumbnailRef } from '../graph/lookThumbnails';
@@ -26,8 +27,15 @@ export interface IWallpaperLook {
   madeBy?: TSceneMaker;
 }
 
-/** Name and colours of whatever visualizer a monitor shows, by look id. */
-const useWallpaperLooks = (): ((lookId: string) => IWallpaperLook) => {
+/**
+ * Name and colours of whatever visualizer a monitor shows, by look id. A
+ * monitor another app plays carries that app's name for its scene, shown
+ * where ours does not know the look: never which app plays it.
+ */
+const useWallpaperLooks = (): ((
+  lookId: string,
+  peer?: IWallpaperPeerScene,
+) => IWallpaperLook) => {
   const official = useUsableScenes();
   const members = useUsableMemberScenes();
   const { t, locale } = useTranslation();
@@ -77,7 +85,9 @@ const useWallpaperLooks = (): ((lookId: string) => IWallpaperLook) => {
       name: t('wallpaper.visualizer.unknown'),
       swatch: [],
     };
-    return (lookId: string) => looks.get(lookId) ?? unknown;
+    return (lookId: string, peer?: IWallpaperPeerScene) =>
+      looks.get(lookId) ??
+      (peer?.name ? { name: peer.name, swatch: [] } : unknown);
   }, [official, members, locale, t]);
 };
 

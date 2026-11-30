@@ -29,6 +29,17 @@ const app: Partial<Dictionary> = {
   'recovery.quit': '退出',
   'recovery.copy': '复制详情',
   'recovery.history': '先前的故障',
+  'startFailure.title': 'FluidEQ 无法启动',
+  'startFailure.lead':
+    '它在启动时连续关闭了几次，所以停止了重试。发送报告有助于修复：报告包含自你上次报告以来的日志，并已去除个人信息。',
+  'startFailure.cause': '出了什么问题',
+  'startFailure.unknown': '没有记录到错误。',
+  'startFailure.send': '发送报告',
+  'startFailure.sent': '报告已复制到剪贴板，发送页面已打开。谢谢。',
+  'startFailure.sendFailed': '无法生成报告。请打开日志文件夹并附上日志。',
+  'startFailure.logs': '打开日志文件夹',
+  'startFailure.retry': '重试',
+  'startFailure.quit': '退出',
   'app.tagline': '你的声音，每台设备，自动生效。',
   'app.knob.type': '点击输入数值',
   'app.actions': 'FluidEQ 操作',
@@ -39,6 +50,25 @@ const app: Partial<Dictionary> = {
   'app.menu.importEq': '导入均衡设置…',
   'app.menu.importConvolution': '导入脉冲响应…',
   'app.menu.restartAudio': '重启 Windows 音频',
+  'app.menu.engineKey': '开关快捷键…',
+  'engineKey.title': '开关快捷键',
+  'engineKey.body':
+    '按下用来关闭并重新打开 FluidEQ 引擎的按键，在任何程序中都能用，包括游戏。',
+  'engineKey.field': '按键',
+  'engineKey.waiting': '请按下按键',
+  'engineKey.none': '不设按键',
+  'engineKey.use': '使用 {key}',
+  'engineKey.useKey': '使用此按键',
+  'engineKey.problem.invalid':
+    '请使用字母、数字或 F1 到 F24，并配合 Ctrl、Alt 或 Shift。',
+  'engineKey.problem.modifier': '请加上 Ctrl 或 Alt，以免按键妨碍其他程序。',
+  'engineKey.problem.altgr':
+    '在许多键盘上，Ctrl + Alt 加字母会输入 € 等字符。请改用 Ctrl + Shift。',
+  'engineKey.problem.taken': '{key} 已被其他程序占用。请换一个。',
+  'engineKey.toast.off': 'FluidEQ 已关闭',
+  'engineKey.toast.offDetail': '不做任何处理',
+  'engineKey.toast.on': 'FluidEQ 已打开',
+  'engineKey.toast.onDetail': '你的声音，和离开时一样',
   'engine.apo.reconfigure': '重新配置 Equalizer APO',
   'engine.apo.settings': 'Equalizer APO 设置',
   'app.menu.support': '支持本项目',
@@ -49,7 +79,7 @@ const app: Partial<Dictionary> = {
   'app.menu.resetSettings': '重置所有设置…',
   'settingsReset.title': '重置所有设置？',
   'settingsReset.body':
-    '图表和可视化效果、窗口颜色、播放器、媒体库、各页面上次停留的位置、动画、随 Windows 启动、桌面背景和动态灯效都会恢复为 FluidEQ 全新安装时的状态。',
+    '图表和场景、窗口颜色、播放器、媒体库、各页面上次停留的位置、动画、随 Windows 启动、桌面背景和动态灯效都会恢复为 FluidEQ 全新安装时的状态。',
   'settingsReset.kept':
     '你的 EQ、预设、曲线和 DSP 保持不变，你的输出设备、音频引擎、语言和你保存的所有内容也都保留。',
   'settingsReset.action': '重置设置',
@@ -70,7 +100,7 @@ const app: Partial<Dictionary> = {
     '{place}：{name}，每帧 {ms} ms，{fps} fps，以 {drawn} 绘制、按 {shown} 显示',
   'app.processes.sceneRate':
     '{place}：{name}，{fps} fps，以 {drawn} 绘制、按 {shown} 显示',
-  'app.processes.place.graph': '图表可视化效果',
+  'app.processes.place.graph': '图表场景',
   'app.processes.place.studio': '工作室舞台',
   'app.processes.name.window': '界面',
   'app.processes.what.window':
@@ -84,21 +114,21 @@ const app: Partial<Dictionary> = {
   'app.processes.name.graphics': '图形',
   'app.processes.what.graphics':
     '在显卡上绘制屏幕上的一切：频谱、曲线、每一个动画，以及场景。只要有东西在动它就忙碌；这里不运行任何模型。',
-  'app.processes.name.desktop': '桌面可视化效果',
+  'app.processes.name.desktop': '桌面场景',
   'app.processes.what.desktop':
     '作为某个显示器桌面背景绘制的场景，与此窗口分开运行：每个显示它的显示器各一个。当窗口盖住该显示器或电脑锁定时会暂停。',
-  'app.processes.name.desktopScenes': '桌面可视化效果',
+  'app.processes.name.desktopScenes': '桌面背景',
   'app.processes.what.desktopScenes':
     '在你的显示器桌面背景上绘制场景，所有显示器都在一个独立于此窗口的程序中，并为此收听这台电脑正在播放的声音，关闭窗口后它们也会继续动。被窗口遮住的显示器会暂停，屏幕关闭时不绘制任何内容。',
-  'app.processes.name.desktopHost': '桌面可视化效果助手',
+  'app.processes.name.desktopHost': '桌面场景助手',
   'app.processes.what.desktopHost':
-    '把该显示器的桌面可视化效果放在图标后面，并在窗口盖住屏幕时通知它。每个显示它的显示器各一个。',
+    '把该显示器的桌面场景放在图标后面，并在窗口盖住屏幕时通知它。每个显示它的显示器各一个。',
   'app.processes.name.listening': '实时监听',
   'app.processes.what.listening':
-    '在均衡器之后监听这台电脑播放的声音，供图表、电平表和可视化效果使用。只在其中之一显示在屏幕上时运行。',
+    '在均衡器之后监听这台电脑播放的声音，供图表、电平表和场景使用。只在其中之一显示在屏幕上时运行。',
   'app.processes.name.shareCapture': '音频采集',
   'app.processes.what.shareCapture':
-    '在均衡器之前采集这台电脑播放的声音，供“共享音频”标签页、第二路输出和智能均衡使用。只在其中之一使用时运行。',
+    '在均衡器之前采集这台电脑播放的声音，供“共享音频”标签页、第二路输出和智能校正使用。只在其中之一使用时运行。',
   'app.processes.name.sharePlayback': '共享音频播放',
   'app.processes.what.sharePlayback':
     '播放另一个 FluidEQ 共享给这台电脑的声音，并启动音频采集，确保这台电脑发出的声音中绝不会带回那个声音。只在其中之一使用时运行。',
@@ -253,20 +283,26 @@ const app: Partial<Dictionary> = {
   'tabs.aria': '声音工作区',
   'tabs.eq': '均衡器',
   'tabs.eqMain': '频段',
-  'tabs.presets': 'EQ 预设',
+  'tabs.presets': '耳机校正',
   'tabs.convolution': '卷积',
-  'tabs.games': '游戏预设',
   'tabs.config': 'Config',
   'tabs.media': '在线媒体',
   'tabs.mediaShort': '媒体',
   'tabs.karaoke': '卡拉OK',
-  'tabs.plus': '可视化',
+  'tabs.plus': '场景',
   'tabs.scrollBack': '向前滚动标签',
   'tabs.scrollForward': '向后滚动标签',
   'notice.apoReconfigured':
     'Equalizer APO 已安装或重新配置。如果没有声音，请重启 Windows 音频服务，而不是重启电脑。',
   'notice.restartNow': '立即重启音频',
   'notice.importComplete': '导入完成',
+  'notice.profileRecovered.title': '一个输出丢失了它的配置文件',
+  'notice.profileRecovered.titleMany': '部分输出丢失了配置文件',
+  'notice.profileRecovered.copied':
+    '“{missing}”不见了，已从另一个输出复制回来。',
+  'notice.profileRecovered.own': '“{missing}”不见了，现在改用“{now}”。',
+  'notice.profileRecovered.new':
+    '“{missing}”不见了，现在从新的空配置文件“{now}”开始。',
   'notice.apoReconfiguredTitle': 'Equalizer APO 已更改',
   'notice.captureFailed': '实时输出无法启动',
   'notice.captureFailedBody':
@@ -389,18 +425,13 @@ const app: Partial<Dictionary> = {
   'startup.failed': 'Windows 不允许更改',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
-  'settings.group.picture': '画面',
-  'settings.group.visualizer': '可视化',
+  'settings.group.picture': '图表',
+  'settings.group.visualizer': '场景',
   'settings.group.drawing': '如何绘制',
   'settings.group.thisView': '此视图',
   'settings.group.studioOnly': '仅在工作室中',
 
   // Game profiles: the page, its list and what it says.
-  'games.add': '添加游戏',
-  'games.addHint': '从你的启动器中选择游戏，或选择当前已打开的程序。',
-  'games.choose': '选择程序…',
-  'games.group.installed': '已安装',
-  'games.group.running': '当前打开',
   'games.source.steam': 'Steam',
   'games.source.epic': 'Epic Games',
   'games.source.ea': 'EA',
@@ -410,25 +441,8 @@ const app: Partial<Dictionary> = {
   'games.source.xbox': 'Xbox',
   'games.source.running': '当前打开',
   'games.source.file': '你选择的',
-  'games.front.playing': '{name} 在最前面，它的音效已开启。',
-  'games.front.sounding': '{name} 正在运行，它的音效已开启。',
-  'games.front.off': '游戏预设已关闭。游戏中保持你自己的音效。',
-  'games.switch.hint':
-    '关闭：任何游戏都不会改变你的音效，FluidEQ 也不再关注哪个程序在前台。你的列表保持不变。',
-  'games.toast.loaded': '已加载 {preset}',
   'games.toast.forGame': '用于 {game}',
-  'games.toast.restored': '已切回 {preset}',
-  'games.toast.restoredNone': '已重新关闭音效',
   'games.toast.afterGame': '{game} 之后',
-  'games.empty.title': '还没有游戏',
-  'games.empty.more':
-    '添加一个游戏并给它一种音效，游戏到最前面时 FluidEQ 就会切换过去，关闭游戏时换回来。',
-  'games.preset.none': '保持不变',
-  'games.preset.noneHint': '这个游戏在最前面时什么都不变。',
-  'games.row.inFront': '最前面',
-  'games.row.sounding': '音效已开启',
-  'games.row.sound': '{name} 的音效',
-  'games.row.remove': '移除 {name}',
   'error.apoMissing': '未安装 Equalizer APO。',
   'error.apoMissing.action': '请先安装 Equalizer APO，然后重试。',
   'error.configMissing': '找不到 Equalizer APO 的配置文件。',

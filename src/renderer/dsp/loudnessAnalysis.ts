@@ -4,7 +4,6 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { ABSOLUTE_GATE_LUFS, SILENCE_DB } from '../../common/dsp/loudnessGates';
 import { IBiquadCoefficients, IBiquadState, createBiquadState } from './biquad';
 import { oversampleFactorForSampleRate } from './oversample';
 import { createTruePeakState, truePeakOfSample } from './truePeak';
@@ -26,6 +25,8 @@ import { createTruePeakState, truePeakOfSample } from './truePeak';
  * all the state lives here.
  */
 
+export const SILENCE_DB = -120;
+export const ABSOLUTE_GATE_LUFS = -70;
 const RELATIVE_GATE_LU = -10;
 /**
  * BS.1770's calibration offset. A constant of the standard, not a tuning value.
@@ -42,15 +43,16 @@ const FLUSH_SAMPLES = 12;
 export interface ILoudnessMeasurement {
   integratedLufs: number;
   truePeakDbtp: number;
+  maxShortTermLufs: number;
 }
 
 export const dbFromMagnitude = (magnitude: number): number =>
   magnitude > 0 ? 20 * Math.log10(magnitude) : SILENCE_DB;
 
-const loudnessFromEnergy = (energy: number): number =>
+export const loudnessFromEnergy = (energy: number): number =>
   energy > 0 ? LOUDNESS_OFFSET + 10 * Math.log10(energy) : SILENCE_DB;
 
-const processOne = (
+export const processOne = (
   state: IBiquadState,
   sample: number,
   { b0, b1, b2, a1, a2 }: IBiquadCoefficients,
@@ -97,7 +99,7 @@ const SHELF_BANDWIDTH_EXPONENT = 0.499666774155;
 const HIGHPASS_HZ = 38.13547087602444;
 const HIGHPASS_QUALITY = 0.5003270373238773;
 
-const kWeighting = (sampleRate: number) => {
+export const kWeighting = (sampleRate: number) => {
   const shelfK = Math.tan((Math.PI * SHELF_HZ) / sampleRate);
   const shelfHigh = 10 ** (SHELF_GAIN_DB / 20);
   const shelfBand = shelfHigh ** SHELF_BANDWIDTH_EXPONENT;
@@ -189,6 +191,11 @@ export const createLoudnessAnalyzer = (
   const hopFrames = Math.max(1, Math.round(sampleRate * 0.1));
   // A rolling sum over one block, so the cost is per sample and not per block.
   const energyWindow = new Float64Array(blockFrames);
+  // Match Live's 30 complete 100 ms sub-blocks; the grid never depends on
+  // decoding chunks. Short clips use their integrated reading instead.
+  const shortWindow = new Float64Array(30 * hopFrames);
+  let shortSum = 0;
+  let maxShortEnergy = 0;
   const blockEnergies: number[] = [];
   let energySum = 0;
   let truePeakMagnitude = 0;
@@ -216,7 +223,16 @@ export const createLoudnessAnalyzer = (
         const windowAt = position % blockFrames;
         energySum += combinedEnergy - energyWindow[windowAt];
         energyWindow[windowAt] = combinedEnergy;
+        const shortAt = position % shortWindow.length;
+        shortSum += combinedEnergy - shortWindow[shortAt];
+        shortWindow[shortAt] = combinedEnergy;
         position += 1;
+        if (position >= shortWindow.length && position % hopFrames === 0) {
+          maxShortEnergy = Math.max(
+            maxShortEnergy,
+            shortSum / shortWindow.length,
+          );
+        }
         if (
           position >= blockFrames &&
           (position - blockFrames) % hopFrames === 0
@@ -239,6 +255,12 @@ export const createLoudnessAnalyzer = (
       return {
         truePeakDbtp: Math.max(SILENCE_DB, dbFromMagnitude(truePeakMagnitude)),
         integratedLufs: Math.max(SILENCE_DB, integratedLoudness(blockEnergies)),
+        maxShortTermLufs: Math.max(
+          SILENCE_DB,
+          position < shortWindow.length
+            ? integratedLoudness(blockEnergies)
+            : loudnessFromEnergy(maxShortEnergy),
+        ),
       };
     },
   };

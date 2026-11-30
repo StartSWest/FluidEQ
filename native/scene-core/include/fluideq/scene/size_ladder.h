@@ -12,11 +12,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 /*
  * How large a scene is drawn, decided from what its frames cost the GPU: the
- * window's two size ladders (`src/renderer/graph/sceneHealth.ts` and
- * `sceneWarmup.ts`) in C++, for the scenes drawn without a page. Held to
- * what the TypeScript answers frame by frame (`scene_sizing_parity_test.cpp`,
- * `sceneSizingFixture.ts`), so a background on the desktop gets the same size
- * from the C++ host as it did from its page. Nothing here has a timer: every
+ * window's two size ladders as they were on 2026-11-02 (`sceneHealth.ts` and
+ * `sceneWarmup.ts`) in C++, for the scenes drawn without a page, held to what
+ * the TypeScript answered then frame by frame (`scene_sizing_parity_test.cpp`).
+ * The page has given size away by one quality ladder since 2026-11-28
+ * (`sceneLadder.ts`); until this follows it, the host draws only Full, whose
+ * size is pinned (`drawnByHostAt` in `desktopScene.ts`). Nothing here has a timer: every
  * wait is counted in frames, from the interval frames are arriving at.
  */
 

@@ -104,7 +104,7 @@ const dsp = {
   'dsp.denoise.voiceLibraryOnly':
     'न्यूरल वॉइस केवल लाइब्रेरी प्लेबैक के लिए उपलब्ध है। हिस, हम और क्लिक में कमी बाहरी ऑडियो के साथ काम करती है।',
   'dsp.normalizer.liveDescription':
-    'बाहरी ऑडियो के बजते समय उसे मापता है, दोनों चैनलों को साथ समायोजित करता है और एक्साइटर व EQ से पहले पीक की सुरक्षा करता है।',
+    'बाहरी ऑडियो के बजते समय उसे मापता है और एक्साइटर व EQ से पहले दोनों चैनलों के लिए एक ही वॉल्यूम तय करता है, संगीत को दबाए बिना: ट्रू पीक गाने को बस उतना धीमा करता है कि उसकी सबसे ऊँची पीक, पीक सीमा तक पहुँचे।',
   'dsp.normalizer.liveAnalysis': 'लाइव स्रोत विश्लेषण',
   'dsp.normalizer.inputLoudness': 'इनपुट लाउडनेस (3 सेकंड)',
   'dsp.normalizer.outputLoudness': 'आउटपुट लाउडनेस (3 सेकंड)',
@@ -132,6 +132,7 @@ const dsp = {
   'dsp.engineDown':
     'नेटिव ऑडियो इंजन शुरू नहीं हो सका, इसलिए हर DSP चरण बंद है। नीचे कुछ भी आपके संगीत को प्रोसेस नहीं कर रहा और नियंत्रण निष्क्रिय हैं; प्लेबैक पर कोई असर नहीं पड़ता। FluidEQ को फिर से शुरू करने पर आमतौर पर यह ठीक हो जाता है।',
   'dsp.presets': 'प्रीसेट',
+  'dsp.wholeChain': 'पूरी चेन',
   'dsp.preset.lossyRepair': 'संपीड़ित को सुधारें',
   'dsp.preset.loud': 'तेज़',
   'dsp.preset.broadcast': 'ब्रॉडकास्ट',
@@ -140,8 +141,17 @@ const dsp = {
 
   'dsp.normalizer.title': 'नॉर्मलाइज़र',
   'dsp.normalizer.description':
-    'पूरे स्रोत को एक बार मापकर एक्साइटर और EQ से पहले एक स्थिर, स्टीरियो-लिंक्ड गेन लगाता है। कोई पंपिंग या चलता RMS फ़ॉलोअर नहीं।',
+    'पीक और गेन की सीमाओं के भीतर, इफ़ेक्ट से पहले सबसे तेज़ तीन सेकंड के अंशों का स्तर मिलाता है। शांत अंश अपना सापेक्ष स्तर बनाए रखते हैं। लाइब्रेरी फ़ाइल मापती है; लाइव चलते समय सीखता है।',
   'dsp.normalizer.mode': 'नॉर्मलाइज़ेशन मोड',
+  'dsp.rail.levelGroup': 'स्रोत का स्तर',
+  'dsp.rail.filtersGroup': 'फ़िल्टर',
+  'dsp.rail.outputGroup': 'आउटपुट स्तर',
+  'dsp.rail.turnOff': '{name} बंद करें',
+  'dsp.rail.turnOn': '{name} चालू करें',
+  'dsp.normalizer.independent':
+    'प्रीसेट से अलग: कोई प्रीसेट चुनने से यह कभी नहीं बदलता, और इसे बदलने पर आपका प्रीसेट बना रहता है।',
+  'dsp.master.independent':
+    'प्रीसेट से अलग: कोई प्रीसेट चुनने से यह कभी नहीं बदलता, और इसे बदलने पर आपका प्रीसेट बना रहता है।',
   'dsp.normalizer.off': 'बंद',
   'dsp.normalizer.truePeak': 'ट्रू पीक',
   'dsp.normalizer.loudness': 'लाउडनेस',
@@ -153,6 +163,7 @@ const dsp = {
     'इस स्रोत का विश्लेषण नहीं हो सका। यह अपने मूल स्तर पर चलेगा।',
   'dsp.normalizer.waiting': 'मापने के लिए लाइब्रेरी से कोई ट्रैक चलाएँ।',
   'dsp.normalizer.measuredPeak': 'मापा गया पीक',
+  'dsp.normalizer.foregroundLoudness': 'तेज़ अंशों की लाउडनेस',
   'dsp.normalizer.measuredLoudness': 'इंटीग्रेटेड लाउडनेस',
   'dsp.normalizer.appliedGain': 'लागू गेन',
   'dsp.normalizer.limitedByCeiling':
@@ -280,6 +291,7 @@ const dsp = {
   'dsp.eqPreset.vShape': 'V आकार',
   'dsp.eqPreset.rock': 'रॉक',
   'dsp.eqPreset.pop': 'पॉप',
+  'dsp.eqPreset.dancePop': 'Dance-pop',
   'dsp.eqPreset.ballad': 'बैलेड',
   'dsp.eqPreset.jazz': 'जैज़',
   'dsp.eqPreset.classical': 'शास्त्रीय',
@@ -549,7 +561,7 @@ const dsp = {
   'dsp.dimension.decorrelation': 'फैलाव',
   'dsp.maximizer.title': 'मैक्सिमाइज़र',
   'dsp.maximizer.description':
-    'शिखरों को सीमा से ऊपर जाने दिए बिना कुल स्तर बढ़ाता है।',
+    'स्थिर गेन से स्तर बढ़ाता या घटाता है और पीक को सीमित करता है।',
   'dsp.maximizer.drive': 'ड्राइव',
   'dsp.maximizer.reduction': 'कटौती',
   'dsp.maximizer.ceiling': 'सीमा',
@@ -557,7 +569,7 @@ const dsp = {
   'dsp.maximizer.release': 'रिलीज़',
   'dsp.maximizer.group.loudness': 'लाउडनेस',
   'dsp.maximizer.group.loudnessHint':
-    'ऐसी सीमा की ओर गेन जो कभी नहीं हिलती। शिखरों के नीचे सब कुछ ऊपर आ जाता है।',
+    'पीक सीमा से पहले स्थिर गेन। नकारात्मक ड्राइव अधिक गुंजाइश छोड़ती है।',
   'dsp.maximizer.group.timing': 'टाइमिंग',
   'dsp.maximizer.group.timingHint':
     'लिमिटर शिखर को कितना पहले देखता है, और छोड़ने में कितना समय लेता है।',
@@ -827,6 +839,7 @@ const dsp = {
   'dsp.scope.rawSender':
     'ऑडियो बिना प्रोसेसिंग भेजा जा रहा है। इफ़ेक्ट प्राप्त करने वाले पीसी पर लागू होते हैं।',
   'tabs.dsp': 'DSP',
+  'dsp.eqPresetGroup.mic': 'माइक्रोफ़ोन',
 };
 
 export default dsp;

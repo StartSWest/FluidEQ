@@ -166,7 +166,11 @@ const measureHead = (column: HTMLElement) => {
  */
 const measureSeam = (column: HTMLElement) => {
   const gap = parseFloat(getComputedStyle(column).rowGap) || 0;
-  const divider = column.querySelector(':scope > .pane-resizer');
+  // The EQ page with its graph above divides with the Library's splitter
+  // (`GraphPaneSplitter`), every other page with `PaneResizer`.
+  const divider = column.querySelector(
+    ':scope > :is(.pane-resizer, .graph-pane-splitter)',
+  );
   if (!(divider instanceof HTMLElement)) {
     return gap * 2;
   }
@@ -371,16 +375,52 @@ export const belowGraphPaneKey = (tab: string) => `${tab}${BELOW_GRAPH_SUFFIX}`;
 const BELOW_GRAPH_DEFAULT_HEIGHT = 344;
 
 /**
- * And never less than this share of the page, on a window with room to spare:
- * the bands a little over half, the graph the rest (Ivan, 2026-10-25, with a
- * screenshot of the split he wanted: "more on the EQ band sliders than in the
- * graph", measured off it at 0.56 of this base — about three fifths of what the
- * graph and the bands share). It was 0.4 from 2026-09-29 ("like 40% of the
- * height"), and the graph stood over sliders drawn short. The need still wins
- * where it is the larger — a 1440x852 laptop, where a share alone would put
- * the tracks under their floor and scroll the page.
+ * On a window with room to spare the graph and the page divide it in the
+ * golden ratio, the graph the larger part (Ivan, 2026-11-16: "lets try the
+ * 1.66 aspect for eq vs graph, graph bigger, to golden ratio"): the page
+ * keeps 1 / (1 + φ), 38.2% of the room the two panes share. Of the room, not
+ * of `base`, so the proportion on screen is the ratio whether or not the
+ * transport's strip is there. It was 0.48 of `base` earlier the same day,
+ * 0.56 from 2026-10-25 and 0.4 before that.
+ *
+ * The bands' need wins where it is the larger — a laptop, where 38% would put
+ * the tracks under their floor and scroll the page ("make sure that the EQ is
+ * always nice visible on small laptops"); the graph then takes what is left,
+ * never under `PANE_MIN_HEIGHT`. A divider somebody has moved keeps where they
+ * put it.
+ *
+ * And the pane opens tall enough for a ceiling-length track where the room
+ * allows (Ivan, 2026-11-17: "the EQ needs to grow a bit more while keeping a
+ * reasonable height"), so the bands are the same height with the graph on as
+ * with it off, where they always reach the ceiling: on his 2560x1392 window
+ * 38.2% gave a 283px track and the ceiling is 340. That outweighs the golden
+ * ratio there (the graph stands about 1.35 times the page instead), but never
+ * past half the room, so the graph is never the smaller pane by default.
  */
-const BELOW_GRAPH_DEFAULT_SHARE = 0.56;
+const GOLDEN_RATIO = (1 + Math.sqrt(5)) / 2;
+const BELOW_GRAPH_ROOM_SHARE = 1 / (1 + GOLDEN_RATIO);
+/**
+ * `$band-track-ceiling` in `_mainContentTokens.scss`, in pixels: change the
+ * two together. The bands' need is measured for an 80px track
+ * (`bandsPaneNeed.ts`), so the pane for a ceiling-length one is that need
+ * plus the difference.
+ */
+const BAND_TRACK_CEILING = 340;
+const NEED_TRACK = 80;
+const BELOW_GRAPH_MOST_SHARE = 0.5;
+
+const belowGraphDefaultHeight = () => {
+  const need = getBandsPaneNeed() ?? BELOW_GRAPH_DEFAULT_HEIGHT;
+  const forCeiling = Math.min(
+    need + BAND_TRACK_CEILING - NEED_TRACK,
+    cachedSplittable.room * BELOW_GRAPH_MOST_SHARE,
+  );
+  return Math.max(
+    cachedSplittable.room * BELOW_GRAPH_ROOM_SHARE,
+    need,
+    forCeiling,
+  );
+};
 
 const editorShareForTab = (tab: string) => {
   const stored = editorSharesByTab[tab];
@@ -391,19 +431,37 @@ const editorShareForTab = (tab: string) => {
     return GRAPH_STRIP_SHARE;
   }
   return tab.endsWith(BELOW_GRAPH_SUFFIX)
-    ? Math.max(
-        BELOW_GRAPH_DEFAULT_SHARE,
-        (getBandsPaneNeed() ?? BELOW_GRAPH_DEFAULT_HEIGHT) /
-          Math.max(1, cachedSplittable.base),
-      )
+    ? belowGraphDefaultHeight() / Math.max(1, cachedSplittable.base)
     : defaultEditorShare;
 };
 
 const editorListeners = new Set<() => void>();
 const cachedEditorHeights = new Map<string, number>();
 
+/**
+ * The least a pane may be. The bands under the graph never go under what they
+ * need to fit with nothing scrolling (Ivan, 2026-11-16: "the EQ should have a
+ * nice min height so it fits, no scroll"): dragged lower, the divider stops
+ * there, and a share saved lower than that opens there. Only the graph's own
+ * floor is stronger — on a window too short for both, the graph keeps
+ * `PANE_MIN_HEIGHT` and the bands scroll, because there is no room to give.
+ */
+const floorForTab = (tab: string) =>
+  tab.endsWith(BELOW_GRAPH_SUFFIX)
+    ? Math.max(
+        PANE_MIN_HEIGHT,
+        getBandsPaneNeed() ?? BELOW_GRAPH_DEFAULT_HEIGHT,
+      )
+    : PANE_MIN_HEIGHT;
+
 const calculateEditorHeight = (tab: string) =>
-  clampToWindow(Math.round(cachedSplittable.base * editorShareForTab(tab)));
+  Math.min(
+    ceilingForSinglePane(),
+    Math.max(
+      floorForTab(tab),
+      Math.round(cachedSplittable.base * editorShareForTab(tab)),
+    ),
+  );
 
 const refreshEditorHeightCache = () => {
   const measured = measureSplittableHeight();
@@ -449,7 +507,7 @@ export const getEditorHeight = (tab = 'default') => {
  * apart are the same divider position and are not worth a re-render.
  */
 export const setEditorHeight = (next: number, tab = 'default') => {
-  const value = clampToMinimum(next);
+  const value = Math.max(floorForTab(tab), clampToMinimum(next));
   if (value === getEditorHeight(tab)) {
     return;
   }

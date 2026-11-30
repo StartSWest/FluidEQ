@@ -1,5 +1,7 @@
+import type { ISceneFailureEntry } from './sceneFailureLog';
 import type { TSceneFailure } from '../main/scenePackStore';
 import type { IScenePack } from './scenePacks';
+import type { TSceneCameraMotion } from './sceneCameraControl';
 import type { IScenePerformance } from './scenePerformance';
 import type { TSceneMaker } from './sceneMaker';
 import { isPremiumLookId, packIdOfLook } from './scenePacks';
@@ -15,6 +17,7 @@ export const WALLPAPER = {
   surfaceChanged: 'wallpaper-surface-changed',
   drawn: 'wallpaper-drawn',
   failed: 'wallpaper-failed',
+  sceneFailure: 'wallpaper-scene-failure',
   requestAudio: 'wallpaper-request-audio',
   readAudio: 'wallpaper-read-audio',
   audio: 'wallpaper-audio',
@@ -26,6 +29,11 @@ export const WALLPAPER = {
   soundFromWindow: 'wallpaper-sound-from-window',
   /** The window's frame rate and resolution choice, for every monitor. */
   performance: 'wallpaper-performance',
+  /**
+   * How a scene's camera is moved (`sceneCameraControl.ts`): the key the
+   * desktop helper reads for it, and the way its pages turn.
+   */
+  cameraControl: 'wallpaper-camera-control',
   /** What the listener set for each visualizer: its controls and its timing. */
   tuning: 'wallpaper-tuning',
   /**
@@ -41,6 +49,24 @@ export const WALLPAPER = {
    * "desktop needs to follow that too ... only if follow graph is enabled").
    */
   graphDaylight: 'wallpaper-graph-daylight',
+  /**
+   * The window's Brightness as a time of day (`daylightOfShade`), for the
+   * monitors set to follow Brightness on their own (`IWallpaperDaylight`),
+   * whatever the graph's own time of day follows.
+   */
+  brightnessDaylight: 'wallpaper-brightness-daylight',
+  /**
+   * The mouse wheel over a monitor's bare desktop, for its page
+   * (`IWallpaperWheel`). The rest of the mouse reaches the page as real
+   * input (`pointerRelay.ts`); a wheel sent that way to a window that cannot
+   * take focus never arrives.
+   */
+  wheel: 'wallpaper-wheel',
+  /**
+   * The person's Pause or Resume of monitors (`IWallpaperPause`): kept per
+   * monitor, and never undone by anything automatic.
+   */
+  pause: 'wallpaper-pause',
 } as const;
 
 /**
@@ -58,6 +84,27 @@ export const WALLPAPER_CLOCK_DAYLIGHT = 'clock';
  * minimised, and a desktop is exactly what plays then.
  */
 export type TWallpaperDaylight = number | typeof WALLPAPER_CLOCK_DAYLIGHT;
+
+/**
+ * Where a monitor that does not follow the graph takes its time of day from,
+ * the same three the graph offers (`sceneDaylightSetting.ts`): a Daylight set
+ * by hand, the window's Brightness, or the computer's clock (Ivan,
+ * 2026-11-08: "when they are not following grahp we choose the time of day
+ * for the walpaper including use off (configurable manully), app or time").
+ */
+export type TWallpaperDaylightSource = 'own' | 'brightness' | 'clock';
+
+export const WALLPAPER_DAYLIGHT_SOURCES: readonly TWallpaperDaylightSource[] = [
+  'own',
+  'brightness',
+  'clock',
+];
+
+export interface IWallpaperDaylight {
+  source: TWallpaperDaylightSource;
+  /** 0 night to 100 day, whole: what it plays at on its `own`. */
+  daylight: number;
+}
 
 /** More monitors than a desk has; bounds what one request can create. */
 export const MAX_WALLPAPER_DISPLAYS = 16;
@@ -100,7 +147,36 @@ export interface IWallpaperChoice {
    * a background off the desktop. Absent is false.
    */
   followsGraph?: boolean;
+  /**
+   * The monitor's own time of day, used while it does not follow the graph;
+   * one that follows takes the graph's. Kept across another visualizer on
+   * the same monitor: it is the monitor's, not the look's. Absent, the scene
+   * plays at the hour its author made it at.
+   */
+  daylight?: IWallpaperDaylight;
+  /**
+   * The scene answers the mouse over the monitor's bare desktop as it does on
+   * the graph — the hand, a tap, Ctrl and a drag or the wheel to turn and zoom
+   * its camera (Ivan, 2026-11-09: "I want to eanble desltop walpaper to be
+   * interactive as the viz un the app"). Absent is on: it is how a scene is
+   * played everywhere else, and it reads no key but Ctrl at a press, nothing
+   * while the background is paused or hidden, and nothing over an icon, a
+   * window or the taskbar. Kept, like the time of day, across another
+   * visualizer on the same monitor; only `false` is ever written.
+   */
+  interactive?: boolean;
+  /**
+   * The person paused this monitor (Ivan's one-engine design, 2026-11-28: a
+   * Pause per monitor in the manage dialog). Kept between launches, and
+   * across a change of the same visualizer's wave or motion; a different
+   * visualizer set on it plays. Only `true` is ever written.
+   */
+  paused?: boolean;
 }
+
+/** Whether a monitor's scene answers the mouse (`interactive`, absent is on). */
+export const answersMouse = (choice: Pick<IWallpaperChoice, 'interactive'>) =>
+  choice.interactive !== false;
 
 /**
  * Puts one visualizer on every monitor named, replacing what each showed.
@@ -137,7 +213,7 @@ export type TWallpaperError =
  * desktop back (`TWallpaperCover`).
  */
 export type TWallpaperPause =
-  'locked' | 'suspended' | 'battery' | 'game' | 'covered' | 'window';
+  'locked' | 'suspended' | 'battery' | 'game' | 'covered' | 'window' | 'user';
 
 /**
  * What keeps a monitor's desktop out of sight, as its helper reports it:
@@ -159,12 +235,30 @@ export interface IWallpaperDisplay {
 
 export type TWallpaperPhase = 'starting' | 'running' | 'paused' | 'error';
 
+/**
+ * A scene another app plays on a monitor, as that app named it: shown where
+ * FluidEQ's own library does not know the look. It names no app — the
+ * desktop is one desktop, whichever app draws it (desktop sharing, Ivan
+ * 2026-11-28: "they just look like the same thing").
+ */
+export interface IWallpaperPeerScene {
+  name: string;
+  author?: string;
+  /** FluidEQ's Pause, Resume and Stop reach the app that plays it. */
+  reached?: true;
+}
+
 /** What one monitor's background is doing. */
 export interface IWallpaperScreen extends IWallpaperChoice {
   displayId: number;
   phase: TWallpaperPhase;
   pauseReason?: TWallpaperPause;
   error?: TWallpaperError;
+  /**
+   * Another app plays this monitor, and this is its scene's name. Its look id
+   * may be one FluidEQ cannot play, so it is a lookup key only.
+   */
+  peer?: IWallpaperPeerScene;
   /**
    * Drawn by the C++ host (`nativeSurface.ts`), which hears the output
    * itself; absent on a background a page draws.
@@ -247,11 +341,39 @@ export interface IWallpaperSurfaceState {
   /** What the listener set for this visualizer, when they set anything. */
   tuning?: IWallpaperTuning;
   /**
-   * The window's time of day on a monitor set to follow the graph
-   * (`TWallpaperDaylight`). Absent on one that is not: its scene keeps the
-   * time of day its author gave it, whatever the window's Brightness does.
+   * The time of day this monitor plays at (`monitorDaylight`): the window's
+   * while it follows the graph, else the monitor's own. Absent where it has
+   * no choice of its own: its scene keeps the time of day its author gave it.
    */
   daylight?: TWallpaperDaylight;
+  /**
+   * The mouse reaches this page (`IWallpaperChoice.interactive`): the hand is
+   * on its scene, with the view's reset beside it. Off, the camera goes back
+   * to the author's view, where nothing could turn it back otherwise.
+   */
+  interactive: boolean;
+  /**
+   * How the window moves a scene's camera (`ISceneCameraControl`): the
+   * camera's key and a drag, or the key and the mouse moving alone; whether
+   * a scene leans towards the pointer; whether one that turns all the way
+   * round circles by itself. The key itself is not here: the helper reads
+   * whichever the window chose and main hands it on as Ctrl.
+   */
+  camera: TSceneCameraMotion;
+  /** The window's language, which the page's few words are in. */
+  locale: string;
+}
+
+/**
+ * The wheel over a monitor's bare desktop: where, in the page's own pixels,
+ * how far (100 a notch, positive towards the hand, as a page's `deltaY`), and
+ * whether Ctrl was down — the camera's zoom, as on the graph.
+ */
+export interface IWallpaperWheel {
+  x: number;
+  y: number;
+  deltaY: number;
+  ctrlKey: boolean;
 }
 
 /** Scene source is loaded and authorized by main, never sent back by a page. */
@@ -285,8 +407,12 @@ export interface IWallpaperSurfaceBridge {
    * again; without one, the page or the machine did.
    */
   failed(reason?: TSceneFailure): void;
+  /** One line in the app log for a way the scene did not play. */
+  logSceneFailure(entry: ISceneFailureEntry): void;
   requestAudio(): Promise<IWallpaperAudio | undefined>;
   onState(listener: (state: IWallpaperSurfaceState) => void): () => void;
+  /** The wheel over this monitor's bare desktop, while the mouse is on. */
+  onWheel(listener: (wheel: IWallpaperWheel) => void): () => void;
 }
 
 const WALLPAPER_PHASES: readonly TWallpaperPhase[] = [
@@ -315,6 +441,7 @@ const WALLPAPER_PAUSES: readonly TWallpaperPause[] = [
   'game',
   'covered',
   'window',
+  'user',
 ];
 
 const isRecord = (raw: unknown): raw is Record<string, unknown> =>
@@ -352,19 +479,80 @@ export const isWallpaperDaylight = (raw: unknown): raw is TWallpaperDaylight =>
     raw >= SCENE_DAYLIGHT_MIN &&
     raw <= SCENE_DAYLIGHT_MAX);
 
+/** A monitor's own time of day as the window sets it (`IWallpaperDaylight`). */
+export const isWallpaperDaylightChoice = (
+  raw: unknown,
+): raw is IWallpaperDaylight =>
+  isRecord(raw) &&
+  WALLPAPER_DAYLIGHT_SOURCES.some((source) => source === raw.source) &&
+  typeof raw.daylight === 'number' &&
+  isWallpaperDaylight(raw.daylight);
+
+/**
+ * What a monitor's page is told to play its time of day at: the graph's while
+ * it follows the graph, else its own choice — the clock as the word the page
+ * reads frame by frame, Brightness as the window last said it (or the
+ * monitor's own Daylight until the window has said anything) — and nothing
+ * where no choice was made, so the scene keeps its author's hour.
+ */
+export const monitorDaylight = (
+  choice: Pick<IWallpaperChoice, 'followsGraph' | 'daylight'>,
+  told: {
+    graph: TWallpaperDaylight | undefined;
+    brightness: number | undefined;
+  },
+): TWallpaperDaylight | undefined => {
+  if (choice.followsGraph === true) {
+    return told.graph;
+  }
+  const own = choice.daylight;
+  if (!own) {
+    return undefined;
+  }
+  if (own.source === 'clock') {
+    return WALLPAPER_CLOCK_DAYLIGHT;
+  }
+  return own.source === 'brightness'
+    ? (told.brightness ?? own.daylight)
+    : own.daylight;
+};
+
+/** Two monitors' own times of day are the same choice. */
+export const sameWallpaperDaylight = (
+  a: IWallpaperDaylight | undefined,
+  b: IWallpaperDaylight | undefined,
+): boolean => a?.source === b?.source && a?.daylight === b?.daylight;
+
+/** Everything of a choice but its look id. */
+const isChoiceShape = (raw: Record<string, unknown>): boolean =>
+  isWallpaperWave(raw.wave) &&
+  isWallpaperMotion(raw.motion) &&
+  (raw.followsGraph === undefined || typeof raw.followsGraph === 'boolean') &&
+  (raw.daylight === undefined || isWallpaperDaylightChoice(raw.daylight)) &&
+  (raw.interactive === undefined || typeof raw.interactive === 'boolean') &&
+  (raw.paused === undefined || typeof raw.paused === 'boolean');
+
 const isWallpaperChoice = (
   raw: Record<string, unknown>,
 ): raw is Record<string, unknown> & IWallpaperChoice =>
-  isWallpaperLookId(raw.lookId) &&
-  isWallpaperWave(raw.wave) &&
-  isWallpaperMotion(raw.motion) &&
-  (raw.followsGraph === undefined || typeof raw.followsGraph === 'boolean');
+  isWallpaperLookId(raw.lookId) && isChoiceShape(raw);
 
 export const isWallpaperStart = (raw: unknown): raw is IWallpaperStart =>
   isRecord(raw) &&
   isWallpaperChoice(raw) &&
   isDisplayIdList(raw.displayIds) &&
   typeof raw.pauseOnBattery === 'boolean';
+
+/** The person's Pause or Resume: no ids at all is every monitor. */
+export interface IWallpaperPause {
+  displayIds?: number[];
+  paused: boolean;
+}
+
+export const isWallpaperPause = (raw: unknown): raw is IWallpaperPause =>
+  isRecord(raw) &&
+  typeof raw.paused === 'boolean' &&
+  (raw.displayIds === undefined || isDisplayIdList(raw.displayIds));
 
 /** No ids at all stops every monitor. */
 export const isWallpaperStop = (raw: unknown): raw is number[] | undefined =>
@@ -455,10 +643,36 @@ const isWallpaperDisplay = (raw: unknown): raw is IWallpaperDisplay =>
   [raw.x, raw.y, raw.width, raw.height].every(Number.isFinite) &&
   typeof raw.primary === 'boolean';
 
+/** Longer than any look id either app writes (desktop sharing's `MAX_LOOK_ID`). */
+const MAX_PEER_LOOK_ID = 160;
+const MAX_PEER_TEXT = 80;
+
+const isPeerText = (raw: unknown): raw is string =>
+  typeof raw === 'string' && raw.length <= MAX_PEER_TEXT;
+
+const isWallpaperPeerScene = (raw: unknown): raw is IWallpaperPeerScene =>
+  isRecord(raw) &&
+  isPeerText(raw.name) &&
+  (raw.author === undefined || isPeerText(raw.author)) &&
+  (raw.reached === undefined || raw.reached === true);
+
+/**
+ * A screen's choice: FluidEQ's own, or, on a screen another app plays, any
+ * look id that app named, which is only ever looked up.
+ */
+const isScreenChoice = (raw: Record<string, unknown>): boolean =>
+  raw.peer === undefined
+    ? isWallpaperChoice(raw)
+    : isWallpaperPeerScene(raw.peer) &&
+      typeof raw.lookId === 'string' &&
+      raw.lookId.length > 0 &&
+      raw.lookId.length <= MAX_PEER_LOOK_ID &&
+      isChoiceShape(raw);
+
 const isWallpaperScreen = (raw: unknown): raw is IWallpaperScreen =>
   isRecord(raw) &&
   isDisplayId(raw.displayId) &&
-  isWallpaperChoice(raw) &&
+  isScreenChoice(raw) &&
   WALLPAPER_PHASES.some((phase) => phase === raw.phase) &&
   (raw.pauseReason === undefined ||
     WALLPAPER_PAUSES.some((pause) => pause === raw.pauseReason)) &&
@@ -482,6 +696,8 @@ export const isWallpaperState = (raw: unknown): raw is IWallpaperState =>
   (raw.heardByCore === undefined || typeof raw.heardByCore === 'boolean');
 
 export const wallpaperPauseReason = (conditions: {
+  /** The person paused this monitor: before everything, it is their word. */
+  user?: boolean;
   locked: boolean;
   suspended: boolean;
   battery: boolean;
@@ -490,6 +706,9 @@ export const wallpaperPauseReason = (conditions: {
   cover: TWallpaperCover;
   pauseOnBattery: boolean;
 }): TWallpaperPause | undefined => {
+  if (conditions.user === true) {
+    return 'user';
+  }
   if (conditions.locked) {
     return 'locked';
   }

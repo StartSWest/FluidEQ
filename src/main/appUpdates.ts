@@ -24,6 +24,7 @@ import { APP_UPDATE_EVENT } from '../common/constants';
 import { translate } from '../common/i18n';
 import { appVersion } from './appVersion';
 import { isDspHostPlaying } from './ipc/dspHost';
+import { isRemoteAudioActive } from './ipc/remoteAudio';
 import {
   createNativeUpdatePrompt,
   INativeUpdatePrompt,
@@ -176,7 +177,7 @@ const createAppUpdates = ({
       // Reads the controller through the same late-bound `activeAutoUpdater`
       // the install does, because this is built before it exists.
       isInstallerReady: () => Boolean(activeAutoUpdater?.isReadyToInstall()),
-      isPlayingAudio: isDspHostPlaying,
+      isPlayingAudio: () => isDspHostPlaying() || isRemoteAudioActive(),
       isWindowOnScreen: () => isWindowOnScreen(getMainWindow()),
       rememberRestart: () =>
         rememberUnattendedRestart(unattendedRestartMarkerPath, appVersion()),
@@ -188,6 +189,7 @@ const createAppUpdates = ({
       isPackaged: app.isPackaged,
       platform: process.platform,
       publisherName: process.env.FLUIDEQ_SIGN_PUBLISHER || '',
+      isBridge: process.env.FLUIDEQ_UPDATE_BRIDGE === '1',
       updateUrl: process.env.FLUIDEQ_UPDATE_URL || '',
       logger: log,
       beforeQuit: beginQuit,

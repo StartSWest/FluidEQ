@@ -41,11 +41,31 @@ import {
 import { DE_ESSER_MODES, IDeEsserSettings } from './deEsser';
 import {
   CHAIN_FOOTSTEPS_TAG,
-  CHAIN_FOOTSTEPS_TRAILER,
   dropFootsteps,
+  footstepsAlone,
   footstepsTrailer,
+  footstepsTrailerLength,
   isFootstepsTrailer,
 } from './footstepsWire';
+import {
+  CHAIN_DYNAMICS_TAG,
+  CHAIN_DYNAMICS_TRAILER,
+  dynamicsTrailer,
+  isDynamicsTrailer,
+} from './dynamicsWire';
+import {
+  CHAIN_VOICE_TAG,
+  isVoiceTrailer,
+  voiceTrailerLength,
+  voiceWithoutLevelAt,
+  voiceTrailer,
+} from './voiceWire';
+import {
+  CHAIN_REVERB_TAG,
+  CHAIN_REVERB_TRAILER,
+  isReverbTrailer,
+  reverbTrailer,
+} from './reverbWire';
 import { roomMuteWire } from './roomSpeakers';
 
 /**
@@ -434,6 +454,27 @@ export const encodeChainSettings = (settings: IDspSettings): number[] => {
     }
     values.push(...footstepsTrailer(settings.footsteps));
   }
+  // Dynamics after Footsteps, on the same terms (`dynamicsWire.ts`).
+  if (settings.dynamics.enabled) {
+    if (values.length === gameWord) {
+      values.push(0);
+    }
+    values.push(...dynamicsTrailer(settings.dynamics));
+  }
+  // A microphone's Voice after Dynamics, on the same terms (`voiceWire.ts`).
+  if (settings.voice?.enabled) {
+    if (values.length === gameWord) {
+      values.push(0);
+    }
+    values.push(...voiceTrailer(settings.voice));
+  }
+  // Its Reverb after Voice, on the same terms (`reverbWire.ts`).
+  if (settings.reverb?.enabled) {
+    if (values.length === gameWord) {
+      values.push(0);
+    }
+    values.push(...reverbTrailer(settings.reverb));
+  }
   return values;
 };
 
@@ -576,7 +617,25 @@ export const isChainWirePayload = (value: unknown): value is number[] => {
     if (!isFootstepsTrailer(value, at)) {
       return false;
     }
-    at += CHAIN_FOOTSTEPS_TRAILER;
+    at += footstepsTrailerLength(value, at);
+  }
+  if (value[at] === CHAIN_DYNAMICS_TAG) {
+    if (!isDynamicsTrailer(value, at)) {
+      return false;
+    }
+    at += CHAIN_DYNAMICS_TRAILER;
+  }
+  if (value[at] === CHAIN_VOICE_TAG) {
+    if (!isVoiceTrailer(value, at)) {
+      return false;
+    }
+    at += voiceTrailerLength(value, at);
+  }
+  if (value[at] === CHAIN_REVERB_TAG) {
+    if (!isReverbTrailer(value, at)) {
+      return false;
+    }
+    at += CHAIN_REVERB_TRAILER;
   }
   if (value.length > at && !isToneTrailer(value, at)) {
     return false;
@@ -620,11 +679,115 @@ export const withoutFootsteps = (values: number[]): number[] =>
     ? dropFootsteps(values, footstepsSlot(values), gameWordAt(values))
     : values;
 
+/**
+ * The line with the Game filter written as Footsteps alone, for engine 1.25
+ * (`ENGINE_GAME_SINCE`), which refuses the whole rack over a trailer of the
+ * filter's later schema and plays the lift without its other parts.
+ */
+export const asFootstepsAlone = (values: number[]): number[] =>
+  hasFootsteps(values) ? footstepsAlone(values, footstepsSlot(values)) : values;
+
+/** Where Dynamics' trailer would start: after Footsteps' when there is one. */
+const dynamicsSlot = (values: readonly number[]): number =>
+  footstepsSlot(values) + footstepsTrailerLength(values, footstepsSlot(values));
+
+/** Call only after isChainWirePayload at the IPC boundary. */
+export const hasDynamics = (values: readonly number[]): boolean =>
+  values[dynamicsSlot(values)] === CHAIN_DYNAMICS_TAG;
+
+/**
+ * The line without Dynamics' trailer, the preset's curve after it kept, for
+ * an engine older than the stage (`ENGINE_DYNAMICS_SINCE`), which refuses a
+ * line longer than it knows. The game word goes too where it was written,
+ * off, only for the trailer to stand after.
+ */
+export const withoutDynamics = (values: number[]): number[] => {
+  if (!hasDynamics(values)) {
+    return values;
+  }
+  const at = dynamicsSlot(values);
+  const line = [
+    ...values.slice(0, at),
+    ...values.slice(at + CHAIN_DYNAMICS_TRAILER),
+  ];
+  const gameWord = gameWordAt(line);
+  return line.length === gameWord + 1 && line[gameWord] === 0
+    ? line.slice(0, -1)
+    : line;
+};
+
+/** Where Voice's trailer would start: after Dynamics' when there is one. */
+const voiceSlot = (values: readonly number[]): number =>
+  dynamicsSlot(values) + (hasDynamics(values) ? CHAIN_DYNAMICS_TRAILER : 0);
+
+/** Call only after isChainWirePayload at the IPC boundary. */
+export const hasVoice = (values: readonly number[]): boolean =>
+  values[voiceSlot(values)] === CHAIN_VOICE_TAG;
+
+/**
+ * The line without Voice's trailer, the preset's curve after it kept, for
+ * an engine older than the stage (`ENGINE_VOICE_SINCE`), which refuses a
+ * line longer than it knows. The game word goes too where it was written,
+ * off, only for the trailer to stand after.
+ */
+export const withoutVoice = (values: number[]): number[] => {
+  if (!hasVoice(values)) {
+    return values;
+  }
+  const at = voiceSlot(values);
+  const line = [
+    ...values.slice(0, at),
+    ...values.slice(at + voiceTrailerLength(values, at)),
+  ];
+  const gameWord = gameWordAt(line);
+  return line.length === gameWord + 1 && line[gameWord] === 0
+    ? line.slice(0, -1)
+    : line;
+};
+
+/**
+ * The line with its Voice trailer written as schema 1, without Voice level,
+ * for an engine from 1.31 to before 1.33 (`ENGINE_VOICE_LEVEL_SINCE`),
+ * which refuses schema 2 with the whole rack.
+ */
+export const voiceWithoutLevel = (values: number[]): number[] =>
+  hasVoice(values) ? voiceWithoutLevelAt(values, voiceSlot(values)) : values;
+
+/** Where the Reverb's trailer would start: after Voice's when there is one. */
+const reverbSlot = (values: readonly number[]): number => {
+  const slot = voiceSlot(values);
+  return slot + (hasVoice(values) ? voiceTrailerLength(values, slot) : 0);
+};
+
+/** Call only after isChainWirePayload at the IPC boundary. */
+export const hasReverb = (values: readonly number[]): boolean =>
+  values[reverbSlot(values)] === CHAIN_REVERB_TAG;
+
+/**
+ * The line without the Reverb's trailer, the preset's curve after it kept,
+ * for an engine older than the stage (`ENGINE_REVERB_SINCE`), which refuses
+ * a line longer than it knows. The game word goes too where it was written,
+ * off, only for the trailer to stand after.
+ */
+export const withoutReverb = (values: number[]): number[] => {
+  if (!hasReverb(values)) {
+    return values;
+  }
+  const at = reverbSlot(values);
+  const line = [
+    ...values.slice(0, at),
+    ...values.slice(at + CHAIN_REVERB_TRAILER),
+  ];
+  const gameWord = gameWordAt(line);
+  return line.length === gameWord + 1 && line[gameWord] === 0
+    ? line.slice(0, -1)
+    : line;
+};
+
 /** Where the preset's curve starts on a line, or -1 for none. */
 const toneAt = (values: readonly number[]): number => {
-  const at =
-    footstepsSlot(values) +
-    (hasFootsteps(values) ? CHAIN_FOOTSTEPS_TRAILER : 0);
+  const slot = reverbSlot(values);
+  const at = slot + (hasReverb(values) ? CHAIN_REVERB_TRAILER : 0);
   return values.length > at && values[at] === CHAIN_TONE_TAG ? at : -1;
 };
 
@@ -707,12 +870,15 @@ export const gameModeOnWire = (values: readonly number[]): boolean =>
 /**
  * With Room disabled its extended settings are inaudible, so older racks
  * remain usable. An engine that cannot read the Room's trailer is older than
- * the preset's curve and Footsteps on the wire too, so both go with it.
+ * the preset's curve, Footsteps and Dynamics on the wire too, so all three
+ * go with it.
  */
 export const legacyChainWithoutInactiveRoom = (
   values: number[],
 ): number[] | undefined => {
-  const line = withoutFootsteps(withoutPresetTone(values));
+  const line = withoutFootsteps(
+    withoutDynamics(withoutVoice(withoutPresetTone(values))),
+  );
   if (!hasRoomTrailer(line)) {
     return line;
   }

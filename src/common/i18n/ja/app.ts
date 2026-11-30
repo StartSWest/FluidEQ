@@ -29,6 +29,19 @@ const app: Partial<Dictionary> = {
   'recovery.quit': '終了',
   'recovery.copy': '詳細をコピー',
   'recovery.history': '過去のエラー',
+  'startFailure.title': 'FluidEQ を起動できませんでした',
+  'startFailure.lead':
+    '起動中に何度も続けて終了したため、再試行を止めました。レポートを送ると修正に役立ちます。前回のレポート以降のログが含まれ、個人情報は取り除かれます。',
+  'startFailure.cause': '問題の内容',
+  'startFailure.unknown': 'エラーは記録されていません。',
+  'startFailure.send': 'レポートを送信',
+  'startFailure.sent':
+    'レポートをクリップボードにコピーし、送信用のページを開きました。ありがとうございます。',
+  'startFailure.sendFailed':
+    'レポートを作成できませんでした。ログフォルダーを開いてログを添付してください。',
+  'startFailure.logs': 'ログフォルダーを開く',
+  'startFailure.retry': 'もう一度試す',
+  'startFailure.quit': '終了',
   'app.tagline': 'あなたの音を、どの機器でも、自動で。',
   'app.knob.type': 'クリックして値を入力',
   'app.actions': 'FluidEQ の操作',
@@ -39,6 +52,27 @@ const app: Partial<Dictionary> = {
   'app.menu.importEq': 'EQ 設定を読み込む…',
   'app.menu.importConvolution': 'インパルス応答を読み込む…',
   'app.menu.restartAudio': 'Windows オーディオを再起動',
+  'app.menu.engineKey': 'オン/オフキー…',
+  'engineKey.title': 'オン/オフキー',
+  'engineKey.body':
+    'FluidEQ エンジンをオフにして再びオンにするキーを押してください。ゲーム中を含め、どのプログラムからでも使えます。',
+  'engineKey.field': 'キー',
+  'engineKey.waiting': 'キーを押してください',
+  'engineKey.none': 'キーなし',
+  'engineKey.use': '{key} を使う',
+  'engineKey.useKey': 'このキーを使う',
+  'engineKey.problem.invalid':
+    '文字、数字、または F1〜F24 を Ctrl、Alt、Shift と組み合わせてください。',
+  'engineKey.problem.modifier':
+    'ほかのプログラムの邪魔にならないよう、Ctrl か Alt を加えてください。',
+  'engineKey.problem.altgr':
+    '多くのキーボードでは Ctrl + Alt と文字で € などが入力されます。Ctrl + Shift を試してください。',
+  'engineKey.problem.taken':
+    '{key} はすでにほかのプログラムが使っています。別のキーを試してください。',
+  'engineKey.toast.off': 'FluidEQ オフ',
+  'engineKey.toast.offDetail': '何も処理されていません',
+  'engineKey.toast.on': 'FluidEQ オン',
+  'engineKey.toast.onDetail': 'いつものサウンドのまま',
   'engine.apo.reconfigure': 'Equalizer APO を再設定',
   'engine.apo.settings': 'Equalizer APO の設定',
   'app.menu.support': 'プロジェクトを支援する',
@@ -49,7 +83,7 @@ const app: Partial<Dictionary> = {
   'app.menu.resetSettings': 'すべての設定をリセット…',
   'settingsReset.title': 'すべての設定をリセットしますか？',
   'settingsReset.body':
-    'グラフとビジュアライザー、ウィンドウの色、プレーヤー、ライブラリ、各ページで開いていた場所、アニメーション、Windows と一緒に起動、デスクトップの背景、ダイナミック ライティングが、FluidEQ を新しくインストールしたときの状態に戻ります。',
+    'グラフとシーン、ウィンドウの色、プレーヤー、ライブラリ、各ページで開いていた場所、アニメーション、Windows と一緒に起動、デスクトップの背景、ダイナミック ライティングが、FluidEQ を新しくインストールしたときの状態に戻ります。',
   'settingsReset.kept':
     'EQ、プリセット、カーブ、DSP はそのまま残ります。出力、オーディオ エンジン、言語、保存したものもすべてそのままです。',
   'settingsReset.action': '設定をリセット',
@@ -71,7 +105,7 @@ const app: Partial<Dictionary> = {
     '{place}：{name}、1 フレーム {ms} ms・{fps} fps、{drawn} で描いて {shown} に表示',
   'app.processes.sceneRate':
     '{place}：{name}、{fps} fps、{drawn} で描いて {shown} に表示',
-  'app.processes.place.graph': 'グラフのビジュアライザー',
+  'app.processes.place.graph': 'グラフのシーン',
   'app.processes.place.studio': 'スタジオのステージ',
   'app.processes.name.window': '画面',
   'app.processes.what.window':
@@ -85,21 +119,21 @@ const app: Partial<Dictionary> = {
   'app.processes.name.graphics': 'グラフィックス',
   'app.processes.what.graphics':
     '画面上のすべてをグラフィックスカードで描きます。スペクトラム、カーブ、あらゆるアニメーション、そしてシーン。何かが動いていれば動作します。ここではモデルは動きません。',
-  'app.processes.name.desktop': 'デスクトップ ビジュアライザー',
+  'app.processes.name.desktop': 'デスクトップ シーン',
   'app.processes.what.desktop':
     'モニターのデスクトップの背景として描かれるシーンで、このウィンドウとは別に動きます。表示しているモニターごとに 1 つです。ウィンドウがそのモニターを覆っている間や PC がロックされている間は一時停止します。',
-  'app.processes.name.desktopScenes': 'デスクトップ ビジュアライザー',
+  'app.processes.name.desktopScenes': 'デスクトップ背景',
   'app.processes.what.desktopScenes':
     'モニターのデスクトップ背景にシーンを描き、そのためにこの PC で再生中の音を聴きます。すべてのモニターの分をこのウィンドウとは別の 1 つのプログラムで動かすので、ウィンドウを閉じても動き続けます。ウィンドウに覆われているモニターは休み、画面がオフの間は何も描きません。',
-  'app.processes.name.desktopHost': 'デスクトップ ビジュアライザーの補助',
+  'app.processes.name.desktopHost': 'デスクトップ シーンの補助',
   'app.processes.what.desktopHost':
-    'そのモニターのデスクトップ ビジュアライザーをアイコンの後ろに置き、ウィンドウが画面を覆ったことを知らせます。表示しているモニターごとに 1 つです。',
+    'そのモニターのデスクトップ シーンをアイコンの後ろに置き、ウィンドウが画面を覆ったことを知らせます。表示しているモニターごとに 1 つです。',
   'app.processes.name.listening': 'ライブ受聴',
   'app.processes.what.listening':
-    'この PC で鳴っている音をイコライザーの後で聴き取り、グラフ、メーター、ビジュアライザーに渡します。これらのどれかが画面に出ている間だけ動作します。',
+    'この PC で鳴っている音をイコライザーの後で聴き取り、グラフ、メーター、シーンに渡します。これらのどれかが画面に出ている間だけ動作します。',
   'app.processes.name.shareCapture': '音声のキャプチャ',
   'app.processes.what.shareCapture':
-    'この PC で鳴っている音をイコライザーの前でキャプチャし、「音声を共有」タブ、2 つめの出力、スマート EQ に渡します。これらのどれかを使っている間だけ動作します。',
+    'この PC で鳴っている音をイコライザーの前でキャプチャし、「音声を共有」タブ、2 つめの出力、スマート補正に渡します。これらのどれかを使っている間だけ動作します。',
   'app.processes.name.sharePlayback': '共有された音声の再生',
   'app.processes.what.sharePlayback':
     '別の FluidEQ がこの PC に共有している音を再生し、音声キャプチャを起動します。これにより、この PC が送る音にその音が戻って混ざることはありません。これらのどれかを使っている間だけ動作します。',
@@ -264,20 +298,28 @@ const app: Partial<Dictionary> = {
   'tabs.aria': 'サウンド作業領域',
   'tabs.eq': 'EQ',
   'tabs.eqMain': 'バンド',
-  'tabs.presets': 'EQ プリセット',
+  'tabs.presets': 'ヘッドホン補正',
   'tabs.convolution': 'コンボリューション',
-  'tabs.games': 'ゲームプリセット',
   'tabs.config': 'Config',
   'tabs.media': 'オンラインメディア',
   'tabs.mediaShort': 'メディア',
   'tabs.karaoke': 'カラオケ',
-  'tabs.plus': 'ビジュアライザー',
+  'tabs.plus': 'シーン',
   'tabs.scrollBack': 'タブを前へスクロール',
   'tabs.scrollForward': 'タブを後へスクロール',
   'notice.apoReconfigured':
     'Equalizer APO がインストールまたは再設定されました。音が出ない場合は PC を再起動せず、Windows オーディオを再起動してください。',
   'notice.restartNow': 'いますぐオーディオを再起動',
   'notice.importComplete': '読み込みが完了しました',
+  'notice.profileRecovered.title': '出力のプロファイルが見つかりませんでした',
+  'notice.profileRecovered.titleMany':
+    'いくつかの出力のプロファイルが見つかりませんでした',
+  'notice.profileRecovered.copied':
+    '「{missing}」が見つからなかったため、別の出力からコピーを戻しました。',
+  'notice.profileRecovered.own':
+    '「{missing}」が見つからなかったため、「{now}」で再生しています。',
+  'notice.profileRecovered.new':
+    '「{missing}」が見つからなかったため、新しい空のプロファイル「{now}」から始めます。',
   'notice.apoReconfiguredTitle': 'Equalizer APO が変更されました',
   'notice.captureFailed': 'ライブ出力を開始できませんでした',
   'notice.captureFailedBody':
@@ -413,19 +455,13 @@ const app: Partial<Dictionary> = {
   'startup.failed': 'Windows が変更を許可しませんでした',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
-  'settings.group.picture': '画面',
-  'settings.group.visualizer': 'ビジュアライザー',
+  'settings.group.picture': 'グラフ',
+  'settings.group.visualizer': 'シーン',
   'settings.group.drawing': '描き方',
   'settings.group.thisView': 'この表示',
   'settings.group.studioOnly': 'スタジオだけ',
 
   // Game profiles: the page, its list and what it says.
-  'games.add': 'ゲームを追加',
-  'games.addHint':
-    'ランチャーのゲーム、または今開いているプログラムから選びます。',
-  'games.choose': 'プログラムを選ぶ…',
-  'games.group.installed': 'インストール済み',
-  'games.group.running': '今開いている',
   'games.source.steam': 'Steam',
   'games.source.epic': 'Epic Games',
   'games.source.ea': 'EA',
@@ -435,26 +471,8 @@ const app: Partial<Dictionary> = {
   'games.source.xbox': 'Xbox',
   'games.source.running': '今開いている',
   'games.source.file': '自分で選択',
-  'games.front.playing': '{name} が手前にあり、その音が有効です。',
-  'games.front.sounding': '{name} は実行中で、その音が有効です。',
-  'games.front.off':
-    'ゲームプリセットはオフです。ゲームでもあなた自身の音のままです。',
-  'games.switch.hint':
-    'オフ：どのゲームも音を切り替えず、FluidEQ は前面のプログラムを見なくなります。リストはそのまま残ります。',
-  'games.toast.loaded': '{preset} を読み込みました',
   'games.toast.forGame': '{game} 用',
-  'games.toast.restored': '{preset} に戻しました',
-  'games.toast.restoredNone': 'エフェクトをオフに戻しました',
   'games.toast.afterGame': '{game} の後',
-  'games.empty.title': 'まだゲームがありません',
-  'games.empty.more':
-    'ゲームを追加して音を割り当てると、そのゲームが手前に来た瞬間に FluidEQ が切り替え、ゲームを終了すると戻します。',
-  'games.preset.none': 'そのままにする',
-  'games.preset.noneHint': 'このゲームが手前でも何も変わりません。',
-  'games.row.inFront': '手前',
-  'games.row.sounding': '音が有効',
-  'games.row.sound': '{name} の音',
-  'games.row.remove': '{name} を削除',
   'error.apoMissing': 'Equalizer APO がインストールされていません。',
   'error.apoMissing.action':
     'Equalizer APO をインストールしてから、もう一度お試しください。',

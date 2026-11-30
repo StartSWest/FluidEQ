@@ -11,22 +11,22 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * The close button hides the window rather than quitting (`tray.ts`), and a
  * hidden window is still a whole Chromium page: its renderer, its GPU work
  * and every store it holds, for somebody who has put it away and may not open
- * it again until tomorrow. Main now does the app's work without it — the
- * engine, the outputs, the Library's player, game sound, Auto normalize — so
- * a window in the tray that holds nothing is destroyed, and the tray, a second
- * launch or the Dock builds a new one, which opens on the same state because
- * main kept it.
+ * it again until tomorrow. Main does the app's work without it — the engine,
+ * the outputs, Auto normalize, the desk lights, the desktop backgrounds, Share
+ * Audio's link — so a window in the tray that holds nothing is destroyed, and
+ * the tray, a second launch or the Dock builds a new one, which opens on the
+ * same state because main kept it.
  *
  * WHAT HOLDS IT. The page says what it is doing that only it can do
- * (`common/windowHold.ts`): a web player or Karaoke playing, the Library heard
- * from it or from the host whose rack it hands back, the Maker's models.
- * Main holds it for what main learns first: the song memories' clock where
- * the core cannot hear the output (the window's players tick it), Share
- * Audio's links that it answers, the desktop's backgrounds that hear the
- * music through it where the core cannot, and the Studio's door and chat,
- * whose scenes it draws. Any one of them keeps the window. The songs
- * themselves main names while there is no window (`nowPlayingFeed.ts`), and
- * the desk lights are drawn by main's scene host (`lighting/lampScenes.ts`).
+ * (`common/windowHold.ts`): a web player or Karaoke playing, the Library
+ * playing, the game profiles on, the Maker's models. Main holds it for what
+ * main learns first: a song or album sound kept in Auto EQ, which the page
+ * puts on as songs change whichever player plays them; Smart correction
+ * measuring a song; Share Audio's links that it answers; the desktop's
+ * backgrounds that hear the music through it where the core cannot; and the
+ * Studio's door and chat, whose scenes it draws. Any one of them keeps the
+ * window. The desk lights are drawn by main's scene host
+ * (`lighting/lampScenes.ts`).
  *
  * A PAGE THAT HAS NOT SPOKEN HOLDS IT. Until the page loading says what it
  * holds, it is not idle — it is starting — so a window hidden at launch
@@ -37,7 +37,12 @@ import type { TWindowHold } from '../common/windowHold';
 
 /** What main keeps the window loaded for; see the note above. */
 export type TMainWindowHold =
-  'songs' | 'share-audio' | 'desktop-sound' | 'studio-chat' | 'studio-agent';
+  | 'songs'
+  | 'correction'
+  | 'share-audio'
+  | 'desktop-sound'
+  | 'studio-chat'
+  | 'studio-agent';
 
 export interface IWindowUnload {
   /** The page's holds, every time they change. */

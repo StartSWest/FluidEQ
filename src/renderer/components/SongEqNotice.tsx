@@ -26,8 +26,9 @@ import {
 } from '../audio/songEqSession';
 import { useTranslation } from '../utils/I18nContext';
 import isOwnAnimationEnd from '../utils/ownAnimationEnd';
-import { useNoticeClaim } from '../utils/noticeTurn';
+import { useNoticeTurn } from '../utils/noticeTurn';
 import CompactFrame from './CompactFrame';
+import { DockedNotice } from './NoticeDock';
 import '../styles/SongEqNotice.scss';
 
 /**
@@ -63,8 +64,8 @@ import '../styles/SongEqNotice.scss';
  * sooner: it ends the notice as the linger's end would, and hands nothing
  * back.
  *
- * Forget is not a milder Undo — it is a strict superset, by design (see the
- * reducer's `forget` case in `common/songEqRecorder.ts`): deleting a
+ * Forget is not a milder Undo — it is a strict superset, by design (see
+ * `forgetCurrentSongEq`'s own comment in `songEqSession.ts`): deleting a
  * song's memory also hands back whatever of it is currently applied, because
  * leaving a curve running for an entry that no longer exists is the
  * incoherent outcome, not the safe one.
@@ -72,10 +73,11 @@ import '../styles/SongEqNotice.scss';
 const SongEqNotice = () => {
   const { t } = useTranslation();
   const notice = useSongEqNotice();
-  // Shares its corner with the Plus notices, which step aside for it.
-  useNoticeClaim('songEq', Boolean(notice));
+  // Shares its corner with the Plus notices, which step aside for it, and
+  // waits while Auto EQ's panel is open over it (`noticeTurn.ts`).
+  const isShown = useNoticeTurn('songEq', Boolean(notice));
 
-  if (!notice) {
+  if (!notice || !isShown) {
     return null;
   }
 
@@ -89,45 +91,47 @@ const SongEqNotice = () => {
       : t('songEq.noticeBody', { title, plays: entry.plays });
 
   return (
-    <CompactFrame
-      // Keyed on the match, so a second one while this is still up starts its
-      // linger over rather than inheriting what was left of the first.
-      key={notice.id}
-      className="song-eq-notice"
-      onAnimationEnd={(event) => {
-        if (isOwnAnimationEnd(event, 'song-eq-notice-linger')) {
-          endSongEqNotice(notice.id);
+    <DockedNotice>
+      <CompactFrame
+        // Keyed on the match, so a second one while this is still up starts its
+        // linger over rather than inheriting what was left of the first.
+        key={notice.id}
+        className="song-eq-notice"
+        onAnimationEnd={(event) => {
+          if (isOwnAnimationEnd(event, 'song-eq-notice-linger')) {
+            endSongEqNotice(notice.id);
+          }
+        }}
+        role="dialog"
+        aria-modal="false"
+        aria-describedby="song-eq-notice-body"
+        icon={<MenuIcon name="song" />}
+        title={t('songEq.noticeTitle')}
+        titleId="song-eq-notice-title"
+        closeLabel={t('support.close')}
+        onClose={() => endSongEqNotice(notice.id)}
+        actions={
+          <>
+            <button
+              type="button"
+              className="button small subtle"
+              onClick={undoSongEqLoan}
+            >
+              {t('songEq.undo')}
+            </button>
+            <button
+              type="button"
+              className="button small subtle"
+              onClick={forgetCurrentSongEq}
+            >
+              {t('songEq.forget')}
+            </button>
+          </>
         }
-      }}
-      role="dialog"
-      aria-modal="false"
-      aria-describedby="song-eq-notice-body"
-      icon={<MenuIcon name="song" />}
-      title={t('songEq.noticeTitle')}
-      titleId="song-eq-notice-title"
-      closeLabel={t('support.close')}
-      onClose={() => endSongEqNotice(notice.id)}
-      actions={
-        <>
-          <button
-            type="button"
-            className="button small subtle"
-            onClick={undoSongEqLoan}
-          >
-            {t('songEq.undo')}
-          </button>
-          <button
-            type="button"
-            className="button small subtle"
-            onClick={forgetCurrentSongEq}
-          >
-            {t('songEq.forget')}
-          </button>
-        </>
-      }
-    >
-      <p id="song-eq-notice-body">{body}</p>
-    </CompactFrame>
+      >
+        <p id="song-eq-notice-body">{body}</p>
+      </CompactFrame>
+    </DockedNotice>
   );
 };
 

@@ -5,7 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import '@testing-library/jest-dom';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { IAccountState } from '../../../main/account/session';
 import AccountDialog from '../../../renderer/account/AccountDialog';
@@ -20,6 +20,11 @@ const mockForgot = jest.fn((_email: string) => Promise.resolve());
 const mockReset = jest.fn((_details: unknown) => Promise.resolve());
 const mockAbandon = jest.fn(() => Promise.resolve());
 const mockSignOut = jest.fn(() => Promise.resolve());
+const neverAnswered = () =>
+  new Promise<boolean>(() => {
+    // Never answered.
+  });
+let mockGoogleAnswer: () => Promise<boolean> = neverAnswered;
 
 // The credits card loads the account's store on its own (`plus/sceneStore.ts`)
 // and has its own tests (`CreditsCard.test.tsx`); what is held here is the
@@ -77,12 +82,10 @@ jest.mock('../../../renderer/account/accountStore', () => ({
   resetAccountPassword: (details: unknown) => mockReset(details),
   abandonAccountPending: () => mockAbandon(),
   signOutAccount: () => mockSignOut(),
-  // The service's answer about Google never comes here: these cases are the
-  // email forms, and `googleSignIn.test.tsx` holds the Google button.
-  isGoogleSignInAvailable: () =>
-    new Promise<boolean>(() => {
-      // Never answered.
-    }),
+  // The service's answer about Google never comes unless a case gives one:
+  // most cases are the email form alone, and `googleSignIn.test.tsx` holds
+  // the Google button.
+  isGoogleSignInAvailable: () => mockGoogleAnswer(),
   signInWithGoogle: jest.fn(),
   cancelAccountAttempt: jest.fn(),
 }));
@@ -97,6 +100,7 @@ const button = (name: string) => screen.getByRole('button', { name });
 describe('the account panel', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockGoogleAnswer = neverAnswered;
   });
 
   it('opens the existing registration form when requested from the welcome', () => {
@@ -107,7 +111,13 @@ describe('the account panel', () => {
       'true',
     );
     expect(
-      screen.getByRole('button', { name: 'account.signUp' }),
+      screen.getByRole('button', { name: 'account.signUp.withEmail' }),
+    ).toBeInTheDocument();
+    // The rail says what creating one gets (Ivan approved it 2026-11-13).
+    expect(
+      screen.getByRole('heading', {
+        name: 'account.welcome.createTitle.one:1',
+      }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'terms.title' })).toBeNull();
   });
@@ -115,7 +125,7 @@ describe('the account panel', () => {
   it('says signing in is optional before it offers to do it', () => {
     renderDialog({ status: 'signed-out' });
     const dialog = screen.getByRole('dialog');
-    const optional = within(dialog).getByText('account.optional');
+    const optional = within(dialog).getByText('account.welcome.free');
     // Ahead of the form in the document, not merely present somewhere on it.
     // This app has promised since its first release that it is account-free,
     // and the panel has to lead with that still being true.
@@ -131,7 +141,9 @@ describe('the account panel', () => {
 
   it('signs in with what was typed, trimmed, and not before it could work', async () => {
     renderDialog({ status: 'signed-out' });
-    const submit = screen.getByRole('button', { name: 'account.signIn' });
+    const submit = screen.getByRole('button', {
+      name: 'account.signIn.withEmail',
+    });
     await userEvent.click(submit);
     expect(mockSignIn).not.toHaveBeenCalled();
     expect(
@@ -155,17 +167,25 @@ describe('the account panel', () => {
   });
 
   /**
-   * Emphasis follows recommendation. `button small` is the filled accent and
-   * `button small subtle` the quiet outline, and this is the assertion that
-   * would have caught the loud style landing on a decline button — which is a
-   * defect no test querying by role can otherwise see.
+   * Emphasis follows recommendation. Where Google is not offered, email is
+   * the one way in and its submit is loud; the emailed code's confirm is
+   * loud. This is the assertion that would have caught the loud style on
+   * the wrong button, which no test querying by role can otherwise see.
    */
   it('gives the loud style to the one action each form recommends', async () => {
     const { unmount } = renderDialog({ status: 'signed-out' });
-    expect(button('account.signIn')).toHaveClass('button', 'small');
-    expect(button('account.signIn')).not.toHaveClass('subtle');
+    expect(button('account.signIn.withEmail')).toHaveClass('button');
+    expect(button('account.signIn.withEmail')).not.toHaveClass('subtle');
     expect(button('account.forgot.link')).toHaveClass('account-link');
     unmount();
+
+    const code = renderDialog({
+      status: 'signed-out',
+      pending: { email: 'ada@example.com', purpose: 'signup' },
+    });
+    expect(button('account.code.confirmEmail')).toHaveClass('button');
+    expect(button('account.code.confirmEmail')).not.toHaveClass('subtle');
+    code.unmount();
 
     // Signed in, neither of the account's own two actions is recommended —
     // they are links beside the name, not buttons under it.
@@ -174,12 +194,66 @@ describe('the account panel', () => {
     expect(button('account.signOut')).not.toHaveClass('button');
   });
 
+  /**
+   * Under Google's button, email is the quiet way in until both fields hold
+   * something, and then the loud one: a grey button with an address and a
+   * password typed above it read as switched off (Ivan, 2026-11-19).
+   */
+  it('lights the email button under Google once both fields are filled', async () => {
+    mockGoogleAnswer = () => Promise.resolve(true);
+    renderDialog({ status: 'signed-out' });
+    await screen.findByRole('button', { name: 'account.google' });
+    const submit = button('account.signIn.withEmail');
+    expect(submit).toHaveClass('button', 'subtle');
+
+    await userEvent.type(
+      screen.getByLabelText(/^account.field.email/),
+      'ada@example.com',
+    );
+    expect(submit).toHaveClass('subtle');
+    await userEvent.type(
+      screen.getByLabelText(/account\.field\.password/),
+      'p',
+    );
+    expect(submit).toHaveClass('button');
+    expect(submit).not.toHaveClass('subtle');
+  });
+
+  it('gives the whole form side to Google while it is open in the browser', () => {
+    renderDialog({ status: 'busy', waiting: 'google' });
+    expect(
+      screen.getByRole('heading', { name: 'account.google.waitingTitle' }),
+    ).toBeInTheDocument();
+    expect(button('account.google.cancel')).toHaveClass('button', 'subtle');
+    // Nothing of the email form stays behind it, greyed out.
+    expect(screen.queryByLabelText(/^account.field.email/)).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'account.signIn.withEmail' }),
+    ).toBeNull();
+  });
+
+  it('shows and hides the password it was given, and says which it is doing', async () => {
+    renderDialog({ status: 'signed-out' });
+    const password = screen.getByLabelText(/account\.field\.password/);
+    expect(password).toHaveAttribute('type', 'password');
+    await userEvent.click(button('account.field.showPassword'));
+    expect(password).toHaveAttribute('type', 'text');
+    expect(button('account.field.hidePassword')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await userEvent.click(button('account.field.hidePassword'));
+    expect(password).toHaveAttribute('type', 'password');
+  });
+
   it('creates an account with a short enough password refused before it is sent', async () => {
     renderDialog({ status: 'signed-out' });
     await userEvent.click(screen.getByRole('tab', { name: 'account.signUp' }));
-    const submit = screen.getByRole('button', { name: 'account.signUp' });
-
-    await userEvent.type(screen.getByLabelText(/account\.field\.name/), 'Ada');
+    const submit = screen.getByRole('button', {
+      name: 'account.signUp.withEmail',
+    });
+    // No name here: the gallery's name is chosen in the account, later.
+    expect(screen.queryByLabelText(/account\.field\.name/)).toBeNull();
     await userEvent.type(
       screen.getByLabelText(/^account.field.email/),
       'ada@example.com',
@@ -203,7 +277,6 @@ describe('the account panel', () => {
     expect(mockSignUp).toHaveBeenCalledWith({
       email: 'ada@example.com',
       password: 'shortenough',
-      name: 'Ada',
     });
   });
 
@@ -215,7 +288,7 @@ describe('the account panel', () => {
     expect(
       screen.getByText('account.code.sent:ada@example.com'),
     ).toBeInTheDocument();
-    const confirm = button('account.code.confirm');
+    const confirm = button('account.code.confirmEmail');
     await userEvent.click(confirm);
     expect(mockConfirm).not.toHaveBeenCalled();
 
@@ -229,7 +302,12 @@ describe('the account panel', () => {
 
     await userEvent.click(button('account.code.sendAgain'));
     expect(mockResend).toHaveBeenCalled();
-    expect(button('account.code.sentAgain')).toBeDisabled();
+    // Sent again is said, with the link taken away until a failure gives it
+    // back: a second press inside the server's minute would only be refused.
+    expect(screen.getByText('account.code.sentAgain')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'account.code.sendAgain' }),
+    ).toBeNull();
 
     await userEvent.click(button('account.code.otherEmail'));
     expect(mockAbandon).toHaveBeenCalled();
@@ -266,7 +344,7 @@ describe('the account panel', () => {
     expect(mockForgot).toHaveBeenCalledWith('ada@example.com');
 
     await userEvent.click(button('account.backToSignIn'));
-    expect(button('account.signIn')).toBeInTheDocument();
+    expect(button('account.signIn.withEmail')).toBeInTheDocument();
   });
 
   it('disables the form and relabels the button while a request is out', () => {
@@ -281,7 +359,7 @@ describe('the account panel', () => {
     const password = screen.getByLabelText('account.field.password');
     fireEvent.change(email, { target: { value: 'invalid address' } });
     fireEvent.change(password, { target: { value: 'x'.repeat(129) } });
-    await userEvent.click(button('account.signIn'));
+    await userEvent.click(button('account.signIn.withEmail'));
     expect(email).toHaveAttribute('aria-invalid', 'true');
     expect(password).toHaveAccessibleDescription(
       'account.validation.passwordLong:8',
@@ -291,7 +369,7 @@ describe('the account panel', () => {
       target: { value: `${'a'.repeat(250)}@example.com` },
     });
     fireEvent.change(password, { target: { value: 'valid password' } });
-    await userEvent.click(button('account.signIn'));
+    await userEvent.click(button('account.signIn.withEmail'));
     expect(mockSignIn).not.toHaveBeenCalled();
   });
 
@@ -304,11 +382,11 @@ describe('the account panel', () => {
     fireEvent.change(screen.getByLabelText('account.field.password'), {
       target: { value: 'valid password' },
     });
-    await userEvent.click(button('account.signIn'));
+    await userEvent.click(button('account.signIn.withEmail'));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'account.error.network',
     );
-    expect(button('account.signIn')).toBeEnabled();
+    expect(button('account.signIn.withEmail')).toBeEnabled();
   });
 
   it('names who is signed in, and offers to sign out', async () => {
@@ -509,6 +587,49 @@ describe('the name on the board, from the account panel', () => {
     await userEvent.click(button('profile.name.save'));
     expect(bridge.plusCreateProfile).toHaveBeenCalledWith('ivan_c', 'Ivan C');
     expect(await screen.findByText('@ivan_c')).toBeInTheDocument();
+  });
+
+  // A publication refused for want of a name opens the panel on its form.
+  it('opens on the name form when asked to, once the server has answered', async () => {
+    let answer: (value: unknown) => void = () => undefined;
+    bridge.plusProfile.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    bridge.plusCreateProfile.mockResolvedValue({ ok: true, value: NAMED });
+    mockAccountState = {
+      status: 'signed-in',
+      identity: { id: 'u-1', name: 'Ada Lovelace', email: 'ada@example.com' },
+    };
+    render(<AccountDialog onClose={jest.fn()} initialPage="name" />);
+    // Not before the answer: the form starts from the name there may be.
+    expect(screen.queryByLabelText('profile.name.name')).toBeNull();
+    await act(async () => {
+      answer({ ok: true, value: null });
+    });
+    expect(screen.getByText('profile.name.title')).toBeInTheDocument();
+    // The caret is in the handle: typing starts at once (Ivan, 2026-11-14).
+    expect(screen.getByLabelText(/profile\.name\.handle/)).toHaveFocus();
+    await userEvent.type(
+      screen.getByLabelText(/profile\.name\.handle/),
+      'ivan_c',
+    );
+    await userEvent.type(screen.getByLabelText('profile.name.name'), 'Ivan C');
+    await userEvent.click(button('profile.name.save'));
+    expect(bridge.plusCreateProfile).toHaveBeenCalledWith('ivan_c', 'Ivan C');
+    expect(screen.queryByLabelText('profile.name.name')).toBeNull();
+  });
+
+  it('opens with the name form put away when not asked for it', async () => {
+    bridge.plusProfile.mockResolvedValue({ ok: true, value: null });
+    signedIn();
+    expect(
+      await screen.findByRole('button', { name: 'profile.name.choose' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText('profile.name.name')).toBeNull();
+    // Nothing to type into, so the caret is in no field.
+    expect(document.activeElement?.tagName).not.toBe('INPUT');
   });
 
   it('offers neither until the server has said whether there is a name', () => {

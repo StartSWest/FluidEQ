@@ -4,10 +4,9 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { IDeEsserSettings, TDeEsserMode } from '../../common/dsp/deEsser';
+import { IDeEsserSettings } from '../../common/dsp/deEsser';
 import {
   DE_ESSER_PRESET_GROUPS,
-  IDeEsserPreset,
   TDeEsserPresetGroup,
 } from '../../common/dsp/deEsserPresets';
 import { DE_ESSER_CATALOGUE } from '../../common/dsp/stageCatalogues';
@@ -16,7 +15,9 @@ import VoicingIcon from '../icons/VoicingIcon';
 import { useTranslation } from '../utils/I18nContext';
 import RichPick, { IRichPickEntry } from '../widgets/RichPick';
 import DspBarIcon from './DspBarIcon';
+import { deEsserFigures } from './stageFigures';
 import useStagePresets from './useStagePresets';
+import { scopedGroups, useDspPresetScope } from './presetScope';
 
 interface IDspDeEsserBarProps {
   deEsser: IDeEsserSettings;
@@ -28,12 +29,9 @@ interface IDspDeEsserBarProps {
 const GROUP_KEYS: Record<TDeEsserPresetGroup, TranslationKey> = {
   music: 'dsp.deEsserPresetGroup.music',
   speech: 'dsp.deEsserPresetGroup.speech',
-};
-
-export const DE_ESSER_MODE_KEYS: Record<TDeEsserMode, TranslationKey> = {
-  spectral: 'dsp.deEsser.mode.spectral',
-  treble: 'dsp.deEsser.mode.treble',
-  whole: 'dsp.deEsser.mode.whole',
+  genre: 'dsp.eqPresetGroup.genre',
+  gaming: 'dsp.deEsserPresetGroup.gaming',
+  mic: 'dsp.eqPresetGroup.mic',
 };
 
 const isGroup = (group: string | undefined): group is TDeEsserPresetGroup =>
@@ -53,34 +51,20 @@ const DspDeEsserBar = ({
   const { t } = useTranslation();
   const saved = useStagePresets('deEsser', deEsser, onChange, onCommit);
 
-  /**
-   * The three things that tell one profile from another, derived rather than
-   * written as a sentence, so the menu cannot go on describing a profile
-   * after somebody retunes it: how deep it may cut (the figure each is known
-   * by), how, and where it listens.
-   */
-  const profileHint = (preset: IDeEsserPreset): string =>
-    [
-      t('dsp.deEsser.upTo', {
-        db: `−${preset.settings.rangeDb.toFixed(0)} dB`,
-      }),
-      t(DE_ESSER_MODE_KEYS[preset.settings.mode]),
-      preset.settings.centreOnly
-        ? t('dsp.deEsser.where.centre')
-        : t('dsp.deEsser.where.all'),
-    ].join(' · ');
-
-  const factoryEntries: IRichPickEntry[] = DE_ESSER_PRESET_GROUPS.flatMap(
-    (group) =>
-      DE_ESSER_CATALOGUE.profiles
-        .filter((preset) => preset.group === group)
-        .map((preset) => ({
-          id: preset.id,
-          name: t(preset.labelKey as TranslationKey),
-          hint: profileHint(preset),
-          group,
-          icon: <VoicingIcon className="rich-pick__glyph" />,
-        })),
+  const scope = useDspPresetScope();
+  const factoryEntries: IRichPickEntry[] = scopedGroups(
+    DE_ESSER_PRESET_GROUPS,
+    scope,
+  ).flatMap((group) =>
+    DE_ESSER_CATALOGUE.profiles
+      .filter((preset) => preset.group === group)
+      .map((preset) => ({
+        id: preset.id,
+        name: t(preset.labelKey as TranslationKey),
+        hint: deEsserFigures(preset.settings, t),
+        group,
+        icon: <VoicingIcon className="rich-pick__glyph" />,
+      })),
   );
   // Saved profiles first, as the EQ lists its own.
   const entries: IRichPickEntry[] = [...saved.entries, ...factoryEntries];
@@ -163,6 +147,7 @@ const DspDeEsserBar = ({
           <button
             type="button"
             className="button small subtle"
+            title={t('dsp.eqPreset.reset')}
             onClick={() => applyPreset('vocalMusic', false)}
           >
             <DspBarIcon name="reset" />

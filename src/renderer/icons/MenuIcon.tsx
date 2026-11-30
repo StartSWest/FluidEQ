@@ -16,6 +16,9 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import CoinGlyph from '../plus/CoinGlyph';
+import { SceneMarkPaths } from './SceneMark';
+
 /**
  * Glyphs for the actions menu and the panel buttons.
  *
@@ -39,6 +42,11 @@ const PATHS: Record<string, string> = {
   // this size and leave a grey blob.
   settings:
     'M9.5 3.8h5l.7 2.1 2 1.2 2.2-.4 2.1 3.6M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6',
+  // A band's bell with its handle at the peak: how the EQ's bands are shaped
+  // and applied, which is what EQ mode sets (Ivan, 2026-11-28: "find a nice
+  // icon"). It wore `settings`, a broken cog nobody could read at 14px.
+  eqMode:
+    'M2.5 18.5c3.6 0 5.3-6.6 7.7-9.2M13.8 9.3c2.4 2.6 4.1 9.2 7.7 9.2M14.3 7.6a2.3 2.3 0 1 1-4.6 0 2.3 2.3 0 0 1 4.6 0',
   // Arrow coming up out of a tray: bring a file in.
   import:
     'M12 15V5m0 0L8.5 8.5M12 5l3.5 3.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3',
@@ -57,6 +65,8 @@ const PATHS: Record<string, string> = {
   // its six rows, which left nothing to recognise any of them by.
   guide:
     'M12 7c-2-1.5-5-2-8-1.5V18c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5.5c-3-.5-6 0-8 1.5zM12 7v12.5',
+  // A page with its lines: the release notes, every change written down.
+  notes: 'M6 3.5h8l4 4V20H6V3.5zM14 3.5v4h4M9 11.5h6M9 15h6M9 8h2.5',
   // A wrapped present: what is new in this version.
   gift: 'M4.5 9.5h15V13h-15zM6 13h12v7H6zM12 9.5V20M12 9.5C11 7 7.5 6 7.5 8c0 1.5 3 1.5 4.5 1.5zM12 9.5c1-2.5 4.5-3.5 4.5-1.5 0 1.5-3 1.5-4.5 1.5z',
   // A flag on its pole: raise a problem with us.
@@ -85,6 +95,9 @@ const PATHS: Record<string, string> = {
   plus: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8.5v7M8.5 12h7',
   // Four rails of different heights: a band layout in miniature.
   layout: 'M6 6v12M10 9v9M14 5v13M18 8v10',
+  // A gamepad, the Gaming Lab's: the same pad the game rows fall back to.
+  gamepad:
+    'M8 7.5h8a5 5 0 0 1 5 5v1a3.6 3.6 0 0 1-6.3 2.4l-.7-.8h-4l-.7.8A3.6 3.6 0 0 1 3 13.5v-1a5 5 0 0 1 5-5zM7.4 11.4v2.4M6.2 12.6h2.4M15.8 11.6h.01M18 13.4h.01',
   // Circled i.
   info: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 11v5M12 8h0',
   // Clock face, hands short of noon: a file found but not yet read, distinct
@@ -144,6 +157,16 @@ const PATHS: Record<string, string> = {
   // `next`, whose bar makes it a transport's skip.
   forward: 'M9.5 6l6 6-6 6',
   play: 'M9 6l8 6-8 6V6z',
+  // Play at a size a loud button carries it: the triangle filling its grid,
+  // its corners rounded. `play` above is a transport's, drawn small and
+  // sharp; at 13px in the record's Play it read as a speck (Ivan, 2026-11-15:
+  // "that icon is too small and ugly"). Drawn to be filled, not stroked.
+  playSolid:
+    'M7.5 5.2v13.6a1.2 1.2 0 0 0 1.8 1l11-6.8a1.2 1.2 0 0 0 0-2l-11-6.8a1.2 1.2 0 0 0-1.8 1z',
+  // Two crossing paths with their arrowheads: play in another order. The set
+  // had none; the Surprise draw's own glyph carries a spark and is its own.
+  shuffle:
+    'M4 7h3c2 0 3 1 4.3 3l1.4 2c1.3 2 2.3 3 4.3 3h3M4 17h3c2 0 3-1 4-2.5M13.7 9.5C15 7.8 16 7 18 7h2M17.5 4.5L20 7l-2.5 2.5M17.5 12.5L20 15l-2.5 2.5',
   pause: 'M9 6v12M15 6v12',
   stop: 'M6 6h12v12H6V6z',
   volume: 'M5 10v4h3l4 3V7l-4 3H5M15 9a4 4 0 0 1 0 6',
@@ -153,12 +176,6 @@ const PATHS: Record<string, string> = {
   album:
     'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 10.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z',
   artist: 'M12 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM5.5 19.5a6.5 6.5 0 0 1 13 0',
-  // A spark with a small plus beside it: the Plus tab, where the members'
-  // visualizers and the Studio live. The same spark the Plus
-  // card inside it wears. It was a speech bubble while the tab was only the
-  // community's chat, which has since given way to the Forum tab.
-  plusTab:
-    'M10.5 3.5Q11.4 9.6 17.5 10.5 11.4 11.4 10.5 17.5 9.6 11.4 3.5 10.5 9.6 9.6 10.5 3.5zM18.5 15.5v6M15.5 18.5h6',
   // The forum: a bubble with a second behind it, GitHub's own picture for
   // Discussions. The back one is only its right and lower edges, set clear of
   // the front one — a full overlapping pair reads as a blot at 13px.
@@ -172,6 +189,10 @@ const PATHS: Record<string, string> = {
     'M4 11.5V5.5A1.5 1.5 0 0 1 5.5 4h6l8.5 8.5-7.5 7.5L4 11.5zM8.4 7.9a.9.9 0 1 1-1.8 0 .9.9 0 0 1 1.8 0',
   song: 'M9 16.5V5.5l9-2v11M9 16.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM18 14.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',
   video: 'M3.5 6.5h17v11h-17zM10 9.75l4.5 2.25L10 14.25z',
+  // The video's frame with two caption lines across its foot: a video's
+  // Subtitles tab, where a song's has the microphone.
+  subtitles:
+    'M3.5 5.5h17v13h-17zM7 12.5h3M12.5 12.5h4.5M7 15.5h6M15.5 15.5h1.5',
   // The library's three shelves, for when the tab is too narrow to name them.
   // Rows with a leading mark for the table, four panes for the grid, and a
   // sleeve standing between two turned neighbours for cover flow — which is
@@ -186,6 +207,16 @@ const PATHS: Record<string, string> = {
     'M12 3.5l7 2.8V12c0 4.3-2.9 7.3-7 8.5-4.1-1.2-7-4.2-7-8.5V6.3l7-2.8zM9 12l2 2 4-4',
   // A disk with its label and shutter: keep this as a named thing.
   save: 'M5 4.5h11l3 3V19a.5.5 0 0 1-.5.5h-13A.5.5 0 0 1 5 19V4.5zM8 4.5v4.5h7V4.5M8 19.5v-6h8v6',
+  // The same disk with a curve where its label goes: keep an EQ (the bands
+  // toolbar's Save EQ), told apart from the song's plain Save beside Auto EQ
+  // when the row is down to glyphs.
+  saveEq:
+    'M5 4.5h11l3 3V19a.5.5 0 0 1-.5.5h-13A.5.5 0 0 1 5 19V4.5zM8 4.5v4.5h7V4.5M7.5 16c1.5-3 3-3 4.5 0s3 3 4.5 0',
+  // The folder with the same curve in it: open a saved EQ (the name of the
+  // one on, beside the disk), told apart from the disk when the row is down
+  // to glyphs.
+  openEq:
+    'M3.5 7.5h6l2-2h3l2 2h4v10.5a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V7.5zM7.5 14.5c1.5-3 3-3 4.5 0s3 3 4.5 0',
   // A screen on its stand: the desktop.
   monitor: 'M3.5 5h17v11h-17zM9 20h6M12 16v4',
   // An arrow coming in from the right: sound arriving from another computer.
@@ -223,19 +254,25 @@ const PATHS: Record<string, string> = {
     'M8.5 5H6.5a1 1 0 0 0-1 1v13.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M9 3.5h6V7H9zM9 11.5h6M9 15h4',
   // A pushpin: kept on screen, beside what it is about.
   pin: 'M8 3.5h8M9.5 3.5V10L6 13.5h12L14.5 10V3.5M12 13.5V21',
+  // The pin struck through: release the panel kept on screen.
+  pinOff: 'M8 3.5h8M9.5 3.5V10L6 13.5h12L14.5 10V3.5M12 13.5V21M4 4l16 16',
   // A bell: a count that asks for attention.
   bell: 'M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5l1.5-1.5zM10 20.5h4',
   // The bell struck through: that count switched off.
   bellOff:
     'M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5l1.5-1.5zM10 20.5h4M4 4l16 16',
-  // A credit, the scene store's coin: the Glyph's, on this grid.
-  credit:
-    'M12 3.5a8 8.5 0 1 0 0 17 8 8.5 0 0 0 0-17zM12 7.5a4.2 4.6 0 1 0 0 9.2 4.2 4.6 0 0 0 0-9.2zM12 10v4.2',
   // Two ticks: everything read.
   checkAll: 'M2.5 12.5l4.5 4.5 9.5-9.5M11 17l9.5-9.5',
 };
 
-export type MenuIconName = keyof typeof PATHS;
+/**
+ * 'scene' is the scene mark (`SceneMark.tsx`), drawn on its own 20-unit grid
+ * at its own 1.5 stroke - the same weight as these, scaled - from the one
+ * source the Gallery row draws it from. The Scenes tab wore a sparkle here
+ * while the row under it wore the mark (Ivan, 2026-11-13: "put the graph
+ * one, the same as in the gallery").
+ */
+export type MenuIconName = keyof typeof PATHS | 'scene';
 
 interface IMenuIconProps {
   name: MenuIconName;
@@ -246,6 +283,28 @@ export default function MenuIcon({
   name,
   className = 'menu-icon',
 }: IMenuIconProps) {
+  // A credit is the 3D coin everywhere it appears, a returned credit's
+  // notice included (Ivan, 2026-11-13).
+  if (name === 'credit') {
+    return <CoinGlyph className={className} />;
+  }
+  if (name === 'scene') {
+    return (
+      <svg
+        className={className}
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <SceneMarkPaths />
+      </svg>
+    );
+  }
   return (
     <svg
       className={className}

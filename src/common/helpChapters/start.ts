@@ -1,38 +1,70 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { OFFICIAL_SITE_URL } from '../branding';
-import { type IHelpChapter, WINDOW } from './model';
+import { type IHelpChapter } from './model';
+import ENGINE_CHAPTER from './engine';
 
 /** Getting started: the first session, the window, what a PC needs and the engine. */
 const START_CHAPTERS = [
   {
     id: 'start',
     group: 'start',
+    // The EQ page as it opens, drawn by its own parts
+    // (`help/live/eqPageFigures`) from a made-up EQ: the section pills, the
+    // graph, the tab row and the bands. Each part's own controls are
+    // numbered in the EQ and graph chapters.
     figures: [
-      { image: '03-eq-parametric-bands-and-live-response.png', ...WINDOW },
-    ],
-    // The first-steps film, where the site shows it (Ivan, 2026-09-30: "put
-    // it on the site and be able to be streamed by the app"). Its poster is
-    // the chapter's own capture until the film's first frame replaces it.
-    video: {
-      src: `${OFFICIAL_SITE_URL}/video/first-steps.mp4`,
-      captions: {
-        src: `${OFFICIAL_SITE_URL}/video/first-steps.en.vtt`,
-        lang: 'en',
+      {
+        live: 'eq-page',
+        width: 1180,
+        height: 800,
+        still: 'help/eq-page.png',
+        controls: [
+          {
+            target: '.workspace-tab-group',
+            name: 'help.start.pagesName',
+            text: 'help.start.pages',
+          },
+          {
+            target: '.eq-engine-line',
+            name: 'help.start.engineName',
+            text: 'help.start.engine',
+          },
+          {
+            target: '.game-mode-switch',
+            name: 'dsp.latency.gameMode',
+            text: 'help.eq.gameMode',
+          },
+          {
+            target: '.latency-readout',
+            name: 'dsp.latency.label',
+            text: 'help.start.delay',
+          },
+          {
+            target: '.graph-plot',
+            name: 'help.start.graphName',
+            text: 'help.start.graph',
+          },
+          {
+            target: '.eq-layer-tabs__list',
+            name: 'help.start.tabsName',
+            text: 'help.start.tabs',
+          },
+          {
+            target: '.bands-rail',
+            name: 'help.start.bandsName',
+            text: 'help.start.bands',
+          },
+        ],
       },
-      page: `${OFFICIAL_SITE_URL}/#first-steps`,
-      title: 'help.start.videoTitle',
-      note: 'help.start.videoNote',
-      poster: '03-eq-parametric-bands-and-live-response.png',
-    },
+    ],
   },
   {
     // The window's frame. The title bar is drawn by its own parts
     // (`help/live/windowFigures`) and framed in two, cut at the signal:
     // whole, it is drawn too small in the guide to read a label. The drawing
     // is laid out wider than the bar ever comes to, so nothing in it wraps,
-    // and each tab is found by its place in its strip. Its stills are the
-    // 2.0 captures, for the exported guide.
+    // and each tab is found by its place in its strip. The exported guide's
+    // stills are captured from this same drawing (docs/guide-captures.md).
     //
     // The rails are captures from the running window at 2560 x 1392 on
     // 2026-09-29: their boxes are the elements' own rectangles, and each
@@ -49,12 +81,12 @@ const START_CHAPTERS = [
         // at 10 the right figure showed a sliver of the signal's rim.
         margin: 6,
         caption: 'help.window.headerLeftCaption',
-        still: '37-header-left.png',
+        still: 'help/header-left.png',
         controls: [
           {
             target: '.window-titlebar__left .workspace-tab:nth-of-type(1)',
-            name: 'tabs.media',
-            text: 'help.window.media',
+            name: 'tabs.plus',
+            text: 'help.window.plus',
           },
           {
             target: '.window-titlebar__left .workspace-tab:nth-of-type(2)',
@@ -63,6 +95,16 @@ const START_CHAPTERS = [
           },
           {
             target: '.window-titlebar__left .workspace-tab:nth-of-type(3)',
+            name: 'mic.tab',
+            text: 'help.window.mic',
+          },
+          {
+            target: '.window-titlebar__left .workspace-tab:nth-of-type(4)',
+            name: 'gaming.tab',
+            text: 'help.window.gaming',
+          },
+          {
+            target: '.window-titlebar__left .workspace-tab:nth-of-type(5)',
             name: 'tabs.eq',
             text: 'help.window.eq',
           },
@@ -81,7 +123,7 @@ const START_CHAPTERS = [
         frame: '.window-titlebar__right',
         margin: 6,
         caption: 'help.window.headerRightCaption',
-        still: '38-header-right.png',
+        still: 'help/header-right.png',
         controls: [
           {
             target: '.window-titlebar__right .workspace-tab:nth-of-type(1)',
@@ -99,10 +141,9 @@ const START_CHAPTERS = [
             text: 'help.window.karaoke',
           },
           {
-            // Only in a build with accounts (`WorkspaceTabsRight`).
             target: '.window-titlebar__right .workspace-tab:nth-of-type(4)',
-            name: 'tabs.plus',
-            text: 'help.window.plus',
+            name: 'tabs.media',
+            text: 'help.window.media',
           },
           {
             target: '.support-pet',
@@ -122,36 +163,38 @@ const START_CHAPTERS = [
         ],
       },
       {
-        image: '39-rail-left.png',
-        width: 140,
-        height: 1270,
+        // The rail drawn by its own widgets (`help/live/railFigures`), in a
+        // column of its own width and a short window's height.
+        live: 'rail-left',
+        width: 132,
+        height: 700,
         caption: 'help.window.railCaption',
+        still: 'help/rail-left.png',
         controls: [
           {
-            box: [18, 22, 96, 123],
+            target: '.side-bar__power-button',
             name: 'sidebar.systemEq',
             text: 'help.window.systemEq',
           },
           {
-            box: [18, 166, 96, 123],
+            target: '.side-bar__preamp .knob-readout',
             name: 'sidebar.preamp',
             text: 'help.window.preamp',
           },
           {
-            box: [18, 297, 96, 43],
+            target: '.side-bar__preamp .switch',
             name: 'sidebar.autoPreamp',
             text: 'help.window.autoNormalize',
           },
           {
-            // The card's head and switch only: the meter below is its own
-            // control, and one box holding the other would stop either line
-            // from reaching its own without crossing.
-            box: [18, 361, 96, 43],
+            // The switch alone: the row's label runs the rail's width, and
+            // a line to it would cross the meter's.
+            target: '.side-bar > .side-bar__row .switch',
             name: 'sidebar.graphView',
             text: 'help.window.responseGraph',
           },
           {
-            box: [18, 425, 96, 827],
+            target: '.side-bar__well',
             name: 'help.window.meterName',
             text: 'help.window.meter',
           },
@@ -166,8 +209,7 @@ const START_CHAPTERS = [
     // and what new"). The drawing lays the whole player out as its window
     // holds it, 480 CSS pixels wide, and each figure frames one part of it:
     // the whole player held twenty-seven numbered controls, which no layout
-    // keeps readable. Each control is found by its own class on the drawing;
-    // the stills are the 2.0 captures, for the exported guide.
+    // keeps readable. Each control is found by its own class on the drawing.
     id: 'player',
     group: 'start',
     figures: [
@@ -177,7 +219,7 @@ const START_CHAPTERS = [
         height: 362,
         frame: '.player-title, .player-top',
         caption: 'help.player.topCaption',
-        still: '42-player-top.png',
+        still: 'help/player-top.png',
         controls: [
           {
             target: '.player-title__mark',
@@ -194,11 +236,6 @@ const START_CHAPTERS = [
             target: '.window-mode-switch',
             name: 'player.switch.name',
             text: 'help.player.switch',
-          },
-          {
-            target: '.player-hero__key',
-            name: 'graph.view.fullscreen',
-            text: 'help.player.fullScreen',
           },
           {
             target: '.player-source',
@@ -250,28 +287,29 @@ const START_CHAPTERS = [
         height: 330,
         frame: '.player-sound',
         caption: 'help.player.eqCaption',
-        still: '43-player-eq.png',
+        still: 'help/player-sound.png',
         controls: [
-          {
-            target: '.player-sound__fold',
-            name: 'player.sound.title',
-            text: 'help.player.soundFold',
-          },
-          {
-            target: '.voicing-pick',
-            name: 'dsp.presets',
-            text: 'help.eq.voicing',
-          },
-          { target: '.player-split', name: 'eq.smart', text: 'help.eq.smart' },
           {
             target: '.player-sound__power',
             name: 'sidebar.systemEq',
             text: 'help.window.systemEq',
           },
           {
-            target: '.player-eq__faces',
-            name: 'eq.tone',
+            // The first tab: the list lays its tabs into the head's row and
+            // draws no box of its own to point at (`_miniPlayerSound.scss`).
+            target: '.player-sound__tabs > .eq-layer-tabs__tab',
+            name: 'eq.tabs.bands',
             text: 'help.player.tone',
+          },
+          {
+            target: '.voicing-pick',
+            name: 'dsp.presets',
+            text: 'help.eq.voicing',
+          },
+          {
+            target: '.player-sound__fold',
+            name: 'player.sound.title',
+            text: 'help.player.soundFold',
           },
           {
             target: '.player-bands > :first-child',
@@ -289,14 +327,19 @@ const START_CHAPTERS = [
             text: 'help.eq.layouts',
           },
           {
+            target: '.clear-eq-trigger',
+            name: 'eq.clear',
+            text: 'help.eq.clear',
+          },
+          {
             target: '.eq-mode-trigger',
             name: 'eq.mode',
             text: 'help.player.mode',
           },
           {
-            target: '.clear-eq-trigger',
-            name: 'eq.clear',
-            text: 'help.eq.clear',
+            target: '.eq-auto',
+            name: 'autoEq.title',
+            text: 'help.eq.smart',
           },
         ],
       },
@@ -306,7 +349,7 @@ const START_CHAPTERS = [
         height: 280,
         frame: '.player-shelf, .player-foot',
         caption: 'help.player.queueCaption',
-        still: '44-player-queue.png',
+        still: 'help/player-queue.png',
         controls: [
           {
             target: '.player-shelf__tab',
@@ -361,7 +404,7 @@ const START_CHAPTERS = [
         height: 560,
         frame: '.player-menu',
         caption: 'help.player.menuCaption',
-        still: '45-player-menu.png',
+        still: 'help/player-menu.png',
         controls: [
           {
             target: '.player-menu__home',
@@ -402,7 +445,7 @@ const START_CHAPTERS = [
         width: 480,
         height: 64,
         caption: 'help.player.foldedCaption',
-        still: '46-player-folded.png',
+        still: 'help/player-folded.png',
         controls: [
           {
             target: '.player-fold__mark',
@@ -436,34 +479,7 @@ const START_CHAPTERS = [
     group: 'start',
     figures: [],
   },
-  {
-    id: 'engine',
-    group: 'start',
-    figures: [
-      {
-        image: '15-engine-dialog.png',
-        width: 832,
-        height: 453,
-        controls: [
-          {
-            box: [309, 65, 478, 159],
-            name: 'engine.fluid.name',
-            text: 'help.engine.fluid',
-          },
-          {
-            box: [309, 232, 478, 119],
-            name: 'engine.apo.name',
-            text: 'help.engine.apo',
-          },
-          {
-            box: [743, 389, 54, 32],
-            name: 'engine.apply',
-            text: 'help.engine.apply',
-          },
-        ],
-      },
-    ],
-  },
+  ENGINE_CHAPTER,
 ] as const satisfies readonly IHelpChapter[];
 
 export default START_CHAPTERS;

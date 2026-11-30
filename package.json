@@ -1,6 +1,6 @@
 {
   "name": "fluideq",
-  "version": "2.2.0",
+  "version": "2.6.0",
   "type": "commonjs",
   "description": "Open-source system-wide parametric EQ with automatic per-device profiles",
   "keywords": [
@@ -33,11 +33,15 @@
   "scripts": {
     "docs:guide": "ts-node ./.erb/scripts/export-user-guide.ts",
     "docs:captures": "cross-env TS_NODE_TRANSPILE_ONLY=true ts-node ./scripts/help-captures/capture.ts",
+    "docs:stills": "cross-env TS_NODE_TRANSPILE_ONLY=true ts-node ./scripts/help-captures/stills.ts",
+    "docs:gallery-ground": "cross-env TS_NODE_TRANSPILE_ONLY=true ts-node ./scripts/gallery-ground/capture.ts",
+    "stills:looks": "cross-env TS_NODE_TRANSPILE_ONLY=true ts-node ./scripts/look-stills/generate.ts",
     "dev": "node ./.erb/scripts/dev.cjs",
     "dev:sandbox": "node ./.erb/scripts/dev-sandbox.cjs",
     "build": "pnpm build:native-dsp && concurrently \"pnpm build:main\" \"pnpm build:renderer\"",
     "build:native-dsp": "ts-node ./.erb/scripts/build-native-dsp.ts",
     "build:native-dsp:clean": "ts-node ./.erb/scripts/build-native-dsp.ts --clean",
+    "test:music": "ts-node ./.erb/scripts/build-native-dsp.ts --music-test && ts-node ./.erb/scripts/smoke-host-handover.ts",
     "build:room-heads": "ts-node ./.erb/scripts/build-room-heads.ts",
     "fixtures:codecs": "ts-node ./.erb/scripts/make-codec-fixtures.ts",
     "test:native-dsp": "ts-node ./.erb/scripts/build-native-dsp.ts --test && ts-node ./.erb/scripts/smoke-native-dsp.ts && cross-env TS_NODE_TRANSPILE_ONLY=true ts-node ./.erb/scripts/smoke-wire-bounds.ts && ts-node ./.erb/scripts/smoke-supervisor.ts && ts-node ./.erb/scripts/smoke-orphan.ts && ts-node ./.erb/scripts/smoke-playback.ts && ts-node ./.erb/scripts/smoke-decoders.ts && cross-env TS_NODE_TRANSPILE_ONLY=true ts-node ./.erb/scripts/smoke-presets.ts && cross-env TS_NODE_TRANSPILE_ONLY=true ts-node ./.erb/scripts/smoke-device.ts && cross-env TS_NODE_TRANSPILE_ONLY=true ts-node ./.erb/scripts/smoke-analysis.ts && cross-env TS_NODE_TRANSPILE_ONLY=true ts-node ./.erb/scripts/smoke-crossfade.ts && ts-node ./.erb/scripts/smoke-remote-playback.ts && cross-env TS_NODE_TRANSPILE_ONLY=true ts-node ./.erb/scripts/smoke-share-service.ts && cross-env TS_NODE_TRANSPILE_ONLY=true ts-node ./.erb/scripts/smoke-tray-host.ts && cross-env TS_NODE_TRANSPILE_ONLY=true ts-node ./.erb/scripts/smoke-scene-host.ts && cross-env TS_NODE_TRANSPILE_ONLY=true ts-node ./.erb/scripts/smoke-desktop-host.ts && ts-node ./.erb/scripts/smoke-game-watch.ts",
@@ -46,10 +50,11 @@
     "build:renderer": "cross-env NODE_ENV=production TS_NODE_TRANSPILE_ONLY=true webpack --config ./.erb/configs/webpack.config.renderer.prod.cjs",
     "postinstall": "ts-node .erb/scripts/postinstall.ts",
     "lint": "cross-env NODE_ENV=development eslint . --ext .js,.jsx,.ts,.tsx",
+    "make-app-icons": "ts-node .erb/scripts/make-app-icons.ts && pnpm make-tray-badge-icon",
     "make-tray-badge-icon": "ts-node .erb/scripts/make-tray-badge-icon.ts",
     "fetch-apo": "ts-node ./.erb/scripts/fetch-equalizer-apo.ts",
     "fetch-apo:source": "ts-node ./.erb/scripts/fetch-equalizer-apo.ts --source",
-    "package": "ts-node ./.erb/scripts/clean.js dist && pnpm fetch-apo && pnpm licenses:notices --check && cross-env FLUIDEQ_NO_ADDONS=1 pnpm build && ts-node ./.erb/scripts/check-release-addons.ts && electron-builder build --publish never",
+    "package": "ts-node ./.erb/scripts/check-release-desktop-share.ts && ts-node ./.erb/scripts/clean.js dist && pnpm fetch-apo && pnpm licenses:notices --check && pnpm build && electron-builder build --publish never",
     "licenses:notices": "ts-node ./.erb/scripts/generate-third-party-licenses.ts",
     "prepare": "husky",
     "rebuild": "electron-rebuild --parallel --types prod,dev,optional --module-dir release/app",
@@ -69,13 +74,14 @@
     "typecheck:styles": "ts-node ./.erb/scripts/check-styles.ts",
     "typecheck:encoding": "ts-node ./.erb/scripts/check-encoding.ts",
     "perf:probe": "cross-env TS_NODE_TRANSPILE_ONLY=true ts-node ./.erb/scripts/perf-probe.ts",
-    "package:release": "pnpm package && ts-node ./.erb/scripts/sign-update-feed.ts",
+    "package:bridge": "ts-node ./.erb/scripts/package-bridge.ts",
     "update-feed-keys": "ts-node ./.erb/scripts/update-feed-keys.ts",
     "update-feed-key": "ts-node ./.erb/scripts/update-feed-key.ts",
     "package:signed": "ts-node ./.erb/scripts/package-signed.ts"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": ["cross-env NODE_ENV=development eslint --cache"],
+    "src/**/*.{ts,tsx}": ["node .erb/scripts/related-tests.cjs"],
     "{*.json,.eslintrc,.prettierrc}": [
       "prettier --ignore-path .eslintignore --parser json --write"
     ],
@@ -103,10 +109,12 @@
     "@huggingface/transformers": "3.7.6",
     "ajv": "^8.20.0",
     "d3": "^7.9.0",
+    "d3-transition": "^3.0.2",
     "electron-debug": "^4.1.0",
     "electron-log": "^5.4.4",
     "electron-updater": "^6.8.9",
     "music-metadata": "^11.14.0",
+    "node-taglib-sharp": "6.0.3",
     "onnxruntime-common": "1.22.0-dev.20250409-89f8206ba4",
     "onnxruntime-node": "1.27.0",
     "onnxruntime-web": "1.22.0-dev.20250409-89f8206ba4",
@@ -121,7 +129,6 @@
     "@electron/notarize": "^3.1.1",
     "@electron/rebuild": "^4.2.0",
     "@pmmmwh/react-refresh-webpack-plugin": "^0.6.2",
-    "@rkesters/typescript-json-validator": "^3.0.3",
     "@teamsupercell/typings-for-css-modules-loader": "^2.5.2",
     "@testing-library/dom": "10.4.1",
     "@testing-library/jest-dom": "^7.0.0",
@@ -146,12 +153,12 @@
     "cross-env": "^10.1.0",
     "css-loader": "^7.1.4",
     "css-minimizer-webpack-plugin": "^8.0.0",
-    "electron": "^43.2.0",
+    "electron": "^43.8.10",
     "electron-builder": "^26.15.3",
-    "electron-chromedriver": "^43.2.0",
+    "electron-chromedriver": "^43.8.10",
     "electron-devtools-installer": "^4.0.0",
     "electronmon": "^2.0.4",
-    "eslint": "^8.57.1",
+    "eslint": "8.57.1",
     "eslint-config-airbnb-base": "^15.0.0",
     "eslint-config-erb": "^4.1.0",
     "eslint-import-resolver-typescript": "^4.4.5",
@@ -187,7 +194,7 @@
     "ts-jest": "^29.4.12",
     "ts-loader": "^9.6.2",
     "ts-node": "^10.9.2",
-    "typescript": "^6.0.3",
+    "typescript": "6.0.3",
     "url-loader": "^4.1.1",
     "webdriverio": "^9.30.0",
     "webpack": "^5.109.2",
@@ -214,6 +221,7 @@
     },
     "asarUnpack": ["**/*.{node,dll,dylib}", "**/*.so*"],
     "files": ["dist", "node_modules", "package.json"],
+    "beforePack": ".erb/scripts/nsis-archive-filter.cjs",
     "afterSign": ".erb/scripts/after-sign.cjs",
     "mac": {
       "target": {
@@ -247,7 +255,8 @@
           "arch": ["x64"]
         }
       ],
-      "icon": "assets/icon.ico"
+      "icon": "assets/icon.ico",
+      "signExts": ["!equalizer-apo-setup.exe"]
     },
     "nsis": {
       "runAfterFinish": true,
@@ -286,14 +295,15 @@
         "from": "native/.build/bin",
         "to": "native",
         "filter": [
-          "FluidEQ-DSP*",
-          "FluidEQ-LAN-Capture*",
-          "FluidEQ-LAN-Playback*",
+          "FluidEQ-DSP{,.exe}",
+          "FluidEQ-LAN-Capture{,.exe}",
+          "FluidEQ-LAN-Playback{,.exe}",
           "FluidEQ-Listen.exe",
           "FluidEQ-Scenes.exe",
           "FluidEQ-Share.exe",
           "FluidEQ-Tray.exe",
-          "FluidEQ-Engine*",
+          "FluidEQ-Engine{,.dll}",
+          "FluidEQ-Engine-Setup{,.exe}",
           "FluidEQ-Lighting.exe",
           "lighting-identity/**",
           "FluidEQ-Wallpaper.exe",
@@ -334,13 +344,7 @@
     "npm": ">=7.x"
   },
   "electronmon": {
-    "patterns": [
-      "!**/**",
-      "src/main/**",
-      "src/common/**",
-      "src/core/**",
-      "addons/*/main/**"
-    ],
+    "patterns": ["!**/**", "src/main/**", "src/common/**", "src/core/**"],
     "logLevel": "quiet"
   }
 }

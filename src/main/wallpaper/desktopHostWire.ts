@@ -4,7 +4,6 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import type { TSceneSmoothing } from '../../common/scenePerformance';
 import {
   createSceneHostFrameReader,
   encodeDaylight,
@@ -62,6 +61,12 @@ const asSigned32 = (value: number): number =>
  * How a monitor's scenes are drawn: the listener's performance choice as the
  * host's size ladder and finishing read it (`DrawChoice` in `draw_plan.h`).
  */
+/**
+ * The host's edge smoothing (`draw_plan.h`): none, FXAA, or the picture
+ * drawn larger than the panel and averaged down as well.
+ */
+export type TMonitorSmoothing = 'off' | 'fast' | 'best';
+
 export interface IMonitorDrawChoice {
   /** The share a preset pins the picture to, 1 for full size; none for the ladder. */
   pinned?: number;
@@ -69,12 +74,12 @@ export interface IMonitorDrawChoice {
   autoFloor: number;
   /** A smaller picture brought up by FSR rather than a plain stretch. */
   fsr: boolean;
-  smoothing: TSceneSmoothing;
+  smoothing: TMonitorSmoothing;
   /** The least time between frames; 0 for every refresh the monitor offers. */
   paceMs: number;
 }
 
-const SMOOTHING_CODES: Record<TSceneSmoothing, number> = {
+const SMOOTHING_CODES: Record<TMonitorSmoothing, number> = {
   off: 0,
   fast: 1,
   best: 2,

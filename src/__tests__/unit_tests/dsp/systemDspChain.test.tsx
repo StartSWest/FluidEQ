@@ -351,7 +351,7 @@ describe('what the DSP page says its scope is', () => {
       denoise: { ...DSP_DEFAULTS.denoise, enabled: true },
     });
     await waitFor(() => expect(chainsSent).toHaveLength(1));
-    fireEvent.click(screen.getByRole('button', { name: /Denoise/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Denoise$/i }));
     expect(
       screen.getByText(/Neural Voice is available for Library playback only/),
     ).toBeInTheDocument();
@@ -394,7 +394,7 @@ describe('the surround switch', () => {
       expect.objectContaining({ surround: { allChannels: false } }),
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Master/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Master$/i }));
     expect(screen.getAllByRole('checkbox', { name: 'Surround' })).toHaveLength(
       1,
     );
@@ -410,16 +410,21 @@ describe('the rack under the engine with nothing playing at all', () => {
       stopAllPlayback();
       setDspNativeState('idle');
     });
-    renderPanel();
+    renderPanel({
+      ...DSP_DEFAULTS,
+      normalizer: { ...DSP_DEFAULTS.normalizer, mode: 'off' },
+    });
 
     await waitFor(() => expect(chainsSent).toHaveLength(1));
-    // "Bypassed" is what an unavailable rack says. The default settings
-    // leave the master switch on and the engine is already running the
-    // chain, so the readout has to say so rather than wait for a Library
-    // track that will never arrive.
-    expect(screen.queryByText('Bypassed')).not.toBeInTheDocument();
-    // Scoped to the master readout: the normalizer's own `ProcessorCard`
-    // power label says "On" too, for a different switch entirely.
+    // The Normalizer can be bypassed while the rack runs system audio. Its
+    // card's label must not be mistaken for the rack's own power readout.
+    expect(
+      screen.getByText('Bypassed', { selector: '.dsp-card-power-label' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('Bypassed', { selector: '.dsp-global-power-state' }),
+    ).not.toBeInTheDocument();
+    // The rack's own switch stays on independently of each processor.
     expect(
       screen.getByText('On', { selector: '.dsp-global-power-state' }),
     ).toBeInTheDocument();
@@ -427,7 +432,7 @@ describe('the rack under the engine with nothing playing at all', () => {
     // A stage's own rail tab, not only the master switch — the whole page
     // gates on the same flag.
     expect(
-      screen.getByRole('button', { name: /Equaliser/i }),
+      screen.getByRole('button', { name: /^Equaliser$/i }),
     ).not.toBeDisabled();
   });
 });
@@ -595,7 +600,7 @@ describe('the DSP page while the rack runs nowhere', () => {
       en['dspOff.switchedOff'],
     );
     expect(screen.getByRole('checkbox', { name: 'DSP' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /Equaliser/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /^Equaliser$/i })).toBeDisabled();
   });
 
   it('turns FluidEQ back on from the line that says it is off', async () => {

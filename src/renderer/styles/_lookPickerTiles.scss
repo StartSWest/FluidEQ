@@ -1,0 +1,656 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'theme' as *;
+@use 'libraryTokens' as *;
+@use 'motion' as *;
+
+// The look picker's tiles and its Details rows (`LookPickerTiles.tsx`,
+// `LookPickerDetails.tsx`): flat, as the Library's shelves are - a picture,
+// a name and a line under it, no card round them - with the cues on the
+// picture where the eye already is.
+@mixin styles {
+  .look-picker__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 14px 12px;
+  }
+
+  // A style is a drawing, read at a smaller size than a scene's picture.
+  .look-picker__grid--styles {
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    gap: 12px 10px;
+  }
+
+  // The tile and the controls that arrive over it.
+  .look-picker__item {
+    position: relative;
+    min-width: 0;
+
+    // Over the picture's corner, and only with the tile: forty trash cans
+    // over a grid of pictures is a grid of trash cans. Another member's
+    // scene has its report flag just inside it.
+    .graph-scene-remove,
+    .graph-scene-report {
+      position: absolute;
+      top: 8px;
+      inset-inline-end: 8px;
+      opacity: 0;
+      transition: opacity 120ms ease;
+    }
+
+    .graph-scene-report {
+      inset-inline-end: 38px;
+    }
+
+    .graph-scene-remove__open,
+    .graph-scene-report {
+      width: 26px;
+      height: 26px;
+      color: $text-primary;
+      border-radius: $radius-xs;
+      background: color-mix(in srgb, $surface-menu-top 86%, transparent);
+    }
+
+    &:hover .graph-scene-remove,
+    &:focus-within .graph-scene-remove,
+    &:hover .graph-scene-report,
+    &:focus-within .graph-scene-report,
+    .graph-scene-report.is-sent {
+      opacity: 1;
+    }
+
+    // While the trash can asks its question the tile is about removing; the
+    // flag waits until it is answered.
+    &:has(.graph-scene-remove.is-confirming) .graph-scene-report {
+      display: none;
+    }
+
+    // The question covers the picture it is asking about, so the name stays
+    // readable under it and the grid does not move.
+    .graph-scene-remove.is-confirming {
+      inset: 0 0 auto;
+      align-content: center;
+      aspect-ratio: 16 / 9;
+      box-sizing: border-box;
+      padding: 8px;
+      background: color-mix(in srgb, $surface-menu-top 94%, transparent);
+      opacity: 1;
+    }
+  }
+
+  // In Details the controls stand at the row's end instead.
+  .look-picker__details .look-picker__item {
+    .graph-scene-remove,
+    .graph-scene-report {
+      top: 50%;
+      translate: 0 -50%;
+    }
+
+    // In flow under the row, across all of it.
+    .graph-scene-remove.is-confirming {
+      position: static;
+      grid-column: 1 / -1;
+      aspect-ratio: auto;
+      margin-block: 2px 4px;
+      translate: none;
+    }
+  }
+
+  .look-picker__pick {
+    min-width: 0;
+    margin: 0;
+    color: $text-primary;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &:focus-visible {
+      @include focus-ring;
+      outline: none;
+    }
+  }
+
+  .look-picker__tile {
+    display: grid;
+    width: 100%;
+    gap: 5px;
+    padding: 0;
+    border-radius: $radius-xs;
+
+    &:hover .look-picker__art :is(img, .look-picker__clip, .look-still) {
+      scale: 1.04;
+    }
+  }
+
+  // The scene's clip over its picture while the tile is in view
+  // (`lookTileClips.tsx`): laid over it so the tile keeps its size and the
+  // flags stay on top, and transparent until its first frame is painted, so
+  // the picture never gives way to a black box while the file is read.
+  .look-picker__clip {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity $motion-fast $ease-out,
+      scale 220ms ease;
+
+    &.is-playing {
+      opacity: 1;
+    }
+  }
+
+  // The picture at the 16:9 its stills are taken in. On the menu's floor a
+  // step of light until it is there, the scene's colours in it.
+  .look-picker__art {
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    place-items: center;
+    border-radius: $radius-xs;
+    background: $studio-surface;
+    box-shadow: inset 0 0 0 1px $studio-hair;
+    transition: box-shadow 130ms ease;
+
+    .look-picker__tile:hover & {
+      box-shadow: inset 0 0 0 1px
+        color-mix(in srgb, $secondary-light 40%, transparent);
+    }
+
+    // The look on the graph: the accent all the way round its picture.
+    .is-selected & {
+      box-shadow: inset 0 0 0 2px $secondary-default;
+    }
+  }
+
+  // A style's drawing, centred on its plate with room round it.
+  .look-picker__art--style .look-picker__drawing {
+    width: 58%;
+    height: 66%;
+  }
+
+  // A standard look's picture (`LookTileArt`): its still edge to edge, and
+  // the look itself drawn live in the same box. The plate's own box, so
+  // nothing in it moves the tile; the flags and the Playing chip after it
+  // stay on top.
+  .look-tile-art {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  // Gives way to the live drawing in the frame that draws it, in the
+  // component - a fade here would dip the tile to its bare plate between
+  // the two.
+  .look-tile-art__still {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 220ms ease;
+
+    // Painted while the picker is open: into the empty plate, as a scene's
+    // clip arrives; its end is what lets the look go live.
+    &.is-arriving {
+      animation: look-tile-still-in $motion-fast $ease-out both;
+    }
+  }
+
+  @keyframes look-tile-still-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  // A standard look's shipped still (`ShippedLookStill`): what it draws in
+  // fixed inks, then each of the window's colours through its mask, added.
+  // Summed in a group of their own, so the colours add up to the look before
+  // the picture is laid on the plate, never onto the plate itself.
+  .look-still {
+    isolation: isolate;
+  }
+
+  .look-still__layer {
+    position: absolute;
+    inset: 0;
+    background-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+
+  .look-still__layer--colour {
+    mix-blend-mode: plus-lighter;
+  }
+
+  // The live drawing's or the painter's box, sized in the component: the
+  // plate's, or a larger one shrunk onto it from the corner it stands in.
+  .look-tile-art__stage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+  }
+
+  // The still being painted: laid out and styled as the tile's own, so its
+  // colours are the window's, and never seen - the song runs many times
+  // faster than it plays.
+  .look-tile-art__painter {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+  }
+
+  .look-picker__thumb {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: scale 220ms ease;
+    }
+  }
+
+  .look-picker__thumb-glyph {
+    width: 30%;
+    height: 50%;
+  }
+
+  .look-picker__tile.is-locked :is(img, .look-picker__clip) {
+    filter: saturate(0.55) brightness(0.8);
+  }
+
+  .look-picker__tile .graph-look-badge--locked {
+    position: absolute;
+    top: 6px;
+    inset-inline-end: 6px;
+    margin: 0;
+    background: color-mix(in srgb, $surface-menu-top 86%, transparent);
+  }
+
+  // "New" in the accent; "Updated" its quiet outline.
+  .look-picker__flag {
+    flex: none;
+    padding: 1px 7px;
+    color: $on-accent;
+    border: 1px solid $secondary-default;
+    border-radius: $radius-2xs;
+    background: $secondary-default;
+    font-size: $studio-text-label;
+    font-weight: $weight-bold;
+    line-height: 1.5;
+    white-space: nowrap;
+
+    .look-picker__art & {
+      position: absolute;
+      top: 6px;
+      inset-inline-start: 6px;
+    }
+  }
+
+  .look-picker__flag--quiet {
+    color: $secondary-light;
+    border-color: color-mix(in srgb, $secondary-default 60%, transparent);
+    background: color-mix(in srgb, $surface-menu-top 86%, transparent);
+  }
+
+  // "Playing", with the Library's own bars, on the look on the graph.
+  .look-picker__playing {
+    position: absolute;
+    inset-inline-end: 6px;
+    bottom: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 7px 2px 6px;
+    color: $secondary-light;
+    border-radius: $radius-2xs;
+    background: color-mix(in srgb, $surface-menu-top 88%, transparent);
+    font-size: $studio-text-label;
+    font-weight: $weight-bold;
+    line-height: 1.5;
+
+    .library-list__playing-mark {
+      width: 11px;
+      height: 10px;
+    }
+  }
+
+  .look-picker__name {
+    @include truncate;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-inline: 2px;
+    color: $text-primary;
+    font-size: $studio-text-tree;
+    font-weight: $weight-semibold;
+
+    .is-selected & {
+      color: $secondary-light;
+    }
+
+    .is-locked & {
+      color: $studio-t2;
+    }
+  }
+
+  .look-picker__name-text {
+    @include truncate;
+  }
+
+  // Who made it and its version, one line at any width: the maker's name or
+  // the note shortens, the version beside it never does.
+  .look-picker__caption {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 6px;
+    margin-top: -2px;
+    padding-inline: 2px;
+    color: $studio-t2;
+    font-size: $studio-text-meta;
+  }
+
+  .look-picker__caption-text {
+    @include truncate;
+  }
+
+  // A scene tile's caption stands under its pick, not in it (`SceneMaker`):
+  // the grid's 5px gap less the caption's own 2px, as when it was inside.
+  .look-picker__item > .look-picker__caption {
+    margin-top: 3px;
+  }
+
+  // Who made it, as the way to their gallery page: the caption's own quiet
+  // words until a pointer or the keyboard is on them, then the gallery
+  // card's "by ..." answer (`gallery-card__by`).
+  .look-picker__maker {
+    display: inline-flex;
+    min-width: 0;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    border: 0;
+    border-radius: $radius-2xs;
+    background: none;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      color: $text-primary;
+
+      .look-picker__caption-text {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+      outline: none;
+    }
+  }
+
+  .look-picker__version {
+    flex: 0 0 auto;
+    color: $studio-t3;
+    white-space: nowrap;
+
+    &.has-newer {
+      color: $secondary-light;
+    }
+  }
+
+  // The maker's mark: FluidEQ's wave in the accent, the member's own dot in
+  // the accent, another member's initial on a quiet disc.
+  .look-picker__origin {
+    display: grid;
+    width: 14px;
+    height: 14px;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 0.5rem;
+    font-weight: $weight-bold;
+  }
+
+  .look-picker__origin--fluideq {
+    border-radius: 0;
+    fill: none;
+    stroke: $secondary-light;
+    stroke-linecap: round;
+    stroke-width: 5;
+  }
+
+  .look-picker__origin--yours {
+    width: 8px;
+    height: 8px;
+    margin-inline: 3px;
+    background: $secondary-default;
+  }
+
+  .look-picker__origin--members {
+    color: $surface-menu-top;
+    background: $studio-t2;
+  }
+
+  // *** Details ***************************************************************
+
+  // One grid for the whole list, every row and the heading on its columns
+  // (subgrid), so a column sized by its content is the same width on every
+  // row: the marks' column is as wide as its widest mark and they all line
+  // up. Picture (with the row's 8px inset ahead of it), name, marks, maker,
+  // kind, version, and room at the end for the flag and the trash can to
+  // arrive over. The version is as wide as its widest ("v26" or its
+  // heading) and the rest share what is left; the name's share is smaller
+  // than when the marks stood inside it, and its text has more room.
+  .look-picker__details {
+    display: grid;
+    column-gap: 12px;
+    grid-template-columns:
+      72px minmax(0, 1.2fr) auto minmax(0, 1fr) minmax(0, 1.1fr)
+      auto 60px;
+  }
+
+  .look-picker__details-head,
+  .look-picker__details .look-picker__item,
+  .look-picker__row {
+    display: grid;
+    grid-column: 1 / -1;
+    align-items: center;
+    grid-template-columns: subgrid;
+  }
+
+  .look-picker__details-head {
+    position: sticky;
+    z-index: 1;
+    top: -6px;
+    // The rows' own inset, so each heading stands over its column.
+    padding: 4px 0 8px 8px;
+    border-bottom: 1px solid $studio-hair;
+    background: $surface-menu-top;
+    @include studio-rail-heading;
+  }
+
+  .look-picker__head-name {
+    grid-column: span 2;
+  }
+
+  // A scene row's maker stands over the From column the row holds open
+  // (`LookPickerDetails`), placed by the grid rather than by measuring, so
+  // it is always that column whatever the widths. Only its button takes the
+  // pointer: the rest of the cell is still the row's to pick. Grid items
+  // paint in order, so it draws over the row's own face with no stacking of
+  // its own - a z-index lifted it over the list's sticky heading as well.
+  .look-picker__details .look-picker__item > .look-picker__row {
+    grid-row: 1;
+  }
+
+  .look-picker__cell--maker {
+    grid-row: 1;
+    grid-column: 4;
+    pointer-events: none;
+
+    .look-picker__maker {
+      pointer-events: auto;
+    }
+  }
+
+  .look-picker__row {
+    width: 100%;
+    padding: 5px 0 5px 8px;
+    font-size: $studio-text-tree;
+
+    &:hover {
+      background: $fill-hover;
+    }
+
+    &.is-selected {
+      @include studio-mark;
+    }
+
+    .look-picker__name {
+      padding: 0;
+    }
+  }
+
+  // The marks at the end of the name's column: each as wide as the widest
+  // in the list, so their two edges run straight down it.
+  .look-picker__flags {
+    display: flex;
+    min-width: 0;
+    justify-content: flex-end;
+
+    > .look-picker__flag {
+      flex: 1 1 auto;
+      text-align: center;
+    }
+  }
+
+  // A narrow list (the 720px window) gives Kind's column to the name, and
+  // From keeps only the maker's mark: the place in the rail already says
+  // what kind of look is showing, and the From tabs over the list who made
+  // it. With both as text, beside a column of marks as wide as "Aktualisiert",
+  // a German name and maker were down to "Moonlit L…" and "von …".
+  @container look-picker-main (max-width: 540px) {
+    .look-picker__details {
+      grid-template-columns: 64px minmax(0, 1fr) auto auto auto 60px;
+    }
+
+    // Through the list, to stand over the cells' own flex further down.
+    .look-picker__details .look-picker__cell--kind {
+      display: none;
+    }
+
+    // Still read out with the row, only not drawn.
+    .look-picker__details .look-picker__cell--from .look-picker__caption-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  // The box a live look or a scene's clip is laid over, as on a tile.
+  .look-picker__row-art {
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    place-items: center;
+    border-radius: $radius-2xs;
+    background: $studio-surface;
+
+    .look-picker__drawing {
+      width: 66%;
+      height: 70%;
+    }
+  }
+
+  .look-picker__cell {
+    @include truncate;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: $studio-t2;
+    font-size: $studio-text-meta;
+  }
+
+  .look-picker__row .graph-look-badge--locked {
+    margin: 0;
+  }
+
+  // The report flag: the remove button's size, quiet until hovered, and a
+  // tick once this session's report is sent.
+  .graph-scene-report {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 3px;
+    color: $text-faint;
+    border: 0;
+    border-radius: $radius-xs;
+    background: transparent;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      color: $ink-caution;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &:disabled {
+      cursor: default;
+    }
+
+    &.is-sent {
+      color: $active-ink;
+    }
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .look-picker__thumb img,
+    .look-tile-art__still,
+    .look-picker__clip {
+      transition: none;
+    }
+
+    // At once, but still an animation that ends: its end is the signal the
+    // tile waits on, and the app's own motion switch can overrule this query.
+    .look-tile-art__still.is-arriving {
+      animation-duration: 1ms;
+    }
+  }
+}

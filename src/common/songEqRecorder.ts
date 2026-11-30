@@ -26,19 +26,19 @@ import {
   getInitialRecorderState,
 } from './songEqEvents';
 import {
-  SONG_EQ_MIN_LISTENED_MS,
   SONG_EQ_SETTLE_MS,
   SONG_EQ_SUSPEND_GRACE_MS,
   advance,
   closeSession,
   listenedAt,
+  settlesAtOnce,
 } from './songEqTiming';
 
 // Re-exported: this module is the public face of the feature — the shell and
 // the tests import all of it from here — even though the passage-of-time rules
 // live in `songEqTiming.ts` and the vocabulary in `songEqEvents.ts`, both
 // split out to keep this file under its line ceiling.
-export { SONG_EQ_MIN_LISTENED_MS, SONG_EQ_SETTLE_MS, SONG_EQ_SUSPEND_GRACE_MS };
+export { SONG_EQ_SETTLE_MS, SONG_EQ_SUSPEND_GRACE_MS };
 export { getInitialRecorderState };
 export type {
   ISongEqRecorderState,
@@ -62,19 +62,28 @@ export type {
  * written in; the match/undo/layerChanged decisions and whether saving is
  * permitted at all live here.
  *
- * `main/songEqMemory.ts` in the core hears the world, keeps the clock and
- * performs the effects. It holds no rules.
+ * `songEqSession.ts` in the renderer owns the subscriptions, the interval and
+ * the performing of effects. It holds no rules.
  */
 
 const open = (identity: ISongIdentity, now: number): ISongEqSession => ({
-  phase: 'settling',
+  phase: settlesAtOnce(identity) ? 'recording' : 'settling',
   identity,
   listenedMs: 0,
   playingSince: now,
   settlingSince: now,
-  hasCheckpointed: false,
   hasLoan: false,
 });
+
+/** What a session asks for as it opens: the lookup a settle would have asked
+ * for, where the song settles at once (`settlesAtOnce`). */
+const openedEffects = (
+  state: ISongEqRecorderState,
+  session: ISongEqSession | undefined,
+): TSongEqEffect[] =>
+  session?.phase === 'recording'
+    ? [{ kind: 'lookup', identity: session.identity, deviceId: state.deviceId }]
+    : [];
 
 const sameFilter = (a: IFilter, b: IFilter): boolean =>
   a.id === b.id &&
@@ -157,20 +166,97 @@ export const reduceSongEq = (
       // mode refines, and with no mode running the two minutes would count
       // themselves out and commit nothing at the end.
       return [
-        { ...state, isSaveOn: event.isSaveOn && state.isAutoEqRunning },
+        {
+          ...state,
+          isSaveOn: event.isSaveOn && state.isAutoEqRunning && state.isSongsOn,
+        },
         timed,
       ];
 
-    case 'autoEqChanged':
-      // Off in both directions, and neither is an oversight.
-      //
-      // Switched ON: a mode that has just started has measured nothing yet,
-      // and saving found already ticked would file whatever curve happened to
-      // be left in the chain under the first song that plays. Switched OFF:
-      // nothing refines the layer any more, so an on switch would go on
-      // promising a save behind a control that is no longer on screen.
+    case 'songsChanged':
+      // Song sounds is where a song keeps a sound: off, nothing is saved
+      // into a song, however much Smart correction measures (Ivan,
+      // 2026-11-26).
       return [
-        { ...state, isAutoEqRunning: event.isRunning, isSaveOn: false },
+        {
+          ...state,
+          isSongsOn: event.isOn,
+          isSaveOn: event.isOn && state.isAutoEqRunning,
+        },
+        timed,
+      ];
+
+    case 'held': {
+      if (!session || session.forgotten) {
+        return [{ ...state, liveLayer: event.layer }, timed];
+      }
+      const measured: ISongEqSession = { ...session, isMeasured: true };
+      if (!state.isSaveOn) {
+        return [{ ...state, liveLayer: event.layer, session: measured }, timed];
+      }
+      // Saved now, the moment it is done. The first save of a play counts
+      // the play; a new measurement of the same play replaces what was saved
+      // without counting it again.
+      return [
+        {
+          ...state,
+          liveLayer: event.layer,
+          session: { ...measured, savedLayer: event.layer },
+        },
+        [
+          ...timed,
+          {
+            kind: session.savedLayer === undefined ? 'commit' : 'checkpoint',
+            identity: session.identity,
+            deviceId: state.deviceId,
+            layer: event.layer,
+          },
+        ],
+      ];
+    }
+
+    case 'autoEqChanged':
+      // Saving follows the measurement (Auto EQ, 2026-11-20): Smart correction
+      // keeps each song's correction whenever it runs, because a correction
+      // not kept for its song is measured again every play. It had a switch of
+      // its own beside the button, and that switch is gone.
+      //
+      // Switched ON: a mode that has just started has measured nothing yet, so
+      // the song already playing starts its two minutes again from now — or
+      // the curve left in the chain, refined for a few seconds, would be filed
+      // under it. Switched OFF: nothing refines the layer any more, and
+      // nothing is filed. A loan is dropped, not handed back: what it would
+      // hand back at the song's end is a Smart curve, and with the mode off
+      // the layer stays off (`SmartEqEngine` takes it off at the switch).
+      if (!event.isRunning) {
+        return [
+          {
+            ...state,
+            isAutoEqRunning: false,
+            isSaveOn: false,
+            // Nothing forms any more, and the layer goes with the mode.
+            formingKey: undefined,
+            session: session
+              ? { ...session, hasLoan: false, loanLayer: undefined }
+              : session,
+          },
+          timed,
+        ];
+      }
+      return [
+        {
+          ...state,
+          isAutoEqRunning: true,
+          isSaveOn: state.isSongsOn,
+          session: session
+            ? {
+                ...session,
+                listenedMs: 0,
+                playingSince:
+                  session.playingSince === undefined ? undefined : now,
+              }
+            : session,
+        },
         timed,
       ];
 
@@ -208,16 +294,59 @@ export const reduceSongEq = (
       ];
     }
 
+    case 'forming': {
+      // `ownWrite`, and the song it is forming for — see `formingKey`.
+      const next = {
+        ...state,
+        liveLayer: event.layer,
+        formingKey: event.songKey,
+      };
+      if (!session) {
+        return [next, timed];
+      }
+      return [
+        { ...next, session: { ...session, written: event.layer } },
+        timed,
+      ];
+    }
+
     case 'matched': {
       if (
+        // A song's kept correction plays only while Smart correction runs:
+        // the lookup is made either way, and applying its answer with the
+        // mode off put a Smart curve back on every new song after the
+        // listener had switched Smart correction off (Ivan, 2026-11-20:
+        // "when smart correction is turned off, the curves need to
+        // disappear too").
+        !state.isAutoEqRunning ||
         !session ||
         session.phase !== 'recording' ||
-        !event.entry ||
         // The lookup is a store read the shell answers later. Skip tracks in
         // between and the answer arrives for a song that is no longer playing.
         event.identity.key !== session.identity.key
       ) {
         return [state, timed];
+      }
+      if (!event.entry) {
+        // Nothing kept for this song: it starts flat, never on the last
+        // song's curve (Ivan, 2026-11-26: "smart correction curve is only for
+        // that song is carrying to all other songs"), unless this play has
+        // measured it already or what plays is its own curve forming.
+        if (
+          !state.liveLayer ||
+          session.isMeasured ||
+          state.formingKey === session.identity.key
+        ) {
+          return [state, timed];
+        }
+        return [
+          {
+            ...state,
+            liveLayer: undefined,
+            session: { ...session, written: undefined },
+          },
+          [...timed, { kind: 'applyLayer', settings: undefined }],
+        ];
       }
       return [
         {
@@ -226,7 +355,8 @@ export const reduceSongEq = (
           session: {
             ...session,
             hasLoan: true,
-            loanLayer: state.liveLayer,
+            // Handed back to flat: the curve before it was another song's.
+            loanLayer: undefined,
             written: event.entry.settings,
           },
         },
@@ -261,7 +391,6 @@ export const reduceSongEq = (
       }
       const forgetEffect: TSongEqEffect = {
         kind: 'forget',
-        deviceId: state.deviceId,
         identity: target,
       };
       // Only the open session's OWN song hands its loan back and stops being
@@ -299,12 +428,7 @@ export const reduceSongEq = (
       // Committed under the OLD device: the curve was learned on that
       // transducer and belongs to it. The new id is merged on AFTER closing,
       // so the close reads and reports the device the session was on.
-      const [closed, closedEffects] = closeSession(
-        state,
-        session,
-        now,
-        state.deviceId,
-      );
+      const [closed, closedEffects] = closeSession(state, session);
       return [
         { ...closed, deviceId: event.deviceId },
         [...timed, ...closedEffects],
@@ -315,12 +439,7 @@ export const reduceSongEq = (
       if (!session) {
         return [state, timed];
       }
-      const [closed, closedEffects] = closeSession(
-        state,
-        session,
-        now,
-        state.deviceId,
-      );
+      const [closed, closedEffects] = closeSession(state, session);
       return [closed, [...timed, ...closedEffects]];
     }
 
@@ -334,12 +453,7 @@ export const reduceSongEq = (
         if (session.phase === 'settling') {
           return [{ ...state, session: undefined }, timed];
         }
-        const [closed, closedEffects] = closeSession(
-          state,
-          session,
-          now,
-          state.deviceId,
-        );
+        const [closed, closedEffects] = closeSession(state, session);
         return [closed, [...timed, ...closedEffects]];
       }
 
@@ -379,20 +493,17 @@ export const reduceSongEq = (
       // A different song. Close the old one — unless it never settled, which
       // is somebody clicking through a queue and is worth nothing.
       if (!session || session.phase === 'settling') {
+        const opened = isPlaying ? open(identity, now) : undefined;
         return [
-          { ...state, session: isPlaying ? open(identity, now) : undefined },
-          timed,
+          { ...state, session: opened },
+          [...timed, ...openedEffects(state, opened)],
         ];
       }
-      const [closed, closedEffects] = closeSession(
-        state,
-        session,
-        now,
-        state.deviceId,
-      );
+      const [closed, closedEffects] = closeSession(state, session);
+      const opened = isPlaying ? open(identity, now) : undefined;
       return [
-        { ...closed, session: isPlaying ? open(identity, now) : undefined },
-        [...timed, ...closedEffects],
+        { ...closed, session: opened },
+        [...timed, ...closedEffects, ...openedEffects(closed, opened)],
       ];
     }
 

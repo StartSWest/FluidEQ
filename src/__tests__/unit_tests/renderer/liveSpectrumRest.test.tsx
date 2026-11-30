@@ -23,7 +23,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { act, render } from '@testing-library/react';
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import {
   SILENT_WAVEFORM,
   UPDATE_INTERVAL_MS,
@@ -39,8 +39,7 @@ import {
 } from '../../utils/fakeLiveCapture';
 
 jest.mock('renderer/graph/liveFrameReader', () => ({
-  connectDrawAnalyser: () => ({}),
-  createLiveFrameReader: () => ({
+  connectLiveFrameReader: () => ({
     read: () => ({
       points: [],
       graphPoints: [],
@@ -48,10 +47,6 @@ jest.mock('renderer/graph/liveFrameReader', () => ({
       channelPeaks: [],
     }),
   }),
-}));
-jest.mock('renderer/graph/liveGraphBand', () => ({
-  ...jest.requireActual('renderer/graph/liveGraphBand'),
-  createLiveGraphBand: () => ({}),
 }));
 // Chromium's capture, which is what these cases are about: the core's is the
 // one a visible window tries first (`liveSpectrumCore.test.tsx`), and left to
@@ -75,7 +70,10 @@ function Probe() {
   const spectrum = useLiveOutputSpectrum();
   control = spectrum.control;
   const { claim } = spectrum.control;
-  const { waveform, outputLevels } = spectrum.frame;
+  const { waveform, outputLevels } = useSyncExternalStore(
+    spectrum.frame.subscribe,
+    spectrum.frame.read,
+  );
   useEffect(() => claim('display'), [claim]);
   useEffect(() => {
     published.push({ atMs: performance.now(), waveform, outputLevels });

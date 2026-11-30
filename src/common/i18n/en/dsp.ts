@@ -113,7 +113,7 @@ const dsp = {
   'dsp.denoise.voiceLibraryOnly':
     'Neural Voice is available for Library playback only. Hiss, hum, and click reduction work with external audio.',
   'dsp.normalizer.liveDescription':
-    'Measures external audio as it plays, adjusts both channels together, and protects peaks before the Exciter and EQ.',
+    'Measures external audio as it plays and sets one volume for both channels before the Exciter and EQ, without squashing the music: True Peak turns a song down until its loudest peak meets the peak ceiling.',
   'dsp.normalizer.liveAnalysis': 'Live source analysis',
   'dsp.normalizer.inputLoudness': 'Input loudness (3 s)',
   'dsp.normalizer.outputLoudness': 'Output loudness (3 s)',
@@ -141,6 +141,7 @@ const dsp = {
   'dsp.engineDown':
     'The native audio engine could not start, so every DSP stage is off. Nothing below is processing your music and the controls are disabled — playback itself is unaffected. Restarting FluidEQ usually brings it back.',
   'dsp.presets': 'Presets',
+  'dsp.wholeChain': 'Whole chain',
   'dsp.preset.lossyRepair': 'Repair compressed',
   'dsp.preset.loud': 'Loud',
   'dsp.preset.broadcast': 'Broadcast',
@@ -149,8 +150,17 @@ const dsp = {
 
   'dsp.normalizer.title': 'Normalizer',
   'dsp.normalizer.description':
-    'Measures the complete source once, then applies one stereo-linked gain before the Exciter and EQ. No pumping and no moving RMS follower.',
+    'Matches the loudest three-second passages before the creative stages, within peak and gain limits. Quiet passages keep their relative level. Library measures the file; Live learns as it plays.',
   'dsp.normalizer.mode': 'Normalization mode',
+  'dsp.rail.levelGroup': 'Source level',
+  'dsp.rail.filtersGroup': 'Filters',
+  'dsp.rail.outputGroup': 'Output level',
+  'dsp.rail.turnOff': 'Turn {name} off',
+  'dsp.rail.turnOn': 'Turn {name} on',
+  'dsp.normalizer.independent':
+    'Separate from presets: picking one never changes it, and changing it keeps your preset.',
+  'dsp.master.independent':
+    'Separate from presets: picking one never changes it, and changing it keeps your preset.',
   'dsp.normalizer.off': 'Off',
   'dsp.normalizer.truePeak': 'True Peak',
   'dsp.normalizer.loudness': 'Loudness',
@@ -162,6 +172,7 @@ const dsp = {
     'This source could not be analyzed. It is playing at its original level.',
   'dsp.normalizer.waiting': 'Play a Library track to measure it.',
   'dsp.normalizer.measuredPeak': 'Measured peak',
+  'dsp.normalizer.foregroundLoudness': 'Foreground loudness',
   'dsp.normalizer.measuredLoudness': 'Integrated loudness',
   'dsp.normalizer.appliedGain': 'Applied gain',
   'dsp.normalizer.limitedByCeiling':
@@ -292,6 +303,7 @@ const dsp = {
   'dsp.eqPreset.vShape': 'V-shape',
   'dsp.eqPreset.rock': 'Rock',
   'dsp.eqPreset.pop': 'Pop',
+  'dsp.eqPreset.dancePop': 'Dance-pop',
   'dsp.eqPreset.ballad': 'Ballad',
   'dsp.eqPreset.jazz': 'Jazz',
   'dsp.eqPreset.classical': 'Classical',
@@ -563,7 +575,7 @@ const dsp = {
   'dsp.dimension.decorrelation': 'Spread',
   'dsp.maximizer.title': 'Maximizer',
   'dsp.maximizer.description':
-    'Raises the overall level without letting peaks pass the ceiling.',
+    'Adjusts the level up or down with fixed gain and limits peaks.',
   'dsp.maximizer.drive': 'Drive',
   'dsp.maximizer.reduction': 'Reduction',
   'dsp.maximizer.ceiling': 'Ceiling',
@@ -571,7 +583,7 @@ const dsp = {
   'dsp.maximizer.release': 'Release',
   'dsp.maximizer.group.loudness': 'Loudness',
   'dsp.maximizer.group.loudnessHint':
-    'Gain into a ceiling that never moves. Everything under the peaks comes up.',
+    'Fixed gain before the peak ceiling. Negative drive leaves more headroom.',
   'dsp.maximizer.group.timing': 'Timing',
   'dsp.maximizer.group.timingHint':
     'How early the limiter sees a peak, and how long it takes to let go.',
@@ -841,6 +853,7 @@ const dsp = {
   'dsp.scope.rawSender':
     'Raw audio is being sent. Effects are applied on the receiving PC.',
   'tabs.dsp': 'DSP',
+  'dsp.eqPresetGroup.mic': 'Microphone',
 };
 
 export default dsp;

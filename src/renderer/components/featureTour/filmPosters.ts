@@ -9,12 +9,18 @@ import eachEar from './filmPosters/each-ear.jpg';
 import engineSound from './filmPosters/engine-sound.jpg';
 import everyOutput from './filmPosters/every-output.jpg';
 import fluideqEngine from './filmPosters/fluideq-engine.jpg';
-import gamePresets from './filmPosters/game-presets.jpg';
+import gamingLab from './filmPosters/gaming-lab.jpg';
+import gamingLabOverview from './filmPosters/gaming-lab-overview.jpg';
 import headphonePresets from './filmPosters/headphone-presets.jpg';
 import karaoke from './filmPosters/karaoke.jpg';
 import karaokeMaker from './filmPosters/karaoke-maker.jpg';
 import library from './filmPosters/library.jpg';
 import walkthrough from './filmPosters/walkthrough.jpg';
+// Not a frame of its film, which is recorded after the build: one of
+// FluidEQ's own scenes as the graph drew it (the tour's capture), so the
+// frame shows the visualizers before the film arrives and behind "coming
+// soon" until it is uploaded. Swap for a real frame when there is one.
+import visuals from '../../../../assets/tour/scene-neon-city.jpg';
 
 /**
  * A frame of each film, bundled with the app, by film id: what a film's
@@ -31,11 +37,13 @@ const FILM_POSTERS: Readonly<Record<string, string>> = {
   'engine-sound': engineSound,
   'every-output': everyOutput,
   'fluideq-engine': fluideqEngine,
-  'game-presets': gamePresets,
+  'gaming-lab': gamingLab,
+  'gaming-lab-overview': gamingLabOverview,
   'headphone-presets': headphonePresets,
   karaoke,
   'karaoke-maker': karaokeMaker,
   library,
+  visuals,
   walkthrough,
 };
 

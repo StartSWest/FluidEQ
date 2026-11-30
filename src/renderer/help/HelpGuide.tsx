@@ -1,6 +1,7 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import {
+  type CSSProperties,
   useCallback,
   useDeferredValue,
   useEffect,
@@ -22,6 +23,7 @@ import HelpChapter, {
 } from './HelpChapter';
 import {
   HelpColumnContext,
+  HelpDrawsContext,
   HelpScrollContext,
   type IHelpColumn,
 } from './HelpColumn';
@@ -30,6 +32,9 @@ import { HelpFoundContext, type IHelpFound } from './HelpMarks';
 import { buildHelpIndex, searchHelp } from './helpSearch';
 import HelpLiveEnlarged from './live/HelpLiveEnlarged';
 import holdFocusReturn from '../utils/focusReturn';
+import ReadingSizeControl from '../reading/ReadingSizeControl';
+import { useReadingSize } from '../reading/readingSize';
+import useReadingKeys from '../reading/useReadingKeys';
 import '../styles/FeatureTour.scss';
 
 interface IHelpGuideProps {
@@ -101,6 +106,10 @@ const stepThroughMarks = (viewport: HTMLElement, direction: 1 | -1) => {
 export default function HelpGuide({ onClose }: IHelpGuideProps) {
   const { t, locale } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
+  // The reading text's size, shared with the Forum; every reading size in
+  // the article is multiplied by it (`reading()` in HelpGuide.scss).
+  const readingSize = useReadingSize();
+  useReadingKeys(dialog);
   const lightbox = useRef<HTMLDialogElement>(null);
   const searchBox = useRef<HTMLInputElement>(null);
   const article = useRef<HTMLDivElement>(null);
@@ -126,11 +135,10 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
   // Read once per language: `t` changes exactly when the text can.
   const chapters = useMemo<IHelpShownChapter[]>(
     () =>
-      HELP_CHAPTERS.map(({ id, group, figures, video }, index) => ({
+      HELP_CHAPTERS.map(({ id, group, figures }, index) => ({
         id,
         group,
         figures,
-        video,
         number: index + 1,
         title: t(`help.${id}.title`),
         intro: t(`help.${id}.intro`),
@@ -142,18 +150,16 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
   // The whole guide is read once per language and searched on every key.
   const guide = useMemo(() => buildHelpIndex(HELP_CHAPTERS, locale), [locale]);
   const found = useMemo(() => searchHelp(guide, searched), [guide, searched]);
-  const searching = found !== undefined;
-  const matches = useMemo<IHelpShownChapter[]>(
-    () =>
-      found
-        ? found.hits.flatMap((hit) =>
-            chapters
-              .filter((chapter) => chapter.id === hit.chapterId)
-              .map((chapter) => ({ ...chapter, hit })),
-          )
-        : chapters,
-    [chapters, found],
-  );
+  // Finding a passage never removes or reorders the guide. Only contents
+  // entries receive their matching snippet; the article keeps stable chapters.
+  const contents = useMemo<IHelpShownChapter[]>(() => {
+    const hits = new Map(found?.hits.map((hit) => [hit.chapterId, hit]));
+    return chapters.map((chapter) => {
+      const hit = hits.get(chapter.id);
+      return hit ? { ...chapter, hit } : chapter;
+    });
+  }, [chapters, found]);
+  const noMatches = found !== undefined && found.hits.length === 0;
   const foundInGuide = useMemo<IHelpFound>(
     () =>
       found
@@ -164,16 +170,10 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
         : NOTHING_FOUND,
     [found],
   );
-  /**
-   * The group heading goes above the first chapter of each group shown. A
-   * search puts the best chapter first whatever part it is in, so then every
-   * chapter says which part it is from.
-   */
+  /** Group headings stay in their original places, including during search. */
   const groupLabelAt = (index: number) =>
-    searching ||
-    index === 0 ||
-    matches[index].group !== matches[index - 1].group
-      ? t(`help.group.${matches[index].group}`)
+    index === 0 || chapters[index].group !== chapters[index - 1].group
+      ? t(`help.group.${chapters[index].group}`)
       : undefined;
   /** A contents entry pressed: to what the search found there, or its top. */
   const openChapter = useCallback((chapter: IHelpShownChapter) => {
@@ -202,14 +202,14 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
 
   // Set up once. It used to be torn down and built again on every key typed
   // in the search, which had nothing new to listen to; what a search changes
-  // is which sections there are, and the effect below keeps up with that.
+  // is the highlighted text, while each language's sections stay in place.
   useEffect(() => {
     const viewport = article.current;
     if (!viewport) {
       return undefined;
     }
     const update = () => {
-      // Read afresh: a search redraws the chapters under the listener.
+      // Read afresh after a locale or capture changes the reading area.
       const headings = Array.from(viewport.querySelectorAll('h2[id]'));
       // Track the heading crossing the reading area, rather than the biggest
       // visible section: long screenshots would otherwise select too early.
@@ -241,9 +241,8 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
     };
   }, []);
 
-  // The sections a search drew, watched for a capture changing their height,
-  // and the ones it took away no longer watched, so the observer holds only
-  // what is on the page. Then the chapter being read, worked out again.
+  // Watch this language's sections for captures changing their height.
+  // Search only marks their text, so it never replaces the watched sections.
   useEffect(() => {
     const viewport = article.current;
     const watch = readingWatch.current;
@@ -264,7 +263,7 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
       }
     });
     watch.update();
-  }, [matches]);
+  }, [chapters]);
 
   // The column every capture is drawn to, before the first paint so none
   // appears at one size and jumps to another. A resize of the window alone
@@ -297,10 +296,10 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
   useEffect(() => {
     const viewport = article.current;
     const best = found?.hits[0];
-    if (viewport && best) {
+    if (viewport && best && query === searched) {
       reveal(viewport, best.anchor);
     }
-  }, [found]);
+  }, [found, query, searched]);
 
   useEffect(() => {
     // Keep the current number visible in both the vertical desktop rail and
@@ -338,6 +337,7 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
             ref={dialog}
             className="dialog-frame help-guide"
             aria-labelledby="help-title"
+            style={{ '--reading-scale': readingSize } as CSSProperties}
             onCancel={(event) => {
               event.preventDefault();
               onClose();
@@ -350,6 +350,7 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
                 title={t('help.title')}
                 titleId="help-title"
               />
+              <ReadingSizeControl />
               <label htmlFor="help-search">{t('help.search')}</label>
               <input
                 ref={searchBox}
@@ -357,10 +358,7 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
                 type="search"
                 value={query}
                 placeholder={t('help.searchHint')}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  article.current?.scrollTo({ top: 0 });
-                }}
+                onChange={(event) => setQuery(event.target.value)}
                 // Capture, not bubble: the dialog stops every key on its way
                 // out, so that the app's own shortcuts stay behind the guide,
                 // and a bubbling handler here would never hear one.
@@ -372,16 +370,33 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
                 }}
               />
               <span className="help-guide__count" aria-live="polite">
-                {t(matches.length === 1 ? 'help.resultsOne' : 'help.results', {
-                  count: matches.length,
-                })}
+                {noMatches
+                  ? t('help.empty')
+                  : t(
+                      chapters.length === 1
+                        ? 'help.resultsOne'
+                        : 'help.results',
+                      { count: chapters.length },
+                    )}
               </span>
+              {noMatches && (
+                <button
+                  className="button small"
+                  type="button"
+                  onClick={() => {
+                    setQuery('');
+                    searchBox.current?.focus();
+                  }}
+                >
+                  {t('help.clear')}
+                </button>
+              )}
               <nav aria-label={t('help.contents')}>
-                {matches.map((chapter, index) => (
+                {contents.map((chapter, index) => (
                   <HelpContentsEntry
                     key={chapter.id}
                     chapter={chapter}
-                    groupLabel={searching ? undefined : groupLabelAt(index)}
+                    groupLabel={groupLabelAt(index)}
                     isActive={activeChapter === `help-${chapter.id}`}
                     onOpen={openChapter}
                   />
@@ -399,39 +414,26 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
                 ref={columnEdge}
                 aria-hidden="true"
               />
-              {!searching && (
-                <header className="help-guide__hero">
-                  <h1>{t('help.subtitle')}</h1>
-                  <p>{t('help.intro')}</p>
-                  <p className="help-guide__capture-note">
-                    {t('help.captureNote')}
-                  </p>
-                </header>
-              )}
-              {matches.length === 0 && (
-                <div className="help-guide__empty">
-                  <p>{t('help.empty')}</p>
-                  <button
-                    className="button small"
-                    type="button"
-                    onClick={() => {
-                      setQuery('');
-                      searchBox.current?.focus();
-                    }}
-                  >
-                    {t('help.clear')}
-                  </button>
-                </div>
-              )}
-              {matches.map((chapter, index) => (
-                <HelpChapter
-                  key={chapter.id}
-                  chapter={chapter}
-                  groupLabel={groupLabelAt(index)}
-                  onEnlarge={setCapture}
-                />
-              ))}
-              {matches.length > 0 && (
+              <header className="help-guide__hero">
+                <h1>{t('help.subtitle')}</h1>
+                <p>{t('help.intro')}</p>
+                <p className="help-guide__capture-note">
+                  {t('help.captureNote')}
+                </p>
+              </header>
+              {/* Nothing in the article is drawn while a figure is shown
+                  enlarged over it: the lightbox draws that one alone. */}
+              <HelpDrawsContext.Provider value={capture === undefined}>
+                {chapters.map((chapter, index) => (
+                  <HelpChapter
+                    key={chapter.id}
+                    chapter={chapter}
+                    groupLabel={groupLabelAt(index)}
+                    onEnlarge={setCapture}
+                  />
+                ))}
+              </HelpDrawsContext.Provider>
+              {chapters.length > 0 && (
                 <button
                   className="button small subtle"
                   type="button"

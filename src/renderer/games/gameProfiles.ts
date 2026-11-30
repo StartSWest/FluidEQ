@@ -5,35 +5,78 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 /**
- * The game profiles this listener has made, as they are kept and read back.
+ * The listener's games, as they are kept and read back.
  *
- * Beside the saved chains and the starred ones, in the window's own storage,
- * where the Games page makes and changes them. The core keeps a copy of each
- * change (`CoreCopies`), because a game's sound is switched there now, with
- * the window minimised or not open at all.
+ * In the window's own storage: they are a listener's list rather than a
+ * setting of the sound, and nothing outside the window needs them — main
+ * watches what is in front, keeps each game's copy of its sound, and the
+ * window decides what being in front means.
  */
 
 import {
-  GAME_NAME_MAX,
+  GAME_SOURCES,
   IGameProfile,
   IGameProgram,
-  parseGameProfiles,
+  TGameSource,
 } from '../../common/games';
-
-export { GAME_NAME_MAX };
+import { gamingProfileName } from '../../common/gaming';
+import isGameProgramEligible from '../../common/gamePrograms';
 
 const STORAGE_KEY = 'fluideq.games.profiles.v1';
 
 export const GAME_PROFILES_CHANGED = 'fluideq-game-profiles-changed';
 
+export const GAME_NAME_MAX = 60;
+
 /** A picture worth keeping in storage: a 32px icon is a few kilobytes. */
 const ICON_MAX = 24 * 1024;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+const asSource = (value: unknown): TGameSource =>
+  GAME_SOURCES.find((source) => source === value) ?? 'file';
 
 /** Read only complete rows: one malformed save cannot empty the list. */
 export const readGameProfiles = (): IGameProfile[] => {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    return parseGameProfiles(raw ? JSON.parse(raw) : []);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+    return parsed.flatMap((entry): IGameProfile[] => {
+      if (
+        !isRecord(entry) ||
+        typeof entry.id !== 'string' ||
+        typeof entry.name !== 'string' ||
+        typeof entry.path !== 'string' ||
+        entry.path === '' ||
+        !isGameProgramEligible({ name: entry.name, path: entry.path })
+      ) {
+        return [];
+      }
+      const copyName =
+        typeof entry.copyName === 'string'
+          ? gamingProfileName(entry.copyName)
+          : undefined;
+      return [
+        {
+          id: entry.id,
+          name: entry.name.slice(0, GAME_NAME_MAX),
+          path: entry.path,
+          presetId: typeof entry.presetId === 'string' ? entry.presetId : '',
+          ...(typeof entry.profileId === 'string' && entry.profileId !== ''
+            ? { profileId: entry.profileId }
+            : {}),
+          ...(copyName ? { copyName } : {}),
+          source: asSource(entry.source),
+          ...(typeof entry.icon === 'string' && entry.icon.startsWith('data:')
+            ? { icon: entry.icon }
+            : {}),
+        },
+      ];
+    });
   } catch {
     return [];
   }
@@ -51,7 +94,7 @@ const write = (profiles: readonly IGameProfile[]): void => {
 const ENABLED_KEY = 'fluideq.games.enabled.v1';
 
 /**
- * Whether game presets run at all — the page's own switch.
+ * Whether games switch the sound at all — the Gaming Lab's own switch.
  *
  * On unless it was switched off: every list saved before the switch existed
  * was a list somebody wanted running. Off is the whole feature, not a pause
@@ -101,9 +144,12 @@ const newId = (): string =>
  */
 export const addGameProfile = (
   program: Omit<IGameProfile, 'id' | 'presetId'>,
-  presetId = '',
+  profileId?: string,
 ): IGameProfile[] => {
   const profiles = readGameProfiles();
+  if (!isGameProgramEligible(program)) {
+    return profiles;
+  }
   const key = program.path.toLowerCase();
   if (profiles.some((profile) => profile.path.toLowerCase() === key)) {
     return profiles;
@@ -114,7 +160,8 @@ export const addGameProfile = (
       ...program,
       name: program.name.slice(0, GAME_NAME_MAX),
       id: newId(),
-      presetId,
+      presetId: '',
+      ...(profileId ? { profileId } : {}),
       ...(program.icon && program.icon.length <= ICON_MAX
         ? { icon: program.icon }
         : { icon: undefined }),
@@ -124,13 +171,24 @@ export const addGameProfile = (
   return next;
 };
 
-export const setGameProfilePreset = (
+/**
+ * A game's Gaming profile or its copy's name changed; `copyName: undefined`
+ * takes a name away.
+ */
+export const updateGameProfile = (
   id: string,
-  presetId: string,
+  patch: Partial<Pick<IGameProfile, 'profileId' | 'copyName'>>,
 ): IGameProfile[] => {
-  const next = readGameProfiles().map((profile) =>
-    profile.id === id ? { ...profile, presetId } : profile,
-  );
+  const next = readGameProfiles().map((profile) => {
+    if (profile.id !== id) {
+      return profile;
+    }
+    const updated: IGameProfile = { ...profile, ...patch };
+    if (updated.copyName === undefined) {
+      delete updated.copyName;
+    }
+    return updated;
+  });
   write(next);
   return next;
 };

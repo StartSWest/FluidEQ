@@ -33,8 +33,7 @@ import {
 } from '../../utils/fakeLiveCapture';
 
 jest.mock('renderer/graph/liveFrameReader', () => ({
-  connectDrawAnalyser: () => ({}),
-  createLiveFrameReader: () => ({
+  connectLiveFrameReader: () => ({
     read: () => ({
       points: [],
       graphPoints: [],
@@ -42,10 +41,6 @@ jest.mock('renderer/graph/liveFrameReader', () => ({
       channelPeaks: [],
     }),
   }),
-}));
-jest.mock('renderer/graph/liveGraphBand', () => ({
-  ...jest.requireActual('renderer/graph/liveGraphBand'),
-  createLiveGraphBand: () => ({}),
 }));
 // Chromium's capture, which is what these cases are about: the core's is the
 // one a visible window tries first (`liveSpectrumCore.test.tsx`), and left to

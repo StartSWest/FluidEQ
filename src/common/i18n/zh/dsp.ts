@@ -104,7 +104,7 @@ const dsp = {
   'dsp.denoise.voiceLibraryOnly':
     '神经网络人声清理器仅适用于媒体库播放。嘶声、哼声和爆音消减可用于外部音频。',
   'dsp.normalizer.liveDescription':
-    '实时测量正在播放的外部音频，同步调整双声道，并在激励器和均衡器之前保护峰值。',
+    '实时测量正在播放的外部音频，并在激励器和均衡器之前为双声道设定同一个音量，不会压扁音乐：真实峰值只会把歌曲调低，直到最响的峰值触及峰值上限。',
   'dsp.normalizer.liveAnalysis': '实时音源分析',
   'dsp.normalizer.inputLoudness': '输入响度（3秒）',
   'dsp.normalizer.outputLoudness': '输出响度（3秒）',
@@ -130,6 +130,7 @@ const dsp = {
   'dsp.engineDown':
     '原生音频引擎无法启动，因此所有 DSP 处理级均已关闭。下方没有任何环节在处理你的音乐，控件也已禁用；播放本身不受影响。重启 FluidEQ 通常可以恢复。',
   'dsp.presets': '预设',
+  'dsp.wholeChain': '整条链',
   'dsp.preset.lossyRepair': '修复压缩音频',
   'dsp.preset.loud': '响亮',
   'dsp.preset.broadcast': '广播',
@@ -138,8 +139,17 @@ const dsp = {
 
   'dsp.normalizer.title': '标准化',
   'dsp.normalizer.description':
-    '完整测量一次音源，在激励器和均衡器前应用固定的立体声联动增益。不会泵动，也没有跟随式 RMS。',
+    '在峰值和增益限制内，于效果处理前匹配最响的三秒片段。较轻的片段保留相对音量。音乐库测量整个文件；实时模式在播放时学习。',
   'dsp.normalizer.mode': '标准化模式',
+  'dsp.rail.levelGroup': '音源电平',
+  'dsp.rail.filtersGroup': '滤镜',
+  'dsp.rail.outputGroup': '输出电平',
+  'dsp.rail.turnOff': '关闭{name}',
+  'dsp.rail.turnOn': '开启{name}',
+  'dsp.normalizer.independent':
+    '与预设无关：选择预设不会改变它，修改它也会保留你的预设。',
+  'dsp.master.independent':
+    '与预设无关：选择预设不会改变它，修改它也会保留你的预设。',
   'dsp.normalizer.off': '关闭',
   'dsp.normalizer.truePeak': '真实峰值',
   'dsp.normalizer.loudness': '响度',
@@ -150,6 +160,7 @@ const dsp = {
   'dsp.normalizer.unavailable': '无法分析此音源，将按原始电平播放。',
   'dsp.normalizer.waiting': '播放媒体库曲目以进行测量。',
   'dsp.normalizer.measuredPeak': '测得峰值',
+  'dsp.normalizer.foregroundLoudness': '强段响度',
   'dsp.normalizer.measuredLoudness': '综合响度',
   'dsp.normalizer.appliedGain': '应用增益',
   'dsp.normalizer.limitedByCeiling': '需要 {requested} — 受峰值上限限制',
@@ -270,6 +281,7 @@ const dsp = {
   'dsp.eqPreset.vShape': 'V 形',
   'dsp.eqPreset.rock': '摇滚',
   'dsp.eqPreset.pop': '流行',
+  'dsp.eqPreset.dancePop': '舞曲流行',
   'dsp.eqPreset.ballad': '抒情歌',
   'dsp.eqPreset.jazz': '爵士',
   'dsp.eqPreset.classical': '古典',
@@ -530,7 +542,7 @@ const dsp = {
   'dsp.dimension.highHz': '高频分频',
   'dsp.dimension.decorrelation': '扩散',
   'dsp.maximizer.title': '最大化器',
-  'dsp.maximizer.description': '提升整体音量，同时不让峰值超过上限。',
+  'dsp.maximizer.description': '用固定增益提高或降低音量，并限制峰值。',
   'dsp.maximizer.drive': '推动',
   'dsp.maximizer.reduction': '增益衰减',
   'dsp.maximizer.ceiling': '上限',
@@ -538,7 +550,7 @@ const dsp = {
   'dsp.maximizer.release': '释放时间',
   'dsp.maximizer.group.loudness': '响度',
   'dsp.maximizer.group.loudnessHint':
-    '推向一个永不移动的天花板。峰值以下的一切都会被抬起来。',
+    '在峰值上限前施加固定增益。负推动量可留出更多余量。',
   'dsp.maximizer.group.timing': '时间',
   'dsp.maximizer.group.timingHint':
     '限制器提前多久看到峰值，以及松开需要多长时间。',
@@ -795,6 +807,7 @@ const dsp = {
 
   'dsp.scope.rawSender': '正在发送未经处理的音频。效果在接收电脑上应用。',
   'tabs.dsp': 'DSP',
+  'dsp.eqPresetGroup.mic': '麦克风',
 };
 
 export default dsp;

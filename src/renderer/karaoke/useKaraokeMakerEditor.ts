@@ -45,7 +45,6 @@ import {
 import { IWhisperRunProfile } from './useMakerAnalysisRun';
 import { IKaraokeMakerAnalysisNote } from './makerAnalysis';
 import { useMakerCanvasGesture } from './useMakerCanvasGesture';
-import { ISentenceAuditionState, useMakerKeyboard } from './useMakerKeyboard';
 import useMakerAuditions from './useMakerAuditions';
 import useMakerLineEntryCountdown from './useMakerLineEntryCountdown';
 import { useMakerCanvasModel } from './useMakerCanvasModel';
@@ -57,6 +56,7 @@ import useMakerDismissals from './useMakerDismissals';
 import useMakerViewportFollow from './useMakerViewportFollow';
 import { useMakerCanvasRender } from './useMakerCanvasRender';
 import { useMakerCanvasPointer } from './useMakerCanvasPointer';
+import useMakerPitchView from './useMakerPitchView';
 import { type IKaraokeMakerProps } from './KaraokeMaker';
 
 /**
@@ -74,10 +74,11 @@ const useKaraokeMakerEditor = ({
   onPause,
   onPlay,
   onSeek,
-  playheadMs,
+  playhead,
   readPlayheadMs,
   restoreSavedDraft,
   song,
+  fromLibrary,
 }: Pick<
   IKaraokeMakerProps,
   | 'audioClock'
@@ -88,11 +89,11 @@ const useKaraokeMakerEditor = ({
   | 'onPause'
   | 'onPlay'
   | 'onSeek'
-  | 'playheadMs'
+  | 'playhead'
   | 'readPlayheadMs'
   | 'restoreSavedDraft'
   | 'song'
->) => {
+> & { fromLibrary: boolean }) => {
   const { t } = useTranslation();
   const noteAudition = useKaraokeNoteAudition();
   const controlId = useId();
@@ -112,12 +113,14 @@ const useKaraokeMakerEditor = ({
     clearHistory,
     restoreOriginal: restoreOriginalProject,
     draftReady,
+    adoptedDraft,
     restoreToast,
     dismissRestoreToast,
   } = useKaraokeMakerProject({
     song,
     audioFile,
     restoreSavedDraft,
+    fromLibrary,
     t,
     // A project that arrived from disk rather than from an edit: re-seed the
     // lyric editor's text from it, which is the one piece of view state derived
@@ -174,8 +177,10 @@ const useKaraokeMakerEditor = ({
     isActive: true,
     isPlaying,
     target: makerMelodyTarget,
-    playheadMs,
-    readPlayheadMs,
+    // The playhead as it is when the tone asks, never as it was at the last
+    // render: the editor no longer renders on its ticks.
+    playheadMs: playhead.read(),
+    readPlayheadMs: readPlayheadMs ?? playhead.read,
   });
   // Read once, here, because two things seed from it: the selection below and
   // the view state the hook owns. Two reads that have to agree is one more than
@@ -223,6 +228,19 @@ const useKaraokeMakerEditor = ({
     previewHeight,
     setPreviewHeight,
   } = useKaraokeMakerEditorView(project.id, initialEditorView);
+  // The note grid's pitch zoom, kept per project beside the time view.
+  const {
+    pitchWindow,
+    pitchWindowChosen,
+    zoomPitch,
+    panPitch,
+    showPitchWindow,
+    fitPitch,
+  } = useMakerPitchView({
+    projectId: project.id,
+    notes: project.melody.notes,
+    draftReady,
+  });
   // The lyric editor's text and whether it still matches the project. Kept
   // apart from the detection it triggers: that is a long asynchronous job, this
   // is a textarea and two derived numbers.
@@ -263,7 +281,6 @@ const useKaraokeMakerEditor = ({
   const [isCanvasPanning, setIsCanvasPanning] = useState(false);
   const [isCanvasScrubbing, setIsCanvasScrubbing] = useState(false);
   const [scrubAuditionAnchorMs, setScrubAuditionAnchorMs] = useState<number>();
-  const visualPlayheadMs = scrubAuditionAnchorMs ?? playheadMs;
   const [lineEntryIndex, setLineEntryIndex] = useState(0);
   const lineEntryIndexRef = useRef(lineEntryIndex);
   lineEntryIndexRef.current = lineEntryIndex;
@@ -313,14 +330,9 @@ const useKaraokeMakerEditor = ({
   const lyricsInputRef = useRef<HTMLInputElement>(null);
   const toolsRef = useRef<HTMLDivElement>(null);
   const gesture = useMakerCanvasGesture();
-  const sentenceAuditionRef = useRef<ISentenceAuditionState | undefined>(
-    undefined,
-  );
   const analysisAbortRef = useRef<AbortController | undefined>(undefined);
   const prepareAfterWhisperRef = useRef(false);
   const lyricsWorkflowActiveRef = useRef(false);
-  const playheadMsRef = useRef(playheadMs);
-  playheadMsRef.current = playheadMs;
   const wordFocusAnimationRef = useRef<{
     tokenId?: string;
     startedAt: number;
@@ -336,7 +348,6 @@ const useKaraokeMakerEditor = ({
     audioRef,
     audioClock,
     gesture,
-    sentenceAuditionRef,
     wordAuditionRef,
     setScrubAuditionAnchorMs,
     setIsCanvasScrubbing,
@@ -398,7 +409,8 @@ const useKaraokeMakerEditor = ({
     tokens,
     translationLanguage,
     viewDurationMs,
-    visualPlayheadMs,
+    playhead,
+    scrubAuditionAnchorMs,
     wordFocusAnimationRef,
   });
 
@@ -429,6 +441,7 @@ const useKaraokeMakerEditor = ({
     previewHeight,
     timingScope,
     selection,
+    pitchWindow: pitchWindowChosen ? pitchWindow : undefined,
   };
 
   const { shiftTimeline } = useMakerTimelineShift({
@@ -442,20 +455,6 @@ const useKaraokeMakerEditor = ({
   });
 
   useSpaceTogglesPlayback({ lineEntryMode, isPlaying, onPause, onPlay });
-
-  useMakerKeyboard({
-    cancelAudibleInteractions,
-    lineEntryMode,
-    onPause,
-    onPlay,
-    onSeek,
-    playheadMsRef,
-    projectRef,
-    readPlayheadMs,
-    selection,
-    sentenceAuditionRef,
-    whenPlayheadReaches,
-  });
 
   useMakerDismissals({
     analysisAbortRef,
@@ -481,7 +480,7 @@ const useKaraokeMakerEditor = ({
     isPlaying,
     followViewport,
     viewStartMs,
-    playheadMs,
+    playhead,
     effectiveDurationMs,
   });
 
@@ -517,7 +516,9 @@ const useKaraokeMakerEditor = ({
     translationRow,
     viewStartMs,
     visibleViewDurationMs,
-    visualPlayheadMs,
+    pitchWindow,
+    playhead,
+    scrubAuditionAnchorMs,
     wordFocusAnimationRef,
   });
 
@@ -549,7 +550,9 @@ const useKaraokeMakerEditor = ({
     onPause,
     onPlay,
     onSeek,
-    playheadMs,
+    panPitch,
+    pitchWindow,
+    playhead,
     project,
     projectRef,
     pushHistory,
@@ -573,6 +576,7 @@ const useKaraokeMakerEditor = ({
     viewStartMs,
     visibleViewDurationMs,
     whenPlayheadReaches,
+    zoomPitch,
   });
 
   return {
@@ -591,6 +595,8 @@ const useKaraokeMakerEditor = ({
     pushHistory,
     clearHistory,
     restoreOriginalProject,
+    draftReady,
+    adoptedDraft,
     restoreToast,
     dismissRestoreToast,
     translationLanguage,
@@ -656,7 +662,7 @@ const useKaraokeMakerEditor = ({
     setIsCanvasPanning,
     isCanvasScrubbing,
     setIsCanvasScrubbing,
-    visualPlayheadMs,
+    scrubAuditionAnchorMs,
     lineEntryIndex,
     setLineEntryIndex,
     lineEntryIndexRef,
@@ -732,6 +738,12 @@ const useKaraokeMakerEditor = ({
     onCanvasWheel,
     resetLyricZoom,
     resizeViewport,
+    headerHeight,
+    pitchWindow,
+    zoomPitch,
+    panPitch,
+    showPitchWindow,
+    fitPitch,
   };
 };
 

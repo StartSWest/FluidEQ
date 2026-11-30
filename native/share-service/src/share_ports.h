@@ -79,6 +79,9 @@ class Lan {
   virtual void send_signal(const share::json::Value& message) = 0;
   virtual void send_audio(const share::lan::AudioChunk& chunk) = 0;
   virtual void set_stream_mode(const std::string& peer_id, bool music) = 0;
+  /** This end's playback delay for a peer's sound (`reportPlayback`). */
+  virtual void report_playback(const std::string& peer_id,
+                               double milliseconds) = 0;
   virtual void stop() = 0;
 };
 
@@ -92,6 +95,8 @@ class NetworkCapture {
 struct PlaybackMeter {
   std::string source_id;
   double buffered_ms = 0;
+  /** Buffered plus what the output holds; nothing while that is unknown. */
+  std::optional<double> playback_ms;
   double peak = 0;
   double rms = 0;
   std::array<float, 64> waveform{};

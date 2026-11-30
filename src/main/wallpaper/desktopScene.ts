@@ -6,8 +6,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { framedPanel, framedPoint } from '../../common/sceneFraming';
 import {
+  SCENE_AUTO_FLOOR,
   scenePaceMs,
-  scenePinnedScale,
   type IScenePerformance,
 } from '../../common/scenePerformance';
 import { NEUTRAL_RESPONSE } from '../../common/sceneResponse';
@@ -15,7 +15,7 @@ import { assembleFragmentSource } from '../../common/sceneUniformContract';
 import { FULL_VIEW, SCENE_VIEW_VERTEX_SOURCE } from '../../common/sceneView';
 import { sceneSpectrumRect } from '../../common/sceneWave';
 import type { IWallpaperTuning, IWallpaperWave } from '../../common/wallpaper';
-import type { ISceneHostScene } from '../lighting/sceneHostWire';
+import { hostDrawsPack, type ISceneHostScene } from '../lighting/sceneHostWire';
 import type { IMonitorDrawChoice } from './desktopHostWire';
 import type { IWallpaperScene } from './surface';
 
@@ -30,12 +30,13 @@ import type { IWallpaperScene } from './surface';
  *   background set with a short or lifted wave draws exactly that.
  * - The listener's own sliders and timing for this look, inside each
  *   slider's range.
- * - Through the flash limiter only when another member made it: the
- *   listener's own scene is theirs, and FluidEQ's were watched before release
- *   (`sceneMaker.ts`).
+ * - Never through the flash limiter: no scene on a screen is, whoever made
+ *   it (Ivan, 2026-11-11: "All scenes need to work the same way"). It
+ *   calmed whatever changed fast, a camera turn included, into a blur. Only
+ *   the desk lamps keep it, which drive real lights.
  */
 export const desktopHostSceneOf = (
-  { pack, madeBy }: IWallpaperScene,
+  { pack }: IWallpaperScene,
   monitor: { width: number; height: number },
   wave: IWallpaperWave,
   tuning: IWallpaperTuning | undefined,
@@ -53,7 +54,7 @@ export const desktopHostSceneOf = (
   );
   const response = pack.response ?? NEUTRAL_RESPONSE;
   return {
-    guarded: madeBy === 'member',
+    guarded: false,
     response: {
       ...response,
       attack: tuning?.response?.attack ?? response.attack,
@@ -83,32 +84,44 @@ export const desktopHostSceneOf = (
 
 /**
  * Whether the C++ host can draw this background as its page would: not a
- * world (three.js runs in the page alone), and moving with the music (the
- * calm motion is the page's, `calmMotion.ts`). Anything else keeps the page.
+ * world (three.js runs in the page alone), moving with the music (the calm
+ * motion is the page's, `calmMotion.ts`), and no palette or single colour to
+ * bind (`hostDrawsPack`). Anything else keeps the page.
  */
 export const drawnByDesktopHost = (
   { pack }: IWallpaperScene,
   motion: 'music' | 'calm',
-): boolean => pack.world === undefined && motion === 'music';
+): boolean =>
+  pack.world === undefined && motion === 'music' && hostDrawsPack(pack);
 
 /**
- * The listener's performance choice as the host draws a monitor by it: the
- * page's own rules (`useSceneRunner.ts`), the battery included — on battery,
- * every frame the display offers is held to sixty, as the page held it.
+ * Whether the host draws a monitor as its page would at this quality. Only
+ * Full: the whole picture on every frame, larger than the panel and averaged
+ * down where the pixel budget leaves room, FSR and FXAA as the page has them
+ * (`sceneQualityPlan`), which is the host's pinned full size with its best
+ * smoothing exactly. Auto and Balanced give size away by rules the page has
+ * had since 2026-11-28 (`sceneLadder.ts`, `sceneAutoRule.ts`) and the host
+ * does not have yet, so their monitors keep a page.
+ */
+export const drawnByHostAt = ({ quality }: IScenePerformance): boolean =>
+  quality === 'full';
+
+/**
+ * The listener's performance choice as the host draws a monitor by it — Full
+ * (`drawnByHostAt`) — the battery included: on battery, every frame the
+ * display offers is held to sixty, as the page holds it.
  */
 export const monitorDrawChoiceOf = (
-  { resolution, autoFloor, upscaler, smoothing, frameRate }: IScenePerformance,
+  { frameRate }: IScenePerformance,
   onBattery: boolean,
-): IMonitorDrawChoice => {
-  const pinned = scenePinnedScale(resolution);
-  return {
-    ...(pinned !== undefined ? { pinned } : {}),
-    autoFloor,
-    fsr: upscaler === 'fsr',
-    smoothing,
-    paceMs: scenePaceMs(frameRate, onBattery),
-  };
-};
+): IMonitorDrawChoice => ({
+  pinned: 1,
+  // Never reached under a pinned size; the page's own floor all the same.
+  autoFloor: SCENE_AUTO_FLOOR,
+  fsr: true,
+  smoothing: 'best',
+  paceMs: scenePaceMs(frameRate, onBattery),
+});
 
 /**
  * Whether FluidEQ made the scene and watched it before release: drawn from

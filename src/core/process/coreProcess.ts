@@ -20,11 +20,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 import type { ICoreLog } from '../coreLog';
 import { createPlatformSystemSoundSource } from '../platform/systemSoundSource';
-import {
-  createCoreServices,
-  type ICorePort,
-  type IHeardClock,
-} from './coreServices';
+import { createCoreServices, type ICorePort } from './coreServices';
 import { parseToCore, type TFromCore } from './coreWire';
 
 /** What Electron hands a utility process as `process.parentPort`. */
@@ -83,21 +79,6 @@ export const runCoreProcess = (
     applyTrim: trims.request,
   });
 
-  const clocks = new Map<number, IHeardClock>();
-  const clockFor = (id: number, secondsPerStep: number): IHeardClock => {
-    const known = clocks.get(id);
-    if (known) {
-      return known;
-    }
-    const clock = services.clock({
-      secondsPerStep,
-      onStep: () => send({ kind: 'clock-step', id }),
-      onLost: () => send({ kind: 'clock-lost', id }),
-    });
-    clocks.set(id, clock);
-    return clock;
-  };
-
   services.desktop.onServesChanged((serves) =>
     send({ kind: 'desktop-serves', serves }),
   );
@@ -132,12 +113,6 @@ export const runCoreProcess = (
         return;
       case 'desktop-output-changed':
         services.desktop.outputChanged();
-        return;
-      case 'clock-follow':
-        clockFor(message.id, message.secondsPerStep).follow(message.wanted);
-        return;
-      case 'clock-reset':
-        clocks.get(message.id)?.reset();
         return;
       case 'headroom-follow':
         services.headroom.follow(message.state);

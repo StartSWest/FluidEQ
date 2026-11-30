@@ -1,0 +1,121 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'mainContentTokens' as *;
+
+// The sound section's bottom row (`PlayerToolRow`), apart from the rest of
+// the section (`_miniPlayerSound.scss`): the same row under the faders and
+// under the dials, the face's own tools first and the shared right half
+// after them (`PlayerViewTools`).
+
+// ======================================================= the bottom row ====
+//
+// The EQ page's tool row (`PlayerToolRow`) under the faders or the dials, at
+// the start of the row rather than its end, with none of the page's own
+// height, padding or rule along its foot: the section's pane is its ground.
+.mini-player .player-sound__tools.eq-layer-tabs {
+  height: 34px;
+  padding: 0;
+  border-bottom: 0;
+
+  .eq-layer-tabs__slot {
+    justify-content: flex-start;
+  }
+}
+
+// THE ROW'S OWN LAYOUT (Ivan, 2026-11-28: "on the bottom we do all others as
+// icons", "curves make sure it has room all room left so auto eq on the
+// right always and normal before it", "normal needs to be also an icon"):
+// the EQ page's order, the band tools as glyphs, then past the rule the
+// curves stretched over the room that is left, the EQ mode's glyph, and Auto
+// EQ's glyph at the right end, lit while it is on. Auto EQ's name did not fit beside the curves' in
+// French ("Égalisation auto" left them 17 px), and one row that changes
+// shape with the language is not one row.
+.mini-player .player-sound__tools.eq-layer-tabs {
+  .eq-layer-tabs__tools {
+    width: 100%;
+    gap: 10px;
+  }
+
+  .eq-tool-group__caption {
+    display: none;
+  }
+
+  // The face's own tools, before the rule — the band tools under the
+  // faders, Reset Tone under the dials: the count and each glyph, square.
+  .eq-tool-group:first-child {
+    .eq-toolbar__word {
+      @include words-hidden;
+    }
+
+    .eq-tool-group__tools .button.small.subtle:not(.eq-mode__main) {
+      justify-content: center;
+      width: 32px;
+      padding-inline: 0;
+    }
+
+    .eq-load-trigger .chevron {
+      display: none;
+    }
+  }
+
+  // The view: the curves take every pixel the row has left, their word at
+  // the start and their caret at the far end, like a field.
+  .eq-tool-group:not(:first-child) {
+    min-width: 0;
+    flex: 1 1 auto;
+
+    .eq-tool-group__tools {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+  }
+
+  .active-layers__picker {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .active-layers__trigger {
+    width: 100%;
+    min-width: 0;
+
+    .chevron {
+      margin-left: auto;
+    }
+  }
+
+  // The EQ mode as its glyph, its name and state on its tooltip and label.
+  .eq-mode-trigger {
+    gap: 4px;
+    padding-inline: 10px 9px;
+
+    .eq-toolbar__icon {
+      display: block;
+    }
+
+    .eq-toolbar__word,
+    .eq-mode-trigger__summary {
+      @include words-hidden;
+    }
+  }
+
+  .eq-auto {
+    flex: none;
+    margin-left: auto;
+
+    .eq-auto__name,
+    .eq-auto__state,
+    .eq-auto__save .eq-toolbar__word {
+      @include words-hidden;
+    }
+
+    .button.small.eq-mode__main {
+      gap: 4px;
+      padding-inline: 10px 9px;
+    }
+  }
+}

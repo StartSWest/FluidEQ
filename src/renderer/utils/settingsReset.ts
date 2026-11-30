@@ -36,15 +36,23 @@ SPDX-License-Identifier: GPL-3.0-or-later
 export const SETTING_STEMS: readonly string[] = [
   // The graph: its look, its views and what each shows.
   'fluideq-graph-style',
+  // The looks played before it (`lookHistory.ts`): the reset puts the look
+  // back to the default, and a delete after it must not return to a look
+  // from before the reset, which a new install never had.
+  'fluideq-graph-look-history',
   'fluideq-graph-auto-cycle-seconds',
   'fluideq-graph-palette-by-form',
   'fluideq-meter-style',
   'fluideq-waveform-style',
   'fluideq.graphClean',
+  'fluideq.graphAnalyserSlope',
   'fluideq.graphBandLabelsHidden',
   'fluideq.graphCoverageHidden',
+  'fluideq.graphFrequencyRange',
   'fluideq.graphGridHidden',
   'fluideq.graphHiddenCurves',
+  // The curves' names in the graph's corner, per view.
+  'fluideq.graphLegendHidden',
   'fluideq.graphMenuFold',
   'fluideq.graphMeterHidden',
   'fluideq.graphOverlayBlur',
@@ -61,35 +69,56 @@ export const SETTING_STEMS: readonly string[] = [
   // Visualizers: each one's own controls, its response and wave, and how
   // hard the graphics card works.
   'fluideq.sceneParams',
+  'fluideq.sceneCameraControl',
   'fluideq.scenePerformance',
   'fluideq.standardPerformance',
   'fluideq.sceneResponse',
   'fluideq.sceneWaves',
-  // The window: colours, Colourful mode, Brightness, Transparency, the Tint, a
-  // scene's own time of day, sparks, sliders, and how it is divided. Not the
+  // How much of a scene comes through the EQ page's panels, and how blurred.
+  'fluideq.scenePanelsBlur',
+  'fluideq.scenePanelsSeeThrough',
+  // The window: colours, Brightness, Transparency, the Tint, a scene's own
+  // time of day, sparks, sliders, and how it is divided. Not the
   // language (Ivan, 2026-10-26, from the reset checklist): put back to
   // Windows' own, somebody who chose another one would be facing a language
   // they may not read.
   'fluideq.sceneTintMode',
-  'fluideq-rainbow',
+  // The window colours chosen for a scene, as its sliders are its own
+  // (`sceneWindowColourStore.ts`): a reset wears each scene's colours again.
+  'fluideq.sceneWindowColours',
   'fluideq.theme',
   'fluideq.backdropVeil',
   'fluideq.windowTint',
+  // The colours picked for the Tint beside its slider, the first and the
+  // second its gradient runs to (`windowTint.ts`).
+  'fluideq.windowTintColour',
+  'fluideq.windowTintSecondary',
   'fluideq.sceneDaylight',
   'fluideq.pointerSparks',
   // "Tint app icon": cleared is off, the installed icon (`appIconTint.ts`).
   'fluideq.appIconTint',
   'fluideq.sliderHandle',
   'fluideq.plusRailPinned',
+  // The Scenes rail's dragged width, as the Library's rail's.
+  'fluideq.plusRailWidth',
   'fluideq.editorShareByTab',
   'fluideq.soundPaneFolded',
   'fluideq.eqModePinned',
   'fluideq.singlePlayer',
+  // Auto EQ's switches, and the Output panel's old one they took over from:
+  // reset turns Auto EQ off and keeps every saved song and album, which live
+  // in main's `song-sound.json` and are the listener's, like playlists.
+  'fluideq.autoEq.parts',
+  // Smart correction, Auto EQ's third switch (`continuousEq.ts`).
+  'fluideq.continuousEq',
   'fluideq.songSound',
+  'fluideq.autoEq.movedNoteSeen',
   'fluideq.dsp.phaseView',
   // The amp.
   'fluideq.player.decks',
   'fluideq.player.eqFace',
+  // Whether the pet sits on its picture (`playerPet.ts`): shown again.
+  'fluideq.player.petShown',
   'fluideq.player.queuePage',
   'fluideq.player.sheet',
   'fluideq.player.shelfOpen',
@@ -104,23 +133,78 @@ export const SETTING_STEMS: readonly string[] = [
   'fluideq.studio.stageRatio',
   // Whether a new project's starter has its parts labelled on the stage.
   'fluideq.studio.starterLabels',
-  // Its chat: folded or not, its width and zoom, the model and effort asked.
+  // Its chat: folded or not, its width and zoom, and the model and effort
+  // older chats stood on before each chat kept its own (`chatPicks.ts`,
+  // only read now). A chat's own model and effort are in the chat, with its
+  // messages, and are no setting.
   'fluideq.studio.chatFolded',
   'fluideq.studio.chatWidth',
+  'fluideq.studio.fullscreenChatWidth',
   'fluideq.studio.chatZoom',
   'fluideq.studio.chatModel',
   'fluideq.studio.chatEffort',
+  'fluideq.studio.chatPicks',
   // Video.
   'fluideq.video.matchColours',
+  // Online Media's rail: its dragged width and whether it is pinned open or
+  // folded to the sites' marks.
+  'fluideq.video.railWidth',
+  'fluideq.video.railPinned',
   'fluideq.videoAdBlock',
   'fluideq.videoAdBlockRevealed',
   // The Library.
   'fluideq.library.browseMode',
+  // The details table's columns, and which tab the right pane stands on.
+  'fluideq.library.columns',
+  'fluideq.library.paneTab',
+  // The shelf rail's dragged width, and whether it is pinned open or folded
+  // to its glyphs.
+  'fluideq.library.railWidth',
+  'fluideq.library.railPinned',
+  // The look picker's window as its reader sized it and the side of its
+  // select they put it on (`lookPickerResize.ts`), and the size-only name
+  // it took over from, which a picker that has not been resized since still
+  // holds.
+  'fluideq.lookPicker.window',
+  'fluideq.lookPicker.size',
+  // The Studio project picker's window, sized with the same grips
+  // (`projectPickerSize.ts`).
+  'fluideq.studio.projectPicker.window',
   'fluideq.library.keepPlaying',
   'fluideq.library.sort',
   'fluideq.library.sortDirection',
   'fluideq.library.upNextWidth',
+  'fluideq.library.upNextCollapsed',
   'fluideq.library.viewMode',
+  // A video's captions: how they look and where they stand, and the
+  // language the next film opens in.
+  'fluideq.library.subtitleStyle',
+  'fluideq.library.subtitleLanguage',
+  // The subtitle file each video was last watched with.
+  'fluideq.library.subtitleByVideo',
+  // The Gaming Lab's rail: its dragged width and whether it is pinned open,
+  // separate from saved game profiles; and the list's layout from before the
+  // rail, which the page carries over once and removes.
+  'fluideq.gaming.railWidth',
+  'fluideq.gaming.railPinned',
+  'fluideq.gaming.gamesLayout',
+  // The DSP page's rail: its dragged width and whether it is pinned open
+  // (Ivan, 2026-11-19: "make sure Reset settings resets all those pane
+  // widths too on all pages").
+  'fluideq.dsp.railWidth',
+  'fluideq.dsp.railPinned',
+  // The Mic tab's rail, the same two, reset with every other page's.
+  'fluideq.mic.railWidth',
+  'fluideq.mic.railPinned',
+  // Share Audio's rail: its dragged width; and the pin it had for one day
+  // before it stayed open (2026-11-19), read by nothing now, so a reset
+  // leaves no trace of it.
+  'fluideq.shareRailWidth',
+  'fluideq.shareRailPinned',
+  // The rails' widths in Help's drawings of Share Audio and Scenes, each the
+  // drawing's own.
+  'fluideq.help.shareRailWidth',
+  'fluideq.help.plusRailWidth',
   // Karaoke.
   'fluideq.karaokeLayout',
   'fluideq-karaoke-lyric-text-size',
@@ -128,6 +212,8 @@ export const SETTING_STEMS: readonly string[] = [
   'fluideq-karaoke-playlist-group-by-folder',
   'fluideq-karaoke-stage-art-visible',
   'fluideq-karaoke-stage-background',
+  'fluideq-karaoke-stage-guides',
+  'fluideq-karaoke-stage-guides-shown',
   'fluideq-karaoke-scene-opacity',
   'fluideq-karaoke-scene-blur',
   'fluideq.karaoke.melody-tone-volume',
@@ -141,8 +227,16 @@ export const SETTING_STEMS: readonly string[] = [
   // playlists, queue and projects — is never touched.
   'fluideq.workspaceTab',
   'fluideq.dsp.openSection',
+  // The EQ page's open tab under its graph: the bands, the preset, the Tone.
+  'fluideq.eqLayerTab',
   'fluideq.plusPlace',
   'fluideq.studio.workTab',
+  // Which files the Code tab has open in each project: where a page was
+  // left, like the tab itself.
+  'fluideq.studio.codeOpenFiles',
+  // Whether full screen shows the work pane and the chat, and the pane's
+  // height: where full screen was left.
+  'fluideq.studio.fullscreenPanes',
   'fluideq.library.openAlbum',
   'fluideq.library.openArtist',
   'fluideq.library.openFolder',
@@ -151,10 +245,20 @@ export const SETTING_STEMS: readonly string[] = [
   'fluideq.library.folderTree',
   'fluideq.karaoke.maker-open',
   'fluideq.karaoke.maker-preview-open',
+  // The Maker preview's dragged height, kept for every song alike.
+  'fluideq.karaoke.maker-preview-height',
   'fluideq.karaoke.maker-editor-views.v1',
   // Where earlier versions kept some of the above. Each is read when the new
   // name is empty, so a reset that left one would bring back its old answer
-  // instead of the new install's.
+  // instead of the new install's. The same for the marks that move an older
+  // answer once: the Brightness onto its light-and-dark scale (`theme.ts`),
+  // whose Brightness of each Window colours mode is the one before that, and
+  // the top wave's style onto the recorder (`WaveformVisualizer.tsx`). Each
+  // finds nothing left to move after a reset. And Colourful mode's switch and
+  // unlock, read by nothing since the mode became always on (2026-11-18) and
+  // forgotten at launch too (`euphoriaMode.ts`).
+  'fluideq-rainbow',
+  'fluideq-euphoria-reached',
   'fluideq-euphoria-enabled',
   'fluideq.editorHeight',
   'fluideq.editorShare',
@@ -162,6 +266,9 @@ export const SETTING_STEMS: readonly string[] = [
   'fluideq.studioWindowMode',
   'fluideq.meterOffStateMigrated',
   'fluideq.waveOffStateMigrated',
+  'fluideq.themeScale',
+  'fluideq.sceneTintBrightness',
+  'fluideq.waveRecorderIntroduced',
 ];
 
 /**
@@ -185,15 +292,14 @@ export const isSettingKey = (key: string) =>
 /**
  * What a reset sets rather than forgets: the few settings whose fresh install
  * answer is not the one a reset should give. Automatic visualizer switching
- * and Rainbow mode both start on for a new user, to show what the graph can
- * do; somebody resetting their settings has seen it and gets them off (Ivan,
- * 2026-10-25: "on reset setting auto change viz off by default", "also
- * rainbow mode off by default too"). Written as each store writes them
- * (`graphAutoCycle.ts`, `euphoriaMode.ts`).
+ * starts on for a new user, to show what the graph can do; somebody resetting
+ * their settings has seen it and gets it off (Ivan, 2026-10-25: "on reset
+ * setting auto change viz off by default"). Written as its store writes it
+ * (`graphAutoCycle.ts`). Rainbow mode was the other until Colourful mode
+ * became always on, with no switch to write (2026-11-18).
  */
 export const RESET_CHOICES: Readonly<Record<string, string>> = {
   'fluideq-graph-auto-cycle-seconds': '0',
-  'fluideq-rainbow': 'off',
 };
 
 /** Every setting in `storage` forgotten, and nothing else. */

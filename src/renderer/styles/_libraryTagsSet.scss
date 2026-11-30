@@ -1,0 +1,790 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'theme' as *;
+@use 'themeMixins' as *;
+@use 'libraryTokens' as *;
+@use 'motion' as *;
+
+// *** An album, a folder or a selection: the album page, writable ************
+//
+// Design A of the 2026-11-16 mockup: Back and Fix automatically on one line,
+// the cover beside the album's name typed over the big title, its artist,
+// year and genre under it and the rest folded, then the songs with find &
+// replace on their own line. Save shows only once there is something to
+// save. On the shelf's own floor, with the shelf's gutters.
+
+// Into the column's gutters as the list and the grid are (`.library-list`),
+// 6px short of each hairline: its scrollbar beside the splitter, never under
+// it (Ivan, 2026-11-19: "reduce the gap ... and the tag editor").
+.library-tags-set {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  margin-inline: -6px;
+  color: $text-primary;
+  // The page arrives instead of appearing (Ivan, 2026-11-16: "show a nice
+  // animation so it's not suddenly glitchy"): it fades up from just below,
+  // and the album and the album list do the same once Fix has filled them.
+  @include animate(library-tags-page-in, 240ms);
+}
+
+.library-tags-album,
+.library-tags-fix-albums,
+.library-tags-set__fixed {
+  @include animate(library-tags-page-in, 260ms);
+}
+
+// Songs that could not be read: a short line at the right, close under the
+// note above it rather than a full row of its own (Ivan, 2026-11-19: "move
+// that to the right", "less gap between the card on top and the text", "the
+// gap is too much"). The note keeps its 18px from the album below when this
+// line is absent; with it, 8px above the line and 10px under it.
+.library-tags-set__unreadable {
+  justify-content: flex-end;
+  margin: 0 0 10px;
+  text-align: right;
+
+  .library-tags-set__fixed + & {
+    margin-top: -10px;
+  }
+}
+
+@keyframes library-tags-page-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+.library-tags-set__scroll {
+  min-height: 0;
+  flex: 1 1 auto;
+  padding: 18px $library-gutter 24px;
+  overflow: auto;
+  // The page's own width decides its columns: beside the list of changes
+  // it is narrower than the Library's card says.
+  container: tag-page / inline-size;
+  @include slim-scrollbar;
+}
+
+.library-tags-set__top {
+  display: flex;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+
+  // Back alone at the left; whatever follows it stands together at the
+  // right.
+  > :nth-child(2) {
+    margin-left: auto;
+  }
+}
+
+// Opens the album's page in the browser: the app itself fetches nothing.
+.library-tags-set__web {
+  gap: 6px;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.library-tags-set__fix {
+  gap: 6px;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+// Back stands first at the top left of every tag page (`LibraryTagBack`).
+.library-tags-back {
+  gap: 4px;
+  padding-left: 6px;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.library-tags-back__ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: $studio-t2;
+  font-size: $studio-text-tree;
+}
+
+.library-tags-set__eyebrow {
+  color: $studio-t2;
+  font-size: $studio-text-tree;
+  overflow-wrap: anywhere;
+
+  b {
+    color: $text-primary;
+    font-weight: $weight-semibold;
+  }
+}
+
+// What is being read, its bar, and Cancel at the bar's end.
+.library-tags-set__reading {
+  display: grid;
+  max-width: 520px;
+  margin-bottom: 14px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 12px;
+  color: $studio-t2;
+  font-size: $studio-text-meta;
+
+  > span:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+// *** A folder too big to edit at once: its folders ***************************
+
+.library-tags-folders__head {
+  display: grid;
+  max-width: 900px;
+  margin-bottom: 14px;
+  gap: 2px;
+
+  h2 {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: $weight-bold;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    max-width: 62ch;
+    margin: 4px 0 0;
+    color: $studio-t2;
+    font-size: $studio-text-tree;
+    line-height: 1.5;
+  }
+}
+
+.library-tags-folders__list {
+  display: grid;
+  max-width: 900px;
+}
+
+.library-tags-folders__row {
+  display: grid;
+  min-height: 56px;
+  grid-template-columns: 40px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  box-shadow: inset 0 -1px 0 $studio-hair;
+
+  &.is-done .library-tags-folders__name b {
+    color: $studio-t2;
+  }
+}
+
+.library-tags-folders__cover {
+  display: block;
+  overflow: hidden;
+  width: 40px;
+  height: 40px;
+  border-radius: $radius-xs;
+  background: $studio-raise;
+
+  .library-cover-art,
+  .library-cover-art img {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.library-tags-folders__name {
+  display: grid;
+  min-width: 0;
+  font-size: $studio-text-tree;
+
+  b {
+    font-weight: $weight-semibold;
+    @include truncate;
+  }
+
+  span {
+    color: $studio-t3;
+    font-size: $studio-text-meta;
+    @include truncate;
+  }
+}
+
+// Saved from this list this session: the additions' green.
+.library-tags-folders__done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: $ink-added;
+  font-size: $studio-text-meta;
+  font-weight: $weight-semibold;
+  white-space: nowrap;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.library-tags-folders__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.library-tags-folders__foot {
+  height: 1px;
+}
+
+@container tag-page (max-width: 540px) {
+  .library-tags-folders__row {
+    grid-template-columns: 40px minmax(0, 1fr);
+
+    .library-tags-folders__done,
+    .library-tags-folders__actions {
+      grid-column: 2;
+    }
+  }
+}
+
+// *** The album ******************************************************************
+
+.library-tags-album {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  padding-bottom: 22px;
+  box-shadow: inset 0 -1px 0 $studio-hair;
+}
+
+.library-tags-album__side {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+}
+
+// The album's name on the page's own big title, a box only under the
+// pointer and the caret — the Library's hero, writable.
+.library-tags-album__title {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+
+  > label {
+    color: $studio-t2;
+    font-size: $studio-text-tree;
+  }
+}
+
+.library-tags-album__title-box {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  margin: 0 -8px;
+  padding: 0 4px 0 8px;
+  border-radius: $radius-m;
+  box-shadow: inset 0 0 0 1px transparent;
+  transition: box-shadow 130ms ease;
+
+  &:hover {
+    box-shadow: inset 0 0 0 1px $studio-hair;
+  }
+
+  &:focus-within {
+    @include quiet-field-focus;
+  }
+
+  input {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    flex: 1 1 auto;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: $text-primary;
+    font: inherit;
+    font-size: 1.875rem;
+    font-weight: $weight-bold;
+    letter-spacing: -0.015em;
+    text-overflow: ellipsis;
+
+    &::placeholder {
+      color: $studio-t3;
+      font-weight: $weight-semibold;
+    }
+
+    &[aria-invalid='true'] {
+      color: $ink-caution;
+    }
+  }
+}
+
+.library-tags-album__facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px 16px;
+}
+
+.library-tags-album__field {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+
+  > label {
+    color: $studio-t3;
+    font-size: $studio-text-label;
+    font-weight: $weight-bold;
+    @include tracking(0.06em);
+    text-transform: uppercase;
+  }
+
+  // An edited value wears the accent the changed cells below wear, so what
+  // Fix typed in reads as changed at a glance. On white its fill is the
+  // cells' tint instead (`_libraryTags.scss`).
+  &.is-edited {
+    > label {
+      color: $secondary-light;
+    }
+
+    .library-tags__box {
+      background: $studio-select;
+    }
+
+    .library-tags__box input {
+      color: $secondary-light;
+    }
+  }
+
+  // Filled where every song had nothing: an addition, in green.
+  &.is-added {
+    > label {
+      color: $ink-added;
+    }
+
+    .library-tags__box {
+      background: $tags-added-fill;
+    }
+
+    .library-tags__box input {
+      color: $ink-added;
+    }
+  }
+}
+
+// What the songs said before, struck under the new value.
+.library-tags-album__was {
+  margin: 0;
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+  @include truncate;
+
+  del {
+    text-decoration-color: color-mix(in srgb, $ink-removed 70%, transparent);
+  }
+}
+
+.library-tags-album__title.is-edited .library-tags-album__title-box input {
+  color: $secondary-light;
+}
+
+.library-tags-album__title.is-added .library-tags-album__title-box input {
+  color: $ink-added;
+}
+
+// "Varies: 2009 · 2011 · 2014 and 2 more", each value a press.
+.library-tags-album__varies {
+  display: flex;
+  margin: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+
+  .library-tags-album__value {
+    display: inline-flex;
+    min-width: 0;
+    max-width: 100%;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  button {
+    min-width: 0;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: $studio-t2;
+    font: inherit;
+    font-weight: $weight-semibold;
+    @include truncate;
+    cursor: pointer;
+
+    &:hover {
+      color: $secondary-light;
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+}
+
+.library-tags-album__more {
+  min-width: 0;
+
+  > summary {
+    display: inline-flex;
+    max-width: 100%;
+    min-height: 28px;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px 0 6px;
+    margin-left: -6px;
+    border-radius: $radius-xs;
+    color: $studio-t2;
+    font-size: $studio-text-tree;
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::before {
+      width: 6px;
+      height: 6px;
+      flex: none;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      content: '';
+      transform: rotate(-45deg);
+      transition: transform 130ms ease;
+    }
+
+    &:hover {
+      background: $studio-surface;
+      color: $text-primary;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  &[open] > summary::before {
+    transform: rotate(45deg);
+  }
+}
+
+.library-tags-album__more-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 16px;
+  padding-top: 10px;
+}
+
+// The suggestion inside a box: "Use Inna".
+.library-tags__values {
+  display: inline-flex;
+  height: 24px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: $radius-xs;
+  background: $studio-surface;
+  color: $studio-t2;
+  font-size: $studio-text-label;
+  font-weight: $weight-bold;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background: $studio-raise;
+    color: $text-primary;
+  }
+}
+
+.library-tags-set__cover-caption {
+  display: grid;
+  margin-top: 4px;
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+
+  b {
+    color: $text-primary;
+    font-size: $studio-text-tree;
+    font-weight: $weight-semibold;
+  }
+}
+
+// The covers the songs disagree on, stacked: what "2 different covers" is.
+.library-tags-stack {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.library-tags-stack__card {
+  position: absolute;
+  overflow: hidden;
+  width: 144px;
+  height: 144px;
+  border-radius: $radius-l;
+  background: $studio-raise;
+  box-shadow: 0 0 0 2px $surface-base;
+
+  &.is-0 {
+    top: 0;
+    left: 24px;
+    width: 136px;
+    height: 136px;
+  }
+
+  &.is-1 {
+    top: 12px;
+    left: 12px;
+  }
+
+  &.is-2 {
+    top: 24px;
+    left: 0;
+  }
+
+  .library-cover-art {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+// A stack has no frame of its own: the cards are the picture.
+.library-tags__cover.is-set
+  .library-tags__cover-frame:has(.library-tags-stack) {
+  overflow: visible;
+  background: none;
+}
+
+// *** The songs' line ************************************************************
+//
+// One toolbar over the table: find & replace, the file names' choice, and
+// Renumber at the right (Ivan, 2026-11-16: "aligned in the same line";
+// 2026-11-18: "to be responsive and in the same line"). It was two rows
+// under two spaced-capital headings, the file names' choice alone on the
+// second. Every control is the small height, so the row has one line to
+// stand on. Narrower, the boxes give way first (to 100px each), then
+// Renumber takes the next line at the right, then the file names, then
+// Replace all drops under its boxes: whole groups, never a clipped box.
+
+.library-tags-set__tools {
+  display: flex;
+  margin: 18px 0 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.library-tags-set__replace {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex: 1 1 320px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+
+  .library-tags__box {
+    width: auto;
+    min-width: 100px;
+    max-width: 240px;
+    flex: 1 1 140px;
+  }
+}
+
+// The count at the find box's end, where a box's code stands
+// (`.library-tags__code`): the accent while something is found, the caution
+// ink at none.
+.library-tags-set__found {
+  flex: 0 0 auto;
+  padding-right: 6px;
+  color: $secondary-light;
+  font-size: $studio-text-meta;
+  font-weight: $weight-semibold;
+  white-space: nowrap;
+
+  &.is-none {
+    color: $ink-caution;
+  }
+}
+
+// The same count as a sentence, for a screen reader alone: out of the
+// toolbar's flow, so it takes no room on the line.
+.library-tags-set__found-said {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.library-tags-set__renumber {
+  margin-left: auto;
+}
+
+// *** The foot ****************************************************************
+
+.library-tags-set__foot {
+  display: flex;
+  min-height: 56px;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px $library-gutter;
+  box-shadow: inset 0 1px 0 $studio-hair;
+}
+
+// The decline and the write stay side by side; on a narrow page they move to
+// a line of their own together, at its right.
+.library-tags-set__actions {
+  display: flex;
+  margin-left: auto;
+  gap: 8px;
+}
+
+.library-tags-set__what {
+  display: flex;
+  min-width: 0;
+  margin-right: auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+
+  b {
+    color: $text-primary;
+    font-size: $studio-text-tree;
+    font-weight: $weight-semibold;
+  }
+}
+
+@container tag-page (max-width: 820px) {
+  .library-tags-album__facts,
+  .library-tags-album__more-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container tag-page (max-width: 540px) {
+  .library-tags-album {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .library-tags-album__facts,
+  .library-tags-album__more-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container library (max-width: #{$bp-md}) {
+  .library-tags-album {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .library-tags-album__title-box input {
+    font-size: 1.5rem;
+  }
+
+  .library-tags-album__facts,
+  .library-tags-album__more-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .library-tags__cover.is-set {
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: center;
+
+    .library-tags__cover-frame {
+      width: 96px;
+      height: 96px;
+    }
+  }
+
+  .library-tags-stack__card {
+    width: 80px;
+    height: 80px;
+
+    &.is-0 {
+      left: 16px;
+      width: 80px;
+      height: 80px;
+    }
+
+    &.is-1 {
+      top: 8px;
+      left: 8px;
+    }
+
+    &.is-2 {
+      top: 16px;
+    }
+  }
+
+  // A box alone on its line takes the line, rather than stopping at its
+  // wide-page cap beside a box that stretches under it.
+  .library-tags-set__replace .library-tags__box {
+    max-width: none;
+  }
+}

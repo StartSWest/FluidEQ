@@ -2,9 +2,9 @@ import { PLAYER_PICTURE_HEIGHT, PLAYER_WIDTH } from 'common/constants';
 import { MAX_MEMBER_LOOP_ITERATIONS } from 'common/memberGlslLoops';
 import { MAX_MEMBER_PIXEL_WORK } from 'common/memberGlslWork';
 import { MAX_MEMBER_LOOPS } from 'common/memberSceneRules';
-import { SELECTABLE_GRAPH_STYLES, type GraphStyle } from 'common/graphStyles';
 import { PREVIEW_FILE } from 'common/memberScenes';
 import {
+  NIGHT_BACKGROUND_MOST,
   SCENE_DAYLIGHT_MAX,
   SCENE_DAYLIGHT_MIN,
   SCENE_DAYLIGHT_PARAM,
@@ -14,18 +14,30 @@ import {
   SCENE_TAP_AGE_LIMIT_S,
 } from 'common/sceneUniformContract';
 import { RUN_MAX_TURNS } from 'common/spectrumEnergy';
+import {
+  COMPACT_PLAYER_COLUMN,
+  GRAPH_STAGE_RATIO,
+  ULTRA_WIDE_GRAPH,
+} from 'common/stageShapes';
 import { LIGHT_FRAME_MS } from 'common/studioAgent';
+import { STUDIO_NOTES_CONTRACT } from 'common/studioNotes';
 import { MAX_VERSION_NOTE } from 'common/sceneVersionNote';
 import type { TranslationKey } from 'common/i18n';
-import { AMBIENT_SECTION } from './aiPromptAmbient';
-import { ARTWORK_SECTION, ART_SECTION } from './aiPromptArt';
+import { CONTROLS_SECTION } from './aiPromptControls';
 import { connectSection, type IPromptConnection } from './aiPromptConnect';
 import { AIM_HIGH, HELPERS, QUICK_TO_BUILD } from './aiPromptCraft';
 import { HEAR_SECTION } from './aiPromptHear';
 import { lookSection, type TPromptReach } from './aiPromptLook';
-import { MOTION_SECTIONS } from './aiPromptMotion';
-import { POINTER_SECTION } from './aiPromptPointer';
-import { WORLD_SECTION } from './aiPromptWorld';
+import { DANCING_SECTION } from './aiPromptMotion';
+import SIGNALS_SECTION from './aiPromptSignals';
+import {
+  AMBIENT_REFERENCE,
+  ARTWORK_REFERENCE,
+  HANDS_REFERENCE,
+  referenceIn,
+  WORLD_REFERENCE,
+} from './aiPromptReference';
+import { skillsSection } from './aiPromptSkills';
 
 /**
  * What "Copy AI prompt" puts on the clipboard.
@@ -64,34 +76,10 @@ import { WORLD_SECTION } from './aiPromptWorld';
  * look_at_scene and hear_the_music tools (`main/studioAgent/studioTools.ts`)
  * and the card's switch by their exact names, which change with them.
  */
-/**
- * The instruments: they read the music rather than picture it, so they are
- * no fallback for a scene. Everything else still drawn as itself is.
- */
-const MEASURING_VIEWS: ReadonlySet<GraphStyle> = new Set<GraphStyle>([
-  'analyzer',
-  'compare',
-  'spectrogram',
-  'rta',
-  'average',
-  'waterfall',
-  'loudness',
-  'scope',
-  'midside',
-  'notes',
-  'energy',
-  'phase',
-]);
-
-/**
- * The fallback forms the brief offers a scene: every form still drawn as
- * itself, less the measuring views. Derived, not copied: the forms change
- * often (the plain ones were retired on 2026-09-23, and four visualizers were
- * swapped two days later), and a copied list told authors to pick forms that
- * land on the Analyzer or the RTA, or no longer exist at all.
- */
-export const SCENE_FALLBACK_STYLES: readonly GraphStyle[] =
-  SELECTABLE_GRAPH_STYLES.filter((style) => !MEASURING_VIEWS.has(style));
+/** The ultra-wide graph's proportion as the brief says it: about 5.5. */
+const ULTRA_WIDE_RATIO = (
+  ULTRA_WIDE_GRAPH.width / ULTRA_WIDE_GRAPH.height
+).toFixed(1);
 
 const promptFor = (
   folder: string | undefined,
@@ -112,7 +100,17 @@ already holds a working pack.json and scene.frag; read both first.`
 } If
 scene.frag starts with "// My first FluidEQ scene", it is only FluidEQ's
 starter: rewrite both for my idea, as a new scene - an id and names of its
-own, version 1, and no whatsNew line. Otherwise the scene is mine: change what
+own, version 1, and a publish line saying what the new scene is (THE
+PUBLISH LINE, below), never the starter's. The starter comes with one picture and
+one animation, as working examples of both: the orb's face is the picture
+place "orb" (pack.json "pictures", a moon until I choose a photo of my own in
+the Studio's Pictures tab), and the swallow flying over it is an animation
+(animations/swallow-flight.json with its sheet in art/, the same eight
+frames in artwork.webp as "swallow" in "artworkRegions"). Reuse either where
+my idea has a place for it. If I have chosen a photo for the orb, keep that
+place and my photo in the new scene; if not, take out what the new scene
+does not use - its entries in pack.json and the files only it needs.
+When scene.frag starts any other way, the scene is mine: change what
 my idea asks for and keep everything else as it is - its look, its sliders
 and their values, its response and its photos. Keep the file names.
 
@@ -158,8 +156,9 @@ pack.json:
   "version": 1,
   "contract": ${SCENE_CONTRACT_VERSION},
   "names": { "en": "Short Name" },
-  "fallbackStyle": "skyline",
   "swatch": ["#rrggbb", "#rrggbb", "#rrggbb"],
+  "windowColours": { "surface": "#rrggbb", "accent": "#rrggbb", "glow": "#rrggbb" },
+  "windowColourStops": { "0": { the same three }, "100": { the same three } },
   "sourceFile": "scene.frag",
   "framing": { "focus": [0.5, 0.45], "narrowest": 1.7778 },
   "params": [
@@ -169,26 +168,33 @@ pack.json:
 - id: 2-48 characters, a-z, 0-9 and dashes, starting with a letter.
 - contract: the version of WHAT THE SCENE RECEIVES the scene was written
   for. Write ${SCENE_CONTRACT_VERSION}; raise an older scene's to it when you give it anything
-  new to ${SCENE_CONTRACT_VERSION} (uRhythm, uDrums, uSong, uStereo, uVoice, uPointer, uTap, uCamera). It
+  new since its own (8: uRhythm, uDrums, uSong, uStereo, uVoice, uPointer, uTap,
+  uCamera; 9: palettes and choices in params). It
   refuses nothing: a scene written for an older one plays as it always did.
-- version: raise it by one each time you hand me a changed scene - once for
-  each request of mine, however many saves it took. Every time you change a
-  scene that already existed, WRITE ME THE LINE THAT GOES WITH IT.
-  One line, at most ${MAX_VERSION_NOTE} characters, saying what changed as a listener
-  would notice it - "the peaks no longer get cut on wide panels", not "fixed
-  the uv clamp". FluidEQ asks me for that line before it will publish an
-  update, and by then I have forgotten what you changed; you have not.
-  Put it in studio-notes.json beside the scene, as "whatsNew", and change
-  NOTHING else in that file - it also holds my description and the prompt,
-  and rewriting the whole file loses them. If the file is not there yet,
-  make it with just that one key. FluidEQ fills the "What's new" box with
-  it, for me to edit or replace. If you reply with the files instead of
-  writing them, put the line after them.
+- version: never change it. FluidEQ sets it when I publish - one above the
+  version the Gallery has - so it counts the versions people see there.
+  Every time you change a scene that already existed, WRITE ME THE LINE
+  THAT GOES WITH IT: one line, at most ${MAX_VERSION_NOTE} characters, saying what changed as
+  a listener would notice it - "the peaks no longer get cut on wide panels",
+  not "fixed the uv clamp" - about everything since the Gallery's version,
+  folding this change into a line already there. A new scene gets one too,
+  saying what it is. FluidEQ will not publish without it, and by then I
+  have forgotten what you changed. Change NOTHING else in that file -
+  rewriting it loses my description. If you reply with the files instead
+  of writing them, put the line after them.
+- ${STUDIO_NOTES_CONTRACT}
 - names: English required; add es, pt, fr, de, it, ru, zh, zh-Hant, ja, ko, hi if you can.
   At most 40 characters each.
 - swatch: 2 to 4 colours that represent the scene.
-- fallbackStyle: drawn when a computer cannot run the scene. Use one of:
-  ${SCENE_FALLBACK_STYLES.join(', ')}.
+- windowColours, and windowColourStops by the scene's hour: always "0"
+  (equal to windowColours) and "100", and "25", "50" or "75" only where
+  the blend of the hours named is wrong there. FluidEQ's window wears them
+  round my scene; between hours it blends them. Each is the hues of the
+  scene's own colours at that hour, at the lightness a window needs - a
+  dark floor, a bright accent, a lit glow (the fluideq-finish skill says
+  how). Every look_at_scene answer measures each hour named, and the
+  blend, in its Window colours check, which must
+  pass. Choose them again whenever the scene's colours change.
 - params: the scene's own sliders, up to 8, which FluidEQ shows me by
   itself with the names you give them - and the Daylight control, which it
   sets itself (see DAY AND NIGHT). Add one for each thing my idea is
@@ -212,7 +218,7 @@ pack.json:
   the scene as you would have made it anyway.
   I tune them in FluidEQ, which writes my values back as "value": when you
   rewrite pack.json, keep each existing param's "value" unless I ask.
-- response (optional): how the scene answers the music, which I also tune in
+${CONTROLS_SECTION}- response (optional): how the scene answers the music, which I also tune in
   FluidEQ: { "sensitivity": 1, "threshold": 0.05, "attack": 40,
   "release": 300 }. sensitivity 0.25-4 scales what it hears; threshold 0-0.6
   silences everything below it; attack 0-1000 and release 0-3000 are the
@@ -261,9 +267,10 @@ WHAT THE SCENE RECEIVES (already declared; just use them)
                      for one-pixel line widths.
   float uLevel       overall loudness, 0..1, eased.
   float uBeat        1.0 at a detected beat, falling to 0 over 200 ms.
-  vec3  uBands       x = bass (20-160 Hz), y = mids (160 Hz-2 kHz), z = treble
-                     (2-16 kHz), each 0..1 and each already read against its
-                     own recent range.
+  vec3  uBands       x = bass (the kick and the bass line), y = mids (what
+                     lasts from 200 Hz to 4.5 kHz), z = treble (hats and
+                     cymbals, from 5 kHz), each 0..1 against how it has
+                     lately been playing (see WHAT EACH SIGNAL IS).
   sampler2D uSpectrum      frequency energy: texture(uSpectrum, vec2(f, 0.5)).r,
                            f = 0 is 20 Hz, f = 1 is 20 kHz, log-spaced; 0..1
                            spans the 40 dB under the song's own peak. Fast.
@@ -310,10 +317,11 @@ WHAT THE SCENE RECEIVES (already declared; just use them)
                      every 0.7 s, at least 8 s apart; w = how many so far.
   vec2  uStereo      x = where the music leans, -1 left to 1 right; y = how
                      wide it is, 0 for mono to 1.
-  vec3  uVoice       the singer (see DANCING TO THE MUSIC): x = how open a
-                     mouth is now, 0..1, syllable by syllable; y = the note,
-                     0 at 80 Hz to 1 at 1 kHz, held between notes; z = how
-                     sure it is that somebody is singing, 0..1.
+  vec3  uVoice       a voice singing or speaking, ONLY for a character who
+                     does (see WHAT EACH SIGNAL IS): x = how open a mouth is
+                     now, 0..1, syllable by syllable; y = the note, 0 at
+                     80 Hz to 1 at 1 kHz, held between notes; z = how sure
+                     it is that a voice is there, 0..1.
   vec4  uPointer     the viewer's pointer (see THE VIEWER'S HANDS): xy where,
                      in uv; z held down, 0..1; w over the panel, 0..1.
   vec4  uTap         the last tap: xy where, in uv; z seconds since it, up to
@@ -342,20 +350,61 @@ FluidEQ will not play a scene without it.
   shadows short, and the scene's own glows and neon soften into the daylight
   rather than vanish; by night it is dark, lit by its own lights, the moon
   and the stars. A scene with no sky or place of its own - bars, waves,
-  shapes - still keeps the hours: its background goes from deep and dark to
-  light and airy, its colours from glowing to bright and clean, and the
-  music stays as easy to see on the light one as on the dark.
+  shapes - still keeps the hours: its background goes from black to light
+  and airy, its colours from glowing to bright and clean, and the music
+  stays as easy to see on the light one as on the dark.
+- NIGHT IS BLACK. At ${SCENE_DAYLIGHT_MIN} the scene is as dark as a real night: the sky, the
+  ground and the water are near black, and the only bright things are the
+  ones that give off light - the moon, stars, lamps, windows, an aurora,
+  fire, the music's own element. Never a grey-blue or purple wash over the
+  picture, never fog, mist or haze lifting the blacks, never an ambient
+  light left on at ${SCENE_DAYLIGHT_MIN}, never a blend that keeps some of the day's sky.
+  FluidEQ measures it, so it is not a matter of taste: look_at_scene with
+  sliders { "${SCENE_DAYLIGHT_PARAM}": ${SCENE_DAYLIGHT_MIN} } and sound "silence" says how bright the picture's
+  background is - the darkest 60% of it - and whether that is night:
+  ${NIGHT_BACKGROUND_MOST}% of full brightness or under. A night that looks dark enough to
+  you is, nearly always, still too light: go by the number.
+- DAY IS BRIGHT. At ${SCENE_DAYLIGHT_MAX} it is a full, clear day - a light sky, lit ground,
+  clean colour - with nothing burnt to flat white: a white wall or a cloud
+  still has its shading.
+- THE MIDDLE IS DUSK, a time of its own: the light low and warm, the sky
+  deepening, the first lamps on. Not the night at half strength, and not
+  the day greyed.
 - Change SMOOTHLY: every value between is a believable moment between -
   dusk and dawn - and never a cut or a jump at some value. Blend with mix
   and smoothstep over wide spans of it.
 - Keep it readable at every value: the subject and the music as clear at 0
   as at 50 and at 100.
-- Draw it at ${SCENE_DAYLIGHT_MIN}, 50 and ${SCENE_DAYLIGHT_MAX} before you tell me it is done, and fix
-  whichever of the three is weakest.
+- After ANY change to light, colour, sky, fog or materials, and before you
+  tell me anything is done: look at ${SCENE_DAYLIGHT_MIN} in silence and read its Night check,
+  then at 50 and at ${SCENE_DAYLIGHT_MAX}. Fix whichever of the three is weakest, and never
+  leave a Night check that says TOO LIGHT. The fluideq-night-and-day skill
+  has how a night is made black in a shader and in a 3D world.
 
 FIT THE PANEL AND MY WAVE
 - The panel can be any shape, from a narrow column to a wide strip, and
   changes while the scene plays. Scale by uResolution so circles stay round.
+- FluidEQ shows a scene at four shapes, and look_at_scene draws those four,
+  two also with what runs on round them (below), and no other: graph (${GRAPH_STAGE_RATIO}:1, the EQ graph and the Studio stage's own
+  shape), ultra-wide-graph (${ULTRA_WIDE_GRAPH.width} by ${ULTRA_WIDE_GRAPH.height}, about ${ULTRA_WIDE_RATIO}:1, the graph on an
+  ultra-wide monitor), compact-player (${PLAYER_WIDTH} by ${PLAYER_PICTURE_HEIGHT}) and full-screen
+  (16:9). When I say "ultra wide", I mean ultra-wide-graph: look at that
+  shape and improve the scene there, never at a strip of your own making.
+- THE SCENE RUNS ON PAST ITS PANEL. uv is 0 to 1 across the panel, and in
+  two places FluidEQ draws the same scene on a larger canvas with the panel
+  only a part of it, uv running on below 0 and above 1. The Compact player
+  is a tall column, ${PLAYER_WIDTH} by ${COMPACT_PLAYER_COLUMN.height}: the panel is the ${PLAYER_PICTURE_HEIGHT} rows near its top, and
+  the two thirds under it, behind the player's frosted controls, are
+  whatever your scene draws for uv.y below 0. The Backdrop is the whole
+  window round the graph. So never clamp uv, never discard, fade to black or
+  stop the ground, the water, the sky, the fog or the stars at the panel's
+  edge: carry the world on past every edge - the floor or the water on
+  down, the sky on up, the sides on out - and in a 3D world make the ground
+  and the backdrop reach well past what the panel shows. A scene that draws
+  nothing there leaves a black slab under the player. look_at_scene's
+  "compact-player-column" and "ultra-wide-window" draw that column and the
+  window round the graph: look at both before you call it done and fill
+  what is black, flat or cut off.
 - FRAMING is part of how the scene is built, never something I set. Compose
   the whole picture for panels at least "narrowest" wide (1.7778 is 16:9)
   and put its important part - the cabin, the dancer, the sun over the
@@ -389,7 +438,10 @@ FIT THE PANEL AND MY WAVE
   abs(r.w - r.z) and centred on vec2(r.x + r.y, r.z + r.w) * 0.5. r.w below
   r.z means the wave hangs from the top. Even at 5% height the subject stays
   visible, only smaller. Clamp its position so the whole of it stays inside
-  the panel. The background may still fill everything.
+  the panel. The background may still fill everything. In a scene of a
+  place - a landscape, a room, a street - the band holds what answers the
+  music (an aurora, a light show, a wave), never the place itself: the
+  landscape stays where it stands whatever the sliders say.
 - A wave, a ribbon or a line is the subject too, not the background: keep it
   in the middle of the band at about half its height, over a background of
   its own, and let it fade out before the panel's sides. Stretched from the
@@ -406,20 +458,17 @@ ANSWERING THE MUSIC
 - Answer it in more than one way: let bass, mids and treble each move or
   light a different part, and let separate elements follow their own place
   in the spectrum.
-- Real music is not flat. In uSpectrum the bass reads high nearly all the
-  time and the top octaves stay low, so read each region against its own
-  usual range (subtract its floor, rescale) or bass parts never rest and
-  treble parts never move. uBands has done this already.
+- Read each region of uSpectrum against its own usual range (subtract its
+  floor, rescale): uBands has done this already.
 - Big areas, and anything that changes brightness, follow uSpectrumSlow or
-  uBands, never uSpectrum or uBeat directly, or they blink. Keep uBeat for
-  small, quick accents and uMusicAccent.x for the rare big moment.
+  uBands, or they blink.
 - Light that comes up with the music eases back down; nothing snaps from
   bright to dark in one frame.
 - Give the scene a clear main colour, not grey: the colour covering most of
   the picture tints FluidEQ's window around it, and my desk lights take their
   colours from the scene.
 
-${MOTION_SECTIONS}${POINTER_SECTION}RULES (FluidEQ refuses the scene otherwise)
+${SIGNALS_SECTION}${DANCING_SECTION}${referenceIn(reach, HANDS_REFERENCE)}RULES (FluidEQ refuses the scene otherwise)
 - Loops: only for (int i = 0; i < N; i++) with N a number or a const int
   declared once in the file, at most ${MAX_MEMBER_LOOP_ITERATIONS} turns (counting down is fine too),
   and at most ${MAX_MEMBER_LOOPS} loops in the file. Never change i inside the loop, and never
@@ -439,9 +488,9 @@ ${MOTION_SECTIONS}${POINTER_SECTION}RULES (FluidEQ refuses the scene otherwise)
 - Nothing flashes. No region bigger than a small detail may swing between
   bright and dark, or to and from saturated red, more than three times a
   second, and no pattern (stripes, checks, rings) may invert on the beat:
-  flashing like that can cause seizures, and FluidEQ holds any region that
-  does, which freezes and smears it on screen. Let a beat move something or
-  light a small part; let big areas follow uSpectrumSlow.
+  flashing like that can cause seizures, and a scene that does is refused
+  when it is reviewed for publishing. Let a beat move something or light a
+  small part; let big areas follow uSpectrumSlow.
 - It runs for every pixel, every frame, on ordinary laptops, and FluidEQ
   lowers its resolution when it is slow, which blurs it. AIM FOR A FEW
   MILLISECONDS A FRAME: under ${LIGHT_FRAME_MS} ms in look_at_scene's reading is a scene
@@ -464,7 +513,10 @@ ${MOTION_SECTIONS}${POINTER_SECTION}RULES (FluidEQ refuses the scene otherwise)
   runs are nearly free; a chain where each read waits on the last is not.
   Never feed one read's result into the next one's position inside a loop.
 
-${QUICK_TO_BUILD}${HELPERS}${ARTWORK_SECTION}${ART_SECTION}${WORLD_SECTION}${AMBIENT_SECTION}
+${QUICK_TO_BUILD}${HELPERS}${referenceIn(reach, ARTWORK_REFERENCE)}${referenceIn(
+  reach,
+  WORLD_REFERENCE,
+)}${skillsSection(reach)}${referenceIn(reach, AMBIENT_REFERENCE)}
 MY IDEA:`;
 
 /** One-tap starters: a label for the chip, and the idea it appends. */
@@ -498,7 +550,16 @@ export const promptWithIdea = (
  * same brief, with the tools FluidEQ hands that chat named as its own, and
  * no idea after it - the member's messages are the idea.
  */
-export const chatPrompt = (folder: string): string =>
-  promptFor(folder, undefined, 'chat')
+/**
+ * The chat's Claude Code is started in the project's folder, so its brief
+ * names the folder by that and never by its path: the same brief for every
+ * project, which Claude Code's prompt cache then holds once for all of them.
+ * With the path in it, each project's chat wrote the whole brief to the
+ * cache again on its first message (measured on Claude Code 2.1.316).
+ */
+const CHAT_FOLDER = 'your working directory - the folder you were started in';
+
+export const chatPrompt = (): string =>
+  promptFor(CHAT_FOLDER, undefined, 'chat')
     .replace(/MY IDEA:\s*$/, '')
     .trimEnd();

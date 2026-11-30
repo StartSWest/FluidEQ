@@ -40,6 +40,29 @@ void pcm_stays_inside() {
   check(fixture.events("streaming") == 1, "streaming is said once");
 }
 
+/**
+ * A playback report for a peer reaches its link's lag, and is display
+ * telemetry only: one that is not a report is dropped, and none before the
+ * network runs starts it (`lan.playback-latency`).
+ */
+void playback_latency_reports() {
+  Fixture fixture;
+  const auto early = fixture.request(
+      "lan.playback-latency",
+      {json::Value::string("one"), json::Value::number(80)});
+  check(!fixture.failed(early) && !fixture.book,
+        "a report before the network starts nothing and fails nothing");
+  fixture.start_lan();
+  fixture.request("lan.playback-latency",
+                  {json::Value::string("one"), json::Value::number(80)});
+  fixture.request("lan.playback-latency",
+                  {json::Value::number(1), json::Value::string("80")});
+  check(fixture.lan->playback_reports.size() == 1 &&
+            fixture.lan->playback_reports[0].first == "one" &&
+            fixture.lan->playback_reports[0].second == 80,
+        "the report reaches the link, and a malformed one does not");
+}
+
 void older_snapshot_keeps_the_book() {
   Fixture fixture;
   fixture.start_lan();
@@ -342,6 +365,7 @@ void helper_routing() {
 int main() {
   pcm_stays_inside();
   older_snapshot_keeps_the_book();
+  playback_latency_reports();
   independent_gains();
   revocation_limit();
   capture_failing_while_opening();

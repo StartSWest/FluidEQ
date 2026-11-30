@@ -2,6 +2,11 @@
 import { Dictionary } from '../en';
 
 const remoteAudio: Partial<Dictionary> = {
+  'remoteAudio.lag.in': 'Eingangsverzögerung',
+  'remoteAudio.lag.out': 'Ausgangsverzögerung',
+  'remoteAudio.lag.value': '≈{milliseconds} ms',
+  'remoteAudio.lag.hint':
+    'Geschätzte Verzögerung je Richtung: halbe gemessene Netzwerklaufzeit hin und zurück, plus Wiedergabepuffer, gemeldete Ausgabeverzögerung und bekannte EQ/DSP-Verzögerung des Empfängers. Aufnahme und nicht gemeldete Hardwareverzögerungen sind hier nicht messbar. — bedeutet ausgeschaltet, nicht verfügbar oder noch keine aktuellen Daten. Kein zusätzlicher Audiopuffer.',
   'remoteAudio.group.add': 'Computer hinzufügen',
   'remoteAudio.group.title': 'Die ganze Gruppe',
   'remoteAudio.group.mix': 'Ihr Mix',
@@ -26,7 +31,6 @@ const remoteAudio: Partial<Dictionary> = {
   'remoteAudio.group.hint':
     'Verbinden Sie einen Computer, um seiner Gruppe beizutreten. Jeder Computer sendet seinen eigenen Ton direkt an die anderen. Passen Sie Ihren Mix hier an.',
   'tabs.share': 'Audio teilen',
-  'remoteAudio.eyebrow': 'LAN-AUDIOVERBINDUNG',
   'remoteAudio.title': 'Audio zwischen Ihren Computern teilen',
   'remoteAudio.security': 'Verbindungseigenschaften',
   'remoteAudio.badge.local': 'Nur privates LAN',

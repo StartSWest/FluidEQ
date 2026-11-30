@@ -1,0 +1,65 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// WHEN A STUDIO RAIL IS FOLDED (`StudioRail.tsx`): by its pin, or on a page
+// too narrow to spare a rail's width - the Library's own fold, at a card of
+// `$bp-lg`. `studio-page` is the box a rail's page is measured by: the
+// workspace page's (`.workspace-tab-panel` and its `__scroll`, App.scss) for
+// the DSP, the Gaming Lab and Share Audio, and the Library's card, which is
+// its own panel. Never the rail's page itself: a container there would make
+// it the box every fixed descendant is placed in.
+
+@use 'constant' as *;
+
+// How long the pointer rests on a folded rail before it opens: a pass across
+// it on the way to the page is shorter and opens nothing.
+$rail-reveal-delay: 110ms;
+
+// Nothing in here may give a word's line a folded rail no longer shows it
+// in: hidden in place, a group's heading left a row of empty column above
+// the first glyph and between the groups (session 0's review of 5f35413e1).
+// What only the open rail says either goes with its height, as the DSP's
+// group headings do (`_dspStudio.scss`), or stands on a row whose glyph
+// stays.
+
+// What is inside the rail while it is folded AND at rest: not opened over
+// the page by the pointer, nor by a keyboard reaching into it.
+// `:has(:focus-visible)` rather than `:focus-within`, so a click on a place,
+// which leaves that button focused, still lets the rail fold once the
+// pointer goes.
+@mixin folded-at-rest {
+  .studio-rail-slot.is-folded
+    > .studio-rail:not(:hover):not(:has(:focus-visible))
+    & {
+    @content;
+  }
+
+  @container studio-page (max-width: #{$bp-lg}) {
+    .studio-rail-slot:not(.is-fixed)
+      > .studio-rail:not(:hover):not(:has(:focus-visible))
+      & {
+      @content;
+    }
+  }
+}
+
+// The same rail opened over the page by the pointer or the keyboard: where a
+// page says how what `folded-at-rest` took away comes back.
+@mixin folded-open {
+  .studio-rail-slot.is-folded
+    > .studio-rail:is(:hover, :has(:focus-visible))
+    & {
+    @content;
+  }
+
+  @container studio-page (max-width: #{$bp-lg}) {
+    .studio-rail-slot:not(.is-fixed)
+      > .studio-rail:is(:hover, :has(:focus-visible))
+      & {
+      @content;
+    }
+  }
+}

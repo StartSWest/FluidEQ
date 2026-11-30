@@ -50,43 +50,18 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  // The quiet button's face, like the selects it sits in a row with. It was
-  // half of `$primary-dark` — a violet near-black — so the one pick in the EQ
-  // toolbar was a dark hole between four lit controls.
-  @include choice-surface;
+  // The app's pick (`choice-interactive`), like the selects it sits in a row
+  // with: no face of its own, hover, open, focus and unavailable included
+  // (Ivan, 2026-09-27: "lets all be same as preset"). The name on it says
+  // which voicing is playing.
+  @include choice-interactive;
   font-size: $text-body;
   white-space: nowrap;
-  cursor: pointer;
   transition: $transition-control;
 
   .rich-pick__glyph {
     font-size: 15px;
   }
-
-  // The lift every control has. It was the accent's 14% over nothing, so
-  // under the pointer the pick went from the controls' face to a sixth of
-  // one, and over a scene it all but vanished.
-  &:hover:not(:disabled),
-  &[aria-expanded='true'] {
-    color: $white;
-    border-color: $border-control-hover;
-    background: $surface-control-hover;
-  }
-
-  &:focus-visible {
-    border-color: $secondary-light;
-    @include focus-ring;
-  }
-
-  &:disabled {
-    cursor: default;
-    opacity: $disabled-opacity;
-  }
-
-  // No face of its own for a voicing that is on: this pick's lit face is
-  // what every control wears now (`$surface-control`, `$border-control`;
-  // Ivan, 2026-09-27: "lets all be same as preset"). The name on it says
-  // which voicing is playing.
 }
 
 // The name takes whatever width the trigger has over its contents, so the
@@ -304,6 +279,16 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     }
   }
 
+  // A row with something to say about itself at its end (a state): a third
+  // column, so the name and its line keep their width and truncate first.
+  &.has-trailing {
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+  }
+
+  &.has-trailing.is-locked {
+    grid-template-columns: 18px minmax(0, 1fr) auto auto;
+  }
+
   // A project listed for when there is Plus: named and placed like the
   // others, in the muted ink, with the lock in a third column at the row's
   // end. Pressed, it opens Plus, so it lights up like every other row.
@@ -322,7 +307,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     &:hover,
     &:focus-visible {
       strong {
-        color: $white;
+        color: $ink;
       }
 
       .rich-pick__item-lock {
@@ -395,6 +380,24 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
     svg {
       fill: currentcolor;
+    }
+
+    // The yellow is a light: on the white window it stood at 1.2:1, a star
+    // given that could hardly be seen. A deep gold there, the same hue, past
+    // the 3:1 a mark needs.
+    :root[data-window-ink='dark'] &:not(.is-pin) {
+      color: oklch(from #{$neon-yellow} 0.62 0.15 h);
+    }
+  }
+
+  // A pin is an outline drawn open at its foot, so filled it reads as a
+  // blot: lit, it keeps its stroke and takes the accent, the Studio's own
+  // colour for what the member chose.
+  &.is-pin.is-on {
+    color: $text-accent;
+
+    svg {
+      fill: none;
     }
   }
 }
@@ -482,7 +485,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   &:hover,
   &:focus-visible {
-    color: $white;
+    color: $ink;
     background: $hover-accent;
     outline: none;
   }

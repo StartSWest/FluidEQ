@@ -18,6 +18,7 @@ it under the terms of the GNU General Public License version 3 or later.
 @use 'motion' as *;
 @use 'spacing' as *;
 @use 'theme' as *;
+@use 'libraryTokens' as *;
 
 // Every row in the tree is one of these tall, whatever it happens to hold.
 //
@@ -130,7 +131,7 @@ $name-column: 34ch;
   font-size: $text-body;
 
   &--error {
-    color: $red;
+    color: $ink-removed;
   }
 }
 
@@ -156,12 +157,12 @@ $name-column: 34ch;
 //
 // A line rather than a badge tucked in a corner: it is the first thing worth
 // knowing on this panel, and when the answer is "none of this is applied" it
-// changes how everything below should be read.
+// changes how everything below should be read. Its dot and its colour say
+// it; the tinted band the width of the page round it was one more box, and
+// the dot's glow a light this flat window does not use (Ivan, 2026-11-19).
 .config-status {
   display: flex;
   align-items: center;
-  padding: 6px 10px;
-  border-radius: $radius-s;
   margin: 0;
   font-size: $text-body;
   font-weight: $weight-semibold;
@@ -176,18 +177,15 @@ $name-column: 34ch;
   }
 
   &--on {
-    background: color-mix(in srgb, $active 10%, transparent);
-    color: $active;
+    color: $active-ink;
 
     &::before {
       background: $active;
-      box-shadow: 0 0 8px color-mix(in srgb, $active 80%, transparent);
     }
   }
 
   &--off {
-    background: rgba($red, 0.1);
-    color: $red;
+    color: $ink-removed;
 
     &::before {
       background: $red;
@@ -203,17 +201,23 @@ $name-column: 34ch;
   gap: $spacing-s;
 }
 
-// A card, filled: it is a button, and a button that names no fill of its own
-// is painted in the system's button face — the flat grey every output here
-// stood in on Windows (Ivan, 2026-09-26, the engine config's grey tiles).
+// A tile on a step of light, with no edge: it is a button, and a button that
+// names no fill of its own is painted in the system's button face — the flat
+// grey every output here stood in on Windows (Ivan, 2026-09-26, the engine
+// config's grey tiles). The output being read wears the Library's one mark
+// for "here" (`studio-mark`); the one being played through says so in its
+// badge, which is why it no longer carries a line of its own as well — two
+// left-hand lines on one tile could not be told apart.
 .config-card {
-  @include card-surface;
   display: flex;
   min-width: 150px;
   max-width: 240px;
   flex: 1 1 170px;
   flex-direction: column;
-  padding: 8px 10px;
+  padding: 9px 12px 10px 14px;
+  border: 0;
+  border-radius: $radius-s;
+  background: $studio-surface;
   color: inherit;
   cursor: pointer;
   gap: 2px;
@@ -221,27 +225,16 @@ $name-column: 34ch;
   transition: $transition-control;
 
   &:hover {
-    @include card-hover;
-    border-color: color-mix(in srgb, $secondary-default 40%, transparent);
+    background: $studio-raise;
   }
 
-  // Selection is a border and a fill, not a colour swap: the card goes on
-  // saying the same thing whether or not it is the one being read. The fill
-  // is laid over the card's face rather than in place of it.
   &.is-selected {
-    border-color: $secondary-default;
-    background:
-      linear-gradient(
-        color-mix(in srgb, $secondary-default 18%, transparent) 0 0
-      ),
-      $card-glow, $surface-card;
+    @include studio-mark;
   }
 
-  // The output being played through, which is the one somebody almost always
-  // came here about. Marked as well as sorted first, because "first" stops
-  // meaning anything the moment they click another card.
-  &.is-current {
-    box-shadow: inset 2px 0 0 $active;
+  &:focus-visible {
+    @include focus-ring;
+    outline: none;
   }
 }
 
@@ -266,25 +259,19 @@ $name-column: 34ch;
 
 .config-card__badge {
   align-self: flex-start;
-  padding: 1px 7px;
-  border-radius: $radius-2xs;
   margin-top: 3px;
-  background: color-mix(in srgb, $active 10%, transparent);
-  color: $active;
-  font-size: $text-eyebrow;
-  font-weight: $weight-bold;
-  @include tracking(0.1em);
-  text-transform: uppercase;
+  @include badge-on;
 }
 
 // *** One output ***************************************************************
 
+// The chosen output's page under the tiles, on the card's own floor: its
+// heading and the space above it part it from the tiles, where an edge all
+// round it made a card inside the workspace card.
 .config-device {
   display: flex;
   flex-direction: column;
-  padding: $spacing-s $spacing-m $spacing-m;
-  border: 1px solid $card-edge;
-  border-radius: $radius-m;
+  margin-top: 6px;
   gap: 6px;
 }
 
@@ -383,7 +370,7 @@ $name-column: 34ch;
   // is still there and still yours; it is simply not in the chain, and that is
   // a different statement from being gone.
   &.is-off {
-    border-color: rgba($edge-tint, 0.16);
+    border-color: color-mix(in srgb, $edge-tint 16%, transparent);
     background: transparent;
     color: $text-faint;
 
@@ -469,25 +456,15 @@ $name-column: 34ch;
   margin-top: 8px;
   gap: $spacing-s;
 
+  // The line tier (`_buttonFaces.scss`).
   button {
     padding: 5px 11px;
-    border: 1px solid $border-field;
     border-radius: $radius-xs;
-    background: $surface-control;
-    color: $secondary-light;
     font: inherit;
     font-size: $text-small;
-    font-weight: $weight-bold;
     cursor: pointer;
     transition: $transition-control;
-
-    &:hover,
-    &:focus-visible {
-      border-color: color-mix(in srgb, $secondary-light 55%, transparent);
-      background: color-mix(in srgb, $secondary-default 18%, transparent);
-      color: $white;
-      outline: none;
-    }
+    @include button-line;
   }
 }
 
@@ -685,28 +662,24 @@ $name-column: 34ch;
 
 .config-node__badge {
   flex: 0 0 auto;
-  padding: 1px 6px;
-  border-radius: $radius-2xs;
   // The first badge takes the slack, which is what holds every badge at the
   // right-hand end of its row. The layer pill used to do this with an auto end
   // margin, and that stopped being right the moment a row could carry two
   // pills — the gap landed in the middle of the pair instead of after it.
   margin-inline-start: auto;
-  background: color-mix(in srgb, $secondary-default 16%, transparent);
-  color: $secondary-light;
   font-family: inherit;
-  font-size: $text-micro;
+  @include badge;
 
   &--missing {
-    background: rgba($red, 0.18);
-    color: $red;
+    background: tone-fill-lit($red);
+    color: $ink-removed;
   }
 
   // The one file here that is not going to be overwritten, and the badge is
   // most of how anybody learns that.
   &--custom {
-    background: rgba($neon-lime, 0.18);
-    color: $neon-lime;
+    background: tone-fill-lit($neon-lime);
+    color: readable-ink($neon-lime);
   }
 }
 
@@ -730,9 +703,8 @@ $name-column: 34ch;
   max-width: 22rem;
   flex: 0 1 auto;
   padding: 1px 8px;
-  border: 1px solid $border-field;
   border-radius: $radius-xs;
-  background: color-mix(in srgb, $secondary-default 10%, transparent);
+  background: $studio-surface;
   color: $text-muted;
   font-size: $text-micro;
 }
@@ -763,19 +735,11 @@ $name-column: 34ch;
 .config-node__actions button {
   flex: 0 0 auto;
   padding: 3px 10px;
-  border: 1px solid color-mix(in srgb, $secondary-default 30%, transparent);
   border-radius: $radius-xs;
-  background: color-mix(in srgb, $secondary-default 12%, transparent);
-  color: $secondary-light;
   cursor: pointer;
   font-size: $text-micro;
-  font-weight: $weight-bold;
   transition: $transition-control;
-
-  &:hover {
-    background: color-mix(in srgb, $secondary-default 24%, transparent);
-    color: $white;
-  }
+  @include button-line;
 }
 
 .config-node__editor {
@@ -798,7 +762,7 @@ $name-column: 34ch;
 
 .config-node__error {
   margin: 0;
-  color: $red;
+  color: $ink-removed;
   font-size: $text-micro;
 }
 
@@ -838,7 +802,7 @@ $name-column: 34ch;
 }
 
 .config-node--missing .config-node__name {
-  color: $red;
+  color: $ink-removed;
   font-family: $font-mono;
   font-size: $text-small;
   text-decoration: line-through;
@@ -874,14 +838,12 @@ $name-column: 34ch;
 .config-node__lines {
   overflow-x: auto;
   max-height: 220px;
-  padding: 6px 8px;
-  border: 1px solid $card-edge;
+  padding: 8px 10px;
   border-radius: $radius-s;
   margin: 2px 0 0;
-  // The well the rest of the window uses for a drawing or a listing, not raw
-  // black: this block is what the file actually says, and it was being shown
-  // in a colour nothing else in the app shares.
-  background: $surface-plot;
+  // A step of light with no edge, the Library's tray: this block is what the
+  // file actually says, set apart by its ground and its monospace alone.
+  background: $studio-surface;
   color: $text-muted;
   font-family: $font-mono;
   font-size: $text-small;

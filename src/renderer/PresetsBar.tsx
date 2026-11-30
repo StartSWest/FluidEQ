@@ -33,6 +33,8 @@ import {
 } from 'common/constants';
 import { isRestrictedPresetName } from 'common/utils';
 import type { TranslationKey } from 'common/i18n/en';
+import { keepSongSound, yieldSongSound } from './audio/songSoundSession';
+import { useSoundingGame } from './games/useGameSound';
 import { useFluidEqShell } from './utils/FluidEqContext';
 import { useTranslation } from './utils/I18nContext';
 import { readOutputEditor } from './utils/outputEditor';
@@ -137,6 +139,13 @@ const PresetsBar = ({
   const { isBlockingError, isCaseSensitiveFs, refreshState, setGlobalError } =
     useFluidEqShell();
   const { t } = useTranslation();
+  // While a game's own sound is on, the output is playing that game's copy
+  // (`main/ipc/gameSound.ts`): Update would write the game's sound over the
+  // music profile still highlighted here, and a profile picked would replace
+  // the game's sound mid-game. The list rests until the game is over, and
+  // says why.
+  const sounding = useSoundingGame();
+  const isResting = isBlockingError || sounding !== undefined;
   const enterMainEditor = useMainOutputEditor();
 
   const [presetName, setPresetName] = useState<string>('');
@@ -302,10 +311,10 @@ const PresetsBar = ({
       // have one until you press something else.
       // Main has the last word on the name: it numbers it against the folder on
       // disk, so what comes back may differ from what was asked for. What
-      // plays is what the profile is made of, a song's own sound included:
-      // the core keeps that sound rather than handing it back at the song's
-      // end (`songMemory.ts`).
+      // plays is what the profile is made of, a song's own sound included,
+      // so that sound stays rather than being handed back at the song's end.
       await enterMainEditor(activeDeviceId);
+      await keepSongSound();
       const saved = (await createPreset(name, activeDeviceId)) || name;
       // The write can finish after Windows selects another main. Its result
       // must never become that new output's selected profile.
@@ -347,9 +356,9 @@ const PresetsBar = ({
     }
 
     try {
-      // Saved as heard, a song's own sound included, which then stays: the
-      // core keeps it before it saves.
+      // Saved as heard, a song's own sound included, which then stays.
       await enterMainEditor(activeDeviceId);
+      await keepSongSound();
       await savePreset(presetName, activeDeviceId);
       if (profileOutputKey() !== activeDeviceId) {
         return;
@@ -387,9 +396,10 @@ const PresetsBar = ({
     async (presetToLoad = presetName) => {
       if (presetToLoad && visiblePresetNames.includes(presetToLoad)) {
         try {
-          // The core takes a song's own sound off first, so the profile
-          // lands on the listener's and nothing hands the song's back over it.
+          // A song's own sound comes off first, so the profile lands on the
+          // listener's and nothing hands the song's back over it later.
           await enterMainEditor(activeDeviceId);
+          await yieldSongSound();
           await loadPreset(presetToLoad, activeDeviceId);
           await refreshOutputProfiles();
           await refreshState();
@@ -468,6 +478,7 @@ const PresetsBar = ({
     setIsRestoring(true);
     try {
       await enterMainEditor(activeDeviceId);
+      await yieldSongSound();
       await restorePresetBaseline(restoreTarget, activeDeviceId);
       await refreshOutputProfiles();
       await refreshState();
@@ -594,7 +605,7 @@ const PresetsBar = ({
             isAttached={n === assignedPresetForOutput}
             handleRename={handleRenameExistingPresetName(n)}
             handleDelete={handleDeletePreset(n)}
-            isDisabled={isBlockingError}
+            isDisabled={isResting}
             validate={validatePresetRename(n)}
           />
         ),
@@ -603,7 +614,7 @@ const PresetsBar = ({
   }, [
     assignedPresetForOutput,
     validatePresetRename,
-    isBlockingError,
+    isResting,
     handleDeletePreset,
     handleRenameExistingPresetName,
     visiblePresetNames,
@@ -630,6 +641,12 @@ const PresetsBar = ({
           </span>
         )}
       </div>
+      {sounding && (
+        <p className="presets-bar__game" role="status">
+          <span className="gaming-dot is-lavender" aria-hidden="true" />
+          {t('gaming.profileSelect.game', { game: sounding.name })}
+        </p>
+      )}
       <List
         name="preset"
         className="profile-list"
@@ -637,7 +654,7 @@ const PresetsBar = ({
         itemClassName="preset-list-item"
         value={presetName}
         handleChange={handleChangeSelectedPreset}
-        isDisabled={isBlockingError}
+        isDisabled={isResting}
         emptyOptionsPlaceholder={
           hasResolvedOutput ? t('profiles.empty') : t('profiles.detecting')
         }
@@ -658,7 +675,7 @@ const PresetsBar = ({
         <Button
           ariaLabel={t('profiles.newAria')}
           className="small subtle profile-actions__new"
-          isDisabled={isBlockingError}
+          isDisabled={isResting}
           handleChange={handleStartNewProfile}
         >
           <ProfileActionIcon action="new" />
@@ -669,7 +686,7 @@ const PresetsBar = ({
         <Button
           ariaLabel={t('profiles.restoreAria')}
           className="small subtle profile-actions__restore"
-          isDisabled={isBlockingError || isRestoring || !canRestoreBaseline}
+          isDisabled={isResting || isRestoring || !canRestoreBaseline}
           handleChange={handleRestoreBaseline}
         >
           <ProfileActionIcon action="restore" />
@@ -680,7 +697,7 @@ const PresetsBar = ({
         <Button
           ariaLabel={t('profiles.saveAria')}
           className="small profile-actions__save"
-          isDisabled={isBlockingError || !presetName}
+          isDisabled={isResting || !presetName}
           handleChange={handleSavePreset}
         >
           <ProfileActionIcon action="save" />

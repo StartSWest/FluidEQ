@@ -81,7 +81,6 @@ add_library(fluideq-dsp-core STATIC
   dsp-core/src/primitives.cpp
   dsp-core/src/saturate.cpp
   dsp-core/src/limiter.cpp
-  dsp-core/src/bass_limiter.cpp
   dsp-core/src/post_filter_normalizer.cpp
   dsp-core/src/live_normalizer.cpp
   dsp-core/src/leveling_memory.cpp
@@ -119,15 +118,27 @@ add_library(fluideq-dsp-core STATIC
   dsp-core/src/denoise_live_hum.cpp
   dsp-core/src/denoise_click.cpp
   dsp-core/src/denoise_voice.cpp
+  dsp-core/src/denoise_voice_blend.cpp
+  dsp-core/src/denoise_voice_model.cpp
   dsp-core/src/deesser.cpp
   dsp-core/src/deesser_process.cpp
   dsp-core/src/deesser_decide.cpp
   dsp-core/src/footsteps.cpp
+  dsp-core/src/footsteps_bed.cpp
   dsp-core/src/footsteps_decide.cpp
+  dsp-core/src/footsteps_headroom.cpp
+  dsp-core/src/game_dialogue.cpp
+  dsp-core/src/game_environment.cpp
+  dsp-core/src/game_shared.cpp
+  dsp-core/src/compander.cpp
+  dsp-core/src/voice.cpp
+  dsp-core/src/voice_level.cpp
+  dsp-core/src/reverb.cpp
   dsp-core/src/meters.cpp
   dsp-core/src/meters_deesser.cpp
   dsp-core/src/meters_footsteps.cpp
   dsp-core/src/meters_eq_live.cpp
+  dsp-core/src/meters_voice.cpp
   dsp-core/src/meters_transform.cpp
   dsp-core/src/chain.cpp
   dsp-core/src/chain_process.cpp
@@ -150,6 +161,8 @@ add_library(fluideq-dsp-core STATIC
   dsp-core/src/player_roles.cpp
   dsp-core/src/player_changes.cpp
   dsp-core/src/player_render.cpp
+  dsp-core/src/player_layers.cpp
+  dsp-core/src/player_layer_mix.cpp
 )
 target_include_directories(fluideq-dsp-core PUBLIC dsp-core/include)
 # The ONNX Runtime C API header, vendored. Nothing is LINKED against it: the
@@ -168,6 +181,18 @@ add_executable(fluideq-song-leveling-test dsp-core/tests/song_leveling_test.cpp)
 target_link_libraries(fluideq-song-leveling-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME song-leveling COMMAND fluideq-song-leveling-test)
 
+# Execute actual complete chains on public audio, rather than historical JSON.
+# The TS generator and contract test bind all frequency/model/Q/rack settings.
+add_executable(fluideq-music-factory-test dsp-core/tests/music_factory_test.cpp)
+target_link_libraries(fluideq-music-factory-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME music-factory COMMAND fluideq-music-factory-test
+  "${CMAKE_CURRENT_SOURCE_DIR}/dsp-core/tests/fixtures/music-factory.txt")
+
+find_package(Threads REQUIRED)
+add_executable(fluideq-host-chain-exchange-test dsp-core/tests/host_chain_exchange_test.cpp)
+target_link_libraries(fluideq-host-chain-exchange-test PRIVATE fluideq-dsp-core feq_strict Threads::Threads)
+add_test(NAME host-chain-exchange COMMAND fluideq-host-chain-exchange-test)
+
 add_executable(fluideq-dsp-core-test dsp-core/tests/engine_test.cpp)
 target_link_libraries(fluideq-dsp-core-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME dsp-core COMMAND fluideq-dsp-core-test)
@@ -185,6 +210,12 @@ add_test(NAME resampler COMMAND fluideq-resampler-test)
 add_executable(fluideq-exciter-test dsp-core/tests/exciter_test.cpp)
 target_link_libraries(fluideq-exciter-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME exciter COMMAND fluideq-exciter-test)
+add_executable(fluideq-colour-filter-test dsp-core/tests/colour_filter_test.cpp)
+target_link_libraries(fluideq-colour-filter-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME colour-filter COMMAND fluideq-colour-filter-test)
+add_executable(fluideq-source-reference-test dsp-core/tests/source_reference_test.cpp)
+target_link_libraries(fluideq-source-reference-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME source-reference COMMAND fluideq-source-reference-test)
 
 add_executable(fluideq-dimension-test dsp-core/tests/dimension_test.cpp)
 target_link_libraries(fluideq-dimension-test PRIVATE fluideq-dsp-core feq_strict)
@@ -214,6 +245,48 @@ add_test(NAME footsteps COMMAND fluideq-footsteps-test)
 add_executable(fluideq-footsteps-mix-test dsp-core/tests/footsteps_mix_test.cpp)
 target_link_libraries(fluideq-footsteps-mix-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME footsteps-mix COMMAND fluideq-footsteps-mix-test)
+
+add_executable(fluideq-footsteps-overlay-test dsp-core/tests/footsteps_overlay_test.cpp)
+target_link_libraries(fluideq-footsteps-overlay-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME footsteps-overlay COMMAND fluideq-footsteps-overlay-test)
+
+add_executable(fluideq-footsteps-stems-test dsp-core/tests/footsteps_stems_test.cpp)
+target_link_libraries(fluideq-footsteps-stems-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME footsteps-stems COMMAND fluideq-footsteps-stems-test)
+
+add_executable(fluideq-compander-test dsp-core/tests/compander_test.cpp)
+target_link_libraries(fluideq-compander-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME compander COMMAND fluideq-compander-test)
+
+# The microphone's Voice stage: gate, low cut, proximity, pop guard.
+add_executable(fluideq-voice-test dsp-core/tests/voice_test.cpp)
+target_link_libraries(fluideq-voice-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME voice COMMAND fluideq-voice-test)
+
+add_executable(fluideq-dynamics-meters-test dsp-core/tests/dynamics_meters_test.cpp)
+target_link_libraries(fluideq-dynamics-meters-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME dynamics-meters COMMAND fluideq-dynamics-meters-test)
+# A mic's taps either side of its low cut and its gate's own reading, at
+# every shared-mode rate, beside the controls that tell a tap from its
+# neighbour.
+add_executable(fluideq-voice-meters-test dsp-core/tests/voice_meters_test.cpp)
+target_link_libraries(fluideq-voice-meters-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME voice-meters COMMAND fluideq-voice-meters-test)
+add_executable(fluideq-voice-level-test dsp-core/tests/voice_level_test.cpp)
+target_link_libraries(fluideq-voice-level-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME voice-level COMMAND fluideq-voice-level-test)
+add_executable(fluideq-reverb-test dsp-core/tests/reverb_test.cpp)
+target_link_libraries(fluideq-reverb-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME reverb COMMAND fluideq-reverb-test)
+
+
+# The Game filter's other two parts: a voice brought forward and the rest
+# stepping back (stereo, 5.1, mono, every rate), the bed turned down or up
+# without a step or a voice going with it, and both the input to the bit at
+# zero.
+add_executable(fluideq-game-parts-test dsp-core/tests/game_parts_test.cpp)
+target_link_libraries(fluideq-game-parts-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME game-parts COMMAND fluideq-game-parts-test)
 
 # The three-band split every multiband stage shares, held to the response of
 # the bands put back together rather than to any one of them.
@@ -250,6 +323,23 @@ add_test(NAME denoise COMMAND fluideq-denoise-test)
 add_executable(fluideq-denoise-stage-test dsp-core/tests/denoise_stage_test.cpp)
 target_link_libraries(fluideq-denoise-stage-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME denoise-stage COMMAND fluideq-denoise-stage-test)
+
+# What the voice cleaner plays when its worker is late, at every rate.
+add_executable(fluideq-voice-blend-test dsp-core/tests/voice_blend_test.cpp)
+target_link_libraries(fluideq-voice-blend-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME voice-blend COMMAND fluideq-voice-blend-test)
+
+# A rack edit mid-speech with the cleaner running: no gap, no step. Needs the
+# real model, its runtime and a recording (see the test); skips without them.
+add_executable(fluideq-voice-handover-test dsp-core/tests/voice_handover_test.cpp)
+target_link_libraries(fluideq-voice-handover-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME voice-handover COMMAND fluideq-voice-handover-test)
+
+# The cleaned voice lands where the chain's latency says, so a Strength under
+# 100% is never the voice twice. Real model and recording, as above.
+add_executable(fluideq-voice-alignment-test dsp-core/tests/voice_alignment_test.cpp)
+target_link_libraries(fluideq-voice-alignment-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME voice-alignment COMMAND fluideq-voice-alignment-test)
 
 add_executable(fluideq-denoise-bounds-test
   dsp-core/tests/denoise_bounds_test.cpp)
@@ -356,9 +446,9 @@ add_executable(fluideq-limiter-release-test dsp-core/tests/limiter_release_test.
 target_link_libraries(fluideq-limiter-release-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME limiter-release COMMAND fluideq-limiter-release-test)
 
-add_executable(fluideq-bass-limiter-test dsp-core/tests/bass_limiter_test.cpp)
-target_link_libraries(fluideq-bass-limiter-test PRIVATE fluideq-dsp-core feq_strict)
-add_test(NAME bass-limiter COMMAND fluideq-bass-limiter-test)
+add_executable(fluideq-maximizer-hold-test dsp-core/tests/maximizer_hold_test.cpp)
+target_link_libraries(fluideq-maximizer-hold-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME maximizer-hold COMMAND fluideq-maximizer-hold-test)
 
 add_executable(fluideq-eq-fade-test dsp-core/tests/eq_fade_test.cpp)
 target_link_libraries(fluideq-eq-fade-test PRIVATE fluideq-dsp-core feq_strict)
@@ -423,6 +513,10 @@ add_test(NAME player COMMAND fluideq-player-test)
 add_executable(fluideq-player-handoff-test dsp-core/tests/player_handoff_test.cpp)
 target_link_libraries(fluideq-player-handoff-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME player-handoff COMMAND fluideq-player-handoff-test)
+
+add_executable(fluideq-player-layer-test dsp-core/tests/player_layer_test.cpp)
+target_link_libraries(fluideq-player-layer-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME player-layer COMMAND fluideq-player-layer-test)
 
 # Held to the final output of the TypeScript engine that the native rack
 # replaced. The frozen corpus is expanded by `build-native-dsp.ts --test`.
@@ -683,6 +777,7 @@ if(WIN32)
     share-service/src/websocket_server.cpp
     share-service/src/service_log.cpp
     share-service/src/system_adapters.cpp
+    share-service/src/lan_latency.cpp
     share-service/src/lan_transport.cpp
     share-service/src/lan_join.cpp
     share-service/src/lan_joins.cpp
@@ -747,6 +842,11 @@ if(WIN32)
   target_link_libraries(fluideq-share-joins-test
     PRIVATE fluideq-share-net feq_strict)
   add_test(NAME share-joins COMMAND fluideq-share-joins-test)
+  add_executable(fluideq-share-latency-test
+    share-service/tests/share_latency_test.cpp)
+  target_link_libraries(fluideq-share-latency-test
+    PRIVATE fluideq-share-net feq_strict)
+  add_test(NAME share-latency COMMAND fluideq-share-latency-test)
   # The LAN audio helper's stand-in for the service's live test; never
   # shipped, and named apart from the programs that are.
   add_executable(fluideq-share-fake-helper
@@ -1084,6 +1184,25 @@ add_executable(fluideq-media-line-test media-watch/tests/media_line_test.cpp)
 target_link_libraries(fluideq-media-line-test PRIVATE feq_strict)
 target_include_directories(fluideq-media-line-test PRIVATE media-watch/src)
 add_test(NAME media-line COMMAND fluideq-media-line-test)
+
+# Which session the bar shows, a session that is going left out of it: plain
+# C++ like the lines.
+add_executable(fluideq-media-choice-test media-watch/tests/media_choice_test.cpp)
+target_link_libraries(fluideq-media-choice-test PRIVATE feq_strict)
+target_include_directories(fluideq-media-choice-test PRIVATE media-watch/src)
+add_test(NAME media-choice COMMAND fluideq-media-choice-test)
+
+# The guard that makes an empty WinRT answer an ordinary failure, against a
+# real C++/WinRT object.
+if(WIN32)
+  add_executable(fluideq-media-present-test
+    media-watch/tests/media_present_test.cpp)
+  target_link_libraries(fluideq-media-present-test PRIVATE feq_strict WindowsApp)
+  target_compile_options(fluideq-media-present-test PRIVATE
+    /external:anglebrackets /external:W0)
+  target_include_directories(fluideq-media-present-test PRIVATE media-watch/src)
+  add_test(NAME media-present COMMAND fluideq-media-present-test)
+endif()
 
 # The lighting helper: the app's hands on Windows Dynamic Lighting, and the one
 # executable in the tree with Windows package identity (see

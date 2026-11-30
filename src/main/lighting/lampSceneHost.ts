@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { type ChildProcess, spawn } from 'child_process';
 import { existsSync } from 'fs';
 import path from 'path';
+import { startHelper } from '../helperSpawn';
 import {
   createSceneHostReader,
   type ISceneHostHandlers,
@@ -73,12 +74,35 @@ export const startLampSceneHost = ({
   events: ILampSceneHostEvents;
   spawnHost?: TSpawnSceneHost;
 }): ILampSceneHost => {
-  const child = spawnHost(executable, [
-    '--parent-pid',
-    String(process.pid),
-    '--angle-dir',
-    angleDir,
-  ]);
+  const child = startHelper(
+    'Lighting scene host',
+    () =>
+      spawnHost(executable, [
+        '--parent-pid',
+        String(process.pid),
+        '--angle-dir',
+        angleDir,
+      ]),
+    'the desk lights try it again as a host that stopped',
+  );
+  if (!child) {
+    // Refused outright (`helperSpawn.ts`): a host that does nothing and says
+    // it ended as one that ended later does — after this call returns, so
+    // the caller is never called back from inside the start it is making.
+    let quiet = false;
+    queueMicrotask(() => {
+      if (!quiet) {
+        events.exited(false, 'Windows refused to start it');
+      }
+    });
+    return {
+      send: () => undefined,
+      stop: () => {
+        quiet = true;
+      },
+      pid: () => undefined,
+    };
+  }
   let stopped = false;
   let ended = false;
   let said = '';

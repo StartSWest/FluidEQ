@@ -42,6 +42,7 @@ import useLinuxShareDevices from './useLinuxShareDevices';
 import useSelectedRemoteAudioOutput from './useSelectedRemoteAudioOutput';
 import useRemoteAudioMeterBus from './useRemoteAudioMeterBus';
 import useRemoteAudioNetworkStats from './useRemoteAudioNetworkStats';
+import useRemoteAudioLatencyReports from './useRemoteAudioLatencyReports';
 import useRemoteAudioBridgeSubscriptions from './useRemoteAudioBridgeSubscriptions';
 import useRemoteAudioMixer from './useRemoteAudioMixer';
 import useRemoteAudioPcmSender from './useRemoteAudioPcmSender';
@@ -148,6 +149,12 @@ const RemoteAudioProvider = ({ children }: { children: ReactNode }) => {
   }, [clearNetworkStats]);
 
   const playedHere = links.some((link) => playsHere(link, bothWays));
+  useRemoteAudioLatencyReports(
+    subscribeMeter,
+    outputSinkIdRef,
+    activeDeviceId,
+    phase !== 'idle' && playedHere,
+  );
   const { mixerRef, removePeer, resume } = useRemoteAudioMixer({
     recoveryAttempt,
     wanted: phase !== 'idle' && playedHere,
@@ -229,6 +236,15 @@ const RemoteAudioProvider = ({ children }: { children: ReactNode }) => {
       const replay = !heardLinksRef.current;
       const started = await bridge.startRemoteAudioLan(replay);
       if (generationRef.current !== attempt) {
+        return;
+      }
+      if ('cancelled' in started) {
+        // FluidEQ is closing: nothing failed, so nothing is said.
+        return;
+      }
+      if ('failed' in started) {
+        setError('lan');
+        setPhase('error');
         return;
       }
       heardLinksRef.current = true;
@@ -429,9 +445,24 @@ const RemoteAudioProvider = ({ children }: { children: ReactNode }) => {
       setError(undefined);
       if (phaseRef.current === 'idle' || phaseRef.current === 'error') {
         await start();
+        if (phaseRef.current === 'error') {
+          // It could not start, and the page already says so; the code is
+          // not what is wrong.
+          return false;
+        }
       }
       try {
         const joined = await bridge.joinRemoteAudioLan(pasted.trim());
+        if ('cancelled' in joined) {
+          return false;
+        }
+        if ('failed' in joined) {
+          setError(joined.failed);
+          if (joined.failed === 'lan') {
+            setPhase('error');
+          }
+          return false;
+        }
         setJoins((current) => [
           ...current.filter((entry) => entry.computerId !== joined.computerId),
           joined,

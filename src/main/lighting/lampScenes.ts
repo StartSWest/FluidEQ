@@ -34,6 +34,7 @@ import {
   encodePreview,
   encodeProfile,
   encodeShow,
+  hostDrawsPack,
   type ISceneHostGrid,
   type ISceneHostScene,
   type TSceneHostFailure,
@@ -194,9 +195,10 @@ export const createLampScenes = (deps: ILampScenesDeps): ILampScenes => {
     const key = pack ? programKey(pack) : undefined;
     shows.set(id, { lookId: scene.lookId, key });
     shown = { id, identity: scene.identity, guarded: scene.guarded };
-    // No pack, or one whose frames held the GPU: its colours light the desk.
+    // No pack, one whose frames held the GPU, or one the host's program
+    // cannot draw yet (`hostDrawsPack`): its colours light the desk.
     host.send(
-      pack && key && !refused.has(key)
+      pack && key && !refused.has(key) && hostDrawsPack(pack)
         ? encodeShow(id, colours, hostSceneOf(pack, scene.guarded))
         : encodeShow(id, colours),
     );

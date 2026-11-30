@@ -104,7 +104,7 @@ const dsp = {
   'dsp.denoise.voiceLibraryOnly':
     'Le traitement neuronal de la voix est réservé à la lecture de la Bibliothèque. La réduction du souffle, du ronflement et des craquements fonctionne avec l’audio externe.',
   'dsp.normalizer.liveDescription':
-    'Mesure l’audio externe pendant la lecture, ajuste les deux canaux ensemble et protège les crêtes avant l’exciteur et l’égaliseur.',
+    'Mesure l’audio externe pendant la lecture et fixe un seul volume pour les deux canaux avant l’exciteur et l’égaliseur, sans écraser la musique : Crête vraie baisse le morceau jusqu’à ce que sa crête la plus forte atteigne le plafond de crête.',
   'dsp.normalizer.liveAnalysis': 'Analyse de la source en direct',
   'dsp.normalizer.inputLoudness': 'Sonie en entrée (3 s)',
   'dsp.normalizer.outputLoudness': 'Sonie en sortie (3 s)',
@@ -132,6 +132,7 @@ const dsp = {
   'dsp.engineDown':
     "Le moteur audio natif n'a pas pu démarrer, tous les étages DSP sont donc désactivés. Rien ci-dessous ne traite votre musique et les commandes sont désactivées ; la lecture elle-même n'est pas affectée. Redémarrer FluidEQ suffit généralement.",
   'dsp.presets': 'Préréglages',
+  'dsp.wholeChain': 'Chaîne entière',
   'dsp.preset.lossyRepair': 'Réparer le compressé',
   'dsp.preset.loud': 'Fort',
   'dsp.preset.broadcast': 'Radio',
@@ -140,8 +141,17 @@ const dsp = {
 
   'dsp.normalizer.title': 'Normaliseur',
   'dsp.normalizer.description':
-    "Mesure une fois la source complète, puis applique un gain stéréo lié avant l'Exciteur et l'EQ. Sans pompage ni suiveur RMS mobile.",
+    'Aligne les passages de trois secondes les plus forts avant les effets, dans les limites de crête et de gain. Les passages doux gardent leur niveau relatif. La Bibliothèque mesure le fichier ; le mode Direct apprend pendant la lecture.',
   'dsp.normalizer.mode': 'Mode de normalisation',
+  'dsp.rail.levelGroup': 'Niveau de la source',
+  'dsp.rail.filtersGroup': 'Filtres',
+  'dsp.rail.outputGroup': 'Niveau de sortie',
+  'dsp.rail.turnOff': 'Désactiver {name}',
+  'dsp.rail.turnOn': 'Activer {name}',
+  'dsp.normalizer.independent':
+    'Indépendant des préréglages : en choisir un ne le modifie jamais, et le modifier conserve votre préréglage.',
+  'dsp.master.independent':
+    'Indépendant des préréglages : en choisir un ne le modifie jamais, et le modifier conserve votre préréglage.',
   'dsp.normalizer.off': 'Désactivé',
   'dsp.normalizer.truePeak': 'Crête vraie',
   'dsp.normalizer.loudness': 'Sonie',
@@ -154,6 +164,7 @@ const dsp = {
   'dsp.normalizer.waiting':
     'Lisez un morceau de la Bibliothèque pour le mesurer.',
   'dsp.normalizer.measuredPeak': 'Crête mesurée',
+  'dsp.normalizer.foregroundLoudness': 'Sonie des passages forts',
   'dsp.normalizer.measuredLoudness': 'Sonie intégrée',
   'dsp.normalizer.appliedGain': 'Gain appliqué',
   'dsp.normalizer.limitedByCeiling':
@@ -284,6 +295,7 @@ const dsp = {
   'dsp.eqPreset.vShape': 'Forme en V',
   'dsp.eqPreset.rock': 'Rock',
   'dsp.eqPreset.pop': 'Pop',
+  'dsp.eqPreset.dancePop': 'Dance-pop',
   'dsp.eqPreset.ballad': 'Ballade',
   'dsp.eqPreset.jazz': 'Jazz',
   'dsp.eqPreset.classical': 'Classique',
@@ -556,7 +568,7 @@ const dsp = {
   'dsp.dimension.decorrelation': 'Diffusion',
   'dsp.maximizer.title': 'Maximiseur',
   'dsp.maximizer.description':
-    'Augmente le niveau global sans laisser les crêtes dépasser le plafond.',
+    'Augmente ou réduit le niveau par un gain fixe et limite les crêtes.',
   'dsp.maximizer.drive': 'Attaque',
   'dsp.maximizer.reduction': 'Réduction',
   'dsp.maximizer.ceiling': 'Plafond',
@@ -564,7 +576,7 @@ const dsp = {
   'dsp.maximizer.release': 'Relâchement',
   'dsp.maximizer.group.loudness': 'Intensité sonore',
   'dsp.maximizer.group.loudnessHint':
-    'Du gain contre un plafond qui ne bouge jamais. Tout ce qui est sous les crêtes remonte.',
+    'Gain fixe avant le plafond de crête. Un Drive négatif laisse plus de marge.',
   'dsp.maximizer.group.timing': 'Temporisation',
   'dsp.maximizer.group.timingHint':
     'À quel point le limiteur voit une crête à l’avance, et le temps qu’il met à relâcher.',
@@ -836,6 +848,7 @@ const dsp = {
   'dsp.scope.rawSender':
     'Le son est envoyé sans traitement. Les effets sont appliqués sur le PC récepteur.',
   'tabs.dsp': 'DSP',
+  'dsp.eqPresetGroup.mic': 'Micro',
 };
 
 export default dsp;

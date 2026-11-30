@@ -26,6 +26,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
+import { findSongTitle } from '../utils/karaokeSongTitle';
 import { setTransportSlot } from '../../renderer/audio/transportSlot';
 import KaraokeWorkspace from '../../renderer/karaoke/KaraokeWorkspace';
 import {
@@ -224,10 +225,8 @@ describe('KaraokeWorkspace with the Maker', () => {
         },
       },
     );
-    expect(
-      await screen.findByRole('heading', { name: 'Restore me' }),
-    ).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Make' }));
+    expect(await findSongTitle('Restore me')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Open in Maker' }));
 
     const maker = await waitFor(() => {
       const element = container.querySelector('.karaoke-maker');
@@ -313,10 +312,8 @@ describe('KaraokeWorkspace with the Maker', () => {
         ],
       },
     });
-    expect(
-      await screen.findByRole('heading', { name: 'Maker screen' }),
-    ).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Make' }));
+    expect(await findSongTitle('Maker screen')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Open in Maker' }));
 
     const maker = await waitFor(() => {
       const element = container.querySelector('.karaoke-maker');
@@ -472,6 +469,8 @@ describe('KaraokeWorkspace with the Maker', () => {
     expect(timingNotice).not.toBeInTheDocument();
     play.mockClear();
     fireEvent.click(screen.getByRole('button', { name: 'Play word' }));
+    // What the play() it asks for sets off when it resolves lands inside act.
+    await act(async () => undefined);
     expect(play).toHaveBeenCalledTimes(1);
     fireEvent.click(
       maker.querySelector('button[aria-label="Lyrics"]') as HTMLButtonElement,
@@ -485,6 +484,8 @@ describe('KaraokeWorkspace with the Maker', () => {
       ),
     ).find((button) => button.textContent === 'First') as HTMLButtonElement;
     fireEvent.click(timedWord);
+    // What the play() it asks for sets off when it resolves lands inside act.
+    await act(async () => undefined);
     expect(play).toHaveBeenCalledTimes(2);
     expect(guidedAudio.currentTime).toBeGreaterThan(0);
     fireEvent.click(
@@ -505,17 +506,18 @@ describe('KaraokeWorkspace with the Maker', () => {
     });
     expect(Number(wordTimingSliders[1].value)).toBe(availableLongerDuration);
 
+    // Control alone plays nothing and moves nothing: it is the key a wheel
+    // zoom is held with (Ivan, 2026-11-15: "remove that shortcut, Control is
+    // for scroll zoom with the mouse"). Held, it used to loop the line, and
+    // let go it put the song back at the line's start.
     play.mockClear();
     pause.mockClear();
+    const beforeControlMs = guidedAudio.currentTime;
     fireEvent.keyDown(window, { key: 'Control', code: 'ControlLeft' });
-    const sentenceStartMs = guidedAudio.currentTime;
-    expect(sentenceStartMs).toBeGreaterThan(0);
-    expect(play).toHaveBeenCalledTimes(1);
-    guidedAudio.currentTime = sentenceStartMs + 0.7;
-    const pauseCallsBeforeRelease = pause.mock.calls.length;
     fireEvent.keyUp(window, { key: 'Control', code: 'ControlLeft' });
-    expect(pause).toHaveBeenCalledTimes(pauseCallsBeforeRelease + 1);
-    expect(guidedAudio.currentTime).toBeCloseTo(sentenceStartMs, 3);
+    expect(play).not.toHaveBeenCalled();
+    expect(pause).not.toHaveBeenCalled();
+    expect(guidedAudio.currentTime).toBe(beforeControlMs);
 
     const previewSelectionCoach = maker.querySelector(
       '.karaoke-maker__selection-coach',
@@ -557,6 +559,7 @@ describe('KaraokeWorkspace with the Maker', () => {
     paintNotes.focus();
     fireEvent.keyDown(paintNotes, { key: ' ', code: 'Space' });
     expect(play).toHaveBeenCalledTimes(1);
+    await act(async () => undefined);
 
     const songTitle = screen.getByRole('textbox', { name: 'Song title' });
     songTitle.focus();
@@ -566,6 +569,7 @@ describe('KaraokeWorkspace with the Maker', () => {
     play.mockClear();
     fireEvent.keyDown(maker, { key: ' ', code: 'Space' });
     expect(play).toHaveBeenCalledTimes(1);
+    await act(async () => undefined);
     play.mockClear();
     // And a space typed into a name is a space in the name. The transport
     // takes the key everywhere else, which is why this is worth pinning: the
@@ -799,8 +803,8 @@ describe('KaraokeWorkspace with the Maker', () => {
         files: [new File(['audio'], 'Manual maker.mp3')],
       },
     });
-    await screen.findByRole('heading', { name: 'Manual maker' });
-    fireEvent.click(screen.getByRole('button', { name: 'Make' }));
+    await findSongTitle('Manual maker');
+    fireEvent.click(screen.getByRole('button', { name: 'Open in Maker' }));
     const maker = await waitFor(() => {
       const element = container.querySelector('.karaoke-maker');
       expect(element).toBeInTheDocument();

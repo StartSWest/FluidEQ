@@ -60,6 +60,8 @@ class RemoteAudioLan : public Lan,
   void send_signal(const json::Value& message) override;
   void send_audio(const lan::AudioChunk& chunk) override;
   void set_stream_mode(const std::string& peer_id, bool music) override;
+  void report_playback(const std::string& peer_id,
+                       double milliseconds) override;
   void stop() override;
 
  private:

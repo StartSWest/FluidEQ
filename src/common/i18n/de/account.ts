@@ -16,14 +16,31 @@ const account = {
 
   'account.signIn': 'Anmelden',
   'account.signUp': 'Konto erstellen',
-  'account.signInHint':
-    'Ihr Passwort geht direkt an den Kontodienst und wird nirgends in der App gespeichert.',
-  'account.signUpHint':
-    'An diese Adresse geht ein sechsstelliger Code. Geben Sie ihn hier ein, um abzuschließen.',
   'account.working': 'Einen Moment…',
   'account.signOut': 'Abmelden',
   'account.signOut.confirm': 'Von diesem Konto abmelden?',
   'account.signOut.detail': 'Sie können sich jederzeit wieder anmelden.',
+  'account.suspended.failed':
+    'Die Erstattung konnte nicht beantragt werden. Versuchen Sie es erneut.',
+  'account.suspended.until': 'bis zum {date}',
+  'account.suspended.daysLeft.other': 'Noch {count} Tage',
+  'account.suspended.daysLeft.many': 'Noch {count} Tage',
+  'account.suspended.daysLeft.few': 'Noch {count} Tage',
+  'account.suspended.daysLeft.one': 'Noch {count} Tag',
+  'account.suspended.asked':
+    'Erstattung beantragt: {amount}. Sie erhalten sie am {date}, wenn das Konto gelöscht wird.',
+  'account.suspended.ask': 'Erstattung beantragen',
+  'account.suspended.maker':
+    'Ihre Szenen sind nicht mehr in der Galerie, und was noch auf Auszahlung wartete, wurde storniert.',
+  'account.suspended.paid': 'In diesen Tagen bezahlt',
+  'account.suspended.bodyAsked':
+    'Ihr Konto ist wegen eines Verstoßes gegen die Regeln gesperrt. Sie können es nicht mehr nutzen und nichts mehr kaufen.',
+  'account.suspended.bodyNothing':
+    'Ihr Konto ist wegen eines Verstoßes gegen die Regeln gesperrt. Sie können es nicht mehr nutzen und nichts mehr kaufen. Am {until} wird Ihr Konto gelöscht.',
+  'account.suspended.body':
+    'Ihr Konto ist wegen eines Verstoßes gegen die Regeln gesperrt. Sie können es nicht mehr nutzen und nichts mehr kaufen. Bis zum {until} können Sie die Erstattung dessen beantragen, was Sie zwischen dem {from} und dem {to} bezahlt haben. An diesem Tag wird Ihr Konto gelöscht.',
+  'account.suspended.title': 'Konto gesperrt',
+  'account.suspended.eyebrow': 'Konto',
   'account.signOut.detailPlus':
     'Ihre Szenen bleiben hier gesperrt, bis Sie sich wieder anmelden.',
   'account.signOut.kept': 'Auf diesem Computer wird nichts gelöscht.',
@@ -35,6 +52,9 @@ const account = {
   'account.scenes.empty':
     'Szenen, die Sie holen, bleiben Ihre und laufen von hier aus im Diagramm.',
   'account.scenes.playing': 'Läuft',
+  'account.scenes.unpublished': 'Zurückgezogen',
+  'account.scenes.unpublishedHint':
+    'Die Person, die sie erstellt hat, hat sie aus der Galerie genommen. Sie bleibt Ihre.',
   'account.scenes.play': '{name} im Diagramm abspielen',
   'account.published.title': 'Veröffentlicht',
   'account.published.live': 'In der Galerie',
@@ -50,13 +70,12 @@ const account = {
     'wird niemandem gezeigt – nur zum Anmelden und für Codes',
   'account.field.password': 'Passwort',
   'account.field.passwordHint': 'mindestens {count} Zeichen',
-  'account.field.name': 'Name',
-  'account.field.optional': 'optional',
+  'account.field.showPassword': 'Passwort anzeigen',
+  'account.field.hidePassword': 'Passwort verbergen',
   'account.field.code': 'Code aus der E-Mail',
 
   'account.code.sent':
     'Wir haben einen sechsstelligen Code an {email} gesendet.',
-  'account.code.confirm': 'Bestätigen',
   'account.code.sendAgain': 'Code erneut senden',
   'account.code.sentAgain': 'Erneut gesendet',
   'account.code.otherEmail': 'Andere E-Mail verwenden',
@@ -64,9 +83,11 @@ const account = {
     'Nichts angekommen? Sehen Sie im Spam-Ordner nach. Und falls es mit dieser Adresse schon ein Konto gab, wird kein Code gesendet: Melden Sie sich stattdessen an.',
 
   'account.forgot.link': 'Passwort vergessen?',
+  'account.forgot.title': 'Passwort zurücksetzen',
   'account.forgot.lead':
     'Geben Sie die Adresse Ihrer Registrierung ein, und ein Code geht dorthin.',
   'account.forgot.submit': 'Code zum Zurücksetzen senden',
+  'account.reset.title': 'Neues Passwort wählen',
   'account.reset.sent':
     'Wir haben einen sechsstelligen Code an {email} gesendet. Geben Sie ihn hier mit Ihrem neuen Passwort ein.',
   'account.reset.submit': 'Neues Passwort festlegen',
@@ -100,21 +121,62 @@ const account = {
 
   'account.plus.eyebrow': 'FluidEQ',
 
-  'account.perk.looks':
-    'Szenen, die Ihnen für immer gehören, ein Credit pro Szene.',
-  'account.perk.visualizers':
-    'Visualizer: die Szenen, die Mitglieder erstellen, offen für jedes Konto.',
   // Signing in with Google, in the browser (main/account/googleSignIn.ts).
   'account.google': 'Mit Google fortfahren',
-  'account.or': 'oder',
-  'account.google.waiting':
-    'Schließen Sie die Anmeldung mit Google in Ihrem Browser ab.',
+  'account.google.waitingTitle': 'Im Browser abschließen',
+  'account.google.waitingBody':
+    'Google ist in Ihrem Browser geöffnet. FluidEQ meldet Sie von selbst an, sobald Sie dort fertig sind.',
   'account.google.cancel': 'Abbrechen',
+  // The sign-in screens Ivan approved on 2026-11-13 (`AccountWelcome`).
+  'account.welcome.createTitle.one': 'Ihre Gratis-Szene wartet',
+  'account.welcome.createTitle.few': 'Ihre {count} Szenen warten',
+  'account.welcome.createTitle.many': 'Ihre {count} Szenen warten',
+  'account.welcome.createTitle.other': 'Ihre {count} Szenen warten',
+  'account.welcome.createLine.one':
+    'Ein kostenloses Konto startet mit {count} Credit. Er bringt Ihnen eine Szene, die Sie für immer behalten.',
+  'account.welcome.createLine.few':
+    'Ein kostenloses Konto startet mit {count} Credits. Jeder bringt Ihnen eine Szene, die Sie für immer behalten.',
+  'account.welcome.createLine.many':
+    'Ein kostenloses Konto startet mit {count} Credits. Jeder bringt Ihnen eine Szene, die Sie für immer behalten.',
+  'account.welcome.createLine.other':
+    'Ein kostenloses Konto startet mit {count} Credits. Jeder bringt Ihnen eine Szene, die Sie für immer behalten.',
+  'account.welcome.step.create': 'Konto erstellen',
+  'account.welcome.step.confirm': 'E-Mail bestätigen',
+  'account.welcome.step.pick.one': 'Ihre Szene wählen',
+  'account.welcome.step.pick.few': 'Ihre {count} Szenen wählen',
+  'account.welcome.step.pick.many': 'Ihre {count} Szenen wählen',
+  'account.welcome.step.pick.other': 'Ihre {count} Szenen wählen',
+  'account.welcome.backTitle': 'Willkommen zurück',
+  'account.welcome.backLine':
+    'Ihre Szenen, Ihre Credits und Ihre Studio-Projekte sind da, wo Sie sie gelassen haben.',
+  'account.welcome.back.scenes':
+    'Ihre Szenen laufen auf jedem Computer, an dem Sie sich anmelden',
+  'account.welcome.back.credits': 'Ihre Credits, bereit zum Ausgeben',
+  'account.welcome.back.studio': 'Ihre Studio-Szenen und die Galerie',
+  'account.welcome.free':
+    'Der Equalizer und der Klang von FluidEQ bleiben kostenlos, mit oder ohne Konto.',
+  'account.google.note': 'Am schnellsten: ein Klick, kein Passwort zum Merken.',
+  'account.or.email': 'oder mit Ihrer E-Mail',
+  'account.signUp.withEmail': 'Konto mit E-Mail erstellen',
+  'account.signIn.withEmail': 'Mit E-Mail anmelden',
+  'account.signUp.terms':
+    'Mit dem Erstellen eines Kontos stimmen Sie den Bedingungen und der Datenschutzerklärung zu.',
+  'account.code.step': 'Schritt 2 von 3',
+  'account.code.title': 'Sehen Sie in Ihre E-Mails',
+  'account.code.confirmEmail': 'E-Mail bestätigen',
   'account.error.googleUnfinished':
     'Die Anmeldung mit Google wurde nicht abgeschlossen. Versuchen Sie es erneut oder verwenden Sie Ihre E-Mail-Adresse.',
   'account.google.doneTitle': 'Sie sind angemeldet',
   'account.google.doneBody':
     'Sie können diesen Tab schließen und zu FluidEQ zurückkehren.',
+  'account.google.doneInvite.one':
+    'Neue Konten starten mit {count} Gratis-Credit für Szenen in FluidEQ.',
+  'account.google.doneInvite.few':
+    'Neue Konten starten mit {count} Gratis-Credits für Szenen in FluidEQ.',
+  'account.google.doneInvite.many':
+    'Neue Konten starten mit {count} Gratis-Credits für Szenen in FluidEQ.',
+  'account.google.doneInvite.other':
+    'Neue Konten starten mit {count} Gratis-Credits für Szenen in FluidEQ.',
   'account.google.failedTitle': 'Die Anmeldung wurde nicht abgeschlossen',
   'account.google.failedBody':
     'Kehren Sie zu FluidEQ zurück, um es erneut zu versuchen, oder melden Sie sich mit Ihrer E-Mail-Adresse an.',

@@ -1,6 +1,6 @@
 /**
- * The FluidEQ terms: linked beside the credit packs before anybody pays, and
- * readable from the Account panel at any time.
+ * The FluidEQ terms: linked beside the credit packs and Plus before anybody
+ * pays, and readable from the Account panel at any time.
  *
  * Written to be read rather than clicked past — short paragraphs, plain
  * words, and every piece of information the app sends listed with when it
@@ -8,15 +8,21 @@
  * `common/plusTerms.ts` and the code that keeps them, so the text cannot
  * promise what the code does not do. Changing what this says means raising
  * PLUS_TERMS_VERSION, in every language at once.
+ *
+ * Revision 15: Plus is the scene subscription, and the old membership of that
+ * name — Buy Me a Coffee, gifts, free trials, earned months — is gone from the
+ * text, because nobody holds it (Ivan, 2026-11-27). The same account's terms
+ * are FluidWallpapers', which vendors this file: its words are the ones
+ * FluidWallpapers wrote for revision 15, word for word.
  */
 const terms = {
   'terms.eyebrow': 'FluidEQ account',
   'terms.title': 'Terms and privacy',
   'terms.meta': 'Version {version} · In effect since {date}',
   'terms.intro':
-    'These terms cover your FluidEQ account: credits and the scenes you get with them, the old Plus membership for the members who still have it, Visualizers, the Studio, and the scenes you share. They list everything the app sends to FluidEQ’s service, when it goes and who can see it, and, near the end, every other place FluidEQ connects to.',
+    'These terms cover your FluidEQ account: credits and the scenes you get with them, the Plus subscription, Scenes, the presets you share as links, the Studio, and the scenes you share. They list everything the app sends to FluidEQ’s service, when it goes and who can see it, and, near the end, every other place FluidEQ connects to.',
   'terms.introPayouts':
-    'These terms cover your FluidEQ account: credits and the scenes you get with them, the old Plus membership for the members who still have it, Visualizers, the Studio, and the scenes you share and getting paid for them. They list everything the app sends to FluidEQ’s service, when it goes and who can see it, and, near the end, every other place FluidEQ connects to.',
+    'These terms cover your FluidEQ account: credits and the scenes you get with them, the Plus subscription, Scenes, the presets you share as links, the Studio, and the scenes you share and getting paid for them. They list everything the app sends to FluidEQ’s service, when it goes and who can see it, and, near the end, every other place FluidEQ connects to.',
   'terms.link': 'Terms and privacy',
 
   'terms.short.title': 'The short version',
@@ -25,26 +31,30 @@ const terms = {
     'FluidEQ keeps working offline and without an account, as it always has. The Studio and publishing are free too.',
   'terms.short.choice.title': 'You choose what is shared',
   'terms.short.choice.body':
-    'Nothing you make leaves your computer unless you export or publish it.',
+    'Nothing you make leaves your computer unless you share, export or publish it.',
   'terms.short.music.title': 'Never your music',
   'terms.short.music.body':
-    'FluidEQ’s service never receives your audio, your track names or your EQ.',
+    'FluidEQ’s service never receives your audio or your track names. It receives your EQ only as a preset you choose to share as a link.',
 
-  'terms.membership.title': 'The old Plus membership',
-  'terms.membership.p1':
-    'Plus was a membership, and it is not sold any more: credits took its place. A membership already running keeps playing and adding every scene in Visualizers, FluidEQ’s own scenes, and scenes on your desktop and your RGB lights, until FluidEQ moves its members to credits. On that day every scene a member added becomes theirs for good, and every account that paid for Plus gets at least {moveCredits} credits. No new free trials are offered; a scene FluidEQ’s maker approves before that day can still earn a month of the membership. Without it, an account watches any scene for {tasteSeconds} seconds, gets scenes with credits, and makes, exports and publishes scenes in the Studio.',
-  'terms.membership.p2':
-    'Plus was paid through Buy Me a Coffee, under its own terms, and FluidEQ never saw your card or bank details. A membership you still pay for can be cancelled at any time on Buy Me a Coffee: it stays on until the end of the period you paid for, and nothing more is charged. Anything Buy Me a Coffee charges for it after FluidEQ moves its members to credits is refunded.',
-  'terms.membership.p4':
-    'When a membership ends, FluidEQ’s scenes and the scenes members made lock again — except the ones you own, the ones FluidEQ made free, and your own published scenes — and FluidEQ goes back to its free looks; nothing you made is deleted. Without a connection, a paid membership keeps working until the end of the period you paid for, and for up to {graceDays} days after it if the app could not confirm a renewal. A free trial, a gift and a month earned by publishing end on their own date, with no grace after them.',
-  'terms.membership.p5':
-    'Until that day, a gift from the maker to an email address works the same way as a membership: it turns on when an account confirms that address, and lasts until the end date the maker chose, if any, or until the maker takes it back.',
+  'terms.subscription.title': 'Plus',
+  'terms.subscription.p1':
+    'Plus is the subscription that plays every scene, by the month or by the year. It plays every scene in Scenes — FluidEQ’s own and the ones members publish — in FluidEQ and in FluidWallpapers, on every computer you sign in to with this account, for as long as it lasts: on the graph, your desktop, your lights and as live wallpapers, each in its current version. Earlier versions, and scenes no longer in Scenes, are not part of it.',
+  'terms.subscription.p2':
+    'It is sold by the month or by the year, at the price and in the currency shown before you pay and again on Stripe’s page, and paid through Stripe under its own terms; FluidEQ never sees your card or bank details. It renews at the end of each period you paid for until you cancel it. There is no free trial, and an account has one Plus subscription at a time: a second one is refused.',
+  'terms.subscription.p3':
+    'You can cancel at any time, change your card, or switch between monthly and yearly on Stripe’s page for Plus, which Manage Plus opens. Plus, once cancelled, keeps working until the end of the period you paid for, and nothing more is charged. If a renewal cannot be paid, Stripe tries again for up to about two weeks while Plus keeps working; if it still cannot be paid, Plus ends.',
+  'terms.subscription.p4':
+    'Scenes you play with Plus are licensed to you only while you have Plus. When it ends — cancelled, unpaid, or a payment refunded in full or disputed, which ends it at once — every scene you had only through Plus stops playing at once in FluidEQ and in FluidWallpapers, and its copies downloaded to your computers are deleted from them. The scenes you got with credits, your own scenes and everything you made are never touched: a scene you got with a credit stays yours for good. Get Plus again and the scenes play again, downloading once more the next time you choose them.',
+  'terms.subscription.p5':
+    'Any scene can still be got with a credit to keep for good, whether you have Plus or not, and what you got with credits never depends on Plus.',
+  'terms.subscription.p6':
+    'Without a connection, Plus keeps working until the end of the period last confirmed, and for up to {graceDays} days after the app last confirmed it if a renewal could not be checked. Plus, cancelled to end with its period, ends then, with no days after it.',
 
   'terms.account.title': 'Your account',
   'terms.account.p1':
     'An account is an email address, a password and, if you give one, a name, and you need to be at least {age} to create one. The password travels encrypted to the sign-in service and is stored there only as a one-way hash, which nobody can read back, the maker included.',
   'terms.account.p2':
-    'Your email receives the codes that confirm your address and reset your password. It is never shown to other members: in Visualizers you appear by the handle and display name you choose.',
+    'Your email receives the codes that confirm your address and reset your password. It is never shown to other members: in Scenes you appear by the handle and display name you choose.',
   'terms.account.p3':
     'On your computer, the app keeps your session encrypted by the operating system. Accounts are personal, so keep your password to yourself.',
   'terms.account.p4':
@@ -61,20 +71,28 @@ const terms = {
     'When you create an account, sign in, confirm your address or reset your password',
   'terms.sent.signIn.who':
     'The sign-in service keeps your email and name, and the password only as a hash nobody can read.',
-  'terms.sent.membership.what': 'Your sign-in token and account id',
-  'terms.sent.membership.when':
-    'When the app starts, when you sign in, when you come back to the computer (at most every few hours), and when you press Check again',
-  'terms.sent.membership.who':
-    'Only you and the maker. The service confirms a membership you already have, looks for a Buy Me a Coffee payment made with your confirmed email, and reads which version of these terms you agreed to, so the app can tell you when they change. The same token asks how a free trial or an earned month on this account stands.',
-  'terms.sent.payment.what':
-    'The email you pay with, your membership status and period, and Buy Me a Coffee’s ids for your membership, sent by Buy Me a Coffee',
-  'terms.sent.payment.when': 'When you pay, renew or cancel',
-  'terms.sent.payment.who':
-    'The maker, to match the payment to your account. It is matched only to a confirmed email address, so pay with the email you sign in with.',
+  'terms.sent.subscription.what':
+    'Your sign-in token and account id, to read whether your account has Plus, on which plan and until when',
+  'terms.sent.subscription.when':
+    'When the app starts, when you sign in, when you come back to the computer (at most every few hours, and every time after you open Stripe’s checkout or its page for Plus, until it changes), and when the service says your Plus changed',
+  'terms.sent.subscription.who':
+    'Only you and the maker. Your computer keeps the answer encrypted, so Plus keeps working without a connection for as long as it may.',
+  'terms.sent.subscriptionPayment.what':
+    'The plan you choose, the app you get Plus from, your language and the terms version you agreed to; then, from Stripe: the email you pay with, your Plus subscription’s plan, status and period, whether it renews, and Stripe’s ids for you as a customer, your Plus subscription and its payments',
+  'terms.sent.subscriptionPayment.when':
+    'When you choose a plan and continue to payment, when you open Manage Plus, and when Stripe confirms, renews, changes, cancels, refunds or disputes it',
+  'terms.sent.subscriptionPayment.who':
+    'The maker, to turn your Plus on and off. Your card goes only to Stripe.',
+  'terms.sent.subscriptionClaim.what':
+    'Which member’s scene you set as a wallpaper, install or add while you have Plus',
+  'terms.sent.subscriptionClaim.when':
+    'The first time you set, install or add a member’s scene you do not own, while you have Plus',
+  'terms.sent.subscriptionClaim.who':
+    'Kept with your account, so it counts once. While your Plus is paid, the scene’s maker earns half a credit from it, and never learns who.',
   'terms.sent.agreement.what':
     'Which version of these terms you agreed to, and when',
   'terms.sent.agreement.when':
-    'When you continue to payment for credits, export a scene or publish one',
+    'When you continue to payment for credits or Plus, export a scene or publish one',
   'terms.sent.agreement.who':
     'The maker. It is kept with your account, even if you do not go on to pay.',
   'terms.sent.looks.what':
@@ -82,7 +100,13 @@ const terms = {
   'terms.sent.looks.when':
     'When the app starts, when you come back to the computer and when you open the list of looks, to fetch new versions and to learn which shared scenes were taken down',
   'terms.sent.looks.who':
-    'Nothing is kept. Every look is signed, and your computer checks the signature before playing it.',
+    'Nothing is kept beyond the daily download count. Every look is signed, and your computer checks the signature before playing it.',
+  'terms.sent.downloads.what':
+    'Your sign-in token and which scene, picture or clip to download',
+  'terms.sent.downloads.when':
+    'When FluidEQ downloads a scene you play, or a scene’s picture or clip in Scenes. A file already on your computer is never downloaded again',
+  'terms.sent.downloads.who':
+    'The files come from Cloudflare, through links that work for two minutes. To hold a daily allowance, FluidEQ’s service counts how many files and bytes each account downloads each day and keeps the count 90 days; a day on which an account uses half its allowance or more is noted with the time and the scenes it asked for. Only the maker sees them.',
   'terms.sent.catalogue.what': 'Nothing about you',
   'terms.sent.catalogue.when':
     'When FluidEQ starts, at most every few hours, to show which of FluidEQ’s scenes exist, with or without an account',
@@ -92,7 +116,7 @@ const terms = {
   'terms.sent.profile.when':
     'When you choose or change them in the Account panel',
   'terms.sent.profile.who':
-    'Every signed-in account: on the scenes you publish and on your maker page in Visualizers, where they can be searched. Names that pose as FluidEQ or its staff are refused.',
+    'Every signed-in account: on the scenes you publish and on your maker page in Scenes, where they can be searched. Names that pose as FluidEQ or its staff are refused. Your display name also shows on the presets you share as links, to anyone with the link.',
   'terms.sent.sceneExport.what':
     'A scene you export: its code, settings, pictures, 3D models and ambient elements',
   'terms.sent.sceneExport.when': 'When you press Export in the Studio',
@@ -110,17 +134,47 @@ const terms = {
     'When FluidEQ starts, when you sign in and when you come back to the computer',
   'terms.sent.announcements.who':
     'Nothing is kept. Which announcements you have already seen stays on your computer.',
+  'terms.sent.engine.what':
+    'Which audio engine you chose — the FluidEQ Engine, Equalizer APO or none yet — as one word, with nothing about you or this computer',
+  'terms.sent.engine.when':
+    'At most once a day while you are signed in, once you have been shown these terms',
+  'terms.sent.engine.who':
+    'Only daily totals are kept: one number per engine per day. Nothing ties it to you, your account or your computer, and FluidEQ’s maker sees only how many.',
   'terms.sent.scenePublish.what':
     'A scene you publish, as for an export, with one cover picture, up to two categories and a note about what is new, if you write one',
   'terms.sent.scenePublish.when': 'When you press Publish in the Studio',
   'terms.sent.scenePublish.who':
-    'Once FluidEQ’s maker approves it, in Visualizers, until you unpublish it, anyone signed in to FluidEQ sees its picture, name, categories, version notes, likes and adds, with your display name, handle and maker page, and can watch it for {tasteSeconds} seconds. Members who own it — got with a credit, or with a membership — play it and add it. FluidEQ’s maker keeps the scene and the record that you published it, as for an export.',
+    'Once FluidEQ’s maker approves it, in Scenes, until you unpublish it, anyone signed in to FluidEQ sees its picture, name, categories, version notes, likes and adds, with your display name, handle and maker page, and can watch it for {tasteSeconds} seconds. Members who got it with a credit play it and add it, and Plus members play it while they have Plus. FluidEQ’s maker keeps the scene and the record that you published it, as for an export.',
   'terms.sent.gallery.what':
-    'In Visualizers: what you search for, the scenes and makers you open, the scenes you add, and any scene you report with its reason',
+    'In Scenes: what you search for, the scenes and makers you open, the scenes you add, and any scene you report with its reason',
   'terms.sent.gallery.when':
-    'When you browse Visualizers or press Add or Report, and when the app looks for new versions of the scenes you added by asking for their makers’ scenes',
+    'When you browse Scenes or press Add or Report, and when the app looks for new versions of the scenes you added by asking for their makers’ scenes',
   'terms.sent.gallery.who':
     'Searches and what you open are not kept. An add is kept with your account; members see how many added a scene, never who. A report is kept with your account and a fingerprint of the scene as it was; FluidEQ’s maker sees how many reports a scene has and why, never who sent them.',
+  'terms.sent.presetLink.what':
+    'A preset of yours you share as a link: its name and its settings, the curve and the rack it plays',
+  'terms.sent.presetLink.when':
+    'When you press Copy share link on the preset’s card',
+  'terms.sent.presetLink.who':
+    'Anyone with the link, on fluideq.com and in FluidEQ: they see the preset’s name, its settings and your display name, never your email or account id. The link keeps working until it is taken down or your account is deleted.',
+  'terms.sent.presetOpen.what':
+    'The eight letters and digits of a preset link you open',
+  'terms.sent.presetOpen.when':
+    'When you open a preset link in FluidEQ, to fetch that preset; nothing is added until you say so',
+  'terms.sent.presetOpen.who':
+    'Nothing is kept. Opening a link needs no account.',
+  'terms.sent.presetRate.what':
+    'Your stars for a preset someone shared, from one to five, and the words of your review if you write any, up to 280 characters and no links',
+  'terms.sent.presetRate.when':
+    'When you rate a shared preset, change your rating or take it back. You cannot rate your own',
+  'terms.sent.presetRate.who':
+    'Anyone who opens the preset, on fluideq.com and in FluidEQ: how many rated it, how many gave each star, the average once three have rated, and the newest reviews with words, each with its reviewer’s display name. Never your email or account id.',
+  'terms.sent.presetReport.what':
+    'A shared preset or a review you report, with one of four reasons: too loud, offensive, copied or spam',
+  'terms.sent.presetReport.when':
+    'When you press Report on a shared preset or a review',
+  'terms.sent.presetReport.who':
+    'Kept with your account. FluidEQ’s maker sees how many reports an item has and why, never who sent them. Three reports from different accounts hide the item until the maker has looked at it.',
   'terms.sent.forum.what':
     'In the Forum: your GitHub sign-in, and then what you read, search, preview, post, edit or react to',
   'terms.sent.forum.when':
@@ -131,11 +185,12 @@ const terms = {
   'terms.never.title': 'What FluidEQ’s service never receives',
   'terms.never.p1':
     'Your audio, and anything about what you play: track names, artists, files, folders and playlists.',
-  'terms.never.p2': 'Your EQ settings, presets and profiles.',
+  'terms.never.p2':
+    'Your EQ settings, presets and profiles, unless you share a preset as a link.',
   'terms.never.p3':
     'Your audio devices, monitors and RGB lights, their names, and the other apps on your computer.',
   'terms.never.p4':
-    'Your Studio projects, their photos, their 3D models and your notes, unless you export or publish a scene. The prompt you copy for your AI assistant goes only where you paste it.',
+    'Your Studio projects, their photos, their 3D models and your notes, unless you export or publish a scene. The prompt you copy for your AI assistant, and the lyrics the Karaoke Maker copies for one, go only where you paste them.',
   'terms.never.p5':
     'What FluidEQ remembers on your computer to work: your desktop backgrounds and lighting, your Library — the folders you added, what it read from the files in them, and their cover pictures — the scene versions you have seen, and any scene that made your graphics driver reset.',
 
@@ -144,13 +199,13 @@ const terms = {
   'terms.protect.p2':
     'The rules live on the server, not in the app: each account can change only its own data, and a modified copy of FluidEQ gets exactly the same answers.',
   'terms.protect.p3':
-    'Visualizers shows handles and display names, never email addresses. Account ids are never shown, but they are inside scene files and in what Visualizers sends to the app.',
+    'Scenes shows handles and display names, never email addresses. Account ids are never shown, but they are inside scene files and in what Scenes sends to the app.',
   'terms.protect.p4':
-    'The maker runs the service and can see what it stores, to keep it working, to match payments and to moderate what members publish. Nothing is sold or used for advertising, and there is no tracking or analytics.',
+    'The maker runs the service and can see what it stores, to keep it working, to match payments and to moderate what members publish and share. Nothing is sold or used for advertising, and there is no tracking. The only counts are how many computers ran each audio engine each day, kept only as anonymous totals, and how many scene files each account downloads each day, kept to hold its allowance (see What the app sends, and when).',
   'terms.protect.p5':
-    'The service runs on Supabase (sign-in, database and files) and sends email through Resend; credits are paid through Stripe, the old membership through Buy Me a Coffee, and the Forum goes through GitHub. Each receives only what its part needs.',
+    'The service runs on Supabase (sign-in, database and files), serves scene files from Cloudflare and sends email through Resend; credits and Plus are paid through Stripe, and the Forum goes through GitHub. Mail you write to {contact} arrives through Cloudflare and is read in Gmail, Google’s mail service, and replies go out through Resend. Each receives only what its part needs.',
   'terms.protect.p5Payouts':
-    'The service runs on Supabase (sign-in, database and files) and sends email through Resend; credits are paid through Stripe, which also pays creators, the old membership through Buy Me a Coffee, and the Forum goes through GitHub. Each receives only what its part needs.',
+    'The service runs on Supabase (sign-in, database and files), serves scene files from Cloudflare and sends email through Resend; credits and Plus are paid through Stripe, which also pays creators, and the Forum goes through GitHub. Mail you write to {contact} arrives through Cloudflare and is read in Gmail, Google’s mail service, and replies go out through Resend. Each receives only what its part needs.',
   'terms.protect.p6':
     'FluidEQ keeps no IP addresses. Supabase records the address of each request in short-lived logs, and keeps the address and app details of each signed-in computer with that computer’s session and in Supabase’s own sign-in security log, to keep sign-in working and safe.',
   'terms.protect.p7':
@@ -158,29 +213,41 @@ const terms = {
 
   'terms.rules.title': 'Rules for what you publish',
   'terms.rules.p1':
-    'Be kind. No harassment, hate, threats, spam, illegal content, or anyone’s personal information — in a scene, its name, its picture or its note. Everyone signed in can see what you publish, so share only what you are happy to have seen.',
+    'Be kind. No harassment, hate, threats, spam, illegal content, or anyone’s personal information — in a scene, its name, its picture or its note, or in the name of a preset you share. Everyone signed in can see what you publish, and anyone with a link sees a preset you share, so share only what you are happy to have seen.',
   'terms.rules.p2':
     'Take ideas from FluidEQ’s scenes, but make your own: a scene that is mostly a copy of one of them is refused when you export or publish it.',
   'terms.rules.p3':
-    'You can unpublish your own scenes at any time. Anyone signed in can report a published scene. FluidEQ’s maker can take a scene down, which stops it opening everywhere, marks it as taken down in your scenes and pauses your exporting and publishing for {takedownDays} days, and can ban an account, which hides its scenes and stops it publishing, liking and reporting.',
+    'You can unpublish your own scenes at any time. Anyone signed in can report a published scene. FluidEQ’s maker can take a scene down, which stops it opening everywhere and marks it as taken down in your scenes. When declining a scene sent for review, or taking down or deleting a published one, FluidEQ’s maker can also stop that scene, or every scene of yours, being exported, published or sent for review for a period the maker chooses; the app tells you how long. An account banned before this version of the terms stays banned: its scenes are hidden, and it cannot publish, like or report. FluidEQ’s maker can also take down a shared preset link, which stops it opening for everyone and keeps it down.',
+  'terms.rules.p6':
+    'The rules for what you publish apply to the reviews you write. Anyone signed in can report a shared preset or a review, once each; three reports hide it until FluidEQ’s maker keeps it, takes it down or puts it back, and a review taken down goes with its stars. An account can rate up to 60 presets an hour and send up to 30 reports an hour.',
   'terms.rules.p4':
-    'To keep the service working for everyone, an account can export or publish up to {sharesPerHour} scenes an hour, refused attempts included, and keep up to {maxPublished} scenes published. A scene you publish, and each new version of it, waits for FluidEQ’s maker to read it before anyone else sees it; there is a limit on how many you can send for review in a calendar month, and the Studio says when you have reached it.',
+    'To keep the service working for everyone, an account can export or publish up to {sharesPerHour} scenes an hour, refused attempts included, and keep up to {maxPublished} scenes published. A scene you publish, and each new version of it, waits for FluidEQ’s maker to read it before anyone else sees it. A scene is shown in Scenes under your display name and @handle, so an account needs both to publish.',
+  'terms.rules.p5':
+    'FluidEQ’s maker can suspend an account that breaks these terms. From that moment the account cannot buy, export, publish, like or report, the scenes it owns and its Plus stop playing, its Plus stops renewing, and its own scenes leave Scenes; the app tells it so whenever it signs in. Until {suspensionDays} days after the suspension, the account can ask, once, for a refund of every pack it paid for in the {suspensionDays} days before it, credits already spent included. {suspensionDays} days after the suspension the account is deleted; a refund it asked for is paid then, to the card that paid, and the makers of the scenes it got with those packs give back what those buys earned them, as after a takedown. Members who got its scenes keep playing them until then, and get their credit back when it is deleted. If FluidEQ’s maker lifts a suspension before then, nothing is refunded and a Plus subscription it stopped renews again.',
+  'terms.rules.p5Payouts':
+    'FluidEQ’s maker can suspend an account that breaks these terms. From that moment the account cannot buy, export, publish, like or report, the scenes it owns and its Plus stop playing, its Plus stops renewing, its own scenes leave Scenes, and money its scenes earned that has not been paid out is cancelled; the app tells it so whenever it signs in. Until {suspensionDays} days after the suspension, the account can ask, once, for a refund of every pack it paid for in the {suspensionDays} days before it, credits already spent included. {suspensionDays} days after the suspension the account is deleted; a refund it asked for is paid then, to the card that paid, and the makers of the scenes it got with those packs give back what those buys earned them, as after a takedown. Members who got its scenes keep playing them until then, and get their credit back when it is deleted. If FluidEQ’s maker lifts a suspension before then, nothing is refunded, the cancelled money is restored and a Plus subscription it stopped renews again.',
 
   'terms.keep.title': 'What is kept, and how to delete it',
   'terms.keep.p2':
     'Your handle and display name: kept while you have an account, and deleted with it.',
   'terms.keep.p3':
-    'Membership: your payment email, status and Buy Me a Coffee’s ids for your membership are kept to match payments to your account, and are deleted with it. The record of each payment event keeps only Buy Me a Coffee’s ids and the time.',
+    'Plus: its plan, status and period, whether it renews, and Stripe’s ids for you as a customer and for your Plus subscription are kept to give you access, and the member scenes you first set or added while you had Plus, to count each once for its maker. All of it is deleted with your account, and deleting your account ends Plus first, so nothing more is charged. The record of each Stripe event keeps only Stripe’s id and the time.',
   'terms.keep.p4':
-    'Your account: ask for it to be deleted and it is gone within {deletionDays} days, together with your profile, credits, the scenes you own, membership, free trials and earned months, agreements, likes, adds, reports, and the scenes you published with their files. Credits left on an account that is deleted are gone with it. A gift to your email stays until the maker removes it.',
+    'Your account: ask for it to be deleted and it is gone within {deletionDays} days, together with your profile, credits, the scenes you own, your Plus subscription, agreements, likes, adds, reports, your ratings and reviews, the presets you shared as links, and the scenes you published with their files. Credits left on an account that is deleted are gone with it.',
   'terms.keep.p5':
-    'Scenes: unpublishing removes a scene from Visualizers with its picture, file and version history. Likes, adds and reports on it stay until those accounts are deleted, and count again if you publish it once more. A scene blocked for breaking these terms keeps a fingerprint made from your account id and the scene’s id, with the reason and the date, so it stays blocked.',
+    'Scenes: unpublishing removes a scene from Scenes with its version history; if members already got it, FluidEQ keeps its file and picture for them, readable by them alone, until your account is deleted. Likes, adds and reports on it stay until those accounts are deleted, and count again if you publish it once more. A scene blocked for breaking these terms keeps a fingerprint made from your account id and the scene’s id, with the reason and the date, so it stays blocked.',
+  'terms.keep.p10':
+    'Shared presets: each preset you shared as a link, with its name, its settings and when you shared it, is kept with your account so its link keeps working, also after the link is taken down. A link stops opening when FluidEQ’s maker takes it down or while your account is suspended; to have one taken down, write to {contact}. All of it is deleted with your account.',
+  'terms.keep.p12':
+    'Ratings and reviews: your stars and words are kept until you take them back or your account is deleted, and a review FluidEQ’s maker takes down stays kept, hidden, until then. While an account is suspended its ratings do not count. Reports are kept until the account that sent them, or the preset, is deleted.',
+  'terms.keep.p11':
+    'Downloads: each day’s count of the scene files and bytes your account downloaded, and the note on a day it used half its allowance or more, are kept 90 days and deleted with your account.',
   'terms.keep.p6':
-    'On your computer: FluidEQ’s scenes and the scenes you added, encrypted; your credits and the scenes you own, encrypted; gallery pictures, up to 128 MB; and the list of blocked scenes. They stay until you remove them or uninstall FluidEQ.',
+    'On your computer: FluidEQ’s scenes and the scenes you added, encrypted; your credits, the scenes you own and how your Plus stands, encrypted; the scenes downloaded with Plus, encrypted, until it ends; gallery pictures, up to 128 MB; and the list of blocked scenes. They stay until you remove them or uninstall FluidEQ.',
 
   'terms.looks.title': 'FluidEQ’s own scenes',
   'terms.looks.p1':
-    'FluidEQ’s own scenes are the maker’s own work, licensed to you for personal use while you are a member, or for good once you own one — got with a credit or made free. Please do not copy, share or resell them.',
+    'FluidEQ’s own scenes are the maker’s own work, licensed to you for personal use while you have Plus, or for good once you own one — got with a credit or made free. Please do not copy, share or resell them.',
   'terms.looks.p2':
     'If you own one of FluidEQ’s own scenes, you can open it in the Studio to look inside and take ideas. A copy opened that way cannot be added to your looks, exported or published.',
   'terms.looks.p3':
@@ -194,17 +261,17 @@ const terms = {
   'terms.scenes.p3':
     'When you export a scene, you let FluidEQ check it — including against FluidEQ’s own scenes — remove the comments from its code and sign it with your display name and account id, so other members who own it can play it and see that you made it. That is the whole permission: FluidEQ’s maker will not sell your scene or use it in advertising, will not make it one of FluidEQ’s own scenes without asking you first, and does not stop you doing anything else with your own work.',
   'terms.scenes.p4':
-    'When an account gets a scene of yours with a credit from a pack it paid for, you earn half a credit, and every two halves are one credit — credit to get scenes with, never cash. A scene got with a free credit, or with one earned from scenes, earns nothing. And, until FluidEQ moves its members to credits, a scene of yours that FluidEQ’s maker approves earns you a month of the membership.',
+    'When an account gets a scene of yours with a credit from a pack it paid for, you earn half a credit, and every two halves are one credit — credit to get scenes with, never cash. A scene got with a free credit, or with one earned from scenes, earns nothing. When a Plus member first sets, installs or adds a scene of yours while their Plus is paid, you earn half a credit too, once per Plus member; nothing while it waits on a payment. If FluidEQ’s maker takes a scene of yours down or deletes it for breaking these terms, each buyer gets their credit back, and what their buys and Plus members’ adds earned you goes with it: the credits those halves made come off your balance, never below zero. The same goes for a buy of a scene of yours when the account that made it is suspended and refunded the pack it paid with, and for a Plus member’s add when the Plus payment of that period is refunded in full or disputed. Until the marketplace opens, each scene earns you at most 3 credits in all, from buys and Plus members together, counting every version of it: credits are for getting more scenes, so one scene must not fill an account with them. This limit is removed when the marketplace opens.',
   'terms.scenes.p4Payouts':
-    'When an account gets a scene of yours with a credit from a pack it paid for, you earn from it: once you have set up payouts in the Account panel, money, under the creator terms in Getting paid for your scenes; until then, or where Stripe cannot pay you, half a credit, and every two halves are one credit — credit to get scenes with, never cash. A scene got with a free credit, or with one earned from scenes, earns nothing. And, until FluidEQ moves its members to credits, a scene of yours that FluidEQ’s maker approves earns you a month of the membership.',
+    'When an account gets a scene of yours with a credit from a pack it paid for, you earn from it: once you have set up payouts in the Account panel, money, under the creator terms in Getting paid for your scenes; until then, or where Stripe cannot pay you, half a credit, and every two halves are one credit — credit to get scenes with, never cash. A scene got with a free credit, or with one earned from scenes, earns nothing. When a Plus member first sets, installs or adds a scene of yours while their Plus is paid, you earn half a credit, once per Plus member, and always as credit; nothing while it waits on a payment. If FluidEQ’s maker takes a scene of yours down or deletes it for breaking these terms, each buyer gets their credit back, and what their buys and Plus members’ adds earned you goes with it: credits come off your balance, never below zero, and money not yet paid out is cancelled; money already paid stays yours. The same goes for a buy of a scene of yours when the account that made it is suspended and refunded the pack it paid with, and for a Plus member’s add when the Plus payment of that period is refunded in full or disputed. Earned as credits, each scene earns you at most 3 credits in all, from buys and Plus members together, counting every version of it, until the marketplace opens; this limit is removed when the marketplace opens.',
   'terms.scenes.p6':
     'Only share work you have the right to share: your own photos, drawings and 3D models, or ones whose owner allows it. The rules for what you publish apply to every scene you share. FluidEQ’s maker can stop a scene from opening if it breaks these terms or someone else’s rights.',
   'terms.scenes.p7':
-    'A scene another member shares is their work, licensed to you for personal use for as long as you own it — for good, once you got it with a credit — or while you have a membership. You can play it, like it, and pass the file on unchanged; it plays for others only once they own it. Please do not change it, present it as yours, publish it anywhere else, or sell it.',
+    'A scene another member shares is their work, licensed to you for personal use for as long as you own it — for good, once you got it with a credit — or while you have Plus. You can play it, like it, and pass the file on unchanged; it plays for others only once they own it or have Plus. Please do not change it, present it as yours, publish it anywhere else, or sell it.',
   'terms.scenes.p8':
     'A file you have sent stays with whoever has it, and unpublishing does not take back copies members already got; they stay licensed for personal use while those members own them. If you want a scene to stop opening everywhere, ask FluidEQ’s maker, who can block it the same way as a scene that breaks the rules.',
   'terms.scenes.p9':
-    'If you publish a scene to Visualizers, you also let FluidEQ’s maker read it before anyone else sees it, and let FluidEQ keep it there until you unpublish it, show its picture, name, categories and version notes with your display name and handle to anyone signed in to FluidEQ, let them watch it for {tasteSeconds} seconds, and let members get it with a credit, or play it with a membership. The ambient elements you give it travel with it, and members who choose Ambient mode see them around their window. You can unpublish it at any time.',
+    'If you publish a scene to Scenes, you also let FluidEQ’s maker read it before anyone else sees it, and let FluidEQ keep it there until you unpublish it, show its picture, name, categories and version notes with your display name and handle to anyone signed in to FluidEQ, let them watch it for {tasteSeconds} seconds, let members get it with a credit, and let Plus members play it while they have Plus. The ambient elements you give it travel with it, and members who choose Ambient mode see them around their window. You can unpublish it at any time.',
   'terms.scenes.p10':
     'Publishing is optional and separate from exporting a file. A version note is public like the scene it belongs to.',
 
@@ -214,7 +281,7 @@ const terms = {
   'terms.elsewhere.p2':
     'Headphone presets: when FluidEQ opens, it checks GitHub for new headphone presets, and the Convolution tab downloads AutoEq files from GitHub when you open it or choose a headphone.',
   'terms.elsewhere.p10':
-    'The “First steps with FluidEQ” video in the User guide: nothing is fetched until you press play; then the video and its English captions stream from fluideq.com, FluidEQ’s own site. The request carries no cookie and nothing about you or your account, and the site keeps no record of it. If it cannot play, “Open on fluideq.com” shows it in your browser instead. The short films on What’s new slides come from fluideq.com in the same way, starting by themselves when a slide opens: no cookie, nothing about you or your account, and no record kept. Without a connection, a slide shows its drawing instead.',
+    "Films in User guide and What's new: nothing is fetched until you press Play or Watch. Then the video and its timing or caption track stream from fluideq.com, FluidEQ’s own site. Requests carry no cookie and nothing about you or your account, and the site keeps no record of them. The walkthrough uses the older tutorial if its recording cannot load. If neither loads, Try again asks again; the written guide and the tour’s drawings remain available offline.",
   'terms.elsewhere.p3':
     'Models you use: the Karaoke Maker downloads its speech, vocal and melody models from Hugging Face, and the voice denoiser its model from GitHub. Your audio is processed on your computer.',
   'terms.elsewhere.p9':
@@ -228,15 +295,15 @@ const terms = {
   'terms.elsewhere.p7':
     'Lighting and desktop backgrounds: lighting talks only to Razer Chroma and Windows on this computer, and desktop backgrounds never go online.',
   'terms.elsewhere.p8':
-    'Your browser: payment for credits on Stripe and for the old membership on Buy Me a Coffee, your membership page, the support links and the Forum’s GitHub sign-in open there, under those sites’ own terms.',
+    'Your browser: payment for credits and for Plus on Stripe, Stripe’s page to manage your Plus and the page it returns to, the support links, the Forum’s GitHub sign-in, and a lyrics or subtitle search, which opens LRCLIB, Genius, Musixmatch or a subtitle site with only the song’s artist and title or the video’s title, open there, under those sites’ own terms.',
   'terms.elsewhere.p8Payouts':
-    'Your browser: payment for credits on Stripe and for the old membership on Buy Me a Coffee, Stripe’s sign-up and dashboard for creator payouts, your membership page, the support links and the Forum’s GitHub sign-in open there, under those sites’ own terms.',
+    'Your browser: payment for credits and for Plus on Stripe, Stripe’s page to manage your Plus and the page it returns to, Stripe’s sign-up and dashboard for creator payouts, the support links, the Forum’s GitHub sign-in, and a lyrics or subtitle search, which opens LRCLIB, Genius, Musixmatch or a subtitle site with only the song’s artist and title or the video’s title, open there, under those sites’ own terms.',
 
   'terms.changes.title': 'Changes, and the fine print',
   'terms.changes.p1':
     'If these terms change, the new version appears here with its date, and the app tells you before it applies to you.',
   'terms.changes.p2':
-    'FluidEQ, the membership and credits are provided as they are, without warranties, as far as the law allows. The maker is not liable for more than you paid for the membership and credits in the last twelve months. Nothing here takes away the rights the law gives you as a consumer.',
+    'FluidEQ, Plus and credits are provided as they are, without warranties, as far as the law allows. The maker is not liable for more than you paid for Plus and credits in the last twelve months. Nothing here takes away the rights the law gives you as a consumer.',
 
   'terms.contact.title': 'Contact',
   'terms.contact.p1':
@@ -245,22 +312,22 @@ const terms = {
   'terms.back': 'Back',
   'terms.short.credits.title': 'A scene is yours for good',
   'terms.short.credits.body':
-    'One credit each, from packs you pay for once on Stripe. Nothing renews, and FluidEQ never sees your card.',
+    'One credit each, from packs you pay for once on Stripe. Or get Plus to play every scene while it lasts; it renews until you cancel. FluidEQ never sees your card.',
   'terms.credits.title': 'Credits and your scenes',
   'terms.credits.p1':
-    'A credit gets you one scene from Visualizers — one of FluidEQ’s or one a member published — and the scene is then yours for good: on the graph, your desktop and your lights, on every computer you sign in to, with every new version its maker publishes. Before you get one, any scene plays on its page for {tasteSeconds} seconds. FluidEQ asks before it spends a credit, and a credit spent cannot be taken back.',
+    'A credit gets you one scene from Scenes — one of FluidEQ’s or one a member published — and the scene is then yours for good: on the graph, your desktop and your lights, on every computer you sign in to, with every new version its maker publishes. Before you get one, any scene plays on its page for {tasteSeconds} seconds. FluidEQ asks before it spends a credit, and a credit spent cannot be taken back.',
   'terms.credits.p2':
-    'Credits come in packs, paid once on Stripe, under its own terms. FluidEQ never sees your card or bank details, and nothing renews. A confirmed account gets {starterCredits} credits once, free. Credits have no cash value, cannot be sold or moved to another account, and buy scenes and nothing else.',
+    'Credits come in packs, paid once on Stripe, under its own terms. FluidEQ never sees your card or bank details, and a pack never renews. A confirmed account gets {starterCredits} credit once, free. Credits have no cash value, cannot be sold or moved to another account, and buy scenes and nothing else.',
   'terms.credits.p3':
     'If a payment for a pack is refunded in full or disputed, the pack’s credits are taken back, even ones you already spent: your balance can go below zero, and no scene can be got until a new pack brings it back up. Scenes you already have stay yours.',
   'terms.credits.p4':
-    'Scenes you make are yours to play for free once they are published: after FluidEQ’s maker approves one and it is in Visualizers, it plays everywhere for you. Until then it is a draft, and plays only on the Studio’s stage, marked as a draft. A scene another member makes is never free for you; you get it with a credit like any other.',
+    'Scenes you make are yours to play for free once they are published: after FluidEQ’s maker approves one and it is in Scenes, it plays everywhere for you. Until then it is a draft, and plays only on the Studio’s stage, marked as a draft. A scene another member makes is never free for you; you get it with a credit like any other, or play it with Plus.',
   'terms.credits.p5':
     'FluidEQ’s maker can make some of FluidEQ’s own scenes free for every account, and make one paid again. While a scene is free it plays for everyone signed in; once it is paid again, it stays yours only if you got it with a credit.',
   'terms.credits.p6':
-    'A scene its maker unpublishes cannot be got by anyone new; if you already had it, it keeps playing for you. A scene taken down for breaking these terms stops opening everywhere, as the rules for what you publish say.',
+    'A scene its maker unpublishes cannot be got by anyone new; if you already had it, it stays yours, marked unpublished, on every computer you sign in to. A scene FluidEQ’s maker takes down or deletes for breaking these terms, or one whose maker’s account is deleted, stops playing for everyone, and everyone who got it with a credit gets that credit back, as the same kind of credit it was. The app says so once, on the day it happens, and never before.',
   'terms.sent.store.what':
-    'Your sign-in token, to read your credits, the scenes you own, which of your own scenes are published and which of FluidEQ’s scenes are free',
+    'Your sign-in token, to read your credits, the scenes you own, which of your own scenes are published, which of FluidEQ’s scenes are free, the prices of Plus and how your Plus stands',
   'terms.sent.store.when':
     'When the app starts, when you sign in, when you come back to the computer (at most every few hours, and every time while a payment you started is not in yet), and when you open your credits or get a scene',
   'terms.sent.store.who':
@@ -276,13 +343,13 @@ const terms = {
   'terms.sent.sceneGet.when':
     'When you confirm getting a scene, and when you take the starter credits',
   'terms.sent.sceneGet.who':
-    'Kept with your account, so the scene stays yours. When it was got with a paid credit, the maker of a member’s scene earns half a credit from it, and never learns who got it.',
+    'Kept with your account, so the scene stays yours. When it was got with a paid credit, the maker of a member’s scene earns half a credit from it, and never learns who got it. Until the marketplace opens, each scene earns its maker at most 3 credits.',
   'terms.sent.sceneGet.whoPayouts':
-    'Kept with your account, so the scene stays yours. When it was got with a paid credit, the maker of a member’s scene earns from it — money once Stripe can pay them, half a credit until then — and never learns who got it.',
+    'Kept with your account, so the scene stays yours. When it was got with a paid credit, the maker of a member’s scene earns from it — money once Stripe can pay them, half a credit until then — and never learns who got it. Until the marketplace opens, each scene earns its maker at most 3 credits.',
   'terms.keep.p7':
     'Credits: each pack you paid for, each credit you spent and each scene you own are kept with your account, so your scenes stay yours on every computer; Stripe’s ids for each payment are kept to give its credits and to take them back after a refund. All of it is deleted with your account.',
   'terms.scenes.p11':
-    'Until a scene of yours is published, it plays only on the Studio’s stage, marked as a draft. Once it is in Visualizers, it plays for you everywhere, for free.',
+    'Until a scene of yours is published, it plays only on the Studio’s stage, marked as a draft. Once it is in Scenes, it plays for you everywhere, for free.',
   'terms.credits.p7':
     'Credits you have not spent are refunded if you ask within {refundDays} days of buying their pack: write to {contact}. Only those credits are taken back; a credit already spent is not refunded, and the scenes you got stay yours.',
   'terms.payouts.title': 'Getting paid for your scenes',
@@ -294,8 +361,16 @@ const terms = {
     'When you open the Account panel, when you press Set up payouts, Finish setting up or Check again, and when you come back from Stripe’s page; Stripe tells FluidEQ’s service when your account there changes',
   'terms.sent.payouts.who':
     'Only you and the maker. You see what is held, ready to pay and paid, never who bought; the maker sees what each creator is owed, to pay it. Your identity, bank and tax details go only to Stripe.',
+  'terms.sent.notices.what':
+    'Your sign-in token, to read notices about your scenes or your account, to mark one as seen, and, for a suspended account, to ask for its refund',
+  'terms.sent.notices.when':
+    'When the app reads your credits, when you put a notice away, and when a suspended account asks for its refund',
+  'terms.sent.notices.who':
+    'Only you and the maker. A notice you have seen is not shown again on any computer.',
   'terms.keep.p8':
     'Payouts: your Stripe account’s id, your country, the version of the creator terms you accepted, each sale your scenes earned and each payout are kept to pay you and to account for the payments, and are deleted with your account. When a buyer’s account is deleted, the sales it made stay in the creator’s earnings, without the buyer. What Stripe keeps is under its own terms.',
+  'terms.keep.p9':
+    'Notices: what the app has to tell you about your scenes or your account is kept until you have seen it, then for 30 days, and is deleted with your account. A suspension, when its refund was asked for and each block on publishing are kept with the account and deleted with it; each refund a suspension paid keeps Stripe’s id for the payment and the amount, without anything else about the account, to account for the payment.',
 } as const;
 
 export default terms;

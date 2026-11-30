@@ -16,14 +16,42 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { useCallback, useEffect, useRef } from 'react';
+import {
+  type KeyboardEvent,
+  type MouseEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { libraryMediaUrl } from '../../../common/library/mediaUrl';
 import { useTranslation } from '../../utils/I18nContext';
 import { useGraphFullScreen } from '../../utils/graphStyle';
+import {
+  toggleFilmFullScreenTopBar,
+  useFilmFullScreenTopBar,
+} from '../../utils/fullScreenPins';
+import { useIsChromeIdle } from '../../utils/idleChrome';
+import FullScreenToggles from '../../widgets/FullScreenToggles';
+import ViewBar from '../../widgets/ViewBar';
+import { setCaptionsMoving, useCaptionsMoving } from '../subtitleStyleStore';
 import { useLibraryPlayerSession } from './LibraryPlayerContext';
-import { restorablePositionMs } from '../../../common/library/playbackMemory';
-import { readVideoPosition, writeVideoPosition } from './playbackMemory';
+import LibraryVideoCaptions from './LibraryVideoCaptions';
+import LibraryVideoCaptionsMenu from './LibraryVideoCaptionsMenu';
+import {
+  readVideoPosition,
+  restorablePositionMs,
+  writeVideoPosition,
+} from './playbackMemory';
 import '../../styles/NowPlayingBar.scss';
+
+/**
+ * How far one arrow press skips through a film: 5 s, YouTube's step for the
+ * arrows, and 10 s with Ctrl, its step for J and L (Ivan, 2026-11-15:
+ * "arrows move 5 secs and Ctrl arrows 10 sec, or what is the standard").
+ */
+const SEEK_STEP_MS = 5000;
+const SEEK_LONG_STEP_MS = 10_000;
 
 /**
  * The video half of the player: a `<video>` filling the Library tab's body
@@ -50,9 +78,24 @@ const LibraryVideoStage = ({
   onToggleFullScreen,
 }: ILibraryVideoStageProps) => {
   const { t } = useTranslation();
-  const { videoTrackId, isPlaying, registerVideoElement, toggle, closeVideo } =
-    useLibraryPlayerSession();
+  const {
+    track,
+    videoTrackId,
+    isPlaying,
+    registerVideoElement,
+    toggle,
+    closeVideo,
+    seek,
+    readPositionMs,
+  } = useLibraryPlayerSession();
+  const videoTrack = track?.id === videoTrackId ? track : undefined;
+  const isMovingCaptions = useCaptionsMoving();
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  /** The element as state too, for the captions, which follow its frames
+   * and its size and so must hear of it when it arrives and goes. */
+  const [videoElement, setVideoElement] = useState<HTMLVideoElement | null>(
+    null,
+  );
   /**
    * The graph is expanded or full screen over this tab, so the picture behind
    * it should be this video rather than the record sleeve.
@@ -63,6 +106,9 @@ const LibraryVideoStage = ({
    * the graph is drawn over the thing that is actually moving.
    */
   const isBehindGraph = useGraphFullScreen();
+  /** The full-screen row goes with the chrome when the pointer rests. */
+  const isChromeIdle = useIsChromeIdle();
+  const hasTopBar = useFilmFullScreenTopBar();
 
   /**
    * Registration, keyed on the DOM node itself rather than on a `useEffect`.
@@ -89,7 +135,12 @@ const LibraryVideoStage = ({
   const setVideoRef = useCallback(
     (element: HTMLVideoElement | null) => {
       videoRef.current = element;
-      return registerVideoElement(element);
+      setVideoElement(element);
+      const unregister = registerVideoElement(element);
+      return () => {
+        setVideoElement(null);
+        unregister();
+      };
     },
     [registerVideoElement],
   );
@@ -147,19 +198,54 @@ const LibraryVideoStage = ({
   }, [videoTrackId]);
 
   /**
-   * Back: out of full screen as well as out of the video.
-   *
-   * Leaving the picture while the window stays full screen puts the reader on
-   * a library shelf with no titlebar and no way back to the rest of the app —
-   * a mode with nothing left in it that the mode was for. The window comes
-   * down first, so there is never a frame of a full-screen tab with no video
-   * in it.
+   * A press pauses or plays; a double-press goes full screen and leaves the
+   * film as it was (Ivan, 2026-11-15: "when double clicking for fullscreen
+   * don't make the video stop, only when the user clicks once"). The two
+   * presses of a double-press are two clicks, and nothing can know at the
+   * first whether a second is coming without waiting on a clock, so the
+   * second (`detail` 2) gives back what the first did: the picture stops
+   * for the length of a double-press and plays on.
    */
-  const goBack = () => {
-    if (isFullScreen) {
-      onToggleFullScreen();
+  const onPress = (event: MouseEvent<HTMLVideoElement>) => {
+    // While the captions are being moved, a press on the film beside them
+    // puts them down; it is not asking to pause (Ivan, 2026-11-15).
+    if (isMovingCaptions) {
+      setCaptionsMoving(false);
+      return;
     }
-    closeVideo();
+    if (event.detail <= 2) {
+      toggle();
+    }
+  };
+
+  /**
+   * How far the arrows have just skipped, flashed in the middle of the
+   * picture (Ivan, 2026-11-15: "show how much forward or backward the video
+   * jumped in the centre of the screen when I seek via keys"). Presses the
+   * same way add up while it shows; its fade's own end takes it away, and a
+   * new press restarts the fade (`nonce` is its key).
+   */
+  const [skipped, setSkipped] = useState<
+    { totalMs: number; nonce: number } | undefined
+  >(undefined);
+
+  /** The arrows skip through the film while it has the focus, as every
+   * player on this machine does. */
+  const onKey = (event: KeyboardEvent<HTMLVideoElement>) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+      return;
+    }
+    event.preventDefault();
+    const length = event.ctrlKey ? SEEK_LONG_STEP_MS : SEEK_STEP_MS;
+    const step = event.key === 'ArrowLeft' ? -length : length;
+    seek(Math.max(0, readPositionMs() + step));
+    setSkipped((shown) => ({
+      totalMs:
+        shown !== undefined && Math.sign(shown.totalMs) === Math.sign(step)
+          ? shown.totalMs + step
+          : step,
+      nonce: (shown?.nonce ?? 0) + 1,
+    }));
   };
 
   if (!videoTrackId) {
@@ -173,15 +259,19 @@ const LibraryVideoStage = ({
         isBehindGraph ? ' is-behind-graph' : ''
       }`}
     >
-      {/* eslint-disable-next-line jsx-a11y/media-has-caption -- a local
-          library file carries no caption track to offer; there is nothing to
-          associate one with. */}
+      {/* eslint-disable-next-line jsx-a11y/media-has-caption -- captions
+          are drawn over the picture by `LibraryVideoCaptions`, not through a
+          <track>: SubRip has no <track> form, and a cue drawn by the browser
+          can be neither placed by the viewer nor dragged. */}
       <video
         ref={setVideoRef}
         className="library-video-stage__video"
         src={libraryMediaUrl('track', videoTrackId)}
-        onClick={toggle}
+        // Focusable, so the arrows reach it once it has been pressed.
+        tabIndex={0}
+        onClick={onPress}
         onDoubleClick={onToggleFullScreen}
+        onKeyDown={onKey}
         // BACK WHERE IT WAS LEFT, AND NOT BEFORE THE METADATA IS IN.
         //
         // `currentTime` assigned while the element is still at
@@ -209,32 +299,101 @@ const LibraryVideoStage = ({
           }
         }}
       />
-      {/* The way out, and the only control drawn on the picture.
-          Without it a video owned the whole tab until the queue happened to
-          move off it — and a video-only queue at its own end never does, so
-          the tab stayed that video until the app was relaunched. Stopping
-          rather than merely hiding the stage: the queue holds only videos, so
-          leaving it playing behind a closed pane would be sound with no
-          picture and no obvious way back to it.
-
-          THERE IS NO FULL-SCREEN BUTTON. Full screen is the double-click on
-          the picture and Ctrl+F, which is what every video player on this
-          machine already answers to — a button in the corner is a third
-          spelling of a command nobody was looking for one for, and it cost
-          the top-right corner of every video to say it. */}
+      {/* On the picture, in the tab and in full screen, under the stage's
+          controls; nothing at all while the stage only keeps the media
+          engine (`isHidden`). */}
       {!isHidden && (
-        <button
-          type="button"
-          className="button small library-video-stage__back"
-          aria-label={t('library.back')}
-          title={t('library.back')}
-          onClick={goBack}
+        <LibraryVideoCaptions
+          video={videoElement}
+          track={videoTrack}
+          isFullScreen={isFullScreen}
+        />
+      )}
+      {/* On the side it skipped toward, as a big arrow with the seconds
+          under it, flat on the picture (Ivan, 2026-11-15: "make it more our
+          flat style and show a big arrow, next and previous, to each side"). */}
+      {skipped !== undefined && (
+        <div
+          key={skipped.nonce}
+          className={`library-video-stage__skip ${
+            skipped.totalMs < 0 ? 'is-back' : 'is-forward'
+          }`}
+          aria-live="polite"
+          onAnimationEnd={(event) => {
+            if (event.target === event.currentTarget) {
+              setSkipped(undefined);
+            }
+          }}
         >
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M12 4l-6 6 6 6" />
+          <svg
+            className="library-video-stage__skip-arrow"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              d={
+                skipped.totalMs < 0
+                  ? 'M12 6l-6 6 6 6M18 6l-6 6 6 6'
+                  : 'M6 6l6 6-6 6M12 6l6 6-6 6'
+              }
+            />
           </svg>
-          <span>{t('library.back')}</span>
-        </button>
+          <span className="library-video-stage__skip-label">
+            {t('library.video.skip', {
+              seconds: `${skipped.totalMs < 0 ? '−' : '+'}${Math.abs(skipped.totalMs) / 1000}`,
+            })}
+          </span>
+        </div>
+      )}
+      {/* In full screen, where the transport floats and the place bar is not
+          drawn, the film's row, as every page has one (`ViewBar`; Ivan,
+          2026-11-16: "the same base bar for all the screens"): the way back
+          out of the film, what it is, the captions' quick switch, and the
+          full-screen icons. In the tab the bar's own back arrow and place
+          bar lead out of the film, the pane beside it holds the captions,
+          and full screen is the double-click and Ctrl+F, as on every video
+          player on this machine: nothing is drawn on the picture there.
+
+          Back stops the film rather than hiding the stage: the queue may
+          hold only videos, and one left playing behind a closed pane would
+          be sound with no picture and no obvious way back to it. */}
+      {!isHidden && isFullScreen && (
+        <ViewBar
+          className="library-video-bar"
+          isIdle={isChromeIdle}
+          label={t('tabs.library')}
+        >
+          <button
+            type="button"
+            className="button small subtle library-video-bar__back"
+            aria-label={t('library.back')}
+            title={t('library.back')}
+            // Out of full screen as well: `useVideoFullScreenExit` takes the
+            // window down whenever the film leaves.
+            onClick={closeVideo}
+          >
+            <svg className="view-bar__glyph" viewBox="0 0 20 20" aria-hidden>
+              <path d="M12 4l-6 6 6 6" />
+            </svg>
+            <span>{t('library.back')}</span>
+          </button>
+          <p className="view-bar__crumb">
+            <span>{t('tabs.library')}</span>
+            {videoTrack && (
+              <>
+                <span aria-hidden="true">›</span>
+                <strong title={videoTrack.title}>{videoTrack.title}</strong>
+              </>
+            )}
+          </p>
+          <LibraryVideoCaptionsMenu track={videoTrack} />
+          <FullScreenToggles
+            isFullScreen
+            hasTopBar={hasTopBar}
+            onToggleTopBar={toggleFilmFullScreenTopBar}
+            onToggleFullScreen={onToggleFullScreen}
+          />
+        </ViewBar>
       )}
     </div>
   );

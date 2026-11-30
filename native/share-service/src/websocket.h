@@ -56,6 +56,10 @@ class WebSocket : public std::enable_shared_from_this<WebSocket> {
   Emitter<const Bytes&> on_message;
   Emitter<const Failure&> on_error;
   Emitter<int> on_close;
+  /** A ping's payload as it came, after the pong that answers it went. */
+  Emitter<const Bytes&> on_ping;
+  /** A pong's payload: the echo of a ping this end sent. */
+  Emitter<const Bytes&> on_pong;
 
   State state() const { return state_; }
   bool is_open() const { return state_ == State::kOpen; }
@@ -63,6 +67,11 @@ class WebSocket : public std::enable_shared_from_this<WebSocket> {
   /** A binary message; `done` hears when it left, or why it could not. */
   void send(Bytes payload,
             std::function<void(const std::optional<Failure>&)> done = {});
+  /**
+   * A ping carrying `payload` (125 bytes at most, as RFC 6455 allows a
+   * control frame); nothing while the link is not open.
+   */
+  void ping(Bytes payload);
   void close(std::optional<int> code = std::nullopt,
              const std::string& reason = {});
   void terminate();

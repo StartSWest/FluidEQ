@@ -14,6 +14,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <map>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "link_error.h"
@@ -99,6 +100,10 @@ struct FakeLan : service::Lan {
   void send_signal(const json::Value&) override {}
   void send_audio(const lan::AudioChunk& value) override { sent.push_back(value); }
   void set_stream_mode(const std::string&, bool) override {}
+  std::vector<std::pair<std::string, double>> playback_reports;
+  void report_playback(const std::string& peer_id, double milliseconds) override {
+    playback_reports.emplace_back(peer_id, milliseconds);
+  }
   void stop() override { stops += 1; }
 };
 

@@ -2,6 +2,11 @@
 import { Dictionary } from '../en';
 
 const remoteAudio: Partial<Dictionary> = {
+  'remoteAudio.lag.in': '受信遅延',
+  'remoteAudio.lag.out': '送信遅延',
+  'remoteAudio.lag.value': '≈{milliseconds} ms',
+  'remoteAudio.lag.hint':
+    '各方向の推定遅延：実測したネットワーク往復時間の半分に、受信側の再生バッファー、報告された出力遅延、既知のEQ/DSP遅延を加算。キャプチャーや未報告の機器遅延はここでは測定できません。— はオフ、測定不可、または最新データ待ちです。音声バッファーは追加しません。',
   'remoteAudio.group.add': 'コンピューターを追加',
   'remoteAudio.group.title': 'グループ全体',
   'remoteAudio.group.mix': '自分のミックス',
@@ -25,8 +30,7 @@ const remoteAudio: Partial<Dictionary> = {
   'remoteAudio.group.hint':
     'コンピューターを接続してグループに参加します。各コンピューターは自分の音声を他のコンピューターに直接送信します。聞く音量は自分のミックスで調整できます。',
   'tabs.share': '音声を共有',
-  'remoteAudio.eyebrow': 'LAN オーディオリンク',
-  'remoteAudio.title': 'ほかのコンピューターの音をここで聴く',
+  'remoteAudio.title': 'コンピューター間で音声を共有',
   'remoteAudio.security': '接続の特性',
   'remoteAudio.badge.local': 'プライベート LAN のみ',
   'remoteAudio.badge.lossless': 'ロスレス Float32 PCM 伝送',

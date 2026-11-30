@@ -41,6 +41,7 @@ import AnchoredMenu, { isInsideAnchoredMenu } from '../widgets/AnchoredMenu';
 import RichPick from '../widgets/RichPick';
 import SegmentedControl from '../widgets/SegmentedControl';
 import { eqPresetEntries, eqPresetGroupLabel } from './presetPickEntries';
+import { useDspPresetScope } from './presetScope';
 import DspPresetImportDialog from './DspPresetImportDialog';
 import ImportEarsPick from '../eq/ImportEarsPick';
 import { withImportedEars, type TImportEars } from '../../common/bandEars';
@@ -184,7 +185,7 @@ const DspEqBar = ({ eq, sampleRate, onChange, onCommit }: IDspEqBarProps) => {
    * to agree about what "next" means. Two lists in two places is how a button
    * and a list end up disagreeing about the same order.
    */
-  const entries = eqPresetEntries(userPresets, t);
+  const entries = eqPresetEntries(userPresets, t, useDspPresetScope());
   const ordered = entries.map((one) => one.id);
 
   const applyPreset = (id: string, enable = true) => {
@@ -423,6 +424,7 @@ const DspEqBar = ({ eq, sampleRate, onChange, onCommit }: IDspEqBarProps) => {
           <button
             type="button"
             className="button small subtle"
+            title={t('dsp.eqPreset.reset')}
             onClick={() => applyPreset(EQ_DEFAULT_PRESET_ID, false)}
           >
             <DspBarIcon name="reset" />
@@ -453,6 +455,7 @@ const DspEqBar = ({ eq, sampleRate, onChange, onCommit }: IDspEqBarProps) => {
           <button
             type="button"
             className="button small subtle"
+            title={t('dsp.eqPreset.import')}
             onClick={() => {
               setNotice('');
               setIsImporting(true);
@@ -468,6 +471,7 @@ const DspEqBar = ({ eq, sampleRate, onChange, onCommit }: IDspEqBarProps) => {
             <button
               type="button"
               className="button small subtle"
+              title={t('dsp.eqSave.delete')}
               onClick={handleDeletePreset}
             >
               <DspBarIcon name="delete" />

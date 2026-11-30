@@ -2,7 +2,7 @@ import { ipcMain } from 'electron';
 import ChannelEnum from 'common/channels';
 import { getDefaultState } from 'common/constants';
 import { registerPreampIpc } from 'main/ipc/preamp';
-import type { TReplySink } from 'main/updatePath';
+import type { TReplySink } from 'main/updateReply';
 
 jest.mock('electron', () => ({ ipcMain: { on: jest.fn() } }));
 jest.mock('main/flush', () => ({ getResolvedPreAmp: jest.fn(() => -4) }));

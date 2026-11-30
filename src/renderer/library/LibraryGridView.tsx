@@ -32,6 +32,9 @@ import { useTranslation } from '../utils/I18nContext';
 import MenuIcon from '../icons/MenuIcon';
 import LibraryCoverArt from './LibraryCoverArt';
 import LibraryFolderArt from './LibraryFolderArt';
+import { formatOf } from './libraryColumns';
+import { countText, formatLength } from './libraryFormat';
+import { formatDuration } from './player/NowPlayingBar';
 import { LibrarySectionBand } from './LibrarySectionHeading';
 import { usePlaylists } from './PlaylistContext';
 import {
@@ -46,6 +49,7 @@ import {
 import { ILibraryRows, libraryRows, TLibraryRow } from './libraryRows';
 import type { ILibraryList } from './useLibraryList';
 import usePlaylistCovers from './usePlaylistCovers';
+import useAlbumTileMenu from './useAlbumTileMenu';
 
 interface ILibraryGridViewProps {
   /** What the grid holds, a page at a time (`useLibraryList`). Every shelf
@@ -108,14 +112,28 @@ const rememberGrid = (
   }
 };
 
+/** A tile's facts on one line, the empty ones left out. */
+const facts = (...parts: string[]) => parts.filter(Boolean).join(' · ');
+
 /** One tile: the raw values, turned into words at render time. */
 interface ITile {
   id: string;
   artId?: string;
   title: string;
   subtitle: string;
+  /**
+   * The third line, the facts a person picks a card by: an album's year,
+   * songs and length, a song's album, length and format, how many songs an
+   * artist, a genre or a folder holds (Ivan, 2026-11-15: "nice descriptions,
+   * useful ones, like the visualizer library's cards"). Empty where there is
+   * nothing worth the line.
+   */
+  meta: string;
   /** A song tile's root, to dim it when the drive is out. */
   rootId?: string;
+  /** A folder, drawn and opened as one whatever the shelf: a folder's own
+   * folders ride ahead of its songs (`libraryFoldersAhead`). */
+  isFolder?: boolean;
   isPending: boolean;
 }
 
@@ -245,6 +263,26 @@ const LibraryGridView = ({
     [resetKey],
   );
 
+  // The mark moves on with the music when it was on the tile that stopped
+  // playing - the reason `LibraryListView` gives at length.
+  const activeIdRef = useRef(activeId);
+  activeIdRef.current = activeId;
+  const lastPlayingIdRef = useRef(playingItemId);
+  useEffect(() => {
+    if (playingItemId === undefined) {
+      return;
+    }
+    const previous = lastPlayingIdRef.current;
+    lastPlayingIdRef.current = playingItemId;
+    if (
+      previous !== undefined &&
+      previous !== playingItemId &&
+      activeIdRef.current === previous
+    ) {
+      rememberActive(playingItemId);
+    }
+  }, [playingItemId, rememberActive]);
+
   // Back to where the reader left this grid, or to the top. Keyed on what the
   // grid MEANS, never on its rows, which change under a scan.
   useLayoutEffect(() => {
@@ -318,9 +356,18 @@ const LibraryGridView = ({
    */
   const revealNonce = revealTrack?.nonce;
   const revealTrackId = revealTrack?.trackId;
+  // Answered once; asked again only while it has found nothing and the list
+  // becomes a different list - the reason `LibraryListView` gives.
+  const revealedNonceRef = useRef<number | undefined>(undefined);
+  const revealQueryKey =
+    list?.query === undefined ? '' : JSON.stringify(list.query);
   useEffect(() => {
     const { current } = listRef;
-    if (revealTrackId === undefined || current?.query === undefined) {
+    if (
+      revealTrackId === undefined ||
+      current?.query === undefined ||
+      revealedNonceRef.current === revealNonce
+    ) {
       return undefined;
     }
     let isCurrent = true;
@@ -330,6 +377,7 @@ const LibraryGridView = ({
       if (!isCurrent || index < 0 || !element || shown === undefined) {
         return;
       }
+      revealedNonceRef.current = revealNonce;
       rememberActive(revealTrackId);
       const top = gridRowTop(
         shown.rowOf(index),
@@ -358,13 +406,15 @@ const LibraryGridView = ({
         query: current.query,
         id: revealTrackId,
       })
-      .then(go)
+      // The store answers in the songs' own positions; a folder's folders
+      // stand ahead of them here (`lead`).
+      .then((index) => go(index < 0 ? index : index + (current.lead ?? 0)))
       .catch(() => undefined);
     return () => {
       isCurrent = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the request, not on rows that change under a scan
-  }, [revealTrackId, revealNonce]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the request and what the list is, not on rows that change under a scan
+  }, [revealTrackId, revealNonce, revealQueryKey]);
 
   /** A tile's words and picture, from what the store sent. */
   const tileOf = (item: TLibraryRow): ITile | undefined => {
@@ -375,6 +425,11 @@ const LibraryGridView = ({
           artId: item.artId,
           title: item.title || t('library.unknownAlbum'),
           subtitle: item.artist || t('library.unknownArtist'),
+          meta: facts(
+            item.year === undefined ? '' : String(item.year),
+            countText(t, 'library.trackCount', item.trackCount),
+            item.durationMs > 0 ? formatLength(item.durationMs, t) : '',
+          ),
           isPending: item.isPending,
         };
       case 'artist':
@@ -382,7 +437,8 @@ const LibraryGridView = ({
           id: item.id,
           artId: item.artId,
           title: item.name || t('library.unknownArtist'),
-          subtitle: t('library.albumCount', { count: item.albumCount }),
+          subtitle: countText(t, 'library.albumCount', item.albumCount),
+          meta: countText(t, 'library.trackCount', item.trackCount),
           isPending: item.isPending,
         };
       case 'genre':
@@ -393,7 +449,8 @@ const LibraryGridView = ({
             item.id === UNKNOWN_GENRE_ID
               ? t('library.genre.unknown')
               : item.name,
-          subtitle: t('library.artistCount', { count: item.artistCount }),
+          subtitle: countText(t, 'library.artistCount', item.artistCount),
+          meta: countText(t, 'library.trackCount', item.trackCount),
           isPending: item.isPending,
         };
       case 'folder':
@@ -406,8 +463,15 @@ const LibraryGridView = ({
           subtitle:
             folderParent === undefined
               ? item.id
-              : t('library.trackCount', { count: item.trackCount }),
+              : countText(t, 'library.trackCount', item.trackCount),
+          // Under the path, the count; inside the tree the count is the
+          // second line already.
+          meta:
+            folderParent === undefined
+              ? countText(t, 'library.trackCount', item.trackCount)
+              : '',
           isPending: item.isPending,
+          isFolder: true,
         };
       case 'track':
         return {
@@ -415,6 +479,13 @@ const LibraryGridView = ({
           artId: item.track.artId,
           title: item.track.title,
           subtitle: item.track.artist ?? '',
+          meta: facts(
+            item.track.album ?? '',
+            item.track.durationMs === undefined
+              ? ''
+              : formatDuration(item.track.durationMs),
+            formatOf(item.track.path),
+          ),
           rootId: item.track.rootId,
           isPending: item.track.isPending === true,
         };
@@ -443,13 +514,19 @@ const LibraryGridView = ({
           : 'library.playlist.songCount',
         { count: playlist.trackIds.length },
       ),
+      meta: '',
       isPending: false,
     };
   };
 
   /** The tile's primary action. `pressCount` is the system's own click
    * count: the second press of a double-press on a song starts it again. */
-  const openItem = (id: string, pressCount: number) => {
+  const openItem = (id: string, pressCount: number, isFolder: boolean) => {
+    if (isFolder && browseMode !== 'folder') {
+      rememberActive(id);
+      onOpenFolder?.(id);
+      return;
+    }
     const open: Partial<Record<TLibraryBrowseMode, (openId: string) => void>> =
       {
         album: onOpenAlbum,
@@ -470,6 +547,10 @@ const LibraryGridView = ({
     }
     onPlayTrack(id);
   };
+
+  // An album's menu from its tile, the record header's own (Auto EQ: an
+  // album's sound is picked from here too).
+  const albumMenu = useAlbumTileMenu();
 
   const renderTile = (
     row: number,
@@ -492,6 +573,7 @@ const LibraryGridView = ({
           </span>
           <span className="library-grid__title">{' '}</span>
           <small className="library-grid__subtitle">{' '}</small>
+          <small className="library-grid__meta">{' '}</small>
         </span>
       );
     }
@@ -499,6 +581,7 @@ const LibraryGridView = ({
     // tile has one root to dim by.
     const isOffline = Boolean(tile.rootId && offlineRootIds.has(tile.rootId));
     const isSelected = activeId === tile.id;
+    const isFolderArt = browseMode === 'folder' || tile.isFolder === true;
     const className = [
       'library-grid__tile',
       isOffline ? 'library-grid__tile--offline' : '',
@@ -516,12 +599,31 @@ const LibraryGridView = ({
         aria-current={isSelected ? 'true' : undefined}
         className={className}
         title={isOffline ? t('library.root.offline') : undefined}
-        onClick={(event) => openItem(tile.id, event.detail)}
+        onClick={(event) =>
+          openItem(tile.id, event.detail, tile.isFolder === true)
+        }
+        onContextMenu={
+          item?.kind === 'album'
+            ? (event) => {
+                event.preventDefault();
+                albumMenu.open(event.currentTarget, {
+                  id: item.id,
+                  title: item.title,
+                  artist: item.artist,
+                  trackCount: item.trackCount,
+                });
+              }
+            : undefined
+        }
       >
-        <span className="library-grid__art">
+        <span
+          className={`library-grid__art${
+            isFolderArt ? ' library-grid__art--folder' : ''
+          }`}
+        >
           {/* A folder tile is a folder: its picture belongs to the first
               album beneath it, not to the directory — see `LibraryFolderArt`. */}
-          {browseMode === 'folder' ? (
+          {isFolderArt ? (
             <LibraryFolderArt
               artId={tile.artId}
               label={tile.title}
@@ -545,6 +647,11 @@ const LibraryGridView = ({
         </span>
         <span className="library-grid__title">{tile.title}</span>
         <small className="library-grid__subtitle">{tile.subtitle}</small>
+        {/* Always drawn, a space when there is nothing to say: every tile is
+            one height, which the windowing measures from a real one. */}
+        <small className="library-grid__meta" title={tile.meta || undefined}>
+          {tile.meta || ' '}
+        </small>
       </button>
     );
   };
@@ -600,6 +707,7 @@ const LibraryGridView = ({
       {gridWindow.below > 0 && (
         <div aria-hidden="true" style={spacer(gridWindow.below)} />
       )}
+      {albumMenu.menu}
     </div>
   );
 };

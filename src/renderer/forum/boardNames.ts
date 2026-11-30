@@ -23,6 +23,17 @@ const KEYS: Record<string, [TranslationKey, TranslationKey]> = {
     'forum.board.showAndTell',
     'forum.boardDescription.showAndTell',
   ],
+  // Created by hand on GitHub for features that work but are not on
+  // screen. GitHub drops the ampersand of "Tips & tricks" from the slug;
+  // the spelled-out name is answered too, in case it is created that way.
+  'tips-tricks': ['forum.board.tips', 'forum.boardDescription.tips'],
+  'tips-and-tricks': ['forum.board.tips', 'forum.boardDescription.tips'],
+  // Created by hand on GitHub for the presets the app's Share posts
+  // (`presetTopic.ts`).
+  presets: ['forum.board.presets', 'forum.boardDescription.presets'],
+  // Created by hand on GitHub, in the announcement format: it holds the two
+  // ways to support FluidEQ, and only the maintainer starts topics there.
+  'support-fluideq': ['forum.board.support', 'forum.boardDescription.support'],
   [FORUM_ISSUES_BOARD]: ['forum.board.issues', 'forum.boardDescription.issues'],
 };
 
@@ -62,6 +73,11 @@ export const boardGuidance = (
       return t('forum.compose.guidance.ideas');
     case 'show-and-tell':
       return t('forum.compose.guidance.showAndTell');
+    case 'tips-tricks':
+    case 'tips-and-tricks':
+      return t('forum.compose.guidance.tips');
+    case 'presets':
+      return t('forum.compose.guidance.presets');
     default:
       return undefined;
   }

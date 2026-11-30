@@ -33,6 +33,8 @@ import {
   clampGain,
   clampPreAmp,
 } from 'common/constants';
+import { type ISongIdentity } from 'common/songIdentity';
+import { type ISongEqEntry } from 'common/songEq';
 import { type ITone } from 'common/tone';
 import {
   sendRequest,
@@ -233,24 +235,6 @@ export const setVoicing = (
 };
 
 /**
- * Put a preset on — its curve and its rack — decided and written by the
- * core (`main/presetPicks.ts`). `quick` is a pick for the whole machine;
- * `deviceId` the output the picker shows, refused once another is edited.
- */
-export const pickDspPreset = (
-  presetId: string,
-  quick: boolean,
-  deviceId: string,
-): Promise<void> => {
-  const channel = ChannelEnum.PICK_DSP_PRESET;
-  return sendRequest(
-    channel,
-    [presetId, quick, deviceId],
-    setterResponseHandler,
-  );
-};
-
-/**
  * Select the driver-family correction layer.
  * @param {string} profileId - profile to apply, or '' for none
  * @param {number} intensity - 0..1 scale over the profile's gains
@@ -286,6 +270,91 @@ export const setDriver = (
 export const setSmartEq = (settings?: ISmartEqSettings): Promise<void> => {
   const channel = ChannelEnum.SET_SMART_EQ;
   return sendRequest(channel, [settings], setterResponseHandler);
+};
+
+/**
+ * Play one step of Smart correction on its way to a curve: heard now, and
+ * kept nowhere until `setSmartEq` lands the curve it walks toward (or puts
+ * back what played before) — see `handleLiveUpdate` in main.
+ * @param { ISmartEqSettings } settings - the layer as this step plays it
+ * @returns { Promise<void> } exception if the payload is not a layer
+ */
+export const playSmartEqStep = (settings?: ISmartEqSettings): Promise<void> => {
+  const channel = ChannelEnum.PLAY_SMART_EQ_STEP;
+  return sendRequest(channel, [settings], setterResponseHandler);
+};
+
+/**
+ * What this output remembers about a song, if anything.
+ * @param { string } deviceId - the active output
+ * @param { ISongIdentity } identity - what is playing
+ * @returns { Promise<ISongEqEntry | undefined> } the saved curve, or nothing
+ */
+export const lookupSongEq = (
+  deviceId: string,
+  identity: ISongIdentity,
+): Promise<ISongEqEntry | undefined> => {
+  const channel = ChannelEnum.LOOKUP_SONG_EQ;
+  return sendRequest(
+    channel,
+    [deviceId, identity],
+    simpleResponseHandler<ISongEqEntry | undefined>(),
+  );
+};
+
+/**
+ * Write what has been learned so far, without counting it as a play.
+ * @param { string } deviceId - the active output
+ * @param { ISongIdentity } identity - what is playing
+ * @param { ISmartEqSettings } layer - the correction as it stands
+ * @returns { Promise<void> } exception if the payload is not a layer
+ */
+export const checkpointSongEq = (
+  deviceId: string,
+  identity: ISongIdentity,
+  layer: ISmartEqSettings,
+): Promise<void> => {
+  const channel = ChannelEnum.CHECKPOINT_SONG_EQ;
+  return sendRequest(
+    channel,
+    [deviceId, identity, layer],
+    setterResponseHandler,
+  );
+};
+
+/**
+ * Write the finished curve and count the play.
+ * @param { string } deviceId - the active output
+ * @param { ISongIdentity } identity - what was playing
+ * @param { ISmartEqSettings } layer - the correction as it ended
+ * @returns { Promise<void> } exception if the payload is not a layer
+ */
+export const commitSongEq = (
+  deviceId: string,
+  identity: ISongIdentity,
+  layer: ISmartEqSettings,
+): Promise<void> => {
+  const channel = ChannelEnum.COMMIT_SONG_EQ;
+  return sendRequest(
+    channel,
+    [deviceId, identity, layer],
+    setterResponseHandler,
+  );
+};
+
+/**
+ * Forget one song on one output.
+ *
+ * The whole identity, not its key: the entry is very often filed under a
+ * different key from the one playing — that is what the alias index is for —
+ * and main resolves it the same way a lookup does.
+ * Every output's copy goes: a correction is found from any output.
+ * @param { ISongIdentity } identity - the song to forget
+ * @returns { Promise<void> } exception if the payload is not an identity
+ */
+export const forgetSongEq = (identity: ISongIdentity): Promise<void> => {
+  const channel = ChannelEnum.FORGET_SONG_EQ;
+  return sendRequest(channel, [identity], setterResponseHandler);
 };
 
 export const resetEqMode = (): Promise<void> => {

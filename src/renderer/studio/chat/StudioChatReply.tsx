@@ -5,29 +5,22 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useMemo, useState } from 'react';
-import type { TranslationKey } from 'common/i18n';
-import type { IStudioChatStep, TStudioChatEntry } from 'common/studioChat';
+import type {
+  IStudioChatMade,
+  IStudioChatStep,
+  TStudioChatEntry,
+  TStudioChatRestore,
+} from 'common/studioChat';
 import Glyph from '../../community/Glyph';
 import { useTranslation } from '../../utils/I18nContext';
 import ChatText from './ChatText';
 import StudioChatCopy from './StudioChatCopy';
-import { pictureKey, stepLabel } from './chatPictureList';
-import { CLAUDE_CODE_INSTALL_URL } from './StudioChatSetup';
-import {
-  restoreStudioChatVersion,
-  signInToStudioChat,
-  useStudioChat,
-} from './studioChatStore';
+import StudioChatFableLimit from './StudioChatFableLimit';
+import StudioChatStopped from './StudioChatStopped';
+import { isCutOut, pictureKey, stepLabel } from './chatPictureList';
 import '../../styles/StudioChatReply.scss';
 
 type TReply = Extract<TStudioChatEntry, { kind: 'claude' }>;
-
-const FAILURE_WORDS: Record<NonNullable<TReply['failure']>, TranslationKey> = {
-  missing: 'studioChat.failed.missing',
-  'signed-out': 'studioChat.failed.signedOut',
-  limit: 'studioChat.failed.limit',
-  crashed: 'studioChat.failed.crashed',
-};
 
 /**
  * Steps that would read the same twice in a row - the scene file changed in
@@ -41,9 +34,16 @@ const shownSteps = (steps: readonly IStudioChatStep[]) =>
   steps.reduce<{ step: IStudioChatStep; count: number }[]>((shown, step) => {
     const last = shown[shown.length - 1];
     const quiet = step.kind === 'read' || step.kind === 'search';
+    // Nor does any step with a picture: a picture file Claude opened would
+    // otherwise fold into the reads before it and never be seen. Nor one
+    // with a Higgsfield job's card, whose picture is still on its way.
     if (
       last &&
       step.kind !== 'look' &&
+      !step.picture &&
+      !last.step.picture &&
+      !step.made &&
+      !last.step.made &&
       last.step.kind === step.kind &&
       (quiet || last.step.file === step.file)
     ) {
@@ -59,14 +59,89 @@ const shownSteps = (steps: readonly IStudioChatStep[]) =>
     return [...shown, { step, count: 1 }];
   }, []);
 
+/**
+ * A Higgsfield job's card while there is no picture on it yet (Ivan,
+ * 2026-11-29: "it's kind of showing that black loader but then after
+ * nothing shows"): the frame the picture will fill, saying what is
+ * happening, or why the picture is not coming.
+ */
+function MadeCard({
+  made,
+  replyWorking,
+}: {
+  made: IStudioChatMade;
+  replyWorking: boolean;
+}) {
+  const { t } = useTranslation();
+  if (made.state === 'done') {
+    // Made, with no picture kept: the step's line says it was.
+    return null;
+  }
+  if (made.state === 'failed') {
+    const words = t(
+      made.reason === 'unreadable'
+        ? 'studioChat.made.unreadable'
+        : 'studioChat.made.refused',
+    );
+    return (
+      <div className="studio-chat__made is-failed" role="alert">
+        <span className="studio-chat__made-mark" aria-hidden="true">
+          <Glyph name="alert" />
+        </span>
+        <span className="studio-chat__made-words">
+          <strong>{words}</strong>
+          {made.said && (
+            <span className="studio-chat__made-said">{made.said}</span>
+          )}
+        </span>
+      </div>
+    );
+  }
+  if (made.state === 'working' && !replyWorking) {
+    // The reply ended before Higgsfield did: nothing waits on it here.
+    return (
+      <div className="studio-chat__made is-unfinished" role="note">
+        <span className="studio-chat__made-words">
+          {t('studioChat.made.unfinished')}
+        </span>
+      </div>
+    );
+  }
+  const words = t(
+    made.state === 'fetching'
+      ? 'studioChat.made.fetching'
+      : 'studioChat.made.working',
+  );
+  return (
+    <div
+      className={`studio-chat__made is-${made.state}`}
+      role="status"
+      aria-label={words}
+    >
+      {/* The picture to come, faint at the frame's heart: a frame with
+          nothing in it read as an empty black box (the bug). */}
+      <span className="studio-chat__made-picture" aria-hidden="true">
+        <Glyph name="image" />
+      </span>
+      <span className="studio-chat__made-words" aria-hidden="true">
+        <span className="studio-chat__made-spin" />
+        {words}
+      </span>
+    </div>
+  );
+}
+
 function Step({
   step,
   count,
+  replyWorking,
   onOpen,
 }: {
   step: IStudioChatStep;
   /** How many steps in a row this line stands for. */
   count: number;
+  /** The reply is still being written: a job may still come back in it. */
+  replyWorking: boolean;
   onOpen: () => void;
 }) {
   const { t, locale } = useTranslation();
@@ -74,13 +149,27 @@ function Step({
     () => new Intl.NumberFormat(locale, { notation: 'compact' }),
     [locale],
   );
-  const running = step.state === 'running';
-  const label = stepLabel(t, step);
+  const { made } = step;
+  // A generation's call returns at once; its line is at work while its job is.
+  let { state } = step;
+  if (made?.state === 'working' && replyWorking) {
+    state = 'running';
+  } else if (made?.reason === 'refused') {
+    state = 'failed';
+  }
+  const running = state === 'running';
+  // Nothing came of a job Higgsfield refused, or one the reply ended
+  // before: its line says it was asked for, never that it was made.
+  const asked =
+    made?.reason === 'refused' || (made?.state === 'working' && !replyWorking);
+  const label = asked
+    ? t('studioChat.step.makeAsked')
+    : stepLabel(t, { ...step, state });
   return (
-    <li className={`studio-chat__step is-${step.state}`}>
+    <li className={`studio-chat__step is-${state}`}>
       <span className="studio-chat__step-mark" aria-hidden="true">
-        {step.state === 'done' && <Glyph name="check" />}
-        {step.state === 'failed' && <Glyph name="alert" />}
+        {state === 'done' && <Glyph name="check" />}
+        {state === 'failed' && <Glyph name="alert" />}
       </span>
       <span>{label}</span>
       {count > 1 && (
@@ -96,17 +185,22 @@ function Step({
           })}
         </span>
       )}
-      {/* What the look is drawing, or ChatGPT is painting, held open while
-          it works, then the picture itself, the moment it comes back. */}
-      {(step.kind === 'look' || step.kind === 'picture') && running && (
+      {/* What the look is drawing, held open while it works, then the
+          picture itself, the moment it comes back. A Higgsfield call has
+          no frame of its own: its job's card is the one, on the step that
+          started it, until the picture lands there (`MadeCard`). A frame
+          on every call - a balance, each wait - was the empty loader that
+          went away with nothing in it. */}
+      {step.kind === 'look' && running && (
         <span className="studio-chat__seen is-drawing" aria-hidden="true" />
+      )}
+      {made && !step.picture && (
+        <MadeCard made={made} replyWorking={replyWorking} />
       )}
       {step.picture && (
         <button
           type="button"
-          className={`studio-chat__seen${
-            step.kind === 'picture' ? ' is-made' : ''
-          }`}
+          className={`studio-chat__seen${isCutOut(step) ? ' is-made' : ''}`}
           aria-label={t('studioChat.seenLarger')}
           aria-haspopup="dialog"
           onClick={onOpen}
@@ -132,6 +226,8 @@ interface IStudioChatReplyProps {
   onRetry?: () => void;
   /** Opens the viewer on one of the chat's pictures, by its key. */
   onOpenPicture: (key: string) => void;
+  /** Brings the project back to how this reply left it, in this reply's chat. */
+  onRestore: (entryId: string) => Promise<TStudioChatRestore>;
 }
 
 export default function StudioChatReply({
@@ -140,9 +236,9 @@ export default function StudioChatReply({
   onCarryOn,
   onRetry,
   onOpenPicture,
+  onRestore,
 }: IStudioChatReplyProps) {
   const { t } = useTranslation();
-  const { signingIn } = useStudioChat();
   const [restore, setRestore] = useState<
     'idle' | 'running' | 'done' | 'failed'
   >('idle');
@@ -150,7 +246,7 @@ export default function StudioChatReply({
   const steps = shownSteps(reply.steps);
   const bringBack = () => {
     setRestore('running');
-    restoreStudioChatVersion(reply.id)
+    onRestore(reply.id)
       .then((answer) => {
         setRestore(answer.ok ? 'done' : 'failed');
         return undefined;
@@ -161,6 +257,8 @@ export default function StudioChatReply({
   return (
     <article
       className={`studio-chat__reply is-${reply.state}`}
+      // Where the member was is kept by message (`chatThreadPlace.ts`).
+      data-entry={reply.id}
       aria-busy={working}
       aria-label={t('studioChat.claude')}
     >
@@ -171,6 +269,7 @@ export default function StudioChatReply({
               key={step.id}
               step={step}
               count={count}
+              replyWorking={working}
               onOpen={() => onOpenPicture(pictureKey(reply.id, step.id))}
             />
           ))}
@@ -227,43 +326,18 @@ export default function StudioChatReply({
       {reply.state === 'stopped' && (
         <p className="studio-chat__ended">{t('studioChat.stopped')}</p>
       )}
-      {reply.state === 'failed' && reply.failure && (
-        <div className="studio-chat__failure" role="alert">
-          <Glyph name="alert" />
-          <span>{t(FAILURE_WORDS[reply.failure])}</span>
-          {reply.failure === 'signed-out' && (
-            <button
-              type="button"
-              className={`button small${signingIn ? ' is-running' : ''}`}
-              aria-busy={signingIn}
-              disabled={signingIn}
-              onClick={() => {
-                signInToStudioChat()
-                  .then((answer) => {
-                    if (answer?.state === 'ready') {
-                      onRetry?.();
-                    }
-                    return undefined;
-                  })
-                  .catch(() => undefined);
-              }}
-            >
-              {t('studioChat.signIn')}
-            </button>
-          )}
-          {reply.failure === 'missing' && (
-            <button
-              type="button"
-              className="button small"
-              onClick={() =>
-                window.open(CLAUDE_CODE_INSTALL_URL, '_blank', 'noopener')
-              }
-            >
-              {t('studioChat.install')}
-            </button>
-          )}
-        </div>
+      {reply.state === 'failed' && reply.failure === 'fable-limit' && (
+        <StudioChatFableLimit canRetry={onRetry !== undefined} />
       )}
+      {reply.state === 'failed' &&
+        reply.failure &&
+        reply.failure !== 'fable-limit' && (
+          <StudioChatStopped
+            reply={reply}
+            failure={reply.failure}
+            onRetry={onRetry}
+          />
+        )}
       {/* The reply's words, to copy, once it has ended. */}
       {reply.text && !working && (
         <div className="studio-chat__turn-actions">

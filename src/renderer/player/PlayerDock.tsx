@@ -12,6 +12,7 @@ import { formatDuration } from '../library/player/NowPlayingBar';
 import { setGraphLook, useSelectedLookId } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
 import PlayerIcon from './PlayerIcon';
+import { PlayerSurpriseKey } from './PlayerSurprise';
 import PlayerVolume from './PlayerVolume';
 import SeekRange from './SeekRange';
 import { useLibraryDeck } from './libraryDeck';
@@ -30,7 +31,8 @@ const NUDGE_MS = 5_000;
  * the picture above is drawing, whose press opens the whole list of looks
  * (Ivan: "make sure the viz dropdown opens the menu right to pick not just
  * to cycle"). It offers only what the source can do: no seek for a source
- * that cannot seek, shuffle and repeat only for the Library's queue.
+ * that cannot seek, shuffle and repeat only for the Library's queue, and
+ * Surprise me left of the keys only while the Library plays.
  */
 const PlayerDock = () => {
   const { t } = useTranslation();
@@ -113,10 +115,27 @@ const PlayerDock = () => {
         </span>
       </div>
       <div className="player-dock__keys">
-        {key('previous', t('library.previous'), !source?.previous, () =>
-          source?.previous?.(),
-        )}
-        {key('back5', t('library.back5'), !canNudge, () => nudge(-NUDGE_MS))}
+        {/* Play stands in the row's exact middle, whatever is on either side
+            (Ivan, 2026-11-29: "make sure the whole thing is always centered
+            and the play button always in the center"): the keys before it
+            gather at its left and the keys after it at its right, in two
+            equal columns. Before, two keys stood left of play and three right
+            of it in one centred group, which put play 27px left of centre.
+            Surprise me has a key's place of its own, opposite stop, kept
+            empty while another source plays, so the row is the same three
+            and three either way and nothing moves when it comes. */}
+        <span className="player-dock__side is-before">
+          <span
+            className="player-dock__slot"
+            aria-hidden={isLibrary ? undefined : true}
+          >
+            {isLibrary && <PlayerSurpriseKey library={library} />}
+          </span>
+          {key('previous', t('library.previous'), !source?.previous, () =>
+            source?.previous?.(),
+          )}
+          {key('back5', t('library.back5'), !canNudge, () => nudge(-NUDGE_MS))}
+        </span>
         <button
           type="button"
           className="player-dock__play"
@@ -127,11 +146,15 @@ const PlayerDock = () => {
         >
           <PlayerIcon name={isPlaying ? 'pause' : 'play'} />
         </button>
-        {key('forward5', t('library.forward5'), !canNudge, () =>
-          nudge(NUDGE_MS),
-        )}
-        {key('next', t('library.next'), !source?.next, () => source?.next?.())}
-        {key('stop', t('library.stop'), !stop, () => stop?.())}
+        <span className="player-dock__side is-after">
+          {key('forward5', t('library.forward5'), !canNudge, () =>
+            nudge(NUDGE_MS),
+          )}
+          {key('next', t('library.next'), !source?.next, () =>
+            source?.next?.(),
+          )}
+          {key('stop', t('library.stop'), !stop, () => stop?.())}
+        </span>
       </div>
       <div className="player-dock__row">
         <PlayerVolume />

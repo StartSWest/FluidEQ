@@ -1,27 +1,16 @@
 import { ipcMain } from 'electron';
-import {
-  heldVersionOf,
-  isPlusCategory,
-  type IPublishedScene,
-  type IVersionFloor,
-} from '../../common/plusGallery';
+import type { TSceneKind } from '../../common/sceneKind';
+import type { IPublishedScene, IVersionFloor } from '../../common/plusGallery';
 import {
   settingsOfPack,
   type ISceneSettings,
 } from '../../common/sceneSettings';
 import type { IScenePack } from '../../common/scenePacks';
-import { readVersionNote } from '../../common/sceneVersionNote';
 import { readProject } from '../memberScenes/project';
-import { raiseProjectVersion } from '../memberScenes/projectVersion';
 import { openMemberEnvelope } from '../memberScenes/sharing';
-import { writeAgreedTerms } from '../memberScenes/termsAgreement';
 import {
   fetchEnvelope,
-  isCardPicture,
   listPublished,
-  listVersionFloors,
-  MAX_PICTURE_BYTES,
-  type IAuthorised,
   type TGalleryFailure,
 } from '../plus/galleryApi';
 import {
@@ -30,10 +19,14 @@ import {
   type IGalleryAccess,
 } from '../plus/galleryAccess';
 import {
-  publishScene,
   unpublishScene,
   type TPublishFailure,
 } from '../plus/galleryPublishApi';
+import {
+  mineOf,
+  registerStudioPublish,
+  STUDIO_PUBLISH_CHANNELS,
+} from './studioPublish';
 
 /**
  * The member's own side of the gallery, over IPC: Publish from the Studio,
@@ -70,7 +63,14 @@ export type TPublishOutcome =
   | { ok: true; review?: 'pending' }
   | {
       ok: false;
-      reason: TPublishFailure | 'no-build' | 'no-picture' | 'inspect-only';
+      reason:
+        | TPublishFailure
+        | 'no-build'
+        | 'no-picture'
+        | 'inspect-only'
+        | 'too-large';
+      /** When a block the admin chose ends (`blocked-scene`, `blocked-account`). */
+      blockedUntil?: string;
     };
 
 export type TUnpublishOutcome =
@@ -83,9 +83,20 @@ export type TUnpublishOutcome =
  * a real answer. `ok: false` is "could not ask" — signed out, offline, a file
  * whose signature does not verify — and the Studio then resets to the scene's
  * own settings rather than pretending it was never published.
+ *
+ * `listed` is a version the gallery has whose settings are not read here: one
+ * of FluidEQ's own scenes, published by an account allowed to publish those.
+ * Its file travels through the official store, not a member's, so Reset has
+ * nothing to go back to; but it IS published, and the Studio's line must
+ * say so. Leaving it out answered "never published" for every FluidEQ scene
+ * its maker opened (Ivan, 2026-11-25: Aurora "not in the gallery").
  */
 export type TPublishedSettingsOutcome =
-  | { ok: true; published?: { version: number; settings: ISceneSettings } }
+  | {
+      ok: true;
+      published?: { version: number; settings: ISceneSettings };
+      listed?: { version: number };
+    }
   | { ok: false };
 
 export interface IPlusPublishingIpcDeps {
@@ -95,6 +106,8 @@ export interface IPlusPublishingIpcDeps {
   activeFolder: () => string | undefined;
   /** Whether that project is a FluidEQ scene, opened only to look inside. */
   activeIsInspection: () => boolean;
+  /** What that project's scene publishes as (`fluidWallpapersStudio.ts`). */
+  activeKind?: () => Promise<TSceneKind>;
   /**
    * Whether that project may be published by who is asking: any with Plus,
    * and without it the one a maker keeps (`projectAccess.ts`). Asked in
@@ -107,56 +120,53 @@ export interface IPlusPublishingIpcDeps {
   onTermsAgreed?: (version: number) => void;
   /** A publication landed: who published, and the pack exactly as it went out. */
   onPublished?: (author: string, pack: IScenePack) => void;
+  /**
+   * A version went out from this folder: what the folder holds is it
+   * (`publishedRecords.ts`), for the project list's Published mark.
+   */
+  recordPublished?: (folder: string, sceneId: string, version: number) => void;
+  /** The member's scenes in the gallery, as the gallery just said. */
+  onMine?: (scenes: readonly IPublishedScene[]) => void;
+  /** This computer's copies fetched now (`studioPublish.ts`). */
+  refreshOwnCopy?: (sceneId: string, version: number) => Promise<boolean>;
+  logger?: { info(message: string): void; warn(message: string): void };
 }
 
 const CHANNELS = [
   'plus-gallery-mine',
   'plus-gallery-unpublish',
-  'studio-publish',
   'studio-published-settings',
+  ...STUDIO_PUBLISH_CHANNELS,
 ] as const;
-
-/**
- * This account's published scenes and its version floors, read together: a
- * publication's number is decided from both, and the dialog shows the number
- * the press will send, so the two can never be asked apart.
- */
-const mineOf = async (auth: IAuthorised): Promise<TMineOutcome> => {
-  const [listed, floors] = await Promise.all([
-    listPublished(auth),
-    listVersionFloors(auth),
-  ]);
-  if (!listed.ok) {
-    return listed;
-  }
-  if (!floors.ok) {
-    return floors;
-  }
-  return { ok: true, scenes: listed.scenes, floors: floors.floors };
-};
-
-/** The page's picture as bytes, whether it arrived as a view or a buffer. */
-const pictureBytes = (value: unknown): Uint8Array | undefined => {
-  let bytes: Uint8Array | undefined;
-  if (value instanceof Uint8Array) {
-    bytes = value;
-  } else if (value instanceof ArrayBuffer) {
-    bytes = new Uint8Array(value);
-  }
-  return bytes && bytes.length <= MAX_PICTURE_BYTES && isCardPicture(bytes)
-    ? bytes
-    : undefined;
-};
 
 export const registerPlusPublishingIpc = ({
   access,
   userDataDir,
   activeFolder,
   activeIsInspection,
+  activeKind,
   mayPublishActive,
   onTermsAgreed,
   onPublished,
+  recordPublished,
+  onMine,
+  refreshOwnCopy,
+  logger,
 }: IPlusPublishingIpcDeps) => {
+  // The Studio's Publish, with its timings (`studioPublish.ts`).
+  registerStudioPublish({
+    access,
+    userDataDir,
+    activeFolder,
+    activeIsInspection,
+    mayPublishActive,
+    ...(activeKind ? { activeKind } : {}),
+    ...(onTermsAgreed ? { onTermsAgreed } : {}),
+    ...(onPublished ? { onPublished } : {}),
+    ...(recordPublished ? { recordPublished } : {}),
+    ...(refreshOwnCopy ? { refreshOwnCopy } : {}),
+    ...(logger ? { logger } : {}),
+  });
   ipcMain.handle('plus-gallery-mine', async (): Promise<TMineOutcome> => {
     const me = access.accountId();
     const authorization = await authorizeGallery(access, me);
@@ -164,6 +174,9 @@ export const registerPlusPublishingIpc = ({
       return authorization;
     }
     const outcome = await mineOf(authorization.auth);
+    if (outcome.ok && access.accountId() === me) {
+      onMine?.(outcome.scenes);
+    }
     return access.accountId() === me
       ? outcome
       : { ok: false, reason: 'signed-out' };
@@ -203,7 +216,25 @@ export const registerPlusPublishingIpc = ({
         (entry) => !entry.official && entry.sceneId === build.pack.id,
       );
       if (!scene) {
-        return { ok: true };
+        // The official half of the list answers for FluidEQ's own scenes: a
+        // live one is published, though its settings are not read from here.
+        const official = mine.scenes
+          .filter(
+            (entry) =>
+              entry.official &&
+              !entry.blocked &&
+              entry.sceneId === build.pack.id,
+          )
+          .reduce<number | undefined>(
+            (highest, entry) =>
+              highest === undefined || entry.version > highest
+                ? entry.version
+                : highest,
+            undefined,
+          );
+        return official === undefined
+          ? { ok: true }
+          : { ok: true, listed: { version: official } };
       }
       const envelope = await fetchEnvelope(
         auth,
@@ -249,128 +280,6 @@ export const registerPlusPublishingIpc = ({
         auth,
         official ? `premium:${ref.packId}` : ref.packId,
       );
-    },
-  );
-
-  ipcMain.handle(
-    'studio-publish',
-    async (
-      _event,
-      termsVersion: unknown,
-      category: unknown,
-      rawPicture: unknown,
-      category2?: unknown,
-      rawNote?: unknown,
-    ): Promise<TPublishOutcome> => {
-      // The Studio is any signed-in account's, so a project it may not use
-      // is either nobody signed in or no project open.
-      if (!mayPublishActive()) {
-        return {
-          ok: false,
-          reason: access.accountId() ? 'no-build' : 'signed-out',
-        };
-      }
-      // Cleaned here as the server cleans it; one it would refuse is refused
-      // before a picture or a pack is sent.
-      const note = readVersionNote(rawNote);
-      if (note === undefined) {
-        return { ok: false, reason: 'refused' };
-      }
-      // Capture the author before any await: switching accounts during the
-      // project read must not publish this member's work under the next one.
-      const me = access.accountId();
-      const folder = activeFolder();
-      if (
-        !folder ||
-        typeof termsVersion !== 'number' ||
-        !Number.isInteger(termsVersion) ||
-        !isPlusCategory(category) ||
-        // Optional, and never the first again — as the server checks too.
-        (category2 !== undefined &&
-          (!isPlusCategory(category2) || category2 === category))
-      ) {
-        return { ok: false, reason: 'no-build' };
-      }
-      if (activeIsInspection()) {
-        return { ok: false, reason: 'inspect-only' };
-      }
-      const picture = pictureBytes(rawPicture);
-      if (!picture) {
-        return { ok: false, reason: 'no-picture' };
-      }
-      // Read the folder again rather than trusting the last watched build:
-      // the press may land between a save and the watcher's rebuild.
-      const build = await readProject(folder);
-      if (!build.ok) {
-        return { ok: false, reason: 'no-build' };
-      }
-      const sceneId = build.pack.id;
-      // The account the server will record the agreement for is the one this
-      // token belongs to, so the two are taken together.
-      const auth = await access.auth();
-      if (!auth || !me || access.accountId() !== me) {
-        return { ok: false, reason: 'signed-out' };
-      }
-      // The Studio is any signed-in account's, so a project it may not use
-      // is either nobody signed in or no project open.
-      if (!mayPublishActive()) {
-        return {
-          ok: false,
-          reason: access.accountId() ? 'no-build' : 'signed-out',
-        };
-      }
-      if (activeFolder() !== folder) {
-        return { ok: false, reason: 'no-build' };
-      }
-      // A scene's content may only change under a higher version, so every
-      // publication goes out above the one the gallery holds — written into
-      // the project first, then read back, so the pack that gets signed and
-      // the file on disk carry the same number. Sending a raised version
-      // without writing it would leave the maker's next build one behind and
-      // publishing it again would be refused by the server, which is the rule
-      // arriving as a wall. Above the floors too: a scene unpublished and
-      // published again goes out above what members may still hold.
-      const listed = await mineOf(auth);
-      if (!listed.ok) {
-        return { ok: false, reason: listed.reason };
-      }
-      const held = heldVersionOf(listed.scenes, sceneId, listed.floors);
-      if ((await raiseProjectVersion(folder, held)) === 'failed') {
-        return { ok: false, reason: 'no-build' };
-      }
-      const raised = await readProject(folder);
-      if (!raised.ok || raised.pack.id !== sceneId) {
-        return { ok: false, reason: 'no-build' };
-      }
-      // Deliberately NOT re-asking who is signed in here, though three awaits
-      // have passed. The token was taken for `me` and everything since uses
-      // it: the gallery read is that account's gallery and the publication
-      // goes out on that token, whoever signed in meanwhile. A publication
-      // that completes belongs to the author who started it, which is the
-      // rule the terms agreement below is written under.
-      if (activeFolder() !== folder) {
-        return { ok: false, reason: 'no-build' };
-      }
-      const published = await publishScene(auth, {
-        termsVersion,
-        category,
-        ...(category2 !== undefined ? { category2 } : {}),
-        pack: raised.pack,
-        picture: Buffer.from(picture).toString('base64'),
-        ...(note ? { note } : {}),
-      });
-      if (published.ok) {
-        // The server recorded the agreement with the publication, for this
-        // account; so is this.
-        writeAgreedTerms(userDataDir, me, termsVersion);
-        // The completion belongs to the original author; a new account must
-        // not adopt its agreement through the current-account callback.
-        if (access.accountId() === me) {
-          onTermsAgreed?.(termsVersion);
-          onPublished?.(me, raised.pack);
-        }
-      }
-      return published;
     },
   );
 

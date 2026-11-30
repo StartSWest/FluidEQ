@@ -1,20 +1,21 @@
 const wallpaper = {
   'wallpaper.action': '设为桌面背景',
+  'wallpaper.scene.onDesktop': '已在桌面上播放',
+  'wallpaper.scene.another': '设到另一台显示器',
   'wallpaper.title': '桌面背景',
   'wallpaper.description':
-    '让此可视化效果显示在桌面图标后方，随音乐而动，或独自平静地播放。',
+    '让此场景显示在桌面图标后方，随音乐而动，或独自平静地播放。',
   'wallpaper.manage.description': '每台显示器在桌面图标后方显示的内容。',
   'wallpaper.manage.empty': '所有显示器都在显示普通的 Windows 背景。',
   'wallpaper.monitors': '显示器',
-  'wallpaper.monitors.hint':
-    '选择在哪里播放。每台显示器都可以显示自己的可视化效果。',
+  'wallpaper.monitors.hint': '选择在哪里播放。每台显示器都可以显示自己的场景。',
   'wallpaper.monitors.all': '所有显示器',
   'wallpaper.monitor.name': '显示器 {number}',
   'wallpaper.monitor.primary': '主显示器',
   'wallpaper.monitor.size': '{width} × {height}',
   'wallpaper.monitor.ordinary': 'Windows 背景',
   'wallpaper.monitor.disconnected': '已断开的显示器',
-  'wallpaper.visualizer.unknown': '可视化效果',
+  'wallpaper.visualizer.unknown': '场景',
   'wallpaper.pauseOnBattery': '使用电池时暂停',
   'wallpaper.pauseOnBattery.hint': '电脑未接通电源时可节省电量。',
   'wallpaper.motion': '动态',
@@ -27,6 +28,12 @@ const wallpaper = {
     '显示图表上的场景并随之切换，无论是你手动选择还是自动切换。当图表显示样式时，此屏幕保留最后一个场景。',
   'wallpaper.follow.choice':
     '所选显示器会随图表上的场景切换，无论是你手动选择还是自动切换；图表显示样式时，它们保留最后一个场景。',
+  'wallpaper.daylight': '时刻',
+  'wallpaper.daylight.hint':
+    '用于不跟随图表的显示器：由你设定的时段、应用的亮度，或电脑的时钟。',
+  'wallpaper.daylight.following': '此显示器跟随图表，因此使用图表的时段。',
+  'wallpaper.interactive': '交互',
+  'wallpaper.interactive.hint': '在桌面空白处响应鼠标，就像在图表上一样。',
   'wallpaper.cancel': '取消',
   'wallpaper.done': '完成',
   'wallpaper.start': '设置背景',
@@ -34,6 +41,10 @@ const wallpaper = {
   'wallpaper.retry': '重试',
   'wallpaper.stop': '停止',
   'wallpaper.stopAll': '全部停止',
+  'wallpaper.pause': '暂停',
+  'wallpaper.resume': '继续',
+  'wallpaper.pauseAll': '全部暂停',
+  'wallpaper.resumeAll': '全部继续',
   'wallpaper.manage': '管理',
   'wallpaper.phase.playing': '正在播放',
   'wallpaper.phase.starting': '正在启动',
@@ -55,14 +66,14 @@ const wallpaper = {
   'wallpaper.error.unavailable': '无法连接桌面背景。请重试。',
   'wallpaper.error.notEntitled':
     '这个场景还不属于你。在图库中获取后即可设为桌面背景。',
-  'wallpaper.error.missingScene': '此可视化效果已不再安装。请重新添加后再试。',
+  'wallpaper.error.missingScene': '此场景已不再安装。请重新添加后再试。',
   'wallpaper.error.refused':
-    '此可视化效果在这台电脑的图形上出错。重新设置即可再试一次。',
+    '此场景在这台电脑的图形上出错。重新设置即可再试一次。',
   'wallpaper.error.missingDisplay':
     '该显示器已断开连接。重新连接后，它的背景会自动恢复。',
-  'wallpaper.error.host': 'Windows 无法将可视化效果放到桌面上。请重试。',
-  'wallpaper.error.renderer': '无法在桌面上绘制可视化效果。请重试。',
-  'wallpaper.error.audio': '桌面可视化效果已失去音乐信号。请重试。',
+  'wallpaper.error.host': 'Windows 无法将场景放到桌面上。请重试。',
+  'wallpaper.error.renderer': '无法在桌面上绘制场景。请重试。',
+  'wallpaper.error.audio': '桌面场景已失去音乐信号。请重试。',
 } as const;
 
 export default wallpaper;

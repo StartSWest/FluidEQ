@@ -104,12 +104,13 @@ it under the terms of the GNU General Public License version 3 or later.
   gap: 6px;
   grid-template-columns: minmax(0, 1fr) auto;
   padding: 4px 5px 4px 9px;
-  border: 1px solid $border-field;
+  border: 1px solid $edge-rest;
   // The buttons' corner, not a pill: a capsule among square-cornered controls
   // read as a different kind of thing (Ivan, 2026-09-25: "applied filter pills
-  // can have less rounded too").
+  // can have less rounded too"). No fill: the label chip's (`label-chip`)
+  // edge alone.
   border-radius: $radius-xs;
-  background: $surface-control;
+  background: none;
   font-size: $text-small;
 }
 
@@ -142,7 +143,7 @@ it under the terms of the GNU General Public License version 3 or later.
 .active-layer__name {
   @include truncate;
   min-width: 0;
-  color: rgba($white, 0.86);
+  color: color-mix(in srgb, $ink 86%, transparent);
 }
 
 // This layer is being kept measured right now.
@@ -178,12 +179,10 @@ it under the terms of the GNU General Public License version 3 or later.
   flex: 0 0 auto;
   place-items: center;
   padding: 0;
-  color: $text-muted;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
+  border-radius: $radius-xs;
   cursor: pointer;
   transition: $transition-control;
+  @include button-plain;
 
   svg {
     width: 8px;
@@ -194,16 +193,9 @@ it under the terms of the GNU General Public License version 3 or later.
     stroke-width: 1.6;
   }
 
-  &:hover:not(:disabled),
-  &:focus-visible:not(:disabled) {
-    color: $white;
-    background: rgba($red, 0.28);
-    outline: none;
-  }
-
-  &:disabled {
-    cursor: default;
-    opacity: $disabled-opacity;
+  // It takes the layer away: red under the pointer.
+  &:hover:not(:disabled) {
+    @include button-face-plain-hover($red);
   }
 }
 
@@ -324,42 +316,40 @@ button.active-layer__body {
 //
 // Painted from `--fill` for the same reason the panel's slider is: a range input
 // gives no way to style the two halves of its track apart.
+//
+// The app's one slider (`toggle-knob-slider`), drawn chip-sized: a 4px line
+// and an 8 by 12 knob, so the chip stays the height of every other one.
 .active-layer__strength {
+  @include toggle-knob-slider(var(--fill, 100%));
   width: 58px;
   height: 12px;
   flex: 0 0 auto;
-  margin: 0;
-  padding: 0;
-  appearance: none;
-  background: transparent;
-  cursor: pointer;
 
   &::-webkit-slider-runnable-track {
     height: 4px;
-    border-radius: $radius-pill;
-    background: linear-gradient(
-      to right,
-      color-mix(in srgb, $secondary-default 90%, transparent) var(--fill, 100%),
-      rgba($white, 0.16) var(--fill, 100%)
-    );
+    border-radius: 2px;
   }
 
   &::-webkit-slider-thumb {
-    width: 10px;
-    height: 10px;
-    border: 0;
-    // Half the thumb's overhang, so it rides centred on a 4px track rather than
-    // hanging off the bottom of it.
-    margin-top: -3px;
-    border-radius: 50%;
-    appearance: none;
-    background: $secondary-light;
-    box-shadow: 0 1px 4px rgba($black, 0.5);
-    cursor: pointer;
+    width: 8px;
+    height: 12px;
+    margin-top: -4px;
   }
+}
 
-  &:disabled {
-    cursor: default;
-    opacity: $disabled-opacity;
+// The way to a headphone correction, under the rows and parted from them by
+// the menus' own rule: it goes somewhere, where every row above acts on a
+// layer in place.
+.active-layers__add {
+  justify-content: flex-start;
+  gap: 8px;
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid $menu-rule;
+  border-radius: 0;
+
+  svg {
+    width: 14px;
+    height: 14px;
   }
 }

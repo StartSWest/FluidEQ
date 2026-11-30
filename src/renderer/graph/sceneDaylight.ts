@@ -24,8 +24,11 @@ import { THEME_SHADE_MAX, THEME_SHADE_MIN } from '../utils/themeShade';
 
 /**
  * The time of day the window's Brightness asks of a scene
- * (`common/sceneDaylight.ts`): Black is full night, the light end of Ocean
- * full day, and every step of the slider between is that share of the way.
+ * (`common/sceneDaylight.ts`): the same number as the Brightness, 0 full
+ * night to 100 full day (Ivan, 2026-11-17: "the same as the brightness").
+ * For a few hours it walked the dark stretch's own scale, full day at 76
+ * where the window turns white, and Brightness 50 read as 66% day beside it
+ * in the same menu, which looked like a fault.
  */
 export const daylightOfShade = (shade: number): number =>
   clampDaylight(
@@ -68,6 +71,9 @@ const subscribeClock = (listener: () => void) => {
     document.addEventListener('visibilitychange', askClockAgain);
   }
   clockListeners.add(listener);
+  // Read now as well: a control opened long after any scene last read the
+  // clock would otherwise show the hour it was read at.
+  readClock();
   return () => {
     clockListeners.delete(listener);
     if (clockListeners.size === 0) {
@@ -92,11 +98,20 @@ export const pageDaylight = (): number => {
     : setting.daylight;
 };
 
-/** The same, kept current for a component, to the whole number. */
+/**
+ * The clock's time of day, whole, as the graph's own clock follow reads it:
+ * asked again whenever the window is come back to or shown, and on every
+ * frame a scene following the clock draws. What a control showing the
+ * clock's value reads, never a timer of its own.
+ */
+export const useClockDaylight = (): number =>
+  useSyncExternalStore(subscribeClock, () => rungClock);
+
+/** `pageDaylight`, kept current for a component, to the whole number. */
 export const usePageDaylight = (): number => {
   const setting = useSceneDaylightSetting();
   const shade = useThemeShade();
-  const clock = useSyncExternalStore(subscribeClock, () => rungClock);
+  const clock = useClockDaylight();
   if (setting.source === 'clock') {
     return clock;
   }

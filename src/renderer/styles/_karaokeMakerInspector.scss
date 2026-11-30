@@ -22,6 +22,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'motion' as *;
 @use 'spacing' as *;
 @use 'theme' as *;
+@use 'libraryTokens' as *;
 @use 'karaokeTokens' as *;
 
 @keyframes karaoke-maker-capture-coach-cue {
@@ -42,40 +43,36 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 }
 
 @media (max-width: 900px) {
-  .karaoke-maker__capture-coach {
+  .karaoke-maker__capture-coach#{$on-the-window} {
     grid-template-columns: 46px minmax(0, 1fr);
     padding: 17px 14px 13px;
   }
 
-  .karaoke-maker__capture-coach-start,
-  .karaoke-maker__capture-coach-action {
+  .karaoke-maker__capture-coach-start#{$on-the-window},
+  .karaoke-maker__capture-coach-action#{$on-the-window} {
     grid-column: 1 / -1;
     justify-self: stretch;
   }
 
-  .karaoke-maker__capture-coach-start {
-    min-height: 44px;
-  }
-
-  .karaoke-maker__capture-coach-action {
+  .karaoke-maker__capture-coach-action#{$on-the-window} {
     justify-content: space-between;
   }
 
-  .karaoke-maker__capture-coach-controls {
+  .karaoke-maker__capture-coach-controls#{$on-the-window} {
     flex-wrap: wrap;
   }
 
-  .karaoke-maker__capture-coach-help {
+  .karaoke-maker__capture-coach-help#{$on-the-window} {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 560px) {
-  .karaoke-maker__capture-coach-copy > p {
+  .karaoke-maker__capture-coach-copy > p#{$on-the-window} {
     font-size: 11px;
   }
 
-  .karaoke-maker__capture-coach-controls > button {
+  .karaoke-maker__capture-coach-controls > button#{$on-the-window} {
     flex: 1 1 auto;
     justify-content: center;
 
@@ -84,11 +81,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     }
   }
 
-  .karaoke-maker__capture-coach-steps {
+  .karaoke-maker__capture-coach-steps#{$on-the-window} {
     display: none;
   }
 
-  .karaoke-maker__capture-coach-help > div > small {
+  .karaoke-maker__capture-coach-help > div > small#{$on-the-window} {
     white-space: normal;
   }
 }
@@ -165,7 +162,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   pointer-events: none;
 }
 
-.is-euphoric .karaoke-maker-preview__meta {
+// Colourful is always on now, so this is the rule every window meets; on a
+// white one the near-white words over the preview's light ground were gone
+// (2026-11-18), and they keep the plain inks above.
+:root.is-euphoric:not([data-window-ink='dark']) .karaoke-maker-preview__meta {
   span,
   strong {
     color: rgba($white, 0.88);
@@ -181,7 +181,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   gap: 15px;
   min-height: 44px;
   padding: 5px 13px;
-  border-top: 1px solid $border-field;
 }
 
 .karaoke-maker__command-dock {
@@ -189,11 +188,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   z-index: 12;
   display: grid;
   min-width: 0;
-  // The toolbar's pair at the foot, in the same pane colour and hairline, as
-  // the transport bar pairs the titlebar: the song's fields and checks are a
-  // bar, not more of the editing floor.
-  background: $surface-panel;
-  border-top: 1px solid $border-panel;
+  // The toolbar's pair at the foot, flat as it is: the page's tone under one
+  // hairline (Ivan, 2026-11-15, the Maker made flat like the Library).
+  background: transparent;
+  border-top: 1px solid $studio-hair;
 
   > .karaoke-transport {
     // Match the player's 12px workspace inset exactly, so switching into the
@@ -206,7 +204,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 .karaoke-maker__command-primary {
   display: block;
   min-width: 0;
-  border-bottom: 1px solid rgba(64, 129, 153, 0.13);
 
   > .karaoke-maker__status-row {
     min-height: 28px;
@@ -226,24 +223,21 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     font-size: $text-lead;
   }
 
+  // Wide enough for a whole name (Ivan, 2026-11-15: "more width to this name
+  // input"): at 110px "Jonathan Coulton" ended in "Coulto".
   input:not([type='range']) {
-    width: 110px;
+    width: clamp(160px, 22vw, 280px);
     min-height: 27px;
     padding: 0 8px;
-    color: $text-muted;
-    background: $surface-plot;
-    border: 1px solid color-mix(in srgb, $secondary-default 27%, transparent);
-    border-radius: $radius-xs;
-    outline: 0;
+    @include quiet-field;
 
     &:focus {
-      border-color: $secondary-default;
+      @include quiet-field-focus;
     }
   }
 
   input[type='range'] {
     width: 90px;
-    accent-color: $secondary-default;
   }
 }
 
@@ -288,8 +282,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     line-height: 1.05;
     text-overflow: ellipsis;
     white-space: nowrap;
-    text-shadow: 0 0 13px
-      color-mix(in srgb, $secondary-default 20%, transparent);
   }
 
   .karaoke-maker__word-inspector-identity output {
@@ -371,9 +363,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     grid-row: 1 / span 2;
     align-self: stretch;
     align-content: center;
-    padding: 7px 10px;
-    // The window's filled card, in the panel's floor.
-    @include card-surface;
+    // On the panel itself, no card inside it (Ivan, 2026-11-15: "and all
+    // these modals" - boxes in boxes); a hairline parts it from the timing.
+    padding: 2px 14px 2px 0;
+    border-right: 1px solid $studio-hair;
   }
 
   .karaoke-maker__word-timing-sliders {
@@ -395,7 +388,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
       // Play the word: the one suggested action here, in the filled face.
       &:nth-child(2) {
-        color: $surface-base;
+        color: $on-accent;
         background: $secondary-default var(--control-fill) border-box;
         border-color: transparent;
         box-shadow: inset 0 1px 0 rgba($white, 0.24);
@@ -442,7 +435,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // How long it stays: the Maker takes it down on this animation's end. It
   // changes nothing on screen — the notice looks as it always has for the
   // five seconds it was given by a timer before.
-  animation: karaoke-maker-notice-linger 5s linear;
+  // A notice with more to say sets the variable to the time it takes to
+  // read (`makerNoticeLingerSeconds`).
+  animation: karaoke-maker-notice-linger var(--karaoke-maker-notice-linger, 5s)
+    linear;
 
   &.is-error {
     color: #ffd8dc;
@@ -466,7 +462,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // take the notice down the moment it went up. Its linger is a hold that does
 // not move, and it has to stay long enough to read, so it keeps its length.
 :root[data-motion='reduced'] .karaoke-maker__notice {
-  animation-duration: 5s !important;
+  animation-duration: var(--karaoke-maker-notice-linger, 5s) !important;
 }
 
 // The idle-release prompt used to live here, pinned above the Maker's dock.
@@ -480,9 +476,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   z-index: 22;
   top: calc(var(--karaoke-maker-header-height) + 12px);
   right: 18px;
-  box-shadow:
-    0 18px 48px rgba($black, 0.42),
-    inset 0 1px rgba($white, 0.055);
+  box-shadow: none;
 }
 
 // The failure replaces the progress block inside the lyrics dialog. The base
@@ -504,12 +498,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   right: 18px;
   width: min(430px, calc(100% - 36px));
   padding: 13px 14px;
-  // A panel floating over the editor: the dialogs' material, not a slab of
-  // the block colour.
-  @include dialog.surface-look;
-  box-shadow:
-    0 18px 48px rgba($black, 0.42),
-    inset 0 1px rgba($white, 0.05);
+  // A panel floating over the editor, solid as the capture panel is.
+  @include solid-panel-face;
+  box-shadow: none;
 }
 
 // The advanced-tools popover, split into "voice and music" and "lyrics and

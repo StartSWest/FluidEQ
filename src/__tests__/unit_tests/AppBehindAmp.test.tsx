@@ -44,9 +44,14 @@ const EMPTY_ANSWERS: Omit<ILibraryAnswers, 'page'> = {
   ids: [],
   tracks: [],
   continuation: [],
+  surprise: null,
+  coverDeck: [],
+  totals: { count: 0, durationMs: 0 },
   duration: 0,
   headings: [],
   rest: -1,
+  artist: null,
+  artistLinks: [],
 };
 
 const emptyLibraryAnswer = (
@@ -210,6 +215,8 @@ beforeEach(() => {
           emptyLibraryAnswer(request),
         onLibraryScanProgress: () => () => {},
         onLibraryChanged: () => () => {},
+        onLibraryTracksMoved: () => () => {},
+        onLibraryTagJob: () => () => {},
       },
     }),
   });

@@ -46,7 +46,28 @@ export const createListenHelperSource = (
   spawnHelper: TSpawnListen = spawnListen,
 ): ISystemSoundSource => ({
   start: (handlers) => {
-    const child = spawnHelper(executable);
+    let child: TListenChild;
+    try {
+      child = spawnHelper(executable);
+    } catch (error) {
+      // Refused outright: the helper off, never the process that asked
+      // closing (main's `helperSpawn.ts`). Its end is said after this call
+      // returns, so the caller is never called back from inside it.
+      log.warn(
+        `Listening helper: could not start (${error instanceof Error ? error.message : String(error)}); the window listens instead.`,
+      );
+      let isQuiet = false;
+      queueMicrotask(() => {
+        if (!isQuiet) {
+          handlers.ended('failed');
+        }
+      });
+      return {
+        stop: () => {
+          isQuiet = true;
+        },
+      };
+    }
     let isStopped = false;
     let hasEnded = false;
     let complaint = '';

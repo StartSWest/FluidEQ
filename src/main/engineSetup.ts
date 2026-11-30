@@ -32,6 +32,7 @@ import { execFile } from 'child_process';
 import { existsSync } from 'fs';
 import path from 'path';
 import log from 'electron-log';
+import { startHelper } from './helperSpawn';
 import { IFluidEngineEndpoint } from '../common/audioEngine';
 import { devSandbox } from './devSandbox';
 import { windowsAudioRestarted } from './windowsAudioRestarts';
@@ -53,6 +54,11 @@ export type TEngineSetupCommand =
   // APO ran and the FluidEQ Engine never did, with both reported as on.
   | 'suspend-apo'
   | 'restore-apo'
+  // A microphone's own effects off, recorded first, and back from the
+  // record: every effect but the FluidEQ Engine's out of the lists Windows
+  // reads (`own_effects.h`).
+  | 'suspend-mic-effects'
+  | 'restore-mic-effects'
   | 'restart-audio'
   | 'settle';
 
@@ -250,9 +256,24 @@ const runHelper = (
     let stderrBytes = 0;
     let settled = false;
 
-    const child = execFile(exePath, [command, ...args], {
-      windowsHide: true,
-    });
+    const child = startHelper(
+      'FluidEQ Engine Setup',
+      () =>
+        execFile(exePath, [command, ...args], {
+          windowsHide: true,
+        }),
+      'this engine command reports a failure',
+    );
+    if (!child) {
+      // Refused outright rather than through `error`: the same answer.
+      resolve({
+        ok: false,
+        declined: false,
+        error: 'The setup helper could not be started.',
+        endpoints: [],
+      });
+      return;
+    }
 
     child.stdout?.on('data', (chunk: Buffer | string) => {
       if (stdoutOverflowed) {

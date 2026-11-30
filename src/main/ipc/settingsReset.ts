@@ -5,7 +5,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { ipcMain, type IpcMainInvokeEvent, type WebContents } from 'electron';
-import { writeGpuPreference } from '../graphicsPreference';
 import { writeMotionPreference } from '../motionPreference';
 import { writeStartWithWindows } from '../startWithWindows';
 
@@ -23,19 +22,12 @@ export interface ISettingsResetDeps {
   resetDesktopBackgrounds: () => void;
   /** The desk lights' switch, brightness and devices as new. */
   resetLighting: () => void;
+  /** The engine's shortcut choice, none; its power and sound stay as they are. */
+  resetEngineKey: () => Promise<void>;
   /** The compact player's Always on top, off. */
   unpinWindow: () => void;
   /** The graph's on/off switch, on: it is kept in the state file beside the EQ. */
   showGraph: () => void;
-  /** The song memory's switch, off: off until the listener opts in. */
-  stopSongMemory: () => void;
-  /**
-   * Smart EQ's mode, running switch, limit and presence lines as new, so a
-   * running mode stops at the reset rather than when the window reloads.
-   */
-  resetSmartEq: () => void;
-  /** Keep playing back on; the queue it plays is the listener's and stays. */
-  resetKeepPlaying: () => void;
   logger: ILogger;
 }
 
@@ -46,11 +38,10 @@ export interface ISettingsResetDeps {
  * window forgets its own half (`renderer/utils/settingsReset.ts`) once this
  * answers, and reloads, which reads every one of them again.
  *
- * What main keeps that is a setting: the animations, the graphics card,
- * whether Windows starts FluidEQ, the desktop backgrounds, the desk lights,
- * the compact player's Always on top, the graph's on/off switch (Ivan,
- * 2026-10-26, from the reset checklist: "do it"), and the song memory's
- * switch, which the core keeps now and the window kept before. What it keeps that is not,
+ * What main keeps that is a setting: the animations, whether Windows starts
+ * FluidEQ, the engine shortcut, the desktop backgrounds, the desk lights, the
+ * compact player's Always on top, and the graph's on/off switch (Ivan,
+ * 2026-10-26, from the reset checklist: "do it"). What it keeps that is not,
  * and so is left alone: the engine and the outputs, the EQ in every profile,
  * the song EQs, the band layouts, the account, the Library and the Studio —
  * and, by the same checklist, the window's size, place and mode, because a
@@ -59,18 +50,17 @@ export interface ISettingsResetDeps {
  *
  * Each part is its own step: one Windows refuses (the startup entry is
  * Windows' to write) is logged and does not keep the others from resetting.
- * The animations and the graphics card are launch switches, so like their
- * own rows they apply fully from the next start; the page reads the chosen
- * animations again as it reloads.
+ * The animations are a launch switch, so like their own row they apply
+ * fully from the next start; the page reads the chosen animations again as
+ * it reloads.
  */
 export const registerSettingsResetIpc = (deps: ISettingsResetDeps) => {
   const fromOwner = (event: IpcMainInvokeEvent) =>
     event.senderFrame === event.sender.mainFrame &&
     event.sender === deps.ownerContents();
 
-  const steps: [string, () => void][] = [
+  const steps: [string, () => void | Promise<void>][] = [
     ['animations', () => writeMotionPreference(deps.userDataDir, 'full')],
-    ['graphics card', () => writeGpuPreference(deps.userDataDir, 'auto')],
     [
       'start with Windows',
       () => {
@@ -81,24 +71,29 @@ export const registerSettingsResetIpc = (deps: ISettingsResetDeps) => {
     ],
     ['desktop backgrounds', deps.resetDesktopBackgrounds],
     ['desk lights', deps.resetLighting],
+    ['engine on/off key', deps.resetEngineKey],
     ['always on top', deps.unpinWindow],
     ['graph switch', deps.showGraph],
-    ['song memory', deps.stopSongMemory],
-    ['smart eq', deps.resetSmartEq],
-    ['keep playing', deps.resetKeepPlaying],
   ];
 
   ipcMain.handle(SETTINGS_RESET_CHANNEL, (event) => {
     if (!fromOwner(event)) {
       throw new Error('Only FluidEQ resets its settings.');
     }
-    steps.forEach(([name, step]) => {
-      try {
-        step();
-      } catch (error) {
-        deps.logger.error(`Settings reset: could not reset the ${name}`, error);
-      }
-    });
+    return Promise.all(
+      steps.map(async ([name, step]) => {
+        try {
+          // Some synchronous reset callbacks return their new state.
+          // Await accepts that too, and waits for asynchronous persistence.
+          await step();
+        } catch (error) {
+          deps.logger.error(
+            `Settings reset: could not reset the ${name}`,
+            error,
+          );
+        }
+      }),
+    ).then(() => undefined);
   });
 
   return {

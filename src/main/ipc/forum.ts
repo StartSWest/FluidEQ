@@ -19,7 +19,7 @@ import { createIssuesLive } from '../forum/issuesLive';
 import { createForumService } from '../forum/forumService';
 import { createForumSession } from '../forum/forumSession';
 import type { ISignInPages } from '../forum/githubOAuth';
-import signInPage from '../forum/signInPage';
+import { oauthPage } from '../account/oauthPage';
 import openExternalIfSafe from '../safeExternal';
 
 /**
@@ -167,21 +167,21 @@ export const registerForumIpc = ({
       logger?.warn(`Could not load the ${code} dictionary: ${error}`);
     });
     return {
-      success: signInPage(
+      success: oauthPage(
         code,
-        'success',
+        'done',
         translate(code, 'forum.signInPage.successTitle'),
         translate(code, 'forum.signInPage.successBody'),
       ),
-      failure: signInPage(
+      failure: oauthPage(
         code,
-        'failure',
+        'failed',
         translate(code, 'forum.signInPage.failureTitle'),
         translate(code, 'forum.signInPage.failureBody'),
       ),
-      cancelled: signInPage(
+      cancelled: oauthPage(
         code,
-        'failure',
+        'cancelled',
         translate(code, 'forum.signInPage.cancelledTitle'),
         translate(code, 'forum.signInPage.cancelledBody'),
       ),

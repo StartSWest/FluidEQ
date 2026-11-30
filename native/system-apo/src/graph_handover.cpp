@@ -116,6 +116,12 @@ bool Graph::start_crossing(Graph* previous) noexcept {
   if (!shared && source->rack_ != nullptr) {
     feq_chain_set_meters(source->rack_.get(), nullptr);
   }
+  if (!shared) {
+    // A graph already fading can still carry an older rack underneath it.
+    for (Graph* before = source; before != nullptr; before = before->source_) {
+      feq_chain_retire_leveling(before->rack_.get(), rack_.get());
+    }
+  }
   crossing_elapsed_ = 0;
   crossing_prime_ =
       latency_frames_ +
@@ -131,6 +137,11 @@ bool Graph::start_crossing(Graph* previous) noexcept {
                                       sample_rate_ / 20);
   }
   return true;
+}
+
+void Graph::remember_level_in(std::shared_ptr<AutoLevelMemory> memory) noexcept {
+  auto_level_ = std::move(memory);
+  if (output_guard_) output_guard_->remember_level_in(auto_level_.get());
 }
 
 void Graph::hand_level_over(bool sound_changed, uint32_t settling) noexcept {
@@ -203,8 +214,15 @@ void Graph::adopt_state(Graph* previous) noexcept {
       source_report_.engine_owner != previous->source_report_.engine_owner ||
       source_report_.source != previous->source_report_.source ||
       source_report_.epoch != previous->source_report_.epoch) return;
+  // A restoration that cannot be carried (a cleaner switched on or off, a
+  // Library noise profile) crosses over while the new one fills. One that
+  // can — the same cleaner on both sides, as on every other switch of a
+  // mic's tab — moves across whole in the transfer below, and nothing
+  // restarts: there is no second model to run beside the first.
   if (rack_ != previous->rack_ &&
       (source_report_.warm_handover || previous->source_report_.warm_handover) &&
+      !(rack_ != nullptr && previous->rack_ != nullptr &&
+        feq_chain_carries_restoration(rack_.get(), previous->rack_.get()) != 0) &&
       start_crossing(previous)) return;
   // A graph that moves the sound in time crosses over instead of taking the
   // state: see `graph.h`. So does one replacing a graph still crossing over,

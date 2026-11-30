@@ -7,8 +7,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /**
  * What the window is doing that only the window can do, and so keeps it
  * loaded behind the tray (`main/windowUnload.ts`): a web player or Karaoke
- * playing, the Library playing on the window's own element, and the Karaoke
- * Maker's models at work. The page says which of these it holds every time
+ * playing, the Library playing (it drives the native host from here), a
+ * game's sound waiting for its game, and the Karaoke Maker's models at work. The page says which of these it holds every time
  * the set changes; with none, and nothing main holds it for either, a window
  * hidden in the tray is let go and built again when it is opened.
  *
@@ -19,7 +19,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 export const WINDOW_HOLD_CHANNEL = 'window-holds';
 
-export const WINDOW_HOLDS = ['player', 'library-window', 'maker'] as const;
+export const WINDOW_HOLDS = ['player', 'library', 'games', 'maker'] as const;
 
 export type TWindowHold = (typeof WINDOW_HOLDS)[number];
 

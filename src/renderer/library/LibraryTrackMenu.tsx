@@ -24,8 +24,10 @@ import MenuIcon from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
 import { usePlaylists } from './PlaylistContext';
 import LibraryPlaylistPicker from './LibraryPlaylistPicker';
+import LibrarySoundMenu from './LibrarySoundMenu';
 import { canSendTrackToKaraoke, trackAsKaraokeFile } from './libraryToKaraoke';
 import { sendFilesToKaraoke } from './karaokeHandoff';
+import { countText } from './libraryFormat';
 
 interface ILibraryTrackMenuProps {
   anchor: HTMLElement | null;
@@ -49,11 +51,54 @@ interface ILibraryTrackMenuProps {
   /** The playlist being read, when one is open. Adds the one item that only
    * makes sense there, and never appears anywhere else. */
   openPlaylistId?: string;
+  /** Play what the menu is about from its first song, or from one drawn at
+   * random with the player's shuffle on: a folder's menu in the Folders
+   * tree, which has no header of its own with those buttons. */
+  onPlay?: () => void;
+  /** What the count is of, named before it: a folder's "Avril Lavigne (the
+   * best damn thing) · 13 songs". */
+  heading?: string;
+  /**
+   * How many songs the subject holds when `trackIds` stops short of it: a
+   * folder past what one menu acts on. The heading and the edit item say
+   * this, and filing — Up Next, Favourites, a playlist — is not offered,
+   * because it would file the first of them and say it filed the folder.
+   */
+  songCount?: number;
+  onShuffle?: () => void;
   /** Put this song after what is playing. Optional the way the view's other
    * outward callbacks are: a caller with no player attached has no queue to
    * append to, and the item is then not drawn at all. */
   onQueueTracks?: (trackIds: readonly string[]) => void;
-  onReveal: (trackId: string) => void;
+  /** Show this file in Explorer. Absent where the place it is opened from
+   * already has its own Show in Explorer (the record's header). */
+  onReveal?: (trackId: string) => void;
+  /**
+   * A whole record that lives in one folder (`recordFolder` in the detail
+   * header): Show in Explorer opens that folder. Absent where the songs are
+   * spread over several folders, which have no one place to show.
+   */
+  onRevealFolder?: () => void;
+  /**
+   * Edit the tags of what the menu is about: one song in the side panel,
+   * several (or a whole record) on the editor page. Absent where nothing can
+   * be edited — a video, a menu with no Library above it.
+   */
+  onEditTags?: (trackIds: readonly string[]) => void;
+  /** The item's words where "Edit tags…" is not the whole story: the record
+   * header's "Edit album tags…". */
+  editTagsLabel?: string;
+  /** A record's "Change cover…": its editor page, where the cover leads. */
+  onChangeCover?: () => void;
+  /** "Fix tags automatically…": the proposed changes, to tick and edit. */
+  onFixTags?: (trackIds: readonly string[]) => void;
+  /** The record header's "Fix this album…". */
+  fixTagsLabel?: string;
+  /**
+   * The album the menu is about, when it is a whole album's (the record
+   * header): its Sound page sets the album's sound rather than each song's.
+   */
+  album?: { key: string; title: string; artist: string };
   onClose: () => void;
 }
 
@@ -62,7 +107,7 @@ interface ILibraryTrackMenuProps {
  * submenu hanging off a portalled menu is a positioning problem with no good
  * answer at the edge of the window. A page swap has no edge cases and is one
  * press either way. */
-type TMenuPage = 'actions' | 'playlists';
+type TMenuPage = 'actions' | 'playlists' | 'sound';
 
 /**
  * What a song row offers besides being played.
@@ -77,8 +122,19 @@ const LibraryTrackMenu = ({
   trackIds,
   track,
   openPlaylistId,
+  onPlay,
+  heading,
+  songCount,
+  onShuffle,
   onQueueTracks,
   onReveal,
+  onRevealFolder,
+  onEditTags,
+  editTagsLabel,
+  onChangeCover,
+  onFixTags,
+  fixTagsLabel,
+  album,
   onClose,
 }: ILibraryTrackMenuProps) => {
   const { t } = useTranslation();
@@ -107,6 +163,8 @@ const LibraryTrackMenu = ({
   }
 
   const isOne = trackIds.length === 1;
+  const count = Math.max(songCount ?? 0, trackIds.length);
+  const isPart = count > trackIds.length;
   // ALL of them, so the label says what the press will do. A record where
   // four of twelve are starred is not "in Favourites", and offering to remove
   // it would take away the eight that are not there while leaving the four
@@ -153,7 +211,9 @@ const LibraryTrackMenu = ({
           things to a library. */}
       {!isOne && (
         <p className="library-list__menu-subject">
-          {t('library.trackCount', { count: trackIds.length })}
+          {heading
+            ? `${heading} · ${countText(t, 'library.trackCount', count)}`
+            : countText(t, 'library.trackCount', count)}
         </p>
       )}
       {/* FIRST, and above the two that file the song away.
@@ -163,7 +223,31 @@ const LibraryTrackMenu = ({
           header queues a whole album, folder or playlist and Cover Flow
           queues a cover, so a single song was the case with no control at
           all. */}
-      {onQueueTracks && (
+      {onPlay && (
+        <button
+          type="button"
+          onClick={() => {
+            onPlay();
+            onClose();
+          }}
+        >
+          <MenuIcon name="play" className="library-list__menu-icon" />
+          <span>{t('library.play')}</span>
+        </button>
+      )}
+      {onShuffle && (
+        <button
+          type="button"
+          onClick={() => {
+            onShuffle();
+            onClose();
+          }}
+        >
+          <MenuIcon name="shuffle" className="library-list__menu-icon" />
+          <span>{t('library.shuffle')}</span>
+        </button>
+      )}
+      {onQueueTracks && !isPart && (
         <button
           type="button"
           onClick={() => {
@@ -180,59 +264,141 @@ const LibraryTrackMenu = ({
           them out of what a screen reader walks — the grouping is a reading
           aid for the eye, and a menu that announces two extra separators is
           slower to hear, not clearer. */}
-      {onQueueTracks && <div className="library-list__menu-rule" role="none" />}
-      <button
-        type="button"
-        onClick={() => {
-          // `addTracks` skips what is already there, so a part-starred record
-          // adds its remainder rather than double-filing anything.
-          if (areAllFavorited) {
-            removeTracks(FAVORITES_PLAYLIST_ID, trackIds);
-          } else {
-            addTracks(FAVORITES_PLAYLIST_ID, trackIds);
-          }
-          onClose();
-        }}
-      >
-        <MenuIcon
-          name="star"
-          className={`library-list__menu-icon${
-            areAllFavorited ? ' library-list__menu-icon--on' : ''
-          }`}
-        />
-        <span>
-          {t(
-            areAllFavorited
-              ? 'library.playlist.removeFromFavorites'
-              : 'library.playlist.addToFavorites',
-          )}
-        </span>
-      </button>
-      <button
-        type="button"
-        aria-haspopup="menu"
-        onClick={() => setPage('playlists')}
-      >
-        <MenuIcon name="playlistAdd" className="library-list__menu-icon" />
-        <span>{t('library.playlist.addTo')}</span>
-        <span className="library-list__menu-more" aria-hidden="true">
-          ›
-        </span>
-      </button>
-      {/* Only inside a playlist. On the album shelf there is no "this
+      {/* Part of a folder files nothing, so the next group's own rule is
+          the only one wanted between playing and editing. */}
+      {!isPart && (onQueueTracks || onPlay || onShuffle) && (
+        <div className="library-list__menu-rule" role="none" />
+      )}
+      {!isPart && (
+        <>
+          <button
+            type="button"
+            onClick={() => {
+              // `addTracks` skips what is already there, so a part-starred record
+              // adds its remainder rather than double-filing anything.
+              if (areAllFavorited) {
+                removeTracks(FAVORITES_PLAYLIST_ID, trackIds);
+              } else {
+                addTracks(FAVORITES_PLAYLIST_ID, trackIds);
+              }
+              onClose();
+            }}
+          >
+            <MenuIcon
+              name="star"
+              className={`library-list__menu-icon${
+                areAllFavorited ? ' library-list__menu-icon--on' : ''
+              }`}
+            />
+            <span>
+              {t(
+                areAllFavorited
+                  ? 'library.playlist.removeFromFavorites'
+                  : 'library.playlist.addToFavorites',
+              )}
+            </span>
+          </button>
+          <button
+            type="button"
+            aria-haspopup="menu"
+            onClick={() => setPage('playlists')}
+          >
+            <MenuIcon name="playlistAdd" className="library-list__menu-icon" />
+            <span>{t('library.playlist.addTo')}</span>
+            <span className="library-list__menu-more" aria-hidden="true">
+              ›
+            </span>
+          </button>
+          {/* Only inside a playlist. On the album shelf there is no "this
           playlist" for it to mean, and an item whose subject has to be
           guessed at is worse than one that is not there. */}
-      {openPlaylistId !== undefined && (
-        <button
-          type="button"
-          onClick={() => {
-            removeTracks(openPlaylistId, trackIds);
-            onClose();
-          }}
-        >
-          <MenuIcon name="clear" className="library-list__menu-icon" />
-          <span>{t('library.playlist.removeFrom')}</span>
-        </button>
+          {openPlaylistId !== undefined && (
+            <button
+              type="button"
+              onClick={() => {
+                removeTracks(openPlaylistId, trackIds);
+                onClose();
+              }}
+            >
+              <MenuIcon name="clear" className="library-list__menu-icon" />
+              <span>{t('library.playlist.removeFrom')}</span>
+            </button>
+          )}
+        </>
+      )}
+      {/* What it plays with (Auto EQ): a sound of its own for a song or a
+          selection, or the album's sound for a whole album — the same
+          choices for each (`LibrarySoundMenu`). Not for part of a folder,
+          which would give a sound to its first songs and say the folder. */}
+      {!isPart && (
+        <>
+          <div className="library-list__menu-rule" role="none" />
+          <button
+            type="button"
+            aria-haspopup="menu"
+            onClick={() => setPage('sound')}
+          >
+            <MenuIcon name="eqBars" className="library-list__menu-icon" />
+            <span>
+              {t(album ? 'library.sound.albumTitle' : 'library.sound.title')}
+            </span>
+            <span className="library-list__menu-more" aria-hidden="true">
+              ›
+            </span>
+          </button>
+        </>
+      )}
+      {/* The song's own words: its tags, edited in the side panel for one,
+          on the editor page for a set. Ctrl+I opens the same from a row. */}
+      {onEditTags && (
+        <>
+          <div className="library-list__menu-rule" role="none" />
+          <button
+            type="button"
+            onClick={() => {
+              onEditTags(trackIds);
+              onClose();
+            }}
+          >
+            <MenuIcon name="pencil" className="library-list__menu-icon" />
+            <span>
+              {editTagsLabel ??
+                (isOne
+                  ? t('library.tags.menu.edit')
+                  : t('library.tags.menu.editMany', { count }))}
+            </span>
+            <span className="library-list__menu-key" aria-hidden="true">
+              {t('library.tags.menu.shortcut')}
+            </span>
+          </button>
+          {onFixTags && (
+            <button
+              type="button"
+              onClick={() => {
+                onFixTags(trackIds);
+                onClose();
+              }}
+            >
+              <MenuIcon name="checkAll" className="library-list__menu-icon" />
+              <span>{fixTagsLabel ?? t('library.tags.menu.fix')}</span>
+              <span className="library-list__menu-key" aria-hidden="true">
+                {t('library.tags.menu.fixShortcut')}
+              </span>
+            </button>
+          )}
+          {onChangeCover && (
+            <button
+              type="button"
+              onClick={() => {
+                onChangeCover();
+                onClose();
+              }}
+            >
+              <MenuIcon name="image" className="library-list__menu-icon" />
+              <span>{t('library.tags.menu.cover')}</span>
+            </button>
+          )}
+        </>
       )}
       {/* Filing done; what follows leaves the library — and neither of them
           means anything for a set, so for a set there is nothing below the
@@ -267,11 +433,23 @@ const LibraryTrackMenu = ({
       {/* One file has a place on disk. A selection spanning four folders does
           not, and picking one of them to open would be answering a question
           nobody asked. */}
-      {isOne && (
+      {isOne && onReveal && (
         <button type="button" onClick={() => onReveal(single)}>
           <MenuIcon name="external" className="library-list__menu-icon" />
           <span>{t('library.reveal')}</span>
         </button>
+      )}
+      {/* A record of many songs in one folder: that folder, the way a song
+          shows its file (Ivan, 2026-11-14: "for album add also show in
+          explorer same as we have for each song"). */}
+      {!isOne && onRevealFolder && (
+        <>
+          <div className="library-list__menu-rule" role="none" />
+          <button type="button" onClick={onRevealFolder}>
+            <MenuIcon name="external" className="library-list__menu-icon" />
+            <span>{t('library.reveal')}</span>
+          </button>
+        </>
       )}
     </>
   );
@@ -287,6 +465,17 @@ const LibraryTrackMenu = ({
       {page === 'playlists' && (
         <LibraryPlaylistPicker
           trackIds={trackIds}
+          onBack={() => setPage('actions')}
+          onClose={onClose}
+        />
+      )}
+      {page === 'sound' && (
+        <LibrarySoundMenu
+          subject={
+            album
+              ? { kind: 'album', album, trackIds }
+              : { kind: 'songs', trackIds }
+          }
           onBack={() => setPage('actions')}
           onClose={onClose}
         />

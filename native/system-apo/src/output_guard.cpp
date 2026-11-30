@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include "auto_level_memory.h"
 
 namespace fluideq_engine {
 namespace {
@@ -21,7 +22,9 @@ namespace {
  * Keep these two values, and keep the start at the curve's level. On
  * 2026-10-26 a start at 0 dB and a doubled climb (0.3 dB/s) were tried and
  * taken back the same day: Ivan heard the level jump up at every new song
- * ("keep as it was").
+ * ("keep as it was"). The one start that is not the curve's level is an
+ * output going on where its music last settled (`auto_level_memory.h`),
+ * which is no jump at all: it is the level the music was already heard at.
  */
 constexpr double kRecoverAfterSeconds = 5.0;
 constexpr double kRecoverDbPerSecond = 0.15;
@@ -32,6 +35,31 @@ constexpr double kRecoverDbPerSecond = 0.15;
  * move together.
  */
 constexpr double kEditGlideSeconds = 0.02;
+
+/** Under this a window carries no music: the level is neither judged on it
+ * nor remembered from it. */
+constexpr double kSoundFloorDb = -65.0;
+
+/**
+ * How far under what the level allows a window may be and still say the
+ * music leaves room. Further down it is a fade's tail, a pause's faint noise,
+ * another program idling, a quiet intro: nothing about how loud the music
+ * is, and it is read as nothing, as silence is. Counted as room, any of them
+ * lifted the level to 0 dB at the 0.15 dB/s climb — -7.3 dB to 0 on Ivan's
+ * headset after a few minutes of sound at -60 dBFS — and the next song came
+ * in 4.7 dB loud for its first second and took 20 s to come back (2026-11-08,
+ * "the music suddenly higher and then it normalized"). The climb and its
+ * 5 s are unchanged; only what counts as room is.
+ *
+ * Why 40: all 166 reference clips as one playlist through his curve, against
+ * the guard before: 158 within half a decibel, the rest 0.5-3.2 dB quieter
+ * (jazz, techno and dubstep clips whose breakdowns or intros sit that far
+ * down, and no longer lift the level just before the music comes back), and
+ * a song 20 dB quieter than the one before still climbs all the way to 0 dB.
+ * 20 and 30 held that quiet song where it was and moved 60 and 17 clips by
+ * over a decibel; 60 let the faint sound lift the level again.
+ */
+constexpr double kRoomRangeDb = 40.0;
 
 constexpr double kPi = 3.14159265358979323846;
 }  // namespace
@@ -72,9 +100,12 @@ void OutputGuard::process(float* const* planar, uint32_t frames, bool enabled) n
     holding_ = false;
     glide_left_ = 0;
   } else if (armed_) {
-    // The limiter meets this as a drop and back-fills it across its
-    // look-ahead, so the first sample out is already at the curve's level.
-    target_db_ = curve_level_db_;
+    // Where this output's music last settled, or the curve's own level when
+    // nothing is remembered (`auto_level_memory.h`). The limiter meets this
+    // as a drop and back-fills it across its look-ahead, so the first sample
+    // out is already at it.
+    target_db_ = memory_ != nullptr ? memory_->start_for(curve_level_db_)
+                                    : curve_level_db_;
     glide_left_ = 0;
     armed_ = false;
   }
@@ -105,24 +136,25 @@ void OutputGuard::process(float* const* planar, uint32_t frames, bool enabled) n
       overload_age_ = std::min(10u, overload_age_ + 1);
       if (settling_frames_ > 0) {
         settling_frames_ -= std::min(settling_frames_, window_frames_);
-      } else if (enabled && reassess_frames_ > 0 && peak_db > -65.0) {
+      } else if (enabled && reassess_frames_ > 0 && peak_db > kSoundFloorDb) {
         reassess_peak_ = std::max(reassess_peak_, window_peak_);
         edit_goal_db_ = std::min(0.0, -1.0 - 20.0 * std::log10(reassess_peak_));
         target_db_ = std::min(edit_goal_db_, target_db_ + static_cast<double>(window_frames_) / rate_);
         edit_recovery_ = target_db_ < edit_goal_db_;
         quiet_seconds_ = 0;
         reassess_frames_ -= std::min(reassess_frames_, window_frames_);
-      } else if (enabled && edit_recovery_ && peak_db > -65.0) {
+      } else if (enabled && edit_recovery_ && peak_db > kSoundFloorDb) {
         edit_goal_db_ = std::min(edit_goal_db_, required);
         target_db_ = std::min(edit_goal_db_, target_db_ + static_cast<double>(window_frames_) / rate_);
         edit_recovery_ = target_db_ < edit_goal_db_;
         quiet_seconds_ = 0;
-      } else if (enabled && peak_db > -65.0) {
+      } else if (enabled && peak_db > kSoundFloorDb) {
         if (required < target_db_) {
           if (overload_age_ < 10) target_db_ = required;
           overload_age_ = 0;
           quiet_seconds_ = 0;
-        } else if (-1.0 - peak_db > target_db_ + 1.0) {
+        } else if (-1.0 - peak_db > target_db_ + 1.0 &&
+                   -1.0 - peak_db <= target_db_ + kRoomRangeDb) {
           const double seconds = static_cast<double>(window_frames_) / rate_;
           quiet_seconds_ += seconds;
           if (quiet_seconds_ > kRecoverAfterSeconds) {
@@ -137,6 +169,15 @@ void OutputGuard::process(float* const* planar, uint32_t frames, bool enabled) n
       measured_frames_ = 0;
       window_peak_ = 0;
     }
+  }
+  // The level for the next lock on this output to start from: only from a
+  // block with music in it, so a silent stream locked on the same output
+  // cannot overwrite what the playing one settled at, and only while the
+  // level is this guard's own rather than an edit's estimate waiting for its
+  // prediction. A glide needs no exception: its destination is the level.
+  if (memory_ != nullptr && enabled && !holding_ &&
+      20.0 * std::log10(std::max(1e-12, last_input_peak_)) > kSoundFloorDb) {
+    memory_->remember(target_db_, curve_level_db_);
   }
 }
 

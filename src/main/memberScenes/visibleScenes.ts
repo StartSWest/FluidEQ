@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { memberLookId, parseMemberLookId } from '../../common/memberScenes';
 import type { IScenePack } from '../../common/scenePacks';
 import type { IMemberSceneStore, IMemberSceneSummary } from './store';
+import { logSceneFailure } from '../sceneFailures';
 
 /**
  * Which member scenes this account may see, and which of them it may load.
@@ -34,6 +35,14 @@ export interface ISceneViewer {
 /**
  * This account's scenes and the ones other members sent it. Scenes another
  * account on this computer made are theirs, and not listed here.
+ *
+ * `own` is answered here for the one asking: made by this account, wherever
+ * the copy came from. The store's own word is narrower - built on this
+ * computer - and that is what a maker's scene installed from the gallery on
+ * their second computer is not: read as theirs, it ran there as a
+ * stranger's, through the rules for a scene nobody here has watched, while
+ * the same scene played as the maker's in their Studio and their gallery
+ * page (2026-11-11).
  */
 export const visibleScenes = (
   store: IMemberSceneStore,
@@ -41,7 +50,10 @@ export const visibleScenes = (
 ): IMemberSceneSummary[] => {
   const me = viewer.accountId();
   return me
-    ? store.list().filter((scene) => !scene.own || scene.authorId === me)
+    ? store
+        .list()
+        .filter((scene) => !scene.own || scene.authorId === me)
+        .map((scene) => ({ ...scene, own: scene.authorId === me }))
     : [];
 };
 
@@ -79,12 +91,28 @@ export const loadVisibleScene = (
 ): IVisibleScene | undefined => {
   const ref =
     typeof lookId === 'string' ? parseMemberLookId(lookId) : undefined;
-  if (!ref || !viewer.owns(memberLookId(ref.authorId, ref.packId))) {
+  if (!ref) {
     return undefined;
+  }
+  const id = memberLookId(ref.authorId, ref.packId);
+  // Why a look asked for is not handed out, in the log's one line for it
+  // (`sceneFailures.ts`); a copy that would not read says so in the store.
+  const refused = (reason: 'not-owned' | 'blocked' | 'not-listed') => {
+    logSceneFailure({ lookId: id, surface: 'looks', reason });
+    return undefined;
+  };
+  if (!viewer.owns(id)) {
+    return refused('not-owned');
+  }
+  if (store.isBlocked(ref.authorId, ref.packId)) {
+    return refused('blocked');
   }
   const seen = visibleScenes(store, viewer).find(
     (scene) => scene.authorId === ref.authorId && scene.packId === ref.packId,
   );
-  const pack = seen ? store.load(ref.authorId, ref.packId) : undefined;
-  return seen && pack ? { pack, own: seen.own } : undefined;
+  if (!seen) {
+    return refused('not-listed');
+  }
+  const pack = store.load(ref.authorId, ref.packId);
+  return pack ? { pack, own: seen.own } : undefined;
 };

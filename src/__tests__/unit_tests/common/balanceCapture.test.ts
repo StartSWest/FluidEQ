@@ -20,7 +20,7 @@ import {
   describeBalanceProgress,
   describeBalanceResult,
   formatBalanceFrequency,
-} from 'common/autoBalanceNarration';
+} from 'renderer/utils/autoBalanceNarration';
 
 import {
   FIXED_BAND_FREQUENCIES,
@@ -35,7 +35,7 @@ import {
   MIN_LISTEN_MS,
   buildBalancedGains,
   filterShapeAt,
-} from 'common/autoBalance';
+} from 'renderer/utils/autoBalance';
 import {
   IBalanceFrame,
   IBalanceListenBounds,
@@ -52,7 +52,7 @@ import {
   readAbsoluteLevels,
   resetBalanceRegion,
   shouldFinishBalanceCapture,
-} from 'common/autoBalanceCapture';
+} from 'renderer/utils/autoBalanceCapture';
 import { Translate, translate } from 'common/i18n';
 
 /* --- harness ----------------------------------------------------------- */

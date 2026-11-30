@@ -34,6 +34,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fluideq/deesser.h"
 #include "fluideq/denoise.h"
 #include "fluideq/footsteps.h"
+#include "fluideq/compander.h"
+/* For the gate's report and the long window's size, `feq_wire_voice_report`. */
+#include "fluideq/meters.h"
+#include "fluideq/voice.h"
 /* For FEQ_BASS_FORGE_BANDS, which sizes the two runs in the analysis frame. */
 #include "fluideq/bass_forge.h"
 
@@ -65,7 +69,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * refuse that host and silence the Library to protect a frame that was never
  * at risk.
  */
-#define FEQ_WIRE_PROTOCOL_VERSION 8
+#define FEQ_WIRE_PROTOCOL_VERSION 11
 
 /**
  * `FEQ_CMD_LOAD_DECK` with the deck left to the host.
@@ -230,7 +234,22 @@ enum FeqWireCommand {
    * doing nothing. A zero-length payload unloads.
    */
   FEQ_CMD_LOAD_VOICE_MODEL = 22,
-  FEQ_CMD_SET_RAW_SHARING = 23
+  FEQ_CMD_SET_RAW_SHARING = 23,
+  /**
+   * A deck's own file's gain: `parameter_index` the deck, `value` linear 0 to
+   * 1, gliding over 20 ms. No payload, on purpose: it is what the app probes
+   * for layers with, and a host built before them answers UNSUPPORTED and
+   * reads nothing more (`setDeckGain` in main's `wire.ts`).
+   */
+  FEQ_CMD_SET_DECK_GAIN = 24,
+  /**
+   * A second file on a deck, sample-locked to it (`feq_player_load_layer`):
+   * `parameter_index` the deck, `parameter_id` the byte length of the UTF-8
+   * path that follows. Zero bytes takes the layer off.
+   */
+  FEQ_CMD_LOAD_LAYER = 25,
+  /** The layer's gain, as SET_DECK_GAIN's. No payload. */
+  FEQ_CMD_SET_LAYER_GAIN = 26
 };
 
 /** Bands, then floor, fundamental and partial count, then the partials. */
@@ -603,6 +622,40 @@ typedef struct FeqWireAnalysisFrame {
    * reading this file. Written 0.
    */
   float footsteps_reserved_tail;
+  /*
+   * The Game filter's other two parts, appended after the complete previous
+   * header: the environment's furthest gain with its sign, how much of the
+   * sound was environment, how sure a voice was speaking, the voice's lift
+   * and everything else's step back (`FeqFootstepsReport`). Five words, 20
+   * bytes, onto 816: 836, rounded by `game_reserved_tail`.
+   */
+  float game_environment_db;
+  float game_ambience;
+  float game_voice;
+  float game_voice_db;
+  float game_duck_db;
+  /** Padding, written 0, as `footsteps_reserved_tail` is. */
+  float game_reserved_tail;
+  /** DYN1: measured current gains, not the configured transfer curves. */
+  uint32_t dynamics_tag;
+  uint32_t dynamics_active;
+  float dynamics_level_db[FEQ_COMPANDER_BANDS];
+  float dynamics_gain_db[FEQ_COMPANDER_BANDS];
+  /**
+   * VOI1 (engine 1.32): a mic's gate as it heard and acted - its detector's
+   * level, which is the voice after the cleaner, and its gain - and how many
+   * of the arrival tap's long-window bins follow the EQ tap's in the payload
+   * (`FEQ_METER_STAGE_VOICE_IN`). Inactive and zero bins on an output's rack.
+   */
+  uint32_t voice_tag;
+  uint32_t voice_active;
+  float voice_gate_level_db;
+  float voice_gate_gain_db;
+  uint32_t voice_detail_window;
+  uint32_t voice_detail_bins;
+  /** Voice level's gain and the level it heard (engine 1.33). */
+  float voice_level_gain_db;
+  float voice_level_heard_db;
 } FeqWireAnalysisFrame;
 
 #ifdef __cplusplus
@@ -644,6 +697,36 @@ inline void feq_wire_footsteps_report(FeqWireAnalysisFrame& frame,
     frame.footsteps_lift_db[band] = report.lift_db[band];
   }
   frame.footsteps_calm_db = report.calm_db;
+  frame.game_environment_db = report.environment_db;
+  frame.game_ambience = report.ambience;
+  frame.game_voice = report.voice;
+  frame.game_voice_db = report.voice_db;
+  frame.game_duck_db = report.duck_db;
+}
+inline void feq_wire_dynamics_report(FeqWireAnalysisFrame& frame,
+                                     const FeqCompanderReport& report) {
+  frame.dynamics_tag = 0x314e5944u;  // DYN1
+  frame.dynamics_active = report.active;
+  for (int band = 0; band < FEQ_COMPANDER_BANDS; ++band) {
+    frame.dynamics_level_db[band] = report.level_db[band];
+    frame.dynamics_gain_db[band] = report.gain_db[band];
+  }
+}
+/**
+ * A mic's gate and how many arrival-tap detail bins follow; both writers
+ * call this, the Library host with no voice and no bins.
+ */
+inline void feq_wire_voice_report(FeqWireAnalysisFrame& frame,
+                                  const FeqVoiceReport& report,
+                                  uint32_t detail_bins) {
+  frame.voice_tag = 0x31494f56u;  // VOI1
+  frame.voice_active = report.active;
+  frame.voice_gate_level_db = report.gate_level_db;
+  frame.voice_gate_gain_db = report.gate_gain_db;
+  frame.voice_detail_window = detail_bins != 0 ? FEQ_METER_DETAIL_WINDOW : 0u;
+  frame.voice_detail_bins = detail_bins;
+  frame.voice_level_gain_db = report.level_gain_db;
+  frame.voice_level_heard_db = report.level_heard_db;
 }
 inline void feq_wire_room_report(FeqWireAnalysisFrame& frame,
                                  const FeqRoomReport& room) {
@@ -669,14 +752,24 @@ static_assert(sizeof(FeqWireStatsFrame) == 24, "stats frame size");
  * floats for Forge and three for Punch — 76 bytes, which lands on 396 and is
  * rounded to 400 by the explicit `bass_reserved_tail`. Denoise's forty live
  * hiss-gain bands append 160 bytes, for a 560-byte header, the De-esser's
- * fifty-six words 224 more, for 784, and Footsteps' seven and its pad 32
- * more, for 816.
+ * fifty-six words 224 more, for 784, Footsteps' seven and its pad 32 more,
+ * for 816, and the Game filter's five and their pad 24 more, for 840.
+ * Dynamics' tagged 32 took it to 872, a mic's gate and long window 24 more,
+ * to 896, and Voice level's gain and level 8 more, to 904.
  */
-static_assert(sizeof(FeqWireAnalysisFrame) == 816, "analysis frame size");
+static_assert(sizeof(FeqWireAnalysisFrame) == 904, "analysis frame size");
+static_assert(offsetof(FeqWireAnalysisFrame, voice_level_gain_db) == 896,
+              "Voice level offset");
+static_assert(offsetof(FeqWireAnalysisFrame, voice_tag) == 872,
+              "Voice offset");
 static_assert(offsetof(FeqWireAnalysisFrame, deesser_reduction_db) == 560,
               "De-esser offset");
 static_assert(offsetof(FeqWireAnalysisFrame, footsteps_level_db) == 784,
               "Footsteps offset");
+static_assert(offsetof(FeqWireAnalysisFrame, dynamics_tag) == 840,
+              "Dynamics offset");
+static_assert(offsetof(FeqWireAnalysisFrame, game_environment_db) == 816,
+              "Game offset");
 #endif
 
 #endif /* FLUIDEQ_HOST_WIRE_H */

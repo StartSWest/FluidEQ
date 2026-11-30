@@ -12,6 +12,133 @@ it under the terms of the GNU General Public License version 3 or later.
 @use 'spacing' as *;
 @use 'theme' as *;
 
+// The gain and level scales drawn inside the plot's edges (`Chart.tsx`): each
+// figure stands on its line, 3px clear of it, instead of being struck through
+// by it (Ivan, 2026-11-16: "put the db numbers above the lines not on top").
+// The axis centres a label on its tick with `dy: 0.32em`; this lifts it by
+// that and the gap.
+//
+// Over the drawing now, so a step softer than white and keyed in dark, the
+// stroke painted under the fill, so a figure reads over a bright analyser
+// fill, a scene or a light theme's paper alike ("a bit less white ... black
+// text borders so they can be seen on light or dark themes"). The key is the
+// one the karaoke words wear over a scene.
+// In the window's own face. d3 writes `font-family="sans-serif"` on every
+// axis it draws, and the figures were set in the browser's generic sans —
+// Arial on Windows, DejaVu on Linux — beside controls in Segoe UI, Ubuntu or
+// San Francisco: the one place in the window drawn in another face. A rule
+// on the axis's own group outranks the attribute.
+.chart-axis--inside,
+.chart-axis--inside-bottom {
+  font-family: $font-ui;
+}
+
+.chart-axis--inside text {
+  fill: $text-muted;
+  transform: translateY(calc(-0.32em - 3px));
+}
+
+// The figures, the frequency names and the slope's label are plain text on a
+// standard look, and over a Plus scene stand on the picture: they wear the
+// picture's light ink and read as text on a photograph (`over-picture-shape`,
+// as SVG text takes it), whichever way the window's own words run. They wore
+// a 3px stroke of the floor on every look (Ivan, 2026-11-17: "the change you
+// made, for the dB too, for everything ... when it is standard, the text is
+// normal"), and later the window's muted ink, which on a light window is a
+// near-black on a night sky.
+.chart-axis--inside text,
+.chart-axis--inside-bottom text,
+.chart-slope-line text {
+  transition:
+    fill $motion-base ease,
+    filter $motion-base ease;
+}
+
+:root.is-scene-column {
+  .chart-axis--inside text,
+  .chart-axis--inside-bottom text {
+    fill: $picture-ink-light-muted;
+  }
+
+  // The slope's figure keeps the accent, as it marks things on a picture.
+  .chart-slope-line text {
+    fill: $picture-accent-light;
+  }
+
+  .chart-axis--inside text,
+  .chart-axis--inside-bottom text,
+  .chart-slope-line text {
+    @include over-picture-shape;
+  }
+}
+
+// Each figure wears the ink the picture behind it asks for, light or dark:
+// a scale runs from the sky at the plot's top to the ground at its foot
+// (Ivan, 2026-11-17, circling "+10 dB" over a pale sky after the head had
+// turned), and on a standard look from a tall bar to the empty plot above it
+// ("the detector must also detect the label: if it is very bright, over the
+// bars, on the standard look"). The mark is the same whoever reads the
+// picture: the column's scene (`useSceneInk.ts`), or the graph's own drawing
+// - a look's bars, an engine look, a scene on the plot alone
+// (`graphLabelInk.ts`) - and it always says which, never "the window's":
+// a light window's figure over a dark bar turns light as a dark window's
+// over a bright one turns dark. Written under both roots so it outranks the
+// scene rule above, which a bare attribute selector does not.
+:root,
+:root.is-scene-column {
+  .chart-axis--inside text,
+  .chart-axis--inside-bottom text {
+    // No halo of its own: over a scene the rule above lays it, and on a
+    // standard look the figures are plain text.
+    &[data-scene-ink='light'] {
+      fill: $picture-ink-light-muted;
+    }
+
+    &[data-scene-ink='dark'] {
+      @include over-bright-picture-shape;
+
+      fill: $picture-ink-dark;
+    }
+  }
+
+  // The slope's figure keeps the accent, in its deep step on a pale ground.
+  .chart-slope-line text[data-scene-ink='dark'] {
+    @include over-bright-picture-shape;
+
+    fill: $secondary-darker;
+  }
+}
+
+// The highest figure hangs under its line: above it was cut off by the
+// graph's top edge (measured in the running window, 2026-11-16).
+.chart-axis--inside .tick.is-top text {
+  transform: translateY(calc(0.4em + 3px));
+}
+
+// The figures on the floor ("−60 dB", "−80 dB") stand 5px over it rather than
+// 3px, with the frequency names on their line below: at 3px the row's
+// descenders and its dark key read as touching the card's foot (Ivan,
+// 2026-11-17: "add 2 more px to the bottom graph padding so the numbers show
+// less in the bottom edge").
+.chart-axis--inside .tick.is-floor text {
+  transform: translateY(calc(-0.32em - 5px));
+}
+
+// The frequency names inside the plot's foot, in the side scales' face and
+// on their baseline: one row with "−60 dB" and "−80 dB" at its ends (Ivan,
+// 2026-11-17: "make sure they show either on same line or above those dB
+// numbers"). A side figure's baseline is its tick less 3px (its 0.32em
+// `dy` taken back above, then the gap), and the corner figures' ticks are
+// the floor. The axis stands on the floor and d3 puts a bottom axis's
+// baseline 9px + 0.71em under it, so lifting by that and 5px more lands the
+// names on the same line, 5px over the floor (`.is-floor` above). Set by eye at 1em + 14px, they stood 6px over the
+// corner figures at every size. On the compressed band no band reaches
+// (`graphPaper.ts`, `GRID_AXIS_PADDING`).
+.chart-axis--inside-bottom text {
+  fill: $text-muted;
+  transform: translateY(calc(-0.71em - 14px));
+}
+
 // Smart EQ coverage, drawn only while a measurement is running. Each frequency
 // region brightens as it is actually heard, and a bar underneath fills with its
 // confidence — so "still listening" has a visible reason.
@@ -48,14 +175,17 @@ it under the terms of the GNU General Public License version 3 or later.
   fill: rgba(216, 210, 255, 0.12);
 }
 
+// The accent, lit by how much boost the range has earned (`presenceStrength`)
+// and whole once the range is heard (`is-covered`): the window's own colour,
+// never a fixed green, and its strongest step so it reads on any plot.
 .chart-coverage__fill {
-  fill: color-mix(in srgb, var(--coverage-band) 55%, transparent);
+  fill: $secondary-default;
   transition:
     width 400ms ease,
-    fill 400ms ease;
+    fill-opacity 400ms ease;
 
   &.is-covered {
-    fill: #54ff8a;
+    fill-opacity: 1;
   }
 }
 
@@ -335,8 +465,7 @@ it under the terms of the GNU General Public License version 3 or later.
 // "no entry" pointer over it would be a lie.
 .workspace-tab-panel--eq.is-engine-disabled,
 .workspace-tab-panel--presets.is-engine-disabled,
-.workspace-tab-panel--convolution.is-engine-disabled,
-.center-head--eq.is-engine-disabled .main-content-title {
+.workspace-tab-panel--convolution.is-engine-disabled {
   cursor: not-allowed;
 }
 
@@ -344,9 +473,9 @@ it under the terms of the GNU General Public License version 3 or later.
 // and everything else on the page is inside it, so a child combinator here
 // stopped matching the moment that wrapper appeared — silently, which is the
 // whole reason the note further down this rule exists.
-.workspace-tab-panel--eq.is-engine-disabled .main-content-title,
-.center-head--eq.is-engine-disabled .main-content-title,
+.workspace-tab-panel--eq.is-engine-disabled .eq-layer-tabs,
 .workspace-tab-panel--eq.is-engine-disabled .main-content,
+.workspace-tab-panel--eq.is-engine-disabled .eq-layer-panel,
 // AutoEQ, voicing and convolution each own their whole panel, so the whole
 // panel is what goes inert.
 .workspace-tab-panel--presets.is-engine-disabled .autoeq-panel,
@@ -487,75 +616,76 @@ it under the terms of the GNU General Public License version 3 or later.
   display: none;
 }
 
-// The curve switches, folded up because the row ran out of width.
-//
-// Opens downward and left-aligned to its button, which is safe in a way the
-// view menu's placement logic is not needed for: this button is in the middle
-// of the strip rather than at its right edge, and the strip is pinned to the
-// top of the card, so there is always the whole plot below it.
-.graph-legend-menu {
-  position: relative;
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-}
+// The analyser's slope for a moment after it changes, or the legend opens
+// (`SlopeLine`): the line the spectrum is tipped by, in the app's accent,
+// whatever the window's colours (Ivan, 2026-11-17: "I hate the green slope
+// line, it must always be the app's colour"; it was the live output's fixed
+// green), its pivot marked and its value at its end,
+// keyed dark like the scales' figures so it reads over any drawing. Shown,
+// held, faded, all in its animation: it is taken away on that animation's
+// own end. Held up while the legend's slope row is under the pointer, then
+// let go quickly. Under reduced motion both are cut to 1ms, never to none,
+// so the end still comes and the line is still taken away.
+.chart-slope-line {
+  animation: chart-slope-line-show 2.6s linear forwards;
 
-.live-output-controls .graph-legend-menu__trigger {
-  // The quiet button's face, like every other control in this bar; it was
-  // a grey pill of its own.
-  @include choice-surface;
-  display: inline-flex;
-  min-height: 0;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 9px;
-  font: inherit;
-  font-weight: $weight-bold;
-  white-space: nowrap;
-  cursor: pointer;
-
-  svg {
-    width: 13px;
-    height: 13px;
-    fill: none;
-    stroke: currentcolor;
+  line {
+    stroke: $secondary-light;
+    stroke-width: 2px;
     stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.5;
   }
 
-  // Switched on it keeps the face and the edge every control has, and says
-  // so in white; only the pointer lifts it.
-  &.is-on {
-    color: $white;
+  circle {
+    fill: $secondary-light;
   }
 
-  &:hover {
-    border-color: $border-control-hover;
-    background: $surface-control-hover;
-    color: $white;
+  text {
+    fill: $secondary-light;
+    font-family: $font-ui;
+    font-size: $text-small;
+    font-weight: $weight-bold;
+  }
+
+  &.is-held {
+    animation: none;
+  }
+
+  &.is-leaving {
+    animation: chart-slope-line-leave 320ms ease-out forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &.is-leaving {
+      animation-duration: 1ms;
+    }
   }
 }
 
-// The same chips, stacked. Left-aligned as a column so the swatches line up
-// down the edge and the colours can be read as a key rather than hunted for.
-.graph-legend-menu__list {
-  position: absolute;
-  z-index: 4;
-  top: calc(100% + 6px);
-  left: 0;
-  display: flex;
-  min-width: 100%;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 6px;
-  // The floating surfaces' own face, like every other menu (Ivan,
-  // 2026-09-25: "all menus", "to much dropshadows").
-  // A dropdown: the card's face, like every menu (`menu-face`).
-  @include menu-face;
-  // Out of the button's corner, as every menu does (`menu-in`): it was the one
-  // on the graph that simply appeared.
-  --menu-origin: top left;
-  @include menu-motion;
+@keyframes chart-slope-line-show {
+  0% {
+    opacity: 0;
+  }
+
+  6% {
+    opacity: 1;
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes chart-slope-line-leave {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
 }

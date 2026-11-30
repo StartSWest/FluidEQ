@@ -29,6 +29,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <stdint.h>
 
 #include "fluideq/biquad.h"
+#include "fluideq/compander.h"
 #include "fluideq/crossfade.h"
 #include "fluideq/deesser.h"
 #include "fluideq/denoise.h"
@@ -36,6 +37,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fluideq/exciter_oversample.h"
 #include "fluideq/footsteps.h"
 #include "fluideq/meters.h"
+#include "fluideq/reverb.h"
+#include "fluideq/voice.h"
 #include "fluideq/live_normalizer.h"
 #include "fluideq/room.h"
 
@@ -227,6 +230,26 @@ typedef struct FeqChainSettings {
    * the stage, which would refuse a line longer than it knows.
    */
   FeqFootstepsSettings footsteps;
+  /**
+   * Dynamics, the upward and downward compressor, just before the Maximizer
+   * (`compander.h`): what it lifts too far the Maximizer still catches. On
+   * the wire in a tagged trailer of its own (`FEQ_CHAIN_DYNAMICS_TAG`),
+   * written only while the stage is on, as Footsteps' is.
+   */
+  FeqCompanderSettings compander;
+  /**
+   * Voice, for a microphone (`voice.h`): low cut, proximity shelf and pop
+   * guard in front of the restoration, the gate behind it. On the wire in a
+   * tagged trailer of its own (`FEQ_CHAIN_VOICE_TAG`), written only while
+   * the stage is on, as Dynamics' is.
+   */
+  FeqVoiceSettings voice;
+  /**
+   * Reverb, for a microphone (`reverb.h`): wet only, after Dynamics and
+   * before the Maximizer. On the wire in a tagged trailer of its own
+   * (`FEQ_CHAIN_REVERB_TAG`), written only while the stage is on.
+   */
+  FeqReverbSettings reverb;
   /**
    * Stereo width per band. Touches the side signal only, so the mono sum is
    * unchanged at every setting — `dimension_test.cpp` asserts that as equality.
@@ -442,15 +465,63 @@ typedef struct FeqChainSettings {
 #define FEQ_CHAIN_ROOM_TRAILER 11
 /**
  * FOOT tag, schema version, field count, then Footsteps' switch, Isolate,
- * Lift and Calm. After the low-latency word and the Room's trailer when there
- * is one, before the tone; written only while the stage is on
- * (`footstepsTrailer` in `chainWire.ts`). An engine before 1.25 refuses the
- * line, so the app takes the trailer off for one (`withoutFootsteps`).
+ * Lift and Calm, and from schema 2 the Game filter's Heavy, Environment,
+ * Voices and Duck. After the low-latency word and the Room's trailer when
+ * there is one, before the tone; written only while the stage is on
+ * (`footstepsTrailer` in `footstepsWire.ts`). An engine before 1.25 refuses
+ * the line, so the app takes the trailer off for one (`withoutFootsteps`);
+ * 1.25 refuses schema 2, so the app writes schema 1 for that engine.
  */
 #define FEQ_CHAIN_FOOTSTEPS_TAG 1179602772
 #define FEQ_CHAIN_FOOTSTEPS_SCHEMA 1
 #define FEQ_CHAIN_FOOTSTEPS_FIELDS 4
 #define FEQ_CHAIN_FOOTSTEPS_TRAILER 7
+#define FEQ_CHAIN_GAME_SCHEMA 2
+#define FEQ_CHAIN_GAME_FIELDS 8
+#define FEQ_CHAIN_GAME_TRAILER 11
+/**
+ * DYNA tag, schema version, field count, then the Dynamics stage's switch,
+ * each of its three bands' upward threshold, ratio and largest lift and
+ * downward threshold and ratio, then attack, release, mix and make-up. After
+ * Footsteps' trailer when there is one, before the tone; written only while
+ * the stage is on (`dynamicsTrailer` in `dynamicsWire.ts`). An engine before
+ * 1.27 refuses the line, so the app takes the trailer off for one.
+ */
+#define FEQ_CHAIN_DYNAMICS_TAG 1146703425
+#define FEQ_CHAIN_DYNAMICS_SCHEMA 1
+#define FEQ_CHAIN_DYNAMICS_FIELDS 20
+#define FEQ_CHAIN_DYNAMICS_TRAILER 23
+/**
+ * VOIC tag, schema version, field count, then the Voice stage's switch,
+ * low cut, proximity, pop guard, and the gate's switch, threshold, range,
+ * hold, attack and release. After Dynamics' trailer when there is one,
+ * before the tone; written only while the stage is on (`voiceTrailer` in
+ * `voiceWire.ts`). An engine before 1.31 refuses the line, so the app
+ * takes the trailer off for one.
+ */
+#define FEQ_CHAIN_VOICE_TAG 1448036675
+#define FEQ_CHAIN_VOICE_SCHEMA 1
+#define FEQ_CHAIN_VOICE_FIELDS 10
+#define FEQ_CHAIN_VOICE_TRAILER 13
+/**
+ * Schema 2 (engine 1.33) adds Voice level after the gate's five: its
+ * switch, target and most lift. An engine before 1.33 refuses schema 2, so
+ * the app writes schema 1 for one (`voiceForEngine`).
+ */
+#define FEQ_CHAIN_VOICE_LEVEL_SCHEMA 2
+#define FEQ_CHAIN_VOICE_LEVEL_FIELDS 13
+#define FEQ_CHAIN_VOICE_LEVEL_TRAILER 16
+/**
+ * REVB tag, schema version, field count, then the Reverb's switch, type,
+ * mix, decay, pre-delay, tone, low cut, width, duck switch and duck depth.
+ * After the Voice trailer, before the tone; written only while the stage is
+ * on (`reverbTrailer` in `reverbWire.ts`). An engine before 1.33 refuses
+ * the line, so the app takes the trailer off for one.
+ */
+#define FEQ_CHAIN_REVERB_TAG 1380275778
+#define FEQ_CHAIN_REVERB_SCHEMA 1
+#define FEQ_CHAIN_REVERB_FIELDS 10
+#define FEQ_CHAIN_REVERB_TRAILER 13
 /**
  * TONE tag, schema version, band count and design, then each band's type,
  * frequency, gain and Q. Last on the line, after the low-latency word, the
@@ -463,10 +534,12 @@ typedef struct FeqChainSettings {
 #define FEQ_CHAIN_TONE_BAND_PARAMS 4
 /**
  * Normalizer (3), explicit low latency (1), tagged Room (11), tagged
- * Footsteps (7), and the tone at its longest.
+ * Footsteps at its longest (11), Dynamics (23), and the tone at its longest.
  */
 #define FEQ_CHAIN_MAX_TRAILER                                        \
-  (15 + FEQ_CHAIN_FOOTSTEPS_TRAILER + FEQ_CHAIN_TONE_HEADER +        \
+  (15 + FEQ_CHAIN_GAME_TRAILER + FEQ_CHAIN_DYNAMICS_TRAILER +        \
+   FEQ_CHAIN_VOICE_LEVEL_TRAILER + FEQ_CHAIN_REVERB_TRAILER +        \
+   FEQ_CHAIN_TONE_HEADER +                                           \
    FEQ_CHAIN_MAX_TONE_BANDS * FEQ_CHAIN_TONE_BAND_PARAMS)
 #define FEQ_CHAIN_MAX_PARAMS (FEQ_CHAIN_PARAM_LEAD + FEQ_CHAIN_MAX_EQ_BANDS * FEQ_CHAIN_BAND_PARAMS + FEQ_CHAIN_MAX_TRAILER)
 
@@ -504,6 +577,26 @@ void feq_chain_settings_defaults(FeqChainSettings* settings);
 void feq_chain_configure(FeqChain* chain, const FeqChainSettings* settings);
 
 int feq_chain_transfer_state(FeqChain* prepared, FeqChain* previous);
+
+/**
+ * Whether `feq_chain_transfer_state` would carry the restoration across
+ * whole, a voice cleaner's running state included. Where it would not, a
+ * handover with a cleaner playing has to cross over instead, or the new
+ * chain's cleaner starts from silence in the middle of a word.
+ */
+int feq_chain_carries_restoration(const FeqChain* prepared,
+                                  const FeqChain* previous);
+
+/** Whether the rack is a microphone's: its Voice stage switched on. */
+int feq_chain_is_voice(const FeqChain* chain);
+
+/** The voice cleaner's late blocks and its hops ahead (`denoise.h`). */
+uint32_t feq_chain_voice_late(const FeqChain* chain);
+uint32_t feq_chain_voice_hops(const FeqChain* chain);
+
+/** Stop applying outgoing adaptive gain while the graph crosses to a fixed
+ * rack. Keep the outgoing delay and its existing filter histories. */
+void feq_chain_retire_leveling(FeqChain* outgoing, const FeqChain* incoming);
 
 /**
  * Which channel is the subwoofer feed, or -1 for none — the LFE of a 2.1,
@@ -550,6 +643,7 @@ void feq_chain_set_eq_kernel(FeqChain* chain,
 
 /**
  * The whole-track gains, which arrive from analysis rather than from a dial.
+ * The input gain is ignored when the Normalizer is off.
  *
  * `snap` lands on them immediately — a direct load has no audible predecessor.
  * Without it the pair glides over two seconds, which is what a completed deck

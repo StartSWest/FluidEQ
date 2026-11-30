@@ -4,18 +4,15 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-/** The memory of each song's sound — the switch and the notice. */
+/** Auto EQ's song and album sounds — the notices. The switch's two words stay
+ * for the 2.1 tour, which shows the Output panel as it was then. */
 export default {
   'songSound.switch': 'Remember each song’s sound',
-  'songSound.switchHint':
-    'A preset, Tone or EQ set during a song comes back whenever that song plays here.',
-  'songSound.noticeTitle': 'This song’s own sound',
-  'songSound.noticeBody': '{title} — {preset}, with its Tone and EQ',
-  'songSound.noticeBodyNoPreset': '{title} — its Tone and EQ',
-  'songSound.undo': 'Undo',
   'songSound.forget': 'Forget this song',
-  'songSound.willSaveTitle': 'Saving for this song',
-  'songSound.willSaveBody': '{preset} will be saved for {title}.',
-  'songSound.willSaveBodyNoPreset': 'This sound will be saved for {title}.',
-  'songSound.dontSave': 'Don’t save',
+  'songSound.noticeTitle': 'This song’s saved sound',
+  'songSound.noticeBody': '{title} · {preset}',
+  'songSound.albumNoticeTitle': 'Album sound: {album}',
+  'songSound.albumNoticeBody': '{title} plays the album’s {preset}',
+  'songSound.noPresetName': 'Your preset',
+  'songSound.undo': 'Undo',
 };

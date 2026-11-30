@@ -46,16 +46,33 @@ jest.mock('../../../main/wallpaper/nativeSurface', () => ({
 
 /* eslint-disable import/first -- install the mocks first */
 import { createWallpaperManager } from '../../../main/wallpaper/manager';
+import type { IWallpaperArrangement } from '../../../main/wallpaper/arrangement';
 /* eslint-enable import/first */
 
 setUpWindowsDesk();
+
+/**
+ * A background the host draws as its page would: one that does not answer
+ * the mouse (`answersMouse`), on a desk set to Full (`drawnByHostAt`).
+ */
+const hostRequest = (over: Parameters<typeof request>[0] = {}) =>
+  request({ interactive: false, ...over });
+
+const FULL_DESK: IWallpaperArrangement = {
+  pauseOnBattery: true,
+  performance: { frameRate: 'display', quality: 'full' },
+  cameraControl: { key: 'ctrl', move: 'drag', follow: false, orbit: 'off' },
+  tuning: {},
+  screens: [],
+  cleared: [],
+};
 
 const drawnBy = (index: number) =>
   (mockSurfaces[index] as unknown as { drawnBy: string }).drawnBy;
 
 /** A desk whose core can hear the output and whose host can draw. */
-const desk = (withHost = true) => {
-  const harness = setup();
+const desk = (withHost = true, stored = FULL_DESK) => {
+  const harness = setup(stored);
   const want = jest.fn();
   const holdWindow = jest.fn();
   harness.deps.desktopSound = {
@@ -74,20 +91,41 @@ const desk = (withHost = true) => {
 };
 
 describe('backgrounds drawn by the C++ host', () => {
-  it('draws one moving with the music, and leaves the calm motion to a page', () => {
+  it('leaves to a page what answers the mouse, and Auto and Balanced', () => {
     const { deps } = desk();
     const manager = createWallpaperManager(deps);
     manager.start(request({ displayIds: [2], motion: 'music' }));
+    // The mouse is on unless a monitor says otherwise.
+    expect(drawnBy(0)).toBe('page');
+    const auto = desk(true, {
+      ...FULL_DESK,
+      performance: { frameRate: 'display', quality: 'auto' },
+    });
+    createWallpaperManager(auto.deps).start(
+      hostRequest({ displayIds: [2], motion: 'music' }),
+    );
+    expect(drawnBy(mockSurfaces.length - 1)).toBe('page');
+    // POSITIVE CONTROL: the same background at Full, without the mouse.
+    createWallpaperManager(desk().deps).start(
+      hostRequest({ displayIds: [2], motion: 'music' }),
+    );
+    expect(drawnBy(mockSurfaces.length - 1)).toBe('host');
+  });
+
+  it('draws one moving with the music, and leaves the calm motion to a page', () => {
+    const { deps } = desk();
+    const manager = createWallpaperManager(deps);
+    manager.start(hostRequest({ displayIds: [2], motion: 'music' }));
     expect(mockSurfaces).toHaveLength(1);
     expect(drawnBy(0)).toBe('host');
 
-    manager.start(request({ displayIds: [2], motion: 'calm' }));
+    manager.start(hostRequest({ displayIds: [2], motion: 'calm' }));
     expect(mockSurfaces).toHaveLength(2);
     expect(drawnBy(1)).toBe('page');
     // The host's surface never takes the calm motion as a retune.
     expect(mockSurfaces[0].retune).not.toHaveBeenCalled();
 
-    manager.start(request({ displayIds: [2], motion: 'music' }));
+    manager.start(hostRequest({ displayIds: [2], motion: 'music' }));
     expect(mockSurfaces).toHaveLength(3);
     expect(drawnBy(2)).toBe('host');
     expect(mockSurfaces[1].retune).not.toHaveBeenCalled();
@@ -96,9 +134,9 @@ describe('backgrounds drawn by the C++ host', () => {
   it('sends another look set calm to a page, never into its own surface', () => {
     const { deps } = desk();
     const manager = createWallpaperManager(deps);
-    manager.start(request({ displayIds: [2], motion: 'music' }));
+    manager.start(hostRequest({ displayIds: [2], motion: 'music' }));
     manager.start(
-      request({ displayIds: [2], lookId: 'premium:other', motion: 'calm' }),
+      hostRequest({ displayIds: [2], lookId: 'premium:other', motion: 'calm' }),
     );
     expect(mockSurfaces[0].changeScene).not.toHaveBeenCalled();
     expect(drawnBy(mockSurfaces.length - 1)).toBe('page');
@@ -108,7 +146,7 @@ describe('backgrounds drawn by the C++ host', () => {
     const { deps } = desk();
     const manager = createWallpaperManager(deps);
     await flush();
-    manager.start(request({ displayIds: [2], motion: 'music' }));
+    manager.start(hostRequest({ displayIds: [2], motion: 'music' }));
     const surface = mockSurfaces[0] as unknown as { onBattery(): boolean };
     expect(surface.onBattery()).toBe(false);
     // This manager's own watch: the last one made in this file.
@@ -124,9 +162,9 @@ describe('backgrounds drawn by the C++ host', () => {
   it('is retuned in place for what it can take', () => {
     const { deps } = desk();
     const manager = createWallpaperManager(deps);
-    manager.start(request({ displayIds: [2], motion: 'music' }));
+    manager.start(hostRequest({ displayIds: [2], motion: 'music' }));
     manager.start(
-      request({
+      hostRequest({
         displayIds: [2],
         motion: 'music',
         wave: { height: 0.5, position: 0 },
@@ -139,7 +177,7 @@ describe('backgrounds drawn by the C++ host', () => {
   it('keeps neither the core listening nor the window loaded for it', () => {
     const { deps, want, holdWindow } = desk();
     const manager = createWallpaperManager(deps);
-    manager.start(request({ displayIds: [2], motion: 'music' }));
+    manager.start(hostRequest({ displayIds: [2], motion: 'music' }));
     expect(want).not.toHaveBeenCalledWith(true);
     expect(holdWindow).not.toHaveBeenCalledWith(true);
     expect(manager.state().screens[0].drawnByHost).toBe(true);
@@ -148,7 +186,7 @@ describe('backgrounds drawn by the C++ host', () => {
   it('where there is no host, a page draws it and the core listens (the control)', () => {
     const { deps, want } = desk(false);
     const manager = createWallpaperManager(deps);
-    manager.start(request({ displayIds: [2], motion: 'music' }));
+    manager.start(hostRequest({ displayIds: [2], motion: 'music' }));
     expect(drawnBy(0)).toBe('page');
     expect(want).toHaveBeenCalledWith(true);
     expect(manager.state().screens[0].drawnByHost).toBeUndefined();
@@ -160,7 +198,7 @@ describe('backgrounds drawn by the C++ host', () => {
     deps.onBusy = (isBusy) => busy.push(isBusy);
     const manager = createWallpaperManager(deps);
     expect(busy).toEqual([false]);
-    manager.start(request({ displayIds: [2], motion: 'music' }));
+    manager.start(hostRequest({ displayIds: [2], motion: 'music' }));
     expect(busy[busy.length - 1]).toBe(true);
     manager.stop([2]);
     expect(busy[busy.length - 1]).toBe(false);

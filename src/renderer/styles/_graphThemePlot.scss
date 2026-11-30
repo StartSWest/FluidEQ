@@ -69,6 +69,102 @@ it under the terms of the GNU General Public License version 3 or later.
   pointer-events: none;
 }
 
+// Smart correction's curve forming (`SmartEqDust`): over the chart's SVG,
+// because under it the EQ's own fill dimmed every point below the curve to
+// nothing. It takes no pointer, so the handles under it still drag; it is
+// there for the few seconds of a measurement and fades with the hold.
+.chart-smart-dust {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+
+// What the dust is doing, at the top of the plot and centred on it - the top
+// left is the corner legend's: a step of the accent's light, no box and no
+// shadow. Held, it leaves with the dust.
+.chart-smart-chip {
+  position: absolute;
+  z-index: 2;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  padding: 3px 10px 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, $secondary-default 13%, transparent);
+  color: $text-primary;
+  font-size: $text-small;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+  @include animate(chart-smart-chip-in, $motion-base);
+
+  &.is-held {
+    @include animate(chart-smart-chip-out, 2.4s, ease-in, 0ms, forwards);
+  }
+}
+
+.chart-smart-chip__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: $secondary-default;
+  animation: chart-smart-chip-breathe 1.4s ease-in-out infinite;
+
+  .is-held &,
+  .is-silent & {
+    animation: none;
+  }
+
+  .is-silent & {
+    opacity: 0.45;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.chart-smart-chip__word {
+  font-weight: $weight-semibold;
+}
+
+.chart-smart-chip__heard {
+  color: $text-faint;
+}
+
+@keyframes chart-smart-chip-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes chart-smart-chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+// Read, then gone with the dust: held for three quarters, faded in the last.
+@keyframes chart-smart-chip-out {
+  0%,
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
 // A premium scene fills the card behind the toolbar and all four SVG gutters.
 // The plot clips it to the card's rounded corners. The two canvases are never
 // mounted together. No euphoria keyframe here on purpose: that
@@ -90,6 +186,38 @@ it under the terms of the GNU General Public License version 3 or later.
   pointer-events: none;
 }
 
+// One over another, never one under the other: a scene Auto built ahead
+// fades in over the picture it replaces, which stays in this host until
+// then (`scenePreload.ts`). Laid out in flow, the second canvas stood below
+// the first, outside the panel.
+.chart-scene-canvas > canvas {
+  position: absolute;
+  inset: 0;
+}
+
+// On the two layers that stand on the window's floor — behind the EQ head and
+// graph (`SceneColumnLayer`) and behind the whole window under the Backdrop
+// (`SceneCover`) — the worker's canvas has that floor behind it as its own
+// background (Ivan, 2026-11-13: "when the app freezes for a second it shows
+// that white background"). His capture of v2.5.2 showed a solid white box
+// exactly the column layer's size, head and graph together, with nothing of
+// the card drawn over it, while a scene (Analyzer) played there; every
+// element round it measured opaque or dark in the live window. The canvas is
+// a placeholder for frames its worker commits (`transferControlToOffscreen`):
+// while no frame of the worker's is there to show, the compositor fills its
+// box from the element's own background, which it had none of.
+//
+// Only where the floor is what lies under the canvas, so a missing frame, a
+// scene's fade-in and any pixel a scene leaves see-through all show what was
+// there anyway (`#root`'s floor; its faint bloom aside). On the plot the
+// card's own translucent face lies under it instead, so the canvas is left
+// clear there rather than given a new solid colour. Not reproduced on this
+// machine: a crashed GPU process, a stalled worker and a context lost while
+// hidden all left the canvas clear or holding its last frame.
+[data-scene-layer] .chart-scene-canvas > canvas {
+  background-color: $surface-base;
+}
+
 // The scene's panel on the plot (`SceneCanvas`): nothing drawn, only a box to
 // measure — where the scene is framed and the pointer read, wherever the
 // scene is drawn.
@@ -99,11 +227,11 @@ it under the terms of the GNU General Public License version 3 or later.
   pointer-events: none;
 }
 
-// A Plus scene on its way (`SceneLoading.tsx`): its own sky colour where it
-// is about to be, then out of the way once it has faded in over it. Black for
-// a scene whose colour has not been measured, because that is what every
-// scene is drawn against. Under the canvas and the chart's drawing both, so
-// the grid and the curves stay readable over it.
+// A Plus scene on its way: the floor where it is about to be
+// (`SceneLoadingFloor.tsx`), out of the way once the scene has faded in over
+// it, and the ring until its first frame (`SceneLoading.tsx`). Under the
+// canvas and the chart's drawing both, so the grid and the curves stay
+// readable over them.
 .chart-scene-backdrop,
 .chart-scene-loading {
   position: absolute;
@@ -117,7 +245,9 @@ it under the terms of the GNU General Public License version 3 or later.
 // backdrop that faded in over that moment let the chart's own lighter card
 // show through it: a flash between every two visualizers.
 // The app's floor, never black and never the scene's dark ground: a scene
-// arrives on the window it is part of (`SceneLoading`).
+// arrives on the window it is part of. Put up only under a canvas in the
+// plot's own slot (`SceneLoadingFloor`): in front of a layer it held the
+// plot's part of the picture back until after the rest had faded in.
 .chart-scene-backdrop {
   background: $surface-base;
 
@@ -157,6 +287,134 @@ it under the terms of the GNU General Public License version 3 or later.
   color: $text-faint;
   font-size: $text-small;
   @include tracking(0.02em);
+}
+
+// A chosen scene that cannot be drawn right now (`SceneTroubleState.tsx`):
+// what happened, where the scene would be - never a standard look in its
+// place. Above the chart's drawing, so the words read over the EQ's curve,
+// and letting every press through but the card's own, so the curve and its
+// handles stay as editable as they are over a scene.
+.chart-scene-trouble {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  // Over the graph, between the gallery's corner and its reel, as far as each
+  // reaches in (`galleryClearance.ts`); 16px of air where neither does.
+  padding: max(16px, var(--gallery-clear-top, 0px)) 16px
+    max(16px, var(--gallery-clear-bottom, 0px));
+  pointer-events: none;
+  animation: fade-in $motion-base $ease-out both;
+}
+
+// On a ruled plot, between the scales too: the gain scale's 58px and the
+// level scale's 56px, the strip's own insets (`App.scss`), so the one-line
+// card of a short plot never lies over their figures.
+.graph-wrapper:not(.is-gridless) .chart-scene-trouble {
+  padding-inline: 58px 56px;
+}
+
+// The room left between them decides how much the card says: a short plot
+// keeps the words and Try again, and drops the icon and the report hint,
+// which together came to about 190 px; shorter still, it is one line. Its own
+// box, inside the padding, because a container is measured with its padding
+// in Chromium, and the layer's padding is the gallery's.
+.chart-scene-trouble__room {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  // One column the room's width: an auto column grew to the one-line card's
+  // whole sentence and ran past a narrow window.
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  container-type: size;
+}
+
+.chart-scene-trouble__card {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 46ch;
+  padding: 14px 18px;
+  text-align: center;
+  pointer-events: auto;
+  background: color-mix(in srgb, $surface-panel 90%, transparent);
+  border: 1px solid $border-subtle;
+  border-radius: $radius-m;
+  box-shadow: none;
+  backdrop-filter: blur(8px);
+}
+
+.chart-scene-trouble__icon {
+  width: 28px;
+  height: 28px;
+  opacity: 0.7;
+}
+
+.chart-scene-trouble__text {
+  margin: 0;
+  color: $text-primary;
+  font-size: $text-body;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.chart-scene-trouble__hint {
+  margin: 0;
+  color: $text-faint;
+  font-size: $text-small;
+  line-height: 1.4;
+}
+
+// After the card's own rules, which they change: a container query adds no
+// weight, and placed before them the card's base rules won every tie, so the
+// short plot's tighter padding never applied.
+@container (max-height: 200px) {
+  .chart-scene-trouble__icon,
+  .chart-scene-trouble__hint {
+    display: none;
+  }
+
+  .chart-scene-trouble__card {
+    gap: 6px;
+    padding: 10px 14px;
+  }
+}
+
+// One line: the words, cut short and said whole on hover, and Try again
+// beside them, while the room between the corner and the reel is shorter than
+// the card as it is. Measured, not set at a height (`troubleCardFit.ts`): the
+// card is three lines in one language and four in another.
+.chart-scene-trouble__room[data-fit='line'] {
+  .chart-scene-trouble__card {
+    display: flex;
+    max-width: 100%;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 4px 2px 12px;
+  }
+
+  .chart-scene-trouble__icon,
+  .chart-scene-trouble__hint {
+    display: none;
+  }
+
+  .chart-scene-trouble__text {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // Try again as tall as the line, so the card fits the narrow window's
+  // shortest plot (150 px, 29 px of room between the corner and the reel).
+  .chart-scene-trouble__card .button {
+    min-height: 22px;
+    padding-block: 0;
+  }
 }
 
 // *** Output level meter *****************************************************
@@ -314,13 +572,7 @@ it under the terms of the GNU General Public License version 3 or later.
 // one has a state, and a state needs somewhere to show — so it takes a border
 // when it is off and fills in when it is on, and the label says what pressing
 // it will do rather than what is currently true.
-.graph-solo,
-// The style picker's trigger wears the same pill, and shares the rule rather
-// than restating it. Two near-identical blocks are how the two ended up
-// different heights: one had `height`, the other took its height from padding
-// and a line box, so they agreed at one font size and drifted at every other.
-// One declaration, one shape.
-.graph-legend--picker .look-picker__trigger {
+.graph-solo {
   display: inline-flex;
   // As tall as the strip's buttons, and on their face, edge and ink, the
   // preset picker's (`$surface-control`, `$border-control`): the select was a
@@ -346,13 +598,13 @@ it under the terms of the GNU General Public License version 3 or later.
   &:hover {
     border-color: $border-control-hover;
     background: $surface-control-hover;
-    color: $white;
+    color: $ink;
   }
 
   // On, in white, on the same face and edge: a lit edge and a second tint
   // made it the one differently coloured box in the row.
   &.is-on {
-    color: $white;
+    color: $ink;
   }
 }
 
@@ -379,7 +631,7 @@ it under the terms of the GNU General Public License version 3 or later.
   &.is-on:hover:not(:disabled) {
     border-color: color-mix(in srgb, $analogous-1 70%, transparent);
     background: color-mix(in srgb, $analogous-1 16%, transparent);
-    color: $white;
+    color: $ink;
 
     .graph-like__heart {
       fill: $analogous-1;

@@ -14,13 +14,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import type { IScenePack } from '../../../common/scenePacks';
 import { SCENE_VIEW_VERTEX_SOURCE } from '../../../common/sceneView';
 import { sceneSpectrumRect } from '../../../common/sceneWave';
-import {
-  DEFAULT_SCENE_PERFORMANCE,
-  DEFAULT_STANDARD_PERFORMANCE,
-} from '../../../common/scenePerformance';
+import { DEFAULT_SCENE_PERFORMANCE } from '../../../common/scenePerformance';
 import {
   desktopHostSceneOf,
   drawnByDesktopHost,
+  drawnByHostAt,
   measuredByFluidEq,
   monitorDrawChoiceOf,
 } from '../../../main/wallpaper/desktopScene';
@@ -103,7 +101,9 @@ describe("a desktop background's scene on the C++ host", () => {
     expect(scene.response).toEqual({ ...pack.response, release: 120 });
   });
 
-  it('limits only what another member made', () => {
+  it('limits nothing on a screen, whoever made it', () => {
+    // Ivan, 2026-11-11: every scene drawn the same way; only the desk lamps
+    // keep the limiter.
     const made = (madeBy: 'fluideq' | 'listener' | 'member') =>
       desktopHostSceneOf(
         { pack, madeBy },
@@ -114,7 +114,7 @@ describe("a desktop background's scene on the C++ host", () => {
     expect([made('fluideq'), made('listener'), made('member')]).toEqual([
       false,
       false,
-      true,
+      false,
     ]);
   });
 
@@ -131,6 +131,20 @@ describe("a desktop background's scene on the C++ host", () => {
         'music',
       ),
     ).toBe(false);
+    // Contract 9's palettes and single colours, which the host's program
+    // does not bind yet.
+    expect(
+      drawnByDesktopHost(
+        {
+          pack: {
+            ...pack,
+            colours: [{ id: 'tint', label: 'Tint', value: '#ff0000' }],
+          } as unknown as IScenePack,
+          madeBy: 'fluideq',
+        },
+        'music',
+      ),
+    ).toBe(false);
   });
 
   it('is drawn from full size only when FluidEQ made it', () => {
@@ -141,31 +155,28 @@ describe("a desktop background's scene on the C++ host", () => {
     ).toEqual([true, false, false]);
   });
 
-  it("is drawn by the listener's performance choice, as the page drew it", () => {
-    expect(monitorDrawChoiceOf(DEFAULT_SCENE_PERFORMANCE, false)).toEqual({
+  it('is drawn by the host at Full alone, the one quality it draws as the page does', () => {
+    // Auto and Balanced give size away by the page's ladder since
+    // 2026-11-28, which the host does not follow yet.
+    expect(
+      (['auto', 'balanced', 'full'] as const).map((quality) =>
+        drawnByHostAt({ ...DEFAULT_SCENE_PERFORMANCE, quality }),
+      ),
+    ).toEqual([false, false, true]);
+  });
+
+  it('is drawn at Full as the page draws it: whole, supersampled, FSR and FXAA', () => {
+    const full = { ...DEFAULT_SCENE_PERFORMANCE, quality: 'full' as const };
+    expect(monitorDrawChoiceOf(full, false)).toEqual({
+      pinned: 1,
       autoFloor: 0.35,
       fsr: true,
       smoothing: 'best',
       paceMs: 0,
     });
-    // Standard looks: full size, the plain scaler, no smoothing.
-    expect(monitorDrawChoiceOf(DEFAULT_STANDARD_PERFORMANCE, false)).toEqual({
-      pinned: 1,
-      autoFloor: 0.35,
-      fsr: false,
-      smoothing: 'off',
-      paceMs: 0,
-    });
     expect(
-      monitorDrawChoiceOf(
-        {
-          ...DEFAULT_SCENE_PERFORMANCE,
-          resolution: 'balanced',
-          frameRate: 'thirty',
-        },
-        false,
-      ),
-    ).toMatchObject({ pinned: 0.67, paceMs: 1000 / 30 });
+      monitorDrawChoiceOf({ ...full, frameRate: 'thirty' }, false),
+    ).toMatchObject({ pinned: 1, paceMs: 1000 / 30 });
   });
 
   it('holds every refresh to sixty on battery, as the page did', () => {

@@ -38,12 +38,19 @@ import { IConvolutionCatalogEntry } from 'common/convolution';
 import { IApoConfigTree } from 'common/apoConfig';
 import { IChainImport } from 'common/chainBundle';
 import type { ISongEqEntry } from 'common/songEq';
-import type { ISongSoundEntry, TSongSoundLanded } from 'common/songSound';
+import type { TSongSoundLanded } from 'common/songSound';
+import type { ISongSoundIndex, ISongSoundMatch } from 'common/songSoundMemory';
 import type { IOutputFormat, IOutputFormatChange } from 'main/outputFormat';
 import type { ICurveComparisonStatus } from 'common/curveComparison';
 import type { ITrebleDesigns } from 'common/filterDesign';
 import type { IBandDesign } from 'common/bandDesigns';
 import type { IMyCurve } from 'common/myCurves';
+import type { IUserDspPreset } from 'common/userPresetsFile';
+import type {
+  IGameCopySound,
+  IGameSoundState,
+  IYoursGamingProfile,
+} from 'common/gaming';
 import type {
   IAudioEngineStatus,
   IAudioRestartOutcome,
@@ -51,6 +58,7 @@ import type {
 // Type only, so the renderer bundle never pulls `child_process` in behind the
 // engine setup helper's module.
 import type { IEngineSetupResult } from 'main/engineSetup';
+import type { IMicSoundFile } from 'common/micSound';
 
 /**
  * One request to the main process, and how it is allowed to fail.
@@ -234,7 +242,8 @@ export const buildResponseHandler = <
     | IApoConfigTree
     | IChainImport
     | ISongEqEntry
-    | ISongSoundEntry
+    | ISongSoundMatch
+    | ISongSoundIndex
     | TSongSoundLanded
     | IAudioEngineStatus
     | ICurveComparisonStatus
@@ -244,6 +253,12 @@ export const buildResponseHandler = <
     | IAudioRestartOutcome
     | IEngineSetupResult
     | IMyCurve[]
+    | IUserDspPreset[]
+    | IGameSoundState
+    | IGameCopySound
+    | IYoursGamingProfile
+    | IYoursGamingProfile[]
+    | IMicSoundFile
     | Record<string, string>,
 >(
   resultEvaluator: (
@@ -300,13 +315,19 @@ export const simpleResponseHandler = <
     | IApoConfigTree
     | IChainImport
     | ISongEqEntry
-    | ISongSoundEntry
+    | ISongSoundMatch
+    | ISongSoundIndex
     | TSongSoundLanded
     | IAudioEngineStatus
     | ICurveComparisonStatus
     | IAudioRestartOutcome
     | IEngineSetupResult
     | IMyCurve[]
+    | IUserDspPreset[]
+    | IGameSoundState
+    | IGameCopySound
+    | IYoursGamingProfile
+    | IYoursGamingProfile[]
     | Record<string, string>,
 >() =>
   buildResponseHandler<Type>((result, resolve) => {

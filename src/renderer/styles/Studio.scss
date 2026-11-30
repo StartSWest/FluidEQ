@@ -10,6 +10,7 @@ it under the terms of the GNU General Public License version 3 or later.
 @use 'motion' as *;
 @use 'spacing' as *;
 @use 'theme' as *;
+@use 'libraryTokens' as *;
 
 // The Studio: the main area of the Plus tab when its rail entry is on.
 //
@@ -28,7 +29,11 @@ it under the terms of the GNU General Public License version 3 or later.
   flex-direction: column;
   gap: $spacing-m;
   min-height: 0;
-  padding: $spacing-m 4px $spacing-s;
+  // Its first row, the project picker, on the Gallery's search line: 2px
+  // under the card's own top inset, where the 16px under the title it no
+  // longer has left it hanging low (Ivan, 2026-11-18: "put the Studio's
+  // select more to the top, like in the Gallery").
+  padding: 2px 4px $spacing-s;
   // Never sideways: a line a few pixels too wide put a horizontal scrollbar
   // along the page's foot.
   overflow-x: hidden;
@@ -56,25 +61,31 @@ it under the terms of the GNU General Public License version 3 or later.
 
 // ---------------------------------------------------------------- shared
 
-// The app's own card (`section-card`): its fill, edge and corner, as the
-// Plus menu beside the Studio and every page's card wear them. It was the
-// edge alone, and on the floor each card read as a hollow frame, darker
-// inside than the Plus menu's card next to it (Ivan, 2026-09-27: "fix studio
-// panes color it sucks").
+// A SECTION OF THE PAGE, AS THE LIBRARY PARTS ITS OWN (Ivan, 2026-11-17:
+// "everything there needs to look like the Library"): on the page's card
+// with no card of its own, under the Library's hairline, named by the
+// Library's quiet heading. It was the app's section card standing inside the
+// page's - a box in a box, three and four of them side by side under the
+// stage - with a 10px label in the dimmest ink.
 .studio-card {
-  @include section-card;
   display: grid;
   gap: 9px;
   align-content: start;
-  padding: 11px 12px;
+  padding: 12px 0 4px;
+  border-top: 1px solid $studio-hair;
+}
+
+// Under the stage's tabs the sections stand on space alone (Ivan,
+// 2026-11-17: "get rid of some division, we need flat nice screen"): the
+// tab row carries no rule either, so a hairline over each section was the
+// only line left on the panel, drawn once per card across every column.
+.studio-work__panel .studio-card {
+  padding-top: 0;
+  border-top: 0;
 }
 
 .studio-card__eyebrow {
-  color: $text-dim;
-  font-size: $text-eyebrow;
-  font-weight: $weight-bold;
-  @include tracking(0.14em);
-  text-transform: uppercase;
+  @include studio-rail-heading;
 }
 
 // One of the four groups the settings are arranged in, here and in the
@@ -96,7 +107,7 @@ it under the terms of the GNU General Public License version 3 or later.
   min-width: 0;
 
   // Parted by a line, not boxed: they are four parts of one card. The quiet
-  // rule the Plus menu parts an add-on's places with, as the Studio's tabs and
+  // rule the Plus menu parts What's New with, as the Studio's tabs and
   // head are ruled (Ivan, 2026-09-27: "same color on dividers in the right
   // option pane"): the rows' hairline, solved to read against a card, drew
   // every part of the Studio as a box.
@@ -119,7 +130,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
   &:hover .studio-card__eyebrow--group,
   &:focus-visible .studio-card__eyebrow--group {
-    color: $white;
+    color: $ink;
   }
 
   // The first group's head opens the card body, which already has the
@@ -240,10 +251,6 @@ it under the terms of the GNU General Public License version 3 or later.
   border-radius: 50%;
   background: $text-dim;
 
-  .studio-bench__status.is-live & {
-    background: $active;
-  }
-
   .studio-bench__status.is-problem & {
     background: $red;
   }
@@ -266,6 +273,11 @@ $studio-room-under-stage: 220px;
 // The chat tab's room: its head, a few lines of conversation and its
 // message box. A 760px-high window keeps a stage of about 140px over it.
 $studio-room-under-chat: 380px;
+// The least a stage is held to, however short the window: below it, the
+// panel under the stage gives way instead, scrolling inside itself. At
+// 1280x720 with the chat as the tab under the stage the room above left the
+// stage 40px - a pill with a cut ring in it, read as the Studio broken.
+$studio-stage-floor: 148px;
 
 .studio-bench__grid {
   display: grid;
@@ -282,6 +294,16 @@ $studio-room-under-chat: 380px;
   &.is-single {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'main';
+
+    // With no chat column the work runs to the card's edge, so its scrollbar
+    // stands there as every page's does: the panel reaches through the
+    // Studio's own 16px right inset (`Community.scss`) and gives it back as
+    // padding (Ivan, 2026-11-19: "put the scroll next to the right ... all
+    // those tabs have the same issue").
+    .studio-work__panel {
+      margin-right: -16px;
+      padding-right: 18px;
+    }
   }
 }
 
@@ -329,6 +351,11 @@ $studio-room-under-chat: 380px;
 // narrower instead, centred.
 .studio-bench__main {
   --studio-room: #{$studio-room-under-stage};
+  // The stage's height: what the page leaves it, never under the floor.
+  --studio-stage-height: max(
+    #{$studio-stage-floor},
+    100cqh - var(--studio-room)
+  );
 
   // The chat as the tab under the stage, in a bench too narrow for its pane:
   // a conversation and its message box need far more than the other tabs'
@@ -340,18 +367,18 @@ $studio-room-under-chat: 380px;
   // The wells that stand where a stage will be, held the same way.
   .studio-stage__well--empty,
   .studio-stage__well--start {
-    max-height: calc(100cqh - var(--studio-room));
+    max-height: var(--studio-stage-height);
   }
 
   .studio-stage--graph {
     max-width: calc(
-      (100cqh - var(--studio-room)) * var(--studio-stage-ratio, 2.35)
+      var(--studio-stage-height) * var(--studio-stage-ratio, 2.35)
     );
     margin-inline: auto;
   }
 
   .studio-stage--full {
-    max-width: calc((100cqh - var(--studio-room)) * 2.35);
+    max-width: calc(var(--studio-stage-height) * 2.35);
     margin-inline: auto;
   }
 }
@@ -391,6 +418,46 @@ $studio-room-under-chat: 380px;
     top: 0;
     bottom: 0;
     left: calc(-1 * (#{$spacing-m} + 12px) / 2);
+  }
+}
+
+// IN THE WINDOW THE CHAT IS THE LIBRARY'S SIDE COLUMN (Ivan, 2026-11-17:
+// "everything there needs to look like the Library"): Up Next's place in the
+// Library, so Up Next's frame - the card's own tone, parted from the work by
+// a hairline, out to the card's right edge and down to its foot, its divider
+// on that hairline. It was a card of its own standing inside the page's card,
+// 16px in from both its edges. The full screen lays the chat over the scene
+// and keeps its own surface (`StudioFullscreen.scss`).
+.studio-bench__grid:not(.is-full):not(.is-single) {
+  // The Library's 12px between a column's content and its hairline.
+  column-gap: 12px;
+
+  // The work's scrollbar stands against that hairline, not 12px short of it
+  // (Ivan, 2026-11-19: "put the scroll next to the right"): the panel reaches
+  // through the gap and gives it back as padding, so its content stays where
+  // it was and only the bar moves.
+  .studio-work__panel {
+    margin-right: -12px;
+    padding-right: 14px;
+  }
+
+  > .studio-bench__chat {
+    // Out through the Studio's own right inset (`Community.scss`, 16px) to
+    // the card's edge. At its foot the place keeps no inset of its own for
+    // the Studio (`PlusRail.scss`), and the bench takes back the Studio's.
+    margin-right: -16px;
+    border-left: 1px solid $studio-hair;
+
+    // Folded, its track is the rail's own 40px: the column was 40 wide in
+    // all, so the inset it reaches through left the grid a 24px track for
+    // it and the rail sat 16px tighter than it measured.
+    &.is-folded {
+      width: calc(#{$studio-chat-rail} + 16px);
+    }
+
+    > .column-resizer {
+      left: -6px;
+    }
   }
 }
 
@@ -451,6 +518,27 @@ $studio-room-under-chat: 380px;
 
   .rich-pick__item {
     padding-block: 6px;
+  }
+}
+
+// "Find new projects" (`StudioProjectsRescan.tsx`): its words change as it
+// looks and answers, on one line always, so the footer never grows a line
+// under the pointer; its arrows turn while the scan is out.
+.studio-projects__rescan {
+  &[aria-disabled='true'] {
+    cursor: progress;
+  }
+}
+
+.studio-projects__rescan-label {
+  @include truncate;
+}
+
+.studio-projects__rescan-turn {
+  animation: control-spin 0.9s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
   }
 }
 
@@ -517,6 +605,151 @@ $studio-room-under-chat: 380px;
   }
 }
 
+// The end of a project's row: the review mark and the state chip side by
+// side on the name's line, never wrapping under each other.
+.studio-projects__trailing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+// What each scene's chat is doing, at the end of its row in the picker
+// (Ivan, 2026-11-07: "keep working in parallel on every scene"): a chip in
+// the accent, apart from the green of the watched project, its dot a
+// breathing ring while the AI works and lit once it replied on a scene the
+// member was not on. The menu is in the body (see AnchoredMenu), so this is
+// not nested under the picker.
+.studio-projects__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 7px 1px 6px;
+  color: $secondary-light;
+  border: 1px solid color-mix(in srgb, $secondary-default 45%, transparent);
+  border-radius: $radius-xs;
+  background: color-mix(in srgb, $secondary-default 12%, transparent);
+  font-size: $text-micro;
+  font-weight: $weight-medium;
+  line-height: 1.6;
+  white-space: nowrap;
+
+  &::before {
+    content: '';
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  &.is-working::before {
+    border: 1.5px solid currentColor;
+    animation: studio-ai-working 1.6s $ease-out infinite;
+  }
+
+  &.is-replied::before {
+    background: currentColor;
+    box-shadow: 0 0 6px $secondary-default;
+  }
+
+  // Its AI is stopped on a card only the member can answer: amber, the one
+  // state here that holds the work up, and the one the eye should find first.
+  &.is-waiting {
+    color: $ink-caution;
+    border-color: color-mix(in srgb, $amber 50%, transparent);
+    background: color-mix(in srgb, $amber 14%, transparent);
+
+    &::before {
+      background: currentColor;
+      box-shadow: 0 0 6px color-mix(in srgb, $amber 70%, transparent);
+      animation: studio-ai-working 1.6s $ease-out infinite;
+    }
+  }
+
+  // Its latest version is live in the gallery and nothing changed since:
+  // finished, so still - the one state here that does not move.
+  &.is-published {
+    color: readable-ink($neon-lime);
+    border-color: color-mix(in srgb, $neon-lime 40%, transparent);
+    background: color-mix(in srgb, $neon-lime 10%, transparent);
+
+    &::before {
+      background: currentColor;
+    }
+  }
+
+  // Sent and waiting for review: done on the member's side, not yet out.
+  &.is-review {
+    color: $primary-lighter;
+    border-color: color-mix(in srgb, $primary-lighter 35%, transparent);
+    background: color-mix(in srgb, $primary-lighter 8%, transparent);
+
+    &::before {
+      border: 1.5px solid currentColor;
+    }
+  }
+
+  // Changed since a version went out: the gallery is not the latest. The
+  // amber of the version line's own mark for it, still - nothing is running.
+  &.is-changed {
+    color: $ink-caution;
+    border-color: color-mix(in srgb, $amber 40%, transparent);
+    background: color-mix(in srgb, $amber 10%, transparent);
+
+    &::before {
+      background: $amber;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &.is-working::before,
+    &.is-waiting::before {
+      animation: none;
+    }
+  }
+}
+
+// The same news on the picker's own button, at its far end beside the
+// caret, so it reads as news in the list and not about the open project.
+.studio-projects__news {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-radius: 50%;
+
+  &.is-working {
+    border: 1.5px solid $secondary-light;
+    animation: studio-ai-working 1.6s $ease-out infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  &.is-replied {
+    background: $secondary-light;
+    box-shadow: 0 0 8px $secondary-default;
+  }
+
+  &.is-waiting {
+    background: $amber;
+    box-shadow: 0 0 8px color-mix(in srgb, $amber 70%, transparent);
+    animation: studio-ai-working 1.6s $ease-out infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+
+@keyframes studio-ai-working {
+  50% {
+    transform: scale(0.7);
+    opacity: 0.5;
+  }
+}
+
 // Taking the open project off the list is about that one project, not about
 // starting another: it sits apart from the actions above it, in the quiet
 // ink, so it is never the thing a hurried click lands on. The menu is in the
@@ -531,7 +764,7 @@ $studio-room-under-chat: 380px;
 
   &:hover,
   &:focus-visible {
-    color: $white;
+    color: $ink;
   }
 }
 
@@ -544,6 +777,18 @@ $studio-room-under-chat: 380px;
   border: 1px solid color-mix(in srgb, $red 45%, transparent);
   border-radius: $radius-m;
   background: color-mix(in srgb, $red 7%, transparent);
+}
+
+// A warning rather than a fault: the version plays, and only loads slowly on
+// Windows (`StudioCompileNotes`). The caution ink, which the white window
+// deepens to a readable amber on its own tint (App.scss).
+.studio-problems--advice {
+  border-color: color-mix(in srgb, $ink-caution 30%, transparent);
+  background: color-mix(in srgb, $ink-caution 8%, transparent);
+
+  .studio-problem__where {
+    color: $ink-caution;
+  }
 }
 
 .studio-problems__title {
@@ -573,7 +818,7 @@ $studio-room-under-chat: 380px;
 }
 
 .studio-problem__where {
-  color: color-mix(in srgb, $red 60%, $white);
+  color: color-mix(in srgb, $red 60%, $ink);
   font-family: $font-mono;
   font-size: $text-micro;
 }
@@ -593,6 +838,36 @@ $studio-room-under-chat: 380px;
   font-family: $font-mono;
   font-size: $text-micro;
   white-space: pre;
+
+  // On the white window the lifted red stood at 1.3:1 on a grey well. The
+  // well is the box's own red a step deeper, and its inks are solved on it
+  // (`codeInkTokens`); a line that does not split is the error red alone.
+  :root[data-window-ink='dark'] & {
+    color: var(--code-log-severity);
+    background: color-mix(in srgb, $red 15%, transparent);
+  }
+}
+
+// The line's parts (`splitDriverError`), told apart on the white window only:
+// the dark window keeps the one colour it shipped with.
+:root[data-window-ink='dark'] {
+  .studio-problems__log-severity {
+    color: var(--code-log-severity);
+    font-weight: $weight-semibold;
+  }
+
+  .studio-problems__log-location {
+    color: var(--code-log-location);
+  }
+
+  .studio-problems__log-name {
+    color: var(--code-log-name);
+    font-weight: $weight-semibold;
+  }
+
+  .studio-problems__log-message {
+    color: var(--code-log-message);
+  }
 }
 
 .studio-problems__hint {

@@ -30,7 +30,12 @@ import { useTranslation } from '../utils/I18nContext';
 import { useLibraryTracks } from './useLibraryTracks';
 import { useLibraryPlayerSession } from './player/LibraryPlayerContext';
 import LibraryCoverArt from './LibraryCoverArt';
-import Switch from '../widgets/Switch';
+import {
+  LibraryUpNextFilling,
+  LibraryUpNextFoot,
+  LibraryUpNextKeepRow,
+  LibraryUpNextStart,
+} from './LibraryUpNextControls';
 import { ROW_HEIGHT, SCROLL_STEP, upNextWindowFor } from './upNextWindow';
 
 /**
@@ -104,6 +109,15 @@ export const LibraryUpNextChip = ({
 };
 
 /** An album heading: one small line and the space above it. */
+/** `m:ss`, or nothing for a song whose length is not known yet. */
+const formatQueueLength = (durationMs: number | undefined): string => {
+  if (durationMs === undefined || !Number.isFinite(durationMs)) {
+    return '';
+  }
+  const seconds = Math.round(durationMs / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+};
+
 const HEADING_HEIGHT = 26;
 
 /**
@@ -202,33 +216,30 @@ const buildEntries = (
  * tab is the thing that has to give it up, so `LibraryWorkspace` owns that
  * state and hands it down.
  */
+/**
+ * Up Next, the right pane's first tab (`LibraryRightPane`): Keep playing and
+ * Surprise me, the songs on their way while Keep playing fills, and the list
+ * in its sections, dragged to reorder. The pane around it holds the fold, the
+ * Now Playing card and the tabs; this is the list and only the list.
+ */
 const LibraryUpNext = ({
-  isCollapsed,
-  onCollapsedChange,
-  restTotal,
+  canSurprise,
 }: {
-  isCollapsed: boolean;
-  onCollapsedChange: (next: boolean) => void;
   /**
-   * How much of the shelf is still to come that the queue is NOT already
-   * carrying — see `upNextTotal`, which adds it to the rows in hand.
-   *
-   * The queue is a 200-entry window that slides as the playhead moves, so a
-   * ten-thousand-song shelf plays through in full while never holding more
-   * than a slice of itself. Counting rows reported the slice — "199" for a
-   * shelf with nine thousand left to play — so the caller, which is the one
-   * that knows the whole list, says what the slice leaves out.
+   * Whether Surprise me is offered: the library has songs and a shelf is
+   * drawn. Over a video the queue floats on the picture, and a surprise
+   * would end the film for a song; the draw has no shelf to play over.
    */
-  restTotal: number | undefined;
+  canSurprise: boolean;
 }) => {
   const { t } = useTranslation();
   const {
     upNext,
+    isDrawingMore,
+    isUpNextSettling,
     jumpToQueuePosition,
     removeUpNextAt,
     moveUpNext,
-    isContinuationOn,
-    setIsContinuationOn,
   } = useLibraryPlayerSession();
 
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -366,9 +377,7 @@ const LibraryUpNext = ({
    * lit, and what is coming altogether, quiet — and only the total when
    * nothing has been chosen yet.
    */
-  const addedCount = upNext.filter((entry) => entry.isAdded).length;
   const trackCount = upNext.length;
-  const listCount = upNextTotal(upNext, restTotal);
   // Clamped at zero, both of them. Widening the panel re-measures the
   // scrollport a frame after the list has already been re-laid out, and for
   // that frame the arithmetic can ask for a negative spacer — which the
@@ -393,60 +402,20 @@ const LibraryUpNext = ({
   };
 
   return (
-    <aside
-      className={`library-up-next${isCollapsed ? ' is-collapsed' : ''}`}
-      aria-label={t('library.upNext')}
-      // Folded it stays mounted, so the fold can move, and out of reach.
-      inert={isCollapsed}
-    >
-      {/* The header is the fold, and says which way it will go by which way
-          the chevron points. */}
-      <button
-        type="button"
-        className="library-up-next__head"
-        aria-expanded={!isCollapsed}
-        onClick={() => onCollapsedChange(!isCollapsed)}
-      >
-        <svg className="library-up-next__caret" viewBox="0 0 16 16" aria-hidden>
-          <path d="M4 6.5l4 4 4-4" />
-        </svg>
-        <span className="library-up-next__title">{t('library.upNext')}</span>
-        <span className="library-up-next__count">
-          {addedCount > 0 && (
-            <b className="library-up-next__count-picked">{addedCount}</b>
-          )}
-          {addedCount > 0 && <span aria-hidden="true">/</span>}
-          {listCount}
-        </span>
-      </button>
-      {/* ON THE SURFACE THE LIST IS, not in a menu.
-          What this switch does is add rows to the panel directly beneath it,
-          so it belongs beside them: a queue that refills itself with nothing
-          on screen to say why reads as the player having a mind of its own,
-          and a switch buried in settings is found only by somebody who
-          already suspects it exists. Outside the fold button rather than
-          inside it — a control cannot be nested in another control. */}
-      <span className="library-up-next__keep">
-        <Switch
-          id="library-up-next-keep-playing"
-          isOn={isContinuationOn}
-          isDisabled={false}
-          handleToggle={() => setIsContinuationOn(!isContinuationOn)}
-          ariaLabel={t('library.upNext.keepPlaying')}
-        />
-        {/* A label pointed at the same checkbox, for the reason
-            `SongEqSaveSwitch` gives: without it only the switch itself
-            answers a press and the words beside it are dead. */}
-        <label
-          className="library-up-next__keep-label"
-          htmlFor="library-up-next-keep-playing"
-          title={t('library.upNext.keepPlayingHint')}
-        >
-          {t('library.upNext.keepPlaying')}
-        </label>
-      </span>
-      {trackCount === 0 && (
-        <p className="library-up-next__empty">{t('library.upNext.empty')}</p>
+    <div className="library-up-next__body">
+      <LibraryUpNextKeepRow />
+      {/* Keep playing's next songs on their way: the rows they will fill,
+          not the empty queue's invitation. Between a Surprise me press and
+          its continuation the queue holds only the pick, and the empty state
+          stood there for the length of the ask, then gave way to the list. */}
+      {/* Rows on their way while more is drawn, or while it is not yet
+          known whether anything is coming; the empty queue only once it is
+          certain. */}
+      {trackCount === 0 && (isDrawingMore || isUpNextSettling) && (
+        <LibraryUpNextFilling />
+      )}
+      {trackCount === 0 && !isDrawingMore && !isUpNextSettling && (
+        <LibraryUpNextStart />
       )}
       {trackCount > 0 && (
         <div
@@ -523,6 +492,9 @@ const LibraryUpNext = ({
                       {entry.track.artist ?? ''}
                     </span>
                   </span>
+                  <span className="library-up-next__time">
+                    {formatQueueLength(entry.track.durationMs)}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -541,7 +513,12 @@ const LibraryUpNext = ({
           <div style={{ height: below }} aria-hidden="true" />
         </div>
       )}
-    </aside>
+      {canSurprise && (
+        <LibraryUpNextFoot
+          isQueueEmpty={trackCount === 0 && !isDrawingMore && !isUpNextSettling}
+        />
+      )}
+    </div>
   );
 };
 

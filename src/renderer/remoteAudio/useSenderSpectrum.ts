@@ -1,11 +1,10 @@
 /* FluidEQ — GPL-3.0-or-later */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createAxisCells, readAbsoluteLevels } from 'common/autoBalanceCapture';
 import {
-  SENDER_SPECTRUM_SIZE,
-  type ISenderSpectrum,
-} from 'common/senderSpectrum';
+  createAxisCells,
+  readAbsoluteLevels,
+} from '../utils/autoBalanceCapture';
 import {
   createFrequencyAxis,
   getPeakLevel,
@@ -16,6 +15,7 @@ import {
   type IGraphSliceReader,
 } from '../graph/graphSlices';
 import { followGraphReference, writeGraphPoints } from '../graph/liveGraphBand';
+import { SPECTRUM_END } from '../graph/graphFrequencyRanges';
 import {
   advanceLevel,
   amplitudeToDb,
@@ -25,6 +25,7 @@ import {
 import type { IChartPointData } from '../graph/ChartController';
 import { reportError } from '../utils/logger';
 import openRemoteAudioPort from './openRemoteAudioPort';
+import { SENDER_SPECTRUM_SIZE, type ISenderSpectrum } from './senderSpectrum';
 
 export interface ISenderFrame {
   points: IChartPointData[];
@@ -132,6 +133,8 @@ const useSenderSpectrum = (
         graphSlices = createGraphSliceReader(
           data.sampleRate,
           SENDER_SPECTRUM_SIZE,
+          undefined,
+          SPECTRUM_END,
         );
       }
       const graphLevels = graphSlices.read(data.frequency);

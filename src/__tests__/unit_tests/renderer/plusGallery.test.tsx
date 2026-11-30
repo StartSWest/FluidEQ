@@ -5,9 +5,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import '@testing-library/jest-dom';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { IGalleryScene } from '../../../common/plusGallery';
+import {
+  FLUIDEQ_CREATOR_ID,
+  type IGalleryScene,
+} from '../../../common/plusGallery';
 import { resetGalleryActions } from '../../../renderer/plus/galleryActions';
 import { resetGalleryStore } from '../../../renderer/plus/galleryStore';
 import { resetPlusNavigation } from '../../../renderer/plus/plusNavigation';
@@ -80,6 +90,20 @@ jest.mock('../../../renderer/plus/ScenePreview', () => ({
     </div>
   ),
 }));
+// What the preview hears comes from the window's audio, which these tests do
+// not mount; quietDemoAudio.test.tsx holds that hook.
+jest.mock('../../../renderer/audio/useQuietDemoAudio', () => ({
+  __esModule: true,
+  default: () => ({
+    audio: {
+      points: [],
+      waveform: [],
+      isPaused: false,
+      readFrame: () => undefined,
+    },
+    demo: false,
+  }),
+}));
 
 // Drawing a scene's own frame needs WebGL too: stand in with a picture that
 // is recognisably the drawn one.
@@ -113,6 +137,7 @@ const bridge = {
   listGallery: jest.fn(),
   galleryPicture: jest.fn(),
   previewGalleryScene: jest.fn(),
+  galleryClip: jest.fn(),
   addGalleryScene: jest.fn(),
   reportGalleryScene: jest.fn(),
   likeMemberScene: jest.fn(),
@@ -155,6 +180,8 @@ beforeEach(() => {
     more: false,
   });
   bridge.galleryPicture.mockResolvedValue(undefined);
+  // A scene published before clips, unless a test gives it one.
+  bridge.galleryClip.mockResolvedValue(undefined);
   bridge.listMemberScenes.mockResolvedValue({
     scenes: [],
     locked: [],
@@ -215,7 +242,7 @@ describe('Visualizers', () => {
     ).toBeInTheDocument();
     // No banner over the gallery: what the free app is was said before
     // signing in (Ivan, 2026-10-21).
-    expect(screen.queryByText('trial.free.title')).not.toBeInTheDocument();
+    expect(screen.queryByText('plus.signedOut.line')).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'plus.card.add' }),
     ).not.toBeInTheDocument();
@@ -233,7 +260,7 @@ describe('Visualizers', () => {
     expect(bridge.addGalleryScene).not.toHaveBeenCalled();
   });
 
-  it('plays a scene for ten seconds before it is owned, then offers to get it', async () => {
+  it('shows only the photograph before ownership, even when a bridge could return a pack', async () => {
     mockEntitled = false;
     bridge.previewGalleryScene.mockResolvedValue({
       ok: true,
@@ -244,26 +271,84 @@ describe('Visualizers', () => {
     await userEvent.click(
       await screen.findByRole('button', { name: 'Neon City' }),
     );
-    expect(await screen.findByTestId('scene-preview')).toBeInTheDocument();
-    expect(screen.getByText('plus.scene.taste:10')).toBeInTheDocument();
-    await userEvent.click(
-      screen.getByRole('button', { name: 'draw eleven seconds' }),
-    );
-    // Over: the picture, what owning it does, and the way to get it right
-    // there on the stage as well as beside it.
-    expect(
-      await screen.findByText('store.scene.tasted:10'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('store.scene.locked')).toBeInTheDocument();
     expect(screen.queryByTestId('scene-preview')).not.toBeInTheDocument();
-    const veil = screen
-      .getByText('store.scene.tasted:10')
-      .closest('.gallery-preview__plus');
-    expect(veil).not.toBeNull();
-    expect(
-      within(veil as HTMLElement).getByRole('button', { name: /^store.get:/ }),
-    ).toBeInTheDocument();
-    expect(screen.queryByText('trial.free.title')).not.toBeInTheDocument();
+    expect(bridge.previewGalleryScene).not.toHaveBeenCalled();
+    expect(await pageGet()).toHaveLength(1);
+    expect(screen.queryByText('plus.signedOut.line')).not.toBeInTheDocument();
     expect(bridge.addGalleryScene).not.toHaveBeenCalled();
+  });
+
+  it('loops an unowned scene’s clip without another download or code request, with a photo fallback', async () => {
+    mockEntitled = false;
+    bridge.galleryClip.mockResolvedValue({
+      bytes: new Uint8Array([0x1a, 0x45, 0xdf, 0xa3]),
+      mimeType: 'video/webm',
+    });
+    const createUrl = jest.fn(() => 'blob:clip');
+    const revokeUrl = jest.fn();
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: createUrl,
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', {
+      configurable: true,
+      value: revokeUrl,
+    });
+    Object.defineProperty(
+      HTMLVideoElement.prototype,
+      'requestVideoFrameCallback',
+      {
+        configurable: true,
+        value: jest.fn(() => 1),
+      },
+    );
+    Object.defineProperty(
+      HTMLVideoElement.prototype,
+      'cancelVideoFrameCallback',
+      {
+        configurable: true,
+        value: jest.fn(),
+      },
+    );
+    const { unmount } = renderGallery();
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Neon City' }),
+    );
+    const clip = await waitFor(() => {
+      const video = document.querySelector('video.gallery-preview__clip');
+      if (!(video instanceof HTMLVideoElement)) {
+        throw new Error('no clip yet');
+      }
+      return video;
+    });
+    expect(clip).toHaveAttribute('src', 'blob:clip');
+    expect(clip.muted).toBe(true);
+    expect(clip.loop).toBe(true);
+    expect(screen.getByText(/plus\.scene\.taste/)).toBeInTheDocument();
+    // Asked by the gallery row's version and revision; the scene itself never.
+    expect(bridge.galleryClip).toHaveBeenCalledWith(
+      SOMEONE,
+      'neon-city',
+      1,
+      '2026-09-10T12:00:00Z',
+    );
+    expect(bridge.previewGalleryScene).not.toHaveBeenCalled();
+    expect(screen.queryByText(/store\.scene\.tasted/)).not.toBeInTheDocument();
+
+    fireEvent.ended(clip);
+    fireEvent.ended(clip);
+    fireEvent.ended(clip);
+    expect(document.querySelector('video.gallery-preview__clip')).toBe(clip);
+    expect(bridge.galleryClip).toHaveBeenCalledTimes(1);
+    expect(bridge.previewGalleryScene).not.toHaveBeenCalled();
+    expect(await pageGet()).toHaveLength(1);
+    fireEvent.error(clip);
+    expect(await screen.findByText('store.scene.locked')).toBeInTheDocument();
+    expect(document.querySelector('video.gallery-preview__clip')).toBeNull();
+    expect(await pageGet()).toHaveLength(1);
+    unmount();
+    expect(revokeUrl).toHaveBeenCalledWith('blob:clip');
   });
 
   // The control: a Plus member sees the scenes the server lists.
@@ -275,8 +360,11 @@ describe('Visualizers', () => {
     expect(
       screen.getByRole('button', { name: 'Deep Sea' }),
     ).toBeInTheDocument();
+    // Newest, every time the gallery opens (Ivan, 2026-11-09).
+    // Made for FluidEQ alone, as a visit opens (Ivan, 2026-11-29).
     expect(bridge.listGallery).toHaveBeenCalledWith({
-      sort: 'liked',
+      sort: 'new',
+      kind: 'fluideq',
       offset: 0,
     });
   });
@@ -289,18 +377,20 @@ describe('Visualizers', () => {
     );
     await waitFor(() =>
       expect(bridge.listGallery).toHaveBeenLastCalledWith({
-        sort: 'liked',
+        sort: 'new',
         category: 'water',
+        kind: 'fluideq',
         offset: 0,
       }),
     );
     await userEvent.click(
-      screen.getByRole('button', { name: 'plus.gallery.sort.new' }),
+      screen.getByRole('button', { name: 'plus.gallery.sort.liked' }),
     );
     await waitFor(() =>
       expect(bridge.listGallery).toHaveBeenLastCalledWith({
-        sort: 'new',
+        sort: 'liked',
         category: 'water',
+        kind: 'fluideq',
         offset: 0,
       }),
     );
@@ -321,16 +411,18 @@ describe('Visualizers', () => {
     await userEvent.type(search, 'neo');
     // Only the first letter went while its answer was on the way.
     expect(bridge.listGallery).toHaveBeenLastCalledWith({
-      sort: 'liked',
+      sort: 'new',
       query: 'n',
+      kind: 'fluideq',
       offset: 0,
     });
     const asked = bridge.listGallery.mock.calls.length;
     await act(async () => settle({ ok: true, scenes: [scene()], more: false }));
     await waitFor(() =>
       expect(bridge.listGallery).toHaveBeenLastCalledWith({
-        sort: 'liked',
+        sort: 'new',
         query: 'neo',
+        kind: 'fluideq',
         offset: 0,
       }),
     );
@@ -365,33 +457,50 @@ describe('Visualizers', () => {
 
   // A member's scene runs nowhere its viewer did not ask it to: a card whose
   // picture did not arrive shows the placeholder, and nothing is compiled.
-  it('never draws a member scene for its card, even when its picture is missing', async () => {
-    const pack = { id: 'neon-city', version: 1, names: { en: 'Neon City' } };
-    bridge.previewGalleryScene.mockResolvedValue({
-      ok: true,
-      own: false,
-      pack,
-    });
-    mockRenderSceneStill.mockResolvedValue(new Blob(['frame']));
-    const { container } = renderGallery();
-    await screen.findByRole('button', { name: 'Neon City' });
-    // The published picture was asked for first, and there was none.
-    await waitFor(() =>
-      expect(bridge.galleryPicture).toHaveBeenCalledWith(
-        SOMEONE,
-        'neon-city',
-        1,
-        '2026-09-10T12:00:00Z',
-      ),
-    );
-    await waitFor(() =>
-      expect(
-        container.querySelectorAll('.gallery-picture__none').length,
-      ).toBeGreaterThan(0),
-    );
-    expect(bridge.previewGalleryScene).not.toHaveBeenCalled();
-    expect(mockRenderSceneStill).not.toHaveBeenCalled();
-  });
+  it.each([false, true])(
+    'never downloads a full scene for a missing photo (official: %s)',
+    async (official) => {
+      if (official) {
+        bridge.listGallery.mockResolvedValue({
+          ok: true,
+          scenes: [
+            {
+              ...scene(),
+              official: true,
+              authorId: FLUIDEQ_CREATOR_ID,
+              lookId: 'premium:neon-city',
+            },
+          ],
+          more: false,
+        });
+      }
+      const pack = { id: 'neon-city', version: 1, names: { en: 'Neon City' } };
+      bridge.previewGalleryScene.mockResolvedValue({
+        ok: true,
+        own: false,
+        pack,
+      });
+      mockRenderSceneStill.mockResolvedValue(new Blob(['frame']));
+      const { container } = renderGallery();
+      await screen.findByRole('button', { name: 'Neon City' });
+      // The published picture was asked for first, and there was none.
+      await waitFor(() =>
+        expect(bridge.galleryPicture).toHaveBeenCalledWith(
+          official ? FLUIDEQ_CREATOR_ID : SOMEONE,
+          'neon-city',
+          1,
+          '2026-09-10T12:00:00Z',
+        ),
+      );
+      await waitFor(() =>
+        expect(
+          container.querySelectorAll('.gallery-picture__none').length,
+        ).toBeGreaterThan(0),
+      );
+      expect(bridge.previewGalleryScene).not.toHaveBeenCalled();
+      expect(mockRenderSceneStill).not.toHaveBeenCalled();
+    },
+  );
 
   it('shows a published picture as it is, and draws nothing', async () => {
     bridge.galleryPicture.mockResolvedValue(
@@ -686,13 +795,15 @@ describe('the member’s own published scenes', () => {
       bridge.unpublishScene.mockResolvedValue({ ok: true });
       renderGallery();
       await userEvent.click(
-        await screen.findByRole('button', { name: 'plus.gallery.mine' }),
+        // Its name carries how many scenes it holds once that is known.
+        await screen.findByRole('button', { name: /^plus\.gallery\.mine/ }),
       );
       await userEvent.click(
         await screen.findByRole('button', { name: 'plus.mine.unpublish' }),
       );
       expect(bridge.unpublishScene).not.toHaveBeenCalled();
-      expect(screen.getByText('plus.mine.confirm')).toBeInTheDocument();
+      // The question names the scene it is about.
+      expect(screen.getByText(/^plus\.mine\.confirm:/)).toBeInTheDocument();
       expect(screen.queryAllByText('plus.official.author')).toHaveLength(
         official ? 1 : 0,
       );

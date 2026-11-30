@@ -60,7 +60,26 @@ void NetworkMeter::record(const std::string& peer_id,
 }
 
 LanTransport::LanTransport(Options options)
-    : options_(std::move(options)), meter_(options_.emit_network) {}
+    : options_(std::move(options)),
+      meter_([this](const json::Value& stats) {
+        // The lag rides the existing reports, after what they carried.
+        json::Value merged = stats;
+        const std::string* peer_id = json::string_at(stats, "peerId");
+        const auto found =
+            peer_id != nullptr ? latency_.find(*peer_id) : latency_.end();
+        if (found != latency_.end()) {
+          const auto lag = found->second->sample();
+          if (lag.incoming_lag_ms) {
+            merged.set("incomingLagMs",
+                       json::Value::number(*lag.incoming_lag_ms));
+          }
+          if (lag.outgoing_lag_ms) {
+            merged.set("outgoingLagMs",
+                       json::Value::number(*lag.outgoing_lag_ms));
+          }
+        }
+        options_.emit_network(merged);
+      }) {}
 
 void LanTransport::attach(const std::string& peer_id,
                           const std::shared_ptr<WebSocket>& socket,
@@ -80,6 +99,40 @@ void LanTransport::attach(const std::string& peer_id,
   }
   sockets_[peer_id] = Connection{key, socket, computer};
   std::weak_ptr<WebSocket> weak = socket;
+  latency_[peer_id] = std::make_unique<LanLatency>(
+      LanLatency::Link{
+          [weak] {
+            const auto open = weak.lock();
+            return open && open->is_open() && open->buffered_amount() == 0;
+          },
+          [weak](Bytes payload) {
+            if (const auto open = weak.lock()) {
+              open->ping(std::move(payload));
+            }
+          },
+          [](std::function<void()> task) { loop().post(std::move(task)); }},
+      key);
+  // Heard only while this socket is the peer's link: a replaced one's
+  // probes are nobody's.
+  const auto latency_of = [this, peer_id, weak]() -> LanLatency* {
+    const auto open = weak.lock();
+    const auto link = sockets_.find(peer_id);
+    const auto meter = latency_.find(peer_id);
+    return open && link != sockets_.end() && link->second.socket == open &&
+                   meter != latency_.end()
+               ? meter->second.get()
+               : nullptr;
+  };
+  socket->on_ping.on([latency_of](const Bytes& data) {
+    if (LanLatency* meter = latency_of()) {
+      meter->received_ping(data);
+    }
+  });
+  socket->on_pong.on([latency_of](const Bytes& data) {
+    if (LanLatency* meter = latency_of()) {
+      meter->received_pong(data);
+    }
+  });
   socket->on_message.on([this, peer_id, weak, key](const Bytes& data) {
     if (const auto open = weak.lock()) {
       received(peer_id, open, key, data);
@@ -147,6 +200,7 @@ void LanTransport::closed(const std::string& peer_id,
     return;
   }
   sockets_.erase(found);
+  latency_.erase(peer_id);
   smooth_.erase(peer_id);
   if (!stopping_) {
     options_.emit_signal(json::Value::object({
@@ -205,6 +259,7 @@ void LanTransport::close_all() {
     connection.socket->remove_all_listeners();
     connection.socket->close();
   }
+  latency_.clear();
   smooth_.clear();
   meter_.clear();
   stopping_ = false;
@@ -214,6 +269,14 @@ void LanTransport::close(const std::string& peer_id) {
   const auto found = sockets_.find(peer_id);
   if (found != sockets_.end()) {
     found->second.socket->close(1000, "Unlinked");
+  }
+}
+
+void LanTransport::report_playback(const std::string& peer_id,
+                                   double milliseconds) {
+  const auto found = latency_.find(peer_id);
+  if (found != latency_.end()) {
+    found->second->playback(milliseconds);
   }
 }
 

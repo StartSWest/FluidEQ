@@ -28,6 +28,19 @@ import type {
   TLibraryRequest,
 } from '../common/library/query';
 import type { ILibraryPlaylists } from '../common/library/playlists';
+import type { ILibraryTrackFacts } from '../common/library/trackFacts';
+import type { ILibraryLyricsAnswer } from '../common/library/lyrics';
+import type {
+  ILyricsRemoveTarget,
+  TLyricsImportResult,
+  TLyricsPickResult,
+  TLyricsRemoveResult,
+} from '../common/library/lyricsImport';
+import type {
+  ILibrarySubtitlesAnswer,
+  TSubtitleRemoveResult,
+} from '../common/library/subtitles';
+import type { TSubtitleImportResult } from '../common/library/subtitleImport';
 
 /**
  * The Library's calls: its folders and scans, the page of songs the window
@@ -119,6 +132,115 @@ const onLibraryChanged = (listener: (summary: ILibrarySummary) => void) => {
 /** Shows the file in Explorer/Finder; an id the library no longer knows does nothing. */
 const revealLibraryTrack = (trackId: string) =>
   ipcRenderer.invoke('library-reveal', trackId) as Promise<void>;
+
+/** Opens a Folders-tree folder in Explorer; main opens it only when the
+ * song named lies beneath it. */
+const revealLibraryFolder = (folderId: string, trackId: string) =>
+  ipcRenderer.invoke(
+    'library-reveal-folder',
+    folderId,
+    trackId,
+  ) as Promise<void>;
+
+/** The Details pane's facts about a song, read from its file by id. */
+const libraryTrackFacts = (trackId: string) =>
+  ipcRenderer.invoke('library-track-facts', trackId) as Promise<
+    ILibraryTrackFacts | undefined
+  >;
+
+/** The Lyrics tab's words for a song, read from its tags or sidecar by id. */
+const libraryTrackLyrics = (trackId: string) =>
+  ipcRenderer.invoke('library-track-lyrics', trackId) as Promise<
+    ILibraryLyricsAnswer | undefined
+  >;
+
+/**
+ * Opens the system's file dialog for a `.lrc` or `.txt` and hands back its
+ * text for the Lyrics tab to import, or why it cannot be imported.
+ */
+const pickLibraryLyricsFile = () =>
+  ipcRenderer.invoke('library-lyrics-pick') as Promise<TLyricsPickResult>;
+
+/**
+ * Keeps lyrics with a song for good: beside it as its own `.lrc` or `.txt`,
+ * or in FluidEQ's own folder where the song's folder cannot be written. A
+ * lyrics file already there is replaced only when `replace` says so.
+ */
+const importLibraryTrackLyrics = (
+  trackId: string,
+  text: string,
+  replace: boolean,
+) =>
+  ipcRenderer.invoke(
+    'library-lyrics-import',
+    trackId,
+    text,
+    replace,
+  ) as Promise<TLyricsImportResult | undefined>;
+
+/**
+ * Removes a lyrics file kept with a song: its own beside it, or FluidEQ's
+ * copy. Main builds the path from the id; lyrics in the song's tags are
+ * never touched.
+ */
+const removeLibraryTrackLyrics = (
+  trackId: string,
+  target: ILyricsRemoveTarget,
+) =>
+  ipcRenderer.invoke('library-lyrics-remove', trackId, target) as Promise<
+    TLyricsRemoveResult | undefined
+  >;
+
+/**
+ * A video's subtitle files and the lines of one: `wanted` by its file name,
+ * or the one main puts first for the `preferred` languages.
+ */
+const libraryTrackSubtitles = (
+  trackId: string,
+  wanted: string | undefined,
+  preferred: readonly string[],
+) =>
+  ipcRenderer.invoke(
+    'library-track-subtitles',
+    trackId,
+    wanted,
+    preferred,
+  ) as Promise<ILibrarySubtitlesAnswer | undefined>;
+
+/** Moves one of a video's subtitle files, named as main listed it, to the
+ * Recycle Bin. */
+const removeLibrarySubtitle = (trackId: string, fileName: string) =>
+  ipcRenderer.invoke(
+    'library-subtitles-remove',
+    trackId,
+    fileName,
+  ) as Promise<TSubtitleRemoveResult>;
+
+/** Opens the system's file dialog for a `.srt` or `.vtt` and keeps the file
+ * picked beside the video. */
+const pickLibrarySubtitlesFile = (trackId: string) =>
+  ipcRenderer.invoke(
+    'library-subtitles-pick',
+    trackId,
+  ) as Promise<TSubtitleImportResult>;
+
+/** Keeps a dropped subtitle file's text beside the video, under the
+ * video's name and the language the file's own name ends on. */
+const importLibrarySubtitles = (
+  trackId: string,
+  sourceName: string,
+  text: string,
+) =>
+  ipcRenderer.invoke(
+    'library-subtitles-import',
+    trackId,
+    sourceName,
+    text,
+  ) as Promise<TSubtitleImportResult>;
+
+/** One more play of a song the window heard past half its length. */
+const noteLibraryTrackPlayed = (trackId: string) =>
+  ipcRenderer.invoke('library-track-played', trackId) as Promise<boolean>;
 
 /**
  * The whole audio file, so the player can hold it as a blob and seek inside
@@ -232,6 +354,17 @@ const libraryBridge = {
   onLibraryScanProgress,
   onLibraryChanged,
   revealLibraryTrack,
+  revealLibraryFolder,
+  noteLibraryTrackPlayed,
+  libraryTrackFacts,
+  libraryTrackLyrics,
+  pickLibraryLyricsFile,
+  importLibraryTrackLyrics,
+  removeLibraryTrackLyrics,
+  libraryTrackSubtitles,
+  pickLibrarySubtitlesFile,
+  importLibrarySubtitles,
+  removeLibrarySubtitle,
   libraryTrackBytes,
   libraryTrackSignature,
   setLibraryTrackNormalization,

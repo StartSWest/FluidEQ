@@ -171,9 +171,10 @@ describe('DspPanel and the engine', () => {
     );
     const rail = screen.getByRole('navigation', { name: 'DSP' });
     expect(
-      within(
-        rail.querySelector('.dsp-rail-processors') as HTMLElement,
-      ).getByRole('button', { name: /Normalizer/i }),
+      within(rail.querySelector('.dsp-rail-level') as HTMLElement).getByRole(
+        'button',
+        { name: /^Normalizer$/i },
+      ),
     ).toBeEnabled();
   });
 
@@ -186,7 +187,9 @@ describe('DspPanel and the engine', () => {
       expect(screen.getByRole('checkbox', { name: 'DSP' })).toBeDisabled();
       expect(screen.getByRole('checkbox', { name: 'DSP' })).not.toBeChecked();
       expect(container.querySelector('.dsp-stage')).toHaveAttribute('inert');
-      expect(screen.getByRole('button', { name: /Crossfade/i })).toBeDisabled();
+      expect(
+        screen.getByRole('button', { name: /^Crossfade$/i }),
+      ).toBeDisabled();
       act(() => claimPlayback('library'));
       expect(screen.getByRole('checkbox', { name: 'DSP' })).toBeChecked();
       expect(screen.getByRole('checkbox', { name: 'DSP' })).toBeEnabled();
@@ -227,7 +230,9 @@ describe('DspPanel and the engine', () => {
       );
       expect(screen.getByRole('checkbox', { name: 'DSP' })).toBeDisabled();
       expect(container.querySelector('.dsp-stage')).toHaveAttribute('inert');
-      expect(screen.getByRole('button', { name: /Crossfade/i })).toBeDisabled();
+      expect(
+        screen.getByRole('button', { name: /^Crossfade$/i }),
+      ).toBeDisabled();
       expect(onChange).not.toHaveBeenCalled();
     });
   });
@@ -240,8 +245,10 @@ describe('DspPanel and the engine', () => {
    */
   it('shows one processor at a time', () => {
     renderPanel();
-    fireEvent.click(screen.getByRole('button', { name: /Maximizer/i }));
-    expect(screen.getByText(/Raises the overall level/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Maximizer$/i }));
+    expect(
+      screen.getByText(/up or down with fixed gain and limits peaks/i),
+    ).toBeInTheDocument();
     expect(screen.queryByText(/invents them/i)).not.toBeInTheDocument();
     expect(
       screen.queryByRole('tablist', { name: /bands/i }),
@@ -283,9 +290,17 @@ describe('DspPanel and the engine', () => {
     const playback = within(
       rail.querySelector('.dsp-rail-playback') as HTMLElement,
     );
-    expect(filters.getByRole('button', { name: /Normalizer/i })).toBeDisabled();
+    // The Normalizer stands in its own group above the filters, and is part
+    // of the rack the bypass holds off, like every filter below it.
+    expect(
+      within(rail.querySelector('.dsp-rail-level') as HTMLElement).getByRole(
+        'button',
+        { name: /^Normalizer$/i },
+      ),
+    ).toBeDisabled();
+    expect(filters.getByRole('button', { name: /^Denoise$/i })).toBeDisabled();
     const crossfadeTab = playback.getByRole('button', {
-      name: /Crossfade/i,
+      name: /^Crossfade$/i,
     });
     expect(crossfadeTab).toBeEnabled();
     fireEvent.click(crossfadeTab);

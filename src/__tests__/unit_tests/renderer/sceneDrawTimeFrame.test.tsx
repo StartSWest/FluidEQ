@@ -68,6 +68,7 @@ jest.mock('../../../renderer/graph/sceneWorkerClient', () => ({
     draw: mockDraw,
     idle: jest.fn(),
     holdPicture: jest.fn(),
+    probe: jest.fn(),
     dispose: jest.fn(),
   }),
 }));
@@ -75,7 +76,7 @@ jest.mock('../../../renderer/graph/sceneWorkerClient', () => ({
 // records what it was asked to judge.
 jest.mock('../../../renderer/graph/sceneRules', () => ({
   sceneRulesFor: () => ({
-    limited: false,
+    unwatched: false,
     warmWhenUnseen: false,
     createLadder: () => ({
       frame: mockLadderFrame,
@@ -102,6 +103,7 @@ const pack: IScenePack = {
 };
 const source: ISceneSource = {
   identity: 'project',
+  surface: 'graph' as const,
   version: '1',
   name: 'Test',
   load: () => Promise.resolve(pack),

@@ -18,6 +18,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * pins read the way the notes draw them (`curveGainDb`).
  */
 import en from '../../../common/i18n/en';
+import de from '../../../common/i18n/de';
+import es from '../../../common/i18n/es';
+import fr from '../../../common/i18n/fr';
+import hi from '../../../common/i18n/hi';
+import italian from '../../../common/i18n/it';
+import ja from '../../../common/i18n/ja';
+import ko from '../../../common/i18n/ko';
+import pt from '../../../common/i18n/pt';
+import ru from '../../../common/i18n/ru';
+import zh from '../../../common/i18n/zh';
+import zhHant from '../../../common/i18n/zh-Hant';
+import { LOCALES } from '../../../common/i18n';
 import { DSP_PRESETS } from '../../../common/dsp/presets';
 import { GENRE_NOTES } from '../../../common/dsp/genreNotes';
 import { GENRE_MEASURED } from '../../../common/dsp/genreEvidence';
@@ -27,7 +39,6 @@ import {
   inGenreChain,
 } from '../../../common/dsp/genreRack';
 import { GENRE_RACKS, genreChainId } from '../../../common/dsp/genres';
-import ELECTRONIC_RACKS from '../../../common/dsp/genres/electronic';
 import ROCK_RACKS from '../../../common/dsp/genres/rock';
 import type { IEqSettings } from '../../../common/dsp/chain';
 import { curveGainDb } from '../../../renderer/dsp/genreNotesModel';
@@ -57,14 +68,6 @@ const loudestIn = (curve: IEqSettings, from: number, to: number) => {
   }
   return loudest;
 };
-/** The deepest the curve plays anywhere, 20 Hz to 20 kHz. */
-const deepest = (curve: IEqSettings) => {
-  let low = Infinity;
-  for (let hz = 20; hz <= 20_000; hz *= 2 ** (1 / 24)) {
-    low = Math.min(low, curveGainDb(curve, hz));
-  }
-  return low;
-};
 
 /**
  * Where a genre's research, quoted by its notes, forbids a lift: nothing
@@ -83,11 +86,14 @@ const NEVER_LIFTED: Readonly<Record<string, readonly [number, number]>> = {
   bhangra: [40, 120],
   bachata: [3_000, 8_000],
   ballad: [6_000, 10_000],
+  // "The sibilance just above it is eased, not lifted."
+  dancePop: [6_500, 9_000],
 };
 
 /** Where a genre's notes say its bass is mono, the corner that makes it so. */
 const MONO_UNDER: Readonly<Record<string, number>> = {
   pop: 140,
+  dancePop: 120,
   electronic: 150,
   edm: 150,
   house: 150,
@@ -130,6 +136,43 @@ describe('a genre’s notes', () => {
           `${rack.id} ${stage} ${Boolean(text[key(rack.id, `stage.${stage}`)])}`,
         ).toBe(`${rack.id} ${stage} ${inGenreChain(rack, stage)}`);
       });
+    });
+  });
+
+  it('is in every language, never English standing in for one', () => {
+    // Dictionaries are partial and fall back to English by design, so a note
+    // left out of one language would read as English there without anything
+    // failing. Every genre note is in all twelve, and stays so: a stage
+    // switched on for a genre brings its line in each of them.
+    const others: Record<string, Partial<Record<string, string>>> = {
+      de,
+      es,
+      fr,
+      hi,
+      it: italian,
+      ja,
+      ko,
+      pt,
+      ru,
+      zh,
+      'zh-Hant': zhHant,
+    };
+    expect(Object.keys(others).sort()).toEqual(
+      LOCALES.map((one) => one.code)
+        .filter((code) => code !== 'en')
+        .sort(),
+    );
+    const notes = Object.keys(text).filter((one) => one.startsWith('genre.'));
+    // The control: the notes are there to look for.
+    expect(notes.length).toBeGreaterThan(1000);
+    Object.entries(others).forEach(([code, dictionary]) => {
+      expect({
+        code,
+        missing: notes.filter((one) => !dictionary[one]),
+        stale: Object.keys(dictionary).filter(
+          (one) => one.startsWith('genre.') && !(one in text),
+        ),
+      }).toEqual({ code, missing: [], stale: [] });
     });
   });
 
@@ -197,22 +240,11 @@ describe('a genre’s notes', () => {
   });
 
   it('keeps every “most of any” it claims', () => {
-    const presets = GENRE_RACKS.map((rack) => ({
-      rack,
-      preset: presetOf(rack),
-    }));
     // Ambient: "the widest of any genre".
     const widest = Math.max(
       ...GENRE_RACKS.map((rack) => rack.dimension?.highWidth ?? 0),
     );
     expect(rackOf('ambient').dimension?.highWidth).toBe(widest);
-    // Metal: "the deepest cut of any genre".
-    const cuts = presets.map(({ rack, preset }) => ({
-      id: rack.id,
-      low: preset.curve ? deepest(preset.curve) : 0,
-    }));
-    const deepestCut = Math.min(...cuts.map((one) => one.low));
-    expect(cuts.find((one) => one.id === 'metal')?.low).toBe(deepestCut);
     // Classical and Orchestra: "the longest look-ahead and release of any genre".
     const longestLook = Math.max(
       ...GENRE_RACKS.map((rack) => rack.maximizer.lookAheadMs),
@@ -228,13 +260,32 @@ describe('a genre’s notes', () => {
     expect(rackOf('progressiveRock').maximizer.lookAheadMs).toBe(
       Math.max(...ROCK_RACKS.map((rack) => rack.maximizer.lookAheadMs)),
     );
-    // Pop punk: "the lightest ceiling in the rock family".
-    expect(rackOf('popPunk').maximizer.driveDb).toBe(
-      Math.min(...ROCK_RACKS.map((rack) => rack.maximizer.driveDb)),
-    );
-    // Lo-fi: "a little more drive than its siblings".
-    expect(rackOf('lofi').maximizer.driveDb).toBe(
-      Math.max(...ELECTRONIC_RACKS.map((rack) => rack.maximizer.driveDb)),
-    );
+  });
+
+  it('describes Metal’s measured body control without requiring an extreme scoop', () => {
+    const { curve } = presetOf(rackOf('metal'));
+    if (!curve) {
+      throw new Error('no curve for metal');
+    }
+    const body = [200, 315, 500, 800].map((hz) => curveGainDb(curve, hz));
+    expect(Math.min(...body)).toBeGreaterThanOrEqual(-2.1);
+    expect(Math.max(...body)).toBeLessThan(0);
+    expect(text[key('metal', 'pin.315.why')]).toContain('without hollowing');
+    // A returned deep scoop must fail even if the note stays unchanged.
+    const scooped = {
+      ...curve,
+      bands: curve.bands.map((band) =>
+        band.frequency === 315 ? { ...band, gainDb: -4 } : band,
+      ),
+    };
+    expect(curveGainDb(scooped, 315)).toBeLessThan(-2.1);
+  });
+
+  it('describes fixed gain at the original source level', () => {
+    ['popPunk', 'lofi'].forEach((id) => {
+      expect(presetOf(rackOf(id)).settings.normalizer.mode).toBe('off');
+    });
+    expect(text['genre.notes.fixedMaximizer']).toContain('fixed gain');
+    expect(text['genre.notes.fixedMaximizer']).toContain('−1 dBTP');
   });
 });

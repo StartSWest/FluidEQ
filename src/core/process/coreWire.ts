@@ -7,8 +7,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /**
  * What crosses between Electron's main and the core's own process
  * (`coreProcess.ts`, `main/coreProcess/coreClient.ts`): never a block of
- * sound, only what is made of it — a clock's step, a desktop frame asked
- * for, a trim to write. The window's sound port is handed across whole and
+ * sound, only what is made of it — a desktop frame asked for, a trim to
+ * write. The window's sound port is handed across whole and
  * the blocks go down it from the core straight to the window.
  *
  * Each side reads the other's messages through the parser here, so a message
@@ -23,13 +23,6 @@ export type TToCore =
   | { kind: 'desktop-want'; wanted: boolean }
   | { kind: 'desktop-read'; id: number }
   | { kind: 'desktop-output-changed' }
-  | {
-      kind: 'clock-follow';
-      id: number;
-      secondsPerStep: number;
-      wanted: boolean;
-    }
-  | { kind: 'clock-reset'; id: number }
   | { kind: 'headroom-follow'; state: IApoHeadroomState }
   | { kind: 'headroom-edited' }
   | { kind: 'headroom-output-changed' }
@@ -42,8 +35,6 @@ export type TFromCore =
   | { kind: 'port-gone'; id: number }
   | { kind: 'desktop-frame'; id: number; frame: IDesktopFrame }
   | { kind: 'desktop-serves'; serves: boolean }
-  | { kind: 'clock-step'; id: number }
-  | { kind: 'clock-lost'; id: number }
   | { kind: 'trim'; id: number; trimDb: number };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -77,7 +68,6 @@ export const parseToCore = (raw: unknown): TToCore | undefined => {
   switch (raw.kind) {
     case 'port':
     case 'desktop-read':
-    case 'clock-reset':
       return isId(raw.id) ? { kind: raw.kind, id: raw.id } : undefined;
     case 'desktop-want':
       return typeof raw.wanted === 'boolean'
@@ -87,18 +77,6 @@ export const parseToCore = (raw: unknown): TToCore | undefined => {
     case 'headroom-edited':
     case 'headroom-output-changed':
       return { kind: raw.kind };
-    case 'clock-follow':
-      return isId(raw.id) &&
-        isFiniteNumber(raw.secondsPerStep) &&
-        raw.secondsPerStep > 0 &&
-        typeof raw.wanted === 'boolean'
-        ? {
-            kind: 'clock-follow',
-            id: raw.id,
-            secondsPerStep: raw.secondsPerStep,
-            wanted: raw.wanted,
-          }
-        : undefined;
     case 'headroom-follow':
       return isHeadroomState(raw.state)
         ? {
@@ -134,8 +112,6 @@ export const parseFromCore = (raw: unknown): TFromCore | undefined => {
         ? { kind: 'log', level: raw.level, message: raw.message }
         : undefined;
     case 'port-gone':
-    case 'clock-step':
-    case 'clock-lost':
       return isId(raw.id) ? { kind: raw.kind, id: raw.id } : undefined;
     case 'desktop-frame':
       return isId(raw.id) && isFrame(raw.frame)

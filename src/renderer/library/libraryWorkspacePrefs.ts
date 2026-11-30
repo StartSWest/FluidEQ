@@ -30,16 +30,50 @@ import {
 
 /**
  * The card width below which the queue floats over the shelf instead of taking
- * a strip beside it.
+ * a column beside it — `$bp-xl`, the standard step.
  *
- * 900 because the panel is 273 of it: below this the shelf is left under 600px,
- * which is where the track table starts losing Album and most of Artist. The
- * queue is worth a fifth of a wide card and not a third of a narrow one.
+ * The card now holds the rail as well (236px, 56 folded below `$bp-lg`), so
+ * at 1280 a 300px queue leaves the shelf about 740px: the details table with
+ * every column a song needs. Narrower, the queue would take it below 600,
+ * where Album and most of Artist go — it is worth a fifth of a wide card and
+ * not a third of a narrow one.
  */
-export const UP_NEXT_FLOAT_WIDTH = 900;
+export const UP_NEXT_FLOAT_WIDTH = 1280;
+
+/** The queue's width before anybody drags its edge: the design's 300px. */
+export const UP_NEXT_DEFAULT_WIDTH = 300;
 
 /** The Up Next panel's width, dragged from its own edge. */
 export const UP_NEXT_WIDTH_KEY = 'fluideq.library.upNextWidth';
+
+/**
+ * Up Next folded (`on`) or open (`off`), as the reader last left it: a
+ * Library built again - after another tab played, at the next launch -
+ * comes back in it, with no slide (Ivan, 2026-11-15). Absent until the
+ * panel has first been shown, so a first launch keeps "folded while empty".
+ */
+export const UP_NEXT_COLLAPSED_KEY = 'fluideq.library.upNextCollapsed';
+
+/**
+ * The shelf rail's width, dragged at its edge (Ivan, 2026-11-15: "we need a
+ * resizable splitter here", of a folder tree whose names were cut). The
+ * design's 236px first; narrower than 180 the counts crowd the names, wider
+ * than 420 the shelf it stands beside loses its table's columns.
+ */
+export const RAIL_WIDTH_KEY = 'fluideq.library.railWidth';
+
+/**
+ * The shelf rail pinned beside the shelf or folded to its glyphs
+ * (`useRailPinned`), as every page's rail can be (Ivan, 2026-11-19: "the
+ * library should be collapsible the same way").
+ */
+export const RAIL_PINNED_KEY = 'fluideq.library.railPinned';
+
+export const RAIL_DEFAULT_WIDTH = 236;
+
+export const RAIL_MIN = 180;
+
+export const RAIL_MAX = 420;
 
 export const UP_NEXT_MIN = 190;
 
@@ -94,7 +128,26 @@ export const SORTS: readonly TLibrarySort[] = [
   'year',
   'added',
   'track',
+  'plays',
+  'length',
 ];
+
+/**
+ * Which way the Folders shelf was read — the tree, or every folder at once —
+ * from when it had two readings behind its chip. The tree is the only one
+ * since the rail took it over (2026-11-14), so the stored choice is removed
+ * the first time a Library opens: a `false` left behind would otherwise sit
+ * in the profile for ever, naming a reading nothing draws.
+ */
+const LEGACY_FOLDER_READING_KEY = 'fluideq.library.folderTree';
+
+export const forgetFolderReading = (): void => {
+  try {
+    window.localStorage.removeItem(LEGACY_FOLDER_READING_KEY);
+  } catch {
+    // Storage refused: there is nothing stored to forget either.
+  }
+};
 
 /**
  * A stored mode, validated against the values that actually exist.

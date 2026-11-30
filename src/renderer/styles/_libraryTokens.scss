@@ -63,3 +63,248 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 $library-wave-span: 180;
 
 $library-wave-step: 4ms;
+
+// *** The studio's surfaces (the "A + C" design, Ivan 2026-11-14) ************
+//
+// Steps of light on the card's own floor instead of boxes inside boxes: the
+// rail, the queue and the status line one step up, a tray or a field a step
+// more, the chosen item a step more again. Each step is the shell's edge tint
+// over whatever floor the card stands on, so a Plus scene's window colours
+// tint the steps with the rest of the window; the mockup's hex values were
+// these same steps measured on its own dark floor.
+$studio-rail: color-mix(in srgb, $edge-tint 2.5%, transparent);
+$studio-surface: color-mix(in srgb, $edge-tint 5%, transparent);
+
+$studio-raise: color-mix(in srgb, $edge-tint 9%, transparent);
+
+$studio-hair: color-mix(in srgb, $edge-tint 8%, transparent);
+
+// The content column's sides: how far the bar, the breadcrumb and the shelf
+// stand in from the rail's hairline and the panel's edge, and the surprise
+// draw with them. It was 22px, and with each row's own inset the titles
+// stood a third of a rail away from the line (Ivan, 2026-11-15: "list and
+// grid have too much padding").
+$library-gutter: 12px;
+
+// THE QUIET FIELD: the Library search's face (`.library-top__search`) for
+// any box typed into or picked from beside it - no fill, a hairline drawn
+// inside, the field corner, and the accent's edge while it has the caret.
+// The Karaoke Maker's fields wear it too (Ivan, 2026-11-15: "no background,
+// same as the search in the Library", "inputs suck").
+// The Library's field is the app's field (`field-surface`): it drew the
+// same no-fill box with its edge as an inset hairline in a grey of its own.
+@mixin quiet-field {
+  @include field-surface;
+  border-radius: $radius-xs;
+  outline: 0;
+}
+
+@mixin quiet-field-focus {
+  border-color: $border-field-focus;
+  box-shadow: none;
+}
+
+// The chosen folder, the playing row: the control set's lit tint, as every
+// chosen thing in the app wears it (it was the accent at 12%, a fourth
+// shade of it).
+$studio-select: $fill-lit;
+
+// THE ONE MARK FOR "HERE" across the Library: the shelf open in the rail,
+// the folder in the tree, the line being sung, the row last opened - a
+// faint accent fill and a straight 2px accent line on the left edge,
+// square-cornered (Ivan, 2026-11-15: "let's make all those highlights like
+// the line in the song list", "same for the Library"). Rounded rows with a
+// 3px inset bar curved at both ends and stood apart from the list's.
+//
+// The line stops short of both ends ("I didn't want the highlight line to
+// cover the full thing, leave top and bottom space"): drawn down the whole
+// edge it ran into the next row's and read as a border. A strip painted
+// over the fill rather than an edge shadow, which cannot stop short, or a
+// pseudo-element, which the lyric lines already spend.
+$studio-mark-line: 2px;
+
+$studio-mark-air: 6px;
+
+@mixin studio-mark {
+  border-radius: 0;
+  background:
+    linear-gradient($secondary-default, $secondary-default) left center /
+      $studio-mark-line calc(100% - #{2 * $studio-mark-air}) no-repeat,
+    $studio-select;
+  box-shadow: none;
+}
+
+// THE STUDIO RAIL: a column of places down a page's left side, on the
+// page's own card and parted from what is open beside it by a hairline -
+// the Library's shelves (`_libraryRail.scss`) and the Scenes tab's places
+// (`PlusRail.scss`), one design (Ivan, 2026-11-17: "redesign the gallery the
+// same way as in the Library"). Its width before it is dragged, and the
+// column it folds to: a row's 10px inset on both sides of a 16px glyph, with
+// the 10px of the list's own inset round that.
+$studio-rail-width: 236px;
+
+$studio-rail-folded: 56px;
+
+// The member's picture on the Scenes rail's account card. Its centre sits on
+// the folded rail's glyph column, so `PlusRail.scss` works the card's inset
+// out from this size: change it there and nowhere else.
+$plus-account-avatar: 36px;
+
+// The rail's name over its places: small spaced capitals a step under the
+// rows' ink, so it reads as the rail's label and never as one of its places
+// (Ivan, 2026-11-17, of the Scenes heading: "less white, so it is distinct
+// from the options").
+@mixin studio-rail-heading {
+  color: $studio-t2;
+  font-size: $studio-text-label;
+  font-weight: $weight-bold;
+  @include tracking(0.12em);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+// THE RAIL'S HEAD: the page's own name beside the rail's pin, a title and
+// not one more spaced-capitals label, so the groups under it read as its
+// parts - one head on every page with a rail (Ivan, 2026-11-19: "the same
+// header that the DSP has" for the Library, the Gaming Lab, Share Audio and
+// Scenes). The pin's square is the line, so the name sits on its middle.
+// The rows' own size, in bold: at 1.125rem it stood over them as a page
+// heading (Ivan, 2026-11-19: "the headers are too big ... exactly the size of
+// the items below, but bold").
+@mixin studio-rail-title {
+  color: $text-primary;
+  font-size: $studio-text-row;
+  font-weight: $weight-bold;
+  letter-spacing: normal;
+  line-height: $control-height-xs;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+// A place in the rail: a glyph and a name on one line, no tile and no box.
+// The caller's states go in the content, ahead of the focus ring: the mark
+// clears the box shadow the ring is drawn with, and the ring must win.
+@mixin studio-rail-item {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  // The theme's muted text, not the studio's second step: at 68% of the
+  // primary the shelves and the folders read as switched off (Ivan,
+  // 2026-11-15: "that text looks like disabled, we need more contrast").
+  color: $text-muted;
+  font-family: inherit;
+  font-size: $studio-text-row;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: $transition-control;
+
+  &:hover {
+    background: $fill-hover;
+    color: $text-primary;
+  }
+
+  @content;
+
+  &:focus-visible {
+    @include focus-ring;
+    outline: none;
+  }
+}
+
+// The place being read: the Library's one mark (`studio-mark`). Its glyph,
+// named by the caller, takes the accent.
+@mixin studio-rail-item-active($icon) {
+  @include studio-mark;
+  color: $text-primary;
+
+  #{$icon} {
+    color: $secondary-light;
+    opacity: 1;
+  }
+}
+
+@mixin studio-rail-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  opacity: 0.8;
+}
+
+// A TAB AS THE LIBRARY DRAWS ONE: a word in the second ink, the chosen one in
+// the first with the accent's 2px drawn inside its foot, so it sits on the
+// row's hairline and nothing moves when it changes hands - the right pane's
+// tabs (`.library-pane__tab`) and the Studio's work under its stage.
+// `$active` names the chosen state as the caller's markup says it; what the
+// chosen tab adds goes in the content.
+// The app's tab (`tab`, `_buttonFaces.scss`) at the Library's size: the
+// Library's tab is where that one came from.
+@mixin studio-tab($active) {
+  font-family: inherit;
+  font-size: $studio-text-meta;
+
+  @include tab($active) {
+    @content;
+  }
+}
+
+// The mockup's type, in the app's rem: 14px rows and names, 13px trees and
+// crumbs, 12px meta, 11px labels. Bigger than the old 11.5px rows on purpose
+// — a long list is read at a glance only when its rows can be (the design's
+// own brief).
+$studio-text-row: 0.875rem;
+
+$studio-text-tree: 0.8125rem;
+
+$studio-text-meta: 0.75rem;
+
+$studio-text-label: 0.6875rem;
+
+$studio-text-title: 1.875rem;
+
+$studio-text-lead: 0.9375rem;
+
+// The mockup's three levels of ink: t1 the reader's own (`$text-primary`),
+// t2 a step down for what qualifies it (an artist, a count), t3 the quietest
+// for labels and facts. Mixed from the window's own text colour, so a light
+// theme and a Plus scene's colours carry them as they carry t1; the shipped
+// muted and faint inks are lighter than the mockup's t2 and t3 by more than a
+// step, and a long list read flat with them.
+// The shares are custom properties because a light window needs more of the
+// ink to reach the same reading: the tag editor takes more there
+// (`_libraryTags.scss`).
+$studio-t2: color-mix(
+  in srgb,
+  $text-primary var(--studio-t2-share, 68%),
+  transparent
+);
+
+$studio-t3: color-mix(
+  in srgb,
+  $text-primary var(--studio-t3-share, 44%),
+  transparent
+);
+
+// THE TAG EDITOR'S CHANGED AND ADDED VALUES: the ink of the state on a tint
+// of it. 16% of the accent and 11% of the green on a dark window; on a light
+// one (`_libraryTags.scss`) 8% of each, where 16% and 11% were pale washes
+// that took the inks on them under 4.5:1.
+$tags-changed-fill: color-mix(
+  in srgb,
+  $secondary-default var(--tags-changed-share, 16%),
+  transparent
+);
+
+$tags-added-fill: color-mix(
+  in srgb,
+  $ink-added var(--tags-added-share, 11%),
+  transparent
+);
+
+// Ink on the accent: the filled button's own (`.button`), the accent's label.
+$studio-on-accent: $on-accent;

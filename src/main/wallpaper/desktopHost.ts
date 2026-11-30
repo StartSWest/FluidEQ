@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { spawn } from 'child_process';
 import log from 'electron-log';
+import { startHelper } from '../helperSpawn';
 import type { TSpawnSceneHost } from '../lighting/lampSceneHost';
 import type {
   ISceneHostScene,
@@ -90,15 +91,47 @@ export const createDesktopHost = ({
   const monitors = new Map<number, IDesktopMonitorEvents>();
   let nextMonitor = 1;
 
+  /**
+   * Refused outright (`helperSpawn.ts`): a run that draws nothing and ends
+   * as one that ended later does — after the call that started it returns,
+   * so no monitor is told it failed from inside its own opening.
+   */
+  const refused = () => {
+    const self = {
+      send: () => undefined,
+      stop: () => undefined,
+      pid: () => undefined,
+    };
+    queueMicrotask(() => {
+      if (run === self) {
+        run = undefined;
+      }
+      const open = [...monitors.values()];
+      monitors.clear();
+      open.forEach((events) =>
+        events.failed(0, 'lost', 'Windows refused to start it'),
+      );
+    });
+    return self;
+  };
+
   const start = () => {
-    const child = spawnHost(executable, [
-      '--parent-pid',
-      String(process.pid),
-      '--angle-dir',
-      angleDir,
-      '--mode',
-      'desktop',
-    ]);
+    const child = startHelper(
+      'Desktop scene host',
+      () =>
+        spawnHost(executable, [
+          '--parent-pid',
+          String(process.pid),
+          '--angle-dir',
+          angleDir,
+          '--mode',
+          'desktop',
+        ]),
+      'its monitors say so, and the next one set tries again',
+    );
+    if (!child) {
+      return refused();
+    }
     let ended = false;
     let said = '';
     const self = {

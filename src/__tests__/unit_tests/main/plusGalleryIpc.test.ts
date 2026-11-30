@@ -8,6 +8,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * @jest-environment node
  */
 
+// These hold the server's old download paths. Scene files from R2 (server
+// 0117) are held by sceneMediaApi.test.ts; here every download is told to
+// read the old way, which is what an app hears while the server's switch is
+// off.
+jest.mock('../../../main/plus/sceneMediaApi', () => ({
+  ...jest.requireActual('../../../main/plus/sceneMediaApi'),
+  fetchSceneMedia: jest.fn(async () => ({ kind: 'fallback' })),
+}));
+/* eslint-disable import/first -- the mock above goes before the imports, as the Electron one does */
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -87,6 +96,8 @@ const row = (over: Record<string, unknown> = {}) => ({
 let root: string;
 let entitled: boolean;
 let signedIn: boolean;
+let currentAccount: string;
+let beforeObjectRead: (() => Promise<void>) | undefined;
 let store: IMemberSceneStore;
 let announced: number;
 let refreshed: number;
@@ -96,9 +107,19 @@ let calls: Array<{ url: string; search: string; body?: unknown }>;
 let bucket: Map<string, unknown>;
 let rows: unknown[];
 
+/**
+ * What `published_scene_file` answers: 404 is a server before it (the fixed
+ * paths), null a scene with no file in the gallery any more.
+ */
+let publishedFile: 'old-server' | 'none' = 'old-server';
 const fetchImpl = (async (input: string | URL, init?: RequestInit) => {
   const parsed = new URL(String(input));
   const url = `${parsed.origin}${parsed.pathname}`;
+  if (url.endsWith('/rpc/published_scene_file')) {
+    return publishedFile === 'none'
+      ? fakeResponse(200, null)
+      : fakeResponse(404, {});
+  }
   calls.push({
     url,
     search: parsed.search,
@@ -108,6 +129,7 @@ const fetchImpl = (async (input: string | URL, init?: RequestInit) => {
   // cache (`fetchEnvelope`), as on the real storage server.
   const object = url.match(/member-scenes\/(.+)$/)?.[1];
   if (object) {
+    await beforeObjectRead?.();
     return bucket.has(object)
       ? fakeResponse(200, bucket.get(object))
       : fakeResponse(400, { error: 'not_found' });
@@ -129,7 +151,7 @@ const fetchImpl = (async (input: string | URL, init?: RequestInit) => {
 
 let listAuthorization: IGalleryAccess['authorize'];
 const access = (): IGalleryAccess => ({
-  accountId: () => (signedIn ? ME : undefined),
+  accountId: () => (signedIn ? currentAccount : undefined),
   entitled: () => entitled,
   // Plus owns every scene while it lasts (`sceneOwnership.ts`).
   owns: () => entitled,
@@ -164,7 +186,10 @@ beforeEach(() => {
   root = fs.mkdtempSync(path.join(os.tmpdir(), 'fluideq-gallery-ipc-'));
   entitled = true;
   signedIn = true;
+  currentAccount = ME;
+  beforeObjectRead = undefined;
   listAuthorization = undefined;
+  publishedFile = 'old-server';
   announced = 0;
   refreshed = 0;
   calls = [];
@@ -484,6 +509,33 @@ describe('adding', () => {
     });
     expect(store.list()).toEqual([]);
   });
+
+  // What Plus keeps of an add (`subscriptionAdds.ts`): the scenes it brought
+  // are the only downloads its ending may delete, so every add that lands
+  // must say so, and one that does not must not.
+  it('tells Plus of each scene it put in the looks, and of none it refused', async () => {
+    const added: string[] = [];
+    const registration = setup();
+    registration.dispose();
+    handlers.clear();
+    registerPlusGalleryIpc({
+      access: access(),
+      store,
+      refreshBlocked: async () => undefined,
+      announce: () => undefined,
+      onAdded: (lookId) => added.push(lookId),
+    });
+    publishScene(SOMEONE);
+    await invoke('plus-gallery-add', SOMEONE, 'neon-city', 1);
+    expect(added).toEqual([memberLookId(SOMEONE, 'neon-city')]);
+
+    entitled = false;
+    expect(await invoke('plus-gallery-add', SOMEONE, 'neon-city', 1)).toEqual({
+      ok: false,
+      reason: 'not-entitled',
+    });
+    expect(added).toHaveLength(1);
+  });
 });
 
 describe('pictures', () => {
@@ -510,6 +562,31 @@ describe('pictures', () => {
     ).toHaveLength(1);
   });
 
+  // Premium 0103: out of the gallery, an owned scene's picture is the copy
+  // kept for its owners.
+  it('shows an owned scene its maker unpublished from the picture kept for its owners', async () => {
+    setup();
+    publishedFile = 'none';
+    bucket.set(`${SOMEONE}/neon-city/unpublished/picture.webp`, webpBytes());
+    expect(
+      await invoke('plus-gallery-picture', SOMEONE, 'neon-city', 3),
+    ).toMatch(/^data:image\/webp;base64,/);
+    expect(calls.map((call) => call.url)).toEqual([
+      expect.stringMatching(/neon-city\/unpublished\/picture\.webp$/),
+    ]);
+  });
+
+  it('asks for no kept picture of a scene the account does not own', async () => {
+    setup();
+    entitled = false;
+    publishedFile = 'none';
+    bucket.set(`${SOMEONE}/neon-city/unpublished/picture.webp`, webpBytes());
+    expect(
+      await invoke('plus-gallery-picture', SOMEONE, 'neon-city', 3),
+    ).toBeUndefined();
+    expect(calls).toEqual([]);
+  });
+
   it('shows nothing that is not a WebP', async () => {
     setup();
     bucket.set(`${SOMEONE}/neon-city/picture.webp`, new Uint8Array(64));
@@ -518,7 +595,7 @@ describe('pictures', () => {
     ).toBeUndefined();
   });
 
-  it('lets a member scene be tasted without owning it, and never keeps it', async () => {
+  it('serves only the photograph to an account that does not own the scene', async () => {
     setup();
     entitled = false;
     bucket.set(`${SOMEONE}/neon-city/picture.webp`, webpBytes());
@@ -531,8 +608,6 @@ describe('pictures', () => {
         1,
       ),
     ).toMatch(/^data:image\/webp;base64,/);
-    // Every scene's page plays it for its taste (server 0056 hands every
-    // signed-in account the file); the page stops it after ten seconds.
     expect(
       await invoke<Promise<TGalleryPreviewOutcome>>(
         'plus-gallery-preview',
@@ -540,7 +615,8 @@ describe('pictures', () => {
         'neon-city',
         1,
       ),
-    ).toMatchObject({ ok: true, own: false, pack: { id: 'neon-city' } });
+    ).toEqual({ ok: false, reason: 'not-entitled' });
+    expect(calls.some((call) => call.url.endsWith('scene.json'))).toBe(false);
     // Keeping it is for an account that owns it.
     expect(
       await invoke<Promise<TGalleryAddOutcome>>(
@@ -554,7 +630,7 @@ describe('pictures', () => {
     expect(announced).toBe(0);
   });
 
-  it('asks the server for an official scene’s taste, owned or not, and tells a refusal from no answer', async () => {
+  it('does not request unowned official content and preserves real owner download errors', async () => {
     setup();
     entitled = false;
     // A server from before 0056 keeps FluidEQ's own files for Plus.
@@ -566,6 +642,7 @@ describe('pictures', () => {
         47,
       ),
     ).toEqual({ ok: false, reason: 'not-entitled' });
+    expect(calls).toEqual([]);
     // A server that cannot answer is unavailable, never a refusal.
     entitled = true;
     expect(
@@ -586,6 +663,64 @@ describe('pictures', () => {
       await invoke('plus-gallery-preview', SOMEONE, 'neon-city', 1),
     ).toEqual({ ok: false, reason: 'not-entitled' });
     expect(calls).toEqual([]);
+  });
+
+  it('never returns a former owner’s cached scene to a nonowner account', async () => {
+    setup();
+    publishScene(SOMEONE);
+    expect(
+      await invoke('plus-gallery-preview', SOMEONE, 'neon-city', 1),
+    ).toMatchObject({ ok: true });
+    const requested = calls.length;
+    // Use a third-party scene so the new account is not its creator.
+    currentAccount = FLUIDEQ_CREATOR_ID;
+    entitled = false;
+    expect(
+      await invoke('plus-gallery-preview', SOMEONE, 'neon-city', 1),
+    ).toEqual({ ok: false, reason: 'not-entitled' });
+    expect(calls).toHaveLength(requested);
+  });
+
+  it.each(['account', 'ownership'] as const)(
+    'withholds an in-flight download after %s changes',
+    async (change) => {
+      setup();
+      publishScene(SOMEONE);
+      let finish: () => void = () => undefined;
+      let started: () => void = () => undefined;
+      const downloading = new Promise<void>((resolve) => {
+        started = resolve;
+      });
+      beforeObjectRead = () => {
+        started();
+        return new Promise<void>((resolve) => {
+          finish = resolve;
+        });
+      };
+      const pending = invoke<Promise<TGalleryPreviewOutcome>>(
+        'plus-gallery-preview',
+        SOMEONE,
+        'neon-city',
+        1,
+      );
+      await downloading;
+      if (change === 'account') {
+        currentAccount = FLUIDEQ_CREATOR_ID;
+      } else {
+        entitled = false;
+      }
+      finish();
+      expect(await pending).toEqual({ ok: false, reason: 'not-entitled' });
+    },
+  );
+
+  it('lets the creator preview their own published scene without buying it', async () => {
+    setup();
+    entitled = false;
+    publishScene(ME);
+    expect(
+      await invoke('plus-gallery-preview', ME, 'neon-city', 1),
+    ).toMatchObject({ ok: true, own: true });
   });
 });
 

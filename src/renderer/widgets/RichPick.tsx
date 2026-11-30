@@ -14,7 +14,7 @@ import {
   useState,
 } from 'react';
 import { useTranslation } from '../utils/I18nContext';
-import foldForSearch from '../utils/foldForSearch';
+import { searchMatcher } from '../../common/searchText';
 import Glyph from '../community/Glyph';
 import Chevron from '../icons/Chevron';
 import MenuIcon from '../icons/MenuIcon';
@@ -40,6 +40,8 @@ export interface IRichPickEntry {
    * pick with whatever unlocks it, rather than the row doing nothing.
    */
   locked?: string;
+  /** Something the row says about itself at its end: a state, never an action. */
+  trailing?: ReactNode;
 }
 
 interface IRichPickProps {
@@ -92,6 +94,23 @@ interface IRichPickProps {
    * under the pointer.
    */
   renderPreview?: (id: string | undefined, close: () => void) => ReactNode;
+  /** Told each time the menu opens, for a caller that refreshes its rows. */
+  onOpen?: () => void;
+  /**
+   * The menu's own frame, for a caller whose menu is more than a menu - the
+   * Studio's projects, a window its reader sizes (`ResizableMenu`). Handed
+   * what `AnchoredMenu` would have been; the default is `AnchoredMenu`.
+   */
+  renderMenu?: (menu: IRichPickMenu) => ReactNode;
+}
+
+/** What frames the open menu: where it hangs, and what it holds. */
+export interface IRichPickMenu {
+  anchor: HTMLElement | null;
+  isOpen: boolean;
+  className: string;
+  maxHeight: number | undefined;
+  children: ReactNode;
 }
 
 export interface IRichPickFavourites {
@@ -99,6 +118,11 @@ export interface IRichPickFavourites {
   onToggle: (id: string) => void;
   addLabel: string;
   removeLabel: string;
+  /**
+   * The mark at the row's end: the star for favourites, the pin where rows
+   * are pinned to the top (the Studio's projects). The same toggle either way.
+   */
+  icon?: 'star' | 'pin';
   /**
    * Rows that take no star, drawn as plain full-width rows — a "None", which
    * is the absence of a choice rather than one worth keeping.
@@ -183,6 +207,17 @@ const RichPick = ({
   renderFooter,
   favourites,
   renderPreview,
+  onOpen,
+  renderMenu = (menu) => (
+    <AnchoredMenu
+      anchor={menu.anchor}
+      isOpen={menu.isOpen}
+      className={menu.className}
+      maxHeight={menu.maxHeight}
+    >
+      {menu.children}
+    </AnchoredMenu>
+  ),
 }: IRichPickProps) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
@@ -293,17 +328,17 @@ const RichPick = ({
   }, []);
 
   const matches = useMemo(() => {
-    const needle = foldForSearch(query.trim());
-    if (!needle) {
+    if (!query.trim()) {
       return entries;
     }
     // The group heading counts as part of every entry under it, so typing
     // "genre" brings back the genres — the heading is on screen next to the
     // names and reads as something you can search for.
+    const matchesQuery = searchMatcher(query);
     return entries.filter((entry) =>
-      foldForSearch(
-        `${entry.name} ${entry.hint} ${groupLabel(entry.group)}`,
-      ).includes(needle),
+      matchesQuery(
+        `${entry.name} ${entry.hint} ${entry.id} ${groupLabel(entry.group)}`,
+      ),
     );
   }, [entries, groupLabel, query]);
 
@@ -380,7 +415,9 @@ const RichPick = ({
               aria-checked={entry.id === activeId}
               className={`rich-pick__item${
                 entry.id === activeId ? ' is-active' : ''
-              }${entry.locked ? ' is-locked' : ''}`}
+              }${entry.locked ? ' is-locked' : ''}${
+                entry.trailing ? ' has-trailing' : ''
+              }`}
               title={entry.locked}
               onClick={() => pick(entry.id)}
               onPointerEnter={
@@ -393,6 +430,7 @@ const RichPick = ({
                 <strong>{entry.name}</strong>
                 <small>{entry.hint}</small>
               </span>
+              {entry.trailing}
               {entry.locked && (
                 <Glyph name="lock" className="rich-pick__item-lock" />
               )}
@@ -420,7 +458,9 @@ const RichPick = ({
                   {item}
                   <button
                     type="button"
-                    className={`rich-pick__star${isFavourite ? ' is-on' : ''}`}
+                    className={`rich-pick__star${isFavourite ? ' is-on' : ''}${
+                      favourites.icon === 'pin' ? ' is-pin' : ''
+                    }`}
                     aria-pressed={isFavourite}
                     aria-label={`${
                       isFavourite ? favourites.removeLabel : favourites.addLabel
@@ -430,7 +470,7 @@ const RichPick = ({
                     }
                     onClick={() => favourites.onToggle(entry.id)}
                   >
-                    <MenuIcon name="star" />
+                    <MenuIcon name={favourites.icon ?? 'star'} />
                   </button>
                 </div>
               ) : (
@@ -469,6 +509,7 @@ const RichPick = ({
           // Opening, the preview starts at the chosen row.
           if (!isOpen) {
             setPreviewId(activeId || undefined);
+            onOpen?.();
           }
           setIsOpen(!isOpen);
         }}
@@ -489,15 +530,14 @@ const RichPick = ({
       {/* Out of the panel, because the panel clips — see AnchoredMenu. This one
           is as tall as the list, so near the bottom of a scrolled editor it was
           losing its last entries entirely. */}
-      <AnchoredMenu
-        anchor={rootRef.current}
-        isOpen={isOpen}
-        className={`rich-pick__menu${renderPreview ? ' has-preview' : ''}${
+      {renderMenu({
+        anchor: rootRef.current,
+        isOpen,
+        className: `rich-pick__menu${renderPreview ? ' has-preview' : ''}${
           menuClassName ? ` ${menuClassName}` : ''
-        }`}
-        maxHeight={menuMaxHeight}
-      >
-        {renderPreview ? (
+        }`,
+        maxHeight: menuMaxHeight,
+        children: renderPreview ? (
           // The list keeps its own column and its width, so a picker with a
           // preview reads the same as one without, and the column beside it
           // scrolls on its own when a short window cuts it.
@@ -509,8 +549,8 @@ const RichPick = ({
           </>
         ) : (
           menuBody
-        )}
-      </AnchoredMenu>
+        ),
+      })}
     </div>
   );
 };

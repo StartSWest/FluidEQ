@@ -9,7 +9,11 @@
  * nothing is fetched before that.
  */
 const HELP_FILMS: Readonly<Record<string, readonly string[]>> = {
+  start: ['walkthrough'],
   looks: ['custom-looks'],
+  // The fresh full-window overview is Help's recording. What's New keeps its
+  // original film and timings so released clients never receive mismatched copy.
+  games: ['gaming-lab-overview'],
 };
 
 /**
@@ -23,6 +27,11 @@ const HELP_FILMS: Readonly<Record<string, readonly string[]>> = {
  *   first page now goes over all of them (Ivan, 2026-10-28: "remove all other
  *   videos we have, only keep the visualizer one"), and only the custom
  *   looks' film, the visualizer's, stays.
+ *
+ * A film recorded again takes a new name when what it shows changed (the old
+ * `game-presets` is now `gaming-lab`): a released app streams its films from
+ * the site by name with its own captions bundled, so a new film under an old
+ * name would play under captions written for another.
  */
 export const FILMS_AWAY: readonly string[] = [
   'compact-player',
@@ -33,7 +42,6 @@ export const FILMS_AWAY: readonly string[] = [
   'engine-sound',
   'every-output',
   'fluideq-engine',
-  'game-presets',
   'headphone-presets',
   'karaoke',
   'karaoke-maker',

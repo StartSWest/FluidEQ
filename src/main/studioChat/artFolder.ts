@@ -9,7 +9,7 @@ import path from 'path';
 import type { IMcpToolResult } from '../studioAgent/mcpProtocol';
 
 /**
- * Where ChatGPT's pictures are kept, inside the project: `art/`, which the
+ * Where the scene's own pictures are kept, inside the project: `art/`, which the
  * build never reads, so a picture made and not used costs the published
  * scene nothing. Read and written only as plain files in a plain folder.
  */
@@ -22,6 +22,14 @@ export const text = (words: string): IMcpToolResult['content'][number] => ({
   type: 'text',
   text: words,
 });
+
+/**
+ * What a picture tool says after "cannot be read", so Claude can tell the
+ * member what to do: Electron's decoder in main reads PNG and JPEG only (a
+ * WebP decodes to nothing there).
+ */
+export const READABLE_PICTURES =
+  'FluidEQ reads PNG and JPEG pictures: ask the member for it as one of those, or use another picture of the project.';
 
 export const failure = (words: string): IMcpToolResult => ({
   content: [text(words)],

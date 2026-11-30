@@ -21,6 +21,7 @@ import log from 'electron-log';
 import fs from 'fs';
 import type { TAudioEngine } from '../common/audioEngine';
 import { IDeviceProfileSettings, IState } from '../common/constants';
+import { ENGINE_READS_NONE, engineReadsOf } from '../common/dsp/engineLine';
 import {
   createApoGuard,
   isApoOnAnyOutput,
@@ -39,6 +40,7 @@ import { runEngineSetup } from './engineSetup';
 import { readAudioEngineStatus } from './engineStatus';
 import { registerAudioEngineIpc, TReflushResult } from './ipc/audioEngine';
 import { registerCurveComparisonIpc } from './ipc/curveComparison';
+import { registerMicSoundIpc } from './ipc/micSound';
 import { registerTrebleDesignIpc } from './ipc/trebleDesign';
 import type { IMainSession } from './mainSession';
 import {
@@ -47,6 +49,7 @@ import {
   getFluidEngineDllPath,
   isEngineInstalled,
   isEqualizerAPOInstalled,
+  readMicEffectsEnabled,
 } from './registry';
 import {
   writeSystemDspChain,
@@ -109,9 +112,7 @@ export interface IEngineServicesDeps {
   /** Rewrites the current state into whichever engine is chosen now. */
   reflush: () => Promise<TReflushResult>;
   /** A switch of engine finished — `IAudioEngineIpcDeps.onSwitched`. */
-  onEngineSwitched: (from: TAudioEngine | null) => void;
-  /** The window changed the edited output's rack: what it plays now. */
-  onRackChanged: () => void;
+  onEngineSwitched: () => void;
 }
 
 /**
@@ -126,7 +127,6 @@ export const registerEngineServices = ({
   presetDirForDevice,
   reflush,
   onEngineSwitched,
-  onRackChanged,
 }: IEngineServicesDeps) => {
   const outputSound = createOutputSoundStore(
     state,
@@ -218,13 +218,7 @@ export const registerEngineServices = ({
           }
         : undefined,
     getPlaybackGuid: () => session.playbackAudioDevice?.guid,
-    // Told once the edit is recorded — the save's synchronous part — and
-    // not after the disk: what plays changed at the edit.
-    saveOutputDsp: (edit) => {
-      const saving = outputSound.saveDsp(edit);
-      onRackChanged();
-      return saving;
-    },
+    saveOutputDsp: outputSound.saveDsp,
     isOutputDspCurrent: (edit) =>
       session.outputDspOverrides?.get(edit.deviceId) === edit.settings,
     writeOutputDsp: (configDirPath, edit) => {
@@ -280,9 +274,52 @@ export const registerEngineServices = ({
       automatic: automaticSetup,
     }).repair,
     automatic: automaticSetup,
-    onSwitched: onEngineSwitched,
+    onSwitched: () => {
+      onEngineSwitched();
+      // The microphones' racks follow the switch like the outputs': written
+      // into the FluidEQ Engine's folder when it is the one chosen now.
+      micSound
+        .republish()
+        .catch((error: unknown) =>
+          log.error('Could not write the microphones’ racks', error),
+        );
+    },
   });
   session.installedEngineVersion = engineIpc.installedEngineVersion;
 
-  return { apoGuard, writeLegacyRack: engineIpc.writeLegacyRack };
+  const micSound = registerMicSoundIpc({
+    userDataDir,
+    getEngine: () => session.audioEngine,
+    isSwitching: () => session.engineSwitching,
+    isEngineInstalled,
+    getConfigPath,
+    readMicEffects: readMicEffectsEnabled,
+    engineReads: async () => {
+      try {
+        return engineReadsOf(await engineIpc.installedEngineVersion());
+      } catch (error) {
+        log.warn('Writing the mic racks without their newer stages', error);
+        return ENGINE_READS_NONE;
+      }
+    },
+    writeSystemDspChain,
+  });
+  /**
+   * At launch, like the outputs' racks: the quit reset deleted every
+   * endpoint's file, and a mic must come back with its sound. Called by
+   * main once the launch engine is chosen (`onAppReady`), never from here:
+   * this runs at module load, when no engine is chosen yet, and a write then
+   * answered "not the FluidEQ Engine" and wrote nothing — after every start
+   * the mic passed through untouched until a dial on its tab was moved
+   * (2026-11-22, Ivan's Kraken: attached, and no rack file in the folder).
+   */
+  const republishMicRacks = (): void => {
+    micSound
+      .republish()
+      .catch((error: unknown) =>
+        log.error('Could not write the microphones’ racks', error),
+      );
+  };
+
+  return { apoGuard, republishMicRacks };
 };

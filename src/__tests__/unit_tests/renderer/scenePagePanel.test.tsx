@@ -16,7 +16,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import '@testing-library/jest-dom';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   FLUIDEQ_CREATOR_ID,
@@ -72,6 +72,21 @@ jest.mock('../../../renderer/plus/ScenePreview', () => ({
     mockDrawn = onDrawn;
     return <div data-testid="scene-preview" />;
   },
+}));
+// What the preview hears is its own hook's (quietDemoAudio.test.tsx); here only
+// whether it is the demo song, for the stage's tag.
+let mockDemo = false;
+jest.mock('../../../renderer/audio/useQuietDemoAudio', () => ({
+  __esModule: true,
+  default: () => ({
+    audio: {
+      points: [],
+      waveform: [],
+      isPaused: false,
+      readFrame: () => undefined,
+    },
+    demo: mockDemo,
+  }),
 }));
 jest.mock('../../../renderer/plus/scenePictures', () => ({
   useScenePicture: () => ({ state: 'none' }),
@@ -195,10 +210,13 @@ describe('the panel beside the stage', () => {
     expect(panel.getByText('plus.official.badge')).toHaveClass(
       'community__role',
     );
-    // A fact said as a line with its mark, not a stretched pill.
-    expect(panel.getByText('store.scene.yours')).toHaveClass(
+    // A fact said as a line with its mark, not a stretched pill. Played
+    // through Plus, not got with a credit: included, never "yours for good"
+    // (Ivan, 2026-11-28: owned wins, and only owned).
+    expect(panel.getByText('subscription.included')).toHaveClass(
       'gallery-included',
     );
+    expect(panel.queryByText('store.scene.yours')).toBeNull();
     expect(panel.getByText('store.official.fine')).toBeInTheDocument();
     // FluidEQ's own scenes are Plus looks, not member scenes.
     expect(
@@ -298,6 +316,20 @@ describe('the stage while the scene starts', () => {
     );
     expect(screen.getByText('plus.scene.playing')).toBeInTheDocument();
   });
+
+  it('says so on the stage while the scene moves to the demo song, nothing playing', async () => {
+    mockDemo = true;
+    try {
+      await openScene(official);
+      act(() => mockDrawn?.(frame(1)));
+      expect(screen.getByText('plus.scene.demoSong')).toHaveClass(
+        'gallery-preview__tag',
+      );
+      expect(screen.queryByText('plus.scene.playing')).toBeNull();
+    } finally {
+      mockDemo = false;
+    }
+  });
 });
 
 describe('the stage while the scene downloads', () => {
@@ -334,7 +366,7 @@ describe('the stage while the scene downloads', () => {
 });
 
 describe('the versions on a scene’s page', () => {
-  it('names this version, what is new in it, and folds the earlier ones away', async () => {
+  it('names this version and what is new in it, and lists no earlier one', async () => {
     const galleryVersions = jest.fn().mockResolvedValue({
       ok: true,
       versions: [
@@ -375,18 +407,52 @@ describe('the versions on a scene’s page', () => {
     expect(panel.getByText('plus.version.new')).toBeInTheDocument();
     expect(panel.getByText('plus.version.whatsNew:3')).toBeInTheDocument();
     expect(panel.getByText('Peaks stay whole')).toBeInTheDocument();
-    // The earlier versions only: this one is already said above.
+    // A scene plays its latest version only (Ivan, 2026-11-28): the
+    // history the server answered is asked for, and none of it is shown.
+    await waitFor(() =>
+      expect(galleryVersions).toHaveBeenCalledWith(
+        FLUIDEQ_CREATOR_ID,
+        'aurora',
+      ),
+    );
+    expect(panel.queryByText('First light')).toBeNull();
     expect(
-      await panel.findByText('plus.version.earlier:2'),
-    ).toBeInTheDocument();
-    expect(panel.getByText('First light')).toBeInTheDocument();
-    expect(panel.getByText('plus.version.noNote')).toBeInTheDocument();
-    expect(galleryVersions).toHaveBeenCalledWith(FLUIDEQ_CREATOR_ID, 'aurora');
+      panelElement
+        .querySelector('.gallery-versions')
+        ?.querySelector('ol, ul, button'),
+    ).toBeNull();
   });
 
-  it('marks nothing new on a scene’s first version', async () => {
-    const { panel } = await openScene({ ...official, firstVersion: 2 });
-    expect(panel.queryByText('plus.version.new')).toBeNull();
-    expect(panel.queryByText(/plus\.version\.earlier/)).toBeNull();
+  // Whether the member owns it, made it or neither: no version is offered
+  // to save or play, because only the latest is on the server.
+  it('offers no Save or Play on any version, owned or not', async () => {
+    Object.defineProperty(window, 'electron', {
+      configurable: true,
+      value: {
+        ipcRenderer: {
+          ...bridge,
+          galleryVersions: jest.fn().mockResolvedValue({
+            ok: true,
+            versions: [
+              { version: 3, publishedAt: new Date().toISOString() },
+              { version: 2, publishedAt: '2026-09-01T12:00:00Z' },
+            ],
+          }),
+        },
+      },
+    });
+    const updated = { ...official, version: 3 };
+    bridge.listGallery.mockResolvedValue({
+      ok: true,
+      scenes: [updated, member],
+      more: false,
+    });
+    const { panel, panelElement } = await openScene(updated);
+    expect(
+      panelElement.querySelector('.gallery-versions__line'),
+    ).toHaveTextContent(/^plus\.version\.pageLine:3,/);
+    expect(
+      panel.queryAllByRole('button', { name: /^plus\.version\./ }),
+    ).toHaveLength(0);
   });
 });

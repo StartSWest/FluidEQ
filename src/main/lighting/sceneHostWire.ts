@@ -13,6 +13,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * the reference this reader is tested against, so the two ends are held to
  * one layout.
  */
+import type { IScenePack } from '../../common/scenePacks';
 
 export const SCENE_HOST_MAGIC = 0x484e4353; // "SCNH"
 const HEADER_BYTES = 12;
@@ -107,6 +108,16 @@ export const messageWriter = (kind: number): IMessageWriter => {
   };
   return writer;
 };
+
+/**
+ * Whether the host's program draws a pack as the page does. Not one with
+ * contract 9's palettes or single colours (2026-11-08, `scenePalette.ts`,
+ * `sceneColourControl.ts`): the page binds them (`sceneGl.ts`), and the
+ * host's program (`scene_program.cpp`) knows contract 8 and has none of
+ * them to bind, so such a scene would draw with every colour at zero.
+ */
+export const hostDrawsPack = (pack: IScenePack): boolean =>
+  !pack.palettes?.length && !pack.colours?.length;
 
 export interface ISceneHostParam {
   id: string;

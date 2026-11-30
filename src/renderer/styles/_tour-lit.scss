@@ -1,0 +1,433 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+
+// 2.6's slides, look A (Ivan, 2026-11-25): the words on one line, a large
+// live picture of the real page under them, three numbered points under
+// that (`LitSlide`, `TourLiveFigure`), and the first page's window turning
+// from white to dark as its handle is dragged (`TourSplitWindow`). Flat:
+// edges and steps of light, no shadow anywhere (Ivan, 2026-11-19).
+
+.tour-lit {
+  grid-template-rows: auto minmax(220px, 1fr) auto;
+  gap: calc(var(--tour-unit) * 1.2);
+
+  // Under a list of the rest, the picture gives the list its room.
+  &:has(.tour-lit__also) {
+    grid-template-rows: auto minmax(160px, 1fr) auto auto;
+  }
+}
+
+.tour-lit__head {
+  display: grid;
+  align-items: end;
+  gap: calc(var(--tour-unit) * 0.6) calc(var(--tour-unit) * 1.8);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+}
+
+.tour-lit__name {
+  display: grid;
+  min-width: 0;
+  gap: calc(var(--tour-unit) * 0.5);
+}
+
+.tour-lit__lead {
+  display: grid;
+  min-width: 0;
+  gap: calc(var(--tour-unit) * 0.7);
+  justify-items: start;
+
+  .tour-slide__lead {
+    font-size: calc(var(--tour-unit) * 1.05);
+  }
+}
+
+.tour-lit__figure {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+}
+
+// A tall panel: the picture down the left, the words and points beside it,
+// top to bottom.
+.tour-lit--tall {
+  align-content: start;
+  column-gap: calc(var(--tour-unit) * 2);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+
+  .tour-lit__figure {
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
+
+  .tour-lit__head {
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tour-lit__points {
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// *** The live picture ******************************************************
+
+.tour-live {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  place-items: center;
+}
+
+// The window's own floor under the panel, so it reads as the page it is.
+// The drawing is clipped to the frame's corners; the numbers are not, so
+// one can stand just outside a part at the frame's edge.
+.tour-live__frame {
+  position: relative;
+  border: 1px solid $border-subtle;
+  border-radius: $radius-l;
+  background: $surface-base;
+}
+
+.tour-live__drawing {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  border-radius: calc(#{$radius-l} - 1px);
+}
+
+.tour-live__mark {
+  position: absolute;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  color: $on-accent;
+  border-radius: 50%;
+  background: $secondary-default;
+  outline: 2px solid $surface-panel;
+  font-size: $text-small;
+  font-weight: $weight-bold;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  place-items: center;
+  translate: -50% -50%;
+
+  // A ring out of each number, three times as the slide arrives and then
+  // still: enough to find the numbers, never a light that keeps blinking.
+  &::after {
+    position: absolute;
+    border: 2px solid $secondary-default;
+    border-radius: 50%;
+    content: '';
+    inset: -2px;
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &::after {
+      animation: tour-mark-ring 1.6s $ease-out 3 both;
+    }
+
+    &:nth-of-type(2)::after {
+      animation-delay: 0.35s;
+    }
+
+    &:nth-of-type(3)::after {
+      animation-delay: 0.7s;
+    }
+  }
+}
+
+@keyframes tour-mark-ring {
+  from {
+    opacity: 0.85;
+    scale: 1;
+  }
+
+  to {
+    opacity: 0;
+    scale: 1.9;
+  }
+}
+
+// *** The three points ******************************************************
+
+.tour-lit__points {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: calc(var(--tour-unit) * 0.9) calc(var(--tour-unit) * 1.6);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+
+  li {
+    display: grid;
+    align-items: start;
+    color: $text-muted;
+    font-size: calc(var(--tour-unit) * 0.98);
+    gap: calc(var(--tour-unit) * 0.7);
+    grid-template-columns: auto minmax(0, 1fr);
+    line-height: 1.5;
+  }
+}
+
+.tour-lit__number {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  color: $secondary-light;
+  border: 1.5px solid $secondary-default;
+  border-radius: 50%;
+  font-size: $text-small;
+  font-weight: $weight-bold;
+  font-variant-numeric: tabular-nums;
+  place-items: center;
+}
+
+// The rest of the release, a quiet list under the last slide of a part.
+.tour-lit__also {
+  display: grid;
+  padding-top: calc(var(--tour-unit) * 0.9);
+  border-top: 1px solid $border-subtle;
+  gap: calc(var(--tour-unit) * 0.5);
+
+  ul {
+    display: grid;
+    margin: 0;
+    padding-left: 1.1em;
+    color: $text-muted;
+    font-size: calc(var(--tour-unit) * 0.95);
+    gap: calc(var(--tour-unit) * 0.3) calc(var(--tour-unit) * 1.6);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    line-height: 1.45;
+  }
+}
+
+// *** The first page ********************************************************
+
+// The head, then the window in everything that is left: the stage's whole
+// width, and its height down to the foot (Ivan, 2026-11-25: "the new
+// windows, the light and black we show, need to cover the whole scene").
+.tour-lit--window {
+  gap: calc(var(--tour-unit) * 0.9);
+  grid-template-rows: auto minmax(240px, 1fr);
+}
+
+// Kicker, title and lead stacked on the left, with nothing beside them.
+// It stops short of the frame's close button on the right, so it can rise
+// into the band the stage otherwise keeps clear for that button, and the
+// window has those pixels.
+.tour-lit__opener {
+  display: grid;
+  min-width: 0;
+  padding-inline-end: 48px;
+  gap: calc(var(--tour-unit) * 0.3);
+  justify-items: start;
+
+  .tour-slide__title {
+    font-size: calc(var(--tour-unit) * 1.9);
+  }
+
+  .tour-slide__lead {
+    font-size: calc(var(--tour-unit) * 1.05);
+    line-height: 1.4;
+  }
+}
+
+// The stage's top and foot are kept tight on this page too: at the window's
+// size every pixel of height is 1.6 of width.
+.feature-tour__stage:has(> .tour-lit--window) {
+  padding-top: calc(var(--tour-unit) * 1.1);
+  padding-bottom: var(--tour-unit);
+}
+
+// The window over its caption; the window's room takes every pixel the
+// caption leaves.
+.tour-lit__figure--window {
+  gap: calc(var(--tour-unit) * 0.45);
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+// What to do with the handle, under the window and centred on it.
+.tour-lit__hint {
+  margin: 0;
+  color: $text-faint;
+  font-size: calc(var(--tour-unit) * 0.92);
+  text-align: center;
+}
+
+// Its room is a container, so the window takes the largest size of its own
+// shape that fits, whatever the slide leaves it.
+.tour-split {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  container-type: size;
+  place-items: center;
+}
+
+.tour-split__window {
+  --seam: 50%;
+
+  position: relative;
+  width: min(100cqw, 160cqh);
+  overflow: hidden;
+  border: 1px solid $border-subtle;
+  border-radius: $radius-l;
+  aspect-ratio: 1920 / 1200;
+  background: $surface-base;
+  user-select: none;
+}
+
+.tour-split__picture {
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+
+// White from the left edge to the seam: the pointer moving right makes the
+// window whiter, as the Brightness slider does.
+.tour-split__picture--white {
+  clip-path: inset(0 calc(100% - var(--seam)) 0 0);
+}
+
+// The handle: the line and its grip, inside a strip wide enough to take with
+// a finger, which is all of the window that answers the pointer. The seam
+// stands between a white picture and a dark one whatever the window's own
+// colours, so each part is the accent edged in the ink that is written on the
+// accent (`$on-accent`): a dark window's bright accent reads on the dark
+// picture and its dark ink on the white one, and a white window's deep accent
+// and white ink the other way round.
+.tour-split__seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--seam);
+  display: grid;
+  width: 40px;
+  outline: none;
+  cursor: ew-resize;
+  place-items: center;
+  touch-action: none;
+  translate: -50% 0;
+}
+
+.tour-split__line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 4px;
+  border-inline: 1px solid $on-accent;
+  background: $secondary-default;
+  translate: -50% 0;
+}
+
+// 36px across on a window of ordinary size, down to 28px where the slide leaves
+// the window a strip (an 800x600 window draws it 166px tall), so the grip never
+// stands over a fifth of the picture. The strip around it stays 40px for a
+// finger, and `GRIP_REACH_PX` is the largest grip's half and edge.
+.tour-split__grip {
+  position: relative;
+  display: grid;
+  width: clamp(28px, min(6.6cqw, 10.5cqh), 36px);
+  box-sizing: border-box;
+  aspect-ratio: 1;
+  color: $on-accent;
+  border: 2px solid $on-accent;
+  border-radius: $radius-pill;
+  background: $secondary-default;
+  place-items: center;
+  transition: $transition-control;
+
+  svg {
+    width: 56%;
+    height: 56%;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+  }
+}
+
+// A step away from the ink under the pointer and further held, as the loud
+// button takes it: lighter under a dark window's dark ink, darker under a
+// white window's white one.
+.tour-split__seam:hover .tour-split__grip {
+  background: color-mix(in oklab, $secondary-default 86%, $on-accent-far);
+}
+
+.tour-split__seam[data-dragging] .tour-split__grip {
+  background: color-mix(in oklab, $secondary-default 74%, $on-accent-far);
+}
+
+.tour-split__seam:focus-visible .tour-split__grip {
+  @include focus-outline;
+}
+
+.tour-split__tag {
+  position: absolute;
+  bottom: 12px;
+  padding: 3px 9px;
+  color: $text-primary;
+  border: 1px solid $border-subtle;
+  border-radius: $radius-2xs;
+  background: $surface-panel;
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+}
+
+.tour-split__tag--white {
+  left: 12px;
+}
+
+.tour-split__tag--dark {
+  right: 12px;
+}
+
+// *** Narrow windows ********************************************************
+
+@media (max-width: $bp-md) {
+  .tour-lit--tall {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(260px, 1fr) auto;
+
+    .tour-lit__figure {
+      grid-row: 2;
+    }
+  }
+
+  .tour-lit__head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tour-lit__points,
+  .tour-lit__also ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// A short window (a laptop's 600-odd pixels): the picture gives way first,
+// never the words.
+@media (max-height: 700px) {
+  .tour-lit {
+    grid-template-rows: auto minmax(150px, 1fr) auto;
+    gap: calc(var(--tour-unit) * 0.8);
+  }
+
+  .tour-lit--window {
+    grid-template-rows: auto minmax(180px, 1fr);
+  }
+}

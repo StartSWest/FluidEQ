@@ -20,9 +20,8 @@ import { MutableRefObject } from 'react';
 import {
   IHitRegion,
   IMakerPlot,
-  MAX_NOTE_MIDI,
-  MIN_NOTE_MIDI,
   drawRoundedRect,
+  makerPitchAtY,
 } from '../makerCanvasGeometry';
 import {
   ICanvasSelectionBox,
@@ -30,6 +29,13 @@ import {
   INotePaintDraft,
 } from '../makerCanvasTypes';
 import { readAccent, readAccentLight } from '../../utils/theme';
+import { glowForSide } from '../karaokeCanvasInk';
+import {
+  noteBoxHeight,
+  paintNoteBox,
+  paintNoteName,
+  unsungNoteFill,
+} from '../pitchNoteBox';
 
 export interface IPaintOverlaysInput {
   plot: IMakerPlot;
@@ -81,8 +87,9 @@ export const paintOverlays = (
     right: plotRight,
     top: plotTop,
     bottom: plotBottom,
-    height: plotHeight,
+    semitoneHeight,
     timeX,
+    noteY,
   } = plot;
 
   const notePaintDraft = notePaintDraftRef.current;
@@ -95,28 +102,38 @@ export const paintOverlays = (
       plotRight,
       Math.max(notePaintDraft.startX + 5, notePaintDraft.currentX),
     );
-    const centerY = Math.max(plotTop, Math.min(plotBottom, notePaintDraft.y));
-    const noteHeight = Math.max(
-      8,
-      (plotHeight / (MAX_NOTE_MIDI - MIN_NOTE_MIDI)) * 0.8,
-    );
-    context.save();
-    context.fillStyle = readAccent(0.34, 'rgba(58, 242, 222, .34)');
-    context.strokeStyle = readAccentLight(1, '#a2fff7');
-    context.lineWidth = 1.5;
-    context.shadowColor = readAccent(1, '#20e6d4');
-    context.shadowBlur = 12;
-    drawRoundedRect(
-      context,
+    // On the row the note will be committed to (`makerPitchAtY`), so the
+    // draft shows its pitch rather than wherever the press happened to be.
+    const draftMidi = makerPitchAtY(plot, notePaintDraft.y);
+    const noteHeight = noteBoxHeight(semitoneHeight);
+    const top =
+      Math.max(
+        plotTop + noteHeight / 2,
+        Math.min(plotBottom - noteHeight / 2, noteY(draftMidi)),
+      ) -
+      noteHeight / 2;
+    // The note being written is the note it will be, the player's box with
+    // its ring and its name (Ivan, 2026-11-16: "tiene que puntearse de la
+    // misma forma que el player"). It was a glowing pill while the pen was
+    // down and turned into a flat box on release.
+    const draftRight = Math.max(left + 5, right);
+    paintNoteBox(context, {
       left,
-      centerY - noteHeight / 2,
-      Math.max(5, right - left),
-      noteHeight,
-      noteHeight / 2,
-    );
-    context.fill();
-    context.stroke();
-    context.restore();
+      right: draftRight,
+      top,
+      height: noteHeight,
+      kind: 'normal',
+      fill: unsungNoteFill('normal'),
+      ringed: true,
+    });
+    paintNoteName(context, {
+      midi: draftMidi,
+      left,
+      right: draftRight,
+      top,
+      ringed: true,
+      bold: false,
+    });
   }
 
   const selectionBox = selectionBoxRef.current;
@@ -142,7 +159,9 @@ export const paintOverlays = (
     context.strokeStyle = readAccentLight(0.88, 'rgba(126, 255, 244, .88)');
     context.lineWidth = 1.25;
     context.setLineDash([6, 4]);
-    context.shadowColor = readAccent(0.55, 'rgba(31, 226, 208, .55)');
+    context.shadowColor = glowForSide(
+      readAccent(0.55, 'rgba(31, 226, 208, .55)'),
+    );
     context.shadowBlur = 8;
     context.fillRect(
       left,
@@ -178,7 +197,7 @@ export const paintOverlays = (
       : readAccent(0.8, 'rgba(104, 241, 231, .8)');
     context.lineWidth = targetWord ? 2.2 : 1.5;
     context.setLineDash(targetWord ? [] : [7, 5]);
-    context.shadowColor = readAccent(1, '#20e6d4');
+    context.shadowColor = glowForSide(readAccent(1, '#20e6d4'));
     context.shadowBlur = targetWord ? 14 : 8;
     context.beginPath();
     context.moveTo(noteLinkDrag.startX, noteLinkDrag.startY);

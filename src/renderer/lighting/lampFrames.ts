@@ -4,11 +4,14 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { createAxisCells, readAbsoluteLevels } from 'common/autoBalanceCapture';
 import { MAX_GAIN, MIN_GAIN } from 'common/constants';
 import { SCENE_TIME_WRAP_S } from 'common/sceneUniformContract';
 import { getEaseFactor } from 'common/smoothing';
 import { holdEnergy, type ISpectrumEnergy } from 'common/spectrumEnergy';
+import {
+  createAxisCells,
+  readAbsoluteLevels,
+} from '../utils/autoBalanceCapture';
 import {
   FFT_SIZE,
   NO_POINTS,
@@ -34,8 +37,8 @@ import type { ILightingSceneFrame } from './lightingSceneMessages';
  * music is heard as: the spectrum against the track's own loudest, the
  * waveform, the scene's clock and its fade in. The window's listener makes
  * its frames with this (`lightingListener.ts`), on Chromium's analyser; the
- * lamps' C++ host makes its own (`LampListener`), and `lampFrameFixture.ts`
- * runs this very code on the analyser's clone to hold the two together.
+ * lamps' C++ host makes its own (`LampListener`), held to what this made on
+ * 2026-11-02 (`lamp_frame_fixture.h`); the music heard here has changed since.
  */
 
 export interface IHeardFrame {

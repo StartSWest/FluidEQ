@@ -109,7 +109,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     padding-bottom: 2px;
   }
 
+  .dsp-rail-level,
   .dsp-rail-processors,
+  .dsp-rail-output,
   .dsp-rail-playback {
     flex-direction: row;
     gap: 2px;
@@ -120,17 +122,49 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     justify-content: space-around;
   }
 
+  // The playback group's rule, on the level group's other side.
+  .dsp-rail-level {
+    flex: 0 0 auto;
+    margin-bottom: 0;
+    padding-bottom: 0;
+    padding-right: 4px;
+    border-bottom: 0;
+    border-right: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
+  }
+
+  .dsp-rail-output,
   .dsp-rail-playback {
     flex: 0 0 auto;
     margin-top: 0;
     padding-top: 0;
     padding-left: 4px;
     border-top: 0;
-    border-left: 1px solid rgba($white, 0.09);
+    border-left: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
   }
 
   .dsp-rail-group-label {
     display: none;
+  }
+
+  // A strip of glyphs has no room for a switch beside each: the buttons
+  // stand in the strip as they did before the rows had switches, each with
+  // its lamp.
+  .dsp-rail-row {
+    display: contents;
+
+    // The strip's own measure below, over the row's.
+    > .dsp-rail-tab {
+      min-width: 38px;
+      flex: 0 1 48px;
+    }
+  }
+
+  .dsp-rail-switch {
+    display: none;
+  }
+
+  .dsp-rail-row.has-switch .dsp-rail-lamp {
+    display: block;
   }
 
   .dsp-rail-tab {
@@ -170,7 +204,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
     &:hover:not(:disabled) {
       background: transparent;
-      color: rgba($white, 0.9);
+      color: color-mix(in srgb, $ink 90%, transparent);
       // The rail is a horizontal strip of icons here, not a vertical list.
       // The nudge on the wide layout leans toward the stage the tab opens;
       // there is no such direction in a row, and 2px of sideways travel
@@ -247,11 +281,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   min-width: 168px;
   margin-right: auto;
   margin-left: auto;
-  padding: 8px 12px 4px;
-  // Like every box on the card (`dsp-box`), which is also what its needle's
-  // trail fades toward (`DspPhaseMeter.tsx`). It was the card's colour laid
-  // over the card while the boxes beside it were the plot's, a step darker,
-  // so it was the one lighter block in the row (Ivan, 2026-09-22).
+  padding: 0 0 4px;
+  // Flat on the card like every block on a stage (`dsp-box`), which is also
+  // what its needle's trail fades toward (`DspPhaseMeter.tsx`).
   @include dsp-box;
 }
 
@@ -279,14 +311,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   width: 20px;
   height: 18px;
   padding: 0;
-  border: 0;
-  border-radius: 5px;
-  background: none;
-  color: $text-faint;
-  cursor: pointer;
-  transition:
-    background 130ms ease,
-    color 130ms ease;
+  // A segment of the phase choice (`segmented-option`).
+  @include segmented-option;
 
   svg {
     width: 14px;
@@ -301,13 +327,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     stroke-linejoin: round;
   }
 
-  &:hover {
-    color: $text-muted;
-  }
-
   &.is-selected {
-    background: color-mix(in srgb, $secondary-default 18%, transparent);
-    color: $secondary-default;
+    @include segmented-option-chosen;
   }
 }
 
@@ -434,7 +455,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // when each part of the sound arrives and nothing else, so it must not read as
 // another flavour of the generators above it.
 .dsp-band-align {
-  border-color: rgba(132, 168, 255, 0.28);
+  // The one fill a stage keeps, inside the card's edge like every band.
   background: rgba(132, 168, 255, 0.05);
 }
 

@@ -3,6 +3,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
 } from 'react';
 import { memberLookId } from 'common/memberScenes';
@@ -16,18 +17,33 @@ import StudioChat from './chat/StudioChat';
 import StudioChatColumn from './chat/StudioChatColumn';
 import useStageCapture from './chat/useStageCapture';
 import { useStudioChat } from './chat/studioChatStore';
+import studioChatAtRest from './chat/chatAtRest';
+import usePublishMakesRoomForAsk from './usePublishMakesRoomForAsk';
 import StudioCode, { problemLinesOf } from './StudioCode';
+import StudioCompileNotes from './StudioCompileNotes';
+import { useCodeDraft } from './codeDraftStore';
 import StudioMeters from './StudioMeters';
 import StudioNewProjectDialog from './StudioNewProjectDialog';
-import StudioProblems from './StudioProblems';
+import StudioProblems, {
+  FILE_KEYS,
+  firstErrorLine,
+  STUDIO_PROBLEMS_ID,
+} from './StudioProblems';
+import { prefersReducedMotion } from '../utils/bandReveal';
 import StudioProjects from './StudioProjects';
+import { useSceneReview } from '../plus/sceneReviewStore';
 import StudioPublishDialog from './StudioPublishDialog';
 import StudioShareDialog from './StudioShareDialog';
 import StudioShipCard from './StudioShipCard';
 import StudioShipInspect from './StudioShipInspect';
+import StudioShipMemberCopy from './StudioShipMemberCopy';
 import StudioDrawing from './StudioDrawing';
 import StudioFramingDialog from './StudioFramingDialog';
+import Glyph from '../community/Glyph';
+import StudioFullscreenPanes from './StudioFullscreenPanes';
 import StudioListen from './StudioListen';
+import StudioAnimations from './animations/StudioAnimations';
+import useStudioAnimations from './animations/useStudioAnimations';
 import StudioPictures, { pictureName } from './StudioPictures';
 import StudioSettings from './StudioSettings';
 import StudioStageArea from './StudioStageArea';
@@ -39,32 +55,42 @@ import { studioBenchCost, studioBenchStatus } from './studioBenchStatus';
 import { useStarterLabelsShown } from './studioStarterGuide';
 import useStudioStarter from './useStudioStarter';
 import StudioTune from './StudioTune';
-import StudioVersion from './StudioVersion';
+import StudioVersionLine from './StudioVersionLine';
+import { benchPublishCall, studioVersionLine } from './versionLine';
 import StudioWork, { type TStudioWorkTab } from './StudioWork';
 import useStudioBenchLayout from './useStudioBenchLayout';
 import useStudioAmbientTuning from './useStudioAmbientTuning';
 import useStudioBaseline from './useStudioBaseline';
 import useStudioKeep from './useStudioKeep';
 import useStudioTuning from './useStudioTuning';
+import useStudioWindowColours from './useStudioWindowColours';
+import StudioWindowColours from './StudioWindowColours';
 import useScenePictures from './useScenePictures';
 import useStudioPublish from './useStudioPublish';
 import useStudioReading from './useStudioReading';
 import useStudioSharing, { type ISharingNotice } from './useStudioSharing';
 import useStudioPreviewFile from './useStudioPreviewFile';
-import useStudioTint from './useStudioTint';
+import useStudioAppColours from './useStudioAppColours';
+import useStudioTint, { studioBuildKey } from './useStudioTint';
 import { useStudioGridShown } from './studioPaper';
 import useStudioSize from './useStudioSize';
-import StudioStage, {
-  type TStageHeard,
-  type TStageTrouble,
-} from './StudioStage';
+import useFullscreenPanes from './useFullscreenPanes';
+import useFullscreenShown from './useFullscreenShown';
+import useStageViewForAgent from './useStageViewForAgent';
+import { useStageMotion } from './stageMotion';
+import type { TStageHeard, TStageTrouble } from './StudioStage';
+import StudioStageSound from './StudioStageSound';
 import type { TStudioSignal } from './studioSignals';
 import StudioStageLoading from './StudioStageLoading';
 import troubleHoldsBack from './stageTrouble';
+import unfitReason from './unfitReason';
+import type { IStudioColours, IStudioPalettes } from './StudioSettings';
 import { linkStudioFolder, type IStudioView } from './studioStore';
 
 interface IStudioBenchProps {
   view: IStudioView;
+  /** Brings the EQ page and its graph forward, for Play on the graph. */
+  onShowGraph: () => void;
 }
 
 /**
@@ -76,26 +102,54 @@ interface IStudioBenchProps {
  * first one starts and everything that needs a scene waits, unlit, where it
  * will be.
  */
-export default function StudioBench({ view }: IStudioBenchProps) {
+export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
   const { t, locale } = useTranslation();
   const { state, pack, serial, problems } = view;
   const [signal, setSignal] = useState<TStudioSignal>('live');
-  const { size, isPlayer, exitFullscreen, toggleFullscreen, togglePlayer } =
-    useStudioSize();
+  const {
+    size,
+    preview,
+    hasPlayerParts,
+    exitFullscreen,
+    toggleFullscreen,
+    togglePreview,
+    togglePlayerParts,
+  } = useStudioSize();
+  // Full screen fills the screen with the grid, not the stage alone, so the
+  // work pane and the chat can stand over the scene (Ivan, 2026-11-11).
+  const gridRef = useRef<HTMLDivElement>(null);
+  // `size` is what the member pressed for and what the stage asks the screen
+  // for; everything laid out for full screen follows the screen itself, so it
+  // changes in the frame the screen does and never before or after it
+  // (`useFullscreenShown.ts`).
+  const isScreenFull = useFullscreenShown(gridRef);
+  const fullPanes = useFullscreenPanes(isScreenFull);
+  useStageViewForAgent(preview);
+  const { motion, toggleMotion } = useStageMotion();
   const isGridShown = useStudioGridShown();
+  // A Code tab file's unsaved draft, once main has built it, plays in place
+  // of what is saved (`codeDraftStore.ts`). Each draft is a version of its
+  // own to the stage, numbered below zero so it never meets a saved one.
+  const codeDraft = useCodeDraft(state.activeId);
+  const stageSerial = codeDraft ? -codeDraft.serial : serial;
   const [stageProblem, setStageProblem] = useState<{
     identity?: string;
     serial: number;
     value: TStageTrouble;
   }>();
   const trouble =
-    stageProblem?.identity === state.activeId && stageProblem?.serial === serial
+    stageProblem?.identity === state.activeId &&
+    stageProblem?.serial === stageSerial
       ? stageProblem.value
       : undefined;
   const setTrouble = useCallback(
     (value: TStageTrouble) =>
-      setStageProblem({ identity: state.activeId, serial, value }),
-    [state.activeId, serial],
+      setStageProblem({
+        identity: state.activeId,
+        serial: stageSerial,
+        value,
+      }),
+    [state.activeId, stageSerial],
   );
   const [scale, setScale] = useState(1);
   const [notice, setNotice] = useState<ISharingNotice>();
@@ -107,19 +161,42 @@ export default function StudioBench({ view }: IStudioBenchProps) {
   const { isWide } = useStudioBenchLayout(benchRef);
   const sharing = useStudioSharing();
   const picture = useScenePictures(t('studio.picture.files'), view);
+  const animations = useStudioAnimations(view);
   // How many times this bench has published, so the scene just published
   // becomes what Reset goes back to without reopening the project.
   const [publications, setPublications] = useState(0);
   const baseline = useStudioBaseline(state.activeId, publications);
   const tuner = useStudioTuning(pack, state.activeId, baseline);
+  const windowColours = useStudioWindowColours(
+    pack,
+    state.activeId,
+    baseline,
+    pack && state.activeId ? studioBuildKey(state.activeId, serial) : undefined,
+  );
   const ambient = useStudioAmbientTuning(pack, state.activeId, baseline);
+  const colourControls: IStudioColours = {
+    params: tuner.colourParams,
+    values: tuner.colours,
+    canReset: tuner.canResetColour,
+    onChange: tuner.setColour,
+    onCommit: tuner.chooseColour,
+    onReset: tuner.resetColour,
+  };
+  const palettes: IStudioPalettes = {
+    params: tuner.paletteParams,
+    values: tuner.palettes,
+    canReset: tuner.canResetPalette,
+    onChange: tuner.setPalette,
+    onCommit: tuner.choosePalette,
+    onReset: tuner.resetPalette,
+  };
 
   // A new version is a new chance: whatever went wrong with the last one is
   // forgotten until this one says otherwise.
   useEffect(() => {
     setStageProblem(undefined);
     setNotice(undefined);
-  }, [serial, state.activeId]);
+  }, [stageSerial, state.activeId]);
 
   const project = state.projects.find((entry) => entry.id === state.activeId);
   const folderName = project?.folderName;
@@ -144,15 +221,42 @@ export default function StudioBench({ view }: IStudioBenchProps) {
   }, [lookId]);
   const publishing = useStudioPublish(view, playing, name, onPublished);
   const unfit = !pack || Boolean(problems) || troubleHoldsBack(trouble);
+  // Why, in plain words, for the controls that wait on it (`unfitReason.ts`).
+  const unfitWhy = unfitReason(problems, trouble);
+  const unfitWords =
+    unfitWhy &&
+    t(unfitWhy.key, unfitWhy.file ? { file: t(FILE_KEYS[unfitWhy.file]) } : {});
+  // The problem list under the stage, brought into view and given the
+  // keyboard, from the line that says why a control is off.
+  const showProblems = useCallback(() => {
+    const list = document.getElementById(STUDIO_PROBLEMS_ID);
+    list?.scrollIntoView({
+      block: 'nearest',
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
+    list?.focus({ preventScroll: true });
+  }, []);
   // The Publish dialog plays the scene itself, so the stage behind it stops:
   // two copies of one scene would halve what a slow machine can give either.
   const pausedForPublish = publishing.draft !== undefined;
+  // The Publish dialog open and nothing sent yet: the window colours the
+  // member left to the app are written into the scene first, so the clip it
+  // records and the scene it publishes both carry them. Never once sending
+  // has begun: a change to the scene then would make the clip stale.
+  const { fillAutomatic } = windowColours;
+  const isPublishing = publishing.publishing;
+  useEffect(() => {
+    if (pausedForPublish && !isPublishing) {
+      fillAutomatic();
+    }
+  }, [pausedForPublish, isPublishing, fillAutomatic]);
   // Held here as well as by whichever stage is playing, because the stage and
   // the dialog's hand over in one commit, releases before claims: without
   // this the capture would close and reopen, and the dialog's scene would
   // start on a gap in the music.
   useLiveAudioCapture(playing);
   useStudioTint(pack, state.activeId, serial, playing, benchRef);
+  useStudioAppColours(pack, tuner.tuning, benchRef);
   // A picture of the scene beside its files, so the member's AI can look at
   // what it just made. Not while the Publish dialog has the stage: it is
   // drawing the same scene for a cover at that moment.
@@ -163,8 +267,15 @@ export default function StudioBench({ view }: IStudioBenchProps) {
     playing && !pausedForPublish,
   );
 
-  const chatBusy = useStudioChat().chat?.busy === true;
-  const captureStage = useStageCapture(playing ? pack : undefined, tuner.wave);
+  const { chat, work: chatWork } = useStudioChat();
+  const chatBusy = chat?.busy === true;
+  const chatAtRest = studioChatAtRest(chat, chatWork, project?.id);
+  usePublishMakesRoomForAsk(
+    publishing.draft !== undefined,
+    publishing.publishing,
+    publishing.cancel,
+  );
+  const stageCapture = useStageCapture(playing ? pack : undefined, tuner.wave);
 
   const status = studioBenchStatus({
     chatBusy,
@@ -174,34 +285,61 @@ export default function StudioBench({ view }: IStudioBenchProps) {
   });
   const version = pack?.version;
   const cost = studioBenchCost(trouble, playing, scale);
+  const { standings } = useSceneReview();
+  const standing =
+    project?.sceneId !== undefined ? standings?.[project.sceneId] : undefined;
+  const versionLine =
+    project && version !== undefined
+      ? studioVersionLine({
+          version,
+          gallery: baseline.gallery,
+          record: project.published,
+          standing,
+          inspecting: Boolean(project.official || project.member),
+        })
+      : undefined;
 
   const newProject = () => setNaming(true);
   const closeNaming = useCallback(() => setNaming(false), []);
 
-  const keeping = useStudioKeep(name, tuner.wave, setNotice);
+  const keeping = useStudioKeep(name, tuner.wave, setNotice, onShowGraph);
 
   // "Open a folder…" from the bar and from the empty stage.
   const linkFolder = () => {
     linkStudioFolder().catch(() => undefined);
   };
 
-  // Where keeping, publishing and sending go: a FluidEQ scene opened to look
-  // inside says what it is for instead. Two of them, chosen here, rather
-  // than one with a flag; each stands at the end of the bar.
-  let shipCard = (
-    <StudioShipCard
-      unfit={unfit}
-      onAdd={keeping.add}
-      publishing={publishing.preparing}
-      onPublish={publishing.begin}
-      exporting={sharing.exporting}
-      onExport={sharing.startExport}
-      onSetDesktop={keeping.setDesktop}
-      settingDesktop={keeping.settingDesktop}
-    />
-  );
+  // Where keeping, publishing and sending go: a scene opened to look inside,
+  // FluidEQ's or another member's, says what it is for instead. Three of
+  // them, chosen here, rather than one with flags; each stands at the end of
+  // the bar.
+  let shipCard;
   if (project?.official) {
     shipCard = <StudioShipInspect />;
+  } else if (project?.member) {
+    shipCard = (
+      <StudioShipMemberCopy
+        maker={project.member.maker}
+        version={project.member.version}
+      />
+    );
+  } else {
+    shipCard = (
+      <StudioShipCard
+        unfit={unfit}
+        onAdd={keeping.add}
+        onPlay={keeping.play}
+        publishing={publishing.preparing}
+        onPublish={publishing.begin}
+        exporting={sharing.exporting}
+        onExport={sharing.startExport}
+        onSetDesktop={keeping.setDesktop}
+        settingDesktop={keeping.settingDesktop}
+        unfitReason={unfitWords}
+        onShowProblems={showProblems}
+        publishCall={benchPublishCall(versionLine, chatAtRest)}
+      />
+    );
   }
 
   let stage = (
@@ -214,7 +352,10 @@ export default function StudioBench({ view }: IStudioBenchProps) {
   if (project && !pack && !problems) {
     stage = (
       <div className="studio-stage__well">
-        <div className={`studio-stage studio-stage--${size}`} aria-busy="true">
+        <div
+          className={`studio-stage studio-stage--${isScreenFull ? 'full' : 'graph'}`}
+          aria-busy="true"
+        >
           <StudioStageLoading name={name} />
         </div>
       </div>
@@ -231,14 +372,17 @@ export default function StudioBench({ view }: IStudioBenchProps) {
     // is nothing to keep them together for, and a spread is what the lint rule
     // here exists to refuse — it hides which props a component is really given.
     stage = (
-      <StudioStage
+      <StudioStageSound
         key={`stage:${state.activeId}`}
         identity={state.activeId ?? ''}
-        pack={pack}
-        serial={serial}
+        pack={codeDraft?.pack ?? pack}
+        serial={stageSerial}
         signal={signal}
         size={size}
-        isPlayer={isPlayer}
+        preview={preview}
+        hasPlayerParts={hasPlayerParts}
+        motion={motion}
+        onToggleMotion={toggleMotion}
         wave={tuner.wave}
         isGridShown={isGridShown}
         tuning={tuner.tuning}
@@ -249,14 +393,27 @@ export default function StudioBench({ view }: IStudioBenchProps) {
         onHeard={onHeard}
         onDrawn={onDrawn}
         onExitFullscreen={exitFullscreen}
-        onToggleFullscreen={toggleFullscreen}
+        fullscreenRef={gridRef}
+        captureRef={stageCapture.live}
         controls={
           <>
             <StudioStageControls
-              isFullscreen={size === 'full'}
+              isFullscreen={isScreenFull}
               onFullscreen={toggleFullscreen}
-              isPlayer={isPlayer}
-              onPlayer={togglePlayer}
+              preview={preview}
+              onPreview={togglePreview}
+              hasPlayerParts={hasPlayerParts}
+              onPlayerParts={togglePlayerParts}
+              panes={
+                isScreenFull
+                  ? {
+                      pane: fullPanes.pane,
+                      chat: fullPanes.chat,
+                      onPane: fullPanes.togglePane,
+                      onChat: fullPanes.toggleChat,
+                    }
+                  : undefined
+              }
             />
             {starter.untouched && <StudioStarterLabelsToggle />}
           </>
@@ -280,7 +437,7 @@ export default function StudioBench({ view }: IStudioBenchProps) {
             <StudioChat
               project={project}
               version={version}
-              captureStage={captureStage}
+              captureStage={stageCapture.capture}
             />
           ),
         }),
@@ -304,6 +461,9 @@ export default function StudioBench({ view }: IStudioBenchProps) {
         onWaveReset={tuner.resetWave}
         canResetWave={tuner.canResetWave}
         idle={idle}
+        windowColours={
+          <StudioWindowColours state={windowColours} idle={idle} />
+        }
         settings={
           <StudioSettings
             params={tuner.params}
@@ -315,11 +475,14 @@ export default function StudioBench({ view }: IStudioBenchProps) {
             canResetResponse={tuner.canResetResponse}
             publishedVersion={tuner.publishedVersion}
             onParam={tuner.setParam}
+            onChoose={tuner.chooseParam}
             onResponse={tuner.setResponse}
             onCommit={tuner.commit}
             onResetParams={tuner.resetParams}
             onResetResponse={tuner.resetResponse}
             ambient={ambient}
+            palettes={palettes}
+            colours={colourControls}
           />
         }
       />
@@ -336,15 +499,30 @@ export default function StudioBench({ view }: IStudioBenchProps) {
     panels.code = (
       <StudioCode
         key={project.id}
+        projectId={project.id}
         source={view.source}
+        editable={!project.official && !project.member}
+        // A compile failure is of whatever the stage was handed: the draft
+        // while one plays, which the file being edited answers for, else
+        // what is saved.
         problemLines={problemLinesOf(
           problems,
-          trouble?.kind === 'compile' ? trouble.log : undefined,
+          trouble?.kind === 'compile' && !codeDraft ? trouble.log : undefined,
         )}
+        compile={
+          trouble?.kind === 'compile' && codeDraft
+            ? {
+                lines: problemLinesOf(undefined, trouble.log),
+                message: firstErrorLine(trouble.log),
+              }
+            : undefined
+        }
       />
     );
   }
-  if (project && picture.pictures && picture.pictures.kind !== 'none') {
+  // Offered for every project, as Animations is: a scene with no picture yet
+  // gets a tab that says how to ask for one, never no tab at all.
+  if (project) {
     panels.pictures = (
       <StudioPictures
         pictures={picture.pictures}
@@ -355,6 +533,13 @@ export default function StudioBench({ view }: IStudioBenchProps) {
         }
         onOpen={picture.open}
       />
+    );
+  }
+  // Offered for every project, none made yet included: the tab says how
+  // to ask for one.
+  if (project && animations) {
+    panels.animations = (
+      <StudioAnimations projectId={project.id} animations={animations} />
     );
   }
   const problemCount =
@@ -369,26 +554,22 @@ export default function StudioBench({ view }: IStudioBenchProps) {
           onLinkFolder={linkFolder}
           onOpenFile={sharing.openFile}
         />
-        {/* Beside the scene it belongs to and ahead of the status sentence:
-            the number is a property of the scene, and after a sentence it
-            read as a trailing afterthought. */}
-        {project && version !== undefined && (
-          <StudioVersion
-            version={version}
-            published={tuner.publishedVersion}
+        {/* Where the scene stands, beside the scene it belongs to: the
+            gallery and the bench in one sentence, the review's word, the copy
+            in the looks, and the stage's news. Here and not in the ship row,
+            which is one row by design and full in German at the narrowest
+            window. */}
+        {project && (
+          <StudioVersionLine
+            line={versionLine}
+            standing={standing}
             look={state.look}
+            stage={status}
           />
         )}
-        {project && (
-          <span
-            className={`studio-bench__status is-${status.split('.').pop()}`}
-          >
-            <span className="studio-bench__lamp" aria-hidden="true" />
-            {t(status)}
-          </span>
-        )}
-        {/* In the bar, so what an action says is in view wherever the page
-            was left when it was pressed. */}
+        {/* Drawn in the window's stack of notices (`NoticeDock`), so what an
+            action says is in view wherever the page was left when it was
+            pressed. */}
         <PlusToastStack<ISharingNotice>
           sources={{
             picture: picture.notice,
@@ -402,7 +583,15 @@ export default function StudioBench({ view }: IStudioBenchProps) {
       </div>
 
       <div
-        className={`studio-bench__grid studio-bench__grid--${size}${isWide ? '' : ' is-single'}`}
+        ref={gridRef}
+        className={`studio-bench__grid studio-bench__grid--${isScreenFull ? 'full' : 'graph'}${isWide ? '' : ' is-single'}${isScreenFull ? ` is-full${fullPanes.pane ? ' is-pane-out' : ''}${fullPanes.chat && isWide ? ' is-chat-out' : ''}${fullPanes.slid ? ' is-sliding' : ''}` : ''}`}
+        style={
+          isScreenFull
+            ? ({
+                '--studio-full-pane': `${fullPanes.height * 100}%`,
+              } as CSSProperties)
+            : undefined
+        }
       >
         {/* The stage stays put and the work changes under it (layout A, Ivan
             2026-09-27): one long page under the stage took the scene off the
@@ -410,9 +599,16 @@ export default function StudioBench({ view }: IStudioBenchProps) {
         <div className="studio-bench__main">
           <StudioStageArea
             stage={stage}
-            resizable={project !== undefined && size === 'graph'}
+            resizable={project !== undefined && !isScreenFull}
           >
             <StudioProblems problems={problems} trouble={trouble} />
+            <StudioCompileNotes
+              source={
+                problems || trouble?.kind === 'compile'
+                  ? undefined
+                  : (codeDraft?.pack ?? pack)?.source
+              }
+            />
           </StudioStageArea>
           <StudioWork
             panels={panels}
@@ -424,15 +620,43 @@ export default function StudioBench({ view }: IStudioBenchProps) {
                     ? picture.pictures.pictures.length
                     : undefined,
               },
+              animations: { badge: animations?.length || undefined },
             }}
+            end={
+              isScreenFull ? (
+                // The pane folds from its own row, as the chat does from its
+                // head (Ivan, 2026-11-12: "un collapse al bottom pane too").
+                <button
+                  type="button"
+                  className="studio-chat__icon"
+                  aria-label={t('studio.size.hidePane')}
+                  title={`${t('studio.size.hidePane')} (Ctrl+J)`}
+                  onClick={fullPanes.togglePane}
+                >
+                  <Glyph name="pane-collapse" />
+                </button>
+              ) : undefined
+            }
           />
         </div>
 
+        {isScreenFull && (
+          <StudioFullscreenPanes
+            gridRef={gridRef}
+            pane={fullPanes.pane}
+            hasChatColumn={isWide}
+            height={fullPanes.height}
+            onHeight={fullPanes.setHeight}
+          />
+        )}
         {isWide && (
           <StudioChatColumn
             project={project}
             version={version}
-            captureStage={captureStage}
+            captureStage={stageCapture.capture}
+            fullScreen={
+              isScreenFull ? { onHide: fullPanes.toggleChat } : undefined
+            }
           />
         )}
       </div>
@@ -477,11 +701,14 @@ export default function StudioBench({ view }: IStudioBenchProps) {
           name={name}
           draft={publishing.draft}
           running={publishing.publishing}
+          phase={publishing.phase}
           tuning={tuner.tuning}
           onCapture={publishing.capture}
           onChoose={publishing.choose}
           onPublish={publishing.publish}
-          onCancel={publishing.cancel}
+          onTranslateNote={publishing.translateNote}
+          onWriteNote={publishing.writeNote}
+          onCancel={publishing.requestCancel}
         />
       )}
     </div>

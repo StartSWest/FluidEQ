@@ -9,37 +9,42 @@ import {
   readFavouriteDspPresets,
   DSP_PRESETS_CHANGED,
 } from 'renderer/dsp/favouriteDspPresets';
-import { dspPresetSettings } from 'common/dsp/presets';
-import type { IEqualizerSnapshot } from 'common/outputSettings';
+import { holdRackForApo, rackHeldForApo } from 'renderer/dsp/rackHeldForApo';
+import { dspPresetCurve, dspPresetSettings } from 'common/dsp/presets';
 import {
   saveUserDspPreset,
   removeUserDspPreset,
 } from 'renderer/dsp/userDspPresets';
 import { FluidEqProviderWrapper } from 'renderer/utils/FluidEqContext';
-import { pickDspPreset } from 'renderer/utils/equalizerApi';
-import { updateOutputEditor } from 'renderer/utils/outputEditor';
+import { setVoicing } from 'renderer/utils/equalizerApi';
 
 jest.mock('renderer/dsp/systemChain', () => ({
   sendSystemDspChain: jest.fn(),
 }));
+let mockEngine: 'fluid' | 'apo' = 'fluid';
 jest.mock('renderer/utils/useAudioEngineStatus', () => ({
-  useKnownAudioEngineStatus: () => ({ engine: 'fluid' }),
+  useKnownAudioEngineStatus: () => ({ engine: mockEngine }),
 }));
-jest.mock('renderer/utils/equalizerApi', () => ({ pickDspPreset: jest.fn() }));
+// The listener's own presets are main's (`main/ipc/userPresets.ts`): here an
+// array the two requests read and write.
+let mockMainPresets: unknown[] = [];
+jest.mock('renderer/utils/equalizerApi', () => ({
+  setVoicing: jest.fn(),
+  readUserPresets: jest.fn(async () => mockMainPresets),
+  writeUserPresets: jest.fn(async (presets: unknown[]) => {
+    mockMainPresets = presets;
+    return true;
+  }),
+}));
 
-const refreshState = jest.fn(async () => undefined);
-const setGlobalError = jest.fn();
-
-const show = () =>
+const show = (legacy = false) =>
   render(
     <FluidEqProviderWrapper
       value={{
         ...defaultContext,
         isEnabled: true,
         isBlockingError: false,
-        voicing: undefined,
-        refreshState,
-        setGlobalError,
+        voicing: legacy ? { profileId: 'games', intensity: 1 } : undefined,
       }}
     >
       <VoicingQuickPick />
@@ -47,30 +52,14 @@ const show = () =>
   );
 
 beforeEach(() => {
+  mockEngine = 'fluid';
   localStorage.clear();
   applyDspSettings({ ...DSP_DEFAULTS, enabled: false });
   jest.clearAllMocks();
-  jest.mocked(pickDspPreset).mockReset().mockResolvedValue(undefined);
-  updateOutputEditor({
-    outputEditor: {
-      device: {
-        id: 'speakers',
-        name: 'Speakers',
-        guid: '{speakers}',
-        isDefault: true,
-        isActive: true,
-      },
-      generation: 2,
-    },
-  } as IEqualizerSnapshot);
+  jest.mocked(setVoicing).mockReset().mockResolvedValue(undefined);
 });
 
-/*
- * The pick is the core's to put on (`main/presetPicks.ts`, its rules in
- * `presetPick.test.ts`): the window asks for it, for the whole machine and
- * for the output on screen, and then reads back the rack and curve it got.
- */
-it('opens the real grouped picker and asks the core to put Gaming on, then reads the rack back', async () => {
+it('opens the real grouped picker and loads Gaming into the shared DSP rack', async () => {
   show();
   fireEvent.click(screen.getByRole('button', { name: 'Presets' }));
   const picks = screen.getAllByRole('menuitemradio', { name: /Gaming/ });
@@ -78,25 +67,15 @@ it('opens the real grouped picker and asks the core to put Gaming on, then reads
   await act(async () => {
     fireEvent.click(picks[0]);
   });
-  expect(pickDspPreset).toHaveBeenCalledWith('gaming', true, 'speakers');
-  expect(refreshState).toHaveBeenCalledWith({ adoptRack: true });
-});
-
-it('reads nothing back from a pick the core refused, and says why', async () => {
-  jest.mocked(pickDspPreset).mockRejectedValueOnce({ errorCode: 1 });
-  show();
-  fireEvent.click(screen.getByRole('button', { name: 'Presets' }));
-  await act(async () => {
-    fireEvent.click(
-      screen.getByRole('menuitemradio', { name: /^Gaming (?!·)/ }),
-    );
+  expect(readDspSettings()).toMatchObject({
+    enabled: true,
+    presetId: 'gaming',
+    gameMode: true,
   });
-  expect(refreshState).not.toHaveBeenCalled();
-  expect(setGlobalError).toHaveBeenCalledWith({ errorCode: 1 });
 });
 
 it('updates favorites from saved presets immediately and removes stale entries', async () => {
-  const saved = saveUserDspPreset('My sound', {
+  const saved = await saveUserDspPreset('My sound', {
     ...DSP_DEFAULTS,
     enabled: true,
   });
@@ -109,17 +88,47 @@ it('updates favorites from saved presets immediately and removes stale entries',
   await act(async () => {
     fireEvent.click(button);
   });
-  expect(pickDspPreset).toHaveBeenCalledWith(saved.id, true, 'speakers');
-  const rack = readDspSettings();
+  expect(readDspSettings().presetId).toBe(saved.id);
   fireEvent.click(screen.getByRole('button', { name: 'Presets' }));
-  act(() => {
-    removeUserDspPreset(saved.id);
+  await act(async () => {
+    await removeUserDspPreset(saved.id);
   });
   expect(
     screen.queryByRole('menuitemradio', { name: /My sound/ }),
   ).not.toBeInTheDocument();
-  // Forgetting a saved chain takes nothing off the rack.
-  expect(readDspSettings()).toBe(rack);
+  expect(readDspSettings().presetId).toBe(saved.id);
+});
+
+/*
+ * A preset's tone replaces whatever voicing was on — the one tonal layer it
+ * owns (`presetCurve.ts`) — and the rack waits for that to land, so the new
+ * rack never plays under the old layer.
+ */
+it('replaces the legacy voicing with the preset curve before enabling its rack', async () => {
+  let finish: () => void = () => undefined;
+  jest.mocked(setVoicing).mockImplementation(
+    () =>
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      }),
+  );
+  show(true);
+  fireEvent.click(screen.getByRole('button', { name: 'Presets' }));
+  // Gaming itself, not one of its copies with the Room ("Gaming · Room").
+  fireEvent.click(screen.getByRole('menuitemradio', { name: /^Gaming (?!·)/ }));
+  expect(setVoicing).toHaveBeenCalledWith(
+    'dsp:gaming',
+    1,
+    dspPresetCurve('gaming'),
+  );
+  expect(readDspSettings().enabled).toBe(false);
+  await act(async () => {
+    finish();
+  });
+  expect(readDspSettings()).toMatchObject({
+    enabled: true,
+    presetId: 'gaming',
+  });
 });
 
 it('keeps the applied sound and its label after the last favorite is removed', () => {
@@ -166,6 +175,40 @@ it('keeps classics and worldwide genres available with no favorites', () => {
   expect(screen.queryByText(/No favorites yet/)).not.toBeInTheDocument();
 });
 
+/*
+ * None here is None on the DSP page too (Ivan, 2026-09-22): the None chain
+ * on the rack, so that page's picker names it rather than the chain that was
+ * taken away, and the rack off, because an empty rack still delays the sound.
+ * It used to switch the rack off and leave Gaming on it, named on the DSP
+ * page and back the moment the rack was switched on again.
+ */
+it('None puts None on the DSP page too, with the rack and Game mode off', async () => {
+  const music = dspPresetSettings('music', DSP_DEFAULTS);
+  const none = dspPresetSettings('empty', DSP_DEFAULTS);
+  if (!music || !none) {
+    throw new Error('Music or None missing');
+  }
+  applyDspSettings({
+    ...music,
+    gameMode: true,
+    surround: { allChannels: false },
+  });
+  show();
+  fireEvent.click(screen.getByRole('button', { name: 'Presets' }));
+  await act(async () => {
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /^None/ }));
+  });
+  expect(readDspSettings()).toEqual({
+    ...none,
+    enabled: false,
+    gameMode: false,
+    // The listener's own, which a pick never takes.
+    surround: { allChannels: false },
+  });
+  // POSITIVE CONTROL: Music's stages were on, there to be taken away.
+  expect(music.dimension.enabled && music.maximizer.enabled).toBe(true);
+});
+
 it('reads None on a running rack as its own None', () => {
   const none = dspPresetSettings('empty', DSP_DEFAULTS);
   if (!none) {
@@ -176,6 +219,44 @@ it('reads None on a running rack as its own None', () => {
   expect(screen.getByRole('button', { name: 'Presets' })).toHaveTextContent(
     'None',
   );
+});
+
+it('applies an APO tonal curve and keeps DSP and Game mode off for a quick Gaming pick', async () => {
+  mockEngine = 'apo';
+  show();
+  fireEvent.click(screen.getByRole('button', { name: 'Presets' }));
+  await act(async () => {
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /Gaming/ }));
+  });
+  expect(setVoicing).toHaveBeenCalledWith(
+    'dsp:gaming',
+    1,
+    expect.objectContaining({ enabled: true }),
+  );
+  expect(readDspSettings()).toMatchObject({
+    presetId: 'gaming',
+    enabled: false,
+    gameMode: false,
+  });
+  // Written down, so a switch to the FluidEQ Engine puts this preset's rack
+  // on (`RackFollowsEngine`) — and nothing else's.
+  expect(rackHeldForApo()).toBe('gaming');
+});
+
+it('lets go of an APO hold when a pick sets the rack itself', async () => {
+  holdRackForApo('movie');
+  show();
+  fireEvent.click(screen.getByRole('button', { name: 'Presets' }));
+  await act(async () => {
+    fireEvent.click(
+      screen.getByRole('menuitemradio', { name: /^Gaming (?!·)/ }),
+    );
+  });
+  expect(readDspSettings()).toMatchObject({
+    enabled: true,
+    presetId: 'gaming',
+  });
+  expect(rackHeldForApo()).toBeUndefined();
 });
 
 /*

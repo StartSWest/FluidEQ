@@ -1,0 +1,101 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+@use 'libraryTokens' as *;
+
+// *** Surprise me's draw *****************************************************
+//
+// A layer over the shelf (`SurpriseDrawLayer`), in the main column: under the
+// top bar and the breadcrumb (`--library-chrome-height`, measured), inside the
+// column's own sides ($library-gutter), and so clear of the queue, which is a column of
+// its own. Empty and pressed through until a draw starts.
+//
+// The draw is Cover Flow's own scene. Over the list or the grid it fills this
+// whole layer, straight over the shelf; over Cover Flow the row on screen is
+// the draw, so the layer only catches the press that skips.
+.library-surprise-draw {
+  position: absolute;
+  z-index: 2;
+  inset: calc(var(--library-chrome-height, 0px) + 8px) $library-gutter 12px;
+  overflow: hidden;
+  pointer-events: none;
+
+  // No dimming box under the row: the dark rounded panel it laid over the
+  // list or the grid stood out as a card of its own (Ivan, 2026-11-15:
+  // "there is a dark bar with rounded corners ... remove that bg"). The
+  // covers stand straight over the shelf.
+  &.is-playing {
+    // A press anywhere on it skips.
+    cursor: pointer;
+    pointer-events: auto;
+  }
+}
+
+// The scene's canvas fills this (`createCoverFlowScene`), with the colours
+// Cover Flow's stage gives its own row: the light before a cover lends its
+// own, and the ring round the playing cover.
+.library-surprise-draw__stage {
+  position: absolute;
+  inset: 0;
+  --cover-flow-glow: #{$secondary-default};
+  --cover-flow-ring: #{color-mix(in srgb, $secondary-light 85%, transparent)};
+
+  canvas {
+    position: absolute;
+    display: block;
+    width: 100%;
+    height: 100%;
+    inset: 0;
+  }
+}
+
+// The song and its genre under the pick once it lands, set as Cover Flow sets
+// the name under its centre cover; the layer places it from the same layout.
+.library-surprise-draw__caption {
+  position: absolute;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  pointer-events: none;
+  text-align: center;
+  translate: -50% 0;
+  animation: surprise-caption-in 200ms $ease-out backwards;
+
+  b {
+    @include truncate;
+    max-width: 100%;
+    color: $text-primary;
+    font-size: 1.05rem;
+    font-weight: $weight-bold;
+  }
+
+  span {
+    @include truncate;
+    max-width: 100%;
+    color: $text-faint;
+    font-size: 0.82rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes surprise-caption-in {
+  from {
+    opacity: 0;
+    translate: -50% 6px;
+  }
+
+  to {
+    opacity: 1;
+    translate: -50% 0;
+  }
+}

@@ -1,5 +1,13 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import type { TranslationKey } from 'common/i18n';
+import { formatPackBytes, MAX_PUBLISH_BYTES } from 'common/scenePackSize';
+import type { TVersionNotes } from 'common/sceneVersionNote';
 import {
   heldVersionOf,
   type IPublishedScene,
@@ -11,6 +19,7 @@ import {
 } from 'common/plusTerms';
 import { requestAccountPanel } from '../account/accountPanel';
 import { getAccountSnapshot, useAccount } from '../account/accountStore';
+import { useTranslation } from '../utils/I18nContext';
 import type { ISceneFrame } from '../graph/sceneGl';
 import {
   blobAsDataUrl,
@@ -18,14 +27,26 @@ import {
   renderSceneStill,
 } from '../graph/sceneStill';
 import { markGalleryStale } from '../plus/galleryStore';
+import { reportInfo } from '../utils/logger';
 import {
   publishStudioScene,
   studioTermsAgreed,
   type IStudioView,
 } from './studioStore';
 import type { ISharingNotice } from './useStudioSharing';
+import preparePublishPreview, {
+  type IPreparedPublishPreview,
+} from './preparePublishPreview';
+import useStudioPublishProgress from './useStudioPublishProgress';
+import usePublishNote, { noteFieldsOf } from './usePublishNote';
+
+export type { IPreparedPublishPreview } from './preparePublishPreview';
 
 const PUBLISH_FAILURES: Record<string, TranslationKey> = {
+  cancelled: 'studio.publish.videoStopped',
+  'preview-invalid': 'studio.publish.videoNotRecorded',
+  'preview-stale': 'studio.publish.videoChanged',
+  'preview-upload': 'studio.publish.videoUploadFailed',
   terms: 'studio.publish.outdated',
   offline: 'studio.publish.offline',
   banned: 'studio.export.banned',
@@ -40,15 +61,20 @@ const PUBLISH_FAILURES: Record<string, TranslationKey> = {
   'no-picture': 'studio.publish.noPicture',
   'official-copy': 'studio.publish.officialCopy',
   'version-not-raised': 'studio.publish.versionTaken',
+  'pack-differs': 'studio.publish.packDiffers',
   'taken-down': 'studio.publish.takenDown',
   deleted: 'studio.publish.deleted',
   'inspect-only': 'studio.inspect.locked',
+  'too-large': 'studio.publish.tooLarge',
+  'blocked-scene': 'studio.publish.blockedScene',
+  'blocked-account': 'studio.publish.blockedAccount',
   server: 'studio.publish.failed',
 };
 
 /** The numbers a refusal's sentence names, where it names one. */
 const PUBLISH_FAILURE_VARS: Partial<Record<string, Record<string, string>>> = {
   'too-many-scenes': { count: String(PLUS_MAX_PUBLISHED_SCENES) },
+  'too-large': { limit: formatPackBytes(MAX_PUBLISH_BYTES) },
 };
 
 /**
@@ -89,7 +115,28 @@ export interface IPublishDraft {
    * the dialog opens so it is the line for THIS version rather than one left
    * over in the field from the last publication.
    */
-  suggestedNote?: string;
+  suggestedNotes?: TVersionNotes;
+  /**
+   * The scene's chat was asked for the line because the notes had none, and
+   * has not answered yet (`usePublishNote.ts`).
+   */
+  noteWriting?: boolean;
+  /**
+   * The notes hold a line FluidEQ cannot use (`whatsNewUnreadable`): the
+   * dialog says so plainly instead of showing an empty box.
+   */
+  noteUnreadable?: boolean;
+  /**
+   * The member changed the line, and the scene's chat is writing it in every
+   * language now; `noteTranslated` once that reply has ended.
+   */
+  noteTranslating?: boolean;
+  noteTranslated?: boolean;
+  /**
+   * No chat could take the translation: the line goes in every language as
+   * written, and the dialog says so quietly.
+   */
+  noteAsWritten?: boolean;
   /** Whether the Plus terms this app carries were agreed on this computer. */
   agreed: boolean;
   /** The last capture could not be drawn. */
@@ -151,7 +198,25 @@ export default function useStudioPublish(
   const generation = useRef(0);
   const lastChoice = useRef(0);
   const accountId = useAccount().identity?.id;
+  const { locale } = useTranslation();
   const { pack } = view;
+  // What a running publication and a shown notice belong to: this project,
+  // for this account. Kept in a ref by the layout effect below, so an answer
+  // that lands later is filed under the project it was started on.
+  const projectKey = `${accountId ?? ''}/${view.state.activeId ?? ''}`;
+  const projectKeyRef = useRef(projectKey);
+  const publishingFor = useRef<string | undefined>(undefined);
+  const noticeFor = useRef<string | undefined>(undefined);
+  const showNotice = useCallback((next: ISharingNotice | undefined) => {
+    noticeFor.current = next ? projectKeyRef.current : undefined;
+    setNotice(next);
+  }, []);
+  const {
+    phase,
+    begin: beginProgress,
+    abandon,
+    requestCancel: requestProgressCancel,
+  } = useStudioPublishProgress();
 
   // Event handlers can run twice before React commits; refs also keep pending
   // captures and the bytes being published in the same synchronous draft.
@@ -159,33 +224,72 @@ export default function useStudioPublish(
     currentDraft.current = next;
     showDraft(next);
   }, []);
+  const { translate: translateNote, write: writeNote } = usePublishNote(
+    draft,
+    currentDraft,
+    setDraft,
+    view.state.activeId,
+  );
 
   const cancel = useCallback(() => {
+    abandon();
     generation.current += 1;
     preparingRef.current = false;
     publishingRef.current = false;
+    publishingFor.current = undefined;
     retryDraft.current = undefined;
     setPreparing(false);
     setPublishing(false);
     setDraft(undefined);
-  }, [setDraft]);
+  }, [setDraft, abandon]);
 
-  // A cover belongs to one account and one build. An old promise must never
-  // reopen its dialog or clear a replacement project's work.
+  const requestCancel = useCallback(async () => {
+    if (!publishingRef.current || (await requestProgressCancel())) {
+      cancel();
+    }
+  }, [requestProgressCancel, cancel]);
+
+  // A cover belongs to one account and one build: an old promise must never
+  // reopen its dialog or clear a replacement project's work. A publication
+  // belongs to its project and account alone, because it rebuilds that
+  // project itself: main writes the version it goes out under into
+  // pack.json, then records it as published, and each of those reached here
+  // as a new build or view before the answer did. Cancelling on them threw
+  // the answer away, so a publication that went through never said so
+  // (2026-11-08). A notice likewise stays until the project or account
+  // changes, or the next action replaces it.
+  //
+  // AN OPEN DIALOG STAYS THROUGH ITS OWN PROJECT'S REBUILDS (Ivan,
+  // 2026-11-23: "after the chat ended, it closed the publish window"). The
+  // dialog asks the scene's chat for its line, and the chat's reply ending
+  // builds the project again: every such build closed the dialog the member
+  // was working in, covers and line with it. A new build of the same
+  // project now reaches the open dialog as its new scene — the stage plays
+  // it, and the clip is recorded from it at the press. Another project or
+  // account, a build that broke, or a build while the dialog is still being
+  // prepared (its first cover would be of the old one) still close it.
   useLayoutEffect(() => {
-    cancel();
-    setNotice(undefined);
-    return () => {
+    const keptOpen =
+      projectKeyRef.current === projectKey &&
+      currentDraft.current !== undefined &&
+      !view.problems;
+    if (publishingFor.current !== projectKey && !keptOpen) {
+      cancel();
+    }
+    if (noticeFor.current !== projectKey) {
+      noticeFor.current = undefined;
+      setNotice(undefined);
+    }
+    projectKeyRef.current = projectKey;
+  }, [cancel, pack, view.serial, view.problems, projectKey]);
+
+  // Whatever is still on its way when the Studio closes answers nobody.
+  useEffect(
+    () => () => {
       generation.current += 1;
-    };
-  }, [
-    cancel,
-    pack,
-    view.serial,
-    view.state.activeId,
-    view.problems,
-    accountId,
-  ]);
+    },
+    [],
+  );
 
   const isCurrent = useCallback(
     (started: number) =>
@@ -205,7 +309,7 @@ export default function useStudioPublish(
     ) {
       return;
     }
-    setNotice(undefined);
+    showNotice(undefined);
     if (retryDraft.current) {
       setDraft(retryDraft.current);
       retryDraft.current = undefined;
@@ -239,18 +343,24 @@ export default function useStudioPublish(
     const suggested = projectId
       ? (window.electron?.ipcRenderer
           ?.readStudioNotes?.(projectId)
-          .then((notes) => notes?.whatsNew)
           .catch(() => undefined) ?? Promise.resolve(undefined))
       : Promise.resolve(undefined);
+    const opened = performance.now();
     Promise.all([still, published, studioTermsAgreed(), suggested])
-      .then(([picture, alreadyPublished, agreed, suggestedNote]) => {
+      .then(([picture, alreadyPublished, agreed, notes]) => {
+        const noteFields = noteFieldsOf(notes, alreadyPublished?.scene);
+        // What the press of Publish waits on before the dialog shows: the
+        // cover drawn, the gallery and the terms asked, the notes read.
+        reportInfo(
+          `Studio publish: dialog ready in ${Math.round(performance.now() - opened)} ms.`,
+        );
         if (!isCurrent(started)) {
           return undefined;
         }
         preparingRef.current = false;
         setPreparing(false);
         if (!picture) {
-          setNotice({ ok: false, key: 'studio.publish.noPicture' });
+          showNotice({ ok: false, key: 'studio.publish.noPicture' });
           return undefined;
         }
         nextShot.current += 1;
@@ -266,7 +376,7 @@ export default function useStudioPublish(
           ...(alreadyPublished?.held !== undefined
             ? { held: alreadyPublished.held }
             : {}),
-          ...(suggestedNote ? { suggestedNote } : {}),
+          ...noteFields,
         });
         return undefined;
       })
@@ -276,9 +386,17 @@ export default function useStudioPublish(
         }
         preparingRef.current = false;
         setPreparing(false);
-        setNotice({ ok: false, key: 'studio.publish.noPicture' });
+        showNotice({ ok: false, key: 'studio.publish.noPicture' });
       });
-  }, [playing, pack, view.state.activeId, view.problems, isCurrent, setDraft]);
+  }, [
+    playing,
+    pack,
+    view.state.activeId,
+    view.problems,
+    isCurrent,
+    setDraft,
+    showNotice,
+  ]);
 
   /**
    * A cover from the moment on the dialog's stage: `frames` are what the
@@ -286,7 +404,7 @@ export default function useStudioPublish(
    * cover being drawn, and becomes the chosen one when it is ready.
    */
   const capture = useCallback(
-    (frames: readonly ISceneFrame[]) => {
+    (frames: readonly ISceneFrame[], daylight?: number) => {
       const { current } = currentDraft;
       if (
         !pack ||
@@ -325,7 +443,7 @@ export default function useStudioPublish(
           });
         }
       };
-      renderCapturedStill(pack, frames)
+      renderCapturedStill(pack, frames, daylight)
         .then((blob) => (blob ? readStill(blob) : undefined))
         .then((picture) => {
           if (!picture) {
@@ -371,15 +489,22 @@ export default function useStudioPublish(
   );
 
   const publish = useCallback(
-    (category: TPlusCategory, category2?: TPlusCategory, note?: string) => {
+    (
+      category: TPlusCategory,
+      category2?: TPlusCategory,
+      note?: TVersionNotes,
+      preview?: IPreparedPublishPreview,
+    ) => {
       const mine = currentDraft.current;
       const cover = mine?.shots.find((shot) => shot.id === mine.chosen);
       if (!mine || !cover?.picture || publishingRef.current || view.problems) {
         return;
       }
+      const { picture } = cover;
       const started = generation.current;
       publishingRef.current = true;
-      setNotice(undefined);
+      publishingFor.current = projectKeyRef.current;
+      showNotice(undefined);
       setPublishing(true);
       const failed = (key: TranslationKey, vars?: Record<string, string>) => {
         // Show the error on the bench, keeping completed covers for the next
@@ -392,17 +517,38 @@ export default function useStudioPublish(
         };
         setDraft(undefined);
         publishingRef.current = false;
+        publishingFor.current = undefined;
         setPublishing(false);
-        setNotice({ ok: false, key, ...(vars ? { vars } : {}) });
+        showNotice({ ok: false, key, ...(vars ? { vars } : {}) });
       };
-      publishStudioScene(
-        PLUS_TERMS_VERSION,
-        category,
-        cover.picture.bytes,
-        category2,
-        note,
-      )
+      const pressed = performance.now();
+      const prepare = async () => {
+        const media = preview
+          ? await preparePublishPreview(preview, beginProgress())
+          : undefined;
+        if (media) {
+          reportInfo(
+            `Studio publish: clip prepared in ${Math.round(performance.now() - pressed)} ms.`,
+          );
+        }
+        if (!isCurrent(started)) {
+          return { ok: false as const, reason: 'no-build' as const };
+        }
+        return publishStudioScene(
+          PLUS_TERMS_VERSION,
+          category,
+          picture.bytes,
+          category2,
+          note,
+          media,
+        );
+      };
+      prepare()
         .then((outcome) => {
+          // The whole wait as the member had it; main's line says where.
+          reportInfo(
+            `Studio publish: answered ${((performance.now() - pressed) / 1000).toFixed(1)} s after the press.`,
+          );
           // Even a publication whose dialog has gone away changed the gallery,
           // and moved the settings the Studio's Reset goes back to.
           if (outcome.ok) {
@@ -413,6 +559,7 @@ export default function useStudioPublish(
             return undefined;
           }
           publishingRef.current = false;
+          publishingFor.current = undefined;
           setPublishing(false);
           if (outcome.ok) {
             setDraft(undefined);
@@ -427,7 +574,7 @@ export default function useStudioPublish(
                 ? 'studio.publish.submittedUpdate'
                 : 'studio.publish.submitted';
             }
-            setNotice({ ok: true, key, vars: { name } });
+            showNotice({ ok: true, key, vars: { name } });
             return undefined;
           }
           // Only a server from before the free Studio still says this.
@@ -436,9 +583,24 @@ export default function useStudioPublish(
             requestAccountPanel('home');
             return undefined;
           }
+          // No name and @handle yet (premium 7d5b76c): the sentence says where
+          // they are set, and the account panel opens on that form. The
+          // covers wait for the next press, as after any refusal.
+          if (outcome.reason === 'identity-required') {
+            failed('studio.publish.identityRequired');
+            requestAccountPanel('name');
+            return undefined;
+          }
+          // A block the admin chose says the day it ends, in this language.
+          const until = outcome.blockedUntil
+            ? new Intl.DateTimeFormat(locale, {
+                month: 'long',
+                day: 'numeric',
+              }).format(new Date(outcome.blockedUntil))
+            : undefined;
           failed(
             PUBLISH_FAILURES[outcome.reason] ?? 'studio.publish.failed',
-            PUBLISH_FAILURE_VARS[outcome.reason],
+            until ? { date: until } : PUBLISH_FAILURE_VARS[outcome.reason],
           );
           return undefined;
         })
@@ -448,7 +610,16 @@ export default function useStudioPublish(
           }
         });
     },
-    [name, view.problems, isCurrent, setDraft, onPublished],
+    [
+      name,
+      view.problems,
+      isCurrent,
+      setDraft,
+      onPublished,
+      beginProgress,
+      showNotice,
+      locale,
+    ],
   );
 
   return {
@@ -460,6 +631,10 @@ export default function useStudioPublish(
     capture,
     choose,
     publish,
+    translateNote,
+    writeNote,
     cancel,
+    requestCancel,
+    phase,
   };
 }

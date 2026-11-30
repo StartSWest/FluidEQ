@@ -7,28 +7,36 @@ it under the terms of the GNU General Public License version 3 or later.
 */
 
 import { useSyncExternalStore } from 'react';
+import { paletteLinear, type IScenePaletteValue } from 'common/scenePalette';
 import type { ISceneColour, ISceneSky } from './sceneTint';
 import {
+  contrast,
   hueDistance,
   intoGamut,
+  luminance,
   parseCssColour,
   rgbToLab,
   toByte,
+  toGamma,
+  toLinear,
   type ILab,
 } from './oklab';
+import { isLightWindow, subscribeWindowSide } from './windowSide';
+import { scopedRainbowStops } from './windowInkScope';
 
 /**
  * RAINBOW MODE'S COLOURS: A PALETTE, NOT THE SPECTRUM.
  *
  * The mode painted red, orange, yellow, green, blue and violet in that order,
  * and in that order it is a flag (Ivan, 2026-09-26: "que podemos hacer para
- * que no se parezca al LGBT"). It paints Lagoon now — seven cold hues from
+ * que no se parezca al LGBT"). Then it painted Lagoon — seven cold hues from
  * aqua through the original cyan to a soft azure, the colours of the app's
- * own icon (Ivan, 2026-09-26: "wave lagoon", picked over Aurora, which ran on
- * into violet and pink, because he wanted it "more close to our original
- * cyan") — and, while a Plus visualizer is chosen, a palette made from that
- * scene's own colours ("different rainbow modes depending on the current plus
- * viz"), so every scene has a rainbow of its own (`RainbowSource.tsx`).
+ * own icon, which the icon still wears (`LAGOON`). Since the mode lost its
+ * switch (2026-11-18, `euphoriaMode.ts`) a standard look paints the window's
+ * own pair: one colour, or the Tint's gradient to a second
+ * (`rainbowBetween`); while a Plus visualizer is chosen, a palette made from
+ * that scene's own colours ("different rainbow modes depending on the current
+ * plus viz", `RainbowSource.tsx`).
  *
  * Always seven stops. The stylesheets read them from the root as
  * `--rainbow-1` … `--rainbow-7`: the sweeps are gradients through them and
@@ -199,6 +207,53 @@ export const rainbowFromColours = (
 };
 
 /**
+ * Seven stops from a scene's own palette (contract 9), in the palette's own
+ * order, bass to treble — never re-sorted round the wheel as a swatch is,
+ * because the palette IS the order: the scene paints its bass in the first
+ * stop and its treble in the last, and the bands and the wave read the
+ * rainbow first to last the same way (`rainbowRgbAt`), so each band wears the
+ * colour the scene gives that band (Ivan, 2026-11-08: "what ever user picks
+ * for that scene makes app goes that palette in wave and meters").
+ *
+ * Sampled where the palette's own positions put its colours, mixed in OKLab
+ * as the scene's texture is (`paletteLinear`), then held inside the band the
+ * marks read in — the lightness of every stop between `MIN_LIGHTNESS` and
+ * `MAX_LIGHTNESS`, a coloured stop at least `MIN_CHROMA` — so a palette that
+ * runs into black or navy still reads as a 2px mark on the window's floor at
+ * every theme shade. A stop that is grey stays grey. A palette of greys alone
+ * is no rainbow, as a swatch of greys is not: undefined, and the caller falls
+ * back to what it had.
+ */
+export const rainbowFromPalette = (
+  value: IScenePaletteValue,
+): string[] | undefined => {
+  const coloured = value.stops.some((hex) => {
+    const parsed = parseCssColour(hex);
+    return parsed !== undefined && toLch(rgbToLab(parsed.rgb)).c >= GREY_CHROMA;
+  });
+  if (!coloured) {
+    return undefined;
+  }
+  const linear = paletteLinear(value, RAINBOW_STOP_COUNT);
+  return Array.from({ length: RAINBOW_STOP_COUNT }, (_, index) => {
+    const own = toLch(
+      rgbToLab([
+        toGamma(linear[index * 3]),
+        toGamma(linear[index * 3 + 1]),
+        toGamma(linear[index * 3 + 2]),
+      ]),
+    );
+    return toHex(
+      fromLch({
+        l: Math.min(MAX_LIGHTNESS, Math.max(MIN_LIGHTNESS, own.l)),
+        c: own.c < GREY_CHROMA ? own.c : Math.max(MIN_CHROMA, own.c),
+        h: own.h,
+      }),
+    );
+  });
+};
+
+/**
  * A measured scene colour as the hex the palettes are written in, at the
  * lightness and chroma it was measured at: `rainbowFromColours` lifts it into
  * the band the marks read in.
@@ -207,26 +262,198 @@ export const sceneColourHex = ({ lightness, chroma, hue }: ISceneColour) =>
   toHex(fromLch({ l: lightness, c: chroma, h: hue }));
 
 /**
- * `palette` turned round the colour wheel by `by` degrees, every stop's
- * lightness and chroma kept: Lagoon's rainbow in the listener's own tint
- * (`windowTint.ts`), still a rainbow but of the colour chosen (Ivan,
- * 2026-10-25: "make sure the graph and sliders also tint, keeping a rainbow
- * effect if rainbow is on").
+ * Seven stops from `from` to `to`, the window's own pair of colours
+ * (`windowTint.ts`): lightness and chroma in a straight line and the hue the
+ * short way round the wheel, in OKLCH, so a cyan to a violet passes through
+ * blue and never back through green and yellow. The two ends are the colours
+ * as given, every stop of them, so one colour twice is that colour seven
+ * times and nothing reads as a gradient. A grey has no hue of its own and
+ * takes the other end's, so the way to it is a fade of one colour rather
+ * than a turn through whatever hue its rounding left it.
  */
-export const turnedPalette = (
-  palette: readonly string[],
-  by: number,
-): string[] =>
-  palette.map((hex) => {
+export const rainbowBetween = (from: string, to: string): string[] => {
+  const labOf = (hex: string) => {
     const parsedHex = parseCssColour(hex);
-    const lch = toLch(
-      parsedHex ? rgbToLab(parsedHex.rgb) : { l: 0, a: 0, b: 0 },
+    return toLch(parsedHex ? rgbToLab(parsedHex.rgb) : { l: 0, a: 0, b: 0 });
+  };
+  const start = labOf(from);
+  const end = labOf(to);
+  const startHue = start.c < GREY_CHROMA ? end.h : start.h;
+  const endHue = end.c < GREY_CHROMA ? startHue : end.h;
+  const turn = ((endHue - startHue + 540) % 360) - 180;
+  const last = RAINBOW_STOP_COUNT - 1;
+  return Array.from({ length: RAINBOW_STOP_COUNT }, (_, index) => {
+    if (index === 0 || from === to) {
+      return from;
+    }
+    if (index === last) {
+      return to;
+    }
+    const amount = index / last;
+    return toHex(
+      fromLch({
+        l: start.l + (end.l - start.l) * amount,
+        c: start.c + (end.c - start.c) * amount,
+        h: (startHue + turn * amount + 360) % 360,
+      }),
     );
-    return toHex(fromLch({ ...lch, h: (((lch.h + by) % 360) + 360) % 360 }));
   });
+};
+
+// *** The palette on a light window *******************************************
+
+/**
+ * What a stop has to keep on a light window: a 2px line in it, the analyser's
+ * edge, a fader's lit mark, the meter's ramp, reads on the white panes at
+ * 3:1, the contrast a graphical object needs (WCAG 1.4.11).
+ */
+export const LINE_ON_WHITE = 3;
+const WHITE_LUMINANCE = 1;
+
+/**
+ * `colour` (any colour `parseCssColour` reads) moved in OKLab lightness -
+ * down when `darker`, up otherwise - its hue kept and its chroma kept as far
+ * as the screen can show it, to the nearest step that stands at `target`
+ * against a ground of `groundLuminance` (WCAG relative luminance); a colour
+ * that already does is returned as it is, and one that cannot be read too.
+ * Sixteen halvings land within a 65,000th of the step.
+ */
+export const clearedFor = (
+  colour: string,
+  groundLuminance: number,
+  target: number,
+  darker: boolean,
+): string => {
+  const parsed = parseCssColour(colour);
+  if (!parsed) {
+    return colour;
+  }
+  const reads = (lab: ILab) =>
+    contrast(luminance(intoGamut(lab)), groundLuminance) >= target;
+  const lab = rgbToLab(parsed.rgb);
+  if (reads(lab)) {
+    return colour;
+  }
+  // `reached` always reads (the end of the range, as near as it gets),
+  // `fails` never does.
+  let reached = darker ? 0 : 1;
+  let fails = lab.l;
+  for (let step = 0; step < 16; step += 1) {
+    const middle = (reached + fails) / 2;
+    if (reads({ ...lab, l: middle })) {
+      reached = middle;
+    } else {
+      fails = middle;
+    }
+  }
+  // Written in whole bytes, the step that reads can round a hair past itself:
+  // Lagoon's lightest stop came out at 2.985:1 on white. Moved on a 512th of
+  // lightness at a time until the colour as written reads as well.
+  const writtenReads = (hex: string): boolean => {
+    const written = parseCssColour(hex);
+    return (
+      written !== undefined &&
+      contrast(luminance(written.rgb.map(toLinear)), groundLuminance) >= target
+    );
+  };
+  const end = darker ? 0 : 1;
+  let out = toHex({ ...lab, l: reached });
+  while (!writtenReads(out) && reached !== end) {
+    reached = darker
+      ? Math.max(0, reached - 1 / 512)
+      : Math.min(1, reached + 1 / 512);
+    out = toHex({ ...lab, l: reached });
+  }
+  return out;
+};
+
+/**
+ * `hex` taken down in OKLab lightness, its hue kept and its chroma kept as far
+ * as the screen can show it, to the lightest step that still reads on white;
+ * a stop that already reads is returned as it is (`deepenedFor`).
+ *
+ * Every palette was built for a dark window - Lagoon is held between 0.70 and
+ * 0.88 so a thin mark stands out of a floor near black - and on a white window
+ * the same stops were neon pastel on white, 1.2 to 1.9:1, which Ivan read as
+ * garish (2026-11-18, "we need to look professional for the light theme").
+ * A transform of whatever palette is chosen, never a palette of its own, so a
+ * scene's colours, the listener's pick and the tint keep their hues on both
+ * sides of the Brightness.
+ *
+ * `ratio` is the contrast to reach: a line's 3:1 by default, and text's
+ * higher one where a drawing writes words in the colour (the Karaoke's note
+ * names and verdicts, `karaokeCanvasInk.ts`).
+ */
+export const stopOnWhite = (hex: string, ratio = LINE_ON_WHITE): string =>
+  clearedFor(hex, WHITE_LUMINANCE, ratio, true);
+
+/** Each palette's light-window copy, made once per palette. */
+const onWhite = new WeakMap<readonly string[], readonly string[]>();
+const paletteOnWhite = (palette: readonly string[]): readonly string[] => {
+  const known = onWhite.get(palette);
+  if (known) {
+    return known;
+  }
+  // Never `map(stopOnWhite)`: the index would arrive as the ratio.
+  const made = palette.map((stop) => stopOnWhite(stop));
+  onWhite.set(palette, made);
+  return made;
+};
+
+/**
+ * A dark window's floor as the stops are judged against it: #1f1f1f, near
+ * the darkest the window goes, so a stop that reads there reads on every
+ * dark floor above it.
+ */
+const DARK_FLOOR_LUMINANCE = 0.0137;
+/** OKLab chroma under which a stop has no hue to speak of (`windowLight`). */
+const HUELESS_CHROMA = 0.02;
+/** Where a hue-less stop stands on a dark window: the window's light ink. */
+const MONO_ON_DARK_LIGHTNESS = 0.93;
+
+/**
+ * A stop on a dark window. A colour with no hue (black, a grey) is worn as
+ * the window's light ink, as the accent is (`filledOn`); a dark colour with a
+ * hue is lifted in lightness, hue kept, until a line in it reads on the floor
+ * (3:1). Picked black used to paint every stop black on a black floor: the
+ * graph's nodes, the curve's glow and the meters' ramp all vanished (Ivan,
+ * 2026-11-18: "the graph nodes need to look better, and be prepared for when
+ * the user selects black"). Every stop bright enough already - Lagoon's are
+ * held between 0.70 and 0.88 - is returned as it is.
+ */
+const stopOnDark = (hex: string): string => {
+  const parsed = parseCssColour(hex);
+  if (!parsed) {
+    return hex;
+  }
+  const lab = rgbToLab(parsed.rgb);
+  if (Math.hypot(lab.a, lab.b) < HUELESS_CHROMA) {
+    return toHex({ l: Math.max(lab.l, MONO_ON_DARK_LIGHTNESS), a: 0, b: 0 });
+  }
+  return clearedFor(hex, DARK_FLOOR_LUMINANCE, LINE_ON_WHITE, false);
+};
+
+/** Each palette's dark-window copy, made once per palette. */
+const onDark = new WeakMap<readonly string[], readonly string[]>();
+const paletteOnDark = (palette: readonly string[]): readonly string[] => {
+  const known = onDark.get(palette);
+  if (known) {
+    return known;
+  }
+  const made = palette.map((stop) => stopOnDark(stop));
+  // The palette itself where nothing moved, so a dark window wearing Lagoon
+  // keeps the very array it always wore.
+  const isSame = made.every((stop, index) => stop === palette[index]);
+  const worn = isSame ? palette : made;
+  onDark.set(palette, worn);
+  return worn;
+};
 
 // *** The palette in use ******************************************************
 
+/** The palette chosen, before the window's side has a say. */
+let chosen: readonly string[] = LAGOON;
+/** What is worn: the chosen palette, or its copy for the side of the window it is on. */
 let stops: readonly string[] = LAGOON;
 const listeners = new Set<() => void>();
 
@@ -255,8 +482,31 @@ const paintRoot = () => {
   });
 };
 
-/** The seven stops in use now. */
-export const getRainbowStops = (): readonly string[] => stops;
+/**
+ * `palette` as the window would wear it on a light (`isLight`) or a dark
+ * window: what `setRainbowStops` paints for it there. For a picture of the
+ * window in colours it is not wearing yet (`WindowColoursPreview`).
+ */
+export const paletteForSide = (
+  palette: readonly string[],
+  isLight: boolean,
+): readonly string[] =>
+  isLight ? paletteOnWhite(palette) : paletteOnDark(palette);
+
+/** The seven stops in use now, as worn on this side of the Brightness. */
+export const getRainbowStops = (): readonly string[] =>
+  scopedRainbowStops() ?? stops;
+
+/** Wear the chosen palette as this side of the window wants it. */
+const wear = () => {
+  const next = paletteForSide(chosen, isLightWindow());
+  if (next === stops) {
+    return;
+  }
+  stops = next;
+  paintRoot();
+  listeners.forEach((listener) => listener());
+};
 
 /**
  * Put `next` in use — Lagoon for undefined — on the root and for every
@@ -267,14 +517,17 @@ export const setRainbowStops = (next: readonly string[] | undefined) => {
   const wanted = next ?? LAGOON;
   if (
     wanted.length !== RAINBOW_STOP_COUNT ||
-    wanted.every((stop, index) => stop === stops[index])
+    wanted.every((stop, index) => stop === chosen[index])
   ) {
     return;
   }
-  stops = wanted;
-  paintRoot();
-  listeners.forEach((listener) => listener());
+  chosen = wanted;
+  wear();
 };
+
+// A window that opens light has said so before the first palette is chosen.
+wear();
+subscribeWindowSide(wear);
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -309,7 +562,7 @@ const toRgb = (lab: ILab): [number, number, number] => {
  */
 export const rainbowRgbAt = (
   progress: number,
-  palette: readonly string[] = stops,
+  palette: readonly string[] = getRainbowStops(),
 ): [number, number, number] => {
   const labs = labsOf(palette);
   const position =
@@ -326,7 +579,7 @@ export const rainbowRgbAt = (
  * makes it `rgba` for a glow.
  */
 export const rainbowColourAt = (phase: number, lift = 0, alpha = 1): string => {
-  const labs = labsOf(stops);
+  const labs = labsOf(getRainbowStops());
   const turn = ((phase % 1) + 1) % 1;
   const position = turn * RAINBOW_STOP_COUNT;
   const index = Math.floor(position) % RAINBOW_STOP_COUNT;
@@ -349,7 +602,7 @@ export const rainbowGradientStops = (): ReadonlyArray<{
   offset: number;
   colour: string;
 }> =>
-  stops.map((colour, index) => ({
+  getRainbowStops().map((colour, index) => ({
     offset: index / (RAINBOW_STOP_COUNT - 1),
     colour,
   }));

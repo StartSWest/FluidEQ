@@ -29,6 +29,19 @@ const app: Partial<Dictionary> = {
   'recovery.quit': 'Выйти',
   'recovery.copy': 'Копировать сведения',
   'recovery.history': 'Прежние сбои',
+  'startFailure.title': 'Не удалось запустить FluidEQ',
+  'startFailure.lead':
+    'Приложение несколько раз подряд закрылось при запуске и больше не пытается. Отчёт поможет исправить ошибку: в нём журнал с момента вашего последнего отчёта, без личных данных.',
+  'startFailure.cause': 'Что пошло не так',
+  'startFailure.unknown': 'Ошибка не записана.',
+  'startFailure.send': 'Отправить отчёт',
+  'startFailure.sent':
+    'Отчёт скопирован в буфер обмена, страница для отправки открыта. Спасибо.',
+  'startFailure.sendFailed':
+    'Не удалось подготовить отчёт. Откройте папку журнала и приложите журнал.',
+  'startFailure.logs': 'Открыть папку журнала',
+  'startFailure.retry': 'Повторить',
+  'startFailure.quit': 'Выйти',
   'app.tagline': 'Ваш звук. На каждом устройстве. Автоматически.',
   'app.knob.type': 'Нажмите, чтобы ввести значение',
   'app.actions': 'Действия FluidEQ',
@@ -39,6 +52,27 @@ const app: Partial<Dictionary> = {
   'app.menu.importEq': 'Импорт настроек эквалайзера…',
   'app.menu.importConvolution': 'Импорт импульсной характеристики…',
   'app.menu.restartAudio': 'Перезапустить звук Windows',
+  'app.menu.engineKey': 'Клавиша вкл/выкл…',
+  'engineKey.title': 'Клавиша вкл/выкл',
+  'engineKey.body':
+    'Нажмите клавиши, которыми движок FluidEQ выключается и снова включается из любой программы, в том числе из игры.',
+  'engineKey.field': 'Клавиша',
+  'engineKey.waiting': 'Нажмите клавиши',
+  'engineKey.none': 'Без клавиши',
+  'engineKey.use': 'Использовать {key}',
+  'engineKey.useKey': 'Использовать эту клавишу',
+  'engineKey.problem.invalid':
+    'Используйте букву, цифру или F1–F24 вместе с Ctrl, Alt или Shift.',
+  'engineKey.problem.modifier':
+    'Добавьте Ctrl или Alt, чтобы клавиша не мешала другим программам.',
+  'engineKey.problem.altgr':
+    'Ctrl + Alt с буквой на многих клавиатурах печатает символы вроде €. Попробуйте Ctrl + Shift.',
+  'engineKey.problem.taken':
+    '{key} уже занята другой программой. Попробуйте другую.',
+  'engineKey.toast.off': 'FluidEQ выключен',
+  'engineKey.toast.offDetail': 'Ничего не обрабатывается',
+  'engineKey.toast.on': 'FluidEQ включён',
+  'engineKey.toast.onDetail': 'Ваш звук, как вы его оставили',
   'engine.apo.reconfigure': 'Перенастроить Equalizer APO',
   'engine.apo.settings': 'Настройки Equalizer APO',
   'app.menu.support': 'Поддержать проект',
@@ -49,7 +83,7 @@ const app: Partial<Dictionary> = {
   'app.menu.resetSettings': 'Сбросить все настройки…',
   'settingsReset.title': 'Сбросить все настройки?',
   'settingsReset.body':
-    'График и визуализаторы, «Цвета окна», плеер, библиотека, место, где осталась каждая страница, анимация, «Запускать вместе с Windows», фон рабочего стола и динамическая подсветка вернутся к тому, как их задаёт новая установка FluidEQ.',
+    'График и его сцены, «Цвета окна», плеер, библиотека, место, где осталась каждая страница, анимация, «Запускать вместе с Windows», фон рабочего стола и динамическая подсветка вернутся к тому, как их задаёт новая установка FluidEQ.',
   'settingsReset.kept':
     'Ваш эквалайзер, пресеты, кривые и DSP останутся как есть, как и ваши выходы, аудиодвижок, язык и всё, что вы сохранили.',
   'settingsReset.action': 'Сбросить настройки',
@@ -71,7 +105,7 @@ const app: Partial<Dictionary> = {
     '{place}: {name}, {ms} мс на кадр при {fps} fps, рисуется в {drawn} для {shown}',
   'app.processes.sceneRate':
     '{place}: {name} при {fps} fps, рисуется в {drawn} для {shown}',
-  'app.processes.place.graph': 'Визуализатор на графике',
+  'app.processes.place.graph': 'Сцена на графике',
   'app.processes.place.studio': 'Сцена Студии',
   'app.processes.name.window': 'Интерфейс',
   'app.processes.what.window':
@@ -85,21 +119,21 @@ const app: Partial<Dictionary> = {
   'app.processes.name.graphics': 'Графика',
   'app.processes.what.graphics':
     'Рисует всё на экране на видеокарте: спектр, кривую, каждую анимацию и сцены. Занята всякий раз, когда что-то движется; никаких моделей здесь не работает.',
-  'app.processes.name.desktop': 'Визуализатор рабочего стола',
+  'app.processes.name.desktop': 'Сцена рабочего стола',
   'app.processes.what.desktop':
     'Сцена в роли фона рабочего стола монитора, отдельно от этого окна: по одной на каждый монитор, где она показана. Встаёт на паузу, пока окна закрывают этот монитор или ПК заблокирован.',
-  'app.processes.name.desktopScenes': 'Визуализаторы рабочего стола',
+  'app.processes.name.desktopScenes': 'Фоны рабочего стола',
   'app.processes.what.desktopScenes':
     'Рисует сцены на фонах рабочего стола ваших мониторов — все в одной программе отдельно от этого окна — и слушает для них то, что играет этот ПК, чтобы они двигались и при закрытом окне. Монитор отдыхает, пока его закрывают окна, а при выключенных экранах ничего не рисуется.',
-  'app.processes.name.desktopHost': 'Помощник визуализатора рабочего стола',
+  'app.processes.name.desktopHost': 'Помощник сцены рабочего стола',
   'app.processes.what.desktopHost':
-    'Помещает визуализатор рабочего стола этого монитора за значки и сообщает ему, когда окна закрывают экран. По одному на каждый монитор, где он показан.',
+    'Помещает сцену рабочего стола этого монитора за значки и сообщает ей, когда окна закрывают экран. По одному на каждый монитор, где она показана.',
   'app.processes.name.listening': 'Прослушивание',
   'app.processes.what.listening':
-    'Слушает то, что играет этот ПК, после эквалайзера — для графика, индикаторов и визуализаций. Работает, только пока что-то из этого на экране.',
+    'Слушает то, что играет этот ПК, после эквалайзера — для графика, индикаторов и сцен. Работает, только пока что-то из этого на экране.',
   'app.processes.name.shareCapture': 'Захват аудио',
   'app.processes.what.shareCapture':
-    'Захватывает то, что играет этот ПК, до эквалайзера — для вкладки «Поделиться аудио», второго выхода и функции «Умный EQ». Работает, только пока что-то из этого используется.',
+    'Захватывает то, что играет этот ПК, до эквалайзера — для вкладки «Поделиться аудио», второго выхода и функции «Умная коррекция». Работает, только пока что-то из этого используется.',
   'app.processes.name.sharePlayback': 'Воспроизведение общего аудио',
   'app.processes.what.sharePlayback':
     'Воспроизводит звук, которым другой FluidEQ делится с этим ПК, и запускает захват звука, чтобы то, что отправляет этот ПК, никогда не возвращало этот звук обратно. Работает, только пока что-то из этого используется.',
@@ -264,20 +298,27 @@ const app: Partial<Dictionary> = {
   'tabs.aria': 'Рабочая область звука',
   'tabs.eq': 'Эквалайзер',
   'tabs.eqMain': 'Полосы',
-  'tabs.presets': 'Пресеты EQ',
+  'tabs.presets': 'Коррекции наушников',
   'tabs.convolution': 'Свёртка',
-  'tabs.games': 'Пресеты игр',
   'tabs.config': 'Config',
   'tabs.media': 'Онлайн-медиа',
   'tabs.mediaShort': 'Медиа',
   'tabs.karaoke': 'Караоке',
-  'tabs.plus': 'Визуализаторы',
+  'tabs.plus': 'Сцены',
   'tabs.scrollBack': 'Прокрутить вкладки назад',
   'tabs.scrollForward': 'Прокрутить вкладки вперёд',
   'notice.apoReconfigured':
     'Equalizer APO был установлен или перенастроен. Если звук пропал, перезапустите службу звука Windows, а не весь компьютер.',
   'notice.restartNow': 'Перезапустить звук сейчас',
   'notice.importComplete': 'Импорт завершён',
+  'notice.profileRecovered.title': 'Выход потерял свой профиль',
+  'notice.profileRecovered.titleMany': 'Некоторые выходы потеряли свой профиль',
+  'notice.profileRecovered.copied':
+    'Профиль «{missing}» пропал, поэтому его копия возвращена с другого выхода.',
+  'notice.profileRecovered.own':
+    'Профиль «{missing}» пропал, поэтому теперь играет «{now}».',
+  'notice.profileRecovered.new':
+    'Профиль «{missing}» пропал, поэтому теперь используется новый пустой профиль «{now}».',
   'notice.apoReconfiguredTitle': 'Equalizer APO изменён',
   'notice.captureFailed': 'Выход в реальном времени не запустился',
   'notice.captureFailedBody':
@@ -410,19 +451,13 @@ const app: Partial<Dictionary> = {
   'startup.failed': 'Windows не разрешил это изменить',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
-  'settings.group.picture': 'Картинка',
-  'settings.group.visualizer': 'Визуализатор',
+  'settings.group.picture': 'График',
+  'settings.group.visualizer': 'Сцена',
   'settings.group.drawing': 'Как это рисуется',
   'settings.group.thisView': 'Этот вид',
   'settings.group.studioOnly': 'Только здесь, в Студии',
 
   // Game profiles: the page, its list and what it says.
-  'games.add': 'Добавить игру',
-  'games.addHint':
-    'Выберите игру из своих лаунчеров или программу, открытую сейчас.',
-  'games.choose': 'Выбрать программу…',
-  'games.group.installed': 'Установленные',
-  'games.group.running': 'Открыты сейчас',
   'games.source.steam': 'Steam',
   'games.source.epic': 'Epic Games',
   'games.source.ea': 'EA',
@@ -432,27 +467,8 @@ const app: Partial<Dictionary> = {
   'games.source.xbox': 'Xbox',
   'games.source.running': 'Открыта сейчас',
   'games.source.file': 'Выбрано вами',
-  'games.front.playing': '{name} на переднем плане, её звук включён.',
-  'games.front.sounding': '{name} запущена, её звук включён.',
-  'games.front.off':
-    'Игровые пресеты выключены. В играх остаётся ваш собственный звук.',
-  'games.switch.hint':
-    'Выключено: ни одна игра не меняет звук, и FluidEQ больше не следит, какая программа на переднем плане. Список остаётся как есть.',
-  'games.toast.loaded': 'Загружено: {preset}',
   'games.toast.forGame': 'для {game}',
-  'games.toast.restored': 'Снова: {preset}',
-  'games.toast.restoredNone': 'Эффекты снова выключены',
   'games.toast.afterGame': 'после {game}',
-  'games.empty.title': 'Игр пока нет',
-  'games.empty.more':
-    'Добавьте игру, дайте ей звук — и FluidEQ переключится на него, как только игра выйдет на передний план, и вернётся, когда вы закроете игру.',
-  'games.preset.none': 'Оставить как есть',
-  'games.preset.noneHint':
-    'Ничего не меняется, когда эта игра на переднем плане.',
-  'games.row.inFront': 'на переднем плане',
-  'games.row.sounding': 'звук включён',
-  'games.row.sound': 'Звук для {name}',
-  'games.row.remove': 'Убрать {name}',
   'error.apoMissing': 'Equalizer APO не установлен.',
   'error.apoMissing.action': 'Установите Equalizer APO и попробуйте снова.',
   'error.configMissing': 'Не найден файл конфигурации Equalizer APO.',

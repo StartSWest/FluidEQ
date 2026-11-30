@@ -16,20 +16,23 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 import log from 'electron-log';
-import {
-  engineRunsFootsteps,
-  engineSupportsRoomUpgrade,
-} from '../../common/engineHealth';
+import { engineSupportsRoomUpgrade } from '../../common/engineHealth';
 import { engineTakesOutputConfig } from '../../common/outputConfigFiles';
 import {
+  hasDynamics,
   hasFootsteps,
   hasPresetTone,
   hasRoomTrailer,
   legacyChainWithoutInactiveRoom,
   isChainWirePayload,
-  withoutFootsteps,
   withoutPresetTone,
 } from '../../common/dsp/chainWire';
+import {
+  ENGINE_READS_NONE,
+  engineReadsOf,
+  IEngineReads,
+  lineForEngine,
+} from '../../common/dsp/engineLine';
 import { engineTakesPresetTone } from '../../common/dsp/presetTone';
 
 /**
@@ -195,24 +198,9 @@ export interface IAudioEngineIpcDeps {
   getPlaybackGuid?: () => string | undefined;
   /**
    * A switch of engine has finished: everything that plays differently
-   * under each engine moves now — the second outputs (`secondOutputRoute.ts`),
-   * the playing output's rack (`presetPicks.ts`). Told the engine it left,
-   * none where no engine was chosen before.
+   * under each engine moves now — the second outputs (`secondOutputRoute.ts`).
    */
-  onSwitched?: (from: TAudioEngine | null) => void;
-}
-
-export interface IAudioEngineIpc {
-  /**
-   * The playing output's rack, for an installed engine older than the
-   * per-output files (`ENGINE_OUTPUT_CONFIG_SINCE`): it reads one rack for
-   * every output, and only the window's edits wrote it — so a preset the core
-   * put on reached every newer engine and not that one. `lineFor` builds the
-   * line for the version found. Nothing on any other engine.
-   */
-  writeLegacyRack: (lineFor: (version: string) => number[]) => Promise<void>;
-  /** The engine actually installed, read once and cached. */
-  installedEngineVersion: () => Promise<string | undefined>;
+  onSwitched?: () => void;
 }
 
 export const registerAudioEngineIpc = ({
@@ -240,7 +228,7 @@ export const registerAudioEngineIpc = ({
   repairEngineOutput,
   automatic,
   onSwitched,
-}: IAudioEngineIpcDeps): IAudioEngineIpc => {
+}: IAudioEngineIpcDeps) => {
   let statusRead: Promise<IAudioEngineStatus> | undefined;
   let statusFailed = false;
   const readAudioEngineStatus = (
@@ -304,16 +292,20 @@ export const registerAudioEngineIpc = ({
     }
   };
   /**
-   * Whether the installed engine runs Footsteps. Answered no where the
-   * version cannot be read, for the curve's reason: a line without the
-   * stage plays the rest of the rack, a line refused plays none of it.
+   * Which of the rack's newer trailers the installed engine reads — the Game
+   * filter, Dynamics (`engineLine.ts`). Answered none where the version
+   * cannot be read, for the curve's reason: a line without a stage plays the
+   * rest of the rack, a line refused plays none of it.
    */
-  const takesFootsteps = async (): Promise<boolean> => {
+  const engineReads = async (): Promise<IEngineReads> => {
     try {
-      return engineRunsFootsteps(await installedEngineVersion());
+      return engineReadsOf(await installedEngineVersion());
     } catch (error) {
-      log.warn('Sending the rack without Footsteps: no engine version', error);
-      return false;
+      log.warn(
+        'Sending the rack without its newer stages: no engine version',
+        error,
+      );
+      return ENGINE_READS_NONE;
     }
   };
   /**
@@ -335,29 +327,6 @@ export const registerAudioEngineIpc = ({
     channel: ChannelEnum,
     errorCode: ErrorCode,
   ) => replyError(event, channel, { errorCode });
-
-  /**
-   * A rack line as the installed engine can take it: Footsteps' and the
-   * preset's curve's trailers off where the engine predates them, an
-   * inactive Room's trailer off where it
-   * predates the Room — or undefined where the Room is on and the engine
-   * cannot play it, because a line it refuses bypasses the whole rack.
-   */
-  const supportedByEngine = async (
-    values: number[],
-  ): Promise<number[] | undefined> => {
-    let supported = values;
-    if (hasFootsteps(supported) && !(await takesFootsteps())) {
-      supported = withoutFootsteps(supported);
-    }
-    if (hasPresetTone(supported) && !(await takesPresetTone())) {
-      supported = withoutPresetTone(supported);
-    }
-    if (hasRoomTrailer(supported) && !(await ensureRoomCapability())) {
-      return legacyChainWithoutInactiveRoom(supported);
-    }
-    return supported;
-  };
 
   const succeed = <T>(
     event: Electron.IpcMainEvent,
@@ -524,7 +493,7 @@ export const registerAudioEngineIpc = ({
     });
     if (outcome.ok) {
       await alignEqualizerApo(next);
-      onSwitched?.(current);
+      onSwitched?.();
       succeed(event, channel, undefined);
     } else {
       replyError(event, channel, outcome.error);
@@ -727,6 +696,27 @@ export const registerAudioEngineIpc = ({
     );
   });
 
+  // Pressed on the Mic tab, never run on its own: each is somebody else's
+  // processing taken off or put back, and a Windows prompt. The helper
+  // refuses an endpoint that is not a microphone.
+  onWindowMessage(ChannelEnum.SUSPEND_MIC_OWN_EFFECTS, async (event, arg) => {
+    await endpointCommand(
+      event,
+      ChannelEnum.SUSPEND_MIC_OWN_EFFECTS,
+      'suspend-mic-effects',
+      arg,
+    );
+  });
+
+  onWindowMessage(ChannelEnum.RESTORE_MIC_OWN_EFFECTS, async (event, arg) => {
+    await endpointCommand(
+      event,
+      ChannelEnum.RESTORE_MIC_OWN_EFFECTS,
+      'restore-mic-effects',
+      arg,
+    );
+  });
+
   /**
    * The rack, system-wide — and the three ways it can decline are named
    * rather than collapsed into one `false`.
@@ -835,10 +825,20 @@ export const registerAudioEngineIpc = ({
         await answer('not-installed');
         return;
       }
-      const supportedValues = await supportedByEngine(values);
-      if (!supportedValues) {
-        await answer('update-required');
-        return;
+      let supportedValues = values;
+      if (hasFootsteps(supportedValues) || hasDynamics(supportedValues)) {
+        supportedValues = lineForEngine(supportedValues, await engineReads());
+      }
+      if (hasPresetTone(supportedValues) && !(await takesPresetTone())) {
+        supportedValues = withoutPresetTone(supportedValues);
+      }
+      if (hasRoomTrailer(supportedValues) && !(await ensureRoomCapability())) {
+        const legacy = legacyChainWithoutInactiveRoom(supportedValues);
+        if (!legacy) {
+          await answer('update-required');
+          return;
+        }
+        supportedValues = legacy;
       }
       // Resolved here rather than read off the session, because the session's
       // cached path is empty until the first flush of the launch and the rack
@@ -903,32 +903,7 @@ export const registerAudioEngineIpc = ({
     }
   });
 
-  return {
-    // The flushes write every output's rack too, and must ask the same
-    // cached read as this file's own writes
-    // (`IMainSession.installedEngineVersion`).
-    installedEngineVersion,
-    writeLegacyRack: async (lineFor) => {
-      if (
-        getEngine() !== 'fluid' ||
-        isSwitching() ||
-        !writeLegacySystemDspChain ||
-        !(await isEngineInstalled('fluid'))
-      ) {
-        return;
-      }
-      const version = await installedEngineVersion();
-      if (!version || engineTakesOutputConfig(version)) {
-        return;
-      }
-      const values = await supportedByEngine(lineFor(version));
-      const configDirPath = await getConfigPath('fluid');
-      // Asked again after the awaits, as the window's write is: a switch
-      // begun meanwhile empties this folder, and the rack must not return.
-      if (!values || getEngine() !== 'fluid' || isSwitching()) {
-        return;
-      }
-      await writeLegacySystemDspChain(configDirPath, values, version);
-    },
-  };
+  // The flushes write every output's rack too, and must ask the same cached
+  // read as this file's own writes (`IMainSession.installedEngineVersion`).
+  return { installedEngineVersion };
 };

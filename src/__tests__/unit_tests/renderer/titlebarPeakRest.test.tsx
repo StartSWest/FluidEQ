@@ -24,7 +24,10 @@ import {
   UPDATE_INTERVAL_MS,
   WAVEFORM_POINT_COUNT,
 } from 'renderer/graph/liveSpectrumFrames';
-import WaveformVisualizer from 'renderer/WaveformVisualizer';
+import { WAVEFORM_STYLE_KEY } from 'renderer/waveformPaint';
+import WaveformVisualizer, {
+  RECORDER_INTRODUCED_KEY,
+} from 'renderer/WaveformVisualizer';
 
 const mockAudio = {
   frame: {
@@ -36,6 +39,11 @@ const mockAudio = {
 };
 
 jest.mock('renderer/audio/LiveAudioContext', () => ({
+  ...jest
+    .requireActual<typeof import('../../utils/liveFrameHooks')>(
+      '../../utils/liveFrameHooks',
+    )
+    .liveFrameHooks(() => mockAudio.frame),
   useLiveAudioFrame: () => mockAudio.frame,
   useLiveAudioControl: () => ({
     isActive: true,
@@ -43,6 +51,13 @@ jest.mock('renderer/audio/LiveAudioContext', () => ({
     readFrame: () => undefined,
   }),
   useLiveAudioCapture: () => undefined,
+}));
+
+// The preset's plate over the meter reads the EQ's layers and the DSP rack,
+// which these cases about the meter's own readout do not mount.
+jest.mock('renderer/shell/wavePreset/WavePresetPlate', () => ({
+  __esModule: true,
+  default: () => null,
 }));
 
 /** A canvas that takes every call and draws nothing. */
@@ -90,6 +105,10 @@ beforeEach(() => {
   jest.useFakeTimers();
   mockAudio.isPaused = false;
   window.localStorage.clear();
+  // The styles these cases were written for, with the recorder already
+  // introduced: it would otherwise replace them on first render.
+  window.localStorage.setItem(RECORDER_INTRODUCED_KEY, 'true');
+  window.localStorage.setItem(WAVEFORM_STYLE_KEY, 'fluid');
   jest
     .spyOn(HTMLCanvasElement.prototype, 'getContext')
     .mockReturnValue(context as unknown as CanvasRenderingContext2D);

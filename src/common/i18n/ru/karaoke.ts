@@ -23,14 +23,12 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.import.clearTitle': 'Выгрузить все песни караоке?',
   'karaoke.import.clearBody':
     'Воспроизведение остановится, а весь плейлист караоке будет очищен. Файлы останутся на этом компьютере.',
-  'karaoke.eyebrow': 'ЛОКАЛЬНОЕ КАРАОКЕ',
-  'karaoke.title': 'Сцена, созданная для вашей музыки',
-  'karaoke.intro':
-    'Здесь будут объединены песни, синхронизированные тексты, мониторинг микрофона и контроль высоты тона — полностью локально на вашем ПК.',
   'karaoke.fullscreen.enter': 'Перейти в полноэкранный режим',
   'karaoke.fullscreen.exit': 'Выйти из полноэкранного режима',
   'karaoke.fullscreen.hideHeader': 'Скрыть панель FluidEQ',
   'karaoke.fullscreen.showHeader': 'Показать панель FluidEQ',
+  'karaoke.fullscreen.pinBar': 'Закрепить панель воспроизведения',
+  'karaoke.fullscreen.unpinBar': 'Разрешить скрывать панель воспроизведения',
   'karaoke.actions': 'Действия караоке',
   'karaoke.empty.title': 'Ваша сцена готова',
   'karaoke.empty.body':
@@ -75,14 +73,25 @@ const karaoke: Partial<Dictionary> = {
     'Два файла с текстом подошли к одной песне, поэтому не использован ни один: {files}.',
   'karaoke.warning.andMore': 'и ещё {count}',
   'karaoke.countdown.sing': 'Пой',
-  'karaoke.song.unknownArtist': 'Локальная песня',
   'karaoke.stage.videoUnsupported': 'Видео {format} здесь воспроизвести нельзя',
   'karaoke.stage.videoFailed': 'Видео {format} здесь не удалось декодировать',
-  'karaoke.stage.hideArt': 'Скрыть обложку',
-  'karaoke.stage.showGraph': 'Использовать текущий визуализатор как фон',
-  'karaoke.stage.hideGraph': 'Выключить фон с визуализатором',
-  'karaoke.stage.showArt': 'Показать обложку',
+  'karaoke.stage.showGraph': 'Использовать сцену или стиль графика как фон',
+  'karaoke.stage.hideGraph': 'Выключить фон со сценой',
   'karaoke.stage.noArt': 'У этой песни нет обложки',
+  'karaoke.stage.show': 'Что показывает сцена',
+  'karaoke.stage.pitch': 'Высота тона',
+  'karaoke.stage.chords': 'Аккорды',
+  'karaoke.stage.none': 'Нет',
+  'karaoke.stage.background': 'Фон',
+  'karaoke.stage.scene': 'Сцена',
+  'karaoke.stage.art': 'Обложка',
+  'karaoke.stage.video': 'Видео',
+  'karaoke.stage.noVideo': 'У этой песни нет видео',
+  'karaoke.maker.openIn': 'Открыть в редакторе',
+  'karaoke.playlist.songs': 'Песни',
+  'karaoke.playlist.search': 'Искать песни',
+  'karaoke.playlist.add': 'Добавить песни',
+  'karaoke.playlist.noMatch': 'Ни одна песня не подходит под «{query}»',
   'karaoke.playlist.title': 'Плейлист',
   'karaoke.playlist.groupFolders': 'Группировать по папкам',
   'karaoke.playlist.looseFiles': 'Файлы без папки',
@@ -135,47 +144,27 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.mic.volumeValue': 'Громкость микрофона: {percent}%',
   'karaoke.pitch.title': 'Линия высоты тона',
   'karaoke.pitch.resize': 'Изменить размер линии высоты тона',
-  'karaoke.pitch.show': 'Показать направляющую высоты тона',
-  'karaoke.pitch.hide': 'Скрыть направляющую высоты тона',
-  'karaoke.pitch.guide': 'Мелодический ориентир',
+  'karaoke.pitch.micOff':
+    'Включите микрофон, чтобы увидеть высоту своего голоса.',
   'karaoke.pitch.toneVolume': 'Громкость тона мелодии',
   'karaoke.pitch.scrubHint':
     'Перетащите влево или вправо для перемещения по песне; отпустите, чтобы оставить паузу.',
   'karaoke.pitch.waveCanvas':
     'Кривая высоты голоса певца в реальном времени поверх нот песни',
-  'karaoke.pitch.waveFooter':
-    'Синие блоки — это ноты песни; тонкая живая кривая показывает высоту тона с микрофона.',
-  'karaoke.pitch.review': 'Анализ исполнения',
-  'karaoke.pitch.reviewCount': 'Фрагментов для тренировки: {count}',
-  'karaoke.pitch.issueHigh': 'Высокая нота на {time}. Повторите этот фрагмент.',
-  'karaoke.pitch.issueLow': 'Низкая нота на {time}. Повторите этот фрагмент.',
-  'karaoke.pitch.issueMissed':
-    'Пропущенные ноты на {time}. Повторите этот фрагмент.',
   'karaoke.practice.go': 'ПОЕХАЛИ!',
   'karaoke.practice.ready': 'Приготовьтесь спеть снова',
   'karaoke.countIn.ready': 'Приготовьтесь — песня начнётся после «ВПЕРЁД»',
   'karaoke.pitch.canvas':
     'Линия высоты микрофона и целевых нот в реальном времени',
-  'karaoke.pitch.micOff':
-    'Включите микрофон, чтобы увидеть высоту своего голоса.',
   'karaoke.pitch.loading': 'Запуск анализа высоты тона…',
   'karaoke.pitch.unavailable':
     'Анализ высоты тона недоступен. Индикатор уровня микрофона продолжает работать.',
   'karaoke.pitch.noSignal':
     'Пойте в микрофон, чтобы увидеть линию высоты голоса.',
-  'karaoke.pitch.empty':
-    'Целевые ноты появятся, только если они действительно есть в импортированной песне.',
-  'karaoke.pitch.high': 'Высоко',
-  'karaoke.pitch.tuned': 'В тон',
-  'karaoke.pitch.low': 'Низко',
   'karaoke.chords.aria': 'Гитарные аккорды, оценённые по минусовке',
   'karaoke.chords.analyzing': 'Поиск аккордов… {percent}%',
-  'karaoke.chords.estimate': 'Оценочный аккорд',
-  'karaoke.chords.next': 'Следующий',
-  'karaoke.chords.in': 'через {seconds} с',
   'karaoke.chords.none': 'Стабильный аккорд не найден',
   'karaoke.chords.confidence': 'Достоверность аудиооценки: {percent}%',
-  'karaoke.maker.open': 'Создать',
   'karaoke.maker.openTitle': 'Создать или изменить это караоке',
   'karaoke.maker.dialog': 'Редактор караоке',
   'karaoke.maker.eyebrow': 'РЕДАКТОР КАРАОКЕ FLUIDEQ',
@@ -332,9 +321,10 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.maker.pendingWords': 'Ожидает: {count}',
   'karaoke.maker.artist': 'Исполнитель',
   'karaoke.maker.songPosition': 'Позиция в песне',
-  'karaoke.maker.previousView': 'Предыдущий участок',
-  'karaoke.maker.nextView': 'Следующий участок',
   'karaoke.maker.resetZoom': 'Двойной щелчок — вместить текст',
+  'karaoke.maker.pitchRange': 'Диапазон высоты',
+  'karaoke.maker.pitchHint':
+    'Потяните край, чтобы изменить масштаб, середину — чтобы прокрутить. Shift + колесо прокручивает высоту, Ctrl + Shift + колесо меняет масштаб. Двойной щелчок — вместить ноты.',
   'karaoke.maker.livePreview': 'Предпросмотр',
   'karaoke.maker.showPreview': 'Показать предпросмотр',
   'karaoke.maker.hidePreview': 'Скрыть предпросмотр',
@@ -355,6 +345,17 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.maker.lyricsReferenceHint':
     'Укажите полный текст, включая повторяющиеся строки и метки вроде [Куплет] или [Припев]. FluidEQ сохраняет этот текст и использует локальное распознавание речи для определения времени.',
   'karaoke.maker.referenceLyrics': 'Эталонный текст',
+  'karaoke.maker.copyReference': 'Копировать с номерами',
+  'karaoke.maker.copyReferenceHint':
+    'Копирует эти строки с номерами, чтобы перевести их в другом месте и вставить перевод сюда вместе с номерами',
+  'karaoke.maker.copyReferenceDone': 'Скопировано',
+  'karaoke.maker.copyReferenceFailed':
+    'Не удалось скопировать строки. Попробуйте ещё раз.',
+  'karaoke.maker.copyForAi': 'Копировать для ИИ',
+  'karaoke.maker.copyForAiHint':
+    'Копирует эти строки с просьбой к чат-ИИ перевести их на язык, который вы вставляете, так, чтобы их можно было петь, с теми же номерами',
+  'karaoke.maker.aiPrompt':
+    'Переведи этот текст песни на {language}, только для моего личного использования: я хочу петь его в караоке.\n- Сохрани музыку. В каждой строке должно быть примерно столько же слогов, сколько в оригинале, с ударениями там, где их ставит мелодия, чтобы строка ложилась на те же ноты.\n- Сохрани рифмы там, где оригинал рифмуется, а также смысл, интонацию и образы. Куплеты должны читаться как одна цельная песня, а не как дословный перевод строка за строкой.\n- Оставь каждую пронумерованную строку одной строкой, с её номером и в том же порядке, а строки в [квадратных скобках] оставь как есть.\n- Ответь только пронумерованными строками, ничего до и после них.',
   'karaoke.maker.wordTiming': 'Время слова',
   'karaoke.maker.lyricsWordCount': '{count} слов в тексте',
   'karaoke.maker.lyricsTimedCount': '{timed} из {total} с временем',
@@ -436,6 +437,22 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.maker.whisperComplete': 'Распознавание завершено',
   'karaoke.maker.whisperMatched':
     'Whisper сопоставил распознанные слова: {count}. Проверьте редактируемую синхронизацию перед экспортом.',
+  'karaoke.maker.keptWordTimings': 'Ваш пословный тайминг сохранён.',
+  'karaoke.maker.keptWordTimingsOnly':
+    'Ваш пословный тайминг сохранён. У каждого слова уже есть время, поэтому определять нечего.',
+  'karaoke.maker.timedInsideLines':
+    'Слова расставлены по времени внутри ваших строк ({count}); строки остаются там, где их поставил ваш текст.',
+  'karaoke.maker.timedInsideLinesSpread':
+    'Слова расставлены по времени внутри ваших строк ({count}); строки остаются там, где их поставил ваш текст. В некоторых ({spread}) слова не удалось расставить по голосу, и они распределены равномерно.',
+  'karaoke.maker.aligningInsideLines':
+    'Расстановка слов внутри ваших строк · блок {chunk}/{chunks}',
+  'karaoke.maker.wizardStepNotes':
+    'Добавить ноты (ваш пословный тайминг сохраняется)',
+  'karaoke.maker.wizardStepLines': 'Расставить слова внутри ваших строк',
+  'karaoke.maker.wizardIntroWords':
+    'В тексте этой песни уже есть время для каждого слова. FluidEQ может отделить голос от музыки и добавить ноты для пения. Ваши слова и их тайминг остаются в точности как есть. Всё выполняется на этом компьютере.',
+  'karaoke.maker.wizardIntroLines':
+    'В тексте этой песни есть время для каждой строки. FluidEQ может отделить голос от музыки, расставить каждое слово внутри его собственной строки и добавить ноты для пения. Ваши слова и тайминг ваших строк остаются в точности как есть. Всё выполняется на этом компьютере.',
   'karaoke.maker.speechMemory': 'Память моделей ИИ',
   'karaoke.maker.speechMemoryReady': 'Готова в ОЗУ',
   'karaoke.maker.speechMemoryCached': 'Сохранена на диске',
@@ -507,7 +524,7 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.translation.remove': 'Удалить этот язык',
   'karaoke.translation.target': 'Язык вставляемого текста',
   'karaoke.translation.paste':
-    'Вставьте текст на этом языке, по одной строке на каждую строку песни.',
+    'Вставьте текст на этом языке, по одной строке на каждую строку песни. Подойдут и строки с номерами, как их даёт «Копировать с номерами».',
   'karaoke.translation.mismatch':
     'В песне {expected} спетых строк, а в этом тексте — {received}. Совместите их с пронумерованными строками рядом с полем.',
   'karaoke.translation.fit': '{syllables} слогов, {notes} нот',

@@ -18,10 +18,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import { ipcRenderer, IpcRendererEvent, webUtils } from 'electron';
-import type {
-  IGraphicsPreferenceState,
-  TGpuPreference,
-} from '../common/graphicsPreference';
 import type { IMotionPreferenceState } from './ipc/motionPreference';
 import type { TMotionPreference } from './motionPreference';
 import type { IStartWithWindows } from './startWithWindows';
@@ -41,11 +37,15 @@ import {
   type TTaskbarIconRequest,
 } from '../common/taskbarIcon';
 import { VIDEO_DOWNLOAD_REVEAL } from '../common/videoDownloads';
+import {
+  CLIPBOARD_HAS_TEXT,
+  CLIPBOARD_READ_TEXT,
+} from '../common/clipboardText';
 import { SINGLE_PLAYER_CHANNEL } from '../common/singlePlayer';
-import { addonBridge } from './addonBridge';
 import { dspHostBridge } from './dspHost/bridge';
 import karaokeBridge from './karaokeBridge';
 import libraryBridge from './libraryBridge';
+import libraryTagsBridge from './libraryTagsBridge';
 import remoteAudioBridge from './remoteAudioBridge';
 import accountBridge from './accountBridge';
 import studioBridge from './studioBridge';
@@ -56,8 +56,11 @@ import { engineHealthBridge } from './engineHealthBridge';
 import { lightingBridge } from './lightingBridge';
 import { outputMirrorBridge } from './outputMirrorBridge';
 import { plusTermsNoticeBridge } from './plusTermsNoticeBridge';
+import { recoveredProfilesBridge } from './recoveredProfilesBridge';
 import { sceneInsightsBridge } from './sceneInsightsBridge';
 import { sceneStoreBridge } from './sceneStoreBridge';
+import { presetLinkBridge } from './presetLinkBridge';
+import { presetCommunityBridge } from './presetCommunityBridge';
 import { creatorBridge } from './creatorBridge';
 import { plusReviewBridge } from './plusReviewBridge';
 import { studioAgentBridge } from './studioAgentBridge';
@@ -189,18 +192,6 @@ const resetSettings = () =>
 const setTaskbarIcon = (request: TTaskbarIconRequest) =>
   ipcRenderer.invoke(TASKBAR_ICON_CHANNEL, request) as Promise<void>;
 
-/** Which graphics card the whole app runs on; applies from the next start. */
-const graphicsPreference = () =>
-  ipcRenderer.invoke(
-    'graphics-preference-get',
-  ) as Promise<IGraphicsPreferenceState>;
-
-const setGraphicsPreference = (gpu: TGpuPreference) =>
-  ipcRenderer.invoke(
-    'graphics-preference-set',
-    gpu,
-  ) as Promise<IGraphicsPreferenceState>;
-
 /**
  * The release notes that shipped with this build.
  *
@@ -267,7 +258,12 @@ const onTaskbarTransport = (
   listener: (action: TTaskbarTransportAction) => void,
 ) => {
   const wrapped = (_event: IpcRendererEvent, action: unknown) => {
-    if (action === 'previous' || action === 'toggle' || action === 'next') {
+    if (
+      action === 'previous' ||
+      action === 'toggle' ||
+      action === 'next' ||
+      action === 'surprise'
+    ) {
       listener(action);
     }
   };
@@ -351,6 +347,13 @@ const onSystemMedia = (
 /** Electron removed File.path; this is the supported replacement. */
 const getPathForFile = (file: File): string => webUtils.getPathForFile(file);
 
+/** A Paste button's questions; see `common/clipboardText.ts`. */
+const clipboardHasText = () =>
+  ipcRenderer.invoke(CLIPBOARD_HAS_TEXT) as Promise<boolean>;
+
+const readClipboardText = () =>
+  ipcRenderer.invoke(CLIPBOARD_READ_TEXT) as Promise<string>;
+
 const revealVideoDownload = (filePath: string) =>
   ipcRenderer.invoke(VIDEO_DOWNLOAD_REVEAL, filePath) as Promise<boolean>;
 
@@ -381,8 +384,6 @@ export default {
     setMotionPreference,
     startWithWindows,
     setStartWithWindows,
-    graphicsPreference,
-    setGraphicsPreference,
     resetSettings,
     setTaskbarIcon,
     getChangelog,
@@ -404,12 +405,15 @@ export default {
     onSystemMedia,
     getPathForFile,
     revealVideoDownload,
+    clipboardHasText,
+    readClipboardText,
     // Every feature's calls in a module of its own, spread rather than nested
     // so each one sits beside the calls above: the window reaches all of them
     // the same way, `window.electron.ipcRenderer.<call>`.
     ...dspHostBridge,
     ...karaokeBridge,
     ...libraryBridge,
+    ...libraryTagsBridge,
     ...remoteAudioBridge,
     ...accountBridge,
     ...studioBridge,
@@ -417,8 +421,11 @@ export default {
     ...communityBridge,
     ...outputMirrorBridge,
     ...plusTermsNoticeBridge,
+    ...recoveredProfilesBridge,
     ...sceneInsightsBridge,
     ...sceneStoreBridge,
+    ...presetLinkBridge,
+    ...presetCommunityBridge,
     ...creatorBridge,
     ...plusReviewBridge,
     ...studioAgentBridge,
@@ -426,8 +433,5 @@ export default {
     ...engineHealthBridge,
     ...lightingBridge,
     ...wallpaperBridge,
-    // An add-on kept in a developer's own checkout, never shipped
-    // (`main/addons.ts`): `addon:` channels and nothing else.
-    ...addonBridge,
   },
 };

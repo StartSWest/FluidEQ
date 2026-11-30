@@ -17,7 +17,8 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { Suspense, type ReactNode, type SyntheticEvent } from 'react';
+import { Suspense, useState, type ReactNode, type SyntheticEvent } from 'react';
+import { EqRowSlotContext } from '../eq/eqRowSlot';
 import FluidEngineLabel from '../components/FluidEngineLabel';
 import ListenedLatency from '../components/ListenedLatency';
 import WorkspaceSectionTabs from '../components/WorkspaceSectionTabs';
@@ -28,17 +29,30 @@ import {
   ConvolutionPage,
   ForumPage,
   GamesPage,
+  MicPage,
   PlusPage,
   PresetsPage,
   SharePage,
 } from '../workspacePages';
 import { resolveWorkspaceTab, type TWorkspaceTab } from '../workspaceTabs';
 import { DspPage } from './ShellPanes';
+import MenuIcon from '../icons/MenuIcon';
 import {
+  EQ_GROUP_ICONS,
   EQ_GROUP_LABEL_KEYS,
   EQ_GROUP_TABS,
   isEqGroupTab,
 } from './workspaceGroups';
+
+/**
+ * The engine's name, Game mode and the delay, held together: over a scene,
+ * one flat crystal with all three always shown (Ivan, 2026-11-19, round 3 of
+ * the graph's options; `EngineStrip.scss`). It folded down to the delay
+ * once, and opened under the pointer: "se expande y apesta".
+ */
+const EngineChip = ({ children }: { children: ReactNode }) => (
+  <span className="eq-engine-chip">{children}</span>
+);
 
 /**
  * The equaliser's five as pills.
@@ -67,10 +81,14 @@ export const EqGroupPills = ({
     <WorkspaceSectionTabs
       label={t('tabs.eq')}
       activeId={activeTab}
-      tabs={EQ_GROUP_TABS.map((tab) => ({
-        id: tab,
-        label: t(EQ_GROUP_LABEL_KEYS[tab as keyof typeof EQ_GROUP_LABEL_KEYS]),
-      }))}
+      tabs={EQ_GROUP_TABS.map((tab) => {
+        const group = tab as keyof typeof EQ_GROUP_LABEL_KEYS;
+        return {
+          id: tab,
+          label: t(EQ_GROUP_LABEL_KEYS[group]),
+          icon: <MenuIcon name={EQ_GROUP_ICONS[group]} />,
+        };
+      })}
       onSelect={(id) => {
         const next = resolveWorkspaceTab(id);
         if (next) {
@@ -78,16 +96,44 @@ export const EqGroupPills = ({
         }
       }}
     >
-      <FluidEngineLabel
-        isEngineOnOutput={isEngineOnOutput}
-        isPartlyOff={isPartlyOff}
-      />
-      {/* The Bands page's Game mode and the path's delay, next to the
-          engine's name they belong to (Ivan, 2026-09-27: "put game engine next
-          to fluid engine on the top menu right"), the graph above the bands
-          or not. */}
-      {activeTab === 'eq' && <ListenedLatency />}
+      <EngineChip>
+        <FluidEngineLabel
+          isEngineOnOutput={isEngineOnOutput}
+          isPartlyOff={isPartlyOff}
+        />
+        {/* The Bands page's Game mode and the path's delay, next to the
+            engine's name they belong to (Ivan, 2026-09-27: "put game engine
+            next to fluid engine on the top menu right"), the graph above the
+            bands or not. */}
+        {activeTab === 'eq' && <ListenedLatency />}
+      </EngineChip>
     </WorkspaceSectionTabs>
+  );
+};
+
+/**
+ * The page of an equaliser panel, scrolling inside it, and above it on the
+ * EQ page the place its tab row stands, outside the scroll (`eqRowSlot.ts`).
+ */
+const EqPanelPages = ({ activeTab }: { activeTab: TWorkspaceTab }) => {
+  const [rowSlot, setRowSlot] = useState<HTMLDivElement | null>(null);
+  return (
+    <EqRowSlotContext.Provider value={rowSlot}>
+      {activeTab === 'eq' && (
+        <div ref={setRowSlot} className="workspace-tab-panel__row" />
+      )}
+      <div key={activeTab} className="workspace-tab-panel__scroll">
+        {/* Only met by a page drawn before its code arrived,
+          which `selectTopWorkspaceTab` never does: the pills
+          stay, and the page follows a moment later. */}
+        <Suspense fallback={null}>
+          {activeTab === 'eq' && <MainContent />}
+          {activeTab === 'presets' && <PresetsPage.Page />}
+          {activeTab === 'convolution' && <ConvolutionPage.Page />}
+          {activeTab === 'config' && <ConfigPage.Page />}
+        </Suspense>
+      </div>
+    </EqRowSlotContext.Provider>
   );
 };
 
@@ -99,6 +145,9 @@ export interface IWorkspacePagesProps {
   isEqReachingSound: boolean;
   /** The EQ pages' pills stand above the graph rather than in the page. */
   isGraphFirst: boolean;
+  /** The pills came into the page from the head, whose rule fades in
+   * (`useSectionRuleFade`). */
+  isRuleArriving: boolean;
   /** The equaliser's section pills, built once by the shell. */
   eqGroupPills: ReactNode;
   onEqPillApproach: (event: SyntheticEvent<HTMLElement>) => void;
@@ -119,6 +168,7 @@ const WorkspacePages = ({
   isBehindAmp,
   isEqReachingSound,
   isGraphFirst,
+  isRuleArriving,
   eqGroupPills,
   onEqPillApproach,
   onOpenEngineDialog,
@@ -134,36 +184,54 @@ const WorkspacePages = ({
         // keyed.
         <div
           key="eq-workspace"
-          className={`workspace-tab-panel workspace-tab-panel--${activeTab}${!isEqReachingSound ? ' is-engine-disabled' : ''}`}
+          className={`workspace-tab-panel workspace-tab-panel--${activeTab}${!isEqReachingSound ? ' is-engine-disabled' : ''}${isRuleArriving ? ' is-rule-arriving' : ''}`}
           aria-disabled={
-            activeTab === 'config' || activeTab === 'games'
-              ? undefined
-              : !isEqReachingSound
+            activeTab === 'config' ? undefined : !isEqReachingSound
           }
           onPointerOver={onEqPillApproach}
           onFocus={onEqPillApproach}
         >
           {!isGraphFirst && eqGroupPills}
-          <div key={activeTab} className="workspace-tab-panel__scroll">
-            {/* Only met by a page drawn before its code arrived,
-            which `selectTopWorkspaceTab` never does: the pills
-            stay, and the page follows a moment later. */}
+          <EqPanelPages activeTab={activeTab} />
+        </div>
+      )}
+      {/* A place of its own beside the equaliser: each game's whole sound is
+        tuned here, the rack's stages included (Ivan, 2026-11-02). Not inert
+        with the equaliser off, like the DSP page beside it: a game's sound is
+        kept and put on whether or not the equaliser is switched on. */}
+      {activeTab === 'games' && (
+        <div
+          key={activeTab}
+          className="workspace-tab-panel workspace-tab-panel--games"
+        >
+          <div className="workspace-tab-panel__scroll">
             <Suspense fallback={null}>
-              {activeTab === 'eq' && <MainContent />}
-              {activeTab === 'presets' && <PresetsPage.Page />}
-              {activeTab === 'convolution' && <ConvolutionPage.Page />}
-              {activeTab === 'games' && <GamesPage.Page />}
-              {activeTab === 'config' && <ConfigPage.Page />}
+              <GamesPage.Page />
+            </Suspense>
+          </div>
+        </div>
+      )}
+      {/* Each microphone's own sound, beside Share Audio: the two places
+        about what other people hear (Ivan, 2026-11-20). Not inert with the
+        equaliser off: a mic's sound is its own. */}
+      {activeTab === 'mic' && (
+        <div
+          key={activeTab}
+          className="workspace-tab-panel workspace-tab-panel--mic"
+        >
+          <div className="workspace-tab-panel__scroll">
+            <Suspense fallback={null}>
+              <MicPage.Page />
             </Suspense>
           </div>
         </div>
       )}
       {/* No engine-disabled state, and that is not an oversight. The
-      panels above are inert with the equaliser off because they
-      only write APO's config. This one is a Web Audio graph on
-      FluidEQ's own player — APO is not in its path at all, so it
-      works exactly the same either way, and greying it out would
-      be a lie. */}
+        panels above are inert with the equaliser off because they
+        only write APO's config. This one is a Web Audio graph on
+        FluidEQ's own player — APO is not in its path at all, so it
+        works exactly the same either way, and greying it out would
+        be a lie. */}
       {activeTab === 'dsp' && (
         <div
           key={activeTab}

@@ -1,3 +1,6 @@
+import { SceneMarkPaths } from '../icons/SceneMark';
+import CoinGlyph from '../plus/CoinGlyph';
+
 export type TCommunityGlyph =
   | 'general'
   | 'looks'
@@ -7,6 +10,7 @@ export type TCommunityGlyph =
   | 'history'
   | 'arrow-mark'
   | 'text-mark'
+  | 'crop'
   | 'stop'
   | 'report'
   | 'delete'
@@ -46,12 +50,16 @@ export type TCommunityGlyph =
   | 'fit'
   | 'pin'
   | 'rail-collapse'
+  | 'pane-collapse'
   | 'lighting'
   | 'gift'
   | 'music'
   | 'calm'
+  | 'graph-play'
   | 'link'
-  | 'sign-out';
+  | 'sign-out'
+  | 'eye'
+  | 'eye-off';
 
 interface IGlyphProps {
   name: TCommunityGlyph;
@@ -66,6 +74,10 @@ interface IGlyphProps {
  * rest, lit when active — the way the look picker's icons do.
  */
 export default function Glyph({ name, className }: IGlyphProps) {
+  // The credit is the 3D coin everywhere it appears (Ivan, 2026-11-13).
+  if (name === 'credit') {
+    return <CoinGlyph className={className} />;
+  }
   const path = (() => {
     switch (name) {
       case 'general':
@@ -86,13 +98,8 @@ export default function Glyph({ name, className }: IGlyphProps) {
           </>
         );
       case 'looks':
-        // A small spectrum: four bars under a curve.
-        return (
-          <>
-            <path d="M3 16.5V11M7.5 16.5V7M12 16.5V9.5M16.5 16.5V4.5" />
-            <path d="M2 8.5c3-3 5.5-3 8-1s5 1.5 8-2" opacity="0.6" />
-          </>
-        );
+        // THE scene mark: a small spectrum, four bars under a curve.
+        return <SceneMarkPaths />;
       case 'feature-requests':
         // A lit bulb.
         return (
@@ -122,6 +129,9 @@ export default function Glyph({ name, className }: IGlyphProps) {
       case 'text-mark':
         // A letter T: words written on a picture.
         return <path d="M4.5 5h11M10 5v11" />;
+      case 'crop':
+        // Two corner brackets crossing: the part of a picture kept.
+        return <path d="M6 2.5V14h11.5M2.5 6H14v11.5" />;
       case 'stop':
         // A filled square: what is running ends here.
         return (
@@ -246,15 +256,6 @@ export default function Glyph({ name, className }: IGlyphProps) {
             <path d="M15.5 13v4.5M13.25 15.25h4.5" opacity="0.7" />
           </>
         );
-      case 'credit':
-        // A credit: a coin seen a little from the side, its rim and its face.
-        return (
-          <>
-            <ellipse cx="10" cy="10" rx="6.8" ry="7.2" />
-            <ellipse cx="10" cy="10" rx="3.6" ry="4" opacity="0.7" />
-            <path d="M10 8.2v3.6" />
-          </>
-        );
       case 'payout':
         // A creator paid: a banknote, and the arrow it leaves by.
         return (
@@ -376,6 +377,14 @@ export default function Glyph({ name, className }: IGlyphProps) {
             <path d="M8 3.5v13M13.4 8 11.4 10l2 2" />
           </>
         );
+      case 'pane-collapse':
+        // The same panel with its lower band, and a chevron folding it down.
+        return (
+          <>
+            <rect x="3" y="3.5" width="14" height="13" rx="2.5" />
+            <path d="M3 12h14M8 6.6l2 2 2-2" />
+          </>
+        );
       case 'lighting':
         // A key cap giving off light: dynamic lighting.
         return (
@@ -429,12 +438,30 @@ export default function Glyph({ name, className }: IGlyphProps) {
             <path d="M10.4 13.9l-1.2 1.2a3.3 3.3 0 0 1-4.6-4.6l1.2-1.2" />
           </>
         );
+      case 'graph-play':
+        // A play triangle over the graph's curve: this scene, on the graph.
+        return (
+          <>
+            <path d="M2 15.5c3-3.6 5.4-3.6 8-1.6s5 1.8 8-2" opacity="0.6" />
+            <path d="M7 3.8v7.4l6-3.7Z" fill="currentColor" />
+          </>
+        );
       case 'sign-out':
         // Leaving: an arrow out through the open side of a door frame.
         return (
           <>
             <path d="M8 3.5H5A1.5 1.5 0 0 0 3.5 5v10A1.5 1.5 0 0 0 5 16.5h3" />
             <path d="M8.5 10h8M13.3 6.7 16.5 10l-3.2 3.3" />
+          </>
+        );
+      case 'eye':
+      case 'eye-off':
+        // A password shown, or (struck through) hidden again.
+        return (
+          <>
+            <path d="M2 10s3-5.5 8-5.5 8 5.5 8 5.5-3 5.5-8 5.5S2 10 2 10Z" />
+            <circle cx="10" cy="10" r="2.4" />
+            {name === 'eye-off' && <path d="M3.5 3.5l13 13" />}
           </>
         );
       default:

@@ -16,6 +16,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * (code.claude.com/docs/en/legal-and-compliance, 2026-10-09).
  */
 
+import type { IStudioChatLimitHit, TStudioChatFailure } from './studioChatStop';
+import { isStudioChatModel, type TStudioChatModel } from './studioChatModel';
+
+// The chat's models live beside it, and are reached through it as before.
+export * from './studioChatModel';
+
 /** Whether the chat can be used on this computer, and why not. */
 export type TStudioChatAvailability =
   | { state: 'checking' }
@@ -43,8 +49,14 @@ export interface IStudioChatStep {
     | 'read'
     | 'write'
     | 'search'
+    /** A picture that appeared in the project's art folder. */
     | 'picture'
+    /** One of Higgsfield's tools is making something. */
+    | 'make'
     | 'pack'
+    | 'animation'
+    /** `pose_sheet` or `build_sheet` made an animation's frames. */
+    | 'sheet'
     | 'compact'
     | 'other';
   /** The file it read or wrote, by name only, never a path. */
@@ -52,8 +64,7 @@ export interface IStudioChatStep {
   state: 'running' | 'done' | 'failed';
   /**
    * What a look saw, a JPEG data URL small enough to keep with the chat
-   * (Ivan, 2026-10-09: "so I can see all the time what is looking at"), or
-   * the picture ChatGPT made, a PNG that keeps its transparency.
+   * (Ivan, 2026-10-09: "so I can see all the time what is looking at").
    */
   picture?: string;
   /**
@@ -62,10 +73,45 @@ export interface IStudioChatStep {
    * also need to add the compact feature for the chat").
    */
   tokens?: { before: number; after: number };
+  /**
+   * A picture Higgsfield is making, as its card in the reply shows it
+   * (Ivan, 2026-11-29: "it shows right there the pic when it is done"):
+   * on the step that started the job, filled by the later steps that wait
+   * on it. The picture itself is `picture`, once main has brought it in.
+   */
+  made?: IStudioChatMade;
+  /**
+   * The content hash of the picture this step carried: of the image's own
+   * bytes (the file, or what a tool handed back), never of the small copy
+   * the chat keeps. A picture is shown once in a chat, on the first step
+   * that carries it (Ivan, 2026-11-29: "we don't want duplicates"); a later
+   * step with the same hash keeps its line and the hash, and no picture
+   * (`main/studioChat/picturesOnce.ts`).
+   */
+  pictureHash?: string;
 }
 
-/** Why a reply stopped short. */
-export type TStudioChatFailure = 'missing' | 'signed-out' | 'limit' | 'crashed';
+/** One Higgsfield job's card (`main/studioChat/higgsfieldJobs.ts`). */
+export interface IStudioChatMade {
+  /** Higgsfield's id for the job, which every later answer names it by. */
+  job: string;
+  /**
+   * - working: Higgsfield is making it;
+   * - fetching: it is made, and main is bringing the picture in;
+   * - done: the picture is on the step;
+   * - failed: see `reason`.
+   */
+  state: 'working' | 'fetching' | 'done' | 'failed';
+  /**
+   * refused: Higgsfield said it failed, or would not make it; unreadable:
+   * it was made, and the picture could not be brought into the chat.
+   */
+  reason?: 'refused' | 'unreadable';
+  /** Higgsfield's own words on a refusal, one short line. */
+  said?: string;
+}
+
+export type { TStudioChatFailure };
 
 export type TStudioChatEntry =
   | {
@@ -81,7 +127,12 @@ export type TStudioChatEntry =
       text: string;
       steps: IStudioChatStep[];
       state: 'working' | 'done' | 'stopped' | 'failed';
+      /** Why it stopped short, where it failed (`studioChatStop.ts`). */
       failure?: TStudioChatFailure;
+      /** The plan's limit that stopped it, where Claude Code said which. */
+      limit?: IStudioChatLimitHit;
+      /** Claude Code's own words, on a stop the chat has no notice for. */
+      said?: string;
       /**
        * The version the project stood at when the reply ended, where the
        * reply changed the scene: the card that can bring it back.
@@ -100,6 +151,8 @@ export interface IStudioChat {
   queued?: IStudioChatQueued[];
   /** How full Claude's context window is, as of the last reply. */
   context?: IStudioChatContext;
+  /** This chat's own model and effort; none until it has been given any. */
+  picks?: IStudioChatPicks;
 }
 
 /**
@@ -122,15 +175,65 @@ export interface IStudioChatLimit {
 
 /**
  * The member's Claude plan limits (Ivan, 2026-10-14: "show the 5h and weekly
- * limits … under accounts"), as Claude Code last reported them while
- * answering: there is no asking for them without sending something.
+ * limits … under accounts"), as one Claude Code run read them, together with
+ * the account that run was signed in to (`main/studioChat/planUsage.ts`).
  */
 export interface IStudioChatLimits {
+  /**
+   * The account the reading is of, as the same run of Claude Code named it
+   * (Ivan, 2026-11-28: after switching accounts the card still showed the
+   * other one's usage). Undefined where it named none. A reading is shown
+   * only under the account it names (`studioChatLimitsKey`).
+   */
+  account?: string;
+  /** Claude Code's own name for that account's plan ("Ultra"), from the same run. */
+  plan?: string;
   fiveHour?: IStudioChatLimit;
   week?: IStudioChatLimit;
+  /**
+   * Fable's own window (Ivan, 2026-11-13: "show fable session limit too").
+   * Claude Code keeps no five-hour window per model: Fable's is a week long,
+   * its /usage screen's "Current week (Fable)", and it counts beside the
+   * plan's two, which every model shares.
+   */
+  fable?: IStudioChatLimit;
+  /** Opus's own weekly window, where the plan still has one. */
+  opus?: IStudioChatLimit;
   /** When Claude Code reported them, in milliseconds since the epoch. */
   at: number;
 }
+
+/** The windows a limits reading may carry, each kept on its own. */
+export const STUDIO_CHAT_LIMIT_WINDOWS = [
+  'fiveHour',
+  'week',
+  'fable',
+  'opus',
+] as const;
+export type TStudioChatLimitWindow = (typeof STUDIO_CHAT_LIMIT_WINDOWS)[number];
+
+/**
+ * What the window is told of the plan's usage: a reading, when there is
+ * one, and whether Claude Code is being asked for a new one right now.
+ */
+export interface IStudioChatLimitsNews {
+  limits?: IStudioChatLimits;
+  checking: boolean;
+}
+
+/** What the window asks: the account it shows, and whether the reading must be new. */
+export interface IStudioChatLimitsAsk {
+  account?: string;
+  /** Read now even within the minute (a Fable stop needs a reading after it). */
+  fresh?: boolean;
+}
+
+/**
+ * Which account a reading or a sign-in is, for telling them apart: its
+ * email in lower case, '' where Claude Code named none.
+ */
+export const studioChatLimitsKey = (account: string | undefined) =>
+  (account ?? '').toLowerCase();
 
 /**
  * A message the member sent while Claude was still answering (Ivan,
@@ -168,40 +271,6 @@ export interface IStudioChatMessage {
 /** What the window sends to compact the conversation: the picks a new process needs. */
 export type IStudioChatCompact = Omit<IStudioChatMessage, 'text' | 'stage'>;
 
-/**
- * The models the member may pick in the chat (Ivan, 2026-10-09: "user needs
- * to be able to pick the model and effort"), by line; each is started on
- * its exact version (`STUDIO_CHAT_MODEL_VERSIONS`). `default` passes
- * nothing, and Claude Code uses whatever the member set for it, or its
- * plan's default.
- */
-export const STUDIO_CHAT_MODELS = [
-  'default',
-  'fable',
-  'opus',
-  'sonnet',
-  'haiku',
-] as const;
-export type TStudioChatModel = (typeof STUDIO_CHAT_MODELS)[number];
-
-/**
- * Each model by its version (Ivan, 2026-10-09: "we need to show models
- * version, like opus 5.5"), and the exact model Claude Code is started on,
- * so the name in the list is the model that answers. Claude Code's aliases
- * move to a newer model without telling anyone, and the list would go on
- * naming the old one; an exact id cannot. A new version is a line here, in
- * an update. Every id was checked against Claude Code on 2026-10-09.
- */
-export const STUDIO_CHAT_MODEL_VERSIONS: Record<
-  Exclude<TStudioChatModel, 'default'>,
-  { id: string; name: string }
-> = {
-  fable: { id: 'claude-fable-5-1', name: 'Fable 5.1' },
-  opus: { id: 'claude-opus-5-5', name: 'Opus 5.5' },
-  sonnet: { id: 'claude-sonnet-5-5', name: 'Sonnet 5.5' },
-  haiku: { id: 'claude-haiku-4-5-20251001', name: 'Haiku 4.5' },
-};
-
 /** Claude Code's effort levels (`--effort`), and its own default. */
 export const STUDIO_CHAT_EFFORTS = [
   'default',
@@ -213,15 +282,44 @@ export const STUDIO_CHAT_EFFORTS = [
 ] as const;
 export type TStudioChatEffort = (typeof STUDIO_CHAT_EFFORTS)[number];
 
-export const isStudioChatModel = (value: unknown): value is TStudioChatModel =>
-  typeof value === 'string' &&
-  (STUDIO_CHAT_MODELS as readonly string[]).includes(value);
-
 export const isStudioChatEffort = (
   value: unknown,
 ): value is TStudioChatEffort =>
   typeof value === 'string' &&
   (STUDIO_CHAT_EFFORTS as readonly string[]).includes(value);
+
+/**
+ * A chat's own model and effort, kept in the chat itself (Ivan, 2026-11-13:
+ * "when I change the model it changes in all the chats, not good"; "solo es
+ * por chat"). They were kept by project in the window, and a chat nobody had
+ * picked for read the last pick made anywhere each time it was shown: one
+ * pick moved every such chat, and a project's new chat and its earlier ones
+ * shared one pick. In the chat's own file they go aside with it and come
+ * back with it, and no pick is kept anywhere another chat reads.
+ */
+export interface IStudioChatPicks {
+  model: TStudioChatModel;
+  effort: TStudioChatEffort;
+}
+
+/** Picks as a file or the window gave them, or undefined when they are not. */
+export const readStudioChatPicks = (
+  raw: unknown,
+): IStudioChatPicks | undefined => {
+  if (typeof raw !== 'object' || raw === null) {
+    return undefined;
+  }
+  const { model, effort } = raw as Partial<IStudioChatPicks>;
+  return isStudioChatModel(model) && isStudioChatEffort(effort)
+    ? { model, effort }
+    : undefined;
+};
+
+/** What the window sends when the member picks for a project's open chat. */
+export interface IStudioChatPicked extends IStudioChatPicks {
+  /** The project the pick was made on: main takes it for that one only. */
+  projectId: string;
+}
 
 /**
  * An earlier chat on the open project: one FluidEQ moved aside when a new
@@ -243,49 +341,31 @@ export type TStudioChatRestore =
   | { ok: false; reason: 'busy' | 'gone' | 'no-project' | 'failed' };
 
 /**
- * Whether ChatGPT can make pictures here: the member's own Codex, installed
- * and signed in with ChatGPT (`main/studioChat/codexPictures.ts`).
+ * What the chat asks the member: whether Claude may use one of their own
+ * Claude Code tools that their settings do not already allow.
  */
-export type TStudioChatCodex = 'missing' | 'signed-out' | 'ready';
-
-/** ChatGPT's pictures as the chat shows them: Codex here, and whose. */
-export interface IStudioChatCodexState {
-  codex: TStudioChatCodex;
-  /** The member let ChatGPT make pictures in the chat. */
-  connected: boolean;
-  /** The ChatGPT account Codex is signed in to, and its plan, when it says. */
-  email?: string;
-  plan?: string;
-}
+export type TStudioChatAsk = {
+  id: string;
+  projectId: string;
+  /**
+   * Claude wants one of the member's own Claude Code tools — a plugin's
+   * skill, a command, a tool server — that their own settings do not
+   * already allow.
+   */
+  kind: 'tool';
+  /** The tool's name as Claude Code shows it. */
+  tool: string;
+  /** What it is about to do: the command, the file, the skill. */
+  detail: string;
+  /**
+   * The scene came from outside FluidEQ: the card says so, and offers no
+   * "always".
+   */
+  foreign?: true;
+};
 
 /**
- * What the chat asks the member before Claude uses ChatGPT (Ivan,
- * 2026-10-09: "it needs to ask the user if you connect gpt codex … and also
- * ask when it will use it"): once, to connect it, and before every picture.
- */
-export type TStudioChatAsk =
-  | {
-      id: string;
-      projectId: string;
-      kind: 'connect';
-      codex: TStudioChatCodex;
-    }
-  | {
-      id: string;
-      projectId: string;
-      kind: 'picture';
-      /** Claude's own line on what the picture is for. */
-      why: string;
-      /** What ChatGPT is asked to draw. */
-      prompt: string;
-      width: number;
-      height: number;
-      transparent: boolean;
-    };
-
-/**
- * The member's answer: yes this once, yes for the rest of this chat (a
- * picture only), or no.
+ * The member's answer: yes this once, always in this chat, or no.
  */
 export type TStudioChatAnswer = 'yes' | 'chat' | 'no';
 
@@ -293,6 +373,26 @@ export const isStudioChatAnswer = (
   value: unknown,
 ): value is TStudioChatAnswer =>
   value === 'yes' || value === 'chat' || value === 'no';
+
+/**
+ * What a piece of a scene's artwork is, which decides what fills its gutter:
+ * a tile is a material that repeats every way, and its gutter is its own
+ * wrapped pixels; a strip repeats across and is a cut-out up and down - a
+ * far shore, a skyline - so its sides wrap and the rows above and below it
+ * are its own top and bottom rows; a subject is a cut-out, and its gutter
+ * stays clear.
+ *
+ * A strip packed as a tile drew a line along its top edge (Neon City,
+ * 2026-11-28): its wrapped gutter put its own opaque bottom rows right above
+ * its see-through top row, and a mipmap of that edge - any picture drawn
+ * smaller than the panel - mixed them into a dark line across the sky.
+ */
+export type TStudioArtworkKind = 'tile' | 'strip' | 'subject';
+
+export const isStudioArtworkKind = (
+  value: unknown,
+): value is TStudioArtworkKind =>
+  value === 'tile' || value === 'strip' || value === 'subject';
 
 /** One piece laid into the scene's artwork by the window. */
 export interface IStudioChatPackPiece {
@@ -305,11 +405,8 @@ export interface IStudioChatPackPiece {
   image?: Uint8Array;
   /** A part of the artwork as it is now, moved: a piece kept from before. */
   fromArtwork?: { x: number; y: number; width: number; height: number };
-  /**
-   * A material that tiles: its gutter is filled with its own wrapped pixels.
-   * A subject's gutter stays clear.
-   */
-  wrap: boolean;
+  /** What fills its gutter (`TStudioArtworkKind`). */
+  kind: TStudioArtworkKind;
   /** The gutter around it, in pixels. */
   gutter: number;
 }
@@ -333,6 +430,37 @@ export interface IStudioChatPackAsk {
 export type TStudioChatPackAnswer =
   | { ok: true; webp: Uint8Array }
   | { ok: false; reason: 'too-big' | 'unreadable' | 'failed' };
+
+/**
+ * The window asked for a video's frames, for video_frames: only a page
+ * decodes video, so main hands it the file and the moments to draw, and it
+ * answers each as a PNG no wider or taller than `edge`.
+ */
+export interface IStudioChatVideoAsk {
+  id: number;
+  video: Uint8Array;
+  /** The file's media type: video/mp4, video/webm or video/quicktime. */
+  type: string;
+  /** How many frames, evenly spaced over the part asked for. */
+  count: number;
+  /** The longest side of each frame, in pixels. */
+  edge: number;
+  /** The part of the video, in seconds; the whole of it when left out. */
+  from?: number;
+  to?: number;
+}
+
+/** The video's frames, in order, or why there are none. */
+export type TStudioChatVideoAnswer =
+  | {
+      ok: true;
+      frames: Uint8Array[];
+      width: number;
+      height: number;
+      /** The whole video's length, in seconds. */
+      duration: number;
+    }
+  | { ok: false; reason: 'unreadable' | 'failed' };
 
 /** An account's email as a sign-in reports it, or undefined if it is not one. */
 export const accountEmailOf = (value: unknown): string | undefined =>

@@ -74,9 +74,10 @@ export interface IHelpLiveControl {
  * a capture's crop kept some: the title bar's parts would otherwise touch
  * the figure's own edge.
  *
- * `still` is the capture the exported guide and the README go on showing
- * until pictures are drawn from these figures by script; it can be older
- * than the figure, and the reader never sees it.
+ * `still` is the picture the exported guide shows in its place, in `docs/`:
+ * `help/<live>.png`, one per figure, taken from this very drawing with its
+ * numbered circles by `scripts/help-captures/stills.ts` (`pnpm docs:stills`).
+ * The reader never sees it; retake it whenever the drawing changes.
  */
 export interface IHelpLiveFigure<TImage extends string = string> {
   readonly live: string;
@@ -122,33 +123,6 @@ export type THelpGroup = (typeof HELP_GROUPS)[number];
 /** A capture of the whole window. */
 export const WINDOW = { width: 2560, height: 1392 } as const;
 
-/**
- * A film a chapter plays from FluidEQ's site. It is streamed when the reader
- * presses play and never bundled: the installer keeps its size, the film can
- * be replaced without a release, and nothing is fetched before the press.
- */
-export interface IHelpVideo<TImage extends string = string> {
-  /** Where the site serves the film. */
-  readonly src: string;
-  /**
-   * Its captions, a WebVTT file the site serves beside it, in the narration's
-   * language. Another origin's captions only load over CORS, so the site
-   * sends `Access-Control-Allow-Origin` for both files.
-   */
-  readonly captions: { readonly src: string; readonly lang: string };
-  /** The site's page that shows it, for a window that cannot play it. */
-  readonly page: string;
-  /** Its name on the card. */
-  readonly title: TranslationKey;
-  /**
-   * The line under the name: how long it runs, what it is narrated in and
-   * where it plays from. Each film's own, because each runs its own length.
-   */
-  readonly note: TranslationKey;
-  /** A capture in `docs/`, shown until the film plays. */
-  readonly poster: TImage;
-}
-
 export interface IHelpChapter<
   TId extends string = string,
   TImage extends string = string,
@@ -157,5 +131,4 @@ export interface IHelpChapter<
   readonly id: TId;
   readonly group: THelpGroup;
   readonly figures: readonly IHelpFigure<TImage, TStill>[];
-  readonly video?: IHelpVideo<TImage>;
 }

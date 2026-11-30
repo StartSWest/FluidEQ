@@ -30,10 +30,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'karaokeSong';
 @use 'karaokeTransport';
 @use 'karaokeMicrophone';
+@use 'karaokeStage';
+@use 'karaokeScore';
+@use 'karaokeScoreCard';
 @use 'karaokeSizes';
 @use 'karaokeMaker';
 @use 'karaokeMakerPanels';
 @use 'karaokeMakerPreview';
+@use 'karaokeMakerPitch';
 @use 'karaokeMakerCapture';
 @use 'karaokeMakerInspector';
 @use 'karaokeMakerWizard';

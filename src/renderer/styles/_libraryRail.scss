@@ -1,0 +1,371 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+// The shelves' rail and the folder tree inside it (`LibraryShelfRail`,
+// `LibraryFolderTree`): the "A + C" design's left column, Ivan 2026-11-14.
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+@use 'libraryTokens' as *;
+@use 'studioRailFold' as *;
+
+// The shelves inside the studio rail every page with one shares
+// (`StudioRail`: the width, the hairline, the pin and the fold are its):
+// they fill its body, scrolling, with the foot staying under them.
+.library-rail {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+// The rail's body gives its room to the shelves' own scroll and foot.
+.studio-rail__body:has(> .library-rail) {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+// The rail's edge as a splitter, over its hairline: a 12px target on the
+// column's right side with the grip landing on the line, as the queue's does
+// on its left (`.library-up-next__splitter`).
+.library-rail__splitter {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  width: 12px;
+  grid-column: 1;
+  grid-row: 1 / 3;
+  justify-self: end;
+  margin-right: -6px;
+
+  .karaoke-pane-splitter.is-vertical {
+    width: 100%;
+  }
+}
+
+// THE RAIL ARRIVES ROW BY ROW, as the DSP page's rail does (Ivan,
+// 2026-11-15: "add animation to the left pane on the Library, similar to how
+// we do the DSP left side"): the heading, each shelf, the playlists' heading
+// and every playlist rising a beat after the one above, on the DSP rail's
+// own beat (26 ms) and lead (110 ms). A long list of playlists past the
+// sixteenth arrives with the last beat rather than trailing for seconds.
+// The workspace is rebuilt on every visit (`LibraryWorkspaceView` renders
+// nothing off its tab), so it plays each time the tab is opened.
+.library-rail__scroll > * {
+  @include stagger-in($count: 16, $step: 26ms, $offset: 110ms);
+}
+
+// The shelves and playlists scroll; the foot stays.
+.library-rail__scroll {
+  display: grid;
+  // One column the rail's width and never wider: an implicit column takes
+  // its widest row's width, and a long root path in the tree (a library
+  // added deep inside a synced folder) stretched every row past the rail -
+  // measured in Ivan's window, a 349px column in a 311px rail - where the
+  // counts at the rows' ends were cut off and the names never shortened
+  // (2026-11-15: "it needs to always show like this").
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: 1px;
+  // Straight under the rail's head and its name, where the first shelf
+  // stands as close as the DSP's first group does. On the right 2px plus
+  // the scrollbar's kept 8: the rows end 10px from the rail's edge, as every
+  // other rail's do (`.studio-rail__body`), where 10 plus the 8 stood them
+  // 18px off it (Ivan, 2026-11-19: "the side pane's right gap same as in the
+  // Gallery").
+  padding: 4px 2px 8px 10px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.library-rail__heading {
+  padding: 10px 10px 6px;
+  // The second step, not the 44% third: the heading read as switched off
+  // (Ivan, 2026-11-15: "this header I don't like, make it bolder and more
+  // toward the top").
+  @include studio-rail-heading;
+}
+
+// The Playlists heading is the way to the shelf of every playlist.
+.library-rail__heading--link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: $transition-control;
+
+  &:hover,
+  &.is-active {
+    color: $studio-t2;
+  }
+
+  // The Library's one mark, as every shelf wears it (Ivan, 2026-11-15:
+  // "Playlists highlight fix" - it kept the rounded 3px bar of before).
+  &.is-active {
+    @include studio-mark;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+    outline: none;
+  }
+}
+
+// Only where the rail has folded to its glyphs; the word says it otherwise.
+.library-rail__heading-icon {
+  display: none;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+.library-rail__shelf {
+  display: grid;
+  gap: 1px;
+}
+
+.library-rail__item {
+  @include studio-rail-item {
+    // Where the reader is: the Library's one mark (`studio-mark`).
+    &.is-active {
+      @include studio-rail-item-active('.library-rail__icon');
+    }
+
+    &.is-open {
+      background: $studio-raise;
+      color: $text-primary;
+    }
+  }
+}
+
+.library-rail__icon {
+  @include studio-rail-icon;
+}
+
+.library-rail__label {
+  min-width: 0;
+  @include truncate;
+}
+
+.library-rail__count {
+  margin-left: auto;
+  padding-left: 8px;
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+  font-variant-numeric: tabular-nums;
+}
+
+// Add folder and the folders being read, under a hairline at the rail's end.
+.library-rail__foot {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 1px;
+  padding: 8px 10px 10px;
+  border-top: 1px solid $studio-hair;
+}
+
+// Adding music is the rail's one recommendation, so it wears the accent's
+// ink — quietly, as a word and not a filled button: a library that already
+// has music is not being asked to add more.
+.library-rail__item--add {
+  color: $secondary-light;
+
+  .library-rail__icon {
+    opacity: 1;
+  }
+}
+
+// *** The folder tree ******************************************************
+
+.library-tree,
+.library-tree__group {
+  display: grid;
+  // The rail's width, never a long name's (`.library-rail__scroll`).
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  gap: 1px;
+  list-style: none;
+}
+
+.library-tree {
+  margin: 2px 0 6px;
+}
+
+.library-tree__item {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  // Each level steps in 15px under the shelf's own 10, as Explorer indents.
+  padding: 5px 10px 5px calc(10px + var(--tree-level, 0) * 15px);
+  border-radius: 0;
+  // As the shelves above it: the muted text, read as live.
+  color: $text-muted;
+  font-size: $studio-text-tree;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: $transition-control;
+
+  &:hover {
+    background: $fill-hover;
+    color: $text-primary;
+  }
+
+  &.is-selected {
+    @include studio-mark;
+    color: $text-primary;
+
+    .library-tree__icon {
+      color: $secondary-light;
+      opacity: 1;
+    }
+  }
+
+  &.is-offline {
+    opacity: $disabled-opacity;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+    outline: none;
+  }
+}
+
+.library-tree__caret {
+  display: grid;
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: $studio-t2;
+
+  svg {
+    width: 10px;
+    height: 10px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+    transition: transform $motion-fast $ease-out;
+  }
+
+  &.is-open svg {
+    transform: rotate(90deg);
+  }
+
+  &:hover {
+    color: $text-primary;
+  }
+}
+
+// The playing bars in the folder icon's place, on the song's folder and the
+// folders above it (`LibraryFolderTree`), in the light accent the playing
+// row's name is drawn in.
+.library-tree__playing {
+  display: block;
+  padding-block: 1px;
+}
+
+.library-tree__item.is-playing .library-tree__name {
+  color: $secondary-light;
+}
+
+.library-tree__icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  opacity: 0.9;
+}
+
+.library-tree__name {
+  min-width: 0;
+  @include truncate;
+}
+
+.library-tree__count {
+  margin-left: auto;
+  padding-left: 6px;
+  color: $studio-t3;
+  font-size: $studio-text-label;
+  font-variant-numeric: tabular-nums;
+}
+
+.library-tree__more {
+  display: block;
+  width: 100%;
+  padding: 4px 10px 4px calc(29px + var(--tree-level, 0) * 15px);
+  border-radius: $radius-xs;
+  font-family: inherit;
+  font-size: $studio-text-label;
+  text-align: left;
+  cursor: pointer;
+  @include button-plain;
+}
+
+// *** Folded: the rail keeps its glyphs ************************************
+//
+// By its pin, or on a card too narrow to spare a rail (`studio-page`, which
+// the card is here): the rail gives up its words and counts
+// (`studio-rail__word`) and keeps one glyph per shelf, each named by its
+// tooltip, so the shelf beside it keeps the width a table needs. The tree
+// folds away with the words: the breadcrumb and the folder rows still walk
+// the folders. Said on the bare classes, since the fold's selector already
+// names the rail it is in.
+.library-rail__scroll {
+  @include folded-at-rest {
+    scrollbar-gutter: auto;
+  }
+}
+
+.library-tree {
+  @include folded-at-rest {
+    display: none;
+  }
+}
+
+.library-rail__heading-icon {
+  @include folded-at-rest {
+    display: block;
+  }
+}
+
+// The playlists stand apart from the shelves by a hairline, where the
+// heading's word used to part them.
+.library-rail__heading--link {
+  @include folded-at-rest {
+    margin-top: 8px;
+    padding-top: 14px;
+    border-top: 1px solid $studio-hair;
+  }
+}

@@ -11,7 +11,11 @@ import {
 } from 'react';
 import { karaokeMakerPannedViewportStart } from './makerCanvasLayout';
 import { IDragState } from './makerCanvasTypes';
-import { MAX_NOTE_MIDI, MIN_NOTE_MIDI } from './makerCanvasGeometry';
+import {
+  IMakerPlot,
+  MAX_NOTE_MIDI,
+  MIN_NOTE_MIDI,
+} from './makerCanvasGeometry';
 import { karaokeLeadNoteArticulation } from '../../common/karaoke/melodyArticulation';
 import { flattenTokens, replaceNote } from './makerProjectEdits';
 import {
@@ -33,6 +37,11 @@ interface IMakerPointerMoveInput {
     width: number;
     height: number;
   };
+  /**
+   * The plot the painter drew at this canvas size, so a drag reads time and
+   * pitch with the painter's own arithmetic, at the current pitch zoom.
+   */
+  plotAt: (size: { width: number; height: number }) => IMakerPlot;
   renderCanvasRef: React.MutableRefObject<() => void>;
   setSelectedNoteIds: Dispatch<SetStateAction<Set<string>>>;
   setSelection: Dispatch<SetStateAction<TSelection>>;
@@ -52,6 +61,8 @@ interface IMakerPointerMoveInput {
   setScrubAuditionAnchorMs: Dispatch<SetStateAction<number | undefined>>;
   auditionWordScrubGrain: (scrub: ICanvasScrubState) => void;
   setIsPitchPanReady: Dispatch<SetStateAction<boolean>>;
+  /** Moves the pitch window up (positive) or down by semitones. */
+  panPitch: (semitones: number) => void;
   handPanMode: boolean;
   noteEditMode: 'select' | 'paint' | undefined;
   lineEntryMode: boolean;
@@ -86,6 +97,7 @@ interface IMakerPointerMoveInput {
 const makerPointerMove = ({
   gesture,
   canvasPoint,
+  plotAt,
   renderCanvasRef,
   setSelectedNoteIds,
   setSelection,
@@ -96,6 +108,7 @@ const makerPointerMove = ({
   setScrubAuditionAnchorMs,
   auditionWordScrubGrain,
   setIsPitchPanReady,
+  panPitch,
   handPanMode,
   noteEditMode,
   lineEntryMode,
@@ -163,16 +176,25 @@ const makerPointerMove = ({
     const pan = gesture.pan.current;
     if (pan) {
       const point = canvasPoint(event);
-      const plotWidth = Math.max(1, point.width - 72);
+      const plot = plotAt(point);
       setViewStartMs(
         karaokeMakerPannedViewportStart(
           pan.viewStartMs,
           point.x - pan.pointerX,
-          plotWidth,
+          plot.width,
           visibleViewDurationMs,
           maximumViewStartMs,
         ),
       );
+      // A grab moves the grid both ways, as a hand on paper does: pulled
+      // down, the notes follow the hand down and higher ones come into view
+      // (Ivan, 2026-11-15). Step by step from the last point, so a window
+      // stopped at the grid's edge answers the moment the hand turns back.
+      const rise = point.y - pan.pointerY;
+      if (rise !== 0) {
+        panPitch(rise / Math.max(1e-6, plot.semitoneHeight));
+        pan.pointerY = point.y;
+      }
       return;
     }
     if (gesture.scrub.current?.pointerId === event.pointerId) {
@@ -241,13 +263,11 @@ const makerPointerMove = ({
     }
     setIsPitchPanReady(false);
     setHoveredEditHandle(undefined);
+    const plot = plotAt(point);
     const timeDelta =
-      ((point.x - drag.pointerX) / Math.max(1, point.width - 72)) *
-      visibleViewDurationMs;
+      ((point.x - drag.pointerX) / plot.width) * visibleViewDurationMs;
     const semitoneDelta = Math.round(
-      (-(point.y - drag.pointerY) /
-        Math.max(1, event.currentTarget.clientHeight - headerHeight - 28)) *
-        (MAX_NOTE_MIDI - MIN_NOTE_MIDI),
+      -(point.y - drag.pointerY) / plot.semitoneHeight,
     );
     if (drag.selection.kind === 'note') {
       const movingNoteIds = new Set(

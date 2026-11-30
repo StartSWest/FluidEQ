@@ -79,7 +79,31 @@ export const createShareServiceProcess = (
 ): IAudioWorkerTransport => {
   const events = new EventEmitter();
   let ended = false;
-  const child = start(executable);
+  let child: IShareServiceChild;
+  try {
+    child = start(executable);
+  } catch (error) {
+    // Refused outright: Share Audio off, never FluidEQ closing
+    // (`helperSpawn.ts`). Said as the service's own failure is, with the
+    // reason, and after this call returns.
+    queueMicrotask(() =>
+      events.emit(
+        'error',
+        new Error(
+          `Share Audio process could not start: ${error instanceof Error ? error.message : String(error)}.`,
+        ),
+      ),
+    );
+    return Object.assign(events, {
+      pid: undefined,
+      postMessage: () => {
+        throw new Error('Share Audio process stopped.');
+      },
+      ref: () => undefined,
+      unref: () => undefined,
+      terminate: async () => 1,
+    });
+  }
   const finish = () => {
     ended = true;
   };

@@ -29,6 +29,19 @@ const app: Partial<Dictionary> = {
   'recovery.quit': 'Beenden',
   'recovery.copy': 'Details kopieren',
   'recovery.history': 'Frühere Fehler',
+  'startFailure.title': 'FluidEQ konnte nicht starten',
+  'startFailure.lead':
+    'Es wurde beim Starten mehrmals hintereinander beendet und versucht es deshalb nicht mehr. Der Bericht hilft bei der Behebung: Er enthält das Protokoll seit Ihrem letzten Bericht, ohne persönliche Daten.',
+  'startFailure.cause': 'Was schiefging',
+  'startFailure.unknown': 'Es wurde kein Fehler aufgezeichnet.',
+  'startFailure.send': 'Bericht senden',
+  'startFailure.sent':
+    'Der Bericht ist in Ihrer Zwischenablage, und die Seite zum Senden ist geöffnet. Vielen Dank.',
+  'startFailure.sendFailed':
+    'Der Bericht konnte nicht erstellt werden. Öffnen Sie den Protokollordner und hängen Sie das Protokoll an.',
+  'startFailure.logs': 'Protokollordner öffnen',
+  'startFailure.retry': 'Erneut versuchen',
+  'startFailure.quit': 'Beenden',
   'app.tagline': 'Ihr Klang. Auf jedem Gerät. Automatisch.',
   'app.knob.type': 'Klicken Sie, um einen Wert einzugeben',
   'app.actions': 'FluidEQ-Aktionen',
@@ -39,6 +52,27 @@ const app: Partial<Dictionary> = {
   'app.menu.importEq': 'EQ-Einstellungen importieren…',
   'app.menu.importConvolution': 'Impulsantwort importieren…',
   'app.menu.restartAudio': 'Windows-Audio neu starten',
+  'app.menu.engineKey': 'Ein/Aus-Taste…',
+  'engineKey.title': 'Ein/Aus-Taste',
+  'engineKey.body':
+    'Drücken Sie die Tasten, mit denen Sie die FluidEQ-Engine aus- und wieder einschalten, aus jedem Programm, auch aus einem Spiel.',
+  'engineKey.field': 'Taste',
+  'engineKey.waiting': 'Tasten drücken',
+  'engineKey.none': 'Keine Taste',
+  'engineKey.use': '{key} verwenden',
+  'engineKey.useKey': 'Diese Taste verwenden',
+  'engineKey.problem.invalid':
+    'Verwenden Sie einen Buchstaben, eine Zahl oder F1 bis F24 mit Ctrl, Alt oder Shift.',
+  'engineKey.problem.modifier':
+    'Nehmen Sie Ctrl oder Alt dazu, damit die Taste keinem anderen Programm im Weg ist.',
+  'engineKey.problem.altgr':
+    'Ctrl + Alt mit einem Buchstaben tippt auf vielen Tastaturen Zeichen wie €. Versuchen Sie Ctrl + Shift.',
+  'engineKey.problem.taken':
+    'Ein anderes Programm belegt {key} bereits. Versuchen Sie eine andere.',
+  'engineKey.toast.off': 'FluidEQ aus',
+  'engineKey.toast.offDetail': 'Nichts wird bearbeitet',
+  'engineKey.toast.on': 'FluidEQ an',
+  'engineKey.toast.onDetail': 'Ihr Klang, wie Sie ihn verlassen haben',
   'engine.apo.reconfigure': 'Equalizer APO neu einrichten',
   'engine.apo.settings': 'Equalizer-APO-Einstellungen',
   'app.menu.support': 'Projekt unterstützen',
@@ -49,7 +83,7 @@ const app: Partial<Dictionary> = {
   'app.menu.resetSettings': 'Alle Einstellungen zurücksetzen…',
   'settingsReset.title': 'Alle Einstellungen zurücksetzen?',
   'settingsReset.body':
-    'Diagramm und Visualizer, Fensterfarben, Player, Bibliothek, die zuletzt geöffneten Stellen jeder Seite, Animationen, „Mit Windows starten“, Desktophintergrund und Dynamische Beleuchtung werden so eingestellt wie bei einer neuen Installation von FluidEQ.',
+    'Diagramm und seine Szenen, Fensterfarben, Player, Bibliothek, die zuletzt geöffneten Stellen jeder Seite, Animationen, „Mit Windows starten“, Desktophintergrund und Dynamische Beleuchtung werden so eingestellt wie bei einer neuen Installation von FluidEQ.',
   'settingsReset.kept':
     'Ihr EQ, Ihre Presets, Kurven und DSP bleiben unverändert, ebenso Ihre Ausgänge, die Audio-Engine, die Sprache und alles, was Sie gespeichert haben.',
   'settingsReset.action': 'Einstellungen zurücksetzen',
@@ -71,7 +105,7 @@ const app: Partial<Dictionary> = {
     '{place}: {name}, {ms} ms pro Bild bei {fps} fps, gezeichnet in {drawn} für {shown}',
   'app.processes.sceneRate':
     '{place}: {name} bei {fps} fps, gezeichnet in {drawn} für {shown}',
-  'app.processes.place.graph': 'Visualizer im Diagramm',
+  'app.processes.place.graph': 'Szene im Diagramm',
   'app.processes.place.studio': 'Studio-Bühne',
   'app.processes.name.window': 'Oberfläche',
   'app.processes.what.window':
@@ -85,21 +119,21 @@ const app: Partial<Dictionary> = {
   'app.processes.name.graphics': 'Grafik',
   'app.processes.what.graphics':
     'Zeichnet alles auf dem Bildschirm auf der Grafikkarte: Spektrum, Kurve, jede Animation und die Szenen. Beschäftigt, sobald sich etwas bewegt; hier laufen keine Modelle.',
-  'app.processes.name.desktop': 'Desktop-Visualizer',
+  'app.processes.name.desktop': 'Desktop-Szene',
   'app.processes.what.desktop':
     'Eine Szene als Desktophintergrund eines Monitors, getrennt von diesem Fenster: eine für jeden Monitor, der eine zeigt. Sie pausiert, solange Fenster diesen Monitor verdecken oder der PC gesperrt ist.',
-  'app.processes.name.desktopScenes': 'Desktop-Visualizer',
+  'app.processes.name.desktopScenes': 'Desktop-Hintergründe',
   'app.processes.what.desktopScenes':
     'Zeichnet die Szenen auf den Desktop-Hintergründen Ihrer Monitore, alle in einem Programm getrennt von diesem Fenster, und hört dafür, was dieser PC abspielt, damit sie sich auch bei geschlossenem Fenster bewegen. Ein Monitor ruht, solange Fenster ihn verdecken, und bei ausgeschalteten Bildschirmen wird nichts gezeichnet.',
-  'app.processes.name.desktopHost': 'Desktop-Visualizer-Helfer',
+  'app.processes.name.desktopHost': 'Desktop-Szenen-Helfer',
   'app.processes.what.desktopHost':
-    'Legt den Desktop-Visualizer dieses Monitors hinter die Symbole und meldet ihm, wenn Fenster den Bildschirm verdecken. Einer für jeden Monitor, der einen zeigt.',
+    'Legt die Desktop-Szene dieses Monitors hinter die Symbole und meldet ihr, wenn Fenster den Bildschirm verdecken. Einer für jeden Monitor, der eine zeigt.',
   'app.processes.name.listening': 'Live-Mithören',
   'app.processes.what.listening':
-    'Hört, was dieser PC abspielt, nach dem Equalizer – für den Graphen, die Pegelanzeigen und die Visualizer. Läuft nur, solange eines davon auf dem Bildschirm ist.',
+    'Hört, was dieser PC abspielt, nach dem Equalizer – für den Graphen, die Pegelanzeigen und die Szenen. Läuft nur, solange eines davon auf dem Bildschirm ist.',
   'app.processes.name.shareCapture': 'Audioaufnahme',
   'app.processes.what.shareCapture':
-    'Nimmt auf, was dieser PC abspielt, vor dem Equalizer – für den Tab „Audio teilen“, eine zweite Ausgabe und Smart-EQ. Läuft nur, solange eines davon genutzt wird.',
+    'Nimmt auf, was dieser PC abspielt, vor dem Equalizer – für den Tab „Audio teilen“, eine zweite Ausgabe und die Smart-Korrektur. Läuft nur, solange eines davon genutzt wird.',
   'app.processes.name.sharePlayback': 'Wiedergabe des geteilten Audios',
   'app.processes.what.sharePlayback':
     'Spielt den Klang ab, den ein anderes FluidEQ mit diesem PC teilt, und startet die Audioaufnahmen, damit das, was dieser PC sendet, diesen Klang nie zurückträgt. Läuft nur, solange eines davon genutzt wird.',
@@ -264,20 +298,28 @@ const app: Partial<Dictionary> = {
   'tabs.aria': 'Klang-Arbeitsbereich',
   'tabs.eq': 'EQ',
   'tabs.eqMain': 'Bänder',
-  'tabs.presets': 'EQ-Presets',
+  'tabs.presets': 'Kopfhörer-Korrekturen',
   'tabs.convolution': 'Faltung',
-  'tabs.games': 'Spiel-Presets',
   'tabs.config': 'Config',
   'tabs.media': 'Online-Medien',
   'tabs.mediaShort': 'Medien',
   'tabs.karaoke': 'Karaoke',
-  'tabs.plus': 'Visualizer',
+  'tabs.plus': 'Szenen',
   'tabs.scrollBack': 'Tabs zurück scrollen',
   'tabs.scrollForward': 'Tabs weiter scrollen',
   'notice.apoReconfigured':
     'Equalizer APO wurde installiert oder neu eingerichtet. Falls kein Ton kommt, starten Sie den Windows-Audiodienst neu, statt den PC neu zu starten.',
   'notice.restartNow': 'Audio jetzt neu starten',
   'notice.importComplete': 'Import abgeschlossen',
+  'notice.profileRecovered.title': 'Eine Ausgabe hatte ihr Profil verloren',
+  'notice.profileRecovered.titleMany':
+    'Einige Ausgaben hatten ihr Profil verloren',
+  'notice.profileRecovered.copied':
+    '„{missing}“ fehlte, deshalb wurde eine Kopie von einer anderen Ausgabe zurückgeholt.',
+  'notice.profileRecovered.own':
+    '„{missing}“ fehlte, deshalb spielt sie jetzt „{now}“.',
+  'notice.profileRecovered.new':
+    '„{missing}“ fehlte, deshalb beginnt sie jetzt mit einem neuen, leeren Profil: „{now}“.',
   'notice.apoReconfiguredTitle': 'Equalizer APO wurde geändert',
   'notice.captureFailed': 'Die Live-Ausgabe konnte nicht starten',
   'notice.captureFailedBody':
@@ -415,19 +457,13 @@ const app: Partial<Dictionary> = {
   'startup.failed': 'Windows ließ die Änderung nicht zu',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
-  'settings.group.picture': 'Das Bild',
-  'settings.group.visualizer': 'Der Visualizer',
+  'settings.group.picture': 'Grafik',
+  'settings.group.visualizer': 'Die Szene',
   'settings.group.drawing': 'Wie es gezeichnet wird',
   'settings.group.thisView': 'Diese Ansicht',
   'settings.group.studioOnly': 'Nur hier im Studio',
 
   // Game profiles: the page, its list and what it says.
-  'games.add': 'Spiel hinzufügen',
-  'games.addHint':
-    'Wählen Sie ein Spiel aus Ihren Launchern oder ein gerade geöffnetes Programm.',
-  'games.choose': 'Programm auswählen…',
-  'games.group.installed': 'Installiert',
-  'games.group.running': 'Jetzt offen',
   'games.source.steam': 'Steam',
   'games.source.epic': 'Epic Games',
   'games.source.ea': 'EA',
@@ -437,27 +473,8 @@ const app: Partial<Dictionary> = {
   'games.source.xbox': 'Xbox',
   'games.source.running': 'Jetzt offen',
   'games.source.file': 'Von Ihnen gewählt',
-  'games.front.playing': '{name} ist im Vordergrund, und sein Klang läuft.',
-  'games.front.sounding': '{name} läuft, und sein Klang läuft mit.',
-  'games.front.off':
-    'Spiel-Presets sind aus. Ihre Spiele behalten Ihren eigenen Klang.',
-  'games.switch.hint':
-    'Aus: Kein Spiel ändert Ihren Klang, und FluidEQ achtet nicht mehr darauf, welches Programm im Vordergrund ist. Ihre Liste bleibt, wie sie ist.',
-  'games.toast.loaded': '{preset} geladen',
   'games.toast.forGame': 'für {game}',
-  'games.toast.restored': 'Zurück zu {preset}',
-  'games.toast.restoredNone': 'Effekte wieder aus',
   'games.toast.afterGame': 'nach {game}',
-  'games.empty.title': 'Noch keine Spiele',
-  'games.empty.more':
-    'Fügen Sie ein Spiel hinzu, geben Sie ihm einen Klang, und FluidEQ wechselt dorthin, sobald das Spiel im Vordergrund ist — und zurück, wenn Sie das Spiel beenden.',
-  'games.preset.none': 'So lassen, wie es ist',
-  'games.preset.noneHint':
-    'Es ändert sich nichts, wenn dieses Spiel im Vordergrund ist.',
-  'games.row.inFront': 'im Vordergrund',
-  'games.row.sounding': 'Klang läuft',
-  'games.row.sound': 'Klang für {name}',
-  'games.row.remove': '{name} entfernen',
   'error.apoMissing': 'Equalizer APO ist nicht installiert.',
   'error.apoMissing.action':
     'Installieren Sie Equalizer APO und versuchen Sie es dann erneut.',

@@ -1,8 +1,12 @@
+import type { ISceneEditReport } from 'common/sceneEdit';
 import type { IScenePack } from 'common/scenePacks';
 import textDigest from 'common/textDigest';
 import type { ISceneFrame } from './sceneGl';
+import { createTextureOnce } from './engineLooks/textureOnce';
 import type { ISceneCostReading } from './sceneHealth';
+import type { TSceneProbeRect } from './sceneInk';
 import { sceneProgramKey, takeLinkTurn } from './sceneLinkTurns';
+import { createSceneCanvasHold, type ISceneBox } from './sceneCanvasHold';
 import { reportError } from '../utils/logger';
 import type {
   ISceneDrawSize,
@@ -12,16 +16,6 @@ import type {
   TSceneWorkerReply,
   TSceneWorkerRequest,
 } from './sceneWorkerMessages';
-
-/**
- * How long a scene takes to come back once everything has stopped moving.
- *
- * A quarter of a second. It was tried at a full second, Ivan's own number,
- * and that was wrong: the ramp is not the whole wait, so on top of the box
- * settling it left the strip at less than full strength for a second and a
- * half.
- */
-const SETTLE_FADE_MS = 250;
 
 /** What the worker says of a frame it was sent (`TSceneWorkerReply`). */
 export interface ISceneDrawn {
@@ -37,10 +31,12 @@ export interface ISceneDrawn {
   intervalMs?: number;
   /** What the worker has put on the canvas (`ISceneShownFrames`). */
   shown?: ISceneShownFrames;
+  /** The Studio's Edit mode answered (`common/sceneEdit.ts`). */
+  edit?: ISceneEditReport;
 }
 
 export interface ISceneWorkerClient {
-  load(pack: IScenePack, guarded: boolean): Promise<TSceneBuildResult>;
+  load(pack: IScenePack, unwatched: boolean): Promise<TSceneBuildResult>;
   canDraw(): boolean;
   draw(
     frame: ISceneFrame,
@@ -66,6 +62,26 @@ export interface ISceneWorkerClient {
    * after that — framed for where the graph has arrived (`graphArrival.ts`).
    */
   holdPicture(held: boolean): void;
+  /**
+   * Read how bright the picture is inside `rect` every few drawn frames, and
+   * hand each reading to `heard` (`sceneProbe.ts`); none stops reading.
+   */
+  probe(
+    rects: readonly TSceneProbeRect[],
+    heard: ((luminances: readonly number[]) => void) | undefined,
+  ): void;
+  /**
+   * The canvas moved into `host`, worker, context and program kept: a scene
+   * built ahead on a canvas nobody saw (`scenePreload.ts`) taking its place
+   * on the page. Unseen until its first frame, as a new canvas is.
+   */
+  rehost(host: HTMLElement): void;
+  /**
+   * Settles once the first picture is fully on: its fade-in finished, or at
+   * once where it arrives without one. Settles too if the worker goes first,
+   * so nothing waiting on it waits for ever.
+   */
+  whenShown(): Promise<void>;
   dispose(): void;
 }
 
@@ -113,7 +129,7 @@ const warmed = new Set<string>();
  */
 export const warmSceneProgram = (
   pack: IScenePack,
-  guarded: boolean,
+  unwatched: boolean,
 ): Promise<void> => {
   const key = sceneProgramKey(pack);
   const warmedKey = textDigest(key);
@@ -180,7 +196,7 @@ export const warmSceneProgram = (
               kind: 'load',
               id: 1,
               pack,
-              guarded,
+              unwatched,
             };
             worker.postMessage(load);
           } catch {
@@ -227,81 +243,45 @@ export const createSceneWorkerClient = (
   canvas.style.display = 'block';
   canvas.style.width = '100%';
   canvas.style.height = '100%';
-  canvas.style.transition = `opacity ${SETTLE_FADE_MS}ms ease-out`;
   host.appendChild(canvas);
-
+  let canvasHost = host;
+  let shownFully: () => void = () => undefined;
+  const fullyShown = new Promise<void>((resolve) => {
+    shownFully = resolve;
+  });
   /**
-   * One rule: while the box is moving the scene keeps its last picture,
-   * never stretched and never taken away, and the first frame drawn since
-   * the box stopped takes its place.
-   *
-   * The canvas is pulled to its host's size by CSS while the pixels behind it
-   * belong to the worker, so every box change leaves the old picture over the
-   * new box until the worker catches up. Stretched to it, going into full
-   * screen, that was 88ms of a strip 214 rows tall pulled over a box of 1316 —
-   * unmistakable on anything with straight lines in it (Ivan, 2026-09-26:
-   * "the scene itself kind of compresses"). It was then taken off the screen
-   * for those moments instead, and the scene blinked out on every change of
-   * mode (Ivan, 2026-09-27: "can we avoid hiding the graph for a milise when
-   * resizing on changing modes?"). So it is scaled to cover the box at its
-   * own proportions (`object-fit: cover`): the same picture, a little larger,
-   * until the new one is drawn — nothing squashed, nothing gone.
-   *
-   * Switched in a ResizeObserver, which runs after the frame callbacks and
-   * before the paint: it lands in the same frame the box changed in, and a
-   * stretched frame is never painted. Noticing it from the draw loop would let
-   * one frame through.
-   *
-   * The picture fills its box again only once the box has STOPPED. A box does
-   * not change once — the graph's plot arrived at its height in three steps —
-   * and a frame that happened to arrive between belongs to a size the panel
-   * has already left. Every box change takes a turn, a draw records the turn it
-   * went out on, and only a frame of the current turn settles it.
-   *
-   * The first picture is the one exception: before anything is drawn there is
-   * nothing to keep, and the scene fades in on its first frame — unless it
-   * arrives at once. A graph look does: the page has been drawing it and
-   * hands it over on the engine's first frame of it, and faded in, the look
-   * sank to nothing at the handover and climbed back over this quarter
-   * second (Ivan, 2026-09-28: "still doing the flashing when switching
-   * viz").
-   *
-   * No timer anywhere: it changes on a box changing and settles on a frame
-   * arriving, and the frame loop is kicked on every resize.
+   * The first picture's fade has run its course. Read from the transition
+   * itself (`getAnimations`), never from a duration written down here: a
+   * runner crossfading over the picture before this one lets that one go on
+   * this (`useSceneRunner`). No transition — arriving at once, or styles
+   * that turn transitions off — and it is on now.
    */
-  let settled = true;
-  let boxTurn = 0;
-  let drawnForTurn = 0;
-  let hasShown = false;
-  // Held from outside (`holdPicture`): no frame settles the scene.
-  let pinned = false;
-  const hold = () => {
-    boxTurn += 1;
-    if (settled) {
-      settled = false;
-      if (hasShown) {
-        canvas.style.objectFit = 'cover';
-      } else {
-        canvas.style.transition = 'none';
-        canvas.style.opacity = '0';
-      }
-    }
+  const settleWhenFaded = () => {
+    const fades =
+      typeof canvas.getAnimations === 'function' ? canvas.getAnimations() : [];
+    Promise.all(
+      fades.map((fade) =>
+        fade.finished.then(
+          () => undefined,
+          () => undefined,
+        ),
+      ),
+    )
+      .then(shownFully)
+      .catch(shownFully);
   };
-  const release = () => {
-    if (settled || pinned || drawnForTurn !== boxTurn) {
-      return;
+  // What the canvas shows while its box moves (`sceneCanvasHold.ts`).
+  const holding = createSceneCanvasHold(canvas, arrival, settleWhenFaded);
+  const boxOf = (entries: ResizeObserverEntry[]): ISceneBox | undefined => {
+    if (entries.length === 0) {
+      return undefined;
     }
-    settled = true;
-    canvas.style.objectFit = '';
-    if (!hasShown) {
-      hasShown = true;
-      canvas.style.transition =
-        arrival === 'fade' ? `opacity ${SETTLE_FADE_MS}ms ease-out` : 'none';
-      canvas.style.opacity = '1';
-    }
+    const { width, height } = entries[entries.length - 1].contentRect;
+    return { width, height };
   };
-  const watchBox = new ResizeObserver(hold);
-  watchBox.observe(host);
+  const watchBox = new ResizeObserver((entries) =>
+    holding.boxChanged(boxOf(entries)),
+  );
   watchBox.observe(host);
   let id = 0;
   let disposed = false;
@@ -319,8 +299,16 @@ export const createSceneWorkerClient = (
     heldTurns.clear();
   };
   let shown: ((drawn: ISceneDrawn) => void) | undefined;
+  /**
+   * Who hears the readings of the newest ask, and its id: a reading made for
+   * an earlier ask names places that may have moved since, and is dropped.
+   */
+  let probed: ((luminances: readonly number[]) => void) | undefined;
+  let probeId = 0;
   const loads = new Map<number, (result: TSceneBuildResult) => void>();
   const send = (request: TSceneWorkerRequest) => worker.postMessage(request);
+  // A look's texture travels once per key (`textureOnce.ts`).
+  const withTextureOnce = createTextureOnce();
   const cancelLoads = () => {
     loads.forEach((resolve) => resolve({ kind: 'cancelled' }));
     loads.clear();
@@ -353,19 +341,36 @@ export const createSceneWorkerClient = (
    * capture never saw it, because the canvas reaches the screen past it.
    *
    * Two animation frames: the first is the frame the removal is painted in,
-   * and by the second that frame has gone to the screen. A hidden page paints
-   * nothing, so there is nothing to wait for there — and rAF does not run in
-   * one, which would have kept an unseen scene's worker, and its GPU memory,
-   * alive until somebody looked again.
+   * and by the second that frame has gone to the screen.
+   *
+   * A hidden page waits too, for longer: it paints nothing, so the last frame
+   * it painted — canvas and all — is the one Windows puts back on the screen
+   * the moment the window is restored, before the page has drawn anything.
+   * Ended at once there, the worker took that frame's picture with it and
+   * every restore opened on a white graph (Ivan, 2026-11-17). So the wait is
+   * for the window to be shown again and then the same two frames; the
+   * worker has already freed all it holds but its context by then
+   * (`dispose` retires it first while hidden), and the context is what keeps
+   * the picture on screen.
    */
   const terminateOnceUnseen = () => {
-    if (document.hidden) {
-      worker.terminate();
+    const afterTwoFrames = () => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => worker.terminate());
+      });
+    };
+    if (!document.hidden) {
+      afterTwoFrames();
       return;
     }
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => worker.terminate());
-    });
+    const whenShown = () => {
+      if (document.hidden) {
+        return;
+      }
+      document.removeEventListener('visibilitychange', whenShown);
+      afterTwoFrames();
+    };
+    document.addEventListener('visibilitychange', whenShown);
   };
   const fail = (log: string) => {
     if (disposed) {
@@ -376,6 +381,7 @@ export const createSceneWorkerClient = (
     cancelLoads();
     letTurnsGo();
     releaseFrame(true);
+    shownFully();
     worker.terminate();
     failed('unavailable', log);
   };
@@ -406,10 +412,10 @@ export const createSceneWorkerClient = (
       loads.get(data.id)?.(data.result);
       loads.delete(data.id);
     } else if (data.kind === 'drawn') {
-      // The worker has submitted this frame, so the canvas now carries the
-      // size it was drawn for: the one moment it is worth asking whether the
-      // picture fits its box again.
-      release();
+      // The answer says which box the newest frame ON the canvas was drawn
+      // for, which is not this frame's: the worker draws it on its own next
+      // animation frame (`sceneCanvasHold.ts`).
+      holding.onCanvas(data.shown?.turn);
       const notify = shown;
       shown = undefined;
       notify?.({
@@ -418,6 +424,7 @@ export const createSceneWorkerClient = (
         skipped: data.skipped,
         intervalMs: data.intervalMs,
         shown: data.shown,
+        ...(data.edit ? { edit: data.edit } : {}),
       });
     } else if (data.kind === 'lost') {
       lost = true;
@@ -425,6 +432,10 @@ export const createSceneWorkerClient = (
       releaseFrame(false);
       if (data.fatal) {
         failed(data.blamed ? 'gpu-reset' : 'context-lost');
+      }
+    } else if (data.kind === 'probed') {
+      if (data.id === probeId) {
+        probed?.(data.luminances);
       }
     } else if (data.kind === 'restored') {
       lost = false;
@@ -437,9 +448,13 @@ export const createSceneWorkerClient = (
     }
   };
   return {
-    load: (pack, guarded) => {
-      if (disposed || lost) {
+    load: (pack, unwatched) => {
+      if (disposed) {
         return Promise.resolve({ kind: 'unavailable' });
+      }
+      // Between a loss and its restore: asked again on `recovered`.
+      if (lost) {
+        return Promise.resolve({ kind: 'lost' });
       }
       id += 1;
       const next = id;
@@ -455,27 +470,27 @@ export const createSceneWorkerClient = (
               return undefined;
             }
             heldTurns.set(next, release);
-            send({ kind: 'load', id: next, pack, guarded });
+            send({ kind: 'load', id: next, pack, unwatched });
             return undefined;
           })
           .catch((error) => fail(String(error)));
       });
     },
-    // One message in flight: the worker answers as soon as it has submitted
-    // the frame (it never waits for the GPU; the worker's own clock bounds
-    // what the GPU may hold), so the next frame reads the latest controls
-    // and nothing queues behind a busy worker.
+    // One message in flight: the worker answers as soon as it has the frame
+    // (it draws it on its own clock and never waits for the GPU; that clock
+    // bounds what the GPU may hold), so the next frame reads the latest
+    // controls and nothing queues behind a busy worker.
     canDraw: () =>
       !disposed && !lost && loads.size === 0 && shown === undefined,
     draw: (frame, drawn, output, finish, clip, paceMs, notify) => {
       shown = notify;
-      // Which box this frame is for, so the answer can be checked against the
-      // box that is there when it arrives.
-      drawnForTurn = boxTurn;
       try {
         send({
           kind: 'draw',
-          frame,
+          // Which box this frame is for, so the worker can say when a frame
+          // for the box that is there now has reached the canvas.
+          turn: holding.sending(),
+          frame: withTextureOnce(frame),
           width: drawn.width,
           height: drawn.height,
           output,
@@ -497,18 +512,37 @@ export const createSceneWorkerClient = (
         fail(String(error));
       }
     },
-    holdPicture: (held) => {
-      if (held === pinned) {
+    holdPicture: (held) => holding.pin(held),
+    probe: (rects, heard) => {
+      probeId += 1;
+      probed = rects.length > 0 ? heard : undefined;
+      if (disposed) {
         return;
       }
-      pinned = held;
-      // A new turn either way: held, the picture goes now; let go, only a
-      // frame sent from here on brings it back.
-      hold();
+      try {
+        send({ kind: 'probe', id: probeId, rects });
+      } catch (error) {
+        fail(String(error));
+      }
     },
+    rehost: (next) => {
+      if (disposed || next === canvasHost) {
+        return;
+      }
+      watchBox.disconnect();
+      canvasHost = next;
+      next.appendChild(canvas);
+      watchBox.observe(next);
+      // A new box: off the screen until a frame drawn for it, which for a
+      // canvas that has shown nothing yet is its first, faded in.
+      holding.moved();
+    },
+    whenShown: () => fullyShown,
     dispose: () => {
       disposed = true;
+      shownFully();
       shown = undefined;
+      probed = undefined;
       watchBox.disconnect();
       cancelLoads();
       releaseFrame(true);
@@ -516,7 +550,10 @@ export const createSceneWorkerClient = (
       // context would take that link down on the GPU process's main thread
       // and freeze every scene in the window until the compile finished; so
       // it gives the load up, waits for the link and says when it may go.
-      if (heldTurns.size > 0 && !lost) {
+      // A hidden window retires it too: the worker then waits for the window
+      // to be seen again (`terminateOnceUnseen`), and frees its program and
+      // passes meanwhile rather than holding them through the wait.
+      if ((heldTurns.size > 0 || document.hidden) && !lost) {
         retiring = true;
         send({ kind: 'retire' });
         return;

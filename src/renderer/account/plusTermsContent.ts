@@ -62,22 +62,26 @@ const sentRows = (payoutsOpen: boolean): readonly ITermsSentRow[] => [
     who: 'terms.sent.signIn.who',
   },
   {
-    id: 'membership',
+    // Plus, the scene subscription (revision 15; premium 0122): whether the
+    // account has it, read on the same events as the store.
+    id: 'subscription',
     glyph: 'refresh',
-    what: 'terms.sent.membership.what',
-    when: 'terms.sent.membership.when',
-    who: 'terms.sent.membership.who',
+    what: 'terms.sent.subscription.what',
+    when: 'terms.sent.subscription.when',
+    who: 'terms.sent.subscription.who',
   },
   {
-    id: 'payment',
+    // Its checkout and Stripe's page for it, and what Stripe tells the
+    // server about it.
+    id: 'subscription-payment',
     glyph: 'card',
-    what: 'terms.sent.payment.what',
-    when: 'terms.sent.payment.when',
-    who: 'terms.sent.payment.who',
+    what: 'terms.sent.subscriptionPayment.what',
+    when: 'terms.sent.subscriptionPayment.when',
+    who: 'terms.sent.subscriptionPayment.who',
   },
   {
-    // Credits and the scenes owned, read on the same events as the
-    // membership (`plus/sceneOwnership.ts`).
+    // Credits and the scenes owned, read on the same events as Plus
+    // (`plus/sceneOwnership.ts`).
     id: 'store',
     glyph: 'credit',
     what: 'terms.sent.store.what',
@@ -92,6 +96,15 @@ const sentRows = (payoutsOpen: boolean): readonly ITermsSentRow[] => [
     what: 'terms.sent.credits.what',
     when: 'terms.sent.credits.when',
     who: 'terms.sent.credits.who',
+  },
+  {
+    // Notices about an account's scenes, read with the store and marked seen
+    // on the server, and a suspended account's refund (premium 0105).
+    id: 'notices',
+    glyph: 'mail',
+    what: 'terms.sent.notices.what',
+    when: 'terms.sent.notices.when',
+    who: 'terms.sent.notices.who',
   },
   ...(payoutsOpen
     ? [
@@ -116,6 +129,15 @@ const sentRows = (payoutsOpen: boolean): readonly ITermsSentRow[] => [
       : 'terms.sent.sceneGet.who',
   },
   {
+    // A Plus member's first deliberate set, install or add of a member's
+    // scene, which earns its maker half a credit once (premium 0122).
+    id: 'subscription-claim',
+    glyph: 'check',
+    what: 'terms.sent.subscriptionClaim.what',
+    when: 'terms.sent.subscriptionClaim.when',
+    who: 'terms.sent.subscriptionClaim.who',
+  },
+  {
     // Recorded by the checkout, the export and the publish alike, and kept
     // whether or not a payment follows.
     id: 'agreement',
@@ -130,6 +152,17 @@ const sentRows = (payoutsOpen: boolean): readonly ITermsSentRow[] => [
     what: 'terms.sent.looks.what',
     when: 'terms.sent.looks.when',
     who: 'terms.sent.looks.who',
+  },
+  {
+    // Since premium 0117 every scene file, picture and clip comes from R2
+    // through a link the scene-media function signs for two minutes, and
+    // each account's links are counted per UTC day for its allowance
+    // (scene_media_days, kept 90 days; scene_media_marks past half of it).
+    id: 'scene-downloads',
+    glyph: 'download',
+    what: 'terms.sent.downloads.what',
+    when: 'terms.sent.downloads.when',
+    who: 'terms.sent.downloads.who',
   },
   {
     id: 'catalogue',
@@ -166,6 +199,15 @@ const sentRows = (payoutsOpen: boolean): readonly ITermsSentRow[] => [
     when: 'terms.sent.announcements.when',
     who: 'terms.sent.announcements.who',
   },
+  // Revision 13 (premium 0110): the one anonymous count, beside the other
+  // thing the app sends on its own while signed in.
+  {
+    id: 'engine-count',
+    glyph: 'server',
+    what: 'terms.sent.engine.what',
+    when: 'terms.sent.engine.when',
+    who: 'terms.sent.engine.who',
+  },
   {
     id: 'scene-publish',
     glyph: 'upload',
@@ -179,6 +221,45 @@ const sentRows = (payoutsOpen: boolean): readonly ITermsSentRow[] => [
     what: 'terms.sent.gallery.what',
     when: 'terms.sent.gallery.when',
     who: 'terms.sent.gallery.who',
+  },
+  {
+    // Copy share link (premium 0116, share_preset): the preset's name and its
+    // share code are kept under an eight-character id, with the author's id;
+    // shared_preset answers the name, the code and the author's display name
+    // to anyone, never the author's id.
+    id: 'preset-link',
+    glyph: 'link',
+    what: 'terms.sent.presetLink.what',
+    when: 'terms.sent.presetLink.when',
+    who: 'terms.sent.presetLink.who',
+  },
+  {
+    // Opening a link reads shared_preset with the public key alone.
+    id: 'preset-open',
+    glyph: 'eye',
+    what: 'terms.sent.presetOpen.what',
+    when: 'terms.sent.presetOpen.when',
+    who: 'terms.sent.presetOpen.who',
+  },
+  {
+    // Ratings and reviews of shared presets (premium 0128): one per account
+    // per preset, never the author's own, words cleaned and link-free; the
+    // reader answers counts, the average from three ratings, and the newest
+    // reviews with each reviewer's display name, never an account id.
+    id: 'preset-rate',
+    glyph: 'text-mark',
+    what: 'terms.sent.presetRate.what',
+    when: 'terms.sent.presetRate.when',
+    who: 'terms.sent.presetRate.who',
+  },
+  {
+    // Four reasons and nothing to type; three reports hide the item until
+    // the admin keeps it, takes it down or restores it.
+    id: 'preset-report',
+    glyph: 'report',
+    what: 'terms.sent.presetReport.what',
+    when: 'terms.sent.presetReport.when',
+    who: 'terms.sent.presetReport.who',
   },
   {
     // Not Plus, but not only GitHub either: reading and posting go to GitHub
@@ -223,18 +304,19 @@ const sections = (payoutsOpen: boolean): readonly ITermsSection[] => [
     ],
   },
   {
-    id: 'membership',
+    // Plus, the scene subscription (revision 15), where the old membership
+    // of that name stood: the other way to play scenes.
+    id: 'subscription',
     glyph: 'card',
-    title: 'terms.membership.title',
+    title: 'terms.subscription.title',
     body: 'paragraphs',
     lines: [
-      'terms.membership.p1',
-      'terms.membership.p2',
-      // p3 was a fourteen-day refund. Withdrawn in revision 8 (Ivan,
-      // 2026-09-15); the keys after it keep their numbers, which are
-      // identifiers rather than an order to be tidied.
-      'terms.membership.p4',
-      'terms.membership.p5',
+      'terms.subscription.p1',
+      'terms.subscription.p2',
+      'terms.subscription.p3',
+      'terms.subscription.p4',
+      'terms.subscription.p5',
+      'terms.subscription.p6',
     ],
   },
   {
@@ -295,7 +377,9 @@ const sections = (payoutsOpen: boolean): readonly ITermsSection[] => [
       'terms.rules.p1',
       'terms.rules.p2',
       'terms.rules.p3',
+      'terms.rules.p6',
       'terms.rules.p4',
+      payoutsOpen ? 'terms.rules.p5Payouts' : 'terms.rules.p5',
     ],
   },
   {
@@ -308,9 +392,13 @@ const sections = (payoutsOpen: boolean): readonly ITermsSection[] => [
       'terms.keep.p3',
       'terms.keep.p4',
       'terms.keep.p5',
+      'terms.keep.p10',
+      'terms.keep.p12',
       'terms.keep.p7',
+      'terms.keep.p11',
       // What payouts keep: said only while creators can be paid.
       ...(payoutsOpen ? ['terms.keep.p8' as const] : []),
+      'terms.keep.p9',
       'terms.keep.p6',
     ],
   },

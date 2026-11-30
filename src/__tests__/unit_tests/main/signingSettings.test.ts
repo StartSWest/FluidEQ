@@ -17,11 +17,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import {
+  pnpmLauncher,
   readSigningSettings,
   toBuilderArgs,
   verifyUpdateConfig,
 } from '../../../../.erb/scripts/package-signed';
 import manifest from '../../../../package.json';
+import { SIGNED_UPDATE_FEED_URL } from '../../../common/updateChannel';
 
 const COMPLETE = {
   FLUIDEQ_SIGN_ENDPOINT: 'https://eus.codesigning.azure.net',
@@ -30,7 +32,6 @@ const COMPLETE = {
   FLUIDEQ_SIGN_PUBLISHER: 'Ivan Carmenates Garcia',
   FLUIDEQ_SIGN_SUBJECT:
     'CN=Ivan Carmenates Garcia, O=Ivan Carmenates Garcia, L=Miami, S=Florida, C=US',
-  FLUIDEQ_UPDATE_URL: 'https://updates.example.com/fluideq/',
   AZURE_TENANT_ID: 'tenant',
   AZURE_CLIENT_ID: 'client',
   AZURE_CLIENT_SECRET: 'secret',
@@ -53,8 +54,23 @@ describe('reading the signing configuration', () => {
         certificateProfileName: 'fluideq-profile',
         publisherName: 'Ivan Carmenates Garcia',
       },
-      updateUrl: 'https://updates.example.com/fluideq/',
+      updateUrl: SIGNED_UPDATE_FEED_URL,
     });
+  });
+
+  it('takes a test feed in place of the public one', () => {
+    expect(
+      readSigningSettings({
+        ...COMPLETE,
+        FLUIDEQ_UPDATE_URL: 'https://updates.example.com/fluideq/',
+      })?.updateUrl,
+    ).toBe('https://updates.example.com/fluideq/');
+  });
+
+  it('refuses to build a signed release with the bridge pin set', () => {
+    expect(() =>
+      readSigningSettings({ ...COMPLETE, FLUIDEQ_UPDATE_BRIDGE: '1' }),
+    ).toThrow(/bridge/);
   });
 
   it.each(Object.keys(COMPLETE))('refuses when %s is missing', (name) => {
@@ -127,16 +143,17 @@ describe('reading the signing configuration', () => {
     // any update capability.
     const args = toBuilderArgs(SETTINGS);
     expect(args).toContain('--config.publish.provider=generic');
-    expect(args).toContain(
-      '--config.publish.url=https://updates.example.com/fluideq/',
-    );
+    expect(args).toContain(`--config.publish.url=${SIGNED_UPDATE_FEED_URL}`);
+    // signed.yml: latest.yml carries the bridge for 2.4.x copies.
+    expect(args).toContain('--config.publish.channel=signed');
   });
 });
 
 describe('checking what the built app will do when it updates', () => {
   const good = [
     'provider: generic',
-    'url: https://updates.example.com/fluideq/',
+    `url: ${SIGNED_UPDATE_FEED_URL}`,
+    'channel: signed',
     'publisherName: Ivan Carmenates Garcia',
     'updaterCacheDirName: fluideq-app-updater',
   ].join('\n');
@@ -182,14 +199,83 @@ describe('checking what the built app will do when it updates', () => {
     expect(verifyUpdateConfig(yaml, SETTINGS)).toEqual([]);
   });
 
+  it('reads the publisher list electron-builder actually writes', () => {
+    // Copied from the first signed build's app-update.yml (2026-11-11), which
+    // the old `key: value` reading refused as "- Ivan Carmenates Garcia".
+    const written = [
+      'provider: generic',
+      `url: ${SIGNED_UPDATE_FEED_URL}`,
+      'channel: signed',
+      'updaterCacheDirName: fluideq-app-updater',
+      'publisherName:',
+      '  - Ivan Carmenates Garcia',
+    ].join('\r\n');
+    expect(verifyUpdateConfig(written, SETTINGS)).toEqual([]);
+  });
+
+  it('fails a publisher list that names somebody else too', () => {
+    // The updater accepts an installer signed by any name on the list.
+    const yaml = good.replace(
+      'publisherName: Ivan Carmenates Garcia',
+      'publisherName:\n  - Ivan Carmenates Garcia\n  - Someone Else',
+    );
+    expect(verifyUpdateConfig(yaml, SETTINGS)).toEqual([
+      expect.stringContaining('"Someone Else"'),
+    ]);
+  });
+
+  it('fails a publisher key with nothing under it', () => {
+    // Without the line-bound reading, the next key became the "name".
+    const yaml = good.replace(
+      'publisherName: Ivan Carmenates Garcia',
+      'publisherName:',
+    );
+    expect(verifyUpdateConfig(yaml, SETTINGS)).toEqual([
+      expect.stringContaining('no publisherName'),
+    ]);
+  });
+
+  it('fails a build that would read latest.yml', () => {
+    const yaml = good.replace(/^channel: signed$/m, '');
+    expect(verifyUpdateConfig(yaml, SETTINGS)).toEqual([
+      expect.stringContaining('latest.yml belongs to the bridge'),
+    ]);
+  });
+
   it('fails a build pointed at a different generic feed', () => {
     const yaml = good.replace(
-      'url: https://updates.example.com/fluideq/',
+      `url: ${SIGNED_UPDATE_FEED_URL}`,
       'url: https://somewhere-else.example.com/',
     );
     expect(verifyUpdateConfig(yaml, SETTINGS)).toEqual([
       expect.stringContaining('somewhere-else.example.com'),
     ]);
+  });
+});
+
+describe('starting pnpm again for the build', () => {
+  const NODE = 'C:\\node\\node.exe';
+
+  it('runs a pnpm script under Node, as pnpm 10 and older are', () => {
+    expect(pnpmLauncher('C:\\pnpm\\bin\\pnpm.cjs', NODE)).toEqual({
+      command: NODE,
+      prefix: ['C:\\pnpm\\bin\\pnpm.cjs'],
+    });
+  });
+
+  it("runs pnpm 11's native program directly", () => {
+    const exe = 'C:\\pnpm\\node_modules\\@pnpm\\exe\\pnpm.exe';
+    expect(pnpmLauncher(exe, NODE)).toEqual({ command: exe, prefix: [] });
+    expect(pnpmLauncher('/usr/local/bin/pnpm', NODE)).toEqual({
+      command: '/usr/local/bin/pnpm',
+      prefix: [],
+    });
+  });
+
+  it('refuses a shim that would need a command shell, or nothing at all', () => {
+    expect(pnpmLauncher('C:\\pnpm\\bin\\pnpm.CMD', NODE)).toBeUndefined();
+    expect(pnpmLauncher('C:\\pnpm\\bin\\pnpm.ps1', NODE)).toBeUndefined();
+    expect(pnpmLauncher(undefined, NODE)).toBeUndefined();
   });
 });
 

@@ -14,7 +14,11 @@ import {
 import { clampDspSettings, IDspSettings } from '../common/dsp/chain';
 import { appendPresetTone, encodeChainSettings } from '../common/dsp/chainWire';
 import { presetToneOf } from '../common/dsp/presetTone';
-import { engineRunsFootsteps } from '../common/engineHealth';
+import {
+  ENGINE_READS_NONE,
+  engineReadsOf,
+  IEngineReads,
+} from '../common/dsp/engineLine';
 import { groupPlaysMatched } from '../common/filterDesign';
 import {
   engineTakesOutputConfig,
@@ -40,7 +44,8 @@ export interface IOutputDspFlush {
   dllVersion?: string;
   /**
    * The engine actually installed (`IMainSession.installedEngineVersion`).
-   * Footsteps' trailer is written only where it answers 1.25 or later.
+   * The Game filter's trailer is written whole where it answers 1.26 or
+   * later, as Footsteps alone where it answers 1.25, and not at all below.
    */
   engineVersion?: () => Promise<string | undefined>;
   /** Latest audible rack: a song loan, live drag or the Library's rack gate. */
@@ -57,22 +62,26 @@ interface IOutputSound {
 }
 
 /**
- * Whether the installed engine runs Footsteps. Answered no where its version
- * cannot be read, as the rack message's own path answers: an older engine
- * plays the rest of the rack without the trailer, and none of it with one.
+ * Which of the rack's newer trailers the installed engine reads — the Game
+ * filter, Dynamics. Answered none where its version cannot be read, as the
+ * rack message's own path answers: an older engine plays the rest of the
+ * rack without a trailer, and none of it with one.
  *
  * Decided from the engine installed, never from `dllVersion`, the layout
  * prepared: that is 1.19 on every flush, so every output's rack lost
  * Footsteps and Isolate on an engine that runs both (2026-11-01).
  */
-const installedRunsFootsteps = async (
+const installedEngineReads = async (
   engineVersion: IOutputDspFlush['engineVersion'],
-): Promise<boolean> => {
+): Promise<IEngineReads> => {
   try {
-    return engineRunsFootsteps(await engineVersion?.());
+    return engineReadsOf(await engineVersion?.());
   } catch (error) {
-    log.warn('Writing the racks without Footsteps: no engine version', error);
-    return false;
+    log.warn(
+      'Writing the racks without their newer stages: no engine version',
+      error,
+    );
+    return ENGINE_READS_NONE;
   }
 };
 
@@ -147,56 +156,33 @@ export const flushOutputDsp = async ({
       // been captured while it was off and cannot keep their own stale copy.
       isEnabled,
     };
-    const values = outputRackLine({
-      state,
-      audibleDsp: dspOverrides?.get(output.deviceId) ?? state.dsp,
-      rackHere: systemRackEnabled?.(output.deviceId) ?? true,
-      version: outputVersion,
-    });
-    // An engine before Footsteps refuses the line with its trailer and
+    const audibleDsp = dspOverrides?.get(output.deviceId) ?? state.dsp;
+    const rack = clampDspSettings(audibleDsp ?? { enabled: false });
+    rack.enabled =
+      state.isEnabled &&
+      audibleDsp !== undefined &&
+      rack.enabled &&
+      (systemRackEnabled?.(output.deviceId) ?? true);
+    const designs = outputDesignsOf(state);
+    const line = encodeChainSettings(rack);
+    const values = rack.enabled
+      ? appendPresetTone(
+          line,
+          presetToneOf(state, {
+            eq: groupPlaysMatched(outputVersion, designs.trebleDesigns.eq),
+            curves: groupPlaysMatched(
+              outputVersion,
+              designs.trebleDesigns.curves,
+            ),
+          }),
+        )
+      : line;
+    // An engine before a stage refuses the line with its trailer and
     // bypasses the whole rack; without the trailer it plays the rest. Asked
     // in the write's own turn, so this call registers before any await.
-    return writeSystemDspChain(
-      configDirPath,
-      values,
-      guid,
-      outputDesignsOf(state),
-      () => installedRunsFootsteps(engineVersion),
+    return writeSystemDspChain(configDirPath, values, guid, designs, () =>
+      installedEngineReads(engineVersion),
     );
   });
   await Promise.all(writes);
-};
-
-/**
- * The rack line an output plays: its audible rack — off while FluidEQ is
- * off, where the output has no rack saved, and where the rack runs elsewhere
- * (`rackHere`: the Library's host) — carrying the Preset layer's curve as an
- * engine of `version` plays it, so the rack limits through what is heard.
- */
-export const outputRackLine = ({
-  state,
-  audibleDsp,
-  rackHere,
-  version,
-}: {
-  state: IState;
-  audibleDsp: IDspSettings | undefined;
-  rackHere: boolean;
-  version: string;
-}): number[] => {
-  const rack = clampDspSettings(audibleDsp ?? { enabled: false });
-  rack.enabled =
-    state.isEnabled && audibleDsp !== undefined && rack.enabled && rackHere;
-  const line = encodeChainSettings(rack);
-  if (!rack.enabled) {
-    return line;
-  }
-  const designs = outputDesignsOf(state);
-  return appendPresetTone(
-    line,
-    presetToneOf(state, {
-      eq: groupPlaysMatched(version, designs.trebleDesigns.eq),
-      curves: groupPlaysMatched(version, designs.trebleDesigns.curves),
-    }),
-  );
 };

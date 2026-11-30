@@ -7,13 +7,53 @@ import {
   PlayerFoldDrawing,
   PlayerMenuDrawing,
 } from './playerFigures';
+import BandDesignsDrawing from './bandDesignsFigure';
+import ConfigDrawing from './configFigure';
+import ConvolutionDrawing from './convolutionFigure';
 import DesktopDialogDrawing from './desktopFigures';
+import {
+  BandMenuDrawing,
+  EqBandPopoverDrawing,
+  EqPageDrawing,
+} from './eqPageFigures';
+import { DynamicsDrawing, DeEsserDrawing } from './dspFigures';
+import DspOverviewDrawing from './dspOverviewFigure';
+import EngineDialogDrawing from './engineFigure';
+import { DenoiseDrawing, RoomDrawing } from './dspStageFigures';
 import ForumDrawing from './forumFigures';
+import GamingLabDrawing, { GamingPartsDrawing } from './gamingFigures';
+import GamingProfilesDrawing from './gamingProfilesFigure';
+import { LibraryPageDrawing, LibraryRecordDrawing } from './libraryFigures';
+import { LibraryLyricsDrawing } from './libraryPaneFigures';
+import LibraryTagsDrawing from './libraryTagFigure';
+import KaraokeDrawing from './karaokeFigures';
+import {
+  KaraokeMicDrawing,
+  KaraokeMixDrawing,
+  KaraokeScoreDrawing,
+} from './karaokePanelFigures';
+import MakerDrawing from './makerFigures';
+import { MakerLyricsDrawing, MakerToolsDrawing } from './makerPanelFigures';
+import {
+  GraphSceneDrawing,
+  GraphStyleDrawing,
+  GraphViewMenuDrawing,
+} from './graphFigures';
 import LightingDrawing from './lightingFigures';
 import LookPickerDrawing from './lookFigures';
-import { SceneDrawing, VisualizersDrawing } from './plusFigures';
+import RailDrawing from './railFigures';
+import MicPageDrawing from './micFigures';
+import OnlineMediaDrawing from './onlineFigure';
+import {
+  PlusOfferDrawing,
+  SceneDrawing,
+  VisualizersDrawing,
+} from './plusFigures';
 import ShareDrawing from './shareFigures';
+import SoundPanelDrawing from './soundPanelFigures';
 import StudioDrawing from './studioFigures';
+import TroubleDrawing from './troubleFigure';
+import HeadphonesDrawing from './headphonesFigure';
 import WindowHeaderDrawing from './windowFigures';
 
 /**
@@ -31,21 +71,64 @@ import WindowHeaderDrawing from './windowFigures';
  * language and fails on a drawing that throws or a control it cannot find.
  */
 const HELP_LIVE_FIGURES: Readonly<Record<THelpLiveId, ComponentType>> = {
+  'config-page': ConfigDrawing,
+  'convolution-page': ConvolutionDrawing,
   'desktop-dialog': DesktopDialogDrawing,
+  'dsp-deesser': DeEsserDrawing,
+  'dsp-denoise': DenoiseDrawing,
+  'dsp-dynamics': DynamicsDrawing,
+  'dsp-overview': DspOverviewDrawing,
+  'dsp-room': RoomDrawing,
+  'engine-dialog': EngineDialogDrawing,
+  'eq-band-menu': BandMenuDrawing,
+  'eq-band-popover': EqBandPopoverDrawing,
+  'eq-bands': EqPageDrawing,
+  'eq-page': EqPageDrawing,
+  'eq-tab-row': EqPageDrawing,
+  'eqmode-card': SoundPanelDrawing,
+  'eqmode-designs': BandDesignsDrawing,
   'forum-page': ForumDrawing,
   'gallery-scene': SceneDrawing,
+  'gaming-lab': GamingLabDrawing,
+  'gaming-parts': GamingPartsDrawing,
+  'gaming-profiles': GamingProfilesDrawing,
+  'graph-scene': GraphSceneDrawing,
+  'graph-style': GraphStyleDrawing,
+  'graph-view-menu': GraphViewMenuDrawing,
   'header-left': WindowHeaderDrawing,
   'header-right': WindowHeaderDrawing,
+  'headphones-page': HeadphonesDrawing,
+  'karaoke-mic': KaraokeMicDrawing,
+  'karaoke-mix': KaraokeMixDrawing,
+  'karaoke-playlist': KaraokeDrawing,
+  'karaoke-score': KaraokeScoreDrawing,
+  'karaoke-stage': KaraokeDrawing,
+  'library-lyrics': LibraryLyricsDrawing,
+  'library-page': LibraryPageDrawing,
+  'library-queue': LibraryRecordDrawing,
+  'library-record': LibraryRecordDrawing,
+  'library-tags-changes': LibraryTagsDrawing,
+  'library-tags': LibraryTagsDrawing,
   'lighting-page': LightingDrawing,
   'lighting-tuning': LightingDrawing,
   'look-picker': LookPickerDrawing,
-  'player-top': PlayerDrawing,
-  'player-sound': PlayerDrawing,
-  'player-queue': PlayerDrawing,
-  'player-menu': PlayerMenuDrawing,
+  'maker-bar': MakerDrawing,
+  'maker-editor': MakerDrawing,
+  'maker-lyrics': MakerLyricsDrawing,
+  'maker-tools': MakerToolsDrawing,
+  'mic-page': MicPageDrawing,
+  'online-page': OnlineMediaDrawing,
   'player-folded': PlayerFoldDrawing,
+  'player-menu': PlayerMenuDrawing,
+  'player-queue': PlayerDrawing,
+  'player-sound': PlayerDrawing,
+  'player-top': PlayerDrawing,
+  'plus-offer': PlusOfferDrawing,
+  'rail-left': RailDrawing,
   'share-page': ShareDrawing,
+  'sound-panel': SoundPanelDrawing,
   'studio-bench': StudioDrawing,
+  'trouble-notice': TroubleDrawing,
   'visualizers-gallery': VisualizersDrawing,
   'visualizers-rail': VisualizersDrawing,
 };

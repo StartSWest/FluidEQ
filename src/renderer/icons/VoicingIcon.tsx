@@ -23,6 +23,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
  * stay legible from the 14px chip in the EQ toolbar up to the card in the
  * Voicing tab. `currentColor` lets each usage inherit its own state colour.
  */
+
+import { gameCurveOfVoicing } from '../../common/dsp/gameCurves';
+
 const PATHS: Record<string, string> = {
   // Musical note.
   music:
@@ -42,6 +45,10 @@ const PATHS: Record<string, string> = {
   loudness: 'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z',
   // Crossed-out circle, for "no voicing".
   none: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM6 6l12 12',
+  // A curve with a handle on its crest: a preset of the listener's own,
+  // shaped on the graph by dragging that handle (own presets, 2026-11-20).
+  ownCurve:
+    'M3 16c2.6 0 3.4-7 6-7s3.4 9 6 9 3.4-6 6-6M9 7.3a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4z',
 
   // Genres. Drawn on the same 24 grid and at the same weight, so a genre and a
   // purpose read as the same kind of thing in the same list — which they are.
@@ -176,6 +183,8 @@ const ALIASES: Record<string, string> = {
   indiePop: 'pop',
   synthPop: 'electronic',
   newWave: 'electronic',
+  // A pop song made for the club: the voice in front, as Pop draws it.
+  dancePop: 'pop',
   kPop: 'pop',
   jPop: 'pop',
   cPop: 'pop',
@@ -281,6 +290,18 @@ const ALIASES: Record<string, string> = {
   'lossy-repair': 'air',
   lossyRestore: 'air',
   lossy: 'air',
+  // The rack's chains named for what they are rather than for a voicing:
+  // None, Default, Reference, Air, Expansive and the two listening
+  // situations.
+  // They wore the generic sliders in every preset list until each row there
+  // drew its glyph (the titlebar plate's search, 2026-11-25).
+  empty: 'none',
+  balanced: 'music',
+  reference: 'monitors',
+  clarity: 'air',
+  expansive: 'v-shape',
+  headphones: 'openBack',
+  speakers: 'smallSpeakers',
   // Repairs, all of them a notch.
   deEss: 'notch',
   sibilance: 'notch',
@@ -291,6 +312,56 @@ const ALIASES: Record<string, string> = {
 
 /** The strip of sliders that stands for voicing as a whole. */
 const GENERIC = 'M4 8h6M14 8h6M4 16h10M18 16h2M11 5v6M15 13v6';
+
+/**
+ * A game curve (`gameCurves.ts`) drawn as the Gaming chain it plays over:
+ * the crosshair where a match is about where a sound is, the controller
+ * everywhere else.
+ */
+const gameCurveGlyph = (profileId: string): string | undefined => {
+  const curve = gameCurveOfVoicing(profileId);
+  if (!curve) {
+    return undefined;
+  }
+  return curve.curveId === 'competitive' || curve.curveId === 'battle'
+    ? 'crosshair'
+    : 'games';
+};
+
+const owns = (table: Record<string, string>, key: string): boolean =>
+  Object.prototype.hasOwnProperty.call(table, key);
+
+/**
+ * The path a profile or a preset is drawn with: its alias, a game curve's
+ * glyph, its own path, and only then the same id camel-cased.
+ *
+ * The rack's chain ids are kebab-case where the voicing and EQ ids the
+ * glyphs were drawn for are camel-case — `late-night` against `lateNight`,
+ * `drum-bass` against `drumBass`, `vinyl-restore` and `tape-restore`
+ * against the EQ's `vinylRestore` and `tapeRestore` — so a lookup of the
+ * id as written gave Late night, Drum & bass, Vinyl and Tape the generic
+ * sliders in every preset list. The id as written is still tried first:
+ * `v-shape` and the Room copies (`gaming-room`) are keys of their own.
+ */
+const pathOf = (profileId: string): string | undefined => {
+  if (owns(ALIASES, profileId)) {
+    return PATHS[ALIASES[profileId]];
+  }
+  const curve = gameCurveGlyph(profileId);
+  if (curve !== undefined) {
+    return PATHS[curve];
+  }
+  if (owns(PATHS, profileId)) {
+    return PATHS[profileId];
+  }
+  const camel = profileId.replace(/-([a-z0-9])/g, (_dash, next: string) =>
+    next.toUpperCase(),
+  );
+  if (owns(ALIASES, camel)) {
+    return PATHS[ALIASES[camel]];
+  }
+  return owns(PATHS, camel) ? PATHS[camel] : undefined;
+};
 
 interface IVoicingIconProps {
   /** Profile id, or omitted for the generic voicing glyph. */
@@ -305,8 +376,7 @@ export default function VoicingIcon({
   // Falls back rather than rendering nothing. `PATHS[unknown]` is `undefined`
   // and a path with no `d` draws an empty glyph, so a profile added without one
   // would leave a hole in the list that looks like a failed load.
-  const key = profileId ? (ALIASES[profileId] ?? profileId) : '';
-  const path = (key ? PATHS[key] : GENERIC) ?? GENERIC;
+  const path = (profileId ? pathOf(profileId) : undefined) ?? GENERIC;
 
   return (
     <svg

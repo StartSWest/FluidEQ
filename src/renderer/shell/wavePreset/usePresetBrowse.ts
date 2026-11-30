@@ -1,0 +1,265 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  NONE_CHAIN_ID,
+  dspPresetRowHint,
+  dspPresetStages,
+  inListOrder,
+  type IDspCatalogEntry,
+} from '../../dsp/dspPresetCatalog';
+import { genreHookKey } from '../../dsp/genreNotesModel';
+import { applyDspSettings, persistDspSettings } from '../../dsp/store';
+import { useDspPresetSelection } from '../../dsp/useDspPresetSelection';
+import { useFluidEqLayers } from '../../utils/FluidEqContext';
+import { useTranslation } from '../../utils/I18nContext';
+import { isOwnPreset, usePlayingPreset } from '../../components/useVoicingPick';
+import {
+  findsInOrder,
+  searchPresets,
+  searchablePresets,
+  type IPresetWords,
+} from './presetSearch';
+import useFavouriteEdits from './useFavouriteEdits';
+import openEqPresetTab from '../../eq/openEqPresetTab';
+import {
+  ensureCommunity,
+  ensureFeatured,
+  isPeopleId,
+  usePeoplePresets,
+  type IPeoplePreset,
+} from '../../eq/people/peoplePresets';
+import { askPeopleTry } from '../../eq/people/peopleTrialState';
+
+/** Rows each From people heading holds here: the rest are in the Preset tab. */
+const PEOPLE_ROWS = 4;
+
+/** A From people heading of the panel, and the presets it holds. */
+export interface IPeopleSection {
+  group: 'featured' | 'community';
+  presets: readonly IPeoplePreset[];
+}
+
+/** One row the keys can land on, in the order the panel draws them. */
+export interface IBrowseRow {
+  id: string;
+  /** None and the row that only says what plays take no star. */
+  isStarrable: boolean;
+}
+
+/**
+ * Everything the titlebar plate's panel knows below its head: what is typed,
+ * what it finds, the favourites as this opening shows them, which row the
+ * keys are on, and what a press does (Ivan, 2026-11-25, design A: "search the
+ * full list here and add to favourites").
+ *
+ * Held by the plate (`WavePresetMusic`) rather than by the list, because the
+ * panel's own keys (`presetMenuKeys`) answer from anywhere in it, the head
+ * included; it reads what plays from the plate's own `usePlayingPreset`.
+ */
+const usePresetBrowse = (
+  isOpen: boolean,
+  close: () => void,
+  playing: ReturnType<typeof usePlayingPreset>,
+) => {
+  const { t } = useTranslation();
+  const { settings, favorites, catalog, activeId, active, isApo } = playing;
+  const { isEnabled, isBlockingError } = useFluidEqLayers();
+  const { apply, selecting } = useDspPresetSelection(
+    settings,
+    applyDspSettings,
+    persistDspSettings,
+    true,
+  );
+  const [query, setQueryState] = useState('');
+  const [activeIndex, setActiveIndex] = useState(-1);
+  // Set by the arrows: the strip then says which keys do what.
+  const [usedKeys, setUsedKeys] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const rowIdBase = useId();
+  const known = useMemo(() => catalog.map((preset) => preset.id), [catalog]);
+  const starred = useMemo(
+    () => new Set(favorites.map((preset) => preset.id)),
+    [favorites],
+  );
+  const edits = useFavouriteEdits(isOpen, known, starred);
+  const people = usePeoplePresets();
+
+  // From people is asked for when the panel first opens, once a window's
+  // life (`peoplePresets.ts`).
+  useEffect(() => {
+    if (isOpen) {
+      ensureFeatured().catch(() => undefined);
+      ensureCommunity('top').catch(() => undefined);
+    }
+  }, [isOpen]);
+
+  // A panel opened again starts without the last search.
+  useLayoutEffect(() => {
+    if (!isOpen) {
+      setQueryState('');
+      setActiveIndex(-1);
+      setUsedKeys(false);
+    }
+  }, [isOpen]);
+
+  const searchable = useMemo(
+    () => searchablePresets(catalog, isApo),
+    [catalog, isApo],
+  );
+  const wordsOf = (preset: IDspCatalogEntry): IPresetWords => {
+    const hook = genreHookKey(preset.id);
+    return {
+      hook: hook ? t(hook) : undefined,
+      // Equalizer APO runs no rack: a stage is nothing a preset does there.
+      stages: isApo ? [] : dspPresetStages(preset, t),
+    };
+  };
+  const search = searchPresets(searchable, query, wordsOf);
+
+  /** What a row says about a preset when it was not found by that. */
+  const hintOf = (preset: IDspCatalogEntry): string => {
+    if (isOwnPreset(preset)) {
+      return t('wavePreset.yours');
+    }
+    if (isApo) {
+      return wordsOf(preset).hook ?? t('dsp.quick.apo');
+    }
+    return dspPresetRowHint(preset, t);
+  };
+
+  // What played without a star when the panel opened stands under None for
+  // the whole opening, starred here or not: given a star, it would otherwise
+  // leave that row for its place among the favourites under the pointer.
+  // Read as the panel opens, during the render that opens it.
+  const [opening, setOpening] = useState({ isOpen, lead: '' });
+  if (opening.isOpen !== isOpen) {
+    setOpening({
+      isOpen,
+      lead: isOpen && active && !starred.has(active.id) ? active.id : '',
+    });
+  }
+  const leadId = active?.id === opening.lead ? opening.lead : '';
+
+  // The favourites in the Preset tab's order, with the ones unstarred in
+  // this opening still standing where they were (`useFavouriteEdits`).
+  const shownFavourites = inListOrder(catalog).filter(
+    (preset) =>
+      preset.id !== NONE_CHAIN_ID &&
+      preset.id !== leadId &&
+      (starred.has(preset.id) || edits.gone.has(preset.id)),
+  );
+  // What plays when it is no favourite stands under None as the chosen row,
+  // so the list never hides it.
+  const playingElsewhere =
+    active && !shownFavourites.some((preset) => preset.id === active.id)
+      ? active
+      : undefined;
+
+  // Featured and Community under the favourites, as the Preset tab's rail
+  // has them; a search finds them by name, after the presets the app holds.
+  const typed = query.trim().toLocaleLowerCase();
+  const featuredIds = new Set(people.featured.presets.map(({ id }) => id));
+  const byName = (preset: IPeoplePreset) =>
+    typed === '' || preset.name.toLocaleLowerCase().includes(typed);
+  const peopleSections: IPeopleSection[] = (
+    [
+      {
+        group: 'featured',
+        presets: people.featured.presets.filter(byName).slice(0, PEOPLE_ROWS),
+      },
+      {
+        group: 'community',
+        presets: people.community.top.presets
+          .filter((preset) => !featuredIds.has(preset.id) && byName(preset))
+          .slice(0, PEOPLE_ROWS),
+      },
+    ] as const
+  ).filter((section) => section.presets.length > 0);
+  const peopleRows: IBrowseRow[] = peopleSections.flatMap(({ presets }) =>
+    presets.map(({ id }) => ({ id, isStarrable: false })),
+  );
+
+  const catalogRows: IBrowseRow[] = search
+    ? findsInOrder(search).map(({ preset }) => ({
+        id: preset.id,
+        isStarrable: true,
+      }))
+    : [
+        { id: 'none', isStarrable: false },
+        ...(playingElsewhere
+          ? [{ id: playingElsewhere.id, isStarrable: true }]
+          : []),
+        ...shownFavourites.map((preset) => ({
+          id: preset.id,
+          isStarrable: true,
+        })),
+      ];
+  const rows = [...catalogRows, ...peopleRows];
+
+  const setQuery = (next: string) => {
+    setQueryState(next);
+    // Typing moves on from the last star, and lands on the first find, so
+    // "pop" and Enter plays Pop.
+    edits.dismiss();
+    setActiveIndex(next.trim() ? 0 : -1);
+  };
+
+  const play = (id: string) => {
+    close();
+    // A shared preset is tried in the Preset tab, which holds the trial and
+    // puts the listener's sound back when it is left.
+    if (isPeopleId(id)) {
+      askPeopleTry(id);
+      openEqPresetTab();
+      return;
+    }
+    // The one playing is already playing: the press only closes the list.
+    if (id !== activeId) {
+      apply(id).catch(() => undefined);
+    }
+  };
+
+  return {
+    query,
+    setQuery,
+    search,
+    rows,
+    peopleSections,
+    /** Where From people's rows start among the rows the keys walk. */
+    peopleFrom: catalogRows.length,
+    activeIndex: Math.min(activeIndex, rows.length - 1),
+    setActiveIndex,
+    usedKeys,
+    noteKeys: () => setUsedKeys(true),
+    /** The id a row is drawn with, for the field's active descendant. */
+    rowId: (index: number) => `${rowIdBase}-row-${index}`,
+    listId: `${rowIdBase}-list`,
+    inputRef,
+    edits,
+    starred,
+    shownFavourites,
+    playingElsewhere,
+    activeId,
+    searchableCount: searchable.length,
+    catalog,
+    hintOf,
+    play,
+    isDisabled: isBlockingError || !isEnabled || selecting,
+  };
+};
+
+export type TPresetBrowse = ReturnType<typeof usePresetBrowse>;
+
+export default usePresetBrowse;

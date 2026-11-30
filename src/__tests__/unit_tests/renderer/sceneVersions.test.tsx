@@ -5,18 +5,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 /**
- * A scene's versions on its page: the history the server keeps, and for an
- * owner the earlier versions this computer kept, each playable again from
- * the copy on disk. What is held: Play only where a copy is kept, the line
- * saying which plays with the way back, and a page for somebody who owns
- * nothing showing the history alone.
+ * A scene's version on its page: the one it is at, its date and what is new
+ * in it, and nothing else (Ivan, 2026-11-28: "only last version can be
+ * loaded", "solo muestra current version", "and its notes"). No list of
+ * earlier versions, no Save and no Play, whatever the server's history holds.
  */
 
 import '@testing-library/jest-dom';
 import { render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import type { IGalleryScene } from '../../../common/plusGallery';
-import type { IKeptSceneVersions } from '../../../common/sceneStore';
 import SceneVersions from '../../../renderer/plus/SceneVersions';
 
 jest.mock('../../../renderer/utils/I18nContext', () => ({
@@ -33,93 +30,74 @@ const scene = {
   lookId: 'premium:alpine',
   version: 4,
   updatedAt: '2026-10-15T10:00:00Z',
+  versionNote: 'Snow on the peaks.',
 } as unknown as IGalleryScene;
 
-let kept: IKeptSceneVersions;
-const play = jest.fn<Promise<boolean>, [string, string, number | null]>();
+const history = (versions: number[]) =>
+  jest.fn(async () => ({
+    ok: true,
+    versions: versions.map((version) => ({
+      version,
+      note: `Note ${version}.`,
+      publishedAt: '2026-09-02T10:00:00Z',
+    })),
+  }));
+
+let galleryVersions = history([4, 3, 2, 1]);
 
 beforeEach(() => {
-  kept = { versions: [] };
-  play.mockReset();
-  play.mockImplementation(async (_author, _scene, version) => {
-    kept =
-      version === null
-        ? { versions: kept.versions }
-        : { versions: kept.versions, playing: version };
-    return true;
-  });
+  galleryVersions = history([4, 3, 2, 1]);
   window.electron = {
-    ipcRenderer: {
-      galleryVersions: async () => ({
-        ok: true,
-        versions: [
-          {
-            version: 3,
-            note: 'Brighter lake.',
-            publishedAt: '2026-09-02T10:00:00Z',
-          },
-          { version: 2, publishedAt: '2026-08-11T10:00:00Z' },
-          { version: 1, publishedAt: '2026-07-20T10:00:00Z' },
-        ],
-      }),
-      keptSceneVersions: async () => kept,
-      playSceneVersion: play,
-      onSceneStoreChanged: () => () => undefined,
-    },
+    ipcRenderer: { galleryVersions },
   } as unknown as typeof window.electron;
 });
 
-const playButtons = () =>
-  screen.queryAllByRole('button', { name: /^plus\.version\.playLabel/ });
-
-it('shows the history alone to somebody with nothing kept', async () => {
-  render(<SceneVersions scene={scene} />);
-  expect(await screen.findByText('plus.version.earlier:3')).toBeInTheDocument();
-  expect(playButtons()).toHaveLength(0);
-  expect(screen.queryByRole('status')).toBeNull();
+it('shows the current version, its date and what is new in it', async () => {
+  render(<SceneVersions scene={scene} inLooks={4} onNewerVersion={() => {}} />);
+  expect(screen.getByText(/^plus\.version\.pageLine:4,/)).toBeInTheDocument();
+  expect(screen.getByText('plus.version.whatsNew:4')).toBeInTheDocument();
+  expect(screen.getByText('Snow on the peaks.')).toBeInTheDocument();
+  await waitFor(() => expect(galleryVersions).toHaveBeenCalled());
 });
 
-it('offers Play only on the versions this computer kept', async () => {
-  kept = { versions: [3, 2] };
-  render(<SceneVersions scene={scene} />);
-  await waitFor(() => expect(playButtons()).toHaveLength(2));
+it('lists no earlier version and offers no way to save or play one', async () => {
+  render(<SceneVersions scene={scene} inLooks={4} onNewerVersion={() => {}} />);
+  await waitFor(() => expect(galleryVersions).toHaveBeenCalled());
+  // The history the server answered is there to be shown, and is not.
+  ['Note 3.', 'Note 2.', 'Note 1.'].forEach((note) =>
+    expect(screen.queryByText(note)).not.toBeInTheDocument(),
+  );
+  expect(screen.queryByRole('list')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  expect(screen.queryByText(/server/i)).not.toBeInTheDocument();
+});
+
+it('says which version an owner has when a newer one is out', () => {
+  render(<SceneVersions scene={scene} inLooks={3} onNewerVersion={() => {}} />);
+  expect(screen.getByText('plus.version.youHaveOut:3,4')).toBeInTheDocument();
+});
+
+it('says nothing of the version an owner has when it is the current one', () => {
+  render(<SceneVersions scene={scene} inLooks={4} onNewerVersion={() => {}} />);
   expect(
-    playButtons().map((button) => button.getAttribute('aria-label')),
-  ).toEqual(['plus.version.playLabel:3', 'plus.version.playLabel:2']);
-  // Quiet: playing an earlier version is never the recommended action.
-  playButtons().forEach((button) => expect(button).toHaveClass('subtle'));
+    screen.queryByText(/^plus\.version\.youHaveOut/),
+  ).not.toBeInTheDocument();
 });
 
-it('plays a kept version, says so, and goes back to the newest', async () => {
-  kept = { versions: [3, 2] };
-  render(<SceneVersions scene={scene} />);
-  await waitFor(() => expect(playButtons()).toHaveLength(2));
-  await userEvent.click(playButtons()[1]);
-  expect(play).toHaveBeenCalledWith(scene.authorId, 'alpine', 2);
-  expect(await screen.findByRole('status')).toHaveTextContent(
-    'plus.version.playingLine:2',
-  );
-  expect(screen.getByText('plus.version.playing')).toBeInTheDocument();
-  // The playing one has no Play of its own; the other keeps its.
-  expect(playButtons()).toHaveLength(1);
-
-  await userEvent.click(
-    screen.getByRole('button', { name: 'plus.version.backToNewest' }),
-  );
-  expect(play).toHaveBeenLastCalledWith(scene.authorId, 'alpine', null);
-  await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
-  expect(playButtons()).toHaveLength(2);
-});
-
-it('lists a kept version the server history no longer names', async () => {
+it('asks the page to refresh when the server is past the version it was handed', async () => {
+  galleryVersions = history([5, 4, 3]);
   window.electron = {
-    ipcRenderer: {
-      ...window.electron?.ipcRenderer,
-      galleryVersions: async () => ({ ok: true, versions: [] }),
-    },
+    ipcRenderer: { galleryVersions },
   } as unknown as typeof window.electron;
-  kept = { versions: [2] };
-  render(<SceneVersions scene={scene} />);
-  expect(await screen.findByText('plus.version.keptHere')).toBeInTheDocument();
-  expect(playButtons()).toHaveLength(1);
+  const newer = jest.fn();
+  render(<SceneVersions scene={scene} inLooks={4} onNewerVersion={newer} />);
+  await waitFor(() => expect(newer).toHaveBeenCalledTimes(1));
+});
+
+it('does not when the server is at the same version', async () => {
+  const newer = jest.fn();
+  render(<SceneVersions scene={scene} inLooks={4} onNewerVersion={newer} />);
+  await waitFor(() => expect(galleryVersions).toHaveBeenCalled());
+  await Promise.resolve();
+  expect(newer).not.toHaveBeenCalled();
 });

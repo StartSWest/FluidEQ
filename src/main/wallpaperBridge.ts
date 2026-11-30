@@ -1,8 +1,10 @@
 import { ipcRenderer, type IpcRendererEvent } from 'electron';
+import type { ISceneCameraControl } from '../common/sceneCameraControl';
 import type { IScenePerformance } from '../common/scenePerformance';
 import {
   WALLPAPER,
   type IWallpaperAudio,
+  type IWallpaperPause,
   type IWallpaperStart,
   type IWallpaperTuning,
   type TWallpaperDaylight,
@@ -19,6 +21,12 @@ const wallpaperBridge = {
    */
   setScenePerformance: (value: IScenePerformance) =>
     ipcRenderer.send(WALLPAPER.performance, value),
+  /**
+   * How a scene's camera is moved, so the monitors' pages and the desktop
+   * helper follow the window's choice.
+   */
+  setSceneCameraControl: (value: ISceneCameraControl) =>
+    ipcRenderer.send(WALLPAPER.cameraControl, value),
   /**
    * What the listener set for each visualizer — its controls, its timing and
    * the band it is drawn in — so a monitor showing one is drawn as the window
@@ -38,6 +46,8 @@ const wallpaperBridge = {
    */
   setGraphDaylight: (daylight: TWallpaperDaylight) =>
     ipcRenderer.send(WALLPAPER.graphDaylight, daylight),
+  setBrightnessDaylight: (daylight: number) =>
+    ipcRenderer.send(WALLPAPER.brightnessDaylight, daylight),
   getWallpaperState: (): Promise<unknown> =>
     ipcRenderer.invoke(WALLPAPER.state),
   startWallpaper: (request: IWallpaperStart): Promise<unknown> =>
@@ -45,6 +55,9 @@ const wallpaperBridge = {
   /** Without ids, every monitor stops. */
   stopWallpaper: (displayIds?: number[]): Promise<unknown> =>
     ipcRenderer.invoke(WALLPAPER.stop, displayIds),
+  /** The person's Pause or Resume; without ids, every monitor. */
+  pauseWallpaper: (request: IWallpaperPause): Promise<unknown> =>
+    ipcRenderer.invoke(WALLPAPER.pause, request),
   onWallpaperState: (listener: (state: unknown) => void) => {
     const receive = (_event: IpcRendererEvent, state: unknown) =>
       listener(state);

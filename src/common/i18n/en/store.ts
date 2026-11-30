@@ -25,8 +25,8 @@ const store = {
     'Each credit keeps one scene from the gallery for good: on the graph, your desktop and your lights.',
   'store.credits.half':
     'Half a credit is waiting: the next scene of yours got with a paid credit makes it whole.',
-  'store.credits.buy': 'Get credits',
-  'store.credits.getFree': 'Claim free credits',
+  'store.credits.buy': 'Get more credits',
+  'store.credits.getFree': 'Claim your free credit',
   'store.error.offline':
     "Couldn't reach FluidEQ. Check your connection and try again.",
   'store.error.signedOut': 'Sign in again to use your credits.',
@@ -42,6 +42,17 @@ const store = {
   'store.error.negative':
     'A refund left your balance below zero. A pack brings it back.',
   'store.error.banned': "This account can't get scenes.",
+  'store.notice.refundedBody':
+    'A purchase of {name} was refunded; what you earned from it was taken off.',
+  'store.notice.refunded': 'A purchase was refunded',
+  'store.notice.restored': '{name} is back in the gallery.',
+  'store.notice.blockScene': 'You can’t publish it again for {count} days.',
+  'store.notice.blockAccount': 'You can’t publish for {count} days.',
+  'store.notice.takenDownBody':
+    'We took {name} out of the gallery because it breaks the rules. Whoever bought it got their credit back, and what you earned from those buys was taken off.',
+  'store.notice.takenDown': '{name} left the gallery',
+  'store.notice.returnedBody': 'Your credit for it has been returned.',
+  'store.notice.returned': 'This scene is no longer available.',
   'store.pack.each': '{price} a scene',
   'store.pack.best': 'Best price',
   'store.buy.title': 'Keep {name} for good?',
@@ -65,14 +76,43 @@ const store = {
   'store.packs.fine':
     'Paid securely through Stripe. One payment; nothing renews. Credits have no cash value. Paying means you agree to FluidEQ’s terms.',
   'store.packs.arrived': '{credits} added. Thank you!',
+  'store.celebration.line': '+{credits}',
   'store.packs.again': 'Open the payment page again',
   'store.packs.pay': 'Pay {price}',
   'store.packs.none': 'No packs are on sale right now. Try again later.',
   'store.cancel': 'Cancel',
-  'store.done': 'Done',
   'store.starter.title': '{credits} free to start',
   'store.starter.body': 'Once per account, for a confirmed email address.',
   'store.starter.claim': 'Claim {credits}',
+  'store.welcome.title.one': 'You have {count} free credit',
+  'store.welcome.title.few': 'You have {count} free credits',
+  'store.welcome.title.many': 'You have {count} free credits',
+  'store.welcome.title.other': 'You have {count} free credits',
+  'store.welcome.claimedTitle.one': '{count} credit is yours',
+  'store.welcome.claimedTitle.few': '{count} credits are yours',
+  'store.welcome.claimedTitle.many': '{count} credits are yours',
+  'store.welcome.claimedTitle.other': '{count} credits are yours',
+  'store.welcome.cardTitle.one': '{count} free credit is waiting for you',
+  'store.welcome.cardTitle.few': '{count} free credits are waiting for you',
+  'store.welcome.cardTitle.many': '{count} free credits are waiting for you',
+  'store.welcome.cardTitle.other': '{count} free credits are waiting for you',
+  'store.welcome.cardClaimedTitle.one': '{count} credit ready to spend',
+  'store.welcome.cardClaimedTitle.few': '{count} credits ready to spend',
+  'store.welcome.cardClaimedTitle.many': '{count} credits ready to spend',
+  'store.welcome.cardClaimedTitle.other': '{count} credits ready to spend',
+  'store.welcome.eyebrow': 'Welcome to FluidEQ',
+  'store.welcome.body':
+    'A credit gets you one scene to keep for good, from the {visualizers} tab. Claim it now and pick your first scene.',
+  'store.welcome.fine':
+    'Once per account. You can watch every scene for a few seconds before you spend a credit.',
+  'store.welcome.later': 'Later',
+  'store.welcome.claimedBody':
+    'Pick your first scene. {notMine} is on, so the {visualizers} tab shows only scenes you don’t have.',
+  'store.welcome.pick': 'Pick my first scene',
+  'store.welcome.cardBody': 'Claim it and pick your first scene to keep.',
+  'store.welcome.cardClaimedBody':
+    'Showing scenes you don’t have yet. Watch any of them for a few seconds, then get it for one credit.',
+  'store.welcome.gotIt': 'Got it',
   'store.get': 'Get · {credits}',
   'store.scene.tasted':
     'That was a {seconds}-second taste. Get it to keep watching, for good.',
@@ -84,9 +124,16 @@ const store = {
   'store.official.fine':
     'Part of the FluidEQ collection: yours for good once you get it.',
   'store.like.ownersOnly': '{count} likes. Get the scene to like it.',
-  'store.scene.free': 'Free for everyone',
   'store.error.termsOutdated':
     'The terms have changed. Update FluidEQ to read the new version before buying credits.',
+  // The server's daily download allowance (server 0117): {time} is when
+  // downloads come back, on the reader's clock (`SceneDownloadsPausedNotice`).
+  'store.download.limit':
+    "You've reached today's limit for scene downloads. They start again at {time}.",
+  'store.download.limitTomorrow':
+    "You've reached today's limit for scene downloads. They start again tomorrow at {time}.",
+  'store.download.busy':
+    'Scene previews are paused for the rest of the day while the gallery is very busy. Scenes you own still download.',
 };
 
 export default store;

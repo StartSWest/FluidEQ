@@ -7,9 +7,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import path from 'path';
 import type { TLocalizedName } from '../../common/scenePacks';
 import type { TProjectBuild } from '../memberScenes/project';
+import type { IProjectPublished } from '../memberScenes/publishedRecords';
 import type { IMemberSceneSummary } from '../memberScenes/store';
+import { originOf } from '../memberScenes/projectOrigin';
 import {
   byRecent,
+  isLookInside,
   type IProjectList,
   type IStoredProject,
 } from '../memberScenes/studioProjects';
@@ -30,11 +33,31 @@ export interface IStudioProject {
   path: string;
   /** What its scene is called, when its `pack.json` could be read. */
   names?: TLocalizedName;
+  /** Its scene's id, from the same `pack.json`, when it could be read. */
+  sceneId?: string;
   /**
    * A FluidEQ scene, opened to look inside and take ideas from: never added
    * to looks, exported or published.
    */
   official?: true;
+  /**
+   * A copy of another member's published scene, to look inside: never added
+   * to looks, exported or published, and its chat always asks before a
+   * command. Who made it and which version, for the Studio to say.
+   */
+  member?: { maker: string; version: number };
+  /**
+   * Its files came from outside FluidEQ (`projectOrigin.ts`): the chat asks
+   * before every command until the member says the scene is theirs, which
+   * a member copy can never be.
+   */
+  outside?: true;
+  /**
+   * What was last published from its folder here, and whether the folder
+   * still holds exactly that (`publishedRecords.ts`). The page asks the
+   * gallery whether that version is live.
+   */
+  published?: IProjectPublished;
 }
 
 export interface IStudioState {
@@ -73,6 +96,17 @@ export type TNewProjectResult =
   | 'failed'
   /** Nobody is signed in to keep a project under. */
   | 'signed-out';
+
+/**
+ * What a scan for new projects did: the list as it is after, and how many
+ * folders it found that were not on it.
+ */
+export interface IRescanProjectsResult {
+  state: IStudioState;
+  added: number;
+  /** The list changed: scenes added, or a folder of projects taken off it. */
+  changed: boolean;
+}
 
 /** What "Open a folder…" did. */
 export interface ILinkFolderResult {
@@ -122,21 +156,40 @@ export const studioStateOf = (
     projectsRoot: string;
     /** Each project's scene name, read from its `pack.json`, by project id. */
     names: ReadonlyMap<string, TLocalizedName>;
+    /** Each project's scene id, from the same file, by project id. */
+    sceneIds?: ReadonlyMap<string, string>;
     usable: (project: IStoredProject) => boolean;
     /** The latest build of the open project, while the Studio is open. */
     build?: TProjectBuild;
+    /** What was last published from a folder here (`publishedRecords.ts`). */
+    publishedOf?: (folder: string) => IProjectPublished | undefined;
   },
 ): IStudioState => ({
   mayAddProject: seen.mayAddProject,
   projectsRoot: seen.projectsRoot,
   projects: byRecent(list).map((project) => {
     const names = seen.names.get(project.id);
+    const sceneId = seen.sceneIds?.get(project.id);
+    const published = isLookInside(project)
+      ? undefined
+      : seen.publishedOf?.(project.folder);
     return {
       id: project.id,
       folderName: path.basename(project.folder),
       path: project.folder,
       ...(names ? { names } : {}),
+      ...(sceneId ? { sceneId } : {}),
       ...(project.official ? { official: true as const } : {}),
+      ...(project.member
+        ? {
+            member: {
+              maker: project.member.maker,
+              version: project.member.version,
+            },
+          }
+        : {}),
+      ...(originOf(project) === 'outside' ? { outside: true as const } : {}),
+      ...(published ? { published } : {}),
     };
   }),
   ...(list.active &&

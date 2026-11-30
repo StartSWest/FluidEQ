@@ -23,23 +23,23 @@ const tour = {
   'tour.player.title': '整個應用程式集中在一列中',
   'tour.player.subtitle': '一名播放器，每個視窗顏色都相同',
   'tour.player.lead':
-    '標題列中的一個開關將 FluidEQ 折疊成一欄：頂部的視覺化工具，上面有歌曲、控制、聲音以及接下來播放的內容。在 {backdrop} 上，每個視窗顏色都是相同的播放器，並且您選擇的場景在所有播放器後面播放。',
+    '標題列中的一個開關將 FluidEQ 折疊成一欄：頂部的場景，上面有歌曲、控制、聲音以及接下來播放的內容。在 {backdrop} 上，每個視窗顏色都是相同的播放器，並且您選擇的場景在所有播放器後面播放。',
   'tour.player.point1':
-    '{sound} 擁有低音、中音和高音旋鈕或 EQ 自己的頻段，旁邊還有預設、Smart EQ 和 EQ 模式。',
+    '{sound} 擁有低音、中音和高音旋鈕或 EQ 自己的頻段，旁邊還有預設、Auto EQ 和 EQ 模式。',
   'tour.player.point2':
     '{upNext} 和 {playlists} 就在腳下等候。將任一部分折疊起來以獲得更大的圖片，並將音樂放在播放器上的任何位置以將其新增到佇列中。',
   'tour.player.point3':
-    '它保持一個寬度，其高度是從頂部或底部邊緣算起的高度。將其折疊成一行，將其保留在頂部，或雙擊圖片以填滿螢幕。',
+    '它保持一個寬度，其高度是從頂部或底部邊緣算起的高度。將其折疊成一行，或將其保留在頂部。',
   'tour.player.how':
     '按標題列中「幫助」旁的「緊湊型播放器」開關。在播放器上，相同的開關可以恢復完整的應用程式。',
   'tour.player.open': '嘗試緊湊型播放器',
   'tour.player.imageAlt':
-    '標題欄的一角，{player} 開關響起，緊湊型播放器兩次：在 {backdrop} 上的場景上，其 EQ 頻段開啟，歌曲後面的標準視覺化器和音調旋鈕開啟。',
+    '標題欄的一角，{player} 開關響起，緊湊型播放器兩次：在 {backdrop} 上的場景上，其 EQ 頻段開啟，歌曲後面的標準樣式和音調旋鈕開啟。',
   'tour.player.scene': '有一個場景，在{backdrop}上',
-  'tour.player.standard': '配備標準視覺化儀',
+  'tour.player.standard': '使用標準樣式',
   'tour.look.kicker': '新面貌',
   'tour.look.title': '新視窗，新色',
-  'tour.look.subtitle': '一個主題滑塊，以及背後的視覺化工具',
+  'tour.look.subtitle': '一個主題滑塊，以及背後的場景',
   'tour.look.lead':
     '這些窗格以新圖示的顏色矗立在一個開放的地板上，一個滑桿 {brightness} 將整個視窗從近乎黑色變為淺海藍色。透過圖表上的場景，視窗可以取得其顏色，或讓它在所有內容後面播放。',
   'tour.look.point1':
@@ -47,19 +47,19 @@ const tour = {
   'tour.look.point2':
     '{windowColours} 提供 {original}、{colours}、{ambient} 和 {backdrop}，每個都有一行說明其對視窗的作用。',
   'tour.look.point3':
-    '對話方塊和選單共享一種材質，{rainbow} 貫穿圖示的顏色或視覺化工具自己的顏色。',
+    '對話方塊和選單共享一種材質，頻段和點亮的控制元件採用圖示的顏色或場景自己的顏色。',
   'tour.look.how':
     '將選單中的 {brightness} 移至右上角脈衝圖示後面。對於圖形上的場景，從圖形欄中開啟 {windowColours} 並選擇 {backdrop}。',
   'tour.look.open': '開啟等化器',
   'tour.look.imageAlt':
-    'FluidEQ 在 EQ 頁面上有自己的顏色，分析器在曲線下繪製一首歌曲，脈衝圖示後面的選單在其一角開啟，亮度為一半，彩色模式開啟。',
-  'tour.gpu.kicker': '新的視覺化引擎',
-  'tour.gpu.title': '顯示卡上的每個視覺化工具',
-  'tour.gpu.subtitle': '四十看看你的螢幕本身的速度和 3D 世界',
+    'FluidEQ 在 EQ 頁面上有自己的顏色，分析器在曲線下繪製一首歌曲，脈衝圖示後面的選單在其一角開啟，亮度為一半。',
+  'tour.gpu.kicker': '新的場景引擎',
+  'tour.gpu.title': '顯示卡上的每個場景',
+  'tour.gpu.subtitle': '每種外觀都跟上螢幕的更新率，還有 3D 世界',
   'tour.gpu.lead':
-    '這張圖表的四十種外觀現在在場景執行的引擎上繪製：在圖形卡上，以螢幕自己的重新整理率，因此條形、粒子和峰值會在它們以前移動的地方滑動。現在場景可以是真正的 3D 世界。',
+    '圖表的 {looks} 種外觀現在都由場景所用的引擎繪製：在你的顯示卡上、以螢幕本身的更新率執行，長條、粒子和峰值從過去的跳動變成流暢滑動。場景現在還可以是真正的 3D 世界。',
   'tour.gpu.point1':
-    '{scenes} 下方有 18 種新外觀，其中包括 {synthwave}、{horizon}、{towers} 和 {ledwall}；沒有自己顏色的外觀會磨損視窗的顏色。',
+    '{scenes} 中新增多種外觀，包括 {halo}、{horizon}、{towers} 和 {ledwall}；沒有自己顏色的外觀會使用視窗的顏色。',
   'tour.gpu.point2':
     '透過 {brightness}，3D 世界踩下底鼓，隨著軍鼓搖擺，跳躍，從夜晚轉向白天；拖動一個可以從另一側檢視它。',
   'tour.gpu.point3':
@@ -67,24 +67,24 @@ const tour = {
   'tour.gpu.how': '按一下圖表上的外觀名稱，然後在 {scenes} 下選擇外觀。',
   'tour.gpu.open': '開啟等化器',
   'tour.gpu.imageAlt':
-    '夜晚的 3D 城市場景，以及圖表上拍攝的四個新外觀 - {synthwave}、{horizon}、{towers} 和 {ledwall} - 外觀選擇器在第一個上響起。',
+    '一個呈現夜晚 3D 城市的場景，以及在圖表上實拍的四種新外觀：{halo}、{horizon}、{towers} 和 {ledwall}，第一張中的外觀選擇器被圈出。',
   'tour.gpu.world': '3D世界',
   'tour.sparks.kicker': '指標火花',
-  'tour.sparks.title': '響應滑鼠的視覺化工具',
+  'tour.sparks.title': '響應滑鼠的場景',
   'tour.sparks.subtitle': '指標產生火花、花瓣或雪',
   'tour.sparks.lead':
     '將滑鼠移過場景，它會在指標後面的軌跡中丟擲它的組成部分（火花、花瓣、雪、餘燼），並在您單擊的任何地方爆發。在 {ambient} 和 {backdrop} 中，鳥兒、花瓣和燈光也在整個視窗上飄蕩。',
   'tour.sparks.point1':
-    '每個視覺化者都會拋出自己的東西：冬天場景中的雪、篝火中的餘燼、花園中的花瓣。',
+    '每個場景都會拋出自己的東西：冬天場景中的雪、篝火中的餘燼、花園中的花瓣。',
   'tour.sparks.point2':
     '工作室的舞臺總是展示它們，因此場景製作者可以塑造它所拋出的內容。',
   'tour.sparks.point3':
-    '每個視覺化儀都有一個開關：{sparks}，位於 {windowColours} 下的 {rainbow} 中。',
+    '每個場景都有一個開關：{sparks}，位於 {windowColours} 中。',
   'tour.sparks.how':
-    '對於圖表上的場景，將滑鼠移到其上並單擊。 {sparks} 位於 {windowColours} 中的 {rainbow} 下。',
+    '對於圖表上的場景，將滑鼠移到其上並單擊。 {sparks} 位於 {windowColours} 中。',
   'tour.sparks.open': '開啟等化器',
   'tour.sparks.imageAlt':
-    '極光視覺化儀的指標後面有一串發光的火花，點選時會發出一聲爆裂聲，{windowColours} 的 {sparks} 開關會響起。',
+    '極光場景的指標後面有一串發光的火花，點選時會發出一聲爆裂聲，{windowColours} 的 {sparks} 開關會響起。',
   'tour.sound.kicker': 'Fluideq 引擎',
   'tour.sound.title': '聽起來跟你畫的一模一樣',
   'tour.sound.subtitle': '高音如畫般，靜音開關，一步到位',
@@ -121,25 +121,21 @@ const tour = {
   'tour.graph.open': '開啟等化器',
   'tour.graph.imageAlt':
     '此圖的分析器顯示正在播放的歌曲：即時頻譜深度為 80 dB，峰值位於其上方，EQ 曲線位於頂部，角落中是「分析」下的檢視清單。',
-  'tour.games.kicker': '遊戲預設',
+  'tour.games.kicker': '遊戲實驗室',
   'tour.games.title': '每個遊戲都有自己的聲音',
   'tour.games.subtitle': '當遊戲進行到前面時切換',
   'tour.games.lead':
-    '為每個遊戲選擇一次聲音。當遊戲來到前面時，FluidEQ 會切換到它並保留它，直到您關閉遊戲，無論您經常使用 alt-tab，然後放回您所擁有的內容。',
+    '每個遊戲都有一份遊戲設定檔的專屬副本，在遊戲實驗室裡調整。遊戲切到前景時會啟用它的聲音，無論按多少次 Alt+Tab 都保持；關閉遊戲，您的音樂聲音就會恢復。',
   'tour.games.point1':
     'Steam、Epic Games、EA、GOG、Ubisoft、Battle.net 和 Xbox 遊戲，或任何開放的程式。',
   'tour.games.point2':
-    '遊戲預設會開啟遊戲模式，這會減少 FluidEQ 新增的延遲，並且頁面會顯示測量到的延遲。',
-  'tour.games.point3':
-    '桌面上的一張卡片顯示了已切換的內容，另一張卡片則顯示了遊戲關閉後返回的內容。',
+    '從 33 個特定遊戲設定檔和 9 類遊戲中選擇，在同一頁面調整遊戲濾鏡、EQ、曲線和 DSP 各級處理。',
+  'tour.games.point3': '實驗室和 EQ 頁面會顯示正在播放的遊戲及其預設組。',
   'tour.games.how':
-    '開啟 EQ，選擇遊戲預設，然後按下新增遊戲。然後在其行的選擇器中選擇它的聲音。',
-  'tour.games.open': '開啟遊戲預設',
+    '在標題列開啟遊戲實驗室，按「新增遊戲」。選擇它的遊戲設定檔，按「立即試聽」，然後調整聲音。',
+  'tour.games.open': '開啟遊戲實驗室',
   'tour.games.imageAlt':
-    '桌面上的三個時刻：遊戲在前面，FluidEQ 的卡顯示聲音已載入，同一個遊戲最小化，聲音仍然存在，遊戲關閉，卡顯示之前的聲音又回來了。',
-  'tour.games.stepFront': '前面：聲音負載',
-  'tour.games.stepAway': '最小化或 alt-tabbed：聲音保持開啟',
-  'tour.games.stepClosed': '關閉：你自己的聲音回來了',
+    '顯示 Counter-Strike 2 的遊戲實驗室：先播放您的音樂，然後啟用遊戲專屬的聲音，頂部顯示它的預設組名稱，遊戲模式開啟，「立即試聽」變為「卸載」。',
   'tour.presets.kicker': '新預設',
   'tour.presets.title': '聽起來像是音樂的預設',
   'tour.presets.subtitle': '整條鏈條，齊聲響亮',
@@ -170,7 +166,7 @@ const tour = {
   'tour.tone.imageAlt':
     '等化器的低音、中音和高音三度曲線、移動它們的三個旋鈕以及從六到三十一個頻段的快速佈局。',
   'tour.studio.kicker': 'FLUIDEQ PLUS',
-  'tour.studio.title': '製作自己的視覺化工具',
+  'tour.studio.title': '製作自己的場景',
   'tour.studio.subtitle': '每個帳戶免費',
   'tour.studio.lead':
     '工作室將想法轉化為隨音樂而動的場景。每個帳戶都是免費的：製作、匯出和發布任意數量的場景。',
@@ -180,8 +176,8 @@ const tour = {
     '場景可以是真實的 3D 世界，可以踩著踢腿並在下降時跳躍。',
   'tour.studio.point3':
     '複製 AI 提示，您的 AI 助理可以看到您的場景並聽到歌曲的動態。',
-  'tour.studio.how': '開啟 Visualizers 並在其軌道中選擇 Studio。',
-  'tour.studio.open': '開啟展示臺',
+  'tour.studio.how': '開啟「場景」並在其軌道中選擇 Studio。',
+  'tour.studio.open': '開啟場景',
   'tour.studio.imageAlt':
     '工作室在舞臺上扮演阿爾卑斯山、雪峰下的湖泊和極光，用三個步驟製作一個帶有人工智慧的場景，還有兩個注意事項：每個帳戶免費，發布的場景對其製作者免費播放。',
   'tour.studio.earned': '已發布：免費為您播放',
@@ -239,26 +235,26 @@ const tour = {
   'tour.room.open': '開啟房間',
   'tour.room.imageAlt':
     '從上方看到的房間：七個喇叭和一個重低音喇叭站在中間的一個頭部周圍，每個喇叭都有通往耳朵的路徑。',
-  'tour.plus.kicker': '視覺化工具',
+  'tour.plus.kicker': '場景',
   'tour.plus.title': '永遠屬於你的場景',
-  'tour.plus.subtitle': '展示臺、工作室、燈光等',
+  'tour.plus.subtitle': '場景、工作室、燈光等',
   'tour.plus.lead':
     '讓 FluidEQ 不斷發展的一整套附加功能：在顯示卡上繪製的場景、自己製作的工作室、桌面背景和動態照明。一個場景需要花費一個點數，並且仍然屬於您，並且等化器、架子和球員保持免費，一如既往。',
-  'tour.plus.point1': '從操作選單中的帳戶登入：確認的帳戶將獲得免費啟動點數。',
+  'tour.plus.point1': '在「場景」標籤登入：確認的帳戶可免費獲得起步點數。',
   'tour.plus.point2':
     '點數包只需支付一次，付款前會以簡單明瞭的方式提供條款。沒有任何更新，應用程式永遠不會看到您的卡。',
   'tour.plus.point3':
     '每個場景都可以首先觀看，並且您登入的每臺電腦上都可以播放這些場景。',
-  'tour.plus.how': '開啟「視覺化工具」標籤：畫廊、工作室和動態照明位於其左側。',
-  'tour.plus.open': '開啟展示臺',
+  'tour.plus.how': '開啟「場景」標籤：畫廊、工作室和動態照明位於其左側。',
+  'tour.plus.open': '開啟場景',
   'tour.plus.imageAlt':
-    '「視覺化工具」標籤：側面的相簿、工作室和動態照明，以及帶有 Chrome、Bloom、Aurora、Alpine 和 Neon City 的相簿。',
+    '「場景」標籤：側面的相簿、工作室和動態照明，以及帶有 Chrome、Bloom、Aurora、Alpine 和 Neon City 的相簿。',
   'tour.scene.alpine': '阿爾卑斯山',
   'tour.scene.aurora': '極光',
   'tour.scene.bloom': '布魯姆',
   'tour.scene.chrome': '鍍鉻',
   'tour.scene.neonCity': '霓虹城',
-  'tour.visualizers.kicker': '視覺化工具',
+  'tour.visualizers.kicker': '場景',
   'tour.visualizers.title': '隨音樂移動的場景',
   'tour.visualizers.subtitle': '畫在你的顯示卡上',
   'tour.visualizers.lead':
@@ -270,17 +266,16 @@ const tour = {
   'tour.visualizers.point3':
     '自動切換外觀、全螢幕顯示並在檢視中設定場景的啟動和釋放。',
   'tour.visualizers.how':
-    '按一下圖表上的外觀名稱，然後在「展示臺」下方選擇外觀，或在「展示臺」→「相簿」中瀏覽所有外觀。',
+    '按一下圖表上的外觀名稱，然後在「場景」下方選擇外觀，或在「場景」→「相簿」中瀏覽所有外觀。',
   'tour.visualizers.open': '開啟等化器',
   'tour.visualizers.imageAlt':
     'Alpine，夜間湖邊山脈的場景，在 EQ 曲線下的圖表上播放，下面還有四個場景。',
-  'tour.desktop.kicker': '桌面視覺化工具',
+  'tour.desktop.kicker': '桌面背景',
   'tour.desktop.title': '桌面背後的音樂',
   'tour.desktop.subtitle': '每個監視器上都有一個場景',
   'tour.desktop.lead':
     '將場景放在桌面圖示後面。它會隨著您正在聆聽的內容而移動，或安靜地自行移動，並且每個監視器都可以顯示自己的場景。',
-  'tour.desktop.point1':
-    '在辦公桌地圖上選擇顯示器，每個顯示器都有自己的視覺化工具。',
+  'tour.desktop.point1': '在辦公桌地圖上選擇顯示器，每個顯示器都有自己的場景。',
   'tour.desktop.point2': '當視窗覆蓋顯示器、電腦鎖定且使用電池時，它會暫停。',
   'tour.desktop.point3': '下次 FluidEQ 啟動時它會自行回傳。',
   'tour.desktop.how':
@@ -290,17 +285,16 @@ const tour = {
     '三臺顯示器，每臺顯示器的桌面圖示和工作列後面都顯示一個場景－極光、高山和霓虹城。',
   'tour.lighting.kicker': '動態燈光',
   'tour.lighting.title': '你的辦公桌隨著場景亮起',
-  'tour.lighting.subtitle': 'Beta · 您的 RGB 裝置跟隨視覺化工具',
+  'tour.lighting.subtitle': 'Beta · 您的 RGB 裝置跟隨場景',
   'tour.lighting.lead':
     '您的鍵盤、滑鼠、滑鼠墊、耳機和支架透過 Windows 動態照明和 Razer Chroma 呈現圖表上場景的色彩和節奏。',
   'tour.lighting.point1':
-    '每個視覺化工具有四種樣式：場景、彩色波浪、頻譜和節拍波紋。',
+    '每個場景有四種樣式：場景、彩色波浪、頻譜和節拍波紋。',
   'tour.lighting.point2': '單獨調整每個裝置，並選擇音樂停止時發生的情況。',
   'tour.lighting.point3':
     '即時預覽會在燈光亮起時繪製您自己的辦公桌。它處於測試階段：請告訴我們您的裝置的行為。',
-  'tour.lighting.how':
-    '開啟 Visualizers → 動態照明並將其開啟，然後將場景放在圖表上。',
-  'tour.lighting.open': '開啟展示臺',
+  'tour.lighting.how': '開啟場景 → 動態照明並將其開啟，然後將場景放在圖表上。',
+  'tour.lighting.open': '開啟場景',
   'tour.lighting.imageAlt':
     '鍵盤、滑鼠和滑鼠墊被霓虹城的粉紅色、紫色和青色點亮。',
   'tour.share.kicker': '每臺電腦，雙向',
@@ -344,7 +338,7 @@ const tour = {
   'tour.library.point3':
     '播放清單和永久收藏清單。右鍵單擊任何歌曲將其新增到任何歌曲或佇列中。',
   'tour.library.point4':
-    'Smart EQ 歌曲記憶：當 Smart EQ 持續測量時，翻轉“儲存這首歌曲”，兩分鐘後，該曲目的校正將保留，並在再次播放時返回。',
+    'Auto EQ：在媒體庫中為一首歌、一組選取的歌曲或整張專輯設定專屬預設，每次播放這些音樂時都會使用它。',
   'tour.library.how':
     '開啟「庫」分頁，按「新增資料夾」或將資料夾拖曳到頁面上，然後完成掃描。選擇專輯、藝人、流派、歌曲、資料夾或樹，然後按「播放」。',
   'tour.library.open': '開放媒體庫',
@@ -445,11 +439,19 @@ const tour = {
     'EQ 模式選單中的高音設定為「精確」。每個頻段都會依照圖形處理，一直到二十千赫茲。',
   'tour.film.sound.classic':
     '選擇「經典」，即可使用 Equalizer APO 的方式建立頻段。',
-  'tour.film.games.intro': 'FluidEQ 可以為每款遊戲設定專屬音效。',
-  'tour.film.games.add': '按下「新增遊戲」，從啟動器已安裝的遊戲中選擇。',
-  'tour.film.games.sound': '接著選擇該遊戲要使用的音效。',
-  'tour.film.games.front': '遊戲切換至前景時，會自動載入它的音效設定。',
-  'tour.film.games.closed': '關閉遊戲後，會還原原本的音效。',
+  'tour.film.games.intro':
+    '遊戲實驗室讓每款遊戲都有自己的聲音，全部在同一處調整。',
+  'tour.film.games.add': '按下「新增遊戲」，從這台電腦上的遊戲中選擇。',
+  'tour.film.games.profile':
+    '它從一個遊戲設定檔開始：依遊戲類型的設定檔，或專為該遊戲打造的設定檔。',
+  'tour.film.games.try':
+    '按下「立即試聽」，就會播放它自己的聲音，並開啟遊戲模式以降低延遲。',
+  'tour.film.games.tune': '每個部分都能在這裡調整：遊戲濾鏡、EQ 和它的曲線。',
+  'tour.film.games.presets': '每個 DSP 階段都提供為遊戲調校的預設組。',
+  'tour.film.games.save': '把調整存成您自己的設定檔，或從原本的設定重新開始。',
+  'tour.film.games.front': '遊戲切換至前景時，它的聲音會自動開啟。',
+  'tour.film.games.eqPage': 'EQ 頁面會顯示正在播放的遊戲及其預設組。',
+  'tour.film.games.closed': '關閉遊戲後，您的音樂聲音就會恢復。',
   'tour.film.compact.intro':
     '只需要播放控制時，FluidEQ 可以收合為小巧的播放器。',
   'tour.film.compact.go': '按下頂端的播放器按鈕，視窗就會變成輕巧播放器。',
@@ -510,58 +512,8 @@ const tour = {
   'tour.walkthrough.title': '一部影片看完 FluidEQ',
   'tour.walkthrough.subtitle': '從頭到尾看一遍',
   'tour.walkthrough.lead':
-    '從你拖曳的第一個頻段到視覺化工具，帶你看完 FluidEQ 的全部功能，並有語音講解每個部分怎麼用。',
-  'tour.film.walkthrough.intro':
-    '這就是 FluidEQ 2.2：一個等化器，管好您電腦上播放的一切聲音。我們來看看吧。',
-  'tour.film.walkthrough.graph':
-    '拖曳圖表上的任意一點來塑造聲音。每個頻段的頻率與增益都直接顯示在曲線上。',
-  'tour.film.walkthrough.sliders':
-    '滑桿調整的是同樣的頻段，曲線會立刻跟上。您碰到的頻段，會在下方打開它自己的控制項。',
-  'tour.film.walkthrough.tone':
-    '按一下空白處，音色就回來了：低音、中音與高音，兩側還有低切與高切。',
-  'tour.film.walkthrough.ears':
-    '在頻段上按右鍵，選擇「左+右」，就能分別調整左右耳。實線是左耳，虛線是右耳。',
-  'tour.film.walkthrough.eqmode':
-    'EQ 模式就在圖表旁邊。它決定曲線作用的強度，而「精確」會照畫出的樣子精準還原高音。',
-  'tour.film.walkthrough.headphones':
-    '在「EQ 預設組」中，從數千款實測型號裡找到您的耳機，一鍵套用它的校正。',
-  'tour.film.walkthrough.mycurves':
-    '把它存進「我的曲線」，這是您自己的清單，就在 OPRA 旁邊，隨用隨取。',
-  'tour.film.walkthrough.outputs':
-    '每個輸出都保留自己的聲音。切換到耳機，它會回到您上次設定的樣子。第二輸出還能在另一台裝置上播放同樣的音樂。',
-  'tour.film.walkthrough.songs':
-    '開啟「記住每首歌的聲音」，每首歌都會帶著您給它的聲音回來。',
-  'tour.film.walkthrough.games':
-    '遊戲預設組會在遊戲切到前景的那一刻切換聲音，關閉遊戲時再切回來。',
-  'tour.film.walkthrough.dsp':
-    'DSP 效果器機架是一串錄音室效果，作用於您聽到的一切。為整個機架選一個預設，從音樂風格到電影與遊戲都有。',
-  'tour.film.walkthrough.deesser':
-    '新的齒音消除器只壓低人聲中刺耳的齒音，不碰鈸聲。',
-  'tour.film.walkthrough.character':
-    '激勵器增添光澤，Bass Forge 增加厚度，立體聲擴展讓立體聲更寬。',
-  'tour.film.walkthrough.room':
-    '聆聽室讓您置身真實空間的喇叭之間，戴耳機也一樣。',
-  'tour.film.walkthrough.maximizer':
-    '而響度最大化器讓一切響亮又乾淨，永不削波。',
-  'tour.film.walkthrough.library':
-    '媒體庫用同樣的聲音播放您自己的音樂，還有專輯、播放清單與「接下來播放」。',
-  'tour.film.walkthrough.compact':
-    '輕巧播放器把這一切裝進一個小視窗：歌曲、控制項與您的 EQ。',
-  'tour.film.walkthrough.oneline':
-    '把它摺成一行，就不會擋路，歌曲後方還有視覺化效果輕輕律動。',
-  'tour.film.walkthrough.looks':
-    '圖表本身就能變成視覺化效果。選一種外觀，或一整個場景，視窗也會換上它的顏色。',
-  'tour.film.walkthrough.gallery':
-    '在「視覺化效果」的畫廊裡，有 FluidEQ 與社群創作的場景。每個只需 1 點，永久屬於您。',
-  'tour.film.walkthrough.studio':
-    '在工作室裡，用您自己的話描述想要的改動，就能看著它在舞臺上實現。',
-  'tour.film.walkthrough.karaoke':
-    '卡拉 OK 讓您的歌都能跟著唱，歌詞按時出現，您的音高也顯示在螢幕上。',
-  'tour.film.walkthrough.share':
-    '分享音訊把您家中網路裡的電腦連起來，讓音樂在它們之間雙向流動。',
-  'tour.film.walkthrough.help':
-    '這些內容都在使用者指南裡，圖示直接取自應用程式本身。',
-  'tour.film.walkthrough.outro': '這就是 FluidEQ。讓它的聲音和樣子都屬於您。',
+    '從你拖曳的第一個頻段到場景，帶你看完 FluidEQ 的全部功能，並有語音講解每個部分怎麼用。',
+  'tour.film.walkthrough.intro': '一部影片看完 FluidEQ',
   'tour.film.engine.intro':
     'FluidEQ 擁有自己的音訊引擎，讓電腦播放的所有聲音都能使用 EQ 與 DSP 效果器機架。',
   'tour.film.engine.choose':
@@ -607,7 +559,7 @@ const tour = {
     '它按照您自己的計劃在安裝在這臺電腦上的 Claude Code 上執行，並顯示您還剩下多少限制。',
   'tour.chat.how':
     '開啟 {plus}，在其軌道中選擇 {studio}，選擇一個場景或啟動一個場景，然後在舞臺旁的方塊中鍵入。',
-  'tour.chat.open': '開啟展示臺',
+  'tour.chat.open': '開啟場景',
   'tour.chat.imageAlt':
     '工作室聊天旁邊的舞臺：請求讓舞檯燈光在軍鼓上閃爍，回覆的步驟滴答作響，版本 2 與「Bring back」保持一致，隨著版本 2 的播放，舞檯燈光開始閃爍。',
   'tour.chat.ask': '讓舞台燈光隨小鼓閃爍。',
@@ -643,7 +595,7 @@ const tour = {
   'tour.songs.open': '開啟等化器',
   'tour.songs.imageAlt':
     '依序播放四首歌曲的佇列，其中三首帶有預設和曲線，每首都留下了一首從未調整過的歌曲，在其上方會彈出一首記住的歌曲的通知，並帶有“撤消”和“忘記這首歌曲”。',
-  'tour.looks.kicker': '您自己的視覺化工具',
+  'tour.looks.kicker': '您自己的場景',
   'tour.looks.title': '自訂圖表外觀',
   'tour.looks.subtitle': '你的形式、你的顏色、你的動作',
   'tour.looks.lead':
@@ -709,9 +661,9 @@ const tour = {
   'tour.media.open': '開放線上媒體',
   'tour.studio.free': '每個帳戶免費',
   'tour.film.englishAudio': '英語語音 · 翻譯字幕',
-  'tour.karaokeBackground.title': '以視覺化效果襯托歌詞',
+  'tour.karaokeBackground.title': '以場景襯托歌詞',
   'tour.karaokeBackground.subtitle': '將選擇的樣式呈現在卡拉 OK 舞臺',
-  'tour.karaokeBackground.lead': '選擇視覺化效果或場景，作為卡拉 OK 的背景。',
+  'tour.karaokeBackground.lead': '選擇場景或標準樣式，作為卡拉 OK 的背景。',
   'tour.karaokeBackground.how':
     '在 EQ 的 {looks} 中選擇樣式，再到卡拉 OK 按下 {showGraph}。',
   'tour.karaokeBackground.open': '開啟卡拉 OK',
@@ -745,6 +697,19 @@ const tour = {
   'tour.languages.how': '在選單（三條橫線）底部選擇：',
   'tour.languages.imageAlt':
     'FluidEQ 支援的十二種語言，每種都用自己的文字書寫，韓文和繁體中文標為新增。',
+  'tour.v23.also': '2.3 的其他更新',
+  'tour.v23.engineKey':
+    '在選單中選擇開關快捷鍵，即使其他應用程式在前景，也能切換 FluidEQ 的全部處理。卡片會確認每次切換。',
+  'tour.v23.profiles':
+    '遊戲清單可調整大小或收合，切換通知會顯示音效名稱。可按遊戲、曲線或處理鏈尋找設定，自己儲存的設定也會顯示曲線和遊戲濾波器的音量。',
+  'tour.v23.dsp':
+    '標準音樂和曲風預設已重新調校，帶來更凝聚、更有力度的聲音和音量更一致的聆聽體驗，並更新了 83 種曲風的測量。動態在三個頻段提升輕聲；更乾淨的最大化器保留低音，True Peak 則為每首歌使用一個增益。',
+  'tour.v23.help':
+    '本機搜尋會忽略大小寫、重音符號、空格與標點。說明提供2.2導覽和完整版本資訊；關於頁面有章節連結，以及可用時顯示的支持QR碼。',
+  'tour.v23.forum':
+    '論壇各看板顯示未讀動態數量，「問題」計算仍未關閉的問題，未寫完的主題與回覆也會儲存。',
+  'tour.v23.layout':
+    '場景現在位於頂列最前，線上媒體位於最後。精簡播放器的遊戲名稱保持簡短，音量讀數穩定，新增遊戲的按鈕一直可見，捲軸緊貼頁面邊緣。',
 } satisfies Partial<Dictionary>;
 
 export default tour;

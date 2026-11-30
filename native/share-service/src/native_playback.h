@@ -72,7 +72,8 @@ class NativePlayback : public Playback,
   std::set<std::string> smooth_;
   /** The output device's own buffer in milliseconds (reply 6), added to
    * every peer's delay. */
-  double output_ms_ = 0;
+  /** What the output holds, as the helper last said; unknown until then. */
+  std::optional<double> output_ms_;
   bool closed_ = false;
   bool failed_ = false;
   std::optional<Future<Nothing>> closing_;

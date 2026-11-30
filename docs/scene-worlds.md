@@ -148,7 +148,11 @@ Geometry kinds: `box` (`size`), `sphere`, `icosahedron`, `octahedron`,
 `cylinder` (`radius` top, `tube` bottom, `size[1]` height), `cone` and
 `capsule` (`radius`, `size[1]` height), `plane` (`size`), `ring` (`tube`
 inner, `radius` outer). `segments` is `[around, along]` or one number for
-both, 1 to 256; `open` leaves a cylinder or cone without its caps.
+both, 1 to 256; `open` leaves a cylinder or cone without its caps. A
+cylinder or cone gets its rings along it only where its material has a
+vertex file to bend them (a tube laid along a path and raised by the
+spectrum); anywhere else it is built with one, which looks the same, and
+FluidEQ before this built one whatever the segments said.
 
 Layouts: `grid` (`count` per axis, `spacing`), `ring` (`count`, `radius`,
 `arc`, `height`), `spiral` (`turns`, `radius`, `height`), `line` (`from`,
@@ -161,9 +165,25 @@ Layouts: `grid` (`count` per axis, `spacing`), `ring` (`count`, `radius`,
 is what the bloom picks up). Numbers may be formulas: `colour`, `emissive`,
 `emissiveIntensity`, `roughness`, `metalness`, `opacity`, `clearcoat`,
 `clearcoatRoughness`, `transmission`, `thickness`, `iridescence`, `sheen`.
-Also `ior`, `transparent`, `wireframe`, `flatShading`, `side`, `additive`,
+Also `ior`, `specularIntensity` (a `physical` material's specular, 0..1,
+three's 1 when unsaid; 0 reflects no light at any angle, which a floor
+painted with the photograph behind it needs), `transparent`, `wireframe`, `flatShading`, `side`, `additive`,
 `fog`, `map` / `emissiveMap` (`[x, y, width, height]` of the pack's artwork)
-and `repeat` (`[u, v]`, how many times the map tiles). A `physical` material
+and `repeat` (`[u, v]`, how many times the map tiles).
+
+`frames` plays a map's region as an animation's sheet: `count` frames of one
+size, laid out left to right and top to bottom, `columns` to a row (all of
+them in one row when unsaid), and `frame`, a formula naming the frame shown,
+counted from 0 and wrapped round the cycle both ways - `time * 8` (the
+default) plays eight a second, `integrate(6 + bass * 4)` walks faster with
+the bass. The emissive map, if any, steps through its own region the same
+way. At most 256 frames. A FluidEQ older than the field ignores it and
+draws the whole sheet on the surface, as it draws any map.
+
+````json
+"walker": { "kind": "standard", "map": [0, 1024, 2048, 512], "transparent": true,
+            "side": "double", "frames": { "count": 8, "columns": 4, "frame": "time * 9" } }
+``` A `physical` material
 with `transmission` is glass: three draws the world's solid things a second
 time behind it, which the frame's budget counts.
 
@@ -173,7 +193,9 @@ wearing a mirror is the floor, and only it reflects: anything else wearing
 the same material is drawn without the reflection.
 
 Colours: `"#rrggbb"`, `{ "hsl": [h, s, l] }` or `{ "rgb": [r, g, b] }`, each
-channel a formula (hue 0..1 wraps).
+channel a formula (hue 0..1 wraps), or `{ "palette": "colours", "at": formula }`:
+the pack's palette `colours` at a formula's 0..1 (contract 9), worked out
+every frame because the member edits the palette while it plays.
 
 ### A material's own GLSL
 
@@ -184,7 +206,7 @@ vec3 worldDisplace(vec3 position, vec3 normal, WorldVertex v) {
   // v.uv, v.instance = (u, rand, index, count)
   return position + normal * texture(uSpectrumSlow, vec2(v.uv.x, 0.5)).r;
 }
-```
+````
 
 `fragment` colours a surface and gives it light of its own:
 
@@ -198,7 +220,9 @@ void worldSurface(inout vec4 colour, inout vec3 emissive, WorldSurface s) {
 Both see the shader contract's uniforms (`uTime`, `uLevel`, `uBeat`,
 `uBands`, `uAccent`, `uMusicAccent`, `uMusicRun`, `uSpectrum`,
 `uSpectrumSlow`, `uWaveform`, and the pack's artwork `uArtwork`), the
-pack's `uParam_<id>` and the world's variables as `uVar_<name>`.
+pack's `uParam_<id>`, its palettes as `uPalette_<id>` (read
+`texture(uPalette_<id>, vec2(t, 0.5)).rgb`, `t` 0..1, already linear light)
+and the world's variables as `uVar_<name>`.
 
 A `map` repeats the artwork only when its region is the whole picture, so
 a world with several tiling textures in one atlas tiles them itself from
@@ -272,7 +296,7 @@ terrain up to 256 by 256 with 256 rows. Models: 16, and between them 6 MB,
 500,000 triangles and 16 million pixels of pictures; each at most 1024
 nodes, 8 morph targets a mesh and 1024 channels in a clip. 32 KB per GLSL
 piece and 256 KB for all of a world's GLSL together; material and model ids
-distinct however they are capitalised; the pack as a whole at most 9 MB.
+distinct however they are capitalised; the pack as a whole at most 10 MB.
 
 And a frame's budget (`src/common/sceneWorldCost.ts`): 2 million vertices
 across every mesh, copy, point, ribbon, terrain and model placement — the
@@ -286,7 +310,7 @@ spheres.
 
 Past a bound, a part is left out, not the world — and past the budget with
 its shadows counted, the last shadow casters stop casting before anything is
-left out. Two bounds are the whole scene's, not a part's: a pack over 9 MB
+left out. Two bounds are the whole scene's, not a part's: a pack over 10 MB
 cannot travel, and in the Studio a file too large, a model that is not one
 FluidEQ reads, models too heavy together or a pack too large stop the build
 and say which.
@@ -295,8 +319,8 @@ and say which.
 
 The world renders into targets of its own — four times multisampled, in
 half-float light — then the glow, then one pass that tone maps it and lays it
-over the shader's sky into whatever the app bound: so the brightness limiter,
-FSR, supersampling and FXAA treat a world exactly as they treat a shader.
+over the shader's sky into whatever the app bound: so FSR, supersampling and
+FXAA treat a world exactly as they treat a shader.
 The engine is its own file, loaded only when a world is shown.
 
 The multisampling is for the edges of solid things. A world made only of

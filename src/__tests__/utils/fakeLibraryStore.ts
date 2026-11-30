@@ -39,9 +39,14 @@ export interface IFakeLibraryBridge {
   onLibraryScanProgress: (
     listener: (progress: ILibraryScanProgress) => void,
   ) => () => void;
+  /** Songs the tag editor renamed; this library renames none. */
+  onLibraryTracksMoved: Window['electron']['ipcRenderer']['onLibraryTracksMoved'];
   queryLibrary: (
     request: TLibraryRequest,
   ) => Promise<ILibraryAnswers[TLibraryRequest['type']]>;
+  /** A playing video's captions ask for its subtitles; this library's
+   * videos have none beside them. */
+  libraryTrackSubtitles: () => Promise<undefined>;
 }
 
 export interface IFakeLibraryStore {
@@ -181,7 +186,11 @@ const createFakeLibraryStore = (
         };
       },
       onLibraryScanProgress: () => () => undefined,
+      onLibraryTracksMoved: () => () => undefined,
       queryLibrary: (request) => ask(() => answer(request)),
+      // Answered with the rest, inside `act`: answered on the spot, the
+      // captions set their state after the case had moved on.
+      libraryTrackSubtitles: () => ask(() => undefined),
     },
     setTracks: (next) => {
       tracks = [...next];

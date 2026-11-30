@@ -1,19 +1,22 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { resolveSceneName } from 'common/scenePacks';
 import { useAccount } from '../account/accountStore';
-import Glyph from '../community/Glyph';
 import { useTranslation } from '../utils/I18nContext';
 import { WallpaperStatus } from '../wallpaper/WallpaperControls';
 import { useGalleryNotice, type IGalleryNotice } from './galleryActions';
 import { refreshGalleryOnShow } from './galleryStore';
+import GalleryToolbar from './GalleryToolbar';
 import GalleryView from './GalleryView';
 import MakerPage from './MakerPage';
+import { useMyScenesCount } from './myScenesCount';
 import PlusToastStack from './PlusToastStack';
 import {
   galleryPageKey,
   galleryScrollOf,
   goBackInGallery,
+  openGalleryPage,
   rememberGalleryScroll,
+  setBrowseFilters,
   usePlusNavigation,
   type TGalleryPage,
 } from './plusNavigation';
@@ -41,7 +44,11 @@ function PageBar({
   }
   return (
     <div className="gallery-pagebar">
-      <button type="button" className="gallery-back" onClick={goBackInGallery}>
+      <button
+        type="button"
+        className="library-hero__button gallery-back"
+        onClick={goBackInGallery}
+      >
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path d="M10 3.5 5.5 8l4.5 4.5" />
         </svg>
@@ -64,10 +71,12 @@ export default function VisualizersView({
   onShowGraph,
 }: IVisualizersViewProps) {
   const { t } = useTranslation();
-  const { page } = usePlusNavigation();
+  const { page, filters } = usePlusNavigation();
   const account = useAccount();
   const notice = useGalleryNotice();
   const me = account.identity?.id;
+  // Asked again each time the front page, where its button is, shows.
+  const mineCount = useMyScenesCount(page.kind === 'browse' ? me : undefined);
   const scrollRef = useRef<HTMLDivElement>(null);
   const pageKey = galleryPageKey(page);
 
@@ -95,7 +104,6 @@ export default function VisualizersView({
         key={page.scene.lookId}
         scene={page.scene}
         from={page.from}
-        context={page.context}
         me={me}
         onShowGraph={onShowGraph}
       />
@@ -111,26 +119,35 @@ export default function VisualizersView({
 
   return (
     <>
-      <header className="community__head gallery-head">
-        <span className="community__head-mark" aria-hidden="true">
-          <Glyph name="looks" />
-        </span>
-        <span className="community__head-text">
-          <span className="community__head-name">
-            {t('plus.visualizers.title')}
-          </span>
-          <span className="community__head-description">
-            {t('plus.visualizers.description')}
-          </span>
-        </span>
+      {/* The bar over the page, which stays put while the cards scroll: the
+          search on the front page, the way back on the others, and what
+          the gallery says back hanging from it, so a heart pressed far down
+          the list still answers where it is seen. No big "Gallery" title
+          over it (Ivan, 2026-11-17: "not even sure we need the Gallery
+          title there like that", "move the search to the top"): the rail
+          beside it names the place; the name stays for screen readers.
+          Above the scroller rather than pinned inside it, with no face of
+          its own: a see-through bar laid over the cards made every frame of
+          a scroll repaint the cards under it. */}
+      <div className="gallery-pinned">
+        <h2 className="gallery-place-name">{t('plus.visualizers.title')}</h2>
+        {page.kind === 'browse' ? (
+          <GalleryToolbar
+            filters={filters}
+            onFilters={setBrowseFilters}
+            onMine={() => openGalleryPage({ kind: 'mine' })}
+            mineCount={me === undefined ? undefined : (mineCount ?? null)}
+            signedIn={me !== undefined}
+          />
+        ) : (
+          <PageBar page={page} />
+        )}
         <WallpaperStatus />
-        {/* Under the head, which stays put: Add and the heart are pressed
-            on cards far down the list, where a line at its top is not. */}
         <PlusToastStack<IGalleryNotice>
           sources={{ gallery: notice }}
           text={(entry) => t(entry.key, entry.vars)}
         />
-      </header>
+      </div>
       <div
         ref={scrollRef}
         className="gallery-visualizers"
@@ -138,7 +155,6 @@ export default function VisualizersView({
           rememberGalleryScroll(pageKey, event.currentTarget.scrollTop)
         }
       >
-        {page.kind !== 'browse' && <PageBar page={page} />}
         {content}
       </div>
     </>

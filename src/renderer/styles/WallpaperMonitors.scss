@@ -22,12 +22,12 @@ it under the terms of the GNU General Public License version 3 or later.
   // The layout's own ratio arrives inline (monitorLayout.ts places the tiles
   // in percentages of exactly that shape); this is only its widest.
   aspect-ratio: 3.2;
-  border: 1px solid rgba($white, 0.07);
+  border: 1px solid color-mix(in srgb, $edge-tint 7%, transparent);
   border-radius: $radius-m;
   background:
     radial-gradient(
         circle at 1px 1px,
-        rgba($edge-tint, 0.1) 1px,
+        color-mix(in srgb, $edge-tint 10%, transparent) 1px,
         transparent 1.5px
       )
       0 0 / 14px 14px,
@@ -336,7 +336,7 @@ it under the terms of the GNU General Public License version 3 or later.
   width: 21px;
   height: 21px;
   place-items: center;
-  color: $surface-base;
+  color: $on-accent;
   border-radius: 50%;
   background: $secondary-default;
   box-shadow:
@@ -380,8 +380,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
   // Clear of the frame, so the ring never hides the choice it marks.
   &:focus-visible {
-    outline: 2px solid $white;
-    outline-offset: 4px;
+    @include focus-outline(4px);
   }
 
   &:disabled {
@@ -500,6 +499,24 @@ it under the terms of the GNU General Public License version 3 or later.
 
 .wallpaper-screen--error .wallpaper-screen__status > :last-child {
   color: $amber;
+}
+
+// The monitor's time of day, a line of its own across the whole row under
+// its name and its switches: the Set dialog's two rows, without their panel.
+.wallpaper-screen__daylight {
+  display: grid;
+  flex: 1 1 100%;
+  min-width: 0;
+  padding-top: 8px;
+  border-top: 1px solid $border-subtle;
+
+  > .wallpaper-dialog__setting {
+    padding: 0;
+  }
+
+  > .wallpaper-dialog__setting + .wallpaper-dialog__setting {
+    padding-top: 6px;
+  }
 }
 
 .wallpaper-screen__actions {

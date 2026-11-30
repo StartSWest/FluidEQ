@@ -15,9 +15,36 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 import { ILibraryQueue, TLibraryRepeat } from '../../../common/library/queue';
 import { ILibraryTrack } from '../../../common/library/types';
+import type { ILastSurprise } from './useSurprise';
+
+export const REPEAT_CYCLE: readonly TLibraryRepeat[] = ['off', 'all', 'one'];
+
+export const nextRepeat = (repeat: TLibraryRepeat): TLibraryRepeat =>
+  REPEAT_CYCLE[(REPEAT_CYCLE.indexOf(repeat) + 1) % REPEAT_CYCLE.length];
 
 export const clampVolume = (value: number): number =>
   Math.min(1, Math.max(0, value));
+
+export const normalizationChanged = (
+  previous: ILibraryTrack['normalization'],
+  next: NonNullable<ILibraryTrack['normalization']>,
+): boolean =>
+  !previous ||
+  previous.version !== next.version ||
+  Math.abs(previous.truePeakDbtp - next.truePeakDbtp) >= 0.01 ||
+  Math.abs(previous.integratedLufs - next.integratedLufs) >= 0.01 ||
+  previous.maxShortTermLufs !== next.maxShortTermLufs ||
+  previous.edges?.leadInMs !== next.edges?.leadInMs ||
+  previous.edges?.endMs !== next.edges?.endMs;
+
+/**
+ * How much leading silence is worth a seek.
+ *
+ * Below this the jump costs a decoder re-sync for something nobody could hear
+ * missing, and the incoming deck is better off simply starting at the file's
+ * first sample.
+ */
+export const MIN_LEAD_IN_TRIM_MS = 250;
 
 /**
  * How long the level takes to come back after a seek.
@@ -31,6 +58,8 @@ export const clampVolume = (value: number): number =>
 export const SEEK_FADE_MS = 70;
 /** Pop-free source handoff; longer than a seek because the decoder is new. */
 export const TRACK_FADE_IN_MS = 80;
+/** Past this point Previous restarts first; inside it, Previous changes track. */
+export const PREVIOUS_RESTART_THRESHOLD_MS = 10_000;
 
 export interface ILibraryPlayerContextValue {
   queue: ILibraryQueue | undefined;
@@ -128,6 +157,14 @@ export interface ILibraryPlayerContextValue {
   isContinuationOn: boolean;
   setIsContinuationOn: (next: boolean) => void;
   /**
+   * Keep playing is about to add, or is asking for, more songs after the
+   * last one (`useUpNext`). Up Next shows the rows coming rather than its
+   * empty state, so a Surprise me press does not flash "nothing queued".
+   */
+  isDrawingMore: boolean;
+  /** An empty Up Next is not yet an answer (`useUpNext`'s `isSettling`). */
+  isUpNextSettling: boolean;
+  /**
    * Straight to a track already in the queue, without rebuilding it.
    *
    * `playTracks` would do the job but at a price: it builds a new queue, and
@@ -143,10 +180,10 @@ export interface ILibraryPlayerContextValue {
    * With nothing playing it starts the list instead, because "add to up next"
    * on an empty player means the same thing as pressing play and there is no
    * sense in a queue nobody is listening to. Tracks already queued are left
-   * where they are rather than duplicated. A file drop, which has to say
-   * whether anything joined, asks the core for the count itself.
+   * where they are rather than duplicated. Answers how many joined, so a
+   * drop that added nothing can say so.
    */
-  appendToQueue: (trackIds: readonly string[]) => void;
+  appendToQueue: (trackIds: readonly string[]) => number;
   /** Takes one entry back out of what is queued ahead, by its place in the
    * run — the same song can be in the list more than once. */
   removeUpNextAt: (position: number) => void;
@@ -156,8 +193,25 @@ export interface ILibraryPlayerContextValue {
    * dropping something behind the current track would drop it into the past.
    */
   moveUpNext: (from: number, to: number) => void;
+  /**
+   * Surprise me: a random song from the whole library starts now, from
+   * another genre than the one playing when there is one, and Keep playing
+   * carries on in its style. The listener's own picks in Up Next stay and
+   * play after it; the record they were in and Keep playing's old guesses
+   * go. Answers the song started, or null when there was none
+   * (`useSurprise`).
+   */
+  surprise: () => Promise<string | null>;
+  /** The last surprise started, which the Library's draw plays for. */
+  lastSurprise: ILastSurprise | undefined;
   skip: (direction: 1 | -1) => void;
   seek: (positionMs: number) => void;
+  /**
+   * Where the playhead is now, read when called: for a press that hands the
+   * song somewhere else (Open in Karaoke) and must not redraw at every tick
+   * to know it, as subscribing to the clock would make it.
+   */
+  readPositionMs: () => number;
   setShuffle: (isShuffled: boolean) => void;
   cycleRepeat: () => void;
   /**

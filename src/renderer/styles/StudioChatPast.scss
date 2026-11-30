@@ -74,7 +74,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
 .studio-chat-past__busy {
   margin: 0;
-  color: $amber;
+  color: $ink-caution;
   font-size: $text-small;
 }
 
@@ -144,37 +144,52 @@ it under the terms of the GNU General Public License version 3 or later.
 // Kept by Claude Code, not FluidEQ: said, in the amber the app says
 // "this came from somewhere else" in.
 .studio-chat-past__tag {
-  padding: 1px 6px;
-  color: $amber;
-  border: 1px solid color-mix(in srgb, $amber 40%, transparent);
-  border-radius: $radius-pill;
+  @include badge($amber, $amber);
 }
 
+// The pin beside Delete wears the same quiet icon button; lit in the accent
+// while the chat is pinned, so it says so without a hover.
+.studio-chat-past__pin,
 .studio-chat-past__delete {
   display: inline-grid;
   flex: none;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: $control-height-xs;
+  height: $control-height-xs;
   padding: 0;
-  color: $text-faint;
-  border: 0;
   border-radius: $radius-xs;
-  background: none;
   cursor: pointer;
+  @include button-plain;
 
   svg {
     width: 14px;
     height: 14px;
   }
+}
 
-  &:hover {
-    color: $text-primary;
-    background: color-mix(in srgb, $white 6%, transparent);
+.studio-chat-past__pin {
+  svg {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
+  // Quiet until wanted, as the project picker's pins are: a pin down every
+  // row is a column of noise. Pinned, it stays, so the list says which.
+  &:not(.is-on) {
+    opacity: 0;
+  }
+
+  .studio-chat-past__item:hover &,
+  .studio-chat-past__item:focus-within &,
   &:focus-visible {
-    @include focus-ring;
+    opacity: 1;
+  }
+
+  &.is-on {
+    color: $text-accent;
   }
 }
 

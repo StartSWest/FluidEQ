@@ -107,7 +107,9 @@ void NativePlayback::reply(const PlaybackReply& reply) {
   }
   if (reply.kind == 6 && reply.payload.size() == 8) {
     const double held = double_at(reply.payload, 0);
-    output_ms_ = std::isfinite(held) && held >= 0 ? held : 0;
+    output_ms_ = std::isfinite(held) && held >= 0
+                     ? std::optional<double>(held)
+                     : std::nullopt;
     return;
   }
   if (reply.kind != 5 || reply.payload.size() != 24) {
@@ -122,8 +124,11 @@ void NativePlayback::reply(const PlaybackReply& reply) {
     }
     if (std::isfinite(buffered_ms) && buffered_ms >= 0 && std::isfinite(peak) &&
         peak >= 0 && std::isfinite(rms) && rms >= 0) {
-      on_meter_(PlaybackMeter{peer_id, buffered_ms + output_ms_, peak, rms,
-                              peer.waveform});
+      on_meter_(PlaybackMeter{
+          peer_id, buffered_ms + output_ms_.value_or(0),
+          output_ms_ ? std::optional<double>(buffered_ms + *output_ms_)
+                     : std::nullopt,
+          peak, rms, peer.waveform});
     }
     return;
   }
@@ -234,6 +239,9 @@ Future<Nothing> NativePlayback::set_output(const std::string& guid) {
         failure_with("Native playback has stopped."));
   }
   const std::string name = output_guid(guid);
+  // The new output says what it holds once it is open; until then the
+  // playback delay is unknown, not the old output's.
+  output_ms_.reset();
   return lease_->request(1, Bytes(name.begin(), name.end())).answered;
 }
 

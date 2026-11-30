@@ -18,7 +18,12 @@ import { advanceEnergy, createEnergyState } from 'common/spectrumEnergy';
 import { useLiveAudioControl } from '../audio/LiveAudioContext';
 import type { TDrawableScene } from '../graph/SceneCanvas';
 import { NO_POINTS } from '../graph/liveSpectrumFrames';
-import { useSceneLook } from '../utils/graphStyle';
+import {
+  displayTickMs,
+  isFrameDue,
+  WINDOW_DRAWING_PACE_MS,
+} from '../utils/framePace';
+import { useShownGraphScene } from '../graph/shownGraphScene';
 import {
   loadMemberScene,
   type IUsableMemberScene,
@@ -84,13 +89,16 @@ const prefersReducedMotion = () =>
  * from a small picture made once (`ambientSprites.ts`).
  *
  * One mode for the whole app decides whether it is drawn, and the same
- * precedence as the window's colour and light decides whose: the Studio's
- * project while it owns the window, the graph's look otherwise.
+ * precedence as the window's colour decides whose: the Studio's
+ * project while it owns the window, the graph's look otherwise - the scene
+ * whose picture the graph shows, not the one just chosen, so the next scene's
+ * elements never fly round the last one's picture while it waits for its
+ * first frame (`shownGraphScene.ts`).
  */
 export default function SceneAmbient() {
   const mode = useWindowTintMode();
   const studio = useStudioTintSource();
-  const scene = useSceneLook();
+  const scene = useShownGraphScene();
   const studioValues = useStudioAmbientValues();
   const { readFrame, isPaused } = useLiveAudioControl();
   const [reduced, setReduced] = useState(prefersReducedMotion);
@@ -261,10 +269,26 @@ export default function SceneAmbient() {
     window.addEventListener('resize', onResize);
 
     let animation = 0;
-    // Every frame the display offers, as the graph beside it draws: this
-    // layer was held to thirty with the graph whenever Rainbow was off, and
-    // that cap is gone (`THIRTY_A_SECOND_MS`).
+    // The display's frame, measured from this loop's own frames, which the
+    // pace is judged against (`framePace.ts`).
+    let lastTickAt: number | undefined;
+    let tickMs = 1000 / 60;
+    // Every frame the display offers up to 200 Hz, as the graph beside it
+    // draws, and every other frame of a faster screen: this canvas is the
+    // whole window, screened over everything, and on a 240 Hz screen it was
+    // repainted and composited 240 times a second (`WINDOW_DRAWING_PACE_MS`).
+    // It was once held to thirty with the graph whenever Rainbow was off,
+    // and that cap is gone (`THIRTY_A_SECOND_MS`).
     const draw = (now: number) => {
+      tickMs = displayTickMs(now, lastTickAt, tickMs);
+      lastTickAt = now;
+      if (
+        last !== undefined &&
+        !isFrameDue(now - last, WINDOW_DRAWING_PACE_MS, tickMs)
+      ) {
+        animation = requestAnimationFrame(draw);
+        return;
+      }
       const elapsed = last === undefined ? 16 : now - last;
       last = now;
       const wanted = wantedRef.current;

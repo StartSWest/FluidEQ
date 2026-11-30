@@ -49,7 +49,6 @@ import { createSecondOutputs } from './secondOutputRoute';
 import {
   startNativeOutputHold,
   startNativeOutputMirror,
-  startRawSourceCapture,
 } from './remoteAudioCapture';
 import { createSongLevelStore } from './songLevels';
 import { createSongProgramme } from './songProgramme';
@@ -62,17 +61,13 @@ import {
 import { INativeTray, startNativeTray } from './nativeTray/startNativeTray';
 import { forgetRoomHead } from './roomHead';
 import startEngineAnalysisPipe, {
-  readEngineProcesses,
+  measureEngineProcesses,
 } from './engineAnalysisPipe';
 import { createProcessMeter } from './processMeter';
 import ChannelEnum from '../common/channels';
-import {
-  IState,
-  OUTPUT_STATE_CHANGED_EVENT,
-  type ISmartEqSettings,
-} from '../common/constants';
+import { IState, OUTPUT_STATE_CHANGED_EVENT } from '../common/constants';
 import { TSuccess } from '../renderer/utils/equalizerApi';
-import { syncOpraDatabase } from './opraUpdater';
+import { logOpraSyncFailure, syncOpraDatabase } from './opraUpdater';
 import { setUpVideoBrowser } from './videoBrowser';
 import {
   beginQuit,
@@ -87,7 +82,10 @@ import {
 import { consumeUnattendedRestart } from './unattendedUpdate';
 import { accountComeBackSteps, createComeBackWatch } from './comeBackSignals';
 import { createMainWindowFactory } from './mainWindow';
+import { startCrashDumps } from './crashDumps';
 import { installCrashLogging } from './crashRecovery';
+import { showStartFailureReport } from './startFailureReport';
+import { START_REPORT_ARGUMENT } from './startFailures';
 import { createApoAdoption } from './apoAdopt';
 import { registerTransferIpc } from './ipc/transfer';
 import { registerReferencesIpc } from './ipc/references';
@@ -97,11 +95,11 @@ import { createWindowModes } from './windowMode';
 import { registerFiltersIpc } from './ipc/filters';
 import registerBandDesignsIpc from './ipc/bandDesigns';
 import { registerLayersIpc } from './ipc/layers';
-import registerSongEqIpc from './ipc/songEq';
-import { createSongEqMemory } from './songEqMemory';
-import { createSongEqEntries } from './songEqEntries';
-import { SONG_EQ_CHANNEL } from '../common/songEqStatus';
-import { isContinuousMode } from '../common/smartEqMode';
+import { registerSmartEqStepIpc } from './ipc/smartEqStep';
+import registerSongEqHandlers from './ipc/songEq';
+import registerSongSoundIpc from './ipc/songSound';
+import registerSongSoundLibraryIpc from './ipc/songSoundLibrary';
+import { createSongSoundHolder } from './songSoundHolder';
 import { registerPreampIpc } from './ipc/preamp';
 import registerVideoIpc from './ipc/video';
 import { registerKaraokeSeparation } from './karaokeSeparation';
@@ -110,24 +108,13 @@ import { registerProfilesIpc } from './ipc/profiles';
 import { IOutputWatch, startOutputWatch } from './outputWatch';
 import { registerUpdatesIpc } from './ipc/updates';
 import { registerLibraryIpc } from './ipc/library';
-import registerLibraryPlayerIpc from './ipc/libraryPlayer';
-import createLibraryPlayer from './libraryPlayer/libraryPlayer';
-import { createHostEngine } from './libraryPlayer/hostEngine';
-import libraryHostPort from './libraryPlayer/hostPort';
-import { createPlaybackSession } from './libraryPlayer/playbackSession';
-import { createSourcePublication } from './libraryPlayer/sourcePublication';
-import watchWindowSeen from './windowSeen';
 import { createWindowUnload } from './windowUnload';
 import { createAppLeave, leaveToTray, relaunchCommand } from './appLeave';
 import { onShareServiceRunning } from './shareAudio/host';
-import { createNowPlayingFeed } from './nowPlayingFeed';
 import { followWindowPage, registerWindowHoldsIpc } from './ipc/windowHolds';
-import { LIBRARY_PLAYER_CHANNEL } from '../common/library/playerWire';
 import {
   dspHostPid,
-  dspHostSampleRate,
   dspHostStats,
-  listenToDspHostAnalysis,
   registerDspHostIpc,
   shutdownDspHost,
   setDspHostRawLibrary,
@@ -145,41 +132,16 @@ import { registerRemoteAudioIpc } from './ipc/remoteAudio';
 import registerSystemSoundPort from './ipc/systemSoundPort';
 import { createKeptFile } from '../core/files/keptFile';
 import createCoreClient from './coreProcess/coreHost';
-import {
-  NO_KEPT_GAMES,
-  parseKeptDspPresets,
-  parseKeptGames,
-  parseRackHold,
-} from '../common/coreCopies';
-import registerCoreCopies from './ipc/coreCopies';
-import { createPresetPicks } from './presetPicks';
-import registerPresetPicksIpc from './ipc/presetPicks';
-import { createSongMemory } from './songMemory';
-import { createGameSound } from './gameSound';
-import mainText from './mainText';
-import { createSongSoundMemory } from './songSoundMemory';
-import registerSongMemoryIpc from './ipc/songMemory';
-import registerNowPlayingIpc from './ipc/nowPlaying';
-import registerSmartEqIpc from './ipc/smartEq';
-import { createSmartEqRunner } from './smartEq/smartEqRunner';
-import {
-  type IRawSourceTaps,
-  openRawSourceFrames,
-} from './smartEq/rawSourceFrames';
-import {
-  DEFAULT_SMART_EQ_SETTINGS,
-  SMART_EQ_CHANNEL,
-  parseSmartEqCoreSettings,
-} from '../common/smartEqCore';
-import { sanitizeSmartEqSettings } from '../common/smartEq';
-import {
-  SONG_MEMORY_CHANNEL,
-  parseSongMemorySwitch,
-} from '../common/songMemoryStatus';
-import { outputRackLine } from './outputDsp';
 import { registerForumIpc } from './ipc/forum';
 import { registerMotionPreferenceIpc } from './ipc/motionPreference';
+import registerClipboardTextIpc from './ipc/clipboardText';
 import { registerGamesIpc } from './ipc/games';
+import { registerGameSoundIpc } from './ipc/gameSound';
+import {
+  createGameLoans,
+  createYoursGamingProfiles,
+  returnGameLoans,
+} from './gameSound';
 import { registerSystemVolumeIpc } from './systemVolume';
 import { registerStartWithWindowsIpc } from './ipc/startWithWindows';
 import {
@@ -187,15 +149,11 @@ import {
   START_IN_TRAY_ARG,
 } from './startWithWindows';
 import { registerSettingsResetIpc } from './ipc/settingsReset';
+import { resetEngineKey } from './engineKey';
 import { registerTaskbarIconIpc } from './taskbarIcon';
 import { DEFAULT_LIGHTING_SETTINGS } from '../common/lighting/lightingModel';
 import { MOTION_SWITCHES, readMotionPreference } from './motionPreference';
-import {
-  gpuPreferenceSupported,
-  HIGH_PERFORMANCE_GPU_SWITCH,
-  readGpuPreference,
-} from './graphicsPreference';
-import { registerGraphicsPreferenceIpc } from './ipc/graphicsPreference';
+import { startOnTheFastGpu } from './highPerformanceGpu';
 import { registerOutputMirrorIpc } from './ipc/outputMirror';
 import {
   handleLibraryMedia,
@@ -204,25 +162,31 @@ import {
 import { PRODUCT_NAME } from '../common/branding';
 import { APP_USER_MODEL_ID } from './appIdentity';
 import { appVersion } from './appVersion';
-import { loadDeviceProfileSettings } from './deviceProfileSettings';
+import {
+  loadDeviceProfileSettings,
+  saveDeviceProfileSettings,
+} from './deviceProfileSettings';
 import onWindowMessage from './ipc/windowMessages';
-import { declineDefaultMenu } from './menu';
+import { declineDefaultMenu, hasDevelopmentMenu } from './menu';
+import installEditContextMenus from './editContextMenu';
 import registerDevMemoryTrace from './devMemoryTrace';
 import createAppUpdates from './appUpdates';
 import { createWindowPlacement, firstRunPlacement } from './windowPlacement';
 import createMainSession, { outputEditorOf } from './mainSession';
-import { ownsTemporaryRack } from './outputRack';
 import { getStateForAudioDevice } from './deviceProfiles';
 import { createSourceAnalysisPublisher } from './sourceAnalysis';
+import { registerSourceAnalysisIpc } from './ipc/sourceAnalysis';
 import {
   createProfileStore,
   isAutomaticPresetName,
   shieldReferenceBands,
 } from './profileStore';
 import createApoDiskSync from './apoDiskSync';
-import { createUpdatePath, handleError, isErrorReply } from './updatePath';
+import { createUpdatePath } from './updatePath';
+import { handleError } from './updateReply';
 import registerDiagnosticsIpc from './ipc/diagnostics';
 import { registerPerformanceLog } from './ipc/performance';
+import registerRecoveredProfilesIpc from './ipc/recoveredProfiles';
 import registerApoConfigIpc from './ipc/apoConfig';
 import registerEngineStateIpc from './ipc/engineState';
 import registerNativeDialogsIpc from './ipc/nativeDialogs';
@@ -241,6 +205,7 @@ import { applyLaunchSwitches, isDebug } from './launchSwitches';
 import { devSandbox, isSealedSandbox, ownAppUserModelId } from './devSandbox';
 import claimTheOnlyCopy from './onlyCopy';
 import { registerAppLinks } from './appLinks';
+import { registerPresetLinks } from './presetLinks';
 import { chooseLaunchEngine, registerEngineServices } from './engineServices';
 
 /**
@@ -351,10 +316,10 @@ const appLeave = createAppLeave({
   log: (message) => log.info(message),
 });
 // Main's jobs with no window, each held exactly while it runs (the core
-// split's step 6): the Library playing, Share Audio's service, the desk
-// lights' helper, a background set on any monitor, the core hearing for
-// something, a game watched for and the media watcher are said where they
-// start and stop. Following Windows' outputs holds nothing: every output's
+// split's step 6): Share Audio's service, the desk lights' helper, a
+// background set on any monitor, the core hearing for something and the
+// media watcher are said where they start and stop. The Library and a game's
+// sound are the window's again, so the window holds main while they run. Following Windows' outputs holds nothing: every output's
 // sound is written to its own files on both engines (`deviceProfiles.ts`,
 // `outputConfigFiles.ts`), a new one plays neutral until it is saved as it
 // would with main here, and a launch reads the outputs afresh.
@@ -405,13 +370,9 @@ const userDataDir = app.getPath('userData');
 const motionAtLaunch = readMotionPreference(userDataDir);
 app.commandLine.appendSwitch(MOTION_SWITCHES[motionAtLaunch]);
 
-// On the fast graphics card of a laptop with two, when the listener chose it
-// in the graph's View menu (`graphicsPreference.ts`): Chromium takes the
-// choice for the whole app and only at launch.
-const gpuAtLaunch = readGpuPreference(userDataDir);
-if (gpuAtLaunch === 'high' && gpuPreferenceSupported(process.platform)) {
-  app.commandLine.appendSwitch(HIGH_PERFORMANCE_GPU_SWITCH);
-}
+// On the fast graphics card of a computer with two, always
+// (`highPerformanceGpu.ts`): Chromium takes it for the whole app, at launch.
+startOnTheFastGpu(app.commandLine);
 
 /** Where the "I restarted myself" note lives; see unattendedUpdate.ts. */
 const UNATTENDED_RESTART_MARKER_PATH = path.join(
@@ -456,6 +417,17 @@ const session = createMainSession((configPath) =>
   nativeTray?.setConfigPath(configPath),
 );
 
+// A game's sound left on by a quit, a crash or a power cut mid-game gives every
+// output its own profile back before the first output is read and played: a
+// game still running comes to the front again and is lent its sound again.
+const gameLoans = createGameLoans(userDataDir);
+if (returnGameLoans(gameLoans, deviceProfileSettings)) {
+  saveDeviceProfileSettings(deviceProfileSettings, userDataDir).catch((error) =>
+    log.error('Could not give an output its own sound back', error),
+  );
+}
+const yoursGamingProfiles = createYoursGamingProfiles(userDataDir);
+
 const DATABASES_SYNCED_EVENT = 'databases-synced';
 
 /**
@@ -485,7 +457,7 @@ const syncDatabasesOnStartup = async () => {
     .catch((reason) => ({ status: 'rejected' as const, reason }));
 
   if (opraResult.status === 'rejected') {
-    log.warn('Unable to synchronize the OPRA database', opraResult.reason);
+    logOpraSyncFailure('sync', opraResult.reason);
   }
   if (!mainWindow || mainWindow.isDestroyed()) {
     return;
@@ -549,6 +521,7 @@ const {
   updateConfigPath,
   handleUpdateHelper,
   handleUpdate,
+  handleLiveUpdate,
   reflushCurrentState,
   doesFilterIdExist,
 } = createUpdatePath({
@@ -596,10 +569,14 @@ registerEngineStateIpc({
     const audibleDsp = session.outputDspOverrides?.get(
       session.activeAudioDeviceId,
     );
+    const ownsTemporaryRack =
+      audibleDsp !== undefined &&
+      (state.songSoundLoan !== undefined ||
+        JSON.stringify(audibleDsp) !== JSON.stringify(state.dsp));
     return {
       ...state,
       dsp: audibleDsp ?? state.dsp,
-      ownedDsp: ownsTemporaryRack(state, audibleDsp) ? state.dsp : undefined,
+      ownedDsp: ownsTemporaryRack ? state.dsp : undefined,
       outputEditor: outputEditorOf(session),
       playbackOutput: main,
       playbackState,
@@ -614,24 +591,22 @@ registerEngineStateIpc({
   syncCustomFxFromConfig,
 });
 
-const { apoGuard, writeLegacyRack } = registerEngineServices({
+const { apoGuard, republishMicRacks } = registerEngineServices({
   userDataDir,
   state,
   session,
   deviceProfileSettings,
   presetDirForDevice: profiles.presetDirForDevice,
   reflush: reflushCurrentState,
-  onEngineSwitched: (from) => {
+  onEngineSwitched: () => {
     Promise.all([
       secondOutputs.reroute(),
       songProgramme.reflush(),
       sourceAnalysis.reflush(),
-      presetPicks.followEngineSwitch(from),
     ]).catch((error: unknown) =>
       log.error('Could not move output processing to the new engine', error),
     );
   },
-  onRackChanged: () => songMemory.soundMayHaveChanged(),
 });
 
 // Two dozen dependencies, and the list is worth reading rather than skipping:
@@ -664,8 +639,7 @@ const profilesIpc = registerProfilesIpc({
   notifyOutputStateChanged,
   guardAgainstApo: apoGuard.check,
   onPlaybackOutputChanged: () => sourceAnalysis.reflush(),
-  yieldSongSound: () => songMemory.yieldSound(),
-  keepSongSound: () => songMemory.keepSound(),
+  onProfileRenamed: gameLoans.renameMusic,
 });
 
 registerApoConfigIpc({
@@ -760,6 +734,62 @@ registerLayersIpc({
   handleError,
   applyingLayer: profiles.applyingLayer,
 });
+registerSmartEqStepIpc({
+  state,
+  handleLiveUpdate,
+  handleError,
+  applyingLayer: profiles.applyingLayer,
+});
+registerGameSoundIpc({
+  state,
+  session,
+  deviceProfileSettings,
+  userDataDir,
+  presetDirForDevice: profiles.presetDirForDevice,
+  loans: gameLoans,
+  yours: yoursGamingProfiles,
+  runProfileMutation: profiles.runProfileMutation,
+  attachPresetToActiveDevice: profiles.attachPresetToActiveDevice,
+  createEmptyProfileForActiveDevice: profiles.createEmptyProfileForActiveDevice,
+  getCurrentPreset: profiles.getCurrentPreset,
+  hydrateActiveConvolution: profiles.hydrateActiveConvolution,
+  notifyOutputStateChanged,
+  handleUpdate,
+  handleError,
+});
+
+registerSongEqHandlers(userDataDir);
+// One store for Auto EQ's song and album sounds, read by the song that plays
+// and by the Library; every change is told to the window.
+/**
+ * Auto EQ's song and album sounds are put on by the window as songs change,
+ * whichever player plays them: while any is kept, a window in the tray is
+ * kept for them (`windowUnload.ts`).
+ */
+const holdForSongSounds = () => {
+  const kept = songSounds.read();
+  windowUnload.hold(
+    'songs',
+    Object.keys(kept.songs.entries).length > 0 ||
+      Object.keys(kept.albums).length > 0,
+  );
+};
+const songSounds = createSongSoundHolder(userDataDir, () => {
+  getMainWindow()?.webContents.send(ChannelEnum.SONG_SOUNDS_CHANGED);
+  holdForSongSounds();
+});
+songSounds.launchRead
+  .then(holdForSongSounds)
+  .catch((error: unknown) =>
+    log.error('Could not read the song sounds for the window', error),
+  );
+registerSongSoundIpc({
+  state,
+  holder: songSounds,
+  handleUpdateHelper,
+  getOutputEditor: () => outputEditorOf(session),
+});
+registerSongSoundLibraryIpc(songSounds);
 
 onWindowMessage(ChannelEnum.SET_WINDOW_SIZE, async (event, arg) => {
   const channel = ChannelEnum.SET_WINDOW_SIZE;
@@ -790,8 +820,8 @@ registerWindowsAudioIpc();
  * (`coreProcess/coreClient.ts`). It feeds the window's live displays over a
  * port the window opens, in place of the screen-share capture Chromium needed
  * a process of its own for; the desktop backgrounds' frames, so a background
- * behind a minimised FluidEQ needs nothing of the window; the song memories'
- * clocks; and Auto normalize on Equalizer APO, whose trims main writes.
+ * behind a minimised FluidEQ needs nothing of the window; and Auto normalize
+ * on Equalizer APO, whose trims main writes.
  */
 /** Where the native helpers are: packaged, then where development builds them. */
 const nativeDirs = [
@@ -807,250 +837,6 @@ registerSystemSoundPort(getMainWindow, core.attachWindowPort);
 const { desktopSound } = core;
 core.onNeeded((needed) => appLeave.hold('job:listening', needed));
 onShareServiceRunning((running) => appLeave.hold('job:share', running));
-
-/**
- * The window's lists the core acts on with no window to ask: the game
- * profiles and the saved chains, handed over at launch and on every change
- * (`ipc/coreCopies.ts`).
- */
-const keptGames = createKeptFile({
-  filePath: path.join(userDataDir, 'game-profiles.json'),
-  parse: parseKeptGames,
-  empty: NO_KEPT_GAMES,
-  log,
-});
-const keptDspPresets = createKeptFile({
-  filePath: path.join(userDataDir, 'dsp-presets.json'),
-  parse: parseKeptDspPresets,
-  empty: [],
-  log,
-});
-/** Which preset's rack is off only because Equalizer APO cannot run it. */
-const rackHold = createKeptFile({
-  filePath: path.join(userDataDir, 'rack-held-for-apo.json'),
-  parse: parseRackHold,
-  empty: '',
-  log,
-});
-registerCoreCopies({
-  getMainWindow,
-  games: keptGames,
-  dspPresets: keptDspPresets,
-  rackHold,
-});
-
-/**
- * A change the core made to the edited output's state, through the same
- * update path the window's edits take; whether it landed.
- */
-const landUpdate = async (label: string): Promise<boolean> => {
-  let landed = false;
-  await handleUpdate(
-    {
-      reply: (_channel, payload) => {
-        landed = !isErrorReply(payload);
-      },
-    },
-    label,
-    false,
-    true,
-  );
-  return landed;
-};
-
-/** The core changed the edited output's sound by itself: the window reads it. */
-const tellWindowSoundChanged = () => {
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send(ChannelEnum.OUTPUT_SOUND_CHANGED);
-  }
-};
-
-/** Presets put on by the core: every picker's, and at a switch of engine. */
-const presetPicks = createPresetPicks({
-  state,
-  session,
-  savedChains: keptDspPresets.read,
-  rackHold,
-  applyingLayer: profiles.applyingLayer,
-  update: (sink, label) => handleUpdate(sink, label, false, true),
-  runProfileMutation: profiles.runProfileMutation,
-  openPlayingOutput: profilesIpc.openPlayingOutput,
-  writeLegacyRack: () =>
-    writeLegacyRack((version) =>
-      outputRackLine({
-        state,
-        audibleDsp:
-          session.outputDspOverrides?.get(session.activeAudioDeviceId) ??
-          state.dsp,
-        rackHere:
-          session.systemRackEnabled?.(session.activeAudioDeviceId) ?? true,
-        version,
-      }),
-    ),
-  tellWindow: tellWindowSoundChanged,
-});
-registerPresetPicksIpc(presetPicks);
-
-/**
- * The song memories count a song's time on the core's hearing of the
- * output; where the core cannot hear it (no source on this platform yet),
- * the window's players tick their clock (`needsClock`), so a window in the
- * tray is kept while either asks for that. The songs themselves main names
- * without a window (`nowPlayingFeed.ts`).
- */
-const clocksAsked = { memory: false, smartEq: false };
-const holdForSongs = (change: Partial<typeof clocksAsked>) => {
-  Object.assign(clocksAsked, change);
-  windowUnload.hold('songs', clocksAsked.memory || clocksAsked.smartEq);
-};
-
-/**
- * Which sound each song is played with, remembered and put back by the
- * core (`songMemory.ts`), its switch kept here beside it.
- */
-const songMemory = createSongMemory({
-  state,
-  session,
-  memory: createSongSoundMemory(userDataDir),
-  savedChains: keptDspPresets.read,
-  isOn: createKeptFile<boolean | undefined>({
-    filePath: path.join(userDataDir, 'song-sound-switch.json'),
-    parse: parseSongMemorySwitch,
-    empty: undefined,
-    log,
-  }),
-  update: landUpdate,
-  tellWindowSound: tellWindowSoundChanged,
-  tellWindowStatus: (status) => {
-    holdForSongs({ memory: status.needsClock });
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send(SONG_MEMORY_CHANNEL.status, status);
-    }
-  },
-  createClock: core.createClock,
-});
-holdForSongs({ memory: songMemory.status().needsClock });
-registerSongMemoryIpc({ getMainWindow, memory: songMemory });
-
-/**
- * Smart EQ's measurements, run by the core (`smartEq/smartEqRunner.ts`) on
- * the settings the window keeps and hands over, hearing the sound before
- * FluidEQ touches it.
- */
-const smartEqSettings = createKeptFile({
-  filePath: path.join(userDataDir, 'smart-eq-settings.json'),
-  parse: parseSmartEqCoreSettings,
-  empty: DEFAULT_SMART_EQ_SETTINGS,
-  log,
-});
-const sendToWindow = (channel: string, payload: unknown) => {
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send(channel, payload);
-  }
-};
-const rawSourceTaps: IRawSourceTaps = {
-  startProcessCapture:
-    process.platform === 'win32'
-      ? startRawSourceCapture
-      : () => Promise.reject(new Error('eq.smart.error.noSource')),
-  listenToHost: listenToDspHostAnalysis,
-  hostSampleRate: dspHostSampleRate,
-};
-/** The edited output's Smart EQ layer, written as the window's edit was. */
-const writeSmartEqLayer = (layer: ISmartEqSettings | undefined) => {
-  profiles.applyingLayer('smart');
-  state.smartEq = sanitizeSmartEqSettings(layer);
-  return landUpdate(ChannelEnum.SET_SMART_EQ);
-};
-/**
- * Each song's Smart EQ layer, filed while a running mode refines it and lent
- * back the next time the song plays (`songEqMemory.ts`).
- */
-const songEq = createSongEqMemory({
-  entries: createSongEqEntries(userDataDir),
-  writeLayer: writeSmartEqLayer,
-  editedDevice: () => session.activeAudioDeviceId,
-  tellWindowLayer: (layer) =>
-    sendToWindow(SMART_EQ_CHANNEL.wrote, {
-      kind: 'remembered',
-      layer,
-      from: undefined,
-      moved: [],
-    }),
-  tellWindowStatus: (status) => {
-    holdForSongs({ smartEq: status.needsClock });
-    sendToWindow(SONG_EQ_CHANNEL.status, status);
-  },
-  createClock: core.createClock,
-});
-holdForSongs({ smartEq: songEq.status().needsClock });
-registerSongEqIpc({ getMainWindow, memory: songEq });
-const smartEq = createSmartEqRunner({
-  settings: smartEqSettings.read,
-  layer: () => state.smartEq,
-  isBypassed: () => Boolean(state.bypassed?.includes('smart')),
-  write: writeSmartEqLayer,
-  openSource: (kind, onFrame, onLost) =>
-    openRawSourceFrames(rawSourceTaps, { kind, onFrame, onLost }),
-  text: mainText,
-  now: () => performance.now(),
-  tellState: (runState) => sendToWindow(SMART_EQ_CHANNEL.state, runState),
-  tellRemark: (remark) => sendToWindow(SMART_EQ_CHANNEL.remark, remark),
-  // What the graph draws moves with every frame heard, ten times a second
-  // or so: a window nobody can see is not woken for it.
-  tellView: (view) => {
-    if (mainWindow?.isVisible() && !mainWindow.isMinimized()) {
-      sendToWindow(SMART_EQ_CHANNEL.view, view);
-    }
-  },
-  tellWrote: (wrote) => sendToWindow(SMART_EQ_CHANNEL.wrote, wrote),
-  // As the update path will keep it, so the song memory knows it as ours.
-  onRefined: (layer) => songEq.ownWrite(sanitizeSmartEqSettings(layer)),
-});
-/**
- * Smart EQ's two jobs, after every update and every change of its settings:
- * whether the running mode runs, and what the song memory follows — the
- * edited output, its layer, and whether a running mode refines it.
- */
-const followSmartEq = () => {
-  smartEq.follow();
-  const { continuous, mode } = smartEqSettings.read();
-  songEq.follow({
-    deviceId: session.activeAudioDeviceId,
-    layer: state.smartEq,
-    isAutoEqRunning:
-      continuous &&
-      isContinuousMode(mode) &&
-      !state.bypassed?.includes('smart'),
-  });
-};
-smartEqSettings.onChange(followSmartEq);
-registerSmartEqIpc({
-  getMainWindow,
-  runner: smartEq,
-  settings: smartEqSettings,
-});
-
-/**
- * What is played, for the core's jobs that follow songs: named by the
- * window's players while there is a window, and by main from the Library's
- * host and the media watcher while there is none (`nowPlayingFeed.ts`).
- */
-const nowPlayingFeed = createNowPlayingFeed(
-  ({ identity, isPlaying, isLibrary }) => {
-    songMemory.nowPlaying(identity, isPlaying);
-    songEq.nowPlaying(identity, isPlaying);
-    smartEq.nowPlaying({
-      songKey: identity?.key,
-      isPlaying,
-      source: isLibrary ? 'host' : 'process',
-    });
-  },
-);
-registerNowPlayingIpc({
-  getMainWindow,
-  onNowPlaying: nowPlayingFeed.pageSaid,
-});
 
 /** Auto normalize on Equalizer APO, heard and decided by the core. */
 const { apoHeadroom } = core;
@@ -1103,9 +889,6 @@ function followTheSound(): void {
     apoHeadroom.edited();
   }
   lastChain = { parts, texts };
-  songMemory.soundMayHaveChanged();
-  gameSound.soundMayHaveChanged();
-  followSmartEq();
 }
 
 /**
@@ -1136,7 +919,6 @@ const songProgramme = createSongProgramme({
 
 const singlePlayerSwitch = registerSystemMediaIpc({
   onMedia: (snapshot) => {
-    nowPlayingFeed.systemSaid(snapshot);
     remoteAudio.windowless.systemSaid(snapshot);
     return songProgramme.onMedia(snapshot);
   },
@@ -1183,10 +965,10 @@ const remoteAudio = registerRemoteAudioIpc({
   getMainWindow,
   userDataDir,
   holdWindow: (isHeld) => windowUnload.hold('share-audio', isHeld),
+  holdWindowForCorrection: (isHeld) => windowUnload.hold('correction', isHeld),
   // What a linked computer's press and the one-player rule reach while the
   // window is let go in the tray: the players main runs or hears.
   players: {
-    library: (command) => libraryPlayer.command(command),
     system: (command, positionMs) => {
       sendSystemMediaCommand(command, positionMs).catch((error) =>
         log.warn(
@@ -1241,68 +1023,17 @@ const secondOutputs = createSecondOutputs({
 });
 const stopOutputMirrors = registerOutputMirrorIpc(getMainWindow, secondOutputs);
 
-// Game profiles: what the launchers have installed, which program Windows
-// has put in front, and the sound a game puts on, decided by the core
-// (`gameSound.ts`). The watcher runs while the core has profiles to match or
-// the Games page asks — see `ipc/games.ts`.
-const gamesIpc = registerGamesIpc({
+// Game profiles: what the launchers have installed, and which program
+// Windows has put in front. The watcher behind it runs only while the window
+// asks for it — see `ipc/games.ts`.
+registerGamesIpc({
   getMainWindow,
-  onFront: (program) => {
-    gameSound.heard(program).catch(() => undefined);
-  },
-  onGone: (pid) => {
-    gameSound.ended(pid).catch(() => undefined);
-  },
-  coreWantsWatch: () => {
-    const { enabled, profiles: kept } = keptGames.read();
-    return enabled && kept.length > 0;
-  },
-  sounding: () => gameSound.sounding(),
-});
-const gameSound = createGameSound({
-  state,
-  session,
-  games: keptGames,
-  savedChains: keptDspPresets.read,
-  openPlayingOutput: async () => {
-    let opened = false;
-    await profiles.runProfileMutation(async () => {
-      opened = await profilesIpc.openPlayingOutput();
-    });
-    return opened;
-  },
-  pick: (presetId) =>
-    presetPicks.pick(
-      { id: presetId, quick: true, deviceId: session.activeAudioDeviceId },
-      // A refusal is the update path's to log; there is nobody to answer.
-      { reply: () => undefined },
-      'gameSound',
-    ),
-  songMemory,
-  holdProcess: gamesIpc.hold,
-  showCard: gamesIpc.showCard,
-  tellWindow: gamesIpc.tellSounding,
   // A game in front holds the desktop backgrounds still: they and the game
   // draw on the same graphics card, and the one being played is the one that
   // matters.
   onPlaying: (playing) => members.wallpaperIpc.setGameInFront(playing),
-  t: mainText,
-});
-/** A game watched for, by its kept profiles: the watcher is main's child. */
-const holdForGames = () => {
-  const { enabled, profiles: kept } = keptGames.read();
-  appLeave.hold('job:games', enabled && kept.length > 0);
-};
-holdForGames();
-keptGames.onChange(() => {
-  gamesIpc.refreshWatch();
-  gameSound.gamesChanged().catch(() => undefined);
-  holdForGames();
 });
 
-// The system volume, for the compact player's slider when what is playing is
-// another program's. The helper behind it runs only while the window shows
-// that slider — see `systemVolume.ts`.
 registerSystemVolumeIpc(getMainWindow);
 
 /** `FluidEQ-Scenes.exe` beside the app, and the ANGLE beside this executable. */
@@ -1311,6 +1042,7 @@ const sceneHostExecutable =
 const members = registerMemberServices({
   getMainWindow,
   userDataDir,
+  getEngine: () => session.audioEngine,
   desktopSound,
   desktopBusy: (busy) => appLeave.hold('job:desktop', busy),
   // The desktop backgrounds it draws without a hidden page per monitor.
@@ -1340,14 +1072,9 @@ const motionPreferenceIpc = registerMotionPreferenceIpc({
 // kept here — Windows holds the answer, in this person's own startup entry.
 const startWithWindowsIpc = registerStartWithWindowsIpc({ logger: log });
 
-// The View menu's graphics card row, the same way: the saved choice and the
-// one this launch was started with.
-const graphicsPreferenceIpc = registerGraphicsPreferenceIpc({
-  userDataDir,
-  atLaunch: gpuAtLaunch,
-  platform: process.platform,
-  logger: log,
-});
+// The window's Paste buttons: whether the clipboard holds text, and the text
+// on a press.
+const clipboardTextIpc = registerClipboardTextIpc(getMainWindow);
 
 // The forum: the project's GitHub Discussions. Independent of the FluidEQ
 // account — reading needs nothing and writing needs a GitHub sign-in — and
@@ -1413,6 +1140,7 @@ session.systemRackEnabled = (deviceId) => {
     )
   );
 };
+registerSourceAnalysisIpc(getMainWindow, sourceAnalysis);
 registerDspHostIpc({
   getMainWindow,
   onVoiceModelChanged: () => sourceAnalysis.refreshVoice(),
@@ -1456,6 +1184,7 @@ registerSettingsResetIpc({
       : undefined,
   resetDesktopBackgrounds: () => members.wallpaperIpc.reset(),
   resetLighting: () => lighting.setSettings(DEFAULT_LIGHTING_SETTINGS),
+  resetEngineKey,
   unpinWindow: () => {
     if (mainWindow && !mainWindow.isDestroyed()) {
       windowModes.setPinned(mainWindow, false);
@@ -1469,11 +1198,6 @@ registerSettingsResetIpc({
     save(state, userDataDir).catch((error) =>
       log.error('Settings reset: could not save the graph switch', error),
     );
-  },
-  stopSongMemory: () => songMemory.setOn(false),
-  resetSmartEq: () => smartEqSettings.keep(DEFAULT_SMART_EQ_SETTINGS),
-  resetKeepPlaying: () => {
-    libraryPlayer.command({ kind: 'continuation', isOn: true });
   },
   logger: log,
 });
@@ -1497,56 +1221,25 @@ const processList = registerProcessIpc({
   getNativeHostPid: dspHostPid,
   getNativeHostStats: dspHostStats,
   getLightingHelperPid: () => lighting.helperPid(),
+  measureSystemEngineProcesses: measureEngineProcesses,
   getDesktopScenesPid: () => members.wallpaperIpc.desktopScenesPid(),
-  getSystemEngineProcesses: readEngineProcesses,
   meter: createProcessMeter(),
+});
+registerRecoveredProfilesIpc({
+  getMainWindow,
+  recovered: profiles.recoveredProfiles,
+  forget: profiles.forgetRecoveredProfiles,
 });
 registerPerformanceLog({
   getMainWindow,
   listProcesses: processList.listQuietly,
+  listProcessesWithoutAsking: processList.listWithoutAsking,
 });
 
 const libraryIpc = registerLibraryIpc({
   userDataDir,
   getMainWindow,
 });
-
-/**
- * The Library player, in the core: the queue, the songs moving on and fading
- * into each other, the session kept across restarts, all driving the native
- * host directly (`libraryPlayer/`). The window draws it and sends presses,
- * and its own element plays what the host cannot — a video, or every song on
- * a machine without a host. Before any window exists, so a launch puts the
- * last session back cued whether or not a window ever opens.
- */
-const libraryHost = libraryHostPort();
-const libraryPlayer = createLibraryPlayer({
-  library: libraryIpc,
-  ...(libraryHost
-    ? { createHost: (events) => createHostEngine(libraryHost, events) }
-    : {}),
-  sources: createSourcePublication(sourceAnalysis),
-  session: createPlaybackSession(userDataDir, log),
-  window: {
-    view: (view) => {
-      // Its host and its queue are main's: the Library playing holds it.
-      appLeave.hold('job:library', view.isPlaying);
-      nowPlayingFeed.libraryViewed(view);
-      remoteAudio.windowless.libraryViewed(view);
-      sendToWindow(LIBRARY_PLAYER_CHANNEL.view, view);
-    },
-    // The bar's clock, four times a second while a song plays: a window
-    // nobody can see is not woken for it, and asks again when it is back.
-    clock: (clock) => {
-      remoteAudio.windowless.libraryClock(clock);
-      if (mainWindow?.isVisible() && !mainWindow.isMinimized()) {
-        sendToWindow(LIBRARY_PLAYER_CHANNEL.clock, clock);
-      }
-    },
-  },
-});
-libraryIpc.onTracksChanged(libraryPlayer.tracksChanged);
-registerLibraryPlayerIpc({ getMainWindow, player: libraryPlayer });
 
 registerLibraryPlaylistsIpc({
   userDataDir,
@@ -1620,27 +1313,15 @@ const nativeTrayLost = (servedEngineLine: boolean): void => {
 
 /**
  * What a quit winds down before it turns the engines off, and what leaving
- * FluidEQ to its tray winds down instead: a song edited while it played
- * filed, its own sound handed back, the Library's session kept and its host
- * let go, the listening helper with it, and every write on its way landed.
- * Never rejects; each part's failure is logged and the next goes on.
+ * FluidEQ to its tray winds down instead: the core's listening helper, and
+ * every write on its way landed. Never rejects.
  */
-const windDown = (): Promise<void> =>
-  songMemory
-    .close()
-    .catch((error) => log.error('The song memory could not close', error))
-    .then(() => songEq.close())
-    .catch((error) =>
-      log.error('The Smart EQ song memory could not close', error),
-    )
-    .then(() => libraryPlayer.close())
-    .catch((error) => log.error('The Library player could not close', error))
-    .then(() => core.close())
-    .then(() =>
-      Promise.all([flushPendingWrites(), memoryTrace.stopMemoryTrace()]),
-    )
+const windDown = (): Promise<void> => {
+  core.close();
+  return Promise.all([flushPendingWrites(), memoryTrace.stopMemoryTrace()])
     .then(() => undefined)
     .catch(() => undefined);
+};
 
 const resetActiveEngineAtSessionEnd = (): void => {
   outputWatch?.stop();
@@ -1662,8 +1343,8 @@ const comeBack = createComeBackWatch({
     plusGallery: members.plusGalleryIpc,
     sceneReviews: members.plusReviewIpc,
     plusTermsNotice: members.plusTermsNoticeIpc,
+    engineCount: members.engineCount,
     sceneAnnouncements: members.sceneAnnouncementsIpc,
-    addons: members.addons,
   }),
   getActiveAutoUpdater: updates.getActiveAutoUpdater,
   applyUpdateIfUnattended: updates.applyUpdateIfUnattended,
@@ -1689,15 +1370,11 @@ const createMainWindow = createMainWindowFactory({
       followWindowPage(next, next.webContents, getMainWindow, {
         pageLeft: () => {
           windowUnload.pageLeft();
-          nowPlayingFeed.pageLeft();
           remoteAudio.windowless.pageLeft();
         },
       });
       comeBack.watchWindow(next);
       libraryIpc.watchWindow(next);
-      // A paused Library song lets its host go while nobody can see the
-      // window (`hostWanted`).
-      watchWindowSeen(next, libraryPlayer.windowSeen);
     }
   },
   setUpAutoUpdates: updates.setUpAutoUpdates,
@@ -1760,7 +1437,10 @@ const bringBackWindow = (): Promise<void> => {
 };
 
 // At module scope rather than inside `whenReady`: the window that never opens
-// is exactly the failure worth catching (`crashRecovery.ts`).
+// is exactly the failure worth catching (`crashRecovery.ts`), and a process
+// started before the crash handler is one whose crash leaves no dump
+// (`crashDumps.ts`).
+startCrashDumps();
 installCrashLogging();
 
 // The first line of every launch, so a start with no window after it shows in
@@ -1813,6 +1493,14 @@ app.on('before-quit', (event) => {
   // once FluidEQ is gone; the next launch writes it back.
   if (!pendingWritesFlushed) {
     event.preventDefault();
+    // Both said, because this is the one place the app holds its own quit
+    // back: a quit that never got past it left a process that went on
+    // working with no line anywhere saying it had been asked to end — and in
+    // development, electronmon asks only once, so that process keeps running
+    // the old main code through every later change.
+    log.info(
+      'FluidEQ is quitting: finishing its writes and turning the engine off first.',
+    );
     // The window's geometry joins the queue first, so the write the close
     // handler asks for later finds it on disk and has nothing left to do; and
     // a memory trace still recording is written rather than lost.
@@ -1824,6 +1512,7 @@ app.on('before-quit', (event) => {
       .catch((error) => log.error('Resetting the audio engine failed', error))
       .finally(() => {
         pendingWritesFlushed = true;
+        log.info('FluidEQ is quitting: writes done, closing.');
         app.quit();
       });
     return;
@@ -1854,20 +1543,21 @@ app.on('before-quit', (event) => {
 // quit off. The forum's GitHub sign-in holds a loopback socket, which this
 // still closes on every real quit, Windows' own included.
 app.on('will-quit', () => {
-  smartEq.close();
   destroyTray();
   remoteAudio.stop();
   stopOutputMirrors();
   members.dispose();
   forumIpc.dispose();
   motionPreferenceIpc.dispose();
+  clipboardTextIpc.dispose();
   startWithWindowsIpc.dispose();
-  graphicsPreferenceIpc.dispose();
 });
 
 const isTheOnlyCopy = claimTheOnlyCopy({ userDataDir, bringBackWindow });
 // `fluideq://` links, before `ready`: macOS delivers one at launch as an event.
 registerAppLinks();
+// `fluideq://preset/…`, the same way, and kept until the window asks for it.
+registerPresetLinks(getMainWindow);
 
 /**
  * Everything that runs once Electron is ready, as a function of its own.
@@ -1879,6 +1569,9 @@ registerAppLinks();
 const onAppReady = async () => {
   // Which engine, before anything can ask for a config directory.
   session.audioEngine = await chooseLaunchEngine(userDataDir);
+  // The microphones' racks need the engine known: written before it, each
+  // was skipped as "not the FluidEQ Engine".
+  republishMicRacks();
   await sourceAnalysis.release().catch((error) => {
     log.error('Clearing the previous Library source failed', error);
   });
@@ -1913,6 +1606,9 @@ const onAppReady = async () => {
   // Before any window exists, so the player's session and the rules its web
   // contents run under are in place by the time one can be attached.
   setUpVideoBrowser();
+  // Before any window too: every page it opens, the window's own and the
+  // Media tab's, gets a text field's right-click menu as it is created.
+  installEditContextMenus({ canInspect: hasDevelopmentMenu() });
   // Needs the session to exist, which is why this is here and not beside
   // `registerPrivilegedSchemes` at the top of the file — that call only
   // declares the scheme's privileges and has to run before `whenReady`;
@@ -2037,7 +1733,6 @@ const onAppReady = async () => {
         // normalize's, may hear it on the output Windows has moved to.
         desktopSound.outputChanged();
         apoHeadroom.outputChanged();
-        songMemory.outputChanged();
         return profilesIpc.followOutputs(devices, (channel, payload) => {
           if (mainWindow && !mainWindow.isDestroyed()) {
             mainWindow.webContents.send(channel, payload);
@@ -2061,5 +1756,14 @@ const onAppReady = async () => {
 app
   .whenReady()
   .then(() => isTheOnlyCopy)
-  .then((isOnly) => (isOnly ? onAppReady() : undefined))
+  .then((isOnly) => {
+    if (!isOnly) {
+      return undefined;
+    }
+    // A start that failed too many times in a row comes back as this window
+    // alone, and nothing of the app is started (`startFailures.ts`).
+    return process.argv.includes(START_REPORT_ARGUMENT)
+      ? showStartFailureReport(userDataDir)
+      : onAppReady();
+  })
   .catch(log.error);

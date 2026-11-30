@@ -12,19 +12,22 @@ import { MAX_MEMBER_SOURCE_BYTES } from '../../common/memberSceneRules';
 import { isWholeSceneAmbient } from '../../common/sceneAmbient';
 import { MAX_SCENE_ARTWORK_BYTES } from '../../common/sceneArtwork';
 import {
+  LEGACY_FALLBACK_STYLE,
   SCENE_PACK_SCHEMA,
   type IScenePack,
   type TLocalizedName,
 } from '../../common/scenePacks';
 import {
+  boundedDraft,
   MANIFEST_FILE,
   ProjectProblem,
   readBounded,
   readManifest,
   resolveInside,
-  writeInside,
+  type TProjectDrafts,
 } from './projectFiles';
 import readProjectWorld from './projectWorld';
+import { writeStarterArt } from './starterArt';
 import { STARTER_SOURCE, starterManifest } from './starterScene';
 import { waitForSettingsWrites } from './settingsWrites';
 
@@ -66,13 +69,24 @@ const locateSource = async (
   return { name, real: await resolveInside(folder, name, 'source') };
 };
 
-const buildRawPack = async (folder: string) => {
+const NO_DRAFTS: TProjectDrafts = new Map();
+
+const buildRawPack = async (folder: string, drafts = NO_DRAFTS) => {
   const manifest = await readManifest(folder);
-  const { real: sourcePath } = await locateSource(folder, manifest);
-  const source = (
-    await readBounded(sourcePath, MAX_MEMBER_SOURCE_BYTES, 'source')
-  ).toString('utf8');
-  const world = await readProjectWorld(folder, manifest);
+  const { name: sourceName, real: sourcePath } = await locateSource(
+    folder,
+    manifest,
+  );
+  const drafted = drafts.get(sourceName);
+  const source =
+    drafted === undefined
+      ? (
+          await readBounded(sourcePath, MAX_MEMBER_SOURCE_BYTES, 'source')
+        ).toString('utf8')
+      : boundedDraft(drafted, MAX_MEMBER_SOURCE_BYTES, 'source').toString(
+          'utf8',
+        );
+  const world = await readProjectWorld(folder, manifest, drafts);
 
   let artwork: Record<string, unknown> | undefined;
   let artworkHash: string | undefined;
@@ -106,7 +120,10 @@ const buildRawPack = async (folder: string) => {
       version: manifest.version,
       contract: manifest.contract,
       names: manifest.names,
-      fallbackStyle: manifest.fallbackStyle,
+      // The app's, never the project's: what an older FluidEQ requires of a
+      // pack (`LEGACY_FALLBACK_STYLE`). Whatever a project's own file says
+      // is ignored, so neither a member nor their AI has a fallback to set.
+      fallbackStyle: LEGACY_FALLBACK_STYLE,
       swatch: manifest.swatch,
       source,
       params: manifest.params ?? [],
@@ -129,6 +146,19 @@ const buildRawPack = async (folder: string) => {
       ...(manifest.camera === undefined ? {} : { camera: manifest.camera }),
       ...(manifest.framing === undefined ? {} : { framing: manifest.framing }),
       ...(manifest.pointer === undefined ? {} : { pointer: manifest.pointer }),
+      // The colours the scene lends the window, which its AI chooses
+      // (`sceneWindowColours.ts`); read and checked by the pack's own reader.
+      ...(manifest.windowColours === undefined
+        ? {}
+        : { windowColours: manifest.windowColours }),
+      ...(manifest.windowColoursDay === undefined
+        ? {}
+        : { windowColoursDay: manifest.windowColoursDay }),
+      // And the five points (`windowColourStops`), which the reader folds
+      // the two keys above into.
+      ...(manifest.windowColourStops === undefined
+        ? {}
+        : { windowColourStops: manifest.windowColourStops }),
     },
     artworkHash,
   };
@@ -145,11 +175,25 @@ const declaredSize = (artwork: Record<string, unknown> | undefined) =>
     ? { width: artwork.width, height: artwork.height }
     : undefined;
 
-/** The folder as a pack, or every reason it is not one yet. Never throws. */
-export const readProject = async (folder: string): Promise<TProjectBuild> => {
+/**
+ * The folder as a pack, read at once, for a caller that is itself one of the
+ * folder's queued saves (`settingsWrites.ts`).
+ *
+ * `readProject` waits for every save queued for the folder, so that it
+ * never reads a manifest a save is about to change. A save that reads the
+ * project back to check its own work is one of those saves: waiting for
+ * the queue there is waiting for itself. Edit mode's Save did exactly that
+ * (`worldEdits.ts`), never answered, and held the folder's queue for good -
+ * no later save of the scene's sliders ran, and no read of the project came
+ * back. Inside the queue nothing else is writing, which is all the wait is
+ * for.
+ */
+export const readProjectInsideSave = async (
+  folder: string,
+  drafts = NO_DRAFTS,
+): Promise<TProjectBuild> => {
   try {
-    await waitForSettingsWrites(folder);
-    const { raw, artworkHash } = await buildRawPack(folder);
+    const { raw, artworkHash } = await buildRawPack(folder, drafts);
     const checked = checkMemberScene(raw);
     const controls = [
       ...checkProjectParams(raw.params),
@@ -179,6 +223,18 @@ export const readProject = async (folder: string): Promise<TProjectBuild> => {
   }
 };
 
+/**
+ * The folder as a pack, or every reason it is not one yet. Never throws.
+ * With `drafts`, the folder as it would be with that unsaved text saved.
+ */
+export const readProject = async (
+  folder: string,
+  drafts = NO_DRAFTS,
+): Promise<TProjectBuild> => {
+  await waitForSettingsWrites(folder);
+  return readProjectInsideSave(folder, drafts);
+};
+
 export interface IProjectSource {
   /** The source file's name inside the folder, for display. */
   file: string;
@@ -204,29 +260,6 @@ export const readProjectSource = async (
     return { file: name, text };
   } catch {
     return undefined;
-  }
-};
-
-export type TSourceWrite = 'written' | 'too-large' | 'failed';
-
-/**
- * Saves the code pane's text over the project's scene source: the same file
- * `readProjectSource` shows, never a path the page names. The watcher on the
- * folder then rebuilds the stage from it, as it does for any editor's save.
- */
-export const writeProjectSource = async (
-  folder: string,
-  text: string,
-): Promise<TSourceWrite> => {
-  if (Buffer.byteLength(text, 'utf8') > MAX_MEMBER_SOURCE_BYTES) {
-    return 'too-large';
-  }
-  try {
-    const { name } = await locateSource(folder, await readManifest(folder));
-    await writeInside(folder, name, 'source', text);
-    return 'written';
-  } catch {
-    return 'failed';
   }
 };
 
@@ -258,6 +291,25 @@ export const readProjectNames = async (
   }
 };
 
+/** A scene id as the gallery and the review know it (`parseSubmissionRow`). */
+const SCENE_ID = /^[a-z][a-z0-9-]{1,47}$/;
+
+/**
+ * The scene id its `pack.json` names, for where the review stands with it
+ * (`sceneReviewStanding.ts`): known on every computer the folder is on,
+ * where a publication's record is only known on the one that published.
+ */
+export const readProjectSceneId = async (
+  folder: string,
+): Promise<string | undefined> => {
+  try {
+    const { id } = await readManifest(folder);
+    return typeof id === 'string' && SCENE_ID.test(id) ? id : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 const exists = async (target: string) => {
   try {
     await fs.promises.access(target);
@@ -271,9 +323,10 @@ const exists = async (target: string) => {
  * Writes the starter project into `folder`, its scene named for the project
  * (see `projectFolders.ts`), or reports that one is there.
  *
- * Both files are created exclusively (`wx`), so even a file that appears
+ * Every file is created exclusively (`wx`), so even a file that appears
  * between the check and the write is never overwritten: somebody's work is
- * worth more than a starter.
+ * worth more than a starter. That includes the starter's picture, sheet and
+ * animation file (`starterArt.ts`).
  */
 export const writeStarterProject = async (
   folder: string,
@@ -285,6 +338,9 @@ export const writeStarterProject = async (
     return 'exists';
   }
   const manifest = starterManifest(named.name, named.id);
+  // The picture and the animation first, so the scene that names them never
+  // plays without them.
+  await writeStarterArt(folder);
   try {
     await fs.promises.writeFile(sourcePath, STARTER_SOURCE, { flag: 'wx' });
     await fs.promises.writeFile(manifestPath, manifest, { flag: 'wx' });

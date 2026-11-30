@@ -10,7 +10,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * that narrows the table under it.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type { ILibraryTrack } from '../../common/library/types';
 import { MAX_PLAYLIST_NAME_LENGTH } from '../../common/library/playlists';
 import { useTranslation } from '../utils/I18nContext';
@@ -23,6 +23,8 @@ import LibraryCoverArt from './LibraryCoverArt';
 import LibraryFolderArt from './LibraryFolderArt';
 import LibrarySearchField from './LibrarySearchField';
 import LibraryTrackMenu from './LibraryTrackMenu';
+import LibraryHeroSound from './LibraryHeroSound';
+import { type TTagSetScope, useTagEditorIfAny } from './tags/TagEditorContext';
 
 /** A playlist the reader may rename and remove — never Favourites. */
 export interface IEditablePlaylist {
@@ -33,18 +35,33 @@ export interface IEditablePlaylist {
 }
 
 interface ILibraryDetailHeaderProps {
+  /** What kind of record this is, the line over the title: "Album · Soul". */
+  kind: string;
   title: string;
+  /** Who made it, or where it is: the line under the title. */
   subtitle: string;
+  /** The same line drawn as something to press: an album's artists, each a
+   * way to that artist's page. `subtitle` stays its tooltip. */
+  who?: ReactNode;
   /** The one directory everything in the table lives in, when there is one. */
   recordFolder?: string;
+  /** The meta line: year, songs, length, format. */
   counts: string;
   /** Songs the toolbar's search lit inside a record it did not name. */
   matchedCount: number;
   isFolder: boolean;
   artId?: string;
+  /** A picture of the record's own, in place of its cover: an artist's. */
+  picture?: ReactNode;
   /** Anything to play: withheld for an empty playlist. */
   hasTracks: boolean;
   onPlay: () => void;
+  /** The record from a song drawn at random, the player's Shuffle on. */
+  onShuffle?: () => void;
+  /** Show the record's one folder in Explorer; absent when it has several. */
+  onReveal?: () => void;
+  /** The player's shuffle is on: the Shuffle button is lit and turns it off. */
+  isShuffled?: boolean;
   /** Every id in the table, in its order, asked for when needed. */
   loadTrackIds: () => Promise<readonly string[]>;
   /** The one song, when the table holds exactly one. */
@@ -55,18 +72,35 @@ interface ILibraryDetailHeaderProps {
   onBack: () => void;
   filter: string;
   onFilter: (value: string) => void;
+  /** What "Edit tags" edits from this header: the album, the folder, or the
+   * record's songs as a selection (an artist, a genre, a playlist). */
+  tagScope?: { scope: TTagSetScope; title: string; place?: string };
+  /** The album the record is, for its sound (Auto EQ). */
+  album?: { key: string; title: string; artist: string };
 }
 
+/**
+ * THE RECORD'S HERO (the "A + C" design, Ivan 2026-11-14): the cover at
+ * 136px, what kind of record it is, its name at 30px, who made it, one line
+ * of facts, and the actions — Play the one loud button, Shuffle, Add to Up
+ * Next, Show in Explorer, and the record's menu.
+ */
 const LibraryDetailHeader = ({
+  kind,
   title,
   subtitle,
+  who,
   recordFolder,
   counts,
   matchedCount,
   isFolder,
   artId,
+  picture,
   hasTracks,
   onPlay,
+  onShuffle,
+  onReveal,
+  isShuffled = false,
   loadTrackIds,
   onlyTrack,
   onQueueTracks,
@@ -75,8 +109,66 @@ const LibraryDetailHeader = ({
   onBack,
   filter,
   onFilter,
+  tagScope,
+  album,
 }: ILibraryDetailHeaderProps) => {
   const { t } = useTranslation();
+  const tagEditor = useTagEditorIfAny();
+  /** The record's songs on the tag editor page. */
+  const editRecordTags = (trackIds: readonly string[]) => {
+    if (tagEditor && tagScope && trackIds.length > 0) {
+      tagEditor.openSet(
+        tagScope.scope,
+        trackIds,
+        tagScope.title,
+        tagScope.place,
+      );
+    }
+  };
+  /** The record in the editor, with Fix's proposals filled in. */
+  const fixRecordTags = (trackIds: readonly string[]) => {
+    if (tagEditor && tagScope && trackIds.length > 0) {
+      tagEditor.openFix(
+        tagScope.scope,
+        trackIds,
+        tagScope.title,
+        tagScope.place,
+      );
+    }
+  };
+
+  // Ctrl+I on the record's page edits the whole record, unless a row (which
+  // answers Ctrl+I itself) or a text box has the keys.
+  useEffect(() => {
+    if (!tagEditor || !tagScope || !hasTracks) {
+      return undefined;
+    }
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (
+        event.defaultPrevented ||
+        !(event.ctrlKey || event.metaKey) ||
+        event.key.toLowerCase() !== 'i' ||
+        tagEditor.view !== undefined ||
+        target?.closest('input, textarea, [contenteditable="true"]')
+      ) {
+        return;
+      }
+      event.preventDefault();
+      // Ctrl+Shift+I fixes; Ctrl+I edits.
+      const open = event.shiftKey ? tagEditor.openFix : tagEditor.openSet;
+      loadTrackIds()
+        .then((ids) => {
+          if (ids.length > 0) {
+            open(tagScope.scope, ids, tagScope.title, tagScope.place);
+          }
+          return undefined;
+        })
+        .catch(() => undefined);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [tagEditor, tagScope, hasTracks, loadTrackIds]);
   /** The rename field while it is open. Empty is a legitimate half-typed
    * name, so "is it open" cannot be asked of the text. */
   const [draftName, setDraftName] = useState<string | undefined>(undefined);
@@ -138,13 +230,15 @@ const LibraryDetailHeader = ({
   };
 
   return (
-    <div className="library-detail__header">
-      {isFolder ? (
-        <LibraryFolderArt artId={artId} label={title} size="cover" />
-      ) : (
-        <LibraryCoverArt artId={artId} label={title} size="cover" />
-      )}
-      <div className="library-detail__info">
+    <div className="library-hero">
+      {picture ??
+        (isFolder ? (
+          <LibraryFolderArt artId={artId} label={title} size="cover" />
+        ) : (
+          <LibraryCoverArt artId={artId} label={title} size="cover" />
+        ))}
+      <div className="library-hero__info">
+        {kind && <div className="library-hero__kind">{kind}</div>}
         {/* The name becomes the field it is edited in, in place. A modal for
             one text box would cover the very list that says which playlist
             this is. */}
@@ -170,16 +264,16 @@ const LibraryDetailHeader = ({
             </button>
           </div>
         ) : (
-          <h2 className="library-detail__title">{title}</h2>
+          <h2 className="library-hero__title" title={title}>
+            {title}
+          </h2>
         )}
-        {subtitle && <p className="library-detail__subtitle">{subtitle}</p>}
-        {recordFolder !== undefined && (
-          <p className="library-detail__where" title={recordFolder}>
-            <MenuIcon name="folder" className="library-detail__where-icon" />
-            <span>{recordFolder}</span>
-          </p>
+        {subtitle && (
+          <div className="library-hero__who" title={subtitle}>
+            {who ?? subtitle}
+          </div>
         )}
-        <p className="library-detail__counts">
+        <div className="library-hero__meta">
           {/* How many of how many, when the search named songs inside rather
               than this record: the honest answer to "why is this compilation
               on screen at all". */}
@@ -190,28 +284,69 @@ const LibraryDetailHeader = ({
             </>
           )}
           {counts}
-        </p>
-        <div className="library-detail__actions">
-          {/* Emphasis follows recommendation: the one filled button on the
+          {/* One plain button, and nothing counted: what Fix finds is
+              worked out on the press, never in the background (Ivan,
+              2026-11-15: no "N fixes found" unasked). */}
+          {tagEditor &&
+            tagScope &&
+            tagScope.scope !== 'selection' &&
+            hasTracks && (
+              <>
+                <span className="library-hero__meta-dot" aria-hidden="true">
+                  ·
+                </span>
+                <button
+                  type="button"
+                  className="library-hero__fix"
+                  onClick={() => {
+                    loadTrackIds()
+                      .then(fixRecordTags)
+                      .catch(() => undefined);
+                  }}
+                >
+                  <MenuIcon
+                    name="checkAll"
+                    className="library-hero__fix-icon"
+                  />
+                  {t('library.tags.hero.fix')}
+                </button>
+              </>
+            )}
+        </div>
+        <div className="library-hero__actions">
+          {/* Emphasis follows recommendation: the one loud button on the
               screen. Withheld for an empty playlist — a Play that starts
-              nothing is the click-that-does-nothing this project treats as a
-              bug. */}
+              nothing is a click that does nothing. */}
           {hasTracks && (
             <button
               type="button"
-              className="button small library-detail__play"
+              className="library-hero__button is-go"
               onClick={onPlay}
             >
-              <MenuIcon name="play" className="library-detail__play-icon" />
+              <MenuIcon
+                name="playSolid"
+                className="library-hero__button-icon"
+              />
               <span>{t('library.play')}</span>
             </button>
           )}
-          {/* The quiet one beside it: play this after what is already going.
-              With nothing playing the two do the same thing. */}
+          {hasTracks && onShuffle && (
+            <button
+              type="button"
+              className={`library-hero__button${isShuffled ? ' is-on' : ''}`}
+              aria-pressed={isShuffled}
+              onClick={onShuffle}
+            >
+              <MenuIcon name="shuffle" className="library-hero__glyph" />
+              <span>{t('library.shuffle')}</span>
+            </button>
+          )}
+          {/* Play this after what is already going. With nothing playing
+              the two do the same thing. */}
           {onQueueTracks && hasTracks && (
             <button
               type="button"
-              className="button small subtle library-detail__queue"
+              className="library-hero__button"
               onClick={() => {
                 loadTrackIds()
                   .then((ids) => {
@@ -221,7 +356,21 @@ const LibraryDetailHeader = ({
                   .catch(() => undefined);
               }}
             >
-              {t('library.queueAdd')}
+              <MenuIcon name="queueAdd" className="library-hero__glyph" />
+              <span>{t('library.queueAdd')}</span>
+            </button>
+          )}
+          {/* Where the record lives, when all of it lives in one folder:
+              shown through its first song, so main is only ever handed an id
+              it knows and never a path. It was in the menu below alone. */}
+          {onReveal && (
+            <button
+              type="button"
+              className="library-hero__button"
+              onClick={onReveal}
+            >
+              <MenuIcon name="folder" className="library-hero__glyph" />
+              <span>{t('library.reveal')}</span>
             </button>
           )}
           {/* THE WHOLE RECORD, filed in one press — the menu a row opens,
@@ -231,7 +380,7 @@ const LibraryDetailHeader = ({
               <button
                 type="button"
                 ref={containerMenuRef}
-                className="button small subtle library-detail__more"
+                className="library-hero__button is-icon"
                 aria-label={t('library.trackMenu')}
                 title={t('library.trackMenu')}
                 aria-haspopup="menu"
@@ -248,17 +397,53 @@ const LibraryDetailHeader = ({
                 anchor={containerMenuRef.current}
                 isOpen={isContainerMenuOpen}
                 trackIds={menuTrackIds}
+                album={album}
                 track={onlyTrack}
                 openPlaylistId={openPlaylistId}
-                onQueueTracks={onQueueTracks}
-                // Show in Explorer is only ever offered for one song, and a
-                // record of one is the only way this fires.
-                onReveal={(trackId) => {
-                  window.electron.ipcRenderer
-                    .revealLibraryTrack(trackId)
-                    .catch(() => undefined);
-                  setIsContainerMenuOpen(false);
-                }}
+                // Add to up next and Show in Explorer are buttons beside this
+                // menu, so the menu leaves them out rather than offering each
+                // twice (Ivan, 2026-11-15: "options are duplicated"). Shown
+                // in the menu only where the header has no button for it.
+                onReveal={
+                  onReveal
+                    ? undefined
+                    : (trackId) => {
+                        window.electron.ipcRenderer
+                          .revealLibraryTrack(trackId)
+                          .catch(() => undefined);
+                        setIsContainerMenuOpen(false);
+                      }
+                }
+                // The record's folder, when all of it lives in one.
+                onRevealFolder={
+                  !onReveal &&
+                  recordFolder !== undefined &&
+                  menuTrackIds[0] !== undefined
+                    ? () => {
+                        window.electron.ipcRenderer
+                          .revealLibraryTrack(menuTrackIds[0])
+                          .catch(() => undefined);
+                        setIsContainerMenuOpen(false);
+                      }
+                    : undefined
+                }
+                onEditTags={tagEditor && tagScope ? editRecordTags : undefined}
+                editTagsLabel={
+                  tagScope?.scope === 'album'
+                    ? t('library.tags.menu.editAlbum')
+                    : undefined
+                }
+                onFixTags={tagEditor && tagScope ? fixRecordTags : undefined}
+                fixTagsLabel={
+                  tagScope?.scope === 'album'
+                    ? t('library.tags.menu.fixAlbum')
+                    : undefined
+                }
+                onChangeCover={
+                  tagEditor && tagScope && tagScope.scope !== 'selection'
+                    ? () => editRecordTags(menuTrackIds)
+                    : undefined
+                }
                 onClose={() => setIsContainerMenuOpen(false)}
               />
             </>
@@ -269,7 +454,7 @@ const LibraryDetailHeader = ({
             <>
               <button
                 type="button"
-                className="button small subtle"
+                className="library-hero__button"
                 onClick={() => {
                   setIsConfirmingDelete(false);
                   setDraftName(editablePlaylist.name);
@@ -277,20 +462,35 @@ const LibraryDetailHeader = ({
               >
                 {t('library.playlist.rename')}
               </button>
-              {!isConfirmingDelete && (
-                <button
-                  type="button"
-                  className="button small subtle"
-                  onClick={() => setIsConfirmingDelete(true)}
-                >
-                  {t('library.playlist.delete')}
-                </button>
-              )}
+              {/* Stays while its question is open: the question floats
+                  from it, and the row must not change length under it. */}
+              <button
+                type="button"
+                className="library-hero__button"
+                aria-expanded={isConfirmingDelete}
+                onClick={() => setIsConfirmingDelete(true)}
+              >
+                {t('library.playlist.delete')}
+              </button>
             </>
           )}
+          {hasTracks && album && (
+            <LibraryHeroSound album={album} loadTrackIds={loadTrackIds} />
+          )}
+          {/* The record's own filter, at the far end of the actions: it
+              narrows this record and nothing else, where the top bar's
+              search looks through the whole library. */}
+          <div className="library-hero__filter">
+            <LibrarySearchField
+              value={filter}
+              onChange={onFilter}
+              label={t('library.filterHere')}
+              history={libraryFilterHistory}
+            />
+          </div>
         </div>
-        {/* Two steps, no modal: the question opens under the buttons, where
-            the one that asked it was, over nothing it has to hide. */}
+        {/* Two steps, no modal: the question floats under the buttons, over
+            the table, and nothing moves while it asks. */}
         {editablePlaylist && draftName === undefined && isConfirmingDelete && (
           <CompactFrame
             className="library-detail__confirm"
@@ -327,18 +527,6 @@ const LibraryDetailHeader = ({
             }
           />
         )}
-      </div>
-      {/* Over the table it narrows, on the line the sleeve ends on. It
-          filters this record and nothing else; the toolbar's own box is
-          withheld while a drill-in is open, so there is one search on screen
-          and it does what the screen it is on suggests. */}
-      <div className="library-detail__search">
-        <LibrarySearchField
-          value={filter}
-          onChange={onFilter}
-          label={t('library.filterHere')}
-          history={libraryFilterHistory}
-        />
       </div>
     </div>
   );

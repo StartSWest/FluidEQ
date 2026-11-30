@@ -18,6 +18,8 @@ const files = {
   'files.type.programs': 'Programmes',
   'files.type.pictures': 'Images',
   'files.type.all': 'Tous les fichiers',
+  'files.type.lyrics': 'Paroles',
+  'files.type.subtitles': 'Sous-titres',
   'files.imported.profile':
     '{count} bandes importées depuis le profil FluidEQ.',
   'files.imported.graphicEq':

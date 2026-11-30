@@ -33,6 +33,8 @@ import {
 } from './liveTracePaint';
 import {
   lookPaintColours,
+  windowLevelRamps,
+  windowLoudnessRamps,
   windowMateColours,
   windowViewPalette,
 } from '../utils/windowInk';
@@ -57,17 +59,33 @@ import drawSceneView, {
 import { readLookInput } from './engineLooks/lookInput';
 import { type ILookTuning, type IResolvedLook } from '../../common/customLooks';
 import { type IChartPointData } from './ChartController';
+import { getGraphAnalyserSlope } from '../utils/graphScaleSettings';
 import { type IAnalysisChannels } from './analysis/useAnalysisChannels';
 import { type IEngineLookInput } from './engineLooks/engineLookInput';
+import { writeLookTexture } from './engineLooks/lookTexture';
+import type { ITexturePose } from './textureMotion';
 import { type GraphLookTransition } from './graphLookTransition';
 
 // The live graph's looks that draw themselves and leave the frame: the
 // measuring views (spectrogram, waterfall, the stereo instruments) and the
 // drawn scenes, each handed the frame and the plot.
 
+/**
+ * The views whose whole picture is a level painted as a colour. The
+ * Waterfall is not one: its slices are coloured by how far away they stand,
+ * and on one colour its alpha already fades them into the distance — given
+ * the ramp, its front went grey on white and near-white on a dark window
+ * (scanned 2026-11-24).
+ */
+const LEVEL_AS_COLOUR: ReadonlySet<TAnalysisStyle> = new Set<TAnalysisStyle>([
+  'spectrogram',
+]);
+
 interface IDrawMeasuringFrameInput {
   chosen: TAnalysisStyle;
   tuning: ILookTuning;
+  /** Where the music has moved the look's texture, where it moves. */
+  texturePose: ITexturePose | undefined;
   computedRef: RefObject<CSSStyleDeclaration | null>;
   lookRef: RefObject<IResolvedLook>;
   figureBands: () => IAnalysisBand[];
@@ -117,6 +135,7 @@ interface IDrawMeasuringFrameInput {
 export const drawMeasuringFrame = ({
   chosen,
   tuning,
+  texturePose,
   computedRef,
   lookRef,
   figureBands,
@@ -155,13 +174,34 @@ export const drawMeasuringFrame = ({
         ? readEuphoriaHue(computedRef.current)
         : 0,
   };
-  const viewPalette = windowViewPalette(
-    chosen,
-    lookRef.current.palette,
-    resolveGraphPalette(chosen, lookRef.current.palette),
-    lookRef.current.colours,
-  );
-  const viewColours = lookPaintColours(viewPalette, lookRef.current.colours);
+  // A raster of loudness with one colour to paint it in climbs a ramp made
+  // of that colour, whatever Colour by says: a single colour across the
+  // axis or flat is a rectangle with holes in it (`windowLevelRamps`). With
+  // the window's several colours and Colour by level, it climbs through
+  // them, its lightness carrying the level (`windowLoudnessRamps`); a look's
+  // own colours, or another Colour by, are painted as they were chosen.
+  const own = lookRef.current.colours;
+  const ramps = LEVEL_AS_COLOUR.has(chosen)
+    ? (windowLevelRamps(own) ??
+      (own.length === 0 &&
+      resolveGraphPalette(chosen, lookRef.current.palette) === 'level'
+        ? windowLoudnessRamps()
+        : undefined))
+    : undefined;
+  const viewPalette = ramps
+    ? 'level'
+    : windowViewPalette(
+        chosen,
+        lookRef.current.palette,
+        resolveGraphPalette(chosen, lookRef.current.palette),
+        lookRef.current.colours,
+      );
+  const viewColours =
+    ramps?.colours ?? lookPaintColours(viewPalette, lookRef.current.colours);
+  const mateColours =
+    lookRef.current.colours.length === 0
+      ? windowMateColours(viewPalette)
+      : undefined;
   /**
    * The edge is the READING on these views — the analyser's own curve,
    * the ridge of a waterfall slice — so it exists whether or not the
@@ -187,11 +227,10 @@ export const drawMeasuringFrame = ({
     deltaMs: motionDeltaMs,
     playing: playingRef.current,
     tuning,
+    ...(texturePose ? { texturePose } : {}),
+    tilt: getGraphAnalyserSlope(),
     colours: viewColours,
-    mateColours:
-      lookRef.current.colours.length === 0
-        ? windowMateColours(viewPalette)
-        : undefined,
+    mateColours: ramps ? ramps.mate : mateColours,
     palette: viewPalette,
     edge: {
       colour: edgePaint,
@@ -270,6 +309,8 @@ interface IDrawSceneViewFrameInput {
   data: readonly IChartPointData[];
   projected: [number, number][];
   tuning: ILookTuning;
+  /** Where the music has moved the look's texture, where it moves. */
+  texturePose: ITexturePose | undefined;
   lookRef: RefObject<IResolvedLook>;
   sceneViewRef: RefObject<ISceneViewState>;
   isEngineTaking: boolean;
@@ -299,6 +340,7 @@ export const drawSceneViewFrame = ({
   data,
   projected,
   tuning,
+  texturePose,
   lookRef,
   sceneViewRef,
   isEngineTaking,
@@ -329,6 +371,7 @@ export const drawSceneViewFrame = ({
     live: data,
     columns: projected,
     tuning,
+    ...(texturePose ? { texturePose } : {}),
     resolvedPalette: resolveGraphPalette(chosen, lookRef.current.palette),
     colours: lookRef.current.colours,
     glow: document.documentElement.classList.contains('is-euphoric')
@@ -344,6 +387,7 @@ export const drawSceneViewFrame = ({
     if (read) {
       const input = engineInputFor(chosen);
       readLookInput(input, read.reading);
+      writeLookTexture(input, tuning, ratio, plot, texturePose);
       moved = step(read.reading, sceneViewRef.current, input) || read.moving;
     }
     if (isHanding) {

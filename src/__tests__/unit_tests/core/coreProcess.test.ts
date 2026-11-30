@@ -6,8 +6,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 /**
  * The core's own process (`core/process/coreProcess.ts`) as its parent port
- * sees it: ready once listening; the window's port, the desktop's frames,
- * the clocks and Auto normalize's trims each answered over the same port;
+ * sees it: ready once listening; the window's port, the desktop's frames
+ * and Auto normalize's trims each answered over the same port;
  * and nothing done for a message of the wrong shape.
  */
 import { EventEmitter } from 'events';
@@ -34,14 +34,6 @@ class FakePort extends EventEmitter {
 
   close = jest.fn();
 }
-
-const BLOCK = {
-  sampleRate: 48_000,
-  channels: 2,
-  frames: 48_000,
-  sequence: 1,
-  pcm: new Float32Array(96_000).buffer,
-};
 
 const start = (canHear = true) => {
   let handlers: ISystemSoundHandlers | undefined;
@@ -110,25 +102,6 @@ it('answers a desktop frame by the id it was asked with', () => {
     id: 9,
     frame: expect.objectContaining({ points: expect.any(Array) }),
   });
-});
-
-it('steps a clock by the sound heard, and says when the sound is lost', () => {
-  const { posted, tell, heard } = start();
-  tell({ kind: 'clock-follow', id: 3, secondsPerStep: 0.5, wanted: true });
-  heard().ready();
-  heard().audio(BLOCK);
-  expect(posted).toContainEqual({ kind: 'clock-step', id: 3 });
-  heard().ended('failed');
-  expect(posted).toContainEqual({ kind: 'clock-lost', id: 3 });
-});
-
-it('keeps one clock per id, so a clock told to stop stops', () => {
-  const { posted, tell, heard } = start();
-  tell({ kind: 'clock-follow', id: 3, secondsPerStep: 0.5, wanted: true });
-  heard().ready();
-  tell({ kind: 'clock-follow', id: 3, secondsPerStep: 0.5, wanted: false });
-  heard().audio(BLOCK);
-  expect(posted).not.toContainEqual({ kind: 'clock-step', id: 3 });
 });
 
 it('says when the desktop backgrounds go back to the window', () => {

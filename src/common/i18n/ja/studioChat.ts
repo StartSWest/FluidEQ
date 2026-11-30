@@ -39,6 +39,10 @@ const studioChat = {
   'studioChat.step.theScene': 'シーン',
   'studioChat.step.look': 'シーンを見ました',
   'studioChat.step.lookNow': 'シーンを見ています…',
+  'studioChat.step.animation': 'アニメーション {file} を見ました',
+  'studioChat.step.animationNow': 'アニメーション {file} を見ています…',
+  'studioChat.step.sheet': '{file} のコマを作りました',
+  'studioChat.step.sheetNow': '{file} のコマを作っています…',
   'studioChat.step.hear': '音楽を聴きました',
   'studioChat.step.hearNow': '音楽を聴いています…',
   'studioChat.step.read': '{file} を読みました',
@@ -58,18 +62,38 @@ const studioChat = {
   'studioChat.failed.missing':
     'このコンピューターに Claude Code が見つからなくなりました。',
   'studioChat.failed.signedOut':
-    'Claude Code がサインアウトしています。サインインしてから、もう一度メッセージを送ってください。',
+    'Claude Code がサインアウトしているか、サインインの期限が切れています。続けるには、もう一度 Claude にサインインしてください。',
   'studioChat.failed.limit':
     'Claude プランの使用上限に達しました。しばらくするとリセットされるので、そのときにもう一度送ってください。',
   'studioChat.failed.crashed':
     'Claude Code が途中で止まりました。続けるには、もう一度メッセージを送ってください。',
+  'studioChat.failed.limitFiveHour':
+    'Claude プランの 5 時間のセッション上限に達しました。',
+  'studioChat.failed.limitWeek': 'Claude プランの週間上限に達しました。',
+  'studioChat.failed.limitOpus':
+    'Claude プランの Opus の週間上限に達しました。',
+  'studioChat.failed.subscription':
+    'Claude Code は現在、Claude のサブスクリプションを利用できません。多くの場合、支払いが滞っているか、組織が無効にしています。claude.ai でプランを確認してから、もう一度お試しください。',
+  'studioChat.failed.network':
+    'Claude に接続できませんでした。インターネット接続を確認してから、もう一度お試しください。',
+  'studioChat.failed.server':
+    'Claude が混み合っているか、Claude 側で問題が起きました。たいていはすぐに解消します。',
+  'studioChat.failed.tooLong':
+    'このチャットは長くなりすぎて、Claude が読めません。圧縮するか、新しいチャットを始めてください。',
+  'studioChat.failed.said': 'Claude Code の応答:「{words}」',
+  'studioChat.failed.model':
+    'Claude Code がこのモデルを拒否しました。ご利用の Claude プランまたはアカウントには含まれていません。別のモデルを選んでから、もう一度お試しください。',
+  'studioChat.modelOthers': 'その他のバージョン',
   'studioChat.placeholderFirst': 'シーンを説明してください…',
   'studioChat.placeholder':
     '変更を頼んでみましょう。例：「スネアに合わせてライトを光らせて」',
   'studioChat.attach': 'ステージを添付',
-  'studioChat.attached': 'ステージを添付済み',
+  'studioChat.attached': '画像を添付済み',
   'studioChat.attachHint':
     '今の見た目のシーンの画像をメッセージと一緒に送ります',
+  'studioChat.attachPicture': '画像を添付',
+  'studioChat.attachPictureHint':
+    'コンピューターから画像を添付します。Ctrl+V で貼り付けたり、ここにドロップしたりもできます。',
   'studioChat.send': '送信',
   'studioChat.stop': '停止',
   'studioChat.fine':
@@ -90,6 +114,10 @@ const studioChat = {
   'studioChat.effortHint':
     'Claude がどれだけ深く考えるか。ほとんどの変更には「中」で十分です。',
   'studioChat.modelHintDefault': 'Claude Code の設定どおり',
+  'studioChat.modelHintDefaultNamed': 'Claude Code の設定: {model}',
+  'studioChat.modelUnavailable': 'ご利用の Claude プランには含まれていません',
+  'studioChat.modelUnavailableChosen':
+    'ご利用の Claude プランには含まれていないため、チャットは既定を使います',
   'studioChat.modelHintFable': '最も高性能。難しいシーン向け',
   'studioChat.modelHintOpus': '深く丁寧。大きな変更向け',
   'studioChat.modelHintSonnet': '速くて有能。ほとんどの変更向け',
@@ -97,28 +125,37 @@ const studioChat = {
   'studioChat.effortWarning':
     '思考を深くすると Claude は長く考えます。返答に時間がかかり、Claude プランの上限を早く使い切ります。',
   'studioChat.step.picture': '画像 {file} を作成しました',
-  'studioChat.step.pictureNow': 'ChatGPT で画像 {file} を作成中…',
   'studioChat.step.pack': '画像をシーンに組み込みました',
   'studioChat.step.packNow': '画像をシーンに組み込み中…',
-  'studioChat.ask.connectTitle': 'ChatGPT で画像を作りますか？',
-  'studioChat.ask.connectBody':
-    'Claude は、このシーン用の画像（テクスチャや切り抜きなど）を ChatGPT に描かせたいと考えています。Codex アプリ経由で、あなたの ChatGPT プランを使います。画像を作るたびに確認されます。',
-  'studioChat.ask.needsCodex':
-    'OpenAI の Codex アプリが必要です。ChatGPT アカウントでサインインしてください。インストールしたら、ここに戻ってきてください。',
-  'studioChat.ask.codexSignedOut':
-    'Codex はインストールされていますが、ChatGPT でサインインしていません。',
-  'studioChat.ask.connect': 'ChatGPT を接続',
-  'studioChat.ask.getCodex': 'Codex を入手',
-  'studioChat.ask.signIn': 'ChatGPT でサインイン',
-  'studioChat.ask.notNow': '今はしない',
-  'studioChat.ask.pictureTitle': 'この画像を ChatGPT で作りますか？',
-  'studioChat.ask.pictureSize': '{width} × {height}',
-  'studioChat.ask.transparent': '透明な背景に切り抜き',
-  'studioChat.ask.makeIt': '作成する',
-  'studioChat.ask.allowChat': 'このチャットでは許可',
-  'studioChat.ask.cost': 'ChatGPT プランを使います。1 分ほどかかります。',
-  'studioChat.chatgptOn': 'ChatGPT の画像はオンです。',
-  'studioChat.chatgptTurnOff': 'オフにする',
+  'studioChat.step.pictureNow': '画像 {file} を作成中…',
+  'studioChat.step.make': 'Higgsfield で作成しました',
+  'studioChat.step.makeNow': 'Higgsfield で作成中…',
+  'studioChat.step.makeAsked': 'Higgsfield に依頼しました',
+  'studioChat.made.working': 'Higgsfield が画像を作成中…',
+  'studioChat.made.fetching': '画像を取り込み中…',
+  'studioChat.made.refused': 'Higgsfield はこの画像を作成できませんでした。',
+  'studioChat.made.unreadable':
+    'Higgsfield は画像を作成しましたが、チャットに取り込めませんでした。',
+  'studioChat.made.unfinished':
+    '返答が終わった時点で、Higgsfield はこの画像を作り終えていませんでした。',
+  'studioChat.ask.toolTitle': 'Claude に {tool} の使用を許可しますか？',
+  'studioChat.ask.toolBody':
+    'あなた自身の Claude Code のツールまたはプラグインです。許可した場合にのみ、このコンピューター上であなたのアカウントで実行されます。',
+  'studioChat.ask.allow': '許可',
+  'studioChat.ask.allowAlways': '常に許可',
+  'studioChat.ask.allowAlwaysHint':
+    '{tool}について今後は確認しません（あなたの Claude Code の設定に保存されます）',
+  'studioChat.ask.deny': '許可しない',
+  'studioChat.ask.foreign':
+    'このシーンは FluidEQ の外から来たため、AI はコマンドのたびに確認します。',
+  'studioChat.outside.title': 'このシーンは FluidEQ の外から来ました',
+  'studioChat.outside.body':
+    'このフォルダーは FluidEQ が作ったものではなく、ファイル内のテキストが AI にコマンドの実行を指示する可能性があるため、毎回確認します。自分のシーン、または作者がわかっているシーンなら信頼してください。以後は自分のシーンとして扱われます。',
+  'studioChat.outside.trust': 'このシーンを信頼する',
+  'studioChat.memberCopy.title':
+    'メンバーのシーン：AI はコマンドの前に毎回確認します',
+  'studioChat.memberCopy.body':
+    'このシーンのファイル内のテキストが AI に何かを実行させようとする可能性があるため、コマンドの前に毎回確認します。メンバーのシーンを信頼済みにすることはできません。',
   'studioChat.past.title': '過去のチャット',
   'studioChat.past.empty':
     'まだ過去のチャットはありません。新しいチャットを始めると、このチャットはここに残ります。',
@@ -134,11 +171,17 @@ const studioChat = {
   'studioChat.zoom.out': '文字を小さく',
   'studioChat.zoom.reset': '標準のサイズに戻す',
   'studioChat.copy': 'コピー',
+  'studioChat.latest': '最新へ移動',
+  'studioChat.latestWriting': 'Claude が書いています: 最新へ移動',
   'studioChat.copied': 'コピーしました',
   'studioChat.sketch.title': '画像に描き込む',
   'studioChat.sketch.lead':
-    '丸で囲んだり、矢印で指したり、横に書き込んだりできます。Claude は画像と一緒にあなたの書き込みを見ます。',
+    '丸で囲んだり、矢印で指したり、横に書き込んだり、大事な部分だけにトリミングしたりできます。Claude は画像と一緒にあなたの書き込みを見ます。拡大した画像は Space を押しながらドラッグすると動かせます。',
   'studioChat.sketch.done': 'この画像を使う',
+  'studioChat.sketch.attach': 'チャットに添付',
+  'studioChat.viewer.draw': '描き込む',
+  'studioChat.viewer.drawHint':
+    '拡大している場所でこの画像に描き込み、次のメッセージに添付します。',
   'studioChat.sketch.cancel': 'キャンセル',
   'studioChat.sketch.undo': '元に戻す',
   'studioChat.sketch.clear': 'すべて消す',
@@ -158,24 +201,17 @@ const studioChat = {
   'studioChat.sketch.arrow': '矢印',
   'studioChat.sketch.text': '文字',
   'studioChat.sketch.textHint': '入力して Enter',
+  'studioChat.sketch.crop': 'トリミング',
+  'studioChat.sketch.cropApply': 'トリミング',
+  'studioChat.sketch.cropHint': '枠の中だけを残します（Enter）',
   'studioChat.accounts.title': 'アカウント',
   'studioChat.accounts.open': 'チャットが使うアカウントを見る',
   'studioChat.accounts.claude': 'Claude',
-  'studioChat.accounts.chatgpt': 'ChatGPT',
   'studioChat.accounts.unknown': 'サインイン済み',
   'studioChat.accounts.switch': '別のアカウントを使う',
   'studioChat.accounts.claudeMissing':
     'このコンピューターに Claude Code がインストールされていません。',
   'studioChat.accounts.claudeOut': 'Claude Code にサインインしていません。',
-  'studioChat.accounts.codexMissing':
-    'Codex アプリがインストールされていないため、ChatGPT は画像を作れません。',
-  'studioChat.accounts.codexOut': 'Codex が ChatGPT でサインインしていません。',
-  'studioChat.accounts.picturesOn':
-    '画像ごとにあなたが許可すると、このチャットで画像を作ります。',
-  'studioChat.accounts.picturesOff':
-    'まだ画像は作っていません。Claude が初めて画像を作るときに確認します。',
-  'studioChat.accounts.picturesOffButton': '画像をオフにする',
-  'studioChat.accounts.codexPlan': 'ChatGPT {plan} プラン · Codex 経由',
   'studioChat.accounts.fine':
     'FluidEQ はどのアカウントかを表示するだけで、サインイン情報は見ません。',
   'studioChat.welcomeSceneTitle': '{name} のどこを変えますか？',
@@ -195,13 +231,23 @@ const studioChat = {
   'studioChat.context.detail':
     'Claude のコンテキストウィンドウ {window} トークン中 {used}。圧縮すると空きができます。',
   'studioChat.context.tokens': 'コンテキスト {used} トークン',
+  'studioChat.failed.fableLimit': 'Fable の週間上限に達しました。',
+  'studioChat.fable.back': 'Fable は {time} に再び使えます。',
+  'studioChat.fable.checking': 'Opus にまだ余裕があるか確認しています…',
+  'studioChat.fable.opusRoom':
+    'プランの Opus にはまだ余裕があります。このチャットを Opus に切り替えて、メッセージをもう一度送りますか？',
+  'studioChat.fable.switch': 'Opus に切り替える',
+  'studioChat.fable.notNow': '今はしない',
+  'studioChat.fable.opusFull': 'Opus も上限に達しています：',
+  'studioChat.limits.fable': 'Fable · 今週',
+  'studioChat.limits.opus': 'Opus · 今週',
   'studioChat.limits.fiveHour': '現在のセッション（5 時間）',
   'studioChat.limits.week': '今週',
   'studioChat.limits.used': '{percent}% 使用',
   'studioChat.limits.resets': '{time} にリセット',
   'studioChat.limits.asOf': '{time} 時点 · Claude が答えるたびに更新',
   'studioChat.limits.none':
-    'Claude がメッセージに答えると、5 時間と週ごとの上限がここに表示されます。',
+    'Claude Code からこのアカウントの 5 時間と週ごとの上限を取得できませんでした。次に開いたときにもう一度確認します。',
   'studioChat.context.tokensOf': '{window} トークン中 {used}',
   'studioChat.context.explain':
     'メッセージごとに会話全体が送られます。圧縮するとここまでが要約され、以降のメッセージが軽くなります。',
@@ -209,6 +255,31 @@ const studioChat = {
   'studioChat.queue.sendNowHint':
     'Claude の今のステップを止め、これらを1つのメッセージとして今すぐ読ませます',
   'studioChat.step.times': '×{count}',
+  'studioChat.picked.lead':
+    'シーンで選択したもの (特に指示がなければ、これだけを変更して):',
+  'studioChat.picked.label': 'シーンで選択したもの',
+  'studioChat.picked.remove': '{name} を外す',
+  'studioChat.accounts.higgsfield': 'Higgsfield',
+  'studioChat.accounts.higgsfieldReady': 'あなたの Claude Code 経由で接続済み',
+  'studioChat.accounts.higgsfieldNote':
+    'あなた自身の Higgsfield クレジットで、画像、アニメーションになる動画、3D モデルを作ります。',
+  'studioChat.accounts.higgsfieldMissing':
+    'まだ設定されていません。FluidEQ は Higgsfield のツールをあなたの Claude Code に追加し、ブラウザーでサインインを開けます。Higgsfield には有料プランが必要で、作るものはすべてそのクレジットを使います。',
+  'studioChat.accounts.higgsfieldOut':
+    'Higgsfield は Claude Code にありますが、サインインしていません。',
+  'studioChat.accounts.higgsfieldConnector':
+    'Higgsfield は claude.ai 経由で Claude Code に接続されていますが、このチャットは claude.ai の接続を使えません。ここで一度セットアップしてサインインすると、チャットで使えるようになります。',
+  'studioChat.accounts.higgsfieldUnreachable':
+    'Claude Code は今 Higgsfield に接続できませんでした。',
+  'studioChat.accounts.higgsfieldConnecting':
+    'ブラウザーの Higgsfield のページでサインインを完了してください。完了するとこのカードが更新されます。',
+  'studioChat.accounts.higgsfieldSetUp': 'Higgsfield を設定',
+  'studioChat.accounts.higgsfieldSignIn': 'Higgsfield でサインイン',
+  'studioChat.accounts.higgsfieldAbout': 'Higgsfield とは？',
+  'studioChat.accounts.checkAgain': 'もう一度確認',
+  'studioChat.accounts.higgsfieldChecking':
+    'Claude Code で Higgsfield を探しています…',
+  'studioChat.accounts.checking': '確認中…',
 } as const;
 
 export default studioChat;

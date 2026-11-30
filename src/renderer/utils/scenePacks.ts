@@ -3,7 +3,7 @@ import type { IScenePack, IScenePackCatalogueEntry } from 'common/scenePacks';
 import { lockedLookId, premiumLookId } from 'common/scenePacks';
 import type { IScenePacksListing } from 'main/ipc/scenePacks';
 import type { ISceneWave } from 'common/sceneWave';
-import type { IScenePackSummary, TSceneFailure } from 'main/scenePackStore';
+import type { IScenePackSummary } from 'main/scenePackStore';
 import { isSceneRenderingAvailable } from '../graph/sceneHealth';
 
 /**
@@ -26,7 +26,6 @@ export interface IUsableScene {
   revision?: string;
   lookId: string;
   names: IScenePackSummary['names'];
-  fallbackStyle: IScenePackSummary['fallbackStyle'];
   swatch: string[];
   spectrumRange?: IScenePack['spectrumRange'];
   /**
@@ -36,6 +35,10 @@ export interface IUsableScene {
    * range because the graph decides both before the scene has loaded.
    */
   wave?: ISceneWave;
+  /** The colours it lends the window, when its pack names them. */
+  windowColours?: IScenePack['windowColours'];
+  /** And at the five hours of its day, when its pack names them. */
+  windowColourStops?: IScenePack['windowColourStops'];
 }
 
 /**
@@ -49,11 +52,21 @@ export interface ILockedScene {
   id: string;
   lookId: string;
   names: IScenePackCatalogueEntry['names'];
-  fallbackStyle: IScenePackCatalogueEntry['fallbackStyle'];
   swatch: string[];
 }
 
-const EMPTY: IScenePacksListing = { packs: [], locked: [] };
+/**
+ * One of FluidEQ's scenes this account may play and this computer does not
+ * hold - removed from the looks, or never added. Never a row of its own: the
+ * lists read it only to know the publisher's own copy of it, which stays out
+ * with it (`withoutOfficialCopies`).
+ */
+export interface IAwayScene {
+  id: string;
+  lookId: string;
+}
+
+const EMPTY: IScenePacksListing = { packs: [], locked: [], away: [] };
 
 let listing: IScenePacksListing = EMPTY;
 /** Whether the main process has answered at least once. */
@@ -70,6 +83,7 @@ let subscribed = false;
 const listeners = new Set<() => void>();
 let usable: IUsableScene[] = [];
 let locked: ILockedScene[] = [];
+let away: IAwayScene[] = [];
 
 const bridge = () => window.electron?.ipcRenderer;
 
@@ -86,10 +100,13 @@ const recompute = () => {
           revision: pack.revision,
           lookId: premiumLookId(pack.id),
           names: pack.names,
-          fallbackStyle: pack.fallbackStyle,
           swatch: pack.swatch,
           ...(pack.spectrumRange ? { spectrumRange: pack.spectrumRange } : {}),
           ...(pack.wave ? { wave: pack.wave } : {}),
+          ...(pack.windowColours ? { windowColours: pack.windowColours } : {}),
+          ...(pack.windowColourStops
+            ? { windowColourStops: pack.windowColourStops }
+            : {}),
         }))
     : [];
   locked = canDraw
@@ -97,8 +114,13 @@ const recompute = () => {
         id: entry.id,
         lookId: lockedLookId(entry.id),
         names: entry.names,
-        fallbackStyle: entry.fallbackStyle,
         swatch: entry.swatch,
+      }))
+    : [];
+  away = canDraw
+    ? (listing.away ?? []).map((entry) => ({
+        id: entry.id,
+        lookId: premiumLookId(entry.id),
       }))
     : [];
 };
@@ -161,18 +183,6 @@ export const getScenePackSummary = (
   listing.packs.find((pack) => pack.id === packId);
 
 /**
- * The free form a FluidEQ scene is drawn as when it cannot run, whether this
- * account owns it or not: a scene no longer owned is in the locked list, not
- * among the packs, and a selection of it still lands on its own form — an
- * aurora on the area it falls back to, not on the default.
- */
-export const getScenePackFallbackStyle = (packId: string) =>
-  (
-    listing.packs.find((pack) => pack.id === packId) ??
-    listing.locked.find((entry) => entry.id === packId)
-  )?.fallbackStyle;
-
-/**
  * A pack this account may play, whether or not the graph can draw it right
  * now: the desk lights draw the member's choice in a worker of their own, so
  * a scene the graph set aside for this session is still theirs to light.
@@ -189,30 +199,21 @@ export const getLockedScenes = (): readonly ILockedScene[] => locked;
 export const useLockedScenes = (): readonly ILockedScene[] =>
   useSyncExternalStore(subscribeScenePacks, getLockedScenes, getLockedScenes);
 
+export const getAwayScenes = (): readonly IAwayScene[] => away;
+
+export const useAwayScenes = (): readonly IAwayScene[] =>
+  useSyncExternalStore(subscribeScenePacks, getAwayScenes, getAwayScenes);
+
 export const loadScenePack = async (
   packId: string,
 ): Promise<IScenePack | undefined> => bridge()?.loadScenePack?.(packId);
 
 /**
- * This scene will not run here. Stops offering it at once, then tells the main
- * process so the answer survives a restart.
- */
-export const reportSceneFailure = async (
-  packId: string,
-  reason: TSceneFailure,
-): Promise<void> => {
-  if (!blocked.has(packId)) {
-    blocked.add(packId);
-    publish();
-  }
-  await bridge()?.reportScenePackFailure?.(packId, reason);
-};
-
-/**
  * This scene will not run here RIGHT NOW — the machine is too slow for it, or
  * no context could be had. Falls back for this session only; nothing is told
  * to the main process and nothing is written down, so the next launch tries
- * again. Compare `reportSceneFailure`, which is for a pack that is broken.
+ * again. Why it did not run is the scene loop's line in the log
+ * (`sceneFailureLog.ts`).
  */
 export const blockScene = (packId: string) => {
   if (!blocked.has(packId)) {

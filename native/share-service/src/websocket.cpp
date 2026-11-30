@@ -181,9 +181,13 @@ void WebSocket::handle(ws::FrameReader::Event& event) {
     case Kind::kPing:
       if (state_ == State::kOpen) {
         tcp_->write(ws::frame(ws::kPong, event.data, mask()));
+        on_ping.emit(event.data);
       }
       return;
     case Kind::kPong:
+      if (state_ == State::kOpen) {
+        on_pong.emit(event.data);
+      }
       return;
     case Kind::kClose:
       close_frame_received_ = true;
@@ -221,6 +225,13 @@ void WebSocket::send(Bytes payload,
     return;
   }
   tcp_->write(ws::frame(ws::kBinary, payload, mask()), std::move(done));
+}
+
+void WebSocket::ping(Bytes payload) {
+  if (state_ != State::kOpen || payload.size() > 125) {
+    return;
+  }
+  tcp_->write(ws::frame(ws::kPing, payload, mask()));
 }
 
 void WebSocket::close(std::optional<int> code, const std::string& reason) {
@@ -325,6 +336,8 @@ void WebSocket::remove_all_listeners() {
   on_message.clear();
   on_error.clear();
   on_close.clear();
+  on_ping.clear();
+  on_pong.clear();
 }
 
 std::optional<std::array<std::uint8_t, 4>> WebSocket::mask() const {

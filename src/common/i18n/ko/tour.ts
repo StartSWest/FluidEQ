@@ -23,23 +23,23 @@ const tour = {
   'tour.player.title': '하나의 열에 전체 앱',
   'tour.player.subtitle': '모든 창 색상에서 동일한 플레이어 1명',
   'tour.player.lead':
-    '제목 표시줄에 있는 스위치 중 하나는 FluidEQ를 하나의 열로 접습니다. 상단의 시각화 도우미에는 노래, 컨트롤, 사운드 및 다음에 재생할 내용이 표시됩니다. 모든 창 색상의 동일한 플레이어이며 {backdrop}에서 선택한 장면이 모든 창 뒤에서 재생됩니다.',
+    '제목 표시줄에 있는 스위치 중 하나는 FluidEQ를 하나의 열로 접습니다. 상단의 장면에는 노래, 컨트롤, 사운드 및 다음에 재생할 내용이 표시됩니다. 모든 창 색상의 동일한 플레이어이며 {backdrop}에서 선택한 장면이 모든 창 뒤에서 재생됩니다.',
   'tour.player.point1':
-    '{sound}는 저음, 중음, 고음 노브 또는 EQ 자체 밴드를 보유하고 있으며 그 옆에는 프리셋 Smart EQ 및 EQ 모드가 있습니다.',
+    '{sound}는 저음, 중음, 고음 노브 또는 EQ 자체 밴드를 보유하고 있으며 그 옆에는 프리셋, Auto EQ 및 EQ 모드가 있습니다.',
   'tour.player.point2':
     '{upNext} 및 {playlists}는 기슭에서 기다립니다. 더 큰 그림을 보려면 양쪽 부분을 접어서 플레이어의 아무 곳에나 음악을 놓아 대기열에 추가하세요.',
   'tour.player.point3':
-    '하나의 너비를 유지하며 높이는 위쪽 또는 아래쪽 가장자리부터 사용자의 것입니다. 한 줄로 접어서 위에 놓거나, 그림을 더블클릭해서 화면을 꽉 채워보세요.',
+    '하나의 너비를 유지하며 높이는 위쪽 또는 아래쪽 가장자리부터 사용자의 것입니다. 한 줄로 접거나 다른 창 위에 고정해 보세요.',
   'tour.player.how':
     '도움말 옆의 제목 표시줄에서 컴팩트 플레이어 스위치를 누릅니다. 플레이어에서 동일한 스위치를 누르면 전체 앱이 다시 표시됩니다.',
   'tour.player.open': '컴팩트 플레이어를 사용해 보세요',
   'tour.player.imageAlt':
-    '{player} 스위치가 울리고 컴팩트 플레이어가 두 번 울리는 제목 표시줄 모서리: EQ 밴드가 열려 있고 노래 뒤의 표준 비주얼라이저와 톤 노브가 열려 있는 {backdrop}의 장면 위에 있습니다.',
+    '{player} 스위치가 울리고 컴팩트 플레이어가 두 번 울리는 제목 표시줄 모서리: EQ 밴드가 열려 있고 노래 뒤의 기본 스타일과 톤 노브가 열려 있는 {backdrop}의 장면 위에 있습니다.',
   'tour.player.scene': '{backdrop}의 장면 포함',
-  'tour.player.standard': '표준 비주얼라이저 사용',
+  'tour.player.standard': '기본 스타일 사용',
   'tour.look.kicker': '새로운 모습',
   'tour.look.title': '새로운 색상의 새 창',
-  'tour.look.subtitle': '하나의 테마 슬라이더와 그 뒤에 있는 시각화 도우미',
+  'tour.look.subtitle': '하나의 테마 슬라이더와 그 뒤에 있는 장면',
   'tour.look.lead':
     '유리창은 새 아이콘의 색상으로 열린 바닥에 서 있으며, 하나의 슬라이더 {brightness}는 전체 창을 거의 검은색에서 연한 바다색으로 바꿉니다. 그래프의 장면을 통해 창은 색상을 취하거나 모든 것 뒤에서 재생되도록 할 수 있습니다.',
   'tour.look.point1':
@@ -47,19 +47,19 @@ const tour = {
   'tour.look.point2':
     '{windowColours}는 {original}, {colours}, {ambient} 및 {backdrop}를 제공하며 각각 창에 수행되는 작업에 대한 줄이 있습니다.',
   'tour.look.point3':
-    '대화 상자와 메뉴는 하나의 자료를 공유하며 {rainbow}는 아이콘의 색상이나 시각화 도우미의 색상을 통해 실행됩니다.',
+    '대화 상자와 메뉴는 하나의 자료를 공유하며 밴드와 조명 컨트롤은 아이콘의 색상이나 장면의 색상을 따릅니다.',
   'tour.look.how':
     '오른쪽 상단 펄스 아이콘 뒤의 메뉴에서 {brightness}를 이동하세요. 그래프에 장면이 있는 경우 그래프 막대에서 {windowColours}를 열고 {backdrop}를 선택합니다.',
   'tour.look.open': '오픈 EQ',
   'tour.look.imageAlt':
-    'EQ 페이지에 자체 색상으로 표시된 FluidEQ, 곡선 아래에 노래를 그리는 분석기, 모서리 위에 열리는 펄스 아이콘 뒤의 메뉴, 밝기가 절반이고 컬러풀 모드가 켜져 있습니다.',
-  'tour.gpu.kicker': '새로운 비주얼라이저 엔진',
-  'tour.gpu.title': '그래픽 카드의 모든 비주얼라이저',
-  'tour.gpu.subtitle': '마흔은 화면 자체의 속도와 3D 세계를 살펴봅니다.',
+    'EQ 페이지에 자체 색상으로 표시된 FluidEQ, 곡선 아래에 노래를 그리는 분석기, 모서리 위에 열리는 펄스 아이콘 뒤의 메뉴, 밝기가 절반입니다.',
+  'tour.gpu.kicker': '새로운 장면 엔진',
+  'tour.gpu.title': '그래픽 카드의 모든 장면',
+  'tour.gpu.subtitle': '모든 디자인을 화면 속도 그대로, 그리고 3D 세계',
   'tour.gpu.lead':
-    '이제 그래프의 40가지 모양은 장면이 실행되는 엔진에서 그려집니다. 즉, 그래픽 카드에서 화면 자체의 새로 고침 빈도로 막대, 입자 및 피크가 밟았던 위치로 미끄러집니다. 이제 장면은 실제 3D 세계가 될 수 있습니다.',
+    '이제 그래프의 디자인 {looks}가지가 장면과 같은 엔진에서 그려집니다. 그래픽 카드에서 화면의 새로 고침 빈도에 맞춰 그려지므로 막대, 입자, 피크가 끊기지 않고 부드럽게 움직입니다. 이제 장면은 실제 3D 세계가 될 수도 있습니다.',
   'tour.gpu.point1':
-    '{scenes}에는 {synthwave}, {horizon}, {towers} 및 {ledwall} 등 18개의 새로운 디자인이 있습니다. 그 자체의 색깔이 없는 모습이 창문을 입고 있다.',
+    '{scenes}에 새 디자인이 추가되었습니다. {halo}, {horizon}, {towers}, {ledwall} 등이 있으며, 자체 색이 없는 디자인은 창의 색을 따릅니다.',
   'tour.gpu.point2':
     '{brightness}를 사용하면 3D 세계가 킥을 밟고, 스네어와 함께 흔들리고, 드롭에서 도약하고 밤낮으로 회전합니다. 다른 쪽에서 보려면 하나를 드래그하세요.',
   'tour.gpu.point3':
@@ -68,24 +68,24 @@ const tour = {
     '그래프에서 스타일의 이름을 클릭하고 {scenes}에서 하나를 선택합니다.',
   'tour.gpu.open': '오픈 EQ',
   'tour.gpu.imageAlt':
-    '밤의 3D 도시 장면과 그래프에 촬영된 4개의 새로운 모습({synthwave}, {horizon}, {towers} 및 {ledwall})과 첫 번째에 모양 선택기가 울립니다.',
+    '밤의 3D 도시 장면과 그래프에서 촬영한 새 디자인 네 가지({halo}, {horizon}, {towers}, {ledwall}). 첫 번째 사진에는 디자인 선택기가 표시되어 있습니다.',
   'tour.gpu.world': '3D 세계',
   'tour.sparks.kicker': '포인터 불꽃',
-  'tour.sparks.title': '마우스에 응답하는 비주얼라이저',
+  'tour.sparks.title': '마우스에 응답하는 장면',
   'tour.sparks.subtitle': '포인터에서 나오는 불꽃, 꽃잎 또는 눈',
   'tour.sparks.lead':
     '장면 위로 마우스를 이동하면 포인터 뒤의 흔적에 불꽃, 꽃잎, 눈, 불씨 등 구성 요소가 던져지고 클릭할 때마다 터집니다. {ambient}와 {backdrop}에서는 새, 꽃잎, 빛이 전체 창 위로 떠다닙니다.',
   'tour.sparks.point1':
-    '각 비주얼라이저는 겨울 장면의 눈, 캠프파이어의 불씨, 정원의 꽃잎 등 고유한 이미지를 제공합니다.',
+    '각 장면은 겨울 장면의 눈, 캠프파이어의 불씨, 정원의 꽃잎 등 고유한 이미지를 제공합니다.',
   'tour.sparks.point2':
     '스튜디오의 무대에서는 항상 장면을 보여주므로 장면 제작자가 장면의 모양을 만들 수 있습니다.',
   'tour.sparks.point3':
-    '모든 비주얼라이저에 대한 하나의 스위치: {sparks}, {rainbow} 아래의 {windowColours}.',
+    '모든 장면에 대한 하나의 스위치: {windowColours}의 {sparks}.',
   'tour.sparks.how':
-    '그래프의 장면에서 마우스를 해당 장면 위로 이동하고 클릭합니다. {sparks}는 {rainbow} 아래의 {windowColours}에 있습니다.',
+    '그래프의 장면에서 마우스를 해당 장면 위로 이동하고 클릭합니다. {sparks}는 {windowColours}에 있습니다.',
   'tour.sparks.open': '오픈 EQ',
   'tour.sparks.imageAlt':
-    '포인터 뒤에 빛나는 불꽃의 흔적이 있고 클릭할 때 폭발하는 오로라 비주얼라이저와 {sparks} 스위치가 울리는 {windowColours}.',
+    '포인터 뒤에 빛나는 불꽃의 흔적이 있고 클릭할 때 폭발하는 오로라 장면과 {sparks} 스위치가 울리는 {windowColours}.',
   'tour.sound.kicker': 'FLUIDEQ 엔진',
   'tour.sound.title': '당신이 그린 그대로 소리가 나요',
   'tour.sound.subtitle': '그려진 대로 고음, 자동 스위치, 한 단계의 레벨',
@@ -122,25 +122,22 @@ const tour = {
   'tour.graph.open': '오픈 EQ',
   'tour.graph.imageAlt':
     '재생 중인 노래에 대한 그래프의 분석기: 80dB 깊이의 라이브 스펙트럼과 그 위에 피크가 있고 EQ 곡선이 상단에 있고 모서리에는 분석 아래 보기 목록이 있습니다.',
-  'tour.games.kicker': '게임 프리셋',
+  'tour.games.kicker': '게이밍 랩',
   'tour.games.title': '모든 게임, 고유한 사운드',
   'tour.games.subtitle': '게임이 전면에 나오면 전환됨',
   'tour.games.lead':
-    '각 게임마다 한 번씩 사운드를 선택하세요. 게임이 앞으로 나오면 FluidEQ가 해당 게임으로 전환하여 게임을 닫을 때까지 유지합니다. 그러나 종종 Alt 키를 누른 다음 원래 있던 것을 되돌립니다.',
+    '게임마다 게이밍 프로필의 전용 복사본이 생기고, 게이밍 랩에서 조정합니다. 게임이 앞으로 오면 사운드가 켜지고 Alt+Tab을 몇 번 하든 유지되며, 게임을 닫으면 음악용 사운드가 돌아옵니다.',
   'tour.games.point1':
     'Steam, Epic Games, EA, GOG, Ubisoft, Battle.net 및 Xbox 게임 또는 열려 있는 모든 프로그램.',
   'tour.games.point2':
-    '게임 프리셋은 게임 모드를 켜서 FluidEQ가 추가하는 지연을 줄이고 페이지에 측정된 지연이 표시됩니다.',
+    '특정 게임용 프로필 33개와 게임 유형 9가지 중에서 고른 뒤 게임 필터, EQ, 곡선, DSP 단계를 한 페이지에서 조정하세요.',
   'tour.games.point3':
-    '데스크탑의 카드에는 전환된 내용이 표시되고, 다른 카드에는 게임이 종료되었을 때 반환된 내용이 표시됩니다.',
+    '랩과 EQ 페이지에 재생 중인 게임과 그 프리셋이 표시됩니다.',
   'tour.games.how':
-    'EQ를 열고 게임 프리셋을 선택한 다음 게임 추가를 누릅니다. 그런 다음 해당 행의 선택기에서 사운드를 선택합니다.',
-  'tour.games.open': '게임 프리셋 열기',
+    '제목 표시줄에서 게이밍 랩을 열고 게임 추가를 누르세요. 게이밍 프로필을 고른 뒤 지금 사용해 보기을 누르고 소리를 조정하세요.',
+  'tour.games.open': '게이밍 랩 열기',
   'tour.games.imageAlt':
-    '데스크탑에서의 세 순간: FluidEQ의 카드가 사운드가 로드되었다고 말하는 앞에 있는 게임, 사운드가 계속 켜져 있는 상태에서 동일한 게임이 최소화되고, 이전 사운드가 돌아왔다는 카드와 함께 게임이 닫혔습니다.',
-  'tour.games.stepFront': '전면: 사운드 로드',
-  'tour.games.stepAway': '최소화 또는 Alt 키: 소리가 계속 켜져 있습니다.',
-  'tour.games.stepClosed': '휴무 : 당신만의 소리가 돌아온다',
+    'Counter-Strike 2가 있는 게이밍 랩. 처음에는 음악이 재생되고, 다음에는 게임 고유의 사운드가 켜집니다. 위쪽에 프리셋 이름, 게임 모드 켜짐, 지금 사용해 보기 대신 언로드.',
   'tour.presets.kicker': '새로운 프리셋',
   'tour.presets.title': '음악처럼 들리는 프리셋',
   'tour.presets.subtitle': '체인 전체를 하나의 음량으로',
@@ -172,7 +169,7 @@ const tour = {
   'tour.tone.imageAlt':
     '저음, 중음, 고음 3분의 1의 이퀄라이저 곡선, 이를 움직이는 3개의 손잡이, 6개에서 31개 밴드까지의 빠른 레이아웃.',
   'tour.studio.kicker': '플루이드큐 플러스',
-  'tour.studio.title': '나만의 비주얼라이저 만들기',
+  'tour.studio.title': '나만의 장면 만들기',
   'tour.studio.subtitle': '모든 계정에 무료',
   'tour.studio.lead':
     'Studio는 아이디어를 음악과 함께 움직이는 장면으로 바꿔줍니다. 모든 계정에 무료입니다. 원하는 만큼 장면을 만들고, 내보내고, 게시할 수 있습니다.',
@@ -182,8 +179,8 @@ const tour = {
     '장면은 발을 디디고 떨어지면 도약하는 실제 3D 세계가 될 수 있습니다.',
   'tour.studio.point3':
     'AI 프롬프트를 복사하면 AI 도우미가 장면을 보고 노래가 어떻게 움직이는지 들을 수 있습니다.',
-  'tour.studio.how': 'Visualizers를 열고 레일에서 Studio를 선택합니다.',
-  'tour.studio.open': '시각화 도우미 열기',
+  'tour.studio.how': '장면을 열고 레일에서 Studio를 선택합니다.',
+  'tour.studio.open': '장면 열기',
   'tour.studio.imageAlt':
     '무대에서 알파인, 눈 덮인 산봉우리와 오로라 아래의 호수를 재생하는 스튜디오에서는 AI가 있는 장면을 만드는 3단계와 두 개의 메모가 포함되어 있습니다. 모든 계정에 무료이며 게시된 장면은 제작자에게 무료로 재생됩니다.',
   'tour.studio.earned': '게시됨: 무료로 재생됩니다',
@@ -245,28 +242,28 @@ const tour = {
   'tour.room.open': '방을 열어라',
   'tour.room.imageAlt':
     '위에서 본 방: 7개의 스피커와 중앙의 머리 주위에 서브가 서 있으며 각각 귀로 향하는 경로가 있습니다.',
-  'tour.plus.kicker': '비주얼라이저',
+  'tour.plus.kicker': '장면',
   'tour.plus.title': '영원히 너의 것인 장면들',
-  'tour.plus.subtitle': '비주얼라이저, 스튜디오, 조명 등',
+  'tour.plus.subtitle': '장면, 스튜디오, 조명 등',
   'tour.plus.lead':
     'FluidEQ의 성장을 유지하는 추가 기능의 전체 탭: 그래픽 카드에 그린 장면, 직접 만들 수 있는 스튜디오, 데스크탑 배경 및 동적 조명. 한 장면의 비용은 1크레디트이며 귀하의 것으로 유지되며, 이퀄라이저, 랙 및 플레이어는 항상 그래왔듯이 무료입니다.',
   'tour.plus.point1':
-    '작업 메뉴의 계정에서 로그인하세요. 확인된 계정은 시작할 수 있는 무료 크레딧을 받습니다.',
+    '장면 탭에서 로그인하세요. 확인된 계정은 시작할 수 있는 무료 크레딧을 받습니다.',
   'tour.plus.point2':
     '크레딧 팩은 한 번만 지불되며 지불하기 전에 일반 용어로 용어가 표시됩니다. 아무것도 갱신되지 않으며 앱에서 카드를 볼 수 없습니다.',
   'tour.plus.point3':
     '모든 장면을 먼저 볼 수 있으며, 로그인한 모든 컴퓨터에서 재생되는 장면을 볼 수 있습니다.',
   'tour.plus.how':
-    'Visualizers 탭을 엽니다. 갤러리, 스튜디오 및 동적 조명이 왼쪽 아래에 있습니다.',
-  'tour.plus.open': '시각화 도우미 열기',
+    '장면 탭을 엽니다. 갤러리, 스튜디오 및 동적 조명이 왼쪽 아래에 있습니다.',
+  'tour.plus.open': '장면 열기',
   'tour.plus.imageAlt':
-    '비주얼라이저 탭: 측면 아래에는 갤러리, 스튜디오 및 동적 조명이 있고 Chrome, Bloom, Aurora, Alpine 및 Neon City가 포함된 갤러리가 있습니다.',
+    '장면 탭: 측면 아래에는 갤러리, 스튜디오 및 동적 조명이 있고 Chrome, Bloom, Aurora, Alpine 및 Neon City가 포함된 갤러리가 있습니다.',
   'tour.scene.alpine': '알파인',
   'tour.scene.aurora': '오로라',
   'tour.scene.bloom': '블룸',
   'tour.scene.chrome': '크롬',
   'tour.scene.neonCity': '네온 시티',
-  'tour.visualizers.kicker': '비주얼라이저',
+  'tour.visualizers.kicker': '장면',
   'tour.visualizers.title': '음악과 함께 움직이는 장면',
   'tour.visualizers.subtitle': '그래픽 카드에 그려진',
   'tour.visualizers.lead':
@@ -278,17 +275,17 @@ const tour = {
   'tour.visualizers.point3':
     '보기를 자동으로 전환하고, 전체 화면으로 전환하고, 보기에서 장면의 어택과 릴리스를 설정하세요.',
   'tour.visualizers.how':
-    '그래프에서 Look의 이름을 클릭하고 Visualizers에서 하나를 선택하거나 Visualizers → Gallery에서 모두 찾아보세요.',
+    '그래프에서 Look의 이름을 클릭하고 장면에서 하나를 선택하거나 장면 → Gallery에서 모두 찾아보세요.',
   'tour.visualizers.open': '오픈 EQ',
   'tour.visualizers.imageAlt':
     '밤에 호수 위에 산이 있는 장면을 EQ 곡선 아래 그래프에서 재생하는 알파인(Alpine)과 그 아래에 4개의 장면이 더 있습니다.',
-  'tour.desktop.kicker': '데스크탑 비주얼라이저',
+  'tour.desktop.kicker': '바탕 화면 배경',
   'tour.desktop.title': '데스크탑 뒤에 있는 음악',
   'tour.desktop.subtitle': '모든 모니터의 장면',
   'tour.desktop.lead':
     '데스크탑 아이콘 뒤에 장면을 추가하세요. 여러분이 듣고 있는 음악과 함께 움직이거나 조용히 저절로 움직이며, 모든 모니터가 그 자체의 장면을 보여줄 수 있습니다.',
   'tour.desktop.point1':
-    '책상 지도에서 모니터를 선택하세요. 각 모니터에는 자체 시각화 기능이 있습니다.',
+    '책상 지도에서 모니터를 선택하세요. 각 모니터에는 자체 장면이 있습니다.',
   'tour.desktop.point2':
     'Windows가 모니터를 덮고 있는 동안, PC가 잠겨 있고 배터리가 켜져 있는 동안에는 일시 중지됩니다.',
   'tour.desktop.point3': '다음에 FluidEQ가 시작되면 자동으로 다시 나타납니다.',
@@ -299,18 +296,18 @@ const tour = {
     '데스크탑 아이콘과 작업 표시줄 뒤에 각각 Aurora, Alpine, Neon City 장면을 표시하는 3개의 모니터가 있습니다.',
   'tour.lighting.kicker': '동적 조명',
   'tour.lighting.title': '장면에 따라 책상이 밝아집니다',
-  'tour.lighting.subtitle': '베타 · RGB 장치는 비주얼라이저를 따릅니다.',
+  'tour.lighting.subtitle': '베타 · RGB 장치는 장면을 따릅니다.',
   'tour.lighting.lead':
     '키보드, 마우스, 마우스패드, 헤드셋 및 스탠드는 Windows Dynamic Lighting 및 Razer Chroma를 통해 그래프에 표시된 장면의 색상과 리듬을 구현합니다.',
   'tour.lighting.point1':
-    '각 시각화 도우미에 대한 4가지 스타일: 장면, 색상 웨이브, 스펙트럼 및 비트 리플.',
+    '각 장면에 대한 4가지 스타일: 장면, 색상 웨이브, 스펙트럼 및 비트 리플.',
   'tour.lighting.point2':
     '모든 장치를 자체적으로 조정하고 음악이 멈출 때 어떤 일이 일어날지 선택하세요.',
   'tour.lighting.point3':
     '실시간 미리보기를 통해 책상이 켜지는 대로 자신만의 책상이 그려집니다. 베타 버전입니다. 장치가 어떻게 작동하는지 알려주세요.',
   'tour.lighting.how':
-    'Visualizers → 동적 조명을 열고 스위치를 켠 다음 그래프에 장면을 배치합니다.',
-  'tour.lighting.open': '시각화 도우미 열기',
+    '장면 → 동적 조명을 열고 스위치를 켠 다음 그래프에 장면을 배치합니다.',
+  'tour.lighting.open': '장면 열기',
   'tour.lighting.imageAlt':
     '키보드, 마우스, 마우스 패드가 네온 시티의 핑크색, 보라색, 청록색으로 빛났습니다.',
   'tour.share.kicker': '모든 PC에서 양방향으로',
@@ -356,7 +353,7 @@ const tour = {
   'tour.library.point3':
     '재생 목록 및 영구 즐겨찾기 목록. 노래를 마우스 오른쪽 버튼으로 클릭하여 대기열에 추가하거나 대기열에 추가하세요.',
   'tour.library.point4':
-    'Smart EQ 노래 메모리: Smart EQ가 측정을 계속하는 동안 "이 노래에 저장"을 뒤집고 2분 후에 해당 트랙에 대한 수정 사항이 유지되고 다시 재생할 때 돌아옵니다.',
+    'Auto EQ: 라이브러리에서 노래, 선택 항목 또는 앨범 전체에 자체 프리셋을 지정하면 그 음악이 재생될 때마다 그 프리셋으로 재생됩니다.',
   'tour.library.how':
     '라이브러리 탭을 열고 "폴더 추가"를 누르거나 페이지에 폴더를 놓은 다음 스캔이 완료되도록 하세요. 앨범, 아티스트, 장르, 노래, 폴더 또는 트리를 선택한 다음 재생을 누릅니다.',
   'tour.library.open': '오픈 라이브러리',
@@ -464,13 +461,24 @@ const tour = {
   'tour.film.sound.classic':
     'Equalizer APO와 같은 방식으로 밴드를 만들려면 클래식을 선택하세요.',
   'tour.film.games.intro':
-    'FluidEQ로 게임마다 다른 사운드를 설정할 수 있습니다.',
+    '게이밍 랩은 게임마다 고유한 사운드를 주고, 모두 한곳에서 조정합니다.',
   'tour.film.games.add':
-    '게임 추가를 누르고 게임 런처로 설치한 게임 중에서 선택하세요.',
-  'tour.film.games.sound': '그런 다음 해당 게임에 적용할 사운드를 선택하세요.',
+    '게임 추가를 누르고 이 PC에 있는 게임 중에서 선택하세요.',
+  'tour.film.games.profile':
+    '게이밍 프로필에서 시작합니다. 게임 종류에 맞춘 프로필이나 해당 게임 전용 프로필입니다.',
+  'tour.film.games.try':
+    '지금 사용해 보기를 누르세요. 게임 고유의 사운드가 재생되고, 지연을 줄이도록 게임 모드가 켜집니다.',
+  'tour.film.games.tune':
+    '게임 필터, EQ와 커브까지 원하는 부분을 바로 여기서 조정하세요.',
+  'tour.film.games.presets':
+    '모든 DSP 단계에 게임용으로 조정된 프리셋이 있습니다.',
+  'tour.film.games.save':
+    '조정한 사운드를 나만의 프로필로 저장하거나, 원래 상태에서 다시 시작하세요.',
   'tour.film.games.front':
-    '게임 창이 앞으로 나오면 해당 사운드가 자동으로 적용됩니다.',
-  'tour.film.games.closed': '게임을 종료하면 원래 사운드로 돌아옵니다.',
+    '게임이 앞으로 나오면 해당 사운드가 자동으로 켜집니다.',
+  'tour.film.games.eqPage':
+    'EQ 페이지에 어떤 게임이 재생 중인지 프리셋과 함께 표시됩니다.',
+  'tour.film.games.closed': '게임을 닫으면 음악용 사운드가 돌아옵니다.',
   'tour.film.compact.intro':
     '재생 조작만 필요할 때는 FluidEQ를 작은 플레이어로 접을 수 있습니다.',
   'tour.film.compact.go':
@@ -511,7 +519,7 @@ const tour = {
   'tour.film.headphones.intro':
     'FluidEQ는 다른 사람이 측정한 데이터를 이용하여 헤드폰을 보정할 수 있습니다.',
   'tour.film.headphones.search':
-    'EQ 프리셋을 열고 OPRA 라이브러리에서 헤드폰을 검색하세요.',
+    '헤드폰 보정을 열고 OPRA 라이브러리에서 헤드폰을 검색하세요.',
   'tour.film.headphones.measure':
     '측정값을 선택하세요. 각 항목에 측정한 사람이 표시됩니다.',
   'tour.film.headphones.applied':
@@ -550,59 +558,8 @@ const tour = {
   'tour.walkthrough.title': '비디오 하나로 보는 FluidEQ의 모든 것',
   'tour.walkthrough.subtitle': '처음부터 끝까지 보기',
   'tour.walkthrough.lead':
-    '처음 끌어 보는 밴드부터 비주얼라이저까지, FluidEQ가 하는 모든 것을 안내합니다. 각 부분을 쓰는 방법은 음성으로 설명합니다.',
-  'tour.film.walkthrough.intro':
-    'FluidEQ 2.2입니다. 컴퓨터에서 재생되는 모든 소리를 위한 하나의 이퀄라이저입니다. 함께 둘러보겠습니다.',
-  'tour.film.walkthrough.graph':
-    '그래프의 아무 점이나 끌어 소리를 다듬으세요. 각 밴드의 주파수와 게인이 곡선 위에 바로 표시됩니다.',
-  'tour.film.walkthrough.sliders':
-    '슬라이더는 같은 밴드를 움직이고, 곡선이 즉시 따라옵니다. 만진 밴드는 아래에 자체 컨트롤을 엽니다.',
-  'tour.film.walkthrough.tone':
-    '빈 곳을 클릭하면 톤이 돌아옵니다. 베이스, 미드, 트레블, 그리고 양쪽에 로우 컷과 하이 컷이 있습니다.',
-  'tour.film.walkthrough.ears':
-    '밴드를 마우스 오른쪽 버튼으로 클릭하고 왼쪽 + 오른쪽을 고르면 양쪽 귀를 따로 조정할 수 있습니다. 실선은 왼쪽 귀, 점선은 오른쪽 귀입니다.',
-  'tour.film.walkthrough.eqmode':
-    'EQ 모드는 그래프 옆에 있습니다. 곡선이 얼마나 강하게 재생될지 정하며, 정밀은 고음을 그린 그대로 재생합니다.',
-  'tour.film.walkthrough.headphones':
-    'EQ 프리셋에서 측정된 수천 개의 모델 중 내 헤드폰을 찾아, 한 번에 보정을 적용하세요.',
-  'tour.film.walkthrough.mycurves':
-    '내 곡선에 저장하세요. OPRA 옆에 있는 나만의 목록이라, 필요할 때 언제든 쓸 수 있습니다.',
-  'tour.film.walkthrough.outputs':
-    '출력마다 자체 사운드를 유지합니다. 헤드폰으로 바꾸면 두고 간 그대로 돌아옵니다. 두 번째 출력은 다른 장치에서 같은 음악을 재생할 수 있습니다.',
-  'tour.film.walkthrough.songs':
-    '각 노래의 사운드 기억을 켜면, 모든 노래가 내가 정한 사운드로 돌아옵니다.',
-  'tour.film.walkthrough.games':
-    '게임 프리셋은 게임이 앞으로 나오는 순간 사운드를 바꾸고, 게임을 닫으면 되돌립니다.',
-  'tour.film.walkthrough.dsp':
-    'DSP 랙은 듣는 모든 소리를 위한 스튜디오 효과 체인입니다. 음악 장르부터 영화와 게임까지, 랙 전체의 프리셋을 고르세요.',
-  'tour.film.walkthrough.deesser':
-    '새로운 디에서는 목소리의 날카로운 치찰음만 줄이고 심벌은 그대로 둡니다.',
-  'tour.film.walkthrough.character':
-    '익사이터는 반짝임을, Bass Forge는 무게감을 더하고, 스테레오 확장은 스테레오를 넓힙니다.',
-  'tour.film.walkthrough.room':
-    '룸은 헤드폰으로도 실제 공간의 스피커들 사이에 있는 듯한 소리를 들려줍니다.',
-  'tour.film.walkthrough.maximizer':
-    '그리고 맥시마이저가 클리핑 없이 모든 소리를 크고 깨끗하게 유지합니다.',
-  'tour.film.walkthrough.library':
-    '라이브러리는 같은 사운드로 내 음악을 재생하며, 앨범과 재생목록, 다음 곡도 있습니다.',
-  'tour.film.walkthrough.compact':
-    '컴팩트 플레이어는 노래, 컨트롤, EQ를 작은 창 하나에 담습니다.',
-  'tour.film.walkthrough.oneline':
-    '한 줄로 접으면 방해가 되지 않고, 노래 뒤에서 비주얼라이저가 은은하게 재생됩니다.',
-  'tour.film.walkthrough.looks':
-    '그래프는 그 자체로 비주얼라이저가 될 수 있습니다. 룩이나 장면 하나를 고르면 창이 그 색을 입습니다.',
-  'tour.film.walkthrough.gallery':
-    '비주얼라이저의 갤러리에는 FluidEQ와 커뮤니티가 만든 장면이 있습니다. 각 장면은 1크레딧이면 영원히 내 것입니다.',
-  'tour.film.walkthrough.studio':
-    '스튜디오에서 원하는 변경을 내 말로 설명하고, 무대에서 그대로 이루어지는 것을 보세요.',
-  'tour.film.walkthrough.karaoke':
-    '노래방은 내 노래를 함께 부를 수 있게 바꿔 줍니다. 시간에 맞춘 가사와 내 음정이 화면에 나옵니다.',
-  'tour.film.walkthrough.share':
-    '오디오 공유는 집 네트워크의 컴퓨터들을 연결해, 음악이 양방향으로 오가게 합니다.',
-  'tour.film.walkthrough.help':
-    '그리고 여기 있는 모든 것은 앱에서 직접 가져온 그림과 함께 사용자 가이드에 있습니다.',
-  'tour.film.walkthrough.outro':
-    '이것이 FluidEQ입니다. 소리도, 모습도 내 것처럼 만드세요.',
+    '처음 끌어 보는 밴드부터 장면까지, FluidEQ가 하는 모든 것을 안내합니다. 각 부분을 쓰는 방법은 음성으로 설명합니다.',
+  'tour.film.walkthrough.intro': '비디오 하나로 보는 FluidEQ의 모든 것',
   'tour.film.engine.intro':
     'FluidEQ에는 자체 오디오 엔진이 있습니다. 컴퓨터에서 재생되는 모든 소리에 EQ와 DSP 랙을 적용합니다.',
   'tour.film.engine.choose':
@@ -651,7 +608,7 @@ const tour = {
     '이 컴퓨터에 설치된 Claude Code에서 귀하의 계획에 따라 실행되며 한계가 얼마나 남아 있는지 보여줍니다.',
   'tour.chat.how':
     '{plus}를 열고 레일에서 {studio}를 선택한 다음 장면을 선택하거나 시작하고 무대 옆 상자에 입력하세요.',
-  'tour.chat.open': '시각화 도우미 열기',
+  'tour.chat.open': '장면 열기',
   'tour.chat.imageAlt':
     '채팅 옆에 있는 스튜디오 무대: 스네어에서 무대 조명을 깜박이게 해 달라는 요청, 응답 단계가 똑딱거리고, 버전 2는 Bring back으로 유지되며, 버전 2가 재생될 때 무대 조명이 깜박이기 시작합니다.',
   'tour.chat.ask': '스네어에서 무대 조명이 깜박이도록 하세요.',
@@ -671,9 +628,9 @@ const tour = {
     '{exportList}는 전체 목록을 하나의 파일에 기록하여 백업하거나 다른 컴퓨터로 가져갑니다. {importList}는 그것을 다시 읽고 빠진 내용을 말합니다.',
   'tour.myCurves.how':
     'EQ 아래에서 {eqPresets}를 열고 {myCurves}를 선택한 다음 {add}를 누릅니다.',
-  'tour.myCurves.open': 'EQ 프리셋 열기',
+  'tour.myCurves.open': '헤드폰 보정 열기',
   'tour.myCurves.imageAlt':
-    '내 곡선의 EQ 프리셋 페이지: 각각 이름, 출처, 추가된 날짜 및 모양 그림이 포함된 4개의 헤드폰 곡선 목록입니다. Squiglink에서 방금 저장한 곡선이 맨 위에 도착하여 헤드폰 보정으로 재생됩니다.',
+    '내 곡선의 헤드폰 보정 페이지: 각각 이름, 출처, 추가된 날짜 및 모양 그림이 포함된 4개의 헤드폰 곡선 목록입니다. Squiglink에서 방금 저장한 곡선이 맨 위에 도착하여 헤드폰 보정으로 재생됩니다.',
   'tour.songs.kicker': '모든 노래에 어울리는 사운드',
   'tour.songs.title': '당신이 좋아하는 것을 기억하는 노래',
   'tour.songs.subtitle': '노래를 한 번 튜닝하고 매번 그렇게 들어보세요',
@@ -690,7 +647,7 @@ const tour = {
   'tour.songs.open': '오픈 EQ',
   'tour.songs.imageAlt':
     '차례로 재생되는 4곡의 대기열(각각 프리셋 및 곡선이 있는 3곡은 남아 있고 한 곡은 조정되지 않았으며 그 위에는 실행 취소 및 이 노래 잊어버리기)와 함께 기억된 노래가 표시됩니다.',
-  'tour.looks.kicker': '나만의 비주얼라이저',
+  'tour.looks.kicker': '나만의 장면',
   'tour.looks.title': '그래프에 대한 사용자 정의 모양',
   'tour.looks.subtitle': '나만의 형태, 색상, 모션',
   'tour.looks.lead':
@@ -756,10 +713,10 @@ const tour = {
   'tour.media.open': '온라인 미디어 열기',
   'tour.studio.free': '모든 계정에 무료',
   'tour.film.englishAudio': '영어 음성 · 번역 자막',
-  'tour.karaokeBackground.title': '가사 뒤에 펼쳐지는 비주얼라이저',
+  'tour.karaokeBackground.title': '가사 뒤에 펼쳐지는 장면',
   'tour.karaokeBackground.subtitle': '선택한 스타일을 노래방 무대에',
   'tour.karaokeBackground.lead':
-    '노래방 배경으로 비주얼라이저나 장면을 선택하세요.',
+    '노래방 배경으로 장면이나 기본 스타일을 선택하세요.',
   'tour.karaokeBackground.how':
     'EQ의 {looks}에서 원하는 스타일이나 장면을 선택한 다음, 노래방에서 {showGraph} 버튼을 누르세요.',
   'tour.karaokeBackground.open': '노래방 열기',
@@ -794,6 +751,19 @@ const tour = {
   'tour.languages.how': '메뉴(세 줄) 맨 아래에서 고르세요:',
   'tour.languages.imageAlt':
     'FluidEQ가 지원하는 12개 언어를 각자의 문자로 보여 주고, 한국어와 번체 중국어에 새 표시를 한 그림.',
+  'tour.v23.also': '2.3의 다른 변경 사항',
+  'tour.v23.engineKey':
+    '메뉴에서 켜기/끄기 키를 골라 다른 앱이 앞에 있어도 FluidEQ의 모든 처리를 전환하세요. 카드가 전환을 알려 줍니다.',
+  'tour.v23.profiles':
+    '게임 목록은 크기를 조절하거나 접을 수 있고, 전환 알림에는 사운드 이름이 표시됩니다. 게임, 곡선, 체인으로 프로필을 찾을 수 있으며 저장한 프로필도 곡선과 게임 필터 레벨을 보여 줍니다.',
+  'tour.v23.dsp':
+    '기본 음악 및 장르 프리셋을 더 또렷하고 힘 있는 소리와 더 일관된 청취 경험을 위해 새롭게 조정하고 83개 장르의 측정값을 갱신했습니다. 다이내믹스는 세 대역에서 작은 소리를 높이고, 더 깨끗한 맥시마이저는 저음을 유지하며, True Peak는 곡마다 하나의 게인을 씁니다.',
+  'tour.v23.help':
+    '로컬 검색은 대소문자, 악센트, 공백과 문장부호를 구분하지 않습니다. 도움말에는 2.2 둘러보기와 전체 릴리스 노트가 있고, 정보 화면에는 섹션 링크와 사용 가능한 경우 후원 QR 코드가 있습니다.',
+  'tour.v23.forum':
+    '포럼의 각 게시판은 보지 않은 활동을 세고 문제는 열린 문제만 셉니다. 미완성 주제와 답글도 저장됩니다.',
+  'tour.v23.layout':
+    '헤더의 맨 앞은 장면, 마지막은 온라인 미디어로 바뀌었습니다. 컴팩트 플레이어의 게임 이름은 짧게 표시되고, 볼륨 수치는 안정적이며, 게임 추가 버튼은 항상 보이고 스크롤바는 가장자리에 붙습니다.',
 } satisfies Partial<Dictionary>;
 
 export default tour;

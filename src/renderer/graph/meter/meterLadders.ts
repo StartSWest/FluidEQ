@@ -9,12 +9,12 @@ it under the terms of the GNU General Public License version 3 or later.
 import {
   SEGMENT_ROWS,
   STACK_ROWS,
-  ZONE_COLOURS,
   fillBetween,
   ledRows,
   zoneColour,
 } from './meterPaint';
 import type { IStrip } from './meterStrip';
+import { readEdge } from '../../utils/theme';
 
 /**
  * The styles that count the level in pieces: a panel of thin lamps, a
@@ -41,7 +41,7 @@ const lampPaint = (
     return strip.lamps;
   }
   if (row === counts.peak) {
-    return zoneColour(strip.channel.peakZone);
+    return zoneColour(strip.pen, strip.channel.peakZone);
   }
   return strip.unlit;
 };
@@ -90,7 +90,7 @@ export const drawLeds = (strip: IStrip) => {
   for (let row = 0; row < rows; row += 1) {
     context.fillStyle =
       row === rows - 1 && channel.peakZone === 'clip'
-        ? ZONE_COLOURS.clip
+        ? pen.inks.zones.clip
         : lampPaint(strip, row, counts);
     context.beginPath();
     context.arc(centre, floor - (row + 0.5) * pitch, radius, 0, Math.PI * 2);
@@ -99,7 +99,7 @@ export const drawLeds = (strip: IStrip) => {
 };
 
 /** The unlit slabs' hairline, so an empty pile reads as blocks waiting. */
-const SLAB_RIM = 'rgba(214, 233, 247, 0.2)';
+const SLAB_RIM_ALPHA = 0.2;
 
 /**
  * Slabs piled up, leaning as though the pile is about to go over — and
@@ -149,7 +149,7 @@ export const drawStack = (strip: IStrip) => {
     const height = Math.max(pen.hair, pen.px(footAt(row)) - top);
     context.fillStyle = unlit;
     context.fillRect(x, top, rect.width, height);
-    context.strokeStyle = SLAB_RIM;
+    context.strokeStyle = readEdge(SLAB_RIM_ALPHA);
     context.lineWidth = pen.hair;
     context.strokeRect(
       x + pen.hair / 2,

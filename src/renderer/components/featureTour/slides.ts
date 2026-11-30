@@ -8,7 +8,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
 import type { ComponentType } from 'react';
 import type { TranslationKey } from '../../../common/i18n';
-import { featureTourKey } from '../../../common/featureTour';
+import { featureTourKey, type TTourPart } from '../../../common/featureTour';
 import ShareAudioSlide from './ShareAudioSlide';
 import {
   CustomLooksSlide,
@@ -28,7 +28,6 @@ import {
   VisualizersSlide,
 } from './release17';
 import {
-  GamePresetsSlide,
   GraphViewsSlide,
   GuideSearchSlide,
   LookSlide,
@@ -52,11 +51,44 @@ import {
   StudioChatSlide,
 } from './release21';
 import KaraokeBackgroundSlide, { LanguagesSlide, TraySlide } from './release22';
+import GamingLabSlide from './release23';
+import {
+  AnimationsSlide,
+  CameraSlide,
+  PicturesSlide,
+  SceneControlsSlide,
+  StageSlide,
+  StudioAiSlide,
+} from './release24';
+import SignedSlide from './release25Sound';
+import SongLevelSlide from './release24Sound';
+import {
+  CodeSlide,
+  EditSlide,
+  FullscreenSlide,
+  MakersSlide,
+  WatchSlide,
+} from './release25';
 import WalkthroughSlide, { WALKTHROUGH_FILM } from './WalkthroughSlide';
+import {
+  AutoEqSlide,
+  DynamicsSlide,
+  EqSlide,
+  KaraokeSlide26,
+  LibrarySlide26,
+  MicSlide,
+  WindowSlide,
+} from './release26';
+import {
+  ColoursSlide,
+  LooksSlide,
+  PlusSlide26,
+  PublishSlide,
+} from './release26Visuals';
 
 /**
  * The workspace tabs a slide can send the user to. `community` is Plus;
- * `games` is the Game presets page behind EQ, and `presets` its EQ Presets.
+ * `games` is the Gaming Lab, and `presets` the EQ's Presets.
  */
 export type TTourTab =
   | 'eq'
@@ -67,6 +99,7 @@ export type TTourTab =
   | 'dsp'
   | 'karaoke'
   | 'video'
+  | 'mic'
   | 'community';
 
 /** What a slide can ask the app to do on the user's behalf. */
@@ -77,6 +110,8 @@ export interface ISlideActions {
   openPlayer: () => void;
   /** Close the tour and open the user guide. */
   openGuide: () => void;
+  /** Put another slide of the same What's New on stage, by its id. */
+  showSlide: (id: string) => void;
 }
 
 export interface ITourSlide {
@@ -90,6 +125,13 @@ export interface ITourSlide {
    * release's slides with its number.
    */
   release?: string;
+  /**
+   * Which What's New the slide is in. Absent is the sound's, which opens
+   * after an update; `visuals` is the Visualizers tab's own: scenes, the
+   * Gallery, the Studio, desktop backgrounds and lighting (Ivan, 2026-11-11:
+   * "nothing to do with the visualizer, never").
+   */
+  part?: TTourPart;
   Body: ComponentType<{ actions: ISlideActions }>;
 }
 
@@ -128,6 +170,19 @@ const COMPACT_PLAYER: TSlideEntry = {
 };
 
 /**
+ * 2.0 announced a game's own sound as presets switched by the game in front;
+ * 2.3's Gaming Lab gives each game its own copy, tuned on one page (Ivan,
+ * 2026-11-04), and the slide moves up to say so. Its id stays the one 2.0
+ * gave it, so a reader who has seen 2.0's is not shown two games slides.
+ */
+const GAMING_LAB: TSlideEntry = {
+  id: 'game-presets',
+  titleKey: 'tour.games.title',
+  subtitleKey: 'tour.games.subtitle',
+  Body: GamingLabSlide,
+};
+
+/**
  * 1.7, in the order it was announced: the engine first, because everything
  * plays through it.
  */
@@ -141,24 +196,28 @@ const RELEASE_17: TSlideEntry[] = [
   ROOM,
   {
     id: 'fluideq-plus',
+    part: 'visuals',
     titleKey: 'tour.plus.title',
     subtitleKey: 'tour.plus.subtitle',
     Body: PlusSlide,
   },
   {
     id: 'visualizers',
+    part: 'visuals',
     titleKey: 'tour.visualizers.title',
     subtitleKey: 'tour.visualizers.subtitle',
     Body: VisualizersSlide,
   },
   {
     id: 'desktop-visualizer',
+    part: 'visuals',
     titleKey: 'tour.desktop.title',
     subtitleKey: 'tour.desktop.subtitle',
     Body: DesktopVisualizerSlide,
   },
   {
     id: 'dynamic-lighting',
+    part: 'visuals',
     titleKey: 'tour.lighting.title',
     subtitleKey: 'tour.lighting.subtitle',
     Body: DynamicLightingSlide,
@@ -186,12 +245,14 @@ const RELEASE_20: TSlideEntry[] = [
   },
   {
     id: 'visualizer-engine',
+    part: 'visuals',
     titleKey: 'tour.gpu.title',
     subtitleKey: 'tour.gpu.subtitle',
     Body: VisualizerEngineSlide,
   },
   {
     id: 'pointer-sparks',
+    part: 'visuals',
     titleKey: 'tour.sparks.title',
     subtitleKey: 'tour.sparks.subtitle',
     Body: SparksSlide,
@@ -209,12 +270,7 @@ const RELEASE_20: TSlideEntry[] = [
     Body: EngineSoundSlide,
   },
   ROOM,
-  {
-    id: 'game-presets',
-    titleKey: 'tour.games.title',
-    subtitleKey: 'tour.games.subtitle',
-    Body: GamePresetsSlide,
-  },
+  GAMING_LAB,
   COMPACT_PLAYER,
   {
     id: 'graph-views',
@@ -230,6 +286,7 @@ const RELEASE_20: TSlideEntry[] = [
   },
   {
     id: 'studio',
+    part: 'visuals',
     titleKey: 'tour.studio.title',
     subtitleKey: 'tour.studio.subtitle',
     Body: StudioSlide,
@@ -291,9 +348,247 @@ const RELEASE_21: TSlideEntry[] = [
   },
   {
     id: 'studio-chat',
+    part: 'visuals',
     titleKey: 'tour.chat.title',
     subtitleKey: 'tour.chat.subtitle',
     Body: StudioChatSlide,
+  },
+];
+
+/**
+ * 2.2: the walkthrough of the whole app first, then Karaoke's backdrop,
+ * starting in the tray and the two new languages.
+ */
+const RELEASE_22: TSlideEntry[] = [
+  {
+    id: WALKTHROUGH_FILM,
+    titleKey: 'tour.walkthrough.title',
+    subtitleKey: 'tour.walkthrough.subtitle',
+    Body: WalkthroughSlide,
+  },
+  {
+    id: 'karaoke-background',
+    part: 'visuals',
+    titleKey: 'tour.karaokeBackground.title',
+    subtitleKey: 'tour.karaokeBackground.subtitle',
+    Body: KaraokeBackgroundSlide,
+  },
+  {
+    id: 'tray-start',
+    titleKey: 'tour.tray.title',
+    subtitleKey: 'tour.tray.subtitle',
+    Body: TraySlide,
+  },
+  {
+    id: 'languages',
+    titleKey: 'tour.languages.title',
+    subtitleKey: 'tour.languages.subtitle',
+    Body: LanguagesSlide,
+  },
+];
+
+/** 2.3: the Gaming Lab. */
+const RELEASE_23: TSlideEntry[] = [GAMING_LAB];
+
+/**
+ * 2.4: the Studio first and most of all (Ivan, 2026-11-09: "whats new very
+ * big the new studio capability and all that is posible to do with it") -
+ * its animations, the pictures in its chat, its stage, its AI and what a
+ * scene hands the member to tune - then the visualizers' camera, on the
+ * graph and the desktop, with the rest of the release listed under it.
+ */
+const RELEASE_24: TSlideEntry[] = [
+  {
+    id: 'studio-animations',
+    part: 'visuals',
+    titleKey: 'tour.animations.title',
+    subtitleKey: 'tour.animations.subtitle',
+    Body: AnimationsSlide,
+  },
+  {
+    id: 'studio-pictures',
+    part: 'visuals',
+    titleKey: 'tour.pictures.title',
+    subtitleKey: 'tour.pictures.subtitle',
+    Body: PicturesSlide,
+  },
+  {
+    id: 'studio-stage',
+    part: 'visuals',
+    titleKey: 'tour.stage.title',
+    subtitleKey: 'tour.stage.subtitle',
+    Body: StageSlide,
+  },
+  {
+    id: 'studio-ai',
+    part: 'visuals',
+    titleKey: 'tour.ai.title',
+    subtitleKey: 'tour.ai.subtitle',
+    Body: StudioAiSlide,
+  },
+  {
+    id: 'scene-controls',
+    part: 'visuals',
+    titleKey: 'tour.controls.title',
+    subtitleKey: 'tour.controls.subtitle',
+    Body: SceneControlsSlide,
+  },
+  {
+    id: 'scene-camera',
+    part: 'visuals',
+    titleKey: 'tour.camera.title',
+    subtitleKey: 'tour.camera.subtitle',
+    Body: CameraSlide,
+  },
+];
+
+/**
+ * 2.4's sound, announced from 2.5: its own tour listed it under the
+ * visualizers' camera, and from 2.5 the What's New that opens after an update
+ * is the sound's alone.
+ */
+const SONG_LEVEL: TSlideEntry = {
+  id: 'song-level',
+  titleKey: 'tour.level.title',
+  subtitleKey: 'tour.level.subtitle',
+  Body: SongLevelSlide,
+};
+
+/**
+ * 2.5's visualizers, all of them in the Visualizers' own What's New: Edit
+ * mode, full screen, the AI that watches a scene, Higgsfield and the Code tab,
+ * with the rest of the release listed under the last.
+ */
+const RELEASE_25: TSlideEntry[] = [
+  {
+    id: 'studio-edit',
+    part: 'visuals',
+    titleKey: 'tour.edit.title',
+    subtitleKey: 'tour.edit.subtitle',
+    Body: EditSlide,
+  },
+  {
+    id: 'studio-fullscreen',
+    part: 'visuals',
+    titleKey: 'tour.fullscreen.title',
+    subtitleKey: 'tour.fullscreen.subtitle',
+    Body: FullscreenSlide,
+  },
+  {
+    id: 'studio-watch',
+    part: 'visuals',
+    titleKey: 'tour.watch.title',
+    subtitleKey: 'tour.watch.subtitle',
+    Body: WatchSlide,
+  },
+  {
+    id: 'studio-makers',
+    part: 'visuals',
+    titleKey: 'tour.makers.title',
+    subtitleKey: 'tour.makers.subtitle',
+    Body: MakersSlide,
+  },
+  {
+    id: 'studio-code',
+    part: 'visuals',
+    titleKey: 'tour.code.title',
+    subtitleKey: 'tour.code.subtitle',
+    Body: CodeSlide,
+  },
+];
+
+/**
+ * 2.5's news for everybody, at the head of the sound's What's New: the road
+ * so far, how long FluidEQ has been alive, the walkthrough film, and that it
+ * is now signed by its developer and keeps updating itself, free for everyone
+ * (Ivan, 2026-11-11: no paid edition). Not visualizer news, so it is the
+ * sound's.
+ */
+const SIGNED: TSlideEntry = {
+  id: 'signed',
+  titleKey: 'tour.signed.title',
+  subtitleKey: 'tour.signed.subtitle',
+  Body: SignedSlide,
+};
+
+/**
+ * 2.6's sound (Ivan picked look A on 2026-11-25): the window, white or dark,
+ * first, then Auto EQ, the Mic tab, the EQ page, Dynamics' curves, the
+ * Library and Karaoke's score, each on a live picture of its page; and in
+ * the Scenes tab's own, Plus first, then the look picker, the publishing on
+ * press and a scene's window colours.
+ */
+const RELEASE_26: TSlideEntry[] = [
+  {
+    id: 'window-26',
+    titleKey: 'tour.v26.window.name',
+    subtitleKey: 'tour.v26.window.subtitle',
+    Body: WindowSlide,
+  },
+  {
+    id: 'auto-eq-26',
+    titleKey: 'tour.v26.autoEq.name',
+    subtitleKey: 'tour.v26.autoEq.subtitle',
+    Body: AutoEqSlide,
+  },
+  {
+    id: 'mic-26',
+    titleKey: 'tour.v26.mic.name',
+    subtitleKey: 'tour.v26.mic.subtitle',
+    Body: MicSlide,
+  },
+  {
+    id: 'eq-26',
+    titleKey: 'tour.v26.eq.name',
+    subtitleKey: 'tour.v26.eq.subtitle',
+    Body: EqSlide,
+  },
+  {
+    id: 'dynamics-26',
+    titleKey: 'tour.v26.dynamics.name',
+    subtitleKey: 'tour.v26.dynamics.subtitle',
+    Body: DynamicsSlide,
+  },
+  {
+    id: 'library-26',
+    titleKey: 'tour.v26.library.name',
+    subtitleKey: 'tour.v26.library.subtitle',
+    Body: LibrarySlide26,
+  },
+  {
+    id: 'karaoke-26',
+    titleKey: 'tour.v26.karaoke.name',
+    subtitleKey: 'tour.v26.karaoke.subtitle',
+    Body: KaraokeSlide26,
+  },
+  // The Scenes tab's own What's New, in the same look, Plus first.
+  {
+    id: 'plus-26',
+    part: 'visuals',
+    titleKey: 'tour.v26.plus.name',
+    subtitleKey: 'tour.v26.plus.subtitle',
+    Body: PlusSlide26,
+  },
+  {
+    id: 'looks-26',
+    part: 'visuals',
+    titleKey: 'tour.v26.looks.name',
+    subtitleKey: 'tour.v26.looks.subtitle',
+    Body: LooksSlide,
+  },
+  {
+    id: 'publish-26',
+    part: 'visuals',
+    titleKey: 'tour.v26.publish.name',
+    subtitleKey: 'tour.v26.publish.subtitle',
+    Body: PublishSlide,
+  },
+  {
+    id: 'colours-26',
+    part: 'visuals',
+    titleKey: 'tour.v26.colours.name',
+    subtitleKey: 'tour.v26.colours.subtitle',
+    Body: ColoursSlide,
   },
 ];
 
@@ -313,33 +608,62 @@ const announced = (release: string, entries: TSlideEntry[]): ITourSlide[] =>
  * from decides what is new to them, not the version they are going to.
  */
 const NEW_BY_RELEASE: Record<string, ITourSlide[]> = {
+  // 2.6 first, then 2.5 still new under its number for whoever skipped it
+  // (its signing page, and the Studio's slides in the Scenes part), then
+  // everything before, no longer announced.
+  '2.6': [
+    ...announced('2.6', RELEASE_26),
+    ...announced('2.5', [SIGNED]),
+    ...announced('2.5', RELEASE_25),
+    SONG_LEVEL,
+    ...RELEASE_24,
+    ...RELEASE_23,
+    // The walkthrough film opens from 2.5's first page, so it is not shown twice.
+    ...RELEASE_22.filter((entry) => entry.id !== WALKTHROUGH_FILM),
+    ...RELEASE_21.filter((entry) => !RELEASE_23.includes(entry)),
+    ...RELEASE_20.filter(
+      (entry) => !RELEASE_21.includes(entry) && !RELEASE_23.includes(entry),
+    ),
+  ],
+  // The sound's What's New opens on 2.5's signing, then 2.4's sound,
+  // never shown as a slide before; the Visualizers' opens on 2.5's own and
+  // keeps 2.4 as new under its number.
+  '2.5': [
+    ...announced('2.5', [SIGNED]),
+    ...announced('2.5', RELEASE_25),
+    ...announced('2.4', [SONG_LEVEL]),
+    ...announced('2.4', RELEASE_24),
+    // Earlier features remain discoverable without being announced again.
+    ...RELEASE_23,
+    // The walkthrough film opens from 2.5's first page, so it is not shown twice.
+    ...RELEASE_22.filter((entry) => entry.id !== WALKTHROUGH_FILM),
+    ...RELEASE_21.filter((entry) => !RELEASE_23.includes(entry)),
+    ...RELEASE_20.filter(
+      (entry) => !RELEASE_21.includes(entry) && !RELEASE_23.includes(entry),
+    ),
+  ],
+  '2.4': [
+    ...announced('2.4', RELEASE_24),
+    ...announced('2.3', RELEASE_23),
+    // Earlier features remain discoverable without being announced again.
+    ...RELEASE_22,
+    ...RELEASE_21.filter((entry) => !RELEASE_23.includes(entry)),
+    ...RELEASE_20.filter(
+      (entry) => !RELEASE_21.includes(entry) && !RELEASE_23.includes(entry),
+    ),
+  ],
+  '2.3': [
+    ...announced('2.3', RELEASE_23),
+    ...announced('2.2', RELEASE_22),
+    // Earlier features remain discoverable without being announced again;
+    // the games slide 2.0 announced is 2.3's now.
+    ...RELEASE_21.filter((entry) => !RELEASE_23.includes(entry)),
+    ...RELEASE_20.filter(
+      (entry) => !RELEASE_21.includes(entry) && !RELEASE_23.includes(entry),
+    ),
+  ],
   '2.2': [
-    ...announced('2.2', [
-      {
-        id: WALKTHROUGH_FILM,
-        titleKey: 'tour.walkthrough.title',
-        subtitleKey: 'tour.walkthrough.subtitle',
-        Body: WalkthroughSlide,
-      },
-      {
-        id: 'karaoke-background',
-        titleKey: 'tour.karaokeBackground.title',
-        subtitleKey: 'tour.karaokeBackground.subtitle',
-        Body: KaraokeBackgroundSlide,
-      },
-      {
-        id: 'tray-start',
-        titleKey: 'tour.tray.title',
-        subtitleKey: 'tour.tray.subtitle',
-        Body: TraySlide,
-      },
-      {
-        id: 'languages',
-        titleKey: 'tour.languages.title',
-        subtitleKey: 'tour.languages.subtitle',
-        Body: LanguagesSlide,
-      },
-    ]),
+    ...announced('2.2', RELEASE_22),
     ...announced('2.1', RELEASE_21),
     // Earlier features remain discoverable without being announced again.
     ...RELEASE_20.filter((entry) => !RELEASE_21.includes(entry)),
@@ -398,6 +722,7 @@ const ALWAYS: TSlideEntry[] = [
   },
   {
     id: 'custom-looks',
+    part: 'visuals',
     titleKey: 'tour.looks.title',
     subtitleKey: 'tour.looks.subtitle',
     Body: CustomLooksSlide,
@@ -427,3 +752,22 @@ export const featureTourFor = (version: string): ITourSlide[] => {
   const featuredIds = new Set(featured.map((entry) => entry.id));
   return [...featured, ...ALWAYS.filter((entry) => !featuredIds.has(entry.id))];
 };
+
+/** A part's slides, in the tour's order. */
+export const slidesOfPart = (
+  slides: ITourSlide[],
+  part: TTourPart,
+): ITourSlide[] => slides.filter((slide) => (slide.part ?? 'sound') === part);
+
+/**
+ * The slides a part announces as new in this version, `major.minor`:
+ * nothing when the release brought that part nothing.
+ */
+export const newInPart = (
+  slides: ITourSlide[],
+  part: TTourPart,
+  version: string,
+): ITourSlide[] =>
+  slidesOfPart(slides, part).filter(
+    (slide) => slide.release === featureTourKey(version),
+  );

@@ -22,12 +22,27 @@ const forum = {
   'forum.board.polls': 'Опросы',
   'forum.board.qa': 'Q&A',
   'forum.board.showAndTell': 'Покажите своё',
+  'forum.board.tips': 'Советы и приёмы',
+  'forum.board.support': 'Поддержать FluidEQ',
+  'forum.board.presets': 'Пресеты',
   'forum.boardDescription.announcements': 'Новости от создателя',
   'forum.boardDescription.general': 'Всё о FluidEQ',
   'forum.boardDescription.ideas': 'Что добавить дальше',
   'forum.boardDescription.polls': 'Голосуйте за то, что будет дальше',
   'forum.boardDescription.qa': 'Спросите и отметьте ответ, который помог',
   'forum.boardDescription.showAndTell': 'Настройка, которой вы гордитесь',
+  'forum.boardDescription.tips': 'Функции, которых не видно на экране',
+  'forum.boardDescription.support': 'Помогите FluidEQ развиваться',
+  'forum.boardDescription.presets':
+    'Пресеты, которые добавляются одним нажатием',
+  'reading.textSize.label': 'Размер текста',
+  'reading.textSize.smaller': 'Мельче',
+  'reading.textSize.larger': 'Крупнее',
+  'reading.textSize.smallerKeys': 'Мельче (Ctrl −)',
+  'reading.textSize.largerKeys': 'Крупнее (Ctrl +)',
+  'reading.textSize.reset': 'Размер текста {percent}. Вернуть 100 %',
+  'reading.textSize.resetKeys': 'Вернуть 100 % (Ctrl 0)',
+  'reading.textSize.now': 'Размер текста {percent}',
   'forum.board.issues': 'Проблемы',
   'forum.boardDescription.issues':
     'Проблемы, о которых сообщили на GitHub, и что с каждой',
@@ -79,6 +94,7 @@ const forum = {
   'forum.topic.replies': 'Ответов: {count}',
   'forum.topic.votes': 'Голосов: {count}',
   'forum.topic.answered': 'Есть ответ',
+  'forum.topic.pinned': 'Закреплено',
   'forum.topic.locked': 'Закрыта',
 
   'forum.backTo': 'Назад: {board}',
@@ -118,6 +134,11 @@ const forum = {
   'forum.composer.replyPlaceholder': 'Напишите ответ…',
   'forum.composer.replyingTo': 'Ответ @{login}',
   'forum.composer.hint': 'Поддерживается Markdown · {keys} — отправить',
+  'forum.composer.postOnGithub': 'Опубликовать на GitHub',
+  'forum.composer.copiedForGithub':
+    'Скопировано. Вставьте на GitHub — там можно добавить изображения.',
+  'forum.composer.picturesOnGithub':
+    'Изображения здесь добавить нельзя. Нажмите «Опубликовать на GitHub»: текст скопируется, и тема откроется на GitHub, где можно вставить изображение.',
   'forum.composer.imagesHint': 'Изображения и файлы добавляются на GitHub.',
   'forum.composer.postReply': 'Ответить',
   'forum.composer.posting': 'Отправка…',
@@ -146,6 +167,10 @@ const forum = {
     'Расскажите, что вы пытались сделать. Именно это, а не сама идея, решает, будет ли она реализована.',
   'forum.compose.guidance.showAndTell':
     'Приложите на GitHub свой экспорт .fluideq, чтобы другие услышали ровно то же, что и вы.',
+  'forum.compose.guidance.tips':
+    'Один приём на тему. Напишите, где он и что нажать, а при необходимости добавьте картинку на GitHub.',
+  'forum.compose.guidance.presets':
+    'Один пресет на тему. Напишите, для чего он и на чём вы его слушали; сам пресет прикреплён ниже.',
 
   'forum.error.network':
     'Не удалось связаться с форумом. Проверьте подключение и попробуйте снова.',

@@ -4,7 +4,8 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 import { setDspDeEsserReport } from './deEsserTelemetry';
-import { setDspFootstepsReport } from './footstepsTelemetry';
+import { setDspDynamicsReport } from './dynamicsTelemetry';
+import { setDspFootstepsReport, setDspGameReport } from './footstepsTelemetry';
 import { setDspRoomReport } from './roomTelemetry';
 
 /**
@@ -37,6 +38,7 @@ import { setDspRoomReport } from './roomTelemetry';
  * tell the difference. Not one of them is touched by this file.
  */
 import {
+  ANALYSIS_EQ_DETAIL_WINDOW,
   IHostAnalysis,
   IHostAnalysisEqLive,
   TAnalysisStage,
@@ -180,6 +182,14 @@ export const createNativeMeters = (
       if (stage === 'eq' && frame.eqLive) {
         analyser.acceptLive(frame.eqLive);
       }
+      // A mic's arrival tap is live as the EQ tap is, with its own long
+      // window for the bottom octaves its Low cut picture draws.
+      if (stage === 'voiceIn') {
+        analyser.acceptLive({
+          detailWindow: ANALYSIS_EQ_DETAIL_WINDOW,
+          detail: frame.voice?.detail,
+        });
+      }
 
       /**
        * Claimed on every frame, not once, because the slot is taken away.
@@ -252,6 +262,8 @@ export const createNativeMeters = (
     // drawing a De-esser that is cutting nothing.
     setDspDeEsserReport(frame.deEsser);
     setDspFootstepsReport(frame.footsteps);
+    setDspDynamicsReport(frame.dynamics);
+    setDspGameReport(frame.game);
     // The one reading the Master page never had. Its target was a number the
     // user set beside a spectrum, with nothing anywhere in the app that could
     // say what the output measured — which is how a makeup applying exactly

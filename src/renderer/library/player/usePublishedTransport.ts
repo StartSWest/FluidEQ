@@ -18,7 +18,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * with nothing loaded would win the arbitration and then have nothing to show.
  */
 import { useEffect } from 'react';
-import { buildSongIdentity } from 'common/songIdentity';
+import { libraryTrackIdentity } from 'common/songIdentity';
+import { remoteLibrarySongOf } from 'common/remoteAudio';
 import { libraryMediaUrl } from '../../../common/library/mediaUrl';
 import { ILibraryTrack } from '../../../common/library/types';
 import {
@@ -37,6 +38,8 @@ const usePublishedTransport = (options: {
   skip: (direction: 1 | -1) => void;
   isUnplayable: boolean;
   seek: (positionMs: number) => void;
+  /** Surprise me (`useSurprise`), offered on the taskbar's preview window. */
+  surprise: () => Promise<string | null>;
 }): void => {
   const {
     track,
@@ -48,6 +51,7 @@ const usePublishedTransport = (options: {
     skip,
     isUnplayable,
     seek,
+    surprise,
   } = options;
 
   /**
@@ -83,13 +87,15 @@ const usePublishedTransport = (options: {
       canToggle: !isUnplayable,
       previous: () => skip(-1),
       next: () => skip(1),
+      surprise: () => {
+        surprise().catch((error: unknown) => {
+          // eslint-disable-next-line no-console -- context-rich error before it is dropped; nothing starts
+          console.error('Surprise me from the taskbar could not start', error);
+        });
+      },
       seek,
-      identity: buildSongIdentity(
-        'library',
-        track.id,
-        track.title,
-        track.artist,
-      ),
+      identity: libraryTrackIdentity(track),
+      librarySong: remoteLibrarySongOf(track),
     });
   }, [
     track,
@@ -101,6 +107,7 @@ const usePublishedTransport = (options: {
     skip,
     isUnplayable,
     seek,
+    surprise,
   ]);
 
   useEffect(() => () => clearTransportSource('library'), []);

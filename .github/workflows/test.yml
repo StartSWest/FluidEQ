@@ -53,5 +53,14 @@ jobs:
       - name: Run unit tests
         run: pnpm test:unit --runInBand
 
+      - name: Render factory music DSP and verify Gaming Lab profiles
+        run: |
+          pnpm test:music
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ctest --test-dir native/.build --output-on-failure -C Release -R "^engine-gaming-stability$"
+
+      - name: Validate the complete native rack payload
+        run: ctest --test-dir native/.build --output-on-failure -C Release -R "^room-contract$"
+
       - name: Validate the bundled OPRA library
         run: pnpm test:opra

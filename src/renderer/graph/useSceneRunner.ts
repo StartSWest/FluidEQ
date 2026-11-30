@@ -7,7 +7,13 @@ import {
 } from 'react';
 import { MAX_GAIN, MIN_GAIN } from 'common/constants';
 import type { IScenePack } from 'common/scenePacks';
-import { scenePaceMs, type IScenePerformance } from 'common/scenePerformance';
+import {
+  SCENE_SUPERSAMPLE,
+  scenePaceMs,
+  sceneQualityPlan,
+  type ISceneQualityPlan,
+  type IScenePerformance,
+} from 'common/scenePerformance';
 import { SCENE_TIME_WRAP_S } from 'common/sceneUniformContract';
 import { getEaseFactor } from 'common/smoothing';
 import {
@@ -22,36 +28,35 @@ import { isOnBattery } from 'renderer/utils/batteryPower';
 import observeShown from 'renderer/utils/observeShown';
 import { useScenePerformance } from 'renderer/utils/scenePerformanceStore';
 import useSmoothFrames from 'renderer/utils/useSmoothFrames';
+import type { TSceneFailureReason } from 'common/sceneFailureLog';
 import { useSceneMotionSpeed } from './sceneMotionSpeed';
 import { useSceneAudio } from '../audio/SceneAudioContext';
 import { createFrameCadence, judgedIntervalMs } from './frameCadence';
 import { NO_POINTS, NO_WAVEFORM } from './liveSpectrumFrames';
-import {
-  sceneChosenScale,
-  sceneDrawnSize,
-  sceneFinishFor,
-  sceneLadderTop,
-  sceneOutputSize,
-} from './sceneDrawSizes';
 import type { ISceneFrame } from './sceneGl';
-import {
-  SCENE_SLOW_FRAMES_TO_STEP,
-  SCENE_SLOW_PACE_MS,
-  type ICostLadder,
-} from './sceneHealth';
+import { SCENE_SLOW_PACE_MS } from './sceneHealth';
+import type { ICostLadder, TKeepsUp, TLadderFrame } from './sceneLadder';
 import {
   createRestWatch,
   isSilentWaveform,
   SCENE_REST_PACE_MS,
   type IRestWatch,
 } from './sceneRest';
+import { musicFrameOf } from './sceneMusicFrame';
 import { sceneRulesFor } from './sceneRules';
 import { createDaylightFollower, pageDaylight } from './sceneDaylight';
 import { createSceneTuner } from './sceneTuner';
 import { sceneProgramKey } from './sceneLinkTurns';
 import sameSceneProgramInputs from './sceneProgramInputs';
-import type { ISceneDrawReport, ISceneRunnerOptions } from './sceneRunnerTypes';
+import { logSceneFailure } from '../utils/sceneFailureLog';
+import type {
+  ISceneDrawReport,
+  ISceneRendererHandlers,
+  ISceneRunnerOptions,
+} from './sceneRunnerTypes';
+import type { TSceneBuildResult } from './sceneWorkerMessages';
 import { createStereoFollower } from './stereoImage';
+import { noteGraphFrame } from './graphLabelInk';
 import {
   createSceneWorkerClient,
   warmSceneProgram,
@@ -64,15 +69,26 @@ import {
   fillWaveformTexels,
   parseAccent,
 } from './sceneUniforms';
+import { blurredScale, drawnScale } from './sceneBlurScale';
 
 export type { ISceneRunnerOptions, ISceneSource } from './sceneRunnerTypes';
 export type { ISceneTuning } from './sceneTuner';
 
 /**
- * The least time to leave between frames: the listener's choice — every
- * frame in euphoria, sixty on battery — unless the ladder's slow rung or a
- * rest in silence holds frames to thirty, because the machine cannot keep
- * up or nobody is listening.
+ * The least time to leave between frames, for every surface a scene is drawn
+ * on — the graph, the amp, the Studio's stage, the desktop: the listener's
+ * choice — the display held to sixty on battery — unless the ladder's slow
+ * rung or a rest in silence holds frames to thirty, because the machine
+ * cannot keep up or nobody is listening. The page's loop and the worker
+ * both keep it (`createPaceSchedule`).
+ *
+ * Nothing else lifts it. Euphoria used to ("every frame in euphoria"), and
+ * since colourful mode is always on (1216c5142, 2026-11-18) `is-euphoric`
+ * sits on the main window's root for good, so the frame rate the listener
+ * chose was ignored on the graph, the amp and the Studio's stage - a stage
+ * at "60 a second" drew 100 on a 100 Hz display - while the desktop, a
+ * window without the class, kept it (Ivan, 2026-11-28: "make sure the
+ * frametate limit works on studio asw well").
  */
 const paceMsOf = (
   performance: IScenePerformance,
@@ -80,9 +96,7 @@ const paceMsOf = (
   rest: IRestWatch,
 ): number =>
   Math.max(
-    document.documentElement.classList.contains('is-euphoric')
-      ? 0
-      : scenePaceMs(performance.frameRate, isOnBattery()),
+    scenePaceMs(performance.frameRate, isOnBattery()),
     ladder.slowed() ? SCENE_SLOW_PACE_MS : 0,
     rest.resting() ? SCENE_REST_PACE_MS : 0,
   );
@@ -106,8 +120,30 @@ const provenScales = new Map<string, number>();
 const ladderProgramOf = (identity: string, pack: IScenePack): string =>
   `${identity}\n${textDigest(sceneProgramKey(pack))}`;
 
-/** Frames a size has to be held for before it counts as proved. */
-const PROVEN_FRAMES = SCENE_SLOW_FRAMES_TO_STEP;
+/**
+ * Frames a size has to be held for before it counts as proved: under half a
+ * second at sixty, long enough that one passing frame proves nothing.
+ */
+const PROVEN_FRAMES = 24;
+
+/**
+ * The smallest size a ladder may come down to under a quality's plan: its
+ * floor, or the largest size itself where the plan holds the picture there.
+ */
+const ladderFloorOf = (plan: ISceneQualityPlan, top: number): number =>
+  plan.floor === 'top' ? top : plan.floor;
+
+/**
+ * What the ladder is told about a frame: a hidden window's frames are not
+ * judged, and a rest in silence is judged at its own rate and undone at the
+ * first frame with sound (`sceneLadder.ts`).
+ */
+const ladderFrameOf = (rest: IRestWatch): TLadderFrame => {
+  if (document.hidden) {
+    return 'hidden';
+  }
+  return rest.resting() ? 'resting' : 'shown';
+};
 
 /**
  * The GPU loop behind every scene: context, program, frame, recovery.
@@ -128,26 +164,42 @@ export default function useSceneRunner({
   spectrumRect,
   view,
   placement,
+  moved,
   shapeFrame,
   tuning,
   daylight,
   performance: chosenPerformance,
+  picture = 'scene',
+  blurPx,
   asleep,
   held,
+  captureFrames = false,
+  captureSize,
   arrival = 'fade',
   onHeard,
   onDrawn,
   onLoaded,
   onWaiting,
+  onUpdating,
+  onShown,
   interaction,
+  probe,
+  adopt,
 }: ISceneRunnerOptions): RefObject<HTMLDivElement | null> {
   const { points, waveform, isPaused, readFrame } = useSceneAudio();
-  // The listener's frame rate and resolution, from this window's store unless
+  // The listener's frame rate and quality, from this window's store unless
   // the page was handed main's copy (the desktop).
   const storedPerformance = useScenePerformance();
   const performance = chosenPerformance ?? storedPerformance;
   const performanceRef = useRef(performance);
   performanceRef.current = performance;
+  // How that quality draws this picture, read every frame.
+  const plan = sceneQualityPlan(performance.quality, picture);
+  const planRef = useRef(plan);
+  planRef.current = plan;
+  // Read every frame: a blur dragged up draws fewer pixels at once.
+  const blurPxRef = useRef(blurPx ?? 0);
+  blurPxRef.current = blurPx ?? 0;
   // How often frames are actually being drawn: the budget a frame's GPU
   // cost is judged against.
   const cadenceRef = useRef(createFrameCadence());
@@ -184,12 +236,18 @@ export default function useSceneRunner({
   const spectrumRef = useRef(createSpectrumTexels());
   const waveformRef = useRef(createWaveformTexels());
   const ladderRef = useRef<ICostLadder>(
-    sceneRulesFor(source.madeBy).createLadder(1, performance.autoFloor),
+    sceneRulesFor(source.madeBy).createLadder(
+      1,
+      ladderFloorOf(planRef.current, 1),
+      planRef.current.keepsUp,
+    ),
   );
   /** The largest scale the ladder was made for: 1, or the supersampled size. */
   const ladderTopRef = useRef(1);
-  /** The smallest it was made for: the listener's floor at the time. */
-  const ladderFloorRef = useRef<number>(performance.autoFloor);
+  /** The smallest it was made for: the quality's floor at the time. */
+  const ladderFloorRef = useRef<number>(ladderFloorOf(planRef.current, 1));
+  /** The rate it gives size away for: Auto's 24, or the display's. */
+  const ladderKeepsUpRef = useRef<TKeepsUp>(planRef.current.keepsUp);
   /** Whether nothing has played for a while (`sceneRest.ts`). */
   const restRef = useRef<IRestWatch>(createRestWatch());
   /** The size the last frames were drawn at, and for how many in a row. */
@@ -209,6 +267,31 @@ export default function useSceneRunner({
   // measurement without being torn down and rebuilt twenty-two times a second.
   const sourceRef = useRef(source);
   sourceRef.current = source;
+  // Every way this scene ends up not playing, one line in the app's log
+  // (`common/sceneFailureLog.ts`): what failed, where, and the driver's or
+  // reader's own words, once per cause.
+  const logFailure = useCallback(
+    (reason: TSceneFailureReason, detail?: string) => {
+      const {
+        identity,
+        lookId,
+        version,
+        surface,
+        logFailure: send,
+      } = sourceRef.current;
+      logSceneFailure(
+        {
+          lookId: lookId ?? identity,
+          version,
+          surface,
+          reason,
+          ...(detail ? { detail } : {}),
+        },
+        send,
+      );
+    },
+    [],
+  );
   const shapeRef = useRef(shapeFrame);
   shapeRef.current = shapeFrame;
   const tuningRef = useRef(tuning);
@@ -227,9 +310,16 @@ export default function useSceneRunner({
   drawnRef.current = onDrawn;
   const loadedRef = useRef(onLoaded);
   loadedRef.current = onLoaded;
+  const probeRef = useRef(probe);
+  probeRef.current = probe;
   const waitingCallbackRef = useRef(onWaiting);
   waitingCallbackRef.current = onWaiting;
   const waitingRef = useRef<boolean | undefined>(undefined);
+  const updatingCallbackRef = useRef(onUpdating);
+  updatingCallbackRef.current = onUpdating;
+  const updatingRef = useRef(false);
+  const shownCallbackRef = useRef(onShown);
+  shownCallbackRef.current = onShown;
   /**
    * The build whose program the worker holds ready to draw. Frames are
    * tagged with it when they are sent, so the last frame of the version being
@@ -255,8 +345,8 @@ export default function useSceneRunner({
   interactionRef.current = interaction;
   /** Where the music stands between the speakers, eased (`uStereo`). */
   const stereoRef = useRef(createStereoFollower());
-  const sizeRef = useRef({ width, height });
-  sizeRef.current = { width, height };
+  const sizeRef = useRef({ width, height, captureSize });
+  sizeRef.current = { width, height, captureSize };
   const spectrumRectRef = useRef(spectrumRect);
   spectrumRectRef.current = spectrumRect;
   const viewRef = useRef(view);
@@ -277,10 +367,19 @@ export default function useSceneRunner({
     }
   }, []);
 
+  const setUpdating = useCallback((updating: boolean) => {
+    if (updatingRef.current !== updating) {
+      updatingRef.current = updating;
+      updatingCallbackRef.current?.(updating);
+    }
+  }, []);
+
+  // The worker goes with whatever it was building beside the picture.
   const dropProgram = useCallback(() => {
     rendererRef.current?.dispose();
     rendererRef.current = undefined;
-  }, []);
+    setUpdating(false);
+  }, [setUpdating]);
 
   const onFrame = useCallback(
     (elapsedMs: number): boolean => {
@@ -344,22 +443,41 @@ export default function useSceneRunner({
       // not only a property of the element: dragging the window onto a display
       // with a different scale changes it with nothing to observe. Display
       // pixels up to a 4K pixel budget are the panel's own; the ladder draws
-      // the scene at a fraction of them when the GPU cannot keep up, and the
-      // worker brings that picture back up to the panel's pixels. A listener
-      // who chose full resolution or a preset is never drawn by the ladder —
-      // it still watches, so a scene too slow even for that is handed over.
+      // the scene at a fraction of them when the GPU cannot keep up, as far
+      // down as the quality allows, and the worker brings that picture back
+      // up to the panel's pixels. Full is a ladder of one rung: its picture
+      // stays whole and only the rate can give.
       const ratio = Math.min(2, window.devicePixelRatio || 1);
-      const { resolution, smoothing } = performanceRef.current;
+      const quality = planRef.current;
       const { width: cssWidth, height: cssHeight } = sizeRef.current;
-      const output = sceneOutputSize(cssWidth * ratio, cssHeight * ratio);
-      const top = sceneLadderTop(smoothing, output);
-      const { autoFloor } = performanceRef.current;
+      const pixelCap = Math.min(
+        1,
+        Math.sqrt(
+          (3840 * 2160) / Math.max(1, cssWidth * cssHeight * ratio * ratio),
+        ),
+      );
+      const output = sizeRef.current.captureSize ?? {
+        width: Math.max(1, Math.round(cssWidth * ratio * pixelCap)),
+        height: Math.max(1, Math.round(cssHeight * ratio * pixelCap)),
+      };
+      // Auto and Full draw larger than the panel and average down, within the
+      // same pixel budget: twice each way at 1080p, what fits at 1440p,
+      // nothing at 4K, where FXAA alone is left to do the smoothing.
+      const supersample = quality.supersample
+        ? Math.min(
+            SCENE_SUPERSAMPLE,
+            Math.sqrt((3840 * 2160) / (output.width * output.height)),
+          )
+        : 1;
+      const top = supersample > 1.05 ? supersample : 1;
+      const floor = ladderFloorOf(quality, top);
       if (top !== ladderTopRef.current) {
         ladderTopRef.current = top;
-        ladderFloorRef.current = autoFloor;
+        ladderFloorRef.current = floor;
+        ladderKeepsUpRef.current = quality.keepsUp;
         ladderRef.current = sceneRulesFor(
           sourceRef.current.madeBy,
-        ).createLadder(top, autoFloor);
+        ).createLadder(top, floor, quality.keepsUp);
         const proved =
           ladderProgramRef.current === undefined
             ? undefined
@@ -367,22 +485,48 @@ export default function useSceneRunner({
         if (proved !== undefined) {
           ladderRef.current.resume(proved);
         }
-      } else if (autoFloor !== ladderFloorRef.current) {
-        // A new floor moves the rungs under the picture, never the picture.
-        ladderFloorRef.current = autoFloor;
-        ladderRef.current.refloor(autoFloor);
+      } else if (
+        floor !== ladderFloorRef.current ||
+        quality.keepsUp !== ladderKeepsUpRef.current
+      ) {
+        // A new floor moves the rungs under the picture, never the picture;
+        // into Auto, a scene FluidEQ made goes to the panel's whole size.
+        ladderFloorRef.current = floor;
+        ladderKeepsUpRef.current = quality.keepsUp;
+        ladderRef.current.refloor(floor, quality.keepsUp);
       }
-      const scale = sceneChosenScale(
-        resolution,
-        top,
-        ladderRef.current.scale(),
-      );
-      const drawn = sceneDrawnSize(output, scale);
-      const finish = sceneFinishFor(
-        performanceRef.current,
-        scale,
-        ladderRef.current.cheapFinish(),
-      );
+      let scale = ladderRef.current.scale();
+      // A recorded frame must be genuinely rendered at its delivered size.
+      // Keep the overload checks, but never encode an upscaled low rung.
+      if (sizeRef.current.captureSize) {
+        scale = Math.max(1, scale);
+      }
+      // Under a blur, no more pixels than survive it (`sceneBlurScale.ts`).
+      // What the ladder chose stays its own: the held and proven sizes below
+      // are the ladder's, never a size the blur asked for.
+      const ladderScale = scale;
+      const blurCap = sizeRef.current.captureSize
+        ? 1
+        : blurredScale(blurPxRef.current, ratio * pixelCap);
+      const isBlurred = blurCap < 1;
+      scale = drawnScale(scale, blurCap);
+      const drawn = {
+        width: Math.max(1, Math.round(output.width * scale)),
+        height: Math.max(1, Math.round(output.height * scale)),
+      };
+      // A picture drawn at the full supersample is four samples a pixel,
+      // averaged: its edges are already resolved, and FXAA over it only
+      // softens what is there — measured on Crystal at 1460x567, a third of
+      // a millisecond for a picture no cleaner. FXAA stays wherever the
+      // supersample is partial or absent, which is most panels at 4K.
+      const supersampled = scale >= SCENE_SUPERSAMPLE - 0.05;
+      const finish = {
+        // The plain scaler for good once the FSR passes have proved too dear
+        // for this GPU at this size (`SCENE_FINISH_SHARE`).
+        // Neither under a blur: it takes away the edges both work on.
+        fsr: !isBlurred && quality.fsr && !ladderRef.current.cheapFinish(),
+        fxaa: !isBlurred && quality.fxaa && !supersampled,
+      };
 
       const heardGapMs =
         heardAtRef.current === undefined
@@ -450,11 +594,7 @@ export default function useSceneRunner({
         timeSeconds: clockRef.current,
         musicSeconds: musicClockRef.current,
         deltaMs,
-        level: energy.level,
-        beat: energy.beat,
-        bands: [energy.bass, energy.mid, energy.treble],
-        musicAccent: [energy.accent, energy.accentSerial],
-        musicRun: [runRef.current, energy.runSpeed],
+        ...musicFrameOf(energy, runRef.current),
         accent: accentRef.current,
         fade: fadeRef.current,
         playing: isPlaying && !isSilentWaveform(currentWaveform),
@@ -463,9 +603,7 @@ export default function useSceneRunner({
         ...(viewRef.current ? { view: viewRef.current } : {}),
         waveform: waveformRef.current,
         params: paramsRef.current,
-        rhythm: energy.rhythm,
         stereo,
-        voice: [energy.voice.open, energy.voice.pitch, energy.voice.sure],
         ...(handed
           ? {
               pointer: handed.pointer,
@@ -523,19 +661,26 @@ export default function useSceneRunner({
           const drawnIntervalMs = judgedIntervalMs(
             intervalMs,
             result.intervalMs,
+            paceMs,
           );
           if (
             ladder === ladderRef.current &&
-            ladder.frame(result.cost, drawnIntervalMs, document.hidden) ===
-              'degraded'
+            ladder.frame(
+              result.cost,
+              drawnIntervalMs,
+              ladderFrameOf(restRef.current),
+              result.shown,
+            ) === 'degraded'
           ) {
-            // Too slow even at the floor. The source decides what that means:
-            // the graph falls back FOR THIS SESSION — a slow session is a fact
-            // about the machine right now, not about the pack — and the
-            // Studio says so.
+            // A scene nobody here has watched held the GPU even at an eighth
+            // of the panel and the slow rate, after being warmed again there
+            // (`sceneLadder.ts`): long enough to freeze the window. Never for
+            // being slow: a slow scene rests on its smallest size and stays.
+            // The source says so in the scene's place, never a standard look.
             console.error(
-              `Scene "${sourceRef.current.name}" ran too slowly even at its smallest size; it stops until the next launch.`,
+              `Scene "${sourceRef.current.name}" held the GPU too long even at its smallest size; it stops until the next launch.`,
             );
+            logFailure('stalled-gpu');
             dropProgram();
             setWaiting(false);
             sourceRef.current.tooSlow();
@@ -548,15 +693,18 @@ export default function useSceneRunner({
           drawnAccentRef.current = result.accent;
           // A size held for a run of frames is one this program draws: the
           // next ladder made for it starts there, not from the bottom.
-          if (scale === heldScaleRef.current) {
+          if (ladderScale === heldScaleRef.current) {
             heldFramesRef.current += 1;
           } else {
-            heldScaleRef.current = scale;
+            heldScaleRef.current = ladderScale;
             heldFramesRef.current = 1;
           }
           const key = ladderProgramRef.current;
           if (key !== undefined && heldFramesRef.current >= PROVEN_FRAMES) {
-            provenScales.set(key, Math.max(provenScales.get(key) ?? 0, scale));
+            provenScales.set(
+              key,
+              Math.max(provenScales.get(key) ?? 0, ladderScale),
+            );
           }
           // Its first frame with anything in it: a fade still at zero is black.
           if (drawnGeneration === generationRef.current && frame.fade > 0) {
@@ -574,18 +722,21 @@ export default function useSceneRunner({
             outputHeight: output.height,
             fsr: finish.fsr,
             fxaa: finish.fxaa,
+            ...(result.edit ? { edit: result.edit } : {}),
           };
           drawnRef.current?.(frame, scale, result.accent, shaped, report);
+          // A scene or an engine look behind the graph's scale labels.
+          noteGraphFrame();
         },
       );
       return true;
     },
-    [dropProgram, setWaiting],
+    [dropProgram, setWaiting, logFailure],
   );
 
   // Every frame the display offers, or the cap the listener chose — sixty on
-  // battery; euphoria has always asked for every frame and still does — or
-  // thirty where the ladder or a rest in silence says so (`paceMsOf`).
+  // battery — or thirty where the ladder or a rest in silence says so
+  // (`paceMsOf`).
   const scenePace = useCallback(
     () => paceMsOf(performanceRef.current, ladderRef.current, restRef.current),
     [],
@@ -603,11 +754,22 @@ export default function useSceneRunner({
   // The newest pack asked for, which is not yet `packRef` while it compiles:
   // hiding a scene mid-compile has to shelve this one, not nothing.
   const wantedRef = useRef<IScenePack | null>(null);
+  // The earlier build being put up in place of a first version that would
+  // not compile: drawn, but not the version the source names.
+  const standInRef = useRef<IScenePack | null>(null);
+  /**
+   * A build the GPU context was lost under (a GPU process crash, a driver
+   * reset): built again the moment the worker says the context is back.
+   */
+  const lostBuildRef = useRef<IScenePack | null>(null);
   const shownRef = useRef(true);
   const buildRef = useRef<(pack: IScenePack) => Promise<void>>(() =>
     Promise.resolve(),
   );
 
+  // The part of the host on screen, measured again: kept here for a move,
+  // which nothing the effect below listens to says.
+  const measureRef = useRef<(() => void) | undefined>(undefined);
   useEffect(() => {
     const host = hostRef.current;
     if (!host) {
@@ -619,45 +781,75 @@ export default function useSceneRunner({
       const top = Math.max(0, -box.top);
       const right = Math.min(box.width, window.innerWidth - box.left);
       const bottom = Math.min(box.height, window.innerHeight - box.top);
-      visibleRef.current = shownRef.current && right > left && bottom > top;
+      const capturing = captureFrames && !document.hidden;
+      visibleRef.current =
+        capturing || (shownRef.current && right > left && bottom > top);
       if (visibleRef.current) {
-        clipRef.current = [
-          left / box.width,
-          top / box.height,
-          right / box.width,
-          bottom / box.height,
-        ];
+        clipRef.current = capturing
+          ? [0, 0, 1, 1]
+          : [
+              left / box.width,
+              top / box.height,
+              right / box.width,
+              bottom / box.height,
+            ];
         kick();
       } else {
         drawnAtRef.current = undefined;
       }
     };
     /**
-     * A scene nobody can see gives its worker back, GPU context and all.
+     * A scene nobody can see in the page gives its worker back, GPU context
+     * and all.
      *
      * Stopping the frame loop alone was what hiding used to do, and the worker,
      * its WebGL context, the compiled program and every texture stayed held for
      * as long as the component stayed mounted — under the expanded graph,
-     * behind the Studio's full stage, scrolled out of a gallery, with the
-     * window minimised. The pack is kept, so coming back into view compiles
-     * it again beside nothing and fades it in.
+     * behind the Studio's full stage, scrolled out of a gallery. The pack is
+     * kept, so coming back into view compiles it again beside nothing and
+     * fades it in.
      */
+    const shelve = () => {
+      // A pack that arrived while the scene was unseen is already waiting
+      // here (`build`), and it is newer than the one drawn.
+      shelvedRef.current =
+        shelvedRef.current ?? wantedRef.current ?? packRef.current;
+      generationRef.current += 1;
+      buildingRef.current = false;
+      dropProgram();
+      packRef.current = null;
+      // The canvas went with the worker; the next picture is a whole build
+      // away, and the stage says it is loading rather than sitting black.
+      if (shelvedRef.current) {
+        setWaiting(true);
+      }
+    };
+    /**
+     * A hidden WINDOW keeps its scene: idle, its last picture on the canvas.
+     *
+     * Minimised, covered by another window (Windows calls FluidEQ hidden
+     * then too) or on another desktop, the page paints no frame, so the last
+     * frame it painted is the one Windows shows again the moment the window
+     * comes back — before the page has run a line. That frame holds the
+     * canvas, and the canvas's picture lives in the worker: a scene shelved
+     * while hidden had ended its worker, and every restore showed the graph
+     * solid white until the page's first new frame replaced it, then the
+     * loading backdrop, then a whole compile and a fade (Ivan, 2026-11-17:
+     * "the white bg that shows in the graph's canvas when I restore the
+     * app"). Kept, the restore shows the scene as it was left and the loop
+     * picks it up on its next frame. What the next frame can make again is
+     * still given back while hidden (`idle` below: the scene's passes and
+     * the finishing chain), so what is held is the program and the context.
+     */
+    let keptThroughHide = false;
     const stopObserving = observeShown(host, (shown) => {
-      shownRef.current = shown;
-      if (!shown && rendererRef.current) {
-        shelvedRef.current = wantedRef.current ?? packRef.current;
-        generationRef.current += 1;
-        buildingRef.current = false;
-        dropProgram();
-        packRef.current = null;
-        // The canvas went with the worker; the next picture is a whole build
-        // away. Windows calls FluidEQ hidden whenever another window covers
-        // it, so this is where the Studio stage is while the member's AI saves
-        // from the window in front — and it sat black, saying nothing.
-        if (shelvedRef.current) {
-          setWaiting(true);
-        }
-      } else if (shown && shelvedRef.current) {
+      const active = shown || (captureFrames && !document.hidden);
+      shownRef.current = active;
+      shownCallbackRef.current?.(active);
+      keptThroughHide = !active && document.hidden && !!rendererRef.current;
+      if (!active && rendererRef.current && !document.hidden) {
+        shelve();
+      } else if (active && shelvedRef.current) {
         const pack = shelvedRef.current;
         shelvedRef.current = null;
         fadeRef.current = arrivalFadeRef.current;
@@ -670,88 +862,202 @@ export default function useSceneRunner({
     // The frame loop stops itself when the window hides, without a last
     // frame to say so; the worker is told here, or it would keep drawing
     // frames of its own into a window nobody can see.
+    //
+    // A window coming back into a page that hides the scene some other way
+    // (the expanded graph over it, say) is not reported by `observeShown`,
+    // whose answer was "not shown" before and still is: the scene kept
+    // through the hide is shelved here, now that the page paints again and
+    // the canvas can leave the screen before its worker goes. Registered
+    // after `observeShown`'s own listener, so `shownRef` is already current.
     const hidden = () => {
       if (document.hidden) {
         rendererRef.current?.idle();
+      } else if (keptThroughHide) {
+        keptThroughHide = false;
+        if (!shownRef.current && rendererRef.current) {
+          shelve();
+          measure();
+        }
       }
     };
     document.addEventListener('visibilitychange', hidden);
     window.addEventListener('scroll', measure, true);
     window.addEventListener('resize', measure);
+    measureRef.current = measure;
     return () => {
+      measureRef.current = undefined;
       stopObserving();
       resize.disconnect();
       document.removeEventListener('visibilitychange', hidden);
       window.removeEventListener('scroll', measure, true);
       window.removeEventListener('resize', measure);
     };
-  }, [width, height, placement, kick, dropProgram, setWaiting]);
+  }, [width, height, placement, kick, dropProgram, setWaiting, captureFrames]);
+  // A host moved without a resize: the part now on screen is the one drawn.
+  useEffect(() => {
+    measureRef.current?.();
+  }, [moved]);
+
+  // What a worker's failure and its context's return mean, the same for a
+  // worker started here and one taken ready-built (`adopt`).
+  const rendererFailed = useCallback(
+    (reason: 'unavailable' | 'context-lost' | 'gpu-reset', log?: string) => {
+      if (log) {
+        console.error(
+          `Scene "${sourceRef.current.name}" renderer failed: ${log}`,
+        );
+      }
+      dropProgram();
+      setWaiting(false);
+      logFailure(
+        reason === 'context-lost' || reason === 'gpu-reset'
+          ? reason
+          : 'unavailable',
+        log,
+      );
+      if (reason === 'context-lost' || reason === 'gpu-reset') {
+        sourceRef.current.reportFailure(reason);
+      } else {
+        sourceRef.current.block();
+      }
+    },
+    [dropProgram, setWaiting, logFailure],
+  );
+  const rendererRecovered = useCallback(() => {
+    drawnAtRef.current = undefined;
+    ladderRef.current = sceneRulesFor(sourceRef.current.madeBy).createLadder(
+      ladderTopRef.current,
+      ladderFloorRef.current,
+      ladderKeepsUpRef.current,
+    );
+    const proved =
+      ladderProgramRef.current === undefined
+        ? undefined
+        : provenScales.get(ladderProgramRef.current);
+    if (proved !== undefined) {
+      ladderRef.current.resume(proved);
+    }
+    kick();
+    const lostBuild = lostBuildRef.current;
+    lostBuildRef.current = null;
+    if (lostBuild && lostBuild === wantedRef.current) {
+      buildRef.current(lostBuild).catch(() => undefined);
+    }
+  }, [kick]);
+
+  /**
+   * The two above for one worker, heard only while it is the one drawing:
+   * the picture kept on screen through a crossfade is a worker too, and its
+   * failure is not the scene now being drawn.
+   */
+  const handlersFor = useCallback(
+    (
+      renderer: () => ISceneWorkerClient | undefined,
+    ): ISceneRendererHandlers => {
+      const isCurrent = () =>
+        renderer() !== undefined && renderer() === rendererRef.current;
+      return {
+        failed: (reason, log) => {
+          if (isCurrent()) {
+            rendererFailed(reason, log);
+          }
+        },
+        recovered: () => {
+          if (isCurrent()) {
+            rendererRecovered();
+          }
+        },
+      };
+    },
+    [rendererFailed, rendererRecovered],
+  );
+
+  /** The renderer drawn with from now on, told what the page already holds. */
+  const installRenderer = useCallback((renderer: ISceneWorkerClient) => {
+    rendererRef.current = renderer;
+    renderer.holdPicture(heldRef.current);
+    if (probeRef.current) {
+      renderer.probe(probeRef.current.rects, probeRef.current.heard);
+    }
+  }, []);
 
   const startRenderer = useCallback(() => {
     const host = hostRef.current;
     if (!host) {
       return undefined;
     }
+    let started: ISceneWorkerClient | undefined;
+    const handlers = handlersFor(() => started);
     try {
-      rendererRef.current = createSceneWorkerClient(
+      started = createSceneWorkerClient(
         host,
-        (reason, log) => {
-          if (log) {
-            console.error(
-              `Scene "${sourceRef.current.name}" renderer failed: ${log}`,
-            );
-          }
-          dropProgram();
-          setWaiting(false);
-          if (reason === 'context-lost' || reason === 'gpu-reset') {
-            sourceRef.current.reportFailure(reason);
-          } else {
-            sourceRef.current.block();
-          }
-        },
-        () => {
-          drawnAtRef.current = undefined;
-          ladderRef.current = sceneRulesFor(
-            sourceRef.current.madeBy,
-          ).createLadder(ladderTopRef.current, ladderFloorRef.current);
-          const proved =
-            ladderProgramRef.current === undefined
-              ? undefined
-              : provenScales.get(ladderProgramRef.current);
-          if (proved !== undefined) {
-            ladderRef.current.resume(proved);
-          }
-          kick();
-        },
+        handlers.failed,
+        handlers.recovered,
         arrivalFadeRef.current === 1 ? 'at-once' : 'fade',
       );
     } catch (error) {
       console.error('Scene worker could not start:', error);
+      logFailure('no-worker', String(error));
     }
-    if (!rendererRef.current) {
+    if (!started) {
+      rendererRef.current = undefined;
       setWaiting(false);
       sourceRef.current.block();
+      return undefined;
     }
-    rendererRef.current?.holdPicture(heldRef.current);
-    return rendererRef.current;
-  }, [dropProgram, kick, setWaiting]);
+    installRenderer(started);
+    return started;
+  }, [handlersFor, installRenderer, setWaiting, logFailure]);
+
+  /**
+   * The picture drawn before a scene that was taken ready-built: idle, left
+   * on screen under the new canvas until that one's first picture has faded
+   * in over it, then given back (`adopt`). Never drawn to meanwhile.
+   */
+  const outgoingRef = useRef<ISceneWorkerClient | undefined>(undefined);
+  const letOutgoingGo = useCallback(() => {
+    outgoingRef.current?.dispose();
+    outgoingRef.current = undefined;
+  }, []);
+  /** A ready build taken with its worker, for the load below to put up. */
+  const adoptedRef = useRef<
+    | {
+        identity: string;
+        renderer: ISceneWorkerClient;
+        pack: IScenePack;
+        result: TSceneBuildResult;
+      }
+    | undefined
+  >(undefined);
+  /** Whether the scene just taken comes in over a picture still on screen. */
+  const crossingRef = useRef(false);
+  const adoptRef = useRef(adopt);
+  adoptRef.current = adopt;
 
   /** A worker prepares the next scene while the interface remains available. */
   const build = useCallback(
-    async (pack: IScenePack) => {
+    async (
+      pack: IScenePack,
+      /**
+       * What a worker taken ready-built answered when it built this pack
+       * (`adopt`): used, rather than asked again, while that worker is the
+       * one drawing.
+       */
+      built?: { renderer: ISceneWorkerClient; result: TSceneBuildResult },
+    ) => {
       const rules = sceneRulesFor(sourceRef.current.madeBy);
       // Unseen, it waits to be seen before it costs a worker.
       if (!shownRef.current) {
         shelvedRef.current = pack;
         setWaiting(true);
         if (rules.warmWhenUnseen) {
-          warmSceneProgram(pack, rules.limited);
+          warmSceneProgram(pack, rules.unwatched);
         }
         return;
       }
       wantedRef.current = pack;
       // A settings save comes back as a new pack. Keep the running program,
-      // textures, clock and limiter; do not even copy its artwork to a worker.
+      // textures and clock; do not even copy its artwork to a worker.
       if (
         rendererRef.current &&
         packRef.current &&
@@ -762,10 +1068,24 @@ export default function useSceneRunner({
         paramsRef.current = Object.fromEntries(
           pack.params.map((param) => [param.id, param.value]),
         );
+        // The same program as the one drawn, so this version has built too.
+        if (pack !== standInRef.current) {
+          standInRef.current = null;
+          sourceRef.current.built?.();
+        }
         loadedRef.current?.(pack);
         kick();
         return;
       }
+      // A picture of this scene on the canvas, drawing: the worker builds the
+      // new version beside it and goes on drawing the old one, so the canvas
+      // is not waiting, only updating. It used to say it waited, and the
+      // Studio covered its stage with "Loading" on every save the member's AI
+      // made, until the new version's first frame.
+      const beside =
+        rendererRef.current !== undefined &&
+        packRef.current !== null &&
+        waitingRef.current === false;
       const renderer = rendererRef.current ?? startRenderer();
       if (!renderer) {
         return;
@@ -773,12 +1093,17 @@ export default function useSceneRunner({
       generationRef.current += 1;
       const generation = generationRef.current;
       buildingRef.current = true;
-      // Beside a running picture too: that picture stops moving until the
-      // new one is built, which in a busy window is seconds.
-      setWaiting(true);
-      let result;
+      if (beside) {
+        setUpdating(true);
+      } else {
+        setWaiting(true);
+      }
+      let result: TSceneBuildResult;
       try {
-        result = await renderer.load(pack, rules.limited);
+        result =
+          built?.renderer === renderer
+            ? built.result
+            : await renderer.load(pack, rules.unwatched);
       } finally {
         if (generation === generationRef.current) {
           buildingRef.current = false;
@@ -790,8 +1115,17 @@ export default function useSceneRunner({
       ) {
         return;
       }
+      setUpdating(false);
       drawnAtRef.current = undefined;
-      if (result.kind === 'unavailable') {
+      if (result.kind === 'lost') {
+        // Not the scene's failure, and nothing to give up on: the canvas
+        // shows the ground under it until the context is back, and the
+        // build runs again then (`lostBuildRef`). Reported as unavailable,
+        // a GPU process crash during a build put the look off for the rest
+        // of the session.
+        lostBuildRef.current = pack;
+      } else if (result.kind === 'unavailable') {
+        logFailure('unavailable');
         dropProgram();
         setWaiting(false);
         sourceRef.current.block();
@@ -801,10 +1135,42 @@ export default function useSceneRunner({
         );
         // The last version that compiled, if there is one, carries on — and is
         // the one built again should the scene be put away and seen again,
-        // rather than the broken one, which left nothing on the stage.
+        // rather than the broken one, which left nothing on the stage. That is
+        // not a failure of the scene: it used to be reported as one, and every
+        // place but the Studio then put the plain look over a scene still
+        // drawing (Ivan, 2026-11-09: "I dont want fallbacks like that").
         if (packRef.current) {
+          logFailure('version-compile', result.log);
           wantedRef.current = packRef.current;
+          setWaiting(false);
+          sourceRef.current.versionFailed?.(result.log);
+          return;
         }
+        // Nothing of it drawn yet: the last version that built here, if one
+        // was kept and it is another program, stands in for it.
+        let earlier: IScenePack | undefined;
+        try {
+          earlier = await sourceRef.current.lastBuilt?.();
+        } catch {
+          earlier = undefined;
+        }
+        if (
+          generation !== generationRef.current ||
+          renderer !== rendererRef.current
+        ) {
+          return;
+        }
+        if (earlier && !sameSceneProgramInputs(earlier, pack)) {
+          logFailure('compile', result.log);
+          logFailure('stood-in', `version ${earlier.version}`);
+          sourceRef.current.versionFailed?.(result.log);
+          standInRef.current = earlier;
+          // Should it not compile either, it is the one `lastBuilt` answers
+          // again, the same program, and this ends in `reportFailure`.
+          await buildRef.current(earlier);
+          return;
+        }
+        logFailure('compile', result.log);
         setWaiting(false);
         sourceRef.current.reportFailure('compile', result.log);
       } else if (result.kind === 'ready') {
@@ -818,6 +1184,7 @@ export default function useSceneRunner({
           ladderRef.current = rules.createLadder(
             ladderTopRef.current,
             ladderFloorRef.current,
+            ladderKeepsUpRef.current,
           );
           ladderProgramRef.current = program;
           const proved = provenScales.get(program);
@@ -826,13 +1193,31 @@ export default function useSceneRunner({
           }
         }
         if (result.world) {
+          // A world drawn as its shader, or with parts left out, is a way it
+          // did not play as made: the notes' codes are the reader's words.
+          if (!result.world.drawn || result.world.notes.length > 0) {
+            logFailure(
+              'world-refused',
+              `${result.world.drawn ? 'drawn without' : 'shader instead'}: ${result.world.notes
+                .map((note) =>
+                  'detail' in note
+                    ? `${note.code} (${note.detail})`
+                    : note.code,
+                )
+                .join(', ')}`,
+            );
+          }
           sourceRef.current.reportWorld?.(result.world);
+        }
+        if (pack !== standInRef.current) {
+          standInRef.current = null;
+          sourceRef.current.built?.();
         }
         loadedRef.current?.(pack);
         kick();
       }
     },
-    [kick, startRenderer, dropProgram, setWaiting],
+    [kick, startRenderer, dropProgram, setWaiting, setUpdating, logFailure],
   );
   buildRef.current = build;
 
@@ -841,24 +1226,95 @@ export default function useSceneRunner({
   // Not for a scene mounted where nobody can see it: its first build starts
   // one when it is shown.
   useEffect(() => {
-    if (shownRef.current) {
-      startRenderer();
+    crossingRef.current = false;
+    const { identity, version } = sourceRef.current;
+    const host = hostRef.current;
+    // Built ahead (`adopt`): the worker taken as it stands, its canvas moved
+    // here, and its build put up by the load below without asking again.
+    const prepared =
+      shownRef.current && host
+        ? adoptRef.current?.(identity, version)
+        : undefined;
+    if (prepared && host) {
+      prepared.client.rehost(host);
+      prepared.bind(handlersFor(() => prepared.client));
+      installRenderer(prepared.client);
+      adoptedRef.current = {
+        identity,
+        renderer: prepared.client,
+        pack: prepared.pack,
+        result: prepared.result,
+      };
+      // The picture before it stays up, idle, until this one's first
+      // picture has faded in over it: a crossfade, never the loading ring
+      // or a frame of nothing between them.
+      const outgoing = outgoingRef.current;
+      crossingRef.current = outgoing !== undefined;
+      if (outgoing) {
+        prepared.client
+          .whenShown()
+          .then(() => {
+            if (outgoingRef.current === outgoing) {
+              letOutgoingGo();
+            }
+            return undefined;
+          })
+          .catch(() => undefined);
+      }
+    } else {
+      letOutgoingGo();
+      if (shownRef.current) {
+        startRenderer();
+      }
     }
     return () => {
       generationRef.current += 1;
-      dropProgram();
+      adoptedRef.current = undefined;
+      // A runner that may take its next scene ready-built keeps the picture
+      // it was drawing on screen until it knows: the setup above lets it go
+      // at once unless what comes next was built ahead. Idle meanwhile, so
+      // its worker draws nothing more.
+      const renderer = rendererRef.current;
+      if (
+        adoptRef.current &&
+        renderer &&
+        packRef.current &&
+        waitingRef.current === false
+      ) {
+        letOutgoingGo();
+        renderer.idle();
+        outgoingRef.current = renderer;
+        rendererRef.current = undefined;
+        setUpdating(false);
+      } else {
+        dropProgram();
+      }
       packRef.current = null;
       shelvedRef.current = null;
       wantedRef.current = null;
+      standInRef.current = null;
     };
-  }, [source.identity, startRenderer, dropProgram]);
+  }, [
+    source.identity,
+    startRenderer,
+    dropProgram,
+    installRenderer,
+    letOutgoingGo,
+    handlersFor,
+    setUpdating,
+  ]);
+  // Unmounted mid-crossfade: the picture kept for it goes too. After the
+  // effect above, whose cleanup is what may hand it the last one.
+  useEffect(() => () => letOutgoingGo(), [letOutgoingGo]);
 
-  // A different scene starts from the beginning: clock, fade, energy, and a
-  // limiter only if who made it calls for one. Not the music's time, which is
+  // A different scene starts from the beginning: clock, fade and energy. Not
+  // the music's time, which is
   // the music's: a new look dances from its first frame instead of listening
   // for the tempo all over again.
   useEffect(() => {
-    fadeRef.current = arrivalFadeRef.current;
+    // Over a picture still on screen the canvas's own fade is the crossfade;
+    // a scene fading up from black inside it as well would dip through dark.
+    fadeRef.current = crossingRef.current ? 1 : arrivalFadeRef.current;
     clockRef.current = 0;
     musicClockRef.current = 0;
     energyRef.current = {
@@ -883,6 +1339,17 @@ export default function useSceneRunner({
   // another look was chosen, because only the id was tracked.
   useEffect(() => {
     let cancelled = false;
+    // Taken ready-built (`adopt`): nothing to load or compile, its first
+    // frame is the next one.
+    const adopted = adoptedRef.current;
+    if (
+      adopted?.identity === sourceRef.current.identity &&
+      adopted.renderer === rendererRef.current
+    ) {
+      adoptedRef.current = undefined;
+      build(adopted.pack, adopted).catch(() => undefined);
+      return undefined;
+    }
     sourceRef.current
       .load()
       .then((pack) => {
@@ -892,15 +1359,17 @@ export default function useSceneRunner({
         if (!pack) {
           // Entitlement lapsed between the list and the load, or the scene
           // was removed meanwhile. Session-only; nothing is written down.
+          logFailure('not-listed');
           setWaiting(false);
           sourceRef.current.block();
           return undefined;
         }
         return build(pack);
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         // The bridge failed, not the shader. Session-only.
         if (!cancelled) {
+          logFailure('load-failed', String(error));
           setWaiting(false);
           sourceRef.current.block();
         }
@@ -908,7 +1377,7 @@ export default function useSceneRunner({
     return () => {
       cancelled = true;
     };
-  }, [source.identity, source.version, build, setWaiting]);
+  }, [source.identity, source.version, build, setWaiting, logFailure]);
 
   // Audio can wake a ready scene, but cannot restart hidden rendering.
   useEffect(() => {
@@ -941,6 +1410,12 @@ export default function useSceneRunner({
       kick();
     }
   }, [held, kick]);
+
+  // The places read on the renderer there is; a renderer started later is
+  // told by `startRenderer`.
+  useEffect(() => {
+    rendererRef.current?.probe(probe?.rects ?? [], probe?.heard);
+  }, [probe]);
 
   // Redraw the backing buffer when the panel's geometry changes.
   useEffect(() => {

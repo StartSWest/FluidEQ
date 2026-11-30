@@ -1,4 +1,3 @@
-import { GRAPH_STYLES } from './graphStyles';
 import {
   checkMemberSceneSource,
   checkMemberWorldHook,
@@ -7,6 +6,29 @@ import {
 } from './memberSceneRules';
 import { normalizeSceneArtwork } from './sceneArtwork';
 import { declaresSceneDaylight } from './sceneDaylight';
+import {
+  isColourEntry,
+  MAX_SCENE_COLOURS,
+  readColourValue,
+} from './sceneColourControl';
+import { isWholeShowWhen } from './sceneShowWhen';
+import {
+  windowColoursProblem,
+  windowColourStopsProblem,
+} from './sceneWindowColours';
+import {
+  isChoiceEntry,
+  isChoiceIcon,
+  MAX_CHOICE_SWATCH,
+  MAX_CHOICE_NAME_LENGTH,
+  MAX_CHOICE_OPTIONS,
+  MIN_CHOICE_OPTIONS,
+} from './sceneChoice';
+import {
+  isPaletteEntry,
+  isWholePaletteColours,
+  MAX_SCENE_PALETTES,
+} from './scenePalette';
 import {
   MAX_PACK_BYTES,
   MAX_PARAM_MAGNITUDE,
@@ -41,6 +63,10 @@ const PACK_ID = /^[a-z][a-z0-9-]{1,47}$/;
 const AUTHOR_ID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HEX_COLOUR = /^#[0-9a-f]{6}$/i;
+
+/** A Supabase account id, which is all an author or a helper account is. */
+export const isAccountId = (id: unknown): id is string =>
+  typeof id === 'string' && AUTHOR_ID.test(id);
 
 export const memberLookId = (authorId: string, packId: string): string =>
   `${MEMBER_LOOK_PREFIX}${authorId}:${packId}`;
@@ -157,14 +183,31 @@ export type TMemberProblemCode =
   | 'bad-id'
   | 'names-missing'
   | 'name-too-long'
-  | 'bad-fallback'
   | 'bad-swatch'
   | 'bad-artwork'
   | 'bad-param'
   | 'too-many-params'
+  // A palette (`scenePalette.ts`) that is not two to eight #rrggbb stops,
+  // or more palettes than a scene may have.
+  | 'bad-palette'
+  | 'too-many-palettes'
+  // A choice (`sceneChoice.ts`) that is not two to eight named options.
+  | 'bad-choice'
+  // A single colour (`sceneColourControl.ts`) with no #rrggbb value, or
+  // more of them than a scene may have.
+  | 'bad-colour'
+  // A `showWhen` (`sceneShowWhen.ts`) that is not choice ids and option
+  // numbers.
+  | 'bad-show-when'
   // No control answering to the time of day (`sceneDaylight.ts`).
   | 'no-daylight'
   | 'bad-ambient'
+  // `windowColours` or `windowColoursDay` (`sceneWindowColours.ts`) that are
+  // not three #rrggbb colours, or `windowColourStops` that are not the five
+  // hours' sets of them. None at all is no problem anywhere, publishing included (Ivan:
+  // "in case they don't exist we need a deterministic algorithm"): the
+  // window takes colours from the scene's own palette.
+  | 'bad-window-colours'
   // The 3D world (`sceneWorld.ts`) left nothing to draw, a model in it is not
   // one the engine reads (`worldModelCheck.ts`), or its models together are
   // past the world's triangles or image pixels.
@@ -243,6 +286,8 @@ const isWholeParam = (entry: unknown): boolean => {
   }
   const { min, max, value } = entry;
   return (
+    // A kind of control this version has not got is read as nothing.
+    (entry.type === undefined || entry.type === 'slider') &&
     Boolean(cleanNames(entry.names).names?.en) &&
     isFiniteNumber(min) &&
     isFiniteNumber(max) &&
@@ -251,6 +296,71 @@ const isWholeParam = (entry: unknown): boolean => {
     (value === undefined || isFiniteNumber(value))
   );
 };
+
+/**
+ * Whether a choice is whole as its author wrote it (`sceneChoice.ts`): two to
+ * eight options, each with an English name of a word or two, and a `min`
+ * and `max`, where written, that are the options' own numbers - what an
+ * older FluidEQ shows as a slider across them.
+ */
+const isWholeChoice = (entry: unknown): boolean => {
+  if (
+    !isRecord(entry) ||
+    typeof entry.id !== 'string' ||
+    !SCENE_PARAM_ID.test(entry.id) ||
+    !cleanNames(entry.names).names?.en ||
+    !Array.isArray(entry.options) ||
+    entry.options.length < MIN_CHOICE_OPTIONS ||
+    entry.options.length > MAX_CHOICE_OPTIONS
+  ) {
+    return false;
+  }
+  const count = entry.options.length;
+  const named = entry.options.every((option: unknown) => {
+    if (!isRecord(option)) {
+      return false;
+    }
+    const { names } = cleanNames(option.names);
+    const { icon, swatch } = option;
+    return (
+      Boolean(names?.en) &&
+      Object.values(names ?? {}).every(
+        (name) => name.length <= MAX_CHOICE_NAME_LENGTH,
+      ) &&
+      (icon === undefined || isChoiceIcon(icon)) &&
+      (swatch === undefined ||
+        (Array.isArray(swatch) &&
+          swatch.length > 0 &&
+          swatch.length <= MAX_CHOICE_SWATCH &&
+          swatch.every((colour) => readColourValue(colour) !== null)))
+    );
+  });
+  return (
+    named &&
+    (entry.min === undefined || entry.min === 0) &&
+    (entry.max === undefined || entry.max === count - 1) &&
+    (entry.value === undefined ||
+      (Number.isInteger(entry.value) &&
+        (entry.value as number) >= 0 &&
+        (entry.value as number) < count))
+  );
+};
+
+/** Whether a single colour is whole as its author wrote it. */
+const isWholeColour = (entry: unknown): boolean =>
+  isRecord(entry) &&
+  typeof entry.id === 'string' &&
+  SCENE_PARAM_ID.test(entry.id) &&
+  Boolean(cleanNames(entry.names).names?.en) &&
+  readColourValue(entry.value) !== null;
+
+/** Whether a palette entry is whole as its author wrote it (`scenePalette.ts`). */
+const isWholePalette = (entry: unknown): boolean =>
+  isRecord(entry) &&
+  typeof entry.id === 'string' &&
+  SCENE_PARAM_ID.test(entry.id) &&
+  Boolean(cleanNames(entry.names).names?.en) &&
+  isWholePaletteColours(entry.stops, entry.positions);
 
 /**
  * Every rule a 3D world's own GLSL breaks, material by material, each at its
@@ -307,11 +417,43 @@ export const checkProjectParams = (value: unknown): TMemberProblemCode[] => {
     isRecord(entry) ? entry.id : undefined,
   );
   const repeated = ids.some((id, index) => ids.indexOf(id) !== index);
-  if (repeated || !value.every(isWholeParam)) {
+  // A palette is a control of its own kind, with its own limit apart from
+  // the sliders': the eight are sliders alone.
+  const palettes = value.filter(isPaletteEntry);
+  const colours = value.filter(isColourEntry);
+  const sliders = value.filter(
+    (entry: unknown) => !isPaletteEntry(entry) && !isColourEntry(entry),
+  );
+  const choices = sliders.filter(isChoiceEntry);
+  if (
+    repeated ||
+    !sliders
+      .filter((entry: unknown) => !isChoiceEntry(entry))
+      .every(isWholeParam)
+  ) {
     problems.push('bad-param');
   }
-  if (value.length > MAX_SCENE_PARAMS) {
+  if (!choices.every(isWholeChoice)) {
+    problems.push('bad-choice');
+  }
+  if (sliders.length > MAX_SCENE_PARAMS) {
     problems.push('too-many-params');
+  }
+  if (!palettes.every(isWholePalette)) {
+    problems.push('bad-palette');
+  }
+  if (palettes.length > MAX_SCENE_PALETTES) {
+    problems.push('too-many-palettes');
+  }
+  if (!colours.every(isWholeColour) || colours.length > MAX_SCENE_COLOURS) {
+    problems.push('bad-colour');
+  }
+  if (
+    !value.every(
+      (entry: unknown) => !isRecord(entry) || isWholeShowWhen(entry.showWhen),
+    )
+  ) {
+    problems.push('bad-show-when');
   }
   return problems;
 };
@@ -356,9 +498,11 @@ export const checkMemberScene = (raw: unknown): TMemberSceneCheck => {
   if (tooLong || params.tooLong) {
     add('name-too-long');
   }
-  if (!GRAPH_STYLES.some((style) => style === raw.fallbackStyle)) {
-    add('bad-fallback');
-  }
+  // No fallback look is asked of a scene, or checked: a scene is only ever
+  // drawn as itself (Ivan, 2026-11-14: "we cannot have fallbacks"). A value
+  // a pack carries is ignored here, and one it lacks is filled when the app
+  // writes the pack, for FluidEQ 2.5.2 and before, which require it
+  // (`withLegacyFallbackStyle`).
   const swatch = Array.isArray(raw.swatch)
     ? raw.swatch.filter(
         (colour): colour is string =>
@@ -367,6 +511,14 @@ export const checkMemberScene = (raw: unknown): TMemberSceneCheck => {
     : [];
   if (swatch.length < 2 || swatch.length > 4) {
     add('bad-swatch');
+  }
+  // Absent is fine here: a build plays with colours of the app's choosing.
+  if (
+    windowColoursProblem(raw.windowColours) === 'bad' ||
+    windowColoursProblem(raw.windowColoursDay) === 'bad' ||
+    windowColourStopsProblem(raw.windowColourStops) === 'bad'
+  ) {
+    add('bad-window-colours');
   }
   if (raw.artwork !== undefined && !normalizeSceneArtwork(raw.artwork)) {
     add('bad-artwork', 'artwork');

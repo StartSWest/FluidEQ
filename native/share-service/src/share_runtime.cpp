@@ -91,11 +91,17 @@ ShareRuntime::ShareRuntime(Deps deps)
                     json::Value meter_json = json::Value::object({
                         {"sourceId", text(meter.source_id)},
                         {"bufferedMs", number(meter.buffered_ms)},
-                        {"peak", number(meter.peak)},
-                        {"rms", number(meter.rms)},
-                        {"waveform", message.attach(std::move(waveform),
-                                                    "Float32Array")},
                     });
+                    // Absent while the output's delay is unknown, as the
+                    // TypeScript leaves an undefined field out.
+                    if (meter.playback_ms) {
+                      meter_json.set("playbackMs", number(*meter.playback_ms));
+                    }
+                    meter_json.set("peak", number(meter.peak));
+                    meter_json.set("rms", number(meter.rms));
+                    meter_json.set("waveform",
+                                   message.attach(std::move(waveform),
+                                                  "Float32Array"));
                     message.json = json::Value::object({
                         {"type", text("meter")},
                         {"id", number(id)},

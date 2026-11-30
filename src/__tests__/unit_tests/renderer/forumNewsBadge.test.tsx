@@ -81,6 +81,8 @@ const installBridge = (
   issues: IForumTopicSummary[] = [],
 ) => {
   const bridge = {
+    // The Forum tells main when it has the zoom keys (`useReadingKeys`).
+    sendMessage: jest.fn(),
     forumState: jest.fn((): Promise<TForumAuthState> =>
       Promise.resolve({ status: 'signed-out' }),
     ),
@@ -102,6 +104,7 @@ const renderHelp = () =>
   render(
     <HelpMenu
       onTour={jest.fn()}
+      onReleaseNotes={jest.fn()}
       onTroubleshoot={jest.fn()}
       onReport={jest.fn()}
       onForum={jest.fn()}

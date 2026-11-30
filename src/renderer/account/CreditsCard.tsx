@@ -8,17 +8,22 @@ import { useCallback, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import DialogFrame from '../components/DialogFrame';
 import Glyph from '../community/Glyph';
-import MenuIcon from '../icons/MenuIcon';
-import { creditsUnit } from '../plus/credits';
+import { creditsText, creditsUnit } from '../plus/credits';
+import CreditCoin from '../plus/CreditCoin';
 import PackPurchase from '../plus/PackPurchase';
 import { useSceneStore } from '../plus/sceneStore';
 import { useTranslation } from '../utils/I18nContext';
 import useModalKeys from '../utils/useModalKeys';
 import '../styles/Gallery.scss';
 
-/** Getting credits from the account panel: the packs and nothing else. */
+/**
+ * Getting credits from the account panel: the packs and nothing else. Paying
+ * is the one thing to do here, so the window has one loud button, Pay, and
+ * its × to leave (Ivan, 2026-11-19: "make it even more clean for users"): a
+ * Done beside Pay was a second way out drawn like a second action.
+ */
 function CreditsDialog({ onClose }: { onClose: () => void }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const ids = useId();
   const surfaceRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -37,26 +42,28 @@ function CreditsDialog({ onClose }: { onClose: () => void }) {
     >
       <DialogFrame
         ref={surfaceRef}
-        className="gallery-report-dialog store-dialog"
-        icon={<MenuIcon name="credit" />}
+        className="gallery-report-dialog store-dialog store-dialog--credits"
+        icon={<Glyph name="credit" />}
         title={t('store.credits.buyTitle')}
         titleId={`${ids}-title`}
         description={<span id={`${ids}-lead`}>{t('store.credits.lead')}</span>}
+        // The credit itself, large, on a pool of light in the rail's room
+        // under the title, carrying how many the account has, and the count
+        // in words under it: a bare figure on a coin could be a price.
+        rail={
+          <div className="store-dialog__coin">
+            <CreditCoin size="l" badge={store?.balance ?? 0} />
+            {store && (
+              <span className="store-dialog__balance">
+                {creditsText(t, locale, store.balance)}
+              </span>
+            )}
+          </div>
+        }
         aria-describedby={`${ids}-lead`}
         closeLabel={t('support.close')}
         onClose={close}
-        footer={
-          <div className="dialog-frame__actions">
-            <button
-              ref={closeRef}
-              type="button"
-              className="button small subtle"
-              onClick={close}
-            >
-              {t('store.done')}
-            </button>
-          </div>
-        }
+        closeRef={closeRef}
       >
         {store && <PackPurchase store={store} />}
       </DialogFrame>
@@ -82,33 +89,37 @@ export default function CreditsCard() {
   const numbers = new Intl.NumberFormat(locale);
   return (
     <section className="credits-card" aria-labelledby="credits-card-title">
-      <span id="credits-card-title" className="plus-card__eyebrow">
-        {t('store.credits.title')}
-      </span>
-      <div className="credits-card__figures">
-        <span className="credits-card__balance">
-          <Glyph name="credit" />
-          <span className="credits-card__count">
-            {numbers.format(store.balance)}
+      {/* The account's credits as the panel's lead (Ivan, 2026-11-13: "put
+          get more credits"): the 3D coin, the balance large beside it, and
+          getting more as the loud action. */}
+      <div className="credits-card__hero">
+        <CreditCoin size="l" />
+        <div className="credits-card__figures">
+          <span id="credits-card-title" className="plus-card__eyebrow">
+            {t('store.credits.title')}
           </span>
-          {/* The half beside the whole ones, as the figure it adds to; the
-              line under says it in words for a screen reader. */}
-          {store.halfCredit && (
-            <span className="credits-card__fraction" aria-hidden="true">
-              ½
+          <span className="credits-card__balance">
+            <span className="credits-card__count">
+              {numbers.format(store.balance)}
             </span>
-          )}
-          <span className="credits-card__unit">
-            {creditsUnit(t, locale, store.balance)}
+            {/* The half beside the whole ones, as the figure it adds to; the
+                line under says it in words for a screen reader. */}
+            {store.halfCredit && (
+              <span className="credits-card__fraction" aria-hidden="true">
+                ½
+              </span>
+            )}
+            <span className="credits-card__unit">
+              {creditsUnit(t, locale, store.balance)}
+            </span>
           </span>
-        </span>
-        {/* Loud only while there is nothing to spend: with credits left, more
-            is not what the panel recommends. */}
+        </div>
         <button
           type="button"
-          className={`button small${store.balance > 0 ? ' subtle' : ''}`}
+          className="button credits-card__more"
           onClick={() => setBuying(true)}
         >
+          <Glyph name="credit" />
           {t(
             store.starterClaimed
               ? 'store.credits.buy'

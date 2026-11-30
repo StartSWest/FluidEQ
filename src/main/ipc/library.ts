@@ -24,18 +24,21 @@ import {
   shell,
 } from 'electron';
 import fs from 'fs';
+import path from 'path';
 import type { ILibrarySummary } from '../../common/library/query';
-import type {
-  ILibraryNormalizationAnalysis,
-  ILibraryTrack,
-} from '../../common/library/types';
+import type { ILibraryNormalizationAnalysis } from '../../common/library/types';
 import { createLibraryQueries } from '../library/libraryQuery';
-import { createTrackQuestions } from '../library/libraryTrackQuestions';
 import { buildRoot, queueLibraryFiles } from '../library/libraryQueueFiles';
 import parseLibraryRequest from '../library/libraryRequestGuard';
 import { createLibraryScanRunner } from '../library/libraryScanRunner';
 import { openLibraryStore } from '../library/libraryStoreOpen';
+import { readTrackFacts } from '../library/libraryTrackFacts';
 import { isLocalRendererPath } from '../rendererPaths';
+import { registerLibraryLyricsIpc } from './libraryLyricsIpc';
+import { registerLibrarySubtitlesIpc } from './librarySubtitlesIpc';
+import { releaseDspHostFile } from './dspHost';
+import { registerLibraryTagsIpc } from './libraryTagsIpc';
+import { moveLibraryPlaylistTracks } from './libraryPlaylists';
 import onWindowMessage from './windowMessages';
 
 /**
@@ -73,7 +76,11 @@ const isNormalizationAnalysis = (
   const candidate = value as Record<string, unknown>;
   return (
     (candidate.edges === undefined || isProgrammeEdges(candidate.edges)) &&
-    candidate.version === 2 &&
+    candidate.version === 3 &&
+    typeof candidate.maxShortTermLufs === 'number' &&
+    Number.isFinite(candidate.maxShortTermLufs) &&
+    candidate.maxShortTermLufs >= -120 &&
+    candidate.maxShortTermLufs <= 24 &&
     typeof candidate.truePeakDbtp === 'number' &&
     Number.isFinite(candidate.truePeakDbtp) &&
     candidate.truePeakDbtp >= -120 &&
@@ -116,21 +123,6 @@ export interface ILibraryIpc {
    * with the first paint.
    */
   readonly watchWindow: (window: BrowserWindow) => void;
-  /** The songs of these ids the library has, for the core's player. */
-  readonly tracks: (ids: readonly string[]) => ILibraryTrack[];
-  /** More of a song's genre, never one of `exclude` (`pickContinuation`). */
-  readonly continuation: (
-    seedId: string,
-    exclude: readonly string[],
-    count: number,
-  ) => string[];
-  /**
-   * Told when songs change: these ids (a measurement kept), or any of them
-   * (undefined: a scan, a folder removed).
-   */
-  readonly onTracksChanged: (
-    listener: (trackIds?: readonly string[]) => void,
-  ) => void;
 }
 
 /**
@@ -146,8 +138,6 @@ export const registerLibraryIpc = (deps: ILibraryIpcDeps): ILibraryIpc => {
   const { userDataDir, getMainWindow } = deps;
   const { store, wasReset } = openLibraryStore(userDataDir);
   const queries = createLibraryQueries(store);
-  // The two questions the core's player asks, asked directly.
-  const songs = createTrackQuestions(store.database);
 
   const summary = (): ILibrarySummary => ({
     version: store.version(),
@@ -162,12 +152,8 @@ export const registerLibraryIpc = (deps: ILibraryIpcDeps): ILibraryIpc => {
    * asks again for whatever it is showing. Never the songs themselves — the
    * whole index used to come down this way, every twenty-five files of a scan.
    */
-  const tracksChanged = new Set<(trackIds?: readonly string[]) => void>();
-  const noteTracksChanged = (trackIds?: readonly string[]): void =>
-    tracksChanged.forEach((listener) => listener(trackIds));
-  const announce = (trackIds?: readonly string[]): void => {
+  const announce = (): void => {
     getMainWindow()?.webContents.send('library-changed', summary());
-    noteTracksChanged(trackIds);
   };
 
   const scans = createLibraryScanRunner({
@@ -175,7 +161,7 @@ export const registerLibraryIpc = (deps: ILibraryIpcDeps): ILibraryIpc => {
     userDataDir,
     sendProgress: (progress) =>
       getMainWindow()?.webContents.send('library-scan-progress', progress),
-    announce: () => announce(),
+    announce,
   });
 
   /**
@@ -250,9 +236,6 @@ export const registerLibraryIpc = (deps: ILibraryIpcDeps): ILibraryIpc => {
   ipcMain.handle('library-root-remove', (_event, rawRootId: unknown) => {
     if (typeof rawRootId === 'string') {
       store.removeRoot(rawRootId);
-      // The window asks again from the summary it gets back; the core's
-      // player has to hear that a song it holds may be gone.
-      noteTracksChanged();
     }
     return summary();
   });
@@ -374,7 +357,7 @@ export const registerLibraryIpc = (deps: ILibraryIpcDeps): ILibraryIpc => {
       if (updated === undefined) {
         return false;
       }
-      announce([rawTrackId]);
+      announce();
       return true;
     },
   );
@@ -389,6 +372,87 @@ export const registerLibraryIpc = (deps: ILibraryIpcDeps): ILibraryIpc => {
     }
   });
 
+  // A folder of the Folders tree opened in Explorer. The folder is named
+  // by the tree, so it is opened only when a song the library knows lies
+  // beneath it: the window can name a folder of music, never any directory.
+  ipcMain.handle(
+    'library-reveal-folder',
+    async (_event, rawFolderId: unknown, rawTrackId: unknown) => {
+      if (typeof rawFolderId !== 'string' || typeof rawTrackId !== 'string') {
+        return;
+      }
+      const trackPath = store.trackPath(rawTrackId);
+      if (trackPath === undefined) {
+        return;
+      }
+      const folder = path.resolve(rawFolderId);
+      const relative = path.relative(folder, trackPath);
+      if (
+        relative === '' ||
+        relative.startsWith('..') ||
+        path.isAbsolute(relative)
+      ) {
+        return;
+      }
+      const failure = await shell.openPath(folder);
+      if (failure !== '') {
+        // eslint-disable-next-line no-console -- context-rich error; the press simply opened nothing
+        console.error(`Could not open the folder ${folder}: ${failure}`);
+      }
+    },
+  );
+
+  // The Details pane's facts about one song, read from its file. By id
+  // only, like Show in Explorer: the window never names a path to read.
+  ipcMain.handle('library-track-facts', async (_event, rawTrackId: unknown) => {
+    const trackPath =
+      typeof rawTrackId === 'string' && rawTrackId.length <= 512
+        ? store.trackPath(rawTrackId)
+        : undefined;
+    if (trackPath === undefined) {
+      return undefined;
+    }
+    return readTrackFacts(trackPath);
+  });
+
+  // The Lyrics tab's words, and lyrics the listener imports, by song id.
+  registerLibraryLyricsIpc({
+    userDataDir,
+    getMainWindow,
+    trackPath: store.trackPath,
+  });
+
+  // The tag editor: songs' tags read and written, by id.
+  registerLibraryTagsIpc({
+    userDataDir,
+    store,
+    getMainWindow,
+    announce,
+    releaseFile: releaseDspHostFile,
+    // A renamed song is a new id: playlists keep it, and the window's queue
+    // and views are told which id became which.
+    onTracksMoved: (moves) => {
+      moveLibraryPlaylistTracks(moves);
+      getMainWindow()?.webContents.send('library-tracks-moved', moves);
+    },
+  });
+
+  // A video's subtitles, and subtitles the viewer keeps with it, by id.
+  registerLibrarySubtitlesIpc({ getMainWindow, trackPath: store.trackPath });
+
+  // A play the window heard (`usePlayCounter`), by id only: an id the
+  // library does not know changes nothing and tells nobody.
+  ipcMain.handle('library-track-played', (_event, rawTrackId: unknown) => {
+    if (typeof rawTrackId !== 'string' || rawTrackId.length > 512) {
+      return false;
+    }
+    if (!store.notePlayed(rawTrackId, Date.now())) {
+      return false;
+    }
+    announce();
+    return true;
+  });
+
   // Once per process, on the first window actually shown: a window closed
   // before it ever showed leaves the rescan to the next one.
   let launchRescanStarted = false;
@@ -400,11 +464,6 @@ export const registerLibraryIpc = (deps: ILibraryIpcDeps): ILibraryIpc => {
   };
   return {
     trackPath: store.trackPath,
-    tracks: songs.tracks,
-    continuation: songs.continuation,
-    onTracksChanged: (listener) => {
-      tracksChanged.add(listener);
-    },
     watchWindow: (window) => {
       if (launchRescanStarted) {
         return;

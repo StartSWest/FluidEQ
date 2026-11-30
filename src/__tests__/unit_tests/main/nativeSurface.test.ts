@@ -15,6 +15,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * not.
  */
 
+import { DEFAULT_SCENE_CAMERA_CONTROL } from '../../../common/sceneCameraControl';
 import { DEFAULT_SCENE_PERFORMANCE } from '../../../common/scenePerformance';
 import type { TWallpaperCover } from '../../../common/wallpaper';
 import type {
@@ -91,7 +92,12 @@ const helper = () => {
   ) => void = () => undefined;
   startHelper.mockImplementation((_executable, _handle, onEvent) => {
     say = onEvent;
-    return { setVisible: (shown) => visible.push(shown), stop };
+    return {
+      setVisible: (shown) => visible.push(shown),
+      setTouch: jest.fn(),
+      setCameraKey: jest.fn(),
+      stop,
+    };
   });
   return {
     visible,
@@ -110,6 +116,8 @@ const surfaceOf = (
 ) => {
   const onFail = jest.fn();
   const onReady = jest.fn();
+  const onSceneDrawn = jest.fn();
+  const onSceneFailed = jest.fn();
   const surface = createNativeDesktopSurface({
     displayId: 7,
     bounds: { x: 0, y: 0, width: 1920, height: 1080 },
@@ -119,9 +127,13 @@ const surfaceOf = (
       motion: 'music',
     },
     scene: { pack, madeBy: extra.madeBy ?? 'fluideq' },
-    performance: DEFAULT_SCENE_PERFORMANCE,
+    performance: { ...DEFAULT_SCENE_PERFORMANCE, quality: 'full' },
+    cameraControl: DEFAULT_SCENE_CAMERA_CONTROL,
     tuning: undefined,
     daylight: () => undefined,
+    brightness: () => undefined,
+    locale: () => 'en',
+    scale: 1,
     executable: 'FluidEQ-Wallpaper.exe',
     pauseReason:
       extra.pause ?? ((cover) => (cover === 'none' ? undefined : 'covered')),
@@ -131,8 +143,10 @@ const surfaceOf = (
     rect: { x: 0, y: 0, width: 1920, height: 1080 },
     host,
     onBattery: extra.battery ?? (() => false),
+    onSceneDrawn,
+    onSceneFailed,
   });
-  return { surface, onFail, onReady };
+  return { surface, onFail, onReady, onSceneDrawn, onSceneFailed };
 };
 
 beforeEach(() => {
@@ -150,7 +164,7 @@ describe('a background drawn by the C++ host', () => {
     expect(startHelper).not.toHaveBeenCalled();
     fake.told().drawn(1);
     expect(startHelper).toHaveBeenCalledTimes(1);
-    const [executable, handle, , owner] = startHelper.mock.calls[0];
+    const [executable, handle, , , owner] = startHelper.mock.calls[0];
     expect(executable).toBe('FluidEQ-Wallpaper.exe');
     expect(handle.readBigUInt64LE()).toBe(BigInt(0x1234));
     // The helper checks the window belongs to the process that drew it.
@@ -162,7 +176,9 @@ describe('a background drawn by the C++ host', () => {
     helper();
     surfaceOf(fake.host, { madeBy: 'member' });
     expect(fake.monitor.shown).toEqual([{ id: 1, measured: false }]);
+    // Full: the whole picture, pinned (`drawnByHostAt`).
     expect(fake.opened()).toEqual({
+      pinned: 1,
       autoFloor: 0.35,
       fsr: true,
       smoothing: 'best',
@@ -228,11 +244,12 @@ describe('a background drawn by the C++ host', () => {
       1000 / 60,
     );
     surface.retunePerformance({
-      ...DEFAULT_SCENE_PERFORMANCE,
-      resolution: 'performance',
+      quality: 'full',
+      frameRate: 'thirty',
     });
     expect(fake.monitor.chosen[fake.monitor.chosen.length - 1]).toMatchObject({
-      pinned: 0.5,
+      pinned: 1,
+      paceMs: 1000 / 30,
     });
     expect(fake.monitor.chosen).toHaveLength(2);
   });
@@ -251,6 +268,24 @@ describe('a background drawn by the C++ host', () => {
     fake.told().failed(0, 'lost', 'the GPU was reset');
     expect(onFail).toHaveBeenCalledWith('renderer');
     expect(fake.monitor.closed).toBe(1);
+  });
+
+  it("hands the scene's own failures to the manager, as a page's are", () => {
+    // A compile or a GPU reset in the shader is answered by an earlier build
+    // in its place, or the monitor refused (`surfaceFailed`), never as the
+    // host failing.
+    const fake = fakeHost();
+    helper();
+    const { onFail, onSceneFailed, onSceneDrawn } = surfaceOf(fake.host);
+    fake.told().drawn(1);
+    fake.told().drawn(1);
+    expect(onSceneDrawn).toHaveBeenCalledTimes(1);
+    fake.told().failed(1, 'compile', 'error at line 3');
+    expect(onSceneFailed).toHaveBeenCalledWith('compile');
+    expect(onFail).not.toHaveBeenCalled();
+    // POSITIVE CONTROL: anything else is the host's, and the monitor fails.
+    fake.told().failed(1, 'too-heavy', 'over budget');
+    expect(onFail).toHaveBeenCalledWith('renderer');
   });
 
   it('closes the monitor and stops the helper when released', () => {

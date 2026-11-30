@@ -22,8 +22,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'theme' as *;
 
 // The round cap's body: the field's colour as the theme paints it, taken on
-// the root. Under the Backdrop the panes wear a veiled, see-through field
-// (`SceneCover.scss`), and a cap made of it let the picture show through.
+// the root, so a pane that wears a see-through field (the amp's glass) never
+// lets the picture show through a cap made of it.
 :root {
   --range-cap-body: var(--surface-field);
 }
@@ -104,23 +104,29 @@ $range-rail-width: 4px;
     bottom: 0;
     width: $range-slot-width;
     margin-left: -$range-slot-width * 0.5;
-    background: rgba($edge-tint, 0.24);
+    background: color-mix(in srgb, $edge-tint 24%, transparent);
   }
 
   // Down the rail, the band's own frequency (`BandLevels`): the music at that
   // band lighting the line it is shaped by. At a little over half the band's
   // colour, so the fill laid over it — twice as wide, at full strength —
   // still reads as the gain; a crisp line and no bloom. Only its opacity
-  // follows the music, and the short fade keeps a stepped level reading as a
-  // blink rather than as a flicker.
+  // follows the music, in the twelve steps `BandLevels` writes on it.
+  //
+  // No fade between steps. A 90 ms transition kept every glow on the page
+  // mid-transition for as long as music played - the level steps about
+  // seventeen times a second a band - and the browser ticked all 31 of them
+  // on the main thread: measured in the running window at 240 Hz (2026-11-16),
+  // 4,200 restyles a second, and the EQ page's main thread 74% busy against
+  // 56% without the fade.
   &__glow {
     top: 0;
     bottom: 0;
     width: $range-slot-width;
     margin-left: -$range-slot-width * 0.5;
     background: color-mix(in srgb, var(--slider-color) 55%, transparent);
-    opacity: var(--band-level, 0);
-    transition: opacity 90ms linear;
+    // Dark until `BandLevels` writes the band's level here, inline.
+    opacity: 0;
     will-change: opacity;
   }
 
@@ -233,7 +239,7 @@ $range-rail-width: 4px;
 
       &::-webkit-slider-thumb {
         background: var(--range-face-foot);
-        box-shadow: 0 0 0 2px rgba($edge-tint, 0.3);
+        box-shadow: 0 0 0 2px color-mix(in srgb, $edge-tint 30%, transparent);
         cursor: default;
         transform: none;
       }
@@ -265,5 +271,25 @@ $range-rail-width: 4px;
   .arrow-up path,
   .arrow-down path {
     fill: var(--slider-color);
+  }
+}
+
+// ON A LIGHT WINDOW the fader is a console's (Ivan's pick B, "Consola",
+// 2026-11-18): the rail a recessed well, the cap lit from above and cut out
+// by an edge you can see. Worked out from the panel as above, which on a
+// light window is white: lit from above it had nothing to step up to, so the
+// face, its foot and the panel were one white and its edge (0.84) a ghost.
+// The well's shadow is on its left and top, the light's other side.
+:root[data-window-ink='dark'] .range {
+  --range-face-top: var(--surface-panel);
+  --range-face-foot: oklch(from var(--surface-panel) calc(l - 0.07) c h);
+  --range-edge: oklch(from var(--surface-panel) calc(l - 0.32) c h);
+  --range-frame: oklch(from var(--surface-panel) calc(l - 0.12) c h);
+
+  .range__groove {
+    width: 6px;
+    margin-left: -3px;
+    background: color-mix(in srgb, $edge-tint 11%, $surface-panel);
+    box-shadow: inset 1px 1px 2px color-mix(in srgb, $black 16%, transparent);
   }
 }

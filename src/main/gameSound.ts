@@ -4,249 +4,376 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+/**
+ * A game's own sound, kept as a profile of its own on each output, and the
+ * output's own profile put back when the game is over (Ivan, 2026-11-02).
+ *
+ * The copy is a profile file in the output's folder under a hidden name, so
+ * it is played, flushed and saved by every path that already plays, flushes
+ * and saves a profile. An edit made while the game's sound is on lands in the
+ * game's copy because that copy is the profile attached, and nothing that
+ * keeps a sound had to learn a second kind of sound. What has to be kept
+ * beside it is the profile the output had before (`IGameLoan`), so the music
+ * sound comes back exactly when the game ends.
+ */
+
+import { createHash, randomUUID } from 'crypto';
+import fs from 'fs';
+import path from 'path';
 import log from 'electron-log';
-import type { IKeptGames } from '../common/coreCopies';
-import type { IState } from '../common/constants';
-import { namedDspPreset } from '../common/dsp/presetName';
-import { activeDspPresetId } from '../common/dsp/presetPick';
-import type { IUserDspPreset } from '../common/dsp/userPresets';
+import { AUTOMATIC_PRESET_PREFIX, isBandEnabled } from '../common/constants';
+import type { IDeviceProfileSettings } from '../common/constants';
+import type { IPresetV2 } from '../common/profileTypes';
+import { FLAT_TONE, toTone } from '../common/tone';
 import {
-  IGameProgram,
-  IGameSoundMemory,
-  IGameSoundStep,
-  gameProfileFor,
-  gameSoundEndStep,
-  gameSoundStep,
-} from '../common/games';
-import type { Translate } from '../common/i18n';
-import type { IKeptFile } from '../core/files/keptFile';
-import type { IMainSession } from './mainSession';
-import { playingRack } from './outputRack';
-
-/** The game whose sound is on, and the chain it put on. */
-export interface IGameSounding {
-  gameId: string;
-  presetId: string;
-}
-
-/** What the card on the desktop says: the words, and the game's icon. */
-export interface IGameCard {
-  what: string;
-  game: string;
-  icon?: string;
-}
-
-export interface IGameSoundDeps {
-  state: IState;
-  session: IMainSession;
-  /** The Games page's switch and profiles, as the core keeps them. */
-  games: IKeptFile<IKeptGames>;
-  savedChains: () => readonly IUserDspPreset[];
-  /** The output Windows plays put in the editor, under a profile mutation. */
-  openPlayingOutput: () => Promise<boolean>;
-  /** A quick pick on the output being edited; whether it landed. */
-  pick: (presetId: string) => Promise<void>;
-  /** The song memory, whose loan comes off before a game's sound goes on. */
-  songMemory: {
-    yieldSound: () => Promise<void>;
-    hold: (held: boolean) => void;
-    ownPresetId: (current: string) => string;
-  };
-  /** The watcher waits on this process's end; 0 for none. */
-  holdProcess: (pid: number) => void;
-  showCard: (card: IGameCard) => void;
-  /** The window shows which game's sound is on. */
-  tellWindow: (sounding: IGameSounding | undefined) => void;
-  /** One of this listener's games is in front, or has left it. */
-  onPlaying: (playing: boolean) => void;
-  /** The listener's language, the card's. */
-  t: Translate;
-}
+  gamingProfileName,
+  IGameCopySound,
+  IYoursGamingProfile,
+  IYoursSoundSummary,
+  TGameSeed,
+} from '../common/gaming';
+import { clampDspSettings } from '../common/dsp/chain';
+import { gameCurveVoicing } from '../common/dsp/gameCurves';
+import {
+  dspPresetVoicing,
+  dspVoicingPresetId,
+} from '../common/dsp/presetVoicing';
+import { scheduleWrite } from './asyncWriter';
+import neutralProfileSound from './neutralProfileSound';
 
 /**
- * The sound a game puts on, and keeps until the game is over, decided by the
- * core where the program watcher already runs (`ipc/games.ts`), so a game
- * switches the sound with the window minimised, behind the game, or closed.
- *
- * The rules are `common/games.ts`, values in and a step out. A game's sound
- * goes on when it comes forward and stays until that program ends: losing
- * the front is somebody alt-tabbing, not somebody finishing, and the watcher
- * waits on the game's own process rather than on anything timed. It goes on
- * the output Windows plays, the editor brought back there first, and a
- * song's lent sound comes off before it, so the game's lands on the
- * listener's own and nothing hands the song's back over it.
- *
- * One step at a time, in the order Windows reported them.
+ * Hidden like the automatic profiles, by the same prefix, so no profile list
+ * ever shows a game's copy as one of the listener's profiles.
  */
-export const createGameSound = ({
-  state,
-  session,
-  games,
-  savedChains,
-  openPlayingOutput,
-  pick,
-  songMemory,
-  holdProcess,
-  showCard,
-  tellWindow,
-  onPlaying,
-  t,
-}: IGameSoundDeps) => {
-  let memory: IGameSoundMemory = {};
-  /** The game being waited on the end of, so a stale end changes nothing. */
-  let held = 0;
-  let sounding: IGameSounding | undefined;
-  let steps: Promise<void> = Promise.resolve();
+const GAME_COPY_PREFIX = `${AUTOMATIC_PRESET_PREFIX}game-`;
 
-  /** The preset playing on the edited output, rack or curve. */
-  const presetNow = () =>
-    activeDspPresetId(playingRack(state, session), state.voicing) ?? '';
+export const gameCopyName = (gameId: string): string =>
+  `${GAME_COPY_PREFIX}${createHash('sha1')
+    .update(gameId)
+    .digest('hex')
+    .slice(0, 12)}`;
 
-  /** Only while the chain playing is still the one the game put on. */
-  const holdSongs = () =>
-    songMemory.hold(
-      sounding !== undefined && sounding.presetId === presetNow(),
-    );
+export const isGameCopyName = (presetName: string): boolean =>
+  presetName.startsWith(GAME_COPY_PREFIX);
 
-  const say = (next: IGameSounding | undefined) => {
-    if (
-      sounding?.gameId === next?.gameId &&
-      sounding?.presetId === next?.presetId
-    ) {
-      return;
-    }
-    sounding = next;
-    tellWindow(next);
-    holdSongs();
-  };
+/**
+ * The copy as it was made, beside it: what "tuned" is measured from
+ * (`gameSoundParts.ts`). Hidden by the same prefix, never attached.
+ */
+export const gameOriginName = (gameId: string): string =>
+  `${gameCopyName(gameId)}-origin`;
 
-  const enqueue = (step: () => Promise<void>): Promise<void> => {
-    steps = steps.then(step).catch((error: unknown) => {
-      log.error('A game’s sound could not be switched', error);
-    });
-    return steps;
-  };
+/** Which game an output is lending its sound to, and what to give back. */
+export interface IGameLoan {
+  gameId: string;
+  /** The profile the output had before the game: the music sound. */
+  musicPresetName: string;
+}
 
-  const card = (
-    kind: 'loaded' | 'restored',
-    presetId: string,
-    game: { name: string; icon?: string },
-  ) => {
-    // A restore to nothing is the rack going off, which has no name: "Custom"
-    // there would be the card inventing a chain.
-    const preset =
-      namedDspPreset(presetId, savedChains(), t) ?? t('dsp.eqPreset.custom');
-    let what = t('games.toast.loaded', { preset });
-    if (kind === 'restored') {
-      what =
-        presetId === ''
-          ? t('games.toast.restoredNone')
-          : t('games.toast.restored', { preset });
-    }
-    showCard({
-      what,
-      game:
-        kind === 'restored'
-          ? t('games.toast.afterGame', { game: game.name })
-          : t('games.toast.forGame', { game: game.name }),
-      ...(game.icon ? { icon: game.icon } : {}),
-    });
-  };
+const LOANS_FILE = 'game-sound.json';
+const PROFILES_DIR = 'gaming-profiles';
 
-  /** Remember the step, and put on what it chose. An empty chain is none. */
-  const take = async (step: IGameSoundStep) => {
-    memory = step.memory;
-    if (step.select === undefined) {
-      return;
-    }
-    await songMemory.yieldSound();
-    await pick(step.select === '' ? 'none' : step.select);
-  };
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
 
-  /** The game whose sound is on has ended, or the switch went off. */
-  const letGo = async (over: { name: string; icon?: string } | undefined) => {
-    held = 0;
-    say(undefined);
-    if (!(await openPlayingOutput())) {
-      return;
-    }
-    const step = gameSoundEndStep(memory, presetNow());
-    if (step.select !== undefined && over) {
-      card('restored', step.select, over);
-    }
-    await take(step);
-  };
+const isLoan = (value: unknown): value is IGameLoan =>
+  isObject(value) &&
+  typeof value.gameId === 'string' &&
+  value.gameId !== '' &&
+  typeof value.musicPresetName === 'string' &&
+  value.musicPresetName !== '';
 
-  return {
-    /** Windows put `program` in front. */
-    heard: (program: IGameProgram): Promise<void> => {
-      const { enabled, profiles } = games.read();
-      const profile = enabled
-        ? gameProfileFor(profiles, program.path)
-        : undefined;
-      onPlaying(profile !== undefined);
-      // A program with no sound of its own changes nothing — its step keeps
-      // the memory as it is — so the editor is not pulled back to the
-      // playing output for every alt-tab.
-      const wanted = profile?.presetId;
-      if (!enabled || !profile || wanted === undefined || wanted === '') {
-        return Promise.resolve();
-      }
-      return enqueue(async () => {
-        if (!(await openPlayingOutput())) {
-          return;
+/**
+ * The loans, kept on disk.
+ *
+ * On disk because a game's sound outlives nothing but the window: quitting,
+ * a crash or a power cut mid-game leaves the output attached to the game's
+ * copy, and the next launch must know which profile was the listener's own
+ * to give it back (`returnGameLoans`).
+ */
+export const createGameLoans = (userDataDir: string) => {
+  const filePath = path.join(userDataDir, LOANS_FILE);
+  const loans = new Map<string, IGameLoan>();
+  try {
+    const parsed: unknown = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    const stored = isObject(parsed) ? parsed.loans : undefined;
+    if (isObject(stored)) {
+      Object.entries(stored).forEach(([deviceId, loan]) => {
+        if (isLoan(loan)) {
+          loans.set(deviceId, {
+            gameId: loan.gameId,
+            musicPresetName: loan.musicPresetName,
+          });
         }
-        // The listener's own preset is what goes back at the game's end,
-        // never a song's that is only lent to it.
-        const step = gameSoundStep(
-          memory,
-          wanted,
-          songMemory.ownPresetId(presetNow()),
-        );
-        // Asked to be told when this game ends every time it comes forward,
-        // not only when the chain changes: the game may already be running.
-        // One process is held, the one whose window came forward.
-        if (program.pid) {
-          held = program.pid;
-          holdProcess(program.pid);
-          say({ gameId: profile.id, presetId: wanted });
-        }
-        // A card for the switch itself, never for a game whose sound was
-        // already the one playing.
-        if (step.select !== undefined) {
-          card('loaded', step.select, profile);
-        }
-        await take(step);
-        holdSongs();
       });
+    }
+  } catch (error) {
+    // Nothing kept yet is the normal first run; anything else is a file
+    // somebody can still read, so say what went wrong with it.
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+      log.warn('Could not read the games’ sound loans', error);
+    }
+  }
+  const persist = (): Promise<void> =>
+    scheduleWrite(
+      filePath,
+      JSON.stringify({ loans: Object.fromEntries(loans) }, null, 2),
+    );
+  return {
+    get: (deviceId: string): IGameLoan | undefined => loans.get(deviceId),
+    entries: (): [string, IGameLoan][] => [...loans.entries()],
+    set: (deviceId: string, loan: IGameLoan): Promise<void> => {
+      loans.set(deviceId, loan);
+      return persist();
     },
-    /** The process the watcher held has ended. */
-    ended: (pid: number): Promise<void> => {
-      if (pid === 0 || pid !== held) {
+    remove: (deviceId: string): Promise<void> => {
+      if (!loans.delete(deviceId)) {
         return Promise.resolve();
       }
-      const over = sounding
-        ? games.read().profiles.find((one) => one.id === sounding?.gameId)
-        : undefined;
-      return enqueue(() => letGo(over));
+      return persist();
     },
     /**
-     * The profiles or the switch changed. Switched off while a game's sound
-     * was on: the sound from before goes back now, as it would have when the
-     * game closed — no card, the listener is pressing the switch that did it.
+     * The music profile renamed while a game has the output: what is given
+     * back follows it. Kept by its old name, the loan handed back a profile
+     * that no longer existed, and when the game ended the output lost the
+     * sound it had lent — an empty profile on the output being edited, none
+     * at all on another.
      */
-    gamesChanged: (): Promise<void> => {
-      if (games.read().enabled || held === 0) {
+    renameMusic: (
+      deviceId: string,
+      oldName: string,
+      newName: string,
+    ): Promise<void> => {
+      const loan = loans.get(deviceId);
+      if (loan?.musicPresetName !== oldName) {
         return Promise.resolve();
       }
-      holdProcess(0);
-      onPlaying(false);
-      return enqueue(() => letGo(undefined));
+      loans.set(deviceId, { ...loan, musicPresetName: newName });
+      return persist();
     },
-    /** What plays may have changed: the song memory's hold follows it. */
-    soundMayHaveChanged: holdSongs,
-    sounding: () => sounding,
   };
 };
 
-export type TGameSound = ReturnType<typeof createGameSound>;
+export type TGameLoans = ReturnType<typeof createGameLoans>;
+
+/**
+ * Every output lent to a game gets its own profile back, before anything is
+ * played. Run once at launch: whatever game was being played is no longer
+ * known to be, and one that still is comes back to the front and is lent
+ * again. Returns whether any assignment changed, so the caller saves them.
+ */
+export const returnGameLoans = (
+  loans: TGameLoans,
+  settings: IDeviceProfileSettings,
+): boolean => {
+  let changed = false;
+  loans.entries().forEach(([deviceId, loan]) => {
+    const assignment = settings.assignments[deviceId];
+    if (assignment && isGameCopyName(assignment.presetName)) {
+      assignment.presetName = loan.musicPresetName;
+      changed = true;
+    }
+    loans.remove(deviceId).catch((error) => {
+      log.error('Could not forget a game’s sound loan', error);
+    });
+  });
+  return changed;
+};
+
+/**
+ * A game's sound with Game mode on, as every one plays (Ivan, 2026-11-03:
+ * "any game lab preset need to turn gaming on for low lag"). A copy is made
+ * with it and gets it back each time it is loaded (`ipc/gameSound.ts`), so
+ * a game switched to Game mode off by hand plays with low lag again the
+ * next time it comes to the front.
+ */
+export const withGameMode = (sound: IPresetV2): IPresetV2 => ({
+  ...sound,
+  dsp: clampDspSettings({ ...(sound.dsp ?? {}), gameMode: true }),
+});
+
+/** Whether a game's sound already plays with Game mode on. */
+export const hasGameMode = (sound: IPresetV2): boolean =>
+  sound.dsp?.gameMode === true;
+
+/**
+ * A game's copy as its Gaming profile makes it: the first one, and again on
+ * Reset to the profile.
+ *
+ * One of the listener's own is its whole saved sound. A ready-made one is a
+ * new profile's sound (`neutralProfileSound`) with the profile's rack and
+ * its own game curve on the Preset layer, named after it ("Competitive",
+ * `gameCurves.ts`) — an old row's chain, the chain's own curve, as picking
+ * the chain puts it there. Nothing comes from the music: the copy used to
+ * take the output's
+ * EQ, Tone and curves, so resetting a game put the music's tuning into it
+ * (Ivan, 2026-11-03). Only Auto normalize is carried over, a switch the
+ * listener keeps rather than a part of any sound. Either way Game mode is
+ * on (`withGameMode`).
+ */
+export const gameCopyFromSeed = (
+  music: IPresetV2,
+  seed: TGameSeed,
+  yours: IPresetV2 | undefined,
+): IPresetV2 | undefined => {
+  if (seed.kind === 'yours') {
+    return yours ? withGameMode(yours) : undefined;
+  }
+  const dsp = clampDspSettings(seed.dsp);
+  const chainCurve = seed.curve
+    ? dspPresetVoicing(dsp.presetId, seed.curve)
+    : undefined;
+  return withGameMode({
+    ...neutralProfileSound(),
+    isAutoPreAmpOn: music.isAutoPreAmpOn,
+    dsp,
+    voicing: seed.gameCurve ? gameCurveVoicing(seed.gameCurve) : chainCurve,
+  });
+};
+
+/** One of the listener's own Gaming profiles, with its whole sound. */
+interface IYoursFile extends IYoursGamingProfile {
+  sound: IPresetV2;
+}
+
+const SAFE_ID = /^[a-f0-9-]{8,64}$/;
+
+/**
+ * What a saved sound plays, for its card: its curve, its chain and the Game
+ * filter's dials while the filter is on (`IYoursSoundSummary`).
+ */
+export const yoursSummary = (sound: IPresetV2): IYoursSoundSummary => {
+  const dsp = clampDspSettings(sound.dsp);
+  const curveId = dspVoicingPresetId(sound.voicing);
+  const { enabled, lift, voices, environment } = dsp.footsteps;
+  return {
+    ...(curveId ? { curveId } : {}),
+    ...(dsp.presetId ? { chainId: dsp.presetId } : {}),
+    ...(enabled ? { footsteps: { lift, voices, environment } } : {}),
+  };
+};
+
+/**
+ * What a game's copy plays, for its page while the sound is off
+ * (`IGameCopySound`): the rack whole, since the page reads it as the DSP
+ * page reads the live one, and of the rest only what the page says. The
+ * band count and the correction are read as the Lab's lamps read the live
+ * sound (`GamingGamePanel`).
+ */
+export const gameCopySound = (sound: IPresetV2): IGameCopySound => {
+  const curveId = dspVoicingPresetId(sound.voicing);
+  return {
+    dsp: clampDspSettings(sound.dsp),
+    ...(curveId ? { curveId } : {}),
+    bands: Object.values(sound.filters).filter(
+      (band) => isBandEnabled(band) && band.gain !== 0,
+    ).length,
+    tone: toTone(sound.tone) ?? FLAT_TONE,
+    hasCorrection: Boolean(sound.headphone) || Boolean(sound.convolution),
+  };
+};
+
+const isYoursFile = (value: unknown): value is IYoursFile =>
+  isObject(value) &&
+  typeof value.id === 'string' &&
+  SAFE_ID.test(value.id) &&
+  typeof value.name === 'string' &&
+  typeof value.from === 'string' &&
+  typeof value.savedAt === 'number' &&
+  isObject(value.sound);
+
+/**
+ * The listener's own Gaming profiles: one file each, sound and name, in a
+ * folder of their own under the app's data — apart from every output's
+ * profiles, because a Gaming profile is a starting point for any output.
+ */
+export const createYoursGamingProfiles = (userDataDir: string) => {
+  const dir = path.join(userDataDir, PROFILES_DIR);
+  const fileOf = (id: string): string => {
+    if (!SAFE_ID.test(id)) {
+      throw new Error(`Not a Gaming profile id: ${id}`);
+    }
+    return path.join(dir, `${id}.json`);
+  };
+  const readFile = (id: string): IYoursFile | undefined => {
+    try {
+      const parsed: unknown = JSON.parse(fs.readFileSync(fileOf(id), 'utf8'));
+      return isYoursFile(parsed) && parsed.id === id ? parsed : undefined;
+    } catch (error) {
+      log.warn('Could not read a Gaming profile', id, error);
+      return undefined;
+    }
+  };
+  const write = (file: IYoursFile): Promise<void> => {
+    fs.mkdirSync(dir, { recursive: true });
+    return scheduleWrite(fileOf(file.id), JSON.stringify(file, null, 2));
+  };
+  const list = (): IYoursGamingProfile[] => {
+    let names: string[];
+    try {
+      names = fs.readdirSync(dir);
+    } catch {
+      return [];
+    }
+    return names
+      .filter((name) => name.endsWith('.json'))
+      .map((name) => readFile(name.slice(0, -'.json'.length)))
+      .filter((file): file is IYoursFile => file !== undefined)
+      .map(({ id, name, from, savedAt, sound }) => ({
+        id,
+        name,
+        from,
+        savedAt,
+        summary: yoursSummary(sound),
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  };
+  return {
+    list,
+    sound: (id: string): IPresetV2 | undefined => readFile(id)?.sound,
+    save: async (
+      name: string,
+      from: string,
+      sound: IPresetV2,
+    ): Promise<IYoursGamingProfile> => {
+      const kept = gamingProfileName(name);
+      if (!kept) {
+        throw new Error('A Gaming profile needs a name.');
+      }
+      const file: IYoursFile = {
+        id: randomUUID(),
+        name: kept,
+        from: from.slice(0, 200),
+        savedAt: Date.now(),
+        sound,
+      };
+      await write(file);
+      return {
+        id: file.id,
+        name: file.name,
+        from: file.from,
+        savedAt: file.savedAt,
+      };
+    },
+    update: async (id: string, sound: IPresetV2): Promise<void> => {
+      const file = readFile(id);
+      if (!file) {
+        throw new Error('That Gaming profile is gone.');
+      }
+      await write({ ...file, sound, savedAt: Date.now() });
+    },
+    rename: async (id: string, name: string): Promise<void> => {
+      const file = readFile(id);
+      const kept = gamingProfileName(name);
+      if (!file || !kept) {
+        throw new Error('That Gaming profile cannot take that name.');
+      }
+      await write({ ...file, name: kept });
+    },
+    remove: (id: string): void => {
+      fs.rmSync(fileOf(id), { force: true });
+    },
+  };
+};
+
+export type TYoursGamingProfiles = ReturnType<typeof createYoursGamingProfiles>;

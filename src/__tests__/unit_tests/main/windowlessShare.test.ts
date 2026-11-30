@@ -8,11 +8,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * @jest-environment node
  */
 
-import {
-  NO_PLAYER_VIEW,
-  type ILibraryPlayerView,
-} from '../../../common/library/playerWire';
-import type { ILibraryTrack } from '../../../common/library/types';
 import type {
   ILanRemoteAudioSignal,
   IRemoteNowPlaying,
@@ -27,35 +22,20 @@ import type { ISystemMediaSnapshot } from '../../../main/systemMedia';
  * Share Audio with the window let go in the tray: what plays here told to
  * the linked computers, their presses carried out here, and one player at a
  * time across the wire — main's, by the window's rules, so a link no longer
- * keeps the whole window loaded.
+ * keeps the whole window loaded. With no window the one player left is the
+ * machine's own, from the media watcher: the Library plays from the page,
+ * which holds the window while it does.
  */
 
-const track: ILibraryTrack = {
-  id: 't1',
-  rootId: 'r',
-  path: 'C:\\music\\song.flac',
-  kind: 'audio',
-  isPlayable: true,
-  title: 'Song',
-  artist: 'Band',
-  sizeBytes: 1,
-  mtimeMs: 1,
-  addedAt: 1,
-};
-
-const playingSong = (isPlaying: boolean): ILibraryPlayerView => ({
-  ...NO_PLAYER_VIEW,
-  track,
-  isPlaying,
-  deck: 'host',
-});
-
-const media = (isPlaying: boolean): ISystemMediaSnapshot => ({
+const media = (
+  isPlaying: boolean,
+  positionMs = 30_000,
+): ISystemMediaSnapshot => ({
   app: 'Spotify.exe',
   title: 'Tune',
   artist: 'Singer',
   isPlaying,
-  positionMs: 30_000,
+  positionMs,
   durationMs: 200_000,
   canNext: true,
   canPrevious: true,
@@ -83,16 +63,17 @@ const linkedPeer = (id: string, overrides: Partial<IWindowlessPeer> = {}) => ({
   ...overrides,
 });
 
+const depsFor = (sent: ILanRemoteAudioSignal[], singlePlayer: boolean) => ({
+  send: (message: ILanRemoteAudioSignal) => sent.push(message),
+  system: jest.fn(),
+  pauseOtherPlayers: jest.fn(),
+  isSinglePlayer: () => singlePlayer,
+  setSinglePlayer: jest.fn(),
+});
+
 const setUp = (singlePlayer = true) => {
   const sent: ILanRemoteAudioSignal[] = [];
-  const deps = {
-    send: (message: ILanRemoteAudioSignal) => sent.push(message),
-    library: jest.fn(),
-    system: jest.fn(),
-    pauseOtherPlayers: jest.fn(),
-    isSinglePlayer: () => singlePlayer,
-    setSinglePlayer: jest.fn(),
-  };
+  const deps = depsFor(sent, singlePlayer);
   const share = createWindowlessShare(deps);
   // The page was there and has just gone: this decides from here.
   share.pageSaid();
@@ -118,11 +99,11 @@ describe('this computer’s player, told to the linked computers', () => {
       signal: { kind: 'now-playing', playing: theirSong(true) },
     });
 
-    share.libraryViewed(playingSong(true));
+    share.systemSaid(media(true));
 
     const told = nowPlaying().filter(
       ({ signal }) =>
-        signal.kind === 'now-playing' && signal.playing?.title === 'Song',
+        signal.kind === 'now-playing' && signal.playing?.title === 'Tune',
     );
     expect(told.map(({ peerId }) => peerId)).toEqual(['a', 'b']);
     told.forEach(({ signal }) =>
@@ -133,17 +114,10 @@ describe('this computer’s player, told to the linked computers', () => {
 
   it('what was already playing when the page left is told, never as a press', () => {
     const sent: ILanRemoteAudioSignal[] = [];
-    const share = createWindowlessShare({
-      send: (message) => sent.push(message),
-      library: jest.fn(),
-      system: jest.fn(),
-      pauseOtherPlayers: jest.fn(),
-      isSinglePlayer: () => true,
-      setSinglePlayer: jest.fn(),
-    });
+    const share = createWindowlessShare(depsFor(sent, true));
     share.pageSaid();
     share.linked([linkedPeer('a')]);
-    share.libraryViewed(playingSong(true));
+    share.systemSaid(media(true));
     // The page decides while it is there.
     expect(sent).toHaveLength(0);
 
@@ -151,7 +125,7 @@ describe('this computer’s player, told to the linked computers', () => {
     expect(sent).toHaveLength(1);
     expect(sent[0].signal).toMatchObject({
       kind: 'now-playing',
-      playing: { title: 'Song', isPlaying: true },
+      playing: { title: 'Tune', isPlaying: true },
     });
     expect(sent[0].signal).not.toHaveProperty('started');
   });
@@ -159,22 +133,20 @@ describe('this computer’s player, told to the linked computers', () => {
   it('says it again at most once a second, and to a paused link never', () => {
     const { share, nowPlaying } = setUp();
     share.linked([linkedPeer('a'), linkedPeer('p', { paused: true })]);
-    share.libraryViewed(playingSong(true));
-    share.libraryClock({ trackId: 't1', positionMs: 1_000, durationMs: 9_000 });
+    share.systemSaid(media(true, 1_000));
     const before = nowPlaying().length;
-    share.libraryClock({ trackId: 't1', positionMs: 1_400, durationMs: 9_000 });
+    share.systemSaid(media(true, 1_400));
     expect(nowPlaying()).toHaveLength(before);
-    share.libraryClock({ trackId: 't1', positionMs: 2_000, durationMs: 9_000 });
+    share.systemSaid(media(true, 2_000));
     expect(nowPlaying()).toHaveLength(before + 1);
     expect(nowPlaying().some(({ peerId }) => peerId === 'p')).toBe(false);
   });
 });
 
 describe('a press on a linked computer', () => {
-  it('stops the Library and the machine’s players, and pauses the others', () => {
+  it('stops the machine’s players, and pauses the others', () => {
     const { share, deps, pausesTo } = setUp();
     share.linked([linkedPeer('a'), linkedPeer('b')]);
-    share.libraryViewed(playingSong(true));
     share.systemSaid(media(true));
     share.heard({
       peerId: 'b',
@@ -186,10 +158,6 @@ describe('a press on a linked computer', () => {
       signal: { kind: 'now-playing', playing: theirSong(true), started: true },
     });
 
-    expect(deps.library).toHaveBeenCalledWith({
-      kind: 'setPlaying',
-      isPlaying: false,
-    });
     expect(deps.pauseOtherPlayers).toHaveBeenCalled();
     expect(pausesTo()).toContain('b');
     expect(pausesTo()).not.toContain('a');
@@ -199,23 +167,23 @@ describe('a press on a linked computer', () => {
     // POSITIVE CONTROL for the case above: the same press, switch off.
     const { share, deps } = setUp(false);
     share.linked([linkedPeer('a')]);
-    share.libraryViewed(playingSong(true));
+    share.systemSaid(media(true));
     share.heard({
       peerId: 'a',
       signal: { kind: 'now-playing', playing: theirSong(true), started: true },
     });
-    expect(deps.library).not.toHaveBeenCalled();
+    expect(deps.pauseOtherPlayers).not.toHaveBeenCalled();
   });
 
   it('stops nothing from a paused link, or while the page decides', () => {
     const { share, deps } = setUp();
     share.linked([linkedPeer('a', { paused: true })]);
-    share.libraryViewed(playingSong(true));
+    share.systemSaid(media(true));
     share.heard({
       peerId: 'a',
       signal: { kind: 'now-playing', playing: theirSong(true), started: true },
     });
-    expect(deps.library).not.toHaveBeenCalled();
+    expect(deps.pauseOtherPlayers).not.toHaveBeenCalled();
 
     share.linked([linkedPeer('a')]);
     share.pageSaid();
@@ -223,14 +191,13 @@ describe('a press on a linked computer', () => {
       peerId: 'a',
       signal: { kind: 'now-playing', playing: theirSong(true), started: true },
     });
-    expect(deps.library).not.toHaveBeenCalled();
+    expect(deps.pauseOtherPlayers).not.toHaveBeenCalled();
   });
 
   it('on its bar is carried out on the player this computer describes', () => {
     const { share, deps } = setUp();
     share.linked([linkedPeer('a')]);
-    share.libraryViewed(playingSong(true));
-    share.libraryClock({ trackId: 't1', positionMs: 5_000, durationMs: 9_000 });
+    share.systemSaid(media(true));
 
     share.heard({
       peerId: 'a',
@@ -242,26 +209,19 @@ describe('a press on a linked computer', () => {
     });
     share.heard({
       peerId: 'a',
-      signal: { kind: 'transport', command: 'nudge', deltaMs: 60_000 },
-    });
-    expect(deps.library.mock.calls).toEqual([
-      [{ kind: 'toggle' }],
-      [{ kind: 'skip', direction: 1 }],
-      // Never past the end.
-      [{ kind: 'seek', positionMs: 9_000 }],
-    ]);
-
-    share.libraryViewed(playingSong(false));
-    share.systemSaid(media(true));
-    share.heard({
-      peerId: 'a',
-      signal: { kind: 'transport', command: 'toggle' },
-    });
-    share.heard({
-      peerId: 'a',
       signal: { kind: 'transport', command: 'nudge', deltaMs: -5_000 },
     });
-    expect(deps.system.mock.calls).toEqual([['pause'], ['seek', 25_000]]);
+    share.heard({
+      peerId: 'a',
+      signal: { kind: 'transport', command: 'nudge', deltaMs: 600_000 },
+    });
+    expect(deps.system.mock.calls).toEqual([
+      ['pause'],
+      ['next'],
+      ['seek', 25_000],
+      // Never past the end.
+      ['seek', 200_000],
+    ]);
   });
 });
 
@@ -272,7 +232,7 @@ describe('one player at a time, on sight', () => {
       linkedPeer('joinedUs', { joined: false }),
       linkedPeer('weJoined', { joined: true }),
     ]);
-    share.libraryViewed(playingSong(true));
+    share.systemSaid(media(true));
     share.heard({
       peerId: 'joinedUs',
       signal: { kind: 'now-playing', playing: theirSong(true) },

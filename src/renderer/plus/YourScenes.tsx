@@ -11,6 +11,7 @@ import GalleryListNotice from './GalleryListNotice';
 import { markGalleryStale } from './galleryStore';
 import { categoriesLabel, ScenePicture } from './GalleryParts';
 import { loadMyScenes, publicationId, sentOnly, type TMine } from './myScenes';
+import { rememberMyScenes } from './myScenesCount';
 import { openPlusPlace } from './plusNavigation';
 import SubmittedSceneRow, { ReviewState } from './SubmittedSceneRow';
 import '../styles/Review.scss';
@@ -64,6 +65,13 @@ function YourScenesList({ me }: IYourScenesProps) {
       generation.current += 1;
     };
   }, [load]);
+
+  // The gallery's "Your scenes" button counts these same rows.
+  useEffect(() => {
+    if (me) {
+      rememberMyScenes(me, mine);
+    }
+  }, [me, mine]);
 
   // Said through the gallery's own line, which is shown under the gallery's
   // head: a scene taken down from far down this list answered at the top of
@@ -194,12 +202,41 @@ function YourScenesList({ me }: IYourScenesProps) {
           role="status"
           aria-label={t('plus.gallery.loading')}
         >
+          {/* The row's own parts, in its own classes, so a placeholder is the
+              row it stands for in the wide layout and in the stacked one: a
+              fixed 84 px stood in for rows of 85, and for much taller ones
+              where the numbers and buttons go under the name. */}
           {[0, 1].map((index) => (
-            <span
+            <div
               key={index}
               className="gallery-row gallery-row--skeleton"
               aria-hidden="true"
-            />
+            >
+              <span className="gallery-picture gallery-picture--loading gallery-row__picture" />
+              <span className="gallery-row__text">
+                <span className="gallery-row__name">
+                  <span className="gallery-ghost-bar" />
+                </span>
+                <span className="gallery-row__meta">
+                  <span className="gallery-ghost-bar gallery-ghost-bar--short" />
+                </span>
+              </span>
+              <dl className="gallery-row__numbers">
+                {[0, 1].map((number) => (
+                  <div key={number}>
+                    <dt>
+                      <span className="gallery-ghost-bar" />
+                    </dt>
+                    <dd>
+                      <span className="gallery-ghost-bar gallery-ghost-bar--short" />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <span className="gallery-row__actions">
+                <span className="button small subtle gallery-ghost-control" />
+              </span>
+            </div>
           ))}
         </div>
       )}
@@ -309,7 +346,7 @@ function YourScenesList({ me }: IYourScenesProps) {
                     {confirming === publicationId(scene) ? (
                       <>
                         <span className="gallery-row__confirm">
-                          {t('plus.mine.confirm')}
+                          {t('plus.mine.confirm', { name })}
                         </span>
                         <button
                           type="button"

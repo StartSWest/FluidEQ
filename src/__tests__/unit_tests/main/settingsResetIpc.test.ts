@@ -10,7 +10,6 @@ import os from 'os';
 import path from 'path';
 import ts from 'typescript';
 import type { IpcMainInvokeEvent, WebContents } from 'electron';
-import { readGpuPreference, writeGpuPreference } from 'main/graphicsPreference';
 import {
   registerSettingsResetIpc,
   SETTINGS_RESET_CHANNEL,
@@ -75,7 +74,6 @@ describe('resetting the settings main keeps', () => {
   beforeEach(() => {
     folder = fs.mkdtempSync(path.join(os.tmpdir(), 'fluideq-reset-'));
     writeMotionPreference(folder, 'reduced');
-    writeGpuPreference(folder, 'high');
     mockLogin.openAtLogin = true;
     mockLogin.refuse = false;
     owner = contents();
@@ -84,11 +82,9 @@ describe('resetting the settings main keeps', () => {
       ownerContents: () => owner,
       resetDesktopBackgrounds: jest.fn(),
       resetLighting: jest.fn(),
+      resetEngineKey: jest.fn(() => Promise.resolve()),
       unpinWindow: jest.fn(),
       showGraph: jest.fn(),
-      stopSongMemory: jest.fn(),
-      resetSmartEq: jest.fn(),
-      resetKeepPlaying: jest.fn(),
       logger: { error: jest.fn() },
     };
     ({ dispose } = registerSettingsResetIpc(deps));
@@ -102,19 +98,13 @@ describe('resetting the settings main keeps', () => {
     askFrom(owner);
 
     expect(readMotionPreference(folder)).toBe('full');
-    expect(readGpuPreference(folder)).toBe('auto');
     expect(mockLogin.openAtLogin).toBe(false);
     expect(deps.resetDesktopBackgrounds).toHaveBeenCalledTimes(1);
     expect(deps.resetLighting).toHaveBeenCalledTimes(1);
+    expect(deps.resetEngineKey).toHaveBeenCalledTimes(1);
     expect(deps.unpinWindow).toHaveBeenCalledTimes(1);
     // The graph's on/off switch, from the checklist (Ivan, 2026-10-26).
     expect(deps.showGraph).toHaveBeenCalledTimes(1);
-    // The song memory's switch, which the window kept before the core did.
-    expect(deps.stopSongMemory).toHaveBeenCalledTimes(1);
-    // Smart EQ's settings, which the core keeps a copy of to measure by.
-    expect(deps.resetSmartEq).toHaveBeenCalledTimes(1);
-    // The Library's Keep playing switch, in the core's session file.
-    expect(deps.resetKeepPlaying).toHaveBeenCalledTimes(1);
     expect(deps.logger.error).not.toHaveBeenCalled();
   });
 
@@ -159,6 +149,48 @@ describe('resetting the settings main keeps', () => {
     expect(deps.unpinWindow).toHaveBeenCalledTimes(1);
   });
 
+  it('accepts a synchronous reset callback returning its new state', async () => {
+    jest
+      .mocked(deps.resetLighting)
+      .mockImplementation(() => ({ enabled: false }));
+    await askFrom(owner);
+    expect(deps.resetLighting).toHaveBeenCalledTimes(1);
+    expect(deps.logger.error).not.toHaveBeenCalled();
+  });
+
+  it('waits for the engine shortcut choice to be saved', async () => {
+    let finish: () => void = () => undefined;
+    jest.mocked(deps.resetEngineKey).mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    let answered = false;
+    const answer = Promise.resolve(askFrom(owner)).then(() => {
+      answered = true;
+      return undefined;
+    });
+    await Promise.resolve();
+    expect(answered).toBe(false);
+    finish();
+    await answer;
+    expect(answered).toBe(true);
+  });
+
+  it('reports an asynchronous shortcut reset failure and resets the other settings', async () => {
+    jest
+      .mocked(deps.resetEngineKey)
+      .mockRejectedValue(new Error('write refused'));
+    await askFrom(owner);
+    expect(deps.logger.error).toHaveBeenCalledWith(
+      'Settings reset: could not reset the engine on/off key',
+      expect.any(Error),
+    );
+    expect(readMotionPreference(folder)).toBe('full');
+    expect(deps.resetLighting).toHaveBeenCalledTimes(1);
+  });
+
   it('answers nobody but FluidEQ’s own window', () => {
     expect(() => askFrom(contents())).toThrow(
       'Only FluidEQ resets its settings.',
@@ -168,9 +200,9 @@ describe('resetting the settings main keeps', () => {
     );
 
     expect(readMotionPreference(folder)).toBe('reduced');
-    expect(readGpuPreference(folder)).toBe('high');
     expect(mockLogin.openAtLogin).toBe(true);
     expect(deps.resetDesktopBackgrounds).not.toHaveBeenCalled();
+    expect(deps.resetEngineKey).not.toHaveBeenCalled();
   });
 });
 
@@ -185,18 +217,10 @@ const REPO = path.resolve(__dirname, '../../../..');
 
 /** Put back by "Reset all settings" (`main/ipc/settingsReset.ts`). */
 const RESET_FILES = [
-  'graphics.json',
   'motion.json',
   'desktop-backgrounds.json',
   'lighting.json',
-  // The song memory's switch: off until the listener opts in.
-  'song-sound-switch.json',
-  // The core's copy of Smart EQ's settings, which the window resets too and
-  // hands over again as it reloads.
-  'smart-eq-settings.json',
-  // The Library's session: its Keep playing switch is put back on; the
-  // queue beside it is the listener's and stays, as it did in the window.
-  'library-playback.json',
+  'engine-key.json',
 ];
 
 /** Kept on purpose, with why. */
@@ -208,14 +232,16 @@ const KEPT_FILES = [
   'song-eq.json',
   'song-levels.json',
   'song-sound.json',
+  // Which outputs a game's own sound has borrowed, so the music sound comes
+  // back when the game ends: reset away, a game left playing kept its sound.
+  'game-sound.json',
+  // Each microphone's own rack and profile, the sound people hear of you.
+  'mic-sound.json',
   'output-design-profiles-v1.json',
   'output-dsp-profiles-v1.json',
   // The engine and the outputs.
   'audio-engine.json',
   'output-formats.json',
-  // Which preset's rack Equalizer APO holds off for the FluidEQ Engine, as
-  // the window kept it before the core did: the sound, not a setting.
-  'rack-held-for-apo.json',
   'remote-audio-lan.json',
   'remote-audio-links.json',
   // Share Audio's Fluid switch: how the linked computers' sound plays, a
@@ -229,12 +255,6 @@ const KEPT_FILES = [
   'library-playlists.json',
   '.migrated.json',
   'karaoke-session.json',
-  // The core's copies of the game profiles and the saved chains, which the
-  // window keeps through a reset; the Games page's switch beside the
-  // profiles is the window's to reset, and the window hands it over again
-  // as it reloads after one (`CoreCopies`).
-  'game-profiles.json',
-  'dsp-presets.json',
   // The core's copy of what the desk lights play — the look, the window's
   // pause, time of day and accent — which the window hands over again as it
   // reloads after a reset (`DynamicLightingLoop`).
@@ -243,12 +263,22 @@ const KEPT_FILES = [
   'studio-notes.json',
   'studio-agent.json',
   'my-curves.json',
+  'user-presets.json',
   // The account, what it owns, and what it has agreed to or been told.
   'account.json',
   'entitlement.json',
+  // Plus, the scene subscription, as the server last answered it
+  // (`subscriptionRecord.ts`): reset away, a member would read as not
+  // subscribed and their scenes' downloads would be judged ended.
+  'plus-subscription.json',
   'scene-store.json',
-  'version-pins.json',
   'publications.json',
+  // Which version went out from each project folder here, and what the
+  // folder held then: a record of what was published, not a choice.
+  'studio-published.json',
+  // And which folders were compared with what came back and found edited
+  // since: bookkeeping that spares reading a whole scene at every launch.
+  'studio-published-checked.json',
   'catalogue.json',
   'rejected.json',
   'removed.json',
@@ -264,15 +294,28 @@ const KEPT_FILES = [
   'bug-report-mark.json',
   'unattended-update.json',
   'computer-id.json',
+  // The day the engine was last counted (`engineCount.ts`): reset away, the
+  // same computer would be counted twice that day, and the totals are daily.
+  'engine-count.json',
   'listening-ledger.json',
   'usage-ledger.json',
   'scene-plays.json',
   'opra-version.json',
+  // When the OPRA library was last checked and its validators
+  // (`opraFeed.ts`): reset away, the next launch would ask GitHub again
+  // inside the day and lose the rate limit's reset time.
+  'opra-feed.json',
+  // The launches that ended in a fatal error (`startFailures.ts`): reset
+  // away mid-loop, a FluidEQ that cannot start would never reach the report.
+  'start-failures.json',
   'index.json',
 ];
 
 /** Named in the source and not a remembered choice of the app's. */
 const NOT_SETTING_FILES = [
+  // What 2.4 and 2.5 pinned an older scene version with: named now only so
+  // the launch can take it away (`keptVersions.ts`, 22a9cb0a0), never kept.
+  'version-pins.json',
   // Inside a Studio project, a scene or a chat's own folder.
   'pack.json',
   'scene.json',
@@ -283,13 +326,44 @@ const NOT_SETTING_FILES = [
   // The message being written to Claude, beside its chat: the member's own
   // words, which no reset may take.
   'draft.json',
-  'codex.json',
   'limits.json',
   'meta.json',
   'fluideq-mcp.json',
+  // A chat's own: the queue, the member's own words like the draft; and what
+  // holds a chat across a restart in development - the helper's address, what
+  // it left, and what the chat knew - which is running state, not a choice.
+  'queued.json',
+  'relay.json',
+  'relay-left.json',
+  'relay-sessions.json',
+  // The tools a chat's member allowed always, kept in that chat's own folder
+  // (`chatAsks.ts`), and the conversations of the removed Animator chats,
+  // kept so they never show as the scene's earlier chats
+  // (`oldAnimatorChats.ts`).
+  'allowed-tools.json',
+  'retired-sessions.json',
+  // The settings file a chat in a scene from outside starts with, which
+  // puts every command and outside tool to the member (`chatLaunch.ts`):
+  // written by FluidEQ at each launch, never chosen by the member.
+  'careful-settings.json',
+  // An animation's undo history inside its Studio project
+  // (`animationHistory.ts`): the member's work, not a remembered choice.
+  'state.json',
+  'animation.json',
+  // What Claude Code said it offers, kept until the next start asks it again,
+  // and the settings file that keeps the member's hooks out of that ask
+  // (`claudeModels.ts`): a cache and a launch file, not a choice.
+  'claude-models.json',
+  'claude-models-settings.json',
+  // Whether the member's Higgsfield is connected, as Claude Code last
+  // answered (`higgsfieldWatch.ts`): a cache asked again on every ask.
+  'higgsfield.json',
   // Another program's sign-in, read where it keeps it.
   '.credentials.json',
-  'auth.json',
+  // FluidWallpapers' own list of the projects it adopted from FluidEQ, read
+  // in FluidWallpapers' data folder and never written by FluidEQ
+  // (`fluidWallpapersStudio.ts`): another program's file, not a choice.
+  'studio-adopted.json',
   // Exports and project files the listener saves where they choose.
   'fluideq.json',
   'fluideq-dsp.json',

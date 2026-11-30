@@ -370,6 +370,11 @@ void RemoteAudioLan::send_audio(const lan::AudioChunk& chunk) {
   transport_->send_audio(chunk);
 }
 
+void RemoteAudioLan::report_playback(const std::string& peer_id,
+                                     double milliseconds) {
+  transport_->report_playback(peer_id, milliseconds);
+}
+
 void RemoteAudioLan::set_stream_mode(const std::string& peer_id, bool music) {
   transport_->set_stream_mode(peer_id, music);
 }

@@ -2,6 +2,10 @@
 
 import { OFFICIAL_SITE_URL } from '../../../common/branding';
 import type { LocaleCode, TranslationKey } from '../../../common/i18n';
+import overviewEnglish from './films/gaming-lab-overview.en.mp4';
+import overviewSpanish from './films/gaming-lab-overview.es.mp4';
+import overviewEnglishCaptions from './films/gaming-lab-overview.en.vtt';
+import overviewSpanishCaptions from './films/gaming-lab-overview.es.vtt';
 
 /**
  * The short films What's New plays in place of a slide's drawing: the real
@@ -37,14 +41,16 @@ export interface IFeatureFilm {
    */
   locales?: readonly LocaleCode[];
   /**
-   * Its lines' timings come from the site, beside the film
-   * (`featureFilmTimingUrl`), and `cues` are what plays until they arrive or
-   * if they never do. For a film recorded after the build that shows it: the
-   * walkthrough shipped before its recording was finished (Ivan, 2026-10-29:
-   * "upload the video later and the app should be able to pick up"), and two
-   * recordings of the same tour timed its lines up to a second apart.
+   * Its subtitles are the site's, word for word (`featureFilmCaptionUrls`),
+   * and `cues` names the film and is never drawn. For a film that can be
+   * recorded again after the build that shows it: a new take put up at the
+   * same link brings its own words with it, where lines kept in the app
+   * would name what the old take said (2.5, Ivan: the published versions
+   * must "carguen el nuevo video ... el mismo enlace").
    */
-  timedOnSite?: boolean;
+  spokenCaptions?: boolean;
+  /** Offline Help recordings are shipped with the renderer, one per voice. */
+  bundled?: Partial<Record<LocaleCode, { src: string; captions: string }>>;
   /**
    * What plays in its place while the film itself is not on the site, with
    * its own captions (WebVTT, English) drawn on the picture and none of the
@@ -62,6 +68,9 @@ export interface IFeatureFilm {
  * Traditional Chinese films are supplied, use the existing English film
  * with translated on-screen captions; its opener states the audio language.
  */
+/** The Visualizers' own What's New film: Library to Studio, in one take. */
+export const VISUALS_FILM = 'visuals';
+
 const FILM_LOCALES: readonly LocaleCode[] = [
   'en',
   'es',
@@ -172,16 +181,42 @@ export const FEATURE_FILMS: Readonly<Record<string, IFeatureFilm>> = {
       { key: 'tour.film.engine.rack', from: 19.07, to: 28.1 },
     ],
   },
-  'game-presets': {
-    width: 1120,
-    height: 760,
+  // The Gaming Lab (2026-11-04). Not `game-presets`: that name still plays,
+  // from the site, in every app that bundles its five old captions.
+  'gaming-lab': {
+    width: 1920,
+    height: 1200,
     cues: [
-      { key: 'tour.film.games.intro', from: 0.5, to: 5.63 },
-      { key: 'tour.film.games.add', from: 5.63, to: 11.07 },
-      { key: 'tour.film.games.sound', from: 11.07, to: 17.57 },
-      { key: 'tour.film.games.front', from: 17.57, to: 22.4 },
-      { key: 'tour.film.games.closed', from: 22.4, to: 27.47 },
+      { key: 'tour.film.games.intro', from: 0.5, to: 7.8 },
+      { key: 'tour.film.games.add', from: 7.8, to: 17.73 },
+      { key: 'tour.film.games.profile', from: 17.73, to: 24.53 },
+      { key: 'tour.film.games.try', from: 24.53, to: 31.77 },
+      { key: 'tour.film.games.tune', from: 31.77, to: 43.83 },
+      { key: 'tour.film.games.presets', from: 43.83, to: 51.17 },
+      { key: 'tour.film.games.save', from: 51.17, to: 60.3 },
+      { key: 'tour.film.games.front', from: 60.3, to: 64.87 },
+      { key: 'tour.film.games.eqPage', from: 64.87, to: 70 },
+      { key: 'tour.film.games.closed', from: 70, to: 74.67 },
     ],
+  },
+  // A new name preserves the older recording and its bundled captions in
+  // released apps. This overview has its own English and Spanish narration.
+  'gaming-lab-overview': {
+    width: 1920,
+    height: 1080,
+    locales: ['en', 'es'],
+    spokenCaptions: true,
+    bundled: {
+      en: {
+        src: overviewEnglish,
+        captions: `data:text/vtt;charset=utf-8,${encodeURIComponent(overviewEnglishCaptions)}`,
+      },
+      es: {
+        src: overviewSpanish,
+        captions: `data:text/vtt;charset=utf-8,${encodeURIComponent(overviewSpanishCaptions)}`,
+      },
+    },
+    cues: [{ key: 'tour.film.games.intro', from: 0, to: 58.2 }],
   },
   'headphone-presets': {
     width: 1624,
@@ -226,45 +261,37 @@ export const FEATURE_FILMS: Readonly<Record<string, IFeatureFilm>> = {
       { key: 'tour.film.library.play', from: 17.93, to: 26.63 },
     ],
   },
-  // The whole app, on What's New's first page (`WalkthroughSlide`), voiced in
-  // English alone so far; every language reads its lines as subtitles.
+  // The whole app, on What's New's first page (`WalkthroughSlide`) and Help's
+  // first chapter, voiced in English alone so far. Recorded again for every
+  // release at the same link, so its subtitles are the site's: the reader's
+  // language when the site has it (`walkthrough.<locale>.vtt`), else the
+  // English. Its one cue is its name, Help's title and the player's label.
   walkthrough: {
     width: 1920,
     height: 1080,
     locales: ['en'],
-    timedOnSite: true,
+    spokenCaptions: true,
     standIn: {
       src: `${OFFICIAL_SITE_URL}/video/first-steps.mp4`,
       captions: `${OFFICIAL_SITE_URL}/video/first-steps.en.vtt`,
     },
-    cues: [
-      { key: 'tour.film.walkthrough.intro', from: 0.5, to: 8.7 },
-      { key: 'tour.film.walkthrough.graph', from: 8.7, to: 18.63 },
-      { key: 'tour.film.walkthrough.sliders', from: 18.63, to: 29 },
-      { key: 'tour.film.walkthrough.tone', from: 29, to: 39.23 },
-      { key: 'tour.film.walkthrough.ears', from: 39.23, to: 53.3 },
-      { key: 'tour.film.walkthrough.eqmode', from: 53.3, to: 62.63 },
-      { key: 'tour.film.walkthrough.headphones', from: 62.63, to: 78.23 },
-      { key: 'tour.film.walkthrough.mycurves', from: 78.23, to: 88.6 },
-      { key: 'tour.film.walkthrough.outputs', from: 88.6, to: 105.67 },
-      { key: 'tour.film.walkthrough.songs', from: 105.67, to: 113.63 },
-      { key: 'tour.film.walkthrough.games', from: 113.63, to: 131.9 },
-      { key: 'tour.film.walkthrough.dsp', from: 131.9, to: 142.57 },
-      { key: 'tour.film.walkthrough.deesser', from: 142.57, to: 149.87 },
-      { key: 'tour.film.walkthrough.character', from: 149.87, to: 159.73 },
-      { key: 'tour.film.walkthrough.room', from: 159.73, to: 166.17 },
-      { key: 'tour.film.walkthrough.maximizer', from: 166.17, to: 173.5 },
-      { key: 'tour.film.walkthrough.library', from: 173.5, to: 185.23 },
-      { key: 'tour.film.walkthrough.compact', from: 185.23, to: 200.73 },
-      { key: 'tour.film.walkthrough.oneline', from: 200.73, to: 229.13 },
-      { key: 'tour.film.walkthrough.looks', from: 229.13, to: 251.17 },
-      { key: 'tour.film.walkthrough.gallery', from: 251.17, to: 264.77 },
-      { key: 'tour.film.walkthrough.studio', from: 264.77, to: 278.53 },
-      { key: 'tour.film.walkthrough.karaoke', from: 278.53, to: 286.87 },
-      { key: 'tour.film.walkthrough.share', from: 286.87, to: 300.03 },
-      { key: 'tour.film.walkthrough.help', from: 300.03, to: 309.8 },
-      { key: 'tour.film.walkthrough.outro', from: 309.8, to: 317.2 },
-    ],
+    cues: [{ key: 'tour.film.walkthrough.intro', from: 0, to: 1 }],
+  },
+  // Everything visual in one film, behind the Watch key of the Visualizers'
+  // own What's New (`VisualsFilmSection`; Ivan, 2026-11-12: "we will put in
+  // the whats new"). Recorded after 2.5 was built, so nothing about it is in
+  // the app but its name: its subtitles are the site's, word for word
+  // (`featureFilmCaptionUrls`), and until it is uploaded a press on Watch
+  // says it is coming (`tour.v25.film.soon`). Its one cue names the larger
+  // view for a screen reader; no line of it is drawn from the app.
+  [VISUALS_FILM]: {
+    width: 1920,
+    height: 1080,
+    locales: ['en'],
+    spokenCaptions: true,
+    // Never drawn (its subtitles are the site's); it names the film for the
+    // catalogue and a screen reader, so it spans the film's first second.
+    cues: [{ key: 'tour.film.visuals.intro', from: 0, to: 1 }],
   },
 };
 
@@ -275,46 +302,41 @@ export const featureFilmLocale = (
 ): LocaleCode =>
   (film?.locales ?? FILM_LOCALES).includes(locale) ? locale : 'en';
 
-export const featureFilmUrl = (id: string, locale: LocaleCode) =>
-  `${OFFICIAL_SITE_URL}/video/whatsnew/${id}.${featureFilmLocale(locale, FEATURE_FILMS[id])}.mp4`;
-
-/**
- * Where a film timed on the site keeps its timings: WebVTT beside the film,
- * one cue per line, each cue's id the line's key. Served from the same
- * folder, so the same cross-origin grant that lets the window read the film
- * lets it read these.
- */
-export const featureFilmTimingUrl = (id: string, locale: LocaleCode) =>
-  `${OFFICIAL_SITE_URL}/video/whatsnew/${id}.${featureFilmLocale(locale, FEATURE_FILMS[id])}.cues.vtt`;
-
-/** What a timing track's cue offers, as the browser's `TextTrackCue` does. */
-interface ITimedCue {
-  id: string;
-  startTime: number;
-  endTime: number;
-}
-
-/**
- * The lines a film's timing track times, in the order they are said. Only
- * lines the film already has: the site can move a line, never put up one the
- * app does not know. Nothing usable, and the film keeps its own timings.
- */
-export const siteCues = (
-  film: IFeatureFilm,
-  track: ArrayLike<ITimedCue> | null | undefined,
-): readonly IFilmCue[] | undefined => {
-  const lines = new Map<string, TranslationKey>(
-    film.cues.map((cue) => [cue.key, cue.key]),
+export const featureFilmUrl = (id: string, locale: LocaleCode) => {
+  const voice = featureFilmLocale(locale, FEATURE_FILMS[id]);
+  return (
+    FEATURE_FILMS[id]?.bundled?.[voice]?.src ??
+    `${OFFICIAL_SITE_URL}/video/whatsnew/${id}.${voice}.mp4`
   );
-  const timed = Array.from(track ?? []).flatMap((cue) => {
-    const key = lines.get(cue.id);
-    return key && cue.endTime > cue.startTime
-      ? [{ key, from: cue.startTime, to: cue.endTime }]
-      : [];
-  });
-  return timed.length > 0
-    ? timed.sort((one, other) => one.from - other.from)
-    : undefined;
+};
+
+/** Verbatim subtitles follow the selected voice, including its English fallback. */
+export const featureFilmCaptionUrl = (id: string, locale: LocaleCode) => {
+  const voice = featureFilmLocale(locale, FEATURE_FILMS[id]);
+  return (
+    FEATURE_FILMS[id]?.bundled?.[voice]?.captions ??
+    `${OFFICIAL_SITE_URL}/video/whatsnew/${id}.${voice}.vtt`
+  );
+};
+
+/**
+ * Where a film's verbatim subtitles may be, in the order to try them. A film
+ * streamed from the site asks first for the reader's own language, which can
+ * be put up beside the film at any time without a release, and then for its
+ * voice's; a bundled film keeps to its bundled captions, so Help's offline
+ * films never reach for the site.
+ */
+export const featureFilmCaptionUrls = (
+  id: string,
+  locale: LocaleCode,
+): readonly string[] => {
+  const film = FEATURE_FILMS[id];
+  const voiced = featureFilmCaptionUrl(id, locale);
+  if (film?.bundled?.[featureFilmLocale(locale, film)]) {
+    return [voiced];
+  }
+  const own = `${OFFICIAL_SITE_URL}/video/whatsnew/${id}.${locale}.vtt`;
+  return own === voiced ? [voiced] : [own, voiced];
 };
 
 /** The line being said at `seconds` into a film, if any. */

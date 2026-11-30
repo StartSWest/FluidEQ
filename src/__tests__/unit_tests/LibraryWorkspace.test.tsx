@@ -17,7 +17,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import '@testing-library/jest-dom';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ILibraryRoot, ILibraryTrack } from '../../common/library/types';
 import LibraryWorkspace from '../../renderer/library/LibraryWorkspace';
@@ -35,7 +42,7 @@ import {
   openLibraryStoreBridge,
 } from '../utils/libraryStoreBridge';
 
-import { createCorePlayerBridge } from '../utils/corePlayerBridge';
+import { createSourceAnalysisBridge } from '../utils/sourceAnalysisBridge';
 
 // jsdom's own `HTMLMediaElement.prototype.play` returns `undefined` rather
 // than the Promise every real engine (including Electron's Chromium) hands
@@ -92,6 +99,12 @@ const PlayerProbe = () => {
   );
 };
 
+/** A film on the stage asks main for the subtitle files beside it; main's
+ * answer for a film with none. */
+const noSubtitles = () => Promise.resolve({ files: [], looked: [] });
+/** The tag editor's jobs, which the workspace listens for from the start. */
+const noTagJobs = () => () => {};
+
 /**
  * The Library tab over a store holding `roots` and `tracks` — main's own
  * store and questions, so every shelf on screen is what the app would draw.
@@ -110,8 +123,9 @@ const renderWorkspace = ({
     ...opened.channels,
     addLibraryRoot,
     cancelLibraryScan,
-    // The player is the core's: the real one, over the same songs.
-    ...createCorePlayerBridge({ tracks: () => tracks }).bridge,
+    libraryTrackSubtitles: noSubtitles,
+    onLibraryTagJob: noTagJobs,
+    ...createSourceAnalysisBridge(),
   });
   render(
     <I18nProvider>
@@ -135,22 +149,47 @@ const renderWorkspace = ({
 const MUSIC = libraryRoot('r1', 'C:\\Music');
 
 describe('the library with nothing in it', () => {
+  /** The empty state's card, where the one recommended action lives. */
+  const emptyCard = async () => {
+    await screen.findByText('No music yet');
+    const card = document.querySelector<HTMLElement>('.library-empty');
+    expect(card).not.toBeNull();
+    return card as HTMLElement;
+  };
+
   it('offers the one action that fixes an empty library', async () => {
     const { addLibraryRoot } = renderWorkspace();
-    expect(await screen.findByText('No music yet')).toBeInTheDocument();
-    // With no roots yet the toolbar row does not render at all, so the
-    // empty state's own button is the only "Add folder" on screen -- see
-    // `LibraryWorkspace.tsx`'s `roots.length > 0` gate.
-    const add = screen.getByRole('button', { name: 'Add folder' });
+    const add = within(await emptyCard()).getByRole('button', {
+      name: 'Add folder',
+    });
     await userEvent.click(add);
     expect(addLibraryRoot).toHaveBeenCalled();
   });
 
+  it('stands beside the shelves a folder will fill', async () => {
+    // Ivan, 2026-11-15: "show the list on the left so it is not that
+    // empty". The rail is there before the first folder, every shelf at 0.
+    renderWorkspace();
+    await emptyCard();
+    const rail = screen.getByRole('navigation', {
+      name: 'What the library is showing',
+    });
+    expect(within(rail).getByRole('button', { name: /Albums/ })).toBeVisible();
+    expect(within(rail).getByRole('button', { name: /Songs/ })).toBeVisible();
+  });
+
   it('gives the suggested action the loud style and nothing else', async () => {
     renderWorkspace();
-    const add = await screen.findByRole('button', { name: 'Add folder' });
+    const add = within(await emptyCard()).getByRole('button', {
+      name: 'Add folder',
+    });
     expect(add.className).toContain('button');
     expect(add.className).not.toContain('subtle');
+    // The rail's own Add folder is a quiet row, never a second loud button.
+    const loud = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('button.button'),
+    ).filter((button) => !button.className.includes('subtle'));
+    expect(loud).toEqual([add]);
   });
 });
 
@@ -284,7 +323,7 @@ describe('the search box, wired to the shelf below it', () => {
 });
 
 describe('the folded queue chip', () => {
-  it('rides in the toolbar row rather than floating under it', async () => {
+  it('rides in the top bar rather than floating under it', async () => {
     // It used to be absolutely placed in the slot the panel opens into, and
     // two rules elsewhere made room for it: a `padding-right` on the
     // drill-in's path row and a 23px drop on every shelf. In the row it
@@ -310,12 +349,58 @@ describe('the folded queue chip', () => {
       return reachable[0];
     });
     expect(
-      screen.getByRole('complementary', { name: 'Up next' }),
+      // The right pane: Now Playing over the Up Next, Details and Lyrics tabs.
+      screen.getByRole('complementary', { name: 'Now playing' }),
     ).toHaveAttribute('inert');
-    expect(chip.closest('.library-toolbar__tail')).not.toBeNull();
+    expect(chip.closest('.library-top__controls')).not.toBeNull();
     // Folded, and the chip is what says so — it is drawn in both states, so
     // opening the queue cannot re-lay the cluster out around it.
     expect(chip.getAttribute('aria-expanded')).toBe('false');
+  });
+});
+
+describe('the folder tree in the rail', () => {
+  it('opens a folder from the tree, and Back and Forward walk the steps', async () => {
+    window.localStorage.setItem('fluideq.library.browseMode', 'folder');
+    renderWorkspace({
+      roots: [MUSIC],
+      tracks: [
+        track({ title: 'Blue', path: 'C:\\Music\\Jazz\\Kind\\Blue.mp3' }),
+        track({ title: 'Red', path: 'C:\\Music\\Rock\\Red.mp3' }),
+      ],
+    });
+    const tree = await screen.findByRole('tree', { name: 'Folders' });
+    const root = await within(tree).findByRole('treeitem', {
+      name: /C:\\Music/,
+    });
+    // A caret only where opening finds a folder: the root has two.
+    expect(root).toHaveAttribute('aria-expanded', 'false');
+    const caret = root.querySelector('.library-tree__caret');
+    if (!(caret instanceof HTMLElement)) {
+      throw new Error('the root draws no caret');
+    }
+    await userEvent.click(caret);
+    expect(root).toHaveAttribute('aria-expanded', 'true');
+    // The caret only opened the branch; the reader is still where they were.
+    const place = screen.getByRole('navigation', {
+      name: 'Where you are in the library',
+    });
+    /** The step the breadcrumb names as where the reader stands. */
+    const here = () =>
+      place.querySelector('[aria-current="location"]')?.textContent;
+    expect(here()).toBe('Folders');
+
+    const rock = await within(tree).findByRole('treeitem', { name: /Rock/ });
+    // A folder with only songs in it has nothing to open.
+    expect(rock).not.toHaveAttribute('aria-expanded');
+    await userEvent.click(rock);
+    expect(rock).toHaveAttribute('aria-selected', 'true');
+    expect(here()).toBe('Rock');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(here()).toBe('Folders');
+    await userEvent.click(screen.getByRole('button', { name: 'Forward' }));
+    expect(here()).toBe('Rock');
   });
 });
 
@@ -327,6 +412,10 @@ describe('a browse mode remembered from last time', () => {
     // If a future refactor ever drops 'video' from that list again, this is
     // the test that has to catch it.
     window.localStorage.setItem('fluideq.library.browseMode', 'video');
+    // In the grid, whose empty shelf says so in words: Videos read in all
+    // three views now, and the default, Cover Flow, turns them as it turns
+    // songs.
+    window.localStorage.setItem('fluideq.library.viewMode', 'grid');
     renderWorkspace({
       roots: [MUSIC],
       tracks: [track({ title: 'Blue', album: 'Kind', artist: 'Miles' })],
@@ -390,17 +479,20 @@ describe('handing a click off to the player', () => {
 
     await userEvent.click(await screen.findByText('Live at the Roxy'));
 
-    // The stage's own way back is the only thing here with this label, so its
-    // presence is proof the click actually reached `playTracks`. It used to
-    // be the full-screen button; that went when full screen became the
-    // double-click and Ctrl+F, which every video player already answers to.
-    expect(
-      await screen.findByRole('button', { name: 'Back' }),
-    ).toBeInTheDocument();
+    // The stage's picture is proof the click actually reached `playTracks`.
+    // In the tab it carries no Back of its own - the Library's bar leads out
+    // of the film - so the stage itself is what is looked for.
+    await waitFor(() =>
+      expect(
+        document.querySelector('.library-video-stage video'),
+      ).not.toBeNull(),
+    );
     // The SHELF is replaced by the picture — see the `!videoTrackId` guard on
     // `LibraryVideoSection` in `LibraryWorkspace`. The toolbar above it is
     // not: browse, view and search stay reachable while a video plays.
-    expect(screen.queryByText('Live at the Roxy')).not.toBeInTheDocument();
+    // The video's own shelf is gone; its title stays in the right pane's
+    // Now Playing card, which is where what plays is named.
+    expect(document.querySelector('.library-video-section')).toBeNull();
     expect(screen.getByRole('searchbox')).toBeInTheDocument();
   });
 
@@ -411,21 +503,25 @@ describe('handing a click off to the player', () => {
     window.localStorage.setItem('fluideq.library.browseMode', 'video');
     // `renderWorkspace`'s own set-up, with the tree kept so it can be drawn
     // again in and out of full screen.
-    const videos = [
-      track({
-        id: 'v1',
-        title: 'Live at the Roxy',
-        kind: 'video',
-        path: 'C:\\Videos\\Live\\show.mp4',
-      }),
-    ];
-    const opened = openLibraryStoreBridge({ roots: [VIDEOS], tracks: videos });
+    const opened = openLibraryStoreBridge({
+      roots: [VIDEOS],
+      tracks: [
+        track({
+          id: 'v1',
+          title: 'Live at the Roxy',
+          kind: 'video',
+          path: 'C:\\Videos\\Live\\show.mp4',
+        }),
+      ],
+    });
     bridge = opened;
     installIpcRenderer({
       ...opened.channels,
       addLibraryRoot: jest.fn(() => Promise.resolve(opened.summary())),
       cancelLibraryScan,
-      ...createCorePlayerBridge({ tracks: () => videos }).bridge,
+      libraryTrackSubtitles: noSubtitles,
+      onLibraryTagJob: noTagJobs,
+      ...createSourceAnalysisBridge(),
     });
     const tree = (isFullScreen: boolean) => (
       <I18nProvider>
@@ -446,7 +542,13 @@ describe('handing a click off to the player', () => {
     expect(card()).not.toHaveClass('is-video-full');
 
     await userEvent.click(await screen.findByText('Live at the Roxy'));
-    await screen.findByRole('button', { name: 'Back' });
+    // The picture's own Back, drawn in full screen; the bar's back arrow of
+    // the same name is still in the tree, hidden by the stylesheet.
+    await waitFor(() =>
+      expect(
+        container.querySelector('.library-video-bar__back'),
+      ).not.toBeNull(),
+    );
     expect(container.querySelector('.library-video-stage')).toHaveClass(
       'is-fullscreen',
     );
@@ -489,12 +591,17 @@ describe('handing a click off to the player', () => {
         'v1 unplayable',
       ),
     );
-    expect(
-      screen.queryByRole('button', { name: 'Back' }),
-    ).not.toBeInTheDocument();
+    // No stage, so no picture's Back: the one Back on screen is the top
+    // bar's history arrow, which belongs to the shelf.
+    expect(document.querySelector('.library-video-stage')).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Back' })).toHaveLength(1);
     // The shelf is still the thing on screen -- a click on an unplayable
     // track is not a silent no-op, it just does not open a stage that would
     // only ever show a black box.
-    expect(screen.getByText('Old Camcorder Tape')).toBeInTheDocument();
+    const main = document.querySelector('.library-main');
+    if (!(main instanceof HTMLElement)) {
+      throw new Error('no main column');
+    }
+    expect(within(main).getByText('Old Camcorder Tape')).toBeInTheDocument();
   });
 });

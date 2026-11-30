@@ -18,17 +18,22 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import {
   CSSProperties,
+  KeyboardEventHandler,
   ReactNode,
   useEffect,
   useId,
   useRef,
   useState,
 } from 'react';
-import { formatKaraokeTime } from '../../common/karaoke/clock';
 import { useTranslation } from '../utils/I18nContext';
 import useMediaQuery from '../utils/useMediaQuery';
 import AnchoredMenu, { isInsideAnchoredMenu } from '../widgets/AnchoredMenu';
 import { TKaraokePlaybackStatus } from './useKaraokeSession';
+import {
+  type IKaraokeLiveValue,
+  useKaraokeLiveSelector,
+} from './karaokeLiveValue';
+import KaraokeTransportPosition from './KaraokeTransportPosition';
 import KaraokeMakerToolIcon, {
   TKaraokeMakerToolIcon,
 } from './KaraokeMakerToolIcon';
@@ -47,6 +52,8 @@ export interface IKaraokeTransportLevel {
   label: string;
   value: number;
   onChange: (value: number) => void;
+  onBeginChange?: () => void;
+  onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
   /**
    * Called when the gesture ends, not while it runs.
    *
@@ -68,7 +75,11 @@ export interface IKaraokeTransportLevel {
 
 interface IKaraokeTransportProps {
   status: TKaraokePlaybackStatus;
-  playheadMs: number;
+  /**
+   * Where the song is, as it moves: read by the seek line, which renders on
+   * its ticks (`KaraokeTransportPosition`), and by the keys when pressed.
+   */
+  playhead: IKaraokeLiveValue<number>;
   durationMs: number;
   levels: readonly IKaraokeTransportLevel[];
   appearanceControls?: ReactNode;
@@ -249,7 +260,13 @@ const transportLevelIcon = (level: IKaraokeTransportLevel) =>
     <KaraokeTransportIcon name="volume" />
   ));
 
-const KaraokeTransportLevel = ({
+/**
+ * One fader with its mute and its reading: on the bar, beside it, and in the
+ * mix menu. Exported for Help's picture of the mix menu
+ * (`help/live/karaokePanelFigures.tsx`), which cannot draw the menu itself:
+ * it is portalled to the window's body.
+ */
+export const KaraokeTransportLevel = ({
   level,
   inputId,
   onTouch,
@@ -349,6 +366,8 @@ const KaraokeTransportLevel = ({
         max={1}
         step={0.01}
         value={level.value}
+        onPointerDown={level.onBeginChange}
+        onKeyDown={level.onKeyDown}
         style={levelStyle}
         disabled={level.disabled}
         onChange={(event) => {
@@ -370,7 +389,7 @@ const KaraokeTransportLevel = ({
 
 const KaraokeTransport = ({
   status,
-  playheadMs,
+  playhead,
   durationMs,
   levels,
   appearanceControls,
@@ -394,27 +413,34 @@ const KaraokeTransport = ({
    * arrangement the Smart EQ pane already uses.
    */
   const isTight = useMediaQuery('(max-width: 700px)');
+  // Where the bar has the room, the mix itself stands on it as the K1 mockup
+  // draws it (Ivan, 2026-11-15, "K1 · Library twin"): the music and the
+  // voice beside the volume, bare faders with their icons. Narrower, they
+  // go back behind the arrow with the rest.
+  const isWide = useMediaQuery('(min-width: 1280px)');
+  const inlineLevels = isWide
+    ? levels.filter(
+        (level) => level.channel === 'backing' || level.channel === 'vocal',
+      )
+    : [];
+  const barLevels = levels.filter((level) => !inlineLevels.includes(level));
 
   const [lastLevelId, setLastLevelId] = useState<string | undefined>(undefined);
   const shownLevel =
-    levels.find((level) => level.id === lastLevelId) ??
+    barLevels.find((level) => level.id === lastLevelId) ??
     // The one that is not a mix channel — the app's own volume. A level with
     // no `channel` is not part of the mix, which is the same rule the icon
     // above already follows.
-    levels.find((level) => level.channel === undefined) ??
-    levels.find((level) => level.channel === 'backing') ??
-    levels[0];
+    barLevels.find((level) => level.channel === undefined) ??
+    barLevels.find((level) => level.channel === 'backing') ??
+    barLevels[0];
 
   const controlId = useId();
   const [mixMenuAnchor, setMixMenuAnchor] = useState<HTMLElement | null>(null);
   const isPlaying = status === 'playing';
   const canPlay = !['empty', 'loading'].includes(status);
-  const isStopped = canPlay && !isPlaying && playheadMs <= 0;
-  const progress =
-    durationMs > 0 ? Math.min(100, (playheadMs / durationMs) * 100) : 0;
-  const progressStyle = {
-    '--karaoke-range-progress': `${progress}%`,
-  } as CSSProperties;
+  const isAtStart = useKaraokeLiveSelector(playhead, (ms) => ms <= 0);
+  const isStopped = canPlay && !isPlaying && isAtStart;
 
   useEffect(() => {
     if (!mixMenuAnchor) {
@@ -462,33 +488,13 @@ const KaraokeTransport = ({
    * that does fit is not long enough to aim at.
    */
   const positionRow = (
-    <div className="karaoke-transport__position">
-      <time className="karaoke-transport__time">
-        {formatKaraokeTime(playheadMs)}
-      </time>
-      <label
-        className="karaoke-transport__timeline"
-        htmlFor={`${controlId}-position`}
-      >
-        <span className="karaoke-transport__sr-label">
-          {t('karaoke.transport.seek')}
-        </span>
-        <input
-          id={`${controlId}-position`}
-          type="range"
-          min={0}
-          max={Math.max(1, durationMs)}
-          step={100}
-          value={Math.min(playheadMs, Math.max(1, durationMs))}
-          style={progressStyle}
-          onChange={(event) => onSeek(Number(event.target.value))}
-          disabled={!canPlay || durationMs <= 0}
-        />
-      </label>
-      <time className="karaoke-transport__time">
-        -{formatKaraokeTime(Math.max(0, durationMs - playheadMs))}
-      </time>
-    </div>
+    <KaraokeTransportPosition
+      controlId={controlId}
+      playhead={playhead}
+      durationMs={durationMs}
+      canPlay={canPlay}
+      onSeek={onSeek}
+    />
   );
 
   return (
@@ -520,7 +526,7 @@ const KaraokeTransport = ({
             <button
               type="button"
               className="button small subtle karaoke-transport__control"
-              onClick={() => onSeek(Math.max(0, playheadMs - seekStepMs))}
+              onClick={() => onSeek(Math.max(0, playhead.read() - seekStepMs))}
               disabled={!canPlay}
               aria-disabled={!canPlay}
               aria-label={t('karaoke.maker.seekBack', {
@@ -561,7 +567,7 @@ const KaraokeTransport = ({
               type="button"
               className="button small subtle karaoke-transport__control"
               onClick={() =>
-                onSeek(Math.min(durationMs, playheadMs + seekStepMs))
+                onSeek(Math.min(durationMs, playhead.read() + seekStepMs))
               }
               disabled={!canPlay}
               aria-disabled={!canPlay}
@@ -609,6 +615,18 @@ const KaraokeTransport = ({
           columns either side of it are equal fractions, and a fourth column
           would make this side wider than the other by its own width. */}
       <div className="karaoke-transport__rest">
+        {inlineLevels.length > 0 && (
+          <div className="karaoke-transport__mix-inline">
+            {inlineLevels.map((level) => (
+              <KaraokeTransportLevel
+                key={level.id}
+                level={level}
+                inputId={`${controlId}-${level.id}-inline`}
+                onTouch={setLastLevelId}
+              />
+            ))}
+          </div>
+        )}
         {shownLevel && (
           <KaraokeTransportLevel
             level={shownLevel}

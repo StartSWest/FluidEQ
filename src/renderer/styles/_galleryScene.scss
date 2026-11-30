@@ -12,6 +12,7 @@ it under the terms of the GNU General Public License version 3 or later.
 @use 'spacing' as *;
 @use 'theme' as *;
 @use 'galleryTokens' as *;
+@use 'libraryTokens' as *;
 
 // The stage takes the width; who made it and what to do with it stand in a
 // column beside it, and fold under it when the pane is narrow.
@@ -68,6 +69,17 @@ it under the terms of the GNU General Public License version 3 or later.
   overflow: hidden;
   border: 1px solid $card-edge;
   border-radius: $radius-m;
+  // ROUNDED FROM THE FIRST FRAME, whatever is laid over the scene (Ivan,
+  // 2026-11-17: "while it's loading it shows a square border, then it shows
+  // the rounded one"). The wait's veil blurs what is behind it
+  // (`backdrop-filter`), and a frame rounded by `overflow` alone is not a
+  // backdrop root: the blur took in the page outside the corners and drew it
+  // into them, and on the GPU the blurred layer is not cut by an ancestor's
+  // rounded overflow at all, so the veil stood square over the corners until
+  // it left. The clip path is the same corner, applied to everything the
+  // frame paints at once - the veil, the tag, the taste's video, the scene's
+  // canvas - and it makes the frame the root the blur reads from.
+  clip-path: inset(0 round #{$radius-m});
   background: $surface-plot;
   // Flat, as every picture on the page stands: a 40px drop shadow under the
   // stage floated it off a page of flat cards ("the preview big card and
@@ -294,19 +306,15 @@ it under the terms of the GNU General Public License version 3 or later.
   width: 40px;
   height: 40px;
   padding: 0;
-  color: $text-primary;
-  border: 1px solid rgba($white, 0.16);
   border-radius: 50%;
-  background: rgba($black, 0.42);
-  box-shadow: none;
   cursor: pointer;
   opacity: 0.7;
   transform: translateY(-50%);
-  backdrop-filter: blur(6px);
   transition:
     opacity $motion-fast $ease-out,
     background $motion-fast $ease-out,
     border-color $motion-fast $ease-out;
+  @include button-line-floating;
 
   svg {
     width: 18px;
@@ -322,15 +330,6 @@ it under the terms of the GNU General Public License version 3 or later.
   &:focus-visible {
     opacity: 1;
   }
-
-  &:hover {
-    border-color: color-mix(in srgb, $secondary-light 60%, transparent);
-    background: color-mix(in srgb, $secondary-default 32%, rgba($black, 0.5));
-  }
-
-  &:focus-visible {
-    @include focus-ring($white);
-  }
 }
 
 .gallery-step--back {
@@ -339,6 +338,19 @@ it under the terms of the GNU General Public License version 3 or later.
 
 .gallery-step--next {
   right: 12px;
+}
+
+// The clip a member who does not own the scene watches (`SceneTaste`), in the
+// frame its live canvas fills for an owner. Recorded 16:9 like the stage, so
+// `cover` crops nothing; a stage another shape keeps it full rather than
+// barred, as the scene itself would be.
+.gallery-preview__clip {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 // A taste's ten seconds, running out along the bottom edge of the stage.
@@ -407,6 +419,37 @@ it under the terms of the GNU General Public License version 3 or later.
   min-width: 0;
 }
 
+// A Plus member's stage: no ask, only Plus's own chip, lit in the pass's
+// colours (`.plus-pass`) with its mark, low on the picture where the ask was.
+.gallery-preview__plus.is-plus {
+  padding-top: 40px;
+}
+
+.gallery-preview__plus-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px 5px 9px;
+  color: $on-accent;
+  border-radius: $radius-pill;
+  background: linear-gradient(
+    115deg,
+    var(--accent-start) 0%,
+    var(--accent) 55%,
+    var(--active) 100%
+  );
+  font-size: $text-small;
+  font-weight: $weight-bold;
+  @include tracking(0.02em);
+  text-shadow: none;
+
+  .plus-mark {
+    width: 16px;
+    height: 16px;
+    color: currentColor;
+  }
+}
+
 .gallery-preview__spinner {
   width: 26px;
   height: 26px;
@@ -431,13 +474,15 @@ it under the terms of the GNU General Public License version 3 or later.
 // a category pill beside the maker, a status pill a grid had stretched into
 // something that looked like an empty field — with nothing saying where the
 // panel started or which line mattered.
+// No card: the scene's words and actions stand on the page's floor beside
+// its stage, as a Library record's stand beside its cover (`.library-hero`,
+// Ivan, 2026-11-17: "everything there needs to look like the Library").
 .gallery-scene__info {
   display: grid;
   align-content: start;
   gap: 14px;
   min-width: 0;
-  padding: 14px 16px 16px;
-  @include card-surface;
+  padding: 2px 4px 4px;
 }
 
 .gallery-scene__head {
@@ -448,17 +493,27 @@ it under the terms of the GNU General Public License version 3 or later.
 
 // The category, as the kicker over the name: every panel in the app names its
 // subject this way, and as a pill it competed with the maker for the same row.
-.gallery-scene__kicker {
-  text-transform: uppercase;
+// The Library hero's kind (`.library-hero__kind`): the second ink, a line
+// of words, never the spaced capitals of an eyebrow.
+.gallery-scene__kicker.eyebrow {
+  color: $studio-t2;
+  font-size: $studio-text-tree;
+  font-weight: $weight-regular;
+  @include tracking(0em);
+  line-height: 1.5;
+  text-transform: none;
   @include truncate;
 }
 
+// The Library hero's title (`.library-hero__title`), wrapping where the
+// column is narrower than a long name instead of cutting it.
 .gallery-scene__name {
   margin: 0;
-  color: $white;
-  font-size: $text-title;
+  color: $text-primary;
+  font-size: $studio-text-title;
   font-weight: $weight-bold;
-  line-height: 1.25;
+  @include tracking(-0.015em);
+  line-height: 1.1;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -587,14 +642,15 @@ it under the terms of the GNU General Public License version 3 or later.
 }
 
 // FluidEQ's page wears the logo at the size a member's podium disc has.
+// The size a maker's picture heads their page at (`_galleryRows.scss`).
 .gallery-maker__head .gallery-maker__brand {
-  width: 48px;
-  height: 48px;
-  border-radius: $radius-m;
+  width: 72px;
+  height: 72px;
+  border-radius: $radius-l;
 
   svg {
-    width: 30px;
-    height: 30px;
+    width: 44px;
+    height: 44px;
   }
 }
 
@@ -607,13 +663,8 @@ it under the terms of the GNU General Public License version 3 or later.
 }
 
 .gallery-pill {
-  padding: 2px 9px;
-  color: $text-faint;
-  border: 1px solid $border-field;
-  border-radius: $radius-xs;
+  @include label-chip;
   // The quiet pill's face, not a wash of white.
-  background: $surface-control;
-  font-size: $text-micro;
 }
 
 // Three numbers side by side: label small over value large, the way a
@@ -624,17 +675,28 @@ it under the terms of the GNU General Public License version 3 or later.
   gap: 6px;
   margin: 0;
 
+  // Facts between the Library's hairlines rather than three boxes: each
+  // name in the quietest ink over its number in the first.
+  padding: 10px 0;
+  border-block: 1px solid $studio-hair;
+
   div {
     display: grid;
     gap: 1px;
-    padding: 8px 10px;
-    border: 1px solid $card-edge;
-    border-radius: $radius-s;
+    padding: 0 10px;
+
+    + div {
+      border-left: 1px solid $studio-hair;
+    }
+
+    &:first-child {
+      padding-left: 0;
+    }
   }
 
   dt {
-    color: $text-dim;
-    font-size: $text-micro;
+    color: $studio-t3;
+    font-size: $studio-text-label;
     @include truncate;
   }
 
@@ -668,7 +730,7 @@ it under the terms of the GNU General Public License version 3 or later.
   align-items: center;
   gap: 6px;
   margin: 0;
-  color: $active;
+  color: $active-ink;
   font-size: $text-small;
 
   svg {
@@ -734,22 +796,41 @@ it under the terms of the GNU General Public License version 3 or later.
 
   &:disabled {
     cursor: default;
-    color: $active;
+    color: $active-ink;
   }
 
   &:focus-visible {
     border-radius: 3px;
-    outline: 2px solid $secondary-light;
-    outline-offset: 2px;
+    @include focus-outline(2px);
   }
 }
 
+// Its heading carries its own rule (`.library-section__rule`).
 .gallery-scene__more {
   display: grid;
   grid-column: 1 / -1;
   gap: $spacing-s;
   padding-top: $spacing-s;
-  border-top: 1px solid $border-subtle;
 }
 
 // ---------------------------------------------------------------- maker
+
+// A scene's page arrives rather than appearing (Ivan, 2026-11-17: "add an
+// animation to the gallery preview page, when I open one it shows the page
+// suddenly"): the stage grows in from a touch smaller, and the panel beside
+// it slides in a beat after, so the eye lands on the picture first. Both
+// end on their own resting style; nothing under reduced motion (`animate`).
+@keyframes gallery-stage-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+.gallery-scene > .gallery-scene__main {
+  @include animate(gallery-stage-in, $motion-slow, $ease-out);
+}
+
+.gallery-scene > .gallery-scene__info {
+  @include animate(slide-in-right, $motion-slow, $ease-out, 70ms);
+}

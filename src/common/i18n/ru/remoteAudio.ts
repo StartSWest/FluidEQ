@@ -2,6 +2,11 @@
 import { Dictionary } from '../en';
 
 const remoteAudio: Partial<Dictionary> = {
+  'remoteAudio.lag.in': 'Задержка входа',
+  'remoteAudio.lag.out': 'Задержка выхода',
+  'remoteAudio.lag.value': '≈{milliseconds} ms',
+  'remoteAudio.lag.hint':
+    'Оценка задержки в каждом направлении: половина измеренного времени передачи по сети туда и обратно плюс буфер воспроизведения, заявленная задержка выхода и известная задержка EQ/DSP принимающего компьютера. Задержки захвата и неизвестные задержки оборудования здесь не измеряются. — означает отключение, отсутствие данных или ожидание свежих данных. Дополнительный аудиобуфер не создаётся.',
   'remoteAudio.group.add': 'Добавить компьютер',
   'remoteAudio.group.title': 'Вся группа',
   'remoteAudio.group.mix': 'Ваш микс',
@@ -26,8 +31,7 @@ const remoteAudio: Partial<Dictionary> = {
   'remoteAudio.group.hint':
     'Подключите компьютер, чтобы присоединиться к его группе. Каждый компьютер отправляет свой звук напрямую остальным. Настройте то, что слышите, в своём миксе.',
   'tabs.share': 'Поделиться аудио',
-  'remoteAudio.eyebrow': 'АУДИОСВЯЗЬ ПО LAN',
-  'remoteAudio.title': 'Слушайте другие компьютеры здесь',
+  'remoteAudio.title': 'Делитесь аудио между своими компьютерами',
   'remoteAudio.security': 'Свойства соединения',
   'remoteAudio.badge.local': 'Только частная LAN',
   'remoteAudio.badge.lossless': 'Передача Float32 PCM без потерь',

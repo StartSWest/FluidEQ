@@ -38,6 +38,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fluideq_engine/config.h"
 
 namespace fluideq_engine {
+class AutoLevelMemory;
 class InputHistory;
 class LevelMailbox;
 class OutputGuard;
@@ -169,6 +170,14 @@ class Graph {
   }
 
   /**
+   * Watcher thread, before publication: where this output's settled level is
+   * kept across locks (`auto_level_memory.h`), so this graph's guard starts
+   * from it rather than from the curve's level. Null keeps nothing, which is
+   * what a test of one graph wants.
+   */
+  void remember_level_in(std::shared_ptr<AutoLevelMemory> memory) noexcept;
+
+  /**
    * Watcher thread, before publication: this graph's level will arrive
    * through `mailbox` under `generation` (`level_mailbox.h`) while the graph
    * already plays, held until then (`OutputGuard::hold`). Without it the
@@ -219,6 +228,19 @@ class Graph {
    * `GetLatency`.
    */
   uint32_t latency_frames() const noexcept;
+
+  /** A microphone's rack, which plays out on silence (`silence_flush.h`). */
+  bool is_voice() const noexcept {
+    return rack_ && feq_chain_is_voice(rack_.get()) != 0;
+  }
+
+  /** The rack's voice cleaner: late blocks so far, and hops ahead (0: none). */
+  uint32_t voice_late() const noexcept {
+    return rack_ ? feq_chain_voice_late(rack_.get()) : 0;
+  }
+  uint32_t voice_hops() const noexcept {
+    return rack_ ? feq_chain_voice_hops(rack_.get()) : 0;
+  }
   double auto_preamp_gain_db() const noexcept;
   void set_output_meters(std::atomic<float>* gain, std::atomic<bool>* enabled,
                          std::atomic<bool>* active) noexcept {
@@ -353,6 +375,9 @@ class Graph {
   bool transfer_state_ = false;
   InputHistory* history_ = nullptr;
   std::shared_ptr<InputHistory> history_owner_;
+  // Held so the guard's borrowed pointer outlives this graph wherever the
+  // guard goes (`adopt_state` swaps guards between graphs).
+  std::shared_ptr<AutoLevelMemory> auto_level_;
   // Where this graph's level arrives (`expect_level`); whether it has yet.
   const LevelMailbox* level_mailbox_ = nullptr;
   uint32_t level_generation_ = 0;

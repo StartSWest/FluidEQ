@@ -7,16 +7,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { FULL_VIEW, sceneViewOf, type TSceneView } from 'common/sceneView';
 import type { ISceneFrame } from '../graph/sceneGl';
-import ScenePreview from '../plus/ScenePreview';
+import ScenePreview, { type TPreviewTrouble } from '../plus/ScenePreview';
 import { useHoldGraphAutoCycle } from '../utils/graphAutoCycle';
 import type { IGraphScenePack } from './useGraphScenePack';
-import usePlayerScenePulse from './usePlayerScenePulse';
 import { layoutBoxIn } from '../utils/layoutBox';
 
 interface IPlayerStageProps {
   /** The Plus visualizer to draw, loaded and not troubled; none otherwise. */
   scene: IGraphScenePack | undefined;
-  onTrouble: () => void;
+  onTrouble: (trouble: TPreviewTrouble) => void;
+  /** A newer version would not build and an earlier one plays on. */
+  onVersionFailed?: () => void;
   /**
    * The scene's own panel, where it is framed, on a stage larger than it:
    * the amp's top part, while the stage is the whole window (the Backdrop);
@@ -49,11 +50,13 @@ interface IPlayerStageProps {
  * stage or the panel changes size, and as the column the panel stands in
  * scrolls.
  */
-const PlayerStage = ({ scene, onTrouble, panel }: IPlayerStageProps) => {
+const PlayerStage = ({
+  scene,
+  onTrouble,
+  onVersionFailed,
+  panel,
+}: IPlayerStageProps) => {
   const layerRef = useRef<HTMLDivElement>(null);
-  // The window's light beats with this picture in Ambient, as it does with
-  // the graph's in the full app.
-  const pulse = usePlayerScenePulse(scene !== undefined, layerRef);
   const viewRef = useRef<TSceneView>(FULL_VIEW);
   // Which scene has drawn its first frame: Auto counts a look's time on
   // screen from it, as the graph's canvas does (`SceneCanvas`), so a scene
@@ -62,16 +65,12 @@ const PlayerStage = ({ scene, onTrouble, panel }: IPlayerStageProps) => {
   const [drawnIdentity, setDrawnIdentity] = useState<string>();
   const drawnRef = useRef<string | undefined>(undefined);
   useHoldGraphAutoCycle(identity !== undefined && drawnIdentity !== identity);
-  const onDrawn = useCallback(
-    (frame: ISceneFrame) => {
-      pulse(frame);
-      if (identity !== undefined && drawnRef.current !== identity) {
-        drawnRef.current = identity;
-        setDrawnIdentity(identity);
-      }
-    },
-    [pulse, identity],
-  );
+  const onDrawn = useCallback(() => {
+    if (identity !== undefined && drawnRef.current !== identity) {
+      drawnRef.current = identity;
+      setDrawnIdentity(identity);
+    }
+  }, [identity]);
 
   useLayoutEffect(() => {
     const layer = layerRef.current;
@@ -149,10 +148,13 @@ const PlayerStage = ({ scene, onTrouble, panel }: IPlayerStageProps) => {
           identity={scene.identity}
           madeBy={scene.madeBy}
           pack={scene.pack}
+          look={{ lookId: scene.lookId, revision: scene.revision }}
+          surface="player"
           label={scene.label}
           tuning={scene.tuning}
           wave={scene.wave}
           onTrouble={onTrouble}
+          onVersionFailed={onVersionFailed}
           onDrawn={onDrawn}
           shapeFrame={panel !== undefined ? shapeFrame : undefined}
         />

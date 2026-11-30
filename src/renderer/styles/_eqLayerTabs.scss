@@ -1,0 +1,678 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026> <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+@use 'mainContentTokens' as *;
+@use 'libraryTokens' as *;
+
+// The row's resting words and glyphs, a step brighter than the Library's
+// second and third inks they wore (68% and 44% of the primary): on the
+// graph's foot, over a scene or the plot, those read as grey (Ivan,
+// 2026-11-17: "the text a bit stronger, not so greyish, so those menus and
+// icons show better").
+$eq-row-ink: color-mix(in srgb, $text-primary 86%, transparent);
+$eq-row-ink-quiet: color-mix(in srgb, $text-primary 62%, transparent);
+
+// *** The tab row ************************************************************
+
+// ONE LINE OF 40PX GLUED UNDER THE GRAPH (Ivan, 2026-11-17, B1 "grouped by
+// job", set as the mockup's "T2 + mínima"): the tabs on the left, each its
+// glyph, its word and what it holds, the open one underlined on the row's
+// foot; then the open tab's tools, flat, each group's name inline before its
+// tools; Smart EQ filled at the end. As the room narrows the group names go,
+// then what each tab holds, then the tools' words, then the tabs' (`useToolRowFit`,
+// `data-fit` below); it never wraps and never runs off.
+//
+// The flat tools are the app's current ones, the options bars' (`ViewBar`'s
+// `.view-bar__icon`, the Karaoke stage bar's segments): the studio inks
+// (`$studio-t2`), no edge and no face, `$studio-surface` under the pointer
+// and `$studio-select` with the accent's light while their menu is open, the
+// `$radius-m` corner, in the Library's type sizes — dressed so in this row
+// only, the components left boxed wherever else they stand. Smart EQ is the
+// suggested action's button (`button small`, the lit primary).
+.eq-layer-tabs {
+  display: flex;
+  min-width: 0;
+  height: $eq-row-height;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 16px;
+  // Inline, over the Gaming Lab's bands. On the EQ page the row stands
+  // across the card and is 22px and 16px in from its edges (`App.scss`).
+  padding: 0 6px 0 12px;
+  border-bottom: 1px solid $studio-hair;
+}
+
+.eq-layer-tabs__list {
+  display: flex;
+  min-width: 0;
+  height: $eq-row-height;
+  flex: 0 1 auto;
+  align-items: stretch;
+  gap: 22px;
+}
+
+// A tab: its name and what it holds now; the open one's line on the row's
+// foot.
+.eq-layer-tabs__tab {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  color: $eq-row-ink;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: $studio-text-row;
+  font-weight: $weight-semibold;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: $transition-control;
+
+  // The page tabs' glyphs above are 16px, and these match them.
+  > .eq-toolbar__icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  &::after {
+    position: absolute;
+    right: -2px;
+    bottom: 0;
+    left: -2px;
+    height: 2px;
+    border-radius: 2px;
+    background: transparent;
+    content: '';
+  }
+
+  &:hover {
+    color: $text-primary;
+  }
+
+  &[aria-selected='true'] {
+    color: $text-primary;
+
+    &::after {
+      background: $secondary-default;
+    }
+
+    .eq-layer-tabs__meta {
+      color: $secondary-light;
+      background: $studio-select;
+    }
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// What the tab holds now: the band count, the preset's name, On or Off.
+.eq-layer-tabs__meta {
+  @include truncate;
+  max-width: 140px;
+  padding: 2px 7px;
+  color: $eq-row-ink;
+  border-radius: $radius-s;
+  background: $studio-raise;
+  font-size: $studio-text-meta;
+
+  &.is-off {
+    color: $eq-row-ink-quiet;
+  }
+}
+
+// On a light window the tabs are a sunken selector and the open one a key
+// raised out of it, its count filled in the accent (Ivan's pick B,
+// "Consola", 2026-11-18). An underline on white read as one more hairline
+// among the card's; a raised key reads as the one that is in. The key is
+// the card's face over a 1px card edge and a 1px shadow: on white a face
+// alone is invisible, and anything softer than a crisp step is the kind of
+// shadow taken off the faders ("que no son estándares", 2026-09-27).
+:root[data-window-ink='dark'] {
+  .eq-layer-tabs__list {
+    height: 30px;
+    align-self: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: $radius-xs;
+    background: color-mix(in srgb, $edge-tint 7%, transparent);
+    box-shadow: inset 0 1px 2px color-mix(in srgb, $black 9%, transparent);
+  }
+
+  .eq-layer-tabs__tab {
+    padding: 0 10px;
+    border-radius: $radius-2xs;
+
+    &::after {
+      display: none;
+    }
+
+    &[aria-selected='true'] {
+      background: $surface-panel;
+      box-shadow:
+        0 0 0 1px $card-edge,
+        0 1px 2px color-mix(in srgb, $black 14%, transparent);
+
+      .eq-layer-tabs__meta {
+        color: $on-accent;
+        background: $secondary-default;
+      }
+    }
+  }
+}
+
+// The room the tabs leave, and the tools at its end: the slot takes what is
+// left and the tools are as wide as their content, the two widths the fit
+// compares.
+.eq-layer-tabs__slot {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.eq-layer-tabs__tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 16px;
+}
+
+// From the step where Add and Clear go to glyphs, the groups stand a little
+// closer: at 1600 px with a saved EQ's name on Save EQ and a preset and the
+// Tone on, the row was 8 px short of keeping "15 · Movie · On", and these
+// three gaps give 12.
+.eq-layer-tabs:is(
+    [data-fit='quiet-bands'],
+    [data-fit='bare-tabs'],
+    [data-fit='icons'],
+    [data-fit='icon-tabs'],
+    [data-fit='icon-auto']
+  )
+  .eq-layer-tabs__tools {
+  gap: 12px;
+}
+
+// Between the groups, and before Clear EQ on the other two tabs: the
+// stronger of the two rules, where the row's foot is the fainter.
+.eq-layer-tabs__rule {
+  width: 1px;
+  height: 20px;
+  flex: none;
+  background: $border-subtle;
+}
+
+// One job's tools, its name inline before them.
+.eq-tool-group {
+  display: flex;
+  align-items: center;
+}
+
+.eq-tool-group__caption {
+  margin: 0 4px 0 2px;
+  color: $eq-row-ink-quiet;
+  font-size: $text-eyebrow;
+  font-weight: $weight-bold;
+  @include tracking(0.12em);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.eq-tool-group__tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+// The flat tools, as the options bars draw theirs.
+.eq-layer-tabs__tools {
+  .button.small.subtle,
+  .eq-mode-trigger {
+    min-height: 32px;
+    height: 32px;
+    box-sizing: border-box;
+    gap: 7px;
+    padding: 0 10px;
+    color: $eq-row-ink;
+    border: 0;
+    border-radius: $radius-m;
+    background: none;
+    box-shadow: none;
+    font-size: $studio-text-tree;
+    font-weight: $weight-semibold;
+  }
+
+  .button.small.subtle:hover:not([aria-disabled='true']):not(:disabled),
+  .eq-mode-trigger:hover:not(:disabled),
+  .eq-mode.is-subtle:hover:not(.is-disabled)
+    .button.eq-mode__main:not([aria-disabled='true']) {
+    color: $text-primary;
+    border: 0;
+    background: $studio-surface;
+  }
+
+  .button.small.subtle[aria-expanded='true'],
+  .eq-mode-trigger[aria-expanded='true'] {
+    color: $secondary-light;
+    background: $studio-select;
+  }
+
+  // What a tool is set to reads in the text's own ink, bold: the count, the
+  // EQ mode's state. The count is its value alone, with no glyph before it,
+  // until the row is down to glyphs (`data-fit` below); the EQ mode keeps
+  // its glyph before "Normal" (Ivan, 2026-11-28: "we need to use a better
+  // icon here and in full app"), a word that alone named no control.
+  .band-designs__current,
+  .eq-mode-trigger__summary {
+    color: $text-primary;
+    font-size: inherit;
+    font-weight: $weight-bold;
+  }
+
+  .quick-layouts__trigger .eq-toolbar__icon {
+    display: none;
+  }
+
+  // The disk is its glyph alone at every width: the saved EQ's name is the
+  // key before it (`SavedEqKeys`). Classed as the flat tools' rule above is,
+  // or its padding wins.
+  .button.small.subtle.eq-save-trigger {
+    width: 32px;
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  // The name's chevron a breath from the name, as the other dropdowns'.
+  .button.small.subtle.eq-load-trigger {
+    gap: 6px;
+  }
+
+  // The EQ mode's own name says what the VIEW name and its glyph already do;
+  // the button is its state, "Normal ▾", and keeps the name for a screen
+  // reader and its tooltip.
+  .eq-mode-trigger .eq-toolbar__word {
+    @include words-hidden;
+  }
+
+  // Auto EQ, the suggested action's button at the flat tools' height and
+  // corner (`AutoEqButton`).
+  .button.small.eq-mode__main:not(.subtle) {
+    min-height: 32px;
+    height: 32px;
+    box-sizing: border-box;
+    gap: 7px;
+    padding: 0 14px;
+    font-size: $studio-text-tree;
+  }
+}
+
+// Narrower (`useToolRowFit`), each level keeping what the ones before it
+// gave up: the group names first; then what each tab holds, the tabs
+// keeping their names; then every tool's word but Auto EQ's, each tool
+// left its glyph and its tooltip; then the tabs' words, each tab its glyph
+// and its tooltip, its word kept for a screen reader; last Auto EQ's name.
+// The tools that are only a glyph then are square.
+.eq-layer-tabs:is(
+    [data-fit='uncaptioned'],
+    [data-fit='quiet-bands'],
+    [data-fit='bare-tabs'],
+    [data-fit='icons'],
+    [data-fit='icon-tabs'],
+    [data-fit='icon-auto']
+  )
+  .eq-tool-group__caption {
+  display: none;
+}
+
+// Add and Clear give their words up next, before the tabs give up what they
+// hold: a plus and a turning arrow say what they do, while the saved EQ key's
+// word is the name of the saved EQ that is loaded and a tab's "15" or "Off" is
+// its state. From the glyphs-only fit on, the rule below covers them with the
+// others.
+.eq-layer-tabs:is([data-fit='quiet-bands'], [data-fit='bare-tabs']) {
+  .clear-eq-trigger,
+  .eq-toolbar__add {
+    justify-content: center;
+    width: 32px;
+    padding-inline: 0;
+
+    .eq-toolbar__word {
+      @include words-hidden;
+    }
+  }
+
+  // Auto EQ's song Save too, its disk saying it beside Auto EQ's name: on the
+  // white window, whose tabs are pills 20 px wider each, the row at 1600 px
+  // was 20 px short of the tabs' values without it.
+  .eq-auto__save .eq-toolbar__word {
+    @include words-hidden;
+  }
+}
+
+.eq-layer-tabs:is(
+    [data-fit='bare-tabs'],
+    [data-fit='icons'],
+    [data-fit='icon-tabs'],
+    [data-fit='icon-auto']
+  )
+  .eq-layer-tabs__meta {
+  display: none;
+}
+
+.eq-layer-tabs:is([data-fit='icon-tabs'], [data-fit='icon-auto']) {
+  .eq-layer-tabs__word {
+    @include words-hidden;
+  }
+
+  // A glyph alone is a small thing to aim at: the tab keeps a square of
+  // the tools' size round it, the underline under the square.
+  .eq-layer-tabs__tab {
+    min-width: 32px;
+    justify-content: center;
+  }
+}
+
+.eq-layer-tabs:is(
+    [data-fit='icons'],
+    [data-fit='icon-tabs'],
+    [data-fit='icon-auto']
+  )
+  .eq-layer-tabs__tools {
+  .eq-toolbar__word,
+  .eq-mode-trigger__summary {
+    @include words-hidden;
+  }
+
+  .clear-eq-trigger,
+  .eq-toolbar__add {
+    justify-content: center;
+    width: 32px;
+    padding-inline: 0;
+  }
+
+  // The saved EQ's name, its word gone, is the folder and its chevron, held
+  // close: the amp's row is all glyphs at its one width.
+  .button.small.subtle.eq-load-trigger {
+    gap: 3px;
+    padding-inline: 7px 6px;
+  }
+
+  // The EQ mode, its state gone, is its glyph again.
+  .eq-mode-trigger .eq-toolbar__icon {
+    display: block;
+  }
+}
+
+// Where even the glyphs run short — the amp at its one width since Auto EQ
+// took Smart's place there (455 px of tools in 452) — the saved EQ's name is
+// its folder alone, square like the disk beside it: 9 px back.
+.eq-layer-tabs:is([data-fit='icon-tabs'], [data-fit='icon-auto'])
+  .eq-layer-tabs__tools
+  .button.small.subtle.eq-load-trigger {
+  width: 32px;
+  justify-content: center;
+  padding-inline: 0;
+
+  .chevron {
+    display: none;
+  }
+}
+
+// Last of all (`useToolRowFit`'s `icon-auto`), Auto EQ's own name, for a
+// language whose name for it is long: the sparkle and its chevron, the name
+// whole on the key's tooltip and its label. French ran "Égalisation auto"
+// off the amp's row (491 px of tools in 452).
+.eq-layer-tabs[data-fit='icon-auto'] .eq-layer-tabs__tools .eq-auto {
+  .eq-auto__name {
+    @include words-hidden;
+  }
+
+  .button.small.eq-mode__main {
+    gap: 4px;
+    padding-inline: 10px 9px;
+  }
+}
+
+// The Preset tab's search, a field of the tools' height.
+.eq-preset-search {
+  display: flex;
+  width: 220px;
+  height: $control-height-sm;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border-radius: $radius-s;
+  @include field-surface;
+  @include field-focus;
+
+  input {
+    min-width: 0;
+    flex: 1 1 auto;
+    color: $text-primary;
+    border: 0;
+    outline: none;
+    background: none;
+    font: inherit;
+    font-size: $studio-text-tree;
+  }
+}
+
+@container eq-panel (max-width: #{$bp-lg}) {
+  .eq-preset-search {
+    width: 160px;
+  }
+}
+
+// *** Your EQ: the selected band's popover on its slider *********************
+
+// THE SELECTED BAND'S SETTINGS IN A POPOVER ON ITS SLIDER (Ivan, 2026-11-16:
+// "el 4, el pop over", option 4 of the board as it was drawn), up while
+// Shift is held (`bandPopover.ts`): placed in the panel against the band's
+// handle (`useBandPopoverPlace`), its point at the handle's height, or on the
+// graph's card beside the band's handle there the same way, on a menu's own
+// face. The head says which band, its filter and the way out; the
+// frequency, gain and Q dials with their readings under them; then in or
+// out of the chain and the bin. The bands keep the whole panel: nothing
+// stands over or under the rail any more.
+.workspace-tab-panel--eq .workspace-tab-panel__scroll > .main-content {
+  position: relative;
+
+  // The hairline that parted the bands from a row under them.
+  &::before {
+    display: none;
+  }
+}
+
+.eq-flat-editor.eq-flat-editor--popover {
+  position: absolute;
+  z-index: 6;
+  // Placed against the panel itself, not a grid cell: an absolute grid
+  // child with a cell is placed in that cell (`_mainContentGrid.scss` gives
+  // the editor row 2), and the measured place is in the panel's box.
+  grid-row: auto;
+  grid-column: auto;
+  display: grid;
+  // Room for the band's name between its two steps, the filter and the
+  // close on one line: at 300px the name was cut to "Band 3 ·…".
+  width: 340px;
+  max-width: none;
+  // One column of three rows, not the pane row's seven columns
+  // (`_mainContentBandEditor.scss`) it would otherwise take.
+  grid-template-columns: minmax(0, 1fr);
+  justify-self: auto;
+  box-sizing: border-box;
+  margin: 0;
+  gap: 10px;
+  padding: 10px 12px 12px;
+  @include menu-face;
+  // The dials, smaller than a pane's: three of them in a popover's width.
+  --dial-size: 40px;
+
+  // The point, at the handle's height, on the side the slider is.
+  &::before {
+    position: absolute;
+    top: calc(var(--popover-arrow, 50%) - 6px);
+    width: 12px;
+    height: 12px;
+    box-sizing: border-box;
+    border: inherit;
+    background: inherit;
+    content: '';
+    pointer-events: none;
+  }
+
+  &.is-right::before {
+    left: -7px;
+    border-top: 0;
+    border-right: 0;
+    transform: rotate(45deg);
+  }
+
+  &.is-left::before {
+    right: -7px;
+    border-bottom: 0;
+    border-left: 0;
+    transform: rotate(45deg);
+  }
+
+  // IT GROWS OUT OF ITS BAND AND SHRINKS BACK INTO IT (Ivan, 2026-11-17:
+  // "make sure it animates open and close"): the app's pop (`_motion.scss`),
+  // a scale and a fade, so the compositor plays it alone, from the point that
+  // touches the band. It is taken away on the way out's own `animationend`
+  // (`useExitAnimation`), never on a clock. Under reduced motion both are cut
+  // to 1ms, never to none, the way `:root[data-motion='reduced']` cuts every
+  // animation in the window: a duration of none fires no `animationend`, and
+  // the popover would never leave. One path whichever way motion is set.
+  transform-origin: 0 var(--popover-arrow, 50%);
+  // Not the `animate` mixin: it switches the animation off under reduced
+  // motion, where this one is cut short instead.
+  animation: pop-in 150ms $ease-out backwards;
+
+  &.is-left {
+    transform-origin: 100% var(--popover-arrow, 50%);
+  }
+
+  // Held at the last frame while it leaves: `pop-out` ends invisible, which
+  // the popover is not otherwise.
+  &.is-closing {
+    animation: pop-out 120ms $ease-out forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &.is-closing {
+      animation-duration: 1ms;
+    }
+  }
+}
+
+.eq-band-popover__head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.eq-band-popover__title {
+  @include truncate;
+  min-width: 0;
+  flex: 1 1 auto;
+  color: $text-primary;
+  font-size: $text-body;
+  font-weight: $weight-bold;
+}
+
+.eq-band-popover__filter {
+  width: 112px;
+  flex: none;
+
+  .dropdown,
+  .dropdown > [role='menu'] {
+    width: 100%;
+  }
+}
+
+// The band before and after, either side of the title, in the close
+// button's quiet face.
+.eq-band-popover__step {
+  display: grid;
+  width: 24px;
+  height: $control-height-xs;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border-radius: $radius-s;
+  cursor: pointer;
+  transition: $transition-control;
+  @include button-plain;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+  }
+}
+
+.eq-band-popover__close {
+  display: grid;
+  width: $control-height-xs;
+  height: $control-height-xs;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border-radius: $radius-xs;
+  cursor: pointer;
+  transition: $transition-control;
+  // The plain tier (`_buttonFaces.scss`).
+  @include button-plain;
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+// The three dials across, each its caption over it and its reading under.
+.eq-band-popover__dials {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+
+  > .eq-flat-editor__control {
+    justify-items: center;
+  }
+}
+
+// In or out of the chain on the left, the bin on the right.
+.eq-band-popover__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  > .eq-flat-editor__control--active {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  > .eq-flat-editor__delete-cell {
+    margin-top: 0;
+  }
+}

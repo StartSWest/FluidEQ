@@ -9,15 +9,14 @@ import {
   type IScenePackEnvelope,
 } from '../common/scenePacks';
 import type { ISceneWave } from '../common/sceneWave';
+import type {
+  ISceneWindowColours,
+  ISceneWindowColourStops,
+} from '../common/sceneWindowColours';
 import { verifyScenePackEnvelope } from './scenePackVerify';
+import { logSceneFailure } from './sceneFailures';
 import { readSceneCache, writeSceneCache } from './sceneCacheFile';
-import {
-  forgetKeptVersions,
-  keptVersionFile,
-  keptVersionsOf,
-  replaceKeepingVersion,
-  type IVersionPins,
-} from './keptVersions';
+import { forgetKeptVersionsIn } from './keptVersions';
 import { createSceneSummaryCache } from './sceneSummaryCache';
 
 /**
@@ -54,8 +53,8 @@ const REMOVED_FILE = 'removed.json';
 /**
  * Why the renderer could not run a look. `gpu-reset`: its own frame held the
  * GPU right before the context was lost, so the reset was the scene's — kept
- * across builds. `context-lost`: lost twice with nothing to blame, which
- * sleep or a driver update does as well — kept for this build only.
+ * across builds. `context-lost`: lost again, with nothing to blame, before a
+ * frame was drawn since the last loss — a driver that will not come back.
  */
 export type TSceneFailure = 'compile' | 'context-lost' | 'gpu-reset';
 
@@ -67,11 +66,20 @@ export interface IScenePackSummary {
   version: number;
   revision?: string;
   names: IScenePack['names'];
-  fallbackStyle: IScenePack['fallbackStyle'];
   swatch: string[];
   spectrumRange?: IScenePack['spectrumRange'];
   /** The wave its author built it around, when the pack names one. */
   wave?: ISceneWave;
+  /**
+   * The colours it lends the window, when the pack names them: carried on
+   * the summary so the window is in them as the scene is chosen, before the
+   * scene has loaded.
+   */
+  windowColours?: ISceneWindowColours;
+  /** And the sets it names at the five hours of its day (`windowColourStops`). */
+  windowColourStops?: ISceneWindowColourStops;
+  /** How far its camera turns and zooms, for the gallery's 3D label. */
+  camera?: IScenePack['camera'];
 }
 
 /** One row of the server's listing — the envelope, plus what the cache compares. */
@@ -85,30 +93,20 @@ export interface IScenePackStore {
   /** Everything held and verified, minus the shader source. */
   list(): IScenePackSummary[];
   /**
-   * The whole pack, verified afresh, or nothing if it is not fit to run: the
-   * version the look plays, which is an earlier one while it is pinned.
+   * The whole pack, verified afresh, or nothing if it is not fit to run. A
+   * scene plays its latest version only (Ivan, 2026-11-28).
    */
   load(id: string): IScenePack | undefined;
-  /**
-   * The newest version held, whatever plays. What an update is measured
-   * against: measured against a pinned one, every check would download the
-   * newest again and find it already here.
-   */
-  newest(id: string): IScenePack | undefined;
   /** `newest`'s version, from the summary kept while its file is unchanged. */
   newestVersion(id: string): number | undefined;
   /** Take in listings from the server; returns how many changed. */
   adopt(listings: readonly IScenePackListing[], explicit?: boolean): number;
   /** Remove locally and keep background refreshes from adding it again. */
   remove(id: string): boolean;
-  /** The earlier versions this computer kept of a scene, newest first. */
-  keptVersions(id: string): number[];
 }
 
 export interface IScenePackStoreOptions {
   userDataDir: string;
-  /** Which earlier version a look plays (`keptVersions.ts`); none, the newest. */
-  pins?: IVersionPins;
   logger?: { info(message: string): void; warn(message: string): void };
 }
 
@@ -147,7 +145,6 @@ const readJsonRecord = (filePath: string): Record<string, string> => {
 
 export const createScenePackStore = ({
   userDataDir,
-  pins,
   logger,
 }: IScenePackStoreOptions): IScenePackStore => {
   const root = path.join(userDataDir, DIRECTORY);
@@ -171,6 +168,9 @@ export const createScenePackStore = ({
   /** Each file's summary while it is unchanged (`sceneSummaryCache.ts`). */
   const summaries = createSceneSummaryCache<IScenePackSummary>();
 
+  // The older versions an earlier FluidEQ kept beside each pack.
+  forgetKeptVersionsIn(packsDir);
+
   /**
    * Read, decrypt and verify one cached envelope. Invalid signed content is
    * removed as before; an unavailable OS key never deletes the offline copy.
@@ -187,7 +187,15 @@ export const createScenePackStore = ({
         }
         const payload = verifyScenePackEnvelope(raw);
         if (!payload) {
-          logger?.warn(`Scene pack ${id} failed verification and was removed.`);
+          logSceneFailure(
+            {
+              lookId: premiumLookId(id),
+              surface: 'looks',
+              reason: 'signature-refused',
+              detail: 'failed verification; removed',
+            },
+            logger,
+          );
           fs.rmSync(file, { force: true });
           return undefined;
         }
@@ -210,34 +218,6 @@ export const createScenePackStore = ({
       }
     }
     return verified;
-  };
-
-  /**
-   * One earlier version, read and verified as the current file is — a copy
-   * that no longer verifies is not played, and is let go of.
-   */
-  const readKept = (id: string, version: number): IScenePack | undefined => {
-    const kept = keptVersionFile(packPath(id), version);
-    return readSceneCache(kept, `official/${id}`, (raw) => {
-      const payload = isScenePackEnvelope(raw)
-        ? verifyScenePackEnvelope(raw)
-        : null;
-      const pack = payload ? parseScenePackPayload(payload) : null;
-      if (!pack || pack.id !== id || pack.version !== version) {
-        fs.rmSync(kept, { force: true });
-        return undefined;
-      }
-      return pack;
-    });
-  };
-
-  /** The version a look is pinned to, while this computer still has it. */
-  const pinnedOf = (id: string): number | undefined => {
-    const version = pins?.pinned(premiumLookId(id));
-    return version !== undefined &&
-      keptVersionsOf(packPath(id)).includes(version)
-      ? version
-      : undefined;
   };
 
   const heldIds = (): string[] => {
@@ -264,10 +244,14 @@ export const createScenePackStore = ({
     version: pack.version,
     revision: createHash('sha256').update(JSON.stringify(pack)).digest('hex'),
     names: pack.names,
-    fallbackStyle: pack.fallbackStyle,
     swatch: pack.swatch,
     ...(pack.spectrumRange ? { spectrumRange: pack.spectrumRange } : {}),
     ...(pack.wave ? { wave: pack.wave } : {}),
+    ...(pack.windowColours ? { windowColours: pack.windowColours } : {}),
+    ...(pack.windowColourStops
+      ? { windowColourStops: pack.windowColourStops }
+      : {}),
+    ...(pack.camera ? { camera: pack.camera } : {}),
   });
 
   /** Both names a pack can be stored under; see `packPath`. */
@@ -281,17 +265,10 @@ export const createScenePackStore = ({
       heldIds()
         .filter((id) => !removed[id])
         .flatMap((id) => {
-          const pinned = pinnedOf(id);
-          const summary =
-            pinned === undefined
-              ? summaries.get(fileOf(id), () => {
-                  const pack = readVerified(id);
-                  return pack && summarise(pack);
-                })
-              : summaries.get(keptVersionFile(packPath(id), pinned), () => {
-                  const pack = readKept(id, pinned);
-                  return pack && summarise(pack);
-                });
+          const summary = summaries.get(fileOf(id), () => {
+            const pack = readVerified(id);
+            return pack && summarise(pack);
+          });
           return summary ? [summary] : [];
         }),
 
@@ -303,13 +280,9 @@ export const createScenePackStore = ({
       // written against, not what it needs, and one written against a newer
       // FluidEQ that uses nothing new plays here perfectly. A shader that does
       // need a uniform this build has not got fails to compile and is drawn as
-      // its own fallbackStyle, which is the author's choice for this case.
-      const pinned = pinnedOf(id);
-      return pinned === undefined ? readVerified(id) : readKept(id, pinned);
+      // its own state with Try again, never a standard look in its place.
+      return readVerified(id);
     },
-
-    newest: (id) =>
-      ID.test(id) && !removed[id] ? readVerified(id) : undefined,
 
     newestVersion: (id) =>
       ID.test(id) && !removed[id]
@@ -345,8 +318,15 @@ export const createScenePackStore = ({
           pack.id !== listing.id ||
           pack.version !== listing.version
         ) {
-          logger?.warn(
-            `Scene pack ${listing.id} v${listing.version} did not verify; not stored.`,
+          logSceneFailure(
+            {
+              lookId: premiumLookId(listing.id),
+              version: String(listing.version),
+              surface: 'looks',
+              reason: 'signature-refused',
+              detail: 'download did not verify; not stored',
+            },
+            logger,
           );
           rejected = { ...rejected, [listing.id]: fingerprint };
           saveRejected();
@@ -359,21 +339,11 @@ export const createScenePackStore = ({
           return;
         }
         forgetSummaries(pack.id);
-        // The version being replaced stays playable on this computer. A
-        // legacy file is not kept: it is not the encrypted file a kept
-        // version is read as.
-        const replaced =
-          current &&
-          current.version < pack.version &&
-          fileOf(pack.id) === packPath(pack.id)
-            ? current.version
-            : undefined;
-        replaceKeepingVersion(packPath(pack.id), replaced, () =>
-          writeSceneCache(
-            packPath(pack.id),
-            `official/${pack.id}`,
-            listing.envelope,
-          ),
+        // The version it replaces is not kept: a scene plays its latest.
+        writeSceneCache(
+          packPath(pack.id),
+          `official/${pack.id}`,
+          listing.envelope,
         );
         if (removed[pack.id]) {
           const { [pack.id]: _removed, ...rest } = removed;
@@ -396,10 +366,7 @@ export const createScenePackStore = ({
       forgetSummaries(id);
       fs.rmSync(packPath(id), { force: true });
       fs.rmSync(legacyPath(id), { force: true });
-      forgetKeptVersions(packPath(id));
       return true;
     },
-
-    keptVersions: (id) => (ID.test(id) ? keptVersionsOf(packPath(id)) : []),
   };
 };

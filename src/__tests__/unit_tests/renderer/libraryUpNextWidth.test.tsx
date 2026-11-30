@@ -24,7 +24,7 @@ import {
   type ILibraryStoreBridge,
 } from '../../utils/libraryStoreBridge';
 
-import { createCorePlayerBridge } from '../../utils/corePlayerBridge';
+import { createSourceAnalysisBridge } from '../../utils/sourceAnalysisBridge';
 
 const WIDTH_KEY = 'fluideq.library.upNextWidth';
 
@@ -55,22 +55,23 @@ beforeAll(() => {
 
 beforeEach(() => {
   window.localStorage.clear();
-  const tracks = [
-    libraryTrack({
-      id: 'blue',
-      title: 'Blue',
-      album: 'Kind',
-      artist: 'Miles',
-      path: 'C:\\Music\\blue.mp3',
-    }),
-  ];
   bridge = openLibraryStoreBridge({
     roots: [libraryRoot('r1', 'C:\\Music')],
-    tracks,
+    tracks: [
+      libraryTrack({
+        id: 'blue',
+        title: 'Blue',
+        album: 'Kind',
+        artist: 'Miles',
+        path: 'C:\\Music\\blue.mp3',
+      }),
+    ],
   });
   installIpcRenderer({
     ...bridge.channels,
-    ...createCorePlayerBridge({ tracks: () => tracks }).bridge,
+    // The tag editor's jobs, which the workspace listens for from the start.
+    onLibraryTagJob: () => () => {},
+    ...createSourceAnalysisBridge(),
   });
 });
 
@@ -119,15 +120,15 @@ it('remembers a dragged width when the drag ends, not on every move', async () =
   );
   expect(widthWrites(setItem)).toEqual([]);
   fireEvent.pointerUp(edge, { clientX: 440 });
-  // Dragged 60px towards the shelf from the 260 it opens at.
-  expect(widthWrites(setItem)).toEqual(['320']);
+  // Dragged 60px towards the shelf from the 300 it opens at.
+  expect(widthWrites(setItem)).toEqual(['360']);
 });
 
 it('remembers the width a key step reached, not the one before it', async () => {
   const edge = await openQueueEdge();
   const setItem = jest.spyOn(Storage.prototype, 'setItem');
   fireEvent.keyDown(edge, { key: 'ArrowLeft' });
-  expect(widthWrites(setItem)).toEqual(['284']);
+  expect(widthWrites(setItem)).toEqual(['324']);
 });
 
 // The stylesheet reads the drag from the card (`is-resizing-up-next`) rather

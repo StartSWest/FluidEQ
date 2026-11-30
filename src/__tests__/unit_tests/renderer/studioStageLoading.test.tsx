@@ -33,11 +33,11 @@ const props = {
   pack,
   serial: 1,
   signal: 'live' as const,
+  demo: false,
   size: 'graph' as const,
   onTrouble: jest.fn(),
   onDrawn: jest.fn(),
   onExitFullscreen: jest.fn(),
-  onToggleFullscreen: jest.fn(),
   wave: { height: 1, position: 0 },
 };
 const current = () => runner.mock.calls[runner.mock.calls.length - 1][0];
@@ -55,13 +55,15 @@ it('shows loading for as long as the runner says a version is on its way', () =>
       pack={props.pack}
       serial={props.serial}
       signal={props.signal}
+      demo={props.demo}
       size={props.size}
-      isPlayer={false}
+      preview="stage"
+      motion="music"
+      onToggleMotion={jest.fn()}
       readingRef={{ current: null }}
       onTrouble={props.onTrouble}
       onDrawn={props.onDrawn}
       onExitFullscreen={props.onExitFullscreen}
-      onToggleFullscreen={props.onToggleFullscreen}
       wave={props.wave}
       isGridShown={false}
     />,
@@ -105,13 +107,15 @@ it('starts loading again when the selected project changes', () => {
       pack={props.pack}
       serial={props.serial}
       signal={props.signal}
+      demo={props.demo}
       size={props.size}
-      isPlayer={false}
+      preview="stage"
+      motion="music"
+      onToggleMotion={jest.fn()}
       readingRef={{ current: null }}
       onTrouble={props.onTrouble}
       onDrawn={props.onDrawn}
       onExitFullscreen={props.onExitFullscreen}
-      onToggleFullscreen={props.onToggleFullscreen}
       wave={props.wave}
       isGridShown={false}
     />,
@@ -123,13 +127,15 @@ it('starts loading again when the selected project changes', () => {
       pack={props.pack}
       serial={props.serial}
       signal={props.signal}
+      demo={props.demo}
       size={props.size}
-      isPlayer={false}
+      preview="stage"
+      motion="music"
+      onToggleMotion={jest.fn()}
       readingRef={{ current: null }}
       onTrouble={props.onTrouble}
       onDrawn={props.onDrawn}
       onExitFullscreen={props.onExitFullscreen}
-      onToggleFullscreen={props.onToggleFullscreen}
       wave={props.wave}
       isGridShown={false}
       identity="two"
@@ -144,13 +150,15 @@ it('reports an actual compile error', () => {
       pack={props.pack}
       serial={props.serial}
       signal={props.signal}
+      demo={props.demo}
       size={props.size}
-      isPlayer={false}
+      preview="stage"
+      motion="music"
+      onToggleMotion={jest.fn()}
       readingRef={{ current: null }}
       onTrouble={props.onTrouble}
       onDrawn={props.onDrawn}
       onExitFullscreen={props.onExitFullscreen}
-      onToggleFullscreen={props.onToggleFullscreen}
       wave={props.wave}
       isGridShown={false}
     />,

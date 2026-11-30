@@ -38,7 +38,10 @@ export const ConvolutionPage = lazyPage(
   () => import(/* webpackChunkName: "page-convolution" */ './ConvolutionPanel'),
 );
 export const GamesPage = lazyPage(
-  () => import(/* webpackChunkName: "page-games" */ './games/GamesPanel'),
+  () => import(/* webpackChunkName: "page-games" */ './games/GamingLab'),
+);
+export const MicPage = lazyPage(
+  () => import(/* webpackChunkName: "page-mic" */ './mic/MicPage'),
 );
 export const ConfigPage = lazyPage(
   () =>
@@ -91,6 +94,7 @@ const PAGE_OF_TAB: Partial<Record<TWorkspaceTab, IPreloadable>> = {
   presets: PresetsPage,
   convolution: ConvolutionPage,
   games: GamesPage,
+  mic: MicPage,
   config: ConfigPage,
   dsp: DspPanelPage,
   share: SharePage,

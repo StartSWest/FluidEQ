@@ -1,4 +1,13 @@
 /** @jest-environment node */
+// These hold the server's old download paths. Scene files from R2 (server
+// 0117) are held by sceneMediaApi.test.ts; here every download is told to
+// read the old way, which is what an app hears while the server's switch is
+// off.
+jest.mock('../../../main/plus/sceneMediaApi', () => ({
+  ...jest.requireActual('../../../main/plus/sceneMediaApi'),
+  fetchSceneMedia: jest.fn(async () => ({ kind: 'fallback' })),
+}));
+/* eslint-disable import/first -- the mock above goes before the imports, as the Electron one does */
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -197,6 +206,55 @@ describe('bringing installed scenes up to date', () => {
     }
   });
 
+  // Its maker's own copy of Alpine v69 arrived 82 s after it went out, at
+  // the next check (Ivan, 2026-11-08: "it takes a while").
+  it('fetches a version just published at once, even behind a check that asked before it existed', async () => {
+    const rows = [
+      { id: 'installed', version: 1, published_at: '2026-09-13T02:00:00Z' },
+    ];
+    const server = serve(rows);
+    // The publication lands just after the server sent the check under way
+    // its scenes: that check downloaded version 1, and only a later one can
+    // see 2.
+    let landed = false;
+    const fetchImpl = (async (input: string) => {
+      const answer = await server.fetchImpl(input);
+      const select = new URL(input).searchParams.get('select') ?? '';
+      if (!landed && select.includes('envelope')) {
+        landed = true;
+        rows[0] = {
+          id: 'installed',
+          version: 2,
+          published_at: '2026-11-08T05:52:17Z',
+        };
+      }
+      return answer;
+    }) as unknown as typeof fetch;
+    const registration = register(root, fetchImpl);
+    const held = jest
+      .spyOn(registration.store, 'list')
+      .mockReturnValue([installed(1)]);
+    jest.spyOn(registration.store, 'adopt').mockImplementation((listings) => {
+      const newest = listings.find((listing) => listing.id === 'installed');
+      if (newest) {
+        held.mockReturnValue([installed(newest.version)]);
+      }
+      return listings.length;
+    });
+    newestFromList(registration.store);
+    try {
+      // A check under way when the publication lands, asked of version 1.
+      const underWay = handlers.get('scene-packs-refresh')?.({});
+      expect(await registration.refreshFor('installed', 2)).toBe(true);
+      await underWay;
+      expect(registration.store.newestVersion('installed')).toBe(2);
+      // The control: a version nobody published is not claimed as held.
+      expect(await registration.refreshFor('installed', 3)).toBe(false);
+    } finally {
+      registration.dispose();
+    }
+  });
+
   it('asks about the scenes added from the gallery when the looks are opened', async () => {
     const server = serve([]);
     const refreshGalleryScenes = jest.fn(async () => {});
@@ -228,64 +286,74 @@ describe('bringing installed scenes up to date', () => {
   });
 });
 
-/** A registration whose store holds Aurora. */
-const withAuroraHeld = () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'scene-failure-'));
-  const warn = jest.fn();
-  const registration = registerScenePacksIpc({
-    getMainWindow: () => null,
-    userDataDir: root,
-    config: {
-      supabaseUrl: 'https://project.supabase.co',
-      supabaseAnonKey: 'anon',
-    } as IScenePacksIpcDeps['config'],
-    session: {
-      accessToken: async () => 'token',
-    } as IScenePacksIpcDeps['session'],
-    entitlement: {
-      status: () => ({ state: 'active' }),
-      subscribe: () => () => {},
-    } as unknown as IScenePacksIpcDeps['entitlement'],
-    ownership: { owns: () => true, subscribe: () => () => undefined },
-    logger: { info: jest.fn(), warn },
+// Ivan, 2026-11-28: "categories are emptyy". His FluidEQ scenes had been
+// taken off this computer while he kept his own copy of each, and the
+// listing named them in neither list - owned, so not locked; not held, so not
+// packs - so the picker had nothing to know those copies by.
+describe('FluidEQ scenes this account may play and this computer lacks', () => {
+  let root: string;
+  beforeEach(() => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'scene-away-'));
   });
-  const source = 'vec4 sceneColour(vec2 uv) { return vec4(1.0); }';
-  jest
-    .spyOn(registration.store, 'load')
-    .mockReturnValue({ id: 'aurora', source } as ReturnType<
-      typeof registration.store.load
-    >);
-  return { root, registration, warn };
-};
-
-// A desktop background's page has no channel of its own to report on, so
-// main hands its scene's failure to the same handler the graph's goes into.
-// Nothing about it is written to disk any more: it is logged for an
-// operator to see, and the scene still loads on the very next attempt.
-it('logs a failure main reports, without gating a later load of the same pack', () => {
-  const { root, registration, warn } = withAuroraHeld();
-  try {
-    registration.reportFailure('aurora', 'context-lost');
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('aurora'));
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('context-lost'));
-    expect(registration.store.load('aurora')).toBeDefined();
-  } finally {
-    registration.dispose();
+  afterEach(() => {
     fs.rmSync(root, { recursive: true, force: true });
-  }
-});
+  });
 
-it('logs whatever reason is reported, over the IPC channel too', () => {
-  const { root, registration, warn } = withAuroraHeld();
-  try {
-    handlers.get('scene-packs-report-failure')?.({}, 'aurora', 'gpu-reset');
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('gpu-reset'));
-    handlers.get('scene-packs-report-failure')?.({}, 'aurora', 'everything');
-    // A reason that is not one of the three real ones is not taken at all.
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(registration.store.load('aurora')).toBeDefined();
-  } finally {
-    registration.dispose();
-    fs.rmSync(root, { recursive: true, force: true });
-  }
+  const entry = (id: string) => ({
+    id,
+    version: 3,
+    names: { en: id },
+    fallback_style: 'dots',
+    swatch: ['#000000', '#ffffff'],
+  });
+
+  it('names them apart from the ones held and the ones not owned', async () => {
+    fs.mkdirSync(path.join(root, 'scene-packs'), { recursive: true });
+    fs.writeFileSync(
+      path.join(root, 'scene-packs', 'catalogue.json'),
+      JSON.stringify(['alpine', 'aurora', 'coral'].map(entry)),
+    );
+    const registration = registerScenePacksIpc({
+      getMainWindow: () => null,
+      userDataDir: root,
+      config: {
+        supabaseUrl: 'https://project.supabase.co',
+        supabaseAnonKey: 'anon',
+      } as IScenePacksIpcDeps['config'],
+      session: {
+        accessToken: async () => 'token',
+      } as IScenePacksIpcDeps['session'],
+      entitlement: {
+        status: () => ({ state: 'active' }),
+        subscribe: () => () => {},
+      } as unknown as IScenePacksIpcDeps['entitlement'],
+      // Alpine and Aurora are this account's; Coral is not.
+      ownership: {
+        owns: (lookId: string) => lookId !== 'premium:coral',
+        subscribe: () => () => undefined,
+      },
+      fetchImpl: (async () => fakeResponse(200, [])) as unknown as typeof fetch,
+    });
+    jest.spyOn(registration.store, 'list').mockReturnValue([
+      {
+        id: 'aurora',
+        version: 3,
+        names: { en: 'aurora' },
+        swatch: ['#000000', '#ffffff'],
+      },
+    ]);
+    try {
+      const listing = (await handlers.get('scene-packs-list')?.({})) as {
+        packs: { id: string }[];
+        locked: { id: string }[];
+        away?: { id: string }[];
+      };
+      expect(listing.packs.map((pack) => pack.id)).toEqual(['aurora']);
+      expect(listing.locked.map((scene) => scene.id)).toEqual(['coral']);
+      // Aurora, owned and held, is the control: only Alpine is away.
+      expect(listing.away?.map((scene) => scene.id)).toEqual(['alpine']);
+    } finally {
+      registration.dispose();
+    }
+  });
 });

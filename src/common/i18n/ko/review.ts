@@ -8,6 +8,7 @@ const review = {
   'review.reason.rights': '다른 사람의 일',
   'review.reason.offensive': '공격적',
   'review.reason.broken': '깨지거나 너무 무거워서 놀 수 없음',
+  'review.reason.quality': '아직 갤러리 수준에 미치지 못함',
   'review.reason.other': '다른 것',
   'review.state.pending': '검토중',
   'review.state.pendingUpdate': '버전 {version} 검토 중',
@@ -30,9 +31,17 @@ const review = {
     '{name}의 {version} 버전이 승인되지 않았습니다.',
   'review.notice.keepsLive':
     '이를 가지고 있는 모든 사람은 {version} 버전을 유지합니다.',
+  'review.notice.blockAccount':
+    '{count}일 동안 장면을 검토에 보낼 수 없습니다.',
+  'review.notice.blockScene':
+    '{count}일 동안 이 장면을 다시 검토에 보낼 수 없습니다.',
   'review.notice.gotIt': '알았어요',
   'review.notice.openStudio': '스튜디오 열기',
   'review.notice.openMine': '당신의 장면',
+  'review.next': '수정한 뒤 다시 게시하세요.',
+  'review.mark.rejected': '갤러리 승인 안 됨',
+  'review.mark.rejectedOn': '{date}에 승인되지 않음',
+  'review.mark.pending': '검토 대기 중',
 } satisfies Partial<Dictionary>;
 
 export default review;

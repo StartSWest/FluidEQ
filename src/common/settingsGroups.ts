@@ -103,17 +103,14 @@ export const SETTINGS_ROWS: readonly ISettingsRow[] = [
   { id: 'style', group: 'visualizer', on: 'graph' },
   { id: 'controls', group: 'visualizer', on: 'both' },
   { id: 'response', group: 'visualizer', on: 'both' },
+  { id: 'camera', group: 'visualizer', on: 'graph' },
   { id: 'ambient', group: 'visualizer', on: 'studio' },
 
   // How it is drawn: Plus shares its choices across the graph, Studio and
-  // desktop. Standard looks keep a separate set on the graph; only the
-  // graphics card is app-wide — see `common/scenePerformance.ts`.
+  // desktop. Standard looks keep a separate pair on the graph — see
+  // `common/scenePerformance.ts`.
   { id: 'frameRate', group: 'drawing', on: 'both' },
-  { id: 'resolution', group: 'drawing', on: 'both' },
-  { id: 'floor', group: 'drawing', on: 'both' },
-  { id: 'scaler', group: 'drawing', on: 'both' },
-  { id: 'smoothing', group: 'drawing', on: 'both' },
-  { id: 'gpu', group: 'drawing', on: 'both' },
+  { id: 'quality', group: 'drawing', on: 'both' },
 
   // Each surface's own, in its own group so that what is shared is plain to
   // see. The graph's are about the window it is drawn in; the Studio's are

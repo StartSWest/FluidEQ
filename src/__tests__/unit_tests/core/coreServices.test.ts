@@ -8,8 +8,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * The core's sound services (`core/process/coreServices.ts`), whichever
  * process hosts them: the window's port gets every block once the sound is
  * heard, failed or lost when it cannot be, and lets go when the window does;
- * one hearing feeds the port, the clocks and the desktop together, and stops
- * when the last of them stops listening.
+ * one hearing feeds the port and the desktop together, and stops when the
+ * last of them stops listening.
  */
 import { EventEmitter } from 'events';
 import { createCoreServices, type ICorePort } from 'core/process/coreServices';
@@ -136,30 +136,21 @@ describe('the window’s port', () => {
 });
 
 describe('one hearing for everybody', () => {
-  it('feeds the port, a clock and the desktop from one run, and stops with the last', () => {
+  it('feeds the port and the desktop from one run, and stops with the last', () => {
     const sound = fakeSource();
     const services = servicesWith(sound.source);
-    const onStep = jest.fn();
-    const clock = services.clock({
-      secondsPerStep: 0.01,
-      onStep,
-      onLost: jest.fn(),
-    });
     const { port } = attach(services);
-    clock.follow(true);
     services.desktop.want(true);
     expect(sound.source.start).toHaveBeenCalledTimes(1);
 
     sound.heard().ready();
     sound.heard().audio(BLOCK);
-    expect(onStep).toHaveBeenCalledTimes(1);
     expect(port.postMessage).toHaveBeenLastCalledWith({
       kind: 'push',
       ...BLOCK,
     });
 
     port.emit('close');
-    clock.follow(false);
     expect(sound.stop).not.toHaveBeenCalled();
     services.desktop.want(false);
     expect(sound.stop).toHaveBeenCalledTimes(1);

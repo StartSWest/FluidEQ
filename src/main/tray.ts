@@ -157,6 +157,22 @@ export const isAppQuitting = () => isQuitting;
  */
 export const getTrayLocale = (): LocaleCode => locale;
 
+const localeListeners = new Set<(next: LocaleCode) => void>();
+
+/**
+ * Told whenever the window's language changes, once its dictionary is loaded
+ * here: for main-side surfaces that show text after they are drawn — the
+ * desktop backgrounds' view reset.
+ */
+export const onTrayLocale = (
+  listener: (next: LocaleCode) => void,
+): (() => void) => {
+  localeListeners.add(listener);
+  return () => {
+    localeListeners.delete(listener);
+  };
+};
+
 /**
  * Arm a real quit.
  *
@@ -321,6 +337,7 @@ export const setTrayTintedIcon = (icon: ITrayTintedIcon | undefined) => {
  */
 export const setTrayLocale = (next: LocaleCode) => {
   locale = next;
+  localeListeners.forEach((listener) => listener(next));
   render();
 };
 

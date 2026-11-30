@@ -29,6 +29,19 @@ const app: Partial<Dictionary> = {
   'recovery.quit': 'बाहर निकलें',
   'recovery.copy': 'विवरण कॉपी करें',
   'recovery.history': 'पिछली विफलताएँ',
+  'startFailure.title': 'FluidEQ शुरू नहीं हो सका',
+  'startFailure.lead':
+    'शुरू होते समय यह कई बार लगातार बंद हुआ, इसलिए इसने कोशिश करना रोक दिया। रिपोर्ट भेजने से इसे ठीक करने में मदद मिलती है: इसमें आपकी पिछली रिपोर्ट के बाद का लॉग होता है, निजी जानकारी हटाकर।',
+  'startFailure.cause': 'क्या गड़बड़ हुई',
+  'startFailure.unknown': 'कोई त्रुटि दर्ज नहीं हुई।',
+  'startFailure.send': 'रिपोर्ट भेजें',
+  'startFailure.sent':
+    'रिपोर्ट आपके क्लिपबोर्ड पर है और भेजने का पेज खुल गया है। धन्यवाद।',
+  'startFailure.sendFailed':
+    'रिपोर्ट तैयार नहीं हो सकी। लॉग फ़ोल्डर खोलें और लॉग संलग्न करें।',
+  'startFailure.logs': 'लॉग फ़ोल्डर खोलें',
+  'startFailure.retry': 'फिर से कोशिश करें',
+  'startFailure.quit': 'बंद करें',
   'app.tagline': 'आपकी आवाज़। हर डिवाइस पर। अपने आप।',
   'app.knob.type': 'मान लिखने के लिए क्लिक करें',
   'app.actions': 'FluidEQ क्रियाएँ',
@@ -39,6 +52,27 @@ const app: Partial<Dictionary> = {
   'app.menu.importEq': 'EQ सेटिंग आयात करें…',
   'app.menu.importConvolution': 'इंपल्स रिस्पॉन्स आयात करें…',
   'app.menu.restartAudio': 'Windows ऑडियो फिर से चालू करें',
+  'app.menu.engineKey': 'ऑन/ऑफ़ कुंजी…',
+  'engineKey.title': 'ऑन/ऑफ़ कुंजी',
+  'engineKey.body':
+    'वे कुंजियाँ दबाएँ जो FluidEQ इंजन को बंद करके फिर चालू करती हैं, किसी भी प्रोग्राम से, गेम से भी।',
+  'engineKey.field': 'कुंजी',
+  'engineKey.waiting': 'कुंजियाँ दबाएँ',
+  'engineKey.none': 'कोई कुंजी नहीं',
+  'engineKey.use': '{key} इस्तेमाल करें',
+  'engineKey.useKey': 'यह कुंजी इस्तेमाल करें',
+  'engineKey.problem.invalid':
+    'Ctrl, Alt या Shift के साथ कोई अक्षर, अंक या F1 से F24 इस्तेमाल करें।',
+  'engineKey.problem.modifier':
+    'Ctrl या Alt जोड़ें, ताकि कुंजी दूसरे प्रोग्राम के रास्ते में न आए।',
+  'engineKey.problem.altgr':
+    'कई कीबोर्ड पर Ctrl + Alt के साथ अक्षर € जैसे चिह्न टाइप करता है। Ctrl + Shift आज़माएँ।',
+  'engineKey.problem.taken':
+    '{key} पहले से किसी दूसरे प्रोग्राम के पास है। कोई और आज़माएँ।',
+  'engineKey.toast.off': 'FluidEQ बंद',
+  'engineKey.toast.offDetail': 'कुछ भी प्रोसेस नहीं हो रहा',
+  'engineKey.toast.on': 'FluidEQ चालू',
+  'engineKey.toast.onDetail': 'आपकी आवाज़, जैसी आपने छोड़ी थी',
   'engine.apo.reconfigure': 'Equalizer APO फिर से सेट करें',
   'engine.apo.settings': 'Equalizer APO सेटिंग',
   'app.menu.support': 'प्रोजेक्ट का साथ दें',
@@ -49,7 +83,7 @@ const app: Partial<Dictionary> = {
   'app.menu.resetSettings': 'सभी सेटिंग रीसेट करें…',
   'settingsReset.title': 'सभी सेटिंग रीसेट करें?',
   'settingsReset.body':
-    'ग्राफ़ और विज़ुअलाइज़र, विंडो के रंग, प्लेयर, लाइब्रेरी, हर पेज पर आख़िरी बार खुली जगह, एनिमेशन, Windows के साथ शुरू करें, डेस्कटॉप बैकग्राउंड और डायनेमिक लाइटिंग वैसे हो जाएँगे जैसे FluidEQ की नई इंस्टॉलेशन में होते हैं।',
+    'ग्राफ़ और सीन, विंडो के रंग, प्लेयर, लाइब्रेरी, हर पेज पर आख़िरी बार खुली जगह, एनिमेशन, Windows के साथ शुरू करें, डेस्कटॉप बैकग्राउंड और डायनेमिक लाइटिंग वैसे हो जाएँगे जैसे FluidEQ की नई इंस्टॉलेशन में होते हैं।',
   'settingsReset.kept':
     'आपका EQ, प्रीसेट, कर्व और DSP जैसे हैं वैसे ही रहेंगे, और आपके आउटपुट, ऑडियो इंजन, भाषा और आपकी सहेजी हुई हर चीज़ भी।',
   'settingsReset.action': 'सेटिंग रीसेट करें',
@@ -70,7 +104,7 @@ const app: Partial<Dictionary> = {
     '{place}: {name}, प्रति फ़्रेम {ms} ms, {fps} fps, {drawn} पर बनाकर {shown} पर दिखाया',
   'app.processes.sceneRate':
     '{place}: {name}, {fps} fps, {drawn} पर बनाकर {shown} पर दिखाया',
-  'app.processes.place.graph': 'ग्राफ़ का विज़ुअलाइज़र',
+  'app.processes.place.graph': 'ग्राफ़ का सीन',
   'app.processes.place.studio': 'स्टूडियो का स्टेज',
   'app.processes.name.window': 'इंटरफ़ेस',
   'app.processes.what.window':
@@ -84,21 +118,21 @@ const app: Partial<Dictionary> = {
   'app.processes.name.graphics': 'ग्राफ़िक्स',
   'app.processes.what.graphics':
     'स्क्रीन पर सब कुछ ग्राफ़िक्स कार्ड पर बनाता है: स्पेक्ट्रम, कर्व, हर एनिमेशन और सीन। कुछ भी हिलते ही यह व्यस्त हो जाता है; यहाँ कोई मॉडल नहीं चलता।',
-  'app.processes.name.desktop': 'डेस्कटॉप विज़ुअलाइज़र',
+  'app.processes.name.desktop': 'डेस्कटॉप सीन',
   'app.processes.what.desktop':
     'किसी मॉनिटर के डेस्कटॉप बैकग्राउंड के रूप में बनाया गया सीन, इस विंडो से अलग: हर उस मॉनिटर के लिए एक जो इसे दिखाता है। जब विंडो उस मॉनिटर को ढक लें या PC लॉक हो, तब यह रुक जाता है।',
-  'app.processes.name.desktopScenes': 'डेस्कटॉप विज़ुअलाइज़र',
+  'app.processes.name.desktopScenes': 'डेस्कटॉप बैकग्राउंड',
   'app.processes.what.desktopScenes':
     'आपके मॉनिटरों के डेस्कटॉप बैकग्राउंड पर सीन बनाता है, सभी मॉनिटरों के एक ही प्रोग्राम में, इस विंडो से अलग, और उनके लिए यह PC जो बजाता है उसे सुनता है, ताकि विंडो बंद होने पर भी वे चलते रहें। जब तक विंडो किसी मॉनिटर को ढकती हैं वह रुका रहता है, और स्क्रीन बंद होने पर कुछ नहीं बनता।',
-  'app.processes.name.desktopHost': 'डेस्कटॉप विज़ुअलाइज़र सहायक',
+  'app.processes.name.desktopHost': 'डेस्कटॉप सीन सहायक',
   'app.processes.what.desktopHost':
-    'उस मॉनिटर के डेस्कटॉप विज़ुअलाइज़र को आइकन के पीछे रखता है और बताता है कि कब विंडो स्क्रीन को ढक रही हैं। हर उस मॉनिटर के लिए एक जो इसे दिखाता है।',
+    'उस मॉनिटर के डेस्कटॉप सीन को आइकन के पीछे रखता है और बताता है कि कब विंडो स्क्रीन को ढक रही हैं। हर उस मॉनिटर के लिए एक जो इसे दिखाता है।',
   'app.processes.name.listening': 'लाइव सुनना',
   'app.processes.what.listening':
-    'यह PC जो बजाता है उसे इक्वलाइज़र के बाद सुनता है — ग्राफ़, मीटर और विज़ुअलाइज़र के लिए। सिर्फ़ तभी चलता है जब इनमें से कोई स्क्रीन पर हो।',
+    'यह PC जो बजाता है उसे इक्वलाइज़र के बाद सुनता है — ग्राफ़, मीटर और सीन के लिए। सिर्फ़ तभी चलता है जब इनमें से कोई स्क्रीन पर हो।',
   'app.processes.name.shareCapture': 'ऑडियो कैप्चर',
   'app.processes.what.shareCapture':
-    'यह PC जो बजाता है उसे इक्वलाइज़र से पहले कैप्चर करता है — “ऑडियो साझा करें” टैब, दूसरे आउटपुट और स्मार्ट EQ के लिए। सिर्फ़ तभी चलता है जब इनमें से कोई इस्तेमाल में हो।',
+    'यह PC जो बजाता है उसे इक्वलाइज़र से पहले कैप्चर करता है — “ऑडियो साझा करें” टैब, दूसरे आउटपुट और स्मार्ट सुधार के लिए। सिर्फ़ तभी चलता है जब इनमें से कोई इस्तेमाल में हो।',
   'app.processes.name.sharePlayback': 'साझा ऑडियो का प्लेबैक',
   'app.processes.what.sharePlayback':
     'कोई दूसरा FluidEQ इस PC के साथ जो आवाज़ साझा करता है, उसे बजाता है, और ऑडियो कैप्चर शुरू करता है, ताकि यह PC जो भेजता है उसमें वह आवाज़ कभी वापस न जाए। सिर्फ़ तभी चलता है जब इनमें से कोई इस्तेमाल में हो।',
@@ -259,20 +293,27 @@ const app: Partial<Dictionary> = {
   'tabs.aria': 'साउंड वर्कस्पेस',
   'tabs.eq': 'EQ',
   'tabs.eqMain': 'बैंड',
-  'tabs.presets': 'EQ प्रीसेट',
+  'tabs.presets': 'हेडफ़ोन सुधार',
   'tabs.convolution': 'कन्वॉल्यूशन',
-  'tabs.games': 'गेम प्रीसेट',
   'tabs.config': 'Config',
   'tabs.media': 'ऑनलाइन मीडिया',
   'tabs.mediaShort': 'मीडिया',
   'tabs.karaoke': 'कराओके',
-  'tabs.plus': 'विज़ुअलाइज़र',
+  'tabs.plus': 'सीन',
   'tabs.scrollBack': 'टैब पीछे स्क्रॉल करें',
   'tabs.scrollForward': 'टैब आगे स्क्रॉल करें',
   'notice.apoReconfigured':
     'Equalizer APO इंस्टॉल या फिर से सेट हुआ है। अगर आवाज़ न आए तो पूरा PC नहीं, सिर्फ़ Windows ऑडियो फिर से चालू करें।',
   'notice.restartNow': 'ऑडियो अभी फिर चालू करें',
   'notice.importComplete': 'आयात पूरा हुआ',
+  'notice.profileRecovered.title': 'एक आउटपुट की प्रोफ़ाइल खो गई थी',
+  'notice.profileRecovered.titleMany': 'कुछ आउटपुट की प्रोफ़ाइल खो गई थी',
+  'notice.profileRecovered.copied':
+    '“{missing}” नहीं मिली, इसलिए किसी दूसरे आउटपुट से उसकी कॉपी वापस रखी गई।',
+  'notice.profileRecovered.own':
+    '“{missing}” नहीं मिली, इसलिए अब यह “{now}” चलाता है।',
+  'notice.profileRecovered.new':
+    '“{missing}” नहीं मिली, इसलिए अब यह एक नई, खाली प्रोफ़ाइल “{now}” से शुरू होता है।',
   'notice.apoReconfiguredTitle': 'Equalizer APO बदल गया',
   'notice.captureFailed': 'लाइव आउटपुट शुरू नहीं हो सका',
   'notice.captureFailedBody':
@@ -406,18 +447,13 @@ const app: Partial<Dictionary> = {
   'startup.failed': 'Windows ने यह बदलने नहीं दिया',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
-  'settings.group.picture': 'तस्वीर',
-  'settings.group.visualizer': 'विज़ुअलाइज़र',
+  'settings.group.picture': 'ग्राफ़',
+  'settings.group.visualizer': 'सीन',
   'settings.group.drawing': 'यह कैसे बनता है',
   'settings.group.thisView': 'यह दृश्य',
   'settings.group.studioOnly': 'सिर्फ़ यहाँ स्टूडियो में',
 
   // Game profiles: the page, its list and what it says.
-  'games.add': 'गेम जोड़ें',
-  'games.addHint': 'अपने लॉन्चर से कोई गेम चुनें, या अभी खुला कोई प्रोग्राम।',
-  'games.choose': 'प्रोग्राम चुनें…',
-  'games.group.installed': 'इंस्टॉल किए हुए',
-  'games.group.running': 'अभी खुले',
   'games.source.steam': 'Steam',
   'games.source.epic': 'Epic Games',
   'games.source.ea': 'EA',
@@ -427,25 +463,8 @@ const app: Partial<Dictionary> = {
   'games.source.xbox': 'Xbox',
   'games.source.running': 'अभी खुला',
   'games.source.file': 'आपका चुना हुआ',
-  'games.front.playing': '{name} सामने है, और उसकी आवाज़ चालू है।',
-  'games.front.sounding': '{name} चल रहा है, और उसकी आवाज़ चालू है।',
-  'games.front.off': 'गेम प्रीसेट बंद हैं। आपके गेम आपकी अपनी आवाज़ रखते हैं।',
-  'games.switch.hint':
-    'बंद: कोई गेम आपकी आवाज़ नहीं बदलता, और FluidEQ यह देखना बंद कर देता है कि सामने कौन-सा प्रोग्राम है। आपकी सूची जैसी है वैसी रहती है।',
-  'games.toast.loaded': '{preset} लोड किया',
   'games.toast.forGame': '{game} के लिए',
-  'games.toast.restored': '{preset} पर वापस',
-  'games.toast.restoredNone': 'प्रभाव फिर से बंद',
   'games.toast.afterGame': '{game} के बाद',
-  'games.empty.title': 'अभी कोई गेम नहीं',
-  'games.empty.more':
-    'एक गेम जोड़ें, उसे एक आवाज़ दें — वह गेम सामने आते ही FluidEQ उस पर चला जाएगा, और गेम बंद करने पर वापस आ जाएगा।',
-  'games.preset.none': 'जैसा है वैसा रहने दें',
-  'games.preset.noneHint': 'यह गेम सामने हो तब कुछ नहीं बदलता।',
-  'games.row.inFront': 'सामने',
-  'games.row.sounding': 'आवाज़ चालू',
-  'games.row.sound': '{name} की आवाज़',
-  'games.row.remove': '{name} हटाएँ',
   'error.apoMissing': 'Equalizer APO इंस्टॉल नहीं है।',
   'error.apoMissing.action':
     'कृपया Equalizer APO इंस्टॉल करें, फिर दोबारा कोशिश करें।',

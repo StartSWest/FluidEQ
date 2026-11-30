@@ -7,16 +7,22 @@
 
 // The actions menu: the engine, the commands, then the settings tray.
 //
-// One column, as wide as its longest label and never narrower than the tray
-// needs. It was two columns at a fixed 440px, and in French and Russian the
-// imports wrapped onto second lines inside them.
+// Two columns (below), each as wide as its longest label and never narrower
+// than its tray needs. It was two columns at a fixed 440px once, and in
+// French and Russian the imports wrapped onto second lines inside them.
 //
 // Doubled up with the surface's own class so it outranks it rather than tying
 // with it, which would leave the padding to stylesheet order.
 .workspace-header__menu.actions-menu__panel {
   width: max-content;
   min-width: 296px;
-  max-width: calc(100vw - 24px);
+  // As far left as the trigger's edge allows (`--actions-menu-room`, set by
+  // the menu while it is open), and the window's width less its gutters
+  // until then.
+  max-width: min(
+    calc(100vw - 24px),
+    var(--actions-menu-room, calc(100vw - 24px))
+  );
   // The menu hangs 77px below the top of the window (the titlebar's own
   // offset, the 36px trigger and the 10px under it); this leaves it an 11px
   // gutter above the bottom. A window at its 620px minimum then holds the
@@ -26,6 +32,44 @@
   max-height: calc(100vh - 88px);
   gap: 2px;
   padding: 8px;
+}
+
+// *** The two columns ********************************************************
+//
+// What the app does and how it behaves, then how it looks (Ivan, 2026-11-16:
+// "this menu needs to be split in two columns, one for all options, the
+// other for theme options"). Not a fixed grid: the earlier two columns at
+// 440px wrapped the imports in French and Russian. Each column is as wide as
+// its own longest row, the panel as wide as both, and a window narrower than
+// that (the panel stops 24px short of it) wraps the look under the rest, so
+// no breakpoint decides it. The hairline between them is the gap's own,
+// drawn only between two columns on one line, so a wrapped menu has none.
+.actions-menu__columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px 16px;
+  column-rule: 1px solid $menu-rule;
+}
+
+.actions-menu__column {
+  display: grid;
+  min-width: 280px;
+  flex: 1 1 auto;
+  gap: 2px;
+
+  // The look's tray heads its column, level with the engine card beside it,
+  // and runs down to the foot of the other column, where its last row (Set
+  // as desktop background) stands under it: a tray stopping half way left a
+  // hole the size of the commands beside it.
+  &.is-look {
+    grid-template-rows: 1fr auto;
+
+    > .actions-menu__prefs {
+      align-content: start;
+      margin-top: 0;
+    }
+  }
 }
 
 // *** The engine *************************************************************
@@ -84,14 +128,10 @@
   place-items: center;
   color: $secondary-light;
   border-radius: $radius-xs;
-  background: linear-gradient(
-    160deg,
-    color-mix(in srgb, $secondary-default 26%, transparent),
-    color-mix(in srgb, $secondary-default 7%, transparent)
-  );
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, $secondary-light 30%, transparent),
-    0 0 16px color-mix(in srgb, $secondary-default 14%, transparent);
+  // The lit face, flat (`_buttonFaces.scss`): it was a gradient of the
+  // accent with a 16px glow.
+  background: $fill-lit;
+  box-shadow: inset 0 0 0 1px $edge-lit;
 
   svg {
     width: 22px;
@@ -167,16 +207,12 @@
 // gets clicked by nobody.
 .actions-menu__engine.is-failing {
   border-color: rgba($red, 0.34);
-  background:
-    radial-gradient(130% 150% at 0% 0%, rgba($red, 0.15), transparent 64%),
-    rgba($red, 0.04);
+  background: tone-fill-hover($red);
 
   .actions-menu__badge {
-    color: $red;
-    background: linear-gradient(160deg, rgba($red, 0.24), rgba($red, 0.06));
-    box-shadow:
-      inset 0 0 0 1px rgba($red, 0.42),
-      0 0 16px rgba($red, 0.14);
+    color: $ink-removed;
+    background: tone-fill-lit($red);
+    box-shadow: inset 0 0 0 1px tone-edge-lit($red);
   }
 
   .actions-menu__engine-title {
@@ -191,7 +227,7 @@
       rgba($red, 0.07);
 
     .actions-menu__engine-fix {
-      color: $white;
+      color: $ink;
       border-color: rgba($red, 0.75);
       background: rgba($red, 0.2);
     }
@@ -200,7 +236,7 @@
 
 .actions-menu__engine-fix {
   padding: 2px 8px;
-  color: $red;
+  color: $ink-removed;
   border: 1px solid rgba($red, 0.45);
   border-radius: $radius-xs;
   font-size: $text-micro;
@@ -214,8 +250,8 @@
 // pulse — the same wait the Studio stage and a scene arriving on the graph
 // show, so it reads as a wait and not as a fault.
 .actions-menu__engine.is-checking {
-  border-color: rgba($edge-tint, 0.1);
-  background: rgba($edge-tint, 0.03);
+  border-color: color-mix(in srgb, $edge-tint 10%, transparent);
+  background: color-mix(in srgb, $edge-tint 3%, transparent);
 
   .actions-menu__badge {
     @include loading-ring($secondary-light, 34px);
@@ -269,15 +305,16 @@
   grid-template-columns: 13px minmax(0, 1fr) auto;
   // As far from the last command as one group of commands is from the next.
   margin-top: 8px;
-  // 10px in from the left, like a row's glyph above the tray.
-  padding: 3px 6px 3px 10px;
+  // Its 13px glyphs centred on the commands' 16px ones above (measured: at
+  // 10px they stood 4px left of that line, which the well's edge used to
+  // hide).
+  padding: 3px 6px 3px 14px;
+  // On the menu's own face, no well under it (Ivan, 2026-11-17: "remove the
+  // dark bg on it"): the menu is 98% opaque now, so nothing reads through,
+  // and the two columns already part the settings from the commands. The
+  // recessed tray put a darker box round the look's column and again under
+  // Animations and Language.
   border-radius: $radius-s;
-  // Solid: the menu itself is glass, and a tray of settings read through it
-  // is a tray of settings with the graph's numbers under the names.
-  background: color-mix(in srgb, $surface-well 60%, $surface-menu);
-  box-shadow:
-    inset 0 1px 3px rgba($black, 0.22),
-    inset 0 0 0 1px rgba($edge-tint, 0.06);
 }
 
 // Each picker is one row of the tray's grid rather than a box inside it.
@@ -310,7 +347,7 @@
   height: 1px;
   margin: 3px 0;
   grid-column: 1 / -1;
-  background: rgba($edge-tint, 0.09);
+  background: color-mix(in srgb, $edge-tint 9%, transparent);
 }
 
 .actions-menu__prefs .menu-preference__control {
@@ -321,13 +358,6 @@
 .menu-preference__switch {
   display: flex;
   justify-self: end;
-
-  .switch {
-    --switch-width: 38px;
-    --switch-height: 22px;
-    --switch-thumb: 14px;
-    --switch-inset: 3px;
-  }
 }
 
 // Two small keys side by side, for a choice between two looks
@@ -342,29 +372,17 @@
 .menu-preference__choice {
   display: grid;
   width: 36px;
-  height: 28px;
+  height: $control-height-xs;
   place-items: center;
   padding: 0;
-  color: $text-muted;
-  border: 1px solid rgba($white, 0.09);
   border-radius: $radius-xs;
-  background: $track-well;
   cursor: pointer;
-
-  &:hover,
-  &:focus-visible {
-    color: $white;
-    border-color: color-mix(in srgb, $secondary-light 35%, transparent);
-  }
-
-  &:focus-visible {
-    @include focus-ring;
-  }
+  // The line tier, the chosen look lit (`_buttonFaces.scss`); it had a
+  // white hairline over the switches' well and a tint of its own.
+  @include button-line;
 
   &.is-on {
-    color: $secondary-light;
-    border-color: color-mix(in srgb, $secondary-default 60%, transparent);
-    background: color-mix(in srgb, $secondary-default 22%, $track-well);
+    @include button-on;
   }
 }
 
@@ -422,27 +440,58 @@
   }
 }
 
+// What the Studio holds while it colours the window (`WindowLookSection`):
+// laid out as if the wrapper were not there, and dimmed so it reads as
+// switched off; `inert` takes the presses and the focus.
+.window-look__held {
+  display: contents;
+
+  &.is-held > * {
+    opacity: 0.4;
+    filter: grayscale(0.6);
+  }
+}
+
+.window-look__held-note {
+  grid-column: 1 / -1;
+  margin: 0 0 $spacing-xs;
+  padding: 6px 10px;
+  color: $text-muted;
+  border-radius: $radius-xs;
+  background: color-mix(in srgb, $secondary-default 8%, transparent);
+  font-size: $text-small;
+  line-height: 1.4;
+}
+
+// The scene's own three colours under the sliders (`WindowLookSection`),
+// across the whole tray as they stood across the Window colours menu they
+// came from: in one of the tray's columns the three tiles were squeezed to
+// a name cut short, and the next row's name stood beside them. At the tray's
+// width and never wider: their lines kept on one line pushed the whole menu
+// 90px wider whenever a scene was chosen, where the Window colours menu
+// wrapped them at its 300px. It stands inside the Studio's hold
+// (`.window-look__held`, display: contents): with only the direct child
+// named, the hold's wrapper put the card back in one column, squeezed to
+// stubs, and the next row beside it (2026-11-18).
+.actions-menu__prefs > .scene-window-colours,
+.actions-menu__prefs > .window-look__held > .scene-window-colours {
+  width: 0;
+  min-width: 100%;
+  grid-column: 1 / -1;
+}
+
 // The language list's trigger, drawn as a sibling of the tray's other
 // controls rather than as a field that wandered in: 28px, the switches' edge
 // and radius. Regular weight: a field's value is set bold, and in the tray
 // that made the language the loudest word in it.
 .actions-menu__prefs .menu-preference__control .dropdown > [role='menu'] {
-  min-height: 28px;
+  min-height: $control-height-xs;
   padding: 4px 8px 4px 10px;
-  color: $text-primary;
-  border: 1px solid rgba($white, 0.09);
   border-radius: $radius-xs;
-  background: $track-well;
-  box-shadow: none;
   font-size: $text-body;
+  @include choice-interactive;
+  // Regular in the tray: set semibold, the language was its loudest word.
   font-weight: $weight-regular;
-
-  &:hover:not([aria-disabled='true']),
-  &:focus-visible {
-    color: $white;
-    border-color: color-mix(in srgb, $secondary-light 35%, transparent);
-    background: color-mix(in srgb, $secondary-default 16%, $track-well);
-  }
 
   .arrow {
     margin-left: 8px;

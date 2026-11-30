@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 #include "chain_internal.h"
+#include "normalizer_gain.h"
 
 #include <algorithm>
 #include <cmath>
@@ -56,26 +57,6 @@ uint32_t maximizer_look_ahead_samples(const FeqChain* chain) {
   return samples < 1.0 ? 1u : static_cast<uint32_t>(samples);
 }
 
-/** The low band's ring, one more than its longest look-ahead. */
-uint32_t maximizer_low_capacity(double sample_rate) {
-  const double samples =
-      std::floor((kMaximizerLowLookAheadMs / 1000.0) * sample_rate + 0.5);
-  return (samples < 1.0 ? 1u : static_cast<uint32_t>(samples)) + 1;
-}
-
-/**
- * The low band's look-ahead: its own, or the limiter's when that is shorter.
- *
- * Never longer than the limiter's, so a profile that asks for a short one —
- * the Punch profile's 1.5 ms is its whole character — gets a short one in
- * both, and game mode's zero is zero here too.
- */
-uint32_t maximizer_low_look_ahead_samples(const FeqChain* chain) {
-  const uint32_t own = maximizer_low_capacity(chain->sample_rate) - 1;
-  const uint32_t limiter = maximizer_look_ahead_samples(chain);
-  return own < limiter ? own : limiter;
-}
-
 /**
  * Build the Maximizer's limiter once, at the largest look-ahead the dial has.
  *
@@ -106,27 +87,6 @@ void allocate_maximizer(FeqChain* chain) {
   chain->maximizer_look_ahead = maximizer_look_ahead_samples(chain);
   feq_linked_limiter_set_look_ahead(&chain->maximizer,
                                     chain->maximizer_look_ahead);
-
-  const uint32_t low_capacity = maximizer_low_capacity(chain->sample_rate);
-  chain->maximizer_low_gain.assign(low_capacity, 0.0f);
-  chain->maximizer_low_input_pointers.assign(chain->channels, nullptr);
-  chain->maximizer_low_band_pointers.assign(chain->channels, nullptr);
-  for (uint32_t channel = 0; channel < chain->channels; ++channel) {
-    chain->maximizer_low_input[channel].assign(low_capacity, 0.0f);
-    chain->maximizer_low_band[channel].assign(low_capacity, 0.0f);
-    chain->maximizer_low_input_pointers[channel] =
-        chain->maximizer_low_input[channel].data();
-    chain->maximizer_low_band_pointers[channel] =
-        chain->maximizer_low_band[channel].data();
-  }
-  feq_bass_limiter_init(&chain->maximizer_low,
-                        chain->maximizer_low_input_pointers.data(),
-                        chain->maximizer_low_band_pointers.data(),
-                        chain->maximizer_low_gain.data(), chain->channels,
-                        low_capacity);
-  chain->maximizer_low_look_ahead = maximizer_low_look_ahead_samples(chain);
-  feq_bass_limiter_set_look_ahead(&chain->maximizer_low,
-                                  chain->maximizer_low_look_ahead);
 }
 
 /**
@@ -145,11 +105,6 @@ void apply_maximizer_look_ahead(FeqChain* chain) {
   if (look_ahead != chain->maximizer_look_ahead) {
     chain->maximizer_look_ahead = look_ahead;
     feq_linked_limiter_set_look_ahead(&chain->maximizer, look_ahead);
-  }
-  const uint32_t low_look_ahead = maximizer_low_look_ahead_samples(chain);
-  if (low_look_ahead != chain->maximizer_low_look_ahead) {
-    chain->maximizer_low_look_ahead = low_look_ahead;
-    feq_bass_limiter_set_look_ahead(&chain->maximizer_low, low_look_ahead);
   }
 }
 
@@ -179,6 +134,23 @@ void chain_encode_mid_side(float* const* channels, uint32_t frames) {
 
 void chain_decode_mid_side(float* const* channels, uint32_t frames) {
   chain_decode_mid_side_impl(channels, frames);
+}
+
+void chain_release_obsolete_gain(FeqChain* chain, bool source_was_leveling,
+                                 bool master_was_maximizing) {
+  const bool release_source = chain->settings.normalizer.mode == 0 && source_was_leveling;
+  const bool release_master = !chain_master_maximizes(chain->settings) && master_was_maximizing;
+  if ((release_source && !chain->release_source_gain) ||
+      (release_master && !chain->release_master_gain)) {
+    chain->level_release_left = feq_normalizer::release_frames(chain->sample_rate);
+  }
+  chain->release_source_gain = chain->settings.normalizer.mode == 0 &&
+      (release_source || chain->release_source_gain);
+  chain->release_master_gain = !chain_master_maximizes(chain->settings) &&
+      (release_master || chain->release_master_gain);
+  if (!chain->release_source_gain && !chain->release_master_gain) {
+    chain->level_release_left = 0;
+  }
 }
 
 
@@ -222,6 +194,9 @@ void feq_chain_settings_defaults(FeqChainSettings* settings) {
   feq_denoise_settings_defaults(&settings->denoise);
   feq_deesser_settings_defaults(&settings->deesser);
   feq_footsteps_settings_defaults(&settings->footsteps);
+  feq_compander_settings_defaults(&settings->compander);
+  feq_voice_settings_defaults(&settings->voice);
+  feq_reverb_settings_defaults(&settings->reverb);
   settings->eq.model_amount = 1.0;
   settings->eq.oversample = 1;
   // The cookbook, which is what every test and fixture was built against;
@@ -423,6 +398,13 @@ FeqChain* feq_chain_create(double sample_rate,
   chain->deesser = feq_deesser_create(sample_rate, chain->channels);
   // And for the same reason a rack missing Footsteps still plays.
   chain->footsteps = feq_footsteps_create(sample_rate, chain->channels);
+  // And a rack missing Dynamics.
+  chain->compander = feq_compander_create(sample_rate, chain->channels);
+  // And a rack missing Voice.
+  chain->voice = feq_voice_create(sample_rate, chain->channels);
+  feq_voice_set_max_frames(chain->voice, chain->max_frames);
+  // And a rack missing the Reverb.
+  chain->reverb = feq_reverb_create(sample_rate, chain->channels);
 
   // Both sets, so the first published one is complete and the spare is not a
   // half-built rack waiting to be swapped in.
@@ -476,6 +458,12 @@ void feq_chain_destroy(FeqChain* chain) {
   chain->deesser = nullptr;
   feq_footsteps_destroy(chain->footsteps);
   chain->footsteps = nullptr;
+  feq_compander_destroy(chain->compander);
+  chain->compander = nullptr;
+  feq_voice_destroy(chain->voice);
+  chain->voice = nullptr;
+  feq_reverb_destroy(chain->reverb);
+  chain->reverb = nullptr;
   delete chain;
 }
 
@@ -503,6 +491,21 @@ void feq_chain_wake_workers(FeqChain* chain) {
   }
 }
 
+int feq_chain_is_voice(const FeqChain* chain) {
+  return chain != nullptr && chain->settings.enabled != 0 &&
+                 chain->settings.voice.enabled != 0
+             ? 1
+             : 0;
+}
+
+uint32_t feq_chain_voice_late(const FeqChain* chain) {
+  return chain == nullptr ? 0 : feq_denoise_voice_late(chain->denoise);
+}
+
+uint32_t feq_chain_voice_hops(const FeqChain* chain) {
+  return chain == nullptr ? 0 : feq_denoise_voice_hops(chain->denoise);
+}
+
 void feq_chain_denoise_report(const FeqChain* chain, FeqDenoiseReport* out) {
   feq_denoise_report(chain == nullptr ? nullptr : chain->denoise, out);
 }
@@ -511,7 +514,12 @@ void feq_chain_configure(FeqChain* chain, const FeqChainSettings* settings) {
   if (chain == nullptr || settings == nullptr) {
     return;
   }
+  const bool source_was_leveling = chain->settings.normalizer.mode != 0;
+  const bool master_was_maximizing = chain_master_maximizes(chain->settings);
   chain->settings = *settings;
+  chain->retiring_source_level = false;
+  chain->retiring_master_level = false;
+  chain_release_obsolete_gain(chain, source_was_leveling, master_was_maximizing);
   if (chain->settings.eq.band_count > FEQ_CHAIN_MAX_EQ_BANDS) {
     chain->settings.eq.band_count = FEQ_CHAIN_MAX_EQ_BANDS;
   }
@@ -526,13 +534,22 @@ void feq_chain_configure(FeqChain* chain, const FeqChainSettings* settings) {
   feq_live_normalizer_set_standby(chain->live_normalizer,
                                   chain_leveler_idle(chain) ? 1 : 0);
   feq_denoise_configure(chain->denoise, &chain->settings.denoise);
+  // Before the source loads the voice model: the margin is chosen there.
+  feq_denoise_set_low_latency(chain->denoise, chain->settings.low_latency);
   // After the restoration, whose modules decide how far behind the front
   // pair now runs — and so how far the other channels must be held back.
   chain_apply_denoise_alignment(chain);
   // After the tone is in `settings`, which the De-esser hears its bands
   // through.
   chain_configure_deesser(chain);
-  feq_footsteps_configure(chain->footsteps, &chain->settings.footsteps);
+  chain_configure_footsteps(chain);
+  feq_compander_configure(chain->compander, &chain->settings.compander);
+  feq_voice_configure(chain->voice, &chain->settings.voice);
+  feq_reverb_configure(chain->reverb, &chain->settings.reverb);
+  // A rack that becomes a mic's after its meters were set.
+  if (chain->settings.voice.enabled != 0 && chain->meters != nullptr) {
+    feq_meters_prepare_voice(chain->meters);
+  }
   {
     FeqRoomSettings room{};
     feq_room_settings_defaults(&room);
@@ -580,6 +597,32 @@ void feq_chain_configure(FeqChain* chain, const FeqChainSettings* settings) {
   chain_refresh_eq_kernel(chain);
 }
 
+void feq_chain_retire_leveling(FeqChain* outgoing, const FeqChain* incoming) {
+  if (outgoing == nullptr || outgoing == incoming) return;
+  const auto& old = outgoing->settings;
+  const bool disable_source = old.normalizer.mode != 0 &&
+      (incoming == nullptr || incoming->settings.normalizer.mode == 0);
+  const bool disable_master = chain_master_maximizes(old) &&
+      (incoming == nullptr || !chain_master_maximizes(incoming->settings));
+  if (!disable_source && !disable_master) return;
+
+  // The outgoing rack still renders new samples during the crossover. Keep
+  // its delay and configured settings, but retire its adaptive gains.
+  const double drive = incoming ? chain_maximizer_drive(incoming->settings) : 1.0;
+  outgoing->retiring_drive_limit = outgoing->retiring_source_level ||
+      outgoing->retiring_master_level
+      ? std::min(outgoing->retiring_drive_limit, drive) : drive;
+  const bool release_source = disable_source && !outgoing->retiring_source_level;
+  const bool release_master = disable_master && !outgoing->retiring_master_level;
+  if (release_source || release_master) {
+    outgoing->level_release_left = feq_normalizer::release_frames(outgoing->sample_rate);
+  }
+  outgoing->release_source_gain |= release_source;
+  outgoing->release_master_gain |= release_master;
+  outgoing->retiring_source_level |= disable_source;
+  outgoing->retiring_master_level |= disable_master;
+}
+
 void feq_chain_set_lfe_channel(FeqChain* chain, int channel) {
   if (chain == nullptr) {
     return;
@@ -590,7 +633,8 @@ void feq_chain_set_lfe_channel(FeqChain* chain, int channel) {
           : -1;
   feq_room_set_layout(chain->room, chain->room_speakers, chain->lfe_channel);
   chain_apply_deesser_layout(chain);
-  feq_footsteps_set_lfe(chain->footsteps, chain->lfe_channel);
+  chain_apply_footsteps_layout(chain);
+  feq_compander_set_lfe(chain->compander, chain->lfe_channel);
 }
 
 void feq_chain_set_room_head(FeqChain* chain, const float* left,
@@ -611,6 +655,7 @@ void feq_chain_set_room_layout(FeqChain* chain, const int* speaker) {
   }
   feq_room_set_layout(chain->room, chain->room_speakers, chain->lfe_channel);
   chain_apply_deesser_layout(chain);
+  chain_apply_footsteps_layout(chain);
 }
 
 int feq_chain_room_active(const FeqChain* chain) {
@@ -627,6 +672,7 @@ void feq_chain_set_track_level_gains(FeqChain* chain,
   // Somebody has measured this track, so the chain must not measure it again:
   // the Library's makeup and a live one would be the same correction twice.
   chain->host_track_gains = 1;
+  if (chain->settings.normalizer.mode == 0) input_gain_db = 0.0;
   if (snap != 0) {
     chain->input_gain_now = std::pow(10.0, input_gain_db / 20.0);
     chain->master_loudness_now_db = master_loudness_gain_db;
@@ -676,8 +722,6 @@ void feq_chain_reset_room(FeqChain* chain) {
       std::fill(line->begin(), line->end(), 0.0f);
     }
   }
-  // The Maximizer's low band holds the same audio a little earlier.
-  feq_bass_limiter_reset(&chain->maximizer_low);
   const FeqRoomReport inactive{FEQ_ROOM_REPORT_TAG, 0};
   feq_meters_publish_room(chain->meters, &inactive);
 }
@@ -702,14 +746,21 @@ void feq_chain_reset(FeqChain* chain, FeqChainResetReason reason) {
   chain_eq_fade_stop(chain);
   feq_denoise_reset(chain->denoise);
   feq_live_normalizer_reset(chain->live_normalizer);
+  chain->previous_input_peak = 0.0;
   chain_mono_maker_reset(chain);
   // A stream starts at the drive asked for; only a change glides.
-  chain->maximizer_drive_now =
-      chain->settings.maximizer.enabled != 0
-          ? std::pow(10.0, chain->settings.maximizer.drive_db / 20.0)
-          : 1.0;
-  feq_linked_limiter_reset_control(&chain->maximizer);
-  feq_bass_limiter_reset_control(&chain->maximizer_low);
+  chain->maximizer_drive_now = chain_maximizer_drive(chain->settings);
+  {
+    // The platform is kept: a seek is the same record, and a new song or a
+    // new stream is played as it would be straight after the last — which is
+    // what the engine does between songs anyway. Thrown away, every seek in
+    // the Library met the full drive with nothing under the peaks: about a
+    // decibel loud for a second (measured 2026-11-07), 3-4 dB on a rack
+    // driving 7.8 (`kMaximizerProgrammeFloorDb`).
+    const double platform_db = chain->maximizer.platform_db;
+    feq_linked_limiter_reset_control(&chain->maximizer);
+    if (chain->settings.maximizer.enabled != 0) chain->maximizer.platform_db = platform_db;
+  }
   // A seek or a new source must not arrive with the previous passage's bloom
   // tail still decaying under it, which is what these two hold that no filter
   // history above does.
@@ -721,6 +772,12 @@ void feq_chain_reset(FeqChain* chain, FeqChainResetReason reason) {
   feq_deesser_reset(chain->deesser);
   // A new passage has a new bed, learnt again before anything is lifted.
   feq_footsteps_reset(chain->footsteps);
+  // Its gains were the passage before's; the next one starts level.
+  feq_compander_reset(chain->compander);
+  // The gate starts open and the pop guard level, as on a fresh mic.
+  feq_voice_reset(chain->voice);
+  // A tail belongs to the passage it followed.
+  feq_reverb_reset(chain->reverb);
 
   if (reason != FEQ_CHAIN_RESET_SEEK) {
     /**
@@ -764,7 +821,6 @@ void feq_chain_reset(FeqChain* chain, FeqChainResetReason reason) {
       std::fill(chain->punch_align_line[channel].begin(),
                 chain->punch_align_line[channel].end(), 0.0f);
     }
-    feq_bass_limiter_reset(&chain->maximizer_low);
     feq_post_filter_normalizer_rebase(&chain->post_normalizer);
     // The Maximizer's ring is empty now, so the curve around it starts over
     // from silence rather than gliding from the last song's.
@@ -803,7 +859,7 @@ void feq_chain_latency_parts(const FeqChain* chain, FeqChainLatencyParts* out) {
   // set to, game mode's zero included.
   out->maximizer =
       chain->maximizer.delay != nullptr
-          ? chain->maximizer.look_ahead + chain->maximizer_low.look_ahead
+          ? chain->maximizer.look_ahead
           : 0u;
   out->headroom = chain->post_normalizer.limiter.look_ahead;
 }
@@ -856,6 +912,8 @@ uint32_t feq_chain_processed_stages(const FeqChain* chain) {
 void feq_chain_set_meters(FeqChain* chain, FeqMeters* meters) {
   if (chain != nullptr) {
     chain->meters = meters;
+    // A mic's rack needs its arrival tap made before its first block.
+    if (chain->settings.voice.enabled != 0) feq_meters_prepare_voice(meters);
   }
 }
 
@@ -875,6 +933,15 @@ void feq_chain_attach_leveling_memory(FeqChain* chain, FeqLevelingMemory* memory
   // The Master reads it too, for one thing only: whether the song changed,
   // because integrated loudness describes one piece of music.
   chain->leveling = memory;
+  // And the Maximizer starts where this output's music last held it, as the
+  // guard after the rack does (`auto_level_memory.h`): every lock builds a new
+  // chain, and a platform starting at 0 dB let each stream's first half
+  // second through at the full drive. A chain that takes over from a playing
+  // one takes its platform at the handover instead (`chain_transfer.cpp`).
+  if (memory != nullptr && chain->settings.maximizer.enabled != 0) {
+    chain->maximizer.platform_db = feq_leveling::platform_start(
+        *memory, chain->settings.maximizer.drive_db - chain->settings.maximizer.ceiling_db);
+  }
 }
 void feq_chain_notify_input_silence(FeqChain* chain, uint32_t frames) {
   if (chain != nullptr) feq_live_normalizer_silence(chain->live_normalizer, frames);

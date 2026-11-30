@@ -50,6 +50,33 @@ $analogous-2: #54ff8a;
 // property, so `rgba()` cannot take it: mix it with `color-mix()`.
 $active: var(--active);
 
+// A colour worn as WORDS, held under the window's ink ceiling
+// (`--ink-ceiling` on the root): unchanged on a dark window, taken down to a
+// readable depth on the light one, hue and chroma kept. "On" and the lime
+// are lights, made to glow on a dark floor; as text on the white window a
+// scene's pale "on" (#cee3fb) stood at 1.2:1 and the lime at 1.3:1 - "Read: 10
+// bands", the config's "Active" line, the YOURS badge (Ivan, 2026-11-20: "the
+// sec color for text sometimes is too light on white bg"). Fills keep the
+// colour itself; only words go through this.
+@function readable-ink($colour) {
+  @return oklch(from #{$colour} min(l, var(--ink-ceiling, 1)) c h);
+}
+
+$active-ink: readable-ink(var(--active));
+
+// The words on the accent and on "on" where they fill a control: the floor's
+// colour, or the white window's dark ink on a light colour somebody picked
+// (`--on-accent`, `--on-active`, `_shippedTheme.scss`). Only on those two
+// fills: the accent's light (`$secondary-light`) is a deep ink on the white
+// window whatever the accent, and keeps the floor's colour for its words.
+$on-accent: var(--on-accent);
+$on-active: var(--on-active);
+
+// Black under a light label, white under a dark one: where a control filled
+// with the accent goes to deepen without taking its words' contrast down.
+// A mix toward black under the white window's dark ink would.
+$on-accent-far: oklch(from var(--on-accent) clamp(0, (0.5 - l) * 1000, 1) 0 0);
+
 // The app icon's colours, aqua to periwinkle: its edge and its wave
 // (`assets/icon.svg`), and `LAGOON` in `rainbowPalette.ts`. Written out rather
 // than read from `--rainbow-*`, because those turn to a Plus visualizer's
@@ -80,3 +107,36 @@ $red: #ff647c;
 // three meanings; they read as one meaning drawn carelessly. #ffb059 is the
 // middle of what was there and the one the graph already uses.
 $amber: #ffb059;
+
+// THE STATE INKS AS WORDS: added, caution, removed, in the shade that reads
+// on the window they stand on. The three above are lights for a dark window;
+// on a white one they measured 1.3:1 (#54ff8a), 1.8:1 (#ffb059) and 2.9:1
+// (#ff647c) - the tag editor's proposals, its "missing" and its struck
+// values could hardly be seen (Ivan, 2026-11-18, the tag editor on white).
+// A light window (`data-window-ink`, App.scss) sets each to a deep ink of the
+// same meaning at 5 to 6:1 on white; a dark window keeps the light itself,
+// so nothing changes there. A custom property, so mix it with `color-mix()`.
+$ink-added: var(--ink-added, #{$analogous-2});
+$ink-caution: var(--ink-caution, #{$amber});
+$ink-removed: var(--ink-removed, #{$red});
+
+// The reader's own yellow mark, a filled star (a favourite, a given star):
+// the neon yellow on a dark window, and on a white one a deep gold of the
+// same hue (`--ink-star`, App.scss) past the 3:1 a mark needs, where the
+// yellow stood at 1.2:1 (2026-11-24). A mark, not words: words in that
+// yellow take `$ink-caution` on white, which reaches 4.5:1.
+$ink-star: var(--ink-star, #{$neon-yellow});
+
+// "Tuned", as the Gaming Lab says a game's copy moved away from its profile:
+// the lavender on a dark window, and on a white one a deep violet of the same
+// meaning (7:1 on white), where the lavender measured 1.4:1 and the word
+// could hardly be seen beside its stage (2026-11-19).
+$ink-tuned: var(--ink-tuned, #{$primary-lighter});
+
+// Auto EQ's two kinds of saved sound, wherever one is named (its panel, the
+// Library's rows and menus): a song's own in the green, its album's in the
+// amber, as the mockup Ivan approved drew them (2026-11-20). The lavender
+// "tuned" ink was tried for albums and read as plain text beside the rows'
+// own. Both inks already read on a white window as on a dark one.
+$sound-own: $ink-added;
+$sound-album: $ink-caution;

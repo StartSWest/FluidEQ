@@ -66,11 +66,18 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   @include animate(rise-in, $motion-base, $ease-out, 85ms);
 }
 
-.dsp-rail-processors > .dsp-rail-tab {
+// The level group arrives as one piece, on the rail's first beat, like the
+// playback group below and for the same reason: its label is child one.
+.dsp-rail-level {
+  @include animate(rise-in, $motion-base, $ease-out, $dsp-rail-offset);
+}
+
+// Each row whole, its switch with its button.
+.dsp-rail-processors > .dsp-rail-row {
   @include stagger-in(
     $count: $dsp-rail-filters,
     $step: $dsp-rail-step,
-    $offset: $dsp-rail-offset
+    $offset: $dsp-rail-offset + $dsp-rail-step
   );
 }
 
@@ -80,12 +87,22 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // this group, where the label is child one: the Crossfade tab came in second,
 // ahead of seven filters above it, while its label and the rule over it had no
 // entrance at all and stood on an otherwise empty rail from the first frame.
+.dsp-rail-output {
+  @include animate(
+    rise-in,
+    $motion-base,
+    $ease-out,
+    $dsp-rail-offset + ($dsp-rail-filters + 1) * $dsp-rail-step
+  );
+}
+
+// And the playback group on the beat after the output group.
 .dsp-rail-playback {
   @include animate(
     rise-in,
     $motion-base,
     $ease-out,
-    $dsp-rail-offset + $dsp-rail-filters * $dsp-rail-step
+    $dsp-rail-offset + ($dsp-rail-filters + 2) * $dsp-rail-step
   );
 }
 
@@ -212,7 +229,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   &.is-idle {
     border-color: color-mix(in srgb, $amber 34%, transparent);
     background: color-mix(in srgb, $amber 7%, transparent);
-    color: $amber;
+    color: $ink-caution;
   }
 }
 
@@ -250,7 +267,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 .dsp-unavailable {
   margin: 2px 0 0;
-  color: $red;
+  color: $ink-removed;
   font-size: $text-body;
   line-height: 1.4;
 }
@@ -292,7 +309,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     left: 0;
     width: 1px;
     height: $control-height;
-    background: rgba($white, 0.1);
+    background: color-mix(in srgb, $edge-tint 10%, transparent);
     content: '';
   }
 }
@@ -302,7 +319,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   align-items: center;
   gap: 9px;
   padding-left: 14px;
-  border-left: 1px solid rgba($white, 0.1);
+  border-left: 1px solid color-mix(in srgb, $edge-tint 10%, transparent);
 }
 
 // Said the way the caption beside it says "Game mode": faint, small, in
@@ -384,7 +401,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   flex: 7 1 420px;
 }
 
-.dsp-normalizer-control-surface,
+// The mode and its two dials are a card of dials (`dsp-knob-card`); the
+// readings and the meter beside and under it are flat blocks (`dsp-box`).
+.dsp-normalizer-control-surface {
+  @include dsp-knob-card;
+  min-width: 0;
+}
+
 .dsp-normalizer-analysis,
 .dsp-normalizer-live,
 .dsp-denoise-analysis {
@@ -401,7 +424,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   width: 100%;
   flex-direction: column;
   gap: 8px;
-  padding: 10px 14px;
+  padding: 0 0 4px;
 }
 
 .dsp-denoise-analysis-head,
@@ -458,12 +481,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   min-width: 0;
   height: 200px;
   flex-direction: column;
-  // Clipped to its corners: the click lane along its top is painted in the
-  // card's colour right to the edge (`DspDenoiseGraph.tsx`).
+  // On the card's floor like every plot (`dsp-box`); the click lane along
+  // its top is painted in the card's colour (`DspDenoiseGraph.tsx`).
   overflow: hidden;
-  border: 1px solid rgba($white, 0.06);
-  border-radius: $radius-s;
-  background: $surface-plot;
 
   canvas {
     display: block;
@@ -635,7 +655,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   min-height: 128px;
   flex-direction: column;
   gap: 8px;
-  padding: 10px 14px;
+  padding: 0 0 4px;
 }
 
 .dsp-normalizer-status {
@@ -684,12 +704,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   display: grid;
   min-height: 62px;
   margin: 0;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-
-  &.is-live {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  // Readings on the floor are parted by air, not by tiles.
+  gap: 6px 24px;
 
   div {
     display: flex;
@@ -697,9 +714,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     flex-direction: column;
     justify-content: center;
     gap: 5px;
-    padding: 6px 10px;
+    // A reading is its name and its value on the floor, no tile.
+    padding: 4px 0;
     @include dsp-box;
-    border-radius: $radius-xs;
   }
 
   dt,
@@ -724,7 +741,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   dd {
     min-height: 20px;
-    color: rgba($white, 0.82);
+    color: color-mix(in srgb, $ink 82%, transparent);
     font-family: $font-mono;
     font-size: $text-lead;
     font-variant-numeric: tabular-nums;
@@ -738,7 +755,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   min-height: 142px;
   flex-direction: column;
   gap: 8px;
-  padding: 10px 12px;
+  padding: 0 0 4px;
 }
 
 .dsp-normalizer-honesty {

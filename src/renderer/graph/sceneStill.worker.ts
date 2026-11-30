@@ -9,6 +9,7 @@ import type { ISceneFrame } from './sceneGl';
 import { decodeSceneArtwork } from './sceneArtwork';
 import { compileScene, createSceneContext } from './sceneGl';
 import { sceneProgramKey } from './sceneLinkTurns';
+import { measureBuiltFlashing } from './sceneStillFlash';
 import {
   capturedRun,
   handedRun,
@@ -227,20 +228,19 @@ const encodeStill = async (
 const encodePreview = (still: OffscreenCanvas) =>
   still.convertToBlob({ type: 'image/png' });
 
+/** The picture, or `uncompiled` when the code would not build here. */
 const renderStill = async (
   pack: IScenePack,
   run: TFrameRun,
   format?: 'png',
-): Promise<Blob | undefined> => {
+): Promise<{ blob?: Blob; uncompiled?: true }> => {
   const built = await build(pack);
   if (!built.ok) {
-    return undefined;
+    return { uncompiled: true };
   }
   const kept = keptFrame(built, run, STILL_SIZE, refuserOf(pack));
-  if (!kept) {
-    return undefined;
-  }
-  return format === 'png' ? encodePreview(kept.still) : encodeStill(kept.still);
+  const encode = format === 'png' ? encodePreview : encodeStill;
+  return kept ? { blob: await encode(kept.still) } : {};
 };
 
 type TAgentReply = Omit<Extract<TSceneStillReply, { kind: 'agent' }>, 'id'>;
@@ -426,6 +426,33 @@ const answer = async (request: TSceneStillRequest) => {
     );
     return;
   }
+  if (request.kind === 'flash') {
+    const built = await build(request.pack).catch((): TBuilt => ({
+      ok: false,
+    }));
+    const measured = built.ok
+      ? await measureBuiltFlashing(
+          built,
+          request,
+          refuserOf(request.pack),
+          (framesDone, framesTotal) =>
+            scope.postMessage({
+              kind: 'flash-progress',
+              id: request.id,
+              framesDone,
+              framesTotal,
+            }),
+        ).catch(() => ({}))
+      : {};
+    scope.postMessage({
+      kind: 'flash',
+      id: request.id,
+      ...measured,
+      ...(!built.ok && built.log ? { log: built.log } : {}),
+      ...refusalOf(key),
+    });
+    return;
+  }
   if (request.kind === 'agent') {
     const drawn = await renderForAgent(request).catch(
       (): Omit<Extract<TSceneStillReply, { kind: 'agent' }>, 'id'> => ({
@@ -444,13 +471,13 @@ const answer = async (request: TSceneStillRequest) => {
         undefined,
         request.daylight,
       );
-  const blob = await renderStill(request.pack, run, request.format).catch(
-    () => undefined,
+  const drawn = await renderStill(request.pack, run, request.format).catch(
+    () => ({}),
   );
   scope.postMessage({
     kind: 'still',
     id: request.id,
-    blob,
+    ...drawn,
     ...refusalOf(key),
   });
 };

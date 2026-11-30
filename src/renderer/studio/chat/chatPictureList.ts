@@ -21,7 +21,13 @@ export const STEP_WORDS: Record<
     done: 'studioChat.step.picture',
     now: 'studioChat.step.pictureNow',
   },
+  make: { done: 'studioChat.step.make', now: 'studioChat.step.makeNow' },
   pack: { done: 'studioChat.step.pack', now: 'studioChat.step.packNow' },
+  animation: {
+    done: 'studioChat.step.animation',
+    now: 'studioChat.step.animationNow',
+  },
+  sheet: { done: 'studioChat.step.sheet', now: 'studioChat.step.sheetNow' },
   compact: {
     done: 'studioChat.step.compact',
     now: 'studioChat.step.compactNow',
@@ -47,9 +53,17 @@ export interface IChatPicture {
   key: string;
   src: string;
   name: string;
-  /** Made by ChatGPT on transparency: shown on the checks. */
+  /** May carry transparency: shown on the checks. */
   cutOut: boolean;
 }
+
+/**
+ * A picture that may carry transparency, shown on the checks: any picture
+ * but a look kept as PNG — any Claude opened or wrote.
+ */
+export const isCutOut = (step: IStudioChatStep) =>
+  step.kind === 'picture' ||
+  (step.kind !== 'look' && step.picture?.startsWith('data:image/png') === true);
 
 /** A picture's key: its message, or its reply and step. */
 export const pictureKey = (entryId: string, stepId?: string) =>
@@ -57,7 +71,7 @@ export const pictureKey = (entryId: string, stepId?: string) =>
 
 /**
  * Every picture in the conversation, in the order they appear: the stage as
- * the member attached it, each look Claude took, each picture ChatGPT made.
+ * the member attached it, each look Claude took, each picture made for it.
  * The viewer steps through them all.
  */
 export const chatPicturesOf = (
@@ -84,7 +98,7 @@ export const chatPicturesOf = (
               key: pictureKey(entry.id, step.id),
               src: step.picture,
               name: stepLabel(t, step),
-              cutOut: step.kind === 'picture',
+              cutOut: isCutOut(step),
             },
           ]
         : [],

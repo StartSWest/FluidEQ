@@ -5,11 +5,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type {
-  ILibraryPlayerClock,
-  ILibraryPlayerView,
-  TLibraryPlayerCommand,
-} from '../../common/library/playerWire';
-import type {
   ILanRemoteAudioSignal,
   IRemoteNowPlaying,
   TRemoteTransportCommand,
@@ -30,17 +25,17 @@ import type { ISystemMediaSnapshot, TSystemMediaCommand } from '../systemMedia';
  * linked computer, with the press that started it; a linked computer's press
  * carried out on this one's player; and one player at a time across the wire.
  * A link used to keep the whole window loaded for that alone, while the sound
- * itself plays in the native helper on Windows. With no page the only players
- * left are the ones main runs or hears — the Library on its host and the
- * machine's own player — and this does the same for those, by the same rules
- * (`common/remoteNowPlaying.ts`).
+ * itself plays in the native helper on Windows. With no page the only player
+ * left is the one main hears — the machine's own, from the media watcher; the
+ * Library plays from the page, which holds the window while it does — and
+ * this does the same for it, by the same rules (`common/remoteNowPlaying.ts`).
  *
  * A page that speaks takes over at once; one that leaves hands back, and this
  * starts by telling every computer what plays as it stands — never as a press:
  * every player already going when the page left is one this end has seen.
  */
 
-type TOwner = 'library' | 'system';
+type TOwner = 'system';
 
 /** A linked computer, as main's links have it. */
 export interface IWindowlessPeer {
@@ -59,7 +54,6 @@ export interface IWindowlessPeer {
 
 export interface IWindowlessShareDeps {
   send: (message: ILanRemoteAudioSignal) => void;
-  library: (command: TLibraryPlayerCommand) => void;
   system: (command: TSystemMediaCommand, positionMs?: number) => void;
   /** Every other program on the machine that plays, paused. */
   pauseOtherPlayers: () => void;
@@ -74,8 +68,6 @@ export interface IWindowlessShare {
   /** The page went: this decides until the next one speaks. */
   pageLeft: () => void;
   linked: (peers: readonly IWindowlessPeer[]) => void;
-  libraryViewed: (view: ILibraryPlayerView) => void;
-  libraryClock: (clock: ILibraryPlayerClock) => void;
   systemSaid: (snapshot: ISystemMediaSnapshot | undefined) => void;
   /** A message from a linked computer. */
   heard: (message: ILanRemoteAudioSignal) => void;
@@ -92,35 +84,6 @@ interface ISource {
   canToggle: boolean;
   canSeek: boolean;
 }
-
-const librarySource = (
-  view: ILibraryPlayerView | undefined,
-  clock: ILibraryPlayerClock | undefined,
-): ISource | undefined => {
-  const track = view?.deck === 'host' ? view.track : undefined;
-  if (!view || !track || !track.title.trim()) {
-    return undefined;
-  }
-  const timed = clock?.trackId === track.id ? clock : undefined;
-  const durationMs = wireMs(timed?.durationMs ?? 0);
-  return {
-    owner: 'library',
-    canToggle: !view.isUnplayable,
-    canSeek: durationMs > 0,
-    playing: {
-      title: track.title.slice(0, 256),
-      subtitle: track.artist?.slice(0, 256) || undefined,
-      artist: track.artist?.slice(0, 256),
-      isPlaying: view.isPlaying,
-      positionMs: wireMs(timed?.positionMs ?? 0),
-      durationMs,
-      canNext: true,
-      canPrevious: true,
-      canStep: durationMs > 0,
-      canStop: false,
-    },
-  };
-};
 
 const systemSource = (
   snapshot: ISystemMediaSnapshot | undefined,
@@ -151,16 +114,12 @@ export const createWindowlessShare = (
   deps: IWindowlessShareDeps,
 ): IWindowlessShare => {
   let isPageSpeaking = false;
-  let view: ILibraryPlayerView | undefined;
-  let clock: ILibraryPlayerClock | undefined;
   let snapshot: ISystemMediaSnapshot | undefined;
   let peers: readonly IWindowlessPeer[] = [];
   /** What each linked computer last said its bar shows. */
   const theirs = new Map<string, IRemoteNowPlaying | undefined>();
   /** What each of this machine's players was last seen doing. */
   const seen = new Map<TOwner, boolean>();
-  /** The player last heard playing here, for a bar with nothing playing. */
-  let lastOwner: TOwner | undefined;
   /** The computers that have heard the description as it stands. */
   const told = new Set<string>();
   let lastKey: string | undefined;
@@ -170,22 +129,8 @@ export const createWindowlessShare = (
   let pressed: string | undefined;
   let switchFromLink: { isOn: boolean; peerId: string } | undefined;
 
-  const sources = (): Partial<Record<TOwner, ISource>> => ({
-    library: librarySource(view, clock),
-    system: systemSource(snapshot),
-  });
-
-  /** This computer's own bar, then its own player even when paused. */
-  const pick = (): ISource | undefined => {
-    const own = sources();
-    if (own.library?.playing.isPlaying) {
-      return own.library;
-    }
-    if (own.system?.playing.isPlaying) {
-      return own.system;
-    }
-    return (lastOwner === undefined ? undefined : own[lastOwner]) ?? own.system;
-  };
+  /** The machine's own player, playing or paused. */
+  const pick = (): ISource | undefined => systemSource(snapshot);
 
   const peer = (id: string) => peers.find((entry) => entry.id === id);
   const listening = () => peers.filter((entry) => !entry.paused);
@@ -208,23 +153,17 @@ export const createWindowlessShare = (
       .forEach((id) => transport(id, { command: 'pause' }));
 
   const recordSeen = () => {
-    const own = sources();
-    (['library', 'system'] as const).forEach((owner) => {
-      const entry = own[owner];
-      if (entry) {
-        seen.set(owner, entry.playing.isPlaying);
-        if (entry.playing.isPlaying) {
-          lastOwner = owner;
-        }
-      }
-    });
+    const entry = pick();
+    if (entry) {
+      seen.set(entry.owner, entry.playing.isPlaying);
+    }
   };
 
   /**
    * Tells the computers what plays here, with the press when there was one,
    * and pauses those playing here when the press was this machine's — the
-   * window's `registerPlayer('remote')`, reached by the Library starting and
-   * by the machine's own player starting alike.
+   * window's `registerPlayer('remote')`, reached by the machine's own player
+   * starting.
    */
   const publish = () => {
     if (isPageSpeaking) {
@@ -273,10 +212,8 @@ export const createWindowlessShare = (
     if (isPageSpeaking) {
       return;
     }
-    const own = sources();
     const soundHere =
-      own.library?.playing.isPlaying === true ||
-      own.system?.playing.isPlaying === true ||
+      pick()?.playing.isPlaying === true ||
       now.some((id) => !appeared.includes(id));
     if (deps.isSinglePlayer() && soundHere) {
       appeared
@@ -294,9 +231,6 @@ export const createWindowlessShare = (
     if (!deps.isSinglePlayer()) {
       return;
     }
-    if (view?.isPlaying) {
-      deps.library({ kind: 'setPlaying', isPlaying: false });
-    }
     if (snapshot?.isPlaying) {
       deps.pauseOtherPlayers();
     }
@@ -307,11 +241,8 @@ export const createWindowlessShare = (
   const perform = (command: TRemoteTransportCommand) => {
     const source = pick();
     if (command.command === 'pause' || command.command === 'stop') {
-      if (command.command === 'stop' && source?.owner === 'system') {
+      if (command.command === 'stop' && source) {
         deps.system('stop');
-      }
-      if (view?.isPlaying) {
-        deps.library({ kind: 'setPlaying', isPlaying: false });
       }
       deps.pauseOtherPlayers();
       return;
@@ -327,13 +258,9 @@ export const createWindowlessShare = (
       ) {
         return;
       }
-      if (source.owner === 'system') {
-        deps.system(
-          command.command === 'toggle' && playing.isPlaying ? 'pause' : 'play',
-        );
-      } else {
-        deps.library({ kind: 'toggle' });
-      }
+      deps.system(
+        command.command === 'toggle' && playing.isPlaying ? 'pause' : 'play',
+      );
       return;
     }
     if (command.command === 'next' || command.command === 'previous') {
@@ -341,11 +268,7 @@ export const createWindowlessShare = (
       if (!(isNext ? playing.canNext : playing.canPrevious)) {
         return;
       }
-      if (source.owner === 'system') {
-        deps.system(command.command);
-      } else {
-        deps.library({ kind: 'skip', direction: isNext ? 1 : -1 });
-      }
+      deps.system(command.command);
       return;
     }
     if (
@@ -362,11 +285,7 @@ export const createWindowlessShare = (
       0,
       playing.durationMs > 0 ? Math.min(playing.durationMs, target) : target,
     );
-    if (source.owner === 'system') {
-      deps.system('seek', positionMs);
-    } else {
-      deps.library({ kind: 'seek', positionMs });
-    }
+    deps.system('seek', positionMs);
   };
 
   return {
@@ -394,14 +313,6 @@ export const createWindowlessShare = (
       });
       publish();
       followComputers();
-    },
-    libraryViewed: (next) => {
-      view = next;
-      publish();
-    },
-    libraryClock: (next) => {
-      clock = next;
-      publish();
     },
     systemSaid: (next) => {
       snapshot = next;

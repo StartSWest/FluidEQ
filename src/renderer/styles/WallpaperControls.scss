@@ -79,7 +79,7 @@ it under the terms of the GNU General Public License version 3 or later.
   gap: 7px;
 
   &[aria-pressed='true']:not(:disabled) {
-    color: $white;
+    color: $ink;
     border-color: color-mix(in srgb, $secondary-light 70%, transparent);
     background: color-mix(in srgb, $secondary-default 18%, transparent);
   }
@@ -106,7 +106,7 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 
   [aria-pressed='true'] > & {
-    color: $surface-base;
+    color: $on-accent;
     border-color: $secondary-default;
     background: $secondary-default;
 
@@ -178,8 +178,7 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 
   &:has(input:focus-visible) {
-    outline: 2px solid $white;
-    outline-offset: 3px;
+    @include focus-outline(3px);
   }
 
   &:has(input:disabled) {
@@ -324,11 +323,6 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 
   .switch {
-    --switch-width: 42px;
-    --switch-height: 24px;
-    --switch-thumb: 16px;
-    --switch-inset: 3px;
-
     flex: 0 0 auto;
   }
 }
@@ -344,12 +338,68 @@ it under the terms of the GNU General Public License version 3 or later.
     font-weight: $weight-semibold;
   }
 
+  // The app's one slider (`toggle-knob-slider`), lit to `rangeFill`.
   input[type='range'] {
+    @include toggle-knob-slider;
     min-width: 0;
     flex: 1 1 auto;
-    height: 3px;
-    accent-color: $secondary-default;
-    cursor: pointer;
+  }
+}
+
+// A monitor's own time of day (`WallpaperDaylightControl`): its name and what
+// it does, the graph's three choices at the end; the Daylight slider under
+// them reads as the same setting, so no hairline parts the two. The choices
+// drop under the words when the panel is too narrow for both on a line.
+.wallpaper-daylight {
+  flex-wrap: wrap;
+
+  > .wallpaper-dialog__setting-copy {
+    flex: 1 1 220px;
+  }
+
+  > .wallpaper-daylight__choice {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    margin-inline-start: auto;
+  }
+
+  + .wallpaper-wave {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+.wallpaper-daylight__follows {
+  color: $text-muted;
+  font-size: $text-small;
+
+  // Dimmed with the choices it names, while the graph gives the time of day.
+  .wallpaper-daylight__choice:has(:disabled) > & {
+    opacity: $disabled-opacity;
+  }
+}
+
+// The setting's name, where the other rows have a label: past the copy's own
+// rule for the faint line under a name.
+.wallpaper-dialog__setting-copy > .wallpaper-daylight__name {
+  color: $text-primary;
+  font-size: $text-body;
+  font-weight: $weight-semibold;
+}
+
+// Given its time of day by Brightness, the clock or the graph: the slider
+// shows it and does not move, as the graph's does.
+.wallpaper-wave.is-disabled {
+  > label,
+  .wallpaper-wave__value {
+    color: $text-faint;
+  }
+
+  input[type='range'] {
+    cursor: default;
+    opacity: $disabled-opacity;
   }
 }
 
@@ -402,7 +452,7 @@ it under the terms of the GNU General Public License version 3 or later.
 }
 
 .wallpaper-dialog__error-monitor {
-  color: $white;
+  color: $ink;
   font-weight: $weight-semibold;
 }
 
@@ -432,20 +482,27 @@ it under the terms of the GNU General Public License version 3 or later.
     width: 15px;
     height: 15px;
   }
+
+  // On the desktop: the check, in the accent the column's "Included with
+  // Plus" mark wears ($active-ink, the "in your looks" line's, measured too
+  // faint for a 1.5px stroke on the dark page); still pressable, to change
+  // how it plays or where.
+  &.is-on svg {
+    color: $text-accent;
+  }
+
+  // Set during this visit: the check arrives instead of standing there, which
+  // is the whole of the confirmation — nothing is shown and taken away again.
+  &.is-arrived svg {
+    @include animate(pop-in, $motion-base);
+  }
 }
 
 // ---------------------------------------------------------------- the status
 
-// Beside the Visualizers title while any monitor has a background. The head
-// wraps it onto its own line before squeezing the title's description.
-.gallery-head:has(> .wallpaper-status) {
-  flex-wrap: wrap;
-
-  > .community__head-text {
-    flex: 1 1 220px;
-  }
-}
-
+// At the end of the gallery's pinned bar while any monitor has a background
+// (`.gallery-pinned`, which wraps it onto its own line before squeezing the
+// search).
 .wallpaper-status {
   display: flex;
   flex: 0 1 auto;

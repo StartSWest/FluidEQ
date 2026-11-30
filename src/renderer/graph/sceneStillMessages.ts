@@ -1,6 +1,7 @@
 import type { IScenePack } from 'common/scenePacks';
 import type { IStudioAgentMoment, TStudioAgentSound } from 'common/studioAgent';
 import type { IWorldReport } from 'common/worldNotes';
+import type { IFlashSummary } from './sceneFlashMeter';
 import type { ISceneFrame } from './sceneGl';
 
 /**
@@ -55,6 +56,11 @@ export type TSceneStillRequest =
       /** The test music's tempo, when not its own. */
       tempo?: number;
       spectrumRect: readonly [number, number, number, number];
+      /**
+       * Where the scene's panel stands on the picture, when the picture is
+       * more than the panel (`sceneView.ts`): the Compact player's column.
+       */
+      view?: readonly [number, number, number, number];
       /** The window cannot be seen: link without waiting on frames. */
       unseen: boolean;
       /** `uCamera` for every frame, already inside the scene's limits. */
@@ -63,6 +69,22 @@ export type TSceneStillRequest =
       pointer?: { x: number; y: number; pressed: boolean };
       /** A tap this many seconds before the picture. */
       tap?: { x: number; y: number; seconds: number };
+    }
+  | {
+      /**
+       * How much of the scene flashes over `frames` - the demo song as a
+       * scene hears it (`sceneFlashMusic.ts`) - drawn at `width` x `height`,
+       * for the review of a scene before it is published
+       * (`sceneFlashMeasure.ts`). Answered by progress as it goes, then once.
+       */
+      kind: 'flash';
+      id: number;
+      pack: IScenePack;
+      /** The time of day, 0 night to 100 day; the scene's own when absent. */
+      daylight?: number;
+      frames: readonly ISceneFrame[];
+      width: number;
+      height: number;
     };
 
 /**
@@ -85,9 +107,16 @@ export type TSceneStillRefusal = 'context-lost' | 'gpu-reset' | 'too-heavy';
 /**
  * Undefined `blob` or `pixels`: this machine could not draw the scene.
  * `refused`: and it must not be asked to again this session, and why.
+ * `uncompiled`: the scene's code would not build, so no frame was tried.
  */
 export type TSceneStillReply =
-  | { kind: 'still'; id: number; blob?: Blob; refused?: TSceneStillRefusal }
+  | {
+      kind: 'still';
+      id: number;
+      blob?: Blob;
+      refused?: TSceneStillRefusal;
+      uncompiled?: true;
+    }
   | {
       kind: 'sample';
       id: number;
@@ -111,5 +140,24 @@ export type TSceneStillReply =
       log?: string;
       /** It built, and its frame would take this computer far too long. */
       hopeless?: true;
+      refused?: TSceneStillRefusal;
+    }
+  | {
+      kind: 'flash-progress';
+      id: number;
+      framesDone: number;
+      framesTotal: number;
+    }
+  | {
+      kind: 'flash';
+      id: number;
+      /** Undefined when it could not be measured: `log` or `refused` say why. */
+      summary?: IFlashSummary;
+      /** PNGs of the frames around the worst moment, oldest first. */
+      filmstrip?: Blob[];
+      /** Which of them is the worst moment. */
+      worst?: number;
+      /** The shader did not compile, in the driver's words. */
+      log?: string;
       refused?: TSceneStillRefusal;
     };

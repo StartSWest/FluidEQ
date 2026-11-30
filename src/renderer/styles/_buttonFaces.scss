@@ -1,0 +1,630 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+@use 'color' as *;
+@use 'themeTokens' as *;
+
+// THE CONTROL FACES, defined once (Ivan, 2026-11-17: "make sure it gets
+// applied globally, so we reuse the style as we should"). Forwarded by
+// `theme`, so `@use 'theme' as *` brings them. Every pressable control is
+// painted from here and from the control set in `_themeTokens.scss` (three
+// edges, three fills); nothing paints a button face of its own.
+//
+// Three tiers, from the EQ mode panel's lit segment (2026-11-17, Ivan,
+// pointing at Intensity / Band Q / Phase / Treble: "so for buttons I'm more
+// inclined to this type of buttons"):
+//
+//   LIT   `button-lit`   the lit tint, the lit edge, the accent's light ink;
+//                        solid on a light window. The suggested action, one
+//                        per place.
+//   ON    `button-on`    the lit tint and edge on every window: a switch on,
+//                        the chosen one of a set. Never solid.
+//   LINE  `button-line`  the edge at rest and no fill: the ordinary button.
+//   PLAIN `button-plain` neither until pointed at: tool rows, icons, row
+//                        actions.
+//
+// A button that is a switch (`aria-pressed`) wears the lit face when on, in
+// any tier. Red is the same faces with the tone swapped (`$tone: $red`).
+//
+// FLAT. No gradient that reads as light, no glow, no inner highlight: the
+// tint and the edge are what say "this one". The edge is a real 1px border,
+// never a shadow, because a shadow is spoken for by focus.
+
+// KEYBOARD FOCUS, for every focusable control: the control's own edge turns
+// `$focus-edge` and doubles inward, a crisp 2px line where it has a border
+// and 1px where it has none. Nothing is drawn outside it (Ivan, 2026-11-17:
+// "I don't like the glow thing much"): the soft 3px halo this carried was
+// the last glow on the controls, and anything drawn outside the box is also
+// cut by whatever ancestor clips — a scrolling list, a rounded card — so a
+// control flush against that edge showed a ring on two sides only. Inside
+// the edge nothing can clip it.
+//
+// `$color` is for a control whose face is already the focus colour (a red
+// field in error keeps red).
+@mixin focus-ring($color: $focus-edge) {
+  outline: none;
+  border-color: $color;
+  box-shadow: inset 0 0 0 1px $color;
+}
+
+// The same focus for what is not a control with an edge of its own: a card,
+// a picture, a tile, a link in running text. A 1px line 2px clear of it,
+// crisp and in the same colour; never a halo. They used 2px outlines in four
+// colours (the accent, its light, white, the Lighting accent) and glows.
+@mixin focus-outline($offset: 2px) {
+  outline: 1px solid $focus-edge;
+  outline-offset: $offset;
+  box-shadow: none;
+}
+
+// Unavailable is the same control at half light, with no colours of its own
+// (2026-11-17): it was a dim ink and the grey hairline, a second palette
+// beside the set, and before that the plot's opaque face, which made the two
+// controls that could not be used the loudest on the row (Ivan, 2026-09-26:
+// "fix … disabled input colors"). Dimming the whole control keeps every
+// tier and red recognisable and quieter than anything that can be used.
+@mixin control-disabled {
+  opacity: $disabled-opacity;
+  box-shadow: none;
+  cursor: default;
+}
+
+// *** Faces ******************************************************************
+// Colour, edge and weight only; each control keeps its own size and corner.
+
+// LIT. `$edge: inset` draws the edge inside, for a segment: a segmented
+// track's options have no border, and one that gained a border when chosen
+// grew by two pixels and moved its neighbours on every pick. A segment
+// passes `$weight: null` too and keeps its track's weight: a chosen word set
+// heavier than its neighbours widens, and the row shifts.
+@mixin button-face-lit(
+  $tone: $secondary-default,
+  $ink: $secondary-light,
+  $edge: border,
+  $weight: $weight-semibold
+) {
+  color: $ink;
+  background: tone-fill-lit($tone);
+  font-weight: $weight;
+  filter: none;
+
+  @if $edge == inset {
+    box-shadow: inset 0 0 0 1px tone-edge-lit($tone);
+  } @else {
+    border: 1px solid tone-edge-lit($tone);
+    box-shadow: none;
+  }
+}
+
+// Under the pointer the hover tint is laid over the lit one: no colour the
+// set does not have.
+@mixin button-face-lit-hover(
+  $tone: $secondary-default,
+  $ink: $secondary-light
+) {
+  color: $ink;
+  background-color: tone-fill-lit($tone);
+  background-image: linear-gradient(
+    tone-fill-hover($tone),
+    tone-fill-hover($tone)
+  );
+}
+
+// Pressed: the lit tint lets go to the hover one.
+@mixin button-face-lit-press($tone: $secondary-default) {
+  background: tone-fill-hover($tone);
+}
+
+// LINE: the edge at rest, no fill, the panel's own muted ink. With a `$tone`
+// (red, for a quiet Delete beside quiet neighbours) the ink and the edge are
+// the tone's, on the same steps.
+@mixin button-face-line($tone: null) {
+  background: none;
+  box-shadow: none;
+  font-weight: $weight-semibold;
+  filter: none;
+
+  @if $tone {
+    color: $tone;
+    border: 1px solid color-mix(in srgb, $tone 36%, transparent);
+  } @else {
+    color: $text-muted;
+    border: 1px solid $edge-rest;
+  }
+}
+
+// Under the pointer: the hover tint and edge, and the ink comes up. It takes
+// the tint, not the lit edge: pointing at a quiet button shows where a press
+// lands without making it the suggested one.
+@mixin button-face-line-hover($tone: null) {
+  @if $tone {
+    color: $tone;
+    border-color: tone-edge-lit($tone);
+    background: tone-fill-hover($tone);
+  } @else {
+    color: $text-primary;
+    border-color: $edge-hover;
+    background: $fill-hover;
+  }
+}
+
+// Pressed: the lit edge, for as long as the button is held.
+@mixin button-face-line-press($tone: null) {
+  @if $tone {
+    color: $tone;
+    border-color: tone-edge-lit($tone);
+    background: tone-fill-hover($tone);
+  } @else {
+    color: $text-primary;
+    border-color: $edge-lit;
+    background: $fill-hover;
+  }
+}
+
+// PLAIN: no edge, no fill, the panel's faint ink, until pointed at. The
+// border is there and transparent, so a plain button is the same size as a
+// line one beside it. With a `$tone` (red, a bin) the ink is the tone's.
+@mixin button-face-plain($tone: null) {
+  border: 1px solid transparent;
+  background: none;
+  box-shadow: none;
+  filter: none;
+
+  @if $tone {
+    color: $tone;
+  } @else {
+    color: $text-faint;
+  }
+}
+
+// Under the pointer: the hover tint and the ink comes up. No edge: a row of
+// plain tools stays a row of words and glyphs.
+@mixin button-face-plain-hover($tone: null) {
+  border-color: transparent;
+
+  @if $tone {
+    color: $tone;
+    background: tone-fill-hover($tone);
+  } @else {
+    color: $text-primary;
+    background: $fill-hover;
+  }
+}
+
+// Pressed: the lit tint, for as long as it is held.
+@mixin button-face-plain-press($tone: null) {
+  @if $tone {
+    color: $tone;
+    background: tone-fill-lit($tone);
+  } @else {
+    color: $text-primary;
+    background: $fill-lit;
+  }
+}
+
+// *** Whole buttons **********************************************************
+// The faces with every state wired, for anything pressable that is not a
+// `.button` (the Library's album head, the Gallery's toolbar, the Karaoke
+// Maker): a variant is a named one here, never a local copy.
+
+// What every tier shares: disabled, in both spellings (`Button` is a
+// `div role="button"`, which can only say `aria-disabled`), and focus. LAST
+// in each tier, because both have to win over the faces above them.
+@mixin button-common-states {
+  &[aria-disabled='true'],
+  &:disabled {
+    @include control-disabled;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// A SWITCH THAT IS ON, or a choice that is the chosen one: the lit tint and
+// edge on every window. Never solid, because solid is the suggested action's
+// on a light window (`button-lit`), and a chosen segment, a vote given or a
+// queue held open is a state to read, not a press to make.
+@mixin button-on($tone: $secondary-default, $ink: $secondary-light) {
+  @include button-face-lit($tone, $ink);
+
+  &:hover:not([aria-disabled='true'], :disabled) {
+    @include button-face-lit-hover($tone, $ink);
+  }
+
+  &:active:not([aria-disabled='true'], :disabled) {
+    @include button-face-lit-press($tone);
+  }
+
+  @include button-common-states;
+}
+
+// THE SUGGESTED ACTION: the face a switch wears when on, and solid on a
+// light window (`button-lit-on-light`).
+@mixin button-lit($tone: $secondary-default, $ink: $secondary-light) {
+  @include button-on($tone, $ink);
+  @include button-lit-on-light($tone);
+}
+
+// THE SUGGESTED ACTION ON A LIGHT WINDOW: the tone itself, solid, with the
+// panes' white for its word (Ivan's pick B, "Consola", 2026-11-18, first in
+// the tag editor; every suggested action from 2026-11-25, Ivan: "yes" to the
+// before and after of the Scenes sign-up, Add curve and the first-run
+// notice). The lit tint was built for a dark window: the accent at 22% over
+// white is #c5dfe0, and its word on it measured 3.8:1, so Save, Fix, Add
+// curve and "Create your free account" read as switched off beside the
+// quiet outlines next to them. The accent carries its own label for exactly
+// this (`$on-accent`, `filledFace` in `windowFill.ts`: the panes' white on a
+// deep accent, the dark ink on a light one); red takes its deep ink
+// (`$ink-removed`) under the panes' white, which the floor's grey was on
+// the accent until 2026-11-24 ("also the gray text / icon on green
+// button"). Any other tone keeps its tint, having no ink solved for white.
+//
+// A control that says it is a state - pressed, checked, selected, current,
+// or a menu trigger that is lit while open or on - keeps the tint: solid
+// there turned a chosen layout, a band switched on, Solo or Auto EQ's "on"
+// into the loudest thing on its row, a call to press what is already done.
+// Toggles written with classes use `button-on` instead.
+//
+// Inside `:where()`, so the rule weighs only what the button's own selector
+// weighs and sits after its faces: `.button.subtle` and every state the
+// tiers draw still win over it, as they win over the lit face itself.
+$button-states: ':not([aria-pressed], [aria-checked], [aria-selected], [aria-current], [aria-expanded])';
+
+@mixin button-lit-on-light($tone) {
+  $fill: null;
+  $label: $surface-panel;
+  $far: $black;
+  @if $tone == $secondary-default {
+    $fill: $secondary-default;
+    $label: $on-accent;
+    $far: $on-accent-far;
+  } @else if $tone == $red {
+    $fill: $ink-removed;
+  }
+
+  @if $fill {
+    :where(:root[data-window-ink='dark']) &:where(#{$button-states}) {
+      color: $label;
+      border-color: transparent;
+      background: $fill;
+      // The credit's coin rings itself in the word's colour here
+      // (`CoinGlyph`): its dark outline and accent rim sank into the fill
+      // and it read as a dark dot (Ivan, 2026-11-25: "make sure that the
+      // coin is visible").
+      --coin-ring: #{$label};
+      --coin-rim-low: color-mix(in oklab, #{$label} 55%, #{$fill});
+    }
+
+    // A step away from the word under the pointer and further held: darker
+    // under the floor's light colour, lighter under the dark ink a light
+    // accent wears (`$on-accent-far`). Toward the word would take its
+    // contrast down.
+    :where(:root[data-window-ink='dark'])
+      &:where(#{$button-states}):hover:not([aria-disabled='true'], :disabled) {
+      color: $label;
+      background: color-mix(in oklab, #{$fill} 86%, #{$far});
+    }
+
+    :where(:root[data-window-ink='dark'])
+      &:where(#{$button-states}):active:not([aria-disabled='true'], :disabled) {
+      background: color-mix(in oklab, #{$fill} 74%, #{$far});
+    }
+  }
+}
+
+@mixin button-line($tone: null) {
+  @include button-face-line($tone);
+
+  &:hover:not([aria-disabled='true'], :disabled) {
+    @include button-face-line-hover($tone);
+  }
+
+  &:active:not([aria-disabled='true'], :disabled) {
+    @include button-face-line-press($tone);
+  }
+
+  // A line button that is a switch, switched on.
+  &[aria-pressed='true'],
+  &[aria-expanded='true'] {
+    @include button-face-lit;
+
+    &:hover:not([aria-disabled='true'], :disabled) {
+      @include button-face-lit-hover;
+    }
+
+    &:active:not([aria-disabled='true'], :disabled) {
+      @include button-face-lit-press;
+    }
+  }
+
+  @include button-common-states;
+}
+
+// A plain button switched on, or whose menu is open: the lit tint and ink,
+// no edge, so a chosen tool or place in a row of plain ones stays in the row.
+// Named, for a state a component says with a class of its own (Help while
+// the forum it opened is showing).
+@mixin button-face-plain-on {
+  color: $secondary-light;
+  background: $fill-lit;
+
+  &:hover:not([aria-disabled='true'], :disabled) {
+    color: $secondary-light;
+    background-color: $fill-lit;
+    background-image: linear-gradient($fill-hover, $fill-hover);
+  }
+}
+
+// PLAIN, whole: tool rows, a glyph alone, close, "more", a row's own action.
+@mixin button-plain($tone: null) {
+  @include button-face-plain($tone);
+
+  &:hover:not([aria-disabled='true'], :disabled) {
+    @include button-face-plain-hover($tone);
+  }
+
+  &:active:not([aria-disabled='true'], :disabled) {
+    @include button-face-plain-press($tone);
+  }
+
+  &[aria-pressed='true'],
+  &[aria-expanded='true'] {
+    @include button-face-plain-on;
+  }
+
+  @include button-common-states;
+}
+
+// The plain tier with no tint under the pointer: only its ink brightens. For
+// a key that stands alone at the window's edge with nothing to frame it, where
+// a tint reads as a box appearing from nowhere (Ivan, 2026-11-17, the sound
+// pane's fold key: "remove the hover").
+@mixin button-plain-bare {
+  @include button-plain;
+
+  // No tint in any state: under the pointer, held, or open (an open pane's
+  // key is `aria-expanded`), only the ink says it.
+  &:hover:not([aria-disabled='true'], :disabled),
+  &:active:not([aria-disabled='true'], :disabled),
+  &[aria-pressed='true'],
+  &[aria-expanded='true'],
+  &[aria-pressed='true']:hover:not([aria-disabled='true'], :disabled),
+  &[aria-expanded='true']:hover:not([aria-disabled='true'], :disabled) {
+    background: none;
+  }
+}
+
+// The plain tier with the accent's light for ink at rest: a way somewhere in
+// running text ("Use FluidEQ Engine"), and the player's transport keys,
+// which are the player's instrument. Under the pointer it is plain.
+// SOLID: the answer a confirmation asks for. The tone itself, flat (the
+// accent through `--control-fill`, so Rainbow mode keeps its span), its word
+// in the floor's colour - the accent's own label on the accent, which is the
+// white window's dark ink on a light one (`$on-accent`) - a step lighter
+// under the pointer and back while held. Inside a question that dims the
+// window the lit tier's tint read as muddy - red at 22% over the sheet came
+// out maroon with a pink word - and the quiet answer, holding the focus, was
+// louder than it (Ivan, 2026-11-17: "the color is ... weird with the
+// contrast").
+@mixin button-solid($tone: $secondary-default, $fill: var(--control-fill)) {
+  $label: $surface-base;
+  @if $tone == $secondary-default {
+    $label: $on-accent;
+  }
+  color: $label;
+  border: 1px solid transparent;
+  background: $tone $fill border-box;
+  box-shadow: none;
+  font-weight: $weight-semibold;
+  filter: none;
+
+  &:hover:not(:disabled, [aria-disabled='true']) {
+    color: $label;
+    border-color: transparent;
+    background: color-mix(in srgb, #{$tone} 80%, #{$white});
+  }
+
+  &:active:not(:disabled, [aria-disabled='true']) {
+    color: $label;
+    background: $tone;
+  }
+
+  &:focus-visible {
+    @include focus-outline(2px);
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    @include control-disabled;
+  }
+}
+
+@mixin button-plain-accent {
+  @include button-plain;
+
+  &:not([aria-pressed='true'], [aria-expanded='true']) {
+    color: $secondary-light;
+  }
+
+  &:hover:not([aria-disabled='true'], :disabled) {
+    color: $text-primary;
+  }
+}
+
+// A line button that floats over content - lyric lines, a picture - has to
+// be read on its own, so it stands on the menus' solid floor, with the hover
+// tint laid over that floor. Nothing else changes (Library's and Karaoke's
+// "back to the song", which had a floor and hover of their own each, the
+// Karaoke one forced with `!important`).
+@mixin button-line-floating {
+  @include button-line;
+  background: $surface-menu;
+
+  &:hover:not([aria-disabled='true'], :disabled),
+  &:active:not([aria-disabled='true'], :disabled) {
+    background-color: $surface-menu;
+    background-image: linear-gradient($fill-hover, $fill-hover);
+  }
+}
+
+// THE SEGMENTED CONTROL'S FACES (`_segmented.scss` draws `.segmented` with
+// them): the track is the field's outline with no fill, an option answers
+// the pointer with the hover tint, and the chosen one is lit inside its edge.
+// Here, so a row of choices that is not `.segmented` in its markup can wear
+// them from any sheet.
+@mixin segmented-track {
+  display: flex;
+  flex: 0 0 auto;
+  padding: 2px;
+  border: 1px solid $edge-rest;
+  border-radius: $radius-xs;
+  background: none;
+}
+
+@mixin segmented-option {
+  position: relative;
+  border: 0;
+  border-radius: $radius-2xs;
+  background: none;
+  color: $text-faint;
+  cursor: pointer;
+  transition:
+    background 130ms ease,
+    color 130ms ease;
+
+  &:hover:not(
+      :disabled,
+      .is-selected,
+      [aria-checked='true'],
+      [aria-pressed='true']
+    ) {
+    color: $text-primary;
+    background: $fill-hover;
+  }
+
+  &:disabled {
+    @include control-disabled;
+  }
+
+  // A segment has no edge to turn, so its focus is the edge drawn inside,
+  // 2px, in the focus colour.
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px $focus-edge;
+  }
+}
+
+// The chosen option. A segment passes `$weight: null` and keeps its track's
+// weight: a chosen word set heavier than its neighbours widens, and the row
+// shifts.
+@mixin segmented-option-chosen {
+  @include button-face-lit($edge: inset, $weight: null);
+
+  // On a light window the chosen segment is the accent itself with the
+  // accent's own label on it (`$on-accent`: the floor's colour, or the dark
+  // ink on a light accent, 4.5:1 either way, `filledFace`): the lit tint, 22%
+  // with a 62% ring, was a pale smudge on white (Ivan's pick B, "Consola",
+  // 2026-11-18).
+  :root[data-window-ink='dark'] & {
+    color: $on-accent;
+    background: $secondary-default;
+    box-shadow: none;
+  }
+}
+
+// THE TAB: a place within a page, chosen by its word. Sentence case,
+// semibold, the Library's second ink at rest and the text's own under the
+// pointer and when chosen, with a straight 2px line of the accent under the
+// chosen one, drawn inside so nothing moves (2026-11-17, the one control
+// theme). Five tab rows drew their own: uppercase micro letters with
+// tracking, a border-bottom, an `::after` bar, a tinted pill. `$underline:
+// false` for a row whose chosen line slides between the tabs on its own
+// element.
+@mixin tab($active: "[aria-selected='true']", $underline: true) {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: color-mix(in srgb, $text-primary 68%, transparent);
+  font-weight: $weight-semibold;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 130ms ease,
+    box-shadow 130ms ease;
+
+  &:hover:not(#{$active}) {
+    color: $text-primary;
+  }
+
+  &#{$active} {
+    color: $text-primary;
+
+    @if $underline {
+      box-shadow: inset 0 -2px 0 $secondary-default;
+    }
+
+    @content;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 1px $focus-edge;
+  }
+
+  @if $underline {
+    &#{$active}:focus-visible {
+      box-shadow:
+        inset 0 -2px 0 $secondary-default,
+        inset 0 0 0 1px $focus-edge;
+    }
+  }
+
+  &:disabled {
+    @include control-disabled;
+  }
+}
+
+// BUSY, for a button whose work goes on after the press: a small ring turns
+// where its icon was. It breathed a 22px glow before, the last glow on a
+// button; a turning ring says "working" without lighting anything. The
+// `control-spin` keyframes live in `Button.scss`, a sheet every page loads.
+@mixin button-busy {
+  > svg:first-child {
+    display: none;
+  }
+
+  &::before {
+    flex: 0 0 auto;
+    width: 12px;
+    height: 12px;
+    box-sizing: border-box;
+    margin-right: 6px;
+    border: 1.5px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    content: '';
+    animation: control-spin 0.9s linear infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}

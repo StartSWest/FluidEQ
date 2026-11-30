@@ -5,6 +5,7 @@ import type {
   IStudioAgentHearAsk,
   TStudioAgentDrawAnswer,
   TStudioAgentHeardAnswer,
+  TStudioAgentShape,
 } from '../common/studioAgent';
 
 /**
@@ -35,18 +36,6 @@ export const studioAgentBridge = {
    */
   studioAgentReady: (answers?: { hears: boolean }): Promise<void> =>
     ipcRenderer.invoke('studio-agent-ready', answers),
-  /** The project the member's AI is looking at, by its Studio id. */
-  onStudioAgentShow: (listener: (projectId: string) => void) => {
-    const wrapped = (_event: IpcRendererEvent, projectId: unknown) => {
-      if (typeof projectId === 'string') {
-        listener(projectId);
-      }
-    };
-    ipcRenderer.on('studio-agent-show', wrapped);
-    return () => {
-      ipcRenderer.removeListener('studio-agent-show', wrapped);
-    };
-  },
   onStudioAgentDraw: (listener: (ask: IStudioAgentDrawAsk) => void) => {
     const wrapped = (_event: IpcRendererEvent, ask: IStudioAgentDrawAsk) =>
       listener(ask);
@@ -67,4 +56,10 @@ export const studioAgentBridge = {
   },
   studioAgentHeard: (id: number, answer: TStudioAgentHeardAnswer) =>
     ipcRenderer.invoke('studio-agent-heard', id, answer) as Promise<void>,
+  /**
+   * The view the Studio's stage shows the scene in, so the member's AI looks
+   * at that shape when it names none; null when the Studio closes.
+   */
+  studioAgentStageView: (shape: TStudioAgentShape | null) =>
+    ipcRenderer.invoke('studio-agent-stage-view', shape) as Promise<void>,
 };

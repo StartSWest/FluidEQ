@@ -44,9 +44,16 @@ jest.mock('../../../renderer/audio/LiveAudioContext', () => ({
   useLiveAudioControl: () => ({ claim: () => undefined, capture: undefined }),
 }));
 
-jest.mock('../../../renderer/studio/StudioStage', () => ({
+jest.mock('../../../renderer/studio/StudioStageSound', () => ({
   __esModule: true,
   default: () => <canvas data-testid="studio-stage" />,
+}));
+
+// The Window colours card draws the build at night and at day to measure
+// its colours (`useStudioWindowColours`); jsdom has no worker to draw in.
+jest.mock('../../../renderer/graph/sceneSky', () => ({
+  ...jest.requireActual('../../../renderer/graph/sceneSky'),
+  measureStudioSky: () => Promise.resolve(undefined),
 }));
 
 jest.mock('../../../renderer/utils/I18nContext', () => ({
@@ -201,7 +208,9 @@ describe('the share card', () => {
   });
 
   it('says what a FluidEQ scene opened to look inside is, in place of keeping and sending it', async () => {
-    const { rerender } = render(<StudioBench view={view(FLUIDEQS)} />);
+    const { rerender } = render(
+      <StudioBench view={view(FLUIDEQS)} onShowGraph={jest.fn()} />,
+    );
     // The chat, settled: it says such a scene is there to look inside, and
     // offers no box to change it with.
     await screen.findByText('studioChat.inspect');
@@ -221,7 +230,7 @@ describe('the share card', () => {
     // The control: the member's own project offers them, sending the scene
     // as a file behind More.
     await act(async () => {
-      rerender(<StudioBench view={view(MINE)} />);
+      rerender(<StudioBench view={view(MINE)} onShowGraph={jest.fn()} />);
     });
     expect(
       await screen.findByRole('textbox', { name: 'studioChat.label' }),

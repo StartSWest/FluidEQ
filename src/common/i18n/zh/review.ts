@@ -10,6 +10,7 @@ const review = {
   'review.reason.rights': '他人的作品',
   'review.reason.offensive': '令人反感',
   'review.reason.broken': '无法运行或过于吃性能',
+  'review.reason.quality': '尚未达到图库的水准',
   'review.reason.other': '其他原因',
   'review.state.pending': '审核中',
   'review.state.pendingUpdate': '版本 {version} 审核中',
@@ -29,9 +30,15 @@ const review = {
   'review.notice.rejected': '{name} 未通过审核',
   'review.notice.rejectedUpdate': '{name} 的版本 {version} 未通过审核',
   'review.notice.keepsLive': '已拥有它的人保留版本 {version}。',
+  'review.notice.blockAccount': '{count} 天内你不能将场景送审。',
+  'review.notice.blockScene': '{count} 天内你不能再次将它送审。',
   'review.notice.gotIt': '知道了',
   'review.notice.openStudio': '打开工作室',
   'review.notice.openMine': '你的场景',
+  'review.next': '修改后重新发布。',
+  'review.mark.rejected': '未获准进入画廊',
+  'review.mark.rejectedOn': '{date} 未获批准',
+  'review.mark.pending': '等待审核',
 } as const;
 
 export default review;

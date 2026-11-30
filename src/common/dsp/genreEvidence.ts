@@ -71,6 +71,155 @@ const FAMILY_SOURCES: readonly (readonly [readonly IGenreRack[], string])[] = [
  * pop digest used.
  */
 const GENRE_OWN_SOURCES: Readonly<Record<string, string>> = {
+  reggae:
+    'iZotope · FabFilter · No Woman, No Cry — Bob Marley & The Wailers · Israelites — Desmond Dekker (Apple previews)',
+  dub: 'iZotope · FabFilter · King Tubby Meets Rockers Uptown — Augustus Pablo · Blackboard Jungle Dub — The Upsetters (Apple previews)',
+  dancehall:
+    'iZotope · FabFilter · Get Busy — Sean Paul · Murder She Wrote — Chaka Demus & Pliers (Apple previews)',
+  ska: 'iZotope · FabFilter · A Message to You, Rudy — The Specials · Guns of Navarone — The Skatalites (Apple previews)',
+  afrobeat:
+    'iZotope · FabFilter · Zombie — Fela Kuti · Water No Get Enemy — Fela Kuti (Apple previews)',
+  afrobeats:
+    'iZotope · FabFilter · Essence — Wizkid feat. Tems · Last Last — Burna Boy (Apple previews)',
+  amapiano:
+    'iZotope · FabFilter · Ke Star — Focalistic & Davido · Water — Tyla (Apple previews)',
+  highlife:
+    'iZotope · FabFilter · Sweet Mother — Prince Nico Mbarga · Joromi — Victor Uwaifo (Apple previews)',
+  world:
+    'iZotope · FabFilter · Malaika — Miriam Makeba · Mustt Mustt — Nusrat Fateh Ali Khan (Apple previews)',
+  bollywood:
+    'iZotope · FabFilter · Chaiyya Chaiyya — A. R. Rahman · Tum Hi Ho — Arijit Singh (Apple previews)',
+  bhangra:
+    'iZotope · FabFilter · Mundian To Bach Ke — Panjabi MC · Tunak Tunak Tun — Daler Mehndi (Apple previews)',
+  indianClassical:
+    'iZotope · FabFilter · Raga Jog — Ravi Shankar · Raga Darbari — Ustad Amir Khan (Apple previews)',
+  arabicPop:
+    'iZotope · FabFilter · Nour El Ain — Amr Diab · Ah W Noss — Nancy Ajram (Apple previews)',
+  turkishPop:
+    'iZotope · FabFilter · Şımarık — Tarkan · Gülümse — Sezen Aksu (Apple previews)',
+  gospel:
+    'iZotope · FabFilter · Oh Happy Day — Edwin Hawkins Singers · Total Praise — Richard Smallwood (Apple previews)',
+  christian:
+    'iZotope · FabFilter · Oceans (Where Feet May Fail) — Hillsong United · How Great Is Our God — Chris Tomlin (Apple previews)',
+  latin:
+    'iZotope · FabFilter · Oye Como Va — Tito Puente · La Vida Es un Carnaval — Celia Cruz (Apple previews)',
+  latinPop:
+    'iZotope · FabFilter · Livin’ la Vida Loca — Ricky Martin · Hips Don’t Lie — Shakira (Apple previews)',
+  reggaeton:
+    'iZotope · FabFilter · Gasolina — Daddy Yankee · Dákiti — Bad Bunny & Jhay Cortez (Apple previews)',
+  salsa:
+    'iZotope · FabFilter · Pedro Navaja — Rubén Blades · Vivir Mi Vida — Marc Anthony (Apple previews)',
+  bachata:
+    'iZotope · FabFilter · Obsesión — Aventura · Propuesta Indecente — Romeo Santos (Apple previews)',
+  merengue:
+    'iZotope · FabFilter · Suavemente — Elvis Crespo · La Bilirrubina — Juan Luis Guerra (Apple previews)',
+  cumbia:
+    'iZotope · FabFilter · La Pollera Colorá — Wilson Choperena · Cumbia sobre el río — Celso Piña (Apple previews)',
+  bossaNova:
+    'iZotope · FabFilter · The Girl from Ipanema — Stan Getz & João Gilberto · Chega de Saudade — João Gilberto (Apple previews)',
+  samba:
+    'iZotope · FabFilter · Mas Que Nada — Jorge Ben · O Que É, O Que É? — Gonzaguinha (Apple previews)',
+  flamenco:
+    'iZotope · FabFilter · Entre Dos Aguas — Paco de Lucía · Malamente — Rosalía (Apple previews)',
+  regionalMexican:
+    'iZotope · FabFilter · El Rey — Vicente Fernández · Contrabando y Traición — Los Tigres del Norte (Apple previews)',
+  corridos:
+    'iZotope · FabFilter · Ella Baila Sola — Eslabon Armado & Peso Pluma · AMG — Natanael Cano, Peso Pluma & Gabito Ballesteros (Apple previews)',
+  electronic:
+    'iZotope · FabFilter · Around the World — Daft Punk · Strobe — deadmau5 (Apple previews)',
+  edm: 'iZotope · FabFilter · Levels — Avicii · Animals — Martin Garrix (Apple previews)',
+  house:
+    'iZotope · FabFilter · Show Me Love — Robin S · Music Sounds Better with You — Stardust (Apple previews)',
+  techno:
+    'iZotope · FabFilter · Strings of Life — Rhythim Is Rhythim · Spastik — Plastikman (Apple previews)',
+  trance:
+    'iZotope · FabFilter · Children — Robert Miles · Café del Mar — Energy 52 (Apple previews)',
+  drumBass:
+    'iZotope · FabFilter · Brown Paper Bag — Roni Size / Reprazent · Tarantula — Pendulum (Apple previews)',
+  dubstep:
+    'iZotope · FabFilter · Scary Monsters and Nice Sprites — Skrillex · Midnight Request Line — Skream (Apple previews)',
+  downtempo:
+    'iZotope · FabFilter · Teardrop — Massive Attack · Glory Box — Portishead (Apple previews)',
+  chillout:
+    'iZotope · FabFilter · Porcelain — Moby · La Femme d’Argent — Air (Apple previews)',
+  lofi: 'iZotope · FabFilter · Feather — Nujabes · Affection — Jinsang (Apple previews)',
+  ambient:
+    'iZotope · FabFilter · An Ending (Ascent) — Brian Eno · Xtal — Aphex Twin (Apple previews)',
+  newAge:
+    'iZotope · FabFilter · Orinoco Flow — Enya · Reflections of Passion — Yanni (Apple previews)',
+  jazz: 'iZotope · FabFilter · So What — Miles Davis · Take Five — The Dave Brubeck Quartet (Apple previews)',
+  smoothJazz:
+    'iZotope · FabFilter · Songbird — Kenny G · Breezin’ — George Benson (Apple previews)',
+  fusion:
+    'iZotope · FabFilter · Birdland — Weather Report · Chameleon — Herbie Hancock (Apple previews)',
+  blues:
+    'iZotope · FabFilter · The Thrill Is Gone — B.B. King · Hoochie Coochie Man — Muddy Waters (Apple previews)',
+  classical:
+    'iZotope · FabFilter · Symphony No. 5 — Beethoven · The Four Seasons — Vivaldi (Apple previews)',
+  orchestra:
+    'iZotope · FabFilter · The Rite of Spring — Stravinsky · Symphony No. 9, From the New World — Dvořák (Apple previews)',
+  opera:
+    'iZotope · FabFilter · Nessun dorma, Turandot — Puccini · Der Hölle Rache, The Magic Flute — Mozart (Apple previews)',
+  piano:
+    'iZotope · FabFilter · Clair de lune — Debussy · Goldberg Variations — Bach, Glenn Gould (Apple previews)',
+  strings:
+    'iZotope · FabFilter · Adagio for Strings — Barber · Cello Suite No. 1 — Bach (Apple previews)',
+  hiphop:
+    'iZotope · FabFilter · C.R.E.A.M. — Wu-Tang Clan · N.Y. State of Mind — Nas (Apple previews)',
+  rap: 'iZotope · FabFilter · Lose Yourself — Eminem · HUMBLE. — Kendrick Lamar (Apple previews)',
+  trap: 'iZotope · FabFilter · Mask Off — Future · Bad and Boujee — Migos (Apple previews)',
+  rnb: 'iZotope · FabFilter · No Scrubs — TLC · Adorn — Miguel (Apple previews)',
+  soul: 'iZotope · FabFilter · Respect — Aretha Franklin · What’s Going On — Marvin Gaye (Apple previews)',
+  neoSoul:
+    'iZotope · FabFilter · On & On — Erykah Badu · Untitled (How Does It Feel) — D’Angelo (Apple previews)',
+  funk: 'iZotope · FabFilter · Superstition — Stevie Wonder · Flash Light — Parliament (Apple previews)',
+  disco:
+    'iZotope · FabFilter · Stayin’ Alive — Bee Gees · Le Freak — Chic (Apple previews)',
+  country:
+    'iZotope · FabFilter · Jolene — Dolly Parton · He Stopped Loving Her Today — George Jones (Apple previews)',
+  modernCountry:
+    'iZotope · FabFilter · Meant to Be — Bebe Rexha & Florida Georgia Line · Last Night — Morgan Wallen (Apple previews)',
+  americana:
+    'iZotope · FabFilter · If We Were Vampires — Jason Isbell and the 400 Unit · Wagon Wheel — Old Crow Medicine Show (Apple previews)',
+  bluegrass:
+    'iZotope · FabFilter · Foggy Mountain Breakdown — Flatt & Scruggs · Blue Moon of Kentucky — Bill Monroe (Apple previews)',
+  folk: 'iZotope · FabFilter · The Times They Are a-Changin’ — Bob Dylan · Both Sides Now — Joni Mitchell (Apple previews)',
+  acoustic:
+    'iZotope · FabFilter · Blackbird — The Beatles · Dust in the Wind — Kansas (Apple previews)',
+  singerSongwriter:
+    'iZotope · FabFilter · Fast Car — Tracy Chapman · Hallelujah — Jeff Buckley (Apple previews)',
+  rock: 'iZotope · FabFilter · Everlong — Foo Fighters · Seven Nation Army — The White Stripes (Apple previews)',
+  popRock:
+    'iZotope · FabFilter · Mr. Brightside — The Killers · Clocks — Coldplay (Apple previews)',
+  classicRock:
+    'iZotope · FabFilter · Hotel California — Eagles · Stairway to Heaven — Led Zeppelin (Apple previews)',
+  alternativeRock:
+    'iZotope · FabFilter · Creep — Radiohead · Bullet with Butterfly Wings — The Smashing Pumpkins (Apple previews)',
+  indieRock:
+    'iZotope · FabFilter · Last Nite — The Strokes · Do I Wanna Know? — Arctic Monkeys (Apple previews)',
+  progressiveRock:
+    'iZotope · FabFilter · Roundabout — Yes · Time — Pink Floyd (Apple previews)',
+  hardRock:
+    'iZotope · FabFilter · Back in Black — AC/DC · Sweet Child o’ Mine — Guns N’ Roses (Apple previews)',
+  metal:
+    'iZotope · FabFilter · Master of Puppets — Metallica · Chop Suey! — System of a Down (Apple previews)',
+  punk: 'iZotope · FabFilter · Blitzkrieg Bop — Ramones · London Calling — The Clash (Apple previews)',
+  popPunk:
+    'iZotope · FabFilter · All the Small Things — blink-182 · Basket Case — Green Day (Apple previews)',
+  grunge:
+    'iZotope · FabFilter · Smells Like Teen Spirit — Nirvana · Black Hole Sun — Soundgarden (Apple previews)',
+  indiePop:
+    'iZotope · FabFilter · Young Folks — Peter Bjorn and John · Electric Feel — MGMT (Apple previews)',
+  synthPop:
+    'iZotope · FabFilter · Don’t You Want Me — The Human League · Enjoy the Silence — Depeche Mode (Apple previews)',
+  newWave:
+    'iZotope · FabFilter · Once in a Lifetime — Talking Heads · Just What I Needed — The Cars (Apple previews)',
+  jPop: 'iZotope · FabFilter · Idol — YOASOBI · Lemon — Kenshi Yonezu (Apple previews)',
+  cPop: 'iZotope · FabFilter · Tian Mi Mi — Teresa Teng · Qing Tian — Jay Chou (Apple previews)',
+  pop: 'iZotope · FabFilter · The Weeknd — Blinding Lights · Dua Lipa — Levitating (Apple preview)',
+  dancePop:
+    'Recording Academy · iZotope · Sage Audio · Neon Lights — Demi Lovato · Padam Padam — Kylie Minogue (Apple previews)',
+  kPop: 'BIGHIT MUSIC · YG Entertainment · iZotope · FabFilter · BTS — Dynamite · BLACKPINK — How You Like That (Apple previews)',
   ballad:
     'Sound On Sound · Mix · Waves · Elowsson & Friberg (KTH) · DR Database',
 };
@@ -81,106 +230,193 @@ export const genreSources = (id: string): string | undefined =>
   FAMILY_SOURCES.find(([racks]) => racks.some((rack) => rack.id === id))?.[1];
 
 /**
- * What each genre's chain measured, as [loudness against DSP Off in LU,
- * highest true peak after its curve in dBTP].
- *
- * Measured 2026-09-25 by rendering every chain, its curve after its rack as
- * the app sends them, over a 25-song corpus through the engine's own chain:
- * the mean K-weighted loudness change against the song untouched, both
- * through the engine's Auto normalize as they are heard with it on, and the
- * highest true peak of any song after the curve. A number on a screen about
- * a preset is a claim, so it is the preset's own, not the genre's: retune a
- * rack, a curve or the Maximizer and measure again — with Auto normalize
- * after both, or every figure comes out about 1.2 LU lower than the ones
- * beside it.
+ * Current factory-only reference measurements: mean loudness change against
+ * untouched source in LU, and highest final true peak in dBTP. Two named
+ * recordings per genre, measured 2026-11-27 without headset/user correction,
+ * live settings, system Auto normalize or an output device. Full settings,
+ * raw source/output levels and fixed-gain comparisons are
+ * recorded in docs/dsp/music-reference-audit.json. These are playback
+ * measurements, not official genre mastering standards.
  */
 export const GENRE_MEASURED: Readonly<
   Record<string, readonly [number, number]>
 > = {
-  pop: [0.41, -0.88],
-  indiePop: [0.69, -0.86],
-  synthPop: [0.28, -0.88],
-  newWave: [0.35, -0.86],
-  kPop: [0.39, -0.86],
-  jPop: [0.63, -0.86],
-  cPop: [0.24, -0.86],
-  ballad: [0.06, -0.86],
-  rock: [0.6, -0.86],
-  popRock: [0.51, -0.87],
-  classicRock: [0.28, -0.86],
-  alternativeRock: [0.41, -0.89],
-  indieRock: [0.59, -0.89],
-  progressiveRock: [0.16, -0.86],
-  hardRock: [0.61, -0.87],
-  metal: [0.14, -0.88],
-  punk: [0.41, -0.86],
-  popPunk: [0.42, -0.86],
-  grunge: [0.38, -0.87],
-  country: [0.59, -0.88],
-  modernCountry: [0.36, -0.87],
-  americana: [0.23, -0.87],
-  bluegrass: [0.21, -0.88],
-  folk: [0.35, -0.87],
-  acoustic: [0.34, -0.86],
-  singerSongwriter: [0.25, -0.88],
-  hiphop: [0.28, -0.89],
-  rap: [0.55, -0.87],
-  trap: [-0.08, -0.87],
-  rnb: [0.54, -0.87],
-  soul: [0.39, -0.88],
-  neoSoul: [0.27, -0.89],
-  funk: [0.53, -0.86],
-  disco: [0.43, -0.86],
-  jazz: [-0.07, -0.88],
-  smoothJazz: [0.3, -0.86],
-  fusion: [0.33, -0.86],
-  blues: [0.06, -0.91],
-  classical: [0.09, -0.88],
-  orchestra: [-0.02, -0.9],
-  opera: [0.1, -0.88],
-  piano: [0.01, -0.87],
-  strings: [-0.43, -0.86],
-  electronic: [0.37, -0.86],
-  edm: [0.06, -0.86],
-  house: [0.47, -0.87],
-  techno: [0.32, -0.86],
-  trance: [0.42, -0.86],
-  drumBass: [0.06, -0.88],
-  dubstep: [0.29, -0.9],
-  downtempo: [0.26, -0.89],
-  chillout: [0.14, -0.86],
-  lofi: [0.15, -0.87],
-  ambient: [-0.19, -0.87],
-  newAge: [-0.01, -0.87],
-  reggae: [0.19, -0.88],
-  dub: [0.03, -0.86],
-  dancehall: [0.54, -0.86],
-  ska: [0.64, -0.87],
-  latin: [0.55, -0.87],
-  latinPop: [0.29, -0.88],
-  reggaeton: [0.31, -0.86],
-  salsa: [0.44, -0.87],
-  bachata: [0.69, -0.88],
-  merengue: [0.62, -0.88],
-  cumbia: [0.3, -0.88],
-  bossaNova: [0, -0.86],
-  samba: [0.58, -0.88],
-  flamenco: [0.2, -0.88],
-  regionalMexican: [0.54, -0.87],
-  corridos: [0.51, -0.87],
-  afrobeat: [0.15, -0.86],
-  afrobeats: [0.46, -0.86],
-  amapiano: [0.41, -0.87],
-  highlife: [0.27, -0.87],
-  world: [0.2, -0.86],
-  bollywood: [0.34, -0.87],
-  bhangra: [0.28, -0.89],
-  indianClassical: [0.04, -0.88],
-  arabicPop: [0.43, -0.89],
-  turkishPop: [0.37, -0.87],
-  gospel: [0.26, -0.88],
-  christian: [0.31, -0.88],
+  pop: [-2.94, -1],
+  dancePop: [-2.64, -1],
+  indiePop: [-2.14, -1],
+  synthPop: [-0.98, -1],
+  newWave: [-1.63, -1],
+  kPop: [-2.84, -1],
+  jPop: [-2.87, -1],
+  cPop: [-1.95, -1],
+  ballad: [0.19, -1.01],
+  rock: [-3.03, -1],
+  popRock: [-1.77, -1],
+  classicRock: [-1.29, -1],
+  alternativeRock: [0.02, -1],
+  indieRock: [-1.75, -1],
+  progressiveRock: [0.04, -1],
+  hardRock: [-1.95, -1],
+  metal: [-2.34, -1],
+  punk: [-1.89, -1],
+  popPunk: [-2.08, -1],
+  grunge: [-2.15, -1],
+  country: [-0.23, -1.08],
+  modernCountry: [-3.49, -1],
+  americana: [-0.14, -1],
+  bluegrass: [-1.31, -1],
+  folk: [-0.3, -1],
+  acoustic: [-0.49, -1],
+  singerSongwriter: [-0.01, -1.24],
+  hiphop: [-2.65, -1],
+  rap: [-2.78, -1],
+  trap: [-3.98, -1],
+  rnb: [-3.64, -1],
+  soul: [0.01, -1],
+  neoSoul: [-0.56, -1],
+  funk: [-0.79, -1],
+  disco: [-3.27, -1],
+  jazz: [-0.07, -2.46],
+  smoothJazz: [-0.49, -1],
+  fusion: [-0.04, -1.03],
+  blues: [-0.2, -1],
+  classical: [-0.13, -1.81],
+  orchestra: [-0.25, -6.96],
+  opera: [-0.08, -1.38],
+  piano: [-0.07, -5.19],
+  strings: [-0.12, -6.01],
+  electronic: [-3.86, -1],
+  edm: [-1.55, -1],
+  house: [-2.41, -1],
+  techno: [0.19, -1.13],
+  trance: [-0.02, -1],
+  drumBass: [-2.08, -1],
+  dubstep: [-3.35, -1],
+  downtempo: [-1.25, -1],
+  chillout: [-2.57, -1],
+  lofi: [-3.79, -1],
+  ambient: [-1.52, -1],
+  newAge: [0.28, -1],
+  reggae: [-1.7, -1],
+  dub: [-1.62, -1],
+  dancehall: [-1.35, -1],
+  ska: [-0.46, -1],
+  latin: [-1.88, -1],
+  latinPop: [-2.98, -1],
+  reggaeton: [-4.28, -1],
+  salsa: [-1.6, -1],
+  bachata: [-1.05, -1],
+  merengue: [-2.8, -1],
+  cumbia: [-1.71, -1],
+  bossaNova: [-0.22, -4.19],
+  samba: [-0.24, -1],
+  flamenco: [-2.68, -1],
+  regionalMexican: [-3.57, -1],
+  corridos: [-2.52, -1],
+  afrobeat: [-1.38, -1],
+  afrobeats: [-2.84, -1],
+  amapiano: [-4.3, -1],
+  highlife: [-1.91, -1],
+  world: [-0.15, -6.48],
+  bollywood: [-2.68, -1.19],
+  bhangra: [-1.16, -1],
+  indianClassical: [-0.09, -1.2],
+  arabicPop: [-1.46, -1],
+  turkishPop: [-0.01, -1],
+  gospel: [-0.61, -1],
+  christian: [-3.16, -1],
 };
 
 /** How many songs `GENRE_MEASURED` was measured on. */
-export const GENRE_MEASURED_SONGS = 25;
+export const GENRE_MEASURED_SONGS = 2;
+
+/** A retuned genre states the size of its own measurement, not the old corpus. */
+const UPDATED_MEASURED_SONGS: Readonly<Record<string, number>> = {
+  reggae: 2,
+  dub: 2,
+  dancehall: 2,
+  ska: 2,
+  afrobeat: 2,
+  afrobeats: 2,
+  amapiano: 2,
+  highlife: 2,
+  world: 2,
+  bollywood: 2,
+  bhangra: 2,
+  indianClassical: 2,
+  arabicPop: 2,
+  turkishPop: 2,
+  gospel: 2,
+  christian: 2,
+  latin: 2,
+  latinPop: 2,
+  reggaeton: 2,
+  salsa: 2,
+  bachata: 2,
+  merengue: 2,
+  cumbia: 2,
+  bossaNova: 2,
+  samba: 2,
+  flamenco: 2,
+  regionalMexican: 2,
+  corridos: 2,
+  electronic: 2,
+  edm: 2,
+  house: 2,
+  techno: 2,
+  trance: 2,
+  drumBass: 2,
+  dubstep: 2,
+  downtempo: 2,
+  chillout: 2,
+  lofi: 2,
+  ambient: 2,
+  newAge: 2,
+  jazz: 2,
+  smoothJazz: 2,
+  fusion: 2,
+  blues: 2,
+  classical: 2,
+  orchestra: 2,
+  opera: 2,
+  piano: 2,
+  strings: 2,
+  hiphop: 2,
+  rap: 2,
+  trap: 2,
+  rnb: 2,
+  soul: 2,
+  neoSoul: 2,
+  funk: 2,
+  disco: 2,
+  country: 2,
+  modernCountry: 2,
+  americana: 2,
+  bluegrass: 2,
+  folk: 2,
+  acoustic: 2,
+  singerSongwriter: 2,
+  rock: 2,
+  popRock: 2,
+  classicRock: 2,
+  alternativeRock: 2,
+  indieRock: 2,
+  progressiveRock: 2,
+  hardRock: 2,
+  metal: 2,
+  punk: 2,
+  popPunk: 2,
+  grunge: 2,
+  indiePop: 2,
+  synthPop: 2,
+  newWave: 2,
+  jPop: 2,
+  cPop: 2,
+  ballad: 2,
+  pop: 2,
+  dancePop: 2,
+  kPop: 2,
+};
+
+export const genreMeasuredSongs = (id: string): number =>
+  UPDATED_MEASURED_SONGS[id] ?? GENRE_MEASURED_SONGS;

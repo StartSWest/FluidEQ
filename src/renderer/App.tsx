@@ -17,15 +17,8 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-} from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { ErrorCode, ErrorDescription } from 'common/errors';
-import { isAccountConfigured } from 'common/accountConfig';
 import { useKaraokeBackgroundChoice } from './karaoke/karaokeWorkspacePrefs';
 import usePerformanceContext from './utils/performanceContext';
 import KaraokeSceneAppearanceControls from './karaoke/KaraokeSceneAppearanceControls';
@@ -36,9 +29,13 @@ import {
   useSoundPaneFolded,
   useSoundPaneSlide,
 } from './utils/soundPane';
-import CoreCopies from './CoreCopies';
+import GameSound from './games/GameSound';
+import EngineKeySwitch from './components/EngineKeySwitch';
+import SceneDownloadsPausedNotice from './plus/SceneDownloadsPausedNotice';
+import RackFollowsEngine from './dsp/RackFollowsEngine';
 import useMainEditorWhile from './utils/useMainEditorWhile';
 import PresetToneFeed from './dsp/PresetToneFeed';
+import PresetEditLive from './eq/ownPresets/PresetEditLive';
 import './styles/App.scss';
 // After App.scss: these are the accents in their rainbow form, and they have to
 // win against the cyan ones they replace without reaching for `!important`.
@@ -48,14 +45,16 @@ import showGalleryGraph from './plus/showGalleryGraph';
 import { subscribeGraphShowRequests } from './plus/graphShowRequest';
 import usePlusTabOpensApp from './player/usePlusTabOpensApp';
 import useStudioAgent from './studio/useStudioAgent';
+import { watchStudioChat } from './studio/chat/studioChatStore';
+import { watchStudioMakers } from './studio/chat/studioMakersStore';
 import DynamicLightingLoop from './lighting/DynamicLightingLoop';
 import HeardSongNames from './graph/HeardSongNames';
-import WindowHolds from './shell/WindowHolds';
 import WallpaperAudio from './wallpaper/WallpaperAudio';
 import WallpaperGraphLook from './wallpaper/WallpaperGraphLook';
 import WallpaperTuning from './wallpaper/WallpaperTuning';
 import { WallpaperDialogHost } from './wallpaper/WallpaperControls';
 import { GenreNotesHost } from './dsp/GenreNotesDialog';
+import CoinCelebration from './plus/CoinCelebration';
 import { FluidEqProvider, useFluidEqShell } from './utils/FluidEqContext';
 import SideBar from './SideBar';
 import {
@@ -63,27 +62,30 @@ import {
   useGraphFullScreen,
   useGraphView,
 } from './utils/graphStyle';
-import { reportError } from './utils/logger';
 import { useSystemMediaSource } from './audio/useSystemMediaSource';
+import SongEqSessionHost from './audio/SongEqSessionHost';
+import WindowHolds from './shell/WindowHolds';
 import useCaptureBridge from './audio/useCaptureBridge';
 import usePageMark from './utils/usePageMark';
 import { useNoticeClaim } from './utils/noticeTurn';
 import { shortWindowPaneKey, belowGraphPaneKey } from './utils/paneSizes';
-import { EqTitleSlotContext } from './utils/eqTitleSlot';
+import { EqGraphAboveContext } from './utils/eqGraphAbove';
 import useWorkspaceAxis from './utils/workspaceAxis';
 import FrequencyResponseChart from './graph/FrequencyResponseChart';
 import eqReachesSound from './utils/eqReachesSound';
 import useWindowFloor from './utils/windowFloor';
-import Chevron from './icons/Chevron';
 import { type TEngineState } from './components/ActionsMenu';
 import type { IHelpHandlers } from './help/helpMenuActions';
 import MiniPlayer from './player/MiniPlayer';
-import type { TPlayerPage } from './player/PlayerTitleStrip';
-import { usePlayerVisFull } from './player/playerLayout';
-import { setWindowMode, useWindowMode } from './player/windowModeStore';
+import { useWindowMode } from './player/windowModeStore';
+import PresetLinkReceiver from './eq/ownPresets/share/PresetLinkReceiver';
 import { applyThemeScope } from './utils/theme';
-import { applyBackdropVeilScope } from './utils/backdropVeil';
+import {
+  applyBackdropVeilScope,
+  useBackdropVeilOnRoot,
+} from './utils/backdropVeil';
 import { applySceneDaylightScope } from './utils/sceneDaylightSetting';
+import { useScenePanelsOnRoot } from './utils/scenePanels';
 import { applySliderHandleScope } from './utils/sliderHandle';
 import { I18nProvider, useTranslation } from './utils/I18nContext';
 import {
@@ -92,9 +94,7 @@ import {
 } from './audio/LiveAudioContext';
 import RemoteAudioProvider from './remoteAudio/RemoteAudioContext';
 import EuphoriaGlow from './components/EuphoriaGlow';
-import ScenePulse from './components/ScenePulse';
 import SceneAmbient from './ambient/SceneAmbient';
-import SceneCover from './graph/SceneCover';
 import SceneColumnLayer from './graph/SceneColumnLayer';
 import GraphScene from './graph/GraphScene';
 import SceneTint from './components/SceneTint';
@@ -104,14 +104,13 @@ import { importConvolutionFile, importEqFile } from './utils/equalizerApi';
 import { AudioEngineContext } from './utils/audioEngineContext';
 import { startScenePrebuild } from './graph/scenePrebuild';
 import { engineDisplayName } from './utils/audioEngineApi';
-import { preloadTab } from './workspacePages';
-import type { TWorkspaceTab } from './workspaceTabs';
 import {
   SHORT_WINDOW_QUERY,
   SOUND_PANE_DRAWER_QUERY,
 } from './shell/workspaceGroups';
 import {
   GraphPaneResizer,
+  GraphPaneSplitter,
   MiddleContent,
   useGraphPaneResize,
 } from './shell/ShellPanes';
@@ -120,12 +119,15 @@ import useShellEngine from './shell/useShellEngine';
 import useShellFullScreen from './shell/useShellFullScreen';
 import usePlayerMounts from './shell/usePlayerMounts';
 import useTabGraph from './shell/useTabGraph';
+import useSectionRuleFade from './shell/useSectionRuleFade';
 import useShellDialogs from './shell/useShellDialogs';
+import useShellPageRequests from './shell/useShellPageRequests';
 import AppTitlebar from './shell/AppTitlebar';
 import SoundPanel from './shell/SoundPanel';
 import WorkspacePages, { EqGroupPills } from './shell/WorkspacePages';
 import WorkspacePlayers from './shell/WorkspacePlayers';
 import ShellDialogs from './shell/ShellDialogs';
+import { NoticeDock, NoticeDockProvider } from './components/NoticeDock';
 import {
   CaptureFailedNotice,
   RestartRecommendedNotice,
@@ -165,11 +167,18 @@ const AppContent = () => {
   // the tab press appear to do nothing.
   const isGraphFullScreen = useGraphFullScreen();
   const graphView = useGraphView();
-
   // The window as the compact player (`MiniPlayer`), and the way back from
   // it onto one of the pages: the page is chosen while the app is still put
   // away, so it comes back already showing it.
   const { mode: windowMode } = useWindowMode();
+
+  // Every page the rest of the window asks for, and the amp's way back onto
+  // one: from the amp, the page loaded, chosen, and the app back on it.
+  const openPageFromPlayer = useShellPageRequests({
+    windowMode,
+    selectTopWorkspaceTab,
+    lastEqTab,
+  });
   usePerformanceContext(activeWorkspaceTab, windowMode);
   /**
    * THE AMP'S QUEUE DECK NEEDS THE LIBRARY'S PLAYER, whether or not anything
@@ -205,26 +214,10 @@ const AppContent = () => {
     applySliderHandleScope(scope);
     applySceneDaylightScope(scope);
   }, [windowMode]);
-  const openPageFromPlayer = useCallback(
-    (page: TPlayerPage) => {
-      let tab: TWorkspaceTab = page === 'plus' ? 'community' : lastEqTab;
-      if (page !== 'eq' && page !== 'plus') {
-        tab = page;
-      }
-      // The amp stays until the page it opens onto has arrived, so the app
-      // comes back already showing that page rather than the one it was left
-      // on and then changing.
-      preloadTab(tab)
-        .catch((error: unknown) => {
-          reportError(`Loading the ${tab} page`, error);
-        })
-        .finally(() => {
-          selectTopWorkspaceTab(tab);
-          setWindowMode('app').catch(() => undefined);
-        });
-    },
-    [lastEqTab, selectTopWorkspaceTab],
-  );
+  // The amp's Transparency on the root, for its glass (`_miniPlayerShell`).
+  useBackdropVeilOnRoot();
+  // How much of a Plus scene comes through the EQ page's panels.
+  useScenePanelsOnRoot();
   /**
    * What is taken down while the window is the amp.
    *
@@ -285,10 +278,10 @@ const AppContent = () => {
   /**
    * The EQ page puts its graph ABOVE the page (layout A, the open floor,
    * Ivan 2026-09-25): the section pills and the Bands title row on top, the
-   * graph under them, then the bands — each standing under the point on the
-   * graph it moves (`MainContent`, `plotGeometry`). Only while there is a
-   * graph beside the page to put there; off, or filling the column, the page
-   * keeps its pills and its title as it always has.
+   * graph under them, then the bands across the page (`bandPlacement.ts`).
+   * Only while there is a graph beside the page to put there; off, or
+   * filling the column, the page keeps its pills and its title as it always
+   * has.
    *
    * Every other page keeps its graph underneath, the EQ group's other pills
    * included (Ivan, 2026-09-29: "only the one on the EQ page goes on top, the
@@ -306,16 +299,13 @@ const AppContent = () => {
    * — Media, Library, Karaoke — where the graph is drawn over the video, the
    * record or the lyrics, and seeing them through it is the point.
    */
-  const isGraphGrown =
-    graphView === 'expanded' &&
-    showsGraph &&
-    activeWorkspaceTab !== 'video' &&
-    activeWorkspaceTab !== 'library' &&
-    activeWorkspaceTab !== 'karaoke';
-  const isGraphOverlay = isGraphFullScreen && !isGraphGrown;
+  const isGraphOverlay = isGraphFullScreen;
   const isGraphFirst =
     activeWorkspaceTab === 'eq' && showsGraph && !isGraphOverlay;
-  const [eqTitleSlot, setEqTitleSlot] = useState<HTMLElement | null>(null);
+  const { isRuleLeaving, isRuleArriving } = useSectionRuleFade(
+    activeWorkspaceTab,
+    isGraphFirst,
+  );
   const eqGroupPills = (
     <EqGroupPills
       activeTab={activeWorkspaceTab}
@@ -360,8 +350,13 @@ const AppContent = () => {
 
   const dialogs = useShellDialogs(selectTopWorkspaceTab);
   // The member's own AI asking to see the scene it is writing: answered for
-  // the life of the window, since bringing the Studio up is one of the answers.
+  // the life of the window, whatever page is showing.
   useStudioAgent();
+  // Every scene's chat heard from the start too: a reply ending, a card
+  // waiting or an artwork to pack on a scene the member has not opened yet.
+  useEffect(watchStudioChat, []);
+  // And Higgsfield as each chat's turn reports it, so Accounts is never behind.
+  useEffect(watchStudioMakers, []);
   useEffect(() => {
     // A scene has to be compiled on the machine that plays it, so it is
     // compiled the moment it arrives rather than the first time somebody
@@ -378,19 +373,18 @@ const AppContent = () => {
   // What Help's entries open: its own menu's, and the actions menu's while
   // the titlebar has no room for Help's button.
   const helpHandlers: IHelpHandlers = {
-    onTour: () => dialogs.setShowFeatureTour(true),
+    onTour: () => dialogs.openFeatureTour('sound'),
+    onReleaseNotes: () => dialogs.setWhatsNewScope('all'),
     onTroubleshoot: () => dialogs.setShowTroubleshooter(true),
     onReport: () => dialogs.setShowBugReport(true),
     onForum: () => selectTopWorkspaceTab('forum'),
     onAbout: () => dialogs.setShowAbout(true),
   };
 
-  const isPlayerVisFull = usePlayerVisFull();
   const fullScreen = useShellFullScreen({
     activeWorkspaceTab,
     showsGraph,
     graphView,
-    isPlayerVisFull,
     setActiveTabGraphVisibility,
   });
   const {
@@ -422,6 +416,23 @@ const AppContent = () => {
   const isSoundPaneOverPage =
     isSoundPaneDrawer || isGraphAppFullScreen || isMediaFullScreen;
   const isSoundDrawerOpen = isSoundPaneOverPage && rightPaneOpen;
+  // NO SIDE PANELS OVER A FULL-SCREEN PICTURE (Ivan, 2026-11-16: "remove
+  // the side panels coming out in full screen"): only the header, from the
+  // top edge, and the transport, from the bottom (`idleChrome`). Whatever was
+  // open as a drawer is put away on the way in and on the way out, or it came
+  // back as the narrow layout's drawer with its backdrop over the page.
+  const isAnyFullScreen = isGraphAppFullScreen || isMediaFullScreen;
+  const [wasAnyFullScreen, setWasAnyFullScreen] = useState(isAnyFullScreen);
+  if (wasAnyFullScreen !== isAnyFullScreen) {
+    setWasAnyFullScreen(isAnyFullScreen);
+    setTopPaneOpen(false);
+    setRightPaneOpen(false);
+  } else if (isAnyFullScreen && (topPaneOpen || rightPaneOpen)) {
+    // Nor opened while there, by a key on a hidden opener or a panel left
+    // open from before this rule.
+    setTopPaneOpen(false);
+    setRightPaneOpen(false);
+  }
   const isSoundPaneShown = isSoundPaneOverPage
     ? rightPaneOpen
     : !isSoundPaneFolded;
@@ -440,7 +451,11 @@ const AppContent = () => {
   // start of a fold, and until an unfold's slide has finished — the panel
   // covers the difference either way.
   const soundPanelRef = useRef<HTMLDivElement>(null);
-  const isSoundPaneSliding = useSoundPaneSlide(soundPanelRef, isSoundPaneShown);
+  const isSoundPaneSliding = useSoundPaneSlide(
+    soundPanelRef,
+    isSoundPaneShown,
+    isSoundPaneOverPage,
+  );
   const isSoundColumnNarrow =
     isSoundPaneFolded || (isSoundPaneSliding && !isSoundPaneOverPage);
   // Which split the divider moves: the tab's own; on a short window and a
@@ -566,9 +581,6 @@ const AppContent = () => {
           onImportImpulse: () => runImport(importConvolutionFile),
           onProcesses: () => dialogs.setShowProcessesDialog(true),
           onSupport: () => dialogs.setShowSupportDialog(true),
-          onAccount: isAccountConfigured()
-            ? () => dialogs.setAccountDialogPage('home')
-            : undefined,
         }}
         help={helpHandlers}
         isForumOpen={activeWorkspaceTab === 'forum'}
@@ -618,9 +630,18 @@ const AppContent = () => {
           title={t('app.soundPanel')}
           onClick={() => setTopPaneOpen((open) => !open)}
         >
-          {/* Which way the panel goes, not what is in it: the tab is a
-              handle, and the chevron turns over with the panel. */}
-          <Chevron className="drawer-tab__chevron" />
+          {/* The sound panel's own drawing turned round (`SoundPanel`):
+              one control on either side, its arrow turning with the panel. */}
+          <svg
+            className="drawer-tab__glyph"
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <rect x="2" y="2.5" width="12" height="11" rx="1.6" />
+            <path d="M6 2.5v11" />
+            <path className="drawer-tab__arrow" d="M8.6 6.2 10.4 8l-1.8 1.8" />
+          </svg>
         </button>
         <SideBar
           showGraphToggle
@@ -637,7 +658,7 @@ const AppContent = () => {
             isGraphOverlay && showsGraph && !isMediaFullScreen
               ? ' is-graph-full'
               : ''
-          }${isGraphGrown && !isMediaFullScreen ? ' is-graph-grown' : ''}${
+          }${
             resize.isResizingPanes ? ' is-resizing' : ''
           }${isGraphFirst ? ' is-graph-first' : ''}`}
           onDoubleClickCapture={(event) => {
@@ -664,8 +685,8 @@ const AppContent = () => {
           }}
         >
           {/* The EQ page's head, above its graph (`isGraphFirst`): the
-              section pills, and a slot the Bands page's title row is
-              portalled into. First in the column's DOM as well as on screen,
+              section pills; the page's own tools are in its tab row under
+              the graph (`EqLayerTabs`). First in the column's DOM as well as on screen,
               so the keyboard reaches it before the page. The graph and the
               page are put in order by the stylesheet rather than by moving
               them here — reordering the page's element moves every panel kept
@@ -680,15 +701,12 @@ const AppContent = () => {
             <div
               className={`center-head center-head--${activeWorkspaceTab}${
                 !isEqReachingSound ? ' is-engine-disabled' : ''
-              }`}
+              }${isRuleLeaving ? ' is-rule-leaving' : ''}`}
             >
               {eqGroupPills}
-              <div className="center-head__title" ref={setEqTitleSlot} />
             </div>
           )}
-          <EqTitleSlotContext.Provider
-            value={isGraphFirst ? eqTitleSlot : null}
-          >
+          <EqGraphAboveContext.Provider value={isGraphFirst}>
             <MiddleContent
               paneKey={paneKey}
               isSized={showsGraph && !isGraphFullScreen}
@@ -700,6 +718,7 @@ const AppContent = () => {
                 isBehindAmp={isAmp}
                 isEqReachingSound={isEqReachingSound}
                 isGraphFirst={isGraphFirst}
+                isRuleArriving={isRuleArriving}
                 eqGroupPills={eqGroupPills}
                 onEqPillApproach={preloadEqPillOnApproach}
                 onOpenEngineDialog={engine.handleOpenEngineDialog}
@@ -720,7 +739,6 @@ const AppContent = () => {
                 isKaraokeSurfaceFullScreen={isKaraokeSurfaceFullScreen}
                 isKaraokeGraphFullScreen={isKaraokeGraphFullScreen}
                 onGoToTab={selectTopWorkspaceTab}
-                setActiveTabGraphVisibility={setActiveTabGraphVisibility}
               />
               {/* Outside the tab switch for the same class of reason, and more
                 strictly: this one renders nothing at all. It hosts both Smart
@@ -729,18 +747,28 @@ const AppContent = () => {
                 tab. Mounted once and never unmounted, a continuous measurement
                 keeps its evidence for as long as the window is open. */}
               <SmartEqEngine />
-              {/* (Auto normalize on Equalizer APO measured here too, and a
-                game's sound switched here; the app's core hears and decides
-                both now, `core/headroom` and `main/gameSound.ts`.) The game
-                profiles, the saved chains and the window's colours, handed
-                to the core, which keeps a copy to act on without this
-                window. */}
-              <CoreCopies />
-              {/* A preset's curve, told to the rack's Maximizer from wherever
-                the curve changes: a preset, its chip, the EQ mode menu. */}
+              {/* (Auto normalize on Equalizer APO measured here too; the app's
+                core hears and decides it now, `core/headroom`.) And the next,
+                for the same reason spelled out again because it is the one
+                that surprises: a game profile switches the sound
+                while FluidEQ is BEHIND the game. On the Games page it would
+                only ever work with the page open, which is the one moment
+                nobody is playing. */}
+              <GameSound />
+              {/* A preset's rack across an engine switch, which is made in a
+                dialog over whichever page is open. */}
+              <RackFollowsEngine />
+              {/* And its curve, told to the rack's Maximizer from wherever the
+                curve changes: a preset, its chip, the EQ mode menu. */}
               <PresetToneFeed />
+              {/* A preset of the listener's own being edited, heard as it
+                  is shaped, whichever page it is shaped on. */}
+              <PresetEditLive />
+              {/* A shared preset opened from fluideq.com, asked about over
+                  whichever page is open. */}
+              <PresetLinkReceiver />
             </MiddleContent>
-          </EqTitleSlotContext.Provider>
+          </EqGraphAboveContext.Provider>
           {/* One divider, both tabs, always in the same place: the seam between
               whatever is above and the graph. In full screen there is nothing
               above the graph, so there is nothing to divide. */}
@@ -749,7 +777,16 @@ const AppContent = () => {
               capture are known to stop and start cleanly. */}
           {!isAmp && (
             <>
-              {showsGraph && !isGraphFullScreen && (
+              {showsGraph && !isGraphFullScreen && isGraphFirst && (
+                <GraphPaneSplitter
+                  paneKey={paneKey}
+                  ariaLabel={t('graph.resize')}
+                  onStart={resize.handleGraphResizeStart}
+                  onDrag={resize.handleGraphResizeDrag}
+                  onEnd={resize.handleGraphResizeEnd}
+                />
+              )}
+              {showsGraph && !isGraphFullScreen && !isGraphFirst && (
                 <GraphPaneResizer
                   paneKey={paneKey}
                   ariaLabel={t('graph.resize')}
@@ -761,9 +798,13 @@ const AppContent = () => {
               {showsGraph && (
                 <FrequencyResponseChart
                   isVisible
-                  hasLayersInHead={isGraphFirst && activeWorkspaceTab === 'eq'}
-                  isGrown={isGraphGrown}
-                  hasPlaybackBackdrop={mounts.showsKaraokeGraphBackdrop}
+                  // The Library's picture as well as the Karaoke's: both stay under
+                  // a scene, so both get the see-through and blur controls.
+                  hasPlaybackBackdrop={
+                    mounts.showsKaraokeGraphBackdrop ||
+                    mounts.showsLibraryGraphBackdrop
+                  }
+                  isAppFullScreen={isAnyFullScreen}
                   backdropControls={
                     activeWorkspaceTab === 'karaoke' &&
                     karaokeBackground === 'graph' ? (
@@ -773,9 +814,9 @@ const AppContent = () => {
                 />
               )}
               {/* The graph's Plus visualizer, beside the graph and not in it:
-                on the plot, the EQ column or, on the EQ page, the Backdrop
-                (`GraphScene`). Renders only its canvas, wherever that is. */}
-              <GraphScene page={activeWorkspaceTab} />
+                  on the plot, the EQ column or the Backdrop behind every page
+                  (`GraphScene`). Renders only its canvas, wherever that is. */}
+              <GraphScene />
             </>
           )}
         </div>
@@ -783,7 +824,9 @@ const AppContent = () => {
             them stacked, each closing only its own, meant a press outside
             with both open closed whichever happened to be on top and left
             the other standing. */}
-        {(isSoundDrawerOpen || topPaneOpen) && (
+        {/* None over a full-screen picture (Ivan, 2026-11-16: "when the
+            side panes come out don't block the UI or put a dark shutter"). */}
+        {(isSoundDrawerOpen || topPaneOpen) && !isAnyFullScreen && (
           <button
             type="button"
             className="drawer-backdrop"
@@ -817,10 +860,28 @@ const AppContent = () => {
           isEngineUnchosen={isEngineUnchosen}
           selectTopWorkspaceTab={selectTopWorkspaceTab}
         />
+        {/* The on/off key: here, outside every page and the amp, because it
+            is pressed while FluidEQ is behind a game. Renders nothing. */}
+        <EngineKeySwitch />
+        {/* The server's daily download allowance, said in words wherever the
+            download was asked from (server 0117). Nothing until then. */}
+        <SceneDownloadsPausedNotice />
+        {/* The notices' stack, bottom right, standing on the sound panel's
+            foot while that is on screen so fluideq.com stays in view. */}
+        <NoticeDock />
         {/* Drawn at the foot of the document, over the app it puts away. */}
         {windowMode === 'player' && (
-          <MiniPlayer onOpenPage={openPageFromPlayer} />
+          <MiniPlayer
+            onOpenPage={openPageFromPlayer}
+            hasContributed={dialogs.hasContributed}
+          />
         )}
+        {/* The Smart EQ song-memory recorder, for the life of the window: a
+            recording must not end because somebody switched tabs. A
+            component, so that the Smart layer's steps redraw nothing else
+            (`SongEqSessionHost`); last, so its effects still run after every
+            other part of the window's, as they did as this root's own hook. */}
+        <SongEqSessionHost />
       </main>
     </AudioEngineContext.Provider>
   );
@@ -848,14 +909,8 @@ export default function App() {
             <RainbowSource />
             {/* The taskbar button in the window's colours. Renders nothing. */}
             <TaskbarIconSource />
-            {/* The back of the window, where that visualizer is drawn in the
-                Backdrop mode; an empty layer otherwise. */}
-            <SceneCover />
-            {/* The window beating with that visualizer, when its mode asks
-                for it; nothing in the page otherwise. */}
-            <ScenePulse />
             {/* That visualizer's own elements — birds, petals, stars — faintly
-                over the window in the same mode; nothing in the page otherwise. */}
+                over the window in Ambient; nothing in the page otherwise. */}
             <SceneAmbient />
             {/* Dynamic lighting's loop: renders nothing, and lights nothing
                 unless a Plus member switched it on. */}
@@ -874,16 +929,23 @@ export default function App() {
             {/* A genre's notes, for the same reason: two of the places that
                 open them are menus, which close when pressed. */}
             <GenreNotesHost />
+            {/* A pack's payment confirmed: its coins over whatever is on
+                screen, once, and gone. Renders nothing the rest of the time. */}
+            <CoinCelebration />
             {/* No router: the window has one page and moves between its
                 places with state (`activeWorkspaceTab`). A MemoryRouter with
                 a single route stood here, and its package shipped in the
                 window's script for it. */}
-            <AppContent />
-            {/* What only this page can do while it runs, told to main so a
+            {/* Every notice that arrives on its own is drawn in one stack,
+                whichever part of the window raises it (`NoticeDock`). */}
+            <NoticeDockProvider>
+              <AppContent />
+              {/* What only this page can do while it runs, told to main so a
                 window hidden in the tray is let go when it holds nothing
                 (`useWindowHold.ts`). Renders nothing; after everything else,
                 so its first word comes once the rest have registered. */}
-            <WindowHolds />
+              <WindowHolds />
+            </NoticeDockProvider>
           </RemoteAudioProvider>
         </LiveAudioProvider>
       </FluidEqProvider>

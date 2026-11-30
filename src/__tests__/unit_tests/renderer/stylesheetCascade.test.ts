@@ -46,10 +46,16 @@ describe('the stylesheet cascade', () => {
   });
 
   it('names every sheet the renderer imports', () => {
+    // Sheets kept beside the desktop background's page (`wallpaper/`, with
+    // its surface.css) are that document's own, never the window's: its
+    // view reset paints the shipped theme on `:root`, which in the window
+    // would stand over the theme's slider.
+    const pageOwn = join(RENDERER, 'wallpaper');
     const imported = new Set(
       sourceFiles(RENDERER)
         .filter((file) => file !== CASCADE)
-        .flatMap(importedSheets),
+        .flatMap(importedSheets)
+        .filter((sheet) => dirname(sheet) !== pageOwn),
     );
     // The scan finds what is certainly there, or "nothing missing" would
     // also be what a scan that found nothing reports.
@@ -69,10 +75,13 @@ describe('the stylesheet cascade', () => {
   it('keeps the order the rules were written against', () => {
     // Two written down in the sheets and App.tsx: the rainbow accents win
     // against the cyan ones by coming after them, not by `!important`; and
-    // the error screen, the last thing the window can show, comes last.
+    // the error screen, the last thing the window can show, comes last. The
+    // full-screen cover's sheet stands between the two: it answers App.scss
+    // and carries no accent of its own for the rainbow to beat.
     const at = (name: string) => cascade.indexOf(join(STYLES, name));
     expect(at('App.scss')).toBeGreaterThanOrEqual(0);
-    expect(at('Rainbow.scss')).toBe(at('App.scss') + 1);
+    expect(at('WindowRefit.scss')).toBe(at('App.scss') + 1);
+    expect(at('Rainbow.scss')).toBe(at('App.scss') + 2);
     expect(at('ErrorBoundary.scss')).toBe(cascade.length - 1);
   });
 });

@@ -2,9 +2,21 @@ const studio = {
   'studio.notes.failed':
     'プロジェクトの説明を保存できませんでした。もう一度お試しください。',
   'studio.stage.loading': 'シーンを読み込み中…',
+  'studio.stage.updating': '更新中…',
+  'studio.stage.demoSong': 'デモ曲に合わせて再生中',
+  'studio.stage.music': '音楽に合わせる',
+  'studio.stage.calm': '穏やか',
+  'studio.stage.toCalm':
+    '押すと「穏やか」になります。「穏やか」に設定したデスクトップ背景と同じ、音楽に反応しないゆっくりとした静かなアニメーションです。変わるのはこのステージだけです。',
+  'studio.stage.toMusic':
+    '押すと再び音楽に合わせて動きます。再生中の曲に、何も再生していないときはデモ曲に合わせます。',
   'studio.picture.download': '画像を保存',
   'studio.picture.downloaded': '画像を保存しました',
   'studio.picture.downloadFailed': '画像を保存できませんでした。',
+  'studio.picture.copy': '画像をコピー',
+  'studio.picture.copying': 'コピー中…',
+  'studio.picture.copied': 'コピーしました',
+  'studio.picture.copyFailed': 'コピーできませんでした',
   'studio.picture.separate': '個別の画像（{count}）',
   'studio.picture.separateHint':
     '1枚の画像を構成するパーツです。保存してもシーンは変更されません。',
@@ -47,6 +59,7 @@ const studio = {
   'studio.action.copyPrompt': 'AI プロンプトをコピー',
   'studio.action.showFolder': 'フォルダーを開く',
   'studio.action.addToLooks': 'マイ表示に追加',
+  'studio.action.playOnGraph': 'グラフで再生',
   'studio.action.export': 'エクスポート…',
   'studio.action.desktop': 'デスクトップに設定…',
   'studio.action.import': 'シーンファイルを開く…',
@@ -55,10 +68,37 @@ const studio = {
   'studio.project.label': 'プロジェクト',
   'studio.project.group': 'あなたのプロジェクト',
   'studio.project.groupOfficial': '中を見られる FluidEQ のシーン',
+  'studio.project.groupMember': '中を見られるメンバーのシーン',
+  'studio.project.groupPinned': 'ピン留め',
+  'studio.pin.add': '先頭にピン留め',
+  'studio.pin.remove': 'ピン留めを外す',
   'studio.project.inspect': 'FluidEQ のシーンの中を見る…',
   'studio.project.none': 'プロジェクトを選択',
   'studio.project.empty': 'まだプロジェクトがありません',
   'studio.project.add': 'フォルダーを開く…',
+  'studio.project.rescan': '新しいプロジェクトを探す',
+  'studio.project.rescanning': '新しいプロジェクトを探しています…',
+  'studio.project.rescanNone': '新しいプロジェクトはありません',
+  'studio.project.rescanOne': '新しいプロジェクトが 1 件見つかりました',
+  'studio.project.rescanMany': '見つかった新しいプロジェクト: {count} 件',
+  'studio.project.rescanHint':
+    'プロジェクト フォルダーから、まだこの一覧にないシーンを探します',
+  'studio.project.published': '公開中',
+  'studio.project.publishedHint':
+    'このバージョンは全員向けにギャラリーにあり、その後の変更はありません',
+  'studio.project.inReview': '審査中',
+  'studio.project.inReviewHint':
+    'このバージョンは審査待ちで、その後の変更はありません',
+  'studio.project.changed': '変更あり',
+  'studio.project.changedHint':
+    'ギャラリーのバージョンから変更があり、まだ公開されていません',
+  'studio.project.aiWorking': 'AI が作業中',
+  'studio.project.aiReplied': 'AI が返信しました',
+  'studio.project.aiWorkingElsewhere': '別のシーンで AI が作業中です',
+  'studio.project.aiRepliedElsewhere': '別のシーンの AI が返信しました',
+  'studio.project.aiWaiting': 'あなたの返答待ち',
+  'studio.project.aiWaitingElsewhere':
+    '別のシーンで AI があなたの許可を待っています',
   'studio.project.forget': '{name} を一覧から外す',
   'studio.project.new': '新しいプロジェクト…',
   'studio.project.forgetHint':
@@ -92,6 +132,44 @@ const studio = {
   'studio.new.failed':
     'そこにフォルダーを作れませんでした。「変更」で別の場所を選んでください。',
 
+  'studio.publish.videoUploading': 'プレビューをアップロード中…',
+  'studio.publish.videoChanged':
+    '録画後にシーンが変更されました。公開画面を開き、現在のバージョンを録画してください。',
+  'studio.publish.videoUploadFailed':
+    'プレビューを添付できませんでした。公開画面を開いて再試行してください。',
+  'studio.publish.videoTitle': '動画プレビュー',
+  'studio.publish.videoOnSend':
+    'シーンを送信するときに録画されます。デモ曲に合わせて動く 10 秒間を、上で選んだ時間帯で、音なしで撮ります。',
+  'studio.publish.videoStarting': '録画を始めています…',
+  'studio.publish.videoDone':
+    '録画しました。上の「プレビュー動画」タブで再生されます。',
+  'studio.publish.videoNotRecorded':
+    'プレビュー動画を録画できませんでした。もう一度送信すると、録画し直します。',
+  'studio.publish.videoStopped': '止めました。何も送信していません。',
+  'studio.publish.timeOfDayFor':
+    'カバーとプレビュー動画を撮る時間帯です。夜から真昼まで選べます。アプリ本体の時間帯の設定は変わりません。',
+  'studio.publish.askNote':
+    '新しい点についての一文がまだありません。AI に書かせますか？',
+  'studio.publish.askNoteFirst':
+    'このシーンにはまだ説明がありません。AI に書かせますか？',
+  'studio.publish.askNoteMine': '自分で書く',
+  'studio.publish.videoPreparing': 'シーンの録画を準備中…',
+  'studio.publish.videoRecording': 'プレビューを録画中 · {seconds} / 10 秒',
+  'studio.publish.videoPaused': '無音の間は一時停止 · {seconds} / 10 秒',
+  'studio.publish.videoWaitingView': 'プレビュー動画は通常表示で録画されます。',
+  'studio.publish.videoHeldView':
+    'この表示では一時停止 · {seconds} / 10 秒。通常表示で続きを録画します。',
+  'studio.publish.videoEncoding': '動画を仕上げています…',
+  'studio.publish.videoChecking': '動画の再生を確認中…',
+  'studio.publish.videoCancel': '録画をキャンセル',
+  'studio.publish.clipLocked':
+    'このクリップを公開しています。公開に失敗したら、録画し直せます。',
+  'studio.publish.videoPlay': 'シーンのプレビューを再生',
+  'studio.publish.viewChoice': 'フレームに表示する内容',
+  'studio.publish.viewLive': 'ライブのシーン',
+  'studio.publish.viewRecorded': 'プレビュー動画',
+  'studio.publish.videoWatermark': 'FluidEQ · プレビュー',
+
   'studio.publish.title': '{name} を公開',
   'studio.publish.titleUpdate': 'ギャラリーの {name} を更新',
   'studio.publish.version': 'バージョン {version}',
@@ -100,15 +178,12 @@ const studio = {
   'studio.publish.note': 'このバージョンの新しい点',
   'studio.publish.notePlaceholder':
     'リスナーに表示される一行。例：横長のパネルで山頂が切れなくなりました',
-  'studio.publish.hears': 'シーンが聴く音',
-  'studio.publish.yourMusic': 'あなたの音楽',
-  'studio.publish.demo': 'デモ',
   'studio.publish.capture': 'この瞬間をキャプチャ',
+  'studio.publish.nightToDay': '夜から昼へ',
+  'studio.publish.nightToDayHint':
+    'プレビュー動画は10秒で夜から真昼まで移り変わります。オフにすると、上の時刻で撮影されます。',
+  'studio.publish.timeOfDay': '時間帯',
   'studio.publish.capturing': 'キャプチャしています…',
-  'studio.publish.quietTitle': '何も再生されていません',
-  'studio.publish.quietBody':
-    'いずれかのアプリで音楽を再生するか、デモを使ってください。',
-  'studio.publish.useDemo': 'デモを使う',
   'studio.publish.cover': 'カバー',
   'studio.publish.coverHint':
     'シーンがいちばん映える瞬間をキャプチャしてください。チェックの付いたカバーがギャラリーに表示されます。',
@@ -122,21 +197,54 @@ const studio = {
     '今はここでシーンを再生できません。下のカバーはそのまま使えます。',
   'studio.publish.category': 'カテゴリ',
   'studio.publish.categoryHint': '2つまで。カードには1つ目が表示されます。',
-  'studio.publish.pickCategory': '先にカテゴリを選んでください',
+  'studio.publish.stillNeeded': 'まだ必要なもの:',
+  'studio.publish.missing.name': '名前と @ハンドル（いちばん上）',
+  'studio.publish.missing.category': 'カテゴリ',
+  'studio.publish.missing.size': 'もっと小さいシーン',
+  'studio.publish.missing.note': '新しい点の一文',
+  'studio.publish.missing.noteFirst': 'シーンについての一文',
+  'studio.publish.missing.under': '{what}（「{section}」）',
+  'studio.publish.writingButton': '一文を書いています…',
+  'studio.publish.recordingButton': 'プレビューを録画しています…',
   'studio.publish.needNote': '先にこのバージョンの新しい点を書いてください',
+  'studio.publish.noteFirst': 'このシーンについて',
+  'studio.publish.notePlaceholderFirst':
+    'リスナーが目にする1行。例：ベースに合わせて光が回る灯台',
+  'studio.publish.noteWritingFirst':
+    'シーンのチャットが、このシーンが何かを書いています…',
+  'studio.publish.needNoteFirst': 'まず、このシーンが何かを書いてください',
+  'studio.publish.noteUnreadable':
+    'シーンのチャットが残した一行を FluidEQ が読み取れません。ここに入力するか、チャットにもう一度書くよう頼んでください。',
+  'studio.publish.noteYours': 'あなたの言語',
+  'studio.publish.noteFallback': 'ほかの言語がないときに表示',
+  'studio.publish.noteFollows': '送信時にあなたの文に合わせて書き直されます',
+  'studio.publish.noteMore': 'ほか{count}言語',
+  'studio.publish.noteMoreWritten': 'ほか{count}言語（すべて作成済み）',
+  'studio.publish.noteMoreAsWritten': 'ほか{count}言語（書いたまま）',
+  'studio.publish.noteRowEmpty': '書いたまま公開されます',
+  'studio.publish.noteTranslating': '{count}言語に翻訳中…',
+  'studio.publish.noteTranslatingHint': 'シーンのチャットが書いています。',
+  'studio.publish.noteNotTranslated':
+    '翻訳されていません。すべての言語で書いたまま表示されます。',
+  'studio.publish.noteStopWaiting': '待つのをやめる',
+  'studio.publish.shapeChoice': '確認する表示',
+  'studio.publish.shapeNormal': '通常',
+  'studio.publish.shapeUltra': 'ウルトラワイド',
+  'studio.publish.shapeAmp': 'アンプ',
+  'studio.publish.shapeHint':
+    '送る前にすべての表示で確認してください。カバーとプレビュー動画は通常表示のものです。',
+  'studio.publish.coversNormal': 'カバーは通常表示で撮ります',
+  'studio.publish.noteWriting': 'シーンのチャットが新しい内容を書いています…',
   'studio.publish.noteNeeded': '必須',
+  'studio.publish.noteWriteAi': 'AI で書く',
   'studio.publish.point1':
-    'サインインしている人なら誰でもビジュアライザーで見て、数秒間再生し、1クレジットで入手できます。あなたには無料で再生されます。',
+    'サインインしている人なら誰でもシーンのギャラリーで見て、数秒間再生し、1クレジットで入手できます。あなたには無料で再生されます。',
   'studio.publish.point3':
     '公開を取り下げると、新しく入手できる人はいなくなります。すでに持っている人はそのまま持ち続けます。',
   'studio.publish.point3Update':
     '追加済みのメンバーには「更新」が表示され、押すまでは以前のバージョンのままです。',
   'studio.publish.read': '利用規約を読む',
   'studio.publish.cancel': 'キャンセル',
-  'studio.publish.go': '公開',
-  'studio.publish.goUpdate': '更新を公開',
-  'studio.publish.agree': '同意して公開',
-  'studio.publish.running': '公開中…',
   'studio.publish.done': '{name} をギャラリーに公開し、グラフに表示しました。',
   'studio.publish.updated':
     'ギャラリーの {name} を新しいバージョンにし、グラフにも反映しました。',
@@ -151,6 +259,13 @@ const studio = {
   'studio.publish.tooManyScenes':
     'ギャラリーと審査中を合わせて {count} 個のシーンがあり、1 人あたりの上限に達しています。新しいシーンを公開するには、「あなたのシーン」でどれかの公開を停止してください。',
   'studio.publish.signedOut': 'シーンを公開するにはサインインしてください。',
+  'studio.publish.size': 'パッケージのサイズ',
+  'studio.publish.sizeOf': '{size} / {limit}',
+  'studio.publish.sizeArtwork': 'アートワーク',
+  'studio.publish.sizeModels': '3D モデル',
+  'studio.publish.sizeCode': 'コードと設定',
+  'studio.publish.tooLarge':
+    'このシーンは公開できる上限の {limit} を超えています。アートワークを小さくする（画像を減らす・小さくする）か、AI に軽量化を頼んでください。',
   'studio.publish.failed':
     'シーンを公開できませんでした。もう一度お試しください。',
   'studio.publish.officialCopy':
@@ -159,10 +274,18 @@ const studio = {
     '規約の新しいバージョンがあります。FluidEQ を更新して読んでから公開してください。',
   'studio.publish.versionTaken':
     'このシーンは少し前に再公開されました。もう一度お試しください。次のバージョンとして公開されます。',
+  'studio.publish.packDiffers':
+    '何も公開されませんでした。ギャラリーがこのシーンを、ここでの表示とは異なる内容で読み取りました。FluidEQ を更新してもう一度公開してください。再発する場合はバグレポートを送信してください。',
   'studio.publish.takenDown':
     'FluidEQ がこのシーンをギャラリーから取り下げたため、新しいバージョンは送れません。FluidEQ が復元した場合にのみ、元のまま戻ります。',
   'studio.publish.deleted':
     'FluidEQ がこのシーンをギャラリーから完全に削除したため、再び公開することはできません。',
+  'studio.publish.blockedAccount':
+    '{date}まで、シーンを公開もエクスポートもできません。',
+  'studio.publish.identityRequired':
+    '先に表示名とハンドルを決めてください。ギャラリーではその名前でシーンが表示されます。いま開いた「アカウント」で設定してから、もう一度公開してください。',
+  'studio.publish.blockedScene':
+    '{date}まで、このシーンを公開もエクスポートもできません。',
 
   'studio.picture.files': '画像',
   'studio.picture.missing':
@@ -180,6 +303,9 @@ const studio = {
   'studio.picture.saving': '画像を保存しています…',
   'studio.picture.saved': '画像がシーンに入りました。',
   'studio.picture.noSlot': 'このシーンは画像を使いません。',
+  'studio.picture.askTitle': 'チャットで頼んでください',
+  'studio.picture.askExample':
+    '「ステージの後ろに夜空の写真を」。チャットが画像を作ってシーンに入れると、ここに表示されます。自分の写真に差し替えることもできます。',
   'studio.picture.badSlot':
     'pack.json が FluidEQ では作れない画像を求めています。AI に、単純なファイル名と 4096 × 2048 以下のサイズにするよう頼んでください。',
   'studio.picture.tooLarge':
@@ -195,6 +321,21 @@ const studio = {
   'studio.notice.updated': '「あなたが作成」の {name} を更新しました。',
   'studio.notice.addFailed':
     'このバージョンは再生できるようになれば追加できます。',
+  'studio.unfit.lead': 'このシーンはまだ再生できません。{reason}',
+  'studio.unfit.show': '問題を表示',
+  'studio.unfit.noDaylight': '時間帯のコントロールがありません。',
+  'studio.unfit.missingFile': '必要なファイルが見つかりません。',
+  'studio.unfit.badJson': 'pack.json を読み込めません。',
+  'studio.unfit.world': '3D ワールドを構築できません。',
+  'studio.unfit.tooLarge': 'シーンの上限を超える大きさです。',
+  'studio.unfit.compile': 'シェーダーがコンパイルできません。',
+  'studio.unfit.heavy': 'このコンピューターには重すぎます。',
+  'studio.unfit.unavailable': 'このコンピューターでは描画できません。',
+  'studio.unfit.file': '修正が必要です：{file}。',
+  'studio.notice.signedOut':
+    'このシーンを保存したりデスクトップに設定したりするには、サインインしてください。',
+  'studio.notice.saveFailed':
+    'このバージョンを保存できませんでした。もう一度お試しください。',
 
   'studio.notice.exported':
     '{file} の準備ができました。受け取った人は FluidEQ で開けます。',
@@ -228,6 +369,10 @@ const studio = {
     'どう作られているかを見て、自分のシーンのアイデアにしてください。ここでは自由に変更を試せますが、マイ表示への追加、公開、エクスポートはできません。',
   'studio.inspect.locked':
     '中を見るために開いた FluidEQ のシーンです。マイ表示への追加、公開、エクスポートはできません。',
+  'studio.memberCopy.title': '{maker} さんのシーン（中を見るため）',
+  'studio.memberCopy.titleNoName': '中を見るためのメンバーのシーン',
+  'studio.memberCopy.body':
+    'バージョン {version} のあなた専用のコピーです。読んだり変更を試したりできます。ギャラリーのシーンには一切手を加えず、このコピーはルックへの追加、公開、書き出しができません。',
   'studio.export.banned': 'このアカウントではシーンを共有できなくなりました。',
   'studio.export.outdated':
     '規約の新しいバージョンがあります。FluidEQ を更新して読んでからエクスポートしてください。',
@@ -242,7 +387,7 @@ const studio = {
   'studio.new.signedOut': 'プロジェクトを始めるにはサインインしてください。',
   'studio.import.changed':
     'このファイルはエクスポート後に変更されているため、FluidEQ では再生しません。',
-  'studio.import.blocked': 'このシーンは公開停止になっています。',
+  'studio.import.blocked': 'そのシーンは利用できなくなりました。',
 
   'studio.idea.pet.label': 'うちのペットを動かす',
   'studio.idea.pet.text':
@@ -289,27 +434,48 @@ const studio = {
   'studio.hears.drop':
     'ドロップが来たこと。数字は回数で、毎回ちがう見せ方ができる',
 
-  'studio.status.live': '最後の保存で更新されました',
-  'studio.status.problem': '最後に動いたバージョンを再生中です',
-  'studio.status.waiting': '再生できるバージョンを待っています',
+  'studio.status.problem':
+    '最新の保存は再生できません。ステージでは最後に動いた保存を再生しています。',
+  'studio.status.waiting':
+    'まだ何も再生されていません。動く保存を待っています。',
+  'studio.line.unpublished':
+    'このコンピューターにだけあります。まだギャラリーにはありません。',
+  'studio.line.same':
+    'バージョン {version} がギャラリーにあり、いま見ているものと同じです。',
+  'studio.line.changed':
+    'バージョン {version} をギャラリーに出したあと、変更しています。',
+  'studio.line.elsewhere':
+    'バージョン {version} がギャラリーにあります。その後変更したかどうかは、このコンピューターではわかりません。',
+  'studio.line.inGallery': 'バージョン {version} がギャラリーにあります。',
+  'studio.line.review':
+    'バージョン {version} は審査待ちです。それまでギャラリーにはバージョン {live} が残ります。',
+  'studio.line.firstReview':
+    'バージョン {version} は審査待ちです。承認されるとギャラリーに入ります。',
+  'studio.line.rejected':
+    'バージョン {version} は承認されませんでした。ギャラリーにはバージョン {live} が残っています。',
+  'studio.line.firstRejected':
+    'バージョン {version} は承認されなかったため、ギャラリーにはありません。',
+  'studio.line.unknown': 'いまはギャラリーを確認できません。',
+  'studio.line.inspect': 'このシーンのバージョン {version}。',
+  'studio.line.seeWhy': '理由を見る',
+  'studio.line.inLooks': 'マイ表示に追加済み',
+  'studio.line.looksOlder': 'マイ表示には古いコピーがあります',
 
   'studio.version.group': 'バージョン',
-  'studio.version.looks': 'マイ表示 v{version}',
   'studio.version.looksCurrent':
     'マイ表示にはこのシーンがそのまま入っています。',
   'studio.version.looksBehind':
     'マイ表示にはバージョン {version} の以前の保存が入っています。「マイ表示に追加」で最新にできます。',
-  'studio.version.gallery': 'ギャラリー v{version}',
-  'studio.version.label': 'v{version}',
-  'studio.version.unpublished':
-    'このシーンのバージョン {version} です。まだ公開されていません。',
-  'studio.version.live':
-    'このシーンのバージョン {version} で、みんなが持っているものです。',
-  'studio.version.ahead':
-    'このシーンのバージョン {version} です。みんなが持っているのはバージョン {published} です。',
   'studio.empty': 'まだ表示するものがありません',
   'studio.stage.label': '{name}、ライブ再生中',
+  'studio.stage.ultraBand': 'ウルトラワイドのグラフ',
+  'studio.stage.ultraRest': 'アプリの後ろにあるウィンドウの残り',
+  'studio.stage.ultraWhole': '全体を表示',
+  'studio.stage.ultraWholeHint':
+    'アプリの後ろの部分もそのままの明るさで表示します',
   'studio.stage.resize': 'ドラッグしてプレビューの大きさを変更',
+  'studio.stage.zoomHint':
+    'Ctrl + ホイールで拡大縮小、Space を押しながらドラッグで移動',
   'studio.stage.startTitle': 'ここにシーンが映ります',
   'studio.stage.startBody':
     'プロジェクトを作ると、FluidEQ がすでに動くシーン入りのフォルダーを用意します。そこから先は AI が変えていきます。',
@@ -343,6 +509,137 @@ const studio = {
   'studio.work.label': 'シーンの作業',
   'studio.work.make': 'AI と作る',
   'studio.work.pictures': '画像',
+  'studio.work.animations': 'アニメーション',
+  'studio.animation.title': 'シーンのアニメーション',
+  'studio.animation.lead':
+    'それぞれシーンと同じように再生されます。開くとコマ送りで確認でき、地面に置いて試したり、大きく表示したりできます。',
+  'studio.animation.hint':
+    'ほかにも欲しいときは、シーンのチャットがシーンの画像を動かすか、持ち込んだコマを並べます。',
+  'studio.animation.askChat': 'シーンのチャットに頼む',
+  'studio.animation.askDraft': '次のアニメーションを作って：',
+  'studio.animation.emptyTitle': 'アニメーションはまだありません',
+  'studio.animation.emptyText':
+    'シーンのチャットに頼んでください。シーンの画像を動かすか、持ち込んだコマを並べます。スプライトシート、GIF、Aseprite ファイルは「読み込む」から取り込めます。',
+  'studio.animation.menu': '{name} のその他の操作',
+  'studio.animation.menuOpen': '開く',
+  'studio.animation.menuRename': '名前を変更',
+  'studio.animation.menuShow': 'フォルダーに表示',
+  'studio.animation.menuDelete': '削除',
+  'studio.animation.removing': 'チャットが削除中',
+  'studio.animation.renameTitle': 'アニメーションの名前を変更',
+  'studio.animation.renameLead':
+    'ファイル、シート、履歴が新しい名前になります。シーンはそのまま再生されます。',
+  'studio.animation.renameRule':
+    '英小文字、数字、ハイフンを使い、英字で始めてください（40 文字まで）。',
+  'studio.animation.renameTaken':
+    '{name} という名前のアニメーションがすでにあります。',
+  'studio.animation.renameFailed':
+    '名前を変更できませんでした。もう一度お試しください。',
+  'studio.animation.deleteTitle': '{name} を削除しますか？',
+  'studio.animation.deleteLead':
+    'シーンで使われているかもしれません。シーンのチャットがこれを削除し、シーンで使われているすべての箇所を直して、壊れたままの部分が残らないようにします。',
+  'studio.animation.unused': 'シーンで未使用',
+  'studio.animation.deleteLeadUsed':
+    'シーンで使われています。シーンのチャットがこれを削除し、シーンで使われているすべての箇所を直して、壊れたままの部分が残らないようにします。',
+  'studio.animation.deleted': '{name} を削除しました。',
+  'studio.animation.undeleteTaken':
+    '{name} を戻せませんでした。別のアニメーションがその名前を使っています。',
+  'studio.animation.deleteFailed':
+    '{name} を変更できませんでした。もう一度お試しください。',
+  'studio.animation.deleteAsk': 'チャットに削除を頼む',
+  'studio.animation.deleteRequest':
+    'このプロジェクトからアニメーション「{name}」（{file} とそのシート）を削除して、シーンで使っているすべての箇所を直し、壊れたままの部分が残らないようにして。',
+  'studio.animation.history': 'バージョン',
+  'studio.animation.undo': '元に戻す',
+  'studio.animation.redo': 'やり直す',
+  'studio.animation.original': 'オリジナルに戻す',
+  'studio.animation.meta': '{count} コマ · {fps} fps · ループ',
+  'studio.animation.metaOnce': '{count} コマ · {fps} fps · 1 回再生',
+  'studio.animation.open': '{name} を開く',
+  'studio.animation.unreadable': '画像を読み込めませんでした',
+  'studio.animation.back': 'アニメーション',
+  'studio.animation.frameOf': 'コマ {frame} / {count}',
+  'studio.animation.frameLabel': '{name}、コマ {frame}',
+  'studio.animation.background': '背景',
+  'studio.animation.ground.none': 'なし',
+  'studio.animation.ground.ground': '地面',
+  'studio.animation.ground.sky': '空',
+  'studio.animation.ground.water': '水',
+  'studio.animation.slope': '地面の傾き',
+  'studio.animation.slope.flat': '平ら',
+  'studio.animation.slope.up': '上り坂',
+  'studio.animation.slope.down': '下り坂',
+  'studio.animation.baseline': '基準線 · 足がこの線に立ちます',
+  'studio.animation.backgroundNote':
+    '背景はここで作業するためだけのものです。カード、シーン、公開されたものには動物だけが表示されます。',
+  'studio.animation.previous': '前のコマ',
+  'studio.animation.next': '次のコマ',
+  'studio.animation.play': '再生',
+  'studio.animation.playLoops': '一時停止するまで繰り返し再生します',
+  'studio.animation.repeatsHere':
+    'シーンでは 1 回だけ再生されます。ここでは確認しやすいように繰り返します。',
+  'studio.animation.pause': '一時停止',
+  'studio.animation.speed': '速度',
+  'studio.animation.fps': '{fps} fps',
+  'studio.animation.asMade': '作られたときの速度',
+  'studio.animation.onion': '前のコマを表示',
+  'studio.animation.strip': 'すべてのコマ',
+  'studio.animation.frame': 'コマ {frame}',
+  'studio.animation.expand': '大きく表示',
+  'studio.animation.close': 'スタジオに戻る',
+  'studio.animationImport.formats':
+    'スプライトシート、アニメーション GIF・PNG・WebP、Aseprite ファイル、1 コマ 1 枚の画像、または TexturePacker・Phaser・Aseprite の JSON 付きのシート。',
+  'studio.animationImport.button': '読み込む',
+  'studio.animationImport.drop': 'ドロップして読み込む',
+  'studio.animationImport.title': 'アニメーションを読み込む',
+  'studio.animationImport.lead':
+    '再生のしかたを確かめてから追加します。シーンのチャットが作るアニメーションと同じく、シーンの art フォルダーにシートとして保存されます。',
+  'studio.animationImport.reading': '{file} を読み込み中…',
+  'studio.animationImport.kind.grid': 'スプライトシートをコマに切り分けます:',
+  'studio.animationImport.kind.atlas':
+    'JSON に従って切り分けたシート。各コマの長さはファイルのとおりです。',
+  'studio.animationImport.kind.animated':
+    'アニメーション画像。各コマの長さはファイルのとおりです。',
+  'studio.animationImport.kind.aseprite':
+    'Aseprite ファイル: 表示中のレイヤー、タグ、各コマの長さはファイルのとおりです。',
+  'studio.animationImport.kind.sequence':
+    '1 コマ 1 枚の画像を、名前の順に並べます。',
+  'studio.animationImport.columns': '横',
+  'studio.animationImport.rows': '縦',
+  'studio.animationImport.count': 'コマ数',
+  'studio.animationImport.gridFound':
+    'コマの間の隙間から読み取りました。線がコマの間に来ていなければ変えてください。',
+  'studio.animationImport.gridGuess':
+    'シートの横と縦のコマ数と、全部で何コマあるかを設定してください。線が各コマの切り取り位置を示します。',
+  'studio.animationImport.clips': 'このファイルのアニメーション',
+  'studio.animationImport.include': 'これを追加',
+  'studio.animationImport.name': '名前',
+  'studio.animationImport.nameRule':
+    '英小文字・数字・ハイフンを使い、英字で始めてください。',
+  'studio.animationImport.nameTaken':
+    'このシーンには {name} という名前のアニメーションがすでにあります。',
+  'studio.animationImport.loop': 'ループ',
+  'studio.animationImport.saved': '{file} として保存',
+  'studio.animationImport.add': 'シーンに追加',
+  'studio.animationImport.addCount': '{count} 個のアニメーションを追加',
+  'studio.animationImport.cancel': 'キャンセル',
+  'studio.animationImport.again': 'ほかのファイルを選ぶ',
+  'studio.animationImport.refused.mixed':
+    '一度に選べるのは 1 つのアニメーションのファイルだけです: 画像 1 枚、シートとその JSON、または 1 コマ 1 枚の画像。',
+  'studio.animationImport.refused.tooLarge':
+    '{file} は大きすぎて読み込めません。画像は 40 MB まで、JSON は 4 MB までです。',
+  'studio.animationImport.refused.tooMany':
+    '{most} コマを超えています。これがアニメーションの最大コマ数です。',
+  'studio.animationImport.refused.unreadable':
+    '{file} を、一辺 16384 ピクセル以下の PNG・JPEG・WebP・GIF・Aseprite ファイルとして読み込めませんでした。',
+  'studio.animationImport.refused.noFrames':
+    '{file} には、一緒に選んだ画像に収まるコマがありません。',
+  'studio.animationImport.failed.full':
+    'このシーンにはすでに {most} 個のアニメーションがあり、これ以上入りません。',
+  'studio.animationImport.failed.write':
+    '{name} をシーンのフォルダーに書き込めませんでした。',
+  'studio.animationImport.failed.closed':
+    'アニメーションを追加する前にシーンが閉じられました。',
   'studio.work.tune': '調整',
   'studio.ship.more': 'その他',
   'studio.signals.title': 'プレビューの音声',
@@ -428,19 +725,31 @@ const studio = {
   'studio.framing.saving': '保存しています…',
 
   'studio.size.full': '全画面',
-  'studio.size.player': 'コンパクトプレーヤーの背景',
+  'studio.size.ultraWide': 'ウルトラワイドのグラフ',
+  'studio.size.ultraWideHint':
+    '横幅 3440 ピクセルのウルトラワイドモニターで EQ グラフに表示されるとおりのシーンです。横幅は高さの 5.5 倍です。',
+  'studio.size.player': 'コンパクトプレーヤー',
   'studio.size.playerHint':
-    'コンパクトプレーヤーが開いたときの形で、ウィンドウ全体の背景としてシーンを表示します。細いウィンドウでも、シーンは大事な部分を自分で画面内に保ちます。',
+    'コンパクトプレーヤーの枠でシーンを表示します。列全体のうち、曲名と操作ボタンがある上のパネルに合わせて収め、その下はウィンドウの残りへ続きます。',
+  'studio.size.playerParts': 'プレーヤーを重ねる',
+  'studio.size.playerPartsHint':
+    'コンパクトプレーヤーの曲名、操作ボタン、すりガラスのパネルを、プレーヤーと同じようにシーンの上に重ねます。オフのときは、プレーヤーの枠にシーンだけを表示します。',
+  'studio.size.workPane': '作業パネル',
+  'studio.size.workPaneHint': '調整、コードなどをシーンの上に',
+  'studio.size.workPaneHeight': '作業パネルの高さ',
+  'studio.size.hidePane': '作業パネルを隠す',
+  'studio.size.chat': 'チャット',
+  'studio.size.chatHint': 'AI とのチャットをシーンの横に',
   'studio.size.exit': '全画面を終了',
   'studio.wave.title': 'グラフ上の波形',
   'studio.wave.hint':
     'シーンに保存され、公開時も一緒に届くので、あなたが残したとおりに開きます。使う人はグラフの「表示」で変更でき、あなたの設定に戻すこともできます。極端な設定を試してください：低い波形や、中央まで持ち上げた波形。',
   'studio.tint.label': 'このシーンと FluidEQ',
-  'studio.tint.theme': 'テーマ',
   'studio.brightness.hint':
     'アプリ全体の明るさで、「ウィンドウの色」と同じスライダーです。すべてのシーンは 0 で夜、100 で真昼になります。公開する前に両端で試してください。',
   'studio.tint.hint':
-    'ここで作業している間だけ効き、グラフの「ウィンドウの色」はそのままです。「テーマ」はアプリの設定どおりのウィンドウに、ほかの3つはこのシーンの色にしたり、音楽に合わせてその周りをやわらかく光らせたりし、聴く人と同じ見え方で確かめられます。',
+    'ここで作業している間だけ効き、グラフの「ウィンドウの色」はそのままです。どちらもウィンドウをこのシーンの色にし、2つ目はさらにその要素をウィンドウの周りに舞わせて、聴く人と同じ見え方で確かめられます。',
+  'studio.tint.short': 'ここで作業している間だけです。',
   'studio.grid.label': 'グラフのグリッドを表示',
   'studio.grid.hint':
     'グラフと同じ余白で、周波数とレベルの線をシーンに重ねます。波形やシーンの各部分がどこに来るかを測れます。',
@@ -485,8 +794,6 @@ const studio = {
     'id は 2〜48 文字の小文字の英字・数字・ハイフンにしてください。',
   'studio.problem.names-missing': '英語の名前が必要です。',
   'studio.problem.name-too-long': '40 文字を超える名前があります。',
-  'studio.problem.bad-fallback':
-    'fallbackStyle が FluidEQ の表示のどれでもありません。',
   'studio.problem.bad-swatch':
     'swatch には #00e5cf のような色を 2〜4 個入れてください。',
   'studio.problem.bad-artwork':
@@ -495,10 +802,33 @@ const studio = {
     'params のコントロールには、a-z・0-9・_ でできた id、英語の名前、max より小さい min が必要です。',
   'studio.problem.too-many-params':
     'params に置けるコントロールは 8 個までです。',
+  'studio.problem.bad-palette':
+    'params のパレットには、a-z・0-9・_ の id、英語の名前、#ff3030 のようなストップ 2〜8 個が必要です。positions を書く場合はストップごとに 1 つ、0〜1 で昇順にします。',
+  'studio.problem.too-many-palettes':
+    'シーンの params に置けるパレットは 2 つまでです。',
+  'studio.problem.bad-choice':
+    'params の選択肢には、a-z・0-9・_ の id、英語の名前、英語名 40 文字以内のオプション 2〜8 個が必要です。min を書く場合は 0、max はオプション数より 1 少なくします。',
+  'studio.problem.bad-colour':
+    'params の色には、a-z・0-9・_ の id、英語の名前、#00b3a4 のような値が必要です。シーンに置けるのは 4 つまでです。',
+  'studio.problem.bad-show-when':
+    'params の showWhen は、選択肢の id と、その操作を表示するオプション番号を書きます（例 "style": [0, 2]）。選択肢は 2 つまでです。',
   'studio.problem.no-daylight':
     'すべてのシーンに Daylight コントロールが必要です。params に {control} を入れ、0 で夜、100 で昼を描いてください。',
   'studio.problem.bad-ambient':
     'pack.json の ambient の要素かコントロールの一部が使われませんでした。形、動き、色、数、各コントロールが動かすものを確認してください。',
+  'studio.problem.bad-window-colours':
+    'pack.json の windowColours/windowColourStops には surface、accent、glow が必要です。どれも #00e5cf のような色で指定します。',
+  'studio.windowColours.failed':
+    '色を保存できませんでした。もう一度お試しください。',
+  'studio.windowColours.note':
+    'シーンに保存されるので、再生する人全員にこの色が表示されます。',
+  'studio.windowColours.none':
+    'シーンが再生されると、FluidEQ がその画像から色を割り出します。自分の色にしたい場合は AI に選ばせてください。',
+  'studio.windowColours.title': 'ウィンドウの色',
+  'studio.windowColours.sourceAi': 'あなたの AI が選択',
+  'studio.windowColours.sourceYou': 'あなたが選択',
+  'studio.windowColours.resetHint':
+    'この時間帯の色を、シーンを公開したときの色に戻します',
   'studio.problem.bad-world':
     'この 3D ワールドには、このバージョンで描けるものがありません。ノード、マテリアル、数式を確認してください。',
   'studio.problem.bad-model':
@@ -506,7 +836,7 @@ const studio = {
   'studio.problem.model-too-heavy':
     '3D モデルの合計が、三角形 50 万個または画像 1,600 万ピクセルを超えています。',
   'studio.problem.pack-too-large':
-    'シーン全体が、共有できる上限の 9 MB を超えています。軽いモデルか小さい画像を使ってください。',
+    'シーン全体が、共有できる上限の 10 MB を超えています。軽いモデルか小さい画像を使ってください。',
   'studio.problem.bad-json': 'pack.json が正しい JSON ではありません。',
   'studio.problem.missing-file': 'シーンに必要なファイルがありません。',
   'studio.problem.unsafe-path':
@@ -529,17 +859,44 @@ const studio = {
     'モデル「{model}」を読み込めませんでした: {detail}',
   'studio.compile.heading': 'シェーダーをコンパイルできませんでした',
   'studio.compile.hint': '直して保存するか、エラーを AI に貼り付けてください。',
+  'studio.compileNote.heading':
+    'このバージョンは Windows での読み込みが遅くなります',
+  'studio.compileNote.repeated-subsystem':
+    '「{name}」は {sites} か所の呼び出しごとに作り直されます。必要とする処理を 1 つのループにまとめ、1 回だけ呼び出してください。',
+  'studio.compileNote.nearest-offers':
+    '「{name}」が保持する近いもののリストが {sites} か所から追加されています。すべての候補を 1 つのループに集め、挿入は 1 か所にしてください。',
+  'studio.compileNote.loop-invariant':
+    'このループは毎回同じ処理をやり直しています。ループの前に 1 回だけ計算してください。',
+  'studio.compileNote.hint':
+    '再生はできます。AI に、もっと速くビルドできるようにしてと頼んでください。',
   'studio.heavy.body':
     '8 分の 1 のサイズでもなめらかに動かせなかったため、画面が固まる前に FluidEQ が止めました。ループの回数、テクスチャの読み込み、レイヤーを減らしてみてください。',
 
   'studio.code.title': 'コード',
   'studio.code.label': '{file} のコード',
   'studio.code.watching': '保存するたびに更新',
-  'studio.code.unsaved': '未保存',
   'studio.code.save': '保存',
   'studio.code.saving': '保存中…',
+  'studio.code.undo': '元に戻す',
+  'studio.code.redo': 'やり直す',
+  'studio.code.discard': '破棄',
+  'studio.code.checking': '確認中…',
+  'studio.code.ready': '保存できます',
+  'studio.code.problemOne': '問題 1 件',
+  'studio.code.problems': '問題 {count} 件',
+  'studio.code.noCompile': 'コンパイルできません',
+  'studio.code.saveBlocked': '先に赤い箇所を直してください',
+  'studio.code.atLine': '{line} 行目',
+  'studio.code.badJson':
+    'ここから先は正しい JSON ではありません。カンマ、引用符、括弧のどれかが足りないか多すぎます。',
+  'studio.code.badAnimation':
+    'FluidEQ が再生できるアニメーションではありません。シートは art/<name>.png のまま、count と columns は整数、fps は 1〜60、loop は true か false です。',
+  'studio.code.compileError': 'シェーダーがコンパイルできません: {detail}',
+  'studio.code.checkedBy': 'AI の保存と同じルールで確認済み',
+  'studio.code.playsDraft': '組み立てられるとステージが下書きを再生します',
+  'studio.code.notEditable':
+    'このファイルはここでは変更できません。ご自分のエディターを使うか、AI に頼んでください。',
   'studio.code.failed': '保存できませんでした。もう一度お試しください。',
-  'studio.code.tooLarge': 'シーンは最大 64 KB までです。保存されませんでした。',
   'studio.code.changed':
     'ここで入力している間に、スタジオの外でファイルが変更されました。',
   'studio.code.load': '新しいバージョンを読み込む',
@@ -551,10 +908,40 @@ const studio = {
   'studio.code.updatedAt': '{time} に外部で変更されました',
   'studio.code.unchanged': '変更のない {count} 行',
   'studio.code.delta': '{added} 行追加、{removed} 行削除',
+  'studio.code.expandAll': 'すべて展開',
+  'studio.code.collapseAll': 'すべて折りたたむ',
+  'studio.code.lines': '{count} 行',
+  'studio.code.oneLine': '1 行',
+  'studio.code.viewOnly': '表示のみ',
+  'studio.code.viewOnlyHint':
+    'ディスク上の内容をそのまま表示しています。変更するには、お使いのエディターを使うか、AI に頼んでください。',
+  'studio.notes.description': '説明',
+  'studio.notes.descriptionHint':
+    'あなた自身の言葉でのシーン。AI が最初に読みます。',
+  'studio.notes.whatsNew': '新着情報',
+  'studio.notes.whatsNewHint':
+    'このバージョンについての 1 行。公開時にメモとして提示されます。',
+  'studio.notes.count': '{count} / {max}',
+  'studio.notes.unsaved': '未保存',
+  'studio.notes.showFile': 'ファイルを表示',
+  'studio.notes.saveFailed':
+    'メモを保存できませんでした。もう一度お試しください。',
+  'studio.notes.changedOutside':
+    '入力中にディスク上のメモが変更されました。保存するとあなたの内容で上書きし、破棄すると新しい内容を残します。',
+  'studio.code.tooLargeToShow':
+    'このファイルは大きすぎるため、ここには表示できません（{size}）。',
+  'studio.code.role.scene': 'シーン',
+  'studio.code.role.pack': '詳細',
+  'studio.code.role.world': '3D ワールド',
+  'studio.code.role.material': 'マテリアル',
+  'studio.code.role.animation': 'アニメーション',
+  'studio.code.role.notes': 'メモ',
   'studio.publish.pointReview':
     'FluidEQ はすべてのシーンをギャラリーに出る前に審査します。承認されたらお知らせします。',
   'studio.publish.pointReviewUpdate':
     '新しいバージョンもすべて審査します。承認されるまで、シーンを持っている人は今のバージョンのままです。',
+  'studio.publish.pointQuality':
+    'シーンが承認されるには、ギャラリーの品質基準を満たす必要があります。承認されなかった場合も自分のパソコンで再生できますが、ギャラリーには載らず、収益にもなりません。',
   'studio.publish.goReview': '審査に送る',
   'studio.publish.goReviewUpdate': '更新を審査に送る',
   'studio.publish.agreeReview': '同意して審査に送る',
@@ -592,6 +979,116 @@ const studio = {
   'studio.agent.hearing': 'AI のために聴いています',
   'studio.agent.hearingIdle': 'シーンを作りたい曲を再生してください。',
   'studio.agent.hearingSong': 'この曲をここまで {time}',
+  'studio.edit.switch': '編集',
+  'studio.edit.switchHint':
+    'シーン内のものを選んで、手で動かしたり AI に伝えたりできます',
+  'studio.edit.tool.move': '移動',
+  'studio.edit.tool.turn': '回転',
+  'studio.edit.tool.size': 'サイズ変更',
+  'studio.edit.snap': 'スナップ',
+  'studio.edit.snapHint': '4 分の 1 刻みで移動、15° 刻みで回転',
+  'studio.edit.freeze': '音楽を止める',
+  'studio.edit.freezeHint': '編集中はシーンを静止させます',
+  'studio.edit.undo': '元に戻す',
+  'studio.edit.redo': 'やり直す',
+  'studio.edit.saving': '保存中…',
+  'studio.edit.view.free': '見回す',
+  'studio.edit.view.freeHint':
+    'ドラッグで見回し、Shift + ドラッグでスライド、ホイールで近づきます。シーン自体のカメラは変わりません。',
+  'studio.edit.view.top': '上',
+  'studio.edit.view.front': '正面',
+  'studio.edit.view.side': '横',
+  'studio.edit.view.keep': 'シーンのカメラにする',
+  'studio.edit.view.keepHint': '視聴者はここからシーンを見ることになります',
+  'studio.edit.list.title': 'このシーンの中身',
+  'studio.edit.list.find': 'ものを探す…',
+  'studio.edit.list.empty': '一致するものがありません。',
+  'studio.edit.kind.mesh': '形',
+  'studio.edit.kind.instances': 'コピー群',
+  'studio.edit.kind.points': '点群',
+  'studio.edit.kind.ribbon': 'リボン',
+  'studio.edit.kind.terrain': '地面',
+  'studio.edit.kind.model': '3D モデル',
+  'studio.edit.kind.light': 'ライト',
+  'studio.edit.kind.group': 'グループ',
+  'studio.edit.unnamed': '{kind} {number}',
+  'studio.edit.hide': '隠す',
+  'studio.edit.rename': '名前を変更',
+  'studio.edit.copy': 'コピーを作成',
+  'studio.edit.group': 'グループ化',
+  'studio.edit.delete': '削除',
+  'studio.edit.ask': 'これについて AI に聞く',
+  'studio.edit.add': '追加',
+  'studio.edit.add.box': '箱',
+  'studio.edit.add.ball': '球',
+  'studio.edit.add.light': 'ライト',
+  'studio.edit.add.group': '空のグループ',
+  'studio.edit.add.ask': 'AI に何か作ってもらう',
+  'studio.edit.add.askDraft': 'シーンに追加して: ',
+  'studio.edit.place': '位置',
+  'studio.edit.turn': '回転',
+  'studio.edit.size': 'サイズ',
+  'studio.edit.shadow': '影を落とす',
+  'studio.edit.follows': '自動で動いています',
+  'studio.edit.stay': 'ここに固定する',
+  'studio.edit.stayHint':
+    '動きを表示中の数値に置き換えます。ドラッグした場合は動きを保ったままずらします。',
+  'studio.edit.hint':
+    'クリックして選択します。もう一度クリックすると、その一部を選択できます。',
+  'studio.edit.flat.title': '描かれたシーン',
+  'studio.edit.flat.body':
+    'このシーンはコードで描かれた 1 枚の絵なので、つかめる個別のものはありません。変えたい部分に印を付けると、AI がそこだけを変更します。',
+  'studio.edit.flat.pin': '点に印を付ける',
+  'studio.edit.flat.box': '範囲を囲む',
+  'studio.edit.flat.clear': '印を消す',
+  'studio.edit.flat.removeMark': 'マーク {number} を削除',
+  'studio.edit.flat.send': '印を AI に送る',
+  'studio.edit.flat.rebuild': 'AI に 3D で作り直してもらう',
+  'studio.edit.flat.rebuildWhy':
+    'ものを手でドラッグするには 3D シーンが必要です。',
+  'studio.edit.flat.rebuildDraft':
+    'このシーンを見た目はそのままに 3D ワールドとして作り直して、中のものを手で動かせるようにして。',
+  'studio.edit.failure.mismatch':
+    'このシーンのファイルには描画されていないものがあるため、手で編集できません。AI にシーンの修正を依頼してください。',
+  'studio.edit.failure.formula':
+    'この値の数式は長すぎて、これ以上ずらせません。AI に変更を依頼してください。',
+  'studio.edit.failure.refused': 'シーンにはその変更を収められません。',
+  'studio.edit.failure.missing':
+    '選択した後にそのものが変更されました。もう一度選択してください。',
+  'studio.edit.failure.failed': '変更を保存できませんでした。',
+  'studio.edit.save': '保存',
+  'studio.edit.saveHint': '保存するまで、シーンには何も書き込まれません',
+  'studio.edit.discard': '破棄',
+  'studio.edit.discardHint':
+    '前回の保存以降の変更をすべて取り消し、シーンを元どおりに戻します',
+  'studio.edit.unsaved': '未保存 {count} 件',
+  'studio.edit.many': '{count} 個',
+  'studio.edit.show': '表示',
+  'studio.edit.lockShort': 'ロック',
+  'studio.edit.parent': '全体',
+  'studio.edit.parentHint': 'これを含む全体を選択します',
+  'studio.edit.solo': 'ソロ',
+  'studio.edit.soloHint':
+    '作業中、選択したものだけを表示し、ほかを隠します。シーンは何も変更されません。',
+  'studio.edit.copyNote':
+    '1 つのルールが描く多数のコピーの 1 つです。これだけを変えるには AI に依頼し、すべてを動かすには全体を選択してください。',
+  'studio.edit.expand': '開く',
+  'studio.edit.collapse': '閉じる',
+  'studio.edit.unlock': 'ロック解除',
+  'studio.edit.lockedHint':
+    'ロック中: 選んだり AI に尋ねたりはできますが、動かせません。押すとロックを解除します。',
+  'studio.edit.unlockedHint':
+    'ロック解除中: 動かせます。押すと再びロックします。',
+  'studio.edit.lockedWhy':
+    'ロック中です。動かしたり削除したりするにはロックを解除してください。',
+  'studio.edit.hideHint': '編集中だけ隠します。シーン自体は変わりません。',
+  'studio.edit.soloOn': '単独で表示中。押すとすべてを再び表示します。',
+  'studio.edit.soloInside': '中のものが単独で表示されています',
+  'studio.edit.offInScene': 'シーンでオフ',
+  'studio.edit.turnOn': 'オンにする',
+  'studio.edit.turnOnHint':
+    'シーン自体でオフになっています。オンに戻すと、保存で残ります。',
+  'studio.edit.panHint': 'Space を押したままドラッグすると表示を動かせます。',
 } as const;
 
 export default studio;

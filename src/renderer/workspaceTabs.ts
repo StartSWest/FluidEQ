@@ -27,6 +27,7 @@ export type TWorkspaceTab =
   | 'community'
   | 'forum'
   | 'games'
+  | 'mic'
   | 'config';
 
 /**
@@ -58,13 +59,14 @@ export const WORKSPACE_TABS: TWorkspaceTab[] = [
   'eq',
   'presets',
   'convolution',
-  'video',
+  'community',
   'library',
   'karaoke',
-  'community',
+  'video',
   'forum',
   'dsp',
   'share',
+  'mic',
   'games',
   'config',
 ];

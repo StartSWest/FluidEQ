@@ -40,11 +40,34 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   width: 168px;
 }
 
+.dsp-rail-level,
 .dsp-rail-processors,
+.dsp-rail-output,
 .dsp-rail-playback {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+// The Normalizer, first as it is first in the audio, set apart as the
+// crossfade is below: no preset switches it or carries it, so its lamp must
+// not read as one more stage the chain owns. The same rule and spacing as the
+// playback group, mirrored under it.
+.dsp-rail-level {
+  gap: 5px;
+  margin-bottom: 11px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid $menu-rule;
+}
+
+// The Master, last as it is last in the audio, set apart under the filters as
+// the Normalizer is over them (Ivan, 2026-11-26): the listener's output level,
+// which no preset switches or carries. The playback group's rule and spacing.
+.dsp-rail-output {
+  gap: 5px;
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid $menu-rule;
 }
 
 // Crossfade schedules the player; it is not a filter in the signal chain.
@@ -54,7 +77,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   gap: 5px;
   margin-top: 11px;
   padding-top: 10px;
-  // The rails' own divider (`$menu-rule`), the Plus rail's over an add-on's places:
+  // The rails' own divider (`$menu-rule`), the Plus rail's over What's New:
   // one line for a rail, not a white of its own.
   border-top: 1px solid $menu-rule;
 }
@@ -122,7 +145,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // opaque square under the pointer read as a card appearing (2026-09-26).
   &:hover:not(:disabled) {
     background: $hover-lift;
-    color: rgba($white, 0.86);
+    color: color-mix(in srgb, $ink 86%, transparent);
   }
 }
 
@@ -163,9 +186,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   width: 22px;
   height: 22px;
   padding: 2px;
-  border: 1px solid rgba($white, 0.045);
+  // The controls' edge at rest, no fill: it had a white hairline of its own
+  // round a dark well.
+  border: 1px solid $edge-rest;
   border-radius: $radius-xs;
-  background: $surface-plot;
+  background: none;
   transition:
     background 140ms ease,
     border-color 140ms ease,
@@ -198,8 +223,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 }
 
 .dsp-rail-tab.is-active .dsp-section-icon {
-  border-color: color-mix(in srgb, $secondary-default 20%, transparent);
-  background: $selected-accent;
+  border-color: $edge-lit;
   color: $secondary-default;
 }
 
@@ -217,7 +241,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   flex: 0 0 auto;
   width: 7px;
   height: 7px;
-  border: 1px solid rgba($white, 0.1);
+  border: 1px solid color-mix(in srgb, $edge-tint 10%, transparent);
   border-radius: 50%;
   background: $track-well;
   // Flat, like every lamp now: no halo round the dot.
@@ -232,6 +256,75 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 .dsp-rail-tab.is-on .dsp-rail-lamp {
   border-color: color-mix(in srgb, $active 58%, transparent);
   background: $active;
+}
+
+// A STAGE'S ROW (`DspRailRow`), on the Mic tab's, the DSP page's and the
+// Gaming Lab's rails: the button that chooses the stage, then the stage's own
+// switch beside it, since a switch cannot live inside a button. The chosen
+// row's highlight is the ROW's: one band across the button and the switch,
+// with the switch's own air after it so it never meets the band's edge, and
+// the switch at the same place on every row, chosen or not (Ivan,
+// 2026-11-25: "I want the toggles to be inside the selected, the highlight.
+// So it's like a full band with the toggle inside. And make sure there is
+// padding after the toggle"). The same day's first answer, a band that
+// stopped a gap short of the switch, was sent back.
+.dsp-rail-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  border-radius: $radius-s;
+  transition: background 140ms ease;
+
+  > .dsp-rail-tab {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  // The button's own highlight hands over to the row's, so the band does not
+  // stop at the button's edge.
+  &.is-active {
+    background: $selected-accent;
+
+    > .dsp-rail-tab.is-active {
+      border-color: transparent;
+      background: none;
+    }
+  }
+
+  // Switched off: its name a step quieter, as the Mic rail has read since
+  // mockup A. Not over a row already out of reach, which is quieter still.
+  &.is-off > .dsp-rail-tab:not(:disabled) .dsp-rail-name {
+    opacity: 0.55;
+  }
+
+  // The switch says on or off while it is there; the lamp comes back where
+  // the switch goes with the words (`_dspStudio.scss`, `GamingLab.scss`).
+  &.has-switch .dsp-rail-lamp {
+    display: none;
+  }
+}
+
+// The switch's column, the same width on every row whether the row has a
+// switch or not, so every button ends at one place down the rail. The app's
+// switch, at the size a tight row may set (`Switch.scss`).
+.dsp-rail-switch {
+  display: inline-flex;
+  box-sizing: content-box;
+  width: 32px;
+  flex: 0 0 auto;
+  padding-right: 10px;
+
+  .switch {
+    --switch-width: 32px;
+    --switch-height: 17px;
+  }
+
+  // A rail with no switch on any row (the Gaming Lab's, while the game's
+  // sound is not the one on) keeps no column for one.
+  .dsp-rail:not(:has(.dsp-rail-row.has-switch)) & {
+    display: none;
+  }
 }
 
 .dsp-stage {

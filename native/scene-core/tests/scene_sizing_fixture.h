@@ -1,5 +1,9 @@
-// Written by .erb/scripts/generate-sound-hops-fixture.ts from
-// src/renderer/graph/sceneSizingFixture.ts. Do not edit; regenerate.
+// Written on 2026-11-02 by .erb/scripts/generate-sound-hops-fixture.ts from
+// the page's size ladders of the time (`sceneHealth.ts`, `sceneWarmup.ts`),
+// and kept as written since: the page moved to one quality ladder on
+// 2026-11-28 (`sceneLadder.ts`), which the host does not follow yet, so the
+// host draws only Full, at its pinned full size (`drawnByHostAt`). This holds
+// the host's own ladder to what it was proved against. Do not edit.
 #pragma once
 
 namespace feq::scene::fixture {
