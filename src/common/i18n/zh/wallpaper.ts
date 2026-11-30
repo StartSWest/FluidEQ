@@ -82,6 +82,10 @@ const wallpaper = {
   'wallpaper.error.host': 'Windows 无法将场景放到桌面上。请重试。',
   'wallpaper.error.renderer': '无法在桌面上绘制场景。请重试。',
   'wallpaper.error.audio': '桌面场景已失去音乐信号。请重试。',
+  'wallpaper.error.peerNotPlayable':
+    'FluidWallpapers 正在播放你的桌面，无法播放此场景。该屏幕保持原来的显示。',
+  'wallpaper.error.peerFailed':
+    'FluidWallpapers 正在播放你的桌面，但未能将此场景放到该屏幕上。请重试。',
 } as const;
 
 export default wallpaper;

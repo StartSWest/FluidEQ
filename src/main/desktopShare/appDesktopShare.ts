@@ -19,6 +19,7 @@ import {
   packIdOfLook,
   resolveSceneName,
 } from '../../common/scenePacks';
+import storedScenePack from '../../common/sceneStoredPack';
 import { appVersion } from '../appVersion';
 import type { IWallpaperSharing } from '../wallpaper/sharing';
 import type { IMemberLooks, IOfficialLooks } from '../wallpaper/scenes';
@@ -52,8 +53,27 @@ export interface IAppDesktopShareDeps {
   locale(): LocaleCode;
 }
 
-/** What FluidEQ reads and answers: both halves (spec §5.10). */
-const FEATURES = ['show', 'share'];
+/**
+ * What FluidEQ reads and answers: both halves (spec §5.10), and engine
+ * priority (`send`): while FluidWallpapers runs, its engine plays everything
+ * and FluidEQ sends it each scene the person sets.
+ */
+const FEATURES = ['show', 'share', 'send'];
+
+/**
+ * One of the member's own scenes as the pack FluidEQ plays it, for
+ * FluidWallpapers to play (engine priority, §3): the stored form every member
+ * rule is checked against (`checkMemberScene`), as UTF-8 JSON. Nothing else
+ * is ever given: a published scene goes by its look id alone.
+ */
+export const ownPackOf =
+  ({ member }: Pick<IAppDesktopShareDeps, 'member'>) =>
+  (lookId: string): string | undefined => {
+    const scene = member.loadVisible(lookId);
+    return scene?.own === true
+      ? JSON.stringify(storedScenePack(scene.pack))
+      : undefined;
+  };
 
 /** Our scene for the other app: a lookup key and a name, nothing it could run. */
 export const shareSceneOf =
@@ -134,6 +154,9 @@ export const createAppDesktopShare = (
     channel,
     helperRunning: createHelperRunning({ sessionId: currentSessionId }),
     sceneOf: shareSceneOf(deps),
+    isOwnScene: (lookId) =>
+      !isPremiumLookId(lookId) && deps.member.loadVisible(lookId)?.own === true,
+    ownPack: ownPackOf(deps),
     newTakeId: () => newTakeId(),
     logger: log,
   });

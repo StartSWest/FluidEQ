@@ -48,6 +48,8 @@ export interface IOurDeskInput {
   own: readonly IWallpaperScreen[];
   /** Our scene for the other app, or none when it cannot be said. */
   sceneOf(lookId: string): IShareScene | undefined;
+  /** How every background of ours draws; absent, the state says neither. */
+  playSettings?: TPlaySettings;
 }
 
 /** A monitor as the protocol names it: physical pixels, as Windows has them. */
@@ -86,12 +88,19 @@ export const screensOf = (
   return kept;
 };
 
+/** How every background of FluidEQ's draws, as it travels in `IPlay`. */
+export type TPlaySettings = Pick<IPlay, 'frameRate' | 'quality'>;
+
 /**
- * How a monitor's scene is drawn, for the next player (advisory). The
- * backgrounds' frame rate joins it once the shared `IPlay` carries one
- * (`backgroundPerformance` in `wallpaperFrameRate.ts`).
+ * How a monitor's scene is drawn, for the next player: its motion, hour and
+ * mouse, and the rate and quality every background of FluidEQ's draws at,
+ * which the other app plays that monitor at (engine priority, Ivan
+ * 2026-11-30).
  */
-export const playOf = (choice: IWallpaperChoice): IPlay => ({
+export const playOf = (
+  choice: IWallpaperChoice,
+  settings: TPlaySettings = {},
+): IPlay => ({
   input: choice.motion === 'calm' ? 'calm' : 'music',
   // Only a time of day set by hand is a number the other app can take; the
   // window's Brightness and the clock are FluidEQ's own to follow.
@@ -106,6 +115,8 @@ export const playOf = (choice: IWallpaperChoice): IPlay => ({
       }
     : {}),
   interactive: answersMouse(choice),
+  ...(settings.frameRate ? { frameRate: settings.frameRate } : {}),
+  ...(settings.quality ? { quality: settings.quality } : {}),
 });
 
 const STATUS: Partial<Record<IWallpaperScreen['phase'], TMonitorStatus>> = {
@@ -147,7 +158,9 @@ const savedBody = (
     return {
       claimedAt: date.claimedAt,
       chosenIn: date.chosenIn,
-      ...(scene ? { scene, play: playOf(entry.choice) } : {}),
+      ...(scene
+        ? { scene, play: playOf(entry.choice, input.playSettings) }
+        : {}),
     };
   }
   const date = stop ?? UNDATED;
@@ -184,7 +197,7 @@ export const ourState = (input: IOurDeskInput): IStateMessage => {
       claimedAt: date.claimedAt,
       chosenIn: date.chosenIn,
       scene,
-      play: playOf(screen),
+      play: playOf(screen, input.playSettings),
     };
   });
   // Every helper of ours counts, whether or not its monitor could be said.

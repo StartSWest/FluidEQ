@@ -53,6 +53,7 @@ const RETRYABLE: readonly TWallpaperError[] = [
   'renderer',
   'audio',
   'refused',
+  'peer-failed',
 ];
 
 /**

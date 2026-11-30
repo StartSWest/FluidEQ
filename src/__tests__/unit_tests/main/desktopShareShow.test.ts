@@ -45,6 +45,8 @@ const setup = (helperRuns = false) => {
     channel,
     helperRunning,
     sceneOf,
+    isOwnScene: () => false,
+    ownPack: () => undefined,
     newTakeId: () => 'take-0001',
     logger: quiet,
   });
@@ -230,6 +232,8 @@ describe('the launch (§5.5 steps 1 and 4)', () => {
       channel: channelOf(undefined),
       helperRunning: () => Promise.reject(new Error('never asked')),
       sceneOf,
+      isOwnScene: () => false,
+      ownPack: () => undefined,
       newTakeId: () => 'take-0001',
       logger: quiet,
     });
@@ -272,6 +276,8 @@ describe('the launch (§5.5 steps 1 and 4)', () => {
           answer = resolve;
         }),
       sceneOf,
+      isOwnScene: () => false,
+      ownPack: () => undefined,
       newTakeId: () => 'take-0001',
       logger: quiet,
     });
@@ -295,6 +301,8 @@ describe('the launch (§5.5 steps 1 and 4)', () => {
       channel: channelOf(link),
       helperRunning: () => Promise.reject(new Error('tasklist is missing')),
       sceneOf,
+      isOwnScene: () => false,
+      ownPack: () => undefined,
       newTakeId: () => 'take-0001',
       logger: { ...quiet, warn },
     });

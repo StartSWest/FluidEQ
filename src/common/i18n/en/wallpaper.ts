@@ -97,6 +97,10 @@ const wallpaper = {
     'The scene could not draw on the desktop. Try again.',
   'wallpaper.error.audio':
     'The desktop scene lost its music signal. Try again.',
+  'wallpaper.error.peerNotPlayable':
+    'FluidWallpapers is playing your desktop and can’t play this scene. That screen keeps what it was showing.',
+  'wallpaper.error.peerFailed':
+    'FluidWallpapers is playing your desktop and couldn’t put this scene on that screen. Try again.',
 } as const;
 
 export default wallpaper;

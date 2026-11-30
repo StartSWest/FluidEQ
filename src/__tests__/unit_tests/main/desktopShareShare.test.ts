@@ -45,6 +45,8 @@ const setup = () => {
     channel: channelOf(link),
     helperRunning: () => Promise.resolve(false),
     sceneOf,
+    isOwnScene: () => false,
+    ownPack: () => undefined,
     newTakeId: () => {
       taken += 1;
       return `take-${String(taken).padStart(4, '0')}`;

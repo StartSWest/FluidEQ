@@ -53,6 +53,8 @@ export const ERROR_KEYS: Record<TWallpaperError, TranslationKey> = {
   host: 'wallpaper.error.host',
   renderer: 'wallpaper.error.renderer',
   audio: 'wallpaper.error.audio',
+  'peer-not-playable': 'wallpaper.error.peerNotPlayable',
+  'peer-failed': 'wallpaper.error.peerFailed',
 };
 
 export const PAUSE_KEYS: Record<TWallpaperPause, TranslationKey> = {

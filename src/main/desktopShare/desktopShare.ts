@@ -9,8 +9,6 @@ import {
   mergeDesk,
   peerReads,
   type ICommandMessage,
-  type IShareLogger,
-  type IShareScene,
   type IStateMessage,
   type TShareMessage,
 } from '../../common/desktopShare/protocol';
@@ -21,9 +19,11 @@ import {
   type IPlanInput,
   type TTieKeeps,
 } from './deskPlan';
-import type { IPeerLink } from './peerLink';
+import { createLaunchGate } from './launchGate';
 import { ourState, rectOf, screensOf } from './ourDesk';
+import { createSends } from './sends';
 import { commandOf, heldTargets, peerScreenOn } from './shareView';
+import type { IDesktopShareDeps } from './shareDeps';
 import { createTakes } from './takes';
 
 /**
@@ -62,38 +62,32 @@ import { createTakes } from './takes';
  * A `show` peer alone: a set while it plays is kept, and plays when it goes
  * (our desk comes back then); it is sent no take or command.
  *
+ * With a peer that also declared `send` (FluidWallpapers' engine-priority
+ * spec, §8): while it runs, its engine is the only one on the desktop.
+ * - **Nothing of ours starts** while it is connected (`holds`), at launch
+ *   included; ours never takes.
+ * - **A set is sent** (`send`, `sends.ts`), the member's own scenes as the
+ *   pack itself when it asks (`want`).
+ * - **Its automatic take is granted** whatever we play: it comes once its
+ *   engine plays every monitor we played (its takeover, §4), so ours lets go
+ *   with no gap; we never let go before it asks.
+ * - **Found already playing**, ours playing nothing: our saved choices newer
+ *   than its own are sent, so the desk ends the same whichever app started
+ *   first.
+ * - **It goes**: ours carries its desk on, our own packs included (§8.3).
+ *
  * No clock anywhere: every step answers an event of the link's, the
  * manager's, or the person's. FluidEQ's own, not a copied file.
  */
 
-/** The channel, as FluidEQ has it now (`shareChannel.ts`). */
-export interface IShareChannel {
-  /** The link while FluidWallpapers is installed; none otherwise. */
-  link(): IPeerLink | undefined;
-  /** A trigger (§5.2.4): FluidWallpapers looked for, the link made or retried. */
-  trigger(): void;
-  /** A link was made: listen to it. Returns how to stop. */
-  onLink(listener: (link: IPeerLink) => void): () => void;
-}
-
-export interface IDesktopShareDeps {
-  channel: IShareChannel;
-  /**
-   * Today's check (§5.5 step 4), awaited, only while FluidWallpapers is
-   * installed and has not been heard: its desktop helper runs here.
-   */
-  helperRunning(): Promise<boolean>;
-  /** Our scene for the peer, or none when it cannot be said. */
-  sceneOf(lookId: string): IShareScene | undefined;
-  /** A take's id (`peerCrypto.ts`'s `newTakeId`). */
-  newTakeId(): string;
-  logger?: IShareLogger;
-}
+export type { IDesktopShareDeps, IShareChannel } from './shareDeps';
 
 export const createDesktopShare = ({
   channel,
   helperRunning,
   sceneOf,
+  isOwnScene,
+  ownPack,
   newTakeId,
   logger = console,
 }: IDesktopShareDeps): IWallpaperSharing => {
@@ -106,7 +100,6 @@ export const createDesktopShare = ({
   let bothOnVerdict: 'ours' | 'theirs' | undefined;
   /** The launch held our desk back for the other app's helper (step 4). */
   let heldAtLaunch = false;
-  let warnedCheck = false;
   /** We granted the peer's take: nothing of ours starts until it plays or goes. */
   let lentToPeer = false;
   let restoredDone = false;
@@ -116,11 +109,15 @@ export const createDesktopShare = ({
   let connection = 0;
   /** The peer of this connection declared `share`, kept for when it goes. */
   let peerShared = false;
+  /** The peer of this connection declared `send`, kept for when it goes. */
+  let peerSent = false;
   /** The peer's choices asked about and not played, never asked again. */
   const tried = new Set<string>();
 
   const peerPlays = () => theirs !== undefined && theirs.engine !== 'off';
-  const holds = () => peerPlays() || lentToPeer;
+  /** The peer's engine plays everything while it runs (engine priority). */
+  const sendPeer = () => peerReads(channel.link()?.peer(), 'set');
+  const holds = () => peerPlays() || lentToPeer || sendPeer();
   /** The peer takes, commands and carries on (§5.10). */
   const sharePeer = () => peerReads(channel.link()?.peer(), 'take');
 
@@ -131,6 +128,10 @@ export const createDesktopShare = ({
     own: current.ownScreens(),
     sceneOf,
     playable: current.playable,
+    // Our own scene, which FluidWallpapers played from the pack we sent it,
+    // plays here from ours: the same pack (engine priority, §8.3).
+    holdsLocal: (lookId) => isOwnScene(lookId) && current.playable(lookId),
+    playSettings: current.playSettings(),
   });
 
   /** Our desk to the peer, if it reads it and it changed; latest only. */
@@ -155,7 +156,16 @@ export const createDesktopShare = ({
   const settleEngines = () => {
     const peer = channel.link()?.peer();
     const held = desk?.held() ?? [];
-    if (!desk || !peer || !theirs || !peerPlays() || held.length === 0) {
+    if (
+      !desk ||
+      !peer ||
+      !theirs ||
+      !peerPlays() ||
+      held.length === 0 ||
+      // Engine priority: it plays first and then asks (`take auto`); ours
+      // letting go here, before its monitors are up, would blank them.
+      sendPeer()
+    ) {
       bothOnVerdict = undefined;
       return;
     }
@@ -213,6 +223,7 @@ export const createDesktopShare = ({
   const takes = createTakes({
     link: () => channel.link(),
     sharePeer,
+    sendPeer,
     ourNewest,
     weHold: () => (desk?.held().length ?? 0) > 0,
     newTakeId,
@@ -227,12 +238,30 @@ export const createDesktopShare = ({
   });
   const { take } = takes;
 
+  const sends = createSends({
+    link: () => channel.link(),
+    sendPeer,
+    newId: newTakeId,
+    desk: () => desk,
+    input: inputOf,
+    ownPack,
+    logger,
+  });
+
   /** §5.5 step 2, once per connection: both read, something to play: take it. */
   const considerLaunch = () => {
     if (!desk || !restoredDone || !theirs || !sharePeer() || launchDecided) {
       return;
     }
     launchDecided = true;
+    if (sendPeer()) {
+      // Ours never takes: what it misses of ours is sent instead. While ours
+      // plays, its takeover carries that desk over itself (§4).
+      if (desk.held().length === 0) {
+        sends.sendNewer(theirs.monitors);
+      }
+      return;
+    }
     if (peerPlays() || desk.held().length > 0 || takes.pending()) {
       return;
     }
@@ -260,7 +289,11 @@ export const createDesktopShare = ({
     }
     settleEngines();
     desk?.sharingChanged();
-    if (first && heldAtLaunch && !peerPlays()) {
+    if (first && heldAtLaunch && sendPeer()) {
+      // Engine priority: its engine plays while it runs, and ours waits on
+      // it; our newer choices go to it (`considerLaunch`).
+      heldAtLaunch = false;
+    } else if (first && heldAtLaunch && !peerPlays()) {
       // The launch held our desk back for a helper it now says it does not
       // run: ours comes back (FW-2 review, M1).
       heldAtLaunch = false;
@@ -271,6 +304,7 @@ export const createDesktopShare = ({
         adoptNewer();
       } else if (
         wasPlaying &&
+        !sendPeer() &&
         !takes.pending() &&
         message.monitors.some((each) => each.scene !== undefined)
       ) {
@@ -316,6 +350,12 @@ export const createDesktopShare = ({
         return;
       case 'command':
         onCommand(message);
+        return;
+      case 'placed':
+        sends.onPlaced(message);
+        return;
+      case 'want':
+        sends.onWant(message);
         break;
       default:
     }
@@ -326,7 +366,11 @@ export const createDesktopShare = ({
     const lent = lentToPeer;
     const lastDesk = theirs?.monitors ?? [];
     const shared = theirs !== undefined && peerShared;
+    // A `send` peer held our desk for as long as it was connected.
+    const sent = peerSent;
     theirs = undefined;
+    peerSent = false;
+    sends.gone();
     lastSent = undefined;
     bothOnVerdict = undefined;
     lentToPeer = false;
@@ -337,7 +381,7 @@ export const createDesktopShare = ({
       return;
     }
     desk.sharingChanged();
-    if (shared && (wasPlaying || lent)) {
+    if (shared && (wasPlaying || lent || sent)) {
       // Carry on (§5.6): every monitor as it was, its desk if it played,
       // ours if it never did.
       logger.info(
@@ -362,27 +406,27 @@ export const createDesktopShare = ({
       launchDecided = false;
       tried.clear();
       peerShared = peerReads(peer, 'take');
+      peerSent = peerReads(peer, 'set');
       tell();
     });
     link.onMessage(onMessage);
     link.onDisconnected(onGone);
-    link.onDrain(tell);
+    link.onDrain(() => {
+      tell();
+      sends.drained();
+    });
   });
 
-  /** Whether the other app's helper runs here; a check that fails is no. */
-  const otherHelperRuns = async (): Promise<boolean> => {
-    try {
-      return await helperRunning();
-    } catch (error) {
-      if (!warnedCheck) {
-        warnedCheck = true;
-        logger.warn(
-          `Desktop sharing: FluidWallpapers could not be looked for (${String(error)}); backgrounds come back`,
-        );
-      }
-      return false;
-    }
-  };
+  const launch = createLaunchGate({
+    channel,
+    helperRunning,
+    heard: () => theirs !== undefined,
+    sendPeer,
+    held: () => {
+      heldAtLaunch = true;
+    },
+    logger,
+  });
 
   return {
     attach: (current) => {
@@ -409,29 +453,7 @@ export const createDesktopShare = ({
 
     beforePlace: () => channel.trigger(),
 
-    launch: async () => {
-      const link = channel.link();
-      if (!link) {
-        // FluidWallpapers is not installed: exactly as before.
-        return true;
-      }
-      await link.settled();
-      if (theirs) {
-        return true;
-      }
-      const runs = await otherHelperRuns();
-      if (theirs) {
-        // It spoke while its helper was looked for: its state is the word.
-        return true;
-      }
-      if (runs) {
-        heldAtLaunch = true;
-        logger.info(
-          "Desktop sharing: FluidWallpapers' desktop runs here; ours waits",
-        );
-      }
-      return !runs;
-    },
+    launch,
 
     restored: () => {
       restoredDone = true;
@@ -442,7 +464,11 @@ export const createDesktopShare = ({
       channel.link()?.close('quit');
     },
 
-    mustTake: () => holds() && sharePeer(),
+    mustTake: () => holds() && sharePeer() && !sendPeer(),
+
+    mustSend: sendPeer,
+
+    send: sends.sendOne,
 
     take: () => {
       const asked = connection;

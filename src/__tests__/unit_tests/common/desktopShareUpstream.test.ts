@@ -63,6 +63,10 @@ const OWN = [
   'src/main/desktopShare/deskPlan.ts',
   'src/main/desktopShare/shareView.ts',
   'src/main/desktopShare/takes.ts',
+  // Engine priority: FluidEQ's sending half.
+  'src/main/desktopShare/launchGate.ts',
+  'src/main/desktopShare/sends.ts',
+  'src/main/desktopShare/shareDeps.ts',
 ];
 
 const FOLDERS = ['src/common/desktopShare', 'src/main/desktopShare'];

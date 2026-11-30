@@ -99,6 +99,10 @@ const wallpaper = {
     "La scène n'a pas pu s'afficher sur le Bureau. Réessayez.",
   'wallpaper.error.audio':
     'La scène du Bureau a perdu le signal musical. Réessayez.',
+  'wallpaper.error.peerNotPlayable':
+    'FluidWallpapers anime votre Bureau et ne peut pas lire cette scène. Cet écran garde ce qu’il affichait.',
+  'wallpaper.error.peerFailed':
+    'FluidWallpapers anime votre Bureau et n’a pas pu placer cette scène sur cet écran. Réessayez.',
 } as const;
 
 export default wallpaper;

@@ -98,6 +98,10 @@ const wallpaper = {
     'La escena no pudo dibujarse en el escritorio. Inténtalo de nuevo.',
   'wallpaper.error.audio':
     'La escena de escritorio perdió la señal de música. Inténtalo de nuevo.',
+  'wallpaper.error.peerNotPlayable':
+    'FluidWallpapers está reproduciendo tu escritorio y no puede reproducir esta escena. Esa pantalla sigue con lo que mostraba.',
+  'wallpaper.error.peerFailed':
+    'FluidWallpapers está reproduciendo tu escritorio y no pudo poner esta escena en esa pantalla. Inténtalo de nuevo.',
 } as const;
 
 export default wallpaper;
