@@ -97,9 +97,14 @@ export const FLUIDWALLPAPERS_PACKAGE_FAMILIES: readonly string[] = [
 /**
  * FluidWallpapers' uninstall registrations under
  * `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\`, for a build
- * installed without MSIX. None ships today (`appx` and an unpacked `dir`).
+ * installed without MSIX: the download from fluidwallpapers.com, whose
+ * installer's key is electron-builder.yml's `nsis.guid` (FluidWallpapers'
+ * tests keep the two equal), and whose installer writes `InstallLocation`
+ * there (build/installer.nsh).
  */
-export const FLUIDWALLPAPERS_UNINSTALL_KEYS: readonly string[] = [];
+export const FLUIDWALLPAPERS_UNINSTALL_KEYS: readonly string[] = [
+  'c05ffc04-bb3c-5a87-93c2-ec033892fed7',
+];
 
 const INT32_MIN = -2_147_483_648;
 const INT32_MAX = 2_147_483_647;
