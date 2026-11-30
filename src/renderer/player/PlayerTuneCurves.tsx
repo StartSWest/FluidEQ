@@ -62,12 +62,17 @@ const restartStay = (layer: HTMLElement, isHeld: boolean) => {
 const plainId = (id: string) => id.replace(/[^a-zA-Z0-9_-]/g, '');
 
 /**
- * How much the curve under the hand stands out, and the others stand back:
- * twice its own width and no halo (Ivan, 2026-11-30, of +2.5px with a halo:
- * "esta muy gorda ... make it just x2 the normales ones").
+ * How much the curve under the hand stands out, and the others stand back,
+ * so it reads as twice the others' weight (Ivan, 2026-11-30: "make it just x2
+ * the normales ones", then "still fat"). Measured in his window at x2 the
+ * line was 4px over a 7px dark edge, and the others, at 40%, read as
+ * hairlines: half again its width, an edge 1.5px wider than any line, and
+ * the others at 60%.
  */
-const FOCUS_SCALE = 2;
-const BACK_OPACITY = 0.4;
+const FOCUS_SCALE = 1.5;
+const BACK_OPACITY = 0.6;
+/** The dark edge under each line, past the line itself. */
+const EDGE_EXTRA = 1.5;
 
 const CurvesDrawing = ({
   width,
@@ -173,7 +178,7 @@ const CurvesDrawing = ({
             <path
               className="player-tune-curves__edge"
               d={d}
-              strokeWidth={lineWidth + 3}
+              strokeWidth={lineWidth + EDGE_EXTRA}
             />
             {curve.line.glow && !isFocus && (
               <path
