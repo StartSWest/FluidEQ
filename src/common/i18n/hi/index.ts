@@ -36,6 +36,7 @@ import dspStageSave from './dspStageSave';
 import ownPresets from './ownPresets';
 import presetShare from './presetShare';
 import presetRating from './presetRating';
+import presetCommunity from './presetCommunity';
 import wavePreset from './wavePreset';
 import gaming from './gaming';
 import mic from './mic';
@@ -104,6 +105,7 @@ const hi: Partial<Dictionary> = {
   ...ownPresets,
   ...presetShare,
   ...presetRating,
+  ...presetCommunity,
   ...wavePreset,
   ...gaming,
   ...mic,

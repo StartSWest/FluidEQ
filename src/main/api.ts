@@ -59,6 +59,7 @@ import { recoveredProfilesBridge } from './recoveredProfilesBridge';
 import { sceneInsightsBridge } from './sceneInsightsBridge';
 import { sceneStoreBridge } from './sceneStoreBridge';
 import { presetLinkBridge } from './presetLinkBridge';
+import { presetCommunityBridge } from './presetCommunityBridge';
 import { creatorBridge } from './creatorBridge';
 import { plusReviewBridge } from './plusReviewBridge';
 import { studioAgentBridge } from './studioAgentBridge';
@@ -422,6 +423,7 @@ export default {
     ...sceneInsightsBridge,
     ...sceneStoreBridge,
     ...presetLinkBridge,
+    ...presetCommunityBridge,
     ...creatorBridge,
     ...plusReviewBridge,
     ...studioAgentBridge,

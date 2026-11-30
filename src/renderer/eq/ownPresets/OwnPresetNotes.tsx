@@ -10,6 +10,7 @@ import MenuIcon from '../../icons/MenuIcon';
 import { useTranslation } from '../../utils/I18nContext';
 import { PresetNotesBody } from '../presetCard/PresetNotes';
 import PresetRatingPanel from './rating/PresetRatingPanel';
+import CommunityListingRow from '../people/CommunityListingRow';
 
 interface IOwnPresetNotesProps {
   preset: IDspCatalogEntry;
@@ -135,6 +136,8 @@ export const OwnPresetNotes = ({
           </button>
         </div>
       )}
+      {/* In Community or not, and the press that changes it. */}
+      {!isAskingDelete && <CommunityListingRow preset={preset} />}
       {/* A preset that came by a short link, or that went out under one:
           its stars and reviews, above what it is made of. */}
       {preset.sharedId && (

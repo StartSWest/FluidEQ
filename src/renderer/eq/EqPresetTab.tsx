@@ -10,7 +10,6 @@ import {
   NONE_CHAIN_ID,
   QUICK_DSP_PRESETS,
   activeDspPresetId,
-  dspPresetRowHint,
   useDspPresetCatalog,
   type IDspCatalogEntry,
 } from '../dsp/dspPresetCatalog';
@@ -20,7 +19,6 @@ import {
   useDspSettings,
 } from '../dsp/store';
 import { useDspPresetSelection } from '../dsp/useDspPresetSelection';
-import { toggleFavouriteDspPreset } from '../dsp/favouriteDspPresets';
 import MenuIcon from '../icons/MenuIcon';
 import GameSoundPresetButton from '../games/GameSoundPresetButton';
 import { useSoundingGame } from '../games/useGameSound';
@@ -29,28 +27,32 @@ import { useFluidEqLayers } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
 import { useKnownAudioEngineStatus } from '../utils/useAudioEngineStatus';
 import {
-  setEqPresetQuery,
   takeEqPresetToShow,
   useEqPresetQuery,
   useEqPresetToShow,
 } from './eqLayerTab';
 import NewPresetTile from './ownPresets/NewPresetTile';
-import OwnPresetTile from './ownPresets/OwnPresetTile';
 import {
   OwnPresetNotes,
   OwnPresetsEmptyNotes,
 } from './ownPresets/OwnPresetNotes';
 import useOwnPresetActions from './ownPresets/useOwnPresetActions';
 import { FactoryPresetNotes } from './presetCard/PresetNotes';
-import PresetTile from './presetCard/PresetTile';
+import EqPresetTiles from './EqPresetTiles';
 import usePresetCurveDesign from './presetCard/usePresetCurveDesign';
 import OwnPresetExportDialog from './ownPresets/share/OwnPresetExportDialog';
-import {
-  copyPresetLink,
-  sharePresetToForum,
-} from './ownPresets/share/presetShareActions';
 import SharedPresetImportDialog from './ownPresets/share/SharedPresetImportDialog';
-import type { ErrorDescription } from '../../common/errors';
+import {
+  CommunitySort,
+  PeopleListBody,
+  PeopleRailGroups,
+  peopleGroupLabel,
+} from './people/PeopleRail';
+import { takePeopleTry, usePeopleTryAsked } from './people/peopleTrialState';
+import usePeopleTab, {
+  isPeopleGroup,
+  type TPeopleGroup,
+} from './people/usePeopleTab';
 
 type TPresetGroup = 'favorites' | 'saved' | 'classic' | 'genre';
 
@@ -85,8 +87,7 @@ const EqPresetTab = () => {
   const { t } = useTranslation();
   const settings = useDspSettings();
   const { favorites, catalog } = useDspPresetCatalog(t);
-  const { isEnabled, isBlockingError, voicing, setGlobalError } =
-    useFluidEqLayers();
+  const { isEnabled, isBlockingError, voicing } = useFluidEqLayers();
   const status = useKnownAudioEngineStatus();
   const isApo = status?.engine === 'apo';
   const query = useEqPresetQuery().trim().toLocaleLowerCase();
@@ -119,7 +120,9 @@ const EqPresetTab = () => {
   const playingGroup = groups.find((group) =>
     members[group].some((preset) => preset.id === activeId),
   );
-  const [picked, setPicked] = useState<TPresetGroup | undefined>(undefined);
+  const [picked, setPicked] = useState<TPresetGroup | TPeopleGroup | undefined>(
+    undefined,
+  );
   // A preset the tab was asked to show (`showEqPreset`): asked, then held
   // once taken, until the listener plays one here, another starts playing
   // from anywhere (the titlebar's plate, a song's sound), or the tab is asked
@@ -138,11 +141,6 @@ const EqPresetTab = () => {
     shownId === undefined
       ? undefined
       : groups.find((one) => members[one].some((p) => p.id === shownId));
-  const group: TPresetGroup =
-    (toShow === undefined ? picked : undefined) ??
-    shownGroup ??
-    playingGroup ??
-    'genre';
   const [pointedAt, setPointedAt] = useState<string | undefined>(undefined);
   const [renamingId, setRenamingId] = useState<string | undefined>(undefined);
   const [askingId, setAskingId] = useState<string | undefined>(undefined);
@@ -153,6 +151,58 @@ const EqPresetTab = () => {
   const own = useOwnPresetActions();
   const curveDesign = usePresetCurveDesign();
   const gridRef = useRef<HTMLDivElement>(null);
+  // Not while a preset is being put on: disabling every tile for that half
+  // second dimmed the whole grid and brought it back, which read as every
+  // preset blinking at each press (Ivan, 2026-11-17). A second press needs
+  // no guard either: `apply` counts its presses and only the last one lands.
+  const isDisabled = isBlockingError || !isEnabled;
+  const people = usePeopleTab({
+    catalog,
+    query,
+    isDisabled,
+    curveDesign,
+    onPoint: setPointedAt,
+  });
+  const peopleGroups: readonly string[] = people.groups;
+  // A people group the server no longer offers falls back like any other.
+  const pickedGroup =
+    picked !== undefined &&
+    (!isPeopleGroup(picked) || peopleGroups.includes(picked))
+      ? picked
+      : undefined;
+  const group: TPresetGroup | TPeopleGroup =
+    (toShow === undefined ? pickedGroup : undefined) ??
+    shownGroup ??
+    playingGroup ??
+    'genre';
+  const peopleGroup = !query && isPeopleGroup(group) ? group : undefined;
+
+  // A Featured or Community row picked in the preset picker: its group
+  // opened, and the preset tried here, where the trial lives.
+  const askedTry = usePeopleTryAsked();
+  const askedPreset = people.find(askedTry);
+  useLayoutEffect(() => {
+    if (!askedPreset) {
+      return;
+    }
+    takePeopleTry();
+    setPicked(askedPreset.featured ? 'featured' : 'community');
+    setPointedAt(undefined);
+    people.press(askedPreset);
+    gridRef.current
+      ?.querySelector(`[data-preset-id="${CSS.escape(askedPreset.id)}"]`)
+      ?.scrollIntoView({ block: 'nearest' });
+    // `people.press` is a new function each render; the ask is what matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per ask
+  }, [askedPreset]);
+
+  /** A group chosen in the rail: leaving From people ends a trial. */
+  const pickGroup = (next: TPresetGroup | TPeopleGroup) => {
+    if (!isPeopleGroup(next)) {
+      people.stop();
+    }
+    setPicked(next);
+  };
 
   // The ask taken: held from now on, the group the listener had picked let
   // go of, and its tile brought into view in the grid that now holds it.
@@ -170,6 +220,8 @@ const EqPresetTab = () => {
   }, [toShow, activeId]);
 
   // A preset played is the one the notes follow, not one shown before it.
+  // A shared preset on trial is let go by the pick, which is written down
+  // (`usePeopleTrial`), so the tab's own sound is never put back over it.
   const play = (presetId: string) => {
     setHeld(undefined);
     apply(presetId).catch(() => undefined);
@@ -183,19 +235,30 @@ const EqPresetTab = () => {
         .map((preset) => [preset.id, preset] as const),
     ).values(),
   ).filter((preset) => preset.name.toLocaleLowerCase().includes(query));
-  const shown = query ? searched : members[group];
+  let shown: IDspCatalogEntry[] = [];
+  if (query) {
+    shown = searched;
+  } else if (!isPeopleGroup(group)) {
+    shown = members[group];
+  }
   // Yours, with its New preset tile ahead of what it holds.
   const isYours = !query && group === 'saved';
-  // Not while a preset is being put on: disabling every tile for that half
-  // second dimmed the whole grid and brought it back, which read as every
-  // preset blinking at each press (Ivan, 2026-11-17). A second press needs
-  // no guard either: `apply` counts its presses and only the last one lands.
-  const isDisabled = isBlockingError || !isEnabled;
+  const peopleShown = query
+    ? people.searched
+    : (peopleGroup && people.listOf(peopleGroup).presets) || [];
+  const shownCount = query
+    ? shown.length + peopleShown.length
+    : (peopleGroup && people.listOf(peopleGroup).total) || shown.length;
 
-  // A preset whose deletion is being asked holds the notes until answered.
-  const focused = catalog.find(
-    (preset) => preset.id === (askingId ?? pointedAt ?? shownId ?? activeId),
+  // A preset whose deletion is being asked holds the notes until answered;
+  // a shared preset pointed at, or the one on trial, holds them next.
+  const notedId = askingId ?? pointedAt ?? shownId;
+  const focusedPeople = people.find(
+    notedId === undefined ? people.trying : notedId,
   );
+  const focused = focusedPeople
+    ? undefined
+    : catalog.find((preset) => preset.id === (notedId ?? activeId));
   const isOwnFocused = focused?.group === 'saved';
   const showsEmptyYours =
     !query &&
@@ -225,20 +288,42 @@ const EqPresetTab = () => {
             type="button"
             className="eq-preset-tab__group"
             aria-pressed={!query && one === group}
-            onClick={() => setPicked(one)}
+            onClick={() => pickGroup(one)}
           >
             <span>{t(GROUP_LABEL[one])}</span>
             <span className="eq-preset-tab__count">{members[one].length}</span>
           </button>
         ))}
+        <PeopleRailGroups
+          groups={people.groups}
+          active={peopleGroup}
+          listOf={people.railListOf}
+          onPick={pickGroup}
+        />
       </nav>
 
       <div className="eq-preset-tab__list">
         <div className="eq-preset-tab__head">
           <strong>
-            {query ? t('eq.preset.results') : t(GROUP_LABEL[group])}
+            {query && t('eq.preset.results')}
+            {!query &&
+              t(
+                isPeopleGroup(group)
+                  ? peopleGroupLabel(group)
+                  : GROUP_LABEL[group],
+              )}
           </strong>
-          <span>{t('eq.preset.count', { count: shown.length })}</span>
+          {/* A shared list still on its way, or that did not come, has no
+              count to give: its grid says why. */}
+          {(!peopleGroup || people.listOf(peopleGroup).state === 'ready') && (
+            <span>{t('eq.preset.count', { count: shownCount })}</span>
+          )}
+          {query && people.isSearching && (
+            <span role="status">{t('presetCommunity.searching')}</span>
+          )}
+          {peopleGroup === 'community' && (
+            <CommunitySort sort={people.sort} onSort={people.setSort} />
+          )}
           {/* A preset somebody shared comes in where the listener's own
               live: a forum post, a link or a file. */}
           {isYours && (
@@ -252,7 +337,10 @@ const EqPresetTab = () => {
             </button>
           )}
         </div>
-        {shown.length === 0 && !isYours ? (
+        {shown.length === 0 &&
+        peopleShown.length === 0 &&
+        !isYours &&
+        !peopleGroup ? (
           <p className="eq-preset-tab__empty">{t('eq.preset.empty')}</p>
         ) : (
           <div
@@ -282,78 +370,35 @@ const EqPresetTab = () => {
                 </span>
               </button>
             )}
-            {shown.map((preset) => {
-              const isFavourite = favourites.has(preset.id);
-              const starLabel = t(
-                isFavourite
-                  ? 'library.playlist.removeFromFavorites'
-                  : 'library.playlist.addToFavorites',
-              );
-              const toggleStar = () =>
-                toggleFavouriteDspPreset(
-                  preset.id,
-                  catalog.map((one) => one.id),
-                );
-              if (preset.group === 'saved') {
-                return (
-                  <OwnPresetTile
-                    key={preset.id}
-                    preset={preset}
-                    curveDesign={curveDesign}
-                    hint={
-                      isApo ? t('dsp.quick.apo') : dspPresetRowHint(preset, t)
-                    }
-                    isPlaying={preset.id === activeId}
-                    isDisabled={isDisabled}
-                    isRenaming={renamingId === preset.id}
-                    isFavourite={isFavourite}
-                    starLabel={starLabel}
-                    onToggleStar={toggleStar}
-                    onApply={() => {
-                      play(preset.id);
-                    }}
-                    onPoint={() => setPointedAt(preset.id)}
-                    onEdit={() => own.edit(preset.id)}
-                    onRenameStart={() => setRenamingId(preset.id)}
-                    onRenameEnd={(name) => {
-                      setRenamingId(undefined);
-                      if (name !== undefined) {
-                        own.rename(preset.id, name);
-                      }
-                    }}
-                    onDuplicate={() => own.duplicate(preset.id)}
-                    onAskDelete={() => setAskingId(preset.id)}
-                    onShare={() => {
-                      sharePresetToForum(preset, t).catch((error: unknown) =>
-                        setGlobalError(error as ErrorDescription),
-                      );
-                    }}
-                    onCopyLink={() => copyPresetLink(preset)}
-                    onExport={() => setExporting(preset)}
-                  />
-                );
-              }
-              return (
-                <PresetTile
-                  key={preset.id}
-                  preset={preset}
-                  hint={
-                    isApo ? t('dsp.quick.apo') : dspPresetRowHint(preset, t)
-                  }
-                  isPlaying={preset.id === activeId}
-                  isDisabled={isDisabled}
-                  isFavourite={isFavourite}
-                  starLabel={starLabel}
-                  design={curveDesign}
-                  onToggleStar={toggleStar}
-                  onApply={() => {
-                    play(preset.id);
-                  }}
-                  onPoint={() => setPointedAt(preset.id)}
-                  onEditCopy={() => own.editCopy(preset.id)}
-                />
-              );
-            })}
+            <EqPresetTiles
+              presets={shown}
+              catalog={catalog}
+              favourites={favourites}
+              activeId={activeId}
+              isApo={isApo}
+              isDisabled={isDisabled}
+              curveDesign={curveDesign}
+              renamingId={renamingId}
+              own={own}
+              onPlay={play}
+              onPoint={setPointedAt}
+              onRenamingChange={setRenamingId}
+              onAskDelete={setAskingId}
+              onExport={setExporting}
+            />
+            {/* Shared presets the search found, after the tab's own. */}
+            {query && people.searched.map(people.tile)}
+            {peopleGroup && (
+              <PeopleListBody
+                group={peopleGroup}
+                list={people.listOf(peopleGroup)}
+                sort={people.sort}
+                onRetry={() => people.retry(peopleGroup)}
+                onMore={people.more}
+              >
+                {people.listOf(peopleGroup).presets.map(people.tile)}
+              </PeopleListBody>
+            )}
           </div>
         )}
       </div>
@@ -375,8 +420,13 @@ const EqPresetTab = () => {
               ? ''
               : ' is-pointed'
           }`}
-          key={showsEmptyYours ? 'yours-empty' : (focused?.id ?? '')}
+          key={
+            showsEmptyYours
+              ? 'yours-empty'
+              : (focusedPeople?.id ?? focused?.id ?? '')
+          }
         >
+          {focusedPeople && people.notes(focusedPeople)}
           {showsEmptyYours && <OwnPresetsEmptyNotes />}
           {!showsEmptyYours && isOwnFocused && focused && (
             <OwnPresetNotes
@@ -408,7 +458,7 @@ const EqPresetTab = () => {
               onEditCopy={() => own.editCopy(focused.id)}
             />
           )}
-          {!showsEmptyYours && !focused && (
+          {!showsEmptyYours && !focused && !focusedPeople && (
             <div className="eq-preset-tab__about">
               <strong>
                 {isCustom ? t('dsp.eqPreset.custom') : t('voicing.none')}
@@ -424,43 +474,13 @@ const EqPresetTab = () => {
           onClose={() => setExporting(undefined)}
         />
       )}
+      {people.dialogs}
       {isImporting && (
         <SharedPresetImportDialog
           mode="paste"
           onClose={() => setImporting(false)}
         />
       )}
-    </div>
-  );
-};
-
-/**
- * The Preset tab's search, in its tools on the tab row: it narrows the grid
- * to the presets whose names hold what is typed, across every group.
- */
-export const EqPresetSearch = () => {
-  const { t } = useTranslation();
-  const query = useEqPresetQuery();
-  return (
-    <div className="eq-preset-search">
-      <svg
-        className="eq-toolbar__icon"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        aria-hidden="true"
-      >
-        <path d="M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM20 20l-4.6-4.6" />
-      </svg>
-      <input
-        type="search"
-        value={query}
-        placeholder={t('eq.preset.search')}
-        aria-label={t('eq.preset.search')}
-        onChange={(event) => setEqPresetQuery(event.target.value)}
-      />
     </div>
   );
 };

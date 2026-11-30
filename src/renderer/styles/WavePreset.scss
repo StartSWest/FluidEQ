@@ -108,8 +108,14 @@ $panel-width: 372px;
 }
 
 // One of the listener's own: the curve glyph in the Preset layer's violet,
-// which their presets wear (`_ownPresets.scss`).
-.wave-preset__plate.is-own .wave-preset__glyph {
+// which their presets wear (`_ownPresets.scss`). A shared preset from
+// Featured or Community, on its plate or its rows, wears it too.
+.wave-preset__plate.is-own .wave-preset__glyph,
+:is(
+  .wave-preset__glyph,
+  .wave-preset-menu__glyph,
+  .wave-preset-head__glyph
+).is-people {
   color: var(--ink-preset);
 }
 

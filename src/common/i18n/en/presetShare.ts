@@ -14,7 +14,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 export default {
   'presetShare.share': 'Share {name}',
-  'presetShare.menu.community': 'Share to the community…',
+  'presetShare.menu.community': 'Post on the forum…',
   'presetShare.menu.copyLink': 'Copy share link',
   'presetShare.menu.export': 'Export…',
   'presetShare.linkCopied': 'Share link copied',

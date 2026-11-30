@@ -99,10 +99,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 // A preset of the listener's own, in any preset list: its curve glyph in the
 // Preset layer's violet their presets wear (`_ownPresets.scss`), over the
-// accent every other row's glyph takes, lit or not.
-.rich-pick__glyph.is-own,
-.rich-pick__item .rich-pick__glyph.is-own,
-.rich-pick__item.is-active .rich-pick__glyph.is-own {
+// accent every other row's glyph takes, lit or not. A shared preset from
+// Featured or Community wears it too: a preset made by a person.
+.rich-pick__glyph:is(.is-own, .is-people),
+.rich-pick__item .rich-pick__glyph:is(.is-own, .is-people),
+.rich-pick__item.is-active .rich-pick__glyph:is(.is-own, .is-people) {
   color: var(--ink-preset);
 }
 

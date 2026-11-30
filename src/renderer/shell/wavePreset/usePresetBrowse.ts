@@ -4,7 +4,14 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   NONE_CHAIN_ID,
   dspPresetRowHint,
@@ -25,6 +32,24 @@ import {
   type IPresetWords,
 } from './presetSearch';
 import useFavouriteEdits from './useFavouriteEdits';
+import openEqPresetTab from '../../eq/openEqPresetTab';
+import {
+  ensureCommunity,
+  ensureFeatured,
+  isPeopleId,
+  usePeoplePresets,
+  type IPeoplePreset,
+} from '../../eq/people/peoplePresets';
+import { askPeopleTry } from '../../eq/people/peopleTrialState';
+
+/** Rows each From people heading holds here: the rest are in the Preset tab. */
+const PEOPLE_ROWS = 4;
+
+/** A From people heading of the panel, and the presets it holds. */
+export interface IPeopleSection {
+  group: 'featured' | 'community';
+  presets: readonly IPeoplePreset[];
+}
 
 /** One row the keys can land on, in the order the panel draws them. */
 export interface IBrowseRow {
@@ -69,6 +94,16 @@ const usePresetBrowse = (
     [favorites],
   );
   const edits = useFavouriteEdits(isOpen, known, starred);
+  const people = usePeoplePresets();
+
+  // From people is asked for when the panel first opens, once a window's
+  // life (`peoplePresets.ts`).
+  useEffect(() => {
+    if (isOpen) {
+      ensureFeatured().catch(() => undefined);
+      ensureCommunity('top').catch(() => undefined);
+    }
+  }, [isOpen]);
 
   // A panel opened again starts without the last search.
   useLayoutEffect(() => {
@@ -132,7 +167,31 @@ const usePresetBrowse = (
       ? active
       : undefined;
 
-  const rows: IBrowseRow[] = search
+  // Featured and Community under the favourites, as the Preset tab's rail
+  // has them; a search finds them by name, after the presets the app holds.
+  const typed = query.trim().toLocaleLowerCase();
+  const featuredIds = new Set(people.featured.presets.map(({ id }) => id));
+  const byName = (preset: IPeoplePreset) =>
+    typed === '' || preset.name.toLocaleLowerCase().includes(typed);
+  const peopleSections: IPeopleSection[] = (
+    [
+      {
+        group: 'featured',
+        presets: people.featured.presets.filter(byName).slice(0, PEOPLE_ROWS),
+      },
+      {
+        group: 'community',
+        presets: people.community.top.presets
+          .filter((preset) => !featuredIds.has(preset.id) && byName(preset))
+          .slice(0, PEOPLE_ROWS),
+      },
+    ] as const
+  ).filter((section) => section.presets.length > 0);
+  const peopleRows: IBrowseRow[] = peopleSections.flatMap(({ presets }) =>
+    presets.map(({ id }) => ({ id, isStarrable: false })),
+  );
+
+  const catalogRows: IBrowseRow[] = search
     ? findsInOrder(search).map(({ preset }) => ({
         id: preset.id,
         isStarrable: true,
@@ -147,6 +206,7 @@ const usePresetBrowse = (
           isStarrable: true,
         })),
       ];
+  const rows = [...catalogRows, ...peopleRows];
 
   const setQuery = (next: string) => {
     setQueryState(next);
@@ -158,6 +218,13 @@ const usePresetBrowse = (
 
   const play = (id: string) => {
     close();
+    // A shared preset is tried in the Preset tab, which holds the trial and
+    // puts the listener's sound back when it is left.
+    if (isPeopleId(id)) {
+      askPeopleTry(id);
+      openEqPresetTab();
+      return;
+    }
     // The one playing is already playing: the press only closes the list.
     if (id !== activeId) {
       apply(id).catch(() => undefined);
@@ -169,6 +236,9 @@ const usePresetBrowse = (
     setQuery,
     search,
     rows,
+    peopleSections,
+    /** Where From people's rows start among the rows the keys walk. */
+    peopleFrom: catalogRows.length,
     activeIndex: Math.min(activeIndex, rows.length - 1),
     setActiveIndex,
     usedKeys,

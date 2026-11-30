@@ -57,6 +57,7 @@ import dspStageSave from './dspStageSave';
 import ownPresets from './ownPresets';
 import presetShare from './presetShare';
 import presetRating from './presetRating';
+import presetCommunity from './presetCommunity';
 import wavePreset from './wavePreset';
 import remoteAudio from './remoteAudio';
 import tour from './tour';
@@ -125,6 +126,7 @@ const en = {
   ...ownPresets,
   ...presetShare,
   ...presetRating,
+  ...presetCommunity,
   ...wavePreset,
   ...remoteAudio,
   ...tour,

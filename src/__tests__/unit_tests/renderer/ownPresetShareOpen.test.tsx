@@ -7,9 +7,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /**
  * Sharing a preset as a link and to the community ships in 2.6 (Ivan,
  * 2026-11-29: "prepare this to release it with 2.6"; it waited for 2.7 from
- * 11-23): the tile's menu offers Share to the community, Copy share link and
- * Export beside every other entry, and the quick action beside the star
- * opens Share.
+ * 11-23): the tile's menu offers Post on the forum, Show in Community (from
+ * 11-30), Copy share link and Export beside every other entry, and the quick
+ * action beside the star opens Share.
  */
 
 jest.mock('../../../renderer/eq/presetCard/PresetCardCurve', () => () => null);
@@ -81,6 +81,7 @@ it('offers both links and the export in the tile’s menu', () => {
       'myCurves.rename',
       'myCurves.duplicate',
       'presetShare.menu.community',
+      'presetCommunity.list',
       'presetShare.menu.copyLink',
       'presetShare.menu.export',
       'myCurves.delete',

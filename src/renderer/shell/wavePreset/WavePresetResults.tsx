@@ -14,6 +14,7 @@ import {
   type TSearchGroup,
 } from './presetSearch';
 import type { TPresetBrowse } from './usePresetBrowse';
+import WavePresetPeople from './WavePresetPeople';
 import WavePresetPick from './WavePresetPick';
 import { fillSlot, fromFirstMark, markedText } from './WavePresetText';
 
@@ -46,6 +47,10 @@ const WavePresetResults = ({ browse, search }: IWavePresetResultsProps) => {
   const quoted = <q className="wave-preset-menu__quote">{typed}</q>;
   const { terms } = search;
 
+  // Nothing the app holds, but a shared preset by that name: that is found.
+  if (search.count === 0 && browse.peopleSections.length > 0) {
+    return <WavePresetPeople browse={browse} />;
+  }
   if (search.count === 0) {
     const words = [
       ...SUGGESTED.flatMap((id) => {
@@ -135,6 +140,7 @@ const WavePresetResults = ({ browse, search }: IWavePresetResultsProps) => {
           {search.byWhat.map((find) => pick(find, false))}
         </div>
       )}
+      <WavePresetPeople browse={browse} />
       <p className="wave-preset-menu__end">
         {fillSlot(
           search.count === 1

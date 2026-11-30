@@ -19,6 +19,7 @@ import {
   isOwnPreset,
   presetGlyph,
   usePlayingPreset,
+  PEOPLE_GROUP,
 } from '../../components/useVoicingPick';
 import runsOnMac from '../../utils/platform';
 import presetMenuKeyDown from './presetMenuKeys';
@@ -74,6 +75,9 @@ const WavePresetMusic = () => {
     line = t('dsp.quick.apo');
   } else if (isOwn) {
     line = t('wavePreset.yours');
+  } else if (active?.group === PEOPLE_GROUP) {
+    // A shared preset on trial (`usePeopleTrial`): it says it is one.
+    line = t('presetCommunity.trying');
   } else if (active?.group === 'genre') {
     // A genre's own line, from its notes; any other preset's would be the
     // list of its stages, which the chips under it already are.

@@ -32,6 +32,7 @@ import { registerMemberScenesIpc } from './ipc/memberScenes';
 import { registerMemberSharingIpc } from './ipc/memberSharing';
 import registerSharedPresetLinksIpc from './ipc/sharedPresetLinks';
 import registerSharedPresetRatingsIpc from './ipc/sharedPresetRatings';
+import registerPresetCommunityIpc from './ipc/presetCommunity';
 import { registerPlusGalleryIpc } from './ipc/plusGallery';
 import { registerGalleryClipIpc } from './ipc/plusGalleryClip';
 import registerSceneDownloadsPausedNotice from './ipc/sceneDownloadsPaused';
@@ -359,6 +360,13 @@ const registerMemberServices = ({
     session: accountIpc.session,
     logger: log,
   });
+  // Featured and Community in the Preset tab: browsed by anyone, listed by
+  // their authors.
+  const presetCommunityIpc = registerPresetCommunityIpc({
+    config: ACCOUNT_CONFIG,
+    session: accountIpc.session,
+    logger: log,
+  });
 
   // The Plus gallery: members' published scenes, found, added and reported;
   // and the member's own side of it — the Studio's Publish, their published
@@ -604,6 +612,7 @@ const registerMemberServices = ({
     memberSharingIpc.dispose();
     sharedPresetLinksIpc.dispose();
     sharedPresetRatingsIpc.dispose();
+    presetCommunityIpc.dispose();
     memberScenesIpc.dispose();
     // Its listening socket, like the forum's, must not outlive the app.
     studioAgentDoor.dispose().catch(() => undefined);

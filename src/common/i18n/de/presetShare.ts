@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /** Sharing the listener's own presets. See `en/presetShare.ts`. */
 export default {
   'presetShare.share': '{name} teilen',
-  'presetShare.menu.community': 'Mit der Community teilen…',
+  'presetShare.menu.community': 'Im Forum posten…',
   'presetShare.menu.copyLink': 'Teilen-Link kopieren',
   'presetShare.menu.export': 'Exportieren…',
   'presetShare.linkCopied': 'Teilen-Link kopiert',

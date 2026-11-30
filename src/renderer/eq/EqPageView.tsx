@@ -53,7 +53,8 @@ import {
   EqBandPopoverOnGraph,
   useBandPopoverState,
 } from './EqBandPopovers';
-import EqPresetTab, { EqPresetSearch } from './EqPresetTab';
+import EqPresetTab from './EqPresetTab';
+import EqPresetSearch from './EqPresetSearch';
 import EqToneTab from './EqToneTab';
 import NewPresetButton from './ownPresets/NewPresetButton';
 import NewPresetDialog from './ownPresets/NewPresetDialog';

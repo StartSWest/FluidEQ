@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useEffect, useState } from 'react';
+import type { TranslationKey } from '../../../common/i18n/en';
 import { USER_DSP_PRESET_NAME_MAX } from '../../../common/userPresetsFile';
 import type { IDspCatalogEntry } from '../../dsp/dspPresetCatalog';
 import MenuIcon from '../../icons/MenuIcon';
@@ -17,6 +18,12 @@ import PresetMenu, {
 } from '../presetCard/PresetMenu';
 import type { IPresetCurveDesign } from '../presetCard/presetCardDrawing';
 import type { TCopyLinkResult } from './share/presetShareActions';
+import {
+  setCommunityListed,
+  useCommunityListing,
+  type TListOutcome,
+} from '../people/communityListing';
+import listOutcomeKey from '../people/communityListingText';
 
 /** Copy share link's line in place of the hint, by what came of the press. */
 const LINK_LINE = {
@@ -31,6 +38,25 @@ const LINK_LINE = {
   invalid: 'presetShare.linkFailed.offline',
   offline: 'presetShare.linkFailed.offline',
 } as const satisfies Record<TCopyLinkResult | 'making', string>;
+
+const isLinkLine = (state: string): state is keyof typeof LINK_LINE =>
+  Object.prototype.hasOwnProperty.call(LINK_LINE, state);
+
+/** The line for a press of Copy share link or Show in Community. */
+const lineKey = (
+  state: TCopyLinkResult | TListOutcome | 'making',
+): TranslationKey => {
+  if (isLinkLine(state)) {
+    return LINK_LINE[state];
+  }
+  if (state === 'listed') {
+    return 'presetCommunity.listed';
+  }
+  if (state === 'unlisted') {
+    return 'presetCommunity.unlisted';
+  }
+  return listOutcomeKey(state);
+};
 
 interface IOwnPresetTileProps {
   preset: IDspCatalogEntry;
@@ -65,10 +91,10 @@ interface IOwnPresetTileProps {
  * One of the listener's presets on the Preset tab: pressed, it plays, as
  * every tile there does; its curve along its foot in the Preset layer's
  * violet, as every card draws its own in its ink; and its menu, off its ⋯
- * or a right-click — Edit, Rename (in place), Duplicate, its star, its three
- * ways out (Share to the community, Copy share link, Export) and Delete,
- * where a factory preset's offers Edit a copy instead (`PresetTile`). Delete
- * asks first, in the notes beside the grid.
+ * or a right-click — Edit, Rename (in place), Duplicate, its star, its ways
+ * out (Post on the forum, Show in Community, Copy share link, Export) and
+ * Delete, where a factory preset's offers Edit a copy instead (`PresetTile`).
+ * Delete asks first, in the notes beside the grid.
  */
 const OwnPresetTile = ({
   preset,
@@ -98,8 +124,12 @@ const OwnPresetTile = ({
   // until the pointer leaves the tile: said where the press was, and gone
   // with no clock deciding when.
   const [linkState, setLinkState] = useState<
-    TCopyLinkResult | 'making' | undefined
+    TCopyLinkResult | TListOutcome | 'making' | undefined
   >(undefined);
+  // In Community or not, as far as the window has heard (its notes ask).
+  const listing = useCommunityListing(preset.id);
+  const isListed = listing.state === 'known' && listing.listing.listed;
+  const canList = listing.state !== 'theirs' && listing.state !== 'unavailable';
   const [tile, setTile] = useState<HTMLDivElement | null>(null);
 
   // The pointer leaving the tile itself, heard on the element: React's own
@@ -142,6 +172,23 @@ const OwnPresetTile = ({
       run: onShare,
       startsGroup: true,
     },
+    ...(canList
+      ? [
+          {
+            key: 'community',
+            icon: isListed ? 'clear' : 'eqBars',
+            label: isListed
+              ? t('presetCommunity.unlist')
+              : t('presetCommunity.list'),
+            run: () => {
+              setLinkState('making');
+              setCommunityListed(preset, !isListed)
+                .then(setLinkState)
+                .catch(() => setLinkState('offline'));
+            },
+          } satisfies IPresetMenuItem,
+        ]
+      : []),
     {
       key: 'link',
       icon: 'copyText',
@@ -173,7 +220,11 @@ const OwnPresetTile = ({
   ];
 
   let linkLineClass: string | undefined;
-  if (linkState === 'copied') {
+  if (
+    linkState === 'copied' ||
+    linkState === 'listed' ||
+    linkState === 'unlisted'
+  ) {
     linkLineClass = 'own-preset-tile__done';
   } else if (linkState && linkState !== 'making') {
     linkLineClass = 'own-preset-tile__problem';
@@ -234,7 +285,7 @@ const OwnPresetTile = ({
               className={linkLineClass}
               role={linkState ? 'status' : undefined}
             >
-              {linkState ? t(LINK_LINE[linkState]) : hint}
+              {linkState ? t(lineKey(linkState)) : hint}
             </span>
           </span>
         </button>

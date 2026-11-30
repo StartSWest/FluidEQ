@@ -9,6 +9,7 @@ import MenuIcon from '../../icons/MenuIcon';
 import { useTranslation } from '../../utils/I18nContext';
 import runsOnMac from '../../utils/platform';
 import type { TPresetBrowse } from './usePresetBrowse';
+import WavePresetPeople from './WavePresetPeople';
 import WavePresetPick from './WavePresetPick';
 import WavePresetRow from './WavePresetRow';
 import { fillSlot } from './WavePresetText';
@@ -86,6 +87,7 @@ const WavePresetFavourites = ({ browse }: { browse: TPresetBrowse }) => {
           </span>
         </p>
       )}
+      <WavePresetPeople browse={browse} />
     </>
   );
 };
