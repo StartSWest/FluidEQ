@@ -174,7 +174,11 @@ export const createSends = (deps: ISendsDeps) => {
           claimedAt,
           rects: [rectOf(display)],
           scene,
-          play: playOf(choice, current.playSettings()),
+          play: playOf(
+            choice,
+            current.playSettings(),
+            current.tuningOf(choice.lookId),
+          ),
         }
       : undefined;
   };

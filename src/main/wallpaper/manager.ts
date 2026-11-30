@@ -1156,6 +1156,7 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
       return () => changeListeners.delete(listener);
     },
     playSettings: () => ({ frameRate, quality: performance.quality }),
+    tuningOf: (lookId) => tuning[lookId],
   });
 
   return {

@@ -196,7 +196,34 @@ export interface IPlay {
   frameRate?: TPlayFrameRate;
   /** Absent: the receiver's own. */
   quality?: TPlayQuality;
+  /** Absent: the receiver's own tuning of that scene, or none. */
+  tuning?: IPlayTuning;
 }
+
+/**
+ * How the person tuned this scene in the sender (both apps' per-look
+ * listener tuning): its controls, how fast it answers the music, and the
+ * band its wave is drawn in. Advisory: the receiver holds every value to the
+ * scene's own ranges before drawing it. A tuning that breaks a rule here is
+ * left out whole, never a reason to refuse the line.
+ */
+export interface IPlayTuning {
+  /** By control id: a slider's value, or a choice's option index. */
+  params?: Record<string, number>;
+  /** Milliseconds, 0 to `MAX_TUNING_MS`. */
+  response?: { attack?: number; release?: number };
+  /** 0 to 1 each: the share of the panel, and where its floor stands. */
+  wave?: { height: number; position: number };
+}
+
+/** At most this many controls in a tuning. */
+export const MAX_TUNING_PARAMS = 32;
+/** A control id: what the scene packs allow, with room. */
+export const TUNING_PARAM_ID = /^[A-Za-z0-9_.-]{1,64}$/;
+/** A control's value, either side of 0. */
+export const MAX_TUNING_VALUE = 1_000_000;
+/** A response timing's ceiling, in milliseconds. */
+export const MAX_TUNING_MS = 60_000;
 
 /** The player: what its helper there does. The reader: `saved`. */
 export type TMonitorStatus = 'saved' | 'starting' | 'live' | 'paused';
@@ -519,6 +546,62 @@ const INPUTS: readonly TPlayInput[] = ['calm', 'music', 'showcase'];
 const FRAME_RATES: readonly TPlayFrameRate[] = ['display', 'sixty', 'thirty', 'fifteen'];
 const QUALITIES: readonly TPlayQuality[] = ['auto', 'balanced', 'full'];
 
+const isNumberIn = (raw: unknown, min: number, max: number): raw is number =>
+  typeof raw === 'number' && Number.isFinite(raw) && raw >= min && raw <= max;
+
+/** A tuning (`IPlayTuning`), or undefined for anything that breaks a rule. */
+function readTuning(raw: unknown): IPlayTuning | undefined {
+  if (!isRecord(raw)) {
+    return undefined;
+  }
+  let params: Record<string, number> | undefined;
+  if (raw.params !== undefined) {
+    if (!isRecord(raw.params)) {
+      return undefined;
+    }
+    const entries = Object.entries(raw.params);
+    const valid: [string, number][] = [];
+    for (const [id, value] of entries) {
+      if (!TUNING_PARAM_ID.test(id) || !isNumberIn(value, -MAX_TUNING_VALUE, MAX_TUNING_VALUE)) {
+        return undefined;
+      }
+      valid.push([id, value]);
+    }
+    if (valid.length > MAX_TUNING_PARAMS) {
+      return undefined;
+    }
+    params = Object.fromEntries(valid);
+  }
+  let response: { attack?: number; release?: number } | undefined;
+  if (raw.response !== undefined) {
+    const timing = raw.response;
+    if (
+      !isRecord(timing) ||
+      (timing.attack !== undefined && !isNumberIn(timing.attack, 0, MAX_TUNING_MS)) ||
+      (timing.release !== undefined && !isNumberIn(timing.release, 0, MAX_TUNING_MS))
+    ) {
+      return undefined;
+    }
+    response = {
+      ...(typeof timing.attack === 'number' ? { attack: timing.attack } : {}),
+      ...(typeof timing.release === 'number' ? { release: timing.release } : {}),
+    };
+  }
+  let wave: { height: number; position: number } | undefined;
+  if (raw.wave !== undefined) {
+    const band = raw.wave;
+    if (!isRecord(band) || !isNumberIn(band.height, 0, 1) || !isNumberIn(band.position, 0, 1)) {
+      return undefined;
+    }
+    wave = { height: band.height, position: band.position };
+  }
+  return {
+    ...(params ? { params } : {}),
+    ...(response ? { response } : {}),
+    ...(wave ? { wave } : {}),
+  };
+}
+
 function readPlay(raw: unknown): IPlay | undefined {
   if (
     !isRecord(raw) ||
@@ -543,7 +626,15 @@ function readPlay(raw: unknown): IPlay | undefined {
     // A rate or quality this copy does not know is left out.
     ...(oneOf(raw.frameRate, FRAME_RATES) ? { frameRate: raw.frameRate } : {}),
     ...(oneOf(raw.quality, QUALITIES) ? { quality: raw.quality } : {}),
+    // A tuning that breaks a rule is left out whole.
+    ...tuningPart(raw.tuning),
   };
+}
+
+/** `{ tuning }` for a tuning that keeps every rule, else nothing. */
+function tuningPart(raw: unknown): { tuning?: IPlayTuning } {
+  const tuning = raw === undefined ? undefined : readTuning(raw);
+  return tuning ? { tuning } : {};
 }
 
 const STATUSES: readonly TMonitorStatus[] = [
@@ -1072,6 +1163,26 @@ export function encodeLine(message: TShareMessage): string {
     throw new LineTooLongError(bytes);
   }
   return `${json}\n`;
+}
+
+/**
+ * A `state` whose line fits `MAX_LINE_BYTES`: tunings are advisory and the
+ * only part that can grow past it, so they are left out from the last
+ * monitor back until it fits. Every sender passes its state through this;
+ * one that fits comes back as it was.
+ */
+export function stateThatFits(state: IStateMessage): IStateMessage {
+  const fits = (message: IStateMessage) =>
+    new TextEncoder().encode(JSON.stringify(message)).length <= MAX_LINE_BYTES;
+  let { monitors } = state;
+  for (let at = monitors.length - 1; at >= 0 && !fits({ ...state, monitors }); at -= 1) {
+    const play = monitors[at]?.play;
+    if (play?.tuning) {
+      const { tuning: _left, ...rest } = play;
+      monitors = monitors.map((each, index) => (index === at ? { ...each, play: rest } : each));
+    }
+  }
+  return monitors === state.monitors ? state : { ...state, monitors };
 }
 
 // ─── Handshake ──────────────────────────────────────────────────────────────

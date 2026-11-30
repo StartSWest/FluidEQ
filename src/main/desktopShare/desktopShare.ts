@@ -8,6 +8,7 @@ import {
   keeperOf,
   mergeDesk,
   peerReads,
+  stateThatFits,
   type ICommandMessage,
   type IStateMessage,
   type TShareMessage,
@@ -71,9 +72,8 @@ import { createTakes } from './takes';
  * - **Its automatic take is granted** whatever we play: it comes once its
  *   engine plays every monitor we played (its takeover, §4), so ours lets go
  *   with no gap; we never let go before it asks.
- * - **Found already playing**, ours playing nothing: our saved choices newer
- *   than its own are sent, so the desk ends the same whichever app started
- *   first.
+ * - **Found playing**, ours playing nothing: our newer saved choices go to
+ *   it, so the desk ends the same whichever app started first.
  * - **It goes**: ours carries its desk on, our own packs included (§8.3).
  *
  * No clock anywhere: every step answers an event of the link's, the
@@ -128,10 +128,10 @@ export const createDesktopShare = ({
     own: current.ownScreens(),
     sceneOf,
     playable: current.playable,
-    // Our own scene, which FluidWallpapers played from the pack we sent it,
-    // plays here from ours: the same pack (engine priority, §8.3).
+    // Ours that FluidWallpapers played from our pack plays here (§8.3).
     holdsLocal: (lookId) => isOwnScene(lookId) && current.playable(lookId),
     playSettings: current.playSettings(),
+    tuningOf: current.tuningOf,
   });
 
   /** Our desk to the peer, if it reads it and it changed; latest only. */
@@ -145,7 +145,7 @@ export const createDesktopShare = ({
       // `onDrain` sends whatever is latest then.
       return;
     }
-    const state = ourState(inputOf(desk));
+    const state = stateThatFits(ourState(inputOf(desk)));
     const line = JSON.stringify(state);
     if (line !== lastSent && link.send(state)) {
       lastSent = line;

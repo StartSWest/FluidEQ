@@ -9,14 +9,20 @@ import {
   type IWallpaperChoice,
   type IWallpaperDisplay,
   type IWallpaperScreen,
+  type IWallpaperTuning,
 } from '../../common/wallpaper';
 import {
   cleanText,
   MAX_LABEL,
   MAX_MONITORS,
+  MAX_TUNING_MS,
+  MAX_TUNING_PARAMS,
+  MAX_TUNING_VALUE,
   rectsIntersect,
+  TUNING_PARAM_ID,
   type IDeskMonitor,
   type IPlay,
+  type IPlayTuning,
   type IRect,
   type IShareScene,
   type IStateMessage,
@@ -50,6 +56,8 @@ export interface IOurDeskInput {
   sceneOf(lookId: string): IShareScene | undefined;
   /** How every background of ours draws; absent, the state says neither. */
   playSettings?: TPlaySettings;
+  /** The person's tuning of a look; absent, the state carries none. */
+  tuningOf?(lookId: string): IWallpaperTuning | undefined;
 }
 
 /** A monitor as the protocol names it: physical pixels, as Windows has them. */
@@ -91,15 +99,68 @@ export const screensOf = (
 /** How every background of FluidEQ's draws, as it travels in `IPlay`. */
 export type TPlaySettings = Pick<IPlay, 'frameRate' | 'quality'>;
 
+const within = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
+
+/**
+ * The person's tuning of a look as the protocol carries it, every value held
+ * to its rules (`IPlayTuning`): a control the rules refuse is left out
+ * rather than costing the whole tuning, which a receiver drops whole. None
+ * where nothing is left.
+ */
+export const playTuningOf = (
+  tuning: IWallpaperTuning | undefined,
+): IPlayTuning | undefined => {
+  if (!tuning) {
+    return undefined;
+  }
+  const params = Object.entries(tuning.params ?? {})
+    .filter(
+      ([id, value]) =>
+        TUNING_PARAM_ID.test(id) &&
+        Number.isFinite(value) &&
+        Math.abs(value) <= MAX_TUNING_VALUE,
+    )
+    .slice(0, MAX_TUNING_PARAMS);
+  const timing = (value: number | undefined) =>
+    value !== undefined && Number.isFinite(value)
+      ? within(value, 0, MAX_TUNING_MS)
+      : undefined;
+  const attack = timing(tuning.response?.attack);
+  const release = timing(tuning.response?.release);
+  const { wave } = tuning;
+  const played: IPlayTuning = {
+    ...(params.length > 0 ? { params: Object.fromEntries(params) } : {}),
+    ...(attack !== undefined || release !== undefined
+      ? {
+          response: {
+            ...(attack !== undefined ? { attack } : {}),
+            ...(release !== undefined ? { release } : {}),
+          },
+        }
+      : {}),
+    ...(wave && Number.isFinite(wave.height) && Number.isFinite(wave.position)
+      ? {
+          wave: {
+            height: within(wave.height, 0, 1),
+            position: within(wave.position, 0, 1),
+          },
+        }
+      : {}),
+  };
+  return Object.keys(played).length > 0 ? played : undefined;
+};
+
 /**
  * How a monitor's scene is drawn, for the next player: its motion, hour and
- * mouse, and the rate and quality every background of FluidEQ's draws at,
- * which the other app plays that monitor at (engine priority, Ivan
- * 2026-11-30).
+ * mouse, the rate and quality every background of FluidEQ's draws at, and
+ * the person's tuning of that look, which the other app plays that monitor
+ * with (engine priority, Ivan 2026-11-30).
  */
 export const playOf = (
   choice: IWallpaperChoice,
-  settings: TPlaySettings = {},
+  settings?: TPlaySettings,
+  tuning?: IWallpaperTuning,
 ): IPlay => ({
   input: choice.motion === 'calm' ? 'calm' : 'music',
   // Only a time of day set by hand is a number the other app can take; the
@@ -115,9 +176,15 @@ export const playOf = (
       }
     : {}),
   interactive: answersMouse(choice),
-  ...(settings.frameRate ? { frameRate: settings.frameRate } : {}),
-  ...(settings.quality ? { quality: settings.quality } : {}),
+  ...(settings?.frameRate ? { frameRate: settings.frameRate } : {}),
+  ...(settings?.quality ? { quality: settings.quality } : {}),
+  ...tuningPart(playTuningOf(tuning)),
 });
+
+/** `{ tuning }`, or nothing for none. */
+function tuningPart(tuning: IPlayTuning | undefined): Pick<IPlay, 'tuning'> {
+  return tuning ? { tuning } : {};
+}
 
 const STATUS: Partial<Record<IWallpaperScreen['phase'], TMonitorStatus>> = {
   starting: 'starting',
@@ -159,7 +226,14 @@ const savedBody = (
       claimedAt: date.claimedAt,
       chosenIn: date.chosenIn,
       ...(scene
-        ? { scene, play: playOf(entry.choice, input.playSettings) }
+        ? {
+            scene,
+            play: playOf(
+              entry.choice,
+              input.playSettings,
+              input.tuningOf?.(entry.choice.lookId),
+            ),
+          }
         : {}),
     };
   }
@@ -197,7 +271,7 @@ export const ourState = (input: IOurDeskInput): IStateMessage => {
       claimedAt: date.claimedAt,
       chosenIn: date.chosenIn,
       scene,
-      play: playOf(screen, input.playSettings),
+      play: playOf(screen, input.playSettings, input.tuningOf?.(screen.lookId)),
     };
   });
   // Every helper of ours counts, whether or not its monitor could be said.

@@ -4,6 +4,7 @@ import {
   type IWallpaperDisplay,
   type IWallpaperPeerScene,
   type IWallpaperScreen,
+  type IWallpaperTuning,
   type TWallpaperPhase,
 } from '../../common/wallpaper';
 import type { IPlay } from '../../common/desktopShare/protocol';
@@ -92,6 +93,11 @@ export interface IDeskControl {
    * priority, `IPlay`).
    */
   playSettings(): Pick<IPlay, 'frameRate' | 'quality'>;
+  /**
+   * The person's tuning of a look, as the window has it: it travels with
+   * that look's scene to the other app too (engine priority).
+   */
+  tuningOf(lookId: string): IWallpaperTuning | undefined;
 }
 
 /** One monitor's scene, set by the person, for the other app to play. */

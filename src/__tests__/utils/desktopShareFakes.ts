@@ -211,6 +211,8 @@ export interface IFakeDesk extends IDeskControl {
   change(): void;
   /** How every background of ours draws (`playSettings`). */
   settings: ReturnType<IDeskControl['playSettings']>;
+  /** The person's tuning of each look (`tuningOf`). */
+  tunings: Record<string, NonNullable<ReturnType<IDeskControl['tuningOf']>>>;
 }
 
 export const fakeDesk = (displays: IWallpaperDisplay[]): IFakeDesk => {
@@ -274,6 +276,8 @@ export const fakeDesk = (displays: IWallpaperDisplay[]): IFakeDesk => {
     change: () => listeners.forEach((listener) => listener()),
     settings: {},
     playSettings: () => desk.settings,
+    tunings: {},
+    tuningOf: (lookId) => desk.tunings[lookId],
   };
   return desk;
 };

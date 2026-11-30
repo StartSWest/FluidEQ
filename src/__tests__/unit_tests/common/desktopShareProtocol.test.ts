@@ -20,9 +20,11 @@ import {
   MAX_MONITORS,
   MAX_PACK_BYTES,
   MAX_PACK_PIECES,
+  MAX_TUNING_PARAMS,
   mergeDesk,
   PACK_PIECE_CHARS,
   startPackAssembly,
+  stateThatFits,
   type IPackAssembly,
   type IPackMessage,
   newestPlayingClaimedAt,
@@ -37,6 +39,7 @@ import {
   sameRect,
   type IDeskMonitor,
   type IRect,
+  type IStateMessage,
   type ITakeRank,
   type TAppId,
   type TShareMessage,
@@ -514,6 +517,49 @@ describe('desktop sharing protocol: framing', () => {
     expect(bytes).toBeGreaterThan(31_000);
     expect(bytes).toBeLessThanOrEqual(MAX_LINE_BYTES + 1);
     expect(parseLine(line.trimEnd()).kind).toBe('message');
+  });
+
+  it('leaves tunings out from the last screen back until a state fits one line, and leaves one that fits alone', () => {
+    const tuning = {
+      params: Object.fromEntries(
+        Array.from({ length: MAX_TUNING_PARAMS }, (_unused, index) => [
+          `${'p'.repeat(60)}${String(index).padStart(4, '0')}`,
+          -123456.78901234,
+        ]),
+      ),
+      response: { attack: 59999.123456789, release: 59999.123456789 },
+      wave: { height: 0.123456789012345, position: 0.987654321098765 },
+    };
+    const big = stateWith(
+      ...Array.from({ length: MAX_MONITORS }, (_unused, index) =>
+        monitor({
+          rect: { x: index * 100, y: 0, width: 100, height: 100 },
+          chosenIn: 'fluideq',
+          scene: {
+            lookId: `premium:scene-${index}`,
+            name: 'A scene',
+            origin: 'server',
+          },
+          play: { input: 'music', interactive: true, tuning },
+        }),
+      ),
+    ) as IStateMessage;
+    expect(readMessage(big)).toEqual({ kind: 'message', message: big });
+    expect(() => encodeLine(big)).toThrow(LineTooLongError);
+    const fitted = stateThatFits(big);
+    const kept = fitted.monitors.map((each) => each.play?.tuning !== undefined);
+    // Some kept, the rest left out, and only from the end.
+    const firstLeft = kept.indexOf(false);
+    expect(firstLeft).toBeGreaterThan(0);
+    expect(kept.slice(firstLeft).every((each) => !each)).toBe(true);
+    const line = encodeLine(fitted);
+    expect(parseLine(line.trimEnd())).toEqual({
+      kind: 'message',
+      message: fitted,
+    });
+    // The control: a state that fits comes back as it was.
+    const small = { ...big, monitors: big.monitors.slice(0, 2) };
+    expect(stateThatFits(small)).toBe(small);
   });
 
   it('encodes a message as one line that parses back to itself', () => {

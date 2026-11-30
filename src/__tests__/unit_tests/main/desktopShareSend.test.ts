@@ -7,6 +7,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { createHash } from 'node:crypto';
 import {
+  MAX_LINE_BYTES,
+  MAX_TUNING_MS,
   PACK_PIECE_CHARS,
   parseLine,
   startPackAssembly,
@@ -17,6 +19,7 @@ import {
   type TShareMessage,
 } from '../../../common/desktopShare/protocol';
 import { createDesktopShare } from '../../../main/desktopShare/desktopShare';
+import { playTuningOf } from '../../../main/desktopShare/ourDesk';
 import { packPieces } from '../../../main/desktopShare/sends';
 import {
   channelOf,
@@ -548,5 +551,85 @@ describe('FluidWallpapers goes', () => {
     link.hear(idle());
     link.breakPipe();
     expect(last(desk.plans)?.get(1)).toEqual({ kind: 'ours' });
+  });
+});
+
+describe("the person's tuning travels with each scene", () => {
+  const tuned = {
+    params: { glow: 0.4, speed: 2 },
+    response: { attack: 30, release: 800 },
+    wave: { height: 0.6, position: 0.2 },
+  };
+
+  it('rides in our state and in every set, as the window has it', async () => {
+    const { link, desk, share } = setup();
+    desk.tunings = { 'premium:aurora': tuned };
+    desk.own = [playing(1)];
+    link.connect(SEND);
+    expect(last(of(link.sent, 'state'))?.monitors[0].play?.tuning).toEqual(
+      tuned,
+    );
+    share
+      .send({
+        display: right,
+        choice: {
+          lookId: 'premium:aurora',
+          wave: { height: 1, position: 0 },
+          motion: 'music',
+        },
+        claimedAt: 9,
+      })
+      .catch(() => undefined);
+    expect(of(link.sent, 'set')[0].play?.tuning).toEqual(tuned);
+    // A look nobody tuned carries none.
+    desk.own = [playing(1, 'premium:velvet')];
+    desk.change();
+    expect(last(of(link.sent, 'state'))?.monitors[0].play).not.toHaveProperty(
+      'tuning',
+    );
+  });
+
+  it('keeps every value to the rules, so a receiver never drops it whole', () => {
+    expect(
+      playTuningOf({
+        params: { glow: 0.4, 'not ok': 1, huge: 5e9, nan: Number.NaN },
+        response: { attack: -5, release: 90_000 },
+        wave: { height: 2, position: -1 },
+      }),
+    ).toEqual({
+      params: { glow: 0.4 },
+      response: { attack: 0, release: MAX_TUNING_MS },
+      wave: { height: 1, position: 0 },
+    });
+    expect(playTuningOf({ params: { 'not ok': 1 } })).toBeUndefined();
+    expect(playTuningOf(undefined)).toBeUndefined();
+  });
+
+  it('leaves tunings out of a state that would not fit one line', () => {
+    const { link, desk } = setup();
+    const many = Array.from({ length: 16 }, (_unused, index) =>
+      display(index + 1, index * 2560),
+    );
+    desk.displaysNow = many;
+    desk.own = many.map((each) => playing(each.id));
+    desk.tunings = {
+      'premium:aurora': {
+        params: Object.fromEntries(
+          Array.from({ length: 40 }, (_unused, index) => [
+            `${'p'.repeat(60)}${index}`,
+            -123456.789,
+          ]),
+        ),
+        response: { attack: 59999.123456, release: 59999.123456 },
+      },
+    };
+    link.connect(SEND);
+    const state = last(of(link.sent, 'state'));
+    expect(state).toBeDefined();
+    expect(Buffer.byteLength(JSON.stringify(state))).toBeLessThanOrEqual(
+      MAX_LINE_BYTES,
+    );
+    expect(state?.monitors[0].play?.tuning).toBeDefined();
+    expect(state?.monitors[15].play?.tuning).toBeUndefined();
   });
 });
