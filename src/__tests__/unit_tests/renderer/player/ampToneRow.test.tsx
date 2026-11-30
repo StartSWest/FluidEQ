@@ -21,7 +21,24 @@ function mockStub(name: string) {
 jest.mock('renderer/components/CurvesPicker', () => mockStub('curves'));
 jest.mock('renderer/components/EqModeSelect', () => mockStub('mode'));
 jest.mock('renderer/eq/autoEq/AutoEqButton', () => mockStub('auto eq'));
-jest.mock('renderer/widgets/ToneKnob', () => mockStub('dial'));
+// The dial shows what the row hands it: its name line and its reading's unit.
+jest.mock('renderer/widgets/ToneKnob', () => ({
+  __esModule: true,
+  default: ({
+    name,
+    label,
+    unit,
+  }: {
+    name: string;
+    label?: unknown;
+    unit: string;
+  }) => (
+    <span data-tool="dial" data-name={name}>
+      <span data-part="name">{(label as never) ?? name}</span>
+      <span data-part="unit">{unit}</span>
+    </span>
+  ),
+}));
 jest.mock('renderer/eq/useTone', () => ({
   __esModule: true,
   TONE_CONTROLS: [
@@ -78,5 +95,20 @@ describe('the Tone’s row in the amp', () => {
         tool.getAttribute('data-tool'),
       ),
     ).toEqual(['curves', 'mode', 'auto eq']);
+  });
+
+  // Ivan, 2026-11-30: "put these controls bit bigger". The lit AUTO stood
+  // beside the preamp's name, a line of up to 136px that held five dials to
+  // 64px; it now lights the reading's own AUTO, and the name is the name.
+  it('says Auto in the preamp’s reading, never beside its name', () => {
+    const { container } = render(<PlayerTone onOpenPage={() => undefined} />);
+    const preamp = container.querySelector('[data-name="Preamp"]');
+    expect(preamp).not.toBeNull();
+    const name = preamp?.querySelector('[data-part="name"] button');
+    expect(name).toHaveClass('player-tone__auto', 'is-on');
+    expect(name?.textContent).toBe('Preamp');
+    expect(preamp?.querySelector('[data-part="unit"]')?.textContent).toBe(
+      'AUTO',
+    );
   });
 });

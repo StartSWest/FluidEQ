@@ -6,27 +6,6 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 
 ---
 
-## 2.6.1
-
-### FluidEQ
-
-- **Tilt, a fourth Tone dial.** Beside Bass, Mid and Treble, **Tilt** makes
-  the whole sound warmer or brighter in one turn, up to 6 dB either way,
-  pivoting around 700 Hz: turned towards **Bright** the treble rises as the
-  bass falls, and towards **Warm** the other way round. It is the quickest
-  fix for headphones that sound a little too sharp or a little too dull on a
-  song. It is on the EQ page's Tone tab and in the Compact player's Tone,
-  is drawn on the graph's Tone line, is saved with each output's sound, and
-  **Reset Tone** sets it back to 0 with the others.
-- **Waiting for a Plus payment is said everywhere.** After paying for Plus
-  on Stripe's page, every **Get Plus** button in the app shows that the
-  payment is being confirmed until Plus switches on, so nobody pays twice.
-- **"Included with Plus" on the scene itself.** A scene that plays because
-  you have Plus now says so on its picture, in Plus's own badge, as well as
-  beside it.
-
----
-
 ## 2.6.0
 
 ### FluidEQ

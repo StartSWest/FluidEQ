@@ -87,8 +87,11 @@ const PlayerTone = ({
         {/* The preamp first, at the left, and its name is its Auto switch, as
           the word under the faders' preamp is (Ivan, 2026-10-25: "no sense
           showing preamp if not able to set it as manual, and put it on the
-          left"): lit and reading AUTO while the app sets it, and a press
-          hands it to the dial. */}
+          left"): its reading's AUTO lit while the app sets it, and a press
+          hands it to the dial. The lit AUTO stands in the reading, not
+          beside the name: beside it, the name's line needed up to 136px and
+          held five dials to 64px (Ivan, 2026-11-30: "put these controls bit
+          bigger"). */}
         <ToneKnob
           name={t('sidebar.preamp')}
           label={
@@ -105,11 +108,6 @@ const PlayerTone = ({
               }}
             >
               {t('sidebar.preamp')}
-              {auto.isOn && (
-                <span className="player-tone__auto-tag">
-                  {t('player.eq.auto')}
-                </span>
-              )}
             </button>
           }
           value={shownPreamp}

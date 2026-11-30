@@ -422,25 +422,29 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // room. Tilt's two words take a line under its reading (`ends-under`): five
 // across leave no room beside it.
 //
-// The columns are not equal, because what stands over and under the dials is
-// not: the preamp's name carries its AUTO tag (121-136px in Russian, Spanish,
-// Portuguese and Italian) and Tilt's line holds two words (up to 102px,
-// QUENTE BRILHANTE), while Bass, Mid and Treble name themselves in 20-51px.
-// Five equal columns of the amp's 452px gave each 85px: Preamplificación ran
-// into Graves, and BRILHANTE out past the face's edge. The dials are 64px,
-// so the three narrow columns (70px) still part them by 12px.
+// The dials are 80px, as big as five fit in the amp's 452px with the face's
+// height and width untouched (Ivan, 2026-11-30: "put these controls bit
+// bigger since before when there were 4 was super nice", "I dont want to
+// affect the current pane height or amp width"). Two things held them to 64
+// before: the preamp's AUTO tag beside its name (a line of up to 136px in
+// Italian), which now lights the reading's own AUTO instead, and Tilt's two
+// words. The preamp and Tilt take 88px, Bass, Mid and Treble 84 - 10px
+// between dials. The longest name left, Preamplificazione, is 92px; the
+// longest pair, QUENTE BRILHANTE, 103px, overhanging Tilt's column by 8px
+// into the face's 14px edge on the right and the empty line under Treble's
+// reading on the left.
 //
 // From the top, so the dials stand on one line although Tilt's cell is a
 // line taller than the rest.
 .player-sound .player-tone {
-  --tone-knob-size: 64px;
+  --tone-knob-size: 80px;
 
   display: grid;
   flex: none;
   grid-template-columns:
-    minmax(0, 1.6fr)
-    repeat(3, minmax(0, 1fr))
-    minmax(0, 1.45fr);
+    minmax(0, 22fr)
+    repeat(3, minmax(0, 21fr))
+    minmax(0, 22fr);
   align-content: center;
   align-items: start;
   gap: 6px;
@@ -467,8 +471,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-// The preamp's name, which is its Auto switch: the name in the other dials'
-// type, and while the app sets the level a small lit AUTO beside it.
+// The preamp's name, which is its Auto switch, in the other dials' type.
 .player-tone__auto {
   display: inline-flex;
   align-items: center;
@@ -495,7 +498,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-.player-tone__auto-tag {
+// While the app sets the level, the reading's AUTO is lit: the small accent
+// tag that stood beside the name, now where the level is read.
+.player-sound
+  .player-tone
+  .tone-knob:has(.player-tone__auto.is-on)
+  .knob-readout__unit {
+  margin-left: 3px;
   padding: 1px 4px;
   border-radius: 4px;
   background: var(--accent);
@@ -504,6 +513,22 @@ SPDX-License-Identifier: GPL-3.0-or-later
   font-weight: $weight-bold;
   line-height: 1.2;
   text-transform: uppercase;
+}
+
+// The reading of a dial the app is turning is dimmed by opacity (`Knob.scss`),
+// which would dim the lit AUTO inside it too: the level alone is dimmed here,
+// by the same amount, in its ink.
+.player-sound
+  .player-tone
+  .tone-knob:has(.player-tone__auto.is-on)
+  .knob-readout.is-disabled
+  .knob-readout__value {
+  opacity: 1;
+  color: color-mix(
+    in srgb,
+    currentColor calc(var(--disabled-opacity) * 100%),
+    transparent
+  );
 }
 
 // The dial is the preamp's to turn only once Auto is off: its name stays at

@@ -121,9 +121,6 @@ const PictureTone = () => {
               aria-pressed
             >
               {t('sidebar.preamp')}
-              <span className="player-tone__auto-tag">
-                {t('player.eq.auto')}
-              </span>
             </button>
           }
           value={PICTURE_PREAMP_DB}
