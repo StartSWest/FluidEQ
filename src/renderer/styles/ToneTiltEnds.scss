@@ -33,7 +33,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
   box-sizing: border-box;
   height: 20px;
   padding-top: 3px;
-  color: $text-faint;
+  // Half the faint ink: in the default window colours the faint ink
+  // (#bfd3e3) and the lit one (#ccefff) measured as one colour, and the two
+  // words read as one phrase, WARM BRIGHT, with no side lit.
+  color: color-mix(in srgb, $text-faint 50%, transparent);
   font-size: $text-eyebrow;
   font-weight: $weight-bold;
   line-height: 16px;
