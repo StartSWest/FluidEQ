@@ -712,7 +712,8 @@ const eq: Partial<Dictionary> = {
   'eq.layers.smart': 'Умная коррекция',
   'eq.layers.remove': 'Убрать слой «{layer}»',
   'eq.layers.clearBands': 'Вернуть все полосы к 0 дБ',
-  'eq.layers.clearTone': 'Вернуть «Низкие», «Средние» и «Высокие» к 0 дБ',
+  'eq.layers.clearTone':
+    'Сбросить «Тембр»: все ручки на 0 дБ, оба среза выключены',
   'eq.layers.clearReference': 'Убрать коррекцию наушников',
   'eq.layers.clearSmart':
     'Убрать измеренную коррекцию. Ваши полосы и эталон останутся на месте.',

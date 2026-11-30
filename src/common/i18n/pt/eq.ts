@@ -715,7 +715,8 @@ const eq: Partial<Dictionary> = {
   'eq.layers.smart': 'Correção inteligente',
   'eq.layers.remove': 'Remover a camada de {layer}',
   'eq.layers.clearBands': 'Redefinir todas as bandas para 0 dB',
-  'eq.layers.clearTone': 'Redefinir Graves, Médios e Agudos para 0 dB',
+  'eq.layers.clearTone':
+    'Redefinir o Tom: todos os botões em 0 dB e os dois cortes desligados',
   'eq.layers.clearReference': 'Remover a correção de fones',
   'eq.layers.clearSmart':
     'Remover a correção medida. Suas bandas e a referência permanecem.',

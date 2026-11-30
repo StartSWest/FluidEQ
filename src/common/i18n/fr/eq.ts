@@ -723,7 +723,8 @@ const eq: Partial<Dictionary> = {
   'eq.layers.smart': 'Correction intelligente',
   'eq.layers.remove': 'Retirer la couche {layer}',
   'eq.layers.clearBands': 'Remettre toutes les bandes à 0 dB',
-  'eq.layers.clearTone': 'Remettre Graves, Médiums et Aigus à 0 dB',
+  'eq.layers.clearTone':
+    'Réinitialiser la Tonalité : toutes les molettes à 0 dB, les deux coupes retirées',
   'eq.layers.clearReference': 'Retirer la correction du casque',
   'eq.layers.clearSmart':
     'Retirer la correction mesurée. Vos bandes et la référence restent en place.',

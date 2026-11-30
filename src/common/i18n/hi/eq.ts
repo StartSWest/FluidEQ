@@ -704,7 +704,7 @@ const eq: Partial<Dictionary> = {
   'eq.layers.smart': 'स्मार्ट सुधार',
   'eq.layers.remove': '{layer} परत हटाएँ',
   'eq.layers.clearBands': 'सभी बैंड 0 dB पर लौटाएँ',
-  'eq.layers.clearTone': 'बास, मिड और ट्रेबल 0 dB पर लौटाएँ',
+  'eq.layers.clearTone': 'टोन रीसेट करें: सारे डायल 0 dB पर, दोनों कट बंद',
   'eq.layers.clearReference': 'हेडफ़ोन सुधार हटाएँ',
   'eq.layers.clearSmart':
     'मापा गया सुधार हटाएँ। आपके बैंड और संदर्भ मॉडल वैसे ही रहेंगे।',

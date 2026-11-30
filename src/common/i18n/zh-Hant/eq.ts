@@ -645,7 +645,7 @@ const eq = {
   'eq.layers.smart': '智慧校正',
   'eq.layers.remove': '刪除 {layer} 層',
   'eq.layers.clearBands': '將每個頻段重設為 0 dB',
-  'eq.layers.clearTone': '將低音、中音和高音重設為 0 dB',
+  'eq.layers.clearTone': '重設音色：所有旋鈕回到 0 dB，關閉低切和高切',
   'eq.layers.clearReference': '去除耳機修正',
   'eq.layers.clearSmart': '刪除測量的校正。您的頻段和參考將保留。',
   'eq.layers.clearCustom': '清除自訂 FX 過濾器和文字',

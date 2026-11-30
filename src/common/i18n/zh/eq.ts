@@ -669,7 +669,7 @@ const eq: Partial<Dictionary> = {
   'eq.layers.smart': '智能校正',
   'eq.layers.remove': '移除{layer}层',
   'eq.layers.clearBands': '将所有频段重置为 0 dB',
-  'eq.layers.clearTone': '将低音、中音、高音重置为 0 dB',
+  'eq.layers.clearTone': '重置音色：所有旋钮回到 0 dB，关闭低切和高切',
   'eq.layers.clearReference': '移除耳机校正',
   'eq.layers.clearSmart': '移除测得的修正。你的频段和参考型号都会保留。',
   'eq.layers.clearCustom': '清除自定义效果的滤波器和文本',

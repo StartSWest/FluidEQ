@@ -706,7 +706,8 @@ const eq: Partial<Dictionary> = {
   'eq.layers.smart': 'スマート補正',
   'eq.layers.remove': '{layer} のレイヤーを外す',
   'eq.layers.clearBands': 'すべてのバンドを 0 dB に戻す',
-  'eq.layers.clearTone': '低音・中音・高音を 0 dB に戻す',
+  'eq.layers.clearTone':
+    'トーンをリセット：すべてのダイヤルを 0 dB に戻し、ローカットとハイカットをオフに',
   'eq.layers.clearReference': 'ヘッドホン補正を外す',
   'eq.layers.clearSmart':
     '測定した補正を外します。バンドとリファレンス機種はそのまま残ります。',

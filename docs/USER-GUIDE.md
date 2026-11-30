@@ -167,7 +167,7 @@ One switch turns FluidEQ’s window into the Compact player, a single narrow col
 ![Sound, your equaliser](help/player-sound.png)
 
 1. **System EQ** — FluidEQ’s power key: turns its processing on or off for everything the PC plays. The line under it names the engine; it turns red when the engine is not reaching the output you are listening to, and a press then asks about the engine.
-2. **Your EQ** — Your EQ shows every band; Tone, the Bass, Mid and Treble dials. Each says what it holds now.
+2. **Your EQ** — Your EQ shows every band; Tone, the Bass, Mid, Treble and Tilt dials. Each says what it holds now.
 3. **Presets** — A ready-made chain for the sound, such as Music or a genre. None leaves only your own bands.
 4. **Sound** — Folds the sound controls down to this row, which keeps Your EQ, Tone, the preset and the switch at hand, and opens them again.
 5. **Preamp** — Lowers the level before the EQ so boosts have room. While Auto normalize holds it, it reads AUTO; with it off, turn the dial or press its number to type a level. Ctrl+click returns it to 0 dB.
@@ -217,7 +217,7 @@ One switch turns FluidEQ’s window into the Compact player, a single narrow col
 4. Choose Fold to one line in the FluidEQ mark’s menu to fold the player down to one line; the mark unfolds it.
 5. In the same menu, set the player’s own Brightness, the Transparency over a scene or the window’s Tint over a standard style, and a scene’s Daylight. Always on top, there or in the header, keeps it above other windows.
 6. Drop music files anywhere on the player: they join the Library and the end of Up next or, over the list, the place where you let go.
-7. In Sound, the power key turns your EQ on or off, and beside it Your EQ, the preset and Tone sit on one line, as on the EQ page: Your EQ and Tone open the bands or the Bass, Mid and Treble dials. The row under them holds the EQ page’s own tools as icons, then the curves, EQ mode and, at the right end, Auto EQ; their menus open over the player, and they change the same output as the full app. A press that leads to a page, such as the preset Auto EQ names, opens the full window on it. Explore scenes opens the gallery in the full window, and Auto, in the look picker’s bar, switches scenes by itself in the Compact player too.
+7. In Sound, the power key turns your EQ on or off, and beside it Your EQ, the preset and Tone sit on one line, as on the EQ page: Your EQ and Tone open the bands or the Bass, Mid, Treble and Tilt dials. The row under them holds the EQ page’s own tools as icons, then the curves, EQ mode and, at the right end, Auto EQ; their menus open over the player, and they change the same output as the full app. A press that leads to a page, such as the preset Auto EQ names, opens the full window on it. Explore scenes opens the gallery in the full window, and Auto, in the look picker’s bar, switches scenes by itself in the Compact player too.
 
 > **Good to know:** The player’s volume is your computer’s own, the same as in Windows, so it sets the level of everything the computer plays. If the player ends up off the screen, right-click FluidEQ in the taskbar’s tray and choose Recover the window. While a game’s sound is on, the game button shows just the game’s name so it fits the Compact player.
 
@@ -269,7 +269,7 @@ Your EQ is the bands you shape yourself. Frequency chooses where a band acts, Ga
 
 1. **Your EQ** — Your own bands, and how many there are.
 2. **Preset** — The preset under your bands, and the presets to pick from: by genre, by use, and your own.
-3. **Tone** — Low cut, High cut, Bass, Mid and Treble: quick tone that leaves your bands as they are. It says Off while none is in use.
+3. **Tone** — Low cut, High cut, Bass, Mid, Treble and Tilt: quick tone that leaves your bands as they are. It says Off while none is in use.
 4. **Quick layouts** — How many bands: band counts that start every band at one Q, the band designs you saved, and Reset layout.
 5. **Add EQ band** — Adds a band beside the selected one, at the Q of the bands already there.
 6. **Clear EQ** — Sets every gain, and the Tone, to 0 dB and keeps your bands. Asks first.
@@ -314,7 +314,7 @@ Your EQ is the bands you shape yourself. Frequency chooses where a band acts, Ga
 
 ### Try it
 
-1. Open EQ → Bands. Your EQ holds your bands; Preset puts a ready-made sound under them, and New preset makes one of your own; Tone has Low cut, High cut, Bass, Mid and Treble, drawn as a line of their own.
+1. Open EQ → Bands. Your EQ holds your bands; Preset puts a ready-made sound under them, and New preset makes one of your own; Tone has Low cut, High cut, Bass, Mid, Treble and Tilt, drawn as a line of their own.
 2. Drag a band’s slider, or its point on the graph, to boost or cut; the curve follows as you move. Click a band’s frequency, or its point, to select it. Ctrl+scroll over a band changes its Q.
 3. Hold Shift with a band selected to bring up its popover beside it: its filter, the Frequency, Gain and Q dials, Active and the bin. Shift+Tab and Shift+← → step to the band before or after; Esc or × puts it away.
 4. Everything works from the keyboard too: Tab to a slider, a dial or a point on the graph, and the arrow keys step it; Page Up and Page Down take bigger steps.

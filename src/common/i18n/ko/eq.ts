@@ -675,7 +675,8 @@ const eq = {
   'eq.layers.smart': '스마트 보정',
   'eq.layers.remove': '{layer} 레이어 제거',
   'eq.layers.clearBands': '모든 대역을 0dB로 재설정',
-  'eq.layers.clearTone': '저음, 중음, 고음을 0dB로 재설정',
+  'eq.layers.clearTone':
+    '톤 재설정: 모든 다이얼을 0dB로, 로우 컷과 하이컷 끄기',
   'eq.layers.clearReference': '헤드폰 교정 제거',
   'eq.layers.clearSmart':
     '측정된 보정을 제거합니다. 귀하의 밴드와 참고자료는 그대로 유지됩니다.',

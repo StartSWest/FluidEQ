@@ -723,7 +723,8 @@ const eq: Partial<Dictionary> = {
   'eq.layers.smart': 'Smart-Korrektur',
   'eq.layers.remove': 'Ebene {layer} entfernen',
   'eq.layers.clearBands': 'Alle Bänder auf 0 dB zurücksetzen',
-  'eq.layers.clearTone': 'Bass, Mitten und Höhen auf 0 dB zurücksetzen',
+  'eq.layers.clearTone':
+    'Klang zurücksetzen: alle Regler auf 0 dB, beide Sperren aus',
   'eq.layers.clearReference': 'Kopfhörerkorrektur entfernen',
   'eq.layers.clearSmart':
     'Gemessene Korrektur entfernen. Ihre Bänder und die Referenz bleiben.',

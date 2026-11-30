@@ -724,7 +724,7 @@ const eq = {
   'eq.layers.smart': 'Smart correction',
   'eq.layers.remove': 'Remove the {layer} layer',
   'eq.layers.clearBands': 'Reset every band to 0 dB',
-  'eq.layers.clearTone': 'Reset Bass, Mid and Treble to 0 dB',
+  'eq.layers.clearTone': 'Reset the Tone: every dial to 0 dB, both cuts off',
   'eq.layers.clearReference': 'Remove the headphone correction',
   'eq.layers.clearSmart':
     'Remove the measured correction. Your bands and the reference stay.',
