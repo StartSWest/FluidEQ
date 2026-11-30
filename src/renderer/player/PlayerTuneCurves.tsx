@@ -61,8 +61,12 @@ const restartStay = (layer: HTMLElement, isHeld: boolean) => {
 /** An id a `url(#…)` reference takes as it is. */
 const plainId = (id: string) => id.replace(/[^a-zA-Z0-9_-]/g, '');
 
-/** How much the curve under the hand stands out, and the others stand back. */
-const FOCUS_WIDTH = 2.5;
+/**
+ * How much the curve under the hand stands out, and the others stand back:
+ * twice its own width and no halo (Ivan, 2026-11-30, of +2.5px with a halo:
+ * "esta muy gorda ... make it just x2 the normales ones").
+ */
+const FOCUS_SCALE = 2;
 const BACK_OPACITY = 0.4;
 
 const CurvesDrawing = ({
@@ -152,9 +156,9 @@ const CurvesDrawing = ({
           : String(curve.line.color);
         // With a curve under the hand, it is the one to see (Ivan,
         // 2026-11-30: "show the curve in question bolder ... so is ez to
-        // notice"): wider, whole and haloed; the rest stand back.
+        // notice"): wider and whole; the rest stand back.
         const isFocus = focus !== undefined && graphCurveOf(curve.id) === focus;
-        const lineWidth = curve.line.strokeWidth + (isFocus ? FOCUS_WIDTH : 0);
+        const lineWidth = curve.line.strokeWidth * (isFocus ? FOCUS_SCALE : 1);
         const opacity =
           (curve.line.opacity ?? 1) *
           (focus === undefined || isFocus ? 1 : BACK_OPACITY);
@@ -171,7 +175,7 @@ const CurvesDrawing = ({
               d={d}
               strokeWidth={lineWidth + 3}
             />
-            {(curve.line.glow || isFocus) && (
+            {curve.line.glow && !isFocus && (
               <path
                 className="player-tune-curves__halo"
                 d={d}
