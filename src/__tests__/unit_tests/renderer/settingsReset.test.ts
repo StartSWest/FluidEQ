@@ -147,6 +147,7 @@ const NOT_STORED = [
   'fluideq-gaming-profiles-changed',
   'fluideq-open-auto-eq',
   'fluideq:open-forum-compose',
+  'fluideq:open-forum-topic',
   'fluideq-open-gaming-lab',
   'fluideq-open-headphone-corrections',
   'fluideq-open-preset-edit-page',

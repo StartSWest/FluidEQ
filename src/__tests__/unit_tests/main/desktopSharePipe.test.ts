@@ -342,8 +342,12 @@ const next = <T>(
       });
       try {
         const sddl = pipeSecurity(name);
-        const owner = /^O:([^D]+)D:/.exec(sddl)?.[1];
-        expect(owner).toMatch(/^S-1-5-21-/);
+        const owner = /^O:([^D]+)D:/.exec(sddl)?.[1] ?? '';
+        // Windows makes a new object's owner the account itself, or
+        // BUILTIN\Administrators when the process runs elevated, as GitHub's
+        // runners do (CI read "BA" here on 2026-11-30). Either is a writer
+        // the rule below already allows.
+        expect(owner === 'BA' || /^S-1-5-21-/.test(owner)).toBe(true);
         const aces = [
           ...sddl.matchAll(
             /\(([^;]*);([^;]*);([^;]*);([^;]*);([^;]*);([^)]*)\)/g,

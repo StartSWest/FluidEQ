@@ -360,6 +360,9 @@ const NOT_SETTING_FILES = [
   // in FluidWallpapers' data folder and never written by FluidEQ
   // (`fluidWallpapersStudio.ts`): another program's file, not a choice.
   'studio-adopted.json',
+  // The gallery's public catalog as last downloaded (`sceneCatalog.ts`): a
+  // copy of what the server publishes, fetched again when it changes.
+  'scene-catalog.json',
   // Exports and project files the listener saves where they choose.
   'fluideq.json',
   'fluideq-dsp.json',
