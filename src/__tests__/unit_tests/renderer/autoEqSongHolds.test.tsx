@@ -35,12 +35,14 @@ const en: Translate = (key, values) => translate('en', key, values);
 it('lists the Tone dial by dial, signed, and counts only the bands that play', () => {
   const sound: ISongSound = {
     presetId: 'none',
-    tone: { bass: 3, mid: 0, treble: -2.5 },
+    tone: { bass: 3, mid: 0, treble: -2.5, tilt: -1.5 },
     filters: { a: band('a', 4), b: band('b', -2), c: band('c', 6, false) },
   };
   render(<AutoEqSongHolds sound={sound} />);
 
-  expect(screen.getByText('Bass +3 · Mid 0 · Treble −2.5')).toBeVisible();
+  expect(
+    screen.getByText('Bass +3 · Mid 0 · Treble −2.5 · Tilt −1.5'),
+  ).toBeVisible();
   expect(
     screen.getByText(en('autoEq.holds.bands', { count: 2 })),
   ).toBeVisible();
@@ -52,7 +54,7 @@ it('lists the Tone dial by dial, signed, and counts only the bands that play', (
 it('reads a Tone at zero, or none, as Flat, and one band as one band', () => {
   const flat: ISongSound = {
     presetId: 'none',
-    tone: { bass: 0, mid: 0, treble: 0 },
+    tone: { bass: 0, mid: 0, treble: 0, tilt: 0 },
     filters: { a: band('a', 2) },
   };
   const { rerender } = render(<AutoEqSongHolds sound={flat} />);

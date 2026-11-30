@@ -753,7 +753,7 @@ const eq = {
   'eq.tabs.toneOff': 'Off',
   'eq.tone.reset': 'Reset Tone',
   'eq.tone.note':
-    'Bass, Mid and Treble are a layer of their own, drawn as the Tone line on the graph. Your bands stay as you set them.',
+    'Bass, Mid, Treble and Tilt are a layer of their own, drawn as the Tone line on the graph. Your bands stay as you set them.',
   'eq.preset.groups': 'Preset groups',
   'eq.preset.results': 'Search results',
   'eq.preset.count': '{count} presets',
@@ -772,6 +772,11 @@ const eq = {
   'eq.tone.bass': 'Bass',
   'eq.tone.mid': 'Mid',
   'eq.tone.treble': 'Treble',
+  'eq.tone.tilt': 'Tilt',
+  'eq.tone.tiltWarm': 'Warm',
+  'eq.tone.tiltBright': 'Bright',
+  'eq.tone.tiltHint':
+    'Turns the whole balance around 700 Hz at once: right is brighter, more treble and less bass; left is warmer. Up to 6 dB at each end.',
   'eq.filter': 'Filter',
   'eq.frequency': 'Frequency',
   'eq.frequencyPerBand':

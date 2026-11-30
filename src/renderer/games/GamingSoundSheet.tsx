@@ -270,6 +270,7 @@ const GamingSoundSheet = ({
                     bass: db(sound.tone.bass),
                     mid: db(sound.tone.mid),
                     treble: db(sound.tone.treble),
+                    tilt: db(sound.tone.tilt),
                   })
                 : t('gaming.sheet.toneFlat')
             }

@@ -247,6 +247,8 @@ import './FeatureTour.scss';
 import './HelpGuide.scss';
 import './PlayerIcon.scss';
 import './ToneKnob.scss';
+// Tilt's two directions beside its dial, on the EQ page and in the amp.
+import './ToneTiltEnds.scss';
 import './WindowModeSwitch.scss';
 import './MiniPlayer.scss';
 import './RemoteAudio.scss';

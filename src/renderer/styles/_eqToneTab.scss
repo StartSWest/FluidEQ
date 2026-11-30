@@ -9,8 +9,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'motion' as *;
 @use 'theme' as *;
 @use 'mainContentTokens' as *;
+@use 'tiltEndsUnder';
 
-// *** Tone: the cuts and the three dials across the tab ************************
+// *** Tone: the cuts and the four dials across the tab *************************
 
 .eq-tone-tab {
   display: flex;
@@ -20,13 +21,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
   padding: 18px 0 12px;
 }
 
-// The five dials on one line at the tab's middle, larger than they stood in
+// The six dials on one line at the tab's middle, larger than they stood in
 // the editor's row: they are the whole of this tab.
 .eq-tone-tab .eq-flat-editor.eq-flat-editor--tone {
   width: fit-content;
   margin: 0;
   justify-self: center;
-  grid-template-columns: repeat(5, minmax(96px, max-content));
+  grid-template-columns: repeat(6, minmax(96px, max-content));
   gap: 28px;
   --dial-size: 84px;
 }
@@ -53,8 +54,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 @container eq-panel (max-width: #{$bp-md}) {
   .eq-tone-tab .eq-flat-editor.eq-flat-editor--tone {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    // From the top, so Tilt's cell, a line taller than the others here,
+    // keeps its caption and dial on theirs rather than centring above them.
+    align-items: start;
     gap: 10px;
     --dial-size: 60px;
+  }
+
+  // Tilt's two words go under its reading here. Beside it they need the
+  // 28px gaps of the wide row: in 79px cells 10px apart, Spanish CÁLIDO and
+  // BRILLANTE lay over the readings of Treble and the high cut. Under it
+  // they have the whole line to themselves, centred on the dial, and may run
+  // into the empty space under the neighbours' readings.
+  .eq-tone-tab .tone-tilt {
+    @include tiltEndsUnder.ends-under;
   }
 }

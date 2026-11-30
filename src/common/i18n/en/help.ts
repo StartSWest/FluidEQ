@@ -149,7 +149,7 @@ const help = {
   'help.player.bands':
     'Drag a band up or down to boost or cut it. Its frequency is written under it.',
   'help.player.tone':
-    'Your EQ shows every band; Tone, the Bass, Mid and Treble dials. Each says what it holds now.',
+    'Your EQ shows every band; Tone, the Bass, Mid, Treble and Tilt dials. Each says what it holds now.',
   'help.player.upNext':
     'Up next and Playlists, each with how many it holds, and the time left in the queue.',
   'help.player.songsName': 'The songs',
@@ -220,13 +220,13 @@ const help = {
   'help.eq.tip':
     'Curves lists what shapes this output besides your bands, each with its own strength and ×. Game mode, beside the engine’s name over the graph, cuts the delay FluidEQ adds, for games and calls; Gaming presets turn it on. While the EQ is switched off from its chip, its bands are dimmed and cannot be changed by accident; the Tone tab still works.',
   'help.eq.keywords':
-    'equalizer, equaliser, parametric, parametric eq, graphic eq, bass boost, treble boost, low end, lows, mids, highs, tone, tone controls, peaking, shelving, low pass, high pass, band pass, bandwidth, hz, db, boost, cut, adjust sound, latency, labels, band labels, eq labels, readout, keyboard, arrow keys, accessibility, screen reader, left ear, right ear, each ear, per ear, left and right, stereo eq, delete band, remove band, popover, shift, band popover, save eq, saved eqs, your eq, preset tab, tone tab, new preset, own preset, export preset, import preset',
+    'equalizer, equaliser, parametric, parametric eq, graphic eq, bass boost, treble boost, low end, lows, mids, highs, tone, tone controls, peaking, shelving, low pass, high pass, band pass, bandwidth, hz, db, boost, cut, adjust sound, latency, labels, band labels, eq labels, readout, keyboard, arrow keys, accessibility, screen reader, left ear, right ear, each ear, per ear, left and right, stereo eq, delete band, remove band, popover, shift, band popover, save eq, saved eqs, your eq, preset tab, tone tab, new preset, own preset, export preset, import preset, tilt, tilt eq, warm, warmer, bright, brighter, darker, tonal balance',
   'help.eq.rowCaption': 'The tabs under the graph, on Your EQ',
   'help.eq.tabBands': 'Your own bands, and how many there are.',
   'help.eq.tabPreset':
     'The preset under your bands, and the presets to pick from: by genre, by use, and your own.',
   'help.eq.tabTone':
-    'Low cut, High cut, Bass, Mid and Treble: quick tone that leaves your bands as they are. It says Off while none is in use.',
+    'Low cut, High cut, Bass, Mid, Treble and Tilt: quick tone that leaves your bands as they are. It says Off while none is in use.',
   'help.eq.bandsCaption': 'Your bands',
   'help.eq.bandCaption': 'A band’s popover, while Shift is held',
   'help.eq.gameMode':

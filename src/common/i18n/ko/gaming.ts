@@ -86,8 +86,9 @@ export default {
   'gaming.sheet.bandsNone': '재생 중에 추가한 밴드는 이 게임에 남습니다',
   'gaming.sheet.bandsSome': '이 게임 전용 밴드, 커브 위에 더해짐',
   'gaming.sheet.toneOn': '설정됨',
-  'gaming.sheet.toneFlat': '베이스, 미드, 트레블 모두 0 dB',
-  'gaming.sheet.toneSet': '베이스 {bass} · 미드 {mid} · 트레블 {treble}',
+  'gaming.sheet.toneFlat': '베이스, 미드, 트레블, 틸트 모두 0 dB',
+  'gaming.sheet.toneSet':
+    '베이스 {bass} · 미드 {mid} · 트레블 {treble} · 틸트 {tilt}',
   'gaming.sheet.correction': '헤드폰 보정이 함께 재생됩니다.',
   'gaming.sheet.rackOff': '랙의 모든 단계가 꺼져 있습니다.',
   'gaming.sheet.gameMode': '게임 모드 켜짐',

@@ -8,6 +8,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'theme' as *;
 @use 'miniPlayerParts' as *;
 @use 'mainContentTokens' as *;
+@use 'tiltEndsUnder';
 
 // SOUND (`PlayerSound`): the amp's equalizer as a section that folds to its
 // head. The head is the power, then Your EQ, the preset and the Tone in the
@@ -414,17 +415,34 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-// THE TONE: Bass, Mid, Treble and the preamp, four across, each with its name
-// over the dial and its reading under it, in a face exactly as tall as the
-// faders' (Ivan, 2026-11-28: "keep tone same height as the EQ"): switching
-// tabs moves nothing under the section, and the dials grow into the room.
+// THE TONE: the preamp, Bass, Mid, Treble and Tilt, five across, each with
+// its name over the dial and its reading under it, in a face exactly as tall
+// as the faders' (Ivan, 2026-11-28: "keep tone same height as the EQ"):
+// switching tabs moves nothing under the section, and the dials grow into the
+// room. Tilt's two words take a line under its reading (`ends-under`): five
+// across leave no room beside it.
+//
+// The columns are not equal, because what stands over and under the dials is
+// not: the preamp's name carries its AUTO tag (121-136px in Russian, Spanish,
+// Portuguese and Italian) and Tilt's line holds two words (up to 102px,
+// QUENTE BRILHANTE), while Bass, Mid and Treble name themselves in 20-51px.
+// Five equal columns of the amp's 452px gave each 85px: Preamplificación ran
+// into Graves, and BRILHANTE out past the face's edge. The dials are 64px,
+// so the three narrow columns (70px) still part them by 12px.
+//
+// From the top, so the dials stand on one line although Tilt's cell is a
+// line taller than the rest.
 .player-sound .player-tone {
-  --tone-knob-size: 96px;
+  --tone-knob-size: 64px;
 
   display: grid;
   flex: none;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns:
+    minmax(0, 1.6fr)
+    repeat(3, minmax(0, 1fr))
+    minmax(0, 1.45fr);
   align-content: center;
+  align-items: start;
   gap: 6px;
   height: calc(var(--player-band-min) + 64px);
   min-height: 0;
@@ -432,6 +450,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
   .tone-knob {
     gap: 2px;
+  }
+
+  .tone-tilt {
+    @include tiltEndsUnder.ends-under;
+
+    column-gap: 4px;
   }
 
   .tone-knob__name {

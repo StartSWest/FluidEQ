@@ -150,7 +150,7 @@ const help: Record<keyof typeof en, string> = {
   'help.player.bands':
     'Trascina una banda in su o in giù per rinforzarla o tagliarla. La sua frequenza è scritta sotto.',
   'help.player.tone':
-    'Il tuo EQ mostra tutte le bande; Tono, le manopole Bassi, Medi e Alti. Ogni scheda dice cosa contiene ora.',
+    'Il tuo EQ mostra tutte le bande; Tono, le manopole Bassi, Medi, Alti e Inclinazione. Ogni scheda dice cosa contiene ora.',
   'help.player.upNext':
     'In coda e Playlist, ciascuna con il suo numero, e il tempo che resta nella coda.',
   'help.player.songsName': 'I brani',
@@ -221,13 +221,13 @@ const help: Record<keyof typeof en, string> = {
   'help.eq.tip':
     'Curve elenca cosa modella questa uscita oltre alle tue bande, ognuna con la sua intensità e la sua ×. Modalità gioco, accanto al nome del motore sopra il grafico, riduce il ritardo che aggiunge FluidEQ, per giochi e chiamate; i preset gaming la attivano. Mentre l’EQ è spento dal suo chip, le bande sono attenuate e non si possono cambiare per sbaglio; la scheda Tono funziona comunque.',
   'help.eq.keywords':
-    'equalizzatore, equalizzazione, equalizzare, equalizer, parametrico, acuti, bass boost, aumentare bassi, alzare bassi, controllo toni, gain, peaking, shelving, low pass, high pass, regolare audio, migliorare audio, azzerare EQ, resettare EQ, latenza, etichette, etichette bande, etichette EQ, valori, tastiera, tasti freccia, frecce, accessibilità, lettore di schermo, screen reader, orecchio sinistro, orecchio destro, ogni orecchio, per orecchio, sinistro e destro, eq stereo, elimina banda, rimuovi banda, popover, maiusc, salva eq, eq salvati, il tuo eq, scheda preset, tono, nuovo preset, esporta, importa',
+    'equalizzatore, equalizzazione, equalizzare, equalizer, parametrico, acuti, bass boost, aumentare bassi, alzare bassi, controllo toni, gain, peaking, shelving, low pass, high pass, regolare audio, migliorare audio, azzerare EQ, resettare EQ, latenza, etichette, etichette bande, etichette EQ, valori, tastiera, tasti freccia, frecce, accessibilità, lettore di schermo, screen reader, orecchio sinistro, orecchio destro, ogni orecchio, per orecchio, sinistro e destro, eq stereo, elimina banda, rimuovi banda, popover, maiusc, salva eq, eq salvati, il tuo eq, scheda preset, tono, nuovo preset, esporta, importa, inclinazione, tilt, caldo, più caldo, brillante, più brillante, equilibrio tonale',
   'help.eq.rowCaption': 'Le schede sotto il grafico, su Il tuo EQ',
   'help.eq.tabBands': 'Le tue bande, e quante sono.',
   'help.eq.tabPreset':
     'Il preset sotto le tue bande, e i preset tra cui scegliere: per genere, per uso e i tuoi.',
   'help.eq.tabTone':
-    'Taglio bassi, Taglio alti, Bassi, Medi e Alti: un tono rapido che lascia le bande come sono. Indica Spento finché nessuno è in uso.',
+    'Taglio bassi, Taglio alti, Bassi, Medi, Alti e Inclinazione: un tono rapido che lascia le bande come sono. Indica Spento finché nessuno è in uso.',
   'help.eq.bandsCaption': 'Le tue bande',
   'help.eq.bandCaption': 'Il popover di una banda, finché tieni Maiusc',
   'help.eq.gameMode':

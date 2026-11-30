@@ -22,14 +22,7 @@ import {
   clampFrequency,
 } from './constants';
 import { clampGainWithin, layerGainLimit } from './correctionRange';
-import {
-  FLAT_TONE,
-  ITone,
-  TONE_KNOBS,
-  TONE_MAX_DB,
-  TONE_SHAPES,
-  toTone,
-} from './tone';
+import { readToneFilters, toTone } from './tone';
 
 const overrideFromParsed = (
   parsed: ReturnType<typeof parseEqText>,
@@ -137,49 +130,25 @@ export interface IApoFeatureAdoption {
 }
 
 /**
- * How far a written Q may sit from its dial's own and still be that dial: the
- * file carries two places (a Butterworth 0.7071 is written 0.71), and the
- * engine takes a shelf this close as Butterworth.
- */
-const TONE_QUALITY_TOLERANCE = 0.02;
-
-/**
- * A hand edit of the Tone's file, taken back where it is still the three
- * dials: each filter one of `TONE_SHAPES` at its own type, frequency and
- * width, with only its gain moved and within the dials' travel. Anything
- * else has no dial to land on and is left as written, the way a filter the
- * editor cannot hold is — reading it back as something it is not would lose
- * it at the next write. Deleting every line takes the tone off.
+ * A hand edit of the Tone's file, taken back where it is still the dials
+ * (`readToneFilters`): Bass, Mid and Treble each one of `TONE_SHAPES` with
+ * only its gain moved and within the dials' travel, Tilt its eight shelves
+ * agreeing on one value. Anything else has no dial to land on and is left as
+ * written, the way a filter the editor cannot hold is — reading it back as
+ * something it is not would lose it at the next write. Deleting every line
+ * takes the tone off.
  */
 const adoptToneFilters = (
   state: IState,
   filters: IFiltersMap,
   graphicEq: IGraphicEqPoint[] | undefined,
 ): IApoFeatureAdoption => {
-  const tone: ITone = { ...FLAT_TONE };
-  const taken = new Set<keyof ITone>();
-  let unsupported = graphicEq?.length ? 1 : 0;
-  Object.values(filters).forEach((filter) => {
-    const knob = TONE_KNOBS.find((candidate) => {
-      const shape = TONE_SHAPES[candidate];
-      return (
-        !taken.has(candidate) &&
-        shape.type === filter.type &&
-        Math.abs(shape.frequency - filter.frequency) < 1 &&
-        Math.abs(shape.quality - filter.quality) <= TONE_QUALITY_TOLERANCE
-      );
-    });
-    if (knob === undefined || Math.abs(filter.gain) > TONE_MAX_DB) {
-      unsupported += 1;
-      return;
-    }
-    taken.add(knob);
-    tone[knob] = filter.gain;
-  });
+  const read = readToneFilters(Object.values(filters));
+  const unsupported = read.unsupported + (graphicEq?.length ? 1 : 0);
   if (unsupported > 0) {
     return { changed: false, unsupported };
   }
-  state.tone = toTone(tone);
+  state.tone = toTone(read.tone);
   return { changed: true, unsupported: 0 };
 };
 

@@ -733,7 +733,7 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.toneOff': 'बंद',
   'eq.tone.reset': 'टोन रीसेट करें',
   'eq.tone.note':
-    'बास, मिड और ट्रेबल अपनी अलग परत हैं, जो ग्राफ़ पर टोन रेखा के रूप में दिखती है। आपके बैंड वैसे ही रहते हैं जैसे आपने सेट किए।',
+    'बास, मिड, ट्रेबल और टिल्ट अपनी अलग परत हैं, जो ग्राफ़ पर टोन रेखा के रूप में दिखती है। आपके बैंड वैसे ही रहते हैं जैसे आपने सेट किए।',
   'eq.preset.groups': 'प्रीसेट समूह',
   'eq.preset.results': 'खोज के नतीजे',
   'eq.preset.count': '{count} प्रीसेट',
@@ -752,6 +752,11 @@ const eq: Partial<Dictionary> = {
   'eq.tone.bass': 'बास',
   'eq.tone.mid': 'मिड',
   'eq.tone.treble': 'ट्रेबल',
+  'eq.tone.tilt': 'टिल्ट',
+  'eq.tone.tiltWarm': 'गर्म',
+  'eq.tone.tiltBright': 'चमकीला',
+  'eq.tone.tiltHint':
+    'पूरे संतुलन को 700 Hz के आसपास एक साथ झुकाता है: दाईं ओर ज़्यादा चमकीला, ज़्यादा ट्रेबल और कम बास; बाईं ओर ज़्यादा गर्म। हर सिरे पर 6 dB तक।',
   'eq.filter': 'फ़िल्टर',
   'eq.frequency': 'आवृत्ति',
   'eq.frequencyPerBand':

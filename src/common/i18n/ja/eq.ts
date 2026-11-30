@@ -735,7 +735,7 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.toneOff': 'オフ',
   'eq.tone.reset': 'トーンをリセット',
   'eq.tone.note':
-    '低音・中音・高音は独立したレイヤーで、グラフにはトーンの線として描かれます。バンドは設定したまま変わりません。',
+    '低音・中音・高音・チルトは独立したレイヤーで、グラフにはトーンの線として描かれます。バンドは設定したまま変わりません。',
   'eq.preset.groups': 'プリセットのグループ',
   'eq.preset.results': '検索結果',
   'eq.preset.count': '{count} 件のプリセット',
@@ -754,6 +754,11 @@ const eq: Partial<Dictionary> = {
   'eq.tone.bass': '低音',
   'eq.tone.mid': '中音',
   'eq.tone.treble': '高音',
+  'eq.tone.tilt': 'チルト',
+  'eq.tone.tiltWarm': 'ウォーム',
+  'eq.tone.tiltBright': 'ブライト',
+  'eq.tone.tiltHint':
+    '700 Hz を中心に全体のバランスを一度に傾けます。右でブライトに（高音を上げ、低音を下げる）、左でウォームに。両端でそれぞれ最大 6 dB。',
   'eq.filter': 'フィルター',
   'eq.frequency': '周波数',
   'eq.frequencyPerBand':

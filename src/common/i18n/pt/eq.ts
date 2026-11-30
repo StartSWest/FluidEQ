@@ -744,7 +744,7 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.toneOff': 'Desligado',
   'eq.tone.reset': 'Redefinir tom',
   'eq.tone.note':
-    'Graves, médios e agudos são uma camada própria, desenhada como a linha de Tom no gráfico. Suas bandas ficam como você as deixou.',
+    'Graves, médios, agudos e inclinação são uma camada própria, desenhada como a linha de Tom no gráfico. Suas bandas ficam como você as deixou.',
   'eq.preset.groups': 'Grupos de presets',
   'eq.preset.results': 'Resultados da busca',
   'eq.preset.count': '{count} presets',
@@ -763,6 +763,11 @@ const eq: Partial<Dictionary> = {
   'eq.tone.bass': 'Graves',
   'eq.tone.mid': 'Médios',
   'eq.tone.treble': 'Agudos',
+  'eq.tone.tilt': 'Inclinação',
+  'eq.tone.tiltWarm': 'Quente',
+  'eq.tone.tiltBright': 'Brilhante',
+  'eq.tone.tiltHint':
+    'Inclina todo o equilíbrio em torno de 700 Hz de uma vez: à direita, mais brilhante, com mais agudos e menos graves; à esquerda, mais quente. Até 6 dB em cada ponta.',
   'eq.filter': 'Filtro',
   'eq.frequency': 'Frequência',
   'eq.frequencyPerBand':

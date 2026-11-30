@@ -89,8 +89,9 @@ export default {
     'As bandas que você adicionar enquanto toca ficam com este jogo',
   'gaming.sheet.bandsSome': 'As bandas próprias deste jogo, sobre a curva dele',
   'gaming.sheet.toneOn': 'Ajustado',
-  'gaming.sheet.toneFlat': 'Graves, médios e agudos em 0 dB',
-  'gaming.sheet.toneSet': 'Graves {bass} · Médios {mid} · Agudos {treble}',
+  'gaming.sheet.toneFlat': 'Graves, médios, agudos e inclinação em 0 dB',
+  'gaming.sheet.toneSet':
+    'Graves {bass} · Médios {mid} · Agudos {treble} · Inclinação {tilt}',
   'gaming.sheet.correction': 'Toca com uma correção de fones.',
   'gaming.sheet.rackOff': 'Todos os estágios do rack estão desligados.',
   'gaming.sheet.gameMode': 'Modo jogo ligado',

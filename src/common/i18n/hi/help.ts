@@ -142,7 +142,7 @@ const help: Record<keyof typeof en, string> = {
   'help.player.bands':
     'किसी बैंड को बढ़ाने या घटाने के लिए उसे ऊपर या नीचे खींचें। उसकी आवृत्ति उसके नीचे लिखी होती है।',
   'help.player.tone':
-    '“आपका EQ” हर बैंड दिखाता है; “टोन” बास, मिड और ट्रेबल डायल। हर टैब बताता है कि उसमें अभी क्या है।',
+    '“आपका EQ” हर बैंड दिखाता है; “टोन” बास, मिड, ट्रेबल और टिल्ट डायल। हर टैब बताता है कि उसमें अभी क्या है।',
   'help.player.upNext':
     '“आगे” और “प्लेलिस्ट”, दोनों के साथ उनकी गिनती, और कतार में बचा समय।',
   'help.player.songsName': 'गाने',
@@ -213,13 +213,13 @@ const help: Record<keyof typeof en, string> = {
   'help.eq.tip':
     '“कर्व” बताता है कि आपके बैंड के अलावा इस आउटपुट को और क्या आकार देता है, हर एक की अपनी ताकत और ×। ग्राफ़ के ऊपर इंजन के नाम के पास “गेम मोड” FluidEQ की जोड़ी देरी घटाता है, गेम और कॉल के लिए; गेमिंग प्रीसेट इसे चालू करते हैं। जब EQ अपनी चिप से बंद हो, उसके बैंड धुँधले होते हैं और ग़लती से नहीं बदलते; टोन टैब फिर भी काम करता है।',
   'help.eq.keywords':
-    'इक्वलाइज़र, equalizer, equaliser, पैरामीट्रिक eq, parametric, parametric eq, ग्राफ़िक eq, graphic eq, बेस बूस्ट, bass boost, treble boost, low end, lows, mids, highs, टोन, tone, tone control, tone controls, peaking, shelving, फ़्रीक्वेंसी, frequency, gain, q factor, बैंडविड्थ, bandwidth, लो पास, हाई पास, low pass, high pass, band pass, hz, db, boost, cut, adjust sound, साउंड सेटिंग, sound settings, presets, लेटेंसी, latency, लेबल, labels, बैंड लेबल, band labels, EQ लेबल, eq labels, readout, कीबोर्ड, keyboard, तीर कुंजियाँ, एरो की, arrow keys, सुलभता, accessibility, स्क्रीन रीडर, screen reader, बायाँ कान, दायाँ कान, हर कान, हर कान के लिए, बायाँ और दायाँ, स्टीरियो eq, बैंड हटाएँ, left ear, right ear, delete band, पॉपओवर, shift, EQ सहेजें, सहेजे गए EQ, आपका EQ, प्रीसेट टैब, टोन, नया प्रीसेट, निर्यात, आयात',
+    'इक्वलाइज़र, equalizer, equaliser, पैरामीट्रिक eq, parametric, parametric eq, ग्राफ़िक eq, graphic eq, बेस बूस्ट, bass boost, treble boost, low end, lows, mids, highs, टोन, tone, tone control, tone controls, peaking, shelving, फ़्रीक्वेंसी, frequency, gain, q factor, बैंडविड्थ, bandwidth, लो पास, हाई पास, low pass, high pass, band pass, hz, db, boost, cut, adjust sound, साउंड सेटिंग, sound settings, presets, लेटेंसी, latency, लेबल, labels, बैंड लेबल, band labels, EQ लेबल, eq labels, readout, कीबोर्ड, keyboard, तीर कुंजियाँ, एरो की, arrow keys, सुलभता, accessibility, स्क्रीन रीडर, screen reader, बायाँ कान, दायाँ कान, हर कान, हर कान के लिए, बायाँ और दायाँ, स्टीरियो eq, बैंड हटाएँ, left ear, right ear, delete band, पॉपओवर, shift, EQ सहेजें, सहेजे गए EQ, आपका EQ, प्रीसेट टैब, टोन, नया प्रीसेट, निर्यात, आयात, टिल्ट, tilt, गर्म, चमकीला, संतुलन',
   'help.eq.rowCaption': 'ग्राफ़ के नीचे के टैब, “आपका EQ” पर',
   'help.eq.tabBands': 'आपके अपने बैंड, और वे कितने हैं।',
   'help.eq.tabPreset':
     'आपके बैंड के नीचे का प्रीसेट, और चुनने के लिए प्रीसेट: शैली से, उपयोग से, और आपके अपने।',
   'help.eq.tabTone':
-    'लो कट, हाई कट, बास, मिड और ट्रेबल: झटपट टोन, जो आपके बैंड जैसे हैं वैसे छोड़ता है। जब तक कोई इस्तेमाल न हो, यह बंद दिखाता है।',
+    'लो कट, हाई कट, बास, मिड, ट्रेबल और टिल्ट: झटपट टोन, जो आपके बैंड जैसे हैं वैसे छोड़ता है। जब तक कोई इस्तेमाल न हो, यह बंद दिखाता है।',
   'help.eq.bandsCaption': 'आपके बैंड',
   'help.eq.bandCaption': 'किसी बैंड का पॉपओवर, जब तक Shift दबा है',
   'help.eq.gameMode':

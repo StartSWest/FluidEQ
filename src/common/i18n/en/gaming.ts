@@ -90,8 +90,9 @@ export default {
   'gaming.sheet.bandsNone': 'Bands you add while it plays stay with this game',
   'gaming.sheet.bandsSome': 'This game’s own bands, on top of its curve',
   'gaming.sheet.toneOn': 'Set',
-  'gaming.sheet.toneFlat': 'Bass, Mid and Treble at 0 dB',
-  'gaming.sheet.toneSet': 'Bass {bass} · Mid {mid} · Treble {treble}',
+  'gaming.sheet.toneFlat': 'Bass, Mid, Treble and Tilt at 0 dB',
+  'gaming.sheet.toneSet':
+    'Bass {bass} · Mid {mid} · Treble {treble} · Tilt {tilt}',
   'gaming.sheet.correction': 'A headphone correction plays with it.',
   'gaming.sheet.rackOff': 'Every stage of the rack is off.',
   'gaming.sheet.gameMode': 'Game mode on',

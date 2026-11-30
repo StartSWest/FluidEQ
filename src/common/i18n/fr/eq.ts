@@ -753,7 +753,7 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.toneOff': 'Désactivée',
   'eq.tone.reset': 'Réinitialiser la tonalité',
   'eq.tone.note':
-    'Graves, médiums et aigus forment une couche à part, tracée sur le graphique comme la ligne Tonalité. Vos bandes restent telles que vous les avez réglées.',
+    'Graves, médiums, aigus et bascule forment une couche à part, tracée sur le graphique comme la ligne Tonalité. Vos bandes restent telles que vous les avez réglées.',
   'eq.preset.groups': 'Groupes de préréglages',
   'eq.preset.results': 'Résultats de la recherche',
   'eq.preset.count': '{count} préréglages',
@@ -772,6 +772,11 @@ const eq: Partial<Dictionary> = {
   'eq.tone.bass': 'Graves',
   'eq.tone.mid': 'Médiums',
   'eq.tone.treble': 'Aigus',
+  'eq.tone.tilt': 'Bascule',
+  'eq.tone.tiltWarm': 'Chaud',
+  'eq.tone.tiltBright': 'Brillant',
+  'eq.tone.tiltHint':
+    'Fait basculer tout l’équilibre autour de 700 Hz d’un seul geste : à droite plus brillant, plus d’aigus et moins de graves ; à gauche plus chaud. Jusqu’à 6 dB à chaque extrémité.',
   'eq.filter': 'Filtre',
   'eq.frequency': 'Fréquence',
   'eq.frequencyPerBand':

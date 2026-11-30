@@ -21,7 +21,7 @@ it.each(['off', 'proportional', 'asymmetric'] as const)(
       eqBandQ: 'proportional',
       curveBandQ: 'asymmetric',
       filters: { band: filter },
-      tone: { bass: 3, mid: -2, treble: 4 },
+      tone: { bass: 3, mid: -2, treble: 4, tilt: 0 },
       smartEq: { filters: { band: filter }, intensity: 1 },
       headphone: { filters: { band: filter }, intensity: 1 },
       voicing: {

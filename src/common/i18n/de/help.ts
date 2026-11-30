@@ -151,7 +151,7 @@ const help: Record<keyof typeof en, string> = {
   'help.player.bands':
     'Ziehen Sie ein Band nach oben oder unten, um es anzuheben oder abzusenken. Seine Frequenz steht darunter.',
   'help.player.tone':
-    'Ihr EQ zeigt jedes Band, Klang die Regler Bass, Mitten und Höhen. Jeder Reiter zeigt, was er gerade enthält.',
+    'Ihr EQ zeigt jedes Band, Klang die Regler Bass, Mitten, Höhen und Neigung. Jeder Reiter zeigt, was er gerade enthält.',
   'help.player.upNext':
     '„Als Nächstes“ und Playlists, jeweils mit ihrer Anzahl, und die Zeit, die in der Warteschlange noch bleibt.',
   'help.player.songsName': 'Die Songs',
@@ -223,13 +223,13 @@ const help: Record<keyof typeof en, string> = {
   'help.eq.tip':
     'Kurven listet, was diesen Ausgang außer Ihren Bändern formt, jedes mit eigener Stärke und ×. Der Spielmodus neben dem Namen der Engine über dem Graphen verringert die Verzögerung, die FluidEQ hinzufügt, für Spiele und Anrufe; Gaming-Presets schalten ihn ein. Ist der EQ über seinen Chip ausgeschaltet, sind seine Bänder abgeblendet und lassen sich nicht versehentlich ändern; der Reiter Klang funktioniert weiter.',
   'help.eq.keywords':
-    'equalizer, Q-faktor, parametrischer EQ, grafischer EQ, EQ-einstellungen, klangeinstellungen, klangregelung, klang einstellen, klang anpassen, klang verbessern, sound, bassboost, anheben, absenken, verstärken, bandbreite, hochpass, tiefpass, lowcut, kuhschwanz, notch, schieberegler, frequenzen, voreinstellungen, latenz, beschriftungen, bandbeschriftungen, EQ-beschriftungen, labels, werte anzeigen, tastatur, pfeiltasten, tastenbedienung, barrierefreiheit, bildschirmleser, screenreader, linkes Ohr, rechtes Ohr, jedes Ohr, pro Ohr, links und rechts, Stereo-EQ, Band löschen, Band entfernen, popover, umschalt, eq speichern, gespeicherte eqs, ihr eq, reiter preset, klang, neues preset, eigenes preset, exportieren, importieren',
+    'equalizer, Q-faktor, parametrischer EQ, grafischer EQ, EQ-einstellungen, klangeinstellungen, klangregelung, klang einstellen, klang anpassen, klang verbessern, sound, bassboost, anheben, absenken, verstärken, bandbreite, hochpass, tiefpass, lowcut, kuhschwanz, notch, schieberegler, frequenzen, voreinstellungen, latenz, beschriftungen, bandbeschriftungen, EQ-beschriftungen, labels, werte anzeigen, tastatur, pfeiltasten, tastenbedienung, barrierefreiheit, bildschirmleser, screenreader, linkes Ohr, rechtes Ohr, jedes Ohr, pro Ohr, links und rechts, Stereo-EQ, Band löschen, Band entfernen, popover, umschalt, eq speichern, gespeicherte eqs, ihr eq, reiter preset, klang, neues preset, eigenes preset, exportieren, importieren, neigung, tilt, warm, wärmer, hell, heller, klangbalance',
   'help.eq.rowCaption': 'Die Reiter unter dem Graphen, auf Ihr EQ',
   'help.eq.tabBands': 'Ihre eigenen Bänder, und wie viele es sind.',
   'help.eq.tabPreset':
     'Das Preset unter Ihren Bändern, und die Presets zur Auswahl: nach Genre, nach Verwendung und Ihre eigenen.',
   'help.eq.tabTone':
-    'Tiefensperre, Höhensperre, Bass, Mitten und Höhen: schneller Klang, der Ihre Bänder lässt, wie sie sind. Solange nichts davon genutzt wird, steht dort Aus.',
+    'Tiefensperre, Höhensperre, Bass, Mitten, Höhen und Neigung: schneller Klang, der Ihre Bänder lässt, wie sie sind. Solange nichts davon genutzt wird, steht dort Aus.',
   'help.eq.bandsCaption': 'Ihre Bänder',
   'help.eq.bandCaption':
     'Das Popover eines Bands, solange Umschalt gehalten wird',

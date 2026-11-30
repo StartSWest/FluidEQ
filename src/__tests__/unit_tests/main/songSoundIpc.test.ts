@@ -74,7 +74,7 @@ const song: ISongSound = {
       type: FilterTypeEnum.PK,
     },
   },
-  tone: { bass: 4, mid: -1, treble: 2 },
+  tone: { bass: 4, mid: -1, treble: 2, tilt: 0 },
 };
 const channels = [
   ChannelEnum.APPLY_SONG_SOUND,

@@ -147,7 +147,7 @@ const help: Record<keyof typeof en, string> = {
   'help.player.bands':
     'Arraste uma banda para cima ou para baixo para reforçá-la ou cortá-la. A frequência dela fica escrita embaixo.',
   'help.player.tone':
-    'Seu EQ mostra todas as bandas; Tom, os controles Graves, Médios e Agudos. Cada aba mostra o que tem agora.',
+    'Seu EQ mostra todas as bandas; Tom, os controles Graves, Médios, Agudos e Inclinação. Cada aba mostra o que tem agora.',
   'help.player.upNext':
     'A seguir e Playlists, cada uma com quantos itens tem, e o tempo que falta na fila.',
   'help.player.songsName': 'As músicas',
@@ -217,13 +217,13 @@ const help: Record<keyof typeof en, string> = {
   'help.eq.tip':
     'Curvas lista o que molda esta saída além das suas bandas, cada um com a própria intensidade e um ×. Modo jogo, ao lado do nome do motor acima do gráfico, reduz o atraso que o FluidEQ acrescenta, para jogos e chamadas; presets de gaming o ligam. Enquanto o EQ está desligado pelo chip dele, as bandas ficam esmaecidas e não podem ser mudadas por acidente; a aba Tom continua funcionando.',
   'help.eq.keywords':
-    'equalizador, equalização, paramétrico, predefinição, predefinições, bass boost, peaking, low cut, high cut, HPF, LPF, zerar, resetar, timbre, som abafado, estridente, graves, médios, agudos, tom, reforçar, cortar, latência, etiquetas, rótulos, etiquetas do EQ, rótulos das bandas, labels, teclado, setas, teclas de seta, acessibilidade, leitor de tela, ouvido esquerdo, ouvido direito, cada ouvido, por ouvido, esquerdo e direito, eq estéreo, excluir banda, remover banda, popover, shift, salvar eq, eqs salvos, seu eq, aba preset, tom, novo preset, exportar, importar',
+    'equalizador, equalização, paramétrico, predefinição, predefinições, bass boost, peaking, low cut, high cut, HPF, LPF, zerar, resetar, timbre, som abafado, estridente, graves, médios, agudos, tom, reforçar, cortar, latência, etiquetas, rótulos, etiquetas do EQ, rótulos das bandas, labels, teclado, setas, teclas de seta, acessibilidade, leitor de tela, ouvido esquerdo, ouvido direito, cada ouvido, por ouvido, esquerdo e direito, eq estéreo, excluir banda, remover banda, popover, shift, salvar eq, eqs salvos, seu eq, aba preset, tom, novo preset, exportar, importar, inclinação, tilt, quente, mais quente, brilhante, mais brilhante, equilíbrio tonal',
   'help.eq.rowCaption': 'As abas sob o gráfico, em Seu EQ',
   'help.eq.tabBands': 'Suas próprias bandas, e quantas são.',
   'help.eq.tabPreset':
     'O preset sob suas bandas, e os presets para escolher: por gênero, por uso e os seus.',
   'help.eq.tabTone':
-    'Corte graves, Corte agudos, Graves, Médios e Agudos: um tom rápido que deixa suas bandas como estão. Mostra Desligado enquanto nenhum está em uso.',
+    'Corte graves, Corte agudos, Graves, Médios, Agudos e Inclinação: um tom rápido que deixa suas bandas como estão. Mostra Desligado enquanto nenhum está em uso.',
   'help.eq.bandsCaption': 'Suas bandas',
   'help.eq.bandCaption': 'O popover de uma banda, enquanto você segura Shift',
   'help.eq.gameMode':

@@ -95,8 +95,9 @@ export default {
   'gaming.sheet.bandsSome':
     'Die eigenen Bänder dieses Spiels, über seiner Kurve',
   'gaming.sheet.toneOn': 'Eingestellt',
-  'gaming.sheet.toneFlat': 'Bass, Mitten und Höhen bei 0 dB',
-  'gaming.sheet.toneSet': 'Bass {bass} · Mitten {mid} · Höhen {treble}',
+  'gaming.sheet.toneFlat': 'Bass, Mitten, Höhen und Neigung bei 0 dB',
+  'gaming.sheet.toneSet':
+    'Bass {bass} · Mitten {mid} · Höhen {treble} · Neigung {tilt}',
   'gaming.sheet.correction': 'Eine Kopfhörerkorrektur spielt mit.',
   'gaming.sheet.rackOff': 'Alle Stufen des Racks sind aus.',
   'gaming.sheet.gameMode': 'Spielmodus an',

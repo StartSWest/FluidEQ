@@ -742,7 +742,7 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.toneOff': 'Spento',
   'eq.tone.reset': 'Azzera il tono',
   'eq.tone.note':
-    'Bassi, medi e alti sono un livello a sé, disegnato sul grafico come la linea del Tono. Le tue bande restano come le hai impostate.',
+    'Bassi, medi, alti e inclinazione sono un livello a sé, disegnato sul grafico come la linea del Tono. Le tue bande restano come le hai impostate.',
   'eq.preset.groups': 'Gruppi di preset',
   'eq.preset.results': 'Risultati della ricerca',
   'eq.preset.count': '{count} preset',
@@ -761,6 +761,11 @@ const eq: Partial<Dictionary> = {
   'eq.tone.bass': 'Bassi',
   'eq.tone.mid': 'Medi',
   'eq.tone.treble': 'Alti',
+  'eq.tone.tilt': 'Inclinazione',
+  'eq.tone.tiltWarm': 'Caldo',
+  'eq.tone.tiltBright': 'Brillante',
+  'eq.tone.tiltHint':
+    'Inclina tutto l’equilibrio intorno a 700 Hz in un colpo: a destra più brillante, più alti e meno bassi; a sinistra più caldo. Fino a 6 dB a ogni estremità.',
   'eq.filter': 'Filtro',
   'eq.frequency': 'Frequenza',
   'eq.frequencyPerBand':

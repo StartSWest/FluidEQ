@@ -6,22 +6,23 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useRef, useState } from 'react';
 import { ErrorDescription } from 'common/errors';
-import { FLAT_TONE, ITone, toTone } from 'common/tone';
+import { FLAT_TONE, ITone, toTone, TToneKnob } from 'common/tone';
 import { setTone as setToneApi } from '../utils/equalizerApi';
 import { useFluidEqLayers } from '../utils/FluidEqContext';
 
-/** Low to high, the order a tone stack is read in. */
+/** Low to high, the order a tone stack is read in, then Tilt over all of it. */
 export const TONE_CONTROLS: readonly {
-  knob: keyof ITone;
-  labelKey: 'eq.tone.bass' | 'eq.tone.mid' | 'eq.tone.treble';
+  knob: TToneKnob;
+  labelKey: 'eq.tone.bass' | 'eq.tone.mid' | 'eq.tone.treble' | 'eq.tone.tilt';
 }[] = [
   { knob: 'bass', labelKey: 'eq.tone.bass' },
   { knob: 'mid', labelKey: 'eq.tone.mid' },
   { knob: 'treble', labelKey: 'eq.tone.treble' },
+  { knob: 'tilt', labelKey: 'eq.tone.tilt' },
 ];
 
 /**
- * Bass, Mid and Treble, as the layer of their own they are (`tone.ts`).
+ * Bass, Mid, Treble and Tilt, as the layer of their own they are (`tone.ts`).
  *
  * Two surfaces show them — the EQ page with no band selected, and the
  * compact player's Tone face — and both read the window's one copy of the
@@ -76,15 +77,17 @@ const useTone = () => {
     }
   };
 
-  const shown = turnedTo ?? tone ?? FLAT_TONE;
+  // Over the flat tone, so a dial the state does not name yet (a main still
+  // running a build from before Tilt) reads as zero rather than as nothing.
+  const shown: ITone = { ...FLAT_TONE, ...(turnedTo ?? tone) };
 
   return {
     tone: shown,
     isDisabled: isBlockingError,
-    turnTone: (knob: keyof ITone, value: number) =>
+    turnTone: (knob: TToneKnob, value: number) =>
       write({ ...shown, [knob]: value }),
-    resetTone: (knob: keyof ITone) => write({ ...shown, [knob]: 0 }),
-    /** All three back to flat in one write: three resets in a row would each
+    resetTone: (knob: TToneKnob) => write({ ...shown, [knob]: 0 }),
+    /** Every dial back to flat in one write: four resets in a row would each
      * start from the values shown before the last one landed. */
     resetAllTone: () => write(FLAT_TONE),
   };

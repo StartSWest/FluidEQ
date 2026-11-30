@@ -90,8 +90,9 @@ export default {
     'Полосы, добавленные во время игры, остаются с этой игрой',
   'gaming.sheet.bandsSome': 'Собственные полосы этой игры, поверх её кривой',
   'gaming.sheet.toneOn': 'Задан',
-  'gaming.sheet.toneFlat': 'Басы, середина и верха на 0 дБ',
-  'gaming.sheet.toneSet': 'Басы {bass} · Середина {mid} · Верха {treble}',
+  'gaming.sheet.toneFlat': 'Басы, середина, верха и наклон на 0 дБ',
+  'gaming.sheet.toneSet':
+    'Басы {bass} · Середина {mid} · Верха {treble} · Наклон {tilt}',
   'gaming.sheet.correction': 'Вместе с ней играет коррекция наушников.',
   'gaming.sheet.rackOff': 'Все ступени рэка выключены.',
   'gaming.sheet.gameMode': 'Игровой режим включён',

@@ -62,7 +62,7 @@ const filters: IFiltersMap = {
   low: band('low', 90, 3),
   mid: band('mid', 1200, -2),
 };
-const tone = { bass: 2, mid: 0, treble: 0 };
+const tone = { bass: 2, mid: 0, treble: 0, tilt: 0 };
 
 // One tuning, held as the window holds it: every value the same object from
 // one drawing to the next unless it changed, which is what the graph's

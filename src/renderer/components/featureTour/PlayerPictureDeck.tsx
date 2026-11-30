@@ -6,7 +6,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useRef } from 'react';
 import { MAX_GAIN, MIN_GAIN, PREAMP_MIN_GAIN } from 'common/constants';
-import { TONE_MAX_DB } from 'common/tone';
+import { toneTravel } from 'common/tone';
+import ToneTiltEnds from '../../eq/ToneTiltEnds';
 import { TONE_CONTROLS } from '../../eq/useTone';
 import LibraryCoverArt from '../../library/LibraryCoverArt';
 import { formatDuration } from '../../library/player/NowPlayingBar';
@@ -135,20 +136,33 @@ const PictureTone = () => {
           defaultValue={0}
           handleChange={nothingAsync}
         />
-        {TONE_CONTROLS.map(({ knob, labelKey }) => (
-          <ToneKnob
-            key={knob}
-            name={t(labelKey)}
-            value={PICTURE_TONE[knob]}
-            min={-TONE_MAX_DB}
-            max={TONE_MAX_DB}
-            isDisabled={false}
-            step={0.1}
-            unit="dB"
-            defaultValue={0}
-            handleChange={nothingAsync}
-          />
-        ))}
+        {TONE_CONTROLS.map(({ knob, labelKey }) => {
+          const dial = (
+            <ToneKnob
+              key={knob}
+              name={t(labelKey)}
+              value={PICTURE_TONE[knob]}
+              min={-toneTravel(knob)}
+              max={toneTravel(knob)}
+              isDisabled={false}
+              step={0.1}
+              unit="dB"
+              defaultValue={0}
+              handleChange={nothingAsync}
+            />
+          );
+          return knob === 'tilt' ? (
+            <ToneTiltEnds
+              key={knob}
+              value={PICTURE_TONE.tilt}
+              isDisabled={false}
+            >
+              {dial}
+            </ToneTiltEnds>
+          ) : (
+            dial
+          );
+        })}
       </div>
       <PictureToneTools />
     </>

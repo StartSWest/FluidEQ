@@ -704,7 +704,7 @@ const eq = {
   'eq.tabs.toneOff': '꺼짐',
   'eq.tone.reset': '톤 초기화',
   'eq.tone.note':
-    '저음, 중음, 고음은 별도의 레이어로, 그래프에 톤 선으로 그려집니다. 밴드는 설정한 그대로 유지됩니다.',
+    '저음, 중음, 고음, 틸트는 별도의 레이어로, 그래프에 톤 선으로 그려집니다. 밴드는 설정한 그대로 유지됩니다.',
   'eq.preset.groups': '프리셋 그룹',
   'eq.preset.results': '검색 결과',
   'eq.preset.count': '프리셋 {count}개',
@@ -723,6 +723,11 @@ const eq = {
   'eq.tone.bass': '저음',
   'eq.tone.mid': '중음',
   'eq.tone.treble': '고음',
+  'eq.tone.tilt': '틸트',
+  'eq.tone.tiltWarm': '따뜻하게',
+  'eq.tone.tiltBright': '밝게',
+  'eq.tone.tiltHint':
+    '700 Hz를 중심으로 전체 밸런스를 한 번에 기울입니다. 오른쪽은 더 밝게(고음은 올리고 저음은 내림), 왼쪽은 더 따뜻하게. 양 끝에서 각각 최대 6 dB.',
   'eq.filter': '필터',
   'eq.frequency': '주파수',
   'eq.frequencyPerBand':

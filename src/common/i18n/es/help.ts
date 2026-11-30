@@ -151,7 +151,7 @@ const help: Record<keyof typeof en, string> = {
   'help.player.bands':
     'Arrastra una banda arriba o abajo para realzarla o atenuarla. Debajo lleva escrita su frecuencia.',
   'help.player.tone':
-    'Tu EQ muestra todas las bandas; Tono, los mandos de Graves, Medios y Agudos. Cada pestaña dice lo que tiene ahora.',
+    'Tu EQ muestra todas las bandas; Tono, los mandos de Graves, Medios, Agudos e Inclinación. Cada pestaña dice lo que tiene ahora.',
   'help.player.upNext':
     'A continuación y Listas, cada pestaña con cuántos elementos tiene, y el tiempo que le queda a la cola.',
   'help.player.songsName': 'Las canciones',
@@ -223,13 +223,13 @@ const help: Record<keyof typeof en, string> = {
   'help.eq.tip':
     'Curvas enumera lo que da forma a esta salida además de tus bandas, cada cosa con su intensidad y su ×. Modo juego, junto al nombre del motor sobre el gráfico, reduce el retardo que añade FluidEQ, para juegos y llamadas; los presets de gaming lo activan. Mientras el EQ está apagado desde su chip, sus bandas se atenúan y no se pueden cambiar por accidente; la pestaña Tono sigue funcionando.',
   'help.eq.keywords':
-    'ecualizador, ecualización, ecualizar, paramétrico, potenciar graves, bass boost, bajos, pasa altos, pasa bajos, peaking, realzar, atenuar, controles de tono, claridad de voz, voces claras, mejorar el sonido, mejorar el audio, ajustar el sonido, preajustes, agregar banda, resetear, poner a cero, plano, latencia, etiquetas, etiquetas de bandas, etiquetas del eq, valores, teclado, flechas, teclas de flecha, accesibilidad, lector de pantalla, oído izquierdo, oído derecho, cada oído, por oído, izquierdo y derecho, eq estéreo, eliminar banda, borrar banda, ventana emergente, mayús, guardar eq, eq guardados, tu eq, pestaña preset, tono, nuevo preset, preset propio, exportar, importar',
+    'ecualizador, ecualización, ecualizar, paramétrico, potenciar graves, bass boost, bajos, pasa altos, pasa bajos, peaking, realzar, atenuar, controles de tono, claridad de voz, voces claras, mejorar el sonido, mejorar el audio, ajustar el sonido, preajustes, agregar banda, resetear, poner a cero, plano, latencia, etiquetas, etiquetas de bandas, etiquetas del eq, valores, teclado, flechas, teclas de flecha, accesibilidad, lector de pantalla, oído izquierdo, oído derecho, cada oído, por oído, izquierdo y derecho, eq estéreo, eliminar banda, borrar banda, ventana emergente, mayús, guardar eq, eq guardados, tu eq, pestaña preset, tono, nuevo preset, preset propio, exportar, importar, inclinación, tilt, cálido, más cálido, brillante, más brillante, balance tonal',
   'help.eq.rowCaption': 'Las pestañas bajo el gráfico, en Tu EQ',
   'help.eq.tabBands': 'Tus propias bandas, y cuántas hay.',
   'help.eq.tabPreset':
     'El preset bajo tus bandas, y los presets para elegir: por género, por uso y los tuyos.',
   'help.eq.tabTone':
-    'Corte graves, Corte agudos, Graves, Medios y Agudos: tono rápido que deja tus bandas como están. Dice Apagado mientras no se usa ninguno.',
+    'Corte graves, Corte agudos, Graves, Medios, Agudos e Inclinación: tono rápido que deja tus bandas como están. Dice Apagado mientras no se usa ninguno.',
   'help.eq.bandsCaption': 'Tus bandas',
   'help.eq.bandCaption':
     'La ventana emergente de una banda, mientras mantienes Mayús',

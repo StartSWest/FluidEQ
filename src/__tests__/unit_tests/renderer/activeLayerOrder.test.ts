@@ -65,7 +65,7 @@ const everything: TLayerListInputs = {
   setVoicingStrength: nothing,
   smartEq: as<TLayerListInputs['smartEq']>({ filters }),
   setSmartEq: nothing,
-  tone: { bass: 2, mid: 0, treble: 0 },
+  tone: { bass: 2, mid: 0, treble: 0, tilt: 0 },
   setTone: nothing,
   setLayerStrength: nothing,
   isContinuousOn: false,

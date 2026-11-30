@@ -151,7 +151,7 @@ const help: Record<keyof typeof en, string> = {
   'help.player.bands':
     'Faites glisser une bande vers le haut ou le bas pour l’amplifier ou l’atténuer. Sa fréquence est écrite en dessous.',
   'help.player.tone':
-    'Votre égaliseur affiche toutes les bandes ; Tonalité, les boutons Graves, Médiums et Aigus. Chaque onglet indique ce qu’il contient.',
+    'Votre égaliseur affiche toutes les bandes ; Tonalité, les boutons Graves, Médiums, Aigus et Bascule. Chaque onglet indique ce qu’il contient.',
   'help.player.upNext':
     'À suivre et Playlists, chacun avec son nombre, et le temps qu’il reste dans la file.',
   'help.player.songsName': 'Les morceaux',
@@ -222,13 +222,13 @@ const help: Record<keyof typeof en, string> = {
   'help.eq.tip':
     'Courbes liste ce qui façonne cette sortie en plus de vos bandes, chacun avec son intensité et son ×. Le mode jeu, à côté du nom du moteur au-dessus du graphique, réduit le délai qu’ajoute FluidEQ, pour les jeux et les appels ; les préréglages gaming l’activent. Tant que l’égaliseur est coupé depuis sa puce, ses bandes sont estompées et ne peuvent pas être changées par mégarde ; l’onglet Tonalité fonctionne toujours.',
   'help.eq.keywords':
-    'égalisation automatique, EQ intelligent, EQ paramétrique, basses, booster les basses, renforcer les basses, creuser, plateau, bande passante, correcteur, brillance, régler le son, ajuster le son, à plat, remise à zéro, faible latence, equalizer, equaliseur, bass boost, notch, flat, reset, presets, étiquettes, étiquettes de bandes, étiquettes de l’eq, libellés, valeurs, clavier, touches fléchées, flèches, accessibilité, lecteur d’écran, oreille gauche, oreille droite, chaque oreille, par oreille, gauche et droite, égaliseur stéréo, supprimer la bande, retirer une bande, fenêtre, maj, enregistrer l’eq, eq enregistrés, votre égaliseur, onglet préréglage, tonalité, nouveau préréglage, exporter, importer',
+    'égalisation automatique, EQ intelligent, EQ paramétrique, basses, booster les basses, renforcer les basses, creuser, plateau, bande passante, correcteur, brillance, régler le son, ajuster le son, à plat, remise à zéro, faible latence, equalizer, equaliseur, bass boost, notch, flat, reset, presets, étiquettes, étiquettes de bandes, étiquettes de l’eq, libellés, valeurs, clavier, touches fléchées, flèches, accessibilité, lecteur d’écran, oreille gauche, oreille droite, chaque oreille, par oreille, gauche et droite, égaliseur stéréo, supprimer la bande, retirer une bande, fenêtre, maj, enregistrer l’eq, eq enregistrés, votre égaliseur, onglet préréglage, tonalité, nouveau préréglage, exporter, importer, bascule, tilt, chaud, plus chaud, brillant, plus brillant, équilibre tonal',
   'help.eq.rowCaption': 'Les onglets sous le graphique, sur Votre égaliseur',
   'help.eq.tabBands': 'Vos propres bandes, et leur nombre.',
   'help.eq.tabPreset':
     'Le préréglage sous vos bandes, et les préréglages au choix : par genre, par usage et les vôtres.',
   'help.eq.tabTone':
-    'Coupe-bas, Coupe-haut, Graves, Médiums et Aigus : une tonalité rapide qui laisse vos bandes telles quelles. Il indique Désactivée tant qu’aucun n’est utilisé.',
+    'Coupe-bas, Coupe-haut, Graves, Médiums, Aigus et Bascule : une tonalité rapide qui laisse vos bandes telles quelles. Il indique Désactivée tant qu’aucun n’est utilisé.',
   'help.eq.bandsCaption': 'Vos bandes',
   'help.eq.bandCaption': 'La fenêtre d’une bande, tant que Maj est maintenue',
   'help.eq.gameMode':

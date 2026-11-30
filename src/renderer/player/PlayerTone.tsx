@@ -7,9 +7,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useCallback } from 'react';
 import { MAX_GAIN, PREAMP_MIN_GAIN } from 'common/constants';
 import { ErrorDescription } from 'common/errors';
-import { TONE_MAX_DB } from 'common/tone';
+import { toneTravel } from 'common/tone';
 import useAutoPreAmp from '../components/useAutoPreAmp';
 import EqToolGroup from '../eq/EqToolGroup';
+import ToneTiltEnds from '../eq/ToneTiltEnds';
 import { isToneInUse, resetToneAndCuts } from '../eq/toneCuts';
 import useTone, { TONE_CONTROLS } from '../eq/useTone';
 import MenuIcon from '../icons/MenuIcon';
@@ -121,21 +122,30 @@ const PlayerTone = ({
           defaultValue={0}
           handleChange={setGain}
         />
-        {TONE_CONTROLS.map(({ knob, labelKey }) => (
-          <ToneKnob
-            key={knob}
-            name={t(labelKey)}
-            value={tone[knob]}
-            min={-TONE_MAX_DB}
-            max={TONE_MAX_DB}
-            isDisabled={isDisabled}
-            step={0.1}
-            unit="dB"
-            defaultValue={0}
-            onReset={() => resetTone(knob)}
-            handleChange={(value) => turnTone(knob, value)}
-          />
-        ))}
+        {TONE_CONTROLS.map(({ knob, labelKey }) => {
+          const dial = (
+            <ToneKnob
+              key={knob}
+              name={t(labelKey)}
+              value={tone[knob]}
+              min={-toneTravel(knob)}
+              max={toneTravel(knob)}
+              isDisabled={isDisabled}
+              step={0.1}
+              unit="dB"
+              defaultValue={0}
+              onReset={() => resetTone(knob)}
+              handleChange={(value) => turnTone(knob, value)}
+            />
+          );
+          return knob === 'tilt' ? (
+            <ToneTiltEnds key={knob} value={tone.tilt} isDisabled={isDisabled}>
+              {dial}
+            </ToneTiltEnds>
+          ) : (
+            dial
+          );
+        })}
       </div>
       <PlayerToolRow>
         <EqToolGroup caption={t('eq.tone')}>

@@ -697,7 +697,7 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.toneOff': '关闭',
   'eq.tone.reset': '重置音色',
   'eq.tone.note':
-    '低音、中音和高音是独立的一层，在图上画作音色线。你的频段保持你设定的样子。',
+    '低音、中音、高音和倾斜是独立的一层，在图上画作音色线。你的频段保持你设定的样子。',
   'eq.preset.groups': '预设分组',
   'eq.preset.results': '搜索结果',
   'eq.preset.count': '{count} 个预设',
@@ -715,6 +715,11 @@ const eq: Partial<Dictionary> = {
   'eq.tone.bass': '低音',
   'eq.tone.mid': '中音',
   'eq.tone.treble': '高音',
+  'eq.tone.tilt': '倾斜',
+  'eq.tone.tiltWarm': '温暖',
+  'eq.tone.tiltBright': '明亮',
+  'eq.tone.tiltHint':
+    '以 700 Hz 为中心，一次倾斜整体平衡：向右更明亮，高音多、低音少；向左更温暖。两端各最多 6 dB。',
   'eq.filter': '滤波器',
   'eq.frequency': '频率',
   'eq.frequencyPerBand': '频率需按频段逐一设置——选中单个频段即可更改',

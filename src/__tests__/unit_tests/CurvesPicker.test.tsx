@@ -245,7 +245,7 @@ describe('Curves, the applied layers', () => {
       ...defaultFluidEqContext,
       isFlat: false,
       filters: { [band.id]: band },
-      tone: { bass: 3, mid: 0, treble: -2 },
+      tone: { bass: 3, mid: 0, treble: -2, tilt: 0 },
       refreshState: mockRefreshState,
     });
     openCurves();

@@ -34,7 +34,7 @@ const filters = (gain: number): IFiltersMap => ({
 const sound = (presetId: string, gain: number): ISongSound => ({
   presetId,
   filters: filters(gain),
-  tone: { bass: gain, mid: 0, treble: 0 },
+  tone: { bass: gain, mid: 0, treble: 0, tilt: 0 },
 });
 
 describe('a song’s sound', () => {

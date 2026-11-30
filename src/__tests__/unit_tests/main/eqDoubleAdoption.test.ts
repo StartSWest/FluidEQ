@@ -300,7 +300,7 @@ describe('startup adoption of x2 output', () => {
       state.isEqDoubleOn = false;
       state.mainBandQ = 'off';
       state.eqBandQ = eqBandQ;
-      state.tone = { bass: 6, mid: -3, treble: 4 };
+      state.tone = { bass: 6, mid: -3, treble: 4, tilt: 0 };
       const files = deviceProfilesToFiles(
         getDefaultDeviceProfileSettings(),
         () => directory,

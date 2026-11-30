@@ -158,7 +158,7 @@ export const PICTURE_BANDS: readonly { hz: number; gain: number }[] = [
 ];
 
 /** The Tone, turned a little: warmer at the bottom, brighter at the top. */
-export const PICTURE_TONE = { bass: 3, mid: -1, treble: 2 } as const;
+export const PICTURE_TONE = { bass: 3, mid: -1, treble: 2, tilt: 1 } as const;
 
 /** The standard look in the second picture's panel. */
 export const PICTURE_LOOK: GraphStyle = 'halo';

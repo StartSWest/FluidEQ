@@ -673,7 +673,7 @@ const eq = {
   'eq.tabs.toneOff': '關閉',
   'eq.tone.reset': '重設音色',
   'eq.tone.note':
-    '低音、中音和高音是獨立的一層，在圖上畫成音色線。你的頻段維持你設定的樣子。',
+    '低音、中音、高音和傾斜是獨立的一層，在圖上畫成音色線。你的頻段維持你設定的樣子。',
   'eq.preset.groups': '預設組分類',
   'eq.preset.results': '搜尋結果',
   'eq.preset.count': '{count} 個預設組',
@@ -692,6 +692,11 @@ const eq = {
   'eq.tone.bass': '低音',
   'eq.tone.mid': '中音',
   'eq.tone.treble': '高音',
+  'eq.tone.tilt': '傾斜',
+  'eq.tone.tiltWarm': '溫暖',
+  'eq.tone.tiltBright': '明亮',
+  'eq.tone.tiltHint':
+    '以 700 Hz 為中心，一次傾斜整體平衡：向右更明亮，高音多、低音少；向左更溫暖。兩端各最多 6 dB。',
   'eq.filter': '過濾器',
   'eq.frequency': '頻率',
   'eq.frequencyPerBand': '頻率是每個頻段 - 選擇單一頻段進行更改',

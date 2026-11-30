@@ -21,7 +21,7 @@ import { compileStylesheet, styleRules } from '../../utils/stylesheetRules';
 
 const sound: ISongSound = {
   presetId: 'none',
-  tone: { bass: 3, mid: 0, treble: -2 },
+  tone: { bass: 3, mid: 0, treble: -2, tilt: 0 },
   filters: {
     a: {
       id: 'a',

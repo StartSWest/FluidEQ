@@ -752,7 +752,7 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.toneOff': 'Aus',
   'eq.tone.reset': 'Klang zurücksetzen',
   'eq.tone.note':
-    'Bass, Mitten und Höhen sind eine eigene Ebene, im Diagramm als Klang-Linie gezeichnet. Ihre Bänder bleiben, wie Sie sie eingestellt haben.',
+    'Bass, Mitten, Höhen und Neigung sind eine eigene Ebene, im Diagramm als Klang-Linie gezeichnet. Ihre Bänder bleiben, wie Sie sie eingestellt haben.',
   'eq.preset.groups': 'Preset-Gruppen',
   'eq.preset.results': 'Suchergebnisse',
   'eq.preset.count': '{count} Presets',
@@ -771,6 +771,11 @@ const eq: Partial<Dictionary> = {
   'eq.tone.bass': 'Bass',
   'eq.tone.mid': 'Mitten',
   'eq.tone.treble': 'Höhen',
+  'eq.tone.tilt': 'Neigung',
+  'eq.tone.tiltWarm': 'Warm',
+  'eq.tone.tiltBright': 'Hell',
+  'eq.tone.tiltHint':
+    'Kippt die ganze Klangbalance um 700 Hz auf einmal: nach rechts heller, mehr Höhen und weniger Bass; nach links wärmer. Bis zu 6 dB an jedem Ende.',
   'eq.filter': 'Filter',
   'eq.frequency': 'Frequenz',
   'eq.frequencyPerBand':

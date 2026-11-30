@@ -1,0 +1,62 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'theme' as *;
+
+// Tilt's dial between its two directions (`ToneTiltEnds`): Warm to the left
+// of its reading and Bright to the right, in the captions' own type, so the
+// line under the dial reads as its scale — WARM  +1.5 dB  BRIGHT.
+//
+// Out of the flow, so Tilt's column is as wide as every other dial's and the
+// row keeps one rhythm: in flow, the two words made it 163px against the
+// others' 96 in German and opened a hole either side of it. Each word starts
+// just clear of the widest reading (−6.0 dB, 52px) and runs out into the
+// slack of its own cell and the gap beyond it, where the neighbours have no
+// reading — only their dial, which stands above this line.
+.tone-tilt {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+}
+
+.tone-tilt__end {
+  position: absolute;
+  bottom: 0;
+  // The reading's own box (`.knob-readout__value`: 2px over a 16px line in a
+  // 20px box), so the words stand on the reading's baseline. A smaller face
+  // in the same 16px line sits about a pixel higher, which the 3px gives back.
+  box-sizing: border-box;
+  height: 20px;
+  padding-top: 3px;
+  color: $text-faint;
+  font-size: $text-eyebrow;
+  font-weight: $weight-bold;
+  line-height: 16px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  @include tracking(0.08em);
+
+  // Lit in the reading's own colour (`.knob-readout.is-lit`), on the side
+  // the dial is turned to.
+  &.is-lit {
+    color: $secondary-light;
+  }
+
+  &--warm {
+    right: calc(50% + 30px);
+  }
+
+  &--bright {
+    left: calc(50% + 30px);
+  }
+}
+
+.tone-tilt.is-disabled .tone-tilt__end {
+  opacity: $disabled-opacity;
+}
