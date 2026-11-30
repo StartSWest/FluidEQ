@@ -31,6 +31,7 @@ import type { BrowserWindow } from 'electron';
 import {
   PLUS_SUBSCRIPTION_CHANNELS as C,
   type ISubscriptionState,
+  type TPlusReturn,
 } from '../../../common/subscription';
 import type { ISubscriptionService } from '../../../main/account/subscriptionService';
 import { appLinkOf, deliverAppLink } from '../../../main/appLinks';
@@ -47,6 +48,7 @@ const STATE: ISubscriptionState = {
 const setup = () => {
   const mainFrame = {};
   const sent: [string, unknown][] = [];
+  const heardFirst: number[] = [];
   const webContents = {
     mainFrame,
     send: (channel: string, payload: unknown) => sent.push([channel, payload]),
@@ -61,6 +63,10 @@ const setup = () => {
     subscribe: jest.fn(async () => 'opened' as const),
     manage: jest.fn(async () => 'opened' as const),
     dismissLapse: jest.fn(),
+    // What the window had heard when the service was told: nothing yet.
+    returned: jest.fn((_returned: TPlusReturn) => {
+      heardFirst.push(sent.length);
+    }),
     onChange: jest.fn((listener: () => void) => {
       change = listener;
       return () => undefined;
@@ -88,6 +94,7 @@ const setup = () => {
     fromWindow,
     call,
     sent,
+    heardFirst,
     change: () => change(),
   };
 };
@@ -150,14 +157,18 @@ it.each([
   ['fluideq://plus/cancelled', 'cancelled'],
   ['fluideq://plus/managed', 'managed'],
 ])(
-  'back from Stripe through %s, asks again and tells the window',
+  'back from Stripe through %s, tells the service, asks again and tells the window',
   (address, returned) => {
-    const { readAgain, sent, registration } = setup();
+    const { readAgain, sent, service, heardFirst, registration } = setup();
     const link = appLinkOf(address);
     expect(link).toBeDefined();
     if (link) {
       deliverAppLink(link);
     }
+    // The service first, so a paid return's wait is in the state before
+    // the window hears the return itself.
+    expect(service.returned).toHaveBeenCalledWith(returned);
+    expect(heardFirst).toEqual([0]);
     expect(readAgain).toHaveBeenCalledTimes(1);
     expect(sent).toEqual([[C.returned, returned]]);
     registration.dispose();
@@ -165,12 +176,14 @@ it.each([
 );
 
 it('a credits link is not Plus’s, and nothing is heard once let go of', () => {
-  const { readAgain, sent, registration } = setup();
+  const { readAgain, sent, service, registration } = setup();
   deliverAppLink('credits-paid');
   expect(readAgain).not.toHaveBeenCalled();
+  expect(service.returned).not.toHaveBeenCalled();
   registration.dispose();
   deliverAppLink('plus-subscribed');
   expect(readAgain).not.toHaveBeenCalled();
+  expect(service.returned).not.toHaveBeenCalled();
   expect(sent).toEqual([]);
   expect(handlers.size).toBe(0);
 });

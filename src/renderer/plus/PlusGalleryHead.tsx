@@ -11,8 +11,8 @@ import GetPlusButton from './GetPlusButton';
 import PlusMark from './PlusMark';
 import PLUS_STILLS from './plusStills';
 import {
+  plusConfirming,
   plusOnSale,
-  usePlusBackFromCheckout,
   usePlusSubscription,
 } from './plusSubscriptionStore';
 import { planPriceText, plusDate } from './plusWords';
@@ -92,7 +92,7 @@ export function PlusOffer({
   className?: string;
 }) {
   const { t, locale } = useTranslation();
-  const backFromCheckout = usePlusBackFromCheckout();
+  const confirming = plusConfirming(plus);
   const monthly = plus.plans.find((plan) => plan.id === 'monthly');
   const yearly = plus.plans.find((plan) => plan.id === 'yearly');
   const first = monthly ?? yearly;
@@ -117,33 +117,25 @@ export function PlusOffer({
           {t('subscription.banner.credit')}
         </p>
       </div>
+      {/* While a paid checkout is being confirmed, the button says so in
+          its place and the prices step aside; the button stays mounted, so
+          a sheet opened from it is not closed by the return it waits on. */}
       <div className="plus-offer__buy">
-        {backFromCheckout ? (
-          <p className="plus-offer__waiting" role="status">
-            <span className="store-status__spinner" aria-hidden="true" />
-            {t('subscription.status.waiting')}
-          </p>
-        ) : (
-          <>
-            {first && (
-              <span className="plus-offer__price">
-                {planPriceText(t, first, locale)}
-              </span>
-            )}
-            <GetPlusButton
-              label={t(
-                plus.lapse ? 'subscription.getAgain' : 'subscription.get',
-              )}
-              className="button plus-offer__get"
-            />
-            {first === monthly && yearly && (
-              <span className="plus-offer__year">
-                {t('subscription.banner.or', {
-                  price: planPriceText(t, yearly, locale),
-                })}
-              </span>
-            )}
-          </>
+        {first && !confirming && (
+          <span className="plus-offer__price">
+            {planPriceText(t, first, locale)}
+          </span>
+        )}
+        <GetPlusButton
+          label={t(plus.lapse ? 'subscription.getAgain' : 'subscription.get')}
+          className="button plus-offer__get"
+        />
+        {first === monthly && yearly && !confirming && (
+          <span className="plus-offer__year">
+            {t('subscription.banner.or', {
+              price: planPriceText(t, yearly, locale),
+            })}
+          </span>
         )}
       </div>
     </section>

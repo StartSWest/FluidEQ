@@ -109,12 +109,15 @@ const registerPlusSubscriptionIpc = ({
 
   // Back from Stripe through fluideq.com's "Back to FluidEQ"
   // (`appLinks.ts`). A webhook still on its way leaves Plus as it was; the
-  // change stays expected and the next come-back asks again.
+  // change stays expected and the next come-back asks again. A paid return
+  // holds every other checkout until then, and the state that says so
+  // reaches the window before the return itself does.
   const offLinks = onAppLink((link) => {
     const returned = RETURNS.get(link);
     if (!returned) {
       return;
     }
+    subscription.returned(returned);
     readAgain();
     const window = getMainWindow();
     if (window && !window.isDestroyed()) {

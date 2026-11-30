@@ -26,9 +26,6 @@ import type {
  */
 
 let state: ISubscriptionState | undefined;
-// Back from Stripe's checkout through "Back to FluidEQ" and not subscribed
-// yet: Stripe tells the server a moment later than it tells the browser.
-let backFromCheckout = false;
 let started = false;
 let stopListening: Array<() => void> = [];
 const listeners = new Set<() => void>();
@@ -40,9 +37,6 @@ const notify = () => listeners.forEach((listener) => listener());
 
 const publish = (next: ISubscriptionState) => {
   state = next;
-  if (next.subscribed) {
-    backFromCheckout = false;
-  }
   notify();
 };
 
@@ -64,11 +58,6 @@ const start = () => {
       publish(next);
     }),
     api?.onPlusReturned?.((returned) => {
-      const waiting = returned === 'subscribed' && state?.subscribed !== true;
-      if (waiting !== backFromCheckout) {
-        backFromCheckout = waiting;
-        notify();
-      }
       returnListeners.forEach((listener) => listener(returned));
     }),
   ].flatMap((stop) => (stop ? [stop] : []));
@@ -97,14 +86,15 @@ const snapshot = () => state;
 export const usePlusSubscription = (): ISubscriptionState | undefined =>
   useSyncExternalStore(subscribe, snapshot, snapshot);
 
-const backSnapshot = () => backFromCheckout;
-
 /**
- * Stripe's return page said the checkout went through and main has not read
- * the subscription yet. Ends when it does, by main's own word, never a clock.
+ * A checkout this account paid is still being confirmed: every Get Plus
+ * says so in its place (`PlusConfirming`), and main refuses another. It is
+ * main's word (`ISubscriptionState.confirming`, never sent beside Plus), so
+ * every place in the window says the same thing and ends the wait in the
+ * same frame Plus switches on.
  */
-export const usePlusBackFromCheckout = (): boolean =>
-  useSyncExternalStore(subscribe, backSnapshot, backSnapshot);
+export const plusConfirming = (plus: ISubscriptionState | undefined): boolean =>
+  plus?.confirming === true;
 
 /**
  * Whether Plus is anywhere in the window: the account has it, it is on sale
@@ -175,7 +165,6 @@ export const resetPlusSubscriptionStore = () => {
   stopListening.forEach((stop) => stop());
   stopListening = [];
   state = undefined;
-  backFromCheckout = false;
   started = false;
   sheets = 0;
   listeners.clear();

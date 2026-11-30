@@ -345,6 +345,15 @@ export interface ISubscriptionState {
   everyScene?: true;
   /** The account plays every scene in Scenes through Plus now. */
   subscribed: boolean;
+  /**
+   * Stripe's page said this account's checkout was paid and the server has
+   * not said so yet (its webhook can be late, or fail): every place that
+   * offers Plus says it is being confirmed instead of offering it, and main
+   * refuses another checkout (`confirming`), so nobody pays twice. Ends when
+   * the account has Plus, by the server's own word or push; or when Stripe's
+   * return says a checkout was cancelled; or with the account or the app.
+   */
+  confirming?: true;
   /** While subscribed: the plan and the dates the status line says. */
   status?: ISubscriptionStatus;
   /** "Manage Plus" may open Stripe's portal for this account. */
@@ -362,10 +371,14 @@ export interface ISubscriptionState {
  * the account has Plus already (here or in FluidWallpapers): Manage is the
  * way on; `not-on-sale` for a plan the server stopped selling; `banned` for
  * an account the server will not sell to; `signed-out` when the server no
- * longer took the sign-in; `failed` else (offline included).
+ * longer took the sign-in; `confirming` when a checkout this account paid is
+ * still being confirmed (`ISubscriptionState.confirming`): nothing is asked
+ * of the server, and the window already says so; `failed` else (offline
+ * included).
  */
 export type TSubscribeResult =
   | 'opened'
+  | 'confirming'
   | 'terms-changed'
   | 'needs-email'
   | 'needs-update'

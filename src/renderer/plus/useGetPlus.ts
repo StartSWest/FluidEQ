@@ -16,12 +16,15 @@ import { useTranslation } from '../utils/I18nContext';
 import {
   getPlus,
   managePlus,
+  plusConfirming,
   subscribePlusReturns,
 } from './plusSubscriptionStore';
 import { initialPlan } from './plusWords';
 
+// `confirming` is no failure: main's state already says the payment is being
+// confirmed, and every Get Plus says that in its place.
 const SUBSCRIBE_FAILURE: Readonly<
-  Record<Exclude<TSubscribeResult, 'opened'>, TranslationKey>
+  Record<Exclude<TSubscribeResult, 'opened' | 'confirming'>, TranslationKey>
 > = {
   'terms-changed': 'subscription.error.termsChanged',
   'needs-email': 'subscription.error.needsEmail',
@@ -52,7 +55,15 @@ export interface IGetPlusCheckout {
   opening: boolean;
   /** Stripe's page opened, and the account has no Plus yet. */
   waiting: boolean;
-  /** The account has Plus since this checkout opened Stripe's page. */
+  /**
+   * A checkout this account paid is being confirmed (`plusConfirming`):
+   * nothing pays again, from this sheet or any other.
+   */
+  confirming: boolean;
+  /**
+   * The account has Plus since this checkout opened Stripe's page, or since
+   * this sheet said a paid one was being confirmed.
+   */
   done: boolean;
   failure: TranslationKey | undefined;
   /** The server says the account has Plus already: Manage is the way on. */
@@ -65,7 +76,8 @@ export interface IGetPlusCheckout {
  * asked of main, the wait while Stripe's page is open in the browser, and
  * the moment the account has Plus. The wait is the account's own state, not
  * a clock: it ends when main says the account is subscribed, or when the
- * person comes back through "Back to FluidEQ" having cancelled.
+ * person comes back through "Back to FluidEQ" having cancelled. Back having
+ * paid, main says the account is `confirming`, and nothing pays again.
  */
 export const useGetPlusCheckout = (
   plus: ISubscriptionState,
@@ -92,6 +104,13 @@ export const useGetPlusCheckout = (
   const listed = (plan: TLibraryPlanId | undefined) =>
     plan !== undefined && plus.plans.some((each) => each.id === plan);
   const selected = listed(chosen) ? chosen : initialPlan(plus.plans);
+  const confirming = plusConfirming(plus);
+  // A sheet that said the payment was being confirmed says "Plus is on"
+  // when it is, as one whose own checkout opened Stripe's page does.
+  const [sawConfirming, setSawConfirming] = useState(false);
+  if (confirming && !sawConfirming) {
+    setSawConfirming(true);
+  }
 
   const pay = useCallback(() => {
     if (!selected || opening) {
@@ -108,7 +127,7 @@ export const useGetPlusCheckout = (
         setOpening(false);
         if (result === 'opened') {
           setOpened(true);
-        } else {
+        } else if (result !== 'confirming') {
           setAlreadySubscribed(result === 'already-subscribed');
           setFailure(SUBSCRIBE_FAILURE[result]);
         }
@@ -127,7 +146,8 @@ export const useGetPlusCheckout = (
     select: setChosen,
     opening,
     waiting: opened && !plus.subscribed,
-    done: opened && plus.subscribed,
+    confirming,
+    done: (opened || sawConfirming) && plus.subscribed,
     failure,
     alreadySubscribed,
     pay,

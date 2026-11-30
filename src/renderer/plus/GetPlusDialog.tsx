@@ -17,6 +17,7 @@ import { creditsText } from './credits';
 import { ScenePicture } from './GalleryParts';
 import { OPENING_KIND, useGalleryList } from './galleryStore';
 import { OPENING_SORT, openPlusPlace } from './plusNavigation';
+import PlusConfirming from './PlusConfirming';
 import PlusMark from './PlusMark';
 import { holdPlusSheet, usePlusSubscription } from './plusSubscriptionStore';
 import { planName, planNote, planPriceText, planSaving } from './plusWords';
@@ -214,7 +215,9 @@ interface IGetPlusDialogProps {
  * they are one press away beside the button.
  *
  * Stripe's page opens in the browser and the sheet stays, waiting on the
- * account itself: the moment main says it has Plus, the sheet says so.
+ * account itself: the moment main says it has Plus, the sheet says so. Back
+ * from a paid checkout before that, it says the payment is being confirmed
+ * and offers no way to pay again.
  */
 export default function GetPlusDialog({
   plan,
@@ -351,7 +354,7 @@ function GetPlusBody({
             plans={plus.plans}
             selected={checkout.selected}
             onSelect={checkout.select}
-            disabled={checkout.opening}
+            disabled={checkout.opening || checkout.confirming}
             labelledBy={plansId}
           />
         </>
@@ -371,7 +374,14 @@ function GetPlusBody({
           {t('subscription.sheet.both')}
         </li>
       </ul>
-      {chosen && (
+      {chosen && checkout.confirming && (
+        // Paid, and the server has not said so yet: nothing here starts
+        // another checkout, not even Stripe's page "again".
+        <div className="store-pay">
+          <PlusConfirming />
+        </div>
+      )}
+      {chosen && !checkout.confirming && (
         <div className="store-pay">
           {checkout.waiting && (
             <p className="store-status" role="status">

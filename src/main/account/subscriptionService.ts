@@ -12,12 +12,14 @@ import {
   type ILapseOffer,
   type ISubscriptionState,
   type TManageResult,
+  type TPlusReturn,
   type TSubscribeResult,
 } from '../../common/subscription';
 import type { IGalleryAuth } from '../plus/galleryAccess';
 import { headers } from '../plus/galleryApi';
 import type { ISceneOwnership } from '../plus/sceneOwnership';
 import { STRIPE_CHECKOUT_ORIGIN } from '../plus/sceneStoreApi';
+import { createCheckoutConfirming } from './checkoutConfirming';
 import type { ISubscriptionAccount } from './subscriptionAccount';
 import type { ISubscriptionRecords } from './subscriptionRecord';
 
@@ -44,6 +46,9 @@ import type { ISubscriptionRecords } from './subscriptionRecord';
  *   only the origin is logged. After either, the account expects a change
  *   (every event reads the row until it moves, and the server's push is
  *   heard). Stripe returns to fluideq.com's own pages, never here.
+ * - **One paid checkout at a time.** Back from a checkout Stripe took the
+ *   money for, no other is opened until the server says the account has
+ *   Plus (`checkoutConfirming.ts`).
  */
 
 /** The app the server picks its return pages for. */
@@ -67,6 +72,8 @@ export interface ISubscriptionService {
   manage(locale: unknown): Promise<TManageResult>;
   /** Puts away the offer made when Plus ended. */
   dismissLapse(id: unknown): void;
+  /** fluideq.com's "Back to FluidEQ" said how a trip to Stripe ended. */
+  returned(returned: TPlusReturn): void;
   /** Hear about anything `state()` reads. Returns unsubscribe. */
   onChange(listener: () => void): () => void;
   dispose(): void;
@@ -160,6 +167,12 @@ export const createSubscriptionService = ({
     configured() ? signedIn() : undefined;
   /** An account the checkout said already has Plus (Manage it). */
   let knownSubscribed: string | undefined;
+  const paid = createCheckoutConfirming({
+    accountId,
+    subscribed: () => subscription.subscribed(),
+    expectChange: () => subscription.expectChange(),
+    logger,
+  });
 
   const emit = () => {
     [...listeners].forEach((listener) => {
@@ -293,6 +306,7 @@ export const createSubscriptionService = ({
       ...plansShown(),
       ...(subscription.answer()?.suspended ? { suspended: true as const } : {}),
       subscribed: subscription.subscribed(),
+      ...(paid.is(id) ? { confirming: true as const } : {}),
       ...(status ? { status } : {}),
       manageable: manageable(),
       ...(offer ? { lapse: offer } : {}),
@@ -349,6 +363,9 @@ export const createSubscriptionService = ({
     if (!id || !isLibraryPlanId(plan)) {
       return 'failed';
     }
+    if (paid.is(id)) {
+      return 'confirming';
+    }
     if (termsShown !== PLUS_TERMS_VERSION) {
       logger?.warn(
         `A Plus checkout was asked under terms revision ${String(termsShown)}, and ${PLUS_TERMS_VERSION} is in force: the terms are shown again`,
@@ -378,6 +395,11 @@ export const createSubscriptionService = ({
     const token = await authFor(id);
     if (!token) {
       return 'failed';
+    }
+    // Asked again after the reads above: a paid return can land while they
+    // were on their way, and the checkout is the one thing it must stop.
+    if (paid.is(id)) {
+      return 'confirming';
     }
     let response: Response;
     try {
@@ -475,7 +497,10 @@ export const createSubscriptionService = ({
     return 'opened';
   };
 
-  const offSubscription = subscription.onChange(emit);
+  const offSubscription = subscription.onChange(() => {
+    paid.settle();
+    emit();
+  });
   const offRecords = records.onChange(emit);
   // A scene got with a credit leaves the lapse offer.
   const offOwnership = ownership.subscribe(emit);
@@ -517,6 +542,12 @@ export const createSubscriptionService = ({
       if (records.lapse(accountNow)?.id === id) {
         records.setLapse(accountNow, undefined);
         logger?.info('The offer made when Plus ended was put away');
+      }
+    },
+
+    returned: (returned) => {
+      if (paid.returned(returned)) {
+        emit();
       }
     },
 

@@ -189,14 +189,20 @@ it under the terms of the GNU General Public License version 3 or later.
   font-size: $text-small;
 }
 
-.plus-offer__waiting {
-  display: flex;
-  align-items: center;
+// A paid checkout being confirmed (`PlusConfirming`), where the price and
+// Get Plus stood: the store's own status line, held to the column's width.
+// Wider than the price, it reaches over the stills, so it stands on the veil
+// the account panel gives its price: on white the muted ink sat on the dark
+// pictures and could not be read.
+.plus-offer__buy:has(.plus-confirming) {
+  padding: 8px 10px;
+  border-radius: $radius-m;
+  background: color-mix(in srgb, $surface-panel 78%, transparent);
+}
+
+.plus-offer__buy .plus-confirming {
   gap: 8px;
   max-width: 260px;
-  margin: 0;
-  color: $text-muted;
-  font-size: $text-small;
   text-align: left;
 }
 
@@ -276,6 +282,11 @@ it under the terms of the GNU General Public License version 3 or later.
 
   .plus-offer__buy {
     flex-basis: 100%;
+  }
+
+  // The column is the whole row here: the wait runs across it.
+  .plus-offer__buy .plus-confirming {
+    max-width: none;
   }
 }
 
