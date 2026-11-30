@@ -26,6 +26,16 @@ const wallpaper = {
   'wallpaper.pauseOnBattery': '배터리 전원 일시중지',
   'wallpaper.pauseOnBattery.hint':
     '이 컴퓨터의 플러그를 뽑으면 전원이 절약됩니다.',
+  'wallpaper.frameRate': '프레임 속도',
+  'wallpaper.frameRate.hint':
+    '데스크톱 장면을 그리는 빈도입니다. 30은 부드럽고 PC에 가볍습니다.',
+  'wallpaper.frameRate.thirty': '30fps',
+  'wallpaper.frameRate.sixty': '60fps',
+  'wallpaper.frameRate.display': '디스플레이',
+  'wallpaper.frameRate.thirty.hint': '부드럽고 PC에 가벼움',
+  'wallpaper.frameRate.sixty.hint': '더 부드럽지만 작업량은 두 배',
+  'wallpaper.frameRate.display.hint':
+    '모니터가 보여 주는 모든 프레임, 배터리에서는 60',
   'wallpaper.motion': '모션',
   'wallpaper.motion.music': '음악과 함께',
   'wallpaper.motion.music.hint': '재생 중인 항목으로 이동합니다.',

@@ -5,6 +5,7 @@ import type {
   TWallpaperMotion,
   TWallpaperPause,
 } from '../../common/wallpaper';
+import type { TWallpaperFrameRate } from '../../common/wallpaperFrameRate';
 import type { TCommunityGlyph } from '../community/Glyph';
 
 export const MOTION_COPY: Record<
@@ -20,6 +21,25 @@ export const MOTION_COPY: Record<
     glyph: 'calm',
     name: 'wallpaper.motion.calm',
     hint: 'wallpaper.motion.calm.hint',
+  },
+};
+
+/** Each desktop frame rate's name on its segment, and what it costs. */
+export const FRAME_RATE_COPY: Record<
+  TWallpaperFrameRate,
+  { name: TranslationKey; hint: TranslationKey }
+> = {
+  thirty: {
+    name: 'wallpaper.frameRate.thirty',
+    hint: 'wallpaper.frameRate.thirty.hint',
+  },
+  sixty: {
+    name: 'wallpaper.frameRate.sixty',
+    hint: 'wallpaper.frameRate.sixty.hint',
+  },
+  display: {
+    name: 'wallpaper.frameRate.display',
+    hint: 'wallpaper.frameRate.display.hint',
   },
 };
 

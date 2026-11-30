@@ -75,6 +75,18 @@ describe('what the window may ask main to put on the desktop', () => {
     expect(isWallpaperStart(start({ pauseOnBattery: 'yes' }))).toBe(false);
   });
 
+  // The backgrounds' own rate: one of the dialog's three, or unsaid, which
+  // keeps the rate they have (the manage dialog's switches, an older window).
+  it('takes a frame rate the dialog offers, or none, and nothing else', () => {
+    ['thirty', 'sixty', 'display'].forEach((frameRate) =>
+      expect(isWallpaperStart(start({ frameRate }))).toBe(true),
+    );
+    expect(isWallpaperStart(start())).toBe(true);
+    ['fifteen', 'max', 30, null].forEach((frameRate) =>
+      expect(isWallpaperStart(start({ frameRate }))).toBe(false),
+    );
+  });
+
   it('takes the mouse switch as on or off, and nothing else', () => {
     expect(isWallpaperStart(start({ interactive: false }))).toBe(true);
     expect(isWallpaperStart(start({ interactive: true }))).toBe(true);
@@ -163,6 +175,15 @@ describe('what the window accepts back from main', () => {
 
   it('takes a state of the shape this window was built for', () => {
     expect(isWallpaperState(state)).toBe(true);
+  });
+
+  // A main started before the backgrounds had a rate of their own says none,
+  // and the window reloaded beside it must still read its monitors.
+  it('takes the backgrounds’ rate, or none from an older main, and no other', () => {
+    expect(isWallpaperState({ ...state, frameRate: 'sixty' })).toBe(true);
+    expect('frameRate' in state).toBe(false);
+    expect(isWallpaperState(state)).toBe(true);
+    expect(isWallpaperState({ ...state, frameRate: 'fifteen' })).toBe(false);
   });
 
   it('takes a monitor whose visualizer was refused, and no error it does not know', () => {

@@ -256,7 +256,9 @@ const PLUS_CHAPTERS = [
             text: 'help.desktop.follow',
           },
           {
-            target: '.wallpaper-dialog__setting:nth-child(4)',
+            // The panel's last row. Fourth was the time of day's once that
+            // row and the mouse's came in above it.
+            target: '.wallpaper-dialog__settings > :last-child',
             name: 'wallpaper.pauseOnBattery',
             text: 'help.desktop.battery',
           },

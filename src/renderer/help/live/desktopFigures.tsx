@@ -185,6 +185,8 @@ const DesktopDialogDrawing = () => {
         onDaylight={nothing}
         interactive
         onInteractive={nothing}
+        frameRate="thirty"
+        onFrameRate={nothing}
         pauseOnBattery
         onPauseOnBattery={nothing}
         disabled={false}

@@ -75,6 +75,8 @@ describe('reading back what each monitor was set to show', () => {
         frameRate: 'display',
         quality: 'auto',
       },
+      // Drawn at that every-frame start, which nobody chose: thirty now.
+      frameRate: 'thirty',
       cameraControl: {
         key: 'ctrl' as const,
         move: 'drag' as const,
@@ -126,6 +128,36 @@ describe('reading back what each monitor was set to show', () => {
         cameraControl: { key: 'code:F11', move: 'move' },
       })?.cameraControl,
     ).toEqual({ key: 'ctrl', move: 'move', follow: false, orbit: 'off' });
+  });
+
+  // Backgrounds drew at the window's rate until they had their own (Ivan,
+  // 2026-11-30, "a todo trapo full fps"). A cap somebody chose there stays;
+  // the every-frame start nobody chose becomes thirty, as a new install's.
+  it('keeps the backgrounds’ own rate, and starts one from the window’s cap', () => {
+    expect(
+      parseArrangement({
+        ...file,
+        performance: { frameRate: 'thirty', quality: 'auto' },
+        frameRate: 'display',
+      })?.frameRate,
+    ).toBe('display');
+    const from = (windowRate: string) =>
+      parseArrangement({
+        ...file,
+        performance: { frameRate: windowRate, quality: 'auto' },
+      })?.frameRate;
+    expect(from('sixty')).toBe('sixty');
+    expect(from('thirty')).toBe('thirty');
+    expect(from('display')).toBe('thirty');
+    expect(from('fifteen')).toBe('thirty');
+    // A rate this version does not offer is read as one from before it.
+    expect(
+      parseArrangement({
+        ...file,
+        performance: { frameRate: 'sixty', quality: 'auto' },
+        frameRate: 'fifteen',
+      })?.frameRate,
+    ).toBe('sixty');
   });
 
   // Backgrounds set before waves and motions were kept were drawn with the
@@ -253,6 +285,8 @@ describe('the file on disk', () => {
         frameRate: 'display',
         quality: 'auto',
       },
+      // A new install's backgrounds draw thirty a second, as FluidWallpapers'.
+      frameRate: 'thirty',
       cameraControl: {
         key: 'ctrl' as const,
         move: 'drag' as const,
@@ -275,6 +309,8 @@ describe('the file on disk', () => {
         frameRate: 'sixty' as const,
         quality: 'full' as const,
       },
+      // Not the window's rate: the backgrounds keep their own.
+      frameRate: 'display' as const,
       cameraControl: {
         key: 'ctrl' as const,
         move: 'drag' as const,
@@ -328,6 +364,7 @@ describe('the file on disk', () => {
     const written = {
       pauseOnBattery: true,
       performance: normalizeScenePerformance(undefined),
+      frameRate: 'thirty' as const,
       cameraControl: {
         key: 'ctrl' as const,
         move: 'drag' as const,

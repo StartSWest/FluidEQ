@@ -22,6 +22,17 @@ const wallpaper = {
   'wallpaper.pauseOnBattery': 'Mettre en pause sur batterie',
   'wallpaper.pauseOnBattery.hint':
     "Économise l'énergie lorsque l'ordinateur est débranché.",
+  'wallpaper.frameRate': 'Cadence',
+  'wallpaper.frameRate.hint':
+    'La fréquence à laquelle vos scènes du Bureau sont dessinées. 30 est fluide et léger pour votre PC.',
+  'wallpaper.frameRate.thirty': '30 i/s',
+  'wallpaper.frameRate.sixty': '60 i/s',
+  'wallpaper.frameRate.display': 'Écran',
+  'wallpaper.frameRate.thirty.hint': 'Fluide et léger pour votre PC',
+  'wallpaper.frameRate.sixty.hint':
+    'Plus fluide, pour deux fois plus de travail',
+  'wallpaper.frameRate.display.hint':
+    'Chaque image affichée par votre écran ; 60 sur batterie',
   'wallpaper.motion': 'Mouvement',
   'wallpaper.motion.music': 'Avec la musique',
   'wallpaper.motion.music.hint': 'Bouge avec ce qui est en lecture.',

@@ -25,6 +25,10 @@ import {
   type IScenePerformance,
 } from '../../common/scenePerformance';
 import {
+  backgroundPerformance,
+  type TWallpaperFrameRate,
+} from '../../common/wallpaperFrameRate';
+import {
   sameSceneCameraControl,
   type ISceneCameraControl,
 } from '../../common/sceneCameraControl';
@@ -107,7 +111,8 @@ const MENDED_BY_ANOTHER_SCENE: readonly TWallpaperError[] = [
  */
 export const createWallpaperManager = (deps: IWallpaperDeps) => {
   const remembered = deps.arrangement.read();
-  let { pauseOnBattery, performance, cameraControl, tuning } = remembered;
+  let { pauseOnBattery, performance, frameRate, cameraControl, tuning } =
+    remembered;
   const { sharing } = deps;
   const desk = createSavedDesk({
     remembered,
@@ -173,7 +178,9 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
         game: gameInFront,
         cover,
       }),
-    performance: () => performance,
+    // The window's quality at the backgrounds' own rate, never the graph's
+    // rate (`backgroundPerformance`).
+    performance: () => backgroundPerformance(performance, frameRate),
     cameraControl: () => cameraControl,
     tuning: (lookId) => tuning[lookId],
     daylight: () => graphDaylight,
@@ -216,6 +223,7 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
         })),
       ],
       pauseOnBattery,
+      frameRate,
     };
   };
 
@@ -238,6 +246,7 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
       deps.arrangement.write({
         pauseOnBattery,
         performance,
+        frameRate,
         cameraControl,
         tuning,
         screens: [...saved.values()],
@@ -249,10 +258,11 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
   };
 
   /**
-   * The window's performance choice for visualizers — the frame rate, the
-   * resolution and its floor, the scaler and the smoothing. One setting for
-   * every monitor, kept with the backgrounds so a monitor started at the next
-   * launch draws by it before the window has said a word.
+   * The window's performance choice for visualizers — the resolution and its
+   * floor, the scaler and the smoothing. One setting for every monitor, kept
+   * with the backgrounds so a monitor started at the next launch draws by it
+   * before the window has said a word. Its frame rate is the graph's alone:
+   * the backgrounds draw at their own (`setFrameRate`).
    *
    * Every field, because the page draws by every field: comparing the rate
    * and the size alone left a background on the scaler and the smoothing it
@@ -264,7 +274,20 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
     }
     performance = next;
     save();
-    backgrounds.retunePerformance(next);
+    backgrounds.retunePerformance(backgroundPerformance(next, frameRate));
+  };
+
+  /**
+   * How often every background draws, the Set dialog's choice: every monitor
+   * playing takes it at once and the next launch starts at it. Not the
+   * window's rate, which is the graph's alone (`wallpaperFrameRate.ts`).
+   */
+  const setFrameRate = (next: TWallpaperFrameRate) => {
+    if (next === frameRate) {
+      return;
+    }
+    frameRate = next;
+    backgrounds.retunePerformance(backgroundPerformance(performance, next));
   };
 
   /**
@@ -617,6 +640,9 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
       };
     };
     pauseOnBattery = request.pauseOnBattery;
+    if (request.frameRate !== undefined) {
+      setFrameRate(request.frameRate);
+    }
     const owner = ownerContents();
     const scene = owns(lookId) ? deps.loadScene(lookId) : undefined;
     const chosenAt = personNow();
@@ -757,7 +783,8 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
     if (disposed) {
       return;
     }
-    ({ pauseOnBattery, performance, cameraControl } = EMPTY_ARRANGEMENT);
+    ({ pauseOnBattery, performance, frameRate, cameraControl } =
+      EMPTY_ARRANGEMENT);
     tuning = {};
     stop(undefined);
     // As a new install: not even when each monitor was stopped.

@@ -7,12 +7,14 @@ import {
   type IWallpaperTuning,
   type TWallpaperDaylight,
 } from '../../common/wallpaper';
+import { DEFAULT_WALLPAPER_FRAME_RATE } from '../../common/wallpaperFrameRate';
 
 const INITIAL_STATE: IWallpaperState = {
   supported: false,
   displays: [],
   screens: [],
   pauseOnBattery: true,
+  frameRate: DEFAULT_WALLPAPER_FRAME_RATE,
 };
 
 export interface IWallpaperMutationState {

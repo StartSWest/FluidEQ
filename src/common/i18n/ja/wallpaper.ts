@@ -22,6 +22,16 @@ const wallpaper = {
   'wallpaper.pauseOnBattery': 'バッテリー使用時に一時停止',
   'wallpaper.pauseOnBattery.hint':
     'コンピューターが電源に接続されていないときに電力を節約します。',
+  'wallpaper.frameRate': 'フレームレート',
+  'wallpaper.frameRate.hint':
+    'デスクトップのシーンを描く頻度です。30 はなめらかで、PC への負担も軽めです。',
+  'wallpaper.frameRate.thirty': '30 fps',
+  'wallpaper.frameRate.sixty': '60 fps',
+  'wallpaper.frameRate.display': 'ディスプレイ',
+  'wallpaper.frameRate.thirty.hint': 'なめらかで PC に軽い',
+  'wallpaper.frameRate.sixty.hint': 'さらになめらか、負荷は 2 倍',
+  'wallpaper.frameRate.display.hint':
+    'モニターが表示するすべてのフレーム。バッテリー時は 60',
   'wallpaper.motion': '動き',
   'wallpaper.motion.music': '音楽に合わせる',
   'wallpaper.motion.music.hint': '再生中の音楽に合わせて動きます。',

@@ -142,11 +142,37 @@ describe('choosing how a background moves', () => {
       lookId: 'premium:alpine',
       displayIds: [2],
       pauseOnBattery: false,
+      // A main that says no rate of its own: the dialog's start, thirty.
+      frameRate: 'thirty',
       wave: { height: 0.75, position: 0.1 },
       motion: 'calm',
       followsGraph: true,
     });
     await screen.findByRole('dialog');
+  });
+
+  // Ivan, 2026-11-30: "set 30, 60 or display like the wallpapers app".
+  it('sets every background at the rate chosen, opening on the one they draw at', () => {
+    jest.mocked(useWallpaperState).mockReturnValue({
+      supported: true,
+      displays,
+      screens: [],
+      pauseOnBattery: false,
+      frameRate: 'display',
+    });
+    render(<WallpaperDialog lookId="premium:alpine" onClose={jest.fn()} />);
+    const rates = screen.getByRole('radiogroup', { name: 'Frame rate' });
+    const display = within(rates).getByRole('radio', { name: 'Display' });
+    const sixty = within(rates).getByRole('radio', { name: '60 fps' });
+    expect(display).toBeChecked();
+    expect(within(rates).getAllByRole('radio')).toHaveLength(3);
+
+    fireEvent.click(sixty);
+    expect(sixty).toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: 'Set background' }));
+    expect(startWallpaper).toHaveBeenCalledWith(
+      expect.objectContaining({ frameRate: 'sixty' }),
+    );
   });
 
   it('sets it with the wave it was given, when it was given one', () => {

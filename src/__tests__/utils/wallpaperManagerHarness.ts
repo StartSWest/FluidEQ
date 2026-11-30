@@ -245,6 +245,7 @@ export const setup = (stored?: IWallpaperArrangement) => {
       frameRate: 'display',
       quality: 'auto',
     },
+    frameRate: 'thirty',
     cameraControl: { key: 'ctrl', move: 'drag', follow: false, orbit: 'off' },
     tuning: {},
     screens: [],

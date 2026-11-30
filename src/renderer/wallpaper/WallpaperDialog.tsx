@@ -31,6 +31,7 @@ import {
   WallpaperDialogSettings,
   WallpaperMotionPicker,
 } from './WallpaperDialogParts';
+import useStandingChoices from './useStandingChoices';
 import useWallpaperLooks from './wallpaperLooks';
 import {
   startWallpaper,
@@ -59,11 +60,9 @@ export default function WallpaperDialog({
   onClose,
 }: IWallpaperDialogProps) {
   const { t } = useTranslation();
-  const {
-    displays,
-    screens,
-    pauseOnBattery: savedBattery,
-  } = useWallpaperState();
+  const { displays, screens } = useWallpaperState();
+  const { pauseOnBattery, setPauseOnBattery, frameRate, setFrameRate } =
+    useStandingChoices();
   const operation = useWallpaperMutation();
   const lookOf = useWallpaperLooks();
   const monitorName = useMonitorName();
@@ -167,8 +166,6 @@ export default function WallpaperDialog({
     mouseChoice ??
     (chosenScreens.length === 0 || chosenScreens.some(answersMouse));
   const [focusId] = useState(() => [...selected][0] ?? primary?.id);
-  const [batteryChoice, setBatteryChoice] = useState<boolean>();
-  const pauseOnBattery = batteryChoice ?? savedBattery;
   const [attempted, setAttempted] = useState(false);
   // Chosen monitors the last Set left without this visualizer and without an
   // error of their own (`apply`).
@@ -208,6 +205,7 @@ export default function WallpaperDialog({
       lookId,
       displayIds: chosen,
       pauseOnBattery,
+      frameRate,
       // As tuned above. Setting a visualizer again on a monitor already
       // showing it moves its band without a restart.
       wave: shownWave,
@@ -464,8 +462,10 @@ export default function WallpaperDialog({
           onDaylight={setDaylightChoice}
           interactive={interactive}
           onInteractive={setMouseChoice}
+          frameRate={frameRate}
+          onFrameRate={setFrameRate}
           pauseOnBattery={pauseOnBattery}
-          onPauseOnBattery={setBatteryChoice}
+          onPauseOnBattery={setPauseOnBattery}
           disabled={operation.pending}
         />
 

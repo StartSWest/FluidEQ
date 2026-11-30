@@ -145,27 +145,65 @@ describe('how hard the monitors draw', () => {
   // The page draws by the quality as much as by the rate; comparing only one
   // of the two left a background on the choice it started with, on the
   // desktop and in the file, until something else moved.
-  it('takes every part of the window’s choice to the monitors and remembers it', () => {
+  it('takes the window’s quality to the monitors and remembers its choice', () => {
     const { deps, file } = setup();
     const manager = createWallpaperManager(deps);
     manager.start(request({ displayIds: [2, 3] }));
 
     manager.setPerformance({ ...chosen, quality: 'balanced' });
+    // At the backgrounds' own thirty, never the window's every frame.
     expect(
       mockSurfaces.map((surface) => surface.retunePerformance.mock.calls[0][0]),
     ).toEqual([
-      { ...chosen, quality: 'balanced' },
-      { ...chosen, quality: 'balanced' },
+      { frameRate: 'thirty', quality: 'balanced' },
+      { frameRate: 'thirty', quality: 'balanced' },
     ]);
     expect(file().performance).toEqual({ ...chosen, quality: 'balanced' });
 
     manager.setPerformance({ ...chosen, frameRate: 'fifteen' });
     expect(file().performance).toEqual({ ...chosen, frameRate: 'fifteen' });
-    expect(mockSurfaces[0].retunePerformance).toHaveBeenCalledTimes(2);
+    expect(file().frameRate).toBe('thirty');
+    expect(mockSurfaces[0].retunePerformance).toHaveBeenLastCalledWith({
+      frameRate: 'thirty',
+      quality: 'auto',
+    });
 
     // The same choice again is not a change.
+    const calls = mockSurfaces[0].retunePerformance.mock.calls.length;
     manager.setPerformance({ ...chosen, frameRate: 'fifteen' });
-    expect(mockSurfaces[0].retunePerformance).toHaveBeenCalledTimes(2);
+    expect(mockSurfaces[0].retunePerformance).toHaveBeenCalledTimes(calls);
+  });
+
+  // Ivan, 2026-11-30: the backgrounds ran flat out at the graph's every
+  // frame. They draw at a rate of their own, which a Set sends.
+  it('draws every monitor at the backgrounds’ own rate, which a Set changes', () => {
+    const { deps, file } = setup();
+    const manager = createWallpaperManager(deps);
+    manager.setPerformance(chosen);
+    manager.start(request({ displayIds: [2, 3] }));
+    expect(mockSurfaces.map((surface) => surface.performance)).toEqual([
+      { frameRate: 'thirty', quality: 'auto' },
+      { frameRate: 'thirty', quality: 'auto' },
+    ]);
+    expect(manager.state().frameRate).toBe('thirty');
+
+    manager.start(request({ displayIds: [2], frameRate: 'sixty' }));
+    // Both monitors, not only the one the Set named: it is one setting.
+    expect(
+      mockSurfaces.map((surface) => surface.retunePerformance.mock.lastCall),
+    ).toEqual([
+      [{ frameRate: 'sixty', quality: 'auto' }],
+      [{ frameRate: 'sixty', quality: 'auto' }],
+    ]);
+    expect(file().frameRate).toBe('sixty');
+    expect(file().performance).toEqual(chosen);
+    expect(manager.state().frameRate).toBe('sixty');
+
+    // A Set that names no rate, as the manage dialog's switches send, keeps it.
+    const calls = mockSurfaces[0].retunePerformance.mock.calls.length;
+    manager.start(request({ displayIds: [2], motion: 'calm' }));
+    expect(mockSurfaces[0].retunePerformance).toHaveBeenCalledTimes(calls);
+    expect(file().frameRate).toBe('sixty');
   });
 
   // How the window turns a scene travels the same way: every monitor, and the
@@ -226,9 +264,9 @@ describe('how hard the monitors draw', () => {
     const { deps } = setup();
     const manager = createWallpaperManager(deps);
     manager.setPerformance({ ...chosen, quality: 'full' });
-    manager.start(request());
+    manager.start(request({ frameRate: 'display' }));
     expect(mockSurfaces[0].performance).toEqual({
-      ...chosen,
+      frameRate: 'display',
       quality: 'full',
     });
   });
@@ -312,6 +350,7 @@ describe('stopping', () => {
         frameRate: 'thirty',
         quality: 'full',
       },
+      frameRate: 'sixty',
       cameraControl: {
         key: 'ctrl' as const,
         move: 'drag' as const,
@@ -345,6 +384,7 @@ describe('coming back at launch', () => {
       frameRate: 'display',
       quality: 'auto',
     },
+    frameRate: 'thirty',
     cameraControl: {
       key: 'ctrl' as const,
       move: 'drag' as const,

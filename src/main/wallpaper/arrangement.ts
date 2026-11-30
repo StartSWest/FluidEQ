@@ -22,6 +22,12 @@ import {
   type IWallpaperDisplay,
   type IWallpaperTuning,
 } from '../../common/wallpaper';
+import {
+  DEFAULT_WALLPAPER_FRAME_RATE,
+  isWallpaperFrameRate,
+  wallpaperFrameRateFrom,
+  type TWallpaperFrameRate,
+} from '../../common/wallpaperFrameRate';
 import { APP_IDS, type TAppId } from '../../common/desktopShare/protocol';
 import writeFileAtomically from '../atomicWrite';
 
@@ -70,8 +76,13 @@ export const UNDATED: ISavedDate = { claimedAt: 0, chosenIn: 'fluideq' };
 /** What each monitor was last set to show, and the one battery choice. */
 export interface IWallpaperArrangement {
   pauseOnBattery: boolean;
-  /** The window's frame rate and resolution choice, for every monitor. */
+  /**
+   * The window's scene choice: every monitor draws at its quality, and its
+   * frame rate is what the backgrounds' own `frameRate` started from.
+   */
   performance: IScenePerformance;
+  /** How often every background draws, apart from the graph's rate. */
+  frameRate: TWallpaperFrameRate;
   /**
    * How a scene's camera is moved, the window's choice: kept so a background
    * brought back at launch turns as the window does before it has said so.
@@ -97,6 +108,7 @@ export interface IArrangementStore {
 export const EMPTY_ARRANGEMENT: IWallpaperArrangement = {
   pauseOnBattery: true,
   performance: DEFAULT_SCENE_PERFORMANCE,
+  frameRate: DEFAULT_WALLPAPER_FRAME_RATE,
   cameraControl: DEFAULT_SCENE_CAMERA_CONTROL,
   tuning: {},
   screens: [],
@@ -248,11 +260,18 @@ export const parseArrangement = (
   ) {
     return undefined;
   }
+  // Files written before the choice existed have none, and meant what a
+  // fresh install means.
+  const performance = normalizeScenePerformance(raw.performance);
   return {
     pauseOnBattery: raw.pauseOnBattery,
-    // Files written before the choice existed have none, and meant what a
-    // fresh install means.
-    performance: normalizeScenePerformance(raw.performance),
+    performance,
+    // Files written before the backgrounds had a rate of their own drew at
+    // the window's: a cap somebody set there stays, the every-frame start
+    // nobody chose becomes thirty (`wallpaperFrameRateFrom`).
+    frameRate: isWallpaperFrameRate(raw.frameRate)
+      ? raw.frameRate
+      : wallpaperFrameRateFrom(performance.frameRate),
     // Files written before the choice existed meant Ctrl and a drag.
     cameraControl: normalizeSceneCameraControl(raw.cameraControl),
     // A tuning of an unknown shape is nothing tuned, never a reason to drop
@@ -310,6 +329,7 @@ export const createArrangementStore = (
     write: ({
       pauseOnBattery,
       performance,
+      frameRate,
       cameraControl,
       tuning,
       screens,
@@ -322,6 +342,7 @@ export const createArrangementStore = (
             version: 1,
             pauseOnBattery,
             performance,
+            frameRate,
             cameraControl,
             tuning,
             screens: screens.map(storedScreenOf),

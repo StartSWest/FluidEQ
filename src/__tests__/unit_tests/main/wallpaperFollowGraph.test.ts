@@ -230,6 +230,7 @@ describe('following the graph across launches', () => {
       frameRate: 'display',
       quality: 'auto',
     },
+    frameRate: 'thirty',
     cameraControl: {
       key: 'ctrl' as const,
       move: 'drag' as const,

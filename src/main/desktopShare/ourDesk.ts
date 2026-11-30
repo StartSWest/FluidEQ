@@ -86,7 +86,11 @@ export const screensOf = (
   return kept;
 };
 
-/** How a monitor's scene is drawn, for the next player (advisory). */
+/**
+ * How a monitor's scene is drawn, for the next player (advisory). The
+ * backgrounds' frame rate joins it once the shared `IPlay` carries one
+ * (`backgroundPerformance` in `wallpaperFrameRate.ts`).
+ */
 export const playOf = (choice: IWallpaperChoice): IPlay => ({
   input: choice.motion === 'calm' ? 'calm' : 'music',
   // Only a time of day set by hand is a number the other app can take; the

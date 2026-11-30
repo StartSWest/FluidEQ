@@ -3,6 +3,10 @@ import type { TSceneFailure } from '../main/scenePackStore';
 import type { IScenePack } from './scenePacks';
 import type { TSceneCameraMotion } from './sceneCameraControl';
 import type { IScenePerformance } from './scenePerformance';
+import {
+  isWallpaperFrameRate,
+  type TWallpaperFrameRate,
+} from './wallpaperFrameRate';
 import type { TSceneMaker } from './sceneMaker';
 import { isPremiumLookId, packIdOfLook } from './scenePacks';
 import { parseMemberLookId } from './memberScenes';
@@ -181,6 +185,13 @@ export const answersMouse = (choice: Pick<IWallpaperChoice, 'interactive'>) =>
 export interface IWallpaperStart extends IWallpaperChoice {
   displayIds: number[];
   pauseOnBattery: boolean;
+  /**
+   * How often every background draws (`wallpaperFrameRate.ts`), the Set
+   * dialog's choice. Absent keeps the rate they have: the manage dialog's
+   * per-monitor switches set nothing else, and a window older than the
+   * choice says none.
+   */
+  frameRate?: TWallpaperFrameRate;
 }
 
 /**
@@ -262,6 +273,11 @@ export interface IWallpaperState {
   /** Every monitor with a background set, including one that failed. */
   screens: IWallpaperScreen[];
   pauseOnBattery: boolean;
+  /**
+   * How often every background draws. Absent only from a main started before
+   * the choice existed, which the window reads as the default.
+   */
+  frameRate?: TWallpaperFrameRate;
 }
 
 /**
@@ -502,7 +518,8 @@ export const isWallpaperStart = (raw: unknown): raw is IWallpaperStart =>
   isRecord(raw) &&
   isWallpaperChoice(raw) &&
   isDisplayIdList(raw.displayIds) &&
-  typeof raw.pauseOnBattery === 'boolean';
+  typeof raw.pauseOnBattery === 'boolean' &&
+  (raw.frameRate === undefined || isWallpaperFrameRate(raw.frameRate));
 
 /** The person's Pause or Resume: no ids at all is every monitor. */
 export interface IWallpaperPause {
@@ -652,7 +669,8 @@ export const isWallpaperState = (raw: unknown): raw is IWallpaperState =>
   raw.displays.every(isWallpaperDisplay) &&
   Array.isArray(raw.screens) &&
   raw.screens.every(isWallpaperScreen) &&
-  typeof raw.pauseOnBattery === 'boolean';
+  typeof raw.pauseOnBattery === 'boolean' &&
+  (raw.frameRate === undefined || isWallpaperFrameRate(raw.frameRate));
 
 export const wallpaperPauseReason = (conditions: {
   /** The person paused this monitor: before everything, it is their word. */

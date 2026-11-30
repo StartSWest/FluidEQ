@@ -21,6 +21,16 @@ const wallpaper = {
   'wallpaper.pauseOnBattery': 'Приостанавливать при питании от батареи',
   'wallpaper.pauseOnBattery.hint':
     'Экономит заряд, когда компьютер отключён от сети.',
+  'wallpaper.frameRate': 'Частота кадров',
+  'wallpaper.frameRate.hint':
+    'Как часто рисуются ваши сцены на рабочем столе. 30 — плавно и легко для вашего ПК.',
+  'wallpaper.frameRate.thirty': '30 к/с',
+  'wallpaper.frameRate.sixty': '60 к/с',
+  'wallpaper.frameRate.display': 'Экран',
+  'wallpaper.frameRate.thirty.hint': 'Плавно и легко для вашего ПК',
+  'wallpaper.frameRate.sixty.hint': 'Плавнее, но вдвое больше работы',
+  'wallpaper.frameRate.display.hint':
+    'Каждый кадр, который показывает монитор; 60 от батареи',
   'wallpaper.motion': 'Движение',
   'wallpaper.motion.music': 'Под музыку',
   'wallpaper.motion.music.hint': 'Движется под то, что сейчас играет.',

@@ -172,6 +172,7 @@ describe('a look that cannot be loaded at start time', () => {
         frameRate: 'display',
         quality: 'auto',
       },
+      frameRate: 'thirty',
       cameraControl: {
         key: 'ctrl' as const,
         move: 'drag' as const,

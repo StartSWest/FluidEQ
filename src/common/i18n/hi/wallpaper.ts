@@ -22,6 +22,16 @@ const wallpaper = {
   'wallpaper.pauseOnBattery': 'बैटरी पर होने पर रोकें',
   'wallpaper.pauseOnBattery.hint':
     'कंप्यूटर का प्लग निकला होने पर बिजली बचाता है।',
+  'wallpaper.frameRate': 'फ़्रेम दर',
+  'wallpaper.frameRate.hint':
+    'आपके डेस्कटॉप सीन कितनी बार बनाए जाते हैं। 30 स्मूद है और आपके पीसी पर हल्का है।',
+  'wallpaper.frameRate.thirty': '30 fps',
+  'wallpaper.frameRate.sixty': '60 fps',
+  'wallpaper.frameRate.display': 'डिस्प्ले',
+  'wallpaper.frameRate.thirty.hint': 'स्मूद, और आपके पीसी पर हल्का',
+  'wallpaper.frameRate.sixty.hint': 'और स्मूद, दोगुने काम के साथ',
+  'wallpaper.frameRate.display.hint':
+    'आपका मॉनिटर जितने फ़्रेम दिखाता है, सब; बैटरी पर 60',
   'wallpaper.motion': 'गति',
   'wallpaper.motion.music': 'संगीत के साथ',
   'wallpaper.motion.music.hint': 'जो भी चल रहा हो, उसके साथ चलता है।',

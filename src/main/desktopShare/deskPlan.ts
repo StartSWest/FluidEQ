@@ -51,6 +51,8 @@ export interface IPlanInput extends IOurDeskInput {
  * how it played it where FluidEQ can draw it so (`play`, advisory); the
  * monitor's own band, and its own time of day where the other app said none.
  * A different scene chosen by name does not follow the graph, as in FluidEQ.
+ * The rate the other app played at is taken here too once the shared `IPlay`
+ * carries one (`backgroundPerformance` in `wallpaperFrameRate.ts`).
  */
 export const choiceOf = (
   monitor: IDeskMonitor,
