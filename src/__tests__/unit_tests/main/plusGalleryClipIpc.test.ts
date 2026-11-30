@@ -27,6 +27,7 @@ import { registerGalleryClipIpc } from '../../../main/ipc/plusGalleryClip';
 import type { IGalleryAccess } from '../../../main/plus/galleryAccess';
 import type { IGalleryClip } from '../../../main/plus/galleryClip';
 import createClipDiskCache from '../../../main/plus/clipDiskCache';
+import type { ICatalogScene } from '../../../main/plus/sceneCatalog';
 import { fakeResponse, SOMEONE } from '../../utils/memberSceneFixtures';
 /* eslint-enable import/first */
 
@@ -52,12 +53,14 @@ let media: unknown;
 let bucket: Map<string, Uint8Array>;
 let objectReads: string[];
 let rpcCalls: number;
+let galleryCalls: number;
 let currentVersion: number;
 let nextRead: { started: () => void; wait: Promise<void> } | undefined;
 
 const fetchImpl = (async (input: string | URL) => {
   const url = new URL(String(input));
   if (url.pathname.endsWith('/rpc/gallery_scenes')) {
+    galleryCalls += 1;
     return fakeResponse(200, [
       { author_id: SOMEONE, scene_id: 'neon-city', version: currentVersion },
     ]);
@@ -112,6 +115,7 @@ beforeEach(() => {
   bucket = new Map([[CLIP_PATH, CLIP]]);
   objectReads = [];
   rpcCalls = 0;
+  galleryCalls = 0;
   currentVersion = 3;
   nextRead = undefined;
 });
@@ -297,4 +301,53 @@ it('never evicts a current clip because the collection exceeds the old 64 MiB li
   expect(
     fs.readdirSync(dir).filter((name) => name.endsWith('.clip')),
   ).toHaveLength(count + 1);
+});
+
+describe('with the gallery catalog', () => {
+  /** The catalog's row for the scene: its version, and its clip or none. */
+  const registerWithCatalog = (listed: { version: number; clip?: string }) =>
+    registerGalleryClipIpc({
+      access,
+      isBlocked: () => blocked,
+      clipDir: path.join(root, 'gallery-clips'),
+      catalog: {
+        find: (authorId, sceneId) =>
+          authorId === SOMEONE && sceneId === 'neon-city'
+            ? ({ authorId, sceneId, ...listed } as unknown as ICatalogScene)
+            : undefined,
+      },
+    });
+
+  it('binds the clip by its upload id and never pages through the gallery', async () => {
+    registerWithCatalog({ version: 3, clip: UPLOAD });
+    expect(await ask()).toBeDefined();
+    expect(galleryCalls).toBe(0);
+    expect(objectReads).toEqual([CLIP_PATH]);
+    // The control: without a catalog the same clip pages the gallery.
+    handlers.clear();
+    fs.rmSync(path.join(root, 'gallery-clips'), {
+      recursive: true,
+      force: true,
+    });
+    register();
+    expect(await ask()).toBeDefined();
+    expect(galleryCalls).toBeGreaterThan(0);
+  });
+
+  it('asks the server for nothing when the catalog says the version has no clip', async () => {
+    registerWithCatalog({ version: 3 });
+    expect(await ask()).toBeUndefined();
+    expect(rpcCalls).toBe(0);
+    expect(objectReads).toEqual([]);
+  });
+
+  it('keeps nothing when the server names another upload than the catalog', async () => {
+    registerWithCatalog({
+      version: 3,
+      clip: '2d0f6b3c-4e5a-4b7c-9d8e-0f1a2b3c4d5e',
+    });
+    expect(await ask()).toBeUndefined();
+    expect(objectReads).toEqual([]);
+    expect(fs.existsSync(path.join(root, 'gallery-clips'))).toBe(false);
+  });
 });

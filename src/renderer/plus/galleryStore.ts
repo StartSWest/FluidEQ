@@ -269,9 +269,30 @@ const load = async (query: TListQuery, offset: number) => {
   });
 };
 
+/**
+ * A new catalog (a publication, a takedown, the hour's counts): every list is
+ * asked again, and main answers it from the new copy on this computer, so a
+ * list on screen asks at once. Marking it stale alone would wait for it to be
+ * shown again — the list it renders is the same object, so nothing on screen
+ * would read the mark — and a scene just published would not appear until
+ * the gallery was left and opened again.
+ */
+const catalogChanged = () => {
+  lists.forEach((entry, key) =>
+    lists.set(key, { ...entry, stale: true, list: { ...entry.list } }),
+  );
+  notify();
+};
+
 const subscribe = (listener: () => void) => {
   if (listeners.size === 0) {
-    stopAccount = subscribeAccount(bindAccount);
+    const offAccount = subscribeAccount(bindAccount);
+    const offCatalog =
+      bridge()?.onGalleryCatalogChanged?.(catalogChanged) ?? (() => undefined);
+    stopAccount = () => {
+      offAccount();
+      offCatalog();
+    };
     bindAccount();
   }
   listeners.add(listener);

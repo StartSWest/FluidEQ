@@ -123,6 +123,19 @@ const galleryVersions = (authorId: string, sceneId: string) =>
     sceneId,
   ) as Promise<TGalleryVersionsOutcome>;
 
+/**
+ * The gallery's catalog changed (`plus/sceneCatalog.ts`): a publication, an
+ * update, a takedown or the hour's counts. The lists ask again, and are
+ * answered from the new copy on this computer.
+ */
+const onGalleryCatalogChanged = (listener: () => void) => {
+  const wrapped = () => listener();
+  ipcRenderer.on('plus-gallery-catalog-changed', wrapped);
+  return () => {
+    ipcRenderer.removeListener('plus-gallery-catalog-changed', wrapped);
+  };
+};
+
 const myPublishedScenes = () =>
   ipcRenderer.invoke('plus-gallery-mine') as Promise<TMineOutcome>;
 
@@ -166,6 +179,7 @@ const plusBridge = {
   addGalleryScene,
   reportGalleryScene,
   galleryVersions,
+  onGalleryCatalogChanged,
   myPublishedScenes,
   publishedStudioSettings,
   unpublishScene,

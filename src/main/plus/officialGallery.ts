@@ -40,9 +40,20 @@ const officialSceneOf = (
       bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes),
     ).toString('utf8'),
   );
-  if (!isScenePackEnvelope(envelope)) {
-    return undefined;
-  }
+  return isScenePackEnvelope(envelope)
+    ? officialSceneFromEnvelope(envelope, sceneId)
+    : undefined;
+};
+
+/**
+ * An envelope of FluidEQ's own, verified against its original signature and
+ * parsed, when it is this scene: a download's, or a copy kept on disk
+ * (`ownedSceneCache.ts`), held to the same rule.
+ */
+export const officialSceneFromEnvelope = (
+  envelope: IScenePackEnvelope,
+  sceneId: string,
+): IFetchedOfficialScene | undefined => {
   const payload = verifyScenePackEnvelope(envelope);
   const pack = payload ? parseScenePackPayload(payload) : undefined;
   // Taken whatever contract it names: a scene written against a newer

@@ -76,6 +76,11 @@ export interface IMemberScenesIpcDeps {
   onTrusted?: (id: string) => void;
   /** A look removed from this computer: its last build goes with it (`sceneBuilds.ts`). */
   forgetBuild?: (lookId: string) => void;
+  /**
+   * A scene was handed out to be drawn — the graph, a desktop background:
+   * where a newer version the catalog lists is fetched (`updateOnPlay`).
+   */
+  onPlayed?: (lookId: string) => void;
 }
 
 export interface IMemberScenesIpcRegistration {
@@ -145,6 +150,7 @@ export const registerMemberScenesIpc = ({
   tidyProject,
   forgetBuild,
   onTrusted,
+  onPlayed,
 }: IMemberScenesIpcDeps): IMemberScenesIpcRegistration => {
   const store = createMemberSceneStore({ userDataDir, logger });
 
@@ -160,8 +166,14 @@ export const registerMemberScenesIpc = ({
 
   const listing = (): IMemberScenesListing => sceneListing(store, viewer);
 
-  const loadVisible = (lookId: unknown): IVisibleScene | undefined =>
-    loadVisibleScene(store, viewer, lookId);
+  const loadVisible = (lookId: unknown): IVisibleScene | undefined => {
+    const scene = loadVisibleScene(store, viewer, lookId);
+    // Drawn from the copy here; a newer version is fetched behind it.
+    if (scene && typeof lookId === 'string') {
+      onPlayed?.(lookId);
+    }
+    return scene;
+  };
 
   const sceneListeners = new Set<() => void>();
 

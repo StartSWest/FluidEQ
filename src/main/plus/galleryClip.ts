@@ -46,6 +46,13 @@ export const fetchGalleryClip = async (
   authorId: string,
   sceneId: string,
   version: number,
+  /**
+   * The clip's upload id as the catalog lists it for `version`
+   * (`sceneCatalog.ts`). Given, the file the server names must carry it, and
+   * the gallery is not paged through to bind the version — which asked the
+   * server's heaviest query up to a hundred times for one clip.
+   */
+  listedUpload?: string,
 ): Promise<IGalleryClip | undefined> => {
   let media: unknown;
   try {
@@ -70,11 +77,19 @@ export const fetchGalleryClip = async (
   if (typeof path !== 'string' || !expected.test(path)) {
     return undefined;
   }
-  // The deployed media RPC names the CURRENT immutable upload, without a
-  // version. Read catalogue metadata AFTER that name: publication versions
-  // only increase, so a stale page cannot persist new bytes under its old
-  // version. No scene envelope/source is requested to establish this binding.
-  let matched = false;
+  // The catalog names the upload the version was published with, and the
+  // file's name is that upload's own id: equal, the clip is this version's.
+  // Unequal, the server has moved on since the catalog was read, and nothing
+  // is kept under the old version.
+  let matched = listedUpload !== undefined;
+  if (matched && path.split('/')[3]?.split('.')[0] !== listedUpload) {
+    return undefined;
+  }
+  // Without a catalog: the deployed media RPC names the CURRENT immutable
+  // upload, without a version. Read catalogue metadata AFTER that name:
+  // publication versions only increase, so a stale page cannot persist new
+  // bytes under its old version. No scene envelope/source is requested to
+  // establish this binding.
   for (let offset = 0; !matched; offset += 60) {
     const response = await rpc(auth, 'gallery_scenes', {
       p_author: authorId,

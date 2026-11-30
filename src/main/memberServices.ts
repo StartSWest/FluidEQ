@@ -21,7 +21,7 @@ import { app, BrowserWindow } from 'electron';
 import log from 'electron-log';
 import fs from 'fs';
 import path from 'path';
-import type { IScenePack } from '../common/scenePacks';
+import { premiumLookId, type IScenePack } from '../common/scenePacks';
 import { ACCOUNT_CONFIG } from '../common/accountConfig';
 import type { TAudioEngine } from '../common/audioEngine';
 import { createEngineCount } from './account/engineCount';
@@ -48,6 +48,7 @@ import { registerScenePacksIpc } from './ipc/scenePacks';
 import { registerStudioInspectIpc } from './ipc/studioInspect';
 import { createEncryptedJsonStore } from './encryptedJsonStore';
 import { createGalleryAccess } from './plus/galleryAccess';
+import { createGalleryCatalogServices } from './plus/galleryCatalogServices';
 import { registerSceneRecoveryIpc } from './ipc/sceneRecovery';
 import { createKeptSceneSync } from './plus/syncKeptScenes';
 import {
@@ -171,6 +172,15 @@ const registerMemberServices = ({
         logger: log,
       }),
   });
+  // The gallery's public listing from fluideq.com, kept on disk, and the
+  // account's own likes and adds over it (`plus/galleryCatalogServices.ts`).
+  const galleryCatalog = createGalleryCatalogServices({
+    userDataDir,
+    getMainWindow,
+    accountId: () => accountIpc.session.state().identity?.id,
+    knownStore: () => sceneOwnership.known(),
+    logger: log,
+  });
   // Credits, a buy and a pack paid for in the browser, for the window.
   const sceneStoreIpc = registerSceneStoreIpc({
     getMainWindow,
@@ -206,6 +216,9 @@ const registerMemberServices = ({
     // Late-bound: the gallery is registered further down, and this is only
     // called once the looks are opened.
     refreshGalleryScenes: () => plusGalleryIpc.refreshIfDue(),
+    // With the catalog held, a scene is updated when played, never swept.
+    sweepsUpdates: () => galleryCatalog.catalog.scenes() === undefined,
+    onPlayed: (id) => galleryCatalog.played(premiumLookId(id)),
   });
 
   // Scenes members make in the Studio. Registering watches nothing: the open
@@ -258,6 +271,7 @@ const registerMemberServices = ({
   // a project is given reaches it through this, once it exists.
   const chatTrust: { trusted?: (id: string) => void } = {};
   const memberScenesIpc = registerMemberScenesIpc({
+    onPlayed: (lookId) => galleryCatalog.played(lookId),
     onTrusted: (id) => chatTrust.trusted?.(id),
     forgetBuild: (lookId) => sceneBuilds?.forget(lookId),
     getMainWindow,
@@ -344,6 +358,12 @@ const registerMemberServices = ({
     restoreOwnProject: memberScenesIpc.restoreOwnProject,
     announce: memberScenesIpc.announce,
     onTermsAgreed: plusTermsNoticeIpc.agreed,
+    onLiked: (authorId, sceneId, liked) => {
+      const me = accountIpc.session.state().identity?.id;
+      if (me) {
+        galleryCatalog.marks.note(me, 'liked', authorId, sceneId, liked);
+      }
+    },
     logger: log,
   });
 
@@ -410,6 +430,14 @@ const registerMemberServices = ({
     // Gallery pictures kept between sessions, so a card seen before is not
     // downloaded again (`plus/pictureDiskCache.ts`).
     pictureDir: path.join(userDataDir, 'gallery-pictures'),
+    catalog: galleryCatalog.catalog,
+    marks: galleryCatalog.marks,
+    ownedOutright: galleryCatalog.ownedOutright,
+    // An owner's previewed scene files, kept by version (`ownedSceneCache.ts`).
+    ownedSceneDir: path.join(userDataDir, 'gallery-owned-scenes'),
+  });
+  galleryCatalog.bindPlayed((lookId) => {
+    plusGalleryIpc.updateOnPlay(lookId).catch(() => undefined);
   });
   // A look that will not play is put right from its maker's project or the
   // gallery's copy (`memberScenes/sceneRecovery.ts`).
@@ -442,6 +470,7 @@ const registerMemberServices = ({
     isBlocked: (authorId, sceneId) =>
       memberScenesIpc.store.isBlocked(authorId, sceneId),
     clipDir: path.join(userDataDir, 'gallery-clips'),
+    catalog: galleryCatalog.catalog,
     logger: log,
   });
   // The server's daily download allowance, said in words (server 0117).
@@ -608,6 +637,7 @@ const registerMemberServices = ({
     sceneRecoveryIpc.dispose();
     keptSceneSync.dispose();
     galleryClipIpc.dispose();
+    galleryCatalog.dispose();
     disposeDownloadsPaused();
     memberSharingIpc.dispose();
     sharedPresetLinksIpc.dispose();

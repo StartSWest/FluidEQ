@@ -53,6 +53,15 @@ export interface IScenePacksIpcDeps {
    * way FluidEQ's own do.
    */
   refreshGalleryScenes?: () => Promise<void>;
+  /**
+   * Whether the installed scenes are brought up to date at every event, in
+   * one sweep. False while the gallery's catalog is held: a new version is
+   * then fetched once, when its owner plays the scene (`onPlayed`), not for
+   * everything owned at every come-back (Ivan, 2026-11-30). Absent, true.
+   */
+  sweepsUpdates?: () => boolean;
+  /** A scene was handed to the renderer to draw (`scene-packs-load`). */
+  onPlayed?: (id: string) => void;
   now?: () => number;
   fetchImpl?: typeof fetch;
 }
@@ -139,6 +148,8 @@ export const registerScenePacksIpc = ({
   ownership,
   logger,
   refreshGalleryScenes,
+  sweepsUpdates = () => true,
+  onPlayed,
   now = Date.now,
   fetchImpl = fetch,
 }: IScenePacksIpcDeps): IScenePacksIpcRegistration => {
@@ -267,9 +278,16 @@ export const registerScenePacksIpc = ({
     }
   };
 
-  const fetchListings = async () => {
+  /** `only`: the one scene its publisher just published (`refreshFor`). */
+  const fetchListings = async (only?: string) => {
     if (!entitled()) {
       await fetchCatalogue();
+      return;
+    }
+    // With the catalog held, nothing is swept: not even the list of versions
+    // is asked, since the catalog already says them and a scene is updated
+    // when it is played (`syncGalleryScenes.ts`, `updateOnPlay`).
+    if (only === undefined && !sweepsUpdates()) {
       return;
     }
     let token: string;
@@ -287,17 +305,19 @@ export const registerScenePacksIpc = ({
     if (!entitled()) {
       return;
     }
-    const changed = publications.changed(
-      server,
-      // The newest each holds, not the version a pin plays: a pinned scene
-      // would read as behind and be downloaded again at every check.
-      new Map(
-        store.list().flatMap((pack) => {
-          const version = store.newestVersion(pack.id);
-          return version === undefined ? [] : [[pack.id, version] as const];
-        }),
-      ),
-    );
+    const changed = publications
+      .changed(
+        server,
+        // The newest each holds, not the version a pin plays: a pinned scene
+        // would read as behind and be downloaded again at every check.
+        new Map(
+          store.list().flatMap((pack) => {
+            const version = store.newestVersion(pack.id);
+            return version === undefined ? [] : [[pack.id, version] as const];
+          }),
+        ),
+      )
+      .filter((id) => only === undefined || id === only);
     if (changed.length === 0) {
       return;
     }
@@ -355,7 +375,9 @@ export const registerScenePacksIpc = ({
    * An account that is entitled asks at every event: the question is a list
    * of versions, and a scene is downloaded only when its publication changed,
    * so a scene republished reaches the listener the next time the window
-   * comes back or the looks are opened. The catalogue an account that is not
+   * comes back or the looks are opened — while no gallery catalog is held;
+   * with one, `fetchListings` asks nothing and a scene is updated when it is
+   * played (`sweepsUpdates`). The catalogue an account that is not
    * entitled fetches is still rationed; it only names what Plus holds.
    */
   const isDue = () =>
@@ -388,6 +410,9 @@ export const registerScenePacksIpc = ({
     if (typeof id !== 'string' || !owns(id)) {
       return undefined;
     }
+    // Played now, from the copy here; a newer version, if the catalog lists
+    // one, is fetched behind it and announced when it lands.
+    onPlayed?.(id);
     return store.load(id);
   });
 
@@ -439,7 +464,8 @@ export const registerScenePacksIpc = ({
       // A check already under way asked before the publication existed:
       // its answer cannot hold it, so a fresh one follows it.
       await (inFlight ?? Promise.resolve()).catch(() => undefined);
-      await refreshNow();
+      // This one scene, whether or not the others are swept.
+      await fetchListings(id);
       return store.newestVersion(id) === version;
     },
     dispose: () => {
