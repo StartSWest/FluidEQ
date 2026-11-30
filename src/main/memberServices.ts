@@ -262,6 +262,7 @@ const registerMemberServices = ({
     getMainWindow,
     userDataDir,
     documentsDir: app.getPath('documents'),
+    appDataDir: app.getPath('appData'),
     session: accountIpc.session,
     ownership: sceneOwnership,
     logger: log,
@@ -506,6 +507,7 @@ const registerMemberServices = ({
     userDataDir,
     activeFolder: memberScenesIpc.activeFolder,
     activeIsInspection: memberScenesIpc.activeIsInspection,
+    activeKind: memberScenesIpc.activeKind,
     mayPublishActive: memberScenesIpc.mayUseActive,
     onTermsAgreed: plusTermsNoticeIpc.agreed,
     // The update note went out with this version: taken from the notes, and

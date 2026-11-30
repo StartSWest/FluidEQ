@@ -51,8 +51,9 @@ const state = (over: Partial<IStudioState> = {}): IStudioState => ({
 });
 
 /** A scan the test answers when it chooses. */
-const scans: Array<(answer: { state: IStudioState; added: number }) => void> =
-  [];
+const scans: Array<
+  (answer: { state: IStudioState; added: number; changed: boolean }) => void
+> = [];
 
 const bridge = {
   rescanStudioProjects: jest.fn(
@@ -124,7 +125,11 @@ describe('finding new projects', () => {
 
     const serialBefore = serials[serials.length - 1];
     await act(async () => {
-      scans[0]({ state: state({ projects: [city, sea, found] }), added: 1 });
+      scans[0]({
+        state: state({ projects: [city, sea, found] }),
+        added: 1,
+        changed: true,
+      });
     });
     expect(rows(menu)).toHaveLength(3);
     expect(rows(menu).join(' ')).toContain('found');
@@ -139,7 +144,7 @@ describe('finding new projects', () => {
     render(<Live />);
     const menu = await open();
     await act(async () => {
-      scans[0]({ state: state(), added: 0 });
+      scans[0]({ state: state(), added: 0, changed: false });
     });
     // An opening that found nothing says nothing about it.
     expect(rescanButton(menu)).toHaveTextContent(/^studio\.project\.rescan$/);
@@ -150,7 +155,7 @@ describe('finding new projects', () => {
     await userEvent.click(rescanButton(menu));
     expect(bridge.rescanStudioProjects).toHaveBeenCalledTimes(2);
     await act(async () => {
-      scans[1]({ state: state(), added: 0 });
+      scans[1]({ state: state(), added: 0, changed: false });
     });
     expect(rescanButton(menu)).toHaveTextContent('studio.project.rescanNone');
     expect(screen.getByRole('menu')).toBe(menu);
@@ -166,6 +171,7 @@ describe('finding new projects', () => {
       scans[0]({
         state: state({ projects: [city, sea, found, more] }),
         added: 2,
+        changed: true,
       });
     });
     expect(rescanButton(menu)).toHaveTextContent('studio.project.rescanMany:2');
@@ -180,5 +186,29 @@ describe('finding new projects', () => {
     expect(
       within(menu).queryByRole('button', { name: /studio\.project\.rescan/ }),
     ).not.toBeInTheDocument();
+  });
+  it('takes a folder of projects that was open as one off, and opens its first project', async () => {
+    const root = {
+      id: CITY,
+      folderName: 'FluidWallpapers Studio',
+      path: 'D:\\FluidWallpapers Studio',
+    };
+    adoptStudioStateForTesting(state({ projects: [root, sea] }));
+    render(<Live />);
+    const menu = await open();
+    const serialBefore = serials[serials.length - 1] ?? 0;
+    await act(async () => {
+      scans[0]({
+        state: state({ activeId: FOUND, projects: [sea, found] }),
+        added: 1,
+        changed: true,
+      });
+    });
+    expect(rows(menu).join(' ')).not.toContain('FluidWallpapers Studio');
+    expect(
+      screen.getByRole('button', { name: 'studio.project.label' }),
+    ).toHaveTextContent('found');
+    // Another project on the bench: its build is put on the stage.
+    expect(serials[serials.length - 1]).toBe(serialBefore + 1);
   });
 });

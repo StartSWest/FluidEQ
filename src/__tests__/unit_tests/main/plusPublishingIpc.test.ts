@@ -160,7 +160,7 @@ const setup = (
   onTermsAgreed?: (version: number) => void,
   more: Pick<
     Parameters<typeof registerPlusPublishingIpc>[0],
-    'logger' | 'refreshOwnCopy'
+    'logger' | 'refreshOwnCopy' | 'activeKind'
   > = {},
 ) =>
   registerPlusPublishingIpc({
@@ -555,6 +555,32 @@ describe('publishing from the Studio', () => {
       params: [{ id: 'daylight' }, { id: 'speed', value: 3 }],
     });
     expect(publishRequest()?.body.pack).not.toHaveProperty('signal');
+  });
+
+  it('publishes a wallpaper FluidWallpapers made as a wallpaper, and FluidEQ’s own as FluidEQ’s', async () => {
+    setup(undefined, { activeKind: async () => 'wallpaper' });
+    await expect(
+      invoke<Promise<TPublishOutcome>>(
+        'studio-publish',
+        5,
+        'space',
+        webpBytes(),
+      ),
+    ).resolves.toEqual({ ok: true });
+    expect(publishRequest()?.body.kind).toBe('wallpaper');
+    // The control: a project nothing says otherwise of goes out as FluidEQ's.
+    handlers.clear();
+    calls = [];
+    setup();
+    await expect(
+      invoke<Promise<TPublishOutcome>>(
+        'studio-publish',
+        5,
+        'space',
+        webpBytes(),
+      ),
+    ).resolves.toEqual({ ok: true });
+    expect(publishRequest()?.body.kind).toBe('fluideq');
   });
 
   it('keeps the initiating account across the asynchronous project read', async () => {

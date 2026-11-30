@@ -1,4 +1,5 @@
 import { ipcMain } from 'electron';
+import type { TSceneKind } from '../../common/sceneKind';
 import type { IPublishedScene, IVersionFloor } from '../../common/plusGallery';
 import {
   settingsOfPack,
@@ -105,6 +106,8 @@ export interface IPlusPublishingIpcDeps {
   activeFolder: () => string | undefined;
   /** Whether that project is a FluidEQ scene, opened only to look inside. */
   activeIsInspection: () => boolean;
+  /** What that project's scene publishes as (`fluidWallpapersStudio.ts`). */
+  activeKind?: () => Promise<TSceneKind>;
   /**
    * Whether that project may be published by who is asking: any with Plus,
    * and without it the one a maker keeps (`projectAccess.ts`). Asked in
@@ -141,6 +144,7 @@ export const registerPlusPublishingIpc = ({
   userDataDir,
   activeFolder,
   activeIsInspection,
+  activeKind,
   mayPublishActive,
   onTermsAgreed,
   onPublished,
@@ -156,6 +160,7 @@ export const registerPlusPublishingIpc = ({
     activeFolder,
     activeIsInspection,
     mayPublishActive,
+    ...(activeKind ? { activeKind } : {}),
     ...(onTermsAgreed ? { onTermsAgreed } : {}),
     ...(onPublished ? { onPublished } : {}),
     ...(recordPublished ? { recordPublished } : {}),

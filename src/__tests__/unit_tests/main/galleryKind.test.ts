@@ -204,4 +204,18 @@ describe('publishing from the Studio', () => {
     expect(body).toMatchObject({ action: 'publish', kind: 'fluideq' });
     expect(body.pack).not.toHaveProperty('kind');
   });
+
+  it('keeps a FluidWallpapers wallpaper a wallpaper when it is published from here', async () => {
+    const fetchImpl = jest.fn(async () => fakeResponse(200, {}));
+    await publishScene(authWith(fetchImpl), {
+      kind: 'wallpaper',
+      termsVersion: 5,
+      category: 'space',
+      pack: memberPack(),
+      picture: 'UklGRg==',
+    });
+    const [body] = bodiesOf(fetchImpl);
+    expect(body).toMatchObject({ action: 'publish', kind: 'wallpaper' });
+    expect(body.pack).not.toHaveProperty('kind');
+  });
 });

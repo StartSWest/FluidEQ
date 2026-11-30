@@ -1,6 +1,7 @@
 import { dialog, ipcMain, shell, type BrowserWindow } from 'electron';
 import path from 'path';
 import type { IScenePack } from '../../common/scenePacks';
+import { STUDIO_SCENE_KIND, type TSceneKind } from '../../common/sceneKind';
 import { createPublishedMarks } from '../memberScenes/publishedMarks';
 import type { IProjectPublished } from '../memberScenes/publishedRecords';
 import {
@@ -14,7 +15,12 @@ import {
   defaultProjectsRoot,
   findProjectFolders,
 } from '../memberScenes/projectFolders';
-import findNewScenes from '../memberScenes/projectScan';
+import {
+  kindOfProject,
+  readFluidWallpapersStudio,
+} from '../memberScenes/fluidWallpapersStudio';
+import findNewProjects from '../memberScenes/projectScan';
+import { applyScan, withRoots } from '../memberScenes/scannedProjects';
 import { renameProjectFolder } from '../memberScenes/projectRename';
 import createStudioLooksCopy from './studioLooksCopy';
 import {
@@ -31,7 +37,6 @@ import {
   withProjectFolder,
   without,
   withRoot,
-  withScanned,
   writeProjectList,
   type IProjectList,
   type IStoredProject,
@@ -79,6 +84,11 @@ export interface IStudioProjectsIpcDeps {
   userDataDir: string;
   /** The member's Documents folder, where projects go until they choose. */
   documentsDir: string;
+  /**
+   * Where every app keeps its data folder, for FluidWallpapers' list of
+   * projects (`fluidWallpapersStudio.ts`); the folder holding userData's.
+   */
+  appDataDir?: string;
   store: IMemberSceneStore;
   /** Read fresh on every call: the Studio is any signed-in account's. */
   accountId: () => string | undefined;
@@ -110,6 +120,8 @@ export interface IStudioProjectsIpcRegistration {
   activeFolder(): string | undefined;
   /** Whether the open project is a FluidEQ scene, opened only to look inside. */
   activeIsInspection(): boolean;
+  /** What the open project's scene publishes as (`fluidWallpapersStudio.ts`). */
+  activeKind(): Promise<TSceneKind>;
   /** Whether the open project may be used by who is asking (`projectAccess.ts`). */
   mayUseActive(): boolean;
   /** The member's own imported scene, back on the Studio's list. */
@@ -155,6 +167,7 @@ export const registerStudioProjectsIpc = ({
   getMainWindow,
   userDataDir,
   documentsDir,
+  appDataDir = path.dirname(userDataDir),
   store,
   accountId,
   announceScenes,
@@ -313,10 +326,38 @@ export const registerStudioProjectsIpc = ({
       dialogImpl,
     });
 
-  ipcMain.handle('studio-open', () => {
+  // Scenes that appeared where the member keeps them since the list was
+  // made, FluidWallpapers' among them (`projectScan.ts`), and folders of
+  // projects listed as one taken back off (`scannedProjects.ts`). Nothing
+  // is written when nothing changed. Through `oneAtATime`, as every change
+  // that adds to the list is, so a scan and "New project" can never each
+  // write the list they read.
+  const scanProjects = (): Promise<IRescanProjectsResult> =>
+    oneAtATime(async () => {
+      if (!mayAddProject()) {
+        return { state: studioState(), added: 0, changed: false };
+      }
+      const scan = await findNewProjects(
+        projects,
+        projectsRoot(),
+        await readFluidWallpapersStudio(appDataDir, documentsDir),
+      );
+      const applied = applyScan(projects, scan);
+      if (!applied.changed || !mayAddProject()) {
+        return { state: studioState(), added: 0, changed: false };
+      }
+      adopt(applied.list);
+      await bench.refreshNames();
+      return { state: studioState(), added: applied.added, changed: true };
+    });
+
+  ipcMain.handle('studio-open', async () => {
     studioOpen = true;
     // The list as saved may open on a project another account left open.
     adopt(projects);
+    // And may list a folder of projects as one, which opened as nothing but
+    // "pack.json is missing": the scan sorts it out before the bench shows it.
+    await scanProjects();
     bench.start();
     bench.refreshNames().catch(() => undefined);
     return studioState();
@@ -341,34 +382,16 @@ export const registerStudioProjectsIpc = ({
       if (!mayAddProject()) {
         return { state: studioState(), outcome: 'signed-out' };
       }
-      adopt(withFolders(projects, found, Date.now()));
+      // A folder of projects is remembered as one, and looked through
+      // again on every scan for the projects made in it later.
+      const opened = withFolders(projects, found, Date.now());
+      adopt(found.includes(folder) ? opened : withRoots(opened, [folder]));
       await bench.refreshNames();
       return { state: studioState(), outcome: 'linked' };
     }),
   );
 
-  // Scenes that appeared where the member keeps them since the list was
-  // made (`projectScan.ts`): put on the list, the open project left open and
-  // nothing written when there is nothing new. Through `oneAtATime`, as
-  // every change that adds to the list is, so a scan and "New project" can
-  // never each write the list they read.
-  ipcMain.handle('studio-rescan-projects', (): Promise<IRescanProjectsResult> =>
-    oneAtATime(async () => {
-      if (!mayAddProject()) {
-        return { state: studioState(), added: 0 };
-      }
-      const found = await findNewScenes(projects, projectsRoot());
-      // Onto the list as it is now: a project picked while the folders
-      // were read stays picked.
-      const scanned = withScanned(projects, found);
-      if (scanned.added === 0 || !mayAddProject()) {
-        return { state: studioState(), added: 0 };
-      }
-      adopt(scanned.list);
-      await bench.refreshNames();
-      return { state: studioState(), added: scanned.added };
-    }),
-  );
+  ipcMain.handle('studio-rescan-projects', scanProjects);
 
   // Choosing a project reads it afresh from its folder, every time, the one
   // already open included (Ivan, 2026-11-18: "when loading a project in the
@@ -532,9 +555,20 @@ export const registerStudioProjectsIpc = ({
     ...(logger ? { logger } : {}),
   });
 
+  const activeKind = async (): Promise<TSceneKind> => {
+    const active = activeProject();
+    return active
+      ? kindOfProject(
+          active,
+          await readFluidWallpapersStudio(appDataDir, documentsDir),
+        )
+      : STUDIO_SCENE_KIND;
+  };
+
   return {
     activeFolder,
     activeIsInspection,
+    activeKind,
     mayUseActive,
     restoreOwnProject,
     openInspection,

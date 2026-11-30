@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import type { IScenePack } from 'common/scenePacks';
 import type {
   ILinkFolderResult,
+  IRescanProjectsResult,
   IStudioState,
   TAddOutcome,
   TNewProjectResult,
@@ -181,12 +182,19 @@ export const linkStudioFolder = async (): Promise<
  */
 export const studioActiveId = () => view.state.activeId;
 
-const adoptScanned = (result: { state: IStudioState; added: number }) => {
-  // The list alone: the state main answers with carries the open project's
-  // build, and `adopt` takes every build that arrives as a new version to
-  // put on the stage - a scan on every opening of the picker recompiled the
-  // scene that was already playing. Nothing found changes nothing.
-  if (result.added > 0) {
+const adoptScanned = (result: IRescanProjectsResult) => {
+  // A folder of projects that was open as one hands the bench to its first
+  // project: that is another project on the stage, taken as any switch is.
+  if (result.state.activeId !== view.state.activeId) {
+    adopt(result.state);
+    return result.added;
+  }
+  // Otherwise the list alone: the state main answers with carries the open
+  // project's build, and `adopt` takes every build that arrives as a new
+  // version to put on the stage - a scan on every opening of the picker
+  // recompiled the scene that was already playing. Nothing changed changes
+  // nothing.
+  if (result.changed) {
     publish({
       ...view,
       state: { ...view.state, projects: result.state.projects },

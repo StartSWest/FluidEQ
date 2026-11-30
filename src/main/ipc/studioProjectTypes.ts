@@ -104,6 +104,8 @@ export type TNewProjectResult =
 export interface IRescanProjectsResult {
   state: IStudioState;
   added: number;
+  /** The list changed: scenes added, or a folder of projects taken off it. */
+  changed: boolean;
 }
 
 /** What "Open a folder…" did. */

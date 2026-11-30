@@ -58,6 +58,8 @@ export interface IMemberScenesIpcDeps {
   userDataDir: string;
   /** The member's Documents folder, where projects go until they choose. */
   documentsDir: string;
+  /** Where every app keeps its data folder (FluidWallpapers' list is there). */
+  appDataDir?: string;
   session: IAccountSession;
   /** Which scenes this account may play (`plus/sceneOwnership.ts`). */
   ownership: Pick<ISceneOwnership, 'owns' | 'subscribe'>;
@@ -95,6 +97,8 @@ export interface IMemberScenesIpcRegistration {
   activeFolder(): string | undefined;
   /** Whether the open project is a FluidEQ scene, opened only to look inside. */
   activeIsInspection(): boolean;
+  /** What the open project's scene publishes as. */
+  activeKind: IStudioProjectsIpcRegistration['activeKind'];
   /** Whether the open project may be used; what publishing asks. */
   mayUseActive(): boolean;
   /** The member's own imported scene, back on the Studio's list. */
@@ -130,6 +134,7 @@ export const registerMemberScenesIpc = ({
   getMainWindow,
   userDataDir,
   documentsDir,
+  appDataDir,
   session,
   ownership,
   logger,
@@ -178,6 +183,7 @@ export const registerMemberScenesIpc = ({
     getMainWindow,
     userDataDir,
     documentsDir,
+    ...(appDataDir ? { appDataDir } : {}),
     store,
     accountId,
     announceScenes,
@@ -237,6 +243,7 @@ export const registerMemberScenesIpc = ({
     },
     activeFolder: studio.activeFolder,
     activeIsInspection: studio.activeIsInspection,
+    activeKind: studio.activeKind,
     mayUseActive: studio.mayUseActive,
     restoreOwnProject: studio.restoreOwnProject,
     openInspection: studio.openInspection,

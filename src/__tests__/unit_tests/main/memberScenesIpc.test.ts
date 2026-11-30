@@ -633,21 +633,27 @@ describe('member scenes over IPC', () => {
     const shelf = path.join(root, 'shelf');
     fs.mkdirSync(shelf);
     chosen = shelf;
-    await invoke<Promise<ILinkFolderResult>>('studio-link-folder');
+    const before = (
+      await invoke<Promise<ILinkFolderResult>>('studio-link-folder')
+    ).state;
     const later = path.join(shelf, 'later');
     fs.mkdirSync(later);
     await writeStarterProject(later, { name: 'Later', id: 'later' });
-    const before = await invoke<Promise<IStudioState>>('studio-open');
-
     const found = await invoke<Promise<{ state: IStudioState; added: number }>>(
       'studio-rescan-projects',
     );
     expect(found.added).toBe(2);
+    // The folder opened while empty is a folder of projects now: its
+    // project is listed, and it is no longer one itself.
     expect(
       found.state.projects.map((entry) => entry.folderName).sort(),
-    ).toEqual(['Copied', 'One', 'later', 'shelf']);
-    // The open project stays open.
-    expect(found.state.activeId).toBe(before.activeId);
+    ).toEqual(['Copied', 'One', 'later']);
+    // The open "project" was the folder of projects: its own project opens.
+    expect(before.activeId).not.toBe(found.state.activeId);
+    expect(
+      found.state.projects.find((entry) => entry.id === found.state.activeId)
+        ?.folderName,
+    ).toBe('later');
     // Found, not made here: its chat asks first until the member trusts it.
     const copiedId = found.state.projects.find(
       (entry) => entry.folderName === 'Copied',
@@ -659,7 +665,7 @@ describe('member scenes over IPC', () => {
       'studio-rescan-projects',
     );
     expect(again.added).toBe(0);
-    expect(again.state.projects).toHaveLength(4);
+    expect(again.state.projects).toHaveLength(3);
     registration.dispose();
   });
 
@@ -682,6 +688,133 @@ describe('member scenes over IPC', () => {
       'studio-rescan-projects',
     );
     expect(found.added).toBe(1);
+    registration.dispose();
+  });
+
+  it('never puts a project the member took off back on the list', async () => {
+    const registration = setup();
+    await invoke<Promise<IStudioState>>('studio-open');
+    expect(await invoke('studio-create-project', 'One')).toBe('written');
+    const copied = path.join(root, 'Documents', 'FluidEQ Studio', 'Copied');
+    fs.mkdirSync(copied);
+    await writeStarterProject(copied, { name: 'Copied', id: 'copied' });
+    const found = await invoke<Promise<{ state: IStudioState; added: number }>>(
+      'studio-rescan-projects',
+    );
+    const copiedId = found.state.projects.find(
+      (entry) => entry.folderName === 'Copied',
+    )?.id;
+    await invoke('studio-forget-project', copiedId);
+    const after = await invoke<Promise<{ state: IStudioState; added: number }>>(
+      'studio-rescan-projects',
+    );
+    expect(after.added).toBe(0);
+    expect(
+      after.state.projects.some((entry) => entry.folderName === 'Copied'),
+    ).toBe(false);
+    // Its folder is where it was.
+    expect(fs.existsSync(path.join(copied, 'pack.json'))).toBe(true);
+    registration.dispose();
+  });
+
+  it('lists FluidWallpapers’ projects, and publishes a wallpaper as a wallpaper', async () => {
+    // FluidWallpapers keeps its projects a level down in its own folder,
+    // and its list beside ours in its data folder (appData = root here).
+    const studio = path.join(root, 'Documents', 'FluidWallpapers Studio');
+    const skyline = path.join(studio, 'LilinWallpapers', 'Skyline');
+    fs.mkdirSync(skyline, { recursive: true });
+    await writeStarterProject(skyline, { name: 'Skyline', id: 'skyline' });
+    const theirs = path.join(root, 'FluidWallpapers', 'member-scenes');
+    fs.mkdirSync(theirs, { recursive: true });
+    fs.writeFileSync(
+      path.join(theirs, 'studio.json'),
+      JSON.stringify({
+        root: path.join(studio, 'LilinWallpapers'),
+        projects: [
+          {
+            id: '5d1c2b9e-8d3a-4e7b-9c11-2a6f0d5e7b31',
+            folder: skyline,
+            openedAt: 1,
+          },
+        ],
+      }),
+    );
+    const registration = setup();
+    await invoke<Promise<IStudioState>>('studio-open');
+    // The control: FluidEQ's own project publishes as FluidEQ's.
+    expect(await invoke('studio-create-project', 'One')).toBe('written');
+    expect(await registration.activeKind()).toBe('fluideq');
+
+    const state = await invoke<Promise<IStudioState>>('studio-open');
+    const listed = state.projects.find(
+      (entry) => entry.folderName === 'Skyline',
+    );
+    expect(listed).toBeDefined();
+    // The member's own, made in FluidWallpapers' Studio: no asking first.
+    expect(registration.chatMustAsk(listed?.id ?? '')).toBe(false);
+    const picked = await invoke<Promise<IStudioState>>(
+      'studio-select-project',
+      listed?.id,
+    );
+    expect(picked.activeId).toBe(listed?.id);
+    expect(await registration.activeKind()).toBe('wallpaper');
+    registration.dispose();
+  });
+
+  it('opens a folder of projects as its projects, never as a broken one', async () => {
+    const registration = setup();
+    await invoke<Promise<IStudioState>>('studio-open');
+    // Ivan's "FluidWallpapers Studio": projects two levels down.
+    const studio = path.join(root, 'elsewhere', 'FluidWallpapers Studio');
+    const skyline = path.join(studio, 'LilinWallpapers', 'Skyline');
+    fs.mkdirSync(skyline, { recursive: true });
+    await writeStarterProject(skyline, { name: 'Skyline', id: 'skyline' });
+    chosen = studio;
+    const linked =
+      await invoke<Promise<ILinkFolderResult>>('studio-link-folder');
+    expect(linked.state.projects.map((entry) => entry.folderName)).toEqual([
+      'Skyline',
+    ]);
+    // A project made in it later is found by the next scan.
+    const later = path.join(studio, 'LilinWallpapers', 'Later');
+    fs.mkdirSync(later);
+    await writeStarterProject(later, { name: 'Later', id: 'later' });
+    const found = await invoke<Promise<{ state: IStudioState; added: number }>>(
+      'studio-rescan-projects',
+    );
+    expect(found.added).toBe(1);
+    registration.dispose();
+  });
+
+  it('takes a folder of projects listed as one back off when the Studio opens', async () => {
+    const studio = path.join(root, 'elsewhere', 'FluidWallpapers Studio');
+    const skyline = path.join(studio, 'LilinWallpapers', 'Skyline');
+    fs.mkdirSync(skyline, { recursive: true });
+    await writeStarterProject(skyline, { name: 'Skyline', id: 'skyline' });
+    // Listed by an earlier FluidEQ as a project of its own, and open.
+    const listFile = path.join(
+      root,
+      'userData',
+      'member-scenes',
+      'studio.json',
+    );
+    fs.mkdirSync(path.dirname(listFile), { recursive: true });
+    const brokenId = '6e1c2b9e-8d3a-4e7b-9c11-2a6f0d5e7b32';
+    fs.writeFileSync(
+      listFile,
+      JSON.stringify({
+        projects: [{ id: brokenId, folder: studio, openedAt: 1 }],
+        active: brokenId,
+      }),
+    );
+    const registration = setup();
+    const state = await invoke<Promise<IStudioState>>('studio-open');
+    expect(state.projects.map((entry) => entry.folderName)).toEqual([
+      'Skyline',
+    ]);
+    expect(state.activeId).toBe(state.projects[0]?.id);
+    // Nothing on disk is touched.
+    expect(fs.existsSync(path.join(skyline, 'pack.json'))).toBe(true);
     registration.dispose();
   });
 
