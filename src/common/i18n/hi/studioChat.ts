@@ -129,6 +129,14 @@ const studioChat = {
   'studioChat.step.pictureNow': 'चित्र {file} बन रहा है…',
   'studioChat.step.make': 'Higgsfield से बनाया',
   'studioChat.step.makeNow': 'Higgsfield से बन रहा है…',
+  'studioChat.step.makeAsked': 'Higgsfield से माँगा',
+  'studioChat.made.working': 'Higgsfield तस्वीर बना रहा है…',
+  'studioChat.made.fetching': 'तस्वीर लाई जा रही है…',
+  'studioChat.made.refused': 'Higgsfield यह तस्वीर नहीं बना सका।',
+  'studioChat.made.unreadable':
+    'Higgsfield ने तस्वीर बना दी, पर उसे चैट में नहीं लाया जा सका।',
+  'studioChat.made.unfinished':
+    'जवाब खत्म होने तक Higgsfield ने यह तस्वीर पूरी नहीं की थी।',
   'studioChat.ask.toolTitle': 'क्या Claude को {tool} इस्तेमाल करने दें?',
   'studioChat.ask.toolBody':
     'आपके अपने Claude Code टूल या प्लगइन में से एक। यह इस कंप्यूटर पर, आपके खातों के साथ, केवल आपकी अनुमति से चलता है।',

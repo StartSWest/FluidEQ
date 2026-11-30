@@ -132,6 +132,14 @@ const studioChat = {
   'studioChat.step.pictureNow': '그림 {file} 만드는 중…',
   'studioChat.step.make': 'Higgsfield로 만들었습니다',
   'studioChat.step.makeNow': 'Higgsfield로 만드는 중…',
+  'studioChat.step.makeAsked': 'Higgsfield에 요청함',
+  'studioChat.made.working': 'Higgsfield가 이미지를 만드는 중…',
+  'studioChat.made.fetching': '이미지를 가져오는 중…',
+  'studioChat.made.refused': 'Higgsfield가 이 이미지를 만들지 못했습니다.',
+  'studioChat.made.unreadable':
+    'Higgsfield가 이미지를 만들었지만 채팅으로 가져오지 못했습니다.',
+  'studioChat.made.unfinished':
+    '답변이 끝났을 때 Higgsfield는 이 이미지를 아직 완성하지 못했습니다.',
   'studioChat.ask.toolTitle': 'Claude가 {tool}을(를) 사용하도록 허용할까요?',
   'studioChat.ask.toolBody':
     '내 Claude Code 도구 또는 플러그인입니다. 허용한 경우에만 이 컴퓨터에서 내 계정으로 실행됩니다.',

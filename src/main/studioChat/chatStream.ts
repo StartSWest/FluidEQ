@@ -10,6 +10,8 @@ import type {
   TStudioChatFailure,
 } from '../../common/studioChat';
 import { ANIMATION_NAME } from '../../common/studioAnimation';
+import { higgsfieldJobsOf, type IHiggsfieldJob } from './higgsfieldJobs';
+import { pictureHashOfDataUrl } from './picturesOnce';
 import {
   stopOf,
   stopReport,
@@ -35,13 +37,30 @@ export type TChatStreamEvent =
   | { type: 'text'; text: string }
   /** A new paragraph of the reply begins. */
   | { type: 'paragraph' }
-  | { type: 'step'; step: IStudioChatStep }
+  | {
+      type: 'step';
+      step: IStudioChatStep;
+      /**
+       * The whole path of the picture file a Read opens: its bytes, read
+       * when the step ends, are what its picture is compared by
+       * (`picturesOnce.ts`). Never shown, never kept.
+       */
+      source?: string;
+    }
   | {
       type: 'step-end';
       id: string;
       failed: boolean;
       /** The picture a look returned, as a data URL. */
       picture?: string;
+      /** The hash of that picture's bytes as the tool handed them back. */
+      pictureHash?: string;
+      /**
+       * The Higgsfield jobs its answer told of (`higgsfieldJobs.ts`): read
+       * from any tool's answer, as the answer alone does not say whose it
+       * is, and taken only by a Higgsfield step.
+       */
+      jobs?: IHiggsfieldJob[];
     }
   /** Claude Code began shrinking the conversation into a summary. */
   | { type: 'compacting'; id: string }
@@ -173,6 +192,23 @@ export const stepOf = (
     return { id, kind: 'search', state: 'running' };
   }
   return { id, kind: 'other', state: 'running' };
+};
+
+const PICTURE_FILE = /\.(png|jpe?g|webp|gif)$/i;
+
+/** A tool use as the chat's event: its step, and a Read's picture file. */
+const stepEventOf = (
+  id: string,
+  name: string,
+  input: unknown,
+): TChatStreamEvent => {
+  const step = stepOf(id, name, input);
+  const target = isRecord(input) ? input.file_path : undefined;
+  return step.kind === 'read' &&
+    typeof target === 'string' &&
+    PICTURE_FILE.test(target)
+    ? { type: 'step', step, source: target }
+    : { type: 'step', step };
 };
 
 /** The JPEG a look returned, from a tool result's content. */
@@ -345,7 +381,7 @@ export const readStreamLine = (
         block.type === 'tool_use' &&
         typeof block.id === 'string' &&
         typeof block.name === 'string'
-          ? [{ type: 'step', step: stepOf(block.id, block.name, block.input) }]
+          ? [stepEventOf(block.id, block.name, block.input)]
           : [],
       );
     }
@@ -390,12 +426,16 @@ export const readStreamLine = (
           return [];
         }
         const picture = pictureOf(block.content);
+        const jobs =
+          block.is_error === true ? [] : higgsfieldJobsOf(block.content);
         return [
           {
             type: 'step-end',
             id: block.tool_use_id,
             failed: block.is_error === true,
             ...(picture ? { picture } : {}),
+            ...(picture ? { pictureHash: pictureHashOfDataUrl(picture) } : {}),
+            ...(jobs.length > 0 ? { jobs } : {}),
           },
         ];
       });

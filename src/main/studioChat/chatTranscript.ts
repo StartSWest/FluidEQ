@@ -9,6 +9,7 @@ import path from 'path';
 import {
   readStudioChatPicks,
   type IStudioChatContext,
+  type IStudioChatMade,
   type IStudioChatPicks,
   type IStudioChatStep,
   type TStudioChatEntry,
@@ -20,6 +21,8 @@ import {
 } from '../../common/studioChatStop';
 import writeFileAtomically from '../atomicWrite';
 import { readChatContext } from './chatUsage';
+import { settledMade } from './higgsfieldJobs';
+import { PICTURE_HASH } from './picturesOnce';
 
 /**
  * A project's chat as the Studio shows it, and the Claude Code session it
@@ -123,6 +126,37 @@ const tokensOf = (raw: unknown) =>
     ? { tokens: { before: raw.before, after: raw.after } }
     : {};
 
+const MADE_STATES = new Set(['working', 'fetching', 'done', 'failed']);
+const MADE_REASONS = new Set(['refused', 'unreadable']);
+const MADE_JOB = /^[A-Za-z0-9-]{1,64}$/;
+const MAX_MADE_SAID = 200;
+
+/**
+ * A Higgsfield job's card, each field checked, settled as it reads back: a
+ * picture that was being brought in when the file was written never was.
+ */
+const madeOf = (raw: unknown) => {
+  if (
+    !isRecord(raw) ||
+    typeof raw.job !== 'string' ||
+    !MADE_JOB.test(raw.job) ||
+    !MADE_STATES.has(String(raw.state))
+  ) {
+    return {};
+  }
+  const made: IStudioChatMade = {
+    job: raw.job,
+    state: raw.state as IStudioChatMade['state'],
+    ...(MADE_REASONS.has(String(raw.reason))
+      ? { reason: raw.reason as IStudioChatMade['reason'] }
+      : {}),
+    ...(typeof raw.said === 'string' && raw.said
+      ? { said: raw.said.slice(0, MAX_MADE_SAID) }
+      : {}),
+  };
+  return { made: settledMade(made) };
+};
+
 const readStep = (raw: unknown): IStudioChatStep | undefined => {
   const kind = isRecord(raw) ? kindOf(raw.kind) : undefined;
   if (
@@ -140,6 +174,13 @@ const readStep = (raw: unknown): IStudioChatStep | undefined => {
     ...(typeof raw.file === 'string' ? { file: raw.file } : {}),
     ...pictureOf(raw.picture),
     ...tokensOf(raw.tokens),
+    ...madeOf(raw.made),
+    // A picture already shown above keeps its hash and no picture, read
+    // back as saved: the chat opens with each picture once, as it was.
+    ...(typeof raw.pictureHash === 'string' &&
+    PICTURE_HASH.test(raw.pictureHash)
+      ? { pictureHash: raw.pictureHash }
+      : {}),
   };
 };
 

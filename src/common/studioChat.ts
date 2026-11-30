@@ -73,6 +73,42 @@ export interface IStudioChatStep {
    * also need to add the compact feature for the chat").
    */
   tokens?: { before: number; after: number };
+  /**
+   * A picture Higgsfield is making, as its card in the reply shows it
+   * (Ivan, 2026-11-29: "it shows right there the pic when it is done"):
+   * on the step that started the job, filled by the later steps that wait
+   * on it. The picture itself is `picture`, once main has brought it in.
+   */
+  made?: IStudioChatMade;
+  /**
+   * The content hash of the picture this step carried: of the image's own
+   * bytes (the file, or what a tool handed back), never of the small copy
+   * the chat keeps. A picture is shown once in a chat, on the first step
+   * that carries it (Ivan, 2026-11-29: "we don't want duplicates"); a later
+   * step with the same hash keeps its line and the hash, and no picture
+   * (`main/studioChat/picturesOnce.ts`).
+   */
+  pictureHash?: string;
+}
+
+/** One Higgsfield job's card (`main/studioChat/higgsfieldJobs.ts`). */
+export interface IStudioChatMade {
+  /** Higgsfield's id for the job, which every later answer names it by. */
+  job: string;
+  /**
+   * - working: Higgsfield is making it;
+   * - fetching: it is made, and main is bringing the picture in;
+   * - done: the picture is on the step;
+   * - failed: see `reason`.
+   */
+  state: 'working' | 'fetching' | 'done' | 'failed';
+  /**
+   * refused: Higgsfield said it failed, or would not make it; unreadable:
+   * it was made, and the picture could not be brought into the chat.
+   */
+  reason?: 'refused' | 'unreadable';
+  /** Higgsfield's own words on a refusal, one short line. */
+  said?: string;
 }
 
 export type { TStudioChatFailure };

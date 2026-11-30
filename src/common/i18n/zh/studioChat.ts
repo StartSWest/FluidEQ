@@ -122,6 +122,12 @@ const studioChat = {
   'studioChat.step.pictureNow': '正在制作图片 {file}…',
   'studioChat.step.make': '已用 Higgsfield 制作',
   'studioChat.step.makeNow': '正在用 Higgsfield 制作…',
+  'studioChat.step.makeAsked': '已向 Higgsfield 请求',
+  'studioChat.made.working': 'Higgsfield 正在制作图片…',
+  'studioChat.made.fetching': '正在取回图片…',
+  'studioChat.made.refused': 'Higgsfield 无法制作这张图片。',
+  'studioChat.made.unreadable': 'Higgsfield 已制作图片，但无法将其带入聊天。',
+  'studioChat.made.unfinished': '回复结束时，Higgsfield 还没有完成这张图片。',
   'studioChat.ask.toolTitle': '允许 Claude 使用 {tool}？',
   'studioChat.ask.toolBody':
     '这是你自己的 Claude Code 工具或插件。只有在你允许时，它才会在这台电脑上用你的账户运行。',

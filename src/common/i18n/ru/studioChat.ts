@@ -131,6 +131,14 @@ const studioChat = {
   'studioChat.step.pictureNow': 'Создаётся картинка {file}…',
   'studioChat.step.make': 'Сделано в Higgsfield',
   'studioChat.step.makeNow': 'Создаётся в Higgsfield…',
+  'studioChat.step.makeAsked': 'Запрошено у Higgsfield',
+  'studioChat.made.working': 'Higgsfield создаёт изображение…',
+  'studioChat.made.fetching': 'Изображение загружается…',
+  'studioChat.made.refused': 'Higgsfield не смог создать это изображение.',
+  'studioChat.made.unreadable':
+    'Higgsfield создал изображение, но его не удалось перенести в чат.',
+  'studioChat.made.unfinished':
+    'Higgsfield не закончил это изображение к концу ответа.',
   'studioChat.ask.toolTitle': 'Разрешить Claude использовать {tool}?',
   'studioChat.ask.toolBody':
     'Один из ваших собственных инструментов или плагинов Claude Code. Он работает на этом компьютере, с вашими учётными записями, только если вы разрешите.',

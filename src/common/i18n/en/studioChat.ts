@@ -132,6 +132,14 @@ const studioChat = {
   'studioChat.step.pictureNow': 'Making the picture {file}…',
   'studioChat.step.make': 'Made it with Higgsfield',
   'studioChat.step.makeNow': 'Making it with Higgsfield…',
+  'studioChat.step.makeAsked': 'Asked Higgsfield for it',
+  'studioChat.made.working': 'Higgsfield is making the picture…',
+  'studioChat.made.fetching': 'Bringing the picture in…',
+  'studioChat.made.refused': 'Higgsfield couldn’t make this picture.',
+  'studioChat.made.unreadable':
+    'Higgsfield made the picture, but it couldn’t be brought into the chat.',
+  'studioChat.made.unfinished':
+    'Higgsfield hadn’t finished this picture when the reply ended.',
   'studioChat.ask.toolTitle': 'Allow Claude to use {tool}?',
   'studioChat.ask.toolBody':
     'One of your own Claude Code tools or plugins. It runs on this computer, with your accounts, only if you allow it.',

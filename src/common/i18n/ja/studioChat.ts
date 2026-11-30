@@ -130,6 +130,14 @@ const studioChat = {
   'studioChat.step.pictureNow': '画像 {file} を作成中…',
   'studioChat.step.make': 'Higgsfield で作成しました',
   'studioChat.step.makeNow': 'Higgsfield で作成中…',
+  'studioChat.step.makeAsked': 'Higgsfield に依頼しました',
+  'studioChat.made.working': 'Higgsfield が画像を作成中…',
+  'studioChat.made.fetching': '画像を取り込み中…',
+  'studioChat.made.refused': 'Higgsfield はこの画像を作成できませんでした。',
+  'studioChat.made.unreadable':
+    'Higgsfield は画像を作成しましたが、チャットに取り込めませんでした。',
+  'studioChat.made.unfinished':
+    '返答が終わった時点で、Higgsfield はこの画像を作り終えていませんでした。',
   'studioChat.ask.toolTitle': 'Claude に {tool} の使用を許可しますか？',
   'studioChat.ask.toolBody':
     'あなた自身の Claude Code のツールまたはプラグインです。許可した場合にのみ、このコンピューター上であなたのアカウントで実行されます。',

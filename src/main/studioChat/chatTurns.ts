@@ -16,7 +16,6 @@ import type { TChatQueue } from './chatQueue';
 import { stopFields, type IChatStop } from './chatStop';
 import type { TChatStreamEvent } from './chatStream';
 import { keepReplyVersion, nextReplyVersion } from './chatVersions';
-import { createStepPictures } from './madePictures';
 import {
   clearOldNote,
   noteDue,
@@ -24,6 +23,7 @@ import {
   noteMarkOf,
   type INoteTranslation,
 } from './noteDue';
+import { createReplyPictures, type TFetchMade } from './chatPicturesFlow';
 import withEvent from './replyEvents';
 
 type TReply = Extract<TStudioChatEntry, { kind: 'claude' }>;
@@ -54,6 +54,8 @@ interface IChatTurnsDeps {
    * before a turn can fold into it (`clearOldNote`).
    */
   galleryAt?: (sceneId: string) => number | undefined;
+  /** A finished Higgsfield picture brought in (`chatPicturesFlow.ts`). */
+  fetchMade?: TFetchMade;
 }
 
 /** One of Claude Code's own control requests, as a line of its input. */
@@ -85,11 +87,19 @@ const createChatTurns = ({
   dropAsks,
   isPublished = () => false,
   galleryAt = () => undefined,
+  fetchMade,
 }: IChatTurnsDeps) => {
   const write = (session: IChatSession, line: string) => {
     session.process.write(line);
   };
-  const stepPictures = createStepPictures();
+  const pictures = createReplyPictures({
+    fetchMade,
+    entriesOf,
+    upsert,
+    tell,
+    save,
+    saveWith,
+  });
 
   /** A new reply, working, shown before Claude has said a word. */
   const open = (projectId: string, session: IChatSession, id?: string) => {
@@ -122,7 +132,7 @@ const createChatTurns = ({
     }
     session.reply = undefined;
     session.replyFrom = undefined;
-    stepPictures.forget(reply);
+    pictures.forget(reply);
     session.controller?.abort();
     session.controller = undefined;
     dropAsks(projectId);
@@ -423,16 +433,11 @@ const createChatTurns = ({
         }
         return state;
       }
-      session.reply = withEvent(reply, event);
+      session.reply = withEvent(reply, pictures.hashed(event));
       if (event.type === 'step') {
-        stepPictures.began(event.step, session.folder);
+        pictures.began(event.step, session.folder);
       } else if (event.type === 'step-end') {
-        session.reply = stepPictures.ended(
-          session.reply,
-          event.id,
-          event.failed,
-          session.folder,
-        );
+        pictures.ended(projectId, session, event);
       }
       if (event.type !== 'text') {
         saveWith(projectId, { ...session.reply });
@@ -462,8 +467,10 @@ const createChatTurns = ({
         return;
       }
       session.stopping = true;
-      // A picture being made, or a card waiting on the member, ends with it.
+      // A picture being made or brought in, or a card waiting on the member,
+      // ends with it.
       session.controller?.abort();
+      pictures.end(session);
       dropAsks(projectId);
       write(session, controlLine({ subtype: 'interrupt' }));
     },
@@ -478,6 +485,7 @@ const createChatTurns = ({
       failure: TStudioChatFailure,
     ) => {
       queue.unsend(projectId);
+      pictures.end(session);
       const stopped = session.stopping;
       session.stopping = false;
       session.sendingNow = false;

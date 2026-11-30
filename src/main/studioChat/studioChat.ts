@@ -28,6 +28,7 @@ import createChatQueue from './chatQueue';
 import createChatSessions from './chatSessions';
 import createChatShown from './chatShown';
 import createChatTurns from './chatTurns';
+import { fetchMadeFromWeb } from './chatPicturesFlow';
 import { readNoteFirst, readNotePressed, readNoteTranslation } from './noteDue';
 import createChatUsage from './chatUsage';
 import createUsageRead from './chatUsageRead';
@@ -212,6 +213,7 @@ export const createStudioChat = ({
     dropAsks: pictures.asks.drop,
     isPublished,
     galleryAt,
+    fetchMade: fetchMadeFromWeb,
   });
 
   // The copy of the skills the first version kept here: the chat loads

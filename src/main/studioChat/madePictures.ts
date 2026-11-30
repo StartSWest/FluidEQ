@@ -15,6 +15,7 @@ import {
   chatPictureFromBytes,
   chatPictureKeepingAlphaBytes,
 } from './chatPicture';
+import { pictureHashOf } from './picturesOnce';
 
 type TReply = Extract<TStudioChatEntry, { kind: 'claude' }>;
 
@@ -126,6 +127,9 @@ export const madePictureSteps = (
               file: name,
               state: 'done',
               picture,
+              // The file's own bytes: the picture Higgsfield made and Claude
+              // saved here is the one its card already shows.
+              pictureHash: pictureHashOf(bytes),
             },
           ]
         : [];
