@@ -113,7 +113,8 @@ const demoMusic = (): Promise<IDemoMusic | undefined> => {
 export interface IStillSong extends IAudioStandIn {
   /**
    * Plays the stretch to its end, `onStep` called at every frame's moment
-   * with the time since the last, and resolves once it has all played.
+   * with the time since the last, and resolves once it has all played; it
+   * rejects with the first error `onStep` threw, once the song has run out.
    */
   play: (onStep: (deltaMs: number) => void) => Promise<void>;
 }
@@ -170,22 +171,35 @@ export const prepareStillSong = async (
     hold.primed = resolve;
   });
 
-  /** What happens where the render stops at frame `index`. */
+  /** The first error a frame's drawing threw: the rest of the song is not drawn. */
+  let failed: { error: unknown } | undefined;
+  /**
+   * What happens where the render stops at frame `index`. The render is
+   * resumed whatever the drawing did: a frame that threw used to end this
+   * function before its `resume`, the throw was swallowed by the catch on
+   * the suspend, and the render waited suspended for good - `play` never
+   * settled, so a look picker tile and the stills generator (Waterfall,
+   * 2026-11-29, an hour and three quarters at no CPU) waited with it.
+   */
   const reach = (index: number) => async () => {
-    if (index === 1) {
-      // The frame the drawing mounts on, copied: the reader's arrays are
-      // overwritten by its next read.
-      const first = reader.read();
-      frames.publish({
-        graphPoints: first.graphPoints.map((point) => ({ ...point })),
-        points: first.points.map((point) => ({ ...point })),
-        waveform: [...first.waveform],
-      });
-      hold.primed(first.graphPoints.length > 0);
-      await released;
-    }
-    if (!signal.aborted) {
-      hold.step?.(UPDATE_INTERVAL_MS);
+    try {
+      if (index === 1) {
+        // The frame the drawing mounts on, copied: the reader's arrays are
+        // overwritten by its next read.
+        const first = reader.read();
+        frames.publish({
+          graphPoints: first.graphPoints.map((point) => ({ ...point })),
+          points: first.points.map((point) => ({ ...point })),
+          waveform: [...first.waveform],
+        });
+        hold.primed(first.graphPoints.length > 0);
+        await released;
+      }
+      if (!signal.aborted && !failed) {
+        hold.step?.(UPDATE_INTERVAL_MS);
+      }
+    } catch (error: unknown) {
+      failed ??= { error };
     }
     return offline.resume();
   };
@@ -212,10 +226,13 @@ export const prepareStillSong = async (
     frames,
     readFrame: () => reader.read(),
     tap: { context: offline, source: input },
-    play: (onStep) => {
+    play: async (onStep) => {
       hold.step = onStep;
       hold.release();
-      return rendered;
+      await rendered;
+      if (failed) {
+        throw failed.error;
+      }
     },
   };
 };
