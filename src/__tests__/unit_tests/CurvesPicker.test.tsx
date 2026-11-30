@@ -263,7 +263,8 @@ describe('Curves, the applied layers', () => {
     await act(async () => {
       fireEvent.click(
         screen.getByRole('button', {
-          name: 'Reset Bass, Mid and Treble to 0 dB',
+          // Every dial, Tilt among them, and both cuts (859c59ca0).
+          name: 'Reset the Tone: every dial to 0 dB, both cuts off',
         }),
       );
       await Promise.resolve();
