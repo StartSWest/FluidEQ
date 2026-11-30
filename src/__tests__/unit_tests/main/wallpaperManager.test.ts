@@ -320,6 +320,7 @@ describe('stopping', () => {
       },
       tuning: { 'premium:alpine': { wave: { height: 0.4, position: 0.2 } } },
       screens: [],
+      cleared: [],
     });
     const manager = createWallpaperManager(deps);
     manager.start(request({ displayIds: [1, 2] }));
@@ -351,6 +352,7 @@ describe('coming back at launch', () => {
       orbit: 'off' as const,
     },
     tuning: {},
+    cleared: [],
     screens: [
       {
         displayId: 30,
@@ -359,6 +361,8 @@ describe('coming back at launch', () => {
           wave: { height: 0.4, position: 0.65 },
           motion: 'calm',
         },
+        claimedAt: 0,
+        chosenIn: 'fluideq',
         monitor: {
           label: 'Odyssey G5',
           x: 2560,
@@ -374,6 +378,8 @@ describe('coming back at launch', () => {
           wave: { height: 1, position: 0 },
           motion: 'music',
         },
+        claimedAt: 0,
+        chosenIn: 'fluideq',
         monitor: {
           label: 'Portable',
           x: 5120,

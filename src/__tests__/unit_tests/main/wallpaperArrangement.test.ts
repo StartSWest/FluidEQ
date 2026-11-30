@@ -41,6 +41,8 @@ const saved = (
 ): ISavedScreen => ({
   displayId,
   choice: { lookId, wave: { height: 1, position: 0 }, motion: 'music' },
+  claimedAt: 0,
+  chosenIn: 'fluideq',
   monitor: savedMonitorOf(monitor),
 });
 
@@ -80,6 +82,8 @@ describe('reading back what each monitor was set to show', () => {
         orbit: 'off' as const,
       },
       tuning: {},
+      // A file from before the dates were kept: each choice of unknown age.
+      cleared: [],
       screens: [
         {
           displayId: 782843922,
@@ -88,6 +92,8 @@ describe('reading back what each monitor was set to show', () => {
             wave: { height: 0.4, position: 0.65 },
             motion: 'calm',
           },
+          claimedAt: 0,
+          chosenIn: 'fluideq',
           monitor: {
             label: 'Odyssey G5',
             x: 2560,
@@ -255,6 +261,7 @@ describe('the file on disk', () => {
       },
       tuning: {},
       screens: [],
+      cleared: [],
     });
     expect(warn).not.toHaveBeenCalled();
   });
@@ -281,6 +288,7 @@ describe('the file on disk', () => {
           wave: { height: 0.35, position: 0.6 },
         },
       },
+      cleared: [],
       screens: [
         {
           ...saved(right.id, right),
@@ -302,6 +310,8 @@ describe('the file on disk', () => {
       lookId: 'premium:aurora',
       wave: { height: 0.35, position: 0.6 },
       motion: 'calm',
+      claimedAt: 0,
+      chosenIn: 'fluideq',
       monitor: {
         label: 'Odyssey G5',
         x: 2560,
@@ -325,6 +335,7 @@ describe('the file on disk', () => {
         orbit: 'off' as const,
       },
       tuning: {},
+      cleared: [],
       screens: [
         {
           ...saved(right.id, right),

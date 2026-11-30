@@ -73,6 +73,7 @@ import { getTrayLocale, onTrayLocale } from './tray';
 import { createArrangementStore } from './wallpaper/arrangement';
 import registerWallpaperIpc from './wallpaper/register';
 import { createWallpaperScenes } from './wallpaper/scenes';
+import { createAppDesktopShare } from './desktopShare/appDesktopShare';
 import registerSceneBuildsIpc from './ipc/sceneBuilds';
 import { createSceneBuilds, type ISceneBuilds } from './sceneBuilds';
 import { registerSceneFailureIpc } from './sceneFailures';
@@ -318,6 +319,13 @@ const registerMemberServices = ({
       (await recoverLook?.(lookId))?.recovered === true,
     locale: getTrayLocale,
     onLocale: onTrayLocale,
+    // One engine on the desktop with FluidWallpapers, while it is installed;
+    // without it, nothing more than one install check at launch.
+    sharing: createAppDesktopShare({
+      official: scenePacksIpc,
+      member: memberScenesIpc,
+      locale: getTrayLocale,
+    }),
   });
 
   // Sharing them between members: export signed by the server, import

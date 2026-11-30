@@ -63,6 +63,7 @@ const create = (
     daylight?: () => number | undefined;
     brightness?: () => number | undefined;
     ownDaylight?: IWallpaperDaylight;
+    paused?: boolean;
   } = {},
 ) => {
   const onFail = jest.fn();
@@ -77,6 +78,7 @@ const create = (
       motion: 'music',
       ...(pause.followsGraph ? { followsGraph: true } : {}),
       ...(pause.ownDaylight ? { daylight: pause.ownDaylight } : {}),
+      ...(pause.paused ? { paused: true } : {}),
     },
     performance: {
       frameRate: 'display',
@@ -247,6 +249,59 @@ describe('a desktop background appearing', () => {
  * ... only if follow graph is enabled for that screen"); any other keeps the
  * time its visualizer's author gave it.
  */
+// The person's own pause of a monitor (FluidWallpapers' one-engine design,
+// §6.2): it holds the scene still with its picture on the desktop, ahead of
+// every other reason, and lets go at once.
+describe("the person's pause", () => {
+  it('goes on the desktop with its first frame, held still, saying so', () => {
+    const { surface } = create({ paused: true });
+    // The page draws its first frame before the helper places it, so the
+    // monitor shows the scene's picture, never the plain desktop.
+    surface.drawn(1);
+    mockHost.report('ready');
+    mockHost.report('active');
+    expect(surface.phase()).toBe('paused');
+    expect(surface.pauseReason()).toBe('user');
+    expect(mockHost.setVisible).toHaveBeenLastCalledWith(true);
+    expect(mockWindow.showInactive).toHaveBeenCalledTimes(1);
+    expect(surface.choice().paused).toBe(true);
+  });
+
+  it('comes ahead of windows covering the monitor, and lets go on a retune', () => {
+    const { surface } = create();
+    surface.drawn(1);
+    mockHost.report('ready');
+    mockHost.report('paused');
+    expect(surface.pauseReason()).toBe('covered');
+    surface.retune({ ...surface.choice(), paused: true });
+    expect(surface.pauseReason()).toBe('user');
+    surface.retune({ ...surface.choice(), paused: false });
+    expect(surface.pauseReason()).toBe('covered');
+    mockHost.report('active');
+    expect(surface.phase()).toBe('running');
+    expect(surface.choice().paused).toBeUndefined();
+  });
+
+  it('lets go at once for another scene set without it', () => {
+    const { surface } = create();
+    surface.drawn(1);
+    mockHost.report('ready');
+    mockHost.report('active');
+    surface.retune({ ...surface.choice(), paused: true });
+    expect(surface.phase()).toBe('paused');
+    surface.changeScene(
+      {
+        lookId: 'premium:tide',
+        wave: { height: 1, position: 0 },
+        motion: 'music',
+      },
+      { pack: { id: 'tide', version: 1 } as never, madeBy: 'fluideq' },
+      undefined,
+    );
+    expect(surface.phase()).toBe('running');
+  });
+});
+
 describe('a desktop background and the time of day', () => {
   const running = (options: Parameters<typeof create>[0]) => {
     const made = create(options);

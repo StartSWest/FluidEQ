@@ -13,6 +13,7 @@ import {
   WALLPAPER,
   isWallpaperDaylight,
   isWallpaperLookId,
+  isWallpaperPause,
   isWallpaperStart,
   isWallpaperStop,
   isWallpaperTuningMap,
@@ -77,6 +78,16 @@ const registerWallpaperIpc = (
         throw new Error('Not a desktop background request.');
       }
       manager.stop(raw);
+    }),
+  );
+  ipcMain.handle(
+    WALLPAPER.pause,
+    ownerOnly((raw) => {
+      if (!isWallpaperPause(raw)) {
+        log.warn('Desktop background: a pause request of an unknown shape.');
+        throw new Error('Not a desktop background request.');
+      }
+      manager.pause(raw);
     }),
   );
   ipcMain.handle(
@@ -203,6 +214,7 @@ const registerWallpaperIpc = (
       WALLPAPER.state,
       WALLPAPER.start,
       WALLPAPER.stop,
+      WALLPAPER.pause,
       WALLPAPER.bootstrap,
       WALLPAPER.requestAudio,
     ].forEach((channel) => ipcMain.removeHandler(channel));

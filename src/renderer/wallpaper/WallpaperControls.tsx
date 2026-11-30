@@ -2,7 +2,7 @@ import Glyph from '../community/Glyph';
 import { useTranslation } from '../utils/I18nContext';
 import WallpaperDialog from './WallpaperDialog';
 import WallpaperManageDialog from './WallpaperManageDialog';
-import { screenStatusKey } from './wallpaperCopy';
+import { playsHere, screenStatusKey } from './wallpaperCopy';
 import {
   closeWallpaperDialog,
   openWallpaperDialog,
@@ -99,6 +99,8 @@ export function WallpaperStatus() {
   if (!supported || screens.length === 0) {
     return null;
   }
+  // Stop reaches the monitors FluidEQ plays; another app's are shown alike.
+  const ours = screens.filter(playsHere);
 
   // An unplugged monitor is waiting, not broken — its background comes back
   // with it, even after a restart — so it speaks only when nothing else can.
@@ -162,14 +164,16 @@ export function WallpaperStatus() {
       >
         {t('wallpaper.manage')}
       </button>
-      <button
-        type="button"
-        className="button small subtle"
-        disabled={operation.pending}
-        onClick={() => stopWallpaper()}
-      >
-        {screens.length > 1 ? t('wallpaper.stopAll') : t('wallpaper.stop')}
-      </button>
+      {ours.length > 0 && (
+        <button
+          type="button"
+          className="button small subtle"
+          disabled={operation.pending}
+          onClick={() => stopWallpaper()}
+        >
+          {ours.length > 1 ? t('wallpaper.stopAll') : t('wallpaper.stop')}
+        </button>
+      )}
     </div>
   );
 }

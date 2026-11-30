@@ -182,6 +182,37 @@ describe('what the window accepts back from main', () => {
     ).toBe(false);
   });
 
+  // A monitor another app plays carries that app's name for its scene and a
+  // look id that may be one FluidEQ cannot play: looked up, never run.
+  it('takes a monitor the other app plays, with any look id it names', () => {
+    const [screen] = state.screens;
+    const theirs = {
+      ...screen,
+      lookId: 'studio:their-project',
+      peer: { name: 'Velvet Bloom', author: 'Ivan' },
+    };
+    expect(isWallpaperState({ ...state, screens: [theirs] })).toBe(true);
+    // Its name is text, and bounded; a look id of ours is still checked as ours.
+    expect(
+      isWallpaperState({
+        ...state,
+        screens: [{ ...theirs, peer: { name: 7 } }],
+      }),
+    ).toBe(false);
+    expect(
+      isWallpaperState({
+        ...state,
+        screens: [{ ...theirs, peer: { name: 'x'.repeat(81) } }],
+      }),
+    ).toBe(false);
+    expect(
+      isWallpaperState({
+        ...state,
+        screens: [{ ...screen, lookId: 'studio:their-project' }],
+      }),
+    ).toBe(false);
+  });
+
   // A main process started before a change to this shape keeps running while
   // the window reloads beside it; an unchecked read there took the window down.
   it('ignores a monitor from a main that predates the wave or the motion', () => {

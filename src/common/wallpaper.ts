@@ -57,6 +57,11 @@ export const WALLPAPER = {
    * take focus never arrives.
    */
   wheel: 'wallpaper-wheel',
+  /**
+   * The person's Pause or Resume of monitors (`IWallpaperPause`): kept per
+   * monitor, and never undone by anything automatic.
+   */
+  pause: 'wallpaper-pause',
 } as const;
 
 /**
@@ -155,6 +160,13 @@ export interface IWallpaperChoice {
    * visualizer on the same monitor; only `false` is ever written.
    */
   interactive?: boolean;
+  /**
+   * The person paused this monitor (Ivan's one-engine design, 2026-11-28: a
+   * Pause per monitor in the manage dialog). Kept between launches, and
+   * across a change of the same visualizer's wave or motion; a different
+   * visualizer set on it plays. Only `true` is ever written.
+   */
+  paused?: boolean;
 }
 
 /** Whether a monitor's scene answers the mouse (`interactive`, absent is on). */
@@ -196,7 +208,7 @@ export type TWallpaperError =
  * desktop back (`TWallpaperCover`).
  */
 export type TWallpaperPause =
-  'locked' | 'suspended' | 'battery' | 'game' | 'covered' | 'window';
+  'locked' | 'suspended' | 'battery' | 'game' | 'covered' | 'window' | 'user';
 
 /**
  * What keeps a monitor's desktop out of sight, as its helper reports it:
@@ -218,12 +230,30 @@ export interface IWallpaperDisplay {
 
 export type TWallpaperPhase = 'starting' | 'running' | 'paused' | 'error';
 
+/**
+ * A scene another app plays on a monitor, as that app named it: shown where
+ * FluidEQ's own library does not know the look. It names no app — the
+ * desktop is one desktop, whichever app draws it (desktop sharing, Ivan
+ * 2026-11-28: "they just look like the same thing").
+ */
+export interface IWallpaperPeerScene {
+  name: string;
+  author?: string;
+  /** FluidEQ's Pause, Resume and Stop reach the app that plays it. */
+  reached?: true;
+}
+
 /** What one monitor's background is doing. */
 export interface IWallpaperScreen extends IWallpaperChoice {
   displayId: number;
   phase: TWallpaperPhase;
   pauseReason?: TWallpaperPause;
   error?: TWallpaperError;
+  /**
+   * Another app plays this monitor, and this is its scene's name. Its look id
+   * may be one FluidEQ cannot play, so it is a lookup key only.
+   */
+  peer?: IWallpaperPeerScene;
 }
 
 export interface IWallpaperState {
@@ -372,6 +402,7 @@ const WALLPAPER_PAUSES: readonly TWallpaperPause[] = [
   'game',
   'covered',
   'window',
+  'user',
 ];
 
 const isRecord = (raw: unknown): raw is Record<string, unknown> =>
@@ -453,21 +484,36 @@ export const sameWallpaperDaylight = (
   b: IWallpaperDaylight | undefined,
 ): boolean => a?.source === b?.source && a?.daylight === b?.daylight;
 
-const isWallpaperChoice = (
-  raw: Record<string, unknown>,
-): raw is Record<string, unknown> & IWallpaperChoice =>
-  isWallpaperLookId(raw.lookId) &&
+/** Everything of a choice but its look id. */
+const isChoiceShape = (raw: Record<string, unknown>): boolean =>
   isWallpaperWave(raw.wave) &&
   isWallpaperMotion(raw.motion) &&
   (raw.followsGraph === undefined || typeof raw.followsGraph === 'boolean') &&
   (raw.daylight === undefined || isWallpaperDaylightChoice(raw.daylight)) &&
-  (raw.interactive === undefined || typeof raw.interactive === 'boolean');
+  (raw.interactive === undefined || typeof raw.interactive === 'boolean') &&
+  (raw.paused === undefined || typeof raw.paused === 'boolean');
+
+const isWallpaperChoice = (
+  raw: Record<string, unknown>,
+): raw is Record<string, unknown> & IWallpaperChoice =>
+  isWallpaperLookId(raw.lookId) && isChoiceShape(raw);
 
 export const isWallpaperStart = (raw: unknown): raw is IWallpaperStart =>
   isRecord(raw) &&
   isWallpaperChoice(raw) &&
   isDisplayIdList(raw.displayIds) &&
   typeof raw.pauseOnBattery === 'boolean';
+
+/** The person's Pause or Resume: no ids at all is every monitor. */
+export interface IWallpaperPause {
+  displayIds?: number[];
+  paused: boolean;
+}
+
+export const isWallpaperPause = (raw: unknown): raw is IWallpaperPause =>
+  isRecord(raw) &&
+  typeof raw.paused === 'boolean' &&
+  (raw.displayIds === undefined || isDisplayIdList(raw.displayIds));
 
 /** No ids at all stops every monitor. */
 export const isWallpaperStop = (raw: unknown): raw is number[] | undefined =>
@@ -558,10 +604,36 @@ const isWallpaperDisplay = (raw: unknown): raw is IWallpaperDisplay =>
   [raw.x, raw.y, raw.width, raw.height].every(Number.isFinite) &&
   typeof raw.primary === 'boolean';
 
+/** Longer than any look id either app writes (desktop sharing's `MAX_LOOK_ID`). */
+const MAX_PEER_LOOK_ID = 160;
+const MAX_PEER_TEXT = 80;
+
+const isPeerText = (raw: unknown): raw is string =>
+  typeof raw === 'string' && raw.length <= MAX_PEER_TEXT;
+
+const isWallpaperPeerScene = (raw: unknown): raw is IWallpaperPeerScene =>
+  isRecord(raw) &&
+  isPeerText(raw.name) &&
+  (raw.author === undefined || isPeerText(raw.author)) &&
+  (raw.reached === undefined || raw.reached === true);
+
+/**
+ * A screen's choice: FluidEQ's own, or, on a screen another app plays, any
+ * look id that app named, which is only ever looked up.
+ */
+const isScreenChoice = (raw: Record<string, unknown>): boolean =>
+  raw.peer === undefined
+    ? isWallpaperChoice(raw)
+    : isWallpaperPeerScene(raw.peer) &&
+      typeof raw.lookId === 'string' &&
+      raw.lookId.length > 0 &&
+      raw.lookId.length <= MAX_PEER_LOOK_ID &&
+      isChoiceShape(raw);
+
 const isWallpaperScreen = (raw: unknown): raw is IWallpaperScreen =>
   isRecord(raw) &&
   isDisplayId(raw.displayId) &&
-  isWallpaperChoice(raw) &&
+  isScreenChoice(raw) &&
   WALLPAPER_PHASES.some((phase) => phase === raw.phase) &&
   (raw.pauseReason === undefined ||
     WALLPAPER_PAUSES.some((pause) => pause === raw.pauseReason)) &&
@@ -583,6 +655,8 @@ export const isWallpaperState = (raw: unknown): raw is IWallpaperState =>
   typeof raw.pauseOnBattery === 'boolean';
 
 export const wallpaperPauseReason = (conditions: {
+  /** The person paused this monitor: before everything, it is their word. */
+  user?: boolean;
   locked: boolean;
   suspended: boolean;
   battery: boolean;
@@ -591,6 +665,9 @@ export const wallpaperPauseReason = (conditions: {
   cover: TWallpaperCover;
   pauseOnBattery: boolean;
 }): TWallpaperPause | undefined => {
+  if (conditions.user === true) {
+    return 'user';
+  }
   if (conditions.locked) {
     return 'locked';
   }

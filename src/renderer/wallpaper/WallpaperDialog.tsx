@@ -388,7 +388,9 @@ export default function WallpaperDialog({
               const screen = screens.find(
                 (entry) => entry.displayId === display.id,
               );
-              const current = screen ? lookOf(screen.lookId) : undefined;
+              const current = screen
+                ? lookOf(screen.lookId, screen.peer)
+                : undefined;
               const showsThis = screen?.lookId === lookId;
               const size = t('wallpaper.monitor.size', {
                 width: display.width,

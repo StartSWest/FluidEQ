@@ -20,10 +20,16 @@ import {
   useMonitorName,
   useMonitorLayout,
 } from './MonitorStage';
-import { screenDetailKey, screenStatusKey } from './wallpaperCopy';
+import {
+  pausedByPerson,
+  playsHere,
+  screenDetailKey,
+  screenStatusKey,
+} from './wallpaperCopy';
 import WallpaperDaylightControl from './WallpaperDaylightControl';
 import useWallpaperLooks, { type IWallpaperLook } from './wallpaperLooks';
 import {
+  pauseWallpaper,
   startWallpaper,
   stopWallpaper,
   useWallpaperMutation,
@@ -109,6 +115,10 @@ export default function WallpaperManageDialog({
       (placementOf(a)?.number ?? Infinity) -
       (placementOf(b)?.number ?? Infinity),
   );
+  const reachable = rows.filter(playsHere);
+  // Pause all, or Resume all once every monitor that plays is held.
+  const playingRows = reachable.filter((screen) => screen.phase !== 'error');
+  const allPaused = playingRows.length > 0 && playingRows.every(pausedByPerson);
 
   return createPortal(
     <div
@@ -134,7 +144,17 @@ export default function WallpaperManageDialog({
           <>
             {/* Every monitor's Stop is on its row; this one stops them all,
                 apart from Done so it is never read as the dialog's answer. */}
-            {rows.length > 1 && (
+            {playingRows.length > 1 && (
+              <button
+                type="button"
+                className="button small subtle"
+                disabled={operation.pending}
+                onClick={() => pauseWallpaper({ paused: !allPaused })}
+              >
+                {t(allPaused ? 'wallpaper.resumeAll' : 'wallpaper.pauseAll')}
+              </button>
+            )}
+            {reachable.length > 1 && (
               <button
                 type="button"
                 className="button small subtle"
@@ -162,7 +182,9 @@ export default function WallpaperManageDialog({
             const screen = screens.find(
               (entry) => entry.displayId === placement.display.id,
             );
-            const look = screen ? lookOf(screen.lookId) : undefined;
+            const look = screen
+              ? lookOf(screen.lookId, screen.peer)
+              : undefined;
             return (
               <div
                 key={placement.display.id}
@@ -195,7 +217,14 @@ export default function WallpaperManageDialog({
           <ul className="wallpaper-screens">
             {rows.map((screen) => {
               const placement = placementOf(screen);
-              const look = lookOf(screen.lookId);
+              const look = lookOf(screen.lookId, screen.peer);
+              // How it plays is set as a set is, which needs a scene this
+              // library knows; Pause and Stop reach any monitor that plays.
+              const tunable =
+                playsHere(screen) &&
+                screen.phase !== 'error' &&
+                (screen.peer === undefined || look.picture !== undefined);
+              const paused = pausedByPerson(screen);
               return (
                 <li
                   key={screen.displayId}
@@ -217,7 +246,7 @@ export default function WallpaperManageDialog({
                     </span>
                   </span>
                   <span className="wallpaper-screen__actions">
-                    {screen.phase !== 'error' && (
+                    {tunable && (
                       <button
                         type="button"
                         className="button small subtle wallpaper-toggle"
@@ -246,7 +275,7 @@ export default function WallpaperManageDialog({
                         {t('wallpaper.follow')}
                       </button>
                     )}
-                    {screen.phase !== 'error' && (
+                    {tunable && (
                       <button
                         type="button"
                         className="button small subtle wallpaper-toggle"
@@ -294,16 +323,37 @@ export default function WallpaperManageDialog({
                           {t('wallpaper.retry')}
                         </button>
                       )}
-                    <button
-                      type="button"
-                      className="button small subtle"
-                      disabled={operation.pending}
-                      onClick={() => stopWallpaper([screen.displayId])}
-                    >
-                      {t('wallpaper.stop')}
-                    </button>
+                    {playsHere(screen) && screen.phase !== 'error' && (
+                      <button
+                        type="button"
+                        // The suggested way back is the loud one.
+                        className={
+                          paused ? 'button small' : 'button small subtle'
+                        }
+                        aria-pressed={paused}
+                        disabled={operation.pending}
+                        onClick={() =>
+                          pauseWallpaper({
+                            displayIds: [screen.displayId],
+                            paused: !paused,
+                          })
+                        }
+                      >
+                        {t(paused ? 'wallpaper.resume' : 'wallpaper.pause')}
+                      </button>
+                    )}
+                    {playsHere(screen) && (
+                      <button
+                        type="button"
+                        className="button small subtle"
+                        disabled={operation.pending}
+                        onClick={() => stopWallpaper([screen.displayId])}
+                      >
+                        {t('wallpaper.stop')}
+                      </button>
+                    )}
                   </span>
-                  {screen.phase !== 'error' && (
+                  {tunable && (
                     <ManageDaylight
                       screen={screen}
                       look={look}
