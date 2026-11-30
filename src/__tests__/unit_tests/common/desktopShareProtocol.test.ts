@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { createHash } from 'node:crypto';
 import {
   agreeProtocol,
   carryOnDesk,
@@ -17,7 +18,13 @@ import {
   matchRect,
   MAX_LINE_BYTES,
   MAX_MONITORS,
+  MAX_PACK_BYTES,
+  MAX_PACK_PIECES,
   mergeDesk,
+  PACK_PIECE_CHARS,
+  startPackAssembly,
+  type IPackAssembly,
+  type IPackMessage,
   newestPlayingClaimedAt,
   nextUserClaimedAt,
   parseLine,
@@ -128,12 +135,14 @@ describe('desktop sharing protocol: vectors', () => {
     'carries the desk on: %s',
     (_name, row) => {
       const playable = new Set(row.playable);
+      const held = new Set((row as { held?: string[] }).held ?? []);
       expect(
         carryOnDesk(
           row.screens as IRect[],
           row.desk as IDeskMonitor[],
           row.own as { rect: IRect; lookId: string }[],
           (lookId) => playable.has(lookId),
+          (lookId) => held.has(lookId),
         ),
       ).toEqual(row.carried);
     },
@@ -175,6 +184,35 @@ describe('desktop sharing protocol: vectors', () => {
   it('names the pipe from the vector', () => {
     expect(pipeNameOf(vectors.pipeName.tag, vectors.pipeName.sessionId)).toBe(
       vectors.pipeName.name,
+    );
+  });
+
+  it('puts the vector pack back together: its text, length and SHA-256', () => {
+    const { pack } = vectors;
+    const pieces = pack.pieces.map((data, index) => {
+      const read = parseLine(
+        JSON.stringify({
+          type: 'pack',
+          wantId: 'abcdefgh',
+          index,
+          count: pack.pieces.length,
+          ...(index === 0 ? { bytes: pack.bytes, sha256: pack.sha256 } : {}),
+          data,
+        }),
+      );
+      expect(read.kind).toBe('message');
+      return (read as { message: IPackMessage }).message;
+    });
+    const assembly = startPackAssembly(pieces[0] as IPackMessage);
+    expect(assembly).toBeDefined();
+    const results = pieces.map((piece) => assembly?.push(piece));
+    expect(results.slice(0, -1)).toEqual(pieces.slice(0, -1).map(() => 'more'));
+    const last = results[results.length - 1] as { data: string };
+    const bytes = Buffer.from(last.data, 'base64url');
+    expect(bytes.toString('utf8')).toBe(pack.text);
+    expect(bytes.length).toBe(pack.bytes);
+    expect(createHash('sha256').update(bytes).digest('base64url')).toBe(
+      pack.sha256,
     );
   });
 });
@@ -463,6 +501,9 @@ describe('desktop sharing protocol: framing', () => {
             input: 'showcase',
             daylight: 1.2345678901234567e-100,
             interactive: false,
+            // A rate and a quality this copy does not know, at their longest.
+            frameRate: sixBytes.repeat(10),
+            quality: sixBytes.repeat(10),
           },
         }),
       ),
@@ -470,8 +511,7 @@ describe('desktop sharing protocol: framing', () => {
     expect(readMessage(raw).kind).toBe('message');
     const line = encodeLine(raw as TShareMessage);
     const bytes = encoder.encode(line).length;
-    // 29,585 bytes with engine 'starting' (about 28.9 KiB): 3,183 to spare.
-    expect(bytes).toBeGreaterThan(29_000);
+    expect(bytes).toBeGreaterThan(31_000);
     expect(bytes).toBeLessThanOrEqual(MAX_LINE_BYTES + 1);
     expect(parseLine(line.trimEnd()).kind).toBe('message');
   });
@@ -487,6 +527,89 @@ describe('desktop sharing protocol: framing', () => {
     expect(line.endsWith('\n')).toBe(true);
     expect(line.indexOf('\n')).toBe(line.length - 1);
     expect(parseLine(line.slice(0, -1))).toEqual({ kind: 'message', message });
+  });
+});
+
+describe('desktop sharing protocol: a pack in pieces', () => {
+  const piece = (over: Partial<IPackMessage> = {}): IPackMessage => ({
+    type: 'pack',
+    wantId: 'abcdefgh',
+    index: 0,
+    count: 3,
+    bytes: 9,
+    sha256: 'a'.repeat(43),
+    data: 'AAAA',
+    ...over,
+  });
+  const rest = (
+    index: number,
+    over: Partial<IPackMessage> = {},
+  ): IPackMessage => ({
+    type: 'pack',
+    wantId: 'abcdefgh',
+    index,
+    count: 3,
+    data: 'AAAA',
+    ...over,
+  });
+
+  it('starts only from the first piece', () => {
+    expect(startPackAssembly(rest(1))).toBeUndefined();
+    expect(startPackAssembly(piece())).toBeDefined();
+  });
+
+  it('takes the pieces in order and answers the whole text with the last', () => {
+    const assembly = startPackAssembly(piece()) as IPackAssembly;
+    expect(assembly.push(piece())).toBe('more');
+    expect(assembly.push(rest(1))).toBe('more');
+    expect(assembly.push(rest(2))).toEqual({ data: 'AAAAAAAAAAAA' });
+    // Done: nothing more is taken.
+    expect(assembly.push(rest(2))).toBe('bad');
+  });
+
+  it.each([
+    ['out of order', rest(2)],
+    ['of another pack', rest(1, { wantId: 'zzzzzzzz' })],
+    ['saying another count', rest(1, { count: 4 })],
+  ])(
+    'drops the pack for a piece %s, and takes nothing after',
+    (_why, wrong) => {
+      const assembly = startPackAssembly(piece()) as IPackAssembly;
+      expect(assembly.push(piece())).toBe('more');
+      expect(assembly.push(wrong)).toBe('bad');
+      expect(assembly.push(rest(1))).toBe('bad');
+    },
+  );
+
+  it('never grows past what its length needs in base64url', () => {
+    // 9 bytes are 12 characters: a 16th is too many.
+    const assembly = startPackAssembly(piece({ count: 2 })) as IPackAssembly;
+    expect(assembly.push(piece({ count: 2, data: 'AAAAAAAAAAAA' }))).toBe(
+      'more',
+    );
+    expect(assembly.push(rest(1, { count: 2, data: 'AAAA' }))).toBe('bad');
+  });
+
+  it('refuses a piece longer than a piece may be', () => {
+    const long = 'A'.repeat(PACK_PIECE_CHARS + 4);
+    expect(parseLine(JSON.stringify(rest(1, { data: long }))).kind).toBe(
+      'invalid',
+    );
+    expect(
+      parseLine(JSON.stringify(rest(1, { data: 'A'.repeat(PACK_PIECE_CHARS) })))
+        .kind,
+    ).toBe('message');
+  });
+
+  it('fits a whole pack in its piece count, and a piece in a line', () => {
+    expect(MAX_PACK_PIECES * PACK_PIECE_CHARS).toBeGreaterThanOrEqual(
+      Math.ceil((MAX_PACK_BYTES * 4) / 3),
+    );
+    const line = encodeLine({
+      ...piece({ count: MAX_PACK_PIECES, bytes: MAX_PACK_BYTES }),
+      data: 'A'.repeat(PACK_PIECE_CHARS),
+    });
+    expect(encoder.encode(line).length).toBeLessThan(MAX_LINE_BYTES);
   });
 });
 
@@ -517,14 +640,95 @@ describe('desktop sharing protocol: rules', () => {
   });
 
   it.each([
-    [['show', 'share'], { state: true, take: true, ack: true, command: true }],
-    [['show'], { state: true, take: false, ack: false, command: false }],
+    [
+      ['show', 'share'],
+      {
+        state: true,
+        take: true,
+        ack: true,
+        command: true,
+        set: false,
+        placed: false,
+      },
+    ],
+    [
+      ['show'],
+      {
+        state: true,
+        take: false,
+        ack: false,
+        command: false,
+        set: false,
+        placed: false,
+      },
+    ],
     // `share` counts only beside `show`.
-    [['share'], { state: false, take: false, ack: false, command: false }],
-    [[], { state: false, take: false, ack: false, command: false }],
+    [
+      ['share'],
+      {
+        state: false,
+        take: false,
+        ack: false,
+        command: false,
+        set: false,
+        placed: false,
+      },
+    ],
+    [
+      [],
+      {
+        state: false,
+        take: false,
+        ack: false,
+        command: false,
+        set: false,
+        placed: false,
+      },
+    ],
     [
       ['show', 'share', 'later'],
-      { state: true, take: true, ack: true, command: true },
+      {
+        state: true,
+        take: true,
+        ack: true,
+        command: true,
+        set: false,
+        placed: false,
+      },
+    ],
+    // `send` counts only beside `show` and `share`.
+    [
+      ['show', 'share', 'send'],
+      {
+        state: true,
+        take: true,
+        ack: true,
+        command: true,
+        set: true,
+        placed: true,
+      },
+    ],
+    [
+      ['show', 'send'],
+      {
+        state: true,
+        take: false,
+        ack: false,
+        command: false,
+        set: false,
+        placed: false,
+      },
+    ],
+    [
+      ['send'],
+      {
+        state: false,
+        take: false,
+        ack: false,
+        command: false,
+        set: false,
+        placed: false,
+      },
     ],
   ])('sends a peer that declared %o only what it reads', (features, reads) => {
     const peer = { features };

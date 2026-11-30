@@ -3,6 +3,9 @@
  * (docs/superpowers/specs/2026-11-28-one-engine-design.md, §5): one app's
  * engine plays every screen at a time; the other reads and shows the same
  * desk, and takes the whole desktop over when the person sets a scene in it.
+ * With `send` (engine priority: docs/superpowers/specs/
+ * 2026-11-30-engine-priority.md), FluidWallpapers' engine plays whenever it
+ * runs: FluidEQ sends it scenes, its own packs included, and never takes.
  * Here: the messages, their guards, the line framing and its limits, the
  * strings the handshake's proofs sign, the orders both apps settle things by,
  * and the rectangle rules that say which monitor a message means.
@@ -27,10 +30,13 @@ export type TAppId = (typeof APP_IDS)[number];
 
 /**
  * What a copy reads and answers, said in `auth` (spec §5.10): `show` reads
- * `state` and steps aside; `share` also takes, commands and carries on. A
- * peer is sent only what it declared it reads.
+ * `state` and steps aside; `share` also takes, commands and carries on;
+ * `send` (engine priority, 2026-11-30): while FluidWallpapers runs, its
+ * engine plays every scene, FluidEQ's own included, and FluidEQ only sends
+ * it scenes (`set`, `want`, `pack`, `unwanted`, `placed`). A peer is sent
+ * only what it declared it reads.
  */
-export const FEATURES = ['show', 'share'] as const;
+export const FEATURES = ['show', 'share', 'send'] as const;
 export type TFeature = (typeof FEATURES)[number];
 
 /** What both apps' HMAC transcripts start with. */
@@ -41,7 +47,7 @@ export const PIPE_TAG_CONTEXT = 'ivanco-desktop|pipe';
 
 /**
  * One line, its newline not counted. A longer line closes the connection.
- * The longest `state` the guards accept is 29,585 bytes (about 28.9 KiB):
+ * The longest `state` the guards accept is 31,953 bytes (about 31.2 KiB):
  * 16 screens with the longest of every field, its text all characters JSON
  * writes as six bytes (text is cleaned on receipt). Senders clean their own
  * text first, so a real line is far shorter.
@@ -69,6 +75,22 @@ export const CONNECT_ROUNDS = 3;
 
 /** Features one `auth` may name. */
 export const MAX_FEATURES = 8;
+
+/**
+ * A pack sent in pieces (`pack`): base64url characters in one piece, so its
+ * line stays well under `MAX_LINE_BYTES`. Every piece but the last is a
+ * whole number of base64 quads (a multiple of 4).
+ */
+export const PACK_PIECE_CHARS = 16_384;
+/**
+ * The longest pack, in UTF-8 bytes of its JSON: 24 MiB. FluidEQ's own
+ * encrypted copy of a scene is capped at 32 MiB with its overhead.
+ */
+export const MAX_PACK_BYTES = 25_165_824;
+/** The most pieces one pack is sent in: `MAX_PACK_BYTES` in base64url, cut in `PACK_PIECE_CHARS`. */
+export const MAX_PACK_PIECES = Math.ceil(
+  Math.ceil((MAX_PACK_BYTES * 4) / 3) / PACK_PIECE_CHARS,
+);
 
 /** The longest `scene.name` and `scene.author`, after cleaning. */
 export const MAX_SCENE_TEXT = 80;
@@ -155,12 +177,25 @@ export interface IShareScene {
 /** What moves a scene: nothing, the music, or a showcase. */
 export type TPlayInput = 'calm' | 'music' | 'showcase';
 
-/** How the player draws a screen's scene: advisory, for the next player. */
+/** How often a scene draws (both apps' `TSceneFrameRate`). */
+export type TPlayFrameRate = 'display' | 'sixty' | 'thirty' | 'fifteen';
+/** How fine a scene draws (both apps' `TSceneQuality`). */
+export type TPlayQuality = 'auto' | 'balanced' | 'full';
+
+/**
+ * How the player draws a screen's scene, so the next engine draws it the
+ * same (Ivan, 2026-11-30: the settings travel with the scenes). A value
+ * this copy does not know is left out, never a reason to refuse the line.
+ */
 export interface IPlay {
   input: TPlayInput;
   /** 0 night to 100 day; absent: the hour the scene was made at. */
   daylight?: number;
   interactive: boolean;
+  /** Absent: the receiver's own. */
+  frameRate?: TPlayFrameRate;
+  /** Absent: the receiver's own. */
+  quality?: TPlayQuality;
 }
 
 /** The player: what its helper there does. The reader: `saved`. */
@@ -249,6 +284,63 @@ export interface IByeMessage {
   reason: TByeReason;
 }
 
+/** A placed reason. A value this copy does not know reads as `other`. */
+export type TPlacedReason = 'not-playable' | 'not-playing' | 'other';
+
+/**
+ * The reader asks the player to play a scene on these screens (`send`): a
+ * person's set, made in the reader while the player plays. A `local` scene's
+ * pack is asked for with `want`.
+ */
+export interface ISetMessage {
+  type: 'set';
+  setId: string;
+  /** The person's choice (`nextUserClaimedAt`). */
+  claimedAt: number;
+  /** 1 to `MAX_MONITORS` screens, no two overlapping. */
+  rects: IRect[];
+  scene: IShareScene;
+  play?: IPlay;
+}
+
+/** The player's answer to a `set`. */
+export interface IPlacedMessage {
+  type: 'placed';
+  setId: string;
+  placed: boolean;
+  reason?: TPlacedReason;
+}
+
+/** The player asks the reader for a `local` scene's pack. */
+export interface IWantMessage {
+  type: 'want';
+  wantId: string;
+  lookId: string;
+}
+
+/**
+ * One piece of a pack, in order: its UTF-8 JSON as base64url without
+ * padding. The first piece also says the whole pack's byte length and
+ * SHA-256 (base64url), which the receiver checks once every piece came.
+ */
+export interface IPackMessage {
+  type: 'pack';
+  wantId: string;
+  index: number;
+  count: number;
+  /** Piece 0 only. */
+  bytes?: number;
+  /** Piece 0 only. */
+  sha256?: string;
+  data: string;
+}
+
+/** The reader has no such scene of its own to give. */
+export interface IUnwantedMessage {
+  type: 'unwanted';
+  wantId: string;
+}
+
 export type TShareMessage =
   | IHelloMessage
   | IAuthMessage
@@ -256,7 +348,12 @@ export type TShareMessage =
   | ITakeMessage
   | IAckMessage
   | ICommandMessage
-  | IByeMessage;
+  | IByeMessage
+  | ISetMessage
+  | IPlacedMessage
+  | IWantMessage
+  | IPackMessage
+  | IUnwantedMessage;
 
 export type TMessageType = TShareMessage['type'];
 
@@ -268,6 +365,11 @@ export const MESSAGE_TYPES: readonly TMessageType[] = [
   'ack',
   'command',
   'bye',
+  'set',
+  'placed',
+  'want',
+  'pack',
+  'unwanted',
 ];
 
 /** Messages that may only come before authentication. */
@@ -414,6 +516,8 @@ function readScene(raw: unknown): IShareScene | undefined {
 }
 
 const INPUTS: readonly TPlayInput[] = ['calm', 'music', 'showcase'];
+const FRAME_RATES: readonly TPlayFrameRate[] = ['display', 'sixty', 'thirty', 'fifteen'];
+const QUALITIES: readonly TPlayQuality[] = ['auto', 'balanced', 'full'];
 
 function readPlay(raw: unknown): IPlay | undefined {
   if (
@@ -426,7 +530,9 @@ function readPlay(raw: unknown): IPlay | undefined {
         Number.isFinite(raw.daylight) &&
         raw.daylight >= 0 &&
         raw.daylight <= MAX_DAYLIGHT
-      ))
+      )) ||
+    (raw.frameRate !== undefined && !isStringUpTo(raw.frameRate, 10)) ||
+    (raw.quality !== undefined && !isStringUpTo(raw.quality, 10))
   ) {
     return undefined;
   }
@@ -434,6 +540,9 @@ function readPlay(raw: unknown): IPlay | undefined {
     input: raw.input,
     ...(typeof raw.daylight === 'number' ? { daylight: raw.daylight } : {}),
     interactive: raw.interactive,
+    // A rate or quality this copy does not know is left out.
+    ...(oneOf(raw.frameRate, FRAME_RATES) ? { frameRate: raw.frameRate } : {}),
+    ...(oneOf(raw.quality, QUALITIES) ? { quality: raw.quality } : {}),
   };
 }
 
@@ -495,6 +604,10 @@ const ENGINES: readonly TEngine[] = ['off', 'starting', 'on'];
 const TAKE_KINDS: readonly TTakeKind[] = ['person', 'auto'];
 const COMMAND_KINDS: readonly TCommandKind[] = ['pause', 'resume', 'stop'];
 const ACK_REASONS: readonly TAckReason[] = ['playing', 'contested'];
+const PLACED_REASONS: readonly TPlacedReason[] = ['not-playable', 'not-playing'];
+const BASE64URL = /^[A-Za-z0-9_-]+$/;
+/** A SHA-256 in base64url without padding: 43 characters. */
+const SHA256 = /^[A-Za-z0-9_-]{43}$/;
 const BYE_REASONS: readonly TByeReason[] = [
   'quit',
   'busy',
@@ -631,6 +744,130 @@ const READERS: Record<TMessageType, TReader> = {
     }
     return { type: 'bye', reason };
   },
+  set: (raw) => {
+    if (typeof raw.setId !== 'string' || !TAKE_ID.test(raw.setId)) {
+      return 'setId';
+    }
+    if (!isClaimedAt(raw.claimedAt)) {
+      return 'claimedAt';
+    }
+    const rects = readRects(raw.rects);
+    if (
+      !rects ||
+      rects.some((rect, at) =>
+        rects.slice(at + 1).some((other) => rectsIntersect(rect, other)),
+      )
+    ) {
+      return 'rects';
+    }
+    const scene = readScene(raw.scene);
+    if (!scene) {
+      return 'scene';
+    }
+    const play = raw.play === undefined ? undefined : readPlay(raw.play);
+    if (raw.play !== undefined && !play) {
+      return 'play';
+    }
+    return {
+      type: 'set',
+      setId: raw.setId,
+      claimedAt: raw.claimedAt,
+      rects,
+      scene,
+      ...(play ? { play } : {}),
+    };
+  },
+  placed: (raw) => {
+    if (typeof raw.setId !== 'string' || !TAKE_ID.test(raw.setId)) {
+      return 'setId';
+    }
+    if (typeof raw.placed !== 'boolean') {
+      return 'placed';
+    }
+    const reason =
+      raw.reason === undefined
+        ? undefined
+        : readOpenEnum(raw.reason, PLACED_REASONS);
+    if (raw.reason !== undefined && reason === undefined) {
+      return 'reason';
+    }
+    return {
+      type: 'placed',
+      setId: raw.setId,
+      placed: raw.placed,
+      ...(reason ? { reason } : {}),
+    };
+  },
+  want: (raw) => {
+    if (typeof raw.wantId !== 'string' || !TAKE_ID.test(raw.wantId)) {
+      return 'wantId';
+    }
+    if (
+      typeof raw.lookId !== 'string' ||
+      !LOOK_ID.test(raw.lookId) ||
+      raw.lookId.length > MAX_LOOK_ID
+    ) {
+      return 'lookId';
+    }
+    return { type: 'want', wantId: raw.wantId, lookId: raw.lookId };
+  },
+  pack: (raw) => {
+    if (typeof raw.wantId !== 'string' || !TAKE_ID.test(raw.wantId)) {
+      return 'wantId';
+    }
+    if (!isIntIn(raw.count, 1, MAX_PACK_PIECES)) {
+      return 'count';
+    }
+    if (!isIntIn(raw.index, 0, raw.count - 1)) {
+      return 'index';
+    }
+    const { data } = raw;
+    if (
+      typeof data !== 'string' ||
+      data.length < 1 ||
+      data.length > PACK_PIECE_CHARS ||
+      !BASE64URL.test(data) ||
+      // Every piece before the last is whole base64 quads.
+      (raw.index < raw.count - 1 && data.length % 4 !== 0) ||
+      // A last piece of 1 character mod 4 is no base64 at all.
+      data.length % 4 === 1
+    ) {
+      return 'data';
+    }
+    if (raw.index === 0) {
+      if (!isIntIn(raw.bytes, 1, MAX_PACK_BYTES)) {
+        return 'bytes';
+      }
+      if (typeof raw.sha256 !== 'string' || !SHA256.test(raw.sha256)) {
+        return 'sha256';
+      }
+      return {
+        type: 'pack',
+        wantId: raw.wantId,
+        index: 0,
+        count: raw.count,
+        bytes: raw.bytes,
+        sha256: raw.sha256,
+        data,
+      };
+    }
+    if (raw.bytes !== undefined || raw.sha256 !== undefined) {
+      return 'bytes';
+    }
+    return {
+      type: 'pack',
+      wantId: raw.wantId,
+      index: raw.index,
+      count: raw.count,
+      data,
+    };
+  },
+  unwanted: (raw) => {
+    if (typeof raw.wantId !== 'string' || !TAKE_ID.test(raw.wantId)) {
+      return 'wantId';
+    }
+    return { type: 'unwanted', wantId: raw.wantId };
+  },
 };
 
 const isMessageType = (raw: string): raw is TMessageType =>
@@ -670,23 +907,82 @@ export const hasFeature = (
 /**
  * Whether a peer reads `type`, from what it declared (spec §5.10): `state`
  * needs `show`; `take`, `ack` and `command` need `share`, which counts only
- * beside `show` (a copy cannot take a desk it does not read). The handshake's
- * types and `bye` are never sent as messages.
+ * beside `show` (a copy cannot take a desk it does not read); `set`,
+ * `placed`, `want`, `pack` and `unwanted` need `send`, which counts only
+ * beside both. The handshake's types and `bye` are never sent as messages.
  */
 export function peerReads(
   peer: { features: readonly string[] } | undefined,
   type: TMessageType,
 ): boolean {
+  const shares = hasFeature(peer, 'show') && hasFeature(peer, 'share');
   switch (type) {
     case 'state':
       return hasFeature(peer, 'show');
     case 'take':
     case 'ack':
     case 'command':
-      return hasFeature(peer, 'show') && hasFeature(peer, 'share');
+      return shares;
+    case 'set':
+    case 'placed':
+    case 'want':
+    case 'pack':
+    case 'unwanted':
+      return shares && hasFeature(peer, 'send');
     default:
       return false;
   }
+}
+
+/**
+ * A pack's pieces put back together, in order (`IPackMessage`). `push`
+ * answers `more` while pieces are to come, the whole base64url text once
+ * the last one came, or `bad` for a piece of another pack, out of order, or
+ * that says another count: then the pack is dropped. The receiver decodes
+ * the text and checks its length and SHA-256 (`bytes`, `sha256`) itself:
+ * nothing here hashes.
+ */
+export interface IPackAssembly {
+  readonly wantId: string;
+  readonly bytes: number;
+  readonly sha256: string;
+  push(piece: IPackMessage): 'more' | 'bad' | { data: string };
+}
+
+/**
+ * A pack's assembly from its first piece (undefined for any other piece),
+ * which is then pushed like every other.
+ */
+export function startPackAssembly(first: IPackMessage): IPackAssembly | undefined {
+  if (first.index !== 0 || first.bytes === undefined || first.sha256 === undefined) {
+    return undefined;
+  }
+  const { wantId, count, bytes, sha256 } = first;
+  // At most what `bytes` needs in base64url, so a pack never grows past it.
+  const maxChars = Math.ceil((bytes * 4) / 3);
+  const pieces: string[] = [];
+  let chars = 0;
+  let done = false;
+  const push = (piece: IPackMessage): 'more' | 'bad' | { data: string } => {
+    if (
+      done ||
+      piece.wantId !== wantId ||
+      piece.count !== count ||
+      piece.index !== pieces.length ||
+      chars + piece.data.length > maxChars
+    ) {
+      done = true;
+      return 'bad';
+    }
+    pieces.push(piece.data);
+    chars += piece.data.length;
+    if (pieces.length < count) {
+      return 'more';
+    }
+    done = true;
+    return { data: pieces.join('') };
+  };
+  return { wantId, bytes, sha256, push };
 }
 
 // ─── Framing ────────────────────────────────────────────────────────────────
@@ -959,17 +1255,21 @@ export interface ICarriedScreen {
  * What the app about to play the desk itself puts on each of its screens (a
  * take granted, carry-on: spec §5.4, §5.6), the same in both apps. Per
  * screen, the desk's scene where `playable` says this app's library plays it
- * under its own account, never a `local` one (its pack exists only on the
- * other computer, whatever its look id); else this app's own last choice
- * there (`own`), where it plays that; else nothing, silently (Ivan's decision
- * 1). A screen the desk has nothing on, by the person's choice, is stopped.
- * Desk entries are found on the screens as `mergeDesk` finds them.
+ * under its own account. A `local` one (a pack that exists only on one
+ * computer, whatever its look id) only where `holdsLocal` says this app
+ * holds that very pack: FluidEQ's own scene, or one FluidEQ sent whole
+ * (`send`); never this app's own pack of the same look id in its place. Else
+ * this app's own last choice there (`own`), where it plays that; else
+ * nothing, silently (Ivan's decision 1). A screen the desk has nothing on,
+ * by the person's choice, is stopped. Desk entries are found on the screens
+ * as `mergeDesk` finds them.
  */
 export function carryOnDesk(
   screens: readonly IRect[],
   desk: readonly IDeskMonitor[],
   own: readonly { rect: IRect; lookId: string }[],
   playable: (lookId: string) => boolean,
+  holdsLocal: (lookId: string) => boolean = () => false,
 ): ICarriedScreen[] {
   return screens.map((screen) => {
     const rect = { ...screen };
@@ -978,7 +1278,12 @@ export function carryOnDesk(
       return { rect, from: 'stopped' };
     }
     const scene = entry?.scene;
-    if (scene && scene.origin === 'server' && playable(scene.lookId)) {
+    if (
+      scene &&
+      (scene.origin === 'server'
+        ? playable(scene.lookId)
+        : holdsLocal(scene.lookId))
+    ) {
       return { rect, lookId: scene.lookId, from: 'desk' };
     }
     const mine = onScreen(screens, own, screen)?.lookId;

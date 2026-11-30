@@ -330,6 +330,220 @@
       }
     },
     {
+      "comment": "The reader asks the player to play a published scene (feature send).",
+      "line": "{\"type\":\"set\",\"setId\":\"3q2-7wEAAQIDBAUGBwgJCg\",\"claimedAt\":1795875300000,\"rects\":[{\"x\":2560,\"y\":0,\"width\":1920,\"height\":1080}],\"scene\":{\"lookId\":\"premium:neon-city\",\"name\":\"Neon City\",\"author\":\"FluidEQ\",\"origin\":\"server\"},\"play\":{\"input\":\"music\",\"daylight\":38,\"interactive\":true}}",
+      "message": {
+        "type": "set",
+        "setId": "3q2-7wEAAQIDBAUGBwgJCg",
+        "claimedAt": 1795875300000,
+        "rects": [
+          {
+            "x": 2560,
+            "y": 0,
+            "width": 1920,
+            "height": 1080
+          }
+        ],
+        "scene": {
+          "lookId": "premium:neon-city",
+          "name": "Neon City",
+          "author": "FluidEQ",
+          "origin": "server"
+        },
+        "play": {
+          "input": "music",
+          "daylight": 38,
+          "interactive": true
+        }
+      }
+    },
+    {
+      "comment": "A set without play is valid; its scene text is cleaned.",
+      "line": "{\"type\":\"set\",\"setId\":\"abcdefgh\",\"claimedAt\":0,\"rects\":[{\"x\":0,\"y\":0,\"width\":2560,\"height\":1440},{\"x\":2560,\"y\":0,\"width\":1920,\"height\":1080}],\"scene\":{\"lookId\":\"premium:a\",\"name\":\" A\\u0000 \",\"origin\":\"server\"}}",
+      "message": {
+        "type": "set",
+        "setId": "abcdefgh",
+        "claimedAt": 0,
+        "rects": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 2560,
+            "height": 1440
+          },
+          {
+            "x": 2560,
+            "y": 0,
+            "width": 1920,
+            "height": 1080
+          }
+        ],
+        "scene": {
+          "lookId": "premium:a",
+          "name": "A",
+          "origin": "server"
+        }
+      }
+    },
+    {
+      "comment": "A screen's frame rate and quality travel with its scene.",
+      "line": "{\"type\":\"state\",\"engine\":\"on\",\"monitors\":[{\"rect\":{\"x\":0,\"y\":0,\"width\":10,\"height\":10},\"status\":\"live\",\"claimedAt\":0,\"chosenIn\":\"fluidwallpapers\",\"scene\":{\"lookId\":\"premium:a\",\"name\":\"A\",\"origin\":\"server\"},\"play\":{\"input\":\"music\",\"interactive\":true,\"frameRate\":\"thirty\",\"quality\":\"balanced\"}}]}",
+      "message": {
+        "type": "state",
+        "engine": "on",
+        "monitors": [
+          {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 10,
+              "height": 10
+            },
+            "status": "live",
+            "claimedAt": 0,
+            "chosenIn": "fluidwallpapers",
+            "scene": {
+              "lookId": "premium:a",
+              "name": "A",
+              "origin": "server"
+            },
+            "play": {
+              "input": "music",
+              "interactive": true,
+              "frameRate": "thirty",
+              "quality": "balanced"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "comment": "A frame rate or quality this copy does not know is left out; the line stands.",
+      "line": "{\"type\":\"state\",\"engine\":\"on\",\"monitors\":[{\"rect\":{\"x\":0,\"y\":0,\"width\":10,\"height\":10},\"status\":\"live\",\"claimedAt\":0,\"chosenIn\":\"fluidwallpapers\",\"scene\":{\"lookId\":\"premium:a\",\"name\":\"A\",\"origin\":\"server\"},\"play\":{\"input\":\"calm\",\"interactive\":true,\"frameRate\":\"ninety\",\"quality\":\"ultra\"}}]}",
+      "message": {
+        "type": "state",
+        "engine": "on",
+        "monitors": [
+          {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 10,
+              "height": 10
+            },
+            "status": "live",
+            "claimedAt": 0,
+            "chosenIn": "fluidwallpapers",
+            "scene": {
+              "lookId": "premium:a",
+              "name": "A",
+              "origin": "server"
+            },
+            "play": {
+              "input": "calm",
+              "interactive": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "line": "{\"type\":\"placed\",\"setId\":\"3q2-7wEAAQIDBAUGBwgJCg\",\"placed\":true}",
+      "message": {
+        "type": "placed",
+        "setId": "3q2-7wEAAQIDBAUGBwgJCg",
+        "placed": true
+      }
+    },
+    {
+      "line": "{\"type\":\"placed\",\"setId\":\"abcdefgh\",\"placed\":false,\"reason\":\"not-playable\"}",
+      "message": {
+        "type": "placed",
+        "setId": "abcdefgh",
+        "placed": false,
+        "reason": "not-playable"
+      }
+    },
+    {
+      "line": "{\"type\":\"placed\",\"setId\":\"abcdefgh\",\"placed\":false,\"reason\":\"not-playing\"}",
+      "message": {
+        "type": "placed",
+        "setId": "abcdefgh",
+        "placed": false,
+        "reason": "not-playing"
+      }
+    },
+    {
+      "comment": "A placed reason this copy does not know reads as other.",
+      "line": "{\"type\":\"placed\",\"setId\":\"abcdefgh\",\"placed\":false,\"reason\":\"on-holiday\"}",
+      "message": {
+        "type": "placed",
+        "setId": "abcdefgh",
+        "placed": false,
+        "reason": "other"
+      }
+    },
+    {
+      "comment": "A set may name a scene only the sender has: the player asks for its pack (want).",
+      "line": "{\"type\":\"set\",\"setId\":\"abcdefgh\",\"claimedAt\":5,\"rects\":[{\"x\":0,\"y\":0,\"width\":2560,\"height\":1440}],\"scene\":{\"lookId\":\"member:0a1b2c3d-0000-4000-8000-000000000001:dancing-pet\",\"name\":\"La pista de Fluid\",\"origin\":\"local\"}}",
+      "message": {
+        "type": "set",
+        "setId": "abcdefgh",
+        "claimedAt": 5,
+        "rects": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 2560,
+            "height": 1440
+          }
+        ],
+        "scene": {
+          "lookId": "member:0a1b2c3d-0000-4000-8000-000000000001:dancing-pet",
+          "name": "La pista de Fluid",
+          "origin": "local"
+        }
+      }
+    },
+    {
+      "line": "{\"type\":\"want\",\"wantId\":\"abcdefgh\",\"lookId\":\"member:0a1b2c3d-0000-4000-8000-000000000001:dancing-pet\"}",
+      "message": {
+        "type": "want",
+        "wantId": "abcdefgh",
+        "lookId": "member:0a1b2c3d-0000-4000-8000-000000000001:dancing-pet"
+      }
+    },
+    {
+      "comment": "The first piece of a pack carries its whole length and SHA-256.",
+      "line": "{\"type\":\"pack\",\"wantId\":\"abcdefgh\",\"index\":0,\"count\":2,\"bytes\":32,\"sha256\":\"fDvG_uaunrLMO5ZPuo-D_ZDzCI8hm6ZAmUq6jxIo-t8\",\"data\":\"eyJpZCI6ImRhbmNpbmctcGV0Iiwi\"}",
+      "message": {
+        "type": "pack",
+        "wantId": "abcdefgh",
+        "index": 0,
+        "count": 2,
+        "bytes": 32,
+        "sha256": "fDvG_uaunrLMO5ZPuo-D_ZDzCI8hm6ZAmUq6jxIo-t8",
+        "data": "eyJpZCI6ImRhbmNpbmctcGV0Iiwi"
+      }
+    },
+    {
+      "line": "{\"type\":\"pack\",\"wantId\":\"abcdefgh\",\"index\":1,\"count\":2,\"data\":\"dmVyc2lvbiI6MX0\"}",
+      "message": {
+        "type": "pack",
+        "wantId": "abcdefgh",
+        "index": 1,
+        "count": 2,
+        "data": "dmVyc2lvbiI6MX0"
+      }
+    },
+    {
+      "line": "{\"type\":\"unwanted\",\"wantId\":\"abcdefgh\"}",
+      "message": {
+        "type": "unwanted",
+        "wantId": "abcdefgh"
+      }
+    },
+    {
       "line": "{\"type\":\"bye\",\"reason\":\"quit\"}",
       "message": {
         "type": "bye",
@@ -585,6 +799,14 @@
       "type": "state"
     },
     {
+      "line": "{\"type\":\"state\",\"engine\":\"on\",\"monitors\":[{\"rect\":{\"x\":0,\"y\":0,\"width\":10,\"height\":10},\"status\":\"live\",\"claimedAt\":0,\"chosenIn\":\"fluidwallpapers\",\"scene\":{\"lookId\":\"premium:a\",\"name\":\"A\",\"origin\":\"server\"},\"play\":{\"input\":\"calm\",\"interactive\":true,\"frameRate\":30}}]}",
+      "type": "state"
+    },
+    {
+      "line": "{\"type\":\"state\",\"engine\":\"on\",\"monitors\":[{\"rect\":{\"x\":0,\"y\":0,\"width\":10,\"height\":10},\"status\":\"live\",\"claimedAt\":0,\"chosenIn\":\"fluidwallpapers\",\"scene\":{\"lookId\":\"premium:a\",\"name\":\"A\",\"origin\":\"server\"},\"play\":{\"input\":\"calm\",\"interactive\":true,\"quality\":\"extraordinary\"}}]}",
+      "type": "state"
+    },
+    {
       "line": "{\"type\":\"state\",\"engine\":\"on\",\"monitors\":[{\"rect\":{\"x\":0,\"y\":0,\"width\":10,\"height\":10},\"status\":\"live\",\"claimedAt\":0,\"chosenIn\":\"fluidwallpapers\",\"play\":{\"input\":\"calm\",\"interactive\":true}}]}",
       "type": "state"
     },
@@ -643,6 +865,110 @@
     {
       "line": "{\"type\":\"command\",\"kind\":\"stop\",\"rects\":\"all\"}",
       "type": "command"
+    },
+    {
+      "line": "{\"type\":\"set\",\"setId\":\"short\",\"claimedAt\":1,\"rects\":[{\"x\":0,\"y\":0,\"width\":2560,\"height\":1440}],\"scene\":{\"lookId\":\"premium:a\",\"name\":\"A\",\"origin\":\"server\"}}",
+      "type": "set"
+    },
+    {
+      "line": "{\"type\":\"set\",\"setId\":\"abcdefgh\",\"claimedAt\":-1,\"rects\":[{\"x\":0,\"y\":0,\"width\":2560,\"height\":1440}],\"scene\":{\"lookId\":\"premium:a\",\"name\":\"A\",\"origin\":\"server\"}}",
+      "type": "set"
+    },
+    {
+      "line": "{\"type\":\"set\",\"setId\":\"abcdefgh\",\"claimedAt\":1,\"rects\":[],\"scene\":{\"lookId\":\"premium:a\",\"name\":\"A\",\"origin\":\"server\"}}",
+      "type": "set"
+    },
+    {
+      "line": "{\"type\":\"set\",\"setId\":\"abcdefgh\",\"claimedAt\":1,\"scene\":{\"lookId\":\"premium:a\",\"name\":\"A\",\"origin\":\"server\"}}",
+      "type": "set"
+    },
+    {
+      "line": "{\"type\":\"set\",\"setId\":\"abcdefgh\",\"claimedAt\":1,\"rects\":[{\"x\":0,\"y\":0,\"width\":2560,\"height\":1440},{\"x\":0,\"y\":0,\"width\":2560,\"height\":1440}],\"scene\":{\"lookId\":\"premium:a\",\"name\":\"A\",\"origin\":\"server\"}}",
+      "type": "set"
+    },
+    {
+      "line": "{\"type\":\"set\",\"setId\":\"abcdefgh\",\"claimedAt\":1,\"rects\":[{\"x\":0,\"y\":0,\"width\":2560,\"height\":1440}]}",
+      "type": "set"
+    },
+    {
+      "line": "{\"type\":\"set\",\"setId\":\"abcdefgh\",\"claimedAt\":1,\"rects\":[{\"x\":0,\"y\":0,\"width\":2560,\"height\":1440}],\"scene\":{\"lookId\":\"C:\\\\scenes\\\\x\",\"name\":\"A\",\"origin\":\"server\"}}",
+      "type": "set"
+    },
+    {
+      "line": "{\"type\":\"set\",\"setId\":\"abcdefgh\",\"claimedAt\":1,\"rects\":[{\"x\":0,\"y\":0,\"width\":2560,\"height\":1440}],\"scene\":{\"lookId\":\"premium:a\",\"name\":\"A\",\"origin\":\"server\"},\"play\":{\"input\":\"loud\",\"interactive\":true}}",
+      "type": "set"
+    },
+    {
+      "line": "{\"type\":\"placed\",\"setId\":\"abcdefgh\",\"placed\":\"yes\"}",
+      "type": "placed"
+    },
+    {
+      "line": "{\"type\":\"placed\",\"placed\":true}",
+      "type": "placed"
+    },
+    {
+      "line": "{\"type\":\"placed\",\"setId\":\"abcdefgh\",\"placed\":false,\"reason\":7}",
+      "type": "placed"
+    },
+    {
+      "line": "{\"type\":\"want\",\"wantId\":\"abcdefgh\"}",
+      "type": "want"
+    },
+    {
+      "line": "{\"type\":\"want\",\"wantId\":\"abcdefgh\",\"lookId\":\"..\\\\..\\\\x\"}",
+      "type": "want"
+    },
+    {
+      "line": "{\"type\":\"want\",\"wantId\":\"short\",\"lookId\":\"member:a:b\"}",
+      "type": "want"
+    },
+    {
+      "line": "{\"type\":\"pack\",\"wantId\":\"abcdefgh\",\"index\":0,\"count\":1,\"data\":\"eyJ9\"}",
+      "type": "pack"
+    },
+    {
+      "line": "{\"type\":\"pack\",\"wantId\":\"abcdefgh\",\"index\":0,\"count\":1,\"bytes\":2,\"sha256\":\"short\",\"data\":\"eyJ9\"}",
+      "type": "pack"
+    },
+    {
+      "line": "{\"type\":\"pack\",\"wantId\":\"abcdefgh\",\"index\":1,\"count\":1,\"data\":\"eyJ9\"}",
+      "type": "pack"
+    },
+    {
+      "line": "{\"type\":\"pack\",\"wantId\":\"abcdefgh\",\"index\":1,\"count\":2,\"data\":\"ey J9\"}",
+      "type": "pack"
+    },
+    {
+      "line": "{\"type\":\"pack\",\"wantId\":\"abcdefgh\",\"index\":1,\"count\":2,\"data\":\"eyJ9==\"}",
+      "type": "pack"
+    },
+    {
+      "line": "{\"type\":\"pack\",\"wantId\":\"abcdefgh\",\"index\":1,\"count\":2,\"data\":\"\"}",
+      "type": "pack"
+    },
+    {
+      "line": "{\"type\":\"pack\",\"wantId\":\"abcdefgh\",\"index\":0,\"count\":2,\"bytes\":32,\"sha256\":\"fDvG_uaunrLMO5ZPuo-D_ZDzCI8hm6ZAmUq6jxIo-t8\",\"data\":\"eyJpZ\"}",
+      "type": "pack"
+    },
+    {
+      "line": "{\"type\":\"pack\",\"wantId\":\"abcdefgh\",\"index\":1,\"count\":2,\"bytes\":32,\"sha256\":\"fDvG_uaunrLMO5ZPuo-D_ZDzCI8hm6ZAmUq6jxIo-t8\",\"data\":\"eyJ9\"}",
+      "type": "pack"
+    },
+    {
+      "line": "{\"type\":\"pack\",\"wantId\":\"abcdefgh\",\"index\":1,\"count\":2049,\"data\":\"eyJ9\"}",
+      "type": "pack"
+    },
+    {
+      "line": "{\"type\":\"pack\",\"wantId\":\"abcdefgh\",\"index\":0,\"count\":1,\"bytes\":25165825,\"sha256\":\"fDvG_uaunrLMO5ZPuo-D_ZDzCI8hm6ZAmUq6jxIo-t8\",\"data\":\"eyJ9\"}",
+      "type": "pack"
+    },
+    {
+      "line": "{\"type\":\"pack\",\"wantId\":\"abcdefgh\",\"index\":0,\"count\":1,\"bytes\":0,\"sha256\":\"fDvG_uaunrLMO5ZPuo-D_ZDzCI8hm6ZAmUq6jxIo-t8\",\"data\":\"eyJ9\"}",
+      "type": "pack"
+    },
+    {
+      "line": "{\"type\":\"unwanted\"}",
+      "type": "unwanted"
     },
     {
       "line": "{\"type\":\"bye\"}",
@@ -809,6 +1135,16 @@
       "intersects": false
     }
   ],
+  "pack": {
+    "comment": "A pack sent in pieces (feature send): its UTF-8 text is base64url without padding, cut in pieces whose length is a multiple of 4 but for the last; piece 0 carries the byte length and the base64url SHA-256 of the whole.",
+    "text": "{\"id\":\"dancing-pet\",\"version\":1}",
+    "bytes": 32,
+    "sha256": "fDvG_uaunrLMO5ZPuo-D_ZDzCI8hm6ZAmUq6jxIo-t8",
+    "pieces": [
+      "eyJpZCI6ImRhbmNpbmctcGV0Iiwi",
+      "dmVyc2lvbiI6MX0"
+    ]
+  },
   "mergeDesk": {
     "comment": "What the app about to play shows on each of its screens: per screen, the newer of its own saved choice and the peer's (a tie keeps its own), as saved. A peer entry on no screen of ours is ignored; a screen neither has a choice for gets nothing.",
     "rows": [
@@ -1315,7 +1651,7 @@
     ]
   },
   "carryOn": {
-    "comment": "What the app about to play the desk itself plays on each of its screens (a take granted, carry-on), from the desk, its own last choice per screen, and what its library plays: the desk's scene where it can play it, never a local one; else its own last choice there, where it can play that; else nothing, silently (Ivan's decision 1). A screen the desk has nothing on, by the person's choice, is stopped. from: desk, own, stopped or none.",
+    "comment": "What the app about to play the desk itself plays on each of its screens (a take granted, carry-on), from the desk, its own last choice per screen, and what its library plays: the desk's scene where it can play it, a local one only where it holds that very pack whole (held); else its own last choice there, where it can play that; else nothing, silently (Ivan's decision 1). A screen the desk has nothing on, by the person's choice, is stopped. from: desk, own, stopped or none.",
     "rows": [
       {
         "name": "the desk scene, which this app plays",
@@ -1423,6 +1759,130 @@
         "playable": [
           "premium:a",
           "premium:b"
+        ],
+        "carried": [
+          {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 2560,
+              "height": 1440
+            },
+            "lookId": "premium:a",
+            "from": "own"
+          }
+        ]
+      },
+      {
+        "name": "a local pack this app holds whole (its own, or sent with send): the desk scene",
+        "screens": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 2560,
+            "height": 1440
+          }
+        ],
+        "desk": [
+          {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 2560,
+              "height": 1440
+            },
+            "status": "live",
+            "claimedAt": 20,
+            "chosenIn": "fluideq",
+            "scene": {
+              "lookId": "member:x:y",
+              "name": "Y",
+              "origin": "local"
+            },
+            "play": {
+              "input": "calm",
+              "interactive": true
+            }
+          }
+        ],
+        "own": [
+          {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 2560,
+              "height": 1440
+            },
+            "lookId": "premium:a"
+          }
+        ],
+        "playable": [
+          "premium:a"
+        ],
+        "held": [
+          "member:x:y"
+        ],
+        "carried": [
+          {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 2560,
+              "height": 1440
+            },
+            "lookId": "member:x:y",
+            "from": "desk"
+          }
+        ]
+      },
+      {
+        "name": "a server scene is never taken from the packs held whole: its own last choice",
+        "screens": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 2560,
+            "height": 1440
+          }
+        ],
+        "desk": [
+          {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 2560,
+              "height": 1440
+            },
+            "status": "live",
+            "claimedAt": 20,
+            "chosenIn": "fluideq",
+            "scene": {
+              "lookId": "member:x:y",
+              "name": "Y",
+              "origin": "server"
+            },
+            "play": {
+              "input": "calm",
+              "interactive": true
+            }
+          }
+        ],
+        "own": [
+          {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 2560,
+              "height": 1440
+            },
+            "lookId": "premium:a"
+          }
+        ],
+        "playable": [
+          "premium:a"
+        ],
+        "held": [
+          "member:x:y"
         ],
         "carried": [
           {

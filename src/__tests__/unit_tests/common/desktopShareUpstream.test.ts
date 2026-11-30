@@ -20,20 +20,21 @@ import { join } from 'node:path';
 // and move the commit and every hash below in the same commit.
 
 /**
- * FluidWallpapers' commit the copies were taken from: d375a50, where
- * `protocol.ts` names the uninstall key of the installer downloaded from
- * fluidwallpapers.com, beside the Store package family Partner Center
- * reserved (2026-11-29). `vectors.json` and the rest are as at its FW-3
- * merge, which added the carry-on rule (`carryOnDesk`) and its table.
+ * FluidWallpapers' commit the copies were taken from: 4b05bed, engine
+ * priority (2026-11-30): the `send` feature and its set / placed / want /
+ * pack / unwanted messages, `startPackAssembly`, each screen's
+ * `play.frameRate` and `play.quality`, and `carryOnDesk`'s `holdsLocal`.
+ * `protocol.ts` and `vectors.json` moved with it; the rest are as at its
+ * FW-3 merge.
  */
-const UPSTREAM_COMMIT = 'd375a5064ffb34aae469e98589e0e1ccb66a8501';
+const UPSTREAM_COMMIT = '4b05bed960c47444f964cb602b9767ca67ff870a';
 
 /** Each copy, at the same path in both repos, and its bytes' SHA-256. */
 const COPIES: Readonly<Record<string, string>> = {
   'src/common/desktopShare/protocol.ts':
-    '717b387b28e2b18e1c6bdb62f54d8e33ab330246f89f222b3b9c6a3b7f7be7c3',
+    '6d5642d82d35775702ad379768b4acdd8b29cb57204c2e2a7c6677de46d3afdf',
   'src/common/desktopShare/vectors.json':
-    'a5fcf93723ac5f4dd4c2fbe734d618396fb4519a2bb378b59ac2bce843573158',
+    'f09ee0b5eaba23836fed43fafee92cdd0bc0fed0d5305c472d8c531efc4d4317',
   'src/main/desktopShare/peerCrypto.ts':
     '6c0c99ac51ecc5df3124c65e36279043f8b1625937135f12caad3b6e7efdbb41',
   'src/main/desktopShare/peerKey.ts':
