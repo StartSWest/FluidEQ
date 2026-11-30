@@ -75,9 +75,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 // ============================================================ the keys =====
-// Three columns: the keys in the middle, and a side of equal width on each
-// hand, the left one holding Surprise me while the Library plays. Play stays
-// in the middle of the amp whether it is there or not.
+// Three columns: play alone in the middle, and a side of equal width on each
+// hand — the keys before play gathered against its left, the keys after it
+// against its right. Play is the amp's exact middle whatever either side
+// holds, Surprise me included (Ivan, 2026-11-29: "the play button always in
+// the center").
 .player-dock__keys {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -85,16 +87,29 @@ SPDX-License-Identifier: GPL-3.0-or-later
   gap: 14px;
 }
 
-.player-dock__cluster {
+.player-dock__side {
   display: flex;
   align-items: center;
   gap: 14px;
+  min-width: 0;
+
+  &.is-before {
+    justify-content: flex-end;
+  }
+
+  &.is-after {
+    justify-content: flex-start;
+  }
 }
 
-.player-dock__side {
-  display: flex;
-  justify-content: flex-end;
-  min-width: 0;
+// Surprise me's place, a key's size opposite stop, so the row mirrors itself
+// about play whether the key is in it or not.
+.player-dock__slot {
+  display: grid;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  place-items: center;
 }
 
 // Surprise me: a disc of the accent made as play is, a size under the keys'

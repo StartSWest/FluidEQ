@@ -115,26 +115,38 @@ const PlayerDock = () => {
         </span>
       </div>
       <div className="player-dock__keys">
-        {/* Its own column beside the keys, so its coming and going moves
-            neither play from the middle nor any key round it. */}
-        <span className="player-dock__side">
-          {isLibrary && <PlayerSurpriseKey library={library} />}
-        </span>
-        <span className="player-dock__cluster">
+        {/* Play stands in the row's exact middle, whatever is on either side
+            (Ivan, 2026-11-29: "make sure the whole thing is always centered
+            and the play button always in the center"): the keys before it
+            gather at its left and the keys after it at its right, in two
+            equal columns. Before, two keys stood left of play and three right
+            of it in one centred group, which put play 27px left of centre.
+            Surprise me has a key's place of its own, opposite stop, kept
+            empty while another source plays, so the row is the same three
+            and three either way and nothing moves when it comes. */}
+        <span className="player-dock__side is-before">
+          <span
+            className="player-dock__slot"
+            aria-hidden={isLibrary ? undefined : true}
+          >
+            {isLibrary && <PlayerSurpriseKey library={library} />}
+          </span>
           {key('previous', t('library.previous'), !source?.previous, () =>
             source?.previous?.(),
           )}
           {key('back5', t('library.back5'), !canNudge, () => nudge(-NUDGE_MS))}
-          <button
-            type="button"
-            className="player-dock__play"
-            aria-label={isPlaying ? t('library.pause') : t('library.play')}
-            title={isPlaying ? t('library.pause') : t('library.play')}
-            disabled={!source || source.canToggle === false}
-            onClick={() => source?.toggle()}
-          >
-            <PlayerIcon name={isPlaying ? 'pause' : 'play'} />
-          </button>
+        </span>
+        <button
+          type="button"
+          className="player-dock__play"
+          aria-label={isPlaying ? t('library.pause') : t('library.play')}
+          title={isPlaying ? t('library.pause') : t('library.play')}
+          disabled={!source || source.canToggle === false}
+          onClick={() => source?.toggle()}
+        >
+          <PlayerIcon name={isPlaying ? 'pause' : 'play'} />
+        </button>
+        <span className="player-dock__side is-after">
           {key('forward5', t('library.forward5'), !canNudge, () =>
             nudge(NUDGE_MS),
           )}
@@ -143,7 +155,6 @@ const PlayerDock = () => {
           )}
           {key('stop', t('library.stop'), !stop, () => stop?.())}
         </span>
-        <span className="player-dock__side" aria-hidden="true" />
       </div>
       <div className="player-dock__row">
         <PlayerVolume />
