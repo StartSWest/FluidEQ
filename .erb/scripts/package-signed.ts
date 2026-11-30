@@ -77,6 +77,10 @@ import {
   signEngineBeforePackaging,
   signEngineDll,
 } from './sign-engine';
+import {
+  describePluginReport,
+  signNsisPluginsBeforePackaging,
+} from './sign-nsis-plugins';
 import { signReleaseFeed } from './sign-update-feed';
 import {
   SIGNED_UPDATE_CHANNEL,
@@ -96,6 +100,14 @@ const SETTINGS: Record<keyof ISigningSettings, string> = {
   certificateProfileName: 'FLUIDEQ_SIGN_PROFILE',
   publisherName: 'FLUIDEQ_SIGN_PUBLISHER',
 };
+
+/** The account's four settings; only called once every one is known set. */
+const accountIn = (env: NodeJS.ProcessEnv): ISigningSettings => ({
+  endpoint: env[SETTINGS.endpoint] as string,
+  codeSigningAccountName: env[SETTINGS.codeSigningAccountName] as string,
+  certificateProfileName: env[SETTINGS.certificateProfileName] as string,
+  publisherName: env[SETTINGS.publisherName] as string,
+});
 
 /**
  * A test feed in place of the public one, for a build made to test the
@@ -179,14 +191,35 @@ export const readSigningSettings = (
   }
 
   return {
-    signing: {
-      endpoint: env[SETTINGS.endpoint] as string,
-      codeSigningAccountName: env[SETTINGS.codeSigningAccountName] as string,
-      certificateProfileName: env[SETTINGS.certificateProfileName] as string,
-      publisherName: env[SETTINGS.publisherName] as string,
-    },
+    signing: accountIn(env),
     updateUrl: updateUrl.toString(),
   };
+};
+
+/**
+ * The signing account alone, when all of it is here: what signing a file
+ * takes, for the bridge, which ships unsigned but carries the same NSIS
+ * plug-ins (sign-nsis-plugins.ts). The bridge always has the publisher, so
+ * nothing else set means no account; part of the account is a mistake.
+ */
+export const readSigningAccount = (
+  env: NodeJS.ProcessEnv = process.env,
+): ISigningSettings | undefined => {
+  const account = [...Object.values(SETTINGS), ...CREDENTIALS];
+  const missing = account.filter((name) => !env[name]);
+  if (missing.length === 0) return accountIn(env);
+  if (
+    account.every(
+      (name) => name === SETTINGS.publisherName || missing.includes(name),
+    )
+  ) {
+    return undefined;
+  }
+  throw new Error(
+    `The signing account is partly configured, which is almost certainly a mistake.\n` +
+      `Missing: ${missing.join(', ')}\n` +
+      'Set all of them to sign the NSIS plug-ins, or none of them.',
+  );
 };
 
 export const toBuilderArgs = (settings: IReleaseSettings): string[] => [
@@ -471,6 +504,12 @@ if (require.main === module) {
         how === 'kept'
           ? `The engine is already signed by "${release.signing.publisherName}"; kept as it is.`
           : `Signed the engine as "${release.signing.publisherName}".`,
+      );
+      console.log(
+        describePluginReport(
+          signNsisPluginsBeforePackaging(release.signing, pnpm),
+          release.signing.publisherName,
+        ),
       );
     } catch (error) {
       console.error((error as Error).message);

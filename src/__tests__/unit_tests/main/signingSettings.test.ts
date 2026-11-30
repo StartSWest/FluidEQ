@@ -18,6 +18,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import {
   pnpmLauncher,
+  readSigningAccount,
   readSigningSettings,
   toBuilderArgs,
   verifyUpdateConfig,
@@ -146,6 +147,37 @@ describe('reading the signing configuration', () => {
     expect(args).toContain(`--config.publish.url=${SIGNED_UPDATE_FEED_URL}`);
     // signed.yml: latest.yml carries the bridge for 2.4.x copies.
     expect(args).toContain('--config.publish.channel=signed');
+  });
+});
+
+describe('reading the signing account for the bridge', () => {
+  // The bridge ships unsigned but signs its NSIS plug-ins when the account is
+  // here. It always has the publisher it hands over to, so that alone is no
+  // account, and the certificate's subject is no part of signing a file.
+  it('reads the account without the subject or a feed', () => {
+    const { FLUIDEQ_SIGN_SUBJECT: _subject, ...account } = COMPLETE;
+    expect(readSigningAccount(account)).toEqual(SETTINGS.signing);
+  });
+
+  it('says there is none with only the publisher, or nothing at all', () => {
+    expect(
+      readSigningAccount({ FLUIDEQ_SIGN_PUBLISHER: 'Ivan Carmenates Garcia' }),
+    ).toBeUndefined();
+    expect(readSigningAccount({})).toBeUndefined();
+  });
+
+  it('refuses part of the account, naming what is missing', () => {
+    const { AZURE_CLIENT_SECRET: _secret, ...partial } = COMPLETE;
+    expect(() => readSigningAccount(partial)).toThrow(
+      /partly configured[\s\S]*Missing: AZURE_CLIENT_SECRET$/m,
+    );
+    expect(() =>
+      readSigningAccount({
+        FLUIDEQ_SIGN_ENDPOINT: COMPLETE.FLUIDEQ_SIGN_ENDPOINT,
+      }),
+    ).toThrow(
+      /Missing: FLUIDEQ_SIGN_ACCOUNT, FLUIDEQ_SIGN_PROFILE, FLUIDEQ_SIGN_PUBLISHER/,
+    );
   });
 });
 
