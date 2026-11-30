@@ -22,6 +22,7 @@ import {
   type ILab,
 } from './oklab';
 import { isLightWindow, subscribeWindowSide } from './windowSide';
+import { scopedRainbowStops } from './windowInkScope';
 
 /**
  * RAINBOW MODE'S COLOURS: A PALETTE, NOT THE SPECTRUM.
@@ -493,7 +494,8 @@ export const paletteForSide = (
   isLight ? paletteOnWhite(palette) : paletteOnDark(palette);
 
 /** The seven stops in use now, as worn on this side of the Brightness. */
-export const getRainbowStops = (): readonly string[] => stops;
+export const getRainbowStops = (): readonly string[] =>
+  scopedRainbowStops() ?? stops;
 
 /** Wear the chosen palette as this side of the window wants it. */
 const wear = () => {
@@ -560,7 +562,7 @@ const toRgb = (lab: ILab): [number, number, number] => {
  */
 export const rainbowRgbAt = (
   progress: number,
-  palette: readonly string[] = stops,
+  palette: readonly string[] = getRainbowStops(),
 ): [number, number, number] => {
   const labs = labsOf(palette);
   const position =
@@ -577,7 +579,7 @@ export const rainbowRgbAt = (
  * makes it `rgba` for a glow.
  */
 export const rainbowColourAt = (phase: number, lift = 0, alpha = 1): string => {
-  const labs = labsOf(stops);
+  const labs = labsOf(getRainbowStops());
   const turn = ((phase % 1) + 1) % 1;
   const position = turn * RAINBOW_STOP_COUNT;
   const index = Math.floor(position) % RAINBOW_STOP_COUNT;
@@ -600,7 +602,7 @@ export const rainbowGradientStops = (): ReadonlyArray<{
   offset: number;
   colour: string;
 }> =>
-  stops.map((colour, index) => ({
+  getRainbowStops().map((colour, index) => ({
     offset: index / (RAINBOW_STOP_COUNT - 1),
     colour,
   }));

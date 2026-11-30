@@ -18,6 +18,8 @@ import { useStillPaintKey } from './lookStillPlate';
 import { createLookTileLoop, type ILookTileLoop } from './lookTileLoop';
 import { createTileWatcher, type TWatchTile } from './lookTileWatcher';
 import { LookTileSoundScope } from './lookTileSound';
+import { useStandardLookInk } from './standardLookInk';
+import type { IWindowInkScope } from '../utils/windowInkScope';
 
 /**
  * The look picker's grid of standard looks, each one its still picture
@@ -35,6 +37,11 @@ interface ITileGrid {
   /** The window's colours, as part of what names a still. */
   paintKey: string;
   /**
+   * What the standard looks are drawn in instead of the window's colours
+   * while a scene lends the window its own (`useStandardLookInk`).
+   */
+  ink: IWindowInkScope | undefined;
+  /**
    * A tile is about to play, or the pointer has come into the grid: the
    * sound is opened from now until the grid closes. Never before - a grid
    * nobody points at holds no capture and runs no demo song - and not closed
@@ -51,6 +58,7 @@ const RESTING: ITileGrid = {
   loop: undefined,
   watch: () => () => undefined,
   paintKey: '',
+  ink: undefined,
   wantSound: () => undefined,
 };
 
@@ -74,10 +82,11 @@ export const LookTileScope = ({ children }: { children: ReactNode }) => {
     },
     [loop, watcher],
   );
-  const paintKey = useStillPaintKey();
+  const ink = useStandardLookInk();
+  const paintKey = useStillPaintKey(ink);
   const value = useMemo<ITileGrid>(
-    () => ({ loop, watch: watcher.watch, paintKey, wantSound }),
-    [loop, watcher, paintKey, wantSound],
+    () => ({ loop, watch: watcher.watch, paintKey, ink, wantSound }),
+    [loop, watcher, paintKey, ink, wantSound],
   );
   return (
     <TileGridContext.Provider value={value}>

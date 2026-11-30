@@ -8,6 +8,7 @@ import { useMemo, useRef, useState } from 'react';
 import type { IResolvedLook } from 'common/customLooks';
 import { useRainbowStops } from '../utils/rainbowPalette';
 import { useLiveSurface, useThemeShade } from '../utils/theme';
+import type { IWindowInkScope } from '../utils/windowInkScope';
 import {
   useLookStill,
   useLookStillsUnavailable,
@@ -31,13 +32,17 @@ import {
 /**
  * The colours a still is drawn in: the window's rainbow, its accent, its
  * ink and its shade. A still kept from other colours is another picture.
+ * Drawn in `scope` instead where one is given (`useStandardLookInk`), the
+ * colours it names, whole.
  */
-export const useStillPaintKey = (): string => {
+export const useStillPaintKey = (scope?: IWindowInkScope): string => {
   const stops = useRainbowStops();
   const accent = useLiveSurface('--accent', '');
   const ink = useLiveSurface('--text-primary', '');
   const shade = useThemeShade();
-  return `${stops.join(',')}|${accent}|${ink}|${shade}`;
+  return scope
+    ? `own|${scope.key}|${shade}`
+    : `${stops.join(',')}|${accent}|${ink}|${shade}`;
 };
 
 /**
@@ -77,12 +82,14 @@ export interface IPlateStill {
 export const usePlateStill = (
   look: IResolvedLook,
   paintKey: string,
+  /** The colours a standard look is drawn in instead of the window's. */
+  ink?: IWindowInkScope,
 ): IPlateStill => {
   const stillKey = useMemo(
     () => lookStillKey(look, paintKey),
     [look, paintKey],
   );
-  const stillWindow = useStillWindow();
+  const stillWindow = useStillWindow(ink);
   const shipped = shippedStillOf(look, stillWindow);
   const still = useLookStill(stillKey);
   const shownRef = useRef(still);

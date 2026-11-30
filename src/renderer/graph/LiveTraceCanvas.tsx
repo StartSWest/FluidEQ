@@ -95,6 +95,7 @@ import { useTranslation } from '../utils/I18nContext';
 import { IChartPointData, ILiveCurveData } from './ChartController';
 import { resolvePresentedStrokeWidth } from './liveTracePaint';
 import { useRainbowStops } from '../utils/rainbowPalette';
+import { inWindowInk, type IWindowInkScope } from '../utils/windowInkScope';
 
 import createSceneStates from './liveTraceSceneStates';
 import drawLiveTraceFrame from './drawLiveTraceFrame';
@@ -153,6 +154,13 @@ interface ILiveTraceCanvasProps {
    */
   picture?: IResolvedLook;
   /**
+   * The colours a picture of a look is drawn in instead of the window's
+   * (`windowInkScope.ts`): the look picker's standard looks, in the colours
+   * the window takes once one is picked, while a scene lends it its own.
+   * Every frame is drawn inside it, whoever asks for the frame.
+   */
+  ink?: IWindowInkScope;
+  /**
    * Who says when a frame is drawn, instead of the display: the still
    * painter, which draws each frame at the moment of the demo song it has
    * played to (`LookStillPainter`). Handed a driver once the drawing can
@@ -185,6 +193,7 @@ const LiveTraceCanvas = ({
   hasKey = true,
   onLegendPlace,
   picture,
+  ink,
   onDriver,
 }: ILiveTraceCanvasProps) => {
   const isDriven = onDriver !== undefined;
@@ -294,6 +303,8 @@ const LiveTraceCanvas = ({
   lookRef.current = look;
   const pictureRef = useRef(picture);
   pictureRef.current = picture;
+  const inkRef = useRef(ink);
+  inkRef.current = ink;
 
   // The look painted by the scene engine instead of on this canvas, where it
   // can be (`engineLooks/engineLooks.ts`); laid out here every frame all the
@@ -429,83 +440,85 @@ const LiveTraceCanvas = ({
 
   const drawFrame = useCallback(
     (deltaMs: number) => {
-      const moved = drawLiveTraceFrame(
-        {
-          canvasRef,
-          contextRef,
-          visibleRef,
-          isLiveRef,
-          readFrameRef,
-          points,
-          waveformRef,
-          easedRef,
-          width,
-          height,
-          transitionRef,
-          lookRef,
-          fadeLeavingEngineLook,
-          enginePhaseRef,
-          heldForFadeRef,
-          engineDrawnRef,
-          engineInputRef,
-          blankRef,
-          yScale,
-          curves,
-          xScale,
-          isForegroundRef,
-          isGridHiddenRef,
-          projectedRef,
-          liveProjectedRef,
-          computedRef,
-          playingRef,
-          channelLabelsRef,
-          legendRef,
-          hasKeyRef,
-          channels,
-          eqResponseRef,
-          analysisRef,
-          previewPointsRef,
-          sceneViewRef,
-          fluidWaveRef,
-          fluidBarsRef,
-          motionRef,
-          sawtoothScopeRef,
-          echoWavesRef,
-          caveClockRef,
-          caveDripsRef,
-          warpClockRef,
-          warpRef,
-          arcadeClockRef,
-          arcadeRef,
-          bonfireClockRef,
-          bonfireRef,
-          stormClockRef,
-          stormRef,
-          fenceClockRef,
-          fenceRef,
-          braidClockRef,
-          braidStageRef,
-          crystalClockRef,
-          crystalRef,
-          cityClockRef,
-          cityRef,
-          roadTripRef,
-          slopeClockRef,
-          slopeFieldRef,
-          slopeFlowRef,
-          dashTrailsRef,
-          stemClockRef,
-          stemLevelsRef,
-          stemFlareRef,
-          pumpRef,
-          accentStateRef,
-          textureMotionRef,
-          shownOpacityRef,
-          shownStrokeWidthRef,
-          nightRef,
-          haloCanvasRef,
-        },
-        deltaMs,
+      const moved = inWindowInk(inkRef.current, () =>
+        drawLiveTraceFrame(
+          {
+            canvasRef,
+            contextRef,
+            visibleRef,
+            isLiveRef,
+            readFrameRef,
+            points,
+            waveformRef,
+            easedRef,
+            width,
+            height,
+            transitionRef,
+            lookRef,
+            fadeLeavingEngineLook,
+            enginePhaseRef,
+            heldForFadeRef,
+            engineDrawnRef,
+            engineInputRef,
+            blankRef,
+            yScale,
+            curves,
+            xScale,
+            isForegroundRef,
+            isGridHiddenRef,
+            projectedRef,
+            liveProjectedRef,
+            computedRef,
+            playingRef,
+            channelLabelsRef,
+            legendRef,
+            hasKeyRef,
+            channels,
+            eqResponseRef,
+            analysisRef,
+            previewPointsRef,
+            sceneViewRef,
+            fluidWaveRef,
+            fluidBarsRef,
+            motionRef,
+            sawtoothScopeRef,
+            echoWavesRef,
+            caveClockRef,
+            caveDripsRef,
+            warpClockRef,
+            warpRef,
+            arcadeClockRef,
+            arcadeRef,
+            bonfireClockRef,
+            bonfireRef,
+            stormClockRef,
+            stormRef,
+            fenceClockRef,
+            fenceRef,
+            braidClockRef,
+            braidStageRef,
+            crystalClockRef,
+            crystalRef,
+            cityClockRef,
+            cityRef,
+            roadTripRef,
+            slopeClockRef,
+            slopeFieldRef,
+            slopeFlowRef,
+            dashTrailsRef,
+            stemClockRef,
+            stemLevelsRef,
+            stemFlareRef,
+            pumpRef,
+            accentStateRef,
+            textureMotionRef,
+            shownOpacityRef,
+            shownStrokeWidthRef,
+            nightRef,
+            haloCanvasRef,
+          },
+          deltaMs,
+        ),
       );
       // The key's place after this frame, told only when it changed.
       const canvas = canvasRef.current;
@@ -661,6 +674,7 @@ const LiveTraceCanvas = ({
     look,
     points,
     stops,
+    ink,
     waveform,
     width,
   ]);

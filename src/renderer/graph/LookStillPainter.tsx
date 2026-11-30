@@ -15,11 +15,14 @@ import {
   stillSecondsOf,
   type IStillSong,
 } from './lookStillSong';
+import type { IWindowInkScope } from '../utils/windowInkScope';
 
 interface ILookStillPainterProps {
   look: IResolvedLook;
   /** What the still is kept under (`lookStillStore.ts`). */
   stillKey: string;
+  /** The colours to paint in instead of the window's, where given. */
+  ink?: IWindowInkScope;
   width: number;
   height: number;
   /** The turn is over: a still kept, or none to be had. */
@@ -37,6 +40,7 @@ interface ILookStillPainterProps {
 const LookStillPainter = ({
   look,
   stillKey,
+  ink,
   width,
   height,
   onDone,
@@ -116,6 +120,7 @@ const LookStillPainter = ({
       <LiveAudioStandIn standIn={song}>
         <LiveTraceCanvas
           picture={look}
+          ink={ink}
           onDriver={setDriver}
           curves={curves}
           xScale={xScale}

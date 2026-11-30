@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useMemo, useSyncExternalStore } from 'react';
 import type { IResolvedLook } from 'common/customLooks';
 import { subscribeRoot } from '../../utils/theme';
+import { inWindowInk, type IWindowInkScope } from '../../utils/windowInkScope';
 import { subscribeWindowSide } from '../../utils/windowSide';
 import { getWindowTintSecondary } from '../../utils/windowTint';
 import SHIPPED_STILL_FILES from './shippedStillFiles';
@@ -110,17 +111,56 @@ const subscribeStillWindow = (listener: () => void) => {
   };
 };
 
-export const useStillWindow = (): IStillWindow =>
-  useSyncExternalStore(subscribeStillWindow, readStillWindow, readStillWindow);
+/** Each scope's still window, worked out once however many tiles ask. */
+const scopedWindows = new WeakMap<IWindowInkScope, IStillWindow>();
 
-/** `readStillKind`, followed: the side and the colours' count, as one word. */
-export const useStillKind = (): Pick<IStillWindow, 'side' | 'colours'> => {
+/**
+ * The window as the shipped stills see it when drawn in `ink` instead of
+ * the colours it wears (`windowInkScope.ts`): every role read through the
+ * same readers, answering from the scope.
+ */
+export const stillWindowIn = (ink: IWindowInkScope): IStillWindow => {
+  const known = scopedWindows.get(ink);
+  if (known) {
+    return known;
+  }
+  const read = inWindowInk(ink, () => {
+    const colours = stillColours();
+    return { side: stillSide(), colours, roles: readStillRoles(colours) };
+  });
+  scopedWindows.set(ink, read);
+  return read;
+};
+
+/** The window as the stills see it, or as `ink` would draw it if given. */
+export const useStillWindow = (ink?: IWindowInkScope): IStillWindow => {
+  const live = useSyncExternalStore(
+    subscribeStillWindow,
+    readStillWindow,
+    readStillWindow,
+  );
+  return ink ? stillWindowIn(ink) : live;
+};
+
+/**
+ * `readStillKind`, followed: the side and the colours' count, as one word;
+ * in `ink`'s colours where given.
+ */
+export const useStillKind = (
+  ink?: IWindowInkScope,
+): Pick<IStillWindow, 'side' | 'colours'> => {
   const kind = useSyncExternalStore(
     subscribeStillWindow,
     readStillKind,
     readStillKind,
   );
-  const [side, colours] = kind.split(' ') as [TStillSide, TStillColours];
+  const [liveSide, liveColours] = kind.split(' ') as [
+    TStillSide,
+    TStillColours,
+  ];
+  const scoped = ink ? stillWindowIn(ink) : undefined;
+  const side = scoped?.side ?? liveSide;
+  const colours = scoped?.colours ?? liveColours;
   return useMemo(() => ({ side, colours }), [side, colours]);
 };
 

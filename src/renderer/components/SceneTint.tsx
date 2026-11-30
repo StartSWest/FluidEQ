@@ -25,9 +25,7 @@ import {
   type TSceneStopColours,
 } from '../utils/sceneDayColours';
 import { studioDraftOwner, useDraftedSides } from '../utils/windowColourDraft';
-import { LAGOON_SKY } from '../utils/rainbowPalette';
 import {
-  tintedLagoon,
   useWindowTint,
   useWindowTintColour,
   useWindowTintSecondChosen,
@@ -35,12 +33,11 @@ import {
 } from '../utils/windowTint';
 import { isUsableGlow } from '../utils/pickedWindow';
 import { labOf } from '../utils/windowFill';
-import { isHueless, withoutHue } from '../utils/windowLight';
+import { ownWindowRequest } from '../utils/ownWindow';
 import { skyFromSwatch } from '../utils/sceneTint';
 import {
   skyFromWindowColours,
   windowColoursFromStops,
-  windowColoursOfSky,
 } from '../utils/sceneOwnColours';
 import { useStudioAppColours } from '../utils/sceneAppColours';
 import { useListenerParams } from '../utils/sceneParamStore';
@@ -48,10 +45,10 @@ import useSceneWindowColours from '../utils/useSceneWindowColours';
 import { useUsableMemberScenes } from '../utils/memberScenes';
 import { useUsableScenes } from '../utils/scenePacks';
 import {
-  lendSceneSky,
   recallSceneSky,
   showSceneSky,
   showWindowColours,
+  showWindowRequest,
   studioSkyKey,
   useAmpHoldsWindow,
   useSceneTintEnabled,
@@ -319,53 +316,15 @@ const SceneTint = () => {
     // color via app color slider"): it was the bare theme, with no slider that
     // moved it.
     if (!isSceneLook || !isEnabled) {
-      // No visualizer chosen: the window wears Lagoon (`LAGOON_SKY`), Rainbow
-      // mode or not. Rainbow on used to lend it and Rainbow off to put the
-      // bare theme back, so the switch changed every pane and the floor under
-      // them; Ivan wants the two identical, in Rainbow's colours ("app or
-      // pane … need to be exactly the same with rainbow and no rainbow, and I
-      // want the one that rainbow on has now", 2026-09-27). Rainbow changes
-      // only what is drawn in its stops. Lent, so it fades out toward Black,
-      // which is black and grey ("moving toward the 0 make it no tinting").
-      // The listener's own colour where they chose one (Ivan, 2026-10-25:
-      // "add a colour tint option ... choose any colour", `windowTint.ts`),
-      // held at every Brightness as Colours holds a scene's: a colour picked
-      // by hand that faded away toward Black left the controls untinted
-      // there ("when brightness is zero it's not tinting the controls").
-      // "On" is the first colour, or the second where there is one
-      // (`IOwnOn`), whichever way the first is worn.
-      const on = { second: ownSecond };
-      if (tint !== undefined && tintColour !== undefined) {
-        // A colour picked whole (`windowTint.ts`): worn as picked, the
-        // buttons and the curve in exactly it, black included on a white
-        // window; the panes are Lagoon's turned to its hue. The glow is
-        // "on" as `on` says, so the glyphs drawn from this sky show it too.
-        // A colour with no hue (black, grey, white) has no hue to turn the
-        // panes to: they took the picker's slider's leftover hue, and black
-        // picked put the window on a brown floor (Ivan, 2026-11-18). There
-        // the panes are Lagoon's at their own lightness, in grey, and the
-        // window is monochrome (`filledOn`).
-        const lent = windowColoursOfSky(tintedLagoon(tint));
-        const colours = {
-          ...lent,
-          surface: isHueless(tintColour)
-            ? withoutHue(lent.surface)
-            : lent.surface,
-          accent: tintColour,
-          glow: ownSecond ?? tintColour,
-        };
-        showWindowColours(
-          colours,
-          skyFromWindowColours(colours),
-          fade,
-          'held',
-          on,
-        );
-      } else if (tint === undefined) {
-        lendSceneSky(LAGOON_SKY, fade, on);
-      } else {
-        showSceneSky(tintedLagoon(tint), fade, 'held', on);
-      }
+      // No visualizer chosen: the window in its own colours, the listener's
+      // Tint or Lagoon, Rainbow mode or not (Ivan, 2026-09-27: "app or pane
+      // … need to be exactly the same with rainbow and no rainbow"). Decided
+      // in `ownWindowRequest`, which the look picker draws its standard
+      // looks in too, so a tile shows the colours this puts on the window.
+      showWindowRequest(
+        ownWindowRequest({ tint, colour: tintColour, second: ownSecond }),
+        fade,
+      );
       return;
     }
     if (own) {

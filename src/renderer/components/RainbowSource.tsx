@@ -36,9 +36,8 @@ import {
   useWindowTintColour,
   useWindowTintSecondChosen,
   useWindowTintSecondary,
-  windowPrimaryColour,
-  windowTintStops,
 } from '../utils/windowTint';
+import { ownWindowStops } from '../utils/ownWindow';
 
 /**
  * `sides` without a set the app measured off the scene's picture. A drawing
@@ -156,7 +155,7 @@ const RainbowSource = () => {
   const second = useWindowTintSecondary();
   const secondChosen = useWindowTintSecondChosen();
   const ownStops = useMemo(
-    () => windowTintStops(windowPrimaryColour(tint, picked), second).join(' '),
+    () => ownWindowStops({ tint, colour: picked, second }).join(' '),
     [tint, picked, second],
   );
   // THE LISTENER'S OWN COLOURS OVER A SCENE'S, where they say so. With a

@@ -15,6 +15,7 @@ import ShippedLookStill from './lookStills/ShippedLookStill';
 import { shippedStillOf } from './lookStills/shippedStill';
 import { fetchShippedStills } from './lookStills/stillFetch';
 import { STILL_BOX, STILL_COLOURS, STILL_SIDES } from './lookStills/stillSize';
+import { useStandardLookInk } from './standardLookInk';
 
 /** Every still `look` ships with: each side of the Brightness, one colour and many. */
 const everyShippedStill = (look: IResolvedLook) =>
@@ -50,7 +51,10 @@ const GalleryLookStill = ({
   /** The bar is away with the rest of the chrome. */
   isAsleep: boolean;
 }) => {
-  const paintKey = useStillPaintKey();
+  // A standard look in the colours the window takes once it is picked, as
+  // in the look picker (`useStandardLookInk`).
+  const ink = useStandardLookInk();
+  const paintKey = useStillPaintKey(ink);
   const {
     stillKey,
     stillWindow,
@@ -59,7 +63,7 @@ const GalleryLookStill = ({
     picture,
     unavailable,
     arriving,
-  } = usePlateStill(look, paintKey);
+  } = usePlateStill(look, paintKey, ink);
   // Every still of this look in memory before the window asks for it: the
   // Brightness crossing its middle, or the Tint taking a second colour, puts
   // another still on the plate in the same frame rather than a bare plate
@@ -91,6 +95,7 @@ const GalleryLookStill = ({
         style={look.style}
         palette={look.palette}
         colours={look.colours}
+        drawIn={ink}
       />
     );
   }
@@ -116,6 +121,7 @@ const GalleryLookStill = ({
           <LookStillPainter
             look={look}
             stillKey={stillKey}
+            ink={ink}
             width={drawn.width}
             height={drawn.height}
             onDone={done}

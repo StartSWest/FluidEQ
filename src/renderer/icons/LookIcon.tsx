@@ -16,13 +16,14 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { useId } from 'react';
+import { useId, useMemo } from 'react';
 import {
   GraphPalette,
   GraphStyle,
   resolveGraphPalette,
 } from 'common/graphStyles';
-import { useWindowLookColours } from '../utils/windowInk';
+import { useWindowLookColours, windowLookColours } from '../utils/windowInk';
+import { inWindowInk, type IWindowInkScope } from '../utils/windowInkScope';
 import { isTraceGradient, resolveTracePaint } from '../graph/liveTracePaint';
 
 /**
@@ -642,6 +643,11 @@ interface ILookIconProps {
    */
   colours?: readonly string[];
   className?: string;
+  /**
+   * The colours to draw in instead of the window's (`windowInkScope.ts`):
+   * the look picker's, while a scene lends the window its own.
+   */
+  drawIn?: IWindowInkScope;
 }
 
 const LookIcon = ({
@@ -649,12 +655,20 @@ const LookIcon = ({
   palette,
   colours = [],
   className,
+  drawIn,
 }: ILookIconProps) => {
   const glyph = GLYPHS[FORM_GLYPHS[style]];
   const ownPalette = resolveGraphPalette(style, palette);
   // With no colours of its own the look is drawn in the window's, and so is
   // its icon.
-  const windowColours = useWindowLookColours(ownPalette);
+  const liveColours = useWindowLookColours(ownPalette);
+  const windowColours = useMemo(
+    () =>
+      drawIn
+        ? inWindowInk(drawIn, () => windowLookColours(ownPalette))
+        : liveColours,
+    [drawIn, ownPalette, liveColours],
+  );
   const paint = resolveTracePaint(
     ownPalette,
     colours.length > 0 ? colours : windowColours,

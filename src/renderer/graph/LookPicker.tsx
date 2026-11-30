@@ -43,6 +43,7 @@ import { isInsideAnchoredMenu } from '../widgets/AnchoredMenu';
 import LookPickerBody from './LookPickerBody';
 import LookPickerWindow from './LookPickerWindow';
 import { shippedStillOf, useStillKind } from './lookStills/shippedStill';
+import { useStandardLookInk } from './standardLookInk';
 import { fetchShippedStills } from './lookStills/stillFetch';
 import {
   freshnessOf,
@@ -170,8 +171,11 @@ const LookPicker = ({
   );
   // The standard looks' stills fetched while the picker is still shut, in
   // the colours the window wears, so its first frame finds every one in
-  // memory and paints the whole grid at once (`ShippedLookStill`).
-  const stillKind = useStillKind();
+  // memory and paints the whole grid at once (`ShippedLookStill`). In the
+  // colours the tiles draw them in, which while a scene lends the window its
+  // own are the window's own (`useStandardLookInk`).
+  const standardInk = useStandardLookInk();
+  const stillKind = useStillKind(standardInk);
   useEffect(() => {
     fetchShippedStills(
       styleRows.flatMap((row) => {

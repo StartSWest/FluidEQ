@@ -29,6 +29,7 @@ import ShippedLookStill from './lookStills/ShippedLookStill';
 import { useTileGrid } from './LookStyleGrid';
 import type { ILookTileLoop } from './lookTileLoop';
 import { useTileSound } from './lookTileSound';
+import type { IWindowInkScope } from '../utils/windowInkScope';
 
 /**
  * A kept still serves a tile within this share of the width it was drawn
@@ -56,6 +57,7 @@ const LookTileLive = ({
   width,
   height,
   running,
+  ink,
   onFirstFrame,
   onSettled,
 }: {
@@ -65,6 +67,7 @@ const LookTileLive = ({
   width: number;
   height: number;
   running: boolean;
+  ink: IWindowInkScope | undefined;
   onFirstFrame: () => void;
   onSettled: (canvas: HTMLCanvasElement) => void;
 }) => {
@@ -138,6 +141,7 @@ const LookTileLive = ({
     <LiveAudioStandIn standIn={sound}>
       <LiveTraceCanvas
         picture={look}
+        ink={ink}
         onDriver={onDriver}
         curves={curves}
         xScale={xScale}
@@ -222,7 +226,7 @@ const LookTileArt = ({
   playing: boolean;
 }) => {
   const { ref, box, inView } = usePlate();
-  const { loop, paintKey, wantSound } = useTileGrid();
+  const { loop, paintKey, ink, wantSound } = useTileGrid();
   const sound = useTileSound();
   // Followed, not read once: Animations off stills every tile at once.
   const reduced = useReducedMotion();
@@ -239,7 +243,7 @@ const LookTileArt = ({
     picture,
     unavailable,
     arriving,
-  } = usePlateStill(look, paintKey);
+  } = usePlateStill(look, paintKey, ink);
   const stillRef = useRef<HTMLElement | null>(null);
   const drawn = drawnSizeOf(look.style, box);
   // A shipped still serves every size: it is drawn for the plate's shape
@@ -357,6 +361,7 @@ const LookTileArt = ({
           style={look.style}
           palette={look.palette}
           colours={look.colours}
+          drawIn={ink}
         />
       )}
       {mine && !fits && (
@@ -364,6 +369,7 @@ const LookTileArt = ({
           <LookStillPainter
             look={look}
             stillKey={stillKey}
+            ink={ink}
             width={drawn.width}
             height={drawn.height}
             onDone={done}
@@ -379,6 +385,7 @@ const LookTileArt = ({
             width={drawn.width}
             height={drawn.height}
             running={live}
+            ink={ink}
             onFirstFrame={hideStill}
             onSettled={keepSettled}
           />

@@ -785,9 +785,14 @@ const withInks = (
   };
 };
 
-/** The tokens for the sky wanted now, toned from the theme at `shade`. */
-const tonedPalette = (shade: number, brightness: number) => {
-  if (!wanted) {
+/** The tokens for `sky` in `tone`, toned from the theme at `shade`. */
+const tonedPalette = (
+  sky: ISceneSky | undefined,
+  tone: TSkyTone,
+  shade: number,
+  brightness: number,
+) => {
+  if (!sky) {
     return undefined;
   }
   // A lent sky at Black lends no colour to the surfaces (`lentSkyReach`), and
@@ -795,19 +800,19 @@ const tonedPalette = (shade: number, brightness: number) => {
   // arrows and the DSP's curves - which take a scene's colours while
   // `data-scene-tint` says one is lent - jumped to colours of their own
   // between Brightness 1 and 0.
-  const reach = wantedTone === 'lent' ? lentSkyReach(shade) : 1;
+  const reach = tone === 'lent' ? lentSkyReach(shade) : 1;
   const base = readThemeBase(shade);
-  const palette = tintThemePalette(base, wanted, reach);
+  const palette = tintThemePalette(base, sky, reach);
   // A visualizer's colours, below the knee: every surface walks down from
   // the knee's colour (`darkenSurfaces`). A lent sky keeps its own walk,
   // which fades the colour out toward Black on purpose (`lentSkyReach`).
   const walked =
-    wantedTone !== 'lent' && brightness < DARK_KNEE
+    tone !== 'lent' && brightness < DARK_KNEE
       ? darkenSurfaces(
           palette,
           tintThemePalette(
-            readKneeBase(toneShadeOf(wantedTone, DARK_KNEE)),
-            wanted,
+            readKneeBase(toneShadeOf(tone, DARK_KNEE)),
+            sky,
             reach,
           ),
           brightness,
@@ -856,6 +861,65 @@ const withOwnOn = (
 };
 
 /**
+ * Everything that decides what the window wears: a sky and how it meets the
+ * Brightness, colours somebody named and who walks them through the day,
+ * and "on" in the window's own colours. `showSky` takes one, and
+ * `windowTokensFor` answers what one looks like without wearing it.
+ */
+export interface IWindowRequest {
+  sky: ISceneSky | undefined;
+  tone: TSkyTone;
+  picked: ISceneWindowColours | undefined;
+  walk: TSurfaceWalk;
+  on: IOwnOn | undefined;
+}
+
+/**
+ * The tokens `request` writes on the root at `brightness`; undefined for the
+ * theme as it is. The one rule for both the root's paint and every picture
+ * of the window in colours it is not wearing (`windowTokensFor`), so the two
+ * can never drift apart.
+ */
+const wornTokens = (
+  request: IWindowRequest,
+  brightness: number,
+): Readonly<Record<string, string>> | undefined => {
+  const shade = toneShadeOf(request.tone, brightness);
+  const picked =
+    request.picked && pickedWindow(request.picked, brightness, request.walk);
+  const worn: Readonly<Record<string, string>> | undefined = picked
+    ? picked.tokens
+    : tonedPalette(request.sky, request.tone, shade, brightness);
+  return worn && request.on
+    ? withOwnOn(worn, request.on, shade, isLightShade(brightness))
+    : worn;
+};
+
+/**
+ * Every token a paint writes, as the root would carry it if it wore
+ * `request` at `brightness`: what the paint writes, and the theme's own
+ * value at that Brightness wherever it would write nothing. For drawing a
+ * picture of the window in colours it is not wearing yet - a standard look
+ * in the look picker while a scene lends the window its colours
+ * (`useStandardLookInk`) - from the very rule the paint follows.
+ */
+export const windowTokensFor = (
+  request: IWindowRequest,
+  brightness: number,
+): Readonly<Record<string, string>> => {
+  const shown = wornTokens(request, brightness);
+  const theme: Readonly<Record<string, string>> = baseOf(brightness);
+  const tokens: Record<string, string> = {};
+  PAINTED_TOKENS.forEach((token) => {
+    const value = shown?.[token] ?? theme[token];
+    if (value) {
+      tokens[token] = value;
+    }
+  });
+  return tokens;
+};
+
+/**
  * The root, repainted to whatever is wanted at the moment it runs — never to
  * what was wanted when a fade was asked for. A fade's update waits for the
  * old frame to be captured, and a change that lands at once in between would
@@ -863,17 +927,18 @@ const withOwnOn = (
  */
 const paint = () => {
   const { style } = document.documentElement;
-  const shade = toneShadeOf(wantedTone, getThemeShade());
   const brightness = getThemeShade();
-  const picked =
-    wantedPicked && pickedWindow(wantedPicked, brightness, wantedWalk);
-  const worn: Readonly<Record<string, string>> | undefined = picked
-    ? picked.tokens
-    : tonedPalette(shade, brightness);
-  const shown =
-    worn && wantedOn
-      ? withOwnOn(worn, wantedOn, shade, isLightShade(brightness))
-      : worn;
+  const shade = toneShadeOf(wantedTone, brightness);
+  const shown = wornTokens(
+    {
+      sky: wanted,
+      tone: wantedTone,
+      picked: wantedPicked,
+      walk: wantedWalk,
+      on: wantedOn,
+    },
+    brightness,
+  );
   PAINTED_TOKENS.forEach((token) => {
     const value = shown?.[token];
     if (value) {
@@ -1029,6 +1094,21 @@ export const showSceneSky = (
  */
 export const lendSceneSky = (sky: ISceneSky, fade: boolean, on: IOwnOn) =>
   showSky(sky, 'lent', fade, undefined, on);
+
+/**
+ * Put the window in `request` as a whole: the window's own colours
+ * (`ownWindowRequest`), whose sky, tone and named colours are decided in one
+ * place for the paint and for the look picker's pictures alike.
+ */
+export const showWindowRequest = (request: IWindowRequest, fade: boolean) =>
+  showSky(
+    request.sky,
+    request.tone,
+    fade,
+    request.picked,
+    request.on,
+    request.walk,
+  );
 
 /**
  * Put the window in colours somebody named - the listener's own for a scene,
