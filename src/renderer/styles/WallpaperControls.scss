@@ -451,6 +451,41 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
+// FluidWallpapers plays the desktop (`PeerDesktopNotice`): the errors'
+// panel in the accent, the monitor's tile, the sentence, and the way on. The
+// button keeps to one line and goes under the sentence when it has no room
+// beside it (German and Russian at the dialog's narrowest).
+.wallpaper-peer-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, $secondary-light 30%, transparent);
+  border-radius: $radius-s;
+  background: color-mix(in srgb, $secondary-default 8%, transparent);
+
+  .wallpaper-status__mark {
+    width: 30px;
+    height: 30px;
+    border-radius: $radius-xs;
+  }
+
+  .button {
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+  }
+}
+
+.wallpaper-peer-notice__text {
+  flex: 1 1 260px;
+  min-width: 0;
+  margin: 0;
+  color: $text-muted;
+  font-size: $text-small;
+  line-height: 1.45;
+}
+
 .wallpaper-dialog__error-monitor {
   color: $ink;
   font-weight: $weight-semibold;

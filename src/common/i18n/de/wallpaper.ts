@@ -103,6 +103,10 @@ const wallpaper = {
     'FluidWallpapers spielt Ihren Desktop ab und kann diese Szene nicht abspielen. Dieser Bildschirm zeigt weiter, was er zeigte.',
   'wallpaper.error.peerFailed':
     'FluidWallpapers spielt Ihren Desktop ab und konnte diese Szene nicht auf diesen Bildschirm bringen. Versuchen Sie es erneut.',
+  'wallpaper.peer.notice':
+    'FluidWallpapers spielt Ihren Desktop ab. Szenen, die Sie hier festlegen, laufen dort; wie sie laufen (Tageszeit, Ruhig, Welle, Maus), stellen Sie in FluidWallpapers ein.',
+  'wallpaper.peer.open': 'In FluidWallpapers öffnen',
+  'wallpaper.status.inPeer': 'Läuft in FluidWallpapers',
 } as const;
 
 export default wallpaper;

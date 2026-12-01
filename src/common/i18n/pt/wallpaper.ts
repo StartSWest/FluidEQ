@@ -101,6 +101,10 @@ const wallpaper = {
     'O FluidWallpapers está reproduzindo sua área de trabalho e não pode reproduzir esta cena. Essa tela continua com o que mostrava.',
   'wallpaper.error.peerFailed':
     'O FluidWallpapers está reproduzindo sua área de trabalho e não conseguiu colocar esta cena nessa tela. Tente novamente.',
+  'wallpaper.peer.notice':
+    'O FluidWallpapers está reproduzindo sua área de trabalho. As cenas que você define aqui tocam lá; como elas tocam (hora do dia, Calmo, a onda, o mouse) é ajustado no FluidWallpapers.',
+  'wallpaper.peer.open': 'Abrir no FluidWallpapers',
+  'wallpaper.status.inPeer': 'Reproduzindo no FluidWallpapers',
 } as const;
 
 export default wallpaper;

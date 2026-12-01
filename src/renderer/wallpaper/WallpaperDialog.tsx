@@ -26,8 +26,11 @@ import {
   useMonitorLayout,
 } from './MonitorStage';
 import MonitorScenePreview, { useMonitorScene } from './MonitorScenePreview';
-import { ERROR_KEYS } from './wallpaperCopy';
+import PeerDesktopNotice, {
+  usePlayedByFluidWallpapers,
+} from './PeerDesktopNotice';
 import {
+  WallpaperDialogErrors,
   WallpaperDialogSettings,
   WallpaperMotionPicker,
 } from './WallpaperDialogParts';
@@ -65,6 +68,7 @@ export default function WallpaperDialog({
     useStandingChoices();
   const operation = useWallpaperMutation();
   const lookOf = useWallpaperLooks();
+  const heldElsewhere = usePlayedByFluidWallpapers();
   const monitorName = useMonitorName();
   const layout = useMonitorLayout(displays);
   const { placements } = layout;
@@ -350,6 +354,7 @@ export default function WallpaperDialog({
           </>
         }
       >
+        <PeerDesktopNotice />
         <section className="wallpaper-dialog__monitors">
           <div className="wallpaper-dialog__section-head">
             <span className="wallpaper-dialog__section-copy">
@@ -450,7 +455,7 @@ export default function WallpaperDialog({
         <WallpaperMotionPicker
           motion={motion}
           onMotion={setMotionChoice}
-          disabled={operation.pending}
+          disabled={operation.pending || heldElsewhere}
         />
 
         <WallpaperDialogSettings
@@ -467,27 +472,10 @@ export default function WallpaperDialog({
           pauseOnBattery={pauseOnBattery}
           onPauseOnBattery={setPauseOnBattery}
           disabled={operation.pending}
+          heldElsewhere={heldElsewhere}
         />
 
-        {failures.length > 0 && (
-          <ul className="wallpaper-dialog__errors" role="alert">
-            {failures.map((failure) => {
-              const placement = placements.find(
-                (entry) => entry.display.id === failure.displayId,
-              );
-              return (
-                <li key={failure.displayId}>
-                  {placement && (
-                    <span className="wallpaper-dialog__error-monitor">
-                      {monitorName(placement)}
-                    </span>
-                  )}
-                  <span>{t(ERROR_KEYS[failure.error ?? 'unavailable'])}</span>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        <WallpaperDialogErrors failures={failures} placements={placements} />
       </DialogFrame>
     </div>,
     document.body,

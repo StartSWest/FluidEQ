@@ -94,7 +94,7 @@ export function SetDesktopButton({ lookId }: { lookId: string }) {
 /** One line for every monitor's background, beside the Visualizers title. */
 export function WallpaperStatus() {
   const { t } = useTranslation();
-  const { supported, screens } = useWallpaperState();
+  const { supported, screens, playedBy } = useWallpaperState();
   const operation = useWallpaperMutation();
   if (!supported || screens.length === 0) {
     return null;
@@ -137,6 +137,9 @@ export function WallpaperStatus() {
   } else if (running.length === 0) {
     tone = 'starting';
     status = t('wallpaper.status.starting');
+  } else if (playedBy === 'fluidwallpapers') {
+    // Its engine plays them, and how they play is set there: Manage says so.
+    status = t('wallpaper.status.inPeer');
   } else {
     status =
       running.length > 1

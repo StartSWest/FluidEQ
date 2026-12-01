@@ -58,6 +58,9 @@ const wallpaperBridge = {
   /** The person's Pause or Resume; without ids, every monitor. */
   pauseWallpaper: (request: IWallpaperPause): Promise<unknown> =>
     ipcRenderer.invoke(WALLPAPER.pause, request),
+  /** FluidWallpapers forward, on its desktop settings (engine priority). */
+  openWallpaperInPeer: (): Promise<unknown> =>
+    ipcRenderer.invoke(WALLPAPER.openInPeer),
   onWallpaperState: (listener: (state: unknown) => void) => {
     const receive = (_event: IpcRendererEvent, state: unknown) =>
       listener(state);

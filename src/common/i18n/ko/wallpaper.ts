@@ -104,6 +104,10 @@ const wallpaper = {
     'FluidWallpapers가 데스크탑을 재생 중이어서 이 장면을 재생할 수 없습니다. 해당 화면은 보여 주던 내용을 그대로 유지합니다.',
   'wallpaper.error.peerFailed':
     'FluidWallpapers가 데스크탑을 재생 중이지만 이 장면을 해당 화면에 놓지 못했습니다. 다시 시도해 보세요.',
+  'wallpaper.peer.notice':
+    'FluidWallpapers가 데스크탑을 재생하고 있습니다. 여기서 설정한 장면은 그곳에서 재생되며, 재생 방식(시간대, 진정, 파형, 마우스)은 FluidWallpapers에서 설정합니다.',
+  'wallpaper.peer.open': 'FluidWallpapers에서 열기',
+  'wallpaper.status.inPeer': 'FluidWallpapers에서 재생 중',
 } satisfies Partial<Dictionary>;
 
 export default wallpaper;

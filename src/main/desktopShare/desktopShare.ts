@@ -65,10 +65,8 @@ import { createTakes } from './takes';
  *
  * With a peer that also declared `send` (FluidWallpapers' engine-priority
  * spec, §8): while it runs, its engine is the only one on the desktop.
- * - **Nothing of ours starts** while it is connected (`holds`), at launch
- *   included; ours never takes.
- * - **A set is sent** (`send`, `sends.ts`), the member's own scenes as the
- *   pack itself when it asks (`want`).
+ * - **Nothing of ours starts** while it is connected; ours never takes.
+ * - **A set is sent** (`sends.ts`), our own scenes as packs (`want`).
  * - **Its automatic take is granted** whatever we play: it comes once its
  *   engine plays every monitor we played (its takeover, §4), so ours lets go
  *   with no gap; we never let go before it asks.
@@ -162,8 +160,7 @@ export const createDesktopShare = ({
       !theirs ||
       !peerPlays() ||
       held.length === 0 ||
-      // Engine priority: it plays first and then asks (`take auto`); ours
-      // letting go here, before its monitors are up, would blank them.
+      // It plays first, then asks (`take auto`): letting go now blanks it.
       sendPeer()
     ) {
       bothOnVerdict = undefined;
@@ -408,6 +405,9 @@ export const createDesktopShare = ({
       peerShared = peerReads(peer, 'take');
       peerSent = peerReads(peer, 'set');
       tell();
+      if (peerSent) {
+        desk?.sharingChanged();
+      }
     });
     link.onMessage(onMessage);
     link.onDisconnected(onGone);

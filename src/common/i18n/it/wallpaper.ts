@@ -102,6 +102,10 @@ const wallpaper = {
     'FluidWallpapers sta riproducendo il tuo desktop e non può riprodurre questa scena. Quello schermo continua a mostrare ciò che mostrava.',
   'wallpaper.error.peerFailed':
     'FluidWallpapers sta riproducendo il tuo desktop e non è riuscito a mettere questa scena su quello schermo. Riprova.',
+  'wallpaper.peer.notice':
+    'FluidWallpapers sta riproducendo il tuo desktop. Le scene impostate qui vengono riprodotte lì; come vengono riprodotte (momento del giorno, Calmo, l’onda, il mouse) si regola in FluidWallpapers.',
+  'wallpaper.peer.open': 'Apri in FluidWallpapers',
+  'wallpaper.status.inPeer': 'In riproduzione in FluidWallpapers',
 } as const;
 
 export default wallpaper;

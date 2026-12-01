@@ -3,6 +3,7 @@ import {
   WALLPAPER_MOTIONS,
   type IWallpaperDaylight,
   type IWallpaperWave,
+  type TWallpaperError,
   type TWallpaperMotion,
 } from 'common/wallpaper';
 import {
@@ -15,7 +16,9 @@ import { snapPercent } from '../utils/percentSnaps';
 import { useTranslation } from '../utils/I18nContext';
 import SegmentedControl from '../widgets/SegmentedControl';
 import Switch from '../widgets/Switch';
-import { FRAME_RATE_COPY, MOTION_COPY } from './wallpaperCopy';
+import { useMonitorName } from './MonitorStage';
+import type { IMonitorPlacement } from './monitorLayout';
+import { ERROR_KEYS, FRAME_RATE_COPY, MOTION_COPY } from './wallpaperCopy';
 import WallpaperDaylightControl from './WallpaperDaylightControl';
 import rangeFill from '../utils/rangeFill';
 import '../styles/Dsp.scss';
@@ -94,6 +97,12 @@ interface IWallpaperDialogSettingsProps {
   pauseOnBattery: boolean;
   onPauseOnBattery: (pause: boolean) => void;
   disabled: boolean;
+  /**
+   * FluidWallpapers' engine plays the desktop, and how its wallpapers play is
+   * set there (`PeerDesktopNotice` says so): everything here but the frame
+   * rate, which travels with each scene, stands still.
+   */
+  heldElsewhere?: boolean;
 }
 
 /**
@@ -113,9 +122,11 @@ export function WallpaperDialogSettings({
   onFrameRate,
   pauseOnBattery,
   onPauseOnBattery,
-  disabled,
+  disabled: busy,
+  heldElsewhere = false,
 }: IWallpaperDialogSettingsProps) {
   const { t } = useTranslation();
+  const disabled = busy || heldElsewhere;
   const waveHeightId = useId();
   const wavePositionId = useId();
   const followId = useId();
@@ -226,7 +237,7 @@ export function WallpaperDialogSettings({
         <SegmentedControl
           name={t('wallpaper.frameRate')}
           value={frameRate}
-          isDisabled={disabled}
+          isDisabled={busy}
           options={WALLPAPER_FRAME_RATES.map((rate) => ({
             value: rate,
             label: t(FRAME_RATE_COPY[rate].name),
@@ -254,5 +265,39 @@ export function WallpaperDialogSettings({
         />
       </div>
     </div>
+  );
+}
+
+/** Why each chosen monitor did not take the visualizer, under the choices. */
+export function WallpaperDialogErrors({
+  failures,
+  placements,
+}: {
+  failures: readonly { displayId: number; error?: TWallpaperError }[];
+  placements: readonly IMonitorPlacement[];
+}) {
+  const { t } = useTranslation();
+  const monitorName = useMonitorName();
+  if (failures.length === 0) {
+    return null;
+  }
+  return (
+    <ul className="wallpaper-dialog__errors" role="alert">
+      {failures.map((failure) => {
+        const placement = placements.find(
+          (entry) => entry.display.id === failure.displayId,
+        );
+        return (
+          <li key={failure.displayId}>
+            {placement && (
+              <span className="wallpaper-dialog__error-monitor">
+                {monitorName(placement)}
+              </span>
+            )}
+            <span>{t(ERROR_KEYS[failure.error ?? 'unavailable'])}</span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

@@ -102,6 +102,10 @@ const wallpaper = {
     'FluidWallpapers がデスクトップを再生中のため、このシーンを再生できません。その画面はそれまでの表示のままです。',
   'wallpaper.error.peerFailed':
     'FluidWallpapers がデスクトップを再生中ですが、このシーンをその画面に配置できませんでした。もう一度お試しください。',
+  'wallpaper.peer.notice':
+    'FluidWallpapers がデスクトップを再生しています。ここで設定したシーンはそちらで再生され、再生のしかた（時刻、穏やか、波、マウス）は FluidWallpapers で設定します。',
+  'wallpaper.peer.open': 'FluidWallpapers で開く',
+  'wallpaper.status.inPeer': 'FluidWallpapers で再生中',
 } as const;
 
 export default wallpaper;

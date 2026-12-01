@@ -226,6 +226,11 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
       screens: peerSends ? peerSends.screens(withTakes) : withTakes,
       pauseOnBattery,
       frameRate,
+      // FluidWallpapers' engine plays every monitor: the window says so
+      // where its controls would otherwise do nothing.
+      ...(sharing?.mustSend() === true
+        ? { playedBy: 'fluidwallpapers' as const }
+        : {}),
     };
   };
 

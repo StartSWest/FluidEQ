@@ -12,6 +12,9 @@ import MenuIcon from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
 import useModalKeys from '../utils/useModalKeys';
 import LookSwatch from './LookSwatch';
+import PeerDesktopNotice, {
+  usePlayedByFluidWallpapers,
+} from './PeerDesktopNotice';
 import { useMonitorScene } from './MonitorScenePreview';
 import {
   MonitorFace,
@@ -100,6 +103,7 @@ export default function WallpaperManageDialog({
   const { displays, screens, pauseOnBattery } = useWallpaperState();
   const operation = useWallpaperMutation();
   const lookOf = useWallpaperLooks();
+  const playedByPeer = usePlayedByFluidWallpapers();
   const monitorName = useMonitorName();
   const layout = useMonitorLayout(displays);
   const { placements } = layout;
@@ -178,6 +182,7 @@ export default function WallpaperManageDialog({
           </>
         }
       >
+        <PeerDesktopNotice />
         <MonitorStage layout={layout} label={t('wallpaper.monitors')}>
           {(placement) => {
             const screen = screens.find(
@@ -221,9 +226,12 @@ export default function WallpaperManageDialog({
               const look = lookOf(screen.lookId, screen.peer);
               // How it plays is set as a set is, which needs a scene this
               // library knows; Pause and Stop reach any monitor that plays.
+              // While FluidWallpapers' engine plays it, how it plays is set
+              // there (the notice above says so): none of these reach it.
               const tunable =
                 playsHere(screen) &&
                 screen.phase !== 'error' &&
+                !(playedByPeer && screen.peer !== undefined) &&
                 (screen.peer === undefined || look.picture !== undefined);
               const paused = pausedByPerson(screen);
               return (

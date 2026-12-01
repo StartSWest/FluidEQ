@@ -102,6 +102,10 @@ const wallpaper = {
     'FluidWallpapers está reproduciendo tu escritorio y no puede reproducir esta escena. Esa pantalla sigue con lo que mostraba.',
   'wallpaper.error.peerFailed':
     'FluidWallpapers está reproduciendo tu escritorio y no pudo poner esta escena en esa pantalla. Inténtalo de nuevo.',
+  'wallpaper.peer.notice':
+    'FluidWallpapers está reproduciendo tu escritorio. Las escenas que pongas aquí se reproducen allí; cómo se reproducen (hora del día, Tranquilo, la onda, el ratón) se ajusta en FluidWallpapers.',
+  'wallpaper.peer.open': 'Abrir en FluidWallpapers',
+  'wallpaper.status.inPeer': 'Reproduciendo en FluidWallpapers',
 } as const;
 
 export default wallpaper;

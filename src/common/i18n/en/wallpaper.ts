@@ -101,6 +101,10 @@ const wallpaper = {
     'FluidWallpapers is playing your desktop and can’t play this scene. That screen keeps what it was showing.',
   'wallpaper.error.peerFailed':
     'FluidWallpapers is playing your desktop and couldn’t put this scene on that screen. Try again.',
+  'wallpaper.peer.notice':
+    'FluidWallpapers is playing your desktop. Scenes you set here play there; how they play (time of day, calm, the wave, the mouse) is set in FluidWallpapers.',
+  'wallpaper.peer.open': 'Open in FluidWallpapers',
+  'wallpaper.status.inPeer': 'Playing in FluidWallpapers',
 } as const;
 
 export default wallpaper;

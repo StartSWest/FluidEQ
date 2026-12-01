@@ -27,6 +27,7 @@ interface IWallpaperBridge {
   startWallpaper?: (request: IWallpaperStart) => Promise<unknown>;
   stopWallpaper?: (displayIds?: number[]) => Promise<unknown>;
   pauseWallpaper?: (request: IWallpaperPause) => Promise<unknown>;
+  openWallpaperInPeer?: () => Promise<unknown>;
   setSceneTuning?: (tuning: Record<string, IWallpaperTuning>) => void;
   setGraphLook?: (lookId: string) => void;
   setGraphDaylight?: (daylight: TWallpaperDaylight) => void;
@@ -231,3 +232,14 @@ export const pauseWallpaper = (
     // Unanswered, nothing is known to have changed.
     () => state,
   );
+
+/**
+ * Brings FluidWallpapers forward on its desktop settings, while its engine
+ * plays every monitor (`IWallpaperState.playedBy`): how its wallpapers play
+ * is set there. Main opens one fixed link; nothing here changes the state.
+ */
+export const openInFluidWallpapers = (): void => {
+  bridge()
+    ?.openWallpaperInPeer?.()
+    .catch(() => undefined);
+};

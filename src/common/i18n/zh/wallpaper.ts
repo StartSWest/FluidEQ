@@ -86,6 +86,10 @@ const wallpaper = {
     'FluidWallpapers 正在播放你的桌面，无法播放此场景。该屏幕保持原来的显示。',
   'wallpaper.error.peerFailed':
     'FluidWallpapers 正在播放你的桌面，但未能将此场景放到该屏幕上。请重试。',
+  'wallpaper.peer.notice':
+    'FluidWallpapers 正在播放你的桌面。在这里设置的场景会在那里播放；播放方式（时刻、平静、波形、鼠标）在 FluidWallpapers 中设置。',
+  'wallpaper.peer.open': '在 FluidWallpapers 中打开',
+  'wallpaper.status.inPeer': '正在 FluidWallpapers 中播放',
 } as const;
 
 export default wallpaper;

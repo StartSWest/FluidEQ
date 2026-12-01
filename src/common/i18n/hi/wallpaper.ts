@@ -101,6 +101,10 @@ const wallpaper = {
     'FluidWallpapers आपका डेस्कटॉप चला रहा है और यह सीन नहीं चला सकता। वह स्क्रीन वही दिखाती रहेगी जो दिखा रही थी।',
   'wallpaper.error.peerFailed':
     'FluidWallpapers आपका डेस्कटॉप चला रहा है और यह सीन उस स्क्रीन पर नहीं लगा सका। फिर कोशिश करें।',
+  'wallpaper.peer.notice':
+    'FluidWallpapers आपका डेस्कटॉप चला रहा है। यहाँ लगाए सीन वहीं चलते हैं; वे कैसे चलें (दिन का समय, शांत, तरंग, माउस), यह FluidWallpapers में तय होता है।',
+  'wallpaper.peer.open': 'FluidWallpapers में खोलें',
+  'wallpaper.status.inPeer': 'FluidWallpapers में चल रहा है',
 } as const;
 
 export default wallpaper;

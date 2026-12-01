@@ -99,6 +99,10 @@ const wallpaper = {
     'FluidWallpapers воспроизводит ваш рабочий стол и не может воспроизвести эту сцену. На этом экране остаётся то, что было.',
   'wallpaper.error.peerFailed':
     'FluidWallpapers воспроизводит ваш рабочий стол, но не смог поместить эту сцену на этот экран. Повторите попытку.',
+  'wallpaper.peer.notice':
+    'FluidWallpapers воспроизводит ваш рабочий стол. Сцены, выбранные здесь, играют там; как они играют (время суток, «Спокойно», волна, мышь), настраивается в FluidWallpapers.',
+  'wallpaper.peer.open': 'Открыть в FluidWallpapers',
+  'wallpaper.status.inPeer': 'Воспроизводится в FluidWallpapers',
 } as const;
 
 export default wallpaper;

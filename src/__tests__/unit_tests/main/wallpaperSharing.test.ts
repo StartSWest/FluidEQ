@@ -408,3 +408,16 @@ describe('a set while FluidWallpapers plays everything', () => {
     expect(heard).toHaveBeenCalled();
   });
 });
+
+describe('the window is told whose engine plays', () => {
+  it('says FluidWallpapers while its engine plays everything, and nothing otherwise', () => {
+    const { manager, sharing } = make();
+    expect(manager.state()).not.toHaveProperty('playedBy');
+    sharing.hold(true);
+    // A share peer that plays: FluidEQ takes it over on a set, so it is not
+    // said.
+    expect(manager.state()).not.toHaveProperty('playedBy');
+    sharing.sending(true);
+    expect(manager.state().playedBy).toBe('fluidwallpapers');
+  });
+});

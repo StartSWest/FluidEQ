@@ -103,6 +103,10 @@ const wallpaper = {
     'FluidWallpapers anime votre Bureau et ne peut pas lire cette scène. Cet écran garde ce qu’il affichait.',
   'wallpaper.error.peerFailed':
     'FluidWallpapers anime votre Bureau et n’a pas pu placer cette scène sur cet écran. Réessayez.',
+  'wallpaper.peer.notice':
+    'FluidWallpapers anime votre Bureau. Les scènes choisies ici y sont lues ; leur lecture (moment de la journée, Calme, l’onde, la souris) se règle dans FluidWallpapers.',
+  'wallpaper.peer.open': 'Ouvrir dans FluidWallpapers',
+  'wallpaper.status.inPeer': 'Lecture dans FluidWallpapers',
 } as const;
 
 export default wallpaper;

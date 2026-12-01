@@ -66,6 +66,11 @@ export const WALLPAPER = {
    * monitor, and never undone by anything automatic.
    */
   pause: 'wallpaper-pause',
+  /**
+   * Brings FluidWallpapers forward on its desktop settings, while its engine
+   * plays every monitor (`IWallpaperState.playedBy`).
+   */
+  openInPeer: 'wallpaper-open-in-peer',
 } as const;
 
 /**
@@ -282,6 +287,12 @@ export interface IWallpaperState {
    * the choice existed, which the window reads as the default.
    */
   frameRate?: TWallpaperFrameRate;
+  /**
+   * Another app's engine plays every monitor while it runs, and how each
+   * scene plays is set there (engine priority: FluidWallpapers). Absent:
+   * FluidEQ's own engine plays, or would.
+   */
+  playedBy?: 'fluidwallpapers';
 }
 
 /**
@@ -525,7 +536,8 @@ export const isWallpaperStart = (raw: unknown): raw is IWallpaperStart =>
   isWallpaperChoice(raw) &&
   isDisplayIdList(raw.displayIds) &&
   typeof raw.pauseOnBattery === 'boolean' &&
-  (raw.frameRate === undefined || isWallpaperFrameRate(raw.frameRate));
+  (raw.frameRate === undefined || isWallpaperFrameRate(raw.frameRate)) &&
+  (raw.playedBy === undefined || raw.playedBy === 'fluidwallpapers');
 
 /** The person's Pause or Resume: no ids at all is every monitor. */
 export interface IWallpaperPause {
