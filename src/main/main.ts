@@ -58,6 +58,7 @@ import startEngineAnalysisPipe, {
   measureEngineProcesses,
 } from './engineAnalysisPipe';
 import { createProcessMeter } from './processMeter';
+import { chatRelayHostPid } from './studioChat/chatRelayClient';
 import ChannelEnum from '../common/channels';
 import { IState, OUTPUT_STATE_CHANGED_EVENT } from '../common/constants';
 import { TSuccess } from '../renderer/utils/equalizerApi';
@@ -893,6 +894,7 @@ const processList = registerProcessIpc({
   getNativeHostPid: dspHostPid,
   getNativeHostStats: dspHostStats,
   getLightingHelperPid: () => lighting.helperPid(),
+  getChatRelayPid: chatRelayHostPid,
   measureSystemEngineProcesses: measureEngineProcesses,
   meter: createProcessMeter(),
 });

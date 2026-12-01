@@ -42,19 +42,17 @@ import {
 import type { IHostStats } from '../dspHost/wire';
 import type { IEngineProcessStats } from '../engineAnalysisPipe';
 import type { IProcessMeter } from '../processMeter';
-import { lanAudioHelperPid } from '../lanAudioHelper';
 import {
   IAppProcess,
-  applyReadings,
   byRole,
   isDesktopVisualizerPage,
   megabytes,
   roleFor,
-  roleForExecutable,
 } from '../processRoles';
+import rowsFromReadings from '../processRows';
 import onWindowMessage from './windowMessages';
 
-export type { IAppProcess, TProcessRole } from '../processRoles';
+export type { IAppProcess, IProcessPart, TProcessRole } from '../processRoles';
 
 export interface IProcessIpcDeps {
   getMainWindow: () => BrowserWindow | null;
@@ -70,6 +68,11 @@ export interface IProcessIpcDeps {
   getNativeHostStats: () => IHostStats | undefined;
   /** Dynamic lighting's helper, only while it runs. */
   getLightingHelperPid?: () => number | undefined;
+  /**
+   * The Studio's chat relay in development, only while this app is connected
+   * to one (`chatRelayHostPid`). Nobody's child, so asked for by id.
+   */
+  getChatRelayPid?: () => number | undefined;
   /**
    * The processes the FluidEQ Engine runs in, once each, as each measures
    * itself when asked (`measureEngineProcesses`).
@@ -187,6 +190,13 @@ export const registerProcessIpc = (
       rows.push({ pid: lightingPid, role: 'lighting' });
     }
 
+    // Asked for with everything it started, which is every chat's Claude
+    // Code while the app runs under the development restarter.
+    const relayPid = deps.getChatRelayPid?.();
+    if (relayPid !== undefined) {
+      rows.push({ pid: relayPid, role: 'chatRelay' });
+    }
+
     systemEngines.forEach((engine) => {
       rows.push({
         pid: engine.pid,
@@ -208,7 +218,7 @@ export const registerProcessIpc = (
       listed.add(row.pid);
       return true;
     });
-    return { window, listed, unique };
+    return { window, listed, unique, relayPid };
   };
 
   // The audio service asked now, so its running total is today's and not the
@@ -217,33 +227,25 @@ export const registerProcessIpc = (
     collect((await deps.measureSystemEngineProcesses?.()) ?? []);
 
   ipcMain.handle('app-processes', async (): Promise<IAppProcess[]> => {
-    const { window, listed, unique } = await listQuietly();
+    const { window, listed, unique, relayPid } = await listQuietly();
     watchWindow(window);
-    // The LAN audio helper starts the capture helpers itself, as its own
-    // children — that is how the capture sent to another computer leaves
-    // its sound out (`lanAudioHelper.ts`) — so its children are asked for
-    // too, or the captures would be missing from the list and its total.
-    const helperPid = lanAudioHelperPid();
+    // Everything this process started, and everything those started: each
+    // monitor's desktop visualizer helper, the audio sharing captures (which
+    // the LAN audio helper starts as its own children, so the capture sent to
+    // another computer leaves its sound out), the console hosts, the meter
+    // itself. In development the chats run under the relay instead.
     const readings = await deps.meter?.read(
       [...listed],
-      [process.pid, ...(helperPid === undefined ? [] : [helperPid])],
+      [process.pid, ...(relayPid === undefined ? [] : [relayPid])],
     );
     if (!readings) {
       return unique.sort(byRole);
     }
-
-    // The programs this process started that no source above knew about: each
-    // monitor's desktop visualizer helper, the audio sharing capture, the
-    // PowerShell reading other apps' media, the meter itself.
-    const appExecutable = path.basename(process.execPath);
-    readings.forEach((reading, pid) => {
-      const role = roleForExecutable(reading.executable, appExecutable);
-      if (role && !listed.has(pid)) {
-        listed.add(pid);
-        unique.push({ pid, role });
-      }
-    });
-    return applyReadings(unique, readings).sort(byRole);
+    return rowsFromReadings(
+      unique,
+      readings,
+      path.basename(process.execPath),
+    ).sort(byRole);
   });
 
   onWindowMessage('app-processes-closed', (event) => {

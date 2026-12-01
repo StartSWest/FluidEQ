@@ -22,20 +22,44 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * processes it does not (the DSP host, the lighting helper) and Windows' own
  * audio service, instead of mixing three clocks.
  *
- * It also answers which programs a process started. The app starts helpers of
- * its own — one desktop visualizer helper per monitor, the audio sharing
- * capture — that nothing in Electron knows about, and a list that only shows
- * the processes somebody remembered to register misses the next one added.
+ * Reads and writes come from `GetProcessIoCounters`, the same figures as Task
+ * Manager's "I/O read bytes" and "I/O write bytes" columns. They are NOT its
+ * Disk column: that one is the file systems' own count of what reached the
+ * disk, which Windows hands only to a program running as administrator (Task
+ * Manager raises itself; `SystemFullProcessInformation` answers this one
+ * ACCESS_DENIED), and these count every read and write the process makes —
+ * files, but also pipes, so the app's processes talking to each other.
+ *
+ * The graphics card's figures come from the counters behind Task Manager's
+ * GPU columns (`gpu_counters.h`).
+ *
+ * Every figure of one question is read at one moment, and every rate is left
+ * to the list as a running total, so the list works out CPU, reads and writes
+ * and each GPU engine over the one same span.
+ *
+ * It also answers which programs a process started, and which those started
+ * in turn. The app starts helpers of its own — one desktop visualizer helper
+ * per monitor, the audio sharing capture under its helper, the console host
+ * Windows gives every console program, a chat's Claude Code and whatever that
+ * runs — that nothing in Electron knows about, and a list that only shows the
+ * processes somebody remembered to register misses the next one added.
  *
  * The protocol is one line each way, and nothing happens between them:
  *
- *   in:  pid pid c<pid> ...\n        c<pid>: also every process <pid> started
- *   out: pid private working cpu name;...\n
+ *   in:  pid pid c<pid> ...\n        c<pid>: also everything <pid> started,
+ *                                    and everything those started
+ *   out: v2;entry;entry...\n
+ *   entry: pid parent private working cpu read write dedicated shared gpu name
  *
- * `private` and `working` are bytes, `cpu` is 100 ns ticks since the process
- * started, `name` is the executable's file name and runs to the end of the
- * entry; any figure that could not be read is `-`. Each process appears once.
- * The process exits when its input closes, which is also what happens when
+ * `v2` is the version of the line: an app that does not find it is talking to
+ * an older meter and keeps Electron's own figures rather than misreading
+ * columns. `parent` is the pid that started it; `private`, `working`, `read`,
+ * `write` (all I/O since the process started), `dedicated` and `shared` (GPU
+ * memory) are bytes; `cpu` is 100 ns ticks since the process started; `gpu` is
+ * `-` or `key=ticks,key=ticks`, each engine's running time in 100 ns ticks;
+ * `name` is the executable's file name and runs to the end of the entry. Any
+ * figure that could not be read is `-`. Each process appears once. The
+ * process exits when its input closes, which is also what happens when
  * FluidEQ ends however it ends — no parent watching, no timer.
  */
 
@@ -43,14 +67,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <windows.h>
 
 #include <psapi.h>
-#include <tlhelp32.h>
 
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
+
+#include "gpu_counters.h"
+#include "process_tree.h"
 
 namespace {
 
@@ -106,11 +133,47 @@ std::string executable_name(HANDLE process) {
   return reply_name(name);
 }
 
-void measure(unsigned long pid, std::string* line) {
+void append_gpu(std::string* line, const feq_meter::GpuReading* gpu) {
+  if (gpu == nullptr || !gpu->has_memory) {
+    line->append(" - -");
+  } else {
+    append_figure(line, true, gpu->dedicated_bytes);
+    append_figure(line, true, gpu->shared_bytes);
+  }
+  line->push_back(' ');
+  // Only engines that have run anything. A process holds an instance for
+  // every engine of every adapter it opened — 28 for the GPU process on a
+  // machine with two adapters, nearly all at zero — and an engine's running
+  // time starts at zero, so an engine missing from one answer and present in
+  // the next is read by the list as having been at zero before.
+  bool first = true;
+  static const std::map<std::string, uint64_t> kNone;
+  for (const auto& [key, running] : gpu == nullptr ? kNone : gpu->engine_ticks) {
+    if (running == 0) {
+      continue;
+    }
+    if (!first) {
+      line->push_back(',');
+    }
+    first = false;
+    line->append(key);
+    line->push_back('=');
+    line->append(std::to_string(running));
+  }
+  if (first) {
+    line->push_back('-');
+  }
+}
+
+void measure(unsigned long pid, unsigned long parent, bool has_parent,
+             const feq_meter::GpuReading* gpu, std::string* line) {
   line->append(std::to_string(pid));
+  append_figure(line, has_parent, parent);
   const HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
   if (process == nullptr) {
-    line->append(" - - - -");
+    line->append(" - - - - -");
+    append_gpu(line, gpu);
+    line->append(" -");
     return;
   }
 
@@ -133,58 +196,23 @@ void measure(unsigned long pid, std::string* line) {
   FILETIME created{}, exited{}, kernel{}, user{};
   const bool has_cpu = GetProcessTimes(process, &created, &exited, &kernel, &user) != 0;
   append_figure(line, has_cpu, has_cpu ? ticks(kernel) + ticks(user) : 0);
+
+  IO_COUNTERS io{};
+  const bool has_io = GetProcessIoCounters(process, &io) != 0;
+  append_figure(line, has_io, io.ReadTransferCount);
+  append_figure(line, has_io, io.WriteTransferCount);
+
+  append_gpu(line, gpu);
   line->push_back(' ');
   line->append(executable_name(process));
   CloseHandle(process);
 }
 
-bool creation_time(unsigned long pid, uint64_t* created_at) {
-  const HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
-  if (process == nullptr) {
-    return false;
-  }
-  FILETIME created{}, exited{}, kernel{}, user{};
-  const bool known = GetProcessTimes(process, &created, &exited, &kernel, &user) != 0;
-  CloseHandle(process);
-  *created_at = ticks(created);
-  return known;
-}
-
-/*
- * The processes `parent` started.
- *
- * A parent id alone is not enough: Windows reuses process ids, and a process
- * whose own parent died long ago still names that id — which may by now be
- * FluidEQ's. Only a process created after the parent itself can be its child.
- */
-std::vector<unsigned long> children_of(unsigned long parent) {
-  std::vector<unsigned long> children;
-  uint64_t parent_created = 0;
-  if (!creation_time(parent, &parent_created)) {
-    return children;
-  }
-  const HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-  if (snapshot == INVALID_HANDLE_VALUE) {
-    return children;
-  }
-  PROCESSENTRY32W entry{};
-  entry.dwSize = sizeof(entry);
-  for (BOOL more = Process32FirstW(snapshot, &entry); more != FALSE;
-       more = Process32NextW(snapshot, &entry)) {
-    uint64_t child_created = 0;
-    if (entry.th32ParentProcessID == parent && entry.th32ProcessID != parent &&
-        creation_time(entry.th32ProcessID, &child_created) &&
-        child_created >= parent_created) {
-      children.push_back(entry.th32ProcessID);
-    }
-  }
-  CloseHandle(snapshot);
-  return children;
-}
-
 }  // namespace
 
 int main() {
+  feq_meter::GpuCounters gpu;
+  feq_meter::ProcessTree tree;
   std::string request;
   std::string reply;
   int character = 0;
@@ -195,6 +223,7 @@ int main() {
       }
       continue;
     }
+    tree.refresh();
     std::vector<unsigned long> pids;
     const char* cursor = request.c_str();
     while (*cursor != '\0') {
@@ -207,23 +236,29 @@ int main() {
         continue;
       }
       if (children) {
-        const std::vector<unsigned long> found = children_of(pid);
+        const std::vector<unsigned long> found = tree.descendants_of(pid);
         pids.insert(pids.end(), found.begin(), found.end());
       } else {
         pids.push_back(pid);
       }
       cursor = end;
     }
-    reply.clear();
+    const std::set<unsigned long> asked(pids.begin(), pids.end());
+    // The graphics counters first and the per-process figures straight after,
+    // so all of one answer describes one moment.
+    const std::map<unsigned long, feq_meter::GpuReading> graphics = gpu.sample(asked);
+    reply.assign("v2");
     std::set<unsigned long> answered;
     for (const unsigned long pid : pids) {
       if (!answered.insert(pid).second) {
         continue;
       }
-      if (!reply.empty()) {
-        reply.push_back(';');
-      }
-      measure(pid, &reply);
+      reply.push_back(';');
+      unsigned long parent = 0;
+      const bool has_parent = tree.parent_of(pid, &parent);
+      const auto reading = graphics.find(pid);
+      measure(pid, parent, has_parent, reading == graphics.end() ? nullptr : &reading->second,
+              &reply);
     }
     reply.push_back('\n');
     std::fwrite(reply.data(), 1, reply.size(), stdout);

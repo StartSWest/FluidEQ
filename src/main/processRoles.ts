@@ -11,7 +11,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * Pure, so the classification can be tested without Electron; the IPC that
  * gathers the processes is `ipc/processes.ts`.
  */
-import type { IMeterReading } from './processMeter';
 import {
   LIBRARY_SCAN_PROCESS_NAME,
   MODEL_PROCESS_NAME,
@@ -107,6 +106,24 @@ export type TProcessRole =
   | 'meter'
   /** Dynamic lighting's helper, which reaches Windows Dynamic Lighting. */
   | 'lighting'
+  /**
+   * Chromium's crash reporter (crashpad), a copy of the app's own executable
+   * started beside it that `getAppMetrics` does not list. It sleeps until a
+   * process crashes and then writes the report.
+   */
+  | 'crashReporter'
+  /**
+   * In development only: the helper that keeps the Studio's chats running
+   * while the app restarts on a change to its own code
+   * (`studioChat/chatRelayClient.ts`). Started through the shell, so it is
+   * nobody's child and is found by the id it reported.
+   */
+  | 'chatRelay'
+  /**
+   * A Studio chat: the member's own Claude Code, with every program it runs
+   * for the chat (its tools, its servers) counted in its row.
+   */
+  | 'studioChat'
   /** Something Chromium started that we have no app-level sentence for. */
   | 'helper';
 
@@ -148,6 +165,38 @@ export interface IAppProcess {
    * FluidEQ's to add up. Only the Windows audio service hosting the engine.
    */
   isShared?: boolean;
+  /**
+   * The running totals of every process this row stands for: its own first,
+   * then each process it started that has no row of its own — the console
+   * host Windows gives every console helper, the tools a chat runs. The
+   * window works each one's rates out on its own and adds the rates, so a
+   * tool that ends mid-span takes only its own share with it instead of
+   * making the row's total go backwards. Absent where the meter is not.
+   */
+  parts?: IProcessPart[];
+  /** GPU memory in megabytes: Task Manager's "Dedicated GPU memory". */
+  gpuMemoryMb?: number;
+  /** And its "Shared GPU memory", which lives in the PC's own RAM. */
+  gpuSharedMb?: number;
+  /**
+   * Filled in by the window from `parts`: the share of its busiest GPU
+   * engine, which is Task Manager's GPU column, and that engine's type.
+   */
+  gpuPercent?: number;
+  gpuEngine?: string;
+  /** Filled in by the window from `parts`: megabytes read and written a second. */
+  ioMbPerSecond?: number;
+}
+
+/** One process's running totals inside a row (`IAppProcess.parts`). */
+export interface IProcessPart {
+  pid: number;
+  executable?: string;
+  cpuSeconds?: number;
+  /** Bytes read plus bytes written since the process started. */
+  ioBytes?: number;
+  /** Seconds each GPU engine has run its work, by the counters' engine name. */
+  gpuEngines?: Readonly<Record<string, number>>;
 }
 
 /**
@@ -253,15 +302,20 @@ export const EXECUTABLE_ROLES: Readonly<Record<string, TProcessRole>> = {
   'fluideq-dsp.exe': 'engine',
   'fluideq-lighting.exe': 'lighting',
   'fluideq-meter.exe': 'meter',
+  // Not ours, but started by the Studio for a chat and run on the member's
+  // own account (`studioChat/claudeCode.ts`).
+  'claude.exe': 'studioChat',
 };
 
 /**
  * The role of a process the app started that Electron did not list.
  *
- * A copy of the app's own executable is one of Chromium's — its crash
- * reporter is started that way and is not in `getAppMetrics` — and is a
- * helper like any other Chromium service. Anything else unknown is left out
- * rather than dressed up as one of ours.
+ * A copy of the app's own executable that Electron did not list is Chromium's
+ * crash reporter: it is the one process Chromium starts that way and keeps
+ * out of `getAppMetrics`. (The Studio's chat relay is a copy too, but is
+ * found by its id, before this is asked.) Anything else unknown has no row of
+ * its own: its figures join the row of the process that started it
+ * (`processRows.ts`).
  */
 export const roleForExecutable = (
   executable: string | undefined,
@@ -275,7 +329,7 @@ export const roleForExecutable = (
     return known;
   }
   return executable.toLowerCase() === appExecutable.toLowerCase()
-    ? 'helper'
+    ? 'crashReporter'
     : undefined;
 };
 
@@ -306,11 +360,14 @@ const ROLE_ORDER: readonly TProcessRole[] = [
   'outputs',
   'games',
   'mediaWatch',
+  'chatRelay',
+  'studioChat',
   'sound',
   'network',
   'devices',
   'page',
   'helper',
+  'crashReporter',
   'meter',
 ];
 
@@ -319,39 +376,3 @@ export const byRole = (a: IAppProcess, b: IAppProcess): number =>
 
 export const megabytes = (bytes: number): number =>
   Math.round(bytes / (1024 * 1024));
-
-/**
- * Every row measured the one way that adds up, where the meter can.
- *
- * Electron's working set counts Chromium's shared DLL pages once per process,
- * and summed over the list that overstated the app by 800 MB of 2.8 GB. The
- * meter's private working set counts each page once and is Task Manager's own
- * Memory column; its CPU time comes from one call for every process, where
- * Electron's is estimated from CPU cycles and read ten percent above Windows'
- * own figure. A process the meter did not answer for — one that started after
- * the question was asked — shows a dash rather than a working set measured
- * the other way, which would jump when the next answer arrives. A reading
- * without a private figure — Windows 10 before 21H2 cannot give one — keeps
- * the working set, which is the best that machine can say.
- */
-export const applyReadings = (
-  rows: readonly IAppProcess[],
-  readings: ReadonlyMap<number, IMeterReading>,
-): IAppProcess[] =>
-  rows.map((row) => {
-    const reading = readings.get(row.pid);
-    if (!reading) {
-      return {
-        ...row,
-        memoryMb: undefined,
-        cpuPercent: undefined,
-        cpuSeconds: undefined,
-      };
-    }
-    const bytes = reading.privateBytes ?? reading.workingSetBytes;
-    return {
-      ...row,
-      memoryMb: bytes === undefined ? row.memoryMb : megabytes(bytes),
-      cpuSeconds: reading.cpuSeconds ?? row.cpuSeconds,
-    };
-  });

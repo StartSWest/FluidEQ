@@ -22,6 +22,7 @@ import karaoke from './karaoke';
 import karaokeScore from './karaokeScore';
 import eq from './eq';
 import app from './app';
+import appProcesses from './appProcesses';
 import look from './look';
 import video from './video';
 import library from './library';
@@ -91,6 +92,7 @@ const zh: Partial<Dictionary> = {
   ...karaokeScore,
   ...eq,
   ...app,
+  ...appProcesses,
   ...look,
   ...video,
   ...library,

@@ -685,14 +685,16 @@ if(WIN32)
   add_test(NAME capture-args COMMAND fluideq-capture-args-test)
 endif()
 
-# The Processes list's meter: private working set and CPU time for each of the
-# app's processes, which Node cannot read (process-meter/src/main.cpp). Runs
-# only while that list is open.
+# The Processes list's meter: private working set, CPU time, reads and writes
+# and the graphics card's figures for each of the app's processes, which Node
+# cannot read (process-meter/src/main.cpp). Runs only while that list is open.
 if(WIN32)
   add_executable(fluideq-process-meter
     process-meter/src/main.cpp
+    process-meter/src/gpu_counters.cpp
+    process-meter/src/process_tree.cpp
     process-meter/src/process-meter.rc)
-  target_link_libraries(fluideq-process-meter PRIVATE feq_strict psapi)
+  target_link_libraries(fluideq-process-meter PRIVATE feq_strict psapi pdh)
   set_source_files_properties(process-meter/src/process-meter.rc
     PROPERTIES COMPILE_DEFINITIONS
       "FEQ_METER_VERSION_STRING=\"${FEQ_CORE_VERSION}\"")
@@ -703,6 +705,13 @@ if(WIN32)
     RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin"
   )
 endif()
+
+# How the meter reads the GPU counters' instance names: plain C++, so it runs
+# wherever the tree builds.
+add_executable(fluideq-gpu-instance-test process-meter/tests/gpu_instance_test.cpp)
+target_link_libraries(fluideq-gpu-instance-test PRIVATE feq_strict)
+target_include_directories(fluideq-gpu-instance-test PRIVATE process-meter/src)
+add_test(NAME gpu-instance COMMAND fluideq-gpu-instance-test)
 
 # Game profiles' eyes: which program is in front, told by Windows itself
 # (foreground-watch/src/main.cpp). Runs only while there are profiles to
