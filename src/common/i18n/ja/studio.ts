@@ -76,12 +76,22 @@ const studio = {
   'studio.project.none': 'プロジェクトを選択',
   'studio.project.empty': 'まだプロジェクトがありません',
   'studio.project.add': 'フォルダーを開く…',
+  'studio.project.rescan': '新しいプロジェクトを探す',
+  'studio.project.rescanning': '新しいプロジェクトを探しています…',
+  'studio.project.rescanNone': '新しいプロジェクトはありません',
+  'studio.project.rescanOne': '新しいプロジェクトが 1 件見つかりました',
+  'studio.project.rescanMany': '見つかった新しいプロジェクト: {count} 件',
+  'studio.project.rescanHint':
+    'プロジェクト フォルダーから、まだこの一覧にないシーンを探します',
   'studio.project.published': '公開中',
   'studio.project.publishedHint':
     'このバージョンは全員向けにギャラリーにあり、その後の変更はありません',
   'studio.project.inReview': '審査中',
   'studio.project.inReviewHint':
     'このバージョンは審査待ちで、その後の変更はありません',
+  'studio.project.changed': '変更あり',
+  'studio.project.changedHint':
+    'ギャラリーのバージョンから変更があり、まだ公開されていません',
   'studio.project.aiWorking': 'AI が作業中',
   'studio.project.aiReplied': 'AI が返信しました',
   'studio.project.aiWorkingElsewhere': '別のシーンで AI が作業中です',
@@ -128,10 +138,21 @@ const studio = {
   'studio.publish.videoUploadFailed':
     'プレビューを添付できませんでした。公開画面を開いて再試行してください。',
   'studio.publish.videoTitle': '動画プレビュー',
-  'studio.publish.videoHint':
-    'このシーンの透かし入り10秒動画を無音で録画します。公開前にここで確認できます。',
-  'studio.publish.videoWaiting':
-    '音楽を再生するか、デモを開始してプレビューを録画してください。',
+  'studio.publish.videoOnSend':
+    'シーンを送信するときに録画されます。デモ曲に合わせて動く 10 秒間を、上で選んだ時間帯で、音なしで撮ります。',
+  'studio.publish.videoStarting': '録画を始めています…',
+  'studio.publish.videoDone':
+    '録画しました。上の「プレビュー動画」タブで再生されます。',
+  'studio.publish.videoNotRecorded':
+    'プレビュー動画を録画できませんでした。もう一度送信すると、録画し直します。',
+  'studio.publish.videoStopped': '止めました。何も送信していません。',
+  'studio.publish.timeOfDayFor':
+    'カバーとプレビュー動画を撮る時間帯です。夜から真昼まで選べます。アプリ本体の時間帯の設定は変わりません。',
+  'studio.publish.askNote':
+    '新しい点についての一文がまだありません。AI に書かせますか？',
+  'studio.publish.askNoteFirst':
+    'このシーンにはまだ説明がありません。AI に書かせますか？',
+  'studio.publish.askNoteMine': '自分で書く',
   'studio.publish.videoPreparing': 'シーンの録画を準備中…',
   'studio.publish.videoRecording': 'プレビューを録画中 · {seconds} / 10 秒',
   'studio.publish.videoPaused': '無音の間は一時停止 · {seconds} / 10 秒',
@@ -140,17 +161,9 @@ const studio = {
     'この表示では一時停止 · {seconds} / 10 秒。通常表示で続きを録画します。',
   'studio.publish.videoEncoding': '動画を仕上げています…',
   'studio.publish.videoChecking': '動画の再生を確認中…',
-  'studio.publish.videoReady':
-    'プレビューができました。上の「プレビュー動画」タブで再生されます。',
-  'studio.publish.videoFailed':
-    'プレビューを録画または再生できませんでした。もう一度録画してください。',
-  'studio.publish.videoCancelled':
-    '録画をキャンセルしました。プレビューを録画して続けてください。',
   'studio.publish.videoCancel': '録画をキャンセル',
-  'studio.publish.videoAgain': '録画し直す',
   'studio.publish.clipLocked':
     'このクリップを公開しています。公開に失敗したら、録画し直せます。',
-  'studio.publish.videoRetry': '録画を再試行',
   'studio.publish.videoPlay': 'シーンのプレビューを再生',
   'studio.publish.viewChoice': 'フレームに表示する内容',
   'studio.publish.viewLive': 'ライブのシーン',
@@ -165,21 +178,12 @@ const studio = {
   'studio.publish.note': 'このバージョンの新しい点',
   'studio.publish.notePlaceholder':
     'リスナーに表示される一行。例：横長のパネルで山頂が切れなくなりました',
-  'studio.publish.hears': 'シーンが聴く音',
-  'studio.publish.yourMusic': 'あなたの音楽',
-  'studio.publish.demo': 'デモ',
   'studio.publish.capture': 'この瞬間をキャプチャ',
   'studio.publish.nightToDay': '夜から昼へ',
   'studio.publish.nightToDayHint':
     'プレビュー動画は10秒で夜から真昼まで移り変わります。オフにすると、上の時刻で撮影されます。',
   'studio.publish.timeOfDay': '時間帯',
-  'studio.publish.timeOfDayHint':
-    'カバーとプレビュー動画を撮る時間帯です。夜から真昼まで選べます。変更するとプレビューを録り直します。アプリ本体の時間帯の設定は変わりません。',
   'studio.publish.capturing': 'キャプチャしています…',
-  'studio.publish.quietTitle': '何も再生されていません',
-  'studio.publish.quietBody':
-    'いずれかのアプリで音楽を再生するか、デモを使ってください。',
-  'studio.publish.useDemo': 'デモを使う',
   'studio.publish.cover': 'カバー',
   'studio.publish.coverHint':
     'シーンがいちばん映える瞬間をキャプチャしてください。チェックの付いたカバーがギャラリーに表示されます。',
@@ -195,7 +199,6 @@ const studio = {
   'studio.publish.categoryHint': '2つまで。カードには1つ目が表示されます。',
   'studio.publish.stillNeeded': 'まだ必要なもの:',
   'studio.publish.missing.name': '名前と @ハンドル（いちばん上）',
-  'studio.publish.missing.video': '再生できるプレビュー動画',
   'studio.publish.missing.category': 'カテゴリ',
   'studio.publish.missing.size': 'もっと小さいシーン',
   'studio.publish.missing.note': '新しい点の一文',
@@ -242,10 +245,6 @@ const studio = {
     '追加済みのメンバーには「更新」が表示され、押すまでは以前のバージョンのままです。',
   'studio.publish.read': '利用規約を読む',
   'studio.publish.cancel': 'キャンセル',
-  'studio.publish.go': '公開',
-  'studio.publish.goUpdate': '更新を公開',
-  'studio.publish.agree': '同意して公開',
-  'studio.publish.running': '公開中…',
   'studio.publish.done': '{name} をギャラリーに公開し、グラフに表示しました。',
   'studio.publish.updated':
     'ギャラリーの {name} を新しいバージョンにし、グラフにも反映しました。',
@@ -435,23 +434,38 @@ const studio = {
   'studio.hears.drop':
     'ドロップが来たこと。数字は回数で、毎回ちがう見せ方ができる',
 
-  'studio.status.live': '最後の保存で更新されました',
-  'studio.status.problem': '最後に動いたバージョンを再生中です',
-  'studio.status.waiting': '再生できるバージョンを待っています',
+  'studio.status.problem':
+    '最新の保存は再生できません。ステージでは最後に動いた保存を再生しています。',
+  'studio.status.waiting':
+    'まだ何も再生されていません。動く保存を待っています。',
+  'studio.line.unpublished':
+    'このコンピューターにだけあります。まだギャラリーにはありません。',
+  'studio.line.same':
+    'バージョン {version} がギャラリーにあり、いま見ているものと同じです。',
+  'studio.line.changed':
+    'バージョン {version} をギャラリーに出したあと、変更しています。',
+  'studio.line.elsewhere':
+    'バージョン {version} がギャラリーにあります。その後変更したかどうかは、このコンピューターではわかりません。',
+  'studio.line.inGallery': 'バージョン {version} がギャラリーにあります。',
+  'studio.line.review':
+    'バージョン {version} は審査待ちです。それまでギャラリーにはバージョン {live} が残ります。',
+  'studio.line.firstReview':
+    'バージョン {version} は審査待ちです。承認されるとギャラリーに入ります。',
+  'studio.line.rejected':
+    'バージョン {version} は承認されませんでした。ギャラリーにはバージョン {live} が残っています。',
+  'studio.line.firstRejected':
+    'バージョン {version} は承認されなかったため、ギャラリーにはありません。',
+  'studio.line.unknown': 'いまはギャラリーを確認できません。',
+  'studio.line.inspect': 'このシーンのバージョン {version}。',
+  'studio.line.seeWhy': '理由を見る',
+  'studio.line.inLooks': 'マイ表示に追加済み',
+  'studio.line.looksOlder': 'マイ表示には古いコピーがあります',
 
   'studio.version.group': 'バージョン',
-  'studio.version.looks': 'マイ表示 v{version}',
   'studio.version.looksCurrent':
     'マイ表示にはこのシーンがそのまま入っています。',
   'studio.version.looksBehind':
     'マイ表示にはバージョン {version} の以前の保存が入っています。「マイ表示に追加」で最新にできます。',
-  'studio.version.label': 'v{version}',
-  'studio.version.unpublished':
-    'このシーンのバージョン {version} です。まだ公開されていません。',
-  'studio.version.live':
-    'このシーンのバージョン {version} で、みんなが持っているものです。',
-  'studio.version.changed':
-    'みんなが持っているのはバージョン {version} です。その後シーンを変更しました。公開するとバージョン {next} として共有されます。',
   'studio.empty': 'まだ表示するものがありません',
   'studio.stage.label': '{name}、ライブ再生中',
   'studio.stage.ultraBand': 'ウルトラワイドのグラフ',
@@ -822,7 +836,7 @@ const studio = {
   'studio.problem.model-too-heavy':
     '3D モデルの合計が、三角形 50 万個または画像 1,600 万ピクセルを超えています。',
   'studio.problem.pack-too-large':
-    'シーン全体が、共有できる上限の 9 MB を超えています。軽いモデルか小さい画像を使ってください。',
+    'シーン全体が、共有できる上限の 10 MB を超えています。軽いモデルか小さい画像を使ってください。',
   'studio.problem.bad-json': 'pack.json が正しい JSON ではありません。',
   'studio.problem.missing-file': 'シーンに必要なファイルがありません。',
   'studio.problem.unsafe-path':
@@ -845,6 +859,16 @@ const studio = {
     'モデル「{model}」を読み込めませんでした: {detail}',
   'studio.compile.heading': 'シェーダーをコンパイルできませんでした',
   'studio.compile.hint': '直して保存するか、エラーを AI に貼り付けてください。',
+  'studio.compileNote.heading':
+    'このバージョンは Windows での読み込みが遅くなります',
+  'studio.compileNote.repeated-subsystem':
+    '「{name}」は {sites} か所の呼び出しごとに作り直されます。必要とする処理を 1 つのループにまとめ、1 回だけ呼び出してください。',
+  'studio.compileNote.nearest-offers':
+    '「{name}」が保持する近いもののリストが {sites} か所から追加されています。すべての候補を 1 つのループに集め、挿入は 1 か所にしてください。',
+  'studio.compileNote.loop-invariant':
+    'このループは毎回同じ処理をやり直しています。ループの前に 1 回だけ計算してください。',
+  'studio.compileNote.hint':
+    '再生はできます。AI に、もっと速くビルドできるようにしてと頼んでください。',
   'studio.heavy.body':
     '8 分の 1 のサイズでもなめらかに動かせなかったため、画面が固まる前に FluidEQ が止めました。ループの回数、テクスチャの読み込み、レイヤーを減らしてみてください。',
 

@@ -14,13 +14,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * never through React: a re-render per frame of a page this size is the
  * jank the voice picture also avoids.
  *
- * The gate's light compares what reaches the rack with the gate's threshold,
- * with the gate's own 4 dB of hysteresis: the engine reports no gate reading,
- * and the picture above draws the same two things against each other.
+ * The gate's light is the gate's own gain, as the engine reports it (1.32):
+ * it used to compare the mic's level with the threshold, and the mic's level
+ * still carries the room the cleaner takes away before the gate hears it, so
+ * the light called the gate open over a room it was holding down.
  */
 
-import { useEffect, useRef } from 'react';
+import { ReactNode, useEffect, useRef } from 'react';
 import { useTranslation } from '../utils/I18nContext';
+import { gateOpenness, GATE_OPEN_AT } from './micGate';
 import type { IMicLevel } from './useMicLevels';
 
 /** The gate's own hysteresis (`voice.cpp`), so the light flickers as it does. */
@@ -44,22 +46,25 @@ interface IMicLiveBarProps {
   latest: React.MutableRefObject<IMicLevel | undefined>;
   /** Whether the engine is answering on this mic. */
   live: boolean;
-  /** The gate's threshold, dBFS, while it is on. */
-  gateDb: number | undefined;
+  /** The gate's range, dB, while it is on. */
+  gateRangeDb: number | undefined;
   /** Whether noise cancelling is on, so what it takes is worth a reading. */
   cleanerOn: boolean;
   /** The compressor's make-up, dB, while it is on. */
   makeupDb: number | undefined;
   limiterOn: boolean;
+  /** "Hear the final result", at the strip's end. */
+  children?: ReactNode;
 }
 
 const MicLiveBar = ({
   latest,
   live,
-  gateDb,
+  gateRangeDb,
   cleanerOn,
   makeupDb,
   limiterOn,
+  children,
 }: IMicLiveBarProps) => {
   const { t } = useTranslation();
   const gateLamp = useRef<HTMLSpanElement>(null);
@@ -75,13 +80,12 @@ const MicLiveBar = ({
 
   useEffect(() => {
     let animation = 0;
-    let open = false;
     const draw = () => {
       const level = latest.current;
       if (level && live) {
-        if (gateDb !== undefined) {
-          const input = toDb(level.input);
-          open = open ? input > gateDb - GATE_HYSTERESIS_DB : input > gateDb;
+        if (gateRangeDb !== undefined && level.gateGainDb !== undefined) {
+          const open =
+            gateOpenness(level.gateGainDb, gateRangeDb) > GATE_OPEN_AT;
           gateLamp.current?.classList.toggle('is-open', open);
           if (gateText.current) {
             gateText.current.textContent = open
@@ -90,7 +94,10 @@ const MicLiveBar = ({
           }
         }
         if (noise.current) {
-          noise.current.textContent = reductionText(level.noiseTakenDb);
+          const { room } = level;
+          noise.current.textContent = room
+            ? reductionText(room.afterDb - room.beforeDb)
+            : '—';
         }
         if (compressor.current && makeupDb !== undefined) {
           const gain = level.compressorGainDb;
@@ -106,27 +113,40 @@ const MicLiveBar = ({
     };
     animation = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(animation);
-  }, [latest, live, gateDb, makeupDb]);
+  }, [latest, live, gateRangeDb, makeupDb]);
 
   const idle = live ? '' : ' is-idle';
   return (
     <div className="mic-live" aria-live="off">
       <div className="mic-live__readings">
-        {gateDb !== undefined && (
+        {gateRangeDb !== undefined && (
           <span className={`mic-live__reading${idle}`}>
             <span
               ref={gateLamp}
               className="mic-live__lamp"
               aria-hidden="true"
             />
-            <span ref={gateText}>{t('mic.meter.gateClosed')}</span>
+            {/* A dash until the engine reports its gate (1.32): before that
+                nothing here knows whether it is open, and "closed" would be
+                a guess printed as a reading. The slot holds the longer of
+                the two words, so the readings beside it never move. */}
+            <span className="mic-live__state">
+              <span ref={gateText}>—</span>
+              <span className="mic-live__state-sizer" aria-hidden="true">
+                {t('mic.meter.gateOpen')}
+              </span>
+              <span className="mic-live__state-sizer" aria-hidden="true">
+                {t('mic.meter.gateClosed')}
+              </span>
+            </span>
           </span>
         )}
         {cleanerOn && (
           <span className={`mic-live__reading${idle}`}>
             {t('mic.meter.noise')}
+            {/* Unknown, not nothing, until the room has been heard. */}
             <span ref={noise} className="mic-live__value">
-              0.0 dB
+              —
             </span>
           </span>
         )}
@@ -134,7 +154,7 @@ const MicLiveBar = ({
           <span className={`mic-live__reading${idle}`}>
             {t('mic.meter.compressor')}
             <span ref={compressor} className="mic-live__value">
-              0.0 dB
+              —
             </span>
           </span>
         )}
@@ -142,11 +162,12 @@ const MicLiveBar = ({
           <span className={`mic-live__reading${idle}`}>
             {t('mic.meter.limiter')}
             <span ref={limiter} className="mic-live__value">
-              0.0 dB
+              —
             </span>
           </span>
         )}
       </div>
+      {children}
     </div>
   );
 };

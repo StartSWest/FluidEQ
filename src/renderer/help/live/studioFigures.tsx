@@ -6,10 +6,9 @@ import { NEUTRAL_RESPONSE } from 'common/sceneResponse';
 import { SPECTRUM_TEXELS, WAVEFORM_TEXELS } from 'common/sceneUniformContract';
 import type { IStudioChat } from 'common/studioChat';
 import type { IStudioState } from 'main/ipc/memberScenes';
+import PlaceHead from '../../community/PlaceHead';
 import Glyph from '../../community/Glyph';
 import type { ISceneFrame } from '../../graph/sceneGl';
-import StudioChatEffortDots from '../../studio/chat/StudioChatEffortDots';
-import StudioChatModelPick from '../../studio/chat/StudioChatModelPick';
 import StudioChatThread from '../../studio/chat/StudioChatThread';
 import StudioListen from '../../studio/StudioListen';
 import StudioMeters from '../../studio/StudioMeters';
@@ -19,9 +18,11 @@ import type { TStageHeard } from '../../studio/StudioStage';
 import StudioStageArea from '../../studio/StudioStageArea';
 import StudioStageControls from '../../studio/StudioStageControls';
 import StudioStageReading from '../../studio/StudioStageReading';
-import StudioVersion from '../../studio/StudioVersion';
+import StudioVersionLine from '../../studio/StudioVersionLine';
+import { studioVersionLine } from '../../studio/versionLine';
 import StudioWorkTabs from '../../studio/StudioWorkTabs';
 import { useTranslation } from '../../utils/I18nContext';
+import Dropdown from '../../widgets/Dropdown';
 import aurora from '../../../../assets/tour/scene-aurora.jpg';
 import { PlusTab } from './plusFigures';
 import '../../styles/Studio.scss';
@@ -42,10 +43,70 @@ import '../../styles/StudioWork.scss';
  * markup, class for class, as `StudioStage` draws it. The chat's head and
  * its message box are their markup as `StudioChat` and
  * `StudioChatComposer` draw them, around the chat's own thread: each of
- * those reads the reader's own Claude account, session and draft.
+ * those reads the reader's own Claude account, session and draft. So do
+ * the model and effort picks in the box, which ask the app for the
+ * reader's own models and keep the reader's own picks: here the model is
+ * the app's dropdown on Default and the effort its dots on Medium.
  */
 
 const nothing = () => undefined;
+
+/** The five effort dots, Low to Max, as `StudioChatEffortDots` draws them. */
+const EFFORT_DOTS = [
+  'studioChat.effortLow',
+  'studioChat.effortMedium',
+  'studioChat.effortHigh',
+  'studioChat.effortXhigh',
+  'studioChat.effortMax',
+] as const;
+const EFFORT_AT = 1;
+
+/** The box's model pick, closed on Default (`ClaudeModelPick`). */
+const ModelPick = () => {
+  const { t } = useTranslation();
+  const label = t('studioChat.modelDefault');
+  return (
+    <Dropdown
+      name={t('studioChat.model')}
+      className="studio-chat__model"
+      menuClassName="studio-chat__model-menu"
+      placement="up"
+      isDisabled={false}
+      value="default"
+      options={[{ value: 'default', label, display: label }]}
+      handleChange={nothing}
+    />
+  );
+};
+
+/** The box's effort dots on Medium (`StudioChatEffortDots`). */
+const EffortDots = () => {
+  const { t } = useTranslation();
+  return (
+    <div className="studio-chat__effort" title={t('studioChat.effortHint')}>
+      <div
+        className="studio-chat__effort-dots"
+        role="radiogroup"
+        aria-label={t('studioChat.effort')}
+      >
+        {EFFORT_DOTS.map((word, index) => (
+          <button
+            key={word}
+            type="button"
+            role="radio"
+            aria-checked={index === EFFORT_AT}
+            aria-label={t(word)}
+            className={index <= EFFORT_AT ? 'is-lit' : undefined}
+            tabIndex={index === EFFORT_AT ? 0 : -1}
+          />
+        ))}
+      </div>
+      <span className="studio-chat__effort-name" aria-hidden="true">
+        {t(EFFORT_DOTS[EFFORT_AT])}
+      </span>
+    </div>
+  );
+};
 const NOTHING_RESTORED = () =>
   Promise.resolve({ ok: false, reason: 'failed' } as const);
 
@@ -66,6 +127,15 @@ const STATE: IStudioState = {
   activeId: 'help-northern-lake',
   look: { version: VERSION, current: true },
 };
+
+// Published, and the bench exactly what people have: the calm line.
+const LINE = studioVersionLine({
+  version: VERSION,
+  gallery: { state: 'live', version: VERSION },
+  record: { sceneId: 'northern-lake', version: VERSION, unchanged: true },
+  standing: undefined,
+  inspecting: false,
+});
 
 const CHAT: IStudioChat = {
   projectId: 'help-northern-lake',
@@ -197,17 +267,12 @@ const StudioDrawing = () => {
 
   return (
     <PlusTab shown="studio" height={834}>
-      <header className="community__head">
-        <span className="community__head-mark" aria-hidden="true">
-          <Glyph name="studio" />
-        </span>
-        <span className="community__head-text">
-          <span className="community__head-name">{t('studio.title')}</span>
-          <span className="community__head-description">
-            {t('studio.description')}
-          </span>
-        </span>
-      </header>
+      {/* The page's head as StudioPanel draws it: since 2.6 its name is
+          read out and never drawn (`PlaceHead`). */}
+      <PlaceHead
+        title={t('studio.title')}
+        description={t('studio.description')}
+      />
       <div className="studio">
         <div className="studio-bench">
           <div className="studio-bench__top">
@@ -217,15 +282,12 @@ const StudioDrawing = () => {
               onLinkFolder={nothing}
               onOpenFile={nothing}
             />
-            <StudioVersion
-              version={VERSION}
-              published={VERSION - 1}
+            <StudioVersionLine
+              line={LINE}
+              standing={undefined}
               look={STATE.look}
+              stage={undefined}
             />
-            <span className="studio-bench__status is-live">
-              <span className="studio-bench__lamp" aria-hidden="true" />
-              {t('studio.status.live')}
-            </span>
             <div className="studio-bench__ship">
               <StudioShipCard
                 unfit={false}
@@ -239,6 +301,7 @@ const StudioDrawing = () => {
                 settingDesktop={false}
                 unfitReason={undefined}
                 onShowProblems={nothing}
+                publishCall={LINE === 'asking' ? 'quiet' : LINE.publish}
               />
             </div>
           </div>
@@ -316,8 +379,8 @@ const StudioDrawing = () => {
                       >
                         <Glyph name="camera" />
                       </button>
-                      <StudioChatModelPick disabled={false} />
-                      <StudioChatEffortDots disabled={false} />
+                      <ModelPick />
+                      <EffortDots />
                       <button
                         type="submit"
                         className="button small studio-chat__send"

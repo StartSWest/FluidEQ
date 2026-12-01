@@ -1,5 +1,7 @@
 const wallpaper = {
   'wallpaper.action': 'デスクトップの背景に設定',
+  'wallpaper.scene.onDesktop': 'デスクトップで再生中',
+  'wallpaper.scene.another': '別のモニターにも設定',
   'wallpaper.title': 'デスクトップの背景',
   'wallpaper.description':
     'このシーンをデスクトップアイコンの背面に表示し、音楽に合わせて、または穏やかに単独で動かします。',
@@ -20,6 +22,16 @@ const wallpaper = {
   'wallpaper.pauseOnBattery': 'バッテリー使用時に一時停止',
   'wallpaper.pauseOnBattery.hint':
     'コンピューターが電源に接続されていないときに電力を節約します。',
+  'wallpaper.frameRate': 'フレームレート',
+  'wallpaper.frameRate.hint':
+    'デスクトップのシーンを描く頻度です。30 はなめらかで、PC への負担も軽めです。',
+  'wallpaper.frameRate.thirty': '30 fps',
+  'wallpaper.frameRate.sixty': '60 fps',
+  'wallpaper.frameRate.display': 'ディスプレイ',
+  'wallpaper.frameRate.thirty.hint': 'なめらかで PC に軽い',
+  'wallpaper.frameRate.sixty.hint': 'さらになめらか、負荷は 2 倍',
+  'wallpaper.frameRate.display.hint':
+    'モニターが表示するすべてのフレーム。バッテリー時は 60',
   'wallpaper.motion': '動き',
   'wallpaper.motion.music': '音楽に合わせる',
   'wallpaper.motion.music.hint': '再生中の音楽に合わせて動きます。',
@@ -46,6 +58,10 @@ const wallpaper = {
   'wallpaper.retry': 'もう一度試す',
   'wallpaper.stop': '停止',
   'wallpaper.stopAll': 'すべて停止',
+  'wallpaper.pause': '一時停止',
+  'wallpaper.resume': '再開',
+  'wallpaper.pauseAll': 'すべて一時停止',
+  'wallpaper.resumeAll': 'すべて再開',
   'wallpaper.manage': '管理',
   'wallpaper.phase.playing': '再生中',
   'wallpaper.phase.starting': '開始中',
@@ -82,6 +98,14 @@ const wallpaper = {
     'シーンをデスクトップに描画できませんでした。もう一度お試しください。',
   'wallpaper.error.audio':
     'デスクトップ シーンが音楽信号を受信できなくなりました。もう一度お試しください。',
+  'wallpaper.error.peerNotPlayable':
+    'FluidWallpapers がデスクトップを再生中のため、このシーンを再生できません。その画面はそれまでの表示のままです。',
+  'wallpaper.error.peerFailed':
+    'FluidWallpapers がデスクトップを再生中ですが、このシーンをその画面に配置できませんでした。もう一度お試しください。',
+  'wallpaper.peer.notice':
+    'FluidWallpapers がデスクトップを再生しています。ここで設定したシーンはそちらで再生され、再生のしかた（時刻、穏やか、波、マウス）は FluidWallpapers で設定します。',
+  'wallpaper.peer.open': 'FluidWallpapers で開く',
+  'wallpaper.status.inPeer': 'FluidWallpapers で再生中',
 } as const;
 
 export default wallpaper;

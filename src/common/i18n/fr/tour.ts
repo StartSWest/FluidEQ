@@ -69,7 +69,7 @@ const tour: Partial<Dictionary> = {
   'tour.player.point2':
     '« {upNext} » et {playlists} attendent en bas ; repliez-les pour agrandir l’image. La musique déposée n’importe où sur le lecteur rejoint la file d’attente.',
   'tour.player.point3':
-    'Une seule largeur, et la hauteur se règle par le bord du haut ou du bas. Repliez-le sur une ligne, gardez-le au premier plan, ou double-cliquez sur l’image pour le plein écran.',
+    'Une seule largeur, et la hauteur se règle par le bord du haut ou du bas. Repliez-le sur une ligne ou gardez-le au premier plan.',
   'tour.player.how':
     'Appuyez sur l’interrupteur Lecteur compact dans la barre de titre, à côté d’Aide. Sur le lecteur, le même interrupteur ramène l’application complète.',
   'tour.player.open': 'Essayer le Lecteur compact',
@@ -96,11 +96,11 @@ const tour: Partial<Dictionary> = {
   'tour.gpu.kicker': 'UN NOUVEAU MOTEUR DE SCÈNES',
   'tour.gpu.title': 'Toutes les scènes sur votre carte graphique',
   'tour.gpu.subtitle':
-    'Quarante styles au rythme de votre écran, et des mondes 3D',
+    'Chaque style au rythme de votre écran, et des mondes 3D',
   'tour.gpu.lead':
-    'Les quarante styles du graphique s’affichent désormais avec le moteur des scènes : sur votre carte graphique, à la fréquence de rafraîchissement de votre écran, si bien que barres, particules et crêtes glissent là où elles sautaient. Et une scène peut désormais être un vrai monde 3D.',
+    'Les {looks} styles du graphique s’affichent désormais avec le moteur des scènes : sur votre carte graphique, à la fréquence de rafraîchissement de votre écran, si bien que barres, particules et crêtes glissent là où elles sautaient. Et une scène peut désormais être un vrai monde 3D.',
   'tour.gpu.point1':
-    'Dix-huit nouveaux styles dans {scenes}, dont {synthwave}, {horizon}, {towers} et {ledwall} ; un style sans couleurs propres prend celles de la fenêtre.',
+    'De nouveaux styles dans {scenes}, dont {halo}, {horizon}, {towers} et {ledwall} ; un style sans couleurs propres prend celles de la fenêtre.',
   'tour.gpu.point2':
     'Les mondes 3D marchent sur la grosse caisse, ondulent avec la caisse claire, bondissent au drop et passent de la nuit au jour avec {brightness} ; faites-en glisser un pour le voir sous un autre angle.',
   'tour.gpu.point3':
@@ -109,7 +109,7 @@ const tour: Partial<Dictionary> = {
     'Cliquez sur le nom du style sur le graphique et choisissez-en un dans {scenes}.',
   'tour.gpu.open': 'Ouvrir l’Égaliseur',
   'tour.gpu.imageAlt':
-    'Une scène qui est une ville 3D de nuit, et quatre nouveaux styles photographiés sur le graphique — {synthwave}, {horizon}, {towers} et {ledwall} — avec le sélecteur de styles entouré sur le premier.',
+    'Une scène qui est une ville 3D de nuit, et quatre nouveaux styles photographiés sur le graphique — {halo}, {horizon}, {towers} et {ledwall} — avec le sélecteur de styles entouré sur le premier.',
   'tour.gpu.world': 'Monde 3D',
   'tour.sparks.kicker': 'ÉTINCELLES DU POINTEUR',
   'tour.sparks.title': 'Des scènes qui répondent à votre souris',
@@ -297,7 +297,7 @@ const tour: Partial<Dictionary> = {
   'tour.plus.lead':
     'Un onglet entier d’extras qui fait grandir FluidEQ : des scènes dessinées sur votre carte graphique, un Studio pour créer les vôtres, des fonds de Bureau et l’Éclairage dynamique. Une scène coûte un crédit et vous reste, et l’égaliseur, le rack et les lecteurs restent gratuits, comme toujours.',
   'tour.plus.point1':
-    'Connectez-vous dans l’onglet Scènes : un compte confirmé reçoit des crédits gratuits pour commencer.',
+    'Connectez-vous dans l’onglet Scènes : un compte confirmé reçoit un crédit gratuit pour commencer.',
   'tour.plus.point2':
     'Les packs de crédits se paient une seule fois, avec des conditions en mots simples avant de payer. Rien ne se renouvelle, et l’application ne voit jamais votre carte.',
   'tour.plus.point3':

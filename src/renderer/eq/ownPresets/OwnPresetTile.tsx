@@ -4,16 +4,26 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { Fragment, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { TranslationKey } from '../../../common/i18n/en';
 import { USER_DSP_PRESET_NAME_MAX } from '../../../common/userPresetsFile';
 import type { IDspCatalogEntry } from '../../dsp/dspPresetCatalog';
 import MenuIcon from '../../icons/MenuIcon';
 import VoicingIcon from '../../icons/VoicingIcon';
 import { useTranslation } from '../../utils/I18nContext';
-import AnchoredMenu, { isInsideAnchoredMenu } from '../../widgets/AnchoredMenu';
 import PresetCardCurve from '../presetCard/PresetCardCurve';
+import PresetMenu, {
+  type IPresetMenuItem,
+  usePresetMenu,
+} from '../presetCard/PresetMenu';
 import type { IPresetCurveDesign } from '../presetCard/presetCardDrawing';
 import type { TCopyLinkResult } from './share/presetShareActions';
+import {
+  showInCommunity,
+  takeOutOfCommunity,
+  type TListOutcome,
+} from '../people/communityListing';
+import listOutcomeKey, { isListDone } from '../people/communityListingText';
 
 /** Copy share link's line in place of the hint, by what came of the press. */
 const LINK_LINE = {
@@ -28,6 +38,29 @@ const LINK_LINE = {
   invalid: 'presetShare.linkFailed.offline',
   offline: 'presetShare.linkFailed.offline',
 } as const satisfies Record<TCopyLinkResult | 'making', string>;
+
+/**
+ * A press of Copy share link or of Show in / Take out of Community, and what
+ * came of it: two kinds of answer, kept apart because both have a "signed
+ * out" and an "offline" that mean different things (the account, the forum).
+ */
+type TPressLine =
+  | { from: 'link'; state: TCopyLinkResult | 'making' }
+  | { from: 'community'; state: TListOutcome | 'making' };
+
+const lineKey = (line: TPressLine): TranslationKey => {
+  if (line.from === 'link') {
+    return LINK_LINE[line.state];
+  }
+  return line.state === 'making'
+    ? 'presetCommunity.listing'
+    : listOutcomeKey(line.state);
+};
+
+const isDone = (line: TPressLine): boolean =>
+  line.from === 'link'
+    ? line.state === 'copied'
+    : line.state !== 'making' && isListDone(line.state);
 
 interface IOwnPresetTileProps {
   preset: IDspCatalogEntry;
@@ -58,30 +91,14 @@ interface IOwnPresetTileProps {
   onExport: () => void;
 }
 
-type TMenuItem = {
-  key: string;
-  icon:
-    | 'eqBars'
-    | 'pencil'
-    | 'duplicate'
-    | 'forum'
-    | 'copyText'
-    | 'upload'
-    | 'trash';
-  label: string;
-  run: () => void;
-  isDanger?: boolean;
-  /** The first of a group of its own, set apart by a rule. */
-  startsGroup?: boolean;
-};
-
 /**
  * One of the listener's presets on the Preset tab: pressed, it plays, as
  * every tile there does; its curve along its foot in the Preset layer's
- * violet, as every card draws its own in its ink; and a menu of its own —
- * Edit, Rename (in place), Duplicate, its three ways out (Share to the
- * community, Copy share link, Export) and Delete — which a factory
- * preset does not have. Delete asks first, in the notes beside the grid.
+ * violet, as every card draws its own in its ink; and its menu, off its ⋯
+ * or a right-click — Edit, Rename (in place), Duplicate, its star, its ways
+ * out (Post on the forum, Show in Community, Copy share link, Export) and
+ * Delete, where a factory preset's offers Edit a copy instead (`PresetTile`).
+ * Delete asks first, in the notes beside the grid.
  */
 const OwnPresetTile = ({
   preset,
@@ -105,15 +122,17 @@ const OwnPresetTile = ({
   onExport,
 }: IOwnPresetTileProps) => {
   const { t } = useTranslation();
-  const [isMenuOpen, setMenuOpen] = useState(false);
-  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
+  const menu = usePresetMenu();
   const [draft, setDraft] = useState(preset.name);
   // "Making the link…", then "Link copied" or why not, in place of the hint
   // until the pointer leaves the tile: said where the press was, and gone
   // with no clock deciding when.
-  const [linkState, setLinkState] = useState<
-    TCopyLinkResult | 'making' | undefined
-  >(undefined);
+  const [linkState, setLinkState] = useState<TPressLine | undefined>(undefined);
+  // In Community: a post of the listener's, not taken out. A preset from
+  // somebody else's post is theirs to share, and offers neither press.
+  const kept = preset.forumPost;
+  const isListed = kept?.own === true && kept.out !== true;
+  const canList = !kept || kept.own;
   const [tile, setTile] = useState<HTMLDivElement | null>(null);
 
   // The pointer leaving the tile itself, heard on the element: React's own
@@ -126,40 +145,12 @@ const OwnPresetTile = ({
       return undefined;
     }
     const onLeave = () =>
-      setLinkState((state) => (state === 'making' ? state : undefined));
+      setLinkState((line) => (line?.state === 'making' ? line : undefined));
     tile.addEventListener('pointerleave', onLeave);
     return () => tile.removeEventListener('pointerleave', onLeave);
   }, [tile]);
 
-  // A press anywhere but the menu and its button closes it, as every menu
-  // here closes; Escape too, and the focus goes back to the button.
-  useEffect(() => {
-    if (!isMenuOpen) {
-      return undefined;
-    }
-    const onPointerDown = (event: MouseEvent) => {
-      if (
-        !isInsideAnchoredMenu(event.target) &&
-        !anchor?.contains(event.target as Node)
-      ) {
-        setMenuOpen(false);
-      }
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setMenuOpen(false);
-        anchor?.focus();
-      }
-    };
-    window.addEventListener('mousedown', onPointerDown);
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('mousedown', onPointerDown);
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [anchor, isMenuOpen]);
-
-  const items: TMenuItem[] = [
+  const items: IPresetMenuItem[] = [
     { key: 'edit', icon: 'eqBars', label: t('eq.own.edit'), run: onEdit },
     {
       key: 'rename',
@@ -176,6 +167,7 @@ const OwnPresetTile = ({
       label: t('myCurves.duplicate'),
       run: onDuplicate,
     },
+    { key: 'star', icon: 'star', label: starLabel, run: onToggleStar },
     {
       key: 'share',
       icon: 'forum',
@@ -183,18 +175,40 @@ const OwnPresetTile = ({
       run: onShare,
       startsGroup: true,
     },
+    ...(canList
+      ? [
+          {
+            key: 'community',
+            icon: isListed ? 'clear' : 'eqBars',
+            label: isListed
+              ? t('presetCommunity.unlist')
+              : t('presetCommunity.list'),
+            run: () => {
+              setLinkState({ from: 'community', state: 'making' });
+              (isListed
+                ? takeOutOfCommunity(preset)
+                : showInCommunity(preset, t)
+              )
+                .then((state) => setLinkState({ from: 'community', state }))
+                .catch(() =>
+                  setLinkState({ from: 'community', state: 'offline' }),
+                );
+            },
+          } satisfies IPresetMenuItem,
+        ]
+      : []),
     {
       key: 'link',
       icon: 'copyText',
       label: t('presetShare.menu.copyLink'),
       run: () => {
-        setLinkState('making');
+        setLinkState({ from: 'link', state: 'making' });
         onCopyLink()
-          .then((result) => {
-            setLinkState(result);
-            return result;
+          .then((state) => {
+            setLinkState({ from: 'link', state });
+            return state;
           })
-          .catch(() => setLinkState('offline'));
+          .catch(() => setLinkState({ from: 'link', state: 'offline' }));
       },
     },
     {
@@ -214,11 +228,13 @@ const OwnPresetTile = ({
   ];
 
   let linkLineClass: string | undefined;
-  if (linkState === 'copied') {
+  if (linkState && isDone(linkState)) {
     linkLineClass = 'own-preset-tile__done';
-  } else if (linkState && linkState !== 'making') {
+  } else if (linkState && linkState.state !== 'making') {
     linkLineClass = 'own-preset-tile__problem';
   }
+
+  const shareLabel = t('presetShare.share', { name: preset.name });
 
   const finishRename = () => {
     const next = draft.trim();
@@ -229,6 +245,8 @@ const OwnPresetTile = ({
     <div
       ref={setTile}
       className={`own-preset-tile${isPlaying ? ' is-playing' : ''}`}
+      data-preset-id={preset.id}
+      onContextMenu={menu.onContextMenu}
     >
       {isRenaming ? (
         <div className="own-preset-tile__main">
@@ -271,7 +289,7 @@ const OwnPresetTile = ({
               className={linkLineClass}
               role={linkState ? 'status' : undefined}
             >
-              {linkState ? t(LINK_LINE[linkState]) : hint}
+              {linkState ? t(lineKey(linkState)) : hint}
             </span>
           </span>
         </button>
@@ -305,55 +323,22 @@ const OwnPresetTile = ({
       <button
         type="button"
         className="own-preset-tile__share"
-        aria-label={t('presetShare.share', { name: preset.name })}
-        title={t('presetShare.share', { name: preset.name })}
+        aria-label={shareLabel}
+        title={shareLabel}
         onPointerEnter={onPoint}
         onClick={onShare}
       >
         <MenuIcon name="upload" />
       </button>
-      <button
-        ref={setAnchor}
-        type="button"
-        className="own-preset-tile__more"
-        aria-label={t('eq.own.more', { name: preset.name })}
-        title={t('eq.own.more', { name: preset.name })}
-        aria-haspopup="menu"
-        aria-expanded={isMenuOpen}
-        onPointerEnter={onPoint}
-        onClick={() => setMenuOpen((open) => !open)}
-      >
-        <MenuIcon name="menu" />
-      </button>
-      <AnchoredMenu
-        anchor={anchor}
-        isOpen={isMenuOpen}
-        className="band-menu own-preset-menu"
-        ariaLabel={t('eq.own.more', { name: preset.name })}
-      >
-        <p className="band-menu__subject">{preset.name}</p>
-        {items.map((item) => (
-          <Fragment key={item.key}>
-            {/* Sharing, and Delete, stand apart from what keeps the
-                preset. */}
-            {item.startsGroup && (
-              <span className="band-menu__rule" role="separator" />
-            )}
-            <button
-              type="button"
-              role="menuitem"
-              className={item.isDanger ? 'is-danger' : undefined}
-              onClick={() => {
-                setMenuOpen(false);
-                item.run();
-              }}
-            >
-              <MenuIcon name={item.icon} className="band-menu__icon" />
-              <span>{item.label}</span>
-            </button>
-          </Fragment>
-        ))}
-      </AnchoredMenu>
+      <PresetMenu
+        subject={preset.name}
+        label={t('eq.own.more', { name: preset.name })}
+        items={items}
+        isOpen={menu.isOpen}
+        onOpenChange={menu.setOpen}
+        buttonClassName="own-preset-tile__more"
+        onPoint={onPoint}
+      />
     </div>
   );
 };

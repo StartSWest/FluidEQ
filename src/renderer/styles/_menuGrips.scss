@@ -1,0 +1,219 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'theme' as *;
+
+// How far a grip reaches past the window's edge: the margin AnchoredMenu
+// keeps from the app window's own edge (`MENU_MARGIN`), so a grip is never
+// off screen.
+$grip-reach: 8px;
+// And how far it reaches in, over the hairline and no further: the lists'
+// scrollbars stand just inside the right edge.
+$grip-in: 2px;
+$grip-corner: 16px;
+// The light lies inside the hairline, so its corners follow the hairline's
+// inner curve - the `menu-surface` hairline every resizable menu wears.
+$light-radius: $card-radius - 1px;
+
+// The resize grips of a menu its reader sizes (`ResizableMenu.tsx`: the look
+// picker and the Studio's project picker): just outside the edge, as
+// Windows' resize borders are, invisible until the pointer or the keyboard
+// finds one - then the edge it moves lights in the accent, a step of light
+// on the hairline, and stays lit while it is held. The edge beside the
+// trigger has none: the window hangs from its trigger and never covers it.
+@mixin styles {
+  // The window clips its contents, and lets the grips past. The clip keeps
+  // the window's rounded corners, grown by its margin, so a margin of only
+  // the grips' reach cut the outer tips off the corner grips and a corner
+  // missed the pointer; twice the reach covers them whole.
+  .menu-resizable[data-anchored-menu] {
+    overflow: clip;
+    overflow-clip-margin: $grip-reach * 2;
+  }
+
+  .menu-grip {
+    position: absolute;
+    z-index: 2;
+    touch-action: none;
+    user-select: none;
+
+    &::after {
+      position: absolute;
+      border: 0 solid color-mix(in srgb, $secondary-light 82%, transparent);
+      opacity: 0;
+      content: '';
+      transition: opacity 120ms ease;
+    }
+
+    // The lit edge is the focus mark as well: a ring round a strip ten
+    // pixels thick, half of it outside the window, said less than the edge
+    // that will move.
+    &:focus-visible {
+      outline: none;
+    }
+
+    &:hover::after,
+    &:focus-visible::after,
+    &.is-lit::after {
+      opacity: 1;
+    }
+  }
+
+  // While a grip is held, the light is the edge that moves (`is-lit`), and
+  // nothing else lights under the passing pointer: after a flip the grip
+  // holding the pointer stands beside the select, where nothing moves.
+  .menu-resizable--resizing > .menu-grip:not(.is-lit)::after {
+    opacity: 0;
+  }
+
+  // The edges: the whole side, short of the corners.
+  .menu-grip--left,
+  .menu-grip--right {
+    top: $grip-corner;
+    bottom: $grip-corner;
+    width: $grip-reach + $grip-in;
+    cursor: ew-resize;
+
+    &::after {
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: color-mix(in srgb, $secondary-light 82%, transparent);
+    }
+  }
+
+  .menu-grip--left {
+    left: -$grip-reach;
+
+    &::after {
+      right: 0;
+    }
+  }
+
+  .menu-grip--right {
+    right: -$grip-reach;
+
+    &::after {
+      left: 0;
+    }
+  }
+
+  .menu-grip--top,
+  .menu-grip--bottom {
+    right: $grip-corner;
+    left: $grip-corner;
+    height: $grip-reach + $grip-in;
+    cursor: ns-resize;
+
+    &::after {
+      right: 0;
+      left: 0;
+      height: 2px;
+      background: color-mix(in srgb, $secondary-light 82%, transparent);
+    }
+  }
+
+  .menu-grip--top {
+    top: -$grip-reach;
+
+    &::after {
+      bottom: 0;
+    }
+  }
+
+  .menu-grip--bottom {
+    bottom: -$grip-reach;
+
+    &::after {
+      top: 0;
+    }
+  }
+
+  // The corners: both edges at once, lit as the window's own rounded corner.
+  .menu-grip--top-left,
+  .menu-grip--top-right,
+  .menu-grip--bottom-left,
+  .menu-grip--bottom-right {
+    width: $grip-reach + $grip-corner;
+    height: $grip-reach + $grip-corner;
+
+    &::after {
+      width: $grip-corner;
+      height: $grip-corner;
+    }
+  }
+
+  .menu-grip--top-left {
+    top: -$grip-reach;
+    left: -$grip-reach;
+    cursor: nwse-resize;
+
+    &::after {
+      right: 0;
+      bottom: 0;
+      border-width: 2px 0 0 2px;
+      border-top-left-radius: $light-radius;
+    }
+  }
+
+  .menu-grip--top-right {
+    top: -$grip-reach;
+    right: -$grip-reach;
+    cursor: nesw-resize;
+
+    &::after {
+      bottom: 0;
+      left: 0;
+      border-width: 2px 2px 0 0;
+      border-top-right-radius: $light-radius;
+    }
+  }
+
+  .menu-grip--bottom-left {
+    bottom: -$grip-reach;
+    left: -$grip-reach;
+    cursor: nesw-resize;
+
+    &::after {
+      top: 0;
+      right: 0;
+      border-width: 0 0 2px 2px;
+      border-bottom-left-radius: $light-radius;
+    }
+  }
+
+  .menu-grip--bottom-right {
+    right: -$grip-reach;
+    bottom: -$grip-reach;
+    cursor: nwse-resize;
+
+    &::after {
+      top: 0;
+      left: 0;
+      border-width: 0 2px 2px 0;
+      border-bottom-right-radius: $light-radius;
+    }
+  }
+
+  // Only the edges away from the select move: the one beside it is where
+  // the window hangs from. The grip holding a drag stays, even when a flip
+  // puts it beside the select, or the pointer would be let go mid-drag.
+  [data-side='down'] > .menu-grip--top:not(.is-held),
+  [data-side='down'] > .menu-grip--top-left:not(.is-held),
+  [data-side='down'] > .menu-grip--top-right:not(.is-held),
+  [data-side='up'] > .menu-grip--bottom:not(.is-held),
+  [data-side='up'] > .menu-grip--bottom-left:not(.is-held),
+  [data-side='up'] > .menu-grip--bottom-right:not(.is-held) {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu-grip::after {
+      transition: none;
+    }
+  }
+}

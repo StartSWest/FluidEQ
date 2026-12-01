@@ -74,11 +74,19 @@ const studio = {
   'studio.project.none': '选择一个项目',
   'studio.project.empty': '还没有项目',
   'studio.project.add': '打开文件夹…',
+  'studio.project.rescan': '查找新项目',
+  'studio.project.rescanning': '正在查找新项目…',
+  'studio.project.rescanNone': '没有新项目',
+  'studio.project.rescanOne': '找到 1 个新项目',
+  'studio.project.rescanMany': '找到的新项目：{count} 个',
+  'studio.project.rescanHint': '在项目文件夹中查找尚未列在此处的场景',
   'studio.project.published': '已发布',
   'studio.project.publishedHint':
     '此版本已在图库中向所有人开放，之后没有任何更改',
   'studio.project.inReview': '审核中',
   'studio.project.inReviewHint': '此版本正在等待审核，之后没有任何更改',
+  'studio.project.changed': '已修改',
+  'studio.project.changedHint': '在图库版本之后有修改，尚未发布',
   'studio.project.aiWorking': 'AI 正在工作',
   'studio.project.aiReplied': 'AI 已回复',
   'studio.project.aiWorkingElsewhere': '有 AI 正在处理另一个场景',
@@ -118,9 +126,17 @@ const studio = {
     '录制后场景发生了变化。请打开发布界面，录制当前版本。',
   'studio.publish.videoUploadFailed': '无法附加预览。请打开发布界面重试。',
   'studio.publish.videoTitle': '视频预览',
-  'studio.publish.videoHint':
-    '这段场景视频长 10 秒，无声并带有水印。发布前可在此观看。',
-  'studio.publish.videoWaiting': '播放音乐或启动演示以录制预览。',
+  'studio.publish.videoOnSend':
+    '发送场景时录制：场景随演示歌曲律动的十秒，使用上方选定的时段，没有声音。',
+  'studio.publish.videoStarting': '正在开始录制…',
+  'studio.publish.videoDone': '已录制。在上方的“预览视频”标签中播放。',
+  'studio.publish.videoNotRecorded': '无法录制预览视频。再次发送场景即可重试。',
+  'studio.publish.videoStopped': '已停止。没有发送任何内容。',
+  'studio.publish.timeOfDayFor':
+    '拍摄封面和预览视频时的时段，从夜晚到白天。应用本身的时段设置不变。',
+  'studio.publish.askNote': '还没有一句关于新内容的说明。要让 AI 来写吗？',
+  'studio.publish.askNoteFirst': '这个场景还没有描述。要让 AI 来写吗？',
+  'studio.publish.askNoteMine': '我自己写',
   'studio.publish.videoPreparing': '正在准备录制场景…',
   'studio.publish.videoRecording': '正在录制预览 · {seconds} / 10 秒',
   'studio.publish.videoPaused': '静音时暂停 · {seconds} / 10 秒',
@@ -129,13 +145,8 @@ const studio = {
     '在此视图中暂停 · {seconds} / 10 秒。回到普通视图后继续。',
   'studio.publish.videoEncoding': '正在完成视频…',
   'studio.publish.videoChecking': '正在检查视频播放…',
-  'studio.publish.videoReady': '预览已就绪。在上方的“预览视频”标签中播放。',
-  'studio.publish.videoFailed': '无法录制或播放预览。请重新录制。',
-  'studio.publish.videoCancelled': '录制已取消。请录制预览以继续。',
   'studio.publish.videoCancel': '取消录制',
-  'studio.publish.videoAgain': '重新录制',
   'studio.publish.clipLocked': '正在发布这段短片。如果发布失败，可以重新录制。',
-  'studio.publish.videoRetry': '重试录制',
   'studio.publish.videoPlay': '播放场景预览',
   'studio.publish.viewChoice': '画面显示内容',
   'studio.publish.viewLive': '实时场景',
@@ -149,20 +160,12 @@ const studio = {
   'studio.publish.note': '此版本的新内容',
   'studio.publish.notePlaceholder':
     '听众会看到的一句话，例如：宽面板上的山峰不再被裁掉',
-  'studio.publish.hears': '场景听到的声音',
-  'studio.publish.yourMusic': '你的音乐',
-  'studio.publish.demo': '演示',
   'studio.publish.capture': '捕捉这一刻',
   'studio.publish.nightToDay': '从夜到昼',
   'studio.publish.nightToDayHint':
     '预览视频在十秒内从夜晚过渡到白昼。关闭时，按上方的时间拍摄。',
   'studio.publish.timeOfDay': '时段',
-  'studio.publish.timeOfDayHint':
-    '拍摄封面和预览视频时的时段，从夜晚到白天。更改后会重新录制预览；应用本身的时段设置不变。',
   'studio.publish.capturing': '正在捕捉…',
-  'studio.publish.quietTitle': '没有在播放',
-  'studio.publish.quietBody': '在任意应用中播放音乐，或使用演示。',
-  'studio.publish.useDemo': '使用演示',
   'studio.publish.cover': '封面',
   'studio.publish.coverHint':
     '在场景最好看的时候捕捉。打勾的封面就是图库展示的那张。',
@@ -177,7 +180,6 @@ const studio = {
   'studio.publish.categoryHint': '最多两个。卡片上显示第一个。',
   'studio.publish.stillNeeded': '还需要：',
   'studio.publish.missing.name': '你的名字和 @用户名（在最上方）',
-  'studio.publish.missing.video': '可播放的预览视频',
   'studio.publish.missing.category': '一个分类',
   'studio.publish.missing.size': '更小的场景',
   'studio.publish.missing.note': '一句新内容说明',
@@ -222,10 +224,6 @@ const studio = {
     '已添加的会员会看到“更新”，在点击之前保留旧版本。',
   'studio.publish.read': '阅读条款',
   'studio.publish.cancel': '取消',
-  'studio.publish.go': '发布',
-  'studio.publish.goUpdate': '发布更新',
-  'studio.publish.agree': '同意并发布',
-  'studio.publish.running': '正在发布…',
   'studio.publish.done': '{name} 已发布到图库，并在你的图表上播放。',
   'studio.publish.updated': '图库中的 {name} 已是新版本，你的图表也一样。',
   'studio.publish.noPicture': '无法截取图片。请让场景播放后再试。',
@@ -388,20 +386,30 @@ const studio = {
   'studio.hears.build': '歌曲正在为某个时刻铺垫',
   'studio.hears.drop': 'Drop 到来；数字为它们计数，让每一次都能不同',
 
-  'studio.status.live': '已按你最近一次保存更新',
-  'studio.status.problem': '上一个可用版本仍在播放',
-  'studio.status.waiting': '正在等待一个能播放的版本',
+  'studio.status.problem':
+    '你最近一次保存无法播放。舞台上保留的是最后一个能用的版本。',
+  'studio.status.waiting': '还没有可播放的内容。正在等待一次能用的保存。',
+  'studio.line.unpublished': '只在这台电脑上，还没有进入图库。',
+  'studio.line.same': '第 {version} 版已在图库中，和你现在看到的完全一样。',
+  'studio.line.changed': '第 {version} 版进入图库后，你又改过它。',
+  'studio.line.elsewhere':
+    '第 {version} 版已在图库中。这台电脑无法判断之后是否改过。',
+  'studio.line.inGallery': '第 {version} 版已在图库中。',
+  'studio.line.review':
+    '第 {version} 版正在等待审核。在此之前，图库中仍是第 {live} 版。',
+  'studio.line.firstReview': '第 {version} 版正在等待审核，批准后会进入图库。',
+  'studio.line.rejected': '第 {version} 版未获批准。图库中仍是第 {live} 版。',
+  'studio.line.firstRejected': '第 {version} 版未获批准，所以不在图库中。',
+  'studio.line.unknown': '现在无法查看图库。',
+  'studio.line.inspect': '此场景的第 {version} 版。',
+  'studio.line.seeWhy': '查看原因',
+  'studio.line.inLooks': '已在我的外观中',
+  'studio.line.looksOlder': '我的外观中是较早的副本',
 
   'studio.version.group': '版本',
-  'studio.version.looks': '我的外观 v{version}',
   'studio.version.looksCurrent': '你的外观中正是这个场景。',
   'studio.version.looksBehind':
     '你的外观中是版本 {version} 较早的保存。“添加到我的外观”可将其更新。',
-  'studio.version.label': 'v{version}',
-  'studio.version.unpublished': '这个场景的第 {version} 版，尚未发布。',
-  'studio.version.live': '这个场景的第 {version} 版，也是大家拿到的那一版。',
-  'studio.version.changed':
-    '大家拿到的是第 {version} 版。你之后改过这个场景，发布后会作为第 {next} 版分享。',
   'studio.empty': '暂时没有可显示的内容',
   'studio.stage.label': '{name}，实时播放中',
   'studio.stage.ultraBand': '超宽屏图表',
@@ -738,7 +746,7 @@ const studio = {
   'studio.problem.model-too-heavy':
     '3D 模型加起来超过了 50 万个三角形或 1600 万像素的图片。',
   'studio.problem.pack-too-large':
-    '整个场景超过了 9 MB，这是可分享场景的上限。请使用更轻的模型或更小的图片。',
+    '整个场景超过了 10 MB，这是可分享场景的上限。请使用更轻的模型或更小的图片。',
   'studio.problem.bad-json': 'pack.json 不是有效的 JSON。',
   'studio.problem.missing-file': '缺少场景需要的文件。',
   'studio.problem.unsafe-path': '文件名必须是本文件夹中文件的普通名称。',
@@ -756,6 +764,14 @@ const studio = {
   'studio.worldNote.model-unreadable': '无法读取模型“{model}”：{detail}',
   'studio.compile.heading': '着色器编译失败',
   'studio.compile.hint': '修正后保存，或把错误粘贴给你的 AI。',
+  'studio.compileNote.heading': '此版本在 Windows 上加载较慢',
+  'studio.compileNote.repeated-subsystem':
+    '“{name}”在它的 {sites} 处调用中每处都会重新构建一次。把所有需要它的内容放进同一个循环，只调用它一次。',
+  'studio.compileNote.nearest-offers':
+    '“{name}”维护的最近物体列表从 {sites} 处被填入。请在一个循环里收集所有候选，只保留一处插入。',
+  'studio.compileNote.loop-invariant':
+    '这个循环每一轮都在重复相同的工作。请在循环之前只计算一次。',
+  'studio.compileNote.hint': '它仍可播放。请让你的 AI 把它改得更快构建。',
   'studio.heavy.body':
     '即使缩小到八分之一尺寸，它也无法保持流畅，所以 FluidEQ 在它冻结屏幕之前停止了它。试试减少循环次数、纹理读取或图层。',
 

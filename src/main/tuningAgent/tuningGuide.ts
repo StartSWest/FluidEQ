@@ -33,7 +33,7 @@ export const TUNING_GOAL_IDS = [
 
 export type TTuningGoalId = (typeof TUNING_GOAL_IDS)[number];
 
-interface ITuningRecipe {
+export interface ITuningRecipe {
   goal: TTuningGoalId;
   listenerCues: string;
   eqMoves: string[];

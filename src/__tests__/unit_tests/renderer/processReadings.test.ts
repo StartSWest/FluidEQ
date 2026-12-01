@@ -183,3 +183,138 @@ describe('the table', () => {
     expect(readings.take([row()], 30)).toHaveLength(1);
   });
 });
+
+describe('the GPU, reads and writes, and the total', () => {
+  const ENGINE_3D = 'luid_0x0_0x1_phys_0_eng_0_engtype_3D';
+  const ENGINE_COPY = 'luid_0x0_0x1_phys_0_eng_4_engtype_Copy';
+  const ENGINE_DECODE = 'luid_0x0_0x2_phys_0_eng_1_engtype_VideoDecode';
+
+  /**
+   * A row as main sends it with the meter running: its own part, and any it
+   * counts besides, each with running totals that grew at the given rates
+   * (shares of one engine, megabytes a second) since time zero.
+   */
+  const metered = (
+    pid: number,
+    at: number,
+    parts: {
+      pid: number;
+      engines?: Record<string, number>;
+      ioMbPerSecond?: number;
+    }[],
+    over: Partial<IAppProcess> = {},
+  ): IAppProcess => ({
+    pid,
+    role: 'graphics',
+    memoryMb: 100,
+    gpuMemoryMb: 50,
+    parts: parts.map((part) => ({
+      pid: part.pid,
+      cpuSeconds: 0,
+      ioBytes: ((part.ioMbPerSecond ?? 0) * 1024 * 1024 * at) / 1000,
+      ...(part.engines
+        ? {
+            gpuEngines: Object.fromEntries(
+              Object.entries(part.engines).map(([key, share]) => [
+                key,
+                (share / 100) * (at / 1000),
+              ]),
+            ),
+          }
+        : {}),
+    })),
+    ...over,
+  });
+
+  const feed = (rowsAt: (at: number) => IAppProcess[], frames = 60 * 3) => {
+    const readings = createProcessReadings(32);
+    let last: IAppProcess[] | undefined;
+    for (let frame = 0; frame <= frames; frame += 1) {
+      last = readings.take(rowsAt(frame * FRAME_MS), frame * FRAME_MS) ?? last;
+    }
+    return { rows: last ?? [], total: readings.total() };
+  };
+
+  it('shows the busiest engine, as Task Manager’s GPU column does, and names it', () => {
+    const { rows } = feed((at) => [
+      metered(1, at, [
+        { pid: 1, engines: { [ENGINE_3D]: 18, [ENGINE_COPY]: 3 } },
+      ]),
+    ]);
+    expect(rows[0].gpuPercent).toBeCloseTo(18, 0);
+    expect(rows[0].gpuEngine).toBe('3D');
+  });
+
+  it('adds a row’s parts engine by engine before choosing the busiest', () => {
+    const { rows } = feed((at) => [
+      metered(1, at, [
+        { pid: 1, engines: { [ENGINE_3D]: 10, [ENGINE_COPY]: 12 } },
+        { pid: 2, engines: { [ENGINE_3D]: 6 } },
+      ]),
+    ]);
+    // 3D is 16 across the two, more than Copy's 12.
+    expect(rows[0].gpuPercent).toBeCloseTo(16, 0);
+    expect(rows[0].gpuEngine).toBe('3D');
+  });
+
+  it('reads an engine that first ran mid-span as having been at zero before', () => {
+    // The meter leaves an engine at zero out of its answer; it starts to run
+    // at one second and runs at 40% from then on.
+    const { rows } = feed(
+      (at) => [
+        metered(1, at, [
+          {
+            pid: 1,
+            ...(at < 1000
+              ? {}
+              : { engines: { [ENGINE_DECODE]: 40 * (1 - 1000 / at) } }),
+          },
+        ]),
+      ],
+      60 * 2,
+    );
+    // A straight line fitted through zeros for the first second and 40% for
+    // the second: half of 40 over the two seconds. Read from the engine's
+    // first appearance alone it would say the whole 40, and kept for a span
+    // of its own it would say nothing yet.
+    expect(rows[0].gpuPercent).toBeGreaterThan(15);
+    expect(rows[0].gpuPercent).toBeLessThan(30);
+    expect(rows[0].gpuEngine).toBe('Video Decode');
+  });
+
+  it('works out reads and writes over the same span as CPU', () => {
+    const { rows } = feed((at) => [
+      metered(1, at, [
+        { pid: 1, ioMbPerSecond: 6.3 },
+        { pid: 2, ioMbPerSecond: 0.2 },
+      ]),
+    ]);
+    expect(rows[0].ioMbPerSecond).toBeCloseTo(6.5, 1);
+  });
+
+  it('claims no GPU figure where the counters gave none', () => {
+    const { rows } = feed((at) => [
+      metered(1, at, [{ pid: 1 }], { gpuMemoryMb: undefined }),
+      // The control: the same row with the counters there reads zero.
+      metered(2, at, [{ pid: 2 }]),
+    ]);
+    expect(rows[0].gpuPercent).toBeUndefined();
+    expect(rows[1].gpuPercent).toBe(0);
+  });
+
+  it('totals the app’s engines, never the sum of each row’s busiest', () => {
+    const { total } = feed((at) => [
+      metered(1, at, [{ pid: 1, engines: { [ENGINE_3D]: 20 } }]),
+      metered(2, at, [{ pid: 2, engines: { [ENGINE_COPY]: 15 } }]),
+      metered(3, at, [{ pid: 3, engines: { [ENGINE_3D]: 10 } }], {
+        isShared: true,
+      }),
+    ]);
+    // 3D at 20 (the shared row is left out), Copy at 15: the busiest is 20,
+    // where adding each row's busiest would have said 35.
+    expect(total.gpuPercent).toBeCloseTo(20, 0);
+    expect(total.gpuEngine).toBe('3D');
+    expect(total.memoryMb).toBe(200);
+    expect(total.gpuMemoryMb).toBe(100);
+  });
+});

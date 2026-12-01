@@ -45,6 +45,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import {
   MouseEvent as ReactMouseEvent,
+  type ReactNode,
   useCallback,
   useEffect,
   useRef,
@@ -74,7 +75,7 @@ import {
   useLiveAudioFrameSelector,
 } from './audio/LiveAudioContext';
 import LiveFigure from './components/LiveFigure';
-import writeLiveText from './utils/liveText';
+import writeLiveText, { writePacedLiveText } from './utils/liveText';
 import type { IChartPointData } from './graph/ChartController';
 import {
   SILENT_WAVEFORM,
@@ -91,7 +92,6 @@ import paintFlatMeter from './waveformFlatPaint';
 import { BODY_TINT, LIGHT_BODY_TINT } from './waveformFlatKit';
 import { type IRecorderView, createRecorderView } from './waveformRecorderView';
 import { advanceFlatMeter, createFlatMeterState } from './waveformFlatState';
-import WavePresetPlate from './shell/wavePreset/WavePresetPlate';
 import './styles/WaveformVisualizer.scss';
 
 /** The spectrum's bands every style reads: as many as the pane can show. */
@@ -122,6 +122,16 @@ export const PEAK_WIDEST = ['-00.0 dB', '—'];
 /** The held peak as the readout prints it, a dash before there is one. */
 const heldPeakText = (held: number | undefined) =>
   held === undefined ? '—' : `${held.toFixed(1)} dB`;
+
+/**
+ * The held peak, on its figure: the music's own number at a readout's pace
+ * (`writePacedLiveText` has why), and the dash it rests on at once, so a
+ * figure that has let go never stands a moment behind its last number.
+ */
+const showHeldPeak = (figure: Element | null, held: number | undefined) =>
+  held === undefined
+    ? writeLiveText(figure, heldPeakText(held))
+    : writePacedLiveText(figure, heldPeakText(held));
 
 /** The keyframes that hold the style's name up (WaveformVisualizer.scss). */
 const ANNOUNCEMENT_HOLD = 'waveform-visualizer-announcement-hold';
@@ -194,7 +204,17 @@ const nextHeldPeak = (
   return next === undefined ? undefined : Math.round(next * 10) / 10;
 };
 
-const WaveformVisualizer = () => {
+interface IWaveformVisualizerProps {
+  /**
+   * What stands over the meter's label row beside its own button, told
+   * whether the meter is drawing: the title bar's playing-preset plate
+   * (`WavePresetPlate`). Help's picture of the bar has none, because the
+   * plate reads the reader's own preset.
+   */
+  overlay?: (isMeterOn: boolean) => ReactNode;
+}
+
+const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
   const { t } = useTranslation();
   // The stops the pane is drawn in, so a new colour is drawn at once through
   // a quiet passage, when the loop is not running (below).
@@ -533,7 +553,7 @@ const WaveformVisualizer = () => {
       }
       if (held !== heldPeakRef.current) {
         heldPeakRef.current = held;
-        writeLiveText(peakTextRef.current, heldPeakText(held));
+        showHeldPeak(peakTextRef.current, held);
       }
       moving = moving || held !== undefined;
     }
@@ -745,7 +765,7 @@ const WaveformVisualizer = () => {
       const shown = nextHeldPeak(heldPeakRef.current, peakDbOf(waveform));
       if (shown !== heldPeakRef.current) {
         heldPeakRef.current = shown;
-        writeLiveText(peakTextRef.current, heldPeakText(shown));
+        showHeldPeak(peakTextRef.current, shown);
       }
     },
     [kickFrames],
@@ -917,7 +937,7 @@ const WaveformVisualizer = () => {
       </button>
       {/* The playing preset, over the label row and beside the meter's own
           button for the reason above. */}
-      <WavePresetPlate isMeterOn={!isOff} />
+      {overlay?.(!isOff)}
     </div>
   );
 };

@@ -81,8 +81,9 @@ export default {
   'gaming.sheet.bandsNone': '播放時新增的頻段會留在這個遊戲裡',
   'gaming.sheet.bandsSome': '這個遊戲自己的頻段，疊在曲線之上',
   'gaming.sheet.toneOn': '已設定',
-  'gaming.sheet.toneFlat': '低音、中音和高音都是 0 dB',
-  'gaming.sheet.toneSet': '低音 {bass} · 中音 {mid} · 高音 {treble}',
+  'gaming.sheet.toneFlat': '低音、中音、高音和傾斜都是 0 dB',
+  'gaming.sheet.toneSet':
+    '低音 {bass} · 中音 {mid} · 高音 {treble} · 傾斜 {tilt}',
   'gaming.sheet.correction': '同時播放一條耳機校正。',
   'gaming.sheet.rackOff': '效果鏈的所有級都已關閉。',
   'gaming.sheet.gameMode': '遊戲模式已開',

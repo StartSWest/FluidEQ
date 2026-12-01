@@ -20,7 +20,9 @@ import WallpaperDialog from '../../../renderer/wallpaper/WallpaperDialog';
 import WallpaperManageDialog from '../../../renderer/wallpaper/WallpaperManageDialog';
 import { WallpaperStatus } from '../../../renderer/wallpaper/WallpaperControls';
 import {
+  pauseWallpaper,
   startWallpaper,
+  stopWallpaper,
   useWallpaperState,
 } from '../../../renderer/wallpaper/wallpaperStore';
 
@@ -38,6 +40,7 @@ jest.mock('../../../renderer/wallpaper/wallpaperStore', () => ({
     }),
   ),
   stopWallpaper: jest.fn(async () => ({ screens: [] })),
+  pauseWallpaper: jest.fn(async () => ({ screens: [] })),
 }));
 // Aurora can be pictured; Alpine is a look with no frame anywhere, which
 // keeps its maker's colours.
@@ -139,11 +142,37 @@ describe('choosing how a background moves', () => {
       lookId: 'premium:alpine',
       displayIds: [2],
       pauseOnBattery: false,
+      // A main that says no rate of its own: the dialog's start, thirty.
+      frameRate: 'thirty',
       wave: { height: 0.75, position: 0.1 },
       motion: 'calm',
       followsGraph: true,
     });
     await screen.findByRole('dialog');
+  });
+
+  // Ivan, 2026-11-30: "set 30, 60 or display like the wallpapers app".
+  it('sets every background at the rate chosen, opening on the one they draw at', () => {
+    jest.mocked(useWallpaperState).mockReturnValue({
+      supported: true,
+      displays,
+      screens: [],
+      pauseOnBattery: false,
+      frameRate: 'display',
+    });
+    render(<WallpaperDialog lookId="premium:alpine" onClose={jest.fn()} />);
+    const rates = screen.getByRole('radiogroup', { name: 'Frame rate' });
+    const display = within(rates).getByRole('radio', { name: 'Display' });
+    const sixty = within(rates).getByRole('radio', { name: '60 fps' });
+    expect(display).toBeChecked();
+    expect(within(rates).getAllByRole('radio')).toHaveLength(3);
+
+    fireEvent.click(sixty);
+    expect(sixty).toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: 'Set background' }));
+    expect(startWallpaper).toHaveBeenCalledWith(
+      expect.objectContaining({ frameRate: 'sixty' }),
+    );
   });
 
   it('sets it with the wave it was given, when it was given one', () => {
@@ -732,5 +761,124 @@ describe('a set that does not take', () => {
     render(<WallpaperDialog lookId="premium:aurora" onClose={onClose} />);
     fireEvent.click(screen.getByRole('button', { name: 'Set background' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
+  });
+});
+
+/**
+ * A monitor another app plays is shown like FluidEQ's own (FluidWallpapers'
+ * one-engine design, §6.2): its row and its tile, with no word for which app
+ * plays it. FluidEQ's own controls stay off it until they reach that app.
+ */
+describe('a monitor the other app plays', () => {
+  const theirs = showing(3, {
+    lookId: 'studio:their-project',
+    peer: { name: 'Velvet Bloom' },
+  });
+
+  it('is listed with the others, and none of our controls act on it', () => {
+    withScreens([theirs, showing(2)]);
+    render(<WallpaperManageDialog onClose={jest.fn()} />);
+    const rows = screen.getAllByRole('listitem');
+    expect(rows).toHaveLength(2);
+    const odyssey = rows.find((row) => within(row).queryByText('Odyssey G5'));
+    const middle = rows.find((row) => within(row).queryByText('Y27qf-30'));
+    if (!odyssey || !middle) {
+      throw new Error('each monitor should have its row');
+    }
+    expect(within(odyssey).queryAllByRole('button')).toEqual([]);
+    expect(within(middle).getByRole('button', { name: 'Stop' })).toBeVisible();
+    // Stop all would reach our one monitor only: it is that row's Stop.
+    expect(screen.queryByRole('button', { name: 'Stop all' })).toBeNull();
+  });
+
+  it('counts in the line beside the title, and leaves Stop to our own', () => {
+    withScreens([theirs, showing(2)]);
+    render(<WallpaperStatus />);
+    expect(screen.getByText('Playing on 2 monitors')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Stop' })).toBeVisible();
+    withScreens([theirs]);
+    render(<WallpaperStatus />);
+    expect(screen.getByText('Desktop background is playing')).toBeVisible();
+    expect(screen.getAllByRole('button', { name: 'Stop' })).toHaveLength(1);
+  });
+});
+
+/**
+ * Pause per monitor, and Pause all beside Stop all (FluidWallpapers'
+ * one-engine design, §6.2, and its mockup's FluidEQ board): new in FluidEQ,
+ * the same on its own monitors and on the ones another app plays.
+ */
+describe("pausing a monitor's background", () => {
+  const rowOf = (label: string) => {
+    const row = screen
+      .getAllByRole('listitem')
+      .find((each) => within(each).queryByText(label));
+    if (!row) {
+      throw new Error(`no row for ${label}`);
+    }
+    return row;
+  };
+
+  it('pauses one monitor from its row, and offers Resume, loud, once it is paused', () => {
+    withScreens([
+      showing(3),
+      showing(2, { phase: 'paused', pauseReason: 'user', paused: true }),
+    ]);
+    render(<WallpaperManageDialog onClose={jest.fn()} />);
+    fireEvent.click(
+      within(rowOf('Odyssey G5')).getByRole('button', { name: 'Pause' }),
+    );
+    expect(pauseWallpaper).toHaveBeenCalledWith({
+      displayIds: [3],
+      paused: true,
+    });
+    const resume = within(rowOf('Y27qf-30')).getByRole('button', {
+      name: 'Resume',
+    });
+    expect(resume).toHaveClass('button', 'small');
+    expect(resume).not.toHaveClass('subtle');
+    expect(within(rowOf('Y27qf-30')).getByText('Paused')).toBeVisible();
+    fireEvent.click(resume);
+    expect(pauseWallpaper).toHaveBeenLastCalledWith({
+      displayIds: [2],
+      paused: false,
+    });
+  });
+
+  it('pauses every monitor at once, and resumes them all once all are paused', () => {
+    withScreens([showing(3), showing(2)]);
+    const { unmount } = render(<WallpaperManageDialog onClose={jest.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Pause all' }));
+    expect(pauseWallpaper).toHaveBeenLastCalledWith({ paused: true });
+    unmount();
+    withScreens([
+      showing(3, { phase: 'paused', pauseReason: 'user', paused: true }),
+      showing(2, { phase: 'paused', pauseReason: 'user', paused: true }),
+    ]);
+    render(<WallpaperManageDialog onClose={jest.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Resume all' }));
+    expect(pauseWallpaper).toHaveBeenLastCalledWith({ paused: false });
+  });
+
+  it("pauses and stops a monitor the other app plays, when that app takes FluidEQ's word", () => {
+    withScreens([
+      showing(3, {
+        lookId: 'studio:their-project',
+        peer: { name: 'Velvet Bloom', reached: true },
+        phase: 'paused',
+      }),
+      showing(2),
+    ]);
+    render(<WallpaperManageDialog onClose={jest.fn()} />);
+    const theirs = rowOf('Odyssey G5');
+    fireEvent.click(within(theirs).getByRole('button', { name: 'Resume' }));
+    expect(pauseWallpaper).toHaveBeenLastCalledWith({
+      displayIds: [3],
+      paused: false,
+    });
+    fireEvent.click(within(theirs).getByRole('button', { name: 'Stop' }));
+    expect(stopWallpaper).toHaveBeenLastCalledWith([3]);
+    // Both count toward the "all" buttons.
+    expect(screen.getByRole('button', { name: 'Stop all' })).toBeVisible();
   });
 });

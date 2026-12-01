@@ -85,6 +85,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   font-weight: $weight-bold;
   @include tracking(0.02em);
 
+  // The tile is dark on every window (`libraryTileBackground`: a hue at 34%
+  // and 20% lightness), so its initials stay light on a white one, where the
+  // window's ink is near-black: dark letters on the deep hue stood at 2:1
+  // at best on every song without a cover, in the Library, the bar and the
+  // amp (Ivan, 2026-11-24, the white theme).
+  :root[data-window-ink='dark'] & {
+    color: $white;
+  }
+
   .library-cover-art--row & {
     font-size: $text-eyebrow;
   }
@@ -699,7 +708,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 // A format Chromium cannot decode — marked, not silently broken.
 .library-list__badge--unplayable {
-  color: $red;
+  color: $ink-removed;
 }
 
 // Quiet on purpose: this says the file's own tags could not be read, which
@@ -821,7 +830,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // this" and must not be near it.
 .library-list__menu-icon--on,
 .library-list__badge--favorite {
-  color: $neon-yellow;
+  // A deep gold on a white window (`$ink-star`), where the yellow stood at
+  // 1.2:1 beside the title.
+  color: $ink-star;
 
   svg {
     fill: currentcolor;
@@ -862,7 +873,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // Why the press did nothing, said in the menu rather than swallowed.
 .library-list__menu-error {
   margin: 4px 6px 2px;
-  color: $red;
+  color: $ink-removed;
   font-size: $text-small;
   line-height: 1.35;
 }

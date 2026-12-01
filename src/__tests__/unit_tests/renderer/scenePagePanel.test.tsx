@@ -16,7 +16,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import '@testing-library/jest-dom';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   FLUIDEQ_CREATOR_ID,
@@ -32,7 +32,6 @@ import {
 import VisualizersView from '../../../renderer/plus/VisualizersView';
 import { resetMemberSceneStore } from '../../../renderer/utils/memberScenes';
 import { resetScenePackStore } from '../../../renderer/utils/scenePacks';
-import * as sceneStore from '../../../renderer/plus/sceneStore';
 
 let mockDrawn: ((frame: ISceneFrame) => void) | undefined;
 
@@ -43,9 +42,11 @@ jest.mock('../../../renderer/utils/I18nContext', () => ({
       vars ? `${key}:${Object.values(vars).join(',')}` : key,
   }),
 }));
+// Plus on, unless a test lets it lapse.
+let mockPlusState = 'active';
 jest.mock('../../../renderer/account/entitlementStore', () => ({
-  useEntitlement: () => ({ state: 'active' }),
-  getEntitlementSnapshot: () => ({ state: 'active' }),
+  useEntitlement: () => ({ state: mockPlusState }),
+  getEntitlementSnapshot: () => ({ state: mockPlusState }),
   subscribeEntitlement: () => () => undefined,
 }));
 jest.mock('../../../renderer/account/accountStore', () => ({
@@ -164,6 +165,7 @@ const bridge = {
 beforeEach(() => {
   jest.resetAllMocks();
   mockDrawn = undefined;
+  mockPlusState = 'active';
   resetPlusNavigation();
   resetGalleryStore();
   resetGalleryActions();
@@ -211,10 +213,13 @@ describe('the panel beside the stage', () => {
     expect(panel.getByText('plus.official.badge')).toHaveClass(
       'community__role',
     );
-    // A fact said as a line with its mark, not a stretched pill.
-    expect(panel.getByText('store.scene.yours')).toHaveClass(
+    // A fact said as a line with its mark, not a stretched pill. Played
+    // through Plus, not got with a credit: included, never "yours for good"
+    // (Ivan, 2026-11-28: owned wins, and only owned).
+    expect(panel.getByText('subscription.included')).toHaveClass(
       'gallery-included',
     );
+    expect(panel.queryByText('store.scene.yours')).toBeNull();
     expect(panel.getByText('store.official.fine')).toBeInTheDocument();
     // FluidEQ's own scenes are Plus looks, not member scenes.
     expect(
@@ -246,6 +251,36 @@ describe('the panel beside the stage', () => {
     expect(
       panel.getByText('plus.category.cities · plus.category.water'),
     ).toHaveClass('eyebrow');
+  });
+});
+
+describe('the stage of a scene played through Plus', () => {
+  // Ivan, 2026-11-30: "make sure to show in the preview included with plus
+  // pill". The panel said it in small grey words; the stage said nothing.
+  it('wears Plus’s own chip on the stage, beside the panel’s line', async () => {
+    const { container, panel } = await openScene(official);
+    const stage = container.querySelector('.gallery-preview');
+    if (!(stage instanceof HTMLElement)) {
+      throw new Error('the scene page has no stage');
+    }
+    const chip = within(stage).getByText('subscription.included');
+    expect(chip).toHaveClass('gallery-preview__plus-chip');
+    expect(chip.parentElement).toHaveClass('gallery-preview__included');
+    expect(chip.querySelector('svg.plus-mark')).not.toBeNull();
+    expect(panel.getByText('subscription.included')).toHaveClass(
+      'gallery-included',
+    );
+  });
+
+  it('wears no chip where Plus is not what plays it', async () => {
+    mockPlusState = 'none';
+    // Not played, so no preview mounts: the page is waited on by its name.
+    const { container } = render(<VisualizersView onShowGraph={jest.fn()} />);
+    act(() => openGalleryPage({ kind: 'scene', scene: official }));
+    await screen.findByRole('heading', { name: 'Aurora' });
+    expect(container.querySelector('.gallery-preview')).not.toBeNull();
+    expect(screen.queryByTestId('scene-preview')).toBeNull();
+    expect(container.querySelector('.gallery-preview__included')).toBeNull();
   });
 });
 
@@ -364,7 +399,7 @@ describe('the stage while the scene downloads', () => {
 });
 
 describe('the versions on a scene’s page', () => {
-  it('names this version, what is new in it, and folds the earlier ones away', async () => {
+  it('names this version and what is new in it, and lists no earlier one', async () => {
     const galleryVersions = jest.fn().mockResolvedValue({
       ok: true,
       versions: [
@@ -405,26 +440,25 @@ describe('the versions on a scene’s page', () => {
     expect(panel.getByText('plus.version.new')).toBeInTheDocument();
     expect(panel.getByText('plus.version.whatsNew:3')).toBeInTheDocument();
     expect(panel.getByText('Peaks stay whole')).toBeInTheDocument();
-    // Every version, this one heading the list as the current one.
-    expect(await panel.findByText('plus.version.all:3')).toBeInTheDocument();
-    expect(panel.getByText('First light')).toBeInTheDocument();
-    expect(panel.getByText('plus.version.noNote')).toBeInTheDocument();
-    expect(galleryVersions).toHaveBeenCalledWith(FLUIDEQ_CREATOR_ID, 'aurora');
+    // A scene plays its latest version only (Ivan, 2026-11-28): the
+    // history the server answered is asked for, and none of it is shown.
+    await waitFor(() =>
+      expect(galleryVersions).toHaveBeenCalledWith(
+        FLUIDEQ_CREATOR_ID,
+        'aurora',
+      ),
+    );
+    expect(panel.queryByText('First light')).toBeNull();
+    expect(
+      panelElement
+        .querySelector('.gallery-versions')
+        ?.querySelector('ol, ul, button'),
+    ).toBeNull();
   });
 
-  // A first version is listed, and says it is the only one so far (Ivan,
-  // 2026-11-12: the page used to show no versions at all for one), with
-  // nothing marked new.
-  it('lists a scene’s first version as the only one, marked nothing new', async () => {
-    const { panel } = await openScene({ ...official, firstVersion: 2 });
-    expect(panel.queryByText('plus.version.new')).toBeNull();
-    expect(await panel.findByText('plus.version.onlyOne')).toBeInTheDocument();
-  });
-
-  // Saving one of the server's versions here is for a scene this account
-  // owns and did not make: a maker's history is their Studio project, and
-  // main refuses to keep a version of their own scene.
-  const withSavableVersions = () => {
+  // Whether the member owns it, made it or neither: no version is offered
+  // to save or play, because only the latest is on the server.
+  it('offers no Save or Play on any version, owned or not', async () => {
     Object.defineProperty(window, 'electron', {
       configurable: true,
       value: {
@@ -433,94 +467,25 @@ describe('the versions on a scene’s page', () => {
           galleryVersions: jest.fn().mockResolvedValue({
             ok: true,
             versions: [
-              {
-                version: 3,
-                publishedAt: new Date().toISOString(),
-                available: true,
-              },
-              {
-                version: 2,
-                publishedAt: '2026-09-01T12:00:00Z',
-                available: true,
-              },
+              { version: 3, publishedAt: new Date().toISOString() },
+              { version: 2, publishedAt: '2026-09-01T12:00:00Z' },
             ],
           }),
-          keptSceneVersions: jest.fn().mockResolvedValue({ versions: [] }),
-          saveGalleryVersion: jest.fn(),
-          cancelGallerySaveVersion: jest.fn(),
         },
       },
     });
-  };
-  const saves = (panel: ReturnType<typeof within>) =>
-    panel.queryAllByRole('button', { name: /^plus\.version\.saveLabel/ });
-  // All versions is shut whenever a page opens (9fba3fa66), so a Save is
-  // looked for with the list open: shut, every "no Save" would hold trivially.
-  const openVersions = async (scope: Pick<typeof screen, 'findByRole'>) =>
-    userEvent.click(
-      await scope.findByRole('button', { name: /^plus\.version\.all/ }),
-    );
-
-  it('offers Save on an earlier version of a scene the member owns', async () => {
-    withSavableVersions();
     const updated = { ...official, version: 3 };
     bridge.listGallery.mockResolvedValue({
       ok: true,
       scenes: [updated, member],
       more: false,
     });
-    const { panel } = await openScene(updated);
-    await openVersions(panel);
+    const { panel, panelElement } = await openScene(updated);
     expect(
-      await panel.findByRole('button', { name: 'plus.version.saveLabel:2' }),
-    ).toBeInTheDocument();
-  });
-
-  it('offers no Save on a scene the member does not own', async () => {
-    withSavableVersions();
-    // Under an active membership every published scene plays; this one is
-    // held back from this account, as a lapsed one would be. The page then
-    // draws no preview, so it is waited on by its versions instead.
-    const owns = jest.spyOn(sceneStore, 'useOwnsLook').mockReturnValue(false);
-    try {
-      const theirs = { ...member, version: 3 };
-      bridge.listGallery.mockResolvedValue({
-        ok: true,
-        scenes: [theirs],
-        more: false,
-      });
-      render(<VisualizersView onShowGraph={jest.fn()} />);
-      act(() => openGalleryPage({ kind: 'scene', scene: theirs }));
-      expect(
-        await screen.findByText('plus.version.current'),
-      ).toBeInTheDocument();
-      await openVersions(screen);
-      expect(
-        screen.queryAllByRole('button', {
-          name: /^plus\.version\.saveLabel/,
-        }),
-      ).toHaveLength(0);
-    } finally {
-      owns.mockRestore();
-    }
-  });
-
-  it('offers no Save on the member’s own scene', async () => {
-    withSavableVersions();
-    const mine: IGalleryScene = {
-      ...member,
-      authorId: 'member-account',
-      lookId: 'member:member-account:neon-city',
-      version: 3,
-    };
-    bridge.listGallery.mockResolvedValue({
-      ok: true,
-      scenes: [mine],
-      more: false,
-    });
-    const { panel } = await openScene(mine);
-    expect(await panel.findByText('plus.version.current')).toBeInTheDocument();
-    await openVersions(panel);
-    expect(saves(panel)).toHaveLength(0);
+      panelElement.querySelector('.gallery-versions__line'),
+    ).toHaveTextContent(/^plus\.version\.pageLine:3,/);
+    expect(
+      panel.queryAllByRole('button', { name: /^plus\.version\./ }),
+    ).toHaveLength(0);
   });
 });

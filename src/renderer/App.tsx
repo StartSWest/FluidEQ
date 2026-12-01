@@ -17,14 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import {
-  Activity,
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-} from 'react';
+import { Activity, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { ErrorCode, ErrorDescription } from 'common/errors';
 import { useKaraokeBackgroundChoice } from './karaoke/karaokeWorkspacePrefs';
 import usePerformanceContext from './utils/performanceContext';
@@ -38,16 +31,11 @@ import {
 } from './utils/soundPane';
 import GameSound from './games/GameSound';
 import EngineKeySwitch from './components/EngineKeySwitch';
-import { OPEN_GAMING_LAB_EVENT } from './games/gamingLabEvents';
-import { OPEN_AUTO_EQ_EVENT } from './eq/autoEq/autoEqOpen';
+import SceneDownloadsPausedNotice from './plus/SceneDownloadsPausedNotice';
 import RackFollowsEngine from './dsp/RackFollowsEngine';
 import useMainEditorWhile from './utils/useMainEditorWhile';
 import PresetToneFeed from './dsp/PresetToneFeed';
 import PresetEditLive from './eq/ownPresets/PresetEditLive';
-import {
-  OPEN_PRESET_EDIT_PAGE_EVENT,
-  presetEditPageOf,
-} from './eq/ownPresets/presetEditPages';
 import './styles/App.scss';
 // After App.scss: these are the accents in their rainbow form, and they have to
 // win against the cyan ones they replace without reaching for `!important`.
@@ -59,6 +47,7 @@ import { subscribeGraphShowRequests } from './plus/graphShowRequest';
 import usePlusTabOpensApp from './player/usePlusTabOpensApp';
 import useStudioAgent from './studio/useStudioAgent';
 import { watchStudioChat } from './studio/chat/studioChatStore';
+import { watchStudioMakers } from './studio/chat/studioMakersStore';
 import DynamicLightingLoop from './lighting/DynamicLightingLoop';
 import HeardSongNames from './graph/HeardSongNames';
 import WallpaperAudio from './wallpaper/WallpaperAudio';
@@ -74,9 +63,8 @@ import {
   useGraphFullScreen,
   useGraphView,
 } from './utils/graphStyle';
-import { reportError } from './utils/logger';
 import { useSystemMediaSource } from './audio/useSystemMediaSource';
-import { useSongEqSessionHost } from './audio/songEqSession';
+import SongEqSessionHost from './audio/SongEqSessionHost';
 import useCaptureBridge from './audio/useCaptureBridge';
 import usePageMark from './utils/usePageMark';
 import { useNoticeClaim } from './utils/noticeTurn';
@@ -89,11 +77,7 @@ import useWindowFloor from './utils/windowFloor';
 import { type TEngineState } from './components/ActionsMenu';
 import type { IHelpHandlers } from './help/helpMenuActions';
 import MiniPlayer from './player/MiniPlayer';
-import type { TPlayerPage } from './player/PlayerTitleStrip';
-import { usePlayerVisFull } from './player/playerLayout';
-import { setWindowMode, useWindowMode } from './player/windowModeStore';
-import { startComposeIn } from './forum/forumStore';
-import { OPEN_FORUM_COMPOSE_EVENT, PRESETS_BOARD } from './forum/presetTopic';
+import { useWindowMode } from './player/windowModeStore';
 import PresetLinkReceiver from './eq/ownPresets/share/PresetLinkReceiver';
 import { applyThemeScope } from './utils/theme';
 import {
@@ -120,8 +104,6 @@ import { importConvolutionFile, importEqFile } from './utils/equalizerApi';
 import { AudioEngineContext } from './utils/audioEngineContext';
 import { startScenePrebuild } from './graph/scenePrebuild';
 import { engineDisplayName } from './utils/audioEngineApi';
-import { preloadTab } from './workspacePages';
-import type { TWorkspaceTab } from './workspaceTabs';
 import {
   SHORT_WINDOW_QUERY,
   SOUND_PANE_DRAWER_QUERY,
@@ -139,11 +121,13 @@ import usePlayerMounts from './shell/usePlayerMounts';
 import useTabGraph from './shell/useTabGraph';
 import useSectionRuleFade from './shell/useSectionRuleFade';
 import useShellDialogs from './shell/useShellDialogs';
+import useShellPageRequests from './shell/useShellPageRequests';
 import AppTitlebar from './shell/AppTitlebar';
 import SoundPanel from './shell/SoundPanel';
 import WorkspacePages, { EqGroupPills } from './shell/WorkspacePages';
 import WorkspacePlayers from './shell/WorkspacePlayers';
 import ShellDialogs from './shell/ShellDialogs';
+import { NoticeDock, NoticeDockProvider } from './components/NoticeDock';
 import {
   CaptureFailedNotice,
   RestartRecommendedNotice,
@@ -188,76 +172,13 @@ const AppContent = () => {
   // away, so it comes back already showing it.
   const { mode: windowMode } = useWindowMode();
 
-  // Asked for the Gaming Lab — by the DSP page, paused while a game's own
-  // sound is on, and by the presets pick, which while a game is loaded is
-  // the way to its sound — wherever the ask comes from: from the amp's
-  // sound deck, the page is loaded and the app comes back already on it,
-  // as the amp's own page buttons do.
-  useEffect(() => {
-    const open = () => {
-      if (windowMode !== 'player') {
-        selectTopWorkspaceTab('games');
-        return;
-      }
-      preloadTab('games')
-        .catch((error: unknown) => {
-          reportError('Loading the games page', error);
-        })
-        .finally(() => {
-          selectTopWorkspaceTab('games');
-          setWindowMode('app').catch(() => undefined);
-        });
-    };
-    window.addEventListener(OPEN_GAMING_LAB_EVENT, open);
-    return () => window.removeEventListener(OPEN_GAMING_LAB_EVENT, open);
-  }, [selectTopWorkspaceTab, windowMode]);
-
-  // Asked for Auto EQ (the Output panel's note about the old switch, the
-  // sound on a song's card): the EQ page, where its button opens its panel
-  // (`autoEqOpen.ts`) — from the amp too, which shows no page: the app comes
-  // back on it, as for the Gaming Lab above, or the press did nothing seen.
-  useEffect(() => {
-    const open = () => {
-      if (windowMode !== 'player') {
-        selectTopWorkspaceTab('eq');
-        return;
-      }
-      preloadTab('eq')
-        .catch((error: unknown) => {
-          reportError('Loading the EQ page', error);
-        })
-        .finally(() => {
-          selectTopWorkspaceTab('eq');
-          setWindowMode('app').catch(() => undefined);
-        });
-    };
-    window.addEventListener(OPEN_AUTO_EQ_EVENT, open);
-    return () => window.removeEventListener(OPEN_AUTO_EQ_EVENT, open);
-  }, [selectTopWorkspaceTab, windowMode]);
-
-  // Asked by a preset being edited: its curve on the EQ page, its rack on
-  // the DSP page (`presetEditPages.ts`).
-  useEffect(() => {
-    const open = (event: Event) => {
-      const page = presetEditPageOf(event);
-      if (page) {
-        selectTopWorkspaceTab(page);
-      }
-    };
-    window.addEventListener(OPEN_PRESET_EDIT_PAGE_EVENT, open);
-    return () => window.removeEventListener(OPEN_PRESET_EDIT_PAGE_EVENT, open);
-  }, [selectTopWorkspaceTab]);
-
-  // Asked by a preset's Share: the Forum, on the topic it wrote
-  // (`presetTopic.ts`).
-  useEffect(() => {
-    const open = () => {
-      startComposeIn(PRESETS_BOARD);
-      selectTopWorkspaceTab('forum');
-    };
-    window.addEventListener(OPEN_FORUM_COMPOSE_EVENT, open);
-    return () => window.removeEventListener(OPEN_FORUM_COMPOSE_EVENT, open);
-  }, [selectTopWorkspaceTab]);
+  // Every page the rest of the window asks for, and the amp's way back onto
+  // one: from the amp, the page loaded, chosen, and the app back on it.
+  const openPageFromPlayer = useShellPageRequests({
+    windowMode,
+    selectTopWorkspaceTab,
+    lastEqTab,
+  });
   usePerformanceContext(activeWorkspaceTab, windowMode);
   /**
    * THE AMP'S QUEUE DECK NEEDS THE LIBRARY'S PLAYER, whether or not anything
@@ -297,26 +218,6 @@ const AppContent = () => {
   useBackdropVeilOnRoot();
   // How much of a Plus scene comes through the EQ page's panels.
   useScenePanelsOnRoot();
-  const openPageFromPlayer = useCallback(
-    (page: TPlayerPage) => {
-      let tab: TWorkspaceTab = page === 'plus' ? 'community' : lastEqTab;
-      if (page !== 'eq' && page !== 'plus') {
-        tab = page;
-      }
-      // The amp stays until the page it opens onto has arrived, so the app
-      // comes back already showing that page rather than the one it was left
-      // on and then changing.
-      preloadTab(tab)
-        .catch((error: unknown) => {
-          reportError(`Loading the ${tab} page`, error);
-        })
-        .finally(() => {
-          selectTopWorkspaceTab(tab);
-          setWindowMode('app').catch(() => undefined);
-        });
-    },
-    [lastEqTab, selectTopWorkspaceTab],
-  );
   /**
    * What sleeps while the window is the amp.
    *
@@ -454,6 +355,8 @@ const AppContent = () => {
   // Every scene's chat heard from the start too: a reply ending, a card
   // waiting or an artwork to pack on a scene the member has not opened yet.
   useEffect(watchStudioChat, []);
+  // And Higgsfield as each chat's turn reports it, so Accounts is never behind.
+  useEffect(watchStudioMakers, []);
   useEffect(() => {
     // A scene has to be compiled on the machine that plays it, so it is
     // compiled the moment it arrives rather than the first time somebody
@@ -466,10 +369,6 @@ const AppContent = () => {
   // the sound is Spotify's or a browser's, and the curve on screen is shaping
   // it just the same.
   useSystemMediaSource();
-  // The Smart EQ song-memory recorder: same lifetime and the same reason as
-  // the line above it. A recording must not end because somebody switched
-  // tabs, so this is hosted here rather than inside the EQ page.
-  useSongEqSessionHost();
 
   // What Help's entries open: its own menu's, and the actions menu's while
   // the titlebar has no room for Help's button.
@@ -482,12 +381,10 @@ const AppContent = () => {
     onAbout: () => dialogs.setShowAbout(true),
   };
 
-  const isPlayerVisFull = usePlayerVisFull();
   const fullScreen = useShellFullScreen({
     activeWorkspaceTab,
     showsGraph,
     graphView,
-    isPlayerVisFull,
     setActiveTabGraphVisibility,
   });
   const {
@@ -966,10 +863,25 @@ const AppContent = () => {
         {/* The on/off key: here, outside every page and the amp, because it
             is pressed while FluidEQ is behind a game. Renders nothing. */}
         <EngineKeySwitch />
+        {/* The server's daily download allowance, said in words wherever the
+            download was asked from (server 0117). Nothing until then. */}
+        <SceneDownloadsPausedNotice />
+        {/* The notices' stack, bottom right, standing on the sound panel's
+            foot while that is on screen so fluideq.com stays in view. */}
+        <NoticeDock />
         {/* Drawn at the foot of the document, over the app it puts away. */}
         {windowMode === 'player' && (
-          <MiniPlayer onOpenPage={openPageFromPlayer} />
+          <MiniPlayer
+            onOpenPage={openPageFromPlayer}
+            hasContributed={dialogs.hasContributed}
+          />
         )}
+        {/* The Smart EQ song-memory recorder, for the life of the window: a
+            recording must not end because somebody switched tabs. A
+            component, so that the Smart layer's steps redraw nothing else
+            (`SongEqSessionHost`); last, so its effects still run after every
+            other part of the window's, as they did as this root's own hook. */}
+        <SongEqSessionHost />
       </main>
     </AudioEngineContext.Provider>
   );
@@ -1024,7 +936,11 @@ export default function App() {
                 places with state (`activeWorkspaceTab`). A MemoryRouter with
                 a single route stood here, and its package shipped in the
                 window's script for it. */}
-            <AppContent />
+            {/* Every notice that arrives on its own is drawn in one stack,
+                whichever part of the window raises it (`NoticeDock`). */}
+            <NoticeDockProvider>
+              <AppContent />
+            </NoticeDockProvider>
           </RemoteAudioProvider>
         </LiveAudioProvider>
       </FluidEqProvider>

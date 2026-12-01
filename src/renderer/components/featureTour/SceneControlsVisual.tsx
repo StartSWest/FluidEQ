@@ -7,6 +7,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import type { CSSProperties, ReactNode } from 'react';
 import aurora from '../../../../assets/tour/scene-aurora.jpg';
 import type { TranslationKey } from '../../../common/i18n';
+import {
+  formatPackBytes,
+  MAX_PUBLISH_BYTES,
+} from '../../../common/scenePackSize';
 import { PALETTE_PRESETS } from '../../../common/scenePalette';
 import { useTranslation } from '../../utils/I18nContext';
 
@@ -15,8 +19,9 @@ import { useTranslation } from '../../utils/I18nContext';
  * its palettes as the palette control draws them (the stock Aurora and
  * Sunset, `scenePalette.ts`), a choice of three with an icon each, one
  * colour, and a slider that shows only while the choice that uses it is
- * picked. Beside it the scene's page: its package against the limit, the
- * version it is on, and the versions kept, one of them being saved.
+ * picked. Beside it the scene's page: its package against the limit and the
+ * version it is on. A scene plays its latest version only (Ivan,
+ * 2026-11-28), so no earlier ones are drawn.
  *
  * One loop of CSS (`_tour-release24b.scss`): the choice walks Clear, Rain,
  * Snow, and the snowfall slider comes in with Snow.
@@ -55,10 +60,16 @@ const ICONS: Record<'clear' | 'rain' | 'snow', ReactNode> = {
 
 const CHOICES = ['clear', 'rain', 'snow'] as const;
 
-const VERSIONS = [12, 11, 10] as const;
+/**
+ * The package drawn at 68% of the limit, which is what the meter's three
+ * parts fill (`_tour-release24b.scss`: 44, 18 and 6), against the limit the
+ * Studio holds a scene to now — so a raise of the limit never leaves the
+ * picture quoting the old one.
+ */
+const SHOWN_SHARE = 0.68;
 
 export default function SceneControlsVisual() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   return (
     <div
       className="controls-visual"
@@ -131,7 +142,10 @@ export default function SceneControlsVisual() {
           <span>
             <strong>{t('studio.publish.size')}</strong>
             <small>
-              {t('studio.publish.sizeOf', { size: '3.4 MB', limit: '5 MB' })}
+              {t('studio.publish.sizeOf', {
+                size: formatPackBytes(MAX_PUBLISH_BYTES * SHOWN_SHARE, locale),
+                limit: formatPackBytes(MAX_PUBLISH_BYTES, locale),
+              })}
             </small>
           </span>
           <span className="controls-visual__meter">
@@ -139,25 +153,6 @@ export default function SceneControlsVisual() {
             <i className="is-models" />
             <i className="is-code" />
           </span>
-        </span>
-        <span className="controls-visual__versions">
-          <span className="controls-visual__versions-title">
-            {t('plus.version.title')}
-          </span>
-          {VERSIONS.map((version, index) => (
-            <span key={version} className="controls-visual__kept">
-              <span>{t('plus.version.short', { version })}</span>
-              {index === 0 ? (
-                <small>{t('plus.version.current')}</small>
-              ) : (
-                <small className="controls-visual__save">
-                  {index === 1
-                    ? t('plus.version.keptHere')
-                    : t('plus.version.saveShort')}
-                </small>
-              )}
-            </span>
-          ))}
         </span>
       </div>
     </div>

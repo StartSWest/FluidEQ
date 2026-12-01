@@ -170,11 +170,9 @@ describe('a look that cannot be loaded at start time', () => {
       pauseOnBattery: true,
       performance: {
         frameRate: 'display',
-        resolution: 'auto',
-        autoFloor: 0.35,
-        upscaler: 'fsr',
-        smoothing: 'off',
+        quality: 'auto',
       },
+      frameRate: 'thirty',
       cameraControl: {
         key: 'ctrl' as const,
         move: 'drag' as const,
@@ -182,6 +180,7 @@ describe('a look that cannot be loaded at start time', () => {
         orbit: 'off' as const,
       },
       tuning: {},
+      cleared: [],
       screens: [
         {
           displayId: 2,
@@ -190,6 +189,8 @@ describe('a look that cannot be loaded at start time', () => {
             wave: { height: 1, position: 0 },
             motion: 'music',
           },
+          claimedAt: 0,
+          chosenIn: 'fluideq',
           monitor: { label: 'Y27qf-30', x: 0, y: 0, width: 2560, height: 1440 },
         },
       ],

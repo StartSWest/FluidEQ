@@ -18,15 +18,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
  *
  * The readings come from the engine's analysis link for that mic: the rack's
  * input peaks (the live Normalizer's tap), its output peaks, the compressor's
- * gains and the limiter's reduction. Read once per painted frame and never
+ * gains, the limiter's reduction and the gate's own level and gain. Read once per painted frame and never
  * while the window is hidden; one analysis reader exists for the whole
  * window, so the tab takes it while it is open and gives it back
  * (`read(null)`) when it closes.
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { ANALYSIS_BINS, IHostAnalysis } from '../../common/dsp/analysisWire';
 import { micInputFor } from '../../common/micInput';
+import { createNativeMeters } from '../dsp/nativeMeters';
+import { setDspSampleRate } from '../dsp/store';
 import { reportError } from '../utils/logger';
+import { createRoomReading, IRoomFloor } from './micRoomFloor';
 
 export interface IMicLevel {
   /** Linear peak reaching the rack, 0 to 1. */
@@ -37,10 +41,27 @@ export interface IMicLevel {
   compressorGainDb?: number;
   /** The limiter's reduction, dB, never positive. */
   limiterDb: number;
-  /** What the restoration took, dB, never positive (`IHostAnalysisDenoise`). */
-  noiseTakenDb: number;
-  /** The voice cleaner's blocks its worker missed in this reading's window. */
-  late: number;
+  /**
+   * The room under the voice before the cleaner and after it, from the
+   * engine's two spectra either side of it (1.32, `micRoomFloor.ts`): what
+   * the strip, the rail and the Noise cancelling card all say was taken.
+   * Absent until a few seconds have been heard, and from an older engine.
+   *
+   * It replaced the restoration's own reduction reading, which is its hiss
+   * module's: always off on a mic, so it read 0 dB whatever the cleaner did.
+   */
+  room?: IRoomFloor;
+  /**
+   * The gate's own detector level, dBFS: the voice after the cleaner, which
+   * is what its threshold is compared with. From engine 1.32, on a mic whose
+   * Voice stage is on; absent otherwise.
+   */
+  gateLevelDb?: number;
+  /** The gate's gain, dB: 0 open, down to minus its range; with the level. */
+  gateGainDb?: number;
+  /** Voice level's gain, dB, and the level it heard (engine 1.33). */
+  levelGainDb?: number;
+  levelHeardDb?: number;
 }
 
 /**
@@ -61,11 +82,23 @@ const lowest = (values: readonly number[]) =>
  * `history` is filled oldest first and read by the picture's own frame; the
  * newest reading is also in `latest`. Only `state` and `stream` render React,
  * and each changes a handful of times, never per frame.
+ *
+ * The recording is opened again whenever it is lost: when Windows ends it
+ * (its track's `ended`, which a restart of Windows audio causes — the
+ * engine's setup restarts it, and so does its Restart button), when Windows
+ * reports a device change, and when `retry` changes (the engine's list of
+ * devices read again) while nothing is open. It used to be opened once per
+ * mic: after setting up the laptop's mic, whose setup restarts Windows
+ * audio, "Listen to myself" played the dead recording in silence and the
+ * engine never ran on the mic, because nothing recorded from it (engine.log
+ * 2026-11-24 14:34-14:46: no stream on it after the setup, while a test
+ * recording locked it at once).
  */
 const useMicLevels = (
   guid: string | undefined,
   name: string,
   active: boolean,
+  retry?: unknown,
 ): {
   history: React.MutableRefObject<IMicLevel[]>;
   latest: React.MutableRefObject<IMicLevel | undefined>;
@@ -76,6 +109,7 @@ const useMicLevels = (
   const latest = useRef<IMicLevel | undefined>(undefined);
   const [state, setState] = useState<TMicListen>('idle');
   const [stream, setStream] = useState<MediaStream>();
+  const reopen = useRef<(() => void) | undefined>(undefined);
 
   useEffect(() => {
     const read = window.electron?.ipcRenderer?.readDspEngineAnalysis;
@@ -88,7 +122,31 @@ const useMicLevels = (
     let disposed = false;
     let animation = 0;
     let opened: MediaStream | undefined;
+    let opening = false;
     let hearing = false;
+    /**
+     * The mic's frames handed to the DSP page's own displays, the way the
+     * system meters hand an output's (`useSystemMeters`): the EQ, De-esser,
+     * Compressor and Limiter cards on this tab are the DSP page's, and they
+     * read the window's one meter store. Fed nothing, the EQ drew no voice
+     * behind its curve and the De-esser and Compressor never moved (Ivan,
+     * 2026-11-23: "this de-esser doesn't have any graph moving").
+     */
+    let accept: ((frame: IHostAnalysis) => void) | undefined;
+    const readRoom = createRoomReading();
+    const meters = createNativeMeters(
+      {
+        // Requests are owned by this paint loop, not the Library host.
+        setDspHostAnalysis: async () => true,
+        onDspHostAnalysis: (listener) => {
+          accept = listener;
+          return () => {
+            accept = undefined;
+          };
+        },
+      },
+      ANALYSIS_BINS,
+    );
     setState('opening');
 
     const open = async () => {
@@ -115,15 +173,41 @@ const useMicLevels = (
         return;
       }
       opened = result;
+      result.getAudioTracks().forEach((track) => {
+        track.addEventListener('ended', () => {
+          if (disposed || opened !== result) {
+            return;
+          }
+          opened = undefined;
+          setStream(undefined);
+          setState('opening');
+          ensureOpen();
+        });
+      });
       setStream(result);
       setState(hearing ? 'live' : 'waiting');
     };
-    open().catch((error: unknown) => {
-      reportError('opening the microphone for its picture', error);
-      if (!disposed) {
-        setState('blocked');
+    /** Opens the recording unless one is open or on its way. */
+    const ensureOpen = () => {
+      if (disposed || opened || opening) {
+        return;
       }
-    });
+      opening = true;
+      open()
+        .catch((error: unknown) => {
+          reportError('opening the microphone for its picture', error);
+          if (!disposed) {
+            setState('blocked');
+          }
+        })
+        .finally(() => {
+          opening = false;
+        });
+    };
+    ensureOpen();
+    reopen.current = ensureOpen;
+    const devices = navigator.mediaDevices;
+    devices.addEventListener('devicechange', ensureOpen);
 
     const paint = async () => {
       if (disposed) {
@@ -137,6 +221,8 @@ const useMicLevels = (
           }
           if (result) {
             const { frame } = result;
+            setDspSampleRate(result.sampleRate);
+            accept?.(frame);
             const level: IMicLevel = {
               input: Math.max(...frame.normalizer.inputPeaks),
               output: Math.max(...frame.peaks),
@@ -144,8 +230,15 @@ const useMicLevels = (
                 ? lowest(frame.dynamics.gainDb)
                 : undefined,
               limiterDb: Math.min(0, frame.maximizerReductionDb),
-              noiseTakenDb: Math.min(0, frame.denoise.reductionDb),
-              late: frame.denoise.voiceUnderruns,
+              room: readRoom(frame, result.sampleRate, performance.now()),
+              ...(frame.voice?.active
+                ? {
+                    gateLevelDb: frame.voice.gateLevelDb,
+                    gateGainDb: frame.voice.gateGainDb,
+                    levelGainDb: frame.voice.levelGainDb,
+                    levelHeardDb: frame.voice.levelHeardDb,
+                  }
+                : {}),
             };
             latest.current = level;
             history.current.push(level);
@@ -180,7 +273,11 @@ const useMicLevels = (
 
     return () => {
       disposed = true;
+      reopen.current = undefined;
+      devices.removeEventListener('devicechange', ensureOpen);
       cancelAnimationFrame(animation);
+      // Cleared, so the DSP page never opens on a frozen frame of the mic.
+      meters.release(true);
       opened?.getTracks().forEach((track) => track.stop());
       setStream(undefined);
       read(null).catch((error: unknown) =>
@@ -188,6 +285,10 @@ const useMicLevels = (
       );
     };
   }, [active, guid, name]);
+
+  useEffect(() => {
+    reopen.current?.();
+  }, [retry]);
 
   return { history, latest, state, stream };
 };

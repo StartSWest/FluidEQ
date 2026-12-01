@@ -35,7 +35,7 @@ import EqPageModeSelect from '../components/eqMode/EqPageModeSelect';
 import BandLayoutMenu from '../components/BandLayoutMenu';
 import CurvesPicker from '../components/CurvesPicker';
 import ClearEqButton from '../components/ClearEqButton';
-import SaveEqMenu from './autoEq/SaveEqMenu';
+import SavedEqKeys from './autoEq/SavedEqKeys';
 import BandLevels from '../components/BandLevels';
 import { attachRail } from './bandsRail';
 import OverflowArrow from '../components/OverflowArrow';
@@ -53,7 +53,8 @@ import {
   EqBandPopoverOnGraph,
   useBandPopoverState,
 } from './EqBandPopovers';
-import EqPresetTab, { EqPresetSearch } from './EqPresetTab';
+import EqPresetTab from './EqPresetTab';
+import EqPresetSearch from './EqPresetSearch';
 import EqToneTab from './EqToneTab';
 import NewPresetButton from './ownPresets/NewPresetButton';
 import NewPresetDialog from './ownPresets/NewPresetDialog';
@@ -145,7 +146,9 @@ const EqPageView = ({ bands, actions, tab }: TEqPageViewProps) => {
   // EQ's are in two groups under captions — BANDS: how many, add one, clear
   // them; VIEW: the curves the graph draws, the EQ mode — and Auto EQ alone
   // at the end, the one filled button, the action the page recommends. Clear
-  // EQ undoes every tab's work and stands at the end of the other two.
+  // EQ clears the bands, so it is Your EQ's alone (Ivan, 2026-11-26: "remove
+  // clear EQ on tone page and on preset page"): the Tone has Reset Tone, and
+  // a preset is taken off by picking None.
   const rule = <span className="eq-layer-tabs__rule" aria-hidden="true" />;
   const tools: Record<TEqLayerTab, ReactElement> = {
     bands: (
@@ -164,9 +167,9 @@ const EqPageView = ({ bands, actions, tab }: TEqPageViewProps) => {
             <span className="eq-toolbar__word">{t('eq.tools.add')}</span>
           </Button>
           <ClearEqButton label={t('eq.tools.clear')} />
-          {/* Keep what plays as a saved EQ, update it, put one on (Ivan,
-            2026-11-20: "we have it next to Clear"). */}
-          <SaveEqMenu />
+          {/* The saved EQs next to Clear (Ivan, 2026-11-20): the name of the
+            one on, which loads, and the disk, which saves (2026-11-27). */}
+          <SavedEqKeys />
         </EqToolGroup>
         {rule}
         <EqToolGroup caption={t('eq.tools.view')}>
@@ -183,29 +186,21 @@ const EqPageView = ({ bands, actions, tab }: TEqPageViewProps) => {
       <>
         <EqPresetSearch />
         <NewPresetButton />
-        {rule}
-        <ClearEqButton label={t('eq.clear')} />
       </>
     ),
     tone: (
-      <>
-        <Button
-          ariaLabel={t('eq.tone.reset')}
-          title={t('eq.tone.reset')}
-          isDisabled={isToneDisabled || !isToneTabInUse}
-          className="small subtle"
-          handleChange={() => {
-            resetToneTab().catch(() => undefined);
-          }}
-        >
-          <MenuIcon name="reset" className="eq-toolbar__icon" />
-          {/* Its word kept at every width: Clear EQ beside it is the same
-            glyph, and two bare arrows side by side say nothing apart. */}
-          <span>{t('eq.tone.reset')}</span>
-        </Button>
-        {rule}
-        <ClearEqButton label={t('eq.clear')} />
-      </>
+      <Button
+        ariaLabel={t('eq.tone.reset')}
+        title={t('eq.tone.reset')}
+        isDisabled={isToneDisabled || !isToneTabInUse}
+        className="small subtle"
+        handleChange={() => {
+          resetToneTab().catch(() => undefined);
+        }}
+      >
+        <MenuIcon name="reset" className="eq-toolbar__icon" />
+        <span>{t('eq.tone.reset')}</span>
+      </Button>
     ),
   };
   const row = isEditingPreset ? (

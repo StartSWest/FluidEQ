@@ -4,6 +4,8 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { LOOK_GRADIENT_STEPS } from 'common/lookGradient';
+
 /**
  * What one of FluidEQ's own looks hands the engine each frame, beside the
  * music every scene is given (`sceneGl.ts`).
@@ -19,8 +21,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 /** `uLook[]`: the look's own vectors, whose meaning each look states. */
 export const LOOK_VECTORS = 16;
-/** `uInk[]`: the colour stops a look is painted in, at most. */
-export const LOOK_INKS = 8;
+/**
+ * `uInk[]`: the colour stops a look is painted in, at most. A look with
+ * gradient points is handed its ramp at every step of the grid they stand on
+ * (`lookRampFromStops`), up to the whole grid, and a shorter array would cut
+ * the ramp off at its eighth stop: the shader would paint a different gradient
+ * from the 2D drawing and the editor. 61 vec3s, against the 224 uniform
+ * vectors WebGL 2 promises a fragment shader at least.
+ */
+export const LOOK_INKS = LOOK_GRADIENT_STEPS + 1;
 
 export interface IEngineLookInput {
   /**
@@ -65,18 +74,45 @@ export interface IEngineLookInput {
    */
   sprites: Float32Array;
   spriteCount: number;
-  /**
-   * How many of the sprites, from the first, are drawn UNDER the picture —
-   * scenery the look's own shapes stand in front of, like a sky's stars —
-   * rather than over it.
-   */
-  spritesUnder: number;
   /** A picture the engine keeps from frame to frame, where the look has one. */
   history?: IEngineLookHistory;
   /** Free-drawn lines the look's shader reads as coverage, where it has any. */
   lines?: IEngineLookLines;
-  /** Strokes in their own colours the look lays over its picture, if any. */
-  strokes?: IEngineLookStrokes;
+  /**
+   * The style editor's texture, printed in the figure's body where the 2D
+   * view prints it (`lookTexture.ts`, `uLookTexture`). Absent for none.
+   */
+  texture?: IEngineLookTexture;
+}
+
+/**
+ * A pattern's tile or a picture, with where one copy of it lies.
+ *
+ * The pixels travel to the engine's worker once per `key`: the page sets
+ * `bitmap` on every frame, and the worker client sends it only when the key
+ * is one it has not sent (`sceneWorkerClient.ts`); the worker keeps the last
+ * one it was given and hands it back to every frame of that key
+ * (`sceneRenderer.worker.ts`). A megapixel copied into every frame's message
+ * would cost more than the look it decorates.
+ */
+export interface IEngineLookTexture {
+  key: string;
+  bitmap?: ImageBitmap;
+  /** 1 a pattern, printed in overlay; 2 a picture, printed over the fill. */
+  mode: 1 | 2;
+  /**
+   * A pattern's colour in that overlay (`patternInk`): the tile carries only
+   * its coverage, white, so a change of the window's side sends no new one.
+   */
+  ink: 'white' | 'black';
+  /** How strongly it prints before the fill's own opacity (`PICTURE_ALPHA`). */
+  strength: number;
+  /** Where one copy lies, in the look's CSS pixels, and whether it repeats. */
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  repeat: boolean;
 }
 
 /**
@@ -110,33 +146,6 @@ export const LINE_FLOATS = 4;
 /** The most points a frame draws, and how many a row of texels holds. */
 export const MAX_LINE_POINTS = 4096;
 export const LINE_POINTS_PER_ROW = 1024;
-
-/**
- * Strokes that each carry their own colour, width and ends — a burst of a
- * firework's sparks — drawn first into a target the look's shader lays
- * over its picture where the page would have stroked them (`uLookStrokes`).
- * Each pixel keeps the most any stroke put there, colour by colour
- * (premultiplied), which is what a canvas painting them back to front
- * gives wherever the later ones are the brighter: the coolest, faintest
- * piece of a spark first and its white-hot head last. Each copy of the
- * drawing is kept apart, stacked in the target, so a mirrored copy's
- * strokes are laid down where that copy is painted.
- */
-export interface IEngineLookStrokes {
-  /**
-   * `STROKE_FLOATS` per point: x, y in CSS pixels; 1 where a new line
-   * starts, plus 2 where the segment ending here has round ends, plus 4 for
-   * the second copy; the segment's width; then its colour, straight, and
-   * how solid.
-   */
-  points: Float32Array;
-  count: number;
-}
-
-export const STROKE_FLOATS = 8;
-/** The most points a frame draws, and how many a row of texels holds. */
-export const MAX_STROKE_POINTS = 16384;
-export const STROKE_POINTS_PER_ROW = 1024;
 
 /**
  * A scrolling picture the engine keeps on the GPU (`uLookHistory`) — the

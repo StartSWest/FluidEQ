@@ -105,18 +105,83 @@ const powershell = (command: string) =>
     { encoding: 'utf8' },
   );
 
-export const readAuthenticode = (file: string): IAuthenticode => {
+/**
+ * Files per PowerShell run when reading many signatures: the NSIS cache
+ * holds 53 plug-ins, and a run each cost a second apiece twice per build.
+ * Sixteen quoted paths keep the command line a few thousand characters long,
+ * far under Windows' 32,767.
+ */
+const SIGNATURES_PER_RUN = 16;
+
+const readSignatureRun = (files: string[]): IAuthenticode[] => {
+  // One line per file, in order: status, a tab, then the subject (which has
+  // no tab or newline of its own). A file PowerShell cannot read stops the
+  // run rather than leaving its line out and shifting every later answer.
   const result = powershell(
-    `$s = Get-AuthenticodeSignature -LiteralPath ${quoted(file)}; ` +
-      `[Console]::Out.Write($s.Status.ToString() + [char]10 + $s.SignerCertificate.Subject)`,
+    `$ErrorActionPreference = 'Stop'; @(${files.map(quoted).join(', ')}) | ` +
+      'ForEach-Object { $s = Get-AuthenticodeSignature -LiteralPath $_; ' +
+      '[Console]::Out.Write($s.Status.ToString() + [char]9 + $s.SignerCertificate.Subject + [char]10) }',
   );
-  if (result.status !== 0) {
+  const lines = result.stdout.split('\n').filter((line) => line.trim() !== '');
+  if (result.status !== 0 || lines.length !== files.length) {
     throw new Error(
-      `Could not read the signature of ${file}: ${result.stderr || result.stdout}`,
+      `Could not read the signatures of ${files.join(', ')}: ${result.stderr || result.stdout}`,
     );
   }
-  const [status = '', subject = ''] = result.stdout.split('\n');
-  return { status: status.trim(), subject: subject.trim() };
+  return lines.map((line) => {
+    const tab = line.indexOf('\t');
+    return {
+      status: line.slice(0, tab).trim(),
+      subject: line.slice(tab + 1).trim(),
+    };
+  });
+};
+
+/** What Windows says about each file's signature, in the files' order. */
+export const readAuthenticodes = (files: string[]): IAuthenticode[] =>
+  Array.from(
+    { length: Math.ceil(files.length / SIGNATURES_PER_RUN) },
+    (_, run) =>
+      files.slice(run * SIGNATURES_PER_RUN, (run + 1) * SIGNATURES_PER_RUN),
+  ).flatMap(readSignatureRun);
+
+export const readAuthenticode = (file: string): IAuthenticode =>
+  readAuthenticodes([file])[0];
+
+/**
+ * Installs the TrustedSigning module, as electron-builder prepares it before
+ * its first signature: the provider may already be there, so its failure is
+ * not one; the module's is.
+ */
+export const prepareTrustedSigning = (): void => {
+  powershell(
+    'Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force -Scope CurrentUser',
+  );
+  const module = powershell(
+    'Install-Module -Name TrustedSigning -MinimumVersion 0.5.0 -Force -Repository PSGallery -Scope CurrentUser',
+  );
+  if (module.status !== 0) {
+    throw new Error(
+      `Could not install the TrustedSigning module: ${module.stderr || module.stdout}`,
+    );
+  }
+};
+
+/**
+ * Signs one file with electron-builder's call. Needs
+ * `prepareTrustedSigning` first; what Windows then reads is the caller's to
+ * check.
+ */
+export const signWithTrustedSigning = (
+  file: string,
+  signing: IEngineSigning,
+): void => {
+  const signed = powershell(trustedSigningCommand(signing, file));
+  if (signed.status !== 0) {
+    throw new Error(
+      `Signing ${file} failed: ${signed.stderr || signed.stdout}`,
+    );
+  }
 };
 
 /**
@@ -132,25 +197,8 @@ export const signEngineDll = (
   if (isSignedBy(readAuthenticode(file), signing.publisherName)) {
     return 'kept';
   }
-  // As electron-builder prepares the same module: the provider may already be
-  // there, so its failure is not one; the module's is.
-  powershell(
-    'Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force -Scope CurrentUser',
-  );
-  const module = powershell(
-    'Install-Module -Name TrustedSigning -MinimumVersion 0.5.0 -Force -Repository PSGallery -Scope CurrentUser',
-  );
-  if (module.status !== 0) {
-    throw new Error(
-      `Could not install the TrustedSigning module: ${module.stderr || module.stdout}`,
-    );
-  }
-  const signed = powershell(trustedSigningCommand(signing, file));
-  if (signed.status !== 0) {
-    throw new Error(
-      `Signing ${file} failed: ${signed.stderr || signed.stdout}`,
-    );
-  }
+  prepareTrustedSigning();
+  signWithTrustedSigning(file, signing);
   const after = readAuthenticode(file);
   if (!isSignedBy(after, signing.publisherName)) {
     throw new Error(

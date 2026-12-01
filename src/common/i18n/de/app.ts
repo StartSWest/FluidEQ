@@ -109,7 +109,6 @@ const app: Partial<Dictionary> = {
   'app.menu.fix': 'Beheben',
   'app.menu.reportProblem': 'Problem melden',
   'app.menu.about': 'Über {product}…',
-  'app.processes.menu': 'Prozesse…',
   'app.menu.resetSettings': 'Alle Einstellungen zurücksetzen…',
   'settingsReset.title': 'Alle Einstellungen zurücksetzen?',
   'settingsReset.body':
@@ -119,90 +118,6 @@ const app: Partial<Dictionary> = {
   'settingsReset.action': 'Einstellungen zurücksetzen',
   'settingsReset.failed':
     'Die Einstellungen konnten nicht zurückgesetzt werden. Versuchen Sie es erneut.',
-  'app.processes.eyebrow': 'Prozesse',
-  'app.processes.hint':
-    'Windows benennt jeden davon nach der App, weil es dasselbe Programm ist. Hier steht, was jeder davon tatsächlich für FluidEQ tut.',
-  'app.processes.hintSplit':
-    'Die Aufteilung ist Absicht: Oberfläche, Darstellung und Ton laufen jeweils für sich, damit ein ausgelastetes Fenster die Musik nicht ausbremst und ein Fehler in einem Teil die übrigen nicht mitreißt.',
-  'app.processes.process': 'Prozess',
-  'app.processes.pid': 'PID',
-  'app.processes.memory': 'Speicher',
-  'app.processes.cpu': 'CPU',
-  'app.processes.thisWindow': 'dieses Fenster',
-  'app.processes.total': '{megabytes} MB und {cpu} % CPU insgesamt.',
-  'app.processes.unmeasured': 'Ein Strich ist ein noch nicht gemessener Wert.',
-  'app.processes.scene':
-    '{place}: {name}, {ms} ms pro Bild bei {fps} fps, gezeichnet in {drawn} für {shown}',
-  'app.processes.sceneRate':
-    '{place}: {name} bei {fps} fps, gezeichnet in {drawn} für {shown}',
-  'app.processes.place.graph': 'Szene im Diagramm',
-  'app.processes.place.studio': 'Studio-Bühne',
-  'app.processes.name.window': 'Oberfläche',
-  'app.processes.what.window':
-    'Das Fenster, das Sie gerade sehen: die Kurve, die Bibliothek, der Player, alle Regler. Ein Prozess pro Fenster, damit ein aufwendiges Neuzeichnen den Ton nicht ausbremst. Die Szenen laufen darin in einem eigenen Thread, damit eine aufwendige Szene die Regler nicht aufhält.',
-  'app.processes.name.core': 'App-Kern',
-  'app.processes.what.core':
-    'Der Teil ohne eigenes Fenster. Verwaltet Ihre Einstellungen, spricht mit den Audiogeräten und dem System-Equalizer, sucht nach Updates und startet alles andere in dieser Liste.',
-  'app.processes.name.engine': 'Audio-Engine (C++)',
-  'app.processes.what.engine':
-    'Die eigene Engine von FluidEQ. Dekodiert, was Sie abspielen, und wendet dabei den Equalizer an. Ein eigenständiges Programm, weshalb Windows es getrennt von den übrigen einsortiert.',
-  'app.processes.name.graphics': 'Grafik',
-  'app.processes.what.graphics':
-    'Zeichnet alles auf dem Bildschirm auf der Grafikkarte: Spektrum, Kurve, jede Animation und die Szenen. Beschäftigt, sobald sich etwas bewegt; hier laufen keine Modelle.',
-  'app.processes.name.desktop': 'Desktop-Szene',
-  'app.processes.what.desktop':
-    'Eine Szene als Desktophintergrund eines Monitors, getrennt von diesem Fenster: eine für jeden Monitor, der eine zeigt. Sie pausiert, solange Fenster diesen Monitor verdecken oder der PC gesperrt ist.',
-  'app.processes.name.desktopHost': 'Desktop-Szenen-Helfer',
-  'app.processes.what.desktopHost':
-    'Legt die Desktop-Szene dieses Monitors hinter die Symbole und meldet ihr, wenn Fenster den Bildschirm verdecken. Einer für jeden Monitor, der eine zeigt.',
-  'app.processes.name.shareCapture': 'Audioaufnahme',
-  'app.processes.what.shareCapture':
-    'Nimmt auf, was dieser PC abspielt, vor dem Equalizer – für den Tab „Audio teilen“, eine zweite Ausgabe und die Smart-Korrektur. Läuft nur, solange eines davon genutzt wird.',
-  'app.processes.name.sharePlayback': 'Wiedergabe des geteilten Audios',
-  'app.processes.what.sharePlayback':
-    'Spielt den Klang ab, den ein anderes FluidEQ mit diesem PC teilt, und startet die Audioaufnahmen, damit das, was dieser PC sendet, diesen Klang nie zurückträgt. Läuft nur, solange eines davon genutzt wird.',
-  'app.processes.name.volume': 'Systemlautstärke',
-  'app.processes.what.volume':
-    'Folgt der Lautstärke und Stummschaltung von Windows für die Lautstärkeregler von FluidEQ und stellt sie ein, wenn Sie einen bewegen. Läuft nur, solange ein Regler zu sehen ist.',
-  'app.processes.name.games': 'Spielerkennung',
-  'app.processes.what.games':
-    'Sagt FluidEQ, welches Programm im Vordergrund ist, damit ein Spiel seinen eigenen Klang bekommt, sobald Sie zu ihm wechseln. Läuft nur, solange ein Spiel einen eigenen Klang hat oder die Seite Spiel-Presets geöffnet ist.',
-  'app.processes.name.outputs': 'Ausgabewächter',
-  'app.processes.what.outputs':
-    'Hört, wenn Windows meldet, dass eine Ausgabe angeschlossen, getrennt oder geändert wurde, damit FluidEQ auch bei verborgenem Fenster zum Profil dieser Ausgabe wechselt. Läuft, solange FluidEQ läuft.',
-  'app.processes.name.mediaWatch': 'Medien anderer Apps',
-  'app.processes.what.mediaWatch':
-    'Liest, was Spotify, ein Browser oder ein anderer Player abspielt, damit die Playerleiste es anzeigen und steuern kann. Beendet sich, wenn FluidEQ es nicht mehr braucht.',
-  'app.processes.name.models': 'Karaoke-Modelle',
-  'app.processes.what.models':
-    'Trennt die Stimme von der Musik und folgt der Tonhöhe des Gesangs, wenn ein Song für Karaoke vorbereitet wird. Startet beim ersten Bedarf und läuft getrennt, damit ein fehlerhaftes Modell die App nicht mitreißt.',
-  'app.processes.name.libraryScan': 'Bibliotheks-Scan',
-  'app.processes.what.libraryScan':
-    'Liest Ihre Musikordner, während die Bibliothek sie durchsucht: Tags, Längen und Cover. Startet für einen Scan und beendet sich danach.',
-  'app.processes.name.sound': 'Browser-Ton',
-  'app.processes.what.sound':
-    'Chromiums eigenes Audio, für den Tab „Online-Medien“ und für Töne, die eine Seite abspielt. Ihre Musik läuft nicht darüber.',
-  'app.processes.name.network': 'Netzwerk',
-  'app.processes.what.network':
-    'Update-Prüfungen, Cover-Bilder und alles, was der Tab „Online-Medien“ lädt. Sonst geht hier nichts ins Netz.',
-  'app.processes.name.devices': 'Geräteliste',
-  'app.processes.what.devices':
-    'Wird von Chromium gestartet, wenn die App Windows fragt, welche Audiogeräte es gibt; dieselbe Abfrage listet auch Videogeräte auf. Es öffnet keine Kamera und nimmt nichts auf.',
-  'app.processes.name.page': 'Webseite',
-  'app.processes.what.page':
-    'Eine im Tab „Online-Medien“ geöffnete Seite. Sie läuft in einem eigenen Prozess, getrennt von der Oberfläche.',
-  'app.processes.name.systemEngine': 'FluidEQ-Engine (Windows-Audio)',
-  'app.processes.what.systemEngine':
-    'Der Equalizer im Audiodienst von Windows, der ihn auf alles anwendet, was Sie hören. Windows teilt diesen Dienst mit den Effekten Ihrer Soundkarte, daher werden sein Speicher und seine CPU angezeigt, aber nicht zur Summe addiert.',
-  'app.processes.name.meter': 'Prozessmesser',
-  'app.processes.what.meter':
-    'Misst die Werte in dieser Liste so wie der Task-Manager, damit sie sich addieren lassen. Läuft nur, solange diese Liste geöffnet ist.',
-  'app.processes.name.lighting': 'Dynamische Beleuchtung',
-  'app.processes.what.lighting':
-    'Gibt die Farben der Szene an Geräte weiter, die mit Windows Dynamic Lighting funktionieren. Läuft nur, solange die Beleuchtung an oder ihre Seite geöffnet ist.',
-  'app.processes.name.helper': 'Hilfsdienst',
-  'app.processes.what.helper':
-    'Ein Chromium-Dienst, der bei Bedarf startet. FluidEQ fordert diesen nie namentlich an.',
   'app.menu.reinstallApp': '{product} neu installieren…',
   'app.menu.fixAudio': 'Audioprobleme beheben…',
   'engine.apo.reinstall': 'Equalizer APO neu installieren…',

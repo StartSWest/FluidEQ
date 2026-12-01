@@ -81,6 +81,9 @@ const studioChat = {
   'studioChat.failed.tooLong':
     'Cette discussion est devenue trop longue pour que Claude la lise. Compactez-la, ou commencez une nouvelle discussion.',
   'studioChat.failed.said': 'Claude Code a répondu : « {words} »',
+  'studioChat.failed.model':
+    'Claude Code a refusé ce modèle : votre forfait ou votre compte Claude ne l’inclut pas. Choisissez un autre modèle, puis réessayez.',
+  'studioChat.modelOthers': 'Autres versions',
   'studioChat.placeholderFirst': 'Décrivez votre scène…',
   'studioChat.placeholder':
     'Demandez un changement, par exemple « fais clignoter les lumières sur la caisse claire »',
@@ -131,6 +134,14 @@ const studioChat = {
   'studioChat.step.pictureNow': "Création de l'image {file}…",
   'studioChat.step.make': 'Créé avec Higgsfield',
   'studioChat.step.makeNow': 'Création avec Higgsfield…',
+  'studioChat.step.makeAsked': 'Demandé à Higgsfield',
+  'studioChat.made.working': 'Higgsfield crée l’image…',
+  'studioChat.made.fetching': 'Récupération de l’image…',
+  'studioChat.made.refused': 'Higgsfield n’a pas pu créer cette image.',
+  'studioChat.made.unreadable':
+    'Higgsfield a créé l’image, mais elle n’a pas pu être ajoutée au chat.',
+  'studioChat.made.unfinished':
+    'Higgsfield n’avait pas fini cette image quand la réponse s’est terminée.',
   'studioChat.ask.toolTitle': 'Autoriser Claude à utiliser {tool} ?',
   'studioChat.ask.toolBody':
     'Un de vos propres outils ou plugins Claude Code. Il s’exécute sur cet ordinateur, avec vos comptes, seulement si vous l’autorisez.',
@@ -244,7 +255,7 @@ const studioChat = {
   'studioChat.limits.resets': 'Réinitialisé {time}',
   'studioChat.limits.asOf': 'À {time} · mis à jour à chaque réponse de Claude',
   'studioChat.limits.none':
-    'Vos limites sur 5 heures et sur la semaine s’affichent ici dès que Claude a répondu à un message.',
+    'Claude Code n’a pas fourni les limites sur 5 heures et sur la semaine de ce compte. Elles seront redemandées à la prochaine ouverture.',
   'studioChat.context.tokensOf': '{used} sur {window} jetons',
   'studioChat.context.explain':
     'Chaque message emporte toute la conversation. Compacter la résume jusqu’ici, pour que les messages suivants pèsent moins.',
@@ -274,6 +285,9 @@ const studioChat = {
   'studioChat.accounts.higgsfieldSignIn': 'Se connecter avec Higgsfield',
   'studioChat.accounts.higgsfieldAbout': 'Qu’est-ce que Higgsfield ?',
   'studioChat.accounts.checkAgain': 'Vérifier à nouveau',
+  'studioChat.accounts.higgsfieldChecking':
+    'Recherche de Higgsfield dans votre Claude Code…',
+  'studioChat.accounts.checking': 'Vérification…',
 } as const;
 
 export default studioChat;

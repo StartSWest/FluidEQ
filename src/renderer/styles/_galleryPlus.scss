@@ -1,0 +1,819 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License version 3 or later.
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'dialog' as dialog;
+@use 'libraryTokens' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+
+// Plus, the scene subscription, inside Scenes and nowhere else (Ivan,
+// 2026-11-28): the gallery's head (the offer, or a member's line), the card
+// it leaves when it ends, a scene page's two ways, and the Get Plus sheet.
+// Plus gives the whole gallery, so no scene wears a mark of its own. Plus's
+// mark is a pass drawn in one line; the Plus side of every pair leans toward
+// the purple of the active state, a credit's toward the accent.
+
+// ---------------------------------------------------------------- the mark
+
+.plus-mark {
+  display: block;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+// The Plus side of a pair: a border and a wash toward the purple.
+@mixin plus-side($wash: 10%) {
+  border: 1px solid color-mix(in srgb, $active 42%, transparent);
+  background: linear-gradient(
+    105deg,
+    color-mix(
+      in srgb,
+      var(--accent-start) calc(#{$wash} * 0.7),
+      $surface-panel
+    ),
+    color-mix(in srgb, $active $wash, $surface-panel)
+  );
+}
+
+// The credits side: the accent, as the store's own coins and packs.
+@mixin credits-side($wash: 7%) {
+  border: 1px solid color-mix(in srgb, $secondary-default 38%, transparent);
+  background: color-mix(in srgb, $secondary-default $wash, $surface-panel);
+}
+
+// ---------------------------------------------------------------- the gallery's head
+
+// Without Plus: Plus as the main thing, the newest scenes fading in behind
+// its words, the price and the loud Get Plus at its end; a credit is the
+// one small line under it.
+.plus-offer {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  min-height: 132px;
+  padding: 20px 26px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid color-mix(in srgb, $secondary-default 45%, transparent);
+  border-radius: $radius-xl;
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, $secondary-default 18%, $surface-panel) 0%,
+    color-mix(in srgb, $active 16%, $surface-panel) 60%,
+    $surface-panel 100%
+  );
+}
+
+// Real scenes, tilted in two rows behind the price's side and faded toward
+// the words, so they never stand under them. Shipped stills (`plusStills`):
+// whole from the first frame, so nothing moves when they arrive.
+.plus-offer__art {
+  position: absolute;
+  z-index: -1;
+  top: -46px;
+  right: 130px;
+  bottom: -46px;
+  display: grid;
+  width: 400px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: center;
+  gap: 10px;
+  opacity: 0.8;
+  transform: rotate(-10deg);
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    $black 40%,
+    $black 72%,
+    transparent 100%
+  );
+  pointer-events: none;
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: $radius-m;
+  }
+
+  :root[data-window-ink='dark'] & {
+    opacity: 0.55;
+  }
+}
+
+.plus-offer__mark.plus-mark {
+  width: 54px;
+  height: 54px;
+  color: $text-accent;
+  stroke-width: 1.3;
+}
+
+.plus-offer__words {
+  display: grid;
+  flex: 1 1 320px;
+  min-width: 0;
+  gap: 5px;
+}
+
+.plus-offer__title {
+  margin: 0;
+  color: $text-primary;
+  font-size: 1.15rem;
+  font-weight: $weight-bold;
+  letter-spacing: -0.01em;
+}
+
+.plus-offer__body {
+  margin: 0;
+  color: $text-primary;
+  font-size: $text-body;
+  line-height: 1.5;
+}
+
+.plus-offer__extra {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 4px 0 0;
+  color: $text-muted;
+  font-size: $text-small;
+
+  svg {
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    color: $secondary-light;
+  }
+}
+
+.plus-offer__buy {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: stretch;
+  gap: 6px;
+  text-align: center;
+}
+
+.plus-offer__price {
+  color: $text-primary;
+  font-size: 1.6rem;
+  letter-spacing: -0.01em;
+  font-weight: $weight-bold;
+}
+
+.button.plus-offer__get {
+  min-height: 44px;
+  padding: 0 32px;
+  font-weight: $weight-bold;
+  font-size: $text-lead;
+}
+
+.plus-offer__year {
+  color: $text-muted;
+  font-size: $text-small;
+}
+
+// A paid checkout being confirmed (`PlusConfirming`), where the price and
+// Get Plus stood: the store's own status line, held to the column's width.
+// Wider than the price, it reaches over the stills, so it stands on the veil
+// the account panel gives its price: on white the muted ink sat on the dark
+// pictures and could not be read.
+.plus-offer__buy:has(.plus-confirming) {
+  padding: 8px 10px;
+  border-radius: $radius-m;
+  background: color-mix(in srgb, $surface-panel 78%, transparent);
+}
+
+.plus-offer__buy .plus-confirming {
+  gap: 8px;
+  max-width: 260px;
+  text-align: left;
+}
+
+// With Plus: one quiet line, the things to do with it at its end.
+.plus-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 9px 10px 9px 16px;
+  border: 1px solid color-mix(in srgb, $secondary-default 35%, transparent);
+  border-radius: $radius-l;
+  background: color-mix(in srgb, $secondary-default 9%, $surface-panel);
+}
+
+.plus-line__mark.plus-mark {
+  width: 20px;
+  height: 20px;
+  color: $text-accent;
+}
+
+.plus-line__words {
+  display: flex;
+  flex: 1 1 320px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+  margin: 0;
+  color: $text-muted;
+  font-size: $text-body;
+
+  strong {
+    color: $text-accent;
+    font-weight: $weight-bold;
+  }
+}
+
+.plus-line__warn {
+  color: $ink-caution;
+}
+
+.plus-line__fw {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: $text-accent;
+  font-size: $text-small;
+  font-weight: $weight-bold;
+  text-decoration: none;
+  white-space: nowrap;
+
+  svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    @include focus-outline(2px);
+  }
+}
+
+// A narrow gallery: the offer's price and button go under its words.
+@container plus (max-width: 640px) {
+  .plus-offer__art {
+    display: none;
+  }
+
+  .plus-offer__buy {
+    flex-basis: 100%;
+  }
+
+  // The column is the whole row here: the wait runs across it.
+  .plus-offer__buy .plus-confirming {
+    max-width: none;
+  }
+}
+
+// ---------------------------------------------------------------- when it ends
+
+.plus-lapse {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 16px 20px;
+  padding: 16px 18px;
+  border-radius: $radius-l;
+  @include plus-side(9%);
+}
+
+.plus-lapse__words {
+  display: grid;
+  flex: 1 1 260px;
+  min-width: 0;
+  align-content: start;
+  gap: 8px;
+}
+
+.plus-lapse__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: $text-primary;
+  font-size: $text-lead;
+  font-weight: $weight-bold;
+
+  .plus-mark {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+.plus-lapse__body {
+  margin: 0;
+  color: $text-muted;
+  font-size: $text-body;
+  line-height: 1.5;
+}
+
+.plus-lapse__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.plus-lapse__scenes {
+  display: grid;
+  flex: 2 1 420px;
+  min-width: 0;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  align-content: start;
+  gap: 12px;
+}
+
+.plus-lapse__scene {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid $border-subtle;
+  border-radius: $radius-m;
+  background: $surface-card;
+
+  .button {
+    justify-self: start;
+    margin: 6px 10px 10px;
+  }
+}
+
+.plus-lapse__name {
+  padding: 8px 10px 0;
+  color: $text-primary;
+  font-size: $text-body;
+  font-weight: $weight-bold;
+  @include truncate;
+}
+
+.plus-lapse__more {
+  align-self: center;
+  color: $text-muted;
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+}
+
+// ---------------------------------------------------------------- a scene's page
+
+.scene-ways {
+  display: grid;
+  gap: 10px;
+}
+
+.scene-ways__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.scene-ways__way {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: $radius-m;
+  @include credits-side;
+
+  .button {
+    justify-self: start;
+    margin-top: 2px;
+  }
+}
+
+.scene-ways__way--plus {
+  @include plus-side(11%);
+}
+
+.scene-ways__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: $text-primary;
+  font-size: $text-body;
+  font-weight: $weight-bold;
+
+  > svg {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    color: $secondary-light;
+  }
+}
+
+.scene-ways__body {
+  color: $text-muted;
+  font-size: $text-small;
+  line-height: 1.45;
+}
+
+.gallery-included.scene-ways__included .plus-mark {
+  width: 16px;
+  height: 16px;
+}
+
+.scene-ways__keep {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  color: $text-muted;
+  border: 1px solid $border-subtle;
+  border-radius: $radius-m;
+  font-size: $text-small;
+  line-height: 1.45;
+
+  .button {
+    justify-self: start;
+  }
+}
+
+// ---------------------------------------------------------------- the sheet
+
+.dialog-frame.plus-sheet {
+  @include dialog.size(880px, 720px);
+}
+
+// The newest scenes, tilted, behind the rail's words.
+.plus-sheet__pictures {
+  overflow: hidden;
+}
+
+.plus-sheet__mosaic {
+  position: absolute;
+  inset: -12% -18%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 104px;
+  gap: 6px;
+  transform: rotate(-8deg);
+  opacity: 0.9;
+
+  .gallery-picture {
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: $radius-s;
+  }
+}
+
+.plus-sheet__heading {
+  margin: 0;
+  color: $text-primary;
+  font-size: $text-title;
+  font-weight: $weight-bold;
+  line-height: 1.3;
+}
+
+.plus-sheet__lead {
+  margin: 0;
+  color: $text-muted;
+  font-size: $text-body;
+  line-height: 1.5;
+}
+
+.plus-compare {
+  display: grid;
+  gap: 8px;
+}
+
+.plus-compare__title {
+  margin: 0;
+  color: $text-primary;
+  font-size: $text-body;
+  font-weight: $weight-bold;
+}
+
+.plus-compare__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 8px;
+}
+
+.plus-compare__way {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  padding: 10px 14px;
+  color: $text-muted;
+  border-radius: $radius-m;
+  font-size: $text-small;
+  line-height: 1.45;
+  @include credits-side(5%);
+}
+
+.plus-compare__way--plus {
+  @include plus-side(8%);
+}
+
+.plus-compare__name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: $text-primary;
+  font-size: $text-body;
+  font-weight: $weight-bold;
+
+  > svg {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
+    color: $secondary-light;
+  }
+
+  .plus-mark {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.plus-sheet__facts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  color: $text-muted;
+  font-size: $text-small;
+  line-height: 1.45;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 10px;
+  }
+
+  svg {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
+    margin-top: 2px;
+    color: $secondary-light;
+  }
+}
+
+// A way into Plus carries the emblem as a credit's way carries the coin
+// (`.coin-action`): the same spacing, so the two read as a pair.
+.button.plus-get,
+.button.plus-pay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.button.plus-pay .plus-mark {
+  width: 20px;
+  height: 20px;
+}
+
+.plus-get .plus-mark {
+  width: 16px;
+  height: 16px;
+}
+
+.plus-sheet__done {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px 10px;
+  text-align: center;
+
+  .plus-sheet__done-mark {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+// A credit under Plus, on a scene's page: the extra, so quieter than Plus.
+.scene-ways__way--extra {
+  border-color: $border-subtle;
+  background: transparent;
+}
+
+.scene-ways__name .plus-mark {
+  width: 18px;
+  height: 18px;
+  color: $text-accent;
+}
+
+// A card's Get, opened on Plus: keeping just that scene, under Plus.
+.plus-sheet__keep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  color: $text-muted;
+  border: 1px solid $border-subtle;
+  border-radius: $radius-m;
+  font-size: $text-small;
+}
+
+.plus-sheet__facts .plus-mark {
+  margin-top: 2px;
+  color: $secondary-light;
+}
+
+// Manage Plus or Renew Plus, and what the press came to under it.
+.plus-manage {
+  display: inline-grid;
+  justify-items: end;
+  gap: 4px;
+}
+
+.plus-manage__said {
+  color: $text-muted;
+  font-size: $text-micro;
+
+  &.is-failed {
+    color: $ink-caution;
+  }
+}
+
+// Cancelled to end: the line keeps Plus's colours and leads with Renew.
+.plus-line.is-ending {
+  border-color: color-mix(in srgb, $active 45%, transparent);
+}
+
+// ---------------------------------------------------------------- the pass
+
+// A member's Plus in the account panel, as a ticket: the window's own
+// gradient from the accent's start through the accent to the purple of the
+// active state, ink in the colour type takes on the accent, a stub holding
+// the pass mark large, cut from the rest by a perforation with a notch at
+// each end. No shadow; the gradient is the light.
+.plus-pass {
+  --pass-stub: 116px;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--pass-stub) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 20px;
+  min-height: 132px;
+  padding-right: 20px;
+  overflow: hidden;
+  color: $on-accent;
+  border-radius: $radius-xl;
+  background:
+    radial-gradient(
+      120% 140% at 0% 0%,
+      color-mix(in srgb, $white 18%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(
+      115deg,
+      var(--accent-start) 0%,
+      var(--accent) 48%,
+      var(--active) 100%
+    );
+  mask-image:
+    radial-gradient(circle 10px at var(--pass-stub) 0, transparent 97%, $black),
+    radial-gradient(
+      circle 10px at var(--pass-stub) 100%,
+      transparent 97%,
+      $black
+    );
+  mask-composite: intersect;
+}
+
+.plus-pass__stub {
+  display: grid;
+  align-self: stretch;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  border-right: 2px dashed color-mix(in srgb, $on-accent 35%, transparent);
+}
+
+.plus-pass__mark.plus-mark {
+  width: 58px;
+  height: 58px;
+  stroke-width: 1.3;
+}
+
+.plus-pass__brand {
+  font-size: $text-small;
+  font-weight: $weight-bold;
+  text-transform: uppercase;
+  @include tracking(0.16em);
+}
+
+.plus-pass__words {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+  padding: 16px 0;
+}
+
+.plus-pass__eyebrow {
+  font-size: $text-eyebrow;
+  font-weight: $weight-bold;
+  text-transform: uppercase;
+  opacity: 0.85;
+  @include tracking(0.13em);
+}
+
+.plus-pass__title {
+  font-size: 1.15rem;
+  font-weight: $weight-bold;
+  letter-spacing: -0.01em;
+}
+
+.plus-pass__line {
+  font-size: $text-small;
+  opacity: 0.9;
+}
+
+.plus-pass__fw {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+  color: inherit;
+  font-size: $text-small;
+  font-weight: $weight-bold;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:focus-visible {
+    @include focus-outline(2px);
+  }
+}
+
+// The one action, inverted against the gradient: the ink's colour as its
+// face and the accent as its words, so it reads on any window's accent.
+.button.plus-pass__action {
+  min-height: 40px;
+  padding: 0 18px;
+  color: var(--accent);
+  border-color: transparent;
+  background: $on-accent;
+  font-weight: $weight-bold;
+
+  &:hover {
+    background: color-mix(in srgb, $on-accent 88%, var(--accent));
+  }
+}
+
+.plus-pass .plus-manage__said {
+  color: inherit;
+  opacity: 0.85;
+}
+
+// Cancelled to end: the same pass, turned toward the purple, Renew loud.
+.plus-pass.is-ending {
+  background:
+    radial-gradient(
+      120% 140% at 0% 0%,
+      color-mix(in srgb, $white 14%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(115deg, var(--accent) 0%, var(--active) 70%);
+}
+
+// A narrow panel: the action under the words, the stub kept.
+@container (max-width: 520px) {
+  .plus-pass {
+    grid-template-columns: var(--pass-stub) minmax(0, 1fr);
+  }
+
+  .plus-pass .plus-manage {
+    grid-column: 2;
+    justify-items: start;
+    padding-bottom: 16px;
+  }
+}

@@ -15,6 +15,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'ownPresets';
 // Sharing them: the tile's Share, the export and import, a post's card.
 @use 'presetShare';
+// Their stars, reviews and reports.
+@use 'presetRating';
+// Featured and Community, under From people.
+@use 'peoplePresets';
 
 @media (prefers-reduced-motion: reduce) {
   .eq-layer-tabs__tab,

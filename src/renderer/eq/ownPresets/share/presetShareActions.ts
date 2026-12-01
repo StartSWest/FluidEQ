@@ -8,6 +8,7 @@ import type {
 import type { Translate } from '../../../../common/i18n';
 import { requestAccountPanel } from '../../../account/accountPanel';
 import type { IDspCatalogEntry } from '../../../dsp/dspPresetCatalog';
+import { rememberSharedId } from '../../../dsp/userDspPresets';
 import { startPresetTopic } from '../../../forum/presetTopic';
 
 const codeOf = (preset: IDspCatalogEntry): Promise<string> =>
@@ -26,7 +27,16 @@ export const makePresetShortLink = async (
   if (!bridge?.sharePresetLink) {
     return { ok: false, reason: 'offline' };
   }
-  return bridge.sharePresetLink(preset.name, code ?? (await codeOf(preset)));
+  const outcome = await bridge.sharePresetLink(
+    preset.name,
+    code ?? (await codeOf(preset)),
+  );
+  // One of the listener's own keeps the link it went out under: a report
+  // made on the link names it.
+  if (outcome.ok && preset.group === 'saved') {
+    await rememberSharedId(preset.id, outcome.id);
+  }
+  return outcome;
 };
 
 /**
@@ -75,7 +85,13 @@ export const sharePresetToForum = async (
   const code = await codeOf(preset);
   const link = await makePresetShortLink(preset, code);
   startPresetTopic(
-    { name: preset.name, code, ...(link.ok ? { link: link.url } : {}) },
+    {
+      name: preset.name,
+      code,
+      ...(link.ok ? { link: link.url } : {}),
+      // Posted, one of the listener's own is in Community.
+      ...(preset.group === 'saved' ? { presetId: preset.id } : {}),
+    },
     t('presetShare.forum.template'),
   );
 };

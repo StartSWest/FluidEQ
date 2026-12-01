@@ -36,6 +36,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 export const SETTING_STEMS: readonly string[] = [
   // The graph: its look, its views and what each shows.
   'fluideq-graph-style',
+  // The looks played before it (`lookHistory.ts`): the reset puts the look
+  // back to the default, and a delete after it must not return to a look
+  // from before the reset, which a new install never had.
+  'fluideq-graph-look-history',
   'fluideq-graph-auto-cycle-seconds',
   'fluideq-graph-palette-by-form',
   'fluideq-meter-style',
@@ -113,6 +117,8 @@ export const SETTING_STEMS: readonly string[] = [
   // The amp.
   'fluideq.player.decks',
   'fluideq.player.eqFace',
+  // Whether the pet sits on its picture (`playerPet.ts`): shown again.
+  'fluideq.player.petShown',
   'fluideq.player.queuePage',
   'fluideq.player.sheet',
   'fluideq.player.shelfOpen',
@@ -155,8 +161,15 @@ export const SETTING_STEMS: readonly string[] = [
   // to its glyphs.
   'fluideq.library.railWidth',
   'fluideq.library.railPinned',
-  // The look picker's dragged window size (`LookPickerWindow`).
+  // The look picker's window as its reader sized it and the side of its
+  // select they put it on (`lookPickerResize.ts`), and the size-only name
+  // it took over from, which a picker that has not been resized since still
+  // holds.
+  'fluideq.lookPicker.window',
   'fluideq.lookPicker.size',
+  // The Studio project picker's window, sized with the same grips
+  // (`projectPickerSize.ts`).
+  'fluideq.studio.projectPicker.window',
   'fluideq.library.keepPlaying',
   'fluideq.library.sort',
   'fluideq.library.sortDirection',
@@ -180,6 +193,9 @@ export const SETTING_STEMS: readonly string[] = [
   // widths too on all pages").
   'fluideq.dsp.railWidth',
   'fluideq.dsp.railPinned',
+  // The Mic tab's rail, the same two, reset with every other page's.
+  'fluideq.mic.railWidth',
+  'fluideq.mic.railPinned',
   // Share Audio's rail: its dragged width; and the pin it had for one day
   // before it stayed open (2026-11-19), read by nothing now, so a reset
   // leaves no trace of it.

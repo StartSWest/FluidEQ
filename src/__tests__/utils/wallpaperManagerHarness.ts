@@ -171,8 +171,8 @@ export const mockSurfaceModule = () => ({
       tuning: options.tuning,
       contents: { mainFrame: {} },
       choice: () => choice,
-      // As the real surface: following the graph and the monitor's own time
-      // of day are whatever the retune says.
+      // As the real surface: following the graph, the monitor's own time of
+      // day and the person's pause are whatever the retune says.
       retune: jest.fn((next: IWallpaperChoice) => {
         choice = {
           lookId: choice.lookId,
@@ -181,6 +181,7 @@ export const mockSurfaceModule = () => ({
           ...(next.followsGraph === true ? { followsGraph: true } : {}),
           ...(next.daylight ? { daylight: next.daylight } : {}),
           ...(next.interactive === false ? { interactive: false } : {}),
+          ...(next.paused === true ? { paused: true } : {}),
         };
       }),
       retunePerformance: jest.fn(),
@@ -242,14 +243,13 @@ export const setup = (stored?: IWallpaperArrangement) => {
     pauseOnBattery: true,
     performance: {
       frameRate: 'display',
-      resolution: 'auto',
-      autoFloor: 0.35,
-      upscaler: 'fsr',
-      smoothing: 'off',
+      quality: 'auto',
     },
+    frameRate: 'thirty',
     cameraControl: { key: 'ctrl', move: 'drag', follow: false, orbit: 'off' },
     tuning: {},
     screens: [],
+    cleared: [],
   };
   const arrangement: IArrangementStore = {
     read: () => file,

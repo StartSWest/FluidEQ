@@ -32,8 +32,19 @@ const look: Partial<Dictionary> = {
   'look.texture.scales': 'Escamas',
   'look.texture.chevron': 'Chevron',
   'look.texture.static': 'Grão',
+  'look.texture.bricks': 'Tijolos',
+  'look.texture.honeycomb': 'Favo de mel',
+  'look.texture.waves': 'Ondas',
+  'look.texture.speakers': 'Alto-falantes',
   'look.texture.image': 'Imagem',
   'look.texture.replace': 'Trocar imagem',
+  'look.texture.fit': 'Ajuste',
+  'look.texture.fit.cover': 'Imagem inteira',
+  'look.texture.fit.tile': 'Lado a lado',
+  'look.texture.tileSize': 'Tamanho do bloco',
+  'look.texture.motion': 'Move-se com a música',
+  'look.texture.motionHint':
+    'Desliza um pouco, mais rápido quando a música cresce e a cada batida. Parada enquanto o movimento está reduzido.',
   'look.texture.tooBig':
     'Essa imagem é grande demais para guardar. Tente uma menor.',
   'look.texture.unreadable': 'Não foi possível ler esse arquivo como imagem.',
@@ -71,9 +82,15 @@ const look: Partial<Dictionary> = {
   'look.removeColour': 'Remover cor {number}',
   'look.custom': 'Personalizada',
   'look.customColour': 'Qualquer outra cor',
-  'look.reset': 'Redefinir',
-  'look.addColour': 'Adicionar cor',
-  'look.addColourHint': 'Adicionar uma cor ao fim do gradiente',
+  'look.gradients': 'Gradientes',
+  'look.windowColours': 'Cores da janela',
+  'look.gradientHint':
+    'Clique na barra para adicionar uma cor. Arraste uma para movê-la.',
+  'look.gradientFull': 'Um gradiente comporta até {count} cores.',
+  'look.axis.bass': 'Graves',
+  'look.axis.treble': 'Agudos',
+  'look.axis.quiet': 'Baixo',
+  'look.axis.loud': 'Alto',
   'look.pieces': 'Partes',
   'look.gap': 'Espaçamento',
   'look.continuous': 'Esta forma é desenhada como uma figura contínua',
@@ -133,6 +150,21 @@ const look: Partial<Dictionary> = {
     'Salve o cartão e anexe-o à publicação: nenhuma destas redes consegue tirar uma imagem de um link.',
   'support.game.shareSave': 'Salvar cartão',
   'support.game.shareCopyCard': 'Copiar cartão',
+  'support.game.cardScore': 'Supere minha pontuação Fluid',
+  'support.game.cardStreak': 'sequência',
+  'support.game.cardTagline': 'Equalizador grátis para Windows, macOS e Linux',
+  'support.game.postX':
+    '{name} é um equalizador para todo o sistema, grátis e de código aberto, para Windows, macOS e Linux. Ajuste uma saída uma vez e todos os apps nela a seguem. {run}',
+  'support.game.postLinkedIn':
+    '{name} é um equalizador para todo o sistema, grátis e de código aberto, para Windows, macOS e Linux. Cada ajuste pertence à saída em que foi feito, então a afinação certa segue o dispositivo certo sem trocar nada à mão: uma medição publicada dos seus fones exatos, curvas de som selecionadas e um Auto EQ que lembra o som que você deu a cada música, tudo desenhado sobre a resposta ao vivo. {run}',
+  'support.game.postFacebook':
+    'Se os seus fones soam mal em metade dos apps que você usa, isto resolve de uma vez. {name} é um equalizador para todo o sistema, grátis e de código aberto, para Windows, macOS e Linux. Ajuste cada saída uma vez, com uma correção para o seu modelo exato de fone, curvas de som e um Auto EQ que lembra o som de cada música, e ele acompanha esse dispositivo sozinho. {run}',
+  'support.game.postCopy':
+    '{name} é um equalizador para todo o sistema, grátis e de código aberto, para Windows, macOS e Linux. Ajuste cada saída uma vez, com correção de fones, curvas de som e um Auto EQ que lembra o som de cada música, e a afinação certa segue o dispositivo certo sozinha. {run}',
+  'support.game.postRun':
+    'Ele também esconde um jogo de ritmo, em que acabei de fazer {points} pontos a ×{peak}.',
+  'support.game.postRunShort':
+    'Esconde um jogo de ritmo: {points} pontos a ×{peak}.',
   'support.game.shareCardCopied': 'Copiado — cole-o',
   'support.game.shareCopy': 'Copiar texto',
   'support.game.shareCopied': 'Copiado',

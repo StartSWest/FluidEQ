@@ -108,7 +108,6 @@ const app: Partial<Dictionary> = {
   'app.menu.fix': 'ठीक करें',
   'app.menu.reportProblem': 'समस्या रिपोर्ट करें',
   'app.menu.about': '{product} के बारे में…',
-  'app.processes.menu': 'प्रक्रियाएँ…',
   'app.menu.resetSettings': 'सभी सेटिंग रीसेट करें…',
   'settingsReset.title': 'सभी सेटिंग रीसेट करें?',
   'settingsReset.body':
@@ -117,90 +116,6 @@ const app: Partial<Dictionary> = {
     'आपका EQ, प्रीसेट, कर्व और DSP जैसे हैं वैसे ही रहेंगे, और आपके आउटपुट, ऑडियो इंजन, भाषा और आपकी सहेजी हुई हर चीज़ भी।',
   'settingsReset.action': 'सेटिंग रीसेट करें',
   'settingsReset.failed': 'सेटिंग रीसेट नहीं हो सकीं। फिर से कोशिश करें।',
-  'app.processes.eyebrow': 'प्रक्रियाएँ',
-  'app.processes.hint':
-    'Windows इन सभी को ऐप के नाम से दिखाता है, क्योंकि ये एक ही प्रोग्राम हैं। यहाँ देखें कि हर एक असल में FluidEQ के लिए क्या करता है।',
-  'app.processes.hintSplit':
-    'यह बँटवारा जान-बूझकर है: इंटरफ़ेस, ड्रॉइंग और ध्वनि अलग-अलग चलते हैं, ताकि व्यस्त विंडो संगीत को धीमा न करे और एक हिस्से की गड़बड़ी बाकी को अपने साथ न ले जाए।',
-  'app.processes.process': 'प्रक्रिया',
-  'app.processes.pid': 'PID',
-  'app.processes.memory': 'मेमोरी',
-  'app.processes.cpu': 'CPU',
-  'app.processes.thisWindow': 'यह विंडो',
-  'app.processes.total': 'कुल {megabytes} MB और {cpu}% CPU।',
-  'app.processes.unmeasured': 'डैश का मतलब है कि यह आँकड़ा अभी मापा नहीं गया।',
-  'app.processes.scene':
-    '{place}: {name}, प्रति फ़्रेम {ms} ms, {fps} fps, {drawn} पर बनाकर {shown} पर दिखाया',
-  'app.processes.sceneRate':
-    '{place}: {name}, {fps} fps, {drawn} पर बनाकर {shown} पर दिखाया',
-  'app.processes.place.graph': 'ग्राफ़ का सीन',
-  'app.processes.place.studio': 'स्टूडियो का स्टेज',
-  'app.processes.name.window': 'इंटरफ़ेस',
-  'app.processes.what.window':
-    'वही विंडो जो आप देख रहे हैं: कर्व, लाइब्रेरी, प्लेयर और सभी नियंत्रण। हर विंडो के लिए एक प्रोसेस, ताकि भारी री-ड्रॉ आवाज़ को न रोके। सीन इसी के अंदर अपने अलग थ्रेड पर चलते हैं, ताकि भारी सीन नियंत्रणों को न रोके।',
-  'app.processes.name.core': 'ऐप कोर',
-  'app.processes.what.core':
-    'वह हिस्सा जिसकी अपनी कोई विंडो नहीं है। आपकी सेटिंग्स रखता है, ऑडियो डिवाइस और सिस्टम इक्वलाइज़र से बात करता है, अपडेट जाँचता है, और इस सूची की बाकी हर चीज़ शुरू करता है।',
-  'app.processes.name.engine': 'ऑडियो इंजन (C++)',
-  'app.processes.what.engine':
-    'FluidEQ का अपना इंजन। आप जो चलाते हैं उसे डिकोड करता है और साथ-साथ इक्वलाइज़र लगाता है। यह अलग प्रोग्राम है, इसीलिए Windows इसे बाकी से दूर रखता है।',
-  'app.processes.name.graphics': 'ग्राफ़िक्स',
-  'app.processes.what.graphics':
-    'स्क्रीन पर सब कुछ ग्राफ़िक्स कार्ड पर बनाता है: स्पेक्ट्रम, कर्व, हर एनिमेशन और सीन। कुछ भी हिलते ही यह व्यस्त हो जाता है; यहाँ कोई मॉडल नहीं चलता।',
-  'app.processes.name.desktop': 'डेस्कटॉप सीन',
-  'app.processes.what.desktop':
-    'किसी मॉनिटर के डेस्कटॉप बैकग्राउंड के रूप में बनाया गया सीन, इस विंडो से अलग: हर उस मॉनिटर के लिए एक जो इसे दिखाता है। जब विंडो उस मॉनिटर को ढक लें या PC लॉक हो, तब यह रुक जाता है।',
-  'app.processes.name.desktopHost': 'डेस्कटॉप सीन सहायक',
-  'app.processes.what.desktopHost':
-    'उस मॉनिटर के डेस्कटॉप सीन को आइकन के पीछे रखता है और बताता है कि कब विंडो स्क्रीन को ढक रही हैं। हर उस मॉनिटर के लिए एक जो इसे दिखाता है।',
-  'app.processes.name.shareCapture': 'ऑडियो कैप्चर',
-  'app.processes.what.shareCapture':
-    'यह PC जो बजाता है उसे इक्वलाइज़र से पहले कैप्चर करता है — “ऑडियो साझा करें” टैब, दूसरे आउटपुट और स्मार्ट सुधार के लिए। सिर्फ़ तभी चलता है जब इनमें से कोई इस्तेमाल में हो।',
-  'app.processes.name.sharePlayback': 'साझा ऑडियो का प्लेबैक',
-  'app.processes.what.sharePlayback':
-    'कोई दूसरा FluidEQ इस PC के साथ जो आवाज़ साझा करता है, उसे बजाता है, और ऑडियो कैप्चर शुरू करता है, ताकि यह PC जो भेजता है उसमें वह आवाज़ कभी वापस न जाए। सिर्फ़ तभी चलता है जब इनमें से कोई इस्तेमाल में हो।',
-  'app.processes.name.volume': 'सिस्टम वॉल्यूम',
-  'app.processes.what.volume':
-    'FluidEQ के वॉल्यूम स्लाइडरों के लिए Windows का वॉल्यूम और म्यूट देखता रहता है, और जब आप कोई स्लाइडर हिलाते हैं तो उसे सेट करता है। सिर्फ़ तभी चलता है जब कोई स्लाइडर स्क्रीन पर हो।',
-  'app.processes.name.games': 'गेम की पहचान',
-  'app.processes.what.games':
-    'FluidEQ को बताता है कि सामने कौन-सा प्रोग्राम है, ताकि आप किसी गेम पर जाते ही उसे उसकी अपनी आवाज़ मिले। सिर्फ़ तभी चलता है जब किसी गेम की अपनी आवाज़ हो या “गेम प्रीसेट” पेज खुला हो।',
-  'app.processes.name.outputs': 'आउटपुट निगरानी',
-  'app.processes.what.outputs':
-    'जब Windows बताता है कि कोई आउटपुट लगाया, हटाया या बदला गया, तो यह उसे सुनता है, ताकि FluidEQ की विंडो छिपी होने पर भी वह उस आउटपुट की प्रोफ़ाइल पर चला जाए। जब तक FluidEQ चलता है, यह भी चलता है।',
-  'app.processes.name.mediaWatch': 'दूसरे ऐप का मीडिया',
-  'app.processes.what.mediaWatch':
-    'Spotify, कोई ब्राउज़र या दूसरा प्लेयर क्या बजा रहा है, यह पढ़ता है ताकि प्लेयर बार उसे दिखा और नियंत्रित कर सके। जब FluidEQ को इसकी ज़रूरत नहीं रहती, यह बंद हो जाता है।',
-  'app.processes.name.models': 'कराओके मॉडल',
-  'app.processes.what.models':
-    'जब कोई गाना कराओके के लिए तैयार होता है, तब आवाज़ को संगीत से अलग करता है और गायक के सुर का पीछा करता है। पहली बार ज़रूरत पड़ने पर शुरू होता है और अलग चलता है, ताकि कोई विफल मॉडल ऐप को साथ न ले डूबे।',
-  'app.processes.name.libraryScan': 'लाइब्रेरी स्कैन',
-  'app.processes.what.libraryScan':
-    'लाइब्रेरी जब आपके संगीत फ़ोल्डर स्कैन करती है, तब उन्हें पढ़ता है: टैग, अवधि और कवर आर्ट। एक स्कैन के लिए शुरू होता है और ख़त्म होने पर बंद हो जाता है।',
-  'app.processes.name.sound': 'ब्राउज़र ध्वनि',
-  'app.processes.what.sound':
-    'Chromium का अपना ऑडियो, ऑनलाइन मीडिया टैब और पेज की आवाज़ों के लिए। आपका संगीत इससे होकर नहीं जाता।',
-  'app.processes.name.network': 'नेटवर्क',
-  'app.processes.what.network':
-    'अपडेट जाँच, कवर आर्ट, और ऑनलाइन मीडिया टैब जो कुछ लोड करता है। इस सूची में और कुछ भी नेटवर्क तक नहीं पहुँचता।',
-  'app.processes.name.devices': 'डिवाइस सूची',
-  'app.processes.what.devices':
-    'जब ऐप Windows से पूछता है कि कौन-से ऑडियो डिवाइस हैं, तब Chromium इसे शुरू करता है; वही अनुरोध वीडियो डिवाइस भी गिनता है। यह कोई कैमरा नहीं खोलता और कुछ भी रिकॉर्ड नहीं करता।',
-  'app.processes.name.page': 'वेब पेज',
-  'app.processes.what.page':
-    'ऑनलाइन मीडिया टैब में खुला एक पेज। यह इंटरफ़ेस से अलग, अपनी ही प्रोसेस में चलता है।',
-  'app.processes.name.systemEngine': 'FluidEQ इंजन (Windows ऑडियो)',
-  'app.processes.what.systemEngine':
-    'Windows की अपनी ऑडियो सेवा के अंदर चलने वाला इक्वलाइज़र, जो इसे आपकी सुनी हर आवाज़ पर लगाता है। Windows यह सेवा आपके साउंड कार्ड के इफ़ेक्ट के साथ साझा करता है, इसलिए इसकी मेमोरी और CPU दिखाए जाते हैं पर कुल में नहीं जोड़े जाते।',
-  'app.processes.name.meter': 'प्रोसेस मीटर',
-  'app.processes.what.meter':
-    'इस सूची के आँकड़े Task Manager की तरह मापता है, ताकि उनका जोड़ सही बैठे। यह सिर्फ़ तभी चलता है जब यह सूची खुली हो।',
-  'app.processes.name.lighting': 'डायनेमिक लाइटिंग',
-  'app.processes.what.lighting':
-    'सीन के रंग Windows Dynamic Lighting के साथ काम करने वाले डिवाइस तक पहुँचाता है। सिर्फ़ तभी चलता है जब लाइटिंग चालू हो या उसका पेज खुला हो।',
-  'app.processes.name.helper': 'सहायक सेवा',
-  'app.processes.what.helper':
-    'ज़रूरत पड़ने पर शुरू होने वाली Chromium सेवा। FluidEQ इसे कभी नाम लेकर नहीं माँगता।',
   'app.menu.reinstallApp': '{product} फिर स्थापित करें…',
   'app.menu.fixAudio': 'ऑडियो समस्याएँ ठीक करें…',
   'engine.apo.reinstall': 'Equalizer APO फिर स्थापित करें…',

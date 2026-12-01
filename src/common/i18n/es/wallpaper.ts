@@ -1,5 +1,7 @@
 const wallpaper = {
   'wallpaper.action': 'Usar como fondo de escritorio',
+  'wallpaper.scene.onDesktop': 'En tu escritorio',
+  'wallpaper.scene.another': 'Ponerla en otro monitor',
   'wallpaper.title': 'Fondo de escritorio',
   'wallpaper.description':
     'Mantén esta escena detrás de los iconos del escritorio, moviéndose con tu música o con calma por su cuenta.',
@@ -20,6 +22,16 @@ const wallpaper = {
   'wallpaper.pauseOnBattery': 'Pausar al usar la batería',
   'wallpaper.pauseOnBattery.hint':
     'Ahorra energía cuando el equipo está desconectado.',
+  'wallpaper.frameRate': 'Fotogramas por segundo',
+  'wallpaper.frameRate.hint':
+    'Cada cuánto se dibujan tus escenas del escritorio. 30 es fluido y ligero para tu PC.',
+  'wallpaper.frameRate.thirty': '30 fps',
+  'wallpaper.frameRate.sixty': '60 fps',
+  'wallpaper.frameRate.display': 'Pantalla',
+  'wallpaper.frameRate.thirty.hint': 'Fluido y ligero para tu PC',
+  'wallpaper.frameRate.sixty.hint': 'Más fluido, por el doble de trabajo',
+  'wallpaper.frameRate.display.hint':
+    'Cada fotograma que muestra tu monitor; 60 con batería',
   'wallpaper.motion': 'Movimiento',
   'wallpaper.motion.music': 'Con la música',
   'wallpaper.motion.music.hint': 'Se mueve con lo que esté sonando.',
@@ -46,6 +58,10 @@ const wallpaper = {
   'wallpaper.retry': 'Intentar de nuevo',
   'wallpaper.stop': 'Detener',
   'wallpaper.stopAll': 'Detener todos',
+  'wallpaper.pause': 'Pausar',
+  'wallpaper.resume': 'Reanudar',
+  'wallpaper.pauseAll': 'Pausar todos',
+  'wallpaper.resumeAll': 'Reanudar todos',
   'wallpaper.manage': 'Administrar',
   'wallpaper.phase.playing': 'Reproduciendo',
   'wallpaper.phase.starting': 'Iniciando',
@@ -82,6 +98,14 @@ const wallpaper = {
     'La escena no pudo dibujarse en el escritorio. Inténtalo de nuevo.',
   'wallpaper.error.audio':
     'La escena de escritorio perdió la señal de música. Inténtalo de nuevo.',
+  'wallpaper.error.peerNotPlayable':
+    'FluidWallpapers está reproduciendo tu escritorio y no puede reproducir esta escena. Esa pantalla sigue con lo que mostraba.',
+  'wallpaper.error.peerFailed':
+    'FluidWallpapers está reproduciendo tu escritorio y no pudo poner esta escena en esa pantalla. Inténtalo de nuevo.',
+  'wallpaper.peer.notice':
+    'FluidWallpapers está reproduciendo tu escritorio. Las escenas que pongas aquí se reproducen allí; cómo se reproducen (hora del día, Tranquilo, la onda, el ratón) se ajusta en FluidWallpapers.',
+  'wallpaper.peer.open': 'Abrir en FluidWallpapers',
+  'wallpaper.status.inPeer': 'Reproduciendo en FluidWallpapers',
 } as const;
 
 export default wallpaper;

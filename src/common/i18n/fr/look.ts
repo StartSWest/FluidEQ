@@ -32,8 +32,19 @@ const look: Partial<Dictionary> = {
   'look.texture.scales': 'Écailles',
   'look.texture.chevron': 'Chevrons',
   'look.texture.static': 'Grain',
+  'look.texture.bricks': 'Briques',
+  'look.texture.honeycomb': 'Nid d’abeille',
+  'look.texture.waves': 'Vagues',
+  'look.texture.speakers': 'Haut-parleurs',
   'look.texture.image': 'Image',
   'look.texture.replace': 'Changer l’image',
+  'look.texture.fit': 'Ajustement',
+  'look.texture.fit.cover': 'Image entière',
+  'look.texture.fit.tile': 'En mosaïque',
+  'look.texture.tileSize': 'Taille des tuiles',
+  'look.texture.motion': 'Bouge avec la musique',
+  'look.texture.motionHint':
+    'Dérive un peu, plus vite quand la musique monte et à chaque temps. Immobile tant que le mouvement est réduit.',
   'look.texture.tooBig':
     'Cette image est trop lourde pour être conservée. Essayez-en une plus petite.',
   'look.texture.unreadable': 'Ce fichier n’a pas pu être lu comme une image.',
@@ -72,9 +83,15 @@ const look: Partial<Dictionary> = {
   'look.removeColour': 'Supprimer la couleur {number}',
   'look.custom': 'Personnalisée',
   'look.customColour': 'Toute autre couleur',
-  'look.reset': 'Réinitialiser',
-  'look.addColour': 'Ajouter une couleur',
-  'look.addColourHint': 'Ajouter une couleur à la fin du dégradé',
+  'look.gradients': 'Dégradés',
+  'look.windowColours': 'Couleurs de la fenêtre',
+  'look.gradientHint':
+    'Cliquez sur la barre pour ajouter une couleur. Faites-en glisser une pour la déplacer.',
+  'look.gradientFull': "Un dégradé contient jusqu'à {count} couleurs.",
+  'look.axis.bass': 'Graves',
+  'look.axis.treble': 'Aigus',
+  'look.axis.quiet': 'Doux',
+  'look.axis.loud': 'Fort',
   'look.pieces': 'Éléments',
   'look.gap': 'Écart',
   'look.continuous': 'Cette forme est dessinée d’un seul tenant',
@@ -135,6 +152,21 @@ const look: Partial<Dictionary> = {
     "Enregistrez la carte puis joignez-la à votre publication : aucun de ces réseaux ne peut extraire une image d'un lien.",
   'support.game.shareSave': 'Enregistrer la carte',
   'support.game.shareCopyCard': 'Copier la carte',
+  'support.game.cardScore': 'Battez mon score Fluid',
+  'support.game.cardStreak': 'série',
+  'support.game.cardTagline': 'Égaliseur gratuit pour Windows, macOS et Linux',
+  'support.game.postX':
+    '{name} est un égaliseur pour tout le système, gratuit et open source, pour Windows, macOS et Linux. Réglez une sortie une fois et toutes ses applis suivent. {run}',
+  'support.game.postLinkedIn':
+    '{name} est un égaliseur pour tout le système, gratuit et open source, pour Windows, macOS et Linux. Chaque réglage appartient à la sortie où il a été fait, donc le bon réglage suit le bon appareil sans rien changer à la main : une mesure publiée de votre casque exact, des courbes de son choisies et un Auto EQ qui retient le son que vous avez donné à chaque morceau, le tout dessiné sur la réponse en direct. {run}',
+  'support.game.postFacebook':
+    'Si votre casque sonne mal dans la moitié de vos applis, ceci règle le problème une fois pour toutes. {name} est un égaliseur pour tout le système, gratuit et open source, pour Windows, macOS et Linux. Réglez chaque sortie une fois, avec une correction pour votre modèle exact de casque, des courbes de son et un Auto EQ qui retient le son de chaque morceau, et il suit cet appareil tout seul. {run}',
+  'support.game.postCopy':
+    '{name} est un égaliseur pour tout le système, gratuit et open source, pour Windows, macOS et Linux. Réglez chaque sortie une fois, avec la correction du casque, des courbes de son et un Auto EQ qui retient le son de chaque morceau, et le bon réglage suit le bon appareil tout seul. {run}',
+  'support.game.postRun':
+    'Il cache aussi un jeu de rythme, où je viens de faire {points} points à ×{peak}.',
+  'support.game.postRunShort':
+    'Il cache un jeu de rythme : {points} points à ×{peak}.',
   'support.game.shareCardCopied': 'Copiée — collez-la',
   'support.game.shareCopy': 'Copier le texte',
   'support.game.shareCopied': 'Copié',

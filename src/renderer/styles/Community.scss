@@ -32,8 +32,8 @@ it under the terms of the GNU General Public License version 3 or later.
   // 2026-11-04: "like on shared audio"); it stood 13px inside. The inset is
   // given back to the head outside and to the content inside each scroller:
   // here for the places whose scroller is the card's own child, and by the
-  // forum (ForumList.scss, ForumThread.scss) and an add-on's place, which
-  // hold theirs deeper, where they hold it.
+  // forum (ForumList.scss, ForumThread.scss), which holds its own deeper,
+  // where it holds it.
   padding: 10px 0 12px 12px;
 
   > .community__head {
@@ -57,7 +57,7 @@ it under the terms of the GNU General Public License version 3 or later.
   align-items: center;
   gap: 10px;
   padding: 2px 4px 10px;
-  // The quiet rule the rail parts an add-on's places with, on every place's head
+  // The quiet rule the rail parts What's New with, on every place's head
   // alike (Ivan, 2026-09-27, of the Studio's: "less visible ... like the
   // divider we did for the side pane"). The rows' hairline, solved to read
   // against a card, drew the head as a bar across the whole page.

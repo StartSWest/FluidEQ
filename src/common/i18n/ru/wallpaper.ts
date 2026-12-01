@@ -1,5 +1,7 @@
 const wallpaper = {
   'wallpaper.action': 'Установить как фон рабочего стола',
+  'wallpaper.scene.onDesktop': 'На вашем рабочем столе',
+  'wallpaper.scene.another': 'Установить на другом мониторе',
   'wallpaper.title': 'Фон рабочего стола',
   'wallpaper.description':
     'Оставьте эту сцену за значками рабочего стола: она будет двигаться под вашу музыку или спокойно сама по себе.',
@@ -19,6 +21,16 @@ const wallpaper = {
   'wallpaper.pauseOnBattery': 'Приостанавливать при питании от батареи',
   'wallpaper.pauseOnBattery.hint':
     'Экономит заряд, когда компьютер отключён от сети.',
+  'wallpaper.frameRate': 'Частота кадров',
+  'wallpaper.frameRate.hint':
+    'Как часто рисуются ваши сцены на рабочем столе. 30 — плавно и легко для вашего ПК.',
+  'wallpaper.frameRate.thirty': '30 к/с',
+  'wallpaper.frameRate.sixty': '60 к/с',
+  'wallpaper.frameRate.display': 'Экран',
+  'wallpaper.frameRate.thirty.hint': 'Плавно и легко для вашего ПК',
+  'wallpaper.frameRate.sixty.hint': 'Плавнее, но вдвое больше работы',
+  'wallpaper.frameRate.display.hint':
+    'Каждый кадр, который показывает монитор; 60 от батареи',
   'wallpaper.motion': 'Движение',
   'wallpaper.motion.music': 'Под музыку',
   'wallpaper.motion.music.hint': 'Движется под то, что сейчас играет.',
@@ -45,6 +57,10 @@ const wallpaper = {
   'wallpaper.retry': 'Повторить',
   'wallpaper.stop': 'Остановить',
   'wallpaper.stopAll': 'Остановить все',
+  'wallpaper.pause': 'Пауза',
+  'wallpaper.resume': 'Продолжить',
+  'wallpaper.pauseAll': 'Приостановить все',
+  'wallpaper.resumeAll': 'Продолжить все',
   'wallpaper.manage': 'Управление',
   'wallpaper.phase.playing': 'Играет',
   'wallpaper.phase.starting': 'Запуск',
@@ -79,6 +95,14 @@ const wallpaper = {
     'Не удалось отобразить сцену на рабочем столе. Повторите попытку.',
   'wallpaper.error.audio':
     'Сцена рабочего стола потеряла музыкальный сигнал. Повторите попытку.',
+  'wallpaper.error.peerNotPlayable':
+    'FluidWallpapers воспроизводит ваш рабочий стол и не может воспроизвести эту сцену. На этом экране остаётся то, что было.',
+  'wallpaper.error.peerFailed':
+    'FluidWallpapers воспроизводит ваш рабочий стол, но не смог поместить эту сцену на этот экран. Повторите попытку.',
+  'wallpaper.peer.notice':
+    'FluidWallpapers воспроизводит ваш рабочий стол. Сцены, выбранные здесь, играют там; как они играют (время суток, «Спокойно», волна, мышь), настраивается в FluidWallpapers.',
+  'wallpaper.peer.open': 'Открыть в FluidWallpapers',
+  'wallpaper.status.inPeer': 'Воспроизводится в FluidWallpapers',
 } as const;
 
 export default wallpaper;

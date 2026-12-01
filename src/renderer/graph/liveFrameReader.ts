@@ -32,6 +32,7 @@ import {
   connectSoundAnalysers,
   createLiveSound,
 } from './liveSound';
+import { animationFrameStamp, sharesFrameRead } from './frameStamp';
 import { readPeakAmplitude } from './outputLevel';
 import { readStereoImage } from './stereoImage';
 
@@ -101,8 +102,9 @@ export interface ILiveFrame {
 
 export interface ILiveFrameReader {
   /**
-   * The newest frame. Callers between two blocks of audio share one, and it
-   * is overwritten when the next block arrives: read it, do not keep it.
+   * The newest frame. Callers between two blocks of audio share one, and so
+   * do the drawings of one screen frame (`frameStamp.ts`); it is overwritten
+   * by the next read: read it, do not keep it.
    */
   read(): ILiveFrame;
 }
@@ -131,6 +133,11 @@ export interface ILiveFrameReaderOptions {
   releaseReference?: () => boolean;
   /** The capture's sound, handed on with every frame. */
   sound?: ILiveSound;
+  /**
+   * Which screen frame is being drawn, so its drawings share one read; the
+   * page's own by default (`frameStamp.ts`).
+   */
+  frameStamp?: () => number | undefined;
 }
 
 /**
@@ -147,6 +154,9 @@ export interface ILiveFrameReaderOptions {
  * flickered 75% more again at 100 Hz, which is a look nobody asked for.
  */
 const DRAW_SMOOTHING = SPECTRUM_SMOOTHING ** 2;
+
+/** No screen frame to share a read within: every read is its own. */
+const NO_FRAME_STAMP = (): undefined => undefined;
 
 /**
  * Keyed to the AUDIO clock, not the display's.
@@ -170,6 +180,7 @@ export const createLiveFrameReader = ({
   audioTimeMs = () => analyser.context.currentTime * 1000,
   releaseReference = () => false,
   sound,
+  frameStamp = animationFrameStamp,
 }: ILiveFrameReaderOptions): ILiveFrameReader => {
   const frequencyData = new Float32Array(analyser.frequencyBinCount);
   const levels = new Float64Array(axis.length);
@@ -190,11 +201,14 @@ export const createLiveFrameReader = ({
     ...(sound ? { sound } : {}),
   };
   let readAt: number | undefined;
+  let readStamp: number | undefined;
 
   return {
     read: () => {
       const at = audioTimeMs();
-      if (at === readAt) {
+      // One read for every drawing of a screen frame (`frameStamp.ts`).
+      const stamp = frameStamp();
+      if (sharesFrameRead(at, readAt, stamp, readStamp)) {
         return frame;
       }
       const elapsedMs =
@@ -202,6 +216,7 @@ export const createLiveFrameReader = ({
           ? Number.POSITIVE_INFINITY
           : Math.max(0, at - readAt);
       readAt = at;
+      readStamp = stamp;
       frame.audioMs = at;
 
       analyser.smoothingTimeConstant =
@@ -278,13 +293,29 @@ export const connectLiveFrameReader = (
   context: BaseAudioContext,
   source: AudioNode,
   options: Omit<ILiveFrameReaderOptions, 'analyser' | 'graph' | 'sound'>,
-): ILiveFrameReader =>
-  createLiveFrameReader({
+): ILiveFrameReader => {
+  // Only music played in real time is drawn frame by frame. A song rendered
+  // faster than it plays (`sceneFlashMusic.ts`, `lookStillSong.ts`) is
+  // stopped and read at each moment in turn, with no screen frame between
+  // two of them: every one of those reads is its own.
+  const frameStamp =
+    options.frameStamp ??
+    (typeof OfflineAudioContext !== 'undefined' &&
+    context instanceof OfflineAudioContext
+      ? NO_FRAME_STAMP
+      : animationFrameStamp);
+  return createLiveFrameReader({
     ...options,
+    frameStamp,
     analyser: connectDrawAnalyser(context, source),
     graph: createLiveGraphBand(context, source, FFT_SIZE),
-    sound: createLiveSound(connectSoundAnalysers(context, source)),
+    sound: createLiveSound(
+      connectSoundAnalysers(context, source),
+      undefined,
+      frameStamp,
+    ),
   });
+};
 
 /** Build the drawing's analyser beside the pump's, on the same source. */
 export const connectDrawAnalyser = (

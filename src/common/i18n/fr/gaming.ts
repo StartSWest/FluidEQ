@@ -91,8 +91,9 @@ export default {
     'Les bandes que vous ajoutez pendant la lecture restent avec ce jeu',
   'gaming.sheet.bandsSome': 'Les bandes propres à ce jeu, par-dessus sa courbe',
   'gaming.sheet.toneOn': 'Réglée',
-  'gaming.sheet.toneFlat': 'Graves, médiums et aigus à 0 dB',
-  'gaming.sheet.toneSet': 'Graves {bass} · Médiums {mid} · Aigus {treble}',
+  'gaming.sheet.toneFlat': 'Graves, médiums, aigus et bascule à 0 dB',
+  'gaming.sheet.toneSet':
+    'Graves {bass} · Médiums {mid} · Aigus {treble} · Bascule {tilt}',
   'gaming.sheet.correction': 'Une correction de casque joue avec.',
   'gaming.sheet.rackOff': 'Tous les étages du rack sont désactivés.',
   'gaming.sheet.gameMode': 'Mode jeu activé',

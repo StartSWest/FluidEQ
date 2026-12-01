@@ -13,6 +13,12 @@ import type { TSceneProbeRect } from './sceneInk';
 export interface ISceneShownFrames {
   frames: number;
   atMs: number;
+  /**
+   * The box turn the newest of them was sent for (the draw's `turn`): what
+   * says the picture on the canvas fits the box it stands in
+   * (`sceneCanvasHold.ts`).
+   */
+  turn: number;
 }
 
 export interface ISceneDrawSize {
@@ -41,6 +47,11 @@ export type TSceneWorkerRequest =
   | {
       kind: 'draw';
       /**
+       * Which of the canvas box's turns this frame is for, handed back in
+       * `shown` once a frame drawn from it is on the canvas.
+       */
+      turn: number;
+      /**
        * What the scene hears. Its `timeSeconds` and `deltaMs` are the page's
        * own bookkeeping; the worker keeps the clock the scene is drawn on,
        * because only the worker is still drawing while the page is stalled.
@@ -59,8 +70,8 @@ export type TSceneWorkerRequest =
       clip: readonly [number, number, number, number];
       /**
        * The least time the page leaves between frames, 0 for every frame the
-       * display offers: the pace the worker keeps when the page falls behind,
-       * and how it tells a page that fell behind from one that is pacing.
+       * display offers: the pace the worker keeps on its own frames, on the
+       * page's schedule (`createPaceSchedule`).
        */
       paceMs: number;
     }

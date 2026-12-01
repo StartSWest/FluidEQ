@@ -25,10 +25,12 @@ import { presetLinkInArgs, receivePresetLink } from './presetLinks';
 import { karaokeMakerDraftDir } from './karaokeMakerStorage';
 import { karaokeStemsDir } from './karaokeSeparation';
 import { START_IN_TRAY_ARG } from './startWithWindows';
+import { isBesideCopy } from './besideCopy';
 import {
   claimInstance,
   describeInstanceHolder,
   instanceLockPath,
+  TInstanceClaim,
 } from './singleInstance';
 
 export interface IOnlyCopyDeps {
@@ -85,7 +87,13 @@ const claimTheOnlyCopy = ({
       app.quit();
       return false;
     }
-    const claim = await claimInstance(lockPath);
+    // A copy started to run beside the one in use takes no part in the
+    // cross-build lock: it has a data folder of its own, so Electron's lock
+    // above still stops two of them, and it can reach neither engine
+    // (`besideCopy.ts`), which is the fight this lock exists to prevent.
+    const claim: TInstanceClaim = isBesideCopy()
+      ? { status: 'claimed', release: () => undefined }
+      : await claimInstance(lockPath);
     if (claim.status === 'taken') {
       // Electron's lock did not catch this one, so it is the other build: dev
       // started while the installed copy is running, or the other way round.

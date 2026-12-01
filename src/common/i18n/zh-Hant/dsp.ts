@@ -129,7 +129,12 @@ const dsp = {
   'dsp.normalizer.mode': '正規化模式',
   'dsp.rail.levelGroup': '音源電平',
   'dsp.rail.filtersGroup': '濾鏡',
+  'dsp.rail.outputGroup': '輸出電平',
+  'dsp.rail.turnOff': '關閉{name}',
+  'dsp.rail.turnOn': '開啟{name}',
   'dsp.normalizer.independent':
+    '與預設組無關：選擇預設組不會改變它，修改它也會保留你的預設組。',
+  'dsp.master.independent':
     '與預設組無關：選擇預設組不會改變它，修改它也會保留你的預設組。',
   'dsp.normalizer.off': '關閉',
   'dsp.normalizer.truePeak': '真峰',
@@ -260,6 +265,7 @@ const dsp = {
   'dsp.eqPreset.vShape': 'V型',
   'dsp.eqPreset.rock': '搖滾',
   'dsp.eqPreset.pop': '流行音樂',
+  'dsp.eqPreset.dancePop': '舞曲流行音樂',
   'dsp.eqPreset.ballad': '歌謠',
   'dsp.eqPreset.jazz': '爵士樂',
   'dsp.eqPreset.classical': '古典',
@@ -783,6 +789,7 @@ const dsp = {
   'dsp.masterPresetGroup.tool': '用於比較',
   'dsp.scope.rawSender': '正在傳送原始音訊。效果應用於接收 PC。',
   'tabs.dsp': 'DSP',
+  'dsp.eqPresetGroup.mic': '麥克風',
 } satisfies Partial<Dictionary>;
 
 export default dsp;

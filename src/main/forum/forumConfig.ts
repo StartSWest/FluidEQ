@@ -29,6 +29,8 @@ export interface IForumConfig {
   feedUrl: string;
   /** Its neighbour on the same branch: the repository's issues. */
   issuesUrl: string;
+  /** And the community presets: the Presets board's posts with a code. */
+  presetsUrl: string;
   /** Empty in a build that cannot sign in. */
   clientId: string;
   /** The server function that makes the token requests; empty with `clientId`. */
@@ -67,6 +69,7 @@ export const buildForumConfig = (
     name,
     feedUrl: `https://raw.githubusercontent.com/${owner}/${name}/discussions-data/discussions.json`,
     issuesUrl: `https://raw.githubusercontent.com/${owner}/${name}/discussions-data/issues.json`,
+    presetsUrl: `https://raw.githubusercontent.com/${owner}/${name}/discussions-data/presets.json`,
     clientId: signs ? clientId : '',
     tokenUrl: signs ? `${apiUrl}/github-token` : '',
   };

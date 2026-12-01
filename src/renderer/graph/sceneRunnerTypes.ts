@@ -1,7 +1,7 @@
 import type { ISceneEditReport } from 'common/sceneEdit';
 import type { TSceneMaker } from 'common/sceneMaker';
 import type { IScenePack } from 'common/scenePacks';
-import type { IScenePerformance } from 'common/scenePerformance';
+import type { IScenePerformance, TScenePicture } from 'common/scenePerformance';
 import type { IWorldReport } from 'common/worldNotes';
 import type { TSceneFailure } from 'main/scenePackStore';
 import type { ISceneFailureEntry, TSceneSurface } from 'common/sceneFailureLog';
@@ -9,7 +9,11 @@ import type { ISceneFrame } from './sceneGl';
 import type { TSceneProbeRect } from './sceneInk';
 import type { ISceneInteraction } from './sceneInteraction';
 import type { ISceneTuning } from './sceneTuner';
-import type { ISceneShownFrames } from './sceneWorkerMessages';
+import type {
+  ISceneShownFrames,
+  TSceneBuildResult,
+} from './sceneWorkerMessages';
+import type { ISceneWorkerClient } from './sceneWorkerClient';
 import type { TSceneView } from './sceneView';
 
 /**
@@ -94,7 +98,7 @@ export interface ISceneSource {
   built?(): void;
   /**
    * It held the GPU so long at its smallest size that it would freeze the
-   * window (`sceneWarmup.ts`): a member's scene only. Never called for a
+   * window (`sceneLadder.ts`): a member's scene only. Never called for a
    * scene that is merely slow, which rests at its smallest size.
    */
   tooSlow(): void;
@@ -117,6 +121,28 @@ export interface ISceneRunnerProbe {
   rects: readonly TSceneProbeRect[];
   /** Each place's mean relative luminance, in the order of `rects`. */
   heard: (luminances: readonly number[]) => void;
+}
+
+/** What a runner is told when its worker fails or its context comes back. */
+export interface ISceneRendererHandlers {
+  failed: (
+    reason: 'unavailable' | 'context-lost' | 'gpu-reset',
+    log?: string,
+  ) => void;
+  recovered: () => void;
+}
+
+/**
+ * A scene built ahead in a worker of its own, on a canvas nobody sees
+ * (`scenePreload.ts`), handed to the runner that is about to draw it.
+ */
+export interface IPreparedScene {
+  client: ISceneWorkerClient;
+  /** The pack it was built from, and what building it answered. */
+  pack: IScenePack;
+  result: Extract<TSceneBuildResult, { kind: 'ready' }>;
+  /** From now on the worker's failures and restores are the runner's. */
+  bind: (handlers: ISceneRendererHandlers) => void;
 }
 
 export interface ISceneRunnerOptions {
@@ -158,11 +184,17 @@ export interface ISceneRunnerOptions {
    */
   daylight?: () => number;
   /**
-   * The frame rate and resolution to draw at (`common/scenePerformance.ts`).
+   * The frame rate and quality to draw at (`common/scenePerformance.ts`).
    * Absent, the listener's choice from this window's store is read; the
    * desktop's page has no store and is handed main's copy.
    */
   performance?: IScenePerformance;
+  /**
+   * What is drawn: a scene (the default), or a Standard look, whose shader
+   * smooths its own edges and so takes the quality's size and none of its
+   * finishing passes (`sceneQualityPlan`).
+   */
+  picture?: TScenePicture;
   /**
    * The blur, in CSS pixels, laid over the picture where it is shown - the
    * Karaoke's backdrop. Detail finer than the blur is never seen, so the
@@ -230,6 +262,12 @@ export interface ISceneRunnerOptions {
    */
   onUpdating?: (updating: boolean) => void;
   /**
+   * Whether anybody can see the canvas (`observeShown`), as the runner
+   * answers it for itself: false in the amp, under a page over it, in a
+   * hidden window, where it gives its worker back. Told on every answer.
+   */
+  onShown?: (shown: boolean) => void;
+  /**
    * The viewer's hands on this surface (`sceneInteraction.ts`): the pointer,
    * taps and the camera the scene's `camera` limits allow. Absent, a scene
    * is pointed at by nobody and seen from where its author put the camera.
@@ -242,6 +280,15 @@ export interface ISceneRunnerOptions {
    * nothing is read.
    */
   probe?: ISceneRunnerProbe;
+  /**
+   * A worker that already holds this scene built, for the runner to draw
+   * with instead of starting one (`scenePreload.ts`): the graph's Auto
+   * prepares the next look while the current one plays. Asked once per
+   * scene, as it becomes the one drawn; undefined builds as ever. A runner
+   * that adopts keeps the picture it was drawing on screen, idle, until the
+   * adopted scene's first picture has faded in over it.
+   */
+  adopt?: (identity: string, version: string) => IPreparedScene | undefined;
   /**
    * Every frame the moment it is made, before the GPU is asked for it: what
    * the scene gets, what it heard before its response bent it, and the

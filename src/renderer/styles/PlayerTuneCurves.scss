@@ -1,0 +1,85 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'motion' as *;
+
+// The curves over the amp's top panel while its sound is tuned
+// (`PlayerTuneCurves`). The layer's own animation is the stay: whole for two
+// seconds, then gone in a little under half of one (Ivan, 2026-11-30: "after
+// user dont touch more after 2 secs they get hiden again"). Each touch starts
+// it again and a press holds it at its start; its end is what takes the
+// curves away, so it runs under reduced motion too, as a cut rather than a
+// fade.
+.player-tune-curves {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: player-tune-curves-stay 2.45s linear forwards;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-timing-function: steps(1, end);
+  }
+}
+
+// The way in, on the drawing alone: on the layer it would share `opacity`
+// with the stay, and the later of two animations on one property wins.
+.player-tune-curves__plot {
+  display: block;
+  animation: player-tune-curves-in $motion-fast $ease-out both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.player-tune-curves__zero {
+  stroke: color-mix(in srgb, $white 22%, transparent);
+  stroke-dasharray: 2 5;
+  stroke-width: 1;
+}
+
+.player-tune-curves__edge,
+.player-tune-curves__halo,
+.player-tune-curves__line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.player-tune-curves__edge {
+  stroke: color-mix(in srgb, $black 45%, transparent);
+}
+
+.player-tune-curves__halo {
+  opacity: 0.18;
+}
+
+.player-tune-curves__line.is-dashed {
+  stroke-dasharray: 6 4;
+}
+
+@keyframes player-tune-curves-stay {
+  0%,
+  82% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes player-tune-curves-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

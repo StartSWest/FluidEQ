@@ -406,7 +406,12 @@ it under the terms of the GNU General Public License version 3 or later.
   display: grid;
   margin: 0;
   padding: 0;
-  overflow: hidden;
+  // `clip`, not `hidden`: the rows are cut to the rounded corners either way,
+  // but a `hidden` box is a scroll container, whose least height in the
+  // dialog's grid is zero, so the grid squeezed the list to what was left of
+  // the dialog and cut the third monitor off with nothing to scroll (Ivan,
+  // 2026-11-30: "no scroll here WTF"; measured 428px shown of 555).
+  overflow: clip;
   list-style: none;
   @include section-surface;
 }

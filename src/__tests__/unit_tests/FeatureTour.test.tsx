@@ -349,7 +349,10 @@ it('draws the player from its own parts, out of reach of the keyboard and of scr
   const scene = within(players[0] as HTMLElement);
   const look = within(players[1] as HTMLElement);
   // The player's own words, as the player reads them out.
-  expect(scene.getByText('Sound')).toBeInTheDocument();
+  // The sound section's head is the EQ page's tabs, Your EQ then Tone.
+  expect(scene.getByText('Your EQ')).toBeInTheDocument();
+  expect(scene.getByText('Tone')).toBeInTheDocument();
+  expect(scene.getByText('Auto EQ')).toBeInTheDocument();
   expect(scene.getByText('Up next')).toBeInTheDocument();
   expect(scene.getByText('FluidEQ Engine on')).toBeInTheDocument();
   // Its faders, printing their own levels, and its Tone knobs.
@@ -369,7 +372,13 @@ it('names the new looks on the visualizer engine slide as the picker does', () =
   goTo('Every scene on your graphics card');
   expect(
     screen.getByText(
-      /^Eighteen new looks under Scenes, among them Synthwave, Horizon, Glass towers and LED wall;/,
+      /^New looks under Scenes, among them Halo, Horizon, Glass towers and LED wall;/,
+    ),
+  ).toBeInTheDocument();
+  // The count is the picker's own, never a number typed into the words.
+  expect(
+    screen.getByText(
+      new RegExp(`^The graph's ${SELECTABLE_GRAPH_STYLES.length} looks now`),
     ),
   ).toBeInTheDocument();
   expect(

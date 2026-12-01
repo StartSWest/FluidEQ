@@ -29,12 +29,13 @@ import type { IChatMessage } from './chatMessage';
 import { startedCareful, startKey } from './chatForeign';
 import { answerPermission } from './chatPermission';
 import type { TChatPictures } from './chatPictures';
-import type { IChatAdoption, IChatLauncher, IChatProcess } from './chatProcess';
+import type { IChatAdoption, IChatLauncher } from './chatProcess';
 import type { TChatQueue } from './chatQueue';
+import createChatRetire from './chatRetire';
 import { takeChatQueues, writeChatQueues } from './chatQueueFile';
 import type { TChatTurns } from './chatTurns';
 import type { IChatTranscript } from './chatTranscript';
-import { usageRequestLine, type TChatUsage } from './chatUsage';
+import type { TChatUsage } from './chatUsage';
 import { findClaudeCode, systemEnv } from './claudeCode';
 
 interface IChatSessionsDeps {
@@ -50,6 +51,12 @@ interface IChatSessionsDeps {
   pictures: TChatPictures;
   noteUsage(projectId: string, use: TChatUsage): void;
   /**
+   * An answer finished, and spent some of the plan: the plan's usage is read
+   * again (`planUsage.ts`), never asked of this chat's own Claude Code, which
+   * keeps the sign-in it started with.
+   */
+  answered?(): void;
+  /**
    * FluidEQ's agent skills as it ships them (`studioSkills.ts`): the plugin
    * folder Claude Code loads, and a hash of what they say.
    */
@@ -59,11 +66,24 @@ interface IChatSessionsDeps {
    * a line it does not is started as `default`, as the picker says.
    */
   offered?: (model: TStudioChatModel) => boolean;
+  /** Claude Code refused `model` for this account (`claudeModels.ts`). */
+  refuse?: (model: TStudioChatModel) => void;
   /**
    * Whether a project's chat must ask before every command: a folder
    * FluidEQ did not make, until the member trusts it (`projectOrigin.ts`).
    */
   mustAsk?: (projectId: string) => boolean;
+  /**
+   * A Claude Code was started or taken up: from now on a switch of Claude
+   * account has a chat to reach (`accountSwitch.ts`).
+   */
+  following?: () => void;
+  /**
+   * A chat left on the account the member switched from ended at its reply's
+   * end, and the reply ended well: what waits for it goes on, on a Claude
+   * Code started on the account signed in now.
+   */
+  retired?: (projectId: string, folder: string) => void;
   logger?: { info(message: string): void; warn(message: string): void };
 }
 
@@ -84,9 +104,13 @@ const createChatSessions = ({
   queue,
   pictures,
   noteUsage,
+  answered,
   skills,
   offered,
+  refuse,
   mustAsk,
+  following,
+  retired,
   logger,
 }: IChatSessionsDeps) => {
   /**
@@ -106,6 +130,11 @@ const createChatSessions = ({
    * up across a restart counts as current.
    */
   const serversAt = new WeakMap<IChatSession, number>();
+  const retiring = createChatRetire({
+    sessions,
+    turns,
+    ...(logger ? { logger } : {}),
+  });
   const keptFile = path.join(root, 'relay-sessions.json');
   const queueFile = path.join(root, 'queued.json');
   // What the member queued before FluidEQ last closed waits again now.
@@ -120,10 +149,6 @@ const createChatSessions = ({
   /** The chat's own folder for a project, where its files are kept. */
   const ownOf = (projectId: string) =>
     path.join(root, encodeURIComponent(projectId));
-
-  const askUsage = (process: IChatProcess) => {
-    process.write(usageRequestLine());
-  };
 
   /** What a project's Claude Code says, into its chat. */
   const follow = (projectId: string, sessionOf: () => IChatSession) =>
@@ -145,25 +170,47 @@ const createChatSessions = ({
             session.process,
             event,
             session.controller?.signal ?? nothingRunning.signal,
-            startedCareful(session.brief) ? session.folder : undefined,
+            // Careful while the process was started so AND the scene is
+            // still from outside: trusted mid-reply, its next question is
+            // the member's own card (Ivan, 2026-11-23).
+            startedCareful(session.brief) && (mustAsk?.(projectId) ?? true)
+              ? session.folder
+              : undefined,
           ).catch(() => undefined);
           return;
         }
-        turns.onEvent(projectId, session, event);
-        // Each answer spent some of the plan: the card reads it again.
-        if (event.type === 'end') {
-          askUsage(session.process);
+        const ended = turns.onEvent(projectId, session, event);
+        if (event.type !== 'end') {
+          return;
         }
-        // A Claude Code that answered "signed out" holds the sign-in it
-        // started with, and a sign-in renewed since does not reach it: it
-        // ends, and the next message starts one that reads the sign-in
-        // afresh (the head said "Max plan" over a reply saying signed out).
-        if (event.type === 'end' && event.failure === 'signed-out') {
+        // Each answer spent some of the plan: the card reads it again.
+        answered?.();
+        // The model it was started on was refused: the picker marks it, and
+        // the next message starts on Default. A model not offered when it
+        // started was started as `default` already, and is not the one
+        // refused.
+        const refused =
+          event.failure === 'model' &&
+          session.model !== 'default' &&
+          (offered?.(session.model) ?? true);
+        if (refused) {
+          refuse?.(session.model);
+        }
+        if (session.retiring) {
+          // On the account the member switched from (`chatRetire.ts`).
+          retiring.retire(projectId, session, ended !== 'failed');
+        } else if (event.failure === 'signed-out' || refused) {
+          // A Claude Code that answered "signed out" holds the sign-in it
+          // started with, and a sign-in renewed since does not reach it: it
+          // ends, and the next message starts one that reads the sign-in
+          // afresh (the head said "Max plan" over a reply saying signed
+          // out). One refused its model ends for the next to start on
+          // Default.
           session.process.end();
         }
         // A stop the chat has no notice for: what Claude Code named, kept
         // for the bug report that will give it one.
-        if (event.type === 'end' && event.report) {
+        if (event.report) {
           logger?.warn(
             `A Studio reply ended on something the chat has no notice for: ${event.report}`,
           );
@@ -181,6 +228,9 @@ const createChatSessions = ({
           );
         }
         turns.ended(projectId, session, failure);
+        if (retiring.goesOn(session)) {
+          retired?.(projectId, session.folder);
+        }
       },
       (servers) => pictures.noteServers(servers),
     );
@@ -208,6 +258,10 @@ const createChatSessions = ({
       ...(shipped ? { skills: shipped.dir } : {}),
       careful,
     });
+    // Followed before it starts, so a switch that lands while it reads its
+    // sign-in is heard.
+    following?.();
+    const noteMark = retiring.takeMark(projectId);
     // Its events reach the session only once it exists: a process reports
     // nothing from inside its own start.
     const session: IChatSession = {
@@ -223,10 +277,10 @@ const createChatSessions = ({
       brief: startKey(startedOn(brief, shipped?.digest ?? ''), careful),
       stopping: false,
       sendingNow: false,
+      ...(noteMark ? { noteMark } : {}),
     };
     sessions.set(projectId, session);
     serversAt.set(session, pictures.serversChanged());
-    askUsage(session.process);
     return session;
   };
 
@@ -277,7 +331,9 @@ const createChatSessions = ({
       brief: one.brief ?? '',
       stopping: one.stopping,
       sendingNow: one.sendingNow,
+      ...(one.retiring ? { retiring: true } : {}),
     };
+    following?.();
     sessions.set(projectId, session);
     const at = one.door ? doorAt(one.door) : undefined;
     if (at) {
@@ -314,7 +370,6 @@ const createChatSessions = ({
     );
 
   return {
-    askUsage,
     /**
      * Settled once every chat a FluidEQ before this one left running is
      * taken up: until then a project looks idle that is not.
@@ -356,8 +411,11 @@ const createChatSessions = ({
         running?.reply !== undefined ||
         startedAfter === undefined ||
         startedAfter === pictures.serversChanged();
+      // One left on the account the member switched from is never answered
+      // again.
       if (
         running &&
+        !running.retiring &&
         serversCurrent &&
         running.model === picks.model &&
         running.effort === picks.effort &&
@@ -387,6 +445,12 @@ const createChatSessions = ({
         careful,
       );
     },
+
+    /**
+     * The member switched Claude accounts: every chat ends now, or at its
+     * reply's end when it is answering (`chatRetire.ts`).
+     */
+    switched: retiring.switched,
 
     /** The project's Claude Code ended, when one runs. */
     end: (projectId: string) => {

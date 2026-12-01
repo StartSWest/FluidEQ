@@ -94,12 +94,7 @@ describe('idle chrome', () => {
     jest.useRealTimers();
   });
 
-  it.each([
-    'view-bar',
-    'graph-look-menu',
-    'graph-auto-cycle-menu',
-    'anchored-menu',
-  ])(
+  it.each(['view-bar', 'graph-look-menu', 'anchored-menu'])(
     'keeps the chrome out while choosing inside %s, a stationary pointer included',
     (place) => {
       const idle = renderHook(() => useIsChromeIdle());

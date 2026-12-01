@@ -1,4 +1,5 @@
 import { ipcMain } from 'electron';
+import type { TSceneKind } from '../../common/sceneKind';
 import type { IPublishedScene, IVersionFloor } from '../../common/plusGallery';
 import {
   settingsOfPack,
@@ -82,9 +83,20 @@ export type TUnpublishOutcome =
  * a real answer. `ok: false` is "could not ask" — signed out, offline, a file
  * whose signature does not verify — and the Studio then resets to the scene's
  * own settings rather than pretending it was never published.
+ *
+ * `listed` is a version the gallery has whose settings are not read here: one
+ * of FluidEQ's own scenes, published by an account allowed to publish those.
+ * Its file travels through the official store, not a member's, so Reset has
+ * nothing to go back to; but it IS published, and the Studio's line must
+ * say so. Leaving it out answered "never published" for every FluidEQ scene
+ * its maker opened (Ivan, 2026-11-25: Aurora "not in the gallery").
  */
 export type TPublishedSettingsOutcome =
-  | { ok: true; published?: { version: number; settings: ISceneSettings } }
+  | {
+      ok: true;
+      published?: { version: number; settings: ISceneSettings };
+      listed?: { version: number };
+    }
   | { ok: false };
 
 export interface IPlusPublishingIpcDeps {
@@ -94,6 +106,8 @@ export interface IPlusPublishingIpcDeps {
   activeFolder: () => string | undefined;
   /** Whether that project is a FluidEQ scene, opened only to look inside. */
   activeIsInspection: () => boolean;
+  /** What that project's scene publishes as (`fluidWallpapersStudio.ts`). */
+  activeKind?: () => Promise<TSceneKind>;
   /**
    * Whether that project may be published by who is asking: any with Plus,
    * and without it the one a maker keeps (`projectAccess.ts`). Asked in
@@ -130,6 +144,7 @@ export const registerPlusPublishingIpc = ({
   userDataDir,
   activeFolder,
   activeIsInspection,
+  activeKind,
   mayPublishActive,
   onTermsAgreed,
   onPublished,
@@ -145,6 +160,7 @@ export const registerPlusPublishingIpc = ({
     activeFolder,
     activeIsInspection,
     mayPublishActive,
+    ...(activeKind ? { activeKind } : {}),
     ...(onTermsAgreed ? { onTermsAgreed } : {}),
     ...(onPublished ? { onPublished } : {}),
     ...(recordPublished ? { recordPublished } : {}),
@@ -200,7 +216,25 @@ export const registerPlusPublishingIpc = ({
         (entry) => !entry.official && entry.sceneId === build.pack.id,
       );
       if (!scene) {
-        return { ok: true };
+        // The official half of the list answers for FluidEQ's own scenes: a
+        // live one is published, though its settings are not read from here.
+        const official = mine.scenes
+          .filter(
+            (entry) =>
+              entry.official &&
+              !entry.blocked &&
+              entry.sceneId === build.pack.id,
+          )
+          .reduce<number | undefined>(
+            (highest, entry) =>
+              highest === undefined || entry.version > highest
+                ? entry.version
+                : highest,
+            undefined,
+          );
+        return official === undefined
+          ? { ok: true }
+          : { ok: true, listed: { version: official } };
       }
       const envelope = await fetchEnvelope(
         auth,

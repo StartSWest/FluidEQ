@@ -32,8 +32,19 @@ const look: Partial<Dictionary> = {
   'look.texture.scales': 'शल्क',
   'look.texture.chevron': 'शेवरॉन',
   'look.texture.static': 'दाना',
+  'look.texture.bricks': 'ईंटें',
+  'look.texture.honeycomb': 'मधुकोश',
+  'look.texture.waves': 'लहरें',
+  'look.texture.speakers': 'स्पीकर',
   'look.texture.image': 'तस्वीर',
   'look.texture.replace': 'तस्वीर बदलें',
+  'look.texture.fit': 'फ़िट',
+  'look.texture.fit.cover': 'पूरी तस्वीर',
+  'look.texture.fit.tile': 'टाइल में',
+  'look.texture.tileSize': 'टाइल का आकार',
+  'look.texture.motion': 'संगीत के साथ चलता है',
+  'look.texture.motionHint':
+    'संगीत के उठने और हर बीट पर थोड़ा तेज़, धीरे-धीरे बहता है। गति कम होने पर स्थिर रहता है।',
   'look.texture.tooBig':
     'यह तस्वीर सहेजने के लिए बहुत बड़ी है। कोई छोटी आज़माएँ।',
   'look.texture.unreadable': 'यह फ़ाइल तस्वीर के रूप में नहीं पढ़ी जा सकी।',
@@ -70,9 +81,15 @@ const look: Partial<Dictionary> = {
   'look.removeColour': 'रंग {number} हटाएँ',
   'look.custom': 'कस्टम',
   'look.customColour': 'कोई दूसरा रंग',
-  'look.reset': 'रीसेट',
-  'look.addColour': 'रंग जोड़ें',
-  'look.addColourHint': 'ग्रेडिएंट के अंत में रंग जोड़ें',
+  'look.gradients': 'ग्रेडिएंट',
+  'look.windowColours': 'विंडो के रंग',
+  'look.gradientHint':
+    'रंग जोड़ने के लिए पट्टी पर क्लिक करें। किसी रंग को खिसकाने के लिए उसे खींचें।',
+  'look.gradientFull': 'एक ग्रेडिएंट में अधिकतम {count} रंग हो सकते हैं।',
+  'look.axis.bass': 'बास',
+  'look.axis.treble': 'ट्रेबल',
+  'look.axis.quiet': 'धीमा',
+  'look.axis.loud': 'तेज़',
   'look.pieces': 'खंड',
   'look.gap': 'अंतर',
   'look.continuous': 'यह आकार एक लगातार आकृति के रूप में बनता है',
@@ -132,6 +149,21 @@ const look: Partial<Dictionary> = {
     'कार्ड सहेजें और उसे अपनी पोस्ट में जोड़ें — इनमें से कोई भी नेटवर्क लिंक से तस्वीर नहीं निकाल सकता।',
   'support.game.shareSave': 'कार्ड सहेजें',
   'support.game.shareCopyCard': 'कार्ड कॉपी करें',
+  'support.game.cardScore': 'मेरा Fluid स्कोर पार करके दिखाइए',
+  'support.game.cardStreak': 'स्ट्रीक',
+  'support.game.cardTagline': 'Windows, macOS और Linux के लिए मुफ़्त EQ',
+  'support.game.postX':
+    '{name} Windows, macOS और Linux के लिए मुफ़्त, ओपन-सोर्स, पूरे सिस्टम का इक्वलाइज़र है। एक आउटपुट को एक बार ट्यून करें और उस पर हर ऐप उसका पालन करता है। {run}',
+  'support.game.postLinkedIn':
+    '{name} Windows, macOS और Linux के लिए मुफ़्त, ओपन-सोर्स, पूरे सिस्टम का इक्वलाइज़र है। हर सेटिंग उसी आउटपुट की होती है जिस पर वह बनी, इसलिए सही ट्यूनिंग बिना हाथ से बदले सही डिवाइस के साथ चलती है: आपके सटीक हेडफ़ोन का प्रकाशित माप, चुने हुए साउंड कर्व, और हर गाने की आवाज़ याद रखने वाला Auto EQ, सब लाइव रिस्पॉन्स पर बना हुआ। {run}',
+  'support.game.postFacebook':
+    'अगर आपके हेडफ़ोन आधे ऐप्स में गलत सुनाई देते हैं, तो यह एक बार में ठीक कर देता है। {name} Windows, macOS और Linux के लिए मुफ़्त, ओपन-सोर्स, पूरे सिस्टम का इक्वलाइज़र है। हर आउटपुट को एक बार ट्यून करें, आपके सटीक हेडफ़ोन मॉडल के सुधार, साउंड कर्व और हर गाने की आवाज़ याद रखने वाले Auto EQ के साथ, और यह उस डिवाइस के साथ अपने आप चलता है। {run}',
+  'support.game.postCopy':
+    '{name} Windows, macOS और Linux के लिए मुफ़्त, ओपन-सोर्स, पूरे सिस्टम का इक्वलाइज़र है। हर आउटपुट को एक बार ट्यून करें, हेडफ़ोन सुधार, साउंड कर्व और हर गाने की आवाज़ याद रखने वाले Auto EQ के साथ, और सही ट्यूनिंग अपने आप सही डिवाइस के साथ चलती है। {run}',
+  'support.game.postRun':
+    'इसमें एक बीट गेम भी छिपा है, जिसमें मैंने अभी ×{peak} पर {points} अंक बनाए।',
+  'support.game.postRunShort':
+    'इसमें एक बीट गेम छिपा है: ×{peak} पर {points} अंक।',
   'support.game.shareCardCopied': 'कॉपी हुआ — चिपका दें',
   'support.game.shareCopy': 'टेक्स्ट कॉपी करें',
   'support.game.shareCopied': 'कॉपी हो गया',

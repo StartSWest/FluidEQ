@@ -101,8 +101,10 @@ describe('a preset link from a page', () => {
       );
     });
     expect(mockAdd).toHaveBeenCalledTimes(1);
+    // With the link it came by, which a report on it names.
     expect(mockAdd).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'Preset Ab3dE6gH' }),
+      { sharedId: 'Ab3dE6gH' },
     );
   });
 

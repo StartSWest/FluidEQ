@@ -90,8 +90,9 @@ export default {
     'Las bandas que añadas mientras suena se quedan con este juego',
   'gaming.sheet.bandsSome': 'Las bandas propias de este juego, sobre su curva',
   'gaming.sheet.toneOn': 'Ajustado',
-  'gaming.sheet.toneFlat': 'Graves, medios y agudos a 0 dB',
-  'gaming.sheet.toneSet': 'Graves {bass} · Medios {mid} · Agudos {treble}',
+  'gaming.sheet.toneFlat': 'Graves, medios, agudos e inclinación a 0 dB',
+  'gaming.sheet.toneSet':
+    'Graves {bass} · Medios {mid} · Agudos {treble} · Inclinación {tilt}',
   'gaming.sheet.correction': 'Suena con una corrección de auriculares.',
   'gaming.sheet.rackOff': 'Todas las etapas del rack están apagadas.',
   'gaming.sheet.gameMode': 'Modo juego activado',

@@ -178,7 +178,8 @@ it('leaves the Tone and the cuts on their tab live and undimmed', async () => {
   expect(isDimmed(tone)).toBe(false);
   // Every dial on it still turns.
   const dials = Array.from(tone.querySelectorAll('input[type="range"]'));
-  expect(dials.length).toBe(5);
+  // The two cuts, Bass, Mid, Treble and Tilt.
+  expect(dials.length).toBe(6);
   dials.forEach((dial) => expect(dial).toBeEnabled());
 });
 

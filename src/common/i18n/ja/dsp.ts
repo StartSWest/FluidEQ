@@ -144,7 +144,12 @@ const dsp = {
   'dsp.normalizer.mode': 'ノーマライズモード',
   'dsp.rail.levelGroup': 'ソースのレベル',
   'dsp.rail.filtersGroup': 'フィルター',
+  'dsp.rail.outputGroup': '出力レベル',
+  'dsp.rail.turnOff': '{name}をオフにする',
+  'dsp.rail.turnOn': '{name}をオンにする',
   'dsp.normalizer.independent':
+    'プリセットとは別です。プリセットを選んでも変わらず、変更してもプリセットはそのままです。',
+  'dsp.master.independent':
     'プリセットとは別です。プリセットを選んでも変わらず、変更してもプリセットはそのままです。',
   'dsp.normalizer.off': 'オフ',
   'dsp.normalizer.truePeak': 'トゥルーピーク',
@@ -284,6 +289,7 @@ const dsp = {
   'dsp.eqPreset.vShape': 'V字',
   'dsp.eqPreset.rock': 'ロック',
   'dsp.eqPreset.pop': 'ポップ',
+  'dsp.eqPreset.dancePop': 'ダンスポップ',
   'dsp.eqPreset.ballad': 'バラード',
   'dsp.eqPreset.jazz': 'ジャズ',
   'dsp.eqPreset.classical': 'クラシック',
@@ -827,6 +833,7 @@ const dsp = {
   'dsp.scope.rawSender':
     '未処理の音声を送信しています。エフェクトは受信側のPCで適用されます。',
   'tabs.dsp': 'DSP',
+  'dsp.eqPresetGroup.mic': 'マイク',
 };
 
 export default dsp;

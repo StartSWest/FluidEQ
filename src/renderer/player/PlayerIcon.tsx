@@ -36,7 +36,6 @@ const STROKED = {
   speaker:
     'M4 9.4h3.4L12 5.6v12.8l-4.6-3.8H4zM15.4 9.3a3.8 3.8 0 0 1 0 5.4M17.9 6.8a7.3 7.3 0 0 1 0 10.4',
   mute: 'M4 9.4h3.4L12 5.6v12.8l-4.6-3.8H4zM15.8 9.6l4.8 4.8M20.6 9.6l-4.8 4.8',
-  expand: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
   chevronLeft: 'M14.5 6l-6 6 6 6',
   chevronRight: 'M9.5 6l6 6-6 6',
   check: 'M5 12.5l4.4 4.4L19 7.4',

@@ -167,9 +167,8 @@ it under the terms of the GNU General Public License version 3 or later.
 
 // A premium scene fills the card behind the toolbar and all four SVG gutters.
 // The plot clips it to the card's rounded corners. The two canvases are never
-// mounted together. No euphoria keyframe here on purpose: that
-// animation exists to tick `--euphoria-hue` for the 2D painter to read, and a
-// scene is handed the accent as a uniform instead, so the two cannot disagree.
+// mounted together. A scene is handed the accent as a uniform, and the 2D
+// painter works its sweep out from the clock, so neither is animated here.
 .chart-scene-surface {
   position: absolute;
   inset: 0;
@@ -184,6 +183,15 @@ it under the terms of the GNU General Public License version 3 or later.
   inset: 0;
   z-index: 0;
   pointer-events: none;
+}
+
+// One over another, never one under the other: a scene Auto built ahead
+// fades in over the picture it replaces, which stays in this host until
+// then (`scenePreload.ts`). Laid out in flow, the second canvas stood below
+// the first, outside the panel.
+.chart-scene-canvas > canvas {
+  position: absolute;
+  inset: 0;
 }
 
 // On the two layers that stand on the window's floor — behind the EQ head and

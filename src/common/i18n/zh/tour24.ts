@@ -85,7 +85,7 @@ const tour24 = {
   'tour.ai.claudeAsks': '用新东西前先询问',
   'tour.controls.kicker': '场景',
   'tour.controls.title': '可以按你心意定制的场景',
-  'tour.controls.subtitle': '调色板、选项、3D 世界和保留的版本',
+  'tour.controls.subtitle': '调色板、选项、3D 世界和版本说明',
   'tour.controls.lead':
     '场景现在可以提供调色板、带图标的选项、单一颜色，以及只在用到它们的选项下才出现的控件。',
   'tour.controls.point1':
@@ -93,12 +93,12 @@ const tour24 = {
   'tour.controls.point2':
     '发布界面会显示场景有多大。版本只在发布时才升高，状态行会告诉你当前是哪个版本。',
   'tour.controls.point3':
-    '图库为每个场景保留最近 10 个版本，你可以在场景页面把其中任何一个保存到这台电脑。',
+    '图库中的场景页面会显示场景当前的版本以及这一版的新内容。',
   'tour.controls.how':
-    '在工作室打开场景的“调整”标签页。场景的各个版本在图库中它的页面上。',
+    '在工作室打开场景的“调整”标签页。场景的版本在图库中它的页面上。',
   'tour.controls.open': '打开“场景”',
   'tour.controls.imageAlt':
-    '“调整”标签页：两个调色板，以及在晴、雨、雪之间切换的天气选项，选雪时才出现降雪滑块；旁边是场景页面，显示大小、版本和保留的版本。',
+    '“调整”标签页：两个调色板，以及在晴、雨、雪之间切换的天气选项，选雪时才出现降雪滑块；旁边是场景页面，显示大小和版本。',
   'tour.controls.weather': '天气',
   'tour.controls.clear': '晴',
   'tour.controls.rain': '雨',

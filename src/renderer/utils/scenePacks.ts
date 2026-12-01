@@ -55,7 +55,18 @@ export interface ILockedScene {
   swatch: string[];
 }
 
-const EMPTY: IScenePacksListing = { packs: [], locked: [] };
+/**
+ * One of FluidEQ's scenes this account may play and this computer does not
+ * hold - removed from the looks, or never added. Never a row of its own: the
+ * lists read it only to know the publisher's own copy of it, which stays out
+ * with it (`withoutOfficialCopies`).
+ */
+export interface IAwayScene {
+  id: string;
+  lookId: string;
+}
+
+const EMPTY: IScenePacksListing = { packs: [], locked: [], away: [] };
 
 let listing: IScenePacksListing = EMPTY;
 /** Whether the main process has answered at least once. */
@@ -72,6 +83,7 @@ let subscribed = false;
 const listeners = new Set<() => void>();
 let usable: IUsableScene[] = [];
 let locked: ILockedScene[] = [];
+let away: IAwayScene[] = [];
 
 const bridge = () => window.electron?.ipcRenderer;
 
@@ -103,6 +115,12 @@ const recompute = () => {
         lookId: lockedLookId(entry.id),
         names: entry.names,
         swatch: entry.swatch,
+      }))
+    : [];
+  away = canDraw
+    ? (listing.away ?? []).map((entry) => ({
+        id: entry.id,
+        lookId: premiumLookId(entry.id),
       }))
     : [];
 };
@@ -180,6 +198,11 @@ export const getLockedScenes = (): readonly ILockedScene[] => locked;
 
 export const useLockedScenes = (): readonly ILockedScene[] =>
   useSyncExternalStore(subscribeScenePacks, getLockedScenes, getLockedScenes);
+
+export const getAwayScenes = (): readonly IAwayScene[] => away;
+
+export const useAwayScenes = (): readonly IAwayScene[] =>
+  useSyncExternalStore(subscribeScenePacks, getAwayScenes, getAwayScenes);
 
 export const loadScenePack = async (
   packId: string,

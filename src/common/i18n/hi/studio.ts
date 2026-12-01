@@ -76,12 +76,22 @@ const studio = {
   'studio.project.none': 'प्रोजेक्ट चुनें',
   'studio.project.empty': 'अभी कोई प्रोजेक्ट नहीं',
   'studio.project.add': 'फ़ोल्डर खोलें…',
+  'studio.project.rescan': 'नए प्रोजेक्ट खोजें',
+  'studio.project.rescanning': 'नए प्रोजेक्ट खोजे जा रहे हैं…',
+  'studio.project.rescanNone': 'कोई नया प्रोजेक्ट नहीं',
+  'studio.project.rescanOne': '1 नया प्रोजेक्ट मिला',
+  'studio.project.rescanMany': 'नए प्रोजेक्ट मिले: {count}',
+  'studio.project.rescanHint':
+    'अपने प्रोजेक्ट फ़ोल्डर में वे सीन खोजें जो अभी इस सूची में नहीं हैं',
   'studio.project.published': 'प्रकाशित',
   'studio.project.publishedHint':
     'यह संस्करण सबके लिए गैलरी में है, और तब से कुछ नहीं बदला',
   'studio.project.inReview': 'समीक्षा में',
   'studio.project.inReviewHint':
     'यह संस्करण समीक्षा की प्रतीक्षा में है, और तब से कुछ नहीं बदला',
+  'studio.project.changed': 'बदला गया',
+  'studio.project.changedHint':
+    'गैलरी वाले संस्करण के बाद बदला गया, और अभी प्रकाशित नहीं हुआ',
   'studio.project.aiWorking': 'AI काम कर रहा है',
   'studio.project.aiReplied': 'AI ने जवाब दिया',
   'studio.project.aiWorkingElsewhere': 'एक AI दूसरे सीन पर काम कर रहा है',
@@ -127,10 +137,21 @@ const studio = {
   'studio.publish.videoUploadFailed':
     'प्रीव्यू जोड़ा नहीं जा सका। प्रकाशित करें खोलें और फिर कोशिश करें।',
   'studio.publish.videoTitle': 'वीडियो प्रीव्यू',
-  'studio.publish.videoHint':
-    'इस दृश्य का वॉटरमार्क वाला 10 सेकंड का मूक वीडियो। प्रकाशित करने से पहले इसे यहीं देखें।',
-  'studio.publish.videoWaiting':
-    'प्रीव्यू रिकॉर्ड करने के लिए संगीत चलाएँ या डेमो शुरू करें।',
+  'studio.publish.videoOnSend':
+    'दृश्य भेजते समय रिकॉर्ड होता है: डेमो गाने पर चलते दृश्य के दस सेकंड, ऊपर चुने दिन के समय पर, बिना आवाज़ के।',
+  'studio.publish.videoStarting': 'रिकॉर्डिंग शुरू हो रही है…',
+  'studio.publish.videoDone':
+    'रिकॉर्ड हो गया। यह ऊपर "प्रीव्यू वीडियो" टैब में चलता है।',
+  'studio.publish.videoNotRecorded':
+    'प्रीव्यू वीडियो रिकॉर्ड नहीं हो सका। फिर से कोशिश करने के लिए दृश्य दोबारा भेजें।',
+  'studio.publish.videoStopped': 'रोक दिया गया। कुछ भी नहीं भेजा गया।',
+  'studio.publish.timeOfDayFor':
+    'आपके कवर और प्रीव्यू वीडियो किस समय के दिखें, रात से पूरे दिन तक। ऐप का अपना दिन का उजाला वैसा ही रहता है।',
+  'studio.publish.askNote':
+    'अभी नया क्या है, इस पर कोई पंक्ति नहीं है। क्या AI से लिखवाना चाहेंगे?',
+  'studio.publish.askNoteFirst':
+    'इस दृश्य का अभी कोई विवरण नहीं है। क्या AI से लिखवाना चाहेंगे?',
+  'studio.publish.askNoteMine': 'खुद लिखें',
   'studio.publish.videoPreparing': 'दृश्य की रिकॉर्डिंग की तैयारी हो रही है…',
   'studio.publish.videoRecording':
     'प्रीव्यू रिकॉर्ड हो रहा है · {seconds} / 10 सेकंड',
@@ -142,17 +163,9 @@ const studio = {
     'इस व्यू में रुका है · {seconds} / 10 सेकंड। यह सामान्य व्यू में आगे बढ़ेगा।',
   'studio.publish.videoEncoding': 'वीडियो तैयार किया जा रहा है…',
   'studio.publish.videoChecking': 'वीडियो का प्लेबैक जाँचा जा रहा है…',
-  'studio.publish.videoReady':
-    'आपका प्रीव्यू तैयार है। यह ऊपर "प्रीव्यू वीडियो" टैब में चलता है।',
-  'studio.publish.videoFailed':
-    'प्रीव्यू रिकॉर्ड या प्ले नहीं हो सका। फिर से रिकॉर्ड करें।',
-  'studio.publish.videoCancelled':
-    'रिकॉर्डिंग रद्द कर दी गई। आगे बढ़ने के लिए प्रीव्यू रिकॉर्ड करें।',
   'studio.publish.videoCancel': 'रिकॉर्डिंग रद्द करें',
-  'studio.publish.videoAgain': 'फिर से रिकॉर्ड करें',
   'studio.publish.clipLocked':
     'यह क्लिप प्रकाशित हो रही है। प्रकाशन विफल होने पर आप इसे फिर से रिकॉर्ड कर सकते हैं।',
-  'studio.publish.videoRetry': 'रिकॉर्डिंग फिर आज़माएँ',
   'studio.publish.videoPlay': 'दृश्य का प्रीव्यू चलाएँ',
   'studio.publish.viewChoice': 'फ़्रेम में क्या दिखे',
   'studio.publish.viewLive': 'लाइव दृश्य',
@@ -166,21 +179,12 @@ const studio = {
   'studio.publish.note': 'इस संस्करण में नया क्या है',
   'studio.publish.notePlaceholder':
     'एक पंक्ति जो सुनने वाले देखेंगे, जैसे: चौड़े पैनलों पर चोटियाँ अब नहीं कटतीं',
-  'studio.publish.hears': 'सीन क्या सुनता है',
-  'studio.publish.yourMusic': 'आपका संगीत',
-  'studio.publish.demo': 'डेमो',
   'studio.publish.capture': 'यह पल कैप्चर करें',
   'studio.publish.nightToDay': 'रात से दिन',
   'studio.publish.nightToDayHint':
     'पूर्वावलोकन वीडियो अपने दस सेकंड में रात से पूरे दिन तक चलता है। बंद होने पर यह ऊपर दिए दिन के समय पर बनता है।',
   'studio.publish.timeOfDay': 'दिन का समय',
-  'studio.publish.timeOfDayHint':
-    'कवर और प्रीव्यू वीडियो किस समय के दिखें, रात से पूरे दिन तक। इसे बदलने पर प्रीव्यू फिर से रिकॉर्ड होता है; ऐप का अपना दिन का उजाला वैसा ही रहता है।',
   'studio.publish.capturing': 'कैप्चर हो रहा है…',
-  'studio.publish.quietTitle': 'कुछ नहीं बज रहा',
-  'studio.publish.quietBody':
-    'किसी भी ऐप में संगीत चलाएँ, या डेमो इस्तेमाल करें।',
-  'studio.publish.useDemo': 'डेमो इस्तेमाल करें',
   'studio.publish.cover': 'कवर',
   'studio.publish.coverHint':
     'वह पल कैप्चर करें जब सीन सबसे अच्छा दिखे। टिक वाला कवर ही गैलरी में दिखता है।',
@@ -195,7 +199,6 @@ const studio = {
   'studio.publish.categoryHint': 'अधिकतम दो। इसके कार्ड पर पहली दिखती है।',
   'studio.publish.stillNeeded': 'अभी भी चाहिए:',
   'studio.publish.missing.name': 'आपका नाम और @हैंडल, सबसे ऊपर',
-  'studio.publish.missing.video': 'चलने लायक प्रीव्यू वीडियो',
   'studio.publish.missing.category': 'एक श्रेणी',
   'studio.publish.missing.size': 'छोटा सीन',
   'studio.publish.missing.note': 'नया क्या है, इस पर एक पंक्ति',
@@ -242,10 +245,6 @@ const studio = {
     'जिन्होंने इसे जोड़ा है, उन्हें अपडेट करें दिखेगा, और दबाने तक पुराना संस्करण रहेगा।',
   'studio.publish.read': 'शर्तें पढ़ें',
   'studio.publish.cancel': 'रद्द करें',
-  'studio.publish.go': 'प्रकाशित करें',
-  'studio.publish.goUpdate': 'अपडेट प्रकाशित करें',
-  'studio.publish.agree': 'सहमत हों और प्रकाशित करें',
-  'studio.publish.running': 'प्रकाशित हो रहा है…',
   'studio.publish.done': '{name} गैलरी में है और आपके ग्राफ़ पर चल रहा है।',
   'studio.publish.updated':
     'गैलरी में {name} का नया संस्करण है, और आपके ग्राफ़ पर भी।',
@@ -430,21 +429,35 @@ const studio = {
   'studio.hears.drop':
     'ड्रॉप आया; संख्या उन्हें गिनती है, ताकि हर एक अलग दिख सके',
 
-  'studio.status.live': 'आपके पिछले सेव से अपडेट हुआ',
-  'studio.status.problem': 'पिछला चलता हुआ संस्करण अब भी बज रहा है',
-  'studio.status.waiting': 'ऐसे संस्करण का इंतज़ार जो चल सके',
+  'studio.status.problem':
+    'आपका पिछला सेव नहीं चलता। स्टेज पर आख़िरी चलने वाला सेव ही रहता है।',
+  'studio.status.waiting': 'अभी कुछ नहीं चल रहा। ऐसे सेव का इंतज़ार है जो चले।',
+  'studio.line.unpublished': 'सिर्फ़ इस कंप्यूटर पर। यह अभी गैलरी में नहीं है।',
+  'studio.line.same':
+    'संस्करण {version} गैलरी में है, ठीक वैसा ही जैसा आप देख रहे हैं।',
+  'studio.line.changed':
+    'संस्करण {version} के गैलरी में जाने के बाद आपने इसे बदला है।',
+  'studio.line.elsewhere':
+    'संस्करण {version} गैलरी में है। यह कंप्यूटर नहीं बता सकता कि तब से इसमें बदलाव हुआ है या नहीं।',
+  'studio.line.inGallery': 'संस्करण {version} गैलरी में है।',
+  'studio.line.review':
+    'संस्करण {version} समीक्षा की प्रतीक्षा में है। तब तक गैलरी में संस्करण {live} रहेगा।',
+  'studio.line.firstReview':
+    'संस्करण {version} समीक्षा की प्रतीक्षा में है। स्वीकृत होते ही यह गैलरी में आ जाएगा।',
+  'studio.line.rejected':
+    'संस्करण {version} स्वीकृत नहीं हुआ। गैलरी में अब भी संस्करण {live} है।',
+  'studio.line.firstRejected':
+    'संस्करण {version} स्वीकृत नहीं हुआ, इसलिए यह गैलरी में नहीं है।',
+  'studio.line.unknown': 'अभी गैलरी की जाँच नहीं हो सकती।',
+  'studio.line.inspect': 'इस सीन का संस्करण {version}।',
+  'studio.line.seeWhy': 'कारण देखें',
+  'studio.line.inLooks': 'मेरे रूपों में',
+  'studio.line.looksOlder': 'मेरे रूपों में पुरानी कॉपी है',
 
   'studio.version.group': 'संस्करण',
-  'studio.version.looks': 'मेरे रूप v{version}',
   'studio.version.looksCurrent': 'आपके रूपों में ठीक यही दृश्य है।',
   'studio.version.looksBehind':
     'आपके रूपों में संस्करण {version} का पहले का सहेजा हुआ रूप है। "मेरे रूपों में जोड़ें" उसे अद्यतन करता है।',
-  'studio.version.label': 'v{version}',
-  'studio.version.unpublished':
-    'इस सीन का संस्करण {version}। यह अभी प्रकाशित नहीं हुआ है।',
-  'studio.version.live': 'इस सीन का संस्करण {version}, और यही लोगों के पास है।',
-  'studio.version.changed':
-    'लोगों के पास संस्करण {version} है। उसके बाद आपने सीन बदला है; प्रकाशित करने पर यह संस्करण {next} के रूप में साझा होगा।',
   'studio.empty': 'अभी दिखाने को कुछ नहीं',
   'studio.stage.label': '{name}, लाइव चल रहा है',
   'studio.stage.ultraBand': 'अल्ट्रा-वाइड ग्राफ़',
@@ -810,7 +823,7 @@ const studio = {
   'studio.problem.model-too-heavy':
     'सभी 3D मॉडल मिलाकर 5,00,000 से ज़्यादा त्रिकोण या 1.6 करोड़ से ज़्यादा चित्र-पिक्सेल रखते हैं।',
   'studio.problem.pack-too-large':
-    'पूरा सीन 9 MB से बड़ा है, जो साझा किए जाने वाले सीन की सीमा है। हल्के मॉडल या छोटा चित्र इस्तेमाल करें।',
+    'पूरा सीन 10 MB से बड़ा है, जो साझा किए जाने वाले सीन की सीमा है। हल्के मॉडल या छोटा चित्र इस्तेमाल करें।',
   'studio.problem.bad-json': 'pack.json मान्य JSON नहीं है।',
   'studio.problem.missing-file': 'सीन के लिए ज़रूरी एक फ़ाइल गायब है।',
   'studio.problem.unsafe-path':
@@ -833,6 +846,15 @@ const studio = {
   'studio.compile.heading': 'शेडर कंपाइल नहीं हुआ',
   'studio.compile.hint':
     'उसे ठीक करके सेव करें, या त्रुटि अपने AI में चिपकाएँ।',
+  'studio.compileNote.heading': 'यह संस्करण Windows पर धीरे लोड होता है',
+  'studio.compileNote.repeated-subsystem':
+    '“{name}” अपनी हर {sites} कॉल पर फिर से बनता है। जिसे भी इसकी ज़रूरत है, उसे एक ही लूप से भेजें और इसे एक बार कॉल करें।',
+  'studio.compileNote.nearest-offers':
+    '“{name}” जो सबसे पास की चीज़ों की सूची रखता है, वह {sites} जगहों से भरी जाती है। सभी उम्मीदवारों को एक लूप में एक ही इंसर्शन से इकट्ठा करें।',
+  'studio.compileNote.loop-invariant':
+    'यह लूप वह काम दोहराता है जो हर चक्कर में एक जैसा है। इसे लूप से पहले एक बार निकालें।',
+  'studio.compileNote.hint':
+    'यह फिर भी चलता है। अपने AI से कहें कि इसे जल्दी बनने वाला बनाए।',
   'studio.heavy.body':
     'अपने आकार के आठवें हिस्से पर भी यह सहज नहीं चल पाया, इसलिए स्क्रीन जमने से पहले FluidEQ ने इसे रोक दिया। लूप की गिनती, टेक्सचर पढ़ना या परतें कम करके देखें।',
 

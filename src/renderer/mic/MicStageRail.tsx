@@ -17,15 +17,28 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useEffect, useRef } from 'react';
 import type { IDspSettings } from '../../common/dsp/chain';
 import type { TranslationKey } from '../../common/i18n';
+import DspRailRow from '../dsp/DspRailRow';
 import DspSectionIcon from '../dsp/DspSectionIcon';
 import type { TDspSection } from '../dsp/sections';
 import { useTranslation } from '../utils/I18nContext';
 import Switch from '../widgets/Switch';
-import { GATE_HYSTERESIS_DB, toDb } from './MicLiveBar';
+import { toDb } from './MicLiveBar';
+import { gateOpenness } from './micGate';
 import type { IMicLevel } from './useMicLevels';
 
 export type TMicStage =
-  'lowCut' | 'denoise' | 'gate' | 'deEsser' | 'eq' | 'dynamics' | 'maximizer';
+  // The mic maker's own effects: Windows' registration, ahead of the rack in
+  // the audio, on its own row under the rack's stages (`MicOwnEffectsCard`).
+  | 'own'
+  | 'lowCut'
+  | 'denoise'
+  | 'gate'
+  | 'level'
+  | 'deEsser'
+  | 'eq'
+  | 'dynamics'
+  | 'reverb'
+  | 'maximizer';
 
 export const MIC_STAGES: readonly {
   id: TMicStage;
@@ -34,16 +47,31 @@ export const MIC_STAGES: readonly {
   { id: 'lowCut', labelKey: 'mic.stage.lowCut' },
   { id: 'denoise', labelKey: 'mic.stage.cleaner' },
   { id: 'gate', labelKey: 'mic.stage.gate' },
+  // After the gate, where the engine runs it (`voice_level.h`).
+  { id: 'level', labelKey: 'mic.stage.level' },
   { id: 'deEsser', labelKey: 'mic.stage.deEsser' },
   { id: 'eq', labelKey: 'mic.stage.eq' },
   { id: 'dynamics', labelKey: 'mic.stage.compressor' },
+  // After Dynamics and before the Maximizer, where the engine runs it
+  // (`reverb.h`): the limiter holds the voice and its tail together.
+  { id: 'reverb', labelKey: 'mic.stage.reverb' },
   { id: 'maximizer', labelKey: 'mic.stage.limiter' },
 ];
 
 /** Whether a stage is doing anything to the voice right now. */
+/** The stages whose delay the engine reports (`latency.parts`). */
+const DELAY_STAGES: ReadonlySet<TMicStage> = new Set<TMicStage>([
+  'denoise',
+  'deEsser',
+  'maximizer',
+]);
+
 export const micStageOn = (settings: IDspSettings, stage: TMicStage) => {
   const { voice } = settings;
   switch (stage) {
+    case 'own':
+      // Not the rack's: its own row reads Windows' registration.
+      return false;
     case 'lowCut':
       return Boolean(
         voice?.enabled &&
@@ -51,6 +79,8 @@ export const micStageOn = (settings: IDspSettings, stage: TMicStage) => {
       );
     case 'gate':
       return Boolean(voice?.enabled && voice.gateEnabled);
+    case 'level':
+      return Boolean(voice?.enabled && voice.levelEnabled);
     case 'denoise':
       return settings.denoise.enabled && settings.denoise.voice.enabled;
     case 'deEsser':
@@ -59,6 +89,8 @@ export const micStageOn = (settings: IDspSettings, stage: TMicStage) => {
       return settings.eq.enabled;
     case 'dynamics':
       return settings.dynamics.enabled;
+    case 'reverb':
+      return Boolean(settings.reverb?.enabled);
     default:
       return settings.maximizer.enabled;
   }
@@ -77,15 +109,21 @@ const METER_EVERY = 6;
 const meterValue = (
   stage: TMicStage,
   level: IMicLevel,
-  gateOpen: boolean,
+  /** How open the gate is by its own gain, 0 to 1 (`micGate.ts`). */
+  gateOpen: number,
   makeupDb: number,
 ): number => {
   const clamp = (value: number) => Math.min(1, Math.max(0, value));
   switch (stage) {
     case 'denoise':
-      return clamp(-level.noiseTakenDb / 30);
+      return clamp(
+        level.room ? (level.room.beforeDb - level.room.afterDb) / 30 : 0,
+      );
     case 'gate':
-      return gateOpen ? 1 : 0.15;
+      return 0.15 + 0.85 * gateOpen;
+    case 'level':
+      // How far it is lifting the voice, of the 24 dB it may.
+      return clamp(Math.abs(level.levelGainDb ?? 0) / 24);
     case 'dynamics':
       return clamp(
         -Math.min(0, (level.compressorGainDb ?? makeupDb) - makeupDb) / 12,
@@ -134,12 +172,72 @@ const GateIcon = () => (
   </svg>
 );
 
+/** A quiet level lifted to a line. */
+const LevelIcon = () => (
+  <svg
+    className="dsp-section-icon"
+    viewBox="0 0 20 20"
+    width="20"
+    height="20"
+    aria-hidden="true"
+  >
+    <path className="dsp-section-icon__frame" d="M2 6 H18" />
+    <path
+      className="dsp-section-icon__accent"
+      d="M3 16 H7 M7 16 V8 M7 8 L5 10 M7 8 L9 10 M11 16 H17"
+    />
+  </svg>
+);
+
+/** A sound and its tail dying away behind it. */
+const ReverbIcon = () => (
+  <svg
+    className="dsp-section-icon"
+    viewBox="0 0 20 20"
+    width="20"
+    height="20"
+    aria-hidden="true"
+  >
+    <path
+      className="dsp-section-icon__frame"
+      d="M8 6 V14 M11 7.5 V12.5 M14 8.5 V11.5 M17 9.5 V10.5"
+    />
+    <path className="dsp-section-icon__accent" d="M4 3 V17" />
+  </svg>
+);
+
+/** A capsule with its maker's chip beside it. */
+const OwnIcon = () => (
+  <svg
+    className="dsp-section-icon"
+    viewBox="0 0 20 20"
+    width="20"
+    height="20"
+    aria-hidden="true"
+  >
+    <path
+      className="dsp-section-icon__frame"
+      d="M6 3.5 a2.5 2.5 0 0 1 5 0 V9 a2.5 2.5 0 0 1 -5 0 Z M3.5 8.5 a5 5 0 0 0 10 0 M8.5 13.5 V16.5"
+    />
+    <path className="dsp-section-icon__accent" d="M14 12 h4 v4 h-4 Z" />
+  </svg>
+);
+
 const StageIcon = ({ stage }: { stage: TMicStage }) => {
+  if (stage === 'own') {
+    return <OwnIcon />;
+  }
+  if (stage === 'reverb') {
+    return <ReverbIcon />;
+  }
   if (stage === 'lowCut') {
     return <LowCutIcon />;
   }
   if (stage === 'gate') {
     return <GateIcon />;
+  }
+  if (stage === 'level') {
+    return <LevelIcon />;
   }
   return <DspSectionIcon section={stage as TDspSection} />;
 };
@@ -153,11 +251,18 @@ interface IMicStageRailProps {
   onToggle: (stage: TMicStage) => void;
   /** The whole mic's rack on or off. */
   onMaster: () => void;
-  /** Each delay-adding stage's delay in ms, as the engine measures it. */
-  delays: Partial<Record<TMicStage, number>>;
+  /**
+   * Each delay-adding stage's delay in ms, as the engine measures it;
+   * undefined until the engine has written a status for the mic.
+   */
+  delays: Partial<Record<TMicStage, number>> | undefined;
   latest: React.MutableRefObject<IMicLevel | undefined>;
   /** Whether the engine is answering on this mic, so the meters move. */
   live: boolean;
+  /** The mic maker's own effects: running, and whether there are any. */
+  ownEffects: { on: boolean; available: boolean };
+  /** Their switch, which asks Windows (`MicOwnEffectsCard`). */
+  onOwnToggle: () => void;
 }
 
 const MicStageRail = ({
@@ -170,12 +275,14 @@ const MicStageRail = ({
   delays,
   latest,
   live,
+  ownEffects,
+  onOwnToggle,
 }: IMicStageRailProps) => {
   const { t } = useTranslation();
   const meters = useRef<Partial<Record<TMicStage, HTMLSpanElement | null>>>({});
-  const gateDb =
+  const gateRangeDb =
     settings.voice?.enabled && settings.voice.gateEnabled
-      ? settings.voice.gateThresholdDb
+      ? settings.voice.gateRangeDb
       : undefined;
   const { makeupDb } = settings.dynamics;
 
@@ -184,16 +291,18 @@ const MicStageRail = ({
   useEffect(() => {
     const history: Partial<Record<TMicStage, number[]>> = {};
     let frame = 0;
-    let open = false;
+    let open = 0;
     let animation = 0;
     const draw = () => {
       frame += 1;
       const level = latest.current;
       if (live && level && frame % METER_EVERY === 0) {
-        if (gateDb !== undefined) {
-          const input = toDb(level.input);
-          open = open ? input > gateDb - GATE_HYSTERESIS_DB : input > gateDb;
-        }
+        // The gate's own gain (engine 1.32), never the mic's level, which
+        // still carries the room the cleaner takes before the gate hears it.
+        open =
+          gateRangeDb !== undefined && level.gateGainDb !== undefined
+            ? gateOpenness(level.gateGainDb, gateRangeDb)
+            : 0;
         MIC_STAGES.forEach(({ id }) => {
           const bars = meters.current[id];
           if (!bars) {
@@ -218,14 +327,21 @@ const MicStageRail = ({
     };
     animation = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(animation);
-  }, [latest, live, gateDb, makeupDb]);
+  }, [latest, live, gateRangeDb, makeupDb]);
 
   const delayText = (id: TMicStage, on: boolean) => {
     // Off is no delay and no sound change: a dash, not a measurement.
     if (!on) {
       return '—';
     }
-    const ms = delays[id];
+    // Not measured yet: a dash, as the header's total, never a figure from
+    // the dials. Those read "0 ms" for the cleaner, which adds 61-63 ms at
+    // 48 kHz (74 ms at 352.8 and 384), and the app's own 20 ms estimate was
+    // as wrong, so neither stands in for the engine's reading.
+    if (delays === undefined && DELAY_STAGES.has(id)) {
+      return '—';
+    }
+    const ms = delays?.[id];
     if (ms === undefined || ms <= 0) {
       return t('dsp.latency.ms', { ms: '0' });
     }
@@ -247,7 +363,7 @@ const MicStageRail = ({
         </span>
         {/* Folded with the words, as each stage's switch is: left out, a
             sliver of it showed past the folded rail's edge. */}
-        <span className="mic-rail__switch studio-rail__word">
+        <span className="dsp-rail-switch studio-rail__word">
           <Switch
             id="mic-rail-master"
             isOn={settings.enabled}
@@ -261,11 +377,17 @@ const MicStageRail = ({
         const on = settings.enabled && micStageOn(settings, id);
         const switched = micStageOn(settings, id);
         return (
-          <div
+          <DspRailRow
             key={id}
-            className={`mic-rail__row${on ? '' : ' is-off'}${
-              id === active ? ' is-active' : ''
-            }`}
+            name={t(labelKey)}
+            isActive={id === active}
+            isOff={!on}
+            power={{
+              id: `mic-rail-${id}`,
+              isOn: switched,
+              isDisabled: !settings.enabled,
+              onToggle: () => onToggle(id),
+            }}
           >
             <button
               type="button"
@@ -295,18 +417,43 @@ const MicStageRail = ({
                 {delayText(id, on)}
               </span>
             </button>
-            <span className="mic-rail__switch studio-rail__word">
-              <Switch
-                id={`mic-rail-${id}`}
-                isOn={switched}
-                isDisabled={!settings.enabled}
-                handleToggle={() => onToggle(id)}
-                ariaLabel={t(labelKey)}
-              />
-            </span>
-          </div>
+          </DspRailRow>
         );
       })}
+      {/* The maker's own effects are Windows' registration, not the rack's,
+          so the rack's switch does not govern them: under every stage, past
+          a divider, on a row of their own (Ivan, 2026-11-25: "I don't like
+          it on top of my processing. Put it at the bottom of all the
+          filters with a divider"). Always there, available or not, so
+          nothing moves when the engine's reading arrives. */}
+      <div className="mic-rail__own">
+        <DspRailRow
+          name={t('mic.stage.own')}
+          isActive={active === 'own'}
+          isOff={!ownEffects.on}
+          power={{
+            id: 'mic-rail-own',
+            isOn: ownEffects.on,
+            isDisabled: !ownEffects.available,
+            onToggle: onOwnToggle,
+          }}
+        >
+          <button
+            type="button"
+            className={`dsp-rail-tab${active === 'own' ? ' is-active' : ''}${
+              ownEffects.on ? ' is-on' : ''
+            }`}
+            aria-current={active === 'own' ? 'true' : undefined}
+            title={t('mic.stage.own')}
+            onClick={() => onSelect('own')}
+          >
+            <StageIcon stage="own" />
+            <span className="dsp-rail-name studio-rail__word">
+              {t('mic.stage.own')}
+            </span>
+          </button>
+        </DspRailRow>
+      </div>
       <p className="mic-rail__note studio-rail__word">{t('mic.rail.note')}</p>
     </nav>
   );

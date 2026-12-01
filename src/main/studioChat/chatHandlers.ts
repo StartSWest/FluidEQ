@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import {
   NO_STUDIO_CHAT_MODELS,
   type IStudioChat,
-  type IStudioChatLimits,
+  type IStudioChatLimitsNews,
   type IStudioChatModels,
   type TStudioChatAvailability,
   type TStudioChatEntry,
@@ -39,9 +39,15 @@ interface IChatHandlersDeps {
   sendNow(raw: unknown): Promise<void>;
   entriesOf(projectId: string): readonly TStudioChatEntry[];
   versionsOf(projectId: string): string;
-  limits(): IStudioChatLimits | undefined;
-  /** The models Claude Code offers, asked once in each run (`claudeModels.ts`). */
+  /** The plan's usage for the account the window shows (`planUsage.ts`). */
+  limits(raw: unknown): IStudioChatLimitsNews;
+  /** The models Claude Code offers (`claudeModels.ts`). */
   models(): Promise<IStudioChatModels>;
+  /**
+   * The member signed in from the Studio, maybe as somebody else: the model
+   * list is asked again and the running chats follow the account.
+   */
+  signedIn(): void;
 }
 
 /** What the window asks of the chat, each answered for the open project only. */
@@ -62,13 +68,17 @@ const registerChatHandlers = ({
   versionsOf,
   limits,
   models,
+  signedIn,
 }: IChatHandlersDeps) => {
   const missing: Promise<TStudioChatAvailability> = Promise.resolve({
     state: 'missing',
   });
   handle('studio-chat-availability', missing, () => claudeCodeAvailability());
   handle('studio-chat-sign-in', missing, () =>
-    signInToClaudeCode().then(() => claudeCodeAvailability()),
+    signInToClaudeCode().then(() => {
+      signedIn();
+      return claudeCodeAvailability();
+    }),
   );
   handle('studio-chat-load', undefined, activeChat);
   handle('studio-chat-picks', undefined, setPicks);
@@ -77,7 +87,11 @@ const registerChatHandlers = ({
   handle('studio-chat-compact', undefined, compact);
   handle('studio-chat-ask-note', Promise.resolve(false), askForNote);
   handle('studio-chat-retry', undefined, retry);
-  handle('studio-chat-limits', undefined, limits);
+  handle<IStudioChatLimitsNews>(
+    'studio-chat-limits',
+    { checking: false },
+    limits,
+  );
   handle('studio-chat-unqueue', undefined, (id) => {
     const project = agentProject();
     if (project.ok && typeof id === 'string') {

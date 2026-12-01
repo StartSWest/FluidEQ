@@ -22,6 +22,7 @@ import {
   type ILab,
 } from './oklab';
 import { isLightWindow, subscribeWindowSide } from './windowSide';
+import { scopedRainbowStops } from './windowInkScope';
 
 /**
  * RAINBOW MODE'S COLOURS: A PALETTE, NOT THE SPECTRUM.
@@ -309,15 +310,8 @@ export const rainbowBetween = (from: string, to: string): string[] => {
 export const LINE_ON_WHITE = 3;
 const WHITE_LUMINANCE = 1;
 
-/**
- * `colour` (any colour `parseCssColour` reads) moved in OKLab lightness -
- * down when `darker`, up otherwise - its hue kept and its chroma kept as far
- * as the screen can show it, to the nearest step that stands at `target`
- * against a ground of `groundLuminance` (WCAG relative luminance); a colour
- * that already does is returned as it is, and one that cannot be read too.
- * Sixteen halvings land within a 65,000th of the step.
- */
-export const clearedFor = (
+/** `clearedFor`, worked out. */
+const clearFor = (
   colour: string,
   groundLuminance: number,
   target: number,
@@ -364,6 +358,44 @@ export const clearedFor = (
     out = toHex({ ...lab, l: reached });
   }
   return out;
+};
+
+/**
+ * The answers `clearedFor` has given, by what it was asked. The side meter
+ * asks for every stop of its ramp, its three zones and its crest on every
+ * frame it draws, and each answer is sixteen halvings through OKLab and
+ * back: 0.9% of the main thread with music on the EQ page (2026-11-26), for
+ * colours that change when the theme does. Kept to a few hundred, so a
+ * palette that walks through the spectrum cannot grow it without end.
+ */
+const cleared = new Map<string, string>();
+const CLEARED_KEPT = 512;
+
+/**
+ * `colour` (any colour `parseCssColour` reads) moved in OKLab lightness -
+ * down when `darker`, up otherwise - its hue kept and its chroma kept as far
+ * as the screen can show it, to the nearest step that stands at `target`
+ * against a ground of `groundLuminance` (WCAG relative luminance); a colour
+ * that already does is returned as it is, and one that cannot be read too.
+ * Sixteen halvings land within a 65,000th of the step.
+ */
+export const clearedFor = (
+  colour: string,
+  groundLuminance: number,
+  target: number,
+  darker: boolean,
+): string => {
+  const asked = `${colour}|${groundLuminance}|${target}|${darker ? 1 : 0}`;
+  const known = cleared.get(asked);
+  if (known !== undefined) {
+    return known;
+  }
+  const answer = clearFor(colour, groundLuminance, target, darker);
+  if (cleared.size >= CLEARED_KEPT) {
+    cleared.clear();
+  }
+  cleared.set(asked, answer);
+  return answer;
 };
 
 /**
@@ -481,12 +513,24 @@ const paintRoot = () => {
   });
 };
 
+/**
+ * `palette` as the window would wear it on a light (`isLight`) or a dark
+ * window: what `setRainbowStops` paints for it there. For a picture of the
+ * window in colours it is not wearing yet (`WindowColoursPreview`).
+ */
+export const paletteForSide = (
+  palette: readonly string[],
+  isLight: boolean,
+): readonly string[] =>
+  isLight ? paletteOnWhite(palette) : paletteOnDark(palette);
+
 /** The seven stops in use now, as worn on this side of the Brightness. */
-export const getRainbowStops = (): readonly string[] => stops;
+export const getRainbowStops = (): readonly string[] =>
+  scopedRainbowStops() ?? stops;
 
 /** Wear the chosen palette as this side of the window wants it. */
 const wear = () => {
-  const next = isLightWindow() ? paletteOnWhite(chosen) : paletteOnDark(chosen);
+  const next = paletteForSide(chosen, isLightWindow());
   if (next === stops) {
     return;
   }
@@ -549,7 +593,7 @@ const toRgb = (lab: ILab): [number, number, number] => {
  */
 export const rainbowRgbAt = (
   progress: number,
-  palette: readonly string[] = stops,
+  palette: readonly string[] = getRainbowStops(),
 ): [number, number, number] => {
   const labs = labsOf(palette);
   const position =
@@ -566,7 +610,7 @@ export const rainbowRgbAt = (
  * makes it `rgba` for a glow.
  */
 export const rainbowColourAt = (phase: number, lift = 0, alpha = 1): string => {
-  const labs = labsOf(stops);
+  const labs = labsOf(getRainbowStops());
   const turn = ((phase % 1) + 1) % 1;
   const position = turn * RAINBOW_STOP_COUNT;
   const index = Math.floor(position) % RAINBOW_STOP_COUNT;
@@ -589,7 +633,7 @@ export const rainbowGradientStops = (): ReadonlyArray<{
   offset: number;
   colour: string;
 }> =>
-  stops.map((colour, index) => ({
+  getRainbowStops().map((colour, index) => ({
     offset: index / (RAINBOW_STOP_COUNT - 1),
     colour,
   }));

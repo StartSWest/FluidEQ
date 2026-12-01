@@ -91,6 +91,13 @@ html {
     --ink-preset: oklch(from #8b5cff 0.5 c h);
     // The output curve, a near-white on a dark window, in the muted ink.
     --curve-total: var(--text-muted);
+    // The words on a filled accent and a filled "on": the panes' white, not
+    // the floor's grey, which read as a grey glyph on every loud button (Ivan,
+    // 2026-11-24: "also the gray text / icon on green button"). Where the
+    // window's painter writes a label of its own (`filledFace`), it is the
+    // same white, or the dark ink on a light colour somebody picked.
+    --on-accent: var(--surface-panel);
+    --on-active: var(--surface-panel);
     // Light under its dark words.
     --ink-halo:
       0 0 1px rgba(255, 255, 255, 0.5), 0 1px 3px rgba(255, 255, 255, 0.42);
@@ -115,6 +122,9 @@ html {
     --ink-removed: #b42b2b;
     // The Gaming Lab's "tuned" (`$ink-tuned`): 7:1 on white.
     --ink-tuned: #5a43c4;
+    // The favourite star (`$ink-star`): the neon yellow's hue as a deep gold,
+    // the one the gallery's given star already wore on white (`RichPick`).
+    --ink-star: oklch(from #{$neon-yellow} 0.62 0.15 h);
   }
   // No `scrollbar-color` and no `scrollbar-width` here, or anywhere.
   //
@@ -526,11 +536,15 @@ select option {
   // laid out inside the padding box, so 18 on the left against 12 on the right
   // moves the middle of that box 3px right of the middle of the window — and
   // the meter with it. Measured, 723 against a window centre of 720, after
-  // everything else about the centring was right. The window controls take the
-  // extra 6px of inset; at 34px in a 74px bar nobody can see where they moved,
-  // and a spectrum 3px off centre is the sort of thing that is only ever seen
-  // once it cannot be unseen.
-  padding: 2px 18px;
+  // everything else about the centring was right. A spectrum 3px off centre is
+  // the sort of thing that is only ever seen once it cannot be unseen.
+  //
+  // Named, because the window's three buttons reach back across both: they
+  // stand in the corner, flush with the window's top and right edges
+  // (`.window-titlebar__controls`).
+  --titlebar-inset-block: 2px;
+  --titlebar-inset: 18px;
+  padding: var(--titlebar-inset-block) var(--titlebar-inset);
   // No card and no line: the window's own floor, running straight on into
   // the page. It was the transport bar's card, then a full-width strip with a
   // hairline under it (layout A), and the shell's four dividing hairlines —
@@ -843,7 +857,7 @@ select option {
   // measured: glyphs instead of words.
   .window-titlebar {
     gap: 8px;
-    padding-inline: 10px;
+    --titlebar-inset: 10px;
   }
 
   // "LIVE OUTPUT" goes, and its dot with it.
@@ -971,73 +985,9 @@ select option {
   }
 }
 
-// Narrow: the mark alone, and the name on hover.
-//
-// The titlebar carries the analyser, the transport, the pet and the window
-// controls, and below this width the product's own name is the first thing
-// that can go — everyone looking at it already knows what they opened. It is
-// not deleted, though: it comes back beside the mark when the mark is pointed
-// at, which is where a version number is wanted anyway, and lifted out of the
-// flow so revealing it cannot push the bar's other contents around.
-//
-// Later than the words, and at the width the spectrum actually asks for them.
-//
-// The tab labels go at 1800 because the drawing starves without that room. The
-// name and the creature are not in that class: with the tabs down to glyphs the
-// meter is still at its full 420 to about 1300, so taking them out any earlier
-// spends what the bar was not short of.
-//
-// 1300 and not 1080, because 1080 was late enough to put a step in the wrong
-// direction: the meter fell to 308 at 1100 and then JUMPED BACK to 400 at 1000
-// as these two vanished. A drawing that gets bigger as the window gets smaller
-// is the inconsistency; matching the threshold to the width where the meter
-// first gives ground is what removes it.
-//
-// Nothing is deleted: the name comes back beside the mark when the mark is
-// pointed at, lifted out of the flow so revealing it cannot push the bar's
-// other contents around.
-@media (max-width: $bp-two-column) {
-  // Hover cannot reach the mark while it is part of the window's drag
-  // handle: `.window-titlebar` is `-webkit-app-region: drag`, so Windows
-  // takes the pointer over it and the renderer is never told the mouse is
-  // there — the reveal below simply never fired. Only at this width, and
-  // only over the 44px mark, because that is the only place the reveal
-  // exists; the rest of the bar stays a drag handle.
-  .workspace-header__identity {
-    -webkit-app-region: no-drag;
-  }
-
-  .workspace-header__identity-text {
-    position: absolute;
-    z-index: 40;
-    top: 50%;
-    left: calc(100% + #{$spacing-xs});
-    padding: 6px $spacing-s;
-    border: 1px solid $border-field;
-    border-radius: $radius-s;
-    background: color-mix(in srgb, $surface-menu-top 96%, transparent);
-    box-shadow: none;
-    opacity: 0;
-    visibility: hidden;
-    white-space: nowrap;
-    // Its own `translate`, so the transition composes with the centring
-    // rather than replacing it — the same reason `.library-coverflow__arrow`
-    // uses one.
-    translate: 0 -50%;
-    // No blur: at 96% opaque there was nothing behind this to soften, and it is
-    // a line of text.
-    pointer-events: none;
-    transition:
-      opacity 160ms $ease-out,
-      visibility 160ms $ease-out;
-  }
-
-  .workspace-header__identity:hover .workspace-header__identity-text,
-  .workspace-header__identity:focus-within .workspace-header__identity-text {
-    opacity: 1;
-    visibility: visible;
-  }
-}
+// The name beside the mark has no width of its own to go at: it goes when the
+// bar runs out of room, before the meter, wherever that is in the reader's
+// language (`data-shed-name`, `useTitlebarRoom`).
 
 // THE CREATURE GOES FIRST, the moment keeping her would cost the wave any of
 // its width (Ivan, 2026-09-22: "the moment the wave starts narrowing remove
@@ -1060,7 +1010,14 @@ select option {
 
 // AND THEN THE BAR ITSELF, at a window zoomed past what its ends and the
 // meter's floor fit in (Ivan, 2026-09-28: "shed small things"), measured by
-// the same hook. The meter goes first, its track with it — two ends, one gap,
+// the same hook. The name beside the logo goes first: in a window that narrow
+// the logo already says what it is, and the name kept there cost the meter
+// its place from 1000px down.
+.window-titlebar[data-shed-name] .header-wordmark {
+  display: none;
+}
+
+// The meter goes next, its track with it — two ends, one gap,
 // so the right end keeps the last column and nothing is placed by accident
 // into the middle one; the meter draws nothing with no box to draw in.
 .window-titlebar[data-shed-meter] {
@@ -1078,6 +1035,24 @@ select option {
   .titlebar-instrument
   > :is(.help-menu, .window-mode-switch) {
   display: none;
+}
+
+// Last, the places, one at a time and the least used first, before the
+// window's own buttons could be pushed off its edge — which is what a 1024px
+// window at the largest zoom did with everything above already gone. The
+// actions menu lists each while it is away; the equaliser and the place on
+// screen never go (`titlebarPlaces.ts`).
+.window-titlebar .workspace-tab[data-shed] {
+  display: none;
+}
+
+// The rule between two places belongs to the second, so a strip whose first
+// places are out would draw one in front of the first still there, with
+// nothing before it.
+.window-titlebar
+  .workspace-tabs
+  .workspace-tab:not(.workspace-tab:not([data-shed]) ~ .workspace-tab)::before {
+  content: none;
 }
 
 // A small transport rather than three window buttons. It controls media
@@ -1223,62 +1198,6 @@ select option {
   }
 }
 
-.workspace-header__name {
-  @include truncate;
-  display: flex;
-  align-items: baseline;
-  gap: 5px;
-  // A touch larger now that it stands alone on the line, centred on the mark.
-  font-size: 1.35rem;
-  font-weight: $weight-bold;
-  letter-spacing: -0.02em;
-}
-
-// Something that happened, bottom right: a recoverable failure in amber, an
-// import done in the accent. It floats over the workspace rather than
-// displacing it, so nothing the user was doing moves. Drawn by the small
-// frame (`CompactFrame`); this places it, against the frame's class as well
-// so the slide wins over the frame's arrival.
-.compact-frame.workspace-notice {
-  @include animate(slide-in-right, $motion-base);
-  position: fixed;
-  z-index: 1300;
-  right: 18px;
-  bottom: 18px;
-  width: min(420px, calc(100vw - 36px));
-}
-
-// Quiet by design: useful in a bug report, not something to read every day —
-// a small suffix to the name rather than a badge beside it (Ivan, 2026-10-25,
-// trying "C · Clean wordmark").
-.workspace-header__version {
-  flex: 0 0 auto;
-  align-self: flex-start;
-  margin-top: 1px;
-  // Last, once the name has risen (`SignalBrand.scss`): its seven letters
-  // start 700ms in, 45ms apart, so this comes in as "Q" settles rather than
-  // standing alone beside an empty name (Ivan, 2026-10-25: "the version
-  // shows at the end of the animation").
-  opacity: 0;
-  transform: translateY(5px);
-  animation: signal-rise 520ms cubic-bezier(0.3, 0.7, 0, 1) forwards;
-  animation-delay: calc(700ms + 8 * 45ms);
-  color: $text-faint;
-  font-size: $text-eyebrow;
-  font-variant-numeric: tabular-nums;
-  font-weight: $weight-bold;
-  @include tracking(0.02em);
-}
-
-// Still with the name, which stands risen at once here (`SignalBrand.scss`).
-@media (prefers-reduced-motion: reduce) {
-  .workspace-header__version {
-    opacity: 1;
-    transform: none;
-    animation: none;
-  }
-}
-
 // The last three places, the pet, the actions button and the window controls.
 //
 // Stretched to its track rather than `justify-self: end`, which is what it was
@@ -1292,6 +1211,9 @@ select option {
   min-width: max-content;
   align-items: center;
   justify-content: flex-end;
+  // The bar's full height, so the window's three buttons can fill it; every
+  // other part is still centred on the bar's middle line.
+  align-self: stretch;
   gap: 10px;
   // The large elastic gap between the right-hand tabs and the pet is titlebar,
   // not a control. Marking this whole flex row `no-drag` made that visibly
@@ -1302,18 +1224,43 @@ select option {
 
   // The elastic that gives the pet its room: whatever the window is wider than
   // this end needs, it goes here, between the names and the creature. Not
-  // counted by `useTitlebarRoom`, which sums children and not margins.
+  // counted by `useTitlebarRoom`, which sums children and only the negative
+  // margins of the window buttons standing in the bar's inset.
   .workspace-tabs-shell {
     margin-right: auto;
   }
 }
 
+// IN THE CORNER, as every Windows app has them (Ivan, 2026-11-27: "they have
+// too much top and right gap"). They stood 36px tall in the middle of a 74px
+// bar, 18px in from the window's edge: a strip of empty bar above, below and
+// beside them, and a close button that a pointer thrown into the corner of a
+// maximised window missed. Now they fill the bar from its top edge to its
+// bottom and touch the window's right edge, so they are centred with the rest
+// by construction, and close turns red right up to the corner.
+//
+// They reach back across the bar's padding with negative margins rather than
+// the padding going: the padding is equal either side because that is what
+// keeps the meter in the middle of the window. `useTitlebarRoom` counts the
+// negative margin, so the inset they stand in is not charged to the right end.
 .window-titlebar__controls {
   display: flex;
   flex-shrink: 0;
-  align-items: center;
-  gap: 3px;
+  align-self: stretch;
+  align-items: stretch;
+  gap: 0;
+  margin-block: calc(-1 * var(--titlebar-inset-block, 0px));
+  margin-right: calc(-1 * var(--titlebar-inset, 0px));
   -webkit-app-region: no-drag;
+
+  // Windows' own width; the height is the bar's. Square: the window's own
+  // corner rounds the last one.
+  > .window-control {
+    width: 46px;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+  }
 }
 
 // ================================================ the instrument capsule ====
@@ -2068,7 +2015,9 @@ $sound-pane-ease: 300ms cubic-bezier(0.32, 0.72, 0, 1);
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
 
-  > .audio-restart-notice {
+  // The restart and capture notices wait for the picture to be put away;
+  // their place in the notices' stack goes with them.
+  > .notice-dock .notice-dock__slot:has(> .audio-restart-notice) {
     display: none;
   }
 
@@ -2367,7 +2316,7 @@ $sound-pane-ease: 300ms cubic-bezier(0.32, 0.72, 0, 1);
     }
 
     .eq-engine-line--partly .eq-engine-label {
-      color: $amber;
+      color: $ink-caution;
     }
 
     // The lit bar under the chosen page and the delay's figure keep the
@@ -3164,7 +3113,12 @@ $graph-card-pages: list.join(
   //   row's foot as before, and no pixel under the card is drawn. The scene
   //   keeps its framing on the plot (`sceneView.ts`), so the picture only
   //   carries on downwards. The card stands over the layer already (the tab
-  //   panel is positioned at 1).
+  //   panel is positioned at 1). The layer says so itself (`data-reach`,
+  //   `useSceneColumnReach.ts`), because the strip under the card comes in
+  //   only once it is drawn and fades out before the layer is cut back: the
+  //   part under the row's foot is laid behind a mask whose strength is the
+  //   fade (`--scene-reach`, `SceneColumn.scss`), the picture above it never
+  //   touched.
   // - The blur is laid on the layer, over the picture from the graph's foot
   //   down: a backdrop filter on the card itself would make it the box every
   //   fixed pop-up inside it is placed in, and the band editor's dropdowns
@@ -3175,13 +3129,28 @@ $graph-card-pages: list.join(
   //   picture behind it at that moment (`--scene-panel-floor`,
   //   `useSceneInk.ts`): a light window over a night sky, or a dark one over
   //   a pale sky, otherwise fell into the mid-greys at 50%.
-  :root.is-scene-column.has-scene-panel-glass & > .scene-column-layer {
+  :root.is-scene-column & > .scene-column-layer[data-reach] {
     height: var(
       --scene-column-full,
       calc(var(--scene-column-height, 0px) + #{$eq-row-height})
     );
     border-bottom-right-radius: calc(#{$radius-m} - 1px);
     border-bottom-left-radius: calc(#{$radius-m} - 1px);
+  }
+
+  :root.is-scene-column
+    &
+    > .scene-column-layer:is(
+      [data-reach='arriving'],
+      [data-reach='revealing'],
+      [data-reach='leaving']
+    ) {
+    $row-foot: calc(var(--scene-column-height, 0px) + #{$eq-row-height});
+
+    mask-image: linear-gradient(
+      #000 $row-foot,
+      rgb(0 0 0 / var(--scene-reach)) $row-foot
+    );
   }
 
   :root.is-scene-column.has-scene-panel-blur & > .scene-column-layer::after {
@@ -4209,7 +4178,7 @@ $graph-controls-past-fold: calc(
 .right-content__footer {
   position: relative;
   display: flex;
-  min-height: 54px;
+  min-height: $sound-pane-foot;
   align-items: center;
   justify-content: center;
   padding: 9px 12px 11px;
@@ -4863,22 +4832,6 @@ button.graph-legend {
   }
 }
 
-// *** Floating notices *******************************************************
-
-// Under the titlebar, centred, where the engine's own notices stand, and
-// drawn by the same small frame. Against the frame's class as well, so the
-// spot and the rise win over the frame's `position: relative` and arrival.
-.compact-frame.audio-restart-notice {
-  @include animate(rise-in, $motion-slow);
-  position: fixed;
-  // Above every workspace panel, including the chain raised for open menus.
-  z-index: 1200;
-  top: calc($title-bar-height + 16px);
-  left: 50%;
-  width: min(560px, calc(100vw - 32px));
-  transform: translateX(-50%);
-}
-
 // *** Responsive shell *******************************************************
 
 // Two columns and the sound panel's rail: no room for the panel's column. Its
@@ -5023,7 +4976,7 @@ button.graph-legend {
   // themselves. These used to be spread over 1080, 900 and 760.
   //
   .window-titlebar {
-    padding-inline: 8px;
+    --titlebar-inset: 8px;
   }
 
   .window-titlebar__right {
@@ -5033,6 +4986,11 @@ button.graph-legend {
   .window-control {
     width: 34px;
     height: 34px;
+  }
+
+  // The bar's own three keep the bar's height (`.window-titlebar__controls`).
+  .window-titlebar__controls > .window-control {
+    width: 40px;
   }
 
   .workspace-header__tools-trigger {
@@ -5045,24 +5003,20 @@ button.graph-legend {
 // tools button and the right-hand gap a second time on the way down, and every
 // one of those is a width the spectrum beside them jumps at. They happen at 900
 // with everything else the bar gives up, so the titlebar has three widths in
-// total: 1800 for the words, 1300 for the name and the creature, 900 for the
-// last squeeze.
+// total: 1800 for the words and 900 for the last squeeze; the name beside the
+// logo goes when the bar is measured to run out (`data-shed-name`).
 
 @media (max-width: 760px) {
   // No titlebar rules here any more. The grid, the gap and the padding were a
   // fourth sizing of the same bar; it has three now — 1800, 1300 and 900 — and
   // nothing between them.
 
-  // No shrunken brand mark here either. At this width the name and the
-  // version are already hidden and the mark is the only identity left on the
-  // bar, so making it smaller took away the one thing that was still saying
-  // what this window is. It keeps its 44px.
+  // No shrunken brand mark here. The name beside it has gone by now
+  // (`data-shed-name`, measured), so the mark is the only identity left on
+  // the bar, and making it smaller took away the one thing still saying what
+  // this window is. It keeps its 44px.
 
-  .workspace-header__name {
-    font-size: 1rem;
-  }
-
-  .window-titlebar__controls,
+  // Not the window's three: those touch, as Windows' own do.
   .window-titlebar__transport {
     gap: 1px;
   }
@@ -5074,11 +5028,6 @@ button.graph-legend {
   .support-pet {
     width: 32px;
     height: 32px;
-  }
-
-  .support-pet__art {
-    width: 30px;
-    height: 30px;
   }
 
   .window-titlebar__transport {
@@ -5104,6 +5053,12 @@ button.graph-legend {
   .window-control {
     width: 26px;
     height: 32px;
+  }
+
+  // The window's three never under 32px across: a narrower target than that
+  // is a close button people miss.
+  .window-titlebar__controls > .window-control {
+    width: 34px;
   }
 
   // No squeeze on the tools trigger. At 34px wide with no padding its two
@@ -5146,6 +5101,11 @@ button.graph-legend {
       width: 26px;
       height: 26px;
     }
+  }
+
+  // The name comes down with the mark, in the same proportion.
+  .window-titlebar {
+    --wordmark-height: 30px;
   }
 }
 

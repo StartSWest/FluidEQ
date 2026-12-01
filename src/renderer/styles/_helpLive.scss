@@ -79,6 +79,14 @@
   justify-content: start;
 }
 
+// THE MAKER'S REPAIR TOOLS, drawn open on their own (`help/live/
+// makerPanelFigures`): laid in the figure's box rather than hung under the
+// toolbar button they open from, which the figure does not draw.
+.help-live .karaoke-maker__analysis-popover {
+  position: relative;
+  inset: auto;
+}
+
 // The press that enlarges a live figure, over the drawing: a button may not
 // hold the panel's own buttons, inert or not.
 .help-figure__enlarge {
@@ -99,4 +107,20 @@
   display: grid;
   place-items: center;
   padding: 20px;
+}
+
+// A live figure is fitted to the room inside its padding (`lightboxRoom.ts`)
+// and never needs to scroll; the pixel or two its text can reflow by at a
+// new zoom falls inside that padding. A scrollbar it brought would take its
+// width out of the very room it was fitted to.
+.help-lightbox__image:has(> .help-lightbox__live) {
+  overflow: hidden;
+}
+
+// THE GAMING LAB, drawn in a figure (`help/live/gamingFigures`): in the window
+// the page runs to the window's foot, so the rail always shows its games and
+// Add a game under them. Drawn only as tall as the game's header, the rail
+// was cut after two games and Add a game had no circle to point at.
+.help-live .workspace-tab-panel--games .gaming-lab {
+  min-height: 260px;
 }

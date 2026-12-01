@@ -349,6 +349,17 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.maker.lyricsReferenceHint':
     'Fornisci il testo completo, incluse le righe ripetute e indicatori come [Strofa] o [Ritornello]. FluidEQ conserva questo testo e usa il riconoscimento vocale locale per trovarne i tempi.',
   'karaoke.maker.referenceLyrics': 'Testo di riferimento',
+  'karaoke.maker.copyReference': 'Copia numerate',
+  'karaoke.maker.copyReferenceHint':
+    'Copia queste righe con i loro numeri, per tradurle altrove e incollare qui la traduzione, numeri compresi',
+  'karaoke.maker.copyReferenceDone': 'Copiate',
+  'karaoke.maker.copyReferenceFailed':
+    'Non è stato possibile copiare le righe. Riprova.',
+  'karaoke.maker.copyForAi': 'Copia per l’IA',
+  'karaoke.maker.copyForAiHint':
+    'Copia queste righe con una richiesta a un’IA di chat di tradurle nella lingua che stai incollando, cantabili e numerate allo stesso modo',
+  'karaoke.maker.aiPrompt':
+    'Traduci questo testo di canzone in {language}, solo per mio uso personale: voglio cantarlo al karaoke.\n- Mantieni la musica. Dai a ogni riga più o meno le stesse sillabe dell’originale, con gli accenti dove li mette la melodia, così che stia sulle stesse note.\n- Mantieni le rime dove l’originale rima, e il suo senso, il tono e le immagini. Le strofe devono leggersi come una canzone coerente, non come una traduzione letterale riga per riga.\n- Tieni ogni riga numerata come una sola riga, con il suo numero e nello stesso ordine, e lascia le righe tra [parentesi quadre] esattamente come sono.\n- Rispondi solo con le righe numerate, niente prima o dopo.',
   'karaoke.maker.wordTiming': 'Tempo della parola',
   'karaoke.maker.lyricsWordCount': '{count} parole nel riferimento',
   'karaoke.maker.lyricsTimedCount': '{timed} di {total} temporizzate',
@@ -522,7 +533,7 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.translation.remove': 'Rimuovi questa lingua',
   'karaoke.translation.target': 'Lingua del testo che stai incollando',
   'karaoke.translation.paste':
-    'Incolla il testo in quella lingua, una riga per ogni riga del brano.',
+    'Incolla il testo in quella lingua, una riga per ogni riga del brano. Vanno bene anche le righe numerate, come le dà Copia numerate.',
   'karaoke.translation.mismatch':
     'Il brano ha {expected} righe cantate e questo testo ne ha {received}. Allinea le righe a quelle numerate accanto al riquadro.',
   'karaoke.translation.fit': '{syllables} sillabe, {notes} note',

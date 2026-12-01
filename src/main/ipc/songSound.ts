@@ -10,6 +10,7 @@ import type { IOutputEditor } from '../../common/outputSettings';
 import { TSongSoundLanded, toSongSound } from '../../common/songSound';
 import {
   type ISongSoundMatch,
+  albumKeyForSound,
   canKeepSongSound,
   forgetSongSound,
   libraryTrackIdOf,
@@ -22,7 +23,9 @@ import {
 } from '../../common/songSoundMemory';
 import { isEqLink } from '../../common/savedEq';
 import {
+  type TSongSoundScope,
   keepSongSound,
+  lendOwnSound,
   putSongSoundOn,
   returnSongSound,
 } from '../songSoundLoan';
@@ -61,6 +64,40 @@ export interface ISongSoundIpcDeps {
  * rather than band by band. Whether it is lent, and what that keeps out of
  * the output's profile, is `songSoundLoan.ts`.
  */
+/**
+ * How a sound is lent, as the window asks (`applySongSound`): as the
+ * listener's own, lent as it is (`asOwn`), and covering a preset alone
+ * (`presetOnly`). Nothing for an ask that is not one: either is only ever a
+ * loan.
+ */
+const toLending = (
+  value: unknown,
+  isLent: boolean,
+): { asOwn: boolean; scope: TSongSoundScope } | undefined => {
+  if (value === undefined) {
+    return { asOwn: false, scope: 'whole' };
+  }
+  if (
+    !isLent ||
+    typeof value !== 'object' ||
+    value === null ||
+    Array.isArray(value)
+  ) {
+    return undefined;
+  }
+  const { asOwn, presetOnly } = value as Record<string, unknown>;
+  if (
+    (asOwn !== undefined && asOwn !== true) ||
+    (presetOnly !== undefined && presetOnly !== true)
+  ) {
+    return undefined;
+  }
+  return {
+    asOwn: asOwn === true,
+    scope: presetOnly === true ? 'preset' : 'whole',
+  };
+};
+
 const registerSongSoundIpc = ({
   state,
   holder,
@@ -100,12 +137,24 @@ const registerSongSoundIpc = ({
       holder.write(nameSongSound(holder.read(), stored.key, trackId));
     }
     const settings = holder.read();
-    const entry = lookupSongSound(settings, stored, scope);
-    // Albums are the Library's alone.
+    // A linked computer's Library song plays as the same song from this
+    // Library would (`remoteSongIdentity`): a sound saved while it played
+    // here first, as for any remote song, then this Library's song sound,
+    // found by name — the Library's alias, as a file moved on disk is found.
+    const entry =
+      lookupSongSound(settings, stored, scope) ??
+      (identity.fromLinkedLibrary === true
+        ? lookupSongSound(
+            settings,
+            storedSoundIdentity({ ...identity, source: 'library' }),
+            'library',
+          )
+        : undefined);
+    // Albums are the Library's alone, a linked computer's Library song's
+    // included.
+    const albumKey = albumKeyForSound(identity);
     const album =
-      scope === 'library' && stored.albumKey !== undefined
-        ? lookupAlbumSound(settings, stored.albumKey)
-        : undefined;
+      albumKey === undefined ? undefined : lookupAlbumSound(settings, albumKey);
     // A saved EQ is answered with its sound as it is now, and named, so the
     // window plays what the EQ holds and says which one it is.
     const song = entry && resolveStoredSound(settings, entry.sound);
@@ -176,9 +225,12 @@ const registerSongSoundIpc = ({
     // The preset's curve as the window's catalogue gives it; none for None,
     // a preset without one, or a hand-back that puts back what a loan took.
     const curve: unknown = arg?.[2];
+    const lending =
+      typeof isLent === 'boolean' ? toLending(arg?.[4], isLent) : undefined;
     if (
       !sound ||
       typeof isLent !== 'boolean' ||
+      !lending ||
       !matchesEditor(arg?.[3]) ||
       (curve !== undefined &&
         curve !== null &&
@@ -187,7 +239,15 @@ const registerSongSoundIpc = ({
       replyInvalidParameter(event, channel);
       return;
     }
-    putSongSoundOn(state, sound, isLent, curve);
+    // Only a sound put on as the listener's own changes their EQ. Lending a
+    // song's and handing theirs back leave it as it was, so neither writes
+    // the output's profile: every song change used to save it again.
+    const isOwnChange = !isLent && !state.songSoundLoan;
+    if (lending.asOwn) {
+      lendOwnSound(state, lending.scope);
+    } else {
+      putSongSoundOn(state, sound, isLent, curve, lending.scope);
+    }
     // What landed, so the window can tell an apply that finished from one
     // still on its way without waiting for its own copy of the state.
     const landed: TSongSoundLanded = {
@@ -196,7 +256,7 @@ const registerSongSoundIpc = ({
       voicing: state.voicing,
       eqFormat: state.eqFormat,
     };
-    await handleUpdateHelper(event, channel, landed, false, true);
+    await handleUpdateHelper(event, channel, landed, false, isOwnChange);
   });
 
   onWindowMessage(ChannelEnum.KEEP_SONG_SOUND, async (event, arg) => {
@@ -224,7 +284,8 @@ const registerSongSoundIpc = ({
       replySuccess(event, channel, undefined);
       return;
     }
-    await handleUpdateHelper(event, channel, undefined, false, true);
+    // The listener's own back as the profile already holds it: no save.
+    await handleUpdateHelper(event, channel, undefined, false, false);
   });
 };
 

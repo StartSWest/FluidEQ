@@ -28,6 +28,9 @@ const plus = {
   'plus.gallery.sort.weekUpdatedChosen': 'हफ़्ता: अपडेट',
   'plus.gallery.sort.weekUpdatedHint': 'नया संस्करण',
   'plus.gallery.notMine': 'अभी मेरे नहीं',
+  'plus.gallery.wallpapers': 'लाइव वॉलपेपर',
+  'plus.gallery.wallpapersHint':
+    'FluidWallpapers में बने लाइव वॉलपेपर भी दिखाएँ',
   'plus.gallery.empty.weekNew': 'इस हफ़्ते अभी कोई नया सीन नहीं है।',
   'plus.gallery.empty.weekUpdated': 'इस हफ़्ते अभी कोई सीन अपडेट नहीं हुआ है।',
   'plus.gallery.empty.allMine':
@@ -72,6 +75,7 @@ const plus = {
   'plus.card.updateTo': 'v{version} पर अपडेट करें',
   'plus.version.new': 'नया संस्करण',
   'plus.card.newScene': 'नया',
+  'plus.card.wallpaper': 'वॉलपेपर',
   'plus.move.badge': '3D',
   'plus.move.title': 'ऐसा 3D सीन जिसे आप घुमा सकते हैं',
   'plus.move.drag': 'खींचें',
@@ -87,32 +91,8 @@ const plus = {
   'plus.version.title': 'संस्करण',
   'plus.version.pageLine': 'संस्करण {version} · {date}',
   'plus.version.whatsNew': 'संस्करण {version} में नया क्या है',
-  'plus.version.all': 'सभी संस्करण ({count})',
   'plus.version.short': 'v{version}',
-  'plus.version.noNote': 'कोई नोट नहीं',
-  'plus.version.play': 'चलाएँ',
-  'plus.version.playLabel': 'संस्करण {version} चलाएँ',
-  'plus.version.playing': 'चल रहा है',
-  'plus.version.playingLine':
-    'आप संस्करण {version} चला रहे हैं, जो इस कंप्यूटर पर रखा है।',
-  'plus.version.backToNewest': 'सबसे नए पर लौटें',
-  'plus.version.keptHere': 'इस कंप्यूटर पर रखा है',
-  'plus.version.current': 'मौजूदा',
-  'plus.version.inLooks': 'आपके रूपों में',
-  'plus.version.onlyOne': 'अभी तक यही एकमात्र संस्करण है।',
   'plus.version.youHaveOut': 'आपके पास v{have} है · v{version} आ गया है',
-  'plus.version.saveShort': 'सहेजें',
-  'plus.version.saveLabel': 'संस्करण {version} इस कंप्यूटर पर सहेजें',
-  'plus.version.saving': 'सहेजा जा रहा है…',
-  'plus.version.cancelSave': 'रद्द करें',
-  'plus.version.saved':
-    'सहेजा गया। सर्वर से हटने के बाद भी संस्करण {version} आपका रहेगा।',
-  'plus.version.gone': 'अब सर्वर पर नहीं है',
-  'plus.version.failGone': 'सर्वर पर अब संस्करण {version} नहीं है।',
-  'plus.version.failOffline': 'सर्वर तक नहीं पहुँच सके। फिर से कोशिश करें।',
-  'plus.version.failSignedOut': 'संस्करण सहेजने के लिए साइन इन करें।',
-  'plus.version.failNotOwned': 'केवल अपना दृश्य ही सहेजा जा सकता है।',
-  'plus.version.failFailed': 'संस्करण {version} सहेजा नहीं जा सका।',
   'plus.card.open': '{name} खोलें',
 
   'plus.like.label': '{name} को पसंद करें ({count} पसंद)',
@@ -203,18 +183,18 @@ const plus = {
   'plus.welcome.scene.prismBloom': 'प्रिज़्म का फूल',
 
   // The tab before signing in (`VisualizersSignedOut`).
-  'plus.signedOut.title.one': 'आपका पहला {count} सीन हमारी ओर से।',
+  'plus.signedOut.title.one': 'आपका पहला सीन हमारी ओर से।',
   'plus.signedOut.title.few': 'आपके पहले {count} सीन हमारी ओर से।',
   'plus.signedOut.title.many': 'आपके पहले {count} सीन हमारी ओर से।',
   'plus.signedOut.title.other': 'आपके पहले {count} सीन हमारी ओर से।',
   'plus.signedOut.line':
-    'मुफ़्त खाता बनाएँ और अपने शुरुआती क्रेडिट लें। हर क्रेडिट से आपको एक सीन मिलता है, जो हमेशा आपका रहता है।',
+    'मुफ़्त खाता बनाएँ और अपना शुरुआती क्रेडिट लें। इससे आपको एक सीन मिलता है, जो हमेशा आपका रहता है।',
   'plus.signedOut.free.title': 'मुफ़्त, खाते की ज़रूरत नहीं',
   'plus.signedOut.free.body':
     'FluidEQ का इक्वलाइज़र, ऑडियो इफ़ेक्ट, संगीत चलाना और ग्राफ़ की सामान्य स्टाइल। बिना साइन अप किए इस्तेमाल करें।',
   'plus.signedOut.account.title': 'मुफ़्त खाते के साथ',
   'plus.signedOut.account.body':
-    'गैलरी से सीन पाएँ (पहले वाले मुफ़्त), और स्टूडियो में अपने सीन बनाएँ।',
+    'गैलरी से सीन पाएँ (पहला मुफ़्त), और स्टूडियो में अपने सीन बनाएँ।',
   'plus.signedOut.create': 'अपना मुफ़्त खाता बनाएँ',
   'plus.signedOut.createSub.one': 'और {count} सीन पाएँ',
   'plus.signedOut.createSub.few': 'और {count} सीन पाएँ',
@@ -239,10 +219,10 @@ const plus = {
   'plus.signedOut.offerTitle.many': '{count} सीन मुफ़्त',
   'plus.signedOut.offerTitle.other': '{count} सीन मुफ़्त',
   'plus.signedOut.offerBody':
-    'मुफ़्त खाता हर सीन के लिए एक क्रेडिट से शुरू होता है, और आप जो भी सीन पाते हैं वह हमेशा आपका रहता है।',
+    'मुफ़्त खाता एक क्रेडिट से शुरू होता है, और आप जो भी सीन पाते हैं वह हमेशा आपका रहता है।',
   'plus.signedOut.step.create': 'अपना खाता बनाएँ',
   'plus.signedOut.step.confirm': 'अपना ईमेल पक्का करें',
-  'plus.signedOut.step.pick': 'रखने के लिए सीन चुनें',
+  'plus.signedOut.step.pick': 'रखने के लिए अपना सीन चुनें',
   'plus.add.notOwned':
     'पहले {name} लें: इसमें एक क्रेडिट लगता है, फिर यह आपके रूपों में आ जाता है।',
 } as const;

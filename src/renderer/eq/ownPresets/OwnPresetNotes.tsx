@@ -4,16 +4,17 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { IDspCatalogEntry } from '../../dsp/dspPresetCatalog';
 import MenuIcon from '../../icons/MenuIcon';
 import { useTranslation } from '../../utils/I18nContext';
-import PresetCurveSpark from './PresetCurveSpark';
+import { PresetNotesBody } from '../presetCard/PresetNotes';
+import ReportPresetDialog from './rating/ReportPresetDialog';
+import CommunityListingRow from '../people/CommunityListingRow';
+import ForumPostPanel from '../people/ForumPostPanel';
 
 interface IOwnPresetNotesProps {
   preset: IDspCatalogEntry;
-  /** Its rack's stages, as chips. */
-  stages: readonly string[];
   isAskingDelete: boolean;
   isDisabled: boolean;
   onEdit: () => void;
@@ -27,14 +28,14 @@ interface IOwnPresetNotesProps {
 /**
  * Beside the grid, for one of the listener's presets: its name, what can be
  * done to it — Edit, the loud one, and Duplicate, Rename and Delete quietly
- * beside it — then its curve drawn wide and what its rack runs. The actions
+ * beside it — then what every preset's notes show: its curve drawn wide and
+ * what its rack runs, stage by stage (`PresetNotesBody`). The actions
  * stand under the name, not at the foot, so a short pane never scrolls them
  * away. Delete asks in their place, naming the preset and what stops if it
  * is playing, before anything is gone.
  */
 export const OwnPresetNotes = ({
   preset,
-  stages,
   isAskingDelete,
   isDisabled,
   onEdit,
@@ -136,18 +137,70 @@ export const OwnPresetNotes = ({
           </button>
         </div>
       )}
-      <div className="own-preset-notes__curve">
-        <PresetCurveSpark curve={preset.curve} size="wide" />
-      </div>
-      {stages.length > 0 && (
-        <div className="eq-preset-tab__stages">
-          <span className="eq-preset-tab__eyebrow">{t('eq.preset.rack')}</span>
-          <ul>
-            {stages.map((stage) => (
-              <li key={stage}>{stage}</li>
-            ))}
-          </ul>
-        </div>
+      {/* In Community or not, and the press that changes it. */}
+      {!isAskingDelete && <CommunityListingRow preset={preset} />}
+      {/* A preset that is a post on the forum — the listener's own in
+          Community, or one added from somebody's — its likes and comments,
+          above what it is made of. */}
+      {/* Taken out, the listener's own post is closed: nothing to show
+          until it is shown again. */}
+      {!isAskingDelete && preset.forumPost && !preset.forumPost.out && (
+        <ForumPostPanel
+          post={preset.forumPost.post}
+          isOwn={preset.forumPost.own}
+        />
+      )}
+      {/* One that came by a short link and no post: Report, quiet, as the
+          link's own (premium 0128, kept at Ivan's word). */}
+      {!isAskingDelete && preset.sharedId && !preset.forumPost && (
+        <LinkPresetReport sharedId={preset.sharedId} name={preset.name} />
+      )}
+      <PresetNotesBody preset={preset} />
+    </>
+  );
+};
+
+/**
+ * Report preset for one that came by a short link: the dialog of four
+ * reasons, kept on FluidEQ's server under the link. On the listener's own
+ * link the server refuses it, and the dialog says it is their own.
+ */
+const LinkPresetReport = ({
+  sharedId,
+  name,
+}: {
+  sharedId: string;
+  name: string;
+}) => {
+  const { t } = useTranslation();
+  const [isOpen, setOpen] = useState(false);
+  const [isSent, setSent] = useState(false);
+  return (
+    <>
+      {isSent ? (
+        <span className="preset-post__reported">
+          {t('presetRating.reportedPreset')}
+        </span>
+      ) : (
+        <button
+          type="button"
+          className="button small plain preset-post__report is-alone"
+          onClick={() => setOpen(true)}
+        >
+          <MenuIcon name="flag" />
+          {t('presetRating.reportPreset')}
+        </button>
+      )}
+      {isOpen && (
+        <ReportPresetDialog
+          sharedId={sharedId}
+          name={name}
+          review={null}
+          onClose={(sent) => {
+            setOpen(false);
+            setSent((before) => before || sent);
+          }}
+        />
       )}
     </>
   );

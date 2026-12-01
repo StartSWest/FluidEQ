@@ -15,8 +15,19 @@ const look = {
   'look.texture.scales': '비늘',
   'look.texture.chevron': '쉐브론',
   'look.texture.static': '입자',
+  'look.texture.bricks': '벽돌',
+  'look.texture.honeycomb': '벌집',
+  'look.texture.waves': '물결',
+  'look.texture.speakers': '스피커',
   'look.texture.image': '그림',
   'look.texture.replace': '사진 변경',
+  'look.texture.fit': '맞춤',
+  'look.texture.fit.cover': '전체 그림',
+  'look.texture.fit.tile': '바둑판식',
+  'look.texture.tileSize': '타일 크기',
+  'look.texture.motion': '음악에 맞춰 움직임',
+  'look.texture.motionHint':
+    '음악이 고조되거나 비트가 칠 때 더 빠르게, 조금씩 흐릅니다. 동작 줄이기 중에는 멈춥니다.',
   'look.texture.tooBig':
     '사진이 너무 커서 보관할 수 없습니다. 더 작은 것을 시도해 보세요.',
   'look.texture.unreadable': '해당 파일을 그림으로 읽을 수 없습니다.',
@@ -49,14 +60,21 @@ const look = {
     '각 형태는 고유한 색상으로 표시됩니다. 소리의 크기에 따라 조명이 켜지고 위치에 따라 막대가 표시됩니다.',
   'look.colours': '색상',
   'look.coloursFollowWindow':
-    '창문의 색상을 따릅니다. 이 모양을 자신의 것으로 만들려면 하나를 변경하십시오.',
+    '창의 색상을 따릅니다. 하나를 바꾸면 이 모양만의 색상이 됩니다.',
   'look.colourValue': '색상 {number}: {colour}',
   'look.removeColour': '색상 제거 {number}',
   'look.custom': '맞춤',
   'look.customColour': '다른 색상',
-  'look.reset': '재설정',
-  'look.addColour': '색상 추가',
-  'look.addColourHint': '색상 그라데이션 끝에 색상 추가',
+  'look.gradients': '그라데이션',
+  'look.windowColours': '창 색상',
+  'look.gradientHint':
+    '막대를 클릭하면 색상이 추가됩니다. 색상을 끌어서 옮길 수 있습니다.',
+  'look.gradientFull':
+    '그라데이션에는 최대 {count}개의 색상을 넣을 수 있습니다.',
+  'look.axis.bass': '저음',
+  'look.axis.treble': '고음',
+  'look.axis.quiet': '작게',
+  'look.axis.loud': '크게',
   'look.pieces': '조각',
   'look.gap': '갭',
   'look.continuous': '이 형태는 하나의 연속된 도형으로 그려집니다.',
@@ -116,6 +134,20 @@ const look = {
     '카드를 저장한 다음 게시물에 첨부하세요. 이러한 네트워크 중 어느 것도 링크에서 이미지를 가져올 수 없습니다.',
   'support.game.shareSave': '카드 저장',
   'support.game.shareCopyCard': '카드 복사',
+  'support.game.cardScore': '내 Fluid 점수를 넘어 보세요',
+  'support.game.cardStreak': '연속',
+  'support.game.cardTagline': 'Windows, macOS, Linux용 무료 이퀄라이저',
+  'support.game.postX':
+    '{name}는 Windows, macOS, Linux용 무료 오픈 소스 시스템 전체 이퀄라이저입니다. 출력을 한 번 맞추면 그 위의 모든 앱이 따라갑니다. {run}',
+  'support.game.postLinkedIn':
+    '{name}는 Windows, macOS, Linux용 무료 오픈 소스 시스템 전체 이퀄라이저입니다. 모든 설정은 만들어진 출력에 속하므로, 손으로 바꿀 필요 없이 올바른 튜닝이 올바른 기기를 따라갑니다. 내 헤드폰 그대로의 공개 측정, 엄선된 사운드 커브, 곡마다의 소리를 기억하는 Auto EQ를 모두 실시간 응답 위에 그립니다. {run}',
+  'support.game.postFacebook':
+    '쓰는 앱의 절반에서 헤드폰 소리가 이상하다면, 이것으로 한 번에 해결됩니다. {name}는 Windows, macOS, Linux용 무료 오픈 소스 시스템 전체 이퀄라이저입니다. 출력마다 한 번만 맞추면 헤드폰 모델에 맞춘 보정, 사운드 커브, 곡마다의 소리를 기억하는 Auto EQ와 함께 그 기기를 스스로 따라갑니다. {run}',
+  'support.game.postCopy':
+    '{name}는 Windows, macOS, Linux용 무료 오픈 소스 시스템 전체 이퀄라이저입니다. 출력마다 한 번만 맞추면 헤드폰 보정, 사운드 커브, 곡마다의 소리를 기억하는 Auto EQ와 함께 올바른 튜닝이 올바른 기기를 스스로 따라갑니다. {run}',
+  'support.game.postRun':
+    '리듬 게임도 숨어 있는데, 방금 ×{peak}에서 {points}점을 냈어요.',
+  'support.game.postRunShort': '리듬 게임 포함: ×{peak}, {points}점.',
   'support.game.shareCardCopied': '복사됨 - 붙여넣기',
   'support.game.shareCopy': '텍스트 복사',
   'support.game.shareCopied': '복사됨',

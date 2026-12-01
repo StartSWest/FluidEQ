@@ -84,6 +84,9 @@ const studioChat = {
   'studioChat.failed.tooLong':
     '이 채팅이 너무 길어져 Claude가 읽을 수 없습니다. 압축하거나 새 채팅을 시작하세요.',
   'studioChat.failed.said': 'Claude Code의 응답: “{words}”',
+  'studioChat.failed.model':
+    'Claude Code가 이 모델을 거부했습니다. Claude 요금제나 계정에 포함되어 있지 않습니다. 다른 모델을 선택한 뒤 다시 시도하세요.',
+  'studioChat.modelOthers': '다른 버전',
   'studioChat.placeholderFirst': '당신의 장면을 묘사하세요…',
   'studioChat.placeholder':
     '"스네어에서 조명을 깜박이게 해 줘"와 같이 변경을 요청하세요.',
@@ -129,6 +132,14 @@ const studioChat = {
   'studioChat.step.pictureNow': '그림 {file} 만드는 중…',
   'studioChat.step.make': 'Higgsfield로 만들었습니다',
   'studioChat.step.makeNow': 'Higgsfield로 만드는 중…',
+  'studioChat.step.makeAsked': 'Higgsfield에 요청함',
+  'studioChat.made.working': 'Higgsfield가 이미지를 만드는 중…',
+  'studioChat.made.fetching': '이미지를 가져오는 중…',
+  'studioChat.made.refused': 'Higgsfield가 이 이미지를 만들지 못했습니다.',
+  'studioChat.made.unreadable':
+    'Higgsfield가 이미지를 만들었지만 채팅으로 가져오지 못했습니다.',
+  'studioChat.made.unfinished':
+    '답변이 끝났을 때 Higgsfield는 이 이미지를 아직 완성하지 못했습니다.',
   'studioChat.ask.toolTitle': 'Claude가 {tool}을(를) 사용하도록 허용할까요?',
   'studioChat.ask.toolBody':
     '내 Claude Code 도구 또는 플러그인입니다. 허용한 경우에만 이 컴퓨터에서 내 계정으로 실행됩니다.',
@@ -238,7 +249,7 @@ const studioChat = {
   'studioChat.limits.resets': '{time}를 재설정합니다.',
   'studioChat.limits.asOf': '{time} 기준 · Claude가 답변할 때마다 업데이트됨',
   'studioChat.limits.none':
-    'Claude가 메시지에 응답하면 여기에 5시간 및 주간 한도가 표시됩니다.',
+    'Claude Code에서 이 계정의 5시간 및 주간 한도를 받지 못했습니다. 다음에 열 때 다시 확인합니다.',
   'studioChat.context.tokensOf': '{window} 토큰의 {used}',
   'studioChat.context.explain':
     '모든 메시지는 전체 대화를 전달합니다. Compact는 지금까지의 내용을 요약하므로 이후의 메시지는 더 적게 전달됩니다.',
@@ -268,6 +279,9 @@ const studioChat = {
   'studioChat.accounts.higgsfieldSignIn': 'Higgsfield로 로그인',
   'studioChat.accounts.higgsfieldAbout': 'Higgsfield란?',
   'studioChat.accounts.checkAgain': '다시 확인',
+  'studioChat.accounts.higgsfieldChecking':
+    'Claude Code에서 Higgsfield를 찾는 중…',
+  'studioChat.accounts.checking': '확인 중…',
 } satisfies Partial<Dictionary>;
 
 export default studioChat;

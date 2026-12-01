@@ -14,6 +14,7 @@ import {
   toward,
   type ILab,
 } from './oklab';
+import { codeInkTokens, type TCodeInkToken } from './codeInk';
 import {
   cardHexOf,
   EDGE_TINT,
@@ -240,7 +241,8 @@ export type TWindowToken =
 
 export interface IWindow {
   ink: TWindowInk;
-  tokens: Record<TWindowToken, string>;
+  /** The code inks only on a light window (`codeInkTokens`). */
+  tokens: Record<TWindowToken, string> & Partial<Record<TCodeInkToken, string>>;
 }
 
 /**
@@ -298,6 +300,7 @@ export const windowOn = (
       '--on-accent': accentFace.label,
       '--on-active': activeFace.label,
       ...inkTokens(ground, accentLight, set),
+      ...codeInkTokens(floor, ground, accentLight, set),
     },
   };
 };

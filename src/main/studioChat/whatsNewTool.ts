@@ -11,6 +11,7 @@ import {
 import {
   readLooseNoteLines,
   STUDIO_NOTES_CONTRACT,
+  STUDIO_NOTES_FILE,
 } from '../../common/studioNotes';
 import type { TAgentProject } from '../studioAgent/agentProject';
 import type { IMcpTool, IMcpToolResult } from '../studioAgent/mcpProtocol';
@@ -47,9 +48,7 @@ const SCHEMA = {
   additionalProperties: false,
 };
 
-const createWhatsNewTool = ({
-  project,
-}: IWhatsNewToolDeps): IMcpTool => {
+const createWhatsNewTool = ({ project }: IWhatsNewToolDeps): IMcpTool => {
   const call = async (
     args: Record<string, unknown>,
   ): Promise<IMcpToolResult> => {
@@ -65,8 +64,15 @@ const createWhatsNewTool = ({
           : 'Give the line: whatsNew, an object with at least "en".',
       );
     }
-    if (!writeNoteLines(open.folder, lines)) {
-      return failure('The notes could not be written in the project folder.');
+    const written = writeNoteLines(open.folder, lines);
+    if (!written.ok) {
+      // The reason and the one way on (Alpine, 2026-11-25): told only that
+      // the notes "could not be written", the chat wrote the file by hand,
+      // which skips this reader and costs the member's description whole
+      // the moment a quote in a translation breaks the JSON.
+      return failure(
+        `The notes could not be written in the project folder (${written.reason}): another program may be holding ${STUDIO_NOTES_FILE}. Call write_whats_new once more. If it fails again, do not write ${STUDIO_NOTES_FILE} yourself - give the member the English line and say it could not be saved, so they can paste it into the Publish dialog.`,
+      );
     }
     const missing = VERSION_NOTE_LOCALES.filter((locale) => !lines[locale]);
     return {
@@ -75,7 +81,8 @@ const createWhatsNewTool = ({
           `Saved. The Publish dialog's "What's new" box shows: ${JSON.stringify(lines.en)}${
             missing.length > 0
               ? ` - still to write in ${missing.join(', ')}: call this again with every language.`
-              : '.'
+              : // The member is waiting on the dialog, not on more work.
+                '. That is every language: nothing else is needed. Answer with the English line alone, with no further checks or tools.'
           }`,
         ),
       ],

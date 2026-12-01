@@ -23,6 +23,7 @@ import type { IScenePacksListing } from './ipc/scenePacks';
 import type {
   ILinkFolderResult,
   IMemberScenesListing,
+  IRescanProjectsResult,
   IStudioState,
   TAddOutcome,
   TNewProjectResult,
@@ -136,6 +137,12 @@ const closeStudio = () => ipcRenderer.invoke('studio-close') as Promise<void>;
 
 const linkStudioFolder = () =>
   ipcRenderer.invoke('studio-link-folder') as Promise<ILinkFolderResult>;
+
+/** The projects folder looked through again for scenes not yet listed. */
+const rescanStudioProjects = () =>
+  ipcRenderer.invoke(
+    'studio-rescan-projects',
+  ) as Promise<IRescanProjectsResult>;
 
 const selectStudioProject = (id: string) =>
   ipcRenderer.invoke('studio-select-project', id) as Promise<IStudioState>;
@@ -438,6 +445,7 @@ const studioBridge = {
   openStudio,
   closeStudio,
   linkStudioFolder,
+  rescanStudioProjects,
   selectStudioProject,
   forgetStudioProject,
   trustStudioProject,

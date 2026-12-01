@@ -62,7 +62,7 @@ jest.mock('electron', () => ({
 
 const soundOf = (presetId: string, gain: number): ISongSound => ({
   presetId,
-  tone: { bass: 2, mid: 0, treble: -1 },
+  tone: { bass: 2, mid: 0, treble: -1, tilt: 0 },
   filters: {
     band: {
       id: 'band',

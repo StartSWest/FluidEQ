@@ -131,10 +131,13 @@ add_library(fluideq-dsp-core STATIC
   dsp-core/src/game_shared.cpp
   dsp-core/src/compander.cpp
   dsp-core/src/voice.cpp
+  dsp-core/src/voice_level.cpp
+  dsp-core/src/reverb.cpp
   dsp-core/src/meters.cpp
   dsp-core/src/meters_deesser.cpp
   dsp-core/src/meters_footsteps.cpp
   dsp-core/src/meters_eq_live.cpp
+  dsp-core/src/meters_voice.cpp
   dsp-core/src/meters_transform.cpp
   dsp-core/src/chain.cpp
   dsp-core/src/chain_process.cpp
@@ -262,6 +265,18 @@ add_test(NAME voice COMMAND fluideq-voice-test)
 add_executable(fluideq-dynamics-meters-test dsp-core/tests/dynamics_meters_test.cpp)
 target_link_libraries(fluideq-dynamics-meters-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME dynamics-meters COMMAND fluideq-dynamics-meters-test)
+# A mic's taps either side of its low cut and its gate's own reading, at
+# every shared-mode rate, beside the controls that tell a tap from its
+# neighbour.
+add_executable(fluideq-voice-meters-test dsp-core/tests/voice_meters_test.cpp)
+target_link_libraries(fluideq-voice-meters-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME voice-meters COMMAND fluideq-voice-meters-test)
+add_executable(fluideq-voice-level-test dsp-core/tests/voice_level_test.cpp)
+target_link_libraries(fluideq-voice-level-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME voice-level COMMAND fluideq-voice-level-test)
+add_executable(fluideq-reverb-test dsp-core/tests/reverb_test.cpp)
+target_link_libraries(fluideq-reverb-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME reverb COMMAND fluideq-reverb-test)
 
 
 # The Game filter's other two parts: a voice brought forward and the rest
@@ -318,6 +333,12 @@ add_test(NAME voice-blend COMMAND fluideq-voice-blend-test)
 add_executable(fluideq-voice-handover-test dsp-core/tests/voice_handover_test.cpp)
 target_link_libraries(fluideq-voice-handover-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME voice-handover COMMAND fluideq-voice-handover-test)
+
+# The cleaned voice lands where the chain's latency says, so a Strength under
+# 100% is never the voice twice. Real model and recording, as above.
+add_executable(fluideq-voice-alignment-test dsp-core/tests/voice_alignment_test.cpp)
+target_link_libraries(fluideq-voice-alignment-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME voice-alignment COMMAND fluideq-voice-alignment-test)
 
 add_executable(fluideq-denoise-bounds-test
   dsp-core/tests/denoise_bounds_test.cpp)
@@ -664,14 +685,16 @@ if(WIN32)
   add_test(NAME capture-args COMMAND fluideq-capture-args-test)
 endif()
 
-# The Processes list's meter: private working set and CPU time for each of the
-# app's processes, which Node cannot read (process-meter/src/main.cpp). Runs
-# only while that list is open.
+# The Processes list's meter: private working set, CPU time, reads and writes
+# and the graphics card's figures for each of the app's processes, which Node
+# cannot read (process-meter/src/main.cpp). Runs only while that list is open.
 if(WIN32)
   add_executable(fluideq-process-meter
     process-meter/src/main.cpp
+    process-meter/src/gpu_counters.cpp
+    process-meter/src/process_tree.cpp
     process-meter/src/process-meter.rc)
-  target_link_libraries(fluideq-process-meter PRIVATE feq_strict psapi)
+  target_link_libraries(fluideq-process-meter PRIVATE feq_strict psapi pdh)
   set_source_files_properties(process-meter/src/process-meter.rc
     PROPERTIES COMPILE_DEFINITIONS
       "FEQ_METER_VERSION_STRING=\"${FEQ_CORE_VERSION}\"")
@@ -682,6 +705,13 @@ if(WIN32)
     RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin"
   )
 endif()
+
+# How the meter reads the GPU counters' instance names: plain C++, so it runs
+# wherever the tree builds.
+add_executable(fluideq-gpu-instance-test process-meter/tests/gpu_instance_test.cpp)
+target_link_libraries(fluideq-gpu-instance-test PRIVATE feq_strict)
+target_include_directories(fluideq-gpu-instance-test PRIVATE process-meter/src)
+add_test(NAME gpu-instance COMMAND fluideq-gpu-instance-test)
 
 # Game profiles' eyes: which program is in front, told by Windows itself
 # (foreground-watch/src/main.cpp). Runs only while there are profiles to

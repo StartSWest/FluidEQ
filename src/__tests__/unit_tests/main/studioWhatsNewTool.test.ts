@@ -80,9 +80,18 @@ it('says which languages are still to write', async () => {
     whatsNew: { en: LINE, es: 'Un agujero' },
   });
   expect(said(result)).toMatch(/still to write in de, fr/);
+  expect(said(result)).not.toMatch(/nothing else is needed/);
   // The control: every language written, nothing left to say.
   expect(said(await toolHere().call({ whatsNew: EVERY }))).not.toMatch(
     /still to write/,
+  );
+});
+
+// The member waits on the Publish dialog while the chat finishes its reply
+// (Ivan, 2026-11-23: "it continues thinking"): a whole line says it is done.
+it('tells the chat a line in every language is all it needs', async () => {
+  expect(said(await toolHere().call({ whatsNew: EVERY }))).toMatch(
+    /nothing else is needed.*no further checks or tools/,
   );
 });
 
@@ -93,6 +102,42 @@ it('refuses a line nothing in which can be kept, and writes nothing', async () =
   expect(result.isError).toBe(true);
   expect(said(result)).toMatch(/"en"/);
   expect(fs.existsSync(notesFile())).toBe(false);
+});
+
+// Alpine's folder is in OneDrive, whose sync and the virus scanner hold its
+// files open, and a bare rename was refused there (2026-11-25): the chat was
+// told only "could not be written" and wrote the file by hand.
+it('writes the line while another program holds the notes open', async () => {
+  fs.writeFileSync(notesFile(), JSON.stringify({ description: 'A lake' }));
+  jest.spyOn(fs, 'renameSync').mockImplementation(() => {
+    throw Object.assign(new Error('EPERM: operation not permitted'), {
+      code: 'EPERM',
+    });
+  });
+  try {
+    const result = await toolHere().call({ whatsNew: EVERY });
+    expect(result.isError).toBeUndefined();
+  } finally {
+    jest.restoreAllMocks();
+  }
+  expect(readStudioNotes(folder)).toEqual({
+    description: 'A lake',
+    whatsNew: EVERY.en,
+    whatsNewLines: EVERY,
+  });
+  expect(fs.readdirSync(folder)).toEqual(['studio-notes.json']);
+});
+
+it('says why the notes could not be written, and not to write them by hand', async () => {
+  // Nothing can replace a folder standing where the notes go.
+  fs.mkdirSync(notesFile());
+  const result = await toolHere().call({ whatsNew: EVERY });
+  expect(result.isError).toBe(true);
+  expect(said(result)).toMatch(
+    /could not be written in the project folder \(E[A-Z]+\)/,
+  );
+  expect(said(result)).toMatch(/Call write_whats_new once more/);
+  expect(said(result)).toMatch(/do not write studio-notes\.json yourself/);
 });
 
 it('writes nothing for a project that is no longer the chat’s', async () => {

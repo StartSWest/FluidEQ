@@ -49,6 +49,9 @@ interface IKaraokeStageToolbarProps {
   /** What stands before the song's name: the folded playlist's button. */
   leading?: ReactNode;
   song: IKaraokeSong | undefined;
+  /** The language the words are shown in, where the song has others
+   * (`KaraokeStageLanguage`). */
+  language?: ReactNode;
   guides: TKaraokeStageGuides;
   setGuides: Dispatch<SetStateAction<TKaraokeStageGuides>>;
   background: TKaraokeBackground;
@@ -113,6 +116,7 @@ const Segment = ({
 const KaraokeStageToolbar = ({
   leading,
   song,
+  language,
   guides,
   setGuides,
   background,
@@ -232,6 +236,7 @@ const KaraokeStageToolbar = ({
               {t('karaoke.stage.none')}
             </Segment>
           </div>
+          {language}
           {/* The scene behind the words, changed where it is seen (Ivan,
               2026-11-16: "the scene selector there too, to change the
               background quickly, only with Scene on"). The graph's own

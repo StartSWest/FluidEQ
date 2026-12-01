@@ -111,12 +111,13 @@ export interface IDesktopSurface {
    * A new wave or motion for the visualizer already playing: the page moves
    * its band or changes what it hears, with no restart and no blink. Following
    * the graph turned on or off is kept here too, and so is the monitor's own
-   * time of day; each tells the page only the time of day that changes.
+   * time of day; each tells the page only the time of day that changes. The
+   * person's pause holds it still, or lets it go, at once.
    */
   retune(
     next: Pick<
       IWallpaperChoice,
-      'wave' | 'motion' | 'followsGraph' | 'daylight' | 'interactive'
+      'wave' | 'motion' | 'followsGraph' | 'daylight' | 'interactive' | 'paused'
     >,
   ): void;
   /** The window's frame rate and resolution choice changed: the page follows. */
@@ -201,6 +202,8 @@ export const createDesktopSurface = (
   let followsGraph = options.choice.followsGraph === true;
   let ownDaylight = options.choice.daylight;
   let interactive = answersMouse(options.choice);
+  // The person's own pause of this monitor (`IWallpaperChoice.paused`).
+  let paused = options.choice.paused === true;
   // Where the pointer last was in the page, which a leave is said at.
   let lastPointer = { x: 0, y: 0 };
   let { performance, tuning, cameraControl } = options;
@@ -304,7 +307,10 @@ export const createDesktopSurface = (
     if (released || !host || !attached || !coverKnown) {
       return;
     }
-    const reason = options.pauseReason(cover);
+    // The person's pause holds the scene still once it has drawn its first
+    // frame, so a monitor paused before a launch shows its picture, not the
+    // plain desktop.
+    const reason = paused && frameReady ? 'user' : options.pauseReason(cover);
     if (reason) {
       phase = 'paused';
     } else {
@@ -424,6 +430,7 @@ export const createDesktopSurface = (
       ...(followsGraph ? { followsGraph } : {}),
       ...(ownDaylight ? { daylight: ownDaylight } : {}),
       ...(interactive ? {} : { interactive: false }),
+      ...(paused ? { paused: true } : {}),
     }),
     retunePerformance: (next) => {
       // The whole choice, not the rate and the size alone: the page reads the
@@ -469,6 +476,10 @@ export const createDesktopSurface = (
     retune: (next) => {
       followsGraph = next.followsGraph === true;
       ownDaylight = next.daylight;
+      if ((next.paused === true) !== paused) {
+        paused = next.paused === true;
+        applyPolicy();
+      }
       const nextInteractive = answersMouse(next);
       if (
         next.wave.height === wave.height &&
@@ -493,6 +504,8 @@ export const createDesktopSurface = (
       ownDaylight = nextChoice.daylight;
       interactive = answersMouse(nextChoice);
       applyTouch();
+      const wasPaused = paused;
+      paused = nextChoice.paused === true;
       scene = nextScene;
       tuning = nextTuning;
       if (tuning?.wave) {
@@ -501,6 +514,10 @@ export const createDesktopSurface = (
       // The phase stays: the window is on the desktop showing the scene it
       // had until the page has the new one drawn, so nothing is starting.
       renderGeneration += 1;
+      if (paused !== wasPaused) {
+        // A page held by the person's pause draws nothing until let go.
+        applyPolicy();
+      }
       tellPage();
     },
     surfaceState,

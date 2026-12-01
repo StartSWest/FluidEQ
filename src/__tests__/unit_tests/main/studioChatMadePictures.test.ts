@@ -91,8 +91,10 @@ const toolResult = (id: string, content: unknown, isError = false) => ({
     ],
   },
 });
+// Each file its own bytes: the chat shows a picture once, by its content
+// (`picturesOnce.ts`), and two files of the same bytes are one picture.
 const write = (relative: string) =>
-  fs.writeFileSync(path.join(folder, relative), Buffer.from([1, 2, 3]));
+  fs.writeFileSync(path.join(folder, relative), Buffer.from(relative));
 const hourAgo = (relative: string) => {
   const then = new Date(Date.now() - 3600_000);
   fs.utimesSync(path.join(folder, relative), then, then);
@@ -205,6 +207,7 @@ it('keeps the picture a read of a picture file brought back', () => {
       file: 'reference-tubes.png',
       state: 'done',
       picture: 'data:image/png;base64,ALPHA',
+      pictureHash: expect.stringMatching(/^[0-9a-f]{32}$/) as string,
     },
   ]);
 });

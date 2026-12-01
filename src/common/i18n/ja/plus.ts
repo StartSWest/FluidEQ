@@ -29,6 +29,9 @@ const plus = {
   'plus.gallery.sort.weekUpdatedChosen': '今週：更新',
   'plus.gallery.sort.weekUpdatedHint': '新バージョン',
   'plus.gallery.notMine': 'まだ持っていない',
+  'plus.gallery.wallpapers': 'ライブ壁紙',
+  'plus.gallery.wallpapersHint':
+    'FluidWallpapers で作られたライブ壁紙も表示します',
   'plus.gallery.empty.weekNew': '今週はまだ新しいシーンがありません。',
   'plus.gallery.empty.weekUpdated': '今週はまだ更新されたシーンがありません。',
   'plus.gallery.empty.allMine': 'ここのシーンはすべてもう使えます。',
@@ -75,6 +78,7 @@ const plus = {
   'plus.card.updateTo': 'v{version} に更新',
   'plus.version.new': '新しいバージョン',
   'plus.card.newScene': '新作',
+  'plus.card.wallpaper': '壁紙',
   'plus.move.badge': '3D',
   'plus.move.title': '自分で動かせる3Dシーン',
   'plus.move.drag': 'ドラッグ',
@@ -90,35 +94,8 @@ const plus = {
   'plus.version.title': 'バージョン',
   'plus.version.pageLine': 'バージョン {version} · {date}',
   'plus.version.whatsNew': 'バージョン {version} の新しい点',
-  'plus.version.all': 'すべてのバージョン（{count}）',
   'plus.version.short': 'v{version}',
-  'plus.version.noNote': 'メモなし',
-  'plus.version.play': '使う',
-  'plus.version.playLabel': 'バージョン {version} を使う',
-  'plus.version.playing': '使用中',
-  'plus.version.playingLine':
-    'このコンピューターに保存されたバージョン {version} を使っています。',
-  'plus.version.backToNewest': '最新版に戻す',
-  'plus.version.keptHere': 'このコンピューターに保存',
-  'plus.version.current': '現在',
-  'plus.version.inLooks': 'マイ表示にあり',
-  'plus.version.onlyOne': '今のところ、このバージョンだけです。',
   'plus.version.youHaveOut': 'お持ちは v{have} · v{version} が公開されました',
-  'plus.version.saveShort': '保存',
-  'plus.version.saveLabel': 'バージョン {version} をこのコンピューターに保存',
-  'plus.version.saving': '保存中…',
-  'plus.version.cancelSave': 'キャンセル',
-  'plus.version.saved':
-    '保存しました。サーバーから消えても、バージョン {version} はあなたのものです。',
-  'plus.version.gone': 'サーバーにはもうありません',
-  'plus.version.failGone':
-    'サーバーにはバージョン {version} がもうありません。',
-  'plus.version.failOffline':
-    'サーバーに接続できませんでした。もう一度お試しください。',
-  'plus.version.failSignedOut':
-    'バージョンを保存するにはサインインしてください。',
-  'plus.version.failNotOwned': '保存できるのは自分が持っているシーンだけです。',
-  'plus.version.failFailed': 'バージョン {version} を保存できませんでした。',
   'plus.card.open': '{name} を開く',
 
   'plus.like.label': '{name} にいいね（{count} 件）',
@@ -209,10 +186,10 @@ const plus = {
   'plus.welcome.scene.prismBloom': 'プリズムの花',
 
   // The tab before signing in (`VisualizersSignedOut`).
-  'plus.signedOut.title.one': '最初の{count}つのシーンは無料です。',
-  'plus.signedOut.title.few': '最初の{count}つのシーンは無料です。',
-  'plus.signedOut.title.many': '最初の{count}つのシーンは無料です。',
-  'plus.signedOut.title.other': '最初の{count}つのシーンは無料です。',
+  'plus.signedOut.title.one': 'シーンを{count}つ無料で差し上げます。',
+  'plus.signedOut.title.few': 'シーンを{count}つ無料で差し上げます。',
+  'plus.signedOut.title.many': 'シーンを{count}つ無料で差し上げます。',
+  'plus.signedOut.title.other': 'シーンを{count}つ無料で差し上げます。',
   'plus.signedOut.line':
     '無料アカウントを作成して、スタート用のクレジットを受け取りましょう。1クレジットで、ずっと使えるシーンを1つ入手できます。',
   'plus.signedOut.free.title': '無料・アカウント不要',
@@ -245,7 +222,7 @@ const plus = {
   'plus.signedOut.offerTitle.many': 'シーン{count}つが無料',
   'plus.signedOut.offerTitle.other': 'シーン{count}つが無料',
   'plus.signedOut.offerBody':
-    '無料アカウントにはシーンごとに1クレジットが付いていて、入手したシーンはずっとあなたのものです。',
+    '無料アカウントには1クレジットが付いていて、入手したシーンはずっとあなたのものです。',
   'plus.signedOut.step.create': 'アカウントを作成',
   'plus.signedOut.step.confirm': 'メールを確認',
   'plus.signedOut.step.pick': '残しておくシーンを選ぶ',

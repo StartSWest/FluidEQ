@@ -26,6 +26,7 @@ import { DSP_PRESETS } from '../../common/dsp/presets';
 import { DEFAULT_EQ_CUTS } from '../../common/eqCuts';
 import { MIC_PROFILE_IDS } from '../../common/mic/micProfiles';
 import type { IMicSoundFile } from '../../common/micSound';
+import { FLAT_TONE } from '../../common/tone';
 import type { ITuningSessionSummary } from '../../common/tuningAgent';
 import type { IUserDspPreset } from '../../common/userPresetsFile';
 import { VOICING_PROFILES } from '../../common/voicing';
@@ -156,7 +157,7 @@ export const buildAudioContext = ({
         eq: 'precise',
         curves: 'precise',
       },
-      tone: state.tone ?? { bass: 0, mid: 0, treble: 0 },
+      tone: state.tone ?? FLAT_TONE,
       eqCuts: state.eqCuts ?? DEFAULT_EQ_CUTS,
       bandCount: bands.length,
       bands,

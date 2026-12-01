@@ -20,7 +20,6 @@ import { measureSource } from 'renderer/audio/smartEqMeasurement';
 
 jest.mock('renderer/utils/FluidEqContext', () => ({
   useFluidEqContext: () => ({
-    smartEq: undefined,
     setSmartEq: () => undefined,
     getBandSetGeneration: () => 0,
     bypassed: [],
@@ -31,9 +30,13 @@ jest.mock('renderer/utils/I18nContext', () => ({
 }));
 jest.mock('renderer/utils/equalizerApi', () => ({
   setSmartEq: () => Promise.resolve(),
+  playSmartEqStep: () => Promise.resolve(),
 }));
 jest.mock('renderer/audio/songEqSession', () => ({
   noteSmartEqWrite: () => undefined,
+  noteSmartEqForming: () => undefined,
+  noteSmartEqHeld: () => undefined,
+  isSongSoundLent: () => false,
 }));
 jest.mock('renderer/audio/nowPlayingIdentity', () => ({
   useNowPlayingIdentity: () => ({ identity: { key: 'song' }, isPlaying: true }),
@@ -48,10 +51,6 @@ jest.mock('renderer/utils/continuousEq', () => ({
   useContinuousEq: () => true,
   setContinuousEq: () => undefined,
 }));
-jest.mock('renderer/utils/smartEqMode', () => ({
-  ...jest.requireActual('renderer/utils/smartEqMode'),
-  useSmartEqMode: () => 'target',
-}));
 jest.mock('renderer/audio/smartEqMeasurement', () => ({
   measureSource: jest.fn(),
 }));
@@ -63,6 +62,7 @@ const openTap = (done: Promise<never>) =>
     done,
     setSilent: () => undefined,
     restart: () => undefined,
+    hold: () => undefined,
   });
 
 describe('Smart correction over a tap that fails', () => {

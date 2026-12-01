@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /** Sharing the listener's own presets. See `en/presetShare.ts`. */
 export default {
   'presetShare.share': '分享 {name}',
-  'presetShare.menu.community': '分享到社区…',
+  'presetShare.menu.community': '发布到论坛…',
   'presetShare.menu.copyLink': '复制分享链接',
   'presetShare.menu.export': '导出…',
   'presetShare.linkCopied': '已复制分享链接',
@@ -88,6 +88,8 @@ export default {
   'presetShare.import.gone': '这个预设已不再分享。请改为索取它的代码。',
   'presetShare.import.offline':
     'FluidEQ 无法连接服务器来打开这个链接。请检查网络连接后重试。',
+  'presetShare.import.tooLarge':
+    '内容太大，不可能是预设。请粘贴帖子或链接本身。',
 
   'presetShare.link.title': '添加这个预设？',
   'presetShare.link.hint':

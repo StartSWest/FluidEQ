@@ -45,3 +45,9 @@ assets/studio/fluideq/skills/fluideq-hands/SKILL.md
 assets/studio/fluideq/skills/fluideq-artwork/SKILL.md
 assets/studio/fluideq/skills/fluideq-world-format/SKILL.md
 assets/studio/fluideq/skills/fluideq-ambient/SKILL.md
+
+# Desktop sharing's conformance vectors, a byte-for-byte copy of
+# FluidWallpapers' file (desktopShareUpstream.test.ts pins it). lint-staged
+# runs prettier --write on JSON through this ignore list, and a reformat would
+# break the pin.
+src/common/desktopShare/vectors.json

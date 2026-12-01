@@ -29,7 +29,7 @@ import { useTranslation } from './utils/I18nContext';
 import { useCurrentEngine } from './utils/audioEngineContext';
 import { useEnginePreamp, useEnginePreampReader } from './utils/enginePreamp';
 import { toggleGraphMeter, useGraphMeterHidden } from './utils/graphStyle';
-import writeLiveText from './utils/liveText';
+import writeLiveText, { writePacedLiveText } from './utils/liveText';
 import GraphViewSwitch from './components/GraphViewSwitch';
 import LiveFigure from './components/LiveFigure';
 import OutputLevelMeter from './graph/OutputLevelMeter';
@@ -114,10 +114,13 @@ const SideBar = ({
   const readingRef = useRef<HTMLSpanElement>(null);
   const readingTextRef = useRef<HTMLSpanElement>(null);
   const handleReading = useCallback((peakDb: number | null) => {
-    writeLiveText(
-      readingTextRef.current,
-      peakDb === null ? NO_READING : `${peakDb.toFixed(1)} dB`,
-    );
+    // The music's number at a readout's pace; no reading at once, with the
+    // look that goes with it (`writePacedLiveText` has why).
+    if (peakDb === null) {
+      writeLiveText(readingTextRef.current, NO_READING);
+    } else {
+      writePacedLiveText(readingTextRef.current, `${peakDb.toFixed(1)} dB`);
+    }
     readingRef.current?.classList.toggle('is-idle', peakDb === null);
   }, []);
 

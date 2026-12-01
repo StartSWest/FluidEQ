@@ -139,36 +139,71 @@ describe('the music a background hears', () => {
 describe('how hard the monitors draw', () => {
   const chosen = {
     frameRate: 'display',
-    resolution: 'auto',
-    autoFloor: 0.35,
-    upscaler: 'fsr',
-    smoothing: 'off',
+    quality: 'auto',
   } as const;
 
-  // The page draws by the scaler and the smoothing as much as by the rate and
-  // the size; comparing two of the five left a background on the scaler it
-  // started with, on the desktop and in the file, until something else moved.
-  it('takes every part of the window’s choice to the monitors and remembers it', () => {
+  // The page draws by the quality as much as by the rate; comparing only one
+  // of the two left a background on the choice it started with, on the
+  // desktop and in the file, until something else moved.
+  it('takes the window’s quality to the monitors and remembers its choice', () => {
     const { deps, file } = setup();
     const manager = createWallpaperManager(deps);
     manager.start(request({ displayIds: [2, 3] }));
 
-    manager.setPerformance({ ...chosen, upscaler: 'simple' });
+    manager.setPerformance({ ...chosen, quality: 'balanced' });
+    // At the backgrounds' own thirty, never the window's every frame.
     expect(
       mockSurfaces.map((surface) => surface.retunePerformance.mock.calls[0][0]),
     ).toEqual([
-      { ...chosen, upscaler: 'simple' },
-      { ...chosen, upscaler: 'simple' },
+      { frameRate: 'thirty', quality: 'balanced' },
+      { frameRate: 'thirty', quality: 'balanced' },
     ]);
-    expect(file().performance).toEqual({ ...chosen, upscaler: 'simple' });
+    expect(file().performance).toEqual({ ...chosen, quality: 'balanced' });
 
-    manager.setPerformance({ ...chosen, smoothing: 'best' });
-    expect(file().performance).toEqual({ ...chosen, smoothing: 'best' });
-    expect(mockSurfaces[0].retunePerformance).toHaveBeenCalledTimes(2);
+    manager.setPerformance({ ...chosen, frameRate: 'fifteen' });
+    expect(file().performance).toEqual({ ...chosen, frameRate: 'fifteen' });
+    expect(file().frameRate).toBe('thirty');
+    expect(mockSurfaces[0].retunePerformance).toHaveBeenLastCalledWith({
+      frameRate: 'thirty',
+      quality: 'auto',
+    });
 
     // The same choice again is not a change.
-    manager.setPerformance({ ...chosen, smoothing: 'best' });
-    expect(mockSurfaces[0].retunePerformance).toHaveBeenCalledTimes(2);
+    const calls = mockSurfaces[0].retunePerformance.mock.calls.length;
+    manager.setPerformance({ ...chosen, frameRate: 'fifteen' });
+    expect(mockSurfaces[0].retunePerformance).toHaveBeenCalledTimes(calls);
+  });
+
+  // Ivan, 2026-11-30: the backgrounds ran flat out at the graph's every
+  // frame. They draw at a rate of their own, which a Set sends.
+  it('draws every monitor at the backgrounds’ own rate, which a Set changes', () => {
+    const { deps, file } = setup();
+    const manager = createWallpaperManager(deps);
+    manager.setPerformance(chosen);
+    manager.start(request({ displayIds: [2, 3] }));
+    expect(mockSurfaces.map((surface) => surface.performance)).toEqual([
+      { frameRate: 'thirty', quality: 'auto' },
+      { frameRate: 'thirty', quality: 'auto' },
+    ]);
+    expect(manager.state().frameRate).toBe('thirty');
+
+    manager.start(request({ displayIds: [2], frameRate: 'sixty' }));
+    // Both monitors, not only the one the Set named: it is one setting.
+    expect(
+      mockSurfaces.map((surface) => surface.retunePerformance.mock.lastCall),
+    ).toEqual([
+      [{ frameRate: 'sixty', quality: 'auto' }],
+      [{ frameRate: 'sixty', quality: 'auto' }],
+    ]);
+    expect(file().frameRate).toBe('sixty');
+    expect(file().performance).toEqual(chosen);
+    expect(manager.state().frameRate).toBe('sixty');
+
+    // A Set that names no rate, as the manage dialog's switches send, keeps it.
+    const calls = mockSurfaces[0].retunePerformance.mock.calls.length;
+    manager.start(request({ displayIds: [2], motion: 'calm' }));
+    expect(mockSurfaces[0].retunePerformance).toHaveBeenCalledTimes(calls);
+    expect(file().frameRate).toBe('sixty');
   });
 
   // How the window turns a scene travels the same way: every monitor, and the
@@ -228,11 +263,11 @@ describe('how hard the monitors draw', () => {
   it('starts a monitor with the choice it was left with', () => {
     const { deps } = setup();
     const manager = createWallpaperManager(deps);
-    manager.setPerformance({ ...chosen, resolution: 'balanced' });
-    manager.start(request());
+    manager.setPerformance({ ...chosen, quality: 'full' });
+    manager.start(request({ frameRate: 'display' }));
     expect(mockSurfaces[0].performance).toEqual({
-      ...chosen,
-      resolution: 'balanced',
+      frameRate: 'display',
+      quality: 'full',
     });
   });
 });
@@ -313,11 +348,9 @@ describe('stopping', () => {
       pauseOnBattery: false,
       performance: {
         frameRate: 'thirty',
-        resolution: 'native',
-        autoFloor: 0.5,
-        upscaler: 'simple',
-        smoothing: 'off',
+        quality: 'full',
       },
+      frameRate: 'sixty',
       cameraControl: {
         key: 'ctrl' as const,
         move: 'drag' as const,
@@ -326,6 +359,7 @@ describe('stopping', () => {
       },
       tuning: { 'premium:alpine': { wave: { height: 0.4, position: 0.2 } } },
       screens: [],
+      cleared: [],
     });
     const manager = createWallpaperManager(deps);
     manager.start(request({ displayIds: [1, 2] }));
@@ -348,11 +382,9 @@ describe('coming back at launch', () => {
     pauseOnBattery: false,
     performance: {
       frameRate: 'display',
-      resolution: 'auto',
-      autoFloor: 0.35,
-      upscaler: 'fsr',
-      smoothing: 'off',
+      quality: 'auto',
     },
+    frameRate: 'thirty',
     cameraControl: {
       key: 'ctrl' as const,
       move: 'drag' as const,
@@ -360,6 +392,7 @@ describe('coming back at launch', () => {
       orbit: 'off' as const,
     },
     tuning: {},
+    cleared: [],
     screens: [
       {
         displayId: 30,
@@ -368,6 +401,8 @@ describe('coming back at launch', () => {
           wave: { height: 0.4, position: 0.65 },
           motion: 'calm',
         },
+        claimedAt: 0,
+        chosenIn: 'fluideq',
         monitor: {
           label: 'Odyssey G5',
           x: 2560,
@@ -383,6 +418,8 @@ describe('coming back at launch', () => {
           wave: { height: 1, position: 0 },
           motion: 'music',
         },
+        claimedAt: 0,
+        chosenIn: 'fluideq',
         monitor: {
           label: 'Portable',
           x: 5120,

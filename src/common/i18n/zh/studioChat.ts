@@ -76,6 +76,9 @@ const studioChat = {
   'studioChat.failed.tooLong':
     '这个聊天太长，Claude 已无法读取。请压缩它，或开始新聊天。',
   'studioChat.failed.said': 'Claude Code 的回复：“{words}”',
+  'studioChat.failed.model':
+    'Claude Code 拒绝了这个模型：你的 Claude 套餐或账号不包含它。请选择其他模型，然后重试。',
+  'studioChat.modelOthers': '其他版本',
   'studioChat.placeholderFirst': '描述你的场景…',
   'studioChat.placeholder': '提出修改，比如“让灯光随军鼓闪烁”',
   'studioChat.attach': '附上舞台',
@@ -119,6 +122,12 @@ const studioChat = {
   'studioChat.step.pictureNow': '正在制作图片 {file}…',
   'studioChat.step.make': '已用 Higgsfield 制作',
   'studioChat.step.makeNow': '正在用 Higgsfield 制作…',
+  'studioChat.step.makeAsked': '已向 Higgsfield 请求',
+  'studioChat.made.working': 'Higgsfield 正在制作图片…',
+  'studioChat.made.fetching': '正在取回图片…',
+  'studioChat.made.refused': 'Higgsfield 无法制作这张图片。',
+  'studioChat.made.unreadable': 'Higgsfield 已制作图片，但无法将其带入聊天。',
+  'studioChat.made.unfinished': '回复结束时，Higgsfield 还没有完成这张图片。',
   'studioChat.ask.toolTitle': '允许 Claude 使用 {tool}？',
   'studioChat.ask.toolBody':
     '这是你自己的 Claude Code 工具或插件。只有在你允许时，它才会在这台电脑上用你的账户运行。',
@@ -224,7 +233,7 @@ const studioChat = {
   'studioChat.limits.resets': '{time} 重置',
   'studioChat.limits.asOf': '截至 {time} · Claude 每次回答时更新',
   'studioChat.limits.none':
-    'Claude 回答过一条消息后，这里会显示 5 小时和每周的限额。',
+    'Claude Code 没有给出这个账户的 5 小时和每周限额。下次打开这里时会再次查询。',
   'studioChat.context.tokensOf': '{window} 个 token 中已用 {used}',
   'studioChat.context.explain':
     '每条消息都会带上整个对话。压缩会总结到目前为止的内容，之后的消息负担更小。',
@@ -253,6 +262,9 @@ const studioChat = {
   'studioChat.accounts.higgsfieldSignIn': '用 Higgsfield 登录',
   'studioChat.accounts.higgsfieldAbout': '什么是 Higgsfield？',
   'studioChat.accounts.checkAgain': '再次检查',
+  'studioChat.accounts.higgsfieldChecking':
+    '正在你的 Claude Code 中查找 Higgsfield…',
+  'studioChat.accounts.checking': '正在检查…',
 } as const;
 
 export default studioChat;

@@ -31,11 +31,14 @@ export const SurpriseIcon = () => (
  * A press of Surprise me: asks the library for a song, and turns the spark
  * on the press itself, before the library has answered, so the press is seen
  * the moment it lands. `sparkEnded` goes on the button's animation end.
+ *
+ * Given the ask, because the amp reaches the Library's player through its
+ * published deck (`libraryDeck.ts`) rather than through its session.
  */
-export const useSurprisePress = (
+export const useSurpriseSpark = (
+  surprise: () => Promise<string | null>,
   onAnswer?: (picked: string | null) => void,
 ) => {
-  const { surprise } = useLibraryPlayerSession();
   const [isSparking, setIsSparking] = useState(false);
   const press = () => {
     setIsSparking(true);
@@ -55,6 +58,14 @@ export const useSurprisePress = (
     }
   };
   return { press, isSparking, sparkEnded };
+};
+
+/** The same press, inside the Library's player, asking its session. */
+export const useSurprisePress = (
+  onAnswer?: (picked: string | null) => void,
+) => {
+  const { surprise } = useLibraryPlayerSession();
+  return useSurpriseSpark(surprise, onAnswer);
 };
 
 /**

@@ -347,6 +347,17 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.maker.lyricsReferenceHint':
     'Forneça a letra completa, incluindo linhas repetidas e marcadores como [Verso] ou [Refrão]. O FluidEQ mantém esse texto e usa reconhecimento de voz local para encontrar o tempo.',
   'karaoke.maker.referenceLyrics': 'Letra de referência',
+  'karaoke.maker.copyReference': 'Copiar numerada',
+  'karaoke.maker.copyReferenceHint':
+    'Copia estas linhas com seus números, para traduzi-las em outro lugar e colar a tradução aqui, com números e tudo',
+  'karaoke.maker.copyReferenceDone': 'Copiada',
+  'karaoke.maker.copyReferenceFailed':
+    'Não foi possível copiar as linhas. Tente de novo.',
+  'karaoke.maker.copyForAi': 'Copiar para IA',
+  'karaoke.maker.copyForAiHint':
+    'Copia estas linhas com um pedido para que uma IA de chat as traduza para o idioma que você vai colar, cantáveis e numeradas do mesmo jeito',
+  'karaoke.maker.aiPrompt':
+    'Traduza esta letra de música para {language}, só para meu uso pessoal: quero cantá-la no karaokê.\n- Mantenha a música. Dê a cada linha mais ou menos as mesmas sílabas do original, com as tônicas onde a melodia as coloca, para caber nas mesmas notas.\n- Mantenha as rimas onde o original rima, e o sentido, o tom e as imagens. Os versos devem ser lidos como uma canção coerente, não como uma tradução literal linha a linha.\n- Deixe cada linha numerada como uma só linha, com o seu número e na mesma ordem, e deixe as linhas entre [colchetes] exatamente como estão.\n- Responda só com as linhas numeradas, nada antes nem depois.',
   'karaoke.maker.wordTiming': 'Tempo da palavra',
   'karaoke.maker.lyricsWordCount': '{count} palavras na referência',
   'karaoke.maker.lyricsTimedCount': '{timed} de {total} com tempo',
@@ -516,7 +527,7 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.translation.remove': 'Remover este idioma',
   'karaoke.translation.target': 'Idioma da letra que você está colando',
   'karaoke.translation.paste':
-    'Cole a letra nesse idioma, uma linha para cada linha da música.',
+    'Cole a letra nesse idioma, uma linha para cada linha da música. Linhas numeradas, como Copiar numerada as entrega, também funcionam.',
   'karaoke.translation.mismatch':
     'A música tem {expected} linhas cantadas e este texto tem {received}. Alinhe-as com as linhas numeradas ao lado da caixa.',
   'karaoke.translation.fit': '{syllables} sílabas, {notes} notas',

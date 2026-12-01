@@ -4,8 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { MouseEvent } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { isMemberLookId } from 'common/memberScenes';
 import { useLastShown } from '../audio/lastShown';
 import { useLiveAudioCapture } from '../audio/LiveAudioContext';
@@ -30,7 +29,6 @@ import {
   useSelectedSceneLookId,
 } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
-import { reportError } from '../utils/logger';
 import { useUsableMemberScenes } from '../utils/memberScenes';
 import Marquee from './Marquee';
 import PlayerIcon from './PlayerIcon';
@@ -40,13 +38,14 @@ import PlayerSource from './PlayerSource';
 import type { TPlayerPage } from './PlayerMarkMenu';
 import { playerPaperFor } from './paperRules';
 import { useLibraryDeck } from './libraryDeck';
-import { usePlayerVisFull } from './playerLayout';
 import usePlayerTrace from './playerTrace';
 import { usePlaylistDeck } from './playlistDeck';
 import type { IGraphScenePack } from './useGraphScenePack';
 import usePlayerSource from './usePlayerSource';
-import switchVisFullScreen from './visFullScreen';
 import SongSoundChip from '../components/SongSoundChip';
+import { SupportPetPerched } from '../SupportPet';
+import { usePlayerPetShown } from './playerPet';
+import PlayerTuneCurves from './PlayerTuneCurves';
 
 interface IPlayerHeroProps {
   /** The Plus visualizer drawn behind the panel, when there is one. */
@@ -57,6 +56,8 @@ interface IPlayerHeroProps {
   trouble: ISceneTrouble | undefined;
   onRetry: (lookId: string) => void;
   onOpenPage: (page: TPlayerPage) => void;
+  /** A supporter's pet hears the music (`SupportPet`). */
+  hasContributed: boolean;
 }
 
 /**
@@ -67,8 +68,9 @@ interface IPlayerHeroProps {
  * A standard look is drawn here, in the panel. A Plus visualizer is drawn
  * by the layer behind the panel and the transport (`PlayerStage`), so it
  * runs on behind the keys under it; the panel only lays the song over it.
- * Either way a double-press on the picture takes the screen, and a second
- * one, or Escape, gives it back.
+ *
+ * The picture no longer takes the whole screen (Ivan, 2026-11-28: "remove
+ * the maximizer and the code that makes viz go into full screen").
  */
 const PlayerHero = ({
   scene,
@@ -76,11 +78,11 @@ const PlayerHero = ({
   trouble,
   onRetry,
   onOpenPage,
+  hasContributed,
 }: IPlayerHeroProps) => {
   const { t } = useTranslation();
-  const heroRef = useRef<HTMLElement>(null);
+  const isPetShown = usePlayerPetShown();
   const viewRef = useRef<HTMLDivElement>(null);
-  const isFull = usePlayerVisFull();
   const look = useGraphLook();
   const selectedLookId = useSelectedLookId();
   const sceneChosen = useSelectedSceneLookId();
@@ -114,25 +116,6 @@ const PlayerHero = ({
   const isFavorite =
     trackId !== undefined && playlists?.isFavorite(trackId) === true;
   const title = shown?.title ?? t('library.nothingPlaying');
-
-  const toggleFull = useCallback((next: boolean) => {
-    switchVisFullScreen(next, heroRef.current).catch((error: unknown) =>
-      reportError('Player full screen switch failed', error),
-    );
-  }, []);
-
-  useEffect(() => {
-    if (!isFull) {
-      return undefined;
-    }
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        toggleFull(false);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [isFull, toggleFull]);
 
   // Ctrl+G turns the grid under a measuring view on and off, as on the graph.
   useEffect(() => {
@@ -194,23 +177,10 @@ const PlayerHero = ({
   );
   const hasBox = box.width > 0 && box.height > 0;
 
-  // The picture is what takes the screen, never a control laid over it.
-  const onDoubleClick = (event: MouseEvent<HTMLElement>) => {
-    if (
-      event.target instanceof Element &&
-      event.target.closest('button, a, input, [role="menu"], .player-hero__now')
-    ) {
-      return;
-    }
-    toggleFull(!isFull);
-  };
-
   return (
     <section
-      ref={heroRef}
       className={`player-hero${scene ? ' has-scene' : ''}`}
       aria-label={t('player.deck.aria')}
-      onDoubleClick={onDoubleClick}
     >
       {isTrace && (
         <div className="player-hero__view" ref={viewRef} aria-hidden="true">
@@ -249,6 +219,9 @@ const PlayerHero = ({
         </div>
       )}
       <div className="player-hero__shade" aria-hidden="true" />
+      {/* Over the look or the scene, under the song's words and the keys,
+          while the sound is being tuned. */}
+      <PlayerTuneCurves />
       {/* No name over the picture, here or on the whole screen (Ivan,
           2026-10-25: "remove the indicator so the viz is fully visible",
           "also in fullscreen"): it lay over a scene's own score and title,
@@ -256,26 +229,16 @@ const PlayerHero = ({
       <div className="player-hero__top">
         {/* The approved amp's keys (Ivan, 2026-10-25): the desk lights and
             the desktop, which each follow a Plus scene and so stand only
-            beside one, and the full screen. A member's scene carries its
-            heart first. No window-colour modes: the amp is the Backdrop
-            whenever a Plus scene is on ("let's remove colour modes, always
-            backdrop only on the amp"). */}
+            beside one. A member's scene carries its heart first. No
+            window-colour modes: the amp is the Backdrop whenever a Plus
+            scene is on ("let's remove colour modes, always backdrop only on
+            the amp"). */}
         <span className="player-hero__keys">
           {scene && memberScene && (
             <SceneLikeButton key={memberScene.lookId} scene={memberScene} />
           )}
           {scene && <LightingToggle />}
           {scene && <GraphWallpaperToggle lookId={selectedLookId} />}
-          <button
-            type="button"
-            className="player-hero__key"
-            aria-pressed={isFull}
-            aria-label={t('graph.view.fullscreen')}
-            title={t('graph.view.fullscreen')}
-            onClick={() => toggleFull(!isFull)}
-          >
-            <PlayerIcon name="expand" />
-          </button>
         </span>
       </div>
       <div className="player-hero__now">
@@ -316,6 +279,9 @@ const PlayerHero = ({
             <PlayerIcon name="heart" />
           </button>
         )}
+        {/* The pet, sitting beside the song unless the amp's menu hides her
+            (Ivan, 2026-11-27, "B"). */}
+        {isPetShown && <SupportPetPerched hasContributed={hasContributed} />}
       </div>
     </section>
   );

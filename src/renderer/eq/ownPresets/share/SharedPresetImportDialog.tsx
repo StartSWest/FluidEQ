@@ -12,7 +12,10 @@ import { useFluidEqLayers } from '../../../utils/FluidEqContext';
 import { useTranslation } from '../../../utils/I18nContext';
 import PresetShareCard from './PresetShareCard';
 import useAddSharedPreset from './useAddSharedPreset';
-import useSharedPreset, { type TSharedPresetRead } from './useSharedPreset';
+import useSharedPreset, {
+  SHARED_TEXT_MAX,
+  type TSharedPresetRead,
+} from './useSharedPreset';
 
 interface ISharedPresetImportDialogProps {
   /**
@@ -30,6 +33,7 @@ const PROBLEM_KEY = {
   damaged: 'presetShare.import.damaged',
   gone: 'presetShare.import.gone',
   offline: 'presetShare.import.offline',
+  tooLarge: 'presetShare.import.tooLarge',
 } as const;
 
 const problemOf = (read: TSharedPresetRead | undefined) =>
@@ -85,6 +89,13 @@ const SharedPresetImportDialog = ({
       return;
     }
     setNote('');
+    // Refused by its size before a byte is read: a file a hundred times a
+    // preset's size is not one, and reading it whole would hang the window.
+    // Bytes, not characters: four is the most one character takes.
+    if (file.size > SHARED_TEXT_MAX * 4) {
+      setNote(t('presetShare.import.tooLarge'));
+      return;
+    }
     file
       .text()
       .then((contents) => {
@@ -117,7 +128,7 @@ const SharedPresetImportDialog = ({
       return;
     }
     setAdding(true);
-    add(found)
+    add(found, source ? { sharedId: source.id } : undefined)
       .then(() => {
         onClose();
         return true;

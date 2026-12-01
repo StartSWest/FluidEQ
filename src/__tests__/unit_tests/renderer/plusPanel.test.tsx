@@ -13,17 +13,13 @@ import {
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { STARTER_CREDITS } from '../../../common/sceneStore';
+import { pluralCategory } from '../../../renderer/utils/pluralCategory';
 import { subscribeAccountPanelRequests } from '../../../renderer/account/accountPanel';
 import { resetAccountStore } from '../../../renderer/account/accountStore';
 import { resetEntitlementStore } from '../../../renderer/account/entitlementStore';
-import {
-  registerRendererAddon,
-  resetRendererAddons,
-  type IAddonRailProps,
-} from '../../../renderer/addons';
 import CommunityPanel from '../../../renderer/community/CommunityPanel';
 import {
-  openPlusPlace,
   resetPlusNavigation,
   setBrowseFilters,
   usePlusNavigation,
@@ -71,7 +67,6 @@ beforeEach(() => {
   resetEntitlementStore();
   resetProfileStore();
   resetPlusNavigation();
-  resetRendererAddons();
   bridge.getAccountState.mockResolvedValue(signedIn);
   bridge.getEntitlementStatus.mockResolvedValue({ state: 'active' });
   bridge.plusProfile.mockResolvedValue({ ok: true, value: null });
@@ -166,41 +161,11 @@ describe('the Plus tab', () => {
     await renderPanel();
     expect(screen.getByText('Ivan C')).toBeInTheDocument();
     expect(screen.getByText('@ivan_c')).toBeInTheDocument();
-    // The app names no role of its own; an add-on may (`AccountBadge`).
+    // The card names no role.
     expect(screen.queryByText('profile.role.admin')).toBeNull();
     expect(
       screen.queryByRole('button', { name: 'profile.name.choose' }),
     ).toBeNull();
-  });
-
-  /**
-   * An add-on (`renderer/addons.ts`) brings its places to the rail, its
-   * place when one is open and its badge at the foot; the first test, with
-   * none, is the control.
-   */
-  it('shows an add-on’s places, its place and its badge through the slots', async () => {
-    registerRendererAddon({
-      name: 'test-addon',
-      places: ['addon:test'],
-      RailPlaces: ({ openPlace }: IAddonRailProps) => (
-        <button type="button" onClick={() => openPlace('addon:test')}>
-          test place
-        </button>
-      ),
-      Place: () => <p>inside the test place</p>,
-      AccountBadge: () => <span>test badge</span>,
-    });
-    await renderPanel();
-    expect(screen.getByText('test badge')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'test place' }));
-    expect(screen.getByText('inside the test place')).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('addon:test');
-  });
-
-  it('opens the gallery for a remembered add-on place no add-on offers', async () => {
-    openPlusPlace('addon:gone');
-    await renderPanel();
-    expect(screen.getByText('visualizers view')).toBeInTheDocument();
   });
 
   /** The member's own card at the foot of the rail is the way to the account. */
@@ -266,8 +231,11 @@ describe('the Plus tab', () => {
     const unsubscribe = subscribeAccountPanelRequests(requests);
     await renderPanel();
 
+    // Worded for the starter credits a new account gets — one since
+    // 2026-11-24 — in the form English counts that many in.
+    const plural = pluralCategory(STARTER_CREDITS, 'en');
     expect(
-      screen.getByRole('heading', { name: 'plus.signedOut.title.other' }),
+      screen.getByRole('heading', { name: `plus.signedOut.title.${plural}` }),
     ).toBeInTheDocument();
     expect(screen.getByText('plus.signedOut.free.title')).toBeInTheDocument();
     expect(
@@ -275,7 +243,7 @@ describe('the Plus tab', () => {
     ).toBeInTheDocument();
     // The way in twice: under the headline (shown narrow) and on the offer.
     const creates = screen.getAllByRole('button', {
-      name: /plus.signedOut.create plus.signedOut.createSub.other/,
+      name: `plus.signedOut.create plus.signedOut.createSub.${plural}`,
     });
     expect(creates).toHaveLength(2);
     creates.forEach((create) => {

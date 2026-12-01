@@ -1,8 +1,9 @@
 import type { IScenePack } from 'common/scenePacks';
-import { displayTickMs, isFrameDue } from '../utils/framePace';
+import { createPaceSchedule, displayTickMs } from '../utils/framePace';
 import type { ISceneCostReading } from './sceneHealth';
 import { decodeSceneArtwork } from './sceneArtwork';
 import { linksSettled } from './sceneCompile';
+import { markSceneStep, timeSceneStep } from './sceneLoadMarks';
 import {
   compileScene,
   createSceneContext,
@@ -140,6 +141,14 @@ let tickMs = 1000 / 60;
  */
 let shownFrames = 0;
 let shownAt = 0;
+/**
+ * The page's box turn the newest frame on the canvas was drawn for. The page
+ * is answered before a frame is drawn, so this, not the answer, is what says
+ * a frame for a new box has reached the canvas (`sceneCanvasHold.ts`).
+ */
+let shownTurn = 0;
+/** A program just built has not drawn yet (`markSceneStep`'s `first-draw`). */
+let firstDrawPending = false;
 
 const load = async (
   next: IScenePack,
@@ -173,16 +182,20 @@ const load = async (
   }
   // The last scene's slowest frame is not this one's to answer for.
   lastCostMs = 0;
-  let artwork: ImageBitmap | undefined;
+  // Decoded beside the compile, not ahead of it: the build starts its link
+  // at once and waits for the picture only where it needs it
+  // (`TSceneArtworkArrival`). Its own failure is read by the build; this
+  // branch only keeps a picture the build never waited for from being a
+  // rejection nobody heard.
+  const decoding = timeSceneStep('artwork-decode', () =>
+    decodeSceneArtwork(next),
+  );
+  decoding.catch(() => undefined);
   try {
-    artwork = await decodeSceneArtwork(next);
-    if (gl.isContextLost() || losses !== startedWithLosses) {
-      return { kind: 'lost' };
-    }
-    if (mine !== generation) {
-      return { kind: 'cancelled' };
-    }
-    const result = await compileScene(gl, next, artwork, controller.signal);
+    const context = gl;
+    const result = await timeSceneStep('compile', () =>
+      compileScene(context, next, decoding, controller.signal),
+    );
     if (
       mine !== generation ||
       gl.isContextLost() ||
@@ -203,6 +216,7 @@ const load = async (
     }
     program?.dispose();
     program = result.program;
+    firstDrawPending = true;
     // A different scene starts from the beginning of its clock, as the page's
     // own bookkeeping does; a new version of the same one carries on.
     if (pack?.id !== next.id) {
@@ -229,7 +243,12 @@ const load = async (
     }
     return { kind: 'compile', log: String(error) };
   } finally {
-    artwork?.close();
+    // The build has its textures, or has failed: the picture goes, now or
+    // whenever a decode the build did not wait for arrives.
+    decoding.then(
+      (artwork) => artwork?.close(),
+      () => undefined,
+    );
   }
 };
 
@@ -414,6 +433,7 @@ const render = (request: TDrawRequest, now: number): TSceneWorkerReply => {
     canvas.height = shown.height;
   }
 
+  const drawStartedAt = performance.now();
   clock.begin();
   gl.enable(gl.SCISSOR_TEST);
   gl.scissor(...scissorBox(clip, width, height));
@@ -430,18 +450,45 @@ const render = (request: TDrawRequest, now: number): TSceneWorkerReply => {
     });
   }
   clock.end();
+  if (firstDrawPending) {
+    // The new program's first frame: what the driver still does on first
+    // use, and the artwork's upload, land here.
+    firstDrawPending = false;
+    markSceneStep('first-draw', drawStartedAt);
+  }
   probing.drew(gl, shown.width, shown.height);
   shownFrames += 1;
   ledger.drew();
   shownAt = now;
+  shownTurn = request.turn;
   // No hand-off: the frame is committed when this task returns.
   return {
     kind: 'drawn',
     accent: program.musicAccent(),
     cost,
     skipped: false,
-    shown: { frames: shownFrames, atMs: shownAt },
+    shown: { frames: shownFrames, atMs: shownAt, turn: shownTurn },
   };
+};
+
+/**
+ * The listener's frame rate, kept on the display's own frames: the page's
+ * loop keeps the same schedule (`useSmoothFrames.ts`), so "60 a second" is
+ * sixty frames on the canvas on any display (`createPaceSchedule`).
+ */
+const paceSchedule = createPaceSchedule();
+
+/**
+ * Draws `request` at `now`; a frame that reached the canvas takes its slot
+ * in the listener's rate, and one the GPU made wait is tried again on the
+ * display's next frame.
+ */
+const drawPaced = (request: TDrawRequest, now: number): TSceneWorkerReply => {
+  const reply = render(request, now);
+  if (reply.kind === 'drawn' && !reply.skipped) {
+    paceSchedule.drawn(now, request.paceMs);
+  }
+  return reply;
 };
 
 /**
@@ -458,14 +505,15 @@ const tick = (now: number) => {
   if (latest === undefined) {
     return;
   }
-  const drawnAt = sceneClock.drawnAt();
-  if (
-    drawnAt !== undefined &&
-    !isFrameDue(now - drawnAt, latest.paceMs, tickMs)
-  ) {
+  // Nothing drawn since a pause or a new scene: this frame is drawn, and the
+  // listener's rate is kept from it.
+  if (sceneClock.drawnAt() === undefined) {
+    paceSchedule.restart();
+  }
+  if (!paceSchedule.isDue(now, latest.paceMs, tickMs)) {
     return;
   }
-  render(latest, now);
+  drawPaced(latest, now);
 };
 
 /**
@@ -474,14 +522,39 @@ const tick = (now: number) => {
  * nothing has been drawn yet — the scene's first picture, or its first after
  * being out of sight — so that one is not a refresh late.
  */
+/**
+ * The look's texture as last sent (`IEngineLookTexture`): the page sends its
+ * pixels once per key, so each frame that names the key alone is given them
+ * back here. Kept across a lost context, which builds the look's GL again
+ * and uploads from this.
+ */
+let keptTexture: { key: string; bitmap: ImageBitmap } | undefined;
+
+const keepTexture = (request: TDrawRequest): void => {
+  const texture = request.frame.look?.texture;
+  if (!texture) {
+    return;
+  }
+  if (texture.bitmap) {
+    if (keptTexture && keptTexture.bitmap !== texture.bitmap) {
+      keptTexture.bitmap.close();
+    }
+    keptTexture = { key: texture.key, bitmap: texture.bitmap };
+  } else if (keptTexture?.key === texture.key) {
+    texture.bitmap = keptTexture.bitmap;
+  }
+};
+
 const draw = (request: TDrawRequest): TSceneWorkerReply => {
+  keepTexture(request);
   latest = request;
   latestAt = performance.now();
   if (pacingFrame === undefined) {
     pacingFrame = scope.requestAnimationFrame(tick);
   }
   if (sceneClock.drawnAt() === undefined) {
-    return render(request, performance.now());
+    paceSchedule.restart();
+    return drawPaced(request, performance.now());
   }
   return {
     kind: 'drawn',
@@ -489,7 +562,7 @@ const draw = (request: TDrawRequest): TSceneWorkerReply => {
     cost: lastReading,
     skipped: false,
     intervalMs: sceneClock.intervalMs(),
-    shown: { frames: shownFrames, atMs: shownAt },
+    shown: { frames: shownFrames, atMs: shownAt, turn: shownTurn },
   };
 };
 

@@ -22,6 +22,7 @@ import karaoke from './karaoke';
 import karaokeScore from './karaokeScore';
 import eq from './eq';
 import app from './app';
+import appProcesses from './appProcesses';
 import look from './look';
 import video from './video';
 import library from './library';
@@ -35,12 +36,15 @@ import dspDynamics from './dspDynamics';
 import dspStageSave from './dspStageSave';
 import ownPresets from './ownPresets';
 import presetShare from './presetShare';
+import presetRating from './presetRating';
+import presetCommunity from './presetCommunity';
 import wavePreset from './wavePreset';
 import gaming from './gaming';
 import mic from './mic';
 import remoteAudio from './remoteAudio';
 import tour from './tour';
 import tour24 from './tour24';
+import tour26 from './tour26';
 import help from './help';
 import helpDetails from './helpDetails';
 import about from './about';
@@ -54,6 +58,7 @@ import studioPalette from './studioPalette';
 import studioStarter from './studioStarter';
 import plus from './plus';
 import store from './store';
+import subscription from './subscription';
 import creator from './creator';
 import termsNotice from './termsNotice';
 import engineHealth from './engineHealth';
@@ -80,12 +85,14 @@ import troubleshoot from './troubleshoot';
 import files from './files';
 import libraryTags from './libraryTags';
 import edit from './edit';
+import scene from './scene';
 
 const ru: Partial<Dictionary> = {
   ...karaoke,
   ...karaokeScore,
   ...eq,
   ...app,
+  ...appProcesses,
   ...look,
   ...video,
   ...library,
@@ -99,12 +106,15 @@ const ru: Partial<Dictionary> = {
   ...dspStageSave,
   ...ownPresets,
   ...presetShare,
+  ...presetRating,
+  ...presetCommunity,
   ...wavePreset,
   ...gaming,
   ...mic,
   ...remoteAudio,
   ...tour,
   ...tour24,
+  ...tour26,
   ...help,
   ...helpDetails,
   ...about,
@@ -118,6 +128,7 @@ const ru: Partial<Dictionary> = {
   ...studioStarter,
   ...plus,
   ...store,
+  ...subscription,
   ...creator,
   ...termsNotice,
   ...engineHealth,
@@ -144,6 +155,7 @@ const ru: Partial<Dictionary> = {
   ...files,
   ...libraryTags,
   ...edit,
+  ...scene,
 };
 
 export default ru;

@@ -33,6 +33,9 @@ const plus = {
   'plus.gallery.sort.weekUpdatedChosen': 'This week: updated',
   'plus.gallery.sort.weekUpdatedHint': 'new version',
   'plus.gallery.notMine': 'Not mine yet',
+  'plus.gallery.wallpapers': 'Live wallpapers',
+  'plus.gallery.wallpapersHint':
+    'Also list the live wallpapers made in FluidWallpapers',
   'plus.gallery.empty.weekNew': 'No new scenes this week yet.',
   'plus.gallery.empty.weekUpdated': 'No scene has been updated this week yet.',
   'plus.gallery.empty.allMine': 'You can already play every scene here.',
@@ -76,6 +79,7 @@ const plus = {
   'plus.card.updateTo': 'Update to v{version}',
   'plus.version.new': 'New version',
   'plus.card.newScene': 'New',
+  'plus.card.wallpaper': 'Wallpaper',
   'plus.move.badge': '3D',
   'plus.move.title': 'A 3D scene you can move',
   'plus.move.drag': 'drag',
@@ -91,32 +95,8 @@ const plus = {
   'plus.version.title': 'Versions',
   'plus.version.pageLine': 'Version {version} · {date}',
   'plus.version.whatsNew': "What's new in version {version}",
-  'plus.version.all': 'All versions ({count})',
   'plus.version.short': 'v{version}',
-  'plus.version.noNote': 'No note',
-  'plus.version.play': 'Play',
-  'plus.version.playLabel': 'Play version {version}',
-  'plus.version.playing': 'Playing',
-  'plus.version.playingLine':
-    'You are playing version {version}, kept on this computer.',
-  'plus.version.backToNewest': 'Back to the newest',
-  'plus.version.keptHere': 'Kept on this computer',
-  'plus.version.current': 'Current',
-  'plus.version.inLooks': 'In your looks',
-  'plus.version.onlyOne': 'This is the only version so far.',
   'plus.version.youHaveOut': 'You have v{have} · v{version} is out',
-  'plus.version.saveShort': 'Save',
-  'plus.version.saveLabel': 'Save version {version} on this computer',
-  'plus.version.saving': 'Saving…',
-  'plus.version.cancelSave': 'Cancel',
-  'plus.version.saved':
-    'Saved. Version {version} stays yours, even after the server lets it go.',
-  'plus.version.gone': 'No longer on the server',
-  'plus.version.failGone': 'The server no longer has version {version}.',
-  'plus.version.failOffline': 'Could not reach the server. Try again.',
-  'plus.version.failSignedOut': 'Sign in to save a version.',
-  'plus.version.failNotOwned': 'Only a scene you own can be saved.',
-  'plus.version.failFailed': 'Version {version} could not be saved.',
   'plus.card.open': 'Open {name}',
 
   'plus.like.label': 'Like {name} ({count} likes)',
@@ -208,18 +188,18 @@ const plus = {
   'plus.welcome.scene.prismBloom': 'Prism Bloom',
 
   // The tab before signing in (`VisualizersSignedOut`).
-  'plus.signedOut.title.one': 'Your first {count} scene is on us.',
+  'plus.signedOut.title.one': 'Your first scene is on us.',
   'plus.signedOut.title.few': 'Your first {count} scenes are on us.',
   'plus.signedOut.title.many': 'Your first {count} scenes are on us.',
   'plus.signedOut.title.other': 'Your first {count} scenes are on us.',
   'plus.signedOut.line':
-    'Create a free account and claim your starting credits. Each credit gets you a scene to keep for good.',
+    'Create a free account and claim your starting credit. It gets you a scene to keep for good.',
   'plus.signedOut.free.title': 'Free, no account needed',
   'plus.signedOut.free.body':
     'FluidEQ’s equaliser, audio effects, music playback and the graph’s standard looks. Use them without ever signing up.',
   'plus.signedOut.account.title': 'With a free account',
   'plus.signedOut.account.body':
-    'Get scenes from the gallery, your first ones free, and make your own scenes in the Studio.',
+    'Get scenes from the gallery, your first one free, and make your own scenes in the Studio.',
   'plus.signedOut.create': 'Create your free account',
   'plus.signedOut.createSub.one': 'and get {count} scene',
   'plus.signedOut.createSub.few': 'and get {count} scenes',
@@ -244,10 +224,10 @@ const plus = {
   'plus.signedOut.offerTitle.many': '{count} scenes, free',
   'plus.signedOut.offerTitle.other': '{count} scenes, free',
   'plus.signedOut.offerBody':
-    'A free account starts with one credit for each, and every scene you get stays yours for good.',
+    'A free account starts with one credit, and every scene you get stays yours for good.',
   'plus.signedOut.step.create': 'Create your account',
   'plus.signedOut.step.confirm': 'Confirm your email',
-  'plus.signedOut.step.pick': 'Pick your scenes to keep',
+  'plus.signedOut.step.pick': 'Pick your scene to keep',
   'plus.add.notOwned':
     'Get {name} first: it takes one credit, and then it goes in your looks.',
 } as const;

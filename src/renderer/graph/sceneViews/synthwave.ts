@@ -4,84 +4,215 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import type { IAnalysisBand, IAnalysisPlot } from '../analysis/analysisFrame';
+import type { IAnalysisBand } from '../analysis/analysisFrame';
 import {
   starShare,
-  clampUnit,
-  hash01,
   inkAt,
-  levelAtX,
   lightInkAt,
   rampAlong,
   type ISceneDrawn,
   type ISceneFrame,
-  type ISceneMusic,
-  type ISceneReading,
 } from './sceneFrame';
-import { createPeakHold, holdPeaks, type IPeakHold } from './scenePieces';
 import { floorInk } from '../../utils/windowInk';
+import {
+  FAR_EDGE_ALPHA,
+  FAR_LIT_FOOT,
+  FAR_LIT_TOP,
+  FAR_ROCK_DARKER,
+  NEAR_ROCK_DARKER,
+  RAILS,
+  RAIL_FAR,
+  RAIL_NEAR,
+  RUNGS,
+  farReach,
+  farTopAt,
+  gridFlash,
+  horizonAlpha,
+  landTopAt,
+  placeStars,
+  railSpread,
+  rangeHeight,
+  readSynthwave,
+  REFLECTION_REACH,
+  reflectionAlpha,
+  reflectionAt,
+  ridgeGlowAlpha,
+  skyGlowAlpha,
+  starAlpha,
+  sunCuts,
+  sunGlowAlpha,
+  sunGlowReach,
+  synthwaveCopy,
+  traceRange,
+  type ISynthwaveState,
+} from './synthwaveLayout';
+
+export { createSynthwaveState, type ISynthwaveState } from './synthwaveLayout';
 
 /**
- * SYNTHWAVE: a neon grid running to a horizon under a striped sun.
+ * SYNTHWAVE on the page: a neon grid rolling to a horizon under a striped
+ * sun, with a dusk sky, a far range in front of the sun's foot and the
+ * spectrum as a near range mirrored from the middle. The layout, and what
+ * the music moves, is `synthwaveLayout.ts`'s, which the engine paints from
+ * too (`engineLooks/synthwaveLook.ts`).
  *
- * The floor is a grid in perspective that rolls toward the viewer at the
- * music's pace and flashes on the beat. On the horizon the spectrum stands as
- * a range of mountains, mirrored from the middle — bass in the centre, treble
- * at the edges — dark inside and edged in neon, in front of a setting sun cut
- * by the bands every synthwave sun is cut by. The sun swells a little on the
- * kick; the stars above twinkle with the treble.
+ * The grid, the sky, the stars and the far range are scenery and reach the
+ * edges of the window at any height setting; the near range is the figure
+ * and answers the slider.
  *
- * The grid and the stars are scenery and reach the edges of the window at any
- * height setting; the mountains are the figure and answer the slider.
- *
- * The style editor: Colour by edges the range out from the middle bass to
- * treble, up from the horizon, or in one colour; Outline leaves the range as
- * its neon ridge alone at the line width; Opacity is how solid the rock is;
- * Lit peaks leaves the ridge of a moment ago dotted over it; Glow opens the
+ * The style editor: Colour by edges the near range from the bass at its sides
+ * to the treble in its middle, up from the horizon, or in one colour; Outline leaves it as its
+ * neon ridge alone at the line width; Opacity is how solid its rock is; Lit
+ * peaks leaves the ridge of a moment ago dotted over it; Glow opens the
  * sun's and the ridge's light. The range is one figure, so Pieces and Gap
  * have nothing here to move.
- *
- * Grid lines are two paths (the rails and the rungs), each stroked twice —
- * wide and faint, then thin and bright — for the neon; the stars are one path.
  */
 
-/**
- * Where the horizon sits, as a share of the band from its top. The numbers
- * and functions exported here are the layout the look's GPU painting
- * (`engineLooks/synthwaveLook.ts`) is drawn from as well.
- */
-const HORIZON = 0.56;
-/** The sun's radius against the band's depth and the plot's width. */
-const SUN_DEPTH = 0.34;
-const SUN_WIDTH = 0.15;
-/** Rails across the floor, and rungs between the horizon and the viewer. */
-export const RAILS = 26;
-export const RUNGS = 14;
-/** Stars in the sky, and points along each half of the range. */
-const STARS = 90;
-export const RANGE_POINTS = 64;
+const drawSky = (
+  frame: ISceneFrame,
+  sky: number,
+  horizon: number,
+  near: number,
+) => {
+  const { context, colours, music, window } = frame;
+  const alpha = skyGlowAlpha(music.energy, starShare());
+  const up = context.createLinearGradient(0, sky, 0, horizon);
+  up.addColorStop(0, inkAt(colours, 1, 0));
+  up.addColorStop(0.4, inkAt(colours, 1, alpha * 0.25));
+  up.addColorStop(1, inkAt(colours, 1, alpha));
+  context.fillStyle = up;
+  context.fillRect(0, sky, window.width, horizon - sky);
+  // The floor holds the dusk's light for its first stretch.
+  const down = context.createLinearGradient(0, horizon, 0, near);
+  down.addColorStop(0, inkAt(colours, 1, alpha * 0.6));
+  down.addColorStop(0.35, inkAt(colours, 1, alpha * 0.12));
+  down.addColorStop(1, inkAt(colours, 1, 0));
+  context.fillStyle = down;
+  context.fillRect(0, horizon, window.width, near - horizon);
+};
 
-export interface ISynthwaveState {
-  /** How far the floor has rolled, in rungs. */
-  roll: number;
-  /** The range's height out from the middle, and the ridge held over it. */
-  ridge: Float64Array;
-  peaks: IPeakHold;
-}
+const drawSun = (
+  frame: ISceneFrame,
+  state: ISynthwaveState,
+  cx: number,
+  sunY: number,
+  radius: number,
+  horizon: number,
+) => {
+  const { context, colours, music } = frame;
+  // Its glow first, which the beat opens a little, so the disc sits in it.
+  const reach = radius * sunGlowReach(music.pulse);
+  const glow = context.createRadialGradient(
+    cx,
+    sunY,
+    radius * 0.8,
+    cx,
+    sunY,
+    reach,
+  );
+  glow.addColorStop(
+    0,
+    inkAt(colours, 0.85, sunGlowAlpha(music.pulse, frame.glow)),
+  );
+  glow.addColorStop(1, inkAt(colours, 0.85, 0));
+  context.save();
+  context.beginPath();
+  context.rect(0, sunY - reach, frame.window.width, horizon - (sunY - reach));
+  context.clip();
+  context.fillStyle = glow;
+  context.beginPath();
+  context.arc(cx, sunY, reach, 0, Math.PI * 2);
+  context.fill();
+  context.restore();
+  // The disc down to the horizon, with its cuts taken out of it.
+  context.save();
+  const clip = new Path2D();
+  clip.rect(cx - radius, sunY - radius, radius * 2, horizon - (sunY - radius));
+  sunCuts(sunY, radius, horizon, state.slide, (y, height) => {
+    clip.rect(cx - radius, y, radius * 2, height);
+  });
+  // Even-odd: each cut is a hole in the disc's rectangle.
+  context.clip(clip, 'evenodd');
+  const face = context.createLinearGradient(0, sunY - radius, 0, sunY + radius);
+  // Pale at its crown, the window's far colour at its foot.
+  face.addColorStop(0, lightInkAt(colours, 0, 0.6, 1));
+  face.addColorStop(1, inkAt(colours, 1, 1));
+  context.fillStyle = face;
+  context.beginPath();
+  context.arc(cx, sunY, radius, 0, Math.PI * 2);
+  context.fill();
+  context.restore();
+};
 
-export const createSynthwaveState = (): ISynthwaveState => ({
-  roll: 0,
-  ridge: new Float64Array(RANGE_POINTS + 1),
-  peaks: createPeakHold(),
-});
+const drawFarRange = (
+  frame: ISceneFrame,
+  band: IAnalysisBand,
+  state: ISynthwaveState,
+  horizon: number,
+) => {
+  const { context, colours, window, music } = frame;
+  const reach = farReach(band, music.mid);
+  const ridge = new Path2D();
+  const steps = Math.max(24, Math.round(window.width / 8));
+  for (let step = 0; step <= steps; step += 1) {
+    const x = (step / steps) * window.width;
+    const y = farTopAt(state, x, window.width, horizon, reach);
+    if (step === 0) {
+      ridge.moveTo(x, y);
+    } else {
+      ridge.lineTo(x, y);
+    }
+  }
+  const rock = new Path2D(ridge);
+  rock.lineTo(window.width, horizon);
+  rock.lineTo(0, horizon);
+  rock.closePath();
+  const top = horizon - reach.low - reach.tall;
+  const fill = context.createLinearGradient(0, top, 0, horizon);
+  fill.addColorStop(0, floorInk(0.96, FAR_ROCK_DARKER));
+  fill.addColorStop(1, floorInk(0.96, NEAR_ROCK_DARKER));
+  context.fillStyle = fill;
+  context.fill(rock);
+  // The dusk catching its slopes, strongest at the foot.
+  const lit = context.createLinearGradient(0, top, 0, horizon);
+  lit.addColorStop(0, inkAt(colours, 1, FAR_LIT_TOP));
+  lit.addColorStop(1, inkAt(colours, 1, FAR_LIT_FOOT));
+  context.fillStyle = lit;
+  context.fill(rock);
+  context.save();
+  context.lineJoin = 'round';
+  context.strokeStyle = inkAt(colours, 0.9, FAR_EDGE_ALPHA);
+  context.lineWidth = 1.1;
+  context.stroke(ridge);
+  context.restore();
+};
 
-/** How far the floor's rails fan out, against the window's width. */
-export const railSpread = (windowWidth: number): number => windowWidth * 1.6;
-/** Where a rail meets the horizon and the viewer's edge, `at` -0.5..0.5. */
-export const RAIL_FAR = 0.04;
-export const RAIL_NEAR = 2.2;
-/** How bright the grid flashes on the beat. */
-export const gridFlash = (pulse: number): number => pulse * 0.4;
+const drawReflection = (
+  frame: ISceneFrame,
+  state: ISynthwaveState,
+  cx: number,
+  radius: number,
+  horizon: number,
+  near: number,
+) => {
+  const { context, colours, music } = frame;
+  const alpha = reflectionAlpha(music.energy, starShare());
+  // Brightest under the sun's middle and gone at its sides; laid in strips
+  // two pixels tall, each at its own light and width.
+  const across = context.createLinearGradient(cx - radius, 0, cx + radius, 0);
+  across.addColorStop(0, inkAt(colours, 0.7, 0));
+  across.addColorStop(0.5, inkAt(colours, 0.7, alpha));
+  across.addColorStop(1, inkAt(colours, 0.7, 0));
+  const reach = horizon + (near - horizon) * REFLECTION_REACH;
+  context.save();
+  context.fillStyle = across;
+  for (let y = horizon; y < reach; y += 2) {
+    const { light, half } = reflectionAt(y + 1, horizon, near, state.roll);
+    context.globalAlpha = light;
+    context.fillRect(cx - radius * half, y, radius * half * 2, 2);
+  }
+  context.restore();
+};
 
 const drawGrid = (
   frame: ISceneFrame,
@@ -101,8 +232,7 @@ const drawGrid = (
   const rungs = new Path2D();
   const depth = bottom - horizon;
   for (let rung = 0; rung < RUNGS; rung += 1) {
-    // Evenly spaced in depth, projected: close together at the horizon,
-    // wide apart at the viewer's feet.
+    // Evenly spaced in depth, projected: close at the horizon.
     const along = (rung + (roll % 1)) / RUNGS;
     const y = horizon + depth * along * along;
     rungs.moveTo(0, y);
@@ -128,119 +258,7 @@ const drawGrid = (
   context.restore();
 };
 
-/** Every star of a sky from `top` down to the horizon: where, and how big. */
-export const placeStars = (
-  music: Pick<ISceneMusic, 'clock' | 'treble'>,
-  windowWidth: number,
-  top: number,
-  horizon: number,
-  star: (x: number, y: number, size: number) => void,
-): void => {
-  for (let index = 0; index < STARS; index += 1) {
-    const x = hash01(index * 3.7) * windowWidth;
-    const y = top + hash01(index * 9.1) * (horizon - top) * 0.9;
-    const twinkle =
-      0.4 +
-      0.6 * Math.abs(Math.sin(music.clock * (1.5 + hash01(index) * 3) + index));
-    const size =
-      0.6 + twinkle * (0.6 + music.treble * 1.2) * hash01(index * 1.9);
-    star(x, y, size);
-  }
-};
-
-/** The stars' light, brighter with the treble. */
-export const starAlpha = (treble: number): number => 0.35 + treble * 0.5;
-
-const drawStars = (frame: ISceneFrame, top: number, horizon: number) => {
-  const { context, window, music } = frame;
-  const stars = new Path2D();
-  placeStars(music, window.width, top, horizon, (x, y, size) => {
-    stars.rect(x - size / 2, y - size / 2, size, size);
-  });
-  context.fillStyle = `rgba(255, 255, 255, ${starAlpha(music.treble).toFixed(3)})`;
-  context.fill(stars);
-};
-
-/** The sun's middle, above the horizon by a third of its radius. */
-export const sunCentre = (horizon: number, radius: number): number =>
-  horizon - radius * 0.3;
-
-/**
- * The bands the sun is cut by, each handed over as its top and height: thin
- * at the top of the cut, thicker toward the horizon, none on the upper half.
- */
-export const sunCuts = (
-  centreY: number,
-  radius: number,
-  horizon: number,
-  cut: (y: number, height: number) => void,
-): void => {
-  let y = centreY + radius * 0.02;
-  let gap = 2;
-  let bar = radius * 0.16;
-  while (y < horizon) {
-    cut(y + gap, bar);
-    y += gap + bar;
-    gap += 1.4;
-    bar = Math.max(2, bar * 0.8);
-  }
-};
-
-/** The sun's glow: how far it reaches against the sun, and its light. */
-export const sunGlowReach = (pulse: number): number => 1.6 + pulse * 0.3;
-export const sunGlowAlpha = (pulse: number, glow: number): number =>
-  0.22 + pulse * 0.15 + glow * 0.2;
-
-const drawSun = (
-  frame: ISceneFrame,
-  cx: number,
-  horizon: number,
-  radius: number,
-) => {
-  const { context, colours, music } = frame;
-  const centreY = sunCentre(horizon, radius);
-  context.save();
-  // The upper half whole, and below it the bands the sun is cut by.
-  const clip = new Path2D();
-  clip.rect(cx - radius, centreY - radius, radius * 2, radius * 1.02);
-  sunCuts(centreY, radius, horizon, (y, height) => {
-    clip.rect(cx - radius, y, radius * 2, height);
-  });
-  context.clip(clip);
-  const face = context.createLinearGradient(0, centreY - radius, 0, horizon);
-  face.addColorStop(0, lightInkAt(colours, 1, 0.35, 1));
-  face.addColorStop(1, inkAt(colours, 0.75, 1));
-  context.fillStyle = face;
-  context.beginPath();
-  context.arc(cx, centreY, radius, 0, Math.PI * 2);
-  context.fill();
-  context.restore();
-  // Its glow, which the beat opens a little.
-  const reach = radius * sunGlowReach(music.pulse);
-  const glow = context.createRadialGradient(
-    cx,
-    centreY,
-    radius * 0.8,
-    cx,
-    centreY,
-    reach,
-  );
-  glow.addColorStop(
-    0,
-    inkAt(colours, 0.85, sunGlowAlpha(music.pulse, frame.glow)),
-  );
-  glow.addColorStop(1, inkAt(colours, 0.85, 0));
-  context.fillStyle = glow;
-  context.beginPath();
-  context.arc(cx, centreY, reach, 0, Math.PI * 2);
-  context.fill();
-};
-
-/**
- * The ridge's paint, as Colour by says: out from the middle bass to treble
- * (the range is the spectrum read outward), up from the horizon, or one
- * colour. Heat reads as height here: the range is one figure, not pieces.
- */
+/** The near ridge's paint, as Colour by says. */
 const ridgeInk = (
   frame: ISceneFrame,
   horizon: number,
@@ -259,7 +277,7 @@ const ridgeInk = (
       const at = stop / stops;
       out.addColorStop(
         at,
-        lightInkAt(colours, Math.abs(at * 2 - 1), whiten, alpha),
+        lightInkAt(colours, 1 - Math.abs(at * 2 - 1), whiten, alpha),
       );
     }
     return out;
@@ -267,48 +285,8 @@ const ridgeInk = (
   return rampAlong(context, colours, [0, horizon], [0, top], whiten, alpha);
 };
 
-/** The horizon line's light, brighter on the beat. */
-export const horizonAlpha = (pulse: number): number => 0.6 + pulse * 0.3;
-
-/** How tall the range may stand in a copy's band. */
-export const rangeHeight = (band: IAnalysisBand): number =>
-  (band.bottom - band.top) * 0.38;
-
-/** The ridge's wide glow line: brighter on the beat and with the Glow. */
-export const ridgeGlowAlpha = (pulse: number, glow: number): number =>
-  0.25 + pulse * 0.2 + glow * 0.25;
-
-/**
- * The range's ridge, right to left through the middle: each point's x and
- * y, and where its ridge of a moment ago is held when Lit peaks shows it.
- */
-export const traceRange = (
-  state: ISynthwaveState,
-  accents: boolean,
-  plot: IAnalysisPlot,
-  cx: number,
-  horizon: number,
-  up: number,
-  tall: number,
-  point: (x: number, y: number, heldY: number | undefined) => void,
-): void => {
-  const width = plot.right - plot.left;
-  for (let at = RANGE_POINTS; at >= -RANGE_POINTS; at -= 1) {
-    const out = Math.abs(at);
-    // A little jaggedness of its own, so the range reads as rock.
-    const rough = 0.85 + 0.15 * hash01(Math.round(at * 1.3) + 11);
-    const x = cx + (at / RANGE_POINTS) * (width / 2);
-    const isHeld = accents && state.peaks.held[out] - state.ridge[out] > 0.03;
-    point(
-      x,
-      horizon + up * state.ridge[out] * tall * rough,
-      isHeld ? horizon + up * state.peaks.held[out] * tall * rough : undefined,
-    );
-  }
-};
-
-/** The spectrum as a range, mirrored from the middle. */
-const drawRange = (
+/** The spectrum as the near range, mirrored from the middle. */
+const drawNearRange = (
   frame: ISceneFrame,
   band: IAnalysisBand,
   horizon: number,
@@ -318,41 +296,14 @@ const drawRange = (
 ) => {
   const { context, plot, music, look } = frame;
   const tall = rangeHeight(band);
-  const up = band.flipped ? 1 : -1;
   const ridge: [number, number][] = [];
   const held = new Path2D();
-  traceRange(
-    state,
-    look.accents,
-    plot,
-    cx,
-    horizon,
-    up,
-    tall,
-    (x, y, heldY) => {
-      ridge.push([x, y]);
-      // The ridge a moment ago, left as a dotted line over the rock.
-      if (heldY !== undefined) {
-        held.rect(x - 1, heldY - 1, 2, 2);
-      }
-    },
-  );
-  const mountains = new Path2D();
-  mountains.moveTo(ridge[0][0], horizon);
-  ridge.forEach(([x, y]) => mountains.lineTo(x, y));
-  mountains.lineTo(ridge[ridge.length - 1][0], horizon);
-  mountains.closePath();
-  const top = horizon + up * tall;
-  if (look.filled) {
-    // Dark inside — the window's own floor — so the range stands in front
-    // of the sun.
-    const rock = context.createLinearGradient(0, top, 0, horizon);
-    rock.addColorStop(0, inkAt(frame.colours, 0.35, 0.55 * look.opacity));
-    rock.addColorStop(1, floorInk(0.92 * look.opacity, 0.35));
-    context.fillStyle = rock;
-    context.fill(mountains);
-    body?.addPath(mountains);
-  }
+  traceRange(state, look.accents, plot, cx, horizon, tall, (x, y, heldY) => {
+    ridge.push([x, y]);
+    if (heldY !== undefined) {
+      held.rect(x - 1, heldY - 1, 2, 2);
+    }
+  });
   const edge = new Path2D();
   ridge.forEach(([x, y], index) => {
     if (index === 0) {
@@ -361,9 +312,23 @@ const drawRange = (
       edge.lineTo(x, y);
     }
   });
+  const top = horizon - tall;
+  if (look.filled) {
+    const mountains = new Path2D(edge);
+    mountains.lineTo(ridge[ridge.length - 1][0], horizon);
+    mountains.lineTo(ridge[0][0], horizon);
+    mountains.closePath();
+    // Dark inside, the window's own floor, so it stands in front of all.
+    const rock = context.createLinearGradient(0, top, 0, horizon);
+    rock.addColorStop(0, inkAt(frame.colours, 0.35, 0.55 * look.opacity));
+    rock.addColorStop(1, floorInk(0.95 * look.opacity, NEAR_ROCK_DARKER));
+    context.fillStyle = rock;
+    context.fill(mountains);
+    body?.addPath(mountains);
+  }
   context.save();
   context.lineJoin = 'round';
-  const line = look.filled ? 1.5 : look.lineWidth;
+  const line = look.filled ? 1.6 : look.lineWidth;
   context.strokeStyle = ridgeInk(
     frame,
     horizon,
@@ -378,68 +343,23 @@ const drawRange = (
   context.stroke(edge);
   context.fillStyle = ridgeInk(frame, horizon, top, 0.5, 0.85);
   context.fill(held);
-  // The horizon line.
-  context.strokeStyle = inkAt(frame.colours, 0.9, horizonAlpha(music.pulse));
-  context.lineWidth = 1.5;
-  context.beginPath();
-  context.moveTo(0, horizon);
-  context.lineTo(frame.window.width, horizon);
-  context.stroke();
   context.restore();
 };
 
-/**
- * One frame's reading of the look, once for every copy: the floor rolled on
- * at the music's pace, and the range read bass in the middle, treble at the
- * edges, with its ridge held. Answers whether a held ridge is still falling.
- */
-export const readSynthwave = (
-  reading: Pick<ISceneReading, 'plot' | 'music' | 'xs' | 'levels' | 'deltaMs'>,
-  state: ISynthwaveState,
-): boolean => {
-  const { plot, music, xs, levels } = reading;
-  state.roll = (state.roll + music.step * (1.2 + music.bass * 2.4)) % 1000;
-  const width = plot.right - plot.left;
-  for (let out = 0; out <= RANGE_POINTS; out += 1) {
-    state.ridge[out] = clampUnit(
-      levelAtX(xs, levels, plot.left + (out / RANGE_POINTS) * width),
-    );
-  }
-  return holdPeaks(state.peaks, state.ridge, RANGE_POINTS + 1, reading.deltaMs);
-};
-
-/**
- * Where one copy's picture stands, drawn the right way up: its horizon, the
- * floor's near edge and the sky's far one — the window's edges when this is
- * the only copy, the band's own when the wave is mirrored (in the mirror the
- * window's bottom edge stands where its top would) — its middle, and its
- * sun's radius, swelling a little on the kick.
- */
-export const synthwaveCopy = (
-  band: IAnalysisBand,
-  copies: number,
-  plot: IAnalysisPlot,
-  windowHeight: number,
-  pulse: number,
-) => {
-  const depth = band.bottom - band.top;
-  let near = band.bottom;
-  let sky = band.top;
-  if (copies === 1) {
-    near = band.flipped ? band.top + band.bottom : windowHeight;
-    sky = band.flipped ? band.top + band.bottom - windowHeight : 0;
-  }
-  const radius = Math.min(
-    depth * SUN_DEPTH,
-    (plot.right - plot.left) * SUN_WIDTH,
-  );
-  return {
-    horizon: band.top + depth * HORIZON,
-    near,
-    sky,
-    cx: (plot.left + plot.right) / 2,
-    sun: radius * (1 + pulse * 0.04),
-  };
+const drawHorizon = (frame: ISceneFrame, horizon: number) => {
+  const { context, colours, music, window } = frame;
+  const alpha = horizonAlpha(music.pulse);
+  context.save();
+  context.strokeStyle = inkAt(colours, 0.9, alpha * 0.3);
+  context.lineWidth = 5;
+  context.beginPath();
+  context.moveTo(0, horizon);
+  context.lineTo(window.width, horizon);
+  context.stroke();
+  context.strokeStyle = lightInkAt(colours, 0.9, 0.3, alpha);
+  context.lineWidth = 1.5;
+  context.stroke();
+  context.restore();
 };
 
 export const drawSynthwave = (
@@ -458,22 +378,47 @@ export const drawSynthwave = (
       context.scale(1, -1);
     }
     const upright: IAnalysisBand = { ...band, flipped: false };
-    const { horizon, near, sky, cx, sun } = synthwaveCopy(
+    const { horizon, near, sky, cx, sun, sunY } = synthwaveCopy(
       band,
       bands.length,
       plot,
       window.height,
-      music.pulse,
+      music,
     );
+    const reach = farReach(upright, music.mid);
+    drawSky(frame, sky, horizon, near);
     if (starShare() > 0) {
-      drawStars(frame, sky, horizon);
+      const stars = new Path2D();
+      placeStars(
+        music,
+        window.width,
+        sky,
+        horizon,
+        { x: cx, y: sunY, radius: sun * 1.25 },
+        (x) =>
+          landTopAt(
+            state,
+            x,
+            plot,
+            window.width,
+            horizon,
+            reach,
+            rangeHeight(upright),
+          ),
+        (x, y, size) => stars.rect(x - size / 2, y - size / 2, size, size),
+      );
+      context.fillStyle = `rgba(255, 255, 255, ${starAlpha(music.treble).toFixed(3)})`;
+      context.fill(stars);
     }
+    drawSun(frame, state, cx, sunY, sun, horizon);
+    drawFarRange(frame, upright, state, horizon);
+    drawReflection(frame, state, cx, sun, horizon, near);
     drawGrid(frame, horizon, near, cx, state.roll);
-    drawSun(frame, cx, horizon, sun);
     // The body is gathered in the mirror's own space, so it is drawn back
     // through the same flip it was built in.
     const copyBody = body ? new Path2D() : undefined;
-    drawRange(frame, upright, horizon, cx, state, copyBody);
+    drawNearRange(frame, upright, horizon, cx, state, copyBody);
+    drawHorizon(frame, horizon);
     context.restore();
     if (body && copyBody) {
       body.addPath(
@@ -484,7 +429,8 @@ export const drawSynthwave = (
       );
     }
   });
-  // The floor rolls with the music; the listener keeps the loop awake while
-  // it plays (`hearMusic`), and a held ridge still settling does the same.
+  // The floor rolls and the cuts slide with the music; the listener keeps
+  // the loop awake while it plays (`hearMusic`), and a held ridge still
+  // settling does the same.
   return { moving: falling && frame.look.accents, body };
 };

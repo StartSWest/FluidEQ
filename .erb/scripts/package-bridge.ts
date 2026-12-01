@@ -24,7 +24,11 @@ import { spawn } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 
-import { pnpmLauncher } from './package-signed';
+import { pnpmLauncher, readSigningAccount } from './package-signed';
+import {
+  describePluginReport,
+  signNsisPluginsBeforePackaging,
+} from './sign-nsis-plugins';
 import { readFeed, signReleaseFeed } from './sign-update-feed';
 import { bridgeVersionOf } from '../../src/common/updateChannel';
 // eslint-disable-next-line import/no-relative-packages -- the version being bridged to is the app package's own
@@ -122,6 +126,29 @@ if (require.main === module) {
   console.log(
     `Bridge ${bridge.bridgeVersion}: unsigned, hands over to installers signed by "${bridge.publisherName}".`,
   );
+
+  // The bridge itself stays unsigned (2.4.x refuses a signed installer), but
+  // its installer loads the same NSIS plug-ins from %TEMP%, and Smart App
+  // Control refuses those unsigned (sign-nsis-plugins.ts). Signed whenever
+  // the signing account is here, as it is at a release.
+  try {
+    const account = readSigningAccount(process.env);
+    if (account) {
+      console.log(
+        describePluginReport(
+          signNsisPluginsBeforePackaging(account, pnpm),
+          account.publisherName,
+        ),
+      );
+    } else {
+      console.log(
+        'NSIS plug-ins: no signing account set, so they are packed as the cache holds them. Set the signing account for a release.',
+      );
+    }
+  } catch (error) {
+    console.error((error as Error).message);
+    process.exit(1);
+  }
   if (process.env.FLUIDEQ_UPDATE_URL) {
     console.log(
       `TEST FEED: hands over from ${process.env.FLUIDEQ_UPDATE_URL}, not the public releases. Do not publish it.`,

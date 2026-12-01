@@ -143,7 +143,12 @@ const dsp = {
   'dsp.normalizer.mode': '标准化模式',
   'dsp.rail.levelGroup': '音源电平',
   'dsp.rail.filtersGroup': '滤镜',
+  'dsp.rail.outputGroup': '输出电平',
+  'dsp.rail.turnOff': '关闭{name}',
+  'dsp.rail.turnOn': '开启{name}',
   'dsp.normalizer.independent':
+    '与预设无关：选择预设不会改变它，修改它也会保留你的预设。',
+  'dsp.master.independent':
     '与预设无关：选择预设不会改变它，修改它也会保留你的预设。',
   'dsp.normalizer.off': '关闭',
   'dsp.normalizer.truePeak': '真实峰值',
@@ -276,6 +281,7 @@ const dsp = {
   'dsp.eqPreset.vShape': 'V 形',
   'dsp.eqPreset.rock': '摇滚',
   'dsp.eqPreset.pop': '流行',
+  'dsp.eqPreset.dancePop': '舞曲流行',
   'dsp.eqPreset.ballad': '抒情歌',
   'dsp.eqPreset.jazz': '爵士',
   'dsp.eqPreset.classical': '古典',
@@ -801,6 +807,7 @@ const dsp = {
 
   'dsp.scope.rawSender': '正在发送未经处理的音频。效果在接收电脑上应用。',
   'tabs.dsp': 'DSP',
+  'dsp.eqPresetGroup.mic': '麦克风',
 };
 
 export default dsp;

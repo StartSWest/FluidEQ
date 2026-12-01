@@ -5,18 +5,22 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import Knob from '../widgets/Knob';
-import { TONE_MAX_DB } from '../../common/tone';
+import { toneTravel } from '../../common/tone';
 import { useTranslation } from '../utils/I18nContext';
 import EqCutKnob from './EqCutKnob';
+import ToneTiltEnds from './ToneTiltEnds';
 import { TONE_CONTROLS } from './useTone';
 import { type TEqPageActions } from './useEqPageActions';
 
 /**
- * The Tone tab: the low cut, Bass, Mid and Treble, and the high cut, on
- * dials across the tab, the cuts either side as they sit on the graph. It
+ * The Tone tab: the low cut, Bass, Mid, Treble and Tilt, and the high cut,
+ * on dials across the tab, the cuts either side as they sit on the graph. It
  * stood in the band editor's row while no band was selected; with a tab of
  * its own it is there whether or not a band is, and says what it is: a layer
  * of its own, drawn as the Tone line, that leaves the bands alone.
+ *
+ * Tilt has no one place on the graph to name it by, so its dial carries the
+ * two directions it turns the sound, at the ends of its travel.
  */
 const EqToneTab = ({ actions }: { actions: TEqPageActions }) => {
   const { t } = useTranslation();
@@ -25,17 +29,13 @@ const EqToneTab = ({ actions }: { actions: TEqPageActions }) => {
     <div className="eq-tone-tab">
       <div className="eq-flat-editor eq-flat-editor--tone">
         <EqCutKnob cut="low" />
-        {TONE_CONTROLS.map(({ knob, labelKey }) => (
-          <div
-            key={knob}
-            className="eq-flat-editor__control eq-flat-editor__control--centred"
-          >
-            <span>{t(labelKey)}</span>
+        {TONE_CONTROLS.map(({ knob, labelKey }) => {
+          const dial = (
             <Knob
               name={t(labelKey)}
               value={tone[knob]}
-              min={-TONE_MAX_DB}
-              max={TONE_MAX_DB}
+              min={-toneTravel(knob)}
+              max={toneTravel(knob)}
               isDisabled={isToneDisabled}
               step={0.1}
               unit="dB"
@@ -43,8 +43,24 @@ const EqToneTab = ({ actions }: { actions: TEqPageActions }) => {
               onReset={() => resetTone(knob)}
               handleChange={(newValue) => turnTone(knob, newValue)}
             />
-          </div>
-        ))}
+          );
+          return (
+            <div
+              key={knob}
+              className="eq-flat-editor__control eq-flat-editor__control--centred"
+              title={knob === 'tilt' ? t('eq.tone.tiltHint') : undefined}
+            >
+              <span>{t(labelKey)}</span>
+              {knob === 'tilt' ? (
+                <ToneTiltEnds value={tone.tilt} isDisabled={isToneDisabled}>
+                  {dial}
+                </ToneTiltEnds>
+              ) : (
+                dial
+              )}
+            </div>
+          );
+        })}
         <EqCutKnob cut="high" />
       </div>
       <p className="eq-tone-tab__note">

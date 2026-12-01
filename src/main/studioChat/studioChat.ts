@@ -28,17 +28,26 @@ import createChatQueue from './chatQueue';
 import createChatSessions from './chatSessions';
 import createChatShown from './chatShown';
 import createChatTurns from './chatTurns';
+import { fetchMadeFromWeb } from './chatPicturesFlow';
 import { readNoteFirst, readNotePressed, readNoteTranslation } from './noteDue';
 import createChatUsage from './chatUsage';
 import createUsageRead from './chatUsageRead';
 import createChatWindow from './chatWindow';
+import createPlanUsage from './planUsage';
 import registerChatHandlers from './chatHandlers';
 import { createPastChats } from './pastChats';
 import { createTranscripts } from './chatTranscript';
 import createTranscriptCache from './transcriptCache';
 import { stageViewLine } from '../studioAgent/viewsTool';
-import { findClaudeCode, startClaudeCode, systemEnv } from './claudeCode';
-import { createClaudeModels } from './claudeModels';
+import createAccountSwitch from './accountSwitch';
+import {
+  claudeConfigFolder,
+  findClaudeCode,
+  signedInAccount,
+  startClaudeCode,
+  systemEnv,
+} from './claudeCode';
+import { createClaudeModels, CREDENTIALS, watchFolder } from './claudeModels';
 import {
   readShippedSkills,
   removeOldChatPlugin,
@@ -100,8 +109,6 @@ export const createStudioChat = ({
   logger,
 }: IStudioChatDeps) => {
   const root = path.join(userDataDir, 'studio-chat');
-  // What Claude Code offers, asked once in this run of the app.
-  const claudeModels = createClaudeModels({ dir: root, logger });
   const transcripts = createTranscripts(root);
   const { transcriptOf, save, saveWith, unload } = createTranscriptCache(
     transcripts,
@@ -109,6 +116,13 @@ export const createStudioChat = ({
   );
   const chatWindow = createChatWindow(getMainWindow);
   const { pageOf, fromWindow, handle } = chatWindow;
+  // What Claude Code offers, asked at the first picker and again whenever
+  // Claude Code changes; every picker in the window hears a change.
+  const claudeModels = createClaudeModels({
+    dir: root,
+    logger,
+    onChange: (models) => pageOf()?.send('studio-chat-models-changed', models),
+  });
   // The message being written, kept per project until it is sent.
   createChatDrafts({ root, handle });
 
@@ -126,6 +140,7 @@ export const createStudioChat = ({
       sessions.get(projectId)?.controller?.signal ?? nothingRunning.signal,
     door,
     version,
+    ...(mustAsk ? { stillOutside: mustAsk } : {}),
     ...(logger ? { logger } : {}),
   });
 
@@ -145,17 +160,15 @@ export const createStudioChat = ({
   };
 
   const usage = createChatUsage({
-    root,
     contextOf: (projectId) => transcriptOf(projectId).context,
     setContext: (projectId, context) => {
       transcriptOf(projectId).context = context;
     },
     send: (channel, payload) => pageOf()?.send(channel, payload),
-    ...(logger ? { logger } : {}),
   });
 
-  // The plan's usage, asked of Claude Code: of a chat's own process when one
-  // runs (`askUsage`), of one started for the question when none does.
+  // The plan's usage, always asked of a Claude Code started for the question,
+  // which names the account it read it for (`planUsage.ts`).
   const usageRead = createUsageRead({
     executable: () => findClaudeCode(systemEnv()),
     start: (executable, args, cwd) =>
@@ -165,7 +178,14 @@ export const createStudioChat = ({
         windowsHide: true,
       }),
     cwd: root,
-    onUsage: (use) => usage.note(undefined, use),
+    onReading: (reading) => planUsage.reading(reading),
+    onEnded: () => planUsage.ended(),
+  });
+  const planUsage = createPlanUsage({
+    root,
+    read: usageRead.read,
+    send: (news) => pageOf()?.send('studio-chat-limits', news),
+    ...(logger ? { logger } : {}),
   });
   const queue = createChatQueue((projectId, queued) =>
     pageOf()?.send('studio-chat-queue', { projectId, queued }),
@@ -193,6 +213,7 @@ export const createStudioChat = ({
     dropAsks: pictures.asks.drop,
     isPublished,
     galleryAt,
+    fetchMade: fetchMadeFromWeb,
   });
 
   // The copy of the skills the first version kept here: the chat loads
@@ -218,10 +239,38 @@ export const createStudioChat = ({
     );
   }
 
+  // The Claude account signed in, followed from the first chat on: a switch
+  // ends the chats still on the account left (`chatSessions.switched`).
+  const accountSwitch = createAccountSwitch({
+    who: () => signedInAccount(),
+    folder: () => claudeConfigFolder(systemEnv()),
+    file: CREDENTIALS,
+    watch: watchFolder,
+    switched: () => chatSessions.switched(),
+  });
+
   const chatSessions = createChatSessions({
     root,
     ...(mustAsk ? { mustAsk } : {}),
+    following: accountSwitch.follow,
+    // What waited on a chat ended for a switch goes on, on the new account,
+    // as it would have on the old one; a chat answering again by then reads
+    // it at its next step.
+    retired: (projectId, folder) => {
+      if (isBusy(projectId)) {
+        return;
+      }
+      const waiting = queue.takeWaiting(projectId);
+      if (waiting.length > 0) {
+        dispatch(projectId, folder, waiting).catch((error: unknown) => {
+          logger?.warn(
+            `What waited in a Studio chat did not go on after the Claude account changed: ${String(error)}`,
+          );
+        });
+      }
+    },
     offered: (model) => isStudioChatModelOffered(claudeModels.known(), model),
+    refuse: claudeModels.refuse,
     sessions,
     launcher,
     transcriptOf,
@@ -231,6 +280,7 @@ export const createStudioChat = ({
     queue,
     pictures,
     noteUsage: (projectId, use) => usage.note(projectId, use),
+    answered: () => planUsage.answered(),
     skills: () => {
       const dir = shippedPluginDir();
       try {
@@ -247,7 +297,7 @@ export const createStudioChat = ({
     },
     ...(logger ? { logger } : {}),
   });
-  const { sessionFor, askUsage } = chatSessions;
+  const { sessionFor } = chatSessions;
 
   const { sceneChat } = createChatTargets(agentProject);
 
@@ -460,6 +510,10 @@ export const createStudioChat = ({
   registerChatHandlers({
     handle,
     models: claudeModels.list,
+    signedIn: () => {
+      claudeModels.refresh();
+      accountSwitch.check();
+    },
     agentProject,
     isBusy,
     activeChat,
@@ -479,22 +533,22 @@ export const createStudioChat = ({
     },
     entriesOf: (projectId) => transcriptOf(projectId).entries,
     versionsOf: transcripts.versionsOf,
-    // The card shows the last reading at once and asks for a new one, which
-    // reaches it as a report.
-    limits: () => {
-      const running = sessions.values().next().value;
-      if (running) {
-        askUsage(running.process);
-      } else {
-        usageRead.read();
-      }
-      return usage.limits();
-    },
+    // The card shows the account's last reading at once and, past the
+    // minute, asks for a new one, which reaches it as news.
+    limits: planUsage.ask,
   });
 
   return {
+    /**
+     * The member trusted a scene from outside FluidEQ: its waiting card is
+     * one of their own now. Its next question in this reply asks as one of
+     * theirs too (`chatSessions.ts`), and its next reply runs on their own
+     * Claude Code rules.
+     */
+    trusted: (projectId: string) => pictures.asks.trusted(projectId),
     dispose: () => {
       chatWindow.dispose();
+      accountSwitch.dispose();
       usageRead.dispose();
       pictures.dispose().catch(() => undefined);
       past.dispose();

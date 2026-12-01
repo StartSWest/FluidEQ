@@ -349,6 +349,24 @@ Everything worth knowing about them is available through commands:
   quick pick reverted with no message. If a change to `src/common` seems not to
   have taken effect, restart `pnpm dev` before believing anything else; the
   pattern list only takes effect when electronmon starts.
+- **A landing can overflow the dev restarter's watcher, and used to leave
+  main on the old code for hours.** electronmon watches the whole checkout
+  with one recursive `fs.watch` — worktrees and builds included — and a
+  landing that rewrites twenty files overflows Windows' change buffer, which
+  arrives as one change with no name. Unpatched, watchboy reported nothing
+  then, and dropped most of the files it was told about by name for being
+  older than the newest file seen; on 2026-11-26 main ran 15:00's code until
+  19:27 through two landings while the window hot-reloaded, and refused what
+  the new window sent. No quit was involved: none was asked for.
+  `patches/watchboy@0.4.3.patch` re-checks every watched file on a nameless
+  event and judges each by its own mtime (`devMainRestartWatch.test.ts`);
+  `patches/electronmon@2.0.4.patch` restarts main for a loaded file that
+  comes back after a removal, and prints `waiting: the app has not quit...`
+  for each change dropped while it waits on a quit
+  (`devMainRestartMonitor.test.ts`). Main logs `FluidEQ is quitting:` when
+  it holds a quit for its writes and again when it lets it go — a first line
+  with no second is a quit that stalled. A change to either patch reaches
+  `pnpm dev` only after `pnpm install` in that checkout and a restart.
 - **In dev, the Studio's chats outlive a main restart; a real quit ends
   them.** Under electronmon each chat's Claude Code runs beneath a helper
   started apart from main (`chatRelayBoot.cjs`, Electron as Node), through
@@ -744,7 +762,9 @@ Everything worth knowing about them is available through commands:
   by hand. Saved with the profile (`getCurrentPreset`, and restored by
   `getStateForAudioDevice`), drawn as its own chartreuse line at full
   strength, with a chip in Also applied whose × clears it alone; Clear EQ
-  clears it with the bands, the EQ chip's × does not. The shapes are
+  clears the bands only and never the Tone tab (its dials and the cuts),
+  which Reset Tone clears (Ivan, 2026-11-26: "Clear EQ cannot reset the
+  tone, for that we have Reset Tone"). The shapes are
   Butterworth shelves at 100 Hz and 10 kHz and a 1 kHz bell at Q 0.7 —
   Butterworth because that is the only shelf the engine builds
   analog-matched, so Your EQ's Precise/Classic moves all three dials (a Q of
@@ -1077,8 +1097,8 @@ Everything worth knowing about them is available through commands:
   takes ownership of `%ProgramData%\FluidEQ` and `engine\` (the app creates
   them unelevated when it first asks for the config folder, and an owner can
   rewrite any permission), then: Users read on the root, modify on
-  `config\`, append-only on `setup.log`; `backup\`, `apo-off\` and `slots\`
-  read-only to them, because a deleted record left a detach or an uninstall
+  `config\`, append-only on `setup.log`; `backup\`, `apo-off\`,
+  `mic-own-off\` and `slots\` read-only to them, because a deleted record left a detach or an uninstall
   nothing to restore somebody's effects from; LOCAL SERVICE modify on the
   root by name, for the statuses and `engine.log` (`acl.h`). Anything the app
   writes outside `config\` fails for a standard user on an installed engine.
@@ -1162,6 +1182,37 @@ Out-String` (or any other capture) is what actually waits for it and shows
   leaves the switch made and the other engine registered, which is where every
   version before this left it. The APO class ids are written down twice — in
   `fx_list.cpp` and in `windows-audio-devices.ps1` — and must agree.
+- **A microphone's own effects come off only on the Mic tab's switch, and
+  go back byte for byte.** A headset's or a laptop's driver registers its
+  own voice processing on the capture endpoint (Razer's, Realtek's), and in
+  front of FluidEQ's rack it cleans and levels a voice twice. The rail's
+  first stage lists them and its switch runs `suspend-mic-effects <guid>`
+  or `restore-mic-effects <guid>` with `--restart-audio`: one Windows prompt
+  each way, never on its own. `plan_suspend_others` (`own_effects.cpp`)
+  mirrors the singles and the legacy pair forward into the lists, as an
+  attach does, and then leaves FluidEQ's class id and nothing else in them;
+  the single values and the legacy pair are never written, which
+  `write_fx_values` refuses anyway, and Windows does not read them while a
+  list exists. What the endpoint held is recorded first under
+  `<engine root>\mic-own-off\<guid>.json`, so a run that dies between the
+  record and the write still has it to put back. `plan_restore_own` writes
+  that record back exactly while the engine is in the slot it was in, and
+  goes through `plan_restore_apo` (the record, with our attach re-applied)
+  when it has moved. A detach puts a mic's effects back before taking the
+  engine off, and `uninstall` restores every record, folded into its
+  "somebody else's effects" verdict. What the card shows is the helper's
+  own reading — `runs` (Windows' reading rules: per slot, the list, else
+  the single; the legacy pair only with no modern values), `ownEffectsOff`
+  and `ownEffectsTaken` — never a guess from the app's side. Each effect is
+  named by `setup/apo_lookup.cpp` + `apo_names.cpp` (read-only): the
+  AudioProcessingObjects FriendlyName, the CLSID class name, the DLL's
+  version description, then the effects component's own driver key —
+  Windows 11 "audio effects components" register their name only there, not
+  under `HKLM\SOFTWARE\Classes`, which is why every name once read
+  "unnamed". A worded name beats a code-like one, and the driver kit's
+  placeholder company ("Windows (R) Win 7 DDK provider") is never the maker.
+  Only an endpoint `list_capture_endpoints` finds is accepted: an output's
+  effects are its own business.
 - **Installed, attached, and never once created by Windows is its own state,
   and the app repairs it.** Two machine-wide things decide whether
   `audiodg.exe` will load this effect at all: `DisableProtectedAudioDG`, and
@@ -1632,6 +1683,27 @@ Out-String` (or any other capture) is what actually waits for it and shows
   breaks one plays its shader, and the reasons travel as codes
   (`worldNotes.ts`) that the Studio says in the member's language and the
   agent door in English.
+- **A look's texture is printed by the engine, so every scene look marks its
+  body** (Ivan, 2026-11-26: "the picture background performance sucks",
+  "the patterns are slow"). A texture used to take a look off the engine and
+  draw it whole on the page — 26-33 ms a frame in software raster against 7
+  plain. Now the measuring views texture their bodies where `paintSpectrum`
+  and `barRows` do (`anTexturedBody`, `lookTextured`), and each scene look
+  calls `lookBody(cover)` wherever it paints a piece its page drawing adds to
+  `body`; `withTexture` (`engineLooks.ts`) prints over that once the look
+  has painted. A new scene look, or a new solid piece in one, that does not
+  mark it shows no texture on the engine and nothing fails. Only designed
+  looks keep a texture on the page. A picture is decoded once and redrawn at
+  the device pixels it covers (`texturePictures.ts`), and travels to the
+  worker once per key (`textureOnce.ts`) — never a bitmap in every frame.
+  A pattern has a size of its own (`patternSize`, 16 before 2026-11-27),
+  apart from a picture's 192 (`textureSize`): every painter, page or engine,
+  takes the size from `lookTexturePaint`, and a new one that reads
+  `textureSize` itself draws a pattern twelve times too large. Engine and
+  page were measured pixel-identical at 8-128 px on 1x to 2x displays, the
+  engine's own look shader compiled on the page's WebGL beside the page's
+  painter: the scene worker refuses software GL (no non-blocking compile),
+  so a headless harness never shows the engine itself.
 - **A model is checked the way three's `GLTFLoader` reads it, never the way
   the format says a file is written** (`worldModelCheck.ts` and its two
   parts, vendored to the server). The loader keeps the LAST JSON chunk and

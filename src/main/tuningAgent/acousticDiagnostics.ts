@@ -9,10 +9,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * before/after measurement deltas built on FluidEQ's own `referenceCurve.ts`.
  */
 
-import {
-  REFERENCE_SHAPE,
-  REFERENCE_SLOPE_DB_PER_DECADE,
-} from '../../common/referenceCurve';
+import { REFERENCE_SLOPE_DB_PER_DECADE } from '../../common/referenceCurve';
 
 export interface IIsoBandReading {
   frequencyHz: number;
@@ -40,44 +37,12 @@ const SILENCE_FLOOR_DB = -120;
 const round1 = (value: number): number => Math.round(value * 10) / 10;
 const round2 = (value: number): number => Math.round(value * 100) / 100;
 
-/** Log-frequency linear interpolation of FluidEQ's `REFERENCE_SHAPE`. */
-const interpolateReferenceShape = (hz: number): number => {
-  const points = REFERENCE_SHAPE;
-  if (points.length === 0) {
-    return 0;
-  }
-  if (hz <= points[0].frequency) {
-    return points[0].level;
-  }
-  const last = points[points.length - 1];
-  if (hz >= last.frequency) {
-    return last.level;
-  }
-  const logHz = Math.log10(hz);
-  for (let i = 0; i < points.length - 1; i += 1) {
-    const a = points[i];
-    const b = points[i + 1];
-    if (hz >= a.frequency && hz <= b.frequency) {
-      const span = Math.log10(b.frequency) - Math.log10(a.frequency);
-      const t = span > 0 ? (logHz - Math.log10(a.frequency)) / span : 0;
-      return a.level + t * (b.level - a.level);
-    }
-  }
-  return 0;
-};
-
 /**
  * Expected commercial-master energy (dB relative to 1 kHz) at `hz`, matching
- * FluidEQ's Smart EQ reference slope (`-11 dB/decade`) + `REFERENCE_SHAPE`.
+ * FluidEQ's Smart EQ Balance reference slope (`-11 dB/decade`).
  */
-export const referenceRelToMidDb = (hz: number): number => {
-  const safeHz = Math.max(20, hz);
-  const at1k = interpolateReferenceShape(1000);
-  return (
-    REFERENCE_SLOPE_DB_PER_DECADE * Math.log10(safeHz / 1000) +
-    (interpolateReferenceShape(safeHz) - at1k)
-  );
-};
+export const referenceRelToMidDb = (hz: number): number =>
+  REFERENCE_SLOPE_DB_PER_DECADE * Math.log10(Math.max(20, hz) / 1000);
 
 /**
  * Weighted slope (dB/octave) of `deviationFromReferenceDb` across 125 Hz..8 kHz.

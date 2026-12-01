@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { type ReactNode, useState } from 'react';
+import { takesAlbumSounds } from 'common/songSoundMemory';
 import MenuIcon from '../../icons/MenuIcon';
 import Switch from '../../widgets/Switch';
 import { useTranslation } from '../../utils/I18nContext';
@@ -20,6 +21,7 @@ import { useSongSoundIndex } from '../../audio/songSoundIndex';
 import songSoundPresetName from '../../components/songSoundPresetName';
 import { countText } from '../../library/libraryFormat';
 import type { TAutoEqButton } from './useAutoEqButton';
+import openEqPresetTab from '../openEqPresetTab';
 import AutoEqNowPlaying from './AutoEqNowPlaying';
 import AutoEqSmartPart from './AutoEqSmartPart';
 import AutoEqManage, { type TManageTab } from './AutoEqManage';
@@ -31,7 +33,7 @@ import AutoEqEqPicker from './AutoEqEqPicker';
 import { backToSaved, storedPresetOf } from '../../audio/songCardSound';
 
 /** One of the panel's parts: its name and line, its switch, what it holds. */
-const AutoEqPart = ({
+export const AutoEqPart = ({
   id,
   title,
   hint,
@@ -69,7 +71,7 @@ const AutoEqPart = ({
  * that plays and what decides its sound, the parts — Song sounds for what a
  * song keeps (a saved EQ among what it can be given), Album sounds for what
  * the Library set for its album, Smart correction on top — and how much is
- * kept, with Manage. The saved EQs themselves live in the Save EQ menu beside
+ * kept, with Manage. The saved EQs themselves live in their own keys beside
  * Clear (Ivan, 2026-11-20: "remove from there dude").
  *
  * Flat inside one surface (Ivan, 2026-11-19: no boxes in boxes, no shadows):
@@ -111,7 +113,7 @@ const AutoEqPanel = ({ button }: { button: TAutoEqButton }) => {
   }
 
   // The saved EQ a saved song follows, named where its preset would be: it is
-  // the song's sound. A saved EQ the listener put on is the Save EQ menu's to
+  // the song's sound. A saved EQ the listener put on is its own key's to
   // name, beside Clear (Ivan, 2026-11-20: "aqui debe decir el EQ que esta
   // cargado no en auto eq").
   const songEq = now.eqId === undefined ? undefined : eqById.get(now.eqId);
@@ -119,8 +121,8 @@ const AutoEqPanel = ({ button }: { button: TAutoEqButton }) => {
   const songCount = (index?.songs.length ?? 0) + (index?.otherCount ?? 0);
   const albumCount = index?.albums.length ?? 0;
   const { identity } = now;
-  const isLibrary =
-    identity?.source === 'library' || identity?.source === 'karaoke';
+  // A linked computer's Library song takes this Library's album sounds too.
+  const isLibrary = identity !== undefined && takesAlbumSounds(identity);
   const album =
     identity?.albumKey === undefined
       ? undefined
@@ -167,7 +169,15 @@ const AutoEqPanel = ({ button }: { button: TAutoEqButton }) => {
           <span>{t('autoEq.aside')}</span>
         </p>
       )}
-      <AutoEqNowPlaying now={now} eqName={songEq?.name} back={backTo} />
+      <AutoEqNowPlaying
+        now={now}
+        eqName={songEq?.name}
+        back={backTo}
+        onShowPreset={(presetId) => {
+          button.setIsOpen(false);
+          openEqPresetTab(presetId);
+        }}
+      />
       <AutoEqPart
         id="eq-auto-songs"
         title={t('autoEq.songs.title')}
@@ -204,7 +214,16 @@ const AutoEqPanel = ({ button }: { button: TAutoEqButton }) => {
               eqs.length > 0 && now.owner !== 'song' ? ' is-stacked' : ''
             }`}
           >
-            <span>{songLine}</span>
+            {now.owner === 'song' ? (
+              // Kept, said with the song's own green tick: the line used to
+              // be one more grey sentence among the part's words.
+              <span className="eq-auto-part__saved">
+                <MenuIcon name="check" />
+                {songLine}
+              </span>
+            ) : (
+              <span>{songLine}</span>
+            )}
             {now.owner === 'song' ? (
               <button
                 type="button"

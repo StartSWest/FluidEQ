@@ -41,6 +41,8 @@ const saved = (
 ): ISavedScreen => ({
   displayId,
   choice: { lookId, wave: { height: 1, position: 0 }, motion: 'music' },
+  claimedAt: 0,
+  chosenIn: 'fluideq',
   monitor: savedMonitorOf(monitor),
 });
 
@@ -71,11 +73,10 @@ describe('reading back what each monitor was set to show', () => {
       // A file from before the choice existed means what a fresh install means.
       performance: {
         frameRate: 'display',
-        resolution: 'auto',
-        autoFloor: 0.35,
-        upscaler: 'fsr',
-        smoothing: 'best',
+        quality: 'auto',
       },
+      // Drawn at that every-frame start, which nobody chose: thirty now.
+      frameRate: 'thirty',
       cameraControl: {
         key: 'ctrl' as const,
         move: 'drag' as const,
@@ -83,6 +84,8 @@ describe('reading back what each monitor was set to show', () => {
         orbit: 'off' as const,
       },
       tuning: {},
+      // A file from before the dates were kept: each choice of unknown age.
+      cleared: [],
       screens: [
         {
           displayId: 782843922,
@@ -91,6 +94,8 @@ describe('reading back what each monitor was set to show', () => {
             wave: { height: 0.4, position: 0.65 },
             motion: 'calm',
           },
+          claimedAt: 0,
+          chosenIn: 'fluideq',
           monitor: {
             label: 'Odyssey G5',
             x: 2560,
@@ -123,6 +128,36 @@ describe('reading back what each monitor was set to show', () => {
         cameraControl: { key: 'code:F11', move: 'move' },
       })?.cameraControl,
     ).toEqual({ key: 'ctrl', move: 'move', follow: false, orbit: 'off' });
+  });
+
+  // Backgrounds drew at the window's rate until they had their own (Ivan,
+  // 2026-11-30, "a todo trapo full fps"). A cap somebody chose there stays;
+  // the every-frame start nobody chose becomes thirty, as a new install's.
+  it('keeps the backgrounds’ own rate, and starts one from the window’s cap', () => {
+    expect(
+      parseArrangement({
+        ...file,
+        performance: { frameRate: 'thirty', quality: 'auto' },
+        frameRate: 'display',
+      })?.frameRate,
+    ).toBe('display');
+    const from = (windowRate: string) =>
+      parseArrangement({
+        ...file,
+        performance: { frameRate: windowRate, quality: 'auto' },
+      })?.frameRate;
+    expect(from('sixty')).toBe('sixty');
+    expect(from('thirty')).toBe('thirty');
+    expect(from('display')).toBe('thirty');
+    expect(from('fifteen')).toBe('thirty');
+    // A rate this version does not offer is read as one from before it.
+    expect(
+      parseArrangement({
+        ...file,
+        performance: { frameRate: 'sixty', quality: 'auto' },
+        frameRate: 'fifteen',
+      })?.frameRate,
+    ).toBe('sixty');
   });
 
   // Backgrounds set before waves and motions were kept were drawn with the
@@ -248,11 +283,10 @@ describe('the file on disk', () => {
       pauseOnBattery: true,
       performance: {
         frameRate: 'display',
-        resolution: 'auto',
-        autoFloor: 0.35,
-        upscaler: 'fsr',
-        smoothing: 'best',
+        quality: 'auto',
       },
+      // A new install's backgrounds draw thirty a second, as FluidWallpapers'.
+      frameRate: 'thirty',
       cameraControl: {
         key: 'ctrl' as const,
         move: 'drag' as const,
@@ -261,6 +295,7 @@ describe('the file on disk', () => {
       },
       tuning: {},
       screens: [],
+      cleared: [],
     });
     expect(warn).not.toHaveBeenCalled();
   });
@@ -272,11 +307,10 @@ describe('the file on disk', () => {
       pauseOnBattery: false,
       performance: {
         frameRate: 'sixty' as const,
-        resolution: 'native' as const,
-        autoFloor: 0.67 as const,
-        upscaler: 'simple' as const,
-        smoothing: 'best' as const,
+        quality: 'full' as const,
       },
+      // Not the window's rate: the backgrounds keep their own.
+      frameRate: 'display' as const,
       cameraControl: {
         key: 'ctrl' as const,
         move: 'drag' as const,
@@ -290,6 +324,7 @@ describe('the file on disk', () => {
           wave: { height: 0.35, position: 0.6 },
         },
       },
+      cleared: [],
       screens: [
         {
           ...saved(right.id, right),
@@ -311,6 +346,8 @@ describe('the file on disk', () => {
       lookId: 'premium:aurora',
       wave: { height: 0.35, position: 0.6 },
       motion: 'calm',
+      claimedAt: 0,
+      chosenIn: 'fluideq',
       monitor: {
         label: 'Odyssey G5',
         x: 2560,
@@ -327,6 +364,7 @@ describe('the file on disk', () => {
     const written = {
       pauseOnBattery: true,
       performance: normalizeScenePerformance(undefined),
+      frameRate: 'thirty' as const,
       cameraControl: {
         key: 'ctrl' as const,
         move: 'drag' as const,
@@ -334,6 +372,7 @@ describe('the file on disk', () => {
         orbit: 'off' as const,
       },
       tuning: {},
+      cleared: [],
       screens: [
         {
           ...saved(right.id, right),

@@ -49,7 +49,6 @@ import pixelBarsLook from './pixelBarsLook';
 import neonBarsLook from './neonBarsLook';
 import silkWavesLook from './silkWavesLook';
 import synthwaveLook from './synthwaveLook';
-import tideLook from './tideLook';
 
 /**
  * Which of the graph's looks the engine draws, and what it draws them from.
@@ -122,9 +121,23 @@ const LOOKS: Partial<Record<GraphStyle, IEngineLookEntry>> = {
   sparkbars: entry(sparkBarsLook),
   spectrumwave: entry(spectrumWaveLook),
   synthwave: entry(synthwaveLook),
-  tide: entry(tideLook),
   towers: entry(glassTowersLook),
 };
+
+/**
+ * A scene look's shader with the style editor's texture printed last, over
+ * the body it marked (`lookBody`), as the page prints a scene's texture
+ * after the scene has drawn (`drawSceneView`): the look's own entry is
+ * renamed and called by one that prints over what it returns.
+ */
+const withTexture = (glsl: string): string =>
+  `${glsl.replace('vec4 sceneColour(vec2 uv)', 'vec4 lookSceneColour(vec2 uv)')}
+vec4 sceneColour(vec2 uv) {
+  lookBodyCover = 0.0;
+  vec4 picture = lookSceneColour(uv);
+  return lookTextured(picture, lookPoint(uv), lookBodyCover, lookOpacity());
+}
+`;
 
 /** The shader a look is drawn with, after the parts every look shares. */
 const shaderOf = (style: GraphStyle): string | undefined => {
@@ -137,12 +150,14 @@ const shaderOf = (style: GraphStyle): string | undefined => {
     return `${LOOK_GLSL}${designed}`;
   }
   const look = LOOKS[style];
-  return look ? `${LOOK_GLSL}${look.glsl}` : undefined;
+  return look ? `${LOOK_GLSL}${withTexture(look.glsl)}` : undefined;
 };
 
 /**
- * Whether the engine draws `style` with `tuning`: a texture printed in the
- * body is still the 2D canvas's, so a look wearing one stays there.
+ * Whether the engine draws `style` with `tuning`. The measuring views and
+ * the scenes print the look's texture in their shaders (`lookTextured`,
+ * `lookTexture.ts`); a designed look's texture is still the page's, printed
+ * in the figure the page cuts it from, so one wearing a texture stays there.
  */
 export const isEngineLookStyle = (
   style: GraphStyle,
@@ -152,7 +167,7 @@ export const isEngineLookStyle = (
   >,
 ): boolean =>
   shaderOf(style) !== undefined &&
-  !(tuning.filled && tuning.texture !== 'none') &&
+  !(tuning.filled && tuning.texture !== 'none' && isDesignedLookStyle(style)) &&
   // A designed scene's border, and lit peaks hidden behind its figure, are
   // the page's general painter's, cut against the figure's own path: with
   // either on, the scene stays on the page whole. Lit peaks in front are
@@ -181,7 +196,34 @@ export const engineAnalysisStep = (
 // 4: the waterfall's front skin hangs to the stack's foot (2026-11-20).
 // 5: the bubbles' strike glow is no longer cut by its box, and a bubble
 // reaches from its column as far as it was pushed (2026-11-20).
-const LOOK_PACK_VERSION = 5;
+// 6: the last white marks follow the window's side — RTA, Notes and Energy's
+// caps, Average's crest, Loudness's needle and peaks, Phase's pip, Halo's
+// ring, Echo's horizon and rails and Slope's mote heads in the window's ink
+// on white (`lookMark`, `uWindowInk`); the glosses, lit faces and whitened
+// tips deepen there (`lookSheen`); the LED wall's, the falling blocks' and
+// Silk's sparks take the look's colour; Echo's and Pulse's haze of light is
+// left out by day (2026-11-24).
+// 7: the measuring views print the style editor's texture — a pattern or a
+// picture, tiled or over the whole plot — in their bodies (`lookTextured`),
+// and a look wearing one is drawn here instead of on the page (2026-11-26).
+// 8: a pattern prints in black on a light window, where white vanished on a
+// pale fill (`uLookTexturing.w`, 2026-11-27).
+// 9: the designed scenes lose the shake only the removed Bubbles, Pulse and
+// Invaders used, and the night sky its streaks (2026-11-27).
+// 10: the Skyline's filled towers carry a hairline of their own colour
+// inside each edge (`towerEdgeInk`, 2026-11-27).
+// 11: the Analyzer's hold is dashed along its line, as the page's canvas
+// dashes it, on both sides of the Brightness (`holdDashes.ts`), and its data
+// carries each hold's length along the line; Before & after parts its
+// two curves into a lift and a cut instead of stacking a before-body under
+// the reading (2026-11-27; written as 9 on its own branch, landed after the
+// removal and the Skyline's 9 and 10).
+// 12: a Skyline setback's top storey lays its windows across its own
+// narrower width, and the floor at the ledge is wall (`cityFloorGrid`,
+// 2026-11-27).
+// 13: Synthwave is back, nicer: a dusk sky, sliding sun cuts, a far range and
+// the sun's reflection (2026-11-29).
+const LOOK_PACK_VERSION = 13;
 
 const packs = new Map<GraphStyle, IScenePack>();
 

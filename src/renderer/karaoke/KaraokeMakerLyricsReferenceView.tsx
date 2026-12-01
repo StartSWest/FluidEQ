@@ -4,11 +4,14 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   IKaraokeMakerProject,
   karaokeMakerLineIsSection,
+  numberedLyricsText,
 } from '../../common/karaoke/makerProject';
+import MenuIcon from '../icons/MenuIcon';
+import karaokeLanguageName from './karaokeLanguageName';
 import { useTranslation } from '../utils/I18nContext';
 import { plainLyrics } from './useKaraokeMakerLyricsDraft';
 
@@ -31,11 +34,14 @@ export interface IKaraokeMakerLyricsReferenceViewProps {
    * count. Undefined the rest of the time — including the first look at a
    * fresh translation, which is not an error state. */
   mismatch: { expected: number; received: number } | undefined;
+  /** The language being pasted, which Copy for AI asks for. */
+  targetLanguage: string;
 }
 
 const KaraokeMakerLyricsReferenceView = ({
   mismatch,
   project,
+  targetLanguage,
 }: IKaraokeMakerLyricsReferenceViewProps) => {
   const { t } = useTranslation();
 
@@ -63,11 +69,78 @@ const KaraokeMakerLyricsReferenceView = ({
     });
   }, [project]);
 
+  // The lines as numbered here, for a translator or an AI to hand back one
+  // line per line; the paste reads past the numbers (`lyricLineNumbers.ts`).
+  const copyText = useMemo(
+    () => numberedLyricsText(originalLineRows),
+    [originalLineRows],
+  );
+  // The same lines under a brief for a chat AI (Ivan, 2026-11-29: "keeping
+  // the same musical idea and coherence in the verses"): a singable
+  // translation, one numbered line per line, so it pastes straight back.
+  const aiText = useMemo(
+    () =>
+      `${t('karaoke.maker.aiPrompt', {
+        language: karaokeLanguageName(targetLanguage),
+      })}\n\n${copyText}`,
+    [copyText, t, targetLanguage],
+  );
+  // What was copied, not a flag: "Copied" holds while those are still the
+  // words, and goes by itself the moment they change.
+  const [copied, setCopied] = useState<string | undefined>(undefined);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const copy = (text: string) => {
+    setCopyFailed(false);
+    navigator.clipboard
+      .writeText(text)
+      .then(() => setCopied(text))
+      // The note under the buttons says so; the clipboard gives no reason
+      // worth more to the user than trying again.
+      .catch(() => {
+        setCopied(undefined);
+        setCopyFailed(true);
+      });
+  };
+  const isEmpty = copyText.trim() === '';
+
   return (
     <section className="karaoke-maker__lyrics-reference">
       <div className="karaoke-maker__lyrics-reference-head">
         <div className="karaoke-maker__lyrics-section-head">
           <strong>{t('karaoke.maker.referenceLyrics')}</strong>
+          <div className="karaoke-maker__lyrics-source-actions">
+            <button
+              type="button"
+              disabled={isEmpty}
+              title={t('karaoke.maker.copyReferenceHint')}
+              onClick={() => copy(copyText)}
+            >
+              <MenuIcon name={copied === copyText ? 'check' : 'duplicate'} />
+              <span>
+                {copied === copyText
+                  ? t('karaoke.maker.copyReferenceDone')
+                  : t('karaoke.maker.copyReference')}
+              </span>
+            </button>
+            <button
+              type="button"
+              disabled={isEmpty}
+              title={t('karaoke.maker.copyForAiHint')}
+              onClick={() => copy(aiText)}
+            >
+              <MenuIcon name={copied === aiText ? 'check' : 'smart'} />
+              <span>
+                {copied === aiText
+                  ? t('karaoke.maker.copyReferenceDone')
+                  : t('karaoke.maker.copyForAi')}
+              </span>
+            </button>
+          </div>
+          {copyFailed && (
+            <p className="karaoke-maker__lyrics-paste-note" role="status">
+              {t('karaoke.maker.copyReferenceFailed')}
+            </p>
+          )}
         </div>
         {mismatch && (
           <p className="karaoke-maker__translation-mismatch" role="status">

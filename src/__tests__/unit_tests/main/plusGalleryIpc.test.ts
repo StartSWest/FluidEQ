@@ -8,6 +8,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * @jest-environment node
  */
 
+// These hold the server's old download paths. Scene files from R2 (server
+// 0117) are held by sceneMediaApi.test.ts; here every download is told to
+// read the old way, which is what an app hears while the server's switch is
+// off.
+jest.mock('../../../main/plus/sceneMediaApi', () => ({
+  ...jest.requireActual('../../../main/plus/sceneMediaApi'),
+  fetchSceneMedia: jest.fn(async () => ({ kind: 'fallback' })),
+}));
+/* eslint-disable import/first -- the mock above goes before the imports, as the Electron one does */
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -499,6 +508,33 @@ describe('adding', () => {
       reason: 'blocked',
     });
     expect(store.list()).toEqual([]);
+  });
+
+  // What Plus keeps of an add (`subscriptionAdds.ts`): the scenes it brought
+  // are the only downloads its ending may delete, so every add that lands
+  // must say so, and one that does not must not.
+  it('tells Plus of each scene it put in the looks, and of none it refused', async () => {
+    const added: string[] = [];
+    const registration = setup();
+    registration.dispose();
+    handlers.clear();
+    registerPlusGalleryIpc({
+      access: access(),
+      store,
+      refreshBlocked: async () => undefined,
+      announce: () => undefined,
+      onAdded: (lookId) => added.push(lookId),
+    });
+    publishScene(SOMEONE);
+    await invoke('plus-gallery-add', SOMEONE, 'neon-city', 1);
+    expect(added).toEqual([memberLookId(SOMEONE, 'neon-city')]);
+
+    entitled = false;
+    expect(await invoke('plus-gallery-add', SOMEONE, 'neon-city', 1)).toEqual({
+      ok: false,
+      reason: 'not-entitled',
+    });
+    expect(added).toHaveLength(1);
   });
 });
 

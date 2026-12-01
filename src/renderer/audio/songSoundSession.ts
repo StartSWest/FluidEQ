@@ -86,6 +86,8 @@ let lastAlbum: { key: string; title: string } | undefined;
  * about: the song's own, and its album's. */
 let lastEqs: { key: string; song?: string; album?: string } | undefined;
 let queue: Promise<void> = Promise.resolve();
+/** Saves pressed this session (`useSongSoundSaveTick`). */
+let saveTick = 0;
 let stateEditor: IOutputEditor | undefined;
 
 /** The host supplies engine choice and readback after an acknowledged edit. */
@@ -121,6 +123,22 @@ const enqueue = (task: () => Promise<void> | void): Promise<void> => {
     log.error('A song’s sound could not be put on or given back', error);
   });
   return queue;
+};
+
+/**
+ * Whatever main and the rack still hold lent on this editor, put back: the
+ * listener's own, exactly as the loan kept it. Run inside the queue.
+ */
+const returnHeldSongSound = async (target: IOutputEditor | undefined) => {
+  if (!isCurrentEditor(target)) {
+    return;
+  }
+  await returnSongSound(target);
+  if (!isCurrentEditor(target)) {
+    return;
+  }
+  endDspLoan(true);
+  await refresh();
 };
 
 const performEffects = (effects: TSongSoundEffect[]): Promise<void> => {
@@ -179,11 +197,16 @@ const performEffects = (effects: TSongSoundEffect[]): Promise<void> => {
             return;
           }
           try {
-            const landed = await putSongSoundOn(sound, isLent, target, {
-              isCurrent: isCurrentEditor,
-              isApo,
-              refresh,
-            });
+            const landed = await putSongSoundOn(
+              sound,
+              isLent,
+              target,
+              { isCurrent: isCurrentEditor, isApo, refresh },
+              {
+                ...(effect.asOwn ? { asOwn: true } : {}),
+                ...(effect.presetOnly ? { presetOnly: true } : {}),
+              },
+            );
             if (isCurrentEditor(target)) {
               dispatchSongSound({ kind: 'applied', asked: sound, landed });
             }
@@ -211,6 +234,11 @@ const performEffects = (effects: TSongSoundEffect[]): Promise<void> => {
       case 'release':
         // Output adoption owns the new editor's rack and loan. Restoring here
         // would put the outgoing output's loan onto it, or end its own loan.
+        break;
+      case 'return':
+        // A loan parked with this output when the window left it, its song
+        // over since: main and the rack put the listener's own back.
+        last = enqueue(() => returnHeldSongSound(target));
         break;
       case 'save':
         saveSongSound(effect.identity, effect.sound).catch((error: unknown) => {
@@ -366,17 +394,7 @@ export const returnLeftoverSongSound = (): void => {
     return;
   }
   hasReturned = true;
-  enqueue(async () => {
-    if (!isCurrentEditor(target)) {
-      return;
-    }
-    await returnSongSound(target);
-    if (!isCurrentEditor(target)) {
-      return;
-    }
-    endDspLoan(true);
-    await refresh();
-  }).catch(() => {
+  enqueue(() => returnHeldSongSound(target)).catch(() => {
     // Reported by `enqueue`.
   });
 };
@@ -439,7 +457,20 @@ export const useSongSoundNow = (): ISongSoundNow =>
   );
 
 /** "Save for this song", or Save changes: what plays is the song's own. */
-export const saveSongSoundNow = (): void => feedSongSound({ kind: 'saveNow' });
+export const saveSongSoundNow = (): void => {
+  saveTick += 1;
+  feedSongSound({ kind: 'saveNow' });
+  emit();
+};
+
+/** How many saves were pressed, for the button's Saved: it says so for a
+ * moment after each one (`AutoEqSaveHalf`), never all the time. */
+export const useSongSoundSaveTick = (): number =>
+  useSyncExternalStore(
+    subscribe,
+    () => saveTick,
+    () => saveTick,
+  );
 
 /**
  * A sound was picked here for songs or an album (`covers` says which): the

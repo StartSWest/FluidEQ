@@ -160,7 +160,7 @@ const setup = (
   onTermsAgreed?: (version: number) => void,
   more: Pick<
     Parameters<typeof registerPlusPublishingIpc>[0],
-    'logger' | 'refreshOwnCopy'
+    'logger' | 'refreshOwnCopy' | 'activeKind'
   > = {},
 ) =>
   registerPlusPublishingIpc({
@@ -454,6 +454,37 @@ describe('what the open project was published as', () => {
     ).toEqual({ ok: true });
   });
 
+  it('says one of FluidEQ’s own scenes is published, though its settings are not read here', async () => {
+    // The account that publishes FluidEQ's scenes, on its own project of one:
+    // only the official half of the list has it. Read as "never published",
+    // the Studio told its maker Aurora was not in the gallery (2026-11-25).
+    serving([
+      listed({ official: true, version: 7 }),
+      listed({ official: true, version: 6 }),
+    ]);
+    setup();
+    expect(
+      await invoke<Promise<TPublishedSettingsOutcome>>(
+        'studio-published-settings',
+      ),
+    ).toEqual({ ok: true, listed: { version: 7 } });
+    // Only the list is asked: an official file is not a member's to open.
+    expect(calls.some((call) => call.url.includes('/object/'))).toBe(false);
+  });
+
+  it('reads a taken-down official scene, and somebody else’s id, as not published', async () => {
+    serving([
+      listed({ official: true, blocked: true }),
+      listed({ official: true, scene_id: 'another-scene' }),
+    ]);
+    setup();
+    expect(
+      await invoke<Promise<TPublishedSettingsOutcome>>(
+        'studio-published-settings',
+      ),
+    ).toEqual({ ok: true });
+  });
+
   it('asks nothing for a FluidEQ scene opened to look inside, or signed out', async () => {
     inspecting = true;
     setup();
@@ -524,6 +555,32 @@ describe('publishing from the Studio', () => {
       params: [{ id: 'daylight' }, { id: 'speed', value: 3 }],
     });
     expect(publishRequest()?.body.pack).not.toHaveProperty('signal');
+  });
+
+  it('publishes a wallpaper FluidWallpapers made as a wallpaper, and FluidEQ’s own as FluidEQ’s', async () => {
+    setup(undefined, { activeKind: async () => 'wallpaper' });
+    await expect(
+      invoke<Promise<TPublishOutcome>>(
+        'studio-publish',
+        5,
+        'space',
+        webpBytes(),
+      ),
+    ).resolves.toEqual({ ok: true });
+    expect(publishRequest()?.body.kind).toBe('wallpaper');
+    // The control: a project nothing says otherwise of goes out as FluidEQ's.
+    handlers.clear();
+    calls = [];
+    setup();
+    await expect(
+      invoke<Promise<TPublishOutcome>>(
+        'studio-publish',
+        5,
+        'space',
+        webpBytes(),
+      ),
+    ).resolves.toEqual({ ok: true });
+    expect(publishRequest()?.body.kind).toBe('fluideq');
   });
 
   it('keeps the initiating account across the asynchronous project read', async () => {

@@ -81,6 +81,9 @@ const studioChat = {
   'studioChat.failed.tooLong':
     'Этот чат стал слишком длинным, чтобы Claude мог его прочитать. Сожмите его или начните новый чат.',
   'studioChat.failed.said': 'Claude Code ответил: «{words}»',
+  'studioChat.failed.model':
+    'Claude Code отклонил эту модель: ваш тариф или аккаунт Claude её не включает. Выберите другую модель и попробуйте снова.',
+  'studioChat.modelOthers': 'Другие версии',
   'studioChat.placeholderFirst': 'Опишите вашу сцену…',
   'studioChat.placeholder':
     'Попросите изменение, например «пусть свет вспыхивает на малом барабане»',
@@ -128,6 +131,14 @@ const studioChat = {
   'studioChat.step.pictureNow': 'Создаётся картинка {file}…',
   'studioChat.step.make': 'Сделано в Higgsfield',
   'studioChat.step.makeNow': 'Создаётся в Higgsfield…',
+  'studioChat.step.makeAsked': 'Запрошено у Higgsfield',
+  'studioChat.made.working': 'Higgsfield создаёт изображение…',
+  'studioChat.made.fetching': 'Изображение загружается…',
+  'studioChat.made.refused': 'Higgsfield не смог создать это изображение.',
+  'studioChat.made.unreadable':
+    'Higgsfield создал изображение, но его не удалось перенести в чат.',
+  'studioChat.made.unfinished':
+    'Higgsfield не закончил это изображение к концу ответа.',
   'studioChat.ask.toolTitle': 'Разрешить Claude использовать {tool}?',
   'studioChat.ask.toolBody':
     'Один из ваших собственных инструментов или плагинов Claude Code. Он работает на этом компьютере, с вашими учётными записями, только если вы разрешите.',
@@ -238,7 +249,7 @@ const studioChat = {
   'studioChat.limits.resets': 'Сброс: {time}',
   'studioChat.limits.asOf': 'На {time} · обновляется при каждом ответе Claude',
   'studioChat.limits.none':
-    'Лимиты на 5 часов и на неделю появятся здесь, когда Claude ответит на сообщение.',
+    'Claude Code не сообщил лимиты этого аккаунта на 5 часов и на неделю. Они будут запрошены снова, когда вы откроете это в следующий раз.',
   'studioChat.context.tokensOf': '{used} из {window} токенов',
   'studioChat.context.explain':
     'Каждое сообщение несёт всю беседу. Сжатие подытоживает её до этого места, и следующие сообщения становятся легче.',
@@ -268,6 +279,9 @@ const studioChat = {
   'studioChat.accounts.higgsfieldSignIn': 'Войти через Higgsfield',
   'studioChat.accounts.higgsfieldAbout': 'Что такое Higgsfield?',
   'studioChat.accounts.checkAgain': 'Проверить снова',
+  'studioChat.accounts.higgsfieldChecking':
+    'Ищем Higgsfield в вашем Claude Code…',
+  'studioChat.accounts.checking': 'Проверяем…',
 } as const;
 
 export default studioChat;

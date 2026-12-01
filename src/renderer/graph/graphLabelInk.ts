@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { reportError } from '../utils/logger';
 import { readSurface } from '../utils/theme';
 import { cardHexOf } from '../utils/themeInk';
+import { animationFrameStamp } from './frameStamp';
 import type { ILabelInkReply, ILabelInkRequest } from './graphLabelInkMessages';
 import {
   createSceneInkFollower,
@@ -50,6 +51,9 @@ import {
 /** Painted frames between reads: about seven reads a second at 60 Hz. */
 const READ_EVERY_FRAMES = 8;
 
+/** Those eight frames on a 60 Hz screen, less a frame's jitter. */
+const READ_EVERY_MS = 125;
+
 /**
  * The picture is read at a quarter of its CSS size: a label of 16px stands
  * on four rows of the small picture, each a filtered sample of four, which
@@ -78,6 +82,9 @@ const marked = new Set<Element>();
 let aside = false;
 
 let frames = 0;
+/** The screen frame counted last, and the one the last read started in. */
+let lastStamp: number | undefined;
+let readStamp: number | undefined;
 let shrunk: OffscreenCanvas | undefined;
 let worker: Worker | undefined;
 /** The read in flight: its number and its labels, in the boxes' order. */
@@ -311,11 +318,33 @@ export const noteGraphFrame = (): void => {
     return;
   }
   aside = false;
+  // One frame of the screen is one frame here, however many painters drew in
+  // it: the trace and a look or a scene both report theirs, which counted
+  // every screen frame twice and read twice as often as meant - 13 reads a
+  // second in the running window (2026-11-26), each one a wait on the GPU.
+  const stamp = animationFrameStamp();
+  if (stamp !== undefined) {
+    if (stamp === lastStamp) {
+      return;
+    }
+    lastStamp = stamp;
+  }
   frames += 1;
   if (frames < READ_EVERY_FRAMES || inFlight) {
     return;
   }
+  // And never sooner than a 60 Hz screen's eight frames, on a faster one:
+  // judged on the frames' own time, so a still picture still asks nothing.
+  if (
+    stamp !== undefined &&
+    readStamp !== undefined &&
+    stamp >= readStamp &&
+    stamp - readStamp < READ_EVERY_MS
+  ) {
+    return;
+  }
   frames = 0;
+  readStamp = stamp;
   const shown = [...charts];
   for (let tried = 0; tried < shown.length; tried += 1) {
     turn = (turn + 1) % shown.length;

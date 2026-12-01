@@ -299,7 +299,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   @include button-line;
 
   &.is-active {
-    @include button-lit;
+    @include button-on;
   }
 
   .library-up-next__count {
@@ -354,10 +354,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 }
 
 // The Library's quiet dropdown face, one for every picker it has: the sort
-// in the bar, and a video's subtitle language at its Subtitles tab's foot
-// (`LibrarySubtitlesFoot`).
+// in the bar, and a song's lyrics language at its Lyrics tab's foot
+// (`LibraryLyricsLanguage`) - and in the Karaoke stage's bar, the Library's
+// twin (`KaraokeStageLanguage`).
 .library-top__sort,
-.library-lyrics__language {
+.library-lyrics__language,
+.karaoke-stage-bar__language {
   .dropdown > [role='menu'] {
     min-height: $control-height-sm;
     padding: 0 10px;
@@ -413,7 +415,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // Chosen: the lit edge and the accent's label on a step lighter face,
   // never a tint of the accent under it.
   &.is-active {
-    @include button-lit;
+    @include button-on;
   }
 }
 

@@ -12,10 +12,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import type { IDspSettings } from '../../common/dsp/chain';
+import { REVERB_DEFAULTS } from '../../common/dsp/reverbStage';
+import { dspStageSwitch } from '../dsp/dspStageSwitch';
 import { micStageOn, type TMicStage } from './MicStageRail';
 
 const micStageSwitch = (
-  stage: Exclude<TMicStage, 'lowCut'>,
+  stage: Exclude<TMicStage, 'lowCut' | 'own'>,
   settings: IDspSettings,
 ): Partial<IDspSettings> => {
   const on = micStageOn(settings, stage);
@@ -38,17 +40,20 @@ const micStageSwitch = (
             voice: { ...settings.voice, enabled: true, gateEnabled: !on },
           }
         : {};
-    case 'deEsser':
-      // Disarmed on the way past, as every other monitor in the rack is.
+    case 'level':
+      return settings.voice
+        ? {
+            voice: { ...settings.voice, enabled: true, levelEnabled: !on },
+          }
+        : {};
+    case 'reverb':
       return {
-        deEsser: { ...settings.deEsser, enabled: !on, isolate: false },
+        reverb: { ...(settings.reverb ?? REVERB_DEFAULTS), enabled: !on },
       };
-    case 'eq':
-      return { eq: { ...settings.eq, enabled: !on, isolate: false } };
-    case 'dynamics':
-      return { dynamics: { ...settings.dynamics, enabled: !on } };
     default:
-      return { maximizer: { ...settings.maximizer, enabled: !on } };
+      // The rack's own stages, whose cards are the DSP page's
+      // (`DspStageCards`): the edit their power switch makes.
+      return dspStageSwitch(stage, settings).patch;
   }
 };
 

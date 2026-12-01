@@ -1,5 +1,7 @@
 const wallpaper = {
   'wallpaper.action': 'Imposta come sfondo del desktop',
+  'wallpaper.scene.onDesktop': 'Sul tuo desktop',
+  'wallpaper.scene.another': 'Imposta su un altro monitor',
   'wallpaper.title': 'Sfondo del desktop',
   'wallpaper.description':
     'Mantieni questa scena dietro le icone del desktop, in movimento con la tua musica o con calma per conto suo.',
@@ -20,6 +22,16 @@ const wallpaper = {
   'wallpaper.pauseOnBattery': 'Metti in pausa con la batteria',
   'wallpaper.pauseOnBattery.hint':
     'Risparmia energia quando il computer è scollegato.',
+  'wallpaper.frameRate': 'Frequenza',
+  'wallpaper.frameRate.hint':
+    'Ogni quanto vengono disegnate le tue scene del desktop. 30 è fluido e leggero per il tuo PC.',
+  'wallpaper.frameRate.thirty': '30 fps',
+  'wallpaper.frameRate.sixty': '60 fps',
+  'wallpaper.frameRate.display': 'Schermo',
+  'wallpaper.frameRate.thirty.hint': 'Fluido e leggero per il tuo PC',
+  'wallpaper.frameRate.sixty.hint': 'Più fluido, con il doppio del lavoro',
+  'wallpaper.frameRate.display.hint':
+    'Ogni fotogramma del tuo monitor; 60 con la batteria',
   'wallpaper.motion': 'Movimento',
   'wallpaper.motion.music': 'Con la musica',
   'wallpaper.motion.music.hint': 'Si muove con ciò che è in riproduzione.',
@@ -46,6 +58,10 @@ const wallpaper = {
   'wallpaper.retry': 'Riprova',
   'wallpaper.stop': 'Interrompi',
   'wallpaper.stopAll': 'Interrompi tutti',
+  'wallpaper.pause': 'Pausa',
+  'wallpaper.resume': 'Riprendi',
+  'wallpaper.pauseAll': 'Metti tutti in pausa',
+  'wallpaper.resumeAll': 'Riprendi tutti',
   'wallpaper.manage': 'Gestisci',
   'wallpaper.phase.playing': 'In riproduzione',
   'wallpaper.phase.starting': 'Avvio',
@@ -82,6 +98,14 @@ const wallpaper = {
     'La scena non è riuscita a comparire sul desktop. Riprova.',
   'wallpaper.error.audio':
     'La scena del desktop ha perso il segnale musicale. Riprova.',
+  'wallpaper.error.peerNotPlayable':
+    'FluidWallpapers sta riproducendo il tuo desktop e non può riprodurre questa scena. Quello schermo continua a mostrare ciò che mostrava.',
+  'wallpaper.error.peerFailed':
+    'FluidWallpapers sta riproducendo il tuo desktop e non è riuscito a mettere questa scena su quello schermo. Riprova.',
+  'wallpaper.peer.notice':
+    'FluidWallpapers sta riproducendo il tuo desktop. Le scene impostate qui vengono riprodotte lì; come vengono riprodotte (momento del giorno, Calmo, l’onda, il mouse) si regola in FluidWallpapers.',
+  'wallpaper.peer.open': 'Apri in FluidWallpapers',
+  'wallpaper.status.inPeer': 'In riproduzione in FluidWallpapers',
 } as const;
 
 export default wallpaper;

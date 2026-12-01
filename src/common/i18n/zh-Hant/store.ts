@@ -70,9 +70,9 @@ const store = {
   'store.packs.pay': '支付{price}',
   'store.packs.none': '目前沒有包裝出售。稍後再試。',
   'store.cancel': '取消',
-  'store.starter.title': '{credits} 免費啟動',
+  'store.starter.title': '新手免費送 {credits}',
   'store.starter.body': '每個帳號一次，用於確認的電子郵件地址。',
-  'store.starter.claim': '索賠 {credits}',
+  'store.starter.claim': '領取 {credits}',
   'store.welcome.title.one': '您有 {count} 個免費點數',
   'store.welcome.title.few': '您有 {count} 個免費點數',
   'store.welcome.title.many': '您有 {count} 個免費點數',
@@ -91,13 +91,13 @@ const store = {
   'store.welcome.cardClaimedTitle.other': '{count} 個點數可以使用',
   'store.welcome.eyebrow': '歡迎使用 FluidEQ',
   'store.welcome.body':
-    '每個點數可以從「{visualizers}」標籤永久取得一個場景。現在領取，挑選您的第一批場景。',
+    '一個點數可以從「{visualizers}」標籤永久取得一個場景。現在領取，挑選您的第一個場景。',
   'store.welcome.fine': '每個帳戶一次。花點數之前，每個場景都可以先看幾秒。',
   'store.welcome.later': '稍後',
   'store.welcome.claimedBody':
-    '挑選您的第一批場景。「{notMine}」已開啟，所以「{visualizers}」標籤只顯示您還沒有的場景。',
-  'store.welcome.pick': '挑選我的第一批場景',
-  'store.welcome.cardBody': '領取後，挑選您要永久保留的第一批場景。',
+    '挑選您的第一個場景。「{notMine}」已開啟，所以「{visualizers}」標籤只顯示您還沒有的場景。',
+  'store.welcome.pick': '挑選我的第一個場景',
+  'store.welcome.cardBody': '領取後，挑選您要永久保留的第一個場景。',
   'store.welcome.cardClaimedBody':
     '正在顯示您還沒有的場景。先看幾秒，再用一個點數取得它。',
   'store.welcome.gotIt': '知道了',
@@ -111,6 +111,11 @@ const store = {
   'store.like.ownersOnly': '{count} 讚。讓場景變得喜歡。',
   'store.error.termsOutdated':
     '條款已更改。更新 FluidEQ 以在購買點數之前閱讀新版本。',
+  'store.download.limit': '您已達到今天的場景下載上限。{time}恢復下載。',
+  'store.download.limitTomorrow':
+    '您已達到今天的場景下載上限。明天{time}恢復下載。',
+  'store.download.busy':
+    '畫廊目前非常繁忙，今天剩餘時間內場景預覽已暫停。您擁有的場景仍可下載。',
 } satisfies Partial<Dictionary>;
 
 export default store;

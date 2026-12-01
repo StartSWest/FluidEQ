@@ -321,6 +321,17 @@ const karaoke = {
   'karaoke.maker.lyricsReferenceHint':
     '[Verse] 또는 [Chorus]와 같은 반복되는 대사와 마커를 포함하여 완전한 가사를 제공하세요. FluidEQ는 이 텍스트를 유지하고 로컬 음성 인식을 사용하여 타이밍을 찾습니다.',
   'karaoke.maker.referenceLyrics': '참고 가사',
+  'karaoke.maker.copyReference': '번호와 함께 복사',
+  'karaoke.maker.copyReferenceHint':
+    '이 줄들을 번호와 함께 복사합니다. 다른 곳에서 번역한 뒤 번호째로 여기에 다시 붙여넣을 수 있습니다',
+  'karaoke.maker.copyReferenceDone': '복사했습니다',
+  'karaoke.maker.copyReferenceFailed':
+    '줄을 복사하지 못했습니다. 다시 시도하세요.',
+  'karaoke.maker.copyForAi': 'AI용으로 복사',
+  'karaoke.maker.copyForAiHint':
+    '이 줄들을 붙여넣을 언어로 부를 수 있게, 같은 번호를 붙여 번역해 달라는 요청과 함께 복사합니다',
+  'karaoke.maker.aiPrompt':
+    '이 노래 가사를 {language}(으)로 번역해 주세요. 개인적인 용도로만 쓰며, 노래방에서 따라 부르고 싶습니다.\n- 음악을 지켜 주세요. 각 줄의 음절 수를 원문과 거의 같게 하고, 강세는 멜로디가 두는 자리에 맞춰 같은 음표에 맞도록 해 주세요.\n- 원문이 운을 맞춘 곳은 운을 살리고, 뜻과 분위기와 이미지도 지켜 주세요. 줄마다 직역한 글이 아니라 하나의 일관된 노래로 읽혀야 합니다.\n- 번호가 붙은 각 줄은 번호와 함께 같은 순서로 한 줄씩 두고, [대괄호] 안의 줄은 그대로 두세요.\n- 번호가 붙은 줄만으로 답하고, 그 앞뒤에는 아무것도 쓰지 마세요.',
   'karaoke.maker.wordTiming': '단어 타이밍',
   'karaoke.maker.lyricsWordCount': '참조의 {count} 단어',
   'karaoke.maker.lyricsTimedCount': '{total}의 {timed} 시간 초과',
@@ -485,7 +496,7 @@ const karaoke = {
   'karaoke.translation.remove': '이 언어 삭제',
   'karaoke.translation.target': '붙여넣는 가사의 언어',
   'karaoke.translation.paste':
-    '노래 한 줄에 한 줄씩 해당 언어로 가사를 붙여넣으세요.',
+    '노래 한 줄에 한 줄씩 해당 언어로 가사를 붙여넣으세요. 번호와 함께 복사로 받은 번호 붙은 줄도 됩니다.',
   'karaoke.translation.mismatch':
     '노래에는 {expected} 노래 가사가 있고 이 텍스트에는 {received}가 있습니다. 상자 옆의 번호가 매겨진 선에 맞춰 정렬하세요.',
   'karaoke.translation.fit': '{syllables} 음절, {notes} 노트',

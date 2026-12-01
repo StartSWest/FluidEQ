@@ -26,6 +26,15 @@ import {
 import { createPortal } from 'react-dom';
 import bottomInset from '../utils/shellInset';
 import useExitAnimation from '../utils/useExitAnimation';
+import {
+  bandOf,
+  type IMenuFrame,
+  MENU_GAP,
+  MENU_MARGIN,
+  menuRoom,
+  placeFrame,
+  type TMenuSide,
+} from './menuFrame';
 
 /**
  * A menu that opens over everything, from a control that is inside a box which
@@ -63,40 +72,86 @@ import useExitAnimation from '../utils/useExitAnimation';
  * neither side can hold it, it takes the larger side and scrolls — because a
  * menu that is a little awkward to use is still usable, and one whose last three
  * items are off-screen is not.
+ *
+ * That choice is made once, when the menu opens, and kept while it stays open
+ * (`ISideDecision`). The side used to be chosen again from the menu's own
+ * height at every scroll, resize, animation end and transition end — and a
+ * panel whose height animates between its views (Auto EQ's Manage, a section
+ * opening) ends a transition of its own at every change, so it jumped above
+ * its button as it grew and back below as it shrank (Ivan, 2026-11-26: "this
+ * menu grows and swaps top/bottom ... annoying"). Content that outgrows its
+ * side now scrolls inside the menu, which the surface already allows
+ * (`menu-surface`). Only the window being resized or the trigger moving
+ * decides again, because then the room on each side really is different.
  */
 
-/** The gap between the trigger and the menu, matching the in-flow menus. */
-const OFFSET = 6;
-
-/**
- * Clearance kept from the window edge, so it never looks pinned to it. A
- * framed menu's grips (`LookPickerWindow`) hold its edges to the same.
- */
-export const MENU_MARGIN = 8;
+const OFFSET = MENU_GAP;
 const MARGIN = MENU_MARGIN;
 
 /**
- * A menu that is a window the reader sizes (the look picker): its own width
- * and height, and how far its aligned edge has been dragged from the
- * trigger's - right of it is positive.
+ * Right-aligned to the trigger, like every other menu here, and held inside
+ * the window at BOTH edges.
+ *
+ * Clamping only the right one was half the job: a wide menu hanging off a
+ * trigger near the left of the window grew leftwards past x=0 and the first
+ * part of every row in it was cut off the screen. The second term is the
+ * furthest right it can sit before that happens, which is the window less a
+ * margin and its own width.
  */
-export interface IMenuFrame {
+const horizontalFrom = (
+  rect: DOMRect,
+  menuWidth: number,
+  align: 'left' | 'right',
+  nudge: number,
+) => {
+  const edge = (align === 'left' ? rect.left : rect.right) + nudge;
+  return align === 'left'
+    ? {
+        left: Math.max(
+          MARGIN,
+          Math.min(edge, window.innerWidth - MARGIN - menuWidth),
+        ),
+      }
+    : {
+        right: Math.min(
+          Math.max(MARGIN, window.innerWidth - edge),
+          Math.max(MARGIN, window.innerWidth - MARGIN - menuWidth),
+        ),
+      };
+};
+
+/**
+ * The side an open menu chose, and what it was chosen against: the trigger's
+ * top and bottom and the window's size. While all four are what they were,
+ * the side is kept, whatever the menu's content does.
+ */
+interface ISideDecision {
+  side: TMenuSide;
+  top: number;
+  bottom: number;
   width: number;
   height: number;
-  nudge: number;
 }
 
-type TMenuSide = 'up' | 'down';
+/** The side still stands: nothing that decides the room on each side moved. */
+const keptSide = (decision: ISideDecision | undefined, rect: DOMRect) =>
+  decision &&
+  decision.top === rect.top &&
+  decision.bottom === rect.bottom &&
+  decision.width === window.innerWidth &&
+  decision.height === window.innerHeight
+    ? decision.side
+    : undefined;
 
 const positionFrom = (
   rect: DOMRect,
   menuHeight: number,
   menuWidth: number,
-  heightLimit = Infinity,
-  align: 'left' | 'right' = 'right',
-  frame: IMenuFrame | undefined = undefined,
-  keepSide: TMenuSide | undefined = undefined,
+  heightLimit: number | undefined,
+  align: 'left' | 'right',
+  kept: TMenuSide | undefined,
 ) => {
+  const limit = heightLimit ?? Infinity;
   const roomAbove = rect.top - OFFSET - MARGIN;
   // The now-playing bar is not room. Without this the menu opened downward
   // into space the bar is standing in and its last rows sat behind the
@@ -106,20 +161,14 @@ const positionFrom = (
     window.innerHeight - rect.bottom - OFFSET - MARGIN - bottomInset();
   // Unmeasured on the first pass — height 0 fits anywhere, so this takes the
   // preferred side and the measured pass corrects it before the frame is
-  // painted. A framed menu is as tall as the reader made it, whatever its
-  // lists hold.
-  const wanted = Math.min(frame ? frame.height : menuHeight, heightLimit);
-  // A framed menu stays on the side it opened on while it fits there: one
-  // opened upward and then shrunk under the room below would otherwise jump
-  // across its trigger in the middle of the drag.
-  const keeps =
-    keepSide !== undefined &&
-    wanted <= (keepSide === 'up' ? roomAbove : roomBelow);
-  const openUpward = keeps
-    ? keepSide === 'up'
-    : wanted > roomBelow && roomAbove > roomBelow;
-  const edge =
-    (align === 'left' ? rect.left : rect.right) + (frame?.nudge ?? 0);
+  // painted.
+  const wanted = Math.min(menuHeight, limit);
+  // A side already chosen while open stays, even with too little room for
+  // the content: it scrolls rather than jumps (`ISideDecision`).
+  const openUpward =
+    kept === undefined
+      ? wanted > roomBelow && roomAbove > roomBelow
+      : kept === 'up';
   const style = {
     position: 'fixed' as const,
     // Anchored by the edge nearest the trigger in both directions, so the menu
@@ -133,42 +182,58 @@ const positionFrom = (
     '--menu-origin': `${openUpward ? 'bottom' : 'top'} ${align}`,
     '--menu-travel': openUpward ? '6px' : '-6px',
     '--menu-fold': openUpward ? '1' : '-1',
-    maxHeight: Math.max(
-      0,
-      Math.min(heightLimit, openUpward ? roomAbove : roomBelow),
-    ),
-    // Right-aligned to the trigger, like every other menu here, and held
-    // inside the window at BOTH edges.
-    //
-    // Clamping only the right one was half the job: a wide menu hanging off a
-    // trigger near the left of the window grew leftwards past x=0 and the
-    // first part of every row in it was cut off the screen. The second term
-    // is the furthest right it can sit before that happens, which is the
-    // window less a margin and its own width.
-    ...(align === 'left'
-      ? {
-          left: Math.max(
-            MARGIN,
-            Math.min(edge, window.innerWidth - MARGIN - menuWidth),
-          ),
-        }
-      : {
-          right: Math.min(
-            Math.max(MARGIN, window.innerWidth - edge),
-            Math.max(MARGIN, window.innerWidth - MARGIN - menuWidth),
-          ),
-        }),
-    // The reader's size, never wider than the window less its margins; the
-    // height is capped by `maxHeight` above to the room on its side.
-    ...(frame
-      ? {
-          width: `min(${frame.width}px, calc(100vw - ${2 * MARGIN}px))`,
-          height: frame.height,
-        }
-      : {}),
+    maxHeight: Math.max(0, Math.min(limit, openUpward ? roomAbove : roomBelow)),
+    ...horizontalFrom(rect, menuWidth, align, 0),
   };
   const side: TMenuSide = openUpward ? 'up' : 'down';
   return { style, side };
+};
+
+/**
+ * A framed menu stands where its reader put it (`placeFrame`), on one side
+ * of its trigger and never over it: its top and height are set outright,
+ * never capped after the fact, so the edge being dragged is the only one
+ * that moves.
+ *
+ * A menu that fits its content instead (`fitFrame`) takes the frame's
+ * height as its cap, and is held by the edge that meets the trigger: a short
+ * list stays as short as it always was, a long one uses the height its
+ * reader gave it, and a search that narrows the list shrinks it towards the
+ * trigger as every other menu here does.
+ */
+const framedFrom = (
+  rect: DOMRect,
+  frame: IMenuFrame,
+  align: 'left' | 'right',
+  minHeight: number,
+  fit: boolean,
+) => {
+  const band = bandOf(rect);
+  const placed = placeFrame(frame, band, menuRoom(), minHeight);
+  const width = Math.min(frame.width, window.innerWidth - 2 * MARGIN);
+  const up = placed.side === 'up';
+  let vertical;
+  if (!fit) {
+    vertical = { top: placed.top, height: placed.height };
+  } else if (up) {
+    vertical = { bottom: window.innerHeight - band.top };
+  } else {
+    vertical = { top: placed.top };
+  }
+  const style = {
+    position: 'fixed' as const,
+    ...vertical,
+    maxHeight: placed.height,
+    // Never wider than the window less its margins; a window resized while
+    // it is open places it again (`resize` below).
+    width,
+    // Out of the edge that meets the trigger, as every menu here.
+    '--menu-origin': `${up ? 'bottom' : 'top'} ${align}`,
+    '--menu-travel': up ? '6px' : '-6px',
+    '--menu-fold': up ? '1' : '-1',
+    ...horizontalFrom(rect, width, align, frame.nudge),
+  };
+  return { style, side: placed.side };
 };
 
 /**
@@ -198,6 +263,8 @@ const AnchoredMenu = ({
   maxHeight,
   align = 'right',
   frame,
+  minFrameHeight = 0,
+  fitFrame = false,
   children,
 }: {
   /** The control it hangs off. Its position on screen is the whole input. */
@@ -209,16 +276,24 @@ const AnchoredMenu = ({
   /** Optional caller cap, still constrained by the available window space. */
   maxHeight?: number;
   align?: 'left' | 'right';
-  /** The size the reader gave it, for a menu that is a window (`IMenuFrame`). */
+  /**
+   * The size and place the reader gave it, for a menu that is a window
+   * (`IMenuFrame`). It then stands where it was put, `maxHeight` aside.
+   */
   frame?: IMenuFrame;
+  /**
+   * The smallest a framed menu may be: the side it was put on keeps it
+   * while that side has room for this much (`placeFrame`).
+   */
+  minFrameHeight?: number;
+  /** A framed menu as tall as its content, up to the frame's height. */
+  fitFrame?: boolean;
   children: ReactNode;
 }) => {
   const [placement, setPlacement] = useState<{
     style: CSSProperties;
     side: TMenuSide;
   }>();
-  /** The side a framed menu stands on, kept while it is open. */
-  const sideRef = useRef<TMenuSide | undefined>(undefined);
   // The menu element itself, as state rather than a ref, because placing it
   // depends on its measured height and a ref would not re-run the effect when
   // it arrives.
@@ -226,41 +301,63 @@ const AnchoredMenu = ({
   // Still drawn while it leaves, so it goes back into its control instead of
   // blinking out.
   const exit = useExitAnimation(isOpen, 'menu-out', menu);
+  // The side chosen when it opened, kept while it stays open.
+  const decision = useRef<ISideDecision | undefined>(undefined);
+  // Read apart, so a new object with the same numbers places nothing again.
   const frameWidth = frame?.width;
-  const frameHeight = frame?.height;
   const frameNudge = frame?.nudge;
+  const frameSide = frame?.side;
+  const frameHeight = frame?.height;
 
   useLayoutEffect(() => {
     if (!isOpen || !anchor) {
-      sideRef.current = undefined;
+      // Closed, the choice goes with it: the next opening chooses afresh
+      // from the room there is then.
+      decision.current = undefined;
       return undefined;
     }
     const sized =
       frameWidth !== undefined &&
-      frameHeight !== undefined &&
-      frameNudge !== undefined
-        ? { width: frameWidth, height: frameHeight, nudge: frameNudge }
+      frameNudge !== undefined &&
+      frameSide !== undefined &&
+      frameHeight !== undefined
+        ? {
+            width: frameWidth,
+            nudge: frameNudge,
+            side: frameSide,
+            height: frameHeight,
+          }
         : undefined;
     const place = () => {
+      const rect = anchor.getBoundingClientRect();
+      if (sized) {
+        setPlacement(framedFrom(rect, sized, align, minFrameHeight, fitFrame));
+        return;
+      }
       const placed = positionFrom(
-        anchor.getBoundingClientRect(),
+        rect,
         // Not `offsetHeight`, which would report the cap, which would then
-        // look like a perfect fit and never flip back. See `wantedHeight`.
+        // look like a perfect fit when the side is chosen. See `wantedHeight`.
         menu ? wantedHeight(menu) : 0,
         // Width is the opposite case: `offsetWidth` is what it occupies, and
         // what has to be kept inside the window. Zero on the first pass, so
-        // the clamp is inert until the measured pass corrects it. A framed
-        // menu's is the width it is about to be given: the element still
-        // wears the previous one while this runs.
-        sized
-          ? Math.min(sized.width, window.innerWidth - 2 * MARGIN)
-          : (menu?.offsetWidth ?? 0),
+        // the clamp is inert until the measured pass corrects it.
+        menu?.offsetWidth ?? 0,
         maxHeight,
         align,
-        sized,
-        sized ? sideRef.current : undefined,
+        keptSide(decision.current, rect),
       );
-      sideRef.current = placed.side;
+      // Chosen only from a measured menu: the first pass has no height yet,
+      // and a side taken from it would be a guess kept for the menu's life.
+      if (menu) {
+        decision.current = {
+          side: placed.side,
+          top: rect.top,
+          bottom: rect.bottom,
+          width: window.innerWidth,
+          height: window.innerHeight,
+        };
+      }
       setPlacement(placed);
     };
     place();
@@ -270,9 +367,18 @@ const AnchoredMenu = ({
     // above a list that scrolls under it.
     window.addEventListener('scroll', place, true);
     window.addEventListener('resize', place);
+    // And anything that moved it by animating: a trigger inside a panel that
+    // is still growing in was measured mid-growth, and the menu stayed where
+    // the trigger had been — 38px above a gradient point in the look editor,
+    // opened while the editor slid in. Its end is the signal that the
+    // trigger has arrived; nothing else fires when a transform settles.
+    window.addEventListener('animationend', place, true);
+    window.addEventListener('transitionend', place, true);
     return () => {
       window.removeEventListener('scroll', place, true);
       window.removeEventListener('resize', place);
+      window.removeEventListener('animationend', place, true);
+      window.removeEventListener('transitionend', place, true);
     };
   }, [
     anchor,
@@ -281,8 +387,11 @@ const AnchoredMenu = ({
     maxHeight,
     align,
     frameWidth,
-    frameHeight,
     frameNudge,
+    frameSide,
+    frameHeight,
+    minFrameHeight,
+    fitFrame,
   ]);
 
   if (!exit.present || !placement || typeof document === 'undefined') {
@@ -297,7 +406,7 @@ const AnchoredMenu = ({
       role={role}
       aria-label={ariaLabel}
       data-anchored-menu
-      // Which side of its trigger it opened on: a framed menu's grips stand
+      // Which side of its trigger it stands on: a framed menu's grips stand
       // on the edges away from the trigger.
       data-side={placement.side}
       // Leaving: out of reach and out of the accessibility tree while it

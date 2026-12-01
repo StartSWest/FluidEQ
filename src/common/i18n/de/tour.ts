@@ -69,7 +69,7 @@ const tour: Partial<Dictionary> = {
   'tour.player.point2':
     '„{upNext}“ und {playlists} stehen unten; klappen Sie sie für ein größeres Bild ein. Musik, die Sie irgendwo auf dem Player ablegen, kommt in die Warteschlange.',
   'tour.player.point3':
-    'Feste Breite, die Höhe ziehen Sie am oberen oder unteren Rand. Auf eine Zeile einklappen, über anderen Fenstern halten oder per Doppelklick aufs Bild als Vollbild.',
+    'Feste Breite, die Höhe ziehen Sie am oberen oder unteren Rand. Auf eine Zeile einklappen oder über anderen Fenstern halten.',
   'tour.player.how':
     'Drücken Sie in der Titelleiste neben Hilfe den Schalter Kompakter Player. Im Player holt derselbe Schalter die vollständige App zurück.',
   'tour.player.open': 'Kompakter Player ausprobieren',
@@ -96,11 +96,11 @@ const tour: Partial<Dictionary> = {
   'tour.gpu.kicker': 'EINE NEUE SZENEN-ENGINE',
   'tour.gpu.title': 'Jede Szene auf Ihrer Grafikkarte',
   'tour.gpu.subtitle':
-    'Vierzig Darstellungen im Takt Ihres Bildschirms, und 3D-Welten',
+    'Jede Darstellung im Takt Ihres Bildschirms, und 3D-Welten',
   'tour.gpu.lead':
-    'Die vierzig Darstellungen des Diagramms laufen jetzt auf der Engine der Szenen: auf Ihrer Grafikkarte, mit der Bildwiederholrate Ihres Bildschirms, sodass Balken, Partikel und Spitzen gleiten, wo sie früher ruckelten. Und eine Szene kann jetzt eine echte 3D-Welt sein.',
+    'Die {looks} Darstellungen des Diagramms laufen jetzt auf der Engine der Szenen: auf Ihrer Grafikkarte, mit der Bildwiederholrate Ihres Bildschirms, sodass Balken, Partikel und Spitzen gleiten, wo sie früher ruckelten. Und eine Szene kann jetzt eine echte 3D-Welt sein.',
   'tour.gpu.point1':
-    'Achtzehn neue Darstellungen unter {scenes}, darunter {synthwave}, {horizon}, {towers} und {ledwall}; eine Darstellung ohne eigene Farben trägt die des Fensters.',
+    'Neue Darstellungen unter {scenes}, darunter {halo}, {horizon}, {towers} und {ledwall}; eine Darstellung ohne eigene Farben trägt die des Fensters.',
   'tour.gpu.point2':
     '3D-Welten treten auf die Kick, wiegen sich mit der Snare, springen beim Drop und wechseln mit {brightness} von Nacht zu Tag; ziehen Sie eine, um sie von einer anderen Seite zu sehen.',
   'tour.gpu.point3':
@@ -109,7 +109,7 @@ const tour: Partial<Dictionary> = {
     'Klicken Sie im Diagramm auf den Namen der Darstellung und wählen Sie eine unter {scenes}.',
   'tour.gpu.open': 'EQ öffnen',
   'tour.gpu.imageAlt':
-    'Eine Szene als nächtliche 3D-Stadt und vier neue Darstellungen, im Diagramm fotografiert – {synthwave}, {horizon}, {towers} und {ledwall} –, bei der ersten die Auswahl der Darstellung markiert.',
+    'Eine Szene als nächtliche 3D-Stadt und vier neue Darstellungen, im Diagramm fotografiert – {halo}, {horizon}, {towers} und {ledwall} –, bei der ersten die Auswahl der Darstellung markiert.',
   'tour.gpu.world': '3D-Welt',
   'tour.sparks.kicker': 'ZEIGER-FUNKEN',
   'tour.sparks.title': 'Szenen, die auf Ihre Maus antworten',
@@ -298,7 +298,7 @@ const tour: Partial<Dictionary> = {
   'tour.plus.lead':
     'Ein ganzer Tab mit Extras, der FluidEQ wachsen lässt: Szenen, die auf Ihrer Grafikkarte gezeichnet werden, ein Studio für eigene Szenen, Desktop-Hintergründe und dynamische Beleuchtung. Eine Szene kostet einen Credit und bleibt Ihre, und der Equalizer, das Rack und die Player bleiben kostenlos, wie sie es immer waren.',
   'tour.plus.point1':
-    'Melden Sie sich im Tab Szenen an: Ein bestätigtes Konto erhält zum Start Credits gratis.',
+    'Melden Sie sich im Tab Szenen an: Ein bestätigtes Konto erhält zum Start einen Credit gratis.',
   'tour.plus.point2':
     'Credit-Pakete werden einmalig bezahlt, mit Bedingungen in klaren Worten vor der Zahlung. Nichts verlängert sich, und die App sieht Ihre Karte nie.',
   'tour.plus.point3':

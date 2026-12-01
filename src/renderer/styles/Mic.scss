@@ -59,11 +59,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 // *** The header ************************************************************
 
+// Two rows shared by every column: the mic selector, the picture's centre
+// line and the profile on the first, centred on each other; the live line
+// and the picture's key on the second, at one height. Each column is a
+// subgrid of those rows, so its parts stay its own elements. Columns that
+// each stacked their own rows left the selector, the wave and the profile
+// on three different lines, and the live line and the key on two (Ivan,
+// 2026-11-23 and 11-24: "this not aligned", circled both ends).
 .mic-head {
   display: grid;
   align-items: center;
-  gap: 10px 22px;
+  gap: 4px 22px;
   grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
   padding: 14px 16px 12px;
   border-bottom: 1px solid $studio-hair;
 }
@@ -71,7 +79,60 @@ SPDX-License-Identifier: GPL-3.0-or-later
 .mic-head__who {
   display: grid;
   min-width: 0;
-  gap: 5px;
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  grid-template-rows: subgrid;
+}
+
+// A subgrid's items stretch to its row; the selector keeps its own height.
+.mic-head__pick {
+  align-self: center;
+}
+
+// The second row's parts hang from its top, wherever their columns start.
+.mic-head__live,
+.mic-picture__key {
+  align-self: start;
+}
+
+.mic-head__sound {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+// Under the profile, on the live line's row: the mic's whole delay. There
+// from the first frame, a dash until the engine has measured it.
+.mic-head__delay {
+  display: flex;
+  align-items: baseline;
+  align-self: start;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0;
+  grid-column: 3;
+  grid-row: 2;
+  color: $text-muted;
+  font-size: $studio-text-label;
+  white-space: nowrap;
+}
+
+.mic-head__delay-label {
+  text-transform: uppercase;
+  @include tracking(0.09em);
+}
+
+// Wide enough for "120 ms" from the start, so the figure arriving moves
+// nothing.
+.mic-head__delay-value {
+  min-width: 6ch;
+  color: $text-primary;
+  font-weight: $weight-semibold;
+  text-align: right;
+
+  &.is-waiting {
+    color: $text-faint;
+    font-weight: $weight-regular;
+  }
 }
 
 // Under the mic's name: live in every app and the delay it adds, or why not.
@@ -145,12 +206,27 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-// Tabular already from the shell; fixed width so a changing number never
-// shoves the reading beside it.
+// Tabular already from the shell; as wide as the longest figure it shows
+// ("−12.3 dB"), so a changing number never shoves the reading beside it —
+// 5.5ch held "0.0 dB" and moved the next reading at every tenth past -10.
 .mic-live__value {
-  min-width: 5.5ch;
+  min-width: 8ch;
   color: $text-primary;
   text-align: right;
+}
+
+// The gate's word: both words in one cell, the one not said unseen, so the
+// slot is the longer one's width and the readings beside it never move.
+.mic-live__state {
+  display: inline-grid;
+
+  > span {
+    grid-area: 1 / 1;
+  }
+}
+
+.mic-live__state-sizer {
+  visibility: hidden;
 }
 
 .mic-live__lamp {
@@ -185,10 +261,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 // *** The voice picture *****************************************************
 
+// The header's two rows (`.mic-head`): the wave on the first, its key on
+// the second.
 .mic-picture {
   display: grid;
   min-width: 0;
-  gap: 4px;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  grid-template-rows: subgrid;
 }
 
 .mic-picture__canvas {
@@ -210,6 +290,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
     gap: 6px;
     white-space: nowrap;
   }
+}
+
+// The gate's entry keeps its place while the gate is off.
+.mic-picture__key > .is-hidden {
+  visibility: hidden;
+}
+
+.mic-picture__taken {
+  color: $text-muted;
 }
 
 .mic-picture__swatch {
@@ -284,9 +373,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // Onto a second line rather than cut, as the DSP rail's names are: beside a
 // meter, a delay and a switch, a cut name read "Noise …" and "De-ess…" at
 // the default width (harness, 2026-11-23), and a translation is longer.
+//
+// A name keeps room for a word, and on a rail too narrow for the name, the
+// meter and the delay side by side, the meter and the delay go under the
+// name at the row's end: at the narrowest rail the three on one line left
+// the name 18px, a letter to a line and a row 230px tall (harness,
+// 2026-11-25).
 .mic-rail .dsp-rail-name {
-  min-width: 0;
-  flex: 1 1 auto;
+  // Never so much that the glyph and the name part lines: the glyph is 18px
+  // and the row's gap 10 (`studio-rail-item`).
+  min-width: min(5.5em, calc(100% - 28px));
+  // From nothing, so the line breaks at that floor and not at the name's
+  // whole width, which put a long name on a line of its own under the glyph.
+  flex: 1 1 0;
   line-height: 1.25;
   overflow-wrap: anywhere;
 
@@ -294,8 +393,24 @@ SPDX-License-Identifier: GPL-3.0-or-later
   // wrap, it broke a letter to a line and stood every row a hundred pixels
   // tall under its glyph (harness at 760, 2026-11-23).
   @include folded-at-rest {
+    min-width: 0;
     white-space: nowrap;
   }
+}
+
+.mic-rail .dsp-rail-tab {
+  flex-wrap: wrap;
+  row-gap: 4px;
+
+  @include folded-at-rest {
+    flex-wrap: nowrap;
+  }
+}
+
+// The meter leads what goes under the name, so the pair keeps to the row's
+// end on either line.
+.mic-rail .mic-rail__meter {
+  margin-left: auto;
 }
 
 // The DSP page's column air: the Library's 14px over its first row, 16 at
@@ -345,11 +460,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @container mic-page (max-width: #{$bp-lg}) {
   .mic-head {
     grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: repeat(4, auto);
+  }
+
+  // The profile stays on the selector's line; the picture takes the next two.
+  .mic-head__sound,
+  .mic-head__delay {
+    grid-column: 2;
   }
 
   .mic-picture {
     grid-column: 1 / -1;
-    grid-row: 2;
+    grid-row: 3 / span 2;
+    padding-top: 8px;
   }
 }
 
@@ -358,9 +481,23 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @container mic-page (max-width: #{$bp-md}) {
   .mic-head {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(6, auto);
   }
 
   .mic-head__sound {
+    grid-column: 1;
+    grid-row: 3;
     justify-content: flex-start;
+    padding-top: 6px;
+  }
+
+  .mic-head__delay {
+    grid-column: 1;
+    grid-row: 4;
+    justify-content: flex-start;
+  }
+
+  .mic-picture {
+    grid-row: 5 / span 2;
   }
 }

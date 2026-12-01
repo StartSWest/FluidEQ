@@ -26,6 +26,7 @@ import { useTranslation } from '../utils/I18nContext';
 import { prefersReducedMotion } from '../utils/bandReveal';
 import { useLibraryPlayer } from './player/LibraryPlayerContext';
 import { useSungWord } from './useSungWord';
+import type { ILyricsShownLine } from './useLyricsTranslation';
 
 type TLineState = 'past' | 'active' | 'next';
 
@@ -77,6 +78,25 @@ const SungWords = ({
   );
 };
 
+/** A line's words: lit one by one where they are timed and the line is the
+ * one being sung, its plain text otherwise. */
+const LineWords = ({
+  words,
+  text,
+  positionMs,
+  isPlaying,
+}: {
+  words: readonly ILyricsWord[] | undefined;
+  text: string;
+  positionMs: number | undefined;
+  isPlaying: boolean;
+}) =>
+  words !== undefined && positionMs !== undefined ? (
+    <SungWords words={words} positionMs={positionMs} isPlaying={isPlaying} />
+  ) : (
+    text
+  );
+
 /**
  * One line. Only the active one hears the clock (`positionMs`), so a reading
  * re-renders the line being sung and the two whose state changed, never the
@@ -90,6 +110,8 @@ const LyricsRow = memo(
     positionMs,
     isPlaying,
     onSeek,
+    shown,
+    shownLanguage,
   }: {
     line: ILyricsLine;
     index: number;
@@ -97,6 +119,10 @@ const LyricsRow = memo(
     positionMs: number | undefined;
     isPlaying: boolean;
     onSeek: (line: ILyricsLine) => void;
+    /** The line in the language the reader chose: shown in its place, with
+     * the original's words small under it. */
+    shown?: ILyricsShownLine;
+    shownLanguage?: string;
   }) => {
     const stateClass = state === 'next' ? '' : ` is-${state}`;
     if (line.text === '') {
@@ -117,14 +143,26 @@ const LyricsRow = memo(
           aria-current={state === 'active' ? 'true' : undefined}
           onClick={() => onSeek(line)}
         >
-          {line.words !== undefined && positionMs !== undefined ? (
-            <SungWords
+          {shown === undefined ? (
+            <LineWords
               words={line.words}
+              text={line.text}
               positionMs={positionMs}
               isPlaying={isPlaying}
             />
           ) : (
-            line.text
+            <>
+              <span lang={shownLanguage}>
+                <LineWords
+                  words={shown.words}
+                  text={shown.text}
+                  positionMs={positionMs}
+                  isPlaying={isPlaying}
+                />
+              </span>
+              {/* The reference, never lit: what is sung is the row above. */}
+              <span className="library-lyrics__original">{line.text}</span>
+            </>
           )}
         </button>
       </li>
@@ -138,11 +176,28 @@ const LyricsRow = memo(
  * it. Scrolling by hand lets go of the song until the reader asks for it back
  * or presses a line. Everything moves on the player's own clock — a reading
  * moves the line, a painted frame moves the word — and never on a timer.
+ *
+ * The view is given that clock and what a press on a line does, so 2.6's
+ * What's New draws the same lines on a made-up song
+ * (`featureTour/live26/LibraryLive.tsx`); the Library's own wears the
+ * player's (`LibraryLyricsSynced`, below).
  */
-const LibraryLyricsSynced = ({
+export const LibraryLyricsSyncedView = ({
   lines: allLines,
+  positionMs,
+  isPlaying,
+  onPlayFrom,
+  shownOf,
+  shownLanguage,
 }: {
   lines: readonly ILyricsLine[];
+  positionMs: number;
+  isPlaying: boolean;
+  /** A press on a line: play the song from its time. */
+  onPlayFrom: (timeMs: number) => void;
+  /** Each line in the language the reader chose, by the line itself. */
+  shownOf?: ReadonlyMap<ILyricsLine, ILyricsShownLine>;
+  shownLanguage?: string;
 }) => {
   // The words and their times, and the stanzas as the file parts them -
   // never a row of dots, which drew pauses between lines sung straight
@@ -163,7 +218,6 @@ const LibraryLyricsSynced = ({
     );
   }, [allLines]);
   const { t } = useTranslation();
-  const { positionMs, isPlaying, seek, toggle } = useLibraryPlayer();
   // Through a stanza's space the line sung last stays lit until the next
   // begins: the space is never the song's place.
   const reached = reachedIndex(lines, positionMs);
@@ -245,19 +299,13 @@ const LibraryLyricsSynced = ({
     };
   }, []);
 
-  // A press plays the song from that line, paused or stopped as it may be:
-  // the jump alone left a paused song sitting silent at the new line, which
-  // read as the press doing nothing (Ivan, 2026-11-15). Play is the bar's
-  // own (`toggle`), after the jump, so it starts where the line is.
+  // A press plays from that line and follows the song again.
   const handleSeek = useCallback(
     (line: ILyricsLine) => {
-      seek(line.timeMs);
-      if (!isPlaying) {
-        toggle();
-      }
+      onPlayFrom(line.timeMs);
       setIsFollowing(true);
     },
-    [isPlaying, seek, toggle],
+    [onPlayFrom],
   );
 
   return (
@@ -291,6 +339,8 @@ const LibraryLyricsSynced = ({
               positionMs={state === 'active' ? positionMs : undefined}
               isPlaying={isPlaying}
               onSeek={handleSeek}
+              shown={shownOf?.get(line)}
+              shownLanguage={shownLanguage}
             />
           );
         })}
@@ -305,6 +355,44 @@ const LibraryLyricsSynced = ({
         </button>
       )}
     </div>
+  );
+};
+
+/** The Library's: the lines on its own player's clock, each with its line in
+ * the language chosen for the song where the Karaoke Maker gave it others
+ * (`useLyricsTranslation`). */
+const LibraryLyricsSynced = ({
+  lines,
+  shownOf,
+  shownLanguage,
+}: {
+  lines: readonly ILyricsLine[];
+  shownOf?: ReadonlyMap<ILyricsLine, ILyricsShownLine>;
+  shownLanguage?: string;
+}) => {
+  const { positionMs, isPlaying, seek, toggle } = useLibraryPlayer();
+  // A press plays the song from that line, paused or stopped as it may be:
+  // the jump alone left a paused song sitting silent at the new line, which
+  // read as the press doing nothing (Ivan, 2026-11-15). Play is the bar's
+  // own (`toggle`), after the jump, so it starts where the line is.
+  const playFrom = useCallback(
+    (timeMs: number) => {
+      seek(timeMs);
+      if (!isPlaying) {
+        toggle();
+      }
+    },
+    [isPlaying, seek, toggle],
+  );
+  return (
+    <LibraryLyricsSyncedView
+      lines={lines}
+      positionMs={positionMs}
+      isPlaying={isPlaying}
+      onPlayFrom={playFrom}
+      shownOf={shownOf}
+      shownLanguage={shownLanguage}
+    />
   );
 };
 

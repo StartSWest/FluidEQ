@@ -4,6 +4,7 @@ import {
   SHARED_PRESET_PAGE,
   isSharedPresetId,
 } from '../../common/presetShare/sharedPresetLink';
+import { USER_DSP_PRESET_PREFIX } from '../../common/userPresetsFile';
 import { NEW_TOPIC_DRAFT, writeDraft } from './forumDrafts';
 
 /**
@@ -22,6 +23,27 @@ const STAND_IN_BOARD = 'show-and-tell';
 export const OPEN_FORUM_COMPOSE_EVENT = 'fluideq:open-forum-compose';
 
 /**
+ * Asked of the window: the Forum's page, on one topic (`App.tsx`): a
+ * community preset's Like signed out, its Review, its post.
+ */
+export const OPEN_FORUM_TOPIC_EVENT = 'fluideq:open-forum-topic';
+
+/** The Forum, opened on topic `number`. */
+export const openForumTopic = (number: number): void => {
+  window.dispatchEvent(
+    new CustomEvent<number>(OPEN_FORUM_TOPIC_EVENT, { detail: number }),
+  );
+};
+
+/** The topic an OPEN_FORUM_TOPIC_EVENT names, if it names one. */
+export const forumTopicOf = (event: Event): number | undefined => {
+  const { detail } = event as CustomEvent<unknown>;
+  return typeof detail === 'number' && Number.isInteger(detail) && detail > 0
+    ? detail
+    : undefined;
+};
+
+/**
  * The preset a topic carries, as its share code (`presetShareCode.ts`), and
  * its short link when the sharer's account made one (`sharedPresetLink.ts`).
  */
@@ -29,6 +51,11 @@ export interface ITopicPreset {
   name: string;
   code: string;
   link?: string;
+  /**
+   * The listener's preset it is, so the post it becomes is kept with it:
+   * posting a preset is showing it in Community (`communityListing.ts`).
+   */
+  presetId?: string;
 }
 
 const CODE = /^FQP\d{1,3}\.[A-Za-z0-9_-]{8,4000}$/;
@@ -43,7 +70,7 @@ export const readTopicPreset = (value: unknown): ITopicPreset | undefined => {
   if (typeof value !== 'object' || value === null) {
     return undefined;
   }
-  const { name, code, link } = value as Record<string, unknown>;
+  const { name, code, link, presetId } = value as Record<string, unknown>;
   if (
     typeof name !== 'string' ||
     name.trim() === '' ||
@@ -56,6 +83,11 @@ export const readTopicPreset = (value: unknown): ITopicPreset | undefined => {
     name: name.trim(),
     code,
     ...(isOwnShortLink(link) ? { link } : {}),
+    ...(typeof presetId === 'string' &&
+    presetId.startsWith(USER_DSP_PRESET_PREFIX) &&
+    presetId.length <= 100
+      ? { presetId }
+      : {}),
   };
 };
 

@@ -38,11 +38,11 @@ export const PERFECT_MEAN_CENTS = 20;
 export const GOOD_IN_TUNE_SHARE = 0.6;
 /**
  * Late: first in tune more than 180 ms after the note began (or a fifth of
- * a long note), then in tune for 60% of what followed. The pitch is read
- * against the playhead with no allowance for the detector's own delay (its
- * median over the last five frames) or the sound card's, the same reading
- * the strip lights its notes by, so the threshold has to hold both on top of
- * a human onset. Not yet measured against a real singer.
+ * a long note), then in tune for 60% of what followed. Chosen while the
+ * pitch was read against the playhead with no allowance for the detector's
+ * delay or the microphone's; each pitch is now judged at the song time it
+ * was sung (`singerLag.ts`), so the 180 ms is a human onset's alone and
+ * generous for it. Not yet tightened: that wants a real singer's ears.
  */
 export const LATE_ONSET_MS = 180;
 export const LATE_ONSET_SHARE = 0.2;
@@ -55,9 +55,9 @@ export const MISSED_VOICED_SHARE = 0.25;
  */
 export const JUDGED_COVERAGE = 0.6;
 /**
- * Credit saturates at 85% of a note's length. The detector answers late
- * (above) and a singer lets a syllable go on its consonant, so a note sung
- * all the way through could never reach full marks against its whole length.
+ * Credit saturates at 85% of a note's length. A singer lets a syllable go on
+ * its consonant and glides into the next note, so a note sung all the way
+ * through could never reach full marks against its whole length.
  */
 const FULL_CREDIT_SHARE = 0.85;
 /** UltraStar's golden notes count double, as every UltraStar game scores them. */

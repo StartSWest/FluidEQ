@@ -65,9 +65,11 @@ describe('the Processes list and the programs the app ships', () => {
     const built = new Set(
       builtPrograms.map((name) => `${name.toLowerCase()}.exe`),
     );
-    // Windows' own PowerShell is the one program in the table not ours.
+    // Windows' own PowerShell and the member's own Claude Code, which a
+    // Studio chat runs, are the two programs in the table not ours.
+    const NOT_OURS = new Set(['powershell.exe', 'claude.exe']);
     const stale = Object.keys(EXECUTABLE_ROLES).filter(
-      (executable) => executable !== 'powershell.exe' && !built.has(executable),
+      (executable) => !NOT_OURS.has(executable) && !built.has(executable),
     );
     expect(stale).toEqual([]);
   });
@@ -80,5 +82,22 @@ describe('the Processes list and the programs the app ships', () => {
     expect(roleForExecutable('FluidEQ-LAN-Playback.exe', 'FluidEQ.exe')).toBe(
       'sharePlayback',
     );
+  });
+
+  it('calls an unlisted copy of the app its crash reporter, and leaves strangers out', () => {
+    expect(roleForExecutable('FluidEQ.exe', 'FluidEQ.exe')).toBe(
+      'crashReporter',
+    );
+    expect(roleForExecutable('fluideq.EXE', 'FluidEQ.exe')).toBe(
+      'crashReporter',
+    );
+    // The control: a program of nobody's that the app happens to have
+    // started gets no row of its own.
+    expect(roleForExecutable('conhost.exe', 'FluidEQ.exe')).toBeUndefined();
+    expect(roleForExecutable(undefined, 'FluidEQ.exe')).toBeUndefined();
+  });
+
+  it('gives a Studio chat a row by its Claude Code', () => {
+    expect(roleForExecutable('claude.exe', 'FluidEQ.exe')).toBe('studioChat');
   });
 });

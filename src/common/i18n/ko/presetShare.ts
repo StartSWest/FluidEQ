@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /** Sharing the listener's own presets. See `en/presetShare.ts`. */
 export default {
   'presetShare.share': '{name} 공유',
-  'presetShare.menu.community': '커뮤니티에 공유…',
+  'presetShare.menu.community': '포럼에 게시…',
   'presetShare.menu.copyLink': '공유 링크 복사',
   'presetShare.menu.export': '내보내기…',
   'presetShare.linkCopied': '공유 링크를 복사했습니다',
@@ -91,6 +91,8 @@ export default {
     '이 프리셋은 더 이상 공유되지 않습니다. 대신 코드를 요청하세요.',
   'presetShare.import.offline':
     '이 링크를 열기 위해 FluidEQ 서버에 연결하지 못했습니다. 연결을 확인하고 다시 시도하세요.',
+  'presetShare.import.tooLarge':
+    '프리셋이라기엔 너무 큽니다. 게시물이나 링크 자체를 붙여 넣으세요.',
 
   'presetShare.link.title': '이 프리셋을 추가할까요?',
   'presetShare.link.hint':

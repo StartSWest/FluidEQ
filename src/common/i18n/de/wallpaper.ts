@@ -1,5 +1,7 @@
 const wallpaper = {
   'wallpaper.action': 'Als Desktophintergrund festlegen',
+  'wallpaper.scene.onDesktop': 'Auf Ihrem Desktop',
+  'wallpaper.scene.another': 'Auf einem weiteren Monitor festlegen',
   'wallpaper.title': 'Desktophintergrund',
   'wallpaper.description':
     'Diese Szene bleibt hinter den Desktopsymbolen und bewegt sich zu Ihrer Musik oder ruhig für sich.',
@@ -20,6 +22,16 @@ const wallpaper = {
   'wallpaper.pauseOnBattery': 'Im Akkubetrieb pausieren',
   'wallpaper.pauseOnBattery.hint':
     'Spart Energie, wenn der Computer nicht am Stromnetz ist.',
+  'wallpaper.frameRate': 'Bildrate',
+  'wallpaper.frameRate.hint':
+    'Wie oft Ihre Desktop-Szenen gezeichnet werden. 30 ist flüssig und schont Ihren PC.',
+  'wallpaper.frameRate.thirty': '30 fps',
+  'wallpaper.frameRate.sixty': '60 fps',
+  'wallpaper.frameRate.display': 'Display',
+  'wallpaper.frameRate.thirty.hint': 'Flüssig und schonend für Ihren PC',
+  'wallpaper.frameRate.sixty.hint': 'Flüssiger, für doppelten Aufwand',
+  'wallpaper.frameRate.display.hint':
+    'Jedes Bild, das Ihr Monitor zeigt; 60 im Akkubetrieb',
   'wallpaper.motion': 'Bewegung',
   'wallpaper.motion.music': 'Mit der Musik',
   'wallpaper.motion.music.hint': 'Bewegt sich zu dem, was gerade läuft.',
@@ -46,6 +58,10 @@ const wallpaper = {
   'wallpaper.retry': 'Erneut versuchen',
   'wallpaper.stop': 'Beenden',
   'wallpaper.stopAll': 'Alle beenden',
+  'wallpaper.pause': 'Pausieren',
+  'wallpaper.resume': 'Fortsetzen',
+  'wallpaper.pauseAll': 'Alle pausieren',
+  'wallpaper.resumeAll': 'Alle fortsetzen',
   'wallpaper.manage': 'Verwalten',
   'wallpaper.phase.playing': 'Läuft',
   'wallpaper.phase.starting': 'Startet',
@@ -83,6 +99,14 @@ const wallpaper = {
     'Die Szene konnte auf dem Desktop nicht dargestellt werden. Versuchen Sie es erneut.',
   'wallpaper.error.audio':
     'Die Desktop-Szene hat das Musiksignal verloren. Versuchen Sie es erneut.',
+  'wallpaper.error.peerNotPlayable':
+    'FluidWallpapers spielt Ihren Desktop ab und kann diese Szene nicht abspielen. Dieser Bildschirm zeigt weiter, was er zeigte.',
+  'wallpaper.error.peerFailed':
+    'FluidWallpapers spielt Ihren Desktop ab und konnte diese Szene nicht auf diesen Bildschirm bringen. Versuchen Sie es erneut.',
+  'wallpaper.peer.notice':
+    'FluidWallpapers spielt Ihren Desktop ab. Szenen, die Sie hier festlegen, laufen dort; wie sie laufen (Tageszeit, Ruhig, Welle, Maus), stellen Sie in FluidWallpapers ein.',
+  'wallpaper.peer.open': 'In FluidWallpapers öffnen',
+  'wallpaper.status.inPeer': 'Läuft in FluidWallpapers',
 } as const;
 
 export default wallpaper;

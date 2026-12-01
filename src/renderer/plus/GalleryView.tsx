@@ -5,7 +5,8 @@ import { useTranslation } from '../utils/I18nContext';
 import useGalleryLocalScenes from './useGalleryLocalScenes';
 import GalleryCard from './GalleryCard';
 import GalleryList from './GalleryList';
-import { browseQuery, useGalleryList } from './galleryStore';
+import { browseQuery, galleryListKey, useGalleryList } from './galleryStore';
+import useNotMineList from './useNotMineList';
 import { markGallerySeen } from './gallerySeen';
 import {
   openGalleryPage,
@@ -13,6 +14,8 @@ import {
   setBrowseFilters,
   usePlusNavigation,
 } from './plusNavigation';
+import PlusGalleryHead from './PlusGalleryHead';
+import PlusLapseCard from './PlusLapseCard';
 import StarterCard from './StarterCard';
 
 interface IGalleryViewProps {
@@ -37,7 +40,15 @@ export default function GalleryView({ me }: IGalleryViewProps) {
   const localById = useGalleryLocalScenes();
 
   const query = browseQuery(filters, asked, me !== undefined);
-  const { list, loadMore, reload } = useGalleryList(query);
+  const served = useGalleryList(query);
+  const { reload } = served;
+  const { list, loadMore } = useNotMineList(
+    served.list,
+    localById,
+    query.notMine === true,
+    galleryListKey(query),
+    served.loadMore,
+  );
 
   // What the look picker counts as new is what went up since this page.
   useEffect(() => markGallerySeen(), []);
@@ -79,6 +90,10 @@ export default function GalleryView({ me }: IGalleryViewProps) {
       {/* The starter credits, while they wait to be claimed: where they
           are spent (`StarterCard`). */}
       {me !== undefined && <StarterCard accountId={me} />}
+      {/* What stopped when Plus ended, and otherwise, for an account without
+          it, the two ways a scene is had: a credit or Plus. */}
+      <PlusLapseCard />
+      <PlusGalleryHead />
 
       <GalleryList
         list={list}

@@ -97,8 +97,7 @@ const tour24 = {
   'tour.ai.claudeAsks': 'Pregunta antes de algo nuevo',
   'tour.controls.kicker': 'ESCENAS',
   'tour.controls.title': 'Escenas que puedes hacer tuyas',
-  'tour.controls.subtitle':
-    'Paletas, opciones, mundos 3D y versiones guardadas',
+  'tour.controls.subtitle': 'Paletas, opciones, mundos 3D y notas de versión',
   'tour.controls.lead':
     'Una escena ahora puede darte paletas de colores, opciones con iconos, un color suelto y controles que solo aparecen con las opciones que los usan.',
   'tour.controls.point1':
@@ -106,12 +105,12 @@ const tour24 = {
   'tour.controls.point2':
     'La pantalla de publicar muestra cuánto pesa tu escena. Su versión solo sube al publicar, y la línea de estado dice en qué versión estás.',
   'tour.controls.point3':
-    'La Galería guarda las últimas 10 versiones de cada escena, y puedes guardar cualquiera en este ordenador desde la página de la escena.',
+    'La página de una escena en la Galería muestra en qué versión está y qué trae de nuevo.',
   'tour.controls.how':
-    'Abre la pestaña Ajustar de una escena en el Estudio. Las versiones de una escena están en su página de la Galería.',
+    'Abre la pestaña Ajustar de una escena en el Estudio. La versión de una escena está en su página de la Galería.',
   'tour.controls.open': 'Abrir Escenas',
   'tour.controls.imageAlt':
-    'La pestaña Ajustar con dos paletas de colores y una opción de tiempo que pasa por Despejado, Lluvia y Nieve, con un control de nevada que aparece con Nieve, junto a la página de una escena con su tamaño, su versión y las versiones guardadas.',
+    'La pestaña Ajustar con dos paletas de colores y una opción de tiempo que pasa por Despejado, Lluvia y Nieve, con un control de nevada que aparece con Nieve, junto a la página de una escena con su tamaño y su versión.',
   'tour.controls.weather': 'Tiempo',
   'tour.controls.clear': 'Despejado',
   'tour.controls.rain': 'Lluvia',

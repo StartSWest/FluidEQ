@@ -114,7 +114,6 @@ it('a palette scene added to the looks from the Studio reads back with uPalette_
   const store = createMemberSceneStore({ userDataDir: root });
   store.save(ME, built());
   expectWhole(store.load(ME, 'waveform-3d'));
-  expectWhole(store.newest(ME, 'waveform-3d'));
 });
 
 it('a palette scene kept at publication reads back whole, after a restart too', () => {

@@ -12,6 +12,11 @@ import {
   type TSharePresetLinkOutcome,
   type TSharedPresetFetchOutcome,
 } from '../common/presetShare/sharedPresetLink';
+import {
+  REPORT_SHARED_PRESET,
+  type TPresetRatingAct,
+  type TPresetReportReason,
+} from '../common/presetShare/presetRatings';
 
 // A shared preset opened from fluideq.com (`presetLinks.ts`): the window asks
 // for the id waiting when it starts, and again whenever main says one came.
@@ -36,4 +41,12 @@ export const presetLinkBridge = {
     ipcRenderer.invoke(SHARE_PRESET_LINK, name, code),
   fetchSharedPreset: (id: string): Promise<TSharedPresetFetchOutcome> =>
     ipcRenderer.invoke(FETCH_SHARED_PRESET, id),
+  // A report on it (`ipc/sharedPresetRatings.ts`); its likes and reviews
+  // are its forum post's.
+  reportPreset: (
+    id: string,
+    reason: TPresetReportReason,
+    review: number | null,
+  ): Promise<TPresetRatingAct> =>
+    ipcRenderer.invoke(REPORT_SHARED_PRESET, id, reason, review),
 };

@@ -61,6 +61,10 @@ jest.mock('renderer/audio/LiveAudioContext', () => ({
   ...jest.requireActual('renderer/audio/LiveAudioContext'),
   useLiveAudioFrame: () => mockFrame,
   useLiveAudioControl: () => ({ isPaused: false }),
+  // The stereo views' channel readers tap the capture through this, which
+  // reads the control inside the module, past the mock above: the control
+  // given here has no capture, so there is nothing to tap.
+  useAnalysisTap: () => undefined,
 }));
 
 // eslint-disable-next-line import/first
@@ -102,7 +106,7 @@ describe('the visualizer with nothing playing', () => {
   });
 
   it('stays on the plot for a scenery style as it always did', () => {
-    const { container, unmount } = draw('truss');
+    const { container, unmount } = draw('skyline');
     expect(container.querySelector('canvas.chart-live-canvas')).not.toBeNull();
     unmount();
   });

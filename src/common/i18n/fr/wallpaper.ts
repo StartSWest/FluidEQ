@@ -1,5 +1,7 @@
 const wallpaper = {
   'wallpaper.action': 'Définir comme arrière-plan du Bureau',
+  'wallpaper.scene.onDesktop': 'Sur votre Bureau',
+  'wallpaper.scene.another': 'Définir sur un autre écran',
   'wallpaper.title': 'Arrière-plan du Bureau',
   'wallpaper.description':
     'Gardez cette scène derrière les icônes du Bureau, animée par votre musique ou calmement d’elle-même.',
@@ -20,6 +22,17 @@ const wallpaper = {
   'wallpaper.pauseOnBattery': 'Mettre en pause sur batterie',
   'wallpaper.pauseOnBattery.hint':
     "Économise l'énergie lorsque l'ordinateur est débranché.",
+  'wallpaper.frameRate': 'Cadence',
+  'wallpaper.frameRate.hint':
+    'La fréquence à laquelle vos scènes du Bureau sont dessinées. 30 est fluide et léger pour votre PC.',
+  'wallpaper.frameRate.thirty': '30 i/s',
+  'wallpaper.frameRate.sixty': '60 i/s',
+  'wallpaper.frameRate.display': 'Écran',
+  'wallpaper.frameRate.thirty.hint': 'Fluide et léger pour votre PC',
+  'wallpaper.frameRate.sixty.hint':
+    'Plus fluide, pour deux fois plus de travail',
+  'wallpaper.frameRate.display.hint':
+    'Chaque image affichée par votre écran ; 60 sur batterie',
   'wallpaper.motion': 'Mouvement',
   'wallpaper.motion.music': 'Avec la musique',
   'wallpaper.motion.music.hint': 'Bouge avec ce qui est en lecture.',
@@ -46,6 +59,10 @@ const wallpaper = {
   'wallpaper.retry': 'Réessayer',
   'wallpaper.stop': 'Arrêter',
   'wallpaper.stopAll': 'Tout arrêter',
+  'wallpaper.pause': 'Pause',
+  'wallpaper.resume': 'Reprendre',
+  'wallpaper.pauseAll': 'Tout mettre en pause',
+  'wallpaper.resumeAll': 'Tout reprendre',
   'wallpaper.manage': 'Gérer',
   'wallpaper.phase.playing': 'En lecture',
   'wallpaper.phase.starting': 'Démarrage',
@@ -82,6 +99,14 @@ const wallpaper = {
     "La scène n'a pas pu s'afficher sur le Bureau. Réessayez.",
   'wallpaper.error.audio':
     'La scène du Bureau a perdu le signal musical. Réessayez.',
+  'wallpaper.error.peerNotPlayable':
+    'FluidWallpapers anime votre Bureau et ne peut pas lire cette scène. Cet écran garde ce qu’il affichait.',
+  'wallpaper.error.peerFailed':
+    'FluidWallpapers anime votre Bureau et n’a pas pu placer cette scène sur cet écran. Réessayez.',
+  'wallpaper.peer.notice':
+    'FluidWallpapers anime votre Bureau. Les scènes choisies ici y sont lues ; leur lecture (moment de la journée, Calme, l’onde, la souris) se règle dans FluidWallpapers.',
+  'wallpaper.peer.open': 'Ouvrir dans FluidWallpapers',
+  'wallpaper.status.inPeer': 'Lecture dans FluidWallpapers',
 } as const;
 
 export default wallpaper;

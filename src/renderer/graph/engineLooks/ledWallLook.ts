@@ -154,6 +154,8 @@ vec4 sceneColour(vec2 uv) {
     }
     picture = lookOver(picture, lookPaint(ink, opacity * shape));
     if (lookFilled()) {
+      // Every lit lamp and held peak is the body (ledWall.ts).
+      lookBody(lookFill(d));
       picture = lookOver(picture, ledLens(q, radius) * opacity);
     }
   }
@@ -176,7 +178,7 @@ vec4 sceneColour(vec2 uv) {
       }
       vec2 top = vec2(x, board.foot + board.up * (lit - 1.0) * pitch);
       float spark = lookFill(length(p - top) - radius * 1.05);
-      picture = lookOver(picture, vec4(vec3(0.9), 0.9) * spark);
+      picture = lookOver(picture, lookOnLight() ? lookPaint(lookSpark(), 0.9 * spark) : vec4(vec3(0.9), 0.9) * spark);
     }
   }
   return picture;

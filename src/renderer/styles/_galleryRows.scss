@@ -162,7 +162,7 @@ it under the terms of the GNU General Public License version 3 or later.
 .gallery-row__blocked {
   justify-self: start;
   padding: 1px 8px;
-  color: $red;
+  color: $ink-removed;
   border: 1px solid color-mix(in srgb, $red 45%, transparent);
   border-radius: $radius-2xs;
   font-size: $text-micro;
@@ -306,7 +306,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
 .gallery-dialog__error {
   margin: 0;
-  color: $amber;
+  color: $ink-caution;
   font-size: $text-small;
 }
 
@@ -411,8 +411,9 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
-// A scene's versions on its page (`SceneVersions.tsx`): the one showing, what
-// changed in it, and the earlier ones folded away.
+// A scene's version on its page (`SceneVersions.tsx`): the one it is at and
+// what changed in it. A scene plays its latest version only, so there is no
+// list of earlier ones.
 .gallery-versions {
   display: grid;
   gap: 8px;
@@ -473,188 +474,10 @@ it under the terms of the GNU General Public License version 3 or later.
   text-transform: uppercase;
 }
 
-// Every version, folded under its heading until asked for. A faint summary
-// once hid them and read as the versions not being there at all, so the
-// heading is a real button: brighter than the label it was, a count, and the
-// app's chevron, which turns over while the list is open (`App.scss`).
-.gallery-versions__history {
-  display: grid;
-  gap: 6px;
-}
-
-.gallery-versions__heading {
-  margin: 0;
-  color: $text-faint;
-  font-size: $text-small;
-  font-weight: $weight-medium;
-}
-
-.gallery-versions__toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  padding: 4px 0;
-  font: inherit;
-  cursor: pointer;
-  transition: $transition-control;
-  @include button-plain;
-
-  &:focus-visible {
-    border-radius: $radius-s;
-  }
-}
-
 // An owner on an older copy: which they have, and that a newer one is out.
 // Members keep their version until they update it, by design.
 .gallery-versions__yours {
   margin: 0;
   color: $text-accent;
   font-size: $text-small;
-}
-
-// A first version says it is the only one so far, rather than nothing.
-.gallery-versions__only {
-  margin: 0;
-  font-size: $text-small;
-}
-
-.gallery-versions__list {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  // `display: grid` outranks the browser's own rule for `hidden`.
-  &[hidden] {
-    display: none;
-  }
-
-  li {
-    display: grid;
-    // The third column is the version's Play, or its Playing tag: only an
-    // owner's kept versions have one, and an empty column takes no room.
-    grid-template-columns: 3.2em minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 8px;
-    font-size: $text-small;
-  }
-
-  li.is-playing .gallery-versions__number {
-    color: $text-accent;
-  }
-}
-
-// An earlier version playing: said above the list, where the way back is.
-.gallery-versions__pinned {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-  padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, $secondary-default 30%, transparent);
-  border-radius: $radius-m;
-  background: $hover-accent;
-
-  p {
-    flex: 1 1 16em;
-    min-width: 0;
-    margin: 0;
-    color: $text-primary;
-    font-size: $text-small;
-    line-height: 1.45;
-    overflow-wrap: anywhere;
-  }
-}
-
-// The version the scene is at, heading the list: the Playing tag's shape,
-// since both say "this one" about a row.
-.gallery-versions__playing,
-.gallery-versions__current {
-  align-self: center;
-  padding: 1px 8px;
-  border: 1px solid color-mix(in srgb, $secondary-default 55%, transparent);
-  border-radius: $radius-2xs;
-  color: $text-accent;
-  font-size: $text-micro;
-  font-weight: $weight-semibold;
-  white-space: nowrap;
-}
-
-// A row's tags and its action, in the list's third column, together: a
-// version can be current and in your looks at once.
-.gallery-versions__tags {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  align-self: center;
-  justify-content: flex-end;
-  gap: 6px;
-}
-
-// The version in the member's looks: the same pill as "Current", quieter.
-.gallery-versions__mine {
-  align-self: center;
-  padding: 1px 8px;
-  border: 1px solid $border-field;
-  border-radius: $radius-2xs;
-  color: $text-muted;
-  font-size: $text-micro;
-  font-weight: $weight-medium;
-  white-space: nowrap;
-}
-
-.gallery-versions__play {
-  align-self: center;
-  white-space: nowrap;
-}
-
-.gallery-versions__number {
-  color: $text-primary;
-  font-weight: $weight-semibold;
-  font-variant-numeric: tabular-nums;
-}
-
-.gallery-versions__text {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-  color: $text-muted;
-  overflow-wrap: anywhere;
-
-  time {
-    color: $text-dim;
-    font-size: $text-micro;
-  }
-}
-
-.gallery-versions__quiet {
-  color: $text-dim;
-}
-
-// Under an earlier version's note and date while its save runs: what is
-// happening, and the way to stop it, beside each other and wrapping in the
-// narrow card. The Save itself is the row's last column, as Play is.
-.gallery-versions__save {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  margin-top: 2px;
-}
-
-.gallery-versions__saving {
-  color: $text-accent;
-}
-
-.gallery-versions__saved {
-  color: $text-accent;
-  line-height: 1.45;
-}
-
-.gallery-versions__failed {
-  color: $red;
-  line-height: 1.45;
 }

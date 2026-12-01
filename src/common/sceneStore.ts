@@ -14,7 +14,7 @@ import {
   parseMemberNotices,
   type IMemberNotice,
 } from './memberNotices';
-import { memberLookId, parseMemberLookId } from './memberScenes';
+import { isAccountId, memberLookId, parseMemberLookId } from './memberScenes';
 import { FLUIDEQ_CREATOR_ID } from './plusGallery';
 import { PACK_ID } from './scenePackFields';
 import { isPremiumLookId, packIdOfLook, premiumLookId } from './scenePacks';
@@ -70,6 +70,13 @@ export interface ISceneStore {
   suspension?: IAccountSuspension;
   /** What the server has to tell this account, unseen yet (0105). */
   notices?: IMemberNotice[];
+  /**
+   * FluidEQ's helper accounts (premium 0121), lower-cased: their scenes are
+   * FluidEQ's own wherever the look picker files them, from this stored
+   * answer and before any gallery page is read. Absent from a server before
+   * 0121, and while there are none.
+   */
+  fluideqHelpers?: string[];
 }
 
 /** A scene kept for its owners after its maker unpublished it (0103). */
@@ -113,27 +120,15 @@ export const isCheckoutLocale = (value: unknown): value is TCheckoutLocale =>
   (CHECKOUT_LOCALES as readonly string[]).includes(value);
 
 /**
- * The free credits every confirmed account gets once (premium 0055's
- * `claim_starter_credits`); the terms quote it, so keep the two in step.
+ * The free credits every confirmed account gets once, as the server's
+ * `claim_starter_credits` grants them: three from 0055, one from 0119 (Ivan,
+ * 2026-11-24: whoever wants a second scene buys it). Accounts that claimed
+ * three keep them. The terms quote it, and the welcome, the signed-out
+ * Scenes page, Help and the tour are written in the singular for it, so
+ * changing it means a pass over that copy in every language
+ * (`starterCreditCopy.test.ts`).
  */
-export const STARTER_CREDITS = 3;
-
-/**
- * The least an account that paid for Plus gets when Plus members move to
- * credits (Ivan, 2026-10-21: "que tengan al menos 5"). The terms promise it,
- * so the server's move has to grant at least this many.
- */
-export const PLUS_MOVE_CREDITS = 5;
-
-/**
- * The earlier versions of an owned scene this computer kept, newest first,
- * and the one it plays while that is not the newest (main's
- * `keptVersions.ts`). Empty for a scene not owned.
- */
-export interface IKeptSceneVersions {
-  versions: number[];
-  playing?: number;
-}
+export const STARTER_CREDITS = 1;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -166,6 +161,12 @@ const isOwnedLookId = (id: unknown): id is string =>
 const isSceneIdList = (value: unknown): value is string[] =>
   Array.isArray(value) &&
   value.every((id: unknown) => typeof id === 'string' && PACK_ID.test(id));
+
+// Lower-cased, as the gallery's rows and the look ids carry an author.
+const isHelperList = (value: unknown): value is string[] =>
+  Array.isArray(value) &&
+  value.length > 0 &&
+  value.every((id: unknown) => isAccountId(id) && id === id.toLowerCase());
 
 const isUnpublishedScene = (value: unknown): value is IUnpublishedScene =>
   isRecord(value) &&
@@ -244,6 +245,11 @@ export const parseSceneStore = (value: unknown): ISceneStore | undefined => {
     : undefined;
   const suspension = parseAccountSuspension(value.suspension);
   const notices = parseMemberNotices(value.notices);
+  // Read forgivingly, unlike everything above: it only says how scenes are
+  // filed, and a store refused for it would hide the balance and the scenes.
+  const helpers = isHelperList(value.fluideqHelpers)
+    ? value.fluideqHelpers
+    : undefined;
   if (
     suspension === false ||
     owned.length !== value.owned.length ||
@@ -268,6 +274,7 @@ export const parseSceneStore = (value: unknown): ISceneStore | undefined => {
     ...(unpublished && unpublished.length > 0 ? { unpublished } : {}),
     ...(suspension ? { suspension } : {}),
     ...(notices.length > 0 ? { notices } : {}),
+    ...(helpers ? { fluideqHelpers: helpers } : {}),
   };
 };
 
@@ -289,6 +296,7 @@ export const isSceneStore = (value: unknown): value is ISceneStore =>
       value.unpublished.every(isUnpublishedScene))) &&
   (value.suspension === undefined || isAccountSuspension(value.suspension)) &&
   (value.notices === undefined || isMemberNoticeList(value.notices)) &&
+  (value.fluideqHelpers === undefined || isHelperList(value.fluideqHelpers)) &&
   Array.isArray(value.packs) &&
   value.packs.every((row: unknown) => readPack(row) !== undefined);
 

@@ -44,6 +44,10 @@
   "exclude": [
     // Generated QA scripts can add globals to the app's type-check.
     "outputs",
+    // A checkout may still hold the old admin add-on (git-ignored): it lives
+    // in FluidWallpapers since 2026-11-29 and no longer builds against
+    // FluidEQ, which loads no add-on.
+    "addons",
     "test",
     "release/build",
     "release/app/dist",

@@ -26,11 +26,9 @@ import {
 import {
   normalizeScenePack,
   parseScenePackPayload,
-  premiumLookId,
   type IScenePack,
 } from '../../../common/scenePacks';
 import storedScenePack from '../../../common/sceneStoredPack';
-import { createVersionPins } from '../../../main/keptVersions';
 import { readProject } from '../../../main/memberScenes/project';
 import { writeProjectSettings } from '../../../main/memberScenes/projectSettings';
 import { writeRestoredProject } from '../../../main/memberScenes/projectRestore';
@@ -139,67 +137,22 @@ describe('every field survives', () => {
     createMemberSceneStore({ userDataDir: root }).save(ME, pack);
     const store = createMemberSceneStore({ userDataDir: root });
     expectSame(store.load(ME, pack.id), pack);
-    expectSame(store.newest(ME, pack.id), pack);
   });
 
-  it("another member's scene: imported from a file, synced from the gallery, and a saved earlier version", () => {
+  it("another member's scene: imported from a file, synced from the gallery", () => {
     const pack = everyFieldPack();
     const envelopeOf = (version: number) =>
       signedEnvelope(
         memberPayload({ pack: storedScenePack({ ...pack, version }) as never }),
       );
-    const pins = createVersionPins(root);
-    const store = createMemberSceneStore({ userDataDir: root, pins });
+    const store = createMemberSceneStore({ userDataDir: root });
     store.saveImported(envelopeOf(pack.version + 1));
-    expectSame(store.load(SOMEONE, pack.id), {
-      ...pack,
-      version: pack.version + 1,
-    });
-    // The version the server keeps, saved beside it and played when pinned.
-    expect(
-      store.keepSaved(envelopeOf(pack.version), SOMEONE, pack.id, pack.version),
-    ).toBe(true);
-    pins.pin(memberLookId(SOMEONE, pack.id), pack.version);
     expectSame(
-      createMemberSceneStore({ userDataDir: root, pins }).load(
-        SOMEONE,
-        pack.id,
-      ),
-      pack,
-    );
-  });
-
-  it("an earlier version of one of FluidEQ's own, saved from the server and played when pinned", () => {
-    expect.hasAssertions();
-    const pack = everyFieldPack();
-    const envelopeOf = (version: number) => {
-      const bytes = Buffer.from(
-        JSON.stringify(storedScenePack({ ...pack, version })),
-      );
-      return {
-        schema: 1,
-        algorithm: 'ed25519',
-        keyId: 'every-field',
-        payload: bytes.toString('base64'),
-        signature: sign(null, bytes, official.privateKey).toString('base64'),
-      } as const;
-    };
-    const pins = createVersionPins(root);
-    const store = createScenePackStore({ userDataDir: root, pins });
-    store.adopt([
+      createMemberSceneStore({ userDataDir: root }).load(SOMEONE, pack.id),
       {
-        id: pack.id,
+        ...pack,
         version: pack.version + 1,
-        envelope: envelopeOf(pack.version + 1),
       },
-    ]);
-    expect(
-      store.keepSaved(envelopeOf(pack.version), pack.id, pack.version),
-    ).toBe(true);
-    pins.pin(premiumLookId(pack.id), pack.version);
-    expectSame(
-      createScenePackStore({ userDataDir: root, pins }).load(pack.id),
-      pack,
     );
   });
 

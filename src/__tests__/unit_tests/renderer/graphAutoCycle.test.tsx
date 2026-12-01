@@ -5,7 +5,6 @@ import {
   renderHook,
   screen,
 } from '@testing-library/react';
-import GraphAutoCycle from 'renderer/graph/GraphAutoCycle';
 import LookPicker from 'renderer/graph/LookPicker';
 import { cycleGraphLookUnattended } from 'renderer/utils/graphStyle';
 import {
@@ -140,30 +139,6 @@ describe('automatic visualizer switching', () => {
     paintAt(49999);
     expect(cycleGraphLookUnattended).not.toHaveBeenCalled();
     paintAt(50000);
-    expect(cycleGraphLookUnattended).toHaveBeenCalledTimes(1);
-  });
-
-  it('holds while its own interval list is open', () => {
-    saveGraphAutoCycle(10);
-    render(
-      <GraphAutoCycle
-        selectedLookId="bars-signal"
-        isWaveHidden={false}
-        isEditing={false}
-      />,
-    );
-    const trigger = screen.getByRole('menu', {
-      name: 'Automatic scene switching',
-    });
-    fireEvent.click(trigger);
-    expect(screen.getAllByRole('menuitem')).toHaveLength(6);
-    paintAt(30000);
-    expect(cycleGraphLookUnattended).not.toHaveBeenCalled();
-    fireEvent.click(trigger);
-    expect(screen.queryByRole('menuitem')).toBeNull();
-    paintAt(39999);
-    expect(cycleGraphLookUnattended).not.toHaveBeenCalled();
-    paintAt(40000);
     expect(cycleGraphLookUnattended).toHaveBeenCalledTimes(1);
   });
 

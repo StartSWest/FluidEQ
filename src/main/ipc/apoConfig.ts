@@ -39,7 +39,7 @@ import { doesPresetExist, fetchPreset, stateToApoFiles } from '../flush';
 import type { IMainSession } from '../mainSession';
 import mainText from '../mainText';
 import { getConfigPath, isEqualizerAPOInstalled } from '../registry';
-import type { TReplySink } from '../updatePath';
+import type { TReplySink } from '../updateReply';
 import onWindowMessage from './windowMessages';
 
 export interface IApoConfigIpcDeps {

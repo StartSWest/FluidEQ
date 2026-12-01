@@ -5,12 +5,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 /**
- * A gallery card plays its scene's published clip while hovered or focused
- * (Ivan, 2026-11-13: "add hover and play the video only not the scene"). What
- * is held: nothing is asked for before a hover, the scene itself is never
- * asked for, the clip shows only once it plays, a pointer that left before
- * the clip landed leaves nothing playing, one card plays at a time, a scene
- * with no clip is asked once, and reduced motion plays nothing.
+ * A gallery card plays its scene's published clip, never the scene (Ivan,
+ * 2026-11-13: "add hover and play the video only not the scene"), and only
+ * the one card the pointer or the keyboard is on (2026-11-26: "only play
+ * the one hovering"; `onePlaying.ts`), never every card in view.
+ * What is held: a card drawn alone asks for nothing before a hover, the
+ * scene itself is never asked for, the clip shows only once it plays, a
+ * pointer that left before the clip landed leaves nothing playing, a scene
+ * with no clip is asked once, and Animations off plays nothing.
  */
 
 import '@testing-library/jest-dom';
@@ -26,6 +28,7 @@ import { resetCardClips } from '../../../renderer/plus/cardClip';
 import GalleryCard from '../../../renderer/plus/GalleryCard';
 import { resetGalleryActions } from '../../../renderer/plus/galleryActions';
 import { resetScenePictures } from '../../../renderer/plus/scenePictures';
+import { applyMotionPreference } from '../../../renderer/utils/motionPreference';
 
 const SOMEONE = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
 let mockReduced = false;
@@ -154,7 +157,7 @@ const thumbOf = (name: string) =>
 const clipIn = (container: HTMLElement) =>
   container.querySelector<HTMLVideoElement>('video.gallery-card__clip');
 
-it('asks for nothing until the card is hovered, and never for the scene', async () => {
+it('asks for nothing until a card drawn alone is hovered, and never for the scene', async () => {
   const { container } = renderCard();
   await act(async () => undefined);
   expect(bridge.galleryClip).not.toHaveBeenCalled();
@@ -208,23 +211,82 @@ it('leaves nothing playing when the pointer left before the clip landed', async 
   expect(createUrl).not.toHaveBeenCalled();
 });
 
-it('plays one card at a time', async () => {
-  const first = renderCard({}, 'Neon City');
-  const second = renderCard(
-    { lookId: `member:${SOMEONE}:deep-sea`, sceneId: 'deep-sea' },
-    'Deep Sea',
-  );
-  fireEvent.pointerEnter(thumbOf('Neon City'));
-  await waitFor(() => expect(clipIn(first.container)).not.toBeNull());
+describe('in the Gallery', () => {
+  const NAMES = ['Laser', 'Lantern Lake', 'Kaleidoscope', 'Jellyfish'];
 
-  // The keyboard lands on the other card while the pointer rests on the first.
-  fireEvent.focus(thumbOf('Deep Sea'));
-  await waitFor(() => expect(clipIn(second.container)).not.toBeNull());
-  expect(clipIn(first.container)).toBeNull();
-  expect(revokeUrl).toHaveBeenCalledWith('blob:clip-1');
+  const gallery = () =>
+    render(
+      <div className="gallery-visualizers">
+        {NAMES.map((name, index) => (
+          <GalleryCard
+            key={name}
+            scene={scene({
+              lookId: `member:${SOMEONE}:scene-${index}`,
+              sceneId: `scene-${index}`,
+              names: { en: name },
+            })}
+            local={undefined}
+            me="me"
+            onOpen={jest.fn()}
+          />
+        ))}
+      </div>,
+    );
 
-  fireEvent.blur(thumbOf('Deep Sea'));
-  expect(clipIn(second.container)).toBeNull();
+  const cardOf = (container: HTMLElement, name: string) => {
+    const card = [...container.querySelectorAll('.gallery-card')].find(
+      (each) => each.querySelector('.gallery-card__name')?.textContent === name,
+    );
+    if (!card) {
+      throw new Error(`${name} is in the gallery`);
+    }
+    return card as HTMLElement;
+  };
+
+  const playingIn = (container: HTMLElement) =>
+    NAMES.filter((name) =>
+      cardOf(container, name).querySelector('video.gallery-card__clip'),
+    );
+
+  it('plays no card at rest, the hovered one alone, and none once the pointer leaves', async () => {
+    const { container } = gallery();
+    // The pictures are there from the first frame, and nothing is asked.
+    expect(container.querySelectorAll('.gallery-card__thumb')).toHaveLength(4);
+    await act(async () => undefined);
+    expect(bridge.galleryClip).not.toHaveBeenCalled();
+    fireEvent.pointerEnter(cardOf(container, 'Kaleidoscope'));
+    await waitFor(() => expect(playingIn(container)).toEqual(['Kaleidoscope']));
+    // Moving to the next card: the first lets its clip go, the next plays.
+    fireEvent.pointerLeave(cardOf(container, 'Kaleidoscope'));
+    fireEvent.pointerEnter(cardOf(container, 'Jellyfish'));
+    await waitFor(() => expect(playingIn(container)).toEqual(['Jellyfish']));
+    expect(revokeUrl).toHaveBeenCalledTimes(1);
+    fireEvent.pointerLeave(cardOf(container, 'Jellyfish'));
+    expect(playingIn(container)).toEqual([]);
+    expect(bridge.galleryClip).toHaveBeenCalledTimes(2);
+    expect(bridge.previewGalleryScene).not.toHaveBeenCalled();
+  });
+
+  it('keeps the card the keyboard is on playing under a pointer on a scene with no clip', async () => {
+    bridge.galleryClip.mockImplementation(async (_author, sceneId: string) =>
+      sceneId === 'scene-1' ? undefined : CLIP,
+    );
+    const { container } = gallery();
+    act(() =>
+      cardOf(container, 'Laser')
+        .querySelector<HTMLElement>('.gallery-card__thumb')
+        ?.focus(),
+    );
+    await waitFor(() => expect(playingIn(container)).toEqual(['Laser']));
+    fireEvent.pointerEnter(cardOf(container, 'Lantern Lake'));
+    await act(async () => undefined);
+    // Lantern Lake has nothing to play: it keeps its picture and the turn
+    // stays with Laser.
+    expect(playingIn(container)).toEqual(['Laser']);
+    expect(
+      cardOf(container, 'Lantern Lake').querySelector('.gallery-picture'),
+    ).not.toBeNull();
+  });
 });
 
 it('keeps the cover of a scene with no clip, and asks for it once', async () => {
@@ -255,6 +317,22 @@ it('plays nothing under reduced motion', async () => {
   await waitFor(() => expect(clipIn(container)).not.toBeNull());
 });
 
+// Ivan, 2026-11-24: "if user selects animation off in the app we don't show
+// the videos ... on those lists or even gallery". The switch is felt while
+// the card is still hovered, not at the next hover.
+it('lets a playing clip go the moment Animations are switched off, and plays it again when on', async () => {
+  const { container } = renderCard();
+  fireEvent.pointerEnter(thumbOf('Neon City'));
+  await waitFor(() => expect(clipIn(container)).not.toBeNull());
+  mockReduced = true;
+  act(() => applyMotionPreference('reduced'));
+  expect(clipIn(container)).toBeNull();
+  expect(revokeUrl).toHaveBeenCalledWith('blob:clip-1');
+  mockReduced = false;
+  act(() => applyMotionPreference('full'));
+  await waitFor(() => expect(clipIn(container)).not.toBeNull());
+});
+
 it('plays for a hand anywhere on the card, and keeps playing while focus moves inside it', async () => {
   const { container } = renderCard();
   const name = screen.getByRole('button', { name: 'Neon City' });
@@ -263,13 +341,12 @@ it('plays for a hand anywhere on the card, and keeps playing while focus moves i
   fireEvent.pointerLeave(name);
   expect(clipIn(container)).toBeNull();
 
-  fireEvent.focus(thumbOf('Neon City'));
+  act(() => thumbOf('Neon City').focus());
   await waitFor(() => expect(clipIn(container)).not.toBeNull());
   // From the picture to the card's own name: still on the card.
-  fireEvent.blur(thumbOf('Neon City'), { relatedTarget: name });
-  fireEvent.focus(name);
+  act(() => name.focus());
   expect(clipIn(container)).not.toBeNull();
   // The control: focus leaving the card stops it.
-  fireEvent.blur(name, { relatedTarget: document.body });
+  act(() => name.blur());
   expect(clipIn(container)).toBeNull();
 });

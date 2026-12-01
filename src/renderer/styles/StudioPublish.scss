@@ -406,15 +406,22 @@ $fold: 1180px;
 // After a press with parts missing, the line says it in the alert's voice:
 // the member has acted, and this is what stood in the way.
 .studio-publish__held.is-alert {
-  color: $red;
+  color: $ink-removed;
 
   .studio-publish__held-icon {
-    color: $red;
+    color: $ink-removed;
   }
 
   .studio-publish__held-link {
     text-decoration-color: color-mix(in srgb, $red 60%, transparent);
   }
+}
+
+// Send pressed with no line (`StudioPublishNoteAsk`): the same line, asking
+// whether the chat should write it, its answers in the buttons' place. A
+// question waiting on the member, so it reads a step above a note.
+.studio-publish__ask {
+  font-weight: $weight-semibold;
 }
 
 // The part a press on Send or on its name was sent to, outlined once while

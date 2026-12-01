@@ -76,12 +76,22 @@ const studio = {
   'studio.project.none': 'Выберите проект',
   'studio.project.empty': 'Проектов пока нет',
   'studio.project.add': 'Открыть папку…',
+  'studio.project.rescan': 'Найти новые проекты',
+  'studio.project.rescanning': 'Поиск новых проектов…',
+  'studio.project.rescanNone': 'Новых проектов нет',
+  'studio.project.rescanOne': 'Найден 1 новый проект',
+  'studio.project.rescanMany': 'Найдено новых проектов: {count}',
+  'studio.project.rescanHint':
+    'Искать в папке проектов сцены, которых ещё нет в этом списке',
   'studio.project.published': 'Опубликовано',
   'studio.project.publishedHint':
     'Эта версия есть в галерее для всех, и с тех пор ничего не менялось',
   'studio.project.inReview': 'На проверке',
   'studio.project.inReviewHint':
     'Эта версия ждёт проверки, и с тех пор ничего не менялось',
+  'studio.project.changed': 'Изменена',
+  'studio.project.changedHint':
+    'Изменена после версии в галерее и ещё не опубликована',
   'studio.project.aiWorking': 'ИИ работает',
   'studio.project.aiReplied': 'ИИ ответил',
   'studio.project.aiWorkingElsewhere': 'ИИ работает над другой сценой',
@@ -126,10 +136,21 @@ const studio = {
   'studio.publish.videoUploadFailed':
     'Не удалось прикрепить предпросмотр. Откройте публикацию и попробуйте снова.',
   'studio.publish.videoTitle': 'Видеопредпросмотр',
-  'studio.publish.videoHint':
-    'Беззвучное видео этой сцены на 10 секунд с водяным знаком. Посмотрите его здесь перед публикацией.',
-  'studio.publish.videoWaiting':
-    'Включите музыку или демо, чтобы записать предпросмотр.',
+  'studio.publish.videoOnSend':
+    'Записывается при отправке сцены: десять секунд её движения под демо-песню, в выбранное выше время суток, без звука.',
+  'studio.publish.videoStarting': 'Запись начинается…',
+  'studio.publish.videoDone':
+    'Записано. Видео воспроизводится выше, на вкладке «Видео предпросмотра».',
+  'studio.publish.videoNotRecorded':
+    'Не удалось записать видео предпросмотра. Отправьте сцену ещё раз, чтобы попробовать снова.',
+  'studio.publish.videoStopped': 'Остановлено. Ничего не отправлено.',
+  'studio.publish.timeOfDayFor':
+    'Время суток, в которое снимаются ваши обложки и видео предпросмотра, от ночи до ясного дня. Собственная настройка приложения не меняется.',
+  'studio.publish.askNote':
+    'Строки о том, что нового, пока нет. Хотите, чтобы её написал ИИ?',
+  'studio.publish.askNoteFirst':
+    'У этой сцены пока нет описания. Хотите, чтобы его написал ИИ?',
+  'studio.publish.askNoteMine': 'Напишу самостоятельно',
   'studio.publish.videoPreparing': 'Подготовка сцены к записи…',
   'studio.publish.videoRecording': 'Запись предпросмотра · {seconds} / 10 с',
   'studio.publish.videoPaused': 'Пауза, пока тихо · {seconds} / 10 с',
@@ -139,17 +160,9 @@ const studio = {
     'Пауза в этом виде · {seconds} / 10 с. Запись продолжится в обычном виде.',
   'studio.publish.videoEncoding': 'Завершение видео…',
   'studio.publish.videoChecking': 'Проверка воспроизведения…',
-  'studio.publish.videoReady':
-    'Предпросмотр готов. Он воспроизводится выше, на вкладке «Видео предпросмотра».',
-  'studio.publish.videoFailed':
-    'Не удалось записать или воспроизвести предпросмотр. Попробуйте записать снова.',
-  'studio.publish.videoCancelled':
-    'Запись отменена. Запишите предпросмотр, чтобы продолжить.',
   'studio.publish.videoCancel': 'Отменить запись',
-  'studio.publish.videoAgain': 'Записать снова',
   'studio.publish.clipLocked':
     'Этот ролик сейчас публикуется. Если публикация не удастся, его можно будет записать снова.',
-  'studio.publish.videoRetry': 'Повторить запись',
   'studio.publish.videoPlay': 'Воспроизвести предпросмотр сцены',
   'studio.publish.viewChoice': 'Что показывает кадр',
   'studio.publish.viewLive': 'Живая сцена',
@@ -163,21 +176,12 @@ const studio = {
   'studio.publish.note': 'Что нового в этой версии',
   'studio.publish.notePlaceholder':
     'Одна строка для слушателей, например: вершины больше не обрезаются на широких панелях',
-  'studio.publish.hears': 'Что слышит сцена',
-  'studio.publish.yourMusic': 'Ваша музыка',
-  'studio.publish.demo': 'Демо',
   'studio.publish.capture': 'Поймать этот момент',
   'studio.publish.nightToDay': 'От ночи к дню',
   'studio.publish.nightToDayHint':
     'Видео предпросмотра за свои десять секунд проходит от ночи до полного дня. Если выключено, оно снимается во время суток, заданное выше.',
   'studio.publish.timeOfDay': 'Время суток',
-  'studio.publish.timeOfDayHint':
-    'Время суток, в которое снимаются обложки и видео предпросмотра, от ночи до ясного дня. При изменении предпросмотр записывается заново; собственная настройка приложения не меняется.',
   'studio.publish.capturing': 'Снимаем…',
-  'studio.publish.quietTitle': 'Ничего не играет',
-  'studio.publish.quietBody':
-    'Включите музыку в любом приложении или используйте демо.',
-  'studio.publish.useDemo': 'Включить демо',
   'studio.publish.cover': 'Обложка',
   'studio.publish.coverHint':
     'Поймайте момент, когда сцена выглядит лучше всего. Галерея покажет обложку с галочкой.',
@@ -193,8 +197,6 @@ const studio = {
   'studio.publish.categoryHint': 'Не больше двух. На карточке видна первая.',
   'studio.publish.stillNeeded': 'Ещё нужно:',
   'studio.publish.missing.name': 'ваше имя и @имя пользователя — вверху',
-  'studio.publish.missing.video':
-    'видео предпросмотра, которое воспроизводится',
   'studio.publish.missing.category': 'категория',
   'studio.publish.missing.size': 'сцена поменьше',
   'studio.publish.missing.note': 'строка о том, что нового',
@@ -240,10 +242,6 @@ const studio = {
     'Кто её добавил, увидит «Обновить» и сохранит старую версию, пока не нажмёт.',
   'studio.publish.read': 'Прочитать условия',
   'studio.publish.cancel': 'Отмена',
-  'studio.publish.go': 'Опубликовать',
-  'studio.publish.goUpdate': 'Опубликовать обновление',
-  'studio.publish.agree': 'Принять и опубликовать',
-  'studio.publish.running': 'Публикация…',
   'studio.publish.done': '«{name}» теперь в галерее и на вашем графике.',
   'studio.publish.updated':
     'В галерее новая версия «{name}», и на вашем графике тоже.',
@@ -433,21 +431,37 @@ const studio = {
   'studio.hears.drop':
     'наступает дроп; число считает их, чтобы каждый выглядел по-своему',
 
-  'studio.status.live': 'Обновлено после последнего сохранения',
-  'studio.status.problem': 'Последняя рабочая версия продолжает играть',
-  'studio.status.waiting': 'Ждём версию, которая заиграет',
+  'studio.status.problem':
+    'Последнее сохранение не играет. На сцене остаётся последнее рабочее.',
+  'studio.status.waiting':
+    'Пока ничего не играет. Ждём сохранение, которое заработает.',
+  'studio.line.unpublished':
+    'Только на этом компьютере. В галерее её пока нет.',
+  'studio.line.same':
+    'Версия {version} в галерее — ровно такая, как вы её видите.',
+  'studio.line.changed':
+    'Вы изменили сцену с тех пор, как версия {version} попала в галерею.',
+  'studio.line.elsewhere':
+    'Версия {version} в галерее. Этот компьютер не может определить, менялась ли она с тех пор.',
+  'studio.line.inGallery': 'Версия {version} в галерее.',
+  'studio.line.review':
+    'Версия {version} ждёт проверки. До тех пор в галерее остаётся версия {live}.',
+  'studio.line.firstReview':
+    'Версия {version} ждёт проверки. Она попадёт в галерею, когда её одобрят.',
+  'studio.line.rejected':
+    'Версия {version} не одобрена. В галерее по-прежнему версия {live}.',
+  'studio.line.firstRejected':
+    'Версия {version} не одобрена, поэтому её нет в галерее.',
+  'studio.line.unknown': 'Сейчас не получается проверить галерею.',
+  'studio.line.inspect': 'Версия {version} этой сцены.',
+  'studio.line.seeWhy': 'Узнать почему',
+  'studio.line.inLooks': 'В моих оформлениях',
+  'studio.line.looksOlder': 'В моих оформлениях более ранняя копия',
 
   'studio.version.group': 'Версии',
-  'studio.version.looks': 'Мои оформления v{version}',
   'studio.version.looksCurrent': 'В ваших оформлениях именно эта сцена.',
   'studio.version.looksBehind':
     'В ваших оформлениях более раннее сохранение версии {version}. «Добавить в мои оформления» обновит их.',
-  'studio.version.label': 'v{version}',
-  'studio.version.unpublished':
-    'Версия {version} этой сцены. Она ещё не опубликована.',
-  'studio.version.live': 'Версия {version} этой сцены — та, что есть у людей.',
-  'studio.version.changed':
-    'У людей версия {version}. С тех пор вы изменили сцену; после публикации она выйдет как версия {next}.',
   'studio.empty': 'Пока нечего показать',
   'studio.stage.label': '{name}, вживую',
   'studio.stage.ultraBand': 'Сверхширокий график',
@@ -820,7 +834,7 @@ const studio = {
   'studio.problem.model-too-heavy':
     'Вместе 3D-модели содержат больше 500 000 треугольников или больше 16 млн пикселей изображений.',
   'studio.problem.pack-too-large':
-    'Вся сцена больше 9 МБ — это предел для сцены, которой делятся. Используйте модели полегче или изображение поменьше.',
+    'Вся сцена больше 10 МБ — это предел для сцены, которой делятся. Используйте модели полегче или изображение поменьше.',
   'studio.problem.bad-json': 'pack.json — не корректный JSON.',
   'studio.problem.missing-file': 'Не хватает файла, нужного сцене.',
   'studio.problem.unsafe-path':
@@ -841,6 +855,15 @@ const studio = {
     'Не удалось прочитать модель «{model}»: {detail}',
   'studio.compile.heading': 'Шейдер не скомпилировался',
   'studio.compile.hint': 'Исправьте и сохраните или вставьте ошибку в свой ИИ.',
+  'studio.compileNote.heading': 'Эта версия медленно загружается в Windows',
+  'studio.compileNote.repeated-subsystem':
+    '«{name}» собирается заново в каждом из {sites} вызовов. Пропустите всё, что её использует, через один цикл и вызовите её один раз.',
+  'studio.compileNote.nearest-offers':
+    'Список ближайших объектов, который ведёт «{name}», пополняется из {sites} мест. Соберите всех кандидатов в одном цикле с единственной вставкой.',
+  'studio.compileNote.loop-invariant':
+    'Этот цикл повторяет работу, одинаковую на каждом шаге. Вычислите её один раз, до цикла.',
+  'studio.compileNote.hint':
+    'Сцена всё равно играет. Попросите свой ИИ ускорить её сборку.',
   'studio.heavy.body':
     'Она не сохраняла плавность даже на восьмой части размера, поэтому FluidEQ остановил её, пока она не заморозила экран. Попробуйте меньше шагов в циклах, меньше чтений текстур или меньше слоёв.',
 

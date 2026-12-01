@@ -1,4 +1,4 @@
-# FluidEQ 2.1
+# FluidEQ 2.6
 
 > Your sound, finally worth watching.
 
@@ -11,7 +11,7 @@ and 11, processed by its own audio engine or by
 Tune once per output, and the right sound follows the right device without you
 touching anything again.
 
-![FluidEQ 2.0 on the Backdrop: the Aurora visualizer, snowy pines under the northern lights over a still lake, fills the whole window, and the equaliser stands on it as panes of glass: the graph with its curves at the top, the band sliders and the Tone knobs under it, the side column with the engine switch, the preamp and the level meter down the left, and the output and its profiles down the right.](assets/tour/look-backdrop.jpg)
+![FluidEQ 2.6 on its EQ page, with the Synthwave look playing on the graph: a pale sun dissolving into violet stripes as it sets behind two ranges of mountains, the near one the music's own spectrum, a neon grid rolling toward you under a violet horizon, and over it all the EQ’s curve with a point for each of its fifteen bands and the curves of the other layers. Across the top, the title bar with FluidEQ’s name, the tabs either side, and the wave in the middle naming the Custom preset that is playing. Under the graph, the Your EQ, Preset and Tone tabs, the band count, Add, Clear, Saved EQs, Curves, EQ mode on Normal and Auto EQ, then the fifteen band sliders. Down the left, the power key, the preamp, Auto normalize and the output meter; down the right, EQ mode’s Treble choice, the output with its profiles and the second output.](docs/readme/window.jpg)
 
 ## Coming from another equalizer?
 
@@ -29,10 +29,42 @@ Innerfidelity, Super Review and others, and collected by
 [Find yours, and who made it](https://fluideq.com/headphones): every model has a
 page with its corrections drawn and given as Equalizer APO settings.
 
-## New in 2.1
+## New in 2.6
 
-Every output gets a sound of its own. The whole list is in the
-[release notes](CHANGELOG.md); these are the headlines.
+A new window, a sound for every song, and your microphone. The whole list is
+in the [release notes](CHANGELOG.md); these are the headlines.
+
+- **A new window, flat and calm.** Brightness runs from fully dark to fully
+  white, the Tint gives the window your colour and a second one beside it,
+  and the menus, dialogs and panes lie flat, with no drop shadows.
+- **Auto EQ decides each song's sound.** Save a sound for a song, or for a
+  whole album, and it comes back every time it plays — Spotify, YouTube and
+  the browser included — without ever overwriting your own EQ. Smart
+  correction measures each song and holds what it found for that song alone.
+- **The EQ page in three tabs: Your EQ, Preset and Tone,** each with its
+  tools on its row and the bands right under the graph. **Save EQ** keeps an
+  EQ you made under a name, to give to songs and albums.
+- **A Mic tab** shapes each microphone's own sound in every app that uses it:
+  nine stages, from noise cancelling and a steady voice level to a reverb,
+  with profiles for streaming, podcasts, game chat and singing.
+- **The Compact player's sound is the EQ page's own:** Your EQ, the preset
+  and Tone on one line, the tools under them as icons, Auto EQ at the right
+  end, and the pet on the picture beside the song.
+- **The playing preset on the title bar's wave,** a press away from any other
+  preset, None or a favourite.
+- **A new Library,** with lyrics lit word by word as the song plays, tags you
+  can edit, Cover Flow in 3D, videos with subtitles and a Plays count.
+- **Karaoke scores your singing,** a verdict on every note, and plays through
+  the Library's player.
+- **Dynamics draws each band's curve**, with the level riding it live.
+- **Plus, optional, for the scenes:** every scene in the gallery, FluidEQ's
+  own and the community's, for as long as it runs. A credit keeps one scene
+  for good, and a new account starts with one free. Everything else in
+  FluidEQ stays free.
+
+### New in 2.1
+
+Every output gets a sound of its own.
 
 - **Every output keeps its own sound.** The EQ, the preset, the Tone, the
   DSP rack, the Room and the leveling come back with each output the moment
@@ -54,47 +86,13 @@ Every output gets a sound of its own. The whole list is in the
 - **Ask the Studio for a change and watch it on the stage**: a chat beside the
   Studio's stage, running on your own Claude Code.
 
-### New in 2.0
-
-The biggest release FluidEQ has had; these were its headlines.
-
-- **A new window, in new colours.** One slider, Brightness, takes the whole
-  window from near-black to a light ocean blue. With a visualizer scene on the
-  graph the window can take its colours, glow with it, or let it play behind
-  everything on the Backdrop.
-- **Every look on your graphics card.** The graph's forty looks draw at your
-  screen's own refresh rate, eighteen of them new, and a visualizer scene can
-  be a real 3D world that steps on the kick and leaps at the drop. Move the
-  mouse across one and it throws sparks, petals or snow.
-- **Sound exactly as you drew it.** On the FluidEQ Engine the treble plays as
-  drawn to 20 kHz, every change and every preset switch crossfades instead of
-  clicking, and Auto normalize lands on a new curve's level in one step.
-- **Presets that sound like the music.** 107 whole chains, 83 of them music
-  styles, measured again and levelled so a switch changes the character and
-  not the volume, each explaining itself beside the list.
-- **Bass, Mid and Treble, like an amplifier**, as a curve of their own, with a
-  low and a high cut either side, and every band left as you set it.
-- **A graph that reads sound like a studio.** Twelve measuring views, the
-  live sound 80 dB deep and down to 10 Hz.
-- **The Room.** Twenty-four rooms that turn headphones into a listening room,
-  every channel a speaker around you — all of them free.
-- **Every game, its own sound**, switched when the game comes to the front and
-  put back when it closes.
-- **FluidEQ folded into a player**: the classic amp, or on the Backdrop a
-  player of glass over the visualizer.
-- **Make your own visualizer.** The Studio turns an idea into a scene that
-  moves with your music, with your own AI assistant; a new account can try it
-  free for fifteen days.
-- **Ask the guide in your own words**, in any of twelve languages, and it takes
-  you to the control.
-
 ## What it does
 
-The title bar has **Visualizers**, **Share Audio**, **Gaming Lab** and **EQ**
-on the left of the signal, with **DSP**, **Library**, **Karaoke** and
-**Online Media** on the right.
+The title bar has **Scenes**, **Share Audio**, **Mic**, **Gaming Lab** and
+**EQ** on the left of its wave, which names the preset that is playing, with
+**DSP**, **Library**, **Karaoke** and **Online Media** on the right.
 
-![The FluidEQ EQ page on its Bands tab. The graph fills the top: what is playing drawn live as bars from 10 Hz to 20 kHz, and over it the flat EQ line with a point for every band and the other curves applied to this output. Along its top edge sit the Presets picker on Modern Country, Smart EQ on Detail, the EQ mode, the 15-band layout, Add band, Curves with a coloured dot for each curve applied, and Clear EQ, with Game mode and the processing delay beside the FluidEQ Engine's name above them. Under the graph, fifteen parametric bands as vertical sliders from 26 Hz to 16.3 kHz, and under those the Tone row: Low cut, Bass, Mid, Treble and High cut. Down the left are the engine switch, the preamp, Auto normalize, the Response graph switch and a stereo level meter; down the right, the Output panel with the device and its profiles, Second output and the Driver type panel. The live output signal sits between the title bar’s navigation groups.](docs/03-eq-parametric-bands-and-live-response.png)
+![The EQ page on its Bands tab: its four pages — Bands, Headphone corrections, Convolution and Config — along the top, with the FluidEQ Engine’s name, Game mode and the processing delay at the right. The graph fills the middle: what is playing drawn live as a spectrum from 20 Hz to 20 kHz with its level scale on the right, and over it the EQ’s curve with a point for every band. Under it, the row of tabs — Your EQ with its ten bands, Preset and Tone — beside the band count, Add, Clear, Saved EQs and the disk that saves, the curves shown, EQ mode on Normal and Auto EQ, and under that the ten bands as vertical sliders from 31.5 Hz to 16 kHz, each with its gain beneath.](docs/help/plain/eq-page.png)
 
 **Follows your output.** Every setting below belongs to the device you tuned it
 on. Plug in your headphones and their tuning comes back; switch to speakers and
@@ -123,7 +121,7 @@ APO config, included in this order:
 | Parametric EQ        | Your own bands, up to 128 of them. Peak, low/high shelf, low/high pass, band pass and notch, each with frequency, gain and Q.                                                                   |
 | Tone                 | Bass, Mid and Treble, turned with no band selected: two shelves and a bell, as a curve of their own that never rewrites your bands.                                                             |
 | Preset               | The tone of the preset you pick — one of 107 whole DSP chains, 83 of them music styles — as a curve of its own, on either engine.                                                               |
-| Smart EQ             | What a measurement of your own output asked for, one-shot or continuously maintained.                                                                                                           |
+| Smart correction     | What a measurement of your own output asked for while a song played, kept for that song alone.                                                                                                  |
 
 A low cut and a high cut, either side of the Tone knobs, follow the preamp: they
 only take away, so no headroom is reserved for them. The treble of every layer
@@ -132,7 +130,7 @@ Equalizer APO builds it, as you choose in the EQ mode menu.
 
 **Any layer can be switched off without being lost.** Every one of them has a
 switch on its chip, and the four curves — driver, headphone, preset and
-Smart EQ — have a strength from 0 to 100% beside it. Switching one off leaves its
+Smart correction — have a strength from 0 to 100% beside it. Switching one off leaves its
 file out of the chain and touches nothing it holds, so pressing the switch again
 puts exactly the same settings back: which is how you find out whether a
 correction is actually an improvement, the same passage both ways, a second
@@ -155,17 +153,20 @@ accents, spaces and punctuation: `kpop` finds **K-pop**. A genre preset's
 information explains its sound; press a song under **Listen for it in** to
 open its video on YouTube.
 
-![The EQ Presets tab. At the top, Headphone correction: a picker for the headphone model, searchable by brand or model, and one for the measurement and target under it, with Apply headset EQ, the correction's curve to the right, and a line saying the OPRA library is up to date at 6,229 models; the OPRA credit sits under them. Below, the guided Squiglink import in three numbered steps: the EQ text exported from Squiglink pasted into the left pane as a preamp and ten filter lines with their own frequency, gain and Q, with Choose a .txt file, Apply as EQ and Apply as curve under it, and on the right the curve those ten bands produce.](docs/04-eq-headphone-correction-and-import.png)
+![The Headphone corrections page on My curves: three saved curves — an HD 650 correction from OPRA, playing as the EQ, an IE 200 curve imported from Squiglink and a curve of your own — each with its response, the ears it plays in, and Apply as curve or Apply as EQ, under a search box, Recent or A–Z, and Import list, Export list, Import from Squiglink and Add curve. The OPRA library tab sits beside My curves, and a line at the top right says the library is up to date.](docs/help/plain/headphones-page.png)
 
-**Smart EQ.** Measures what is actually coming out of your output and flattens
-what it hears, rather than assuming a target. It subtracts the rest of the chain
-as it measures, so it corrects the recording and the hardware rather than
-undoing your own tuning. **Continuous EQ** is the same measurement as a mode
-rather than a press: it moves a fraction of the way and measures again, for as
-long as there is music, so only what every record agrees about survives —
-which is your headphones and your room. Three of them: _Detail_ corrects peaks
-and dips, _Balance_ also evens out a bright or warm recording, and _Target_
-brings every record to the same tonal balance.
+**Auto EQ.** One panel on the EQ page decides each song's sound: a song with
+a saved sound plays it, an album set to a sound plays it on every song, and
+anything else plays the sound you picked last. Change the sound while a song
+plays and press **Save for this song**; it works for songs from Spotify,
+YouTube and the browser too, and their names are never kept. A song's sound
+covers the preset and never overwrites your own bands or Tone.
+**Smart correction**, inside the same panel, measures what is actually coming
+out of your output while the song plays, rather than assuming a target. It
+subtracts the rest of the chain as it measures, so it corrects the recording
+and the hardware rather than undoing your own tuning, comes in half a decibel
+at a time with its curve forming on the graph, and once it stops moving keeps
+the correction for that song alone.
 
 **One preamp, computed.** Every layer contributes to a single `Preamp:` line
 derived from the real combined response, so adding a preset or a convolution
@@ -196,7 +197,7 @@ also carries the AutoEq catalogue itself, searchable by model or by whoever
 measured it, so a verified impulse can be fetched and applied without leaving
 the app.
 
-![The Convolution tab: a searchable library of verified minimum-phase headphone impulse responses from the AutoEq catalogue, each row naming the model and, beneath it, who measured it, on what rig, and that the file is a 48 kHz WAV, with a Source link and a Download & apply button on the right. Above the list, a search box and a note that each download matches the rate Windows runs the output at and that the FluidEQ Engine converts any other rate itself; Import a WAV sits at the top right, and a line at the foot notes that no convolution is loaded and the EQ tab remains fully independent.](docs/05-eq-convolution-library.png)
+![The Convolution page: a searchable library of verified minimum-phase headphone impulse responses from the AutoEq catalogue. A search for HD 65 lists the Sennheiser HD 650 measured by oratory1990, applied to this output, another HD 650 measured by crinacle and the HD 660S2, each a 48 kHz WAV with a Source link and Download & apply. Above the list, the correction applied to this output with Clear and a note that each download matches the rate Windows runs the output at; Import a WAV sits at the top right.](docs/help/plain/convolution-page.png)
 
 **Send a chain to somebody.** A **Config** tab shows the config the engine has
 actually got on disk, per output, as the include tree it really is — what each
@@ -205,7 +206,7 @@ output also gets one file FluidEQ never rewrites, for the APO commands that have
 no interface here. From that tab a whole chain exports to a `.fluideq` file and
 imports back onto the output you are listening to.
 
-![The Config tab, headed "FluidEQ Engine config" and "what is on disk right now, not what FluidEQ intends", with a line confirming the FluidEQ Engine is applying this config and a Reload button. A card for every output runs across the top, the one in use marked "playing now" with its profile and filter count. Below them, the include tree for that output as it really is, with Export chain and Import chain beside it: the device file carrying the preamp and the engine's own directives, and under it a generated file for each layer that is on — here the driver type, the headphone correction and the preset — each with its switch, its filter count, an Edit link, a note that it is rewritten on the next change, and the actual Filter lines it holds.](docs/06-eq-equalizer-apo-config.png)
+![The Config page, headed “FluidEQ Engine config” and “what is on disk right now, not what FluidEQ intends”, with a line confirming the FluidEQ Engine is applying this config and a Reload button. A card for every output runs across the top, the headphones in use marked “playing now”. Below them, that output’s include tree with Export chain and Import chain: the device file with its preamp, and under it a generated file for each layer that is on — the EQ’s ten filters and the Tone’s two shelves — each with its filter count, an Edit link and the actual Filter lines it holds, then your own custom file, which is never overwritten.](docs/help/plain/config-page.png)
 
 **One transport, at the foot of every tab.** It follows whichever of FluidEQ's
 own players is going — the Library, Karaoke, Online Media — and when none of
@@ -219,33 +220,34 @@ volume, so it sets the level of everything the computer plays.
 
 **Shrinks to a player.** One switch in the title bar, beside Help, turns the
 window into the **Compact player**: one column, the same in every window
-colour. The visualizer is at the top with the song over it, then the
-transport, then Sound — the Bass, Mid and Treble knobs or your EQ's own bands,
-with presets, Smart EQ and EQ mode — and Up next and Playlists at the foot,
-each folding away when you want the room. With a visualizer scene it is always
-the Backdrop, the scene playing behind all of it. Music dropped anywhere on it
+colour. The look or scene is at the top with the song over it and the pet
+beside it, then the transport, then the EQ page's own sound — the EQ power key,
+then Your EQ, the preset and Tone on one line, the bands or the Bass, Mid and
+Treble dials under them, and one row of tools as icons with **Auto EQ** at its
+right end — and Up next and Playlists at the foot, each folding away when you
+want the room. Every menu opens over the player. Music dropped anywhere on it
 goes on the end of Up next. It keeps one width, and its height is yours, from
 its top edge or its bottom one. It folds to one line, stays on top of other
 windows if you ask it to, and the full app and the player each remember their
 own size and place. Its volume, like the transport's, is the computer's own.
 The same switch brings the full app back on the page you left.
 
-<p align="center"><img src="assets/tour/player-scene.jpg" alt="The Compact player on the Backdrop: the Northern Lights visualizer behind the whole player, the song Afterglow Avenue by Velvet Circuit over its cover at the top, the progress bar and the controls under it, then Sound with the Custom preset, Smart EQ and ten EQ band sliders, and at its foot Up next with the songs to come." width="360"></p>
+<p align="center"><img src="docs/readme/compact-player.png" alt="The Compact player in its cyan Tint: the Analyzer moving behind the cover of Afterglow Avenue by Velvet Circuit, with the pet beside the song and its level in decibels under the title; the seek bar and the play controls, with play as a large disc, and the look’s name; then the sound row — the EQ power key, Your EQ with its ten bands, the Custom preset and Tone — over the ten band sliders from 31 Hz to 16 kHz with their gains, and a row of tools as icons with Curves, EQ mode and Auto EQ at its end; and at the foot Up next, the songs to come each with its own cover, over the output and a line saying the FluidEQ Engine is on." width="360"></p>
 
 **Watch the sound, however you like to.** The graph measures what is playing
 the way studio analysers do: twelve views, from the Analyzer, a spectrogram and
 a waterfall to stereo, loudness and phase, the live sound drawn 80 dB deep and
 down to 10 Hz, a twelfth of an octave per point, on scales that hold still while
-the music moves. Or it draws the music: forty looks in all, every one on your
-graphics card at your screen's own refresh rate — terraces, a skyline, LED and
-neon bars, glass towers, a synthwave road — each one yours to recolour and
-reshape in a designer that opens on the look you are using. The stereo output
-meter has ten looks of its own: bar, segments, LEDs, fluid, mercury, needle,
-pulse, stack, flow and centre.
+the music moves. Or it draws the music: thirty-three looks in all, every one on
+your graphics card at your screen's own refresh rate — a synthwave sunset, a
+skyline, a halo, LED and neon bars, glass towers, a horizon of bars — each one
+yours to recolour and reshape in a designer that opens on the look you are
+using. The stereo output meter has ten looks of its own: bar, segments, LEDs,
+fluid, mercury, needle, pulse, stack, flow and centre.
 
-![The graph on its Analyzer with a song playing: the live spectrum as a filled curve 80 dB deep from 10 Hz to 20 kHz, green in the bass turning blue and violet toward the treble, its peaks traced above it in grey, and the EQ's curves on top — the flat line of the bands with a point for each, the yellow Tone curve lifting the bass and the violet curves of the other layers — with the equaliser's ±20 dB on the left and the analyser's 0 to −80 dB on the right. Along its top, the Presets picker, Smart EQ, the EQ mode, the band layout and Curves, and under them the look picker on Analyzer.](assets/tour/graph-analyzer.jpg)
+![The graph on its Analyzer with a song playing: the live spectrum as a filled curve from 20 Hz to 20 kHz, its peaks traced above it as a dashed line, and the EQ’s curves on top — the bright line of the bands with a point for each of the fifteen, and the grey and violet curves of the other layers — with the equaliser’s scale on the left, compressed past ±20 dB, the analyser’s 0 to −80 dB on the right, and the Live and Peak key in the corner.](docs/readme/graph-analyzer.jpg)
 
-![Four of the graph's new looks, each under the EQ's curves with its name in the look picker: Synthwave, a sun over a grid road running to the horizon with the spectrum as mountains behind it; Glass towers, a row of lit glass columns with their peaks floating above them; Horizon, tall bars standing on their own reflection; and LED wall, the spectrum as a wall of glowing dots.](docs/graph-looks.jpg)
+![Four of the graph's looks, each under the EQ's curves with its name in the corner: Halo, a ring of rays round a glowing disc, each ray as long as its band is loud; Glass towers, a row of lit glass columns with their peaks floating above them; Horizon, tall bars standing on their own reflection; and LED wall, the spectrum as a wall of glowing dots.](docs/graph-looks.jpg)
 
 **Plays in two places at once.** A second output mirrors what you are hearing to
 any number of other devices, with a level for each, and nothing to install.
@@ -257,7 +259,7 @@ enabled second output shows that device's saved profiles and applies a selection
 there without switching the main output. Mirroring runs only while FluidEQ is
 open. Switching the main output stops the old mirrors before the change.
 
-<p align="center"><img src="docs/40-rail-right.png" alt="The right side of the window. At the top, Output: the device the sound is following, marked Active, and its profiles, with New profile, Restore and Update. Under it, Second output: the One player at a time switch, then every other output on the machine with its own switch — an Odyssey G5 monitor, two Razer headsets, a Realtek output and another monitor — each naming the profile it uses, above the note that each output uses its own EQ profile and that mirroring runs only while FluidEQ is open. At the foot, Driver type on Bio-cellulose, with its curve and its strength." width="300"></p>
+<p align="center"><img src="docs/help/plain/sound-panel.png" alt="The right side of the window. At the top, Output: the headphones the sound is following, marked Active, and their profiles — Music, which is on, Films and Late night — with New profile, Restore and Update, and a note that edits save to the profile that is on. Under it, Second output: the One player at a time switch and the speakers playing beside the headphones with a sound of their own. At the foot, Driver type, here No compensation." width="300"></p>
 
 **Plays one headset from every computer on the desk.** The **Share Audio** tab
 lets your gaming PC, your work laptop and the media box all play into the one
@@ -266,7 +268,20 @@ through the EQ you already tuned on the computer the headset is plugged into.
 One computer creates a connection code, the others paste it, and nothing is
 installed and nothing leaves your network.
 
-![The Share Audio tab, headed "Share audio between your computers": a live strip of the shared sound with the network's rate, its state, the playback delay and the peak level; under it this computer's two roles side by side — Play audio on this computer, chosen, for the computer your headset is connected to, and Send audio from this computer, for each of the others — and below them the connection code, blurred, with Copy code. The equaliser's side column and the output panel stay either side of it.](docs/14-share-audio-roles.png)
+![The Share Audio tab, headed “Share audio between your computers”, for a group of four: Your mix down the left, with a slider for each computer you hear and the output it plays through; beside it the whole group — this computer sharing what it plays, one offline, and two that send and receive — each with the song it is playing drawn as it plays, its Receive and Send switches and the lag either way. The group stays on the private network, lossless and encrypted, with Add computer at the top right.](docs/help/plain/share-page.png)
+
+**Shapes your microphone, in every app.** The **Mic** tab works on the
+microphone itself on the FluidEQ Engine, so every app that uses it — a call, a
+stream, a game's chat — hears the result. Nine stages, each with presets of its
+own: Low cut with a pop guard, Noise cancelling, Gate, Voice level, which brings
+your voice to one steady level without lifting the room between words,
+De-esser, EQ, Compressor, Limiter and Reverb. Profiles start you off for
+streaming, podcasts, game chat, singing, broadcast, a noisy room and meetings,
+and each microphone keeps its own settings. The microphone's own maker effects
+are listed too, and can come off with one Windows permission and go back
+exactly as they were.
+
+![The Mic tab on a USB microphone with the Streaming profile, live in every app. Down the left, Mic processing and its nine stages in order — Low cut, Noise cancelling, Gate, Voice level, De-esser, EQ, Compressor, Reverb and Limiter — each with its switch and the delay it adds, and Mic's own effects at the foot. Along the top, your voice drawn as it arrives, what others hear over it and where the gate closes. The EQ stage is open: its preset, character, oversampling, treble, engine and phase choices, four bands drawn as a curve from 30 Hz to 10 kHz, and under it the selected band's threshold, shape, frequency, gain and width.](docs/help/plain/mic-page.png)
 
 **12 interface languages.** English, 简体中文, 繁體中文, हिन्दी, Español, Français,
 Português, Русский, 日本語, 한국어, Deutsch, Italiano.
@@ -312,7 +327,7 @@ underneath it and a band is dragged. It is not a browser: it goes to those sites
 and nowhere else, and it saves a file only when a site offers one and you choose
 where it goes.
 
-![The Online Media tab: YouTube open inside the FluidEQ window on NASA's channel, with the site's own menu, search box and grid of videos exactly as they come, and the row of site chips — YouTube, YouTube Music, Bandcamp, Twitch, Suno — along the top beside FluidEQ's own search field and the button that signs you out of every site at once. The bar at the foot of the window names what is playing, with its play controls and volume.](docs/01-online-media-youtube-live-eq.png)
+![The Online Media tab on YouTube: the sites down the left — YouTube, YouTube Music, Bandcamp, Twitch and Suno — with your recent searches under them, and Match FluidEQ’s colours and Sign out of all sites at the foot; along the top, FluidEQ’s own back, forward, reload and search bar, and the site itself filling the rest, here playing a video.](docs/help/plain/online-page.png)
 
 You can sign in, and it remembers you next time. Its cookies live in a store of
 its own that no other part of FluidEQ reads, encrypted at rest by Windows the
@@ -337,7 +352,7 @@ it, titled from the filename and grouped by the folder it sits in; the scan then
 fills in the real tags, cover art and durations behind it, so a large library is
 usable while it is still being read rather than blank until it finishes.
 
-![The Library on its Artists shelf, as a grid: a tile for every artist, carrying a cover from their files where one had it and a tile drawn from the name where none did, with the artist and their album count beneath. Along the top sit the shelves — Albums, Artists, Genres, Songs, Folders, Videos, Playlists — the view and sort controls, a search box, and buttons to add a folder or rescan. Down the right, the Up Next queue lists what is coming, grouped under the album or folder each run of songs came from, with a Keep playing switch above it.](docs/08-library-artists-and-up-next.png)
+![The Library on its Albums shelf, as a grid of covers with each album’s artist, year and song count. Down the left, the shelves — Albums, Artists, Genres, Songs, Folders, Videos — and your playlists, with Add folder and Your folders at the foot; along the top, back and forward, the search box, Details, Grid and Cover Flow, the sort order and Up next. A line at the foot counts the songs, the hours and the albums and says the Library is up to date.](docs/help/plain/library-page.png)
 
 Cover art comes from the file's own tags, or a `cover.jpg` beside it, or a tile
 drawn from the album's name — nothing is fetched from the internet, and no album
@@ -347,11 +362,16 @@ its songs and dims them rather than losing them; and an album that does not
 account for every file in its folder lists the rest underneath it instead of
 hiding them.
 
-![The Library on its Albums shelf in Cover Flow: the covers swept into a curve with the selected one face on and reflected beneath it, and a strip of letters above to jump through them. Under that, the album itself opened — its artwork, title, artist and song count, Play and Add to up next, a box to filter within it, and its songs as a sortable table of title, artist, album and length. The Up Next queue stays down the right.](docs/09-library-album-and-play-queue.png)
+![An album opened in the Library: Neon Weather, with its artwork, title, artist, year, song count, length and format, Fix tags, Play, Shuffle, Add to up next, Show in Explorer and the album’s own sound, a box to filter its songs, and the songs as a table of title, artist, format, plays and time, the one playing marked.](docs/help/plain/library-record.png)
 
 Playback carries on while you look at any other tab, with a transport at the
-foot of the window. Songs that come with their own lyrics are left out of the
-library on purpose — they belong to the Karaoke tab below.
+foot of the window. **Lyrics as the song plays:** the Lyrics tab beside Up next
+shows a song's words from its tags or a lyrics file beside it, timed lines lit
+word by word, and a press on a line plays from there. Lyrics can be looked up
+on LRCLIB, Genius or Musixmatch in your own browser and brought back in any
+common timed format, and **Open in Karaoke** takes the song to the stage.
+
+<p align="center"><img src="docs/help/plain/library-lyrics.png" alt="The Library's right pane on its Lyrics tab, twice. On the left, Afterglow Avenue by Velvet Circuit from the album Neon Weather, its words scrolling with the line being sung lit word by word — “Hold the light” bright, “before it fades” still to come — the lines around it dimmed, and at the foot the file they came from with Open in Karaoke and Find other lyrics. On the right, Find other lyrics: LRCLIB, Genius and Musixmatch, each opened in the browser with the song's artist and title as the search, and Import lyrics and Paste to keep them with the song." width="560"></p>
 
 **Sing over what you already own.** A **Karaoke** tab turns your own files into
 a stage. Open a song or add a folder — MP3, WAV, OGG, FLAC or M4A, with lyrics
@@ -369,7 +389,7 @@ anywhere, and no music ships with it — the songs are your own, and the
 instrumental is either one you already have or one the Karaoke Maker splits out
 of the song itself.
 
-![The Karaoke tab mid-song on FluidEQ's own song, headed "a stage built around your music": the playlist down the left with the song marked, and the stage beside it with the song's title over the words. The current line is large and lit in the middle with the lines around it dimmed. In the top right corner sit the chord now and the next one, and a panel saying the file carries UltraStar syllables and pitch, with the lyric size under it. Along the foot runs the pitch lane: the song's notes as labelled blocks under their words, with a switch to turn the microphone on and see your own pitch over them.](docs/11-karaoke-player.png)
+![The Karaoke tab mid-song: the song’s name over Pitch, Chords and the stage’s backgrounds; the current line large and lit in the middle as it is sung, with the lines around it dimmed; the chord now and the ones coming; and along the foot the pitch lane — the song’s notes as labelled bars, your own voice traced over them and graded as you sing — with each line’s score and the running total.](docs/help/plain/karaoke-stage.png)
 
 **And make the file when the song does not have one.** The **Karaoke Maker**
 builds one out of a song and nothing else. It can split that song into two
@@ -389,11 +409,11 @@ or add to by hand. There is a counted-in preview, undo and redo throughout, and
 what comes out either goes straight to the player or saves as a project to
 return to.
 
-![The Karaoke Maker with a song open: its tools along the top beside the song's name and Use in player; under them the song's waveform, the words laid out in staggered rows, and a pitch grid from C1 to C7 where the melody sits as labelled note blocks. Below the grid, the song position with a scrubber over the whole track and Follow lyrics. At the foot, a live preview draws the stage exactly as the player will — the current line lit, the lines either side of it dimmed, and a strip of the notes underneath — above a running count of notes, words and how many are still pending, the artist field, and a box confirming there is permission to use and export this audio and these lyrics.](docs/12-karaoke-maker-pitch-and-lyrics.png)
+![The Karaoke Maker with a song open: its tools along the top beside the song’s name and Use in player; under them the song’s waveform, the words laid out in staggered rows over the pitch grid where the melody sits as labelled note blocks; the song position with a scrubber over the whole track and Follow lyrics; and a live preview that draws the stage as the player will, above a count of the notes and words adjusted and pending, the artist field, and a box confirming there is permission to use and export this audio and these lyrics.](docs/help/plain/maker-editor.png)
 
-**Shape the sound with a studio rack.** A **DSP** tab adds a rack of eleven
+**Shape the sound with a studio rack.** A **DSP** tab adds a rack of twelve
 stages — Normalizer, Denoise, De-esser, Exciter, Bass Forge, Equaliser, Bass
-Punch, Dimension, Room, Maximizer and Master — with a crossfade between Library
+Punch, Dimension, Room, Dynamics, Maximizer and Master — with a crossfade between Library
 tracks beside them. The order the sound takes through them is fixed, because it is the order
 the arithmetic makes sense in; the Room, listed after Dimension, runs just ahead
 of it. Every stage starts off except the Normalizer, whose True Peak mode only
@@ -418,7 +438,7 @@ they are untouched by it. The DSP tab says so at the top of its own page.
 | Dimension, Maximizer   | A widener that works per band and can never change what a mono listener hears, and a maximizer that raises the level without letting peaks past the ceiling, showing how much it holds down.         |
 | Master                 | A destination rather than a number — Streaming, Podcast, Audiobook, Broadcast, Cinema, CD, Vinyl, Club, Reference — each setting the loudness target and ceiling delivery really uses.               |
 
-![The Denoise stage of the DSP tab, headed with what it is for: repairing the source before anything colours it — hiss, mains hum, clicks and a neural voice cleaner, measured from the track itself rather than guessed — and a line saying that sound from outside the Library gets a live, adaptive noise floor. A strip counts the click repairs of the last eight seconds, and under it a graph draws the output, the noise floor, the hiss reduction being applied, the hum and the click repairs each as their own line, with the noise floor it finds in a box beneath. Below those sit four panels of controls — hiss with its amount, reduction limit, sensitivity and smoothing; hum with Auto, 50 Hz or 60 Hz and its harmonics, depth and width, notching the mains frequency the scan actually found; clicks with a sensitivity and a longest repair, which leaves anything too long to be a click alone so percussion survives; and the voice cleaner, for Library playback only — each with its own switch, over readouts of what is being reduced, repaired and dropped. The stage's preset picker and Reset sit at the top left, Isolate and On at the top right.](docs/13-dsp-denoise-and-source-analysis.png)
+![The Denoise stage of the DSP tab: what it repairs — hiss, mains hum, clicks and a neural voice cleaner, measured from the track itself rather than guessed — over a graph of the output, the noise floor, the hiss reduction applied, the hum and the click repairs, each as its own line. Under it, the source analysis, Scanned or Adaptive with Rescan, and what it found: the noise floor, the hum at 50 Hz and the clicks a minute. Below those, four panels with their own switches — hiss with its amount, reduction limit, sensitivity and smoothing; hum with Auto, 50 Hz or 60 Hz and its harmonics, depth and width; clicks with a sensitivity and a longest repair; and the voice cleaner — over readouts of what is being reduced, repaired and dropped. The stage’s preset picker sits at the top left, Isolate and On at the top right.](docs/help/plain/dsp-denoise.png)
 
 Anything that adds level can hand it back: gain match takes the makeup off again
 so switching a stage on and off compares the sound rather than the volume, and
@@ -435,7 +455,16 @@ on: under the FluidEQ Engine the engine's rack takes it, and under Equalizer APO
 it plays unchanged, with every stage visibly disabled and the app saying why —
 there is no second implementation waiting to drift away from it.
 
-![The DSP tab on the Modern Country chain, with its About, Reset, Save, Export and Import beside the picker, and Game mode with the processing delay, Front pair and the rack's On switch at the top right. Down the left, the ten stages in their fixed order — Normalizer, Denoise, Exciter, Bass Forge, Equaliser, Bass Punch, Dimension, Room, Maximizer and Master — with a dot on those that are on, and Crossfade under the playback options. Dimension is open: a line saying only the sides are touched, so a mono listener hears exactly what they would with it off; a phase scope and the width it gives each frequency against unchanged; the Low, Mid and High width knobs and the Low split, High split and Spread knobs; and the mono guard along the foot.](docs/20-dsp.png)
+![The DSP tab on the Pop chain, with its arrows, About, Reset, Save, Export and Import beside the picker, and All channels and the rack’s On switch at the top right. Down the left, the stages in their fixed order, each with its own switch — Normalizer under Source level; Denoise, De-esser, Exciter, Bass Forge, Equaliser, Bass Punch, Dimension, Room, Dynamics, Maximizer and Master under Filters — and Crossfade under the playback options. The Maximizer is open: the reduction it applies over the last six seconds against its ceiling, and its Drive, Ceiling, Look-ahead and Release.](docs/help/plain/dsp-overview.png)
+
+**Dynamics draws each band's curve.** Lows, middle and highs each get a
+transfer curve — what comes in against what goes out — with the band's level
+riding it live as the music plays, a lift under one point and a hold over
+another, and the points dragged to shape it. It lifts what is quiet and holds
+what is loud, so a whisper and an explosion meet in the middle, and it adds no
+delay.
+
+![The DSP rack's Dynamics stage, switched on: three graphs side by side — Lows under 150 Hz, Middle from 150 Hz to 4 kHz and Highs over 4 kHz — each drawing what comes in against what goes out, shaded where the band is lifted and hatched where it is held down, with two points to drag and a dot for the band's level now. Under each graph, where the lift starts and the hold begins, their ratios and how much the lift may add; at the foot, Timing and level, with Attack, Release, Make-up and Mix.](docs/help/plain/dsp-dynamics.png)
 
 **Sit in the Room.** The Room turns headphones into a listening room, every
 channel a speaker standing around you, heard through a measured head and the
@@ -448,7 +477,7 @@ its level, the walls, the space and the bass management. A listening test picks
 the head that puts sounds in front of you, by ear, in five pairs. All of it is
 free.
 
-![The Room stage of the DSP tab on Game World, with Reset and Save beside the picker and the stage's On switch, and a line saying it is folding a stereo stream onto the front stage. On the left, the room drawn from above: your head in the middle, the front left and front right speakers standing in front of it and the other five and the sub dimmed around the ring, 1.6 m away in a room 5 m wide. Beside it, the front left speaker's own pane with its angle, distance and level and its Mute and Solo; then Make it yours, with Space, Ambience and Distance; Room character, with Size, Walls, Tail length and Tail tone and a switch to keep the speakers' positions; Bass and centre, with the sub's crossover and the centre and sub levels; Stereo source, Front stage or Fill the room; and Your head, Small, Medium or Large, with Start the listening test.](docs/32-dsp-room.png)
+![The Room stage of the DSP tab on Game World, folding a 7.1 stream into a full room. On the left, the room drawn from above: your head in the middle and the seven speakers and the sub around it, 1.6 m away in a room 5 m wide. Beside it, a pane to pick a speaker and change its settings; Make it yours, with Space, Ambience and Distance; Room character, with Size, Walls, Tail length and Tail tone and a switch to keep the speakers’ positions; Bass and centre, to the sub or full range, with the crossover and the centre and sub levels; Stereo source, Front stage or Fill the room; and Your head, Small, Medium or Large, with Start the listening test.](docs/help/plain/dsp-room.png)
 
 **Local, and no account needed to use it.** No cloud processing, no telemetry,
 no analytics, no proprietary driver, no virtual audio device. Your audio never leaves the
@@ -501,9 +530,9 @@ terms, under Account in the app, say in plain words what your account sends to
 FluidEQ's server and what is kept — never your audio, what you play, your EQ or
 your devices.
 
-![A scene's page in the Visualizers gallery: Neon City, a skyline of neon towers in violet and cyan under a full moon, reflected in the water in front of it, playing on your music, with its category, its maker FluidEQ and its version beside it, and Play on the graph, Set as a desktop background and Open in Studio under them. Under it, more of FluidEQ's scenes: Bloom, a lotus of glowing petals; Neon City 3D; Chrome, a mirrored sphere on a ring of light; and Crystal, a cut gem splitting the light.](docs/26-plus-scene.png)
+![A scene’s page in the Scenes gallery: Neon City, a skyline of neon towers in violet and cyan under a full moon, reflected in the water in front of it, playing on your music, with its category, its maker FluidEQ, its version and its likes beside it, and Play on the graph, Set as desktop background and Open in Studio under them. Under it, more by FluidEQ: Bloom, a lotus of glowing petals; Chrome, a mirrored sphere on a ring of light; Aurora; and Alpine, violet peaks under a starry sky.](docs/help/plain/gallery-scene.png)
 
-![The Studio with Alpine on its stage: a lake under snowy peaks and green and violet aurora, a wooden jetty lit by lanterns and a boat on the water. Down the right, Preview audio to drive the scene with your music or a test signal, and What it hears now: the level, bass, mids, treble, voice, balance and width it hears, a spectrum, and the rhythm and the song's intensity, build and drop. Under the stage, the Make with AI, Code, Pictures, Tune and Performance tabs, here on Tune with the window colours, the wave on the graph, the scene's own sliders, how it answers the music and the elements it adds around the window.](docs/31-plus-studio.png)
+![The Studio with a project, Northern Lake, on its stage: green aurora over dark mountains and a lake. Above it, the project picker, the version that is in the gallery, and Play on the graph, Add to my looks and Publish. Under the stage, the Tune, Code, Performance and What it hears now tabs, here on What it hears now: your music or a test signal driving the preview, and the level, bass, mids, treble, voice, balance and width it hears, a spectrum and its rhythm. Down the right, Make with AI: the conversation that made the aurora swell with the bass, with the picture Claude looked at and the version it made.](docs/help/plain/studio-bench.png)
 
 ## The config is the source of truth
 
@@ -514,7 +543,7 @@ file is what you are hearing and the app's copy is only what it last believed.
 On startup the file wins.
 
 This used to be hedged, and the hedge is most of why the config is split into
-one file per layer. A preset, a driver correction and a Smart EQ curve all
+one file per layer. A preset, a driver correction and a Smart correction curve all
 reached APO as ordinary `Filter N:` lines with nothing marking them as layers, so
 reading a config back would have turned every one of them into hand-placed bands
 — the pickers reading "none" while the sound was unchanged, and the next edit

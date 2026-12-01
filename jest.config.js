@@ -79,16 +79,25 @@ module.exports = {
   // node_modules, so their package.json files joined the module map, and two
   // copies of `electron` left by one evening's reinstalls failed every suite
   // that mocks it (2026-10-06).
+  //
+  // `addons/` is a checkout's old admin add-on (git-ignored), its own
+  // repository since it moved to FluidWallpapers on 2026-11-29 (5b713b6a9):
+  // FluidEQ loads no add-on and tsconfig already excludes it, but its suites
+  // still matched `testMatch` and import the app's src, so a commit whose
+  // related tests reached them failed on the add-on's stale imports
+  // (`renderer/addons`, deleted with the slots) - 2026-11-30.
   testPathIgnorePatterns: [
     'release/app/dist',
     '<rootDir>/.claude/',
     '<rootDir>/.gigaide/',
     '<rootDir>/.pnpm-store/',
+    '<rootDir>/addons/',
   ],
   modulePathIgnorePatterns: [
     '<rootDir>/.claude/',
     '<rootDir>/.gigaide/',
     '<rootDir>/.pnpm-store/',
+    '<rootDir>/addons/',
   ],
   transform: {
     '\\.vtt$': '<rootDir>/.erb/mocks/textAssetTransform.cjs',

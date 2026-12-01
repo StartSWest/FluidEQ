@@ -434,18 +434,24 @@ export const getWaveTransform = (
       };
 };
 
+/** One turn of the sweep through the palette, as it always was. */
+export const EUPHORIA_SWEEP_MS = 3600;
+
 /**
- * The hue the sweep is currently at, read off an element that animates it.
+ * The hue the sweep is at, in degrees, `nowMs` into the page's life.
  *
- * `--euphoria-hue` is a registered `<angle>` that deliberately does not
- * inherit — see the comment on the `@property` declaration for why that word is
- * the difference between an animation and a memory leak — so it can only be
- * read from an element carrying the keyframes itself. The canvas carries them
- * for exactly this reason: it is one element, animated by the compositor, and
- * reading it is how a drawing outside the cascade stays in step with every
- * other surface the mode lights up.
+ * Worked out from the clock, where it used to be read off the canvas: a
+ * registered `--euphoria-hue` animated there by a keyframe, and its computed
+ * value asked for on every frame. That animation is the main thread's - a
+ * custom property is never the compositor's - so it restyled the canvas on
+ * every frame, and asking for its value made the browser finish every style
+ * change the frame had queued before it could answer: 293 ms of 8.8 s in the
+ * running window with music on the EQ page (2026-11-26), the largest single
+ * read in the frame. Nothing else reads the angle; the tab bars sweep on a
+ * period of their own (`rainbow-drift`), so there was no phase to keep.
  */
-export const readEuphoriaHue = (style: CSSStyleDeclaration): number => {
-  const raw = parseFloat(style.getPropertyValue('--euphoria-hue'));
-  return Number.isFinite(raw) ? raw : 0;
-};
+export const euphoriaHueAt = (nowMs: number): number =>
+  Number.isFinite(nowMs)
+    ? (((nowMs % EUPHORIA_SWEEP_MS) + EUPHORIA_SWEEP_MS) % EUPHORIA_SWEEP_MS) *
+      (360 / EUPHORIA_SWEEP_MS)
+    : 0;

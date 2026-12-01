@@ -341,6 +341,17 @@ const karaoke = {
   'karaoke.maker.lyricsReferenceHint':
     'Provide the complete lyrics, including repeated lines and markers such as [Verse] or [Chorus]. FluidEQ keeps this text and uses local speech recognition to find its timing.',
   'karaoke.maker.referenceLyrics': 'Reference lyrics',
+  'karaoke.maker.copyReference': 'Copy numbered',
+  'karaoke.maker.copyReferenceHint':
+    'Copy these lines with their numbers, to translate them elsewhere and paste the translation back here, numbers and all',
+  'karaoke.maker.copyReferenceDone': 'Copied',
+  'karaoke.maker.copyReferenceFailed':
+    'The lines couldn’t be copied. Try again.',
+  'karaoke.maker.copyForAi': 'Copy for AI',
+  'karaoke.maker.copyForAiHint':
+    'Copy these lines with a request for a chat AI to translate them into the language you are pasting, singable, numbered the same way',
+  'karaoke.maker.aiPrompt':
+    'Translate these song lyrics into {language}, for my own personal use: I want to sing them along in karaoke.\n- Keep the music. Give each line about the same number of syllables as the original, with its stresses where the melody puts them, so it fits the same notes.\n- Keep the rhymes where the original rhymes, and its meaning, tone and images. The verses must read as one coherent song, not a line-by-line literal translation.\n- Keep every numbered line as one line, with its number, in the same order, and leave the lines in [square brackets] exactly as they are.\n- Answer with the numbered lines only, nothing before or after them.',
   'karaoke.maker.wordTiming': 'Word timing',
   'karaoke.maker.lyricsWordCount': '{count} words in the reference',
   'karaoke.maker.lyricsTimedCount': '{timed} of {total} timed',
@@ -506,7 +517,7 @@ const karaoke = {
   'karaoke.translation.remove': 'Remove this language',
   'karaoke.translation.target': 'Language of the lyrics you are pasting',
   'karaoke.translation.paste':
-    'Paste the lyrics in that language, one line per line of the song.',
+    'Paste the lyrics in that language, one line per line of the song. Numbered lines, as Copy numbered gives them, work too.',
   'karaoke.translation.mismatch':
     'The song has {expected} sung lines and this text has {received}. Line them up against the numbered lines beside the box.',
   'karaoke.translation.fit': '{syllables} syllables, {notes} notes',

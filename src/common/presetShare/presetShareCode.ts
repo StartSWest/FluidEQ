@@ -111,9 +111,11 @@ const isSharedProfileName = (id: string): boolean =>
  * Each stage's `presetId` is a free string through the rack's clamp. On a
  * shared preset only a factory profile's name survives: the sender's own
  * saved profiles mean nothing on this machine, and anything else is text a
- * stranger chose.
+ * stranger chose. A preset file brought in by Import goes through the same.
  */
-const withSharedProfileNames = (settings: IDspSettings): IDspSettings => {
+export const withSharedProfileNames = (
+  settings: IDspSettings,
+): IDspSettings => {
   const out: TRecord = { ...settings };
   Object.entries(settings).forEach(([key, stage]) => {
     if (

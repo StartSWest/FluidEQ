@@ -228,11 +228,9 @@ describe('following the graph across launches', () => {
     pauseOnBattery: false,
     performance: {
       frameRate: 'display',
-      resolution: 'auto',
-      autoFloor: 0.35,
-      upscaler: 'fsr',
-      smoothing: 'off',
+      quality: 'auto',
     },
+    frameRate: 'thirty',
     cameraControl: {
       key: 'ctrl' as const,
       move: 'drag' as const,
@@ -240,6 +238,7 @@ describe('following the graph across launches', () => {
       orbit: 'off' as const,
     },
     tuning: {},
+    cleared: [],
     screens: [
       {
         displayId: 3,
@@ -249,6 +248,8 @@ describe('following the graph across launches', () => {
           motion: 'music',
           followsGraph: true,
         },
+        claimedAt: 0,
+        chosenIn: 'fluideq',
         monitor: {
           label: 'Odyssey G5',
           x: 2560,

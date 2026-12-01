@@ -173,9 +173,9 @@ export const INK_TOKENS = [
 
 export type TInkToken = (typeof INK_TOKENS)[number];
 
-type TRgb = readonly [number, number, number];
+export type TRgb = readonly [number, number, number];
 
-const rgbOf = (text: string): TRgb => {
+export const rgbOf = (text: string): TRgb => {
   const parsed = parseCssColour(text);
   if (!parsed) {
     throw new Error(`Not a colour the ink can be solved on: ${text}`);
@@ -183,10 +183,10 @@ const rgbOf = (text: string): TRgb => {
   return parsed.rgb;
 };
 
-const lumOf = (rgb: TRgb) => luminance(rgb.map(toLinear));
+export const lumOf = (rgb: TRgb) => luminance(rgb.map(toLinear));
 
 /** `ink` at `alpha` over `ground`, blended as the browser blends: in sRGB. */
-const over = (ink: TRgb, alpha: number, ground: TRgb): TRgb => [
+export const over = (ink: TRgb, alpha: number, ground: TRgb): TRgb => [
   ink[0] * alpha + ground[0] * (1 - alpha),
   ink[1] * alpha + ground[1] * (1 - alpha),
   ink[2] * alpha + ground[2] * (1 - alpha),
@@ -264,7 +264,7 @@ export const edgeOn = (
  * `shipped`, moved along its own hue toward `toward` only as far as it has
  * to go to reach `target` on `ground`; unchanged where it already does.
  */
-const textOn = (
+export const textOn = (
   shipped: string,
   ground: TRgb,
   target: number,

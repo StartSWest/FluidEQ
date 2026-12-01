@@ -81,6 +81,9 @@ const studioChat = {
   'studioChat.failed.tooLong':
     'यह चैट इतनी लंबी हो गई है कि Claude इसे पढ़ नहीं सकता। इसे संक्षिप्त करें, या नई चैट शुरू करें।',
   'studioChat.failed.said': 'Claude Code ने कहा: “{words}”',
+  'studioChat.failed.model':
+    'Claude Code ने यह मॉडल अस्वीकार कर दिया: आपके Claude प्लान या खाते में यह शामिल नहीं है। कोई दूसरा मॉडल चुनें, फिर दोबारा कोशिश करें।',
+  'studioChat.modelOthers': 'अन्य संस्करण',
   'studioChat.placeholderFirst': 'अपने सीन के बारे में बताइए…',
   'studioChat.placeholder': 'कोई बदलाव माँगिए, जैसे “स्नेयर पर लाइटें चमकाओ”',
   'studioChat.attach': 'स्टेज जोड़ें',
@@ -126,6 +129,14 @@ const studioChat = {
   'studioChat.step.pictureNow': 'चित्र {file} बन रहा है…',
   'studioChat.step.make': 'Higgsfield से बनाया',
   'studioChat.step.makeNow': 'Higgsfield से बन रहा है…',
+  'studioChat.step.makeAsked': 'Higgsfield से माँगा',
+  'studioChat.made.working': 'Higgsfield तस्वीर बना रहा है…',
+  'studioChat.made.fetching': 'तस्वीर लाई जा रही है…',
+  'studioChat.made.refused': 'Higgsfield यह तस्वीर नहीं बना सका।',
+  'studioChat.made.unreadable':
+    'Higgsfield ने तस्वीर बना दी, पर उसे चैट में नहीं लाया जा सका।',
+  'studioChat.made.unfinished':
+    'जवाब खत्म होने तक Higgsfield ने यह तस्वीर पूरी नहीं की थी।',
   'studioChat.ask.toolTitle': 'क्या Claude को {tool} इस्तेमाल करने दें?',
   'studioChat.ask.toolBody':
     'आपके अपने Claude Code टूल या प्लगइन में से एक। यह इस कंप्यूटर पर, आपके खातों के साथ, केवल आपकी अनुमति से चलता है।',
@@ -237,7 +248,7 @@ const studioChat = {
   'studioChat.limits.resets': '{time} को रीसेट होगा',
   'studioChat.limits.asOf': '{time} तक · Claude के हर उत्तर पर अपडेट होता है',
   'studioChat.limits.none':
-    'Claude के किसी संदेश का उत्तर देने के बाद आपकी 5-घंटे और साप्ताहिक सीमाएँ यहाँ दिखेंगी।',
+    'Claude Code ने इस खाते की 5-घंटे और साप्ताहिक सीमाएँ नहीं बताईं। अगली बार इसे खोलने पर ये फिर से पूछी जाएँगी।',
   'studioChat.context.tokensOf': '{window} में से {used} टोकन',
   'studioChat.context.explain':
     'हर संदेश पूरी बातचीत साथ ले जाता है। संक्षिप्त करना अब तक का सार बनाता है, ताकि आगे के संदेश कम भार ले जाएँ।',
@@ -267,6 +278,9 @@ const studioChat = {
   'studioChat.accounts.higgsfieldSignIn': 'Higgsfield से साइन इन करें',
   'studioChat.accounts.higgsfieldAbout': 'Higgsfield क्या है?',
   'studioChat.accounts.checkAgain': 'फिर से जाँचें',
+  'studioChat.accounts.higgsfieldChecking':
+    'आपके Claude Code में Higgsfield ढूँढा जा रहा है…',
+  'studioChat.accounts.checking': 'जाँच हो रही है…',
 } as const;
 
 export default studioChat;

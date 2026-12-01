@@ -7,7 +7,6 @@ import {
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { sceneMakerOf } from 'common/sceneMaker';
 import { premiumLookId, type IScenePack } from 'common/scenePacks';
 import type { TSceneFailure } from 'main/scenePackStore';
 import { useLiveAudioCapture } from '../audio/LiveAudioContext';
@@ -17,16 +16,8 @@ import {
   reportOwnResponse,
   useListenerResponse,
 } from '../utils/sceneResponseStore';
-import {
-  blockScene,
-  loadScenePack,
-  type IUsableScene,
-} from '../utils/scenePacks';
-import {
-  blockMemberScene,
-  loadMemberScene,
-  type IUsableMemberScene,
-} from '../utils/memberScenes';
+import { blockScene, loadScenePack } from '../utils/scenePacks';
+import { blockMemberScene, loadMemberScene } from '../utils/memberScenes';
 import { useWatchedSceneWave } from '../utils/sceneWaveStore';
 import { lastSceneBuild, reportSceneBuilt } from '../utils/sceneBuilds';
 import { clearLookRefusal, refuseLook, type TLookRefusal } from './lookRefusal';
@@ -53,8 +44,17 @@ import { FULL_VIEW, sceneViewOf, type TSceneView } from './sceneView';
 import { publishGraphSceneRun, type IScenePlot } from './graphScenePlace';
 import { useGraphArriving } from './graphArrival';
 import { useGraphSceneBlur } from '../utils/graphOverlay';
+import {
+  isMemberScene,
+  sceneIdentityOf,
+  sceneMakerOfDrawable,
+  sceneVersionOf,
+  type TDrawableScene,
+} from './sceneIdentity';
+import { settlePreparedScene, takePreparedScene } from './scenePreload';
 
-export type TDrawableScene = IUsableScene | IUsableMemberScene;
+export type { TDrawableScene } from './sceneIdentity';
+export { sceneIdentityOf } from './sceneIdentity';
 
 interface ISceneCanvasProps {
   scene: TDrawableScene;
@@ -90,13 +90,6 @@ const isSameCover = (a: ICoverFrame | undefined, b: ICoverFrame): boolean =>
   a.view.every(
     (value, index) => Math.abs(value - b.view[index]) < VIEW_EPSILON,
   );
-
-const isMemberScene = (scene: TDrawableScene): scene is IUsableMemberScene =>
-  'kind' in scene && scene.kind === 'member';
-
-/** What a scene is drawn as: a new one starts the clock and the fade again. */
-export const sceneIdentityOf = (scene: TDrawableScene): string =>
-  isMemberScene(scene) ? scene.lookId : scene.id;
 
 /**
  * The graph's Plus look, or a member's scene, drawn on the GPU — one renderer
@@ -134,9 +127,9 @@ export default function SceneCanvas({
   const member = isMemberScene(scene);
   // A scene this listener made is one they have watched: the source says so
   // below, and the runner alone decides what follows (`sceneRules.ts`).
-  const madeBy = sceneMakerOf({ member, own: member && scene.own });
+  const madeBy = sceneMakerOfDrawable(scene);
   const key = sceneIdentityOf(scene);
-  const version = scene.revision ?? String(scene.version);
+  const version = sceneVersionOf(scene);
   const name = scene.names.en;
   const { names } = scene;
   const source = useMemo<ISceneSource>(() => {
@@ -229,6 +222,15 @@ export default function SceneCanvas({
   // The automatic switching counts a look's time from its first frame, not
   // from the moment it was chosen (`graphAutoCycle.ts`).
   useHoldGraphAutoCycle(drawnIdentity !== key);
+  // The pack of the scene ON SCREEN, for what it throws from the hand
+  // (`ScenePointerLayer`): the pack built is held until its first frame is
+  // drawn. Taken as it was built, the next scene's pieces were thrown over
+  // the last one's picture, which stays up until that frame
+  // (`shownGraphScene.ts`).
+  const builtRef = useRef<{ identity: string; pack: IScenePack } | undefined>(
+    undefined,
+  );
+  const [shownPack, setShownPack] = useState<IScenePack>();
   const panel = plot?.panel;
   const onDrawn = useCallback(
     (
@@ -241,6 +243,10 @@ export default function SceneCanvas({
       if (frame.fade > 0 && drawnRef.current !== key) {
         drawnRef.current = key;
         setDrawnIdentity(key);
+        const built = builtRef.current;
+        if (built?.identity === key) {
+          setShownPack(built.pack);
+        }
       }
       // The Processes dialog says what it is costing.
       reportSceneDraw('graph', name, report);
@@ -269,11 +275,14 @@ export default function SceneCanvas({
     [chosen, chosenParams],
   );
   const authorId = isMemberScene(scene) ? scene.authorId : undefined;
-  // The pack drawn, for what it throws from the hand (`ScenePointerLayer`).
-  const [drawnPack, setDrawnPack] = useState<IScenePack>();
   const onLoaded = useCallback(
     (pack: IScenePack) => {
-      setDrawnPack(pack);
+      builtRef.current = { identity: key, pack };
+      // A new version of the scene on screen is drawn from the next frame,
+      // swapped in place; any other waits for its first (`onDrawn`).
+      if (drawnRef.current === key) {
+        setShownPack(pack);
+      }
       reportOwnResponse(lookId, pack.response);
       // What the menu draws a row from: the controls this pack declares.
       reportOwnParams(lookId, pack.params);
@@ -288,7 +297,7 @@ export default function SceneCanvas({
         ...(authorId ? { authorId } : {}),
       }).catch(() => undefined);
     },
-    [lookId, authorId],
+    [key, lookId, authorId],
   );
 
   // The viewer's hands on the scene: a camera to turn where the scene has
@@ -303,15 +312,33 @@ export default function SceneCanvas({
   const layerName = target.dataset.sceneLayer;
   // The same test as `layer` below: a layer is an element that names one.
   const isOnLayer = Boolean(layerName);
-  // The plot's loading and its reset read this (`ScenePlot`).
+  // Whether anybody can see the canvas, as the runner answers it (`onShown`).
+  // Assumed seen until it answers, as the runner assumes: assumed unseen,
+  // the window would let the scene of the picture on screen go before the
+  // runner had said a word (`shownGraphScene.ts`).
+  const [isShown, setIsShown] = useState(true);
+  // The plot's loading and its reset read this (`ScenePlot`), and the
+  // window's elements whether there is a picture to keep them for
+  // (`GraphScene`).
   useLayoutEffect(() => {
     publishGraphSceneRun({
       interaction,
       isOnLayer,
+      isShown,
       ...(drawnIdentity === undefined ? {} : { drawnIdentity }),
     });
-  }, [interaction, drawnIdentity, isOnLayer]);
+  }, [interaction, drawnIdentity, isOnLayer, isShown]);
   useLayoutEffect(() => () => publishGraphSceneRun(undefined), []);
+  // A scene Auto built ahead goes on without the plot's loading ring
+  // (`scenePreload.ts`) until its first frame says so through the run above,
+  // published first in this same commit so the plot never sees neither; and
+  // a scene handed over or put away before drawing gives the claim up.
+  useLayoutEffect(() => {
+    if (drawnIdentity === key) {
+      settlePreparedScene(key);
+    }
+  }, [drawnIdentity, key]);
+  useLayoutEffect(() => () => settlePreparedScene(key), [key]);
 
   // The root marked with the layer the scene is drawn on while it is there
   // (`data-scene-layer`, `sceneCover.ts`): `is-scene-column` lifts the EQ
@@ -417,9 +444,11 @@ export default function SceneCanvas({
     tuning,
     onDrawn,
     onLoaded,
+    onShown: setIsShown,
     interaction,
     placement: target,
     ...(ink ? { probe: ink } : {}),
+    adopt: takePreparedScene,
   });
 
   // On the plot, not on the scene's own layer, which takes no pointer: the
@@ -467,14 +496,14 @@ export default function SceneCanvas({
           the mouse anywhere over the window; on the plot, over its panel,
           following the hands the plot gives the scene. */}
       {sparks &&
-        drawnPack?.pointer &&
+        shownPack?.pointer &&
         (layer
           ? createPortal(
               <ScenePointerLayer
                 gestures={windowGestures}
-                pointer={drawnPack.pointer}
-                ambient={drawnPack.ambient}
-                artwork={drawnPack.artwork}
+                pointer={shownPack.pointer}
+                ambient={shownPack.ambient}
+                artwork={shownPack.artwork}
               />,
               container,
             )
@@ -482,9 +511,9 @@ export default function SceneCanvas({
             createPortal(
               <ScenePointerLayer
                 gestures={interaction.onGesture}
-                pointer={drawnPack.pointer}
-                ambient={drawnPack.ambient}
-                artwork={drawnPack.artwork}
+                pointer={shownPack.pointer}
+                ambient={shownPack.ambient}
+                artwork={shownPack.artwork}
               />,
               panel,
             ))}

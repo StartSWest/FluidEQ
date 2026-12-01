@@ -5,6 +5,7 @@ import type {
   TWallpaperMotion,
   TWallpaperPause,
 } from '../../common/wallpaper';
+import type { TWallpaperFrameRate } from '../../common/wallpaperFrameRate';
 import type { TCommunityGlyph } from '../community/Glyph';
 
 export const MOTION_COPY: Record<
@@ -23,6 +24,25 @@ export const MOTION_COPY: Record<
   },
 };
 
+/** Each desktop frame rate's name on its segment, and what it costs. */
+export const FRAME_RATE_COPY: Record<
+  TWallpaperFrameRate,
+  { name: TranslationKey; hint: TranslationKey }
+> = {
+  thirty: {
+    name: 'wallpaper.frameRate.thirty',
+    hint: 'wallpaper.frameRate.thirty.hint',
+  },
+  sixty: {
+    name: 'wallpaper.frameRate.sixty',
+    hint: 'wallpaper.frameRate.sixty.hint',
+  },
+  display: {
+    name: 'wallpaper.frameRate.display',
+    hint: 'wallpaper.frameRate.display.hint',
+  },
+};
+
 export const ERROR_KEYS: Record<TWallpaperError, TranslationKey> = {
   unsupported: 'wallpaper.error.unsupported',
   unavailable: 'wallpaper.error.unavailable',
@@ -33,6 +53,8 @@ export const ERROR_KEYS: Record<TWallpaperError, TranslationKey> = {
   host: 'wallpaper.error.host',
   renderer: 'wallpaper.error.renderer',
   audio: 'wallpaper.error.audio',
+  'peer-not-playable': 'wallpaper.error.peerNotPlayable',
+  'peer-failed': 'wallpaper.error.peerFailed',
 };
 
 export const PAUSE_KEYS: Record<TWallpaperPause, TranslationKey> = {
@@ -43,7 +65,26 @@ export const PAUSE_KEYS: Record<TWallpaperPause, TranslationKey> = {
   covered: 'wallpaper.pause.covered',
   // FluidEQ's own window covering it is windows covering it, to the listener.
   window: 'wallpaper.pause.covered',
+  // The person's own pause: what they did, said plainly.
+  user: 'wallpaper.status.paused',
 };
+
+/**
+ * FluidEQ's Pause and Stop act on this monitor: it plays FluidEQ's scene, or
+ * waits for one, or another app plays it and takes FluidEQ's word. A monitor
+ * of an app that does not is shown, and left to it.
+ */
+export const playsHere = (screen: IWallpaperScreen): boolean =>
+  screen.peer === undefined || screen.peer.reached === true;
+
+/**
+ * The person paused this monitor, so its button says Resume. Another app's
+ * monitor says only that it is paused, by whoever paused it.
+ */
+export const pausedByPerson = (screen: IWallpaperScreen): boolean =>
+  screen.peer === undefined
+    ? screen.paused === true
+    : screen.phase === 'paused';
 
 /** One monitor's status as a sentence, where nothing else says what it is. */
 export const screenStatusKey = (screen: IWallpaperScreen): TranslationKey => {
@@ -87,6 +128,9 @@ export const screenPhaseKey = (screen: IWallpaperScreen): TranslationKey => {
 export const screenDetailKey = (screen: IWallpaperScreen): TranslationKey => {
   if (screen.phase === 'error') {
     return ERROR_KEYS[screen.error ?? 'unavailable'];
+  }
+  if (screen.phase === 'paused' && screen.pauseReason === 'user') {
+    return 'wallpaper.phase.paused';
   }
   if (screen.phase === 'paused' && screen.pauseReason) {
     return PAUSE_KEYS[screen.pauseReason];

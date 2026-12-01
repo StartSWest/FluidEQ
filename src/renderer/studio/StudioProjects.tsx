@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { TranslationKey } from 'common/i18n';
-import { FLUIDEQ_CREATOR_ID } from 'common/plusGallery';
 import { resolveSceneName } from 'common/scenePacks';
 import type { IStudioProject, IStudioState } from 'main/ipc/memberScenes';
 import Glyph, { type TCommunityGlyph } from '../community/Glyph';
 import Chevron from '../icons/Chevron';
 import MenuIcon from '../icons/MenuIcon';
-import { openGalleryPage, type IMakerRef } from '../plus/plusNavigation';
+import { FLUIDEQ_MAKER, openGalleryPage } from '../plus/plusNavigation';
 import { useTranslation } from '../utils/I18nContext';
+import ResizableMenu from '../widgets/ResizableMenu';
 import RichPick, { type IRichPickEntry } from '../widgets/RichPick';
 import StudioRenameProjectDialog from './StudioRenameProjectDialog';
 import SceneReviewBadge from '../plus/SceneReviewBadge';
@@ -22,6 +22,8 @@ import {
 import useProjectsReleased, {
   type TProjectRelease,
 } from './useProjectsReleased';
+import { PROJECT_PICKER_SIZING } from './projectPickerSize';
+import { StudioProjectsRescan, useProjectRescan } from './StudioProjectsRescan';
 
 const GROUP_OWN = 'projects';
 const GROUP_OFFICIAL = 'official';
@@ -62,11 +64,13 @@ const WORK_LABEL: Record<TStudioChatWork, TranslationKey> = {
 const RELEASE_LABEL: Record<TProjectRelease, TranslationKey> = {
   published: 'studio.project.published',
   review: 'studio.project.inReview',
+  changed: 'studio.project.changed',
 };
 
 const RELEASE_HINT: Record<TProjectRelease, TranslationKey> = {
   published: 'studio.project.publishedHint',
   review: 'studio.project.inReviewHint',
+  changed: 'studio.project.changedHint',
 };
 
 /** What the picker's own button says about the other scenes' chats. */
@@ -82,16 +86,6 @@ const NEWS_ORDER: readonly TStudioChatWork[] = [
   'replied',
   'working',
 ];
-
-/**
- * FluidEQ's page in the gallery, where each of its scenes has "Open in
- * Studio". Named as the gallery names FluidEQ on every official scene.
- */
-const FLUIDEQ_MAKER: IMakerRef = {
-  authorId: FLUIDEQ_CREATOR_ID,
-  name: 'FluidEQ',
-  handle: 'fluideq',
-};
 
 interface IMenuRow {
   glyph: TCommunityGlyph;
@@ -169,6 +163,16 @@ export default function StudioProjects({
     path: string;
   }>();
   const closeRename = useCallback(() => setRenaming(undefined), []);
+  const rescan = useProjectRescan();
+  const { mayAddProject } = state;
+  const { run: runRescan } = rescan;
+  // Every opening looks for new projects too: the list on screen at once,
+  // and any new rows joining it when the scan answers (`StudioProjectsRescan`).
+  const scanOnOpen = useCallback(() => {
+    if (mayAddProject) {
+      runRescan(false);
+    }
+  }, [mayAddProject, runRescan]);
 
   const entries = useMemo<IRichPickEntry[]>(
     // The server returns recency order after every selection. A fixed folder
@@ -245,13 +249,16 @@ export default function StudioProjects({
               className="rich-pick__glyph"
             />
           ),
+          // One box for the row's whole end: the row's grid has a single
+          // column for it, so the review mark and a state chip as two loose
+          // children put the chip on a second line (Ivan, 2026-11-25).
           ...(trailing || mark
             ? {
                 trailing: (
-                  <>
+                  <span className="studio-projects__trailing">
                     {mark}
                     {trailing}
-                  </>
+                  </span>
                 ),
               }
             : {}),
@@ -291,7 +298,6 @@ export default function StudioProjects({
       <RichPick
         className="studio-projects"
         menuClassName="studio-projects-menu"
-        menuMaxHeight={520}
         disabled={switching}
         entries={entries}
         favourites={{
@@ -331,6 +337,27 @@ export default function StudioProjects({
             )}
           </>
         }
+        onOpen={scanOnOpen}
+        // A window its reader sizes, with the look picker's own grips (Ivan,
+        // 2026-11-29: "use same nice resize corners as the scenes browser"):
+        // wider shows more of each folder's path, taller more of the list.
+        renderMenu={(menu) => (
+          <ResizableMenu
+            anchor={menu.anchor}
+            isOpen={menu.isOpen}
+            className={menu.className}
+            sizing={PROJECT_PICKER_SIZING}
+            edgeLabels={{
+              top: t('graph.picker.edgeTop'),
+              bottom: t('graph.picker.edgeBottom'),
+              left: t('graph.picker.edgeLeft'),
+              right: t('graph.picker.edgeRight'),
+            }}
+            fitContent
+          >
+            {menu.children}
+          </ResizableMenu>
+        )}
         renderFooter={(close) => (
           <>
             {state.mayAddProject && (
@@ -347,6 +374,7 @@ export default function StudioProjects({
                   close={close}
                   onPick={onLinkFolder}
                 />
+                <StudioProjectsRescan scan={rescan.scan} run={rescan.run} />
               </>
             )}
             <MenuAction

@@ -46,6 +46,7 @@ export * from './model';
 export * from './lyricSync';
 export { default as splitKaraokeMakerWordIntoSyllables } from './syllables';
 export * from './translationSeed';
+export * from './lyricLineNumbers';
 export * from './timeline';
 export * from './boundaries';
 export * from './recording';

@@ -1,5 +1,7 @@
 const wallpaper = {
   'wallpaper.action': 'Set as desktop background',
+  'wallpaper.scene.onDesktop': 'On your desktop',
+  'wallpaper.scene.another': 'Set on another monitor',
   'wallpaper.title': 'Desktop background',
   'wallpaper.description':
     'Keep this scene behind your desktop icons, moving with your music or calmly on its own.',
@@ -20,6 +22,16 @@ const wallpaper = {
   'wallpaper.pauseOnBattery': 'Pause on battery power',
   'wallpaper.pauseOnBattery.hint':
     'Saves power when this computer is unplugged.',
+  'wallpaper.frameRate': 'Frame rate',
+  'wallpaper.frameRate.hint':
+    'How often your desktop scenes are drawn. 30 is smooth and light on your PC.',
+  'wallpaper.frameRate.thirty': '30 fps',
+  'wallpaper.frameRate.sixty': '60 fps',
+  'wallpaper.frameRate.display': 'Display',
+  'wallpaper.frameRate.thirty.hint': 'Smooth, and light on your PC',
+  'wallpaper.frameRate.sixty.hint': 'Smoother, for twice the work',
+  'wallpaper.frameRate.display.hint':
+    'Every frame your monitor shows; 60 on battery',
   'wallpaper.motion': 'Motion',
   'wallpaper.motion.music': 'With the music',
   'wallpaper.motion.music.hint': 'Moves to whatever is playing.',
@@ -46,6 +58,10 @@ const wallpaper = {
   'wallpaper.retry': 'Try again',
   'wallpaper.stop': 'Stop',
   'wallpaper.stopAll': 'Stop all',
+  'wallpaper.pause': 'Pause',
+  'wallpaper.resume': 'Resume',
+  'wallpaper.pauseAll': 'Pause all',
+  'wallpaper.resumeAll': 'Resume all',
   'wallpaper.manage': 'Manage',
   'wallpaper.phase.playing': 'Playing',
   'wallpaper.phase.starting': 'Starting',
@@ -81,6 +97,14 @@ const wallpaper = {
     'The scene could not draw on the desktop. Try again.',
   'wallpaper.error.audio':
     'The desktop scene lost its music signal. Try again.',
+  'wallpaper.error.peerNotPlayable':
+    'FluidWallpapers is playing your desktop and can’t play this scene. That screen keeps what it was showing.',
+  'wallpaper.error.peerFailed':
+    'FluidWallpapers is playing your desktop and couldn’t put this scene on that screen. Try again.',
+  'wallpaper.peer.notice':
+    'FluidWallpapers is playing your desktop. Scenes you set here play there; how they play (time of day, calm, the wave, the mouse) is set in FluidWallpapers.',
+  'wallpaper.peer.open': 'Open in FluidWallpapers',
+  'wallpaper.status.inPeer': 'Playing in FluidWallpapers',
 } as const;
 
 export default wallpaper;

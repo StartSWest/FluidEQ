@@ -1,18 +1,18 @@
 import { useSyncExternalStore } from 'react';
-import type {
-  IGalleryQuery,
-  IGalleryScene,
-  TGallerySort,
-  TPlusCategory,
+import {
+  FLUIDEQ_CREATOR_ID,
+  type IGalleryQuery,
+  type IGalleryScene,
+  type TGallerySort,
+  type TPlusCategory,
 } from 'common/plusGallery';
-import { isAddonPlace, type TAddonPlace } from '../addons';
 import { readStored, removeStored, writeStored } from '../utils/graphStorage';
 import { getAccountSnapshot, subscribeAccount } from '../account/accountStore';
 
 /**
  * Where the member is inside the Plus tab: which place in its rail — the
- * Visualizers gallery, the Studio, the lighting, or a place an add-on adds
- * (`renderer/addons.ts`) — and in the gallery which page.
+ * Visualizers gallery, the Studio or the lighting — and in the gallery which
+ * page.
  *
  * Kept outside the components so it outlives them. The tab unmounts whenever
  * another one is chosen in the title bar, and coming back should find the
@@ -26,16 +26,18 @@ import { getAccountSnapshot, subscribeAccount } from '../account/accountStore';
  */
 
 export const PLUS_PLACES = ['visualizers', 'studio', 'lighting'] as const;
-export type TPlusPlace = (typeof PLUS_PLACES)[number] | TAddonPlace;
+export type TPlusPlace = (typeof PLUS_PLACES)[number];
 
 const PLACE_KEY = 'fluideq.plusPlace';
 
 const isPlusPlace = (value: unknown): value is TPlusPlace =>
-  isAddonPlace(value) ||
-  (typeof value === 'string' &&
-    (PLUS_PLACES as readonly string[]).includes(value));
+  typeof value === 'string' &&
+  (PLUS_PLACES as readonly string[]).includes(value);
 
-/** The place last opened, or the gallery when none was or it is not a place. */
+/**
+ * The place last opened, or the gallery when none was or it is not a place:
+ * an admin place remembered from a development build before 2.6 among them.
+ */
 const storedPlace = (): TPlusPlace => {
   const stored = readStored(PLACE_KEY);
   return isPlusPlace(stored) ? stored : 'visualizers';
@@ -47,6 +49,16 @@ export interface IMakerRef {
   handle: string | null;
 }
 
+/**
+ * FluidEQ's page in the gallery: every one of its scenes. Named as the
+ * gallery names FluidEQ on every official scene.
+ */
+export const FLUIDEQ_MAKER: IMakerRef = {
+  authorId: FLUIDEQ_CREATOR_ID,
+  name: 'FluidEQ',
+  handle: 'fluideq',
+};
+
 export type TGalleryPage =
   | { kind: 'browse' }
   | {
@@ -57,13 +69,6 @@ export type TGalleryPage =
        * before and after it without going back to that list.
        */
       from?: Omit<IGalleryQuery, 'offset'>;
-      /**
-       * What an add-on opened the page with, for its own part of the page
-       * (`ScenePageExtras`); the app never reads it.
-       */
-      context?: unknown;
-      /** Where Back goes instead of the gallery, for a page an add-on opened. */
-      onBack?: () => void;
     }
   | { kind: 'maker'; maker: IMakerRef }
   | { kind: 'mine' };
@@ -87,7 +92,26 @@ export interface IBrowseFilters {
   text: string;
   /** "Not mine yet": only the scenes this member cannot play yet. */
   notMine?: boolean;
+  /**
+   * Whether FluidWallpapers' live wallpapers are listed beside the scenes
+   * made for FluidEQ (fluideq-premium 0130); absent, as a visit opens
+   * (`WALLPAPERS_BY_DEFAULT`).
+   */
+  wallpapers?: boolean;
 }
+
+/**
+ * Whether a visit to the gallery opens with the live wallpapers made in
+ * FluidWallpapers listed beside the scenes made for FluidEQ (Ivan,
+ * 2026-11-29: "scenes created for FluidEQ inside fluid needs to have a type
+ * so we can filter out those"). It does not: shown both ways, he chose the
+ * scenes made for FluidEQ alone, the switch off until a member turns it on.
+ */
+export const WALLPAPERS_BY_DEFAULT = false;
+
+/** Whether these filters list the live wallpapers too. */
+export const showsWallpapers = (filters: IBrowseFilters): boolean =>
+  filters.wallpapers ?? WALLPAPERS_BY_DEFAULT;
 
 interface IPlusNavigation {
   place: TPlusPlace;
@@ -113,12 +137,20 @@ const INITIAL: IPlusNavigation = {
  * The filters as a new visit finds them: Newest, and every scene - "Not mine
  * yet" off - the rest as they were. Left on from an earlier visit, that
  * filter made a member who owns every scene find the gallery empty, and it
- * read as the scenes not loading (Ivan, 2026-11-15).
+ * read as the scenes not loading (Ivan, 2026-11-15). The wallpapers go back
+ * to how a visit opens, as the order does: no choice outlives the visit.
  */
 const opened = (filters: IBrowseFilters): IBrowseFilters =>
-  filters.sort === OPENING_SORT && filters.notMine !== true
+  filters.sort === OPENING_SORT &&
+  filters.notMine !== true &&
+  filters.wallpapers === undefined
     ? filters
-    : { ...filters, sort: OPENING_SORT, notMine: undefined };
+    : {
+        ...filters,
+        sort: OPENING_SORT,
+        notMine: undefined,
+        wallpapers: undefined,
+      };
 
 let navigation: IPlusNavigation = { ...INITIAL, place: storedPlace() };
 const listeners = new Set<() => void>();
@@ -273,16 +305,9 @@ export const setBrowseFilters = (filters: IBrowseFilters) => {
  * which after a few arrows and a maker or two meant pressing it over and
  * over to get anywhere (Ivan: "tiene que ir al root siempre de una sola
  * vez"). The gallery reopens where it was scrolled to.
- *
- * A scene page an add-on opened goes back where the add-on says: the person
- * came from there, not from the gallery.
  */
 export const goBackInGallery = () => {
-  const { page } = navigation;
   publish({ ...navigation, page: { kind: 'browse' } });
-  if (page.kind === 'scene') {
-    page.onBack?.();
-  }
 };
 
 /** For tests: a clean module between runs. */

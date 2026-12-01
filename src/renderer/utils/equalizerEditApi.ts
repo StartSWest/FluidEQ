@@ -273,6 +273,18 @@ export const setSmartEq = (settings?: ISmartEqSettings): Promise<void> => {
 };
 
 /**
+ * Play one step of Smart correction on its way to a curve: heard now, and
+ * kept nowhere until `setSmartEq` lands the curve it walks toward (or puts
+ * back what played before) — see `handleLiveUpdate` in main.
+ * @param { ISmartEqSettings } settings - the layer as this step plays it
+ * @returns { Promise<void> } exception if the payload is not a layer
+ */
+export const playSmartEqStep = (settings?: ISmartEqSettings): Promise<void> => {
+  const channel = ChannelEnum.PLAY_SMART_EQ_STEP;
+  return sendRequest(channel, [settings], setterResponseHandler);
+};
+
+/**
  * What this output remembers about a song, if anything.
  * @param { string } deviceId - the active output
  * @param { ISongIdentity } identity - what is playing

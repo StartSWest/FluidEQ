@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import type { TStudioChatEntry } from '../../common/studioChat';
 import { chatPictureFromDataUrl, chatPictureKeepingAlpha } from './chatPicture';
 import type { TChatStreamEvent } from './chatStream';
+import { withHiggsfieldJobs } from './higgsfieldJobs';
 
 type TReply = Extract<TStudioChatEntry, { kind: 'claude' }>;
 
@@ -80,7 +81,7 @@ const withEvent = (
         ? chatPictureKeepingAlpha(event.picture)
         : chatPictureFromDataUrl(event.picture);
   }
-  return {
+  const ended: TReply = {
     ...reply,
     steps: reply.steps.map((step) =>
       step.id === event.id
@@ -88,10 +89,18 @@ const withEvent = (
             ...step,
             state: event.failed ? 'failed' : 'done',
             ...(picture ? { picture } : {}),
+            // What it is compared by, so it shows once (`picturesOnce.ts`).
+            ...(picture && event.pictureHash
+              ? { pictureHash: event.pictureHash }
+              : {}),
           }
         : step,
     ),
   };
+  // Higgsfield hands back jobs, never pictures: each job's card opens on
+  // the step that started it, and every later answer fills it
+  // (`higgsfieldJobs.ts`). Main brings the picture in (`chatTurns.ts`).
+  return event.jobs ? withHiggsfieldJobs(ended, event.id, event.jobs) : ended;
 };
 
 export default withEvent;

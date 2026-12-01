@@ -66,6 +66,7 @@ import {
   useState,
 } from 'react';
 import { MIN_GAIN } from 'common/constants';
+import type { IResolvedLook } from 'common/customLooks';
 import useSmoothFrames from 'renderer/utils/useSmoothFrames';
 import { useGraphGridHidden, useGraphLook } from 'renderer/utils/graphStyle';
 import { analysisNeeds, legendWords } from 'common/graphAnalysis';
@@ -75,7 +76,6 @@ import {
   useLiveAudioControl,
 } from '../audio/LiveAudioContext';
 import { hasGraphAmbientMotion } from './graphMotion';
-import { IChromeBox } from './invaderCabinet';
 import { resolveLookWaveform, useLookPreviewPoints } from './lookPreview';
 import EngineLookLayer, {
   type TEngineLookPhase,
@@ -95,10 +95,12 @@ import { useTranslation } from '../utils/I18nContext';
 import { IChartPointData, ILiveCurveData } from './ChartController';
 import { resolvePresentedStrokeWidth } from './liveTracePaint';
 import { useRainbowStops } from '../utils/rainbowPalette';
+import { inWindowInk, type IWindowInkScope } from '../utils/windowInkScope';
 
 import createSceneStates from './liveTraceSceneStates';
 import drawLiveTraceFrame from './drawLiveTraceFrame';
 import { noteGraphFrame } from './graphLabelInk';
+import { onTextureReady } from './texturePictures';
 
 interface ILiveTraceCanvasProps {
   /**
@@ -143,6 +145,36 @@ interface ILiveTraceCanvasProps {
    * or goes — for what the chart draws over the canvas to keep off it.
    */
   onLegendPlace?: (place: ILegendPlace | undefined) => void;
+  /**
+   * A look drawn as a picture of itself rather than the graph's look: the
+   * look picker's tile (`LookTileArt`). Drawn on this canvas alone, never
+   * handed to the scene engine - a worker and a program built for each
+   * tile hovered would cost more than a drawing a few hundred pixels wide,
+   * and every look is drawn here too - and never read by the graph's labels.
+   */
+  picture?: IResolvedLook;
+  /**
+   * The colours a picture of a look is drawn in instead of the window's
+   * (`windowInkScope.ts`): the look picker's standard looks, in the colours
+   * the window takes once one is picked, while a scene lends it its own.
+   * Every frame is drawn inside it, whoever asks for the frame.
+   */
+  ink?: IWindowInkScope;
+  /**
+   * Who says when a frame is drawn, instead of the display: the still
+   * painter, which draws each frame at the moment of the demo song it has
+   * played to (`LookStillPainter`). Handed a driver once the drawing can
+   * draw, and undefined when it goes.
+   */
+  onDriver?: (driver: ILiveTraceDriver | undefined) => void;
+}
+
+/** A drawing whose frames its caller draws (`onDriver`). */
+export interface ILiveTraceDriver {
+  /** Draws one frame, `deltaMs` after the last one. */
+  draw: (deltaMs: number) => void;
+  /** The canvas drawn on, for what keeps its picture. */
+  canvas: () => HTMLCanvasElement | null;
 }
 
 /** A look being left says nothing more about where the engine is. */
@@ -160,7 +192,13 @@ const LiveTraceCanvas = ({
   eqResponse,
   hasKey = true,
   onLegendPlace,
+  picture,
+  ink,
+  onDriver,
 }: ILiveTraceCanvasProps) => {
+  const isDriven = onDriver !== undefined;
+  const isDrivenRef = useRef(isDriven);
+  isDrivenRef.current = isDriven;
   // Through refs, so a new callback never rebuilds the frame loop.
   const onLegendPlaceRef = useRef(onLegendPlace);
   onLegendPlaceRef.current = onLegendPlace;
@@ -178,15 +216,8 @@ const LiveTraceCanvas = ({
   // below as their first values, which the drawing then owns and replaces.
   const [scenes] = useState(createSceneStates);
   const motionRef = useRef(scenes.motion);
-  const terraceJumperRef = useRef(scenes.terraceJumper);
-  const trussBridgeRef = useRef(scenes.trussBridge);
   const caveDripsRef = useRef(scenes.caveDrips);
   const caveClockRef = useRef(0);
-  const invasionRef = useRef(scenes.invasion);
-  const invaderCabinetRef = useRef(scenes.invaderCabinet);
-  /** Whether the last frame drawn was the arcade, to tell an arrival. */
-  const wasInvadersRef = useRef(false);
-  const invasionClockRef = useRef(0);
   const warpRef = useRef(scenes.warp);
   const warpClockRef = useRef(0);
   const arcadeRef = useRef(scenes.arcade);
@@ -201,8 +232,6 @@ const LiveTraceCanvas = ({
   const braidClockRef = useRef(0);
   const crystalRef = useRef(scenes.crystal);
   const crystalClockRef = useRef(0);
-  const valleyRef = useRef(scenes.valley);
-  const valleyClockRef = useRef(0);
   const nightRef = useRef(scenes.night);
   const cityRef = useRef(scenes.city);
   const cityClockRef = useRef(0);
@@ -212,48 +241,26 @@ const LiveTraceCanvas = ({
   const stemClockRef = useRef(0);
   /** The low-resolution surface the halo is painted on, kept between frames. */
   const haloCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const seaCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const liveProjectedRef = useRef<[number, number][]>([]);
-  // The bridge keeps its own clock, advanced while its scenery is visible.
-  const trussClockRef = useRef(0);
   const slopeFlowRef = useRef(0);
   const slopeFieldRef = useRef(scenes.slopeField);
   const slopeClockRef = useRef(0);
-  const bubbleStormRef = useRef(scenes.bubbleStorm);
-  const bubbleMotesRef = useRef(scenes.bubbleMotes);
-  const bubbleMotesClockRef = useRef(0);
   const sawtoothScopeRef = useRef(scenes.sawtoothScope);
-  const pulseMonitorRef = useRef(scenes.pulseMonitor);
   const echoWavesRef = useRef(scenes.echoWaves);
   const roadTripRef = useRef(scenes.roadTrip);
   const dashTrailsRef = useRef(scenes.dashTrails);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  /**
-   * The app's own chrome lying over this canvas, in the canvas's pixels:
-   * the titlebar and the transport bar where they overlap it, the graph's
-   * controls strip, and in full screen the creature pinned in the top-left
-   * corner. A scene that prints along the canvas's edge — the arcade's
-   * score — moves clear of these rather than under them.
-   *
-   * Measured from the DOM rather than assumed, so a hidden bar counts as no
-   * bar, and re-measured whenever the canvas or the strip changes size —
-   * which is what entering and leaving full screen does to both.
-   */
-  const chromeRef = useRef<readonly IChromeBox[]>([]);
   const visibleRef = useRef(true);
   const intersectionRef = useRef<IntersectionObserver | null>(null);
   const transitionRef = useRef(scenes.transition);
-  // Held rather than fetched per frame: the computed style is a live object
-  // bound to the element, and it goes stale with the context if the canvas is
-  // ever replaced, so the two are taken together.
   const contextRef = useRef<CanvasRenderingContext2D | null>(null);
-  const computedRef = useRef<CSSStyleDeclaration | null>(null);
 
   // Only the live trace has a look; every other curve on this chart is the
   // user's own tuning and has one right way to be drawn.
   const { t } = useTranslation();
-  const look = useGraphLook();
+  const graphLook = useGraphLook();
+  const look = picture ?? graphLook;
   /**
    * Left and right measured apart, and only while something is drawing them.
    *
@@ -290,11 +297,15 @@ const LiveTraceCanvas = ({
   const stops = useRainbowStops();
   const lookRef = useRef(look);
   lookRef.current = look;
+  const pictureRef = useRef(picture);
+  pictureRef.current = picture;
+  const inkRef = useRef(ink);
+  inkRef.current = ink;
 
   // The look painted by the scene engine instead of on this canvas, where it
   // can be (`engineLooks/engineLooks.ts`); laid out here every frame all the
   // same, and handed over through `engineInputRef`.
-  const enginePack = engineLookPack(look.style);
+  const enginePack = picture ? undefined : engineLookPack(look.style);
   const isEngineUsable = useEngineLookUsable(look.style);
   const isEngineDrawn =
     enginePack !== undefined &&
@@ -406,11 +417,16 @@ const LiveTraceCanvas = ({
    * which is the difference between a setting and a restart.
    */
   const accentStateRef = useRef(scenes.accent);
+  // Where the music has carried the look's texture, kept per graph like the
+  // peaks: a new look picks the travel up where the last one left it.
+  const textureMotionRef = useRef(scenes.textureMotion);
   // How hard the halo is being driven, carried between frames.
   const pumpRef = useRef(0);
   // The trace coming forward and going back — see the constant above. Opacity
-  // starts at nothing so the first frame fades in rather than appearing.
-  const shownOpacityRef = useRef(0);
+  // starts at nothing so the first frame fades in rather than appearing. A
+  // picture of a look takes over from its still in one frame, whole: faded
+  // in, the tile dipped to the bare plate between the two.
+  const shownOpacityRef = useRef(picture ? (curves[0]?.opacity ?? 1) : 0);
   // The width, unlike the opacity, starts where it belongs: opening the graph
   // already soloed should draw the heavier trace, not ease up to it from the
   // supporting weight for no reason anybody watching could name.
@@ -420,97 +436,84 @@ const LiveTraceCanvas = ({
 
   const drawFrame = useCallback(
     (deltaMs: number) => {
-      const moved = drawLiveTraceFrame(
-        {
-          canvasRef,
-          contextRef,
-          visibleRef,
-          isLiveRef,
-          readFrameRef,
-          points,
-          waveformRef,
-          easedRef,
-          width,
-          height,
-          transitionRef,
-          lookRef,
-          fadeLeavingEngineLook,
-          enginePhaseRef,
-          heldForFadeRef,
-          engineDrawnRef,
-          engineInputRef,
-          blankRef,
-          yScale,
-          curves,
-          xScale,
-          isForegroundRef,
-          isGridHiddenRef,
-          projectedRef,
-          liveProjectedRef,
-          computedRef,
-          playingRef,
-          channelLabelsRef,
-          legendRef,
-          hasKeyRef,
-          channels,
-          eqResponseRef,
-          analysisRef,
-          previewPointsRef,
-          sceneViewRef,
-          fluidWaveRef,
-          fluidBarsRef,
-          motionRef,
-          sawtoothScopeRef,
-          pulseMonitorRef,
-          echoWavesRef,
-          trussClockRef,
-          trussBridgeRef,
-          caveClockRef,
-          caveDripsRef,
-          wasInvadersRef,
-          invasionRef,
-          invaderCabinetRef,
-          invasionClockRef,
-          chromeRef,
-          warpClockRef,
-          warpRef,
-          arcadeClockRef,
-          arcadeRef,
-          bonfireClockRef,
-          bonfireRef,
-          stormClockRef,
-          stormRef,
-          fenceClockRef,
-          fenceRef,
-          braidClockRef,
-          braidStageRef,
-          crystalClockRef,
-          crystalRef,
-          valleyClockRef,
-          valleyRef,
-          cityClockRef,
-          cityRef,
-          roadTripRef,
-          slopeClockRef,
-          slopeFieldRef,
-          bubbleMotesClockRef,
-          bubbleMotesRef,
-          slopeFlowRef,
-          dashTrailsRef,
-          terraceJumperRef,
-          stemClockRef,
-          stemLevelsRef,
-          stemFlareRef,
-          pumpRef,
-          bubbleStormRef,
-          accentStateRef,
-          shownOpacityRef,
-          shownStrokeWidthRef,
-          seaCanvasRef,
-          nightRef,
-          haloCanvasRef,
-        },
-        deltaMs,
+      const moved = inWindowInk(inkRef.current, () =>
+        drawLiveTraceFrame(
+          {
+            canvasRef,
+            contextRef,
+            visibleRef,
+            isLiveRef,
+            readFrameRef,
+            points,
+            waveformRef,
+            easedRef,
+            width,
+            height,
+            transitionRef,
+            lookRef,
+            fadeLeavingEngineLook,
+            enginePhaseRef,
+            heldForFadeRef,
+            engineDrawnRef,
+            engineInputRef,
+            blankRef,
+            yScale,
+            curves,
+            xScale,
+            isForegroundRef,
+            isGridHiddenRef,
+            projectedRef,
+            liveProjectedRef,
+            playingRef,
+            channelLabelsRef,
+            legendRef,
+            hasKeyRef,
+            channels,
+            eqResponseRef,
+            analysisRef,
+            previewPointsRef,
+            sceneViewRef,
+            fluidWaveRef,
+            fluidBarsRef,
+            motionRef,
+            sawtoothScopeRef,
+            echoWavesRef,
+            caveClockRef,
+            caveDripsRef,
+            warpClockRef,
+            warpRef,
+            arcadeClockRef,
+            arcadeRef,
+            bonfireClockRef,
+            bonfireRef,
+            stormClockRef,
+            stormRef,
+            fenceClockRef,
+            fenceRef,
+            braidClockRef,
+            braidStageRef,
+            crystalClockRef,
+            crystalRef,
+            cityClockRef,
+            cityRef,
+            roadTripRef,
+            slopeClockRef,
+            slopeFieldRef,
+            slopeFlowRef,
+            dashTrailsRef,
+            stemClockRef,
+            stemLevelsRef,
+            stemFlareRef,
+            pumpRef,
+            accentStateRef,
+            textureMotionRef,
+            shownOpacityRef,
+            shownStrokeWidthRef,
+            nightRef,
+            haloCanvasRef,
+          },
+          deltaMs,
+        ),
       );
       // The key's place after this frame, told only when it changed.
       const canvas = canvasRef.current;
@@ -519,8 +522,11 @@ const LiveTraceCanvas = ({
         legendPlaceRef.current = frame.place;
         onLegendPlaceRef.current?.(frame.place);
       }
-      // The scale labels are read against what this frame drew.
-      noteGraphFrame();
+      // The scale labels are read against what this frame drew; a picture
+      // of a look is not the graph they stand on.
+      if (!pictureRef.current) {
+        noteGraphFrame();
+      }
       return moved;
     },
     // `channels` is the per-channel reader, whose identity never changes —
@@ -546,9 +552,14 @@ const LiveTraceCanvas = ({
     [drawFrame],
   );
   const kickFrames = useSmoothFrames(drawFrameThenHandOver, {
-    isEnabled: true,
+    isEnabled: !isDriven,
     target: canvasRef,
   });
+
+  // A texture lands asynchronously (decoded, redrawn at its size: see
+  // `texturePictures.ts`), and a settled figure through a pause would not be
+  // drawn again until the music moved: the frame it lands for is drawn now.
+  useEffect(() => onTextureReady(kickFrames), [kickFrames]);
 
   /** The engine's phase with the look, and a frame drawn for the change. */
   const handleEnginePhase = useCallback(
@@ -597,8 +608,8 @@ const LiveTraceCanvas = ({
       intersectionRef.current = null;
       canvasRef.current = canvas;
       contextRef.current = canvas ? canvas.getContext('2d') : null;
-      computedRef.current = canvas ? window.getComputedStyle(canvas) : null;
-      if (canvas) {
+      // A driven drawing draws when its caller says, seen or not.
+      if (canvas && !isDrivenRef.current) {
         // A loss of the GPU empties this canvas, and the frame loop hides it
         // until Chromium restores it and then draws it again
         // (`useSmoothFrames`, `canvasLoss.ts`). Its `contextlost` must never
@@ -609,7 +620,19 @@ const LiveTraceCanvas = ({
           visibleRef.current = entries.some((entry) => entry.isIntersecting);
           if (visibleRef.current) {
             kickFrames();
+            return;
           }
+          // Out of sight, its pixels are let go. The amp keeps the full
+          // window's page mounted but hidden (`App.tsx`'s Activity), and this
+          // canvas kept its backing store there at the full window's size:
+          // 2096x646 on Ivan's screen, 21 MB in the window and four 5 MB
+          // copies in the graphics process (memory dump, 2026-11-30), for a
+          // plot nobody could see. Chromium frees a canvas's pixels by itself
+          // only when the whole window is hidden, not a part of the page. Each
+          // frame sizes the backing store before it draws (`drawLiveTraceFrame`),
+          // so the first frame after it is seen again puts it back.
+          canvas.width = 0;
+          canvas.height = 0;
         });
         intersectionRef.current.observe(canvas);
       }
@@ -623,57 +646,6 @@ const LiveTraceCanvas = ({
     },
     [kickFrames],
   );
-
-  // Where the app's chrome lies over the canvas — see `chromeRef`. Only the
-  // pieces that actually cover it count: a strip scrolled away or a creature
-  // on a different display is no reason to push a readout down.
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || typeof ResizeObserver === 'undefined') {
-      return undefined;
-    }
-    const wrapper = canvas.closest('.graph-wrapper');
-    const strips = wrapper
-      ? [...wrapper.querySelectorAll('.live-output-controls')]
-      : [];
-    const measure = () => {
-      const box = canvas.getBoundingClientRect();
-      chromeRef.current = [
-        // The strip's pieces, never the strip: it spans the whole plot for
-        // the looks' gallery (`GraphGallery`), and only what is placed in it
-        // covers anything.
-        ...strips.flatMap((strip) => [...strip.children]),
-        ...document.querySelectorAll(
-          '.window-titlebar, .now-playing-bar, .fullscreen-chrome > *',
-        ),
-      ]
-        .map((piece) => piece.getBoundingClientRect())
-        .filter(
-          (rect) =>
-            rect.width > 0 &&
-            rect.height > 0 &&
-            rect.bottom > box.top &&
-            rect.top < box.bottom &&
-            rect.right > box.left &&
-            rect.left < box.right,
-        )
-        .map((rect) => ({
-          left: rect.left - box.left,
-          right: rect.right - box.left,
-          top: rect.top - box.top,
-          bottom: rect.bottom - box.top,
-        }));
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(canvas);
-    strips.forEach((strip) => {
-      observer.observe(strip);
-      // The credit grows as its switches open.
-      [...strip.children].forEach((piece) => observer.observe(piece));
-    });
-    measure();
-    return () => observer.disconnect();
-  }, [width, height]);
 
   useEffect(() => {
     if (easedRef.current.length !== points.length) {
@@ -708,9 +680,22 @@ const LiveTraceCanvas = ({
     look,
     points,
     stops,
+    ink,
     waveform,
     width,
   ]);
+
+  // After the effect above, so the first frame driven has its points eased.
+  useEffect(() => {
+    if (!onDriver) {
+      return undefined;
+    }
+    onDriver({
+      draw: (deltaMs) => drawFrameRef.current(deltaMs),
+      canvas: () => canvasRef.current,
+    });
+    return () => onDriver(undefined);
+  }, [onDriver]);
 
   // No early return on an empty frame any more. Leaving the document was what
   // made the drawing disappear the instant the music stopped — the pixels go

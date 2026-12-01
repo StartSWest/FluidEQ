@@ -28,6 +28,9 @@ const plus = {
   'plus.gallery.sort.weekUpdatedChosen': 'Semana: atualizadas',
   'plus.gallery.sort.weekUpdatedHint': 'nova versão',
   'plus.gallery.notMine': 'Ainda não são minhas',
+  'plus.gallery.wallpapers': 'Papéis de parede animados',
+  'plus.gallery.wallpapersHint':
+    'Mostrar também os papéis de parede animados criados no FluidWallpapers',
   'plus.gallery.empty.weekNew': 'Ainda não há cenas novas nesta semana.',
   'plus.gallery.empty.weekUpdated':
     'Nenhuma cena foi atualizada nesta semana ainda.',
@@ -74,6 +77,7 @@ const plus = {
   'plus.card.updateTo': 'Atualizar para v{version}',
   'plus.version.new': 'Nova versão',
   'plus.card.newScene': 'Nova',
+  'plus.card.wallpaper': 'Papel de parede',
   'plus.move.badge': '3D',
   'plus.move.title': 'Uma cena 3D que você pode mover',
   'plus.move.drag': 'arrastar',
@@ -89,33 +93,8 @@ const plus = {
   'plus.version.title': 'Versões',
   'plus.version.pageLine': 'Versão {version} · {date}',
   'plus.version.whatsNew': 'Novidades da versão {version}',
-  'plus.version.all': 'Todas as versões ({count})',
   'plus.version.short': 'v{version}',
-  'plus.version.noNote': 'Sem nota',
-  'plus.version.play': 'Usar',
-  'plus.version.playLabel': 'Usar a versão {version}',
-  'plus.version.playing': 'Em uso',
-  'plus.version.playingLine':
-    'Você está usando a versão {version}, guardada neste computador.',
-  'plus.version.backToNewest': 'Voltar à mais nova',
-  'plus.version.keptHere': 'Guardada neste computador',
-  'plus.version.current': 'Atual',
-  'plus.version.inLooks': 'Nos seus visuais',
-  'plus.version.onlyOne': 'Por enquanto é a única versão.',
   'plus.version.youHaveOut': 'Você tem a v{have} · a v{version} já saiu',
-  'plus.version.saveShort': 'Salvar',
-  'plus.version.saveLabel': 'Salvar a versão {version} neste computador',
-  'plus.version.saving': 'Salvando…',
-  'plus.version.cancelSave': 'Cancelar',
-  'plus.version.saved':
-    'Salva. A versão {version} continua sua, mesmo depois que o servidor não a tiver mais.',
-  'plus.version.gone': 'Não está mais no servidor',
-  'plus.version.failGone': 'O servidor não tem mais a versão {version}.',
-  'plus.version.failOffline':
-    'Não foi possível acessar o servidor. Tente de novo.',
-  'plus.version.failSignedOut': 'Entre na sua conta para salvar uma versão.',
-  'plus.version.failNotOwned': 'Só é possível salvar uma cena que seja sua.',
-  'plus.version.failFailed': 'Não foi possível salvar a versão {version}.',
   'plus.card.open': 'Abrir {name}',
 
   'plus.like.label': 'Curtir {name} ({count} curtidas)',
@@ -206,7 +185,7 @@ const plus = {
   'plus.welcome.scene.prismBloom': 'Flor de prisma',
 
   // The tab before signing in (`VisualizersSignedOut`).
-  'plus.signedOut.title.one': '{count} cena por nossa conta.',
+  'plus.signedOut.title.one': 'Sua primeira cena é por nossa conta.',
   'plus.signedOut.title.few':
     'Suas {count} primeiras cenas são por nossa conta.',
   'plus.signedOut.title.many':
@@ -214,13 +193,13 @@ const plus = {
   'plus.signedOut.title.other':
     'Suas {count} primeiras cenas são por nossa conta.',
   'plus.signedOut.line':
-    'Crie uma conta grátis e resgate seus créditos iniciais. Cada crédito vale uma cena para você guardar para sempre.',
+    'Crie uma conta grátis e resgate seu crédito inicial. Ele vale uma cena para você guardar para sempre.',
   'plus.signedOut.free.title': 'Grátis, sem conta',
   'plus.signedOut.free.body':
     'O equalizador, os efeitos de áudio, a reprodução de música e os estilos padrão do gráfico do FluidEQ. Use sem nunca se cadastrar.',
   'plus.signedOut.account.title': 'Com uma conta grátis',
   'plus.signedOut.account.body':
-    'Obtenha cenas da galeria, as primeiras de graça, e crie suas próprias cenas no Estúdio.',
+    'Obtenha cenas da galeria, a primeira de graça, e crie suas próprias cenas no Estúdio.',
   'plus.signedOut.create': 'Criar sua conta grátis',
   'plus.signedOut.createSub.one': 'e ganhar {count} cena',
   'plus.signedOut.createSub.few': 'e ganhar {count} cenas',
@@ -245,10 +224,10 @@ const plus = {
   'plus.signedOut.offerTitle.many': '{count} cenas grátis',
   'plus.signedOut.offerTitle.other': '{count} cenas grátis',
   'plus.signedOut.offerBody':
-    'Uma conta grátis começa com um crédito para cada uma, e cada cena que você obtém é sua para sempre.',
+    'Uma conta grátis começa com um crédito, e cada cena que você obtém é sua para sempre.',
   'plus.signedOut.step.create': 'Crie sua conta',
   'plus.signedOut.step.confirm': 'Confirme seu email',
-  'plus.signedOut.step.pick': 'Escolha as cenas para guardar',
+  'plus.signedOut.step.pick': 'Escolha a cena para guardar',
   'plus.add.notOwned':
     'Obtenha {name} primeiro: custa um crédito, e depois vai para os seus visuais.',
 } as const;

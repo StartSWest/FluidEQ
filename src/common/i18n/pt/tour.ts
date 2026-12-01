@@ -69,7 +69,7 @@ const tour: Partial<Dictionary> = {
   'tour.player.point2':
     '{upNext} e {playlists} ficam embaixo; recolha-os para ter uma imagem maior. Músicas soltas em qualquer lugar do player vão para a fila.',
   'tour.player.point3':
-    'Uma só largura, e a altura é você quem escolhe, pela borda de cima ou de baixo. Recolha-o em uma linha, mantenha-o por cima ou clique duas vezes na imagem para tela cheia.',
+    'Uma só largura, e a altura é você quem escolhe, pela borda de cima ou de baixo. Recolha-o em uma linha ou mantenha-o por cima.',
   'tour.player.how':
     'Pressione o botão Player compacto na barra de título, ao lado de Ajuda. No player, o mesmo botão traz o app completo de volta.',
   'tour.player.open': 'Experimentar o Player compacto',
@@ -95,11 +95,11 @@ const tour: Partial<Dictionary> = {
     'O FluidEQ nas próprias cores na página do EQ, o Analisador desenhando uma música sob as curvas, e o menu do ícone de pulso aberto sobre o canto, com o Brilho na metade.',
   'tour.gpu.kicker': 'UM NOVO MOTOR DE CENAS',
   'tour.gpu.title': 'Todas as cenas na sua placa de vídeo',
-  'tour.gpu.subtitle': 'Quarenta estilos no ritmo da sua tela, e mundos 3D',
+  'tour.gpu.subtitle': 'Cada estilo no ritmo da sua tela, e mundos 3D',
   'tour.gpu.lead':
-    'Os quarenta estilos do gráfico agora são desenhados pelo motor das cenas: na sua placa de vídeo, na taxa de atualização da sua tela, então barras, partículas e picos deslizam onde antes saltavam. E uma cena agora pode ser um mundo 3D de verdade.',
+    'Os {looks} estilos do gráfico agora são desenhados pelo motor das cenas: na sua placa de vídeo, na taxa de atualização da sua tela, então barras, partículas e picos deslizam onde antes saltavam. E uma cena agora pode ser um mundo 3D de verdade.',
   'tour.gpu.point1':
-    'Dezoito estilos novos em {scenes}, entre eles {synthwave}, {horizon}, {towers} e {ledwall}; um estilo sem cores próprias usa as da janela.',
+    'Estilos novos em {scenes}, entre eles {halo}, {horizon}, {towers} e {ledwall}; um estilo sem cores próprias usa as da janela.',
   'tour.gpu.point2':
     'Os mundos 3D pisam no bumbo, balançam com a caixa, saltam no drop e passam da noite ao dia com {brightness}; arraste um para vê-lo de outro lado.',
   'tour.gpu.point3':
@@ -108,7 +108,7 @@ const tour: Partial<Dictionary> = {
     'Clique no nome do estilo no gráfico e escolha um em {scenes}.',
   'tour.gpu.open': 'Abrir EQ',
   'tour.gpu.imageAlt':
-    'Uma cena que é uma cidade 3D à noite, e quatro estilos novos fotografados no gráfico — {synthwave}, {horizon}, {towers} e {ledwall} —, com o seletor de estilos destacado no primeiro.',
+    'Uma cena que é uma cidade 3D à noite, e quatro estilos novos fotografados no gráfico — {halo}, {horizon}, {towers} e {ledwall} —, com o seletor de estilos destacado no primeiro.',
   'tour.gpu.world': 'Mundo 3D',
   'tour.sparks.kicker': 'FAÍSCAS DO PONTEIRO',
   'tour.sparks.title': 'Cenas que respondem ao seu mouse',
@@ -295,7 +295,7 @@ const tour: Partial<Dictionary> = {
   'tour.plus.lead':
     'Uma aba inteira de extras que faz o FluidEQ crescer: cenas desenhadas na sua placa de vídeo, um Estúdio para criar as suas, fundos de área de trabalho e a Iluminação dinâmica. Uma cena custa um crédito e fica com você, e o equalizador, o rack e os players continuam gratuitos, como sempre.',
   'tour.plus.point1':
-    'Entre na aba Cenas: uma conta confirmada recebe créditos grátis para começar.',
+    'Entre na aba Cenas: uma conta confirmada recebe um crédito grátis para começar.',
   'tour.plus.point2':
     'Os pacotes de créditos são pagos uma única vez, com termos em palavras simples antes de pagar. Nada é renovado, e o app nunca vê seu cartão.',
   'tour.plus.point3':

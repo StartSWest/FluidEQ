@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { ipcMain, type IpcMainInvokeEvent } from 'electron';
 import { randomUUID } from 'crypto';
+import { STUDIO_SCENE_KIND, type TSceneKind } from '../../common/sceneKind';
 import { heldVersionOf, isPlusCategory } from '../../common/plusGallery';
 import type { IScenePack } from '../../common/scenePacks';
 import {
@@ -59,6 +60,12 @@ export interface IStudioPublishDeps {
   activeFolder: () => string | undefined;
   /** Whether that project is a FluidEQ scene, opened only to look inside. */
   activeIsInspection: () => boolean;
+  /**
+   * What that project's scene publishes as: a wallpaper FluidWallpapers'
+   * Studio made stays one when it is published from here. FluidEQ's when
+   * nothing says otherwise.
+   */
+  activeKind?: () => Promise<TSceneKind>;
   /** Whether that project may be published by who is asking (`projectAccess.ts`). */
   mayPublishActive: () => boolean;
   /** A publication recorded an agreement to this version of the Plus terms. */
@@ -152,6 +159,7 @@ export const registerStudioPublish = ({
   activeFolder,
   activeIsInspection,
   mayPublishActive,
+  activeKind = async () => STUDIO_SCENE_KIND,
   onTermsAgreed,
   onPublished,
   recordPublished,
@@ -392,7 +400,9 @@ export const registerStudioPublish = ({
       if (activeFolder() !== folder) {
         return { ok: false, reason: 'no-build' };
       }
+      const kind = await activeKind();
       const published = await publishScene(auth, {
+        kind,
         termsVersion,
         category,
         ...(category2 !== undefined ? { category2 } : {}),

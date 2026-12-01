@@ -14,6 +14,11 @@ import {
   judgeKaraokeNote,
   tallyKaraokeNote,
 } from './scoring';
+import {
+  createKaraokeSongTimeline,
+  type IKaraokeHeardSpan,
+  type IKaraokeSongTimeline,
+} from './singerLag';
 
 /**
  * One pass through a song: what has been heard in every note and the verdict
@@ -125,6 +130,104 @@ export const seekKaraokeScore = (
   judgeEnded(next, toMs);
   next.cursorMs = toMs;
   return next;
+};
+
+/**
+ * How far the song may move between two frames and still be one stretch of
+ * listening. Further forward is a jump (or frames the window never painted,
+ * when nothing was heard either); any real step backwards is a rewind. A
+ * few ms back is the media clock settling, not the singer's doing.
+ */
+const STEP_LIMIT_MS = 400;
+const BACKWARD_TOLERANCE_MS = 40;
+const isJump = (stepMs: number) =>
+  stepMs > STEP_LIMIT_MS || stepMs < -BACKWARD_TOLERANCE_MS;
+
+/**
+ * The score's ear on one stretch of listening: where the playhead was, frame
+ * by frame, and the song times it has heard up to. New at the start of every
+ * stretch, so whatever played while the microphone was off is a jump the run
+ * was not there for.
+ */
+export interface IKaraokeEar {
+  timeline: IKaraokeSongTimeline;
+  /** The song time the last pitch was stamped with. */
+  heardMs: number | undefined;
+  /** The playhead at the last frame, unmoved. */
+  playheadMs: number | undefined;
+}
+
+export const createKaraokeEar = (): IKaraokeEar => ({
+  timeline: createKaraokeSongTimeline(),
+  heardMs: undefined,
+  playheadMs: undefined,
+});
+
+export interface IKaraokeEarFrame {
+  /** The run to keep: a new one after a rewind. */
+  run: IKaraokeScoreRun;
+  /** The notes that ended this frame. */
+  judged: number[];
+  /** A rewind or a jump moved the run rather than a step. */
+  moved: boolean;
+  /** The playhead itself jumped this frame; the run moves `lag` later. */
+  playheadJumped: boolean;
+  /**
+   * What the pitch was read over by the unmoved playhead, when the song
+   * stepped steadily forward: what the lag is learned from.
+   */
+  heardSpan?: IKaraokeHeardSpan;
+}
+
+/**
+ * One frame of listening: the pitch read now, `sungMidi`, is what the singer
+ * sang `lagMs` ago (`singerLag.ts`), so it is heard at the song time the
+ * playhead showed then and judged against the note there — never against the
+ * note under the playhead now, which a singer on the beat has already left.
+ */
+export const hearKaraokeFrame = (
+  ear: IKaraokeEar,
+  run: IKaraokeScoreRun,
+  wallMs: number,
+  playheadMs: number,
+  sungMidi: number | undefined,
+  lagMs: number,
+): IKaraokeEarFrame => {
+  const lastPlayhead = ear.playheadMs;
+  ear.playheadMs = playheadMs;
+  const playheadStep =
+    lastPlayhead === undefined ? 0 : playheadMs - lastPlayhead;
+  const quiet: IKaraokeEarFrame = {
+    run,
+    judged: [],
+    moved: false,
+    playheadJumped: isJump(playheadStep),
+    // Paused frames say nothing about when the singer sings.
+    heardSpan:
+      lastPlayhead !== undefined && playheadStep > 0 && !isJump(playheadStep)
+        ? { fromMs: lastPlayhead, toMs: playheadMs, midi: sungMidi }
+        : undefined,
+  };
+
+  ear.timeline.push(wallMs, playheadMs);
+  const heardMs = ear.timeline.at(wallMs - Math.max(0, lagMs));
+  const lastHeard = ear.heardMs;
+  if (heardMs === undefined) {
+    return quiet;
+  }
+  if (lastHeard === undefined || isJump(heardMs - lastHeard)) {
+    ear.heardMs = heardMs;
+    return { ...quiet, run: seekKaraokeScore(run, heardMs), moved: true };
+  }
+  if (heardMs <= lastHeard) {
+    // Settling back a few ms, or paused: nothing new was sung against.
+    return quiet;
+  }
+  ear.heardMs = heardMs;
+  return {
+    ...quiet,
+    judged: stepKaraokeScore(run, lastHeard, heardMs, sungMidi),
+  };
 };
 
 /** The song is over: every note still open is judged on what was heard. */

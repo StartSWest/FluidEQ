@@ -25,10 +25,26 @@ import { useFluidEqLayers } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
 import { useKnownAudioEngineStatus } from '../utils/useAudioEngineStatus';
 import type { IRichPickEntry, IRichPickFavourites } from '../widgets/RichPick';
+import openEqPresetTab from '../eq/openEqPresetTab';
+import {
+  ensurePeople,
+  featuredOf,
+  findPeoplePreset,
+  isPeopleId,
+  topPeople,
+  usePeoplePresets,
+} from '../eq/people/peoplePresets';
+import { askPeopleTry, usePeopleTrying } from '../eq/people/peopleTrialState';
+
+/** Community rows the pick lists: its most liked, the tab holds the rest. */
+const PICK_COMMUNITY_ROWS = 12;
 
 /** A preset of the listener's own: the Preset tab's Yours. */
 export const isOwnPreset = (preset: IDspCatalogEntry | undefined): boolean =>
   preset?.group === 'saved';
+
+/** The group a shared preset on trial wears where the playing one is named. */
+export const PEOPLE_GROUP = 'people';
 
 /**
  * A preset's glyph as every preset list draws it: its own for a factory
@@ -39,8 +55,11 @@ export const presetGlyph = (
   preset: IDspCatalogEntry,
   className: string,
 ): ReactNode =>
-  isOwnPreset(preset) ? (
-    <VoicingIcon profileId="ownCurve" className={`${className} is-own`} />
+  isOwnPreset(preset) || preset.group === PEOPLE_GROUP ? (
+    <VoicingIcon
+      profileId="ownCurve"
+      className={`${className} ${isOwnPreset(preset) ? 'is-own' : 'is-people'}`}
+    />
   ) : (
     <VoicingIcon profileId={preset.id} className={className} />
   );
@@ -63,15 +82,30 @@ export const usePlayingPreset = () => {
   // One None for two states: nothing chosen at all, and the None chain the
   // DSP page may have put on a running rack. Picked here, it is the first.
   const chosen = activeDspPresetId(settings, voicing);
-  const activeId =
+  // A Featured or Community preset being tried is the one playing, by its
+  // own name: the rack and curve on trial are no preset the catalogue knows.
+  const trying = usePeopleTrying();
+  const tried = trying ? findPeoplePreset(trying) : undefined;
+  let activeId =
     chosen === undefined || chosen === NONE_CHAIN_ID ? 'none' : chosen;
+  let active = catalog.find((preset) => preset.id === activeId);
+  if (tried) {
+    activeId = tried.id;
+    active = {
+      id: tried.id,
+      name: tried.name,
+      settings: tried.settings,
+      ...(tried.curve ? { curve: tried.curve } : {}),
+      group: PEOPLE_GROUP,
+    };
+  }
   return {
     settings,
     favorites,
     catalog,
     activeId,
     /** The playing preset, or undefined for none or a curve nobody named. */
-    active: catalog.find((preset) => preset.id === activeId),
+    active,
     /** Equalizer APO is the engine: a preset plays its curve and no rack. */
     isApo: status?.engine === 'apo',
   };
@@ -86,6 +120,7 @@ const useVoicingPick = () => {
   const { settings, favorites, catalog, activeId, active, isApo } =
     usePlayingPreset();
   const { isEnabled, isBlockingError } = useFluidEqLayers();
+  const people = usePeoplePresets();
   const { apply, selecting } = useDspPresetSelection(
     settings,
     applyDspSettings,
@@ -135,9 +170,45 @@ const useVoicingPick = () => {
       ),
     })),
   ];
+  // From people, after the factory's as the tab's rail has them: the picks,
+  // then Community's most liked. A pick that is also among the most liked
+  // is listed once, as a pick.
+  const top = topPeople(people.presets);
+  const picks = featuredOf(top);
+  const featuredIds = new Set(picks.map((preset) => preset.id));
+  const peopleRows = [
+    ...picks.map((preset) => ({
+      preset,
+      group: 'featured',
+    })),
+    ...top
+      .filter((preset) => !featuredIds.has(preset.id))
+      .slice(0, PICK_COMMUNITY_ROWS)
+      .map((preset) => ({ preset, group: 'community' })),
+  ];
+  entries.push(
+    ...peopleRows.map(({ preset, group }) => ({
+      id: preset.id,
+      name: preset.name,
+      group,
+      hint: preset.author,
+      icon: (
+        <VoicingIcon
+          profileId="ownCurve"
+          className="rich-pick__glyph is-people"
+        />
+      ),
+    })),
+  );
   const groupLabel = (group: string): string => {
     if (group === '') {
       return '';
+    }
+    if (group === 'featured') {
+      return t('presetCommunity.featured');
+    }
+    if (group === 'community') {
+      return t('presetCommunity.community');
     }
     if (group === 'favorites') {
       return t('dsp.favorites.title');
@@ -160,7 +231,8 @@ const useVoicingPick = () => {
       ),
     addLabel: t('library.playlist.addToFavorites'),
     removeLabel: t('library.playlist.removeFromFavorites'),
-    exclude: ['none'],
+    // A shared preset is starred once it is the listener's: Add keeps it.
+    exclude: ['none', ...peopleRows.map(({ preset }) => preset.id)],
   };
   return {
     activeId,
@@ -169,7 +241,23 @@ const useVoicingPick = () => {
     entries,
     groupLabel,
     favourites,
-    apply,
+    /**
+     * A row picked: a shared preset is tried in the Preset tab, which opens
+     * on it and puts the listener's sound back when it is left; any other is
+     * put on.
+     */
+    apply: (id: string) => {
+      if (isPeopleId(id)) {
+        askPeopleTry(id);
+        openEqPresetTab();
+        return Promise.resolve();
+      }
+      return apply(id);
+    },
+    /** The menu opened: From people asked for, once a window's life. */
+    onOpen: () => {
+      ensurePeople().catch(() => undefined);
+    },
     isDisabled: isBlockingError || !isEnabled || selecting,
   };
 };

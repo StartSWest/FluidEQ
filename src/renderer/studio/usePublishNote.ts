@@ -5,11 +5,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useCallback, useEffect, useRef, type MutableRefObject } from 'react';
-import { readVersionNote, type TVersionNotes } from 'common/sceneVersionNote';
+import {
+  readVersionNote,
+  VERSION_NOTE_LOCALES,
+  type TVersionNotes,
+} from 'common/sceneVersionNote';
 import { isOldNote, type IStudioNotes } from 'common/studioNotes';
 import {
   askStudioChatForNote,
   askStudioChatToTranslateNote,
+  isStudioChatBusy,
 } from './chat/studioChatStore';
 import type { IPublishDraft } from './useStudioPublish';
 
@@ -75,6 +80,13 @@ export const noteFieldsOf = (
   };
 };
 
+/** The line held in every language a listener can read it in. */
+const isWhole = (lines: TVersionNotes | undefined): boolean =>
+  lines !== undefined &&
+  VERSION_NOTE_LOCALES.every(
+    (locale) => typeof readVersionNote(lines[locale]) === 'string',
+  );
+
 export default function usePublishNote(
   draft: IPublishDraft | undefined,
   currentDraft: MutableRefObject<IPublishDraft | undefined>,
@@ -90,6 +102,19 @@ export default function usePublishNote(
   // can make it without depending on it.
   const pressWaiting = useRef(false);
   const pressedAsk = useRef<() => void>(() => undefined);
+  // The member's line being written in every language, as it was handed to
+  // the chat (`translate`).
+  const translating = useRef<{ line: string; from: string } | undefined>(
+    undefined,
+  );
+  // A translation the chat refused because it was still answering: asked
+  // again when that answer ends, as a refused Write with AI is.
+  const translateWaiting = useRef<{ line: string; from: string } | undefined>(
+    undefined,
+  );
+  const pressedTranslate = useRef<(line: string, from: string) => void>(
+    () => undefined,
+  );
 
   useEffect(() => {
     if (!open || !projectId) {
@@ -98,6 +123,7 @@ export default function usePublishNote(
     opening.current += 1;
     // A press waiting from an earlier opening is not this one's.
     pressWaiting.current = false;
+    translateWaiting.current = undefined;
     const mine = opening.current;
     const still = () =>
       opening.current === mine ? currentDraft.current : undefined;
@@ -136,16 +162,43 @@ export default function usePublishNote(
             return undefined;
           }
           const read = noteFieldsOf(notes, now.published);
+          // THE LINE IS DONE WHEN IT IS WHOLE (Ivan, 2026-11-23: "why after
+          // apparently all translations were in, it continues thinking").
+          // Once write_whats_new has the line in every language there is
+          // nothing left for the dialog to wait for; the chat still has its
+          // closing answer to think through, and the member waited on that
+          // with every language already in the box. A line in fewer
+          // languages is still being written, and waits for the reply.
+          const whole = isWhole(read.suggestedNotes);
+          const asked = translating.current;
+          const translated =
+            whole &&
+            asked !== undefined &&
+            readVersionNote(
+              read.suggestedNotes?.[asked.from as keyof TVersionNotes],
+            ) === readVersionNote(asked.line);
+          if ((replyEnded || translated) && now.noteTranslating) {
+            translating.current = undefined;
+          }
           setDraft({
             ...now,
             ...read,
-            // Offered or not, a reply's end means nothing is being written.
-            ...(replyEnded || read.suggestedNotes
+            // WRITING ENDS WITH THE REPLY, NEVER WITH ITS FIRST LINE (Ivan,
+            // 2026-11-23: "when the AI is writing the notes and translating
+            // them, they can still be published"). A line appearing used to
+            // end it: the chat writes its own language first and the rest
+            // after, so Send came back on the first write, and a press then
+            // sent a line half translated, or the chat, still busy, refused
+            // the translation and the line went out as written. A press the
+            // chat refused while busy still waits (`pressWaiting`), so the
+            // answer it waited behind does not end it either.
+            ...((replyEnded || whole) && !pressWaiting.current
               ? { noteWriting: false }
               : {}),
             // A translation's reply ended, whatever it wrote: the dialog
             // sends what it has now (`StudioPublishDialog`).
-            ...(replyEnded && now.noteTranslating
+            ...(((replyEnded && !translateWaiting.current) || translated) &&
+            now.noteTranslating
               ? { noteTranslating: false, noteTranslated: true }
               : {}),
           });
@@ -171,6 +224,11 @@ export default function usePublishNote(
               pressWaiting.current = false;
               pressedAsk.current();
             }
+            const waiting = translateWaiting.current;
+            if (waiting) {
+              translateWaiting.current = undefined;
+              pressedTranslate.current(waiting.line, waiting.from);
+            }
             return undefined;
           })
           .catch(() => undefined);
@@ -192,26 +250,46 @@ export default function usePublishNote(
 
   /**
    * The member's changed line handed to the scene's chat to write in every
-   * language. False when there is no chat to ask, or it is answering
-   * something else: the dialog then says the line goes as written.
+   * language. False only when there is no chat to ask: the dialog then says
+   * the line goes as written.
+   *
+   * A chat still answering refused it, and the line went out as written in
+   * every language at once (Ivan, 2026-11-23: "it shows it's written on
+   * every language, which is not good"). The dialog now lets go of Send the
+   * moment the line it waited for is whole, while the chat finishes its
+   * reply, so a press in that moment met a busy chat every time. A busy
+   * chat's refusal now waits: Send says the line is being translated, and
+   * it is asked again when the answer ends.
    */
   const translate = useCallback(
-    (line: string, from: string) =>
-      askStudioChatToTranslateNote(line, from)
+    (line: string, from: string) => {
+      const now = currentDraft.current;
+      if (now) {
+        setDraft({ ...now, noteTranslating: true, noteTranslated: false });
+      }
+      return askStudioChatToTranslateNote(line, from)
         .catch(() => false)
         .then((asked) => {
-          const now = currentDraft.current;
-          if (now) {
-            setDraft(
-              asked
-                ? { ...now, noteTranslating: true, noteTranslated: false }
-                : { ...now, noteAsWritten: true },
-            );
+          const waits =
+            !asked && projectId !== undefined && isStudioChatBusy(projectId);
+          translating.current = asked || waits ? { line, from } : undefined;
+          translateWaiting.current = waits ? { line, from } : undefined;
+          const later = currentDraft.current;
+          if (!asked && !waits && later) {
+            setDraft({
+              ...later,
+              noteTranslating: false,
+              noteAsWritten: true,
+            });
           }
-          return asked;
-        }),
-    [currentDraft, setDraft],
+          return asked || waits;
+        });
+    },
+    [currentDraft, setDraft, projectId],
   );
+  pressedTranslate.current = (line, from) => {
+    translate(line, from).catch(() => undefined);
+  };
 
   /**
    * The line asked of the scene's chat at the member's press (Ivan,
@@ -226,19 +304,27 @@ export default function usePublishNote(
     if (!now) {
       return Promise.resolve(false);
     }
+    // Writing from the press itself: Send waited only once the chat had
+    // taken the ask, and a press in between went out on an empty line.
+    setDraft({ ...now, noteWriting: true });
     // `pressed`: the member's own ask may start a scene's first conversation,
     // which the dialog's ask on opening never does.
     return askStudioChatForNote({ first: !now.published, pressed: true })
       .catch(() => false)
       .then((went) => {
+        // Refused while the chat answers something else: it is asked again
+        // when that answer ends, and Send waits for it. Refused with nothing
+        // to wait for — no chat — nothing is being written.
+        const waits =
+          !went && projectId !== undefined && isStudioChatBusy(projectId);
+        pressWaiting.current = waits;
         const later = currentDraft.current;
-        if (went && later) {
-          setDraft({ ...later, noteWriting: true });
+        if (!went && !waits && later) {
+          setDraft({ ...later, noteWriting: false });
         }
-        pressWaiting.current = !went;
         return went;
       });
-  }, [currentDraft, setDraft]);
+  }, [currentDraft, setDraft, projectId]);
   pressedAsk.current = () => {
     write().catch(() => undefined);
   };

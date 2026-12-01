@@ -6,6 +6,7 @@ import {
   type IMemberLookRef,
 } from './memberScenes';
 import { readSceneCamera, type ISceneCameraLimits } from './sceneCamera';
+import { isWallpaperKind, type TSceneKind } from './sceneKind';
 import {
   isPremiumLookId,
   packIdOfLook,
@@ -109,12 +110,24 @@ export interface IGalleryQuery {
    * ("Not mine yet", Ivan 2026-11-12).
    */
   notMine?: boolean;
+  /**
+   * Only scenes of this type (fluideq-premium 0130); absent, every type.
+   */
+  kind?: TSceneKind;
   offset?: number;
 }
 
 export interface IGalleryScene {
   /** The signed FluidEQ collection, delivered through the official pack store. */
   official?: boolean;
+  /**
+   * A scene from one of FluidEQ's helper accounts (premium 0121, Ivan
+   * 2026-11-25: "whatever comes from that account is also Original"): shown
+   * as FluidEQ's own, with its name, mark, badge and page. Never `official`
+   * as well: underneath it is a member scene, signed with the member key, run
+   * under the member rules and fetched by its author's id.
+   */
+  fromFluidEQ?: boolean;
   /** The id the look picker uses once it is added. */
   lookId: string;
   authorId: string;
@@ -166,9 +179,19 @@ export interface IGalleryScene {
    * not send it yet.
    */
   camera?: ISceneCameraLimits;
+  /**
+   * A general live wallpaper made in FluidWallpapers rather than a scene
+   * made for FluidEQ (fluideq-premium 0130). Absent for FluidEQ's, and for
+   * every row from a server before the type, where every scene is FluidEQ's.
+   */
+  wallpaper?: true;
 }
 
-/** One earlier version of a scene, as `scene_version_history` lists it. */
+/**
+ * One version of a scene, as `scene_version_history` lists it. History only:
+ * a scene plays its latest version, and only that one is on the server
+ * (Ivan, 2026-11-28).
+ */
 export interface IGalleryVersion {
   version: number;
   note?: string;
@@ -176,55 +199,14 @@ export interface IGalleryVersion {
   notes?: TVersionNotes;
   publishedAt: string;
   /**
-   * Whether the server still holds this version's files, so a member who
-   * owns the scene can save it (Ivan, 2026-11-09: the server keeps each
-   * scene's last 10). Absent from a server before that: read as no, except
-   * for the version the scene is at now.
+   * Whether the server still holds this version's files. Since 2026-11-28 it
+   * holds a scene's latest version alone, so every earlier one answers no;
+   * the app shows none of them. The admin's inspector, which read this to
+   * show which version it could open, lives in FluidWallpapers since 2.6.
+   * Absent from a server before 2026-11-09: read as no.
    */
   available?: boolean;
 }
-
-/**
- * Saving one of the server's versions of a scene on this computer, where it
- * stays the member's after the server lets it go: one of the scene's kept
- * versions, in the same look, played through `playSceneVersion`.
- */
-export type TSaveGalleryVersion =
-  | { ok: true; version: number }
-  | {
-      ok: false;
-      reason:
-        | 'signed-out'
-        | 'not-owned'
-        | 'gone'
-        | 'offline'
-        | 'failed'
-        | 'cancelled';
-    };
-
-const SAVE_FAILURES = [
-  'signed-out',
-  'not-owned',
-  'gone',
-  'offline',
-  'failed',
-  'cancelled',
-] as const;
-
-/** A save's answer as it crossed from main, or undefined when it is not one. */
-export const readSaveGalleryVersion = (
-  value: unknown,
-): TSaveGalleryVersion | undefined => {
-  if (!isRecord(value)) {
-    return undefined;
-  }
-  if (value.ok === true) {
-    const version = readCount(value.version);
-    return version ? { ok: true, version } : undefined;
-  }
-  const reason = SAVE_FAILURES.find((known) => known === value.reason);
-  return value.ok === false && reason ? { ok: false, reason } : undefined;
-};
 
 export interface IPublishedScene {
   /** Server-authorized FluidEQ publication, separate from this account's member scenes. */
@@ -385,6 +367,7 @@ export const parseGalleryRow = (value: unknown): IGalleryScene | undefined => {
   if (official !== (authorId === FLUIDEQ_CREATOR_ID)) {
     return undefined;
   }
+  const fromFluidEQ = !official && value.fluideq_helper === true;
   const names = readNames(value.names);
   const swatch = readSwatch(value.swatch);
   const version = readCount(value.version);
@@ -410,10 +393,15 @@ export const parseGalleryRow = (value: unknown): IGalleryScene | undefined => {
   return {
     lookId: official ? premiumLookId(sceneId) : lookId,
     ...(official ? { official: true } : {}),
+    ...(fromFluidEQ ? { fromFluidEQ: true } : {}),
     authorId,
     sceneId,
-    authorName: official ? 'FluidEQ' : readAuthorName(value.author_name),
-    authorHandle: official ? 'fluideq' : readAuthorHandle(value.author_handle),
+    authorName:
+      official || fromFluidEQ ? 'FluidEQ' : readAuthorName(value.author_name),
+    authorHandle:
+      official || fromFluidEQ
+        ? 'fluideq'
+        : readAuthorHandle(value.author_handle),
     version,
     category: value.category,
     ...readSecondCategory(value.category2, value.category),
@@ -429,6 +417,11 @@ export const parseGalleryRow = (value: unknown): IGalleryScene | undefined => {
     ...readVersionFields(value, version),
     ...readFirstPublished(value),
     ...(camera ? { camera } : {}),
+    // FluidEQ's own scenes have a type too (fluideq-premium 0132): an
+    // official publisher can publish a wallpaper from FluidWallpapers, and
+    // reading every official row as FluidEQ's showed one as made for FluidEQ
+    // (Ivan, 2026-11-29). A server before 0132 answers 'fluideq' for them.
+    ...(isWallpaperKind(value.kind) ? { wallpaper: true } : {}),
   };
 };
 

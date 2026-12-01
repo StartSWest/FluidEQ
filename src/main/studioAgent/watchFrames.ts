@@ -90,7 +90,19 @@ export const resized = (
   if (picture.width === width && picture.height === height) {
     return picture;
   }
+  // Each column's source span is worked out once, not for every pixel.
+  // `offBy` explains why no global is read inside the pixel loops.
+  const lefts = new Int32Array(width);
+  const rights = new Int32Array(width);
+  for (let x = 0; x < width; x += 1) {
+    lefts[x] = Math.floor((x * picture.width) / width);
+    rights[x] = Math.max(
+      lefts[x] + 1,
+      Math.floor(((x + 1) * picture.width) / width),
+    );
+  }
   const data = new Uint8Array(width * height * 4);
+  const source = picture.data;
   for (let y = 0; y < height; y += 1) {
     const top = Math.floor((y * picture.height) / height);
     const bottom = Math.max(
@@ -98,27 +110,27 @@ export const resized = (
       Math.floor(((y + 1) * picture.height) / height),
     );
     for (let x = 0; x < width; x += 1) {
-      const left = Math.floor((x * picture.width) / width);
-      const right = Math.max(
-        left + 1,
-        Math.floor(((x + 1) * picture.width) / width),
-      );
-      const sum = [0, 0, 0, 0];
+      const left = lefts[x];
+      const right = rights[x];
+      let first = 0;
+      let second = 0;
+      let third = 0;
+      let alpha = 0;
       for (let sy = top; sy < bottom; sy += 1) {
         for (let sx = left; sx < right; sx += 1) {
           const at = (sy * picture.width + sx) * 4;
-          sum[0] += picture.data[at];
-          sum[1] += picture.data[at + 1];
-          sum[2] += picture.data[at + 2];
-          sum[3] += picture.data[at + 3];
+          first += source[at];
+          second += source[at + 1];
+          third += source[at + 2];
+          alpha += source[at + 3];
         }
       }
       const count = (bottom - top) * (right - left);
       const to = (y * width + x) * 4;
-      data[to] = sum[0] / count;
-      data[to + 1] = sum[1] / count;
-      data[to + 2] = sum[2] / count;
-      data[to + 3] = sum[3] / count;
+      data[to] = first / count;
+      data[to + 1] = second / count;
+      data[to + 2] = third / count;
+      data[to + 3] = alpha / count;
     }
   }
   return { data, width, height };
@@ -143,6 +155,20 @@ const lightOf = (picture: IPixels) => {
 /**
  * The mean difference between `after` and `before` moved by (dx, dy), over
  * the part both cover.
+ *
+ * The bounds are worked out once and the loop reads no global: it runs about
+ * 1.3 million times a step. watchTheSong.test.ts failed a different case on
+ * each run because, inside the `vm` context Jest's node environment runs a
+ * module in, Node 24's V8 now and then reads a global from a hot loop as
+ * undefined ("Cannot read properties of undefined (reading 'abs')").
+ *
+ * Replayed in a bare `vm` context on 2026-11-29, ten calls a run, the old
+ * loops failed 3 runs in 12: `Math` came back undefined here and in
+ * `resized`, and once V8 aborted in its deoptimiser. Every such read also
+ * cost a contextified-global lookup, so one call took 1.2-2.1 s against
+ * 50 ms in a plain realm. With no global read in either pixel loop, 1,200
+ * calls in the same context had no failure, at 30 ms each. Electron's main
+ * process runs no `vm` context, so the app only got slower, never wrong.
  */
 const offBy = (
   before: Float32Array,
@@ -152,15 +178,23 @@ const offBy = (
   dx: number,
   dy: number,
 ) => {
+  const top = dy > 0 ? dy : 0;
+  const bottom = dy < 0 ? height + dy : height;
+  const left = dx > 0 ? dx : 0;
+  const right = dx < 0 ? width + dx : width;
+  if (bottom <= top || right <= left) {
+    return Infinity;
+  }
   let sum = 0;
-  let count = 0;
-  for (let y = Math.max(0, dy); y < Math.min(height, height + dy); y += 1) {
-    for (let x = Math.max(0, dx); x < Math.min(width, width + dx); x += 1) {
-      sum += Math.abs(after[y * width + x] - before[(y - dy) * width + x - dx]);
-      count += 1;
+  for (let y = top; y < bottom; y += 1) {
+    const row = y * width;
+    const from = (y - dy) * width - dx;
+    for (let x = left; x < right; x += 1) {
+      const difference = after[row + x] - before[from + x];
+      sum += difference < 0 ? -difference : difference;
     }
   }
-  return count > 0 ? sum / count : Infinity;
+  return sum / ((bottom - top) * (right - left));
 };
 
 /** What changed from `before` to `after`: how much, and which way. */

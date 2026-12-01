@@ -79,7 +79,7 @@ const tour = {
   'tour.player.point2':
     '{upNext} and {playlists} wait at the foot. Fold either part away for a bigger picture, and drop music anywhere on the player to add it to the queue.',
   'tour.player.point3':
-    'It keeps one width, and its height is yours from the top or bottom edge. Fold it to one line, keep it on top, or double-click the picture to fill the screen.',
+    'It keeps one width, and its height is yours from the top or bottom edge. Fold it to one line or keep it on top.',
   'tour.player.how':
     'Press the Compact player switch in the title bar, beside Help. On the player, the same switch brings the full app back.',
   'tour.player.open': 'Try the Compact player',
@@ -106,11 +106,11 @@ const tour = {
     'FluidEQ in its own colours on the EQ page, the Analyzer drawing a song under the curves, and the menu behind the pulse icon open over its corner, with Brightness at half.',
   'tour.gpu.kicker': 'A NEW SCENE ENGINE',
   'tour.gpu.title': 'Every scene on your graphics card',
-  'tour.gpu.subtitle': "Forty looks at your screen's own speed, and 3D worlds",
+  'tour.gpu.subtitle': "Every look at your screen's own speed, and 3D worlds",
   'tour.gpu.lead':
-    "The graph's forty looks now draw on the engine the scenes run on: on your graphics card, at your screen's own refresh rate, so bars, particles and peaks glide where they used to step. And a scene can now be a real 3D world.",
+    "The graph's {looks} looks now draw on the engine the scenes run on: on your graphics card, at your screen's own refresh rate, so bars, particles and peaks glide where they used to step. And a scene can now be a real 3D world.",
   'tour.gpu.point1':
-    "Eighteen new looks under {scenes}, among them {synthwave}, {horizon}, {towers} and {ledwall}; a look with no colours of its own wears the window's.",
+    "New looks under {scenes}, among them {halo}, {horizon}, {towers} and {ledwall}; a look with no colours of its own wears the window's.",
   'tour.gpu.point2':
     '3D worlds step on the kick, sway with the snare, leap at the drop and turn from night to day with {brightness}; drag one to see it from another side.',
   'tour.gpu.point3':
@@ -119,7 +119,7 @@ const tour = {
     "Click the look's name on the graph and pick one under {scenes}.",
   'tour.gpu.open': 'Open EQ',
   'tour.gpu.imageAlt':
-    'A scene that is a 3D city by night, and four new looks photographed on the graph — {synthwave}, {horizon}, {towers} and {ledwall} — with the look picker ringed on the first.',
+    'A scene that is a 3D city by night, and four new looks photographed on the graph — {halo}, {horizon}, {towers} and {ledwall} — with the look picker ringed on the first.',
   'tour.gpu.world': '3D world',
   'tour.sparks.kicker': 'POINTER SPARKS',
   'tour.sparks.title': 'Scenes that answer your mouse',
@@ -309,7 +309,7 @@ const tour = {
   'tour.plus.lead':
     'A whole tab of extras that keeps FluidEQ growing: scenes drawn on your graphics card, a Studio to make your own, desktop backgrounds and Dynamic lighting. A scene costs one credit and stays yours, and the equaliser, the rack and the players stay free, as they always have been.',
   'tour.plus.point1':
-    'Sign in on the Scenes tab: a confirmed account gets free credits to start.',
+    'Sign in on the Scenes tab: a confirmed account gets a free credit to start.',
   'tour.plus.point2':
     'Packs of credits are paid once, with terms in plain words before you pay. Nothing renews, and the app never sees your card.',
   'tour.plus.point3':

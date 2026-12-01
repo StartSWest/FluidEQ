@@ -42,14 +42,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // WIN32_LEAN_AND_MEAN leaves COM out of `windows.h`, and the device
 // enumerator this program reaches through needs an initialised apartment.
 #include <objbase.h>
-#include <winver.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <optional>
 #include <string>
 #include <vector>
 
 #include "acl.h"
+#include "apo_lookup.h"
+#include "apo_names.h"
 #include "backup.h"
 #include "com_registration.h"
 #include "commands.h"
@@ -60,6 +62,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fx_list.h"
 #include "fx_modes.h"
 #include "json.h"
+#include "own_effects.h"
 #include "registry.h"
 #include "retry.h"
 #include "services.h"
@@ -109,6 +112,13 @@ using fluideq_engine::setup::EndpointResult;
 using fluideq_engine::setup::describe_slots;
 using fluideq_engine::setup::held_slots;
 using fluideq_engine::setup::load_backup;
+using fluideq_engine::setup::RunningEffect;
+using fluideq_engine::setup::apo_info;
+using fluideq_engine::setup::dll_version;
+using fluideq_engine::setup::effect_json;
+using fluideq_engine::setup::effects_running;
+using fluideq_engine::setup::equal_ci;
+using fluideq_engine::setup::load_mic_own_off;
 using fluideq_engine::setup::mode_missing;
 using fluideq_engine::setup::slot_from_name;
 using fluideq_engine::setup::remembered_slots;
@@ -126,6 +136,8 @@ const char kUsage[] =
     "  uninstall [--purge]\n"
     "  suspend-apo [--restart-audio]\n"
     "  restore-apo [--restart-audio]\n"
+    "  suspend-mic-effects <microphone-id>... [--restart-audio]\n"
+    "  restore-mic-effects <microphone-id>... [--restart-audio]\n"
     "  restart-audio\n"
     "  status\n"
     "  settle\n"
@@ -157,7 +169,9 @@ bool parse(int argc, wchar_t** argv, Options& options) {
   }
   options.command = argv[1];
   const bool takes_guids =
-      options.command == L"attach" || options.command == L"detach";
+      options.command == L"attach" || options.command == L"detach" ||
+      options.command == L"suspend-mic-effects" ||
+      options.command == L"restore-mic-effects";
   if (options.command != L"install" && !takes_guids &&
       options.command != L"uninstall" &&
       options.command != L"suspend-apo" && options.command != L"restore-apo" &&
@@ -192,30 +206,6 @@ bool parse(int argc, wchar_t** argv, Options& options) {
     }
   }
   return !takes_guids || !options.guids.empty();
-}
-
-/** `1.0.0.0` from a DLL's version resource, or empty. */
-std::wstring dll_version(const std::wstring& path) {
-  DWORD ignored = 0;
-  const DWORD size = GetFileVersionInfoSizeW(path.c_str(), &ignored);
-  if (size == 0) {
-    return std::wstring();
-  }
-  std::vector<BYTE> block(size, 0);
-  if (GetFileVersionInfoW(path.c_str(), 0, size, block.data()) == 0) {
-    return std::wstring();
-  }
-  VS_FIXEDFILEINFO* fixed = nullptr;
-  UINT length = 0;
-  if (VerQueryValueW(block.data(), L"\\", reinterpret_cast<LPVOID*>(&fixed),
-                     &length) == 0 ||
-      fixed == nullptr || length < sizeof(VS_FIXEDFILEINFO)) {
-    return std::wstring();
-  }
-  return std::to_wstring(HIWORD(fixed->dwFileVersionMS)) + L"." +
-         std::to_wstring(LOWORD(fixed->dwFileVersionMS)) + L"." +
-         std::to_wstring(HIWORD(fixed->dwFileVersionLS)) + L"." +
-         std::to_wstring(LOWORD(fixed->dwFileVersionLS));
 }
 
 /**
@@ -273,35 +263,11 @@ bool engine_has_run() {
 }
 
 /**
- * The name a class id was registered under, or empty.
- *
- * `HKCR\CLSID\{…}` carries a default value that is the effect's own name as
- * its installer wrote it — "THX Spatial Audio APO", "Equalizer APO", ours —
- * and it is the only human-readable thing about a class id on the machine.
- * Read for the report only; nothing here is written.
+ * The name Windows has for a class id, or empty (`apo_names.h`): read for
+ * the report only; nothing here is written.
  */
 std::wstring registered_class_name(const std::wstring& clsid) {
-  HKEY raw = nullptr;
-  const std::wstring path = L"CLSID\\" + clsid;
-  if (RegOpenKeyExW(HKEY_CLASSES_ROOT, path.c_str(), 0,
-                    KEY_READ | KEY_WOW64_64KEY, &raw) != ERROR_SUCCESS) {
-    return std::wstring();
-  }
-  std::wstring name;
-  DWORD type = 0;
-  DWORD size = 0;
-  if (RegQueryValueExW(raw, nullptr, nullptr, &type, nullptr, &size) ==
-          ERROR_SUCCESS &&
-      type == REG_SZ && size >= sizeof(wchar_t)) {
-    std::vector<wchar_t> buffer(size / sizeof(wchar_t) + 1, L'\0');
-    if (RegQueryValueExW(raw, nullptr, nullptr, &type,
-                         reinterpret_cast<BYTE*>(buffer.data()),
-                         &size) == ERROR_SUCCESS) {
-      name.assign(buffer.data());
-    }
-  }
-  RegCloseKey(raw);
-  return name;
+  return apo_info(clsid).name;
 }
 
 /**
@@ -373,6 +339,40 @@ std::wstring endpoint_json(const Endpoint& endpoint) {
   // reported "not attached", and this says what it could see.
   out += L',';
   out += describe_slots(values, registered_class_name);
+  // What Windows actually runs here (`effects_run`): the list above also
+  // names a vendor's single value that a list now shadows, which no longer
+  // runs. And whether a microphone's own effects were taken off, with what
+  // the switch took, read from its record — the card lists those, each
+  // with its name, maker, file and where it runs (`effect_json`).
+  const auto named = [](const std::vector<RunningEffect>& effects) {
+    std::wstring list = L"[";
+    for (size_t at = 0; at < effects.size(); ++at) {
+      if (at != 0) {
+        list += L',';
+      }
+      list += effect_json(effects[at].clsid, effects[at].kind,
+                          apo_info(effects[at].clsid));
+    }
+    return list + L"]";
+  };
+  const std::vector<RunningEffect> runs = effects_running(values);
+  out += L",\"runs\":" + named(runs);
+  const std::optional<FxValues> own_off = load_mic_own_off(endpoint.guid);
+  out += L",\"ownEffectsOff\":";
+  out += own_off.has_value() ? L"true" : L"false";
+  std::vector<RunningEffect> taken;
+  if (own_off.has_value()) {
+    for (const RunningEffect& effect : effects_running(*own_off)) {
+      const bool still = std::any_of(
+          runs.begin(), runs.end(), [&effect](const RunningEffect& each) {
+            return equal_ci(each.clsid, effect.clsid);
+          });
+      if (!still) {
+        taken.push_back(effect);
+      }
+    }
+  }
+  out += L",\"ownEffectsTaken\":" + named(taken);
   out += L'}';
   return out;
 }

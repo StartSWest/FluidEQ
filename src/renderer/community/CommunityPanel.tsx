@@ -3,16 +3,9 @@ import type { TranslationKey } from 'common/i18n/en';
 import { requestAccountPanel } from '../account/accountPanel';
 import { useAccount, useAccountKnown } from '../account/accountStore';
 import { useEntitlementKnown } from '../account/entitlementStore';
-import {
-  addonForPlace,
-  isAddonPlace,
-  refreshAddons,
-  rendererAddons,
-} from '../addons';
 import { useTranslation } from '../utils/I18nContext';
 import Avatar from './Avatar';
 import Glyph, { type TCommunityGlyph } from './Glyph';
-import { identityStyle } from './identity';
 import { setGalleryNotice } from '../plus/galleryActions';
 import {
   openPlusPlace,
@@ -30,6 +23,8 @@ import StudioRail from '../widgets/StudioRail';
 import VisualizersSignedOut from '../plus/VisualizersSignedOut';
 import { forgetProfile, loadProfile, useProfile } from '../plus/profileStore';
 import VisualizersView from '../plus/VisualizersView';
+import PlusMark from '../plus/PlusMark';
+import { usePlusSubscription } from '../plus/plusSubscriptionStore';
 import LightingPanel from '../plus/lighting/LightingPanel';
 import StudioPanel from '../studio/StudioPanel';
 import VisualsNewsNotice, { VisualsNewsEntry } from './VisualsNews';
@@ -56,7 +51,7 @@ interface IPlace {
 
 /**
  * The rail, top to bottom: visualizers, Studio, then dynamic lighting — the places that make scenes before the one that takes them off
- * the screen. An add-on's places follow (`renderer/addons.ts`), when there is one.
+ * the screen.
  */
 export const PLACES: readonly IPlace[] = [
   {
@@ -93,7 +88,7 @@ export default function CommunityPanel({
   onSignIn,
   onShowGraph,
 }: ICommunityPanelProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const account = useAccount();
   const accountKnown = useAccountKnown();
   const entitlementKnown = useEntitlementKnown();
@@ -103,6 +98,20 @@ export default function CommunityPanel({
   const pinned = usePlusRailPinned();
   const rail = useRailWidth(PLUS_RAIL_WIDTH_KEY);
   const accountId = signedIn ? account.identity?.id : undefined;
+  const plus = usePlusSubscription();
+  const member = plus?.subscribed === true;
+  // Cancelled to end: the chip says until when, as every Plus surface does.
+  // The date is held together, so a narrow rail wraps the line before it and
+  // never between "27" and "déc.".
+  const plusUntil =
+    member && plus?.status?.renewing === false && plus.status.until
+      ? new Intl.DateTimeFormat(locale, {
+          month: 'short',
+          day: 'numeric',
+        })
+          .format(new Date(plus.status.until))
+          .replace(/\s/g, '\u00a0')
+      : undefined;
 
   useEffect(() => {
     if (accountId) {
@@ -116,12 +125,6 @@ export default function CommunityPanel({
   useEffect(() => {
     plusTabOpened();
   }, []);
-
-  // An add-on asks what it needs whenever the tab opens and whenever another
-  // account signs in.
-  useEffect(() => {
-    refreshAddons(accountId);
-  }, [accountId]);
 
   // What a place said back under its head belongs to the tab's visit. Cleared
   // here, not by each place as it closes: a scene answered from its own page
@@ -150,9 +153,7 @@ export default function CommunityPanel({
   const ownName = profile?.displayName || account.identity?.name || '';
   const ownHandle = profile?.handle ?? account.identity?.email ?? '';
 
-  // A place remembered from an add-on that is not loaded is the gallery.
-  const addon = isAddonPlace(view) ? addonForPlace(view) : undefined;
-  const shown: TPlusPlace = isAddonPlace(view) && !addon ? 'visualizers' : view;
+  const shown: TPlusPlace = view;
 
   const openPlace = (place: TPlusPlace) => {
     if (place !== shown) {
@@ -202,46 +203,48 @@ export default function CommunityPanel({
                 </button>
               );
             })}
-            {accountId &&
-              rendererAddons().map(
-                ({ name, RailPlaces }) =>
-                  RailPlaces && (
-                    <RailPlaces
-                      key={name}
-                      accountId={accountId}
-                      activePlace={shown}
-                      openPlace={openPlace}
-                    />
-                  ),
-              )}
             {/* The visualizers' own What's New, apart from the sound's. */}
             <span className="community__rail-rule" aria-hidden="true" />
             <VisualsNewsEntry />
           </div>
 
           <div className="community__foot">
-            {/* The member as the gallery shows them, in their own colour; the whole card is the way to their account. */}
+            {/* The member, calm (Ivan, 2026-11-28, of the card before:
+                "tjhis mega sucks"): their colour on the picture alone, the
+                name, and one quiet line under it. The whole card is the way
+                to their account. */}
             <button
               type="button"
-              className="community__account"
-              style={identityStyle(ownHandle)}
+              className={`community__account${member ? ' is-plus' : ''}${plusUntil ? ' is-ending' : ''}`}
               title={t('account.menu')}
               onClick={() => requestAccountPanel()}
             >
               <Avatar handle={ownHandle} displayName={ownName} size="rail" />
               <span className="community__account-text studio-rail__word">
-                <span className="community__name community__name--hued">
-                  {ownName || ownHandle}
-                </span>
-                {/* The mark beside the handle, not beside the name: in a rail
-                    this narrow, a name that has to share its line is cut. */}
-                <span className="community__account-line">
-                  <span className="community__handle">
-                    {profile ? `@${profile.handle}` : t('account.menu')}
+                <span className="community__account-head">
+                  <span className="community__name">
+                    {ownName || ownHandle}
                   </span>
-                  {rendererAddons().map(
-                    ({ name, AccountBadge }) =>
-                      AccountBadge && <AccountBadge key={name} />,
+                </span>
+                {/* One status: a member's pass and "Plus" in the window's
+                    accent, then the handle; cancelled, when Plus ends, quiet
+                    and without the handle, so the date is never the part
+                    that is cut. Anybody else, the handle alone. */}
+                <span className="community__account-line">
+                  {member && (
+                    <span className="community__plus">
+                      <PlusMark />
+                      <span className="community__plus-words">
+                        {plusUntil
+                          ? t('subscription.chip.until', { date: plusUntil })
+                          : t('subscription.name')}
+                      </span>
+                    </span>
+                  )}
+                  {!plusUntil && (
+                    <span className="community__handle">
+                      {profile ? `@${profile.handle}` : t('account.menu')}
+                    </span>
                   )}
                 </span>
               </span>
@@ -275,9 +278,6 @@ export default function CommunityPanel({
         )}
         {shown === 'studio' && <StudioPanel onShowGraph={onShowGraph} />}
         {shown === 'lighting' && <LightingPanel onShowGraph={onShowGraph} />}
-        {isAddonPlace(shown) && addon?.Place && accountId && (
-          <addon.Place place={shown} accountId={accountId} />
-        )}
       </section>
     </div>
   );

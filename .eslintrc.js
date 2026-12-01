@@ -2,6 +2,75 @@ const airbnbRestrictedProperties =
   require('eslint-config-airbnb-base/rules/best-practices').rules[
     'no-restricted-properties'
   ];
+const airbnbRestrictedGlobals =
+  require('eslint-config-airbnb-base/rules/variables').rules[
+    'no-restricted-globals'
+  ];
+const airbnbRestrictedSyntax = require('eslint-config-airbnb-base/rules/style')
+  .rules['no-restricted-syntax'];
+
+// The no-clock rule's words (its override is below; both copied from
+// FluidWallpapers' .eslintrc.cjs with the shared desktop-sharing files).
+const NO_CLOCK =
+  'Desktop sharing never waits on a clock: wait on the event, the promise or the state that says it is ready.';
+const UNREADABLE_MODULE =
+  'Desktop sharing names every module with a plain string, so the no-clock rule can check it.';
+const CLOCK_CALLS = ['setTimeout', 'setInterval', 'setImmediate'];
+const TIMER_MODULES = [
+  'timers',
+  'node:timers',
+  'timers/promises',
+  'node:timers/promises',
+];
+
+// src/main's own restricted properties: airbnb's, and ipcMain's (below).
+const mainRestrictedProperties = [
+  ...airbnbRestrictedProperties,
+  {
+    object: 'ipcMain',
+    property: 'on',
+    message:
+      'Register through onWindowMessage (src/main/ipc/windowMessages.ts): it hands the request id back with every reply, and without it the window drops the reply and times out.',
+  },
+  ...['removeListener', 'off'].map((property) => ({
+    object: 'ipcMain',
+    property,
+    message:
+      'Stop listening through the function onWindowMessage returned: Electron holds its wrapper, not your handler, so removing the handler removes nothing.',
+  })),
+];
+
+// The timer modules loaded any other way than `import`, and module names the
+// rule cannot read (so cannot check).
+const clockSyntax = [
+  ...TIMER_MODULES.flatMap((name) => [
+    { selector: `ImportExpression[source.value='${name}']`, message: NO_CLOCK },
+    {
+      selector: `CallExpression[callee.name='require'][arguments.0.value='${name}']`,
+      message: NO_CLOCK,
+    },
+  ]),
+  {
+    selector: "ImportExpression[source.type!='Literal']",
+    message: UNREADABLE_MODULE,
+  },
+  {
+    selector:
+      "CallExpression[callee.name='require'][arguments.0.type!='Literal']",
+    message: UNREADABLE_MODULE,
+  },
+];
+
+// The files FluidEQ keeps byte for byte as FluidWallpapers wrote them
+// (src/__tests__/unit_tests/common/desktopShareUpstream.test.ts pins them).
+const DESKTOP_SHARE_COPIES = [
+  'src/common/desktopShare/protocol.ts',
+  'src/main/desktopShare/peerCrypto.ts',
+  'src/main/desktopShare/peerKey.ts',
+  'src/main/desktopShare/pipeName.ts',
+  'src/main/desktopShare/peerLink.ts',
+  'src/main/desktopShare/listenerAccount.ts',
+];
 
 module.exports = {
   // Stop here. This is the project root, and there is no configuration above
@@ -99,20 +168,57 @@ module.exports = {
       // rather than adding to them, so airbnb's own entries are carried over.
       files: ['src/main/**'],
       rules: {
+        'no-restricted-properties': mainRestrictedProperties,
+      },
+    },
+    {
+      // Desktop sharing keeps no time (FluidWallpapers'
+      // docs/superpowers/specs/2026-11-28-one-engine-design.md §2.5, and this
+      // project's own rule): every step waits on an event, never on a clock.
+      // FluidWallpapers' override, copied with the shared files. It stands
+      // after the src/main one because a later override replaces a rule's
+      // options instead of adding to them, so each rule here carries the
+      // entries it replaces (airbnb's, and src/main's ipcMain ones, which
+      // src/common never meets) before the clock's.
+      files: ['src/common/desktopShare/**', 'src/main/desktopShare/**'],
+      rules: {
+        'no-restricted-globals': [
+          ...airbnbRestrictedGlobals,
+          ...CLOCK_CALLS.map((name) => ({ name, message: NO_CLOCK })),
+        ],
+        // By name alone, whatever it is called on: a socket's own idle timer
+        // (`socket.setTimeout`), a cast `globalThis`, any other receiver.
+        // Nothing in these folders has a method of these names.
         'no-restricted-properties': [
-          ...airbnbRestrictedProperties,
-          {
-            object: 'ipcMain',
-            property: 'on',
-            message:
-              'Register through onWindowMessage (src/main/ipc/windowMessages.ts): it hands the request id back with every reply, and without it the window drops the reply and times out.',
-          },
-          ...['removeListener', 'off'].map((property) => ({
-            object: 'ipcMain',
-            property,
-            message:
-              'Stop listening through the function onWindowMessage returned: Electron holds its wrapper, not your handler, so removing the handler removes nothing.',
-          })),
+          ...mainRestrictedProperties,
+          ...CLOCK_CALLS.map((property) => ({ property, message: NO_CLOCK })),
+          { object: 'AbortSignal', property: 'timeout', message: NO_CLOCK },
+        ],
+        'no-restricted-imports': [
+          'error',
+          { paths: TIMER_MODULES.map((name) => ({ name, message: NO_CLOCK })) },
+        ],
+        'no-restricted-syntax': [...airbnbRestrictedSyntax, ...clockSyntax],
+      },
+    },
+    {
+      // The copies are FluidWallpapers' code in FluidWallpapers' style: its
+      // Prettier width, `for...of` and `continue`, a lazy `require` that its
+      // own rules allow. Reformatting one breaks the pin, so FluidEQ's style
+      // rules stand aside for those files alone; every other rule, the
+      // no-clock rule included, still applies.
+      files: DESKTOP_SHARE_COPIES,
+      rules: {
+        'prettier/prettier': 'off',
+        'no-continue': 'off',
+        'global-require': 'off',
+        'import/prefer-default-export': 'off',
+        'no-restricted-syntax': [
+          'error',
+          ...airbnbRestrictedSyntax
+            .slice(1)
+            .filter((entry) => entry.selector !== 'ForOfStatement'),
+          ...clockSyntax,
         ],
       },
     },

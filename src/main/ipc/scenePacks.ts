@@ -7,7 +7,8 @@ import {
 } from '../../common/scenePacks';
 import type { IEntitlement } from '../account/entitlement';
 import type { IAccountSession } from '../account/session';
-import type { IVersionPins } from '../keptVersions';
+import { MAX_ENVELOPE_BYTES as MAX_PACK_ENVELOPE_BYTES } from '../plus/officialGallery';
+import { fetchSceneMedia } from '../plus/sceneMediaApi';
 import type { ISceneOwnership } from '../plus/sceneOwnership';
 import { createScenePackCatalogue } from '../scenePackCatalogue';
 import {
@@ -40,8 +41,6 @@ import {
 export interface IScenePacksIpcDeps {
   getMainWindow: () => BrowserWindow | null;
   userDataDir: string;
-  /** Which earlier version each look plays (`keptVersions.ts`). */
-  pins?: IVersionPins;
   config: IAccountConfig;
   session: IAccountSession;
   entitlement: IEntitlement;
@@ -54,6 +53,15 @@ export interface IScenePacksIpcDeps {
    * way FluidEQ's own do.
    */
   refreshGalleryScenes?: () => Promise<void>;
+  /**
+   * Whether the installed scenes are brought up to date at every event, in
+   * one sweep. False while the gallery's catalog is held: a new version is
+   * then fetched once, when its owner plays the scene (`onPlayed`), not for
+   * everything owned at every come-back (Ivan, 2026-11-30). Absent, true.
+   */
+  sweepsUpdates?: () => boolean;
+  /** A scene was handed to the renderer to draw (`scene-packs-load`). */
+  onPlayed?: (id: string) => void;
   now?: () => number;
   fetchImpl?: typeof fetch;
 }
@@ -67,6 +75,14 @@ export interface IScenePacksListing {
    * choosing one opens its page to buy it.
    */
   locked: IScenePackCatalogueEntry[];
+  /**
+   * FluidEQ's scenes this account may play that are not on this computer:
+   * bought, or the admin's, and removed from the looks or never added. Never
+   * listed as looks; the lists read them only to know a publisher's own copy
+   * of one, which stays out with it (`withoutOfficialCopies`). Absent where
+   * a listing is made up (tests, Help's drawing), which reads as none.
+   */
+  away?: IScenePackCatalogueEntry[];
 }
 
 export interface IScenePacksIpcRegistration {
@@ -126,17 +142,18 @@ const readListings = (body: unknown): IScenePackListing[] => {
 export const registerScenePacksIpc = ({
   getMainWindow,
   userDataDir,
-  pins,
   config,
   session,
   entitlement,
   ownership,
   logger,
   refreshGalleryScenes,
+  sweepsUpdates = () => true,
+  onPlayed,
   now = Date.now,
   fetchImpl = fetch,
 }: IScenePacksIpcDeps): IScenePacksIpcRegistration => {
-  const store = createScenePackStore({ userDataDir, pins, logger });
+  const store = createScenePackStore({ userDataDir, logger });
   const catalogue = createScenePackCatalogue({
     userDataDir,
     config,
@@ -153,10 +170,21 @@ export const registerScenePacksIpc = ({
 
   const owns = (id: string) => ownership.owns(premiumLookId(id));
 
-  const listing = (): IScenePacksListing => ({
-    packs: store.list().filter((pack) => owns(pack.id)),
-    locked: catalogue.list().filter((entry) => !owns(entry.id)),
-  });
+  const listing = (): IScenePacksListing => {
+    const held = store.list();
+    const here = new Set(held.map((pack) => pack.id));
+    const listed = catalogue.list();
+    return {
+      packs: held.filter((pack) => owns(pack.id)),
+      locked: listed.filter((entry) => !owns(entry.id)),
+      // Without these the scenes the account owns and this computer lacks
+      // were in neither list, so the copy publishing keeps of each matched no
+      // scene of FluidEQ's and came back into the looks it had been removed
+      // from: forty "Made by you" tiles with no picture and no category
+      // (Ivan, 2026-11-28: "I deleted all of them from my looks").
+      away: listed.filter((entry) => owns(entry.id) && !here.has(entry.id)),
+    };
+  };
 
   const sceneListeners = new Set<() => void>();
   const announce = () => {
@@ -218,9 +246,48 @@ export const registerScenePacksIpc = ({
     }
   };
 
-  const fetchListings = async () => {
+  /**
+   * One owned pack from R2: its listing, `null` to read it from the table
+   * instead, or `undefined` for nothing at all (not owned, the allowance used
+   * up, bytes that are not an envelope).
+   */
+  const packFromMedia = async (
+    token: string,
+    id: string,
+  ): Promise<IScenePackListing | null | undefined> => {
+    const outcome = await fetchSceneMedia(
+      { config, accessToken: token, fetchImpl },
+      { pack: id },
+      MAX_PACK_ENVELOPE_BYTES,
+    );
+    if (outcome.kind === 'fallback') {
+      return null;
+    }
+    if (outcome.kind !== 'bytes' || outcome.version === undefined) {
+      return undefined;
+    }
+    try {
+      const envelope: unknown = JSON.parse(
+        Buffer.from(outcome.bytes).toString('utf8'),
+      );
+      return isScenePackEnvelope(envelope)
+        ? { id, version: outcome.version, envelope }
+        : undefined;
+    } catch {
+      return undefined;
+    }
+  };
+
+  /** `only`: the one scene its publisher just published (`refreshFor`). */
+  const fetchListings = async (only?: string) => {
     if (!entitled()) {
       await fetchCatalogue();
+      return;
+    }
+    // With the catalog held, nothing is swept: not even the list of versions
+    // is asked, since the catalog already says them and a scene is updated
+    // when it is played (`syncGalleryScenes.ts`, `updateOnPlay`).
+    if (only === undefined && !sweepsUpdates()) {
       return;
     }
     let token: string;
@@ -238,27 +305,43 @@ export const registerScenePacksIpc = ({
     if (!entitled()) {
       return;
     }
-    const changed = publications.changed(
-      server,
-      // The newest each holds, not the version a pin plays: a pinned scene
-      // would read as behind and be downloaded again at every check.
-      new Map(
-        store.list().flatMap((pack) => {
-          const version = store.newestVersion(pack.id);
-          return version === undefined ? [] : [[pack.id, version] as const];
-        }),
-      ),
-    );
+    const changed = publications
+      .changed(
+        server,
+        // The newest each holds, not the version a pin plays: a pinned scene
+        // would read as behind and be downloaded again at every check.
+        new Map(
+          store.list().flatMap((pack) => {
+            const version = store.newestVersion(pack.id);
+            return version === undefined ? [] : [[pack.id, version] as const];
+          }),
+        ),
+      )
+      .filter((id) => only === undefined || id === only);
     if (changed.length === 0) {
       return;
     }
-    const body = await readPacks(token, 'id,version,envelope', changed);
+    // From R2 first, all asked at once (`sceneMediaApi.ts`); only what the
+    // server answers `fallback` for is read from the table, which is what
+    // every pack of FluidEQ 2.5 is read from.
+    const fromMedia = await Promise.all(
+      changed.map((id) => packFromMedia(token, id)),
+    );
+    const viaTable = changed.filter((_, index) => fromMedia[index] === null);
+    const body =
+      viaTable.length > 0
+        ? await readPacks(token, 'id,version,envelope', viaTable)
+        : [];
     if (body === undefined || !entitled()) {
       return;
     }
-    const listings = readListings(body).filter((pack) =>
-      changed.includes(pack.id),
-    );
+    const listings = [
+      ...fromMedia.filter(
+        (listing): listing is IScenePackListing =>
+          listing !== null && listing !== undefined,
+      ),
+      ...readListings(body),
+    ].filter((pack) => changed.includes(pack.id));
     const adopted = store.adopt(listings);
     // Taken whatever the store made of them: a pack that did not verify is
     // not downloaded again until the server publishes it again. A listing
@@ -292,7 +375,9 @@ export const registerScenePacksIpc = ({
    * An account that is entitled asks at every event: the question is a list
    * of versions, and a scene is downloaded only when its publication changed,
    * so a scene republished reaches the listener the next time the window
-   * comes back or the looks are opened. The catalogue an account that is not
+   * comes back or the looks are opened — while no gallery catalog is held;
+   * with one, `fetchListings` asks nothing and a scene is updated when it is
+   * played (`sweepsUpdates`). The catalogue an account that is not
    * entitled fetches is still rationed; it only names what Plus holds.
    */
   const isDue = () =>
@@ -325,6 +410,9 @@ export const registerScenePacksIpc = ({
     if (typeof id !== 'string' || !owns(id)) {
       return undefined;
     }
+    // Played now, from the copy here; a newer version, if the catalog lists
+    // one, is fetched behind it and announced when it lands.
+    onPlayed?.(id);
     return store.load(id);
   });
 
@@ -376,7 +464,8 @@ export const registerScenePacksIpc = ({
       // A check already under way asked before the publication existed:
       // its answer cannot hold it, so a fresh one follows it.
       await (inFlight ?? Promise.resolve()).catch(() => undefined);
-      await refreshNow();
+      // This one scene, whether or not the others are swept.
+      await fetchListings(id);
       return store.newestVersion(id) === version;
     },
     dispose: () => {

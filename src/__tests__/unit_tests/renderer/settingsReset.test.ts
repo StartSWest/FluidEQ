@@ -38,7 +38,13 @@ const KEPT = [
   'fluideq-mirror-target-guids',
   'fluideq-mirror-volumes',
   'fluideq.karaoke.microphoneId',
+  // Each microphone's delay as measured from the singing
+  // (`karaokeSingerLag.ts`): a measurement of the device, not a choice.
+  'fluideq.karaoke.microphoneLag',
   // What the listener made or saved.
+  // The language each song's words are shown in (`songLanguageChoice.ts`):
+  // kept per song, like a song's own sound.
+  'fluideq.karaoke.songLanguage.v1',
   'fluideq-custom-looks',
   'fluideq.lookDraft',
   // A Forum reply or topic left half-written (`forumDrafts.ts`), one name
@@ -141,6 +147,7 @@ const NOT_STORED = [
   'fluideq-gaming-profiles-changed',
   'fluideq-open-auto-eq',
   'fluideq:open-forum-compose',
+  'fluideq:open-forum-topic',
   'fluideq-open-gaming-lab',
   'fluideq-open-headphone-corrections',
   'fluideq-open-preset-edit-page',
@@ -149,6 +156,8 @@ const NOT_STORED = [
   'fluideq-output-changed',
   'fluideq-output-signal',
   'fluideq-presets-changed',
+  // The scene canvas's picture settled into its box (`sceneCanvasHold.ts`).
+  'fluideq-scene-settled',
   'fluideq-video-ad-block-changed',
   'fluideq-video-ad-block-request',
   'fluideq-video-graph-fullscreen-request',
@@ -396,6 +405,39 @@ describe('Reset all settings', () => {
       /* eslint-enable global-require */
     });
     expect(autoCycle).toBe(0);
+    window.localStorage.clear();
+  });
+
+  // The Tint's second colour is kept as a choice - a colour, or one colour
+  // asked for - and its default violet is never written (2026-11-24). A
+  // reset forgets the choice, so the next launch wears the default again.
+  it('brings the default second colour back, from a colour and from one colour', () => {
+    const secondAfterReset = (stored: string) => {
+      window.localStorage.clear();
+      window.localStorage.setItem('fluideq.windowTintSecondary', stored);
+      resetSettings(window.localStorage);
+      let second: string | undefined = 'unread';
+      jest.isolateModules(() => {
+        /* eslint-disable global-require */
+        second =
+          require('../../../renderer/utils/windowTint').getWindowTintSecondary();
+        /* eslint-enable global-require */
+      });
+      window.localStorage.clear();
+      return second;
+    };
+    expect(secondAfterReset('none')).toBe('#8b6cff');
+    expect(secondAfterReset('#ae00ff')).toBe('#8b6cff');
+    // CONTROL: without the reset, each choice is read back as it was kept.
+    window.localStorage.setItem('fluideq.windowTintSecondary', 'none');
+    let kept: string | undefined = 'unread';
+    jest.isolateModules(() => {
+      /* eslint-disable global-require */
+      kept =
+        require('../../../renderer/utils/windowTint').getWindowTintSecondary();
+      /* eslint-enable global-require */
+    });
+    expect(kept).toBeUndefined();
     window.localStorage.clear();
   });
 });

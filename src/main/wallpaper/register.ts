@@ -1,6 +1,7 @@
 import {
   app,
   ipcMain,
+  shell,
   type IpcMainEvent,
   type IpcMainInvokeEvent,
 } from 'electron';
@@ -13,6 +14,7 @@ import {
   WALLPAPER,
   isWallpaperDaylight,
   isWallpaperLookId,
+  isWallpaperPause,
   isWallpaperStart,
   isWallpaperStop,
   isWallpaperTuningMap,
@@ -20,6 +22,12 @@ import {
 } from '../../common/wallpaper';
 import onWindowMessage from '../ipc/windowMessages';
 import { createWallpaperManager, type IWallpaperDeps } from './manager';
+
+/**
+ * FluidWallpapers' own link to its desktop settings (its `appLinks.ts`,
+ * strict allow-list): the only address this file ever opens.
+ */
+export const FLUIDWALLPAPERS_DESKTOP_LINK = 'fluidwallpapers://desktop';
 
 /**
  * The desktop backgrounds' channels. The window may set and stop them; a
@@ -77,6 +85,30 @@ const registerWallpaperIpc = (
         throw new Error('Not a desktop background request.');
       }
       manager.stop(raw);
+    }),
+  );
+  // Only this fixed link, never anything the window says: FluidWallpapers
+  // opens on its desktop settings, where how its wallpapers play is set.
+  ipcMain.handle(
+    WALLPAPER.openInPeer,
+    ownerOnly(() => {
+      shell
+        .openExternal(FLUIDWALLPAPERS_DESKTOP_LINK)
+        .catch((error: unknown) =>
+          log.warn(
+            `Desktop background: FluidWallpapers did not open: ${error}`,
+          ),
+        );
+    }),
+  );
+  ipcMain.handle(
+    WALLPAPER.pause,
+    ownerOnly((raw) => {
+      if (!isWallpaperPause(raw)) {
+        log.warn('Desktop background: a pause request of an unknown shape.');
+        throw new Error('Not a desktop background request.');
+      }
+      manager.pause(raw);
     }),
   );
   ipcMain.handle(
@@ -203,6 +235,8 @@ const registerWallpaperIpc = (
       WALLPAPER.state,
       WALLPAPER.start,
       WALLPAPER.stop,
+      WALLPAPER.pause,
+      WALLPAPER.openInPeer,
       WALLPAPER.bootstrap,
       WALLPAPER.requestAudio,
     ].forEach((channel) => ipcMain.removeHandler(channel));

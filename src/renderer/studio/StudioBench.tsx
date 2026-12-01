@@ -17,8 +17,10 @@ import StudioChat from './chat/StudioChat';
 import StudioChatColumn from './chat/StudioChatColumn';
 import useStageCapture from './chat/useStageCapture';
 import { useStudioChat } from './chat/studioChatStore';
+import studioChatAtRest from './chat/chatAtRest';
 import usePublishMakesRoomForAsk from './usePublishMakesRoomForAsk';
 import StudioCode, { problemLinesOf } from './StudioCode';
+import StudioCompileNotes from './StudioCompileNotes';
 import { useCodeDraft } from './codeDraftStore';
 import StudioMeters from './StudioMeters';
 import StudioNewProjectDialog from './StudioNewProjectDialog';
@@ -29,7 +31,7 @@ import StudioProblems, {
 } from './StudioProblems';
 import { prefersReducedMotion } from '../utils/bandReveal';
 import StudioProjects from './StudioProjects';
-import SceneReviewMark from '../plus/SceneReviewMark';
+import { useSceneReview } from '../plus/sceneReviewStore';
 import StudioPublishDialog from './StudioPublishDialog';
 import StudioShareDialog from './StudioShareDialog';
 import StudioShipCard from './StudioShipCard';
@@ -53,7 +55,8 @@ import { studioBenchCost, studioBenchStatus } from './studioBenchStatus';
 import { useStarterLabelsShown } from './studioStarterGuide';
 import useStudioStarter from './useStudioStarter';
 import StudioTune from './StudioTune';
-import StudioVersion from './StudioVersion';
+import StudioVersionLine from './StudioVersionLine';
+import { benchPublishCall, studioVersionLine } from './versionLine';
 import StudioWork, { type TStudioWorkTab } from './StudioWork';
 import useStudioBenchLayout from './useStudioBenchLayout';
 import useStudioAmbientTuning from './useStudioAmbientTuning';
@@ -72,6 +75,7 @@ import useStudioTint, { studioBuildKey } from './useStudioTint';
 import { useStudioGridShown } from './studioPaper';
 import useStudioSize from './useStudioSize';
 import useFullscreenPanes from './useFullscreenPanes';
+import useFullscreenShown from './useFullscreenShown';
 import useStageViewForAgent from './useStageViewForAgent';
 import { useStageMotion } from './stageMotion';
 import type { TStageHeard, TStageTrouble } from './StudioStage';
@@ -111,7 +115,15 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
     togglePreview,
     togglePlayerParts,
   } = useStudioSize();
-  const fullPanes = useFullscreenPanes(size === 'full');
+  // Full screen fills the screen with the grid, not the stage alone, so the
+  // work pane and the chat can stand over the scene (Ivan, 2026-11-11).
+  const gridRef = useRef<HTMLDivElement>(null);
+  // `size` is what the member pressed for and what the stage asks the screen
+  // for; everything laid out for full screen follows the screen itself, so it
+  // changes in the frame the screen does and never before or after it
+  // (`useFullscreenShown.ts`).
+  const isScreenFull = useFullscreenShown(gridRef);
+  const fullPanes = useFullscreenPanes(isScreenFull);
   useStageViewForAgent(preview);
   const { motion, toggleMotion } = useStageMotion();
   const isGridShown = useStudioGridShown();
@@ -147,9 +159,6 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
   // the sound panel folded while it is.
   const benchRef = useRef<HTMLDivElement>(null);
   const { isWide } = useStudioBenchLayout(benchRef);
-  // Full screen fills the screen with the grid, not the stage alone, so the
-  // work pane and the chat can stand over the scene (Ivan, 2026-11-11).
-  const gridRef = useRef<HTMLDivElement>(null);
   const sharing = useStudioSharing();
   const picture = useScenePictures(t('studio.picture.files'), view);
   const animations = useStudioAnimations(view);
@@ -258,7 +267,9 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
     playing && !pausedForPublish,
   );
 
-  const chatBusy = useStudioChat().chat?.busy === true;
+  const { chat, work: chatWork } = useStudioChat();
+  const chatBusy = chat?.busy === true;
+  const chatAtRest = studioChatAtRest(chat, chatWork, project?.id);
   usePublishMakesRoomForAsk(
     publishing.draft !== undefined,
     publishing.publishing,
@@ -274,6 +285,19 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
   });
   const version = pack?.version;
   const cost = studioBenchCost(trouble, playing, scale);
+  const { standings } = useSceneReview();
+  const standing =
+    project?.sceneId !== undefined ? standings?.[project.sceneId] : undefined;
+  const versionLine =
+    project && version !== undefined
+      ? studioVersionLine({
+          version,
+          gallery: baseline.gallery,
+          record: project.published,
+          standing,
+          inspecting: Boolean(project.official || project.member),
+        })
+      : undefined;
 
   const newProject = () => setNaming(true);
   const closeNaming = useCallback(() => setNaming(false), []);
@@ -313,6 +337,7 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
         settingDesktop={keeping.settingDesktop}
         unfitReason={unfitWords}
         onShowProblems={showProblems}
+        publishCall={benchPublishCall(versionLine, chatAtRest)}
       />
     );
   }
@@ -327,7 +352,10 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
   if (project && !pack && !problems) {
     stage = (
       <div className="studio-stage__well">
-        <div className={`studio-stage studio-stage--${size}`} aria-busy="true">
+        <div
+          className={`studio-stage studio-stage--${isScreenFull ? 'full' : 'graph'}`}
+          aria-busy="true"
+        >
           <StudioStageLoading name={name} />
         </div>
       </div>
@@ -365,20 +393,19 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
         onHeard={onHeard}
         onDrawn={onDrawn}
         onExitFullscreen={exitFullscreen}
-        onToggleFullscreen={toggleFullscreen}
         fullscreenRef={gridRef}
         captureRef={stageCapture.live}
         controls={
           <>
             <StudioStageControls
-              isFullscreen={size === 'full'}
+              isFullscreen={isScreenFull}
               onFullscreen={toggleFullscreen}
               preview={preview}
               onPreview={togglePreview}
               hasPlayerParts={hasPlayerParts}
               onPlayerParts={togglePlayerParts}
               panes={
-                size === 'full'
+                isScreenFull
                   ? {
                       pane: fullPanes.pane,
                       chat: fullPanes.chat,
@@ -527,41 +554,22 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
           onLinkFolder={linkFolder}
           onOpenFile={sharing.openFile}
         />
-        {/* Beside the scene it belongs to and ahead of the status sentence:
-            the number is a property of the scene, and after a sentence it
-            read as a trailing afterthought. */}
-        {project && version !== undefined && (
-          <StudioVersion
-            version={version}
-            published={tuner.publishedVersion}
-            // Known only for the version this folder published itself: one
-            // published from another computer has no record here to compare.
-            changed={
-              project.published &&
-              project.published.version === tuner.publishedVersion
-                ? !project.published.unchanged
-                : undefined
-            }
-            look={state.look}
-          />
-        )}
-        {/* What the review said of it, beside its name and number, until it
-            is sent again (`SceneReviewMark`). Here and not in the ship row,
+        {/* Where the scene stands, beside the scene it belongs to: the
+            gallery and the bench in one sentence, the review's word, the copy
+            in the looks, and the stage's news. Here and not in the ship row,
             which is one row by design and full in German at the narrowest
             window. */}
-        {project && !project.official && !project.member && (
-          <SceneReviewMark sceneId={project.sceneId} />
-        )}
         {project && (
-          <span
-            className={`studio-bench__status is-${status.split('.').pop()}`}
-          >
-            <span className="studio-bench__lamp" aria-hidden="true" />
-            {t(status)}
-          </span>
+          <StudioVersionLine
+            line={versionLine}
+            standing={standing}
+            look={state.look}
+            stage={status}
+          />
         )}
-        {/* In the bar, so what an action says is in view wherever the page
-            was left when it was pressed. */}
+        {/* Drawn in the window's stack of notices (`NoticeDock`), so what an
+            action says is in view wherever the page was left when it was
+            pressed. */}
         <PlusToastStack<ISharingNotice>
           sources={{
             picture: picture.notice,
@@ -576,9 +584,9 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
 
       <div
         ref={gridRef}
-        className={`studio-bench__grid studio-bench__grid--${size}${isWide ? '' : ' is-single'}${size === 'full' ? ` is-full${fullPanes.pane ? ' is-pane-out' : ''}${fullPanes.chat && isWide ? ' is-chat-out' : ''}` : ''}`}
+        className={`studio-bench__grid studio-bench__grid--${isScreenFull ? 'full' : 'graph'}${isWide ? '' : ' is-single'}${isScreenFull ? ` is-full${fullPanes.pane ? ' is-pane-out' : ''}${fullPanes.chat && isWide ? ' is-chat-out' : ''}${fullPanes.slid ? ' is-sliding' : ''}` : ''}`}
         style={
-          size === 'full'
+          isScreenFull
             ? ({
                 '--studio-full-pane': `${fullPanes.height * 100}%`,
               } as CSSProperties)
@@ -591,9 +599,16 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
         <div className="studio-bench__main">
           <StudioStageArea
             stage={stage}
-            resizable={project !== undefined && size === 'graph'}
+            resizable={project !== undefined && !isScreenFull}
           >
             <StudioProblems problems={problems} trouble={trouble} />
+            <StudioCompileNotes
+              source={
+                problems || trouble?.kind === 'compile'
+                  ? undefined
+                  : (codeDraft?.pack ?? pack)?.source
+              }
+            />
           </StudioStageArea>
           <StudioWork
             panels={panels}
@@ -608,7 +623,7 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
               animations: { badge: animations?.length || undefined },
             }}
             end={
-              size === 'full' ? (
+              isScreenFull ? (
                 // The pane folds from its own row, as the chat does from its
                 // head (Ivan, 2026-11-12: "un collapse al bottom pane too").
                 <button
@@ -625,7 +640,7 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
           />
         </div>
 
-        {size === 'full' && (
+        {isScreenFull && (
           <StudioFullscreenPanes
             gridRef={gridRef}
             pane={fullPanes.pane}
@@ -640,7 +655,7 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
             version={version}
             captureStage={stageCapture.capture}
             fullScreen={
-              size === 'full' ? { onHide: fullPanes.toggleChat } : undefined
+              isScreenFull ? { onHide: fullPanes.toggleChat } : undefined
             }
           />
         )}

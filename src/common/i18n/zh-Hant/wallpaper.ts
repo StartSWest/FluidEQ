@@ -4,6 +4,8 @@ import type { Dictionary } from '../en';
 
 const wallpaper = {
   'wallpaper.action': '設定為桌面背景',
+  'wallpaper.scene.onDesktop': '已在桌面上播放',
+  'wallpaper.scene.another': '設定到另一台顯示器',
   'wallpaper.title': '桌面背景',
   'wallpaper.description': '將此場景放在桌面圖示後面，隨音樂移動或獨自平靜。',
   'wallpaper.manage.description': '每個顯示器在桌面圖示後面顯示的內容。',
@@ -20,6 +22,14 @@ const wallpaper = {
   'wallpaper.visualizer.unknown': '場景',
   'wallpaper.pauseOnBattery': '暫停電池電量',
   'wallpaper.pauseOnBattery.hint': '當電腦拔掉電源插頭時可節省電力。',
+  'wallpaper.frameRate': '幀率',
+  'wallpaper.frameRate.hint': '桌面場景的繪製頻率。30 流暢，且對電腦負擔輕。',
+  'wallpaper.frameRate.thirty': '30 幀',
+  'wallpaper.frameRate.sixty': '60 幀',
+  'wallpaper.frameRate.display': '顯示器',
+  'wallpaper.frameRate.thirty.hint': '流暢，對電腦負擔輕',
+  'wallpaper.frameRate.sixty.hint': '更流暢，工作量加倍',
+  'wallpaper.frameRate.display.hint': '顯示器的每一幀；使用電池時為 60',
   'wallpaper.motion': '運動',
   'wallpaper.motion.music': '隨著音樂',
   'wallpaper.motion.music.hint': '移動到正在播放的任何內容。',
@@ -43,6 +53,10 @@ const wallpaper = {
   'wallpaper.retry': '再試一次',
   'wallpaper.stop': '停止',
   'wallpaper.stopAll': '全部停止',
+  'wallpaper.pause': '暫停',
+  'wallpaper.resume': '繼續',
+  'wallpaper.pauseAll': '全部暫停',
+  'wallpaper.resumeAll': '全部繼續',
   'wallpaper.manage': '管理',
   'wallpaper.phase.playing': '演奏',
   'wallpaper.phase.starting': '開始',
@@ -71,6 +85,14 @@ const wallpaper = {
   'wallpaper.error.host': 'Windows 無法將場景放置在桌面上。再試一次。',
   'wallpaper.error.renderer': '場景無法在桌面上繪圖。再試一次。',
   'wallpaper.error.audio': '桌面場景失去了音樂訊號。再試一次。',
+  'wallpaper.error.peerNotPlayable':
+    'FluidWallpapers 正在播放你的桌面，無法播放此場景。該螢幕維持原本的顯示。',
+  'wallpaper.error.peerFailed':
+    'FluidWallpapers 正在播放你的桌面，但未能將此場景放到該螢幕上。再試一次。',
+  'wallpaper.peer.notice':
+    'FluidWallpapers 正在播放你的桌面。在這裡設定的場景會在那裡播放；播放方式（時段、冷靜、波形、滑鼠）在 FluidWallpapers 中設定。',
+  'wallpaper.peer.open': '在 FluidWallpapers 中開啟',
+  'wallpaper.status.inPeer': '正在 FluidWallpapers 中播放',
 } satisfies Partial<Dictionary>;
 
 export default wallpaper;

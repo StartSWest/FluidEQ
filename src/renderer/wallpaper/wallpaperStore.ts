@@ -1,28 +1,33 @@
 import { useSyncExternalStore } from 'react';
 import {
   isWallpaperState,
+  type IWallpaperPause,
   type IWallpaperStart,
   type IWallpaperState,
   type IWallpaperTuning,
   type TWallpaperDaylight,
 } from '../../common/wallpaper';
+import { DEFAULT_WALLPAPER_FRAME_RATE } from '../../common/wallpaperFrameRate';
 
 const INITIAL_STATE: IWallpaperState = {
   supported: false,
   displays: [],
   screens: [],
   pauseOnBattery: true,
+  frameRate: DEFAULT_WALLPAPER_FRAME_RATE,
 };
 
 export interface IWallpaperMutationState {
   pending: boolean;
-  kind?: 'start' | 'stop';
+  kind?: 'start' | 'stop' | 'pause';
 }
 
 interface IWallpaperBridge {
   getWallpaperState?: () => Promise<unknown>;
   startWallpaper?: (request: IWallpaperStart) => Promise<unknown>;
   stopWallpaper?: (displayIds?: number[]) => Promise<unknown>;
+  pauseWallpaper?: (request: IWallpaperPause) => Promise<unknown>;
+  openWallpaperInPeer?: () => Promise<unknown>;
   setSceneTuning?: (tuning: Record<string, IWallpaperTuning>) => void;
   setGraphLook?: (lookId: string) => void;
   setGraphDaylight?: (daylight: TWallpaperDaylight) => void;
@@ -111,7 +116,7 @@ export const useWallpaperMutation = (): IWallpaperMutationState =>
   );
 
 const sendNow = async (
-  kind: 'start' | 'stop',
+  kind: IWallpaperMutationState['kind'] & string,
   send: (api: IWallpaperBridge) => Promise<unknown> | undefined,
   failed: () => IWallpaperState,
 ): Promise<IWallpaperState> => {
@@ -150,7 +155,7 @@ const sendNow = async (
 let inFlight: Promise<unknown> = Promise.resolve();
 
 const mutate = (
-  kind: 'start' | 'stop',
+  kind: IWallpaperMutationState['kind'] & string,
   send: (api: IWallpaperBridge) => Promise<unknown> | undefined,
   failed: () => IWallpaperState,
 ): Promise<IWallpaperState> => {
@@ -212,3 +217,29 @@ export const stopWallpaper = (
     // with their Stop, rather than vanishing from the window while playing.
     () => state,
   );
+
+/**
+ * The person's Pause or Resume of monitors (without ids, every one). Main
+ * keeps it with each monitor's choice, and passes it on for monitors another
+ * app plays.
+ */
+export const pauseWallpaper = (
+  request: IWallpaperPause,
+): Promise<IWallpaperState> =>
+  mutate(
+    'pause',
+    (api) => api.pauseWallpaper?.(request),
+    // Unanswered, nothing is known to have changed.
+    () => state,
+  );
+
+/**
+ * Brings FluidWallpapers forward on its desktop settings, while its engine
+ * plays every monitor (`IWallpaperState.playedBy`): how its wallpapers play
+ * is set there. Main opens one fixed link; nothing here changes the state.
+ */
+export const openInFluidWallpapers = (): void => {
+  bridge()
+    ?.openWallpaperInPeer?.()
+    .catch(() => undefined);
+};

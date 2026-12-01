@@ -28,6 +28,9 @@ const plus = {
   'plus.gallery.sort.weekUpdatedChosen': 'Неделя: обновлённые',
   'plus.gallery.sort.weekUpdatedHint': 'новая версия',
   'plus.gallery.notMine': 'Ещё не мои',
+  'plus.gallery.wallpapers': 'Живые обои',
+  'plus.gallery.wallpapersHint':
+    'Показывать и живые обои, созданные в FluidWallpapers',
   'plus.gallery.empty.weekNew': 'На этой неделе новых сцен пока нет.',
   'plus.gallery.empty.weekUpdated': 'На этой неделе сцены пока не обновлялись.',
   'plus.gallery.empty.allMine': 'Все сцены отсюда вам уже доступны.',
@@ -73,6 +76,7 @@ const plus = {
   'plus.card.updateTo': 'Обновить до v{version}',
   'plus.version.new': 'Новая версия',
   'plus.card.newScene': 'Новая',
+  'plus.card.wallpaper': 'Обои',
   'plus.move.badge': '3D',
   'plus.move.title': '3D-сцена, которую можно двигать',
   'plus.move.drag': 'тянуть',
@@ -88,33 +92,8 @@ const plus = {
   'plus.version.title': 'Версии',
   'plus.version.pageLine': 'Версия {version} · {date}',
   'plus.version.whatsNew': 'Что нового в версии {version}',
-  'plus.version.all': 'Все версии ({count})',
   'plus.version.short': 'v{version}',
-  'plus.version.noNote': 'Без заметки',
-  'plus.version.play': 'Включить',
-  'plus.version.playLabel': 'Включить версию {version}',
-  'plus.version.playing': 'Включена',
-  'plus.version.playingLine':
-    'У вас включена версия {version}, сохранённая на этом компьютере.',
-  'plus.version.backToNewest': 'Вернуться к новейшей',
-  'plus.version.keptHere': 'Сохранена на этом компьютере',
-  'plus.version.current': 'Текущая',
-  'plus.version.inLooks': 'В ваших оформлениях',
-  'plus.version.onlyOne': 'Пока это единственная версия.',
   'plus.version.youHaveOut': 'У вас v{have} · вышла v{version}',
-  'plus.version.saveShort': 'Сохранить',
-  'plus.version.saveLabel': 'Сохранить версию {version} на этом компьютере',
-  'plus.version.saving': 'Сохранение…',
-  'plus.version.cancelSave': 'Отмена',
-  'plus.version.saved':
-    'Сохранено. Версия {version} останется вашей, даже когда её не будет на сервере.',
-  'plus.version.gone': 'Больше нет на сервере',
-  'plus.version.failGone': 'На сервере больше нет версии {version}.',
-  'plus.version.failOffline':
-    'Не удалось связаться с сервером. Попробуйте ещё раз.',
-  'plus.version.failSignedOut': 'Войдите, чтобы сохранить версию.',
-  'plus.version.failNotOwned': 'Сохранить можно только свою сцену.',
-  'plus.version.failFailed': 'Не удалось сохранить версию {version}.',
   'plus.card.open': 'Открыть «{name}»',
 
   'plus.like.label': 'Лайкнуть «{name}» (лайков: {count})',
@@ -205,18 +184,18 @@ const plus = {
   'plus.welcome.scene.prismBloom': 'Цветок-призма',
 
   // The tab before signing in (`VisualizersSignedOut`).
-  'plus.signedOut.title.one': '{count} сцена — за наш счёт.',
+  'plus.signedOut.title.one': 'Ваша первая сцена — за наш счёт.',
   'plus.signedOut.title.few': 'Ваши первые {count} сцены — за наш счёт.',
   'plus.signedOut.title.many': 'Ваши первые {count} сцен — за наш счёт.',
   'plus.signedOut.title.other': 'Ваши первые {count} сцены — за наш счёт.',
   'plus.signedOut.line':
-    'Создайте бесплатный аккаунт и получите стартовые кредиты. Каждый кредит — это сцена, которая останется у вас навсегда.',
+    'Создайте бесплатный аккаунт и получите стартовый кредит. Это сцена, которая останется у вас навсегда.',
   'plus.signedOut.free.title': 'Бесплатно, без аккаунта',
   'plus.signedOut.free.body':
     'Эквалайзер, аудиоэффекты, воспроизведение музыки и стандартные стили графика FluidEQ. Пользуйтесь ими, вообще не регистрируясь.',
   'plus.signedOut.account.title': 'С бесплатным аккаунтом',
   'plus.signedOut.account.body':
-    'Получайте сцены из галереи (первые — бесплатно) и создавайте свои сцены в «Студии».',
+    'Получайте сцены из галереи (первую — бесплатно) и создавайте свои сцены в «Студии».',
   'plus.signedOut.create': 'Создать бесплатный аккаунт',
   'plus.signedOut.createSub.one': 'и получить {count} сцену',
   'plus.signedOut.createSub.few': 'и получить {count} сцены',
@@ -241,10 +220,10 @@ const plus = {
   'plus.signedOut.offerTitle.many': '{count} сцен бесплатно',
   'plus.signedOut.offerTitle.other': '{count} сцены бесплатно',
   'plus.signedOut.offerBody':
-    'Бесплатный аккаунт начинается с кредита на каждую, и каждая полученная сцена остаётся вашей навсегда.',
+    'Бесплатный аккаунт начинается с одного кредита, и каждая полученная сцена остаётся вашей навсегда.',
   'plus.signedOut.step.create': 'Создайте аккаунт',
   'plus.signedOut.step.confirm': 'Подтвердите почту',
-  'plus.signedOut.step.pick': 'Выберите сцены, которые оставите себе',
+  'plus.signedOut.step.pick': 'Выберите сцену, которую оставите себе',
   'plus.add.notOwned':
     'Сначала получите «{name}»: это стоит один кредит, и после этого она попадёт в ваши оформления.',
 } as const;

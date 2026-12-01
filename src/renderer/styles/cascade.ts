@@ -120,7 +120,7 @@ import './VisualizersSignedOut.scss';
 import './WallpaperMonitors.scss';
 import './WallpaperControls.scss';
 import './Studio.scss';
-import './StudioVersion.scss';
+import './StudioVersionLine.scss';
 import './StudioControls.scss';
 import './SceneChoice.scss';
 import './Lighting.scss';
@@ -190,9 +190,11 @@ import './LibraryPlaceBar.scss';
 import './LibrarySections.scss';
 import './Karaoke.scss';
 import './LookDesigner.scss';
-import './SceneUpdateNotice.scss';
 import './GraphSceneRemove.scss';
 import './LookPicker.scss';
+// The grips of a menu its reader sizes: the look picker's window and the
+// Studio's project picker (`ResizableMenu.tsx`).
+import './ResizableMenu.scss';
 import './GraphTheme.scss';
 // The curves' names in the plot's corner, over the strip's own button rule.
 import './GraphCornerLegend.scss';
@@ -207,7 +209,6 @@ import './PresetsBar.scss';
 import './SidebarSection.scss';
 import './AutoEQ.scss';
 import './EqCurveChart.scss';
-import './SquiglinkImport.scss';
 import './ImportEarsPick.scss';
 import './AutoEQPanel.scss';
 import './MyCurves.scss';
@@ -222,13 +223,13 @@ import './WaveformVisualizer.scss';
 // The playing preset's plate over the titlebar's wave, and its card: over
 // the meter's own rules and the pick's.
 import './WavePreset.scss';
+// Its panel's search, rows and stars, after the panel they live in.
+import './WavePresetSearch.scss';
 import './Convolution.scss';
 import './LabelledKnob.scss';
 import './DspRoom.scss';
 import './LanguagePicker.scss';
 import './ActionsMenu.scss';
-import './UpdateNotice.scss';
-import './SpeechMemoryNotice.scss';
 import './SongEqNotice.scss';
 import './PlusTermsNotice.scss';
 import './SceneReviewNotice.scss';
@@ -246,13 +247,19 @@ import './FeatureTour.scss';
 import './HelpGuide.scss';
 import './PlayerIcon.scss';
 import './ToneKnob.scss';
+// Tilt's two directions beside its dial, on the EQ page and in the amp.
+import './ToneTiltEnds.scss';
 import './WindowModeSwitch.scss';
 import './MiniPlayer.scss';
+// The curves over the amp's top panel while its sound is tuned.
+import './PlayerTuneCurves.scss';
 import './RemoteAudio.scss';
 import './RemoteAudioGroup.scss';
 import './Euphoria.scss';
 // A scene's window colours: under the Window colours menu and on the Tune tab.
 import './SceneWindowColours.scss';
+// The small window painted in them, under the swatches.
+import './WindowColoursPreview.scss';
 // FluidEQ's colour picker, opened from those swatches.
 import './ColourPickerPopover.scss';
 import './SceneAmbient.scss';
@@ -262,6 +269,9 @@ import './ScenePointerLayer.scss';
 import './SceneColumn.scss';
 import './EngineTroubleNotice.scss';
 import './EngineUpdateNotice.scss';
+// The stack every notice above is drawn in, after the sheets of the notices
+// it places.
+import './NoticeDock.scss';
 import './AudioEngineDialog.scss';
 import './EngineKeyDialog.scss';
 import './TuningAgentDialog.scss';

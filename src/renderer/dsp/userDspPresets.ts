@@ -15,6 +15,7 @@ import {
   cleanUserPresetName,
   readUserPresetList,
   uniqueUserPresetName,
+  type IPresetForumPost,
   type IUserDspPreset,
 } from '../../common/userPresetsFile';
 import { readUserPresets, writeUserPresets } from '../utils/equalizerApi';
@@ -188,11 +189,18 @@ export const newUserPresetId = (): string =>
     .toString(36)
     .slice(2, 6)}`;
 
+/** Where a preset came from or went out: kept with it across edits. */
+interface IPresetOrigin {
+  sharedId?: string;
+  forumPost?: IPresetForumPost;
+}
+
 const presetOf = (
   id: string,
   name: string,
   settings: IDspSettings,
   curve: IEqSettings | undefined,
+  { sharedId, forumPost }: IPresetOrigin = {},
 ): IUserDspPreset => {
   const tone = portableDspCurve(curve);
   return {
@@ -200,6 +208,8 @@ const presetOf = (
     name,
     settings: portableDspChainSettings(settings),
     ...(tone ? { curve: tone } : {}),
+    ...(sharedId ? { sharedId } : {}),
+    ...(forumPost ? { forumPost } : {}),
   };
 };
 
@@ -242,22 +252,68 @@ export const addUserDspPreset = (
   name: string,
   settings: IDspSettings,
   curve: IEqSettings | undefined,
-  id: string = newUserPresetId(),
+  id?: string,
+  origin?: IPresetOrigin,
 ): Promise<IUserDspPreset> =>
   change((current) => {
     const saved = presetOf(
-      id,
+      id ?? newUserPresetId(),
       uniqueUserPresetName(
         name,
         current.map((preset) => preset.name),
       ),
       settings,
       curve,
+      origin,
     );
     return { next: [saved, ...current], value: saved };
   });
 
-/** A preset's rack and curve replaced; its name and place kept. */
+/**
+ * The short link a preset of the listener's was shared under, kept with it
+ * so its notes can show what people made of it. A preset that already names
+ * a link keeps that one: a preset taken in from somebody's link and shared
+ * again is still rated under the link it came by.
+ */
+export const rememberSharedId = (
+  id: string,
+  sharedId: string,
+): Promise<IUserDspPreset | undefined> =>
+  change((current) => {
+    const already = current.find((preset) => preset.id === id);
+    if (!already || already.sharedId) {
+      return { next: current, value: already };
+    }
+    const kept = { ...already, sharedId };
+    return {
+      next: current.map((preset) => (preset.id === id ? kept : preset)),
+      value: kept,
+    };
+  });
+
+/**
+ * The forum post a preset of the listener's went out as, or what became of
+ * it (taken out, shown again, updated); undefined forgets it, for a post
+ * that is gone from the forum.
+ */
+export const rememberForumPost = (
+  id: string,
+  forumPost: IPresetForumPost | undefined,
+): Promise<IUserDspPreset | undefined> =>
+  change((current) => {
+    const already = current.find((preset) => preset.id === id);
+    if (!already) {
+      return { next: current, value: undefined };
+    }
+    const { forumPost: _old, ...rest } = already;
+    const kept: IUserDspPreset = forumPost ? { ...rest, forumPost } : rest;
+    return {
+      next: current.map((preset) => (preset.id === id ? kept : preset)),
+      value: kept,
+    };
+  });
+
+/** A preset's rack and curve replaced; its name, place and links kept. */
 export const updateUserDspPreset = (
   id: string,
   settings: IDspSettings,
@@ -268,7 +324,7 @@ export const updateUserDspPreset = (
     if (!already) {
       return { next: current, value: undefined };
     }
-    const saved = presetOf(id, already.name, settings, curve);
+    const saved = presetOf(id, already.name, settings, curve, already);
     return {
       next: current.map((preset) => (preset.id === id ? saved : preset)),
       value: saved,
@@ -308,7 +364,8 @@ export const duplicateUserDspPreset = (
     if (at < 0) {
       return { next: current, value: undefined };
     }
-    const source = current[at];
+    // A copy is a preset of its own: never posted, whatever its source was.
+    const { forumPost: _post, ...source } = current[at];
     const copy: IUserDspPreset = {
       ...source,
       id: newUserPresetId(),

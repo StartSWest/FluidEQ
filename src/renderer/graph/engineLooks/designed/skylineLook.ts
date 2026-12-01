@@ -9,7 +9,12 @@ import { parseCssColour } from '../../../utils/oklab';
 import {
   CITY_DAY_INKS,
   CITY_INKS,
+  CITY_PANE_TALL,
   type CitySkylineLayout,
+  TOWER_EDGE_DAY,
+  TOWER_EDGE_MIN_WIDTH,
+  TOWER_EDGE_NIGHT,
+  TOWER_EDGE_PIXELS,
 } from '../../citySkyline';
 import { GLOW_LAYERS } from '../../figureGlow';
 import type { IEngineLookInput } from '../engineLookInput';
@@ -28,9 +33,10 @@ import {
  * `createSkylineTowers`, painted by the page in `LiveTraceCanvas`): the
  * stars, the moon's halo, the moon and its craters, the halo round the
  * towers, the towers — each in its own colour where the palette gives one
- * a piece — the haze along the foot of the block, the windows where the
- * towers are filled, the beacons on the masts, and where they are not
- * filled, the towers' outlines. Each copy in that order, as the page
+ * a piece — with a hairline of their own colour inside each block's edge
+ * where they are filled (`towerEdgeInk`), the haze along the foot of the
+ * block, the windows where the towers are filled, the beacons on the masts,
+ * and where they are not filled, the towers' outlines. Each copy in that order, as the page
  * paints it.
  *
  *   uLook[8]  the floor, the towers, the pitch between them, the first one's
@@ -44,8 +50,12 @@ import {
  *   uLook[13] the stars' grid: its left and top, a cell's size
  *   uLook[14] the grid's cells across and down, the beacons, the panes a
  *             floor has across
+ *   uLook[15] a setback's top storey's width for its windows, the windows'
+ *             inset, the panes a floor of it has across
  *   texel (i, BLOCK_ROW + b)  tower i's block b: its corner and size
- *   texel (i, TOWER_ROW)      tower i's middle and floors
+ *   texel (i, TOWER_ROW)      tower i's middle and floors, the floors laid
+ *                             across its full width, the first floor of its
+ *                             setback's top storey (`ICityTower`)
  *   texel (i, HEAT_ROW)       tower i's own colour
  *   texel (i, FLOOR_ROW + r)  tower i's floors 4r to 4r + 3: each a floor's
  *                             lit panes as bits
@@ -88,15 +98,33 @@ const int CIRCLE_ROW = ${CIRCLE_ROW};
 const int BEACON_ROW = ${BEACON_ROW};
 const int FLOOR_ROW = ${FLOOR_ROW};
 
-// How lit tower i's pane is on floor fl, column c: 1 lit, 0 dark, -1 none.
-float skylinePane(int i, int fl, int c) {
-  vec4 tower = texelFetch(uLookData, ivec2(i, TOWER_ROW), 0);
-  if (fl < 0 || fl >= int(tower.y + 0.5) || c < 0 || c >= int(uLook[14].w + 0.5)) {
+// The window grid floor fl of a tower stands on (cityFloorGrid on the
+// page): its width, its first pane's inset, its panes across. None, 0
+// across, for the wall at a setback's ledge.
+vec3 skylineGrid(vec4 tower, int fl) {
+  if (fl < int(tower.z + 0.5)) {
+    return vec3(uLook[9].x, uLook[9].w, uLook[14].w);
+  }
+  return fl >= int(tower.w + 0.5) ? uLook[15].xyz : vec3(0.0);
+}
+
+// How lit tower i's pane is on floor fl, column c of its grid: 1 lit,
+// 0 dark, -1 none.
+float skylinePane(vec4 tower, int i, int fl, int c, int across) {
+  if (fl < 0 || fl >= int(tower.y + 0.5) || c < 0 || c >= across) {
     return -1.0;
   }
   vec4 floors = texelFetch(uLookData, ivec2(i, FLOOR_ROW + fl / ${FLOORS_A_TEXEL}), 0);
   float mask = floors[fl % ${FLOORS_A_TEXEL}];
   return mod(floor(mask / exp2(float(c))), 2.0);
+}
+
+// A tower's colour as its outline paints it (towerEdgeInk on the page):
+// a step toward white by night, toward black by day.
+vec3 skylineEdge(vec3 colour) {
+  return lookOnLight()
+    ? mix(colour, vec3(0.0), ${f(TOWER_EDGE_DAY)})
+    : mix(colour, vec3(1.0), ${f(TOWER_EDGE_NIGHT)});
 }
 
 vec4 skylineCopy(vec4 picture, vec2 p, int copy) {
@@ -127,9 +155,15 @@ vec4 skylineCopy(vec4 picture, vec2 p, int copy) {
   int reach = min(${SIDE}, int(ceil(around / pitch)) + 1);
   float body = 0.0;
   float outline = 1e5;
+  // The outline over a filled tower: a band one device pixel wide just
+  // inside each block's edge, as the page strokes it (outlineTowers).
+  float band = lookPixel() * ${f(TOWER_EDGE_PIXELS)};
+  float edges = 0.0;
   float each[${SIDE * 2 + 1}];
+  float eachEdge[${SIDE * 2 + 1}];
   for (int k = 0; k < ${SIDE * 2 + 1}; k++) {
     each[k] = 0.0;
+    eachEdge[k] = 0.0;
     int i = near + k - ${SIDE};
     if (k - ${SIDE} < -reach || k - ${SIDE} > reach || i < 0 || i >= towers) {
       continue;
@@ -141,9 +175,13 @@ vec4 skylineCopy(vec4 picture, vec2 p, int copy) {
       }
       float sd = nightBox(q, block.xy + block.zw * 0.5, block.zw * 0.5);
       each[k] = max(each[k], lookFill(sd));
+      if (block.z >= ${f(TOWER_EDGE_MIN_WIDTH)}) {
+        eachEdge[k] = max(eachEdge[k], lookFill(sd) - lookFill(sd + band));
+      }
       outline = min(outline, abs(sd));
     }
     body = max(body, each[k]);
+    edges = max(edges, eachEdge[k]);
   }
   if (glowing) {
     vec3 glow = dsGlowPaint(q);
@@ -159,9 +197,11 @@ vec4 skylineCopy(vec4 picture, vec2 p, int copy) {
         int i = clamp(near + k - ${SIDE}, 0, max(0, towers - 1));
         vec3 own = texelFetch(uLookData, ivec2(i, HEAT_ROW), 0).rgb;
         picture = lookOver(picture, lookPaint(own, dsOpacity() * dsFillOpacity() * each[k]));
+        picture = lookOver(picture, lookPaint(skylineEdge(own), dsOpacity() * eachEdge[k]));
       }
     } else {
       picture = lookOver(picture, lookPaint(dsPaint(q), dsOpacity() * dsFillOpacity() * body));
+      picture = lookOver(picture, lookPaint(skylineEdge(dsPaint(q)), dsOpacity() * edges));
     }
   }
 
@@ -176,7 +216,6 @@ vec4 skylineCopy(vec4 picture, vec2 p, int copy) {
 
   // The windows, dark then lit, on filled towers.
   if (dsFilled()) {
-    float width = uLook[9].x;
     float pane = uLook[9].y;
     float storey = uLook[9].z;
     // Dark, lit.
@@ -186,19 +225,20 @@ vec4 skylineCopy(vec4 picture, vec2 p, int copy) {
       if (i < 0 || i >= towers) {
         continue;
       }
-      float x = texelFetch(uLookData, ivec2(i, TOWER_ROW), 0).x;
-      float from = x - width * 0.5 + uLook[9].w;
+      vec4 tower = texelFetch(uLookData, ivec2(i, TOWER_ROW), 0);
       int row = int(floor((floorY - q.y) / storey));
-      int column = int(floor((q.x - from) / (pane * 2.0)));
       for (int n = 0; n < 4; n++) {
         int fl = row - 1 + n / 2;
-        int c = column + n % 2;
-        float state = skylinePane(i, fl, c);
+        // Each floor on its own grid: a setback's top storey is narrower.
+        vec3 grid = skylineGrid(tower, fl);
+        float from = tower.x - grid.x * 0.5 + grid.y;
+        int c = int(floor((q.x - from) / (pane * 2.0))) + n % 2;
+        float state = skylinePane(tower, i, fl, c, int(grid.z + 0.5));
         if (state < 0.0) {
           continue;
         }
         vec2 corner = vec2(from + float(c) * pane * 2.0, floorY - float(fl + 1) * storey);
-        vec2 size = vec2(pane, pane * 1.35);
+        vec2 size = vec2(pane, pane * ${f(CITY_PANE_TALL)});
         float cover = lookFill(nightBox(q, corner + size * 0.5, size * 0.5));
         if (state > 0.5) {
           panes.y = max(panes.y, cover);
@@ -281,8 +321,14 @@ const step = (
     blocks.slice(0, BLOCKS).forEach((block, at) => {
       put(BLOCK_ROW + at, index, [...block]);
     });
-    const floors = windows.towers[index]?.floors ?? [];
-    put(TOWER_ROW, index, [windows.towers[index]?.x ?? 0, floors.length, 0, 0]);
+    const tower = windows.towers[index];
+    const floors = tower?.floors ?? [];
+    put(TOWER_ROW, index, [
+      tower?.x ?? 0,
+      floors.length,
+      tower?.lower ?? 0,
+      tower?.upper ?? 0,
+    ]);
     const [red, green, blue] = parseCssColour(heat?.[index] ?? '')?.rgb ?? [
       0, 0, 0,
     ];
@@ -354,6 +400,14 @@ const step = (
     grid.rows,
     city.beacons.length,
     windows.across,
+  );
+  setLookVector(
+    input,
+    15,
+    windows.upper.width,
+    windows.upper.insetX,
+    windows.upper.across,
+    0,
   );
 };
 

@@ -4,8 +4,9 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import LookIcon from '../icons/LookIcon';
+import SceneClip from '../plus/SceneClip';
 import { useTranslation } from '../utils/I18nContext';
+import { useOnePlaying, useTileAttention } from '../utils/onePlaying';
 import GraphSceneRemove from './GraphSceneRemove';
 import GraphSceneReport from './GraphSceneReport';
 import type { TFreshness } from './lookPickerFilter';
@@ -16,7 +17,10 @@ import {
   type IStyleRow,
 } from './lookPickerRows';
 import { LockBadge, SceneThumbnail } from './lookPickerParts';
-import { OriginMark, useSceneCaption } from './LookPickerTiles';
+import { OriginMark, SceneMaker, useSceneCaption } from './LookPickerTiles';
+import { LookTileScope } from './LookStyleGrid';
+import LookTileArt from './LookTileArt';
+import useTileClip from './lookTileClips';
 
 interface ILookPickerDetailsProps {
   value: string;
@@ -26,6 +30,8 @@ interface ILookPickerDetailsProps {
   /** The list's one Tab stop. */
   stop: string | undefined;
   onChoose: (lookId: string) => void;
+  /** Leaves the picker, for a maker's page; none draws makers plain. */
+  onLeave?: () => void;
 }
 
 /**
@@ -47,6 +53,7 @@ export default function LookPickerDetails({
   freshness,
   stop,
   onChoose,
+  onLeave,
 }: ILookPickerDetailsProps) {
   const { t } = useTranslation();
   return (
@@ -71,45 +78,78 @@ export default function LookPickerDetails({
           selected={row.id === value}
           tabbable={row.id === stop}
           onChoose={onChoose}
+          onLeave={onLeave}
         />
       ))}
-      {styles.map((row) => (
-        <div key={row.id} className="look-picker__item" role="listitem">
-          <button
-            type="button"
-            className={`look-picker__pick look-picker__row${
-              row.id === value ? ' is-selected' : ''
-            }`}
-            aria-pressed={row.id === value}
-            tabIndex={row.id === stop ? 0 : -1}
-            title={row.name}
-            onClick={() => onChoose(row.id)}
-          >
-            <span className="look-picker__row-art look-picker__art--style">
-              <LookIcon
-                className="look-picker__drawing"
-                style={row.look.style}
-                palette={row.look.palette}
-                colours={row.look.colours}
-              />
-            </span>
-            <span className="look-picker__name">{row.name}</span>
-            <span className="look-picker__flags" />
-            <span className="look-picker__cell look-picker__cell--from">
-              <OriginMark row={row} />
-              <span className="look-picker__caption-text">
-                {row.yours ? t('graph.member.mine') : t('account.plus.eyebrow')}
-              </span>
-            </span>
-            <span className="look-picker__cell look-picker__cell--kind">
-              <span className="look-picker__caption-text">
-                {`${t('graph.picker.styles')} · ${t(FAMILY_KEYS[row.family])}`}
-              </span>
-            </span>
-            <span className="look-picker__cell" />
-          </button>
-        </div>
-      ))}
+      {/* Each standard look's small picture drawn live, as the grid's are
+          (`LookStyleGrid`): one loop and one sound for the whole list. */}
+      <LookTileScope>
+        {styles.map((row) => (
+          <StyleRow
+            key={row.id}
+            row={row}
+            selected={row.id === value}
+            tabbable={row.id === stop}
+            onChoose={onChoose}
+          />
+        ))}
+      </LookTileScope>
+    </div>
+  );
+}
+
+function StyleRow({
+  row,
+  selected,
+  tabbable,
+  onChoose,
+}: {
+  row: IStyleRow;
+  selected: boolean;
+  tabbable: boolean;
+  onChoose: (lookId: string) => void;
+}) {
+  const { t } = useTranslation();
+  // Live while it is the one tile that plays (`onePlaying.ts`).
+  const { attention, handlers } = useTileAttention();
+  const playing = useOnePlaying(attention);
+  return (
+    <div
+      className="look-picker__item"
+      role="listitem"
+      onPointerEnter={handlers.onPointerEnter}
+      onPointerLeave={handlers.onPointerLeave}
+      onFocus={handlers.onFocus}
+      onBlur={handlers.onBlur}
+    >
+      <button
+        type="button"
+        className={`look-picker__pick look-picker__row${
+          selected ? ' is-selected' : ''
+        }`}
+        aria-pressed={selected}
+        tabIndex={tabbable ? 0 : -1}
+        title={row.name}
+        onClick={() => onChoose(row.id)}
+      >
+        <span className="look-picker__row-art look-picker__art--style">
+          <LookTileArt look={row.look} playing={playing} />
+        </span>
+        <span className="look-picker__name">{row.name}</span>
+        <span className="look-picker__flags" />
+        <span className="look-picker__cell look-picker__cell--from">
+          <OriginMark row={row} />
+          <span className="look-picker__caption-text">
+            {row.yours ? t('graph.member.mine') : t('account.plus.eyebrow')}
+          </span>
+        </span>
+        <span className="look-picker__cell look-picker__cell--kind">
+          <span className="look-picker__caption-text">
+            {`${t('graph.picker.styles')} · ${t(FAMILY_KEYS[row.family])}`}
+          </span>
+        </span>
+        <span className="look-picker__cell" />
+      </button>
     </div>
   );
 }
@@ -120,19 +160,33 @@ function SceneRow({
   selected,
   tabbable,
   onChoose,
+  onLeave,
 }: {
   row: IPlusRow;
   fresh: TFreshness | undefined;
   selected: boolean;
   tabbable: boolean;
   onChoose: (lookId: string) => void;
+  onLeave?: () => void;
 }) {
   const { t } = useTranslation();
   // The maker in its own column; the caption's version, or its note.
   const { text, version } = useSceneCaption(row, undefined);
   const note = useSceneCaption(row, fresh);
+  // The scene's published clip over its picture while this is the one tile
+  // that plays, as on a grid tile (`lookTileClips.tsx`): the whole item
+  // answers, its report and remove buttons included.
+  const { attention, handlers } = useTileAttention();
+  const clip = useTileClip(row.thumbnail, attention);
   return (
-    <div className="look-picker__item" role="listitem">
+    <div
+      className="look-picker__item"
+      role="listitem"
+      onPointerEnter={handlers.onPointerEnter}
+      onPointerLeave={handlers.onPointerLeave}
+      onFocus={handlers.onFocus}
+      onBlur={handlers.onBlur}
+    >
       <button
         type="button"
         className={`look-picker__pick look-picker__row${
@@ -145,6 +199,7 @@ function SceneRow({
       >
         <span className="look-picker__row-art">
           <SceneThumbnail row={row} />
+          {clip && <SceneClip url={clip} className="look-picker__clip" />}
         </span>
         <span className="look-picker__name">
           <span className="look-picker__name-text">{row.name}</span>
@@ -160,10 +215,9 @@ function SceneRow({
           )}
           {row.locked && <LockBadge label={t('graph.scene.badge')} />}
         </span>
-        <span className="look-picker__cell look-picker__cell--from">
-          <OriginMark row={row} />
-          <span className="look-picker__caption-text">{text}</span>
-        </span>
+        {/* The maker's column, held open: who made it stands over it
+            beside the pick (below), so it can lead to their page. */}
+        <span className="look-picker__cell look-picker__cell--from" />
         <span className="look-picker__cell look-picker__cell--kind">
           <span className="look-picker__caption-text">
             {row.categories
@@ -179,6 +233,9 @@ function SceneRow({
           {version}
         </span>
       </button>
+      <span className="look-picker__cell look-picker__cell--from look-picker__cell--maker">
+        <SceneMaker row={row} text={text} namesMaker onLeave={onLeave} />
+      </span>
       {row.author && <GraphSceneReport lookId={row.id} name={row.name} />}
       <GraphSceneRemove lookId={row.id} name={row.name} />
     </div>

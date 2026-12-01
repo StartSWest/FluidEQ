@@ -35,6 +35,8 @@ interface ILibraryLyricsActionsProps {
   onRemoved: () => void;
   /** Where the words came from, said on the first row. */
   source: ReactNode;
+  /** The song's lyrics language, beside it, where the song has others. */
+  language?: ReactNode;
 }
 
 /**
@@ -53,6 +55,7 @@ const LibraryLyricsActions = ({
   onFind,
   onRemoved,
   source,
+  language,
 }: ILibraryLyricsActionsProps) => {
   const { t } = useTranslation();
   const questionId = useId();
@@ -167,6 +170,7 @@ const LibraryLyricsActions = ({
     <>
       <div className="library-lyrics__source-row">
         {source}
+        {language}
         {/* Held still while its question is open, not taken away: the row
             keeps its height and nothing under the words moves. */}
         <button

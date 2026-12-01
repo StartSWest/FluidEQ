@@ -81,6 +81,9 @@ const studioChat = {
   'studioChat.failed.tooLong':
     'このチャットは長くなりすぎて、Claude が読めません。圧縮するか、新しいチャットを始めてください。',
   'studioChat.failed.said': 'Claude Code の応答:「{words}」',
+  'studioChat.failed.model':
+    'Claude Code がこのモデルを拒否しました。ご利用の Claude プランまたはアカウントには含まれていません。別のモデルを選んでから、もう一度お試しください。',
+  'studioChat.modelOthers': 'その他のバージョン',
   'studioChat.placeholderFirst': 'シーンを説明してください…',
   'studioChat.placeholder':
     '変更を頼んでみましょう。例：「スネアに合わせてライトを光らせて」',
@@ -127,6 +130,14 @@ const studioChat = {
   'studioChat.step.pictureNow': '画像 {file} を作成中…',
   'studioChat.step.make': 'Higgsfield で作成しました',
   'studioChat.step.makeNow': 'Higgsfield で作成中…',
+  'studioChat.step.makeAsked': 'Higgsfield に依頼しました',
+  'studioChat.made.working': 'Higgsfield が画像を作成中…',
+  'studioChat.made.fetching': '画像を取り込み中…',
+  'studioChat.made.refused': 'Higgsfield はこの画像を作成できませんでした。',
+  'studioChat.made.unreadable':
+    'Higgsfield は画像を作成しましたが、チャットに取り込めませんでした。',
+  'studioChat.made.unfinished':
+    '返答が終わった時点で、Higgsfield はこの画像を作り終えていませんでした。',
   'studioChat.ask.toolTitle': 'Claude に {tool} の使用を許可しますか？',
   'studioChat.ask.toolBody':
     'あなた自身の Claude Code のツールまたはプラグインです。許可した場合にのみ、このコンピューター上であなたのアカウントで実行されます。',
@@ -236,7 +247,7 @@ const studioChat = {
   'studioChat.limits.resets': '{time} にリセット',
   'studioChat.limits.asOf': '{time} 時点 · Claude が答えるたびに更新',
   'studioChat.limits.none':
-    'Claude がメッセージに答えると、5 時間と週ごとの上限がここに表示されます。',
+    'Claude Code からこのアカウントの 5 時間と週ごとの上限を取得できませんでした。次に開いたときにもう一度確認します。',
   'studioChat.context.tokensOf': '{window} トークン中 {used}',
   'studioChat.context.explain':
     'メッセージごとに会話全体が送られます。圧縮するとここまでが要約され、以降のメッセージが軽くなります。',
@@ -266,6 +277,9 @@ const studioChat = {
   'studioChat.accounts.higgsfieldSignIn': 'Higgsfield でサインイン',
   'studioChat.accounts.higgsfieldAbout': 'Higgsfield とは？',
   'studioChat.accounts.checkAgain': 'もう一度確認',
+  'studioChat.accounts.higgsfieldChecking':
+    'Claude Code で Higgsfield を探しています…',
+  'studioChat.accounts.checking': '確認中…',
 } as const;
 
 export default studioChat;

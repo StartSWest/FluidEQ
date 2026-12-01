@@ -4,6 +4,8 @@ import type { Dictionary } from '../en';
 
 const wallpaper = {
   'wallpaper.action': '데스크탑 배경으로 설정',
+  'wallpaper.scene.onDesktop': '데스크탑에서 재생 중',
+  'wallpaper.scene.another': '다른 모니터에도 설정',
   'wallpaper.title': '데스크탑 배경',
   'wallpaper.description':
     '이 장면을 데스크탑 아이콘 뒤에 두고 음악과 함께 움직이거나 그 자체로 조용히 움직이세요.',
@@ -24,6 +26,16 @@ const wallpaper = {
   'wallpaper.pauseOnBattery': '배터리 전원 일시중지',
   'wallpaper.pauseOnBattery.hint':
     '이 컴퓨터의 플러그를 뽑으면 전원이 절약됩니다.',
+  'wallpaper.frameRate': '프레임 속도',
+  'wallpaper.frameRate.hint':
+    '데스크톱 장면을 그리는 빈도입니다. 30은 부드럽고 PC에 가볍습니다.',
+  'wallpaper.frameRate.thirty': '30fps',
+  'wallpaper.frameRate.sixty': '60fps',
+  'wallpaper.frameRate.display': '디스플레이',
+  'wallpaper.frameRate.thirty.hint': '부드럽고 PC에 가벼움',
+  'wallpaper.frameRate.sixty.hint': '더 부드럽지만 작업량은 두 배',
+  'wallpaper.frameRate.display.hint':
+    '모니터가 보여 주는 모든 프레임, 배터리에서는 60',
   'wallpaper.motion': '모션',
   'wallpaper.motion.music': '음악과 함께',
   'wallpaper.motion.music.hint': '재생 중인 항목으로 이동합니다.',
@@ -49,6 +61,10 @@ const wallpaper = {
   'wallpaper.retry': '다시 시도',
   'wallpaper.stop': '정지',
   'wallpaper.stopAll': '모두 중지',
+  'wallpaper.pause': '일시중지',
+  'wallpaper.resume': '재개',
+  'wallpaper.pauseAll': '모두 일시중지',
+  'wallpaper.resumeAll': '모두 재개',
   'wallpaper.manage': '관리하다',
   'wallpaper.phase.playing': '재생',
   'wallpaper.phase.starting': '시작',
@@ -84,6 +100,14 @@ const wallpaper = {
     '장면이 바탕 화면에 그릴 수 없습니다. 다시 시도해 보세요.',
   'wallpaper.error.audio':
     '데스크탑 장면의 음악 신호가 손실되었습니다. 다시 시도해 보세요.',
+  'wallpaper.error.peerNotPlayable':
+    'FluidWallpapers가 데스크탑을 재생 중이어서 이 장면을 재생할 수 없습니다. 해당 화면은 보여 주던 내용을 그대로 유지합니다.',
+  'wallpaper.error.peerFailed':
+    'FluidWallpapers가 데스크탑을 재생 중이지만 이 장면을 해당 화면에 놓지 못했습니다. 다시 시도해 보세요.',
+  'wallpaper.peer.notice':
+    'FluidWallpapers가 데스크탑을 재생하고 있습니다. 여기서 설정한 장면은 그곳에서 재생되며, 재생 방식(시간대, 진정, 파형, 마우스)은 FluidWallpapers에서 설정합니다.',
+  'wallpaper.peer.open': 'FluidWallpapers에서 열기',
+  'wallpaper.status.inPeer': 'FluidWallpapers에서 재생 중',
 } satisfies Partial<Dictionary>;
 
 export default wallpaper;

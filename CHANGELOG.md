@@ -6,6 +6,393 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 
 ---
 
+## 2.6.0
+
+### FluidEQ
+
+#### Auto EQ
+
+- **Smart EQ is now Auto EQ.** One panel on the EQ page decides each song's
+  sound: a song with a saved sound plays it, an album set to a sound plays it
+  on every song, and anything else plays the sound you picked last. The
+  button on the EQ page shows what is playing and why.
+- **Save a sound for a song.** Change the sound while a song plays and press
+  **Save for this song**; it comes back every time that song plays, and
+  **Save changes** keeps a later tweak. It works for songs from Spotify,
+  YouTube and the browser too, and their names are never kept. **Manage**
+  lists every saved song and album, and Reset all settings keeps them. Songs
+  saved in an earlier version moved over with you.
+- **A song's sound never overwrites your own EQ.** A preset saved for a song
+  or an album covers the preset, and the bands and Tone under it stay yours;
+  each song keeps its own changes apart.
+- **Album sounds.** Set a sound on an album's page in the Library and every
+  song on it plays that sound, except a song with its own.
+- **A song shared from another FluidEQ** over Share Audio plays this
+  computer's own song and album sounds.
+- **Smart correction measures each song and holds it.** It listens to the
+  song from the source and comes in while it measures, half a decibel at a
+  time, its curve forming on the graph; once it has stopped moving, the
+  correction is kept for that song alone, on top of any preset, and a song
+  without one plays without it. **Measure again** listens afresh.
+- **Smart correction corrects one way,** so its modes are gone, and it no
+  longer slows the window or the graph while it comes in.
+- **Saved EQs.** **Save EQ** beside the bands keeps the EQ you made under a
+  name, to give to songs and albums, which follow it when you update it. The
+  saved EQ's name loads one, and **Reload** puts back how it was saved; the
+  disk beside it saves, as **Save changes** to the one that is on, with
+  **Undo**, or as **Save as new EQ…**. **Manage saved EQs…** renames and
+  deletes them.
+
+#### Your microphone
+
+- **A new Mic tab shapes each microphone's own sound, in every app.** The
+  FluidEQ Engine works on the microphone itself, so every app that uses it
+  hears the result. Each microphone keeps its own settings.
+- **Nine stages, every one with presets of its own:** Low cut with a pop
+  guard, Noise cancelling, Gate, **Voice level**, which brings your voice to
+  one steady level (up when you are quiet or far from the mic, down when you
+  shout, never lifting the room between words), De-esser, EQ, Compressor,
+  Limiter and **Reverb**, from a vocal plate to a concert hall, stepping back
+  while you talk if you like.
+- **Profiles to start from:** Streaming, Podcast, Game chat, Singing,
+  Broadcast, Noisy room and Meetings; Laptop mic and Headset boom; singing
+  with a plate, a room or a hall; and voice effects: AM radio, Telephone,
+  Whisper and Megaphone.
+- **You see what each stage does as you speak:** your voice against the
+  gate, what the low cut and the cleaner take away, the level being held,
+  the shape of the reverb's tail. The tab shows the delay the engine
+  measures on your mic, and **Hear the final result** plays your processed
+  voice back to you (use headphones).
+- **Your mic's own effects can come off.** Many microphones carry their
+  maker's processing before FluidEQ hears them. The Mic tab lists it, takes
+  it off with one Windows permission, and puts it back exactly as it was.
+- The Mic tab needs the FluidEQ Engine; FluidEQ offers the engine update
+  when it starts.
+
+#### The equaliser and presets
+
+- **The EQ page in three tabs: Your EQ, Preset and Tone,** with each tab's
+  tools on its row and the bands right under the graph. **Clear EQ** clears
+  your bands and leaves the Tone alone; **Reset Tone** clears the Tone.
+- **Your own presets.** **New preset** makes one: a curve shaped on the
+  graph for the EQ and a rack for the DSP page, kept with your presets to
+  edit, rename or duplicate. Every preset card has a menu, on its button or
+  a right-click, and on FluidEQ's own presets it offers **Edit a copy**.
+- **Share a preset of yours.** Its card's Share button posts it to the
+  community on the Forum, **Copy share link** makes a short link that opens
+  it on fluideq.com and in FluidEQ, and **Export…** writes it for any forum,
+  as a file or as an Equalizer APO curve. **Import** takes a pasted post, a
+  link or a file, and a link you open asks before anything plays or saves.
+  Import refuses anything too large to be a preset, and takes from a name
+  the hidden characters that could make it read as another.
+- **Ratings and reviews for shared presets.** A preset that came to you by
+  a short link, or one you shared, shows its ratings in its notes on the
+  Preset tab: the average once three people have rated, and the newest
+  reviews. **Rate** gives it one to five stars and a few words, and
+  **Report** sends a preset or a review that breaks the rules to FluidEQ's
+  maker. A link you open shows the preset's stars and newest reviews before
+  you add it, and its page on fluideq.com shows them too.
+- **The playing preset on the title bar.** The wave at the top names the
+  preset that is playing; press it to switch to another, None or a
+  favourite, search every preset by name or by what it does, and star the
+  ones you like.
+- **A band's settings open over its slider.** Hold Shift on a band, or over
+  its point on the graph, to see and type its values; the arrows and Tab step
+  to the next band, and Ctrl and the mouse wheel over a band set its Q.
+- **More range on the graph, less in the way.** The View menu
+  chooses the frequency range (down to 10 Hz, or up to 30 kHz as studio
+  equalisers draw it) and the analyser's slope. Ctrl+W and Ctrl+S step
+  through Wave only, Wave with curves and Curves only. The shaded listening
+  bands over the plot and the Expanded view are gone.
+- **Headphone corrections** carries that name everywhere now, and opens on
+  My curves, with OPRA's library beside them.
+- **Every preset card draws its curve,** a preset is starred from its own
+  card, and its notes appear when the pointer rests on it.
+- **The Normalizer and the Master are yours, not the preset's.** No DSP
+  preset turns them on or off or sets them any more, and switching one keeps
+  the preset's name instead of turning it Custom.
+- **The DSP page's stages lie flat,** with the whole chain's bar across the
+  top of every filter, so the chain's preset is always at hand.
+- **Dynamics draws each band's curve,** with the band's level riding it live
+  and points you drag to shape it.
+- **Softer "s" sounds on more presets.** The De-esser now runs gently in
+  Default, Reference, Music, Warm, Air, Punch, Expansive, Late night and the
+  Jazz, Smooth jazz, Electronic, EDM and Lo-fi chains, leaving cymbals alone.
+- **The low and high cuts are heard the moment their dial turns.**
+- **A Dance-pop preset,** beside Pop, for pop made for the dance floor:
+  Madonna, Kylie Minogue, Lady Gaga, Dua Lipa, Demi Lovato. The kick on every
+  beat stands out over a sub left as mastered, the voice comes forward with
+  its "s" sounds kept soft, and the top opens airy and a little wider.
+
+#### The Library
+
+- **A new Library.** A rail of shelves with the folder tree inside it, a
+  breadcrumb, albums opened as a page with their details, and a right pane
+  with Now Playing, Up Next, Details and Lyrics. A **Plays** column counts
+  what you actually listened to, an artist's name opens their page with
+  every record they are on, and the Library opens where you left it.
+- **Lyrics as the song plays.** The Lyrics tab shows a song's words from its
+  tags or a lyrics file beside it, timed lines lit word by word; press a line
+  to play from there. Lyrics can be looked up on LRCLIB, Genius or
+  Musixmatch in your browser, imported in every common timed format or
+  pasted, and kept with the song for good. **Open in Karaoke** takes them to
+  the Karaoke Maker.
+- **Edit tags in the Library.** One song beside the list, or a whole album,
+  folder or selection as a page; **Fix tags** proposes the missing tags from
+  what the songs already say, each change ticked before it is written. Files
+  can be renamed from their tags, with plays, playlists and lyrics following,
+  and **Undo** puts every file back exactly as it was.
+- **Cover Flow in 3D,** on a glossy floor, with covers that turn smoothly and
+  light from the album in front, and it scrolls without holding the window
+  up. Videos turn in it too.
+- **Videos and subtitles.** The Videos shelf is a list or a grid of frames
+  like the music's, full screen is the film alone, and a Subtitles tab
+  finds, imports and styles subtitles; a film reopens with the ones it was
+  watched with.
+- **Surprise me** sits on the playing bar and in the taskbar's preview
+  window while the Library plays, spins Cover Flow's own row to its pick,
+  and presses itself when the last song ends with nothing after it.
+- **Drop files on the Library to play them,** songs and films alike, and
+  **Show in Explorer** works for a whole album or folder.
+- **A crossfade or a seek no longer goes quiet** for a moment under the
+  FluidEQ Engine.
+
+#### Karaoke
+
+- **Karaoke scores your singing:** a verdict on every note, the lines as rows
+  of cells under the pitch strip, and a summary with the song's map at the
+  end.
+- **Better notes and chords.** Notes are named in the song's own key, chords
+  are heard far more accurately, and a song's own chord files and its backing
+  track are used when there are some. Lyrics a song already has are kept as
+  written; only the timing they lack is worked out.
+- **Karaoke plays through the Library's player,** so switching between the
+  two keeps the music going with no gap, and a separated song's voice has
+  its own fader over the backing.
+- **A new look.** A flat stage with its tools on it, a taller pitch strip
+  that fills with the colours of your voice as you sing, Pitch and Chords as
+  their own switches, and lyrics that glide onto the next line. The Maker's
+  note grid zooms and scrolls in pitch.
+- **Scored where you sang it.** Karaoke takes your microphone's lag back,
+  so each pitch you sing is drawn and scored where you sang it, not a beat
+  late. The delay it learns survives Reset all settings.
+- **Sing a song in another language.** In the Karaoke Maker, **Add a
+  language** and paste the words in it, one line per line of the song; each
+  line says whether its syllables fit the melody's notes. **Copy numbered**
+  copies the song's lines with their numbers to translate elsewhere, and
+  **Copy for AI** puts them under a request for a singable translation, to
+  paste into a chat AI; a translation pasted back with its numbers lines up
+  by itself. Lyric files can be written in the chosen language.
+- **Lyrics language, wherever the words are shown.** A song with other
+  languages offers them in Karaoke's bar, in the Maker and in the Library's
+  Lyrics tab, as one choice kept for the song: the chosen language as the
+  words, with the original small under them.
+
+#### The Compact player
+
+- **The Compact player's sound is the EQ page's own.** After the EQ power
+  key, Your EQ, the preset and Tone sit on one line in the EQ page's order,
+  and Tone's dials stand exactly as tall as the faders, so switching between
+  them moves nothing below. Under them, on either tab, one row: the tools as
+  icons, from the band count, Add, Clear and Save EQ (or Reset Tone), then
+  Curves, EQ mode and, always at the right end, **Auto EQ**, which takes the
+  Smart key's place, with Smart correction inside its panel.
+- **Every menu opens over the player,** never in the full window behind it,
+  and a press that leads to a page, such as the preset Auto EQ names for a
+  song, brings the full window back on that page.
+- **EQ mode has an icon of its own,** a band's bell with its handle, on the
+  player and on the EQ page, and every drop-down arrow in the app is drawn
+  the same way.
+- **New play controls,** their glyphs alone, with play as a large disc.
+- **The pet sits on the player's picture,** beside the song, and at the right
+  end of the player folded to one line, whose wave of the song now reads
+  clearly; **Show the pet** in the player's menu sends her away.
+- **The player's picture no longer fills the screen:** its full-screen key
+  and the double-click are gone. Full screen is the full window's.
+
+#### The window
+
+- **A light window.** Brightness now runs from fully dark to fully white, and
+  every text, slider and meter turns dark on a light window.
+- **Two colours for the window.** The Tint has a second colour, violet to
+  start, and the bands, the title and the lit controls run from the first to
+  the second. Colourful mode is always on now, so its switch is gone. Both
+  swatches open FluidEQ's own colour picker.
+- **Flat and calm, everywhere.** No drop shadows, solid menus and dialogs,
+  one switch and one checkbox across the app, and the DSP page, Gaming
+  Lab, Share Audio and Online Media laid out like the Library, each with a
+  rail down its side.
+- **A new name in the title bar,** written in a broad pen after a logo drawn
+  as the app icon, with the tail of its Q carrying the live sound. The
+  Compact player wears it too.
+- **The pet is new:** a small furry creature with headphones, on her button
+  in the title bar, in the Support dialog and on the Compact player. When
+  she hears the music, the bass, the beat and the treble each move a part of
+  her, and the beat game's card dares whoever sees it to beat your score.
+- **Minimise, maximise and close sit in the corner,** as Windows' own do.
+- **At the largest zoom, tabs that no longer fit move into the actions
+  menu,** the least used first. EQ and the page you are on always stay, and
+  the tabs come back as the window grows or the zoom comes down.
+- **The app icon fills the tray,** with a ring you can see.
+- **Notices in one place,** stacked at the bottom right on the player bar,
+  instead of scattered over the window.
+- **The title bar's wave has ten new styles and a Recorder,** a plain
+  waveform passing right to left with the loudness beside the peak.
+- **Full screen keeps the picture clear:** the header and the player bar step
+  away and come back at the window's edges, and a pin keeps the player bar
+  up.
+- **Every text field has a right-click menu** with a Paste that pastes, and
+  the actions menu is in two columns.
+- **Less work for your computer.** The window no longer redraws itself with
+  every block of audio, endless animations no longer repaint the whole window, the DSP tab
+  no longer keeps a silent Library in memory, and a crash of the graphics
+  process leaves the graph drawn instead of white.
+
+### Scenes
+
+#### Plus
+
+- **Plus: every scene in the gallery,** FluidEQ's own and the community's,
+  new ones too, on your graph, your desktop and your lights, for as long as
+  you are a member. It is paid monthly or yearly on Stripe's page in your
+  browser, and FluidEQ never sees your card.
+- **One subscription for FluidEQ and FluidWallpapers.** Get it in either app
+  and it counts in both, on every computer you sign in to.
+- **Plus lives in Scenes.** The gallery opens on it, a scene's page offers
+  it first, and the welcome shows it beside the free account. A member's
+  account card wears the pass, and the account panel says when Plus renews,
+  with **Manage Plus**.
+- **Cancelled, every scene still plays until the date shown,** and **Renew
+  Plus** picks it up again. When Plus ends, the scenes it played stop and
+  their downloads leave this computer, and the gallery offers each of them
+  with a credit, or Plus again.
+- **A credit is the extra that keeps one scene for good,** with or without
+  Plus. A scene you keep says **Yours for good**.
+
+#### Scenes and the window colours
+
+- **Tune the colours a scene lends the window.** A scene has one set of
+  window colours, the day's, darkened as night comes, and Window colours
+  lets you change them, with **Automatic** to find them again and **Reset**.
+- **Ambient keeps the panes flat:** the scene's colours and its flying
+  elements, with nothing lit behind the panels.
+- **The scene stays with the graph.** The Backdrop no longer puts a scene
+  behind every page of the window.
+- **On the Library, a scene plays behind the cover,** with the record sharp
+  in front of it.
+- **The standard looks read on a white window too,** and night scenes turn
+  to day there.
+- **Karaoke's scene plays in the lyric window,** with its own See through and
+  Blur, or no background at all.
+
+#### The look picker and the gallery
+
+- **The look picker is laid out like the Library,** with a rail of places and
+  the makers in tabs of their own. It opens on the look that is playing,
+  with every look pictured from the first moment, and a maker's name opens
+  the gallery on their scenes.
+- **One tile plays at a time:** the one under the pointer or the keyboard,
+  at your display's full rate, a standard look drawn live and a scene its
+  clip, in the look picker and the gallery alike. The others show their
+  pictures, which keeps the window light; with animations off they all
+  stand still.
+- **Next and Previous walk the looks in the order the picker shows them,**
+  and the switcher under the graph pictures each look by its real still.
+- **Deleting the look on the graph** goes back to the one played before it.
+- **A scene plays its latest version.** A scene's page shows the version it
+  is on and what is new in it; earlier versions are no longer listed, saved
+  or played again, and the older copies an earlier FluidEQ kept on this
+  computer are cleared away.
+- **Auto has moved into the look picker's bar,** beside Sort, in the Compact
+  player and the full window alike: Off, or a new look every 10 seconds to 2
+  minutes. The bar under the graph no longer carries it, so there is one
+  place to set it.
+- **Auto prepares the next scene while the current one plays** and crossfades
+  to it, with no loading ring between.
+- **Set as desktop background, on a scene's page, works for any scene you
+  play,** with Plus or kept with a credit, and adds it to your looks first
+  when it is not there yet. Once the scene is on your desktop the button
+  says so, and offers another monitor.
+- **A 3D scene says so** on its card and on its stage, with its keys in a
+  tip.
+- **The gallery is drawn like the Library,** with its search at the top and
+  its categories in one row. FluidEQ's own scenes are listed once, and a new
+  visit shows every scene again.
+- **Seven standard looks are gone:** Synthwave, Tide, Invaders, Pulse,
+  Bubbles, Truss and Terrace. If one of them was on your graph, it opens on
+  the Analyzer; a look you made from one keeps its name and colours and now
+  draws as the Analyzer.
+
+#### Looks of your own
+
+- **A look's colours are a gradient.** Pick one of twenty-one ready-made
+  gradients, or shape your own on one bar with up to eight points: press the
+  bar to add one, drag it to move it, and open its colours beside it in
+  FluidEQ's own colour picker. Your gradient stays when **Colour by**
+  changes.
+- **Four new patterns,** Bricks, Waves, Honeycomb and Speakers, and every
+  pattern grows and shrinks on **Tile size**. A picture lies over the whole
+  plot or tiled, as **Fit** chooses. On a white window patterns print in
+  black.
+- **A texture can move with the music:** it drifts as the song builds, is
+  pushed on each kick and glints with the cymbals. **Moves with the music**
+  switches it on.
+- **Textures are light now.** The graphics card prints them, and a picture
+  is read once instead of on every frame.
+
+#### How scenes are drawn
+
+- **Scenes draw on the fast graphics card,** on a PC that has two.
+- **One Quality in place of five drawing settings:** **Auto**, the sharpest picture
+  your graphics card keeps smooth; **Balanced**, lighter on the card and
+  never under half size; and **Full**, always full size with full edge
+  smoothing. It is in View beside the frame rate, and in the Studio's
+  Performance tab.
+- **The frame rate you choose holds** on the graph, the Compact player and
+  the Studio's stage, and it is the same on any display.
+- **Scenes open faster.** FluidEQ's own scenes are prepared ahead, and a
+  scene's compiled drawing is kept, so it opens at once the next time.
+
+#### Credits and downloads
+
+- **A new account starts with one free credit,** one scene to keep. Credits
+  already claimed stay as they are.
+- **Scenes download from a new server,** every file checked before it is
+  kept, with a daily allowance per account; when it is used up, FluidEQ says
+  so and when downloads start again. A scene you already have is never
+  downloaded again.
+- **FluidEQ's emails are new:** the sign-up code, account recovery and a
+  change of email wear the new name, and replies to your support mail come
+  from support@fluideq.com.
+- **The pages your browser shows when you sign in** with Google, or to the
+  forum with GitHub, wear the title bar's logo and name too, in a dark or
+  light page as your browser prefers.
+
+#### Studio
+
+- **Publishing records the preview when you press Send,** on the silent demo
+  song, so the clip never waits on you.
+- **Write with AI** fills a scene's publishing note from its chat, and
+  Publish asks whether the AI should write a line that is missing. A line
+  you write is translated into every language even on a scene whose chat
+  was never opened.
+- **The Studio's window colours** have FluidEQ's colour picker, **Automatic**
+  and **Reset**, and publishing writes the automatic colours into the scene.
+- **The Studio always wears its own scene,** in full screen too, and is laid
+  out like the Library, with the chat in a flat column beside the work.
+- **Scenes can be published at up to 10 MB.**
+- **Publish lights up** once there are changes to publish and the chat has
+  finished its turn well.
+- **The Studio warns when a scene will be slow to load** on Windows, and
+  its AI knows the shapes that cause it.
+- **The chat's model menu names every Claude model with its version,** older
+  versions too, and the accounts card shows the usage and plan of the Claude
+  account you are signed in to.
+- **A chat opens again where you left it,** and after a switch of Claude
+  account an open chat answers on the new one.
+
+---
+
 ## 2.5.2
 
 ### FluidEQ

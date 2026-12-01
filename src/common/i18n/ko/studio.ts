@@ -77,12 +77,22 @@ const studio = {
   'studio.project.none': '프로젝트를 선택하세요',
   'studio.project.empty': '아직 프로젝트가 없습니다.',
   'studio.project.add': '폴더 열기…',
+  'studio.project.rescan': '새 프로젝트 찾기',
+  'studio.project.rescanning': '새 프로젝트를 찾는 중…',
+  'studio.project.rescanNone': '새 프로젝트 없음',
+  'studio.project.rescanOne': '새 프로젝트 1개를 찾았습니다',
+  'studio.project.rescanMany': '찾은 새 프로젝트: {count}개',
+  'studio.project.rescanHint':
+    '프로젝트 폴더에서 아직 이 목록에 없는 씬을 찾습니다',
   'studio.project.published': '게시됨',
   'studio.project.publishedHint':
     '이 버전은 모두를 위해 갤러리에 있으며 이후 변경된 것이 없습니다',
   'studio.project.inReview': '검토 중',
   'studio.project.inReviewHint':
     '이 버전은 검토를 기다리고 있으며 이후 변경된 것이 없습니다',
+  'studio.project.changed': '변경됨',
+  'studio.project.changedHint':
+    '갤러리 버전 이후 변경되었으며 아직 게시되지 않았습니다',
   'studio.project.aiWorking': 'AI 작업 중',
   'studio.project.aiReplied': 'AI가 답변함',
   'studio.project.aiWorkingElsewhere': '다른 장면에서 AI가 작업 중입니다',
@@ -126,10 +136,21 @@ const studio = {
   'studio.publish.videoUploadFailed':
     '미리 보기를 첨부할 수 없습니다. 게시 화면을 열고 다시 시도하세요.',
   'studio.publish.videoTitle': '동영상 미리 보기',
-  'studio.publish.videoHint':
-    '이 장면을 워터마크가 있는 10초 무음 동영상으로 녹화합니다. 게시하기 전에 여기서 확인하세요.',
-  'studio.publish.videoWaiting':
-    '음악을 재생하거나 데모를 시작하여 미리보기를 녹화하세요.',
+  'studio.publish.videoOnSend':
+    '장면을 보낼 때 녹화됩니다. 위에서 고른 시간대에 데모 곡에 맞춰 움직이는 10초를 소리 없이 담습니다.',
+  'studio.publish.videoStarting': '녹화를 시작하는 중…',
+  'studio.publish.videoDone':
+    '녹화했습니다. 위쪽 미리 보기 동영상 탭에서 재생됩니다.',
+  'studio.publish.videoNotRecorded':
+    '미리 보기 동영상을 녹화하지 못했습니다. 장면을 다시 보내면 다시 시도합니다.',
+  'studio.publish.videoStopped': '중지했습니다. 아무것도 보내지 않았습니다.',
+  'studio.publish.timeOfDayFor':
+    '표지와 미리 보기 동영상을 촬영할 시간대로, 밤부터 한낮까지입니다. 앱 자체의 일광 설정은 그대로입니다.',
+  'studio.publish.askNote':
+    '새로운 점에 대한 문장이 아직 없습니다. AI가 쓰게 할까요?',
+  'studio.publish.askNoteFirst':
+    '이 장면에는 아직 설명이 없습니다. AI가 쓰게 할까요?',
+  'studio.publish.askNoteMine': '직접 쓸게요',
   'studio.publish.videoPreparing': '장면 녹화 준비 중…',
   'studio.publish.videoRecording': '미리 보기 녹화 중 · {seconds} / 10초',
   'studio.publish.videoPaused': '조용한 동안 일시 정지 · {seconds} / 10초',
@@ -139,17 +160,9 @@ const studio = {
     '이 보기에서는 일시 정지 · {seconds} / 10초. 일반 보기에서 이어집니다.',
   'studio.publish.videoEncoding': '동영상 마무리 중…',
   'studio.publish.videoChecking': '동영상 재생 확인 중…',
-  'studio.publish.videoReady':
-    '미리 보기가 준비되었습니다. 위쪽 미리 보기 동영상 탭에서 재생됩니다.',
-  'studio.publish.videoFailed':
-    '미리 보기를 녹화하거나 재생할 수 없습니다. 다시 녹화해 주세요.',
-  'studio.publish.videoCancelled':
-    '녹화가 취소되었습니다. 계속하려면 미리 보기를 녹화하세요.',
   'studio.publish.videoCancel': '녹화 취소',
-  'studio.publish.videoAgain': '다시 녹화',
   'studio.publish.clipLocked':
     '이 클립을 게시하는 중입니다. 게시에 실패하면 다시 녹화할 수 있습니다.',
-  'studio.publish.videoRetry': '녹화 재시도',
   'studio.publish.videoPlay': '장면 미리 보기 재생',
   'studio.publish.viewChoice': '화면에 표시할 내용',
   'studio.publish.viewLive': '실시간 장면',
@@ -163,21 +176,12 @@ const studio = {
   'studio.publish.note': '이 버전의 새로운 기능',
   'studio.publish.notePlaceholder':
     '한 줄 청취자는 다음과 같은 내용을 볼 수 있습니다. 넓은 패널에서 피크가 더 이상 잘리지 않습니다.',
-  'studio.publish.hears': '그 장면이 들리는 것',
-  'studio.publish.yourMusic': '당신의 음악',
-  'studio.publish.demo': '데모',
   'studio.publish.capture': '이 순간 캡처',
   'studio.publish.nightToDay': '밤에서 낮으로',
   'studio.publish.nightToDayHint':
     '미리보기 영상이 10초 동안 밤에서 한낮으로 바뀝니다. 끄면 위의 시간대로 촬영됩니다.',
   'studio.publish.timeOfDay': '시간대',
-  'studio.publish.timeOfDayHint':
-    '표지와 미리 보기 동영상을 촬영할 시간대로, 밤부터 한낮까지입니다. 바꾸면 미리 보기를 다시 녹화하며, 앱 자체의 일광 설정은 그대로입니다.',
   'studio.publish.capturing': '캡처 중…',
-  'studio.publish.quietTitle': '재생 중인 항목이 없습니다.',
-  'studio.publish.quietBody':
-    '모든 앱에서 음악을 재생하거나 데모를 사용하세요.',
-  'studio.publish.useDemo': '데모 사용',
   'studio.publish.cover': '표지',
   'studio.publish.coverHint':
     '장면이 가장 멋지게 보이는 순간을 포착하세요. 진드기가 있는 표지는 갤러리에서 보여주는 표지입니다.',
@@ -192,7 +196,6 @@ const studio = {
   'studio.publish.categoryHint': '최대 2개. 카드에 첫 번째가 표시됩니다.',
   'studio.publish.stillNeeded': '아직 필요한 것:',
   'studio.publish.missing.name': '이름과 @핸들(맨 위)',
-  'studio.publish.missing.video': '재생할 수 있는 미리보기 동영상',
   'studio.publish.missing.category': '카테고리',
   'studio.publish.missing.size': '더 작은 장면',
   'studio.publish.missing.note': '새로운 점 한 줄',
@@ -239,10 +242,6 @@ const studio = {
     '추가한 회원은 업데이트를 볼 수 있으며, 이를 누를 때까지 이전 버전을 유지합니다.',
   'studio.publish.read': '약관 읽기',
   'studio.publish.cancel': '취소',
-  'studio.publish.go': '게시',
-  'studio.publish.goUpdate': '업데이트 게시',
-  'studio.publish.agree': '동의 및 게시',
-  'studio.publish.running': '게시 중…',
   'studio.publish.done': '{name}가 갤러리에 있으며 그래프에서 재생 중입니다.',
   'studio.publish.updated':
     '갤러리에는 {name}의 새 버전이 있으며 그래프도 마찬가지입니다.',
@@ -419,21 +418,35 @@ const studio = {
   'studio.hears.build': '무언가를 향해 나아가는 노래',
   'studio.hears.drop':
     '낙하 착륙; 숫자는 숫자를 계산하므로 각각 다르게 보일 수 있습니다.',
-  'studio.status.live': '마지막 저장에서 업데이트됨',
-  'studio.status.problem': '마지막 작업 버전이 아직 재생 중입니다.',
-  'studio.status.waiting': '재생되는 버전을 기다리는 중',
+  'studio.status.problem':
+    '최근 저장본이 재생되지 않습니다. 무대에서는 마지막으로 작동한 저장본을 유지합니다.',
+  'studio.status.waiting':
+    '아직 재생되는 것이 없습니다. 작동하는 저장본을 기다리는 중입니다.',
+  'studio.line.unpublished': '이 컴퓨터에만 있습니다. 아직 갤러리에 없습니다.',
+  'studio.line.same':
+    '버전 {version}이(가) 갤러리에 있으며, 지금 보이는 그대로입니다.',
+  'studio.line.changed':
+    '버전 {version}이(가) 갤러리에 올라간 뒤로 장면을 바꿨습니다.',
+  'studio.line.elsewhere':
+    '버전 {version}이(가) 갤러리에 있습니다. 이 컴퓨터에서는 그 뒤로 바뀌었는지 알 수 없습니다.',
+  'studio.line.inGallery': '버전 {version}이(가) 갤러리에 있습니다.',
+  'studio.line.review':
+    '버전 {version}이(가) 검토를 기다리고 있습니다. 그때까지 갤러리에는 버전 {live}이(가) 남습니다.',
+  'studio.line.firstReview':
+    '버전 {version}이(가) 검토를 기다리고 있습니다. 승인되면 갤러리에 올라갑니다.',
+  'studio.line.rejected':
+    '버전 {version}이(가) 승인되지 않았습니다. 갤러리에는 아직 버전 {live}이(가) 있습니다.',
+  'studio.line.firstRejected':
+    '버전 {version}이(가) 승인되지 않아 갤러리에 없습니다.',
+  'studio.line.unknown': '지금은 갤러리를 확인할 수 없습니다.',
+  'studio.line.inspect': '이 장면의 버전 {version}.',
+  'studio.line.seeWhy': '이유 보기',
+  'studio.line.inLooks': '내 외모에 있음',
+  'studio.line.looksOlder': '내 외모에 이전 사본이 있습니다',
   'studio.version.group': '버전',
-  'studio.version.looks': 'v{version}처럼 보입니다.',
   'studio.version.looksCurrent': '당신의 외모에는 바로 이 장면이 있습니다.',
   'studio.version.looksBehind':
     '귀하의 외모에는 {version} 버전의 이전 저장 버전이 있습니다. 내 외모에 추가하면 최신 정보를 얻을 수 있습니다.',
-  'studio.version.label': 'v{version}',
-  'studio.version.unpublished':
-    '이 장면의 버전 {version}. 출판되지 않았습니다.',
-  'studio.version.live':
-    '이 장면의 버전 {version}이며, 사람들이 가진 버전입니다.',
-  'studio.version.changed':
-    '사람들이 가진 버전은 {version}입니다. 그 뒤로 장면을 바꿨습니다. 게시하면 버전 {next}(으)로 공유됩니다.',
   'studio.empty': '아직 표시할 항목이 없습니다.',
   'studio.stage.label': '{name}, 라이브로 재생 중',
   'studio.stage.ultraBand': '울트라와이드 그래프',
@@ -795,7 +808,7 @@ const studio = {
   'studio.problem.model-too-heavy':
     '3D 모델에는 총 500,000개 이상의 삼각형 또는 1,600만 개 이상의 픽셀이 포함되어 있습니다.',
   'studio.problem.pack-too-large':
-    '전체 장면은 9MB보다 크며, 이는 장면을 공유할 수 있는 최대 크기입니다. 더 가벼운 모델이나 더 작은 사진을 사용하십시오.',
+    '전체 장면은 10MB보다 크며, 이는 장면을 공유할 수 있는 최대 크기입니다. 더 가벼운 모델이나 더 작은 사진을 사용하십시오.',
   'studio.problem.bad-json': 'pack.json은 유효한 JSON이 아닙니다.',
   'studio.problem.missing-file': '장면에 필요한 파일이 누락되었습니다.',
   'studio.problem.unsafe-path':
@@ -817,6 +830,15 @@ const studio = {
     '모델 “{model}”를 읽을 수 없습니다: {detail}',
   'studio.compile.heading': '셰이더가 컴파일되지 않았습니다.',
   'studio.compile.hint': '문제를 수정하고 AI에 오류를 저장하거나 붙여넣으세요.',
+  'studio.compileNote.heading': '이 버전은 Windows에서 느리게 로드됩니다',
+  'studio.compileNote.repeated-subsystem':
+    '“{name}”이(가) {sites}곳의 호출마다 다시 만들어집니다. 필요한 작업을 하나의 루프로 모으고 한 번만 호출하세요.',
+  'studio.compileNote.nearest-offers':
+    '“{name}”이(가) 유지하는 가장 가까운 것들의 목록이 {sites}곳에서 채워집니다. 모든 후보를 하나의 루프에 모아 한 번만 삽입하세요.',
+  'studio.compileNote.loop-invariant':
+    '이 루프는 매번 똑같은 작업을 다시 합니다. 루프 전에 한 번만 계산하세요.',
+  'studio.compileNote.hint':
+    '재생은 됩니다. AI에게 더 빨리 빌드되게 만들어 달라고 요청하세요.',
   'studio.heavy.body':
     '크기가 8분의 1이 되어도 부드러운 동작을 유지할 수 없어서 FluidEQ는 화면이 정지되기 전에 이를 중지했습니다. 더 적은 수의 루프 단계, 더 적은 수의 텍스처 읽기 또는 더 적은 수의 레이어를 사용해 보십시오.',
   'studio.code.title': '코드',

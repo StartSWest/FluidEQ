@@ -258,6 +258,15 @@ const snapshot = () => state;
 export const useSceneStore = (): ISceneStoreState =>
   useSyncExternalStore(subscribe, snapshot, snapshot);
 
+const NO_HELPERS: readonly string[] = [];
+// The list is the server's for everybody, so whichever account's answer is
+// held says it.
+const helpersNow = () => state.store?.fluideqHelpers ?? NO_HELPERS;
+
+/** FluidEQ's helper accounts (premium 0121), whose scenes are FluidEQ's own. */
+export const useFluidEqHelpers = (): readonly string[] =>
+  useSyncExternalStore(subscribe, helpersNow, helpersNow);
+
 /**
  * Plus asked of the entitlement store, which every caller here already
  * subscribes to through `useSyncExternalStore` below.
@@ -293,6 +302,30 @@ export const useOwnsLook = (lookId: string): boolean =>
     subscribeBoth,
     () => ownsLookNow(lookId),
     () => ownsLookNow(lookId),
+  );
+
+/**
+ * Whether the look is this account's for good — its own, or got with a
+ * credit — whatever Plus does: the same rule with Plus left out. A scene that
+ * plays only through Plus stops when Plus ends, so it never says "Yours for
+ * good" and wears the Plus mark instead (Ivan's pick, 2026-11-28: owned
+ * wins).
+ */
+export const keepsLookNow = (lookId: string): boolean => {
+  const owner = ownerNow();
+  return mayPlayLook({
+    lookId,
+    accountId: owner || undefined,
+    plus: false,
+    store: state.owner === owner ? state.store : undefined,
+  });
+};
+
+export const useKeepsLook = (lookId: string): boolean =>
+  useSyncExternalStore(
+    subscribe,
+    () => keepsLookNow(lookId),
+    () => keepsLookNow(lookId),
   );
 
 const subscribeLamps = (listener: () => void) => {

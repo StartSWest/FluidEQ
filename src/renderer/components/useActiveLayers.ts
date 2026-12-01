@@ -23,6 +23,7 @@ import { AutoEqFormat, OPRA_SOURCE_ID, TApoLayer } from 'common/constants';
 import { getVoicingProfile } from 'common/voicing';
 import { getDriverProfile } from 'common/driver';
 import { useFluidEqContext } from '../utils/FluidEqContext';
+import { useFluidEqSmartEq } from '../utils/fluidEqSmartEq';
 import { useContinuousEq } from '../utils/continuousEq';
 import { useTranslation } from '../utils/I18nContext';
 import {
@@ -32,7 +33,6 @@ import {
   setLayerBypass,
   setVoicing as setVoicingApi,
 } from '../utils/equalizerApi';
-import { useSmartEqMode } from '../utils/smartEqMode';
 import { dspVoicingPresetId } from '../../common/dsp/presetVoicing';
 import { presetLayerName } from '../dsp/dspPresetCatalog';
 import { useUserDspPresetsState } from '../dsp/userDspPresets';
@@ -67,7 +67,6 @@ const useActiveLayers = () => {
     driver,
     headphone,
     setHeadphone,
-    smartEq,
     customFx,
     headset,
     headsetSource,
@@ -82,6 +81,7 @@ const useActiveLayers = () => {
     eqCuts,
     setGlobalError,
   } = useFluidEqContext();
+  const smartEq = useFluidEqSmartEq();
   const { t } = useTranslation();
   // A correction kept in My curves goes by the name it has there, read from
   // the list each time, so renaming it renames the chip (Ivan, 2026-10-25).
@@ -116,14 +116,6 @@ const useActiveLayers = () => {
     };
   }, [headset, headsetSource]);
   const isContinuousOn = useContinuousEq();
-  const smartEqMode = useSmartEqMode();
-  /** Which of the four wrote this layer, in the words the picker uses. */
-  const modeName = {
-    smart: t('eq.smart'),
-    detail: t('eq.smart.mode.detail'),
-    balance: t('eq.smart.mode.balance'),
-    target: t('eq.smart.mode.target'),
-  }[smartEqMode];
 
   const isBypassed = (layer: TApoLayer) => bypassed.includes(layer);
 
@@ -265,7 +257,6 @@ const useActiveLayers = () => {
     tone,
     setTone,
     eqCuts,
-    modeName,
     setLayerStrength,
     isContinuousOn,
     customFx,

@@ -84,12 +84,22 @@ const studio = {
   'studio.project.none': 'Choose a project',
   'studio.project.empty': 'No project yet',
   'studio.project.add': 'Open a folder…',
+  'studio.project.rescan': 'Find new projects',
+  'studio.project.rescanning': 'Looking for new projects…',
+  'studio.project.rescanNone': 'No new projects',
+  'studio.project.rescanOne': '1 new project found',
+  'studio.project.rescanMany': 'New projects found: {count}',
+  'studio.project.rescanHint':
+    'Look in your projects folder for scenes that are not on this list yet',
   'studio.project.published': 'Published',
   'studio.project.publishedHint':
     'This version is in the gallery for everyone, and nothing has changed since',
   'studio.project.inReview': 'In review',
   'studio.project.inReviewHint':
     'This version is waiting for review, and nothing has changed since',
+  'studio.project.changed': 'Changed',
+  'studio.project.changedHint':
+    'Changed since the version in the gallery, and not published yet',
   'studio.project.aiWorking': 'AI working',
   'studio.project.aiReplied': 'AI replied',
   'studio.project.aiWorkingElsewhere': 'An AI is working on another scene',
@@ -138,10 +148,21 @@ const studio = {
   'studio.publish.videoUploadFailed':
     'The preview could not be attached. Open Publish and try again.',
   'studio.publish.videoTitle': 'Video preview',
-  'studio.publish.videoHint':
-    'A silent, watermarked 10-second clip of this scene. Watch it here before publishing.',
-  'studio.publish.videoWaiting':
-    'Play music or start the demo to record your preview.',
+  'studio.publish.videoOnSend':
+    'Recorded when you send the scene: ten seconds of it moving to the demo song, at the time of day above, with no sound.',
+  'studio.publish.videoStarting': 'Starting the recording…',
+  'studio.publish.videoDone':
+    'Recorded. It plays on the Preview video tab above.',
+  'studio.publish.videoNotRecorded':
+    'The preview video could not be recorded. Send the scene again to try once more.',
+  'studio.publish.videoStopped': 'Stopped. Nothing was sent.',
+  'studio.publish.timeOfDayFor':
+    "The time of day your covers and the preview video are shot at, from night to full day. The app's own Daylight stays as it is.",
+  'studio.publish.askNote':
+    "There is no line on what's new yet. Do you want AI to write it?",
+  'studio.publish.askNoteFirst':
+    'This scene has no description yet. Do you want AI to write it?',
+  'studio.publish.askNoteMine': "I'll write it",
   'studio.publish.videoPreparing': 'Preparing the scene for recording…',
   'studio.publish.videoRecording': 'Recording preview · {seconds} / 10 s',
   'studio.publish.videoPaused': "Paused while it's quiet · {seconds} / 10 s",
@@ -151,17 +172,9 @@ const studio = {
     'Paused in this view · {seconds} / 10 s. It carries on in the Normal view.',
   'studio.publish.videoEncoding': 'Finishing the video…',
   'studio.publish.videoChecking': 'Checking video playback…',
-  'studio.publish.videoReady':
-    'Your preview is ready. It plays on the Preview video tab above.',
-  'studio.publish.videoFailed':
-    'The preview could not be recorded or played. Try recording again.',
-  'studio.publish.videoCancelled':
-    'Recording cancelled. Record a preview to continue.',
   'studio.publish.videoCancel': 'Cancel recording',
-  'studio.publish.videoAgain': 'Record again',
   'studio.publish.clipLocked':
     'This clip is being published. If publishing fails, you can record it again.',
-  'studio.publish.videoRetry': 'Retry recording',
   'studio.publish.videoPlay': 'Play scene preview',
   'studio.publish.viewChoice': 'What the frame shows',
   'studio.publish.viewLive': 'Live scene',
@@ -175,20 +188,12 @@ const studio = {
   'studio.publish.note': "What's new in this version",
   'studio.publish.notePlaceholder':
     'One line listeners will see, like: the peaks no longer get cut on wide panels',
-  'studio.publish.hears': 'What the scene hears',
-  'studio.publish.yourMusic': 'Your music',
-  'studio.publish.demo': 'Demo',
   'studio.publish.capture': 'Capture this moment',
   'studio.publish.nightToDay': 'Night to day',
   'studio.publish.nightToDayHint':
     'The preview video runs from night to full day across its ten seconds. Off, it is shot at the time of day above.',
   'studio.publish.timeOfDay': 'Time of day',
-  'studio.publish.timeOfDayHint':
-    "The time of day the covers and the preview video are shot at, from night to full day. Changing it records the preview again; the app's own Daylight stays as it is.",
   'studio.publish.capturing': 'Capturing…',
-  'studio.publish.quietTitle': 'Nothing is playing',
-  'studio.publish.quietBody': 'Play music in any app, or use the demo.',
-  'studio.publish.useDemo': 'Use the demo',
   'studio.publish.cover': 'Cover',
   'studio.publish.coverHint':
     'Capture the moment the scene looks its best. The cover with the tick is the one the gallery shows.',
@@ -203,7 +208,6 @@ const studio = {
   'studio.publish.categoryHint': 'Up to two. Its card shows the first.',
   'studio.publish.stillNeeded': 'Still needed:',
   'studio.publish.missing.name': 'your name and @handle, at the top',
-  'studio.publish.missing.video': 'a playable preview video',
   'studio.publish.missing.category': 'a category',
   'studio.publish.missing.size': 'a smaller scene',
   'studio.publish.missing.note': 'a line on what is new',
@@ -250,10 +254,6 @@ const studio = {
     'Members who added it see Update, and keep the old version until they press it.',
   'studio.publish.read': 'Read the terms',
   'studio.publish.cancel': 'Cancel',
-  'studio.publish.go': 'Publish',
-  'studio.publish.goUpdate': 'Publish update',
-  'studio.publish.agree': 'Agree and publish',
-  'studio.publish.running': 'Publishing…',
   'studio.publish.done': '{name} is in the gallery and playing on your graph.',
   'studio.publish.updated':
     'The gallery has the new version of {name}, and so does your graph.',
@@ -440,25 +440,39 @@ const studio = {
   'studio.hears.drop':
     'a drop landing; the number counts them, so each can look different',
 
-  'studio.status.live': 'Updated from your last save',
-  'studio.status.problem': 'The last working version is still playing',
-  'studio.status.waiting': 'Waiting for a version that plays',
+  'studio.status.problem':
+    'Your latest save doesn’t play. The stage keeps the last one that worked.',
+  'studio.status.waiting': 'Nothing plays yet. Waiting for a save that works.',
+  'studio.line.unpublished':
+    'Only on this computer. It isn’t in the gallery yet.',
+  'studio.line.same':
+    'Version {version} is in the gallery, exactly as you see it.',
+  'studio.line.changed':
+    'You’ve changed it since version {version} went to the gallery.',
+  'studio.line.elsewhere':
+    'Version {version} is in the gallery. This computer can’t tell whether it has changed since.',
+  'studio.line.inGallery': 'Version {version} is in the gallery.',
+  'studio.line.review':
+    'Version {version} is waiting for review. The gallery keeps version {live} until then.',
+  'studio.line.firstReview':
+    'Version {version} is waiting for review. It goes into the gallery once it’s approved.',
+  'studio.line.rejected':
+    'Version {version} wasn’t approved. The gallery still has version {live}.',
+  'studio.line.firstRejected':
+    'Version {version} wasn’t approved, so it isn’t in the gallery.',
+  'studio.line.unknown': 'The gallery can’t be checked right now.',
+  'studio.line.inspect': 'Version {version} of this scene.',
+  'studio.line.seeWhy': 'See why',
+  'studio.line.inLooks': 'In my looks',
+  'studio.line.looksOlder': 'My looks have an older copy',
 
-  // The version on the bench, beside the status word. The number is what a
-  // publication is called and what an installed copy compares itself
-  // against, so the author needs it where they are working.
+  // The line beside the project (`versionLine.ts`): what people have
+  // in the gallery and what is on the bench, in one sentence. The stage's own
+  // lines above it are said only when the stage has news.
   'studio.version.group': 'Versions',
-  'studio.version.looks': 'Looks v{version}',
   'studio.version.looksCurrent': 'Your looks have exactly this scene.',
   'studio.version.looksBehind':
     'Your looks have an earlier save of version {version}. Add to my looks brings them up to date.',
-  'studio.version.label': 'v{version}',
-  'studio.version.unpublished':
-    'Version {version} of this scene. It has not been published.',
-  'studio.version.live':
-    'Version {version} of this scene, and the one people have.',
-  'studio.version.changed':
-    'Version {version} is the one people have. You have changed the scene since; publishing shares it as version {next}.',
   'studio.empty': 'Nothing to show yet',
   'studio.stage.label': '{name}, playing live',
   'studio.stage.ultraBand': 'Ultra-wide graph',
@@ -836,7 +850,7 @@ const studio = {
   'studio.problem.model-too-heavy':
     'The 3D models together have more than 500,000 triangles or more than 16 million pixels of pictures.',
   'studio.problem.pack-too-large':
-    'The whole scene is larger than 9 MB, the most a scene can be shared as. Use lighter models or a smaller picture.',
+    'The whole scene is larger than 10 MB, the most a scene can be shared as. Use lighter models or a smaller picture.',
   'studio.problem.bad-json': 'pack.json is not valid JSON.',
   'studio.problem.missing-file': 'A file the scene needs is missing.',
   'studio.problem.unsafe-path':
@@ -858,6 +872,15 @@ const studio = {
     'Model “{model}” could not be read: {detail}',
   'studio.compile.heading': 'The shader did not compile',
   'studio.compile.hint': 'Fix it and save, or paste the error into your AI.',
+  'studio.compileNote.heading': 'This version is slow to load on Windows',
+  'studio.compileNote.repeated-subsystem':
+    '“{name}” is built again at each of its {sites} calls. Send everything that needs it through one loop and call it once.',
+  'studio.compileNote.nearest-offers':
+    'The list of nearest things “{name}” keeps is filled from {sites} places. Gather every candidate in one loop with a single insertion.',
+  'studio.compileNote.loop-invariant':
+    'This loop redoes work that is the same on every turn. Work it out once, before the loop.',
+  'studio.compileNote.hint':
+    'It still plays. Ask your AI to make it quicker to build.',
   'studio.heavy.body':
     "It couldn't keep smooth motion even at an eighth of its size, so FluidEQ stopped it before it could freeze the screen. Try fewer loop steps, fewer texture reads, or fewer layers.",
 

@@ -145,7 +145,12 @@ const dsp = {
   'dsp.normalizer.mode': 'Modalità di normalizzazione',
   'dsp.rail.levelGroup': 'Livello della sorgente',
   'dsp.rail.filtersGroup': 'Filtri',
+  'dsp.rail.outputGroup': 'Livello di uscita',
+  'dsp.rail.turnOff': 'Disattiva {name}',
+  'dsp.rail.turnOn': 'Attiva {name}',
   'dsp.normalizer.independent':
+    'Indipendente dai preset: sceglierne uno non lo cambia mai, e cambiarlo mantiene il tuo preset.',
+  'dsp.master.independent':
     'Indipendente dai preset: sceglierne uno non lo cambia mai, e cambiarlo mantiene il tuo preset.',
   'dsp.normalizer.off': 'Spento',
   'dsp.normalizer.truePeak': 'Picco reale',
@@ -290,6 +295,7 @@ const dsp = {
   'dsp.eqPreset.vShape': 'Forma a V',
   'dsp.eqPreset.rock': 'Rock',
   'dsp.eqPreset.pop': 'Pop',
+  'dsp.eqPreset.dancePop': 'Dance-pop',
   'dsp.eqPreset.ballad': 'Ballata',
   'dsp.eqPreset.jazz': 'Jazz',
   'dsp.eqPreset.classical': 'Classica',
@@ -841,6 +847,7 @@ const dsp = {
   'dsp.scope.rawSender':
     'L’audio viene inviato senza elaborazione. Gli effetti vengono applicati sul PC ricevente.',
   'tabs.dsp': 'DSP',
+  'dsp.eqPresetGroup.mic': 'Microfono',
 };
 
 export default dsp;

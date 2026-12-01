@@ -145,7 +145,12 @@ const dsp = {
   'dsp.normalizer.mode': 'Режим нормализации',
   'dsp.rail.levelGroup': 'Уровень источника',
   'dsp.rail.filtersGroup': 'Фильтры',
+  'dsp.rail.outputGroup': 'Уровень выхода',
+  'dsp.rail.turnOff': 'Выключить «{name}»',
+  'dsp.rail.turnOn': 'Включить «{name}»',
   'dsp.normalizer.independent':
+    'Не зависит от пресетов: выбор пресета его не меняет, а его изменение сохраняет пресет.',
+  'dsp.master.independent':
     'Не зависит от пресетов: выбор пресета его не меняет, а его изменение сохраняет пресет.',
   'dsp.normalizer.off': 'Выкл.',
   'dsp.normalizer.truePeak': 'Истинный пик',
@@ -289,6 +294,7 @@ const dsp = {
   'dsp.eqPreset.vShape': 'V-образная',
   'dsp.eqPreset.rock': 'Рок',
   'dsp.eqPreset.pop': 'Поп',
+  'dsp.eqPreset.dancePop': 'Данс-поп',
   'dsp.eqPreset.ballad': 'Баллада',
   'dsp.eqPreset.jazz': 'Джаз',
   'dsp.eqPreset.classical': 'Классика',
@@ -838,6 +844,7 @@ const dsp = {
   'dsp.scope.rawSender':
     'Передаётся необработанный звук. Эффекты применяются на принимающем ПК.',
   'tabs.dsp': 'DSP',
+  'dsp.eqPresetGroup.mic': 'Микрофон',
 };
 
 export default dsp;

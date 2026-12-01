@@ -58,6 +58,7 @@ import startEngineAnalysisPipe, {
   measureEngineProcesses,
 } from './engineAnalysisPipe';
 import { createProcessMeter } from './processMeter';
+import { chatRelayHostPid } from './studioChat/chatRelayClient';
 import ChannelEnum from '../common/channels';
 import { IState, OUTPUT_STATE_CHANGED_EVENT } from '../common/constants';
 import { TSuccess } from '../renderer/utils/equalizerApi';
@@ -87,6 +88,7 @@ import { createWindowModes } from './windowMode';
 import { registerFiltersIpc } from './ipc/filters';
 import registerBandDesignsIpc from './ipc/bandDesigns';
 import { registerLayersIpc } from './ipc/layers';
+import { registerSmartEqStepIpc } from './ipc/smartEqStep';
 import registerSongEqHandlers from './ipc/songEq';
 import registerSongSoundIpc from './ipc/songSound';
 import registerSongSoundLibraryIpc from './ipc/songSoundLibrary';
@@ -132,12 +134,7 @@ import { resetEngineKey } from './engineKey';
 import { registerTaskbarIconIpc } from './taskbarIcon';
 import { DEFAULT_LIGHTING_SETTINGS } from '../common/lighting/lightingModel';
 import { MOTION_SWITCHES, readMotionPreference } from './motionPreference';
-import {
-  gpuPreferenceSupported,
-  HIGH_PERFORMANCE_GPU_SWITCH,
-  readGpuPreference,
-} from './graphicsPreference';
-import { registerGraphicsPreferenceIpc } from './ipc/graphicsPreference';
+import { startOnTheFastGpu } from './highPerformanceGpu';
 import { registerOutputMirrorIpc } from './ipc/outputMirror';
 import {
   handleLibraryMedia,
@@ -166,7 +163,8 @@ import {
   shieldReferenceBands,
 } from './profileStore';
 import createApoDiskSync from './apoDiskSync';
-import { createUpdatePath, handleError } from './updatePath';
+import { createUpdatePath } from './updatePath';
+import { handleError } from './updateReply';
 import registerDiagnosticsIpc from './ipc/diagnostics';
 import { registerPerformanceLog } from './ipc/performance';
 import registerRecoveredProfilesIpc from './ipc/recoveredProfiles';
@@ -178,6 +176,7 @@ import registerSystemMediaIpc from './ipc/systemMedia';
 import registerMemberServices from './memberServices';
 import { applyLaunchSwitches, isDebug } from './launchSwitches';
 import claimTheOnlyCopy from './onlyCopy';
+import { isBesideCopy } from './besideCopy';
 import { registerAppLinks } from './appLinks';
 import { registerPresetLinks } from './presetLinks';
 import { chooseLaunchEngine, registerEngineServices } from './engineServices';
@@ -240,13 +239,9 @@ const userDataDir = app.getPath('userData');
 const motionAtLaunch = readMotionPreference(userDataDir);
 app.commandLine.appendSwitch(MOTION_SWITCHES[motionAtLaunch]);
 
-// On the fast graphics card of a laptop with two, when the listener chose it
-// in the graph's View menu (`graphicsPreference.ts`): Chromium takes the
-// choice for the whole app and only at launch.
-const gpuAtLaunch = readGpuPreference(userDataDir);
-if (gpuAtLaunch === 'high' && gpuPreferenceSupported(process.platform)) {
-  app.commandLine.appendSwitch(HIGH_PERFORMANCE_GPU_SWITCH);
-}
+// On the fast graphics card of a computer with two, always
+// (`highPerformanceGpu.ts`): Chromium takes it for the whole app, at launch.
+startOnTheFastGpu(app.commandLine);
 
 /** Where the "I restarted myself" note lives; see unattendedUpdate.ts. */
 const UNATTENDED_RESTART_MARKER_PATH = path.join(
@@ -388,6 +383,7 @@ const {
   updateConfigPath,
   handleUpdateHelper,
   handleUpdate,
+  handleLiveUpdate,
   reflushCurrentState,
   doesFilterIdExist,
 } = createUpdatePath({
@@ -588,6 +584,12 @@ registerLayersIpc({
   handleError,
   applyingLayer: profiles.applyingLayer,
 });
+registerSmartEqStepIpc({
+  state,
+  handleLiveUpdate,
+  handleError,
+  applyingLayer: profiles.applyingLayer,
+});
 registerGameSoundIpc({
   state,
   session,
@@ -781,15 +783,6 @@ const motionPreferenceIpc = registerMotionPreferenceIpc({
 // kept here — Windows holds the answer, in this person's own startup entry.
 const startWithWindowsIpc = registerStartWithWindowsIpc({ logger: log });
 
-// The View menu's graphics card row, the same way: the saved choice and the
-// one this launch was started with.
-const graphicsPreferenceIpc = registerGraphicsPreferenceIpc({
-  userDataDir,
-  atLaunch: gpuAtLaunch,
-  platform: process.platform,
-  logger: log,
-});
-
 // The window's Paste buttons: whether the clipboard holds text, and the text
 // on a press.
 const clipboardTextIpc = registerClipboardTextIpc(getMainWindow);
@@ -919,6 +912,7 @@ const processList = registerProcessIpc({
   getNativeHostPid: dspHostPid,
   getNativeHostStats: dspHostStats,
   getLightingHelperPid: () => lighting.helperPid(),
+  getChatRelayPid: chatRelayHostPid,
   measureSystemEngineProcesses: measureEngineProcesses,
   meter: createProcessMeter(),
 });
@@ -996,7 +990,6 @@ const comeBack = createComeBackWatch({
     plusTermsNotice: members.plusTermsNoticeIpc,
     engineCount: members.engineCount,
     sceneAnnouncements: members.sceneAnnouncementsIpc,
-    addons: members.addons,
   }),
   getActiveAutoUpdater: updates.getActiveAutoUpdater,
   applyUpdateIfUnattended: updates.applyUpdateIfUnattended,
@@ -1079,6 +1072,14 @@ app.on('before-quit', (event) => {
   // once FluidEQ is gone; the next launch writes it back.
   if (!pendingWritesFlushed) {
     event.preventDefault();
+    // Both said, because this is the one place the app holds its own quit
+    // back: a quit that never got past it left a process that went on
+    // working with no line anywhere saying it had been asked to end — and in
+    // development, electronmon asks only once, so that process keeps running
+    // the old main code through every later change.
+    log.info(
+      'FluidEQ is quitting: finishing its writes and turning the engine off first.',
+    );
     // The window's geometry joins the queue first, so the write the close
     // handler asks for later finds it on disk and has nothing left to do; and
     // a memory trace still recording is written rather than lost.
@@ -1089,6 +1090,7 @@ app.on('before-quit', (event) => {
       .catch((error) => log.error('Resetting the audio engine failed', error))
       .finally(() => {
         pendingWritesFlushed = true;
+        log.info('FluidEQ is quitting: writes done, closing.');
         app.quit();
       });
     return;
@@ -1128,7 +1130,6 @@ app.on('will-quit', () => {
   motionPreferenceIpc.dispose();
   clipboardTextIpc.dispose();
   startWithWindowsIpc.dispose();
-  graphicsPreferenceIpc.dispose();
 });
 
 const isTheOnlyCopy = claimTheOnlyCopy({ userDataDir, getMainWindow });
@@ -1196,7 +1197,11 @@ const onAppReady = async () => {
   // which is how a FluidEQ ended from Task Manager stops shaping the audio.
   // See `engineOwnerPipe.ts`. Never rejects.
   await startEngineAnalysisPipe(getMainWindow);
-  await startEngineOwnerPipe();
+  // Not from a copy run beside the one in use: that one holds the pipe, and
+  // with it gone the engine must not take this copy for it (`besideCopy.ts`).
+  if (!isBesideCopy()) {
+    await startEngineOwnerPipe();
+  }
   try {
     await createMainWindow();
     // AFTER THE WINDOW, NOT BEFORE IT.

@@ -25,7 +25,7 @@ import {
   resolveDspPreset,
   resolveDspPresetCurve,
 } from '../dsp/dspPresetCatalog';
-import { applySongSound } from '../utils/songSoundApi';
+import { type ISongSoundLending, applySongSound } from '../utils/songSoundApi';
 import songSoundOf from './songSoundOf';
 
 /**
@@ -91,7 +91,28 @@ export const putSongSoundOn = async (
   isLent: boolean,
   target: IOutputEditor,
   { isCurrent, isApo, refresh }: ISongSoundPutOnHost,
+  /** Lent as the listener's own (`lendAsOwn`: theirs back exactly as they
+   * left it, rack included), or covering a preset alone. */
+  lending: ISongSoundLending = {},
 ): Promise<ISongSound | undefined> => {
+  if (lending.asOwn) {
+    const landed = await applySongSound(
+      sound,
+      true,
+      undefined,
+      target,
+      lending,
+    );
+    if (!isCurrent(target)) {
+      return undefined;
+    }
+    endDspLoan(true);
+    lendDspSettings(readDspSettings());
+    await refresh();
+    return isCurrent(target)
+      ? songSoundOf(landed, readDspSettings())
+      : undefined;
+  }
   const isRestoring = !isLent && isDspLent();
   const rack = isRestoring
     ? undefined
@@ -102,7 +123,13 @@ export const putSongSoundOn = async (
   const curve = rack
     ? (resolveDspPresetCurve(sound.presetId) ?? null)
     : undefined;
-  const landed = await applySongSound(sound, isLent, curve, target);
+  const landed = await applySongSound(
+    sound,
+    isLent,
+    curve,
+    target,
+    isLent && lending.presetOnly ? { presetOnly: true } : {},
+  );
   if (!isCurrent(target)) {
     return undefined;
   }

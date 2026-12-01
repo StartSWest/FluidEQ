@@ -8,16 +8,28 @@ import {
 import {
   findPresetShareCode,
   readPresetShareCode,
+  withSharedProfileNames,
   type TShareCodeProblem,
 } from '../../../../common/presetShare/presetShareCode';
 import { findSharedPresetId } from '../../../../common/presetShare/sharedPresetLink';
+import { cleanUserPresetName } from '../../../../common/userPresetsFile';
 
 /**
  * Why a text gave no preset: the code's own reasons, and a short link's —
  * `gone` (no longer shared, or never was) and `offline` (FluidEQ's server did
  * not answer).
  */
-export type TSharedPresetProblem = TShareCodeProblem | 'gone' | 'offline';
+export type TSharedPresetProblem =
+  TShareCodeProblem | 'gone' | 'offline' | 'tooLarge';
+
+/**
+ * The longest text the Import reads, in characters. The largest preset file
+ * the app writes is about 21 KB and a code under 4,000 characters, so a
+ * whole forum post with a preset in it fits many times over; a megabyte
+ * pasted or chosen by mistake, or on purpose, is refused before it is
+ * parsed.
+ */
+export const SHARED_TEXT_MAX = 256 * 1024;
 
 /** Who shared a preset that came by a short link, as the server says it. */
 export interface ISharedPresetSource {
@@ -69,6 +81,11 @@ export const readSharedPreset = async (
   text: string,
   followLinks: boolean,
 ): Promise<TSharedPresetAnswer> => {
+  // Read nothing past the cap: a pasted text or a file that size is not a
+  // preset, and parsing it whole would hang the window.
+  if (text.length > SHARED_TEXT_MAX) {
+    return { ok: false, problem: 'tooLarge' };
+  }
   if (!findPresetShareCode(text)) {
     const id = followLinks ? findSharedPresetId(text) : undefined;
     if (id) {
@@ -76,7 +93,21 @@ export const readSharedPreset = async (
     }
     const file = fromDspChainPresetFile(text);
     if (file) {
-      return { ok: true, preset: file };
+      // A file is a stranger's as much as a code is: its name is cleaned as
+      // a code's (40 characters, one line, no invisible characters) and its
+      // stages may name factory profiles only, as `readPresetShareCode` does.
+      const name = cleanUserPresetName(file.name);
+      if (name === '') {
+        return { ok: false, problem: 'damaged' };
+      }
+      return {
+        ok: true,
+        preset: {
+          ...file,
+          name,
+          settings: withSharedProfileNames(file.settings),
+        },
+      };
     }
   }
   return readPresetShareCode(text);

@@ -89,8 +89,9 @@ export default {
     'चलते समय आप जो बैंड जोड़ते हैं, वे इसी गेम के साथ रहते हैं',
   'gaming.sheet.bandsSome': 'इस गेम के अपने बैंड, उसके कर्व के ऊपर',
   'gaming.sheet.toneOn': 'सेट है',
-  'gaming.sheet.toneFlat': 'बेस, मिड और ट्रेबल 0 dB पर',
-  'gaming.sheet.toneSet': 'बेस {bass} · मिड {mid} · ट्रेबल {treble}',
+  'gaming.sheet.toneFlat': 'बेस, मिड, ट्रेबल और टिल्ट 0 dB पर',
+  'gaming.sheet.toneSet':
+    'बेस {bass} · मिड {mid} · ट्रेबल {treble} · टिल्ट {tilt}',
   'gaming.sheet.correction': 'इसके साथ एक हेडफ़ोन सुधार चलता है।',
   'gaming.sheet.rackOff': 'रैक के सभी स्टेज बंद हैं।',
   'gaming.sheet.gameMode': 'गेम मोड चालू',

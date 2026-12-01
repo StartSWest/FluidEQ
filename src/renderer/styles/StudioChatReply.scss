@@ -108,6 +108,180 @@ it under the terms of the GNU General Public License version 3 or later.
     $surface-well;
 }
 
+// A Higgsfield job's card before its picture lands (`MadeCard`): the frame
+// the picture will fill, the width of the conversation like a look's,
+// sweeping while Higgsfield works and main brings it in. The words sit at
+// its foot, so the frame reads as a picture on its way, not an empty box.
+.studio-chat__made {
+  position: relative;
+  display: flex;
+  flex: 1 0 100%;
+  align-items: flex-end;
+  min-width: 0;
+  margin: 2px 0 6px;
+  overflow: hidden;
+  border: 1px solid $card-edge;
+  border-radius: $radius-s;
+  background: $surface-well;
+  color: $text-dim;
+  font-size: $text-micro;
+  line-height: 1.4;
+
+  &.is-working,
+  &.is-fetching {
+    aspect-ratio: 16 / 9;
+    max-height: 200px;
+    background:
+      radial-gradient(
+        120% 90% at 50% 110%,
+        color-mix(in srgb, $text-accent 14%, transparent),
+        transparent 70%
+      ),
+      linear-gradient(
+        100deg,
+        $surface-well 30%,
+        color-mix(in srgb, $text-accent 10%, $surface-well) 50%,
+        $surface-well 70%
+      );
+    background-size:
+      100% 100%,
+      200% 100%;
+    animation: studio-chat-made-sweep 1.6s linear infinite;
+  }
+
+  // The picture is made and on its way: the glow fills the frame.
+  &.is-fetching {
+    border-color: color-mix(in srgb, $text-accent 35%, $card-edge);
+  }
+
+  // Ended without a picture: a line, not a frame waiting on nothing.
+  &.is-failed,
+  &.is-unfinished {
+    align-items: flex-start;
+    gap: 8px;
+    padding: 9px 12px;
+  }
+
+  &.is-failed {
+    border-color: color-mix(in srgb, $ink-caution 45%, $card-edge);
+    background: color-mix(in srgb, $ink-caution 7%, $surface-well);
+    color: $text-primary;
+  }
+}
+
+.studio-chat__made-words {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  .is-working > &,
+  .is-fetching > & {
+    margin: 0 10px 9px;
+    padding: 3px 9px 3px 7px;
+    border-radius: 999px;
+    background: color-mix(in srgb, $surface-well 78%, transparent);
+    color: $text-primary;
+    backdrop-filter: blur(6px);
+  }
+
+  .is-failed > & {
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: $text-small;
+
+    strong {
+      font-weight: $weight-semibold;
+    }
+  }
+}
+
+.studio-chat__made-picture {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: color-mix(in srgb, $text-accent 45%, $text-dim);
+  opacity: 0.55;
+  animation: studio-chat-made-breathe 2.4s ease-in-out infinite;
+
+  svg {
+    width: 34px;
+    height: 34px;
+  }
+
+  // Made: the picture is on its way, the mark lit.
+  .is-fetching > & {
+    color: $text-accent;
+    opacity: 0.85;
+  }
+}
+
+.studio-chat__made-said {
+  color: $text-dim;
+  font-size: $text-micro;
+}
+
+// FluidEQ's alert glyph is a bare stroke: at the card's size it read as a
+// stray tick, so it sits on a caution disc, lined up with the first line.
+.studio-chat__made-mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: color-mix(in srgb, $ink-caution 20%, transparent);
+  color: $ink-caution;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2.4;
+  }
+}
+
+.studio-chat__made-spin {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid $text-accent;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: studio-chat-made-spin 0.9s linear infinite;
+}
+
+@keyframes studio-chat-made-sweep {
+  to {
+    background-position:
+      0 0,
+      -200% 0;
+  }
+}
+
+@keyframes studio-chat-made-breathe {
+  50% {
+    transform: scale(1.06);
+    opacity: 0.85;
+  }
+}
+
+@keyframes studio-chat-made-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-chat__made,
+  .studio-chat__made-picture,
+  .studio-chat__made-spin {
+    animation: none;
+  }
+}
+
 // A step's measure beside its words: a compaction's size before and after.
 .studio-chat__step-note {
   color: $text-dim;
@@ -133,7 +307,7 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 
   .is-failed > & {
-    color: $amber;
+    color: $ink-caution;
   }
 
   .is-running > & {
@@ -305,7 +479,7 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 
   [role='alert'] {
-    color: $amber;
+    color: $ink-caution;
   }
 }
 
@@ -335,7 +509,7 @@ it under the terms of the GNU General Public License version 3 or later.
     flex: none;
     width: 14px;
     height: 14px;
-    color: $amber;
+    color: $ink-caution;
   }
 
   > span {

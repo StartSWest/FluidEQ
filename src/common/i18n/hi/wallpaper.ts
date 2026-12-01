@@ -1,5 +1,7 @@
 const wallpaper = {
   'wallpaper.action': 'डेस्कटॉप बैकग्राउंड के रूप में सेट करें',
+  'wallpaper.scene.onDesktop': 'आपके डेस्कटॉप पर',
+  'wallpaper.scene.another': 'दूसरे मॉनिटर पर सेट करें',
   'wallpaper.title': 'डेस्कटॉप बैकग्राउंड',
   'wallpaper.description':
     'इस सीन को डेस्कटॉप आइकन के पीछे रखें — आपके संगीत के साथ या अपने आप शांति से चलता हुआ।',
@@ -20,6 +22,16 @@ const wallpaper = {
   'wallpaper.pauseOnBattery': 'बैटरी पर होने पर रोकें',
   'wallpaper.pauseOnBattery.hint':
     'कंप्यूटर का प्लग निकला होने पर बिजली बचाता है।',
+  'wallpaper.frameRate': 'फ़्रेम दर',
+  'wallpaper.frameRate.hint':
+    'आपके डेस्कटॉप सीन कितनी बार बनाए जाते हैं। 30 स्मूद है और आपके पीसी पर हल्का है।',
+  'wallpaper.frameRate.thirty': '30 fps',
+  'wallpaper.frameRate.sixty': '60 fps',
+  'wallpaper.frameRate.display': 'डिस्प्ले',
+  'wallpaper.frameRate.thirty.hint': 'स्मूद, और आपके पीसी पर हल्का',
+  'wallpaper.frameRate.sixty.hint': 'और स्मूद, दोगुने काम के साथ',
+  'wallpaper.frameRate.display.hint':
+    'आपका मॉनिटर जितने फ़्रेम दिखाता है, सब; बैटरी पर 60',
   'wallpaper.motion': 'गति',
   'wallpaper.motion.music': 'संगीत के साथ',
   'wallpaper.motion.music.hint': 'जो भी चल रहा हो, उसके साथ चलता है।',
@@ -46,6 +58,10 @@ const wallpaper = {
   'wallpaper.retry': 'फिर कोशिश करें',
   'wallpaper.stop': 'बंद करें',
   'wallpaper.stopAll': 'सब बंद करें',
+  'wallpaper.pause': 'रोकें',
+  'wallpaper.resume': 'फिर से चलाएँ',
+  'wallpaper.pauseAll': 'सब रोकें',
+  'wallpaper.resumeAll': 'सब फिर से चलाएँ',
   'wallpaper.manage': 'प्रबंधित करें',
   'wallpaper.phase.playing': 'चल रहा है',
   'wallpaper.phase.starting': 'शुरू हो रहा है',
@@ -81,6 +97,14 @@ const wallpaper = {
     'सीन डेस्कटॉप पर दिखाई नहीं दे सका। फिर कोशिश करें।',
   'wallpaper.error.audio':
     'डेस्कटॉप सीन का संगीत सिग्नल खो गया। फिर कोशिश करें।',
+  'wallpaper.error.peerNotPlayable':
+    'FluidWallpapers आपका डेस्कटॉप चला रहा है और यह सीन नहीं चला सकता। वह स्क्रीन वही दिखाती रहेगी जो दिखा रही थी।',
+  'wallpaper.error.peerFailed':
+    'FluidWallpapers आपका डेस्कटॉप चला रहा है और यह सीन उस स्क्रीन पर नहीं लगा सका। फिर कोशिश करें।',
+  'wallpaper.peer.notice':
+    'FluidWallpapers आपका डेस्कटॉप चला रहा है। यहाँ लगाए सीन वहीं चलते हैं; वे कैसे चलें (दिन का समय, शांत, तरंग, माउस), यह FluidWallpapers में तय होता है।',
+  'wallpaper.peer.open': 'FluidWallpapers में खोलें',
+  'wallpaper.status.inPeer': 'FluidWallpapers में चल रहा है',
 } as const;
 
 export default wallpaper;

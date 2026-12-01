@@ -223,7 +223,7 @@ describe('summarizeLiveAudio acoustic telemetry', () => {
         quality: 1.4,
       },
     };
-    state.tone = { bass: 3, mid: 0, treble: -2 };
+    state.tone = { bass: 3, mid: 0, treble: -2, tilt: 0 };
     const curve = evaluateEffectiveCurve(state);
     expect(curve.frequenciesHz).toHaveLength(15);
     expect(curve.totalDb['1000Hz']).toBeGreaterThan(3);

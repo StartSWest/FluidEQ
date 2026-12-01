@@ -1,5 +1,7 @@
 const wallpaper = {
   'wallpaper.action': 'Definir como fundo da área de trabalho',
+  'wallpaper.scene.onDesktop': 'Na sua área de trabalho',
+  'wallpaper.scene.another': 'Definir em outro monitor',
   'wallpaper.title': 'Fundo da área de trabalho',
   'wallpaper.description':
     'Mantenha esta cena atrás dos ícones da área de trabalho, movendo-se com a sua música ou calmamente por si só.',
@@ -20,6 +22,16 @@ const wallpaper = {
   'wallpaper.pauseOnBattery': 'Pausar ao usar a bateria',
   'wallpaper.pauseOnBattery.hint':
     'Economiza energia quando o computador está fora da tomada.',
+  'wallpaper.frameRate': 'Quadros por segundo',
+  'wallpaper.frameRate.hint':
+    'Com que frequência suas cenas da área de trabalho são desenhadas. 30 é fluido e leve para o seu PC.',
+  'wallpaper.frameRate.thirty': '30 fps',
+  'wallpaper.frameRate.sixty': '60 fps',
+  'wallpaper.frameRate.display': 'Tela',
+  'wallpaper.frameRate.thirty.hint': 'Fluido e leve para o seu PC',
+  'wallpaper.frameRate.sixty.hint': 'Mais fluido, com o dobro de trabalho',
+  'wallpaper.frameRate.display.hint':
+    'Cada quadro que o seu monitor mostra; 60 na bateria',
   'wallpaper.motion': 'Movimento',
   'wallpaper.motion.music': 'Com a música',
   'wallpaper.motion.music.hint': 'Move-se com o que estiver tocando.',
@@ -46,6 +58,10 @@ const wallpaper = {
   'wallpaper.retry': 'Tentar novamente',
   'wallpaper.stop': 'Parar',
   'wallpaper.stopAll': 'Parar todos',
+  'wallpaper.pause': 'Pausar',
+  'wallpaper.resume': 'Retomar',
+  'wallpaper.pauseAll': 'Pausar todos',
+  'wallpaper.resumeAll': 'Retomar todos',
   'wallpaper.manage': 'Gerenciar',
   'wallpaper.phase.playing': 'Tocando',
   'wallpaper.phase.starting': 'Iniciando',
@@ -81,6 +97,14 @@ const wallpaper = {
     'A cena não conseguiu desenhar na área de trabalho. Tente novamente.',
   'wallpaper.error.audio':
     'A cena da área de trabalho perdeu o sinal de música. Tente novamente.',
+  'wallpaper.error.peerNotPlayable':
+    'O FluidWallpapers está reproduzindo sua área de trabalho e não pode reproduzir esta cena. Essa tela continua com o que mostrava.',
+  'wallpaper.error.peerFailed':
+    'O FluidWallpapers está reproduzindo sua área de trabalho e não conseguiu colocar esta cena nessa tela. Tente novamente.',
+  'wallpaper.peer.notice':
+    'O FluidWallpapers está reproduzindo sua área de trabalho. As cenas que você define aqui tocam lá; como elas tocam (hora do dia, Calmo, a onda, o mouse) é ajustado no FluidWallpapers.',
+  'wallpaper.peer.open': 'Abrir no FluidWallpapers',
+  'wallpaper.status.inPeer': 'Reproduzindo no FluidWallpapers',
 } as const;
 
 export default wallpaper;

@@ -95,6 +95,16 @@ describe('fetching a shared preset', () => {
     expect(answer.ok && answer.preset.author).toBeNull();
   });
 
+  it('takes the invisible characters out of who shared it', async () => {
+    // Built from its code point: an editor once turned the escape into it.
+    const override = String.fromCharCode(0x202e);
+    const fetchImpl = answering(200, [
+      row({ author_name: `Mal${override}lory` }),
+    ]);
+    const answer = await fetchSharedPreset({ config, id: ID, fetchImpl });
+    expect(answer.ok && answer.preset.author).toBe('Mallory');
+  });
+
   it('reads a failure, a non-list and a refused connection as offline', async () => {
     await expect(
       fetchSharedPreset({ config, id: ID, fetchImpl: answering(503, {}) }),

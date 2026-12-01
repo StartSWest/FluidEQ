@@ -10,6 +10,7 @@ import { useSyncExternalStore } from 'react';
 import { readStored, removeStored, writeStored } from './graphStorage';
 import { WINDOW_INK_ATTRIBUTE } from './themeInk';
 import { setLightWindow } from './windowSide';
+import { scopedWindowToken } from './windowInkScope';
 import {
   OCEAN_SHADE,
   THEME_SHADE_MIN,
@@ -231,6 +232,7 @@ export type TSurfaceName =
   | '--accent-darker'
   | '--active'
   | '--dsp-base-curve'
+  | '--dsp-contrast'
   | '--dsp-output'
   | '--dsp-applied'
   | '--dsp-sky'
@@ -301,6 +303,11 @@ let surfacesFor = '';
  * its own, at the end of the frame.
  */
 export const readSurface = (name: TSurfaceName, fallback: string): string => {
+  // A picture of the window in colours it is not wearing (`windowInkScope`).
+  const scoped = scopedWindowToken(name);
+  if (scoped) {
+    return scoped;
+  }
   watchSheets();
   const root = document.documentElement;
   const state = rootStateOf(root);

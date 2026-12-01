@@ -40,6 +40,7 @@ const VoicingQuickPick = memo(() => {
       favourites={pick.favourites}
       activeId={pick.activeId}
       onPick={pick.apply}
+      onOpen={pick.onOpen}
       placeholder={
         pick.activeId !== 'none'
           ? (pick.active?.name ?? t('dsp.eqPreset.custom'))

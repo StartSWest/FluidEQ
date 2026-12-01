@@ -59,7 +59,6 @@ import { useFluidEqShell } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
 import { resetRhythmRun } from '../utils/rhythmRun';
 import type { TWorkspaceTab } from '../workspaceTabs';
-import { rendererAddons } from '../addons';
 import { ImportNotice, RecoverableErrorNotice } from './ShellNotices';
 import {
   FEATURE_TOUR_DISMISSED_KEY,
@@ -234,8 +233,8 @@ const ShellDialogs = ({
           onDismiss={() => dialogs.setImportNotice('')}
         />
       )}
-      {/* Bottom left, opposite the failure notices, so two things arriving
-          at once do not land on top of each other. */}
+      {/* In the notices' stack with the rest (`NoticeDock`): two things
+          arriving at once stand one above the other. */}
       <UpdateNotice />
       {/* Here rather than in the Karaoke tab that owns the model: the idle
           timer that raises it runs for as long as the model is loaded, and
@@ -266,10 +265,6 @@ const ShellDialogs = ({
       {/* The starter credits, offered once a new member is in, then once
           more if put away (`StarterWelcome`). */}
       <StarterWelcome />
-      {/* An add-on's own corner notices (`renderer/addons.ts`). */}
-      {rendererAddons().map(
-        ({ name, Notices }) => Notices && <Notices key={name} />,
-      )}
       {/* A scene reported from the looks: the menu it was asked from
           closes under the dialog, so the dialog lives here. */}
       <SceneReportHost />

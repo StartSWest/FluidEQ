@@ -8,7 +8,13 @@ import type { IDspSettings } from '../../common/dsp/chain';
 import type { TGameSoundPart } from '../../common/gameSoundParts';
 import type { TranslationKey } from '../../common/i18n/en';
 import type { ITone } from '../../common/tone';
-import { DSP_LEVEL_SECTIONS, DSP_SECTIONS, TDspSection } from '../dsp/sections';
+import { dspStageIsOn } from '../dsp/dspStageSwitch';
+import {
+  DSP_LEVEL_SECTIONS,
+  DSP_OUTPUT_SECTIONS,
+  DSP_SECTIONS,
+  TDspSection,
+} from '../dsp/sections';
 
 /**
  * Every part of a game's sound, as the Gaming Lab's rail lists them: the
@@ -44,9 +50,10 @@ export const GAMING_STAGES: readonly IGamingStageDef[] = [
   { id: 'footsteps', group: 'game', labelKey: SOUND_LABEL_KEYS.footsteps },
   { id: 'mainEq', group: 'sound', labelKey: SOUND_LABEL_KEYS.mainEq },
   { id: 'curve', group: 'sound', labelKey: SOUND_LABEL_KEYS.curve },
-  // The Normalizer leads the music rail in a group of its own; a game's
-  // sound lists it with the rest of its rack, as it always did.
-  ...[...DSP_LEVEL_SECTIONS, ...DSP_SECTIONS]
+  // The Normalizer and the Master stand in groups of their own on the music
+  // rail; a game's sound lists them with the rest of its rack, as it always
+  // did.
+  ...[...DSP_LEVEL_SECTIONS, ...DSP_SECTIONS, ...DSP_OUTPUT_SECTIONS]
     .filter((section) => isRackPart(section.id))
     .map((section) => ({
       id: section.id as TGamingStage,
@@ -66,14 +73,15 @@ export const GAMING_GROUP_KEYS: Record<TGamingStageGroup, TranslationKey> = {
   dsp: 'gaming.rail.dsp',
 };
 
-/** Whether a stage of a rack is switched on, as the DSP page's rail reads it. */
-export const rackStageIsOn = (
-  section: TDspSection,
-  rack: IDspSettings,
-): boolean =>
-  section === 'normalizer'
-    ? rack.normalizer.mode !== 'off'
-    : rack[section].enabled;
+/**
+ * The stage of the rack a part is, for a part with an on/off of its own: the
+ * Game filter and the rack's stages. The EQ page's two have none - the bands
+ * and the curve are on by being there.
+ */
+export const gamingStageSection = (
+  part: TGamingStage,
+): TDspSection | undefined =>
+  part === 'mainEq' || part === 'curve' ? undefined : part;
 
 /**
  * Whether a part is doing anything in the sound playing now: the rail's
@@ -100,6 +108,6 @@ export const gamingStageIsOn = (
     case 'curve':
       return sound.hasCurve;
     default:
-      return rackStageIsOn(part, rack);
+      return dspStageIsOn(part, rack);
   }
 };

@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import type { IGalleryScene } from 'common/plusGallery';
 import { resolveSceneName } from 'common/scenePacks';
 import { isNewScene, isNewSceneVersion } from 'common/sceneVersionNote';
@@ -10,19 +9,22 @@ import {
   useAddingScenes,
 } from './galleryActions';
 import {
+  cardTagLabel,
   categoryKey,
   OfficialBadge,
   SceneHeart,
   ScenePicture,
 } from './GalleryParts';
-import { claimCardClip, releaseCardClip, useCardClip } from './cardClip';
+import { useOnePlaying, useTileAttention } from '../utils/onePlaying';
+import { useKnownWithoutClip, useSceneClip } from './cardClip';
 import SceneClip from './SceneClip';
 import GalleryMoveTag from './GalleryMoveTag';
-import type { IMakerRef } from './plusNavigation';
-import SceneGet, { officialLine } from './SceneGet';
+import { FLUIDEQ_MAKER, type IMakerRef } from './plusNavigation';
+import { officialLine } from './SceneGet';
+import SceneGetPlusFirst from './SceneGetPlusFirst';
 import { galleryCameraOf } from './sceneMoveGestures';
 import { useMoveTip } from './SceneMoveTip';
-import { useOwnsLook } from './sceneStore';
+import { useKeepsLook, useOwnsLook } from './sceneStore';
 import type { TGalleryLocalScene } from './useGalleryLocalScenes';
 
 interface IGalleryCardProps {
@@ -41,9 +43,9 @@ interface IGalleryCardProps {
  * how many members added it, the heart, and Add.
  *
  * The picture and the name both open the scene's page, where it plays. The
- * card itself never runs the scene: hovered or focused, its picture plays the
- * scene's published clip instead, fetched only then (`cardClip.ts`), so
- * browsing downloads pictures and the one clip being looked at.
+ * card itself never runs the scene: hovered or focused, its picture plays
+ * the scene's published clip instead, fetched only then, and only the one
+ * card the pointer or the keyboard is on plays (`onePlaying.ts`).
  * Add — or Get, for a scene this account does not own yet — is the quiet
  * style here, since a grid of sixty loud buttons says nothing, and the loud
  * one on the scene's page.
@@ -57,12 +59,18 @@ export default function GalleryCard({
 }: IGalleryCardProps) {
   const { t, locale } = useTranslation();
   const owned = useOwnsLook(scene.lookId);
+  // Kept for good - its own, or got with a credit - as against playing only
+  // while Plus lasts: only a kept scene says "Yours for good" (owned wins).
+  const keeps = useKeepsLook(scene.lookId);
   // FluidEQ's own count no adds (`ScenePage`), so their line says whether
   // the scene is this account's or what getting it does.
-  const officialLabel = officialLine(t, owned);
+  const officialLabel = officialLine(t, keeps);
   const adding = useAddingScenes().has(scene.lookId);
   const name = resolveSceneName(scene, locale);
   const own = scene.authorId === me;
+  // A helper account's scene is FluidEQ's (premium 0121): named, badged and
+  // linked as FluidEQ's own, to its own account too.
+  const byFluidEQ = scene.official === true || scene.fromFluidEQ === true;
   const maker = scene.authorName ?? scene.authorHandle;
   const adds = new Intl.NumberFormat(locale, { notation: 'compact' }).format(
     scene.adds,
@@ -70,25 +78,19 @@ export default function GalleryCard({
   const addsLine = scene.official
     ? officialLabel
     : t('plus.card.adds', { count: adds });
-  // This card's token for the one playing slot, and whether the pointer or
-  // the keyboard is on its picture.
-  const [card] = useState(() => Symbol(scene.lookId));
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const wanted = hovered || focused;
-  const clip = useCardClip(scene, me, card, wanted);
+  // The scene's published clip over its picture while this is the one card
+  // in the window that plays - the pointer or the keyboard on it
+  // (`onePlaying.ts`). The picture holds the card's size from the first
+  // frame and stays under the clip until its first frame is painted
+  // (`SceneClip`); a scene with no clip keeps its picture and does not take
+  // the turn from one that has.
+  const { attention, handlers } = useTileAttention();
+  const withoutClip = useKnownWithoutClip(scene, me);
+  const playing = useOnePlaying(attention && !withoutClip);
+  const clip = useSceneClip(scene, me, playing);
   // A scene its viewer can turn says so on its card, and how.
   const camera = galleryCameraOf(scene, local);
   const moveTip = useMoveTip();
-
-  useEffect(() => {
-    if (wanted) {
-      claimCardClip(card);
-    } else {
-      releaseCardClip(card);
-    }
-  }, [wanted, card]);
-  useEffect(() => () => releaseCardClip(card), [card]);
 
   let addLabel = t('plus.card.add');
   let addState = '';
@@ -110,15 +112,10 @@ export default function GalleryCard({
     // Focus moving between the card's own controls is not leaving it.
     <article
       className="gallery-card"
-      onPointerEnter={() => setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
-      onBlur={(event) => {
-        const next = event.relatedTarget;
-        if (!(next instanceof Node && event.currentTarget.contains(next))) {
-          setFocused(false);
-        }
-      }}
+      onPointerEnter={handlers.onPointerEnter}
+      onPointerLeave={handlers.onPointerLeave}
+      onFocus={handlers.onFocus}
+      onBlur={handlers.onBlur}
     >
       <button
         type="button"
@@ -129,9 +126,7 @@ export default function GalleryCard({
       >
         <ScenePicture scene={scene} />
         {clip && <SceneClip url={clip} className="gallery-card__clip" />}
-        <span className="gallery-card__tag">
-          {t(categoryKey(scene.category))}
-        </span>
+        <span className="gallery-card__tag">{cardTagLabel(t, scene)}</span>
         {isNew && (
           <span className="gallery-card__new">{t('plus.card.newScene')}</span>
         )}
@@ -159,14 +154,18 @@ export default function GalleryCard({
               type="button"
               className="gallery-card__by"
               onClick={() =>
-                onMaker({
-                  authorId: scene.authorId,
-                  name: scene.authorName,
-                  handle: scene.authorHandle,
-                })
+                onMaker(
+                  scene.fromFluidEQ
+                    ? FLUIDEQ_MAKER
+                    : {
+                        authorId: scene.authorId,
+                        name: scene.authorName,
+                        handle: scene.authorHandle,
+                      },
+                )
               }
             >
-              {own
+              {own && !scene.fromFluidEQ
                 ? t('plus.card.byYou')
                 : t('plus.card.by', {
                     name: maker ?? t('plus.card.anonymous'),
@@ -180,7 +179,7 @@ export default function GalleryCard({
           {/* Beside the maker's name only. Where a card shows its category
               instead — the maker's own page, "More by" — the page around it
               already says whose these are. */}
-          {scene.official && onMaker && <OfficialBadge />}
+          {byFluidEQ && onMaker && <OfficialBadge />}
         </span>
         {/* Which version this is and when it came, on every card in the same
             place; a copy of it older than this one says which it is. */}
@@ -208,7 +207,7 @@ export default function GalleryCard({
           <span className="gallery-card__controls">
             <SceneHeart scene={scene} name={name} own={own} />
             {!owned && (
-              <SceneGet
+              <SceneGetPlusFirst
                 scene={scene}
                 name={name}
                 className="button small subtle gallery-card__get"

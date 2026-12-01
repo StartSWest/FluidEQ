@@ -129,6 +129,7 @@ const TUNING_TOOL_SCHEMAS = {
               bass: { type: 'number', minimum: -12, maximum: 12 },
               mid: { type: 'number', minimum: -12, maximum: 12 },
               treble: { type: 'number', minimum: -12, maximum: 12 },
+              tilt: { type: 'number', minimum: -6, maximum: 6 },
             },
           },
         ],

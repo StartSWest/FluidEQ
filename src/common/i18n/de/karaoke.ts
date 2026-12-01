@@ -349,6 +349,17 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.maker.lyricsReferenceHint':
     'Geben Sie den vollständigen Liedtext einschließlich Wiederholungen und Markierungen wie [Strophe] oder [Refrain] an. FluidEQ behält diesen Text und ermittelt sein Timing mit lokaler Spracherkennung.',
   'karaoke.maker.referenceLyrics': 'Referenz-Liedtext',
+  'karaoke.maker.copyReference': 'Nummeriert kopieren',
+  'karaoke.maker.copyReferenceHint':
+    'Kopiert diese Zeilen mit ihren Nummern, um sie anderswo zu übersetzen und die Übersetzung samt Nummern hier wieder einzufügen',
+  'karaoke.maker.copyReferenceDone': 'Kopiert',
+  'karaoke.maker.copyReferenceFailed':
+    'Die Zeilen konnten nicht kopiert werden. Versuchen Sie es erneut.',
+  'karaoke.maker.copyForAi': 'Für KI kopieren',
+  'karaoke.maker.copyForAiHint':
+    'Kopiert diese Zeilen mit einer Bitte an eine Chat-KI, sie singbar und gleich nummeriert in die Sprache zu übersetzen, die Sie einfügen',
+  'karaoke.maker.aiPrompt':
+    'Übersetze diesen Liedtext ins {language}, nur für meinen persönlichen Gebrauch: Ich möchte ihn im Karaoke mitsingen.\n- Erhalte die Musik. Gib jeder Zeile ungefähr so viele Silben wie im Original, mit den Betonungen dort, wo die Melodie sie setzt, damit sie auf dieselben Noten passt.\n- Erhalte die Reime, wo das Original reimt, sowie Sinn, Ton und Bilder. Die Strophen sollen sich wie ein stimmiges Lied lesen, nicht wie eine wörtliche Übersetzung Zeile für Zeile.\n- Lass jede nummerierte Zeile eine Zeile, mit ihrer Nummer und in derselben Reihenfolge, und lass die Zeilen in [eckigen Klammern] genau so, wie sie sind.\n- Antworte nur mit den nummerierten Zeilen, nichts davor oder danach.',
   'karaoke.maker.wordTiming': 'Wort-Timing',
   'karaoke.maker.lyricsWordCount': '{count} Wörter in der Vorlage',
   'karaoke.maker.lyricsTimedCount': '{timed} von {total} zeitlich zugeordnet',
@@ -518,7 +529,7 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.translation.remove': 'Diese Sprache entfernen',
   'karaoke.translation.target': 'Sprache des Textes, den Sie einfügen',
   'karaoke.translation.paste':
-    'Fügen Sie den Liedtext in dieser Sprache ein, eine Zeile pro Zeile des Songs.',
+    'Fügen Sie den Liedtext in dieser Sprache ein, eine Zeile pro Zeile des Songs. Nummerierte Zeilen, wie Nummeriert kopieren sie liefert, gehen auch.',
   'karaoke.translation.mismatch':
     'Der Song hat {expected} gesungene Zeilen, dieser Text hat {received}. Richten Sie sie an den nummerierten Zeilen neben dem Feld aus.',
   'karaoke.translation.fit': '{syllables} Silben, {notes} Noten',

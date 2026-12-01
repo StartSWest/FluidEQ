@@ -24,7 +24,7 @@ import { readAudioEngineStatus } from '../engineStatus';
 import { readDspHostAnalysisFrames } from '../ipc/dspHost';
 import type { IMainSession } from '../mainSession';
 import { getOpraLabel, getOpraPreset, getOpraProductList } from '../opra';
-import type { TReplySink } from '../updatePath';
+import type { TReplySink } from '../updateReply';
 import { loadUserPresets, saveUserPresets } from '../userPresetsFile';
 import createEngineAnalysisSampler from './engineAnalysisSampler';
 import { readNowPlaying } from './nowPlaying';

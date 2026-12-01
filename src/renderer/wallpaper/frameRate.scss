@@ -1,0 +1,31 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use '../styles/theme' as *;
+
+// How often the desktop backgrounds draw (`WallpaperDialogSettings`): its
+// name and what it is for, the three rates at the end, as the time of day's
+// row lays out its three sources. The rates drop under the words when the
+// panel is too narrow for both on one line, rather than squeezing the words
+// into a column one word wide.
+.wallpaper-rate {
+  flex-wrap: wrap;
+
+  > .wallpaper-dialog__setting-copy {
+    flex: 1 1 220px;
+  }
+
+  > .segmented {
+    margin-inline-start: auto;
+  }
+}
+
+// The setting's name, where the switches' rows have a label.
+.wallpaper-dialog__setting-copy > .wallpaper-rate__name {
+  color: $text-primary;
+  font-size: $text-body;
+  font-weight: $weight-semibold;
+}

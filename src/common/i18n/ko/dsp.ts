@@ -130,7 +130,12 @@ const dsp = {
   'dsp.normalizer.mode': '정규화 모드',
   'dsp.rail.levelGroup': '소스 레벨',
   'dsp.rail.filtersGroup': '필터',
+  'dsp.rail.outputGroup': '출력 레벨',
+  'dsp.rail.turnOff': '{name} 끄기',
+  'dsp.rail.turnOn': '{name} 켜기',
   'dsp.normalizer.independent':
+    '프리셋과 별개입니다. 프리셋을 골라도 바뀌지 않고, 바꿔도 프리셋은 그대로입니다.',
+  'dsp.master.independent':
     '프리셋과 별개입니다. 프리셋을 골라도 바뀌지 않고, 바꿔도 프리셋은 그대로입니다.',
   'dsp.normalizer.off': '꺼짐',
   'dsp.normalizer.truePeak': '트루피크',
@@ -269,6 +274,7 @@ const dsp = {
   'dsp.eqPreset.vShape': 'V자형',
   'dsp.eqPreset.rock': '록',
   'dsp.eqPreset.pop': '팝',
+  'dsp.eqPreset.dancePop': '댄스팝',
   'dsp.eqPreset.ballad': '발라드',
   'dsp.eqPreset.jazz': '재즈',
   'dsp.eqPreset.classical': '클래식',
@@ -808,6 +814,7 @@ const dsp = {
   'dsp.scope.rawSender':
     '원시 오디오가 전송되고 있습니다. 효과는 수신 PC에 적용됩니다.',
   'tabs.dsp': 'DSP',
+  'dsp.eqPresetGroup.mic': '마이크',
 } satisfies Partial<Dictionary>;
 
 export default dsp;

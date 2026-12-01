@@ -1,5 +1,7 @@
 const wallpaper = {
   'wallpaper.action': '设为桌面背景',
+  'wallpaper.scene.onDesktop': '已在桌面上播放',
+  'wallpaper.scene.another': '设到另一台显示器',
   'wallpaper.title': '桌面背景',
   'wallpaper.description':
     '让此场景显示在桌面图标后方，随音乐而动，或独自平静地播放。',
@@ -16,6 +18,14 @@ const wallpaper = {
   'wallpaper.visualizer.unknown': '场景',
   'wallpaper.pauseOnBattery': '使用电池时暂停',
   'wallpaper.pauseOnBattery.hint': '电脑未接通电源时可节省电量。',
+  'wallpaper.frameRate': '帧率',
+  'wallpaper.frameRate.hint': '桌面场景的绘制频率。30 流畅，且对电脑负担轻。',
+  'wallpaper.frameRate.thirty': '30 帧',
+  'wallpaper.frameRate.sixty': '60 帧',
+  'wallpaper.frameRate.display': '显示器',
+  'wallpaper.frameRate.thirty.hint': '流畅，对电脑负担轻',
+  'wallpaper.frameRate.sixty.hint': '更流畅，工作量翻倍',
+  'wallpaper.frameRate.display.hint': '显示器的每一帧；使用电池时为 60',
   'wallpaper.motion': '动态',
   'wallpaper.motion.music': '随音乐',
   'wallpaper.motion.music.hint': '随正在播放的内容而动。',
@@ -39,6 +49,10 @@ const wallpaper = {
   'wallpaper.retry': '重试',
   'wallpaper.stop': '停止',
   'wallpaper.stopAll': '全部停止',
+  'wallpaper.pause': '暂停',
+  'wallpaper.resume': '继续',
+  'wallpaper.pauseAll': '全部暂停',
+  'wallpaper.resumeAll': '全部继续',
   'wallpaper.manage': '管理',
   'wallpaper.phase.playing': '正在播放',
   'wallpaper.phase.starting': '正在启动',
@@ -68,6 +82,14 @@ const wallpaper = {
   'wallpaper.error.host': 'Windows 无法将场景放到桌面上。请重试。',
   'wallpaper.error.renderer': '无法在桌面上绘制场景。请重试。',
   'wallpaper.error.audio': '桌面场景已失去音乐信号。请重试。',
+  'wallpaper.error.peerNotPlayable':
+    'FluidWallpapers 正在播放你的桌面，无法播放此场景。该屏幕保持原来的显示。',
+  'wallpaper.error.peerFailed':
+    'FluidWallpapers 正在播放你的桌面，但未能将此场景放到该屏幕上。请重试。',
+  'wallpaper.peer.notice':
+    'FluidWallpapers 正在播放你的桌面。在这里设置的场景会在那里播放；播放方式（时刻、平静、波形、鼠标）在 FluidWallpapers 中设置。',
+  'wallpaper.peer.open': '在 FluidWallpapers 中打开',
+  'wallpaper.status.inPeer': '正在 FluidWallpapers 中播放',
 } as const;
 
 export default wallpaper;

@@ -32,8 +32,19 @@ const look: Partial<Dictionary> = {
   'look.texture.scales': 'Чешуя',
   'look.texture.chevron': 'Шеврон',
   'look.texture.static': 'Зерно',
+  'look.texture.bricks': 'Кирпичи',
+  'look.texture.honeycomb': 'Соты',
+  'look.texture.waves': 'Волны',
+  'look.texture.speakers': 'Динамики',
   'look.texture.image': 'Картинка',
   'look.texture.replace': 'Заменить картинку',
+  'look.texture.fit': 'Размещение',
+  'look.texture.fit.cover': 'Картинка целиком',
+  'look.texture.fit.tile': 'Плиткой',
+  'look.texture.tileSize': 'Размер плитки',
+  'look.texture.motion': 'Двигается с музыкой',
+  'look.texture.motionHint':
+    'Слегка дрейфует, быстрее, когда музыка нарастает, и на каждой доле. Стоит на месте, пока движение уменьшено.',
   'look.texture.tooBig':
     'Эта картинка слишком большая, чтобы её сохранить. Выберите поменьше.',
   'look.texture.unreadable': 'Не удалось прочитать этот файл как картинку.',
@@ -71,9 +82,15 @@ const look: Partial<Dictionary> = {
   'look.removeColour': 'Удалить цвет {number}',
   'look.custom': 'Свой',
   'look.customColour': 'Другой цвет',
-  'look.reset': 'Сбросить',
-  'look.addColour': 'Добавить цвет',
-  'look.addColourHint': 'Добавить цвет в конец градиента',
+  'look.gradients': 'Градиенты',
+  'look.windowColours': 'Цвета окна',
+  'look.gradientHint':
+    'Щёлкните по полосе, чтобы добавить цвет. Перетащите цвет, чтобы сдвинуть его.',
+  'look.gradientFull': 'В градиенте может быть до {count} цветов.',
+  'look.axis.bass': 'Басы',
+  'look.axis.treble': 'Верха',
+  'look.axis.quiet': 'Тихо',
+  'look.axis.loud': 'Громко',
   'look.pieces': 'Части',
   'look.gap': 'Зазор',
   'look.continuous': 'Эта форма рисуется как единая фигура',
@@ -133,6 +150,22 @@ const look: Partial<Dictionary> = {
     'Сохраните карточку и прикрепите её к записи: ни одна из этих сетей не может взять изображение из ссылки.',
   'support.game.shareSave': 'Сохранить карточку',
   'support.game.shareCopyCard': 'Копировать карточку',
+  'support.game.cardScore': 'Побейте мой результат в Fluid',
+  'support.game.cardStreak': 'серия',
+  'support.game.cardTagline':
+    'Бесплатный эквалайзер для Windows, macOS и Linux',
+  'support.game.postX':
+    '{name}: бесплатный эквалайзер с открытым кодом для всей системы на Windows, macOS и Linux. Настройте выход один раз, и все приложения на нём последуют. {run}',
+  'support.game.postLinkedIn':
+    '{name}: бесплатный эквалайзер с открытым кодом для всей системы на Windows, macOS и Linux. Каждая настройка принадлежит выходу, на котором её сделали, поэтому нужная настройка следует за нужным устройством без переключений вручную: опубликованное измерение именно ваших наушников, подобранные кривые звучания и Auto EQ, который помнит звук каждой песни, всё поверх живой АЧХ. {run}',
+  'support.game.postFacebook':
+    'Если ваши наушники звучат не так в половине приложений, это исправит всё сразу. {name}: бесплатный эквалайзер с открытым кодом для всей системы на Windows, macOS и Linux. Настройте каждый выход один раз, с коррекцией под точную модель наушников, кривыми звучания и Auto EQ, который помнит звук каждой песни, и настройка сама следует за этим устройством. {run}',
+  'support.game.postCopy':
+    '{name}: бесплатный эквалайзер с открытым кодом для всей системы на Windows, macOS и Linux. Настройте каждый выход один раз, с коррекцией наушников, кривыми звучания и Auto EQ, который помнит звук каждой песни, и нужная настройка сама следует за нужным устройством. {run}',
+  'support.game.postRun':
+    'А ещё в нём спрятана ритм-игра, где я только что набрал {points} очков на ×{peak}.',
+  'support.game.postRunShort':
+    'В нём спрятана ритм-игра: {points} очков на ×{peak}.',
   'support.game.shareCardCopied': 'Скопировано — вставьте',
   'support.game.shareCopy': 'Копировать текст',
   'support.game.shareCopied': 'Скопировано',

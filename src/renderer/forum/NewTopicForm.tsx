@@ -13,6 +13,7 @@ import {
 import PresetShareCard from '../eq/ownPresets/share/PresetShareCard';
 import { presetShareText } from '../eq/ownPresets/share/presetShareText';
 import useSharedPreset from '../eq/ownPresets/share/useSharedPreset';
+import { keepPostedPreset } from '../eq/people/communityListing';
 import {
   backToList,
   createTopic,
@@ -162,8 +163,20 @@ export default function NewTopicForm({ forum }: INewTopicFormProps) {
     // store moves the panel to the new thread and this form goes away.
     const posted = await createTopic(board, title.trim(), fullBody);
     setPosting(false);
-    if (posted) {
+    if (posted !== undefined) {
       clearDraft(NEW_TOPIC_DRAFT);
+      // One of the listener's presets, posted: it is in Community now, and
+      // its notes offer to take it out (`communityListing.ts`).
+      if (preset?.presetId && shared?.ok) {
+        keepPostedPreset({
+          presetId: preset.presetId,
+          code: preset.code,
+          post: posted,
+          title: title.trim(),
+          author: forum.auth.status === 'signed-in' ? forum.auth.viewer : null,
+          preset: shared.preset,
+        }).catch(() => undefined);
+      }
     }
   };
 

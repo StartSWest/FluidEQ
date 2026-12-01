@@ -10,7 +10,6 @@ import os from 'os';
 import path from 'path';
 import ts from 'typescript';
 import type { IpcMainInvokeEvent, WebContents } from 'electron';
-import { readGpuPreference, writeGpuPreference } from 'main/graphicsPreference';
 import {
   registerSettingsResetIpc,
   SETTINGS_RESET_CHANNEL,
@@ -75,7 +74,6 @@ describe('resetting the settings main keeps', () => {
   beforeEach(() => {
     folder = fs.mkdtempSync(path.join(os.tmpdir(), 'fluideq-reset-'));
     writeMotionPreference(folder, 'reduced');
-    writeGpuPreference(folder, 'high');
     mockLogin.openAtLogin = true;
     mockLogin.refuse = false;
     owner = contents();
@@ -100,7 +98,6 @@ describe('resetting the settings main keeps', () => {
     askFrom(owner);
 
     expect(readMotionPreference(folder)).toBe('full');
-    expect(readGpuPreference(folder)).toBe('auto');
     expect(mockLogin.openAtLogin).toBe(false);
     expect(deps.resetDesktopBackgrounds).toHaveBeenCalledTimes(1);
     expect(deps.resetLighting).toHaveBeenCalledTimes(1);
@@ -203,7 +200,6 @@ describe('resetting the settings main keeps', () => {
     );
 
     expect(readMotionPreference(folder)).toBe('reduced');
-    expect(readGpuPreference(folder)).toBe('high');
     expect(mockLogin.openAtLogin).toBe(true);
     expect(deps.resetDesktopBackgrounds).not.toHaveBeenCalled();
     expect(deps.resetEngineKey).not.toHaveBeenCalled();
@@ -221,7 +217,6 @@ const REPO = path.resolve(__dirname, '../../../..');
 
 /** Put back by "Reset all settings" (`main/ipc/settingsReset.ts`). */
 const RESET_FILES = [
-  'graphics.json',
   'motion.json',
   'desktop-backgrounds.json',
   'lighting.json',
@@ -269,8 +264,11 @@ const KEPT_FILES = [
   // The account, what it owns, and what it has agreed to or been told.
   'account.json',
   'entitlement.json',
+  // Plus, the scene subscription, as the server last answered it
+  // (`subscriptionRecord.ts`): reset away, a member would read as not
+  // subscribed and their scenes' downloads would be judged ended.
+  'plus-subscription.json',
   'scene-store.json',
-  'version-pins.json',
   'publications.json',
   // Which version went out from each project folder here, and what the
   // folder held then: a record of what was published, not a choice.
@@ -312,6 +310,9 @@ const KEPT_FILES = [
 
 /** Named in the source and not a remembered choice of the app's. */
 const NOT_SETTING_FILES = [
+  // What 2.4 and 2.5 pinned an older scene version with: named now only so
+  // the launch can take it away (`keptVersions.ts`, 22a9cb0a0), never kept.
+  'version-pins.json',
   // Inside a Studio project, a scene or a chat's own folder.
   'pack.json',
   'scene.json',
@@ -351,8 +352,18 @@ const NOT_SETTING_FILES = [
   // (`claudeModels.ts`): a cache and a launch file, not a choice.
   'claude-models.json',
   'claude-models-settings.json',
+  // Whether the member's Higgsfield is connected, as Claude Code last
+  // answered (`higgsfieldWatch.ts`): a cache asked again on every ask.
+  'higgsfield.json',
   // Another program's sign-in, read where it keeps it.
   '.credentials.json',
+  // FluidWallpapers' own list of the projects it adopted from FluidEQ, read
+  // in FluidWallpapers' data folder and never written by FluidEQ
+  // (`fluidWallpapersStudio.ts`): another program's file, not a choice.
+  'studio-adopted.json',
+  // The gallery's public catalog as last downloaded (`sceneCatalog.ts`): a
+  // copy of what the server publishes, fetched again when it changes.
+  'scene-catalog.json',
   // Exports and project files the listener saves where they choose.
   'fluideq.json',
   'fluideq-dsp.json',

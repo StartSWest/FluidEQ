@@ -263,6 +263,18 @@ it under the terms of the GNU General Public License version 3 or later.
   margin-inline-start: auto;
 }
 
+// How many scenes Your scenes holds, quiet as the look picker's rail counts
+// them (`look-picker__place-count`). Two figures' room from the first frame,
+// held while it is asked, so the button never grows when the number lands.
+.gallery-toolbar__count {
+  min-width: 2ch;
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+  font-variant-numeric: tabular-nums;
+  // One figure in the two's room sits between them, not against the label.
+  text-align: center;
+}
+
 // How many reported scenes wait. Red, the one colour here that asks for
 // attention; zero shows nothing.
 .gallery-toolbar__badge {
@@ -280,10 +292,14 @@ it under the terms of the GNU General Public License version 3 or later.
 // On the gallery's front page only: the Studio's publish dialog uses the same
 // pills, and a row rising inside a dialog that is itself arriving would move
 // twice.
-.gallery-pinned > .gallery-chips {
+.gallery-pinned > .gallery-filters {
   @include animate(rise-in, $motion-base, $ease-out, 80ms);
 }
 
+// The categories and, beside them, the switches that narrow whatever is
+// chosen ("Not mine yet", the live wallpapers).
+.gallery-filters,
+.gallery-switches,
 .gallery-chips {
   display: flex;
   flex-wrap: wrap;
@@ -333,18 +349,25 @@ it under the terms of the GNU General Public License version 3 or later.
 // where the bar is too narrow, never wrapping into a second track. They live
 // in the pinned bar over the scroller now (`.gallery-pinned`); this rule
 // named the page they used to stand in, and stopped applying when they moved.
-.gallery-pinned > .gallery-chips {
+//
+// The switches stand in a track of their own beside the categories, outside
+// their scroll: inside it, "Not mine yet" sat past the track's end at 900px
+// and the live wallpapers' switch past it even at 1280px, a filter on the
+// list that nobody could see. The categories' track gives way; theirs never.
+.gallery-pinned > .gallery-filters {
+  flex: 1 1 100%;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gallery-pinned > .gallery-filters > .gallery-chips,
+.gallery-pinned > .gallery-filters > .gallery-switches {
   @include segmented-track;
   flex-wrap: nowrap;
   gap: 2px;
-  max-width: 100%;
   min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
 
   .gallery-chip {
     display: inline-flex;
@@ -362,17 +385,52 @@ it under the terms of the GNU General Public License version 3 or later.
     }
   }
 
-  // "Not mine yet" narrows whatever is chosen rather than being one more
-  // category: set apart at the track's end, its own dashed edge while off.
+  // A switch narrows whatever is chosen rather than being one more
+  // category: its own dashed edge while off.
   .gallery-chip--switch {
     gap: 5px;
-    margin-left: 6px;
     border: 1px dashed $edge-rest;
 
     &[aria-pressed='true'] {
       border-style: solid;
     }
   }
+}
+
+// After the shared track, whose own `flex` would otherwise win: the
+// categories give way and scroll, the switches keep their size.
+// The categories that do not fit fade into the edge they scroll past, as the
+// Gaming Lab's filters do, so a cut one reads as more to come.
+.gallery-pinned > .gallery-filters > .gallery-chips {
+  --fade-back: 0px;
+  --fade-forward: 0px;
+
+  flex: 0 1 auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-back),
+    #000 calc(100% - var(--fade-forward)),
+    transparent
+  );
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &.has-back {
+    --fade-back: 28px;
+  }
+
+  &.has-forward {
+    --fade-forward: 28px;
+  }
+}
+
+.gallery-pinned > .gallery-filters > .gallery-switches {
+  flex: none;
 }
 
 // ---------------------------------------------------------------- grid
@@ -914,7 +972,7 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 
   &.is-on {
-    @include button-lit($analogous-1, $ink);
+    @include button-on($analogous-1, $ink);
 
     svg {
       fill: $analogous-1;

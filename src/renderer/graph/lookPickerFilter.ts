@@ -8,8 +8,12 @@ import {
   GRAPH_STYLE_FAMILIES,
   type TGraphStyleFamily,
 } from 'common/graphStyleFamilies';
-import type { LocaleCode } from 'common/i18n';
 import { isPlusCategory, type TPlusCategory } from 'common/plusGallery';
+import {
+  LOOK_SORTS,
+  type TLookSort,
+  type TSortShelf,
+} from '../utils/lookOrder';
 import {
   isUnseenSceneVersion,
   seenSceneVersion,
@@ -33,16 +37,20 @@ export type TPickerPlace =
 
 export type TPickerFrom = 'all' | 'fluideq' | 'members' | 'yours';
 
-export type TPickerSort = 'newest' | 'updated' | 'name' | 'used';
+/** The order a place is shown in, shared with the arrows (`lookOrder.ts`). */
+export type TPickerSort = TLookSort;
 
 export type TPickerView = 'grid' | 'details';
 
-export const PICKER_SORTS: readonly TPickerSort[] = [
-  'newest',
-  'updated',
-  'name',
-  'used',
-];
+export const PICKER_SORTS = LOOK_SORTS;
+
+/**
+ * Which order a place is laid out in: New and updated by its own, every
+ * other place, a search included, by the catalogue's - the one the arrows
+ * walk (`TSortShelf`).
+ */
+export const sortShelfOf = (place: TPickerPlace | undefined): TSortShelf =>
+  place === 'fresh' ? 'fresh' : 'catalogue';
 
 /**
  * How a scene has changed for this listener: a version newer than the one
@@ -83,6 +91,7 @@ export const freshnessOf = (
     : undefined;
 };
 
+/** Who made a look, as its tile's mark says it (`OriginMark`). */
 export const originOf = (row: IStyleRow | IPlusRow): TPickerFrom => {
   if ('look' in row) {
     return row.yours ? 'yours' : 'fluideq';
@@ -93,8 +102,34 @@ export const originOf = (row: IStyleRow | IPlusRow): TPickerFrom => {
   return row.maker === 'members' ? 'members' : 'fluideq';
 };
 
+/**
+ * Every From tab a scene is shown under besides All. A helper account's
+ * scenes are FluidEQ's (premium 0121), and to the helper itself they are
+ * Yours and FluidEQ's both (`alsoFluidEQ`): Ivan, 2026-11-25, "all should
+ * be on both sides: all mine and all FluidEQ, same number". For every other
+ * account a scene has one maker.
+ */
+export const fromsOfScene = (row: IPlusRow): TPickerFrom[] => {
+  const origin = originOf(row);
+  return origin === 'yours' && row.alsoFluidEQ === true
+    ? ['fluideq', 'yours']
+    : [origin];
+};
+
+/**
+ * FROM IS WHERE A SCENE COMES FROM, AND NOTHING ELSE (Ivan, 2026-11-25, of
+ * "FluidEQ 71" over thirty-two of FluidEQ's scenes: "this is confusing,
+ * 71?? we don't have 71 FluidEQ Plus scenes"). The tabs counted the
+ * thirty-nine standard styles into FluidEQ and All, and the member's saved
+ * styles into Yours, so a tab's number was never the number of scenes it
+ * showed. Now a tab other than All shows that maker's scenes alone and no
+ * style - a style has no maker to choose between - and All holds back
+ * nothing. A family of styles is outside the question altogether: there
+ * From is not offered (`LookPickerBody`) and narrows nothing, so a tab left
+ * on Members never empties Analysis.
+ */
 export const keepFrom = (row: IStyleRow | IPlusRow, from: TPickerFrom) =>
-  from === 'all' || originOf(row) === from;
+  from === 'all' || (!('look' in row) && fromsOfScene(row).includes(from));
 
 export const isStylePlace = (place: TPickerPlace): place is TGraphStyleFamily =>
   (GRAPH_STYLE_FAMILIES as readonly string[]).includes(place);
@@ -129,82 +164,25 @@ export const stylePlaces = (rows: readonly IStyleRow[]): TGraphStyleFamily[] =>
   );
 
 /**
- * Every maker that has something to show. FluidEQ always: the standard
- * styles are its. Members and Yours only once there is something of theirs,
- * as the old maker pills only showed when there was somebody to pick.
+ * Every maker that has a scene to show, as the old maker pills only showed
+ * when there was somebody to pick. None at all - no scene on this computer
+ * yet - and there is nothing to choose between: only All.
  */
-export const pickerFroms = (
-  styleRows: readonly IStyleRow[],
-  plusRows: readonly IPlusRow[],
-): TPickerFrom[] => {
+export const pickerFroms = (plusRows: readonly IPlusRow[]): TPickerFrom[] => {
   const has = (from: TPickerFrom) =>
-    styleRows.some((row) => originOf(row) === from) ||
-    plusRows.some((row) => originOf(row) === from);
-  return [
-    'all',
-    'fluideq',
-    ...(has('members') ? (['members'] as const) : []),
-    ...(has('yours') ? (['yours'] as const) : []),
-  ];
+    plusRows.some((row) => fromsOfScene(row).includes(from));
+  const makers: TPickerFrom[] = ['fluideq', 'members', 'yours'];
+  return ['all', ...makers.filter(has)];
 };
 
 /**
- * A scene the gallery has not described yet has no date and no count: it
- * goes after those that have one, in the order the rows were built, so a
- * sort never shuffles what it knows nothing about.
+ * Whether the From tabs belong over a place: only where scenes can be, and
+ * only once there is a maker to choose. A family of styles holds none.
  */
-const byKnown =
-  <T>(
-    read: (row: IPlusRow) => T | undefined,
-    higherFirst: (a: T, b: T) => number,
-  ) =>
-  (a: IPlusRow, b: IPlusRow) => {
-    const left = read(a);
-    const right = read(b);
-    if (left === undefined || right === undefined) {
-      return Number(left === undefined) - Number(right === undefined);
-    }
-    return higherFirst(left, right);
-  };
-
-const time = (value: string | undefined) => {
-  const parsed = value ? Date.parse(value) : NaN;
-  return Number.isNaN(parsed) ? undefined : parsed;
-};
-
-export const sortScenes = (
-  rows: readonly IPlusRow[],
-  sort: TPickerSort,
-  locale: LocaleCode,
-): IPlusRow[] => {
-  const compare = {
-    newest: byKnown(
-      (row) => time(row.publishedAt),
-      (a, b) => b - a,
-    ),
-    updated: byKnown(
-      (row) => time(row.updatedAt),
-      (a, b) => b - a,
-    ),
-    used: byKnown(
-      (row) => row.adds,
-      (a, b) => b - a,
-    ),
-    name: (a: IPlusRow, b: IPlusRow) => a.name.localeCompare(b.name, locale),
-  }[sort];
-  // `sort` is stable, so equal rows keep the order they were built in.
-  return [...rows].sort(compare);
-};
-
-/** Styles have no dates or counts: only Name reorders them. */
-export const sortStyles = (
-  rows: readonly IStyleRow[],
-  sort: TPickerSort,
-  locale: LocaleCode,
-): IStyleRow[] =>
-  sort === 'name'
-    ? [...rows].sort((a, b) => a.name.localeCompare(b.name, locale))
-    : [...rows];
+export const offersFrom = (
+  place: TPickerPlace | undefined,
+  froms: readonly TPickerFrom[],
+) => froms.length > 1 && (place === undefined || placeHoldsScenes(place));
 
 export interface ISelectedLooks {
   styles: IStyleRow[];
@@ -215,6 +193,9 @@ export interface ISelectedLooks {
  * The looks a place holds from a maker, matching what is typed. A search
  * looks everywhere (`place` undefined): somebody typing a name does not want
  * it hidden by the place they happened to be standing in.
+ *
+ * What a From tab counts is exactly the scenes it then shows: the same
+ * call, with no other rule between the number and the grid.
  */
 export const selectLooks = (
   styleRows: readonly IStyleRow[],
@@ -225,8 +206,11 @@ export const selectLooks = (
   query: string,
 ): ISelectedLooks => {
   const typed = query.trim().length > 0;
+  // A family of styles is outside From's question (`keepFrom`).
+  const styleFrom = place !== undefined && isStylePlace(place) ? 'all' : from;
   const keep = (row: IStyleRow | IPlusRow) =>
-    keepFrom(row, from) && (!typed || matchesSearch(row.search, query));
+    keepFrom(row, 'look' in row ? styleFrom : from) &&
+    (!typed || matchesSearch(row.search, query));
   return {
     styles: styleRows.filter(
       (row) =>

@@ -6,6 +6,7 @@ import {
   fetchGalleryClip,
   type IGalleryClip,
 } from '../plus/galleryClip';
+import type { ISceneCatalog } from '../plus/sceneCatalog';
 
 /**
  * A published scene's clip, for its page (`plus-gallery-clip`). Anybody
@@ -24,6 +25,12 @@ export interface IGalleryClipIpcDeps {
   isBlocked: (authorId: string, sceneId: string) => boolean;
   /** Where clips are kept between sessions. Without one, nothing is kept. */
   clipDir?: string;
+  /**
+   * The gallery's catalog (`plus/sceneCatalog.ts`): which version has which
+   * clip, or none, so a clip is asked for only when it exists and bound to
+   * its version without paging through the gallery.
+   */
+  catalog?: Pick<ISceneCatalog, 'find'>;
   logger?: { warn(message: string): void };
 }
 
@@ -31,6 +38,7 @@ export const registerGalleryClipIpc = ({
   access,
   isBlocked,
   clipDir,
+  catalog,
   logger,
 }: IGalleryClipIpcDeps): { dispose(): void } => {
   const kept = clipDir ? createClipDiskCache(clipDir) : undefined;
@@ -57,12 +65,19 @@ export const registerGalleryClipIpc = ({
     if (fromDisk) {
       return asGalleryClip(fromDisk);
     }
+    // The catalog's word on this version, when it is about this version: no
+    // clip published with it means nothing to ask the server for.
+    const listed = catalog?.find(authorId, sceneId);
+    const current = listed?.version === version ? listed : undefined;
+    if (current && current.clip === undefined) {
+      return undefined;
+    }
     const auth = await access.auth();
     if (!allowed()) {
       return undefined;
     }
     const fetched = auth
-      ? await fetchGalleryClip(auth, authorId, sceneId, version)
+      ? await fetchGalleryClip(auth, authorId, sceneId, version, current?.clip)
       : undefined;
     if (!allowed()) {
       return undefined;

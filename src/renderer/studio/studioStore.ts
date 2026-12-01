@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import type { IScenePack } from 'common/scenePacks';
 import type {
   ILinkFolderResult,
+  IRescanProjectsResult,
   IStudioState,
   TAddOutcome,
   TNewProjectResult,
@@ -180,6 +181,39 @@ export const linkStudioFolder = async (): Promise<
  * the last one known, and selecting it again changes nothing.
  */
 export const studioActiveId = () => view.state.activeId;
+
+const adoptScanned = (result: IRescanProjectsResult) => {
+  // A folder of projects that was open as one hands the bench to its first
+  // project: that is another project on the stage, taken as any switch is.
+  if (result.state.activeId !== view.state.activeId) {
+    adopt(result.state);
+    return result.added;
+  }
+  // Otherwise the list alone: the state main answers with carries the open
+  // project's build, and `adopt` takes every build that arrives as a new
+  // version to put on the stage - a scan on every opening of the picker
+  // recompiled the scene that was already playing. Nothing changed changes
+  // nothing.
+  if (result.changed) {
+    publish({
+      ...view,
+      state: { ...view.state, projects: result.state.projects },
+    });
+  }
+  return result.added;
+};
+
+/**
+ * Looks through the projects folder again for scenes not on the list yet,
+ * which main puts on it (`projectScan.ts`). How many it found; no scan at
+ * all, and nothing to wait on, where no main answers.
+ */
+export const rescanStudioProjects = (): Promise<number> | undefined => {
+  const api = bridge();
+  return api?.rescanStudioProjects
+    ? api.rescanStudioProjects().then(adoptScanned)
+    : undefined;
+};
 
 /** Puts another project on the bench; the one there stops being watched. */
 export const selectStudioProject = async (id: string) => {

@@ -20,7 +20,9 @@ import '@testing-library/jest-dom';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { IGalleryQuery, IGalleryScene } from 'common/plusGallery';
 import type { IAccountState } from 'main/account/session';
+import type { IMemberScenesListing } from 'main/ipc/memberScenes';
 import type { TGalleryListOutcome } from 'main/ipc/plusGallery';
+import { adoptMemberSceneListingForTesting } from 'renderer/utils/memberScenes';
 import {
   galleryServerViews,
   resetGalleryStore,
@@ -200,4 +202,78 @@ it('lists scenes on the first answer after a plain sign-in, the last account’s
   expect(
     screen.queryByText('You can already play every scene here.'),
   ).toBeNull();
+});
+
+/**
+ * Not mine yet leaves out what the member already added, which the server
+ * cannot know for an official scene or a Plus member's add (Ivan, 2026-11-29:
+ * "I added all and still showing"): every card under the chip said Added.
+ */
+describe('Not mine yet and the scenes already added here', () => {
+  const other: IGalleryScene = {
+    ...scene,
+    lookId: `member:${SOMEONE}:coral-reef`,
+    sceneId: 'coral-reef',
+    names: { en: 'Coral Reef' },
+  };
+  const holdHere = (...held: IGalleryScene[]) =>
+    adoptMemberSceneListingForTesting({
+      scenes: held.map((one) => ({
+        lookId: one.lookId,
+        version: one.version,
+      })) as unknown as IMemberScenesListing['scenes'],
+      locked: [],
+    });
+
+  afterEach(() => {
+    act(() => holdHere());
+  });
+
+  it('shows only the scenes with no copy here, and every scene without the chip', async () => {
+    listGallery.mockImplementation(async (query) => {
+      asked.push(query);
+      return { ok: true, scenes: [scene, other], more: false };
+    });
+    render(<Gallery />);
+    await act(async () => {
+      signIn();
+      holdHere(scene);
+    });
+    // The control: without the chip, the added scene is listed.
+    expect(await screen.findByText('Neon City')).toBeInTheDocument();
+    expect(screen.getByText('Coral Reef')).toBeInTheDocument();
+
+    await act(async () => openNotMineYet());
+
+    expect(lastAsked()?.notMine).toBe(true);
+    expect(await screen.findByText('Coral Reef')).toBeInTheDocument();
+    expect(screen.queryByText('Neon City')).toBeNull();
+  });
+
+  it('asks for the next page by itself when a page holds only added scenes', async () => {
+    listGallery.mockImplementation(async (query) => {
+      asked.push(query);
+      if (!query.notMine) {
+        return { ok: true, scenes: [scene], more: false };
+      }
+      return (query.offset ?? 0) === 0
+        ? { ok: true, scenes: [scene], more: true }
+        : { ok: true, scenes: [other], more: false };
+    });
+    render(<Gallery />);
+    await act(async () => {
+      signIn();
+      holdHere(scene);
+    });
+    await act(async () => openNotMineYet());
+
+    expect(await screen.findByText('Coral Reef')).toBeInTheDocument();
+    expect(screen.queryByText('Neon City')).toBeNull();
+    expect(
+      asked.filter((query) => query.notMine).map((query) => query.offset ?? 0),
+    ).toEqual([0, 1]);
+    expect(
+      screen.queryByText('You can already play every scene here.'),
+    ).toBeNull();
+  });
 });

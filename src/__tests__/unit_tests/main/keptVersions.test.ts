@@ -6,183 +6,119 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 /**
- * Earlier versions of a scene, kept on this computer so an owner can play
- * any of them again without the server (`keptVersions.ts`). What is held: the
- * file being replaced is copied aside and only the newest KEPT_VERSIONS stay;
- * a write that fails takes the copy back; and which version plays is a pin
- * that survives a restart and reads a damaged file as none.
+ * A scene plays its latest version only (Ivan, 2026-11-28), so the older
+ * copies FluidEQ 2.4 and 2.5 kept beside each scene file are taken away
+ * (`keptVersions.ts`) — and only those: the scene file itself, anything that
+ * is not one of those folders, and whatever a link inside one points at all
+ * stay where they are.
  */
 
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import {
-  KEPT_VERSIONS,
-  createVersionPins,
   forgetKeptVersions,
-  keepSavedVersion,
-  keptVersionFile,
-  keptVersionsOf,
-  replaceKeepingVersion,
+  forgetKeptVersionsIn,
 } from '../../../main/keptVersions';
 
 let root: string;
-let scene: string;
+
+/** A scene file and the older copies an earlier FluidEQ kept beside it. */
+const sceneWithKept = (name: string, versions: number[]) => {
+  const scene = path.join(root, name);
+  fs.writeFileSync(scene, 'current');
+  fs.mkdirSync(`${scene}.versions`);
+  versions.forEach((version) =>
+    fs.writeFileSync(path.join(`${scene}.versions`, String(version)), 'old'),
+  );
+  // 2.5 marked a version the member saved from the server.
+  fs.writeFileSync(path.join(`${scene}.versions`, '1.saved'), '');
+  return scene;
+};
 
 beforeEach(() => {
   root = fs.mkdtempSync(path.join(os.tmpdir(), 'kept-versions-'));
-  scene = path.join(root, 'alpine.pack.enc');
 });
 afterEach(() => {
-  jest.restoreAllMocks();
   fs.rmSync(root, { recursive: true, force: true });
 });
 
-/** Puts `version` in the scene file, keeping the one it replaces. */
-const publish = (version: number, replaced?: number) =>
-  replaceKeepingVersion(scene, replaced, () =>
-    fs.writeFileSync(scene, `v${version}`),
-  );
-
-describe('keeping the version a newer one replaces', () => {
-  it('copies the file as it was, under its version, before the write', () => {
-    publish(1);
-    expect(keptVersionsOf(scene)).toEqual([]);
-    publish(2, 1);
-    publish(3, 2);
-    expect(fs.readFileSync(scene, 'utf8')).toBe('v3');
-    expect(keptVersionsOf(scene)).toEqual([2, 1]);
-    expect(fs.readFileSync(keptVersionFile(scene, 1), 'utf8')).toBe('v1');
-    expect(fs.readFileSync(keptVersionFile(scene, 2), 'utf8')).toBe('v2');
+describe('forgetKeptVersions', () => {
+  it("takes the older copies beside one scene and leaves the scene and its neighbours'", () => {
+    const alpine = sceneWithKept('alpine.pack.enc', [1, 2, 3]);
+    const neon = sceneWithKept('neon.pack.enc', [4]);
+    forgetKeptVersions(alpine);
+    expect(fs.existsSync(`${alpine}.versions`)).toBe(false);
+    expect(fs.readFileSync(alpine, 'utf8')).toBe('current');
+    // The control: the scene beside it keeps its folder until asked.
+    expect(fs.readdirSync(`${neon}.versions`).sort()).toEqual(['1.saved', '4']);
   });
 
-  it(`keeps the newest ${KEPT_VERSIONS} and lets the oldest go`, () => {
-    publish(1);
-    for (let version = 2; version <= KEPT_VERSIONS + 3; version += 1) {
-      publish(version, version - 1);
-    }
-    const kept = keptVersionsOf(scene);
-    expect(kept).toHaveLength(KEPT_VERSIONS);
-    expect(kept[0]).toBe(KEPT_VERSIONS + 2);
-    expect(kept).not.toContain(1);
-    expect(kept).not.toContain(2);
-  });
-
-  it('takes the copy back when the write fails, and leaves no empty folder', () => {
-    publish(1);
-    expect(() =>
-      replaceKeepingVersion(scene, 1, () => {
-        throw new Error('disk full');
-      }),
-    ).toThrow('disk full');
-    expect(fs.readFileSync(scene, 'utf8')).toBe('v1');
-    expect(keptVersionsOf(scene)).toEqual([]);
-    expect(fs.readdirSync(root)).toEqual(['alpine.pack.enc']);
-  });
-
-  it('keeps versions already kept when a later write fails', () => {
-    publish(1);
-    publish(2, 1);
-    expect(() =>
-      replaceKeepingVersion(scene, 2, () => {
-        throw new Error('disk full');
-      }),
-    ).toThrow();
-    // The copy of 2 this attempt made is gone; 1, kept before, stays.
-    expect(keptVersionsOf(scene)).toEqual([1]);
-  });
-
-  it('keeps nothing without a version or a file to keep', () => {
-    publish(1);
-    publish(2);
-    expect(keptVersionsOf(scene)).toEqual([]);
-    const missing = path.join(root, 'missing.pack.enc');
-    replaceKeepingVersion(missing, 4, () => fs.writeFileSync(missing, 'v5'));
-    expect(keptVersionsOf(missing)).toEqual([]);
-  });
-
-  it('forgets every kept version with the scene, and lists only version names', () => {
-    publish(1);
-    publish(2, 1);
-    fs.writeFileSync(path.join(`${scene}.versions`, 'notes.txt'), 'x');
-    expect(keptVersionsOf(scene)).toEqual([1]);
-    forgetKeptVersions(scene);
-    expect(fs.existsSync(`${scene}.versions`)).toBe(false);
+  it('does nothing for a scene that kept none', () => {
+    const scene = path.join(root, 'plain.pack.enc');
+    fs.writeFileSync(scene, 'current');
+    expect(() => forgetKeptVersions(scene)).not.toThrow();
+    expect(fs.readdirSync(root)).toEqual(['plain.pack.enc']);
   });
 });
 
-describe('a version the member saved on purpose', () => {
-  /** Keeps `version` as a save from the server writes it. */
-  const save = (version: number) =>
-    keepSavedVersion(scene, version, (target) =>
-      fs.writeFileSync(target, `saved v${version}`),
+describe('forgetKeptVersionsIn', () => {
+  it('takes every older-copy folder in a directory, and nothing else there', () => {
+    sceneWithKept('alpine.pack.enc', [1, 2]);
+    sceneWithKept('neon.pack.enc', [3]);
+    fs.mkdirSync(path.join(root, 'notes'));
+    fs.writeFileSync(path.join(root, 'notes', 'keep.txt'), 'mine');
+    // A file that only ends like one is not a folder of copies.
+    fs.writeFileSync(path.join(root, 'odd.versions'), 'a file');
+    forgetKeptVersionsIn(root);
+    expect(fs.readdirSync(root).sort()).toEqual([
+      'alpine.pack.enc',
+      'neon.pack.enc',
+      'notes',
+      'odd.versions',
+    ]);
+    expect(fs.readFileSync(path.join(root, 'notes', 'keep.txt'), 'utf8')).toBe(
+      'mine',
     );
+  });
 
-  it(`is never let go, and holds no place among the ${KEPT_VERSIONS} an update keeps`, () => {
-    publish(5);
-    save(2);
-    for (let version = 6; version <= KEPT_VERSIONS + 8; version += 1) {
-      publish(version, version - 1);
+  it('never reaches through a link: what it points at stays whole', () => {
+    const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'kept-outside-'));
+    try {
+      fs.writeFileSync(path.join(outside, 'precious.txt'), 'theirs');
+      const scene = sceneWithKept('alpine.pack.enc', [1]);
+      // A junction needs no privilege on Windows; elsewhere it is a symlink.
+      fs.symlinkSync(
+        outside,
+        path.join(`${scene}.versions`, 'link'),
+        'junction',
+      );
+      fs.symlinkSync(outside, path.join(root, 'linked.versions'), 'junction');
+      forgetKeptVersionsIn(root);
+      expect(fs.readFileSync(path.join(outside, 'precious.txt'), 'utf8')).toBe(
+        'theirs',
+      );
+      // The copies themselves went; the folder holding the link stays.
+      expect(fs.readdirSync(`${scene}.versions`)).toEqual(['link']);
+      // The control: a folder of copies alone is taken whole.
+      const neon = sceneWithKept('neon.pack.enc', [2]);
+      forgetKeptVersionsIn(root);
+      expect(fs.existsSync(`${neon}.versions`)).toBe(false);
+    } finally {
+      // The links first, by unlinking them, so the cleanup never follows one.
+      [
+        path.join(root, 'linked.versions'),
+        path.join(root, 'alpine.pack.enc.versions', 'link'),
+      ]
+        .filter((link) => fs.existsSync(link))
+        .forEach((link) => fs.unlinkSync(link));
+      fs.rmSync(outside, { recursive: true, force: true });
     }
-    const kept = keptVersionsOf(scene);
-    expect(kept).toContain(2);
-    expect(fs.readFileSync(keptVersionFile(scene, 2), 'utf8')).toBe('saved v2');
-    // The control: the updates' own still keep exactly the newest ten.
-    expect(kept.filter((version) => version !== 2)).toHaveLength(KEPT_VERSIONS);
-    expect(kept).not.toContain(5);
   });
 
-  it('leaves nothing behind when its write fails', () => {
-    publish(5);
+  it('does nothing for a directory that is not there', () => {
     expect(() =>
-      keepSavedVersion(scene, 2, () => {
-        throw new Error('disk full');
-      }),
-    ).toThrow('disk full');
-    expect(keptVersionsOf(scene)).toEqual([]);
-    expect(fs.readdirSync(root)).toEqual(['alpine.pack.enc']);
-    // Beside a version already kept, the folder stays and holds no mark: a
-    // mark left there would hold an update's own copy of 2 for good.
-    publish(6, 5);
-    expect(() =>
-      keepSavedVersion(scene, 2, () => {
-        throw new Error('disk full');
-      }),
-    ).toThrow('disk full');
-    expect(fs.readdirSync(`${scene}.versions`)).toEqual(['5']);
-  });
-
-  it('loses its mark with its file, so a version kept again later can be let go', () => {
-    publish(5);
-    save(2);
-    // A copy that stopped verifying is removed by its store.
-    fs.rmSync(keptVersionFile(scene, 2));
-    publish(6, 5);
-    expect(fs.readdirSync(`${scene}.versions`).sort()).toEqual(['5']);
-  });
-});
-
-describe('which version a look plays', () => {
-  it('pins and unpins, and the pins survive a restart', () => {
-    const pins = createVersionPins(root);
-    expect(pins.pinned('premium:alpine')).toBeUndefined();
-    pins.pin('premium:alpine', 46);
-    pins.pin('member:a:b', 2);
-    expect(createVersionPins(root).pinned('premium:alpine')).toBe(46);
-    pins.pin('premium:alpine', undefined);
-    const again = createVersionPins(root);
-    expect(again.pinned('premium:alpine')).toBeUndefined();
-    expect(again.pinned('member:a:b')).toBe(2);
-  });
-
-  it('reads a damaged or foreign pins file as no pins', () => {
-    const file = path.join(root, 'version-pins.json');
-    fs.writeFileSync(file, '{not json');
-    expect(createVersionPins(root).pinned('premium:alpine')).toBeUndefined();
-    fs.writeFileSync(file, JSON.stringify({ 'premium:alpine': 'six' }));
-    expect(createVersionPins(root).pinned('premium:alpine')).toBeUndefined();
-    // The control: a sound file is read.
-    fs.writeFileSync(file, JSON.stringify({ 'premium:alpine': 6 }));
-    expect(createVersionPins(root).pinned('premium:alpine')).toBe(6);
+      forgetKeptVersionsIn(path.join(root, 'missing')),
+    ).not.toThrow();
   });
 });

@@ -27,15 +27,16 @@ const autoEq = {
   'autoEq.now.nothing': '재생 중인 항목 없음',
   'autoEq.now.yours': '내 사운드',
   'autoEq.now.yoursWhy':
-    '이 노래에 저장된 것이 없어 마지막으로 고른 사운드로 재생합니다.',
+    '이 노래에 저장된 것이 없어 내 사운드를 마지막으로 둔 그대로 재생합니다.',
   'autoEq.now.song': '이 노래의 사운드',
   'autoEq.now.songWhy': '이 노래가 재생될 때마다 돌아옵니다.',
   'autoEq.now.album': '{album}의 사운드',
   'autoEq.now.albumUnnamed': '앨범의 사운드',
   'autoEq.now.albumWhy': '라이브러리에서 앨범 전체에 설정했습니다.',
+  'autoEq.now.showPreset': '프리셋 탭에서 {preset} 보기',
   'autoEq.songs.title': '노래 사운드',
   'autoEq.songs.hint':
-    '사운드가 저장된 곡은 그 사운드로 재생됩니다. 바꾼 뒤 변경 사항 저장을 눌러야 유지됩니다. 다른 곡은 내 사운드로 재생됩니다.',
+    '사운드가 저장된 곡은 그 사운드로 재생됩니다. 변경 사항은 저장할 때까지 그 곡에만 남습니다. 다른 곡은 내 사운드로 재생됩니다.',
   'autoEq.songs.nothing': '노래를 재생하면 그 사운드를 저장할 수 있습니다',
   'autoEq.songs.saved': '이 노래에 저장됨',
   'autoEq.songs.none': '이 노래에 저장된 것 없음',
@@ -68,10 +69,7 @@ const autoEq = {
   'autoEq.smart.title': '스마트 보정',
   'autoEq.smart.hint':
     '각 노래를 소스에서 측정하고 그 보정을 노래별로 보관합니다. 어떤 프리셋 위에도 적용됩니다.',
-  'autoEq.smart.modes': '보정 방식',
   'autoEq.smart.waiting': '노래를 기다리는 중',
-  'autoEq.smart.willSave': '노래가 끝나면 이 노래에 저장됩니다',
-  'autoEq.smart.savesIn': '{remaining} 후 이 노래에 저장됩니다',
   'autoEq.smart.onceHint': '재생 중인 소리를 한 번 측정해 바로 적용',
   'autoEq.smart.once': '한 번 측정',
   'autoEq.smart.phase.listening': '듣는 중',
@@ -83,6 +81,9 @@ const autoEq = {
     '이 노래의 보정이 고정될 때까지 지금 소리가 그대로 재생됩니다.',
   'autoEq.smart.note.waitingOn':
     '{ranges} 기다리는 중. 이 노래의 보정이 고정될 때까지 지금 소리가 그대로 재생됩니다.',
+  'autoEq.smart.note.listeningLive': '듣는 동안 보정이 조금씩 적용됩니다.',
+  'autoEq.smart.note.waitingOnLive':
+    '{ranges} 기다리는 중. 듣는 동안 보정이 조금씩 적용됩니다.',
   'autoEq.smart.note.settling':
     '기록하기 전에 곡선이 멈췄는지 확인하는 중입니다.',
   'autoEq.smart.note.held': '측정이 끝났습니다. 다음 노래에서 다시 듣습니다.',
@@ -128,7 +129,6 @@ const autoEq = {
   'autoEq.eqs.cancel': '취소',
   'autoEq.eqs.save': '저장',
   'autoEq.eqs.saveFailed': '저장하지 못했습니다. 다시 시도하세요.',
-  'autoEq.eqs.putOn': '적용',
   'autoEq.eqs.update': '업데이트',
   'autoEq.eqs.updateWithLive': '재생 중인 소리로 업데이트',
   'autoEq.eqs.playing': '재생 중',
@@ -140,10 +140,21 @@ const autoEq = {
   'autoEq.eqs.usedBy': '{what}에 사용',
   'autoEq.eqs.use': '저장한 EQ 사용',
   'autoEq.eqs.saveNew': '새 EQ로 저장…',
-  'autoEq.eqs.updateNamed': '“{name}”을(를) 재생 중인 소리로 업데이트',
   'autoEq.eqs.manageAll': '저장한 EQ 관리…',
   'autoEq.eqs.search': '저장한 EQ 검색',
-  'autoEq.eqs.putOnNamed': '{name} 적용',
+  'autoEq.eqs.load': '불러오기',
+  'autoEq.eqs.reload': '다시 불러오기',
+  'autoEq.eqs.loadNamed': '{name} 불러오기',
+  'autoEq.eqs.reloadNamed': '{name}을(를) 저장된 상태로 다시 불러오기',
+  'autoEq.eqs.saveChangesNamed': '“{name}”에 변경 사항 저장',
+  'autoEq.eqs.usedByWhat': '{what}에서 사용 중',
+  'autoEq.eqs.savedNamed': '“{name}” 저장됨',
+  'autoEq.eqs.undo': '실행 취소',
+  'autoEq.eqs.undoNamed': '“{name}” 저장 실행 취소',
+  'autoEq.eqs.replaceAsk': '“{name}”을(를) 재생 중인 소리로 바꿀까요?',
+  'autoEq.eqs.replaceReach':
+    '{what}에서 사용 중입니다. 새 사운드로 재생됩니다.',
+  'autoEq.eqs.replace': '바꾸기',
   'autoEq.songs.follows': '{name} 따름',
 } satisfies Partial<Dictionary>;
 

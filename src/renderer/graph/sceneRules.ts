@@ -5,8 +5,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { TSceneMaker } from 'common/sceneMaker';
-import { createCostLadder, type ICostLadder } from './sceneHealth';
-import { createWarmupLadder } from './sceneWarmup';
+import {
+  createCostLadder,
+  createWarmupLadder,
+  type ICostLadder,
+  type TKeepsUp,
+} from './sceneLadder';
 
 /**
  * How the engine runs a scene, decided by who made it (`sceneMaker.ts`) and
@@ -40,13 +44,14 @@ export interface ISceneRules {
    */
   unwatched: boolean;
   /**
-   * The size ladder the scene is drawn on. FluidEQ's own start at full size,
-   * measured before release (`sceneHealth.ts`). A member's, the listener's
-   * included, climbs to it from the listener's floor (`sceneWarmup.ts`): a
-   * scene nobody has measured can be heavy enough to reset a display driver
-   * for every program on the machine.
+   * The size ladder the scene is drawn on (`sceneLadder.ts`), one set of
+   * rules from either end. FluidEQ's own start at their largest size,
+   * measured before release. A member's, the listener's included, climbs to
+   * it from the smallest the quality allows: a scene nobody has measured can
+   * be heavy enough to reset a display driver for every program on the
+   * machine. `keepsUp` is the quality's rate (`ISceneQualityPlan`).
    */
-  createLadder(top: number, floor: number): ICostLadder;
+  createLadder(top: number, floor: number, keepsUp: TKeepsUp): ICostLadder;
   /**
    * Compiled ahead while out of sight (`warmSceneProgram`), so it is on
    * screen the moment it is shown. FluidEQ's own only: a member's shader

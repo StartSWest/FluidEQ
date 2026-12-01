@@ -24,7 +24,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   padding: 6px;
 }
 
-// The mark's menu, on glass: the same in both amps (`_ampMarkMenu.scss`).
+// The mark's menu: the same in both amps (`_ampMarkMenu.scss`).
 @include mark-menu.mark-menu;
 
 // A row of Smart EQ's modes, as the actions menu draws its commands: glyph
@@ -66,38 +66,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
   &[aria-checked='true'] {
     background: $selected-accent;
-  }
-}
-
-// A choice named and described: the tick in the glyph column, level with
-// the name rather than centred on both lines.
-.player-menu__item--two {
-  align-items: start;
-}
-
-.player-menu__tick {
-  margin-top: 2px;
-  visibility: hidden;
-
-  [aria-checked='true'] > & {
-    visibility: visible;
-  }
-}
-
-.player-menu__two {
-  display: grid;
-  gap: 1px;
-  min-width: 0;
-
-  b {
-    color: $text-primary;
-    font-weight: $weight-semibold;
-  }
-
-  small {
-    margin: 0;
-    color: $text-faint;
-    text-align: left;
-    white-space: normal;
   }
 }

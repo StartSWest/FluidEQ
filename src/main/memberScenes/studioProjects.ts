@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import { isSceneKind, type TSceneKind } from '../../common/sceneKind';
 import writeFileAtomically from '../atomicWrite';
 
 /**
@@ -41,6 +42,13 @@ export interface IStoredProject {
    * member said they trust.
    */
   origin?: 'opened';
+  /**
+   * What the scene publishes as, where it is not FluidEQ's: a project
+   * FluidWallpapers' Studio made as a live wallpaper keeps that type when
+   * it is published from here (`fluidWallpapersStudio.ts`). Absent is
+   * FluidEQ's, as it always was.
+   */
+  kind?: TSceneKind;
 }
 
 /** Which member's scene, and which version of it, a copy was made from. */
@@ -57,10 +65,27 @@ export interface IProjectList {
   active?: string;
   /** Where "New project" makes its folders, once the member has chosen. */
   root?: string;
+  /**
+   * Folders of projects the member opened - "Open a folder" on a folder of
+   * scenes rather than a scene - looked through again for new ones on every
+   * scan (`projectScan.ts`). Never projects themselves.
+   */
+  roots?: string[];
+  /**
+   * Folders the member took off the list, which no scan puts back: a scan
+   * of the projects folder on every opening of the picker brought a project
+   * removed a moment ago straight back. Opening one again by hand ("Open a
+   * folder", New project, an import) takes it off this list.
+   */
+  forgotten?: string[];
 }
 
-/** More than anyone keeps going at once; the least recent fall off. */
-export const MAX_STUDIO_PROJECTS = 40;
+/**
+ * More than anyone keeps going at once; the least recent fall off. It was
+ * 40, and Ivan's own projects folder held 46 scenes on 2026-11-29: the list
+ * was full, and the seven newest scenes in it could never get on.
+ */
+export const MAX_STUDIO_PROJECTS = 200;
 
 const PROJECT_ID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -139,6 +164,9 @@ const readEntry = (value: unknown): IStoredProject | undefined => {
     value.origin === 'trusted'
       ? {}
       : { origin: 'opened' as const }),
+    ...(isSceneKind(value.kind) && value.kind !== 'fluideq'
+      ? { kind: value.kind }
+      : {}),
   };
   // A mark that cannot be read still marks the project: dropping it would
   // turn a FluidEQ scene, or a member's, into one that can be published.
@@ -160,6 +188,33 @@ const readEntry = (value: unknown): IStoredProject | undefined => {
         : 'unknown',
   };
 };
+
+/** A stored list of folders: every absolute one, each once. */
+const foldersIn = (value: unknown): string[] =>
+  (Array.isArray(value) ? value : []).filter(
+    (folder, index, all): folder is string =>
+      typeof folder === 'string' &&
+      path.isAbsolute(folder) &&
+      all.findIndex(
+        (other) => typeof other === 'string' && sameFolder(other, folder),
+      ) === index,
+  );
+
+/** `folders` no longer forgotten: the member opened them again by hand. */
+const remembering = (
+  list: IProjectList,
+  folders: readonly string[],
+): IProjectList => {
+  const forgotten = (list.forgotten ?? []).filter(
+    (folder) => !folders.some((opened) => sameFolder(opened, folder)),
+  );
+  const { forgotten: _was, ...rest } = list;
+  return forgotten.length > 0 ? { ...rest, forgotten } : rest;
+};
+
+/** Whether the member took `folder` off the list (`IProjectList.forgotten`). */
+export const isForgotten = (list: IProjectList, folder: string) =>
+  (list.forgotten ?? []).some((gone) => sameFolder(gone, folder));
 
 export const readProjectList = (file: string): IProjectList => {
   let parsed: unknown;
@@ -199,10 +254,14 @@ export const readProjectList = (file: string): IProjectList => {
     typeof parsed.root === 'string' && path.isAbsolute(parsed.root)
       ? parsed.root
       : undefined;
+  const roots = foldersIn(parsed.roots);
+  const forgotten = foldersIn(parsed.forgotten);
   return {
     projects,
     ...(active ? { active } : {}),
     ...(root ? { root } : {}),
+    ...(roots.length > 0 ? { roots } : {}),
+    ...(forgotten.length > 0 ? { forgotten } : {}),
   };
 };
 
@@ -219,11 +278,12 @@ export const byRecent = (list: IProjectList): IStoredProject[] =>
  * look inside; a mark once given is never taken away here.
  */
 export const withFolder = (
-  list: IProjectList,
+  given: IProjectList,
   folder: string,
   now: number,
   official?: string,
 ): IProjectList => {
+  const list = remembering(given, [folder]);
   const known = list.projects.find((project) =>
     sameFolder(project.folder, folder),
   );
@@ -250,30 +310,6 @@ export const withFolder = (
 };
 
 /**
- * The list with a member copy's new folder in it, marked and open. Always a
- * folder FluidEQ has just written (`openMemberCopy`), so never one already
- * listed: a folder that is would be the member's own, and is left alone.
- */
-export const withMemberCopy = (
-  list: IProjectList,
-  folder: string,
-  now: number,
-  member: IMemberCopyMark,
-): IProjectList => {
-  if (list.projects.some((project) => sameFolder(project.folder, folder))) {
-    return list;
-  }
-  const id = randomUUID();
-  const projects = byRecent({
-    projects: [
-      ...list.projects,
-      { id, folder, openedAt: now, member, origin: 'opened' },
-    ],
-  }).slice(0, MAX_STUDIO_PROJECTS);
-  return { ...list, projects, active: id };
-};
-
-/**
  * The list with every one of `folders` in it and the first of them open. A
  * folder already there is reopened rather than listed twice, and keeps its
  * mark. Each is dated a millisecond behind the one before it, so the list
@@ -281,10 +317,11 @@ export const withMemberCopy = (
  * `MAX_STUDIO_PROJECTS` the least recent fall off, as they always have.
  */
 export const withFolders = (
-  list: IProjectList,
+  given: IProjectList,
   folders: readonly string[],
   now: number,
 ): IProjectList => {
+  const list = remembering(given, folders);
   const [first] = folders;
   if (first === undefined) {
     return list;
@@ -329,15 +366,26 @@ export const withActive = (
  * Studio never shows an empty bench while there is work to show.
  */
 export const without = (list: IProjectList, id: string): IProjectList => {
+  const gone = list.projects.find((project) => project.id === id);
+  if (!gone) {
+    return list;
+  }
   const projects = list.projects.filter((project) => project.id !== id);
-  if (list.active !== id) {
-    return { ...list, projects };
+  // A scene opened to look inside is FluidEQ's copy, which no scan finds.
+  const forgotten =
+    isLookInside(gone) || isForgotten(list, gone.folder)
+      ? list.forgotten
+      : [...(list.forgotten ?? []), gone.folder];
+  const { active, forgotten: _was, ...rest } = list;
+  const kept: IProjectList = {
+    ...rest,
+    projects,
+    ...(forgotten && forgotten.length > 0 ? { forgotten } : {}),
+  };
+  if (active !== id) {
+    return active ? { ...kept, active } : kept;
   }
   const [next] = byRecent({ projects });
-  const kept: IProjectList = {
-    projects,
-    ...(list.root ? { root: list.root } : {}),
-  };
   return next ? { ...kept, active: next.id } : kept;
 };
 

@@ -90,7 +90,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // including the ones further down this file and inside its queries: at equal
 // specificity the last one wins, so a single class here quietly lost to them.
 .eq-flat-editor.eq-flat-editor--tone {
-  // Five dials: the three tone dials with a cut either side (`EqCutKnob`).
+  // Six dials: the four tone dials with a cut either side (`EqCutKnob`).
   //
   // The dials are centred on the page, and the row's name stands outside
   // that, to their left: an empty column the same fraction as the name's
@@ -102,7 +102,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   justify-self: stretch;
   grid-template-columns:
     minmax(max-content, 1fr)
-    repeat(5, minmax(88px, max-content))
+    repeat(6, minmax(88px, max-content))
     minmax(0, 1fr);
   gap: 14px;
 
@@ -174,7 +174,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // A readout, not a field: it is the name of the band being edited and
 // nothing about it is pressable. In a box it read as an input that had
 // been disabled.
-.eq-flat-editor__control:has(> .knob-readout) {
+//
+// Tilt's dial stands inside its words (`.tone-tilt`), and lines up with the
+// others only by the same rows: without the second selector its cell kept
+// the dial-high row and centred dial and reading in it, 16px above the rest.
+.eq-flat-editor__control:has(> .knob-readout),
+.eq-flat-editor__control:has(> .tone-tilt > .knob-readout) {
   grid-template-rows: 14px auto;
 }
 

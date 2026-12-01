@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { TPlusCategory } from '../../common/plusGallery';
+import { STUDIO_SCENE_KIND, type TSceneKind } from '../../common/sceneKind';
 import type { IScenePack } from '../../common/scenePacks';
 import type { TVersionNotes } from '../../common/sceneVersionNote';
 import storedScenePack from '../../common/sceneStoredPack';
@@ -241,6 +242,7 @@ const callPublish = async (
 export const publishScene = async (
   auth: IAuthorised,
   {
+    kind = STUDIO_SCENE_KIND,
     termsVersion,
     category,
     category2,
@@ -250,6 +252,8 @@ export const publishScene = async (
     versionNotes,
     previewUploadId,
   }: {
+    /** What the scene is made for; FluidEQ's unless the project says. */
+    kind?: TSceneKind;
     termsVersion: number;
     category: TPlusCategory;
     /** A second category, never the first (fluideq-premium 0018). */
@@ -279,6 +283,9 @@ export const publishScene = async (
     termsVersion,
     category,
     ...(category2 ? { category2 } : {}),
+    // Made for FluidEQ (fluideq-premium 0130). Outside the signed pack, like
+    // the categories; a server from before reads past it.
+    kind,
     // The service reads every control from `params` alone.
     pack: storedScenePack(pack),
     packSha256: meant,

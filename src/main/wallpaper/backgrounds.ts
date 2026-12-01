@@ -45,6 +45,13 @@ interface IMonitorBackgroundsOptions {
   locale(): LocaleCode;
   /** The last surface has gone. */
   onEmpty(): void;
+  /**
+   * Whether a new window may go on the desktop now: false while the other
+   * app plays the desktop (desktop sharing, one engine at a time). Nothing is
+   * recorded for a monitor refused this way: it shows the other app's scene.
+   * Absent, always.
+   */
+  mayPlace?(): boolean;
 }
 
 /**
@@ -98,6 +105,9 @@ export const createMonitorBackgrounds = (
     choice: IWallpaperChoice,
     scene: IWallpaperScene,
   ) => {
+    if (options.mayPlace && !options.mayPlace()) {
+      return;
+    }
     // A new window replacing another — a monitor that changed shape, which
     // no window can follow (`change` covers everything else) — used to take
     // the old one off the desktop first, so the plain wallpaper was on screen
@@ -207,6 +217,15 @@ export const createMonitorBackgrounds = (
     clear: (displayId: number) => {
       remove(displayId);
       failures.delete(displayId);
+    },
+    /**
+     * Every window off the desktop at once, the ones on their way out too,
+     * with nothing recorded against their monitors: the other app plays them
+     * now. A monitor's failure stays.
+     */
+    releaseAll: () => {
+      [...surfaces.keys()].forEach(remove);
+      [...leaving.keys()].forEach(letGo);
     },
     /** Every running surface failed for one reason; false when none ran. */
     failEverywhere: (error: TWallpaperError): boolean => {

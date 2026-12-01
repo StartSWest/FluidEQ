@@ -89,8 +89,9 @@ export default {
   'gaming.sheet.bandsNone': '再生中に追加したバンドはこのゲームに残ります',
   'gaming.sheet.bandsSome': 'このゲーム専用のバンド（カーブの上に重なります）',
   'gaming.sheet.toneOn': '設定済み',
-  'gaming.sheet.toneFlat': '低音・中音・高音とも 0 dB',
-  'gaming.sheet.toneSet': '低音 {bass} · 中音 {mid} · 高音 {treble}',
+  'gaming.sheet.toneFlat': '低音・中音・高音・チルトとも 0 dB',
+  'gaming.sheet.toneSet':
+    '低音 {bass} · 中音 {mid} · 高音 {treble} · チルト {tilt}',
   'gaming.sheet.correction': 'ヘッドホン補正も一緒に再生されます。',
   'gaming.sheet.rackOff': 'ラックのステージはすべてオフです。',
   'gaming.sheet.gameMode': 'ゲームモード オン',

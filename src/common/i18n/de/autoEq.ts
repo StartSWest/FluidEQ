@@ -28,15 +28,16 @@ export default {
   'autoEq.now.nothing': 'Nichts läuft',
   'autoEq.now.yours': 'Ihr Klang',
   'autoEq.now.yoursWhy':
-    'Für diesen Song ist nichts gespeichert: Er spielt den zuletzt gewählten Klang.',
+    'Für diesen Song ist nichts gespeichert: Er spielt Ihren eigenen Klang, so wie Sie ihn gelassen haben.',
   'autoEq.now.song': 'Klang dieses Songs',
   'autoEq.now.songWhy': 'Kommt jedes Mal zurück, wenn dieser Song läuft.',
   'autoEq.now.album': 'Klang von {album}',
   'autoEq.now.albumUnnamed': 'Klang seines Albums',
   'autoEq.now.albumWhy': 'In der Bibliothek für das ganze Album festgelegt.',
+  'autoEq.now.showPreset': '{preset} im Preset-Tab zeigen',
   'autoEq.songs.title': 'Song-Klänge',
   'autoEq.songs.hint':
-    'Ein Song mit gespeichertem Klang spielt ihn. Ändern Sie ihn und drücken Sie Änderungen speichern, um ihn zu behalten. Andere Songs spielen Ihren.',
+    'Ein Song mit gespeichertem Klang spielt ihn. Ihre Änderungen bleiben bei diesem Song, bis Sie sie speichern. Andere Songs spielen Ihren.',
   'autoEq.songs.nothing':
     'Spielen Sie einen Song ab, um seinen Klang zu speichern',
   'autoEq.songs.saved': 'Für diesen Song gespeichert',
@@ -69,10 +70,7 @@ export default {
   'autoEq.smart.title': 'Smart-Korrektur',
   'autoEq.smart.hint':
     'Misst jeden Song an der Quelle und behält seine Korrektur für diesen Song. Zusätzlich zu jedem Preset.',
-  'autoEq.smart.modes': 'Wie sie korrigiert',
   'autoEq.smart.waiting': 'Wartet auf einen Song',
-  'autoEq.smart.willSave': 'Wird am Ende für diesen Song gespeichert',
-  'autoEq.smart.savesIn': 'Wird in {remaining} für diesen Song gespeichert',
   'autoEq.smart.onceHint':
     'Eine Messung dessen, was läuft, auf einmal angewendet',
   'autoEq.smart.once': 'Einmal messen',
@@ -85,6 +83,10 @@ export default {
     'Was jetzt spielt, spielt weiter, bis die Korrektur dieses Songs feststeht.',
   'autoEq.smart.note.waitingOn':
     'Wartet auf {ranges}. Was jetzt spielt, spielt weiter, bis die Korrektur dieses Songs feststeht.',
+  'autoEq.smart.note.listeningLive':
+    'Die Korrektur kommt beim Zuhören nach und nach.',
+  'autoEq.smart.note.waitingOnLive':
+    'Wartet auf {ranges}. Die Korrektur kommt beim Zuhören nach und nach.',
   'autoEq.smart.note.settling':
     'Prüft, ob die Kurve stillsteht, bevor sie geschrieben wird.',
   'autoEq.smart.note.held':
@@ -134,7 +136,6 @@ export default {
   'autoEq.eqs.save': 'Speichern',
   'autoEq.eqs.saveFailed':
     'Speichern ist fehlgeschlagen. Bitte erneut versuchen.',
-  'autoEq.eqs.putOn': 'Auflegen',
   'autoEq.eqs.update': 'Aktualisieren',
   'autoEq.eqs.updateWithLive': 'Mit dem Laufenden aktualisieren',
   'autoEq.eqs.playing': 'Läuft',
@@ -146,9 +147,20 @@ export default {
   'autoEq.eqs.usedBy': 'auf {what}',
   'autoEq.eqs.use': 'Gespeicherten EQ verwenden',
   'autoEq.eqs.saveNew': 'Als neuen EQ speichern…',
-  'autoEq.eqs.updateNamed': '„{name}“ mit dem Laufenden aktualisieren',
   'autoEq.eqs.manageAll': 'Gespeicherte EQs verwalten…',
   'autoEq.eqs.search': 'Gespeicherte EQs suchen',
-  'autoEq.eqs.putOnNamed': '{name} auflegen',
+  'autoEq.eqs.load': 'Laden',
+  'autoEq.eqs.reload': 'Neu laden',
+  'autoEq.eqs.loadNamed': '{name} laden',
+  'autoEq.eqs.reloadNamed': '{name} wie gespeichert neu laden',
+  'autoEq.eqs.saveChangesNamed': 'Änderungen in „{name}“ speichern',
+  'autoEq.eqs.usedByWhat': 'Verwendet von {what}',
+  'autoEq.eqs.savedNamed': '„{name}“ ist gespeichert',
+  'autoEq.eqs.undo': 'Rückgängig',
+  'autoEq.eqs.undoNamed': 'Speichern von „{name}“ rückgängig machen',
+  'autoEq.eqs.replaceAsk': '„{name}“ durch das Laufende ersetzen?',
+  'autoEq.eqs.replaceReach':
+    'Verwendet von {what}. Sie spielen dann den neuen Klang.',
+  'autoEq.eqs.replace': 'Ersetzen',
   'autoEq.songs.follows': 'Folgt {name}',
 };

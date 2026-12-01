@@ -78,7 +78,7 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
   ],
   'src/renderer/components/LookTextureRow.tsx': [
     [
-      'look.texture.{none,hatch,crosshatch,rules,pinstripe,dots,grid,weave,scales,chevron,static,image,tooBig,unreadable}',
+      'look.texture.{none,hatch,crosshatch,rules,pinstripe,dots,grid,weave,scales,chevron,static,bricks,honeycomb,waves,speakers,image,tooBig,unreadable}',
       'look.texture.*',
     ],
   ],
@@ -118,6 +118,13 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
   'src/renderer/components/featureTour/ShowcaseSlide.tsx': [
     [
       'tour.{engine,room,plus,visualizers,desktop,lighting,look,gpu,sparks,sound,graph,player,games,presets,tone,studio,help,outputs,bands,ears,myCurves,songs,deesser,chat,animations,pictures,stage,ai,controls,camera,level,edit,watch,makers,code,fullscreen}.{kicker,title,lead,how,open,point1,point2,point3}',
+      '*.*',
+    ],
+  ],
+  // 2.6's slides, look A: each a prefix and the suffixes `LitSlide` reads.
+  'src/renderer/components/featureTour/LitSlide.tsx': [
+    [
+      'tour.v26.{autoEq,mic,eq,dynamics,library,karaoke,plus,looks,colours,publish}.{kicker,title,lead,open,point1,point2,point3}',
       '*.*',
     ],
   ],
@@ -244,6 +251,7 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
     'studio.signal.*',
     'studio.signalHint.*',
   ],
+  'src/renderer/studio/StudioCompileNotes.tsx': ['studio.compileNote.*'],
   'src/renderer/studio/StudioProblems.tsx': ['studio.problem.*'],
 };
 

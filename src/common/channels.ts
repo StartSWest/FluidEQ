@@ -155,6 +155,9 @@ enum ChannelEnum {
   // The measured correction, stored as its own layer. An empty payload removes
   // it; nothing here ever touches the user's bands.
   SET_SMART_EQ = 'setSmartEq',
+  // A step of the correction coming in while a song is measured: heard at
+  // once, and kept only by the SET_SMART_EQ that lands the curve.
+  PLAY_SMART_EQ_STEP = 'playSmartEqStep',
   // What this output remembers about a song. Read on every settled track, so
   // it is a lookup and not a snapshot of the whole store.
   LOOKUP_SONG_EQ = 'lookupSongEq',
@@ -272,6 +275,11 @@ enum ChannelEnum {
   // place of Equalizer APO's Device Selector.
   ATTACH_FLUID_ENGINE = 'attachFluidEngine',
   DETACH_FLUID_ENGINE = 'detachFluidEngine',
+  // A microphone's own effects (its maker's processing) taken off so only
+  // the FluidEQ Engine processes it, and put back exactly
+  // (`own_effects.h` in the setup helper). One Windows prompt each way.
+  SUSPEND_MIC_OWN_EFFECTS = 'suspendMicOwnEffects',
+  RESTORE_MIC_OWN_EFFECTS = 'restoreMicOwnEffects',
   // Each microphone's own sound (`micSound.ts`): read them all, set one
   // mic's (saved, and written to that mic's rack file under the FluidEQ
   // Engine), and remember which mic the Mic tab shows. A mic goes on and off

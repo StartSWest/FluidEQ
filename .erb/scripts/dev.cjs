@@ -18,6 +18,17 @@ const chalk = require('chalk');
 const net = require('net');
 const path = require('path');
 
+// `--beside`: a second copy, run next to the FluidEQ in use
+// (`src/main/besideCopy.ts`). Its own port unless one was asked for; the
+// renderer's webpack config and main both read `PORT` from here on.
+if (process.argv.includes('--beside')) {
+  process.env.FLUIDEQ_BESIDE = '1';
+}
+const runsBeside = process.env.FLUIDEQ_BESIDE === '1';
+if (runsBeside && !process.env.PORT) {
+  process.env.PORT = '1213';
+}
+
 const port = Number(process.env.PORT || 1212);
 
 process.env.NODE_ENV = process.env.NODE_ENV || 'development';
@@ -107,20 +118,6 @@ const stampDevElectron = () => {
   });
 };
 
-/**
- * Bring the add-ons in `addons/` up to date before development loads them
- * (`addons.ts`). Never stops dev: one that cannot be pulled runs as it is.
- */
-const pullAddons = () => {
-  const { spawnSync } = require('child_process');
-  const tsNode = require.resolve('ts-node/dist/bin.js');
-  const script = path.join(__dirname, 'pull-addons.ts');
-  spawnSync(process.execPath, [tsNode, script], {
-    stdio: 'inherit',
-    env: process.env,
-  });
-};
-
 const startDevServer = () => {
   const cli = require.resolve('webpack-cli/bin/cli.js');
   const config = path.join(
@@ -160,9 +157,12 @@ probe.once('listening', () => {
       );
       process.exit(1);
     }
-    syncInstalledEngine();
+    // A copy beside the one in use never replaces the engine Windows runs:
+    // that engine is the other copy's, and the swap restarts every stream.
+    if (!runsBeside) {
+      syncInstalledEngine();
+    }
     stampDevElectron();
-    pullAddons();
     startDevServer();
   });
 });

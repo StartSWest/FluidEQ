@@ -19,6 +19,7 @@ import useIsSceneLook from '../utils/useIsSceneLook';
 import AnchoredMenu from '../widgets/AnchoredMenu';
 import Switch from '../widgets/Switch';
 import PlayerIcon from './PlayerIcon';
+import { setPlayerPetShown, usePlayerPetShown } from './playerPet';
 import useMenuDismiss from './useMenuDismiss';
 import {
   setWindowMode,
@@ -26,9 +27,13 @@ import {
   useWindowMode,
 } from './windowModeStore';
 
-/** The full app's pages, as the player's menu offers them. */
+/**
+ * The full app's pages the amp can go back to: the seven its menu offers,
+ * and the headphone corrections, which the Curves menu under its faders
+ * opens (that page is the full app's; the amp has no room for it).
+ */
 export type TPlayerPage =
-  'video' | 'share' | 'eq' | 'dsp' | 'library' | 'karaoke' | 'plus';
+  'video' | 'share' | 'eq' | 'dsp' | 'library' | 'karaoke' | 'plus' | 'presets';
 
 // In the tab strip's order, under its names and behind its glyphs, all read
 // from the same keys and the same icon set — this menu stands in for that
@@ -69,6 +74,34 @@ const PinPreference = () => {
           isDisabled={false}
           handleToggle={() => setWindowPinned(!isPinned).catch(() => undefined)}
           ariaLabel={t('player.menu.alwaysOnTop')}
+        />
+      </span>
+    </div>
+  );
+};
+
+/**
+ * The pet on the amp's picture, shown or hidden (Ivan, 2026-11-27: "add
+ * option to show and hide pet in the menu of the amp"): a switch, a
+ * yes-or-no about what the amp shows, under Always on top.
+ */
+const PetPreference = () => {
+  const { t } = useTranslation();
+  const isShown = usePlayerPetShown();
+  const id = useId();
+  return (
+    <div className="menu-preference">
+      <MenuPreferenceIcon name="pet" />
+      <label htmlFor={id} className="menu-preference__label">
+        {t('player.menu.showPet')}
+      </label>
+      <span className="menu-preference__switch">
+        <Switch
+          id={id}
+          isOn={isShown}
+          isDisabled={false}
+          handleToggle={() => setPlayerPetShown(!isShown)}
+          ariaLabel={t('player.menu.showPet')}
         />
       </span>
     </div>
@@ -162,6 +195,7 @@ export const PlayerMarkMenuItems = ({
         {/* How the amp looks above, how its window behaves below. */}
         <div className="actions-menu__prefs-rule" aria-hidden="true" />
         <PinPreference />
+        <PetPreference />
       </div>
       <hr className="player-menu__rule" />
       <button

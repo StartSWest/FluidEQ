@@ -94,6 +94,23 @@ interface IRichPickProps {
    * under the pointer.
    */
   renderPreview?: (id: string | undefined, close: () => void) => ReactNode;
+  /** Told each time the menu opens, for a caller that refreshes its rows. */
+  onOpen?: () => void;
+  /**
+   * The menu's own frame, for a caller whose menu is more than a menu - the
+   * Studio's projects, a window its reader sizes (`ResizableMenu`). Handed
+   * what `AnchoredMenu` would have been; the default is `AnchoredMenu`.
+   */
+  renderMenu?: (menu: IRichPickMenu) => ReactNode;
+}
+
+/** What frames the open menu: where it hangs, and what it holds. */
+export interface IRichPickMenu {
+  anchor: HTMLElement | null;
+  isOpen: boolean;
+  className: string;
+  maxHeight: number | undefined;
+  children: ReactNode;
 }
 
 export interface IRichPickFavourites {
@@ -190,6 +207,17 @@ const RichPick = ({
   renderFooter,
   favourites,
   renderPreview,
+  onOpen,
+  renderMenu = (menu) => (
+    <AnchoredMenu
+      anchor={menu.anchor}
+      isOpen={menu.isOpen}
+      className={menu.className}
+      maxHeight={menu.maxHeight}
+    >
+      {menu.children}
+    </AnchoredMenu>
+  ),
 }: IRichPickProps) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
@@ -481,6 +509,7 @@ const RichPick = ({
           // Opening, the preview starts at the chosen row.
           if (!isOpen) {
             setPreviewId(activeId || undefined);
+            onOpen?.();
           }
           setIsOpen(!isOpen);
         }}
@@ -501,15 +530,14 @@ const RichPick = ({
       {/* Out of the panel, because the panel clips — see AnchoredMenu. This one
           is as tall as the list, so near the bottom of a scrolled editor it was
           losing its last entries entirely. */}
-      <AnchoredMenu
-        anchor={rootRef.current}
-        isOpen={isOpen}
-        className={`rich-pick__menu${renderPreview ? ' has-preview' : ''}${
+      {renderMenu({
+        anchor: rootRef.current,
+        isOpen,
+        className: `rich-pick__menu${renderPreview ? ' has-preview' : ''}${
           menuClassName ? ` ${menuClassName}` : ''
-        }`}
-        maxHeight={menuMaxHeight}
-      >
-        {renderPreview ? (
+        }`,
+        maxHeight: menuMaxHeight,
+        children: renderPreview ? (
           // The list keeps its own column and its width, so a picker with a
           // preview reads the same as one without, and the column beside it
           // scrolls on its own when a short window cuts it.
@@ -521,8 +549,8 @@ const RichPick = ({
           </>
         ) : (
           menuBody
-        )}
-      </AnchoredMenu>
+        ),
+      })}
     </div>
   );
 };

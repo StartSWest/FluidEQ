@@ -134,6 +134,23 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   color: $text-primary;
 }
 
+// The original's words under a line shown in another language: smaller,
+// regular and in the quiet ink, so the language the reader chose is read
+// first, and never lit word by word - what is sung is the line above it.
+// It takes the line's state with it, one step quieter.
+.library-lyrics__original {
+  display: block;
+  margin-top: 2px;
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+  font-weight: $weight-regular;
+  line-height: 1.4;
+}
+
+.library-lyrics__line.is-active .library-lyrics__original {
+  color: $studio-t2;
+}
+
 // The lines and the button back to the song: the box the button floats in.
 .library-lyrics__stage {
   position: relative;
@@ -250,14 +267,21 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
-// A video's subtitle language, where Remove stands for a song: sized to its
-// language's name, and never more than half the row, so the file it names
-// keeps the rest (`LibrarySubtitlesFoot`). Its face is the Library bar's
-// quiet dropdown (`_libraryWorkspace.scss`).
+// A song's lyrics language, beside Remove (`LibraryLyricsLanguage`): sized to
+// its language's name, and never more than half the row, so the file it
+// names keeps the rest. Its face is the Library bar's quiet dropdown
+// (`_libraryWorkspace.scss`).
 .library-lyrics__language {
   min-width: 0;
   max-width: 50%;
-  flex: 0 1 auto;
+  // The file's name gives way first, cut with its ellipsis: a shrinking
+  // trigger broke "As recorded" onto a second line and grew the whole row.
+  flex: 0 0 auto;
+
+  .dropdown > [role='menu'] {
+    overflow: hidden;
+    white-space: nowrap;
+  }
 }
 
 // Open in Karaoke and Find other lyrics: quiet, the tab's words being what

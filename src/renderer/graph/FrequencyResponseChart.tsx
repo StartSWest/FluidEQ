@@ -29,7 +29,7 @@ import {
   TApoLayer,
 } from 'common/constants';
 import { SelectionMode } from 'common/bandSelection';
-import { getEqMode, getMainBandQ } from 'common/eqMode';
+import { getEqMode } from 'common/eqMode';
 import { ErrorDescription } from 'common/errors';
 import { GRAPH_PALETTES, GraphPalette } from 'common/graphStyles';
 import { TranslationKey } from 'common/i18n';
@@ -51,6 +51,7 @@ import {
   FilterActionEnum,
   useFluidEqContext,
 } from 'renderer/utils/FluidEqContext';
+import { useFluidEqSmartEq } from 'renderer/utils/fluidEqSmartEq';
 import { setFrequency, setGain, setQuality } from 'renderer/utils/equalizerApi';
 import { useCurrentEngine } from '../utils/audioEngineContext';
 import {
@@ -146,7 +147,10 @@ import { useTranslation } from '../utils/I18nContext';
 import FILTER_TYPE_NAME_KEYS from '../utils/filterTypeNames';
 import LookDesigner from '../components/LookDesigner';
 import { ROW_ORDER } from '../components/activeLayerList';
-import GraphAutoCycle from './GraphAutoCycle';
+import {
+  useGraphAutoCycle,
+  useGraphAutoCycleSeconds,
+} from '../utils/graphAutoCycle';
 import { isGraphWaveDrawn } from './graphScenePlace';
 import GraphUpdateNotice from './GraphUpdateNotice';
 import GraphWallpaperToggle from './GraphWallpaperToggle';
@@ -622,10 +626,6 @@ const FrequencyResponseChart = ({
     isAutoPreAmpOn,
     isEqDoubleOn,
     eqMode,
-    curveEqMode,
-    mainBandQ,
-    eqBandQ,
-    curveBandQ,
     eqCuts,
 
     convolution,
@@ -641,11 +641,11 @@ const FrequencyResponseChart = ({
     voicing,
     driver,
     headphone,
-    smartEq,
     tone,
     bypassed,
     customFx,
   } = useFluidEqContext();
+  const smartEq = useFluidEqSmartEq();
   const currentEngine = useCurrentEngine();
   // Under the FluidEQ Engine's automatic preamp the gain is live and moves at
   // display rate on loud passages, so it never enters this component's state:
@@ -677,6 +677,15 @@ const FrequencyResponseChart = ({
     isEngineUsable,
     isWaveHidden,
   });
+  // Auto (scene switching) runs here, for as long as the graph is: its one
+  // control is in the look picker's bar (`LookPickerAuto`), which writes the
+  // interval and runs no cycle of its own. It rests while the designer edits
+  // a look and while no wave is drawn to change.
+  useGraphAutoCycle(
+    useGraphAutoCycleSeconds(),
+    isDisplayedWaveHidden || isDesignerOpen,
+    selectedLookId,
+  );
   // The live trace over the response curve is the plot's whole reason to be
   // reading frames, so the plot owns the capture for as long as it is drawn.
   useLiveAudioCapture(isGraphViewOn && !isClean);
@@ -745,16 +754,7 @@ const FrequencyResponseChart = ({
     // follows that rule rather than the others, or the line would be on the
     // plot with nothing naming it.
     if (
-      ((getEqMode({ eqMode, isEqDoubleOn }) !== 'normal' ||
-        getMainBandQ({
-          eqMode,
-          curveEqMode,
-          isEqDoubleOn,
-          mainBandQ,
-          eqBandQ,
-          curveBandQ,
-        }) !== 'off') &&
-        !isEqQuiet) ||
+      (getEqMode({ eqMode, isEqDoubleOn }) !== 'normal' && !isEqQuiet) ||
       convolution ||
       hasPreAmp ||
       voicing?.profileId ||
@@ -1424,6 +1424,17 @@ const FrequencyResponseChart = ({
     wavePosition,
   ]);
 
+  // The two curves the handles stand on, by themselves: the same objects
+  // while the bands do not move (`chartCurveCache.ts`), so a step of Smart
+  // correction, which moves only its own line and the output, hands every
+  // handle the point it already has and none of them redraws.
+  const eqCurve = chartData.find((curve) => curve.id === 'EQ Response')?.line
+    .points;
+  // A band kept to the right ear stands on the right ear's curve; every
+  // other band on the left's, which is also the both-ears curve.
+  const rightCurve = chartData.find((curve) => curve.id === RIGHT_EAR_CURVE_ID)
+    ?.line.points;
+
   const editablePoints: IEditableChartPoint[] = useMemo(() => {
     // Sliders are ordered by frequency, so use the exact same ordering when
     // assigning the spectrum palette to graph points. The point and its
@@ -1438,14 +1449,6 @@ const FrequencyResponseChart = ({
         return [filter.id, getBandColor(progress, rainbow)] as const;
       }),
     );
-    const eqCurve = chartData.find((curve) => curve.id === 'EQ Response')?.line
-      .points;
-    // A band kept to the right ear stands on the right ear's curve; every
-    // other band on the left's, which is also the both-ears curve.
-    const rightCurve = chartData.find(
-      (curve) => curve.id === RIGHT_EAR_CURVE_ID,
-    )?.line.points;
-
     return Object.values(filters).map((filter) => {
       const bandColor = colorsById.get(filter.id) || getBandColor(0, rainbow);
       // Where the curve puts it, or — when there is no curve, because the EQ is
@@ -1502,7 +1505,8 @@ const FrequencyResponseChart = ({
     });
   }, [
     filters,
-    chartData,
+    eqCurve,
+    rightCurve,
     rainbow,
     t,
     bypassed,
@@ -1590,11 +1594,6 @@ const FrequencyResponseChart = ({
           onChoose={chooseGraphLook}
           tools={
             <>
-              <GraphAutoCycle
-                selectedLookId={selectedLookId}
-                isWaveHidden={isDisplayedWaveHidden}
-                isEditing={isDesignerOpen}
-              />
               {/* How the chosen form is coloured: one control cycling the
                   three palettes. Disabled on a look somebody built, which
                   carries the palette it was designed with. A Plus scene

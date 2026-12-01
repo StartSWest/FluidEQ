@@ -27,7 +27,7 @@ import {
 import { MAX_CORRECTION_GAIN } from '../../common/correctionRange';
 import { DEFAULT_EQ_CUTS, hasEqCut, isEqCutSlope } from '../../common/eqCuts';
 import { isTrebleDesign, type TTrebleDesign } from '../../common/filterDesign';
-import { toTone } from '../../common/tone';
+import { FLAT_TONE, toTone } from '../../common/tone';
 import type { IUserDspPreset } from '../../common/userPresetsFile';
 import {
   clampAiManualPreAmp,
@@ -72,7 +72,12 @@ export interface IMainEqMutationArgs {
   replaceBands?: Record<string, unknown>[];
   upsertBands?: Record<string, unknown>[];
   removeBandIds?: string[];
-  tone?: { bass?: number; mid?: number; treble?: number } | null;
+  tone?: {
+    bass?: number;
+    mid?: number;
+    treble?: number;
+    tilt?: number;
+  } | null;
   eqCuts?: { low?: number; high?: number };
   eqMode?: 'normal' | 'double' | 'studio';
   mainBandQ?: 'off' | 'proportional' | 'asymmetric';
@@ -253,12 +258,13 @@ export const applyMainEqMutation = (
     if (args.tone === null) {
       delete state.tone;
     } else {
-      const cur = state.tone ?? { bass: 0, mid: 0, treble: 0 };
+      const cur = state.tone ?? FLAT_TONE;
       state.tone = toTone({
         bass: typeof args.tone.bass === 'number' ? args.tone.bass : cur.bass,
         mid: typeof args.tone.mid === 'number' ? args.tone.mid : cur.mid,
         treble:
           typeof args.tone.treble === 'number' ? args.tone.treble : cur.treble,
+        tilt: typeof args.tone.tilt === 'number' ? args.tone.tilt : cur.tilt,
       });
       hooks.applyingLayer('tone');
     }

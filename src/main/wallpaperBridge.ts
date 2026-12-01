@@ -4,6 +4,7 @@ import type { IScenePerformance } from '../common/scenePerformance';
 import {
   WALLPAPER,
   type IWallpaperAudio,
+  type IWallpaperPause,
   type IWallpaperStart,
   type IWallpaperTuning,
   type TWallpaperDaylight,
@@ -54,6 +55,12 @@ const wallpaperBridge = {
   /** Without ids, every monitor stops. */
   stopWallpaper: (displayIds?: number[]): Promise<unknown> =>
     ipcRenderer.invoke(WALLPAPER.stop, displayIds),
+  /** The person's Pause or Resume; without ids, every monitor. */
+  pauseWallpaper: (request: IWallpaperPause): Promise<unknown> =>
+    ipcRenderer.invoke(WALLPAPER.pause, request),
+  /** FluidWallpapers forward, on its desktop settings (engine priority). */
+  openWallpaperInPeer: (): Promise<unknown> =>
+    ipcRenderer.invoke(WALLPAPER.openInPeer),
   onWallpaperState: (listener: (state: unknown) => void) => {
     const receive = (_event: IpcRendererEvent, state: unknown) =>
       listener(state);

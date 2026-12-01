@@ -8,11 +8,19 @@
 import {
   freshnessOf,
   keepFrom,
+  offersFrom,
   pickerFroms,
   selectLooks,
-  sortScenes,
+  type TPickerFrom,
+  type TPickerPlace,
 } from 'renderer/graph/lookPickerFilter';
-import type { IPlusRow } from 'renderer/graph/lookPickerRows';
+import {
+  buildStyleRows,
+  type IPlusRow,
+  type IStyleRow,
+} from 'renderer/graph/lookPickerRows';
+import { getSelectableLooks } from 'renderer/utils/graphStyle';
+import { orderScenes } from 'renderer/utils/lookOrder';
 import { markSceneVersionSeen } from 'renderer/utils/seenSceneVersions';
 
 const DAY = 86_400_000;
@@ -76,13 +84,21 @@ describe('who made it', () => {
   const theirs = scene({ id: 'theirs', maker: 'members', author: 'Marta' });
 
   it('offers Members and Yours only once there is something of theirs', () => {
-    expect(pickerFroms([], [scene({ id: 'a' })])).toEqual(['all', 'fluideq']);
-    expect(pickerFroms([], [scene({ id: 'a' }), mine, theirs])).toEqual([
+    expect(pickerFroms([scene({ id: 'a' })])).toEqual(['all', 'fluideq']);
+    expect(pickerFroms([scene({ id: 'a' }), mine, theirs])).toEqual([
       'all',
       'fluideq',
       'members',
       'yours',
     ]);
+    // No scene at all: there is no maker to choose between.
+    expect(pickerFroms([])).toEqual(['all']);
+  });
+
+  // FluidEQ's own scenes are FluidEQ's alone to every account in this app:
+  // the account that publishes them does so from FluidWallpapers (2.6).
+  it('offers no Yours for FluidEQ’s scenes alone', () => {
+    expect(pickerFroms([scene({ id: 'a' })])).toEqual(['all', 'fluideq']);
   });
 
   it('narrows any place to one maker without throwing the place away', () => {
@@ -108,6 +124,72 @@ describe('who made it', () => {
   });
 });
 
+/**
+ * Ivan, 2026-11-25: "FluidEQ 71" over thirty-two of FluidEQ's scenes - the
+ * styles were counted in - and "Yours 2" on the account that publishes
+ * every one of FluidEQ's scenes.
+ */
+describe('what each From tab counts', () => {
+  const [standard] = buildStyleRows(
+    getSelectableLooks([], 'signal', [], []),
+    (key) => key,
+  );
+  const style = (
+    id: string,
+    family: IStyleRow['family'],
+    yours = false,
+  ): IStyleRow => ({ ...standard, id, name: id, family, yours, search: id });
+  const STYLES = [
+    style('analyzer', 'analysis'),
+    style('spectrum', 'analysis'),
+    style('my-bars', 'bars', true),
+  ];
+  const SCENES = [
+    scene({ id: 'aurora' }),
+    scene({ id: 'reef', categories: ['water'] }),
+    scene({ id: 'ember', locked: true }),
+    scene({ id: 'prism', maker: 'members', author: 'Prime' }),
+    scene({ id: 'mine', maker: 'mine' }),
+  ];
+  const count = (place: TPickerPlace | undefined, from: TPickerFrom) => {
+    const picked = selectLooks(STYLES, SCENES, new Map(), place, from, '');
+    return { styles: picked.styles.length, scenes: picked.scenes.length };
+  };
+
+  it('counts a maker’s scenes alone, never the styles', () => {
+    expect(count('everything', 'fluideq')).toEqual({ styles: 0, scenes: 3 });
+    expect(count('everything', 'members')).toEqual({ styles: 0, scenes: 1 });
+    // A saved style is the member's, and still not one of their scenes.
+    expect(count('everything', 'yours')).toEqual({ styles: 0, scenes: 1 });
+    // All holds nothing back: every scene, and the place's styles beside them.
+    expect(count('everything', 'all')).toEqual({ styles: 3, scenes: 5 });
+  });
+
+  it('keeps FluidEQ’s scenes out of Yours', () => {
+    expect(count('everything', 'yours')).toEqual({ styles: 0, scenes: 1 });
+    expect(keepFrom(SCENES[0], 'yours')).toBe(false);
+    // The control: the member's own scene is Yours.
+    expect(keepFrom(SCENES[4], 'yours')).toBe(true);
+  });
+
+  it('leaves a family of styles whole, whatever tab is left on', () => {
+    expect(count('analysis', 'members')).toEqual({ styles: 2, scenes: 0 });
+    expect(count('bars', 'fluideq')).toEqual({ styles: 1, scenes: 0 });
+    // From is not offered there; it is over every place that holds scenes.
+    const froms = pickerFroms(SCENES);
+    expect(offersFrom('analysis', froms)).toBe(false);
+    expect(offersFrom('everything', froms)).toBe(true);
+    expect(offersFrom('water', froms)).toBe(true);
+    expect(offersFrom(undefined, froms)).toBe(true);
+    expect(offersFrom('everything', ['all'])).toBe(false);
+  });
+
+  it('narrows a search to a maker’s scenes, styles left out', () => {
+    expect(count(undefined, 'members')).toEqual({ styles: 0, scenes: 1 });
+    expect(count(undefined, 'all')).toEqual({ styles: 3, scenes: 5 });
+  });
+});
+
 describe('the sorts', () => {
   const rows = [
     scene({ id: 'unknown' }),
@@ -115,13 +197,13 @@ describe('the sorts', () => {
     scene({ id: 'fresh', publishedAt: '2026-11-10T00:00:00Z', adds: 10 }),
   ];
 
-  it('puts what the gallery has not described last, in the order it was built', () => {
-    expect(sortScenes(rows, 'newest', 'en').map((row) => row.id)).toEqual([
+  it('puts what the gallery has not described last', () => {
+    expect(orderScenes(rows, 'newest', 'en').map((row) => row.id)).toEqual([
       'fresh',
       'old',
       'unknown',
     ]);
-    expect(sortScenes(rows, 'used', 'en').map((row) => row.id)).toEqual([
+    expect(orderScenes(rows, 'used', 'en').map((row) => row.id)).toEqual([
       'old',
       'fresh',
       'unknown',
@@ -129,7 +211,7 @@ describe('the sorts', () => {
   });
 
   it('sorts by name in the reader’s language', () => {
-    expect(sortScenes(rows, 'name', 'en').map((row) => row.id)).toEqual([
+    expect(orderScenes(rows, 'name', 'en').map((row) => row.id)).toEqual([
       'fresh',
       'old',
       'unknown',

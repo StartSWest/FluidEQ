@@ -1,0 +1,29 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// Tilt's two words on a line of their own under its reading, for a row whose
+// dials stand too close for the words beside the reading (`ToneTiltEnds.scss`):
+// the EQ page's narrow Tone tab and the amp's five dials. Centred on the dial,
+// they may run into the empty space under the neighbours' readings.
+//
+// Applied to the `.tone-tilt` element.
+@mixin ends-under {
+  grid-template-columns: auto auto;
+  justify-content: center;
+  column-gap: 10px;
+
+  > :not(.tone-tilt__end) {
+    grid-row: 1;
+    grid-column: 1 / -1;
+  }
+
+  .tone-tilt__end {
+    position: static;
+    grid-row: 2;
+    height: auto;
+    padding-top: 2px;
+  }
+}

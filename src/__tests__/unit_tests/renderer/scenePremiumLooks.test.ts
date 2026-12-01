@@ -181,18 +181,36 @@ describe('premium looks in the look store', () => {
   });
 
   /**
-   * A scene the account no longer has stays chosen: the graph says so in its
-   * place, and no standard look is put up for it, on screen or on disk.
+   * A scene locked by a lapse is still listed, as a locked row: renewing
+   * brings it straight back, so it stays chosen with its card in its place
+   * and no standard look stands in (Ivan, 2026-11-14: "only the full scene
+   * can show, always").
    */
-  it('keeps the choice when the account no longer has the scene', () => {
+  it('keeps the choice when Plus lapses under the scene', () => {
     const { graphStyle, scenePacks } = load('premium:aurora');
     scenePacks.adoptScenePackListingForTesting(listing(true));
-    expect(graphStyle.getGraphLookId()).toBe('premium:aurora');
-
     scenePacks.adoptScenePackListingForTesting(listing(false));
     expect(graphStyle.getGraphLookId()).toBe('premium:aurora');
     expect(window.localStorage.getItem('fluideq-graph-style')).toBe(
       'premium:aurora',
+    );
+  });
+
+  /**
+   * A scene in no list at all cannot come back by itself: the graph goes to
+   * the Analyzer, on screen and on disk, instead of a card saying it is gone
+   * (Ivan, 2026-11-28: "jump to analizer instead of snhowing that error").
+   * Set aside, below, it stays chosen.
+   */
+  it('goes to the Analyzer when the scene is in no list at all', () => {
+    const { graphStyle, scenePacks } = load('premium:aurora');
+    scenePacks.adoptScenePackListingForTesting(listing(true));
+    expect(graphStyle.getGraphLookId()).toBe('premium:aurora');
+
+    scenePacks.adoptScenePackListingForTesting({ packs: [], locked: [] });
+    expect(graphStyle.getGraphLookId()).toBe('analyzer-auto');
+    expect(window.localStorage.getItem('fluideq-graph-style')).toBe(
+      'analyzer-auto',
     );
   });
 

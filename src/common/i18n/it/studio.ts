@@ -77,12 +77,22 @@ const studio = {
   'studio.project.none': 'Scegli un progetto',
   'studio.project.empty': 'Ancora nessun progetto',
   'studio.project.add': 'Apri una cartella…',
+  'studio.project.rescan': 'Cerca nuovi progetti',
+  'studio.project.rescanning': 'Ricerca di nuovi progetti…',
+  'studio.project.rescanNone': 'Nessun nuovo progetto',
+  'studio.project.rescanOne': '1 nuovo progetto trovato',
+  'studio.project.rescanMany': 'Nuovi progetti trovati: {count}',
+  'studio.project.rescanHint':
+    'Cerca nella cartella dei progetti le scene che non sono ancora in questo elenco',
   'studio.project.published': 'Pubblicata',
   'studio.project.publishedHint':
     'Questa versione è nella galleria per tutti e da allora non è cambiato nulla',
   'studio.project.inReview': 'In revisione',
   'studio.project.inReviewHint':
     'Questa versione è in attesa di revisione e da allora non è cambiato nulla',
+  'studio.project.changed': 'Modificata',
+  'studio.project.changedHint':
+    'Modificata dopo la versione nella galleria, e non ancora pubblicata',
   'studio.project.aiWorking': 'IA al lavoro',
   'studio.project.aiReplied': 'L’IA ha risposto',
   'studio.project.aiWorkingElsewhere': 'Un’IA sta lavorando su un’altra scena',
@@ -129,10 +139,21 @@ const studio = {
   'studio.publish.videoUploadFailed':
     'Impossibile allegare l’anteprima. Apri Pubblica e riprova.',
   'studio.publish.videoTitle': 'Anteprima video',
-  'studio.publish.videoHint':
-    'Un video silenzioso di 10 secondi di questa scena, con filigrana. Guardalo qui prima di pubblicare.',
-  'studio.publish.videoWaiting':
-    'Riproduci musica o avvia la demo per registrare l’anteprima.',
+  'studio.publish.videoOnSend':
+    'Si registra quando invii la scena: dieci secondi in cui si muove sul brano della demo, all’ora del giorno scelta sopra, senza audio.',
+  'studio.publish.videoStarting': 'Avvio della registrazione…',
+  'studio.publish.videoDone':
+    'Registrato. Si riproduce qui sopra, nella scheda Video di anteprima.',
+  'studio.publish.videoNotRecorded':
+    'Non è stato possibile registrare il video di anteprima. Invia di nuovo la scena per riprovare.',
+  'studio.publish.videoStopped': 'Interrotto. Non è stato inviato nulla.',
+  'studio.publish.timeOfDayFor':
+    'L’ora del giorno in cui vengono scattate le tue copertine e il video di anteprima, dalla notte al pieno giorno. La Luce del giorno dell’app resta com’è.',
+  'studio.publish.askNote':
+    'Non c’è ancora una riga sulle novità. Vuoi che la scriva l’IA?',
+  'studio.publish.askNoteFirst':
+    'Questa scena non ha ancora una descrizione. Vuoi che la scriva l’IA?',
+  'studio.publish.askNoteMine': 'La scrivo io',
   'studio.publish.videoPreparing':
     'Preparazione della scena per la registrazione…',
   'studio.publish.videoRecording': 'Registrazione anteprima · {seconds} / 10 s',
@@ -144,17 +165,9 @@ const studio = {
     'In pausa in questa vista · {seconds} / 10 s. Riprende nella vista normale.',
   'studio.publish.videoEncoding': 'Completamento del video…',
   'studio.publish.videoChecking': 'Verifica della riproduzione…',
-  'studio.publish.videoReady':
-    'L’anteprima è pronta. Si riproduce qui sopra, nella scheda Video di anteprima.',
-  'studio.publish.videoFailed':
-    'Impossibile registrare o riprodurre l’anteprima. Prova a registrarla di nuovo.',
-  'studio.publish.videoCancelled':
-    'Registrazione annullata. Registra un’anteprima per continuare.',
   'studio.publish.videoCancel': 'Annulla registrazione',
-  'studio.publish.videoAgain': 'Registra di nuovo',
   'studio.publish.clipLocked':
     'Questo clip è in pubblicazione. Se la pubblicazione non riesce, potrai registrarlo di nuovo.',
-  'studio.publish.videoRetry': 'Riprova a registrare',
   'studio.publish.videoPlay': 'Riproduci anteprima della scena',
   'studio.publish.viewChoice': 'Cosa mostra il riquadro',
   'studio.publish.viewLive': 'Scena dal vivo',
@@ -168,21 +181,12 @@ const studio = {
   'studio.publish.note': 'Novità di questa versione',
   'studio.publish.notePlaceholder':
     'Una riga che vedrà chi ascolta, per esempio: le vette non vengono più tagliate sui pannelli larghi',
-  'studio.publish.hears': 'Cosa sente la scena',
-  'studio.publish.yourMusic': 'La tua musica',
-  'studio.publish.demo': 'Demo',
   'studio.publish.capture': 'Cattura questo momento',
   'studio.publish.nightToDay': 'Dalla notte al giorno',
   'studio.publish.nightToDayHint':
     'Il video di anteprima va dalla notte al pieno giorno nei suoi dieci secondi. Se disattivato, viene girato all’ora del giorno qui sopra.',
   'studio.publish.timeOfDay': 'Ora del giorno',
-  'studio.publish.timeOfDayHint':
-    'L’ora del giorno in cui vengono scattate le copertine e il video di anteprima, dalla notte al pieno giorno. Cambiarla registra di nuovo l’anteprima; la Luce del giorno dell’app resta com’è.',
   'studio.publish.capturing': 'Cattura in corso…',
-  'studio.publish.quietTitle': 'Non suona niente',
-  'studio.publish.quietBody':
-    'Metti musica in qualsiasi app, oppure usa la demo.',
-  'studio.publish.useDemo': 'Usa la demo',
   'studio.publish.cover': 'Copertina',
   'studio.publish.coverHint':
     'Cattura il momento in cui la scena rende di più. La copertina con la spunta è quella che mostra la galleria.',
@@ -198,7 +202,6 @@ const studio = {
   'studio.publish.categoryHint': 'Fino a due. La scheda mostra la prima.',
   'studio.publish.stillNeeded': 'Manca ancora:',
   'studio.publish.missing.name': 'il tuo nome e @handle, in alto',
-  'studio.publish.missing.video': 'un video di anteprima riproducibile',
   'studio.publish.missing.category': 'una categoria',
   'studio.publish.missing.size': 'una scena più leggera',
   'studio.publish.missing.note': 'una riga sulle novità',
@@ -248,10 +251,6 @@ const studio = {
     'Chi l’ha aggiunta vedrà Aggiorna e terrà la versione precedente finché non lo preme.',
   'studio.publish.read': 'Leggi le condizioni',
   'studio.publish.cancel': 'Annulla',
-  'studio.publish.go': 'Pubblica',
-  'studio.publish.goUpdate': 'Pubblica aggiornamento',
-  'studio.publish.agree': 'Accetta e pubblica',
-  'studio.publish.running': 'Pubblicazione…',
   'studio.publish.done': '{name} è nella galleria e sul tuo grafico.',
   'studio.publish.updated':
     'La galleria ha la nuova versione di {name}, e anche il tuo grafico.',
@@ -440,24 +439,38 @@ const studio = {
   'studio.hears.drop':
     'un drop che arriva; il numero li conta, così ognuno può essere diverso',
 
-  'studio.status.live': 'Aggiornato dal tuo ultimo salvataggio',
   'studio.status.problem':
-    'L’ultima versione funzionante è ancora in riproduzione',
-  'studio.status.waiting': 'In attesa di una versione che si riproduca',
+    'Il tuo ultimo salvataggio non si riproduce. La scena tiene l’ultimo che funzionava.',
+  'studio.status.waiting':
+    'Non si riproduce ancora niente. In attesa di un salvataggio che funzioni.',
+  'studio.line.unpublished':
+    'Solo su questo computer. Non è ancora nella galleria.',
+  'studio.line.same':
+    'La versione {version} è nella galleria, proprio come la vedi.',
+  'studio.line.changed':
+    'L’hai cambiata da quando la versione {version} è andata nella galleria.',
+  'studio.line.elsewhere':
+    'La versione {version} è nella galleria. Questo computer non può sapere se è cambiata da allora.',
+  'studio.line.inGallery': 'La versione {version} è nella galleria.',
+  'studio.line.review':
+    'La versione {version} è in attesa di revisione. Fino ad allora la galleria tiene la versione {live}.',
+  'studio.line.firstReview':
+    'La versione {version} è in attesa di revisione. Entrerà nella galleria quando sarà approvata.',
+  'studio.line.rejected':
+    'La versione {version} non è stata approvata. La galleria ha ancora la versione {live}.',
+  'studio.line.firstRejected':
+    'La versione {version} non è stata approvata, quindi non è nella galleria.',
+  'studio.line.unknown': 'Al momento non è possibile controllare la galleria.',
+  'studio.line.inspect': 'Versione {version} di questa scena.',
+  'studio.line.seeWhy': 'Vedi perché',
+  'studio.line.inLooks': 'Nei miei aspetti',
+  'studio.line.looksOlder': 'I miei aspetti hanno una copia precedente',
 
   'studio.version.group': 'Versioni',
-  'studio.version.looks': 'I miei aspetti v{version}',
   'studio.version.looksCurrent':
     'I tuoi aspetti hanno esattamente questa scena.',
   'studio.version.looksBehind':
     'I tuoi aspetti hanno un salvataggio precedente della versione {version}. «Aggiungi ai miei aspetti» li aggiorna.',
-  'studio.version.label': 'v{version}',
-  'studio.version.unpublished':
-    'Versione {version} di questa scena. Non è ancora pubblicata.',
-  'studio.version.live':
-    'Versione {version} di questa scena, e quella che hanno gli altri.',
-  'studio.version.changed':
-    'Gli altri hanno la versione {version}. Hai cambiato la scena da allora; pubblicandola, uscirà come versione {next}.',
   'studio.empty': 'Ancora niente da mostrare',
   'studio.stage.label': '{name}, dal vivo',
   'studio.stage.ultraBand': 'Grafico ultra-wide',
@@ -830,7 +843,7 @@ const studio = {
   'studio.problem.model-too-heavy':
     'Insieme, i modelli 3D superano i 500.000 triangoli o i 16 milioni di pixel di immagini.',
   'studio.problem.pack-too-large':
-    'La scena intera supera i 9 MB, il massimo per condividere una scena. Usa modelli più leggeri o un’immagine più piccola.',
+    'La scena intera supera i 10 MB, il massimo per condividere una scena. Usa modelli più leggeri o un’immagine più piccola.',
   'studio.problem.bad-json': 'pack.json non è un JSON valido.',
   'studio.problem.missing-file': 'Manca un file che serve alla scena.',
   'studio.problem.unsafe-path':
@@ -855,6 +868,16 @@ const studio = {
   'studio.compile.heading': 'Lo shader non si è compilato',
   'studio.compile.hint':
     'Correggilo e salva, oppure incolla l’errore nella tua IA.',
+  'studio.compileNote.heading':
+    'Questa versione si carica lentamente su Windows',
+  'studio.compileNote.repeated-subsystem':
+    '«{name}» viene ricostruita a ognuna delle sue {sites} chiamate. Fai passare tutto ciò che la usa in un solo ciclo e chiamala una volta.',
+  'studio.compileNote.nearest-offers':
+    'La lista delle cose più vicine tenuta da «{name}» viene riempita da {sites} punti. Raccogli tutti i candidati in un ciclo con un solo inserimento.',
+  'studio.compileNote.loop-invariant':
+    'Questo ciclo rifà un lavoro che è uguale a ogni giro. Calcolalo una volta, prima del ciclo.',
+  'studio.compileNote.hint':
+    'Si riproduce comunque. Chiedi alla tua IA di renderla più veloce da compilare.',
   'studio.heavy.body':
     'Non riusciva a mantenere un movimento fluido nemmeno a un ottavo della sua dimensione, quindi FluidEQ l’ha fermata prima che bloccasse lo schermo. Prova con meno giri nei cicli, meno letture di texture o meno livelli.',
 

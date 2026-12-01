@@ -95,7 +95,7 @@ const tour24 = {
   'tour.ai.claudeAsks': 'Chiede prima di ogni novità',
   'tour.controls.kicker': 'SCENE',
   'tour.controls.title': 'Scene da fare tue',
-  'tour.controls.subtitle': 'Tavolozze, scelte, mondi 3D e versioni conservate',
+  'tour.controls.subtitle': 'Tavolozze, scelte, mondi 3D e note di versione',
   'tour.controls.lead':
     'Una scena ora può darti tavolozze di colori, scelte con icone, un colore singolo e controlli che compaiono solo con le opzioni che li usano.',
   'tour.controls.point1':
@@ -103,12 +103,12 @@ const tour24 = {
   'tour.controls.point2':
     'La schermata di pubblicazione mostra quanto pesa la tua scena. La sua versione sale solo quando pubblichi, e la riga di stato dice su quale versione sei.',
   'tour.controls.point3':
-    'La Galleria conserva le ultime 10 versioni di ogni scena, e puoi salvarne una qualsiasi su questo computer dalla pagina della scena.',
+    'La pagina di una scena nella Galleria mostra a quale versione è e cosa c’è di nuovo.',
   'tour.controls.how':
-    'Apri la scheda Regola di una scena nello Studio. Le versioni di una scena sono nella sua pagina della Galleria.',
+    'Apri la scheda Regola di una scena nello Studio. La versione di una scena è nella sua pagina della Galleria.',
   'tour.controls.open': 'Apri Scene',
   'tour.controls.imageAlt':
-    'La scheda Regola con due tavolozze di colori e una scelta del meteo che passa da Sereno a Pioggia e Neve, con un cursore della nevicata che compare con Neve, accanto alla pagina di una scena con la dimensione, la versione e le versioni conservate.',
+    'La scheda Regola con due tavolozze di colori e una scelta del meteo che passa da Sereno a Pioggia e Neve, con un cursore della nevicata che compare con Neve, accanto alla pagina di una scena con la dimensione e la versione.',
   'tour.controls.weather': 'Meteo',
   'tour.controls.clear': 'Sereno',
   'tour.controls.rain': 'Pioggia',

@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { createLiveFrameReader } from '../../../renderer/graph/liveFrameReader';
+import { SHARED_READ_AUDIO_MS } from '../../../renderer/graph/frameStamp';
 import {
   FFT_SIZE,
   NO_POINTS,
@@ -100,6 +101,7 @@ const fakeChannel = (peak: number) =>
 
 const reader = (
   trackReference = { current: undefined as number | undefined },
+  frameStamp: (() => number | undefined) | undefined = undefined,
 ) => {
   const fake = fakeAnalyser();
   const low = fakeLowBand();
@@ -114,6 +116,7 @@ const reader = (
       cells,
       graph: low.band,
       trackReference,
+      ...(frameStamp ? { frameStamp } : {}),
     }),
   };
 };
@@ -129,6 +132,55 @@ describe('live frame reader', () => {
     fake.at(110);
     frames.read();
     expect(fake.reads).toHaveBeenCalledTimes(2);
+  });
+
+  it('transforms once for every drawing of one screen frame', () => {
+    // The pet, the trace, the meter and the titlebar wave ask a millisecond
+    // or two apart inside one frame, and the audio clock steps every 2.7 ms:
+    // each found it a step on and read every analyser again.
+    let stamp: number | undefined = 5000;
+    const { fake, frames } = reader(undefined, () => stamp);
+    fake.at(100);
+    const first = frames.read();
+    fake.at(102.7);
+    expect(frames.read()).toBe(first);
+    fake.at(105.4);
+    expect(frames.read()).toBe(first);
+    expect(fake.reads).toHaveBeenCalledTimes(1);
+    expect(first.audioMs).toBe(100);
+
+    // A frame that takes long to draw reads again for what it draws last:
+    // nothing on screen is older than the share allows.
+    fake.at(100 + SHARED_READ_AUDIO_MS);
+    frames.read();
+    expect(fake.reads).toHaveBeenCalledTimes(2);
+
+    // The next screen frame of a display faster than the music moves draws
+    // the same read: a step or two of the audio clock is not new music, and
+    // at 240 Hz every analyser was transformed 240 times a second.
+    stamp = 5004;
+    fake.at(100 + SHARED_READ_AUDIO_MS + 2.7);
+    frames.read();
+    expect(fake.reads).toHaveBeenCalledTimes(2);
+
+    // Three steps on is a new read, as every frame of a 120 Hz display is.
+    stamp = 5008;
+    fake.at(100 + SHARED_READ_AUDIO_MS + 8.1);
+    frames.read();
+    expect(fake.reads).toHaveBeenCalledTimes(3);
+  });
+
+  it('shares nothing where there is no screen frame to share', () => {
+    // The control, and a song rendered faster than it plays: every moment
+    // it is stopped at is read.
+    const { fake, frames } = reader(undefined, () => undefined);
+    fake.at(100);
+    frames.read();
+    fake.at(102.7);
+    frames.read();
+    fake.at(105.4);
+    frames.read();
+    expect(fake.reads).toHaveBeenCalledTimes(3);
   });
 
   it('averages by the audio that passed, not by how often it is read', () => {

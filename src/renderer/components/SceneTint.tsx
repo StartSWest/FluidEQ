@@ -16,7 +16,7 @@ import {
   sceneSkyVersion,
 } from '../graph/sceneSky';
 import useStudioDayColours from '../studio/useStudioDayColours';
-import { useSelectedLookId } from '../utils/graphStyle';
+import { useShownGraphLookId } from '../graph/shownGraphScene';
 import {
   isWornAsNamed,
   MEASURED_STOPS,
@@ -25,21 +25,19 @@ import {
   type TSceneStopColours,
 } from '../utils/sceneDayColours';
 import { studioDraftOwner, useDraftedSides } from '../utils/windowColourDraft';
-import { LAGOON_SKY } from '../utils/rainbowPalette';
 import {
-  tintedLagoon,
   useWindowTint,
   useWindowTintColour,
+  useWindowTintSecondChosen,
   useWindowTintSecondary,
 } from '../utils/windowTint';
 import { isUsableGlow } from '../utils/pickedWindow';
 import { labOf } from '../utils/windowFill';
-import { isHueless, withoutHue } from '../utils/windowLight';
+import { ownWindowRequest } from '../utils/ownWindow';
 import { skyFromSwatch } from '../utils/sceneTint';
 import {
   skyFromWindowColours,
   windowColoursFromStops,
-  windowColoursOfSky,
 } from '../utils/sceneOwnColours';
 import { useStudioAppColours } from '../utils/sceneAppColours';
 import { useListenerParams } from '../utils/sceneParamStore';
@@ -47,10 +45,10 @@ import useSceneWindowColours from '../utils/useSceneWindowColours';
 import { useUsableMemberScenes } from '../utils/memberScenes';
 import { useUsableScenes } from '../utils/scenePacks';
 import {
-  lendSceneSky,
   recallSceneSky,
   showSceneSky,
   showWindowColours,
+  showWindowRequest,
   studioSkyKey,
   useAmpHoldsWindow,
   useSceneTintEnabled,
@@ -97,6 +95,10 @@ const paintKey = (
  * looks and the scenes members make, the only looks drawn by a scene whose
  * sky can be measured. Choosing an ordinary look puts the theme back, and so
  * does Plus lapsing: the selection leaves the scene, and this follows it.
+ * The graph's look is the one whose PICTURE is on screen
+ * (`shownGraphScene.ts`): a scene chosen while the graph still shows the
+ * last one lends its colours with its first frame, never before it (Ivan,
+ * 2026-11-27: "que los colores también esperen a la imagen").
  * And with no visualizer chosen at all: the window in some of Lagoon's
  * colours, Rainbow mode's own palette (`rainbowPalette.ts`), whether the
  * mode is on or not.
@@ -124,8 +126,9 @@ const SceneTint = () => {
   const tint = useWindowTint();
   const tintColour = useWindowTintColour();
   const tintSecond = useWindowTintSecondary();
+  const tintSecondChosen = useWindowTintSecondChosen();
   const studio = useStudioTintSource();
-  const lookId = useSelectedLookId();
+  const lookId = useShownGraphLookId();
   const scenes = useUsableScenes();
   const memberScenes = useUsableMemberScenes();
   const hasPainted = useRef(false);
@@ -173,16 +176,22 @@ const SceneTint = () => {
   // second colour where the listener gave one. With a scene on Original and
   // the Tint left as it came, the scene's glow of the hour, as its colours
   // draw the stops there too (`RainbowSource`, the same rule); a glow that
-  // cannot say "on" (`isUsableGlow`) is passed over. Otherwise none, and
-  // "on" is the first colour itself.
+  // cannot say "on" (`isUsableGlow`) is passed over, and "on" is the first
+  // colour itself. Everywhere else the Tint's second colour as worn: the
+  // default violet where nothing was chosen, none with one colour asked for.
+  // Touched means CHOSEN: the default second colour is no choice, so a scene
+  // on Original keeps saying "on" in its own colours under it, as it did
+  // before there was a default (Ivan, 2026-11-24).
   const isTintTouched =
-    tint !== undefined || tintColour !== undefined || tintSecond !== undefined;
-  const sceneGlow =
-    isSceneLook && !isTintTouched ? own?.split(' ')[3] : undefined;
+    tint !== undefined ||
+    tintColour !== undefined ||
+    tintSecondChosen !== undefined;
+  const isSceneUntouched = isSceneLook && !isTintTouched;
+  const sceneGlow = isSceneUntouched ? own?.split(' ')[3] : undefined;
   const sceneGlowLab = sceneGlow === undefined ? undefined : labOf(sceneGlow);
-  const ownSecond =
-    tintSecond ??
-    (sceneGlowLab && isUsableGlow(sceneGlowLab) ? sceneGlow : undefined);
+  const usableGlow =
+    sceneGlowLab && isUsableGlow(sceneGlowLab) ? sceneGlow : undefined;
+  const ownSecond = isSceneUntouched ? usableGlow : tintSecond;
   const { version, swatch } = useMemo(() => {
     const scene = isPremiumLookId(lookId)
       ? scenes.find((entry) => entry.lookId === lookId)
@@ -307,53 +316,15 @@ const SceneTint = () => {
     // color via app color slider"): it was the bare theme, with no slider that
     // moved it.
     if (!isSceneLook || !isEnabled) {
-      // No visualizer chosen: the window wears Lagoon (`LAGOON_SKY`), Rainbow
-      // mode or not. Rainbow on used to lend it and Rainbow off to put the
-      // bare theme back, so the switch changed every pane and the floor under
-      // them; Ivan wants the two identical, in Rainbow's colours ("app or
-      // pane … need to be exactly the same with rainbow and no rainbow, and I
-      // want the one that rainbow on has now", 2026-09-27). Rainbow changes
-      // only what is drawn in its stops. Lent, so it fades out toward Black,
-      // which is black and grey ("moving toward the 0 make it no tinting").
-      // The listener's own colour where they chose one (Ivan, 2026-10-25:
-      // "add a colour tint option ... choose any colour", `windowTint.ts`),
-      // held at every Brightness as Colours holds a scene's: a colour picked
-      // by hand that faded away toward Black left the controls untinted
-      // there ("when brightness is zero it's not tinting the controls").
-      // "On" is the first colour, or the second where there is one
-      // (`IOwnOn`), whichever way the first is worn.
-      const on = { second: ownSecond };
-      if (tint !== undefined && tintColour !== undefined) {
-        // A colour picked whole (`windowTint.ts`): worn as picked, the
-        // buttons and the curve in exactly it, black included on a white
-        // window; the panes are Lagoon's turned to its hue. The glow is
-        // "on" as `on` says, so the glyphs drawn from this sky show it too.
-        // A colour with no hue (black, grey, white) has no hue to turn the
-        // panes to: they took the picker's slider's leftover hue, and black
-        // picked put the window on a brown floor (Ivan, 2026-11-18). There
-        // the panes are Lagoon's at their own lightness, in grey, and the
-        // window is monochrome (`filledOn`).
-        const lent = windowColoursOfSky(tintedLagoon(tint));
-        const colours = {
-          ...lent,
-          surface: isHueless(tintColour)
-            ? withoutHue(lent.surface)
-            : lent.surface,
-          accent: tintColour,
-          glow: ownSecond ?? tintColour,
-        };
-        showWindowColours(
-          colours,
-          skyFromWindowColours(colours),
-          fade,
-          'held',
-          on,
-        );
-      } else if (tint === undefined) {
-        lendSceneSky(LAGOON_SKY, fade, on);
-      } else {
-        showSceneSky(tintedLagoon(tint), fade, 'held', on);
-      }
+      // No visualizer chosen: the window in its own colours, the listener's
+      // Tint or Lagoon, Rainbow mode or not (Ivan, 2026-09-27: "app or pane
+      // … need to be exactly the same with rainbow and no rainbow"). Decided
+      // in `ownWindowRequest`, which the look picker draws its standard
+      // looks in too, so a tile shows the colours this puts on the window.
+      showWindowRequest(
+        ownWindowRequest({ tint, colour: tintColour, second: ownSecond }),
+        fade,
+      );
       return;
     }
     if (own) {
@@ -367,8 +338,8 @@ const SceneTint = () => {
       showSceneSky(remembered.sky ?? undefined, fade, tone);
       return;
     }
-    // Never measured: its swatch's colour as it is chosen, not the last
-    // scene's held until this one has loaded and been measured.
+    // Never measured: its swatch's colour as its picture comes on, not the
+    // last scene's held until this one has been measured.
     const provisional = swatch ? skyFromSwatch(swatch.split(' ')) : undefined;
     if (provisional) {
       showSceneSky(provisional, fade, tone);

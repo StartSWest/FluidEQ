@@ -44,6 +44,7 @@ import {
 import { isEqualizerAPOInstalled, noteFluidEngineRegistered } from './registry';
 import { getEngineSetupPath } from './engineSetup';
 import { planEngineUpdate } from './engineUpdate';
+import parseMicEffects from './micEffects';
 
 /**
  * Windows 10 build 17134 (version 1803, "April 2018 Update") is the first to
@@ -238,10 +239,32 @@ const parseStatusMicrophones = (value: unknown): IFluidEngineMicrophone[] => {
         : [];
     }),
   );
-  return parseStatusEndpoints(value).map((endpoint) => ({
-    ...endpoint,
-    name: names.get(endpoint.guid) ?? '',
-  }));
+  const raw = new Map<string, Record<string, unknown>>(
+    value.flatMap((entry: unknown): [string, Record<string, unknown>][] =>
+      typeof entry === 'object' &&
+      entry !== null &&
+      typeof (entry as Record<string, unknown>).guid === 'string'
+        ? [
+            [
+              String((entry as Record<string, unknown>).guid),
+              entry as Record<string, unknown>,
+            ],
+          ]
+        : [],
+    ),
+  );
+  return parseStatusEndpoints(value).map((endpoint) => {
+    const own = raw.get(endpoint.guid);
+    const runs = parseMicEffects(own?.runs);
+    const taken = parseMicEffects(own?.ownEffectsTaken);
+    return {
+      ...endpoint,
+      name: names.get(endpoint.guid) ?? '',
+      ...(runs ? { runs } : {}),
+      ...(own?.ownEffectsOff === true ? { ownEffectsOff: true } : {}),
+      ...(taken ? { ownEffectsTaken: taken } : {}),
+    };
+  });
 };
 
 interface IRawStatus {

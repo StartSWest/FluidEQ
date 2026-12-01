@@ -19,6 +19,7 @@ import {
   isMicProfileId,
   micProfileGroup,
   MIC_PROFILE_IDS,
+  TMicProfileGroup,
   TMicProfileId,
 } from '../../common/mic/micProfiles';
 import type { TranslationKey } from '../../common/i18n';
@@ -28,8 +29,8 @@ import { useTranslation } from '../utils/I18nContext';
 import { reportError } from '../utils/logger';
 import { openWindowsSoundSettings } from '../utils/soundSettings';
 import {
+  useAudioEngineStatus,
   refreshAudioEngineStatus,
-  useKnownAudioEngineStatus,
 } from '../utils/useAudioEngineStatus';
 import { useRailWidth } from '../library/LibraryRailSplitter';
 import RichPick from '../widgets/RichPick';
@@ -41,15 +42,19 @@ import {
 } from './micRail';
 import MicStage from './MicStage';
 import MicStageRail, { micStageOn, TMicStage } from './MicStageRail';
-import MicDelayStrip from './MicDelayStrip';
+import MicDelayReadout from './MicDelayReadout';
 import MicMonitor from './MicMonitor';
 import micStageSwitch from './micStageSwitch';
 import useMicEngineHealth from './useMicEngineHealth';
+import { DspPresetScopeProvider } from '../dsp/presetScope';
 import MicVoicePicture from './MicVoicePicture';
 import MicLiveBar from './MicLiveBar';
 import useMicEffects from './useMicEffects';
 import useMicLevels, { TMicListen } from './useMicLevels';
 import useMicSound from './useMicSound';
+import MicOwnEffectsCard from './MicOwnEffectsCard';
+import useMicOwnEffects from './useMicOwnEffects';
+import useWindowSeesMic from './useWindowSeesMic';
 
 /**
  * Each profile's name and line, spelled out: the guard that finds keys no
@@ -71,6 +76,31 @@ const PROFILE_WORDS: Record<
   meet: { name: 'mic.profile.meet', hint: 'mic.profile.meet.hint' },
   laptop: { name: 'mic.profile.laptop', hint: 'mic.profile.laptop.hint' },
   headset: { name: 'mic.profile.headset', hint: 'mic.profile.headset.hint' },
+  singPlate: {
+    name: 'mic.profile.singPlate',
+    hint: 'mic.profile.singPlate.hint',
+  },
+  singHall: { name: 'mic.profile.singHall', hint: 'mic.profile.singHall.hint' },
+  singRoom: { name: 'mic.profile.singRoom', hint: 'mic.profile.singRoom.hint' },
+  streamAir: {
+    name: 'mic.profile.streamAir',
+    hint: 'mic.profile.streamAir.hint',
+  },
+  radio: { name: 'mic.profile.radio', hint: 'mic.profile.radio.hint' },
+  phone: { name: 'mic.profile.phone', hint: 'mic.profile.phone.hint' },
+  whisper: { name: 'mic.profile.whisper', hint: 'mic.profile.whisper.hint' },
+  megaphone: {
+    name: 'mic.profile.megaphone',
+    hint: 'mic.profile.megaphone.hint',
+  },
+};
+
+/** The profile picker's headings, by group. */
+const PROFILE_GROUP_WORDS: Record<TMicProfileGroup, TranslationKey> = {
+  use: 'mic.profile.group.use',
+  mic: 'mic.profile.group.mic',
+  singing: 'mic.profile.group.singing',
+  fx: 'mic.profile.group.fx',
 };
 
 const MicGlyph = () => (
@@ -98,8 +128,12 @@ const SETUP_WORDS: Record<TSetup, TranslationKey> = {
 
 const MicPage = () => {
   const { t } = useTranslation();
-  const status = useKnownAudioEngineStatus();
+  // Asked again on every visit: the list it carries is Windows' at the
+  // moment the helper ran, and one read mid-restart listed no mics at all.
+  const { status } = useAudioEngineStatus();
   const sound = useMicSound();
+  const windowSeesMic = useWindowSeesMic();
+  const own = useMicOwnEffects(sound.mic);
   const { mic, microphones, entry } = sound;
   const [stage, setStage] = useState<TMicStage>('lowCut');
   const [setup, setSetup] = useState<TSetup>('idle');
@@ -116,7 +150,12 @@ const MicPage = () => {
   // closed the recording and opened it again, and every reopen is Windows
   // building the mic's effect again. Not attached, nothing is processed and
   // the line says why; the recording itself harms nothing.
-  const levels = useMicLevels(mic?.guid, mic?.name ?? '', mic !== undefined);
+  const levels = useMicLevels(
+    mic?.guid,
+    mic?.name ?? '',
+    mic !== undefined,
+    status,
+  );
   const live = listening && levels.state === 'live';
   // The engine's own word on the mic: its delay stage by stage, Windows'
   // block, how often the cleaner fell behind.
@@ -129,10 +168,37 @@ const MicPage = () => {
   if (!mic) {
     return (
       <div className="mic-page mic-page--empty">
-        <div className="mic-empty">
+        {/* Unseen until the window has asked Windows for its devices, so
+            neither sentence flashes before the right one. */}
+        <div
+          className="mic-empty"
+          style={
+            windowSeesMic === undefined ? { visibility: 'hidden' } : undefined
+          }
+        >
           <MenuIcon name="microphoneSettings" className="mic-empty__icon" />
-          <h2 className="mic-empty__title">{t('mic.empty.title')}</h2>
-          <p className="mic-empty__body">{t('mic.empty.body')}</p>
+          {windowSeesMic ? (
+            <>
+              <h2 className="mic-empty__title">{t('mic.empty.backTitle')}</h2>
+              <p className="mic-empty__body">{t('mic.empty.backBody')}</p>
+              <button
+                type="button"
+                className="button small subtle"
+                onClick={() => {
+                  refreshAudioEngineStatus().catch((error: unknown) =>
+                    reportError('looking for the microphones again', error),
+                  );
+                }}
+              >
+                {t('mic.empty.lookAgain')}
+              </button>
+            </>
+          ) : (
+            <>
+              <h2 className="mic-empty__title">{t('mic.empty.title')}</h2>
+              <p className="mic-empty__body">{t('mic.empty.body')}</p>
+            </>
+          )}
         </div>
       </div>
     );
@@ -179,12 +245,19 @@ const MicPage = () => {
       ? (part.frames * 1000) / latency.rate
       : undefined;
   };
-  const delays: Partial<Record<TMicStage, number>> = {
-    denoise: delayOf('restoration'),
-    deEsser: delayOf('deEsser'),
-    maximizer: delayOf('maximizer'),
-  };
+  const measured = (health?.latency?.rate ?? 0) > 0;
+  const delays: Partial<Record<TMicStage, number>> | undefined = measured
+    ? {
+        denoise: delayOf('restoration'),
+        deEsser: delayOf('deEsser'),
+        maximizer: delayOf('maximizer'),
+      }
+    : undefined;
   const toggleStage = (id: TMicStage) => {
+    if (id === 'own') {
+      own.switchTo(!own.state.on);
+      return;
+    }
     if (id === 'lowCut') {
       sound.switchLowCut(!micStageOn(settings, 'lowCut'));
       return;
@@ -236,6 +309,8 @@ const MicPage = () => {
           delays={delays}
           latest={levels.latest}
           live={live}
+          ownEffects={{ on: own.state.on, available: own.available }}
+          onOwnToggle={() => own.switchTo(!own.state.on)}
         />
       </StudioRail>
       <div className="mic-page__main">
@@ -275,9 +350,10 @@ const MicPage = () => {
                 icon: <MicGlyph />,
               }))}
               groupLabel={(group) =>
-                group === 'mic'
-                  ? t('mic.profile.group.mic')
-                  : t('mic.profile.group.use')
+                t(
+                  PROFILE_GROUP_WORDS[group as TMicProfileGroup] ??
+                    'mic.profile.group.use',
+                )
               }
               activeId={profileId ?? ''}
               onPick={(id) => {
@@ -309,25 +385,23 @@ const MicPage = () => {
               </button>
             )}
           </div>
+          <MicDelayReadout health={health} />
         </header>
 
-        {listening && (
-          <MicDelayStrip health={health}>
-            <MicMonitor key={mic.guid} stream={levels.stream} />
-          </MicDelayStrip>
-        )}
         {listening && (
           <MicLiveBar
             key={mic.guid}
             latest={levels.latest}
             live={live}
-            gateDb={gateDb}
+            gateRangeDb={gateDb === undefined ? undefined : voice?.gateRangeDb}
             cleanerOn={micStageOn(settings, 'denoise')}
             makeupDb={
               settings.dynamics.enabled ? settings.dynamics.makeupDb : undefined
             }
             limiterOn={settings.maximizer.enabled}
-          />
+          >
+            <MicMonitor key={mic.guid} stream={levels.stream} />
+          </MicLiveBar>
         )}
         {attached && effects === 'off' && (
           <div className="mic-notice" role="status">
@@ -371,17 +445,31 @@ const MicPage = () => {
           </div>
         )}
 
-        <MicStage
-          stage={stage}
-          settings={settings}
-          isSystemWide={isFluid}
-          lowCutKept={sound.entry.lowCutKept}
-          onPatch={sound.patch}
-          onCommit={sound.commit}
-          onSwitchLowCut={sound.switchLowCut}
-          latest={levels.latest}
-          live={live}
-        />
+        {/* The borrowed DSP cards offer the Mic tab's own presets. */}
+        {stage === 'own' && (
+          <div className="mic-stage dsp-stage">
+            <MicOwnEffectsCard
+              mic={mic}
+              press={own.press}
+              onSwitch={own.switchTo}
+            />
+          </div>
+        )}
+        {stage !== 'own' && (
+          <DspPresetScopeProvider scope="mic">
+            <MicStage
+              stage={stage}
+              settings={settings}
+              isSystemWide={isFluid}
+              lowCutKept={sound.entry.lowCutKept}
+              onPatch={sound.patch}
+              onCommit={sound.commit}
+              onSwitchLowCut={sound.switchLowCut}
+              latest={levels.latest}
+              live={live}
+            />
+          </DspPresetScopeProvider>
+        )}
       </div>
     </div>
   );

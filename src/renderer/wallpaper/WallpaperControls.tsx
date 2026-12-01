@@ -1,9 +1,8 @@
-import { useOwnsLook } from '../plus/sceneStore';
 import Glyph from '../community/Glyph';
 import { useTranslation } from '../utils/I18nContext';
 import WallpaperDialog from './WallpaperDialog';
 import WallpaperManageDialog from './WallpaperManageDialog';
-import { screenStatusKey } from './wallpaperCopy';
+import { playsHere, screenStatusKey } from './wallpaperCopy';
 import {
   closeWallpaperDialog,
   openWallpaperDialog,
@@ -92,31 +91,16 @@ export function SetDesktopButton({ lookId }: { lookId: string }) {
   );
 }
 
-/**
- * Put this scene behind the desktop icons, from its page in the gallery.
- *
- * A scene's file stays on disk after Plus lapses, and this page offers the
- * button from what is installed, so it reached accounts the desktop manager
- * then refused with `not-entitled` — the press opened the monitors dialog and
- * the failure only arrived at the end of it. Shown for a scene this account
- * owns only; the page's own "Get" is the way to the rest. The two entry
- * points on the graph need no such check: neither exists unless a scene is
- * drawn there, and only an owned scene is ever drawn.
- */
-export function WallpaperSceneAction({ lookId }: { lookId: string }) {
-  const canSet = useCanSetDesktop();
-  const owned = useOwnsLook(lookId);
-  return canSet && owned ? <SetDesktopButton lookId={lookId} /> : null;
-}
-
 /** One line for every monitor's background, beside the Visualizers title. */
 export function WallpaperStatus() {
   const { t } = useTranslation();
-  const { supported, screens } = useWallpaperState();
+  const { supported, screens, playedBy } = useWallpaperState();
   const operation = useWallpaperMutation();
   if (!supported || screens.length === 0) {
     return null;
   }
+  // Stop reaches the monitors FluidEQ plays; another app's are shown alike.
+  const ours = screens.filter(playsHere);
 
   // An unplugged monitor is waiting, not broken — its background comes back
   // with it, even after a restart — so it speaks only when nothing else can.
@@ -153,6 +137,9 @@ export function WallpaperStatus() {
   } else if (running.length === 0) {
     tone = 'starting';
     status = t('wallpaper.status.starting');
+  } else if (playedBy === 'fluidwallpapers') {
+    // Its engine plays them, and how they play is set there: Manage says so.
+    status = t('wallpaper.status.inPeer');
   } else {
     status =
       running.length > 1
@@ -180,14 +167,16 @@ export function WallpaperStatus() {
       >
         {t('wallpaper.manage')}
       </button>
-      <button
-        type="button"
-        className="button small subtle"
-        disabled={operation.pending}
-        onClick={() => stopWallpaper()}
-      >
-        {screens.length > 1 ? t('wallpaper.stopAll') : t('wallpaper.stop')}
-      </button>
+      {ours.length > 0 && (
+        <button
+          type="button"
+          className="button small subtle"
+          disabled={operation.pending}
+          onClick={() => stopWallpaper()}
+        >
+          {ours.length > 1 ? t('wallpaper.stopAll') : t('wallpaper.stop')}
+        </button>
+      )}
     </div>
   );
 }

@@ -15,6 +15,7 @@ import {
 import {
   buildSongIdentity,
   libraryTrackIdentity,
+  remoteSongIdentity,
   type ISongIdentity,
 } from '../../../common/songIdentity';
 import type { ISongSound } from '../../../common/songSound';
@@ -73,7 +74,7 @@ const song: ISongSound = {
       type: FilterTypeEnum.PK,
     },
   },
-  tone: { bass: 4, mid: -1, treble: 2 },
+  tone: { bass: 4, mid: -1, treble: 2, tilt: 0 },
 };
 const channels = [
   ChannelEnum.APPLY_SONG_SOUND,
@@ -328,6 +329,93 @@ describe('SongSound IPC ownership and profile persistence', () => {
     expect(await lookup(onSpotify)).toEqual({ result: {} });
   });
 
+  describe('a song arriving from a linked computer (Share Audio)', () => {
+    /** Blue in Green from the other computer's Library, as it arrives. */
+    const fromTheirLibrary = mustBe(
+      remoteSongIdentity('OFFICE-PC', {
+        title: 'Blue in Green',
+        artist: 'Miles',
+        library: { album: 'Kind of Blue', albumArtist: 'Miles' },
+      }),
+    );
+    /** The same song from a player over there that is not its Library. */
+    const fromTheirSpotify = mustBe(
+      remoteSongIdentity('OFFICE-PC', {
+        title: 'Blue in Green',
+        artist: 'Miles',
+      }),
+    );
+    const setKindOfBlue = (presetId: string) =>
+      fire(ChannelEnum.SET_ALBUM_SOUND, [
+        blueInGreen.albumKey,
+        'Kind of Blue',
+        'Miles',
+        { presetId },
+      ]);
+
+    it('plays the album sound kept here, preset and all', async () => {
+      await setKindOfBlue('vocal');
+      expect(await lookup(fromTheirLibrary)).toEqual({
+        result: { album: albumMatch },
+      });
+      // Control: the same song from a player over there that is not its
+      // Library takes no album's sound, as Spotify here takes none.
+      expect(await lookup(fromTheirSpotify)).toEqual({ result: {} });
+    });
+
+    it('plays this Library’s song sound for the same song, found by name', async () => {
+      await setKindOfBlue('vocal');
+      await fire(ChannelEnum.PICK_LIBRARY_SONG_SOUNDS, [
+        [blueInGreen],
+        { presetId: 'cinema' },
+      ]);
+      expect(await lookup(fromTheirLibrary)).toEqual({
+        result: { song: { presetId: 'cinema' }, album: albumMatch },
+      });
+      expect(await lookup(fromTheirSpotify)).toEqual({ result: {} });
+    });
+
+    it('plays a sound saved while it played here before this Library’s, and files no name or album for it', async () => {
+      await fire(ChannelEnum.PICK_LIBRARY_SONG_SOUNDS, [
+        [blueInGreen],
+        { presetId: 'cinema' },
+      ]);
+      const saved = await fire(ChannelEnum.SAVE_SONG_SOUND, [
+        fromTheirLibrary,
+        song,
+      ]);
+      expect(saved).toHaveBeenCalledWith(ChannelEnum.SAVE_SONG_SOUND, {
+        result: undefined,
+      });
+      expect(await lookup(fromTheirLibrary)).toEqual({ result: { song } });
+      await flushPendingWrites();
+      const text = fs.readFileSync(path.join(root, 'song-sound.json'), 'utf8');
+      expect(text).not.toMatch(/office|kind of blue/i);
+      // The Library's own pick is untouched by it.
+      expect(await lookup(blueInGreen)).toEqual({
+        result: { song: { presetId: 'cinema' } },
+      });
+    });
+
+    it('refuses a word that is not a yes or a no', async () => {
+      expect(
+        await lookup({
+          ...fromTheirLibrary,
+          fromLinkedLibrary: 'yes',
+        } as unknown as ISongIdentity),
+      ).toEqual({ errorCode: ErrorCode.INVALID_PARAMETER });
+    });
+
+    it('takes nothing from this Library for a song without the word', async () => {
+      await setKindOfBlue('vocal');
+      // A FluidEQ from before 2.6 sends no Library tags, and an identity
+      // that carries an album key without the word is not trusted with one.
+      expect(
+        await lookup({ ...fromTheirSpotify, albumKey: blueInGreen.albumKey }),
+      ).toEqual({ result: {} });
+    });
+  });
+
   it('files a Library song with its track id, so the Library can label its row', async () => {
     await fire(ChannelEnum.SAVE_SONG_SOUND, [blueInGreen, song]);
     const index = await fire(ChannelEnum.GET_SONG_SOUND_INDEX, []);
@@ -444,6 +532,97 @@ describe('SongSound IPC ownership and profile persistence', () => {
     expect(state.tone).toBeUndefined();
     expect(state.songSoundLoan).toBeUndefined();
     expect(read('main').filters).toEqual(own(1).filters);
+  });
+
+  it('never writes the listener’s profile when a song’s sound goes on or comes off', async () => {
+    // A mark only a write of the profile would remove.
+    await savePreset(
+      'Shared',
+      { ...own(1), preAmp: -9 },
+      profiles.presetDirForDevice('main'),
+    );
+    await flushPendingWrites();
+    await apply();
+    await fire(ChannelEnum.RETURN_SONG_SOUND, [expectedEditor()]);
+    await flushPendingWrites();
+    expect(state.filters).toEqual(own(1).filters);
+    expect(read('main').preAmp).toBe(-9);
+    // The control: a sound put on as the listener's own is theirs, and saved.
+    await fire(ChannelEnum.APPLY_SONG_SOUND, [
+      song,
+      false,
+      null,
+      expectedEditor(),
+    ]);
+    await flushPendingWrites();
+    expect(read('main').filters).toEqual(song.filters);
+    expect(read('main').preAmp).toBe(-3);
+  });
+
+  it('lends the listener’s own exactly as they left it to a song whose sound is theirs', async () => {
+    await apply();
+    const theirs = { ...song, filters: own(1).filters };
+    const reply = await fire(ChannelEnum.APPLY_SONG_SOUND, [
+      theirs,
+      true,
+      undefined,
+      expectedEditor(),
+      { asOwn: true },
+    ]);
+    expect(reply).toHaveBeenCalledWith(ChannelEnum.APPLY_SONG_SOUND, {
+      result: expect.objectContaining({ filters: own(1).filters }),
+    });
+    // Their own, the imported curve and the preset's layer included, and
+    // lent: what is changed while the song plays stays the song's.
+    expect(state.eqFormat).toBe(AutoEqFormat.GRAPHIC);
+    expect(state.graphicEq).toEqual(own(1).graphicEq);
+    expect(state.voicing).toEqual(own(1).voicing);
+    expect(state.tone).toBeUndefined();
+    expect(state.songSoundLoan?.filters).toEqual(own(1).filters);
+    state.filters = song.filters;
+    await fire(ChannelEnum.RETURN_SONG_SOUND, [expectedEditor()]);
+    await flushPendingWrites();
+    expect(state.filters).toEqual(own(1).filters);
+    expect(read('main').filters).toEqual(own(1).filters);
+    // Lending as their own is only ever a loan.
+    const refused = await fire(ChannelEnum.APPLY_SONG_SOUND, [
+      theirs,
+      false,
+      undefined,
+      expectedEditor(),
+      { asOwn: true },
+    ]);
+    expect(refused).toHaveBeenCalledWith(ChannelEnum.APPLY_SONG_SOUND, {
+      errorCode: ErrorCode.INVALID_PARAMETER,
+    });
+  });
+
+  it('lends a preset alone as its curve only: the bands moved under it are the listener’s', async () => {
+    await apply();
+    const presetAlone = () =>
+      fire(ChannelEnum.APPLY_SONG_SOUND, [
+        { ...song, filters: own(1).filters },
+        true,
+        null,
+        expectedEditor(),
+        { presetOnly: true },
+      ]);
+    await presetAlone();
+    // The whole song's bands handed back under it, and only the curve lent.
+    expect(state.filters).toEqual(own(1).filters);
+    expect(state.eqFormat).toBe(AutoEqFormat.GRAPHIC);
+    expect(Object.keys(state.songSoundLoan ?? {})).toEqual(['voicing']);
+    state.filters = song.filters;
+    await fire(ChannelEnum.RETURN_SONG_SOUND, [expectedEditor()]);
+    expect(state.filters).toEqual(song.filters);
+    expect(state.voicing).toEqual(own(1).voicing);
+    // The control: a whole song after it keeps the listener's bands aside.
+    state.filters = own(1).filters;
+    await presetAlone();
+    await apply();
+    expect(state.songSoundLoan?.filters).toEqual(own(1).filters);
+    await fire(ChannelEnum.RETURN_SONG_SOUND, [expectedEditor()]);
+    expect(state.filters).toEqual(own(1).filters);
   });
 
   it('persists the lent sound only after an explicit Keep from its current editor', async () => {

@@ -32,8 +32,19 @@ const look: Partial<Dictionary> = {
   'look.texture.scales': 'Squame',
   'look.texture.chevron': 'Chevron',
   'look.texture.static': 'Grana',
+  'look.texture.bricks': 'Mattoni',
+  'look.texture.honeycomb': 'Nido d’ape',
+  'look.texture.waves': 'Onde',
+  'look.texture.speakers': 'Altoparlanti',
   'look.texture.image': 'Immagine',
   'look.texture.replace': 'Cambia immagine',
+  'look.texture.fit': 'Adattamento',
+  'look.texture.fit.cover': 'Immagine intera',
+  'look.texture.fit.tile': 'Affiancata',
+  'look.texture.tileSize': 'Dimensione riquadro',
+  'look.texture.motion': 'Si muove con la musica',
+  'look.texture.motionHint':
+    'Scorre un poco, più veloce quando la musica cresce e a ogni battito. Ferma mentre il movimento è ridotto.',
   'look.texture.tooBig':
     'Questa immagine è troppo grande da conservare. Provane una più piccola.',
   'look.texture.unreadable':
@@ -72,9 +83,15 @@ const look: Partial<Dictionary> = {
   'look.removeColour': 'Rimuovi colore {number}',
   'look.custom': 'Personalizzato',
   'look.customColour': 'Qualsiasi altro colore',
-  'look.reset': 'Ripristina',
-  'look.addColour': 'Aggiungi colore',
-  'look.addColourHint': 'Aggiungi un colore alla fine della sfumatura',
+  'look.gradients': 'Sfumature',
+  'look.windowColours': 'Colori della finestra',
+  'look.gradientHint':
+    'Fai clic sulla barra per aggiungere un colore. Trascinane uno per spostarlo.',
+  'look.gradientFull': 'Una sfumatura contiene fino a {count} colori.',
+  'look.axis.bass': 'Bassi',
+  'look.axis.treble': 'Acuti',
+  'look.axis.quiet': 'Piano',
+  'look.axis.loud': 'Forte',
   'look.pieces': 'Elementi',
   'look.gap': 'Spaziatura',
   'look.continuous': 'Questa forma viene disegnata come figura continua',
@@ -135,6 +152,22 @@ const look: Partial<Dictionary> = {
     "Salva la scheda e allegala al post: nessuna di queste reti può ricavare un'immagine da un link.",
   'support.game.shareSave': 'Salva scheda',
   'support.game.shareCopyCard': 'Copia scheda',
+  'support.game.cardScore': 'Batti il mio punteggio Fluid',
+  'support.game.cardStreak': 'serie',
+  'support.game.cardTagline':
+    'Equalizzatore gratuito per Windows, macOS e Linux',
+  'support.game.postX':
+    '{name} è un equalizzatore per tutto il sistema, gratuito e open source, per Windows, macOS e Linux. Regola un’uscita una volta e tutte le app su di essa la seguono. {run}',
+  'support.game.postLinkedIn':
+    '{name} è un equalizzatore per tutto il sistema, gratuito e open source, per Windows, macOS e Linux. Ogni impostazione appartiene all’uscita su cui è stata fatta, così la taratura giusta segue il dispositivo giusto senza cambiare nulla a mano: una misura pubblicata delle tue cuffie esatte, curve di suono scelte e un Auto EQ che ricorda il suono che hai dato a ogni brano, tutto disegnato sulla risposta dal vivo. {run}',
+  'support.game.postFacebook':
+    'Se le tue cuffie suonano male in metà delle app che usi, questo lo risolve una volta per tutte. {name} è un equalizzatore per tutto il sistema, gratuito e open source, per Windows, macOS e Linux. Regola ogni uscita una volta, con una correzione per il tuo modello esatto di cuffie, curve di suono e un Auto EQ che ricorda il suono di ogni brano, e segue quel dispositivo da solo. {run}',
+  'support.game.postCopy':
+    '{name} è un equalizzatore per tutto il sistema, gratuito e open source, per Windows, macOS e Linux. Regola ogni uscita una volta, con la correzione delle cuffie, curve di suono e un Auto EQ che ricorda il suono di ogni brano, e la taratura giusta segue il dispositivo giusto da sola. {run}',
+  'support.game.postRun':
+    'Nasconde anche un gioco ritmico, dove ho appena fatto {points} punti a ×{peak}.',
+  'support.game.postRunShort':
+    'Nasconde un gioco ritmico: {points} punti a ×{peak}.',
   'support.game.shareCardCopied': 'Copiata — incollala',
   'support.game.shareCopy': 'Copia testo',
   'support.game.shareCopied': 'Copiato',

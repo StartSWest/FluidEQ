@@ -29,11 +29,7 @@ import type {
   TPublishedSettingsOutcome,
   TUnpublishOutcome,
 } from './ipc/plusPublishing';
-import type {
-  IGalleryQuery,
-  TReportReason,
-  TSaveGalleryVersion,
-} from '../common/plusGallery';
+import type { IGalleryQuery, TReportReason } from '../common/plusGallery';
 import type { IGalleryClip } from './plus/galleryClip';
 import type { TPlusProfileResult } from './ipc/plusProfile';
 import type { IPlusProfile, THandleAvailability } from '../common/plusProfile';
@@ -119,7 +115,7 @@ const reportGalleryScene = (
     reason,
   ) as Promise<boolean>;
 
-/** A scene's earlier versions, newest first, with what changed in each. */
+/** A scene's versions on the server, newest first, with what changed in each. */
 const galleryVersions = (authorId: string, sceneId: string) =>
   ipcRenderer.invoke(
     'plus-gallery-versions',
@@ -128,33 +124,17 @@ const galleryVersions = (authorId: string, sceneId: string) =>
   ) as Promise<TGalleryVersionsOutcome>;
 
 /**
- * Saves a version the server keeps of a scene this account owns, among the
- * scene's kept versions on this computer (`ipc/plusGalleryVersionSave.ts`).
+ * The gallery's catalog changed (`plus/sceneCatalog.ts`): a publication, an
+ * update, a takedown or the hour's counts. The lists ask again, and are
+ * answered from the new copy on this computer.
  */
-const saveGalleryVersion = (
-  authorId: string,
-  sceneId: string,
-  version: number,
-) =>
-  ipcRenderer.invoke(
-    'plus-gallery-save-version',
-    authorId,
-    sceneId,
-    version,
-  ) as Promise<TSaveGalleryVersion>;
-
-/** Stops that save; it then answers `cancelled`, or saved if it had landed. */
-const cancelGallerySaveVersion = (
-  authorId: string,
-  sceneId: string,
-  version: number,
-) =>
-  ipcRenderer.invoke(
-    'plus-gallery-save-version-cancel',
-    authorId,
-    sceneId,
-    version,
-  ) as Promise<boolean>;
+const onGalleryCatalogChanged = (listener: () => void) => {
+  const wrapped = () => listener();
+  ipcRenderer.on('plus-gallery-catalog-changed', wrapped);
+  return () => {
+    ipcRenderer.removeListener('plus-gallery-catalog-changed', wrapped);
+  };
+};
 
 const myPublishedScenes = () =>
   ipcRenderer.invoke('plus-gallery-mine') as Promise<TMineOutcome>;
@@ -199,8 +179,7 @@ const plusBridge = {
   addGalleryScene,
   reportGalleryScene,
   galleryVersions,
-  saveGalleryVersion,
-  cancelGallerySaveVersion,
+  onGalleryCatalogChanged,
   myPublishedScenes,
   publishedStudioSettings,
   unpublishScene,

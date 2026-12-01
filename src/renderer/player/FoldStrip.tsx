@@ -7,15 +7,23 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useLastShown } from '../audio/lastShown';
 import TrafficLightSlot from '../components/TrafficLightSlot';
 import SignalBrandMark from '../components/SignalBrandMark';
+import { SupportPetPerched } from '../SupportPet';
 import { useTranslation } from '../utils/I18nContext';
 import runsOnMac from '../utils/platform';
 import Marquee from './Marquee';
 import PlayerIcon from './PlayerIcon';
 import SeekRange from './SeekRange';
 import { toggleTimeLeft, useIsTimeLeft } from './playerLayout';
+import { usePlayerPetShown } from './playerPet';
 import { clockFor, playerStateOf } from './playerText';
 import usePlayerClock from './usePlayerClock';
 import usePlayerSource from './usePlayerSource';
+
+/**
+ * Her size on the folded line: the perched pet's 72 px square at the line's
+ * height, about 33 px from ear tips to feet, as tall as the song's two lines.
+ */
+const FOLD_PET_ART = 46;
 
 /**
  * The amp folded to one line, as Winamp's windowshade was (the one amp, Ivan
@@ -33,6 +41,10 @@ import usePlayerSource from './usePlayerSource';
  * the key at the head of the line is the same press as the unfold key at its
  * end: the biggest target on the strip gives the player back.
  *
+ * The pet sits at the line's right, before the time, as she sits beside the
+ * song on the unfolded amp (Ivan, 2026-11-28: "show the pet to the right
+ * too"), unless the amp's menu hides her.
+ *
  * A narrow strip gives the singer up first and then Minimise
  * (`_miniPlayerFold.scss`); the song, the play key and the time stay at every
  * width.
@@ -41,8 +53,16 @@ import usePlayerSource from './usePlayerSource';
  * buttons at its end only unfold is drawn: minimise and close are two of the
  * lights.
  */
-const FoldStrip = ({ onUnfold }: { onUnfold: () => void }) => {
+const FoldStrip = ({
+  onUnfold,
+  hasContributed,
+}: {
+  onUnfold: () => void;
+  /** A supporter's pet hears the music (`SupportPet`). */
+  hasContributed: boolean;
+}) => {
   const { t } = useTranslation();
+  const isPetShown = usePlayerPetShown();
   const source = usePlayerSource();
   // The last thing played, while no player is live, as the unfolded amp
   // shows it (`PlayerHero`).
@@ -87,6 +107,9 @@ const FoldStrip = ({ onUnfold }: { onUnfold: () => void }) => {
           <span className="player-fold__artist">{shown.subtitle}</span>
         )}
       </span>
+      {isPetShown && (
+        <SupportPetPerched hasContributed={hasContributed} art={FOLD_PET_ART} />
+      )}
       <button
         type="button"
         className={`player-fold__time${isPaused ? ' is-paused' : ''}`}

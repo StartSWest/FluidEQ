@@ -87,7 +87,7 @@ const tour24 = {
   'tour.ai.claudeAsks': '새로운 것은 먼저 묻기',
   'tour.controls.kicker': '장면',
   'tour.controls.title': '내 마음대로 꾸미는 장면',
-  'tour.controls.subtitle': '팔레트, 선택지, 3D 월드, 보관되는 버전',
+  'tour.controls.subtitle': '팔레트, 선택지, 3D 월드, 버전 노트',
   'tour.controls.lead':
     '이제 장면이 색상 팔레트, 아이콘이 있는 선택지, 단일 색상, 그리고 그것을 쓰는 선택지에서만 나타나는 조절 항목을 제공할 수 있습니다.',
   'tour.controls.point1':
@@ -95,12 +95,12 @@ const tour24 = {
   'tour.controls.point2':
     '게시 화면에 장면의 용량이 표시됩니다. 버전은 게시할 때만 올라가고, 상태 줄에 지금 버전이 표시됩니다.',
   'tour.controls.point3':
-    '갤러리는 장면마다 최근 10개 버전을 보관하며, 장면 페이지에서 원하는 버전을 이 컴퓨터에 저장할 수 있습니다.',
+    '갤러리의 장면 페이지에는 그 장면의 버전과 새로워진 점이 표시됩니다.',
   'tour.controls.how':
     '스튜디오에서 장면의 튜닝 탭을 여세요. 장면의 버전은 갤러리의 해당 페이지에 있습니다.',
   'tour.controls.open': '장면 열기',
   'tour.controls.imageAlt':
-    '두 색상 팔레트와 맑음·비·눈으로 바뀌는 날씨 선택지가 있는 튜닝 탭. 눈일 때만 강설량 슬라이더가 나타나고, 옆에는 장면 페이지와 크기, 버전, 보관된 버전이 있습니다.',
+    '두 색상 팔레트와 맑음·비·눈으로 바뀌는 날씨 선택지가 있는 튜닝 탭. 눈일 때만 강설량 슬라이더가 나타나고, 옆에는 장면 페이지와 크기, 버전이 있습니다.',
   'tour.controls.weather': '날씨',
   'tour.controls.clear': '맑음',
   'tour.controls.rain': '비',

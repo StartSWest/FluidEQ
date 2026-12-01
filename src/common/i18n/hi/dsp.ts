@@ -145,7 +145,12 @@ const dsp = {
   'dsp.normalizer.mode': 'नॉर्मलाइज़ेशन मोड',
   'dsp.rail.levelGroup': 'स्रोत का स्तर',
   'dsp.rail.filtersGroup': 'फ़िल्टर',
+  'dsp.rail.outputGroup': 'आउटपुट स्तर',
+  'dsp.rail.turnOff': '{name} बंद करें',
+  'dsp.rail.turnOn': '{name} चालू करें',
   'dsp.normalizer.independent':
+    'प्रीसेट से अलग: कोई प्रीसेट चुनने से यह कभी नहीं बदलता, और इसे बदलने पर आपका प्रीसेट बना रहता है।',
+  'dsp.master.independent':
     'प्रीसेट से अलग: कोई प्रीसेट चुनने से यह कभी नहीं बदलता, और इसे बदलने पर आपका प्रीसेट बना रहता है।',
   'dsp.normalizer.off': 'बंद',
   'dsp.normalizer.truePeak': 'ट्रू पीक',
@@ -286,6 +291,7 @@ const dsp = {
   'dsp.eqPreset.vShape': 'V आकार',
   'dsp.eqPreset.rock': 'रॉक',
   'dsp.eqPreset.pop': 'पॉप',
+  'dsp.eqPreset.dancePop': 'Dance-pop',
   'dsp.eqPreset.ballad': 'बैलेड',
   'dsp.eqPreset.jazz': 'जैज़',
   'dsp.eqPreset.classical': 'शास्त्रीय',
@@ -833,6 +839,7 @@ const dsp = {
   'dsp.scope.rawSender':
     'ऑडियो बिना प्रोसेसिंग भेजा जा रहा है। इफ़ेक्ट प्राप्त करने वाले पीसी पर लागू होते हैं।',
   'tabs.dsp': 'DSP',
+  'dsp.eqPresetGroup.mic': 'माइक्रोफ़ोन',
 };
 
 export default dsp;

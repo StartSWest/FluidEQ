@@ -18,7 +18,7 @@ import { useTranslation } from '../../utils/I18nContext';
 import StudioMaker from '../StudioMaker';
 import StudioStartHere from '../StudioStartHere';
 import { takeAskFocus, useSceneChatAsked } from './askSceneChat';
-import StudioChatAccounts, { planName } from './StudioChatAccounts';
+import StudioChatAccounts from './StudioChatAccounts';
 import StudioChatAsk from './StudioChatAsk';
 import StudioChatComposer from './StudioChatComposer';
 import StudioChatContext from './StudioChatContext';
@@ -47,6 +47,9 @@ import {
   unqueueStudioChat,
   useStudioChat,
 } from './studioChatStore';
+import { checkStudioMakers } from './studioMakersStore';
+import { useStudioChatModels } from './studioChatModels';
+import { planShown } from './studioChatPlan';
 import '../../styles/StudioChat.scss';
 
 interface IStudioChatProps {
@@ -75,7 +78,8 @@ export default function StudioChat({
   onFold,
 }: IStudioChatProps) {
   const { t, locale } = useTranslation();
-  const { availability, chat, ask, zoom } = useStudioChat();
+  const { availability, chat, ask, zoom, limits } = useStudioChat();
+  const models = useStudioChatModels();
   const pane = useRef<HTMLElement>(null);
   useChatZoomWheel(pane);
   // Asked from another tab (`askSceneChat`): the caret in the box, after
@@ -147,6 +151,9 @@ export default function StudioChat({
 
   useEffect(() => {
     checkStudioChat().catch(() => undefined);
+    // Higgsfield checked as the Studio opens, not first when Accounts does:
+    // `claude mcp` takes seconds, and the card opens on the answer.
+    checkStudioMakers().catch(() => undefined);
     // Back in the window after installing or signing in elsewhere: asked
     // again, so the pane does not go on saying it is missing.
     const onFocus = () => {
@@ -162,7 +169,7 @@ export default function StudioChat({
 
   const ready = availability.state === 'ready';
   const canChat = ready && project !== undefined && !project.official;
-  const plan = ready && availability.plan ? planName(availability.plan) : '';
+  const plan = planShown(availability, models, limits);
   // A project that already holds a scene is named by it: its chat starts on
   // what to change, not on what to make.
   const sceneName = project?.names

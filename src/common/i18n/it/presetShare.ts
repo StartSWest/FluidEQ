@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /** Sharing the listener's own presets. See `en/presetShare.ts`. */
 export default {
   'presetShare.share': 'Condividi {name}',
-  'presetShare.menu.community': 'Condividi con la community…',
+  'presetShare.menu.community': 'Pubblica nel forum…',
   'presetShare.menu.copyLink': 'Copia link di condivisione',
   'presetShare.menu.export': 'Esporta…',
   'presetShare.linkCopied': 'Link di condivisione copiato',
@@ -93,6 +93,8 @@ export default {
     'Questo preset non è più condiviso. Chiedi il suo codice.',
   'presetShare.import.offline':
     'FluidEQ non è riuscito a raggiungere il suo server per aprire questo link. Controlla la connessione e riprova.',
+  'presetShare.import.tooLarge':
+    'È troppo grande per essere un preset. Incolla il post o il link stesso.',
 
   'presetShare.link.title': 'Aggiungere questo preset?',
   'presetShare.link.hint':

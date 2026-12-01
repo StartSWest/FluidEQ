@@ -28,15 +28,16 @@ export default {
   'autoEq.now.nothing': 'Nada tocando',
   'autoEq.now.yours': 'o seu som',
   'autoEq.now.yoursWhy':
-    'Nada salvo para esta música: ela toca o último som que você escolheu.',
+    'Nada salvo para esta música: ela toca o seu próprio som, do jeito que você deixou.',
   'autoEq.now.song': 'o som desta música',
   'autoEq.now.songWhy': 'Volta toda vez que esta música toca.',
   'autoEq.now.album': 'o som de {album}',
   'autoEq.now.albumUnnamed': 'o som do álbum dela',
   'autoEq.now.albumWhy': 'Definido na Biblioteca para o álbum inteiro.',
+  'autoEq.now.showPreset': 'Mostrar {preset} na aba Preset',
   'autoEq.songs.title': 'Sons das músicas',
   'autoEq.songs.hint':
-    'Uma música com um som salvo toca com ele. Mude-o e toque em Salvar alterações para guardá-lo. As outras músicas tocam com o seu.',
+    'Uma música com um som salvo toca com ele. Suas alterações ficam com essa música até você salvá-las. As outras músicas tocam com o seu.',
   'autoEq.songs.nothing': 'Toque uma música para salvar o som dela',
   'autoEq.songs.saved': 'Salvo para esta música',
   'autoEq.songs.none': 'Nada salvo para esta música',
@@ -68,10 +69,7 @@ export default {
   'autoEq.smart.title': 'Correção inteligente',
   'autoEq.smart.hint':
     'Mede cada música a partir da fonte e guarda a correção para aquela música. Por cima de qualquer preset.',
-  'autoEq.smart.modes': 'Como corrige',
   'autoEq.smart.waiting': 'Aguardando uma música',
-  'autoEq.smart.willSave': 'Salva para esta música quando ela terminar',
-  'autoEq.smart.savesIn': 'Salva para esta música em {remaining}',
   'autoEq.smart.onceHint':
     'Uma medição do que está tocando, aplicada de uma vez',
   'autoEq.smart.once': 'Medir uma vez',
@@ -84,6 +82,9 @@ export default {
     'O que toca agora continua tocando até a correção desta música ser fixada.',
   'autoEq.smart.note.waitingOn':
     'Esperando {ranges}. O que toca agora continua tocando até a correção desta música ser fixada.',
+  'autoEq.smart.note.listeningLive': 'A correção entra enquanto escuta.',
+  'autoEq.smart.note.waitingOnLive':
+    'Esperando {ranges}. A correção entra enquanto escuta.',
   'autoEq.smart.note.settling':
     'Conferindo se a curva parou de se mover antes de gravá-la.',
   'autoEq.smart.note.held':
@@ -132,7 +133,6 @@ export default {
   'autoEq.eqs.cancel': 'Cancelar',
   'autoEq.eqs.save': 'Salvar',
   'autoEq.eqs.saveFailed': 'Não foi possível salvar. Tente de novo.',
-  'autoEq.eqs.putOn': 'Colocar',
   'autoEq.eqs.update': 'Atualizar',
   'autoEq.eqs.updateWithLive': 'Atualizar com o que está tocando',
   'autoEq.eqs.playing': 'Tocando',
@@ -144,9 +144,19 @@ export default {
   'autoEq.eqs.usedBy': 'em {what}',
   'autoEq.eqs.use': 'Usar um EQ salvo',
   'autoEq.eqs.saveNew': 'Salvar como novo EQ…',
-  'autoEq.eqs.updateNamed': 'Atualizar “{name}” com o que está tocando',
   'autoEq.eqs.manageAll': 'Gerenciar EQs salvos…',
   'autoEq.eqs.search': 'Buscar EQs salvos',
-  'autoEq.eqs.putOnNamed': 'Colocar {name}',
+  'autoEq.eqs.load': 'Carregar',
+  'autoEq.eqs.reload': 'Recarregar',
+  'autoEq.eqs.loadNamed': 'Carregar {name}',
+  'autoEq.eqs.reloadNamed': 'Recarregar {name} como foi salvo',
+  'autoEq.eqs.saveChangesNamed': 'Salvar as alterações em “{name}”',
+  'autoEq.eqs.usedByWhat': 'Usado por {what}',
+  'autoEq.eqs.savedNamed': '“{name}” está salvo',
+  'autoEq.eqs.undo': 'Desfazer',
+  'autoEq.eqs.undoNamed': 'Desfazer o salvamento de “{name}”',
+  'autoEq.eqs.replaceAsk': 'Substituir “{name}” pelo que está tocando?',
+  'autoEq.eqs.replaceReach': 'Usado por {what}. Eles vão tocar o som novo.',
+  'autoEq.eqs.replace': 'Substituir',
   'autoEq.songs.follows': 'Segue {name}',
 };

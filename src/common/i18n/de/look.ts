@@ -32,8 +32,19 @@ const look: Partial<Dictionary> = {
   'look.texture.scales': 'Schuppen',
   'look.texture.chevron': 'Chevron',
   'look.texture.static': 'Korn',
+  'look.texture.bricks': 'Ziegel',
+  'look.texture.honeycomb': 'Waben',
+  'look.texture.waves': 'Wellen',
+  'look.texture.speakers': 'Lautsprecher',
   'look.texture.image': 'Bild',
   'look.texture.replace': 'Bild ändern',
+  'look.texture.fit': 'Anpassung',
+  'look.texture.fit.cover': 'Ganzes Bild',
+  'look.texture.fit.tile': 'Gekachelt',
+  'look.texture.tileSize': 'Kachelgröße',
+  'look.texture.motion': 'Bewegt sich mit der Musik',
+  'look.texture.motionHint':
+    'Driftet leicht, schneller, wenn die Musik anzieht, und auf jedem Beat. Still, solange Bewegung reduziert ist.',
   'look.texture.tooBig':
     'Dieses Bild ist zu groß zum Speichern. Wählen Sie ein kleineres.',
   'look.texture.unreadable':
@@ -72,9 +83,15 @@ const look: Partial<Dictionary> = {
   'look.removeColour': 'Farbe {number} entfernen',
   'look.custom': 'Benutzerdefiniert',
   'look.customColour': 'Eine andere Farbe',
-  'look.reset': 'Zurücksetzen',
-  'look.addColour': 'Farbe hinzufügen',
-  'look.addColourHint': 'Eine Farbe am Ende des Verlaufs hinzufügen',
+  'look.gradients': 'Verläufe',
+  'look.windowColours': 'Farben des Fensters',
+  'look.gradientHint':
+    'Klicken Sie auf den Balken, um eine Farbe hinzuzufügen. Ziehen Sie eine, um sie zu verschieben.',
+  'look.gradientFull': 'Ein Verlauf fasst bis zu {count} Farben.',
+  'look.axis.bass': 'Bass',
+  'look.axis.treble': 'Höhen',
+  'look.axis.quiet': 'Leise',
+  'look.axis.loud': 'Laut',
   'look.pieces': 'Teile',
   'look.gap': 'Abstand',
   'look.continuous': 'Diese Form wird als durchgehende Figur gezeichnet',
@@ -136,6 +153,21 @@ const look: Partial<Dictionary> = {
     'Speichern Sie die Karte und hängen Sie sie an Ihren Beitrag an – keines dieser Netzwerke kann ein Bild aus einem Link ziehen.',
   'support.game.shareSave': 'Karte speichern',
   'support.game.shareCopyCard': 'Karte kopieren',
+  'support.game.cardScore': 'Schlagen Sie mein Fluid-Ergebnis',
+  'support.game.cardStreak': 'Serie',
+  'support.game.cardTagline': 'Kostenloser EQ für Windows, macOS und Linux',
+  'support.game.postX':
+    '{name} ist ein kostenloser, quelloffener systemweiter Equalizer für Windows, macOS und Linux. Stellen Sie einen Ausgang einmal ein, und jede App darauf folgt. {run}',
+  'support.game.postLinkedIn':
+    '{name} ist ein kostenloser, quelloffener systemweiter Equalizer für Windows, macOS und Linux. Jede Einstellung gehört zu dem Ausgang, auf dem sie entstand, also folgt die richtige Abstimmung dem richtigen Gerät, ohne dass Sie etwas umschalten: eine veröffentlichte Messung Ihres genauen Kopfhörers, ausgewählte Klangkurven und ein Auto EQ, der sich den Klang jedes Songs merkt, alles über dem Live-Frequenzgang gezeichnet. {run}',
+  'support.game.postFacebook':
+    'Wenn Ihr Kopfhörer in der Hälfte Ihrer Apps falsch klingt, behebt das hier es ein für alle Mal. {name} ist ein kostenloser, quelloffener systemweiter Equalizer für Windows, macOS und Linux. Stellen Sie jeden Ausgang einmal ein, mit einer Korrektur für Ihr genaues Kopfhörermodell, Klangkurven und einem Auto EQ, der sich den Klang jedes Songs merkt, und er folgt diesem Gerät von selbst. {run}',
+  'support.game.postCopy':
+    '{name} ist ein kostenloser, quelloffener systemweiter Equalizer für Windows, macOS und Linux. Stellen Sie jeden Ausgang einmal ein, mit Kopfhörerkorrektur, Klangkurven und einem Auto EQ, der sich den Klang jedes Songs merkt, und die richtige Abstimmung folgt dem richtigen Gerät von selbst. {run}',
+  'support.game.postRun':
+    'Außerdem steckt ein Rhythmusspiel darin, in dem ich gerade {points} Punkte bei ×{peak} geholt habe.',
+  'support.game.postRunShort':
+    'Darin steckt ein Rhythmusspiel: {points} Punkte bei ×{peak}.',
   'support.game.shareCardCopied': 'Kopiert — einfach einfügen',
   'support.game.shareCopy': 'Text kopieren',
   'support.game.shareCopied': 'Kopiert',
