@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import type { ISceneCameraControl } from '../../common/sceneCameraControl';
 import type { IScenePerformance } from '../../common/scenePerformance';
 import type {
   IWallpaperChoice,
@@ -38,12 +39,20 @@ export interface IFakeSurface {
   applyTuning: jest.Mock;
   /** Told the window's time of day moved. */
   applyDaylight: jest.Mock;
+  /** Told the window's language changed. */
+  applyLocale: jest.Mock;
+  /** The window's language, as the manager hands it to the monitor. */
+  locale(): string;
   /** The window's time of day, as the manager hands it to the monitor. */
   daylight(): number | undefined;
   contents: { mainFrame: object };
   choice(): IWallpaperChoice;
   retune: jest.Mock;
   retunePerformance: jest.Mock;
+  /** Told the window's way of moving a camera changed. */
+  retuneCameraControl: jest.Mock;
+  /** How the window moved a camera when the monitor started. */
+  cameraControl: ISceneCameraControl;
   release: jest.Mock;
   applyPolicy: jest.Mock;
   fail: jest.Mock;
@@ -131,8 +140,11 @@ export const mockSurfaceModule = () => ({
     bounds: IFakeDisplay['bounds'];
     choice: IWallpaperChoice;
     performance: IScenePerformance;
+    cameraControl: ISceneCameraControl;
     tuning: IWallpaperTuning | undefined;
     daylight(): number | undefined;
+    locale(): string;
+    scene: IWallpaperScene;
     onReady(): void;
     onFail(error: string): void;
   }) => {
@@ -159,22 +171,30 @@ export const mockSurfaceModule = () => ({
       tuning: options.tuning,
       contents: { mainFrame: {} },
       choice: () => choice,
-      // As the real surface: following the graph is whatever the retune says.
+      // As the real surface: following the graph, the monitor's own time of
+      // day and the person's pause are whatever the retune says.
       retune: jest.fn((next: IWallpaperChoice) => {
         choice = {
           lookId: choice.lookId,
           wave: next.wave,
           motion: next.motion,
           ...(next.followsGraph === true ? { followsGraph: true } : {}),
+          ...(next.daylight ? { daylight: next.daylight } : {}),
+          ...(next.interactive === false ? { interactive: false } : {}),
+          ...(next.paused === true ? { paused: true } : {}),
         };
       }),
       retunePerformance: jest.fn(),
+      retuneCameraControl: jest.fn(),
+      cameraControl: options.cameraControl,
       applyTuning: jest.fn((next: IWallpaperTuning | undefined) => {
         if (next?.wave) {
           choice = { ...choice, wave: next.wave };
         }
       }),
       applyDaylight: jest.fn(),
+      applyLocale: jest.fn(),
+      locale: options.locale,
       daylight: options.daylight,
       release: jest.fn(),
       applyPolicy: jest.fn(),
@@ -183,7 +203,9 @@ export const mockSurfaceModule = () => ({
     };
     Object.assign(surface, {
       bounds: options.bounds,
-      scene: { pack: { version: 1, source: 'void main() {}' } },
+      // The scene it was started with, as the real surface keeps it: what a
+      // set and a store update are compared against.
+      scene: options.scene,
       phase: () => 'running',
       pauseReason: () => undefined,
       owns: (contents: unknown) => contents === surface.contents,
@@ -221,13 +243,13 @@ export const setup = (stored?: IWallpaperArrangement) => {
     pauseOnBattery: true,
     performance: {
       frameRate: 'display',
-      resolution: 'auto',
-      autoFloor: 0.35,
-      upscaler: 'fsr',
-      smoothing: 'off',
+      quality: 'auto',
     },
+    frameRate: 'thirty',
+    cameraControl: { key: 'ctrl', move: 'drag', follow: false, orbit: 'off' },
     tuning: {},
     screens: [],
+    cleared: [],
   };
   const arrangement: IArrangementStore = {
     read: () => file,
@@ -250,6 +272,11 @@ export const setup = (stored?: IWallpaperArrangement) => {
       return () => sceneListeners.delete(listener);
     }),
     reportSceneFailure: jest.fn(),
+    // No earlier build kept, unless a test keeps one.
+    sceneDrawn: jest.fn(),
+    sceneWouldNotBuild: jest.fn((): boolean => false),
+    // No better copy found, unless a test finds one.
+    recoverScene: jest.fn(async (_lookId: string): Promise<boolean> => false),
   };
   const deps: IWallpaperDeps = {
     getMainWindow: () =>
@@ -266,6 +293,9 @@ export const setup = (stored?: IWallpaperArrangement) => {
     },
     arrangement,
     ...scenes,
+    // The window speaking English, until a test changes it.
+    locale: () => 'en',
+    onLocale: () => () => undefined,
   };
   return {
     deps,

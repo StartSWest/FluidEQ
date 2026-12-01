@@ -125,11 +125,16 @@ enum ChannelEnum {
   EXPORT_CURVE_FOLDER = 'exportCurveFolder',
   GET_MY_CURVES = 'getMyCurves',
   SET_MY_CURVES = 'setMyCurves',
+  // The listener's own presets, a curve and a rack each, kept whole in
+  // `user-presets.json` (`main/ipc/userPresets.ts`).
+  GET_USER_PRESETS = 'getUserPresets',
+  SET_USER_PRESETS = 'setUserPresets',
   // A game's own sound on the playing output, and the music sound back once
   // the game is over (`main/ipc/gameSound.ts`); the listener's Gaming
   // profiles beside them.
   GAME_SOUND_STATE = 'gameSoundState',
   GAME_SOUND_TUNED = 'gameSoundTuned',
+  GAME_SOUND_COPY = 'gameSoundCopy',
   GAME_SOUND_LOAD = 'gameSoundLoad',
   GAME_SOUND_UNLOAD = 'gameSoundUnload',
   GAME_SOUND_RESET = 'gameSoundReset',
@@ -150,6 +155,9 @@ enum ChannelEnum {
   // The measured correction, stored as its own layer. An empty payload removes
   // it; nothing here ever touches the user's bands.
   SET_SMART_EQ = 'setSmartEq',
+  // A step of the correction coming in while a song is measured: heard at
+  // once, and kept only by the SET_SMART_EQ that lands the curve.
+  PLAY_SMART_EQ_STEP = 'playSmartEqStep',
   // What this output remembers about a song. Read on every settled track, so
   // it is a lookup and not a snapshot of the whole store.
   LOOKUP_SONG_EQ = 'lookupSongEq',
@@ -159,12 +167,37 @@ enum ChannelEnum {
   // Written when the song ends. Counts the play.
   COMMIT_SONG_EQ = 'commitSongEq',
   FORGET_SONG_EQ = 'forgetSongEq',
-  // The sound each song was played with — its preset, Tone and bands — per
-  // output (`songSound.ts`). Looked up on every settled track.
+  // Auto EQ's song and album sounds — a preset, Tone and bands — for every
+  // output (`songSoundMemory.ts`). Looked up on every settled track: the
+  // song's own and its album's.
   LOOKUP_SONG_SOUND = 'lookupSongSound',
-  // Filed when a song the listener changed ends. Counts the play.
+  // Filed at "Save for this song" or Save changes: what plays, or a saved EQ
+  // the song then follows.
   SAVE_SONG_SOUND = 'saveSongSound',
   FORGET_SONG_SOUND = 'forgetSongSound',
+  // Library songs given a sound of their own, or have theirs forgotten, one
+  // or a selection at once.
+  PICK_LIBRARY_SONG_SOUNDS = 'pickLibrarySongSounds',
+  // An album's sound set or taken away, in the Library.
+  SET_ALBUM_SOUND = 'setAlbumSound',
+  // What the Library and Manage show: which Library songs and albums have a
+  // sound, and how many of other players' songs do.
+  GET_SONG_SOUND_INDEX = 'getSongSoundIndex',
+  // The Library's track ids, for the songs kept before Auto EQ to be known
+  // by them (`nameLibrarySongSounds`).
+  NAME_LIBRARY_SONG_SOUNDS = 'nameLibrarySongSounds',
+  // Manage's "Forget all", for one world: the Library's or other players'.
+  FORGET_SONG_SOUNDS_OF = 'forgetSongSoundsOf',
+  // Auto EQ's saved EQs (`savedEq.ts`): saved under a name (replying with the
+  // name used, numbered on a clash), updated with what plays, renamed, and
+  // deleted, which leaves every song and album on it its sound as its own.
+  SAVE_EQ = 'saveEq',
+  UPDATE_EQ = 'updateEq',
+  RENAME_EQ = 'renameEq',
+  DELETE_EQ = 'deleteEq',
+  // Main to the window: what is kept changed, so whatever shows it asks again
+  // and a playing song is looked up again.
+  SONG_SOUNDS_CHANGED = 'songSoundsChanged',
   // Put a song's sound on: lent for the song, or the listener's own handed
   // back (`songSoundLoan.ts`).
   APPLY_SONG_SOUND = 'applySongSound',
@@ -242,6 +275,21 @@ enum ChannelEnum {
   // place of Equalizer APO's Device Selector.
   ATTACH_FLUID_ENGINE = 'attachFluidEngine',
   DETACH_FLUID_ENGINE = 'detachFluidEngine',
+  // A microphone's own effects (its maker's processing) taken off so only
+  // the FluidEQ Engine processes it, and put back exactly
+  // (`own_effects.h` in the setup helper). One Windows prompt each way.
+  SUSPEND_MIC_OWN_EFFECTS = 'suspendMicOwnEffects',
+  RESTORE_MIC_OWN_EFFECTS = 'restoreMicOwnEffects',
+  // Each microphone's own sound (`micSound.ts`): read them all, set one
+  // mic's (saved, and written to that mic's rack file under the FluidEQ
+  // Engine), and remember which mic the Mic tab shows. A mic goes on and off
+  // the engine through ATTACH/DETACH_FLUID_ENGINE like an output.
+  GET_MIC_SOUND = 'getMicSound',
+  SET_MIC_SOUND = 'setMicSound',
+  SELECT_MIC = 'selectMic',
+  // Whether Windows' "Audio enhancements" are on for one mic: off, Windows
+  // loads no effect there and the engine never runs on it.
+  GET_MIC_EFFECTS = 'getMicEffects',
   // The DSP rack, system-wide. The renderer already builds this array for the
   // Library player's host; under the FluidEQ Engine the same array is written
   // beside the config so the DLL runs the rack on every output.

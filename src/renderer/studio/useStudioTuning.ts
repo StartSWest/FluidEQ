@@ -2,6 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { TranslationKey } from 'common/i18n';
 import type { IScenePack } from 'common/scenePacks';
 import {
+  paletteValueOf,
+  samePalette,
+  type IScenePaletteValue,
+} from 'common/scenePalette';
+import {
   NEUTRAL_RESPONSE,
   RESPONSE_KEYS,
   isNeutralResponse,
@@ -20,8 +25,14 @@ import type { IStudioBaseline } from './useStudioBaseline';
 /** What the last save came to, for the card's line under its sliders. */
 export type TTuningSaved = 'saving' | 'saved' | 'look' | 'failed' | undefined;
 
+type TPalettes = Record<string, IScenePaletteValue>;
+
 interface IPending {
   params: Record<string, number>;
+  /** Palettes the member changed and the scene does not have yet. */
+  palettes?: TPalettes;
+  /** Single colours likewise, `#rrggbb` by id. */
+  colours?: Record<string, string>;
   response?: ISceneResponse;
   wave?: ISceneWave;
 }
@@ -32,6 +43,43 @@ const valuesOf = (pack: IScenePack | undefined) =>
   Object.fromEntries(
     (pack?.params ?? []).map((param) => [param.id, param.value]),
   );
+
+/** The scene's palettes as it has them now, by id. */
+const palettesOf = (pack: IScenePack | undefined): TPalettes =>
+  Object.fromEntries(
+    (pack?.palettes ?? []).map((palette) => [
+      palette.id,
+      paletteValueOf(palette),
+    ]),
+  );
+
+/** The scene's single colours as it has them now, by id. */
+const coloursOf = (pack: IScenePack | undefined): Record<string, string> =>
+  Object.fromEntries(
+    (pack?.colours ?? []).map((colour) => [colour.id, colour.value]),
+  );
+
+/** The pending colours the scene does not already agree with. */
+const unagreedColours = (
+  pending: Record<string, string> | undefined,
+  agreed: Record<string, string>,
+): Record<string, string> | undefined => {
+  const left = Object.entries(pending ?? {}).filter(
+    ([id, value]) => id in agreed && agreed[id] !== value,
+  );
+  return left.length ? Object.fromEntries(left) : undefined;
+};
+
+/** The pending palettes the scene does not already agree with. */
+const unagreed = (
+  pending: TPalettes | undefined,
+  agreed: TPalettes,
+): TPalettes | undefined => {
+  const left = Object.entries(pending ?? {}).filter(
+    ([id, value]) => id in agreed && !samePalette(agreed[id], value),
+  );
+  return left.length ? Object.fromEntries(left) : undefined;
+};
 
 const sameResponse = (a: ISceneResponse, b: ISceneResponse) =>
   RESPONSE_KEYS.every((key) => Math.abs(a[key] - b[key]) < 1e-6);
@@ -90,9 +138,13 @@ export default function useStudioTuning(
   const opened = useRef<{
     project?: string;
     values: Record<string, number>;
+    palettes: TPalettes;
+    colours: Record<string, string>;
     wave?: ISceneWave;
   }>({
     values: {},
+    palettes: {},
+    colours: {},
   });
 
   useEffect(() => {
@@ -108,6 +160,8 @@ export default function useStudioTuning(
       opened.current = {
         project,
         values: valuesOf(pack),
+        palettes: palettesOf(pack),
+        colours: coloursOf(pack),
         ...(pack.wave ? { wave: pack.wave } : {}),
       };
     }
@@ -128,8 +182,12 @@ export default function useStudioTuning(
         current.wave && !sameSceneWave(current.wave, packWave)
           ? current.wave
           : undefined;
+      const palettes = unagreed(current.palettes, palettesOf(pack));
+      const colours = unagreedColours(current.colours, coloursOf(pack));
       return {
         params,
+        ...(palettes ? { palettes } : {}),
+        ...(colours ? { colours } : {}),
         ...(response ? { response } : {}),
         ...(wave ? { wave } : {}),
       };
@@ -144,9 +202,17 @@ export default function useStudioTuning(
   // Where the scene wants the wave: the member's unsaved choice, else what
   // the scene carries, else the graph's own full height on the bottom.
   const wave = pending.wave ?? pack?.wave ?? DEFAULT_SCENE_WAVE;
+  const palettes = useMemo(
+    () => ({ ...palettesOf(pack), ...pending.palettes }),
+    [pack, pending.palettes],
+  );
+  const colours = useMemo(
+    () => ({ ...coloursOf(pack), ...pending.colours }),
+    [pack, pending.colours],
+  );
   const tuning = useMemo<ISceneTuning>(
-    () => ({ params: values, response }),
-    [values, response],
+    () => ({ params: values, response, palettes, colours }),
+    [values, response, palettes, colours],
   );
 
   const setParam = useCallback(
@@ -156,6 +222,18 @@ export default function useStudioTuning(
       setPending((current) => ({
         ...current,
         params: { ...current.params, [id]: value },
+      }));
+    },
+    [project],
+  );
+
+  /** A palette as the member has it now: on the stage at once, saved on commit. */
+  const setPalette = useCallback(
+    (id: string, value: IScenePaletteValue) => {
+      markStarterStep(project, 'dial');
+      setPending((current) => ({
+        ...current,
+        palettes: { ...current.palettes, [id]: value },
       }));
     },
     [project],
@@ -195,9 +273,15 @@ export default function useStudioTuning(
       const packWave = pack?.wave ?? DEFAULT_SCENE_WAVE;
       const waveChanged =
         next.wave !== undefined && !sameSceneWave(next.wave, packWave);
+      const palettes = unagreed(next.palettes, palettesOf(pack));
+      const colours = unagreedColours(next.colours, coloursOf(pack));
       const send = window.electron?.ipcRenderer?.writeStudioSettings;
       if (
-        (!Object.keys(params).length && !responseChanged && !waveChanged) ||
+        (!Object.keys(params).length &&
+          !responseChanged &&
+          !waveChanged &&
+          !palettes &&
+          !colours) ||
         !send
       ) {
         return;
@@ -205,6 +289,8 @@ export default function useStudioTuning(
       setSaved('saving');
       send({
         ...(Object.keys(params).length ? { params } : {}),
+        ...(palettes ? { palettes } : {}),
+        ...(colours ? { colours } : {}),
         ...(responseChanged && next.response
           ? {
               response: isNeutralResponse(next.response) ? null : next.response,
@@ -262,6 +348,69 @@ export default function useStudioTuning(
     write(next);
   }, [pending, responseAtReset, write]);
 
+  // Where a palette's Reset puts it: the published version's colours, else
+  // the ones the project was opened with - the scene's own, before the
+  // member's edits - the same rule the controls follow.
+  const paletteAtReset = (id: string): IScenePaletteValue | undefined =>
+    published?.palettes?.[id] ??
+    opened.current.palettes[id] ??
+    palettesOf(pack)[id];
+
+  const resetPalette = (id: string) => {
+    const back = paletteAtReset(id);
+    if (!back) {
+      return;
+    }
+    const next = { ...pending, palettes: { ...pending.palettes, [id]: back } };
+    setPending(next);
+    write(next);
+  };
+
+  /** A choice picked: on the stage and saved in one go, as a let-go is. */
+  const chooseParam = (id: string, value: number) => {
+    markStarterStep(project, 'dial');
+    const next = { ...pending, params: { ...pending.params, [id]: value } };
+    setPending(next);
+    write(next);
+  };
+
+  /** A palette changed and saved in one go: a preset, a reverse, a stop removed. */
+  const choosePalette = (id: string, value: IScenePaletteValue) => {
+    const next = { ...pending, palettes: { ...pending.palettes, [id]: value } };
+    setPending(next);
+    write(next);
+  };
+
+  /** A single colour as the member picks it: on the stage at once. */
+  const setColour = (id: string, value: string) => {
+    markStarterStep(project, 'dial');
+    setPending((current) => ({
+      ...current,
+      colours: { ...current.colours, [id]: value },
+    }));
+  };
+
+  /** A single colour settled: on the stage and saved. */
+  const chooseColour = (id: string, value: string) => {
+    const next = { ...pending, colours: { ...pending.colours, [id]: value } };
+    setPending(next);
+    write(next);
+  };
+
+  // Where a colour's Reset puts it: the published version's, else the one
+  // the project was opened with, as the other controls go.
+  const colourAtReset = (id: string): string | undefined =>
+    published?.colours?.[id] ??
+    opened.current.colours[id] ??
+    coloursOf(pack)[id];
+
+  const resetColour = (id: string) => {
+    const back = colourAtReset(id);
+    if (back) {
+      chooseColour(id, back);
+    }
+  };
+
   const resetWave = useCallback(() => {
     const next = { ...pending, wave: waveAtReset };
     setPending(next);
@@ -278,6 +427,30 @@ export default function useStudioTuning(
     tuning,
     params: pack?.params ?? [],
     values,
+    /** The scene's palettes, and their colours as the member has them. */
+    paletteParams: pack?.palettes ?? [],
+    palettes,
+    canResetPalette: (id: string) => {
+      const back = paletteAtReset(id);
+      return back !== undefined && palettes[id] !== undefined
+        ? !samePalette(back, palettes[id])
+        : false;
+    },
+    setPalette,
+    choosePalette,
+    resetPalette,
+    /** The scene's single colours, and their values as the member has them. */
+    colourParams: pack?.colours ?? [],
+    colours,
+    canResetColour: (id: string) => {
+      const back = colourAtReset(id);
+      return back !== undefined && colours[id] !== undefined
+        ? back !== colours[id]
+        : false;
+    },
+    setColour,
+    chooseColour,
+    resetColour,
     response,
     wave,
     saved,
@@ -287,6 +460,7 @@ export default function useStudioTuning(
     /** The published version Reset goes back to, when there is one. */
     publishedVersion: baseline.version,
     setParam,
+    chooseParam,
     setResponse,
     setWave,
     commit,

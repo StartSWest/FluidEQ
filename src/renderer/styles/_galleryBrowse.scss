@@ -12,6 +12,7 @@ it under the terms of the GNU General Public License version 3 or later.
 @use 'spacing' as *;
 @use 'theme' as *;
 @use 'galleryTokens' as *;
+@use 'libraryTokens' as *;
 
 // Visualizers, in the Plus tab: the gallery of scenes members publish, a
 // scene's page, a maker's page and the member's own published scenes.
@@ -32,6 +33,11 @@ it under the terms of the GNU General Public License version 3 or later.
   min-height: 0;
   padding: $spacing-m 4px $spacing-m;
   overflow-y: auto;
+  // The scrollbar's 8 px kept whether or not the page scrolls: the
+  // placeholders stop at the view's foot and never scroll, the list that
+  // replaces them does, and the bar arriving with it took 8 px from the grid -
+  // every card narrower the moment the scenes came.
+  scrollbar-gutter: stable;
   overscroll-behavior: contain;
   container: plus / inline-size;
   @include slim-scrollbar;
@@ -44,11 +50,45 @@ it under the terms of the GNU General Public License version 3 or later.
   min-width: 0;
 }
 
-// Holds what the gallery says back (`PlusToastStack`), hanging below it over
-// the list. Above the cards' own raised controls, which sit at 2.
-.gallery-head {
+// The place's name, for screen readers only: the rail beside the page shows
+// it, and a 30px title over the search only pushed the scenes down (Ivan,
+// 2026-11-17).
+.gallery-place-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// The bar at the page's top, above the scroller, which stays put while the
+// cards scroll under it: the search on the front page, the way back on a
+// scene's, a maker's or one's own (Ivan, 2026-11-17: "move the search to the
+// top"). No face and not pinned inside the scroller: a see-through bar
+// over the cards repainted them on every frame of a scroll ("that
+// see-through thing is making the gallery scroll slow"). What the gallery
+// says back (`PlusToastStack`, the wallpaper status) hangs from it over the
+// list, above the cards' own raised controls, which sit at 2. The scroller's
+// own side insets (`Community.scss`), so the search stands over the cards'
+// left edge.
+.gallery-pinned {
   position: relative;
   z-index: 3;
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-right: 16px;
+  // Air under the search before the cards that scroll up to it (Ivan,
+  // 2026-11-17: "put padding below the search").
+  padding: 2px 4px 12px;
+
+  > .gallery-toolbar,
+  > .gallery-pagebar {
+    flex: 1 1 auto;
+  }
 }
 
 .gallery-fine {
@@ -58,59 +98,42 @@ it under the terms of the GNU General Public License version 3 or later.
   line-height: 1.5;
 }
 
+// The Library's section heading (`.library-section`), named in the markup;
+// only a heading's own margin goes.
 .gallery-section-title {
   margin: 0;
-  color: $text-primary;
-  font-size: $text-body;
-  font-weight: $weight-semibold;
 }
 
+// The way back from a scene, a maker or one's own scenes, and where the
+// reader stands: the Library's own button (`.library-hero__button`, named
+// in the markup, the app's quiet face) and its place bar's second ink
+// (`.library-place`), not a filled accent control.
 .gallery-pagebar {
   display: flex;
   align-items: center;
-  gap: $spacing-s;
+  gap: 10px;
   min-width: 0;
 }
 
 .gallery-pagebar__title {
   min-width: 0;
-  color: $text-faint;
-  font-size: $text-small;
+  color: $studio-t2;
+  font-size: $studio-text-tree;
   @include truncate;
 }
 
-.gallery-back {
-  display: inline-flex;
-  align-items: center;
+.library-hero__button.gallery-back {
   gap: 4px;
-  padding: 4px 10px 4px 6px;
-  color: $secondary-light;
-  border: 1px solid $border-field;
-  border-radius: $radius-xs;
-  background: $surface-control;
-  font: inherit;
-  font-size: $text-small;
-  font-weight: $weight-semibold;
-  cursor: pointer;
-  transition: $transition-control;
+  padding: 0 11px 0 7px;
 
   svg {
     width: 14px;
     height: 14px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.8;
+    stroke-width: 1.7;
     stroke-linecap: round;
     stroke-linejoin: round;
-  }
-
-  &:hover {
-    color: $white;
-    border-color: $border-field-hover;
-  }
-
-  &:focus-visible {
-    @include focus-ring;
   }
 }
 
@@ -118,30 +141,41 @@ it under the terms of the GNU General Public License version 3 or later.
 
 // Under the place's head, which arrives first (`Community.scss`): the search
 // and sorts, then the categories, then the cards.
+// THE LIBRARY'S TOP BAR (Ivan, 2026-11-17: "everything there needs to look
+// like the Library"): the search a quiet field, the orders the Library's
+// views - words underlined in the accent, no tray - and the way to one's
+// own scenes its quiet square button at the bar's end. It was a filled
+// field, a filled segmented tray and an app button, three materials in one
+// row beside a Library that draws the same row in one.
 .gallery-toolbar {
   @include animate(rise-in, $motion-base, $ease-out, 40ms);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: $spacing-s;
+  gap: 10px;
 }
 
+// `.library-top__search .library-search__field`, to the pixel.
 .gallery-search {
   display: flex;
   flex: 1 1 200px;
   align-items: center;
-  gap: 7px;
-  max-width: 320px;
-  min-height: $control-height-sm;
-  padding: 0 10px;
-  @include field-static;
+  gap: 8px;
+  max-width: 460px;
+  height: $control-height-sm;
+  padding: 0 6px 0 12px;
+  @include quiet-field;
+
+  &:focus-within {
+    @include quiet-field-focus;
+  }
 
   svg {
     flex: 0 0 auto;
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
     fill: none;
-    stroke: $text-faint;
+    stroke: $studio-t3;
     stroke-width: 1.5;
     stroke-linecap: round;
   }
@@ -154,11 +188,11 @@ it under the terms of the GNU General Public License version 3 or later.
     border: 0;
     background: transparent;
     font: inherit;
-    font-size: $text-body;
+    font-size: $studio-text-row;
     outline: none;
 
     &::placeholder {
-      color: $text-dim;
+      color: $studio-t2;
     }
 
     &::-webkit-search-cancel-button {
@@ -168,8 +202,56 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
-.gallery-sorts {
+// The orders as the Library's views (`.library-top__views`): no tray.
+.segmented.gallery-sorts {
   flex: 0 1 auto;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+
+  .segmented__option {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+
+    @include studio-tab('.is-selected');
+
+    // The tray's own hover fill, which the views do not have.
+    &:hover {
+      background: none;
+    }
+  }
+
+  // The chosen order is a word with a line under it, on a white window too:
+  // the segmented choice's light-window face (a solid accent block, 95e0ee921)
+  // reached these orders, which only borrow `.segmented` for its keyboard,
+  // and Newest stood as a filled button (Ivan, 2026-11-18: "not good in the
+  // Gallery, no background, just an underline").
+  :root[data-window-ink='dark'] & .segmented__option.is-selected {
+    color: $text-primary;
+    background: none;
+    box-shadow: inset 0 -2px 0 $secondary-default;
+  }
+}
+
+// A segment that opens a family of orders (`GallerySortMenu`): the chevron
+// beside its name says a press opens rather than picks.
+.gallery-sorts__menu {
+  justify-content: center;
+  gap: 5px;
+}
+
+// What a menu choice counts, after its name in the quiet text.
+.gallery-sorts__hint {
+  margin-inline-start: auto;
+  padding-inline-start: 12px;
+  color: $text-dim;
+  font-size: $text-micro;
+  white-space: nowrap;
 }
 
 // The member's own pages at the toolbar's end. One group, so a wrap takes
@@ -179,11 +261,18 @@ it under the terms of the GNU General Public License version 3 or later.
   flex-wrap: wrap;
   gap: $spacing-s;
   margin-inline-start: auto;
+}
 
-  .button svg {
-    width: 15px;
-    height: 15px;
-  }
+// How many scenes Your scenes holds, quiet as the look picker's rail counts
+// them (`look-picker__place-count`). Two figures' room from the first frame,
+// held while it is asked, so the button never grows when the number lands.
+.gallery-toolbar__count {
+  min-width: 2ch;
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+  font-variant-numeric: tabular-nums;
+  // One figure in the two's room sits between them, not against the label.
+  text-align: center;
 }
 
 // How many reported scenes wait. Red, the one colour here that asks for
@@ -194,14 +283,8 @@ it under the terms of the GNU General Public License version 3 or later.
   min-width: 17px;
   height: 17px;
   margin-inline-start: 2px;
-  padding: 0 5px;
-  color: $white;
-  border-radius: $radius-2xs;
-  background: color-mix(in srgb, $red 78%, $surface-base);
-  font-size: $text-micro;
-  font-weight: $weight-bold;
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  @include badge-count($red, $ink);
 }
 
 // Categories, and the category a scene is published under: pills, because
@@ -209,53 +292,151 @@ it under the terms of the GNU General Public License version 3 or later.
 // On the gallery's front page only: the Studio's publish dialog uses the same
 // pills, and a row rising inside a dialog that is itself arriving would move
 // twice.
-.gallery-gallery > .gallery-chips {
+.gallery-pinned > .gallery-filters {
   @include animate(rise-in, $motion-base, $ease-out, 80ms);
 }
 
+// The categories and, beside them, the switches that narrow whatever is
+// chosen ("Not mine yet", the live wallpapers).
+.gallery-filters,
+.gallery-switches,
 .gallery-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
 
+// "Not mine yet": a switch, not a category, so it is drawn dashed while
+// off and wears a tick while on, beside the categories it narrows. Both
+// classes, so it wins over the chip's own border wherever the sheet puts it.
+.gallery-chip.gallery-chip--switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-style: dashed;
+
+  &[aria-pressed='true'] {
+    border-style: solid;
+  }
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
 .gallery-chip {
   padding: 4px 11px;
-  color: $text-faint;
-  border: 1px solid $border-field;
   border-radius: $radius-xs;
-  background: color-mix(in srgb, $white 3%, transparent);
   font: inherit;
   font-size: $text-small;
   white-space: nowrap;
   cursor: pointer;
   transition: $transition-control;
+  @include button-line;
 
-  &:hover:not(:disabled) {
-    color: $text-primary;
-    border-color: color-mix(in srgb, $secondary-default 48%, transparent);
-  }
-
-  &[aria-pressed='true'],
   &[aria-checked='true'] {
-    color: $white;
-    border-color: color-mix(in srgb, $secondary-default 60%, transparent);
-    background: color-mix(in srgb, $secondary-default 18%, transparent);
+    @include button-face-lit;
+  }
+}
+
+// On the gallery's own page the categories are one segmented choice, the
+// app's toggle (`segmented-track`, `segmented-option`, as the Karaoke and
+// the DSP pages draw theirs): one quiet outline round the row and the chosen
+// category lit inside it (Ivan, 2026-11-17: "fix the filter buttons to be
+// like in the karaoke, a toggle"). Twelve outlined buttons in a row read as
+// twelve separate actions. On one line, scrolling sideways under the pointer
+// where the bar is too narrow, never wrapping into a second track. They live
+// in the pinned bar over the scroller now (`.gallery-pinned`); this rule
+// named the page they used to stand in, and stopped applying when they moved.
+//
+// The switches stand in a track of their own beside the categories, outside
+// their scroll: inside it, "Not mine yet" sat past the track's end at 900px
+// and the live wallpapers' switch past it even at 1280px, a filter on the
+// list that nobody could see. The categories' track gives way; theirs never.
+.gallery-pinned > .gallery-filters {
+  flex: 1 1 100%;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gallery-pinned > .gallery-filters > .gallery-chips,
+.gallery-pinned > .gallery-filters > .gallery-switches {
+  @include segmented-track;
+  flex-wrap: nowrap;
+  gap: 2px;
+  min-width: 0;
+
+  .gallery-chip {
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: calc(#{$control-height-xs} - 6px);
+    box-sizing: border-box;
+    align-items: center;
+    padding: 0 11px;
+    font-size: $studio-text-meta;
+    line-height: 1.5;
+    @include segmented-option;
+
+    &[aria-pressed='true'] {
+      @include segmented-option-chosen;
+    }
   }
 
-  &:focus-visible {
-    @include focus-ring;
+  // A switch narrows whatever is chosen rather than being one more
+  // category: its own dashed edge while off.
+  .gallery-chip--switch {
+    gap: 5px;
+    border: 1px dashed $edge-rest;
+
+    &[aria-pressed='true'] {
+      border-style: solid;
+    }
+  }
+}
+
+// After the shared track, whose own `flex` would otherwise win: the
+// categories give way and scroll, the switches keep their size.
+// The categories that do not fit fade into the edge they scroll past, as the
+// Gaming Lab's filters do, so a cut one reads as more to come.
+.gallery-pinned > .gallery-filters > .gallery-chips {
+  --fade-back: 0px;
+  --fade-forward: 0px;
+
+  flex: 0 1 auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-back),
+    #000 calc(100% - var(--fade-forward)),
+    transparent
+  );
+
+  &::-webkit-scrollbar {
+    display: none;
   }
 
-  &:disabled {
-    cursor: default;
-    opacity: $disabled-opacity;
+  &.has-back {
+    --fade-back: 28px;
   }
+
+  &.has-forward {
+    --fade-forward: 28px;
+  }
+}
+
+.gallery-pinned > .gallery-filters > .gallery-switches {
+  flex: none;
 }
 
 // ---------------------------------------------------------------- grid
 
-// As many columns as fit at 196px or more. The cards size the rows; a lone
+// As many columns as fit at `$gallery-card-min` or more; every card is the
+// same height, its rows' own (`_galleryTokens.scss`). A lone
 // card in the last row keeps its width instead of stretching across it.
 //
 // No dimming while a list refreshes. Opening the tab refreshes every list the
@@ -264,24 +445,41 @@ it under the terms of the GNU General Public License version 3 or later.
 // every time Plus was opened, over results that almost never change. The
 // list on screen is the one the member was last shown; it stays as it is, and
 // the answer replaces it when it lands (`galleryStore`).
+//
+// `min(100%, ...)`: a column never wider than the list, however narrow the
+// pane it stands in.
 .gallery-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
-  gap: $spacing-s;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, #{$gallery-card-min}), 1fr)
+  );
+  // The Library grid's gap (`.library-grid`): 8px pressed the cards into
+  // one block where the Library's tiles stand apart.
+  gap: $spacing-m;
 }
 
+// Four across where four fit at a card's width, fewer below that. Four
+// columns down to a 720 px container made cards of 172 px, too narrow for
+// their own foot.
 .gallery-grid--row {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-
-  @container plus (max-width: 720px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(
+      min(100%, max(#{$gallery-card-min}, (100% - 3 * #{$spacing-m}) / 4)),
+      1fr
+    )
+  );
 }
 
+// Faded in where it stands, in reading order: never risen into place. Each
+// card arrives exactly where its placeholder was (`GallerySkeleton`), and a
+// card sliding up 8 px under the placeholder fading out over it was the one
+// thing still moving when the scenes came.
 .gallery-card {
   position: relative;
   @include animate(
-    rise-in,
+    fade-in,
     $motion-base,
     $ease-out,
     $gallery-card-lead + ($gallery-card-beats - 1) * $gallery-card-step
@@ -295,6 +493,12 @@ it under the terms of the GNU General Public License version 3 or later.
   // lifted by a drop shadow under the pointer (Ivan, 2026-09-27: "visualizers
   // library cards as the music library card, I want that nice bg here too").
   @include card-surface;
+  // Rounded from the first frame, as the scene page's stage is
+  // (`.gallery-preview`): the picture fades in on a layer of its own and the
+  // tag over it blurs what is behind it, and neither is cut by an ancestor
+  // rounded by `overflow` alone while the GPU draws it - square corners until
+  // the fade was over. The clip path is the card's own corner.
+  clip-path: inset(0 round #{$radius-m});
   transition:
     border-color $motion-fast $ease-out,
     transform $motion-fast $ease-out;
@@ -329,8 +533,27 @@ it under the terms of the GNU General Public License version 3 or later.
   cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid $secondary-light;
-    outline-offset: -2px;
+    @include focus-outline(-2px);
+  }
+}
+
+// The scene's clip over its cover while the card is hovered or focused
+// (`GalleryCardClip`). Laid over the picture, so the card keeps its height and
+// the tags stay on top; transparent until its first frame plays, so the cover
+// never gives way to a black box while the file is read.
+.gallery-card__clip {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity $motion-fast $ease-out;
+
+  &.is-playing {
+    opacity: 1;
   }
 }
 
@@ -342,9 +565,11 @@ it under the terms of the GNU General Public License version 3 or later.
   color: $text-muted;
   border: 1px solid rgba($white, 0.1);
   border-radius: $radius-2xs;
-  background: rgba($black, 0.55);
+  // Solid enough to read on any picture, and no blur behind it: a backdrop
+  // filter on two labels of every card blurred sixty pictures on every
+  // frame of a scroll (Ivan, 2026-11-17: "the gallery scroll is slow").
+  background: rgba($black, 0.72);
   font-size: $text-micro;
-  backdrop-filter: blur(6px);
 }
 
 // A column, never wider than the card, with the foot on the card's floor. As
@@ -373,15 +598,31 @@ it under the terms of the GNU General Public License version 3 or later.
 
   &:focus-visible {
     border-radius: 3px;
-    outline: 2px solid $secondary-light;
-    outline-offset: 1px;
+    @include focus-outline(1px);
   }
 }
 
+// The name and, at the row's far end, the 3D label (`GalleryMoveTag`). The
+// name gives way, to an ellipsis, and the label never does: it is three
+// characters and a key. The row is the name's own line high, so a card with
+// the label is exactly as tall as one without, and as its placeholder.
+.gallery-card__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+
+  > .gallery-card__name {
+    flex: 0 1 auto;
+  }
+}
+
+// The Library tile's three lines (`.library-grid__title`, `__subtitle`,
+// `__meta`): the name bold, the maker in the muted ink, the facts faint.
 .gallery-card__name {
   color: $text-primary;
   font-size: $text-body;
-  font-weight: $weight-semibold;
+  font-weight: $weight-bold;
 
   &::after {
     position: absolute;
@@ -406,23 +647,49 @@ it under the terms of the GNU General Public License version 3 or later.
   padding: 2px 8px;
   border: 1px solid color-mix(in srgb, $secondary-default 55%, transparent);
   border-radius: $radius-2xs;
-  background: color-mix(in srgb, $black 55%, transparent);
+  // No blur behind it, as the category tag above.
+  background: color-mix(in srgb, $black 72%, transparent);
   color: $secondary-default;
   font-size: $text-micro;
   font-weight: $weight-semibold;
-  backdrop-filter: blur(6px);
+}
+
+// The two marks stand on the picture, never on the window, so on a white
+// window they keep the dark plate's light words. Its inks are dark there: the
+// category was grey on black and the news deep teal on black, and while a
+// picture loaded over the card's white the plates were all that showed
+// (Ivan, 2026-11-18: "more visible even on the white theme"). A heavier
+// plate than the dark window's, because a loading card is white behind it.
+:root[data-window-ink='dark'] {
+  .gallery-card__tag,
+  .gallery-card__new {
+    background: rgba($black, 0.8);
+  }
+
+  .gallery-card__tag {
+    color: rgba($white, 0.86);
+    border-color: rgba($white, 0.16);
+  }
+
+  .gallery-card__new {
+    color: color-mix(in srgb, $secondary-default 40%, $white);
+    border-color: color-mix(in srgb, $secondary-default 45%, $white);
+  }
 }
 
 .gallery-card__version {
   display: block;
   min-width: 0;
-  color: $text-dim;
+  margin-top: 1px;
+  // Faint, never the dim grey: that one reads as switched off.
+  color: $text-faint;
   font-size: $text-micro;
   font-variant-numeric: tabular-nums;
   @include truncate;
 }
 
-.gallery-card__version-yours::before {
+.gallery-card__version-yours::before,
+.gallery-card__adds::before {
   content: '·';
   margin-inline: 6px;
 }
@@ -432,12 +699,13 @@ it under the terms of the GNU General Public License version 3 or later.
   align-items: center;
   gap: 6px;
   min-width: 0;
+  min-height: $gallery-byline-height;
 }
 
 .gallery-card__by {
   flex: 0 1 auto;
   max-width: 100%;
-  color: $text-faint;
+  color: $text-muted;
   font-size: $text-small;
 
   &:hover {
@@ -451,39 +719,34 @@ it under the terms of the GNU General Public License version 3 or later.
   cursor: default;
 
   &:hover {
-    color: $text-faint;
+    color: $text-muted;
     text-decoration: none;
   }
 }
 
-// The count on one side, the heart and Add on the other — and when the card
-// leaves no room for both, the pair goes under the count together. On one
-// line that could not wrap, a four-column grid pushed Add past the card's
-// edge, which cut German's to "Hinzufü" (measured at 1280 px).
+// The count on one side, the heart and Add on the other, always on one line:
+// the count gives way, down to nothing, and the pair keeps its full width.
+// A card is never narrower than the pair needs (`$gallery-card-min`). It used
+// to wrap the pair under the count where the card was narrow, which made that
+// card - and its row - taller than the others. Before that, a four-column grid
+// that could not wrap pushed Add past the card's edge and cut German's to
+// "Hinzufü" (measured at 1280 px): the pair never shrinks.
 .gallery-card__foot {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   margin-top: auto;
   padding-top: 6px;
 }
 
+// The heart at the foot's start and Add at its end, the whole width: with the
+// count gone up into the facts line they stood bunched at the right.
 .gallery-card__controls {
   display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 6px;
-  margin-inline-start: auto;
-}
-
-.gallery-card__adds {
   flex: 1 1 auto;
-  min-width: 0;
-  color: $text-dim;
-  font-size: $text-micro;
-  font-variant-numeric: tabular-nums;
-  @include truncate;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
 }
 
 .gallery-card__add {
@@ -509,7 +772,7 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 
   &.is-done {
-    color: $active;
+    color: $active-ink;
     border-color: color-mix(in srgb, $active 38%, transparent);
     background: color-mix(in srgb, $active 8%, transparent);
     opacity: 1;
@@ -543,7 +806,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
   // Leaving, over the cards that replace them: out of the flow, so the cards
   // take the same place at once, and faded rather than removed, so there is
-  // no empty frame between the two. It holds until the cards begin to rise
+  // no empty frame between the two. It holds until the cards begin to fade in
   // (`$gallery-card-lead`) and fades while they do; fading from the first
   // frame left a beat where neither was there. `useExitAnimation` removes it
   // at the end.
@@ -575,14 +838,17 @@ it under the terms of the GNU General Public License version 3 or later.
   pointer-events: none;
 }
 
+// The button's own classes on the control's stand-in give it the button's
+// height; the three classes here put the shimmer over the button's fill.
 .gallery-card__ghost-picture,
-.gallery-card__ghost-line {
+.gallery-ghost-bar,
+.button.subtle.gallery-ghost-control {
   display: block;
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, $white 4%, transparent) 0%,
-    color-mix(in srgb, $white 9%, transparent) 50%,
-    color-mix(in srgb, $white 4%, transparent) 100%
+    color-mix(in srgb, $edge-tint 4%, transparent) 0%,
+    color-mix(in srgb, $edge-tint 9%, transparent) 50%,
+    color-mix(in srgb, $edge-tint 4%, transparent) 100%
   );
   background-size: 200% 100%;
   animation: gallery-shimmer 1.6s linear infinite;
@@ -596,18 +862,32 @@ it under the terms of the GNU General Public License version 3 or later.
   aspect-ratio: 16 / 9;
 }
 
-.gallery-card__ghost-line {
-  height: 9px;
-  margin: 10px 10px 0;
+// A bar inside one of the card's rows, shorter than the row's line so the row
+// keeps the height its words give it: inline, centred on the line, never
+// taller than the text it stands for.
+.gallery-ghost-bar {
+  display: inline-block;
+  width: 72%;
+  height: 0.7em;
+  vertical-align: middle;
   border-radius: $radius-pill;
-
-  &:last-child {
-    margin-bottom: 14px;
-  }
 }
 
-.gallery-card__ghost-line--short {
-  width: 45%;
+.gallery-ghost-bar--short {
+  width: 46%;
+}
+
+// Where the heart and Add will stand: the small button's own box (its class
+// gives the height), as wide as the pair usually is, with nothing in it.
+.button.subtle.gallery-ghost-control {
+  width: 96px;
+  min-width: 0;
+  border-color: transparent;
+}
+
+// The heart's stand-in at the foot's start, about a count's width.
+.button.subtle.gallery-ghost-control--heart {
+  width: 52px;
 }
 
 @keyframes gallery-shimmer {
@@ -631,9 +911,9 @@ it under the terms of the GNU General Public License version 3 or later.
 .gallery-picture--loading {
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, $white 3%, $surface-plot) 0%,
-    color-mix(in srgb, $white 8%, $surface-plot) 50%,
-    color-mix(in srgb, $white 3%, $surface-plot) 100%
+    color-mix(in srgb, $edge-tint 3%, $surface-plot) 0%,
+    color-mix(in srgb, $edge-tint 8%, $surface-plot) 50%,
+    color-mix(in srgb, $edge-tint 3%, $surface-plot) 100%
   );
   background-size: 200% 100%;
   animation: gallery-shimmer 1.6s linear infinite;
@@ -674,33 +954,25 @@ it under the terms of the GNU General Public License version 3 or later.
   flex: 0 0 auto;
   align-items: center;
   gap: 5px;
-  min-height: 24px;
+  min-height: $control-height-2xs;
   padding: 2px 9px;
-  color: $secondary-light;
-  border: 1px solid $border-field;
   border-radius: $radius-xs;
-  background: $surface-control;
   font: inherit;
   font-size: $text-small;
-  font-weight: $weight-semibold;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   transition: $transition-control;
+  // The line tier, and a like given is the lit one in the like's own pink
+  // (`_buttonFaces.scss`, a tone swap like red), its heart filled.
+  @include button-line;
 
   svg {
     width: 13px;
     height: 13px;
   }
 
-  &:hover {
-    color: $white;
-    border-color: color-mix(in srgb, $analogous-1 55%, transparent);
-  }
-
   &.is-on {
-    color: $white;
-    border-color: color-mix(in srgb, $analogous-1 70%, transparent);
-    background: color-mix(in srgb, $analogous-1 16%, transparent);
+    @include button-on($analogous-1, $ink);
 
     svg {
       fill: $analogous-1;
@@ -708,17 +980,12 @@ it under the terms of the GNU General Public License version 3 or later.
     }
   }
 
+  // A count nobody can press: the line face with no answer to the pointer.
   &.is-count {
     color: $text-faint;
+    border-color: $edge-rest;
+    background: none;
     cursor: default;
-
-    &:hover {
-      border-color: $border-field;
-    }
-  }
-
-  &:focus-visible {
-    @include focus-ring;
   }
 }
 
@@ -753,17 +1020,53 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
-.gallery-empty {
-  margin: $spacing-l auto;
-  max-width: 380px;
+// THE GALLERY'S EMPTY STATE (`GalleryEmpty`): the Library's (`.library-empty`,
+// its card, its words and its fanned sleeves) with the sleeves in a scene's
+// shape. In the list's own scroller, so it takes the room it needs rather
+// than the column's height, and stands a little down from the toolbar.
+.library-empty.gallery-empty {
+  flex: 0 0 auto;
+  padding: $spacing-xl $spacing-m;
+  overflow: visible;
 
   .button {
     margin-top: $spacing-s;
+
+    svg {
+      width: 15px;
+      height: 15px;
+    }
+  }
+}
+
+.library-empty__art.gallery-empty__art {
+  width: 220px;
+  height: 92px;
+}
+
+// 16:9, and spread a little wider than the Library's square sleeves so the
+// back two show past the front one.
+.library-empty__sleeve.gallery-empty__frame {
+  width: 104px;
+  height: 58px;
+
+  &.library-empty__sleeve--left {
+    transform: translateX(-50%) translateX(-46px) translateY(-8px) rotate(-9deg);
   }
 
-  .community__empty-mark svg {
-    width: 30px;
-    height: 30px;
+  &.library-empty__sleeve--right {
+    transform: translateX(-50%) translateX(46px) translateY(-8px) rotate(9deg);
+  }
+
+  &.library-empty__sleeve--front {
+    width: 112px;
+    height: 63px;
+    transform: translateX(-50%);
+
+    svg {
+      width: 26px;
+      height: 26px;
+    }
   }
 }
 

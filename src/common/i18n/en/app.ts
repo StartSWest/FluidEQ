@@ -27,6 +27,19 @@ const app = {
   'recovery.quit': 'Quit',
   'recovery.copy': 'Copy details',
   'recovery.history': 'Earlier failures',
+  'startFailure.title': 'FluidEQ could not start',
+  'startFailure.lead':
+    'It closed several times in a row while starting, so it stopped trying. Sending the report helps fix it: it carries the log since your last report, with personal details removed.',
+  'startFailure.cause': 'What went wrong',
+  'startFailure.unknown': 'No error was recorded.',
+  'startFailure.send': 'Send report',
+  'startFailure.sent':
+    'The report is on your clipboard and the page to send it is open. Thank you.',
+  'startFailure.sendFailed':
+    'The report could not be prepared. Open the log folder and attach the log instead.',
+  'startFailure.logs': 'Open log folder',
+  'startFailure.retry': 'Try again',
+  'startFailure.quit': 'Quit',
   'app.tagline': 'Your sound. Every device. Automatically.',
   'app.knob.type': 'Click to type a value',
   'app.actions': 'FluidEQ actions',
@@ -68,7 +81,7 @@ const app = {
   'app.menu.resetSettings': 'Reset all settings…',
   'settingsReset.title': 'Reset all settings?',
   'settingsReset.body':
-    'The graph and visualizers, Window colours, the player, the Library, where each page was left, Animations, Start with Windows, the desktop background and Dynamic lighting go back to how a new install of FluidEQ starts.',
+    'The graph and its scenes, Window colours, the player, the Library, where each page was left, Animations, Start with Windows, the desktop background and Dynamic lighting go back to how a new install of FluidEQ starts.',
   'settingsReset.kept':
     'Your EQ, presets, curves and DSP stay as they are, and so do your outputs, the audio engine, the language and everything you saved.',
   'settingsReset.action': 'Reset settings',
@@ -89,7 +102,7 @@ const app = {
     '{place}: {name}, {ms} ms a frame at {fps} fps, drawn at {drawn} for {shown}',
   'app.processes.sceneRate':
     '{place}: {name} at {fps} fps, drawn at {drawn} for {shown}',
-  'app.processes.place.graph': 'Graph visualizer',
+  'app.processes.place.graph': 'Graph scene',
   'app.processes.place.studio': 'Studio stage',
   'app.processes.name.window': 'Interface',
   'app.processes.what.window':
@@ -103,15 +116,15 @@ const app = {
   'app.processes.name.graphics': 'Graphics',
   'app.processes.what.graphics':
     'Draws everything on screen on the graphics card: the spectrum, the curve, every animation and the scenes. Busy whenever anything moves; it runs no models.',
-  'app.processes.name.desktop': 'Desktop visualizer',
+  'app.processes.name.desktop': 'Desktop scene',
   'app.processes.what.desktop':
     'A scene drawn as a monitor’s desktop background, apart from this window: one for each monitor showing one. It pauses while windows cover that monitor or the PC is locked.',
-  'app.processes.name.desktopHost': 'Desktop visualizer helper',
+  'app.processes.name.desktopHost': 'Desktop scene helper',
   'app.processes.what.desktopHost':
-    'Puts that monitor’s desktop visualizer behind the icons and tells it when windows cover the screen. One for each monitor showing one.',
+    'Puts that monitor’s desktop scene behind the icons and tells it when windows cover the screen. One for each monitor showing one.',
   'app.processes.name.shareCapture': 'Audio capture',
   'app.processes.what.shareCapture':
-    'Captures what this PC plays, before the equalizer, for the Share Audio tab, a second output and Smart EQ. Runs only while one of them is in use.',
+    'Captures what this PC plays, before the equalizer, for the Share Audio tab, a second output and Smart correction. Runs only while one of them is in use.',
   'app.processes.name.sharePlayback': 'Shared audio playback',
   'app.processes.what.sharePlayback':
     'Plays the sound another FluidEQ shares with this PC, and starts the audio captures, so what this PC sends never carries that sound back. Runs only while one of them is in use.',
@@ -262,7 +275,7 @@ const app = {
   'tabs.aria': 'Sound workspace',
   'tabs.eq': 'EQ',
   'tabs.eqMain': 'Bands',
-  'tabs.presets': 'EQ Presets',
+  'tabs.presets': 'Headphone corrections',
   'tabs.convolution': 'Convolution',
   'tabs.config': 'Config',
   'tabs.media': 'Online Media',
@@ -271,13 +284,21 @@ const app = {
   // qualifies, so a narrow window says less rather than saying it badly.
   'tabs.mediaShort': 'Media',
   'tabs.karaoke': 'Karaoke',
-  'tabs.plus': 'Visualizers',
+  'tabs.plus': 'Scenes',
   'tabs.scrollBack': 'Scroll tabs back',
   'tabs.scrollForward': 'Scroll tabs forward',
   'notice.apoReconfigured':
     'Equalizer APO was installed or reconfigured. If audio is missing, reload Windows Audio instead of rebooting the PC.',
   'notice.restartNow': 'Restart audio now',
   'notice.importComplete': 'Import complete',
+  'notice.profileRecovered.title': 'An output had lost its profile',
+  'notice.profileRecovered.titleMany': 'Some outputs had lost their profile',
+  'notice.profileRecovered.copied':
+    '“{missing}” was missing here, so a copy from another output was put back.',
+  'notice.profileRecovered.own':
+    '“{missing}” was missing, so it now plays “{now}”.',
+  'notice.profileRecovered.new':
+    '“{missing}” was missing, so it now starts on a new, empty profile: “{now}”.',
   'notice.apoReconfiguredTitle': 'Equalizer APO changed',
   'notice.captureFailed': 'Live output could not start',
   'notice.captureFailedBody':
@@ -406,8 +427,8 @@ const app = {
   'startup.failed': 'Windows would not change this',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
-  'settings.group.picture': 'The picture',
-  'settings.group.visualizer': 'The visualizer',
+  'settings.group.picture': 'Graph',
+  'settings.group.visualizer': 'The scene',
   'settings.group.drawing': 'How it is drawn',
   'settings.group.thisView': 'This view',
   'settings.group.studioOnly': 'Only here in the Studio',

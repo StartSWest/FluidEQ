@@ -423,7 +423,7 @@ describe('Dropdown', () => {
         options={FILTER_OPTIONS}
         isDisabled={false}
         handleChange={handleChange}
-        className="graph-auto-cycle is-on"
+        className="playlist-pick is-on"
         leading={<svg data-testid="leading-glyph" />}
       />,
     );
@@ -431,7 +431,7 @@ describe('Dropdown', () => {
     expect(trigger.firstElementChild).toBe(screen.getByTestId('leading-glyph'));
     expect(trigger.parentElement).toHaveClass(
       'dropdown',
-      'graph-auto-cycle',
+      'playlist-pick',
       'is-on',
     );
     await user.click(trigger);

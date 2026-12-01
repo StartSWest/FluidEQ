@@ -33,11 +33,11 @@ const stateAt = (renderGeneration: number): IWallpaperSurfaceState => ({
   motion: 'calm',
   performance: {
     frameRate: 'display',
-    resolution: 'auto',
-    autoFloor: 0.35,
-    upscaler: 'fsr',
-    smoothing: 'off',
+    quality: 'auto',
   },
+  interactive: true,
+  camera: { move: 'drag', follow: false, orbit: 'off' },
+  locale: 'en',
 });
 
 const sceneNamed = (id: string) => ({
@@ -62,11 +62,13 @@ const desktop = () => {
     bootstrap: jest.fn(async () => current),
     drawn: jest.fn(),
     failed: jest.fn(),
+    logSceneFailure: jest.fn(),
     requestAudio: jest.fn(async () => undefined),
     onState: (listener) => {
       push = listener;
       return () => undefined;
     },
+    onWheel: () => () => undefined,
   };
   const view = render(<WallpaperSurface bridge={bridge} />);
   return {

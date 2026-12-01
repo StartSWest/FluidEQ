@@ -23,6 +23,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'spacing' as *;
 @use 'theme' as *;
 @use 'karaokeTokens' as *;
+@use 'libraryTokens' as *;
 
 // Karaoke Maker is a single Canvas-backed editing surface. The DOM here is
 // deliberately limited to stable controls and inspectors; notes, words,
@@ -44,16 +45,20 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   animation: karaoke-maker-surface-enter 190ms cubic-bezier(0.2, 0.8, 0.2, 1)
     both;
   overflow: hidden;
-  // The window's floor, flat and opaque — the stage and the transport are
-  // underneath it — as it was before the card was tried over it (Ivan,
-  // 2026-09-27: "bg need to be as it was"). The toolbar above and the command
-  // dock below stand in the pane colour instead, as the titlebar and the
-  // transport bar do over the app's own floor, so the editing surface reads
-  // as the floor between two bars. Square and with no frame of its own
-  // ("no rounder border like that").
+  // THE PAGE'S CARD, AS THE LIBRARY STANDS IN (Ivan, 2026-11-15: "it needs to
+  // have the same background as in the Library"): the Maker lies over the
+  // Karaoke page's own card (`$section-card-pages`) and wears that card's
+  // face - its fill, its edge and its corners - so the flat bars and the
+  // editor stand on the one surface the Library's rail, shelf and queue do.
+  // Opaque, as it must be: the stage and the transport are underneath, and
+  // the card's fill is 85% - so it is laid over the window's floor, which is
+  // exactly what the Library's card is seen over. It was the window's floor
+  // alone, square (2026-09-27), and with the bars made flat the whole Maker
+  // read as a darker slab cut out of the page.
   color: $text-muted;
-  background: $surface-base;
-  border-radius: 0;
+  @include section-card;
+  background:
+    linear-gradient($surface-section, $surface-section), $surface-base;
 
   #{$maker-own-button},
   input,
@@ -61,68 +66,42 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     font: inherit;
   }
 
-  // The app's own two faces (`Button.scss`): the quiet outline at rest and
-  // the accent fill for the one suggested action. The Maker had a slab of its
-  // own, a darker gradient up to the block colour, which made every control
-  // in it a lighter tile than the same control anywhere else.
+  // The app's own two faces (`_buttonFaces.scss`, the ones `.button` wears):
+  // the quiet outline at rest and the lit face for the one suggested
+  // action and for a switch that is on. The Maker had a slab of its own, a darker gradient up to the
+  // block colour, which made every control in it a lighter tile than the same
+  // control anywhere else.
   #{$maker-own-button} {
     min-height: 30px;
     padding: 0 11px;
-    color: $secondary-light;
-    background: $surface-control;
-    border: 1px solid $border-field;
-    border-radius: $radius-s;
-    box-shadow: none;
+    // The app's button text, set here because `font: inherit` above hands
+    // every Maker button the page's 16px, and this rule outranks each
+    // button's own size: "Save to library" and "Use in player" stood at
+    // 16px, wrapped to two lines and dwarfed the toolbar (Ivan, 2026-11-15).
+    font-size: $text-lead;
+    white-space: nowrap;
+    border-radius: $radius-xs;
     cursor: pointer;
     transition:
       border-color 150ms ease,
       background-color 150ms ease,
-      box-shadow 150ms ease,
       color 150ms ease;
+    @include button-line;
 
-    &:hover:not(:disabled),
+    // A switch that is on wears the on tier, the one suggested action the
+    // lit one, solid on a light window (`_buttonFaces.scss`).
     &.is-active {
-      color: $white;
-      border-color: $border-field-hover;
-      background: $surface-control-hover;
-      box-shadow: none;
+      @include button-on;
     }
 
-    &.is-primary,
-    &.is-active {
-      color: $surface-base;
-      font-weight: $weight-bold;
-      background: $secondary-default var(--control-fill) border-box;
-      border-color: transparent;
-      box-shadow: inset 0 1px 0 rgba($white, 0.24);
-    }
-
-    // Bright primary actions need dark ink in every interaction state. The
-    // generic hover selector above is more specific than `.is-primary` and was
-    // turning "Use in player" white against the pale teal surface.
     &.is-primary {
-      // One line always: at narrow widths this wrapped to "Use in /
-      // player", the most prominent button in the editor torn in half.
-      white-space: nowrap;
+      @include button-lit;
+    }
+
+    // One line always: at narrow widths this wrapped to "Use in / player",
+    // the most prominent button in the editor torn in half.
+    &.is-primary {
       flex: none;
-    }
-
-    // The filled button's own hover (`Button.scss`): brighter and lit, the
-    // ink kept dark.
-    &.is-primary:hover:not(:disabled),
-    &.is-primary:focus-visible {
-      color: $surface-base;
-      background: $secondary-default var(--control-fill) border-box;
-      border-color: transparent;
-      filter: brightness(1.1);
-      box-shadow:
-        inset 0 1px 0 rgba($white, 0.24),
-        0 0 16px color-mix(in srgb, $secondary-default 16%, transparent);
-    }
-
-    &:disabled {
-      opacity: $disabled-opacity;
-      cursor: default;
     }
   }
 
@@ -132,6 +111,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     // and transport at the top after entering full screen.
     position: fixed;
     z-index: 96;
+    // The window is the frame in full screen: no card edge or corner.
+    border: 0;
     border-radius: 0;
     // NOTHING HERE MAY TOUCH `animation`, AND THAT IS THE FIX.
     //
@@ -281,14 +262,16 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 14px;
-  min-height: 54px;
-  padding: 5px 12px;
-  // The toolbar in the pane colour, a bar of its own over the floor the
-  // song is edited on, as the titlebar is over the app's (Ivan, 2026-09-27:
-  // "make tool bar be another color like pane colors so is different"), and
-  // parted from it by the panes' own hairline, edge to edge.
-  background: $surface-panel;
-  border-bottom: 1px solid $border-panel;
+  min-height: 50px;
+  // Tight above and below (Ivan, 2026-11-15: "reduce padding on top").
+  padding: 3px 12px;
+  // FLAT, AS THE LIBRARY IS (Ivan, 2026-11-15: "fix the karaoke UI to look
+  // like the library ... nicer and flat", then of the mockups, "get rid of
+  // the wrapper panes, we want to simplify this"): the bar is the page's own
+  // tone, parted from the editor by the Library's hairline alone. It was the
+  // pane colour, a bar of its own (2026-09-27).
+  background: transparent;
+  border-bottom: 1px solid $studio-hair;
 }
 
 .karaoke-maker__header-tools {
@@ -345,19 +328,20 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
+// The Library's label voice over the title, which is the thing to read.
 .karaoke-maker__eyebrow {
-  color: $secondary-default;
-  font-size: $text-body;
+  color: $studio-t3;
+  font-size: $studio-text-label;
   font-weight: $weight-bold;
-  @include tracking(0.14em);
+  @include tracking(0.12em);
 }
 
 .karaoke-maker__title-input {
   width: 100%;
   min-width: 0;
   padding: 2px 0;
-  color: $text-muted;
-  font-size: 15px;
+  color: $text-primary;
+  font-size: 1.5rem;
   font-weight: $weight-bold;
   background: transparent;
   border: 0;
@@ -378,9 +362,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   justify-content: flex-end;
   gap: 4px;
   padding: 4px;
-  border: 1px solid color-mix(in srgb, $secondary-default 12%, transparent);
-  border-radius: $radius-l;
-  box-shadow: inset 0 1px rgba($white, 0.025);
 }
 
 .karaoke-maker__header-icon,
@@ -395,71 +376,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     width: 15px;
     height: 15px;
   }
-
-  &::after {
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 50%;
-    z-index: 40;
-    padding: 5px 7px;
-    color: $text-muted;
-    font-size: $text-body;
-    font-weight: $weight-bold;
-    white-space: nowrap;
-    pointer-events: none;
-    visibility: hidden;
-    @include floating-surface($tooltip-lift);
-    opacity: 0;
-    transform: translate(-50%, -3px);
-    transition:
-      opacity 120ms ease,
-      transform 120ms ease,
-      visibility 120ms;
-    content: attr(data-tooltip);
-  }
-
-  &:hover::after,
-  &:focus-visible::after {
-    visibility: visible;
-    opacity: 1;
-    transform: translate(-50%, 0);
-    transition-delay: 320ms;
-  }
 }
 
-// The Apply explanation is sentence-length. Anchor the last two header
-// tooltips to the right edge and allow wrapping so they never leave a laptop
-// viewport or cover the transport from edge to edge.
-.karaoke-maker__header-actions > :nth-last-child(-n + 2)::after {
-  right: 0;
-  left: auto;
-  width: max-content;
-  max-width: min(310px, calc(100vw - 24px));
-  line-height: 1.35;
-  white-space: normal;
-  transform: translateY(-3px);
-}
-
-.karaoke-maker__header-actions > :nth-last-child(-n + 2):hover::after,
-.karaoke-maker__header-actions > :nth-last-child(-n + 2):focus-visible::after {
-  transform: translateY(0);
-}
-
-// Same reason as the two above, mirrored. The back arrow's tooltip is one word
-// most of the time and a sentence while a model is running; centred on a
-// button that sits against the left edge, that sentence left the window.
-.karaoke-maker__header-back::after {
-  left: 0;
-  width: max-content;
-  max-width: min(310px, calc(100vw - 24px));
-  line-height: 1.35;
-  white-space: normal;
-  transform: translateY(-3px);
-}
-
-.karaoke-maker__header-back:hover::after,
-.karaoke-maker__header-back:focus-visible::after {
-  transform: translateY(0);
+// Every slider in the Maker and its dialogs is the app's one slider
+// (`toggle-knob-slider`), lit to the `--fill` each sets (`rangeFill`); the
+// rules beside each one only size it.
+.karaoke-maker input[type='range'],
+.karaoke-maker__lyrics-modal input[type='range'] {
+  @include toggle-knob-slider;
 }
 
 // A HEADER BUTTON THAT IS OFF HAS TO LOOK OFF.
@@ -522,13 +446,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 .karaoke-maker__header-back {
   flex: 0 0 auto;
-  background: $maker-quiet !important;
-  border-color: color-mix(
-    in srgb,
-    $secondary-default 19%,
-    transparent
-  ) !important;
+  background: transparent !important;
+  border-color: transparent !important;
   border-radius: $radius-xs !important;
+
+  &:hover:not(:disabled) {
+    background: $studio-surface !important;
+  }
 }
 
 .karaoke-maker__header-action {
@@ -553,20 +477,19 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   box-shadow: none;
 }
 
+// The groups are no longer boxes: one row of tools, a group parted from the
+// next by a hairline, as the Library's toolbar parts its controls.
 .karaoke-maker__tool-group {
   flex: 0 0 auto;
   gap: 4px;
   padding: 3px;
-  background: linear-gradient(
-    180deg,
-    rgba(20, 54, 72, 0.58),
-    color-mix(in srgb, $surface-base 66%, transparent)
-  );
-  border: 1px solid color-mix(in srgb, $secondary-default 18%, transparent);
-  border-radius: $radius-m;
-  box-shadow:
-    inset 0 1px rgba($white, 0.025),
-    0 6px 18px color-mix(in srgb, $surface-base 10%, transparent);
+}
+
+.karaoke-maker__tool-group + .karaoke-maker__tool-group,
+.karaoke-maker__tool-group + .karaoke-maker__export-wrap {
+  margin-left: 2px;
+  padding-left: 9px;
+  border-left: 1px solid $studio-hair;
 }
 
 // The language Dropdown's trigger wears the tool-button surface, not
@@ -599,13 +522,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   &:hover:not([aria-disabled='true']),
   &:focus-visible {
-    color: $secondary-light;
-    background: linear-gradient(
-      180deg,
-      rgba(37, 141, 148, 0.2),
-      color-mix(in srgb, $surface-base 32%, transparent)
-    );
-    border-color: color-mix(in srgb, $secondary-default 38%, transparent);
+    color: $text-primary;
+    background: $studio-surface;
+    border-color: transparent;
   }
 }
 
@@ -636,36 +555,19 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   svg {
     width: 17px;
     height: 17px;
-    filter: drop-shadow(0 0 6px transparent);
-    transition:
-      filter 150ms ease,
-      transform 150ms ease;
   }
 
-  &:hover:not(:disabled),
-  &:focus-visible,
+  // The plain tier's steps: under the pointer the hover tint, a tool that is
+  // on the lit tint and the accent's ink. The marks below outrank the Maker's
+  // own button rule; focus is under it, after this block.
+  &:hover:not(:disabled) {
+    color: $text-primary !important;
+    background: $fill-hover !important;
+  }
+
   &.is-active {
     color: $secondary-light !important;
-    background: linear-gradient(
-      180deg,
-      rgba(37, 141, 148, 0.2),
-      color-mix(in srgb, $surface-base 32%, transparent)
-    ) !important;
-    border-color: color-mix(
-      in srgb,
-      $secondary-default 38%,
-      transparent
-    ) !important;
-    box-shadow:
-      inset 0 0 14px color-mix(in srgb, $secondary-default 8%, transparent),
-      0 0 12px color-mix(in srgb, $secondary-default 8%, transparent) !important;
-
-    svg {
-      filter: drop-shadow(
-        0 0 5px color-mix(in srgb, $secondary-default 42%, transparent)
-      );
-      transform: translateY(-1px);
-    }
+    background: $studio-select !important;
   }
 
   &.is-active::before {
@@ -676,53 +578,22 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     height: 4px;
     background: $secondary-default;
     border-radius: 50%;
-    box-shadow: 0 0 7px $secondary-default;
     content: '';
   }
 
-  &::after {
-    position: absolute;
-    top: calc(100% + 9px);
-    left: 50%;
-    z-index: 30;
-    max-width: 210px;
-    padding: 6px 8px;
-    color: $text-muted;
-    font-size: $text-lead;
-    font-weight: $weight-bold;
-    line-height: 1.2;
-    white-space: nowrap;
-    pointer-events: none;
-    visibility: hidden;
-    @include floating-surface($tooltip-lift);
-    opacity: 0;
-    transform: translate(-50%, -3px);
-    transition:
-      opacity 120ms ease,
-      transform 120ms ease,
-      visibility 120ms;
-    content: attr(data-tooltip);
+  // Red on the same steps, never a glow of its own.
+  &.is-danger:hover:not(:disabled) {
+    color: $red !important;
+    background: tone-fill-hover($red) !important;
   }
+}
 
-  &:hover:not(:disabled)::after,
-  &:focus-visible::after {
-    visibility: visible;
-    opacity: 1;
-    transform: translate(-50%, 0);
-    transition-delay: 360ms;
-  }
-
-  &.is-active::after {
-    display: none;
-  }
-
-  &.is-danger:hover:not(:disabled),
-  &.is-danger:focus-visible {
-    color: $amber !important;
-    background: rgba($red, 0.32) !important;
-    border-color: rgba(255, 103, 126, 0.4) !important;
-    box-shadow: inset 0 0 14px rgba($red, 0.08) !important;
-  }
+// The app's focus line, held under the Maker one class heavier than its
+// button rule: that rule's own focus takes the outline off and draws an edge
+// the tool's `!important` transparent border then hides, so keyboard focus
+// on a tool showed nothing at all.
+.karaoke-maker .karaoke-maker__tool-button:focus-visible {
+  @include focus-outline(2px);
 }
 
 .karaoke-maker__tool-label {
@@ -802,6 +673,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     0 22px 48px color-mix(in srgb, $surface-base 48%, transparent)
   );
   background: $surface-menu-floor;
+  // The cards' corner, as every menu wears it: `floating-surface` gives a
+  // tooltip's near-square one (Ivan, 2026-11-15: "squared again").
+  border-radius: $card-radius;
   transform: translateX(-50%);
   // Pops out of the button it hangs under. A pop, not the menus' fold: the
   // fold is a `transform`, and this one's transform is what centres it. The

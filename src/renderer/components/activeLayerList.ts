@@ -22,6 +22,7 @@ import { isVoicingActive } from 'common/voicing';
 import type { IVoicingProfile } from 'common/voicing';
 import type { IDriverProfile } from 'common/driver';
 import { hasSmartEqCorrection } from 'common/smartEq';
+import type { ISmartEqSettings } from 'common/smartEq';
 import { hasHeadphoneCorrection } from '../../common/headphone';
 import type { IFluidEqContext } from '../utils/FluidEqContext';
 import { setContinuousEq } from '../utils/continuousEq';
@@ -37,6 +38,7 @@ import {
 } from '../utils/equalizerApi';
 import { dspVoicingPresetId } from '../../common/dsp/presetVoicing';
 import { hasTone } from '../../common/tone';
+import { clearEqCuts, cutNames, isToneInUse } from '../eq/toneCuts';
 import switchPresetRackOff from '../dsp/presetRackOff';
 import type { MenuIconName } from '../icons/MenuIcon';
 import { TONE_CONTROLS } from '../eq/useTone';
@@ -117,13 +119,15 @@ export type TLayerListInputs = Pick<
   | 'eqBandDesign'
   | 'voicing'
   | 'setVoicing'
-  | 'smartEq'
   | 'setSmartEq'
   | 'tone'
   | 'setTone'
+  | 'eqCuts'
   | 'customFx'
   | 'refreshState'
 > & {
+  /** The Smart layer, from its own context (`fluidEqSmartEq.ts`). */
+  smartEq: ISmartEqSettings | undefined;
   t: Translate;
   isBypassed: (layer: TApoLayer) => boolean;
   driverProfile: IDriverProfile | undefined;
@@ -137,7 +141,6 @@ export type TLayerListInputs = Pick<
   voicingProfile: IVoicingProfile | undefined;
   presetName: string | undefined;
   setVoicingStrength: (intensity: number) => void;
-  modeName: string;
   setLayerStrength: (
     key: string,
     apply: (intensity: number) => void,
@@ -205,7 +208,7 @@ export const collectLayers = ({
   setSmartEq,
   tone,
   setTone,
-  modeName,
+  eqCuts,
   setLayerStrength,
   isContinuousOn,
   customFx,
@@ -396,22 +399,33 @@ export const collectLayers = ({
    * without touching a band — which is also why the EQ chip's × above no
    * longer takes the tone with it. Named by the dials that are away from zero,
    * in the words the dials themselves carry.
+   *
+   * The cuts stand on the Tone tab with those dials, so the chip counts them
+   * too (Ivan, 2026-11-16: "the cuts need to also get on tone"), named after
+   * the dials and cleared by the same ×. Its switch is the three dials' layer
+   * alone: the cuts are a file with no layer to switch (`eqCuts.ts`), so a
+   * chip for the cuts by themselves has no switch rather than one that
+   * changes nothing.
    */
-  if (tone && hasTone(tone)) {
+  if (isToneInUse(tone, eqCuts)) {
     layers.push({
       key: 'tone',
       icon: 'configure',
       label: t('eq.tone'),
-      name: TONE_CONTROLS.filter(({ knob }) => tone[knob] !== 0)
-        .map(({ knob, labelKey }) => `${t(labelKey)} ${signedDb(tone[knob])}`)
-        .join(' · '),
+      name: [
+        ...TONE_CONTROLS.filter(({ knob }) => (tone?.[knob] ?? 0) !== 0).map(
+          ({ knob, labelKey }) =>
+            `${t(labelKey)} ${signedDb(tone?.[knob] ?? 0)}`,
+        ),
+        ...cutNames(eqCuts, t),
+      ].join(' · '),
       clearHint: t('eq.layers.clearTone'),
       onClear: async () => {
         setTone(undefined);
-        await setToneApi(null);
+        await Promise.all([setToneApi(null), clearEqCuts(eqCuts)]);
         await refreshState();
       },
-      feature: 'tone',
+      ...(hasTone(tone) ? { feature: 'tone' as const } : {}),
     });
   }
 
@@ -460,20 +474,13 @@ export const collectLayers = ({
       key: 'smart',
       icon: 'smart',
       label: t('eq.layers.smart'),
-      // Which mode wrote it, and nothing else.
-      //
-      // Four modes write this one layer, so the chip naming none of them could
-      // not say why the correction looks the way it does — and that matters,
-      // because Detail and Target disagree about what a record should sound
-      // like.
-      //
       // What the correction is *doing* used to be here as well and has moved to
       // the bubble on the button. This row is a list of what is applied, read
-      // at a glance; a sentence that changes as the mode works belongs with the
+      // at a glance; a sentence that changes as it works belongs with the
       // thing that is working, and having it in both places made the row shift
       // under the eye while nothing about the layer had actually changed. The
       // pip beside it already says whether it is running.
-      name: modeName,
+      name: t('eq.smart'),
       clearHint: t('eq.layers.clearSmart'),
       /*
        * A strength, arriving last of the four and for the opposite reason to

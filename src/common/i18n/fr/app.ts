@@ -29,6 +29,19 @@ const app: Partial<Dictionary> = {
   'recovery.quit': 'Quitter',
   'recovery.copy': 'Copier les détails',
   'recovery.history': 'Échecs précédents',
+  'startFailure.title': 'FluidEQ n’a pas pu démarrer',
+  'startFailure.lead':
+    'Il s’est fermé plusieurs fois de suite au démarrage, il a donc cessé d’essayer. Envoyer le rapport aide à corriger le problème : il contient le journal depuis votre dernier rapport, sans données personnelles.',
+  'startFailure.cause': 'Ce qui n’a pas fonctionné',
+  'startFailure.unknown': 'Aucune erreur n’a été enregistrée.',
+  'startFailure.send': 'Envoyer le rapport',
+  'startFailure.sent':
+    'Le rapport est dans votre presse-papiers et la page pour l’envoyer est ouverte. Merci.',
+  'startFailure.sendFailed':
+    'Le rapport n’a pas pu être préparé. Ouvrez le dossier du journal et joignez le journal.',
+  'startFailure.logs': 'Ouvrir le dossier du journal',
+  'startFailure.retry': 'Réessayer',
+  'startFailure.quit': 'Quitter',
   'app.tagline': 'Votre son. Sur chaque appareil. Automatiquement.',
   'app.knob.type': 'Cliquez pour saisir une valeur',
   'app.actions': 'Actions FluidEQ',
@@ -70,7 +83,7 @@ const app: Partial<Dictionary> = {
   'app.menu.resetSettings': 'Réinitialiser tous les réglages…',
   'settingsReset.title': 'Réinitialiser tous les réglages ?',
   'settingsReset.body':
-    'Le graphique et les visualiseurs, Couleurs de la fenêtre, le lecteur, la Bibliothèque, l’endroit où chaque page était restée, les Animations, Démarrer avec Windows, l’arrière-plan du Bureau et l’Éclairage dynamique reviennent à l’état d’une nouvelle installation de FluidEQ.',
+    'Le graphique et ses scènes, Couleurs de la fenêtre, le lecteur, la Bibliothèque, l’endroit où chaque page était restée, les Animations, Démarrer avec Windows, l’arrière-plan du Bureau et l’Éclairage dynamique reviennent à l’état d’une nouvelle installation de FluidEQ.',
   'settingsReset.kept':
     'Votre EQ, vos préréglages, courbes et DSP restent tels quels, tout comme vos sorties, le moteur audio, la langue et tout ce que vous avez enregistré.',
   'settingsReset.action': 'Réinitialiser les réglages',
@@ -93,7 +106,7 @@ const app: Partial<Dictionary> = {
     '{place} : {name}, {ms} ms par image à {fps} fps, dessiné en {drawn} pour {shown}',
   'app.processes.sceneRate':
     '{place} : {name} à {fps} fps, dessiné en {drawn} pour {shown}',
-  'app.processes.place.graph': 'Visualiseur du graphique',
+  'app.processes.place.graph': 'Scène du graphique',
   'app.processes.place.studio': 'Aperçu du Studio',
   'app.processes.name.window': 'Interface',
   'app.processes.what.window':
@@ -107,15 +120,15 @@ const app: Partial<Dictionary> = {
   'app.processes.name.graphics': 'Graphismes',
   'app.processes.what.graphics':
     "Dessine tout ce qui est à l'écran sur la carte graphique : le spectre, la courbe, chaque animation et les scènes. Occupé dès que quelque chose bouge ; aucun modèle ne tourne ici.",
-  'app.processes.name.desktop': 'Visualiseur du Bureau',
+  'app.processes.name.desktop': 'Scène du Bureau',
   'app.processes.what.desktop':
     "Une scène dessinée en arrière-plan du Bureau d'un écran, à l'écart de cette fenêtre : une pour chaque écran qui en affiche une. Elle se met en pause tant que des fenêtres couvrent cet écran ou que le PC est verrouillé.",
-  'app.processes.name.desktopHost': 'Assistant du visualiseur du Bureau',
+  'app.processes.name.desktopHost': 'Assistant de la scène du Bureau',
   'app.processes.what.desktopHost':
-    "Place le visualiseur du Bureau de cet écran derrière les icônes et le prévient quand des fenêtres couvrent l'écran. Un pour chaque écran qui en affiche un.",
+    "Place la scène du Bureau de cet écran derrière les icônes et la prévient quand des fenêtres couvrent l'écran. Un pour chaque écran qui en affiche une.",
   'app.processes.name.shareCapture': 'Capture audio',
   'app.processes.what.shareCapture':
-    "Capture ce que joue ce PC, avant l'égaliseur, pour l'onglet Partager l’audio, une deuxième sortie et l'Égalisation auto. Ne tourne que pendant que l'un d'eux est utilisé.",
+    "Capture ce que joue ce PC, avant l'égaliseur, pour l'onglet Partager l’audio, une deuxième sortie et la Correction intelligente. Ne tourne que pendant que l'un d'eux est utilisé.",
   'app.processes.name.sharePlayback': 'Lecture de l’audio partagé',
   'app.processes.what.sharePlayback':
     'Joue le son qu’un autre FluidEQ partage avec ce PC, et lance les captures audio, pour que ce qu’envoie ce PC ne renvoie jamais ce son. Ne tourne que pendant que l’un d’eux est utilisé.',
@@ -274,19 +287,27 @@ const app: Partial<Dictionary> = {
   'tabs.aria': 'Espace de travail sonore',
   'tabs.eq': 'Égaliseur',
   'tabs.eqMain': 'Bandes',
-  'tabs.presets': 'Préréglages EQ',
+  'tabs.presets': 'Corrections de casque',
   'tabs.convolution': 'Convolution',
   'tabs.config': 'Config',
   'tabs.media': 'Médias en ligne',
   'tabs.mediaShort': 'Médias',
   'tabs.karaoke': 'Karaoké',
-  'tabs.plus': 'Visualiseurs',
+  'tabs.plus': 'Scènes',
   'tabs.scrollBack': 'Faire défiler les onglets vers la gauche',
   'tabs.scrollForward': 'Faire défiler les onglets vers la droite',
   'notice.apoReconfigured':
     'Equalizer APO vient d’être installé ou reconfiguré. En cas de silence, relancez le service audio de Windows plutôt que de redémarrer le PC.',
   'notice.restartNow': 'Redémarrer l’audio maintenant',
   'notice.importComplete': 'Importation terminée',
+  'notice.profileRecovered.title': 'Une sortie avait perdu son profil',
+  'notice.profileRecovered.titleMany': 'Des sorties avaient perdu leur profil',
+  'notice.profileRecovered.copied':
+    '« {missing} » manquait ; une copie a été reprise d’une autre sortie.',
+  'notice.profileRecovered.own':
+    '« {missing} » manquait ; elle joue maintenant « {now} ».',
+  'notice.profileRecovered.new':
+    '« {missing} » manquait ; elle repart d’un nouveau profil vide : « {now} ».',
   'notice.apoReconfiguredTitle': 'Equalizer APO a changé',
   'notice.captureFailed': 'La sortie en direct n’a pas pu démarrer',
   'notice.captureFailedBody':
@@ -422,8 +443,8 @@ const app: Partial<Dictionary> = {
   'startup.failed': 'Windows a refusé ce changement',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
-  'settings.group.picture': 'L’image',
-  'settings.group.visualizer': 'Le visualiseur',
+  'settings.group.picture': 'Graphique',
+  'settings.group.visualizer': 'La scène',
   'settings.group.drawing': 'Comment c’est dessiné',
   'settings.group.thisView': 'Cette vue',
   'settings.group.studioOnly': 'Seulement ici, dans le Studio',

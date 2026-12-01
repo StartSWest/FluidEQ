@@ -22,12 +22,27 @@ const forum = {
   'forum.board.polls': 'Umfragen',
   'forum.board.qa': 'Q&A',
   'forum.board.showAndTell': 'Schaufenster',
+  'forum.board.tips': 'Tipps & Tricks',
+  'forum.board.support': 'FluidEQ unterstützen',
+  'forum.board.presets': 'Presets',
   'forum.boardDescription.announcements': 'Neues vom Macher',
   'forum.boardDescription.general': 'Alles rund um FluidEQ',
   'forum.boardDescription.ideas': 'Was es als Nächstes können soll',
   'forum.boardDescription.polls': 'Abstimmen, was als Nächstes kommt',
   'forum.boardDescription.qa': 'Fragen – und die hilfreiche Antwort markieren',
   'forum.boardDescription.showAndTell': 'Ein Klang, auf den Sie stolz sind',
+  'forum.boardDescription.tips':
+    'Funktionen, die nicht auf dem Bildschirm stehen',
+  'forum.boardDescription.support': 'Helfen Sie, FluidEQ weiterzuführen',
+  'forum.boardDescription.presets': 'Presets zum Hinzufügen mit einem Klick',
+  'reading.textSize.label': 'Textgröße',
+  'reading.textSize.smaller': 'Kleinerer Text',
+  'reading.textSize.larger': 'Größerer Text',
+  'reading.textSize.smallerKeys': 'Kleinerer Text (Strg −)',
+  'reading.textSize.largerKeys': 'Größerer Text (Strg +)',
+  'reading.textSize.reset': 'Textgröße {percent}. Zurück auf 100 %',
+  'reading.textSize.resetKeys': 'Zurück auf 100 % (Strg 0)',
+  'reading.textSize.now': 'Textgröße {percent}',
   'forum.board.issues': 'Issues',
   'forum.boardDescription.issues':
     'Auf GitHub gemeldete Probleme und wie es um jedes steht',
@@ -80,6 +95,7 @@ const forum = {
   'forum.topic.replies': 'Antworten: {count}',
   'forum.topic.votes': 'Stimmen: {count}',
   'forum.topic.answered': 'Beantwortet',
+  'forum.topic.pinned': 'Angeheftet',
   'forum.topic.locked': 'Gesperrt',
 
   'forum.backTo': 'Zurück zu {board}',
@@ -154,6 +170,10 @@ const forum = {
     'Sagen Sie, was Sie tun wollten. Das entscheidet mehr als die Idee selbst, ob sie umgesetzt wird.',
   'forum.compose.guidance.showAndTell':
     'Fügen Sie auf GitHub Ihren .fluideq-Export hinzu, damit andere genau das hören, was Sie hören.',
+  'forum.compose.guidance.tips':
+    'Ein Trick pro Thema. Sagen Sie, wo er sich findet und was zu drücken ist; ein Bild fügen Sie bei Bedarf auf GitHub hinzu.',
+  'forum.compose.guidance.presets':
+    'Ein Preset pro Thema. Sagen Sie, wofür es gedacht ist und womit Sie es gehört haben; das Preset selbst ist unten angehängt.',
 
   'forum.error.network':
     'Das Forum war nicht erreichbar. Prüfen Sie die Verbindung und versuchen Sie es erneut.',

@@ -9,10 +9,11 @@ import { runsOnLinux } from '../utils/platform';
 
 /**
  * Chapters about what only Windows has: desktop backgrounds sit behind
- * Windows' own desktop icons, and Dynamic lighting goes through Windows
- * Dynamic Lighting and Razer Chroma's Windows service.
+ * Windows' own desktop icons, Dynamic lighting goes through Windows Dynamic
+ * Lighting and Razer Chroma's Windows service, and the Mic tab's voice rack
+ * runs inside the Windows engine on the microphone.
  */
-const WINDOWS_ONLY = new Set<string>(['desktop', 'lighting']);
+const WINDOWS_ONLY = new Set<string>(['desktop', 'lighting', 'mic']);
 
 /**
  * The guide as this window reads it: every chapter, less those on Linux.

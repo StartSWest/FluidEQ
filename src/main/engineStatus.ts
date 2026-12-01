@@ -36,6 +36,7 @@ import {
   IAudioEngineStatus,
   IEndpointEffect,
   IFluidEngineEndpoint,
+  IFluidEngineMicrophone,
   IFluidEngineStatus,
   TAudioEngine,
   TEngineSlotName,
@@ -44,6 +45,7 @@ import { isEqualizerAPOInstalled, noteFluidEngineRegistered } from './registry';
 import { getEngineSetupPath } from './engineSetup';
 import { planEngineUpdate } from './engineUpdate';
 import { readLinuxEngineStatus } from './linux/linuxEngineStatus';
+import parseMicEffects from './micEffects';
 
 /**
  * Windows 10 build 17134 (version 1803, "April 2018 Update") is the first to
@@ -222,12 +224,61 @@ const parseStatusEndpoints = (value: unknown): IFluidEngineEndpoint[] =>
       })
     : [];
 
+/**
+ * The helper's microphones: the same entries as the outputs, each with the
+ * name the outputs get from the device list instead. One without a name is
+ * still a microphone and is shown by its id.
+ */
+const parseStatusMicrophones = (value: unknown): IFluidEngineMicrophone[] => {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  const names = new Map<string, string>(
+    value.flatMap((entry: unknown): [string, string][] => {
+      if (typeof entry !== 'object' || entry === null) {
+        return [];
+      }
+      const { guid, name } = entry as Record<string, unknown>;
+      return typeof guid === 'string' && typeof name === 'string'
+        ? [[guid, name]]
+        : [];
+    }),
+  );
+  const raw = new Map<string, Record<string, unknown>>(
+    value.flatMap((entry: unknown): [string, Record<string, unknown>][] =>
+      typeof entry === 'object' &&
+      entry !== null &&
+      typeof (entry as Record<string, unknown>).guid === 'string'
+        ? [
+            [
+              String((entry as Record<string, unknown>).guid),
+              entry as Record<string, unknown>,
+            ],
+          ]
+        : [],
+    ),
+  );
+  return parseStatusEndpoints(value).map((endpoint) => {
+    const own = raw.get(endpoint.guid);
+    const runs = parseMicEffects(own?.runs);
+    const taken = parseMicEffects(own?.ownEffectsTaken);
+    return {
+      ...endpoint,
+      name: names.get(endpoint.guid) ?? '',
+      ...(runs ? { runs } : {}),
+      ...(own?.ownEffectsOff === true ? { ownEffectsOff: true } : {}),
+      ...(taken ? { ownEffectsTaken: taken } : {}),
+    };
+  });
+};
+
 interface IRawStatus {
   installed?: unknown;
   dllPath?: unknown;
   dllVersion?: unknown;
   configDir?: unknown;
   endpoints?: unknown;
+  microphones?: unknown;
   error?: unknown;
   unsignedAllowed?: unknown;
   runtimeBeside?: unknown;
@@ -287,6 +338,10 @@ export const parseFluidEngineStatus = (stdout: string): IFluidEngineStatus => {
   }
   if (typeof raw.serviceCanWrite === 'boolean') {
     status.serviceCanWrite = raw.serviceCanWrite;
+  }
+  // Only from a helper that lists them: none at all is not "no mics".
+  if (Array.isArray(raw.microphones)) {
+    status.microphones = parseStatusMicrophones(raw.microphones);
   }
   return status;
 };
@@ -547,13 +602,25 @@ const probeApoInstalled = async (): Promise<boolean> => {
  *
  * Anything that cannot be read is "no": the notice this feeds asks for a
  * Windows prompt, and has to be sure there is something to install first.
+ *
+ * Never from the bridge (`pnpm package:bridge`), the unsigned build that
+ * 2.4 copies cross through to the signed line. Its helper is unsigned, so
+ * the prompt it would put up says "Unknown publisher" — what got 2.5.0 taken
+ * back — over an engine that is not even the signed one. The bridge updates
+ * itself to the signed release, and that release offers its signed engine.
  */
 export const readFluidEngineUpdateReady = async (
   fluid: IFluidEngineStatus,
   bundleDir: string = path.dirname(getEngineSetupPath()),
+  isBridge: boolean = process.env.FLUIDEQ_UPDATE_BRIDGE === '1',
 ): Promise<boolean> => {
   // Linux runs the engine from where the app is: there is no other copy.
-  if (process.platform === 'linux' || !fluid.installed || !fluid.dllPath) {
+  if (
+    process.platform === 'linux' ||
+    isBridge ||
+    !fluid.installed ||
+    !fluid.dllPath
+  ) {
     return false;
   }
   try {

@@ -13,6 +13,7 @@ import {
 } from 'common/graphAnalysis';
 import type { ResolvedGraphPalette } from 'common/graphStyles';
 import type { IChartPointData } from '../ChartController';
+import type { ITexturePose } from '../textureMotion';
 import { getLineGainAtFrequency } from '../utils';
 import {
   ANALYSIS_RANGE_DB,
@@ -28,8 +29,8 @@ import {
   type IAnalysisState,
 } from './analysisFrame';
 import {
-  MARK_KEY_INK,
   channelLegend,
+  markKeyInk,
   mateColours,
   paintLegend,
   type ILegendEntry,
@@ -93,6 +94,10 @@ export interface IAnalysisReadRequest {
   deltaMs: number;
   playing: boolean;
   tuning: ILookTuning;
+  /** Where the music has moved the look's texture, where it moves. */
+  texturePose?: ITexturePose;
+  /** The graph's display slope in dB per octave, from its View menu. */
+  tilt: number;
   colours: readonly string[];
   /**
    * The second reading's colours, where the window has a second colour to
@@ -172,7 +177,7 @@ const asFraction = (gain: number) => (gain - MIN_GAIN) / (MAX_GAIN - MIN_GAIN);
 export const readAnalysisView = (
   request: IAnalysisReadRequest,
 ): IAnalysisRead | undefined => {
-  const { state, points, live, columns, tuning, style } = request;
+  const { state, points, live, columns, tuning, tilt, style } = request;
   const size = points.length;
   if (size < 2 || columns.length < size || live.length < size) {
     return undefined;
@@ -193,7 +198,6 @@ export const readAnalysisView = (
    * before-curve and the EQ's own response all move together, or the
    * comparison between them stops meaning anything.
    */
-  const { tilt } = tuning;
   const slope = (frequency: number) =>
     tilt === 0
       ? 0
@@ -394,6 +398,7 @@ export const readAnalysisView = (
     deltaMs: copy === 0 ? request.deltaMs : 0,
     playing: request.playing,
     tuning,
+    ...(request.texturePose ? { texturePose: request.texturePose } : {}),
     colours: request.colours,
     mate,
     palette: request.palette,
@@ -420,7 +425,7 @@ const channelsOf = (reading: IAnalysisReading) =>
 /** The live reading and its peak hold, named. */
 const liveAndPeak = (reading: IAnalysisReading): readonly ILegendEntry[] => [
   { label: reading.legend.live, ink: rampRgba(reading.colours, 0.75, 1) },
-  { label: reading.legend.peak, ink: MARK_KEY_INK },
+  { label: reading.legend.peak, ink: markKeyInk() },
 ];
 
 /**
@@ -461,7 +466,7 @@ const LEGENDS: Record<
             label: reading.legend.average,
             ink: rampRgba(reading.colours, 0.5, 1),
           },
-          { label: reading.legend.max, ink: MARK_KEY_INK },
+          { label: reading.legend.max, ink: markKeyInk() },
         ],
   rta: (reading) =>
     reading.split ? channelsOf(reading) : liveAndPeak(reading),

@@ -29,6 +29,17 @@ const app: Partial<Dictionary> = {
   'recovery.quit': '退出',
   'recovery.copy': '复制详情',
   'recovery.history': '先前的故障',
+  'startFailure.title': 'FluidEQ 无法启动',
+  'startFailure.lead':
+    '它在启动时连续关闭了几次，所以停止了重试。发送报告有助于修复：报告包含自你上次报告以来的日志，并已去除个人信息。',
+  'startFailure.cause': '出了什么问题',
+  'startFailure.unknown': '没有记录到错误。',
+  'startFailure.send': '发送报告',
+  'startFailure.sent': '报告已复制到剪贴板，发送页面已打开。谢谢。',
+  'startFailure.sendFailed': '无法生成报告。请打开日志文件夹并附上日志。',
+  'startFailure.logs': '打开日志文件夹',
+  'startFailure.retry': '重试',
+  'startFailure.quit': '退出',
   'app.tagline': '你的声音，每台设备，自动生效。',
   'app.knob.type': '点击输入数值',
   'app.actions': 'FluidEQ 操作',
@@ -68,7 +79,7 @@ const app: Partial<Dictionary> = {
   'app.menu.resetSettings': '重置所有设置…',
   'settingsReset.title': '重置所有设置？',
   'settingsReset.body':
-    '图表和可视化效果、窗口颜色、播放器、媒体库、各页面上次停留的位置、动画、随 Windows 启动、桌面背景和动态灯效都会恢复为 FluidEQ 全新安装时的状态。',
+    '图表和场景、窗口颜色、播放器、媒体库、各页面上次停留的位置、动画、随 Windows 启动、桌面背景和动态灯效都会恢复为 FluidEQ 全新安装时的状态。',
   'settingsReset.kept':
     '你的 EQ、预设、曲线和 DSP 保持不变，你的输出设备、音频引擎、语言和你保存的所有内容也都保留。',
   'settingsReset.action': '重置设置',
@@ -89,7 +100,7 @@ const app: Partial<Dictionary> = {
     '{place}：{name}，每帧 {ms} ms，{fps} fps，以 {drawn} 绘制、按 {shown} 显示',
   'app.processes.sceneRate':
     '{place}：{name}，{fps} fps，以 {drawn} 绘制、按 {shown} 显示',
-  'app.processes.place.graph': '图表可视化效果',
+  'app.processes.place.graph': '图表场景',
   'app.processes.place.studio': '工作室舞台',
   'app.processes.name.window': '界面',
   'app.processes.what.window':
@@ -103,15 +114,15 @@ const app: Partial<Dictionary> = {
   'app.processes.name.graphics': '图形',
   'app.processes.what.graphics':
     '在显卡上绘制屏幕上的一切：频谱、曲线、每一个动画，以及场景。只要有东西在动它就忙碌；这里不运行任何模型。',
-  'app.processes.name.desktop': '桌面可视化效果',
+  'app.processes.name.desktop': '桌面场景',
   'app.processes.what.desktop':
     '作为某个显示器桌面背景绘制的场景，与此窗口分开运行：每个显示它的显示器各一个。当窗口盖住该显示器或电脑锁定时会暂停。',
-  'app.processes.name.desktopHost': '桌面可视化效果助手',
+  'app.processes.name.desktopHost': '桌面场景助手',
   'app.processes.what.desktopHost':
-    '把该显示器的桌面可视化效果放在图标后面，并在窗口盖住屏幕时通知它。每个显示它的显示器各一个。',
+    '把该显示器的桌面场景放在图标后面，并在窗口盖住屏幕时通知它。每个显示它的显示器各一个。',
   'app.processes.name.shareCapture': '音频采集',
   'app.processes.what.shareCapture':
-    '在均衡器之前采集这台电脑播放的声音，供“共享音频”标签页、第二路输出和智能均衡使用。只在其中之一使用时运行。',
+    '在均衡器之前采集这台电脑播放的声音，供“共享音频”标签页、第二路输出和智能校正使用。只在其中之一使用时运行。',
   'app.processes.name.sharePlayback': '共享音频播放',
   'app.processes.what.sharePlayback':
     '播放另一个 FluidEQ 共享给这台电脑的声音，并启动音频采集，确保这台电脑发出的声音中绝不会带回那个声音。只在其中之一使用时运行。',
@@ -257,19 +268,26 @@ const app: Partial<Dictionary> = {
   'tabs.aria': '声音工作区',
   'tabs.eq': '均衡器',
   'tabs.eqMain': '频段',
-  'tabs.presets': 'EQ 预设',
+  'tabs.presets': '耳机校正',
   'tabs.convolution': '卷积',
   'tabs.config': 'Config',
   'tabs.media': '在线媒体',
   'tabs.mediaShort': '媒体',
   'tabs.karaoke': '卡拉OK',
-  'tabs.plus': '可视化',
+  'tabs.plus': '场景',
   'tabs.scrollBack': '向前滚动标签',
   'tabs.scrollForward': '向后滚动标签',
   'notice.apoReconfigured':
     'Equalizer APO 已安装或重新配置。如果没有声音，请重启 Windows 音频服务，而不是重启电脑。',
   'notice.restartNow': '立即重启音频',
   'notice.importComplete': '导入完成',
+  'notice.profileRecovered.title': '一个输出丢失了它的配置文件',
+  'notice.profileRecovered.titleMany': '部分输出丢失了配置文件',
+  'notice.profileRecovered.copied':
+    '“{missing}”不见了，已从另一个输出复制回来。',
+  'notice.profileRecovered.own': '“{missing}”不见了，现在改用“{now}”。',
+  'notice.profileRecovered.new':
+    '“{missing}”不见了，现在从新的空配置文件“{now}”开始。',
   'notice.apoReconfiguredTitle': 'Equalizer APO 已更改',
   'notice.captureFailed': '实时输出无法启动',
   'notice.captureFailedBody':
@@ -392,8 +410,8 @@ const app: Partial<Dictionary> = {
   'startup.failed': 'Windows 不允许更改',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
-  'settings.group.picture': '画面',
-  'settings.group.visualizer': '可视化',
+  'settings.group.picture': '图表',
+  'settings.group.visualizer': '场景',
   'settings.group.drawing': '如何绘制',
   'settings.group.thisView': '此视图',
   'settings.group.studioOnly': '仅在工作室中',

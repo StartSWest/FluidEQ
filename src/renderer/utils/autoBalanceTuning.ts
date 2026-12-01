@@ -299,17 +299,33 @@ export const REGION_ACTIVE_WEIGHT = REGION_TARGET_WEIGHT * 0.15;
 export const MIN_LISTEN_MS = 4000;
 export const MAX_LISTEN_MS = 25000;
 
-/** One convergence checkpoint per second of listened time. */
-export const CONVERGENCE_CHECK_MS = 1000;
+/**
+ * One convergence checkpoint per half second of listened time.
+ *
+ * It was a second, with three holds: three seconds of a curve standing still
+ * before anything was written, on top of the time to cover it. Each
+ * checkpoint is also when the graph's forming curve is redrawn
+ * (`smartEqPreview.ts`), and a curve that moves once a second reads as
+ * stuck. Half a second with two holds keeps the same tolerance and the same
+ * coverage rules and asks one second of stillness instead of three (Ivan,
+ * 2026-11-20: "it needs to create the curve faster").
+ */
+export const CONVERGENCE_CHECK_MS = 500;
 
 /**
  * Maximum drift of the smoothed, tilt-removed residual between checkpoints.
  * 0.4 dB moves a band by about 0.26 dB after `strength` — below audibility. If
- * another second of listening cannot move a band further than that, more
- * listening is pointless.
+ * another half second of listening cannot move a band further than that, the
+ * estimate has settled.
  */
 export const CONVERGENCE_TOLERANCE_DB = 0.4;
-export const CONVERGENCE_HOLDS = 3;
+export const CONVERGENCE_HOLDS = 2;
+
+/**
+ * How far a covered range's estimate may move over a running mode's settle
+ * window and still count as the song's own (`settleWindowMs`), in dB.
+ */
+export const SETTLE_TOLERANCE_DB = 0.75;
 
 /**
  * How long BOTH the weakest region and the mean must fail to improve before we
@@ -320,12 +336,34 @@ export const CONVERGENCE_HOLDS = 3;
 export const STALL_GRACE_MS = 8000;
 export const STALL_IMPROVEMENT = 0.02;
 
+/**
+ * A range whose presence over everything learned (`presence` in the report:
+ * the mean of its allowance, weighted by each frame's loudness) is at or
+ * under this is absent from the record, not slow to fill. Once the full-band
+ * gate has waited out its twenty seconds and called the record band-limited,
+ * such a range has already been shown missing for longer than the stall
+ * rule's eight seconds, so the stall rule is not asked again for it: a record
+ * with no air held at about thirty seconds, twenty of them the gate's wait and
+ * eight more the stall's, and now holds about a second after the wait.
+ * A tenth of the ramp between the two presence lines is under anything a
+ * playing range averages: at its own typical level a range sits about seven
+ * tenths of the way up, and a bar of quiet takes it to a third.
+ */
+export const ABSENT_PRESENCE = 0.1;
+
 /* -------------------------------------------------------------------------
  * Correction limits
  * ---------------------------------------------------------------------- */
 
 /** Below this confidence a band holds its current gain instead of guessing. */
 export const MIN_BAND_CONFIDENCE = 0.4;
+
+/**
+ * How far above `MIN_BAND_CONFIDENCE` a band's confidence is eased in to its
+ * full weight, so a band crossing the floor moves its gain by a little
+ * rather than by four tenths of its correction at once.
+ */
+export const CONFIDENCE_EASE = 0.2;
 
 /**
  * The tilt fit needs leverage. Below a four-octave trusted span straddling the
@@ -339,6 +377,19 @@ export const MIN_BAND_CONFIDENCE = 0.4;
  * fits the curve on paper, sounds terrible, and wastes headroom.
  */
 export const SOLVE_RIDGE = 0.08;
+
+/**
+ * Weight of the neighbour tie in the joint gain solve, as a fraction of the
+ * mean diagonal per third of an octave between two bands: how dear it is for
+ * neighbours to differ. On two still checkpoints of a real song the curve
+ * moved 1.17 dB with none and 0.71 dB at 0.1, and no lower at any strength
+ * up to 1 (the rest is the music). At 0.1 over eight records: steps of the
+ * forming curve over half a decibel 47 to 36, two plays of a song closer on
+ * six of seven (0.87 to 0.66 dB, 0.91 to 0.61) and the same on the seventh,
+ * the held curve's peak within 0.44 dB of before. Ivan chose to hear it
+ * (2026-11-22) knowing it softens a correction one band wide.
+ */
+export const SOLVE_NEIGHBOUR_TIE = 0.1;
 
 export const MIN_TRUSTED_OCTAVES = 4;
 export const TRUSTED_LOW_ANCHOR_HZ = 560;

@@ -97,6 +97,16 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   transform: rotate(-90deg);
 }
 
+// A preset of the listener's own, in any preset list: its curve glyph in the
+// Preset layer's violet their presets wear (`_ownPresets.scss`), over the
+// accent every other row's glyph takes, lit or not. A shared preset from
+// Featured or Community wears it too: a preset made by a person.
+.rich-pick__glyph:is(.is-own, .is-people),
+.rich-pick__item .rich-pick__glyph:is(.is-own, .is-people),
+.rich-pick__item.is-active .rich-pick__glyph:is(.is-own, .is-people) {
+  color: var(--ink-preset);
+}
+
 // The preset that game's sound is playing, after its name ("Counter-Strike 2
 // · Competitive"): quieter than the name, which it qualifies, and separated
 // the way the strength is, with the glyph its Preset chip wears.
@@ -147,7 +157,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   border: 1px solid rgba($red, 0.5);
   border-radius: $radius-xs;
   background: rgba($red, 0.16);
-  color: rgba($white, 0.92);
+  color: color-mix(in srgb, $ink 92%, transparent);
   font-size: $text-small;
   font-weight: $weight-bold;
   line-height: 1.3;

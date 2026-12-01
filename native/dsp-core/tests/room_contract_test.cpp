@@ -93,6 +93,17 @@ int main() {
     max.insert(max.end(), {-40, 1, 0, -20, 1});
   }
   max.insert(max.end(), {10, 200, 1, 0});
+  // The Voice stage at its longest, schema 2 with Voice level, and the
+  // Reverb after it: both joined the bound with the mic's voice level and
+  // reverb (a5058d4ee), and a line built without them fell 16 values short
+  // of it, so this check failed on every build since while the engine was
+  // right.
+  max.insert(max.end(), {FEQ_CHAIN_VOICE_TAG, FEQ_CHAIN_VOICE_LEVEL_SCHEMA,
+                        FEQ_CHAIN_VOICE_LEVEL_FIELDS, 1, 100, 3, 0.5, 1, -50,
+                        15, 200, 2, 150, 1, -18, 12});
+  max.insert(max.end(), {FEQ_CHAIN_REVERB_TAG, FEQ_CHAIN_REVERB_SCHEMA,
+                        FEQ_CHAIN_REVERB_FIELDS, 1, 0, -20, 1.5, 20, 8000,
+                        120, 0.5, 1, 6});
   max.push_back(FEQ_CHAIN_TONE_TAG);
   max.push_back(FEQ_CHAIN_TONE_SCHEMA);
   max.push_back(FEQ_CHAIN_MAX_TONE_BANDS);
@@ -107,9 +118,13 @@ int main() {
             settings.tone.band_count == FEQ_CHAIN_MAX_TONE_BANDS &&
             settings.footsteps.enabled == 1 && settings.footsteps.heavy == 1 &&
             settings.footsteps.environment == 0 && settings.footsteps.voices == 0.5 &&
-            settings.footsteps.duck == 1 && settings.compander.enabled == 1,
-        "the longest payload, 64 bands, Room, Footsteps, Dynamics and a curve, "
-        "fits the shared host/APO bound");
+            settings.footsteps.duck == 1 && settings.compander.enabled == 1 &&
+            settings.voice.enabled == 1 && settings.voice.low_cut_hz == 100 &&
+            settings.voice.level_enabled == 1 &&
+            settings.voice.level_target_db == -18 &&
+            settings.reverb.enabled == 1 && settings.reverb.duck_db == 6,
+        "the longest payload, 64 bands, Room, Footsteps, Dynamics, Voice level, "
+        "Reverb and a curve, fits the shared host/APO bound");
   max.push_back(0);
   check(!decode(max, &settings), "a value beyond the complete rack bound is refused");
   return feq_test::finish();

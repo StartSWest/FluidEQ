@@ -1,15 +1,25 @@
 import { useId } from 'react';
 import {
   WALLPAPER_MOTIONS,
+  type IWallpaperDaylight,
   type IWallpaperWave,
   type TWallpaperMotion,
 } from 'common/wallpaper';
+import {
+  WALLPAPER_FRAME_RATES,
+  type TWallpaperFrameRate,
+} from 'common/wallpaperFrameRate';
 import Glyph from '../community/Glyph';
 import { MIN_GRAPH_WAVE_HEIGHT } from '../utils/graphOverlaySettings';
 import { snapPercent } from '../utils/percentSnaps';
 import { useTranslation } from '../utils/I18nContext';
+import SegmentedControl from '../widgets/SegmentedControl';
 import Switch from '../widgets/Switch';
-import { MOTION_COPY } from './wallpaperCopy';
+import { FRAME_RATE_COPY, MOTION_COPY } from './wallpaperCopy';
+import WallpaperDaylightControl from './WallpaperDaylightControl';
+import rangeFill from '../utils/rangeFill';
+import '../styles/Dsp.scss';
+import './frameRate.scss';
 
 /**
  * The desktop dialog's choices under its monitors (`WallpaperDialog`): how
@@ -72,17 +82,35 @@ interface IWallpaperDialogSettingsProps {
   onWave: (wave: IWallpaperWave) => void;
   follows: boolean;
   onFollows: (follows: boolean) => void;
+  /** The chosen monitors' own time of day, for when they do not follow. */
+  daylight: IWallpaperDaylight;
+  onDaylight: (daylight: IWallpaperDaylight) => void;
+  /** The chosen monitors' scenes answer the mouse over the bare desktop. */
+  interactive: boolean;
+  onInteractive: (interactive: boolean) => void;
+  /** How often every background draws: one setting, like the battery's. */
+  frameRate: TWallpaperFrameRate;
+  onFrameRate: (frameRate: TWallpaperFrameRate) => void;
   pauseOnBattery: boolean;
   onPauseOnBattery: (pause: boolean) => void;
   disabled: boolean;
 }
 
-/** The wave's height and place, following the graph, and battery power. */
+/**
+ * The wave's height and place, following the graph, the time of day when it
+ * does not, the mouse, how often the backgrounds draw, and battery power.
+ */
 export function WallpaperDialogSettings({
   wave,
   onWave,
   follows,
   onFollows,
+  daylight,
+  onDaylight,
+  interactive,
+  onInteractive,
+  frameRate,
+  onFrameRate,
   pauseOnBattery,
   onPauseOnBattery,
   disabled,
@@ -91,6 +119,7 @@ export function WallpaperDialogSettings({
   const waveHeightId = useId();
   const wavePositionId = useId();
   const followId = useId();
+  const mouseId = useId();
   const batteryId = useId();
   return (
     <div className="wallpaper-dialog__settings">
@@ -105,6 +134,11 @@ export function WallpaperDialogSettings({
           max={100}
           step={1}
           value={Math.round(wave.height * 100)}
+          style={rangeFill(
+            Math.round(wave.height * 100),
+            MIN_GRAPH_WAVE_HEIGHT * 100,
+            100,
+          )}
           disabled={disabled}
           onChange={(event) =>
             onWave({
@@ -130,6 +164,7 @@ export function WallpaperDialogSettings({
           max={100}
           step={1}
           value={Math.round(wave.position * 100)}
+          style={rangeFill(Math.round(wave.position * 100), 0, 100)}
           disabled={disabled}
           onChange={(event) =>
             onWave({
@@ -155,6 +190,54 @@ export function WallpaperDialogSettings({
           isDisabled={disabled}
           ariaLabel={t('wallpaper.follow')}
           handleToggle={() => onFollows(!follows)}
+        />
+      </div>
+      <WallpaperDaylightControl
+        value={daylight}
+        onChange={onDaylight}
+        onLive={onDaylight}
+        followsGraph={follows}
+        disabled={disabled}
+      />
+      <div className="wallpaper-dialog__setting">
+        <span className="wallpaper-dialog__setting-copy">
+          <label htmlFor={mouseId}>{t('wallpaper.interactive')}</label>
+          <span>{t('wallpaper.interactive.hint')}</span>
+        </span>
+        <Switch
+          id={mouseId}
+          isOn={interactive}
+          isDisabled={disabled}
+          ariaLabel={t('wallpaper.interactive')}
+          handleToggle={() => onInteractive(!interactive)}
+        />
+      </div>
+      {/* The words under the name say what the choice is for, the same
+          whichever is chosen: a line that changed with it would move the
+          rows under it each time it wrapped differently. What each segment
+          costs is on its own title. */}
+      <div className="wallpaper-dialog__setting wallpaper-rate">
+        <span className="wallpaper-dialog__setting-copy">
+          <span className="wallpaper-rate__name">
+            {t('wallpaper.frameRate')}
+          </span>
+          <span>{t('wallpaper.frameRate.hint')}</span>
+        </span>
+        <SegmentedControl
+          name={t('wallpaper.frameRate')}
+          value={frameRate}
+          isDisabled={disabled}
+          options={WALLPAPER_FRAME_RATES.map((rate) => ({
+            value: rate,
+            label: t(FRAME_RATE_COPY[rate].name),
+            title: t(FRAME_RATE_COPY[rate].hint),
+          }))}
+          onChange={(next) => {
+            const rate = WALLPAPER_FRAME_RATES.find((entry) => entry === next);
+            if (rate) {
+              onFrameRate(rate);
+            }
+          }}
         />
       </div>
       <div className="wallpaper-dialog__setting">

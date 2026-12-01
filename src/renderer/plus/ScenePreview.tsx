@@ -2,11 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { TSceneMaker } from 'common/sceneMaker';
 import type { IScenePack } from 'common/scenePacks';
 import { DEFAULT_SCENE_WAVE, type ISceneWave } from 'common/sceneWave';
+import type { TSceneSurface } from 'common/sceneFailureLog';
 import { useLiveAudioCapture } from '../audio/LiveAudioContext';
 import type { ISceneFrame } from '../graph/sceneGl';
+import type { ISceneDrawReport } from '../graph/sceneRunnerTypes';
 import { createSceneInteraction } from '../graph/sceneInteraction';
+import { readSceneCameraControl } from '../utils/sceneCameraControlStore';
+
 import SceneViewReset from '../graph/SceneViewReset';
 import { studioSpectrumRect } from '../studio/studioWave';
+import { lastSceneBuild, reportSceneBuilt } from '../utils/sceneBuilds';
 import useSceneRunner, {
   type ISceneSource,
   type ISceneTuning,
@@ -27,13 +32,27 @@ interface IScenePreviewProps {
   pack: IScenePack;
   label: string;
   onTrouble: (trouble: TPreviewTrouble) => void;
-  /** After every frame drawn, with the frame. */
-  onDrawn?: (frame: ISceneFrame, canvas?: HTMLCanvasElement) => void;
+  /**
+   * A newer version would not build and an earlier one plays on in its
+   * place (`ISceneSource.versionFailed`). Absent, nothing is told.
+   */
+  onVersionFailed?: () => void;
+  /**
+   * After every frame drawn, with the frame, and what drawing it cost: the
+   * admin's review page reads the scene's frame time from it.
+   */
+  onDrawn?: (
+    frame: ISceneFrame,
+    canvas?: HTMLCanvasElement,
+    report?: ISceneDrawReport,
+  ) => void;
   /** Replaces what the scene hears — the Studio's test signals. */
   shapeFrame?: (frame: ISceneFrame) => ISceneFrame;
   /** The member's settings over the pack's — the Studio's, in Publish. */
   tuning?: ISceneTuning;
   captureFrames?: boolean;
+  /** Recording output, independent of this preview's CSS size and DPI. */
+  captureSize?: { width: number; height: number };
   /**
    * Where the wave stands, for a preview that plays the listener's own
    * visualizer — the Library's player, its EQ screen, the backdrop behind a
@@ -42,6 +61,28 @@ interface IScenePreviewProps {
    * review show a scene as its maker framed it.
    */
   wave?: ISceneWave;
+  /**
+   * The time of day to draw at, read every frame; absent, the page's
+   * (Brightness or the listener's own choice). The Publish dialog sets its
+   * own, so the cover and the preview video are shot at the hour the maker
+   * picks there.
+   */
+  daylight?: () => number;
+  /** The blur laid over the preview, in CSS pixels (`ISceneRunnerOptions`). */
+  blurPx?: number;
+  /**
+   * The look this scene is, where it plays one of the listener's looks: a
+   * version of it that will not compile then gives way to the last one that
+   * built here (`sceneBuilds.ts`) instead of the trouble below. With the
+   * revision the pack is, a version that builds is kept as that last one.
+   */
+  look?: { lookId: string; revision?: string };
+  /**
+   * Where it plays, for the log's line when it does not
+   * (`common/sceneFailureLog.ts`): the Library's player and the stages that
+   * play the graph's look say `player`; every other preview is `preview`.
+   */
+  surface?: TSceneSurface;
 }
 
 /**
@@ -62,11 +103,17 @@ export default function ScenePreview({
   pack,
   label,
   onTrouble,
+  onVersionFailed,
   onDrawn,
   shapeFrame,
   tuning,
   captureFrames,
+  captureSize,
   wave: listenerWave,
+  daylight,
+  blurPx,
+  look,
+  surface = 'preview',
 }: IScenePreviewProps) {
   const frameRef = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ width: 0, height: 0 });
@@ -98,10 +145,17 @@ export default function ScenePreview({
   packRef.current = pack;
   const troubleRef = useRef(onTrouble);
   troubleRef.current = onTrouble;
+  const versionFailedRef = useRef(onVersionFailed);
+  versionFailedRef.current = onVersionFailed;
+  const tellsVersions = onVersionFailed !== undefined;
 
+  const lookId = look?.lookId;
+  const lookRevision = look?.revision;
   const source = useMemo<ISceneSource>(
     () => ({
       identity,
+      surface,
+      ...(lookId !== undefined ? { lookId } : {}),
       version: String(packRef.current.version),
       name: packRef.current.names.en,
       load: () => Promise.resolve(packRef.current),
@@ -112,18 +166,38 @@ export default function ScenePreview({
         troubleRef.current(reason === 'compile' ? 'compile' : 'unavailable');
       },
       tooSlow: () => troubleRef.current('heavy'),
+      ...(tellsVersions
+        ? { versionFailed: () => versionFailedRef.current?.() }
+        : {}),
+      ...(lookId !== undefined
+        ? {
+            lastBuilt: () => lastSceneBuild(lookId),
+            built: () => {
+              if (lookRevision !== undefined) {
+                reportSceneBuilt(lookId, lookRevision);
+              }
+            },
+          }
+        : {}),
       madeBy,
     }),
-    [identity, madeBy],
+    [identity, madeBy, lookId, lookRevision, surface, tellsVersions],
   );
 
   const drawnRef = useRef(onDrawn);
   drawnRef.current = onDrawn;
   const drawn = useCallback(
-    (frame: ISceneFrame) =>
+    (
+      frame: ISceneFrame,
+      _scale: number,
+      _accent: number,
+      _heard: ISceneFrame,
+      report: ISceneDrawReport,
+    ) =>
       drawnRef.current?.(
         frame,
         frameRef.current?.querySelector('canvas') ?? undefined,
+        report,
       ),
     [],
   );
@@ -147,16 +221,22 @@ export default function ScenePreview({
   // at all. Where one only decorates - a banner under its own overlay, a
   // backdrop that takes no pointer - no press ever arrives, and nothing here
   // needs telling so.
-  const interaction = useMemo(createSceneInteraction, []);
+  const interaction = useMemo(
+    () => createSceneInteraction(readSceneCameraControl),
+    [],
+  );
 
   const sceneRef = useSceneRunner({
     captureFrames,
+    captureSize,
     source,
     width: box.width,
     height: box.height,
     spectrumRect,
     shapeFrame,
     ...(tuning ? { tuning } : {}),
+    ...(daylight ? { daylight } : {}),
+    ...(blurPx ? { blurPx } : {}),
     onDrawn: drawn,
     interaction,
   });
@@ -169,8 +249,6 @@ export default function ScenePreview({
     }
     return interaction.attach(frame, {
       frame: () => host.getBoundingClientRect(),
-      turns: () => true,
-      grabs: () => true,
     });
   }, [interaction, sceneRef]);
 

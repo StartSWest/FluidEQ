@@ -1,0 +1,454 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License version 3 or later.
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'dialog' as dialog;
+@use 'spacing' as *;
+@use 'theme' as *;
+
+// The account panel before anybody is signed in. Approved on 2026-11-13 ("I
+// love that login") and made fuller on 2026-11-19 ("improve and nicefy all
+// login screens"): the rail is a wall of FluidEQ's scenes with the logo, a
+// large title and what an account gets (`AccountWelcome`); the form on the
+// right has Google as the big button and email as the quiet way, and the
+// emailed code is six boxes (`CodeBoxes`). No drop shadow anywhere on it
+// ("no dropshadow always clean").
+
+// ---------------------------------------------------------------- the rail
+
+// The rail a little narrower than the form. Wide only; the window's narrow
+// layout stacks the frame (`DialogFrame.scss`) and must keep doing so.
+@media (min-width: #{$bp-md + 1px}) {
+  .dialog-frame.account.account--welcome {
+    @include dialog.size(880px, 720px);
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+
+    > .dialog-frame__body {
+      padding-inline: 40px;
+    }
+  }
+}
+
+.account--welcome {
+  // No glyph tile: the logo stands under the wall instead.
+  .dialog-frame__tile {
+    display: none;
+  }
+
+  .dialog-frame__rail {
+    gap: 16px;
+    padding-bottom: 24px;
+    background:
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, $secondary-default 9%, transparent),
+        transparent 55%
+      ),
+      color-mix(in srgb, $surface-base 24%, transparent);
+  }
+
+  .dialog-frame__rail--covered {
+    padding-top: 0;
+  }
+
+  // The cover is the wall and the logo, in the rail's flow: edge to edge
+  // across the top, never cut to the frame's fixed picture height.
+  .dialog-frame__cover {
+    height: auto;
+    margin: 0 -22px 0 -24px;
+    overflow: visible;
+    mask-image: none;
+
+    > * {
+      height: auto;
+    }
+  }
+
+  .dialog-frame__heading {
+    gap: 8px;
+  }
+
+  .dialog-frame__title {
+    font-size: 1.6rem;
+    line-height: 1.15;
+    @include tracking(-0.01em);
+    text-wrap: balance;
+  }
+
+  .dialog-frame__description {
+    font-size: $text-lead;
+    text-wrap: pretty;
+  }
+
+  // The form in the middle of its half: at the top it left the rail's height
+  // of empty floor under the email button.
+  .dialog-frame__body {
+    align-content: center;
+  }
+}
+
+.account-welcome__cover {
+  position: relative;
+  display: grid;
+  gap: 4px;
+
+  // On the wall's right, over its fade: the starter credits.
+  .credit-coin {
+    --coin: 60px;
+    position: absolute;
+    z-index: 1;
+    top: 104px;
+    right: 22px;
+  }
+}
+
+// Three rows of scenes, turned a little and running off the rail's edges,
+// fading into the rail at their foot.
+.account-welcome__wall {
+  height: 172px;
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, $black 40%, transparent);
+}
+
+.account-welcome__tiles {
+  display: grid;
+  width: 140%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: -46px 0 0 -14%;
+  transform: rotate(-8deg);
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: $radius-m;
+  }
+}
+
+.account-welcome__brand {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 10px;
+  margin: -8px 22px 0 24px;
+}
+
+.account-welcome__mark.brand-mark {
+  width: 36px;
+  height: 36px;
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.account-welcome__word {
+  color: $text-primary;
+  font-size: 1.15rem;
+  font-weight: $weight-bold;
+}
+
+.account-welcome__eq {
+  color: transparent;
+  background: linear-gradient(90deg, #00e5cf, #27b8ff 60%, #7a95ff);
+  background-clip: text;
+}
+
+.account-welcome__rail {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: space-between;
+  gap: 22px;
+}
+
+.account-welcome__list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: $text-muted;
+    font-size: $text-body;
+    line-height: 1.4;
+  }
+}
+
+// What an account keeps, each line led by its picture on a small tile.
+.account-welcome__ico {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: $text-accent;
+  background: color-mix(in srgb, $secondary-default 13%, transparent);
+  border-radius: $radius-s;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+// The three steps, their numbers joined by a thread down the side.
+.account-welcome__steps {
+  position: relative;
+  gap: 14px;
+
+  &::before {
+    position: absolute;
+    inset: 14px auto 14px 13px;
+    width: 1px;
+    background: color-mix(in srgb, $secondary-default 35%, transparent);
+    content: '';
+  }
+
+  li {
+    position: relative;
+  }
+
+  li.is-now {
+    color: $text-primary;
+    font-weight: $weight-semibold;
+  }
+
+  li.is-done {
+    color: $text-faint;
+  }
+}
+
+.account-welcome__n {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: $text-accent;
+  font-size: $text-small;
+  font-weight: $weight-bold;
+  background: $surface-panel;
+  border: 1px solid color-mix(in srgb, $secondary-light 45%, transparent);
+  border-radius: 50%;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .is-now & {
+    color: $on-accent;
+    background: $secondary-light;
+    border-color: $secondary-light;
+  }
+
+  .is-done & {
+    background: color-mix(in srgb, $secondary-default 18%, $surface-panel);
+  }
+}
+
+.account-welcome__foot {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+.account-welcome__free {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: $text-faint;
+  font-size: $text-small;
+  line-height: 1.45;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+    color: $text-accent;
+  }
+}
+
+// ---------------------------------------------------------------- the form
+
+.account-form__step {
+  color: $text-accent;
+  font-size: $text-eyebrow;
+  font-weight: $weight-semibold;
+  @include tracking(0.12em);
+  text-transform: uppercase;
+}
+
+// A form's own heading where there are no tabs: the code, the reset.
+.account-form__title {
+  margin: 0;
+  color: $text-primary;
+  font-size: 1.4rem;
+  font-weight: $weight-bold;
+  @include tracking(-0.01em);
+}
+
+// A step's one loud button, across the form.
+.button.account-form__loud {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+  font-size: $text-lead;
+  font-weight: $weight-bold;
+}
+
+// Email's way in, under Google's: quiet, the form's full width.
+.button.account-form__quiet {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+  font-size: $text-lead;
+}
+
+.account-form__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+
+// Back to sign in, over the reset's heading: the way back says where.
+.account-form__back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+// What a press did, in place of the link that did it ("Sent again").
+.account-form__done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: $text-accent;
+  font-size: $text-body;
+  font-weight: $weight-semibold;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+// ---------------------------------------------------------------- the code
+
+.code-boxes {
+  position: relative;
+  display: block;
+  margin: 4px 0;
+}
+
+// Read by screen readers, not drawn: the heading above already says it.
+.code-boxes__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// The real field, over the boxes: it takes the typing, the paste and the
+// system's code fill; only its drawing is hidden.
+.code-boxes__input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  color: transparent;
+  caret-color: transparent;
+  background: transparent;
+  border: 0;
+  outline: none;
+  cursor: text;
+
+  &::selection {
+    background: transparent;
+  }
+}
+
+.code-boxes__row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.code-boxes__box {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  font-size: 1.4rem;
+  font-weight: $weight-bold;
+  border-radius: $radius-s;
+  transition:
+    border-color 120ms,
+    box-shadow 120ms;
+  @include field-surface;
+  @include field-focus;
+
+  .code-boxes:focus-within &.is-next {
+    border-color: $border-field-focus;
+  }
+
+  .code-boxes__input[aria-invalid='true'] + .code-boxes__row & {
+    border-color: color-mix(in srgb, $amber 70%, transparent);
+  }
+}
+
+// Narrow: the wall shorter, the coin beside the logo, and the lists left out
+// so the form is on screen without scrolling.
+@media (max-width: $bp-md) {
+  .account--welcome {
+    .dialog-frame__cover {
+      display: block;
+      margin-top: -16px;
+    }
+
+    .dialog-frame__rail {
+      max-height: none;
+    }
+
+    .dialog-frame__title {
+      font-size: 1.3rem;
+    }
+
+    .account-welcome__wall {
+      height: 112px;
+    }
+
+    .account-welcome__cover .credit-coin {
+      --coin: 46px;
+      top: 58px;
+    }
+
+    .account-welcome__rail {
+      display: none;
+    }
+  }
+}

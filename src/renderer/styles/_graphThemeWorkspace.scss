@@ -80,9 +80,9 @@ it under the terms of the GNU General Public License version 3 or later.
     visibility: hidden;
   }
 
-  // Another program's song is the one picture drawn through here: its cover
-  // (`SystemStageArt`) stands behind the graph with no pane of ours under it,
-  // and `has-stage-art` on the root is the only sign of it. The pane above
+  // A stage picture drawn through here (`LibraryStageArt`) stands behind the
+  // graph with no pane of ours under it, and `has-stage-art` on the root is
+  // the only sign of it. The pane above
   // still goes — the column is lifted over the cover, pane and all — but the
   // card stays as clear as the see-through slider says, and keeps the slider.
   // Solid black here hid the cover entirely.
@@ -153,9 +153,24 @@ it under the terms of the GNU General Public License version 3 or later.
   border: 0;
   background: none;
   box-shadow: none;
+  // The video's fixed layer spans the window, not this panel: inline-size
+  // containment would make the panel its containing block, as
+  // `is-video-full` says of the same stage.
+  container-type: normal;
 
-  > :not(.library-video-stage) {
+  // The video lives in the content column (`.library-main`, first in it, so
+  // hiding the shelf never remounts it), not on this panel. Hiding every
+  // child but the stage hid the column, and the film under a full-screen
+  // graph was heard and never seen (Ivan, 2026-11-15: "it doesn't show the
+  // video, I can hear it playing but not see it").
+  > :not(.library-main),
+  .library-main > :not(.library-video-stage) {
     display: none;
+  }
+
+  .library-main {
+    padding: 0;
+    overflow: visible;
   }
 }
 
@@ -332,9 +347,9 @@ it under the terms of the GNU General Public License version 3 or later.
 // Only the shape of the strip, never its surface.
 //
 // This used to carry a `panel-surface` of its own, from when the controls
-// inside it had none and needed something to sit on over a video. Each has a
-// face of its own now (`.graph-legend-group`), and a surface under them gave
-// full screen a card inside a card, with two borders a few pixels apart.
+// inside it had none and needed something to sit on over a video. Each piece
+// is a crystal of its own now (`GraphGallery.scss`), and a surface under them
+// gave full screen a card inside a card, with two borders a few pixels apart.
 //
 // The positioning that used to live here has gone with the absolute layout.
 // `left: auto` existed to let a strip pinned to both edges shrink back to its
@@ -342,18 +357,10 @@ it under the terms of the GNU General Public License version 3 or later.
 // in it, and `justify-content: flex-end` keeps it against the same edge in
 // every mode. One rule instead of two that had to agree.
 
-// Not scoped to a mode, because there is no longer a mode to scope to.
-//
-// These used to sit under `.app-workspace.is-app-full`, so the toolbar only
-// ever faded once the window itself had gone full screen. It fades in every
-// view now: the strip lies across the top of the plot, which is where the peaks
-// go, and it holds controls you reach for occasionally and then look past for
-// minutes.
-//
-// Whether it may fade at all is the store's question, not the cascade's —
-// `is-idle` is only ever applied while it is watching. Two things deciding the
-// same question is how they come to disagree, and here they did.
-.live-output-controls,
+// The graph's strip fades in every view, as every page's row does
+// (`ViewBar.scss`): it lies across the top of the plot, where the peaks go,
+// and holds controls reached for occasionally and then looked past for
+// minutes. Whether it may fade at all is the store's question (`is-idle`).
 .fullscreen-chrome {
   // Slower out than in. Coming back should feel immediate — the pointer has
   // just moved and something is being reached for — while leaving should not
@@ -361,7 +368,6 @@ it under the terms of the GNU General Public License version 3 or later.
   transition: opacity 320ms ease;
 }
 
-.live-output-controls.is-idle,
 .fullscreen-chrome.is-idle {
   opacity: 0;
   // Nothing invisible takes a click. Without this the strip is still there to
@@ -534,9 +540,11 @@ it under the terms of the GNU General Public License version 3 or later.
   opacity: 0;
   transform: translateY(-100%);
   pointer-events: none;
+  // The transport's timing, which the side panels take too (App.scss, "The
+  // full-screen frame moves as one").
   transition:
-    opacity $motion-base ease,
-    transform $motion-base ease;
+    opacity $motion-base $ease-out,
+    transform $motion-base $ease-out;
 }
 
 #root:not(.is-chrome-idle)
@@ -544,6 +552,49 @@ it under the terms of the GNU General Public License version 3 or later.
   opacity: 1;
   transform: none;
   pointer-events: auto;
+}
+
+// THE HEADER OVER A FULL SCREEN wears the face every strip over a picture
+// wears (`$surface-strip`; Ivan, 2026-11-17: "always that background colour
+// and that same transparency"), never the window's opaque floor.
+//
+// Its own face only while the page's row is away, which over a full screen
+// is only when the header is pinned. While the row is out its band already
+// runs from the window's top behind the header (`ViewBar.scss`), so the
+// header lays nothing of its own: two layers of a see-through face are a
+// darker one, and the header would stand as a darker block on top of the row
+// it is the head of. It lost the opaque floor's subpixel text for it, as the
+// row and the EQ's tab row already had.
+.window-titlebar:has(~ .app-workspace.is-app-full) {
+  background: $surface-strip;
+}
+
+#root:not(.is-chrome-idle)
+  > .window-titlebar:has(~ .app-workspace.is-app-full) {
+  background: transparent;
+}
+
+// The strips' words take the halo the EQ page's take once a quarter of the
+// picture comes through their face (`has-scene-panel-ink`, `scenePanels.ts`),
+// so a strip thinned by the one Transparency still reads as the EQ's row
+// does: the window's own words, lifted by a halo running the other way to
+// them (`window-ink-halo`). Inherited, so the container is enough.
+:root.has-scene-panel-ink {
+  .window-titlebar:has(~ .app-workspace.is-app-full),
+  .app-workspace.is-app-full .view-bar,
+  .now-playing-bar.is-floating {
+    @include window-ink-halo;
+  }
+}
+
+// And the row arrives and leaves on the header's and the transport's time,
+// both ways: its band is the header's face here, and the band lingering the
+// row's usual half second after the header's words had gone read as a strip
+// left behind (Ivan, 2026-11-17: "always all together").
+.app-workspace.is-app-full .view-bar,
+.app-workspace.is-app-full .view-bar.is-idle {
+  transition-duration: $motion-base;
+  transition-timing-function: $ease-out;
 }
 
 // The padding goes either way, and the bar floats.
@@ -584,28 +635,59 @@ it under the terms of the GNU General Public License version 3 or later.
   top: calc(#{$title-bar-height} + #{$graph-strip-inset});
 }
 
+// With the header away the row stands where it does under the header, in the
+// middle of every page's band (`$view-bar-height`), its centre where the
+// Karaoke row's is (`_karaokeStage.scss`) — so the full-screen icons at the
+// end of either row are in the same place (Ivan, 2026-11-16: "those top
+// options always at the same level").
 .app-workspace.is-app-full .live-output-controls {
-  transition: top $motion-base ease;
+  top: $graph-strip-inset;
+  transition:
+    opacity $motion-base ease,
+    top $motion-base ease,
+    bottom $motion-base ease;
 }
 
-// In full screen the same shade, across the whole window and from its top
-// edge — behind the header, so there is no gap between it and the options
-// (Ivan, 2026-09-27: "same on fullscreen and make the whole line darker, not
-// just under the options", "leave no gap between the header and the
-// options"). The graph is the window there, so a reach past every side is
-// cut by the window's own edges; the strip's insets move with the header and
-// the side panel, and chasing each of them would leave a sliver somewhere.
-.app-workspace.is-app-full .live-output-controls::before {
+// The look's credit at the plot's foot stands clear of the floating
+// transport, which comes and goes with it on the frame's one clock.
+#root.has-now-playing.is-floating-bar:not(.is-bar-idle)
+  .app-workspace.is-app-full
+  .live-output-controls {
+  bottom: calc(var(--now-playing-bar-height, 0px) + #{$spacing-s});
+}
+
+// THE BAND UNDER THE OPTIONS is every page's (`ViewBar.scss`), from the
+// window's top across the whole window in full screen. Over the graph only
+// where the graph has the window: in its pane the strip lies over the top of
+// the plot, where the peaks go, and a shade there was taken off the same day
+// it arrived (2026-09-27: "I hate the dropshadow that shows when options pane
+// open, remove"). Under the strip's row whatever of every page's band its
+// inset over the row leaves (`$view-bar-height`).
+.live-output-controls {
+  --view-bar-foot: #{$view-bar-height - $graph-strip-inset -
+    $graph-strip-button};
+}
+
+.graph-wrapper > .live-output-controls::before {
+  content: none;
+}
+
+// It ends under the corner's row, as it ended under the whole strip when the
+// strip was that row: the strip runs the plot's height now, for the gallery
+// (`GraphGallery.scss`), and a band to its foot would cover the picture.
+.center-workspace.is-graph-full .graph-wrapper > .live-output-controls::before {
   top: -100vh;
   right: -100vw;
+  bottom: auto;
   left: -100vw;
+  height: calc(100vh + #{$graph-strip-button} + var(--view-bar-foot, 0px));
+  content: '';
 }
 
 .app-workspace.is-app-full.has-top-bar .live-output-controls {
   // Where it ends across is the sound panel's rail's to say (`App.scss`).
-  // Karaoke's own fullscreen toolbar sits 9px inside a stage that starts 8px
-  // below the titlebar. Use the same combined inset so swapping the Karaoke
-  // toolbar for the graph toolbar does not move the controls or alter the gap
+  // Under the header the same 13px as with it away, so swapping the
+  // Karaoke's row for the graph's does not move the controls or alter the gap
   // beneath them.
   top: calc(#{$title-bar-height} + #{$graph-strip-inset});
 }
@@ -629,7 +711,7 @@ it under the terms of the GNU General Public License version 3 or later.
 // (see `idleChrome`), so this reservation cannot disappear under the pointer.
 // Once the pointer exits both, the chrome can fade and the preview gets the
 // room back without moving a control somebody is reaching for.
-#root.has-now-playing.is-floating-bar:not(.is-chrome-idle)
+#root.has-now-playing.is-floating-bar:not(.is-bar-idle)
   .app-workspace.is-app-full
   .look-designer {
   bottom: calc(var(--now-playing-bar-height, 0px) + 8px);
@@ -879,26 +961,18 @@ it under the terms of the GNU General Public License version 3 or later.
   )
   > .graph-wrapper.has-playback-backdrop {
   backdrop-filter: none;
-  --graph-scene-opacity: var(--graph-overlay-opacity, 1);
-  --graph-scene-visibility: var(--graph-overlay-scene-visibility, visible);
 }
 
-// Expanded on a page with no picture: the page folds away and the graph takes
-// its height (`isGraphGrown` in `App.tsx`).
-//
-// Not `is-graph-full`, so none of the overlay above applies: the graph keeps
-// the card it has at the normal size — rounded, in from the column's sides,
-// floating on the window's picture under the Backdrop — and the EQ page's head
-// keeps its place over it (Ivan, 2026-10-18: "it cannot do that sharp corner
-// they need to be just expanding the graph and hiding the eq"). The page is
-// collapsed rather than taken out with `display`: the bands panel scrolls,
-// and a scroll container taken out of the layout comes back at its top.
-.center-workspace.is-graph-grown > .middle-content {
-  height: 0;
-  min-height: 0;
-  flex: 0 0 0;
-  overflow: hidden;
-  visibility: hidden;
+// Over the Karaoke's stage or the Library's picture alike, a scene on the
+// graph follows the see-through slider, so the picture under it shows (Ivan,
+// 2026-11-16: "on the library ... show the cover and the see-through and
+// everything"). The Library keeps the graph's own blur; the Karaoke blurs its
+// scenery itself (above). Under the Library's scene that picture is the
+// record's wash alone: the record itself stands in front of the scene
+// (`LibraryStageArt`, `chart-scene-front`), out of reach of both.
+.center-workspace.is-graph-full > .graph-wrapper.has-playback-backdrop {
+  --graph-scene-opacity: var(--graph-overlay-opacity, 1);
+  --graph-scene-visibility: var(--graph-overlay-scene-visibility, visible);
 }
 
 // Fullscreen graph over Karaoke: join the pet to the lower overlay dock rather
@@ -915,5 +989,38 @@ it under the terms of the GNU General Public License version 3 or later.
   > .support-pet {
     transform: scale(1.25);
     transform-origin: left bottom;
+  }
+}
+
+// A full-screen graph over the Karaoke is the session's background and
+// nothing more (Ivan, 2026-11-16: "the graph needs to show behind the
+// playlist, not on top of it, and the lyrics too; the graph is only a
+// background for the karaoke session"). The page is lifted over the graph,
+// clear where it has no surface of its own, so the drawing runs behind the
+// words and the playlist card; the Karaoke's own picture stands down, since
+// the graph is the picture now. A double click anywhere still leaves full
+// screen (`App`'s capture on the column).
+.center-workspace.is-graph-full:has(
+    .workspace-tab-panel--karaoke.is-graph-overlay:not(.is-hidden)
+  ) {
+  > .middle-content {
+    position: relative;
+    z-index: 3;
+  }
+
+  > .graph-wrapper {
+    pointer-events: none;
+  }
+
+  .workspace-tab-panel--karaoke.is-graph-overlay {
+    background: none;
+
+    .karaoke-workspace__stage {
+      background: none;
+    }
+
+    .karaoke-backdrop {
+      display: none;
+    }
   }
 }

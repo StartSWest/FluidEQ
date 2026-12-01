@@ -21,10 +21,7 @@ import { DspHostSupervisor } from '../../src/main/dspHost/supervisor';
 import { findDspHostExecutable } from '../../src/main/dspHost/hostPath';
 import { NATIVE_DSP_PARAMETERS } from '../../src/common/dsp/nativeParameters';
 import { IDspDiagnosticEvent } from '../../src/common/dsp/diagnostics';
-import {
-  IHostAnalysis,
-  IHostTelemetry,
-} from '../../src/main/dspHost/wire';
+import { IHostAnalysis, IHostTelemetry } from '../../src/main/dspHost/wire';
 
 let failures = 0;
 const check = (condition: boolean, what: string) => {
@@ -85,7 +82,11 @@ const main = async () => {
     'the handshake agrees on the parameter table',
   );
   check(
-    supervisor.getHandshake()?.backend === 'wasapi-shared',
+    // Windows has the one backend; Linux picks PipeWire or ALSA at launch.
+    (process.platform === 'linux'
+      ? ['pipewire', 'alsa']
+      : ['wasapi-shared']
+    ).includes(supervisor.getHandshake()?.backend ?? ''),
     `the backend is reported (${supervisor.getHandshake()?.backend})`,
   );
   check(typeof supervisor.getPid() === 'number', 'the host pid is available');
@@ -163,9 +164,7 @@ const main = async () => {
     );
   }
   check(
-    diagnostics
-      .slice(diagnosticsBefore)
-      .some((event) => event.code === 3003),
+    diagnostics.slice(diagnosticsBefore).some((event) => event.code === 3003),
     'the exit is reported once as a diagnostic',
   );
   // The snapshot was re-sent by the supervisor, not by the caller. A host that
@@ -204,7 +203,10 @@ const main = async () => {
   const exhaustedReports = diagnostics.filter(
     (event) => event.code === 3004,
   ).length;
-  check(exhaustedReports === 1, `it is reported once, not repeatedly (${exhaustedReports})`);
+  check(
+    exhaustedReports === 1,
+    `it is reported once, not repeatedly (${exhaustedReports})`,
+  );
 
   let rejectedAfterFailure = false;
   try {

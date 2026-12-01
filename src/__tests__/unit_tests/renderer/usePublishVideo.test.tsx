@@ -13,6 +13,8 @@ const takes: {
   reject: (error: Error) => void;
   cancel: jest.Mock;
   frame: jest.Mock;
+  pause: jest.Mock;
+  resume: jest.Mock;
 }[] = [];
 const preview = () => ({
   blob: new Blob(['clip']),
@@ -37,10 +39,12 @@ beforeEach(() => {
     configurable: true,
     value: revoked,
   });
-  jest.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
-    queuedFrame = callback;
-    return 42;
-  });
+  jest
+    .spyOn(window, 'requestAnimationFrame')
+    .mockImplementation((callback: FrameRequestCallback) => {
+      queuedFrame = callback;
+      return 42;
+    });
   jest.spyOn(window, 'cancelAnimationFrame').mockImplementation(cancelledFrame);
   jest
     .mocked(createPreviewVideoRecorder)
@@ -55,12 +59,120 @@ beforeEach(() => {
         fail(new DOMException('cancelled', 'AbortError')),
       );
       const frame = jest.fn();
-      takes.push({ resolve: complete, reject: fail, cancel, frame });
+      const pause = jest.fn();
+      const resume = jest.fn();
+      takes.push({
+        resolve: complete,
+        reject: fail,
+        cancel,
+        frame,
+        pause,
+        resume,
+      });
       progress({ phase: 'preparing' });
-      return { result, frame, cancel };
+      return { result, frame, cancel, pause, resume };
     });
 });
 afterEach(() => jest.restoreAllMocks());
+
+// The press on Send: nothing is recorded before it (2026-11-23).
+const press = (capture: ReturnType<typeof usePublishVideo>) => {
+  act(() => capture.record());
+};
+
+const draw = (capture: ReturnType<typeof usePublishVideo>) => {
+  act(() => {
+    capture.input(true);
+    capture.frame(document.createElement('canvas'));
+    queuedFrame?.(100);
+  });
+};
+
+// The dialog used to start a take the moment it opened, on whatever was
+// playing; the take now waits for Send (Ivan, 2026-11-23), however much
+// sound and however many drawn frames arrive before it.
+it('records nothing before the press, however long the scene plays', () => {
+  const { result } = renderHook(() =>
+    usePublishVideo('source', 'Preview', jest.fn()),
+  );
+  expect(result.current.state.phase).toBe('idle');
+  draw(result.current);
+  draw(result.current);
+  expect(createPreviewVideoRecorder).not.toHaveBeenCalled();
+  expect(result.current.state.phase).toBe('idle');
+  press(result.current);
+  expect(result.current.state.phase).toBe('waiting');
+  draw(result.current);
+  expect(createPreviewVideoRecorder).toHaveBeenCalledTimes(1);
+});
+
+it('creates no recorder or countdown before real audio and a drawn frame', () => {
+  const { result } = renderHook(() =>
+    usePublishVideo('source', 'Preview', jest.fn()),
+  );
+  press(result.current);
+  expect(result.current.state.phase).toBe('waiting');
+  act(() => result.current.frame(document.createElement('canvas')));
+  expect(createPreviewVideoRecorder).not.toHaveBeenCalled();
+  act(() => result.current.input(true));
+  expect(createPreviewVideoRecorder).not.toHaveBeenCalled();
+  draw(result.current);
+  expect(createPreviewVideoRecorder).toHaveBeenCalledTimes(1);
+});
+
+// A quiet bar in the music used to throw the take away and start again, so a
+// song with pauses never finished one (2026-11-07). Silence now holds it.
+it('holds a take through silence and carries it on with the sound', async () => {
+  const changed = jest.fn();
+  const { result } = renderHook(() =>
+    usePublishVideo('source', 'Preview', changed),
+  );
+  press(result.current);
+  draw(result.current);
+  act(() => result.current.input(false));
+  expect(takes[0].pause).toHaveBeenCalledTimes(1);
+  expect(takes[0].cancel).not.toHaveBeenCalled();
+  expect(result.current.state.phase).not.toBe('waiting');
+  act(() => result.current.input(true));
+  expect(takes[0].resume).toHaveBeenCalledTimes(1);
+  await act(async () => takes[0].resolve(preview()));
+  expect(takes).toHaveLength(1);
+  expect(result.current.state.phase).toBe('ready');
+  expect(changed).toHaveBeenLastCalledWith(
+    expect.objectContaining({ durationMs: 10000 }),
+  );
+});
+
+it('keeps a completion that lands after a cancel off the dialog', async () => {
+  const changed = jest.fn();
+  const { result } = renderHook(() =>
+    usePublishVideo('source', 'Preview', changed),
+  );
+  press(result.current);
+  draw(result.current);
+  takes[0].cancel.mockImplementation(() => undefined);
+  act(() => result.current.cancel());
+  await act(async () => takes[0].resolve(preview()));
+  expect(created).not.toHaveBeenCalled();
+  expect(result.current.state.phase).toBe('cancelled');
+});
+
+it('rechecks audio at the queued paint and honours cancellation while waiting', () => {
+  const { result } = renderHook(() =>
+    usePublishVideo('source', 'Preview', jest.fn()),
+  );
+  press(result.current);
+  act(() => {
+    result.current.input(true);
+    result.current.frame(document.createElement('canvas'));
+    result.current.input(false);
+    queuedFrame?.(100);
+  });
+  expect(takes).toHaveLength(0);
+  act(() => result.current.cancel());
+  draw(result.current);
+  expect(takes).toHaveLength(0);
+});
 
 it('invalidates a ready clip when project, version, content or settings identity changes', async () => {
   const changed = jest.fn();
@@ -68,15 +180,21 @@ it('invalidates a ready clip when project, version, content or settings identity
     (source) => usePublishVideo(source, 'Preview', changed),
     { initialProps: 'project:a/version:1/settings:old' },
   );
+  press(result.current);
+  draw(result.current);
   await act(async () => {
     takes[0].resolve(preview());
   });
   expect(result.current.state.phase).toBe('ready');
   rerender('project:a/version:1/settings:new');
-  expect(result.current.state.phase).toBe('preparing');
+  // Let go, and not recorded again until the next press.
+  expect(result.current.state.phase).toBe('idle');
   expect(changed).toHaveBeenLastCalledWith(undefined);
-  expect(takes[0].cancel).toHaveBeenCalled();
   expect(revoked).toHaveBeenCalledWith('blob:take-1');
+  draw(result.current);
+  expect(takes).toHaveLength(1);
+  press(result.current);
+  draw(result.current);
   expect(takes).toHaveLength(2);
   unmount();
 });
@@ -87,13 +205,17 @@ it('ignores an old recording that finishes after a replacement source mounts', a
     (source) => usePublishVideo(source, 'Preview', changed),
     { initialProps: 'first' },
   );
+  press(result.current);
+  draw(result.current);
   takes[0].cancel.mockImplementation(() => undefined);
   rerender('second');
   await act(async () => {
     takes[0].resolve(preview());
   });
   expect(created).not.toHaveBeenCalled();
-  expect(result.current.state.phase).toBe('preparing');
+  expect(result.current.state.phase).toBe('idle');
+  press(result.current);
+  draw(result.current);
   await act(async () => {
     takes[1].resolve(preview());
   });
@@ -107,12 +229,15 @@ it('re-records from a fresh capture and revokes the old playable URL', async () 
   const { result, unmount } = renderHook(() =>
     usePublishVideo('same-source', 'Preview', jest.fn()),
   );
+  press(result.current);
+  draw(result.current);
   await act(async () => {
     takes[0].resolve(preview());
   });
-  act(() => result.current.retry());
+  press(result.current);
   expect(revoked).toHaveBeenCalledWith('blob:take-1');
-  expect(result.current.state.phase).toBe('preparing');
+  expect(result.current.state.phase).toBe('waiting');
+  draw(result.current);
   expect(takes).toHaveLength(2);
   unmount();
 });
@@ -122,6 +247,9 @@ it('cancels outstanding frame delivery on close and ignores late completion', as
     usePublishVideo('source', 'Preview', jest.fn()),
   );
   const canvas = document.createElement('canvas');
+  press(result.current);
+  draw(result.current);
+  jest.mocked(window.requestAnimationFrame).mockClear();
   act(() => {
     result.current.frame(canvas);
     result.current.frame(canvas);
@@ -138,7 +266,7 @@ it('cancels outstanding frame delivery on close and ignores late completion', as
 });
 
 it.each(['cancel', 'fail'] as const)(
-  'exposes the %s state and a retry path',
+  'exposes the %s state and records again on the next press',
   async (action) => {
     const { result, unmount } = renderHook(() =>
       usePublishVideo('source', 'Preview', jest.fn()),
@@ -149,8 +277,8 @@ it.each(['cancel', 'fail'] as const)(
     expect(result.current.state.phase).toBe(
       action === 'cancel' ? 'cancelled' : 'failed',
     );
-    act(() => result.current.retry());
-    expect(result.current.state.phase).toBe('preparing');
+    press(result.current);
+    expect(result.current.state.phase).toBe('waiting');
     unmount();
   },
 );

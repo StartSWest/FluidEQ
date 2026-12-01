@@ -41,7 +41,8 @@ import {
   emptyGroupKeys,
   refreshGroups,
 } from './libraryGroups';
-import { TRACK_UPSERT } from './libraryStoreSchema';
+import { trackCredits } from '../../common/library/artistCredits';
+import { CREDIT_INSERT, TRACK_UPSERT } from './libraryStoreSchema';
 import {
   rootFromRow,
   sortKey,
@@ -97,6 +98,19 @@ export interface ILibraryStore {
     analysis: ILibraryNormalizationAnalysis,
     signature: { sizeBytes: number; mtimeMs: number },
   ) => ILibraryTrack | undefined;
+  /**
+   * One more play of a song, counted when the window says it was heard
+   * (`usePlayCounter`). False for an id the library does not know.
+   */
+  readonly notePlayed: (trackId: string, at: number) => boolean;
+  /**
+   * A song whose file was renamed in its folder: the same row under the id
+   * of its new path (`trackIdForPath`), so the next scan finds it known and
+   * unchanged, with its plays, genres, loudness and place in every order
+   * kept. A row left at the new id by a file gone from there is dropped
+   * first. False when `fromId` is not a song the Library holds.
+   */
+  readonly moveTrack: (fromId: string, toId: string, toPath: string) => boolean;
   readonly close: () => void;
 }
 
@@ -147,6 +161,14 @@ export const createStore = (database: DatabaseSync): ILibraryStore => {
     });
   };
 
+  const writeCredits = (track: ILibraryTrack): void => {
+    statement('DELETE FROM track_credits WHERE track_id = ?').run(track.id);
+    const insert = statement(CREDIT_INSERT);
+    trackCredits(track).forEach(({ id, name, onAlbum }) => {
+      insert.run(track.id, id, name, onAlbum ? 1 : 0);
+    });
+  };
+
   const upsertTracks = (
     tracks: readonly ILibraryTrack[],
     scanMark: number,
@@ -164,6 +186,7 @@ export const createStore = (database: DatabaseSync): ILibraryStore => {
       tracks.forEach((track) => {
         upsert.run(trackParameters(track, scanMark));
         writeGenres(track);
+        writeCredits(track);
       });
       collectGroupKeys(database, ids, touched);
       refreshGroups(database, touched);
@@ -189,6 +212,11 @@ export const createStore = (database: DatabaseSync): ILibraryStore => {
     database
       .prepare(
         `DELETE FROM track_genres WHERE track_id IN (SELECT id FROM tracks WHERE ${where})`,
+      )
+      .run(...values);
+    database
+      .prepare(
+        `DELETE FROM track_credits WHERE track_id IN (SELECT id FROM tracks WHERE ${where})`,
       )
       .run(...values);
     const { changes } = database
@@ -367,6 +395,50 @@ export const createStore = (database: DatabaseSync): ILibraryStore => {
       }
       changed();
       return track(trackId);
+    },
+    notePlayed: (trackId, at) => {
+      // Only for a song the library holds: a play is not a way to make rows.
+      const result = statement(
+        `INSERT INTO track_plays (track_id, play_count, last_played_at)
+         SELECT id, 1, ? FROM tracks WHERE id = ?
+         ON CONFLICT (track_id) DO UPDATE SET
+           play_count = play_count + 1,
+           last_played_at = excluded.last_played_at`,
+      ).run(at, trackId);
+      if (Number(result.changes) === 0) {
+        return false;
+      }
+      changed();
+      return true;
+    },
+    moveTrack: (fromId, toId, toPath) => {
+      if (track(fromId) === undefined) {
+        return false;
+      }
+      inTransaction(database, () => {
+        // A new name differing only in case keeps the id (it is the
+        // lowercased path's), and only the path changes.
+        if (toId !== fromId) {
+          deleteTracks('id = ?', toId);
+          statement('DELETE FROM track_plays WHERE track_id = ?').run(toId);
+          statement(
+            'UPDATE track_genres SET track_id = ? WHERE track_id = ?',
+          ).run(toId, fromId);
+          statement(
+            'UPDATE track_credits SET track_id = ? WHERE track_id = ?',
+          ).run(toId, fromId);
+          statement(
+            'UPDATE track_plays SET track_id = ? WHERE track_id = ?',
+          ).run(toId, fromId);
+        }
+        statement('UPDATE tracks SET id = ?, path = ? WHERE id = ?').run(
+          toId,
+          toPath,
+          fromId,
+        );
+      });
+      changed();
+      return true;
     },
     close: () => {
       database.close();

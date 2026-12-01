@@ -71,11 +71,29 @@ import { CROSSFADE_CURVES } from '../../common/dsp/chain';
 import { crossfadeShapeTable } from '../../common/dsp/crossfadeShape';
 import { watchElementClock } from './elementClock';
 import { muteForMirror } from './mirrorElements';
+import { createMirrorPlacement } from './mirrorPlacement';
 import { INativeBackendController } from './nativeBackend';
-import { INativeMirror, INativeMirrorState } from './nativeMirrorTypes';
+import {
+  createMixTold,
+  forgetLayerOn,
+  nextLayerStep,
+  nextVolumeStep,
+} from './nativeMirrorMix';
+import {
+  INativeMirror,
+  INativeMirrorOptions,
+  INativeMirrorState,
+} from './nativeMirrorTypes';
+import { readDspNativeTransport } from './store';
 
 type TTransition = NonNullable<INativeMirrorState['transition']>;
 type TUpcoming = NonNullable<INativeMirrorState['upcoming']>;
+
+/** The Library's: its transport store, which telemetry writes. */
+const readLibraryHostPosition = (): number | undefined => {
+  const transport = readDspNativeTransport();
+  return transport.hasSource ? transport.positionSeconds : undefined;
+};
 
 const createNativeMirror = (
   controller: INativeBackendController,
@@ -87,8 +105,15 @@ const createNativeMirror = (
    * its copy for them — which it cannot know from `isPlaying` alone.
    */
   onOwnership?: (hostOwnsTransport: boolean) => void,
+  options: INativeMirrorOptions = {},
 ): INativeMirror => {
-  const { standDown: standDownElements, handBack } = muteForMirror(elements);
+  const { standDown: standDownElements, handBack } = muteForMirror(
+    elements,
+    options.claimSource,
+  );
+  const readHostPosition = options.readHostPosition ?? readLibraryHostPosition;
+  /** The volume and the layer as the host was last told them. */
+  const mixTold = createMixTold();
 
   /*
    * What the host has been told, changed only by the worker's steps — each
@@ -110,6 +135,26 @@ const createNativeMirror = (
     if (owns !== hostOwnsTransport) {
       hostOwnsTransport = owns;
       onOwnership?.(owns);
+    }
+  };
+  /**
+   * The file on the deck the host reports in telemetry, as far as the host
+   * has answered: the deck selected by a cut, or the deck a fade goes to,
+   * which the host reports from the moment the fade starts.
+   */
+  let deckPath: string | undefined;
+  /**
+   * The track the host's clock describes, for the player (`onClockTrack`):
+   * named once a track step has finished with that deck holding the track
+   * wanted, and taken back the moment another step starts. In between,
+   * telemetry still describes the deck the host had before, and the player
+   * read that song's position as the new one's.
+   */
+  let clockPath: string | undefined;
+  const tellClock = (path: string | undefined) => {
+    if (path !== clockPath) {
+      clockPath = path;
+      options.onClockTrack?.(path);
     }
   };
   /**
@@ -135,6 +180,8 @@ const createNativeMirror = (
   let working = false;
   let preparingPlayback = false;
   const clock = watchElementClock();
+  /** Where the rack runs, held through a pause (`mirrorPlacement.ts`). */
+  const placement = createMirrorPlacement(controller, options.onPlacement);
 
   /**
    * A track the host cannot play, handed to the elements whole.
@@ -153,22 +200,30 @@ const createNativeMirror = (
       return;
     }
     own(false);
+    deckPath = undefined;
+    tellClock(undefined);
     // The host lets go of the next track with its decks (UNLOAD_DECK).
     spareTold = undefined;
     handBack(resume);
+    options.onTrackRefused?.();
     await controller.transport.unload(0);
     await controller.transport.unload(1);
+    // The elements play with no rack of their own, so the engine takes it
+    // back — a placement held for the track the host had before this one.
+    if (placement.isHeld()) {
+      await placement.letGo();
+    }
   };
 
   const preparePlayback = async (): Promise<boolean> => {
     preparingPlayback = true;
     try {
-      await controller.preparePlayback?.();
+      await placement.prepare();
       return true;
     } catch {
       const resume = wanted?.isPlaying === true;
-      await controller
-        .finishPlayback?.(controller.transport.pause())
+      await placement
+        .letGo(controller.transport.pause())
         .catch(() => undefined);
       await giveUpTrack(resume);
       // The elements now answer this play request. Only a new transport
@@ -202,6 +257,8 @@ const createNativeMirror = (
       await giveUpTrack(isPlaying);
       return;
     }
+    // The load took the deck's layer off, whatever happens next.
+    forgetLayerOn(mixTold, deck);
     if (released) {
       return;
     }
@@ -212,6 +269,7 @@ const createNativeMirror = (
     if (released) {
       return;
     }
+    deckPath = mediaPath;
     /**
      * Told either way, and recorded either way. A cue that is not playing has
      * to leave the host stopped, or the next track inherits the previous one's
@@ -219,10 +277,8 @@ const createNativeMirror = (
      * that arrives a moment later agrees with a stale flag and is never sent.
      */
     if (isPlaying) {
-      if (!playing) {
-        if (!(await preparePlayback())) {
-          return;
-        }
+      if (!placement.isHeld() && !(await preparePlayback())) {
+        return;
       }
       if (
         released ||
@@ -233,8 +289,9 @@ const createNativeMirror = (
       }
       await controller.transport.play();
     } else {
+      // The transport alone: a placement held for the track before this one
+      // stays, as it does across a track change while playing.
       await controller.transport.pause();
-      await controller.finishPlayback?.();
     }
     if (released) {
       return;
@@ -281,6 +338,7 @@ const createNativeMirror = (
       await giveUpTrack(true);
       return;
     }
+    forgetLayerOn(mixTold, deck);
     if (released) {
       return;
     }
@@ -295,10 +353,11 @@ const createNativeMirror = (
     if (released) {
       return;
     }
+    deckPath = mediaPath;
     if (!playing) {
       // The fade was asked for with the host stopped, so it is this track
       // coming in alone; starting the transport is what lets it.
-      if (!(await preparePlayback())) {
+      if (!placement.isHeld() && !(await preparePlayback())) {
         return;
       }
       if (
@@ -325,6 +384,7 @@ const createNativeMirror = (
   const settleClock = () => {
     if (loadedPath === wanted?.mediaPath) {
       clock.settle();
+      tellClock(deckPath === loadedPath ? loadedPath : undefined);
     }
   };
 
@@ -342,13 +402,19 @@ const createNativeMirror = (
     if (released || want === undefined) {
       return undefined;
     }
+    const volumeStep = nextVolumeStep(want.mix, mixTold, controller.transport);
+    if (volumeStep !== undefined) {
+      return volumeStep;
+    }
     if (want.mediaPath !== loadedPath) {
       const previous = loadedPath;
       const incoming = want.mediaPath;
       loadedPath = incoming;
+      tellClock(undefined);
       if (incoming === undefined) {
         return async () => {
           own(false);
+          deckPath = undefined;
           // An emptied deck is not playing, and the flag has to say so or the
           // next track that arrives already playing agrees with it and is
           // never started.
@@ -357,7 +423,7 @@ const createNativeMirror = (
           // Both, because a fade leaves the previous track on the other deck.
           await controller.transport.unload(0);
           await controller.transport.unload(1);
-          await controller.finishPlayback?.();
+          await placement.letGo();
           settleClock();
         };
       }
@@ -383,7 +449,7 @@ const createNativeMirror = (
        * when it was readied as the next one with it, and at zero if not.
        */
       let startMs = 0;
-      if (previous === undefined) {
+      if (previous === undefined || want.followPosition === true) {
         startMs = want.positionMs;
       } else if (spareTold?.path === incoming) {
         startMs = spareTold.startPositionMs;
@@ -399,7 +465,8 @@ const createNativeMirror = (
       playing = isPlaying;
       return async () => {
         if (isPlaying) {
-          if (!(await preparePlayback())) {
+          // Held from before the pause, nothing but the transport moves.
+          if (!placement.isHeld() && !(await preparePlayback())) {
             return;
           }
           if (released || wanted?.isPlaying !== true) {
@@ -408,10 +475,14 @@ const createNativeMirror = (
           }
           await controller.transport.play();
         } else {
+          // The placement stays where it is (`mirrorPlacement.ts`).
           await controller.transport.pause();
-          await controller.finishPlayback?.();
         }
       };
+    }
+    if (placement.letGoDue(playing)) {
+      // Another player took the sound while this one was paused.
+      return () => placement.letGo();
     }
     if (seekWanted !== undefined) {
       const request = seekWanted;
@@ -430,6 +501,16 @@ const createNativeMirror = (
       return async () => {
         await controller.transport.seek(activeDeck, positionMs / 1_000);
       };
+    }
+    const layerStep = nextLayerStep(
+      want.mix,
+      mixTold,
+      activeDeck,
+      hostOwnsTransport,
+      controller.transport,
+    );
+    if (layerStep !== undefined) {
+      return layerStep;
     }
     /*
      * The next track, named once for each change of it and only while the
@@ -485,6 +566,13 @@ const createNativeMirror = (
     }
   };
 
+  // Another player took the sound (`placementLetGo.ts`): the let-go waits
+  // in `nextStep` for the pause that comes with it.
+  const stopWatchingLetGo = controller.watchLetGo?.(() => {
+    placement.askToLetGo();
+    work().catch(() => undefined);
+  });
+
   return {
     sync: (state) => {
       if (released) {
@@ -495,7 +583,11 @@ const createNativeMirror = (
       if (!state.isPlaying && preparingPlayback) {
         // Cancels an event-based preparation wait; Pause cannot sit behind
         // a native readiness event for a start the listener no longer wants.
-        controller.finishPlayback?.().catch(() => undefined);
+        placement.letGo().catch(() => undefined);
+      }
+      if (state.isPlaying && previous?.isPlaying === false) {
+        // The listener took the sound back before any let-go was due.
+        placement.keep();
       }
       const now = performance.now();
       if (previous === undefined || previous.mediaPath !== state.mediaPath) {
@@ -532,15 +624,27 @@ const createNativeMirror = (
     },
 
     release: (resume) => {
+      // Only a position the host can vouch for, for the track the elements
+      // hold: a release with a change of track still on its way would hand
+      // one song's playhead to another's file.
+      const handBackAt =
+        hostOwnsTransport &&
+        loadedPath !== undefined &&
+        loadedPath === wanted?.mediaPath
+          ? readHostPosition()
+          : undefined;
       released = true;
       seekWanted?.settle(false);
       seekWanted = undefined;
-      handBack(resume);
+      handBack(resume, handBackAt);
       loadedPath = undefined;
       playing = false;
       own(false);
+      deckPath = undefined;
+      tellClock(undefined);
+      stopWatchingLetGo?.();
       const stopped = controller.transport.pause();
-      controller.finishPlayback?.(stopped).catch(() => undefined);
+      placement.letGo(stopped).catch(() => undefined);
       stopped.catch(() => undefined);
       // Both decks, because a crossfade leaves the previous track loaded on the
       // other one and an unload of only the active deck would leave a whole

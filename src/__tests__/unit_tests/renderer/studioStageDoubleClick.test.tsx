@@ -7,10 +7,10 @@ it under the terms of the GNU General Public License version 3 or later.
 */
 
 /**
- * Double-clicking the Studio stage: the graph's gesture for full screen, and
- * back. Not on a button inside the stage, whose own click has already acted —
- * the exit button's first click brings the stage back, and a toggle on its
- * second would send it straight back to full screen.
+ * Double-clicking the Studio stage leaves its size alone (Ivan, 2026-11-25:
+ * "in Studio double click should not go into full screen, only the icon
+ * button does"). The stage is where a member drags, picks and edits; full
+ * screen is the stage's own button alone.
  */
 
 import '@testing-library/jest-dom';
@@ -45,47 +45,80 @@ jest.mock('../../../renderer/graph/useSceneRunner', () => ({
 
 const pack = { names: { en: 'Alpine' }, params: [] } as unknown as IScenePack;
 
-const stage = (size: TStudioSize, onToggleFullscreen: () => void) => (
+const stage = (size: TStudioSize, onExitFullscreen: () => void) => (
   <StudioStage
     identity="one"
     pack={pack}
     serial={1}
     signal="live"
+    demo={false}
     size={size}
-    isPlayer={false}
+    preview="stage"
+    motion="music"
+    onToggleMotion={jest.fn()}
     wave={{ height: 1, position: 0 }}
     isGridShown={false}
     readingRef={{ current: null }}
     onTrouble={jest.fn()}
     onDrawn={jest.fn()}
-    onExitFullscreen={jest.fn()}
-    onToggleFullscreen={onToggleFullscreen}
+    onExitFullscreen={onExitFullscreen}
   />
 );
 
-afterEach(() => {
-  Reflect.deleteProperty(HTMLElement.prototype, 'requestFullscreen');
-});
+let requestFullscreen: jest.Mock;
+/** What the browser reports as filling the screen. */
+let full: Element | null = null;
 
-it('toggles full screen on a double click on the stage', () => {
-  const toggle = jest.fn();
-  render(stage('graph', toggle));
-  fireEvent.doubleClick(screen.getByTestId('studio-stage'));
-  expect(toggle).toHaveBeenCalledTimes(1);
-});
-
-it('leaves a double click on a button inside the stage to the button', () => {
+beforeEach(() => {
+  full = null;
+  Object.defineProperty(document, 'fullscreenElement', {
+    configurable: true,
+    get: () => full,
+  });
+  // The screen fills with what asked, as the browser does: the stage is
+  // drawn full screen, its way out with it, once the browser says so.
+  requestFullscreen = jest.fn(function fill(this: Element) {
+    full = this;
+    document.dispatchEvent(new Event('fullscreenchange'));
+    return Promise.resolve();
+  });
   Object.defineProperty(HTMLElement.prototype, 'requestFullscreen', {
     configurable: true,
-    value: jest.fn(() => Promise.resolve()),
+    value: requestFullscreen,
   });
-  const toggle = jest.fn();
-  render(stage('full', toggle));
-  fireEvent.doubleClick(
-    screen.getByRole('button', { name: 'studio.size.exit' }),
-  );
-  expect(toggle).not.toHaveBeenCalled();
-  // The control: the same gesture on the stage around the button toggles.
+  Object.defineProperty(document, 'exitFullscreen', {
+    configurable: true,
+    value: () => {
+      full = null;
+      document.dispatchEvent(new Event('fullscreenchange'));
+      return Promise.resolve();
+    },
+  });
+});
+
+afterEach(() => {
+  Reflect.deleteProperty(HTMLElement.prototype, 'requestFullscreen');
+  Reflect.deleteProperty(document, 'fullscreenElement');
+  Reflect.deleteProperty(document, 'exitFullscreen');
+});
+
+it('does not go full screen on a double click on the stage', () => {
+  const exit = jest.fn();
+  render(stage('graph', exit));
   fireEvent.doubleClick(screen.getByTestId('studio-stage'));
-  expect(toggle).toHaveBeenCalledTimes(1);
+  expect(requestFullscreen).not.toHaveBeenCalled();
+  expect(exit).not.toHaveBeenCalled();
+});
+
+it('does not leave full screen on a double click on the stage', () => {
+  const exit = jest.fn();
+  render(stage('full', exit));
+  const before = requestFullscreen.mock.calls.length;
+  fireEvent.doubleClick(screen.getByTestId('studio-stage'));
+  expect(requestFullscreen).toHaveBeenCalledTimes(before);
+  expect(exit).not.toHaveBeenCalled();
+  // The control: the stage's own exit button still leaves full screen.
+  fireEvent.click(screen.getByRole('button', { name: 'studio.size.exit' }));
+  expect(exit).toHaveBeenCalled();
+  expect(full).toBeNull();
 });

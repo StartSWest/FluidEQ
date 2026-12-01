@@ -64,9 +64,24 @@ const useTrackEnd = (options: {
   seekHost: (positionMs: number) => void;
   /** True when the deck has reached the end of its file. */
   hostEnded: boolean;
+  /**
+   * The song the host's clock and `hostEnded` describe, or nothing while the
+   * host is still on the song before (`hostClockTrackOf`).
+   */
+  hostClockTrackId: string | undefined;
+  /** The song each element was last loaded with (`useDeckBookkeeping`). */
+  elementTrackRef: MutableRefObject<Map<HTMLMediaElement, string>>;
   dspSettings: IDspSettings;
   publishedPositionMs: number;
   publishedDurationMs: number;
+  /**
+   * Asked when the last song ends with repeat off, before the player stops:
+   * true when it is starting something else instead (Surprise me, see
+   * `useSurpriseAtEnd`), and then it owns stopping if that comes to nothing.
+   * A ref, read at the end: what it decides with changes far more often than
+   * a song ends.
+   */
+  carryOnRef?: MutableRefObject<(endedTrackId: string) => boolean>;
 }): ((element: HTMLMediaElement) => void) => {
   const {
     queueRef,
@@ -81,9 +96,12 @@ const useTrackEnd = (options: {
     hostOwnsTransportRef,
     seekHost,
     hostEnded,
+    hostClockTrackId,
+    elementTrackRef,
     dspSettings,
     publishedPositionMs,
     publishedDurationMs,
+    carryOnRef,
   } = options;
 
   /**
@@ -127,16 +145,25 @@ const useTrackEnd = (options: {
         return;
       }
       const wasAtEnd = queueAtEnd(current);
-      setRetainWhenHidden(!wasAtEnd || current.repeat === 'all');
+      const endedTrackId = currentTrackId(current);
+      // Nothing queued after it: asked first whether something else starts
+      // in its place, the way a press on Surprise me would.
+      const carriesOn =
+        wasAtEnd &&
+        current.repeat === 'off' &&
+        endedTrackId !== undefined &&
+        (carryOnRef?.current(endedTrackId) ?? false);
+      setRetainWhenHidden(!wasAtEnd || current.repeat === 'all' || carriesOn);
       setQueue(advanceQueue(current, 1));
-      if (wasAtEnd && current.repeat === 'off') {
-        // Nothing queued after it — a player with nothing next just stops,
-        // rather than replaying the track that just ended.
+      if (wasAtEnd && current.repeat === 'off' && !carriesOn) {
+        // A player with nothing next just stops, rather than replaying the
+        // track that just ended.
         releasePlayback('library');
         setIsPlaying(false);
       }
     },
     [
+      carryOnRef,
       endedTrackRef,
       hostOwnsTransportRef,
       queueRef,
@@ -163,6 +190,10 @@ const useTrackEnd = (options: {
    * whenever `handleEnded` is rebuilt, and with repeat one letting go of the
    * per-track mark so the same song can end again, a re-run against a held
    * `ended` would restart the song a second time.
+   *
+   * And only an end of the song playing: until the host has it, `ended` is
+   * the song before's (`hostClockTrackId`), and acting on it skipped the song
+   * just asked for.
    */
   const seenEndedRef = useRef(false);
   useEffect(() => {
@@ -171,7 +202,12 @@ const useTrackEnd = (options: {
     }
     seenEndedRef.current = hostEnded;
     const playing = trackIdRef.current;
-    if (!hostEnded || !playing || endedTrackRef.current === playing) {
+    if (
+      !hostEnded ||
+      !playing ||
+      hostClockTrackId !== playing ||
+      endedTrackRef.current === playing
+    ) {
       return;
     }
     endedTrackRef.current = playing;
@@ -179,7 +215,14 @@ const useTrackEnd = (options: {
     if (element) {
       handleEnded(element);
     }
-  }, [hostEnded, handleEnded, audioElementRef, endedTrackRef, trackIdRef]);
+  }, [
+    hostEnded,
+    hostClockTrackId,
+    handleEnded,
+    audioElementRef,
+    endedTrackRef,
+    trackIdRef,
+  ]);
 
   /**
    * Start the overlap while there is still music to overlap with.
@@ -193,16 +236,29 @@ const useTrackEnd = (options: {
    * One path serves both engines: `publishedPositionMs` is the host's when
    * there is a deck and the element's otherwise, so this reads whichever one
    * is making the sound.
+   *
+   * THE CLOCK HAS TO BE THE PLAYING SONG'S. A press moves the queue at once
+   * and the clock only once the song is loaded: the element's when the loader
+   * tags it, before it can tick again (`elementTrackRef`), the host's when
+   * the mirror has the song there (`hostClockTrackId`). In between it is the
+   * song before's, and read as the new song's it said the new song was over.
+   * "It's Gonna Be Me" (3:11) pressed while a longer song played at 4:10 was
+   * handed over at once to the first song Keep playing had drawn under it —
+   * an untagged "Track 6" from elsewhere in the library (Ivan, 2026-11-24).
    */
   useEffect(() => {
     const { current } = queueRef;
     const transition = dspSettings.crossfade;
     const playingId = current ? currentTrackId(current) : undefined;
     const element = audioElementRef.current;
+    const clockTrackId = hostOwnsTransportRef.current
+      ? hostClockTrackId
+      : element && elementTrackRef.current.get(element);
     if (
       !current ||
       !playingId ||
       !element ||
+      clockTrackId !== playingId ||
       !dspSettings.enabled ||
       !transition.enabled ||
       current.repeat === 'one' ||
@@ -240,9 +296,12 @@ const useTrackEnd = (options: {
   }, [
     publishedPositionMs,
     publishedDurationMs,
+    hostClockTrackId,
     dspSettings,
     naturalCrossfadeTrackRef,
     audioElementRef,
+    elementTrackRef,
+    hostOwnsTransportRef,
     programmeEdgesRef,
     queueRef,
     setQueue,

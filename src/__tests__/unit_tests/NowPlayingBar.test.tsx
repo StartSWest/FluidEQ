@@ -17,6 +17,18 @@ import { I18nProvider } from '../../renderer/utils/I18nContext';
 jest.mock('../../renderer/audio/songEqSession');
 const mockUseSongEqRecording = useSongEqRecording as jest.Mock;
 
+// The song's sound on the card (`SongSoundChip`) reads main's index of saved
+// sounds, which a bar rendered here has no main to answer. What it says is
+// `songCardSound`'s; here only that both bars carry it, after the song.
+jest.mock('../../renderer/components/SongSoundChip', () => {
+  const { createElement } = jest.requireActual<typeof import('react')>('react');
+  return {
+    __esModule: true,
+    default: ({ className }: { className: string }) =>
+      createElement('span', { 'data-testid': 'song-sound', className }),
+  };
+});
+
 const track: ILibraryTrack = {
   id: 't1',
   rootId: 'r',
@@ -179,6 +191,38 @@ describe('the now playing bar', () => {
   });
 });
 
+describe('the song’s sound on the card', () => {
+  beforeEach(() => {
+    mockUseSongEqRecording.mockReturnValue({ isSaveOn: false });
+  });
+
+  it('stands after the song on the Library’s bar and on the other bar', () => {
+    const library = bar();
+    expect(library.getByTestId('song-sound')).toHaveClass(
+      'now-playing-bar__sound',
+    );
+    library.unmount();
+    render(
+      <I18nProvider>
+        <SourceTransportBar
+          source={{
+            owner: 'karaoke',
+            title: 'Warm-up',
+            isPlaying: true,
+            positionMs: 0,
+            durationMs: 0,
+            toggle: jest.fn(),
+          }}
+        />
+      </I18nProvider>,
+    );
+    const sound = screen.getByTestId('song-sound');
+    expect(sound).toHaveClass('now-playing-bar__sound');
+    // After the song's own button, inside the same column.
+    expect(sound.previousElementSibling).toHaveClass('now-playing-bar__reveal');
+  });
+});
+
 describe('the song-eq badge', () => {
   /** A fixture with nothing open to record — the `willSave` and
    * `listenedMs` values do not matter here, and are set anyway so this test
@@ -209,7 +253,7 @@ describe('the song-eq badge', () => {
     mockUseSongEqRecording.mockReturnValue(recording({ isSaveOn: false }));
     bar();
     expect(
-      screen.queryByLabelText(/smart eq is learning this song/i),
+      screen.queryByLabelText(/smart correction is learning this song/i),
     ).toBeNull();
   });
 
@@ -223,7 +267,7 @@ describe('the song-eq badge', () => {
     mockUseSongEqRecording.mockReturnValue(recording({ isSaveOn: true }));
     bar();
     expect(
-      screen.getByLabelText(/smart eq is learning this song/i),
+      screen.getByLabelText(/smart correction is learning this song/i),
     ).toBeVisible();
   });
 
@@ -239,7 +283,7 @@ describe('the song-eq badge', () => {
     );
     bar();
     expect(
-      screen.queryByLabelText(/smart eq is learning this song/i),
+      screen.queryByLabelText(/smart correction is learning this song/i),
     ).toBeNull();
   });
 
@@ -264,7 +308,7 @@ describe('the song-eq badge', () => {
       </I18nProvider>,
     );
     expect(
-      screen.getByLabelText(/smart eq is learning this song/i),
+      screen.getByLabelText(/smart correction is learning this song/i),
     ).toBeVisible();
   });
 
@@ -351,7 +395,7 @@ describe('the song-eq badge', () => {
    *
    * Both of its faces: the one that names the last song played is the one a
    * badge would most plausibly be added to, and it is still not a song that
-   * is playing, so there is nothing for Smart EQ to be learning.
+   * is playing, so there is nothing for Smart correction to be learning.
    */
   it('never shows a badge on the idle bar, even while something elsewhere is recording', () => {
     mockUseSongEqRecording.mockReturnValue(recording({ isSaveOn: true }));
@@ -361,7 +405,7 @@ describe('the song-eq badge', () => {
       </I18nProvider>,
     );
     expect(
-      screen.queryByLabelText(/smart eq is learning this song/i),
+      screen.queryByLabelText(/smart correction is learning this song/i),
     ).toBeNull();
     view.unmount();
 
@@ -374,7 +418,7 @@ describe('the song-eq badge', () => {
       </I18nProvider>,
     );
     expect(
-      screen.queryByLabelText(/smart eq is learning this song/i),
+      screen.queryByLabelText(/smart correction is learning this song/i),
     ).toBeNull();
   });
 });

@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { readInk } from '../../utils/theme';
 import {
   ANALYSIS_RANGE_DB,
   placeLevel,
@@ -18,6 +19,12 @@ import {
   type IBarView,
 } from './barRows';
 import { readNamedBands } from './octaveBands';
+import {
+  FOOT_WORD_HEIGHT,
+  footWordFont,
+  footWordLine,
+  paintKeyedWord,
+} from './footWords';
 
 /**
  * Energy bands: the whole record as five meters.
@@ -128,6 +135,9 @@ export const ENERGY_BARS: IBarView = {
   radius: (width) => Math.min(6, width / 3),
 };
 
+/** The figure over each column, in CSS pixels: its size and its lift. */
+const FIGURE_PX = 11;
+
 /** A band's reading as the decibels the right-hand scale would name. */
 const asDecibels = (level: number) =>
   level <= 0 ? '—' : `${((level - 1) * ANALYSIS_RANGE_DB).toFixed(0)}`;
@@ -146,23 +156,48 @@ export const paintEnergyWords = (
   const front = rows[rows.length - 1];
   const { bands, hold } = front;
   const labels = energyBandLabels(bands.length);
-  const foot = band.flipped ? band.top : band.bottom;
-  const inward = band.flipped ? 1 : -1;
+  // The band names on the measuring views' word row, over the frequency
+  // names rather than across them (`footWords.ts`).
+  const line = footWordLine(band);
+  // A word goes only where it fits its column: on a narrow plot (the look
+  // picker's tile) the names ran into one another as one line of letters,
+  // and the figures over five columns into a smear.
+  const fits = (text: string, width: number) =>
+    context.measureText(text).width <= width;
   context.save();
   context.textAlign = 'center';
   for (let index = 0; index < bands.length; index += 1) {
     const { left, width } = front.columnAt(index);
     const middle = left + width / 2;
-    context.font = '700 10px system-ui, sans-serif';
-    context.textBaseline = band.flipped ? 'top' : 'bottom';
-    context.globalAlpha = band.opacity * 0.85;
-    context.fillStyle = 'rgba(255, 255, 255, 0.82)';
-    context.fillText(labels[index], middle, foot + inward * 4);
+    context.font = footWordFont(700, 10);
+    context.textBaseline = line.baseline;
+    // Keyed on the window's floor as the note names are (`paintKeyedWord`):
+    // bare, at four fifths of the ink, they were grey letters on a pale
+    // blue column on the white window, hard to find once lifted off the
+    // frequency names they used to lean on.
+    context.globalAlpha = band.opacity;
+    if (fits(labels[index], width)) {
+      paintKeyedWord(context, labels[index], middle, line.y, readInk(0.82));
+    }
     const head = placeLevel(band, Math.max(bands[index], hold[index]));
-    context.font = '600 11px system-ui, sans-serif';
+    context.font = `600 ${FIGURE_PX}px system-ui, sans-serif`;
     context.textBaseline = band.flipped ? 'top' : 'bottom';
     context.globalAlpha = band.opacity * 0.7;
-    context.fillText(asDecibels(hold[index]), middle, head + inward * 11);
+    // Over the column's head, clear of its hold mark, or not at all: a
+    // column near the top of its scale printed its figure off the plot, cut
+    // in half, and pushed back inside it the figure sat on the hold mark.
+    // And never on the column's name: a quiet column's head stands in the
+    // word row, and its figure is lifted clear of the name instead.
+    const at = band.flipped
+      ? Math.max(head + FIGURE_PX, line.y + FOOT_WORD_HEIGHT + 4)
+      : Math.min(head - FIGURE_PX, line.y - FOOT_WORD_HEIGHT - 4);
+    const room = band.flipped
+      ? at + FIGURE_PX <= band.bottom
+      : at - FIGURE_PX >= band.top;
+    const figure = asDecibels(hold[index]);
+    if (room && fits(figure, width)) {
+      context.fillText(figure, middle, at);
+    }
   }
   context.restore();
   context.globalAlpha = 1;

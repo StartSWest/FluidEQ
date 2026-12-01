@@ -31,6 +31,7 @@ import {
   getGraphBarGap,
   getGraphFillOpacity,
   isFilledGraphStyle,
+  resolveGraphPalette,
 } from './graphStyles';
 import {
   ACCENT_STYLES,
@@ -40,12 +41,31 @@ import {
 } from './graphShapes';
 import {
   type TFillTexture,
+  type TTextureFit,
+  MAX_PATTERN_SIZE,
+  MAX_TEXTURE_SIZE,
+  MIN_PATTERN_SIZE,
+  MIN_TEXTURE_SIZE,
+  PATTERN_TILE,
+  TEXTURE_TILE,
   isFillTexture,
+  isTextureFit,
   isTextureImage,
 } from './graphTextures';
 import { type TGraphChannels, isGraphChannels } from './graphChannels';
-import { MAX_GRAPH_TILT, MIN_GRAPH_TILT, getGraphTilt } from './graphAnalysis';
+import {
+  REMOVED_STYLE_FALLBACK,
+  isRemovedGraphStyle,
+} from './removedGraphStyles';
 import { PRODUCT_NAME } from './branding';
+import {
+  type ILookStop,
+  MIN_LOOK_STOPS,
+  legacyColoursFromStops,
+  lookRampFromStops,
+  lookStopsFromColours,
+  normalizeLookStops,
+} from './lookGradient';
 
 /**
  * A look the user made, rather than one of the seventy-two that ship.
@@ -145,23 +165,46 @@ export interface ILookTuning {
    */
   texture: TFillTexture;
   /**
-   * A picture somebody dropped on the editor, as a small square tile.
+   * A picture somebody dropped on the editor.
    *
    * Held only while `texture` is the picture one, and only ever as a data URI
-   * this app wrote: the editor redraws whatever is chosen at a fixed tile size
-   * before encoding it, so a look cannot carry a photograph into storage that
-   * every other look then has to share space with.
+   * this app wrote: the editor redraws whatever is chosen, at its own shape
+   * and at most `TEXTURE_PICTURE_SIDE` across, and encodes it under
+   * `MAX_TEXTURE_BYTES`, so a look cannot carry a photograph into storage
+   * that every other look then has to share space with. Pictures stored
+   * before the fit choice are 192-pixel squares.
    */
   textureImage?: string;
+  /**
+   * How the picture lies in the figure: once over the whole plot, or tiled.
+   * Absent on every look saved before the choice, which reads as `tile`, the
+   * way those looks always drew; an older FluidEQ ignores the field and
+   * tiles.
+   */
+  textureFit: TTextureFit;
+  /** A tiled picture's height in CSS pixels; 192 before the choice existed. */
+  textureSize: number;
+  /**
+   * A pattern's tile side in CSS pixels, apart from the picture's
+   * (`PATTERN_TILE`). Absent on every look saved before the slider, which
+   * reads as 16, the size those looks always drew at; an older FluidEQ
+   * ignores the field and draws 16.
+   */
+  patternSize: number;
+  /**
+   * Whether the texture moves with the music (`textureMotion.ts`): drifts
+   * as fast as the music has built up, a little further on each kick, and
+   * glints with the hats and cymbals.
+   * Absent on every look saved before the switch, which reads as off, the
+   * way those looks always drew; an older FluidEQ ignores the field and
+   * draws the texture still.
+   */
+  textureMotion: boolean;
   /** One figure for both channels, or one for each. */
   channels: TGraphChannels;
-  /**
-   * How far the spectrum views tip up toward the treble, in dB per octave.
-   *
-   * A display slope, never a filter: it moves the drawing and nothing else.
-   * See `graphAnalysis.ts` for why a measuring view has one at all.
-   */
-  tilt: number;
+  // No slope: it was here until 2026-11-16 and is now the graph's own, in
+  // its View menu beside the frequency range (`graphScaleSettings.ts`). A
+  // look saved with one is read without it (`normalizeTuning`).
 }
 
 export interface ICustomLook {
@@ -170,8 +213,19 @@ export interface ICustomLook {
   style: GraphStyle;
   palette: GraphPalette;
   tuning: ILookTuning;
-  /** Gradient stops. Empty means the window's colours (`windowInk.ts`). */
+  /**
+   * Gradient stops, evenly spaced. Empty means the window's colours
+   * (`windowInk.ts`). With `stops`, the same gradient as at most seven
+   * colours, for the versions that read nothing else (`lookGradient.ts`).
+   */
   colours: string[];
+  /**
+   * The gradient's points, where somebody put them; absent on every look
+   * saved before points existed, which draws from `colours` as it always did.
+   * A flat look in the editor may hold them too, unseen: the member's
+   * gradient, kept for a change of Colour by back to one (`carryLookColours`).
+   */
+  stops?: ILookStop[];
 }
 
 /**
@@ -222,6 +276,13 @@ export const getMaxLookColours = (palette: GraphPalette): number =>
   // there is no axis to run it along — so it is not an option that does nothing,
   // it is not an option.
   palette === 'signal' ? 1 : MAX_LOOK_COLOURS;
+
+/**
+ * Whether this form under this palette is painted in one colour: Flat, and
+ * Auto on a form whose own colouring is flat (an oscilloscope, a needle).
+ */
+export const isFlatLook = (style: GraphStyle, palette: GraphPalette): boolean =>
+  resolveGraphPalette(style, palette) === 'signal';
 
 export const normalizeLookColours = (
   raw: unknown,
@@ -282,8 +343,8 @@ export const MAX_ACCENT_WIDTH = 3;
 export const MIN_ATTACK_MS = 1;
 export const MAX_ATTACK_MS = 60;
 export const MIN_RELEASE_MS = 4;
-// 400 so the forms with gravity in them — Stalactites and Truss let go over
-// 320ms — stay reachable on the slider; a default no slider can express is
+// 400 so the forms with gravity in them — Stalactites lets go over 320ms —
+// stay reachable on the slider; a default no slider can express is
 // one the Reset button cannot put back.
 export const MAX_RELEASE_MS = 400;
 export const MIN_STROKE_WIDTH = 1;
@@ -370,10 +431,7 @@ export const getDefaultTuning = (style: GraphStyle): ILookTuning => {
     releaseMs: ballistics.releaseMs,
     filled: isFilledGraphStyle(style),
     strokeWidth:
-      style === 'line' ||
-      style === 'dashes' ||
-      style === 'truss' ||
-      style === 'slope'
+      style === 'line' || style === 'dashes' || style === 'slope'
         ? 3
         : DEFAULT_STROKE_WIDTH,
     fillOpacity: getGraphFillOpacity(style, DEFAULT_FILL_OPACITY),
@@ -391,8 +449,14 @@ export const getDefaultTuning = (style: GraphStyle): ILookTuning => {
     // Plain unless asked for, like the frame: a pattern nobody chose is
     // noise inside a reading.
     texture: 'none',
+    // Tiled at the size every picture had before the choice, so a look
+    // saved then reads exactly as it drew.
+    textureFit: 'tile',
+    textureSize: TEXTURE_TILE,
+    patternSize: PATTERN_TILE,
+    // Still unless asked for: a texture is a background to the reading.
+    textureMotion: false,
     channels: 'joined',
-    tilt: getGraphTilt(),
   };
 };
 
@@ -485,15 +549,29 @@ export const normalizeTuning = (
     textureImage: isTextureImage(source.textureImage)
       ? source.textureImage
       : undefined,
+    textureFit: isTextureFit(source.textureFit)
+      ? source.textureFit
+      : defaults.textureFit,
+    textureSize: Math.round(
+      readNumber(
+        source.textureSize,
+        MIN_TEXTURE_SIZE,
+        MAX_TEXTURE_SIZE,
+        defaults.textureSize,
+      ),
+    ),
+    patternSize: Math.round(
+      readNumber(
+        source.patternSize,
+        MIN_PATTERN_SIZE,
+        MAX_PATTERN_SIZE,
+        defaults.patternSize,
+      ),
+    ),
+    textureMotion: readBoolean(source.textureMotion, defaults.textureMotion),
     channels: isGraphChannels(source.channels)
       ? source.channels
       : defaults.channels,
-    tilt: readNumber(
-      source.tilt,
-      MIN_GRAPH_TILT,
-      MAX_GRAPH_TILT,
-      defaults.tilt,
-    ),
   };
 };
 
@@ -560,16 +638,40 @@ export const normalizeCustomLook = (raw: unknown): ICustomLook | null => {
   if (!id || !isCustomLookId(id)) {
     return null;
   }
+  // A look made from a form taken out of the app keeps its name and colours
+  // and draws as the Analyzer, from the Analyzer's own settings: the numbers
+  // it was tuned with were the removed drawing's (`removedGraphStyles.ts`).
+  const removed = isRemovedGraphStyle(source.style);
   // Pulled out before the guard rather than after it, so the narrowing lands on
   // a plain local. A type guard applied to an index-signature property does not
   // survive being destructured out of it afterwards.
-  const { style } = source;
+  const style = removed ? REMOVED_STYLE_FALLBACK : source.style;
   if (!isGraphStyle(style)) {
     return null;
   }
+  const storedTuning = removed ? undefined : source.tuning;
   const name =
     typeof source.name === 'string' ? normalizeLookName(source.name) : '';
   const palette = isGraphPalette(source.palette) ? source.palette : 'signal';
+  // A look drawn in one colour is read as that colour: under Auto on a form
+  // painted flat, points kept from a gradient would otherwise rewrite
+  // `colours` from themselves and lose the colour somebody picked.
+  const stops = isFlatLook(style, palette)
+    ? []
+    : normalizeLookStops(source.stops, palette);
+  if (stops.length) {
+    return {
+      id,
+      name: name || GRAPH_STYLE_LABELS[style],
+      style,
+      palette,
+      tuning: normalizeTuning(storedTuning, style),
+      // Worked out again rather than trusted: the points are the gradient,
+      // and `colours` is only what an older version is shown of it.
+      colours: legacyColoursFromStops(stops),
+      stops,
+    };
+  }
   return {
     id,
     // A look with no name is still a look; naming it after the form it came
@@ -577,7 +679,7 @@ export const normalizeCustomLook = (raw: unknown): ICustomLook | null => {
     name: name || GRAPH_STYLE_LABELS[style],
     style,
     palette,
-    tuning: normalizeTuning(source.tuning, style),
+    tuning: normalizeTuning(storedTuning, style),
     // Looks saved before palettes were colourable have no stops at all, which
     // is exactly the value that means "the palette's own" — so they keep
     // drawing as they did.
@@ -643,14 +745,88 @@ export const createDraftLook = (
 });
 
 /**
+ * The look with these points as its gradient, and `colours` worked out from
+ * them for older versions. No points is back to the window's colours.
+ */
+export const withLookStops = (
+  look: ICustomLook,
+  stops: readonly ILookStop[],
+): ICustomLook =>
+  stops.length
+    ? { ...look, stops: [...stops], colours: legacyColoursFromStops(stops) }
+    : { ...look, stops: undefined, colours: [] };
+
+/**
+ * A gradient saved before points existed, as its points: evenly spaced, so
+ * they draw exactly the colours they came from. One colour or none is not a
+ * gradient.
+ */
+const gradientStopsOf = (colours: readonly string[]): ILookStop[] =>
+  colours.length >= MIN_LOOK_STOPS ? lookStopsFromColours(colours) : [];
+
+/**
+ * The draft's colours as they stand under another form or palette.
+ *
+ * - Between two gradients (Frequency, Level, Heat, Auto on a form it paints
+ *   as one), nothing moves: the same points, the same `colours`.
+ * - Into one colour (Flat, or Auto on a form it paints flat) the gradient
+ *   stays in `stops` and `colours` becomes its first colour, the one a
+ *   gradient read as Flat has always been cut to (`getMaxLookColours`); a
+ *   gradient saved before points existed is turned into its points first,
+ *   which draw exactly the same, so that it can come back too.
+ * - Out of one colour, those points come back. With none — the gradient was
+ *   never touched — the look follows the window's colours, as it did before
+ *   the change (`windowInk.ts`); the flat colour is not stretched into a
+ *   gradient of one.
+ *
+ * What is saved of a flat look is its colour alone (`lookToKeep`): the
+ * gradient waits in the draft, for as long as the editor is open.
+ */
+const carryLookColours = (
+  draft: ICustomLook,
+  style: GraphStyle,
+  palette: GraphPalette,
+): ICustomLook => {
+  const next = { ...draft, style, palette };
+  const wasFlat = isFlatLook(draft.style, draft.palette);
+  const isFlat = isFlatLook(style, palette);
+  if (wasFlat === isFlat) {
+    return next;
+  }
+  if (!isFlat) {
+    return withLookStops(next, draft.stops ?? []);
+  }
+  const stops = draft.stops?.length
+    ? draft.stops
+    : gradientStopsOf(draft.colours);
+  return stops.length
+    ? { ...next, stops, colours: lookRampFromStops(stops).slice(0, 1) }
+    : { ...next, stops: undefined, colours: draft.colours.slice(0, 1) };
+};
+
+/**
+ * What a flat look is kept as, in the list and in a file: its one colour.
+ * The gradient `carryLookColours` held for it is the editor's, and a look
+ * file carrying a gradient its own drawing never shows would hand it to
+ * whoever opens that file (`normalizeCustomLook` reads a flat look without
+ * one in any case).
+ */
+export const lookToKeep = (look: ICustomLook): ICustomLook =>
+  isFlatLook(look.style, look.palette) && look.stops
+    ? { ...look, stops: undefined }
+    : look;
+
+/**
  * The same look, retuned for a different base form.
  *
  * Changing the form mid-edit is a change of geometry, so the settings that
  * described the old one no longer mean anything — sixty-four columns of stems
  * is not twenty-six of skyline, and a fill on a form that is drawn as strokes
  * is a different picture. Everything moves to the new form's own defaults, and
- * only the name and the palette carry over, because those are choices about the
- * look rather than about the shape.
+ * only the name, the palette and the colours carry over, because those are
+ * choices about the look rather than about the shape. Under Auto a new form
+ * can turn a gradient into one colour or back, the same move as a change of
+ * palette (`carryLookColours`).
  */
 export const rebaseDraftLook = (
   draft: ICustomLook,
@@ -658,23 +834,29 @@ export const rebaseDraftLook = (
 ): ICustomLook =>
   draft.style === style
     ? draft
-    : { ...draft, style, tuning: getDefaultTuning(style) };
+    : {
+        ...carryLookColours(draft, style, draft.palette),
+        tuning: getDefaultTuning(style),
+      };
 
 /**
  * The same look, recoloured for a different palette.
  *
- * The stops go with the palette rather than surviving it, because they mean
- * different things in each: four colours running quiet-to-loud up the decibel
- * axis are not four colours running bass-to-treble across the frequency axis,
- * and carrying them over would hand somebody a level ramp that reads as a
- * spectrum. The form and its tuning are untouched — this is a change of
- * colouring, not of shape.
+ * Only how the colours are applied changes; the member's colours stay theirs
+ * (session 0, 2026-11-28, deciding a question the gradient points raised on
+ * 11-26). Their gradient goes from Frequency to Level to Heat exactly as they
+ * left it, points and positions, because picking a gradient and choosing
+ * what it runs along are two decisions, and the second used to throw the
+ * first away. The form and its tuning are untouched — a change of colouring,
+ * not of shape. See `carryLookColours` for Flat and Auto.
  */
 export const recolourDraftLook = (
   draft: ICustomLook,
   palette: GraphPalette,
 ): ICustomLook =>
-  draft.palette === palette ? draft : { ...draft, palette, colours: [] };
+  draft.palette === palette
+    ? draft
+    : carryLookColours(draft, draft.style, palette);
 
 /**
  * The version of the look file format.
@@ -782,6 +964,13 @@ export const resolveCustomLook = (look: ICustomLook): IResolvedLook => ({
   style: look.style,
   palette: look.palette,
   tuning: look.tuning,
-  colours: look.colours,
+  // The drawing reads an evenly spaced ramp everywhere; with points it is
+  // the ramp that retraces them exactly (`lookRampFromStops`). A flat look
+  // draws its one colour; points beside it are a gradient the editor is
+  // keeping for when it is a gradient again (`carryLookColours`).
+  colours:
+    look.stops?.length && !isFlatLook(look.style, look.palette)
+      ? lookRampFromStops(look.stops)
+      : look.colours,
   isCustom: true,
 });

@@ -49,3 +49,17 @@ $eq-bubble-applied-face: color-mix(in srgb, $active 8%, $surface-floating);
 
 // And how long that moment is. Long enough to catch, short enough to miss.
 $eq-bubble-applied-hold: 1.5s;
+
+// The longest a band's track gets, the graph on or off (`_mainContentGrid`).
+// 340px (Ivan, 2026-11-17: "the EQ needs to grow a bit more while keeping a
+// reasonable height"; it was 280). The default split opens the bands' pane
+// tall enough for it where the room allows (`BAND_TRACK_CEILING` in
+// `paneSizes.ts`, keep the two equal), so switching the graph off changes
+// nothing there. Short of a sweep that is a reach across the screen. A pane
+// too short for it gives way to the floor.
+$band-track-ceiling: 340px;
+
+// The EQ page's tab row (`_eqLayerTabs.scss`): one line, never two. The graph
+// above it runs its surface and a scene's picture on under this much
+// (`App.scss`, THE ROW STANDS ON THE GRAPH), so the two read the same number.
+$eq-row-height: 40px;

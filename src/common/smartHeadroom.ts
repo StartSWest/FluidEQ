@@ -17,9 +17,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import {
-  getAutoPreAmpGain,
-  getCombinedResponsePeakGain,
-  getResponseGainAtFrequencies,
+  autoPreAmpGainOf,
+  getChainResponse,
+  IChainResponse,
   ICombinedResponse,
   SAMPLE_FREQUENCIES,
 } from './response';
@@ -192,8 +192,8 @@ const programmeGainAt = (
  * for at whatever the interpolation happened to say — which is the one error
  * that makes the output louder than intended.
  */
-export const getProgrammeChainExcessDb = (
-  response: ICombinedResponse,
+const programmeChainExcessOf = (
+  chain: IChainResponse,
   programme: readonly IProgrammePoint[],
 ): number => {
   const sorted = programme
@@ -204,14 +204,14 @@ export const getProgrammeChainExcessDb = (
     // Nothing heard yet. The excess is the chain's own peak, which reproduces
     // the worst case exactly — a cold start is today's behaviour, by
     // construction rather than by a special case at the caller.
-    return getCombinedResponsePeakGain(response);
+    return chain.peak;
   }
 
   const loudest = sorted.reduce(
     (peak, point) => (point.gain > peak ? point.gain : peak),
     Number.NEGATIVE_INFINITY,
   );
-  const chainGains = getResponseGainAtFrequencies(response, SAMPLE_FREQUENCIES);
+  const chainGains = chain.atSamples;
 
   let peakWithChain = Number.NEGATIVE_INFINITY;
   let peakProgramme = Number.NEGATIVE_INFINITY;
@@ -231,7 +231,7 @@ export const getProgrammeChainExcessDb = (
   });
 
   if (!Number.isFinite(peakWithChain) || !Number.isFinite(peakProgramme)) {
-    return getCombinedResponsePeakGain(response);
+    return chain.peak;
   }
 
   /*
@@ -245,9 +245,15 @@ export const getProgrammeChainExcessDb = (
    * code rather than of the algebra it was derived from.
    */
   const excess = peakWithChain - peakProgramme;
-  const chainPeak = getCombinedResponsePeakGain(response);
+  const chainPeak = chain.peak;
   return Math.round(Math.min(excess, chainPeak) * 100) / 100;
 };
+
+/** `programmeChainExcessOf`, for a chain not measured yet. */
+export const getProgrammeChainExcessDb = (
+  response: ICombinedResponse,
+  programme: readonly IProgrammePoint[],
+): number => programmeChainExcessOf(getChainResponse(response), programme);
 
 /**
  * Preamp for a chain, given what the music playing through it actually is.
@@ -278,10 +284,10 @@ export const getSmartPreAmpGain = (
   if (filters.length === 0 && curves.length === 0 && constantGain === 0) {
     return 0;
   }
-  const excess = getProgrammeChainExcessDb(
-    { filters, curves, constantGain },
-    programme,
-  );
+  // Measured once for the three answers below: the shape against the music,
+  // the peak bounding it, and the worst case under both (`getChainResponse`).
+  const chain = getChainResponse({ filters, curves, constantGain });
+  const excess = programmeChainExcessOf(chain, programme);
   const trim = Number.isFinite(supervisorTrimDb)
     ? Math.min(0, supervisorTrimDb)
     : 0;
@@ -301,7 +307,7 @@ export const getSmartPreAmpGain = (
    * The supervisor's trim is applied after the floor, because it answers for
    * measured output and outranks both estimates.
    */
-  const worstCase = getAutoPreAmpGain({ filters, curves, constantGain });
+  const worstCase = autoPreAmpGainOf(chain);
   const estimate = -(excess + SMART_HEADROOM_MARGIN_DB);
   const gain = Math.max(estimate, worstCase) + trim;
   return Math.round(gain * 100) / 100;

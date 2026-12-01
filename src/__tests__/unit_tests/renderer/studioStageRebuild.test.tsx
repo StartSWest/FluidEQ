@@ -95,6 +95,9 @@ jest.mock('../../../renderer/graph/sceneWorkerClient', () => ({
       },
       idle: () => undefined,
       holdPicture: () => undefined,
+      // How bright the picture is under the EQ head's words (66428cad6):
+      // nothing here is read.
+      probe: () => undefined,
       // As the real client: a load still running is answered as given up.
       dispose: () => {
         client.disposed = true;
@@ -133,15 +136,17 @@ const stage = (pack: IScenePack, serial: number) => (
     pack={pack}
     serial={serial}
     signal="live"
+    demo={false}
     size="graph"
-    isPlayer={false}
+    preview="stage"
+    motion="music"
+    onToggleMotion={jest.fn()}
     wave={{ height: 1, position: 0 }}
     isGridShown={false}
     readingRef={{ current: null }}
     onTrouble={onTrouble}
     onDrawn={onDrawn}
     onExitFullscreen={jest.fn()}
-    onToggleFullscreen={jest.fn()}
   />
 );
 
@@ -251,6 +256,7 @@ it('records full frames while scrolled away, then retires its worker when record
   });
   const source = {
     identity: 'capture',
+    surface: 'graph' as const,
     version: '1',
     name: 'Recording fixture',
     load: async () => first,
@@ -283,9 +289,14 @@ it('records full frames while scrolled away, then retires its worker when record
   expect(worker.disposed).toBe(true);
 });
 
-it('still stops a recording renderer when the document itself hides', async () => {
+// A hidden window keeps its scene's worker and last picture (477702c4a), so
+// a restore never shows the canvas white: the recording renderer stops
+// drawing while the document hides and is let go only once the window is
+// back with nothing showing it. It used to be ended on the hide itself.
+it('stops a recording renderer drawing while the document hides, and lets it go once it is back unseen', async () => {
   const source = {
     identity: 'capture-hidden',
+    surface: 'graph' as const,
     version: '1',
     name: 'Recording fixture',
     load: async () => first,
@@ -312,8 +323,13 @@ it('still stops a recording renderer when the document itself hides', async () =
   sendFrame();
   expect(newest().frames).toHaveLength(0);
   setVisible(false);
-  expect(newest().disposed).toBe(true);
+  // Kept through the hide: its picture is what Windows shows on a restore.
+  expect(newest().disposed).toBe(false);
   hidden.mockRestore();
+  act(() => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  expect(newest().disposed).toBe(true);
 });
 
 it('loads again when the covered window lets its worker go, through the save made meanwhile', async () => {
@@ -345,7 +361,13 @@ it('loads again when the covered window lets its worker go, through the save mad
   expect(busy()).toBe('false');
 });
 
-it('loads while a save builds beside the picture, and a late frame of that picture does not end it', async () => {
+/** The plate's word for a save building beside the picture. */
+const updating = () => screen.queryByText('studio.stage.updating');
+
+// A save of the scene on the stage builds beside it while it plays on (Ivan,
+// 2026-11-07: "can be reload on hot so we see them more smolty"): the stage
+// is never covered with the loading card for it, only told on its plate.
+it('keeps the picture playing while a save builds beside it, then swaps it in', async () => {
   const { rerender } = await running();
   const worker = mockClients[0];
   sendFrame();
@@ -353,28 +375,34 @@ it('loads while a save builds beside the picture, and a late frame of that pictu
   rerender(stage(saved, 2));
   await settle();
   expect(worker.loads.map((load) => load.pack)).toEqual([first, saved]);
-  expect(busy()).toBe('true');
+  expect(busy()).toBe('false');
+  expect(screen.queryByText('studio.stage.loading')).not.toBeInTheDocument();
+  expect(updating()).toBeInTheDocument();
 
-  // The last frame of the version being replaced reaches the canvas now.
+  // The picture being replaced goes on drawing meanwhile.
   answerFrame(worker);
-  expect(busy()).toBe('true');
+  drawFrame();
+  expect(busy()).toBe('false');
 
   await answerLoad(worker, 1, { kind: 'ready', rebuilt: true });
+  expect(updating()).not.toBeInTheDocument();
   drawFrame();
   expect(busy()).toBe('false');
   expect(mockClients).toHaveLength(1);
 });
 
-it('stops loading for a save that does not compile, and builds the version that did when seen again', async () => {
+it('keeps the picture for a save that does not compile, and builds the version that did when seen again', async () => {
   // The driver's message goes to the console as well; expected here.
   const logged = jest.spyOn(console, 'error').mockImplementation(() => {});
   const { rerender } = await running();
   rerender(stage(saved, 2));
   await settle();
-  expect(busy()).toBe('true');
+  expect(busy()).toBe('false');
+  expect(updating()).toBeInTheDocument();
 
   await answerLoad(mockClients[0], 1, { kind: 'compile', log: 'ERROR: 0:1' });
   expect(busy()).toBe('false');
+  expect(updating()).not.toBeInTheDocument();
   expect(onTrouble).toHaveBeenCalledWith({
     kind: 'compile',
     log: 'ERROR: 0:1',
@@ -389,8 +417,10 @@ it('stops loading for a save that does not compile, and builds the version that 
 
 it('comes back at the size it had climbed to, and a new save starts small again', async () => {
   const { rerender } = await running();
-  // A run of smooth frames climbs one rung of the warm-up (`sceneWarmup.ts`).
-  for (let frame = 0; frame < 12; frame += 1) {
+  // A run of smooth frames climbs the warm-up (`sceneLadder.ts`). Since
+  // 57cefe7c3 Auto judges a second of drawn frames at a time
+  // (`sceneAutoRule.ts`), so the run covers more than one second at 16 ms.
+  for (let frame = 0; frame < 80; frame += 1) {
     drawFrame();
   }
   drawFrame();

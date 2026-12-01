@@ -117,6 +117,7 @@ const dsp = {
   'dsp.engineDown':
     '本機音訊引擎無法啟動，因此每個 DSP 階段都關閉。下面的任何內容都不會處理您的音樂，並且控制被停用 - 播放本身不受影響。重新啟動 FluidEQ 通常會將其恢復。',
   'dsp.presets': '預設組',
+  'dsp.wholeChain': '整條鏈',
   'dsp.preset.lossyRepair': '修復壓縮',
   'dsp.preset.loud': '大聲',
   'dsp.preset.broadcast': '廣播',
@@ -126,6 +127,15 @@ const dsp = {
   'dsp.normalizer.description':
     '在峰值和增益限制內，於效果處理前匹配最響的三秒片段。較輕的片段保留相對音量。音樂庫測量整個檔案；即時模式在播放時學習。',
   'dsp.normalizer.mode': '正規化模式',
+  'dsp.rail.levelGroup': '音源電平',
+  'dsp.rail.filtersGroup': '濾鏡',
+  'dsp.rail.outputGroup': '輸出電平',
+  'dsp.rail.turnOff': '關閉{name}',
+  'dsp.rail.turnOn': '開啟{name}',
+  'dsp.normalizer.independent':
+    '與預設組無關：選擇預設組不會改變它，修改它也會保留你的預設組。',
+  'dsp.master.independent':
+    '與預設組無關：選擇預設組不會改變它，修改它也會保留你的預設組。',
   'dsp.normalizer.off': '關閉',
   'dsp.normalizer.truePeak': '真峰',
   'dsp.normalizer.loudness': '響度',
@@ -255,6 +265,7 @@ const dsp = {
   'dsp.eqPreset.vShape': 'V型',
   'dsp.eqPreset.rock': '搖滾',
   'dsp.eqPreset.pop': '流行音樂',
+  'dsp.eqPreset.dancePop': '舞曲流行音樂',
   'dsp.eqPreset.ballad': '歌謠',
   'dsp.eqPreset.jazz': '爵士樂',
   'dsp.eqPreset.classical': '古典',
@@ -509,7 +520,7 @@ const dsp = {
   'dsp.dimension.highHz': '高開叉',
   'dsp.dimension.decorrelation': '傳播',
   'dsp.maximizer.title': '響度最大化器',
-  'dsp.maximizer.description': '提高整體水平而不讓高峰超過天花板。',
+  'dsp.maximizer.description': '以固定增益提高或降低音量，並限制峰值。',
   'dsp.maximizer.drive': '驅動量',
   'dsp.maximizer.reduction': '減少',
   'dsp.maximizer.ceiling': '輸出上限',
@@ -517,7 +528,7 @@ const dsp = {
   'dsp.maximizer.release': '釋放時間',
   'dsp.maximizer.group.loudness': '響度',
   'dsp.maximizer.group.loudnessHint':
-    '進入永遠不會移動的天花板。山峰底下的一切都浮現出來。',
+    '在峰值上限前套用固定增益。負驅動量可保留更多餘裕。',
   'dsp.maximizer.group.timing': '時機',
   'dsp.maximizer.group.timingHint':
     '限制器多久會看到峰值，以及需要多長時間才能達到峰值。',
@@ -778,6 +789,7 @@ const dsp = {
   'dsp.masterPresetGroup.tool': '用於比較',
   'dsp.scope.rawSender': '正在傳送原始音訊。效果應用於接收 PC。',
   'tabs.dsp': 'DSP',
+  'dsp.eqPresetGroup.mic': '麥克風',
 } satisfies Partial<Dictionary>;
 
 export default dsp;

@@ -175,30 +175,6 @@ export const usePlayerShelfOpen = () => {
 };
 
 /**
- * The visualizer alone, on the whole screen.
- *
- * A double-press on the picture asks for it and a second one — or Escape —
- * gives it back (Ivan, 2026-09-22). The WINDOW changes: the app reads this to
- * know somebody in here has claimed full screen, so the state the window
- * announces is not reconciled straight back out of it (`App.tsx`).
- *
- * Never remembered. Coming back to a player that opens full screen with no
- * way out visible is a window somebody has to work out how to escape.
- */
-let isVisFull = false;
-
-export const setPlayerVisFull = (next: boolean) => {
-  if (next === isVisFull) {
-    return;
-  }
-  isVisFull = next;
-  publishLayout();
-};
-
-export const usePlayerVisFull = () =>
-  useSyncExternalStore(subscribeLayout, () => isVisFull);
-
-/**
  * Whether the clock counts what is left rather than what has played.
  *
  * One setting for the dock's clock and the folded strip's, which are never

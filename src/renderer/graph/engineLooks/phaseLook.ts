@@ -18,7 +18,7 @@ import {
   phaseRow,
   phaseSteps,
 } from '../analysis/phaseView';
-import { cssInkGlsl } from './analysisGlsl';
+import { cssInkGlsl, inkGlsl } from './analysisGlsl';
 import type { IEngineAnalysisLook } from './analysisLookTypes';
 import { setLookVector, sizeLookData } from './lookInput';
 
@@ -39,8 +39,9 @@ const f = (value: number) => value.toFixed(6);
 
 const GLSL = `
 const vec4 PHASE_TROUBLE = ${cssInkGlsl(PHASE_TROUBLE_INK)};
-const vec4 PHASE_RULE = ${cssInkGlsl(PHASE_RULE_INK)};
-const vec4 PHASE_ZERO = ${cssInkGlsl(PHASE_ZERO_INK)};
+// The window ink, which follows a light window (inkGlsl).
+#define PHASE_RULE ${inkGlsl(PHASE_RULE_INK)}
+#define PHASE_ZERO ${inkGlsl(PHASE_ZERO_INK)}
 
 vec4 sceneColour(vec2 uv) {
   vec2 p = lookPoint(uv);
@@ -77,7 +78,7 @@ vec4 sceneColour(vec2 uv) {
     // Now, at the right-hand edge.
     float now = anPoint(anPoints() - 1, copy).y;
     float pip = lookFill(length(p - vec2(uLook[1].y - 1.0, now)) - ${f(PHASE_PIP_RADIUS)});
-    picture = lookOver(picture, lookPaint(vec3(1.0), presence * pip));
+    picture = lookOver(picture, lookPaint(uWindowInk, presence * pip));
   }
   return picture;
 }

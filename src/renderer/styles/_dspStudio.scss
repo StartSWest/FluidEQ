@@ -1,0 +1,365 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// THE DSP PAGE LAID OUT AS THE LIBRARY IS (Ivan, 2026-11-19: "arreglar la
+// página del DSP para que luzca como la librería ... limpias, clear y sin
+// tantas líneas ni borders ... con el panel izquierdo ... resizable ... y
+// togglable"): one card, no card inside it; the chain down a studio rail on
+// the card's own tone (`StudioRail`), parted from the page by its hairline;
+// the page beside it scrolling inside itself; and in it, steps of light
+// where there were edges.
+//
+// Everything here is said through `.dsp-studio`, the DSP page's root. The
+// same stages are drawn on the Gaming Lab (`.gaming-lab`, laid out the same
+// way on 2026-11-19) and on the Mic tab (`.mic-page`, 2026-11-20), so the
+// rules for a stage's rows and boxes name all three;
+// the frame and the header are the DSP page's alone. Help's DSP figures keep
+// their own frames: a rule written on the bare class would redraw them too.
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+@use 'libraryTokens' as *;
+@use 'studioRailFold' as *;
+@use 'dspTokens' as *;
+
+// *** The frame *************************************************************
+
+// The page's card holds the rail and the page and scrolls neither, as the
+// Library's does: what is beside the rail scrolls inside itself, so the rail
+// stays where it is while a long stage is read. Only while the page is the
+// rack: the paused page a game's own sound puts here scrolls as it did.
+.workspace-tab-panel--dsp:has(> .workspace-tab-panel__scroll > .dsp-studio) {
+  padding: 0;
+
+  > .workspace-tab-panel__scroll {
+    padding: 0;
+    overflow: hidden;
+    scrollbar-gutter: auto;
+  }
+}
+
+.dsp-studio {
+  display: grid;
+  min-height: 0;
+  flex: 1 1 auto;
+  grid-template-columns: auto minmax(0, 1fr);
+  // The whole chain's bar across the card, then the rail and the page under
+  // it (`_dspStudioHead.scss`).
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+// The page beside the rail: the header and the stage, scrolling inside
+// itself with the app's slim bar. `.dsp-panel` too, so the header's and the
+// stages' container queries measure this column, which is what they share
+// with the rail now, and no longer the whole card.
+.dsp-studio__main {
+  @include slim-scrollbar;
+  min-width: 0;
+  min-height: 0;
+  grid-column: 2;
+  grid-row: 2;
+  // The Library's 14px over its bar; a little more at the sides than its
+  // 12, because a stage's boxes and plots run to the column's edges where
+  // the Library's rows carry an inset of their own.
+  padding: 14px 16px 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+// *** The rail's rows: the Library's shelves ********************************
+
+.dsp-studio .dsp-rail {
+  width: auto;
+  gap: 0;
+}
+
+.dsp-studio
+  :is(
+    .dsp-rail-level,
+    .dsp-rail-processors,
+    .dsp-rail-output,
+    .dsp-rail-playback
+  ) {
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+// The groups' names are the Library's headings, and they are what parts the
+// groups: no rule between them.
+.dsp-studio .dsp-rail-group-label {
+  // A limit to slide from and to as the rail folds and opens; two lines of a
+  // wrapped heading are well inside it.
+  max-height: 4rem;
+  overflow: hidden;
+  padding: 12px 10px 6px;
+  transition:
+    max-height var(--rail-settle) $ease-out,
+    margin var(--rail-settle) $ease-out,
+    padding var(--rail-settle) $ease-out,
+    background-color var(--rail-settle) $ease-out,
+    color var(--rail-settle) ease-out;
+  @include studio-rail-heading;
+  // Onto a second line rather than cut: Russian's "Параметры
+  // воспроизведения" ran past a rail of the default width.
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+// FOLDED, the glyphs pack from the top as the Library's folded shelves do:
+// a heading gives its line back, the first one entirely, the other two down
+// to the Library's own folded divider - one hairline with air either side
+// (`.library-rail__heading--link` under `$bp-lg`). Hidden in place, they
+// stood the Normalizer a heading below the pin and opened a row of empty
+// column between the groups. Said on the bare class, since the fold's
+// selector names the rail it is in. Opened over the page, each slides back
+// as the rail widens and its word comes in after, on the words' own beat.
+.dsp-rail-group-label {
+  @include folded-at-rest {
+    // Across the row, as the Library's divider runs across its shelf's.
+    max-height: 1px;
+    margin: 8px 0;
+    padding: 0;
+    background-color: $studio-hair;
+    color: transparent;
+    transition:
+      max-height 90ms ease-out,
+      margin 90ms ease-out,
+      padding 90ms ease-out,
+      background-color 90ms ease-out,
+      color 90ms ease-out;
+  }
+
+  @include folded-open {
+    transition:
+      max-height var(--rail-move) $ease-out $rail-reveal-delay,
+      margin var(--rail-move) $ease-out $rail-reveal-delay,
+      padding var(--rail-move) $ease-out $rail-reveal-delay,
+      background-color var(--rail-settle) ease-out $rail-reveal-delay,
+      color var(--rail-settle) ease-out
+        calc(#{$rail-reveal-delay} + var(--rail-move) * 0.4);
+  }
+}
+
+// The first group's heading stands straight under the rail's head, where a
+// divider would part the glyphs from nothing.
+.dsp-rail-level > .dsp-rail-group-label {
+  @include folded-at-rest {
+    max-height: 0;
+    margin: 0;
+    background-color: transparent;
+  }
+}
+
+:is(.dsp-studio, .gaming-lab, .mic-page) .dsp-rail-tab {
+  // Every button's line, which the Library's shelves keep.
+  line-height: 1.15;
+  translate: none;
+
+  @include studio-rail-item {
+    // The 18px glyph centred on the column the pin and the folded rail
+    // share: 10px of list, 9px of row and half of 18 is 28px in.
+    padding-left: 9px;
+
+    &.is-active {
+      @include studio-rail-item-active('.dsp-section-icon');
+    }
+
+    // Out of reach (the rack bypassed, or nothing for it to run on): the
+    // quietest of the Library's three inks, glyph and name alike. It was the
+    // app's 45% fade over the glyph's own 85%, and folded to its glyphs the
+    // rail then showed nothing but the lit lamps - two dots in a dark column
+    // (Ivan's window, 2026-11-19). The rail is the page's map; a place out
+    // of reach is still a place on it.
+    &:disabled {
+      color: $studio-t3;
+      cursor: default;
+
+      &:hover {
+        background: none;
+        color: $studio-t3;
+      }
+
+      .dsp-section-icon {
+        opacity: 1;
+      }
+
+      // Lit for a stage that is set on, but not playing while the rack is
+      // out of reach: half its light, so it does not outshine the rail.
+      .dsp-rail-lamp {
+        opacity: 0.5;
+      }
+    }
+  }
+
+  // The old rail's edge mark; the Library's mark is drawn in the background.
+  &::before {
+    display: none;
+  }
+}
+
+// THE CHOSEN ROW IS ONE BAND (`DspRailRow`): the Library's mark across the
+// whole row, its switch inside it with the switch's air after it (Ivan,
+// 2026-11-25: "a full band with the toggle inside"). The button inside keeps
+// the chosen ink and glyph and gives its background up to the row; pointed
+// at, the row lifts as one too, so the lift and the band end at the same
+// place. Not a row out of reach, which answers the pointer with nothing.
+:is(.dsp-studio, .gaming-lab, .mic-page) .dsp-rail-row {
+  border-radius: 0;
+
+  > .dsp-rail-tab:is(:hover, .is-active) {
+    background: none;
+  }
+
+  &:hover:has(> .dsp-rail-tab:not(:disabled)) {
+    background: $fill-hover;
+  }
+
+  &.is-active,
+  &.is-active:hover {
+    @include studio-mark;
+  }
+}
+
+// One line, as the Library's shelf names (`.library-rail__label`): the old
+// rail let a name wrap so it never ended in an ellipsis, and folded to 36px
+// every name with a space in it stood two lines tall, 48px rows among 32px
+// ones. The rail is dragged wider for a long name, and each row's title
+// names it in full meanwhile.
+.dsp-studio .dsp-rail-name {
+  line-height: inherit;
+  @include truncate;
+}
+
+// The glyph alone, as the Library's shelves draw theirs: no frame round it.
+:is(.dsp-studio, .gaming-lab, .mic-page) .dsp-section-icon {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  opacity: 0.85;
+}
+
+// The processor's own on/off, at the row's end where the Library keeps its
+// counts: lit while it is on, and nothing while it is off, so the rail reads
+// as the stages that are doing something rather than as a column of dots.
+:is(.dsp-studio, .gaming-lab, .mic-page) .dsp-rail-lamp {
+  width: 6px;
+  height: 6px;
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+}
+
+// Folded, on its glyph's corner, the row's end being out of sight. Said on
+// the bare class: the fold's selector already names the rail it is in, and
+// `.dsp-studio` written in front would land after the rail, not around it.
+.dsp-rail-lamp {
+  @include folded-at-rest {
+    position: absolute;
+    top: 5px;
+    left: 24px;
+  }
+}
+
+:is(.dsp-studio, .gaming-lab, .mic-page) .dsp-rail-tab.is-on .dsp-rail-lamp {
+  background: $active;
+}
+
+// Folded to the glyphs, a row's switch leaves the row to its button: kept in
+// line while it is hidden with the words, it held its column and pressed the
+// glyph out of the folded rail. The lamp on the glyph's corner says on or
+// off in its place.
+.dsp-rail-switch {
+  @include folded-at-rest {
+    position: absolute;
+  }
+}
+
+.dsp-rail-row.has-switch .dsp-rail-lamp {
+  @include folded-at-rest {
+    display: block;
+  }
+}
+
+// The filters' heading arrives on the rail's beat, between the level group
+// and the first filter, rather than standing there from the first frame.
+.dsp-rail-filters-label {
+  @include animate(
+    rise-in,
+    $motion-base,
+    $ease-out,
+    $dsp-rail-offset + $dsp-rail-step * 0.5
+  );
+}
+
+// *** The stage: the page itself, no card inside the card *******************
+
+:is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage .dsp-card {
+  gap: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+// The cluster before the power switch and the monitor before it are parted
+// by space, not by rules.
+:is(.dsp-studio, .gaming-lab, .mic-page)
+  .dsp-card-header.has-toolbar
+  .dsp-card-power {
+  padding-left: 0;
+  border-left: 0;
+}
+
+:is(.dsp-studio, .gaming-lab, .mic-page) .dsp-card-before-power {
+  padding-right: 0;
+  border-right: 0;
+}
+
+// The bars' groups (preset | reset | stereo) are parted by their 24px gap
+// alone; the rule painted in it was one more line across every header.
+:is(.dsp-studio, .gaming-lab, .mic-page) :is(.dsp-eq-bar, .dsp-eq-bar-unit) {
+  column-rule: none;
+}
+
+// A stage's whole-stage dials stand apart from its bands by air.
+:is(.dsp-studio, .gaming-lab, .mic-page) .dsp-crossovers {
+  padding-bottom: 4px;
+  border-bottom: 0;
+}
+
+// *** What was left drawn in lines, found by walking every stage's boxes ****
+
+// The notices a stage carries - an engine too old for it, the Room's line
+// about its signal - in their tint alone.
+:is(.dsp-studio, .gaming-lab, .mic-page)
+  :is(.dsp-de-esser-engine, .dsp-footsteps-engine, .dsp-room-signal__line) {
+  border-color: transparent;
+}
+
+:is(.dsp-studio, .gaming-lab, .mic-page) .dsp-room-signal__line.is-warn {
+  background: color-mix(in srgb, $amber 8%, transparent);
+}
+
+// Rows and groups inside a box parted by their gap, not by a rule: the
+// Room's rows and switches, its saved rooms, the crossfade's saved shapes.
+:is(.dsp-studio, .gaming-lab, .mic-page) .dsp-room-row + .dsp-room-row,
+:is(.dsp-studio, .gaming-lab, .mic-page)
+  :is(.dsp-room-check, .dsp-room-library, .dsp-crossfade-library) {
+  border-top: 0;
+}
+
+// The Normalizer's meters are their well and their fill; the hairline round
+// each well drew four more lines.
+:is(.dsp-studio, .gaming-lab, .mic-page) .dsp-normalizer-meter-track {
+  border-color: transparent;
+}

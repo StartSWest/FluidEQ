@@ -11,10 +11,10 @@ it under the terms of the GNU General Public License version 3 or later.
  * big things, one slide each. Strings are per slide, prefixed by the slide.
  */
 const tour = {
-  'tour.karaokeBackground.title': 'Visualizers behind your lyrics',
+  'tour.karaokeBackground.title': 'Scenes behind your lyrics',
   'tour.karaokeBackground.subtitle': 'Your chosen look, on the Karaoke stage',
   'tour.karaokeBackground.lead':
-    'Choose a visualizer or scene as your Karaoke background.',
+    'Choose a scene or a standard look as your Karaoke background.',
   'tour.karaokeBackground.how':
     'Choose a look in {looks} on EQ, then press {showGraph} in Karaoke.',
   'tour.karaokeBackground.open': 'Open Karaoke',
@@ -73,24 +73,24 @@ const tour = {
   'tour.player.title': 'The whole app in one column',
   'tour.player.subtitle': 'One player, the same in every window colour',
   'tour.player.lead':
-    'One switch in the title bar folds FluidEQ into one column: the visualizer at the top with the song over it, the controls, your sound and what plays next. It is the same player in every window colour, and a scene you pick plays behind all of it, on the {backdrop}.',
+    'One switch in the title bar folds FluidEQ into one column: the scene at the top with the song over it, the controls, your sound and what plays next. It is the same player in every window colour, and a scene you pick plays behind all of it, on the {backdrop}.',
   'tour.player.point1':
-    '{sound} holds the Bass, Mid and Treble knobs or your EQ’s own bands, with the preset, Smart EQ and EQ mode beside them.',
+    '{sound} holds the Bass, Mid and Treble knobs or your EQ’s own bands, with the preset, Auto EQ and EQ mode beside them.',
   'tour.player.point2':
     '{upNext} and {playlists} wait at the foot. Fold either part away for a bigger picture, and drop music anywhere on the player to add it to the queue.',
   'tour.player.point3':
-    'It keeps one width, and its height is yours from the top or bottom edge. Fold it to one line, keep it on top, or double-click the picture to fill the screen.',
+    'It keeps one width, and its height is yours from the top or bottom edge. Fold it to one line or keep it on top.',
   'tour.player.how':
     'Press the Compact player switch in the title bar, beside Help. On the player, the same switch brings the full app back.',
   'tour.player.open': 'Try the Compact player',
   'tour.player.imageAlt':
-    'The corner of the title bar with the {player} switch ringed, and the Compact player twice: over a scene on the {backdrop} with its EQ bands open, and with a standard visualizer behind the song and the Tone knobs open.',
+    'The corner of the title bar with the {player} switch ringed, and the Compact player twice: over a scene on the {backdrop} with its EQ bands open, and with a standard look behind the song and the Tone knobs open.',
   'tour.player.scene': 'With a scene, on {backdrop}',
-  'tour.player.standard': 'With a standard visualizer',
+  'tour.player.standard': 'With a standard look',
 
   'tour.look.kicker': 'A NEW LOOK',
   'tour.look.title': 'A new window, in new colours',
-  'tour.look.subtitle': 'One theme slider, and a visualizer behind it all',
+  'tour.look.subtitle': 'One theme slider, and a scene behind it all',
   'tour.look.lead':
     'The panes stand on one open floor in the colours of the new icon, and one slider, {brightness}, takes the whole window from near-black to a light ocean blue. With a scene on the graph, the window can take its colours, or let it play behind everything.',
   'tour.look.point1':
@@ -98,19 +98,19 @@ const tour = {
   'tour.look.point2':
     '{windowColours} offers {original}, {colours}, {ambient} and {backdrop}, each with a line on what it does to the window.',
   'tour.look.point3':
-    'Dialogs and menus share one material, and {rainbow} runs through the icon’s colours, or a visualizer’s own.',
+    'Dialogs and menus share one material, and the bands and the lit controls take the icon’s colours, or a scene’s own.',
   'tour.look.how':
     'Move {brightness} in the menu behind the pulse icon at the top right. With a scene on the graph, open {windowColours} from the graph’s bar and choose {backdrop}.',
   'tour.look.open': 'Open EQ',
   'tour.look.imageAlt':
-    'FluidEQ in its own colours on the EQ page, the Analyzer drawing a song under the curves, and the menu behind the pulse icon open over its corner, with Brightness at half and Colourful mode on.',
-  'tour.gpu.kicker': 'A NEW VISUALIZER ENGINE',
-  'tour.gpu.title': 'Every visualizer on your graphics card',
-  'tour.gpu.subtitle': "Forty looks at your screen's own speed, and 3D worlds",
+    'FluidEQ in its own colours on the EQ page, the Analyzer drawing a song under the curves, and the menu behind the pulse icon open over its corner, with Brightness at half.',
+  'tour.gpu.kicker': 'A NEW SCENE ENGINE',
+  'tour.gpu.title': 'Every scene on your graphics card',
+  'tour.gpu.subtitle': "Every look at your screen's own speed, and 3D worlds",
   'tour.gpu.lead':
-    "The graph's forty looks now draw on the engine the scenes run on: on your graphics card, at your screen's own refresh rate, so bars, particles and peaks glide where they used to step. And a scene can now be a real 3D world.",
+    "The graph's {looks} looks now draw on the engine the scenes run on: on your graphics card, at your screen's own refresh rate, so bars, particles and peaks glide where they used to step. And a scene can now be a real 3D world.",
   'tour.gpu.point1':
-    "Eighteen new looks under {scenes}, among them {synthwave}, {horizon}, {towers} and {ledwall}; a look with no colours of its own wears the window's.",
+    "New looks under {scenes}, among them {halo}, {horizon}, {towers} and {ledwall}; a look with no colours of its own wears the window's.",
   'tour.gpu.point2':
     '3D worlds step on the kick, sway with the snare, leap at the drop and turn from night to day with {brightness}; drag one to see it from another side.',
   'tour.gpu.point3':
@@ -119,24 +119,24 @@ const tour = {
     "Click the look's name on the graph and pick one under {scenes}.",
   'tour.gpu.open': 'Open EQ',
   'tour.gpu.imageAlt':
-    'A scene that is a 3D city by night, and four new looks photographed on the graph — {synthwave}, {horizon}, {towers} and {ledwall} — with the look picker ringed on the first.',
+    'A scene that is a 3D city by night, and four new looks photographed on the graph — {halo}, {horizon}, {towers} and {ledwall} — with the look picker ringed on the first.',
   'tour.gpu.world': '3D world',
   'tour.sparks.kicker': 'POINTER SPARKS',
-  'tour.sparks.title': 'Visualizers that answer your mouse',
+  'tour.sparks.title': 'Scenes that answer your mouse',
   'tour.sparks.subtitle': 'Sparks, petals or snow from the pointer',
   'tour.sparks.lead':
     'Move the mouse across a scene and it throws what it is made of — sparks, petals, snow, embers — in a trail behind the pointer, and bursts wherever you click. In {ambient} and on the {backdrop}, its birds, petals and lights drift over the whole window too.',
   'tour.sparks.point1':
-    'Each visualizer throws its own: snow from a winter scene, embers from a campfire, petals from a garden.',
+    'Each scene throws its own: snow from a winter scene, embers from a campfire, petals from a garden.',
   'tour.sparks.point2':
     "The Studio's stage always shows them, so a scene's maker can shape what it throws.",
   'tour.sparks.point3':
-    'One switch for every visualizer: {sparks}, in {windowColours} under {rainbow}.',
+    'One switch for every scene: {sparks}, in {windowColours}.',
   'tour.sparks.how':
-    'With a scene on the graph, move the mouse over it and click. {sparks} is in {windowColours}, under {rainbow}.',
+    'With a scene on the graph, move the mouse over it and click. {sparks} is in {windowColours}.',
   'tour.sparks.open': 'Open EQ',
   'tour.sparks.imageAlt':
-    'An aurora visualizer with a trail of glowing sparks behind the pointer and a burst where it clicked, and {windowColours} with its {sparks} switch ringed.',
+    'An aurora scene with a trail of glowing sparks behind the pointer and a burst where it clicked, and {windowColours} with its {sparks} switch ringed.',
   'tour.sound.kicker': 'THE FLUIDEQ ENGINE',
   'tour.sound.title': 'Sound exactly as you drew it',
   'tour.sound.subtitle': 'Treble as drawn, silent switches, levels in one step',
@@ -226,7 +226,7 @@ const tour = {
     'The equaliser’s curve in its bass, middle and treble thirds, the three knobs that move them, and the quick layouts from six to thirty-one bands.',
 
   'tour.studio.kicker': 'FLUIDEQ PLUS',
-  'tour.studio.title': 'Make your own visualizer',
+  'tour.studio.title': 'Make your own scene',
   'tour.studio.subtitle': 'Free for every account',
   'tour.studio.lead':
     'The Studio turns an idea into a scene that moves with your music. It is free for every account: make, export and publish as many scenes as you like.',
@@ -236,8 +236,8 @@ const tour = {
     'Scenes can be real 3D worlds that step on the kick and leap at the drop.',
   'tour.studio.point3':
     'Copy the AI prompt and your AI assistant can see your scene and hear how the song moves.',
-  'tour.studio.how': 'Open Visualizers and choose Studio in its rail.',
-  'tour.studio.open': 'Open Visualizers',
+  'tour.studio.how': 'Open Scenes and choose Studio in its rail.',
+  'tour.studio.open': 'Open Scenes',
   'tour.studio.imageAlt':
     'The Studio playing Alpine on its stage, a lake under snowy peaks and an aurora, with the three steps to make a scene with your AI under it, and two notes: free for every account, and a published scene plays free for its maker.',
   'tour.studio.earned': 'Published: plays free for you',
@@ -303,22 +303,22 @@ const tour = {
   'tour.room.imageAlt':
     'A room seen from above: seven speakers and a sub standing around a head in the middle, each with its path to the ears.',
 
-  'tour.plus.kicker': 'VISUALIZERS',
+  'tour.plus.kicker': 'SCENES',
   'tour.plus.title': 'Scenes that are yours for good',
-  'tour.plus.subtitle': 'Visualizers, Studio, lighting and more',
+  'tour.plus.subtitle': 'Scenes, Studio, lighting and more',
   'tour.plus.lead':
     'A whole tab of extras that keeps FluidEQ growing: scenes drawn on your graphics card, a Studio to make your own, desktop backgrounds and Dynamic lighting. A scene costs one credit and stays yours, and the equaliser, the rack and the players stay free, as they always have been.',
   'tour.plus.point1':
-    'Sign in from Account in the actions menu: a confirmed account gets free credits to start.',
+    'Sign in on the Scenes tab: a confirmed account gets a free credit to start.',
   'tour.plus.point2':
     'Packs of credits are paid once, with terms in plain words before you pay. Nothing renews, and the app never sees your card.',
   'tour.plus.point3':
     'Every scene can be watched first, and the ones you get play on every computer you sign in to.',
   'tour.plus.how':
-    'Open the Visualizers tab: the Gallery, the Studio and Dynamic lighting are down its left side.',
-  'tour.plus.open': 'Open Visualizers',
+    'Open the Scenes tab: the Gallery, the Studio and Dynamic lighting are down its left side.',
+  'tour.plus.open': 'Open Scenes',
   'tour.plus.imageAlt':
-    'The Visualizers tab: Gallery, Studio and Dynamic lighting down the side, and the Gallery with Chrome, Bloom, Aurora, Alpine and Neon City.',
+    'The Scenes tab: Gallery, Studio and Dynamic lighting down the side, and the Gallery with Chrome, Bloom, Aurora, Alpine and Neon City.',
   // The scenes the tour's pictures show, by the names they are published
   // under in each language.
   'tour.scene.alpine': 'Alpine',
@@ -327,7 +327,7 @@ const tour = {
   'tour.scene.chrome': 'Chrome',
   'tour.scene.neonCity': 'Neon City',
 
-  'tour.visualizers.kicker': 'VISUALIZERS',
+  'tour.visualizers.kicker': 'SCENES',
   'tour.visualizers.title': 'Scenes that move with your music',
   'tour.visualizers.subtitle': 'Drawn on your graphics card',
   'tour.visualizers.lead':
@@ -339,18 +339,18 @@ const tour = {
   'tour.visualizers.point3':
     'Switch looks automatically, go full screen, and set a scene’s attack and release in View.',
   'tour.visualizers.how':
-    'Click the look’s name on the graph and choose one under Visualizers, or browse them all in Visualizers → Gallery.',
+    'Click the look’s name on the graph and choose one under Scenes, or browse them all in Scenes → Gallery.',
   'tour.visualizers.open': 'Open EQ',
   'tour.visualizers.imageAlt':
     'Alpine, a scene of mountains over a lake at night, playing on the graph under the EQ curves, with four more scenes below it.',
 
-  'tour.desktop.kicker': 'DESKTOP VISUALIZER',
+  'tour.desktop.kicker': 'DESKTOP BACKGROUND',
   'tour.desktop.title': 'Your music behind your desktop',
   'tour.desktop.subtitle': 'A scene on every monitor',
   'tour.desktop.lead':
     'Put a scene behind your desktop icons. It moves with whatever you are listening to, or calmly on its own, and every monitor can show a scene of its own.',
   'tour.desktop.point1':
-    'Pick monitors on a map of your desk, each with its own visualizer.',
+    'Pick monitors on a map of your desk, each with its own scene.',
   'tour.desktop.point2':
     'It pauses while windows cover the monitor, when the PC is locked and on battery.',
   'tour.desktop.point3':
@@ -363,18 +363,18 @@ const tour = {
 
   'tour.lighting.kicker': 'DYNAMIC LIGHTING',
   'tour.lighting.title': 'Your desk lights up with the scene',
-  'tour.lighting.subtitle': 'Beta · your RGB devices follow the visualizer',
+  'tour.lighting.subtitle': 'Beta · your RGB devices follow the scene',
   'tour.lighting.lead':
     'Your keyboard, mouse, mousepad, headset and stand take the colours and the rhythm of the scene on the graph, through Windows Dynamic Lighting and Razer Chroma.',
   'tour.lighting.point1':
-    'Four styles for each visualizer: Scene, Colour wave, Spectrum and Beat ripple.',
+    'Four styles for each scene: Scene, Colour wave, Spectrum and Beat ripple.',
   'tour.lighting.point2':
     'Tune every device on its own, and choose what happens when the music stops.',
   'tour.lighting.point3':
     'A live preview draws your own desk as it lights. It is in beta: tell us how your devices behave.',
   'tour.lighting.how':
-    'Open Visualizers → Dynamic lighting and switch it on, then put a scene on the graph.',
-  'tour.lighting.open': 'Open Visualizers',
+    'Open Scenes → Dynamic lighting and switch it on, then put a scene on the graph.',
+  'tour.lighting.open': 'Open Scenes',
   'tour.lighting.imageAlt':
     'A keyboard, mouse and mousepad lit in the pink, violet and cyan of Neon City.',
 
@@ -422,7 +422,7 @@ const tour = {
   'tour.library.point3':
     'Playlists and a permanent Favourites list. Right-click any song to add it to either, or to the queue.',
   'tour.library.point4':
-    'Smart EQ song memory: while Smart EQ keeps measuring, flip “Save for this song”, and after two minutes its correction is kept for that track and comes back when it plays again.',
+    'Auto EQ: give a song, a selection or a whole album its own preset from the Library, and it plays every time that music does.',
   'tour.library.how':
     'Open the Library tab, press "Add folder" or drop a folder on the page, and let the scan finish. Pick Albums, Artists, Genres, Songs, Folders or Tree, then press Play.',
   'tour.library.open': 'Open Library',
@@ -593,7 +593,7 @@ const tour = {
   'tour.film.headphones.intro':
     'FluidEQ can correct your headphones with measurements made by others.',
   'tour.film.headphones.search':
-    'Open EQ Presets, and search the OPRA library for your headphones.',
+    'Open Headphone corrections, and search the OPRA library for your headphones.',
   'tour.film.headphones.measure':
     'Pick a measurement. Each one says who made it.',
   'tour.film.headphones.applied':
@@ -629,71 +629,8 @@ const tour = {
   'tour.walkthrough.title': 'All of FluidEQ, in one video',
   'tour.walkthrough.subtitle': 'Watch it from start to finish',
   'tour.walkthrough.lead':
-    'A guided tour of everything FluidEQ does, from the first band you drag to the visualizers, with a voice that says how to use each part.',
-  'tour.film.walkthrough.intro':
-    "This is FluidEQ 2.2: one equaliser for everything your computer plays. Let's take a tour.",
-  'tour.film.walkthrough.graph':
-    'Drag any point on the graph to shape the sound. Each band shows its frequency and gain right on the curve.',
-  'tour.film.walkthrough.sliders':
-    'The sliders move the same bands, and the curve follows them at once. The band you touch opens its own controls below.',
-  'tour.film.walkthrough.tone':
-    'Click away, and the Tone comes back: Bass, Mid and Treble, with a low and a high cut on either side.',
-  'tour.film.walkthrough.ears':
-    'Right-click a band and choose Left + right to tune each ear on its own. The solid line is your left ear, the dashed one your right.',
-  'tour.film.walkthrough.eqmode':
-    'EQ mode sits beside the graph. It sets how strongly your curves play, and Precise plays the treble exactly as drawn.',
-  'tour.film.walkthrough.headphones':
-    'In EQ Presets, find your headphones among thousands of measured models, and apply their correction in one press.',
-  'tour.film.walkthrough.mycurves':
-    "Save it to My curves, your own list beside OPRA's, ready whenever you need it.",
-  'tour.film.walkthrough.outputs':
-    'Every output keeps its own sound. Switch to your headphones, and they come back exactly as you left them. A second output can play the same music on another device.',
-  'tour.film.walkthrough.songs':
-    "Turn on Remember each song's sound, and every song comes back with the sound you gave it.",
-  'tour.film.walkthrough.games':
-    'Game presets switch the sound the moment a game comes to the front, and switch back when you close it.',
-  'tour.film.walkthrough.dsp':
-    'The DSP rack is a chain of studio effects for everything you hear. Pick a preset for the whole rack, from music styles to films and games.',
-  'tour.film.walkthrough.deesser':
-    'The new De-esser turns down only the sharp S in a voice, and leaves the cymbals alone.',
-  'tour.film.walkthrough.character':
-    'The Exciter adds sparkle, Bass Forge adds weight, and Dimension makes the stereo wider.',
-  'tour.film.walkthrough.room':
-    'The Room puts you among speakers in a real space, even on headphones.',
-  'tour.film.walkthrough.maximizer':
-    'And the Maximizer keeps it all loud and clean, without ever clipping.',
-  'tour.film.walkthrough.footsteps':
-    'New in the rack, Footsteps brings up the quiet sounds of a game, like steps and reloads, as they happen.',
-  'tour.film.walkthrough.library':
-    'The Library plays your own music through the same sound, with albums, playlists and Up next.',
-  'tour.film.walkthrough.compact':
-    'The Compact player puts all of it in one small window: the song, the controls and your EQ.',
-  'tour.film.walkthrough.desktop':
-    'Behind it, any visualizer can play on your desktop, moving with your music.',
-  'tour.film.walkthrough.oneline':
-    'Fold it to one line, and it stays out of your way, with a visualizer playing softly behind the song.',
-  'tour.film.walkthrough.looks':
-    'The graph can become a visualizer of its own. Pick a look, or a whole scene, and the window takes on its colours.',
-  'tour.film.walkthrough.gallery':
-    'In Visualizers, the gallery holds scenes made by FluidEQ and its community. Each one is yours for good, for one credit.',
-  'tour.film.walkthrough.studio':
-    'In the Studio, describe a change in your own words, and watch it happen on the stage.',
-  'tour.film.walkthrough.karaoke':
-    'Karaoke turns your songs into a sing-along, with timed lyrics and your pitch on screen.',
-  'tour.film.walkthrough.karaokeplay':
-    'Open a song with its lyrics and press Play. Each word lights up as it is sung, and the pitch guide below shows every note to hit.',
-  'tour.film.walkthrough.karaokestage':
-    'And behind the words, the stage can play any visualizer, moving with the song.',
-  'tour.film.walkthrough.share':
-    'Share Audio links the computers on your home network, so music flows between them, both ways.',
-  'tour.film.walkthrough.sharelink':
-    'Each computer sends only what it plays itself, so nothing echoes back, and the one you listen on applies its own EQ.',
-  'tour.film.walkthrough.sharemix':
-    'Each link has its own volume, and the sound arrives lossless and in step, with no dropouts.',
-  'tour.film.walkthrough.help':
-    'And everything here is in the User guide, drawn from the app itself.',
-  'tour.film.walkthrough.outro':
-    "That's FluidEQ. Make it sound, and look, like yours.",
+    'A guided tour of everything FluidEQ does, from the first band you drag to the scenes, with a voice that says how to use each part.',
+  'tour.film.walkthrough.intro': 'All of FluidEQ, in one video',
   'tour.film.engine.intro':
     'FluidEQ has an audio engine of its own. It brings your EQ and the DSP rack to everything the computer plays.',
   'tour.film.engine.choose':
@@ -745,7 +682,7 @@ const tour = {
     'It runs on Claude Code installed on this computer, on your own plan, and shows how much of your limits is left.',
   'tour.chat.how':
     'Open {plus}, choose {studio} in its rail, pick a scene or start one, and type in the box beside the stage.',
-  'tour.chat.open': 'Open Visualizers',
+  'tour.chat.open': 'Open Scenes',
   'tour.chat.imageAlt':
     'The Studio’s stage beside its chat: a request to make the stage lights flash on the snare, the steps of the reply ticking in, version 2 kept with Bring back, and the stage’s lights starting to flash as version 2 plays.',
   'tour.chat.ask': 'Make the stage lights flash on the snare.',
@@ -765,9 +702,9 @@ const tour = {
     '{exportList} writes the whole list to one file, to back it up or take it to another computer; {importList} reads it back and says what it leaves out.',
   'tour.myCurves.how':
     'Open {eqPresets} under EQ, choose {myCurves} and press {add}.',
-  'tour.myCurves.open': 'Open EQ Presets',
+  'tour.myCurves.open': 'Open Headphone corrections',
   'tour.myCurves.imageAlt':
-    'The EQ Presets page on My curves: a list of four headphone curves, each with its name, where it came from, the day it was added and a drawing of its shape. A curve just saved from Squiglink arrives at the top and plays as the headphone correction.',
+    'The Headphone corrections page on My curves: a list of four headphone curves, each with its name, where it came from, the day it was added and a drawing of its shape. A curve just saved from Squiglink arrives at the top and plays as the headphone correction.',
 
   'tour.songs.kicker': 'A SOUND FOR EVERY SONG',
   'tour.songs.title': 'Songs that remember how you like them',
@@ -786,7 +723,7 @@ const tour = {
   'tour.songs.imageAlt':
     'A queue of four songs played in turn, three with the preset and curve each was left with and one never tuned, and above it the notice a remembered song brings up, with Undo and Forget this song.',
 
-  'tour.looks.kicker': 'YOUR OWN VISUALIZER',
+  'tour.looks.kicker': 'YOUR OWN SCENE',
   'tour.looks.title': 'Custom looks for the graph',
   'tour.looks.subtitle': 'Your forms, your colours, your motion',
   'tour.looks.lead':
@@ -867,7 +804,7 @@ const tour = {
   'tour.v23.forum':
     'Every Forum board counts unseen activity, Issues counts open issues, and unfinished topics and replies stay saved.',
   'tour.v23.layout':
-    'Visualizers starts the header; Online Media ends it. The Compact player keeps game names short, volume readouts stay steady, Add a game keeps its buttons visible, and scrollbars reach the edge.',
+    'Scenes starts the header; Online Media ends it. The Compact player keeps game names short, volume readouts stay steady, Add a game keeps its buttons visible, and scrollbars reach the edge.',
 } as const;
 
 export default tour;

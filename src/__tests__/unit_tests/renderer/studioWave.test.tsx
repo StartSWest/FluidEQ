@@ -104,15 +104,17 @@ describe('the stage', () => {
       pack={pack}
       serial={1}
       signal="live"
+      demo={false}
       size="graph"
-      isPlayer={false}
+      preview="stage"
+      motion="music"
+      onToggleMotion={jest.fn()}
       wave={wave}
       isGridShown={false}
       readingRef={{ current: null }}
       onTrouble={jest.fn()}
       onDrawn={jest.fn()}
       onExitFullscreen={jest.fn()}
-      onToggleFullscreen={jest.fn()}
     />
   );
   const lastBand = () =>

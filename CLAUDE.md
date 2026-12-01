@@ -349,6 +349,41 @@ Everything worth knowing about them is available through commands:
   quick pick reverted with no message. If a change to `src/common` seems not to
   have taken effect, restart `pnpm dev` before believing anything else; the
   pattern list only takes effect when electronmon starts.
+- **A landing can overflow the dev restarter's watcher, and used to leave
+  main on the old code for hours.** electronmon watches the whole checkout
+  with one recursive `fs.watch` — worktrees and builds included — and a
+  landing that rewrites twenty files overflows Windows' change buffer, which
+  arrives as one change with no name. Unpatched, watchboy reported nothing
+  then, and dropped most of the files it was told about by name for being
+  older than the newest file seen; on 2026-11-26 main ran 15:00's code until
+  19:27 through two landings while the window hot-reloaded, and refused what
+  the new window sent. No quit was involved: none was asked for.
+  `patches/watchboy@0.4.3.patch` re-checks every watched file on a nameless
+  event and judges each by its own mtime (`devMainRestartWatch.test.ts`);
+  `patches/electronmon@2.0.4.patch` restarts main for a loaded file that
+  comes back after a removal, and prints `waiting: the app has not quit...`
+  for each change dropped while it waits on a quit
+  (`devMainRestartMonitor.test.ts`). Main logs `FluidEQ is quitting:` when
+  it holds a quit for its writes and again when it lets it go — a first line
+  with no second is a quit that stalled. A change to either patch reaches
+  `pnpm dev` only after `pnpm install` in that checkout and a restart.
+- **In dev, the Studio's chats outlive a main restart; a real quit ends
+  them.** Under electronmon each chat's Claude Code runs beneath a helper
+  started apart from main (`chatRelayBoot.cjs`, Electron as Node), through
+  PowerShell's `Start-Process` so it inherits none of main's handles - a
+  plain spawn carried DevTools' 127.0.0.1:9222 into it and no later main
+  could open DevTools - and
+  the main that follows reconnects through `studio-chat/relay.json` and
+  takes every chat up where it was: the reply being written, a question
+  still waiting, the queue (`chatSessions.ts`, `chatAdopt.ts`). Electronmon's
+  `reset` message is what tells a restart from a quit; any other quit kills
+  the helper by its pid with everything under it. With no main connected,
+  the helper lets a chat between turns go at once and one mid-turn at its
+  turn's end, then writes what nobody collected to `relay-left.json` and
+  exits. A tool call that lands in the gap fails (the door is in main).
+  Installed builds have no restarter and keep the chats as main's own
+  children (`chatLauncherFor`). Never hold main back to keep a chat alive:
+  a stale main is the voicing-profile bug above.
 - **Jest will not start without a build.** `setupFiles` runs
   `check-build-exists.ts`, which throws unless `dist` holds both bundles. Tests
   pass locally only because a build is always lying around, so any new CI job
@@ -431,7 +466,20 @@ Everything worth knowing about them is available through commands:
   rebuilds the rack; the engine reports each finished song as `lastSong` in its
   status, and `songLevels.ts` remembers it so the next play is levelled from
   its first second. Within a song the gain only goes down; the next song keeps
-  it unless it is much quieter. The programme text is pinned on both sides
+  a cut unless it is much quieter, and never a boost: a programme the engine
+  has no level for starts at unity at most, and three seconds of digital
+  silence (counted in samples on the audio thread) take a boost away while
+  nothing is heard. In Loudness mode a song with no level is judged from its
+  first 400 ms (down only, never waiting for the 3 s window), and wherever the
+  gain is not yet decided from the song — that, or a remembered level still
+  being reached — it comes down at 10 dB/s, not 1-2. Ivan heard the old way
+  on 2026-11-08 ("when no sound is sounding for a while and I hit play on a
+  song the music suddenly higher and then it normalized"): a loud master
+  after silence stood up to 9.4 LU over the target for 10 s, and after a
+  quiet song's boost up to 14.7 LU over for 21-23 s; now only the first
+  second, the ramp itself, is over (`live_normalizer_test.cpp`,
+  `a_loud_song_after_silence_comes_in_at_the_target`, beside a control that
+  the song is that far over unprocessed). The programme text is pinned on both sides
   (`leveling_board_test.cpp`, `songProgramme.test.ts`), like the status.
 - **Under the FluidEQ Engine the rack runs in exactly one place.** The
   Library player's host while the Library plays, the engine the rest of the
@@ -714,7 +762,9 @@ Everything worth knowing about them is available through commands:
   by hand. Saved with the profile (`getCurrentPreset`, and restored by
   `getStateForAudioDevice`), drawn as its own chartreuse line at full
   strength, with a chip in Also applied whose × clears it alone; Clear EQ
-  clears it with the bands, the EQ chip's × does not. The shapes are
+  clears the bands only and never the Tone tab (its dials and the cuts),
+  which Reset Tone clears (Ivan, 2026-11-26: "Clear EQ cannot reset the
+  tone, for that we have Reset Tone"). The shapes are
   Butterworth shelves at 100 Hz and 10 kHz and a 1 kHz bell at Q 0.7 —
   Butterworth because that is the only shelf the engine builds
   analog-matched, so Your EQ's Precise/Classic moves all three dials (a Q of
@@ -870,6 +920,46 @@ Everything worth knowing about them is available through commands:
   chosen on five songs. Starting at 0 dB, and a 0.3 dB/s climb, were tried on
   2026-10-26 and both taken back the same day at his word ("when I change to
   another song it suddenly rises the volume", "keep as it was").
+  **An output that has played goes on at the level it settled at**
+  (2026-11-07, "the preamp kind of resets and needs to rise again ... we need
+  to ensure stable volume"). Every lock is a new watcher with new graphs, and
+  every lock's guard used to start over at the curve's level: -10 dB on his
+  headset, half a minute of climbing each time Windows opened the output —
+  at every FluidEQ restart, every time the Library's player started its
+  stream again, every stream on an idle output, and every switch of FluidEQ or
+  Auto normalize off and on. Each output now keeps the level and the curve
+  level it was settled under, beside its leveling memory for the life of
+  audiodg (`auto_level_memory.h`, `Leveling::auto_level`); a guard that would
+  start over starts there instead, lower by however much louder the curve is
+  now and never lifted by a quieter one (`hold`'s rule), and the curve's
+  level remains the start where nothing is remembered. Written only from
+  blocks with music, at the guard's own level (never a held edit's
+  estimate, never while off), so a silent stream on the same output cannot
+  overwrite it. Held by `output_guard_test.cpp`, `output_transition_test.cpp`
+  and the real DLL locked twice on one endpoint (`dll_level_test.cpp`).
+  **Room is music within 40 dB of what the level allows** (`kRoomRangeDb`,
+  2026-11-08). Anything further down — a fade's tail, a pause's faint noise,
+  another program idling — is read as nothing, like silence: counted as
+  room, minutes of sound at -60 dBFS lifted his headset's level from -7.3 dB
+  to 0 and the next song came in 4.7 dB loud for 20 s ("the music suddenly
+  higher and then it normalized"). The climb, its 5 s and the start are
+  unchanged; 158 of 166 reference clips play within 0.5 dB of before.
+- **The Maximizer's platform is the reduction a record asks of the
+  ceiling, and it is kept** (2026-11-08, same report: his rack drove 7.8 dB,
+  and every song after a pause came in 3-4 dB loud for half a second). It
+  waits through blocks under -65 dBFS, survives every `feq_chain_reset` (a
+  Library seek cleared it), and is remembered per output in
+  `FeqLevelingMemory` (`remember_platform`, `platform_start`), which
+  `feq_chain_attach_leveling_memory` gives a new chain — deeper by however
+  much more the drive pushes past the ceiling (`maximizer_hold_test.cpp`,
+  each case beside a chain whose platform is thrown away). Music, however
+  quiet, moves it at its own 150 ms and 3 s. A first version also let it go
+  over 30 s while the music stayed 6 dB under the ceiling, for fades and
+  quiet intros; it held dynamic records down through their quiet passages
+  and put the orchestra rack over its limiter-loss budget in the music
+  audit (Dvorak, 0.230 LU against 0.216), so it came out the same night. Do
+  not slow the platform on quiet music again; the pause is silence, and the
+  floor covers it.
 - **An edit's level is predicted, never climbed to** (engine 1.16, Ivan
   2026-09-23: "jump straight to it and then the auto normalize just
   finetune"). The engine keeps the last 10 s of music as it leaves the rack
@@ -1007,8 +1097,8 @@ Everything worth knowing about them is available through commands:
   takes ownership of `%ProgramData%\FluidEQ` and `engine\` (the app creates
   them unelevated when it first asks for the config folder, and an owner can
   rewrite any permission), then: Users read on the root, modify on
-  `config\`, append-only on `setup.log`; `backup\`, `apo-off\` and `slots\`
-  read-only to them, because a deleted record left a detach or an uninstall
+  `config\`, append-only on `setup.log`; `backup\`, `apo-off\`,
+  `mic-own-off\` and `slots\` read-only to them, because a deleted record left a detach or an uninstall
   nothing to restore somebody's effects from; LOCAL SERVICE modify on the
   root by name, for the statuses and `engine.log` (`acl.h`). Anything the app
   writes outside `config\` fails for a standard user on an installed engine.
@@ -1092,6 +1182,37 @@ Out-String` (or any other capture) is what actually waits for it and shows
   leaves the switch made and the other engine registered, which is where every
   version before this left it. The APO class ids are written down twice — in
   `fx_list.cpp` and in `windows-audio-devices.ps1` — and must agree.
+- **A microphone's own effects come off only on the Mic tab's switch, and
+  go back byte for byte.** A headset's or a laptop's driver registers its
+  own voice processing on the capture endpoint (Razer's, Realtek's), and in
+  front of FluidEQ's rack it cleans and levels a voice twice. The rail's
+  first stage lists them and its switch runs `suspend-mic-effects <guid>`
+  or `restore-mic-effects <guid>` with `--restart-audio`: one Windows prompt
+  each way, never on its own. `plan_suspend_others` (`own_effects.cpp`)
+  mirrors the singles and the legacy pair forward into the lists, as an
+  attach does, and then leaves FluidEQ's class id and nothing else in them;
+  the single values and the legacy pair are never written, which
+  `write_fx_values` refuses anyway, and Windows does not read them while a
+  list exists. What the endpoint held is recorded first under
+  `<engine root>\mic-own-off\<guid>.json`, so a run that dies between the
+  record and the write still has it to put back. `plan_restore_own` writes
+  that record back exactly while the engine is in the slot it was in, and
+  goes through `plan_restore_apo` (the record, with our attach re-applied)
+  when it has moved. A detach puts a mic's effects back before taking the
+  engine off, and `uninstall` restores every record, folded into its
+  "somebody else's effects" verdict. What the card shows is the helper's
+  own reading — `runs` (Windows' reading rules: per slot, the list, else
+  the single; the legacy pair only with no modern values), `ownEffectsOff`
+  and `ownEffectsTaken` — never a guess from the app's side. Each effect is
+  named by `setup/apo_lookup.cpp` + `apo_names.cpp` (read-only): the
+  AudioProcessingObjects FriendlyName, the CLSID class name, the DLL's
+  version description, then the effects component's own driver key —
+  Windows 11 "audio effects components" register their name only there, not
+  under `HKLM\SOFTWARE\Classes`, which is why every name once read
+  "unnamed". A worded name beats a code-like one, and the driver kit's
+  placeholder company ("Windows (R) Win 7 DDK provider") is never the maker.
+  Only an endpoint `list_capture_endpoints` finds is accepted: an output's
+  effects are its own business.
 - **Installed, attached, and never once created by Windows is its own state,
   and the app repairs it.** Two machine-wide things decide whether
   `audiodg.exe` will load this effect at all: `DisableProtectedAudioDG`, and
@@ -1562,6 +1683,27 @@ Out-String` (or any other capture) is what actually waits for it and shows
   breaks one plays its shader, and the reasons travel as codes
   (`worldNotes.ts`) that the Studio says in the member's language and the
   agent door in English.
+- **A look's texture is printed by the engine, so every scene look marks its
+  body** (Ivan, 2026-11-26: "the picture background performance sucks",
+  "the patterns are slow"). A texture used to take a look off the engine and
+  draw it whole on the page — 26-33 ms a frame in software raster against 7
+  plain. Now the measuring views texture their bodies where `paintSpectrum`
+  and `barRows` do (`anTexturedBody`, `lookTextured`), and each scene look
+  calls `lookBody(cover)` wherever it paints a piece its page drawing adds to
+  `body`; `withTexture` (`engineLooks.ts`) prints over that once the look
+  has painted. A new scene look, or a new solid piece in one, that does not
+  mark it shows no texture on the engine and nothing fails. Only designed
+  looks keep a texture on the page. A picture is decoded once and redrawn at
+  the device pixels it covers (`texturePictures.ts`), and travels to the
+  worker once per key (`textureOnce.ts`) — never a bitmap in every frame.
+  A pattern has a size of its own (`patternSize`, 16 before 2026-11-27),
+  apart from a picture's 192 (`textureSize`): every painter, page or engine,
+  takes the size from `lookTexturePaint`, and a new one that reads
+  `textureSize` itself draws a pattern twelve times too large. Engine and
+  page were measured pixel-identical at 8-128 px on 1x to 2x displays, the
+  engine's own look shader compiled on the page's WebGL beside the page's
+  painter: the scene worker refuses software GL (no non-blocking compile),
+  so a headless harness never shows the engine itself.
 - **A model is checked the way three's `GLTFLoader` reads it, never the way
   the format says a file is written** (`worldModelCheck.ts` and its two
   parts, vendored to the server). The loader keeps the LAST JSON chunk and

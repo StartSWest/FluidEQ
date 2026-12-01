@@ -6,27 +6,24 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useSyncExternalStore } from 'react';
 import {
-  isStudioChatEffort,
-  isStudioChatModel,
+  studioChatLimitsKey,
   type IStudioChat,
-  type IStudioChatCodexState,
   type IStudioChatLimits,
+  type IStudioChatLimitsNews,
   type IStudioChatPast,
   type TStudioChatAnswer,
   type TStudioChatAsk,
   type TStudioChatAvailability,
-  type TStudioChatEffort,
   type TStudioChatEntry,
   type TStudioChatModel,
   type TStudioChatRestore,
 } from 'common/studioChat';
-import { CHATGPT_PICTURES_OPEN } from 'common/studioChatPictures';
 import { readStored, writeStored } from '../../utils/graphStorage';
 import chatBrief from './chatBrief';
+import { chatPicksOf, noteChatPicks, setChatModel } from './chatPicks';
 import packArtwork from './chatPack';
+import videoFrames from './chatVideo';
 
-const MODEL_KEY = 'fluideq.studio.chatModel';
-const EFFORT_KEY = 'fluideq.studio.chatEffort';
 const ZOOM_KEY = 'fluideq.studio.chatZoom';
 
 /**
@@ -53,35 +50,77 @@ interface IChatState {
   chat?: IStudioChat;
   /** Claude Code's sign-in window is open. */
   signingIn: boolean;
-  /** The member's picks, kept for the next visit and every project. */
-  model: TStudioChatModel;
-  effort: TStudioChatEffort;
-  /** A card the chat put up for the member: connect ChatGPT, or a picture. */
+  /** A card the chat put up for the member: may Claude use this tool? */
   ask?: TStudioChatAsk;
-  /** ChatGPT's pictures here: Codex's state, and whether it is connected. */
-  codex?: IStudioChatCodexState;
-  /** Codex's sign-in window is open. */
-  codexSigningIn: boolean;
   /** The open project's earlier chats, once asked for. */
   past?: IStudioChatPast[];
   /** How large the conversation is drawn, one of STUDIO_CHAT_ZOOMS. */
   zoom: number;
-  /** The Claude plan's limits, as Claude Code last reported them. */
+  /**
+   * The Claude plan's last reading for the account `availability` names,
+   * and never another account's (`limitsShown`).
+   */
   limits?: IStudioChatLimits;
+  /** Claude Code is being asked for a new reading now. */
+  limitsChecking: boolean;
+  /**
+   * What each project's chat is doing, whether or not it is open (Ivan,
+   * 2026-11-07: "I should be able to keep working in parallel on every
+   * scene"): working while Claude answers, waiting while a card of its waits
+   * on the member, replied once an answer finished on a project the member
+   * was not on, until that project is opened.
+   */
+  work: Readonly<Record<string, TStudioChatWork>>;
 }
 
-const storedModel = (): TStudioChatModel => {
-  const stored = readStored(MODEL_KEY);
-  return isStudioChatModel(stored) ? stored : 'default';
+export type TStudioChatWork = 'working' | 'waiting' | 'replied';
+
+/** A project's chat after main said whether it is busy. */
+const workAfter = (
+  work: Readonly<Record<string, TStudioChatWork>>,
+  projectId: string,
+  busy: boolean,
+  open: boolean,
+): Readonly<Record<string, TStudioChatWork>> => {
+  if (busy) {
+    // A reply goes on growing while its card waits: still waiting.
+    return work[projectId] === 'working' || work[projectId] === 'waiting'
+      ? work
+      : { ...work, [projectId]: 'working' };
+  }
+  if (
+    !open &&
+    (work[projectId] === 'working' || work[projectId] === 'waiting')
+  ) {
+    return { ...work, [projectId]: 'replied' };
+  }
+  if (open && work[projectId] !== undefined) {
+    const rest = { ...work };
+    delete rest[projectId];
+    return rest;
+  }
+  return work;
 };
+
 /**
- * Medium unless the member picked another level (Ivan, 2026-10-09: "set
- * medium as default"): the dots offer no "Claude Code's own", so one stored
- * before they existed reads as Medium too.
+ * A project's chat after a card of its went up or came down: waiting while
+ * one stands, answering again once it is answered. A card can wait on a
+ * project the member is not on, and the reply waits with it, so the picker
+ * has to say so or the member never finds out.
  */
-const storedEffort = (): TStudioChatEffort => {
-  const stored = readStored(EFFORT_KEY);
-  return isStudioChatEffort(stored) && stored !== 'default' ? stored : 'medium';
+const workAsked = (
+  work: Readonly<Record<string, TStudioChatWork>>,
+  projectId: string,
+  asking: boolean,
+): Readonly<Record<string, TStudioChatWork>> => {
+  if (asking) {
+    return work[projectId] === 'waiting'
+      ? work
+      : { ...work, [projectId]: 'waiting' };
+  }
+  return work[projectId] === 'waiting'
+    ? { ...work, [projectId]: 'working' }
+    : work;
 };
 
 const storedZoom = () => {
@@ -93,12 +132,53 @@ const initialState = (): IChatState => ({
   zoom: storedZoom(),
   availability: { state: 'checking' },
   signingIn: false,
-  codexSigningIn: false,
-  model: storedModel(),
-  effort: storedEffort(),
+  limitsChecking: false,
+  work: {},
 });
 
 let state: IChatState = initialState();
+
+/**
+ * Every account's last reading heard in this window, by its key
+ * (`studioChatLimitsKey`): a member switching back finds that account's
+ * figures at once while new ones are read.
+ */
+let readings = new Map<string, IStudioChatLimits>();
+
+/** The key of the account Claude Code says is signed in; none while it says nobody is. */
+const shownKey = (availability: TStudioChatAvailability) =>
+  availability.state === 'ready'
+    ? studioChatLimitsKey(availability.email)
+    : undefined;
+
+/**
+ * The reading shown beside an account: that account's own, or none. The
+ * card once showed the previous account's figures under a new account's
+ * name (Ivan, 2026-11-28), and while the new account's are read it shows
+ * that they are being read instead (`StudioChatLimits.tsx`).
+ */
+const limitsShown = (availability: TStudioChatAvailability) => {
+  const key = shownKey(availability);
+  return key === undefined ? undefined : readings.get(key);
+};
+
+/**
+ * The open chat's own model and effort (`chatPicks.ts`), which every chat
+ * main hands over is noted for (`taken`). Before a chat has loaded, the
+ * default a new chat starts on.
+ */
+const scenePicks = () => chatPicksOf(state.chat?.projectId);
+
+/**
+ * A chat as main handed it over, its picks noted on the way in. `fresh`: it
+ * began a moment ago and never stood on any picks (`noteChatPicks`).
+ */
+const taken = (chat: IStudioChat | undefined, fresh = false) => {
+  if (chat) {
+    noteChatPicks(chat, fresh);
+  }
+  return chat ?? undefined;
+};
 const listeners = new Set<() => void>();
 let unlisten: (() => void) | undefined;
 
@@ -107,6 +187,24 @@ const bridge = () => window.electron?.ipcRenderer;
 const set = (next: Partial<IChatState>) => {
   state = { ...state, ...next };
   listeners.forEach((listener) => listener());
+};
+
+/** Who Claude Code says is signed in, and the reading shown beside them with it. */
+const setAvailability = (availability: TStudioChatAvailability) =>
+  set({ availability, limits: limitsShown(availability) });
+
+/** What main said of the plan's usage, kept under the account it is of. */
+const hearLimits = (news: IStudioChatLimitsNews | undefined) => {
+  if (!news) {
+    return;
+  }
+  if (news.limits) {
+    readings.set(studioChatLimitsKey(news.limits.account), news.limits);
+  }
+  set({
+    limits: limitsShown(state.availability),
+    limitsChecking: news.checking === true,
+  });
 };
 
 /** A changed entry put in its place, or added at the end. */
@@ -130,10 +228,16 @@ const listen = () => {
   const api = bridge();
   const stops = [
     api?.onStudioChatEntry?.(({ projectId, entry, busy }) => {
-      if (state.chat?.projectId !== projectId) {
+      const open = state.chat?.projectId === projectId;
+      const work = workAfter(state.work, projectId, busy, open);
+      if (!state.chat || !open) {
+        if (work !== state.work) {
+          set({ work });
+        }
         return;
       }
       set({
+        work,
         chat: {
           ...state.chat,
           busy,
@@ -151,10 +255,28 @@ const listen = () => {
         set({ chat: { ...state.chat, context } });
       }
     }),
-    api?.onStudioChatLimits?.((limits) => set({ limits })),
+    api?.onStudioChatLimits?.((news) => {
+      hearLimits(news);
+      // A new reading names someone other than the account shown: Claude
+      // Code has been signed in to another account since it was last asked
+      // (in a terminal, or another app), so it is asked again, and the card
+      // follows it to that account and its figures.
+      const read = news.limits?.account;
+      const key = shownKey(state.availability);
+      if (
+        read !== undefined &&
+        key !== undefined &&
+        studioChatLimitsKey(read) !== key
+      ) {
+        checkStudioChat().catch(() => undefined);
+      }
+    }),
     api?.onStudioChatAsk?.(({ projectId, ask }) => {
+      const work = workAsked(state.work, projectId, ask !== undefined);
       if (state.chat?.projectId === projectId) {
-        set({ ask });
+        set({ ask, work });
+      } else if (work !== state.work) {
+        set({ work });
       }
     }),
     // Claude's pack_artwork: main laid the artwork out, the page draws and
@@ -166,6 +288,17 @@ const listen = () => {
           reason: 'failed',
         }))
         .then((answer) => api.studioChatPacked?.(ask.id, answer))
+        .catch(() => undefined);
+    }),
+    // Claude's video_frames: only a page decodes video, so the page draws
+    // the frames main asked for and hands them back as PNGs.
+    api?.onStudioChatVideo?.((ask) => {
+      videoFrames(ask)
+        .catch((): { ok: false; reason: 'failed' } => ({
+          ok: false,
+          reason: 'failed',
+        }))
+        .then((answer) => api.studioChatVideoFrames?.(ask.id, answer))
         .catch(() => undefined);
     }),
   ];
@@ -180,16 +313,35 @@ const subscribe = (listener: () => void) => {
   };
 };
 
+/**
+ * Hears every project's chat from the window's start, for its life. It
+ * listened only once the Studio was opened in this window: after a reload
+ * with a chat still at work, a reply that ended before the Studio was opened
+ * again was never marked, and a pack_artwork asked for meanwhile waited on a
+ * window that was not listening for it.
+ */
+export const watchStudioChat = () => {
+  listen();
+};
+
 const snapshot = () => state;
 
 export const useStudioChat = (): IChatState =>
   useSyncExternalStore(subscribe, snapshot, snapshot);
 
+/**
+ * Whether a project's chat is answering now, or waits on a card of its,
+ * read at the moment it is asked: an ask it refused then waits for that
+ * answer's end (`usePublishNote`).
+ */
+export const isStudioChatBusy = (projectId: string): boolean =>
+  state.work[projectId] === 'working' || state.work[projectId] === 'waiting';
+
 /** Asks Claude Code again whether it is installed and signed in. */
 export const checkStudioChat = async () => {
   const answer = await bridge()?.studioChatAvailability?.();
   if (answer) {
-    set({ availability: answer });
+    setAvailability(answer);
   }
 };
 
@@ -199,7 +351,7 @@ export const signInToStudioChat = async () => {
   try {
     const answer = await bridge()?.studioChatSignIn?.();
     if (answer) {
-      set({ availability: answer });
+      setAvailability(answer);
     }
     return answer;
   } finally {
@@ -211,78 +363,61 @@ export const signInToStudioChat = async () => {
  * The failed reply at the end of the chat answered again in its place, on
  * the member's picks: what a sign-in from that reply's card ends with.
  */
-export const retryStudioChat = (folder: string) =>
+export const retryStudioChat = () =>
   bridge()?.studioChatRetry?.({
-    brief: chatBrief(folder),
-    model: state.model,
-    effort: state.effort,
+    brief: chatBrief(),
+    ...scenePicks(),
   }) ?? Promise.resolve();
+
+/**
+ * The failed reply answered again on another model, which becomes this
+ * chat's own pick from here on, as a pick from the model list would: what
+ * "Switch to Opus" does when Fable's own limit stopped a reply.
+ */
+export const retryStudioChatOn = (model: TStudioChatModel) => {
+  setChatModel(state.chat?.projectId, model);
+  return retryStudioChat();
+};
 
 /** The open project's conversation, as main keeps it. */
 export const loadStudioChat = async () => {
   const chat = await bridge()?.studioChatLoad?.();
-  set({ chat: chat ?? undefined, ask: chat?.ask });
+  // Opened, its reply is seen; still answering, or with a card up, it goes
+  // on saying so.
+  const work = chat
+    ? workAsked(
+        workAfter(state.work, chat.projectId, chat.busy, true),
+        chat.projectId,
+        chat.ask !== undefined,
+      )
+    : state.work;
+  set({ chat: taken(chat), ask: chat?.ask, work });
 };
 
-/** The Claude plan's limits as last reported, kept from earlier sittings too. */
-export const checkStudioChatLimits = async () => {
-  const limits = await bridge()?.studioChatLimits?.();
-  if (limits) {
-    set({ limits });
-  }
+/**
+ * The plan's usage for the account shown: its last reading at once, kept
+ * from earlier sittings too, and a new one asked of Claude Code unless that
+ * account was read within the last minute (main decides, `planUsage.ts`).
+ * `fresh` asks for a new reading whatever the minute says.
+ */
+export const checkStudioChatLimits = async ({
+  fresh = false,
+}: { fresh?: boolean } = {}) => {
+  const { availability } = state;
+  const account =
+    availability.state === 'ready' ? availability.email : undefined;
+  hearLimits(
+    await bridge()?.studioChatLimits?.({
+      ...(account ? { account } : {}),
+      ...(fresh ? { fresh } : {}),
+    }),
+  );
 };
 
 /** The member's answer to the card standing in the chat. */
 export const answerStudioChat = (id: string, answer: TStudioChatAnswer) => {
   set({ ask: undefined });
   return bridge()?.studioChatAnswer?.(id, answer) ?? Promise.resolve();
-};
-
-/**
- * Asks Codex again whether it is here and signed in with ChatGPT. Nothing is
- * asked while ChatGPT pictures are closed (`studioChatPictures.ts`): the
- * chat then never knows Codex, so nothing it draws offers it.
- */
-export const checkStudioChatCodex = async () => {
-  if (!CHATGPT_PICTURES_OPEN) {
-    return;
-  }
-  const codex = await bridge()?.studioChatCodex?.();
-  if (codex) {
-    set({ codex });
-  }
-};
-
-/** Codex's own sign-in, in a window of its own. */
-export const signInToStudioChatCodex = async () => {
-  if (!CHATGPT_PICTURES_OPEN) {
-    return;
-  }
-  set({ codexSigningIn: true });
-  try {
-    const codex = await bridge()?.studioChatCodexSignIn?.();
-    if (codex) {
-      set({ codex });
-    }
-  } finally {
-    set({ codexSigningIn: false });
-  }
-};
-
-/** ChatGPT's pictures off: the next picture asks to connect again. */
-export const disconnectStudioChatCodex = async () => {
-  if (!CHATGPT_PICTURES_OPEN) {
-    return;
-  }
-  const codex = await bridge()?.studioChatCodexDisconnect?.();
-  if (codex) {
-    set({ codex });
-  }
-};
-
-export const setStudioChatModel = (model: TStudioChatModel) => {
-  writeStored(MODEL_KEY, model);
-  set({ model });
 };
 
 /** One size up or down the steps, held at either end; 0 is back to 1. */
@@ -298,46 +433,76 @@ export const stepStudioChatZoom = (direction: -1 | 0 | 1) => {
   set({ zoom: next });
 };
 
-export const setStudioChatEffort = (effort: TStudioChatEffort) => {
-  writeStored(EFFORT_KEY, effort);
-  set({ effort });
-};
-
 /**
- * A message to Claude about the project in `folder`, with the brief and the
+ * A message to Claude about the open project, with the brief and the
  * member's model and effort picks; and the stage's picture when attached.
  */
-export const sendToStudioChat = (
-  text: string,
-  folder: string,
-  stage?: Uint8Array,
-) =>
+export const sendToStudioChat = (text: string, stage?: Uint8Array) =>
   bridge()?.studioChatSend?.({
     text,
-    brief: chatBrief(folder),
-    model: state.model,
-    effort: state.effort,
+    brief: chatBrief(),
+    ...scenePicks(),
     ...(stage ? { stage } : {}),
   }) ?? Promise.resolve();
 
 /**
- * Claude Code's /compact on the conversation about the project in `folder`:
- * the picks go with it, because a different one starts Claude Code anew.
+ * Claude Code's /compact on the open project's conversation: the picks go
+ * with it, because a different one starts Claude Code anew.
  */
-export const compactStudioChat = (folder: string) =>
+export const compactStudioChat = () =>
   bridge()?.studioChatCompact?.({
-    brief: chatBrief(folder),
-    model: state.model,
-    effort: state.effort,
+    brief: chatBrief(),
+    ...scenePicks(),
   }) ?? Promise.resolve();
+
+/**
+ * The open project's chat asked to write the update note, for the publish
+ * dialog; true when the ask went (`chatTurns.ts`).
+ */
+export const askStudioChatForNote = ({
+  first,
+  pressed = false,
+}: {
+  /** A first publication: the line says what the scene is, not what changed. */
+  first: boolean;
+  /** The member's press: it may start the scene's first conversation. */
+  pressed?: boolean;
+}): Promise<boolean> =>
+  bridge()?.studioChatAskNote?.({
+    brief: chatBrief(),
+    ...scenePicks(),
+    ...(first ? { first: true } : {}),
+    ...(pressed ? { pressed: true } : {}),
+  }) ?? Promise.resolve(false);
+
+/**
+ * The open project's chat asked to write the line the member set in the
+ * publish dialog in every language; true when the ask went, false when there
+ * is no chat to ask or a reply is running.
+ *
+ * Always the member's press — Send is pressed to ask it — so it may start
+ * the scene's first conversation, as Write with AI may (Ivan, 2026-11-23:
+ * "when there is only English note already is when it happens"). Without
+ * it, a scene whose chat had never been opened refused every translation,
+ * and its English line went out as written in every language.
+ */
+export const askStudioChatToTranslateNote = (
+  line: string,
+  from: string,
+): Promise<boolean> =>
+  bridge()?.studioChatAskNote?.({
+    brief: chatBrief(),
+    ...scenePicks(),
+    translate: { line, from },
+    pressed: true,
+  }) ?? Promise.resolve(false);
 
 /** A queued message taken back before it went. */
 /** What waits in the queue, read by Claude now, on the member's picks. */
-export const sendNowStudioChat = (folder: string) =>
+export const sendNowStudioChat = () =>
   bridge()?.studioChatSendNow?.({
-    brief: chatBrief(folder),
-    model: state.model,
-    effort: state.effort,
+    brief: chatBrief(),
+    ...scenePicks(),
   }) ?? Promise.resolve();
 
 export const unqueueStudioChat = (id: string) =>
@@ -346,9 +511,14 @@ export const unqueueStudioChat = (id: string) =>
 export const stopStudioChat = () =>
   bridge()?.studioChatStop?.() ?? Promise.resolve();
 
+/**
+ * A new chat in place of the open one, on the default model and effort
+ * whatever the chat before it was on. Where main kept the open one (a reply
+ * is running) it comes back with its own picks, and those stay.
+ */
 export const newStudioChat = async () => {
   const chat = await bridge()?.studioChatNew?.();
-  set({ chat: chat ?? undefined, ask: chat?.ask });
+  set({ chat: taken(chat, true), ask: chat?.ask });
 };
 
 /** The open project's earlier chats, asked again each time they are shown. */
@@ -360,8 +530,13 @@ export const loadPastStudioChats = async () => {
 
 /** An earlier chat in place of the open one, which joins the list. */
 export const openPastStudioChat = async (id: string) => {
+  // One Claude Code kept on its own was never a chat here: it starts on the
+  // default, where one of FluidEQ's from before the chats kept their picks
+  // takes what it stood on.
+  const fresh =
+    state.past?.find((past) => past.id === id)?.source === 'claude-code';
   const chat = await bridge()?.studioChatOpenPast?.(id);
-  set({ chat: chat ?? undefined, ask: chat?.ask });
+  set({ chat: taken(chat, fresh), ask: chat?.ask });
 };
 
 export const deletePastStudioChat = async (id: string) => {
@@ -382,4 +557,5 @@ export const resetStudioChatStore = () => {
   unlisten?.();
   unlisten = undefined;
   state = initialState();
+  readings = new Map();
 };

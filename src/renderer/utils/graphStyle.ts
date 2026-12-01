@@ -21,6 +21,7 @@ import {
   DEFAULT_GRAPH_LOOK,
   DEFAULT_GRAPH_LOOK_ID,
   GRAPH_FORM_LOOKS,
+  GRAPH_LOOKS,
   GRAPH_PALETTES,
   GraphPalette,
   GraphStyle,
@@ -35,34 +36,59 @@ import {
   resolveBuiltInLook,
   resolveCustomLook,
 } from 'common/customLooks';
+import type { LocaleCode } from 'common/i18n';
 import { isMemberLookId } from 'common/memberScenes';
-import { isPremiumLookId, packIdOfLook } from 'common/scenePacks';
+import type { IGalleryScene } from 'common/plusGallery';
+import { isPremiumLookId, lockedLookId, packIdOfLook } from 'common/scenePacks';
 import {
   getCustomLook,
   getCustomLooks,
   subscribeCustomLooks,
 } from './customLooks';
 import {
-  getMemberSceneSummary,
+  getLockedMemberScenes,
   getUsableMemberScene,
   getUsableMemberScenes,
   isMemberSceneBlocked,
   isMemberSceneListingLoaded,
+  listedLookOf,
   subscribeMemberScenes,
+  withoutOfficialCopies,
+  withoutStoodInFor,
   type IUsableMemberScene,
 } from './memberScenes';
 import {
-  getScenePackFallbackStyle,
+  getAwayScenes,
+  getLockedScenes,
   getUsableScene,
   getUsableScenes,
   isSceneBlocked,
   isScenePackListingLoaded,
   subscribeScenePacks,
+  type IAwayScene,
   type IUsableScene,
 } from './scenePacks';
 import type { TDrawableScene } from '../graph/SceneCanvas';
+import { isSceneRenderingAvailable } from '../graph/sceneHealth';
+import { findGalleryScene } from '../plus/galleryStore';
+import { forgetLooks, noteLookChange, takeLookToReturnTo } from './lookHistory';
+import {
+  getLookSorts,
+  orderLooks,
+  sceneOrderFacts,
+  stepAlong,
+  type ISceneOrderFacts,
+  type TLookSort,
+} from './lookOrder';
+import { getWindowLocale } from './windowLocale';
 
-import { readStored, STORAGE_KEY, writeStored } from './graphStorage';
+import {
+  lookFamilyOf,
+  readStored,
+  setGraphLookFamily,
+  STORAGE_KEY,
+  writeStored,
+} from './graphStorage';
 
 const listeners = new Set<() => void>();
 
@@ -140,25 +166,19 @@ const canonicalLookId = (id: string) => {
 };
 
 /**
- * The free look a scene selection is drawn as when the scene itself cannot
- * run — or, before its list has arrived, the default.
+ * The tuning a scene selection carries for everything that reads a look's
+ * numbers. Never drawn: a scene is only ever drawn as itself, and while it
+ * cannot be the graph shows the scene's own state (`sceneTrouble.ts`), never
+ * a standard look in its place (Ivan, 2026-11-14: "we cannot have fallbacks
+ * ... code it so only the full scene can show, always").
  */
-const fallbackLookFor = (sceneId: string): IResolvedLook => {
-  const fallbackStyle = isMemberLookId(sceneId)
-    ? getMemberSceneSummary(sceneId)?.fallbackStyle
-    : getScenePackFallbackStyle(packIdOfLook(sceneId));
-  return resolveBuiltInLook(
-    fallbackStyle
-      ? getGraphLook(graphLookId(fallbackStyle, 'auto'))
-      : DEFAULT_GRAPH_LOOK,
-  );
-};
+const SCENE_TUNING = resolveBuiltInLook(DEFAULT_GRAPH_LOOK);
 
-/** A scene's row in the picker: the scene's own id over its fallback's tuning. */
+/** A scene's row in the picker: the scene's own id and name. */
 const resolveSceneRow = (
   scene: IUsableScene | IUsableMemberScene,
 ): IResolvedLook => ({
-  ...resolveBuiltInLook(getGraphLook(graphLookId(scene.fallbackStyle, 'auto'))),
+  ...SCENE_TUNING,
   id: scene.lookId,
   label: scene.names.en,
 });
@@ -193,13 +213,12 @@ const computeResolved = (): IResolvedLook => {
   if (custom) {
     return resolveCustomLook(custom);
   }
-  // A premium selection resolves to its fallback FORM here, always. The 2D
-  // canvas never learns that premium exists: when the scene runs, a different
-  // canvas is mounted over this value; when it cannot — no GPU, a shader that
-  // will not compile, a lapsed subscription — the value it needs is already
-  // what this hands it. Every failure path is "mount the 2D canvas instead".
+  // A scene selection is never drawn by the 2D canvas, playing or not: the
+  // chart mounts the scene, or the scene's own state while it cannot play
+  // (`useSelectedSceneLookId`). These numbers are only what a look's readers
+  // ask for.
   if (isSceneLookId(selectedId)) {
-    return fallbackLookFor(selectedId);
+    return SCENE_TUNING;
   }
   // `getGraphLook` answers with the first look for anything it does not know,
   // which is what a stale id from an older version or a deleted custom look
@@ -215,9 +234,13 @@ const computeResolved = (): IResolvedLook => {
  * the chart forever.
  */
 let resolved: IResolvedLook = computeResolved();
+setGraphLookFamily(lookFamilyOf(selectedId));
 
 const refresh = () => {
   resolved = computeResolved();
+  // Every change of selection comes through here, so the grid, the wave and
+  // the rest follow the family of look now on the plot (`setGraphLookFamily`).
+  setGraphLookFamily(lookFamilyOf(selectedId));
   listeners.forEach((listener) => listener());
 };
 
@@ -230,18 +253,17 @@ const persistSelection = () => {
 };
 
 /**
- * Every look that can be selected, built-ins first.
- *
- * Rebuilt per call rather than cached because it changes whenever a look is
- * saved or deleted, and the two things that ask for it — the picker and the
- * click-to-cycle — are both user actions rather than frames.
- *
- * The user's own looks are a parameter, defaulted to the store, because the two
- * callers reach them differently: the cycle reads the store as it stands, and
- * React has to pass what it subscribed to. Reading the store here in both cases
- * would leave the component's memo depending on a value it never mentions,
- * which is a stale list waiting to happen and a lint error besides.
+ * Put `next` on the graph. Every change of selection comes through here, so
+ * the look it leaves is always the newest one played before
+ * (`lookHistory.ts`), which is where a delete of `next` goes back to.
  */
+const select = (next: string) => {
+  noteLookChange(selectedId, next);
+  selectedId = next;
+  persistSelection();
+  refresh();
+};
+
 /**
  * Every saved variation directly under the view it was made from.
  *
@@ -251,9 +273,9 @@ const persistSelection = () => {
  * viz under it so tghey are grouped even if differnt name is same viz").
  *
  * THIS IS THE CYCLE ORDER TOO, which is the half that matters: the picker
- * reads this list and so do the next and previous arrows, so stepping past a
- * view now walks its own variations before moving on rather than leaving them
- * twenty presses away.
+ * lays the standard looks out in this order and the next and previous arrows
+ * walk them in it (`getLookWalk`), so stepping past a view walks its own
+ * variations before moving on rather than leaving them twenty presses away.
  *
  * A variation of a form that is no longer offered keeps its place at the end:
  * it still draws, and it has no root to sit under.
@@ -271,6 +293,21 @@ const nestCustomLooks = (
   return [...nested, ...custom.filter((look) => !placed.has(look.id))];
 };
 
+/**
+ * Every look that can be selected: the standard looks in their fixed order,
+ * then the scenes as their listings came. What the arrows walk and in what
+ * order is `getLookWalk`, which puts the scenes in the picker's order.
+ *
+ * Rebuilt per call rather than cached because it changes whenever a look is
+ * saved or deleted, and the two things that ask for it — the picker and the
+ * click-to-cycle — are both user actions rather than frames.
+ *
+ * The user's own looks are a parameter, defaulted to the store, because the two
+ * callers reach them differently: the cycle reads the store as it stands, and
+ * React has to pass what it subscribed to. Reading the store here in both cases
+ * would leave the component's memo depending on a value it never mentions,
+ * which is a stale list waiting to happen and a lint error besides.
+ */
 export const getSelectableLooks = (
   customLooks: readonly ICustomLook[] = getCustomLooks(),
   /**
@@ -293,6 +330,11 @@ export const getSelectableLooks = (
   scenes: readonly IUsableScene[] = getUsableScenes(),
   /** Scenes the member made, on the same terms: only ones that can draw. */
   memberScenes: readonly IUsableMemberScene[] = getUsableMemberScenes(),
+  /**
+   * FluidEQ's scenes off this computer, whose publisher's copies stay out
+   * with them (`withoutOfficialCopies`).
+   */
+  away: readonly IAwayScene[] = getAwayScenes(),
 ): IResolvedLook[] => {
   const selected = getGraphLook(selectedId).style;
   return [
@@ -315,8 +357,12 @@ export const getSelectableLooks = (
       ),
       customLooks.map(resolveCustomLook),
     ),
-    ...scenes.map(resolveSceneRow),
-    ...memberScenes.map(resolveSceneRow),
+    // A publisher's own copy of one of those is the same scene again, walked
+    // once: as FluidEQ's, or as the copy when it was kept from the Studio.
+    ...withoutStoodInFor(scenes, memberScenes).map(resolveSceneRow),
+    ...withoutOfficialCopies(memberScenes, [...scenes, ...away]).map(
+      resolveSceneRow,
+    ),
   ];
 };
 
@@ -370,17 +416,6 @@ export const getGraphLookId = () => selectedId;
 export const getResolvedLook = (): IResolvedLook => resolved;
 
 /**
- * The next look along, for the click on the plot.
- *
- * The picker is for reaching a particular one out of ninety-odd; this is for
- * flicking through them while listening, without moving the pointer off the
- * graph. Backwards with a modifier held, because with a list this long
- * overshooting by one otherwise means going all the way round again.
- *
- * Walks the user's own looks too, at the end of the list, so a look somebody
- * made is reachable the same way as one that shipped.
- */
-/**
  * A look the app may put on by itself, with nobody having pressed anything.
  *
  * FluidEQ's own forms and looks, the member's own scenes, and the Plus looks
@@ -399,32 +434,109 @@ const playsUnattended = (id: string) => {
   );
 };
 
+/** Everything the walk is made from, each as `getSelectableLooks` takes it. */
+export interface ILookWalkSources {
+  customLooks: readonly ICustomLook[];
+  palette: GraphPalette;
+  scenes: readonly IUsableScene[];
+  memberScenes: readonly IUsableMemberScene[];
+  /** FluidEQ's scenes off this computer; none where left out (tests). */
+  away?: readonly IAwayScene[];
+  /** The catalogue's order, from the picker's Sort menu (`lookOrder.ts`). */
+  sort: TLookSort;
+  /** The window's language: scenes go by their names in it. */
+  locale: LocaleCode;
+  /** The gallery's word on a scene, for the orders by date and by adds. */
+  findInGallery: (lookId: string) => IGalleryScene | undefined;
+}
+
+/** The walk's sources as the stores hold them right now. */
+const liveWalkSources = (): ILookWalkSources => ({
+  customLooks: getCustomLooks(),
+  palette: getGraphPalette(),
+  scenes: getUsableScenes(),
+  memberScenes: getUsableMemberScenes(),
+  away: getAwayScenes(),
+  sort: getLookSorts().catalogue,
+  locale: getWindowLocale(),
+  findInGallery: findGalleryScene,
+});
+
 /**
- * The next look along, skipping any the app may not put on by itself.
+ * Every look that can be put on, in the order the arrows walk them: the
+ * picker's Everything as it shows, scenes in the chosen order and then the
+ * standard looks (`orderLooks`, where the whole rule is written down).
  *
- * The order is the whole list, so the walk keeps its place and its direction
- * whatever is skipped, and it gives up after a full turn rather than looping
- * for ever when nothing in the list qualifies.
+ * What is in it is `getSelectableLooks`; only the order is added here. The
+ * pictures at the graph's edges pass what React subscribed to (`lookGallery`),
+ * the step reads the stores as they stand.
  */
+export const getLookWalk = (
+  sources: ILookWalkSources = liveWalkSources(),
+): IResolvedLook[] => {
+  const looks = getSelectableLooks(
+    sources.customLooks,
+    sources.palette,
+    sources.scenes,
+    sources.memberScenes,
+    sources.away ?? [],
+  );
+  const sceneOf = new Map<string, IUsableScene | IUsableMemberScene>(
+    [...sources.scenes, ...sources.memberScenes].map((scene) => [
+      scene.lookId,
+      scene,
+    ]),
+  );
+  const styles: { look: IResolvedLook }[] = [];
+  const scenes: (ISceneOrderFacts & { look: IResolvedLook })[] = [];
+  looks.forEach((look) => {
+    const scene = sceneOf.get(look.id);
+    if (scene) {
+      scenes.push({
+        ...sceneOrderFacts(
+          look.id,
+          scene,
+          sources.findInGallery(look.id),
+          sources.locale,
+        ),
+        look,
+      });
+    } else {
+      styles.push({ look });
+    }
+  });
+  return orderLooks(styles, scenes, sources.sort, sources.locale).all.map(
+    (entry) => entry.look,
+  );
+};
+
+/**
+ * The next look along from the selection, skipping any `allowed` refuses, or
+ * undefined when nothing in the walk qualifies. Changes nothing: the step
+ * below and the look prepared ahead of it (`scenePreload.ts`) both ask this,
+ * so what is prepared is exactly what the step will put on.
+ */
+const nextLookId = (
+  direction: 1 | -1,
+  allowed: (id: string) => boolean,
+): string | undefined =>
+  stepAlong(
+    getLookWalk().map((look) => look.id),
+    // Found as the look the lists show for it: a publisher's own copy of one
+    // of FluidEQ's scenes is that scene's row (`listedLookOf`). Found
+    // nowhere, the walk used to start again from the first look.
+    listedLookOf(selectedId, getUsableMemberScenes(), getUsableScenes()),
+    direction,
+    allowed,
+  );
+
+/** The selection moved one look along the walk above. */
 const stepLook = (direction: 1 | -1, allowed: (id: string) => boolean) => {
-  const ids = getSelectableLooks().map((look) => look.id);
-  const count = ids.length;
-  if (count === 0) {
+  const next = nextLookId(direction, allowed);
+  if (next === undefined) {
     return;
   }
-  const from = Math.max(0, ids.indexOf(selectedId));
-  for (let step = 1; step <= count; step += 1) {
-    // `+ count` before the remainder, so a backwards walk past the start
-    // lands on the end rather than on a negative index.
-    const at = (((from + direction * step) % count) + count) % count;
-    const next = ids[at];
-    if (next !== undefined && allowed(next)) {
-      selectedId = next;
-      persistSelection();
-      refresh();
-      return;
-    }
-  }
+  select(next);
 };
 
 /**
@@ -435,6 +547,27 @@ const stepLook = (direction: 1 | -1, allowed: (id: string) => boolean) => {
 export const cycleGraphLookUnattended = (direction: 1 | -1 = 1) =>
   stepLook(direction, playsUnattended);
 
+/**
+ * The look `cycleGraphLookUnattended` would put on next, without putting it
+ * on: what Auto prepares while the current look plays (`scenePreload.ts`).
+ */
+export const peekGraphLookUnattended = (
+  direction: 1 | -1 = 1,
+): string | undefined => nextLookId(direction, playsUnattended);
+
+/**
+ * The next look along: the arrows at the graph's edges, the view menu's
+ * Next and Previous, Space and Ctrl+Space.
+ *
+ * The picker is for reaching a particular one out of ninety-odd; this is for
+ * flicking through them while listening, without moving the pointer off the
+ * graph. Backwards with a modifier held, because with a list this long
+ * overshooting by one otherwise means going all the way round again.
+ *
+ * Walks the user's own looks too, each under the look it was made from, so
+ * a look somebody made is reachable the same way as one that shipped, and
+ * every look in the order the picker shows it (`getLookWalk`).
+ */
 export const cycleGraphLook = (direction: 1 | -1 = 1) => {
   // Deliberately live while the designer is open.
   //
@@ -452,9 +585,7 @@ export const setGraphLook = (id: string) => {
   if (next === selectedId) {
     return;
   }
-  selectedId = next;
-  persistSelection();
-  refresh();
+  select(next);
 };
 
 /**
@@ -468,67 +599,103 @@ export const setLookDraft = (next: ICustomLook | null) => {
   refresh();
 };
 
+/**
+ * Whether a look played before can go back on: one of the listener's own
+ * still saved, a scene that can play right now (not removed, unpublished,
+ * locked or set aside this session), or a standard look this version still
+ * has. A scene that cannot play would put its trouble card on the graph in
+ * place of a look, which is not going back to anything.
+ */
+const canReturnTo = (id: string): boolean => {
+  if (isCustomLookId(id)) {
+    return getCustomLook(id) !== undefined;
+  }
+  if (isPremiumLookId(id)) {
+    return getUsableScene(packIdOfLook(id)) !== undefined;
+  }
+  if (isMemberLookId(id)) {
+    return getUsableMemberScene(id) !== undefined;
+  }
+  return GRAPH_LOOKS.some((look) => look.id === id);
+};
+
+const isDeletedCustomLook = (id: string) =>
+  isCustomLookId(id) && !getCustomLook(id);
+
 // A look can change or vanish underneath the selection while it is being
 // drawn, so the drawing has to be rebuilt when the list does. A deleted look
 // also has to give the selection somewhere to land: leaving it pointing at
 // nothing works — the resolver falls back — but it would silently re-point at
 // the first look the next time somebody cycled, from an id that no longer
 // means anything.
+//
+// It lands on the look played before it (Ivan, 2026-11-27: "jump back to the
+// previous one instead of jumping to Analyzer always"), straight there and in
+// one change, so nothing is drawn on the way. The Analyzer, the look a first
+// launch draws, only when nothing played before can go back on.
 subscribeCustomLooks(() => {
-  if (isCustomLookId(selectedId) && !getCustomLook(selectedId)) {
-    selectedId = DEFAULT_GRAPH_LOOK_ID;
+  forgetLooks(isDeletedCustomLook);
+  if (isDeletedCustomLook(selectedId)) {
+    selectedId = canonicalLookId(
+      takeLookToReturnTo(canReturnTo) ?? DEFAULT_GRAPH_LOOK_ID,
+    );
     persistSelection();
   }
   refresh();
 });
 
-// A scene can stop being usable underneath the selection — the subscription
-// lapsed, this session blocked the pack after it failed, a new version
-// arrived without it. The
-// selection then lands on THAT SCENE'S fallback form, not on Fluid: somebody
-// who chose an aurora should get the nearest free form, not the first one.
-//
-// Only once the list has actually been received. At startup the store is empty
-// until the main process answers, and re-pointing then would throw away a
-// premium selection on every launch before the packs had a chance to arrive.
-//
-// Written down only when the scene is gone from the account. One this session
-// set aside — a compile that failed here, a machine that could not keep up
-// just now (`useSceneRunner`'s "until the next launch") — falls back for the
-// session and stays chosen on disk: it was written down too, so a Plus member
-// whose graphics card was busy with a game for a moment lost their
-// visualizer for good, the next launch opening on its fallback.
-const repointFromScene = (setAside: boolean) => {
-  selectedId = fallbackLookFor(selectedId).id;
-  if (!setAside) {
-    persistSelection();
+/**
+ * Whether the selection names a scene no list on this computer has any more:
+ * its list has answered, graphics can draw scenes here, and it is neither
+ * drawable nor set aside this session. Removed from the looks, no longer the
+ * account's, or the account signed out.
+ */
+const selectionIsGone = (): boolean => {
+  if (draft || !isSceneLookId(selectedId) || drawableSceneOf(selectedId)) {
+    return false;
   }
+  if (!isSceneRenderingAvailable()) {
+    return false;
+  }
+  // A scene locked by a lapse (Plus ended, or a scene that needs it) is still
+  // listed, as a locked row: renewing brings it straight back, so it is not
+  // gone and keeps its card in its place (Ivan, 2026-11-14). Only a scene in
+  // no list at all is gone.
+  if (isMemberLookId(selectedId)) {
+    const locked = lockedLookId(selectedId);
+    return (
+      isMemberSceneListingLoaded() &&
+      !isMemberSceneBlocked(selectedId) &&
+      !getLockedMemberScenes().some((scene) => scene.lookId === locked)
+    );
+  }
+  const packId = packIdOfLook(selectedId);
+  return (
+    isScenePackListingLoaded() &&
+    !isSceneBlocked(packId) &&
+    !getLockedScenes().some((scene) => scene.id === packId)
+  );
 };
 
-subscribeScenePacks(() => {
-  if (
-    isPremiumLookId(selectedId) &&
-    isScenePackListingLoaded() &&
-    !getUsableScene(packIdOfLook(selectedId))
-  ) {
-    repointFromScene(isSceneBlocked(packIdOfLook(selectedId)));
+// A scene can stop being playable underneath the selection. Set aside this
+// session after it failed, the selection stays the scene and the graph says
+// why in its place (`sceneTrouble.ts`): it may come back, and no standard look
+// stands in for it (Ivan, 2026-11-14: "only the full scene can show,
+// always"). Gone from every list, it cannot come back by itself, and the
+// graph goes to the Analyzer at once instead of a card saying it is gone
+// (Ivan, 2026-11-28: "jump to analizer instead of snhowing that error"). In
+// one change, straight there, as a deleted look of the member's lands.
+const leaveGoneScene = () => {
+  if (selectionIsGone()) {
+    const gone = selectedId;
+    forgetLooks((id) => id === gone);
+    selectedId = canonicalLookId(DEFAULT_GRAPH_LOOK_ID);
+    persistSelection();
   }
   refresh();
-});
-
-// The same for a member's scene: removed, blocked this session after it
-// failed, or Plus lapsed. Its own fallback form, and only once the list has
-// arrived.
-subscribeMemberScenes(() => {
-  if (
-    isMemberLookId(selectedId) &&
-    isMemberSceneListingLoaded() &&
-    !getUsableMemberScene(selectedId)
-  ) {
-    repointFromScene(isMemberSceneBlocked(selectedId));
-  }
-  refresh();
-});
+};
+subscribeScenePacks(leaveGoneScene);
+subscribeMemberScenes(leaveGoneScene);
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -536,6 +703,13 @@ const subscribe = (listener: () => void) => {
     listeners.delete(listener);
   };
 };
+
+/**
+ * Told of every change to the selection, the draft or the lists behind
+ * them, outside React: what Auto prepares next follows them
+ * (`scenePreload.ts`).
+ */
+export const subscribeGraphLook = subscribe;
 
 const DEFAULT_RESOLVED = resolveBuiltInLook(DEFAULT_GRAPH_LOOK);
 
@@ -603,18 +777,34 @@ export const useIsPaletteSelectable = () =>
  * Null while a draft is open as well: the designer edits a look's tuning, and
  * a scene has none to edit.
  */
-const selectedScene = (): TDrawableScene | null => {
-  if (draft) {
-    return null;
+/**
+ * The scene a look id names, while it can be drawn; undefined for a
+ * standard look or a scene that cannot play right now.
+ */
+export const drawableSceneOf = (id: string): TDrawableScene | undefined => {
+  if (isPremiumLookId(id)) {
+    return getUsableScene(packIdOfLook(id));
   }
-  if (isPremiumLookId(selectedId)) {
-    return getUsableScene(packIdOfLook(selectedId)) ?? null;
+  if (isMemberLookId(id)) {
+    return getUsableMemberScene(id);
   }
-  if (isMemberLookId(selectedId)) {
-    return getUsableMemberScene(selectedId) ?? null;
-  }
-  return null;
+  return undefined;
 };
+
+const selectedScene = (): TDrawableScene | null =>
+  draft ? null : (drawableSceneOf(selectedId) ?? null);
+
+/**
+ * The scene the graph's selection names, whether or not it can be drawn
+ * right now, or undefined for a standard look or a draft. What decides that
+ * the 2D canvas is not mounted at all: a scene is drawn as itself or its own
+ * state is shown (`sceneTrouble.ts`), never a standard look in its place.
+ */
+const selectedSceneLookId = (): string | undefined =>
+  !draft && isSceneLookId(selectedId) ? selectedId : undefined;
+
+export const useSelectedSceneLookId = () =>
+  useSyncExternalStore(subscribe, selectedSceneLookId, () => undefined);
 
 export const useSceneLook = () =>
   useSyncExternalStore(subscribe, selectedScene, () => null);

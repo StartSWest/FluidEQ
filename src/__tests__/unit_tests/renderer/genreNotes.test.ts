@@ -18,6 +18,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * pins read the way the notes draw them (`curveGainDb`).
  */
 import en from '../../../common/i18n/en';
+import de from '../../../common/i18n/de';
+import es from '../../../common/i18n/es';
+import fr from '../../../common/i18n/fr';
+import hi from '../../../common/i18n/hi';
+import italian from '../../../common/i18n/it';
+import ja from '../../../common/i18n/ja';
+import ko from '../../../common/i18n/ko';
+import pt from '../../../common/i18n/pt';
+import ru from '../../../common/i18n/ru';
+import zh from '../../../common/i18n/zh';
+import zhHant from '../../../common/i18n/zh-Hant';
+import { LOCALES } from '../../../common/i18n';
 import { DSP_PRESETS } from '../../../common/dsp/presets';
 import { GENRE_NOTES } from '../../../common/dsp/genreNotes';
 import { GENRE_MEASURED } from '../../../common/dsp/genreEvidence';
@@ -74,11 +86,14 @@ const NEVER_LIFTED: Readonly<Record<string, readonly [number, number]>> = {
   bhangra: [40, 120],
   bachata: [3_000, 8_000],
   ballad: [6_000, 10_000],
+  // "The sibilance just above it is eased, not lifted."
+  dancePop: [6_500, 9_000],
 };
 
 /** Where a genre's notes say its bass is mono, the corner that makes it so. */
 const MONO_UNDER: Readonly<Record<string, number>> = {
   pop: 140,
+  dancePop: 120,
   electronic: 150,
   edm: 150,
   house: 150,
@@ -121,6 +136,43 @@ describe('a genre’s notes', () => {
           `${rack.id} ${stage} ${Boolean(text[key(rack.id, `stage.${stage}`)])}`,
         ).toBe(`${rack.id} ${stage} ${inGenreChain(rack, stage)}`);
       });
+    });
+  });
+
+  it('is in every language, never English standing in for one', () => {
+    // Dictionaries are partial and fall back to English by design, so a note
+    // left out of one language would read as English there without anything
+    // failing. Every genre note is in all twelve, and stays so: a stage
+    // switched on for a genre brings its line in each of them.
+    const others: Record<string, Partial<Record<string, string>>> = {
+      de,
+      es,
+      fr,
+      hi,
+      it: italian,
+      ja,
+      ko,
+      pt,
+      ru,
+      zh,
+      'zh-Hant': zhHant,
+    };
+    expect(Object.keys(others).sort()).toEqual(
+      LOCALES.map((one) => one.code)
+        .filter((code) => code !== 'en')
+        .sort(),
+    );
+    const notes = Object.keys(text).filter((one) => one.startsWith('genre.'));
+    // The control: the notes are there to look for.
+    expect(notes.length).toBeGreaterThan(1000);
+    Object.entries(others).forEach(([code, dictionary]) => {
+      expect({
+        code,
+        missing: notes.filter((one) => !dictionary[one]),
+        stale: Object.keys(dictionary).filter(
+          (one) => one.startsWith('genre.') && !(one in text),
+        ),
+      }).toEqual({ code, missing: [], stale: [] });
     });
   });
 
@@ -229,14 +281,11 @@ describe('a genre’s notes', () => {
     expect(curveGainDb(scooped, 315)).toBeLessThan(-2.1);
   });
 
-  it('describes normalized genre loudness without ranking raw Maximizer drive', () => {
-    // Input targets now reserve different amounts of reference peak headroom.
-    // Raw drive alone therefore cannot rank loudness or limiting strength;
-    // dspMusicReferenceAudit holds the actual output and dynamics bounds.
+  it('describes fixed gain at the original source level', () => {
     ['popPunk', 'lofi'].forEach((id) => {
-      expect(presetOf(rackOf(id)).settings.normalizer.mode).toBe('loudness');
-      expect(text[key(id, 'stage.maximizer')]).toContain('normalized input');
-      expect(text[key(id, 'stage.maximizer')]).toContain('−1 dBTP');
+      expect(presetOf(rackOf(id)).settings.normalizer.mode).toBe('off');
     });
+    expect(text['genre.notes.fixedMaximizer']).toContain('fixed gain');
+    expect(text['genre.notes.fixedMaximizer']).toContain('−1 dBTP');
   });
 });

@@ -14,6 +14,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * sits in it, which letter starts where.
  */
 
+import type { IArtistLinkPart } from './artistCredits';
 import type {
   ILibraryRoot,
   ILibraryTrack,
@@ -31,14 +32,20 @@ export interface ILibraryScope {
   album?: string;
   /** One artist, by `artistKey`. */
   artist?: string;
+  /**
+   * Every song an artist is credited on, by `artistKeyOf` (`trackCredits`):
+   * their own, and the ones where they are a featured or track artist. The
+   * artist page's songs.
+   */
+  credit?: string;
+  /**
+   * The songs crediting an artist for the record itself — its album artist,
+   * or its own artist where it has none. On the albums shelf, the albums an
+   * artist made: the artist page's records.
+   */
+  albumCredit?: string;
   /** One genre, by `genreKey`. */
   genre?: string;
-  /**
-   * With `album`: the files sharing its folders without being on it too —
-   * the loose singles and bonus discs an album panel lists after the record,
-   * each flagged `folderOnly`.
-   */
-  withFolderMates?: boolean;
   /** Only these tracks (a playlist): the order they are given in is theirs. */
   ids?: readonly string[];
   kind?: 'audio' | 'video';
@@ -47,11 +54,12 @@ export interface ILibraryScope {
 /**
  * A track list's order when no column is chosen and nothing is searched: the
  * order the library learned them in, by record then title, a record as it was
- * pressed (its folder-mates after, by title), by file path, or the order the
- * `ids` scope gave.
+ * pressed (disc, then track), by file path, the order the
+ * `ids` scope gave, or record by record newest first, each as pressed — an
+ * artist's songs in the order of the covers over them (`records`).
  */
 export type TLibraryNaturalOrder =
-  'library' | 'album' | 'disc' | 'path' | 'ids';
+  'library' | 'album' | 'disc' | 'path' | 'ids' | 'records';
 
 /**
  * What a list is made of.
@@ -151,6 +159,11 @@ export interface ILibraryFolderItem {
   addedAt: number;
   isPending: boolean;
   near?: boolean;
+  /**
+   * `children` and `roots` only: a folder with music inside it lies beneath
+   * this one, so the tree draws a caret only where opening finds something.
+   */
+  hasFolders?: boolean;
 }
 
 export interface ILibraryTrackItem {
@@ -160,8 +173,6 @@ export interface ILibraryTrackItem {
   near?: boolean;
   /** Matched by the query's `mark`. */
   matched?: boolean;
-  /** In one of an album's folders without being on it (`withFolderMates`). */
-  folderOnly?: boolean;
 }
 
 /** A folder's name over the run of its tracks (`folderHeadings`). */
@@ -220,8 +231,32 @@ export type TLibraryRequest =
       exclude: readonly string[];
       count: number;
     }
+  /**
+   * One song to start somewhere new (the Library's Surprise me): a genre
+   * drawn at random, then a song in it, moving away from the genres of
+   * `awayFrom`, skipping `exclude` and never `playing` while anything else
+   * is left (`surprise` in `libraryTrackQuestions.ts`).
+   */
+  | {
+      type: 'surprise';
+      playing?: string;
+      awayFrom: readonly string[];
+      exclude: readonly string[];
+    }
+  /**
+   * Covers for Surprise me's draw: up to `count` different pictures from the
+   * library's songs at random, none of `exclude` (art ids) — a deck of a
+   * couple of dozen, never the library's covers.
+   */
+  | { type: 'coverDeck'; count: number; exclude: readonly string[] }
   /** Summed durations of these ids, for "how long is left". */
   | { type: 'duration'; ids: readonly string[] }
+  /**
+   * How many songs a `tracks` list holds and how long they last together —
+   * the Library's status line, which says what is on screen without the
+   * window holding the list whole.
+   */
+  | { type: 'totals'; query: ILibraryListQuery }
   /** The row of every folder heading in a list that has them. */
   | { type: 'headings'; query: ILibraryListQuery }
   /**
@@ -234,7 +269,32 @@ export type TLibraryRequest =
       query: ILibraryListQuery;
       afterId: string;
       exclude: readonly string[];
-    };
+    }
+  /**
+   * One artist's page head, by `artistKeyOf`: their name, picture and how
+   * much of them there is — the albums credited to them and every song
+   * they are on (`ILibraryArtistFacts`).
+   */
+  | { type: 'artist'; id: string }
+  /**
+   * Artist lines as the runs they draw as, each name that opens a page
+   * carrying its id (`artistLinkParts`), one answer per line, in order.
+   */
+  | { type: 'artistLinks'; lines: readonly string[] };
+
+/** The artist page's head (`artist`). */
+export interface ILibraryArtistFacts {
+  /** As the Artists shelf names them, or as the first song crediting them
+   * spells it where they made no record of their own. */
+  name: string;
+  /** The first cover among their own records, then among their songs. */
+  artId?: string;
+  /** Their own records (`albumCredit`). */
+  albumCount: number;
+  /** Every song crediting them (`credit`), and how long those last. */
+  trackCount: number;
+  durationMs: number;
+}
 
 /**
  * What the window holds of the library at all times: its folders and how
@@ -254,6 +314,13 @@ export interface ILibrarySummary {
   wasReset: boolean;
 }
 
+/** A `tracks` list summed: its songs and their length together. */
+export interface ILibraryTotals {
+  count: number;
+  /** Songs whose length is unknown count as nothing. */
+  durationMs: number;
+}
+
 /** What each question answers (`TLibraryRequest`), by its `type`. */
 export interface ILibraryAnswers {
   page: ILibraryPage;
@@ -264,8 +331,16 @@ export interface ILibraryAnswers {
   ids: string[];
   tracks: ILibraryTrack[];
   continuation: string[];
+  /** Null when the library has no song that can play. */
+  surprise: string | null;
+  /** Art ids, each once; fewer than asked when the library has fewer. */
+  coverDeck: string[];
   duration: number;
+  totals: ILibraryTotals;
   headings: number[];
   /** -1 when the list does not hold `afterId`. */
   rest: number;
+  /** Null when no song credits the artist. */
+  artist: ILibraryArtistFacts | null;
+  artistLinks: IArtistLinkPart[][];
 }

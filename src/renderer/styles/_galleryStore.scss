@@ -15,28 +15,32 @@ it under the terms of the GNU General Public License version 3 or later.
 @use 'motion' as *;
 @use 'theme' as *;
 
-// "Get · 1 credit" (`SceneGet`): the coin, then the words, on one line.
-.store-get {
+// Every button that spends or gets credits leads with the coin, then its
+// words, on one line (Ivan, 2026-11-14: "show it on buttons that use the
+// credit"): Get · 1 credit, Use 1 credit, Pay, Claim. The coin is a little
+// taller than the label's capitals, as an icon beside a word is. A long
+// label ("3 Gratis-Credits einlösen") may still wrap beside it.
+.coin-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  white-space: nowrap;
 
-  svg {
+  > svg {
     flex: 0 0 auto;
-    width: 15px;
-    height: 15px;
+    width: 16px;
+    height: 16px;
   }
+}
+
+// "Get · 1 credit" (`SceneGet`) is short and stands in a card's row of
+// actions: one line, always.
+.store-get {
+  white-space: nowrap;
 }
 
 .gallery-card__get {
   flex: 0 0 auto;
-
-  svg {
-    width: 13px;
-    height: 13px;
-  }
 }
 
 .dialog-frame.gallery-report-dialog.store-dialog {
@@ -117,10 +121,22 @@ it under the terms of the GNU General Public License version 3 or later.
   border-radius: $radius-pill;
 }
 
+// The balance before and after, behind the coin it counts. The coin is no
+// taller than the line, so the row keeps its height.
 .store-balance {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   margin: 0;
   color: $text-muted;
   font-size: $text-body;
+
+  svg {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
+  }
 }
 
 // That the credit is spent for good: said once, in the warning colour, never
@@ -130,7 +146,7 @@ it under the terms of the GNU General Public License version 3 or later.
   align-items: flex-start;
   gap: 8px;
   margin: 0;
-  color: $amber;
+  color: $ink-caution;
   font-size: $text-small;
   line-height: 1.5;
 
@@ -145,6 +161,41 @@ it under the terms of the GNU General Public License version 3 or later.
 // One pack per row: the report dialog's row, with the price at its far end.
 .gallery-report-dialog__reason.store-pack {
   padding-block: 13px;
+}
+
+// The pack as a pile of 3D coins (`CreditPacks`' CoinPile): one, two or
+// three, each a little higher and further right, the front one last.
+.store-pack__pile {
+  --coin-size: 40px;
+  --coin-step: 15px;
+  position: relative;
+  flex: 0 0 auto;
+  width: calc(var(--coin-size) + var(--coin-step) * 2);
+  height: calc(var(--coin-size) + 6px);
+}
+
+.store-pack__coin {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--coin-size);
+  height: var(--coin-size);
+  filter: drop-shadow(0 3px 5px rgba($black, 0.45));
+
+  @for $i from 2 through 3 {
+    &:nth-child(#{$i}) {
+      bottom: calc(#{$i - 1} * 3px);
+      left: calc(var(--coin-step) * #{$i - 1});
+    }
+  }
+}
+
+// The rail's credit, large, in the room under the dialog's title.
+.store-dialog__coin {
+  display: grid;
+  flex: 1 1 auto;
+  place-items: center;
+  padding-block: 8px;
 }
 
 .store-pack__what {
@@ -210,7 +261,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
 // The credits are here: the active colour, as an installed scene says it.
 .store-status--arrived {
-  color: $active;
+  color: $active-ink;
 
   svg {
     flex: 0 0 auto;

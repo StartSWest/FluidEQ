@@ -19,7 +19,7 @@ it under the terms of the GNU General Public License version 3 or later.
 .forum-prose {
   min-width: 0;
   color: $text-muted;
-  font-size: $text-lead;
+  font-size: reading($text-lead);
   line-height: 1.62;
   overflow-wrap: anywhere;
 
@@ -121,7 +121,7 @@ it under the terms of the GNU General Public License version 3 or later.
     padding: 0.1em 0.38em;
     color: $text-primary;
     border-radius: 5px;
-    background: color-mix(in srgb, $white 8%, transparent);
+    background: color-mix(in srgb, $edge-tint 8%, transparent);
     font-family: $font-mono;
     font-size: 0.88em;
   }
@@ -138,6 +138,16 @@ it under the terms of the GNU General Public License version 3 or later.
     white-space: pre;
     overflow-wrap: normal;
     @include slim-scrollbar;
+
+    // On the white window the 28% black turned grey and its edge made a box
+    // inside the post's box: a neutral step down instead, with no edge (its
+    // width kept, so nothing moves), the words in the code inks
+    // (`codeInkTokens`).
+    :root[data-window-ink='dark'] & {
+      color: var(--code-plain);
+      border-color: transparent;
+      background: color-mix(in srgb, $edge-tint 7.5%, transparent);
+    }
 
     code {
       padding: 0;
@@ -161,7 +171,7 @@ it under the terms of the GNU General Public License version 3 or later.
     height: auto;
     margin: 4px 0;
     border-radius: $radius-s;
-    box-shadow: 0 6px 18px rgba($black, 0.3);
+    box-shadow: none;
   }
 
   // GitHub wraps an image in a link to itself; the link must not draw an
@@ -190,7 +200,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
     &:hover img {
       transform: translateY(-1px);
-      box-shadow: 0 10px 26px rgba($black, 0.38);
+      box-shadow: none;
     }
 
     &:focus-visible {
@@ -217,7 +227,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
   th {
     color: $text-primary;
-    background: color-mix(in srgb, $white 4%, transparent);
+    background: color-mix(in srgb, $edge-tint 4%, transparent);
     font-weight: $weight-semibold;
   }
 
@@ -260,9 +270,7 @@ it under the terms of the GNU General Public License version 3 or later.
 }
 
 .forum-prose__task {
-  margin: 0 7px 0 0;
-  vertical-align: -1px;
-  accent-color: $secondary-default;
+  margin-right: 7px;
 }
 
 .forum-prose__image-link {
@@ -270,7 +278,7 @@ it under the terms of the GNU General Public License version 3 or later.
   padding: 3px 10px;
   border: 1px dashed $border-subtle;
   border-radius: $radius-xs;
-  font-size: $text-small;
+  font-size: reading($text-small);
 }
 
 // GitHub's alerts: `> [!NOTE]` and its four siblings, each on its own hue.
@@ -305,35 +313,61 @@ it under the terms of the GNU General Public License version 3 or later.
 }
 
 // GitHub's syntax colours, one class per token kind, drawn from the app's own
-// palette and lifted towards white so they read on the dark code well.
+// palette and lifted towards white so they read on the dark code well. On
+// the white window each is the same hue taken deep, solved on the well
+// (`codeInkTokens`); there the lifted colours measured 1.0 to 1.7:1.
 .forum-prose pre {
   .pl-c {
     color: $text-dim;
     font-style: italic;
+
+    :root[data-window-ink='dark'] & {
+      color: var(--code-comment);
+    }
   }
 
   .pl-k {
     color: color-mix(in srgb, $complementary 62%, $white);
+
+    :root[data-window-ink='dark'] & {
+      color: var(--code-keyword);
+    }
   }
 
   .pl-s,
   .pl-pds,
   .pl-sr {
     color: color-mix(in srgb, $analogous-2 62%, $white);
+
+    :root[data-window-ink='dark'] & {
+      color: var(--code-string);
+    }
   }
 
   .pl-c1,
   .pl-v,
   .pl-smi {
     color: color-mix(in srgb, $neon-cyan 62%, $white);
+
+    :root[data-window-ink='dark'] & {
+      color: var(--code-constant);
+    }
   }
 
   .pl-en,
   .pl-e {
     color: color-mix(in srgb, $triadic-1 55%, $white);
+
+    :root[data-window-ink='dark'] & {
+      color: var(--code-function);
+    }
   }
 
   .pl-ent {
     color: $secondary-light;
+
+    :root[data-window-ink='dark'] & {
+      color: var(--code-entity);
+    }
   }
 }

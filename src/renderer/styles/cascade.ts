@@ -33,8 +33,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import './ConfigInspector.scss';
 import './RichPick.scss';
 import './Games.scss';
-import './GamingGamesLayout.scss';
 import './App.scss';
+// The cover full screen changes behind, and the transitions it holds.
+import './WindowRefit.scss';
 import './Rainbow.scss';
 // The header's logo and name ("Signal"): over `.brand-mark`, and with
 // Rainbow mode's own turn for them.
@@ -46,12 +47,16 @@ import './RangeInput.scss';
 import './Slider.scss';
 import './FrequencyBand.scss';
 import './MainContent.scss';
+// The EQ page's tabs under its graph, over the page's own rules.
+import './EqLayers.scss';
 import './MultiSelect.scss';
 import './Spinner.scss';
 import './Button.scss';
 import './Dropdown.scss';
 import './List.scss';
 import './TextInput.scss';
+// A box's Paste button, over the button's own sizes.
+import './PasteButton.scss';
 import './Knob.scss';
 import './Switch.scss';
 import './GenreNotes.scss';
@@ -62,9 +67,25 @@ import './GameModeSwitch.scss';
 import './EngineStrip.scss';
 import './TitleRate.scss';
 import './SongEqBadge.scss';
+import './SongSoundChip.scss';
 import './NowPlayingBar.scss';
-import './SongEqSaveSwitch.scss';
+import './EqAutoPanel.scss';
+import './EqAutoSounds.scss';
+import './AnimatedHeight.scss';
+// A page's left rail (`StudioRail`), ahead of the pages that host one, so a
+// page's own rules for its rail win the ties.
+import './StudioRail.scss';
 import './Dsp.scss';
+// The Gaming Lab's frame and rail (`GamingLabFrame`), after the rail and the
+// rack it borrows, so its page's rules stand over theirs.
+import './GamingLab.scss';
+// A game's page while its sound is off, after the Lab's own rules.
+import './GamingSoundSheet.scss';
+// The Mic tab, after the rack it borrows, as the Gaming Lab is: its frame and
+// header, then its rack (delay, rail rows), then its cards' live parts.
+import './Mic.scss';
+import './MicRack.scss';
+import './MicCards.scss';
 import './EqModeSelect.scss';
 import './BandLayoutMenu.scss';
 import './BandLabels.scss';
@@ -74,6 +95,7 @@ import './MemoryTrace.scss';
 import './ShareScore.scss';
 import './RhythmGame.scss';
 import './Support.scss';
+import './SponsorLink.scss';
 import './ProfileNameForm.scss';
 import './SceneHands.scss';
 import './ScenePreview.scss';
@@ -83,24 +105,44 @@ import './AccountForms.scss';
 import './SignOutConfirm.scss';
 import './About.scss';
 import './Account.scss';
+import './AccountProfile.scss';
 import './PlusToastStack.scss';
 import './Review.scss';
 import './Gallery.scss';
+// The 3D label on a gallery card and a scene's stage, and its tip of keys.
+import './SceneMove.scss';
 import './PlusWelcome.scss';
+import './CreditCoin.scss';
+import './CoinCelebration.scss';
+import './AccountWelcome.scss';
+import './VisualizersSignedOutOffer.scss';
+import './VisualizersSignedOut.scss';
 import './WallpaperMonitors.scss';
 import './WallpaperControls.scss';
 import './Studio.scss';
-import './StudioVersion.scss';
+import './StudioVersionLine.scss';
 import './StudioControls.scss';
+import './SceneChoice.scss';
 import './Lighting.scss';
 import './StudioCode.scss';
 import './LiveFigure.scss';
 import './StudioMeters.scss';
 import './StudioDialogs.scss';
 import './StudioStage.scss';
+import './StudioStageLight.scss';
+import './StudioUltraWideFrame.scss';
 import './StudioPublish.scss';
+import './StudioPublishNote.scss';
+import './StudioPublishCovers.scss';
+import './StudioPublishSize.scss';
+import './StudioPublishShapes.scss';
 import './StudioPictures.scss';
 import './StudioPictureLightbox.scss';
+import './StudioPictureCopy.scss';
+import './StudioAnimations.scss';
+import './StudioAnimationImport.scss';
+import './StudioEdit.scss';
+import './StudioAsk.scss';
 import './PaneResizer.scss';
 import './ColumnResizer.scss';
 import './StudioMaker.scss';
@@ -114,9 +156,14 @@ import './StudioChatAsk.scss';
 import './StudioChatPast.scss';
 import './StudioChatSketch.scss';
 import './StudioChatAccounts.scss';
+// The Studio's full screen: the stage, the work and the chat it lays over
+// one another, after every sheet whose rules it answers.
+import './StudioFullscreen.scss';
 import './CommunityRail.scss';
 import './Community.scss';
+import './VisualsNews.scss';
 import './PlusRail.scss';
+import './ReadingSize.scss';
 import './ForumLoading.scss';
 import './Forum.scss';
 import './ForumList.scss';
@@ -130,6 +177,11 @@ import './BugReport.scss';
 import './AudioTroubleshooter.scss';
 import './SideBar.scss';
 import './VideoBrowser.scss';
+// Online Media's search field, its rail (after `StudioRail.scss`, whose rows
+// it draws) and its notices over the page.
+import './VideoSearch.scss';
+import './VideoRail.scss';
+import './VideoNotices.scss';
 import './LibraryStageArt.scss';
 import './LibraryFolderArt.scss';
 import './LibraryCoverFlow.scss';
@@ -138,17 +190,25 @@ import './LibraryPlaceBar.scss';
 import './LibrarySections.scss';
 import './Karaoke.scss';
 import './LookDesigner.scss';
-import './SceneUpdateNotice.scss';
 import './GraphSceneRemove.scss';
 import './LookPicker.scss';
+// The grips of a menu its reader sizes: the look picker's window and the
+// Studio's project picker (`ResizableMenu.tsx`).
+import './ResizableMenu.scss';
 import './GraphTheme.scss';
+// The curves' names in the plot's corner, over the strip's own button rule.
+import './GraphCornerLegend.scss';
+// The graph's looks as a gallery, over the strip the legend hangs from.
+import './GraphGallery.scss';
+// Every page's options row (`ViewBar`): the graph's strip, the Karaoke's,
+// the films' in full screen. After the sheets that place each of them.
+import './ViewBar.scss';
 // The ear tags on a band's handle and strip, over the graph's own rules.
 import './EqChannels.scss';
 import './PresetsBar.scss';
 import './SidebarSection.scss';
 import './AutoEQ.scss';
 import './EqCurveChart.scss';
-import './SquiglinkImport.scss';
 import './ImportEarsPick.scss';
 import './AutoEQPanel.scss';
 import './MyCurves.scss';
@@ -160,38 +220,58 @@ import './BatteryLevel.scss';
 import './ExtraOutputs.scss';
 import './DriverPicker.scss';
 import './WaveformVisualizer.scss';
+// The playing preset's plate over the titlebar's wave, and its card: over
+// the meter's own rules and the pick's.
+import './WavePreset.scss';
+// Its panel's search, rows and stars, after the panel they live in.
+import './WavePresetSearch.scss';
 import './Convolution.scss';
 import './LabelledKnob.scss';
 import './DspRoom.scss';
 import './LanguagePicker.scss';
 import './ActionsMenu.scss';
-import './UpdateNotice.scss';
-import './SpeechMemoryNotice.scss';
 import './SongEqNotice.scss';
 import './PlusTermsNotice.scss';
 import './SceneReviewNotice.scss';
+import './MemberNotice.scss';
+import './StarterWelcome.scss';
+import './SceneReviewMark.scss';
+import './ProfileRecoveredNotice.scss';
 import './SceneAnnouncement.scss';
 import './MandatoryUpdate.scss';
 import './DisclaimerGate.scss';
+import './SuspensionScreen.scss';
 import './WhatsNew.scss';
 import './AppNews.scss';
 import './FeatureTour.scss';
 import './HelpGuide.scss';
 import './PlayerIcon.scss';
 import './ToneKnob.scss';
+// Tilt's two directions beside its dial, on the EQ page and in the amp.
+import './ToneTiltEnds.scss';
 import './WindowModeSwitch.scss';
 import './MiniPlayer.scss';
+// The curves over the amp's top panel while its sound is tuned.
+import './PlayerTuneCurves.scss';
 import './RemoteAudio.scss';
 import './RemoteAudioGroup.scss';
 import './Euphoria.scss';
-import './ScenePulse.scss';
+// A scene's window colours: under the Window colours menu and on the Tune tab.
+import './SceneWindowColours.scss';
+// The small window painted in them, under the swatches.
+import './WindowColoursPreview.scss';
+// FluidEQ's colour picker, opened from those swatches.
+import './ColourPickerPopover.scss';
 import './SceneAmbient.scss';
 // What a scene throws from the hand, over its picture and under the app's
 // glass: beside the window's own scene layers, before the Backdrop's.
 import './ScenePointerLayer.scss';
-import './SceneCover.scss';
+import './SceneColumn.scss';
 import './EngineTroubleNotice.scss';
 import './EngineUpdateNotice.scss';
+// The stack every notice above is drawn in, after the sheets of the notices
+// it places.
+import './NoticeDock.scss';
 import './AudioEngineDialog.scss';
 import './EngineKeyDialog.scss';
 // Every dialog's frame and the small frame for questions and notices, after

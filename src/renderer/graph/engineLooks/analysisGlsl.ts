@@ -254,6 +254,13 @@ vec4 anBody(vec4 picture, vec2 p, vec4 band, bool mate, float energy, float alph
   return picture * (1.0 - anFootFade(p, band) * cover);
 }
 
+// A body that carries the look's texture, as paintSpectrum prints one where
+// it is not told textured: false: filled, faded, and then printed, at
+// the fill's own opacity (paintTexture).
+vec4 anTexturedBody(vec4 picture, vec2 p, vec4 band, bool mate, float energy, float alpha, float cover) {
+  return lookTextured(anBody(picture, p, band, mate, energy, alpha, cover), p, cover, alpha);
+}
+
 // A reading's outline (spectrumInk): the ramp the body stands in, at full
 // strength, or Rainbow's sweep where it is the edge.
 vec3 anEdgeInk(vec2 p, vec4 band, bool mate, float energy) {
@@ -306,6 +313,23 @@ export const cssInkGlsl = (colour: string): string => {
   const parsed = parseCssColour(colour);
   const [red, green, blue] = parsed ? parsed.rgb : [1, 1, 1];
   return `vec4(${f(red)}, ${f(green)}, ${f(blue)}, ${f(parsed?.alpha ?? 1)})`;
+};
+
+/**
+ * `colour` as a GLSL vec4, with white read as the window's strongest ink
+ * (`uWindowInk`, written each frame from `--ink`): a scale's rules and
+ * tracks are white on a dark window and turn dark with a light one, as the
+ * 2D views' `readInk` does. An expression on a uniform, so it stands where a
+ * uniform may — a `#define` or inside a function, never a `const`. Any other
+ * colour is written as it is (`cssInkGlsl`).
+ */
+export const inkGlsl = (colour: string): string => {
+  const parsed = parseCssColour(colour);
+  const isWhite =
+    parsed !== undefined && parsed.rgb.every((channel) => channel >= 1);
+  return isWhite
+    ? `vec4(uWindowInk, ${(parsed?.alpha ?? 1).toFixed(6)})`
+    : cssInkGlsl(colour);
 };
 
 /**

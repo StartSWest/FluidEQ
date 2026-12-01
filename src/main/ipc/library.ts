@@ -24,6 +24,7 @@ import {
   shell,
 } from 'electron';
 import fs from 'fs';
+import path from 'path';
 import type { ILibrarySummary } from '../../common/library/query';
 import type { ILibraryNormalizationAnalysis } from '../../common/library/types';
 import { createLibraryQueries } from '../library/libraryQuery';
@@ -31,7 +32,13 @@ import { buildRoot, queueLibraryFiles } from '../library/libraryQueueFiles';
 import parseLibraryRequest from '../library/libraryRequestGuard';
 import { createLibraryScanRunner } from '../library/libraryScanRunner';
 import { openLibraryStore } from '../library/libraryStoreOpen';
+import { readTrackFacts } from '../library/libraryTrackFacts';
 import { isLocalRendererPath } from '../rendererPaths';
+import { registerLibraryLyricsIpc } from './libraryLyricsIpc';
+import { registerLibrarySubtitlesIpc } from './librarySubtitlesIpc';
+import { releaseDspHostFile } from './dspHost';
+import { registerLibraryTagsIpc } from './libraryTagsIpc';
+import { moveLibraryPlaylistTracks } from './libraryPlaylists';
 import onWindowMessage from './windowMessages';
 
 /**
@@ -363,6 +370,87 @@ export const registerLibraryIpc = (deps: ILibraryIpcDeps): ILibraryIpc => {
     if (trackPath !== undefined) {
       shell.showItemInFolder(trackPath);
     }
+  });
+
+  // A folder of the Folders tree opened in Explorer. The folder is named
+  // by the tree, so it is opened only when a song the library knows lies
+  // beneath it: the window can name a folder of music, never any directory.
+  ipcMain.handle(
+    'library-reveal-folder',
+    async (_event, rawFolderId: unknown, rawTrackId: unknown) => {
+      if (typeof rawFolderId !== 'string' || typeof rawTrackId !== 'string') {
+        return;
+      }
+      const trackPath = store.trackPath(rawTrackId);
+      if (trackPath === undefined) {
+        return;
+      }
+      const folder = path.resolve(rawFolderId);
+      const relative = path.relative(folder, trackPath);
+      if (
+        relative === '' ||
+        relative.startsWith('..') ||
+        path.isAbsolute(relative)
+      ) {
+        return;
+      }
+      const failure = await shell.openPath(folder);
+      if (failure !== '') {
+        // eslint-disable-next-line no-console -- context-rich error; the press simply opened nothing
+        console.error(`Could not open the folder ${folder}: ${failure}`);
+      }
+    },
+  );
+
+  // The Details pane's facts about one song, read from its file. By id
+  // only, like Show in Explorer: the window never names a path to read.
+  ipcMain.handle('library-track-facts', async (_event, rawTrackId: unknown) => {
+    const trackPath =
+      typeof rawTrackId === 'string' && rawTrackId.length <= 512
+        ? store.trackPath(rawTrackId)
+        : undefined;
+    if (trackPath === undefined) {
+      return undefined;
+    }
+    return readTrackFacts(trackPath);
+  });
+
+  // The Lyrics tab's words, and lyrics the listener imports, by song id.
+  registerLibraryLyricsIpc({
+    userDataDir,
+    getMainWindow,
+    trackPath: store.trackPath,
+  });
+
+  // The tag editor: songs' tags read and written, by id.
+  registerLibraryTagsIpc({
+    userDataDir,
+    store,
+    getMainWindow,
+    announce,
+    releaseFile: releaseDspHostFile,
+    // A renamed song is a new id: playlists keep it, and the window's queue
+    // and views are told which id became which.
+    onTracksMoved: (moves) => {
+      moveLibraryPlaylistTracks(moves);
+      getMainWindow()?.webContents.send('library-tracks-moved', moves);
+    },
+  });
+
+  // A video's subtitles, and subtitles the viewer keeps with it, by id.
+  registerLibrarySubtitlesIpc({ getMainWindow, trackPath: store.trackPath });
+
+  // A play the window heard (`usePlayCounter`), by id only: an id the
+  // library does not know changes nothing and tells nobody.
+  ipcMain.handle('library-track-played', (_event, rawTrackId: unknown) => {
+    if (typeof rawTrackId !== 'string' || rawTrackId.length > 512) {
+      return false;
+    }
+    if (!store.notePlayed(rawTrackId, Date.now())) {
+      return false;
+    }
+    announce();
+    return true;
   });
 
   // Once per process, on the first window actually shown: a window closed

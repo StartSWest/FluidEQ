@@ -25,11 +25,20 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 // *** Geometry ***************************************************************
 
-// Interactive controls share three heights so rows line up without per-panel
-// pixel nudging.
+// Interactive controls share four heights so rows line up without per-panel
+// pixel nudging (2026-11-17, the one control theme): 38 a form's buttons and
+// fields, 32 a toolbar's text buttons, fields and selects, 28 a square icon
+// key in a bar and the controls of a dense one, 24 a chip, a stepper or a
+// close key inside a row or a notice. Measured that day, the same roles stood
+// at 22, 26, 30, 34, 36, 40 and 44 besides; a player's transport and the
+// arrows laid over a picture keep their own round sizes.
 $control-height: 38px;
 
 $control-height-sm: 32px;
+
+$control-height-xs: 28px;
+
+$control-height-2xs: 24px;
 
 $control-height-lg: 46px;
 
@@ -132,6 +141,41 @@ $weight-bold: 700;
 
 $weight-display: 900;
 
+// The UI font: the system font of each platform, named explicitly.
+//
+// The system UI font, deliberately, and no bundled webfont.
+//
+// Inter was bundled here and then taken out again. It is the better-drawn
+// face and it measured level with Segoe UI on a canvas, but canvas is not
+// the path DOM text takes, and on screen at 1x it was plainly softer — most
+// visibly on bold headings, where there is more stem area to blur. Segoe UI
+// carries hand-tuned hinting that snaps stems onto whole pixels at exactly
+// the 9-15px this UI lives at; an unhinted variable webfont has nothing to
+// compete with that, and Inter ships hinting only as static instances.
+//
+// `Inter` used to be first in this list while never being bundled, which is
+// what hid the real bug for so long: the list resolved to Segoe UI anyway,
+// so every size and spacing here was tuned against a font nobody had named.
+// A family that is not shipped does not belong in the stack.
+//
+// One native font per platform, named explicitly, in the order each one
+// resolves. macOS answers `-apple-system` and nothing else here, Windows
+// skips those two and answers `Segoe UI`, and Linux skips all three.
+//
+// The Linux names are the point of this list. Without them the stack ran
+// out and landed on generic `sans-serif`, which fontconfig usually answers
+// with DejaVu Sans — wider, older, and nobody's idea of a UI font. Ubuntu
+// ships Ubuntu, GNOME ships Cantarell, and Noto and DejaVu are the two that
+// are always somewhere, in that order of preference.
+//
+// `ui-sans-serif` was dropped rather than kept first: it is the tidy
+// spelling of "system UI font", but Chromium does not resolve it on Windows
+// and on Linux it would answer from fontconfig ahead of the named families
+// below, which is the opposite of choosing them.
+$font-ui:
+  -apple-system, BlinkMacSystemFont, 'Segoe UI', Ubuntu, Cantarell, 'Noto Sans',
+  'DejaVu Sans', sans-serif;
+
 // The one monospace stack, for the places that read as evidence rather than as
 // prose: version strings, config dumps, the bug report, a log.
 //
@@ -168,7 +212,8 @@ $font-mono:
 //   1. shell    $surface-base   #0a1826   the floor the cards stand on
 //   2. card     $surface-panel  #142c3e   every panel, the titlebar, the bar
 //   3. field    $surface-field  #1c3a4e   inputs, selects, quiet buttons, knobs
-//   4. mist     $edge-tint      #d6e9f7   borders, lifts, secondary text (alpha)
+//   4. mist     $edge-tint      #d6e9f7   borders, lifts, secondary text (alpha);
+//                                         a deep ink on a light window
 //   5. text     $text-primary   #ecf5fb   names, values, titles
 //   +  accent   $secondary-*    cyan      the chosen thing, the live thing
 //
@@ -312,10 +357,10 @@ $surface-block: var(--surface-block);
 // accent lit the corner like a lamp.
 //
 // Translucent on purpose: every pane stands on the floor now, so over the
-// floor it is one colour everywhere, and over the Backdrop's scene it lets
-// the scene through as the veiled panes do (`SceneCover.scss`) instead of
-// standing opaque in a see-through window. What must hide what scrolls under
-// it lays it over the floor (`.studio-ship-card`).
+// floor it is one colour everywhere, and over the amp's scene it lets the
+// scene through as its glass does instead of standing opaque in a
+// see-through window. What must hide what scrolls under it lays it over the
+// floor (`.studio-ship-card`).
 //
 // A third of the pane's depth, and the glow a twentieth: at half of it the
 // Library's listing was a lighter slab across the tab, and every card with it
@@ -351,11 +396,34 @@ $card-glow: radial-gradient(
 // it with the pane. Flat, no glow: the corner glow is the card's, and on a
 // stretch the height of a page it would be a gradient across it.
 //
-// Translucent, for the card's reason: over the Backdrop's scene it lets the
-// scene through as the veiled panes do (`SceneCover.scss`), and is mixed
-// from their veiled pane colour there, where an opaque section would stand
-// as a slab across the picture.
+// Translucent, for the card's reason: over a scene it lets the scene
+// through, where an opaque section would stand as a slab across the picture.
 $surface-section: color-mix(in srgb, $surface-panel 85%, transparent);
+
+// The same face on the EQ page's panels over a Plus scene (the bands' card,
+// its tab row, the graph's legend), thinned by the Transparency chosen for
+// them in the View menu (`scenePanels.ts`, `--scene-panel-face`): the card's
+// own face at 0, which is where it starts. And never thinner than the floor
+// that keeps the window's words readable on the picture behind it, read on
+// the scene's frames (`--scene-panel-floor`, `useSceneInk.ts`): the
+// Transparency is a cap, and the picture comes through as far as the words
+// allow. With nothing read, no floor.
+$surface-scene-panel: color-mix(
+  in srgb,
+  #{$surface-section}
+    max(var(--scene-panel-face, 100%), var(--scene-panel-floor, 0%)),
+  transparent
+);
+
+// A STRIP OVER A PICTURE: every band of chrome laid across a scene, a film or
+// a full-screen stage — the header and the transport over a full screen,
+// each page's options row (`ViewBar`), the EQ page's tab row and the graph's
+// legend over a Plus scene. One face for all of them (Ivan, 2026-11-17:
+// "always that background colour and that same transparency"), and that face
+// is the EQ tab row's, which he approved the same day: the section card's,
+// thinned by the Transparency chosen in the View menu, so every strip
+// follows that one choice. Change it here, never per strip.
+$surface-strip: $surface-scene-panel;
 
 // The radius Windows 11 clips a frameless window's corners to, and therefore
 // the radius the window's own edge is drawn at (`body::after` in App.scss).
@@ -408,7 +476,23 @@ $surface-well: var(--surface-well);
 // Edges are a cool white, not the lavender `$primary-lighter`: at a tenth of
 // alpha over slate, lavender lands grey-violet and the whole window took on a
 // faint mauve outline that nobody had chosen.
-$edge-tint: #d6e9f7;
+//
+// A custom property, never a literal: on a light window (the top of the
+// Brightness, or a light surface somebody picked) it is a deep ink, so every
+// hairline, mist and dim word drawn from it turns dark with the switch on
+// `:root` (Ivan, 2026-11-17: "make sure this is done at global style, so
+// it's easy to switch the whole app"). Written at an alpha as
+// `color-mix(in srgb, $edge-tint N%, transparent)`, which is the same colour
+// as `rgba(#d6e9f7, N)`; `rgba()` cannot take a custom property. The
+// values are solved per shade with the text (`themeInk.ts`).
+$edge-tint: var(--edge-tint);
+
+// THE STRONGEST INK: what `$white` meant wherever it was written as words or
+// a glyph on the window's own surfaces - a value, a title, a lit icon. White
+// on a dark window, a near-black of the window's hue on a light one
+// (`--ink`, `themeInk.ts`). `$white` stays white for what stands on a
+// picture, a video or a filled colour, which keep their own ground.
+$ink: var(--ink);
 
 // THE EMPTY TRACK, everywhere one is drawn.
 //
@@ -444,36 +528,92 @@ $border-subtle: var(--border-subtle);
 
 $border-panel: var(--border-panel);
 
-// THE CONTROL'S EDGE: every button, field, select, pick and box you type into
-// — one line, the accent's light, because the edge is where a control's
-// colour lives (Ivan, 2026-09-27: "button and inputs have almost same color
-// as the card bg color with nice colored borders"). There were two: the
-// preset picker's 42% on the shared mixins and a solved 26% on the 112 fields
-// and buttons a component drew for itself, so a row of controls on one page
-// came in two strengths ("input colors this mess").
+// *** THE CONTROL SET ********************************************************
 //
-// At the preset picker's 42% (Ivan, 2026-09-27: "same color as preset
-// select"), and 70% under the pointer — or more wherever a light shade needs
-// it to reach 2.2:1 and 3.2:1 on the card (`--field-edge-share`,
-// `--field-edge-hover-share`, `themeInk.ts`): 13% had measured 1.3:1 on Black
-// and at 100%, a box nobody could see.
-$border-field: color-mix(
+// Every control in the app — buttons of all three tiers, fields, selects,
+// segments, switches, checkboxes, steppers, chips — draws its edge and its
+// fill from these six and nothing else (Ivan, 2026-11-17: "because I want
+// consistent border colours and backgrounds"). Measured that day across the
+// controls' own rules: 131 distinct border colours and 210 distinct fills,
+// most of them the accent at one more transparency (the edge alone at 14
+// shares between 10% and 70%). Three edges, three fills:
+//
+//   rest   `$edge-rest`  no fill
+//   hover  `$edge-hover` `$fill-hover`
+//   lit    `$edge-lit`   `$fill-lit` - the suggested action, the chosen
+//          option, the field being typed into, a menu that is open
+//
+// All six are the accent's, so Colourful mode, a scene's tint and the window
+// colours move every control at once. Red (`.button.danger`) is the same
+// faces with the tone swapped, never colours of its own. Unavailable is the
+// control at `$disabled-opacity`, never colours of its own either.
+
+// The edge at rest: the accent's light at a share solved per shade
+// (`--field-edge-share`, `themeInk.ts`): 24% on Ocean, more where a light
+// shade needs it to reach 2.0:1 on the card. It was 42% for every control
+// (2026-09-27, "same color as preset select"); beside the lit edge that made
+// a row of quiet controls as loud as the suggested one.
+$edge-rest: color-mix(
   in srgb,
   $secondary-light var(--field-edge-share),
   transparent
 );
 
-$border-field-hover: color-mix(
+// Under the pointer: half the accent's light, or the share a light shade
+// needs for 3.2:1 (`--field-edge-hover-share`).
+$edge-hover: color-mix(
   in srgb,
   $secondary-light var(--field-edge-hover-share),
   transparent
 );
 
-$border-field-focus: $secondary-light;
+// The lit edge and the two fills are shares of a tone, written once here so
+// a tone other than the accent (red, a like's pink) lands on the same steps
+// (`button-lit($red, …)` in `_buttonFaces.scss`).
+@function tone-edge-lit($tone) {
+  @return color-mix(in srgb, $tone 62%, transparent);
+}
 
-$border-control: $border-field;
+@function tone-fill-lit($tone) {
+  @return color-mix(in srgb, $tone 22%, transparent);
+}
 
-$border-control-hover: $border-field-hover;
+@function tone-fill-hover($tone) {
+  @return color-mix(in srgb, $tone 10%, transparent);
+}
+
+// Lit: the accent itself at 62%, 4.8:1 on Ocean's card. The suggested
+// action, the chosen option, the field the caret is in.
+$edge-lit: tone-edge-lit($secondary-default);
+
+// The fills. None at rest — every control lets its panel show through, as
+// the Library's do. The tint under the pointer says where a press lands; the
+// lit tint is what is chosen. Flat: the lit face was a gradient from 30% to
+// 18% for a while, and on every suggested action across the app a top-lit
+// ramp read as shine.
+$fill-hover: tone-fill-hover($secondary-default);
+
+$fill-lit: tone-fill-lit($secondary-default);
+
+// Keyboard focus is an edge, never a halo (Ivan, 2026-11-17: "I don't like
+// the glow thing much"): the control's own edge turns the accent's light
+// and doubles inward to 2px (`focus-ring`). The accent's light rather than
+// the lit edge because the lit button already wears the lit edge, and focus
+// on it has to read as a change.
+$focus-edge: $secondary-light;
+
+// The names the app grew before the set, kept as the set's own values so
+// nothing that still says them can drift from it.
+$border-field: $edge-rest;
+
+$border-field-hover: $edge-hover;
+
+// A field being typed into wears the lit edge (`field-focus`).
+$border-field-focus: $edge-lit;
+
+$border-control: $edge-rest;
+
+$border-control-hover: $edge-hover;
 
 // *** Interactive states *****************************************************
 
@@ -486,16 +626,22 @@ $border-control-hover: $border-field-hover;
 // hovered to a cyan gradient, the menu rows to cyan at 0.09, the list rows to
 // cyan at 0.2 and the pills to white at 0.05, four answers to one question.
 //
-// `$lift-rest` is the resting state of a surface that will lift: a header, a
-// list head. The same tint as `lifted-surface` so a box and a bar that both
-// stand on a well are the same colour until touched.
-$lift-rest: rgba($edge-tint, 0.04);
+// ROWS ANSWER THE POINTER WITH THE CONTROL SET'S OWN FILLS (2026-11-17, the
+// one control theme: "one fill each for rest, hover and selected"). A menu
+// row, a list row, a header that will lift: nothing at rest, the hover tint
+// under the pointer, the lit tint when chosen - the same three a button
+// wears, so a menu opened from a pick reads as part of it. They were steps of
+// the edge tint (4%, 6%, 8%, 11%), a second set beside the buttons' (Ivan,
+// 2026-09-27, had asked for that neutral set because the accent at 8% and
+// 16% came out olive in Rainbow mode's violet; the set's tints are what every
+// button already wears in every mode).
+//
+// `$lift-rest` is the resting state of a surface that will lift: nothing.
+$lift-rest: transparent;
 
-// Two ways a thing answers the pointer, and a row that opens something (a
-// folding section, a tab) uses neither: its text goes to the accent instead,
-// so the surface under it stays put. `$hover-lift` is for a neutral surface
-// that is itself the thing being pressed; `$hover-accent` for a choice.
-$hover-lift: rgba($edge-tint, 0.08);
+// A row that opens something (a folding section, a tab) may still answer by
+// its text alone, so the surface under it stays put.
+$hover-lift: $fill-hover;
 
 // The one step up from a pane. Nothing inside a pane is ever darker than
 // the pane: a block (a section, a sidebar card, the face the bands stand on,
@@ -507,19 +653,11 @@ $hover-lift: rgba($edge-tint, 0.08);
 // step — it is the block's own colour with an edge round it.
 $block-lift: $surface-block;
 
-//
-// Both are a step of the edge tint, in the card's own hue, and the accent is
-// in the chosen thing's text. They were a tint of the accent, 8% and 16%,
-// which is a colour of its own only where the accent and the card share a
-// hue: in Rainbow mode's violet, the lime came out olive — the chosen stage
-// on the DSP rail, the chosen role on Share Audio, the highlighted row in
-// every menu (Ivan, 2026-09-27: "this mess sucks ... all go same").
-$hover-accent: rgba($edge-tint, 0.06);
+$hover-accent: $fill-hover;
 
-// Selected is the same step held twice as strong, under accent text, with no
-// frame. At 0.18 with a cyan border the chosen row was a teal block that read
-// as a button dropped into the list; a row in a menu is a row, not a button.
-$selected-accent: rgba($edge-tint, 0.11);
+// Selected is the lit tint under accent text, with no frame: a row in a menu
+// is a row, not a button (at 0.18 with a cyan border it read as one).
+$selected-accent: $fill-lit;
 
 $selected-border: transparent;
 
@@ -546,6 +684,9 @@ $text-primary-shipped: #ecf5fb;
 $text-muted-shipped: #d6e9f7;
 
 $text-faint-shipped: #bfd3e3;
+
+// What `$edge-tint` and `$ink` are before the theme's script has run.
+$edge-tint-shipped: #d6e9f7;
 
 $text-primary: var(--text-primary);
 
@@ -581,6 +722,16 @@ $text-body: 0.72rem;
 $text-lead: 0.8rem;
 
 $text-title: 0.95rem;
+
+// A size from the scale above, multiplied by the reader's own text size on a
+// page meant for reading (the Forum, Help: `readingSize.ts` sets
+// `--reading-scale` on its root). Outside such a page the property is unset
+// and the size is the scale's own. A multiplier on rem, never a transform:
+// the text reflows and wraps at its real size, and nothing is drawn larger
+// than the box laid out for it.
+@function reading($size) {
+  @return calc(#{$size} * var(--reading-scale, 1));
+}
 
 $transition-control:
   border-color 150ms ease,
@@ -667,14 +818,25 @@ $tooltip-lift: 0 1px 0 rgba($black, 0.22);
 // card, a box inside one, a group, a plot, the rule between a card's parts
 // (Ivan, 2026-09-27: "nice pane borders subtle one ... once we fix this one
 // all go same"). A control's edge is the other one (`$border-control`).
-$card-edge: color-mix(in srgb, $surface-panel 94%, $edge-tint);
+//
+// How much of the edge tint it carries is `--card-edge-share` (`App.scss`):
+// 6% on a dark window, more on a light one, where a white card on a pale
+// floor needs a defined line to stand as a card at all (Ivan's pick B,
+// "Consola", 2026-11-18).
+$card-edge: color-mix(
+  in srgb,
+  $edge-tint var(--card-edge-share, 6%),
+  $surface-panel
+);
 
 $card-radius: $radius-m;
 
 // What a menu casts, floating over the page: short and soft, just enough to
 // lift it off what it opens over. It was 8px down and 20px of blur at 30%,
 // with a lit inner rim — a slab over the window.
-$menu-lift: 0 4px 12px rgba($black, 0.18);
+// No shadow under a menu (Ivan, 2026-11-16: "look at that black shadow on the
+// microphone, I want every interface flatter"): its edge says where it ends.
+$menu-lift: none;
 
 // A menu's edge: the cards' own, taken further toward the edge tint, so a
 // menu floating over cards of its own colour is drawn round rather than
@@ -687,7 +849,7 @@ $menu-edge: color-mix(in srgb, $surface-panel 80%, $edge-tint);
 // its groups, for every menu. They were the rows' hairline, solved to 1.8:1
 // against the card, and a menu of the card's own colour came out ruled into
 // boxes (Ivan, 2026-09-27: "reduce inner borders visibility").
-$menu-rule: rgba($edge-tint, 0.1);
+$menu-rule: color-mix(in srgb, $edge-tint 10%, transparent);
 
 // The scrollbar. There is one, and this is it.
 //

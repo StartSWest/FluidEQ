@@ -1,0 +1,683 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'theme' as *;
+@use 'spacing' as *;
+@use 'color' as *;
+@use 'motion' as *;
+@use 'libraryTokens' as *;
+
+// AUTO EQ'S PANEL (`AutoEqButton`, `AutoEqPanel`), flat on the app's menu
+// surface: no ground under a part and no box in a box, the parts parted by
+// one hairline and their headings, as the DSP page's blocks are (Ivan,
+// 2026-11-19: "flat and clean", "no dropshadow always clean"). The file is
+// named for the EQ page because `AutoEQ.scss` and `AutoEQPanel.scss` are the
+// headphone corrections', and Windows does not tell the cases apart.
+
+$auto-eq-rule: 1px solid color-mix(in srgb, $edge-tint 8%, transparent);
+// The panel's inset, which its foot spans back out over to reach the edges.
+$auto-eq-pad: $spacing-s + $spacing-xs;
+// A step of light: the window's edge ink over the panel, so it lifts on a dark
+// window and settles on a white one. The parts are told apart by these and by
+// space, never by a box or a shadow (Ivan chose design A on 2026-11-24: "is
+// all together, no separation").
+$auto-eq-step: color-mix(in srgb, $edge-tint 8%, transparent);
+
+// The word after the button's name, quieter than the name: what decides the
+// sound now.
+.eq-auto__state {
+  padding-left: 7px;
+  border-left: 1px solid color-mix(in srgb, currentcolor 35%, transparent);
+  font-weight: $weight-regular;
+}
+
+// Down to glyphs (`useToolRowFit`), the state goes before the name does.
+.eq-layer-tabs:is(
+    [data-fit='icons'],
+    [data-fit='icon-tabs'],
+    [data-fit='icon-auto']
+  )
+  .eq-auto__state {
+  display: none;
+}
+
+.eq-auto-panel {
+  @include menu-surface;
+  z-index: 1000;
+  width: 440px;
+  max-width: calc(100vw - 16px);
+  box-sizing: border-box;
+}
+
+.eq-auto-panel__content {
+  display: grid;
+  gap: $spacing-s + $spacing-xs;
+  padding: $auto-eq-pad;
+  color: $text-muted;
+  font-size: $text-small;
+}
+
+.eq-auto-panel__head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: $spacing-xs $spacing-s;
+
+  strong {
+    margin-right: auto;
+    color: $text-primary;
+    font-size: $text-body;
+    font-weight: $weight-semibold;
+  }
+
+  span {
+    color: $text-faint;
+  }
+}
+
+.eq-auto-panel__aside {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-s;
+  margin: 0;
+  color: $text-muted;
+
+  svg {
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    color: $secondary-light;
+  }
+}
+
+// The song that plays, on a step of light of its own: a glyph where a cover
+// would be, its name, and what decides its sound as a chip in that sound's
+// colour.
+.eq-auto-now {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: start;
+  gap: $spacing-s + $spacing-xs;
+  padding: $spacing-s + $spacing-xs;
+  border-radius: $radius-m + 2px;
+  background: $auto-eq-step;
+
+  &.is-empty {
+    align-items: center;
+  }
+}
+
+.eq-auto-now__tile {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: $radius-m;
+  color: $secondary-light;
+  background: color-mix(in srgb, $secondary-default 16%, transparent);
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.eq-auto-now__words {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.eq-auto-now__title {
+  overflow: hidden;
+  color: $text-primary;
+  font-size: $text-body;
+  font-weight: $weight-semibold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eq-auto-now__artist {
+  overflow: hidden;
+  color: $text-faint;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Whose sound plays, as a chip tinted with that sound's colour.
+.eq-auto-now__plays {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-self: start;
+  gap: $spacing-xs $spacing-s;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: $spacing-s - 2px 0 $spacing-xxs;
+  padding: $spacing-xs - 1px $spacing-s + 2px $spacing-xs - 1px $spacing-s;
+  border-radius: 999px;
+  background: color-mix(in srgb, $secondary-default 14%, transparent);
+
+  strong {
+    color: $text-primary;
+    font-weight: $weight-semibold;
+  }
+
+  span:last-of-type {
+    color: $secondary-light;
+  }
+
+  .is-song & {
+    background: color-mix(in srgb, $sound-own 14%, transparent);
+
+    span:last-of-type {
+      color: $sound-own;
+    }
+  }
+
+  .is-album & {
+    background: color-mix(in srgb, $sound-album 14%, transparent);
+
+    span:last-of-type {
+      color: $sound-album;
+    }
+  }
+}
+
+// The chip as a press that shows its preset on the Preset tab: the same chip,
+// a little more of its tint under the pointer, and the way out at its end.
+button.eq-auto-now__plays {
+  color: inherit;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: $transition-control;
+
+  &:hover {
+    background: color-mix(in srgb, $secondary-default 24%, transparent);
+  }
+
+  .is-song &:hover {
+    background: color-mix(in srgb, $sound-own 24%, transparent);
+  }
+
+  .is-album &:hover {
+    background: color-mix(in srgb, $sound-album 24%, transparent);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.eq-auto-now__go {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  color: $text-muted;
+}
+
+// Whose sound plays, in the colour Auto EQ gives it everywhere: the song's
+// own, its album's, or the listener's own in the accent.
+.eq-auto-now__dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: $secondary-default;
+
+  .is-song & {
+    background: $sound-own;
+  }
+
+  .is-album & {
+    background: $sound-album;
+  }
+}
+
+.eq-auto-now__why {
+  color: $text-faint;
+}
+
+// Changed by hand (`AutoEqNowPlaying`): the song's or the album's sound by
+// name, in its own ink, then what plays now and the one Restore beside it,
+// which drops under the line when the panel is narrow rather than squeezing
+// either.
+.eq-auto-now .eq-auto-now__kept {
+  font-weight: $weight-semibold;
+
+  .is-album & {
+    color: $sound-album;
+  }
+
+  .is-song & {
+    color: $sound-own;
+  }
+}
+
+.eq-auto-now__restore {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-xs $spacing-s;
+  margin-top: 2px;
+}
+
+// A part: its name and line beside its switch, then what it holds. Parted
+// from the next by space alone; the hairline that used to run under each one
+// made the panel one ruled block.
+.eq-auto-part {
+  display: grid;
+  gap: $spacing-s + 2px;
+  margin-top: $spacing-xs + 2px;
+}
+
+.eq-auto-part__head {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-s + $spacing-xs;
+}
+
+.eq-auto-part__words {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+
+  strong {
+    color: $text-primary;
+    font-size: $text-body;
+    font-weight: $weight-semibold;
+  }
+
+  span {
+    color: $text-faint;
+  }
+}
+
+// What a part holds for the song now, and the one thing to do about it.
+// Wraps rather than squeezes: a German line and its button take two rows.
+.eq-auto-part__line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: $spacing-s;
+  min-width: 0;
+
+  > span:first-child {
+    flex: 1 1 160px;
+    min-width: 0;
+  }
+}
+
+// Kept for the song: the line, after the song's own green tick.
+.eq-auto-part__saved {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-xs + 2px;
+  color: $text-muted;
+
+  svg {
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    color: $sound-own;
+  }
+}
+
+// A segmented track the panel's width allows, never wider.
+.eq-auto-part .segmented {
+  justify-self: start;
+  max-width: 100%;
+}
+
+// Smart correction's song (`AutoEqSmartStatus`): the phase and the music
+// heard, a bar per range, the line under them. No box: the part's own
+// spacing and one step of ink.
+.eq-auto-smart__status {
+  display: grid;
+  gap: $spacing-xs + 2px;
+  min-width: 0;
+}
+
+.eq-auto-smart__row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: $spacing-xs $spacing-s;
+  min-height: 26px;
+}
+
+// Breathes while it measures, still once the song is held: the same sign the
+// graph's chip carries.
+.eq-auto-smart__dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: $secondary-default;
+  animation: eq-auto-smart-breathe 1.4s ease-in-out infinite;
+
+  .is-held &,
+  .is-silent & {
+    animation: none;
+  }
+
+  .is-silent & {
+    opacity: 0.45;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes eq-auto-smart-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.eq-auto-smart__word {
+  color: $text-primary;
+  font-weight: $weight-semibold;
+}
+
+.eq-auto-smart__heard {
+  color: $text-faint;
+  font-variant-numeric: tabular-nums;
+}
+
+.eq-auto-smart__again {
+  margin-left: auto;
+}
+
+// One short bar per range, the plot's foot in small.
+.eq-auto-smart__ranges {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.eq-auto-smart__range {
+  position: relative;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, $edge-tint 14%, transparent);
+
+  > span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: color-mix(in srgb, $secondary-default 55%, transparent);
+    transition: width $motion-slow $ease-out;
+  }
+
+  &.is-covered > span {
+    background: $secondary-default;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    > span {
+      transition: none;
+    }
+  }
+}
+
+.eq-auto-smart__note {
+  margin: 0;
+  color: $text-faint;
+}
+
+// Held on the panel's bottom edge while the rest scrolls under it: where the
+// panel is capped to the room above its button (1100 by 800 on the white
+// window's taller rows), Manage and Measure once fell below the fold and the
+// panel read as cut off. Sunk into the menu's floor rather than ruled off, as
+// the parts above it are parted by space.
+.eq-auto-panel__foot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: $spacing-s;
+  margin: $spacing-xs (-$auto-eq-pad) (-$auto-eq-pad);
+  padding: $spacing-s + $spacing-xs $auto-eq-pad;
+  background: $surface-menu-floor;
+  color: $text-faint;
+
+  > span {
+    flex: 1 1 160px;
+    min-width: 0;
+  }
+}
+
+// Manage, in the same surface.
+.eq-auto-manage__back {
+  width: 28px;
+  height: 28px;
+  justify-content: center;
+  padding: 0;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.eq-auto-manage .eq-auto-panel__head {
+  align-items: center;
+}
+
+.eq-auto-manage__tabs {
+  display: flex;
+  gap: $spacing-s;
+  border-bottom: $auto-eq-rule;
+}
+
+.eq-auto-manage__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-xs + 2px;
+  margin-bottom: -1px;
+  padding: $spacing-xs + 2px $spacing-xs;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: $text-muted;
+  background: none;
+  font: inherit;
+  font-size: $text-body;
+  font-weight: $weight-semibold;
+  cursor: pointer;
+  // The underline and the ink move to the tab pressed, not snap to it.
+  transition:
+    color $motion-fast $ease-out,
+    border-color $motion-fast $ease-out;
+
+  &.is-active {
+    color: $text-primary;
+    border-bottom-color: $secondary-default;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $secondary-light;
+    outline-offset: 1px;
+  }
+}
+
+.eq-auto-manage__count {
+  padding: 0 5px;
+  border-radius: $radius-2xs;
+  color: $secondary-light;
+  background: color-mix(in srgb, $secondary-default 18%, transparent);
+  font-size: $text-micro;
+}
+
+.eq-auto-manage__list {
+  display: grid;
+  max-height: 280px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: $spacing-s;
+    padding: $spacing-xs + 2px $spacing-xs;
+    border-radius: $radius-s;
+
+    &:hover {
+      background: color-mix(in srgb, $edge-tint 5%, transparent);
+    }
+  }
+}
+
+.eq-auto-manage__words {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 1px;
+  min-width: 0;
+
+  strong,
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  strong {
+    color: $text-primary;
+    font-weight: $weight-semibold;
+  }
+
+  span {
+    color: $text-faint;
+  }
+}
+
+.eq-auto-manage__list li.eq-auto-manage__empty {
+  justify-content: center;
+  padding: $spacing-m $spacing-s;
+  color: $text-faint;
+
+  &:hover {
+    background: none;
+  }
+}
+
+// Where the Output panel's "Remember each song's sound" stood: the note that
+// it moved, once (`AutoEqMovedNote`). Under the profiles' hairline, like the
+// rule rows around it, and nothing round it.
+.eq-auto-moved {
+  display: grid;
+  gap: $spacing-xs + 2px;
+  padding-top: $spacing-s + $spacing-xs;
+  border-top: $auto-eq-rule;
+  color: $text-muted;
+  font-size: $text-small;
+
+  strong {
+    color: $text-primary;
+    font-size: $text-body;
+    font-weight: $weight-semibold;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.eq-auto-moved__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-s;
+}
+
+// "Changed, not saved", in the colour the app gives a change waiting.
+.eq-auto-part__changed {
+  color: $sound-album;
+  font-weight: $weight-semibold;
+}
+
+// How long Saved stays on Auto EQ's button after a save is pressed.
+$eq-auto-saved-hold: 5s;
+
+// Changes nothing that can be seen, only how long Saved stays; its end takes
+// Saved down. Reduced motion's 1ms (`App.scss`) must not cut it short.
+@keyframes eq-auto-saved-hold {
+  from,
+  to {
+    visibility: visible;
+  }
+}
+
+:root[data-motion='reduced'] .eq-auto__save.is-saved {
+  animation: eq-auto-saved-hold $eq-auto-saved-hold linear !important;
+}
+
+// The Save half of Auto EQ's button on the EQ page (`AutoEqSaveHalf`): a
+// segment sharing the button's edge, as the caret of the row's other split
+// controls does (`_mainContentToolbar.scss`), so the pair reads as one pill
+// with a divider. The main half gives up its right corners and edge to it.
+.eq-auto .button.eq-mode__main:has(+ .eq-auto__save) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  border-right: 0;
+}
+
+.eq-auto__save {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border-radius: 0 $radius-xs $radius-xs 0;
+  font: inherit;
+  font-size: $studio-text-tree;
+  font-weight: $weight-semibold;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: $transition-control;
+  @include button-lit;
+
+  &:hover {
+    @include button-face-lit-hover;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $secondary-light;
+    outline-offset: 1px;
+  }
+
+  // Saved: nothing to press, in the same face as the half beside it (Ivan,
+  // 2026-11-26: "the style need to be same as the rest of the buttons
+  // there") — it was a grey outline with green words against the lit half,
+  // two pills where there is one. Shown for a moment after the press and
+  // then taken away: the hold's end is what ends it (`AutoEqSaveHalf`).
+  &.is-saved {
+    cursor: default;
+    animation: eq-auto-saved-hold $eq-auto-saved-hold linear;
+
+    &:hover {
+      @include button-lit;
+    }
+  }
+
+  .eq-toolbar__icon {
+    width: 14px;
+    height: 14px;
+  }
+}

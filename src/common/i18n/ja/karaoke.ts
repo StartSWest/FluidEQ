@@ -23,14 +23,12 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.import.clearTitle': 'カラオケのすべての曲を閉じますか？',
   'karaoke.import.clearBody':
     '再生を停止し、カラオケのプレイリスト全体を空にします。ファイルはこのコンピューターに残ります。',
-  'karaoke.eyebrow': 'ローカルカラオケ',
-  'karaoke.title': 'あなたの音楽のためのステージ',
-  'karaoke.intro':
-    'このワークスペースでは、曲、同期歌詞、マイクモニタリング、ピッチガイドをPC上でローカルにまとめます。',
   'karaoke.fullscreen.enter': '全画面表示',
   'karaoke.fullscreen.exit': '全画面を終了',
   'karaoke.fullscreen.hideHeader': 'FluidEQ ヘッダーを隠す',
   'karaoke.fullscreen.showHeader': 'FluidEQ ヘッダーを表示',
+  'karaoke.fullscreen.pinBar': '再生バーを固定',
+  'karaoke.fullscreen.unpinBar': '再生バーを自動で隠す',
   'karaoke.actions': 'カラオケ操作',
   'karaoke.empty.title': 'ステージの準備ができました',
   'karaoke.empty.body':
@@ -74,14 +72,25 @@ const karaoke: Partial<Dictionary> = {
     '2 つの歌詞ファイルが同じ曲に一致したため、どちらも使用しませんでした: {files}。',
   'karaoke.warning.andMore': 'ほか {count} 件',
   'karaoke.countdown.sing': '歌って',
-  'karaoke.song.unknownArtist': 'ローカル曲',
   'karaoke.stage.videoUnsupported': '{format} 動画はここでは再生できません',
   'karaoke.stage.videoFailed': '{format} 動画をここでデコードできませんでした',
-  'karaoke.stage.hideArt': 'カバーアートを非表示',
-  'karaoke.stage.showGraph': '現在のビジュアライザーを背景にする',
-  'karaoke.stage.hideGraph': 'ビジュアライザーの背景をオフにする',
-  'karaoke.stage.showArt': 'カバーアートを表示',
+  'karaoke.stage.showGraph': 'グラフのシーンかスタイルを背景にする',
+  'karaoke.stage.hideGraph': 'シーンの背景をオフにする',
   'karaoke.stage.noArt': 'この曲にはカバーアートがありません',
+  'karaoke.stage.show': 'ステージの表示',
+  'karaoke.stage.pitch': 'ピッチ',
+  'karaoke.stage.chords': 'コード',
+  'karaoke.stage.none': 'なし',
+  'karaoke.stage.background': '背景',
+  'karaoke.stage.scene': 'シーン',
+  'karaoke.stage.art': 'カバー',
+  'karaoke.stage.video': 'ビデオ',
+  'karaoke.stage.noVideo': 'この曲にはビデオがありません',
+  'karaoke.maker.openIn': 'メーカーで開く',
+  'karaoke.playlist.songs': '曲',
+  'karaoke.playlist.search': '曲を検索',
+  'karaoke.playlist.add': '曲を追加',
+  'karaoke.playlist.noMatch': '「{query}」に一致する曲はありません',
   'karaoke.playlist.title': 'プレイリスト',
   'karaoke.playlist.groupFolders': 'フォルダーごとにグループ化',
   'karaoke.playlist.looseFiles': '未分類のファイル',
@@ -134,46 +143,24 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.mic.volumeValue': 'マイク音量：{percent}%',
   'karaoke.pitch.title': 'ピッチレーン',
   'karaoke.pitch.resize': 'ピッチレーンのサイズを変更',
-  'karaoke.pitch.show': 'ピッチガイドを表示',
-  'karaoke.pitch.hide': 'ピッチガイドを非表示',
-  'karaoke.pitch.guide': 'メロディーガイド',
+  'karaoke.pitch.micOff': 'マイクをオンにすると音程を確認できます。',
   'karaoke.pitch.toneVolume': 'メロディー音の音量',
   'karaoke.pitch.scrubHint':
     '左右にドラッグして曲内を移動します。離すと一時停止したままになります。',
   'karaoke.pitch.waveCanvas':
     '曲のノート上に表示する歌声のリアルタイム音程カーブ',
-  'karaoke.pitch.waveFooter':
-    '青いブロックが曲のノートで、細いリアルタイム曲線がマイクから検出した音程です。',
-  'karaoke.pitch.review': 'パフォーマンスレビュー',
-  'karaoke.pitch.reviewCount': '練習する箇所: {count}',
-  'karaoke.pitch.issueHigh':
-    '{time} の音程が高すぎます。この部分を練習しましょう。',
-  'karaoke.pitch.issueLow':
-    '{time} の音程が低すぎます。この部分を練習しましょう。',
-  'karaoke.pitch.issueMissed':
-    '{time} の音符を歌えていません。この部分を練習しましょう。',
   'karaoke.practice.go': 'スタート',
   'karaoke.practice.ready': 'もう一度歌う準備をしてください',
   'karaoke.countIn.ready': '準備してください —「GO」の後に曲が始まります',
   'karaoke.pitch.canvas': 'マイクのリアルタイム音程と目標音程のレーン',
-  'karaoke.pitch.micOff': 'マイクをオンにすると音程を確認できます。',
   'karaoke.pitch.loading': '音程解析を開始しています…',
   'karaoke.pitch.unavailable':
     '音程解析を利用できません。マイクレベルは引き続き動作します。',
   'karaoke.pitch.noSignal': 'マイクに向かって歌うと音程が描画されます。',
-  'karaoke.pitch.empty':
-    '目標音程は、インポートした曲に実際に含まれている場合だけ表示されます。',
-  'karaoke.pitch.high': '高い',
-  'karaoke.pitch.tuned': '音程一致',
-  'karaoke.pitch.low': '低い',
   'karaoke.chords.aria': '伴奏音源から推定したギターコード',
   'karaoke.chords.analyzing': 'コードを解析中… {percent}%',
-  'karaoke.chords.estimate': '推定コード',
-  'karaoke.chords.next': '次',
-  'karaoke.chords.in': '{seconds}秒後',
   'karaoke.chords.none': '安定したコードが見つかりません',
   'karaoke.chords.confidence': '音声推定の信頼度：{percent}%',
-  'karaoke.maker.open': '作成',
   'karaoke.maker.openTitle': 'このカラオケを作成または編集',
   'karaoke.maker.dialog': 'カラオケメーカー',
   'karaoke.maker.eyebrow': 'FLUIDEQ カラオケメーカー',
@@ -329,9 +316,10 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.maker.pendingWords': '{count} 語が未処理',
   'karaoke.maker.artist': 'アーティスト',
   'karaoke.maker.songPosition': '曲内の位置',
-  'karaoke.maker.previousView': '前の区間',
-  'karaoke.maker.nextView': '次の区間',
   'karaoke.maker.resetZoom': 'ダブルクリックで歌詞全体を表示',
+  'karaoke.maker.pitchRange': '音域',
+  'karaoke.maker.pitchHint':
+    '端をドラッグで拡大・縮小、中央をドラッグでスクロール。Shift + ホイールで音高をスクロール、Ctrl + Shift + ホイールで拡大・縮小します。ダブルクリックでノートに合わせます。',
   'karaoke.maker.livePreview': 'ライブプレビュー',
   'karaoke.maker.showPreview': 'プレビューを表示',
   'karaoke.maker.hidePreview': 'プレビューを隠す',
@@ -351,6 +339,17 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.maker.lyricsReferenceHint':
     '[Verse] や [Chorus] などのマーカーと繰り返し行を含む完全な歌詞を入力してください。FluidEQ はこのテキストを保持し、ローカル音声認識でタイミングを検出します。',
   'karaoke.maker.referenceLyrics': '参照歌詞',
+  'karaoke.maker.copyReference': '番号付きでコピー',
+  'karaoke.maker.copyReferenceHint':
+    'これらの行を番号付きでコピーします。ほかの場所で翻訳し、番号ごとここに貼り付けて戻せます',
+  'karaoke.maker.copyReferenceDone': 'コピーしました',
+  'karaoke.maker.copyReferenceFailed':
+    '行をコピーできませんでした。もう一度お試しください。',
+  'karaoke.maker.copyForAi': 'AI 用にコピー',
+  'karaoke.maker.copyForAiHint':
+    'これらの行を、貼り付ける言語へ歌える形で同じ番号付きのまま翻訳するよう頼む依頼文と一緒にコピーします',
+  'karaoke.maker.aiPrompt':
+    'この歌詞を{language}に翻訳してください。個人的な利用のためだけで、カラオケで歌いたいのです。\n- 音楽を保ってください。各行の音節数を原文とほぼ同じにし、強勢はメロディーが置く位置に合わせて、同じ音符に乗るようにしてください。\n- 原文が韻を踏んでいるところは韻を残し、意味、トーン、イメージも保ってください。行ごとの直訳ではなく、一貫した一つの歌として読めるようにしてください。\n- 番号付きの各行は番号を付けたまま同じ順序で一行のままにし、[角かっこ] の行はそのまま残してください。\n- 番号付きの行だけで答え、その前後には何も書かないでください。',
   'karaoke.maker.wordTiming': '単語タイミング',
   'karaoke.maker.lyricsWordCount': '参照歌詞は {count} 語',
   'karaoke.maker.lyricsTimedCount': '{total} 語中 {timed} 語を設定済み',
@@ -434,6 +433,21 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.maker.whisperComplete': '文字起こし完了',
   'karaoke.maker.whisperMatched':
     'Whisper が認識した {count} 語を対応付けました。エクスポート前に編集可能なタイミングを確認してください。',
+  'karaoke.maker.keptWordTimings': '単語ごとのタイミングはそのまま残しました。',
+  'karaoke.maker.keptWordTimingsOnly':
+    '単語ごとのタイミングはそのまま残しました。すべての単語にすでにタイミングがあるため、検出するものはありません。',
+  'karaoke.maker.timedInsideLines':
+    '{count} 行それぞれの中で単語のタイミングを合わせました。行の位置は歌詞ファイルのままです。',
+  'karaoke.maker.timedInsideLinesSpread':
+    '{count} 行それぞれの中で単語のタイミングを合わせました。行の位置は歌詞ファイルのままです。そのうち {spread} 行は歌声から位置を決められず、単語を均等に配置しました。',
+  'karaoke.maker.aligningInsideLines':
+    '行の中で単語のタイミングを合わせています · ブロック {chunk}/{chunks}',
+  'karaoke.maker.wizardStepNotes': '音符を追加(単語のタイミングはそのまま)',
+  'karaoke.maker.wizardStepLines': '行の中で単語のタイミングを合わせる',
+  'karaoke.maker.wizardIntroWords':
+    'この曲の歌詞には、すでに単語ごとのタイミングがあります。FluidEQ は歌声を伴奏から分離し、歌うための音符を追加できます。歌詞とそのタイミングは一切変わりません。すべてこのパソコン上で実行されます。',
+  'karaoke.maker.wizardIntroLines':
+    'この曲の歌詞には、行ごとのタイミングがあります。FluidEQ は歌声を伴奏から分離し、各単語のタイミングをその行の中で合わせ、歌うための音符を追加できます。歌詞と行のタイミングは一切変わりません。すべてこのパソコン上で実行されます。',
   'karaoke.maker.speechMemory': 'AIモデルのメモリ',
   'karaoke.maker.speechMemoryReady': 'RAM で準備完了',
   'karaoke.maker.speechMemoryCached': 'ディスクにキャッシュ済み',
@@ -506,7 +520,7 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.translation.remove': 'この言語を削除',
   'karaoke.translation.target': '貼り付ける歌詞の言語',
   'karaoke.translation.paste':
-    'その言語の歌詞を、曲の1行につき1行になるように貼り付けてください。',
+    'その言語の歌詞を、曲の1行につき1行になるように貼り付けてください。「番号付きでコピー」で得られる番号付きの行でもかまいません。',
   'karaoke.translation.mismatch':
     'この曲の歌詞行は{expected}行ですが、このテキストは{received}行です。入力欄の横にある番号付きの行に合わせてください。',
   'karaoke.translation.fit': '{syllables} 音節、{notes} 音符',

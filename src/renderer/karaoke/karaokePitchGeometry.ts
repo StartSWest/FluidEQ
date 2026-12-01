@@ -16,8 +16,6 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { TranslationKey } from '../../common/i18n';
-import { karaokeLeadNoteShape } from '../../common/karaoke/melodyArticulation';
 import {
   KARAOKE_CANONICAL_CENTER_MIDI,
   projectSingerPitchToTarget,
@@ -58,12 +56,6 @@ export interface IKaraokePitchIssue {
   sampleCount: number;
 }
 
-export interface IKaraokeMelodyGuidePoint {
-  songTimeMs: number;
-  midi: number;
-  startsPhrase: boolean;
-}
-
 export interface IKaraokeVisualPitchSample {
   midi: number;
   timeMs: number;
@@ -75,15 +67,10 @@ export const WINDOW_FUTURE_MS = 6_400;
 export const LIVE_WINDOW_MS = WINDOW_PAST_MS + WINDOW_FUTURE_MS;
 export const TRACE_HISTORY_MS = 6_000;
 export const MATCH_TOLERANCE_SEMITONES = 0.5;
-export const MATCH_FRESHNESS_MS = 180;
-export const NOTE_APPROACH_MS = 700;
 export const PERFORMANCE_BUCKET_MS = 50;
 export const PERFORMANCE_ISSUE_REFRESH_MS = 260;
 export const PERFORMANCE_ISSUE_GAP_MS = 240;
 export const MINIMUM_ISSUE_SAMPLES = 3;
-export const MELODY_GUIDE_SAMPLE_MS = 35;
-export const MELODY_GUIDE_TRANSITION_MS = 90;
-export const MELODY_GUIDE_MAX_GAP_MS = 90;
 export const VISUAL_PITCH_SAMPLE_COUNT = 3;
 export const VISUAL_PITCH_RESET_MS = 320;
 export const VISUAL_PITCH_SILENCE_HOLD_MS = 180;
@@ -91,118 +78,17 @@ export const VISUAL_PITCH_EASE_MS = 105;
 export const VISUAL_PITCH_LARGE_MOVE_EASE_MS = 180;
 export const VISUAL_PITCH_SILENCE_EASE_MS = 760;
 export const VISUAL_PITCH_DEADBAND = 0.025;
-export const MINIMUM_VISIBLE_SEMITONES = 24;
-export const VIEWPORT_PADDING_SEMITONES = 4;
-export const PLOT_LEFT = 46;
-export const PLOT_RIGHT = 14;
-export const PITCH_WORD_LANES = 3;
-// The target words' lanes, above the plot: the first is centred this far down
-// the canvas and each next one this much lower.
-export const PITCH_WORD_LANE_TOP = 10;
-export const PITCH_WORD_LANE_SPACING = 13;
-// From the last lane down to the plot: the lane's own text and, under it, the
-// word's progress line.
-const WORD_BAND_TAIL = 16;
-const wordBandHeight = (lanes: number): number =>
-  PITCH_WORD_LANE_TOP + PITCH_WORD_LANE_SPACING * (lanes - 1) + WORD_BAND_TAIL;
-// At full height: every word lane above the plot, and below it the seconds
-// ruler with the performance review under that.
-export const PLOT_TOP = wordBandHeight(PITCH_WORD_LANES);
-export const PLOT_BOTTOM = 52;
-// The ruler alone below the plot, and above it the room its top label and the
-// playhead's dot need — which is everything a song without target notes draws
-// around its plot.
-export const PLOT_TOP_BARE = 12;
-export const PLOT_BOTTOM_BARE = 22;
-// The shortest plot a note block and the name beside it still fit in.
-const MIN_TARGET_PLOT_PX = 36;
-/** Under this, a note's name has no line of room above or below its block. */
-export const MIN_NOTE_NAME_PLOT_PX = 32;
-// How far apart two semitone labels have to be to read as two: the 11px
-// labels are about 13px tall.
-export const PITCH_LABEL_CLEARANCE_PX = 14;
-
-export interface IPitchLaneLayout {
-  plotTop: number;
-  plotBottom: number;
-  /** How many lanes the target words are spread over. */
-  wordLanes: number;
-  /** Whether the performance review strip is drawn under the ruler. */
-  showsReview: boolean;
-}
-
-const targetLayout = (
-  wordLanes: number,
-  showsReview: boolean,
-): IPitchLaneLayout => ({
-  plotTop: wordLanes > 0 ? wordBandHeight(wordLanes) : PLOT_TOP_BARE,
-  plotBottom: showsReview ? PLOT_BOTTOM : PLOT_BOTTOM_BARE,
-  wordLanes,
-  showsReview,
-});
-
-// Most to least: words spread over fewer lanes before anything is taken
-// away, then the review — the one place a part to practise can be picked with
-// the pointer, so it outlasts all but the last lane — then that lane, whose
-// words the lyrics above the lane are already showing.
-const TARGET_LAYOUTS: readonly IPitchLaneLayout[] = [
-  targetLayout(PITCH_WORD_LANES, true),
-  targetLayout(2, true),
-  targetLayout(1, true),
-  targetLayout(1, false),
-  targetLayout(0, false),
-];
-
-const BARE_LAYOUT: IPitchLaneLayout = {
-  plotTop: PLOT_TOP_BARE,
-  plotBottom: PLOT_BOTTOM_BARE,
-  wordLanes: 0,
-  showsReview: false,
-};
-
-/**
- * How the pitch lane's canvas is shared out at a given height.
- *
- * At full height the bands around the plot take 104px, and a lane squeezed by
- * a short window was shorter than that (1440×852 with the graph docked, where
- * the canvas is 71px): the plot collapsed to a pixel, and the semitone labels,
- * the ruler, the notes' names and the review strip printed over each other
- * (2026-09-23). The plot keeps its minimum now, and what is around it gives
- * way in the order of `TARGET_LAYOUTS`; below the last of those, the plot is
- * what gives. The ruler is never taken.
- *
- * A song without target notes has no words and no review to draw, so its
- * plot takes everything but the ruler and the playhead's dot.
- */
-export const pitchLaneLayout = (
-  height: number,
-  hasTargets: boolean,
-): IPitchLaneLayout => {
-  const chosen = hasTargets
-    ? (TARGET_LAYOUTS.find(
-        ({ plotTop, plotBottom }) =>
-          height - plotTop - plotBottom >= MIN_TARGET_PLOT_PX,
-      ) ?? TARGET_LAYOUTS[TARGET_LAYOUTS.length - 1])
-    : BARE_LAYOUT;
-  // Under a docked graph on a 720-tall window the page hands this lane 14px,
-  // and the bands alone want 34 of them: the plot came out one pixel and the
-  // notes with it. The bands give up their share in proportion there — the
-  // ruler goes first, since a scale nobody can read a value off is the least
-  // of what is left — and the notes keep two thirds of whatever there is.
-  const bands = chosen.plotTop + chosen.plotBottom;
-  if (height - bands >= MIN_TARGET_PLOT_PX || height <= 0) {
-    return chosen;
-  }
-  const forBands = Math.max(0, Math.floor(height / 3));
-  const plotTop = Math.min(chosen.plotTop, Math.round(forBands * 0.4));
-  return {
-    ...chosen,
-    plotTop,
-    plotBottom: Math.min(chosen.plotBottom, forBands - plotTop),
-    wordLanes: 0,
-    showsReview: false,
-  };
-};
+// An octave and a half at least, with two semitones over and under the
+// notes in view: across two octaves a 96px strip drew each note as a
+// 4px hairline, where the K1 mockup's are bars.
+export const MINIMUM_VISIBLE_SEMITONES = 18;
+export const VIEWPORT_PADDING_SEMITONES = 2;
+// The strip's margins: the note names at the left, as the Maker has them
+// (Ivan, 2026-11-16), and a few pixels above and below so a note at the
+// strip's top or bottom stays whole.
+export const PLOT_LEFT = 34;
+export const PLOT_RIGHT = 8;
+export const PLOT_INSET_Y = 8;
 
 export const clamp = (value: number, minimum: number, maximum: number) =>
   Math.min(maximum, Math.max(minimum, value));
@@ -297,12 +183,6 @@ export const karaokeTraceBehindPlayhead = (
     )
     .sort((left, right) => left.songTimeMs - right.songTimeMs);
 
-export const ISSUE_KEYS: Record<TKaraokePitchIssueKind, TranslationKey> = {
-  high: 'karaoke.pitch.issueHigh',
-  low: 'karaoke.pitch.issueLow',
-  missed: 'karaoke.pitch.issueMissed',
-};
-
 export const isTimedTarget = (
   note: IKaraokeToken,
 ): note is IKaraokeToken & {
@@ -313,19 +193,6 @@ export const isTimedTarget = (
   note.startMs !== undefined &&
   note.endMs !== undefined &&
   note.targetMidi !== undefined;
-
-/** Where the melody guide is at a moment, on the note's drawn shape. */
-export const targetAtTime = (
-  notes: readonly IKaraokeToken[],
-  timeMs: number,
-): number | undefined =>
-  notes.find((note) => {
-    if (!isTimedTarget(note)) {
-      return false;
-    }
-    const shape = karaokeLeadNoteShape(note);
-    return shape.startMs <= timeMs && shape.endMs >= timeMs;
-  })?.targetMidi;
 
 /**
  * How far outside a note the singer still counts as being on it.
@@ -342,15 +209,17 @@ export const NOTE_ATTACH_HOLD_MS = 200;
 /**
  * The note the singer is on at a moment, by the timing they were given.
  *
- * `targetAtTime` above answers a different question and must not be used for
- * this one. It reports where the *guide* is, on a window that is deliberately
- * short — the gate ends each note before its syllable does so that consecutive
- * blocks read as separate. Asked instead which note a singer is on, it was
+ * The guide melody's articulation (`karaokeLeadNoteShape`) answers a
+ * different question and must not be used for this one. It is deliberately
+ * short — the gate ends each note before its syllable does so that
+ * consecutive blocks read as
+ * separate. Asked instead which note a singer is on, it was
  * wrong on every note in the song: the trace came unstuck for the last fifth
  * of each syllable and drifted at absolute pitch until the next one began, and
  * while the cue was also capped at 1.45 seconds it came unstuck two and a half
- * seconds into a four-second held vowel. The attachment that is the whole
- * point of this lane was therefore off most of the time it was needed.
+ * seconds into a four-second held vowel. Measuring the line against its note,
+ * the whole point of this lane, was therefore off most of the time it was
+ * needed.
  *
  * The authored range is the syllable the singer was asked to sing, so that,
  * widened by the hold above, is what they are on.
@@ -381,72 +250,58 @@ export const singerTargetAtTime = (
   });
   return nearestMidi;
 };
+/**
+ * How far off its note the singer's line is ever drawn, either way.
+ *
+ * The E mockup's reach (Ivan, 2026-11-16, "the line that draws the boxes has
+ * to be exact as I told you"): past two and a bit semitones the singer is on
+ * another note, and the line pins there rather than wandering off across
+ * the strip.
+ */
+export const TRACE_NOTE_REACH_SEMITONES = 2.4;
 
-const smoothStep = (value: number): number => {
-  const clamped = Math.max(0, Math.min(1, value));
-  return clamped * clamped * (3 - 2 * clamped);
-};
+export interface IKaraokeTracePlacement {
+  /** Where the line is drawn, in MIDI. */
+  midi: number;
+  /** How far from its note, in cents; `undefined` with no note near. */
+  cents: number | undefined;
+}
 
 /**
- * How far off the note the singer can be before the curve stops moving away.
+ * Where the singer's line goes against the note they are on, and how far off
+ * it is.
  *
- * Two semitones is a whole tone — comfortably past "slightly flat" and into
- * "singing a different note". There is nothing useful left to show beyond it:
- * whether somebody is two semitones or nine semitones out, the answer is the
- * same and it is not on this note.
+ * AT THE PITCH SUNG, folded to the note's octave and held within
+ * `TRACE_NOTE_REACH_SEMITONES` of it. It used to be squashed through a
+ * smooth step and capped at 1.1 semitones, so a singer 60 cents flat was
+ * drawn a third of that under the note and the line seemed to sit on the box
+ * when it did not; the mockup draws the deviation as it is, and an in-tune
+ * line through the middle of its box is the whole reading.
+ *
+ * With no note near there is nothing to measure against: the pitch is folded
+ * to the octave of the lane's centre, so it stays on the strip, and has no
+ * cents.
  */
-const ATTACH_VISIBLE_SEMITONES = 2;
-
-/**
- * The furthest the curve is ever drawn from the note's own line.
- *
- * A shade over one semitone, which is a little more than the height of a note
- * block. That is the whole point: however wrong the singing, the line stays
- * beside the note it belongs to instead of wandering into open lane, so it
- * always reads as "above this note", "below this note" or "on it".
- */
-const ATTACH_MAX_OFFSET_SEMITONES = 1.1;
-
-/**
- * Draw the singer against the note rather than against the whole octave.
- *
- * THE CURVE USED TO BE PLOTTED AT ABSOLUTE PITCH, which is honest and reads
- * badly. A singer a tone under the melody produced a line drifting somewhere
- * between two note blocks, belonging to neither, and the eye had to measure a
- * gap to work out what was wrong. What a singer needs from this lane is one
- * fact — am I on the note, over it, or under it — and that fact is a position
- * relative to the note, not a position in the octave.
- *
- * COMPRESSED, NOT SNAPPED, and the difference is the whole design. Snapping to
- * the nearest note would make being a quarter-tone flat look identical to
- * being perfect, which throws away the only thing the lane is for. Instead the
- * error is squashed through `smoothStep` and capped: small errors stay small
- * and near the middle of the note, a full semitone shows as roughly half a
- * semitone of visible offset, and anything past a whole tone pins just outside
- * the block. The tune is still legible — sharp still looks sharp — but it is
- * legible *at* the note.
- *
- * The easing pass runs after this one, which is what makes the handover at a
- * note boundary a curve rather than a step: nothing here has to blend, because
- * `easeKaraokeSingerTrace` is already smoothing the series it produces.
- *
- * With no note sounding there is nothing to attach to, so the raw pitch is
- * returned and the line floats — which is correct between phrases, where there
- * is no right answer to be near.
- */
-export const attachKaraokePitchToNote = (
+export const placeKaraokeTraceSample = (
   singerMidi: number,
-  targetMidi: number | undefined,
-): number => {
-  if (targetMidi === undefined || !Number.isFinite(singerMidi)) {
-    return singerMidi;
+  noteMidi: number | undefined,
+  centerMidi: number,
+  octavePolicy: TKaraokePitchOctavePolicy,
+): IKaraokeTracePlacement => {
+  if (noteMidi === undefined) {
+    return {
+      midi: projectSingerPitchToTarget(singerMidi, centerMidi, octavePolicy),
+      cents: undefined,
+    };
   }
-  const deviation = singerMidi - targetMidi;
-  const magnitude = Math.abs(deviation);
-  const eased = smoothStep(magnitude / ATTACH_VISIBLE_SEMITONES);
-  return (
-    targetMidi + Math.sign(deviation) * ATTACH_MAX_OFFSET_SEMITONES * eased
-  );
+  const deviation =
+    projectSingerPitchToTarget(singerMidi, noteMidi, octavePolicy) - noteMidi;
+  return {
+    midi:
+      noteMidi +
+      clamp(deviation, -TRACE_NOTE_REACH_SEMITONES, TRACE_NOTE_REACH_SEMITONES),
+    cents: deviation * 100,
+  };
 };
 
 /**
@@ -527,100 +382,6 @@ export const easeKaraokeSingerTrace = (
     lastSampleAt = sampleTime;
     return displayedMidi ?? safeFallback;
   });
-};
-
-/**
- * Turn normalized lead notes into an ideal singer-like pitch trace.
- * Short neighboring notes glide into one another; real phrase gaps remain
- * separate so the guide never invents pitch while the singer should breathe.
- */
-export const buildKaraokeMelodyGuide = (
-  notes: readonly IKaraokeToken[],
-): IKaraokeMelodyGuidePoint[] => {
-  const timedNotes = notes.filter(isTimedTarget).sort((left, right) => {
-    return left.startMs - right.startMs;
-  });
-  const points: IKaraokeMelodyGuidePoint[] = [];
-  const connects = (
-    left: (typeof timedNotes)[number] | undefined,
-    right: (typeof timedNotes)[number] | undefined,
-  ) => {
-    if (
-      left === undefined ||
-      right === undefined ||
-      left.kind === 'free' ||
-      right.kind === 'free'
-    ) {
-      return false;
-    }
-    const authoredGapMs = right.startMs - left.endMs;
-    const articulatedGapMs = right.startMs - karaokeLeadNoteShape(left).endMs;
-    const continuesSameWord = right.startsWord === false;
-    return continuesSameWord
-      ? authoredGapMs <= MELODY_GUIDE_MAX_GAP_MS
-      : articulatedGapMs <= 18;
-  };
-
-  timedNotes.forEach((note, noteIndex) => {
-    if (note.kind === 'free') {
-      return;
-    }
-    const previous = timedNotes[noteIndex - 1];
-    const next = timedNotes[noteIndex + 1];
-    const connectsPrevious = connects(previous, note);
-    const connectsNext = connects(note, next);
-    const shape = karaokeLeadNoteShape(note);
-    const noteEndMs = shape.endMs;
-    const duration = shape.durationMs;
-    const transitionMs = Math.min(MELODY_GUIDE_TRANSITION_MS, duration * 0.36);
-    const sampleTimes: number[] = [note.startMs];
-    for (
-      let timeMs = note.startMs + MELODY_GUIDE_SAMPLE_MS;
-      timeMs < noteEndMs;
-      timeMs += MELODY_GUIDE_SAMPLE_MS
-    ) {
-      sampleTimes.push(timeMs);
-    }
-    sampleTimes.push(noteEndMs);
-
-    sampleTimes.forEach((songTimeMs, sampleIndex) => {
-      let midi = note.targetMidi;
-      if (
-        connectsPrevious &&
-        previous &&
-        songTimeMs <= note.startMs + transitionMs
-      ) {
-        const progress = smoothStep(
-          (songTimeMs - (note.startMs - transitionMs)) / (transitionMs * 2),
-        );
-        midi =
-          previous.targetMidi +
-          (note.targetMidi - previous.targetMidi) * progress;
-      } else if (
-        connectsNext &&
-        next &&
-        songTimeMs >= noteEndMs - transitionMs
-      ) {
-        const progress = smoothStep(
-          (songTimeMs - (noteEndMs - transitionMs)) / (transitionMs * 2),
-        );
-        midi = note.targetMidi + (next.targetMidi - note.targetMidi) * progress;
-      }
-      const previousPoint = points[points.length - 1];
-      if (
-        previousPoint?.songTimeMs === songTimeMs &&
-        Math.abs(previousPoint.midi - midi) < 0.001
-      ) {
-        return;
-      }
-      points.push({
-        songTimeMs,
-        midi,
-        startsPhrase: sampleIndex === 0 && !connectsPrevious,
-      });
-    });
-  });
-  return points;
 };
 
 /** Find contiguous latest-attempt regions that need another vocal pass. */
@@ -740,130 +501,4 @@ export const findKaraokePitchIssues = (
     });
   flush();
   return issues;
-};
-
-export interface IKaraokePitchWord {
-  text: string;
-  startMs: number;
-  endMs: number;
-}
-
-export type TKaraokeNoteTimingState = 'idle' | 'approaching' | 'active';
-
-/** Timing-only state for the target block as it reaches the playhead. */
-export const karaokeNoteTimingState = (
-  startMs: number,
-  endMs: number,
-  playheadMs: number,
-  approachMs = NOTE_APPROACH_MS,
-): TKaraokeNoteTimingState => {
-  if (playheadMs >= startMs && playheadMs <= endMs) {
-    return 'active';
-  }
-  if (startMs > playheadMs && startMs - playheadMs <= approachMs) {
-    return 'approaching';
-  }
-  return 'idle';
-};
-
-/** Join provider syllable tokens into readable words without losing timing. */
-export const groupKaraokePitchWords = (
-  notes: readonly IKaraokeToken[],
-): IKaraokePitchWord[] => {
-  const words: IKaraokePitchWord[] = [];
-  let current: IKaraokePitchWord | undefined;
-  const flush = () => {
-    if (current?.text) {
-      words.push(current);
-    }
-    current = undefined;
-  };
-
-  notes.filter(isTimedTarget).forEach((note) => {
-    const rawText = note.text;
-    const text = rawText.trim();
-    const startsWord = note.startsWord ?? /^\s/.test(rawText);
-    if (current && startsWord) {
-      flush();
-    }
-    if (!text) {
-      // A provider may encode a melisma as a silent text token. It still
-      // belongs to the current word and must extend its visual duration.
-      if (current) {
-        current.endMs = note.endMs;
-      }
-      return;
-    }
-    if (!current) {
-      current = {
-        text,
-        startMs: note.startMs,
-        endMs: note.endMs,
-      };
-    } else {
-      current.text += text;
-      current.endMs = note.endMs;
-    }
-  });
-  flush();
-  return words;
-};
-
-/** Progressive lyric fill shared by the word label and its timing underline. */
-export const karaokePitchWordProgress = (
-  startMs: number,
-  endMs: number,
-  playheadMs: number,
-): number => {
-  if (playheadMs <= startMs) {
-    return 0;
-  }
-  if (playheadMs >= endMs || endMs <= startMs) {
-    return 1;
-  }
-  return clamp((playheadMs - startMs) / (endMs - startMs), 0, 1);
-};
-
-export const roundedRectPath = (
-  context: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  preferredRadius?: number,
-) => {
-  const radius = Math.min(preferredRadius ?? height / 2, height / 2, width / 2);
-  context.beginPath();
-  context.moveTo(x + radius, y);
-  context.arcTo(x + width, y, x + width, y + height, radius);
-  context.arcTo(x + width, y + height, x, y + height, radius);
-  context.arcTo(x, y + height, x, y, radius);
-  context.arcTo(x, y, x + width, y, radius);
-  context.closePath();
-};
-
-export const traceColor = (
-  current: IKaraokePitchPoint,
-  previous: IKaraokePitchPoint | undefined,
-  notes: readonly IKaraokeToken[],
-  octavePolicy: TKaraokePitchOctavePolicy,
-): string => {
-  if (!current.voiced) {
-    return 'rgba(34, 224, 214, 0.38)';
-  }
-  // The same note the curve is drawn against, so the colour and the position
-  // can never disagree about whether the singer is sharp.
-  const targetMidi = singerTargetAtTime(notes, current.songTimeMs);
-  const movement =
-    targetMidi === undefined
-      ? current.midi - (previous?.midi ?? current.midi)
-      : projectSingerPitchToTarget(current.midi, targetMidi, octavePolicy) -
-        targetMidi;
-  if (movement > 0.35) {
-    return '#9be348';
-  }
-  if (movement < -0.35) {
-    return '#ff655d';
-  }
-  return '#f2d04f';
 };

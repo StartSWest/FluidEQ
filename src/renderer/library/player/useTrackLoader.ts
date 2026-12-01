@@ -48,7 +48,6 @@ import {
 } from '../../dsp/inputNormalizer';
 import { IDspInputAnalysisState, setDspInputAnalysis } from '../../dsp/store';
 import { readRackGate } from '../../dsp/rackPlacement';
-import { markDspSourceBoundary } from '../../dsp/sourceAnalysis';
 import {
   setDspNoiseProfile,
   setDspTrackLevelGains,
@@ -230,7 +229,16 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
         status: 'unavailable',
         fraction: 0,
       });
-      setIsPlaying(true);
+      // A video brought back from the last session is cued, like a song
+      // (see the restore branch below), never started: it was set playing
+      // whatever the reason it loaded, so opening the Library after a launch
+      // started the film last watched (Ivan, 2026-11-15: "going to the
+      // Library, it cannot auto start playing the video"). The stage puts
+      // the picture back where it was left from its own memory
+      // (`readVideoPosition`), so the restore has nothing more to do here.
+      const isRestored = pendingRestore.current?.trackId === track.id;
+      pendingRestore.current = undefined;
+      setIsPlaying(!isRestored);
       return undefined;
     }
     let cancelled = false;
@@ -298,22 +306,15 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
      */
     let deferredNoiseProfile: INoiseProfile | undefined;
     let hasDeferredNoiseProfile = false;
-    let sourceAnnounced = false;
-    const commitAnalysis = (next: IDspInputAnalysisState) => {
-      if (!sourceAnnounced) {
-        // A repeated/reloaded file is a new passage too. During a crossfade
-        // this is called only at the same handoff as its gains and floor.
-        markDspSourceBoundary(next.trackId);
-        sourceAnnounced = true;
-      }
-      setDspInputAnalysis(next);
-    };
+    // During a crossfade the analysis lands only at the handoff, with its
+    // gains and floor. A repeated or reloaded file is the same passage of
+    // sound to the output, not a new one (`sourceAnalysis.ts`, `latest`).
     const publishAnalysis = (next: IDspInputAnalysisState) => {
       if (isCrossfading && !handoffComplete) {
         deferredAnalysis = next;
         return;
       }
-      commitAnalysis(next);
+      setDspInputAnalysis(next);
     };
     const publishTrackGains = (analysis: ILibraryTrack['normalization']) => {
       if (isCrossfading && !handoffComplete && !analysis) {
@@ -352,7 +353,7 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
         return;
       }
       if (deferredAnalysis) {
-        commitAnalysis(deferredAnalysis);
+        setDspInputAnalysis(deferredAnalysis);
         deferredAnalysis = undefined;
       }
       if (deferredTrackGains) {

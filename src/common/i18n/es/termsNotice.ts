@@ -23,6 +23,14 @@ const termsNotice = {
     'FluidEQ también puede anunciar escenas nuevas en la aplicación. Novedades también puede reproducir vídeos cortos de la app desde fluideq.com, sin nada sobre ti.',
   'termsNotice.change.11':
     'Las escenas ahora son tuyas para siempre: un crédito cada una, de paquetes que se pagan una sola vez en Stripe, y una cuenta confirmada recibe algunos créditos gratis para empezar. Cada escena se puede ver unos segundos antes. El Estudio y publicar son gratis para todas las cuentas, y tus propias escenas suenan en todas partes una vez publicadas. FluidEQ también puede hacer gratis para todos algunas de sus propias escenas. La membresía Plus ya no se vende: una ya activa sigue funcionando hasta que FluidEQ pase a sus miembros a créditos, y las escenas que un miembro añadió se quedan entonces con él.',
+  'termsNotice.change.12':
+    'Una escena que su autor retira ahora sigue siendo de todos los que la obtuvieron. Una escena retirada o borrada por incumplir las condiciones devuelve el crédito a quienes la compraron, y su autor devuelve lo que esas compras le hicieron ganar. La suspensión sustituye al bloqueo de cuentas: una cuenta suspendida puede pedir el reembolso de lo que pagó poco antes, y se borra poco después. Al rechazar o retirar una escena, el creador de FluidEQ también puede impedir durante un tiempo que esa escena, o todas las de un autor, se publiquen.',
+  'termsNotice.change.13':
+    'FluidEQ ahora cuenta cuántos ordenadores usan cada motor de audio, una vez al día y como totales anónimos: solo se envía el nombre del motor, sin nada que lo vincule contigo, con tu cuenta ni con tu ordenador.',
+  'termsNotice.change.14':
+    'Las cuentas nuevas ahora reciben un crédito gratis para empezar, en lugar de tres.',
+  'termsNotice.change.15':
+    'Plus ahora es una suscripción, mensual o anual, que reproduce todas las escenas de Escenas, en FluidEQ y FluidWallpapers, mientras dura. Cuando termina, las escenas que tenías solo por Plus dejan de reproducirse y sus descargas se borran; las escenas que conseguiste con créditos siguen siendo tuyas para siempre. Un preset que compartes como enlace se guarda en el servicio de FluidEQ para que el enlace abra, y las descargas de escenas de cada cuenta se cuentan por día para mantener un límite.',
 } as const;
 
 export default termsNotice;

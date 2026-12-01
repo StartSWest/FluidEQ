@@ -21,7 +21,7 @@ const en: Partial<Dictionary> = {
   'wallpaper.error.unsupported':
     'Desktop backgrounds require GNOME and the FluidEQ Desktop extension.',
   'wallpaper.error.host':
-    'The visualizer could not reach the desktop. Enable FluidEQ Desktop in Extensions and try again.',
+    'The scene could not reach the desktop. Enable FluidEQ Desktop in Extensions and try again.',
   'app.menu.restartAudio': 'Restart audio',
   'restart.title': 'Restart audio',
   'restart.failed': 'The audio could not be restarted.',
@@ -45,12 +45,11 @@ const en: Partial<Dictionary> = {
     'Two outputs share this name, so FluidEQ cannot tell which one you mean. Rename one in your sound settings.',
   'extraOutput.unmatched':
     'Your sound settings list this output but FluidEQ cannot reach it, so it cannot be mirrored to.',
-  'convolution.eyebrow': 'Impulse responses',
+  'convolution.eyebrow': 'IMPULSE RESPONSES',
   'convolution.notice.fluid':
     'AutoEq provides the downloadable catalogue. Each download matches the rate your output runs at, and the FluidEQ Engine converts any other rate itself.',
-  'graph.scene.gpu.auto': 'The system decides',
   'settingsReset.body':
-    'The graph and visualizers, Window colours, the player, the Library, the language, Animations, Start when you sign in and the desktop background go back to how a new install of FluidEQ starts.',
+    'The graph and its scenes, Window colours, the player, the Library, where each page was left, Animations, Start when you sign in and the desktop background go back to how a new install of FluidEQ starts.',
   'app.processes.hint':
     'Your system names every one of these after the app, because they are all the same program. This is what each one actually does for FluidEQ.',
   'app.processes.what.engine':
@@ -89,13 +88,13 @@ const en: Partial<Dictionary> = {
   'tour.dsp.how':
     'Open the DSP tab, pick a chain under Presets, then click a stage in the side tabs and switch it On.',
   'help.start.steps':
-    'Install FluidEQ from its .deb or AppImage and open it: the FluidEQ Engine starts with it, with no password and no restart.\nChoose your listening device under Output device. Turn on System EQ and leave Auto normalize on.\nPlay a song, open EQ → Bands, make a small change, and compare with System EQ off and on.',
+    'Install FluidEQ from its .deb or AppImage and open it: the FluidEQ Engine starts with it, with no password and no restart.\nChoose your listening device in the sound panel’s Output card. Press the power key at the top of the left rail and leave Auto normalize on.\nPlay a song, open EQ → Bands, drag one band’s slider a little, and compare with the power key off and on.',
   'help.start.tip':
     'System-wide EQ on Linux needs PipeWire or PulseAudio, which every current desktop uses. While FluidEQ is open everything you play goes through it; quitting gives your sound back untouched.',
   'help.window.tip':
-    'Help opens this guide, What’s new, the audio troubleshooter and Report a problem. The pulse button beside it holds the engine card, your account, importing EQ settings or an impulse response, restarting audio and Processes, which shows what each part of FluidEQ is using; at its foot are Brightness and Transparency, animations, Start when you sign in and the language. The switch after them turns the window into the Compact player.',
+    'Help opens this guide, What’s new, the audio troubleshooter and Report a problem. The ≡ menu beside it has two columns. On the left: the engine card, Fix audio problems, Restart audio, the On/off key, importing EQ settings or an impulse response, Processes, which shows what each part of FluidEQ is using, Reset all settings, animations, Start when you sign in (FluidEQ then starts in the tray, shaping your sound with no window open) and the language. On the right, the window’s looks: Brightness, Tint (its two swatches are the window’s colour and a second one for a gradient), Tint app icon (off at first; it puts the tray and tray-menu icons in the window’s colours), the EQ sliders and Set as desktop background. Notices stack at the bottom right of the window. The switch after the menus turns the window into the Compact player. At the largest zoom, tabs that no longer fit move into the top of the ≡ menu, the least used first.',
   'help.window.actions':
-    'The engine, your account, importing EQ settings, restarting audio and Processes; Brightness and Transparency, animations, Start when you sign in and the language.',
+    'Two columns. Commands and behaviour: the engine, Fix audio problems, Restart audio, the On/off key (a shortcut that turns all FluidEQ processing off and on while another app is in front; none at first, and a card above your other windows confirms each switch), importing EQ settings or an impulse response, Processes, Reset all settings, animations, Start when you sign in and the language. Looks: Brightness, Tint and its second colour, Tint app icon, the EQ sliders and Set as desktop background.',
   'help.player.tip':
     'The player’s volume is your computer’s own, so it sets the level of everything the computer plays. If the player ends up off the screen, right-click FluidEQ’s icon in the top bar and choose Recover the window.',
   'help.player.volume':
@@ -103,7 +102,7 @@ const en: Partial<Dictionary> = {
   'help.requirements.intro':
     'FluidEQ runs on any 64-bit Linux desktop of the last several years — Ubuntu, Debian, Fedora, Mint, Arch and the rest. Two parts ask for more than the rest: the Plus visualizers draw on the graphics card, and the karaoke AI downloads its models the first time you use it.',
   'help.requirements.steps':
-    'Check your system: 64-bit Linux with PipeWire or PulseAudio (every current desktop has one), 4 GB of memory and about 600 MB of disk. The .deb is for Ubuntu, Debian and their relatives; the AppImage runs on the rest.\nLook at a visualizer: any graphics card or built-in graphics from 2013 onwards. At 1080p built-in graphics are enough; 4K is happier with a dedicated card. On a busy card FluidEQ draws the scene smaller and lets go of the ones you cannot see.\nTry the karaoke AI: separating a voice downloads a 713 MB model the first time, the pitch model adds about 180 MB, and noise removal 11 MB. It runs on the processor, where a four-minute song separates in about four minutes. Keep 2 GB of memory free while it works.\nAim for this if you can: 8 GB of memory, graphics from 2018 onwards, and 3 GB of disk free if you use the AI features.',
+    'Check your system: 64-bit Linux with PipeWire or PulseAudio (every current desktop has one), 4 GB of memory and about 600 MB of disk. The .deb is for Ubuntu, Debian and their relatives; the AppImage runs on the rest.\nPlay scenes: any graphics card or built-in graphics from 2013 onwards. At 1080p built-in graphics are enough; 4K is happier with a dedicated card. On a busy card FluidEQ draws the scene smaller and lets go of the ones you cannot see.\nTry the karaoke AI: separating a voice downloads a 713 MB model the first time, the pitch model adds about 180 MB, and noise removal 11 MB. It runs on the processor, where a four-minute song separates in about four minutes. Keep 2 GB of memory free while it works.\nAim for this if you can: 8 GB of memory, graphics from 2018 onwards, and 3 GB of disk free if you use the AI features.',
   'help.requirements.keywords':
     'system requirements, requirements, specs, hardware, laptop, gpu, graphics card, video card, cpu, processor, ram, memory, disk space, storage, linux, ubuntu, debian, fedora, mint, arch, pipewire, pulseaudio, deb, appimage, minimum, recommended, performance, slow, lag, compatibility',
   'help.engine.intro':
@@ -131,20 +130,18 @@ const en: Partial<Dictionary> = {
   'help.online.tip':
     'Under the FluidEQ Engine, Online Media goes through your EQ and the DSP rack like every other app.',
   'help.library.tip':
-    'Library needs the original files: reconnect a drive or add a moved folder again.',
+    'Drop music on the Library to play it. The Library needs the files where it found them: plug a drive back in, or add a moved folder again.',
   'help.share.tip':
     'Keep the connection code private: it authorizes linking. This computer keeps its DSP on while it shares, and the computer playing its sound applies its own. Playing and sending at once needs Windows, or the FluidEQ Engine on Linux, on that computer; elsewhere a link runs one way.',
   'help.trouble.steps':
-    'No sound: confirm playback is running, the expected output is selected, volume is up, and the device is connected. Check whether One player at a time paused another source.\nNo EQ change: confirm System EQ is on and the output shows no OFF badge. If a notice says the engine is not running, press Restart audio.\nEverything looks right and the EQ still does nothing: check that FluidEQ is still the output in your sound settings; restarting audio puts it back.\nDistortion or excessive bass: leave Auto normalize on, reduce boosts and bypass layers one at a time. If it persists, use Report a problem and review the report before sending.',
+    'No sound: confirm playback is running, the expected output is selected, volume is up, and the device is connected. Check whether One player at a time paused another source.\nNo EQ change: confirm the power key at the top of the left rail is on and the output shows no OFF badge. If the engine’s notice says it is not running, press Restart audio.\nEverything looks right and the EQ still does nothing: check that FluidEQ is still the output in your sound settings; restarting audio puts it back.\nDistortion or excessive bass: leave Auto normalize on, reduce boosts and bypass layers one at a time. If it persists, use Report a problem and review the report before sending.',
   'troubleshoot.description':
     'On Linux one step fixes almost every problem: restarting the FluidEQ Engine, which takes a few seconds.',
   'troubleshoot.footer':
     'Still wrong after that? Use **{report}** in the same menu — it collects the logs, with anything identifying you stripped out, and shows you the whole thing before it goes anywhere.',
-  'help.window.plus': 'Visualizers, the gallery and the Studio.',
+  'help.window.plus': 'Scenes: the gallery and the Studio.',
   'help.plus.intro':
-    'An account is optional: everything that was free runs on this computer without one. Signed in, the Plus tab holds Visualizers and the Studio. A scene from Visualizers costs one credit and is yours for good; a confirmed account gets some credits free, and packs of credits are paid once.',
-  'help.library.steps':
-    'Open Library and add the folder containing your media. Let the scan finish before judging what is missing.\nChoose an artist or album, or search for a song. Start a track from the results.\nUse the bar at the foot of the window to pause, seek and skip. Its volume is your computer’s own.',
+    'An account is optional: everything that was free runs on this computer without one. Signed in, the Scenes tab holds the Gallery, the Studio and the desktop background. Plus, the scene subscription, plays every scene in the Gallery for as long as you are a member, in FluidEQ and FluidWallpapers alike. A credit keeps one scene for good, with or without Plus; a confirmed account gets 1 credit free, and packs of credits are paid once.',
 };
 
 export default en;

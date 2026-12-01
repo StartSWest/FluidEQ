@@ -24,6 +24,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'motion' as *;
 @use 'theme' as *;
 @use 'mainContentTokens' as *;
+@use 'buttonFaces' as *;
 
 // *** Equalizer grid *********************************************************
 
@@ -48,7 +49,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   grid-template-rows: minmax(min-content, 1fr) auto;
   // Each page's scale finds its own row's first band, whatever other band
   // rows are kept alive in the document (`.eq-scale`).
-  anchor-scope: --eq-travel;
+  anchor-scope: --eq-travel, --eq-first-band;
 
   // No face under the sliders: on the open floor (layout A, Ivan 2026-09-25)
   // the band row stands on the page like everything else, and what it had as
@@ -105,14 +106,30 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // cannot. With no band to stand on, it falls back to those paddings.
 .eq-scale {
   top: anchor(--eq-travel top, 22px);
+  // Beside the first band across too, 6px off its column: the bands stand
+  // centred where the rail is wider than they need (`bandPlacement.ts`), and a
+  // scale held at the column's edge stood a third of a 2804px window away
+  // from the band it numbers. Off the column rather than its ticks, so the
+  // band's hover face stays off the numbers (`--eq-first-band`).
+  //
+  // Only while the bands are placed (`.is-placed`, below): on a row that
+  // scrolls, the anchor is read at the row's unscrolled place, so once the
+  // arrow back came in front of the row the scale was shoved onto the arrow
+  // (Ivan, 2026-11-17: "the left scroll of the bands can't be seen").
   right: 0;
   bottom: anchor(--eq-travel bottom, 20px);
-  left: 0;
+  width: max-content;
   color: $text-muted;
   font-size: $text-eyebrow;
   font-variant-numeric: tabular-nums;
   // Its height is the travel, so the fives can ask whether they fit.
   container: eq-scale / size;
+
+  // Placed, the bands may stand centred far from the column, and the scale
+  // goes with them (Ivan, 2026-11-17: "they should centre with them too").
+  .main-content.is-placed > & {
+    right: calc(anchor(--eq-first-band left, -6px) + 6px);
+  }
 }
 
 .eq-scale__mark {
@@ -153,6 +170,19 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   gap: 6px;
 }
 
+// The arrows to the bands past either end, where the row scrolls: a tall
+// outlined key at the rail's end, the quiet outline every secondary button
+// wears. The shared arrow is a plain 22px glyph with no face, and beside
+// thirty sliders it was not seen at all (Ivan, 2026-11-17: "the left scroll
+// of the bands can't be seen either when there are many bands").
+.bands-rail > .overflow-arrow {
+  width: 24px;
+  min-width: 24px;
+  height: 72px;
+  @include button-line;
+  color: $text-primary;
+}
+
 .bands-rail__viewport {
   min-width: 0;
   flex: 1 1 auto;
@@ -173,15 +203,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // With no floor set the tracks are an even share of the viewport, so this
   // resolves to exactly the viewport and nothing scrolls.
   width: max-content;
-  // And never narrower than its bands at their floor (below), even where a
-  // layout sets its width to the viewport's (`.bands--wide`): tracks run past
+  // And never narrower than its bands at their floor (below), even where the
+  // row is stretched to the viewport's width: tracks run past
   // a box that stays put, and nothing watching the box saw the overflow, so
   // the arrow that scrolls to the rest never came (the row at 1366px, 31
   // bands: 1240px of bands in a 1098px box).
   min-width: max(100%, calc(var(--band-count) * var(--band-min-width, 40px)));
   padding: 0;
   // An even share, never under the width a band still reads at (40px,
-  // `MIN_BAND_SLOT` in plotGeometry.ts, where placing the bands gives way to
+  // `MIN_BAND_SLOT` in bandPlacement.ts, where placing the bands gives way to
   // this row): past that the row runs off the edge and the arrow scrolls it.
   // The floor used to apply only under 940px, so above it thirty-one bands
   // squeezed to 22px each, their frequencies cut to "31.!" (Ivan,
@@ -216,20 +246,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   @include stagger-in($count: 31, $step: 10ms);
 }
 
-// Small layouts read better as a centred group; past ten bands use the full
-// width so the controls stay comfortably wide.
-.bands--centered {
-  width: min(100%, calc(var(--band-count) * 84px));
-  justify-self: center;
-}
-
-.bands--wide {
-  width: 100%;
-  justify-self: stretch;
-}
-
-// The bands in fixed places across the graph above (layout A; `placed` by
-// `placeBandsEvenly` in plotGeometry.ts). A flex row of bands one slot
+// The bands in fixed places across the rail, at most `MAX_BAND_PITCH` apart
+// and centred where that leaves room (`placeBandsInRail` in bandPlacement.ts;
+// Ivan 2026-11-16). A flex row of bands one slot
 // wide, the first held off the row's edge by its lead and each after it off
 // the one before by theirs — so the row keeps the height its bands give it,
 // and the marquee and the glow still find the bands in their frequency
@@ -357,16 +376,27 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // height less the 114px of caption, arrows and readout around it. Whatever the
 // row below turns out to be, the bands give way and the page does not scroll.
 //
-// The floor and the ceiling are the ones this rule has always had. Past 264px
-// a longer track is not a finer drag, it is a longer reach for the same
-// gesture; whatever is left on a tall pane stays at the foot of the card,
-// where every other tab leaves it.
+// ONE CEILING, GRAPH ON OR OFF, AND THE BANDS CENTRED IN WHAT IS LEFT (Ivan,
+// 2026-11-17: "I want the EQ bands to be centred vertically too, in case they
+// only want the bands"; "make sure they have a nice height, because showing
+// the graph or hiding it should [not] modify the default height they have").
+// The ceiling was 264px of track under the graph and 520px with the graph
+// switched off, so on his 2560x1392 window the same bands measured 240px
+// with the graph dragged small and 470px with it off, at the top of the pane
+// both times, with 450-550px of nothing under them. Now one track length is
+// the most they take, `$band-track-ceiling`: what the default split already
+// gives them on that window (`_mainContentTokens.scss`). A pane that cannot
+// hold it gives
+// way to the floor as before (`bandsPaneNeed.ts` keeps the pane from going
+// under that); a pane taller than it leaves its room above and below the
+// row, which `align-content` centres, rather than in the tracks.
 .workspace-tab-panel--eq .workspace-tab-panel__scroll > .main-content {
   min-height: 0;
   flex: 1 0 0;
-  align-content: start;
-  // 114px around a track: 186 is a floor-length band, 378 a ceiling-length one.
-  grid-template-rows: minmax(186px, 378px) auto;
+  align-content: center;
+  // One row, the bands' — the band popover is placed over the panel and
+  // takes none. 114px around a track: 186 is a floor-length band.
+  grid-template-rows: minmax(186px, #{$band-track-ceiling + 114px});
 }
 
 // Size-contained, so its height is the grid row's and not its content's; the
@@ -384,8 +414,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 .bandWrapper .range {
   --range-length: clamp(
     72px,
-    calc(var(--bands-rail-height, 264px) - 114px),
-    264px
+    calc(var(--bands-rail-height, #{$band-track-ceiling}) - 114px),
+    #{$band-track-ceiling}
   );
 }
 
@@ -393,38 +423,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // sliders into the room it gave back. It has a tab of its own now, so the EQ
 // panel is bands and nothing else and there is no fold to react to.
 
-// With the response graph hidden (App.tsx marks the root `minimized`) the EQ
-// owns the whole workspace column, and the tracks take the height the column
-// has left for them — the same measured arrangement as above, with room for a
-// much longer fader.
-//
-// They used to be worked out from the window instead: `100vh` less an
-// estimate of everything on screen that is not track, capped at 264px. The
-// estimate cannot be right for every layout — the toolbar wraps in a narrow
-// window and in a long language, the applied-layer row comes and goes, the
-// Tone row takes a second line below 940px — so the cap was kept low and the
-// room left over sat empty at the foot of the card: 135px of it under the Tone
-// dials on a 1022px window (Ivan, 2026-09-23: "fix eq bands bit taller on this
-// screen").
-//
-// The floor is the one both rules have always had. The ceiling is twice the
-// other one: long enough to use a 1080 window's room, and short of a fader so
-// long that a full sweep is a reach across the screen.
-// Only the two numbers differ from the docked case above, which already grows
-// the grid to the panel and measures the rail.
-#root.minimized {
-  .workspace-tab-panel__scroll > .main-content {
-    grid-template-rows: minmax(246px, 634px) auto;
-  }
-
-  .bandWrapper .range {
-    --range-length: clamp(
-      132px,
-      calc(var(--bands-rail-height, 520px) - 114px),
-      520px
-    );
-  }
-}
+// With the response graph hidden the EQ owns the whole workspace column, and
+// the bands keep the same ceiling and centre in it (above): they had one of
+// their own, twice as long, and the graph switch changed their height.
 
 .bands__selection-box {
   position: absolute;

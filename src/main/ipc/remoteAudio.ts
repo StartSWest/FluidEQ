@@ -13,6 +13,7 @@ import {
   type ILanHostDetails,
   type ILanRemoteAudioChunk,
   type ILanRemoteAudioSignal,
+  type ILanSavedJoin,
 } from '../../common/remoteAudio';
 import {
   IRemoteAudioCapture,
@@ -24,6 +25,7 @@ import startRemoteAudioHostSession from '../remoteAudioHostSession';
 import type { IRemoteAudioLan } from '../remoteAudioLanTypes';
 import createRemoteAudioBook from '../remoteAudioBook';
 import createRemoteAudioLevels from '../remoteAudioLevels';
+import { logStartOutcome } from '../remoteAudioStartLog';
 import { createRemoteAudioLinks } from '../remoteAudioLinks';
 import createRemoteAudioPorts from '../remoteAudioPorts';
 import { createSmoothLinks, createSmoothSwitch } from '../remoteAudioSmooth';
@@ -37,6 +39,7 @@ import {
   getAudioWorker,
   listenAudioWorker,
   stopAudioWorker,
+  stoppedOnPurpose,
 } from '../shareAudio/host';
 
 const LAN_SIGNAL_CHANNEL = 'remote-audio-lan-signal';
@@ -434,21 +437,27 @@ export const registerRemoteAudioIpc = ({
       })();
       started = starting;
       starting.catch((error: unknown) => {
-        // The window can only say "could not open that local connection";
-        // what actually failed (a port, the network, the Share Audio
-        // service) is written here, where a bug report collects it.
-        log.error('Share Audio: the local link could not start', error);
         if (started === starting) {
           started = undefined;
         }
+        // The window can only say "could not open that local connection";
+        // what actually failed (a port, the network, the Share Audio
+        // service) is written here, once, where a bug report collects it.
+        logStartOutcome(error);
       });
     }
     // Asked again while running, the code is made from today's addresses:
     // `lan.start` on the running secret describes the session, nothing more.
     const running = started;
     return (async () => {
+      // Its failure is written by the catch above; this one's below.
       await running;
-      return (await startRemoteAudioHostSession(lan, credentials)).details;
+      try {
+        return (await startRemoteAudioHostSession(lan, credentials)).details;
+      } catch (error) {
+        logStartOutcome(error);
+        throw error;
+      }
     })();
   };
 
@@ -457,7 +466,15 @@ export const registerRemoteAudioIpc = ({
     () => credentials.read().identity !== undefined,
   );
   ipcMain.handle('remote-audio-lan-start', async (_event, replay: unknown) => {
-    const details = await start();
+    let details: ILanHostDetails;
+    try {
+      details = await start();
+    } catch (error) {
+      // Answered, never thrown: a throw is Electron's own "Error occurred in
+      // handler" with a stack, for a quit, a busy network or a refused port
+      // — conditions, not crashes, and each already written in one line.
+      return stoppedOnPurpose(error) ? { cancelled: true } : { failed: true };
+    }
     if (replay !== true) {
       return { details, joins: savedJoins(), links: [] };
     }
@@ -484,8 +501,25 @@ export const registerRemoteAudioIpc = ({
     // through boot, sleep, Wi-Fi and the other computer's restarts until the
     // user explicitly unlinks.
     const normalizedCode = typeof code === 'string' ? code.trim() : '';
-    await start();
-    const joined = lan.join(normalizedCode, true);
+    try {
+      await start();
+    } catch (error) {
+      return stoppedOnPurpose(error)
+        ? { cancelled: true }
+        : { failed: 'lan' as const };
+    }
+    let joined: ILanSavedJoin;
+    try {
+      joined = lan.join(normalizedCode, true);
+    } catch {
+      // Somebody pasted something that is not a code, or this computer's
+      // own: their mistake, said on the page. Never the text, which may be
+      // a real code with its secret.
+      log.info(
+        'Share Audio: a pasted code was refused: not a FluidEQ code, or this computer’s own',
+      );
+      return { failed: 'code' as const };
+    }
     credentials.addJoin(
       normalizedCode,
       (saved) => computerOfCode(saved) === joined.computerId,
@@ -515,6 +549,33 @@ export const registerRemoteAudioIpc = ({
         return false;
       }
       const { peerId, computerId } = target as Record<string, unknown>;
+      // A press on a computer that is away is somebody here asking for it
+      // by hand, which is what pasting its code again is: its saved code is
+      // joined as a paste, so a computer that unlinked this one lets it back
+      // in (only a paste may) instead of refusing it for good — SWEST-YOGA
+      // answered every attempt with "forget this code" (4001) on 2026-11-09
+      // and a new invitation was the only way back.
+      let saved: string | undefined;
+      try {
+        saved =
+          typeof computerId === 'string'
+            ? credentials
+                .read()
+                .joins.find((code) => computerOfCode(code) === computerId)
+            : undefined;
+      } catch {
+        // The saved pairings cannot be read now (a locked keychain): the
+        // reconnect goes ahead with the credential the link already holds.
+        saved = undefined;
+      }
+      if (saved) {
+        try {
+          lan.join(saved, true);
+        } catch (error) {
+          // A saved code the link turns down still leaves the reconnect.
+          log.warn('Share Audio could not re-paste a saved code', error);
+        }
+      }
       return lan.reconnect({
         ...(typeof peerId === 'string' ? { peerId } : {}),
         ...(typeof computerId === 'string' ? { computerId } : {}),

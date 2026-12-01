@@ -1,34 +1,42 @@
-import {
-  canonicalGraphStyle,
-  DEFAULT_GRAPH_LOOK,
-  type GraphStyle,
-} from './graphStyles';
+import type { GraphStyle } from './graphStyles';
 import type { LocaleCode } from './i18n';
 import { normalizeSceneAmbient, type ISceneAmbient } from './sceneAmbient';
 import { normalizeSceneArtwork, type ISceneArtwork } from './sceneArtwork';
 import { readSceneCamera, type ISceneCameraLimits } from './sceneCamera';
 import { readSceneFraming, type ISceneFraming } from './sceneFraming';
 import { readScenePointer, type IScenePointer } from './scenePointer';
+import {
+  readSceneWindowColours,
+  sceneWindowColourStopsOf,
+  type ISceneWindowColours,
+  type ISceneWindowColourStops,
+} from './sceneWindowColours';
+import { MAX_SCENE_PALETTES } from './scenePalette';
+import { MAX_SCENE_COLOURS } from './sceneColourControl';
 import { readSceneWave, type ISceneWave } from './sceneWave';
 import type { ISceneWorld } from './sceneWorld';
 import normalizeSceneWorld from './sceneWorldRead';
 import isBase64 from './base64';
+import { storedFormOf } from './sceneStoredPack';
 import {
   isNeutralResponse,
   readResponse,
   type ISceneResponse,
 } from './sceneResponse';
 import {
-  isGraphStyle,
   isRecord,
   MAX_SCENE_PARAMS,
   PACK_ID,
   readNames,
   readNumber,
+  readColourControl,
+  readPalette,
   readParam,
   readSource,
   readSpectrumRange,
   readSwatch,
+  type IScenePackColour,
+  type IScenePackPalette,
   type IScenePackParam,
   type TLocalizedName,
 } from './scenePackFields';
@@ -61,6 +69,17 @@ import {
 
 export const SCENE_PACK_SCHEMA = 1;
 
+/**
+ * What every pack this app writes carries as `fallbackStyle`, for FluidEQ
+ * 2.5.2 and before: their Studio refuses a pack without one, and so does the
+ * gallery's publish check, which still asks for a style name. This version
+ * draws a scene only as itself and reads none (Ivan, 2026-11-14: "we cannot
+ * have fallbacks"), so the value is the app's, written where a project
+ * becomes a pack and never shown to a member or their AI. One that every
+ * FluidEQ has always had; not `schema`, which an older reader would refuse.
+ */
+export const LEGACY_FALLBACK_STYLE: GraphStyle = 'dots';
+
 /** Alongside `custom:`; never a member of `GraphStyle`. */
 export const PREMIUM_LOOK_PREFIX = 'premium:';
 
@@ -72,10 +91,19 @@ export {
   SCENE_PARAM_ID,
 } from './scenePackFields';
 export type { IScenePackParam, TLocalizedName } from './scenePackFields';
+export type {
+  IScenePackColour,
+  IScenePackPalette,
+  ISceneChoiceOption,
+} from './scenePackFields';
+export type { IScenePaletteValue } from './scenePalette';
 
 // Accommodate a 6 MiB lossless atlas after base64 expansion, plus the bounded
 // shader and metadata. Decoded artwork dimensions are checked separately.
-export const MAX_PACK_BYTES = 9 * 1024 * 1024;
+// 10 MiB from 2026-11-28, with the publish limit (`MAX_PUBLISH_BYTES`): a
+// reader that stopped at 9 would refuse a scene the Studio let through. Every
+// FluidEQ up to 2.5 still stops at 9 MiB for an official pack.
+export const MAX_PACK_BYTES = 10 * 1024 * 1024;
 
 export interface IScenePack {
   schema: number;
@@ -96,6 +124,16 @@ export interface IScenePack {
    */
   source: string;
   params: IScenePackParam[];
+  /**
+   * Its colour palettes (contract 9, `scenePalette.ts`), declared among
+   * `params` but apart from the sliders and their eight. Absent is none.
+   */
+  palettes?: IScenePackPalette[];
+  /**
+   * Its single colours (contract 9, `sceneColourControl.ts`), apart from
+   * the sliders and the palettes. Absent is none.
+   */
+  colours?: IScenePackColour[];
   /** Optional signed colour atlas; paid image bytes stay in the scene pack. */
   artwork?: ISceneArtwork;
   /** Optional bottom/top of the live dB scale in normalized panel coordinates. */
@@ -140,6 +178,21 @@ export interface IScenePack {
    * mouse draws nothing over it.
    */
   pointer?: IScenePointer;
+  /**
+   * The colours it lends the window around it (`sceneWindowColours.ts`).
+   * Absent, the window takes colours from the scene's own palette by a fixed
+   * rule, or from its picture where it declares none.
+   */
+  windowColours?: ISceneWindowColours;
+  /**
+   * The sets it names at the five hours of its day (`windowColourStops`,
+   * `sceneWindowColours.ts`), the two-point keys folded in as the 0 and 100
+   * points (`sceneWindowColourStopsOf`). What the window blends by the
+   * scene's time of day; `windowColours` above is the one set a FluidEQ
+   * older than the points reads. Absent, every point is worked out by the
+   * app.
+   */
+  windowColourStops?: ISceneWindowColourStops;
 }
 
 /**
@@ -209,18 +262,23 @@ export const isLockedLookId = (id: string): boolean =>
  * So `contract` is read as what the scene was WRITTEN AGAINST and never as
  * what it needs. The app declares every uniform it has whatever a pack says,
  * so a shader that really does use one this build has not got fails to
- * compile and is drawn as its own `fallbackStyle` — which is what its author
- * chose for exactly this case. `schema` is the one number that may still
+ * compile and the scene says so where it would be drawn, with Try again. `schema` is the one number that may still
  * refuse a pack, because it means "an older reader would get this document
  * WRONG": bump it for a change in what a field MEANS, never for a new field.
  *
- * The fallback form goes through `canonicalGraphStyle` so a pack naming a form
- * the app has since retired lands on that form's replacement — the same
- * mechanism a saved look from an older version already uses — and a form the
- * app has never heard of, which is a form a newer FluidEQ added, lands on the
- * default one.
+ * A pack's own `fallbackStyle` is ignored: a scene is only ever drawn as
+ * itself. The field is set to `LEGACY_FALLBACK_STYLE` so a pack this app
+ * writes again carries what an older FluidEQ requires.
  */
-export const normalizeScenePack = (raw: unknown): IScenePack | null => {
+export const normalizeScenePack = (given: unknown): IScenePack | null => {
+  // A pack handed over in its built layout reads as the same pack
+  // (`storedFormOf`): its palettes, colours and choices are controls here
+  // too. Healed at this one door, so no path that builds a pack, writes it
+  // down or compares it and reads it again can lose them: the looks' own
+  // copy did (`memberScenes/store.ts`), and so did the comparison of a
+  // project with its publication (`publishedAdoption.ts`), which read a
+  // changed palette as no change.
+  const raw = storedFormOf(given);
   if (!isRecord(raw)) {
     return null;
   }
@@ -235,9 +293,7 @@ export const normalizeScenePack = (raw: unknown): IScenePack | null => {
   if (!names || !source) {
     return null;
   }
-  const fallbackStyle = isGraphStyle(raw.fallbackStyle)
-    ? canonicalGraphStyle(raw.fallbackStyle)
-    : DEFAULT_GRAPH_LOOK.style;
+  const fallbackStyle = LEGACY_FALLBACK_STYLE;
   // Dropped rather than refused: the scene draws without its picture, and a
   // picture this version cannot read is no reason to take the whole scene off
   // somebody's picker. The Studio names it for its author separately.
@@ -260,6 +316,36 @@ export const normalizeScenePack = (raw: unknown): IScenePack | null => {
       }
     });
   }
+  // The palettes after every slider has its id: a palette that takes a
+  // slider's name would be two controls saved under one.
+  const palettes: IScenePackPalette[] = [];
+  if (Array.isArray(raw.params)) {
+    raw.params.forEach((entry) => {
+      const palette = readPalette(entry);
+      if (
+        palette &&
+        !seen.has(palette.id) &&
+        palettes.length < MAX_SCENE_PALETTES
+      ) {
+        seen.add(palette.id);
+        palettes.push(palette);
+      }
+    });
+  }
+  const colours: IScenePackColour[] = [];
+  if (Array.isArray(raw.params)) {
+    raw.params.forEach((entry) => {
+      const colour = readColourControl(entry);
+      if (
+        colour &&
+        !seen.has(colour.id) &&
+        colours.length < MAX_SCENE_COLOURS
+      ) {
+        seen.add(colour.id);
+        colours.push(colour);
+      }
+    });
+  }
   // Kept in range rather than refused: a response is taste, and a slider
   // pushed past its end is still the author's meaning.
   const response =
@@ -274,6 +360,7 @@ export const normalizeScenePack = (raw: unknown): IScenePack | null => {
           raw.world,
           params.map((param) => param.id),
           artwork,
+          palettes.map((palette) => palette.id),
         );
   // Dropped rather than refused, like a response: the scene plays without it.
   const ambient =
@@ -289,6 +376,10 @@ export const normalizeScenePack = (raw: unknown): IScenePack | null => {
     raw.pointer,
     ambient?.elements.map((element) => element.id),
   );
+  // All three colours or none, never refused: without them the window takes
+  // colours of its own from the scene.
+  const windowColours = readSceneWindowColours(raw.windowColours);
+  const windowColourStops = sceneWindowColourStopsOf(raw);
   return {
     schema: raw.schema,
     id: raw.id,
@@ -299,6 +390,8 @@ export const normalizeScenePack = (raw: unknown): IScenePack | null => {
     swatch: readSwatch(raw.swatch),
     source,
     params,
+    ...(palettes.length ? { palettes } : {}),
+    ...(colours.length ? { colours } : {}),
     ...(artwork ? { artwork } : {}),
     ...(spectrumRange ? { spectrumRange } : {}),
     ...(response && !isNeutralResponse(response) ? { response } : {}),
@@ -308,6 +401,8 @@ export const normalizeScenePack = (raw: unknown): IScenePack | null => {
     ...(camera ? { camera } : {}),
     ...(framing ? { framing } : {}),
     ...(pointer ? { pointer } : {}),
+    ...(windowColours ? { windowColours } : {}),
+    ...(windowColourStops ? { windowColourStops } : {}),
   };
 };
 
@@ -338,9 +433,8 @@ export const normalizeCatalogueEntry = (
     id: raw.id,
     version: Math.max(1, Math.round(readNumber(raw.version, 1))),
     names,
-    fallbackStyle: isGraphStyle(raw.fallback_style)
-      ? canonicalGraphStyle(raw.fallback_style)
-      : DEFAULT_GRAPH_LOOK.style,
+    // Ignored, as a pack's is (`normalizeScenePack`).
+    fallbackStyle: LEGACY_FALLBACK_STYLE,
     swatch: readSwatch(raw.swatch),
   };
 };
@@ -394,6 +488,6 @@ export const resolveSceneName = (
 ): string => pack.names[locale] ?? pack.names.en;
 
 export const resolveParamName = (
-  param: IScenePackParam,
+  param: { names: TLocalizedName },
   locale: LocaleCode,
 ): string => param.names[locale] ?? param.names.en;

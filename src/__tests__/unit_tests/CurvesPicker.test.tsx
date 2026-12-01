@@ -4,6 +4,7 @@ import {
   AutoEqFormat,
   FilterTypeEnum,
   getDefaultFilterWithId,
+  type ISmartEqSettings,
 } from 'common/constants';
 import CurvesPicker from 'renderer/components/CurvesPicker';
 import { holdRackForApo, rackHeldForApo } from 'renderer/dsp/rackHeldForApo';
@@ -69,9 +70,9 @@ const smartEqLayer = (intensity: number) => {
   return { filters: { [filter.id]: filter }, intensity };
 };
 
-const renderCurves = (value: IFluidEqContext) =>
+const renderCurves = (value: IFluidEqContext, smartEq?: ISmartEqSettings) =>
   render(
-    <FluidEqProviderWrapper value={value}>
+    <FluidEqProviderWrapper value={value} smartEq={smartEq}>
       <CurvesPicker />
     </FluidEqProviderWrapper>,
   );
@@ -84,7 +85,7 @@ describe('Curves, the applied layers', () => {
     mockRefreshState.mockResolvedValue(undefined);
   });
 
-  it('is not there while nothing is applied, and is once something is', () => {
+  it('is not there while nothing is applied, and is once something is', async () => {
     const band = shapedBand(0);
     const view = (gain: number) => (
       <FluidEqProviderWrapper
@@ -96,7 +97,16 @@ describe('Curves, the applied layers', () => {
         <CurvesPicker />
       </FluidEqProviderWrapper>
     );
-    const { container, rerender } = render(view(0));
+    // Mounted, the chip's names ask main for the listener's own presets
+    // (`useUserDspPresetsState`); the reply lands before anything is read.
+    let shown: ReturnType<typeof render> | undefined;
+    await act(async () => {
+      shown = render(view(0));
+    });
+    if (!shown) {
+      throw new Error('not rendered');
+    }
+    const { container, rerender } = shown;
     expect(container).toBeEmptyDOMElement();
     rerender(view(2));
     expect(curves()).toBeInTheDocument();
@@ -109,12 +119,14 @@ describe('Curves, the applied layers', () => {
    */
   it('shows a dot of each layer, hollow for one switched off', () => {
     const band = shapedBand();
-    renderCurves({
-      ...defaultFluidEqContext,
-      filters: { [band.id]: band },
-      smartEq: smartEqLayer(1),
-      bypassed: ['eq'],
-    });
+    renderCurves(
+      {
+        ...defaultFluidEqContext,
+        filters: { [band.id]: band },
+        bypassed: ['eq'],
+      },
+      smartEqLayer(1),
+    );
 
     const dots = Array.from(
       curves()?.querySelectorAll<HTMLElement>('.active-layers__dots > i') ?? [],
@@ -233,7 +245,7 @@ describe('Curves, the applied layers', () => {
       ...defaultFluidEqContext,
       isFlat: false,
       filters: { [band.id]: band },
-      tone: { bass: 3, mid: 0, treble: -2 },
+      tone: { bass: 3, mid: 0, treble: -2, tilt: 0 },
       refreshState: mockRefreshState,
     });
     openCurves();
@@ -251,7 +263,8 @@ describe('Curves, the applied layers', () => {
     await act(async () => {
       fireEvent.click(
         screen.getByRole('button', {
-          name: 'Reset Bass, Mid and Treble to 0 dB',
+          // Every dial, Tilt among them, and both cuts (859c59ca0).
+          name: 'Reset the Tone: every dial to 0 dB, both cuts off',
         }),
       );
       await Promise.resolve();
@@ -280,15 +293,17 @@ describe('Curves, the applied layers', () => {
     expect(screen.queryByText('Equalizer APO edit')).not.toBeInTheDocument();
   });
 
-  it('keeps the Smart EQ chip and strength control visible at zero', () => {
-    renderCurves({
-      ...defaultFluidEqContext,
-      smartEq: smartEqLayer(0),
-      refreshState: mockRefreshState,
-    });
+  it('keeps the Smart correction chip and strength control visible at zero', () => {
+    renderCurves(
+      {
+        ...defaultFluidEqContext,
+        refreshState: mockRefreshState,
+      },
+      smartEqLayer(0),
+    );
     openCurves();
 
-    expect(screen.getAllByText('Smart EQ')).toHaveLength(2);
+    expect(screen.getAllByText('Smart correction')).toHaveLength(2);
     expect(screen.getByRole('slider', { name: 'Strength' })).toHaveValue('0');
     expect(screen.getByText('0%')).toBeInTheDocument();
   });

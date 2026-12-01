@@ -4,16 +4,21 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { IFiltersMap } from '../../common/constants';
 import { useCurrentEngine } from '../utils/audioEngineContext';
 import { useEnginePreampAudible } from '../utils/enginePreamp';
 import { useFluidEqContext } from '../utils/FluidEqContext';
+import { useFluidEqSmartEq } from '../utils/fluidEqSmartEq';
+import { dspPresetVoicing } from '../../common/dsp/presetVoicing';
+import { usePresetEditSession } from '../eq/ownPresets/presetEditSession';
+import { draftCurveOf } from '../eq/ownPresets/presetEditBands';
 import { useGraphEqQuiet } from '../utils/graphViewSettings';
 import { useTranslation } from '../utils/I18nContext';
 import { useRainbowStops } from '../utils/rainbowPalette';
 import useOutputRate from '../utils/useOutputRate';
 import { buildChartData, IGraphData } from './buildChartData';
+import { createChartCurveCache } from './chartCurveCache';
 import type {
   IChartCurveData,
   IChartLineDataPointsById,
@@ -62,14 +67,39 @@ const useResponseCurves = (): IResponseCurves => {
     preAmp: configuredPreAmp,
     eqFormat,
     graphicEq,
-    voicing,
+    voicing: playingVoicing,
     driver,
     headphone,
-    smartEq,
     tone,
-    bypassed,
+    bypassed: playingBypassed,
     customFx,
   } = useFluidEqContext();
+  const smartEq = useFluidEqSmartEq();
+  // A preset being edited is drawn from its draft in the same frame as the
+  // handle that moved it, not a round trip later through the window's
+  // layers, and drawn whatever its chip said: the first write of the draft
+  // switches the layer on (`applyingLayer` in main).
+  // Keyed on what the curve is made of, so a hover or a selection over its
+  // handles redraws no line.
+  const presetEdit = usePresetEditSession();
+  const editedId = presetEdit?.presetId;
+  const editedBase = presetEdit?.base;
+  const editedBands = presetEdit?.bands;
+  const editedVoicing = useMemo(
+    () =>
+      editedId !== undefined && editedBase && editedBands
+        ? dspPresetVoicing(editedId, draftCurveOf(editedBase, editedBands))
+        : undefined,
+    [editedBands, editedBase, editedId],
+  );
+  const voicing = editedVoicing ?? playingVoicing;
+  const bypassed = useMemo(
+    () =>
+      editedVoicing
+        ? playingBypassed.filter((layer) => layer !== 'voicing')
+        : playingBypassed,
+    [editedVoicing, playingBypassed],
+  );
   const currentEngine = useCurrentEngine();
   const matchedDesign = useMatchedDesign();
   const outputRate = useOutputRate('editor');
@@ -91,12 +121,17 @@ const useResponseCurves = (): IResponseCurves => {
   const prevFilterLines = useRef<IChartLineDataPointsById>({});
   // Rainbow mode's palette: the EQ curve's halo is drawn in it.
   const rainbow = useRainbowStops();
+  // Each layer's last drawing, so a step of Smart correction draws its own
+  // line and the output, and nothing else (`chartCurveCache.ts`). Made once
+  // for the life of the graph.
+  const [curveCache] = useState(createChartCurveCache);
 
   const { chartData, autoPreAmpValue }: IGraphData = useMemo(
     () =>
       buildChartData({
         bypassed,
         convolution,
+        curveCache,
         customFx,
         driver,
         eqFormat,
@@ -129,6 +164,7 @@ const useResponseCurves = (): IResponseCurves => {
     [
       bypassed,
       convolution,
+      curveCache,
       customFx,
       driver,
       eqFormat,

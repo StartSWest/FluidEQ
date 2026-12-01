@@ -4,6 +4,8 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { readInk } from '../../utils/theme';
+import { isLightWindow } from '../../utils/windowSide';
 import {
   STILL_ENOUGH,
   advanceHold,
@@ -19,6 +21,7 @@ import {
   spectrumLine,
 } from './spectrumPaint';
 import { asMate } from './channelInk';
+import { HOLD_DASH, HOLD_DASH_GAP, HOLD_LINE_WIDTH } from './holdDashes';
 
 /**
  * The Analyzer: the spectrum of what is playing, with a peak hold over it.
@@ -58,19 +61,35 @@ const HOLD_FALL = 0.085;
 const BLOOM_REACH = 0.012;
 
 /**
- * The mark is white, on every palette.
+ * The mark is the window's strongest ink, on every palette: white on a dark
+ * window, near-black on a light one (`readInk`).
  *
  * Drawn in the look's own hot end it disappeared exactly where it matters —
  * over the top of a level ramp, red on red — and shouted over the bass, where
  * the body is green. A mark's job is to be found, and nothing else on this
- * plot is white: the RTA's caps and the stereo meters' peaks are the same
- * decision, so the three views speak one language.
+ * plot wears that ink: the RTA's caps and the stereo meters' peaks are the
+ * same decision, so the three views speak one language.
  */
-const MARK_INK = '255, 255, 255';
 
-/** The hold's hairline: its width, and how solid it is within its figure. */
-export const HOLD_LINE_WIDTH = 1.25;
+/**
+ * How solid the hold's line is within its figure; its width and dashes are
+ * in `holdDashes.ts`, shared with the engine.
+ */
 export const HOLD_LINE_ALPHA = 0.9;
+
+/**
+ * ON A LIGHT WINDOW the analyser is a measurement on paper (Ivan's pick B,
+ * "Consola", 2026-11-18): the body a flat wash, the look's fill times this
+ * share - the Analyzer's own 0.85 lands at 0.14 - from its peak to the floor.
+ *
+ * At the dark window's 0.85, faded toward the foot, the body was a solid
+ * mountain of colour over half the plot on white, and the fade read as a
+ * grey gradient laid across the graph ("a big blot rather than a
+ * measurement"). On a dark floor the same fill is light on dark and stays.
+ * The GPU copy (`engineLooks/analyzerLook.ts`) does the same, told the side
+ * by the window's ink.
+ */
+export const LIGHT_WINDOW_FILL_SHARE = 0.165;
 
 /** A high-water pip's radius, and how solid it is within its figure. */
 export const PIP_RADIUS = 1.6;
@@ -199,8 +218,15 @@ const paintHold = (
   context.globalAlpha = alpha;
   context.lineWidth = HOLD_LINE_WIDTH;
   context.lineJoin = 'round';
-  context.strokeStyle = `rgba(${MARK_INK}, ${HOLD_LINE_ALPHA})`;
+  // Round ends, said here rather than left to whatever stroke came before:
+  // the engine draws the same dashes as capsules (`holdDashes.ts`).
+  context.lineCap = 'round';
+  context.strokeStyle = readInk(HOLD_LINE_ALPHA);
+  // Dashed on both sides of the Brightness, from the line's first point.
+  context.setLineDash([HOLD_DASH, HOLD_DASH_GAP]);
+  context.lineDashOffset = 0;
   context.stroke(line);
+  context.setLineDash([]);
   context.globalAlpha = 1;
   // The high-water marks themselves: where the reading is still at its hold,
   // a bright pip. Drawn as one path so the whole row costs a single fill.
@@ -218,7 +244,7 @@ const paintHold = (
   }
   if (found) {
     context.globalAlpha = alpha * PIP_ALPHA;
-    context.fillStyle = `rgba(${MARK_INK}, 1)`;
+    context.fillStyle = readInk(1);
     context.fill(pips);
     context.globalAlpha = 1;
   }
@@ -232,11 +258,16 @@ const paintFigure = (
   figure: IAnalyzerFigure,
   textured: boolean,
 ): void => {
+  const onWhite = isLightWindow();
   paintSpectrum(frame, levels, {
-    fillAlpha: frame.tuning.fillOpacity * figure.fill,
+    fillAlpha:
+      frame.tuning.fillOpacity *
+      figure.fill *
+      (onWhite ? LIGHT_WINDOW_FILL_SHARE : 1),
     edgeAlpha: figure.edge,
     edgeWidth: figureEdgeWidth(frame, figure),
     textured,
+    flat: onWhite,
   });
   paintHold(frame, hold, figure.hold);
 };

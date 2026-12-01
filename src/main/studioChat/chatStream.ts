@@ -9,6 +9,15 @@ import type {
   IStudioChatStep,
   TStudioChatFailure,
 } from '../../common/studioChat';
+import { ANIMATION_NAME } from '../../common/studioAnimation';
+import { higgsfieldJobsOf, type IHiggsfieldJob } from './higgsfieldJobs';
+import { pictureHashOfDataUrl } from './picturesOnce';
+import {
+  stopOf,
+  stopReport,
+  type IChatStop,
+  type IStopClues,
+} from './chatStop';
 
 /**
  * Claude Code's stream (`--output-format stream-json`), one JSON object a
@@ -28,13 +37,30 @@ export type TChatStreamEvent =
   | { type: 'text'; text: string }
   /** A new paragraph of the reply begins. */
   | { type: 'paragraph' }
-  | { type: 'step'; step: IStudioChatStep }
+  | {
+      type: 'step';
+      step: IStudioChatStep;
+      /**
+       * The whole path of the picture file a Read opens: its bytes, read
+       * when the step ends, are what its picture is compared by
+       * (`picturesOnce.ts`). Never shown, never kept.
+       */
+      source?: string;
+    }
   | {
       type: 'step-end';
       id: string;
       failed: boolean;
-      /** The picture a look or make_picture returned, as a data URL. */
+      /** The picture a look returned, as a data URL. */
       picture?: string;
+      /** The hash of that picture's bytes as the tool handed them back. */
+      pictureHash?: string;
+      /**
+       * The Higgsfield jobs its answer told of (`higgsfieldJobs.ts`): read
+       * from any tool's answer, as the answer alone does not say whose it
+       * is, and taken only by a Higgsfield step.
+       */
+      jobs?: IHiggsfieldJob[];
     }
   /** Claude Code began shrinking the conversation into a summary. */
   | { type: 'compacting'; id: string }
@@ -54,14 +80,55 @@ export type TChatStreamEvent =
       /** The first picture it carried, as a data URL. */
       picture?: string;
     }
-  | { type: 'end'; failure?: TStudioChatFailure };
+  /**
+   * The turn ended: well with no `failure`, else why (`chatStop.ts`), with
+   * a `report` of what Claude Code named when the chat has no notice for it.
+   */
+  | ({ type: 'end'; report?: string } & Partial<IChatStop>)
+  /**
+   * Claude Code asks whether a tool may run that neither the chat nor the
+   * member's own settings allow (`--permission-prompt-tool stdio`), and
+   * waits for the answer (`chatPermission.ts`).
+   */
+  | {
+      type: 'permission';
+      requestId: string;
+      /** The tool's own name, which FluidEQ's own answers go by (`chatForeign.ts`). */
+      name: string;
+      /** The name it shows on the card. */
+      tool: string;
+      /** What it is about to do, in a line the member can judge. */
+      detail: string;
+      /** The tool's input, handed back unchanged with a yes. */
+      input: Record<string, unknown>;
+      /**
+       * The rules Claude Code offers to keep for "always" (its
+       * `permission_suggestions`), handed back with an Always allow.
+       */
+      suggestions: Record<string, unknown>[];
+    };
 
 /** Claude Code names FluidEQ's tools by the server they came from. */
 export const DOOR_SERVER = 'fluideq';
 const LOOK_TOOL = `mcp__${DOOR_SERVER}__look_at_scene`;
+/** A few looks in a row: the member sees it as the scene being looked at. */
+const WATCH_TOOL = `mcp__${DOOR_SERVER}__watch_scene`;
+const VIEWS_TOOL = `mcp__${DOOR_SERVER}__look_at_views`;
+const SONG_TOOL = `mcp__${DOOR_SERVER}__watch_the_song`;
 const HEAR_TOOL = `mcp__${DOOR_SERVER}__hear_the_music`;
-const PICTURE_TOOL = `mcp__${DOOR_SERVER}__make_picture`;
+/**
+ * Higgsfield's tools, under whatever name the member's Claude Code has its
+ * server: `higgsfield` as FluidEQ adds it, or `claude_ai_Higgsfield` for a
+ * claude.ai connector.
+ */
+const HIGGSFIELD_TOOL = /^mcp__(?:\w*_)?higgsfield__/i;
 const PACK_TOOL = `mcp__${DOOR_SERVER}__pack_artwork`;
+const ANIMATION_TOOL = `mcp__${DOOR_SERVER}__look_at_animation`;
+const SHEET_TOOLS = new Set([
+  `mcp__${DOOR_SERVER}__pose_sheet`,
+  `mcp__${DOOR_SERVER}__build_sheet`,
+  `mcp__${DOOR_SERVER}__video_frames`,
+]);
 
 const READ_TOOLS = new Set(['Read']);
 const WRITE_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
@@ -86,24 +153,32 @@ export const stepOf = (
   name: string,
   input: unknown,
 ): IStudioChatStep => {
-  if (name === LOOK_TOOL) {
+  if (
+    name === LOOK_TOOL ||
+    name === WATCH_TOOL ||
+    name === VIEWS_TOOL ||
+    name === SONG_TOOL
+  ) {
     return { id, kind: 'look', state: 'running' };
   }
   if (name === HEAR_TOOL) {
     return { id, kind: 'hear', state: 'running' };
   }
-  if (name === PICTURE_TOOL) {
-    // Shown by the name Claude gave it, which is all it is called in art/.
-    const named =
-      isRecord(input) &&
-      typeof input.name === 'string' &&
-      /^[a-z][a-z0-9-]{0,39}$/.test(input.name)
-        ? { file: input.name }
-        : {};
-    return { id, kind: 'picture', ...named, state: 'running' };
+  if (HIGGSFIELD_TOOL.test(name)) {
+    return { id, kind: 'make', state: 'running' };
   }
   if (name === PACK_TOOL) {
     return { id, kind: 'pack', state: 'running' };
+  }
+  if (name === ANIMATION_TOOL || SHEET_TOOLS.has(name)) {
+    const named =
+      isRecord(input) &&
+      typeof input.name === 'string' &&
+      ANIMATION_NAME.test(input.name)
+        ? { file: input.name }
+        : {};
+    const kind = name === ANIMATION_TOOL ? 'animation' : 'sheet';
+    return { id, kind, ...named, state: 'running' };
   }
   const file = fileOf(input);
   const withFile = file ? { file } : {};
@@ -117,6 +192,23 @@ export const stepOf = (
     return { id, kind: 'search', state: 'running' };
   }
   return { id, kind: 'other', state: 'running' };
+};
+
+const PICTURE_FILE = /\.(png|jpe?g|webp|gif)$/i;
+
+/** A tool use as the chat's event: its step, and a Read's picture file. */
+const stepEventOf = (
+  id: string,
+  name: string,
+  input: unknown,
+): TChatStreamEvent => {
+  const step = stepOf(id, name, input);
+  const target = isRecord(input) ? input.file_path : undefined;
+  return step.kind === 'read' &&
+    typeof target === 'string' &&
+    PICTURE_FILE.test(target)
+    ? { type: 'step', step, source: target }
+    : { type: 'step', step };
 };
 
 /** The JPEG a look returned, from a tool result's content. */
@@ -140,22 +232,12 @@ const pictureOf = (content: unknown): string | undefined => {
 };
 
 /**
- * Why a reply that ended in an error ended, from the words Claude Code ends
- * it with: a plan's limit and a lost sign-in each have something the member
- * can do about them; anything else is the chat's own failure.
+ * Why a reply that ended in an error ended, from its closing words alone:
+ * what is left to go by where Claude Code named nothing beside them
+ * (`stopOf` in `chatStop.ts` reads the rest).
  */
-export const failureOf = (text: unknown): TStudioChatFailure => {
-  const words = typeof text === 'string' ? text : '';
-  if (
-    /usage limit|rate limit|limit reached|out of (extra )?usage/i.test(words)
-  ) {
-    return 'limit';
-  }
-  if (/\/login|log ?in|sign ?in|oauth|api key|authenticat/i.test(words)) {
-    return 'signed-out';
-  }
-  return 'crashed';
-};
+export const failureOf = (text: unknown): TStudioChatFailure =>
+  stopOf({ result: text }).failure;
 
 /**
  * A system line: the session it is, and Claude Code compacting the
@@ -187,8 +269,70 @@ const systemEvents = (message: Record<string, unknown>): TChatStreamEvent[] => {
   return [];
 };
 
-/** The events one line of the stream holds; none for a line passed over. */
-export const readStreamLine = (line: string): TChatStreamEvent[] => {
+/** Longest line of a tool's input the member is shown on its card. */
+const MAX_DETAIL = 600;
+
+/**
+ * What a tool asked about is about to do: its command, skill, address or
+ * file when the input names one, else Claude Code's own description of it,
+ * else its input as written.
+ */
+const detailOf = (
+  input: Record<string, unknown>,
+  description: unknown,
+): string => {
+  const named = [
+    input.command,
+    input.skill,
+    input.url,
+    input.file_path,
+    description,
+  ].find((value): value is string => typeof value === 'string' && value !== '');
+  return (named ?? JSON.stringify(input)).slice(0, MAX_DETAIL);
+};
+
+/** Claude Code asking the chat whether a tool may run, as an event. */
+const permissionEvents = (
+  message: Record<string, unknown>,
+): TChatStreamEvent[] => {
+  const { request } = message;
+  if (
+    typeof message.request_id !== 'string' ||
+    !isRecord(request) ||
+    request.subtype !== 'can_use_tool' ||
+    typeof request.tool_name !== 'string'
+  ) {
+    return [];
+  }
+  const input = isRecord(request.input) ? request.input : {};
+  const shown =
+    typeof request.display_name === 'string' && request.display_name
+      ? request.display_name
+      : request.tool_name;
+  return [
+    {
+      type: 'permission',
+      requestId: message.request_id,
+      name: request.tool_name,
+      tool: shown,
+      detail: detailOf(input, request.description),
+      input,
+      suggestions: Array.isArray(request.permission_suggestions)
+        ? request.permission_suggestions.filter(isRecord)
+        : [],
+    },
+  ];
+};
+
+/**
+ * The events one line of the stream holds; none for a line passed over.
+ * `clues`: what the turn's earlier lines named about its end, for the line
+ * that ends it (`withStopClues`).
+ */
+export const readStreamLine = (
+  line: string,
+  clues?: IStopClues,
+): TChatStreamEvent[] => {
   let message: unknown;
   try {
     message = JSON.parse(line);
@@ -237,7 +381,7 @@ export const readStreamLine = (line: string): TChatStreamEvent[] => {
         block.type === 'tool_use' &&
         typeof block.id === 'string' &&
         typeof block.name === 'string'
-          ? [{ type: 'step', step: stepOf(block.id, block.name, block.input) }]
+          ? [stepEventOf(block.id, block.name, block.input)]
           : [],
       );
     }
@@ -282,20 +426,38 @@ export const readStreamLine = (line: string): TChatStreamEvent[] => {
           return [];
         }
         const picture = pictureOf(block.content);
+        const jobs =
+          block.is_error === true ? [] : higgsfieldJobsOf(block.content);
         return [
           {
             type: 'step-end',
             id: block.tool_use_id,
             failed: block.is_error === true,
             ...(picture ? { picture } : {}),
+            ...(picture ? { pictureHash: pictureHashOfDataUrl(picture) } : {}),
+            ...(jobs.length > 0 ? { jobs } : {}),
           },
         ];
       });
     }
-    case 'result':
-      return message.is_error === true || message.subtype !== 'success'
-        ? [{ type: 'end', failure: failureOf(message.result) }]
-        : [{ type: 'end' }];
+    case 'result': {
+      if (message.is_error !== true && message.subtype === 'success') {
+        return [{ type: 'end' }];
+      }
+      const stop = stopOf(message, clues);
+      return [
+        {
+          type: 'end',
+          ...stop,
+          // What a stop with no notice of its own was, for the log.
+          ...(stop.failure === 'crashed'
+            ? { report: stopReport(message, clues) }
+            : {}),
+        },
+      ];
+    }
+    case 'control_request':
+      return permissionEvents(message);
     default:
       return [];
   }

@@ -23,14 +23,12 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.import.clearTitle': 'सभी कराओके गाने हटाएँ?',
   'karaoke.import.clearBody':
     'इससे प्लेबैक रुक जाएगा और कराओके की पूरी प्लेलिस्ट खाली हो जाएगी। आपकी फ़ाइलें इस कंप्यूटर पर रहेंगी।',
-  'karaoke.eyebrow': 'स्थानीय कराओके',
-  'karaoke.title': 'आपके संगीत के लिए बना मंच',
-  'karaoke.intro':
-    'यह कार्यक्षेत्र गाने, समयबद्ध बोल, माइक्रोफ़ोन मॉनिटरिंग और सुर मार्गदर्शन को आपके पीसी पर स्थानीय रूप से एक साथ रखेगा।',
   'karaoke.fullscreen.enter': 'पूर्ण स्क्रीन खोलें',
   'karaoke.fullscreen.exit': 'पूर्ण स्क्रीन से बाहर निकलें',
   'karaoke.fullscreen.hideHeader': 'FluidEQ हेडर छिपाएँ',
   'karaoke.fullscreen.showHeader': 'FluidEQ हेडर दिखाएँ',
+  'karaoke.fullscreen.pinBar': 'प्लेयर पट्टी स्थिर रखें',
+  'karaoke.fullscreen.unpinBar': 'प्लेयर पट्टी को छिपने दें',
   'karaoke.actions': 'कराओके क्रियाएँ',
   'karaoke.empty.title': 'आपका मंच तैयार है',
   'karaoke.empty.body':
@@ -74,14 +72,25 @@ const karaoke: Partial<Dictionary> = {
     'दो बोल फ़ाइलें एक ही गाने से मेल खाईं, इसलिए किसी का उपयोग नहीं हुआ: {files}।',
   'karaoke.warning.andMore': 'और {count} अन्य',
   'karaoke.countdown.sing': 'गाओ',
-  'karaoke.song.unknownArtist': 'स्थानीय गाना',
   'karaoke.stage.videoUnsupported': '{format} वीडियो यहाँ नहीं चल सकता',
   'karaoke.stage.videoFailed': '{format} वीडियो यहाँ डिकोड नहीं हो सका',
-  'karaoke.stage.hideArt': 'कवर आर्ट छिपाएँ',
-  'karaoke.stage.showGraph': 'मौजूदा विज़ुअलाइज़र को पृष्ठभूमि बनाएँ',
-  'karaoke.stage.hideGraph': 'विज़ुअलाइज़र की पृष्ठभूमि बंद करें',
-  'karaoke.stage.showArt': 'कवर आर्ट दिखाएँ',
+  'karaoke.stage.showGraph': 'ग्राफ़ के सीन या स्टाइल को पृष्ठभूमि बनाएँ',
+  'karaoke.stage.hideGraph': 'सीन की पृष्ठभूमि बंद करें',
   'karaoke.stage.noArt': 'इस गाने में कवर आर्ट नहीं है',
+  'karaoke.stage.show': 'मंच पर क्या दिखे',
+  'karaoke.stage.pitch': 'सुर',
+  'karaoke.stage.chords': 'कॉर्ड',
+  'karaoke.stage.none': 'कोई नहीं',
+  'karaoke.stage.background': 'पृष्ठभूमि',
+  'karaoke.stage.scene': 'दृश्य',
+  'karaoke.stage.art': 'कवर',
+  'karaoke.stage.video': 'वीडियो',
+  'karaoke.stage.noVideo': 'इस गाने में वीडियो नहीं है',
+  'karaoke.maker.openIn': 'मेकर में खोलें',
+  'karaoke.playlist.songs': 'गाने',
+  'karaoke.playlist.search': 'गाने खोजें',
+  'karaoke.playlist.add': 'गाने जोड़ें',
+  'karaoke.playlist.noMatch': '“{query}” से कोई गाना मेल नहीं खाता',
   'karaoke.playlist.title': 'प्लेलिस्ट',
   'karaoke.playlist.groupFolders': 'फ़ोल्डर के अनुसार समूहित करें',
   'karaoke.playlist.looseFiles': 'असमूहीकृत फ़ाइलें',
@@ -134,42 +143,23 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.mic.volumeValue': 'माइक वॉल्यूम: {percent}%',
   'karaoke.pitch.title': 'सुर लेन',
   'karaoke.pitch.resize': 'सुर लेन का आकार बदलें',
-  'karaoke.pitch.show': 'पिच गाइड दिखाएँ',
-  'karaoke.pitch.hide': 'पिच गाइड छिपाएँ',
-  'karaoke.pitch.guide': 'धुन मार्गदर्शक',
+  'karaoke.pitch.micOff': 'अपना सुर देखने के लिए माइक्रोफ़ोन चालू करें।',
   'karaoke.pitch.toneVolume': 'धुन स्वर का वॉल्यूम',
   'karaoke.pitch.scrubHint':
     'गाने में आगे या पीछे जाने के लिए बाएँ या दाएँ खींचें; छोड़ने पर गाना रुका रहेगा।',
   'karaoke.pitch.waveCanvas': 'गाने के नोट्स पर गायक के सुर का रीयल-टाइम कर्व',
-  'karaoke.pitch.waveFooter':
-    'नीले ब्लॉक गाने के नोट हैं; पतली लाइव रेखा माइक्रोफ़ोन से आ रहा सुर दिखाती है।',
-  'karaoke.pitch.review': 'प्रदर्शन समीक्षा',
-  'karaoke.pitch.reviewCount': 'अभ्यास के लिए {count} भाग',
-  'karaoke.pitch.issueHigh': '{time} पर पिच ऊंची है। इस भाग का अभ्यास करें।',
-  'karaoke.pitch.issueLow': '{time} पर पिच नीची है। इस भाग का अभ्यास करें।',
-  'karaoke.pitch.issueMissed': '{time} पर छूटे हुए नोट। इस भाग का अभ्यास करें।',
   'karaoke.practice.go': 'शुरू',
   'karaoke.practice.ready': 'फिर से गाने के लिए तैयार हो जाएं',
   'karaoke.countIn.ready': 'तैयार हो जाएँ — “शुरू” के बाद गाना शुरू होगा',
   'karaoke.pitch.canvas': 'माइक्रोफ़ोन और लक्षित सुरों की लाइव सुर लेन',
-  'karaoke.pitch.micOff': 'अपना सुर देखने के लिए माइक्रोफ़ोन चालू करें।',
   'karaoke.pitch.loading': 'सुर विश्लेषण शुरू हो रहा है…',
   'karaoke.pitch.unavailable':
     'सुर विश्लेषण उपलब्ध नहीं है। माइक्रोफ़ोन स्तर अभी भी काम करता है।',
   'karaoke.pitch.noSignal': 'अपना सुर देखने के लिए माइक्रोफ़ोन में गाएँ।',
-  'karaoke.pitch.empty':
-    'लक्षित सुर तभी दिखेंगे जब आयात किए गए गाने में वे वास्तव में मौजूद हों।',
-  'karaoke.pitch.high': 'ऊँचा',
-  'karaoke.pitch.tuned': 'सुर में',
-  'karaoke.pitch.low': 'नीचा',
   'karaoke.chords.aria': 'बैकिंग ट्रैक से अनुमानित गिटार कॉर्ड',
   'karaoke.chords.analyzing': 'कॉर्ड खोजे जा रहे हैं… {percent}%',
-  'karaoke.chords.estimate': 'अनुमानित कॉर्ड',
-  'karaoke.chords.next': 'अगला',
-  'karaoke.chords.in': '{seconds} सेकंड में',
   'karaoke.chords.none': 'कोई स्थिर कॉर्ड नहीं मिला',
   'karaoke.chords.confidence': 'ऑडियो अनुमान विश्वसनीयता: {percent}%',
-  'karaoke.maker.open': 'बनाएँ',
   'karaoke.maker.openTitle': 'इस कराओके को बनाएँ या संपादित करें',
   'karaoke.maker.dialog': 'कराओके मेकर',
   'karaoke.maker.eyebrow': 'FLUIDEQ कराओके मेकर',
@@ -322,9 +312,10 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.maker.pendingWords': '{count} लंबित',
   'karaoke.maker.artist': 'कलाकार',
   'karaoke.maker.songPosition': 'गीत में स्थान',
-  'karaoke.maker.previousView': 'पिछला भाग',
-  'karaoke.maker.nextView': 'अगला भाग',
   'karaoke.maker.resetZoom': 'गीत फिट करने के लिए डबल-क्लिक करें',
+  'karaoke.maker.pitchRange': 'पिच रेंज',
+  'karaoke.maker.pitchHint':
+    'ज़ूम करने के लिए किसी सिरे को और स्क्रॉल करने के लिए बीच को खींचें। Shift + व्हील से पिच स्क्रॉल होती है, Ctrl + Shift + व्हील से ज़ूम होती है। नोट्स में फिट करने के लिए डबल-क्लिक करें।',
   'karaoke.maker.livePreview': 'लाइव पूर्वावलोकन',
   'karaoke.maker.showPreview': 'पूर्वावलोकन दिखाएँ',
   'karaoke.maker.hidePreview': 'पूर्वावलोकन छिपाएँ',
@@ -345,6 +336,17 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.maker.lyricsReferenceHint':
     '[Verse] या [Chorus] जैसे चिह्न और दोहराई गई पंक्तियों सहित पूरे बोल दें। FluidEQ इस पाठ को रखता है और स्थानीय वाणी पहचान से उसका समय खोजता है।',
   'karaoke.maker.referenceLyrics': 'संदर्भ बोल',
+  'karaoke.maker.copyReference': 'क्रमांक सहित कॉपी करें',
+  'karaoke.maker.copyReferenceHint':
+    'इन पंक्तियों को उनके क्रमांकों के साथ कॉपी करें, ताकि कहीं और अनुवाद करके अनुवाद को क्रमांकों सहित यहाँ वापस चिपका सकें',
+  'karaoke.maker.copyReferenceDone': 'कॉपी हो गया',
+  'karaoke.maker.copyReferenceFailed':
+    'पंक्तियाँ कॉपी नहीं हो सकीं। फिर से कोशिश करें।',
+  'karaoke.maker.copyForAi': 'AI के लिए कॉपी करें',
+  'karaoke.maker.copyForAiHint':
+    'इन पंक्तियों को एक अनुरोध के साथ कॉपी करें, ताकि कोई चैट AI इन्हें उस भाषा में गाने लायक और उसी क्रमांक के साथ अनुवाद करे जो आप चिपका रहे हैं',
+  'karaoke.maker.aiPrompt':
+    'इस गीत के बोलों का {language} में अनुवाद करो, केवल मेरे निजी उपयोग के लिए: मुझे इन्हें कराओके में साथ गाना है।\n- संगीत बनाए रखो। हर पंक्ति में मूल जितने ही लगभग अक्षर (सिलेबल) रखो, और ज़ोर वहीं जहाँ धुन रखती है, ताकि वह उन्हीं सुरों पर बैठे।\n- जहाँ मूल में तुक है वहाँ तुक रखो, और उसका अर्थ, भाव और बिंब भी। छंद एक सुसंगत गीत की तरह पढ़ें, पंक्ति-दर-पंक्ति शाब्दिक अनुवाद की तरह नहीं।\n- हर क्रमांकित पंक्ति को एक ही पंक्ति रखो, उसके क्रमांक के साथ और उसी क्रम में, और [वर्ग कोष्ठक] वाली पंक्तियाँ बिल्कुल वैसी ही छोड़ दो।\n- केवल क्रमांकित पंक्तियों से जवाब दो, उनसे पहले या बाद में कुछ नहीं।',
   'karaoke.maker.wordTiming': 'शब्द का समय',
   'karaoke.maker.lyricsWordCount': 'संदर्भ में {count} शब्द',
   'karaoke.maker.lyricsTimedCount': '{total} में से {timed} का समय तय',
@@ -425,6 +427,23 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.maker.whisperComplete': 'लिप्यंतरण पूरा हुआ',
   'karaoke.maker.whisperMatched':
     'Whisper ने {count} पहचाने शब्द मिलाए। निर्यात से पहले उनके संपादन योग्य समय की जाँच करें।',
+  'karaoke.maker.keptWordTimings': 'आपके शब्दों की टाइमिंग जस की तस रखी गई।',
+  'karaoke.maker.keptWordTimingsOnly':
+    'आपके शब्दों की टाइमिंग जस की तस रखी गई। हर शब्द का समय पहले से है, इसलिए पहचानने को कुछ नहीं है।',
+  'karaoke.maker.timedInsideLines':
+    'आपकी {count} पंक्तियों के भीतर शब्दों का समय तय किया गया; पंक्तियाँ वहीं हैं जहाँ आपके बोल ने उन्हें रखा है।',
+  'karaoke.maker.timedInsideLinesSpread':
+    'आपकी {count} पंक्तियों के भीतर शब्दों का समय तय किया गया; पंक्तियाँ वहीं हैं जहाँ आपके बोल ने उन्हें रखा है। {spread} में शब्द आवाज़ से नहीं रखे जा सके और बराबर बाँट दिए गए।',
+  'karaoke.maker.aligningInsideLines':
+    'आपकी पंक्तियों के भीतर शब्दों का समय तय हो रहा है · खंड {chunk}/{chunks}',
+  'karaoke.maker.wizardStepNotes':
+    'नोट्स जोड़ें (आपके शब्दों की टाइमिंग बनी रहती है)',
+  'karaoke.maker.wizardStepLines':
+    'आपकी पंक्तियों के भीतर शब्दों का समय तय करें',
+  'karaoke.maker.wizardIntroWords':
+    'इस गाने के बोल में हर शब्द का समय पहले से है। FluidEQ आवाज़ को संगीत से अलग कर सकता है और गाने के नोट्स जोड़ सकता है। आपके शब्द और उनकी टाइमिंग ठीक वैसी ही रहती है। सब कुछ इसी कंप्यूटर पर चलता है।',
+  'karaoke.maker.wizardIntroLines':
+    'इस गाने के बोल में हर पंक्ति का समय है। FluidEQ आवाज़ को संगीत से अलग कर सकता है, हर शब्द का समय उसकी अपनी पंक्ति के भीतर तय कर सकता है और गाने के नोट्स जोड़ सकता है। आपके शब्द और आपकी पंक्तियों की टाइमिंग ठीक वैसी ही रहती है। सब कुछ इसी कंप्यूटर पर चलता है।',
   'karaoke.maker.speechMemory': 'AI मॉडल मेमोरी',
   'karaoke.maker.speechMemoryReady': 'RAM में तैयार',
   'karaoke.maker.speechMemoryCached': 'डिस्क पर कैश',
@@ -494,7 +513,7 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.translation.remove': 'यह भाषा हटाएँ',
   'karaoke.translation.target': 'चिपकाए जा रहे बोल की भाषा',
   'karaoke.translation.paste':
-    'उस भाषा में बोल चिपकाएँ, गीत की हर पंक्ति के लिए एक पंक्ति।',
+    'उस भाषा में बोल चिपकाएँ, गीत की हर पंक्ति के लिए एक पंक्ति। क्रमांक वाली पंक्तियाँ, जैसी “क्रमांक सहित कॉपी करें” देता है, भी चलती हैं।',
   'karaoke.translation.mismatch':
     'गीत में {expected} गाई गई पंक्तियाँ हैं और इस टेक्स्ट में {received} हैं। इन्हें बॉक्स के बगल की क्रमांकित पंक्तियों से मिलाएँ।',
   'karaoke.translation.fit': '{syllables} अक्षरांश, {notes} सुर',

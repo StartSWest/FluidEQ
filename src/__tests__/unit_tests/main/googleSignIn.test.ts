@@ -17,7 +17,6 @@ import {
 import { runGoogleSignIn } from '../../../main/account/googleSignIn';
 import {
   OAUTH_CALLBACK_PATH,
-  oauthPage,
   startOAuthLoopback,
   type TOAuthAnswer,
 } from '../../../main/account/oauthLoopback';
@@ -179,13 +178,6 @@ describe('the answer coming back to this computer', () => {
     } finally {
       controller.abort();
     }
-  });
-
-  it('writes its page as text, never as markup', () => {
-    const page = oauthPage('en', '<b>title</b>', 'body & "quotes"');
-    expect(page).toContain('&lt;b&gt;title&lt;/b&gt;');
-    expect(page).toContain('body &amp; &quot;quotes&quot;');
-    expect(page).not.toContain('<b>title');
   });
 });
 

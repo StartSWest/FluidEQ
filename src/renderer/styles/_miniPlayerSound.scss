@@ -7,43 +7,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'color' as *;
 @use 'theme' as *;
 @use 'miniPlayerParts' as *;
+@use 'mainContentTokens' as *;
+@use 'tiltEndsUnder';
 
 // SOUND (`PlayerSound`): the amp's equalizer as a section that folds to its
-// header. Its rows are the Stage equalizer's own (`player-eq__keys`,
-// `__foot`, `__faces`, `_miniPlayerEqKeys.scss`), and so are the words they
-// give up as room runs out; their keys are drawn here as the approved one
-// amp draws them (Ivan, 2026-10-25): small rounded keys on the pane, edged
-// in the theme's own hairline.
-
-// A key on the pane: the preset, Smart EQ, the band layout, EQ mode, Clear EQ.
-@mixin sound-key($height: 30px) {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: $height;
-  height: $height;
-  padding: 0 10px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 9px;
-  background: var(--surface-field);
-  box-shadow: none;
-  color: var(--player-text);
-  font-size: 12.5px;
-  font-weight: $weight-semibold;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: $transition-control;
-
-  &:hover:not(:disabled) {
-    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-    background: var(--surface-field);
-    color: var(--player-text);
-  }
-
-  &:focus-visible {
-    @include focus-ring($white);
-  }
-}
+// head. The head is the power, then Your EQ, the preset and the Tone in the
+// EQ page's order, and the fold at its right; the bottom row is the EQ
+// page's tool row (`PlayerToolRow`). Both wear the page's own classes
+// (`_eqLayerTabs.scss`), so they look and give up their words as the page's
+// do (Ivan, 2026-11-27: "same style as in the app").
 
 // Its own height, whatever the window's: the picture and the queue share the
 // room that is left (`.player-body`). The equalizer page this borrows from
@@ -56,68 +28,66 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 // ============================================================ the head =====
 .player-sound__head {
-  gap: 8px;
-  padding: 8px 12px 8px 10px;
+  gap: 6px;
+  // The round power key leads at the left, so the left end is the right
+  // end's 10px: each end's round key sits the same distance from its edge.
+  padding: 6px 10px;
+}
 
-  // The fold at the left; the preset, Smart EQ and the power at the right,
-  // together. The Stage's row pushed Smart EQ alone to the right.
-  > .player-sound__fold + * {
+// YOUR EQ, THE PRESET, THE TONE (Ivan, 2026-11-28: "your eq, presets, and
+// tone like in the app on one line", "a flat option dropdown menu"): the
+// preset menu stands between the two tabs, where the page has its Preset
+// tab. It is no tab, so it is kept out of the tab list in the markup, and the
+// list lays its two tabs straight into the head's row so the three can be
+// put in the page's order. The fold keeps the far right.
+.mini-player .player-sound__head {
+  > .player-sound__tabs.eq-layer-tabs__list {
+    display: contents;
+  }
+
+  // Laid straight into the head, the tabs are its items now: they keep
+  // their width like every other key in it (`.player-eq__keys > *`), so a
+  // row too narrow overflows and gives up words (`useRowFit`) rather than
+  // squeezing the tabs into each other.
+  .eq-layer-tabs__tab {
+    flex: none;
+  }
+
+  .eq-layer-tabs__tab:first-child {
+    order: 1;
+  }
+
+  > .voicing-pick {
+    order: 2;
+  }
+
+  .eq-layer-tabs__tab:last-child {
+    order: 3;
+  }
+
+  > .player-sound__fold {
+    order: 4;
     margin-left: auto;
   }
+}
 
-  > .player-split {
-    margin-left: 0;
+// The tabs at the head's full height, where the open one is underlined at
+// the row's foot, which is the head's own, and the three stand about as far
+// apart as the page's tabs do. The white window's pills are set outside the
+// amp's scope (`MiniPlayer.scss`), where `:root` can be named.
+.mini-player .player-sound__head {
+  gap: 14px;
+
+  .eq-layer-tabs__tab {
+    height: $eq-row-height;
   }
 }
 
-.player-sound__fold {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 7px;
-  min-height: 30px;
-  padding: 0 6px 0 4px;
-  border: 0;
-  border-radius: $radius-m;
-  background: none;
-  color: var(--player-text);
-  font-size: 13.5px;
-  font-weight: $weight-bold;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: $transition-control;
-
-  &:hover {
-    background: var(--player-hover);
-  }
-
-  &:focus-visible {
-    @include focus-ring($white);
-  }
-
-  .player-sound__mark {
-    width: 15px;
-    height: 15px;
-    color: var(--player-ink);
-  }
-
-  // One caret that turns over as the drawer shuts, rather than two that
-  // swap: it moves with the drawer.
-  .player-sound__chevron {
-    width: 11px;
-    height: 11px;
-    color: var(--player-text-soft);
-    transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-}
-
-.player-sound.is-folded .player-sound__chevron {
-  transform: rotate(180deg);
-}
-
-// The preset: its glyph in the accent, its name, its caret.
-.mini-player .player-sound__head .rich-pick__trigger {
-  @include sound-key;
+// The preset as the flat menu it is everywhere in the amp: its glyph, its
+// name, its caret, no edge until the pointer is on it.
+.mini-player .player-sound__head .voicing-pick .rich-pick__trigger {
+  @include player-quiet(30px);
+  font-size: 13px;
 
   .rich-pick__glyph {
     width: 13px;
@@ -126,24 +96,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-.mini-player .player-sound__head .rich-pick__trigger[aria-expanded='true'],
+// A preset applied is said by its name, never by a face: lit, it read as a
+// switch.
 .mini-player
   .player-sound__head
-  .rich-pick__trigger.is-active:not([aria-expanded='true']) {
-  background: var(--surface-field);
+  .rich-pick__trigger.is-active:not([aria-expanded='true']):not(:hover) {
+  background: none;
   color: var(--player-text);
 }
 
 // A game's own sound on (`GameSoundPresetButton`): the game's icon and its
-// name, no longer than a preset's, and nothing else. The amp's width rises
-// to what its head needs on one line (`useRowNeed`), measured at the
-// content's full width, so "Heroes of the Storm · MOBA and strategy" made the
-// whole amp wider rather than giving way (Ivan, 2026-11-04: "no wide pls
-// short it its making the amp player wider"). The preset it plays is left to
-// the Gaming Lab the button opens, as the main toolbar leaves it below three
-// columns; the name is capped, so its need is the cap and never the title.
-// The selectors outweigh the amp's inline-names rule
-// (`_miniPlayerEqKeys.scss`) on purpose.
+// name, capped, and nothing else (Ivan, 2026-11-04: "no wide pls short it
+// its making the amp player wider"). The preset it plays is left to the
+// Gaming Lab the button opens.
 .mini-player .player-sound__head .voicing-pick:has(.voicing-pick__game) {
   min-width: 0;
   flex: 0 1 auto;
@@ -155,7 +120,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
   .rich-pick__label {
     min-width: 2.5em;
-    // The head then needs about 450px in English, under the amp's own 480.
     max-width: 10em;
     flex: 0 1 auto;
     overflow: hidden;
@@ -168,112 +132,141 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-// SMART: one key with its lamp, in capitals, quiet until it is on; the caret
-// that chooses how it listens is the same key's other half.
-.mini-player .player-sound__head .player-split {
-  @include sound-key;
-  gap: 0;
-  padding: 0;
-  overflow: hidden;
+// Folded, no tab is open, and none is drawn open: the line under the one
+// last shown would say its face is in view.
+.player-sound.is-folded .player-sound__tabs .eq-layer-tabs__tab::after {
   background: transparent;
-  color: var(--player-text-soft);
-  font-size: 11.5px;
-  font-weight: $weight-bold;
-  text-transform: uppercase;
-  cursor: default;
-  @include tracking(0.04em);
+}
 
-  > .button.player-split__main,
-  > .button.player-split__caret {
-    &,
-    &:hover:not(:disabled),
-    &:active:not(:disabled) {
-      min-height: 28px;
-      font: inherit;
-      text-transform: inherit;
-    }
-  }
+// One caret that turns over as the drawer shuts, as Up next's does: it moves
+// with the drawer.
+.player-sound__chevron {
+  transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
 
-  > .button.player-split__main {
-    gap: 6px;
-    padding: 0 9px 0 10px;
-  }
-
-  > .button.player-split__caret {
-    padding: 0 7px;
-
-    &::after {
-      top: 7px;
-      bottom: 7px;
-      background: var(--border-subtle);
-    }
-  }
-
-  .player-led__lamp {
-    width: 6px;
-    height: 6px;
-    background: var(--player-text-soft);
-    opacity: 0.5;
-  }
-
-  // SMART and its lamp alone, as the approved amp draws the key: how it
-  // listens is its caret's menu to say, and named on the key it pushed the
-  // preset off the row (Ivan, 2026-10-25: "the button not good").
-  .player-led__value {
-    display: none;
-  }
-
-  &:has(> .player-split__main[aria-pressed='true']:not(:disabled)) {
-    border-color: color-mix(in srgb, var(--accent) 50%, transparent);
-    background: transparent;
-    box-shadow: none;
-    color: var(--accent-light);
-
-    .player-led__lamp {
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
-      opacity: 1;
-    }
+  .player-sound.is-folded & {
+    transform: rotate(180deg);
   }
 }
 
-// FluidEQ on or off, as the power sign: lit in the accent while on.
+// FluidEQ on or off: the main window's power key in small (Ivan, 2026-11-29:
+// "the power button in the amp is too flat", "add border and some nice style
+// clean"; he picked this face from three, artifact GwtHu7RpU9p7otgXw32hpq).
+// A solid bezel of the well round the key, 2px clear of a face with its own
+// edge; off, the face is the line face, on, a disc of the solid accent with
+// the glyph in its label colour - the same states as `.side-bar__power-button`
+// (SideBar.scss). It was a bare glyph that only took an 18% accent tint when
+// on. Both rings are 2px: a 1px circle at this size anti-aliases into the
+// gnawed line the big key's first bezel was sent back for. The 32px box is
+// the one the head row was laid out around, so nothing beside it moves.
 .player-sound__power {
+  position: relative;
   display: grid;
   flex: none;
   width: 32px;
-  height: 30px;
+  height: 32px;
   place-items: center;
   padding: 0;
-  border: 1px solid var(--border-subtle);
-  border-radius: 9px;
-  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  background: none;
   color: var(--player-text-soft);
   cursor: pointer;
-  transition: $transition-control;
+  transition: color 160ms ease;
 
-  .player-icon {
-    width: 15px;
-    height: 15px;
+  // The bezel, on the box's own edge.
+  &::before {
+    position: absolute;
+    inset: 0;
+    border: 2px solid $track-well;
+    border-radius: 50%;
+    content: '';
+    transition: border-color 160ms ease;
   }
 
-  &[aria-pressed='true'] {
-    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-    background: color-mix(in srgb, var(--accent) 14%, transparent);
-    color: var(--accent);
+  // The face: 24px, inside the bezel and its 2px gap.
+  &::after {
+    position: absolute;
+    inset: 4px;
+    border: 2px solid $edge-rest;
+    border-radius: 50%;
+    content: '';
+    transition:
+      border-color 160ms ease,
+      background 160ms ease;
+  }
+
+  // Over the face, which is painted after the content.
+  .player-icon {
+    position: relative;
+    z-index: 1;
+    width: 13px;
+    height: 13px;
   }
 
   &:hover:not(:disabled) {
-    border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+    color: var(--player-text);
+
+    &::after {
+      border-color: $edge-hover;
+      background: $fill-hover;
+    }
+  }
+
+  &:active:not(:disabled)::after {
+    border-color: $edge-lit;
+    background: $fill-lit;
+  }
+
+  &[aria-pressed='true'] {
+    color: $on-accent;
+
+    &::before {
+      border-color: $edge-lit;
+    }
+
+    &::after {
+      border-color: $secondary-default;
+      background: $secondary-default;
+    }
+
+    // The accent's light is a deep ink on the white window whatever the
+    // accent, so the glyph turns the floor's colour over it, as on the big
+    // key.
+    &:hover:not(:disabled) {
+      color: $surface-base;
+
+      &::after {
+        border-color: $secondary-light;
+        background: $secondary-light;
+      }
+    }
+
+    &:active:not(:disabled)::after {
+      border-color: $secondary-default;
+      background: color-mix(in srgb, $secondary-default 78%, $surface-base);
+    }
+  }
+
+  // Keyboard focus is the bezel in the focus colour: a ring on the key
+  // itself would be lost on the lit disc.
+  &:focus-visible {
+    outline: none;
+
+    &::before {
+      border-color: $focus-edge;
+    }
   }
 
   &:disabled {
-    cursor: default;
-    opacity: 0.4;
+    @include control-disabled;
   }
 
-  &:focus-visible {
-    @include focus-ring($white);
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &::before,
+    &::after {
+      transition: none;
+    }
   }
 }
 
@@ -318,83 +311,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @media (prefers-reduced-motion: reduce) {
   .player-sound__drawer,
   .player-sound__body,
-  .player-sound__fold .player-sound__chevron {
+  .player-sound__chevron {
     transition: none;
-  }
-}
-
-// The two faces at the left, and whether the equalizer is on at the right,
-// the song's save between them while Smart EQ measures.
-.player-sound__tabs {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-// The faces as tabs in a well, the chosen one raised out of it.
-// THE FACES ON THE PANE, as the keys beside them are (Ivan, 2026-10-25: "too
-// dark for light theme"): the keys' own face and hairline for the track, and
-// the chosen face as the app's segmented switches mark theirs (`.segmented`
-// in `_dspEq.scss`) — a step of mist under the accent's word. They stood in
-// the theme's well with the chosen one on the block colour, and a well is
-// kept darker than the floor at every Brightness, so at the light end the
-// pair read as a dark slab on a light pane.
-.mini-player .player-sound .player-eq__faces {
-  gap: 2px;
-  padding: 2px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 9px;
-  background: var(--surface-field);
-  box-shadow: none;
-}
-
-.mini-player .player-sound .player-eq__face {
-  height: auto;
-  padding: 5px 12px;
-  border-radius: 7px;
-  color: var(--player-text-soft);
-  font-size: 12.5px;
-
-  &:hover:not([aria-pressed='true']) {
-    background: rgba($edge-tint, 0.05);
-    color: var(--player-text);
-  }
-
-  &[aria-pressed='true'] {
-    background: rgba($edge-tint, 0.12);
-    box-shadow: none;
-    color: $secondary-light;
-  }
-}
-
-.player-sound__state {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
-  color: var(--accent-light);
-  font-size: 11.5px;
-  font-weight: $weight-bold;
-  white-space: nowrap;
-
-  &.is-off {
-    color: var(--player-text-soft);
-  }
-}
-
-.player-sound__lamp {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 8px var(--accent);
-
-  .is-off > & {
-    background: var(--player-text-soft);
-    box-shadow: none;
-    opacity: 0.5;
   }
 }
 
@@ -485,7 +403,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 
   &:focus-visible {
-    @include focus-ring($white);
+    @include focus-ring;
   }
 
   &.is-back {
@@ -497,21 +415,51 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-// THE TONE: Bass, Mid, Treble and the preamp, four across, each with its name
-// over the dial and its reading under it.
+// THE TONE: the preamp, Bass, Mid, Treble and Tilt, five across, each with
+// its name over the dial and its reading under it, in a face exactly as tall
+// as the faders' (Ivan, 2026-11-28: "keep tone same height as the EQ"):
+// switching tabs moves nothing under the section, and the dials grow into the
+// room. Tilt's two words take a line under its reading (`ends-under`): five
+// across leave no room beside it.
+//
+// The dials are 80px, as big as five fit in the amp's 452px with the face's
+// height and width untouched (Ivan, 2026-11-30: "put these controls bit
+// bigger since before when there were 4 was super nice", "I dont want to
+// affect the current pane height or amp width"). Two things held them to 64
+// before: the preamp's AUTO tag beside its name (a line of up to 136px in
+// Italian), which now lights the reading's own AUTO instead, and Tilt's two
+// words. The preamp and Tilt take 88px, Bass, Mid and Treble 84 - 10px
+// between dials. The longest name left, Preamplificazione, is 92px; the
+// longest pair, QUENTE BRILHANTE, 103px, overhanging Tilt's column by 8px
+// into the face's 14px edge on the right and the empty line under Treble's
+// reading on the left.
+//
+// From the top, so the dials stand on one line although Tilt's cell is a
+// line taller than the rest.
 .player-sound .player-tone {
-  --tone-knob-size: 70px;
+  --tone-knob-size: 80px;
 
   display: grid;
   flex: none;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns:
+    minmax(0, 22fr)
+    repeat(3, minmax(0, 21fr))
+    minmax(0, 22fr);
   align-content: center;
+  align-items: start;
   gap: 6px;
+  height: calc(var(--player-band-min) + 64px);
   min-height: 0;
-  padding: 4px 0 2px;
+  padding: 0;
 
   .tone-knob {
     gap: 2px;
+  }
+
+  .tone-tilt {
+    @include tiltEndsUnder.ends-under;
+
+    column-gap: 4px;
   }
 
   .tone-knob__name {
@@ -523,8 +471,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-// The preamp's name, which is its Auto switch: the name in the other dials'
-// type, and while the app sets the level a small lit AUTO beside it.
+// The preamp's name, which is its Auto switch, in the other dials' type.
 .player-tone__auto {
   display: inline-flex;
   align-items: center;
@@ -547,11 +494,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 
   &:focus-visible {
-    @include focus-ring($white);
+    @include focus-ring;
   }
 }
 
-.player-tone__auto-tag {
+// While the app sets the level, the reading's AUTO is lit: the small accent
+// tag that stood beside the name, now where the level is read.
+.player-sound
+  .player-tone
+  .tone-knob:has(.player-tone__auto.is-on)
+  .knob-readout__unit {
+  margin-left: 3px;
   padding: 1px 4px;
   border-radius: 4px;
   background: var(--accent);
@@ -562,37 +515,24 @@ SPDX-License-Identifier: GPL-3.0-or-later
   text-transform: uppercase;
 }
 
+// The reading of a dial the app is turning is dimmed by opacity (`Knob.scss`),
+// which would dim the lit AUTO inside it too: the level alone is dimmed here,
+// by the same amount, in its ink.
+.player-sound
+  .player-tone
+  .tone-knob:has(.player-tone__auto.is-on)
+  .knob-readout.is-disabled
+  .knob-readout__value {
+  opacity: 1;
+  color: color-mix(
+    in srgb,
+    currentColor calc(var(--disabled-opacity) * 100%),
+    transparent
+  );
+}
+
 // The dial is the preamp's to turn only once Auto is off: its name stays at
 // full strength whatever the dial is doing, because the name is the switch.
 .player-sound .tone-knob--disabled .tone-knob__name:has(.player-tone__auto) {
   opacity: 1;
-}
-
-// =========================================================== the foot ======
-//
-// The band layout and EQ mode at the left, Clear EQ at the right, each a
-// small key on the pane.
-.mini-player .player-sound__foot {
-  gap: 6px;
-
-  // The triggers alone: the band layout's menu opens in place, and its own
-  // buttons keep the EQ page's faces.
-  .button.quick-layouts__trigger,
-  .eq-mode-trigger,
-  .button.clear-eq-trigger {
-    @include sound-key(28px);
-    gap: 6px;
-    border-radius: $radius-m;
-    background: transparent;
-    color: var(--player-text-muted);
-    font-size: 12px;
-
-    svg {
-      color: var(--player-text-soft);
-    }
-  }
-
-  .button.clear-eq-trigger {
-    margin-left: auto;
-  }
 }

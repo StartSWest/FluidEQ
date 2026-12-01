@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import type { TStudioChatEntry } from '../../common/studioChat';
 import { chatPictureFromDataUrl, chatPictureKeepingAlpha } from './chatPicture';
 import type { TChatStreamEvent } from './chatStream';
+import { withHiggsfieldJobs } from './higgsfieldJobs';
 
 type TReply = Extract<TStudioChatEntry, { kind: 'claude' }>;
 
@@ -15,7 +16,11 @@ const withEvent = (
   reply: TReply,
   event: Exclude<
     TChatStreamEvent,
-    { type: 'session' } | { type: 'read' } | { type: 'end' }
+    | { type: 'session' }
+    | { type: 'read' }
+    | { type: 'end' }
+    // A question for the member, not part of the reply (`chatPermission.ts`).
+    | { type: 'permission' }
   >,
 ): TReply => {
   if (event.type === 'compacting') {
@@ -63,16 +68,20 @@ const withEvent = (
       : { ...reply, steps: [...reply.steps, event.step] };
   }
   // A look's picture lands on its own step the moment it comes back, so the
-  // chat shows what Claude is looking at as it looks; a made picture keeps
-  // its transparency.
+  // chat shows what Claude is looking at as it looks. So does any other
+  // step's — a picture file Claude opened, one the member's own image tool
+  // brought back (Ivan, 2026-11-09: "shows generated images right there in
+  // the chat"): it used to be dropped unless the step was a look. A PNG
+  // keeps its transparency.
   const kind = reply.steps.find((step) => step.id === event.id)?.kind;
   let picture: string | undefined;
-  if (event.picture && kind === 'look') {
-    picture = chatPictureFromDataUrl(event.picture);
-  } else if (event.picture && kind === 'picture') {
-    picture = chatPictureKeepingAlpha(event.picture);
+  if (event.picture) {
+    picture =
+      kind !== 'look' && event.picture.startsWith('data:image/png')
+        ? chatPictureKeepingAlpha(event.picture)
+        : chatPictureFromDataUrl(event.picture);
   }
-  return {
+  const ended: TReply = {
     ...reply,
     steps: reply.steps.map((step) =>
       step.id === event.id
@@ -80,10 +89,18 @@ const withEvent = (
             ...step,
             state: event.failed ? 'failed' : 'done',
             ...(picture ? { picture } : {}),
+            // What it is compared by, so it shows once (`picturesOnce.ts`).
+            ...(picture && event.pictureHash
+              ? { pictureHash: event.pictureHash }
+              : {}),
           }
         : step,
     ),
   };
+  // Higgsfield hands back jobs, never pictures: each job's card opens on
+  // the step that started it, and every later answer fills it
+  // (`higgsfieldJobs.ts`). Main brings the picture in (`chatTurns.ts`).
+  return event.jobs ? withHiggsfieldJobs(ended, event.id, event.jobs) : ended;
 };
 
 export default withEvent;

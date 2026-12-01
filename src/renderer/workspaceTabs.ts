@@ -12,6 +12,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * code first so the window never opens on an empty page (`workspacePages.ts`).
  */
 
+import { runsOnLinux } from './utils/platform';
+
 /** The workspace tab the app was left on. */
 export const WORKSPACE_TAB_KEY = 'fluideq.workspaceTab';
 
@@ -27,6 +29,7 @@ export type TWorkspaceTab =
   | 'community'
   | 'forum'
   | 'games'
+  | 'mic'
   | 'config';
 
 /**
@@ -65,18 +68,29 @@ export const WORKSPACE_TABS: TWorkspaceTab[] = [
   'forum',
   'dsp',
   'share',
+  'mic',
   'games',
   'config',
 ];
 
+/**
+ * Tabs Linux has no page for: the Mic tab's voice rack runs inside the
+ * Windows engine on the microphone, and the Linux engine processes none.
+ */
+const NOT_ON_LINUX: readonly TWorkspaceTab[] = ['mic'];
+
 /** A stored tab name, under whatever name that tab had when it was written. */
 export const resolveWorkspaceTab = (
   stored: unknown,
-): TWorkspaceTab | undefined =>
-  typeof stored === 'string'
-    ? (WORKSPACE_TABS.find((tab) => tab === stored) ??
-      LEGACY_WORKSPACE_TABS[stored])
-    : undefined;
+): TWorkspaceTab | undefined => {
+  if (typeof stored !== 'string') {
+    return undefined;
+  }
+  const tab =
+    WORKSPACE_TABS.find((known) => known === stored) ??
+    LEGACY_WORKSPACE_TABS[stored];
+  return tab && runsOnLinux() && NOT_ON_LINUX.includes(tab) ? undefined : tab;
+};
 
 /**
  * Which tab to open on.

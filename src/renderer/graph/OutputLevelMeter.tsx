@@ -42,19 +42,27 @@ import {
   useRef,
   useState,
 } from 'react';
-import { getStreakJoy } from 'common/rhythmGame';
 import { getEaseFactor } from 'common/smoothing';
-import { METER_STYLES, MeterStyle, METER_STYLE_KEY } from 'common/meterStyles';
+import {
+  LIGHT_WINDOW_METER_STYLE,
+  METER_STYLES,
+  MeterStyle,
+  METER_STYLE_KEY,
+  METER_STYLE_LIGHT_KEY,
+} from 'common/meterStyles';
 import { useTranslation } from '../utils/I18nContext';
 import {
   useLiveAudioCapture,
   useLiveAudioControl,
-  useLiveAudioFrame,
+  useLiveAudioFrameListener,
+  useLiveAudioFrames,
+  useLiveAudioFrameSelector,
 } from '../audio/LiveAudioContext';
 import { toggleGraphMeter, useGraphMeterHidden } from '../utils/graphStyle';
-import { useRhythmRun } from '../utils/rhythmRun';
-import { useIsEuphoric } from '../utils/euphoriaMode';
+import { useIsRootEuphoric } from '../utils/euphoriaMode';
+import { isLightWindow, useLightWindow } from '../utils/windowSide';
 import useSmoothFrames from '../utils/useSmoothFrames';
+import { keepCanvasPicture, takeCanvasEmptied } from '../utils/canvasLoss';
 import {
   LEVEL_FLOOR_DB,
   advanceLevel,
@@ -62,12 +70,14 @@ import {
   createLevelFollower,
   levelFraction,
   levelZone,
+  type IOutputLevel,
 } from './outputLevel';
 import { readTextInk, readSurface, useLiveSurface } from '../utils/theme';
 import {
   drawChannel,
   drawClipCap,
   drawSlot,
+  unlitLuminance,
   meterStyleMoves,
   standsInSlot,
 } from './meter/meterDraw';
@@ -75,6 +85,7 @@ import {
   type IChannelLevel,
   type IChannelRect,
   createPen,
+  meterInks,
   ladderRows,
 } from './meter/meterPaint';
 import { type IMeterPrint, drawMeterPrint } from './meter/meterPrint';
@@ -181,18 +192,26 @@ interface IOutputLevelMeterProps {
 }
 
 const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
-  const { isClipping, outputLevels } = useLiveAudioFrame();
+  // The two things this component prints, re-rendering it only when one of
+  // them turns. The levels themselves go straight to the canvas's targets
+  // (below): rendered, they woke this component thirty times a second.
+  const isClipping = useLiveAudioFrameSelector((frame) => frame.isClipping);
+  const isIdle = useLiveAudioFrameSelector(
+    (frame) => frame.outputLevels.length === 0,
+  );
+  const frames = useLiveAudioFrames();
   const onReadingRef = useRef(onReading);
   onReadingRef.current = onReading;
   const lastReadingRef = useRef('');
   const isIdleRef = useRef(true);
-  isIdleRef.current = outputLevels.length === 0;
+  isIdleRef.current = isIdle;
   const { readFrame } = useLiveAudioControl();
   const readFrameRef = useRef(readFrame);
   readFrameRef.current = readFrame;
   const { t } = useTranslation();
   const isHidden = useGraphMeterHidden();
-  const isEuphoric = useIsEuphoric(getStreakJoy(useRhythmRun().streak) >= 1);
+  // The colourful look, from the root as every painter reads it.
+  const isEuphoric = useIsRootEuphoric();
   const isEuphoricRef = useRef(isEuphoric);
   isEuphoricRef.current = isEuphoric;
 
@@ -202,7 +221,7 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
   // opens on, so the two visualisers agree about what the app looks like
   // before anybody has chosen anything.
   const migratedLegacyOffRef = useRef(false);
-  const [style, setStyle] = useState<TMeterCycleStyle>(() => {
+  const [darkStyle, setDarkStyle] = useState<TMeterCycleStyle>(() => {
     try {
       const stored = window.localStorage.getItem(METER_STYLE_KEY);
       if (
@@ -220,6 +239,18 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
       return 'fluid';
     }
   });
+  // A light window keeps a style of its own (`METER_STYLE_LIGHT_KEY`), so a
+  // walk across the Brightness gives each side back the meter chosen there.
+  const isLight = useLightWindow();
+  const [lightStyle, setLightStyle] = useState<TMeterCycleStyle>(() => {
+    try {
+      const stored = window.localStorage.getItem(METER_STYLE_LIGHT_KEY);
+      return isMeterCycleStyle(stored) ? stored : LIGHT_WINDOW_METER_STYLE;
+    } catch {
+      return LIGHT_WINDOW_METER_STYLE;
+    }
+  });
+  const style = isLight ? lightStyle : darkStyle;
   const isOff = style === 'off';
   const drawableStyle: MeterStyle = isOff ? 'fluid' : style;
   const styleRef = useRef<MeterStyle>(drawableStyle);
@@ -246,7 +277,9 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
   const cycleStyle = useCallback(
     (event: ReactMouseEvent<HTMLButtonElement>) => {
       const goingBack = event.ctrlKey || event.metaKey;
-      setStyle((current) => {
+      const setSide = isLight ? setLightStyle : setDarkStyle;
+      const key = isLight ? METER_STYLE_LIGHT_KEY : METER_STYLE_KEY;
+      setSide((current) => {
         const at = METER_CYCLE.indexOf(current);
         const direction = goingBack ? -1 : 1;
         const next =
@@ -254,14 +287,14 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
             (at + direction + METER_CYCLE.length) % METER_CYCLE.length
           ] ?? 'fluid';
         try {
-          window.localStorage.setItem(METER_STYLE_KEY, next);
+          window.localStorage.setItem(key, next);
         } catch {
           // Not worth failing a click over.
         }
         return next;
       });
     },
-    [],
+    [isLight],
   );
 
   // The buffered channel state, eased frame-to-frame so the meter carries
@@ -288,25 +321,25 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
   const followersRef = useRef([createLevelFollower(), createLevelFollower()]);
   const railedRef = useRef<boolean[]>([]);
 
-  useEffect(() => {
-    if (isOff) {
+  const takeLevels = useCallback((outputLevels: IOutputLevel[]) => {
+    if (isOffRef.current) {
       return;
     }
-    const isIdle = outputLevels.length === 0;
-    const channels = isIdle
-      ? [
-          {
-            levelDb: LEVEL_FLOOR_DB,
-            peakDb: LEVEL_FLOOR_DB,
-            isClipping: false,
-          },
-          {
-            levelDb: LEVEL_FLOOR_DB,
-            peakDb: LEVEL_FLOOR_DB,
-            isClipping: false,
-          },
-        ]
-      : outputLevels;
+    const channels =
+      outputLevels.length === 0
+        ? [
+            {
+              levelDb: LEVEL_FLOOR_DB,
+              peakDb: LEVEL_FLOOR_DB,
+              isClipping: false,
+            },
+            {
+              levelDb: LEVEL_FLOOR_DB,
+              peakDb: LEVEL_FLOOR_DB,
+              isClipping: false,
+            },
+          ]
+        : outputLevels;
     targetsRef.current = channels.map((channel, index) => {
       const level = levelFraction(channel.levelDb);
       const peak = levelFraction(channel.peakDb);
@@ -336,7 +369,7 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
     if (easedRef.current.length !== targetsRef.current.length) {
       easedRef.current = targetsRef.current.map((channel) => ({ ...channel }));
     }
-  }, [isOff, outputLevels]);
+  }, []);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const contextRef = useRef<CanvasRenderingContext2D | null>(null);
@@ -389,6 +422,16 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
         '#2e4f63',
       );
       const unlitColour = readSurface('--meter-unlit', '#1a3a4e');
+      // Every lit colour is held to read against an unlit lamp as this rail
+      // paints it (`meterInks`); the rail is the window's floor.
+      const inks = meterInks(
+        unlitLuminance(
+          readSurface('--surface-base', '#0b0f14'),
+          wellColour,
+          unlitColour,
+        ),
+        isLightWindow(),
+      );
       const fall = getEaseFactor(deltaMs, LEVEL_RELEASE_MS);
       const peakFall = getEaseFactor(deltaMs, PEAK_RELEASE_MS);
       let moving = false;
@@ -480,7 +523,7 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
       const footBand = 28;
       const rectY = labelBand;
       const rectHeight = Math.max(1, boxHeight - labelBand - footBand);
-      const pen = createPen(context, ratio, performance.now());
+      const pen = createPen(context, ratio, performance.now(), inks);
 
       for (let i = 0; i < channelCount; i += 1) {
         const rect: IChannelRect = {
@@ -539,10 +582,17 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
           ? undefined
           : t(METER_STYLE_NAME_KEYS[styleRef.current]).toUpperCase(),
         ink: textInk,
+        ceiling: inks.zones.over,
       };
       const printKey = `${backingWidth}x${backingHeight}@${ratio} ${JSON.stringify(print)}`;
-      if (printKey !== printKeyRef.current) {
-        printSheetRef.current ??= document.createElement('canvas');
+      // The sheet comes back empty from a loss of the GPU (`canvasLoss.ts`).
+      const isSheetEmptied =
+        printSheetRef.current !== null &&
+        takeCanvasEmptied(printSheetRef.current);
+      if (printKey !== printKeyRef.current || isSheetEmptied) {
+        printSheetRef.current ??= keepCanvasPicture(
+          document.createElement('canvas'),
+        );
         const sheet = printSheetRef.current;
         // Setting the size clears the sheet and its state, even at the
         // same size.
@@ -635,14 +685,34 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
   const unlitInk = useLiveSurface('--meter-unlit', '#1a3a4e');
   const scaleInk = useLiveSurface('--text-faint', '#bfd3e3');
 
-  // Kick the loop on new frames and on state that changes the drawing.
+  // Each new reading becomes the canvas's targets and wakes its loop, with no
+  // render between them. Only a new set of levels counts: a frame whose
+  // spectrum moved and whose meter rests leaves the targets where they are.
+  const takenLevelsRef = useRef<IOutputLevel[] | undefined>(undefined);
+  useLiveAudioFrameListener(({ outputLevels }) => {
+    if (outputLevels === takenLevelsRef.current) {
+      return;
+    }
+    takenLevelsRef.current = outputLevels;
+    takeLevels(outputLevels);
+    kickFrames();
+  });
+  // Switched back on, the meter takes the reading there is now: the ones that
+  // arrived while it was off were not taken.
+  useEffect(() => {
+    if (!isOff) {
+      takeLevels(frames.read().outputLevels);
+    }
+  }, [frames, isOff, takeLevels]);
+
+  // Kick the loop on state that changes the drawing.
   useEffect(() => {
     kickFrames();
   }, [
     isClipping,
     isEuphoric,
+    isOff,
     kickFrames,
-    outputLevels,
     style,
     wellInk,
     unlitInk,
@@ -653,7 +723,6 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
     return null;
   }
 
-  const isIdle = outputLevels.length === 0;
   const styleName = t(METER_STYLE_NAME_KEYS[style]);
   return (
     <button

@@ -1,0 +1,458 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+// The right pane's Lyrics tab (`LibraryLyricsTab`): timed lines that follow
+// the song, plain words to read, or where FluidEQ looked.
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+@use 'libraryTokens' as *;
+
+.library-lyrics {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+// The lines, as a teleprompter: the line being sung is held in the upper
+// third (`HOLD_AT` in `LibraryLyricsSynced`, 32% of the list), so the list
+// carries that much room above its first line and the rest below its last
+// for either to reach it, and its edges fade so a line arrives rather than
+// being cut.
+.library-lyrics__lines {
+  @include slim-scrollbar;
+  position: relative;
+  min-height: 0;
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  container-type: size;
+  list-style: none;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 14%,
+    #000 86%,
+    transparent
+  );
+
+  &::before,
+  &::after {
+    display: block;
+    content: '';
+  }
+
+  &::before {
+    height: 32cqh;
+  }
+
+  &::after {
+    height: 68cqh;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+    outline: none;
+  }
+}
+
+// The space between two stanzas, where the file leaves an empty line: room
+// and nothing in it, about half a line, so the verses part as they do in the
+// words as written (Ivan, 2026-11-15) - one, however many empty lines.
+.library-lyrics__stanza {
+  height: 14px;
+}
+
+// A line: the song's next lines in the quiet ink, the ones sung quieter, the
+// one being sung in full ink on a step of light with the accent's bar inset
+// on its leading edge — the rail's mark for "here". One size and one weight
+// for every state, so lighting a line never re-wraps it.
+.library-lyrics__line {
+  display: block;
+  width: 100%;
+  margin: 1px 0;
+  padding: 7px 10px 7px 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: $studio-t2;
+  font-family: inherit;
+  font-size: $studio-text-lead;
+  font-weight: $weight-semibold;
+  line-height: 1.45;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: $transition-control;
+
+  &:hover {
+    background: $studio-surface;
+    color: $text-primary;
+  }
+
+  &.is-past {
+    color: $studio-t3;
+  }
+
+  &.is-active {
+    @include studio-mark;
+    color: $text-primary;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+    outline: none;
+  }
+}
+
+// Inside the line being sung, a word lights as it is sung; the rest wait in
+// the quiet ink.
+.library-lyrics__line.is-active:has(.library-lyrics__word) {
+  color: $studio-t2;
+}
+
+.library-lyrics__word.is-sung {
+  color: $text-primary;
+}
+
+// The original's words under a line shown in another language: smaller,
+// regular and in the quiet ink, so the language the reader chose is read
+// first, and never lit word by word - what is sung is the line above it.
+// It takes the line's state with it, one step quieter.
+.library-lyrics__original {
+  display: block;
+  margin-top: 2px;
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+  font-weight: $weight-regular;
+  line-height: 1.4;
+}
+
+.library-lyrics__line.is-active .library-lyrics__original {
+  color: $studio-t2;
+}
+
+// The lines and the button back to the song: the box the button floats in.
+.library-lyrics__stage {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+// Back to the song, after the reader scrolled away: floated over the lines'
+// faded foot, on the floating line button's floor (`button-line-floating`):
+// over a lyric line, a clear button read as one more line drawn through the
+// words.
+//
+// From the lines' own box, above the tab's foot and its hairline (Ivan,
+// 2026-11-15: "put this button above the line"): measured 44px from the
+// whole tab's bottom, it landed on the foot once the foot grew a second row
+// (the source, then Open in Karaoke and Find other lyrics).
+.library-lyrics__follow.button {
+  position: absolute;
+  z-index: 1;
+  bottom: 12px;
+  left: 50%;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  @include button-line-floating;
+}
+
+// Plain words, to read: the reading size, the full ink, the file's own lines.
+.library-lyrics__plain {
+  @include slim-scrollbar;
+  min-height: 0;
+  flex: 1 1 auto;
+  padding: 6px 8px 12px;
+  overflow-y: auto;
+  color: $text-primary;
+  font-size: $studio-text-row;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+// Where the words came from, then what can be done with them: two rows, so
+// the source keeps the pane's whole width to name its file and the actions
+// never squeeze it to a word.
+.library-lyrics__foot {
+  display: flex;
+  min-width: 0;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 6px 0;
+  border-top: 1px solid $studio-hair;
+}
+
+.library-lyrics__source {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+  line-height: 1.5;
+
+  > span {
+    @include truncate;
+    min-width: 0;
+  }
+
+  .menu-icon {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 auto;
+    color: $secondary-default;
+  }
+
+  // Where imported words were kept is a sentence, not a file name: it wraps
+  // rather than losing the half that says why.
+  &.is-notice {
+    align-items: flex-start;
+
+    > span {
+      overflow: visible;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .menu-icon {
+      margin-top: 2px;
+    }
+  }
+
+  // Just kept: said in the reader's own ink until the song changes.
+  &.is-saved {
+    color: $studio-t2;
+  }
+}
+
+// The source, and Remove at its end: the one action that takes something
+// away stands beside the file it would take, apart from the two that bring
+// words in.
+.library-lyrics__source-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+
+  > .library-lyrics__source {
+    flex: 1 1 auto;
+  }
+}
+
+// A song's lyrics language, beside Remove (`LibraryLyricsLanguage`): sized to
+// its language's name, and never more than half the row, so the file it
+// names keeps the rest. Its face is the Library bar's quiet dropdown
+// (`_libraryWorkspace.scss`).
+.library-lyrics__language {
+  min-width: 0;
+  max-width: 50%;
+  // The file's name gives way first, cut with its ellipsis: a shrinking
+  // trigger broke "As recorded" onto a second line and grew the whole row.
+  flex: 0 0 auto;
+
+  .dropdown > [role='menu'] {
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}
+
+// Open in Karaoke and Find other lyrics: quiet, the tab's words being what
+// the eye is on. Each grows to fill its row: side by side where both labels
+// fit, one to a row across the pane's width where they do not (a longer
+// language, a narrower pane) — never two buttons wrapped ragged under each
+// other, and never a label cut.
+.library-lyrics__actions {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  > .button {
+    flex: 1 1 auto;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .menu-icon {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 auto;
+  }
+}
+
+// Square, an icon alone, the quiet outline every button here wears: it
+// shares its row with a sentence and takes no more of it than it needs.
+.library-lyrics__remove.button {
+  flex: 0 0 auto;
+  width: 28px;
+  min-height: 28px;
+  padding: 0;
+  justify-content: center;
+
+  .menu-icon {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+// Remove asked in the foot, where the actions were: the sentence, then the
+// answers, on the foot's own floor rather than a box dropped on the words.
+.library-lyrics__ask {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.library-lyrics__ask-text {
+  min-width: 0;
+  flex: 1 1 12rem;
+  margin: 0;
+  color: $studio-t2;
+  font-size: $studio-text-meta;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.library-lyrics__ask-buttons {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+
+.library-lyrics__action-note {
+  margin: 0;
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+  line-height: 1.5;
+}
+
+// Reading: said only if it lasts long enough to notice. The words almost
+// always arrive first, and then this never shows.
+.library-lyrics__reading {
+  animation: library-lyrics-arrive 0.2s ease 0.6s both;
+}
+
+@keyframes library-lyrics-arrive {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+// No lyrics, or other lyrics asked for: what was looked for, then where to
+// find words and how to bring them in (`LibraryLyricsFinder`). The column
+// scrolls as one, so the pane's height never clips the import at its foot.
+.library-lyrics.is-empty,
+.library-lyrics.is-finding,
+.library-lyrics.is-subtitles {
+  @include slim-scrollbar;
+  gap: 14px;
+  padding: 14px 0 12px;
+  overflow-y: auto;
+}
+
+// A file carried over the tab: the whole tab is the target, tinted with the
+// accent faintly and ringed by its hairline 4px outside the content, in the
+// pane's own padding — a ring drawn on the edge crowded the words against
+// it, and padding added for the drag would move every line while it lasts.
+.library-lyrics.is-drop-target {
+  border-radius: 6px;
+  background: $studio-select;
+  // The ring is an outline, not a second spread: under a translucent tint
+  // a spread ring shows through the whole band and reads 5px thick.
+  box-shadow: 0 0 0 4px $studio-select;
+  outline: 1px solid $secondary-default;
+  outline-offset: 4px;
+}
+
+// Read down one edge with the sections under it: centred, it stood apart
+// from the lists it now heads.
+.library-lyrics__empty-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 4px 6px 0;
+
+  .library-pane__note {
+    margin-inline: 0;
+  }
+
+  .library-lyrics__looked {
+    justify-content: flex-start;
+  }
+}
+
+.library-lyrics__back.button {
+  align-self: flex-start;
+  gap: 4px;
+  margin: 0 6px;
+  padding-left: 6px;
+
+  .menu-icon {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+.library-lyrics__none {
+  margin: 0;
+  color: $studio-t2;
+  font-size: $studio-text-tree;
+  font-weight: $weight-semibold;
+}
+
+.library-lyrics__looked {
+  display: flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    @include truncate;
+    max-width: 100%;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: $studio-surface;
+    color: $studio-t2;
+    font-size: $studio-text-meta;
+    line-height: 1.5;
+  }
+}

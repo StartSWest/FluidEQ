@@ -14,7 +14,13 @@ import {
   yoursGamingProfileId,
 } from '../../common/gaming';
 import type { TranslationKey } from '../../common/i18n/en';
-import { useDspSettings } from '../dsp/store';
+import { turnDspStage } from '../dsp/dspStageSwitch';
+import type { TDspSection } from '../dsp/sections';
+import {
+  persistDspSettings,
+  readDspSettings,
+  useDspSettings,
+} from '../dsp/store';
 import useOutputName from '../player/useOutputName';
 import { useFluidEqContext } from '../utils/FluidEqContext';
 import {
@@ -30,7 +36,7 @@ import {
   GamingProfilePick,
 } from './GamingGameHead';
 import GamingSaveMenu from './GamingSaveMenu';
-import GamingStageEditor from './GamingStageEditor';
+import GamingStageEditor, { patchPlayingRack } from './GamingStageEditor';
 import GamingStageRail from './GamingStageRail';
 import GamingStageWaiting from './GamingStageWaiting';
 import { gamingProfileEntry } from './gamingCatalog';
@@ -42,6 +48,7 @@ import usePlayingGamePreset from './usePlayingGamePreset';
 import {
   sayGameCopyChanged,
   sayGamingProfilesChanged,
+  useGameCopySound,
   useGameTuned,
 } from './useGamingData';
 
@@ -81,6 +88,7 @@ const GamingGamePanel = ({
   const yoursId = gamingProfileRef(profileId);
   const [stage, setStage] = useState<TGamingStage>('footsteps');
   const [busy, setBusy] = useState(false);
+  const copySound = useGameCopySound(game.id, profileId, isLoaded);
 
   const run = (work: () => Promise<void>) => {
     setBusy(true);
@@ -112,20 +120,31 @@ const GamingGamePanel = ({
     startFrom(id);
   };
 
-  const lamps = isLoaded
-    ? Object.fromEntries(
-        GAME_SOUND_PARTS.map((part) => [
-          part,
-          gamingStageIsOn(part, rack, {
-            hasBands: Object.values(filters).some((band) => band.gain !== 0),
-            tone,
-            hasCurve:
-              Boolean(headphone) ||
-              Boolean(headset) ||
-              playingPreset !== undefined,
-          }),
-        ]),
-      )
+  const playing = isLoaded
+    ? {
+        lamps: Object.fromEntries(
+          GAME_SOUND_PARTS.map((part) => [
+            part,
+            gamingStageIsOn(part, rack, {
+              hasBands: Object.values(filters).some((band) => band.gain !== 0),
+              tone,
+              hasCurve:
+                Boolean(headphone) ||
+                Boolean(headset) ||
+                playingPreset !== undefined,
+            }),
+          ]),
+        ),
+        // The edit the stage card's own switch makes, on the rack playing
+        // now, which is this game's copy (`GamingRackStage`).
+        onToggle: (section: TDspSection) =>
+          turnDspStage(
+            section,
+            readDspSettings(),
+            patchPlayingRack,
+            persistDspSettings,
+          ),
+      }
     : undefined;
 
   return (
@@ -225,16 +244,21 @@ const GamingGamePanel = ({
         <GamingStageRail
           active={stage}
           onSelect={setStage}
-          lamps={lamps}
+          playing={playing}
           tuned={tuned}
         />
         {isLoaded ? (
           <GamingStageEditor stage={stage} />
         ) : (
           <GamingStageWaiting
-            gameName={game.name}
+            game={game}
+            sound={copySound}
+            stage={stage}
             isBusy={busy}
-            onTryNow={() => run(() => putGameSoundOn(game, rack))}
+            onTune={(part) => {
+              setStage(part);
+              run(() => putGameSoundOn(game, rack));
+            }}
           />
         )}
       </div>

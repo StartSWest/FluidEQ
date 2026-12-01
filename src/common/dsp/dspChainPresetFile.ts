@@ -10,6 +10,7 @@ import {
   IEqSettings,
   clampDspSettings,
 } from './chain';
+import { clampPresetCurve } from './presetCurveClamp';
 
 export interface IDspChainPresetFile {
   format: 'fluideq-dsp-chain';
@@ -37,10 +38,13 @@ const FORMAT = 'fluideq-dsp-chain';
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
 
-/** A curve from anywhere, fit to play: every field clamped, no monitor on. */
+/**
+ * A curve from anywhere, fit to play: every field clamped, no monitor on, and
+ * as many bands as the main EQ takes, where it plays (`presetCurveClamp.ts`).
+ */
 export const portableDspCurve = (curve: unknown): IEqSettings | undefined =>
   isRecord(curve)
-    ? { ...clampDspSettings({ eq: curve }).eq, enabled: true, isolate: false }
+    ? { ...clampPresetCurve(curve), enabled: true, isolate: false }
     : undefined;
 
 /**
@@ -59,6 +63,12 @@ export const portableDspChainSettings = (
     enabled: true,
     presetId: '',
     crossfade: DSP_DEFAULTS.crossfade,
+    // The listener's level, not the chain's: a saved or shared chain carries
+    // none, and applying one keeps whatever Normalizer is on now.
+    normalizer: DSP_DEFAULTS.normalizer,
+    // And the Master, the listener's output level and ceiling: applying a
+    // saved or shared chain keeps whatever Master is on now.
+    master: DSP_DEFAULTS.master,
     denoise: { ...settings.denoise, isolate: false },
     deEsser: { ...settings.deEsser, isolate: false },
     eq: { ...settings.eq, isolate: false },

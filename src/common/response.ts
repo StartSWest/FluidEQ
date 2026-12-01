@@ -23,6 +23,15 @@ import {
   IGraphicEqPoint,
 } from './constants';
 import { clampGainWithin } from './correctionRange';
+import {
+  gainAtPhi,
+  gainAtSortedGraphicEqFrequency,
+  ITransferFuncCoeffs,
+  phiAt,
+  sortedGraphicEqPoints,
+} from './responseTerms';
+
+export type { ITransferFuncCoeffs } from './responseTerms';
 
 /**
  * Biquad magnitude response, shared by the graph and the config writer.
@@ -64,14 +73,6 @@ export const SAMPLE_FREQUENCIES: number[] = Array.from(
   { length: NUM_STEPS + 1 },
   (_value, index) => 10 ** (logStart + index * step),
 );
-
-export interface ITransferFuncCoeffs {
-  b0: number;
-  b1: number;
-  b2: number;
-  a1: number;
-  a2: number;
-}
 
 /** RBJ audio-EQ-cookbook coefficients for one filter. */
 export const getTFCoefficients = (
@@ -191,65 +192,7 @@ export const gainAtFrequency = (
   f: number,
   c: ITransferFuncCoeffs,
   sampleFrequency: number = RESPONSE_SAMPLE_FREQUENCY,
-): number => {
-  const { b0, b1, b2, a1, a2 } = c;
-  const phi = Math.sin((2 * Math.PI * f) / (2 * sampleFrequency)) ** 2;
-  const numerator =
-    (b0 + b1 + b2) ** 2 -
-    4 * (b0 * b1 + 4 * b0 * b2 + b1 * b2) * phi +
-    16 * b0 * b2 * phi * phi;
-  const denominator =
-    (1 + a1 + a2) ** 2 -
-    4 * (a1 + 4 * a2 + a1 * a2) * phi +
-    16 * a2 * phi * phi;
-
-  return 10 * Math.log10(numerator / denominator);
-};
-
-const sortedGraphicEqPoints = (points: IGraphicEqPoint[] | undefined) =>
-  (points ?? [])
-    .filter(
-      (point) =>
-        Number.isFinite(point.frequency) &&
-        point.frequency > 0 &&
-        Number.isFinite(point.gain),
-    )
-    .slice()
-    .sort((left, right) => left.frequency - right.frequency);
-
-const gainAtSortedGraphicEqFrequency = (
-  sorted: IGraphicEqPoint[],
-  frequency: number,
-): number => {
-  if (sorted.length === 0) {
-    return 0;
-  }
-  if (frequency <= sorted[0].frequency) {
-    return sorted[0].gain;
-  }
-  const last = sorted[sorted.length - 1];
-  if (frequency >= last.frequency) {
-    return last.gain;
-  }
-  let low = 0;
-  let high = sorted.length - 1;
-  while (high - low > 1) {
-    const middle = Math.floor((low + high) / 2);
-    if (sorted[middle].frequency <= frequency) {
-      low = middle;
-    } else {
-      high = middle;
-    }
-  }
-  const before = sorted[low];
-  const after = sorted[high];
-  const span = Math.log(after.frequency) - Math.log(before.frequency);
-  const progress =
-    span === 0 ? 0 : (Math.log(frequency) - Math.log(before.frequency)) / span;
-  return before.gain + (after.gain - before.gain) * progress;
-};
-
-/** Linear interpolation in log frequency, matching Equalizer APO GraphicEQ. */
+): number => gainAtPhi(phiAt(f, sampleFrequency), c);
 
 /**
  * How far a chain departs from flat, in either direction.
@@ -358,6 +301,51 @@ export interface ICombinedResponse {
   constantGain?: number;
 }
 
+/** Every stage of a chain that can be measured, each made ready once. */
+const measurableStages = ({
+  filters = [],
+  curves = [],
+  constantGain = 0,
+}: ICombinedResponse) => ({
+  coefficients: filters
+    .filter(
+      (filter) =>
+        Number.isFinite(filter.frequency) &&
+        Number.isFinite(filter.gain) &&
+        Number.isFinite(filter.quality),
+    )
+    .map((filter) => getTFCoefficients(filter as IFilter)),
+  // Sort each curve once. This runs on every filter drag and a measured
+  // convolution carries about a thousand points; sorting it again at every
+  // probe frequency would turn one response calculation into thousands of
+  // full sorts.
+  curves: curves
+    .filter((curve): curve is IGraphicEqPoint[] => Array.isArray(curve))
+    .map(sortedGraphicEqPoints)
+    .filter((curve) => curve.length > 0),
+  base: Number.isFinite(constantGain) ? constantGain : 0,
+});
+
+type TStages = ReturnType<typeof measurableStages>;
+
+/** The chain's gain at one frequency, every stage added in one order. */
+const totalAt = (
+  { coefficients, curves, base }: TStages,
+  frequency: number,
+) => {
+  let total = base;
+  if (coefficients.length > 0) {
+    const phi = phiAt(frequency, RESPONSE_SAMPLE_FREQUENCY);
+    coefficients.forEach((c) => {
+      total += gainAtPhi(phi, c);
+    });
+  }
+  curves.forEach((curve) => {
+    total += gainAtSortedGraphicEqFrequency(curve, frequency);
+  });
+  return total;
+};
+
 /**
  * The chain's gain at each of `frequencies`, in dB.
  *
@@ -367,92 +355,54 @@ export interface ICombinedResponse {
  * cannot drift apart in kind — and the one caller that compares their results
  * clamps to the peak, so a disagreement in degree can only ever resolve towards
  * less output rather than more.
- *
- * Curves are sorted once here for the same reason the peak does it once: a
- * measured convolution carries about a thousand points and this runs on every
- * filter drag.
  */
 export const getResponseGainAtFrequencies = (
-  { filters = [], curves = [], constantGain = 0 }: ICombinedResponse,
+  response: ICombinedResponse,
   frequencies: readonly number[],
 ): number[] => {
-  const coefficients = filters
-    .filter(
-      (filter) =>
-        Number.isFinite(filter.frequency) &&
-        Number.isFinite(filter.gain) &&
-        Number.isFinite(filter.quality),
-    )
-    .map((filter) => getTFCoefficients(filter as IFilter));
-  const usableCurves = curves
-    .filter((curve): curve is IGraphicEqPoint[] => Array.isArray(curve))
-    .map(sortedGraphicEqPoints)
-    .filter((curve) => curve.length > 0);
-  const base = Number.isFinite(constantGain) ? constantGain : 0;
-
-  return Array.from(frequencies, (frequency) => {
-    let total = base;
-    coefficients.forEach((c) => {
-      total += gainAtFrequency(frequency, c);
-    });
-    usableCurves.forEach((curve) => {
-      total += gainAtSortedGraphicEqFrequency(curve, frequency);
-    });
-    return total;
-  });
+  const stages = measurableStages(response);
+  return Array.from(frequencies, (frequency) => totalAt(stages, frequency));
 };
 
+/** One measurement of a chain: its shape on the probe grid and its peak. */
+export interface IChainResponse {
+  /** The chain's gain at each of `SAMPLE_FREQUENCIES`, in dB. */
+  atSamples: number[];
+  /** What `getCombinedResponsePeakGain` answers for the same chain. */
+  peak: number;
+}
+
 /**
- * The strict peak of every measurable stage at the same frequencies.
+ * The chain measured once, for every answer that is asked of the same chain.
  *
- * Peaks are combined before the maximum is selected. Adding each layer's own
- * maximum would reserve headroom for boosts that never coincide, while a
- * program-material weighting can leave a legal full-scale input above 0 dB.
- * Curve frequencies are added to the normal probe grid so a measured FIR peak
+ * The engine's automatic preamp asks three — the shape against the music,
+ * the peak that bounds it, and the peak again for the worst case beneath it
+ * — and each used to walk every band of every layer at every probe point on
+ * its own: three times the one sum, on every write the engine is sent.
+ *
+ * The peak is the strict peak of every measurable stage at the same
+ * frequencies. Peaks are combined before the maximum is selected. Adding each
+ * layer's own maximum would reserve headroom for boosts that never coincide,
+ * while a program-material weighting can leave a legal full-scale input above
+ * 0 dB. Curve frequencies are added to the probe grid so a measured FIR peak
  * cannot fall between the logarithmic samples.
  */
-export const getCombinedResponsePeakGain = (
+export const getChainResponse = (
   response: ICombinedResponse,
-): number => {
-  const { filters = [], curves = [], constantGain = 0 } = response;
-  const coefficients = filters
-    .filter(
-      (filter) =>
-        Number.isFinite(filter.frequency) &&
-        Number.isFinite(filter.gain) &&
-        Number.isFinite(filter.quality),
-    )
-    .map((filter) => getTFCoefficients(filter as IFilter));
-
-  // Sort each curve once. This calculation runs on every filter drag and a
-  // measured convolution carries about a thousand points; sorting it again at
-  // every probe frequency would turn one response calculation into thousands
-  // of full sorts.
-  const usableCurves = curves
-    .filter((curve): curve is IGraphicEqPoint[] => Array.isArray(curve))
-    .map(sortedGraphicEqPoints)
-    .filter((curve) => curve.length > 0);
+): IChainResponse => {
+  const stages = measurableStages(response);
+  const atSamples = SAMPLE_FREQUENCIES.map((frequency) =>
+    totalAt(stages, frequency),
+  );
+  const { constantGain = 0 } = response;
   const hasConstantGain = Number.isFinite(constantGain) && constantGain !== 0;
   if (
-    coefficients.length === 0 &&
-    usableCurves.length === 0 &&
+    stages.coefficients.length === 0 &&
+    stages.curves.length === 0 &&
     !hasConstantGain
   ) {
-    return 0;
+    return { atSamples, peak: 0 };
   }
-
-  const frequencies = new Set(SAMPLE_FREQUENCIES);
-  usableCurves.forEach((curve) =>
-    curve.forEach(({ frequency }) => {
-      if (
-        Number.isFinite(frequency) &&
-        frequency >= RESPONSE_START &&
-        frequency <= RESPONSE_END
-      ) {
-        frequencies.add(frequency);
-      }
-    }),
-  );
 
   /*
    * THE TRUE MAXIMUM, WHICH CAN BE NEGATIVE.
@@ -469,51 +419,63 @@ export const getCombinedResponsePeakGain = (
    * without any risk of clipping, since the loudest point lands exactly at 0.
    */
   let peak = -Infinity;
-  frequencies.forEach((frequency) => {
-    let total = Number.isFinite(constantGain) ? constantGain : 0;
-    coefficients.forEach((c) => {
-      total += gainAtFrequency(frequency, c);
-    });
-    usableCurves.forEach((curve) => {
-      total += gainAtSortedGraphicEqFrequency(curve, frequency);
-    });
+  const consider = (total: number) => {
     if (Number.isFinite(total) && total > peak) {
       peak = total;
     }
-  });
+  };
+  atSamples.forEach(consider);
+  const probed = new Set(SAMPLE_FREQUENCIES);
+  stages.curves.forEach((curve) =>
+    curve.forEach(({ frequency }) => {
+      if (
+        Number.isFinite(frequency) &&
+        frequency >= RESPONSE_START &&
+        frequency <= RESPONSE_END &&
+        !probed.has(frequency)
+      ) {
+        probed.add(frequency);
+        consider(totalAt(stages, frequency));
+      }
+    }),
+  );
 
   // No usable filter contributed anything, so there is no chain to speak of and
   // nothing to correct for. Zero rather than the sentinel, which would travel
   // out of here as an infinite preamp.
-  if (!Number.isFinite(peak)) {
-    return 0;
-  }
-  return Math.round(peak * 100) / 100;
+  return {
+    atSamples,
+    peak: Number.isFinite(peak) ? Math.round(peak * 100) / 100 : 0,
+  };
 };
+
+/** The loudest point of every measurable stage together (`getChainResponse`). */
+export const getCombinedResponsePeakGain = (
+  response: ICombinedResponse,
+): number => getChainResponse(response).peak;
 
 export const getChainPeakGain = (
   filters: Array<Pick<IFilter, 'type' | 'frequency' | 'gain' | 'quality'>>,
 ): number => getCombinedResponsePeakGain({ filters });
+
+/** A response with nothing in it, which no preamp should answer for. */
+export const isEmptyResponse = (response: ICombinedResponse) =>
+  (response.filters ?? []).length === 0 &&
+  (response.curves ?? []).every(
+    (curve) => !Array.isArray(curve) || curve.length === 0,
+  ) &&
+  (Number.isFinite(response.constantGain)
+    ? (response.constantGain ?? 0)
+    : 0) === 0;
+
+/** The worst-case preamp of a chain already measured (`getAutoPreAmpGain`). */
+export const autoPreAmpGainOf = (chain: IChainResponse): number =>
+  Math.round(-(chain.peak + AUTO_PREAMP_HEADROOM_DB) * 100) / 100;
 
 /**
  * Preamp that puts the measurable chain below full scale by the shared margin.
  * A genuinely empty chain remains at 0 dB instead of being attenuated merely
  * because automatic normalization is enabled.
  */
-export const getAutoPreAmpGain = (response: ICombinedResponse): number => {
-  const filters = response.filters ?? [];
-  const curves = (response.curves ?? []).filter(
-    (curve) => Array.isArray(curve) && curve.length > 0,
-  );
-  const constantGain = Number.isFinite(response.constantGain)
-    ? (response.constantGain ?? 0)
-    : 0;
-  if (filters.length === 0 && curves.length === 0 && constantGain === 0) {
-    return 0;
-  }
-  const gain = -(
-    getCombinedResponsePeakGain({ filters, curves, constantGain }) +
-    AUTO_PREAMP_HEADROOM_DB
-  );
-  return Math.round(gain * 100) / 100;
-};
+export const getAutoPreAmpGain = (response: ICombinedResponse): number =>
+  isEmptyResponse(response) ? 0 : autoPreAmpGainOf(getChainResponse(response));

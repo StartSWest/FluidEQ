@@ -26,6 +26,8 @@ const mockHost = {
   report: (_event: THostEvent) => undefined as void,
   registered: () => undefined as void,
   setVisible: jest.fn(),
+  setTouch: jest.fn(),
+  setCameraKey: jest.fn(),
   stop: jest.fn(),
 };
 
@@ -39,6 +41,7 @@ jest.mock('../../../main/wallpaper/nativeHost', () => ({
     _executable: string,
     _handle: Buffer,
     onEvent: (event: THostEvent) => void,
+    _onPointer: unknown,
     onRegistered?: () => void,
   ) => {
     mockHost.report = onEvent;
@@ -49,9 +52,11 @@ jest.mock('../../../main/wallpaper/nativeHost', () => ({
 
 /* eslint-disable import/first -- install the mocks first */
 import type {
+  IWallpaperDaylight,
   IWallpaperTuning,
   TWallpaperPause,
 } from '../../../common/wallpaper';
+import { WALLPAPER_CLOCK_DAYLIGHT } from '../../../common/wallpaper';
 import { createDesktopSurface } from '../../../main/wallpaper/surface';
 /* eslint-enable import/first */
 
@@ -61,6 +66,9 @@ const create = (
     tuning?: IWallpaperTuning;
     followsGraph?: boolean;
     daylight?: () => number | undefined;
+    brightness?: () => number | undefined;
+    ownDaylight?: IWallpaperDaylight;
+    paused?: boolean;
   } = {},
 ) => {
   const onFail = jest.fn();
@@ -74,16 +82,19 @@ const create = (
       wave: { height: 1, position: 0 },
       motion: 'music',
       ...(pause.followsGraph ? { followsGraph: true } : {}),
+      ...(pause.ownDaylight ? { daylight: pause.ownDaylight } : {}),
+      ...(pause.paused ? { paused: true } : {}),
     },
     performance: {
       frameRate: 'display',
-      resolution: 'auto',
-      autoFloor: 0.35,
-      upscaler: 'fsr',
-      smoothing: 'off',
+      quality: 'auto',
     },
+    cameraControl: { key: 'ctrl', move: 'drag', follow: false, orbit: 'off' },
     tuning: pause.tuning,
     daylight: pause.daylight ?? (() => undefined),
+    brightness: pause.brightness ?? (() => undefined),
+    locale: () => 'en',
+    scale: 1,
     scene: {
       pack: { id: 'aurora', version: 1 } as never,
       madeBy: 'fluideq',
@@ -294,6 +305,59 @@ describe('a desktop background appearing', () => {
  * ... only if follow graph is enabled for that screen"); any other keeps the
  * time its visualizer's author gave it.
  */
+// The person's own pause of a monitor (FluidWallpapers' one-engine design,
+// §6.2): it holds the scene still with its picture on the desktop, ahead of
+// every other reason, and lets go at once.
+describe("the person's pause", () => {
+  it('goes on the desktop with its first frame, held still, saying so', () => {
+    const { surface } = create({ paused: true });
+    // The page draws its first frame before the helper places it, so the
+    // monitor shows the scene's picture, never the plain desktop.
+    surface.drawn(1);
+    mockHost.report('ready');
+    mockHost.report('active');
+    expect(surface.phase()).toBe('paused');
+    expect(surface.pauseReason()).toBe('user');
+    expect(mockHost.setVisible).toHaveBeenLastCalledWith(true);
+    expect(mockWindow.showInactive).toHaveBeenCalledTimes(1);
+    expect(surface.choice().paused).toBe(true);
+  });
+
+  it('comes ahead of windows covering the monitor, and lets go on a retune', () => {
+    const { surface } = create();
+    surface.drawn(1);
+    mockHost.report('ready');
+    mockHost.report('paused');
+    expect(surface.pauseReason()).toBe('covered');
+    surface.retune({ ...surface.choice(), paused: true });
+    expect(surface.pauseReason()).toBe('user');
+    surface.retune({ ...surface.choice(), paused: false });
+    expect(surface.pauseReason()).toBe('covered');
+    mockHost.report('active');
+    expect(surface.phase()).toBe('running');
+    expect(surface.choice().paused).toBeUndefined();
+  });
+
+  it('lets go at once for another scene set without it', () => {
+    const { surface } = create();
+    surface.drawn(1);
+    mockHost.report('ready');
+    mockHost.report('active');
+    surface.retune({ ...surface.choice(), paused: true });
+    expect(surface.phase()).toBe('paused');
+    surface.changeScene(
+      {
+        lookId: 'premium:tide',
+        wave: { height: 1, position: 0 },
+        motion: 'music',
+      },
+      { pack: { id: 'tide', version: 1 } as never, madeBy: 'fluideq' },
+      undefined,
+    );
+    expect(surface.phase()).toBe('running');
+  });
+});
+
 describe('a desktop background and the time of day', () => {
   const running = (options: Parameters<typeof create>[0]) => {
     const made = create(options);
@@ -349,6 +413,92 @@ describe('a desktop background and the time of day', () => {
   });
 });
 
+/**
+ * A monitor that does not follow the graph plays its own time of day, from
+ * the graph's three choices (Ivan, 2026-11-08); one that follows is told the
+ * graph's whatever its own choice says.
+ */
+describe('a desktop background with a time of day of its own', () => {
+  const running = (options: Parameters<typeof create>[0]) => {
+    const made = create(options);
+    made.surface.drawn(1);
+    mockHost.report('ready');
+    mockHost.report('active');
+    mockWindow.webContents.send.mockClear();
+    return made;
+  };
+  const toldDaylight = () =>
+    mockWindow.webContents.send.mock.calls.map(
+      ([, state]) => (state as { daylight?: unknown }).daylight,
+    );
+  const same = { wave: { height: 1, position: 0 }, motion: 'music' } as const;
+
+  it('plays a Daylight set by hand, not the graph’s', () => {
+    const { surface } = running({
+      daylight: () => 90,
+      ownDaylight: { source: 'own', daylight: 25 },
+    });
+    expect(surface.surfaceState().daylight).toBe(25);
+    expect(surface.choice().daylight).toEqual({ source: 'own', daylight: 25 });
+  });
+
+  it('follows the window’s Brightness, and tells only a change of it', () => {
+    let brightness = 40;
+    const { surface } = running({
+      daylight: () => 90,
+      brightness: () => brightness,
+      ownDaylight: { source: 'brightness', daylight: 10 },
+    });
+    expect(surface.surfaceState().daylight).toBe(40);
+    mockWindow.webContents.send.mockClear();
+
+    brightness = 70;
+    surface.applyDaylight();
+    surface.applyDaylight();
+
+    expect(toldDaylight()).toEqual([70]);
+  });
+
+  it('plays its own Daylight until the window has said its Brightness', () => {
+    const { surface } = running({
+      brightness: () => undefined,
+      ownDaylight: { source: 'brightness', daylight: 35 },
+    });
+    expect(surface.surfaceState().daylight).toBe(35);
+  });
+
+  it('reads the clock on the monitor, told once as the word for it', () => {
+    const { surface } = running({
+      ownDaylight: { source: 'clock', daylight: 0 },
+    });
+    expect(surface.surfaceState().daylight).toBe(WALLPAPER_CLOCK_DAYLIGHT);
+  });
+
+  it('takes the graph’s while it follows, and its own again once it stops', () => {
+    const { surface } = running({
+      daylight: () => 80,
+      ownDaylight: { source: 'own', daylight: 20 },
+    });
+    const own = { source: 'own', daylight: 20 } as const;
+
+    surface.retune({ ...same, followsGraph: true, daylight: own });
+    surface.retune({ ...same, followsGraph: false, daylight: own });
+
+    expect(toldDaylight()).toEqual([80, 20]);
+  });
+
+  it('moves to another choice in place, telling the page and nothing else', () => {
+    const { surface } = running({
+      ownDaylight: { source: 'own', daylight: 20 },
+    });
+
+    surface.retune({ ...same, daylight: { source: 'own', daylight: 65 } });
+
+    expect(toldDaylight()).toEqual([65]);
+    expect(surface.choice().daylight).toEqual({ source: 'own', daylight: 65 });
+  });
+});
+
 describe('a desktop background changing and ending', () => {
   it('tells its page a new wave or motion without starting the scene again', () => {
     const { surface } = create();
@@ -368,11 +518,11 @@ describe('a desktop background changing and ending', () => {
         motion: 'calm',
         performance: {
           frameRate: 'display',
-          resolution: 'auto',
-          autoFloor: 0.35,
-          upscaler: 'fsr',
-          smoothing: 'off',
+          quality: 'auto',
         },
+        interactive: true,
+        camera: { move: 'drag', follow: false, orbit: 'off' },
+        locale: 'en',
       },
     );
     expect(surface.choice()).toEqual({
@@ -386,8 +536,8 @@ describe('a desktop background changing and ending', () => {
     expect(mockWindow.webContents.send).not.toHaveBeenCalled();
   });
 
-  /** The window's frame rate and resolution choice reaches the page the same way. */
-  it('tells its page the new frame rate and resolution, and only a new one', () => {
+  /** The window's frame rate and quality reach the page the same way. */
+  it('tells its page the new frame rate and quality, and only a new one', () => {
     const { surface } = create();
     surface.drawn(1);
     mockHost.report('ready');
@@ -397,10 +547,7 @@ describe('a desktop background changing and ending', () => {
 
     surface.retunePerformance({
       frameRate: 'thirty',
-      resolution: 'native',
-      autoFloor: 0.5,
-      upscaler: 'fsr',
-      smoothing: 'off',
+      quality: 'full',
     });
     expect(mockWindow.webContents.send).toHaveBeenCalledWith(
       'wallpaper-surface-changed',
@@ -411,43 +558,60 @@ describe('a desktop background changing and ending', () => {
         motion: 'music',
         performance: {
           frameRate: 'thirty',
-          resolution: 'native',
-          autoFloor: 0.5,
-          upscaler: 'fsr',
-          smoothing: 'off',
+          quality: 'full',
         },
+        interactive: true,
+        camera: { move: 'drag', follow: false, orbit: 'off' },
+        locale: 'en',
       },
     );
 
     mockWindow.webContents.send.mockClear();
     surface.retunePerformance({
       frameRate: 'thirty',
-      resolution: 'native',
-      autoFloor: 0.5,
-      upscaler: 'fsr',
-      smoothing: 'off',
+      quality: 'full',
     });
     expect(mockWindow.webContents.send).not.toHaveBeenCalled();
 
-    // The page draws by the scaler and the smoothing too: a choice that only
-    // swaps FSR for the plain stretch used to stop here.
+    // The page draws by the quality as much as by the rate: a choice that
+    // only moves the quality reaches it too.
     surface.retunePerformance({
       frameRate: 'thirty',
-      resolution: 'native',
-      autoFloor: 0.5,
-      upscaler: 'simple',
-      smoothing: 'fast',
+      quality: 'balanced',
     });
     expect(mockWindow.webContents.send).toHaveBeenCalledWith(
       'wallpaper-surface-changed',
       expect.objectContaining({
         performance: {
           frameRate: 'thirty',
-          resolution: 'native',
-          autoFloor: 0.5,
-          upscaler: 'simple',
-          smoothing: 'fast',
+          quality: 'balanced',
         },
+      }),
+    );
+  });
+
+  // How the window turns a scene: the page follows a change of the way at
+  // once, and is told nothing when nothing changed.
+  it('tells its page how the window turns a scene', () => {
+    const { surface } = create();
+    mockWindow.webContents.send.mockClear();
+    surface.retuneCameraControl({
+      key: 'ctrl',
+      move: 'drag',
+      follow: false,
+      orbit: 'off',
+    });
+    expect(mockWindow.webContents.send).not.toHaveBeenCalled();
+    surface.retuneCameraControl({
+      key: 'alt',
+      move: 'move',
+      follow: true,
+      orbit: 'off',
+    });
+    expect(mockWindow.webContents.send).toHaveBeenCalledWith(
+      'wallpaper-surface-changed',
+      expect.objectContaining({
+        camera: { move: 'move', follow: true, orbit: 'off' },
       }),
     );
   });

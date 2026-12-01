@@ -1,0 +1,376 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License version 3 or later.
+*/
+
+@use 'color' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+@use 'libraryTokens' as *;
+
+// The Scenes tab before signing in (`VisualizersSignedOut`): the gallery's
+// own cards behind (`assets/plus/gallery-ground.jpg`, remade each release by
+// `pnpm docs:gallery-ground`), darkened to a texture, and over it ONE flat
+// modal, the Library's (Ivan, 2026-11-25, mockup A: "a single modal like the
+// library screen", "with only the divider"). It was two panes of the
+// window's glass side by side, each its own raised card. The offer half's
+// rules are `VisualizersSignedOutOffer.scss`.
+
+// The page itself never scrolls: only `__scroll` does, and the gallery stays
+// still behind it.
+.signed-out {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  container: signed-out / inline-size;
+  border-radius: $card-radius;
+}
+
+// A column, so the modal's auto margins centre it when there is room and fall
+// to nothing when there is not: it then starts at the top and scrolls, where
+// centring would cut off its top.
+.signed-out__scroll {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 28px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  @include slim-scrollbar;
+}
+
+// From the top edge, the tab's full width, never stretched or cropped at the
+// top (Ivan, 2026-11-13: "it needs to start on top and be screen width,
+// leaving room on the bottom if necessary"). Its foot fades into the tab's
+// own floor, so a window taller than the picture ends in the floor colour.
+.signed-out__ground {
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 auto;
+  width: 100%;
+  height: auto;
+  mask-image: linear-gradient(180deg, #000 60%, transparent);
+  pointer-events: none;
+}
+
+// The gallery is texture, the modal is what is read (Ivan, 2026-11-13:
+// "more separated from the bg ... perhaps darken the bg more"): an even veil,
+// deeper still around the middle where the modal stands.
+.signed-out__veil {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(
+      70% 65% at 50% 45%,
+      color-mix(in srgb, $surface-base 55%, transparent),
+      transparent 75%
+    ),
+    color-mix(in srgb, $surface-base 70%, transparent);
+  pointer-events: none;
+}
+
+// THE MODAL: the Library's one surface - the section card's edge, corner and
+// face (`section-card`), laid solid over the floor as every modal is
+// (`solid-panel-face`) - and inside it two halves on that one tone, parted by
+// the Library rail's hairline alone (`.signed-out__offer`'s edge). No shadow,
+// no glow, no card inside it.
+.signed-out__modal {
+  @include solid-panel-face;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+  // Never shrunk to the tab: as tall as its content, so the column scrolls
+  // to the offer when the window is short.
+  flex: none;
+  width: 100%;
+  max-width: 1120px;
+  margin: auto;
+}
+
+// ---------------------------------------------------------------- the story
+
+// A column whose wall takes whatever height the offer beside it leaves, so
+// the two halves end together at every width (`.signed-out__wall`). Its own
+// width is what the wall's pictures are measured against (`cqi`).
+.signed-out__story {
+  --story-pad: 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  padding: 32px var(--story-pad) 34px;
+  container: signed-out-story / inline-size;
+}
+
+.signed-out__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: $text-accent;
+  font-size: $text-eyebrow;
+  font-weight: $weight-semibold;
+  @include tracking(0.12em);
+  text-transform: uppercase;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.signed-out__title {
+  margin: -6px 0 0;
+  color: $text-primary;
+  font-size: 1.55rem;
+  font-weight: $weight-bold;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.signed-out__line {
+  max-width: 52ch;
+  margin: 0;
+  color: $text-muted;
+  font-size: $text-lead;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+// Every glyph on the page alone, in the accent, with nothing under it - the
+// Library's empty state draws its features the same way. They sat on tinted
+// squares.
+.signed-out__glyph {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  color: $secondary-default;
+}
+
+// What needs no account and what one is for, side by side, before anything
+// else (Ivan, 2026-11-13: "make all very clear"): words, not tiles.
+.signed-out__sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px;
+  padding: 4px 0;
+}
+
+.signed-out__side {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 10px;
+  align-content: start;
+  color: $text-muted;
+  font-size: $text-small;
+  line-height: 1.5;
+
+  b {
+    color: $text-primary;
+    font-size: $text-body;
+    font-weight: $weight-semibold;
+  }
+
+  > span {
+    grid-column: 2;
+  }
+
+  // The free side's glyph a step quieter: the account is what is offered.
+  .signed-out__glyph {
+    grid-row: span 2;
+    margin-top: 1px;
+    color: $studio-t3;
+  }
+
+  &.is-account .signed-out__glyph {
+    color: $secondary-default;
+  }
+}
+
+// Narrow only: the way in under the headline, before anything is scrolled.
+.signed-out__quick {
+  display: none;
+}
+
+// Rows at least a 4:3 picture tall, measured from the story's width, so the
+// wall reserves its room before a picture has decoded; and growing into
+// whatever height the offer beside it leaves, so the story never ends above
+// the offer with a hole under it. At the modal's full width the two come out
+// level with the rows at their 4:3 floor; in a narrower window the offer's
+// words wrap taller and the pictures stand taller with them. Folded to one
+// column there is nothing beside it, and the rows stay at the floor.
+.signed-out__wall {
+  --wall-columns: 3;
+  display: grid;
+  flex: 1 0 auto;
+  grid-template-columns: repeat(var(--wall-columns), minmax(0, 1fr));
+  // `cqi` is the story's content box: its padding is already left out.
+  grid-auto-rows: minmax(
+    calc(
+      (100cqi - (var(--wall-columns) - 1) * 8px) / var(--wall-columns) * 0.75
+    ),
+    1fr
+  );
+  gap: 8px;
+}
+
+.signed-out__scene {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: $radius-m;
+  background: $surface-base;
+
+  img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  // The name on a soft fall of shade along the picture's foot rather than a
+  // black pill over it: the pill was a box on every picture.
+  figcaption {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 18px 10px 7px;
+    overflow: hidden;
+    color: $white;
+    font-size: $text-small;
+    font-weight: $weight-semibold;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    background: linear-gradient(180deg, transparent, rgba($black, 0.62));
+  }
+
+  // The lead scene, larger, its picture drifting the way the scene moves -
+  // and standing still while nobody can see it (`is-still`, `useShown`).
+  // The app's Animations switch stops it with every other animation.
+  &.is-lead {
+    grid-row: span 2;
+    grid-column: span 2;
+
+    img {
+      animation: signed-out-drift 14s ease-in-out infinite alternate;
+    }
+
+    figcaption {
+      padding: 30px 14px 11px;
+      font-size: $text-body;
+    }
+  }
+
+  &.is-still img {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes signed-out-drift {
+  from {
+    transform: scale(1.02) translate(0, 0);
+  }
+
+  to {
+    transform: scale(1.12) translate(-2%, -2%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signed-out__scene.is-lead img {
+    animation: none;
+  }
+}
+
+// Where a scene plays: a glyph and a few words each, no chip.
+.signed-out__places {
+  display: grid;
+  gap: 9px;
+}
+
+.signed-out__places-title {
+  color: $text-primary;
+  font-size: $text-body;
+  font-weight: $weight-semibold;
+}
+
+.signed-out__place-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: $text-muted;
+    font-size: $text-small;
+  }
+}
+
+// Narrow: one column. The way in under the headline, the offer after the
+// scenes, the hairline across between them.
+@container signed-out (max-width: 760px) {
+  .signed-out__scroll {
+    padding: 14px;
+  }
+
+  .signed-out__modal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .signed-out__story {
+    --story-pad: 20px;
+    padding-top: 22px;
+    padding-bottom: 24px;
+  }
+
+  .signed-out__title {
+    font-size: 1.3rem;
+  }
+
+  .signed-out__sides {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .signed-out__quick {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+  }
+}
+
+@container signed-out (max-width: 420px) {
+  .signed-out__scroll {
+    padding: 10px;
+  }
+
+  .signed-out__story {
+    --story-pad: 14px;
+    padding-top: 18px;
+    padding-bottom: 20px;
+  }
+
+  .signed-out__wall {
+    --wall-columns: 2;
+  }
+
+  // Five pictures under the lead in two columns leave one alone: it takes
+  // the whole row rather than a hole beside it.
+  .signed-out__scene:last-child {
+    grid-column: span 2;
+  }
+}

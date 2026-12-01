@@ -332,7 +332,11 @@ const main = async () => {
 
   if (started) {
     check(
-      handshake?.backend === 'wasapi-shared',
+      // Windows has the one backend; Linux picks PipeWire or ALSA at launch.
+      (process.platform === 'linux'
+        ? ['pipewire', 'alsa']
+        : ['wasapi-shared']
+      ).includes(handshake?.backend ?? ''),
       `the compiled backend is reported (${handshake?.backend})`,
     );
     const negotiatedRate = acks[5]?.sanitizedValue ?? 0;
@@ -350,13 +354,19 @@ const main = async () => {
     });
 
     const live = telemetry.slice(telemetryBefore);
-    check(live.length > 0, `telemetry arrives while the device runs (${live.length} frames)`);
+    check(
+      live.length > 0,
+      `telemetry arrives while the device runs (${live.length} frames)`,
+    );
     const latest = live[live.length - 1];
     check(
       latest?.sampleRate === negotiatedRate,
       'telemetry reports the negotiated rate, not the requested one',
     );
-    check((latest?.channels ?? 0) >= 1, `channels reported (${latest?.channels})`);
+    check(
+      (latest?.channels ?? 0) >= 1,
+      `channels reported (${latest?.channels})`,
+    );
     check(latest?.xruns === 0, `no underruns in 750ms (${latest?.xruns})`);
     check(
       latest?.peak[0] === 0 && latest?.peak[1] === 0,

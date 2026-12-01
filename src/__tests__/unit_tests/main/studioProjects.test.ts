@@ -224,3 +224,24 @@ describe('the picture cache', () => {
     expect(cache.get('a')).toBeUndefined();
   });
 });
+
+describe('a project taken off the list', () => {
+  it('is remembered as taken off, and put back only when opened by hand', () => {
+    let list = withFolder({ projects: [] }, folderAt('city'), 1);
+    list = withFolder(list, folderAt('sea'), 2);
+    const sea = list.projects.find(
+      (project) => project.folder === folderAt('sea'),
+    );
+    list = without(list, sea?.id ?? '');
+    expect(list.forgotten).toEqual([folderAt('sea')]);
+    // The rest of the list is kept whole, the open project moving on.
+    expect(list.projects.map((project) => project.folder)).toEqual([
+      folderAt('city'),
+    ]);
+    writeProjectList(file(), list);
+    expect(readProjectList(file()).forgotten).toEqual([folderAt('sea')]);
+    // Opened again by hand, it is no longer forgotten.
+    list = withFolder(list, folderAt('sea'), 3);
+    expect(list.forgotten).toBeUndefined();
+  });
+});

@@ -16,6 +16,10 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+// Type-only: `makerPitchView.ts` reads this module's range constants, so a
+// value import back would be a cycle.
+import type { IMakerPitchWindow } from './makerPitchView';
+
 /**
  * The bands stacked above the pitch grid, in pixels from the canvas top.
  *
@@ -24,8 +28,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
  * They were loose constants beside the component's unrelated ones; the paint
  * and the hit-testing both measure against them, so they belong with the rest
  * of the geometry.
+ *
+ * The first band starts 4 px down, against the toolbar's hairline: it was 9,
+ * an empty strip above the waves (Ivan, 2026-11-15: "reduce padding on top").
  */
-export const WAVEFORM_TOP = 9;
+export const WAVEFORM_TOP = 4;
 /**
  * Tall enough for three readable rows — the mix, the backing track and the
  * voice a separation produces — at ~25 px each. It was 27 px, sized for one
@@ -86,14 +93,37 @@ export const COMPACT_LYRIC_LANE_HEIGHT = 22;
 // does that.
 export const TRANSLATION_LANE_HEIGHT = LYRIC_LANE_HEIGHT;
 
-/** Room for the piano keys down the left edge. */
-const PLOT_LEFT = 54;
+/**
+ * The pitch mini-map's column, against the left edge: wide enough to draw
+ * the whole song's notes inside it under the window onto the grid, as the
+ * song strip under the canvas draws them under its window onto time (Ivan,
+ * 2026-11-15: "make it like the horizontal one, covering the notes so I can
+ * see them inside", then "put that on the left and the notes on the right
+ * of it"). An 8px bar with nothing in it read as a stray line.
+ */
+export const PITCH_STRIP_LEFT = 2;
+export const PITCH_STRIP_WIDTH = 22;
+
+/** Where the note names end, right-aligned, past the strip: room for the
+ * widest ("G#5" at 10px is 20px) and a gap on each side of it. */
+export const OCTAVE_LABEL_RIGHT = PITCH_STRIP_LEFT + PITCH_STRIP_WIDTH + 27;
+
+/** The plot starts just past the names; nothing else stands in the gutter
+ * (Ivan, 2026-11-15: "less left padding"). */
+export const PLOT_LEFT = OCTAVE_LABEL_RIGHT + 6;
 
 /** A margin on the right, so the last note is not flush against the frame. */
 const PLOT_RIGHT_INSET = 18;
 
 /** Room under the plot for the time ruler. */
-const PLOT_BOTTOM_INSET = 28;
+export const PLOT_BOTTOM_INSET = 28;
+
+/**
+ * The gap between the last lyric lane and the top of the note grid. A note's
+ * name is drawn just above it, so a note at the top of the grid keeps its
+ * name inside this gap and never over the lyrics.
+ */
+export const PLOT_TOP_GAP = 10;
 
 /** The pitch range the grid covers, in MIDI note numbers. */
 export const MIN_NOTE_MIDI = 24;
@@ -162,6 +192,11 @@ export interface IMakerPlotInput {
   headerHeight: number;
   viewStartMs: number;
   visibleViewDurationMs: number;
+  /**
+   * The pitch the grid shows, bottom to top; see `makerPitchView.ts`. The
+   * whole grid when left out, for a caller that reads only the time axis.
+   */
+  pitchWindow?: IMakerPitchWindow;
 }
 
 export interface IMakerPlot {
@@ -171,6 +206,11 @@ export interface IMakerPlot {
   top: number;
   bottom: number;
   height: number;
+  /** The pitch at the plot's bottom edge and at its top edge. */
+  lowMidi: number;
+  highMidi: number;
+  /** How many pixels one semitone takes at this zoom. */
+  semitoneHeight: number;
   /** Milliseconds to a horizontal pixel. */
   timeX: (timeMs: number) => number;
   /** A MIDI note number to a vertical pixel. */
@@ -204,6 +244,7 @@ export const makerPlot = ({
   headerHeight,
   viewStartMs,
   visibleViewDurationMs,
+  pitchWindow = { lowMidi: MIN_NOTE_MIDI, highMidi: MAX_NOTE_MIDI },
 }: IMakerPlotInput): IMakerPlot => {
   const left = PLOT_LEFT;
   const right = width - PLOT_RIGHT_INSET;
@@ -211,7 +252,9 @@ export const makerPlot = ({
   const top = headerHeight;
   const bottom = height - PLOT_BOTTOM_INSET;
   const plotHeight = Math.max(1, bottom - top);
-  const midiSpan = MAX_NOTE_MIDI - MIN_NOTE_MIDI;
+  const { lowMidi, highMidi } = pitchWindow;
+  // Guarded like the width: a window of no span would divide by zero.
+  const midiSpan = Math.max(1e-6, highMidi - lowMidi);
 
   return {
     left,
@@ -220,11 +263,25 @@ export const makerPlot = ({
     top,
     bottom,
     height: plotHeight,
+    lowMidi,
+    highMidi,
+    semitoneHeight: plotHeight / midiSpan,
     timeX: (timeMs) =>
       left + ((timeMs - viewStartMs) / visibleViewDurationMs) * plotWidth,
-    noteY: (midi) => top + ((MAX_NOTE_MIDI - midi) / midiSpan) * plotHeight,
+    noteY: (midi) => top + ((highMidi - midi) / midiSpan) * plotHeight,
     xTime: (x) =>
       viewStartMs + ((x - left) / plotWidth) * visibleViewDurationMs,
-    yNote: (y) => MAX_NOTE_MIDI - ((y - top) / plotHeight) * midiSpan,
+    yNote: (y) => highMidi - ((y - top) / plotHeight) * midiSpan,
   };
+};
+
+/**
+ * The semitone a press at `y` lands on: the nearest row, kept to the rows
+ * the pitch window shows and to the grid's range. The note painter commits
+ * this and the draft overlay draws it, so the two cannot disagree.
+ */
+export const makerPitchAtY = (plot: IMakerPlot, y: number): number => {
+  const lowestRow = Math.max(MIN_NOTE_MIDI, Math.ceil(plot.lowMidi - 1e-6));
+  const highestRow = Math.min(MAX_NOTE_MIDI, Math.floor(plot.highMidi + 1e-6));
+  return Math.max(lowestRow, Math.min(highestRow, Math.round(plot.yNote(y))));
 };

@@ -7,11 +7,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useEffect, useRef } from 'react';
 import {
   useLiveAudioCapture,
-  useLiveAudioFrame,
+  useLiveAudioFrameListener,
 } from '../audio/LiveAudioContext';
+import type { IChartPointData } from '../graph/ChartController';
 import { getBandLevel } from '../utils/bandLevel';
 
 interface IBand {
+  /** The band's lit core (`.range__glow`), whose opacity is the level. */
   element: HTMLElement;
   frequency: number;
   /** What it was last told; -1 until it has been told anything. */
@@ -22,11 +24,17 @@ interface IBand {
  * Each band's slider lit by its own frequency (Ivan, 2026-09-26: "no need
  * for the meters next to slider just blink the freq inside the slider").
  *
- * Every band in the row gets `--band-level`, the music at its frequency
- * (`getBandLevel`), and its track's core takes its light from that
- * (`.range__glow`). It used to be written only in euphoria, for a glow round
- * the track; it is the sliders' own now, so it is written whenever the bands
- * are on screen.
+ * Every band's lit core (`.range__glow`) is given the music at its frequency
+ * (`getBandLevel`) as its opacity. It used to be written only in euphoria,
+ * for a glow round the track; it is the sliders' own now, so it is written
+ * whenever the bands are on screen.
+ *
+ * On the core itself, not as `--band-level` on the band: a custom property
+ * written on the band restyled everything in it - the slider, its scale,
+ * its labels - each time the level stepped, about seventeen times a second
+ * a band, where the core's own opacity restyles one empty element and the
+ * compositor does the rest. Measured in the running window at 240 Hz
+ * (2026-11-16), with music on the EQ page.
  *
  * Its own component for the reason `EuphoriaGlow` split its audio half out:
  * the live frame re-renders its subscriber about twenty times a second, and
@@ -45,7 +53,6 @@ const BandLevels = ({
   row: HTMLElement | null;
 }) => {
   useLiveAudioCapture();
-  const { graphPoints } = useLiveAudioFrame();
   const bands = useRef<IBand[]>([]);
 
   // Read again whenever the row's bands change — one added or removed, a new
@@ -62,11 +69,18 @@ const BandLevels = ({
     const readRow = () => {
       bands.current = Array.from(
         row.querySelectorAll<HTMLElement>('.bandWrapper'),
-      ).map((element) => ({
-        element,
-        frequency: Number(element.dataset.frequency),
-        published: -1,
-      }));
+      ).flatMap((band) => {
+        const glow = band.querySelector<HTMLElement>('.range__glow');
+        return glow
+          ? [
+              {
+                element: glow,
+                frequency: Number(band.dataset.frequency),
+                published: -1,
+              },
+            ]
+          : [];
+      });
     };
     readRow();
     const watch = new MutationObserver(readRow);
@@ -78,12 +92,19 @@ const BandLevels = ({
     return () => {
       watch.disconnect();
       bands.current.forEach(({ element }) =>
-        element.style.removeProperty('--band-level'),
+        element.style.removeProperty('opacity'),
       );
     };
   }, [row]);
 
-  useEffect(() => {
+  // Each frame handed straight here: as a render it was this component thirty
+  // times a second, to write a style on the bands whose step changed.
+  const lastPointsRef = useRef<IChartPointData[] | undefined>(undefined);
+  useLiveAudioFrameListener(({ graphPoints }) => {
+    if (graphPoints === lastPointsRef.current) {
+      return;
+    }
+    lastPointsRef.current = graphPoints;
     // No spectrum is silence, or no capture: every core goes back to its
     // resting light rather than holding whatever the music was doing when
     // it stopped.
@@ -96,10 +117,10 @@ const BandLevels = ({
           : 0;
       if (level !== band.published) {
         band.published = level;
-        band.element.style.setProperty('--band-level', String(level));
+        band.element.style.opacity = String(level);
       }
     }
-  }, [graphPoints]);
+  });
 
   return null;
 };

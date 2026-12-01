@@ -15,14 +15,31 @@ const account = {
 
   'account.signIn': 'Entrar',
   'account.signUp': 'Criar conta',
-  'account.signInHint':
-    'Sua senha vai diretamente para o serviço de contas e não fica salva em nenhum lugar do app.',
-  'account.signUpHint':
-    'Um código de seis dígitos segue para esse endereço. Digite-o aqui para terminar.',
   'account.working': 'Um momento…',
   'account.signOut': 'Sair',
   'account.signOut.confirm': 'Sair desta conta?',
   'account.signOut.detail': 'Você pode entrar de novo quando quiser.',
+  'account.suspended.failed':
+    'Não foi possível pedir o reembolso. Tente de novo.',
+  'account.suspended.until': 'até {date}',
+  'account.suspended.daysLeft.other': 'Faltam {count} dias',
+  'account.suspended.daysLeft.many': 'Faltam {count} dias',
+  'account.suspended.daysLeft.few': 'Faltam {count} dias',
+  'account.suspended.daysLeft.one': 'Falta {count} dia',
+  'account.suspended.asked':
+    'Reembolso pedido: {amount}. Ele chegará em {date}, quando a conta for apagada.',
+  'account.suspended.ask': 'Pedir reembolso',
+  'account.suspended.maker':
+    'Suas cenas não estão mais na galeria, e o que você tinha a receber foi cancelado.',
+  'account.suspended.paid': 'Você pagou nesses dias',
+  'account.suspended.bodyAsked':
+    'Sua conta está suspensa por violar as regras. Você não pode mais usá-la nem comprar.',
+  'account.suspended.bodyNothing':
+    'Sua conta está suspensa por violar as regras. Você não pode mais usá-la nem comprar. Em {until}, sua conta será apagada.',
+  'account.suspended.body':
+    'Sua conta está suspensa por violar as regras. Você não pode mais usá-la nem comprar. Você pode pedir o reembolso do que pagou entre {from} e {to} até {until}. Nesse dia, sua conta será apagada.',
+  'account.suspended.title': 'Conta suspensa',
+  'account.suspended.eyebrow': 'Conta',
   'account.signOut.detailPlus':
     'Suas cenas ficam bloqueadas aqui até você entrar de novo.',
   'account.signOut.kept': 'Nada é apagado deste computador.',
@@ -34,6 +51,9 @@ const account = {
   'account.scenes.empty':
     'As cenas que você obtiver ficam suas para sempre e tocam no gráfico a partir daqui.',
   'account.scenes.playing': 'Tocando',
+  'account.scenes.unpublished': 'Despublicada',
+  'account.scenes.unpublishedHint':
+    'Quem a criou tirou-a da galeria. Continua sendo sua.',
   'account.scenes.play': 'Tocar {name} no gráfico',
   'account.published.title': 'Publicadas',
   'account.published.live': 'Na galeria',
@@ -49,12 +69,11 @@ const account = {
     'nunca é mostrado a ninguém — só para entrar e para os códigos',
   'account.field.password': 'Senha',
   'account.field.passwordHint': 'pelo menos {count} caracteres',
-  'account.field.name': 'Nome',
-  'account.field.optional': 'opcional',
+  'account.field.showPassword': 'Mostrar senha',
+  'account.field.hidePassword': 'Ocultar senha',
   'account.field.code': 'Código do email',
 
   'account.code.sent': 'Enviamos um código de seis dígitos para {email}.',
-  'account.code.confirm': 'Confirmar',
   'account.code.sendAgain': 'Enviar o código de novo',
   'account.code.sentAgain': 'Enviado de novo',
   'account.code.otherEmail': 'Usar outro email',
@@ -62,9 +81,11 @@ const account = {
     'Não chegou nada? Veja a pasta de spam. E se você já tinha uma conta com este endereço, nenhum código é enviado: entre em vez disso.',
 
   'account.forgot.link': 'Esqueceu a senha?',
+  'account.forgot.title': 'Redefina sua senha',
   'account.forgot.lead':
     'Digite o endereço com que você se cadastrou e um código segue para lá.',
   'account.forgot.submit': 'Enviar código de redefinição',
+  'account.reset.title': 'Escolha uma nova senha',
   'account.reset.sent':
     'Enviamos um código de seis dígitos para {email}. Digite-o aqui com sua nova senha.',
   'account.reset.submit': 'Definir nova senha',
@@ -96,18 +117,62 @@ const account = {
 
   'account.plus.eyebrow': 'FluidEQ',
 
-  'account.perk.looks': 'Cenas que são suas para sempre, um crédito cada.',
-  'account.perk.visualizers':
-    'Visualizadores: as cenas que os membros criam, abertas a todas as contas.',
   // Signing in with Google, in the browser (main/account/googleSignIn.ts).
   'account.google': 'Continuar com o Google',
-  'account.or': 'ou',
-  'account.google.waiting': 'Termine de entrar com o Google no seu navegador.',
+  'account.google.waitingTitle': 'Conclua no seu navegador',
+  'account.google.waitingBody':
+    'O Google está aberto no seu navegador. O FluidEQ faz você entrar sozinho assim que você terminar lá.',
   'account.google.cancel': 'Cancelar',
+  // The sign-in screens Ivan approved on 2026-11-13 (`AccountWelcome`).
+  'account.welcome.createTitle.one': 'Sua cena grátis está esperando',
+  'account.welcome.createTitle.few': 'Suas {count} cenas estão esperando',
+  'account.welcome.createTitle.many': 'Suas {count} cenas estão esperando',
+  'account.welcome.createTitle.other': 'Suas {count} cenas estão esperando',
+  'account.welcome.createLine.one':
+    'Uma conta grátis começa com {count} crédito. Ele vale uma cena para você guardar para sempre.',
+  'account.welcome.createLine.few':
+    'Uma conta grátis começa com {count} créditos. Cada um vale uma cena para você guardar para sempre.',
+  'account.welcome.createLine.many':
+    'Uma conta grátis começa com {count} créditos. Cada um vale uma cena para você guardar para sempre.',
+  'account.welcome.createLine.other':
+    'Uma conta grátis começa com {count} créditos. Cada um vale uma cena para você guardar para sempre.',
+  'account.welcome.step.create': 'Crie sua conta',
+  'account.welcome.step.confirm': 'Confirme seu email',
+  'account.welcome.step.pick.one': 'Escolha sua cena',
+  'account.welcome.step.pick.few': 'Escolha suas {count} cenas',
+  'account.welcome.step.pick.many': 'Escolha suas {count} cenas',
+  'account.welcome.step.pick.other': 'Escolha suas {count} cenas',
+  'account.welcome.backTitle': 'Que bom ver você de novo',
+  'account.welcome.backLine':
+    'Suas cenas, seus créditos e seus projetos do Estúdio estão onde você deixou.',
+  'account.welcome.back.scenes':
+    'Suas cenas tocam em todo computador em que você entrar',
+  'account.welcome.back.credits': 'Seus créditos, prontos para usar',
+  'account.welcome.back.studio': 'Suas cenas do Estúdio e a galeria',
+  'account.welcome.free':
+    'O equalizador e o áudio do FluidEQ continuam grátis, com ou sem conta.',
+  'account.google.note':
+    'O mais rápido: um clique, nenhuma senha para lembrar.',
+  'account.or.email': 'ou com seu email',
+  'account.signUp.withEmail': 'Criar conta com email',
+  'account.signIn.withEmail': 'Entrar com email',
+  'account.signUp.terms':
+    'Ao criar uma conta, você aceita os Termos e a Política de privacidade.',
+  'account.code.step': 'Passo 2 de 3',
+  'account.code.title': 'Veja seu email',
+  'account.code.confirmEmail': 'Confirmar meu email',
   'account.error.googleUnfinished':
     'A entrada com o Google não foi concluída. Tente de novo ou use seu e-mail.',
   'account.google.doneTitle': 'Você entrou',
   'account.google.doneBody': 'Você pode fechar esta aba e voltar ao FluidEQ.',
+  'account.google.doneInvite.one':
+    'Contas novas começam com {count} crédito grátis para cenas no FluidEQ.',
+  'account.google.doneInvite.few':
+    'Contas novas começam com {count} créditos grátis para cenas no FluidEQ.',
+  'account.google.doneInvite.many':
+    'Contas novas começam com {count} créditos grátis para cenas no FluidEQ.',
+  'account.google.doneInvite.other':
+    'Contas novas começam com {count} créditos grátis para cenas no FluidEQ.',
   'account.google.failedTitle': 'A entrada não foi concluída',
   'account.google.failedBody':
     'Volte ao FluidEQ para tentar de novo ou entre com seu e-mail.',

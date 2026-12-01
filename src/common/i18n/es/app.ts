@@ -29,6 +29,19 @@ const app: Partial<Dictionary> = {
   'recovery.quit': 'Salir',
   'recovery.copy': 'Copiar detalles',
   'recovery.history': 'Fallos anteriores',
+  'startFailure.title': 'FluidEQ no pudo iniciarse',
+  'startFailure.lead':
+    'Se cerró varias veces seguidas al iniciarse, así que dejó de intentarlo. Enviar el informe ayuda a arreglarlo: lleva el registro desde tu último informe, sin datos personales.',
+  'startFailure.cause': 'Qué falló',
+  'startFailure.unknown': 'No se registró ningún error.',
+  'startFailure.send': 'Enviar informe',
+  'startFailure.sent':
+    'El informe está en tu portapapeles y la página para enviarlo está abierta. Gracias.',
+  'startFailure.sendFailed':
+    'No se pudo preparar el informe. Abre la carpeta del registro y adjunta el registro.',
+  'startFailure.logs': 'Abrir carpeta del registro',
+  'startFailure.retry': 'Reintentar',
+  'startFailure.quit': 'Salir',
   'app.tagline': 'Tu sonido. En cada dispositivo. Automáticamente.',
   'app.knob.type': 'Haz clic para escribir un valor',
   'app.actions': 'Acciones de FluidEQ',
@@ -69,7 +82,7 @@ const app: Partial<Dictionary> = {
   'app.menu.resetSettings': 'Restablecer todos los ajustes…',
   'settingsReset.title': '¿Restablecer todos los ajustes?',
   'settingsReset.body':
-    'La gráfica y los visualizadores, Colores de la ventana, el reproductor, la Biblioteca, dónde quedó cada página, Animaciones, Iniciar con Windows, el fondo de escritorio e Iluminación dinámica vuelven a como empieza FluidEQ recién instalado.',
+    'La gráfica y sus escenas, Colores de la ventana, el reproductor, la Biblioteca, dónde quedó cada página, Animaciones, Iniciar con Windows, el fondo de escritorio e Iluminación dinámica vuelven a como empieza FluidEQ recién instalado.',
   'settingsReset.kept':
     'Tu EQ, tus presets, curvas y DSP se quedan como están, igual que tus salidas, el motor de audio, el idioma y todo lo que guardaste.',
   'settingsReset.action': 'Restablecer ajustes',
@@ -91,7 +104,7 @@ const app: Partial<Dictionary> = {
     '{place}: {name}, {ms} ms por fotograma a {fps} fps, dibujado a {drawn} para {shown}',
   'app.processes.sceneRate':
     '{place}: {name} a {fps} fps, dibujado a {drawn} para {shown}',
-  'app.processes.place.graph': 'Visualizador de la gráfica',
+  'app.processes.place.graph': 'Escena de la gráfica',
   'app.processes.place.studio': 'Escenario del Estudio',
   'app.processes.name.window': 'Interfaz',
   'app.processes.what.window':
@@ -105,15 +118,15 @@ const app: Partial<Dictionary> = {
   'app.processes.name.graphics': 'Gráficos',
   'app.processes.what.graphics':
     'Dibuja todo lo que hay en pantalla en la tarjeta gráfica: el espectro, la curva, cada animación y las escenas. Trabaja siempre que algo se mueve; aquí no se ejecuta ningún modelo.',
-  'app.processes.name.desktop': 'Visualizador de escritorio',
+  'app.processes.name.desktop': 'Escena de escritorio',
   'app.processes.what.desktop':
     'Una escena dibujada como fondo de escritorio de un monitor, aparte de esta ventana: una por cada monitor que la muestra. Se pausa mientras las ventanas cubren ese monitor o el PC está bloqueado.',
-  'app.processes.name.desktopHost': 'Ayudante del visualizador de escritorio',
+  'app.processes.name.desktopHost': 'Ayudante de la escena de escritorio',
   'app.processes.what.desktopHost':
-    'Coloca el visualizador de escritorio de ese monitor detrás de los iconos y le avisa cuando las ventanas cubren la pantalla. Uno por cada monitor que lo muestra.',
+    'Coloca la escena de escritorio de ese monitor detrás de los iconos y le avisa cuando las ventanas cubren la pantalla. Uno por cada monitor que la muestra.',
   'app.processes.name.shareCapture': 'Captura de audio',
   'app.processes.what.shareCapture':
-    'Captura lo que suena en este PC, antes del ecualizador, para la pestaña Compartir audio, una segunda salida y EQ inteligente. Solo funciona mientras alguno de ellos está en uso.',
+    'Captura lo que suena en este PC, antes del ecualizador, para la pestaña Compartir audio, una segunda salida y la Corrección inteligente. Solo funciona mientras alguno de ellos está en uso.',
   'app.processes.name.sharePlayback': 'Reproducción del audio compartido',
   'app.processes.what.sharePlayback':
     'Reproduce el sonido que otro FluidEQ comparte con este PC y arranca las capturas de audio, para que lo que envía este PC nunca devuelva ese sonido. Solo funciona mientras alguno de ellos está en uso.',
@@ -270,19 +283,28 @@ const app: Partial<Dictionary> = {
   'tabs.aria': 'Espacio de trabajo de sonido',
   'tabs.eq': 'EQ',
   'tabs.eqMain': 'Bandas',
-  'tabs.presets': 'Presets EQ',
+  'tabs.presets': 'Correcciones de auriculares',
   'tabs.convolution': 'Convolución',
   'tabs.config': 'Config',
   'tabs.media': 'Multimedia en línea',
   'tabs.mediaShort': 'Multimedia',
   'tabs.karaoke': 'Karaoke',
-  'tabs.plus': 'Visualizadores',
+  'tabs.plus': 'Escenas',
   'tabs.scrollBack': 'Desplazar pestañas atrás',
   'tabs.scrollForward': 'Desplazar pestañas adelante',
   'notice.apoReconfigured':
     'Equalizer APO se instaló o se reconfiguró. Si no hay sonido, reinicia el servicio de audio de Windows en lugar de reiniciar el equipo.',
   'notice.restartNow': 'Reiniciar el audio ahora',
   'notice.importComplete': 'Importación completada',
+  'notice.profileRecovered.title': 'Una salida había perdido su perfil',
+  'notice.profileRecovered.titleMany':
+    'Algunas salidas habían perdido su perfil',
+  'notice.profileRecovered.copied':
+    'Faltaba «{missing}», así que se recuperó una copia desde otra salida.',
+  'notice.profileRecovered.own':
+    'Faltaba «{missing}», así que ahora suena con «{now}».',
+  'notice.profileRecovered.new':
+    'Faltaba «{missing}», así que ahora empieza con un perfil nuevo y vacío: «{now}».',
   'notice.apoReconfiguredTitle': 'Equalizer APO ha cambiado',
   'notice.captureFailed': 'La salida en directo no pudo iniciarse',
   'notice.captureFailedBody':
@@ -418,8 +440,8 @@ const app: Partial<Dictionary> = {
   'startup.failed': 'Windows no permitió cambiarlo',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
-  'settings.group.picture': 'La imagen',
-  'settings.group.visualizer': 'El visualizador',
+  'settings.group.picture': 'Gráfica',
+  'settings.group.visualizer': 'La escena',
   'settings.group.drawing': 'Cómo se dibuja',
   'settings.group.thisView': 'Esta vista',
   'settings.group.studioOnly': 'Solo aquí en el Estudio',

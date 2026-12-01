@@ -10,6 +10,12 @@ it under the terms of the GNU General Public License version 3 or later.
 @use 'motion' as *;
 @use 'spacing' as *;
 @use 'theme' as *;
+@use 'libraryTokens' as *;
+
+// The head's band in the window's side column: its two lines and its 30px
+// buttons came to 42px, and the folded rail's cap (`.studio-chat__rail-cap`)
+// is held to the same so the two hairlines are one line across a fold.
+$studio-chat-head-height: 42px;
 
 // The Studio's chat with Claude (`studio/chat/`): a card the bench's whole
 // height beside the stage, its head and message box fixed and the
@@ -31,6 +37,39 @@ it under the terms of the GNU General Public License version 3 or later.
   .studio-work__panel & {
     height: 100%;
     min-height: 320px;
+  }
+}
+
+// In the window's side column (`Studio.scss`) the chat is the column, as Up
+// Next is the Library's: no card inside the card, its head named as the
+// Library's rails and panes name theirs - small spaced capitals in the
+// second ink - over a hairline, and what it runs on a step quieter under it.
+// The same where a narrow bench makes it the first tab under the stage: a
+// tab's panel is the page's surface too, never a card inside it.
+.studio-bench__grid:not(.is-full) > .studio-bench__chat > .studio-chat,
+.studio-work__panel .studio-chat {
+  border: 0;
+  border-radius: 0;
+  background: none;
+
+  .studio-chat__head {
+    min-height: $studio-chat-head-height;
+    padding: 2px 8px 10px 14px;
+    border-bottom-color: $studio-hair;
+  }
+
+  .studio-chat__name {
+    @include studio-rail-heading;
+  }
+
+  .studio-chat__where {
+    color: $studio-t3;
+    font-size: $studio-text-meta;
+
+    &:hover,
+    &[aria-pressed='true'] {
+      color: $text-primary;
+    }
   }
 }
 
@@ -115,36 +154,20 @@ it under the terms of the GNU General Public License version 3 or later.
   display: inline-grid;
   flex: none;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: $control-height-xs;
+  height: $control-height-xs;
   padding: 0;
-  color: $text-faint;
-  border: 0;
   border-radius: $radius-xs;
-  background: none;
   cursor: pointer;
   transition:
     color $motion-fast $ease-out,
     background $motion-fast $ease-out;
-
-  &:hover:not(:disabled) {
-    color: $text-primary;
-    background: color-mix(in srgb, $white 6%, transparent);
-  }
+  @include button-plain;
 
   // A view it opened is showing (the past chats): lit until pressed again.
   &[aria-pressed='true'] {
     color: $text-accent;
     background: color-mix(in srgb, $text-accent 12%, transparent);
-  }
-
-  &:focus-visible {
-    @include focus-ring;
-  }
-
-  &:disabled {
-    cursor: not-allowed;
-    opacity: 0.4;
   }
 }
 
@@ -155,10 +178,7 @@ it under the terms of the GNU General Public License version 3 or later.
   gap: 5px;
   flex: none;
   padding: 5px 8px;
-  color: $text-faint;
-  border: 0;
   border-radius: $radius-xs;
-  background: none;
   font: inherit;
   font-size: $text-small;
   white-space: nowrap;
@@ -166,16 +186,7 @@ it under the terms of the GNU General Public License version 3 or later.
   transition:
     color $motion-fast $ease-out,
     background $motion-fast $ease-out;
-
-  &:hover,
-  &[aria-pressed='true'] {
-    color: $text-primary;
-    background: color-mix(in srgb, $white 6%, transparent);
-  }
-
-  &:focus-visible {
-    @include focus-ring;
-  }
+  @include button-plain;
 }
 
 .studio-chat__switch svg {
@@ -208,7 +219,12 @@ it under the terms of the GNU General Public License version 3 or later.
 
 // ---------------------------------------------------------------- thread
 
+// The thread keeps the member's place itself, by message
+// (`chatThreadPlace.ts`): positioned so its messages' `offsetTop` is from its
+// own top, and without the browser's scroll anchoring, whose moves would read
+// as the member's own.
 .studio-chat__thread {
+  position: relative;
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -217,11 +233,72 @@ it under the terms of the GNU General Public License version 3 or later.
   padding: 16px 14px;
   overflow-x: hidden;
   overflow-y: auto;
+  overflow-anchor: none;
   overscroll-behavior: contain;
   @include slim-scrollbar;
 
   &.is-empty {
     justify-content: center;
+  }
+}
+
+// The way back to the newest line while the member reads further up
+// (`StudioChatThread.tsx`): pinned to the foot of the thread as it
+// scrolls, taking no room in it - the negative margin gives back the
+// thread's gap - and floating a little above its edge.
+.studio-chat__latest-dock {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex: none;
+  justify-content: center;
+  height: 0;
+  margin-top: -16px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.studio-chat__latest {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: $control-height-xs;
+  min-width: $control-height-xs;
+  padding: 0 9px;
+  color: $text-primary;
+  border: 1px solid $card-edge;
+  border-radius: $radius-xs;
+  background: $surface-floating;
+  box-shadow: none;
+  cursor: pointer;
+  transform: translateY(calc(-100% - 4px));
+  pointer-events: auto;
+  animation: studio-chat-latest-in $motion-fast $ease-out;
+
+  // An arrow pointing down, to the end.
+  svg {
+    width: 14px;
+    height: 14px;
+    transform: rotate(180deg);
+  }
+
+  &:hover {
+    border-color: color-mix(in srgb, $text-accent 55%, transparent);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes studio-chat-latest-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-100% + 4px));
   }
 }
 
@@ -384,23 +461,22 @@ it under the terms of the GNU General Public License version 3 or later.
   flex: 1 1 auto;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 12px 0;
-  color: $text-faint;
-  border: 1px solid $card-edge;
-  border-radius: $card-radius;
-  background: $surface-section;
+  gap: 12px;
+  padding: 0 0 12px;
+  // Folded, the side column's own strip: the card's tone behind the column's
+  // hairline (`Studio.scss`), the Library's quiet capitals turned on end -
+  // not a card of its own standing in the page's card.
+  color: $studio-t2;
+  border: 0;
+  border-radius: 0;
+  background: none;
   font: inherit;
-  font-size: $text-small;
-  font-weight: $weight-semibold;
+  font-size: $studio-text-label;
+  font-weight: $weight-bold;
+  @include tracking(0.12em);
+  text-transform: uppercase;
   cursor: pointer;
-  transition: color $motion-fast $ease-out;
-
-  span {
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-    white-space: nowrap;
-  }
+  transition: $transition-control;
 
   svg {
     width: 16px;
@@ -408,13 +484,34 @@ it under the terms of the GNU General Public License version 3 or later.
     color: $text-accent;
   }
 
+  // The rail rows' own hover (`studio-rail-item`).
   &:hover {
+    background: color-mix(in srgb, $edge-tint 4%, transparent);
     color: $text-primary;
   }
 
   &:focus-visible {
     @include focus-ring;
   }
+}
+
+// The open column's head, band and hairline (Ivan, 2026-11-17, of the folded
+// rail: "that one doesn't have the top border"): the rail's glyph stands in
+// a band as tall as the open head, ruled off under it as the head is, so the
+// side column keeps its top edge folded or open, as the Library's does.
+.studio-chat__rail-cap {
+  display: grid;
+  flex: none;
+  align-self: stretch;
+  height: $studio-chat-head-height;
+  place-items: center;
+  border-bottom: 1px solid $studio-hair;
+}
+
+.studio-chat__rail-name {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
 }
 
 // The bar's lamp while Claude works on the scene (`StudioBench`).
@@ -441,18 +538,9 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
-// The line alone, never what hangs from it: an opacity pulse dimmed the
-// steps and the pictures with it.
-@keyframes studio-chat-rail {
-  50% {
-    border-left-color: color-mix(in srgb, $text-accent 25%, transparent);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .studio-chat__lamp,
   .studio-chat__step-mark,
-  .studio-chat__reply.is-working .studio-chat__steps,
   .studio-chat__dots i,
   .studio-chat__spinner,
   .studio-chat__seen.is-drawing,

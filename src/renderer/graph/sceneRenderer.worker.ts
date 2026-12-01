@@ -1,9 +1,9 @@
 import type { IScenePack } from 'common/scenePacks';
-import { displayTickMs, isFrameDue } from '../utils/framePace';
+import { createPaceSchedule, displayTickMs } from '../utils/framePace';
 import type { ISceneCostReading } from './sceneHealth';
 import { decodeSceneArtwork } from './sceneArtwork';
-import { createFlashGuard, type IFlashGuard } from './sceneFlashGuardGpu';
 import { linksSettled } from './sceneCompile';
+import { markSceneStep, timeSceneStep } from './sceneLoadMarks';
 import {
   compileScene,
   createSceneContext,
@@ -21,6 +21,8 @@ import { canvasPlan, scissorBox } from './sceneCanvasPlan';
 import { createSceneDrawClock } from './sceneDrawClock';
 import { createScenePost, needsPresent, type IScenePost } from './scenePost';
 import sameSceneProgramInputs from './sceneProgramInputs';
+import { createSceneLossLedger } from './sceneLosses';
+import { createSceneProbing } from './sceneProbe';
 import type {
   TSceneBuildResult,
   TSceneWorkerReply,
@@ -55,7 +57,6 @@ type TDrawRequest = Extract<TSceneWorkerRequest, { kind: 'draw' }>;
 let canvas: OffscreenCanvas | undefined;
 let gl: WebGL2RenderingContext | null = null;
 let program: ISceneProgram | undefined;
-let guard: IFlashGuard | null = null;
 let clock: ISceneGpuClock | undefined;
 /**
  * The finishing chain (`scenePost.ts`), made the first time a frame needs
@@ -65,9 +66,19 @@ let clock: ISceneGpuClock | undefined;
  */
 let post: IScenePost | null | undefined;
 let pack: IScenePack | null = null;
-let guarded = false;
+/**
+ * Another member's scene, which nobody here has watched: only who a GPU reset
+ * is blamed on (`sceneLosses.ts`). Every scene's frame reaches the canvas
+ * the same way; a member's used to go through the brightness limiter, which
+ * blended frames on any fast change of brightness over an area and smeared a
+ * camera turn into a blur (Ivan, 2026-11-11).
+ */
+let unwatched = false;
 let generation = 0;
+/** Every context loss so far: a load tells by it that one happened under it. */
 let losses = 0;
+/** Whether the scene may still come back from its losses (`sceneLosses.ts`). */
+const ledger = createSceneLossLedger();
 let compilation: AbortController | undefined;
 /** Loads still running: ending the worker waits for every one of them. */
 const running = new Set<Promise<TSceneBuildResult>>();
@@ -79,6 +90,10 @@ let lastCostMs = 0;
  * changes, and a loss blamed on one must not follow the next.
  */
 let blamedSource: string | undefined;
+/** How bright the picture is behind the words on it, while asked (`sceneProbe.ts`). */
+const probing = createSceneProbing((id, luminances) =>
+  scope.postMessage({ kind: 'probed', id, luminances }),
+);
 
 // The worker's own animation frames are the only thing that draws. The
 // page's frames are the model: each brings the newest sound and sizes, and
@@ -126,10 +141,18 @@ let tickMs = 1000 / 60;
  */
 let shownFrames = 0;
 let shownAt = 0;
+/**
+ * The page's box turn the newest frame on the canvas was drawn for. The page
+ * is answered before a frame is drawn, so this, not the answer, is what says
+ * a frame for a new box has reached the canvas (`sceneCanvasHold.ts`).
+ */
+let shownTurn = 0;
+/** A program just built has not drawn yet (`markSceneStep`'s `first-draw`). */
+let firstDrawPending = false;
 
 const load = async (
   next: IScenePack,
-  withGuard: boolean,
+  nextUnwatched: boolean,
 ): Promise<TSceneBuildResult> => {
   generation += 1;
   compilation?.abort();
@@ -137,31 +160,42 @@ const load = async (
   compilation = controller;
   const mine = generation;
   const startedWithLosses = losses;
-  if (!gl || gl.isContextLost() || losses >= 2) {
+  // No context from the attach: asked for again here, once per load. A
+  // canvas handed over while the GPU process was going down got none —
+  // measured with a real GPU process crash under a scene's first build —
+  // and the look was then reported unavailable and put off for the session,
+  // though asked a moment later the GPU gives one at once. Still none, and
+  // the look is drawn on the page as before.
+  if (!gl && canvas) {
+    gl = createSceneContext(canvas);
+  }
+  if (!gl || ledger.spent()) {
     return { kind: 'unavailable' };
   }
-  if (program && withGuard === guarded && sameSceneProgramInputs(pack, next)) {
+  if (gl.isContextLost()) {
+    return { kind: 'lost' };
+  }
+  if (program && sameSceneProgramInputs(pack, next)) {
     pack = next;
+    unwatched = nextUnwatched;
     return { kind: 'ready', rebuilt: false };
   }
   // The last scene's slowest frame is not this one's to answer for.
   lastCostMs = 0;
-  let artwork: ImageBitmap | undefined;
+  // Decoded beside the compile, not ahead of it: the build starts its link
+  // at once and waits for the picture only where it needs it
+  // (`TSceneArtworkArrival`). Its own failure is read by the build; this
+  // branch only keeps a picture the build never waited for from being a
+  // rejection nobody heard.
+  const decoding = timeSceneStep('artwork-decode', () =>
+    decodeSceneArtwork(next),
+  );
+  decoding.catch(() => undefined);
   try {
-    artwork = await decodeSceneArtwork(next);
-    if (gl.isContextLost() || losses !== startedWithLosses) {
-      return { kind: 'unavailable' };
-    }
-    if (mine !== generation) {
-      return { kind: 'cancelled' };
-    }
-    if (withGuard && !guard) {
-      guard = createFlashGuard(gl);
-      if (!guard) {
-        return { kind: 'unavailable' };
-      }
-    }
-    const result = await compileScene(gl, next, artwork, controller.signal);
+    const context = gl;
+    const result = await timeSceneStep('compile', () =>
+      compileScene(context, next, decoding, controller.signal),
+    );
     if (
       mine !== generation ||
       gl.isContextLost() ||
@@ -173,7 +207,7 @@ const load = async (
       return {
         kind:
           gl.isContextLost() || losses !== startedWithLosses
-            ? 'unavailable'
+            ? 'lost'
             : 'cancelled',
       };
     }
@@ -182,27 +216,24 @@ const load = async (
     }
     program?.dispose();
     program = result.program;
+    firstDrawPending = true;
     // A different scene starts from the beginning of its clock, as the page's
     // own bookkeeping does; a new version of the same one carries on.
     if (pack?.id !== next.id) {
       sceneClock.restart();
     }
     pack = next;
-    guarded = withGuard;
-    if (!withGuard) {
-      guard?.dispose();
-      guard = null;
-    }
+    unwatched = nextUnwatched;
     return {
       kind: 'ready',
       rebuilt: true,
       ...(result.world ? { world: result.world } : {}),
     };
   } catch (error) {
-    // A lost first compile has no last-good pack to restore. Report it so
-    // Studio leaves loading and the next save can start a fresh worker.
+    // Lost under the load: the page loads it again once this worker says
+    // the context is back (`restored`), whatever was built before.
     if (gl.isContextLost() || losses !== startedWithLosses) {
-      return { kind: 'unavailable' };
+      return { kind: 'lost' };
     }
     if (error instanceof DOMException && error.name === 'AbortError') {
       return { kind: 'cancelled' };
@@ -212,7 +243,12 @@ const load = async (
     }
     return { kind: 'compile', log: String(error) };
   } finally {
-    artwork?.close();
+    // The build has its textures, or has failed: the picture goes, now or
+    // whenever a decode the build did not wait for arrives.
+    decoding.then(
+      (artwork) => artwork?.close(),
+      () => undefined,
+    );
   }
 };
 
@@ -227,6 +263,7 @@ const freeFrameResources = () => {
   clock = undefined;
   post?.dispose();
   post = undefined;
+  probing.dispose();
 };
 
 /**
@@ -259,8 +296,6 @@ const retire = async () => {
   await linksSettled();
   program?.dispose();
   program = undefined;
-  guard?.dispose();
-  guard = null;
   freeFrameResources();
   scope.postMessage({ kind: 'retired' });
 };
@@ -274,12 +309,11 @@ const attach = (target: OffscreenCanvas) => {
     generation += 1;
     compilation?.abort();
     program = undefined;
-    guard = null;
-    // A scene nobody has watched (guarded) that just held the GPU for half a
+    // A scene nobody has watched (another member's) that just held the GPU for half a
     // second does not get the restore: reloaded, it drew the same frame and
     // reset the driver a second time, for every program on the machine. Any
     // other loss — sleep, a driver update, another page's crash — is not the
-    // scene's, and the scene comes back once.
+    // scene's, and the scene comes back from it, every time it draws again.
     //
     // Its frame is the one still on the GPU when the context went, or the
     // last one the clock finished timing: either past the blamed length.
@@ -288,26 +322,50 @@ const attach = (target: OffscreenCanvas) => {
     // The context's objects went with it; the JavaScript side is let go too.
     clock = undefined;
     post = undefined;
+    probing.lost();
     if (blamed && pack) {
       blamedSource = pack.source;
     }
-    losses += guarded && blamed ? 2 : 1;
+    losses += 1;
+    const fatal = ledger.lost({
+      heavy: unwatched && blamed,
+      scenesOwn: pack !== null && blamedSource === pack.source,
+    });
     scope.postMessage({
       kind: 'lost',
-      fatal: losses >= 2,
+      fatal,
       // Whether this frame's own scene is why the context was lost, which the
       // client reports as a `gpu-reset` rather than a plain `context-lost`.
       blamed: pack !== null && blamedSource === pack.source,
     });
   });
   target.addEventListener('webglcontextrestored', () => {
-    if (!pack || losses >= 2) {
+    if (ledger.spent()) {
       return;
     }
-    track(load(pack, guarded)).then((result) => {
-      if (result.kind === 'ready') {
+    // Lost under the first load, nothing had been built: the page is told
+    // the context is back and loads its scene again. It used to be told
+    // nothing, and waited for good on a context that had come back.
+    //
+    // Said only once every load the loss cut short has answered, so the page
+    // hears which build was lost before it hears that it may build again.
+    const answered = Promise.allSettled(running);
+    if (!pack) {
+      answered.then(() => {
+        ledger.restored();
         scope.postMessage({ kind: 'restored' });
-      } else if (result.kind !== 'cancelled') {
+        return undefined;
+      });
+      return;
+    }
+    track(load(pack, unwatched)).then(async (result) => {
+      if (result.kind === 'ready') {
+        await answered;
+        ledger.restored();
+        scope.postMessage({ kind: 'restored' });
+        // Lost again while it was being built is no failure: that loss
+        // brings its own restore, or the ledger's verdict that it is over.
+      } else if (result.kind !== 'cancelled' && result.kind !== 'lost') {
         scope.postMessage({
           kind: 'error',
           log: 'Scene context recovery failed.',
@@ -351,10 +409,14 @@ const render = (request: TDrawRequest, now: number): TSceneWorkerReply => {
     };
   }
 
-  const frame: ISceneFrame = carriedOn(
-    { ...request.frame, ...sceneClock.advance(now, request.frame.deltaMs) },
-    now - latestAt,
-  );
+  // Frozen by the Studio's Edit mode: the same moment drawn again, with
+  // whatever a hand has moved since.
+  const frame: ISceneFrame = request.frame.edit?.frozen
+    ? { ...request.frame, ...sceneClock.hold(now) }
+    : carriedOn(
+        { ...request.frame, ...sceneClock.advance(now, request.frame.deltaMs) },
+        now - latestAt,
+      );
 
   // A GPU that refuses the finishing chain draws straight onto a canvas of
   // the drawn size.
@@ -371,31 +433,15 @@ const render = (request: TDrawRequest, now: number): TSceneWorkerReply => {
     canvas.height = shown.height;
   }
 
+  const drawStartedAt = performance.now();
   clock.begin();
   gl.enable(gl.SCISSOR_TEST);
   gl.scissor(...scissorBox(clip, width, height));
-  const target = finishing && post ? post.input(width, height) : null;
-  if (guard) {
-    guard.begin(width, height);
-  } else {
-    gl.bindFramebuffer(gl.FRAMEBUFFER, target);
-  }
+  gl.bindFramebuffer(
+    gl.FRAMEBUFFER,
+    finishing && post ? post.input(width, height) : null,
+  );
   program.draw(frame, width, height);
-  // A guard that cannot limit the frame is a guard that is not there, and a
-  // member's scene is not shown without one — the same answer as a guard that
-  // could never be built. It happens when the GPU will not give it somewhere
-  // to draw, so the frame just drawn went nowhere and there is nothing to put
-  // on the canvas.
-  if (guard && !guard.end(frame.deltaMs ?? 0, target)) {
-    gl.disable(gl.SCISSOR_TEST);
-    // Out through the same door a lost context uses, and fatally: the page
-    // reports the scene unusable and the chart draws the scene's own fallback
-    // form, which is where every other failure in this worker ends up. Not
-    // blamed on the scene — it did not hold the GPU, the GPU would not give
-    // the limiter anywhere to draw.
-    scope.postMessage({ kind: 'lost', fatal: true, blamed: false });
-    return { kind: 'drawn', accent: 0, cost: { behind: 0 }, skipped: true };
-  }
   if (finishing && post) {
     clock.mark();
     post.present({
@@ -404,16 +450,45 @@ const render = (request: TDrawRequest, now: number): TSceneWorkerReply => {
     });
   }
   clock.end();
+  if (firstDrawPending) {
+    // The new program's first frame: what the driver still does on first
+    // use, and the artwork's upload, land here.
+    firstDrawPending = false;
+    markSceneStep('first-draw', drawStartedAt);
+  }
+  probing.drew(gl, shown.width, shown.height);
   shownFrames += 1;
+  ledger.drew();
   shownAt = now;
+  shownTurn = request.turn;
   // No hand-off: the frame is committed when this task returns.
   return {
     kind: 'drawn',
     accent: program.musicAccent(),
     cost,
     skipped: false,
-    shown: { frames: shownFrames, atMs: shownAt },
+    shown: { frames: shownFrames, atMs: shownAt, turn: shownTurn },
   };
+};
+
+/**
+ * The listener's frame rate, kept on the display's own frames: the page's
+ * loop keeps the same schedule (`useSmoothFrames.ts`), so "60 a second" is
+ * sixty frames on the canvas on any display (`createPaceSchedule`).
+ */
+const paceSchedule = createPaceSchedule();
+
+/**
+ * Draws `request` at `now`; a frame that reached the canvas takes its slot
+ * in the listener's rate, and one the GPU made wait is tried again on the
+ * display's next frame.
+ */
+const drawPaced = (request: TDrawRequest, now: number): TSceneWorkerReply => {
+  const reply = render(request, now);
+  if (reply.kind === 'drawn' && !reply.skipped) {
+    paceSchedule.drawn(now, request.paceMs);
+  }
+  return reply;
 };
 
 /**
@@ -430,14 +505,15 @@ const tick = (now: number) => {
   if (latest === undefined) {
     return;
   }
-  const drawnAt = sceneClock.drawnAt();
-  if (
-    drawnAt !== undefined &&
-    !isFrameDue(now - drawnAt, latest.paceMs, tickMs)
-  ) {
+  // Nothing drawn since a pause or a new scene: this frame is drawn, and the
+  // listener's rate is kept from it.
+  if (sceneClock.drawnAt() === undefined) {
+    paceSchedule.restart();
+  }
+  if (!paceSchedule.isDue(now, latest.paceMs, tickMs)) {
     return;
   }
-  render(latest, now);
+  drawPaced(latest, now);
 };
 
 /**
@@ -446,14 +522,39 @@ const tick = (now: number) => {
  * nothing has been drawn yet — the scene's first picture, or its first after
  * being out of sight — so that one is not a refresh late.
  */
+/**
+ * The look's texture as last sent (`IEngineLookTexture`): the page sends its
+ * pixels once per key, so each frame that names the key alone is given them
+ * back here. Kept across a lost context, which builds the look's GL again
+ * and uploads from this.
+ */
+let keptTexture: { key: string; bitmap: ImageBitmap } | undefined;
+
+const keepTexture = (request: TDrawRequest): void => {
+  const texture = request.frame.look?.texture;
+  if (!texture) {
+    return;
+  }
+  if (texture.bitmap) {
+    if (keptTexture && keptTexture.bitmap !== texture.bitmap) {
+      keptTexture.bitmap.close();
+    }
+    keptTexture = { key: texture.key, bitmap: texture.bitmap };
+  } else if (keptTexture?.key === texture.key) {
+    texture.bitmap = keptTexture.bitmap;
+  }
+};
+
 const draw = (request: TDrawRequest): TSceneWorkerReply => {
+  keepTexture(request);
   latest = request;
   latestAt = performance.now();
   if (pacingFrame === undefined) {
     pacingFrame = scope.requestAnimationFrame(tick);
   }
   if (sceneClock.drawnAt() === undefined) {
-    return render(request, performance.now());
+    paceSchedule.restart();
+    return drawPaced(request, performance.now());
   }
   return {
     kind: 'drawn',
@@ -461,7 +562,7 @@ const draw = (request: TDrawRequest): TSceneWorkerReply => {
     cost: lastReading,
     skipped: false,
     intervalMs: sceneClock.intervalMs(),
-    shown: { frames: shownFrames, atMs: shownAt },
+    shown: { frames: shownFrames, atMs: shownAt, turn: shownTurn },
   };
 };
 
@@ -485,15 +586,24 @@ scope.onmessage = ({ data }) => {
     post?.shed();
     return;
   }
+  if (data.kind === 'probe') {
+    probing.ask(data.id, data.rects);
+    return;
+  }
   if (data.kind === 'load') {
-    track(load(data.pack, data.guarded)).then((result) => {
+    track(load(data.pack, data.unwatched)).then((result) => {
       scope.postMessage({ kind: 'loaded', id: data.id, result });
       return undefined;
     });
     return;
   }
   try {
-    scope.postMessage(draw(data));
+    const reply = draw(data);
+    // What Edit mode asked of the newest frame drawn, answered with it.
+    const edit = data.frame.edit ? program?.editReport?.() : undefined;
+    scope.postMessage(
+      edit && reply.kind === 'drawn' ? { ...reply, edit } : reply,
+    );
   } catch (error) {
     scope.postMessage({ kind: 'error', log: String(error) });
   }

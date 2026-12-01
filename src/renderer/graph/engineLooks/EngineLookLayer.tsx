@@ -84,6 +84,7 @@ export default function EngineLookLayer({
     const fail = () => markEngineLookFailed(style);
     return {
       identity: pack.id,
+      surface: 'engine-look',
       version: String(pack.version),
       name,
       load: () => Promise.resolve(pack),
@@ -139,6 +140,9 @@ export default function EngineLookLayer({
   const hostRef = useSceneRunner({
     source,
     performance,
+    // A look's own shader gives its lines their edges: the quality moves its
+    // size and adds no finishing pass over it.
+    picture: 'look',
     width,
     height,
     spectrumRect: WHOLE_PANEL,

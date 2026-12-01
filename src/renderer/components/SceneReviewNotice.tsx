@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { noteIn } from 'common/sceneVersionNote';
 import type { CSSProperties, ReactNode } from 'react';
 import { resolveSceneName } from 'common/scenePacks';
 import type { TSceneReviewNotice } from 'common/sceneReviewNotice';
@@ -15,6 +16,7 @@ import { markSceneReviewSeen, useSceneReview } from '../plus/sceneReviewStore';
 import { useTranslation } from '../utils/I18nContext';
 import { useNoticeTurn } from '../utils/noticeTurn';
 import CompactFrame from './CompactFrame';
+import { DockedNotice } from './NoticeDock';
 import '../styles/SceneReviewNotice.scss';
 
 /** A scene let through, one sent back. */
@@ -104,8 +106,11 @@ export default function SceneReviewNotice() {
         <span className="scene-review-notice__reason">
           {t(REJECT_REASON_LABELS[notice.reason])}
         </span>
-        {notice.reasonNote && (
-          <p className="scene-review-notice__quote">{notice.reasonNote}</p>
+        {/* The admin's line in this app's language (server 0111). */}
+        {notice.reasonNotes && (
+          <p className="scene-review-notice__quote">
+            {noteIn(notice.reasonNotes, locale)}
+          </p>
         )}
         {notice.liveVersion && (
           <p className="scene-review-notice__line">
@@ -113,6 +118,20 @@ export default function SceneReviewNotice() {
               version: String(notice.liveVersion),
             })}
           </p>
+        )}
+        {/* A block chosen with the refusal replaces "fix it and send it
+            again" for as long as it runs (premium 0105). */}
+        {notice.block ? (
+          <p className="scene-review-notice__line">
+            {t(
+              notice.block.scope === 'scene'
+                ? 'review.notice.blockScene'
+                : 'review.notice.blockAccount',
+              { count: String(notice.block.days) },
+            )}
+          </p>
+        ) : (
+          <p className="scene-review-notice__line">{t('review.next')}</p>
         )}
       </>
     );
@@ -123,33 +142,35 @@ export default function SceneReviewNotice() {
   }
 
   return (
-    <CompactFrame
-      className="scene-review-notice"
-      tone={notice.kind === 'rejected' ? 'warn' : 'accent'}
-      icon={<MenuIcon name={MARKS[notice.kind]} />}
-      title={title}
-      titleId="scene-review-notice-title"
-      role="dialog"
-      aria-modal="false"
-      style={edge}
-      onClose={putAway}
-      closeLabel={t('app.dismiss')}
-      actions={
-        <>
-          <button
-            type="button"
-            className="button small subtle"
-            onClick={putAway}
-          >
-            {quiet}
-          </button>
-          <button type="button" className="button small" onClick={action.run}>
-            {action.label}
-          </button>
-        </>
-      }
-    >
-      {body}
-    </CompactFrame>
+    <DockedNotice>
+      <CompactFrame
+        className="scene-review-notice"
+        tone={notice.kind === 'rejected' ? 'warn' : 'accent'}
+        icon={<MenuIcon name={MARKS[notice.kind]} />}
+        title={title}
+        titleId="scene-review-notice-title"
+        role="dialog"
+        aria-modal="false"
+        style={edge}
+        onClose={putAway}
+        closeLabel={t('app.dismiss')}
+        actions={
+          <>
+            <button
+              type="button"
+              className="button small subtle"
+              onClick={putAway}
+            >
+              {quiet}
+            </button>
+            <button type="button" className="button small" onClick={action.run}>
+              {action.label}
+            </button>
+          </>
+        }
+      >
+        {body}
+      </CompactFrame>
+    </DockedNotice>
   );
 }

@@ -54,18 +54,16 @@ it under the terms of the GNU General Public License version 3 or later.
   gap: 4px;
   min-width: 0;
   padding: 4px 10px 4px 4px;
-  color: $text-faint;
-  border: 0;
   border-radius: $radius-xs;
-  background: transparent;
   font: inherit;
-  font-size: $text-body;
+  font-size: reading($text-body);
   font-weight: $weight-medium;
   cursor: pointer;
   transition:
     background $motion-fast $ease-out,
     color $motion-fast $ease-out;
   @include truncate;
+  @include button-plain;
 
   svg {
     flex: 0 0 auto;
@@ -76,10 +74,6 @@ it under the terms of the GNU General Public License version 3 or later.
 
   &:hover,
   &:focus-visible {
-    color: $text-primary;
-    background: color-mix(in srgb, $white 6%, transparent);
-    outline: none;
-
     svg {
       translate: -2px 0;
     }
@@ -135,7 +129,7 @@ it under the terms of the GNU General Public License version 3 or later.
   gap: 6px;
   margin: 0;
   color: $text-primary;
-  font-size: calc(#{$text-title} * 1.25);
+  font-size: reading($text-title * 1.25);
   font-weight: $weight-semibold;
   line-height: 1.3;
   overflow-wrap: anywhere;
@@ -160,7 +154,7 @@ it under the terms of the GNU General Public License version 3 or later.
   input {
     flex: 1 1 260px;
     min-width: 0;
-    font-size: $text-lead;
+    font-size: reading($text-lead);
   }
 }
 
@@ -173,7 +167,7 @@ it under the terms of the GNU General Public License version 3 or later.
   margin-top: $spacing-xs;
   padding: 0 4px;
   color: $text-primary;
-  font-size: $text-body;
+  font-size: reading($text-body);
   font-weight: $weight-semibold;
 
   &::after {
@@ -219,7 +213,7 @@ it under the terms of the GNU General Public License version 3 or later.
     background: linear-gradient(
       180deg,
       color-mix(in srgb, $secondary-default 35%, transparent),
-      color-mix(in srgb, $white 7%, transparent)
+      color-mix(in srgb, $edge-tint 7%, transparent)
     );
   }
 
@@ -251,7 +245,7 @@ it under the terms of the GNU General Public License version 3 or later.
   align-self: center;
   gap: 6px;
   color: $secondary-light;
-  font-size: $text-small;
+  font-size: reading($text-small);
   text-decoration: none;
 
   svg {
@@ -283,7 +277,7 @@ it under the terms of the GNU General Public License version 3 or later.
   padding: 10px;
   border: 1px dashed $border-subtle;
   border-radius: $radius-s;
-  font-size: $text-small;
+  font-size: reading($text-small);
 }
 
 .forum__sign-in-prompt {
@@ -296,5 +290,5 @@ it under the terms of the GNU General Public License version 3 or later.
   color: $text-muted;
   border: 1px solid $card-edge;
   border-radius: $radius-m;
-  font-size: $text-body;
+  font-size: reading($text-body);
 }

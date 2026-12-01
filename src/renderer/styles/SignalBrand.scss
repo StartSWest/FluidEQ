@@ -4,88 +4,177 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+@use 'sass:map';
+@use 'sass:math';
 @use 'color' as *;
 @use 'theme' as *;
+@use 'signalPulsePath' as pulse;
 
-// The header's logo and name, "Signal" (`SignalBrandMark`, `SignalBrandName`;
-// Ivan chose it on 2026-09-25). One clock for both: the wave draws itself in
-// 0.9s from 0.15s, the name rises letter by letter from 0.7s, and from 1.2s a
-// pulse runs along the wave every 5.5s, reaching its end at 22% of the cycle
-// — the moment "EQ" glows. Change one of these and change the others with it.
+// The header's logo and name (`SignalBrandMark`, `HeaderWordmark`). The logo
+// is "Signal" (Ivan chose it on 2026-09-25): the wave draws itself in 0.9s
+// from 0.15s, its highlight arrives at 1s, and from 1.2s a pulse runs along
+// it every 5.5s. The name is the broad pen (2026-11-26).
 
 // *** The logo ****************************************************************
 
-// The wave's weight is the app icon's (`App.scss`); the tile, the edge, the
-// wave and the glow under it are the window's colours, as the name's "EQ"
-// beside it is (Ivan, 2026-09-26: "the app icon on the top needs to follow
-// theme too"). `--logo-1` to `--logo-5` are read by the wave's own gradient
-// (`ThemeWaveGradient`) and by the edge here: the accent across its greener
-// and bluer ends — the theme's cyan, or a visualizer's first colour. Every
-// other mark, in the dialogs, keeps the app icon's Lagoon. Both classes, so
-// the order the two sheets land in never decides which edge is drawn.
+// The app icon, in the window's colours (Ivan, 2026-11-26: "make the logo
+// match the app icon with stronger borders"): its squircle, the colour rising
+// from its depth, the light across its top, the thick wave with its
+// highlight, and an edge about twice the icon file's. The face is the
+// window's own, a step over the pane at its top and down to the floor: near
+// black at Black, the light blue at the light end, where a black tile stood
+// out like a hole (2026-09-27). `--logo-face-*` are read by the face and by
+// the taskbar icon's colours (`taskbarIconArt.ts`).
+//
+// ONE GRADIENT FOR THE LOGO AND THE NAME ("one logo ... the text color and
+// things needs to match that updated logo fluidly"). The name beside it runs
+// from the accent's greener end through the accent to the window's second
+// colour (`HeaderWordmark`), starting at the logo's left edge; the logo is the
+// first stretch of that run, so the first letter picks up the colour where
+// the logo leaves off. `--logo-1` to `--logo-5` are that stretch, read by the
+// wave (`ThemeWaveGradient`), the edge and the depth. Measured in the window
+// at 1920: the run starts at the logo's left edge (x 17) and ends where the
+// tail leaves the Q (x 220), so the logo's right edge (x 62) is 22% along it,
+// 44% of the way from the greener end to the accent — and the first letter,
+// past the gap, picks up at 52% (`WORDMARK_LOGO_LEAD`). Both classes, so the
+// order the two sheets land in never decides which edge is drawn.
 .brand-mark.brand-mark--signal {
+  // A layer of its own: the wave draws itself at launch, and that draw
+  // repaints the tile alone rather than the window's root (`SupportPet.scss`).
+  will-change: transform;
+  position: relative;
   --logo-1: var(--accent-start);
-  --logo-2: color-mix(in oklab, var(--accent-start), var(--accent));
-  --logo-3: var(--accent);
-  --logo-4: color-mix(in oklab, var(--accent), var(--accent-end));
-  --logo-5: var(--accent-end);
+  --logo-2: color-mix(in oklab, var(--accent-start), var(--accent) 11%);
+  --logo-3: color-mix(in oklab, var(--accent-start), var(--accent) 22%);
+  --logo-4: color-mix(in oklab, var(--accent-start), var(--accent) 33%);
+  --logo-5: color-mix(in oklab, var(--accent-start), var(--accent) 44%);
+  --logo-face-1: oklch(from var(--surface-panel) calc(l + 0.05) c h);
+  --logo-face-2: var(--surface-panel);
+  --logo-face-3: var(--surface-base);
 
-  // The tile in the window's own colours, a step over the pane at its top
-  // and down to the floor: near black at Black, the light blue at the light
-  // end, where a black tile stood out like a hole (Ivan, 2026-09-27: "fix the
-  // logo to match light and adapt toward dark").
-  background:
-    linear-gradient(
-        160deg,
-        oklch(from var(--surface-panel) calc(l + 0.05) c h),
-        var(--surface-panel) 50%,
-        var(--surface-base)
-      )
-      padding-box,
-    linear-gradient(
-        135deg,
-        var(--logo-1),
-        var(--logo-2),
-        var(--logo-3),
-        var(--logo-4),
-        var(--logo-5)
-      )
-      border-box;
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, $white 8%, transparent),
-    0 8px 22px color-mix(in srgb, var(--logo-4) 18%, transparent);
+  // The face is drawn by the squircle under the wave; the tile's own box,
+  // edge and corner light are the dialogs' logo, not this one.
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 
-  path {
+  .brand-mark__face {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+
+    // `.brand-mark path` strokes every path in a tile with the wave
+    // (`App.scss`); the face's are filled shapes and one edge.
+    path {
+      filter: none;
+    }
+  }
+
+  .brand-mark__body {
+    stroke: none;
+  }
+
+  .brand-mark__edge {
+    fill: none;
+    stroke-width: 1.9;
+  }
+
+  .brand-mark__drawing {
+    z-index: 1;
+  }
+
+  // The icon's wave weight: 48 of its 512, as the header draws it.
+  .brand-mark__wave {
+    stroke-width: 6.4;
+    stroke-dasharray: 60;
+    stroke-dashoffset: 60;
     filter: drop-shadow(
       0 0 2px color-mix(in srgb, var(--logo-3) 70%, transparent)
     );
-  }
-
-  // `.brand-mark path` gives both paths the wave's stroke; these are the
-  // wave's drawing-on and the pulse's own light.
-  .brand-mark__wave {
-    stroke-dasharray: 60;
-    stroke-dashoffset: 60;
     animation: signal-draw 900ms cubic-bezier(0.3, 0.7, 0, 1) 150ms forwards;
   }
 
-  // A short dash, seven of the wave's sixty, travelling from just before its
-  // start to just past its end, where the seventy-unit gap hides it again.
-  .brand-mark__pulse {
+  // The icon's highlight: a thin light over the wave's first swing, lifted
+  // to its upper side, arriving once the wave has drawn itself.
+  .brand-mark__glint {
     stroke: $white;
-    stroke-width: 3;
-    stroke-dasharray: 7 70;
-    stroke-dashoffset: 7;
-    filter: drop-shadow(0 0 3px $secondary-light);
-    animation: signal-pulse 5.5s cubic-bezier(0.45, 0, 0.2, 1) 1.2s infinite;
+    stroke-width: 1.3;
+    stroke-opacity: 0.45;
+    stroke-dasharray: 0 5 22 60;
+    filter: none;
+    transform: translateY(-1.6px);
+    opacity: 0;
+    animation: signal-glint 400ms ease 1000ms forwards;
   }
 }
 
-// The same smooth run of the accent in Rainbow mode too, where the mode's
-// own ends lean it toward the palette a little (`Rainbow.scss`). Taken whole,
-// the palette ran the tile's edge and the wave through seven colours (Ivan,
-// 2026-09-27: "make logo and title rainbow color more smooth ... EQ just
-// normal smooth and the icon too").
+@keyframes signal-glint {
+  to {
+    opacity: 1;
+  }
+}
+
+// The drawing and the pulse over it, one box the size the header gives the
+// drawing (`App.scss`'s `.brand-mark svg`).
+.brand-mark__drawing {
+  position: relative;
+  display: block;
+
+  svg {
+    display: block;
+  }
+}
+
+// The pulse's ground: the drawing's square again, cut where the drawing is
+// cut, and measured in its units (`$pulse-unit`).
+.brand-mark__pulse {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+}
+
+// THE PULSE, ON THE COMPOSITOR. A short light, seven of the wave's sixty
+// units with round ends, white with a 3-unit glow, run along the wave from
+// just before its start to just past its end in the first 22% of every
+// 5.5 s. It was a dash of the drawing sliding along
+// its path (`stroke-dashoffset`), which the main thread restyled, laid out
+// and painted on every frame, the 78% it was hidden included: 240 times a
+// second on Ivan's display (2026-11-16, the main thread 82% busy with it,
+// the pet's and the Colourful animations running, 17% with all of them
+// paused). Now it is this spark, the dash's own shape, and its keyframes
+// place it where the dash was at every moment of the run (`signalPulsePath`):
+// over the lit part of the wave, turned along it, stretched to its length as
+// it comes in at the start and goes out at the end. Only `translate`,
+// `rotate`, `scale` and `opacity`, all the compositor's. The wave curves
+// under the dash and the spark is straight: at the crests, where it bends
+// most, it strays 0.6 of a unit off the line (0.3px at the header's size),
+// well inside the wave's 5.6-unit stroke.
+$pulse-unit: math.div(100cqw, 48);
+$pulse-glow: 3 * $pulse-unit;
+
+.brand-mark__spark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: pulse.$spark-length * $pulse-unit;
+  height: pulse.$stroke * $pulse-unit;
+  // Its middle on the square's corner, so the keyframes say where its middle
+  // is.
+  margin-top: pulse.$stroke * -0.5 * $pulse-unit;
+  margin-left: pulse.$spark-length * -0.5 * $pulse-unit;
+  border-radius: pulse.$stroke * 0.5 * $pulse-unit;
+  background: $white;
+  // The dash's glow was 3 of the drawing's units: a filter on a shape of a
+  // drawing is drawn in the drawing's units, not the page's.
+  filter: drop-shadow(0 0 $pulse-glow $secondary-light);
+  opacity: 0;
+  animation: signal-pulse 5.5s linear 1.2s infinite;
+}
 
 @keyframes signal-draw {
   to {
@@ -93,214 +182,134 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
+// The run in 66 steps of 18 ms, the dash's easing worked into where each step
+// stands, so the steps between them are straight (`linear`); then hidden, at
+// the wave's end, until the next run. Fewer steps cut the corners at the
+// crests (44: 0.85 of a unit off the line); more gain nothing (88: 0.65).
+//
+// The dash came on whole the instant any of it reached the wave, a dot the
+// width of its stroke, and went off the same way at the end: so the spark is
+// lit within half a millisecond of each end (`$pulse-edge`), not faded across
+// a whole step, which left it half as bright as the dash for 18 ms at each
+// end.
+$pulse-run: 22%;
+$pulse-steps: 66;
+$pulse-edge: 0.0004;
+
+@mixin pulse-frame($frame) {
+  translate: map.get($frame, translate);
+  rotate: map.get($frame, angle);
+  scale: map.get($frame, stretch) 1;
+
+  @if map.get($frame, lit) {
+    opacity: 1;
+  } @else {
+    opacity: 0;
+  }
+}
+
+@mixin pulse-keyframe($time) {
+  #{$pulse-run * $time} {
+    @include pulse-frame(pulse.frame($time));
+  }
+}
+
 @keyframes signal-pulse {
-  0% {
-    stroke-dashoffset: 7;
+  @include pulse-keyframe(0);
+  @include pulse-keyframe($pulse-edge);
+
+  @for $step from 1 to $pulse-steps {
+    @include pulse-keyframe(math.div($step, $pulse-steps));
   }
 
-  22%,
+  @include pulse-keyframe(1 - $pulse-edge);
+
+  #{$pulse-run},
   100% {
-    stroke-dashoffset: -60;
+    @include pulse-frame(pulse.frame(1));
   }
 }
 
 // *** The name ****************************************************************
 
-// Letters in a row, each its own box so it can rise on its own.
-.signal-name {
-  display: inline-flex;
-  min-width: 0;
+// "FluidEQ" in the broad pen (`HeaderWordmark`, `WordmarkLetters`). The
+// gradient's three stops: the accent's greener end at the logo's left edge,
+// the accent, and the window's second colour at the Q — the whole word in one
+// run that the logo begins (Ivan, 2026-11-26: "white to primary to sec in the
+// hole word", then the logo's colour in place of white). The tail runs on in
+// the second colour. The tail carries the stops itself as well, so it keeps
+// them in any bar it is laid in (the amp's header has no `.header-wordmark`).
+.wordmark-letters,
+.header-wordmark,
+.header-wordmark__tail {
+  --wordmark-from: var(--accent-start);
+  --wordmark-mid: var(--accent);
+  --wordmark-to: var(--active);
 }
 
-.signal-name__letter {
-  display: inline-block;
-  opacity: 0;
-  transform: translateY(5px);
-  animation: signal-rise 520ms cubic-bezier(0.3, 0.7, 0, 1) forwards;
-  animation-delay: calc(700ms + var(--letter-index) * 45ms);
+.wordmark-letters {
+  display: block;
+  height: 100%;
+  width: auto;
+  overflow: visible;
 }
 
-// "EQ": the accent's pale colour, and a glow each time the pulse arrives.
-.signal-name__letter--glow {
-  color: $secondary-light;
-  animation:
-    signal-rise 520ms cubic-bezier(0.3, 0.7, 0, 1) forwards,
-    signal-glow 5.5s ease-in-out infinite;
-  animation-delay: calc(700ms + var(--letter-index) * 45ms), 1.2s;
+// One width in the flow: the word and the version past the Q. The tail's
+// short flourish is laid over the gap before the first tab, which is air
+// either way (`wordmarkRoom.ts`). Every pixel this end takes costs the meter
+// two. No song here (Ivan, 2026-11-26: "don't put the song name in the
+// title").
+.header-wordmark {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding-right: 12px;
 }
 
-@keyframes signal-rise {
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.header-wordmark__word {
+  position: relative;
+  display: block;
+  height: var(--wordmark-height, 36px);
 }
 
-@keyframes signal-glow {
-  0%,
-  16% {
-    text-shadow: none;
-  }
-
-  22% {
-    text-shadow: 0 0 14px
-      color-mix(in srgb, $secondary-default 80%, transparent);
-  }
-
-  40%,
-  100% {
-    text-shadow: none;
-  }
+// The version over the Q's shoulder, always two numbers, in the window's
+// text colour (Ivan, 2026-11-26: "show the version 2.6 always 2 numbers ...
+// in white perhaps").
+.header-wordmark__version {
+  position: absolute;
+  font-size: 10.5px;
+  font-weight: $weight-semibold;
+  line-height: 1;
+  @include tracking(0.02em);
+  color: $text-primary;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
-// *** "EQ" in the window's colours ********************************************
-
-// "FLUID" IN WHITE, "EQ" IN THE WINDOW'S COLOURS (Ivan, 2026-09-26: "improve
-// the fluid title color, perhaps add some white to word and EQ in rainbow",
-// then, with a Plus visualizer lending the window its colours, "when plus
-// viz is on it should also use the viz theme"). The first part keeps the
-// white the titles use and rises letter by letter; "EQ" is in whatever the
-// window is drawn in: the filled controls' own fill (`--accent-fill`), the
-// accent between its greener and bluer ends — the theme's cyan, or the
-// visualizer's first colour — in Rainbow mode as well, where those ends lean
-// toward the palette. The whole palette swept through two letters was a run
-// of hard colours, not a gradient ("EQ just normal smooth").
-
-// One box for the two letters, so the colour runs through them as one and
-// they rise together after the first part. The letters inside are plain text,
-// not boxes of their own: a letter that is its own box, or still rising, is
-// painted apart from its parent and the clip misses it — the whole name
-// vanished that way in the mockup.
-.signal-name__suffix {
-  display: inline-block;
-  color: transparent;
-  // The sweep's last stretch (below): from the accent, where "d" ends, to
-  // the bluer end of the window's span.
-  background: $secondary-default
-    linear-gradient(90deg, var(--accent), var(--accent-end));
-  background-clip: text;
-  opacity: 0;
-  transform: translateY(5px);
-  animation:
-    signal-rise 520ms cubic-bezier(0.3, 0.7, 0, 1) forwards,
-    signal-glow-lit 5.5s ease-in-out infinite;
-  animation-delay: calc(700ms + var(--letter-index) * 45ms), 1.2s;
-
-  .signal-name__letter,
-  .signal-name__letter--glow {
-    display: inline;
-    color: transparent;
-    opacity: 1;
-    transform: none;
-    animation: none;
-  }
-}
-
-// ONE SWEEP (Ivan, 2026-10-25, picking "2 · One sweep" with "glow on EQ"):
-// the whole name is one light, the theme's white on the left melting through
-// a pale accent into the accent by the end of "Fluid", and "EQ" carrying it
-// on to the window's bluer end. Each letter is its own box, for its rise, and
-// a clip paints only the box it is on, so each takes its own stretch of the
-// sweep: its left and right edges at the sweep's colour there, sevenths of
-// the name apart. White to pale over the first four tenths, pale to the
-// accent by the end of "d".
-$sweep-pale: color-mix(in oklab, $secondary-light 60%, $text-primary);
-
-@mixin sweep-stretch($from, $to) {
-  color: transparent;
-  background: linear-gradient(90deg, $from, $to);
-  background-clip: text;
-}
-
-.signal-name > .signal-name__letter {
-  &:nth-child(1) {
-    @include sweep-stretch(
-      $text-primary,
-      color-mix(in oklab, $sweep-pale 36%, $text-primary)
-    );
-  }
-
-  &:nth-child(2) {
-    @include sweep-stretch(
-      color-mix(in oklab, $sweep-pale 36%, $text-primary),
-      color-mix(in oklab, $sweep-pale 71%, $text-primary)
-    );
-  }
-
-  &:nth-child(3) {
-    @include sweep-stretch(
-      color-mix(in oklab, $sweep-pale 71%, $text-primary),
-      color-mix(in oklab, var(--accent) 9%, $sweep-pale)
-    );
-  }
-
-  &:nth-child(4) {
-    @include sweep-stretch(
-      color-mix(in oklab, var(--accent) 9%, $sweep-pale),
-      color-mix(in oklab, var(--accent) 55%, $sweep-pale)
-    );
-  }
-
-  &:nth-child(5) {
-    @include sweep-stretch(
-      color-mix(in oklab, var(--accent) 55%, $sweep-pale),
-      var(--accent)
-    );
-  }
-}
-
-// The glow of a clipped word: a text shadow would be drawn through its
-// transparent letters and tint them, so the light is a drop shadow round the
-// painted word instead. Steady, so "EQ" always reads as lit, and brighter
-// each time the pulse arrives, on the pulse's clock.
-$eq-glow: drop-shadow(
-  0 0 6px color-mix(in srgb, $secondary-default 55%, transparent)
-);
-
-@keyframes signal-glow-lit {
-  0%,
-  16% {
-    filter: $eq-glow;
-  }
-
-  22% {
-    filter: drop-shadow(
-      0 0 9px color-mix(in srgb, $secondary-default 85%, transparent)
-    );
-  }
-
-  40%,
-  100% {
-    filter: $eq-glow;
-  }
+.header-wordmark__tail {
+  position: absolute;
+  height: 24px;
+  overflow: visible;
+  pointer-events: none;
 }
 
 // *** Still *******************************************************************
 
-// Drawn, risen and quiet: the logo and the name as they stand once the
-// opening is over, with no pulse and nothing turning.
+// Drawn and quiet: the logo as it stands once the opening is over, with no
+// pulse. The tail rests on its still curve (`useWordmarkTail`).
 @media (prefers-reduced-motion: reduce) {
   .brand-mark--signal .brand-mark__wave {
     animation: none;
     stroke-dashoffset: 0;
   }
 
+  .brand-mark--signal .brand-mark__glint {
+    animation: none;
+    opacity: 1;
+  }
+
   .brand-mark--signal .brand-mark__pulse {
     display: none;
-  }
-
-  .signal-name__letter,
-  .signal-name__letter--glow {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
-
-  .signal-name__suffix {
-    animation: none;
-    opacity: 1;
-    transform: none;
-    // Lit all the same, without the pulse.
-    filter: $eq-glow;
   }
 }

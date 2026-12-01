@@ -24,14 +24,30 @@ const account = {
 
   'account.signIn': 'Sign in',
   'account.signUp': 'Create account',
-  'account.signInHint':
-    'Your password goes straight to the account service and is not kept anywhere in the app.',
-  'account.signUpHint':
-    'A six-digit code goes to that address. Type it here to finish.',
   'account.working': 'One moment…',
   'account.signOut': 'Sign out',
   'account.signOut.confirm': 'Sign out of this account?',
   'account.signOut.detail': 'You can sign back in whenever you like.',
+  'account.suspended.failed': 'The refund couldn’t be requested. Try again.',
+  'account.suspended.until': 'until {date}',
+  'account.suspended.daysLeft.other': '{count} days left',
+  'account.suspended.daysLeft.many': '{count} days left',
+  'account.suspended.daysLeft.few': '{count} days left',
+  'account.suspended.daysLeft.one': '{count} day left',
+  'account.suspended.asked':
+    'Refund requested: {amount}. It will reach you on {date}, when the account is deleted.',
+  'account.suspended.ask': 'Ask for a refund',
+  'account.suspended.maker':
+    'Your scenes are no longer in the gallery, and what you had waiting to be paid was cancelled.',
+  'account.suspended.paid': 'You paid in those days',
+  'account.suspended.bodyAsked':
+    'Your account is suspended for breaking the rules. You can no longer use it or buy anything.',
+  'account.suspended.bodyNothing':
+    'Your account is suspended for breaking the rules. You can no longer use it or buy anything. On {until} your account will be deleted.',
+  'account.suspended.body':
+    'Your account is suspended for breaking the rules. You can no longer use it or buy anything. You can ask for a refund of what you paid between {from} and {to} until {until}. On that day your account will be deleted.',
+  'account.suspended.title': 'Account suspended',
+  'account.suspended.eyebrow': 'Account',
   'account.signOut.detailPlus':
     'Your scenes stay locked here until you sign back in.',
   'account.signOut.kept': 'Nothing on this computer is deleted.',
@@ -43,6 +59,9 @@ const account = {
   'account.scenes.empty':
     'The scenes you get stay yours, and play on the graph from here.',
   'account.scenes.playing': 'Playing',
+  'account.scenes.unpublished': 'Unpublished',
+  'account.scenes.unpublishedHint':
+    'Its maker took it out of the gallery. It stays yours.',
   'account.scenes.play': 'Play {name} on the graph',
   'account.published.title': 'Published',
   'account.published.live': 'In the gallery',
@@ -60,12 +79,11 @@ const account = {
     'never shown to anyone — only for signing in and codes',
   'account.field.password': 'Password',
   'account.field.passwordHint': 'at least {count} characters',
-  'account.field.name': 'Name',
-  'account.field.optional': 'optional',
+  'account.field.showPassword': 'Show password',
+  'account.field.hidePassword': 'Hide password',
   'account.field.code': 'Code from the email',
 
   'account.code.sent': 'We sent a six-digit code to {email}.',
-  'account.code.confirm': 'Confirm',
   'account.code.sendAgain': 'Send the code again',
   'account.code.sentAgain': 'Sent again',
   'account.code.otherEmail': 'Use a different email',
@@ -73,9 +91,11 @@ const account = {
     'Nothing arrived? Check the spam folder — and if you already had an account with this address, no code is sent: sign in instead.',
 
   'account.forgot.link': 'Forgot your password?',
+  'account.forgot.title': 'Reset your password',
   'account.forgot.lead':
     'Enter the address you signed up with and a code goes there.',
   'account.forgot.submit': 'Send a reset code',
+  'account.reset.title': 'Choose a new password',
   'account.reset.sent':
     'We sent a six-digit code to {email}. Type it here with your new password.',
   'account.reset.submit': 'Set new password',
@@ -110,18 +130,61 @@ const account = {
 
   'account.plus.eyebrow': 'FluidEQ',
 
-  'account.perk.looks': 'Scenes that are yours for good, one credit each.',
-  'account.perk.visualizers':
-    'Visualizers: the scenes members make, open to every account.',
   // Signing in with Google, in the browser (main/account/googleSignIn.ts).
   'account.google': 'Continue with Google',
-  'account.or': 'or',
-  'account.google.waiting': 'Finish signing in with Google in your browser.',
+  'account.google.waitingTitle': 'Finish in your browser',
+  'account.google.waitingBody':
+    'Google is open in your browser. FluidEQ signs you in by itself the moment you are done there.',
   'account.google.cancel': 'Cancel',
+  // The sign-in screens Ivan approved on 2026-11-13 (`AccountWelcome`).
+  'account.welcome.createTitle.one': 'Your free scene is waiting',
+  'account.welcome.createTitle.few': 'Your {count} scenes are waiting',
+  'account.welcome.createTitle.many': 'Your {count} scenes are waiting',
+  'account.welcome.createTitle.other': 'Your {count} scenes are waiting',
+  'account.welcome.createLine.one':
+    'A free account starts with {count} credit. It gets you a scene to keep for good.',
+  'account.welcome.createLine.few':
+    'A free account starts with {count} credits. Each one gets you a scene to keep for good.',
+  'account.welcome.createLine.many':
+    'A free account starts with {count} credits. Each one gets you a scene to keep for good.',
+  'account.welcome.createLine.other':
+    'A free account starts with {count} credits. Each one gets you a scene to keep for good.',
+  'account.welcome.step.create': 'Create your account',
+  'account.welcome.step.confirm': 'Confirm your email',
+  'account.welcome.step.pick.one': 'Pick your scene',
+  'account.welcome.step.pick.few': 'Pick your {count} scenes',
+  'account.welcome.step.pick.many': 'Pick your {count} scenes',
+  'account.welcome.step.pick.other': 'Pick your {count} scenes',
+  'account.welcome.backTitle': 'Welcome back',
+  'account.welcome.backLine':
+    'Your scenes, your credits and your Studio projects are where you left them.',
+  'account.welcome.back.scenes':
+    'Your scenes play on every computer you sign in to',
+  'account.welcome.back.credits': 'Your credits, ready to spend',
+  'account.welcome.back.studio': 'Your Studio scenes and the gallery',
+  'account.welcome.free':
+    'FluidEQ’s equaliser and audio stay free, with or without an account.',
+  'account.google.note': 'Fastest: one click, no password to remember.',
+  'account.or.email': 'or with your email',
+  'account.signUp.withEmail': 'Create account with email',
+  'account.signIn.withEmail': 'Sign in with email',
+  'account.signUp.terms':
+    'By creating an account you agree to the Terms and the Privacy policy.',
+  'account.code.step': 'Step 2 of 3',
+  'account.code.title': 'Check your email',
+  'account.code.confirmEmail': 'Confirm my email',
   'account.error.googleUnfinished':
     'Signing in with Google did not finish. Try again, or use your email.',
   'account.google.doneTitle': 'You are signed in',
   'account.google.doneBody': 'You can close this tab and go back to FluidEQ.',
+  'account.google.doneInvite.one':
+    'New accounts start with {count} free credit to spend on scenes in FluidEQ.',
+  'account.google.doneInvite.few':
+    'New accounts start with {count} free credits to spend on scenes in FluidEQ.',
+  'account.google.doneInvite.many':
+    'New accounts start with {count} free credits to spend on scenes in FluidEQ.',
+  'account.google.doneInvite.other':
+    'New accounts start with {count} free credits to spend on scenes in FluidEQ.',
   'account.google.failedTitle': 'Signing in did not finish',
   'account.google.failedBody':
     'Go back to FluidEQ to try again, or sign in with your email.',

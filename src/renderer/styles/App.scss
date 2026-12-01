@@ -39,6 +39,19 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'motion' as *;
 @use 'spacing' as *;
 @use 'theme' as *;
+@use 'shippedTheme' as *;
+@use 'libraryTokens' as *;
+@use 'mainContentTokens' as *;
+
+// The window's scrollbars, across and down (`::-webkit-scrollbar`).
+$scrollbar-size: 8px;
+
+// The equaliser's section pills (`.workspace-pill`): the room at either side
+// of a pill's glyph and word, which is how far in from the row's edge the
+// first glyph stands, and the rule drawn under the row on the pages that
+// keep one.
+$workspace-pill-inline: 14px;
+$section-rule: color-mix(in srgb, $secondary-light 10%, transparent);
 
 // *** Document ***************************************************************
 
@@ -56,6 +69,63 @@ html {
   width: 100%;
   height: 100%;
   color-scheme: dark;
+  // The halo under the window's own words where they stand on a face over a
+  // picture (`window-ink-halo`): dark under light words.
+  --ink-halo: 0 0 1px rgba(2, 8, 15, 0.55), 0 1px 3px rgba(2, 8, 15, 0.5);
+  // How light a colour worn as words may be (`readable-ink` in _color.scss):
+  // any lightness on a dark window, where the colours are lights already.
+  --ink-ceiling: 1;
+  // A preset being made or changed (own presets): the Preset layer's violet,
+  // lifted to read on a dark window. It wore the caution amber first, the
+  // driver correction's colour on the graph, and the two lines could be
+  // taken for each other (Ivan, 2026-11-20: "change its colour").
+  --ink-preset: oklch(from #8b5cff 0.74 c h);
+
+  // A light window (`data-window-ink`, `themeInk.ts`): the native controls
+  // that are left - a date field, the caret, a select's own list - in light.
+  &[data-window-ink='dark'] {
+    color-scheme: light;
+    // OKLCH lightness 0.5 stands about 6:1 on the white pane, past AA's 4.5.
+    --ink-ceiling: 0.5;
+    // The same violet, deep enough to read on white.
+    --ink-preset: oklch(from #8b5cff 0.5 c h);
+    // The output curve, a near-white on a dark window, in the muted ink.
+    --curve-total: var(--text-muted);
+    // The words on a filled accent and a filled "on": the panes' white, not
+    // the floor's grey, which read as a grey glyph on every loud button (Ivan,
+    // 2026-11-24: "also the gray text / icon on green button"). Where the
+    // window's painter writes a label of its own (`filledFace`), it is the
+    // same white, or the dark ink on a light colour somebody picked.
+    --on-accent: var(--surface-panel);
+    --on-active: var(--surface-panel);
+    // Light under its dark words.
+    --ink-halo:
+      0 0 1px rgba(255, 255, 255, 0.5), 0 1px 3px rgba(255, 255, 255, 0.42);
+    // THE LIGHT WINDOW IS AN INSTRUMENT (Ivan's pick B, "Consola",
+    // 2026-11-18: "we need to look professional for the light theme"):
+    // defined edges and no shadows, a scale you can read. The card's edge
+    // at 17% of the ink is #d9d9d9 on white, 1.4:1, where the dark window's
+    // 6% (#f1f1f1 on a #ececec floor) left white cards with no edge at all.
+    --card-edge-share: 17%;
+    // The faders' scale (`FrequencyBand.scss`): 40%, 27% and 15% of the ink
+    // were 2.4:1, 1.6:1 and 1.2:1 on white, a pale comb. Now 6.3:1, 3.4:1
+    // and 2:1, the long marks reading as a printed scale.
+    --range-tick-long: 72%;
+    --range-tick-mid: 52%;
+    --range-tick-short: 34%;
+    // The state inks as words (`$ink-added` and its two, _color.scss): a
+    // green held apart from the accent's teal (hue 110 against 185), an
+    // amber and a red, each 5 to 6:1 on white and over 4.5:1 on its own 8%
+    // tint, where the dark window's lights measured 1.3, 1.8 and 2.9:1.
+    --ink-added: #2a7420;
+    --ink-caution: #8f5600;
+    --ink-removed: #b42b2b;
+    // The Gaming Lab's "tuned" (`$ink-tuned`): 7:1 on white.
+    --ink-tuned: #5a43c4;
+    // The favourite star (`$ink-star`): the neon yellow's hue as a deep gold,
+    // the one the gallery's given star already wore on white (`RichPick`).
+    --ink-star: oklch(from #{$neon-yellow} 0.62 0.15 h);
+  }
   // No `scrollbar-color` and no `scrollbar-width` here, or anywhere.
   //
   // They were set on this element to give unstyled scrollbars the same cyan
@@ -121,39 +191,8 @@ body {
   // instead, which is an ordinary element.
   background: transparent;
   isolation: isolate;
-  font-family:
-    // The system UI font, deliberately, and no bundled webfont.
-    //
-    // Inter was bundled here and then taken out again. It is the better-drawn
-    // face and it measured level with Segoe UI on a canvas, but canvas is not
-    // the path DOM text takes, and on screen at 1x it was plainly softer — most
-    // visibly on bold headings, where there is more stem area to blur. Segoe UI
-    // carries hand-tuned hinting that snaps stems onto whole pixels at exactly
-    // the 9-15px this UI lives at; an unhinted variable webfont has nothing to
-    // compete with that, and Inter ships hinting only as static instances.
-    //
-    // `Inter` used to be first in this list while never being bundled, which is
-    // what hid the real bug for so long: the list resolved to Segoe UI anyway,
-    // so every size and spacing here was tuned against a font nobody had named.
-    // A family that is not shipped does not belong in the stack.
-    //
-    // One native font per platform, named explicitly, in the order each one
-    // resolves. macOS answers `-apple-system` and nothing else here, Windows
-    // skips those two and answers `Segoe UI`, and Linux skips all three.
-    //
-    // The Linux names are the point of this list. Without them the stack ran
-    // out and landed on generic `sans-serif`, which fontconfig usually answers
-    // with DejaVu Sans — wider, older, and nobody's idea of a UI font. Ubuntu
-    // ships Ubuntu, GNOME ships Cantarell, and Noto and DejaVu are the two that
-    // are always somewhere, in that order of preference.
-    //
-    // `ui-sans-serif` was dropped rather than kept first: it is the tidy
-    // spelling of "system UI font", but Chromium does not resolve it on Windows
-    // and on Linux it would answer from fontconfig ahead of the named families
-    // below, which is the opposite of choosing them.
-
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', Ubuntu, Cantarell,
-    'Noto Sans', 'DejaVu Sans', sans-serif;
+  // The system UI font, deliberately, and no bundled webfont (`$font-ui`).
+  font-family: $font-ui;
   font-size: 1em;
   // Tabular figures, stated rather than inherited by luck.
   //
@@ -185,8 +224,7 @@ body {
 // the root, and nothing else that styles it carries an id.
 //
 // Nothing in full screen is drawn differently from the window: the title bar
-// and the transport bar are what they are in the window — the floor, or the
-// Backdrop's glass while a scene is the window's (`SceneCover.scss`) — and
+// and the transport bar are what they are in the window — the floor — and
 // the graph's strip of controls is the quiet pill it is everywhere (Ivan,
 // 2026-09-26: "fix play bar and head in fullscreen needs to be same color as
 // normal no distinction", and then of the strip, the head and the play bar:
@@ -246,6 +284,19 @@ button {
 // wrapper owns the surface and the inner <input> must stay transparent —
 // could not turn it off without an `!important`.
 
+// Every checkbox in the app wears the one face, at no specificity so a
+// component can still place it. The switch draws its own face over a hidden
+// checkbox and is left alone.
+:where(input[type='checkbox']:not(.switch-checkbox)) {
+  @include checkbox-face;
+}
+
+// And every radio the one radio (`radio-face`): they were the browser's own,
+// coloured with `accent-color`.
+:where(input[type='radio']) {
+  @include radio-face;
+}
+
 // Boxes you type into take no hover at all — see `field-static` in
 // _theme.scss for why, and why nothing may add one back.
 input:where(:not([type='range'], [type='checkbox'], [type='radio'])),
@@ -264,15 +315,14 @@ select {
   }
 }
 
-// A native select names a choice and is pressed like a button, so it is
-// labelled like the quiet button and lifts under the pointer like one.
+// A native select names a choice and is pressed like a button: the pick's
+// face (`choice-surface`), answering the pointer as a line button does.
 select {
-  color: $secondary-light;
-  font-weight: $weight-bold;
+  font-weight: $weight-semibold;
 
   &:hover:not(:disabled) {
-    border-color: $border-control-hover;
-    background: $surface-control-hover;
+    border-color: $edge-hover;
+    background: $fill-hover;
   }
 }
 
@@ -282,8 +332,8 @@ select option {
 }
 
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: $scrollbar-size;
+  height: $scrollbar-size;
 }
 
 // Nothing behind the bar. These sit on the workspace, on cards and on panels
@@ -375,14 +425,19 @@ select option {
   font-weight: $weight-bold;
   @include tracking(0.16em);
   text-shadow: 0 0 16px color-mix(in srgb, $secondary-default 35%, transparent);
+
+  // A glow is a light on a dark window; on a light one it is a coloured
+  // smudge round dark letters (the Output card's "Profiles", 2026-11-18).
+  :root[data-window-ink='dark'] & {
+    text-shadow: none;
+  }
 }
 
 // Bands uses an inline eyebrow. These paragraph eyebrows inherited browser
 // margins, leaving a larger gap above their titles than the Bands heading.
 .autoeq-panel__intro,
 .voicing-panel__intro,
-.convolution-panel__intro,
-.remote-audio__header {
+.convolution-panel__intro {
   .eyebrow {
     display: inline;
     margin: 0;
@@ -481,11 +536,15 @@ select option {
   // laid out inside the padding box, so 18 on the left against 12 on the right
   // moves the middle of that box 3px right of the middle of the window — and
   // the meter with it. Measured, 723 against a window centre of 720, after
-  // everything else about the centring was right. The window controls take the
-  // extra 6px of inset; at 34px in a 74px bar nobody can see where they moved,
-  // and a spectrum 3px off centre is the sort of thing that is only ever seen
-  // once it cannot be unseen.
-  padding: 2px 18px;
+  // everything else about the centring was right. A spectrum 3px off centre is
+  // the sort of thing that is only ever seen once it cannot be unseen.
+  //
+  // Named, because the window's three buttons reach back across both: they
+  // stand in the corner, flush with the window's top and right edges
+  // (`.window-titlebar__controls`).
+  --titlebar-inset-block: 2px;
+  --titlebar-inset: 18px;
+  padding: var(--titlebar-inset-block) var(--titlebar-inset);
   // No card and no line: the window's own floor, running straight on into
   // the page. It was the transport bar's card, then a full-width strip with a
   // hairline under it (layout A), and the shell's four dividing hairlines —
@@ -673,19 +732,10 @@ select option {
   // titlebar the shell above already IS the width — whatever the two ends do
   // not need — so those two were a second opinion about it: measured at 1543px
   // wide the shell came to 634 and the drawing inside it stopped at 420, with
-  // 214px of empty bar after it and the mode badge centred on the drawing well
-  // left of the middle.
+  // 214px of empty bar after it.
   width: 100%;
   min-width: 0;
   flex: 1 1 auto;
-}
-
-// The one button in the middle track, given back to the pointer. Everything
-// around it in here is a drag handle, and Windows subtracts a `no-drag`
-// rectangle from that region rather than layering it — so this is what keeps
-// the Rainbow switch pressable on a bar you can also pick the window up by.
-.titlebar-nav .waveform-visualizer__euphoria {
-  -webkit-app-region: no-drag;
 }
 
 // Nothing here strips the meter: it has no box to strip. Its fill, its rim,
@@ -807,7 +857,7 @@ select option {
   // measured: glyphs instead of words.
   .window-titlebar {
     gap: 8px;
-    padding-inline: 10px;
+    --titlebar-inset: 10px;
   }
 
   // "LIVE OUTPUT" goes, and its dot with it.
@@ -868,10 +918,11 @@ select option {
   @include tracking(0.012em);
 }
 
-// The bar, up here where the row is taller and the glow has further to carry.
+// The bar, up here where the row is taller. Flat, as every tab's line (it
+// glowed 16px).
 .window-titlebar .workspace-tabs__pill {
   height: 2px;
-  box-shadow: 0 0 16px color-mix(in srgb, $secondary-default 80%, transparent);
+  box-shadow: none;
 
   // Nothing rises off it. There used to be a radial glow fading up behind the
   // chosen icon; with gradients gone from the chrome that became a solid
@@ -934,73 +985,9 @@ select option {
   }
 }
 
-// Narrow: the mark alone, and the name on hover.
-//
-// The titlebar carries the analyser, the transport, the pet and the window
-// controls, and below this width the product's own name is the first thing
-// that can go — everyone looking at it already knows what they opened. It is
-// not deleted, though: it comes back beside the mark when the mark is pointed
-// at, which is where a version number is wanted anyway, and lifted out of the
-// flow so revealing it cannot push the bar's other contents around.
-//
-// Later than the words, and at the width the spectrum actually asks for them.
-//
-// The tab labels go at 1800 because the drawing starves without that room. The
-// name and the creature are not in that class: with the tabs down to glyphs the
-// meter is still at its full 420 to about 1300, so taking them out any earlier
-// spends what the bar was not short of.
-//
-// 1300 and not 1080, because 1080 was late enough to put a step in the wrong
-// direction: the meter fell to 308 at 1100 and then JUMPED BACK to 400 at 1000
-// as these two vanished. A drawing that gets bigger as the window gets smaller
-// is the inconsistency; matching the threshold to the width where the meter
-// first gives ground is what removes it.
-//
-// Nothing is deleted: the name comes back beside the mark when the mark is
-// pointed at, lifted out of the flow so revealing it cannot push the bar's
-// other contents around.
-@media (max-width: $bp-two-column) {
-  // Hover cannot reach the mark while it is part of the window's drag
-  // handle: `.window-titlebar` is `-webkit-app-region: drag`, so Windows
-  // takes the pointer over it and the renderer is never told the mouse is
-  // there — the reveal below simply never fired. Only at this width, and
-  // only over the 44px mark, because that is the only place the reveal
-  // exists; the rest of the bar stays a drag handle.
-  .workspace-header__identity {
-    -webkit-app-region: no-drag;
-  }
-
-  .workspace-header__identity-text {
-    position: absolute;
-    z-index: 40;
-    top: 50%;
-    left: calc(100% + #{$spacing-xs});
-    padding: 6px $spacing-s;
-    border: 1px solid $border-field;
-    border-radius: $radius-s;
-    background: color-mix(in srgb, $surface-menu-top 96%, transparent);
-    box-shadow: 0 10px 26px rgba($black, 0.45);
-    opacity: 0;
-    visibility: hidden;
-    white-space: nowrap;
-    // Its own `translate`, so the transition composes with the centring
-    // rather than replacing it — the same reason `.library-coverflow__arrow`
-    // uses one.
-    translate: 0 -50%;
-    // No blur: at 96% opaque there was nothing behind this to soften, and it is
-    // a line of text.
-    pointer-events: none;
-    transition:
-      opacity 160ms $ease-out,
-      visibility 160ms $ease-out;
-  }
-
-  .workspace-header__identity:hover .workspace-header__identity-text,
-  .workspace-header__identity:focus-within .workspace-header__identity-text {
-    opacity: 1;
-    visibility: visible;
-  }
-}
+// The name beside the mark has no width of its own to go at: it goes when the
+// bar runs out of room, before the meter, wherever that is in the reader's
+// language (`data-shed-name`, `useTitlebarRoom`).
 
 // THE CREATURE GOES FIRST, the moment keeping her would cost the wave any of
 // its width (Ivan, 2026-09-22: "the moment the wave starts narrowing remove
@@ -1023,7 +1010,14 @@ select option {
 
 // AND THEN THE BAR ITSELF, at a window zoomed past what its ends and the
 // meter's floor fit in (Ivan, 2026-09-28: "shed small things"), measured by
-// the same hook. The meter goes first, its track with it — two ends, one gap,
+// the same hook. The name beside the logo goes first: in a window that narrow
+// the logo already says what it is, and the name kept there cost the meter
+// its place from 1000px down.
+.window-titlebar[data-shed-name] .header-wordmark {
+  display: none;
+}
+
+// The meter goes next, its track with it — two ends, one gap,
 // so the right end keeps the last column and nothing is placed by accident
 // into the middle one; the meter draws nothing with no box to draw in.
 .window-titlebar[data-shed-meter] {
@@ -1043,58 +1037,50 @@ select option {
   display: none;
 }
 
-// A small glass transport rather than three window buttons. It controls media
-// anywhere in Windows, so it belongs in the titlebar, but it uses the same
-// raised play surface and clean solid glyphs as Karaoke's player below.
+// Last, the places, one at a time and the least used first, before the
+// window's own buttons could be pushed off its edge — which is what a 1024px
+// window at the largest zoom did with everything above already gone. The
+// actions menu lists each while it is away; the equaliser and the place on
+// screen never go (`titlebarPlaces.ts`).
+.window-titlebar .workspace-tab[data-shed] {
+  display: none;
+}
+
+// The rule between two places belongs to the second, so a strip whose first
+// places are out would draw one in front of the first still there, with
+// nothing before it.
+.window-titlebar
+  .workspace-tabs
+  .workspace-tab:not(.workspace-tab:not([data-shed]) ~ .workspace-tab)::before {
+  content: none;
+}
+
+// A small transport rather than three window buttons. It controls media
+// anywhere in Windows, so it belongs in the titlebar. Flat, from the control
+// set (2026-11-17): the line edge, no fill, and play the one solid key, as
+// the player's own play is. It carried a drop shadow, a 20px accent glow, a
+// highlight line along its top and a bevel, and its play a 19px glow that
+// grew to 27px under the pointer.
 .window-titlebar__transport {
   position: relative;
-  isolation: isolate;
   display: flex;
   flex: 0 0 auto;
   align-items: center;
   gap: 2px;
   padding: 3px 4px;
-  border: 1px solid color-mix(in srgb, $secondary-light 14%, transparent);
+  border: 1px solid $edge-rest;
   border-radius: $radius-xs;
-  background: color-mix(in srgb, $surface-field-end 68%, transparent);
-  box-shadow:
-    0 8px 22px rgba($black, 0.3),
-    0 0 20px color-mix(in srgb, $secondary-default 5.5%, transparent),
-    inset 0 1px 0 rgba($white, 0.075),
-    inset 0 -1px 0 rgba($black, 0.22);
-  // No glass here either, and no `translateZ(0)` — that was only ever holding
-  // the backdrop filter up. Both put this pill on its own layer, and a layer in
-  // the middle of the bar forces everything painted after it onto layers of
-  // their own too: the tab names sat on one of those. What it sits on is the
-  // bar's own vertical gradient, so blurring it showed nothing it does not show
-  // now.
-  transition:
-    border-color 220ms ease,
-    box-shadow 220ms ease;
-
-  &::before {
-    position: absolute;
-    z-index: -1;
-    top: 0;
-    right: 14%;
-    left: 14%;
-    height: 1px;
-    background: color-mix(in srgb, $secondary-light 38%, transparent);
-    content: '';
-    pointer-events: none;
-  }
+  background: none;
+  transition: border-color 150ms ease;
 
   &:hover,
   &:focus-within {
-    border-color: color-mix(in srgb, $secondary-light 26%, transparent);
-    box-shadow:
-      0 10px 26px rgba($black, 0.34),
-      0 0 24px color-mix(in srgb, $secondary-default 9%, transparent),
-      inset 0 1px 0 rgba($white, 0.1),
-      inset 0 -1px 0 rgba($black, 0.2);
+    border-color: $edge-hover;
   }
 
-  .window-control--media {
+  // Named with `.window-control` too, so these outrank the plain tier the
+  // window keys wear (`.window-control` further down).
+  .window-control.window-control--media {
     width: 30px;
     height: 30px;
     color: $text-accent;
@@ -1105,65 +1091,63 @@ select option {
     filter: none;
     transition:
       transform 170ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      color 170ms ease,
-      background 170ms ease,
-      box-shadow 170ms ease;
+      color 150ms ease,
+      background 150ms ease;
 
     svg {
       width: 15px;
       height: 15px;
       overflow: visible;
-      filter: drop-shadow(
-        0 0 5px color-mix(in srgb, $secondary-default 20%, transparent)
-      );
     }
 
-    &:hover,
-    &:focus-visible {
-      color: $white;
+    &:hover {
+      color: $text-primary;
       border-color: transparent;
-      background: color-mix(in srgb, $secondary-default 14%, transparent);
-      box-shadow: 0 0 14px
-        color-mix(in srgb, $secondary-default 12%, transparent);
+      background: $fill-hover;
     }
 
     &:active {
-      background: color-mix(in srgb, $secondary-default 22%, transparent);
+      background: $fill-lit;
       transform: scale(0.92);
+    }
+
+    &:focus-visible {
+      @include focus-ring;
     }
   }
 
-  .window-control--media-toggle {
+  // Play: the solid accent, the one filled key, like the player's.
+  .window-control.window-control--media-toggle {
     width: 38px;
     height: 38px;
     margin: -4px 1px;
-    color: $surface-base;
-    border-color: rgba($white, 0.3);
+    color: $on-accent;
+    border-color: transparent;
     background: $secondary-default;
-    box-shadow:
-      0 7px 17px rgba($black, 0.32),
-      0 0 19px color-mix(in srgb, $secondary-default 28%, transparent),
-      inset 0 1px 0 rgba($white, 0.42);
+    box-shadow: none;
 
     svg {
       width: 18px;
       height: 18px;
-      filter: drop-shadow(0 1px 1px rgba($black, 0.18));
     }
 
-    &:hover,
-    &:focus-visible {
+    // The accent's light, a deep ink on the white window whatever the
+    // accent: the floor's colour reads on it on both windows.
+    &:hover {
       color: $surface-base;
-      border-color: rgba($white, 0.42);
+      border-color: transparent;
       background: $secondary-light;
-      box-shadow:
-        0 9px 21px rgba($black, 0.36),
-        0 0 27px color-mix(in srgb, $secondary-default 42%, transparent),
-        inset 0 1px 0 rgba($white, 0.5);
     }
 
     &:active {
       transform: scale(0.94);
+    }
+
+    // A disc filled with the accent cannot show an edge in the accent's
+    // light inside it, so its focus stands 2px clear (`focus-outline`).
+    &:focus-visible {
+      border-color: transparent;
+      @include focus-outline;
     }
   }
 
@@ -1194,9 +1178,9 @@ select option {
   background:
     linear-gradient(160deg, #101722, #080b11 50%, #030508) padding-box,
     linear-gradient(135deg, $lagoon) border-box;
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, $white 8%, transparent),
-    0 8px 22px color-mix(in srgb, #27b8ff 18%, transparent);
+  // No glow outside the tile (Ivan, 2026-11-18: "just remove the drop
+  // shadow of glow that it has externally"); the face's own top light stays.
+  box-shadow: inset 0 1px 0 color-mix(in srgb, $white 8%, transparent);
 
   svg {
     width: 30px;
@@ -1214,62 +1198,6 @@ select option {
   }
 }
 
-.workspace-header__name {
-  @include truncate;
-  display: flex;
-  align-items: baseline;
-  gap: 5px;
-  // A touch larger now that it stands alone on the line, centred on the mark.
-  font-size: 1.35rem;
-  font-weight: $weight-bold;
-  letter-spacing: -0.02em;
-}
-
-// Something that happened, bottom right: a recoverable failure in amber, an
-// import done in the accent. It floats over the workspace rather than
-// displacing it, so nothing the user was doing moves. Drawn by the small
-// frame (`CompactFrame`); this places it, against the frame's class as well
-// so the slide wins over the frame's arrival.
-.compact-frame.workspace-notice {
-  @include animate(slide-in-right, $motion-base);
-  position: fixed;
-  z-index: 1300;
-  right: 18px;
-  bottom: 18px;
-  width: min(420px, calc(100vw - 36px));
-}
-
-// Quiet by design: useful in a bug report, not something to read every day —
-// a small suffix to the name rather than a badge beside it (Ivan, 2026-10-25,
-// trying "C · Clean wordmark").
-.workspace-header__version {
-  flex: 0 0 auto;
-  align-self: flex-start;
-  margin-top: 1px;
-  // Last, once the name has risen (`SignalBrand.scss`): its seven letters
-  // start 700ms in, 45ms apart, so this comes in as "Q" settles rather than
-  // standing alone beside an empty name (Ivan, 2026-10-25: "the version
-  // shows at the end of the animation").
-  opacity: 0;
-  transform: translateY(5px);
-  animation: signal-rise 520ms cubic-bezier(0.3, 0.7, 0, 1) forwards;
-  animation-delay: calc(700ms + 8 * 45ms);
-  color: $text-faint;
-  font-size: $text-eyebrow;
-  font-variant-numeric: tabular-nums;
-  font-weight: $weight-bold;
-  @include tracking(0.02em);
-}
-
-// Still with the name, which stands risen at once here (`SignalBrand.scss`).
-@media (prefers-reduced-motion: reduce) {
-  .workspace-header__version {
-    opacity: 1;
-    transform: none;
-    animation: none;
-  }
-}
-
 // The last three places, the pet, the actions button and the window controls.
 //
 // Stretched to its track rather than `justify-self: end`, which is what it was
@@ -1283,6 +1211,9 @@ select option {
   min-width: max-content;
   align-items: center;
   justify-content: flex-end;
+  // The bar's full height, so the window's three buttons can fill it; every
+  // other part is still centred on the bar's middle line.
+  align-self: stretch;
   gap: 10px;
   // The large elastic gap between the right-hand tabs and the pet is titlebar,
   // not a control. Marking this whole flex row `no-drag` made that visibly
@@ -1293,18 +1224,43 @@ select option {
 
   // The elastic that gives the pet its room: whatever the window is wider than
   // this end needs, it goes here, between the names and the creature. Not
-  // counted by `useTitlebarRoom`, which sums children and not margins.
+  // counted by `useTitlebarRoom`, which sums children and only the negative
+  // margins of the window buttons standing in the bar's inset.
   .workspace-tabs-shell {
     margin-right: auto;
   }
 }
 
+// IN THE CORNER, as every Windows app has them (Ivan, 2026-11-27: "they have
+// too much top and right gap"). They stood 36px tall in the middle of a 74px
+// bar, 18px in from the window's edge: a strip of empty bar above, below and
+// beside them, and a close button that a pointer thrown into the corner of a
+// maximised window missed. Now they fill the bar from its top edge to its
+// bottom and touch the window's right edge, so they are centred with the rest
+// by construction, and close turns red right up to the corner.
+//
+// They reach back across the bar's padding with negative margins rather than
+// the padding going: the padding is equal either side because that is what
+// keeps the meter in the middle of the window. `useTitlebarRoom` counts the
+// negative margin, so the inset they stand in is not charged to the right end.
 .window-titlebar__controls {
   display: flex;
   flex-shrink: 0;
-  align-items: center;
-  gap: 3px;
+  align-self: stretch;
+  align-items: stretch;
+  gap: 0;
+  margin-block: calc(-1 * var(--titlebar-inset-block, 0px));
+  margin-right: calc(-1 * var(--titlebar-inset, 0px));
   -webkit-app-region: no-drag;
+
+  // Windows' own width; the height is the bar's. Square: the window's own
+  // corner rounds the last one.
+  > .window-control {
+    width: 46px;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+  }
 }
 
 // ================================================ the instrument capsule ====
@@ -1320,11 +1276,19 @@ select option {
 // halves keeping their own state fills and giving up their own edges, so the
 // pair reads as two targets without a second border being drawn round each.
 .titlebar-instrument {
-  @include field-surface;
+  // FLAT, as the Library is (Ivan, 2026-11-15: "these icons on top need the
+  // flat look too"): no fill, the Library's hairline drawn inside. It wore a
+  // field's fill and edge, a raised box at the top of a flat window.
+  // Its edge is the controls' edge at rest (`$edge-rest`), a real border,
+  // so the padding is a pixel less than when it was a shadow inside.
+  color: $text-primary;
+  border: 1px solid $edge-rest;
+  background: none;
+  box-shadow: none;
   display: flex;
   flex-shrink: 0;
   align-items: stretch;
-  padding: 2px;
+  padding: 1px;
   border-radius: $radius-xs;
   -webkit-app-region: no-drag;
 
@@ -1333,20 +1297,13 @@ select option {
   // is a card drawn inside a card.
   > .actions-menu > .workspace-header__tools-trigger {
     width: 46px;
-    height: 26px;
-    border: 0;
+    height: $control-height-xs;
     border-radius: $radius-xs;
-    background: none;
-    box-shadow: none;
+    // The plain tier inside the housing (`_buttonFaces.scss`).
+    @include button-plain;
 
-    // The hairline of light along its top belongs to a raised control.
-    &::before {
-      display: none;
-    }
-
-    &:hover:not(:disabled),
-    &[aria-expanded='true'] {
-      background: color-mix(in srgb, $secondary-light 12%, transparent);
+    .status-dot {
+      box-shadow: none;
     }
   }
 
@@ -1367,26 +1324,19 @@ select option {
     width: 32px;
     // The word's own floor (`HelpGuide.scss`), which a glyph does not need.
     min-width: 0;
-    height: 26px;
+    height: $control-height-xs;
     padding: 0;
-    border: 0;
     border-radius: $radius-xs;
-    background: none;
-    box-shadow: none;
-
-    &::before {
-      display: none;
-    }
+    @include button-plain;
 
     svg {
       width: 16px;
       height: 16px;
     }
 
-    &:hover:not(:disabled),
-    &[aria-expanded='true'],
+    // Lit while the forum it opened is showing.
     &.is-active {
-      background: color-mix(in srgb, $secondary-light 12%, transparent);
+      @include button-face-plain-on;
     }
   }
 
@@ -1418,7 +1368,7 @@ select option {
     right: -4px;
     bottom: 6px;
     width: 1px;
-    background: color-mix(in srgb, $secondary-light 16%, transparent);
+    background: $edge-rest;
     content: '';
     pointer-events: none;
   }
@@ -1430,50 +1380,21 @@ select option {
   -webkit-app-region: no-drag;
 }
 
+// The actions menu's key: the line tier (`ghost-button`), and lit while its
+// menu is open, as any open menu's trigger is. It had a face of its own on
+// top of that - a lighter slab, a bevel, a highlight line along its top, a
+// glow round its glyph, and a 23px glow under the pointer that grew to 25px
+// with the menu open.
 .workspace-header__tools-trigger {
   position: relative;
-  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
   width: 52px;
-  height: 36px;
+  height: $control-height;
   padding: 0 10px;
   @include ghost-button;
-  color: $text-accent;
-  border-color: color-mix(in srgb, $secondary-light 15%, transparent);
-  // Above the bar, not below it. This is a raised control and it was painting
-  // rgb(16,34,49) against a card of rgb(17,37,54) — darker than the surface it
-  // stands on, which is the reading of a recess. The field rung puts it back
-  // on top.
-  background: $block-lift;
-  // Flat, like every other control in this bar. It cast a 22px shadow and a
-  // glow, which up here drew a dark halo across the titlebar behind it and
-  // read as a card floating over the window rather than a button sitting in
-  // it. The one-pixel rims stay: they are the control's own edge, not a
-  // shadow it throws on anything else.
-  box-shadow:
-    inset 0 1px 0 rgba($white, 0.075),
-    inset 0 -1px 0 rgba($black, 0.2);
-  // Same reason as the transport pill beside it: see `.window-titlebar` above.
-  transition:
-    color 180ms ease,
-    border-color 180ms ease,
-    background 180ms ease,
-    box-shadow 180ms ease;
-
-  &::before {
-    position: absolute;
-    z-index: -1;
-    top: 0;
-    right: 18%;
-    left: 18%;
-    height: 1px;
-    background: color-mix(in srgb, $secondary-light 34%, transparent);
-    content: '';
-    pointer-events: none;
-  }
 
   svg {
     width: 18px;
@@ -1483,9 +1404,6 @@ select option {
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 1.6;
-    filter: drop-shadow(
-      0 0 5px color-mix(in srgb, $secondary-default 20%, transparent)
-    );
   }
 
   .status-dot {
@@ -1493,28 +1411,8 @@ select option {
     height: 6px;
   }
 
-  &:hover:not(:disabled),
-  &:focus-visible {
-    color: $white;
-    border-color: color-mix(in srgb, $secondary-light 30%, transparent);
-    background: color-mix(in srgb, $surface-field 74%, transparent);
-    box-shadow:
-      0 10px 26px rgba($black, 0.32),
-      0 0 23px color-mix(in srgb, $secondary-default 10%, transparent),
-      inset 0 1px 0 rgba($white, 0.1),
-      inset 0 -1px 0 rgba($black, 0.18);
-    outline: none;
-  }
-
   &[aria-expanded='true'] {
-    color: $white;
-    border-color: color-mix(in srgb, $secondary-light 42%, transparent);
-    background: color-mix(in srgb, $surface-field 78%, transparent);
-    box-shadow:
-      0 10px 28px rgba($black, 0.34),
-      0 0 25px color-mix(in srgb, $secondary-default 17%, transparent),
-      inset 0 1px 0 rgba($white, 0.12),
-      inset 0 -1px 0 rgba($black, 0.18);
+    @include button-face-lit;
   }
 }
 
@@ -1578,7 +1476,7 @@ select option {
 
     &:hover,
     &:focus-visible {
-      color: $white;
+      color: $ink;
       background: $hover-accent;
       outline: none;
     }
@@ -1605,13 +1503,11 @@ select option {
   width: 42px;
   height: 36px;
   padding: 0;
-  color: $text-muted;
-  border: 1px solid transparent;
   border-radius: $radius-xs;
-  background: transparent;
   cursor: pointer;
   transition: $transition-control;
   -webkit-app-region: no-drag;
+  @include button-plain;
 
   svg {
     width: 13px;
@@ -1623,18 +1519,11 @@ select option {
     stroke-width: 1.25;
   }
 
-  &:hover,
-  &:focus-visible {
+  // Close fills red under the pointer: Windows' own convention for the key
+  // that ends the window, and the one place a plain key fills solid.
+  &--close:hover:not(:disabled) {
     color: $white;
-    border-color: color-mix(in srgb, $secondary-light 30%, transparent);
-    background: color-mix(in srgb, $secondary-light 12%, transparent);
-    outline: none;
-  }
-
-  &--close:hover,
-  &--close:focus-visible {
-    color: $white;
-    border-color: rgba($red, 0.7);
+    border-color: transparent;
     background: $red;
   }
 
@@ -1880,171 +1769,35 @@ textarea,
   *,
   *::before,
   *::after {
-    // Not zero: a duration of none cancels the event that tells a component
-    // its transition finished, and the ones that wait for it never arrive.
+    // An animation is cut to 1ms, never to none: a duration of none fires no
+    // `animationend`, and the many components that wait on one would never
+    // hear it. Only an element that has an animation is touched by this.
     animation-duration: 1ms !important;
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 1ms !important;
+    // A transition is cut to none. Every element carries one - `all 0s` is
+    // the initial value - so 1ms here gave every element in the window a
+    // transition of everything, and each change of layout stood one frame
+    // where it had been before it moved: the Library's bar and shelf painted
+    // 12px and 29px low and jumped up as they arrived (Ivan, 2026-11-15:
+    // "the lib content starts a bit down and moves up"). What waits on a
+    // `transitionend` here asks `prefersReducedMotion()` first
+    // (`ForumLoading`), or settles on the change itself (`observeShown`).
+    transition-duration: 0s !important;
     transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
 }
 
-// THE THEME, in one place.
-//
-// Every surface in the window — floor, pane, block, field, menu, well, the
-// empty-track colour — is one of these, and nothing else in any stylesheet
-// names a slate of its own. The Sass tokens in `_theme.scss` read these by
-// name, so the theme is this list said again with different values. Text and
-// the semantic colours (lime, red, amber) are shared; a theme changes what
-// things stand on, not what they say.
-//
-// The theme is a slider from Black to a lighter Ocean (Ivan, 2026-09-25), and
-// `renderer/utils/themeShade.ts` writes every step of it as a rule over this
-// block: the surfaces, the edges, the accent and the coverage columns, walked
-// in OKLab through Black (`#050608` floor, `#4fe6ef` accent, grey coverage
-// columns) and the Ocean below. This block is what the window paints before
-// that script has run, and `themeShade.test.ts` holds the script's Ocean to
-// it.
+// THE THEME: the shipped Ocean, in `_shippedTheme.scss`.
 :root {
-  --text-primary: #{$text-primary-shipped};
-  --text-muted: #{$text-muted-shipped};
-  --text-faint: #{$text-faint-shipped};
-  // The inks the theme's script solves for each shade (`themeInk.ts`), at
-  // Ocean's values until it has run.
-  --text-dim-share: 38.8%;
-  --rule-major: rgba(214, 233, 247, 0.146);
-  --rule-minor: rgba(214, 233, 247, 0.075);
-  --field-edge-share: 26.6%;
-  --field-edge-hover-share: 42%;
-  --disabled-opacity: 0.45;
-  // Ocean: the slate-navy the app was designed on. Hue 206 throughout; only
-  // the lightness moves between rungs.
-  --surface-base: #0d2030;
-  --surface-panel: #132d3d;
-  --surface-block: #163446;
-  --surface-field: #142d3d;
-  --surface-field-end: #0f2534;
-  --surface-menu: #122b3b;
-  --surface-menu-top: #122b3b;
-  // The select's own tint over the block it opens on — what
-  // `mix($secondary-default, $surface-block, 7%)` came to.
-  --surface-menu-face: #122b3b;
-  // The well is the shell over a card — the floor showing through — so it is
-  // the floor's own colour. It was #07111a, darker than the floor itself, and
-  // every recessed box on this theme (the Dimension scope, the Studio's stage
-  // well and path line, the meter's slot) was a black hole in a slate window;
-  // Ivan went through them one by one on 2026-09-22.
-  --surface-well: #0d2030;
-  --track-well: #2e4f63;
-  // The edges, a cool white at a whisper: on slate they only have to part
-  // one pane from the next.
-  --border-subtle: rgba(214, 233, 247, 0.208);
-  --border-panel: rgba(214, 233, 247, 0.244);
-  --border-menu: rgba(156, 250, 255, 0.313);
-  // The accent: the chosen thing, the live thing, the thing to press.
-  --accent: #1bdee7;
-  --accent-light: #a1fcff;
-  --accent-dark: #00a9d6;
-  --accent-darker: #007f95;
-  // What a filled control is painted with: the accent between a greener and
-  // a bluer end, the span the icon's wave runs (Ivan, 2026-09-26: "i wanna see
-  // app colors match more the icon"). Worked out from the accent in OKLCH, so
-  // the slider's every step and a scene's tint carry it with them; Rainbow
-  // mode takes the two ends from its palette instead (`Rainbow.scss`). 20°
-  // back and 35° on from the accent's hue is aqua to azure on the cyan, and
-  // the ends move 0.04 lighter and 0.05 darker so the label keeps its
-  // contrast across the whole fill.
-  --accent-start: oklch(from var(--accent) calc(l + 0.04) c calc(h - 20));
-  --accent-end: oklch(from var(--accent) calc(l - 0.05) c calc(h + 35));
-  --accent-fill: linear-gradient(
-    100deg,
-    var(--accent-start),
-    var(--accent) 48%,
-    var(--accent-end)
-  );
-  // What a button, a switch or any filled control is painted with: the
-  // accent, flat. The fill above ran the icon's span across every button,
-  // and outside Rainbow mode that read as a gradient on each one (Ivan,
-  // 2026-09-27: "when rainbow mode is off make buttons flat, no gradient").
-  // Rainbow mode hands them the span again, below. An image rather than a
-  // colour, so it stands wherever the span did (`background: <colour>
-  // <image> border-box`).
-  --control-fill: linear-gradient(var(--accent) 0 0);
-  // The colour a filled control's fill ends in, for what continues it — a
-  // split button's arrow half.
-  --control-end: var(--accent);
-  // What says a thing is on: the attached profile, the live output, a project
-  // that saves as it goes. Shared by both themes, and turned to a scene's own
-  // colour by the tint (`sceneTint.ts`) — never the rainbow the music is
-  // drawn in, which stays `$analogous-2` and its neighbours.
-  --active: #{$analogous-2};
-  // The DSP page's second and third drawing colours, beside the accent: the
-  // teal a stage's output curve is drawn in, and the amber that stands for
-  // "the other side" of a pair — the crossfade's outgoing track, the
-  // normalizer's level before it. Under a Plus scene both become its "on"
-  // colour (below), so a tinted DSP page draws in two of the scene's colours
-  // and not one; the series a legend names in a colour of its own keep it.
-  --dsp-base-curve: #40d6c8;
-  --dsp-contrast: #{$amber};
-  // The spectrum a stage passes on, and what it actually did to the sound.
-  --dsp-output: #ffffff;
-  --dsp-applied: #c58af9;
-  // A stage's second series, and the Dimension page's stereo field.
-  --dsp-sky: #54c8ff;
-  --dsp-field: #96cdff;
-  // The EQ page's live spectrum under its curve.
-  --dsp-spectrum: var(--accent);
-  // Smart EQ's listening bands: the columns over the plot and the confidence
-  // bar under each. Ocean paints them in its accent, as it always has — by
-  // reference, so a Plus scene lending the window its accent recolours these
-  // with it rather than leaving cyan columns under a pink curve.
-  --coverage-band: var(--accent);
-  // Every menu's floor (`$surface-menu-floor`): the card's own colour, as a
-  // card on the floor shows it (Ivan, 2026-09-27: "all dropdown menu need to
-  // ... have card bg color"), at the 95% every menu is (2026-09-26: "no
-  // transparency like crazy just 95%"). From the surfaces as the root holds
-  // them — the theme's slider and a scene's tint included — so what the
-  // Backdrop veils inside the panes never reaches a menu opened from them.
-  --surface-menu-floor: color-mix(
-    in srgb,
-    color-mix(in srgb, var(--surface-panel) 85%, var(--surface-base)) 95%,
-    transparent
-  );
-  // A button's, a field's and a select's face (`$surface-control`), every
-  // one alike (Ivan, 2026-09-27: "lets all be same as preset ... same color
-  // as preset select"): the card's colour a step lighter, at 61%, so a scene
-  // shows through it and it stays a colour of the window's own over any
-  // picture. The step is the edge tint, not the accent: 14% of the accent
-  // stood here, and wherever the accent is not the card's hue — Rainbow
-  // mode's lime over its violet — every control on the page came out olive
-  // ("input colors this mess sucks"). Not the Backdrop's darkened floor
-  // below: a control over the scene keeps the card's own colour.
-  --surface-control: color-mix(
-    in srgb,
-    color-mix(
-        in srgb,
-        #{$edge-tint} 5%,
-        color-mix(in srgb, var(--surface-panel) 85%, var(--surface-base))
-      )
-      61%,
-    transparent
-  );
+  @include shipped-theme;
 }
 
-// Under the Backdrop every menu is a pane of the floating glass
-// (`_glass.scss`): its fill, its blur, its bevel and no edge, the panes'
-// own treatment (Ivan, 2026-09-27: "all dropdown menu during that backdrop
-// mode need to be blur too same treatment"). Read by `menu-face` and by the
-// menus built without it (`Rainbow.scss`). It was the veiled floor at 95%
-// with the card's edge and a shadow, a dark slab beside frosted panes.
-:root:is(.is-scene-backdrop, [data-app-full].is-scene-full) {
-  --surface-menu-floor: #{$glass-fill};
-  --menu-edge: transparent;
-  --menu-lift: #{$glass-bevel};
-  --menu-glass: #{$glass-blur};
-}
+// Under the Backdrop a menu is the same 98% card it is everywhere else, with
+// its edge and lift (Ivan, 2026-11-15: "all menus need to be like 98%
+// opaque"). From 2026-09-27 it was a pane of the floating glass there, and
+// whatever lay behind - a scene, the Maker's notes - read through its words.
 
 // Rainbow mode's buttons and switches carry the span again: the accent
 // between the palette's greener and bluer ends (`Rainbow.scss` sets them).
@@ -2071,9 +1824,28 @@ textarea,
   // arrows - were a cyan written into the drawing itself, so they were the one
   // thing left in the window that no scene could reach.
   --arrow-fill: var(--accent);
-  // The pet in the titlebar, light at its crown and deep at its feet.
-  --pet-tone-top: color-mix(in srgb, white 45%, var(--accent));
-  --pet-tone-bottom: var(--accent-dark);
+  // The pet in the titlebar, one flat colour (Ivan, 2026-11-17: "all needs
+  // to look flat and modern"): the accent itself, the solid fill of a lit
+  // switch's track beside her - the same place her own mint (#4ad3dc) holds
+  // on an untinted window. Her face is drawn in a near-black ink, so she needs
+  // a light body: the lit buttons' 22% fill on the floor (#0d4450 under a
+  // cyan accent) left her a dark blot with no face (Ivan, 2026-11-19: "fix
+  // the pet colours, still bad"), and the accent's light was "too light".
+  // The "burned" look that started this was a stale colour - Balloon Dawn's
+  // red under a cyan accent - which her probe now repaints.
+  --pet-tone: var(--accent);
+}
+
+// On a light window an accent that carries the floor's light label is deep
+// (`filledFace` in `windowFill.ts`): before light accents kept their colour
+// with the dark ink on them, a lavender #b699eb was worn at OKLab 0.52, and
+// the pet, which carries no label, came out a near black blot (Ivan,
+// 2026-11-18: "el bichito está oscuro ... no debería ser así"). She wears
+// the accent's hue and colour at the lightness of her own mint instead
+// (#4ad3dc, 0.80), which is the scene's accent as picked within a step, and
+// never darker than the accent already is.
+:root[data-scene-tint][data-window-ink='dark'] {
+  --pet-tone: oklch(from var(--accent) max(l, 0.8) c h);
 }
 
 // A Plus visualizer lending the window its colour (`sceneTintStore.ts`)
@@ -2114,9 +1886,9 @@ textarea,
   // The arrow triangles' own cyan at rest, as they were drawn; a scene tinting
   // the window replaces it with its accent (`:root[data-scene-tint]` above).
   --arrow-fill: #4fc3f7;
-  // The pet's own mint and deep cyan, as it was drawn.
-  --pet-tone-top: #7ef7e6;
-  --pet-tone-bottom: #17a5c4;
+  // The pet's own mint, flat: between the crown and the feet of the gradient
+  // it used to wear.
+  --pet-tone: #4ad3dc;
   // One number for the whole shell, and it is the same 12 the columns are
   // already separated by.
   //
@@ -2182,11 +1954,14 @@ $sound-pane-rail-shift: calc(
   #{$sound-pane-fold-inset} - (#{$sound-pane-rail} - #{$sound-pane-fold}) / 2
 );
 // Beside a page, what reads as the rail is the strip from the page's cards to
-// the window's edge: the rail and the page's own margin before it (the EQ
-// page's scroller, 10px). Its button stands in the middle of that strip
-// (Ivan, 2026-09-27: "center the icon on the space when closed"); centred in
-// the rail alone it stood 19.5px from the cards and 9.5px from the edge.
-$sound-pane-page-inset: 10px;
+// the window's edge (Ivan, 2026-09-27: "center the icon on the space when
+// closed"). The page's cards used to stop 10px short of the rail (the EQ
+// page's scroller), and the button was centred across that margin too; the
+// cards now run out to the column's edge (`fac6ae87b`), so the strip is the
+// rail alone. Kept at 10px, the button stood 3px over the graph's card and
+// its hover tint painted on the graph (Ivan, 2026-11-17: "the hover overflows
+// on the graph").
+$sound-pane-page-inset: 0px;
 $sound-pane-strip-shift: calc(
   #{$sound-pane-fold-inset} -
     (#{$sound-pane-rail} - #{$sound-pane-fold} - #{$sound-pane-page-inset}) / 2
@@ -2240,7 +2015,9 @@ $sound-pane-ease: 300ms cubic-bezier(0.32, 0.72, 0, 1);
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
 
-  > .audio-restart-notice {
+  // The restart and capture notices wait for the picture to be put away;
+  // their place in the notices' stack goes with them.
+  > .notice-dock .notice-dock__slot:has(> .audio-restart-notice) {
     display: none;
   }
 
@@ -2277,6 +2054,29 @@ $sound-pane-ease: 300ms cubic-bezier(0.32, 0.72, 0, 1);
     box-shadow: none;
   }
 
+  // Not even the 8px the page card keeps under the titlebar at the head of
+  // the column (`#{$section-card-pages}`, which outranks the rule above): in
+  // full screen that strip showed the window's floor across the top, read as
+  // a piece of the hidden header left behind (Ivan, 2026-11-16: "the header
+  // hides, I must not see anything of it, I see a small frame").
+  > .center-workspace
+    > .middle-content
+    > :is(
+      .workspace-tab-panel--karaoke,
+      .workspace-tab-panel--library,
+      .workspace-tab-panel--video
+    ) {
+    margin-top: 0;
+  }
+
+  // The Library keeps its card's colour, as the Karaoke does, so the header
+  // and the transport, which are the floor, read as apart from it (Ivan,
+  // 2026-11-16: "put the Library's colour in full screen so it stands apart
+  // from the top and bottom bars, as we did for Karaoke").
+  .workspace-tab-panel--library {
+    background: $surface-section;
+  }
+
   // Online players request HTML fullscreen from inside a `<webview>`. App
   // immediately cancels that top-layer state and puts this shared shell full
   // screen instead. The controlled class gives the picture the whole pane.
@@ -2288,8 +2088,11 @@ $sound-pane-ease: 300ms cubic-bezier(0.32, 0.72, 0, 1);
   // Full-screen content lies behind the translucent FluidEQ titlebar. When
   // the shared graph/Karaoke preference keeps that bar visible, reserve only
   // its actual height; when it is hidden the stage reaches the top edge.
+  // 16px under it, as with the header floating and in the windowed view; the
+  // options row lifts out of it to every page's band height
+  // (`_karaokeStage.scss`, `$view-bar-height`).
   &.has-top-bar .karaoke-workspace.is-fullscreen {
-    padding-top: calc(#{$title-bar-height} + 8px);
+    padding-top: calc(#{$title-bar-height} + 16px);
   }
 
   // Keep the first usable pixel of an online player and the Library below the
@@ -2379,6 +2182,15 @@ $sound-pane-ease: 300ms cubic-bezier(0.32, 0.72, 0, 1);
 // hunt for — but it is drawn over the two panes instead of between them,
 // above both: the graph stands at 2 and the page at 1. `paneSizes.ts`
 // measures the divider's box, so the split counts the one pixel it takes.
+// A menu open on the graph stands over the divider too: menus are always on
+// top (Ivan, 2026-11-16: "I should not be able to resize the graph while that
+// menu is on top"). The graph's 2 holds every menu it opens, so while one is
+// open the graph is lifted over the divider's 3, and a press on the menu
+// where it crosses the divider lands on the menu.
+.center-workspace > .graph-wrapper:has([role='menu']) {
+  z-index: 4;
+}
+
 .center-workspace > .pane-resizer {
   z-index: 3;
   height: 1px;
@@ -2392,6 +2204,16 @@ $sound-pane-ease: 300ms cubic-bezier(0.32, 0.72, 0, 1);
     inset: -6px 0;
     content: '';
   }
+}
+
+// The EQ page's divider (`GraphPaneSplitter`): the Library's splitter in a
+// box the column can order and the split can measure (`paneSizes.ts`), on
+// the divider's layer, under a menu the graph has open.
+.center-workspace > .graph-pane-splitter {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex: 0 0 auto;
 }
 
 // An EQ page with its graph above it (layout A, `isGraphFirst` in App.tsx):
@@ -2416,7 +2238,7 @@ $sound-pane-ease: 300ms cubic-bezier(0.32, 0.72, 0, 1);
     order: 1;
   }
 
-  > .pane-resizer {
+  > .graph-pane-splitter {
     order: 2;
   }
 
@@ -2435,29 +2257,202 @@ $sound-pane-ease: 300ms cubic-bezier(0.32, 0.72, 0, 1);
   min-width: 0;
   padding: 0 12px 10px;
   gap: 0;
-
-  // The title row keeps the 10px the page's scroller put above it, and the
-  // width container the page's scroller gives it (`eq-panel`): the row
-  // stacks by that width (`MainContent.scss`), and up here it is the head's.
-  > .center-head__title {
-    container: eq-panel / inline-size;
-  }
-
-  > .center-head__title:not(:empty) {
-    padding-top: 10px;
-  }
 }
 
 // The Bands page's head is closer set (Ivan, 2026-09-27: "less gap so things
-// are more close vertically"): its title and tools stand 8px under the pills'
-// rule (the rule's own 4px, then this 4) and the graph's options 11px under
-// them (this 2px, then the strip's own 9px inside the plot), where the gaps
-// were 14 and 19.
+// are more close vertically"): the graph's options stand 11px under the
+// pills' rule (this 2px, then the strip's own 9px inside the plot).
 .center-head--eq {
-  padding-bottom: 2px;
+  // 1px less than the 2 it was, for the rule's 1px kept in the layout below.
+  padding-bottom: 1px;
 
-  > .center-head__title:not(:empty) {
-    padding-top: 4px;
+  // The pills' row draws no rule under itself (Ivan, 2026-11-17: "remove the
+  // dividing line of the options on top"). The rule's 1px stays, in no
+  // colour, so the pills stand at the same height on all four pages and the
+  // rule can fade rather than jump (Ivan, same day: "keep the bar ... but
+  // make it appear smoothly").
+  .workspace-section-header {
+    border-bottom-color: transparent;
+  }
+
+  // Over a Plus scene its words, the engine's name and every glyph stand on
+  // the picture and wear the picture's light ink, as text on a photograph
+  // does (`$picture-ink-light`, `over-picture-text`), whichever way the
+  // window's own words run; on a standard look they are the app's plain text.
+  // They inherited the window's ink, which on a light window is near-black:
+  // on a night sky the head was gone (1.1:1). A bright picture turns them
+  // dark (below).
+  :root.is-scene-column:not([data-scene-head-ink='dark'])
+    .center-workspace.is-graph-first
+    > & {
+    .workspace-pill,
+    .eq-engine-label,
+    .engine-strip .game-mode-switch__label,
+    .engine-strip .latency-readout__name {
+      @include over-picture-text;
+    }
+
+    .workspace-section-header svg {
+      @include over-picture-shape;
+    }
+
+    .workspace-pill {
+      color: color-mix(in srgb, #{$picture-ink-light} 85%, transparent);
+
+      &.is-active,
+      &:hover {
+        color: $picture-ink-light;
+      }
+    }
+
+    .eq-engine-label,
+    .engine-strip .game-mode-switch__label,
+    .engine-strip .latency-readout__name,
+    .engine-strip > .game-mode-switch:hover .game-mode-switch__label,
+    .engine-strip
+      > .latency-readout:hover:not(:disabled)
+      .latency-readout__value {
+      color: $picture-ink-light;
+    }
+
+    .eq-engine-line--partly .eq-engine-label {
+      color: $ink-caution;
+    }
+
+    // The lit bar under the chosen page and the delay's figure keep the
+    // accent, as it marks things on a picture.
+    .workspace-tab-group__bar {
+      background: $picture-accent-light;
+    }
+
+    .engine-strip .latency-readout__value {
+      @include over-picture-text;
+
+      color: $picture-accent-light;
+    }
+  }
+
+  // When the ink turns (below), it turns over a moment rather than in one
+  // frame. The tab's own 130ms for its pressed underline is kept.
+  .workspace-pill {
+    transition:
+      color $motion-base ease,
+      text-shadow $motion-base ease,
+      box-shadow 130ms ease;
+  }
+
+  .eq-engine-label,
+  .game-mode-switch__label,
+  .latency-readout__value {
+    transition:
+      color $motion-base ease,
+      text-shadow $motion-base ease;
+  }
+
+  .workspace-section-header svg {
+    transition: filter $motion-base ease;
+  }
+
+  // The bar keeps its slide, which reduced motion takes away as before.
+  @media (prefers-reduced-motion: no-preference) {
+    .workspace-tab-group__bar {
+      transition:
+        transform $motion-base $ease-out,
+        width $motion-base $ease-out,
+        background-color $motion-base ease;
+    }
+  }
+
+  // THE OTHER WAY ROUND OVER A BRIGHT PICTURE (Ivan, 2026-11-17: "can Fluid
+  // also detect when the scene is very bright and put them the other way
+  // round, black and white"). The scene's worker reads the strip behind the
+  // head on its own frames and a bright one marks the root
+  // (`useSceneInk.ts`; where it turns is `sceneInk.ts`): the words, the
+  // engine's name and the glyphs take the picture's dark ink, as print on a
+  // pale photograph does, and the soft shadow under them turns light
+  // (`over-bright-picture-text`). Only over a scene on the column: a
+  // standard look and a scene on the plot alone never mark it.
+  :root.is-scene-column[data-scene-head-ink='dark']
+    .center-workspace.is-graph-first
+    > & {
+    .workspace-pill,
+    .eq-engine-label,
+    .engine-strip .game-mode-switch__label,
+    .engine-strip .latency-readout__name {
+      @include over-bright-picture-text;
+    }
+
+    .workspace-section-header svg {
+      @include over-bright-picture-shape;
+    }
+
+    .workspace-pill {
+      color: color-mix(in srgb, #{$picture-ink-dark} 85%, transparent);
+
+      &.is-active,
+      &:hover {
+        color: $picture-ink-dark;
+      }
+    }
+
+    .eq-engine-label,
+    .engine-strip .game-mode-switch__label,
+    .engine-strip .latency-readout__name,
+    .engine-strip > .game-mode-switch:hover .game-mode-switch__label,
+    .engine-strip
+      > .latency-readout:hover:not(:disabled)
+      .latency-readout__value {
+      color: $picture-ink-dark;
+    }
+
+    // Partly working keeps its caution colour, taken down far enough to
+    // read on a pale sky.
+    .eq-engine-line--partly .eq-engine-label {
+      color: color-mix(in oklab, #{$amber} 55%, black);
+    }
+
+    // The lit bar under the chosen page and the delay's figure, in the
+    // accent's deep step: still the accent, and a clear mark on a pale sky
+    // where its own step is as pale as the sky.
+    .workspace-tab-group__bar {
+      background: $secondary-darker;
+    }
+
+    .engine-strip .latency-readout__value {
+      @include over-bright-picture-text;
+
+      color: $secondary-darker;
+    }
+  }
+}
+
+// The rule under the pills fades when they move between the head, which has
+// none, and an EQ page, which keeps it (`useSectionRuleFade`). The two are
+// separate elements, so each fades from the other's colour as it appears.
+.center-head--eq.is-rule-leaving .workspace-section-header {
+  animation: section-rule-leave $motion-base $ease-unfold;
+}
+
+.workspace-tab-panel.is-rule-arriving > .workspace-section-header {
+  animation: section-rule-arrive $motion-base $ease-unfold;
+}
+
+@keyframes section-rule-leave {
+  from {
+    border-bottom-color: $section-rule;
+  }
+}
+
+@keyframes section-rule-arrive {
+  from {
+    border-bottom-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .center-head--eq.is-rule-leaving .workspace-section-header,
+  .workspace-tab-panel.is-rule-arriving > .workspace-section-header {
+    animation: none;
   }
 }
 
@@ -2621,6 +2616,8 @@ $tab-bar-inset: 8px;
 .workspace-tabs__pill {
   position: absolute;
   z-index: 0;
+  // Its own layer: Colourful sweeps it forever (`SupportPet.scss`).
+  will-change: transform;
   bottom: 0;
   // Inset from both ends of the tab it was measured against — the same 8px
   // the hover bar keeps — so it fits inside the tab's rounded corners. At
@@ -2632,7 +2629,8 @@ $tab-bar-inset: 8px;
   border: 0;
   border-radius: 2px;
   background: $secondary-default var(--accent-fill);
-  box-shadow: 0 0 12px color-mix(in srgb, $secondary-default 75%, transparent);
+  // Flat: it glowed 12px.
+  box-shadow: none;
   pointer-events: none;
   transform: translateX(var(--tab-pill-x, 0));
   transition:
@@ -2691,7 +2689,7 @@ $tab-bar-inset: 8px;
   // for a moment it reads as the chosen place rather than as the one being
   // pointed at.
   &:hover:not(.is-active) {
-    color: rgba($edge-tint, 0.85);
+    color: color-mix(in srgb, $edge-tint 85%, transparent);
 
     &::after {
       position: absolute;
@@ -2707,7 +2705,7 @@ $tab-bar-inset: 8px;
 
   &:focus-visible {
     @include focus-ring;
-    color: $white;
+    color: $ink;
     outline: none;
   }
 
@@ -2766,10 +2764,11 @@ $tab-bar-inset: 8px;
   // not, because the two sidebars take several hundred pixels of it. Anything
   // in here that needs to reflow measures this box, not the viewport.
   //
-  // Two names for one box: `autoeq-workspace` is what the reference row asks
-  // about, `eq-panel` is what the heading and toolbar ask about. Declared here
-  // only, so nothing can shadow it.
-  container-name: autoeq-workspace eq-panel;
+  // Three names for one box: `autoeq-workspace` is what the reference row
+  // asks about, `eq-panel` is what the heading and toolbar ask about, and
+  // `studio-page` is what a page's rail folds by (`_studioRailFold.scss`).
+  // Declared here only, so nothing can shadow it.
+  container-name: autoeq-workspace eq-panel studio-page;
   container-type: inline-size;
 }
 
@@ -2783,6 +2782,7 @@ $tab-bar-inset: 8px;
 .workspace-tab-panel--games,
 .workspace-tab-panel--dsp,
 .workspace-tab-panel--share,
+.workspace-tab-panel--mic,
 .workspace-tab-panel--community,
 .workspace-tab-panel--forum,
 .workspace-tab-panel--config,
@@ -2812,9 +2812,7 @@ $tab-bar-inset: 8px;
 // The card is the panel, not `.middle-content` around it. The divider's split
 // counts that pane without margins (`paneSizes.ts`), so a gutter on the pane
 // would come out of the graph, and with the graph at its floor push it under
-// the column's foot. And under the Backdrop the pane is what carries the
-// veil (`SceneCover.scss`): the gutter round a card inside it stays veiled,
-// where a gutter round the pane itself would be a frame of bare scene.
+// the column's foot.
 //
 // The players too: every page's content stands in a card, as EQ Presets'
 // does (Ivan, 2026-09-27: "make sure ... that our main content always in a
@@ -2824,7 +2822,9 @@ $tab-bar-inset: 8px;
 // panes and the Karaoke stage stand inside it. Not Plus and the forum, which
 // lay out rails of their own.
 $section-card-pages: ();
-@each $page in eq, presets, convolution, games, config, dsp, share, video,
+// The Mic tab joined late, and stood on the bare floor until Ivan held it up
+// beside the DSP page (2026-11-22: "the mic page doesn't have the card bg").
+@each $page in eq, presets, convolution, games, config, dsp, share, mic, video,
   karaoke, library
 {
   $section-card-pages: list.append(
@@ -2846,9 +2846,15 @@ $graph-card-pages: list.join(
   $separator: comma
 );
 
+// Out to the column's sides on every page, as the EQ page's card already
+// stood (Ivan, 2026-11-17: "fix all the pages, the EQ one is right; on the
+// others the left is pushed in a bit more, more padding against the
+// engine's side"): 10px in from both sides, every other page's card began
+// 10px further from the left column than the EQ's, and changing page moved
+// the card's edge.
 #{$section-card-pages} {
   @include section-card;
-  margin: 0 10px 10px;
+  margin: 0 0 10px;
 
   // At the head of the column, with no graph above it, the card stands 8px
   // under the titlebar, the gutter the sound panel keeps between its cards:
@@ -2915,10 +2921,17 @@ $graph-card-pages: list.join(
     @include section-card;
   }
 
-  // The card's top: 8px under the titlebar and 10px in from the column's
-  // sides, like the page's card, and open at its foot into the graph.
+  // The card's top: 8px under the titlebar and out to the column's sides,
+  // and open at its foot into the graph.
+  //
+  // Out to the sides, all of it - the head, the graph, the divider's band and
+  // the page's card under them: the graph reaches the column's edge, and the
+  // card it stands in goes with it (Ivan, 2026-11-16: "still a bit of gap" at
+  // the graph's right edge). It stood 10px in from both sides, which left a
+  // strip of floor between the graph and the sound panel; the plot itself
+  // already ran to the card's border (measured in the running window).
   > .center-head {
-    margin: 8px 10px 0;
+    margin: 8px 0 0;
     border-bottom: 0;
     border-bottom-right-radius: 0;
     border-bottom-left-radius: 0;
@@ -2928,25 +2941,21 @@ $graph-card-pages: list.join(
   // rounded corners from here (`.graph-plot` inherits the radius).
   > .graph-wrapper {
     width: auto;
-    margin: 0 10px;
+    margin: 0;
     border-top: 0;
     border-top-left-radius: 0;
     border-top-right-radius: 0;
   }
 
-  // Grown with the page folded away (`is-graph-grown`), there is no divider
-  // strip under the foot to part it from the column's edge, so it stands off
-  // that edge by the page card's own 10px.
-  &.is-graph-grown > .graph-wrapper {
-    margin-bottom: 10px;
+  > .middle-content > :is(#{$section-card-pages}) {
+    margin-inline: 0;
   }
 
-  // A Plus visualizer, behind the head and the graph (the column's layer) or
-  // behind the whole window (the Backdrop), stands in the same card as every
-  // other look's drawing does, the picture its face (Ivan, 2026-09-27: "make
-  // the card wrapper also for plus viz same way as in standard", "same case
-  // for mode backdrop"), so the card lays no face of its own over it.
-  :root:is(.is-scene-column, .is-scene-backdrop) & {
+  // A Plus visualizer behind the head and the graph (the column's layer)
+  // stands in the same card as every other look's drawing does, the picture
+  // its face (Ivan, 2026-09-27: "make the card wrapper also for plus viz same
+  // way as in standard"), so the card lays no face of its own over it.
+  :root.is-scene-column & {
     > .center-head,
     > .graph-wrapper {
       background: none;
@@ -2957,13 +2966,257 @@ $graph-card-pages: list.join(
   // card stands, its corners the card's less that pixel, so the picture never
   // runs under or past the edge ("the engine always inside inner borders").
   // It is measured from its own top to the graph's inside foot
-  // (`SceneColumnLayer.tsx`). Under the Backdrop it holds no picture and
-  // veils what is round it instead (`SceneCover.scss`).
+  // (`SceneColumnLayer.tsx`).
   > .scene-column-layer {
     top: 9px;
-    right: 11px;
-    left: 11px;
+    right: 1px;
+    left: 1px;
     border-radius: calc(#{$radius-m} - 1px);
+  }
+}
+
+// ONE PANE, AS THE LIBRARY'S IS (Ivan, 2026-11-16: "remember this is a full
+// integrated view, no division like that, the split needs to be seamless",
+// "like the lib"). On the EQ page the head and the graph's card and the
+// page's card under it were two cards with the divider's strip of floor
+// between them; now the graph's card stays open at its foot and the page's
+// card is open at its top, so the pills, the graph, the tabs and their page
+// read as one surface with one edge round it. The divider is the Library's
+// splitter (`GraphPaneSplitter`, Ivan: "el splitter debe verse como el de
+// la lib"), its grip at rest and lit under the pointer, while held or under
+// the keyboard as `_karaokeWorkspace.scss` draws it in the Library; since
+// 2026-11-17 it takes no room of its own (THE ROW STANDS ON THE GRAPH,
+// below).
+.center-workspace.is-graph-first:not(.is-graph-full):has(
+    > .middle-content > .workspace-tab-panel--eq
+  ) {
+  > .graph-wrapper {
+    border-bottom: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  // THE ROW STANDS ON THE GRAPH (Ivan, 2026-11-17, J2: "keep the same, just
+  // instead of the fade, put that bar as a transparent bar, similar to what
+  // we did for the options on top"). The tab row is the graph's foot, on the
+  // graph's own surface, so the graph and its tools read as one block:
+  // - No fade anywhere. The plot stops crisp at its floor, and the row
+  //   starts on one faint rule there, as faint as the mockup draws it.
+  // - The row lays no band of its own, as the graph's top bar lays none
+  //   (read in his window: no face, no edge, no padding; only its controls
+  //   carry faces). With a standard look the graph's card and the page's are
+  //   one face, so the row is already on the graph's; under a Plus scene the
+  //   picture runs on under the row (below) and the page lays its face only
+  //   from the row's foot down.
+  // - One quiet hairline under the row parts it from the bands, the
+  //   mockup's stronger rule, and the divider's grip lies on it.
+  // The row stands above the scrolling page (`eqRowSlot.ts`), so it never
+  // rides away from the graph with a long Preset page.
+  > .middle-content > .workspace-tab-panel--eq > .workspace-tab-panel__row {
+    // Over the scene's layer, which runs under it and is positioned: the
+    // row's own controls are not.
+    position: relative;
+    z-index: 1;
+
+    // No rule over the row and none under it (Ivan, 2026-11-17, after the
+    // top row lost its: "remove the divider of the menu below too, to see
+    // how it looks"); the divider's grip alone marks the seam.
+    // And a band a shade darker than the card under it, so the row reads as
+    // its own strip without a line (Ivan, 2026-11-17: "the bottom menu's
+    // band a little different colour, lighter or darker"): the floor laid at
+    // 35% over the card's face. Over a scene the row has its own band
+    // (below).
+    //
+    // The card's own colour a step darker rather than the floor's: the floor
+    // is the window's navy, and under a teal look it read as a strip of
+    // another colour laid across the card (Ivan, 2026-11-17: "a colour that
+    // goes better with the standard looks"). Darkening the card keeps its
+    // hue whatever the window's colours are.
+    > .eq-layer-tabs {
+      border-bottom-color: transparent;
+      box-shadow: none;
+      background: color-mix(in srgb, #{$surface-section} 84%, #{$black});
+    }
+  }
+
+  // On a light window the card's own face between two of the card's edges,
+  // the tabs a sunken selector on it (`_eqLayerTabs.scss`). The step darker
+  // was a flat mid-grey band on white (rgb 208 at 87%), unrelated to the
+  // cards around it (Ivan's pick B, "Consola", 2026-11-18). Over a scene the
+  // row keeps its strip face (below).
+  :root[data-window-ink='dark']:not(.is-scene-column)
+    &
+    > .middle-content
+    > .workspace-tab-panel--eq
+    > .workspace-tab-panel__row
+    > .eq-layer-tabs {
+    border-top: 1px solid $card-edge;
+    border-bottom: 1px solid $card-edge;
+    background: none;
+  }
+
+  :root.is-scene-column & {
+    > .scene-column-layer {
+      height: calc(var(--scene-column-height, 0px) + #{$eq-row-height});
+    }
+
+    // The bands' card's face from the row's foot down, as see-through as
+    // the View menu's Transparency for the page's panels says
+    // (`scenePanels.ts`; the card's own face at 0, where it starts).
+    > .middle-content > .workspace-tab-panel--eq {
+      background: linear-gradient($surface-scene-panel, $surface-scene-panel)
+        bottom / 100% calc(100% - #{$eq-row-height}) no-repeat;
+    }
+
+    // Over the scene the row lays a band after all: the page's own face
+    // taken a fifth of the way to the floor, so the picture still shows
+    // through it in the window's colours (which a tinting scene sets) and the
+    // scene above and the page below meet in the row rather than at a hard
+    // edge (Ivan, 2026-11-17: "a semi-transparent band, more or less the
+    // scene's colour, so the window and the scene match"). Flat: no blur, no
+    // gradient. Bare, the row's words were lost on a bright picture; at the
+    // card's face at 62% (0.53 of the panel) they still were ("está todavía
+    // muy transparente ... que se vea mejor el texto"), so 0.88 of a face a
+    // step darker than the card. The pills' row over the graph laid the same
+    // band for an afternoon and came off it again (Ivan, 2026-11-17: "I do
+    // not like the top band at all"): it reads by its words' own outline now
+    // (`.center-head--eq`, below).
+    // The row over a scene is the bands' card's own face, exactly: the
+    // picture ends at the row's top and the row reads as the head of the card
+    // under it, in balance with every other panel (Ivan, 2026-11-17, after a
+    // dark strip, a glass one and a see-through darker one: "it does not make
+    // a good contrast with the app, it must keep the balance with the whole
+    // application"). It is the face every strip over a picture now wears
+    // (`$surface-strip`).
+    > .middle-content
+      > .workspace-tab-panel--eq
+      > .workspace-tab-panel__row
+      > .eq-layer-tabs {
+      background: $surface-strip;
+    }
+
+    // And the pills' row lays no face of its own over the picture: the
+    // scene runs on behind it up to the card's top edge, and its words read
+    // by their outline (`.center-head--eq`). Its section card face stood there
+    // as a band.
+    > .center-head {
+      background: none;
+    }
+  }
+
+  // THE PANELS ARE GLASS AS FAR AS THE VIEW MENU SAYS (Ivan, 2026-11-17:
+  // "make the EQ band transparent, and have a setting for blur and
+  // transparency, for when those scenes are on"; `scenePanels.ts`).
+  // - While any of the scene comes through, the scene's layer runs on under
+  //   the bands' card to its inside foot (`--scene-column-full`, measured by
+  //   `SceneColumnLayer`), rounded as the card is there; at 0 it stops at the
+  //   row's foot as before, and no pixel under the card is drawn. The scene
+  //   keeps its framing on the plot (`sceneView.ts`), so the picture only
+  //   carries on downwards. The card stands over the layer already (the tab
+  //   panel is positioned at 1). The layer says so itself (`data-reach`,
+  //   `useSceneColumnReach.ts`), because the strip under the card comes in
+  //   only once it is drawn and fades out before the layer is cut back: the
+  //   part under the row's foot is laid behind a mask whose strength is the
+  //   fade (`--scene-reach`, `SceneColumn.scss`), the picture above it never
+  //   touched.
+  // - The blur is laid on the layer, over the picture from the graph's foot
+  //   down: a backdrop filter on the card itself would make it the box every
+  //   fixed pop-up inside it is placed in, and the band editor's dropdowns
+  //   are fixed.
+  // - From a quarter through, the card's and the row's words carry a halo
+  //   running the other way to the window's ink (`window-ink-halo`).
+  // - The face never thins past what keeps the card's words readable on the
+  //   picture behind it at that moment (`--scene-panel-floor`,
+  //   `useSceneInk.ts`): a light window over a night sky, or a dark one over
+  //   a pale sky, otherwise fell into the mid-greys at 50%.
+  :root.is-scene-column & > .scene-column-layer[data-reach] {
+    height: var(
+      --scene-column-full,
+      calc(var(--scene-column-height, 0px) + #{$eq-row-height})
+    );
+    border-bottom-right-radius: calc(#{$radius-m} - 1px);
+    border-bottom-left-radius: calc(#{$radius-m} - 1px);
+  }
+
+  :root.is-scene-column
+    &
+    > .scene-column-layer:is(
+      [data-reach='arriving'],
+      [data-reach='revealing'],
+      [data-reach='leaving']
+    ) {
+    $row-foot: calc(var(--scene-column-height, 0px) + #{$eq-row-height});
+
+    mask-image: linear-gradient(
+      #000 $row-foot,
+      rgb(0 0 0 / var(--scene-reach)) $row-foot
+    );
+  }
+
+  :root.is-scene-column.has-scene-panel-blur & > .scene-column-layer::after {
+    position: absolute;
+    z-index: 1;
+    inset: var(--scene-column-height, 0px) 0 0;
+    backdrop-filter: blur(var(--scene-panel-blur, 0px));
+    content: '';
+  }
+
+  :root.is-scene-column.has-scene-panel-ink
+    &
+    > .middle-content
+    > .workspace-tab-panel--eq {
+    @include window-ink-halo;
+  }
+
+  // The divider takes no room (it was a 12px band of card) and the split
+  // counts it as nothing (`measureSeam`). Its strip hangs from the graph's
+  // foot down onto the hairline under the row, the grip lying on that line,
+  // and still takes a drag along the whole width. The strip starts 1px
+  // above the hairline, clear of the tools' 32px faces, which end 3px above
+  // it, so only the tabs' last 2px are shared with it.
+  > .graph-pane-splitter {
+    z-index: 5;
+    height: 0;
+    margin: 0;
+
+    > .karaoke-pane-splitter.is-horizontal {
+      position: absolute;
+      top: calc(#{$eq-row-height} - 2px);
+      left: 0;
+      height: 10px;
+
+      .karaoke-pane-splitter__handle {
+        align-items: flex-start;
+      }
+    }
+  }
+
+  // The frequency names and the corner figures on the plot's foot, 4px over
+  // the faint rule the row starts on: 2px over their place elsewhere
+  // (`_graphThemeChart.scss`).
+  > .graph-wrapper .chart-axis--inside-bottom text {
+    transform: translateY(calc(-0.71em - 16px));
+  }
+
+  > .graph-wrapper .chart-axis--inside .tick.is-floor text {
+    transform: translateY(calc(-0.32em - 7px));
+  }
+
+  > .middle-content > .workspace-tab-panel--eq {
+    margin-top: 0;
+    border-top: 0;
+    border-top-right-radius: 0;
+    border-top-left-radius: 0;
+  }
+
+  // Under a Plus visualizer the picture is the graph's face and ends at the
+  // row's foot, where the page goes on: square there, so it does not round
+  // off into the page like a card set inside it. It runs whole to that foot,
+  // flat (Ivan, 2026-11-17: "remove the soft gradient edge on graph when Plus
+  // is displayed").
+  > .scene-column-layer {
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
   }
 }
 
@@ -2981,14 +3234,8 @@ $graph-card-pages: list.join(
   > .graph-wrapper {
   @include section-card;
   width: auto;
-  margin: 0 10px 10px;
-
-  // Under the Backdrop the picture behind the window is the card's face, at
-  // full strength, and the floor round it is veiled like every pane's
-  // (`SceneCover.scss`).
-  :root.is-scene-backdrop & {
-    background: none;
-  }
+  // Out to the column's sides with the page's card above it (2026-11-17).
+  margin: 0 0 10px;
 }
 
 // The five EQ pages start with the section rail, and it sits on the card's own
@@ -3055,7 +3302,7 @@ $graph-card-pages: list.join(
   // scroller so the first row sits where it always did and later rows still
   // travel right up to the rule.
   padding-top: 10px;
-  container-name: autoeq-workspace eq-panel;
+  container-name: autoeq-workspace eq-panel studio-page;
   container-type: inline-size;
 }
 
@@ -3074,32 +3321,61 @@ $graph-card-pages: list.join(
 // the right of all"). With the bands scrolling as well as placed: there the
 // panel's 12 and a gutter for a scrollbar the page never shows stood the
 // scale 21px in.
+//
+// Up against the graph, grid or none: the page's first row is its tabs (Your
+// EQ, Preset, Tone), which stand straight under the divider's line. The 20px
+// of air above it (the panel's 10, the scroller's 10) held the bands off the
+// frequency labels when the bands were the first row; under the tabs it was
+// a band of empty page between the graph and the EQ (Ivan, 2026-11-16:
+// "reduce the gap between the graph and the EQ"). Gridless, it was taken
+// out on 2026-09-26 for the same reason ("when grid is off remove slider
+// gap").
 .workspace-tab-panel--eq:has(> .workspace-tab-panel__scroll) {
   padding-inline: 0;
+  padding-top: 0;
 
   > .workspace-tab-panel__scroll {
     padding-inline: 10px;
+    padding-top: 0;
     scrollbar-gutter: auto;
   }
 }
 
-// And up against the graph when the grid is off. The page's 20px of air
-// above its first row (the panel's 10, the scroller's 10) was there to hold
-// the bands off the frequency labels at the foot of a ruled plot; a gridless
-// plot has none, and its picture now stands on the divider's line
-// (`getDrawingPadding`), so the air was a strip of bare floor between the
-// picture and the sliders (Ivan, 2026-09-26: "when grid is off remove slider
-// gap"). What is left is the row's own 6px and each band's 4: a caption
-// 11px under the line, room for its hover and the selection's glow.
-.center-workspace:has(> .graph-wrapper.is-gridless)
-  .workspace-tab-panel--eq:has(
-    > .workspace-tab-panel__scroll .main-content.is-placed
-  ) {
-  padding-top: 0;
-
+// EQ Presets, Convolution and Config: the page's words on the pills' lines
+// (Ivan, 2026-11-17: "fix the margins of all those pages ... the texts at the
+// top aren't"). A gutter on both edges stood the title 6px left of the first
+// pill's glyph and the right-hand notes 8px short of the engine's name. The
+// page now starts at the glyph, a pill's own inset in from the row, and its
+// gutter is on the right alone, out in the card's 12px padding with the
+// scrollbar on the card's edge (as Share Audio's, below), so the last text
+// ends where the engine's name does and a scrollbar arriving moves nothing.
+//
+// Then the DSP pages' gaps (Ivan, 2026-11-19: "all views on EQ, the EQ
+// Presets, Convolution and Config, same standard gap as the other views like
+// the DSP pages"): the page 16px in from the card's left edge, as a DSP
+// stage stands 16 from the rail's hairline (`.dsp-studio__main`; at 12 "the
+// left gap is too small compared to the DSP"), 12 from its right, and every list that
+// scrolls by itself - Convolution's results, the preset's details - with its
+// scrollbar out on the card's edge, its rows still ending on the page's line.
+// The page keeps no gutter of its own, so nothing stands between such a list
+// and the edge; a page that scrolls as a whole still shows its bar there.
+.workspace-tab-panel:is(
+    .workspace-tab-panel--presets,
+    .workspace-tab-panel--convolution,
+    .workspace-tab-panel--config
+  )
   > .workspace-tab-panel__scroll {
-    padding-top: 0;
-  }
+  margin-right: -12px;
+  padding-right: 12px;
+  // The card's own 12 plus 4.
+  padding-left: 4px;
+  scrollbar-gutter: auto;
+}
+
+.workspace-tab-panel--convolution .convolution-results,
+.workspace-tab-panel--presets .eq-preset-tab__detail {
+  margin-right: -12px;
+  padding-right: 12px - $scrollbar-size;
 }
 
 // The player is a tab like the others, and was the only one without the card.
@@ -3115,14 +3391,12 @@ $graph-card-pages: list.join(
 // scrolled to.
 .workspace-tab-panel--video {
   flex: 1 1 auto;
-  // Padding at the top only, to hold the toolbar off the card's edge.
-  //
-  // The other tabs pad all four sides because their content is text and
-  // controls, which need air. This one's content is a picture, and every pixel
-  // of margin around a video is a pixel the video does not get — so the stage
-  // runs to the card's own edge on the sides and the bottom. Its rounded
-  // corners are what keep it inside the card's.
-  padding: 10px 0 0;
+  // No padding at all. The rail (`VideoRail`) runs to the card's top and
+  // foot as the Library's does, and its head and the page's bar hold their
+  // own air; the picture runs to the card's own edge on the right and the
+  // bottom, because every pixel of margin around a video is a pixel the
+  // video does not get.
+  padding: 0;
   overflow: hidden;
   scrollbar-gutter: auto;
 }
@@ -3150,8 +3424,15 @@ $graph-card-pages: list.join(
   min-height: 0;
   gap: 10px;
 
-  .workspace-tab-panel__scroll > .main-content-title {
+  // The tab row's place, above the scrolling page (`eqRowSlot.ts`), across
+  // the card's whole width so its hairline runs edge to edge; the row is
+  // 22px and 16px in from those edges.
+  > .workspace-tab-panel__row {
     flex: 0 0 auto;
+
+    > .eq-layer-tabs {
+      padding: 0 16px 0 22px;
+    }
   }
 
   // Content-sized. It used to absorb every spare pixel in the panel, which
@@ -3182,6 +3463,7 @@ $graph-card-pages: list.join(
 .workspace-tab-panel--games,
 .workspace-tab-panel--dsp,
 .workspace-tab-panel--share,
+.workspace-tab-panel--mic,
 .workspace-tab-panel--config {
   min-height: 0;
   flex: 1 1 auto;
@@ -3236,10 +3518,12 @@ $graph-card-pages: list.join(
   min-height: 0;
   flex: 1 1 auto;
   overflow: hidden;
-  // Their cards where every page's card stands: 8px under the titlebar and
-  // 10px in from the column's sides and foot, so the graph's card under them
-  // (`$graph-card-pages`) lines up with their edges.
-  padding: 8px 10px 10px;
+  // Their cards where every page's card stands: 8px under the titlebar,
+  // out to the column's sides and 10px over its foot, so the graph's card
+  // under them (`$graph-card-pages`) lines up with their edges. 10px in at
+  // the sides, the Gallery stood further from the engine's column than every
+  // other page (Ivan, 2026-11-17).
+  padding: 8px 0 10px;
   // No room kept for a scrollbar: the panel never scrolls, and the 8px the
   // shared rule keeps for one stood the cards that much further from the
   // column's right edge than from its left, and short of the graph's card.
@@ -3280,14 +3564,6 @@ $graph-card-pages: list.join(
   background: transparent;
 }
 
-// The empty games page has nothing in its well to hold together, so the
-// well goes altogether: the section is the box the page says it is empty
-// in, and a frame inside it was a box in a box around one sentence.
-.workspace-tab-panel--games .games-empty {
-  border-color: transparent;
-  background: transparent;
-}
-
 // A dropdown menu used to escape its card the hard way: a `:has(.dropdown--open)`
 // chain set `overflow: visible` on eleven ancestors, and a second rule added
 // eight pixels of padding to put back the gutter that the scroll container lost
@@ -3314,7 +3590,7 @@ $graph-card-pages: list.join(
 
   &:hover,
   &:focus-visible {
-    color: $white;
+    color: $ink;
     border-color: $border-field-hover;
   }
 
@@ -3322,10 +3598,19 @@ $graph-card-pages: list.join(
     @include focus-ring;
   }
 
-  .drawer-tab__chevron {
-    width: 12px;
-    height: 12px;
-    opacity: 1;
+  .drawer-tab__glyph {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.3;
+  }
+
+  .drawer-tab__arrow {
+    transform-origin: 9.5px 8px;
+    transition: transform $motion-base $ease-out;
   }
 }
 
@@ -3337,9 +3622,10 @@ $graph-card-pages: list.join(
   z-index: 58;
   inset: 0;
   padding: 0;
-  // Enough to say the page is behind the panel, not enough to put it out:
-  // at 0.45 the window went dark every time a panel was pulled out.
-  background: rgba(2, 8, 14, 0.24);
+  // Clear: it only catches the press that shuts the drawers (Ivan,
+  // 2026-11-16: "don't put a dark shutter"). It was a 24% shade, and 45%
+  // before that.
+  background: transparent;
   border: 0;
   cursor: pointer;
   // The window darkens over the same 180ms the panel takes to arrive, rather
@@ -3370,7 +3656,6 @@ $graph-card-pages: list.join(
   @include drawer-handle;
   border-left: 0;
   border-radius: 0 $radius-xs $radius-xs 0;
-  box-shadow: 4px 0 12px rgba($black, 0.16);
   transform: translateY(-50%);
   // Offset from the other tab's cycle, so the two never light together and
   // read as one thing flashing across the window.
@@ -3382,17 +3667,13 @@ $graph-card-pages: list.join(
     color 150ms ease,
     border-color 150ms ease;
 
-  .drawer-tab__chevron {
-    transform: rotate(-90deg);
-  }
-
-  // The same, on the other edge.
+  // Open, the arrow points where shutting sends the panel: back out left.
   &.is-open {
     left: min($side-bar-width-compact, 86vw);
     animation: none;
 
-    .drawer-tab__chevron {
-      transform: rotate(90deg);
+    .drawer-tab__arrow {
+      transform: rotate(180deg);
     }
   }
 }
@@ -3461,23 +3742,15 @@ $graph-card-pages: list.join(
 .overflow-arrow {
   z-index: 3;
   display: grid;
-  width: 24px;
-  min-width: 24px;
-  height: 24px;
+  width: $control-height-2xs;
+  min-width: $control-height-2xs;
+  height: $control-height-2xs;
   flex: 0 0 auto;
   place-items: center;
   padding: 0;
-  color: $text-accent;
-  border: 1px solid color-mix(in srgb, $secondary-light 12%, transparent);
-  border-radius: 50%;
-  background: rgba($edge-tint, 0.11);
-  box-shadow: none;
+  border-radius: $radius-xs;
   cursor: pointer;
-
-  &:hover {
-    color: $white;
-    background: color-mix(in srgb, $secondary-default 16%, transparent);
-  }
+  @include button-plain;
 
   svg {
     width: 12px;
@@ -3524,7 +3797,7 @@ $graph-card-pages: list.join(
   // The hover's own edge, once in a while: a hint, not a flash.
   91% {
     border-color: $border-field-hover;
-    color: $white;
+    color: $ink;
   }
 }
 
@@ -3533,6 +3806,30 @@ $graph-card-pages: list.join(
 @media (prefers-reduced-motion: reduce) {
   .side-bar-toggle {
     animation: none;
+  }
+}
+
+// *** The full-screen frame moves as one *************************************
+//
+// The header, the transport and both side panels come and go together
+// (`useFullScreenFrame`), and they have to be seen to: each had its own
+// timing — the left panel 180ms, the right 300ms on its own curve, the header
+// and the transport 220ms, and both panels' contents fading in 90-120ms after
+// their panel — so one click showed four things arriving one after another
+// (Ivan, 2026-11-16: "they come out at different times, it has to be all one
+// thing"). Over a full-screen picture all four travel the transport's
+// `$motion-base` on `$ease-out`, contents with their panel. The panels'
+// own travel is set where each is placed over the picture, after the mixin
+// that gives it its usual timing (`SideBar.scss`, and the sound panel's
+// rule below).
+.app-workspace.is-app-full {
+  > .side-bar.is-open > * {
+    animation: none;
+  }
+
+  > .right-content .right-content__scroll,
+  > .right-content .right-content__footer {
+    transition: none;
   }
 }
 
@@ -3558,6 +3855,21 @@ $graph-card-pages: list.join(
   animation: none;
 }
 
+// NO HANDLES OVER A FULL-SCREEN PICTURE (Ivan, 2026-11-16: "remove the
+// handler, and when the user goes to the left or to the right it
+// automatically opens the floating panels"). The pointer at the window's very
+// edge opens the panel on that side and leaving it shuts it
+// (`useEdgeOpensPanels`), so neither the left drawer's tab nor the sound
+// panel's button is drawn. Both stay in the focus order and show while the
+// keyboard is on them, the keyboard's way to the same panels.
+.app-workspace.is-app-full {
+  > .side-bar-toggle:not(:focus-visible),
+  > .right-content .right-content__fold:not(:focus-visible) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
 // `:focus-visible` is the keyboard's version of reaching for the edge. Without
 // it the Tab key still lands on the button — opacity does not take an element
 // out of the focus order — and the ring would be drawn on something invisible.
@@ -3568,7 +3880,7 @@ $graph-card-pages: list.join(
   pointer-events: none;
   // Out through the edge it belongs to, rather than dissolving where it
   // stands: the tab lives just off the screen, and should read as gone back.
-  transform: translate(-100%, -50%);
+  transform: translateX(-100%);
 }
 
 // The sound panel's button over a full-screen picture, on the same terms.
@@ -3626,13 +3938,13 @@ $graph-card-pages: list.join(
   // stood solid over a scene behind the window (the Backdrop), where every
   // other pane lets it through.
   background: none;
-  // The fold is this and nothing else: a transform, composited, so no frame
-  // of it lays anything out.
-  transition: transform $sound-pane-ease;
-
   // Crossing the page it hides what it covers, as it does opened over it.
+  // The fold is a transform, composited, so no frame of it lays anything out,
+  // and it runs only while folding (`useSoundPaneSlide`): a change of layout,
+  // leaving full screen among them, puts the panel in place at once.
   .right-content.is-sliding > & {
     background: $surface-base;
+    transition: transform $sound-pane-ease;
   }
 }
 
@@ -3647,12 +3959,19 @@ $graph-card-pages: list.join(
 }
 
 // Its button, on a row of its own at the top: the rail keeps it there when
-// the rest is folded away.
+// the rest is folded away. The button stands on the line of the page's top
+// row - the EQ card's section tabs and the engine strip, whose middle is 29px
+// under the card's top (measured, 2026-11-17) - and the first section follows
+// 6px under it (Ivan: "align the button with the line ... and raise the panel
+// below a little, it is too far from the button"). It was centred in a 44px
+// row, 2px above that line and 14px over the panel.
+$sound-pane-key-top: 13px;
+
 .right-content__head {
   display: flex;
-  align-items: center;
-  height: $sound-pane-head;
-  padding: 0 $sound-pane-fold-inset;
+  align-items: flex-start;
+  height: calc(#{$sound-pane-key-top} + #{$sound-pane-fold});
+  padding: $sound-pane-key-top $sound-pane-fold-inset 0;
 }
 
 // A quiet square, the Plus rail's own fold button in shape: the panel glyph,
@@ -3664,15 +3983,14 @@ $graph-card-pages: list.join(
   flex: none;
   place-items: center;
   padding: 0;
-  color: $text-faint;
-  border: 0;
   border-radius: $radius-xs;
-  background: none;
   cursor: pointer;
   transition:
     color $motion-fast $ease-out,
     background $motion-fast $ease-out,
     opacity $motion-base ease;
+  // No tint in any state, only its ink (Ivan, 2026-11-17: "remove the hover").
+  @include button-plain-bare;
 
   svg {
     width: 17px;
@@ -3682,15 +4000,6 @@ $graph-card-pages: list.join(
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 1.3;
-  }
-
-  &:hover {
-    color: $white;
-    background: $hover-accent;
-  }
-
-  &:focus-visible {
-    @include focus-ring;
   }
 }
 
@@ -3754,11 +4063,11 @@ $graph-card-pages: list.join(
   }
 
   // Open over the page it hides what it covers: the floor, opaque.
+  // Flat, its hairline and no shadow, as the drawer on the other side.
   &.is-open > .right-content__panel {
     transform: none;
     border-left-color: $border-panel;
     background: $surface-base;
-    box-shadow: -10px 0 28px rgba($black, 0.22);
   }
 }
 
@@ -3777,10 +4086,32 @@ $graph-card-pages: list.join(
   width: $sound-pane-rail;
   @include sound-pane-over-page($sound-pane-rail-shift);
 
+  // On the frame's one clock ("The full-screen frame moves as one").
+  > .right-content__panel {
+    transition: transform $motion-base $ease-out;
+  }
+
+  // No edge on either pane over a full-screen picture (`SideBar.scss`; Ivan,
+  // 2026-11-16: "the left panel has a border on its right side").
+  &.is-open > .right-content__panel {
+    border-left-color: transparent;
+  }
+
   // Closed, only its button over the picture — once it has slid away.
   &:not(.is-open):not(.is-sliding) > .right-content__panel {
     border-left-color: transparent;
     background: none;
+  }
+
+  // And closed it takes no press. Its button is not drawn over a full-screen
+  // picture (below), but the rail's head still stood there, 36px wide under
+  // the header's strip, invisible and catching every press: the right end of
+  // a page's options row — full screen's way out, last on every row — lay
+  // under it, so half the button did nothing (Ivan, 2026-11-16: "the exit
+  // full screen button is still not easy to click"). The keyboard still
+  // reaches the button; a press needs the panel open.
+  &:not(.is-open):not(.is-sliding) {
+    pointer-events: none;
   }
 
   // Its button on the line of the graph's own buttons across the top of the
@@ -3794,7 +4125,11 @@ $graph-card-pages: list.join(
         2
     );
     height: calc(#{$sound-pane-head} + #{$drop});
-    padding-top: $drop;
+    // The row starts its button at its top now, so the half of the old row's
+    // air the button was centred in goes into the padding: the same place.
+    padding-top: calc(
+      #{$drop} + (#{$sound-pane-head} - #{$sound-pane-fold}) / 2
+    );
   }
 }
 
@@ -3806,11 +4141,6 @@ $graph-card-pages: list.join(
 $graph-controls-past-fold: calc(
   (#{$sound-pane-rail} + #{$sound-pane-fold}) / 2 + #{$spacing-s}
 );
-
-.app-workspace.is-app-full {
-  // Playback toolbars share the graph's clearance for the sound-pane fold.
-  --fullscreen-controls-right: #{$graph-controls-past-fold};
-}
 
 .app-workspace.is-app-full .graph-wrapper > .live-output-controls {
   right: var(--graph-controls-right, #{$graph-controls-past-fold});
@@ -3837,7 +4167,7 @@ $graph-controls-past-fold: calc(
   min-height: 0;
   align-content: start;
   gap: 8px;
-  padding: 8px 0;
+  padding: 6px 0 8px;
   grid-auto-rows: max-content;
   overflow-x: hidden;
   overflow-y: auto;
@@ -3848,7 +4178,7 @@ $graph-controls-past-fold: calc(
 .right-content__footer {
   position: relative;
   display: flex;
-  min-height: 54px;
+  min-height: $sound-pane-foot;
   align-items: center;
   justify-content: center;
   padding: 9px 12px 11px;
@@ -3900,11 +4230,11 @@ $graph-controls-past-fold: calc(
   transition: color 150ms ease;
 
   &:hover {
-    color: $white;
+    color: $ink;
   }
 
   &:focus-visible {
-    color: $white;
+    color: $ink;
     @include focus-ring;
   }
 }
@@ -4015,24 +4345,41 @@ $graph-controls-past-fold: calc(
   z-index: 3;
   top: 9px;
   right: 10px;
+  // Over the whole plot: the looks' gallery is placed in it
+  // (`GraphGallery.scss`) — the reel of looks along its foot, View and full
+  // screen in the top corner. It was one row across the top (Ivan,
+  // 2026-11-19: round 3's "I").
+  //
+  // Its foot stands clear of the key a measuring view paints at the plot's
+  // foot-left ("Live · Peak", `paintLegend` in `channelInk.ts`): that chip
+  // spans 30 to 51px above the plot's foot on every view, ruled or not
+  // (`LEGEND_FLOOR` 30, plus 11px of text and 5px of padding either side),
+  // and at 26 the reel's left neighbour stood on "Peak" at 700px wide
+  // (session 0's review, 2026-11-19). Six pixels above the chip, so the two
+  // never touch at any width, in any language, whichever view keys itself.
+  // The frequency names lie under the key, and so clear of the reel too.
+  bottom: 57px;
   left: 10px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: $spacing-s;
+  // What the credit asks to know: whether its switches fit beside it, and
+  // whether a scene's trouble card still has room above it
+  // (`GraphGallery.scss`). Its size is its insets', so containing it costs
+  // nothing.
+  container: graph-gallery / size;
   font-size: $text-small;
-  // No shadow round the letters: the veil under the row
-  // (`.live-output-controls::before`) is what holds them off the picture, and
-  // a dark halo on top of it blurred every word in the row (Ivan,
-  // 2026-09-27: "text with dropshadow not good ... text needs to be clear").
+  // No shadow round the letters: each piece is a crystal, whose picture
+  // behind is what holds its words off the scene, and a dark halo blurred
+  // every word in the row (Ivan, 2026-09-27: "text with dropshadow not good
+  // ... text needs to be clear").
   pointer-events: none;
 
   > * {
     pointer-events: auto;
   }
 
-  button {
+  // Not the gallery's edges or its credit's title: the crystal is their
+  // face. In `:where`, so the rule weighs what it always did and every rule
+  // written against it still wins.
+  button:not(:where(.graph-gallery-edge, .graph-gallery-credit__title)) {
     @include ghost-button;
     min-height: $graph-strip-button;
     padding: 5px 9px;
@@ -4050,6 +4397,15 @@ $graph-controls-past-fold: calc(
 .graph-wrapper:not(.is-gridless) > .live-output-controls {
   right: 56px;
   left: 58px;
+}
+
+// While a scene that cannot be drawn leaves its card on the graph, nothing
+// paints a measuring view's key at the foot, so the reel comes down to just
+// above the frequency names and leaves the card the room between it and the
+// corner (`galleryClearance.ts`): on the narrow window's 149px plot the card
+// had no room left at 57.
+.graph-wrapper:has(.chart-scene-trouble) > .live-output-controls {
+  bottom: 26px;
 }
 
 // The bar stays put when the sound panel opens over it. From 2026-09-25 it
@@ -4092,7 +4448,7 @@ button.graph-legend {
 
   &:hover,
   &:focus-visible {
-    background: rgba($edge-tint, 0.12);
+    background: color-mix(in srgb, $edge-tint 12%, transparent);
     outline: none;
   }
 
@@ -4150,7 +4506,7 @@ button.graph-legend {
 }
 
 .graph-legend--total {
-  --curve-color: #dbe7ff;
+  --curve-color: var(--curve-total);
 }
 
 .graph-legend--tone {
@@ -4161,23 +4517,26 @@ button.graph-legend {
   --curve-color: #ff7a45;
 }
 
-// Inside the legend cluster, at its left, rather than alone at the far end of
-// the strip.
-//
-// Out there it shared the corner with the creature in full screen and the two
-// were drawn over each other. Pushing one of them along by a fixed amount is a
-// fix that lasts until something else changes width; travelling with the
-// controls means it cannot collide with anything outside the group.
-.graph-edit-hint {
-  @include truncate;
-  flex: 0 1 auto;
+// How to edit on the plot, as a mark at the head of the look's cluster: its
+// words in its tooltip and its accessible name, where they stood along the
+// row until the curves' names left it (`GraphCornerLegend`). Inside the
+// cluster, so it travels with the controls and cannot collide with anything
+// outside the group — out at the strip's far end it once shared the corner
+// with the creature in full screen. Round and as tall as the row's buttons'
+// glyphs, in the captions' muted ink: a note, not a control.
+.graph-edit-hint-mark {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  place-items: center;
   color: $text-muted;
+  border: 1px solid color-mix(in srgb, $edge-tint 28%, transparent);
+  border-radius: 50%;
   font-size: $text-micro;
-  @include tracking(0.02em);
-  // Words, not a control: the strip floats inside the plot now
-  // (`plotTopMargin`), and a band handle under the hint must still take the
-  // press that grabs it.
-  pointer-events: none;
+  font-weight: $weight-bold;
+  line-height: 1;
+  cursor: help;
 }
 
 // Only appears when the output is actually railing, so it is allowed to be
@@ -4211,12 +4570,12 @@ button.graph-legend {
  */
 .live-output-controls .graph-clip-warning {
   position: absolute;
-  top: 0;
-  bottom: 0;
+  // Centred on the corner's row, View's and full screen's, now that the
+  // strip runs the plot's height.
+  top: calc(#{$graph-strip-button} / 2);
   left: 0;
-  height: fit-content;
-  margin: auto 0;
   pointer-events: none;
+  translate: 0 -50%;
 }
 
 @keyframes clip-pulse {
@@ -4354,11 +4713,13 @@ button.graph-legend {
 .graph-edit-point {
   outline: none;
 
-  // Mostly a target for the pointer. Visible enough at rest to say the handle
-  // has a reach, not so visible that a row of them reads as a second curve.
+  // Mostly a target for the pointer, unseen at rest: a faint second ring on
+  // every handle drew each one twice, a row of double outlines along the
+  // curve (Ivan, 2026-11-18: "the graph nodes need to look better"). It
+  // comes in under the pointer and on the band in hand.
   &__halo {
     fill: transparent;
-    stroke: var(--point-muted-color);
+    stroke: transparent;
     stroke-width: 1;
     transition:
       x 120ms ease,
@@ -4469,22 +4830,6 @@ button.graph-legend {
   &--off .graph-edit-point__core {
     display: none;
   }
-}
-
-// *** Floating notices *******************************************************
-
-// Under the titlebar, centred, where the engine's own notices stand, and
-// drawn by the same small frame. Against the frame's class as well, so the
-// spot and the rise win over the frame's `position: relative` and arrival.
-.compact-frame.audio-restart-notice {
-  @include animate(rise-in, $motion-slow);
-  position: fixed;
-  // Above every workspace panel, including the chain raised for open menus.
-  z-index: 1200;
-  top: calc($title-bar-height + 16px);
-  left: 50%;
-  width: min(560px, calc(100vw - 32px));
-  transform: translateX(-50%);
 }
 
 // *** Responsive shell *******************************************************
@@ -4631,7 +4976,7 @@ button.graph-legend {
   // themselves. These used to be spread over 1080, 900 and 760.
   //
   .window-titlebar {
-    padding-inline: 8px;
+    --titlebar-inset: 8px;
   }
 
   .window-titlebar__right {
@@ -4641,6 +4986,11 @@ button.graph-legend {
   .window-control {
     width: 34px;
     height: 34px;
+  }
+
+  // The bar's own three keep the bar's height (`.window-titlebar__controls`).
+  .window-titlebar__controls > .window-control {
+    width: 40px;
   }
 
   .workspace-header__tools-trigger {
@@ -4653,24 +5003,20 @@ button.graph-legend {
 // tools button and the right-hand gap a second time on the way down, and every
 // one of those is a width the spectrum beside them jumps at. They happen at 900
 // with everything else the bar gives up, so the titlebar has three widths in
-// total: 1800 for the words, 1300 for the name and the creature, 900 for the
-// last squeeze.
+// total: 1800 for the words and 900 for the last squeeze; the name beside the
+// logo goes when the bar is measured to run out (`data-shed-name`).
 
 @media (max-width: 760px) {
   // No titlebar rules here any more. The grid, the gap and the padding were a
   // fourth sizing of the same bar; it has three now — 1800, 1300 and 900 — and
   // nothing between them.
 
-  // No shrunken brand mark here either. At this width the name and the
-  // version are already hidden and the mark is the only identity left on the
-  // bar, so making it smaller took away the one thing that was still saying
-  // what this window is. It keeps its 44px.
+  // No shrunken brand mark here. The name beside it has gone by now
+  // (`data-shed-name`, measured), so the mark is the only identity left on
+  // the bar, and making it smaller took away the one thing still saying what
+  // this window is. It keeps its 44px.
 
-  .workspace-header__name {
-    font-size: 1rem;
-  }
-
-  .window-titlebar__controls,
+  // Not the window's three: those touch, as Windows' own do.
   .window-titlebar__transport {
     gap: 1px;
   }
@@ -4682,11 +5028,6 @@ button.graph-legend {
   .support-pet {
     width: 32px;
     height: 32px;
-  }
-
-  .support-pet__art {
-    width: 30px;
-    height: 30px;
   }
 
   .window-titlebar__transport {
@@ -4712,6 +5053,12 @@ button.graph-legend {
   .window-control {
     width: 26px;
     height: 32px;
+  }
+
+  // The window's three never under 32px across: a narrower target than that
+  // is a close button people miss.
+  .window-titlebar__controls > .window-control {
+    width: 34px;
   }
 
   // No squeeze on the tools trigger. At 34px wide with no padding its two
@@ -4755,6 +5102,11 @@ button.graph-legend {
       height: 26px;
     }
   }
+
+  // The name comes down with the mark, in the same proportion.
+  .window-titlebar {
+    --wordmark-height: 30px;
+  }
 }
 
 // Short windows used to cap the graph at 240px so the even split could not
@@ -4781,11 +5133,20 @@ button.graph-legend {
   align-items: center;
   gap: 6px 20px;
   min-width: 0;
-  border-bottom: 1px solid color-mix(in srgb, $secondary-light 10%, transparent);
+  border-bottom: 1px solid $section-rule;
   margin-bottom: $spacing-xs;
 
   > .eq-engine-label {
     margin: 6px 0 6px auto;
+  }
+
+  // On every EQ page, Bands above its graph as much as the three under the
+  // card, the first pill's glyph stands on the page's own line, 16px from the
+  // card's edge (`.workspace-tab-panel__scroll`), and not a pill's inset
+  // further in (Ivan, 2026-11-19, circling "Bands": "fix this too").
+  .workspace-tab-panel > & > .workspace-tab-group,
+  .center-head--eq & > .workspace-tab-group {
+    margin-left: 4px - $workspace-pill-inline;
   }
 }
 
@@ -4841,7 +5202,8 @@ button.graph-legend {
   height: 2px;
   border-radius: 2px;
   background: $secondary-default var(--accent-fill);
-  box-shadow: 0 0 12px color-mix(in srgb, $secondary-default 75%, transparent);
+  // Flat: it glowed 12px.
+  box-shadow: none;
   pointer-events: none;
   transform: translateX(var(--section-bar-x, 0));
   transition:
@@ -4863,31 +5225,51 @@ button.graph-legend {
   // place is chosen. The uppercase is what does most of the work: at this size
   // it reads as a rail of labels at a glance, where sentence case at the same
   // size just reads as the titlebar's words shrunk.
-  padding: 9px 14px 11px;
-  gap: 5px;
-  border: 0;
-  background: none;
-  color: $text-faint;
-  font-size: $text-micro;
-  font-weight: $weight-bold;
-  @include tracking(0.1em);
-  text-transform: uppercase;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: $transition-control;
+  padding: 9px $workspace-pill-inline 11px;
+  // The app's tab (`tab`): sentence case, as every tab row now is. The bar
+  // that slides under the row (`.workspace-tab-group__bar`) is its mark,
+  // so the tab draws no line of its own.
+  @include tab('.is-active', $underline: false);
+  // In the EQ tab row's own type, on all four pages (Ivan, 2026-11-17: "the
+  // top menu the same size as the menu below", "the same type, both menus
+  // the same"; then "better fix the other pages ... the font changes"):
+  // `$studio-text-row`, semibold, its resting ink and its 8px between glyph
+  // and word, as `.eq-layer-tabs__tab`. Set here and not in a page's head, so
+  // changing page never changes the pills. Hovered and chosen still take the
+  // full ink from `tab`, whose rules for them are more specific than this.
+  gap: 8px;
+  font-size: $studio-text-row;
+  color: color-mix(in srgb, #{$text-primary} 86%, transparent);
+}
 
-  &:hover:not(.is-active) {
-    color: $text-primary;
-  }
+// The page's glyph before its word, in the tab's own ink so it lights with it.
+// 16px, as the tab row's, and the game mode's beside the engine's name too.
+.workspace-pill__icon {
+  display: inline-grid;
+  flex: none;
 
-  &:focus-visible {
-    @include focus-ring;
-    outline: none;
+  > svg {
+    width: 16px;
+    height: 16px;
   }
+}
 
-  // Nothing but the colour: the bar under it is the mark, and a filled
-  // background as well would be the same answer given twice.
-  &.is-active {
-    color: $secondary-light;
-  }
+.workspace-section-header .engine-strip .game-mode-switch__icon {
+  width: 16px;
+  height: 16px;
+}
+
+// The graph's row of options over a full-screen picture moves in from the
+// side a panel opens on, so neither panel covers it (Ivan, 2026-11-16: "on
+// the right pane push the options on top too").
+.app-workspace.is-app-full:has(> .right-content.is-open)
+  .graph-wrapper
+  > .live-output-controls {
+  right: calc(#{$sound-panel-width} + #{$spacing-s});
+}
+
+.app-workspace.is-app-full:has(> .side-bar.is-open)
+  .graph-wrapper
+  > .live-output-controls {
+  left: calc(min(#{$side-bar-width-compact}, 86vw) + #{$spacing-s});
 }

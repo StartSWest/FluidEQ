@@ -1,0 +1,354 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'theme' as *;
+@use 'themeMixins' as *;
+@use 'libraryTokens' as *;
+
+// *** The tag editor: the spreadsheet of songs ********************************
+//
+// Each song's own cells under the shared fields: changed cells lit, empty
+// ones marked, rows dragged by their grip, a folder grouped by album.
+
+// *** The sheet ********************************************************************
+
+.library-tags-sheet {
+  max-width: 100%;
+  overflow: auto;
+  border-radius: $radius-m;
+  box-shadow: inset 0 0 0 1px $studio-hair;
+  @include slim-scrollbar;
+
+  table {
+    width: 100%;
+    min-width: 480px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: $studio-text-tree;
+    table-layout: fixed;
+  }
+
+  col.is-grip {
+    width: 30px;
+  }
+
+  col.is-cover {
+    width: 40px;
+  }
+
+  col.is-no {
+    width: 64px;
+  }
+
+  // "Duración", "Длительность": the heading is wider than any time.
+  col.is-time {
+    width: 112px;
+  }
+
+  col.is-artist {
+    width: 34%;
+  }
+
+  th {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    height: 34px;
+    padding: 0 10px;
+    background:
+      linear-gradient($surface-section, $surface-section), $surface-base;
+    box-shadow: inset 0 -1px 0 $studio-hair;
+    color: $studio-t3;
+    font-size: $studio-text-label;
+    font-weight: $weight-bold;
+    @include tracking(0.1em);
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  td {
+    height: 36px;
+    padding: 0 2px;
+    box-shadow: inset 0 -1px 0 $studio-hair;
+    color: $studio-t2;
+    white-space: nowrap;
+  }
+
+  tr:last-child td {
+    box-shadow: none;
+  }
+
+  .is-number {
+    text-align: right;
+  }
+
+  td.is-fact {
+    overflow: hidden;
+    padding: 0 10px;
+    color: $studio-t3;
+    text-overflow: ellipsis;
+  }
+
+  td.is-number .library-tags-sheet__cell {
+    text-align: right;
+  }
+
+  td.is-changed .library-tags-sheet__cell {
+    background: $tags-changed-fill;
+    color: $secondary-light;
+  }
+
+  // A value where the file had none: an addition, in the green the Studio's
+  // code view marks added lines with.
+  td.is-added .library-tags-sheet__cell {
+    background: $tags-added-fill;
+    color: $ink-added;
+  }
+
+  // "missing": the caution ink, softened on a dark window where the amber
+  // is a light; on a light window at full strength, the deep amber being
+  // only 5.9:1 there to begin with (`_libraryTags.scss`).
+  td.is-empty .library-tags-sheet__cell::placeholder {
+    color: $ink-caution;
+    opacity: 0.8;
+  }
+
+  td.is-invalid .library-tags-sheet__cell {
+    box-shadow: inset 0 0 0 1px $ink-caution;
+  }
+
+  // A title find & replace would change, or a cell changed from the file:
+  // the preview stands over the cell while the caret is elsewhere; typing in
+  // the cell shows the cell itself.
+  td.is-previewed {
+    position: relative;
+
+    &:not(:focus-within) .library-tags-sheet__cell {
+      color: transparent;
+    }
+
+    &:focus-within .library-tags-sheet__preview {
+      display: none;
+    }
+  }
+
+  tr.is-dragging td {
+    opacity: 0.4;
+  }
+
+  tr.is-over td {
+    box-shadow: inset 0 2px 0 $secondary-default;
+  }
+}
+
+.library-tags-sheet__cell {
+  display: block;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: $radius-xs;
+  outline: 0;
+  background: none;
+  color: $text-primary;
+  font: inherit;
+  text-overflow: ellipsis;
+
+  // A cell shows it can be typed into with the field's edges, drawn inside
+  // so the table does not move: hover, then lit while typing.
+  &:hover {
+    box-shadow: inset 0 0 0 1px $edge-hover;
+  }
+
+  &:focus {
+    box-shadow: inset 0 0 0 1px $edge-lit;
+  }
+}
+
+// Each song's cover, and what the album's new or removed cover does to it.
+.library-tags-sheet__cover {
+  padding: 0 4px;
+}
+
+.library-tags-sheet__thumb {
+  display: block;
+  overflow: hidden;
+  width: 26px;
+  height: 26px;
+  border-radius: $radius-xs;
+  background: $studio-raise;
+
+  img,
+  .library-cover-art,
+  .library-cover-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .is-folder & {
+    opacity: 0.45;
+  }
+
+  // The new cover where the song had none: an addition, in green.
+  .is-added & {
+    box-shadow: 0 0 0 2px $ink-added;
+  }
+
+  .is-changed & {
+    box-shadow: 0 0 0 2px $secondary-default;
+  }
+
+  // Taken off: the frame left empty, in red.
+  .is-removed & {
+    background: none;
+    box-shadow: inset 0 0 0 1.5px
+      color-mix(in srgb, $ink-removed 70%, transparent);
+  }
+}
+
+// No cover: a quiet note on the raised step inside the row's hairline, the
+// album's empty cover in small (`.library-tags__cover-none`).
+.library-tags-sheet__no-cover {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px $studio-hair;
+  color: $studio-t3;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 1.6;
+  }
+}
+
+// Laid exactly over the cell's text: the same 2px cell inset and 8px padding.
+.library-tags-sheet__preview {
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  left: 2px;
+  overflow: hidden;
+  padding: 0 8px;
+  color: $text-primary;
+  line-height: 30px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+
+  // A match struck alone is a deletion ("Replace with" empty); beside its
+  // replacement the two read as one piece.
+  del {
+    padding: 1px 0;
+    border-radius: 3px;
+    background: color-mix(in srgb, $ink-removed 18%, transparent);
+    color: color-mix(in srgb, $ink-removed 45%, $ink);
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+  }
+
+  del + ins {
+    margin-left: 1px;
+  }
+
+  ins {
+    padding: 1px 2px;
+    border-radius: 3px;
+    background: color-mix(in srgb, $secondary-default 26%, transparent);
+    color: $secondary-light;
+    text-decoration: none;
+  }
+
+  // A changed cell: the new value in the accent, the file's old one struck
+  // after it in the quiet colour.
+  &.is-change {
+    ins {
+      padding: 0;
+      background: none;
+    }
+
+    del {
+      padding: 0;
+      background: none;
+      color: $studio-t3;
+      font-size: $studio-text-meta;
+      text-decoration-color: color-mix(in srgb, $ink-removed 70%, transparent);
+      text-decoration-thickness: 1px;
+    }
+
+    ins + del {
+      margin-left: 10px;
+    }
+  }
+}
+
+.library-tags-sheet__grip {
+  padding: 0 0 0 6px;
+  color: $studio-t3;
+  cursor: grab;
+
+  svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+}
+
+.library-tags-sheet__group td {
+  height: 34px;
+  padding: 0 4px;
+  background: $studio-rail;
+
+  button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+    border: 0;
+    background: none;
+    color: $text-primary;
+    font: inherit;
+    font-weight: $weight-semibold;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  svg {
+    width: 13px;
+    height: 13px;
+    stroke: $studio-t3;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.library-tags-sheet__group-count {
+  color: $studio-t3;
+  font-weight: $weight-regular;
+}

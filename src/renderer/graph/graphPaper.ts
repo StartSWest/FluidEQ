@@ -26,10 +26,11 @@ import signedTick from './signedTick';
 /**
  * The gutters the scales live in, inside the chart's own box.
  *
- * Fifty pixels down the left for the decibel labels and thirty along the bottom
- * for the frequency marks; the ten at the top is half a line of headroom, since
- * axis labels are centred on their tick and the topmost one (+20 dB) would
- * otherwise be cut in half by the viewport.
+ * None at the sides: the graph reaches both edges and the gain and level
+ * scales are drawn over it, just inside them (Ivan, 2026-11-16: "make side
+ * numbers inside the graph itself so the graph fills the entire width").
+ * Thirty along the bottom for the frequency marks; the top is the handles'
+ * headroom.
  */
 // A band's handle is a 12px circle when it is selected, drawn centred on
 // the curve, and the plot clips at its edge: a band at +20 dB with less
@@ -40,29 +41,24 @@ import signedTick from './signedTick';
 const HANDLE_INSET = 14;
 
 const GRID_AXIS_PADDING: IMarginLike = {
-  left: 50,
+  left: 0,
   top: HANDLE_INSET,
   /**
-   * The level scale's gutter, and it was 0 while this plot had only one axis.
-   *
-   * Two quantities were sharing the left-hand numbers: the EQ response is dB
-   * of GAIN, while the live output area behind it is a LEVEL, and nothing on
-   * screen said so. A band of the trace sitting on the 0 dB line was being
-   * read as "0 dB" when it is really 20 dB below the programme's own peak.
-   * Wide enough for "-40 dB" at 0.75rem.
+   * The level scale is drawn inside the right edge, as the gain scale is
+   * inside the left (`Chart.tsx`). It is a scale of its own because two
+   * quantities were sharing the left-hand numbers: the EQ response is dB of
+   * GAIN, while the live output area behind it is a LEVEL, and a band of the
+   * trace on the 0 dB line was read as "0 dB" when it is 20 dB below the
+   * programme's own peak.
    */
-  right: 48,
-  // The frequency labels and nothing under them: they end 21px below the
-  // bottom rule (7 of tick padding and the line of text), and 7px more puts
-  // them in the middle between that rule and the divider's line, which is
-  // the graph's bottom edge now that the divider takes no room (Ivan,
-  // 2026-09-25: "no bg separation from the splitter line"). At 30, with the
-  // plot's own 10px margin below, the graph ended 19px under its labels and
-  // the divider's strip 6px after that: a band of empty picture between the
-  // graph and the bands ("pega más el gráfico abajo para que no exista
-  // gap"). Still more than `HANDLE_INSET`, so a band at -20 dB keeps its
-  // whole handle.
-  bottom: 28,
+  right: 0,
+  // None: the frequency names stand inside the plot's foot, over the
+  // compressed -20 to -60 dB band, as the side scales stand inside its edges
+  // (`.chart-axis--inside-bottom`, Ivan 2026-11-16: "too much spacing there").
+  // They had a 28px gutter under the plot, and with the divider under that a
+  // scene's picture ended 40px above the tabs. A band's handle never reaches
+  // the foot: bands stop at -20 dB, a tenth of the plot above it.
+  bottom: 0,
 };
 
 /**
@@ -131,22 +127,61 @@ export const getDrawingPadding = (
 // the whole plot on every render.
 
 /**
- * The labels along the bottom: the 1-2-5 series every professional analyser
- * and equaliser draws, a fixed scale rather than the bands' own frequencies,
- * which their sliders and handles already carry (Ivan, 2026-09-23: "should the
- * follow the eq band settings or they should have an standard grahp freq
- * numbers"). 10 Hz is the plot's left edge (`GRAPH_START`), labelled so the
- * octave under 20 Hz reads as part of it.
+ * THE FREQUENCY AXIS AS A PRO ANALYSER DRAWS IT (Ivan, 2026-11-16: "we need
+ * to show the frequencies and the distances between them, so it is like the
+ * pro ones"). A line at every step of every decade the plot shows — 20, 30
+ * … 90, 100, 200 … 900, 1k … — so the log spacing can be seen, the 1-2-5
+ * steps a shade stronger, and names on a readable set of them. Built from
+ * the range on screen, never a fixed list: the plot spans 10 Hz to 20 kHz now
+ * and may be given another span (`graphFrequencyRange`). The plot's own two
+ * edges are its border, and draw no line.
  */
-export const FREQUENCY_MAJOR_TICKS = [
-  10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000,
-];
+export interface IFrequencyGrid {
+  /** The 1-2-5 steps, the stronger lines. */
+  major: number[];
+  /** Every other step of each decade, the fainter lines. */
+  minor: number[];
+}
 
-/** Between the decades, at half their ink and unlabelled. */
-export const FREQUENCY_MINOR_TICKS = [
-  40, 60, 80, 120, 140, 160, 180, 400, 600, 800, 1200, 1400, 1600, 1800, 4000,
-  6000, 8000, 12000, 14000, 16000, 18000,
-];
+const isOneTwoFive = (step: number) => step === 1 || step === 2 || step === 5;
+
+/** Every step of every decade strictly inside `[low, high]`. */
+const decadeSteps = (low: number, high: number) => {
+  const steps: Array<{ hz: number; step: number }> = [];
+  for (
+    let decade = 10 ** Math.floor(Math.log10(low));
+    decade < high;
+    decade *= 10
+  ) {
+    for (let step = 1; step <= 9; step += 1) {
+      // Rounded, or 3 × 10^-x arithmetic leaves 30.000000000000004.
+      const hz = Math.round(step * decade * 1e6) / 1e6;
+      if (hz > low && hz < high) {
+        steps.push({ hz, step });
+      }
+    }
+  }
+  return steps;
+};
+
+// One grid per span: the rules list their ticks in an effect's dependencies,
+// and a list rebuilt each render re-ruled the whole plot on every render.
+const grids = new Map<string, IFrequencyGrid>();
+
+export const frequencyGridFor = (low: number, high: number): IFrequencyGrid => {
+  const key = `${low}-${high}`;
+  const known = grids.get(key);
+  if (known) {
+    return known;
+  }
+  const steps = decadeSteps(low, high);
+  const grid = {
+    major: steps.filter(({ step }) => isOneTwoFive(step)).map(({ hz }) => hz),
+    minor: steps.filter(({ step }) => !isOneTwoFive(step)).map(({ hz }) => hz),
+  };
+  grids.set(key, grid);
+  return grid;
+};
 
 /**
  * The minor lines, a step under the decades, at the opacity the theme solves
@@ -339,31 +374,106 @@ export const gainAxisTicksFor = (
 };
 
 /**
- * Room each frequency label needs: "10k Hz" at 0.75rem is about forty pixels,
- * and a label hard against the next one reads as a single word.
+ * Air between two frequency names, and between a name and a side scale's
+ * figure on the same row: a name hard against the next reads as one word
+ * ("20 Hz100 Hz"), and one hard against "−80 dB" as one figure.
  */
-const FREQUENCY_LABEL_SPACING = 52;
+const FREQUENCY_LABEL_AIR = 12;
 
 /**
- * The labelled decades that fit side by side along `frequency`'s width, kept
- * from the left. A narrow panel ran "20 Hz100 Hz200 Hz" together into one
- * smear; the lines stay on every decade, only their names thin out.
+ * How far in from the plot's edge a side scale's figures start: d3's tick
+ * (6px) and its padding (3px). `Axis` takes the tick line away and the text
+ * keeps its place.
+ */
+export const SIDE_LABEL_INSET = 9;
+
+/**
+ * How near the foot a side scale's tick has to be for its figure to share
+ * the frequency names' row: the figure stands 3px over its tick and is about
+ * 12px tall, so a tick within one line and its air of the floor puts the
+ * figure across the names.
+ */
+export const FOOT_ROW_REACH = 16;
+
+/**
+ * What a name's room is judged by: how wide each name is drawn, and how much
+ * of the foot's row each side scale's figures already take, from the plot's
+ * edge. Measured by the chart in the font on screen (`axisLabelWidth.ts`).
+ */
+export interface IFrequencyLabelRoom {
+  nameWidth: (hz: number) => number;
+  reserved: readonly [number, number];
+}
+
+/**
+ * The room a caller that measures nothing gets: every name forty pixels wide
+ * ("10k Hz" at 0.75rem) and forty kept clear at each end, which is the rule
+ * the names were placed by before the chart measured them — a name's centre
+ * 60px from either edge and 52px from the next. The Studio's paper still
+ * places its names by it (`studioPaper.ts`).
+ */
+const ESTIMATED_ROOM: IFrequencyLabelRoom = {
+  nameWidth: () => 40,
+  reserved: [40, 40],
+};
+
+/**
+ * The names along the foot: the 1-2-5 steps first, the series every pro
+ * analyser names (Ivan, 2026-09-23: "standard grahp freq numbers" rather than
+ * the bands' own), with 16 kHz standing for the top octave wherever 20 kHz is
+ * the plot's edge (Ivan, 2026-11-16: "display the 16k instead of 20k"); then
+ * the 3s and 4s — 30, 40, 300 — only where the room is there. Thinned by
+ * pixels, never by a list per width: a narrow panel ran "20 Hz100 Hz200 Hz"
+ * together into one smear; the lines stay on every step, only names go.
+ *
+ * A name is kept only if its whole box clears the side scales' figures on
+ * its row and the names already kept, by `FREQUENCY_LABEL_AIR`; one that
+ * cannot is dropped, never squeezed. The edge used to be judged from the
+ * name's centre, 60px in, while d3 centres a bottom axis's text on its tick:
+ * "16k Hz" reached 40px from the right edge and "−80 dB" took 54, so at
+ * 2560px the two ran into each other (Ivan, 2026-11-17: "things not good on
+ * those numbers").
  */
 export const frequencyLabelTicksFor = (
   frequency: ScaleLogarithmic<number, number>,
+  room: IFrequencyLabelRoom = ESTIMATED_ROOM,
 ): number[] => {
-  const kept: number[] = [];
-  let last = -Infinity;
-  FREQUENCY_MAJOR_TICKS.forEach((tick) => {
-    const x = Number(frequency(tick));
-    if (x - last >= FREQUENCY_LABEL_SPACING) {
-      kept.push(tick);
-      last = x;
+  const [low, high] = frequency.domain().map(Number);
+  const [left, right] = frequency.range().map(Number);
+  const steps = decadeSteps(low, high);
+  const named = steps
+    .filter(({ step }) => isOneTwoFive(step))
+    .map(({ hz }) => hz);
+  if (high <= 20000 && low < 16000) {
+    named.push(16000);
+  }
+  const extra = steps
+    .filter(({ step }) => step === 3 || step === 4)
+    .map(({ hz }) => hz);
+  const boxOf = (hz: number) => {
+    const x = Number(frequency(hz));
+    const half = room.nameWidth(hz) / 2;
+    return { from: x - half, to: x + half };
+  };
+  const fits = ({ from, to }: { from: number; to: number }) =>
+    from - left >= room.reserved[0] + FREQUENCY_LABEL_AIR &&
+    right - to >= room.reserved[1] + FREQUENCY_LABEL_AIR;
+  const kept: { hz: number; from: number; to: number }[] = [];
+  const isClear = ({ from, to }: { from: number; to: number }) =>
+    kept.every(
+      (other) =>
+        from >= other.to + FREQUENCY_LABEL_AIR ||
+        to <= other.from - FREQUENCY_LABEL_AIR,
+    );
+  const offer = (hz: number) => {
+    const box = boxOf(hz);
+    if (fits(box) && isClear(box)) {
+      kept.push({ hz, ...box });
     }
-  });
-  return kept.length === FREQUENCY_MAJOR_TICKS.length
-    ? FREQUENCY_MAJOR_TICKS
-    : kept;
+  };
+  [...named].sort((a, b) => a - b).forEach(offer);
+  extra.forEach(offer);
+  return kept.map(({ hz }) => hz).sort((a, b) => a - b);
 };
 
 /**

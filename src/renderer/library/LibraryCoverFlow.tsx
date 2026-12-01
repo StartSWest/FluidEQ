@@ -21,15 +21,24 @@ import { parentFolderPath } from '../../common/library/grouping';
 import { JUMP_LETTERS, jumpLetterOf } from '../../common/library/jumpLetter';
 import type { TLibraryBrowseMode } from '../../common/library/types';
 import { useTranslation } from '../utils/I18nContext';
+import { prefersReducedMotion } from '../utils/bandReveal';
 import MenuIcon from '../icons/MenuIcon';
+import {
+  COVER_FLOW_AHEAD,
+  COVER_FLOW_WINDOW,
+} from './coverFlow/coverFlowGeometry';
+import type { ICoverFlowSource } from './coverFlow/coverFlowScene';
+import useCoverFlowScene from './coverFlow/useCoverFlowScene';
+import useCoverFlowSurprise from './coverFlow/useCoverFlowSurprise';
+import type { TSurpriseStageRef } from './surpriseDraw/surpriseStage';
 import {
   clampIndex,
   coverFlowItemOf,
   playlistCoverFlowItem,
   type ICoverFlowItem,
 } from './coverFlowItems';
-import LibraryCoverArt from './LibraryCoverArt';
-import LibraryFolderArt from './LibraryFolderArt';
+import LibraryCoverFlowStage from './LibraryCoverFlowStage';
+import LibraryArtistDetail from './LibraryArtistDetail';
 import LibraryDetail from './LibraryDetail';
 import { useSectionLabel } from './LibrarySectionHeading';
 import { usePlaylists } from './PlaylistContext';
@@ -39,84 +48,11 @@ import usePlaylistCovers from './usePlaylistCovers';
 import { useLibrary } from './LibraryContext';
 import '../styles/LibraryCoverFlow.scss';
 
-/** Covers kept mounted either side of the centre. Past this, nothing renders
- * — a 5,000-album library only ever pays for the same 13 DOM nodes a 20-album
+/** Covers asked for and named either side of the centre — the scene's own
+ * window (`COVER_FLOW_WINDOW`). Past this, nothing is read, drawn or held:
+ * a 5,000-album library only ever pays for the same 21 covers a 30-album
  * one does. */
-export const COVER_FLOW_NEIGHBOURS = 6;
-/** Degrees a side cover is turned towards the middle. */
-const COVER_FLOW_ANGLE = 60;
-/**
- * Horizontal step, in cover widths, between neighbours.
- *
- * Widened from 0.42 once only the centre cover keeps its label: at the old
- * spacing thirteen titles were drawn on top of one another in a band under
- * the row, and tightening the covers was the only thing holding that band
- * together. With the sides silent the row can breathe, and the fan reaches
- * the edges of a stage it used to leave three-quarters empty.
- */
-const COVER_FLOW_STEP = 0.55;
-/**
- * How far back each step pushes a cover, as a fraction of the cover's own
- * width — not a pixel count.
- *
- * Pixels were wrong the moment the cover started sizing itself off the stage:
- * a fixed 60px behind a 160px cover is a deep row, and behind a 420px one it
- * is a flat wall. Expressed against the cover, the perspective holds at every
- * window size.
- *
- * The value has a floor that geometry, not taste, decides. A cover of width
- * `W` turned `COVER_FLOW_ANGLE` about its own centre puts its near edge at
- * `+(W/2)·sin(60°) = 0.433W` in front of wherever that centre sits. So a
- * first neighbour parked at `-0.42W` has its leading edge at `+0.013W` —
- * in front of the centre cover's own plane, which is why the sides were seen
- * slicing through the middle of the centre sleeve as two vertical seams.
- * Anything above `0.433` clears it; `0.62` clears it with room, and reads as
- * a deeper row into the bargain.
- */
-const COVER_FLOW_DEPTH_RATIO = 0.62;
-
-/**
- * The angle, spacing and depth a cover at `offset` steps from the centre
- * sits at. `offset` is signed and can be fractional in neither direction —
- * it is always an integer distance in the flow, negative to the left.
- *
- * The centre cover is a special case rather than `offset * 0`: at zero the
- * direction sign (`offset > 0 ? 1 : -1`) is meaningless, and forcing it
- * through the general formula would rotate a cover that is supposed to be
- * facing the viewer square-on by a sign error's worth of nothing — better to
- * say plainly that it isn't turned at all.
- *
- * The depth is a `calc()` against `--cover-flow-size`, the custom property
- * `LibraryCoverFlow.scss` sizes the covers from. It has to be: the cover is
- * sized in container units now, so its width is not known until layout, and
- * a depth in fixed pixels would read as a deep row on a small window and a
- * flat wall on a large one.
- *
- * `rotateY(direction * COVER_FLOW_ANGLE)`, not the negation, is what curls
- * the row inward rather than peeling it outward. CSS's Y-rotation matrix
- * sends a point at local `(x, 0, 0)` to `(x·cosθ, 0, −x·sinθ)`, and positive
- * z is toward the viewer (the same convention the depth uses: `translateZ`
- * goes *negative* to push a cover *away*). A cover to the right
- * of centre (`direction = 1`) has its centre-facing edge on its own local
- * left, `x = −1`; at `θ = +60deg` that edge maps to `z = −(−1)·sin60° > 0` —
- * toward the viewer — while its outer right edge recedes, which is the row
- * curling inward. The left side is the mirror image at `θ = −60deg`. Get the
- * sign wrong and both edges swap: the covers present their outer edges to
- * the viewer and the row peels outward instead of curling into a carousel.
- */
-export const coverFlowTransform = (offset: number): string => {
-  if (offset === 0) {
-    return 'translateX(0) translateZ(0) rotateY(0deg)';
-  }
-  const direction = offset > 0 ? 1 : -1;
-  const distance = Math.abs(offset);
-  const depth = (distance * COVER_FLOW_DEPTH_RATIO).toFixed(2);
-  return [
-    `translateX(${offset * COVER_FLOW_STEP * 100}%)`,
-    `translateZ(calc(var(--cover-flow-size) * -${depth}))`,
-    `rotateY(${direction * COVER_FLOW_ANGLE}deg)`,
-  ].join(' ');
-};
+export const COVER_FLOW_NEIGHBOURS = COVER_FLOW_WINDOW;
 
 const NO_FOLDER_ROOTS: readonly { path: string }[] = [];
 
@@ -159,12 +95,18 @@ interface ILibraryCoverFlowProps {
   query?: string;
   /** Add-to-queue, forwarded to the panel this opens. */
   onQueueTracks?: (trackIds: readonly string[]) => void;
+  /** Filled while this view is on screen, so Surprise me's draw spins this
+   * row instead of building a second scene (`surpriseStage.ts`). */
+  surpriseStageRef?: TSurpriseStageRef;
+  /** A cover to centre, numbered so the same one twice still moves the row:
+   * Surprise me's pick (`showSurprisePick`). */
+  centreRequest?: { id: string; nonce: number };
 }
 
 /**
  * The third view: covers arranged in a turning row, the centre one facing
  * the viewer, the rest angled away to either side and pushed back with
- * depth. `coverFlowTransform` is the whole geometry; this component is the
+ * depth, drawn in three.js (`coverFlowScene.ts`); this component is the
  * window, the input handling and the accessible structure around it.
  *
  * Only `COVER_FLOW_NEIGHBOURS` covers either side of the centre are ever
@@ -192,6 +134,8 @@ const LibraryCoverFlow = ({
   revealTrack,
   query,
   onQueueTracks,
+  surpriseStageRef,
+  centreRequest,
 }: ILibraryCoverFlowProps) => {
   const { t } = useTranslation();
   const { isScanning } = useLibrary();
@@ -251,6 +195,12 @@ const LibraryCoverFlow = ({
   const centredId = useRef<string | undefined>(undefined);
   /** The `openId` this view has already centred on — once per id. */
   const appliedOpenId = useRef<string | undefined>(undefined);
+  /** A centre request still waiting for a row that holds its cover. */
+  const pendingRequest = useRef<{ id: string; nonce: number } | undefined>(
+    undefined,
+  );
+  /** The last centre request answered or given up, by its nonce. */
+  const appliedRequestNonce = useRef<number | undefined>(undefined);
   /**
    * The album or artist the drill-in below the row is showing, if any.
    *
@@ -294,30 +244,69 @@ const LibraryCoverFlow = ({
   useEffect(() => {
     setExpandedId(hasDrillIn ? openId : undefined);
   }, [hasDrillIn, openId]);
-  /** The covers' shared parent, measured on every press — see
-   * `coverIndexAt`, which has to work out for itself what was pressed. */
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  /** Which cover the pointer is over, or nothing. React state rather than a
-   * CSS `:hover` rule: Chromium does not deliver hover to these rotated
-   * covers, so only the centre one ever lit up. */
+  /** The stage, and inside it the element the scene's canvas fills. */
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  /** Which cover the pointer is over, or nothing — the scene answers. */
   const [hoveredIndex, setHoveredIndex] = useState<number | undefined>(
     undefined,
   );
 
+  /**
+   * THE ROW OPENS ON ITS COVER, never turning to it (Ivan, 2026-11-15: "it
+   * needs to load directly on the selected cover instead of scrolling,
+   * animating into it"). The row stands on cover 0 until the store says where
+   * the open record, the asked-for cover or the remembered one is, and the
+   * scene then travelled the whole way there on every visit.
+   *
+   * Every placement the store makes jumps until the row has been moved by
+   * hand; only after that does one travel (a reveal, a new song). It was
+   * the first placement alone, and an arrival places more than once: the
+   * row's first list is often a passing one (recorded in Ivan's window: the
+   * shelf's own first album, then an empty row, then the real list), the
+   * first placement was spent on it, and the real one travelled from there
+   * to "Exitos II" on every visit ("done and still scrolling").
+   */
+  const isTouchedRef = useRef(false);
+  /** The scene's jump, filled in where the scene is made, below. */
+  const jumpSceneRef = useRef<(index: number) => void>(() => undefined);
+  const placeAt = (index: number) => {
+    if (!isTouchedRef.current) {
+      jumpSceneRef.current(index);
+    }
+    setCurrentIndex(index);
+  };
+  /**
+   * The same cover kept centred where a new list moved it: the row did not
+   * move for the reader, so the scene must not either - a jump to its new
+   * index, never a journey through the covers between.
+   */
+  const keepAt = (index: number) => {
+    jumpSceneRef.current(index);
+    setCurrentIndex(index);
+  };
+
   /** Moves the centre to `index`, clamped to the row, and records what is
    * now centred. Every path that changes the centre goes through this. */
   const setCentre = (index: number) => {
+    isTouchedRef.current = true;
+    // The reader moving the row ends any request still waiting for a row
+    // that holds its cover (a pick a search leaves out never arrives).
+    if (pendingRequest.current !== undefined) {
+      appliedRequestNonce.current = pendingRequest.current.nonce;
+      pendingRequest.current = undefined;
+    }
     const clamped = clampIndex(index, count);
     centredId.current = itemAt(clamped)?.id;
     setCurrentIndex(clamped);
   };
 
-  // The covers either side of the centre, asked for as the centre moves.
+  // The covers either side of the centre, asked for as the centre moves,
+  // with the ones the scene gets ready ahead of the row in whichever
+  // direction it turns (`coverFlowSpans`).
   useEffect(() => {
-    list?.want(
-      Math.max(0, currentIndex - COVER_FLOW_NEIGHBOURS),
-      currentIndex + COVER_FLOW_NEIGHBOURS + 1,
-    );
+    const reach = COVER_FLOW_NEIGHBOURS + COVER_FLOW_AHEAD;
+    list?.want(Math.max(0, currentIndex - reach), currentIndex + reach + 1);
   }, [list, currentIndex]);
 
   /**
@@ -355,7 +344,7 @@ const LibraryCoverFlow = ({
     const held = heldPositionOfRef.current(wanted);
     if (held !== undefined) {
       if (held >= 0) {
-        setCurrentIndex(held);
+        keepAt(held);
       } else {
         centredId.current = centreId;
       }
@@ -369,7 +358,7 @@ const LibraryCoverFlow = ({
           return undefined;
         }
         if (index >= 0) {
-          setCurrentIndex(index);
+          keepAt(index);
         } else {
           centredId.current = centreId;
         }
@@ -390,15 +379,16 @@ const LibraryCoverFlow = ({
   const listKey = list?.query === undefined ? '' : JSON.stringify(list.query);
   useEffect(() => {
     const id = centredId.current;
-    if (id === undefined) {
+    // A centre request waiting for this row is what the row goes to.
+    if (id === undefined || pendingRequest.current !== undefined) {
       return undefined;
     }
     let isCurrent = true;
     positionOfRef
       .current(id)
       .then((index) => {
-        if (isCurrent && index >= 0) {
-          setCurrentIndex(index);
+        if (isCurrent && index >= 0 && pendingRequest.current === undefined) {
+          placeAt(index);
         }
         return undefined;
       })
@@ -438,7 +428,7 @@ const LibraryCoverFlow = ({
         }
         appliedOpenId.current = openId;
         centredId.current = openId;
-        setCurrentIndex(index);
+        placeAt(index);
         setExpandedId(openId);
         return undefined;
       })
@@ -465,7 +455,7 @@ const LibraryCoverFlow = ({
       .then((index) => {
         if (isCurrent && index >= 0) {
           centredId.current = revealTrackId;
-          setCurrentIndex(index);
+          placeAt(index);
         }
         return undefined;
       })
@@ -476,6 +466,50 @@ const LibraryCoverFlow = ({
     // Keyed on the request, not on the row changing under a scan.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [revealTrackId, revealNonce]);
+
+  /**
+   * Any cover the workspace asks for, in any mode: Surprise me's pick.
+   *
+   * Answered by the row that holds it, which is not always the row on screen
+   * when it is asked: a pick from outside the folder the reader stood in
+   * steps the shelf out of that folder in the same breath, and the narrowed
+   * row has no such cover. Asked of that row alone, the request found
+   * nothing, and the whole shelf then arrived centred on whatever had been
+   * centred before — the pick nowhere in sight. So a request not yet found
+   * stays pending across a change of row, and the row-change effect above
+   * stands aside for it.
+   */
+  const requestedNonce = centreRequest?.nonce;
+  const requestedId = centreRequest?.id;
+  useEffect(() => {
+    if (
+      requestedId === undefined ||
+      requestedNonce === undefined ||
+      appliedRequestNonce.current === requestedNonce
+    ) {
+      return undefined;
+    }
+    pendingRequest.current = { id: requestedId, nonce: requestedNonce };
+    let isCurrent = true;
+    positionOfRef
+      .current(requestedId)
+      .then((index) => {
+        if (isCurrent && index >= 0) {
+          appliedRequestNonce.current = requestedNonce;
+          pendingRequest.current = undefined;
+          centredId.current = requestedId;
+          placeAt(index);
+        }
+        return undefined;
+      })
+      .catch(() => undefined);
+    return () => {
+      isCurrent = false;
+    };
+    // Keyed on the request and on the row, never on the row's length: a scan
+    // must not drag the reader back to an old pick.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requestedId, requestedNonce, listKey]);
 
   /**
    * The first cover under each letter of the rail, in the row's current
@@ -553,15 +587,66 @@ const LibraryCoverFlow = ({
     onPlayTrack?.(item.id);
   };
 
-  const start = Math.max(0, currentIndex - COVER_FLOW_NEIGHBOURS);
-  const end = Math.min(count - 1, currentIndex + COVER_FLOW_NEIGHBOURS);
-  // A cover whose page is still out is drawn as an empty sleeve in its place,
-  // so every mounted cover is one step of the row — `coverIndexAt` counts on
-  // that.
-  const visible: { item: ICoverFlowItem | undefined; index: number }[] = [];
-  for (let index = start; index <= end; index += 1) {
-    visible.push({ item: itemAt(index), index });
+  // The covers the listbox names: the window either side of the centre,
+  // those whose page has come back.
+  const options: { item: ICoverFlowItem; index: number }[] = [];
+  for (
+    let index = Math.max(0, currentIndex - COVER_FLOW_NEIGHBOURS);
+    index <= Math.min(count - 1, currentIndex + COVER_FLOW_NEIGHBOURS);
+    index += 1
+  ) {
+    const item = itemAt(index);
+    if (item !== undefined) {
+      options.push({ item, index });
+    }
   }
+
+  // Open is open. Whether what it names still exists is the panel's own
+  // question: `LibraryDetail` closes itself when its record is gone (a rescan
+  // dropped the album, the root was removed). It used to be asked here as
+  // "is it one of the covers", which with the row read a page at a time would
+  // close the panel whenever the reader turned the row far enough from it —
+  // and a folder holding only folders is never a cover at all.
+  const isOpen = hasDrillIn && expandedId !== undefined;
+
+  /** What the scene draws, read again on every render: the row's covers as
+   * pictures, and the one the music is coming from. */
+  const source: ICoverFlowSource = {
+    count,
+    itemAt: (index) => {
+      const item = itemAt(index);
+      return item === undefined
+        ? undefined
+        : {
+            id: item.id,
+            artId: item.artId,
+            label: item.title,
+            isFolder: browseMode === 'folder',
+            isPending: item.isPending,
+          };
+    },
+    playingId: playingItemId,
+  };
+  const { sceneRef, isDrawn, borrow } = useCoverFlowScene({
+    hostRef,
+    source,
+    centre: currentIndex,
+    hovered: hoveredIndex,
+    isExpanded: isOpen,
+    isReducedMotion: prefersReducedMotion(),
+  });
+  jumpSceneRef.current = (index: number) => sceneRef.current?.jumpTo(index);
+  // Surprise me spinning this row: the songs panel folds for its length and
+  // opens again when the row is given back.
+  const drawCaption = useCoverFlowSurprise({
+    stageRef: surpriseStageRef,
+    sceneRef,
+    borrow,
+    browseMode,
+    positionOfRef,
+  });
+  const isDrawing = drawCaption !== undefined;
+  const isExpanded = isOpen && !isDrawing;
 
   // The keys, the wheel, a drag and a press (`useCoverFlowGestures.ts`).
   const {
@@ -575,10 +660,18 @@ const LibraryCoverFlow = ({
   } = useCoverFlowGestures({
     currentIndex,
     count,
-    start,
     setCentre,
     activateCurrent,
-    trackRef,
+    // The scene says which cover is drawn under the pointer. With no scene
+    // (still loading, or no WebGL) the one cover on show is the centre.
+    coverIndexAt: (clientX, clientY) => {
+      const scene = sceneRef.current;
+      if (scene) {
+        return scene.coverAt(clientX, clientY);
+      }
+      return count > 0 ? currentIndex : undefined;
+    },
+    onDragPosition: (position) => sceneRef.current?.setDrag(position),
     expandedId,
     openPanel,
     itemAt,
@@ -586,15 +679,27 @@ const LibraryCoverFlow = ({
   });
 
   const centreItem = itemAt(currentIndex);
-  const optionId = (id: string) => `library-coverflow-option-${id}`;
 
-  // Open is open. Whether what it names still exists is the panel's own
-  // question: `LibraryDetail` closes itself when its record is gone (a rescan
-  // dropped the album, the root was removed). It used to be asked here as
-  // "is it one of the covers", which with the row read a page at a time would
-  // close the panel whenever the reader turned the row far enough from it —
-  // and a folder holding only folders is never a cover at all.
-  const isExpanded = hasDrillIn && expandedId !== undefined;
+  /** What the stage says when the row has nothing in it, once the store has
+   * answered: a search that matched nothing, or a shelf with nothing here. */
+  const isEmpty = isPlaylists
+    ? count === 0
+    : list?.isLoaded === true && count === 0;
+  const searchText = (list?.query?.search ?? '').trim();
+  let emptyNote: { title: string; hint: string } | undefined;
+  if (isEmpty) {
+    emptyNote =
+      searchText === ''
+        ? {
+            title: t('library.coverflow.emptyTitle'),
+            hint: t('library.coverflow.emptyHint'),
+          }
+        : {
+            title: t('library.coverflow.noMatchTitle', { query: searchText }),
+            hint: t('library.coverflow.noMatchHint'),
+          };
+  }
+  const optionId = (id: string) => `library-coverflow-option-${id}`;
 
   /**
    * Which half of a search the centre is in, when the search was made from
@@ -607,7 +712,11 @@ const LibraryCoverFlow = ({
     !isPlaylists &&
     nearQuery?.near !== undefined &&
     (nearQuery.search ?? '').trim() !== '' &&
-    list?.isLoaded === true;
+    // The row on screen, which is the one before while the next is read: a
+    // cover pressed under a search moves the folder the search stands in,
+    // and gated on the new row this line went for that moment and took the
+    // letters, the row and the songs up with it (Ivan, 2026-11-17).
+    list?.hasAnswer === true;
   let centreSection: 'near' | 'nearEmpty' | 'elsewhere' | undefined;
   if (isSectioned && list !== undefined) {
     if (list.nearCount === 0) {
@@ -618,7 +727,9 @@ const LibraryCoverFlow = ({
   }
 
   return (
-    <div className={`library-coverflow${isExpanded ? ' is-expanded' : ''}`}>
+    <div
+      className={`library-coverflow${isExpanded ? ' is-expanded' : ''}${isDrawing ? ' is-drawing' : ''}`}
+    >
       {/* Which half of a search the cover in front of the reader is in. */}
       {centreSection !== undefined && (
         <p
@@ -666,144 +777,34 @@ const LibraryCoverFlow = ({
           );
         })}
       </div>
-      <div
-        className="library-coverflow__stage"
-        role="listbox"
-        tabIndex={0}
-        aria-label={t('library.view.coverflow')}
-        aria-activedescendant={centreItem ? optionId(centreItem.id) : undefined}
-        onKeyDown={onStageKeyDown}
-        onWheel={onStageWheel}
-        onClick={onStageClick}
-        onPointerDown={onStagePointerDown}
-        onPointerMove={onStagePointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        onPointerLeave={() => setHoveredIndex(undefined)}
-      >
-        {/* The two arrows, in the dead space either side of the fan. The row
-            has always been steerable by wheel, drag and keyboard, none of
-            which a first-time reader can see; these are the one affordance
-            that says so without a tooltip. `stopPropagation` because the
-            stage turns a press into "centre the nearest cover" — see
-            `coverIndexAt` — and a press on an arrow means something else. */}
-        <button
-          type="button"
-          className="library-coverflow__arrow library-coverflow__arrow--back"
-          aria-label={t('library.coverflow.previous')}
-          title={t('library.coverflow.previous')}
-          disabled={currentIndex <= 0}
-          onClick={(event) => {
-            event.stopPropagation();
-            moveBy(-1);
-          }}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 5L8 12l7 7" />
-          </svg>
-        </button>
-        <button
-          type="button"
-          className="library-coverflow__arrow library-coverflow__arrow--next"
-          aria-label={t('library.coverflow.next')}
-          title={t('library.coverflow.next')}
-          disabled={currentIndex >= count - 1}
-          onClick={(event) => {
-            event.stopPropagation();
-            moveBy(1);
-          }}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
-        <div className="library-coverflow__track" ref={trackRef}>
-          {visible.map(({ item, index }) => {
-            const isCentre = index === currentIndex;
-            if (item === undefined) {
-              return (
-                <div
-                  key={`pending-${index}`}
-                  aria-hidden="true"
-                  className="library-coverflow__cover library-coverflow__cover--placeholder"
-                  style={{
-                    transform: coverFlowTransform(index - currentIndex),
-                  }}
-                >
-                  <span className="library-coverflow__art">
-                    <span className="library-cover-art library-cover-art--cover" />
-                  </span>
-                </div>
-              );
-            }
-            const { title, subtitle } = item;
-            return (
-              // An `option` in the `aria-activedescendant` pattern is
-              // deliberately not a tab stop and has no key handler of its
-              // own — the listbox above owns every key, exactly as WAI-ARIA's
-              // authoring practice describes it and as this file's own doc
-              // comment says. It has no click handler either: the stage owns
-              // the press and works out which cover was meant, because
-              // Chromium will not deliver input to a cover rotated in 3D.
-              // See `coverIndexAt`.
-              <div
-                key={item.id}
-                id={optionId(item.id)}
-                role="option"
-                aria-selected={isCentre}
-                className={`library-coverflow__cover${isCentre ? ' is-centre' : ''}${
-                  index === hoveredIndex && !isCentre ? ' is-hovered' : ''
-                }${item.id === playingItemId ? ' is-playing' : ''}${
-                  item.isPending ? ' library-coverflow__cover--pending' : ''
-                }`}
-                style={{ transform: coverFlowTransform(index - currentIndex) }}
-              >
-                <span className="library-coverflow__art">
-                  {/* The one shelf whose sleeves are not albums — see
-                      `LibraryFolderArt` for why a directory cannot be drawn
-                      as the first cover found beneath it. */}
-                  {browseMode === 'folder' ? (
-                    <LibraryFolderArt
-                      artId={item.artId}
-                      label={title}
-                      size="cover"
-                    />
-                  ) : (
-                    <LibraryCoverArt
-                      artId={item.artId}
-                      label={title}
-                      size="cover"
-                    />
-                  )}
-                  {/* Same restraint as `LibraryListView`'s pending badge:
-                      information, not a problem, so it draws quiet rather
-                      than alarmed. */}
-                  {item.isPending && (
-                    <span
-                      className="library-grid__badge--pending"
-                      title={t('library.pending')}
-                    >
-                      <MenuIcon
-                        name="pending"
-                        className="library-list__badge-icon"
-                      />
-                    </span>
-                  )}
-                </span>
-                {/* Wrapped so the pair can be hidden together on every cover
-                    but the centre one — see `.library-coverflow__label`. */}
-                <span className="library-coverflow__label">
-                  <span className="library-coverflow__title">{title}</span>
-                  <small className="library-coverflow__subtitle">
-                    {subtitle}
-                  </small>
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      {/* The drill-in itself, under the row rather than instead of it.
+      {/* The row and the songs under it share this box and nothing else, so
+          the stage's full share is the room left under the letter rail: a
+          basis of the whole card put the stage one rail taller than its box,
+          and focusing it scrolled the rail out of sight. */}
+      <div className="library-coverflow__body">
+        <LibraryCoverFlowStage
+          stageRef={stageRef}
+          hostRef={hostRef}
+          browseMode={browseMode}
+          options={options}
+          currentIndex={currentIndex}
+          count={count}
+          centreItem={centreItem}
+          drawCaption={drawCaption}
+          isDrawn={isDrawn}
+          isOverCover={hoveredIndex !== undefined}
+          empty={emptyNote}
+          optionId={optionId}
+          moveBy={moveBy}
+          onKeyDown={onStageKeyDown}
+          onWheel={onStageWheel}
+          onClick={onStageClick}
+          onPointerDown={onStagePointerDown}
+          onPointerMove={onStagePointerMove}
+          onPointerEnd={endDrag}
+          onPointerLeave={() => setHoveredIndex(undefined)}
+        />
+        {/* The drill-in itself, under the row rather than instead of it.
           `LibraryDetail` verbatim — the same header, the same Play button,
           the same track table with its badges and reveal menu that the list
           and grid open. A second, near-identical panel was written here
@@ -812,38 +813,53 @@ const LibraryCoverFlow = ({
           over the views; closing a record there collapses this panel and
           leaves the row where it was, which is the whole point of this
           view. */}
-      {isExpanded && (
-        <div className="library-coverflow__panel">
-          <LibraryDetail
-            albumId={browseMode === 'album' ? expandedId : undefined}
-            artistId={browseMode === 'artist' ? expandedId : undefined}
-            genreId={browseMode === 'genre' ? expandedId : undefined}
-            folderPath={browseMode === 'folder' ? expandedId : undefined}
-            playlistId={browseMode === 'playlist' ? expandedId : undefined}
-            // Walking deeper is opening a different cover, which this view
-            // already knows how to do.
-            onOpenFolder={(path) => openPanel(path)}
-            // Up one level in the tree, not out of it: Back from
-            // `Artist/Album` is `Artist`, the same as it is everywhere else
-            // this library is walked. At a root there is nothing above, and
-            // `parentFolderPath` says so by answering nothing — which closes
-            // the panel, which is what Back has always done there.
-            onBack={() =>
-              openPanel(
-                browseMode === 'folder' && expandedId !== undefined
-                  ? parentFolderPath(expandedId, folderRoots)
-                  : undefined,
-              )
-            }
-            onPlayTrack={(trackId) => onPlayTrack?.(trackId)}
-            onRestartTrack={onRestartTrack}
-            onQueueTracks={onQueueTracks}
-            playingTrackId={playingTrackId}
-            revealTrack={revealTrack}
-            query={query}
-          />
-        </div>
-      )}
+        {isExpanded && browseMode === 'artist' && expandedId !== undefined && (
+          <div className="library-coverflow__panel">
+            {/* An artist's own page: their records over their songs. */}
+            <LibraryArtistDetail
+              artistId={expandedId}
+              onBack={() => openPanel(undefined)}
+              onPlayTrack={(trackId) => onPlayTrack?.(trackId)}
+              onRestartTrack={onRestartTrack}
+              onQueueTracks={onQueueTracks}
+              playingTrackId={playingTrackId}
+              revealTrack={revealTrack}
+              query={query}
+            />
+          </div>
+        )}
+        {isExpanded && browseMode !== 'artist' && (
+          <div className="library-coverflow__panel">
+            <LibraryDetail
+              albumId={browseMode === 'album' ? expandedId : undefined}
+              genreId={browseMode === 'genre' ? expandedId : undefined}
+              folderPath={browseMode === 'folder' ? expandedId : undefined}
+              playlistId={browseMode === 'playlist' ? expandedId : undefined}
+              // Walking deeper is opening a different cover, which this view
+              // already knows how to do.
+              onOpenFolder={(path) => openPanel(path)}
+              // Up one level in the tree, not out of it: Back from
+              // `Artist/Album` is `Artist`, the same as it is everywhere else
+              // this library is walked. At a root there is nothing above, and
+              // `parentFolderPath` says so by answering nothing — which closes
+              // the panel, which is what Back has always done there.
+              onBack={() =>
+                openPanel(
+                  browseMode === 'folder' && expandedId !== undefined
+                    ? parentFolderPath(expandedId, folderRoots)
+                    : undefined,
+                )
+              }
+              onPlayTrack={(trackId) => onPlayTrack?.(trackId)}
+              onRestartTrack={onRestartTrack}
+              onQueueTracks={onQueueTracks}
+              playingTrackId={playingTrackId}
+              revealTrack={revealTrack}
+              query={query}
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 };

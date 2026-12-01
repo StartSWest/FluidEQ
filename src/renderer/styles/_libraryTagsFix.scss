@@ -1,0 +1,160 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'theme' as *;
+@use 'themeMixins' as *;
+@use 'libraryTokens' as *;
+
+// *** Fix tags *********************************************************************
+//
+// Fix is the album editor's own action now: the record's chip that opens
+// it, the line that says what it typed in, and — for a folder of several
+// albums — the list to pick one from.
+
+// The record's facts line offers Fix as one quiet chip, counting nothing.
+.library-hero__meta-dot {
+  margin: 0 6px;
+  opacity: 0.6;
+}
+
+.library-hero__fix {
+  display: inline-flex;
+  height: $control-height-2xs;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px 0 6px;
+  border-radius: $radius-xs;
+  font-size: $studio-text-meta;
+  vertical-align: middle;
+  cursor: pointer;
+  // The suggested action beside the record's facts: the lit tier.
+  @include button-lit;
+}
+
+.library-hero__fix-icon {
+  width: 13px;
+  height: 13px;
+}
+
+// "FluidEQ filled in what was missing…": one line over the album, in the
+// accent's faint fill, the same colour the changed fields wear.
+.library-tags-set__fixed {
+  display: flex;
+  margin: 0 0 18px;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: $radius-m;
+  background: $studio-select;
+  color: $text-primary;
+  font-size: $studio-text-tree;
+  line-height: 1.45;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    margin-top: 1px;
+    stroke: $secondary-light;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &.is-nothing {
+    background: $studio-surface;
+    color: $studio-t2;
+
+    svg {
+      stroke: $studio-t3;
+    }
+  }
+}
+
+// *** A folder of several albums: pick one ***********************************
+
+.library-tags-fix-albums {
+  display: grid;
+  max-width: 900px;
+
+  .library-tags__group {
+    margin-top: 0;
+  }
+}
+
+.library-tags-fix-albums__row {
+  display: grid;
+  min-height: 56px;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  box-shadow: inset 0 1px 0 $studio-hair;
+}
+
+.library-tags-fix-albums__name {
+  display: grid;
+  min-width: 0;
+  font-size: $studio-text-tree;
+
+  b {
+    font-weight: $weight-semibold;
+    @include truncate;
+  }
+
+  span {
+    color: $studio-t3;
+    font-size: $studio-text-meta;
+  }
+}
+
+.library-tags-fix-albums__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: $secondary-light;
+  font-size: $studio-text-meta;
+
+  // Nothing left to fix: the album is done, said in the additions' green so
+  // a folder worked through album by album shows which are finished.
+  &.is-none {
+    color: $ink-added;
+    font-weight: $weight-semibold;
+  }
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.library-tags-fix-albums__row.is-complete .library-tags-fix-albums__name b {
+  color: $studio-t2;
+}
+
+@container library (max-width: #{$bp-md}) {
+  .library-tags-fix-albums__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    .library-tags-fix-albums__state {
+      grid-row: 2;
+    }
+  }
+}

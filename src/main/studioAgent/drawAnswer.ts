@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import type { IScenePaletteValue } from '../../common/scenePalette';
 import type { IScenePack } from '../../common/scenePacks';
 import {
   STUDIO_AGENT_MOMENT_KEYS,
@@ -196,6 +197,60 @@ export const readDrawAnswer = (
     default:
       return unavailable;
   }
+};
+
+/**
+ * `pack` with the single colours the caller chose for this one picture
+ * (contract 9); the id of the first one the scene does not have.
+ */
+export const withColours = (
+  pack: IScenePack,
+  colours: Readonly<Record<string, string>> | undefined,
+): IScenePack | { unknown: string } => {
+  if (!colours) {
+    return pack;
+  }
+  const wanted = Object.keys(colours).find(
+    (id) => !(pack.colours ?? []).some((colour) => colour.id === id),
+  );
+  if (wanted !== undefined) {
+    return { unknown: wanted };
+  }
+  return {
+    ...pack,
+    colours: (pack.colours ?? []).map((colour) =>
+      Object.prototype.hasOwnProperty.call(colours, colour.id)
+        ? { ...colour, value: colours[colour.id] }
+        : colour,
+    ),
+  };
+};
+
+/**
+ * `pack` with the palettes' colours the caller chose for this one picture
+ * (contract 9); the id of the first one the scene does not have.
+ */
+export const withPalettes = (
+  pack: IScenePack,
+  palettes: Readonly<Record<string, IScenePaletteValue>> | undefined,
+): IScenePack | { unknown: string } => {
+  if (!palettes) {
+    return pack;
+  }
+  const wanted = Object.keys(palettes).find(
+    (id) => !(pack.palettes ?? []).some((palette) => palette.id === id),
+  );
+  if (wanted !== undefined) {
+    return { unknown: wanted };
+  }
+  return {
+    ...pack,
+    palettes: (pack.palettes ?? []).map((palette) =>
+      Object.prototype.hasOwnProperty.call(palettes, palette.id)
+        ? { id: palette.id, names: palette.names, ...palettes[palette.id] }
+        : palette,
+    ),
+  };
 };
 
 /**

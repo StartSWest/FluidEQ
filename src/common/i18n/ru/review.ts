@@ -10,6 +10,7 @@ const review = {
   'review.reason.rights': 'Чужая работа',
   'review.reason.offensive': 'Оскорбительная',
   'review.reason.broken': 'Не работает или слишком тяжёлая',
+  'review.reason.quality': 'Пока не дотягивает до уровня галереи',
   'review.reason.other': 'Другое',
   'review.state.pending': 'На проверке',
   'review.state.pendingUpdate': 'Версия {version} на проверке',
@@ -29,9 +30,17 @@ const review = {
   'review.notice.rejected': '{name} не одобрена',
   'review.notice.rejectedUpdate': 'Версия {version} сцены {name} не одобрена',
   'review.notice.keepsLive': 'У кого она есть, остаётся версия {version}.',
+  'review.notice.blockAccount':
+    'Вы не сможете отправлять сцены на проверку в течение {count} дней.',
+  'review.notice.blockScene':
+    'Вы не сможете снова отправить её на проверку в течение {count} дней.',
   'review.notice.gotIt': 'Понятно',
   'review.notice.openStudio': 'Открыть Студию',
   'review.notice.openMine': 'Ваши сцены',
+  'review.next': 'Исправьте и опубликуйте снова.',
+  'review.mark.rejected': 'Не одобрено для галереи',
+  'review.mark.rejectedOn': 'Не одобрено {date}',
+  'review.mark.pending': 'Ожидает проверки',
 } as const;
 
 export default review;

@@ -1,6 +1,7 @@
 /**
- * Signs `release/build/latest.yml` at the end of `pnpm package:release`, and
- * `latest-linux.yml` at the end of `pnpm package:linux:release`.
+ * Signs a release's update feed: `signed.yml` and the bridge's `latest.yml`
+ * for `pnpm package:signed` and `pnpm package:bridge`, which name their
+ * file, and `latest-linux.yml` at the end of `pnpm package:linux:release`.
  *
  * The app refuses an update whose feed it cannot verify once it carries a key
  * (see `src/main/updateFeedSignature.ts`). So once `UPDATE_FEED_KEYS` holds

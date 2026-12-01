@@ -12,6 +12,19 @@ const app = {
   'recovery.quit': '종료',
   'recovery.copy': '세부정보 복사',
   'recovery.history': '이전 실패',
+  'startFailure.title': 'FluidEQ를 시작할 수 없습니다',
+  'startFailure.lead':
+    '시작하는 동안 여러 번 연속으로 종료되어 다시 시도하지 않습니다. 보고서를 보내면 문제 해결에 도움이 됩니다. 마지막 보고서 이후의 로그가 개인 정보를 제거한 채 포함됩니다.',
+  'startFailure.cause': '문제 내용',
+  'startFailure.unknown': '기록된 오류가 없습니다.',
+  'startFailure.send': '보고서 보내기',
+  'startFailure.sent':
+    '보고서가 클립보드에 복사되었고 보낼 페이지가 열렸습니다. 감사합니다.',
+  'startFailure.sendFailed':
+    '보고서를 준비할 수 없습니다. 로그 폴더를 열고 로그를 첨부해 주세요.',
+  'startFailure.logs': '로그 폴더 열기',
+  'startFailure.retry': '다시 시도',
+  'startFailure.quit': '종료',
   'app.tagline': '나만의 소리. 모든 장치에서. 자동으로.',
   'app.knob.type': '값을 입력하려면 클릭하세요.',
   'app.actions': 'FluidEQ 작업',
@@ -53,7 +66,7 @@ const app = {
   'app.menu.resetSettings': '모든 설정 재설정…',
   'settingsReset.title': '모든 설정을 재설정하시겠습니까?',
   'settingsReset.body':
-    '그래프 및 비주얼라이저, 창 색상, 플레이어, 각 페이지가 남아 있는 라이브러리, 애니메이션, Windows 시작, 바탕 화면 배경 및 동적 조명은 FluidEQ의 새로운 설치가 시작되는 방식으로 돌아갑니다.',
+    '그래프 및 장면, 창 색상, 플레이어, 각 페이지가 남아 있는 라이브러리, 애니메이션, Windows 시작, 바탕 화면 배경 및 동적 조명은 FluidEQ의 새로운 설치가 시작되는 방식으로 돌아갑니다.',
   'settingsReset.kept':
     'EQ, 프리셋, 곡선 및 DSP는 그대로 유지되며 출력, 오디오 엔진, 언어 및 저장한 모든 것도 그대로 유지됩니다.',
   'settingsReset.action': '설정 재설정',
@@ -74,7 +87,7 @@ const app = {
     '{place}: {name}, {ms} ms {fps} fps의 프레임, {shown}에 대해 {drawn}에서 그려짐',
   'app.processes.sceneRate':
     '{place}: {fps} fps의 {name}, {shown}의 경우 {drawn}에서 그려짐',
-  'app.processes.place.graph': '그래프 비주얼라이저',
+  'app.processes.place.graph': '그래프 장면',
   'app.processes.place.studio': '스튜디오 스테이지',
   'app.processes.name.window': '인터페이스',
   'app.processes.what.window':
@@ -88,15 +101,15 @@ const app = {
   'app.processes.name.graphics': '그래픽',
   'app.processes.what.graphics':
     '스펙트럼, 곡선, 모든 애니메이션 및 장면 등 그래픽 카드의 화면에 모든 것을 그립니다. 무엇이든 움직일 때마다 바쁘다. 모델을 실행하지 않습니다.',
-  'app.processes.name.desktop': '데스크탑 비주얼라이저',
+  'app.processes.name.desktop': '데스크탑 장면',
   'app.processes.what.desktop':
     '이 창을 제외하고 모니터의 바탕 화면 배경으로 그려진 장면: 각 모니터마다 하나씩 표시됩니다. 모니터가 창을 가리거나 PC가 잠겨 있는 동안에는 일시 정지됩니다.',
-  'app.processes.name.desktopHost': '데스크탑 시각화 도우미',
+  'app.processes.name.desktopHost': '데스크탑 장면',
   'app.processes.what.desktopHost':
-    '해당 모니터의 데스크탑 시각화 도우미를 아이콘 뒤에 배치하고 창이 화면을 덮을 때 이를 알려줍니다. 각 모니터마다 하나씩 표시됩니다.',
+    '해당 모니터의 데스크탑 장면을 아이콘 뒤에 배치하고 창이 화면을 덮을 때 이를 알려줍니다. 각 모니터마다 하나씩 표시됩니다.',
   'app.processes.name.shareCapture': '오디오 캡처',
   'app.processes.what.shareCapture':
-    '오디오 공유 탭, 두 번째 출력 및 Smart EQ를 위해 이퀄라이저 이전에 이 PC가 재생하는 내용을 캡처합니다. 둘 중 하나가 사용 중인 동안에만 실행됩니다.',
+    '오디오 공유 탭, 두 번째 출력 및 스마트 보정을 위해 이퀄라이저 이전에 이 PC가 재생하는 내용을 캡처합니다. 둘 중 하나가 사용 중인 동안에만 실행됩니다.',
   'app.processes.name.sharePlayback': '공유 오디오 재생',
   'app.processes.what.sharePlayback':
     '다른 FluidEQ가 이 PC와 공유하는 사운드를 재생하고 오디오 캡처를 시작하므로 이 PC가 전송하는 내용은 해당 사운드를 다시 전달하지 않습니다. 둘 중 하나가 사용 중인 동안에만 실행됩니다.',
@@ -250,19 +263,27 @@ const app = {
   'tabs.aria': '사운드 작업 공간',
   'tabs.eq': 'EQ',
   'tabs.eqMain': '밴드',
-  'tabs.presets': 'EQ 프리셋',
+  'tabs.presets': '헤드폰 보정',
   'tabs.convolution': '컨볼루션',
   'tabs.config': '설정 파일',
   'tabs.media': '온라인 미디어',
   'tabs.mediaShort': '미디어',
   'tabs.karaoke': '노래방',
-  'tabs.plus': '비주얼라이저',
+  'tabs.plus': '장면',
   'tabs.scrollBack': '탭을 뒤로 스크롤',
   'tabs.scrollForward': '탭을 앞으로 스크롤',
   'notice.apoReconfigured':
     'Equalizer APO가 설치되었거나 재구성되었습니다. 오디오가 누락된 경우 PC를 재부팅하는 대신 Windows 오디오를 다시 로드하세요.',
   'notice.restartNow': '지금 오디오 다시 시작',
   'notice.importComplete': '가져오기 완료',
+  'notice.profileRecovered.title': '출력의 프로필이 없어졌습니다',
+  'notice.profileRecovered.titleMany': '일부 출력의 프로필이 없어졌습니다',
+  'notice.profileRecovered.copied':
+    '“{missing}”이(가) 없어서 다른 출력의 사본을 다시 넣었습니다.',
+  'notice.profileRecovered.own':
+    '“{missing}”이(가) 없어서 이제 “{now}”(으)로 재생합니다.',
+  'notice.profileRecovered.new':
+    '“{missing}”이(가) 없어서 이제 새 빈 프로필 “{now}”(으)로 시작합니다.',
   'notice.apoReconfiguredTitle': 'Equalizer APO가 변경됨',
   'notice.captureFailed': '라이브 출력을 시작할 수 없습니다',
   'notice.captureFailedBody':
@@ -393,8 +414,8 @@ const app = {
   'startup.label': 'Windows 시작 시 실행',
   'startup.blocked': 'Windows의 시작 앱에서 이 기능이 꺼져 있습니다.',
   'startup.failed': 'Windows에서 설정을 변경하지 못했습니다.',
-  'settings.group.picture': '화면',
-  'settings.group.visualizer': '비주얼라이저',
+  'settings.group.picture': '그래프',
+  'settings.group.visualizer': '장면',
   'settings.group.drawing': '렌더링 방식',
   'settings.group.thisView': '이 보기',
   'settings.group.studioOnly': 'Studio에서만 적용',

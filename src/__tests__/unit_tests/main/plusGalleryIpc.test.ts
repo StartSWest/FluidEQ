@@ -8,6 +8,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * @jest-environment node
  */
 
+// These hold the server's old download paths. Scene files from R2 (server
+// 0117) are held by sceneMediaApi.test.ts; here every download is told to
+// read the old way, which is what an app hears while the server's switch is
+// off.
+jest.mock('../../../main/plus/sceneMediaApi', () => ({
+  ...jest.requireActual('../../../main/plus/sceneMediaApi'),
+  fetchSceneMedia: jest.fn(async () => ({ kind: 'fallback' })),
+}));
+/* eslint-disable import/first -- the mock above goes before the imports, as the Electron one does */
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -98,11 +107,18 @@ let calls: Array<{ url: string; search: string; body?: unknown }>;
 let bucket: Map<string, unknown>;
 let rows: unknown[];
 
+/**
+ * What `published_scene_file` answers: 404 is a server before it (the fixed
+ * paths), null a scene with no file in the gallery any more.
+ */
+let publishedFile: 'old-server' | 'none' = 'old-server';
 const fetchImpl = (async (input: string | URL, init?: RequestInit) => {
   const parsed = new URL(String(input));
   const url = `${parsed.origin}${parsed.pathname}`;
   if (url.endsWith('/rpc/published_scene_file')) {
-    return fakeResponse(404, {});
+    return publishedFile === 'none'
+      ? fakeResponse(200, null)
+      : fakeResponse(404, {});
   }
   calls.push({
     url,
@@ -173,6 +189,7 @@ beforeEach(() => {
   currentAccount = ME;
   beforeObjectRead = undefined;
   listAuthorization = undefined;
+  publishedFile = 'old-server';
   announced = 0;
   refreshed = 0;
   calls = [];
@@ -492,6 +509,33 @@ describe('adding', () => {
     });
     expect(store.list()).toEqual([]);
   });
+
+  // What Plus keeps of an add (`subscriptionAdds.ts`): the scenes it brought
+  // are the only downloads its ending may delete, so every add that lands
+  // must say so, and one that does not must not.
+  it('tells Plus of each scene it put in the looks, and of none it refused', async () => {
+    const added: string[] = [];
+    const registration = setup();
+    registration.dispose();
+    handlers.clear();
+    registerPlusGalleryIpc({
+      access: access(),
+      store,
+      refreshBlocked: async () => undefined,
+      announce: () => undefined,
+      onAdded: (lookId) => added.push(lookId),
+    });
+    publishScene(SOMEONE);
+    await invoke('plus-gallery-add', SOMEONE, 'neon-city', 1);
+    expect(added).toEqual([memberLookId(SOMEONE, 'neon-city')]);
+
+    entitled = false;
+    expect(await invoke('plus-gallery-add', SOMEONE, 'neon-city', 1)).toEqual({
+      ok: false,
+      reason: 'not-entitled',
+    });
+    expect(added).toHaveLength(1);
+  });
 });
 
 describe('pictures', () => {
@@ -516,6 +560,31 @@ describe('pictures', () => {
     expect(
       calls.filter((call) => call.url.endsWith('picture.webp')),
     ).toHaveLength(1);
+  });
+
+  // Premium 0103: out of the gallery, an owned scene's picture is the copy
+  // kept for its owners.
+  it('shows an owned scene its maker unpublished from the picture kept for its owners', async () => {
+    setup();
+    publishedFile = 'none';
+    bucket.set(`${SOMEONE}/neon-city/unpublished/picture.webp`, webpBytes());
+    expect(
+      await invoke('plus-gallery-picture', SOMEONE, 'neon-city', 3),
+    ).toMatch(/^data:image\/webp;base64,/);
+    expect(calls.map((call) => call.url)).toEqual([
+      expect.stringMatching(/neon-city\/unpublished\/picture\.webp$/),
+    ]);
+  });
+
+  it('asks for no kept picture of a scene the account does not own', async () => {
+    setup();
+    entitled = false;
+    publishedFile = 'none';
+    bucket.set(`${SOMEONE}/neon-city/unpublished/picture.webp`, webpBytes());
+    expect(
+      await invoke('plus-gallery-picture', SOMEONE, 'neon-city', 3),
+    ).toBeUndefined();
+    expect(calls).toEqual([]);
   });
 
   it('shows nothing that is not a WebP', async () => {

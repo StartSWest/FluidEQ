@@ -12,6 +12,7 @@ import LibraryScanProgress from '../library/LibraryScanProgress';
 import { formatDuration } from '../library/player/NowPlayingBar';
 import { useTranslation } from '../utils/I18nContext';
 import PlayerIcon from './PlayerIcon';
+import { QueueSurpriseButton, useNothingToPlay } from './PlayerSurprise';
 import QueueDropNotice from './QueueDropNotice';
 import QueueNaming from './QueueSave';
 import { useLibraryDeck } from './libraryDeck';
@@ -68,6 +69,7 @@ const QueueDeck = ({
   const nowRef = useRef<HTMLButtonElement>(null);
   const position = library?.position;
   const hasQueue = library !== undefined && library.total > 0;
+  const { isNothingToPlay, onAnswer } = useNothingToPlay();
   const fileDropAt = musicDrop.isOver ? musicDrop.dropAt : undefined;
   const markerAt = fileDropAt ?? dropAt;
   const lastShown = library?.items[library.items.length - 1]?.position;
@@ -440,16 +442,32 @@ const QueueDeck = ({
       ) : (
         <div className="player-queue__empty">
           <strong>{t('player.queue.emptyTitle')}</strong>
-          <span>{t('player.queue.emptyNote')}</span>
-          <button
-            type="button"
-            className="button small subtle player-queue__open"
-            title={t('player.queue.openLibraryHint')}
-            onClick={onOpenLibrary}
+          <span
+            className={`player-queue__note${
+              isNothingToPlay ? ' is-nothing' : ''
+            }`}
+            aria-live="polite"
           >
-            {t('tabs.library')}
-            <PlayerIcon name="chevronRight" />
-          </button>
+            {isNothingToPlay
+              ? t('library.upNext.surpriseNothing')
+              : t('player.queue.emptyNote')}
+          </span>
+          {/* Surprise me only while the Library's player is there to answer
+              it: before the Library is first opened nothing could start. */}
+          <div className="player-queue__start">
+            {library && (
+              <QueueSurpriseButton library={library} onAnswer={onAnswer} />
+            )}
+            <button
+              type="button"
+              className="button small subtle player-queue__open"
+              title={t('player.queue.openLibraryHint')}
+              onClick={onOpenLibrary}
+            >
+              {t('tabs.library')}
+              <PlayerIcon name="chevronRight" />
+            </button>
+          </div>
         </div>
       )}
     </section>

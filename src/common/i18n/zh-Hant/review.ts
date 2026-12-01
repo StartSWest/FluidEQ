@@ -8,6 +8,7 @@ const review = {
   'review.reason.rights': '別人的工作',
   'review.reason.offensive': '進攻性',
   'review.reason.broken': '破損或太重而無法演奏',
+  'review.reason.quality': '尚未達到圖庫的水準',
   'review.reason.other': '其他的東西',
   'review.state.pending': '審核中',
   'review.state.pendingUpdate': '{version} 版本正在審核中',
@@ -27,9 +28,15 @@ const review = {
   'review.notice.rejected': '{name} 未獲批准',
   'review.notice.rejectedUpdate': '{name} 版本 {version} 未獲批准',
   'review.notice.keepsLive': '每個擁有它的人都會保留版本 {version}。',
+  'review.notice.blockAccount': '{count} 天內您不能將場景送審。',
+  'review.notice.blockScene': '{count} 天內您不能再次將它送審。',
   'review.notice.gotIt': '明白了',
   'review.notice.openStudio': '開啟工作室',
   'review.notice.openMine': '你的場景',
+  'review.next': '修改後重新發布。',
+  'review.mark.rejected': '未獲准進入藝廊',
+  'review.mark.rejectedOn': '{date} 未獲核准',
+  'review.mark.pending': '等待審核',
 } satisfies Partial<Dictionary>;
 
 export default review;

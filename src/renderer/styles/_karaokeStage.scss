@@ -1,0 +1,819 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026> <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+@use 'libraryTokens' as *;
+@use 'karaokeTokens' as *;
+
+// THE STAGE OF THE K1 MOCKUP (Ivan, 2026-11-15, "K1 · Library twin", then
+// "this is not even near the mockups"): one quiet toolbar row at the top of
+// the stage, the words in the middle, and under them the chords as chips over
+// a slim pitch strip. No header row above the tab, no title block, no cards.
+
+// The page is the one surface, as the Library's is: no padding round the
+// list and the stage, which meet at the list's hairline.
+.karaoke-workspace.workspace-tab-panel--karaoke {
+  gap: 0;
+  padding: 0;
+
+  > .karaoke-workspace__notice {
+    margin: 10px 12px 0;
+  }
+}
+
+// The splitter stands on the list's hairline rather than in a gutter of its
+// own, as the Library rail's does.
+.karaoke-workspace__player.has-playlist {
+  grid-template-columns:
+    minmax(160px, var(--karaoke-playlist-size, 27%)) 0px
+    minmax(0, 1fr);
+
+  > .karaoke-pane-splitter.is-vertical {
+    position: relative;
+    z-index: 4;
+    width: 12px;
+    margin-left: -6px;
+  }
+}
+
+.karaoke-workspace__stage {
+  border: 0;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+}
+
+// *** The toolbar *************************************************************
+
+.karaoke-stage-bar {
+  container: karaoke-stage-bar / inline-size;
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  // One band height everywhere (`$view-bar-height`; Ivan, 2026-11-16: "the
+  // bar the same height everywhere"), the row in the middle of it, as much
+  // over its 32px buttons as under (Ivan: "reduce the top padding a bit so it
+  // looks more centred in the band").
+  min-height: 0;
+  padding: $view-bar-air 12px 0;
+  // The band under the row is every page's (`ViewBar.scss`): across the
+  // stage column only, never over the playlist beside it, and in full screen
+  // from the window's top across the whole window, where the playlist card,
+  // lifted over the stage, stands on top of it. The same air under the row as
+  // over it, in both views.
+  --view-bar-foot: #{$view-bar-air};
+
+  // In full screen the row stands on the line every page's options do, the
+  // graph strip's (Ivan, 2026-11-16: "those top options always at the same
+  // level"): the stage starts 16px under the header and the strip's centre is
+  // 31px under it, so a row of 32px buttons with nothing above or below it
+  // centres there.
+  // Centred in its band in full screen too: the stage stands 16px under the
+  // header (the playlist card's own top, `App.scss`), so the row lifts all
+  // but the band's air of it (Ivan, 2026-11-16: "the top padding of the bar
+  // in full screen is too much").
+  .karaoke-workspace.is-fullscreen & {
+    min-height: $view-bar-row;
+    margin-top: $view-bar-air - 16px;
+    padding-block: 0;
+  }
+}
+
+// A two- or three-way switch: a hairline round it, the chosen part on the
+// Library's chosen tint.
+// The words' language beside the background choice, on the Library's quiet
+// dropdown face (`_libraryWorkspace.scss`): sized to its language's name,
+// on one line, never squeezed by the row - the crumb gives way first.
+.karaoke-stage-bar__language {
+  display: flex;
+  flex: 0 0 auto;
+
+  .dropdown > [role='menu'] {
+    white-space: nowrap;
+  }
+
+  .karaoke-button__icon {
+    width: 15px;
+    height: 15px;
+    flex: none;
+  }
+}
+
+// The scene picker beside the background choice: the graph strip's pill,
+// as long as its name allows and never wider than the row can give.
+.karaoke-stage-bar__look {
+  display: flex;
+  min-width: 0;
+  flex: 0 1 auto;
+
+  .dropdown.look-picker {
+    display: flex;
+    min-width: 0;
+  }
+
+  // The name and its glyph inside the button, and the arrow at its end, as
+  // the graph strip's pill sets them (`_graphThemeLegend.scss`).
+  .look-picker__trigger {
+    min-width: 0;
+    max-width: 220px;
+    gap: 6px;
+
+    .graph-look-option {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .graph-look-name {
+      overflow: hidden;
+      color: inherit;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .graph-look-option__icon {
+      width: 14px;
+      height: 14px;
+      flex: none;
+    }
+
+    svg.arrow {
+      width: 8px;
+      flex: none;
+      margin-left: auto;
+      opacity: 0.7;
+    }
+  }
+
+  .dropdown--open > .look-picker__trigger svg.arrow {
+    opacity: 1;
+    transform: rotate(180deg);
+  }
+}
+
+.karaoke-stage-bar__switch {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 2px;
+  border-radius: $radius-m;
+  box-shadow: inset 0 0 0 1px $studio-hair;
+}
+
+.karaoke-stage-bar__segment {
+  display: inline-flex;
+  height: $control-height-xs;
+  align-items: center;
+  padding: 0 10px;
+  color: $studio-t2;
+  border: 0;
+  border-radius: $radius-s;
+  background: none;
+  font: inherit;
+  font-size: $studio-text-meta;
+  font-weight: $weight-semibold;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: $transition-control;
+
+  &:hover:not(:disabled) {
+    color: $text-primary;
+    background: $studio-surface;
+  }
+
+  &[aria-pressed='true'] {
+    color: $secondary-light;
+    background: $studio-select;
+  }
+
+  &:disabled {
+    color: $text-faint;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.karaoke-stage-bar__maker {
+  flex: 0 0 auto;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+// "Aa": the text size's own glyph, the small A beside the large one.
+.karaoke-stage-bar__glyph {
+  display: inline-flex;
+  align-items: baseline;
+  font-size: $studio-text-lead;
+  font-weight: $weight-bold;
+  line-height: 1;
+
+  small {
+    font-size: $studio-text-label;
+  }
+}
+
+// A narrow stage: the two labelled buttons fold to their icons before the
+// bar wraps. With the folded playlist's button in the bar as well, a window
+// of 900px put the last two icons on a row of their own; and with full
+// screen's three icons at the row's end a song's whole row asks about 1020px
+// with both labels (the crumb at its 112px), so a full-screen window of
+// 1280 put the three on a row of their own until the labels folded at the
+// standard 1024.
+@container karaoke-stage-bar (max-width: #{$bp-lg}) {
+  .karaoke-stage-bar__maker,
+  .karaoke-playlist__expand {
+    padding-inline: 8px;
+
+    > span {
+      display: none;
+    }
+  }
+
+  // The words' language folds to its globe with them; its menu, portalled
+  // outside the bar, still names every language.
+  .karaoke-stage-bar__language .karaoke-stage-bar__language-name {
+    display: none;
+  }
+}
+
+// Narrower, the switches tighten, then the song's name takes a row of its
+// own above them.
+@container karaoke-stage-bar (max-width: 720px) {
+  .karaoke-stage-bar__segment {
+    padding: 0 8px;
+  }
+}
+
+// The name's row keeps room for the folded playlist's button beside it (its
+// 36px and the bar's 8px gap): at the whole row the button stood alone on a
+// row above the name. The switches after the name are wider than that room,
+// so they still start the next row.
+@container karaoke-stage-bar (max-width: 560px) {
+  .karaoke-stage-bar .view-bar__crumb {
+    flex: 1 0 calc(100% - 44px);
+  }
+}
+
+.karaoke-stage-bar__popover {
+  @include menu-surface;
+  z-index: 1000;
+  width: 240px;
+  padding: 12px;
+}
+
+.karaoke-stage-bar__text-size {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto 38px;
+  align-items: center;
+  gap: 8px;
+  color: $studio-t2;
+
+  .is-small {
+    font-size: $studio-text-label;
+    font-weight: $weight-bold;
+  }
+
+  .is-large {
+    font-size: $studio-text-lead;
+    font-weight: $weight-bold;
+  }
+
+  // The track in a box of its own, for the marks at 100, 150, 200 and 250
+  // to stand on it, each a hair through the track with its number under it.
+  // The first marks were the Brightness slider's 5px hairs, and the track
+  // here is 6px of well drawn over them: there, and seen by nobody (Ivan,
+  // 2026-11-16: "you didn't do the karaoke zoom steps at 100, 150").
+  .karaoke-stage-bar__text-size-track {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    padding-bottom: 16px;
+  }
+
+  // At the value's fraction of the thumb's travel: half the 10px thumb in
+  // from each end, where the thumb's centre lands. The hair stands 4px past
+  // the track above and below, behind the input, so the thumb covers it on
+  // its own mark.
+  .karaoke-stage-bar__text-size-mark {
+    position: absolute;
+    // Under the 16px input, its hair reaching back up through the track.
+    top: 19px;
+    left: calc(5px + var(--snap-frac, 0) * (100% - 10px));
+    color: $studio-t3;
+    font-size: $studio-text-label;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    pointer-events: none;
+    transform: translateX(-50%);
+
+    &::before {
+      position: absolute;
+      top: -17px;
+      left: 50%;
+      width: 1px;
+      height: 12px;
+      background: color-mix(in srgb, $studio-t2 55%, transparent);
+      content: '';
+    }
+  }
+
+  input[type='range'] {
+    @include toggle-knob-slider;
+    position: relative;
+    width: 100%;
+    min-width: 0;
+  }
+
+  // The numbers sit under the hairs; the row's two As and its value stay
+  // on the track's line, the input's 16px.
+  > span,
+  output {
+    align-self: start;
+    line-height: 16px;
+  }
+
+  output {
+    color: $studio-t3;
+    font-size: $studio-text-meta;
+    text-align: right;
+  }
+}
+
+// *** Under the words *********************************************************
+
+// The words take the stage between the toolbar and what is under them.
+.karaoke-workspace__stage.has-song > .karaoke-lyrics-shell {
+  min-height: 0;
+  flex: 1 1 0;
+}
+
+// What is wrong with this song's words: one quiet line, no box.
+.karaoke-workspace__stage > .karaoke-lyrics__notice {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  padding: 0 16px 4px;
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+  text-align: center;
+}
+
+.karaoke-stage__guides {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 0 12px 10px;
+}
+
+// The chords: small chips in a row, the one sounding on the chosen tint.
+.karaoke-chords {
+  display: flex;
+  min-height: 24px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+// Big enough to read at a glance from where one sings (Ivan, 2026-11-16:
+// "those little letters don't read well, make them a bit bigger"): the
+// lead size, where they were the meta size, 12px.
+.karaoke-chords__chip {
+  min-width: 40px;
+  padding: 4px 10px;
+  color: $studio-t2;
+  border-radius: $radius-s;
+  background: $studio-surface;
+  font-size: $studio-text-lead;
+  font-weight: $weight-bold;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+
+  &.is-current {
+    color: $secondary-light;
+    background: $studio-select;
+  }
+}
+
+.karaoke-chords.is-analyzing,
+.karaoke-chords__empty {
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+}
+
+.karaoke-chords.is-analyzing {
+  gap: 8px;
+}
+
+.karaoke-chords__scan {
+  width: 12px;
+  height: 12px;
+  border: 2px solid $studio-hair;
+  border-top-color: $secondary-light;
+  border-radius: 50%;
+  animation: karaoke-chord-scan 900ms linear infinite;
+}
+
+@keyframes karaoke-chord-scan {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+// The pitch strip: the notes, the guide and your curve straight on the
+// stage, with only the microphone's button in its corner.
+.karaoke-pitch {
+  position: relative;
+  // Dragged at the handle above it (`--karaoke-pitch-height`, kept in the
+  // layout), slim by default; never more than half the stage's height, so
+  // a tall strip remembered from a big window leaves the words their room
+  // in a small one.
+  height: min(var(--karaoke-pitch-height, 96px), 42vh);
+  min-width: 0;
+  // Straight on the stage, as the mockup draws it (Ivan, 2026-11-16: "I
+  // don't want card or border radius"): no fill, no corners, no edge, the
+  // live microphone told by its own button.
+  overflow: hidden;
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    outline: none;
+
+    &.is-scrubbable {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    &.is-scrubbing {
+      cursor: grabbing;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+}
+
+.karaoke-pitch__hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0 44px;
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+  text-align: center;
+  pointer-events: none;
+}
+
+// The strip's handle: a slim bar between the chords and the strip.
+.karaoke-stage__guides > .karaoke-pane-splitter.is-horizontal {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  height: 10px;
+}
+
+.karaoke-pitch__corner {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.karaoke-pitch__readout {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+  white-space: nowrap;
+
+  strong {
+    color: $secondary-light;
+    font-size: $studio-text-lead;
+    font-weight: $weight-bold;
+  }
+}
+
+.karaoke-pitch__mic {
+  display: grid;
+  width: $control-height-xs;
+  height: $control-height-xs;
+  place-items: center;
+  padding: 0;
+  border-radius: $radius-s;
+  cursor: pointer;
+  transition: $transition-control;
+  @include button-plain;
+
+  .karaoke-button__icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  // Listening: the plain tier switched on.
+  &.is-live {
+    @include button-face-plain-on;
+  }
+}
+
+// *** The empty stage *********************************************************
+
+.karaoke-workspace__empty {
+  display: grid;
+  min-height: 0;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(100px, 0.55fr) minmax(220px, 1.45fr) auto;
+  align-items: center;
+  gap: clamp(18px, 4vw, 52px);
+  padding: clamp(16px, 3vw, 44px);
+}
+
+.karaoke-workspace__empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+
+  .karaoke-workspace__empty-open {
+    margin-top: 0;
+  }
+}
+
+// *** The list's rows, heading and menu ***************************************
+
+.karaoke-playlist__heading {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 34px;
+  padding: 0 2px 6px 8px;
+
+  // On the same line as the stage's row beside it, in full screen.
+  .karaoke-workspace.is-fullscreen & {
+    min-height: 30px;
+    padding-bottom: 0;
+  }
+
+  h3 {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    color: $studio-t3;
+    font-size: $studio-text-label;
+    font-weight: $weight-bold;
+    @include tracking(0.1em);
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+}
+
+.karaoke-playlist__count {
+  font-weight: $weight-bold;
+}
+
+.karaoke-playlist__add {
+  display: inline-flex;
+}
+
+.karaoke-playlist__tool {
+  display: grid;
+  width: $control-height-xs;
+  height: $control-height-xs;
+  flex: 0 0 28px;
+  place-items: center;
+  padding: 0;
+  border-radius: $radius-s;
+  cursor: pointer;
+  transition: $transition-control;
+  @include button-plain;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+  }
+
+  &[aria-pressed='true'],
+  &[aria-expanded='true'] {
+    color: $secondary-light;
+    background: $studio-select;
+  }
+}
+
+.karaoke-playlist__search {
+  @include quiet-field;
+  margin: 0 2px 6px;
+  height: $control-height-sm;
+  padding: 0 10px;
+  font-size: $studio-text-tree;
+
+  &:focus {
+    @include quiet-field-focus;
+  }
+}
+
+.karaoke-playlist__no-match {
+  margin: 8px;
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+}
+
+.karaoke-playlist__menu {
+  @include menu-surface;
+  z-index: 1000;
+  width: min(240px, calc(100vw - 16px));
+  padding: 6px;
+}
+
+.karaoke-playlist__menu-items {
+  display: grid;
+  gap: 2px;
+}
+
+.karaoke-playlist__menu-item {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  color: $text-primary;
+  border: 0;
+  border-radius: $radius-s;
+  background: none;
+  font: inherit;
+  font-size: $studio-text-tree;
+  text-align: left;
+  cursor: pointer;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    color: $studio-t2;
+  }
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    background: $fill-hover;
+    outline: none;
+  }
+
+  &:disabled {
+    color: $text-faint;
+    cursor: not-allowed;
+  }
+
+  &.is-danger,
+  &.is-danger svg {
+    color: $ink-removed;
+  }
+
+  .karaoke-playlist__menu-check {
+    color: $secondary-light;
+  }
+}
+
+.karaoke-playlist__menu-rule {
+  height: 1px;
+  margin: 4px 6px;
+  background: $studio-hair;
+}
+
+// A row: the picture, the title over the artist, the length at the end.
+.karaoke-playlist__song {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 5px 8px;
+  color: $studio-t2;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  .library-cover-art--row {
+    width: 36px;
+    height: 36px;
+    border-radius: $radius-s;
+  }
+}
+
+.karaoke-playlist__names {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+
+  strong,
+  small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  strong {
+    color: $text-primary;
+    font-size: $studio-text-tree;
+    font-weight: $weight-semibold;
+  }
+
+  small {
+    color: $studio-t3;
+    font-size: $studio-text-meta;
+  }
+}
+
+.karaoke-playlist__duration {
+  min-width: 2.6em;
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+// Reordering and removing take the length's place under the pointer.
+.karaoke-playlist__item {
+  position: relative;
+  display: block;
+}
+
+.karaoke-playlist__item-actions {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: none;
+  align-items: center;
+  gap: 1px;
+  padding-left: 6px;
+  translate: 0 -50%;
+
+  .karaoke-playlist__item:hover &,
+  .karaoke-playlist__item:focus-within & {
+    display: flex;
+  }
+
+  button {
+    display: grid;
+    width: $control-height-2xs;
+    height: $control-height-2xs;
+    place-items: center;
+    padding: 0;
+    border-radius: $radius-s;
+    cursor: pointer;
+    @include button-plain;
+
+    svg {
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: currentcolor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+  }
+}
+
+.karaoke-playlist__item:hover .karaoke-playlist__duration,
+.karaoke-playlist__item:focus-within .karaoke-playlist__duration,
+.karaoke-playlist__item:hover .karaoke-playlist__playing,
+.karaoke-playlist__item:focus-within .karaoke-playlist__playing {
+  visibility: hidden;
+}

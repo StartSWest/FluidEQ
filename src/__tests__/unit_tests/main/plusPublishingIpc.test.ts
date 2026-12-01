@@ -25,6 +25,7 @@ jest.mock('electron', () => ({
 /* eslint-disable import/first -- the electron mock must be installed first */
 import type { IAccountConfig } from '../../../common/accountConfig';
 import { MAX_VERSION_NOTE } from '../../../common/sceneVersionNote';
+import { MAX_PUBLISH_BYTES } from '../../../common/scenePackSize';
 import {
   registerPlusPublishingIpc,
   type TPublishedSettingsOutcome,
@@ -153,7 +154,15 @@ const publishRefusedWith = (refusal: () => Response) => {
 /** The open project is a FluidEQ scene, opened only to look inside. */
 let inspecting: boolean;
 
-const setup = (onTermsAgreed?: (version: number) => void) =>
+const recordPublished = jest.fn();
+
+const setup = (
+  onTermsAgreed?: (version: number) => void,
+  more: Pick<
+    Parameters<typeof registerPlusPublishingIpc>[0],
+    'logger' | 'refreshOwnCopy' | 'activeKind'
+  > = {},
+) =>
   registerPlusPublishingIpc({
     access: access(),
     userDataDir: userDataDir(),
@@ -162,10 +171,13 @@ const setup = (onTermsAgreed?: (version: number) => void) =>
     // The Studio is any signed-in account's (`projectAccess.ts`).
     mayPublishActive: () => signedIn,
     onTermsAgreed,
+    recordPublished,
+    ...more,
   });
 
 beforeEach(async () => {
   handlers.clear();
+  recordPublished.mockClear();
   root = fs.mkdtempSync(path.join(os.tmpdir(), 'fluideq-publish-ipc-'));
   folder = path.join(root, 'project');
   fs.mkdirSync(folder);
@@ -442,6 +454,37 @@ describe('what the open project was published as', () => {
     ).toEqual({ ok: true });
   });
 
+  it('says one of FluidEQ’s own scenes is published, though its settings are not read here', async () => {
+    // The account that publishes FluidEQ's scenes, on its own project of one:
+    // only the official half of the list has it. Read as "never published",
+    // the Studio told its maker Aurora was not in the gallery (2026-11-25).
+    serving([
+      listed({ official: true, version: 7 }),
+      listed({ official: true, version: 6 }),
+    ]);
+    setup();
+    expect(
+      await invoke<Promise<TPublishedSettingsOutcome>>(
+        'studio-published-settings',
+      ),
+    ).toEqual({ ok: true, listed: { version: 7 } });
+    // Only the list is asked: an official file is not a member's to open.
+    expect(calls.some((call) => call.url.includes('/object/'))).toBe(false);
+  });
+
+  it('reads a taken-down official scene, and somebody else’s id, as not published', async () => {
+    serving([
+      listed({ official: true, blocked: true }),
+      listed({ official: true, scene_id: 'another-scene' }),
+    ]);
+    setup();
+    expect(
+      await invoke<Promise<TPublishedSettingsOutcome>>(
+        'studio-published-settings',
+      ),
+    ).toEqual({ ok: true });
+  });
+
   it('asks nothing for a FluidEQ scene opened to look inside, or signed out', async () => {
     inspecting = true;
     setup();
@@ -514,6 +557,32 @@ describe('publishing from the Studio', () => {
     expect(publishRequest()?.body.pack).not.toHaveProperty('signal');
   });
 
+  it('publishes a wallpaper FluidWallpapers made as a wallpaper, and FluidEQ’s own as FluidEQ’s', async () => {
+    setup(undefined, { activeKind: async () => 'wallpaper' });
+    await expect(
+      invoke<Promise<TPublishOutcome>>(
+        'studio-publish',
+        5,
+        'space',
+        webpBytes(),
+      ),
+    ).resolves.toEqual({ ok: true });
+    expect(publishRequest()?.body.kind).toBe('wallpaper');
+    // The control: a project nothing says otherwise of goes out as FluidEQ's.
+    handlers.clear();
+    calls = [];
+    setup();
+    await expect(
+      invoke<Promise<TPublishOutcome>>(
+        'studio-publish',
+        5,
+        'space',
+        webpBytes(),
+      ),
+    ).resolves.toEqual({ ok: true });
+    expect(publishRequest()?.body.kind).toBe('fluideq');
+  });
+
   it('keeps the initiating account across the asynchronous project read', async () => {
     const read = projects.readProject;
     jest
@@ -529,6 +598,33 @@ describe('publishing from the Studio', () => {
       reason: 'signed-out',
     });
     expect(calls).toEqual([]);
+  });
+
+  it('refuses a scene past the publishing limit before sending anything', async () => {
+    const read = projects.readProject;
+    jest
+      .spyOn(projects, 'readProject')
+      .mockImplementationOnce(async (project) => {
+        const build = await read(project);
+        return build.ok
+          ? {
+              ...build,
+              // Code alone past the limit: what is measured is the whole.
+              pack: {
+                ...build.pack,
+                source: 'x'.repeat(MAX_PUBLISH_BYTES + 1),
+              },
+            }
+          : build;
+      });
+    setup();
+    expect(await invoke('studio-publish', 4, 'space', webpBytes())).toEqual({
+      ok: false,
+      reason: 'too-large',
+    });
+    expect(calls).toEqual([]);
+    // Nothing went out: nothing is recorded as published.
+    expect(recordPublished).not.toHaveBeenCalled();
   });
 
   it('rechecks the project after acquiring the token', async () => {
@@ -583,6 +679,88 @@ describe('publishing from the Studio', () => {
     // Remembered for the account that published, and for nobody else here.
     expect(readAgreedTerms(userDataDir(), ME)).toBe(4);
     expect(readAgreedTerms(userDataDir(), SOMEONE)).toBe(0);
+    // What the folder holds is what went out, under the version it went at.
+    expect(recordPublished).toHaveBeenCalledWith(
+      folder,
+      'my-first-scene',
+      (publishRequest()?.body.pack as { version: number }).version,
+    );
+  });
+
+  it('logs where the time went, the server’s steps beside its own, and fetches its own copy at once', async () => {
+    // Ivan, 2026-11-08: "add logs to that too and server timings"; his own
+    // copy of Alpine v69 came 82 s after it went out.
+    const info = jest.fn();
+    const refreshOwnCopy = jest.fn(async () => true);
+    answer = (url: string) => {
+      if (url.includes('/rpc/my_published_scenes')) {
+        return fakeResponse(200, []);
+      }
+      const response = fakeResponse(200, { published: {} });
+      // The server's own steps ride its answer (fluideq-premium steptiming).
+      return url.includes('/publish-member-scene')
+        ? ({
+            ...response,
+            headers: {
+              get: (name: string) =>
+                name === 'server-timing'
+                  ? 'auth;dur=120, sign;dur=40, total;dur=200'
+                  : null,
+            },
+          } as unknown as Response)
+        : response;
+    };
+    setup(undefined, { logger: { info, warn: jest.fn() }, refreshOwnCopy });
+    const outcome = await invoke<Promise<TPublishOutcome>>(
+      'studio-publish',
+      4,
+      'space',
+      webpBytes(),
+    );
+    expect(outcome).toEqual({ ok: true });
+    const { version } = publishRequest()?.body.pack as { version: number };
+    const lines = info.mock.calls.map(([logged]) => String(logged));
+    const line =
+      lines.find((logged) =>
+        logged.endsWith(
+          'Server - publish-member-scene: auth 120 ms, sign 40 ms, total 200 ms.',
+        ),
+      ) ?? lines.join('\n');
+    expect(line).toMatch(
+      new RegExp(
+        `^Studio publish my-first-scene v${version} \\(.+\\): read \\d+ ms, versions \\d+ ms, raise \\d+ ms, publish \\d+ ms, keep \\d+ ms; total .+; published\\. Server - publish-member-scene: auth 120 ms, sign 40 ms, total 200 ms\\.$`,
+      ),
+    );
+    expect(refreshOwnCopy).toHaveBeenCalledWith('my-first-scene', version);
+    // Its own line: the publication was answered without waiting for it.
+    expect(info).toHaveBeenCalledWith(
+      expect.stringMatching(
+        new RegExp(
+          `^Studio publish my-first-scene v${version}: own copy \\d+ ms; total .+; this computer holds it\\.$`,
+        ),
+      ),
+    );
+  });
+
+  it('fetches no copy of a version still waiting for review, and logs how it ended', async () => {
+    const info = jest.fn();
+    const refreshOwnCopy = jest.fn(async () => true);
+    answer = (url: string) =>
+      url.includes('/rpc/my_published_scenes')
+        ? fakeResponse(200, [])
+        : fakeResponse(200, { review: 'pending' });
+    setup(undefined, { logger: { info, warn: jest.fn() }, refreshOwnCopy });
+    const outcome = await invoke<Promise<TPublishOutcome>>(
+      'studio-publish',
+      4,
+      'space',
+      webpBytes(),
+    );
+    expect(outcome).toEqual({ ok: true, review: 'pending' });
+    expect(refreshOwnCopy).not.toHaveBeenCalled();
+    expect(info).toHaveBeenCalledWith(
+      expect.stringMatching(/; sent for review\.$/),
+    );
   });
 
   it('sends what the maker wrote about this version, as one clean line', async () => {
@@ -600,6 +778,31 @@ describe('publishing from the Studio', () => {
     expect(publishRequest()?.body.note).toBe(
       'The peaks stay whole on wide panels',
     );
+  });
+
+  // Ivan, 2026-11-12: the line in every listener's language.
+  it('sends the line in every language, its English as the note', async () => {
+    setup();
+    const lines = { en: ' The peaks stay whole ', es: 'Los picos quedan' };
+    expect(
+      await invoke('studio-publish', 4, 'space', webpBytes(), undefined, lines),
+    ).toEqual({ ok: true });
+    expect(publishRequest()?.body.note).toBe('The peaks stay whole');
+    expect(publishRequest()?.body.versionNotes).toEqual({
+      en: 'The peaks stay whole',
+      es: 'Los picos quedan',
+    });
+  });
+
+  it('refuses lines it could not keep, before sending anything', async () => {
+    setup();
+    expect(
+      await invoke('studio-publish', 4, 'space', webpBytes(), undefined, {
+        en: 'Peaks',
+        xx: 'Gipfel',
+      }),
+    ).toEqual({ ok: false, reason: 'refused' });
+    expect(calls).toEqual([]);
   });
 
   it('refuses a note it could not keep, before sending anything', async () => {
@@ -620,6 +823,7 @@ describe('publishing from the Studio', () => {
       ok: true,
     });
     expect(publishRequest()?.body).not.toHaveProperty('note');
+    expect(publishRequest()?.body).not.toHaveProperty('versionNotes');
   });
 
   // The server would record the agreement for whoever the token belongs to;
@@ -774,19 +978,22 @@ describe('publishing from the Studio', () => {
       expect(onDisk()).toBe(6);
     });
 
-    it('is the project’s own when it is already past the gallery', async () => {
+    // Ivan, 2026-11-09: 'Only when publishing'. A maker's AI used to raise
+    // the number for every change, and v10 in the gallery went out as v23.
+    it('is one above the gallery even when the project ran ahead of it', async () => {
       galleryHolds(2);
       projectAt(40);
       setup();
       expect(await invoke('studio-publish', 5, 'space', webpBytes())).toEqual({
         ok: true,
       });
-      expect(publishRequest()?.body.pack).toMatchObject({ version: 40 });
-      expect(onDisk()).toBe(40);
+      expect(publishRequest()?.body.pack).toMatchObject({ version: 3 });
+      expect(onDisk()).toBe(3);
     });
 
-    it('is left alone for a scene that has never been published', async () => {
+    it('is 1 for a scene that has never been published', async () => {
       galleryHolds(undefined);
+      projectAt(23);
       setup();
       expect(await invoke('studio-publish', 5, 'space', webpBytes())).toEqual({
         ok: true,
@@ -921,6 +1128,31 @@ describe('publishing from the Studio', () => {
       ok: true,
     });
     expect(publishRequests()).toHaveLength(1);
+  });
+
+  // The colours a scene lends the window travel with it when it names them;
+  // one that names none still goes out (Ivan, 2026-11-14: "in case they don't
+  // exist we need a deterministic algorithm"), and its window is worked out
+  // from its palette wherever it plays.
+  it('sends the window colours a scene names, and publishes one that names none', async () => {
+    setup();
+    expect(await invoke('studio-publish', 5, 'space', webpBytes())).toEqual({
+      ok: true,
+    });
+    expect(publishRequest()?.body.pack).toMatchObject({
+      windowColours: { surface: '#0a0c22', accent: '#ff5c9d', glow: '#9fe6ff' },
+    });
+    const manifest = path.join(String(folder), 'pack.json');
+    const { windowColours, ...without } = JSON.parse(
+      await fs.promises.readFile(manifest, 'utf8'),
+    );
+    expect(windowColours).toBeDefined();
+    await fs.promises.writeFile(manifest, JSON.stringify(without));
+    calls = [];
+    expect(await invoke('studio-publish', 6, 'space', webpBytes())).toEqual({
+      ok: true,
+    });
+    expect(publishRequest()?.body.pack).not.toHaveProperty('windowColours');
   });
 
   it("says so when the server finds the scene is mostly one of FluidEQ's", async () => {

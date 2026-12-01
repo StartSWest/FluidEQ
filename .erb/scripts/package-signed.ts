@@ -30,15 +30,15 @@
  *
  * ## Configuration
  *
- * Nine environment variables: four that name the signing account, one that
- * repeats its certificate's full subject, one that says where the signed build
- * fetches its updates from, and three that are credentials. Their names are in
- * SETTINGS, SUBJECT_VARIABLE, UPDATE_URL and CREDENTIALS below, which is the
- * only place this file needs them written down.
+ * Eight environment variables: four that name the signing account, one that
+ * repeats its certificate's full subject, and three that are credentials.
+ * Their names are in SETTINGS, SUBJECT_VARIABLE and CREDENTIALS below, which
+ * is the only place this file needs them written down. All eight or none.
  *
- * All nine or none. There is no useful half of this: a signed build without a
- * feed cannot update, and a feed without signing is deliberately not an
- * updater-capable build at all.
+ * Where the build updates from is not one of them: the public feed
+ * (`SIGNED_UPDATE_FEED_URL`, `signed.yml` in the GitHub releases) is in the
+ * code. `FLUIDEQ_UPDATE_URL`, when set, replaces it — only for a build made
+ * to test the crossing against a test repository, and said out loud.
  *
  * The full subject (`CN=…, O=…, L=…, S=…, C=…`, exactly as Windows shows it
  * for the certificate) is separate from the publisher name because Windows
@@ -59,13 +59,33 @@
  * broken updater rather than a typo.
  */
 
-import { spawn } from 'child_process';
+import { spawn, spawnSync } from 'child_process';
 import fs from 'fs';
+import path from 'path';
 
-import { fetchEqualizerApoSource } from './fetch-equalizer-apo';
+import {
+  APO_INSTALLER_SHA256,
+  fetchEqualizerApoSource,
+} from './fetch-equalizer-apo';
 import { SUBJECT_VARIABLE } from './lighting-identity';
 import { readMandatoryUpdateArgs } from './mandatory-update';
+import {
+  commonNameOf,
+  IPackagedEngine,
+  packagedEngineProblems,
+  readAuthenticode,
+  signEngineBeforePackaging,
+  signEngineDll,
+} from './sign-engine';
+import {
+  describePluginReport,
+  signNsisPluginsBeforePackaging,
+} from './sign-nsis-plugins';
 import { signReleaseFeed } from './sign-update-feed';
+import {
+  SIGNED_UPDATE_CHANNEL,
+  SIGNED_UPDATE_FEED_URL,
+} from '../../src/common/updateChannel';
 
 interface ISigningSettings {
   endpoint: string;
@@ -81,26 +101,34 @@ const SETTINGS: Record<keyof ISigningSettings, string> = {
   publisherName: 'FLUIDEQ_SIGN_PUBLISHER',
 };
 
+/** The account's four settings; only called once every one is known set. */
+const accountIn = (env: NodeJS.ProcessEnv): ISigningSettings => ({
+  endpoint: env[SETTINGS.endpoint] as string,
+  codeSigningAccountName: env[SETTINGS.codeSigningAccountName] as string,
+  certificateProfileName: env[SETTINGS.certificateProfileName] as string,
+  publisherName: env[SETTINGS.publisherName] as string,
+});
+
 /**
- * Where signed builds look for their updates.
- *
- * The base manifest has no publish provider at all, so an unsigned build cannot
- * inherit an update source. This signed-only script is the one place that adds
- * a provider, and it always adds the generic HTTPS feed. Signing also writes
- * `publisherName` into `app-update.yml`, so electron-updater rejects any
- * downloaded installer whose Authenticode publisher does not match.
- *
- * The URL lives in the environment beside the credentials, because it names
- * where the paid build is sold from and this repository is public.
+ * A test feed in place of the public one, for a build made to test the
+ * crossing. Empty for a release. Compiled into main as well (webpack's
+ * EnvironmentPlugin reads the same variable), so the app and its
+ * `app-update.yml` agree.
  */
 const UPDATE_URL = 'FLUIDEQ_UPDATE_URL';
+
+/** Set only by `pnpm package:bridge`; a signed build is never the bridge. */
+const BRIDGE_PIN = 'FLUIDEQ_UPDATE_BRIDGE';
+
+/** Where electron-builder leaves the signed line's feed. */
+export const SIGNED_FEED_YML = `release/build/${SIGNED_UPDATE_CHANNEL}.yml`;
 
 export interface IReleaseSettings {
   signing: ISigningSettings;
   updateUrl: string;
 }
 
-const REQUIRED = [...Object.values(SETTINGS), SUBJECT_VARIABLE, UPDATE_URL];
+const REQUIRED = [...Object.values(SETTINGS), SUBJECT_VARIABLE];
 
 const CREDENTIALS = [
   'AZURE_TENANT_ID',
@@ -126,9 +154,16 @@ export const readSigningSettings = (
     );
   }
 
+  if (env[BRIDGE_PIN]) {
+    throw new Error(
+      `${BRIDGE_PIN} is set: that builds the unsigned bridge (pnpm package:bridge), ` +
+        'never a signed release. Unset it.',
+    );
+  }
+
   let updateUrl: URL;
   try {
-    updateUrl = new URL(env[UPDATE_URL] as string);
+    updateUrl = new URL(env[UPDATE_URL] || SIGNED_UPDATE_FEED_URL);
   } catch {
     throw new Error(`${UPDATE_URL} must be an absolute HTTPS URL.`);
   }
@@ -147,11 +182,7 @@ export const readSigningSettings = (
   // rather than by the identity check at the end of it.
   const subject = env[SUBJECT_VARIABLE] as string;
   const publisher = env[SETTINGS.publisherName] as string;
-  const commonName = subject.match(/^CN=("(?:[^"]|"")*"|[^,]*)(?:,|$)/)?.[1];
-  const unquoted = commonName?.startsWith('"')
-    ? commonName.slice(1, -1).replace(/""/g, '"')
-    : commonName?.trim();
-  if (unquoted !== publisher) {
+  if (commonNameOf(subject) !== publisher) {
     throw new Error(
       `${SUBJECT_VARIABLE} must be the certificate's full subject, starting ` +
         `with CN=${publisher} (from ${SETTINGS.publisherName}), for example ` +
@@ -160,14 +191,35 @@ export const readSigningSettings = (
   }
 
   return {
-    signing: {
-      endpoint: env[SETTINGS.endpoint] as string,
-      codeSigningAccountName: env[SETTINGS.codeSigningAccountName] as string,
-      certificateProfileName: env[SETTINGS.certificateProfileName] as string,
-      publisherName: env[SETTINGS.publisherName] as string,
-    },
+    signing: accountIn(env),
     updateUrl: updateUrl.toString(),
   };
+};
+
+/**
+ * The signing account alone, when all of it is here: what signing a file
+ * takes, for the bridge, which ships unsigned but carries the same NSIS
+ * plug-ins (sign-nsis-plugins.ts). The bridge always has the publisher, so
+ * nothing else set means no account; part of the account is a mistake.
+ */
+export const readSigningAccount = (
+  env: NodeJS.ProcessEnv = process.env,
+): ISigningSettings | undefined => {
+  const account = [...Object.values(SETTINGS), ...CREDENTIALS];
+  const missing = account.filter((name) => !env[name]);
+  if (missing.length === 0) return accountIn(env);
+  if (
+    account.every(
+      (name) => name === SETTINGS.publisherName || missing.includes(name),
+    )
+  ) {
+    return undefined;
+  }
+  throw new Error(
+    `The signing account is partly configured, which is almost certainly a mistake.\n` +
+      `Missing: ${missing.join(', ')}\n` +
+      'Set all of them to sign the NSIS plug-ins, or none of them.',
+  );
 };
 
 export const toBuilderArgs = (settings: IReleaseSettings): string[] => [
@@ -178,7 +230,76 @@ export const toBuilderArgs = (settings: IReleaseSettings): string[] => [
   // path adds one, and it can add only this generic HTTPS feed.
   '--config.publish.provider=generic',
   `--config.publish.url=${settings.updateUrl}`,
+  // signed.yml, never latest.yml: that name carries the bridge for 2.4.x.
+  `--config.publish.channel=${SIGNED_UPDATE_CHANNEL}`,
 ];
+
+/**
+ * How to start the pnpm that started this build again, without a shell.
+ *
+ * pnpm up to 10 is a JavaScript file run by Node. pnpm 11 ships as a native
+ * program (`@pnpm/exe`), and `npm_execpath` names its `pnpm.exe`; accepting
+ * only a script refused every signed build on it. A `.cmd` or `.ps1` shim is
+ * still refused: Node will not start one without a command shell, and a shell
+ * would re-parse every argument passed through it.
+ */
+export const pnpmLauncher = (
+  execPath: string | undefined,
+  nodePath: string,
+): { command: string; prefix: string[] } | undefined => {
+  if (!execPath) return undefined;
+  const extension = path.extname(execPath).toLowerCase();
+  if (['.js', '.cjs', '.mjs'].includes(extension)) {
+    return { command: nodePath, prefix: [execPath] };
+  }
+  // A native binary: pnpm.exe on Windows, an extensionless file elsewhere.
+  if (extension === '.exe' || extension === '') {
+    return { command: execPath, prefix: [] };
+  }
+  return undefined;
+};
+
+/** Where electron-builder leaves the packaged app's resources. */
+export const PACKAGED_RESOURCES = 'release/build/win-unpacked/resources';
+
+/**
+ * The packaged engine, its helper, the APO installer, every FluidEQ program
+ * and the runtimes beside the engine, as shipped.
+ */
+export const readPackagedEngine = (resources: string): IPackagedEngine => {
+  const native = path.join(resources, 'native');
+  const engine = path.join(native, 'FluidEQ-Engine.dll');
+  const apo = path.join(resources, 'equalizer-apo', 'equalizer-apo-setup.exe');
+  const entries = fs.readdirSync(native, { withFileTypes: true });
+  const signatureOf = (file: string) => ({
+    name: path.relative(path.dirname(resources), file),
+    signature: readAuthenticode(file),
+  });
+  return {
+    programs: [
+      path.join(path.dirname(resources), 'FluidEQ.exe'),
+      ...entries
+        .filter(
+          (entry) => entry.isFile() && /^FluidEQ-.*\.exe$/i.test(entry.name),
+        )
+        .map((entry) => path.join(native, entry.name)),
+    ].map(signatureOf),
+    runtimes: entries
+      .filter(
+        (entry) =>
+          entry.isFile() &&
+          /\.dll$/i.test(entry.name) &&
+          entry.name.toLowerCase() !== 'fluideq-engine.dll',
+      )
+      .map((entry) => signatureOf(path.join(native, entry.name))),
+    engine: fs.readFileSync(engine),
+    engineSignature: readAuthenticode(engine),
+    helper: fs.readFileSync(
+      path.join(resources, 'native', 'FluidEQ-Engine-Setup.exe'),
+    ),
+    apoInstaller: fs.existsSync(apo) ? fs.readFileSync(apo) : undefined,
+  };
+};
 
 /** Where electron-builder leaves the updater's configuration. */
 export const APP_UPDATE_YML =
@@ -202,6 +323,34 @@ export const APP_UPDATE_YML =
  * discovered by a user months later who cannot update. So the build fails here
  * instead.
  */
+/**
+ * The publisher names app-update.yml carries.
+ *
+ * electron-builder writes the key as a block list, `publisherName:` and then
+ * `  - Ivan Carmenates Garcia` on the next line, which is what the updater
+ * reads. Reading only `key: value` took the list's dash for part of the name
+ * and refused the first real signed build. A single value on the key's own
+ * line is read too; a flow list (`[a, b]`) is read as one odd name, so it is
+ * refused rather than half-understood.
+ */
+const publishersIn = (
+  yaml: string,
+  unquote: (raw: string | undefined) => string | undefined,
+): string[] => {
+  const lines = yaml.split(/\r?\n/);
+  const at = lines.findIndex((line) => /^publisherName:/.test(line));
+  if (at < 0) return [];
+  const inline = lines[at].slice('publisherName:'.length).trim();
+  if (inline) return [unquote(inline) ?? inline];
+  const names: string[] = [];
+  for (const line of lines.slice(at + 1)) {
+    const item = line.match(/^[ \t]+-[ \t]+(.+?)[ \t]*$/);
+    if (!item) break;
+    names.push(unquote(item[1]) ?? item[1]);
+  }
+  return names;
+};
+
 export const verifyUpdateConfig = (
   yaml: string,
   settings: IReleaseSettings,
@@ -212,16 +361,21 @@ export const verifyUpdateConfig = (
   const unquote = (raw: string | undefined) =>
     raw?.replace(/^(["'])(.*)\1$/, '$2');
 
-  const publisher = unquote(value('publisherName'));
-  if (!publisher) {
+  const publishers = publishersIn(yaml, unquote);
+  const expected = settings.signing.publisherName;
+  if (publishers.length === 0) {
     problems.push(
       'app-update.yml has no publisherName, so the updater will not verify ' +
         'signatures at all and would accept an unsigned installer.',
     );
-  } else if (publisher !== settings.signing.publisherName) {
+  } else if (publishers.length !== 1 || publishers[0] !== expected) {
+    // More than one name is refused as well: the updater accepts an installer
+    // signed by ANY name on the list, so a second one widens who can ship.
     problems.push(
-      `app-update.yml says publisherName ${publisher}, but this build signed ` +
-        `as "${settings.signing.publisherName}". Updates would be rejected.`,
+      `app-update.yml says publisherName ${publishers
+        .map((name) => `"${name}"`)
+        .join(', ')}, but this build signed as "${expected}" alone. ` +
+        'Updates would be rejected, or accepted from someone else.',
     );
   }
 
@@ -239,6 +393,15 @@ export const verifyUpdateConfig = (
     problems.push(
       `app-update.yml points to "${updateUrl || 'no URL'}", but this build ` +
         `was configured for "${settings.updateUrl}".`,
+    );
+  }
+
+  const channel = unquote(value('channel'));
+  if (channel !== SIGNED_UPDATE_CHANNEL) {
+    problems.push(
+      `app-update.yml names the "${channel || 'latest'}" channel. The signed ` +
+        `line reads ${SIGNED_UPDATE_CHANNEL}.yml; latest.yml belongs to the ` +
+        'bridge that 2.4.x copies take.',
     );
   }
 
@@ -298,7 +461,15 @@ if (require.main === module) {
     console.log(
       `Dynamic Lighting identity publisher: ${process.env[SUBJECT_VARIABLE]}`,
     );
-    console.log(`Updates will be fetched from: ${release.updateUrl}`);
+    console.log(
+      `Updates will be fetched from: ${release.updateUrl}${SIGNED_UPDATE_CHANNEL}.yml`,
+    );
+    if (release.updateUrl !== SIGNED_UPDATE_FEED_URL) {
+      // A test feed. Never a release: installed copies would follow it.
+      console.log(
+        'TEST FEED: this build updates from a test repository, not the public releases. Do not publish it.',
+      );
+    }
     console.log(`Publish this alongside the installer: ${apoSource}`);
     if (mandatoryArgs.length > 0) {
       // Said out loud. This is the one build setting whose effect lands on
@@ -309,19 +480,46 @@ if (require.main === module) {
       );
     }
 
-    const pnpmScript = process.env.npm_execpath;
-    if (!pnpmScript || !/\.[cm]?js$/i.test(pnpmScript)) {
+    const pnpm = pnpmLauncher(process.env.npm_execpath, process.execPath);
+    if (!pnpm) {
       console.error(
-        'Cannot locate the pnpm script that started this build. Run it as ' +
+        'Cannot locate the pnpm that started this build. Run it as ' +
           '"pnpm package:signed" so the signed packaging command can be ' +
           'launched without an unsafe command shell.',
       );
       process.exit(1);
       return;
     }
+    // The engine is signed before the packaging's own native build, which
+    // then gives the helper the signed file's digest (sign-engine.ts).
+    try {
+      const how = signEngineBeforePackaging(
+        () =>
+          spawnSync(pnpm.command, [...pnpm.prefix, 'build:native-dsp'], {
+            stdio: 'inherit',
+          }).status === 0,
+        (dll) => signEngineDll(path.resolve(dll), release.signing),
+      );
+      console.log(
+        how === 'kept'
+          ? `The engine is already signed by "${release.signing.publisherName}"; kept as it is.`
+          : `Signed the engine as "${release.signing.publisherName}".`,
+      );
+      console.log(
+        describePluginReport(
+          signNsisPluginsBeforePackaging(release.signing, pnpm),
+          release.signing.publisherName,
+        ),
+      );
+    } catch (error) {
+      console.error((error as Error).message);
+      process.exit(1);
+      return;
+    }
+
     const child = spawn(
-      process.execPath,
-      [pnpmScript, 'package', ...toBuilderArgs(release), ...mandatoryArgs],
+      pnpm.command,
+      [...pnpm.prefix, 'package', ...toBuilderArgs(release), ...mandatoryArgs],
       { stdio: 'inherit' },
     );
     child.on('exit', (code) => {
@@ -361,7 +559,32 @@ if (require.main === module) {
         `Verified: updates come from ${release.updateUrl} and must be signed ` +
           `by "${release.signing.publisherName}".`,
       );
-      process.exit(signReleaseFeed() ? 0 : 1);
+
+      let engineProblems: string[];
+      try {
+        engineProblems = packagedEngineProblems(
+          readPackagedEngine(PACKAGED_RESOURCES),
+          release.signing.publisherName,
+          APO_INSTALLER_SHA256,
+        );
+      } catch (error) {
+        engineProblems = [(error as Error).message];
+      }
+      if (engineProblems.length > 0) {
+        console.error(
+          `\nThe installer is signed, but its engine is not ready to ship:\n\n` +
+            engineProblems.map((line) => `  - ${line}`).join('\n\n') +
+            '\n\nDo not ship this build.',
+        );
+        process.exit(1);
+        return;
+      }
+      console.log(
+        `Verified: the engine is signed by "${release.signing.publisherName}", ` +
+          'its helper was built for it, and the Equalizer APO installer is ' +
+          'the upstream file.',
+      );
+      process.exit(signReleaseFeed({ feedPath: SIGNED_FEED_YML }) ? 0 : 1);
     });
   })();
 }

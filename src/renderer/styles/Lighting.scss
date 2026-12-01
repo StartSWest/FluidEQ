@@ -26,7 +26,10 @@ $windows-blue: #8ec5ff;
   flex-direction: column;
   gap: $spacing-m;
   min-height: 0;
-  padding: $spacing-m 4px $spacing-s;
+  // 2px over the first line for a focus ring, as the Gallery and the Studio
+  // keep: the card's own inset already puts that line where the Library's
+  // bar stands (`PlusRail.scss`).
+  padding: 2px 4px $spacing-s;
   overflow-y: auto;
   overscroll-behavior: contain;
   @include slim-scrollbar;
@@ -204,10 +207,6 @@ $windows-blue: #8ec5ff;
   min-width: 0;
 
   .switch {
-    --switch-width: 38px;
-    --switch-height: 22px;
-    --switch-thumb: 14px;
-    --switch-inset: 4px;
     flex: 0 0 auto;
   }
 }
@@ -349,7 +348,7 @@ $windows-blue: #8ec5ff;
   place-items: center;
   width: 22px;
   height: 22px;
-  color: $amber;
+  color: $ink-caution;
   border-radius: 50%;
   background: color-mix(in srgb, $amber 18%, transparent);
   font-size: $text-small;
@@ -406,6 +405,16 @@ $windows-blue: #8ec5ff;
 
 // ---------------------------------------------------------------- cards
 
+// FLAT (Ivan, 2026-11-18, of this page: "fix the spacing and remove some of
+// the lines, make it clean"), as the Studio's Tune tab is: the two columns
+// stand on space under the desk, with no hairline over each, and the
+// sections inside them (master, fine tuning, when music stops) are parted
+// by space alone.
+.lighting-columns > .studio-card {
+  padding-top: 0;
+  border-top: 0;
+}
+
 .lighting-columns {
   display: flex;
   flex-wrap: wrap;
@@ -445,7 +454,7 @@ $windows-blue: #8ec5ff;
   padding: 8px 10px;
   border: 1px solid transparent;
   border-radius: $radius-s;
-  background: rgba($white, 0.03);
+  background: color-mix(in srgb, $edge-tint 3%, transparent);
   transition: opacity $motion-fast $ease-out;
 
   &.is-muted {
@@ -471,8 +480,7 @@ $windows-blue: #8ec5ff;
   cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 4px;
+    @include focus-outline(4px);
   }
 
   &:disabled {
@@ -494,7 +502,7 @@ $windows-blue: #8ec5ff;
   padding: 12px 14px;
   border: 1px solid $card-edge;
   border-radius: $radius-xs;
-  background: rgba($white, 0.025);
+  background: color-mix(in srgb, $edge-tint 2.5%, transparent);
 }
 
 .lighting-scene-bar__identity {
@@ -525,7 +533,7 @@ $windows-blue: #8ec5ff;
   flex: 0 0 auto;
   width: 40px;
   height: 40px;
-  border: 1px solid rgba($white, 0.18);
+  border: 1px solid color-mix(in srgb, $edge-tint 18%, transparent);
   border-radius: $radius-xs;
 }
 
@@ -537,9 +545,7 @@ $windows-blue: #8ec5ff;
 .lighting-master {
   display: grid;
   gap: 14px;
-  padding-top: 18px;
-  margin-top: 14px;
-  border-top: 1px solid $border-subtle;
+  margin-top: 24px;
 }
 .lighting-editor__head {
   align-items: flex-start;
@@ -591,7 +597,7 @@ $windows-blue: #8ec5ff;
   text-align: left;
   border: 1px solid $card-edge;
   border-radius: $radius-s;
-  background: rgba($white, 0.025);
+  background: color-mix(in srgb, $edge-tint 2.5%, transparent);
   cursor: pointer;
 
   svg {
@@ -608,7 +614,7 @@ $windows-blue: #8ec5ff;
     overflow-wrap: anywhere;
   }
   &:hover {
-    background: rgba($white, 0.055);
+    background: color-mix(in srgb, $edge-tint 5.5%, transparent);
   }
   &.is-selected {
     color: $text-primary;
@@ -619,8 +625,7 @@ $windows-blue: #8ec5ff;
     color: var(--accent);
   }
   &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    @include focus-outline(2px);
   }
 }
 
@@ -633,8 +638,7 @@ $windows-blue: #8ec5ff;
   flex: 1 1 auto;
 }
 .lighting-fine {
-  padding-top: 12px;
-  border-top: 1px solid $border-subtle;
+  padding-top: 6px;
 }
 .lighting-fine summary {
   color: $text-faint;
@@ -656,8 +660,7 @@ $windows-blue: #8ec5ff;
 .lighting-idle {
   display: grid;
   gap: 16px;
-  padding-top: 16px;
-  border-top: 1px solid $border-subtle;
+  padding-top: 10px;
 }
 .lighting-idle__choices {
   display: flex;
@@ -734,7 +737,7 @@ $windows-blue: #8ec5ff;
   gap: 6px;
   padding: 2px 9px;
   color: $text-dim;
-  border: 1px solid rgba($white, 0.08);
+  border: 1px solid color-mix(in srgb, $edge-tint 8%, transparent);
   border-radius: $radius-xs;
   font-size: $text-micro;
   white-space: nowrap;
@@ -749,7 +752,7 @@ $windows-blue: #8ec5ff;
 }
 
 .lighting-route--synapse {
-  color: color-mix(in srgb, $active 80%, $white);
+  color: readable-ink(color-mix(in srgb, $active 80%, $white));
   border-color: color-mix(in srgb, $active 30%, transparent);
   background: color-mix(in srgb, $active 9%, transparent);
 
@@ -793,13 +796,6 @@ $windows-blue: #8ec5ff;
   flex: 0 0 auto;
   justify-content: flex-end;
   width: 38px;
-
-  .switch {
-    --switch-width: 34px;
-    --switch-height: 20px;
-    --switch-thumb: 12px;
-    --switch-inset: 4px;
-  }
 }
 
 .lighting-devices__searching,

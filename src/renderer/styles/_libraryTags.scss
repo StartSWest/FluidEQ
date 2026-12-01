@@ -1,0 +1,574 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'theme' as *;
+@use 'themeMixins' as *;
+@use 'libraryTokens' as *;
+
+// *** The tag editor ***********************************************************
+//
+// The Library's own surfaces and nothing new (the mockup, Ivan 2026-11-15):
+// the quiet field for every box, the studio's steps of light, the one mark
+// for "here", the app's checkbox, switch and segmented control, and its two
+// buttons — the lit primary for the one to press, the quiet outline for the
+// rest.
+
+$tags-panel-width: 392px;
+
+// *** On a light window *******************************************************
+//
+// The changed and added states as tints of their ink (`$tags-changed-fill`,
+// `$tags-added-fill`): 8% of each on white, where the dark window's 16% of
+// the accent and 11% of the green were washes the inks read at 3.8 to 4.2:1
+// on; at 8% the accent's ink is 4.7:1 and the green's 5.1:1, and a changed
+// row still reads as lit. An album field Fix typed into, and the file's
+// accent chip, wear that tint too: the chosen-row fill they wear on a dark
+// window (22%) took their words to 3.8:1 on white. "missing" drops the softening the dark window gives its
+// amber light: the deep amber is the word itself.
+:root[data-window-ink='dark'] {
+  --tags-changed-share: 8%;
+  --tags-added-share: 8%;
+
+  // The quiet inks (`$studio-t2`, `$studio-t3`: the sheet's headings, the
+  // counts, the times, the placeholders): 44% of the ink was #999 on white,
+  // 2.8:1, where the same share reads 4.1:1 on the dark window. 62% is
+  // #717171, 4.8:1 on a pane and 4.5:1 on the sheet's heading row, and t2
+  // moves with it (72%, 6.8:1) so the two stay a step apart. On the
+  // editor's own surfaces only: the rest of the Library and the app still
+  // wear the shipped shares on white.
+  .library-tags-set,
+  .library-tags-panel,
+  .library-tags-card,
+  .library-tags-line {
+    --studio-t2-share: 72%;
+    --studio-t3-share: 62%;
+  }
+
+  // An added field is edited too, and keeps its green. The line Fix puts
+  // over the album says it wears the changed fields' colour, and does.
+  .library-tags-album__field.is-edited:not(.is-added) .library-tags__box,
+  .library-tags__chip.is-accent,
+  .library-tags-set__fixed:not(.is-nothing) {
+    background: $tags-changed-fill;
+  }
+
+  .library-tags-sheet td.is-empty .library-tags-sheet__cell::placeholder {
+    opacity: 1;
+  }
+}
+
+// *** The side panel: one song, or the files a write could not finish ********
+
+.library-tags-panel {
+  display: flex;
+  width: $tags-panel-width;
+  min-width: 0;
+  min-height: 0;
+  flex: 0 0 auto;
+  flex-direction: column;
+  color: $text-primary;
+  animation: library-tags-panel-in 180ms ease-out backwards;
+}
+
+@keyframes library-tags-panel-in {
+  from {
+    opacity: 0;
+    translate: 16px 0;
+  }
+}
+
+.library-workspace.has-tag-panel .library-side,
+.library-workspace.has-changes-panel .library-side {
+  border-left: 1px solid $studio-hair;
+}
+
+// Where Up Next is a sheet over the shelf (`has-up-next-floating`), a tag
+// panel still stands beside the page: laid over it, the list of changes
+// covered the very fields it describes, and drew through them. Under a
+// tablet's width the panel is the sheet below instead.
+@container library (min-width: #{$bp-md}) {
+  .library-workspace.has-up-next-floating:is(.has-tag-panel, .has-changes-panel)
+    .library-side {
+    position: relative;
+    inset: auto;
+    grid-column: 3;
+    grid-row: 1;
+    overflow: visible;
+    border-left: 1px solid $studio-hair;
+    pointer-events: auto;
+  }
+}
+
+// Up Next gives the column up at once to a tag panel: folding, it slid out
+// over the panel sliding in, and the two stood together for a moment. Kept
+// mounted, it comes back exactly as it was.
+.library-workspace.has-tag-panel .library-up-next,
+.library-workspace.has-changes-panel .library-up-next {
+  display: none;
+}
+
+// *** What a Save would do, beside the album page *****************************
+
+.library-tags-changes {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 4px 16px 16px;
+
+  section {
+    display: grid;
+  }
+
+  .library-tags__group {
+    margin: 14px 0 6px;
+  }
+}
+
+.library-tags-changes__none {
+  margin: 16px 0 0;
+  color: $studio-t3;
+  font-size: $studio-text-tree;
+  line-height: 1.5;
+}
+
+.library-tags-changes__row {
+  display: grid;
+  // A fixed last column: each row is its own grid, and "1 canción" beside
+  // "8 canciones" moved the values of one row off the others'.
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) 88px;
+  align-items: baseline;
+  gap: 2px 10px;
+  padding: 7px 0;
+  box-shadow: inset 0 -1px 0 $studio-hair;
+  font-size: $studio-text-tree;
+
+  &.is-song {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+    padding: 4px 0;
+    box-shadow: none;
+  }
+}
+
+.library-tags-changes__field {
+  color: $studio-t2;
+  font-size: $studio-text-meta;
+  @include truncate;
+}
+
+.library-tags-changes__songs {
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.library-tags-changes__value {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  overflow-wrap: anywhere;
+
+  del {
+    color: $studio-t3;
+    font-size: $studio-text-meta;
+    text-decoration-color: color-mix(in srgb, $ink-removed 70%, transparent);
+  }
+
+  ins {
+    color: $secondary-light;
+    text-decoration: none;
+
+    // What fills an empty field: an addition, in green.
+    &.is-added {
+      color: $ink-added;
+    }
+  }
+}
+
+.library-tags-changes__gone {
+  color: $ink-caution;
+  font-size: $studio-text-meta;
+}
+
+.library-tags-changes__song {
+  display: grid;
+  padding: 8px 0;
+  box-shadow: inset 0 -1px 0 $studio-hair;
+
+  > b {
+    margin-bottom: 2px;
+    font-size: $studio-text-tree;
+    font-weight: $weight-semibold;
+    @include truncate;
+  }
+}
+
+// Under a tablet's width the panel is the whole card, as a sheet over the
+// shelf: 392px beside a list that narrow would leave the list a sliver.
+@container library (max-width: #{$bp-md}) {
+  .library-workspace.has-tag-panel .library-side {
+    position: absolute;
+    z-index: 20;
+    inset: 0;
+    grid-column: 1 / -1;
+    border-left: 0;
+    background:
+      linear-gradient($surface-section, $surface-section), $surface-base;
+  }
+
+  .library-tags-panel {
+    width: 100%;
+  }
+
+  // The list of changes has no room beside a page this narrow, and as a
+  // sheet it would cover the page it describes: the page's own colours and
+  // struck values say the same there.
+  .library-workspace.has-changes-panel:not(.has-tag-panel) .library-side {
+    display: none;
+  }
+}
+
+.library-tags-panel__head {
+  display: flex;
+  min-height: 52px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 16px;
+  box-shadow: inset 0 -1px 0 $studio-hair;
+
+  h3 {
+    display: flex;
+    min-width: 0;
+    margin: 0 auto 0 0;
+    align-items: baseline;
+    gap: 8px;
+    font-size: $studio-text-row;
+    font-weight: $weight-bold;
+
+    span {
+      color: $studio-t3;
+      font-size: $studio-text-meta;
+      font-weight: $weight-semibold;
+      white-space: nowrap;
+    }
+  }
+}
+
+.library-tags-panel__body {
+  min-height: 0;
+  flex: 1 1 auto;
+  padding: 16px 16px 24px;
+  overflow: auto;
+  @include slim-scrollbar;
+}
+
+.library-tags-panel__foot {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 10px 16px;
+  box-shadow: inset 0 1px 0 $studio-hair;
+}
+
+.library-tags-panel__what {
+  display: flex;
+  min-width: 0;
+  margin-right: auto;
+  flex: 1 1 140px;
+  flex-direction: column;
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+
+  b {
+    color: $text-primary;
+    font-size: $studio-text-tree;
+    font-weight: $weight-semibold;
+  }
+}
+
+.library-tags__icon-button {
+  display: grid;
+  width: $control-height-xs;
+  height: $control-height-xs;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border-radius: $radius-xs;
+  cursor: pointer;
+  transition:
+    background 130ms ease,
+    color 130ms ease;
+  @include button-plain;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.library-tags__state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 24px 0;
+  color: $studio-t2;
+  font-size: $studio-text-tree;
+}
+
+// *** Who: the cover and the song's name ***************************************
+
+.library-tags__who {
+  margin-bottom: 4px;
+}
+
+.library-tags__cover {
+  display: grid;
+  align-items: start;
+  gap: 14px;
+
+  &.is-panel {
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
+
+  &.is-set {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+.library-tags__cover-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: $radius-l;
+  background: $studio-raise;
+
+  .is-panel & {
+    width: 112px;
+    height: 112px;
+  }
+
+  .is-set & {
+    width: 168px;
+    height: 168px;
+    border-radius: $radius-xl;
+  }
+
+  .library-cover-art,
+  .library-cover-art img {
+    width: 100%;
+    height: 100%;
+  }
+
+  &.is-drag-over {
+    box-shadow: 0 0 0 2px $secondary-default;
+  }
+}
+
+.library-tags__cover-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.library-tags__cover-none {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  color: $studio-t3;
+
+  svg {
+    width: 36%;
+    height: 36%;
+  }
+}
+
+// The picture is the button: one press opens Choose, Paste and Remove.
+.library-tags__cover-button {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// "Change" along the picture's foot, under the pointer and on focus.
+.library-tags__cover-change {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: color-mix(in srgb, $surface-base 82%, transparent);
+  color: $text-primary;
+  font-size: $studio-text-meta;
+  font-weight: $weight-semibold;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 130ms ease;
+
+  svg {
+    width: 15px;
+    height: 15px;
+    color: $secondary-light;
+  }
+
+  .library-tags__cover-button:hover &,
+  .library-tags__cover-button:focus-visible &,
+  .library-tags__cover-button[aria-expanded='true'] & {
+    opacity: 1;
+  }
+}
+
+// The songs' own covers in the cover menu, one press to give one to all.
+.library-tags__cover-choices {
+  display: grid;
+  grid-template-columns: repeat(4, 56px);
+  gap: 6px;
+  padding: 2px 6px 6px;
+}
+
+.library-list__menu .library-tags__cover-choice {
+  display: block;
+  overflow: hidden;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border-radius: $radius-m;
+  background: $studio-raise;
+  box-shadow: inset 0 0 0 1px $studio-hair;
+
+  .library-cover-art,
+  .library-cover-art img {
+    width: 100%;
+    height: 100%;
+  }
+
+  &:hover {
+    box-shadow: inset 0 0 0 1px $edge-hover;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// The drop hint over the picture while a file is dragged over it.
+.library-tags__cover-drop {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  place-items: center;
+  gap: 4px;
+  padding: 8px;
+  background: color-mix(in srgb, $surface-base 78%, transparent);
+  color: $text-primary;
+  font-size: $studio-text-meta;
+  font-weight: $weight-semibold;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 130ms ease;
+  pointer-events: none;
+
+  svg {
+    width: 20px;
+    height: 20px;
+    color: $secondary-light;
+  }
+
+  .library-tags__cover-frame.is-drag-over & {
+    opacity: 1;
+  }
+}
+
+.library-tags__cover-side {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 8px;
+}
+
+.library-tags__who-text {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.library-tags__who-name {
+  font-size: $studio-text-lead;
+  font-weight: $weight-semibold;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.library-tags__who-sub {
+  color: $studio-t2;
+  font-size: $studio-text-tree;
+}
+
+.library-tags__who-cover {
+  margin-top: 4px;
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+}
+
+// *** A suggestion in place ****************************************************
+
+.library-tags__tip {
+  display: grid;
+  margin-top: 14px;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 10px 12px;
+  border-radius: $radius-m;
+  background: $studio-surface;
+  color: $studio-t2;
+  font-size: $studio-text-tree;
+
+  > svg {
+    width: 16px;
+    height: 16px;
+    color: $secondary-default;
+  }
+}

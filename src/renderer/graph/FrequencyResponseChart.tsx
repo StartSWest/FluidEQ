@@ -23,15 +23,13 @@ import {
   isBandEnabled,
   MAX_FREQUENCY,
   MAX_GAIN,
-  MAX_QUALITY,
   MIN_FREQUENCY,
   MIN_GAIN,
-  MIN_QUALITY,
   NO_GAIN_FILTER_TYPES,
   TApoLayer,
 } from 'common/constants';
 import { SelectionMode } from 'common/bandSelection';
-import { getEqMode, getMainBandQ } from 'common/eqMode';
+import { getEqMode } from 'common/eqMode';
 import { ErrorDescription } from 'common/errors';
 import { GRAPH_PALETTES, GraphPalette } from 'common/graphStyles';
 import { TranslationKey } from 'common/i18n';
@@ -47,13 +45,13 @@ import {
 import Spinner from 'renderer/icons/Spinner';
 import { isLockedLookId, isPremiumLookId } from 'common/scenePacks';
 import { isMemberLookId } from 'common/memberScenes';
-import { useUsableMemberScenes } from 'renderer/utils/memberScenes';
 import { requestAccountPanel } from 'renderer/account/accountPanel';
 import PaletteIcon from 'renderer/icons/PaletteIcon';
 import {
   FilterActionEnum,
   useFluidEqContext,
 } from 'renderer/utils/FluidEqContext';
+import { useFluidEqSmartEq } from 'renderer/utils/fluidEqSmartEq';
 import { setFrequency, setGain, setQuality } from 'renderer/utils/equalizerApi';
 import { useCurrentEngine } from '../utils/audioEngineContext';
 import {
@@ -68,16 +66,12 @@ import {
 } from './ChartController';
 import { getLineGainAtFrequency } from './utils';
 import bellGainAt from './bellDrag';
-import {
-  GRID_BOTTOM_MARGIN,
-  GRID_SIDE_MARGIN,
-  plotTopMargin,
-} from './plotMargins';
-import { publishPlotGeometry, withdrawPlotGeometry } from './plotGeometry';
+import qualityWheelEdits from './qualityWheel';
+import { GRID_BOTTOM_MARGIN, plotTopMargin } from './plotMargins';
 import {
   useLiveAudioCapture,
   useLiveAudioControl,
-  useLiveAudioFrame,
+  useLiveAudioFrameSelector,
 } from '../audio/LiveAudioContext';
 import { SILENT_WAVEFORM } from './liveSpectrumFrames';
 import { getBandColor } from '../utils/bandColors';
@@ -92,19 +86,14 @@ import {
   setGraphLook,
   setGraphPalette,
   setGraphView,
-  toggleGraphExpanded,
   toggleGraphFullScreen,
-  toggleGraphCoverage,
   toggleGraphMeter,
-  toggleTitlebarWave,
   toggleGraphGrid,
-  toggleFullScreenTopBar,
   cycleGraphContents,
+  setGraphContents,
   useGraphContents,
   useGraphFullScreen,
-  useGraphCoverageHidden,
   useGraphMeterHidden,
-  useTitlebarWaveHidden,
   useGraphGridHidden,
   useGraphWaveHidden,
   useHiddenCurves,
@@ -118,16 +107,24 @@ import {
   useGraphWavePosition,
   useWaveOrientation,
   useGraphView,
-  useFullScreenTopBar,
   useLiveOutputSolo,
   useGraphLook,
   useGraphPalette,
   useIsPaletteSelectable,
   useSceneLook,
+  useSelectedSceneLookId,
   useSelectedLookId,
 } from '../utils/graphStyle';
+import { useLookColouringAvailable } from '../utils/windowInk';
+import {
+  toggleFullScreenTopBar,
+  useFullScreenTopBar,
+} from '../utils/fullScreenPins';
+import FullScreenToggles from '../widgets/FullScreenToggles';
+import ViewBar from '../widgets/ViewBar';
 import { setChromeHeld } from '../utils/idleChrome';
 import useIsGraphChromeIdle from './graphChromeIdle';
+import GraphCornerLegend, { ICurveChip } from './GraphCornerLegend';
 import viewAfterPlotDoubleClick from './plotDoubleClick';
 import {
   MAX_OVERLAY_BLUR,
@@ -135,6 +132,7 @@ import {
   setOverlayBlur,
   setOverlayOpacity,
   useOverlayBlur,
+  setGraphSceneBlur,
   useOverlayOpacity,
 } from '../utils/graphOverlay';
 import { useCustomLooks } from '../utils/customLooks';
@@ -149,18 +147,24 @@ import { useTranslation } from '../utils/I18nContext';
 import FILTER_TYPE_NAME_KEYS from '../utils/filterTypeNames';
 import LookDesigner from '../components/LookDesigner';
 import { ROW_ORDER } from '../components/activeLayerList';
-import GraphAutoCycle from './GraphAutoCycle';
-import SceneLikeButton from './SceneLikeButton';
-import SceneTintMenu from './SceneTintMenu';
+import {
+  useGraphAutoCycle,
+  useGraphAutoCycleSeconds,
+} from '../utils/graphAutoCycle';
 import { isGraphWaveDrawn } from './graphScenePlace';
 import GraphUpdateNotice from './GraphUpdateNotice';
 import GraphWallpaperToggle from './GraphWallpaperToggle';
 import LightingToggle from './LightingToggle';
 import GraphViewMenu from './GraphViewMenu';
 import useResponseCurves from './useResponseCurves';
-import shownCurves from './shownCurves';
+import usePresetEditPoints from '../eq/ownPresets/usePresetEditPoints';
+import { shownCurvesFor } from '../eq/ownPresets/presetEditCurves';
+import {
+  readPresetEditSession,
+  selectDraftBands,
+} from '../eq/ownPresets/presetEditSession';
 import isOwnAnimationEnd from '../utils/ownAnimationEnd';
-import LookPicker from './LookPicker';
+import GraphGallery, { GraphGalleryKeys } from './GraphGallery';
 import liveTraceCurves from './liveTraceCurves';
 import { useWindowMode } from '../player/windowModeStore';
 import { hasHeadphoneLayer } from '../../common/headphone';
@@ -238,15 +242,21 @@ const LookAnnouncement = () => {
     onAnimationEnd,
   } = useMomentaryHold<HTMLSpanElement>(LOOK_ANNOUNCEMENT_HOLD);
   const knownRef = useRef<string | null>(null);
+  // A scene is named by its own loading and state, never by a look's name:
+  // a scene selection carries no look of its own to announce.
+  const sceneChosen = useSelectedSceneLookId() !== undefined;
 
-  const name = look.isCustom
-    ? look.label
-    : [
-        t(`graph.styleName.${look.style}` as TranslationKey),
-        look.palette === 'signal' ? '' : t(PALETTE_LABEL_KEYS[look.palette]),
-      ]
-        .filter(Boolean)
-        .join(' · ');
+  let name = '';
+  if (!sceneChosen) {
+    name = look.isCustom
+      ? look.label
+      : [
+          t(`graph.styleName.${look.style}` as TranslationKey),
+          look.palette === 'signal' ? '' : t(PALETTE_LABEL_KEYS[look.palette]),
+        ]
+          .filter(Boolean)
+          .join(' · ');
+  }
 
   useEffect(() => {
     if (knownRef.current === null) {
@@ -257,6 +267,9 @@ const LookAnnouncement = () => {
       return undefined;
     }
     knownRef.current = name;
+    if (!name) {
+      return undefined;
+    }
     // The name stays through the fade, or there would be nothing left to
     // fade away — clearing it when the hold ends cuts the fade at the
     // instant it starts.
@@ -302,133 +315,15 @@ const LookAnnouncement = () => {
  */
 
 /**
- * One legend chip: the name of a curve, its colour, and the switch that shows
- * or hides it.
- *
- * A component rather than six copies of the same markup because the pressed
- * state, the title and the class all move together — and because every one of
- * them subscribes to the same store, which is a line of hook per chip if they
- * are written out by hand.
- */
-const CurveLegend = ({
-  curve,
-  label,
-}: {
-  curve: TGraphCurve;
-  label: string;
-}) => {
-  const { t } = useTranslation();
-  const hiddenCurves = useHiddenCurves();
-  const isHidden = hiddenCurves.includes(curve);
-  return (
-    <button
-      type="button"
-      className={`graph-legend graph-legend--${curve}${
-        isHidden ? ' is-hidden' : ''
-      }`}
-      aria-pressed={!isHidden}
-      title={t(isHidden ? 'graph.show' : 'graph.hide', { item: label })}
-      onClick={() => toggleGraphCurve(curve)}
-    >
-      {label}
-    </button>
-  );
-};
-
-interface ICurveChip {
-  curve: TGraphCurve;
-  label: string;
-}
-
-/**
- * The curve switches, when the row is too narrow to hold them.
- *
- * Six chips is a hundred and eighty pixels more than the strip has in a
- * half-width window, and the row is right-aligned over the plot, so the
- * overflow does not simply stop at an edge — it pushes the picker and the menu
- * off the left of the card. Behind one button they cost the width of the word.
- *
- * The same `CurveLegend` inside, not a second rendering of the same idea: the
- * pressed state, the colour and the hidden styling are the chip's, and a menu
- * that reimplemented them would be a menu that drifts.
- */
-const CurveLegendMenu = ({ chips }: { chips: ICurveChip[] }) => {
-  const { t } = useTranslation();
-  const [isOpen, setIsOpen] = useState(false);
-  const holder = useRef<HTMLSpanElement>(null);
-  // Folds back into the button when it closes, as every other menu does,
-  // rather than blinking out (`menu-out`).
-  const list = useRef<HTMLSpanElement>(null);
-  const exit = useExitAnimation(isOpen, 'menu-out', list);
-
-  useEffect(() => {
-    if (!isOpen) {
-      return undefined;
-    }
-    const onPointerDown = (event: MouseEvent) => {
-      if (!holder.current?.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setIsOpen(false);
-      }
-    };
-    window.addEventListener('mousedown', onPointerDown);
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('mousedown', onPointerDown);
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [isOpen]);
-
-  return (
-    <span className="graph-legend-menu" ref={holder}>
-      <button
-        type="button"
-        className={`graph-legend-menu__trigger${isOpen ? ' is-on' : ''}`}
-        aria-expanded={isOpen}
-        title={t('graph.curvesHint')}
-        onClick={() => setIsOpen((wasOpen) => !wasOpen)}
-      >
-        <svg viewBox="0 0 16 16" aria-hidden>
-          <path d="M1.5 11c2.2 0 3-6 5.2-6s3 6 5.2 6 2.6-3 2.6-3" />
-        </svg>
-        {t('graph.curves')}
-      </button>
-      {exit.present && (
-        <span
-          ref={list}
-          className="graph-legend-menu__list"
-          data-closing={exit.closing ? '' : undefined}
-          inert={exit.closing}
-          onAnimationEnd={exit.onAnimationEnd}
-        >
-          {chips.map((chip) => (
-            <CurveLegend
-              key={chip.curve}
-              curve={chip.curve}
-              label={chip.label}
-            />
-          ))}
-        </span>
-      )}
-    </span>
-  );
-};
-
-/**
  * The clip indication.
  *
  * Reads `isClipping` and only `isClipping` — a boolean that is true for a few
- * hundred milliseconds after the output rails and false the rest of the time, so
- * this renders the same nothing on almost every frame and React has nothing to
- * do with it.
+ * hundred milliseconds after the output rails and false the rest of the time,
+ * so it renders when that turns and on no other frame.
  */
 const LiveClipWarning = () => {
   const { t } = useTranslation();
-  const { isClipping } = useLiveAudioFrame();
+  const isClipping = useLiveAudioFrameSelector((frame) => frame.isClipping);
   return isClipping ? (
     <span className="graph-clip-warning" role="status">
       {t('graph.clip')}
@@ -469,11 +364,19 @@ const SilenceWatch = ({
 }: {
   onChange: (hasRecentAudio: boolean) => void;
 }) => {
-  const { points, waveform } = useLiveAudioFrame();
+  // Two answers read off every frame, rendering this only when one turns.
+  const hasFrame = useLiveAudioFrameSelector(
+    (frame) => frame.points.length > 0,
+  );
+  const waveformState = useLiveAudioFrameSelector(({ waveform }) => {
+    if (waveform === SILENT_WAVEFORM) {
+      return 'rest';
+    }
+    return waveform.length === 0 ? 'empty' : 'moving';
+  });
   const { error } = useLiveAudioControl();
-  const hasFrame = points.length > 0;
   const isAtRest =
-    waveform === SILENT_WAVEFORM || (waveform.length === 0 && error !== '');
+    waveformState === 'rest' || (waveformState === 'empty' && error !== '');
 
   useEffect(() => {
     if (hasFrame) {
@@ -496,24 +399,11 @@ const SilenceWatch = ({
 interface IFrequencyResponseChartProps {
   /** Controlled visibility for the active workspace tab. */
   isVisible?: boolean;
-  /**
-   * The Bands page's applied layers are the "Curves" dropdown in the page's
-   * head (`CurvesPicker`, Ivan 2026-09-27: "make applied filters always on
-   * curves dropdown"), each row there naming its line with its colour, so the
-   * legend here keeps only the sum's chip. Showing or hiding a layer's line
-   * stays in the View menu.
-   */
-  hasLayersInHead?: boolean;
-  /**
-   * Expanded on a page with no picture of its own: the graph keeps its card
-   * in the column and only grows (`isGraphGrown` in `App.tsx`), so it is
-   * still one part of the window — a Backdrop scene stays behind the window
-   * and the plain plot stays a measurement, as at the normal size.
-   */
-  isGrown?: boolean;
   /** The Karaoke stage remains behind the graph, including Plus looks. */
   hasPlaybackBackdrop?: boolean;
   backdropControls?: ReactNode;
+  /** The app in full screen, any page's: the side bar and its meter hidden. */
+  isAppFullScreen?: boolean;
 }
 
 /**
@@ -528,10 +418,9 @@ const escapeInFront = new WeakMap<KeyboardEvent, 'menu' | 'dialog'>();
 
 const FrequencyResponseChart = ({
   isVisible,
-  hasLayersInHead = false,
-  isGrown = false,
   hasPlaybackBackdrop = false,
   backdropControls,
+  isAppFullScreen = false,
 }: IFrequencyResponseChartProps) => {
   const { t } = useTranslation();
   // The selection, not the resolved look: while the designer is open the chart
@@ -549,15 +438,8 @@ const FrequencyResponseChart = ({
   hasDrawnSceneRef.current = Boolean(drawnScene);
   const graphPalette: GraphPalette = useGraphPalette();
   const isPaletteSelectable = useIsPaletteSelectable();
+  const isColouringAvailable = useLookColouringAvailable();
   const customLooks = useCustomLooks();
-  // Scenes the member made in the Studio, for the heart beside the one on the
-  // plot. The picker subscribes to every list it shows itself (`LookPicker`).
-  const memberScenes = useUsableMemberScenes();
-  // The member's scene on the plot, if one is: the option bar carries its
-  // heart in the design button's place.
-  const selectedMemberScene = isMemberLookId(selectedLookId)
-    ? memberScenes.find((scene) => scene.lookId === selectedLookId)
-    : undefined;
   // Whether somebody wants the designer; `isDesignerOpen` below is whether it
   // is on screen, which lasts through its way out.
   const [isDesignerWanted, setIsDesignerWanted] = useState(false);
@@ -615,18 +497,16 @@ const FrequencyResponseChart = ({
   const isPlayerWindowRef = useRef(windowMode === 'player');
   isPlayerWindowRef.current = windowMode === 'player';
   // Whether a Plus visualizer may be drawn on a layer of the window with this
-  // plot as its frame — the window's back in the Backdrop (`SceneCover.tsx`),
-  // the EQ column's otherwise (`SceneColumnLayer`) — which is where the plot
+  // plot as its frame — the EQ column's (`SceneColumnLayer`) — which is
+  // where the plot
   // is one part of the window: as an overlay (full screen, or expanded over
   // a picture) the graph is the window already, and the player's window
   // shows its own deck, not this
   // graph. Where it goes is `graphScenePlace.ts`; only a scene draws on
   // either, and the 2D looks stay on their plot.
-  const isCardInColumn = graphView === 'normal' || isGrown;
+  const isCardInColumn = graphView === 'normal';
   const isPlotPartOfWindow = isCardInColumn && windowMode !== 'player';
-  const isCoverageHidden = useGraphCoverageHidden();
   const isMeterHidden = useGraphMeterHidden();
-  const isTitlebarWaveHidden = useTitlebarWaveHidden();
   const isWaveHidden = useGraphWaveHidden();
   const hiddenCurves = useHiddenCurves();
   // Which of the five arrangements the switches add up to, so the View menu's
@@ -724,6 +604,19 @@ const FrequencyResponseChart = ({
   const hasTopBar = useFullScreenTopBar();
   const overlayOpacity = useOverlayOpacity();
   const overlayBlur = useOverlayBlur();
+  // Over a playback picture with the graph's own scene drawn on the card,
+  // the Blur is the scene's (`setGraphSceneBlur`): the picture behind is
+  // covered by it. Only where the menu offers the Blur at all.
+  const blursScene =
+    graphView !== 'normal' &&
+    drawnScene !== null &&
+    hasPlaybackBackdrop &&
+    !backdropControls &&
+    overlayBlur > 0;
+  useEffect(() => {
+    setGraphSceneBlur(blursScene ? overlayBlur : 0);
+    return () => setGraphSceneBlur(0);
+  }, [blursScene, overlayBlur]);
   const {
     filters,
     isGraphViewOn: isGlobalGraphViewOn,
@@ -733,10 +626,6 @@ const FrequencyResponseChart = ({
     isAutoPreAmpOn,
     isEqDoubleOn,
     eqMode,
-    curveEqMode,
-    mainBandQ,
-    eqBandQ,
-    curveBandQ,
     eqCuts,
 
     convolution,
@@ -752,11 +641,11 @@ const FrequencyResponseChart = ({
     voicing,
     driver,
     headphone,
-    smartEq,
     tone,
     bypassed,
     customFx,
   } = useFluidEqContext();
+  const smartEq = useFluidEqSmartEq();
   const currentEngine = useCurrentEngine();
   // Under the FluidEQ Engine's automatic preamp the gain is live and moves at
   // display rate on loud passages, so it never enters this component's state:
@@ -773,10 +662,6 @@ const FrequencyResponseChart = ({
   // curves, and a card with nothing on it at all read as the graph having
   // failed rather than as a stage.
   const isDisplayedGridHidden = isGridHidden;
-  // A Plus visualizer keeps the listening bands off its picture (see
-  // `CoverageOverlay`), so the switches say hidden while one is drawn.
-  const isDisplayedCoverageHidden =
-    isClean || isCoverageHidden || !isEngineUsable || Boolean(drawnScene);
   const canEditEqCurve =
     !isClean && !isSolo && isEngineUsable && !areHandlesHidden;
   // The live output is the subject whenever no APO response can be heard. This
@@ -792,6 +677,15 @@ const FrequencyResponseChart = ({
     isEngineUsable,
     isWaveHidden,
   });
+  // Auto (scene switching) runs here, for as long as the graph is: its one
+  // control is in the look picker's bar (`LookPickerAuto`), which writes the
+  // interval and runs no cycle of its own. It rests while the designer edits
+  // a look and while no wave is drawn to change.
+  useGraphAutoCycle(
+    useGraphAutoCycleSeconds(),
+    isDisplayedWaveHidden || isDesignerOpen,
+    selectedLookId,
+  );
   // The live trace over the response curve is the plot's whole reason to be
   // reading frames, so the plot owns the capture for as long as it is drawn.
   useLiveAudioCapture(isGraphViewOn && !isClean);
@@ -821,7 +715,10 @@ const FrequencyResponseChart = ({
   // With no usable APO engine none of these layers reaches the output. The
   // graph itself still has a live signal to show, so leave that graph fully
   // available and omit only the response curves that would claim to be heard.
-  if (!isLiveOutputForeground) {
+  // Built in solo as well, so the View menu can still offer every curve
+  // there (drawn as off); with no usable engine none is offered, since none
+  // reaches the output.
+  if (isEngineUsable) {
     if (hasConvolution) {
       curveChips.push({
         curve: 'convolution',
@@ -857,16 +754,7 @@ const FrequencyResponseChart = ({
     // follows that rule rather than the others, or the line would be on the
     // plot with nothing naming it.
     if (
-      ((getEqMode({ eqMode, isEqDoubleOn }) !== 'normal' ||
-        getMainBandQ({
-          eqMode,
-          curveEqMode,
-          isEqDoubleOn,
-          mainBandQ,
-          eqBandQ,
-          curveBandQ,
-        }) !== 'off') &&
-        !isEqQuiet) ||
+      (getEqMode({ eqMode, isEqDoubleOn }) !== 'normal' && !isEqQuiet) ||
       convolution ||
       hasPreAmp ||
       voicing?.profileId ||
@@ -886,50 +774,6 @@ const FrequencyResponseChart = ({
       curve === 'total' ? ROW_ORDER.length : ROW_ORDER.indexOf(curve);
     curveChips.sort((a, b) => rank(a.curve) - rank(b.curve));
   }
-  // With the layers in the head's "Curves" their own rows name their lines,
-  // so the legend keeps only the sum's; the View menu still offers every one
-  // of them (`curveToggles`).
-  const legendChips = hasLayersInHead
-    ? curveChips.filter((chip) => chip.curve === 'total')
-    : curveChips;
-
-  /**
-   * Whether the chips fit, measured rather than guessed at a breakpoint.
-   *
-   * A media query would have to assume how wide six of them are, and that
-   * changes with the layers in the chain and with the window: this row is
-   * right-aligned over the plot, and the plot is whatever is left after the
-   * sidebar. So the natural width is remembered from the last time they were
-   * laid out and compared against the room there is now — which is also what
-   * stops it oscillating, since the collapsed row is narrower than the
-   * threshold that collapsed it.
-   */
-  const legendGroup = useRef<HTMLSpanElement>(null);
-  const naturalLegendWidth = useRef(0);
-  const [areChipsCollapsed, setAreChipsCollapsed] = useState(false);
-  const chipKey = legendChips.map((chip) => chip.curve).join(',');
-
-  useLayoutEffect(() => {
-    const group = legendGroup.current;
-    const row = group?.parentElement;
-    if (!group || !row || typeof ResizeObserver === 'undefined') {
-      return undefined;
-    }
-    const measure = () => {
-      if (!areChipsCollapsed) {
-        naturalLegendWidth.current = group.scrollWidth;
-      }
-      setAreChipsCollapsed(naturalLegendWidth.current > row.clientWidth);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(row);
-    observer.observe(group);
-    return () => observer.disconnect();
-    // `chipKey` rather than the array: a new array every render would rebuild
-    // the observer every render, and what actually changes the width is which
-    // chips there are.
-  }, [areChipsCollapsed, chipKey]);
   // Read by the window key handler, which is registered once and must not be
   // torn down and rebuilt every time a band moves.
   const filtersRef = useRef(filters);
@@ -1154,31 +998,13 @@ const FrequencyResponseChart = ({
 
   const handlePointQualityWheel = useCallback(
     (filterId: string, direction: number) => {
-      const filter = filters[filterId];
-      if (!filter) {
-        return;
-      }
-      let step = 1;
-      if (filter.quality < 1) {
-        step = 0.05;
-      } else if (filter.quality < 10) {
-        step = 0.1;
-      }
-      const ids = selectedFilterIds.includes(filterId)
-        ? selectedFilterIds
-        : [filterId];
-      ids.forEach((id) => {
-        const selectedFilter = filters[id];
-        if (!selectedFilter) {
-          return;
-        }
-        const quality =
-          Math.round(
-            Math.max(
-              MIN_QUALITY,
-              Math.min(MAX_QUALITY, selectedFilter.quality + direction * step),
-            ) * 100,
-          ) / 100;
+      // The step and the range are the band sliders' too (`qualityWheel.ts`).
+      qualityWheelEdits(
+        filters,
+        selectedFilterIds,
+        filterId,
+        direction,
+      ).forEach(({ id, quality }) => {
         dispatchFilter({
           type: FilterActionEnum.QUALITY,
           id,
@@ -1223,6 +1049,10 @@ const FrequencyResponseChart = ({
   // Every layer's curve, built where the Gaming Lab's Curve stage builds its
   // own; `appliedChartData` is the ones in the audible chain.
   const { chartData, autoPreAmpValue, appliedChartData } = useResponseCurves();
+  // One of the listener's presets open for editing: its curve's handles
+  // stand in for Your EQ's, and its line is the one drawn in front.
+  const presetPoints = usePresetEditPoints(chartData);
+  const isEditingPreset = presetPoints !== undefined;
 
   useEffect(() => {
     // The config writer owns automatic gain staging. Every edit that changes a
@@ -1304,24 +1134,6 @@ const FrequencyResponseChart = ({
     return () => observer.disconnect();
   }, [updateDimensions]);
 
-  // Where the plot is, for the band row that stands under it on the EQ pages
-  // (layout A): `plotGeometry.ts` shares this width out between the bands.
-  useEffect(() => {
-    const element = ref.current;
-    if (element && width > 0) {
-      publishPlotGeometry({ element, width });
-    }
-  }, [width]);
-
-  useEffect(() => {
-    const element = ref.current;
-    return () => {
-      if (element) {
-        withdrawPlotGeometry(element);
-      }
-    };
-  }, []);
-
   useLayoutEffect(() => {
     // Compute dimensions on initial render, when graph view is toggled, when
     // the pane grows to fill the window, and on every step of a drag on the
@@ -1371,7 +1183,7 @@ const FrequencyResponseChart = ({
       }
       if (
         document.querySelector(
-          '.graph-view-menu__list, .graph-legend-menu__list, .workspace-header__menu, .dropdown--open',
+          '.graph-view-menu__list, .workspace-header__menu, .dropdown--open',
         )
       ) {
         escapeInFront.set(event, 'menu');
@@ -1431,7 +1243,13 @@ const FrequencyResponseChart = ({
             return;
           }
           event.preventDefault();
-          setSelectedFilterIds(Object.keys(filtersRef.current));
+          // The bands on the graph: a preset's, while one is being edited.
+          const editing = readPresetEditSession();
+          if (editing) {
+            selectDraftBands(editing.bands.map((band) => band.id));
+          } else {
+            setSelectedFilterIds(Object.keys(filtersRef.current));
+          }
           return;
         }
         if (
@@ -1446,9 +1264,7 @@ const FrequencyResponseChart = ({
           // nothing to save here and closing the window is the titlebar's
           // business, so both are taken.
           event.preventDefault();
-          if (key === 's') {
-            toggleGraphExpanded();
-          } else if (key === 'f') {
+          if (key === 'f') {
             toggleGraphFullScreen();
           } else if (key === 'g') {
             if (!isPlayerWindowRef.current) {
@@ -1461,11 +1277,10 @@ const FrequencyResponseChart = ({
               cycleWaveOrientation();
             }
           } else if (isEngineUsable) {
-            // Ctrl+W walks the five things the plot can show rather than
-            // toggling one of two switches that each turn the other off. One of
-            // the five is reachable no other way, which is why the View menu's
-            // row for this names the state rather than only the action.
-            cycleGraphContents();
+            // Ctrl+W walks the five things the plot can show forwards and
+            // Ctrl+S backwards, rather than toggling one of two switches that
+            // each turn the other off. One of the five is reachable no other way.
+            cycleGraphContents(key === 's' ? -1 : 1);
           }
           return;
         }
@@ -1519,14 +1334,13 @@ const FrequencyResponseChart = ({
       // Almost none: the controls strip floats inside the plot rather than
       // over a band of its own (`plotTopMargin`).
       top: plotTopMargin(isDisplayedGridHidden),
-      // Air at the sides, so a curve running off the edge of the plot is not
-      // cut flush against the column. With the grid hidden there is nothing
-      // to read at the edges and the wave is better for having them.
-      right: isGridHidden ? 0 : GRID_SIDE_MARGIN,
+      // None at the sides: the graph reaches both edges, its scales drawn
+      // over it (`GRID_AXIS_PADDING`).
+      right: 0,
       // The frequency labels live down here, and with the grid hidden there is
       // nothing to leave room for.
       bottom: isDisplayedGridHidden ? 0 : GRID_BOTTOM_MARGIN,
-      left: isGridHidden ? 0 : GRID_SIDE_MARGIN,
+      left: 0,
     },
   };
 
@@ -1561,8 +1375,15 @@ const FrequencyResponseChart = ({
           // a curve does not rescale the axis under the ones left. A grid that
           // moves when you take a line off it makes the remaining lines look
           // like they changed.
-          shownCurves(appliedChartData, hiddenCurves),
-    [appliedChartData, hasRecentAudio, hiddenCurves, isClean, isSolo],
+          shownCurvesFor(isEditingPreset, appliedChartData, hiddenCurves),
+    [
+      appliedChartData,
+      hasRecentAudio,
+      hiddenCurves,
+      isClean,
+      isEditingPreset,
+      isSolo,
+    ],
   );
 
   /**
@@ -1603,6 +1424,17 @@ const FrequencyResponseChart = ({
     wavePosition,
   ]);
 
+  // The two curves the handles stand on, by themselves: the same objects
+  // while the bands do not move (`chartCurveCache.ts`), so a step of Smart
+  // correction, which moves only its own line and the output, hands every
+  // handle the point it already has and none of them redraws.
+  const eqCurve = chartData.find((curve) => curve.id === 'EQ Response')?.line
+    .points;
+  // A band kept to the right ear stands on the right ear's curve; every
+  // other band on the left's, which is also the both-ears curve.
+  const rightCurve = chartData.find((curve) => curve.id === RIGHT_EAR_CURVE_ID)
+    ?.line.points;
+
   const editablePoints: IEditableChartPoint[] = useMemo(() => {
     // Sliders are ordered by frequency, so use the exact same ordering when
     // assigning the spectrum palette to graph points. The point and its
@@ -1617,14 +1449,6 @@ const FrequencyResponseChart = ({
         return [filter.id, getBandColor(progress, rainbow)] as const;
       }),
     );
-    const eqCurve = chartData.find((curve) => curve.id === 'EQ Response')?.line
-      .points;
-    // A band kept to the right ear stands on the right ear's curve; every
-    // other band on the left's, which is also the both-ears curve.
-    const rightCurve = chartData.find(
-      (curve) => curve.id === RIGHT_EAR_CURVE_ID,
-    )?.line.points;
-
     return Object.values(filters).map((filter) => {
       const bandColor = colorsById.get(filter.id) || getBandColor(0, rainbow);
       // Where the curve puts it, or — when there is no curve, because the EQ is
@@ -1681,7 +1505,8 @@ const FrequencyResponseChart = ({
     });
   }, [
     filters,
-    chartData,
+    eqCurve,
+    rightCurve,
     rainbow,
     t,
     bypassed,
@@ -1700,8 +1525,9 @@ const FrequencyResponseChart = ({
   return isGraphViewOn ? (
     <div
       className={`graph-wrapper${
-        bypassed.includes('eq') ? ' is-eq-bypassed' : ''
-      }${areHandlesHidden || isLiveOutputForeground ? ' is-handles-hidden' : ''}${
+        // A preset's curve being edited is live whatever Your EQ's chip says.
+        bypassed.includes('eq') && !isEditingPreset ? ' is-eq-bypassed' : ''
+      }${isEditingPreset ? ' is-editing-preset' : ''}${areHandlesHidden || isLiveOutputForeground ? ' is-handles-hidden' : ''}${
         isGridHidden ? ' is-gridless' : ''
       }${isDisplayedGridHidden ? ' is-edge-to-edge' : ''}${
         isDesignerOpen ? ' is-designing' : ''
@@ -1722,7 +1548,7 @@ const FrequencyResponseChart = ({
           // `blur(0px)` — which is still a filter, and still costs a
           // compositing layer re-composited every frame to change nothing.
           '--graph-overlay-filter':
-            overlayBlur > 0 ? `blur(${overlayBlur}px)` : 'none',
+            overlayBlur > 0 && !blursScene ? `blur(${overlayBlur}px)` : 'none',
         } as CSSProperties
       }
     >
@@ -1733,377 +1559,225 @@ const FrequencyResponseChart = ({
       {drawnScene && <GraphUpdateNotice />}
       {/* Its shade is its own `::before` (`GraphTheme.scss`), so it is as
           tall as its rows and comes and goes with them. */}
-      <div className={`live-output-controls${isChromeIdle ? ' is-idle' : ''}`}>
-        {/* One pane for the whole right-hand cluster.
+      <ViewBar
+        className="live-output-controls"
+        isIdle={isChromeIdle}
+        label={t('graph.view.normal')}
+      >
+        {/* The curves' names, in the plot's corner rather than along this
+            row (`GraphCornerLegend`). None in solo or without an engine: no
+            curve is drawn then, and a legend of lines that are not there
+            reads as lines that failed to draw. */}
+        <GraphCornerLegend
+          chips={isLiveOutputForeground ? [] : curveChips}
+          isWaveHidden={isDisplayedWaveHidden}
+          isWaveLocked={!isEngineUsable}
+        />
+        {/* The looks as a gallery (`GraphGallery`; Ivan, 2026-11-19): the
+            ones either side at the plot's edges, a press there stepping to
+            them, and this one's credit at the plot's foot, with the switches
+            that belong to it opening from the credit. It replaced the row
+            across the top of the plot, which stood over the picture for as
+            long as the options were out.
 
-            The card used to be on the style picker alone, which left the
-            legends naming the curves — EQ response, Voicing, Driver — floating
-            on the grid beside it, so half the row had a surface and half did
-            not. They belong together: they are all captions and controls for
-            the same drawing. */}
-        {/* Folded, the cluster wraps (`GraphTheme.scss`): it is right-aligned
-            over the plot, so a row wider than the plot did not stop at an
-            edge — it ran off the graph's left, the first chip cut in half. */}
-        <span
-          className={`graph-legend-group${areChipsCollapsed ? ' is-folded' : ''}`}
-          ref={legendGroup}
-        >
-          {/* First in the cluster rather than alone at the left of the strip.
-
-              Out there it shared the corner with the creature in full screen
-              and the two were drawn over each other — and pushing one or the
-              other around by a fixed amount is a fix that lasts until something
-              else changes width. In the group it travels with the controls and
-              cannot collide with anything that is not in the group.
-
-              Only while there is something to drag: solo and a hidden EQ curve
-              both take the band handles off the plot, so every one of these
-              gestures does nothing, and instructions for controls that are not
-              on screen read as controls that have stopped working. */}
-          {!isLiveOutputForeground &&
-            !areHandlesHidden &&
-            !areChipsCollapsed && (
-              <span className="graph-edit-hint">{t('graph.editHint')}</span>
-            )}
-          {/* Every chip is its curve's switch.
-
-              The legend already had the two things a control needs — it names
-              the curve and it carries its colour — and it sat there inert while
-              the plot got to six lines. Six is a tangle, and the question being
-              asked of it is almost always about two of them.
-
-              This hides a drawing and nothing else. Taking a layer *out* is the
-              chip in the row above the editor, which rewrites the Equalizer APO
-              config and is audible; the two are deliberately at opposite ends of
-              the screen.
-
-              Behind one button when the strip runs out of room. The row is
-              right-aligned over the plot, so chips that do not fit do not stop
-              at an edge — they push the picker and the menu off the left of the
-              card. */}
-          {/* A menu of one chip is a detour to the chip: one stays itself. */}
-          {areChipsCollapsed && legendChips.length > 1 ? (
-            <CurveLegendMenu chips={legendChips} />
-          ) : (
-            legendChips.map((chip) => (
-              <CurveLegend
-                key={chip.curve}
-                curve={chip.curve}
-                label={chip.label}
-              />
-            ))
-          )}
-          {/* The legend is the control.
-            
-            Clicking the plot itself drags bands, so the picker needed its own
-            place — and the label that already names the live output is the
-            honest one, because it says what the choice changes. Forty looks is
-            more than a cycle can reasonably walk, hence a searchable list. */}
-          <span
-            className={`graph-legend graph-legend--live graph-legend--picker${
-              isDisplayedWaveHidden ? ' is-hidden' : ''
-            }`}
-          >
-            {/* The caption and the look it names, with the arrows either side
-                of the name: what the folded row never splits. Only the caption
-                may stand over the rest, and only on a row too narrow for all
-                of it. */}
-            <span className="graph-look-walk">
-              {/* Named separately from the value so the two can look like what
-                they are: a caption, and the thing it captions. Run together they
-                read as one long legend nobody realises is clickable.
-
-                The caption is the switch, like every chip to its left — the one
-                curve on the plot that could not be turned off from the legend was
-                the only one that moves. Its swatch is a wave rather than a rule,
-                because a straight line is what all six other curves are drawn as
-                and this is the one that never is. */}
-              <button
-                type="button"
-                className="graph-legend__label"
-                aria-pressed={!isDisplayedWaveHidden}
-                title={t(isDisplayedWaveHidden ? 'graph.show' : 'graph.hide', {
-                  item: t('graph.item.wave'),
-                })}
-                disabled={!isEngineUsable}
-                onClick={toggleGraphWave}
-              >
-                <svg
-                  className="graph-legend__wave"
-                  viewBox="0 0 16 12"
-                  aria-hidden
-                >
-                  <path d="M1 6c1.4 0 1.4-4 2.8-4s1.4 8 2.8 8 1.4-8 2.8-8 1.4 4 2.8 4" />
-                </svg>
-                {t('graph.liveOutput')}
-              </button>
-              {/* Arrows either side of the name, so walking the looks never
-                  depends on where the keyboard is pointing.
-
-                  Space and Ctrl+Space still do it, and stop the moment somebody
-                  clicks the video: the guest takes focus and every key after that
-                  belongs to the page, so Space pauses the video instead of
-                  changing the drawing. That is exactly when somebody is most
-                  likely to want a different one, and a mouse is already in their
-                  hand. */}
-              <span className="graph-look-walk__steps">
+            The edges are the arrows, so walking the looks never depends on
+            where the keyboard is pointing. Space and Ctrl+Space still do it,
+            and stop the moment somebody clicks the video: the guest takes
+            focus and every key after that belongs to the page. */}
+        <GraphGallery
+          // The selection, not the resolved look: while the designer is open
+          // the chart draws an unsaved draft whose id is in no list.
+          selectedLookId={selectedLookId}
+          isDisabled={isDisplayedWaveHidden}
+          isIdle={isChromeIdle}
+          onStep={cycleGraphLook}
+          onChoose={chooseGraphLook}
+          tools={
+            <>
+              {/* How the chosen form is coloured: one control cycling the
+                  three palettes. Disabled on a look somebody built, which
+                  carries the palette it was designed with. A Plus scene
+                  brings its own colours and has none to cycle; what it lends
+                  the window is chosen in the actions menu (Ivan,
+                  2026-11-16). */}
+              {!isPremiumSceneSelected && (
                 <button
                   type="button"
-                  className="graph-look-step"
-                  aria-label={t('graph.style.previous')}
-                  title={`${t('graph.style.previous')} (Ctrl+Space)`}
-                  disabled={isDisplayedWaveHidden}
-                  onClick={() => cycleGraphLook(-1)}
+                  className="graph-look-step graph-look-step--toggle"
+                  aria-pressed={graphPalette !== 'signal'}
+                  aria-label={`${t('look.palette.cycle')}: ${t(
+                    PALETTE_LABEL_KEYS[graphPalette],
+                  )}`}
+                  // With one colour to work with, Frequency, Level and Heat
+                  // were three shades of it: off until the Tint has a second
+                  // colour (or Rainbow lends its stops), and the hover says
+                  // where to give one (Ivan, 2026-11-20).
+                  title={
+                    isColouringAvailable
+                      ? `${t('look.palette.cycle')}: ${t(
+                          PALETTE_LABEL_KEYS[graphPalette],
+                        )}`
+                      : t('look.palette.needsSecond')
+                  }
+                  disabled={
+                    isDisplayedWaveHidden ||
+                    !isPaletteSelectable ||
+                    !isColouringAvailable
+                  }
+                  onClick={() =>
+                    setGraphPalette(
+                      GRAPH_PALETTES[
+                        (GRAPH_PALETTES.indexOf(graphPalette) + 1) %
+                          GRAPH_PALETTES.length
+                      ],
+                    )
+                  }
                 >
-                  <svg viewBox="0 0 16 16" aria-hidden>
-                    <path d="M10 3.5l-4 4.5 4 4.5" />
-                  </svg>
+                  <PaletteIcon palette={graphPalette} />
                 </button>
-                {/* The selection, not the resolved look: while the designer is
-                    open the chart draws an unsaved draft whose id is in no
-                    list, and a picker handed that id would go blank. */}
-                <LookPicker
-                  value={selectedLookId}
-                  disabled={isDisplayedWaveHidden}
-                  onChoose={chooseGraphLook}
-                />
+              )}
+              {/* Make one of your own: the list answers "which of these",
+                  and this answers "none of these, quite". The label says
+                  which of the two things it will do, since opening it on a
+                  look somebody made edits that look rather than starting
+                  another. */}
+              {!isPremiumSceneSelected && (
                 <button
                   type="button"
-                  className="graph-look-step"
-                  aria-label={t('graph.style.next')}
-                  title={`${t('graph.style.next')} (Space)`}
+                  className={`graph-solo${isDesignerOpen ? ' is-on' : ''}`}
+                  // Nothing to design against with the wave switched off.
                   disabled={isDisplayedWaveHidden}
-                  onClick={() => cycleGraphLook(1)}
+                  onClick={() =>
+                    isDesignerOpen ? closeDesigner() : openDesigner()
+                  }
+                  aria-pressed={isDesignerOpen}
+                  title={(() => {
+                    if (isDisplayedWaveHidden) {
+                      return t('graph.design.showWave');
+                    }
+                    return isDesignerOpen
+                      ? t('graph.design.closeHint')
+                      : t('graph.design.createHint');
+                  })()}
                 >
-                  <svg viewBox="0 0 16 16" aria-hidden>
-                    <path d="M6 3.5l4 4.5-4 4.5" />
-                  </svg>
+                  {(() => {
+                    if (isDesignerOpen) {
+                      return t('graph.design.close');
+                    }
+                    return customLooks.some(
+                      (look) => look.id === selectedLookId,
+                    )
+                      ? t('graph.design.edit')
+                      : t('graph.design.new');
+                  })()}
                 </button>
-              </span>
-            </span>
-            <GraphAutoCycle
-              selectedLookId={selectedLookId}
-              isWaveHidden={isDisplayedWaveHidden}
-              isEditing={isDesignerOpen}
-            />
-            {/* A member's scene has somebody to thank. The heart stands ahead
-                of the window's colours, so those stand beside the desk lights,
-                which follow the same scene (Ivan, 2026-09-29). Keyed on the
-                scene so the count never carries over from the last one. */}
-            {selectedMemberScene && (
-              <SceneLikeButton
-                key={selectedMemberScene.lookId}
-                scene={selectedMemberScene}
-              />
-            )}
-            {/* How the chosen form is coloured.
-
-                It used to be three rows of every form in the list itself, so
-                the picker was a hundred and forty-one entries and stepping to
-                the next FORM took three clicks. One control cycling the three
-                palettes says the same thing in the space of a button.
-
-                Disabled on a look somebody built, which carries the palette it
-                was designed with — a control that quietly did nothing when it
-                was pressed would be worse than one that says it cannot.
-
-                A Plus visualizer brings its own colours, so on one the slot
-                holds the menu that lends those colours to the window — named,
-                where a palette is a glyph, because Ambient and the Backdrop
-                behind a glyph that cycles went unnoticed. */}
-            {isPremiumSceneSelected ? (
-              <SceneTintMenu />
-            ) : (
+              )}
+              {/* The desk lights follow a Plus scene, so their switch is
+                  here only while one is on the graph. */}
+              {isPremiumSceneSelected && <LightingToggle />}
+              {/* And the desktop background, for the scene actually drawn: a
+                  fallback or a draft has nothing to put there. */}
+              {drawnScene && (
+                <GraphWallpaperToggle lookId={drawnScene.lookId} />
+              )}
               <button
                 type="button"
                 className="graph-look-step graph-look-step--toggle"
-                aria-pressed={graphPalette !== 'signal'}
-                aria-label={`${t('look.palette.cycle')}: ${t(
-                  PALETTE_LABEL_KEYS[graphPalette],
-                )}`}
-                title={`${t('look.palette.cycle')}: ${t(
-                  PALETTE_LABEL_KEYS[graphPalette],
-                )}`}
-                disabled={isDisplayedWaveHidden || !isPaletteSelectable}
-                onClick={() =>
-                  setGraphPalette(
-                    GRAPH_PALETTES[
-                      (GRAPH_PALETTES.indexOf(graphPalette) + 1) %
-                        GRAPH_PALETTES.length
-                    ],
-                  )
-                }
-              >
-                <PaletteIcon palette={graphPalette} />
-              </button>
-            )}
-            {/* Make one of your own.
-
-                Next to the picker because it is the same decision carried one
-                step further: the list answers "which of these", and this answers
-                "none of these, quite". The label says which of the two things it
-                will do, since opening it on a look somebody made edits that look
-                rather than starting another. */}
-            {!isPremiumSceneSelected && (
-              <button
-                type="button"
-                className={`graph-solo${isDesignerOpen ? ' is-on' : ''}`}
-                // There is nothing to design against with the wave switched off:
-                // every control in the panel is judged by what it does to a
-                // drawing that is not there.
-                disabled={isDisplayedWaveHidden}
-                onClick={() =>
-                  isDesignerOpen ? closeDesigner() : openDesigner()
-                }
-                aria-pressed={isDesignerOpen}
-                title={(() => {
-                  if (isDisplayedWaveHidden) {
-                    return t('graph.design.showWave');
-                  }
-                  return isDesignerOpen
-                    ? t('graph.design.closeHint')
-                    : t('graph.design.createHint');
-                })()}
-              >
-                {(() => {
-                  if (isDesignerOpen) {
-                    return t('graph.design.close');
-                  }
-                  return customLooks.some((look) => look.id === selectedLookId)
-                    ? t('graph.design.edit')
-                    : t('graph.design.new');
-                })()}
-              </button>
-            )}
-            {/* The desk lights follow a Plus scene, so their switch is here
-                only while one is on the graph. */}
-            {isPremiumSceneSelected && <LightingToggle />}
-            {/* And the desktop background, for the scene actually drawn: a
-                fallback or a draft has nothing to put there. */}
-            {drawnScene && <GraphWallpaperToggle lookId={drawnScene.lookId} />}
-            {/* Solo — the wave with every curve dropped — had a button here and
-              no longer does. It is the last stop of Ctrl+W, and as a control
-              of its own it was the odd one in a row where everything else names
-              a single drawing and switches that: this one took away five and
-              was labelled for the one it kept. The row is also the thing that
-              runs out of width first, and this was a whole pill of it. */}
-            {/* The see-through and blur sliders used to sit here, between this
-              and the menu. They are in the menu now — they only exist in full
-              screen, they are the widest things the row ever held, and the row
-              is right-aligned, so arriving in the mode shoved everything else
-              left and on a narrow window pushed it under the waveform. */}
-            {/* The two washes over the plot, switchable without opening the
-              menu — the same pair of questions as the wave chip at the other
-              end of the row, and asked just as often while watching.
-
-              Icon only, and deliberately. The notes above record that this row
-              is the first thing to run out of width and that the sliders were
-              moved into the menu for exactly that reason; two more labelled
-              pills would be the same mistake with different words. The drawing
-              is the label: columns for the listening bands, because they are
-              blocks standing on the axis rather than a line, and a ruled square
-              for the grid.
-
-              They stay in the menu as well. This is a shortcut to the two that
-              change what the plot looks like most, not a move.
-
-              Not over a Plus visualizer, which never draws the bands: a
-              switch there would press and change nothing. */}
-            {!drawnScene && (
-              <button
-                type="button"
-                className="graph-look-step graph-look-step--toggle"
-                aria-pressed={!isDisplayedCoverageHidden}
+                aria-pressed={!isDisplayedGridHidden}
                 aria-label={t(
-                  isDisplayedCoverageHidden ? 'graph.show' : 'graph.hide',
-                  { item: t('graph.item.bands') },
+                  isDisplayedGridHidden ? 'graph.show' : 'graph.hide',
+                  { item: t('graph.item.grid') },
                 )}
-                title={t(
-                  isDisplayedCoverageHidden ? 'graph.show' : 'graph.hide',
-                  { item: t('graph.item.bands') },
-                )}
-                disabled={!isEngineUsable}
-                onClick={toggleGraphCoverage}
+                title={t(isDisplayedGridHidden ? 'graph.show' : 'graph.hide', {
+                  item: t('graph.item.grid'),
+                })}
+                onClick={toggleGraphGrid}
               >
                 <svg viewBox="0 0 16 16" aria-hidden>
-                  <path d="M3 13V8.5M6.3 13V5M9.7 13V6.8M13 13V3.5" />
+                  <path d="M2.5 2.5h11v11h-11zM2.5 6.2h11M2.5 9.8h11M6.2 2.5v11M9.8 2.5v11" />
                 </svg>
               </button>
-            )}
-            <button
-              type="button"
-              className="graph-look-step graph-look-step--toggle"
-              aria-pressed={!isDisplayedGridHidden}
-              aria-label={t(
-                isDisplayedGridHidden ? 'graph.show' : 'graph.hide',
-                { item: t('graph.item.grid') },
+              {/* How to edit on the plot, behind a mark (Ivan, 2026-11-16).
+                  Only while there is something to drag: solo and a hidden EQ
+                  curve both take the band handles off the plot. */}
+              {!isLiveOutputForeground && !areHandlesHidden && (
+                <span
+                  className="graph-edit-hint-mark"
+                  role="img"
+                  aria-label={t('graph.editHint')}
+                  title={t('graph.editHint')}
+                >
+                  ?
+                </span>
               )}
-              title={t(isDisplayedGridHidden ? 'graph.show' : 'graph.hide', {
-                item: t('graph.item.grid'),
-              })}
-              onClick={toggleGraphGrid}
-            >
-              <svg viewBox="0 0 16 16" aria-hidden>
-                <path d="M2.5 2.5h11v11h-11zM2.5 6.2h11M2.5 9.8h11M6.2 2.5v11M9.8 2.5v11" />
-              </svg>
-            </button>
-            {/* Last, at the right-hand end of the row, in every mode. Both sizes
-              live here, and every shortcut that reaches them; Escape gets back
-              from either. */}
-            <GraphViewMenu
-              view={graphView}
-              onChangeView={setGraphView}
-              onCycleLook={cycleGraphLook}
-              isWaveHidden={isDisplayedWaveHidden}
-              onToggleWave={toggleGraphWave}
-              isResponseAvailable={isEngineUsable}
-              curveToggles={curveChips}
-              hiddenCurves={hiddenCurves}
-              onToggleCurve={toggleGraphCurve}
-              contents={isEngineUsable ? graphContents : 'wave'}
-              onCycleContents={cycleGraphContents}
-              isGridHidden={isDisplayedGridHidden}
-              onToggleGrid={toggleGraphGrid}
-              isCoverageHidden={isDisplayedCoverageHidden}
-              onToggleCoverage={toggleGraphCoverage}
-              isMeterHidden={isMeterHidden}
-              onToggleMeter={toggleGraphMeter}
-              isTitlebarWaveHidden={isTitlebarWaveHidden}
-              onToggleTitlebarWave={toggleTitlebarWave}
-              waveHeight={waveHeight}
-              onChangeWaveHeight={setWaveHeight}
-              wavePosition={wavePosition}
-              onChangeWavePosition={setWavePosition}
-              onRestoreWave={
-                listenerWave && sceneLookId
-                  ? () => clearListenerWave(sceneLookId, graphView)
-                  : undefined
+            </>
+          }
+        />
+        {/* View and full screen, in the corner every page's row ends in
+            (`FullScreenToggles`; Ivan, 2026-11-16: "the same as the Karaoke,
+            with the same icons"). The window's restore button in the header
+            still leaves too, and Escape, and a double-click on the plot. */}
+        <GraphGalleryKeys>
+          <GraphViewMenu
+            view={graphView}
+            onChangeView={setGraphView}
+            onCycleLook={cycleGraphLook}
+            isWaveHidden={isDisplayedWaveHidden}
+            onToggleWave={toggleGraphWave}
+            isResponseAvailable={isEngineUsable}
+            curveToggles={curveChips}
+            hiddenCurves={
+              isSolo ? curveChips.map(({ curve }) => curve) : hiddenCurves
+            }
+            // In solo every curve is off; turning one on leaves solo with
+            // that curve drawn, rather than switching a curve nobody sees.
+            onToggleCurve={(curve) => {
+              if (isSolo) {
+                setGraphContents('everything');
+                if (hiddenCurves.includes(curve)) {
+                  toggleGraphCurve(curve);
+                }
+                return;
               }
-              waveOrientation={waveOrientation}
-              onCycleOrientation={cycleWaveOrientation}
-              overlayOpacity={overlayOpacity}
-              onChangeOverlayOpacity={setOverlayOpacity}
-              overlayBlur={overlayBlur}
-              onChangeOverlayBlur={setOverlayBlur}
-              minOverlayOpacity={MIN_OVERLAY_OPACITY}
-              maxOverlayBlur={MAX_OVERLAY_BLUR}
-              hasTopBar={hasTopBar}
-              onToggleTopBar={toggleFullScreenTopBar}
-              sceneLookId={drawnScene?.lookId}
-              hasPlaybackBackdrop={hasPlaybackBackdrop}
-              backdropControls={backdropControls}
-            />
-          </span>
-          {/* No way out here any more. Full screen keeps the app's own top
-              bar, and the window's restore button in it says "restore" and
-              does exactly this — two controls for the same thing, a hand's
-              width apart. Escape still leaves, and so does double-clicking
-              the plot. */}
-        </span>
+              toggleGraphCurve(curve);
+            }}
+            isGridHidden={isDisplayedGridHidden}
+            onToggleGrid={toggleGraphGrid}
+            isMeterHidden={isMeterHidden}
+            onToggleMeter={toggleGraphMeter}
+            isMeterOffered={!isAppFullScreen}
+            waveHeight={waveHeight}
+            onChangeWaveHeight={setWaveHeight}
+            wavePosition={wavePosition}
+            onChangeWavePosition={setWavePosition}
+            onRestoreWave={
+              listenerWave && sceneLookId
+                ? () => clearListenerWave(sceneLookId, graphView)
+                : undefined
+            }
+            waveOrientation={waveOrientation}
+            onCycleOrientation={cycleWaveOrientation}
+            overlayOpacity={overlayOpacity}
+            onChangeOverlayOpacity={setOverlayOpacity}
+            overlayBlur={overlayBlur}
+            onChangeOverlayBlur={setOverlayBlur}
+            minOverlayOpacity={MIN_OVERLAY_OPACITY}
+            maxOverlayBlur={MAX_OVERLAY_BLUR}
+            sceneLookId={drawnScene?.lookId}
+            hasPlaybackBackdrop={hasPlaybackBackdrop}
+            backdropControls={backdropControls}
+          />
+          <FullScreenToggles
+            isFullScreen={graphView === 'fullscreen'}
+            hasTopBar={hasTopBar}
+            onToggleTopBar={toggleFullScreenTopBar}
+            onToggleFullScreen={toggleGraphFullScreen}
+          />
+        </GraphGalleryKeys>
         {/* Its own subscriber, so that a badge which is absent almost all of the
             time does not wake the graph up to say so. */}
         <LiveClipWarning />
-      </div>
+      </ViewBar>
       {/* Its own subscriber, in the wrapper rather than the control strip:
           the strip's height sets the plot's headroom, and a badge that comes
           and goes must not be able to move the drawing. */}
@@ -2157,13 +1831,15 @@ const FrequencyResponseChart = ({
             data={displayData}
             outputOffset={isPreampLive ? liveEnginePreamp : undefined}
             dimensions={dimensions}
-            editablePoints={canEditEqCurve ? editablePoints : []}
+            editablePoints={
+              canEditEqCurve ? (presetPoints ?? editablePoints) : []
+            }
             liveCurves={liveCurves}
             isLiveOutputForeground={isLiveOutputForeground}
             isPlotPartOfWindow={isPlotPartOfWindow}
             // This plot fills the screen on a double-click (see `Chart`).
-            onPlotDoubleClick={(toWindow) =>
-              setGraphView(viewAfterPlotDoubleClick(getGraphView(), toWindow))
+            onPlotDoubleClick={() =>
+              setGraphView(viewAfterPlotDoubleClick(getGraphView()))
             }
             onMarqueeSelect={
               canEditEqCurve

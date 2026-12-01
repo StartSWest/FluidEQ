@@ -24,8 +24,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'theme' as *;
 @use 'libraryTokens' as *;
 
+// The tiles stand straight on the main column, as the table and the record's
+// hero do: no box round the set (Ivan, 2026-11-15: "the grid view has like a
+// double wrapper, remove that and let the grid cards land on the root
+// container"). The tiles are the cards; a card round the cards was a second
+// frame inside the card the whole Library already is.
 .library-grid {
-  @include lifted-surface;
   @include slim-scrollbar;
   display: grid;
   // Same floor and the same reason as `.library-list` — about one row of
@@ -39,7 +43,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   align-content: start;
   gap: $spacing-m;
-  padding: $spacing-m;
+  // The tiles' edges on the column's gutters, where the breadcrumb and the
+  // table start; the 6px each side is room for a tile's hover lift and focus
+  // ring, which the scrolling box would otherwise cut, given back by the
+  // margin so the first tile still lands on the gutter.
+  margin-inline: -6px;
+  padding: 6px 6px $spacing-l;
   overflow-y: auto;
 }
 
@@ -56,8 +65,17 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // the window cannot have — it sizes the space it reserves from a real one.
   display: grid;
   min-width: 0;
-  gap: $spacing-xs;
-  padding: $spacing-s;
+  align-content: start;
+  // The words' room: 10px at the sides and foot, and the cover above them
+  // runs to the card's own edges (`.library-grid__art`) - the visualizer
+  // library's card, a picture over its words (Ivan, 2026-11-15: "the cover
+  // filling the top and nice descriptions").
+  gap: 3px;
+  padding: 0 10px 11px;
+  // NOT `overflow: hidden`, though it would clip the cover to the corners:
+  // a grid item that clips may shrink to nothing, and a grid of many rows in
+  // its fixed-height scroller then crushed every tile to 51px of cover
+  // (measured, the Songs shelf). The cover rounds its own top corners.
   color: inherit;
   text-align: left;
   cursor: pointer;
@@ -78,11 +96,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // it. A ring rather than the hover fill, for the reason
   // `.library-list__row--selected` states: one filled tile sitting under a
   // moving pointer would read as two things hovered at once.
-  &--selected {
-    border-color: color-mix(in srgb, $secondary-light 55%, transparent);
-    box-shadow: 0 0 0 1px color-mix(in srgb, $secondary-light 35%, transparent);
-    opacity: 1;
-  }
+  // Drawn inside the card: a ring outside it was cut by the scroller's top
+  // edge on the first row.
+  // A solid 2px accent ring - the card's own edge and one more pixel inside
+  // it - over a faint accent tint (Ivan, 2026-11-15: "I want to see more
+  // clearly which thing is selected"). The ring at half strength over the
+  // card's own fill was lost among a screen of covers. Declared after
+  // `--playing` below, so the playing tile, when it is also the one chosen,
+  // keeps the ring rather than having it wiped by the playing edge.
 
   // Whatever the player is on, wherever it appears — the same answer
   // `.library-list__row--playing` gives a row, in the only register a tile
@@ -90,14 +111,30 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // work the row's coloured label does: enough to find across a screen of a
   // hundred and eighty, not so much that it competes with selection, which
   // is a ring and reads as an outline rather than a light.
+  // An accent edge and the title in the accent, flat: the 18px glow it wore
+  // was too much and the scroller cut it off above the first row (Ivan,
+  // 2026-11-15).
   &--playing {
-    border-color: color-mix(in srgb, $secondary-light 45%, transparent);
-    box-shadow: 0 0 18px color-mix(in srgb, $secondary-default 30%, transparent);
+    border-color: color-mix(in srgb, $secondary-default 70%, transparent);
+    box-shadow: none;
     opacity: 1;
 
     .library-grid__title {
       color: $secondary-light;
     }
+  }
+
+  &--selected,
+  &--selected:hover {
+    border-color: $secondary-default;
+    // The tint laid over the card's face, as `card-hover` lays its own.
+    background:
+      linear-gradient(
+        color-mix(in srgb, $secondary-default 9%, transparent) 0 0
+      ),
+      $card-glow, $surface-card;
+    box-shadow: inset 0 0 0 1px $secondary-default;
+    opacity: 1;
   }
 
   // Same dimming, and the same reasoning, as `.library-list__row--offline` —
@@ -121,6 +158,35 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 .library-grid__art {
   position: relative;
   display: block;
+  // Out over the card's side padding to its edges, its top corners the
+  // card's own (inside its 1px edge), its foot square on the words.
+  margin: 0 -10px 7px;
+
+  .library-cover-art {
+    border-radius: calc(#{$radius-m} - 1px) calc(#{$radius-m} - 1px) 0 0;
+  }
+
+  // A folder is a shape, not a picture to run to the edges: stretched there
+  // it read as a slab with an empty band over its tab (Ivan, 2026-11-15: "we
+  // need to improve the folder view card"). It keeps the square every cover
+  // has, so a folder's row lines up with an album's, on a quiet backing in
+  // the panel's tone, and the folder stands in it at four fifths, centred.
+  &--folder {
+    display: grid;
+    aspect-ratio: 1;
+    place-items: center;
+    border-radius: calc(#{$radius-m} - 1px) calc(#{$radius-m} - 1px) 0 0;
+    background: color-mix(in srgb, $edge-tint 4%, transparent);
+
+    .library-folder-art {
+      width: 80%;
+    }
+
+    // The picture inside the folder keeps its own small corners.
+    .library-cover-art {
+      border-radius: inherit;
+    }
+  }
 }
 
 // Same shape, size and quiet colour as `.library-list__badge--pending`,
@@ -136,7 +202,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   height: 22px;
   place-items: center;
   color: $text-faint;
-  border: 1px solid rgba($edge-tint, 0.28);
+  border: 1px solid color-mix(in srgb, $edge-tint 28%, transparent);
   border-radius: $radius-2xs;
   background: color-mix(in srgb, $surface-menu-top 96%, transparent);
 }
@@ -162,8 +228,20 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 .library-grid__subtitle {
   @include truncate;
   display: block;
-  color: $text-faint;
+  color: $text-muted;
   font-size: $text-small;
+}
+
+// The facts line: year, songs and length, or a song's album, length and
+// format, quieter than the line above it, as the gallery card's version line.
+.library-grid__meta {
+  @include truncate;
+  display: block;
+  margin-top: 1px;
+  // Faint, never the dim grey: that one reads as switched off.
+  color: $text-faint;
+  font-size: $text-micro;
+  font-variant-numeric: tabular-nums;
 }
 
 // *** The video section **************************************************
@@ -175,7 +253,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // heading instead of a flat grid.
 
 .library-video-section {
-  @include lifted-surface;
+  // On the panel's own tone like every other shelf, no card round it (Ivan,
+  // 2026-11-15: "remove the card wrapper on the video list and make it
+  // nicer").
   @include slim-scrollbar;
   display: flex;
   min-height: 0;
@@ -192,7 +272,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // used to come from a larger gap here is padding on the heading instead,
   // where `offsetHeight` can see it.
   gap: $spacing-m;
-  padding: $spacing-m;
+  padding: 4px 0 $spacing-m;
   overflow-y: auto;
 
   // No folders to show a heading for — the same centred, single-message
@@ -226,9 +306,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   text-align: center;
 }
 
-// Same heading recipe as `.karaoke-playlist__heading h3`: uppercase, the
-// same size and letter-spacing, sat on the same faint rule.
+// A folder's films under its name, the way a record's table labels its
+// folders and its songs (`LibrarySectionRow`): the folder glyph, the name in
+// the Library's label voice, and a hairline running out to the edge.
 .library-video-section__folder-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
   // Padding, never margin, and this is load-bearing: the shelf reserves space
   // for headings it has not mounted from a measured `offsetHeight`, which
@@ -236,25 +320,88 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // would be invisible to the measurement and every folder would sit eight
   // pixels out of step with the scrollbar.
   padding-top: $spacing-s;
-  padding-bottom: 7px;
-  border-bottom: 1px solid rgba($edge-tint, 0.09);
-  color: $text-primary;
-  font-size: $text-body;
-  @include tracking(0.04em);
+  padding-bottom: 2px;
+  color: $studio-t2;
+  font-size: $studio-text-label;
+  font-weight: $weight-bold;
+  @include tracking(0.1em);
   text-transform: uppercase;
+
+  &::after {
+    height: 1px;
+    flex: 1 1 auto;
+    background: $studio-hair;
+    content: '';
+  }
 }
 
-// Same `auto-fill` recipe as `.library-grid`: the column count is whatever
-// the panel's width allows, never chosen up front.
+.library-video-section__folder-icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  color: $secondary-light;
+}
+
+.library-video-section__folder-name {
+  min-width: 0;
+  @include truncate;
+}
+
+// Same `auto-fill` recipe as `.library-grid`, wider: a film's frame is 16:9,
+// and a square's 150px column would draw it as a sliver.
 .library-video-section__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: $spacing-m;
 }
 
 .library-video-section__art {
   position: relative;
   display: block;
+
+  // The sleeve drawn as a frame, not a square.
+  .library-cover-art--tile {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+// The play mark, under the pointer only: at rest the frame carries the
+// film's letters, and a mark over them read as a second label. Shown, the
+// frame dims behind the accent's disc, which is the one thing a press on a
+// film does.
+.library-video-section__play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: color-mix(in srgb, $surface-base 45%, transparent);
+  opacity: 0;
+  transition: opacity $motion-fast $ease-out;
+
+  &::before {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: $secondary-default;
+    content: '';
+  }
+
+  .library-grid__tile:hover &,
+  .library-grid__tile:focus-visible & {
+    opacity: 1;
+  }
+}
+
+.library-video-section__play-icon {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  margin-left: 2px;
+  color: $studio-on-accent;
+  fill: currentcolor;
+  stroke: none;
 }
 
 // A grid tile has no title cell to carry the "cannot play" mark inline the
@@ -270,7 +417,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   width: 22px;
   height: 22px;
   place-items: center;
-  color: $red;
+  color: $ink-removed;
   border: 1px solid rgba($red, 0.28);
   border-radius: $radius-2xs;
   background: color-mix(in srgb, $surface-menu-top 96%, transparent);
@@ -289,7 +436,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   height: 22px;
   place-items: center;
   color: $text-faint;
-  border: 1px solid rgba($edge-tint, 0.28);
+  border: 1px solid color-mix(in srgb, $edge-tint 28%, transparent);
   border-radius: $radius-2xs;
   background: color-mix(in srgb, $surface-menu-top 96%, transparent);
 }
@@ -303,14 +450,21 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 .library-detail {
   display: flex;
-  // The 160px cover, its titles and the Play button come to about 230 before
-  // a single track is listed; this leaves room for the table under them
-  // rather than letting the header eat the whole drill-in.
+  // The 136px hero comes to about 200 before a single song is listed; this
+  // leaves room for the table under it rather than letting it eat the panel.
   min-height: 420px;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: $spacing-m;
-  overflow: hidden;
+  // The mockup's 14px between the hero and the table.
+  gap: 14px;
+  // Clipped, but 6px wider than its box: the table reaches 6px past it on
+  // both sides, as it does in the column (`.library-list`), and a plain
+  // `hidden` cut its scrollbar off there (Ivan, 2026-11-19: "the scroller on
+  // the Library list, you removed it").
+  overflow: clip;
+  // 14 under the Cover Flow row, where the table reaches the panel's 8px
+  // more on the right (`LibraryCoverFlow.scss`).
+  overflow-clip-margin: 14px;
 }
 
 // The Library's one Back, on the place bar over every view
@@ -359,153 +513,189 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
-.library-detail__header {
-  // The cover and the titles read left to right; the filter is the third
-  // item, pushed to the far right and dropped to the sleeve's foot.
-  //
-  // Above the rows, so the filter's recent-searches list hangs over the table
-  // rather than behind it. Same note `.library-toolbar-row` carries — and it
-  // has to live here now rather than on `__top`, which is the row the field
-  // used to be in.
+// *** The record's hero (the "A + C" design, Ivan 2026-11-14) ****************
+//
+// No card: the cover, the words and the actions stand on the shelf's own
+// floor, bottom-aligned to the cover as the mockup sets them. Cover 136px at
+// a 12px corner, kind 13px, title 30px, who 15px, facts 13px, actions 12px
+// below; the table starts 14px under it.
+.library-hero {
   position: relative;
   z-index: 4;
-  display: flex;
+  display: grid;
   flex: 0 0 auto;
-  align-items: flex-start;
-  gap: $spacing-l;
-  // A card of its own, the listing's under it (`.library-list`), so the
-  // page's top stands on one as its songs do (Ivan, 2026-09-27: "in the lib
-  // add wrapper card to the top too"). The cover sits in its padding the way
-  // the rows sit in the listing's.
-  padding: 12px;
-  @include card-surface;
+  grid-template-columns: 136px minmax(0, 1fr);
+  align-items: end;
+  gap: 20px;
+
+  > .library-cover-art--cover,
+  > .library-folder-art--cover {
+    --cover-flow-size: 136px;
+    width: 136px;
+    height: 136px;
+    border-radius: $radius-xl;
+  }
+
+  > .library-cover-art--cover .library-cover-art__tile {
+    font-size: 2.6rem;
+  }
 }
 
-// A laptop's height (`$bp-laptop-height`): the cover at the size of the
-// sleeves in the Cover Flow strip above it, 112 rather than 160. The titles
-// and the buttons beside it are shorter than that, so the whole header comes
-// down with it, and its 48px are the fourth song on a 1440x852 window, a Mac's
-// view of the PC at 200% (Ivan, 2026-09-23).
+.library-hero__info {
+  // The delete question floats from here (`.library-detail__confirm`).
+  position: relative;
+  display: grid;
+  min-width: 0;
+  align-content: end;
+}
+
+.library-hero__kind {
+  @include truncate;
+  color: $studio-t2;
+  font-size: $studio-text-tree;
+  line-height: 1.5;
+}
+
+.library-hero__title {
+  @include truncate;
+  margin: 2px 0;
+  color: $text-primary;
+  font-size: $studio-text-title;
+  font-weight: $weight-bold;
+  @include tracking(-0.015em);
+  line-height: 1.1;
+}
+
+.library-hero__who {
+  @include truncate;
+  color: $studio-t2;
+  font-size: $studio-text-lead;
+  line-height: 1.5;
+}
+
+.library-hero__meta {
+  @include truncate;
+  margin-top: 2px;
+  color: $studio-t3;
+  font-size: $studio-text-tree;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+.library-hero__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+// The bar's own control, square-cornered like Sort, Up next and the search
+// above it (Ivan, 2026-11-15: "these buttons need to be the same square we
+// use on the others"): 30px tall, quiet by default; Play alone wears the
+// accent, as the recommended action does everywhere in the app. They were
+// the mockup's pills, the only round buttons left in the Library.
+//
+// Its two faces are the app's (`_buttonFaces.scss`): `.button.subtle` and
+// `.button` are painted from the same mixins, so this bar and every other
+// button agree by construction (Ivan, 2026-11-17). Only the size and the
+// corner are its own. The padding is 11px because the edge is a 1px border
+// now: 12px inside an inset hairline measured the same.
+.library-hero__button {
+  display: inline-flex;
+  height: $control-height-sm;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px;
+  border-radius: $radius-xs;
+  font-family: inherit;
+  font-size: $studio-text-tree;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: $transition-control;
+  @include button-line;
+
+  // Play, the suggested action, wears the lit tier (solid on a light
+  // window), and a switch that is on (Shuffle while the player shuffles)
+  // the on tier. Shuffle had a tint and an edge of its own for "on", a third
+  // face beside the two.
+  &.is-go {
+    @include button-lit;
+  }
+
+  &.is-on {
+    @include button-on;
+  }
+
+  &.is-icon {
+    width: 30px;
+    justify-content: center;
+    padding: 0;
+
+    svg {
+      width: 15px;
+      height: 15px;
+      fill: currentcolor;
+    }
+  }
+}
+
+// Play's own glyph, filled, at a size the loud button carries (Ivan,
+// 2026-11-15: "that icon is too small and ugly").
+.library-hero__button-icon {
+  width: 16px;
+  height: 16px;
+  margin-left: -3px;
+  fill: currentcolor;
+  stroke: none;
+}
+
+// The quiet actions' line icons (Shuffle, Add to up next, Show in Explorer),
+// at the size and weight the rail's draw theirs.
+.library-hero__glyph {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  margin-left: -3px;
+  opacity: 0.85;
+}
+
+// The record's own filter, at the far end of the actions, quiet until used.
+.library-hero__filter {
+  position: relative;
+  width: clamp(160px, 26%, 260px);
+  margin-left: auto;
+
+  // The bar's search, flat: no fill, a hairline round it.
+  .library-search__field {
+    height: $control-height-sm;
+    border-radius: $radius-xs;
+    @include field-surface;
+    @include field-focus;
+  }
+}
+
+// A short window keeps the hero from taking the table's rows.
 @media (max-height: $bp-laptop-height) {
-  .library-detail__header {
+  .library-hero {
+    grid-template-columns: 112px minmax(0, 1fr);
+
     > .library-cover-art--cover,
     > .library-folder-art--cover {
-      // The lettering on a folder's sheet is sized off this.
       --cover-flow-size: 112px;
       width: 112px;
       height: 112px;
     }
-
-    > .library-cover-art--cover .library-cover-art__tile {
-      font-size: 1.7rem;
-    }
   }
 }
 
-.library-detail__info {
-  display: grid;
-  min-width: 0;
-  // Takes the room the cover and the filter leave rather than sizing to its
-  // own text: the title is the longest thing on this line and was the one
-  // being cut, and a column that only asks for what fits gives it away to
-  // the whitespace beside it.
-  flex: 1 1 auto;
-  align-content: start;
-  gap: $spacing-xxs;
-}
-
-// Filters this album, folder or artist and nothing else — see the comment in
-// `LibraryDetail` on why the toolbar's own box is withheld here entirely.
-//
-// An `auto` cross-axis margin beats `align-items` and eats the line's spare
-// height, which is what drops the field to the foot of the line rather than
-// the top the other two items are aligned to. The sleeve is the tallest thing
-// on that line — a fixed square against a title, a subtitle, a count and a
-// button row — so the line's foot is the cover's foot.
-.library-detail__search {
-  position: relative;
-  width: clamp(160px, 30%, 340px);
-  // `auto` on both, so it bottoms out and stays at the right-hand edge.
-  margin-top: auto;
-  margin-left: auto;
-}
-
-// Sizing copied from `.karaoke-workspace__header h2` in Karaoke.scss.
-//
-// Two lines before it gives up, not one. A single nowrap line cut "No Strings
-// Attached" down to "No Strings Attac…" the moment the queue panel took the
-// width — and the name of the record you are looking at is the one string on
-// this screen that has to survive. Still clamped rather than unbounded: the
-// header is a fixed row above a table, and a title free to grow to four lines
-// pushes that table down the page.
-.library-detail__title {
-  display: -webkit-box;
-  overflow: hidden;
-  min-width: 0;
-  margin: 0;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  color: $text-primary;
-  font-size: clamp(1.15rem, 1.8vw, 1.5rem);
-  line-height: 1.2;
-}
-
-.library-detail__subtitle {
-  @include truncate;
-  margin: 0;
-  color: $text-muted;
-  font-size: $text-lead;
-}
-
-.library-detail__counts {
-  margin: 0 0 $spacing-s;
-  color: $text-faint;
-  font-size: $text-small;
-}
-
-// Emphasis follows recommendation: this is the drill-in's one filled
-// button, sized like every other `.library-toolbar__action-icon`.
-.library-detail__play-icon {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 auto;
-}
-
-// Play, and — for a playlist — Rename and Delete beside it. Wrapping rather
-// than scrolling: the delete confirmation below is a sentence and two
-// buttons, and a narrow pane has to be allowed to put it on its own line.
-.library-detail__actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: $spacing-xs;
-}
-
-// The header's "more" button: square, so three dots do not sit in a pill the
-// width of a word. It borrows `button small subtle`'s outline and colours —
-// only the shape is its own.
-.library-detail__more {
-  display: grid;
-  width: 28px;
-  min-width: 0;
-  height: 28px;
-  place-items: center;
-  padding: 0;
-
-  svg {
-    width: 15px;
-    height: 15px;
-    fill: currentcolor;
-  }
-}
-
-// The name, edited where the name is. Sized to the title it replaces so the
-// header does not jump when the field opens.
 .library-detail__rename {
   display: flex;
   align-items: center;
   max-width: 460px;
-  margin-bottom: $spacing-xxs;
+  margin: 2px 0;
   gap: $spacing-xs;
 
   .text-input {
@@ -514,12 +704,19 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
-// Two steps, no modal: the question opens under the buttons on the small
-// frame every question in the app uses (`CompactFrame`), its red tile saying
-// it deletes. The frame owns the layout; this only places it.
+// FLOATING, under the buttons, over the table (Ivan, 2026-11-15: "this pane
+// needs to float, not in line like this"): set in the header's flow it
+// pushed the whole record down while it asked. Hung from the record's info
+// column (`.library-hero__info`), lifted as a menu is, so nothing moves
+// under it.
 .compact-frame.library-detail__confirm {
+  position: absolute;
+  z-index: 6;
+  top: calc(100% + #{$spacing-xs});
+  left: 0;
   width: min(460px, 100%);
-  margin-top: $spacing-xs;
+  margin: 0;
+  box-shadow: var(--menu-lift, #{$menu-lift});
 }
 
 // A playlist with nothing in it yet, and how to fill it. Centred and quiet:
@@ -602,7 +799,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     animation: none;
   }
 
-  .library-list__art-play-glyph {
+  .library-list__no-glyph {
     transition: none;
   }
 }
@@ -639,30 +836,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   svg {
     flex: 0 0 auto;
   }
-}
-
-// The tag on a row that shares the open album's folder without being part of
-// the album. Same quiet treatment as the pending badge — information, not a
-// problem.
-.library-list__badge--folder {
-  color: rgba($neon-yellow, 0.85);
-}
-
-// In this folder, not on this record.
-//
-// The badge beside the title has always said so, and one glyph among fifteen
-// rows is something a reader finds after wondering why the count looks wrong.
-// A colour on the title separates the two groups before anything is read —
-// and the badge, kept, is what names the difference once they look.
-//
-// A warm one, and not the app's cyan: cyan is what a row uses to say "this is
-// playing", and a second cyan meaning "this is a different sort of row" would
-// be two answers in one colour. Not a red or a pink either — those read as
-// something being wrong, and there is nothing wrong with a file sitting in a
-// folder. The title alone carries it; the artist and the length stay as they
-// are, because the row is not disabled and dimming it would say it was.
-.library-list__row--folder-only .library-list__title-label {
-  color: rgba($neon-yellow, 0.85);
 }
 
 // The tail of a list that has more to show. Not a spinner: nothing is being
@@ -708,3 +881,55 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // capsule radius and the focus treatment. Kept under this file's own class
 // names so the two can diverge later without one silently restyling the
 // other.
+
+// THE RECORD'S SOUND (Auto EQ): the album's sound beside Play, named by a
+// caption the way the table's headers are.
+.library-hero__sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.library-hero__sound-label {
+  color: $text-faint;
+  font-size: $text-micro;
+  font-weight: $weight-bold;
+  @include tracking(0.08em);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.library-hero__sound-pick {
+  max-width: 220px;
+
+  > span {
+    @include truncate;
+    min-width: 0;
+  }
+
+  svg {
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    opacity: 0.8;
+  }
+
+  // An album that has a sound names it in the "tuned" ink Auto EQ gives an
+  // album's sound everywhere.
+  &.is-set > span {
+    color: $sound-album;
+  }
+}
+
+// The same in a song's Details: Change, under the fact row that says where
+// its sound comes from (`LibraryTrackSound`).
+.library-facts__sound {
+  display: flex;
+}
+
+.library-facts__sound-pick svg {
+  width: 10px;
+  height: 10px;
+  opacity: 0.8;
+}

@@ -73,14 +73,14 @@ const releaseWhenIdle = () => {
   idle.port2.postMessage(undefined);
 };
 
-const started = (): Worker | undefined => {
-  if (worker) {
-    return worker;
-  }
-  if (typeof Worker === 'undefined') {
-    return undefined;
-  }
-  const next = new Worker(
+/**
+ * A scene still worker of its own, for a caller that ends it when done: the
+ * review's flash measurement (`sceneFlashMeasure.ts`) plays a minute of
+ * frames, which on the shared worker would hold every gallery picture behind
+ * it, and is cancelled by ending its worker.
+ */
+export const startSceneStillWorker = (): Worker =>
+  new Worker(
     new URL(
       process.env.NODE_ENV === 'production'
         ? './scene-still.js'
@@ -88,6 +88,15 @@ const started = (): Worker | undefined => {
       window.location.href,
     ),
   );
+
+const started = (): Worker | undefined => {
+  if (worker) {
+    return worker;
+  }
+  if (typeof Worker === 'undefined') {
+    return undefined;
+  }
+  const next = startSceneStillWorker();
   next.onmessage = ({ data }: MessageEvent<TSceneStillReply>) => {
     const resolve = waiting.get(data.id);
     waiting.delete(data.id);
@@ -111,7 +120,7 @@ const started = (): Worker | undefined => {
 };
 
 /** The theme's accent, which a worker has no styles to read. */
-const pageAccent = () =>
+export const pageAccent = () =>
   parseAccent(
     getComputedStyle(document.documentElement).getPropertyValue('--accent'),
   );
@@ -161,8 +170,9 @@ const ask = <K extends TSceneStillRequest['kind']>(
       // it in milliseconds. The worker drops those when its context is made
       // again, which is exactly when the GPU can have changed; this is the
       // page's half of the same rule.
-      if (reply?.refused && reply.refused !== 'too-heavy') {
-        refusedScenes.set(key, reply.refused);
+      const refusal = reply && 'refused' in reply ? reply.refused : undefined;
+      if (refusal && refusal !== 'too-heavy') {
+        refusedScenes.set(key, refusal);
       }
       resolve(
         reply?.kind === request.kind ? (reply as TReplyOf<K>) : undefined,
@@ -172,25 +182,48 @@ const ask = <K extends TSceneStillRequest['kind']>(
   });
 };
 
-/** `pack`'s picture under the showcase, or at a caught moment's `frames`. */
+/** The worker's whole answer for a still: its picture, or why there is none. */
+const askStill = async (
+  pack: IScenePack,
+  frames?: readonly ISceneFrame[],
+  format?: 'png',
+  daylight?: number,
+) => {
+  // After the graph's own compile of this scene, if one is under way, so this
+  // one is the GPU process's cached copy (`sceneLinkTurns.ts`).
+  await afterLinkTurns(sceneProgramKey(pack));
+  return ask<'still'>({
+    kind: 'still',
+    pack,
+    accent: pageAccent(),
+    daylight: daylight ?? pageDaylight(),
+    ...(frames ? { frames } : {}),
+    ...(format ? { format } : {}),
+  });
+};
+
+/**
+ * `pack`'s picture under the showcase, or at a caught moment's `frames`, at
+ * `daylight` (the Publish dialog's own time of day) or the page's.
+ */
 export const drawStillInWorker = async (
   pack: IScenePack,
   frames?: readonly ISceneFrame[],
   format?: 'png',
-): Promise<Blob | undefined> => {
-  // After the graph's own compile of this scene, if one is under way, so this
-  // one is the GPU process's cached copy (`sceneLinkTurns.ts`).
-  await afterLinkTurns(sceneProgramKey(pack));
-  return (
-    await ask<'still'>({
-      kind: 'still',
-      pack,
-      accent: pageAccent(),
-      daylight: pageDaylight(),
-      ...(frames ? { frames } : {}),
-      ...(format ? { format } : {}),
-    })
-  )?.blob;
+  daylight?: number,
+): Promise<Blob | undefined> =>
+  (await askStill(pack, frames, format, daylight))?.blob;
+
+/**
+ * `pack`'s showcase picture, or `uncompiled` when its code would not build
+ * here: the look picker's tiles put such a member scene right from a better
+ * copy (`lookThumbnails.ts`), as the graph does when it plays one.
+ */
+export const drawShowcaseInWorker = async (
+  pack: IScenePack,
+): Promise<{ blob?: Blob; uncompiled: boolean }> => {
+  const reply = await askStill(pack);
+  return { blob: reply?.blob, uncompiled: reply?.uncompiled === true };
 };
 
 /**
@@ -250,6 +283,9 @@ const untilHidden = (done: AbortSignal): Promise<void> =>
     );
   });
 
+/** The accent a scene is measured in: the same grey on every computer. */
+export const MEASURING_ACCENT: [number, number, number] = [0.5, 0.5, 0.5];
+
 /**
  * `pack`'s showcase frames, drawn small and read back as RGBA, at the time
  * of day its author set it at. They are read for the scene's colour, and a
@@ -259,17 +295,28 @@ const untilHidden = (done: AbortSignal): Promise<void> =>
  * 2026-10-14: "each scene has their colors cant be like that due to day or
  * night just darker or lighter"). The Brightness tones the colour found here
  * (`sceneTintStore.ts`); it never chooses it.
+ *
+ * And in a fixed, colourless accent, never the page's. The page's
+ * `--accent` is whatever scene tinted the window last, so a scene that
+ * draws in the app's accent was measured in the previous scene's colour: the
+ * answer depended on which scene happened to be on screen before it, and was
+ * remembered so across launches. The theme's own accent would still differ
+ * from one theme to the next; a grey is the same everywhere and is weighed
+ * out of the measurement as a grey, so only the scene's own colours count
+ * (`MEASURING_ACCENT`).
  */
 export const sampleSceneInWorker = async (
   pack: IScenePack,
+  /** The time of day to draw it at; absent, the one its author set. */
+  daylight?: number,
 ): Promise<Uint8Array | undefined> => {
   await afterLinkTurns(sceneProgramKey(pack));
   return (
     await ask<'sample'>({
       kind: 'sample',
       pack,
-      accent: pageAccent(),
-      daylight: authoredDaylight(pack),
+      accent: MEASURING_ACCENT,
+      daylight: daylight ?? authoredDaylight(pack),
     })
   )?.pixels;
 };

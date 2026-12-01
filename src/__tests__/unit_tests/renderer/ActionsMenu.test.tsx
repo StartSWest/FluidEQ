@@ -55,7 +55,6 @@ const handlers = () => ({
   onImportImpulse: jest.fn(),
   onProcesses: jest.fn(),
   onSupport: jest.fn(),
-  onAccount: jest.fn(),
 });
 
 const show = (
@@ -63,17 +62,11 @@ const show = (
   options: {
     engineName?: string;
     engineVersion?: string;
-    hasAccount?: boolean;
     help?: IHelpHandlers;
   } = {},
 ) => {
   const actions = handlers();
-  const {
-    hasAccount = true,
-    engineName = 'FluidEQ Engine',
-    engineVersion,
-    help,
-  } = options;
+  const { engineName = 'FluidEQ Engine', engineVersion, help } = options;
   const view = render(
     <ActionsMenu
       engineState={engineState}
@@ -87,7 +80,6 @@ const show = (
       onImportImpulse={actions.onImportImpulse}
       onProcesses={actions.onProcesses}
       onSupport={actions.onSupport}
-      onAccount={hasAccount ? actions.onAccount : undefined}
       help={help}
     />,
   );
@@ -226,7 +218,6 @@ describe('the commands of the actions menu', () => {
     ['Import EQ settings…', 'onImportEq'],
     ['Import impulse response…', 'onImportImpulse'],
     ['Processes…', 'onProcesses'],
-    ['Account', 'onAccount'],
     ['Support the work', 'onSupport'],
   ] as const)('%s closes the menu and runs', (label, handler) => {
     const { actions, trigger } = show('ready');
@@ -256,12 +247,17 @@ describe('the commands of the actions menu', () => {
     );
   });
 
-  it('leaves Account out of a build with no backend to sign in to', () => {
-    const { trigger } = show('ready', { hasAccount: false });
-    open(trigger);
+  // Ivan, 2026-11-13: the sound needs no account, so the account lives on
+  // the Visualizers tab alone and the menu has no row for it.
+  it('has no Account row', () => {
+    const { trigger } = show('ready');
+    const menu = open(trigger);
 
     expect(
-      screen.queryByRole('menuitem', { name: 'Account' }),
+      within(menu).getByRole('menuitem', { name: 'Support the work' }),
+    ).toBeInTheDocument();
+    expect(
+      within(menu).queryByRole('menuitem', { name: /account/i }),
     ).not.toBeInTheDocument();
   });
 
@@ -451,34 +447,32 @@ describe('opening and closing the actions menu', () => {
       screen.getByRole('menuitem', { name: 'Fix audio problems…' }),
     ).toHaveFocus();
 
-    fireEvent.keyDown(menu, { key: 'End' });
-    expect(language).toHaveFocus();
-
-    fireEvent.keyDown(menu, { key: 'ArrowUp' });
-    expect(screen.getByRole('checkbox', { name: 'Animations' })).toHaveFocus();
-
-    // Each shape of the sliders' handle is a row of its own, walked from the
-    // last to the first on the way up.
+    // Two columns (2026-11-16): the commands and how the app behaves, then
+    // how it looks, so the walk ends on the look's last row. Each shape of
+    // the sliders' handle is a row of its own, walked from the last to the
+    // first on the way up.
     const shapes = within(
       screen.getByRole('group', { name: en['eq.sliders'] }),
     ).getAllByRole('menuitemradio');
-    [...shapes].reverse().forEach((shape) => {
-      fireEvent.keyDown(menu, { key: 'ArrowUp' });
-      expect(shape).toHaveFocus();
-    });
+    const lastShape = shapes[shapes.length - 1];
+    fireEvent.keyDown(menu, { key: 'End' });
+    expect(lastShape).toHaveFocus();
+    [...shapes]
+      .reverse()
+      .slice(1)
+      .forEach((shape) => {
+        fireEvent.keyDown(menu, { key: 'ArrowUp' });
+        expect(shape).toHaveFocus();
+      });
 
-    // "Tint app icon" under Colourful mode, off as a new install has it.
+    // "Tint app icon", off as a new install has it. Colourful mode's switch
+    // stood above it until the mode became always on (2026-11-18).
     fireEvent.keyDown(menu, { key: 'ArrowUp' });
     const appIcon = screen.getByRole('checkbox', {
       name: en['graph.sceneTint.appIcon'],
     });
     expect(appIcon).toHaveFocus();
     expect(appIcon).not.toBeChecked();
-
-    fireEvent.keyDown(menu, { key: 'ArrowUp' });
-    expect(
-      screen.getByRole('checkbox', { name: en['graph.sceneTint.rainbow'] }),
-    ).toHaveFocus();
 
     // The window's Tint beside Brightness, with a standard look on.
     fireEvent.keyDown(menu, { key: 'ArrowUp' });
@@ -493,12 +487,20 @@ describe('opening and closing the actions menu', () => {
       }),
     ).toHaveFocus();
 
+    // Up out of the look's column into the foot of the first: the language,
+    // and the animations above it.
+    fireEvent.keyDown(menu, { key: 'ArrowUp' });
+    expect(language).toHaveFocus();
+
+    fireEvent.keyDown(menu, { key: 'ArrowUp' });
+    expect(screen.getByRole('checkbox', { name: 'Animations' })).toHaveFocus();
+
     fireEvent.keyDown(menu, { key: 'End' });
     fireEvent.keyDown(menu, { key: 'ArrowDown' });
     expect(card).toHaveFocus();
 
     fireEvent.keyDown(menu, { key: 'ArrowUp' });
-    expect(language).toHaveFocus();
+    expect(lastShape).toHaveFocus();
 
     fireEvent.keyDown(menu, { key: 'Home' });
     expect(card).toHaveFocus();

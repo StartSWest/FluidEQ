@@ -32,6 +32,7 @@ import {
   playerMinimumSize,
   WINDOW_MODE_PARAM,
 } from '../common/windowMode';
+import { READING_ZOOM_KEYS_CHANNEL } from '../common/readingZoom';
 import type { IRect, TWindowMode } from '../common/windowMode';
 import type { TWindowModes } from './windowMode';
 import { resolveHtmlPath } from './util';
@@ -42,6 +43,7 @@ import { IAuthorizedAutoUpdater } from './signedAutoUpdates';
 import { isAppQuitting } from './tray';
 import { applyWindowBackdrop, windowFloorColour } from './windowBackdrop';
 import { installWindowRecovery } from './crashRecovery';
+import isSupersededNavigation from './navigationAbort';
 import { macWindowOptions } from './macWindowChrome';
 import { shutdownDspHost } from './ipc/dspHost';
 import { shutdownNativeInference } from './nativeInference';
@@ -707,6 +709,11 @@ export const createMainWindowFactory = ({
     // request until the bundle is built — so there is nothing to wait for
     // here. This used to poll the server every 100 ms for up to two minutes.
     const firstLoad = created.loadURL(appUrl()).catch((error) => {
+      // Replaced by a newer navigation, which loads the page itself.
+      if (isSupersededNavigation(error)) {
+        log.info('Initial window load replaced by a newer navigation');
+        return undefined;
+      }
       log.error('Initial window load failed; handing it to recovery', error);
       return recoverWindow();
     });
@@ -745,6 +752,19 @@ export const createMainWindowFactory = ({
       sendWindowState();
     });
     menuBuilder.buildMenu();
+    // The Forum says when it has the keyboard, and only this window's own
+    // page is listened to: nothing else may take the window's zoom keys.
+    const stopReadingKeys = onWindowMessage(
+      READING_ZOOM_KEYS_CHANNEL,
+      (event, args: unknown) => {
+        if (event.sender === created.webContents) {
+          menuBuilder.setReadingHasKeys(
+            Array.isArray(args) && args[0] === true,
+          );
+        }
+      },
+    );
+    created.once('closed', stopReadingKeys);
 
     setUpAutoUpdates().catch((error) => {
       // A setup failure is still a disabled updater. Never recover by loading it

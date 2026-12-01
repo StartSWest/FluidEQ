@@ -14,7 +14,22 @@ name: Publish discussions feed
 
 on:
   discussion:
-    types: [created, edited, deleted, answered, unanswered, category_changed]
+    types: [
+        created,
+        edited,
+        deleted,
+        answered,
+        unanswered,
+        category_changed,
+        pinned,
+        unpinned,
+        # A Featured community preset is a Presets post Ivan labels
+        # "featured" (`presets.json`). Closing a post fires no event an
+        # Action can hear, so a post taken out of Community leaves the file
+        # at the next hourly run below.
+        labeled,
+        unlabeled,
+      ]
   discussion_comment:
     types: [created, edited, deleted]
   # The app's Forum shows the repository's issues too, from `issues.json`
@@ -58,6 +73,15 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # Only the feed's own scripts (`presets.json` is shaped by one the
+      # app's tests run too), never the whole tree.
+      - name: Check out the feed scripts
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+          sparse-checkout-cone-mode: false
+          path: repo
+
       # Every discussion, every board and every comment — paged, rather than
       # the first fifty of each. The app's Forum tab reads this file for
       # anybody who has not signed in to GitHub, and a forum that silently
@@ -106,11 +130,13 @@ jobs:
                 discussionCategories(first: 25) {
                   nodes { id name slug emoji emojiHTML description isAnswerable }
                 }
+                pinnedDiscussions(first: 4) { nodes { discussion { number } } }
                 discussions(first: 20, after: $cursor, orderBy: { field: UPDATED_AT, direction: DESC }) {
                   totalCount
                   pageInfo { hasNextPage endCursor }
                   nodes {
-                    id number title bodyText bodyHTML createdAt updatedAt upvoteCount ${VOTES} url locked
+                    id number title body bodyText bodyHTML createdAt updatedAt upvoteCount ${VOTES} url locked closed
+                    labels(first: 10) { nodes { name } }
                     authorAssociation
                     category { name slug emoji emojiHTML }
                     author { ${PERSON} }
@@ -140,12 +166,14 @@ jobs:
           (async () => {
             const discussions = [];
             let categories = [];
+            let pinned = [];
             let totalCount = 0;
             let cursor = null;
             do {
               const data = await graphql(DISCUSSIONS, { owner: OWNER, name: NAME, cursor });
               const repository = data.repository;
               categories = repository.discussionCategories.nodes;
+              pinned = repository.pinnedDiscussions.nodes.map((pin) => pin.discussion.number);
               totalCount = repository.discussions.totalCount;
               discussions.push(...repository.discussions.nodes);
               const page = repository.discussions.pageInfo;
@@ -171,7 +199,7 @@ jobs:
 
             fs.writeFileSync(
               'raw.json',
-              JSON.stringify({ categories, totalCount, discussions }),
+              JSON.stringify({ categories, pinned, totalCount, discussions }),
             );
             console.log(`${discussions.length} discussion(s) read`);
           })().catch((error) => {
@@ -354,6 +382,10 @@ jobs:
               description: c.description ?? '',
               isAnswerable: Boolean(c.isAnswerable),
             })),
+            // The discussions pinned for everyone, as numbers in GitHub's
+            // order; the app lists them first. Readers older than the field
+            // never look for it.
+            pinned: raw.pinned ?? [],
             topics: raw.discussions.map((rawNode) => {
               const { node, opening, rest } = promoteGiscus(rawNode);
               const text = (opening ? opening.bodyText : node.bodyText) ?? '';
@@ -435,6 +467,11 @@ jobs:
           console.log(`${issues.issues.length} issue(s), ${JSON.stringify(issues).length} bytes`);
           NODE
 
+      # Community presets for the app's Preset tab, in a file of their own so
+      # listing them never downloads the whole forum.
+      - name: Shape the community presets
+        run: node repo/.github/scripts/presets-feed.cjs raw.json out/presets.json
+
       - name: Publish it to its own branch
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -444,7 +481,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -q -b discussions-data
-          git add discussions.json issues.json
+          git add discussions.json issues.json presets.json
           git commit -q -m "Publish discussions feed"
           # Force-pushed on purpose: this branch is a file, not a history.
           git push -q --force \

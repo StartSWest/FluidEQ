@@ -4,7 +4,9 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { readInk } from '../../utils/theme';
 import { floorInk } from '../../utils/windowInk';
+import { FOOT_WORD_HEIGHT, FOOT_WORD_LIFT } from './footWords';
 import { noteLegendPlace } from './legendPlace';
 import {
   rampRgba,
@@ -115,9 +117,10 @@ export const mateColours = (colours: readonly string[]): readonly string[] =>
 
 /**
  * The swatch of a mark rather than a reading — a peak hold, a high-water
- * mark — which is white on every view, as the marks themselves are.
+ * mark — in the window's strongest ink on every view, as the marks
+ * themselves are: white on a dark window, near-black on a light one.
  */
-export const MARK_KEY_INK = 'rgba(255, 255, 255, 0.95)';
+export const markKeyInk = (): string => readInk(0.95);
 
 /** How tall the legend's text is, and how much room the chip leaves round it. */
 const LEGEND_TEXT = 11;
@@ -132,11 +135,23 @@ export interface ILegendEntry {
 }
 
 /**
- * Room left under the legend: clear of the names two views print along the
- * floor — the octave Cs of the note spectrum, the bands of the energy view —
- * which stand in the fourteen pixels above it.
+ * Room left under the legend: clear of the graph's frequency names, which
+ * stand inside the plot's foot, and of the row two views print above them —
+ * the octave Cs of the note spectrum, the bands of the energy view — with
+ * 4px of air over that row's letters (`footWords.ts`). At 20 the key stood
+ * on those letters. The same on every view, so the key does not jump when
+ * the look changes.
  */
-const LEGEND_FLOOR = 20;
+const LEGEND_FLOOR = FOOT_WORD_LIFT + FOOT_WORD_HEIGHT + 4;
+
+/**
+ * How far in from the plot's left edge the key starts: clear of the gain
+ * scale's figures, which are drawn inside that edge since the graph reaches
+ * the sides (`Chart.tsx`) - 9px in and about 40px wide at "−60 dB". At 10px
+ * in, the key sat on "−20 dB". 60 is where it stood when the scale had a
+ * gutter of its own (50px, then 10).
+ */
+const LEGEND_INSET = 60;
 
 /**
  * The legend: a swatch and a word for each reading, on the plot.
@@ -177,7 +192,7 @@ export const paintLegend = (
     widths.reduce((total, one) => total + one, 0) +
     LEGEND_GAP * 2 +
     LEGEND_PAD * 2;
-  const left = plot.left + 10;
+  const left = plot.left + LEGEND_INSET;
   const top = plot.bottom - LEGEND_FLOOR - height;
   // For the band labels, which keep off it (`legendPlace.ts`).
   noteLegendPlace(context.canvas, { x: left, y: top, width, height });
@@ -189,7 +204,7 @@ export const paintLegend = (
   context.beginPath();
   context.roundRect(left, top, width, height, height / 2);
   context.fill();
-  context.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+  context.strokeStyle = readInk(0.12);
   context.lineWidth = 1;
   context.stroke();
   let at = left + LEGEND_PAD + LEGEND_GAP / 2;
@@ -205,7 +220,7 @@ export const paintLegend = (
       2.5,
     );
     context.fill();
-    context.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    context.fillStyle = readInk(0.92);
     context.fillText(
       chip.label,
       at + LEGEND_SWATCH + LEGEND_GAP * 0.6,

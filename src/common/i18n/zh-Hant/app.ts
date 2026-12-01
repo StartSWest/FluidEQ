@@ -12,6 +12,17 @@ const app = {
   'recovery.quit': '結束',
   'recovery.copy': '複製詳細資訊',
   'recovery.history': '先前的錯誤',
+  'startFailure.title': 'FluidEQ 無法啟動',
+  'startFailure.lead':
+    '它在啟動時連續關閉了幾次，所以停止了重試。傳送報告有助於修正：報告包含自您上次報告以來的記錄，並已移除個人資訊。',
+  'startFailure.cause': '發生了什麼問題',
+  'startFailure.unknown': '沒有記錄到錯誤。',
+  'startFailure.send': '傳送報告',
+  'startFailure.sent': '報告已複製到剪貼簿，傳送頁面已開啟。謝謝。',
+  'startFailure.sendFailed': '無法產生報告。請開啟記錄資料夾並附上記錄。',
+  'startFailure.logs': '開啟記錄資料夾',
+  'startFailure.retry': '重試',
+  'startFailure.quit': '結束',
   'app.tagline': '您的音色。每部裝置。自動套用。',
   'app.knob.type': '點選以鍵入一個值',
   'app.actions': 'FluidEQ 操作',
@@ -51,7 +62,7 @@ const app = {
   'app.menu.resetSettings': '重設所有設定...',
   'settingsReset.title': '重設所有設定？',
   'settingsReset.body':
-    '圖形和視覺化工具、視窗顏色、播放器、庫、每個頁面所在的位置、動畫、從 Windows 開始、桌面背景和動態照明都可以追溯到 FluidEQ 新安裝的啟動方式。',
+    '圖形和場景、視窗顏色、播放器、庫、每個頁面所在的位置、動畫、從 Windows 開始、桌面背景和動態照明都可以追溯到 FluidEQ 新安裝的啟動方式。',
   'settingsReset.kept':
     '您的 EQ、預設、曲線和 DSP 保持原樣，您的輸出、音訊引擎、語言和您儲存的所有內容也保持原樣。',
   'settingsReset.action': '重設設定',
@@ -72,7 +83,7 @@ const app = {
     '{place}：{name}、{ms} ms 以 {fps} fps 的幀，在 {drawn} 處為 {shown} 繪製',
   'app.processes.sceneRate':
     '{place}：{name} 在 {fps} fps 處，在 {drawn} 處為 {shown} 繪製',
-  'app.processes.place.graph': '圖形視覺化工具',
+  'app.processes.place.graph': '圖形場景',
   'app.processes.place.studio': '工作室舞臺',
   'app.processes.name.window': '介面',
   'app.processes.what.window':
@@ -86,15 +97,15 @@ const app = {
   'app.processes.name.graphics': '圖形',
   'app.processes.what.graphics':
     '在顯示卡畫面上繪製所有內容：光譜、曲線、每個動畫和場景。有事一動就忙；它不執行任何模型。',
-  'app.processes.name.desktop': '桌面視覺化工具',
+  'app.processes.name.desktop': '桌面場景',
   'app.processes.what.desktop':
     '除此視窗外，繪製為顯示器桌面背景的場景：每個顯示器顯示一個場景。當視窗覆蓋顯示器或 PC 被鎖定時，它會暫停。',
-  'app.processes.name.desktopHost': '桌面視覺化助手',
+  'app.processes.name.desktopHost': '桌面場景助手',
   'app.processes.what.desktopHost':
-    '將顯示器的桌面視覺化工具放在圖示後面，並在視窗覆蓋螢幕時通知它。每臺顯示器顯示一個。',
+    '將顯示器的桌面場景放在圖示後面，並在視窗覆蓋螢幕時通知它。每臺顯示器顯示一個。',
   'app.processes.name.shareCapture': '音訊捕捉',
   'app.processes.what.shareCapture':
-    '擷取該電腦在等化器之前播放的內容，用於「共享音訊」標籤、第二個輸出和 Smart EQ。僅當其中之一正在使用時執行。',
+    '擷取該電腦在等化器之前播放的內容，用於「共享音訊」標籤、第二個輸出和智慧校正。僅當其中之一正在使用時執行。',
   'app.processes.name.sharePlayback': '共享音訊播放',
   'app.processes.what.sharePlayback':
     '播放另一個 FluidEQ 與該 PC 共享的聲音，並開始音訊捕獲，因此該 PC 傳送的內容永遠不會帶回該聲音。僅當其中之一正在使用時執行。',
@@ -239,19 +250,26 @@ const app = {
   'tabs.aria': '聲音工作區',
   'tabs.eq': 'EQ',
   'tabs.eqMain': '頻段',
-  'tabs.presets': 'EQ 預設組',
+  'tabs.presets': '耳機校正',
   'tabs.convolution': '卷積',
   'tabs.config': '設定檔',
   'tabs.media': '線上媒體',
   'tabs.mediaShort': '媒體',
   'tabs.karaoke': '卡拉 OK',
-  'tabs.plus': '視覺化效果',
+  'tabs.plus': '場景',
   'tabs.scrollBack': '向後捲動分頁',
   'tabs.scrollForward': '向前捲動分頁',
   'notice.apoReconfigured':
     '已安裝或重新設定 Equalizer APO。如果音訊遺失，請重新載入 Windows 音訊，而不是重新啟動電腦。',
   'notice.restartNow': '立即重新啟動音訊',
   'notice.importComplete': '匯入完成',
+  'notice.profileRecovered.title': '一個輸出遺失了它的設定檔',
+  'notice.profileRecovered.titleMany': '部分輸出遺失了設定檔',
+  'notice.profileRecovered.copied':
+    '“{missing}”不見了，已從另一個輸出複製回來。',
+  'notice.profileRecovered.own': '“{missing}”不見了，現在改用“{now}”。',
+  'notice.profileRecovered.new':
+    '“{missing}”不見了，現在從新的空白設定檔“{now}”開始。',
   'notice.apoReconfiguredTitle': 'Equalizer APO 已更改',
   'notice.captureFailed': '即時輸出無法啟動',
   'notice.captureFailedBody':
@@ -374,8 +392,8 @@ const app = {
   'startup.label': '隨 Windows 啟動',
   'startup.blocked': 'Windows 已在啟動應用程式中關閉此功能',
   'startup.failed': 'Windows 未能變更這項設定。',
-  'settings.group.picture': '畫面',
-  'settings.group.visualizer': '視覺化工具',
+  'settings.group.picture': '圖表',
+  'settings.group.visualizer': '場景',
   'settings.group.drawing': '繪製方式',
   'settings.group.thisView': '目前檢視',
   'settings.group.studioOnly': '僅限工作室這裡',

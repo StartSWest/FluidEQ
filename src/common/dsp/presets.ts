@@ -22,7 +22,6 @@ import { exciterPresetSettings } from './exciterPresets';
 import { footstepsPresetSettings } from './footstepsPresets';
 import { IGenreRack, TGenreStage, inGenreChain } from './genreRack';
 import { GENRE_RACKS, genreChainId, genreLabelKey } from './genres';
-import { TMasterPresetId, masterPresetSettings } from './masterPresets';
 import { maximizerPresetSettings } from './maximizerPresets';
 import {
   DSP_PRESET_GROUPS,
@@ -43,6 +42,7 @@ import {
   MAXIMIZER_CATALOGUE,
 } from './stageCatalogues';
 import { VOICING_PROFILES } from '../voicing';
+import { FilterTypeEnum } from '../constants';
 import orderRelatedStyles from './presetOrder';
 
 export { DSP_PRESET_GROUPS } from './presetRecipes';
@@ -80,14 +80,6 @@ const eqProfile = (id: string) => {
   }
   return eqSettingsForPreset({ ...DSP_DEFAULTS.eq, enabled: true }, preset);
 };
-
-const masterProfile = (id: TMasterPresetId, gainMatch = false) => ({
-  ...masterPresetSettings(id, DSP_DEFAULTS.master),
-  enabled: true,
-  loudnessMaximize: true,
-  outputTrimDb: 0,
-  matchedBypass: gainMatch,
-});
 
 /**
  * A whole-rack pick owns every stage, including the bypassed ones.
@@ -127,10 +119,37 @@ const recipeEq = (recipe: IDspPresetRecipe): IEqSettings => {
  * What of a recipe's EQ stays in its rack, with its de-essing handed to the
  * De-esser where the chain switches that stage on.
  */
-const recipeSupport = (recipe: IDspPresetRecipe): IEqSettings =>
-  presetSupport(
+const recipeSupport = (recipe: IDspPresetRecipe): IEqSettings => {
+  const support = presetSupport(
     recipe.deEsser ? withoutDeEssBands(recipeEq(recipe)) : recipeEq(recipe),
   );
+  if (recipe.group !== 'gaming' || recipe.id === 'game-night') {
+    return support;
+  }
+  // Factory gameplay starts with the game's image and a steady bed. Dynamic
+  // bass guards also ride music, and bass mono changes the original stereo.
+  // This is a factory recipe policy; saved racks and manual EQ picks keep
+  // every deliberate band and stereo setting.
+  const bands = support.bands.map((band) =>
+    band.dynamic
+      ? {
+          ...band,
+          enabled: false,
+          dynamic: false,
+          gainDb: 0,
+          type: FilterTypeEnum.PK,
+        }
+      : band,
+  );
+  return {
+    ...support,
+    enabled: support.subsonicHz > 0,
+    monoBelowHz: 0,
+    fuzzAmount: 0,
+    bands,
+    sourceBands: bands.map((band) => ({ ...band })),
+  };
+};
 
 const materialize = (recipe: IDspPresetRecipe): IDspSettings =>
   clampDspSettings({
@@ -173,9 +192,6 @@ const materialize = (recipe: IDspPresetRecipe): IDspSettings =>
     maximizer: recipe.maximizer
       ? maximizerPresetSettings(recipe.maximizer, true)
       : DSP_DEFAULTS.maximizer,
-    master: recipe.master
-      ? masterProfile(recipe.master, recipe.masterGainMatch)
-      : DSP_DEFAULTS.master,
     dynamics: recipe.dynamics
       ? dynamicsPresetSettings(recipe.dynamics, true)
       : DSP_DEFAULTS.dynamics,
@@ -246,17 +262,14 @@ const genreStage = <S>(
  * A genre's chain: its curve, played in the main EQ, and every stage its row
  * sets, each at the genre's own profile.
  *
- * A row may level the source before processing. This is constant song gain,
- * not a second beat-by-beat limiter: Pop first sets -18 LUFS and its own
- * Maximizer brings that up towards -11, holding the final peaks at -1 dBTP.
- * Other genres keep their existing input behaviour until individually tuned.
+ * The creative stages receive the original signal level. The Maximizer
+ * supplies the rack's fixed gain and catches peaks after the curve.
  */
 const materializeGenre = (rack: IGenreRack): IDspSettings =>
   clampDspSettings({
     ...DSP_DEFAULTS,
     enabled: true,
     presetId: genreChainId(rack),
-    normalizer: rack.normalizer ?? { ...DSP_DEFAULTS.normalizer, mode: 'off' },
     eq: presetSupport(eqProfile(rack.id)),
     deEsser: genreStage(
       rack,
@@ -355,6 +368,16 @@ export const dspPresetSettings = (
     // Crossfade is playback behaviour, not a colour in the DSP rack. A chain
     // choice must never silently start, stop or reshape the next transition.
     crossfade: current?.crossfade ?? preset.settings.crossfade,
+    // The Normalizer is the listener's too, beside the presets rather than
+    // in them (Ivan, 2026-11-15: "es independiente"): every factory chain
+    // has it off, and a pick neither switches it on nor takes away the
+    // level somebody set.
+    normalizer: current?.normalizer ?? preset.settings.normalizer,
+    // The Master likewise, at the other end of the rack (Ivan, 2026-11-26:
+    // "users can have it enabled for all presets"): no factory chain uses it,
+    // so a pick that rebuilt it from the defaults switched off the final
+    // level and ceiling the listener had set.
+    master: current?.master ?? preset.settings.master,
     // And the surround switch is the machine, not the sound: it says which
     // channels of THIS output the rack runs on. Every recipe is built from
     // the defaults, so without this a listener who had chosen the front pair

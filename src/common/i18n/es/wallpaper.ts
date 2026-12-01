@@ -1,25 +1,37 @@
 const wallpaper = {
   'wallpaper.action': 'Usar como fondo de escritorio',
+  'wallpaper.scene.onDesktop': 'En tu escritorio',
+  'wallpaper.scene.another': 'Ponerla en otro monitor',
   'wallpaper.title': 'Fondo de escritorio',
   'wallpaper.description':
-    'Mantén este visualizador detrás de los iconos del escritorio, moviéndose con tu música o con calma por su cuenta.',
+    'Mantén esta escena detrás de los iconos del escritorio, moviéndose con tu música o con calma por su cuenta.',
   'wallpaper.manage.description':
     'Lo que muestra cada monitor detrás de los iconos del escritorio.',
   'wallpaper.manage.empty':
     'Todos los monitores muestran su fondo normal de Windows.',
   'wallpaper.monitors': 'Monitores',
   'wallpaper.monitors.hint':
-    'Elige dónde se reproduce. Cada monitor puede mostrar su propio visualizador.',
+    'Elige dónde se reproduce. Cada monitor puede mostrar su propia escena.',
   'wallpaper.monitors.all': 'Todos los monitores',
   'wallpaper.monitor.name': 'Monitor {number}',
   'wallpaper.monitor.primary': 'Principal',
   'wallpaper.monitor.size': '{width} × {height}',
   'wallpaper.monitor.ordinary': 'Fondo de Windows',
   'wallpaper.monitor.disconnected': 'Monitor desconectado',
-  'wallpaper.visualizer.unknown': 'Visualizador',
+  'wallpaper.visualizer.unknown': 'Escena',
   'wallpaper.pauseOnBattery': 'Pausar al usar la batería',
   'wallpaper.pauseOnBattery.hint':
     'Ahorra energía cuando el equipo está desconectado.',
+  'wallpaper.frameRate': 'Fotogramas por segundo',
+  'wallpaper.frameRate.hint':
+    'Cada cuánto se dibujan tus escenas del escritorio. 30 es fluido y ligero para tu PC.',
+  'wallpaper.frameRate.thirty': '30 fps',
+  'wallpaper.frameRate.sixty': '60 fps',
+  'wallpaper.frameRate.display': 'Pantalla',
+  'wallpaper.frameRate.thirty.hint': 'Fluido y ligero para tu PC',
+  'wallpaper.frameRate.sixty.hint': 'Más fluido, por el doble de trabajo',
+  'wallpaper.frameRate.display.hint':
+    'Cada fotograma que muestra tu monitor; 60 con batería',
   'wallpaper.motion': 'Movimiento',
   'wallpaper.motion.music': 'Con la música',
   'wallpaper.motion.music.hint': 'Se mueve con lo que esté sonando.',
@@ -31,6 +43,14 @@ const wallpaper = {
     'Muestra la escena de la gráfica y cambia con ella, la elijas tú o el cambio automático. Mientras la gráfica muestre un estilo, esta pantalla conserva la última escena.',
   'wallpaper.follow.choice':
     'Los monitores elegidos cambian con la escena de la gráfica, la elijas tú o el cambio automático, y conservan la última mientras la gráfica muestre un estilo.',
+  'wallpaper.daylight': 'Hora del día',
+  'wallpaper.daylight.hint':
+    'Para un monitor que no sigue la gráfica: una hora del día que tú eliges, el brillo de la app o el reloj del ordenador.',
+  'wallpaper.daylight.following':
+    'Este monitor sigue la gráfica, así que toma la hora del día de la gráfica.',
+  'wallpaper.interactive': 'Interactivo',
+  'wallpaper.interactive.hint':
+    'Responde al ratón en el escritorio vacío, como en la gráfica.',
   'wallpaper.cancel': 'Cancelar',
   'wallpaper.done': 'Listo',
   'wallpaper.start': 'Establecer fondo',
@@ -38,6 +58,10 @@ const wallpaper = {
   'wallpaper.retry': 'Intentar de nuevo',
   'wallpaper.stop': 'Detener',
   'wallpaper.stopAll': 'Detener todos',
+  'wallpaper.pause': 'Pausar',
+  'wallpaper.resume': 'Reanudar',
+  'wallpaper.pauseAll': 'Pausar todos',
+  'wallpaper.resumeAll': 'Reanudar todos',
   'wallpaper.manage': 'Administrar',
   'wallpaper.phase.playing': 'Reproduciendo',
   'wallpaper.phase.starting': 'Iniciando',
@@ -63,17 +87,17 @@ const wallpaper = {
   'wallpaper.error.notEntitled':
     'Esta escena todavía no es tuya. Consíguela en la Galería para ponerla en tu escritorio.',
   'wallpaper.error.missingScene':
-    'Este visualizador ya no está instalado. Añádelo de nuevo y vuelve a intentarlo.',
+    'Esta escena ya no está instalada. Añádela de nuevo y vuelve a intentarlo.',
   'wallpaper.error.refused':
-    'Este visualizador falló con los gráficos de este equipo. Vuelve a ponerlo para intentarlo otra vez.',
+    'Esta escena falló con los gráficos de este equipo. Vuelve a ponerla para intentarlo otra vez.',
   'wallpaper.error.missingDisplay':
     'Ese monitor está desconectado. Su fondo vuelve cuando lo conectes de nuevo.',
   'wallpaper.error.host':
-    'Windows no pudo colocar el visualizador en el escritorio. Inténtalo de nuevo.',
+    'Windows no pudo colocar la escena en el escritorio. Inténtalo de nuevo.',
   'wallpaper.error.renderer':
-    'El visualizador no pudo dibujarse en el escritorio. Inténtalo de nuevo.',
+    'La escena no pudo dibujarse en el escritorio. Inténtalo de nuevo.',
   'wallpaper.error.audio':
-    'El visualizador de escritorio perdió la señal de música. Inténtalo de nuevo.',
+    'La escena de escritorio perdió la señal de música. Inténtalo de nuevo.',
 } as const;
 
 export default wallpaper;

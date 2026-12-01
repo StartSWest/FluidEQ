@@ -3,6 +3,11 @@ import type { IGalleryQuery, IGalleryScene } from 'common/plusGallery';
 import type { TGalleryListOutcome } from 'main/ipc/plusGallery';
 import { recallRecent, rememberRecent } from '../utils/recentMap';
 import { getAccountSnapshot, subscribeAccount } from '../account/accountStore';
+import {
+  showsWallpapers,
+  WALLPAPERS_BY_DEFAULT,
+  type IBrowseFilters,
+} from './plusNavigation';
 
 /**
  * The gallery's lists, as the renderer holds them: one per question asked —
@@ -100,9 +105,75 @@ export const galleryListKey = (query: TListQuery) =>
     query.category ?? '',
     query.authorId ?? '',
     query.query ?? '',
+    query.notMine === true,
+    query.kind ?? '',
   ]);
 
-const notify = () => listeners.forEach((listener) => listener());
+/** The question for the scenes made for FluidEQ alone (fluideq-premium 0130). */
+const FLUIDEQ_SCENES_ONLY = { kind: 'fluideq' } as const;
+
+/**
+ * What the gallery asks the server for, from what its toolbar holds and the
+ * search it settled on. "Not mine yet" means nothing signed out — there is
+ * nothing of the member's to compare with — so it is asked only for somebody
+ * signed in.
+ */
+export const browseQuery = (
+  filters: IBrowseFilters,
+  asked: string,
+  signedIn: boolean,
+): TListQuery => ({
+  sort: filters.sort,
+  ...(filters.category ? { category: filters.category } : {}),
+  ...(asked ? { query: asked } : {}),
+  ...(filters.notMine && signedIn ? { notMine: true } : {}),
+  ...(showsWallpapers(filters) ? {} : FLUIDEQ_SCENES_ONLY),
+});
+
+/**
+ * The type part of the lists a visit opens on, for the lists that show the
+ * gallery outside its own page — the look picker's count of new scenes, the
+ * pictures behind Get Plus — so they hold what the gallery opens with, and
+ * ask the same question it does.
+ */
+export const OPENING_KIND: Pick<TListQuery, 'kind'> = WALLPAPERS_BY_DEFAULT
+  ? {}
+  : FLUIDEQ_SCENES_ONLY;
+
+/**
+ * Whether the server has shown it knows when each scene first went out
+ * (`firstPublishedAt` on its rows), and so answers the week's new and
+ * updated scenes, Most used and "Not mine yet". Learned from the first
+ * rows it sends and kept for the session: asked before, an older server
+ * would answer a new order with its default one, silently, and refuse the
+ * new parameter outright.
+ */
+let serverViews = false;
+
+export const galleryServerViews = (): boolean => serverViews;
+
+/**
+ * Whether the server has shown it answers each scene's type
+ * (fluideq-premium 0130), learned from its rows and kept for the session.
+ * Until then the type filter is not offered: on a server before it every
+ * scene is FluidEQ's, and a switch would change nothing.
+ */
+let serverKinds = false;
+
+export const galleryServerKinds = (): boolean => serverKinds;
+
+type TGalleryFinder = (lookId: string) => IGalleryScene | undefined;
+
+/**
+ * `findGalleryScene` as a value that is new after every change to any list
+ * (`useGalleryFinder`); made again on first ask after a change.
+ */
+let finder: TGalleryFinder | undefined;
+
+const notify = () => {
+  finder = undefined;
+  listeners.forEach((listener) => listener());
+};
 
 const bindAccount = () => {
   const next = ownerNow();
@@ -165,6 +236,21 @@ const load = async (query: TListQuery, offset: number) => {
     });
     return;
   }
+  // An answer to "Not mine yet" says so by being an answer: an older server
+  // refuses the parameter. Learned from rows alone, an account that owns every
+  // scene - the admin - asked it first after signing in, got none back, never
+  // learned, and the gallery stayed empty under a chip it never showed (Ivan,
+  // 2026-11-13: "when they get into the gallery it appears empty").
+  if (
+    !serverViews &&
+    (query.notMine === true ||
+      outcome.scenes.some((scene) => scene.firstPublishedAt !== undefined))
+  ) {
+    serverViews = true;
+  }
+  if (outcome.typed) {
+    serverKinds = true;
+  }
   const kept = offset === 0 ? [] : latest.list.scenes;
   // A scene can move between pages while they are fetched; it is shown once.
   const seen = new Set(kept.map((scene) => scene.lookId));
@@ -183,9 +269,30 @@ const load = async (query: TListQuery, offset: number) => {
   });
 };
 
+/**
+ * A new catalog (a publication, a takedown, the hour's counts): every list is
+ * asked again, and main answers it from the new copy on this computer, so a
+ * list on screen asks at once. Marking it stale alone would wait for it to be
+ * shown again — the list it renders is the same object, so nothing on screen
+ * would read the mark — and a scene just published would not appear until
+ * the gallery was left and opened again.
+ */
+const catalogChanged = () => {
+  lists.forEach((entry, key) =>
+    lists.set(key, { ...entry, stale: true, list: { ...entry.list } }),
+  );
+  notify();
+};
+
 const subscribe = (listener: () => void) => {
   if (listeners.size === 0) {
-    stopAccount = subscribeAccount(bindAccount);
+    const offAccount = subscribeAccount(bindAccount);
+    const offCatalog =
+      bridge()?.onGalleryCatalogChanged?.(catalogChanged) ?? (() => undefined);
+    stopAccount = () => {
+      offAccount();
+      offCatalog();
+    };
     bindAccount();
   }
   listeners.add(listener);
@@ -301,15 +408,62 @@ export const patchGalleryScene = (
 };
 
 /** The freshest copy of a scene any list holds, for a page opened on an older one. */
+/** The later of two copies of one scene: its version, then when it went out. */
+export const newerScene = (
+  a: IGalleryScene,
+  b: IGalleryScene | undefined,
+): IGalleryScene => {
+  if (!b) {
+    return a;
+  }
+  if (a.version !== b.version) {
+    return a.version > b.version ? a : b;
+  }
+  return Date.parse(b.updatedAt) > Date.parse(a.updatedAt) ? b : a;
+};
+
+/**
+ * The freshest copy of a scene any list holds. It took the FIRST copy found,
+ * and lists are kept oldest first, so a list loaded before a new version was
+ * approved kept answering with the old one: Balloon Dawn's page said v1 while
+ * the list it was opened from already said v2 (Ivan, 2026-11-13).
+ */
 export const findGalleryScene = (lookId: string): IGalleryScene | undefined =>
   Array.from(lists.values())
     .flatMap((entry) => entry.list.scenes)
-    .find((scene) => scene.lookId === lookId);
+    .filter((scene) => scene.lookId === lookId)
+    .reduce<IGalleryScene | undefined>(
+      (best, scene) => newerScene(scene, best),
+      undefined,
+    );
+
+const currentFinder = (): TGalleryFinder => {
+  finder ??= (lookId) => findGalleryScene(lookId);
+  return finder;
+};
+
+/**
+ * `findGalleryScene` for a component that must draw again whenever a list
+ * brings something new: the look picker, whose new and updated marks, sorts
+ * and categories are the gallery's word on each scene. It read the store as
+ * it opened and never again, so the newest page the picker itself asks for
+ * as it opens (`LookPickerMore`) landed after its rows were built, and a
+ * scene published or republished that day was marked nowhere until the
+ * picker was closed and opened once more.
+ */
+export const useGalleryFinder = (): TGalleryFinder =>
+  useSyncExternalStore(subscribe, currentFinder, currentFinder);
+
+export const useGalleryServerViews = (): boolean =>
+  useSyncExternalStore(subscribe, galleryServerViews, galleryServerViews);
+
+export const useGalleryServerKinds = (): boolean =>
+  useSyncExternalStore(subscribe, galleryServerKinds, galleryServerKinds);
 
 export const useGalleryScene = (scene: IGalleryScene): IGalleryScene =>
   useSyncExternalStore(
     subscribe,
-    () => findGalleryScene(scene.lookId) ?? scene,
+    () => newerScene(scene, findGalleryScene(scene.lookId)),
     () => scene,
   );
 
@@ -319,5 +473,8 @@ export const resetGalleryStore = () => {
   stopAccount = () => {};
   lists.clear();
   listeners.clear();
+  finder = undefined;
   owner = ownerNow();
+  serverViews = false;
+  serverKinds = false;
 };

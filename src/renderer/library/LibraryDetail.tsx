@@ -16,7 +16,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   folderDisplayName,
   normalizeForGrouping,
@@ -38,15 +38,38 @@ import type {
   TLibraryViewMode,
 } from '../../common/library/types';
 import { useTranslation } from '../utils/I18nContext';
+import LibraryArtistName from './LibraryArtistName';
 import LibraryDetailHeader from './LibraryDetailHeader';
 import LibraryGridView from './LibraryGridView';
 import LibraryListView from './LibraryListView';
+import type { TTagSetScope } from './tags/TagEditorContext';
 import { usePlaylists } from './PlaylistContext';
 import { useLibraryList } from './useLibraryList';
+import libraryFoldersAhead from './libraryFoldersAhead';
+import { useLibraryAnswer } from './useLibraryAnswer';
+import { useLibraryPlayerSessionIfAny } from './player/LibraryPlayerContext';
+import { formatOf } from './libraryColumns';
+import { countText, formatLength } from './libraryFormat';
+
+/** What the header's "Edit tags" edits: the album, the folder, or any other
+ * record's songs as a selection. */
+const tagScopeOf = (
+  isAlbum: boolean,
+  isFolder: boolean,
+  title: string,
+  place: string | undefined,
+): { scope: TTagSetScope; title: string; place?: string } => {
+  if (isAlbum) {
+    return { scope: 'album', title, place };
+  }
+  if (isFolder) {
+    return { scope: 'folder', title, place };
+  }
+  return { scope: 'selection', title };
+};
 
 interface ILibraryDetailProps {
   albumId?: string;
-  artistId?: string;
   /** A genre bucket, opened from the Genres shelf. Mutually exclusive with
    * the others the same way they are with each other. */
   genreId?: string;
@@ -82,29 +105,24 @@ interface ILibraryDetailProps {
 /** What a record's songs are in scope, and the order a record is heard in. */
 const recordOf = ({
   albumId,
-  artistId,
   genreId,
   folderPath,
   playlistTrackIds,
 }: {
   albumId?: string;
-  artistId?: string;
   genreId?: string;
   folderPath?: string;
   playlistTrackIds?: readonly string[];
 }): { scope: ILibraryScope; natural: TLibraryNaturalOrder } | undefined => {
   if (albumId) {
-    // The record as pressed, then the files sharing its folders without
-    // being on it: a bonus disc, loose singles, a take tagged differently.
-    // One list, those rows marked — a table of their own was tried first and
-    // read as two unrelated screens.
-    return {
-      scope: { album: albumId, withFolderMates: true },
-      natural: 'disc',
-    };
-  }
-  if (artistId) {
-    return { scope: { artist: artistId }, natural: 'album' };
+    // The record as pressed, and nothing else. It used to add every file in
+    // any folder one of its songs sat in, so an album filed in a folder of
+    // loose downloads listed dozens of other people's songs under its own
+    // and counted them in its header, while the status line counted the
+    // album alone (Ivan, 2026-11-26: "Why?" showed 48 songs for 16). The
+    // rest of a folder is the folder's page, one press on the folder line
+    // under the title.
+    return { scope: { album: albumId }, natural: 'disc' };
   }
   if (genreId) {
     // By album, so a genre reads as records rather than a thousand songs.
@@ -122,8 +140,9 @@ const recordOf = ({
 
 /**
  * The drill-in behind a tile, a row or a cover: a header for the one album,
- * artist, genre, folder or playlist, then its songs — the same table the
- * shelf uses, so every badge, key and menu works here too.
+ * genre, folder or playlist, then its songs — the same table the shelf
+ * uses, so every badge, key and menu works here too. An artist has a page of
+ * its own, with their records over their songs (`LibraryArtistDetail`).
  *
  * Everything on it is asked of the store for this one record: its summary,
  * its songs a page at a time, the folders inside it. It used to group the
@@ -131,7 +150,6 @@ const recordOf = ({
  */
 const LibraryDetail = ({
   albumId,
-  artistId,
   genreId,
   folderPath,
   playlistId,
@@ -179,12 +197,11 @@ const LibraryDetail = ({
     () =>
       recordOf({
         albumId,
-        artistId,
         genreId,
         folderPath,
         playlistTrackIds: playlist?.trackIds,
       }),
-    [albumId, artistId, genreId, folderPath, playlist],
+    [albumId, genreId, folderPath, playlist],
   );
 
   /**
@@ -196,13 +213,6 @@ const LibraryDetail = ({
   const summaryQuery = useMemo((): ILibraryListQuery | undefined => {
     if (albumId) {
       return { shelf: 'albums', scope: { album: albumId }, direction: 'asc' };
-    }
-    if (artistId) {
-      return {
-        shelf: 'artists',
-        scope: { artist: artistId },
-        direction: 'asc',
-      };
     }
     if (genreId) {
       return { shelf: 'genres', scope: { genre: genreId }, direction: 'asc' };
@@ -224,11 +234,10 @@ const LibraryDetail = ({
       };
     }
     return undefined;
-  }, [albumId, artistId, genreId, folderPath, playlist]);
+  }, [albumId, genreId, folderPath, playlist]);
   const summary = useLibraryList(summaryQuery);
   const summaryItem = summary.at(0);
   const album = summaryItem?.kind === 'album' ? summaryItem : undefined;
-  const artist = summaryItem?.kind === 'artist' ? summaryItem : undefined;
   const genre = summaryItem?.kind === 'genre' ? summaryItem : undefined;
 
   /**
@@ -249,7 +258,6 @@ const LibraryDetail = ({
     [
       album?.title,
       album?.artist,
-      artist?.name,
       genre?.name,
       folderPath ? folderDisplayName(folderPath) : undefined,
     ].some(
@@ -295,6 +303,56 @@ const LibraryDetail = ({
     };
   }, [folderPath, sort, sortDirection, isQueryTheContainer, query]);
   const children = useLibraryList(childrenQuery);
+  /** The folder's folders, then its songs, as one table (`libraryFoldersAhead`). */
+  const foldersAhead = useMemo(
+    () => libraryFoldersAhead(children, table),
+    [children, table],
+  );
+
+  /**
+   * The whole record summed for the hero's facts — its songs and how long
+   * they last — whatever the table is narrowed or ordered by. A folder counts
+   * everything beneath it, as its count in the tree does.
+   */
+  const recordTotals = useLibraryAnswer(
+    record === undefined
+      ? undefined
+      : {
+          type: 'totals',
+          query: {
+            shelf: 'tracks',
+            scope: folderPath ? { beneath: folderPath } : record.scope,
+            direction: 'asc',
+          },
+        },
+  );
+  /**
+   * The one album a folder holds, when it holds exactly one: the hero then
+   * reads as that record — its title, its artist, its year — under a kind
+   * line saying it is a folder with an album inside (the mockup's own case).
+   */
+  const folderAlbums = useLibraryAnswer(
+    folderPath
+      ? {
+          type: 'page',
+          query: {
+            shelf: 'albums',
+            scope: { beneath: folderPath },
+            direction: 'asc',
+          },
+          offset: 0,
+          limit: 2,
+        }
+      : undefined,
+  );
+  const albumInside =
+    folderAlbums?.total === 1 && folderAlbums.items[0]?.kind === 'album'
+      ? folderAlbums.items[0]
+      : undefined;
+  // Shuffle needs the player; a panel drawn without one simply offers none.
+  const playerSession = useLibraryPlayerSessionIfAny();
+  const setShuffle = playerSession?.setShuffle;
+  const isShuffled = playerSession?.isShuffled === true;
 
   /**
    * For a folder, its own files unfiltered: a folder with none is a way
@@ -315,19 +373,28 @@ const LibraryDetail = ({
     if (albumId) {
       return { shelf: 'folders', scope: { album: albumId }, direction: 'asc' };
     }
-    if (artistId) {
-      return {
-        shelf: 'folders',
-        scope: { artist: artistId },
-        direction: 'asc',
-      };
-    }
     if (genreId) {
       return { shelf: 'folders', scope: { genre: genreId }, direction: 'asc' };
     }
     return undefined;
-  }, [albumId, artistId, genreId, folderPath]);
+  }, [albumId, genreId, folderPath]);
   const place = useLibraryList(placeQuery);
+  /**
+   * What the last folder that had answered turned out to be: a record (its
+   * own header) or a way through to its subfolders (none). Held for the
+   * renders between opening a folder and its two lists answering, when
+   * neither is known yet; undefined until any folder has answered.
+   */
+  const lastFolderShapeRef = useRef<'record' | 'through' | undefined>(
+    undefined,
+  );
+  /**
+   * The record whose header has been drawn whole. Narrowing the table, a new
+   * sort or a search re-asks the lists of the same record, and the panel
+   * stays on screen through those; only another record waits again.
+   */
+  const recordKey = albumId ?? genreId ?? playlistId ?? folderPath ?? '';
+  const knownRecordRef = useRef<string | undefined>(undefined);
 
   /**
    * A record that is gone — a rescan dropped the folder, the root was
@@ -359,15 +426,51 @@ const LibraryDetail = ({
    * folders under it, and the moment it holds files of its own, its own
    * record appears.
    */
-  const isWayThrough =
-    isFolder && place.isLoaded && place.count === 0 && children.count > 0;
+  // Decided only once both of this folder's lists have answered. Guessed
+  // from the lists still loading, the header was drawn for a frame or two
+  // over every folder that holds only folders, then taken away (Ivan,
+  // 2026-11-14: "it shows the album header for a millisecond then it shows
+  // the folder tree"): `isLoaded` is the folder being opened, while `count`
+  // may still be the folder before it. Until then the panel keeps what the
+  // last folder was, and on a first open draws no header at all.
+  const isFolderKnown = isFolder && place.isLoaded && children.isLoaded;
+  if (isFolderKnown) {
+    lastFolderShapeRef.current =
+      place.count === 0 && children.count > 0 ? 'through' : 'record';
+  }
+  /**
+   * NOTHING IS DRAWN UNTIL THE RECORD IS KNOWN. Every list here shows the
+   * last answer of its shelf while the next is read, and none at all on a
+   * first open, so the header came up as another artist's picture and name,
+   * or as an "Unknown artist" in an empty folder, and turned into the record
+   * a moment later; a folder that is one album was drawn as a folder until
+   * its album answered (Ivan, 2026-11-15: "when no actual final element
+   * loaded it shows a preview, an empty folder or whatever"). The panel
+   * waits for every answer the header reads - the record, its songs for
+   * the picture, the album inside a folder, the folder line under the
+   * title - and then appears whole, as the Up Next header does.
+   */
+  const isRecordKnown =
+    summary.isLoaded &&
+    (tableQuery === undefined || table.isLoaded) &&
+    (placeQuery === undefined || place.isLoaded) &&
+    (!isFolder || (isFolderKnown && folderAlbums !== undefined)) &&
+    (!isPlaylist || playlist !== undefined);
+  if (isRecordKnown) {
+    knownRecordRef.current = recordKey;
+  } else if (knownRecordRef.current !== recordKey) {
+    return <div className="library-detail-pending" aria-busy="true" />;
+  }
+  const folderShape = isFolder ? lastFolderShapeRef.current : 'record';
+  const isWayThrough = folderShape === 'through';
+  const isHeaderShown = folderShape === 'record';
   const folderName = folderPath ? folderDisplayName(folderPath) : '';
 
-  let title = artist?.name || t('library.unknownArtist');
+  let title = '';
   if (isAlbum) {
     title = album?.title || t('library.unknownAlbum');
   } else if (isFolder) {
-    title = folderName;
+    title = albumInside?.title || folderName;
   } else if (isGenre) {
     title =
       genreId === UNKNOWN_GENRE_ID
@@ -390,25 +493,50 @@ const LibraryDetail = ({
   if (isAlbum) {
     subtitle = album?.artist || t('library.unknownArtist');
   } else if (isFolder) {
-    // The whole path: "CD1" alone says nothing about which CD1.
-    subtitle = folderPath ?? '';
+    // The album's artist when the folder is one album; otherwise the whole
+    // path: "CD1" alone says nothing about which CD1.
+    subtitle = albumInside
+      ? albumInside.artist || t('library.unknownArtist')
+      : (folderPath ?? '');
   } else if (isPlaylist && missingCount > 0) {
     subtitle = t('library.playlist.missing', { count: missingCount });
   }
+  /** Where the line under the title is the record's artist: as tagged. */
+  const whoLine = isAlbum ? album?.artist : albumInside?.artist;
 
-  let counts = t('library.trackCount', { count: table.count });
-  if (artist) {
-    counts = `${t('library.albumCount', { count: artist.albumCount })} · ${t(
-      'library.trackCount',
-      { count: artist.trackCount },
-    )}`;
-  } else if (genre) {
+  /** The song the facts are read from: the first the table holds. */
+  const leadItem = table.at(0);
+  const leadSong = leadItem?.kind === 'track' ? leadItem.track : undefined;
+  const firstSongGenre = leadSong?.genre;
+  /** "FLAC 44.1 kHz": the file's format and its rate. */
+  const firstFormat = leadSong
+    ? [
+        formatOf(leadSong.path),
+        leadSong.sampleRate ? `${leadSong.sampleRate / 1000} kHz` : '',
+      ]
+        .filter(Boolean)
+        .join(' ')
+    : '';
+
+  /** The kind line over the title: what this record is, and its genre. */
+  let kind = t('library.kind.playlist');
+  if (isAlbum) {
+    kind = firstSongGenre
+      ? `${t('library.kind.album')} · ${firstSongGenre}`
+      : t('library.kind.album');
+  } else if (isFolder) {
+    kind = albumInside
+      ? t('library.kind.folderAlbum')
+      : t('library.kind.folder');
+  } else if (isGenre) {
+    kind = t('library.kind.genre');
+  }
+
+  let counts = countText(t, 'library.trackCount', table.count);
+  if (genre) {
     // A genre's pair is how many bands and how many songs: forty records say
     // nothing about how varied it is, twenty artists say exactly that.
-    counts = `${t('library.artistCount', { count: genre.artistCount })} · ${t(
-      'library.trackCount',
-      { count: genre.trackCount },
-    )}`;
+    counts = `${countText(t, 'library.artistCount', genre.artistCount)} · ${countText(t, 'library.trackCount', genre.trackCount)}`;
   } else if (playlist) {
     // What the playlist holds, the songs out of sight included.
     counts = t(
@@ -420,8 +548,23 @@ const LibraryDetail = ({
   } else if (isFolder && children.count > 0) {
     // A folder with subfolders counts what is under it: "0 songs" over five
     // hundred one level down is the kind of true that reads as broken.
-    counts = t('library.trackCount', { count: summary.count });
+    counts = countText(t, 'library.trackCount', summary.count);
   }
+
+  /**
+   * One line of facts: the year, how many songs and how long, and the format
+   * a record of one kind of file is in ("FLAC 44.1 kHz"). Each part only
+   * where it is known; a record of many formats names none.
+   */
+  const year = album?.year ?? albumInside?.year;
+  const facts = [
+    year === undefined ? '' : String(year),
+    counts,
+    recordTotals !== undefined && recordTotals.durationMs > 0
+      ? formatLength(recordTotals.durationMs, t)
+      : '',
+    (isAlbum || albumInside !== undefined) && firstFormat ? firstFormat : '',
+  ].filter(Boolean);
 
   const firstTableTrack = table.at(0);
   const firstSong =
@@ -431,7 +574,6 @@ const LibraryDetail = ({
    * found first beneath it, drawn inside a folder rather than as one. */
   const headerArtId =
     album?.artId ??
-    artist?.artId ??
     genre?.artId ??
     firstSong?.artId ??
     (firstBeneath?.kind === 'track' ? firstBeneath.track.artId : undefined);
@@ -457,6 +599,31 @@ const LibraryDetail = ({
     }
   };
 
+  /** The record from a song drawn at random, with the player's Shuffle on
+   * so the songs after it are drawn as well. */
+  /**
+   * Shuffle is a switch here as in the player (Ivan, 2026-11-15: "Aleatorio
+   * needs to toggle here too"): off, a press plays the record from a song
+   * picked at random with shuffle on; on, a press turns shuffle off and
+   * leaves the song playing.
+   */
+  const handleShuffle = () => {
+    if (isShuffled) {
+      setShuffle?.(false);
+      return;
+    }
+    loadTrackIds()
+      .then((ids) => {
+        const pick = ids[Math.floor(Math.random() * ids.length)];
+        if (pick !== undefined) {
+          onPlayTrack(pick);
+          setShuffle?.(true);
+        }
+        return undefined;
+      })
+      .catch(() => undefined);
+  };
+
   /** Every id in the table, in its order — for the queue and the menu. */
   const loadTrackIds = (): Promise<readonly string[]> =>
     tableQuery === undefined
@@ -480,25 +647,52 @@ const LibraryDetail = ({
 
   // The panel's own filter is not part of it: narrowing the table as the
   // reader types is the same table, and its place should hold.
-  const tableKey = `detail|${albumId ?? artistId ?? genreId ?? playlistId ?? folderPath ?? ''}|${sort ?? ''}|${sortDirection}`;
+  const tableKey = `detail|${albumId ?? genreId ?? playlistId ?? folderPath ?? ''}|${sort ?? ''}|${sortDirection}`;
   const childrenKey = `children|${folderPath ?? ''}|${sort ?? ''}|${sortDirection}`;
+
+  /**
+   * A folder that holds folders and songs lists them in one table, its
+   * folders first, with one scroll and no line between two boxes.
+   */
+  const shownTable =
+    children.count > 0 && onOpenFolder !== undefined ? foldersAhead : table;
 
   return (
     <div className="library-detail">
       {/* No Back of its own: the place bar over every view is the one way
           out (`LibraryPlaceBar`). `onBack` is still how this panel closes
           itself — an orphan, a deleted playlist. */}
-      {!isWayThrough && (
+      {isHeaderShown && (
         <LibraryDetailHeader
+          kind={kind}
           title={title}
           subtitle={subtitle}
+          // The record's artists, each a way to their page.
+          who={
+            whoLine ? (
+              <LibraryArtistName line={whoLine} fallback={subtitle} />
+            ) : undefined
+          }
           recordFolder={recordFolder}
-          counts={counts}
+          counts={facts.join(' · ')}
           matchedCount={table.markedCount}
-          isFolder={isFolder}
-          artId={headerArtId}
+          // A folder that is one album shows the album's cover, as the
+          // mockup's folder hero does; any other folder is drawn as one.
+          isFolder={isFolder && albumInside === undefined}
+          artId={albumInside?.artId ?? headerArtId}
           hasTracks={hasTracks}
           onPlay={handlePlay}
+          onShuffle={setShuffle ? handleShuffle : undefined}
+          isShuffled={isShuffled}
+          onReveal={
+            (recordFolder !== undefined || isFolder) && firstSong
+              ? () => {
+                  window.electron.ipcRenderer
+                    .revealLibraryTrack(firstSong.id)
+                    .catch(() => undefined);
+                }
+              : undefined
+          }
           loadTrackIds={loadTrackIds}
           onlyTrack={table.count === 1 ? firstSong : undefined}
           onQueueTracks={onQueueTracks}
@@ -507,15 +701,24 @@ const LibraryDetail = ({
           onBack={onBack}
           filter={filter}
           onFilter={setFilter}
+          tagScope={tagScopeOf(
+            isAlbum,
+            isFolder,
+            title,
+            recordFolder ?? folderPath,
+          )}
+          album={
+            albumId && album
+              ? { key: albumId, title: album.title, artist: album.artist }
+              : undefined
+          }
         />
       )}
-      {/* What is inside this folder, above what is loose in it, drawn by the
-          same two views the panel uses, so a choice of list or grid holds all
-          the way down the tree. */}
-      {children.count > 0 && onOpenFolder && (
-        <div
-          className={`library-detail__children${isWayThrough ? ' is-only' : ''}`}
-        >
+      {/* A folder of nothing but folders: those folders, drawn by the same
+          two views the panel uses, so a choice of list or grid holds all the
+          way down the tree. One with songs too lists both in its table. */}
+      {isWayThrough && children.count > 0 && onOpenFolder && (
+        <div className="library-detail__children is-only">
           {viewMode === 'grid' ? (
             <LibraryGridView
               list={children}
@@ -563,8 +766,10 @@ const LibraryDetail = ({
         !(isPlaylist && playlist?.trackIds.length === 0) &&
         (viewMode === 'grid' ? (
           <LibraryGridView
-            list={table}
+            list={shownTable}
             browseMode="song"
+            folderParent={folderPath}
+            onOpenFolder={onOpenFolder}
             onOpenAlbum={() => undefined}
             onOpenArtist={() => undefined}
             onPlayTrack={onPlayTrack}
@@ -576,8 +781,10 @@ const LibraryDetail = ({
           />
         ) : (
           <LibraryListView
-            list={table}
+            list={shownTable}
             browseMode="song"
+            folderParent={folderPath}
+            onOpenFolder={onOpenFolder}
             onOpenAlbum={() => undefined}
             onOpenArtist={() => undefined}
             onPlayTrack={onPlayTrack}
@@ -591,6 +798,8 @@ const LibraryDetail = ({
             sort={sort}
             sortDirection={sortDirection}
             onSort={handleSort}
+            // An album plays in its own track order until a column is chosen.
+            naturalSort={isAlbum ? 'track' : undefined}
             resetKey={tableKey}
           />
         ))}

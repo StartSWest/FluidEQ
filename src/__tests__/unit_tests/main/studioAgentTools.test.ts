@@ -20,6 +20,8 @@ import {
 } from '../../../main/studioAgent/agentProject';
 import {
   readDrawAnswer,
+  withColours,
+  withPalettes,
   withSliders,
 } from '../../../main/studioAgent/drawAnswer';
 import { readLookRequest } from '../../../main/studioAgent/lookRequest';
@@ -53,19 +55,41 @@ const pack = {
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 0xff, 0xd9]);
 
 describe('the arguments', () => {
-  test('nothing asked is the wide picture under the test music', () => {
+  test('nothing asked is the graph under the test music', () => {
     expect(readLookRequest({})).toEqual({
-      shape: 'wide',
+      shape: 'graph',
       sound: 'music',
       sliders: {},
     });
   });
 
+  // Ivan, 2026-11-09: a look is of what the member is looking at.
+  test('a look naming no shape takes the view the Studio stage shows', () => {
+    expect(readLookRequest({}, 'ultra-wide-graph')).toMatchObject({
+      shape: 'ultra-wide-graph',
+    });
+    // A shape asked for is drawn whatever the stage shows.
+    expect(
+      readLookRequest({ shape: 'compact-player' }, 'ultra-wide-graph'),
+    ).toMatchObject({ shape: 'compact-player' });
+  });
+
+  // The AI asked for an ultra-wide scene invented 4:1 to 12:1 strips, one
+  // of them the ribbon this list used to offer: none is a FluidEQ screen.
+  test.each(['ribbon', 'strip', 'wide', 'tall', '12:1'])(
+    'refuses %s, a shape FluidEQ shows nothing at',
+    (shape) => {
+      expect(readLookRequest({ shape })).toMatch(
+        /shape must be one of graph, ultra-wide-graph, ultra-wide-window, compact-player, compact-player-column, full-screen/,
+      );
+    },
+  );
+
   test('every argument the schema names is read', () => {
     expect(
       readLookRequest({
         folder: 'D:\\Studio\\cat',
-        shape: 'ribbon',
+        shape: 'ultra-wide-graph',
         sound: 'silence',
         seconds: 2.5,
         sliders: { dance: 1 },
@@ -73,7 +97,7 @@ describe('the arguments', () => {
       }),
     ).toEqual({
       folder: 'D:\\Studio\\cat',
-      shape: 'ribbon',
+      shape: 'ultra-wide-graph',
       sound: 'silence',
       seconds: 2.5,
       sliders: { dance: 1 },
@@ -127,7 +151,7 @@ const MOMENT = {
 };
 
 describe('the window’s answer', () => {
-  const wide = { shape: 'wide' as const };
+  const wide = { shape: 'full-screen' as const };
   const good = {
     ok: true,
     image: JPEG,
@@ -200,6 +224,93 @@ describe('sliders for one picture', () => {
 
   test('name only sliders the scene has', () => {
     expect(withSliders(pack, { glow: 1 })).toEqual({ unknown: 'glow' });
+  });
+});
+
+describe('palettes for one picture (contract 9)', () => {
+  const coloured: IScenePack = {
+    ...pack,
+    palettes: [
+      {
+        id: 'colours',
+        names: { en: 'Colours' },
+        stops: ['#ff0000', '#0000ff'],
+      },
+    ],
+  };
+
+  test('are read as two to eight colours, and refused otherwise', () => {
+    expect(
+      readLookRequest({ palettes: { colours: ['#000000', '#FFFFFF'] } }),
+    ).toMatchObject({
+      palettes: { colours: { stops: ['#000000', '#ffffff'] } },
+    });
+    expect(typeof readLookRequest({ palettes: { colours: ['#000000'] } })).toBe(
+      'string',
+    );
+    expect(
+      typeof readLookRequest({ palettes: { colours: ['#000000', 'red'] } }),
+    ).toBe('string');
+  });
+
+  test('replace the colours of the palettes they name, for that picture only', () => {
+    const drawn = withPalettes(coloured, {
+      colours: { stops: ['#00ff00', '#ffffff'] },
+    });
+    expect((drawn as IScenePack).palettes?.[0].stops).toEqual([
+      '#00ff00',
+      '#ffffff',
+    ]);
+    expect(coloured.palettes?.[0].stops).toEqual(['#ff0000', '#0000ff']);
+  });
+
+  test('name only palettes the scene has', () => {
+    expect(
+      withPalettes(coloured, { sky: { stops: ['#000000', '#ffffff'] } }),
+    ).toEqual({
+      unknown: 'sky',
+    });
+  });
+});
+
+describe('single colours for one picture (contract 9)', () => {
+  const tinted: IScenePack = {
+    ...pack,
+    colours: [{ id: 'tint', names: { en: 'Tint' }, value: '#00b3a4' }],
+  };
+
+  test('are read as #rrggbb, four at most, and refused otherwise', () => {
+    expect(readLookRequest({ colours: { tint: '#FF8800' } })).toMatchObject({
+      colours: { tint: '#ff8800' },
+    });
+    expect(typeof readLookRequest({ colours: { tint: 'orange' } })).toBe(
+      'string',
+    );
+    expect(typeof readLookRequest({ colours: { Tint: '#ff8800' } })).toBe(
+      'string',
+    );
+    expect(typeof readLookRequest({ colours: ['#ff8800'] })).toBe('string');
+    const five = Object.fromEntries(
+      Array.from({ length: 5 }, (_, i) => [`c${i}`, '#000000']),
+    );
+    expect(typeof readLookRequest({ colours: five })).toBe('string');
+  });
+
+  test('replace the colours they name, for that picture only', () => {
+    const drawn = withColours(tinted, { tint: '#ff0000' });
+    expect((drawn as IScenePack).colours?.[0]).toEqual({
+      id: 'tint',
+      names: { en: 'Tint' },
+      value: '#ff0000',
+    });
+    expect(tinted.colours?.[0].value).toBe('#00b3a4');
+    expect(withColours(tinted, undefined)).toBe(tinted);
+  });
+
+  test('name only colours the scene has', () => {
+    expect(withColours(tinted, { sky: '#000000' })).toEqual({
+      unknown: 'sky',
+    });
   });
 });
 

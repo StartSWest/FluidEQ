@@ -23,8 +23,8 @@ const store: Partial<Dictionary> = {
     'Ogni credito tiene per sempre una scena della galleria: sul grafico, sul desktop e sulle tue luci.',
   'store.credits.half':
     'Hai mezzo credito in attesa: la prossima tua scena ottenuta con un credito pagato lo completa.',
-  'store.credits.buy': 'Ottieni crediti',
-  'store.credits.getFree': 'Ricevi crediti gratuiti',
+  'store.credits.buy': 'Ottieni altri crediti',
+  'store.credits.getFree': 'Ricevi il tuo credito gratuito',
   'store.error.offline':
     'Impossibile raggiungere FluidEQ. Controlla la connessione e riprova.',
   'store.error.signedOut': 'Accedi di nuovo per usare i tuoi crediti.',
@@ -42,6 +42,18 @@ const store: Partial<Dictionary> = {
   'store.error.negative':
     'Un rimborso ha portato il tuo saldo sotto zero. Un pacchetto lo ripristina.',
   'store.error.banned': 'Questo account non può ottenere scene.',
+  'store.notice.refundedBody':
+    'Un acquisto di {name} è stato rimborsato; ciò che avevi guadagnato con esso ti è stato detratto.',
+  'store.notice.refunded': 'Un acquisto è stato rimborsato',
+  'store.notice.restored': '{name} è di nuovo nella galleria.',
+  'store.notice.blockScene': 'Non potrai ripubblicarla per {count} giorni.',
+  'store.notice.blockAccount': 'Non potrai pubblicare per {count} giorni.',
+  'store.notice.takenDownBody':
+    'Abbiamo tolto {name} dalla galleria perché viola le regole. Chi l’ha acquistata ha riavuto il credito, e ciò che hai guadagnato con quegli acquisti ti è stato detratto.',
+  'store.notice.takenDown': '{name} è uscita dalla galleria',
+  'store.notice.returnedBody':
+    'Il credito che avevi speso ti è stato restituito.',
+  'store.notice.returned': 'Questa scena non è più disponibile.',
   'store.pack.each': '{price} a scena',
   'store.pack.best': 'Prezzo migliore',
   'store.buy.title': 'Tenere {name} per sempre?',
@@ -66,15 +78,44 @@ const store: Partial<Dictionary> = {
   'store.packs.fine':
     'Pagamento sicuro tramite Stripe. Un solo pagamento; nulla si rinnova. I crediti non hanno valore in denaro. Pagando accetti le condizioni di FluidEQ.',
   'store.packs.arrived': '{credits} sul tuo account. Grazie!',
+  'store.celebration.line': '+{credits}',
   'store.packs.again': 'Riapri la pagina di pagamento',
   'store.packs.pay': 'Paga {price}',
   'store.packs.none': 'Nessun pacchetto è in vendita ora. Riprova più tardi.',
   'store.cancel': 'Annulla',
-  'store.done': 'Fatto',
   'store.starter.title': '{credits} gratis per iniziare',
   'store.starter.body':
     'Una volta per account, con un indirizzo email confermato.',
   'store.starter.claim': 'Ricevi {credits}',
+  'store.welcome.title.one': 'Hai {count} credito gratuito',
+  'store.welcome.title.few': 'Hai {count} crediti gratuiti',
+  'store.welcome.title.many': 'Hai {count} crediti gratuiti',
+  'store.welcome.title.other': 'Hai {count} crediti gratuiti',
+  'store.welcome.claimedTitle.one': '{count} credito è tuo',
+  'store.welcome.claimedTitle.few': '{count} crediti sono tuoi',
+  'store.welcome.claimedTitle.many': '{count} crediti sono tuoi',
+  'store.welcome.claimedTitle.other': '{count} crediti sono tuoi',
+  'store.welcome.cardTitle.one': '{count} credito gratuito ti aspetta',
+  'store.welcome.cardTitle.few': '{count} crediti gratuiti ti aspettano',
+  'store.welcome.cardTitle.many': '{count} crediti gratuiti ti aspettano',
+  'store.welcome.cardTitle.other': '{count} crediti gratuiti ti aspettano',
+  'store.welcome.cardClaimedTitle.one': '{count} credito pronto da usare',
+  'store.welcome.cardClaimedTitle.few': '{count} crediti pronti da usare',
+  'store.welcome.cardClaimedTitle.many': '{count} crediti pronti da usare',
+  'store.welcome.cardClaimedTitle.other': '{count} crediti pronti da usare',
+  'store.welcome.eyebrow': 'Benvenuto in FluidEQ',
+  'store.welcome.body':
+    'Un credito ti dà una scena della scheda {visualizers} da tenere per sempre. Riscattalo ora e scegli la tua prima scena.',
+  'store.welcome.fine':
+    'Una volta per account. Puoi guardare ogni scena per qualche secondo prima di spendere un credito.',
+  'store.welcome.later': 'Più tardi',
+  'store.welcome.claimedBody':
+    'Scegli la tua prima scena. “{notMine}” è attivo, quindi la scheda {visualizers} mostra solo le scene che non hai.',
+  'store.welcome.pick': 'Scegli la mia prima scena',
+  'store.welcome.cardBody': 'Riscattalo e scegli la tua prima scena da tenere.',
+  'store.welcome.cardClaimedBody':
+    'Ecco le scene che non hai ancora. Guardane una per qualche secondo, poi prendila per un credito.',
+  'store.welcome.gotIt': 'Capito',
   'store.get': 'Ottieni · {credits}',
   'store.scene.tasted':
     'Era un assaggio di {seconds} secondi. Ottienila per continuare a guardarla, per sempre.',
@@ -87,9 +128,14 @@ const store: Partial<Dictionary> = {
     'Fa parte della collezione FluidEQ: tua per sempre appena la ottieni.',
   'store.like.ownersOnly':
     '{count} mi piace. Ottieni la scena per mettere mi piace.',
-  'store.scene.free': 'Gratis per tutti',
   'store.error.termsOutdated':
     'Le condizioni sono cambiate. Aggiorna FluidEQ per leggere la nuova versione prima di comprare crediti.',
+  'store.download.limit':
+    'Hai raggiunto il limite di download di scene per oggi. Riprendono alle {time}.',
+  'store.download.limitTomorrow':
+    'Hai raggiunto il limite di download di scene per oggi. Riprendono domani alle {time}.',
+  'store.download.busy':
+    'Le anteprime delle scene sono in pausa per il resto della giornata perché la galleria è molto affollata. Le scene che possiedi continuano a scaricarsi.',
 };
 
 export default store;

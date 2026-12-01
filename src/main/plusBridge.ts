@@ -32,7 +32,7 @@ import type {
 import type { IGalleryQuery, TReportReason } from '../common/plusGallery';
 import type { IGalleryClip } from './plus/galleryClip';
 import type { TPlusProfileResult } from './ipc/plusProfile';
-import type { IPlusProfile } from '../common/plusProfile';
+import type { IPlusProfile, THandleAvailability } from '../common/plusProfile';
 
 /**
  * The Plus gallery and a member's profile. The server decides who may do
@@ -115,13 +115,26 @@ const reportGalleryScene = (
     reason,
   ) as Promise<boolean>;
 
-/** A scene's earlier versions, newest first, with what changed in each. */
+/** A scene's versions on the server, newest first, with what changed in each. */
 const galleryVersions = (authorId: string, sceneId: string) =>
   ipcRenderer.invoke(
     'plus-gallery-versions',
     authorId,
     sceneId,
   ) as Promise<TGalleryVersionsOutcome>;
+
+/**
+ * The gallery's catalog changed (`plus/sceneCatalog.ts`): a publication, an
+ * update, a takedown or the hour's counts. The lists ask again, and are
+ * answered from the new copy on this computer.
+ */
+const onGalleryCatalogChanged = (listener: () => void) => {
+  const wrapped = () => listener();
+  ipcRenderer.on('plus-gallery-catalog-changed', wrapped);
+  return () => {
+    ipcRenderer.removeListener('plus-gallery-catalog-changed', wrapped);
+  };
+};
 
 const myPublishedScenes = () =>
   ipcRenderer.invoke('plus-gallery-mine') as Promise<TMineOutcome>;
@@ -153,6 +166,10 @@ const plusUpdateProfile = (handle: string, displayName: string) =>
   ipcRenderer.invoke('plus-update-profile', handle, displayName) as Promise<
     TPlusProfileResult<IPlusProfile>
   >;
+const plusHandleAvailability = (handle: string) =>
+  ipcRenderer.invoke('plus-handle-availability', handle) as Promise<
+    TPlusProfileResult<THandleAvailability>
+  >;
 
 const plusBridge = {
   listGallery,
@@ -162,12 +179,14 @@ const plusBridge = {
   addGalleryScene,
   reportGalleryScene,
   galleryVersions,
+  onGalleryCatalogChanged,
   myPublishedScenes,
   publishedStudioSettings,
   unpublishScene,
   plusProfile,
   plusCreateProfile,
   plusUpdateProfile,
+  plusHandleAvailability,
 };
 
 export default plusBridge;

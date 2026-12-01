@@ -253,6 +253,17 @@ export const watchForumNews = (): (() => void) => {
   };
 };
 
+/**
+ * Who is signed in to GitHub, kept current while something off the Forum's
+ * page needs to know — a community preset's notes, whose Like is pressed in
+ * FluidEQ only when GitHub can be asked. Answers the way to stop.
+ */
+export const watchForumAuth = (): (() => void) => {
+  const release = holdAuth();
+  readAuth().catch(() => undefined);
+  return release;
+};
+
 export const clearForumError = () => publish({ error: undefined });
 
 export const selectBoard = (board: string) => {
@@ -298,6 +309,16 @@ export const backToList = () => {
 };
 
 export const startCompose = () => publish({ view: { kind: 'compose' } });
+
+/**
+ * A new topic for one board, with that board chosen in the rail as well:
+ * a preset's Share (Ivan, 2026-11-20: "pre select preset in the left
+ * pane"). Its list is read too, so Back lands on that board's topics.
+ */
+export const startComposeIn = (board: string) => {
+  publish({ board, search: '', filter: 'all', view: { kind: 'compose' } });
+  loadList().catch(() => undefined);
+};
 
 export const signIn = async (locale: string): Promise<void> => {
   const result = await call(() => bridge()?.forumSignIn?.(locale));
@@ -345,19 +366,20 @@ export const createTopic = async (
   board: string,
   title: string,
   body: string,
-): Promise<boolean> => {
+): Promise<number | undefined> => {
   const result = await call(() =>
     bridge()?.forumCreateTopic?.({ board, title, body }),
   );
   if (!result.ok) {
     publish({ error: failureOf(result) });
-    return false;
+    return undefined;
   }
   publish({ error: undefined, board, search: '', filter: 'all' });
   openTopic(result.value);
   loadList().catch(() => undefined);
   loadBoards().catch(() => undefined);
-  return true;
+  // The new topic's number: a preset posted here keeps it.
+  return result.value;
 };
 
 export const reply = (topicId: string, body: string, replyToId?: string) =>

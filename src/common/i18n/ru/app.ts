@@ -29,6 +29,19 @@ const app: Partial<Dictionary> = {
   'recovery.quit': 'Выйти',
   'recovery.copy': 'Копировать сведения',
   'recovery.history': 'Прежние сбои',
+  'startFailure.title': 'Не удалось запустить FluidEQ',
+  'startFailure.lead':
+    'Приложение несколько раз подряд закрылось при запуске и больше не пытается. Отчёт поможет исправить ошибку: в нём журнал с момента вашего последнего отчёта, без личных данных.',
+  'startFailure.cause': 'Что пошло не так',
+  'startFailure.unknown': 'Ошибка не записана.',
+  'startFailure.send': 'Отправить отчёт',
+  'startFailure.sent':
+    'Отчёт скопирован в буфер обмена, страница для отправки открыта. Спасибо.',
+  'startFailure.sendFailed':
+    'Не удалось подготовить отчёт. Откройте папку журнала и приложите журнал.',
+  'startFailure.logs': 'Открыть папку журнала',
+  'startFailure.retry': 'Повторить',
+  'startFailure.quit': 'Выйти',
   'app.tagline': 'Ваш звук. На каждом устройстве. Автоматически.',
   'app.knob.type': 'Нажмите, чтобы ввести значение',
   'app.actions': 'Действия FluidEQ',
@@ -70,7 +83,7 @@ const app: Partial<Dictionary> = {
   'app.menu.resetSettings': 'Сбросить все настройки…',
   'settingsReset.title': 'Сбросить все настройки?',
   'settingsReset.body':
-    'График и визуализаторы, «Цвета окна», плеер, библиотека, место, где осталась каждая страница, анимация, «Запускать вместе с Windows», фон рабочего стола и динамическая подсветка вернутся к тому, как их задаёт новая установка FluidEQ.',
+    'График и его сцены, «Цвета окна», плеер, библиотека, место, где осталась каждая страница, анимация, «Запускать вместе с Windows», фон рабочего стола и динамическая подсветка вернутся к тому, как их задаёт новая установка FluidEQ.',
   'settingsReset.kept':
     'Ваш эквалайзер, пресеты, кривые и DSP останутся как есть, как и ваши выходы, аудиодвижок, язык и всё, что вы сохранили.',
   'settingsReset.action': 'Сбросить настройки',
@@ -92,7 +105,7 @@ const app: Partial<Dictionary> = {
     '{place}: {name}, {ms} мс на кадр при {fps} fps, рисуется в {drawn} для {shown}',
   'app.processes.sceneRate':
     '{place}: {name} при {fps} fps, рисуется в {drawn} для {shown}',
-  'app.processes.place.graph': 'Визуализатор на графике',
+  'app.processes.place.graph': 'Сцена на графике',
   'app.processes.place.studio': 'Сцена Студии',
   'app.processes.name.window': 'Интерфейс',
   'app.processes.what.window':
@@ -106,15 +119,15 @@ const app: Partial<Dictionary> = {
   'app.processes.name.graphics': 'Графика',
   'app.processes.what.graphics':
     'Рисует всё на экране на видеокарте: спектр, кривую, каждую анимацию и сцены. Занята всякий раз, когда что-то движется; никаких моделей здесь не работает.',
-  'app.processes.name.desktop': 'Визуализатор рабочего стола',
+  'app.processes.name.desktop': 'Сцена рабочего стола',
   'app.processes.what.desktop':
     'Сцена в роли фона рабочего стола монитора, отдельно от этого окна: по одной на каждый монитор, где она показана. Встаёт на паузу, пока окна закрывают этот монитор или ПК заблокирован.',
-  'app.processes.name.desktopHost': 'Помощник визуализатора рабочего стола',
+  'app.processes.name.desktopHost': 'Помощник сцены рабочего стола',
   'app.processes.what.desktopHost':
-    'Помещает визуализатор рабочего стола этого монитора за значки и сообщает ему, когда окна закрывают экран. По одному на каждый монитор, где он показан.',
+    'Помещает сцену рабочего стола этого монитора за значки и сообщает ей, когда окна закрывают экран. По одному на каждый монитор, где она показана.',
   'app.processes.name.shareCapture': 'Захват аудио',
   'app.processes.what.shareCapture':
-    'Захватывает то, что играет этот ПК, до эквалайзера — для вкладки «Поделиться аудио», второго выхода и функции «Умный EQ». Работает, только пока что-то из этого используется.',
+    'Захватывает то, что играет этот ПК, до эквалайзера — для вкладки «Поделиться аудио», второго выхода и функции «Умная коррекция». Работает, только пока что-то из этого используется.',
   'app.processes.name.sharePlayback': 'Воспроизведение общего аудио',
   'app.processes.what.sharePlayback':
     'Воспроизводит звук, которым другой FluidEQ делится с этим ПК, и запускает захват звука, чтобы то, что отправляет этот ПК, никогда не возвращало этот звук обратно. Работает, только пока что-то из этого используется.',
@@ -270,19 +283,27 @@ const app: Partial<Dictionary> = {
   'tabs.aria': 'Рабочая область звука',
   'tabs.eq': 'Эквалайзер',
   'tabs.eqMain': 'Полосы',
-  'tabs.presets': 'Пресеты EQ',
+  'tabs.presets': 'Коррекции наушников',
   'tabs.convolution': 'Свёртка',
   'tabs.config': 'Config',
   'tabs.media': 'Онлайн-медиа',
   'tabs.mediaShort': 'Медиа',
   'tabs.karaoke': 'Караоке',
-  'tabs.plus': 'Визуализаторы',
+  'tabs.plus': 'Сцены',
   'tabs.scrollBack': 'Прокрутить вкладки назад',
   'tabs.scrollForward': 'Прокрутить вкладки вперёд',
   'notice.apoReconfigured':
     'Equalizer APO был установлен или перенастроен. Если звук пропал, перезапустите службу звука Windows, а не весь компьютер.',
   'notice.restartNow': 'Перезапустить звук сейчас',
   'notice.importComplete': 'Импорт завершён',
+  'notice.profileRecovered.title': 'Выход потерял свой профиль',
+  'notice.profileRecovered.titleMany': 'Некоторые выходы потеряли свой профиль',
+  'notice.profileRecovered.copied':
+    'Профиль «{missing}» пропал, поэтому его копия возвращена с другого выхода.',
+  'notice.profileRecovered.own':
+    'Профиль «{missing}» пропал, поэтому теперь играет «{now}».',
+  'notice.profileRecovered.new':
+    'Профиль «{missing}» пропал, поэтому теперь используется новый пустой профиль «{now}».',
   'notice.apoReconfiguredTitle': 'Equalizer APO изменён',
   'notice.captureFailed': 'Выход в реальном времени не запустился',
   'notice.captureFailedBody':
@@ -415,8 +436,8 @@ const app: Partial<Dictionary> = {
   'startup.failed': 'Windows не разрешил это изменить',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
-  'settings.group.picture': 'Картинка',
-  'settings.group.visualizer': 'Визуализатор',
+  'settings.group.picture': 'График',
+  'settings.group.visualizer': 'Сцена',
   'settings.group.drawing': 'Как это рисуется',
   'settings.group.thisView': 'Этот вид',
   'settings.group.studioOnly': 'Только здесь, в Студии',

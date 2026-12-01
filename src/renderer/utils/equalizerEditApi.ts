@@ -273,6 +273,18 @@ export const setSmartEq = (settings?: ISmartEqSettings): Promise<void> => {
 };
 
 /**
+ * Play one step of Smart correction on its way to a curve: heard now, and
+ * kept nowhere until `setSmartEq` lands the curve it walks toward (or puts
+ * back what played before) — see `handleLiveUpdate` in main.
+ * @param { ISmartEqSettings } settings - the layer as this step plays it
+ * @returns { Promise<void> } exception if the payload is not a layer
+ */
+export const playSmartEqStep = (settings?: ISmartEqSettings): Promise<void> => {
+  const channel = ChannelEnum.PLAY_SMART_EQ_STEP;
+  return sendRequest(channel, [settings], setterResponseHandler);
+};
+
+/**
  * What this output remembers about a song, if anything.
  * @param { string } deviceId - the active output
  * @param { ISongIdentity } identity - what is playing
@@ -336,16 +348,13 @@ export const commitSongEq = (
  * The whole identity, not its key: the entry is very often filed under a
  * different key from the one playing — that is what the alias index is for —
  * and main resolves it the same way a lookup does.
- * @param { string } deviceId - the output to forget it on
+ * Every output's copy goes: a correction is found from any output.
  * @param { ISongIdentity } identity - the song to forget
  * @returns { Promise<void> } exception if the payload is not an identity
  */
-export const forgetSongEq = (
-  deviceId: string,
-  identity: ISongIdentity,
-): Promise<void> => {
+export const forgetSongEq = (identity: ISongIdentity): Promise<void> => {
   const channel = ChannelEnum.FORGET_SONG_EQ;
-  return sendRequest(channel, [deviceId, identity], setterResponseHandler);
+  return sendRequest(channel, [identity], setterResponseHandler);
 };
 
 export const resetEqMode = (): Promise<void> => {

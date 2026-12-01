@@ -45,7 +45,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // it sits inside the card's padding, under the toolbar and beside a pane,
   // and 18px there was a rounder corner than anything else on the tab.
   border-radius: $radius-m;
-  background: $black;
+  // The app's own colour round the picture, never a black box (Ivan,
+  // 2026-11-15: "don't show a black background, only the app colour"):
+  // inside the tab the panel shows through the letterbox, full screen the
+  // window's base.
+  background: none;
 
   &.is-fullscreen {
     // App expands the shared Media/Library/Karaoke workspace. Keeping this
@@ -57,6 +61,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     min-height: 0;
     flex: 1 1 auto;
     border-radius: 0;
+    background: $surface-base;
+
+    .library-video-stage__video {
+      object-position: center;
+    }
   }
 
   // The picture behind an expanded or full-screen graph on this tab.
@@ -68,8 +77,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // that would be the column and not the window, and the card above would be
   // a different box from the picture below it in expanded mode.
   //
-  // Its own controls go with it. A Back and a full-screen button floating
-  // over a graph belong to neither of them.
   &.is-behind-graph:not(.is-fullscreen) {
     position: fixed;
     z-index: 0;
@@ -80,10 +87,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     width: 100%;
     height: var(--stage-art-height, 100vh);
     border-radius: 0;
-
-    > .library-video-stage__back {
-      display: none;
-    }
   }
 }
 
@@ -92,86 +95,153 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background: $black;
+  // In the tab the picture hangs from the bar above it, so a wide film leaves
+  // its spare height below rather than a band between the bar and the
+  // picture; full screen it is centred, as every player centres it.
+  object-position: center top;
+  background: none;
   cursor: pointer;
+
+  // Focus is how the arrows reach it (`LibraryVideoStage`), and no ring: a
+  // border round the whole film framed the picture (Ivan, 2026-11-15:
+  // "remove the cyan video focused highlight border").
+  &:focus,
+  &:focus-visible {
+    outline: none;
+  }
 }
 
-// The one control on the picture, in the corner karaoke puts its own way back
-// — top left, 12px in, the same place `.karaoke-playlist__expand` stands.
-//
-// `button small` for its bones — the height, the radius, the weight, the
-// focus ring — and the header's glass for its face. NOT `subtle`: that is the
-// quiet outline for a control standing on a panel, and its cyan label on a
-// cyan hairline read as a piece of the equaliser's UI stuck to a film. A
-// control on a picture belongs to the picture's own chrome, which in this app
-// means the two bars that float over a full screen: a white label on the
-// panel colour, blurred, with a neutral hairline. Same material as the
-// titlebar it sits under and the queue it sits opposite — one idea, three
-// places.
-//
-// Written from inside `.library-video-stage` and compounded with `.button`,
-// because `.button` states its own colour, fill, border and shadow at one
-// class and its hover at three: a rule of one class merely ties with the
-// first and loses to the second, and a tie is settled by whichever stylesheet
-// the bundler happened to put last. Two classes here, and four on the hover,
-// so the answer does not depend on that.
-.library-video-stage {
-  .library-video-stage__back {
-    position: absolute;
-    z-index: 2;
-    top: 12px;
-    left: 12px;
-    gap: 6px;
+// THE FILM'S ROW IN FULL SCREEN (`ViewBar`): every page's band across the
+// top of the picture, every page's height (`$view-bar-height`) with the row
+// in the middle of it, from the window's edge 16px in — the Karaoke
+// playlist card's own margin. Under the header while it is out or pinned:
+// pinned, the picture itself starts under it (`_libraryUpNext.scss`).
+.library-video-bar {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  height: $view-bar-height;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 8px;
+  padding: $view-bar-air 16px;
+  transition:
+    opacity $motion-base ease,
+    top $motion-base $ease-out,
+    right $motion-base $ease-out,
+    left $motion-base $ease-out;
+}
 
-    svg {
-      width: 15px;
-      height: 15px;
-      flex: 0 0 auto;
-      fill: none;
-      stroke: currentcolor;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      stroke-width: 1.6;
-    }
+.library-video-bar__back {
+  flex: 0 0 auto;
+  gap: 6px;
+  white-space: nowrap;
+
+  // `.button` inks every path that does not say `fill="none"`; the chevron
+  // is an open stroke.
+  path {
+    fill: none;
+  }
+}
+
+// How far the arrows just skipped, on the side they skipped toward: a big
+// double arrow over the seconds, flat on the picture - no pill, no edge, no
+// blur - on a soft shade that keeps it legible over a bright frame. Faded in
+// and out by its own animation, whose end removes it (`LibraryVideoStage`).
+// It is information, not motion, so it keeps its length with animations off
+// - cut to a millisecond it was never seen - and only its drift is dropped.
+.library-video-stage__skip {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  width: 32%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: $white;
+  font-size: 1.125rem;
+  font-weight: $weight-bold;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  animation: video-skip-flash 800ms $ease-out forwards;
+
+  &.is-back {
+    left: 0;
+    background: radial-gradient(
+      ellipse 70% 55% at 35% 50%,
+      rgba($black, 0.38),
+      transparent 70%
+    );
   }
 
-  // The header's glass, from App.scss: `blur(22px) saturate(130%)` over the
-  // panel colour. The reasoning there applies exactly — the picture runs
-  // under this control, so an opaque fill is a chip of shell laid on the
-  // film, and a translucent one with no blur is worse because the frame
-  // carries on legibly underneath the word. Blurred, it is a pane over the
-  // picture and the picture stays whole behind it. Quieter than the queue on
-  // purpose: this is a way out, the queue is something to read.
-  .library-video-stage__back.button {
-    color: $text-primary;
-    border-color: rgba($edge-tint, 0.16);
-    background: color-mix(in srgb, $surface-panel 55%, transparent);
-    box-shadow: 0 6px 18px rgba($black, 0.28);
-    backdrop-filter: blur(22px) saturate(130%);
-    -webkit-backdrop-filter: blur(22px) saturate(130%);
-    font-weight: $weight-semibold;
-
-    // `.button` inks every path that does not say `fill="none"` in the dark
-    // shade that reads on a cyan face. This chevron is an open stroke, and
-    // that ink would close it into a dark wedge behind the line.
-    path {
-      fill: none;
-    }
-
-    &:hover:not([aria-disabled='true']):not(:disabled) {
-      color: $white;
-      border-color: rgba($edge-tint, 0.3);
-      background: color-mix(in srgb, $surface-menu-top 80%, transparent);
-      box-shadow: 0 8px 22px rgba($black, 0.34);
-      transform: none;
-      filter: none;
-    }
-
-    &:active:not([aria-disabled='true']):not(:disabled) {
-      color: $white;
-      background: color-mix(in srgb, $surface-menu-top 92%, transparent);
-    }
+  &.is-forward {
+    right: 0;
+    background: radial-gradient(
+      ellipse 70% 55% at 65% 50%,
+      rgba($black, 0.38),
+      transparent 70%
+    );
   }
+}
+
+.library-video-stage__skip-arrow {
+  width: 72px;
+  height: 72px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
+  filter: drop-shadow(0 2px 6px rgba($black, 0.45));
+
+  .is-back & {
+    animation: video-skip-back 800ms $ease-out;
+  }
+
+  .is-forward & {
+    animation: video-skip-forward 800ms $ease-out;
+  }
+}
+
+.library-video-stage__skip-label {
+  text-shadow: 0 1px 6px rgba($black, 0.6);
+}
+
+@keyframes video-skip-back {
+  from {
+    translate: 10px 0;
+  }
+}
+
+@keyframes video-skip-forward {
+  from {
+    translate: -10px 0;
+  }
+}
+
+@keyframes video-skip-flash {
+  0% {
+    opacity: 0;
+  }
+
+  12%,
+  60% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+:root[data-motion='reduced'] .library-video-stage__skip {
+  animation-duration: 800ms !important;
 }
 
 // *** The compact options menu ***********************************************

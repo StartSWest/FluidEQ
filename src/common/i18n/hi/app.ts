@@ -29,6 +29,19 @@ const app: Partial<Dictionary> = {
   'recovery.quit': 'बाहर निकलें',
   'recovery.copy': 'विवरण कॉपी करें',
   'recovery.history': 'पिछली विफलताएँ',
+  'startFailure.title': 'FluidEQ शुरू नहीं हो सका',
+  'startFailure.lead':
+    'शुरू होते समय यह कई बार लगातार बंद हुआ, इसलिए इसने कोशिश करना रोक दिया। रिपोर्ट भेजने से इसे ठीक करने में मदद मिलती है: इसमें आपकी पिछली रिपोर्ट के बाद का लॉग होता है, निजी जानकारी हटाकर।',
+  'startFailure.cause': 'क्या गड़बड़ हुई',
+  'startFailure.unknown': 'कोई त्रुटि दर्ज नहीं हुई।',
+  'startFailure.send': 'रिपोर्ट भेजें',
+  'startFailure.sent':
+    'रिपोर्ट आपके क्लिपबोर्ड पर है और भेजने का पेज खुल गया है। धन्यवाद।',
+  'startFailure.sendFailed':
+    'रिपोर्ट तैयार नहीं हो सकी। लॉग फ़ोल्डर खोलें और लॉग संलग्न करें।',
+  'startFailure.logs': 'लॉग फ़ोल्डर खोलें',
+  'startFailure.retry': 'फिर से कोशिश करें',
+  'startFailure.quit': 'बंद करें',
   'app.tagline': 'आपकी आवाज़। हर डिवाइस पर। अपने आप।',
   'app.knob.type': 'मान लिखने के लिए क्लिक करें',
   'app.actions': 'FluidEQ क्रियाएँ',
@@ -70,7 +83,7 @@ const app: Partial<Dictionary> = {
   'app.menu.resetSettings': 'सभी सेटिंग रीसेट करें…',
   'settingsReset.title': 'सभी सेटिंग रीसेट करें?',
   'settingsReset.body':
-    'ग्राफ़ और विज़ुअलाइज़र, विंडो के रंग, प्लेयर, लाइब्रेरी, हर पेज पर आख़िरी बार खुली जगह, एनिमेशन, Windows के साथ शुरू करें, डेस्कटॉप बैकग्राउंड और डायनेमिक लाइटिंग वैसे हो जाएँगे जैसे FluidEQ की नई इंस्टॉलेशन में होते हैं।',
+    'ग्राफ़ और सीन, विंडो के रंग, प्लेयर, लाइब्रेरी, हर पेज पर आख़िरी बार खुली जगह, एनिमेशन, Windows के साथ शुरू करें, डेस्कटॉप बैकग्राउंड और डायनेमिक लाइटिंग वैसे हो जाएँगे जैसे FluidEQ की नई इंस्टॉलेशन में होते हैं।',
   'settingsReset.kept':
     'आपका EQ, प्रीसेट, कर्व और DSP जैसे हैं वैसे ही रहेंगे, और आपके आउटपुट, ऑडियो इंजन, भाषा और आपकी सहेजी हुई हर चीज़ भी।',
   'settingsReset.action': 'सेटिंग रीसेट करें',
@@ -91,7 +104,7 @@ const app: Partial<Dictionary> = {
     '{place}: {name}, प्रति फ़्रेम {ms} ms, {fps} fps, {drawn} पर बनाकर {shown} पर दिखाया',
   'app.processes.sceneRate':
     '{place}: {name}, {fps} fps, {drawn} पर बनाकर {shown} पर दिखाया',
-  'app.processes.place.graph': 'ग्राफ़ का विज़ुअलाइज़र',
+  'app.processes.place.graph': 'ग्राफ़ का सीन',
   'app.processes.place.studio': 'स्टूडियो का स्टेज',
   'app.processes.name.window': 'इंटरफ़ेस',
   'app.processes.what.window':
@@ -105,15 +118,15 @@ const app: Partial<Dictionary> = {
   'app.processes.name.graphics': 'ग्राफ़िक्स',
   'app.processes.what.graphics':
     'स्क्रीन पर सब कुछ ग्राफ़िक्स कार्ड पर बनाता है: स्पेक्ट्रम, कर्व, हर एनिमेशन और सीन। कुछ भी हिलते ही यह व्यस्त हो जाता है; यहाँ कोई मॉडल नहीं चलता।',
-  'app.processes.name.desktop': 'डेस्कटॉप विज़ुअलाइज़र',
+  'app.processes.name.desktop': 'डेस्कटॉप सीन',
   'app.processes.what.desktop':
     'किसी मॉनिटर के डेस्कटॉप बैकग्राउंड के रूप में बनाया गया सीन, इस विंडो से अलग: हर उस मॉनिटर के लिए एक जो इसे दिखाता है। जब विंडो उस मॉनिटर को ढक लें या PC लॉक हो, तब यह रुक जाता है।',
-  'app.processes.name.desktopHost': 'डेस्कटॉप विज़ुअलाइज़र सहायक',
+  'app.processes.name.desktopHost': 'डेस्कटॉप सीन सहायक',
   'app.processes.what.desktopHost':
-    'उस मॉनिटर के डेस्कटॉप विज़ुअलाइज़र को आइकन के पीछे रखता है और बताता है कि कब विंडो स्क्रीन को ढक रही हैं। हर उस मॉनिटर के लिए एक जो इसे दिखाता है।',
+    'उस मॉनिटर के डेस्कटॉप सीन को आइकन के पीछे रखता है और बताता है कि कब विंडो स्क्रीन को ढक रही हैं। हर उस मॉनिटर के लिए एक जो इसे दिखाता है।',
   'app.processes.name.shareCapture': 'ऑडियो कैप्चर',
   'app.processes.what.shareCapture':
-    'यह PC जो बजाता है उसे इक्वलाइज़र से पहले कैप्चर करता है — “ऑडियो साझा करें” टैब, दूसरे आउटपुट और स्मार्ट EQ के लिए। सिर्फ़ तभी चलता है जब इनमें से कोई इस्तेमाल में हो।',
+    'यह PC जो बजाता है उसे इक्वलाइज़र से पहले कैप्चर करता है — “ऑडियो साझा करें” टैब, दूसरे आउटपुट और स्मार्ट सुधार के लिए। सिर्फ़ तभी चलता है जब इनमें से कोई इस्तेमाल में हो।',
   'app.processes.name.sharePlayback': 'साझा ऑडियो का प्लेबैक',
   'app.processes.what.sharePlayback':
     'कोई दूसरा FluidEQ इस PC के साथ जो आवाज़ साझा करता है, उसे बजाता है, और ऑडियो कैप्चर शुरू करता है, ताकि यह PC जो भेजता है उसमें वह आवाज़ कभी वापस न जाए। सिर्फ़ तभी चलता है जब इनमें से कोई इस्तेमाल में हो।',
@@ -265,19 +278,27 @@ const app: Partial<Dictionary> = {
   'tabs.aria': 'साउंड वर्कस्पेस',
   'tabs.eq': 'EQ',
   'tabs.eqMain': 'बैंड',
-  'tabs.presets': 'EQ प्रीसेट',
+  'tabs.presets': 'हेडफ़ोन सुधार',
   'tabs.convolution': 'कन्वॉल्यूशन',
   'tabs.config': 'Config',
   'tabs.media': 'ऑनलाइन मीडिया',
   'tabs.mediaShort': 'मीडिया',
   'tabs.karaoke': 'कराओके',
-  'tabs.plus': 'विज़ुअलाइज़र',
+  'tabs.plus': 'सीन',
   'tabs.scrollBack': 'टैब पीछे स्क्रॉल करें',
   'tabs.scrollForward': 'टैब आगे स्क्रॉल करें',
   'notice.apoReconfigured':
     'Equalizer APO इंस्टॉल या फिर से सेट हुआ है। अगर आवाज़ न आए तो पूरा PC नहीं, सिर्फ़ Windows ऑडियो फिर से चालू करें।',
   'notice.restartNow': 'ऑडियो अभी फिर चालू करें',
   'notice.importComplete': 'आयात पूरा हुआ',
+  'notice.profileRecovered.title': 'एक आउटपुट की प्रोफ़ाइल खो गई थी',
+  'notice.profileRecovered.titleMany': 'कुछ आउटपुट की प्रोफ़ाइल खो गई थी',
+  'notice.profileRecovered.copied':
+    '“{missing}” नहीं मिली, इसलिए किसी दूसरे आउटपुट से उसकी कॉपी वापस रखी गई।',
+  'notice.profileRecovered.own':
+    '“{missing}” नहीं मिली, इसलिए अब यह “{now}” चलाता है।',
+  'notice.profileRecovered.new':
+    '“{missing}” नहीं मिली, इसलिए अब यह एक नई, खाली प्रोफ़ाइल “{now}” से शुरू होता है।',
   'notice.apoReconfiguredTitle': 'Equalizer APO बदल गया',
   'notice.captureFailed': 'लाइव आउटपुट शुरू नहीं हो सका',
   'notice.captureFailedBody':
@@ -411,8 +432,8 @@ const app: Partial<Dictionary> = {
   'startup.failed': 'Windows ने यह बदलने नहीं दिया',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
-  'settings.group.picture': 'तस्वीर',
-  'settings.group.visualizer': 'विज़ुअलाइज़र',
+  'settings.group.picture': 'ग्राफ़',
+  'settings.group.visualizer': 'सीन',
   'settings.group.drawing': 'यह कैसे बनता है',
   'settings.group.thisView': 'यह दृश्य',
   'settings.group.studioOnly': 'सिर्फ़ यहाँ स्टूडियो में',

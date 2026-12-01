@@ -21,22 +21,31 @@ import { useLayoutEffect, useReducer, useSyncExternalStore } from 'react';
  * rules, so a notice that is itself waiting still holds back the ones below
  * it, exactly as a `display: none` element still matched their `:has()`.
  *
- * The order is the one the stylesheets encoded, unchanged:
+ * The order is the one the stylesheets encoded, unchanged. Every notice is
+ * drawn in one stack at the window's bottom right (`NoticeDock`), where two
+ * no longer land on top of each other; the order still decides which say
+ * something at once, because a pile of cards arriving together reads as a
+ * malfunction and a prompt with a deadline comes before news:
  *
- * - **The engine's spot**, centred under the titlebar, holds one card at a
- *   time. The output notice and the Room's 7.1 offer come first; the engine
- *   trouble notice waits for both; the engine update notice waits for all
- *   three. (The output notice over the Room's offer is the output panel's
- *   own decision, made where both are rendered.)
- * - **The corner** holds one card at a time, and gives way to everything
- *   that opens in the strip under the titlebar and reaches it below about
- *   1500px of width: anything modal, any card in the engine's spot, the
- *   restart and capture notices, the missing-engine banner, the two song
- *   toasts that share the corner (the Smart EQ one before the song's own
- *   sound, one card at a time), and full screen, which takes away the
- *   titlebar the corner is placed under. Then the Plus terms notice, then
- *   news of a scene reviewed, then an add-on's own corner notices in the
- *   add-on's order (`renderer/addons.ts`), then new scenes announced.
+ * - **The engine's notices** show one card at a time. The output notice and
+ *   the Room's 7.1 offer come first; the engine trouble notice waits for
+ *   both; the engine update notice waits for all three. (The output notice
+ *   over the Room's offer is the output panel's own decision, made where
+ *   both are rendered.)
+ * - **The news** shows one card at a time, and gives way to every prompt:
+ *   anything modal, any of the engine's cards, the restart and capture
+ *   notices, the missing-engine banner, the two song toasts (the Smart EQ
+ *   one before the song's own sound, one card at a time), and full screen,
+ *   which keeps the picture clear. Then the outputs whose lost profile
+ *   the launch replaced, then the Plus terms notice, then news of a scene
+ *   reviewed, then new scenes announced.
+ *
+ * - **Auto EQ's panel**, open, holds every notice back, engine and news:
+ *   it opens above its button when the page has no room below, up to the
+ *   titlebar, and a card arriving while it is open covered its top — the
+ *   song's own notice over its Forget (2026-11-20). A notice waits, never
+ *   drops: the song notices carry an Undo or a Don't save the panel does not
+ *   offer, and they show, lingering in full, once it closes.
  *
  * Everything not named as waiting for something above never waits.
  */
@@ -54,20 +63,21 @@ export type TNoticeClaim =
   | 'songEq'
   /** A song's own sound put back on (`SongSoundNotice`). */
   | 'songSound'
+  /** Outputs whose lost profile the launch replaced (`ProfileRecoveredNotice`). */
+  | 'profiles'
   | 'plusTerms'
   | 'sceneReview'
-  /**
-   * An add-on's corner notices, first to last (`renderer/addons.ts`). Three
-   * places in the order rather than a name each: the app knows no add-on.
-   */
-  | 'addonA'
-  | 'addonB'
-  | 'addonC'
+  /** What the server tells an account about its scenes (`MemberNotice`). */
+  | 'memberNotice'
+  /** The starter credits offered to a new member (`StarterWelcome`). */
+  | 'starterWelcome'
   /** New scenes announced, big (`SceneAnnouncementDialog`). */
   | 'sceneAnnouncement'
   | 'appNews'
   /** The window is full screen: graph or media (`useAppFullMark`). */
   | 'appFull'
+  /** Auto EQ's panel is open (`useAutoEqButton`). */
+  | 'autoEqPanel'
   /**
    * An `aria-modal="true"` element anywhere in the document. Not claimed by
    * anybody: the dialogs that carry it do not know about notices, so this
@@ -79,6 +89,7 @@ export type TNoticeClaim =
 /** Everything the corner waits for, before the corner's own order. */
 const CORNER_WAITS_FOR: readonly TNoticeClaim[] = [
   'modal',
+  'autoEqPanel',
   'output',
   'room',
   'engineTrouble',
@@ -94,37 +105,47 @@ const CORNER_WAITS_FOR: readonly TNoticeClaim[] = [
 export const NOTICE_WAITS_FOR: Readonly<
   Record<TNoticeClaim, readonly TNoticeClaim[]>
 > = {
-  output: [],
-  room: [],
-  engineTrouble: ['output', 'room'],
-  engineUpdate: ['output', 'room', 'engineTrouble'],
-  audioRestart: [],
-  prereq: [],
-  songEq: [],
-  songSound: ['songEq'],
-  plusTerms: CORNER_WAITS_FOR,
-  sceneReview: [...CORNER_WAITS_FOR, 'plusTerms'],
-  addonA: [...CORNER_WAITS_FOR, 'plusTerms', 'sceneReview'],
-  addonB: [...CORNER_WAITS_FOR, 'plusTerms', 'sceneReview', 'addonA'],
-  addonC: [...CORNER_WAITS_FOR, 'plusTerms', 'sceneReview', 'addonA', 'addonB'],
+  output: ['autoEqPanel'],
+  room: ['autoEqPanel'],
+  engineTrouble: ['autoEqPanel', 'output', 'room'],
+  engineUpdate: ['autoEqPanel', 'output', 'room', 'engineTrouble'],
+  audioRestart: ['autoEqPanel'],
+  prereq: ['autoEqPanel'],
+  songEq: ['autoEqPanel'],
+  songSound: ['autoEqPanel', 'songEq'],
+  // About the sound being heard, so before anything else in the corner.
+  profiles: CORNER_WAITS_FOR,
+  plusTerms: [...CORNER_WAITS_FOR, 'profiles'],
+  sceneReview: [...CORNER_WAITS_FOR, 'profiles', 'plusTerms'],
+  memberNotice: [...CORNER_WAITS_FOR, 'profiles', 'plusTerms', 'sceneReview'],
+  // After everything about the account that is owed an answer; ahead of
+  // the news, which a new member has no stake in yet.
+  starterWelcome: [
+    ...CORNER_WAITS_FOR,
+    'profiles',
+    'plusTerms',
+    'sceneReview',
+    'memberNotice',
+  ],
   // Waits for every notice that carries something to do or to know first:
   // an announcement is news, never urgent.
   sceneAnnouncement: [
     ...CORNER_WAITS_FOR,
+    'profiles',
     'plusTerms',
     'sceneReview',
-    'addonA',
-    'addonB',
-    'addonC',
+    'memberNotice',
+    'starterWelcome',
   ],
   appFull: [],
+  autoEqPanel: [],
   appNews: [
     ...CORNER_WAITS_FOR,
+    'profiles',
     'plusTerms',
     'sceneReview',
-    'addonA',
-    'addonB',
-    'addonC',
+    'memberNotice',
+    'starterWelcome',
     'sceneAnnouncement',
   ],
   modal: [],

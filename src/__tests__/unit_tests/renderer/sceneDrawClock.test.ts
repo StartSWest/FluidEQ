@@ -63,6 +63,20 @@ describe('the clock a scene is drawn on', () => {
   });
 });
 
+describe('the clock held still for Edit mode', () => {
+  it('stops the scene, and lets it step again when let go', () => {
+    const clock = createSceneDrawClock();
+    const before = clock.advance(1000, 16);
+    clock.advance(1016, 16);
+    const held = clock.hold(1032);
+    expect(held.timeSeconds).toBeCloseTo(before.timeSeconds + 0.016, 6);
+    expect(held.deltaMs).toBe(0);
+    expect(clock.hold(1042).timeSeconds).toBe(held.timeSeconds);
+    // The control: let go, the scene steps from the last picture drawn.
+    expect(clock.advance(1050, 16).deltaMs).toBe(8);
+  });
+});
+
 describe('what the canvas shows', () => {
   const output = { width: 1920, height: 1080 };
 

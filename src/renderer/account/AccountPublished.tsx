@@ -8,6 +8,7 @@ import { memberLookId } from 'common/memberScenes';
 import { FLUIDEQ_CREATOR_ID, type IPublishedScene } from 'common/plusGallery';
 import type { ISceneSubmission } from 'common/plusReview';
 import { premiumLookId, resolveSceneName } from 'common/scenePacks';
+import Glyph from '../community/Glyph';
 import { ScenePicture } from '../plus/GalleryParts';
 import { publicationId, sentOnly, type TMine } from '../plus/myScenes';
 import { openPlusPlace } from '../plus/plusNavigation';
@@ -51,6 +52,20 @@ function Heart({ count }: { count: string }) {
         <path d="M8 14s-5.5-3.4-5.5-7.4A3 3 0 0 1 8 4.5a3 3 0 0 1 5.5 2.1C13.5 10.6 8 14 8 14z" />
       </svg>
       {count}
+    </span>
+  );
+}
+
+/**
+ * How many got the scene, as the gallery's own download mark beside its
+ * figure: "Added 9" under the name read as a sentence cut short ("Added 0").
+ * The words stay, for the pointer and for screen readers.
+ */
+function Adds({ count, label }: { count: string; label: string }) {
+  return (
+    <span className="account-published__adds" title={label} aria-label={label}>
+      <Glyph name="download" />
+      <span aria-hidden="true">{count}</span>
     </span>
   );
 }
@@ -115,20 +130,26 @@ export default function AccountPublished({
                 <span className="account-published__name">
                   {resolveSceneName(row.scene, locale)}
                 </span>
-                <span className="account-published__meta">
-                  {t('plus.scene.adds')} {numbers.format(row.scene.adds)}
+                {/* Where it stands as a word after a dot, not a pill: one
+                    more box on every row (Ivan, 2026-11-19: "sin tantas
+                    líneas ni borders"). */}
+                <span
+                  className={`account-published__state ${
+                    row.scene.blocked ? 'is-blocked' : 'is-live'
+                  }`}
+                >
+                  {row.scene.blocked
+                    ? t('plus.mine.blocked')
+                    : t('account.published.live')}
                 </span>
               </span>
-              {row.scene.blocked ? (
-                <span className="account-published__state is-blocked">
-                  {t('plus.mine.blocked')}
-                </span>
-              ) : (
-                <span className="account-published__state is-live">
-                  {t('account.published.live')}
-                </span>
-              )}
-              <Heart count={numbers.format(row.scene.likes)} />
+              <span className="account-published__numbers">
+                <Adds
+                  count={numbers.format(row.scene.adds)}
+                  label={`${t('plus.scene.adds')} ${numbers.format(row.scene.adds)}`}
+                />
+                <Heart count={numbers.format(row.scene.likes)} />
+              </span>
             </li>
           ) : (
             <li

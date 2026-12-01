@@ -8,18 +8,30 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * @jest-environment node
  */
 
+// These hold the server's old download paths. Scene files from R2 (server
+// 0117) are held by sceneMediaApi.test.ts; here every download is told to
+// read the old way, which is what an app hears while the server's switch is
+// off.
+jest.mock('../../../main/plus/sceneMediaApi', () => ({
+  ...jest.requireActual('../../../main/plus/sceneMediaApi'),
+  fetchSceneMedia: jest.fn(async () => ({ kind: 'fallback' })),
+}));
+/* eslint-disable import/first -- the mock above goes before the imports, as the Electron one does */
 import type { IAccountConfig } from '../../../common/accountConfig';
 import {
+  downloadPicture,
   fetchEnvelope,
-  fetchPicture,
+  type IAuthorised,
   listGallery,
   listPublished,
   MAX_PICTURE_BYTES,
+  publishedPictureFile,
 } from '../../../main/plus/galleryApi';
 import {
   publishScene,
   unpublishScene,
 } from '../../../main/plus/galleryPublishApi';
+import { previewPackSha256 } from '../../../main/plus/scenePreviewApi';
 import {
   fakeResponse,
   memberPack,
@@ -141,6 +153,19 @@ describe('listing the gallery', () => {
     });
   });
 
+  // "Not mine yet" goes to the server only when asked for: a server from
+  // before the week's views refuses a parameter it does not know.
+  it('sends the not-mine switch only when it is on', async () => {
+    const fetchImpl = jest.fn(async () => fakeResponse(200, []));
+    await listGallery(authWith(fetchImpl), { sort: 'week-new', notMine: true });
+    await listGallery(authWith(fetchImpl), { sort: 'new' });
+    const bodies = fetchImpl.mock.calls.map((call) =>
+      JSON.parse(String((call as unknown as [string, RequestInit])[1].body)),
+    );
+    expect(bodies[0]).toMatchObject({ p_sort: 'week-new', p_not_mine: true });
+    expect(bodies[1]).not.toHaveProperty('p_not_mine');
+  });
+
   it('says there is more when a whole page came back', async () => {
     const page = Array.from({ length: 60 }, (_, index) => ({
       ...row,
@@ -212,6 +237,17 @@ describe('listing the gallery', () => {
     expect(timedOut).toHaveBeenCalledTimes(1);
   });
 });
+
+/** A scene's picture as the gallery's picture handler fetches it: where it
+ * is, then the file. */
+const fetchPicture = async (
+  auth: IAuthorised,
+  authorId: string,
+  sceneId: string,
+) => {
+  const file = await publishedPictureFile(auth, authorId, sceneId);
+  return file ? downloadPicture(auth, file) : undefined;
+};
 
 describe('a scene’s files', () => {
   it('reads a picture only when it is a WebP by its own header', async () => {
@@ -299,7 +335,10 @@ describe('publishing', () => {
     });
 
   it('says each refusal in its own word', async () => {
-    expect(await publish(200, { published: {} })).toEqual({ ok: true });
+    expect(await publish(200, { published: {} })).toEqual({
+      ok: true,
+      kept: 'unsaid',
+    });
     expect(await publish(409, { error: 'terms_outdated' })).toEqual({
       ok: false,
       reason: 'terms',
@@ -349,6 +388,49 @@ describe('publishing', () => {
     expect(await publish(409, { error: 'scene_deleted' })).toEqual({
       ok: false,
       reason: 'deleted',
+    });
+  });
+
+  // What the gallery kept is held against what was meant (Ivan, 2026-11-11:
+  // "we cannot have missing data on publish").
+  it('says what it means to publish, and reads what the gallery kept', async () => {
+    const meant = previewPackSha256(memberPack());
+    const fetchImpl = answering(
+      fakeResponse(200, { published: {}, packSha256: meant }),
+    );
+    const outcome = await publishScene(authWith(fetchImpl), {
+      termsVersion: 4,
+      category: 'cities',
+      pack: memberPack(),
+      picture: 'UklGRg==',
+    });
+    expect(outcome).toEqual({ ok: true, kept: 'same' });
+    const [, init] = fetchImpl.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ];
+    expect(JSON.parse(String(init.body)).packSha256).toBe(meant);
+    expect(meant).toMatch(/^[0-9a-f]{64}$/);
+    // A service from before the check says nothing; one that kept another
+    // scene says so. Neither is taken for "same".
+    expect(await publish(200, { review: 'pending' })).toEqual({
+      ok: true,
+      review: 'pending',
+      kept: 'unsaid',
+    });
+    expect(
+      await publish(200, { published: {}, packSha256: '0'.repeat(64) }),
+    ).toEqual({ ok: true, kept: 'differs' });
+  });
+
+  it('tells a scene the gallery read differently apart from one it refused', async () => {
+    expect(
+      await publish(422, { error: 'refused', reason: 'pack_differs' }),
+    ).toEqual({ ok: false, reason: 'pack-differs' });
+    // The control: any other refusal of the scene is still "refused".
+    expect(await publish(422, { error: 'refused', reason: 'scene' })).toEqual({
+      ok: false,
+      reason: 'refused',
     });
   });
 
@@ -407,5 +489,69 @@ describe('publishing', () => {
       action: 'unpublish',
       sceneId: 'neon-city',
     });
+  });
+});
+
+// Premium 0105: a block the admin chose answers `banned` with when it ends and
+// what it covers; this app tells it apart from a ban, by the day it ends. The
+// control is the same refusal from a server that names no end: a ban.
+describe('a publishing block', () => {
+  it('is told apart from a ban, with the day it ends and what it covers', async () => {
+    const until = '2026-12-12T10:00:00+00:00';
+    const outcomes = await Promise.all(
+      (['scene', 'account'] as const).map((scope) =>
+        unpublishScene(
+          authWith(
+            answering(
+              fakeResponse(403, {
+                error: 'banned',
+                blockedUntil: until,
+                blockScope: scope,
+              }),
+            ),
+          ),
+          'neon-city',
+        ),
+      ),
+    );
+    expect(outcomes).toEqual([
+      { ok: false, reason: 'blocked-scene', blockedUntil: until },
+      { ok: false, reason: 'blocked-account', blockedUntil: until },
+    ]);
+    const banned = answering(fakeResponse(403, { error: 'banned' }));
+    expect(await unpublishScene(authWith(banned), 'neon-city')).toEqual({
+      ok: false,
+      reason: 'banned',
+    });
+    const nonsense = answering(
+      fakeResponse(403, {
+        error: 'banned',
+        blockedUntil: 'soon',
+        blockScope: 'scene',
+      }),
+    );
+    expect(await unpublishScene(authWith(nonsense), 'neon-city')).toEqual({
+      ok: false,
+      reason: 'banned',
+    });
+  });
+});
+
+// Ivan, 2026-11-12: a scene is published under a name and an @handle; the
+// server's refusal for an account with neither reads as its own failure.
+describe('a publication from an account with no name or handle', () => {
+  it('is told apart from every other conflict', async () => {
+    const outcomes = await Promise.all(
+      [{ error: 'identity_required' }, { error: 'scene_deleted' }].map((body) =>
+        unpublishScene(
+          authWith(answering(fakeResponse(409, body))),
+          'neon-city',
+        ),
+      ),
+    );
+    expect(outcomes).toEqual([
+      { ok: false, reason: 'identity-required' },
+      { ok: false, reason: 'deleted' },
+    ]);
   });
 });

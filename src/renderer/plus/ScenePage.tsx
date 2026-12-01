@@ -11,7 +11,6 @@ import type { IGalleryScene } from 'common/plusGallery';
 import { sceneMakerOf } from 'common/sceneMaker';
 import { resolveSceneName, type IScenePack } from 'common/scenePacks';
 import type { TGallerySceneFailure } from 'main/ipc/plusGallery';
-import { addonsHideSceneReport, rendererAddons } from '../addons';
 import Avatar from '../community/Avatar';
 import Glyph from '../community/Glyph';
 import type { ISceneFrame } from '../graph/sceneGl';
@@ -21,7 +20,6 @@ import { useTranslation } from '../utils/I18nContext';
 import { setGraphLook } from '../utils/graphStyle';
 import { sceneSkyColour } from '../utils/sceneTint';
 import { useRememberedSceneSky } from '../utils/sceneTintStore';
-import { WallpaperSceneAction } from '../wallpaper/WallpaperControls';
 import useGalleryLocalScenes from './useGalleryLocalScenes';
 import GalleryCard from './GalleryCard';
 import { addGalleryScene, useAddingScenes } from './galleryActions';
@@ -36,15 +34,25 @@ import {
   useGalleryScene,
   type TListQuery,
 } from './galleryStore';
-import { openGalleryPage, type IMakerRef } from './plusNavigation';
+import {
+  FLUIDEQ_MAKER,
+  openGalleryPage,
+  type IMakerRef,
+} from './plusNavigation';
 import ReportDialog from './ReportDialog';
-import SceneGet, { officialLine, SceneLockedVeil } from './SceneGet';
+import PlusMark from './PlusMark';
+import SceneGet, { SceneLockedVeil } from './SceneGet';
+import SceneDesktopAction from './SceneDesktopAction';
 import SceneInspectButton from './SceneInspectButton';
-import ScenePreview, { type TPreviewTrouble } from './ScenePreview';
+import GalleryScenePreview from './GalleryScenePreview';
+import type { TPreviewTrouble } from './ScenePreview';
+import { galleryCameraOf } from './sceneMoveGestures';
 import SceneSteps from './SceneSteps';
+import StageMoveBadge from './StageMoveBadge';
 import SceneTaste from './SceneTaste';
 import SceneVersions from './SceneVersions';
-import { useOwnsLook, useSceneStore } from './sceneStore';
+import { useKeepsLook, useOwnsLook } from './sceneStore';
+import SceneWays from './SceneWays';
 
 /** Cards under "More by": one row on a wide pane, two on a narrow one. */
 const MORE_BY = 4;
@@ -64,7 +72,7 @@ type TPreview =
   | { state: 'loading' }
   | { state: 'ready'; pack: IScenePack }
   | { state: 'failed'; key: TranslationKey }
-  /** Not this account's: its published clip, once (`SceneTaste`). */
+  /** Not this account's: its published clip, looping (`SceneTaste`). */
   | { state: 'taste'; url: string }
   /**
    * Not this account's: the captured picture and the way to get it — after
@@ -76,8 +84,6 @@ interface IScenePageProps {
   scene: IGalleryScene;
   /** The list it was opened from, for stepping to the next one. */
   from?: TListQuery;
-  /** What an add-on opened the page with (`TGalleryPage.context`). */
-  context?: unknown;
   me: string | undefined;
   onShowGraph: () => void;
 }
@@ -91,21 +97,19 @@ interface IScenePageProps {
  * pack it was handed and nothing else. Add reuses that same download.
  *
  * An unowned scene never requests its pack: it plays the ten-second clip its
- * maker recorded when publishing, then shows its captured picture and the way
- * to get it. Owners keep the real live scene; the server independently
+ * maker recorded when publishing, with its captured picture as a fallback. Owners keep the real live scene; the server independently
  * enforces access.
  */
 export default function ScenePage({
   scene: opened,
   from: openedFrom,
-  context,
   me,
   onShowGraph,
 }: IScenePageProps) {
   const { t, locale } = useTranslation();
   const scene = useGalleryScene(opened);
   const owned = useOwnsLook(scene.lookId);
-  const free = useSceneStore().store?.free?.includes(scene.sceneId) ?? false;
+  const keeps = useKeepsLook(scene.lookId);
   const adding = useAddingScenes().has(scene.lookId);
   const localById = useGalleryLocalScenes();
   const local = localById.get(scene.lookId);
@@ -115,25 +119,34 @@ export default function ScenePage({
   const [clipShown, setClipShown] = useState(false);
   const [reporting, setReporting] = useState(false);
   const [reported, setReported] = useState(false);
+  // The scene is moving to the demo song, silently, while nothing plays.
+  const [demo, setDemo] = useState(false);
   const name = resolveSceneName(scene, locale);
   const own = scene.authorId === me;
   // Who made it decides how it is run (`sceneRules.ts`), and FluidEQ's own
-  // collection is not a stranger's: the graph never limits it. Asked from the
-  // author's account alone, every official scene looked like a member's to
-  // anyone but its publisher, and the limiter drew ghosts through Aurora's
-  // curtain here and nowhere else in the app.
+  // collection is not a stranger's. Asked from the author's account alone,
+  // every official scene looked like a member's to anyone but its publisher,
+  // and the brightness limiter member's scenes then had drew ghosts through
+  // Aurora's curtain here and nowhere else in the app.
   const madeBy = sceneMakerOf({ member: !scene.official, own });
-  const makerName = own
-    ? t('plus.card.byYou')
-    : t('plus.card.by', {
-        name:
-          scene.authorName ?? scene.authorHandle ?? t('plus.card.anonymous'),
-      });
-  const maker: IMakerRef = {
-    authorId: scene.authorId,
-    name: scene.authorName,
-    handle: scene.authorHandle,
-  };
+  // A helper account's scene is FluidEQ's (premium 0121): its name, mark,
+  // badge and page, to its own account too. Still run as the member scene it
+  // is underneath (`madeBy` above).
+  const byFluidEQ = scene.official === true || scene.fromFluidEQ === true;
+  const makerName =
+    own && !scene.fromFluidEQ
+      ? t('plus.card.byYou')
+      : t('plus.card.by', {
+          name:
+            scene.authorName ?? scene.authorHandle ?? t('plus.card.anonymous'),
+        });
+  const maker: IMakerRef = scene.fromFluidEQ
+    ? FLUIDEQ_MAKER
+    : {
+        authorId: scene.authorId,
+        name: scene.authorName,
+        handle: scene.authorHandle,
+      };
   const numbers = new Intl.NumberFormat(locale);
 
   useEffect(() => {
@@ -245,9 +258,10 @@ export default function ScenePage({
     }
   }, []);
 
+  // "More by" is the maker page's list, FluidEQ's for a helper's scene.
   const makerQuery = useMemo(
-    () => ({ sort: 'liked', authorId: scene.authorId }) as const,
-    [scene.authorId],
+    () => ({ sort: 'liked', authorId: maker.authorId }) as const,
+    [maker.authorId],
   );
   const moreBy = useGalleryList(makerQuery);
   // Opened from a card: step through that card's list. Opened any other
@@ -261,6 +275,13 @@ export default function ScenePage({
     [moreBy.list.scenes, scene.lookId],
   );
 
+  // The pack playing on the stage is the word on its own version; before it
+  // is here, and for a scene not yet bought, the listing's or the pack on
+  // this computer. A scene that cannot draw promises no gestures.
+  const camera =
+    preview.state === 'ready'
+      ? preview.pack.camera
+      : galleryCameraOf(scene, local);
   const current = local !== undefined && local.version >= scene.version;
   // The heading it sits under in the look picker. FluidEQ's own scenes are
   // Plus looks, not member scenes, and were being sent to "Made by members".
@@ -347,15 +368,17 @@ export default function ScenePage({
             <SceneTaste
               url={preview.url}
               onShown={() => setClipShown(true)}
-              onOver={() => setPreview({ state: 'locked', tasted: true })}
+              onOver={() => setPreview({ state: 'locked', tasted: false })}
             />
           )}
           {owned && preview.state === 'ready' && (
-            <ScenePreview
+            <GalleryScenePreview
               identity={playing ?? ''}
               madeBy={madeBy}
               pack={preview.pack}
-              label={t('plus.scene.playing')}
+              look={{ lookId: scene.lookId }}
+              label={t(demo ? 'plus.scene.demoSong' : 'plus.scene.playing')}
+              onDemo={setDemo}
               onTrouble={(trouble) =>
                 setPreview({ state: 'failed', key: PREVIEW_FAILURES[trouble] })
               }
@@ -397,7 +420,7 @@ export default function ScenePage({
           {preview.state === 'ready' && live && (
             <span className="gallery-preview__tag">
               <span className="gallery-preview__live" aria-hidden="true" />
-              {t('plus.scene.playing')}
+              {t(demo ? 'plus.scene.demoSong' : 'plus.scene.playing')}
             </span>
           )}
           {preview.state === 'failed' && (
@@ -416,6 +439,22 @@ export default function ScenePage({
               tasted={preview.tasted}
             />
           )}
+          {/* Over every veil, the locked one too: what the scene can do is
+              the thing to know before buying it. */}
+          {camera && preview.state !== 'failed' && (
+            <StageMoveBadge limits={camera} />
+          )}
+          {/* On the picture itself, where the eye is: a scene this account
+              plays only because it has Plus says so on the stage, not only
+              in the column beside it (Ivan, 2026-11-30). */}
+          {owned && !keeps && (
+            <span className="gallery-preview__included">
+              <span className="gallery-preview__plus-chip">
+                <PlusMark />
+                {t('subscription.included')}
+              </span>
+            </span>
+          )}
         </div>
       </div>
 
@@ -431,7 +470,7 @@ export default function ScenePage({
               className="gallery-scene__maker"
               onClick={() => openGalleryPage({ kind: 'maker', maker })}
             >
-              {scene.official ? (
+              {byFluidEQ ? (
                 <BrandMark className="gallery-scene__brand" />
               ) : (
                 <Avatar
@@ -441,23 +480,15 @@ export default function ScenePage({
               )}
               <span className="gallery-scene__maker-name">{makerName}</span>
             </button>
-            {scene.official && <OfficialBadge />}
+            {byFluidEQ && <OfficialBadge />}
           </div>
         </header>
 
-        {rendererAddons().map(
-          ({ name: addon, SceneHeadExtras }) =>
-            SceneHeadExtras && (
-              <SceneHeadExtras
-                key={addon}
-                scene={scene}
-                name={name}
-                context={context}
-              />
-            ),
-        )}
-
-        <SceneVersions scene={scene} />
+        <SceneVersions
+          scene={scene}
+          inLooks={local?.version}
+          onNewerVersion={moreBy.reload}
+        />
 
         {/* FluidEQ's own scenes are liked like any other (server 0048), but
             what adds them is the pack store, which counts nobody: their adds
@@ -481,49 +512,43 @@ export default function ScenePage({
             </div>
           )}
         </dl>
-        {scene.official && (
-          <p className="gallery-included">
-            <Glyph name={owned ? 'check' : 'credit'} />
-            {officialLine(t, owned, free)}
-          </p>
-        )}
-
-        <div className="gallery-scene__actions">
-          {primary}
-          <SceneHeart
-            scene={scene}
-            name={name}
-            own={own}
-            className="gallery-like--large"
-          />
-        </div>
+        <SceneWays
+          scene={scene}
+          name={name}
+          owned={owned}
+          keeps={keeps}
+          primary={primary}
+          heart={
+            <SceneHeart
+              scene={scene}
+              name={name}
+              own={own}
+              className="gallery-like--large"
+            />
+          }
+          desktop={
+            <SceneDesktopAction
+              scene={scene}
+              name={name}
+              current={current}
+              unavailable={preview.state === 'failed'}
+            />
+          }
+        />
         {current && (
           <p className="gallery-scene__have">
             <Glyph name="shield" />
             {t(inLooksKey)}
           </p>
         )}
-        {current && local && <WallpaperSceneAction lookId={local.lookId} />}
         {scene.official && owned && (
           <SceneInspectButton sceneId={scene.sceneId} />
         )}
-        {rendererAddons().map(
-          ({ name: addon, SceneActionExtras }) =>
-            SceneActionExtras && (
-              <SceneActionExtras
-                key={addon}
-                scene={scene}
-                name={name}
-                context={context}
-              />
-            ),
-        )}
         <footer className="gallery-scene__foot">
           <p className="gallery-fine">
-            {t(scene.official ? 'store.official.fine' : 'store.scene.fine')}
+            {t(byFluidEQ ? 'store.official.fine' : 'store.scene.fine')}
           </p>
-          {/* Not on a page an add-on opened to deal with its reports. */}
-          {!own && !scene.official && !addonsHideSceneReport(context) && (
+          {!own && !byFluidEQ && (
             <button
               type="button"
               className="gallery-scene__report"
@@ -539,15 +564,20 @@ export default function ScenePage({
 
       {others.length > 0 && (
         <section className="gallery-scene__more">
-          <h4 className="gallery-section-title">
-            {own
-              ? t('plus.scene.moreByYou')
-              : t('plus.scene.moreBy', {
-                  name:
-                    scene.authorName ??
-                    scene.authorHandle ??
-                    t('plus.card.anonymous'),
-                })}
+          {/* The Library's section heading: the name, then a rule that fades
+              out across the page, in place of a line over the whole row. */}
+          <h4 className="library-section gallery-section-title">
+            <span className="library-section__label">
+              {own
+                ? t('plus.scene.moreByYou')
+                : t('plus.scene.moreBy', {
+                    name:
+                      scene.authorName ??
+                      scene.authorHandle ??
+                      t('plus.card.anonymous'),
+                  })}
+            </span>
+            <span className="library-section__rule" aria-hidden="true" />
           </h4>
           <div className="gallery-grid gallery-grid--row">
             {others.map((entry) => (

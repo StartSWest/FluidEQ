@@ -13,13 +13,19 @@ it under the terms of the GNU General Public License version 3 or later.
 
 // ---------------------------------------------------------------- asks
 
+// The card's mark and the space beside it: the answers run under the mark
+// too (`.studio-chat__ask-actions`), which is what keeps three of them on
+// one row at the chat's own width.
+$ask-mark: 26px;
+$ask-mark-gap: 10px;
+
 // What Claude's use of ChatGPT waits on: a card at the foot of the
 // conversation, over the message box, in the version card's face with the
 // accent's edge, because it is waiting on the member.
 .studio-chat__ask {
   display: flex;
   flex: none;
-  gap: 10px;
+  gap: $ask-mark-gap;
   margin: 0 12px;
   padding: 10px 12px;
   border: 1px solid color-mix(in srgb, $text-accent 45%, transparent);
@@ -39,8 +45,8 @@ it under the terms of the GNU General Public License version 3 or later.
   display: inline-grid;
   flex: none;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: $ask-mark;
+  height: $ask-mark;
   color: $text-accent;
   border-radius: 50%;
   background: color-mix(in srgb, $text-accent 14%, transparent);
@@ -68,59 +74,47 @@ it under the terms of the GNU General Public License version 3 or later.
   font-weight: $weight-semibold;
 }
 
-.studio-chat__ask-body,
-.studio-chat__ask-why {
+.studio-chat__ask-body {
   color: $text-muted;
   font-size: $text-small;
   line-height: 1.45;
-}
-
-.studio-chat__ask-why {
-  color: $text-primary;
 }
 
 .studio-chat__ask-need {
-  color: $amber;
+  color: $ink-caution;
   font-size: $text-small;
   line-height: 1.45;
 }
 
-// What ChatGPT is asked to draw, as Claude wrote it: the member sees it
-// whole before saying yes, held to a few lines with the rest a scroll away.
-.studio-chat__ask-prompt {
-  max-height: 6.2em;
+// What a tool of the member's is about to do — a command, a file, a skill —
+// as written, in the fixed face, so a command reads exactly as it will run.
+.studio-chat__ask-detail {
+  max-height: 7.5em;
   margin: 0;
   padding: 6px 9px;
   overflow-y: auto;
-  color: $text-muted;
+  color: $text-primary;
   border-left: 2px solid color-mix(in srgb, $text-accent 40%, transparent);
   border-radius: 0 $radius-xs $radius-xs 0;
-  background: color-mix(in srgb, $white 3%, transparent);
+  background: color-mix(in srgb, $edge-tint 4%, transparent);
+  font-family: $font-mono;
   font-size: $text-small;
-  font-style: italic;
   line-height: 1.45;
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
   @include slim-scrollbar;
 }
 
-.studio-chat__ask-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 10px;
-  color: $text-faint;
-  font-size: $text-micro;
-
-  span + span::before {
-    margin-right: 10px;
-    content: '·';
-  }
-}
-
+// Under the mark as well as the words (Ivan, 2026-11-07: "make sure to do
+// responsive"): at the chat's 294px card the three answers wrapped "Don't
+// allow" onto a line of its own in the words' column alone. A longer
+// translation still wraps, a whole button at a time.
 .studio-chat__ask-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 2px;
+  margin-left: -($ask-mark + $ask-mark-gap);
 }
 
 // Messages waiting their turn, over the message box (`StudioChatQueue.tsx`):
@@ -209,24 +203,13 @@ it under the terms of the GNU General Public License version 3 or later.
   height: 20px;
   padding: 0;
   place-items: center;
-  color: $text-faint;
-  border: 0;
   border-radius: $radius-xs;
-  background: none;
   cursor: pointer;
+  @include button-plain;
 
   svg {
     width: 10px;
     height: 10px;
-  }
-
-  &:hover {
-    color: $text-primary;
-    background: color-mix(in srgb, $white 6%, transparent);
-  }
-
-  &:focus-visible {
-    @include focus-ring;
   }
 }
 

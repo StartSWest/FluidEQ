@@ -283,10 +283,56 @@ it('ignores a dismissal acknowledgement overtaken by sign-out, and refreshes on 
     acknowledge({ ...fresh, items: [{ ...news, audience: 'accounts' }] });
   });
   expect(screen.queryByText('Product news')).not.toBeInTheDocument();
+  act(() => push({ ...EMPTY_NEWS, offline: true }));
   bridge.getAppNews.mockResolvedValue(EMPTY_NEWS);
   await act(async () => {
     window.dispatchEvent(new Event('online'));
   });
   expect(bridge.getAppNews).toHaveBeenLastCalledWith(true);
   expect(screen.queryByRole('status')).not.toBeInTheDocument();
+});
+
+const refreshes = () =>
+  bridge.getAppNews.mock.calls.filter(([refresh]) => refresh === true).length;
+
+it('never asks the server on focus or visibility; main pushes the feed', async () => {
+  await mount(EMPTY_NEWS);
+  // The mount reads main's copy and asks the server for nothing.
+  expect(bridge.getAppNews).toHaveBeenCalledTimes(1);
+  expect(bridge.getAppNews).toHaveBeenLastCalledWith(false);
+  await act(async () => {
+    for (let turn = 0; turn < 25; turn += 1) {
+      window.dispatchEvent(new Event('focus'));
+      document.dispatchEvent(new Event('visibilitychange'));
+      window.dispatchEvent(new Event('online'));
+    }
+  });
+  expect(refreshes()).toBe(0);
+  // What main pushes after its own refresh still lands.
+  act(() => push(fresh));
+  expect(screen.getByText('Product news')).toBeInTheDocument();
+});
+
+it('asks once when the network returns to a feed main could not read', async () => {
+  let answer = (_state: IAppNewsState) => {};
+  await mount({ ...EMPTY_NEWS, offline: true });
+  bridge.getAppNews.mockImplementation(
+    () =>
+      new Promise<IAppNewsState>((resolve) => {
+        answer = resolve;
+      }),
+  );
+  await act(async () => {
+    window.dispatchEvent(new Event('online'));
+    window.dispatchEvent(new Event('online'));
+    window.dispatchEvent(new Event('focus'));
+  });
+  // Positive control: the recovery path does reach the server, exactly once.
+  expect(refreshes()).toBe(1);
+  await act(async () => answer(fresh));
+  expect(screen.getByText('Product news')).toBeInTheDocument();
+  await act(async () => {
+    window.dispatchEvent(new Event('online'));
+  });
+  expect(refreshes()).toBe(1);
 });

@@ -9,7 +9,13 @@ import { parseCssColour } from '../../utils/oklab';
 import { rampAt } from '../lookColours';
 import { placeLevel, type IAnalysisReading } from '../analysis/analysisFrame';
 import type { IEngineLookInput } from './engineLookInput';
-import { setLookBands, setLookVector, writeInks } from './lookInput';
+import { writeLookTexture } from './lookTexture';
+import {
+  setLookBands,
+  setLookVector,
+  writeInks,
+  writeWindowInk,
+} from './lookInput';
 
 /**
  * Filling the vectors every measuring view shares (`analysisGlsl.ts`) from
@@ -74,7 +80,6 @@ export const readAnalysisLookInput = (
   const { plot, tuning, edge } = first;
   // A frame's sprites and bloom are its own: each view sets what it draws.
   input.spriteCount = 0;
-  input.spritesUnder = 0;
   input.bloom = 0;
   setLookVector(input, 0, window.width, window.height, 0, 0);
   setLookVector(input, 1, plot.left, plot.right, plot.top, plot.bottom);
@@ -102,4 +107,7 @@ export const readAnalysisLookInput = (
   setLookVector(input, 6, red, green, blue, first.levels.length);
   input.inkCount = writeInks(input.inks, first.colours);
   input.mateInkCount = writeInks(input.mateInks, first.mate);
+  // The scale's rules follow the window's ink, as the 2D views' `readInk`.
+  writeWindowInk(input);
+  writeLookTexture(input, tuning, first.ratio, plot, first.texturePose);
 };

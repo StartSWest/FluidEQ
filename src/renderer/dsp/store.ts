@@ -378,9 +378,25 @@ export const applyDspSettings = (next: IDspSettings): void => {
  */
 let ownRack: IDspSettings | undefined;
 
+const persistListeners = new Set<() => void>();
+
+/**
+ * Told each time a rack is written down: a choice the listener made, as
+ * against a sound only being tried. A shared preset being tried listens
+ * (`usePeopleTrial`): once something is chosen meanwhile, the trial has
+ * nothing left to put back, or it would undo the choice when it ends.
+ */
+export const onDspPersisted = (listener: () => void): (() => void) => {
+  persistListeners.add(listener);
+  return () => {
+    persistListeners.delete(listener);
+  };
+};
+
 /** Write whatever is currently applied. Called when a gesture ends. */
 export const persistDspSettings = (): void => {
   pushSystemChain(true);
+  persistListeners.forEach((listener) => listener());
 };
 
 /**

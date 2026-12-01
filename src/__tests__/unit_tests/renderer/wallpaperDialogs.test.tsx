@@ -5,7 +5,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import '@testing-library/jest-dom';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import type {
   IWallpaperScreen,
   IWallpaperState,
@@ -14,15 +20,27 @@ import WallpaperDialog from '../../../renderer/wallpaper/WallpaperDialog';
 import WallpaperManageDialog from '../../../renderer/wallpaper/WallpaperManageDialog';
 import { WallpaperStatus } from '../../../renderer/wallpaper/WallpaperControls';
 import {
+  pauseWallpaper,
   startWallpaper,
+  stopWallpaper,
   useWallpaperState,
 } from '../../../renderer/wallpaper/wallpaperStore';
 
 jest.mock('../../../renderer/wallpaper/wallpaperStore', () => ({
   useWallpaperState: jest.fn(),
   useWallpaperMutation: () => ({ pending: false }),
-  startWallpaper: jest.fn(async () => ({ screens: [] })),
+  // Main's answer: every monitor asked for now shows the visualizer asked for.
+  startWallpaper: jest.fn(
+    async (asked: { lookId: string; displayIds: number[] }) => ({
+      screens: asked.displayIds.map((displayId) => ({
+        displayId,
+        lookId: asked.lookId,
+        phase: 'running',
+      })),
+    }),
+  ),
   stopWallpaper: jest.fn(async () => ({ screens: [] })),
+  pauseWallpaper: jest.fn(async () => ({ screens: [] })),
 }));
 // Aurora can be pictured; Alpine is a look with no frame anywhere, which
 // keeps its maker's colours.
@@ -124,11 +142,37 @@ describe('choosing how a background moves', () => {
       lookId: 'premium:alpine',
       displayIds: [2],
       pauseOnBattery: false,
+      // A main that says no rate of its own: the dialog's start, thirty.
+      frameRate: 'thirty',
       wave: { height: 0.75, position: 0.1 },
       motion: 'calm',
       followsGraph: true,
     });
     await screen.findByRole('dialog');
+  });
+
+  // Ivan, 2026-11-30: "set 30, 60 or display like the wallpapers app".
+  it('sets every background at the rate chosen, opening on the one they draw at', () => {
+    jest.mocked(useWallpaperState).mockReturnValue({
+      supported: true,
+      displays,
+      screens: [],
+      pauseOnBattery: false,
+      frameRate: 'display',
+    });
+    render(<WallpaperDialog lookId="premium:alpine" onClose={jest.fn()} />);
+    const rates = screen.getByRole('radiogroup', { name: 'Frame rate' });
+    const display = within(rates).getByRole('radio', { name: 'Display' });
+    const sixty = within(rates).getByRole('radio', { name: '60 fps' });
+    expect(display).toBeChecked();
+    expect(within(rates).getAllByRole('radio')).toHaveLength(3);
+
+    fireEvent.click(sixty);
+    expect(sixty).toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: 'Set background' }));
+    expect(startWallpaper).toHaveBeenCalledWith(
+      expect.objectContaining({ frameRate: 'sixty' }),
+    );
   });
 
   it('sets it with the wave it was given, when it was given one', () => {
@@ -559,5 +603,282 @@ describe('the line beside the Visualizers title', () => {
     expect(
       screen.getByTitle(/failed on this computer's graphics/),
     ).toBeInTheDocument();
+  });
+});
+
+/**
+ * A monitor's own time of day, for while it does not follow the graph
+ * (Ivan, 2026-11-08): Off with a Daylight set by hand, Brightness or Clock.
+ */
+describe('choosing a monitor’s time of day', () => {
+  it('sets the chosen monitors on the clock, and sends none left untouched', () => {
+    mockGraphLookId = undefined;
+    withScreens([]);
+    const { unmount } = render(
+      <WallpaperDialog lookId="premium:aurora" onClose={jest.fn()} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Set background' }));
+    expect(jest.mocked(startWallpaper).mock.calls[0][0]).not.toHaveProperty(
+      'daylight',
+    );
+    unmount();
+
+    render(<WallpaperDialog lookId="premium:aurora" onClose={jest.fn()} />);
+    const clock = screen.getByRole('radio', { name: 'Clock' });
+    fireEvent.click(clock);
+    expect(clock).toHaveAttribute('aria-checked', 'true');
+    // Given its time of day by the clock, the Daylight slider does not move.
+    expect(screen.getByRole('slider', { name: 'Daylight' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Set background' }));
+    expect(startWallpaper).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        displayIds: [2],
+        followsGraph: false,
+        daylight: expect.objectContaining({ source: 'clock' }),
+      }),
+    );
+  });
+
+  it('opens on the time of day the chosen monitor already has', () => {
+    withScreens([showing(2, { daylight: { source: 'own', daylight: 35 } })]);
+    render(<WallpaperDialog lookId="premium:aurora" onClose={jest.fn()} />);
+    expect(screen.getByRole('radio', { name: 'Off' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    expect(screen.getByRole('slider', { name: 'Daylight' })).toHaveValue('35');
+  });
+
+  it('stands aside while the monitors follow the graph, and says why', () => {
+    withScreens([]);
+    render(<WallpaperDialog lookId="premium:alpine" onClose={jest.fn()} />);
+    expect(
+      screen.getByRole('checkbox', { name: 'Follow graph' }),
+    ).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Clock' })).toBeDisabled();
+    expect(screen.getByRole('slider', { name: 'Daylight' })).toBeDisabled();
+    expect(
+      screen.getByText(
+        /follows the graph, so it takes the graph’s time of day/,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('changes one monitor’s in place from its row, on letting go of the slider', () => {
+    withScreens([showing(3, { daylight: { source: 'own', daylight: 20 } })]);
+    render(<WallpaperManageDialog onClose={jest.fn()} />);
+    const slider = screen.getByRole('slider', { name: 'Daylight' });
+    fireEvent.change(slider, { target: { value: '50' } });
+    fireEvent.change(slider, { target: { value: '60' } });
+    // Nothing is sent while the slider is held: each step would be a whole
+    // background set again.
+    expect(startWallpaper).not.toHaveBeenCalled();
+    fireEvent.pointerUp(slider);
+    expect(startWallpaper).toHaveBeenCalledTimes(1);
+    expect(startWallpaper).toHaveBeenLastCalledWith({
+      lookId: 'premium:aurora',
+      displayIds: [3],
+      pauseOnBattery: false,
+      wave: { height: 0.4, position: 0.65 },
+      motion: 'calm',
+      followsGraph: false,
+      daylight: { source: 'own', daylight: 60 },
+    });
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Brightness' }));
+    expect(startWallpaper).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        displayIds: [3],
+        daylight: expect.objectContaining({ source: 'brightness' }),
+      }),
+    );
+  });
+});
+
+/**
+ * Whether the chosen monitors' scenes answer the mouse over the bare desktop
+ * (Ivan, 2026-11-09: "user can toogle if they want desktop iteration or not
+ * ... right there at the destkop modal").
+ */
+describe('choosing whether a background answers the mouse', () => {
+  it('starts on, sends none left untouched, and sends off when turned off', () => {
+    withScreens([]);
+    const { unmount } = render(
+      <WallpaperDialog lookId="premium:aurora" onClose={jest.fn()} />,
+    );
+    const mouse = screen.getByRole('checkbox', { name: 'Interactive' });
+    expect(mouse).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Set background' }));
+    expect(jest.mocked(startWallpaper).mock.calls[0][0]).not.toHaveProperty(
+      'interactive',
+    );
+    unmount();
+
+    render(<WallpaperDialog lookId="premium:aurora" onClose={jest.fn()} />);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Interactive' }));
+    expect(
+      screen.getByRole('checkbox', { name: 'Interactive' }),
+    ).toHaveAttribute('aria-checked', 'false');
+    fireEvent.click(screen.getByRole('button', { name: 'Set background' }));
+    expect(startWallpaper).toHaveBeenLastCalledWith(
+      expect.objectContaining({ displayIds: [2], interactive: false }),
+    );
+  });
+
+  it('opens off where the chosen monitor already has it off', () => {
+    withScreens([showing(2, { interactive: false })]);
+    render(<WallpaperDialog lookId="premium:aurora" onClose={jest.fn()} />);
+    expect(
+      screen.getByRole('checkbox', { name: 'Interactive' }),
+    ).toHaveAttribute('aria-checked', 'false');
+  });
+});
+
+/**
+ * A Set main answers without the visualizer on the monitor asked for — a
+ * request it could not take — stays open and says so. It used to close, and
+ * the desktop stayed as it was with nothing said.
+ */
+describe('a set that does not take', () => {
+  it('keeps the dialog open and says the monitor was not set', async () => {
+    withScreens([]);
+    jest
+      .mocked(startWallpaper)
+      .mockResolvedValueOnce({ screens: [] } as unknown as IWallpaperState);
+    const onClose = jest.fn();
+    render(<WallpaperDialog lookId="premium:aurora" onClose={onClose} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Set background' }));
+    expect(
+      await screen.findByText(/could not be reached|couldn.t be reached/i),
+    ).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  // The control: a set main answers with the monitor showing it closes.
+  it('closes once main says the monitor shows it', async () => {
+    withScreens([]);
+    const onClose = jest.fn();
+    render(<WallpaperDialog lookId="premium:aurora" onClose={onClose} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Set background' }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+  });
+});
+
+/**
+ * A monitor another app plays is shown like FluidEQ's own (FluidWallpapers'
+ * one-engine design, §6.2): its row and its tile, with no word for which app
+ * plays it. FluidEQ's own controls stay off it until they reach that app.
+ */
+describe('a monitor the other app plays', () => {
+  const theirs = showing(3, {
+    lookId: 'studio:their-project',
+    peer: { name: 'Velvet Bloom' },
+  });
+
+  it('is listed with the others, and none of our controls act on it', () => {
+    withScreens([theirs, showing(2)]);
+    render(<WallpaperManageDialog onClose={jest.fn()} />);
+    const rows = screen.getAllByRole('listitem');
+    expect(rows).toHaveLength(2);
+    const odyssey = rows.find((row) => within(row).queryByText('Odyssey G5'));
+    const middle = rows.find((row) => within(row).queryByText('Y27qf-30'));
+    if (!odyssey || !middle) {
+      throw new Error('each monitor should have its row');
+    }
+    expect(within(odyssey).queryAllByRole('button')).toEqual([]);
+    expect(within(middle).getByRole('button', { name: 'Stop' })).toBeVisible();
+    // Stop all would reach our one monitor only: it is that row's Stop.
+    expect(screen.queryByRole('button', { name: 'Stop all' })).toBeNull();
+  });
+
+  it('counts in the line beside the title, and leaves Stop to our own', () => {
+    withScreens([theirs, showing(2)]);
+    render(<WallpaperStatus />);
+    expect(screen.getByText('Playing on 2 monitors')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Stop' })).toBeVisible();
+    withScreens([theirs]);
+    render(<WallpaperStatus />);
+    expect(screen.getByText('Desktop background is playing')).toBeVisible();
+    expect(screen.getAllByRole('button', { name: 'Stop' })).toHaveLength(1);
+  });
+});
+
+/**
+ * Pause per monitor, and Pause all beside Stop all (FluidWallpapers'
+ * one-engine design, §6.2, and its mockup's FluidEQ board): new in FluidEQ,
+ * the same on its own monitors and on the ones another app plays.
+ */
+describe("pausing a monitor's background", () => {
+  const rowOf = (label: string) => {
+    const row = screen
+      .getAllByRole('listitem')
+      .find((each) => within(each).queryByText(label));
+    if (!row) {
+      throw new Error(`no row for ${label}`);
+    }
+    return row;
+  };
+
+  it('pauses one monitor from its row, and offers Resume, loud, once it is paused', () => {
+    withScreens([
+      showing(3),
+      showing(2, { phase: 'paused', pauseReason: 'user', paused: true }),
+    ]);
+    render(<WallpaperManageDialog onClose={jest.fn()} />);
+    fireEvent.click(
+      within(rowOf('Odyssey G5')).getByRole('button', { name: 'Pause' }),
+    );
+    expect(pauseWallpaper).toHaveBeenCalledWith({
+      displayIds: [3],
+      paused: true,
+    });
+    const resume = within(rowOf('Y27qf-30')).getByRole('button', {
+      name: 'Resume',
+    });
+    expect(resume).toHaveClass('button', 'small');
+    expect(resume).not.toHaveClass('subtle');
+    expect(within(rowOf('Y27qf-30')).getByText('Paused')).toBeVisible();
+    fireEvent.click(resume);
+    expect(pauseWallpaper).toHaveBeenLastCalledWith({
+      displayIds: [2],
+      paused: false,
+    });
+  });
+
+  it('pauses every monitor at once, and resumes them all once all are paused', () => {
+    withScreens([showing(3), showing(2)]);
+    const { unmount } = render(<WallpaperManageDialog onClose={jest.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Pause all' }));
+    expect(pauseWallpaper).toHaveBeenLastCalledWith({ paused: true });
+    unmount();
+    withScreens([
+      showing(3, { phase: 'paused', pauseReason: 'user', paused: true }),
+      showing(2, { phase: 'paused', pauseReason: 'user', paused: true }),
+    ]);
+    render(<WallpaperManageDialog onClose={jest.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Resume all' }));
+    expect(pauseWallpaper).toHaveBeenLastCalledWith({ paused: false });
+  });
+
+  it("pauses and stops a monitor the other app plays, when that app takes FluidEQ's word", () => {
+    withScreens([
+      showing(3, {
+        lookId: 'studio:their-project',
+        peer: { name: 'Velvet Bloom', reached: true },
+        phase: 'paused',
+      }),
+      showing(2),
+    ]);
+    render(<WallpaperManageDialog onClose={jest.fn()} />);
+    const theirs = rowOf('Odyssey G5');
+    fireEvent.click(within(theirs).getByRole('button', { name: 'Resume' }));
+    expect(pauseWallpaper).toHaveBeenLastCalledWith({
+      displayIds: [3],
+      paused: false,
+    });
+    fireEvent.click(within(theirs).getByRole('button', { name: 'Stop' }));
+    expect(stopWallpaper).toHaveBeenLastCalledWith([3]);
+    // Both count toward the "all" buttons.
+    expect(screen.getByRole('button', { name: 'Stop all' })).toBeVisible();
   });
 });

@@ -34,9 +34,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   display: block;
   width: 100%;
   height: 300px;
-  border: 1px solid rgba($white, 0.07);
-  border-radius: $radius-s;
-  background: $surface-plot;
+  // Its grid straight onto the card's floor, as every plot on a stage
+  // (`dsp-box`): a darker ground of its own was one more shade of slate.
   touch-action: none;
 }
 
@@ -119,10 +118,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   max-width: calc(100% - 24px);
   margin: 0;
   padding: 4px 12px;
-  border-radius: $radius-xs;
-  // Just enough ground to stay legible over the spectrum without becoming a
-  // panel: the plot is what the page is for and this sits on top of it.
-  background: $surface-plot;
+  // No ground of its own: the plot is on the card's floor now (`dsp-box`),
+  // and a darker strip over it was the plot's old ground left behind.
   list-style: none;
   // The plot beneath is dragged to move bands, and a strip that swallowed the
   // pointer would make the top of the curve unreachable.
@@ -178,13 +175,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 .dsp-eq-pick {
   flex: 0 0 auto;
-  width: 26px;
-  height: 26px;
+  width: $control-height-xs;
+  height: $control-height-xs;
   padding: 0;
-  border: 1px solid rgba($white, 0.09);
   border-radius: $radius-xs;
-  background: color-mix(in srgb, $secondary-default 7%, transparent);
-  color: $text-faint;
   font-size: $text-body;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -196,11 +190,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     color 130ms ease,
     border-color 130ms ease,
     box-shadow 130ms ease;
-
-  &:hover {
-    background: color-mix(in srgb, $secondary-default 14%, transparent);
-    color: rgba($white, 0.85);
-  }
+  @include button-line;
 }
 
 // A band kept to one ear: the ear's letter beside its number, the tag its
@@ -231,9 +221,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 }
 
 .dsp-eq-pick.is-active {
-  border-color: color-mix(in srgb, $secondary-default 65%, transparent);
-  background: color-mix(in srgb, $secondary-default 22%, transparent);
-  color: $white;
+  @include button-on;
 }
 
 .dsp-eq-pick.is-off {
@@ -250,8 +238,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 .dsp-eq-pick.is-dynamic {
   position: relative;
   border-style: dashed;
-  border-color: color-mix(in srgb, $secondary-default 90%, transparent);
-  background: color-mix(in srgb, $secondary-default 16%, transparent);
+  border-color: $edge-lit;
+  background: $fill-hover;
 
   &::after {
     content: '';
@@ -314,7 +302,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   min-width: 0;
   align-content: center;
   padding: 10px 12px;
-  @include dsp-box;
+  @include dsp-knob-card;
 }
 
 // One row, centred: the selected band's controls and nothing else. Centring
@@ -334,7 +322,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   justify-content: center;
   gap: 14px 18px;
   padding: 10px 14px;
-  @include dsp-box;
+  @include dsp-knob-card;
   flex-wrap: wrap;
 }
 
@@ -425,7 +413,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   align-self: center;
   justify-content: center;
   gap: 10px;
-  padding: 6px 12px;
+  padding: 6px 0;
   @include dsp-box;
 }
 
@@ -458,7 +446,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   flex: 1 1 auto;
   align-items: center;
   gap: 10px 24px;
-  column-rule: 1px solid rgba($white, 0.1);
+  column-rule: 1px solid color-mix(in srgb, $edge-tint 10%, transparent);
   flex-wrap: wrap;
   min-width: 0;
 }
@@ -650,16 +638,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   width: 30px;
   height: $control-height;
   padding: 0;
-  border: 1px solid rgba($white, 0.09);
   border-radius: $radius-xs;
   // A well cut into its card: the shell colour, which is the one thing in
   // the palette that reads as "below". Black at 24% was a shade of nothing.
-  background: color-mix(in srgb, $surface-base 55%, transparent);
-  color: $text-faint;
   cursor: pointer;
   transition:
     background 130ms ease,
     color 130ms ease;
+  @include button-line;
 
   svg {
     width: 14px;
@@ -673,20 +659,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-
-  &:hover:not(:disabled) {
-    background: color-mix(in srgb, $secondary-default 16%, transparent);
-    color: rgba($white, 0.9);
-  }
-
-  // The same 0.5 the `RichPick` trigger between them fades to. These three are
-  // sized and spaced to read as one control with a middle and two ends, so a
-  // dimmed field flanked by two arrows still lighting up under the pointer is
-  // one control disagreeing with itself about whether it can be used.
-  &:disabled {
-    cursor: default;
-    opacity: $disabled-opacity;
-  }
 }
 
 // In the EQ preset picker the field already supplies the shared surface. The
@@ -694,12 +666,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // arrow made three controls out of one picker.
 .dsp-eq-bar .dsp-eq-step {
   width: 24px;
-  border: 0;
-  background: transparent;
-
-  &:hover {
-    background: transparent;
-  }
+  @include button-plain;
 }
 
 // The preset menu's own width moved to `RichPick.scss` when the picker stopped
@@ -709,79 +676,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // with it. A drag handle needs the placement to stop depending on the
 // measurement, not a CSS property.
 
-// A closed set of choices with all of them showing.
-//
-// The toolbar had seven dropdowns in a row and four of those were binary or
-// ternary: you could not see what you were choosing between without opening a
-// menu to find out. The three that stayed are the ones with long lists or long
-// labels, where a menu is still the right shape.
-// Every control's face and edge (`$surface-control`, `$border-control`), the
-// ones every select and quiet button beside it wears, with the chosen option
-// a step of mist lighter under the accent's label. It stood on the block
-// colour with the choice at 20% of the accent over it: a pale slab with a
-// paler one inside, the lightest thing on every card it was on (Ivan,
-// 2026-09-26: "not good, too light color", "all of those"); then on a tint
-// of the accent, which in Rainbow mode's violet was an olive track with an
-// olive chip in it (2026-09-27: "input colors this mess sucks").
-.segmented {
-  display: flex;
-  flex: 0 0 auto;
-  padding: 2px;
-  border: 1px solid $border-control;
-  border-radius: $radius-xs;
-  background: $surface-control;
-}
-
-// The options share whatever width the track is given and hold their words
-// in their middle. Sized to their words alone, a track set wider than them —
-// the hum filter's 260px — kept all three against its left end, with the
-// rest of it empty ("and centered").
-.segmented__option {
-  position: relative;
-  flex: 1 1 auto;
-  padding: 4px 10px;
-  border: 0;
-  border-radius: $radius-xs;
-  background: none;
-  color: $text-faint;
-  font-size: $text-body;
-  text-align: center;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background 130ms ease,
-    color 130ms ease;
-
-  &:hover:not(:disabled, .is-selected) {
-    color: $text-primary;
-    background: rgba($edge-tint, 0.05);
-  }
-
-  &:disabled {
-    opacity: $disabled-opacity;
-    cursor: default;
-  }
-
-  &.is-selected {
-    background: rgba($edge-tint, 0.12);
-    color: $secondary-light;
-  }
-}
-
-// Keep the choices readable as separate targets even when neither neighbour
-// is selected. The one-pixel divider does not add another outer border or a
-// second capsule; it only marks the seam between adjacent DSP options.
-.dsp-card .segmented__option + .segmented__option {
-  &::before {
-    position: absolute;
-    top: 4px;
-    bottom: 4px;
-    left: 0;
-    width: 1px;
-    background: $border-field;
-    content: '';
-  }
-}
+// The segmented control is its own sheet now (`_segmented.scss`).
 
 // Every DSP dialog — the EQ and chain imports, the saves, the room's fit and a
 // genre's notes — stands on this backdrop, over the rack, on the dialog frame
@@ -824,14 +719,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 }
 
 .dsp-import__error {
-  color: $red;
+  color: $ink-removed;
   font-size: $text-body;
 }
 
 // A name already taken, said before Save rather than after it: a caution,
 // not a fault.
 .dsp-import__warning {
-  color: $amber;
+  color: $ink-caution;
   font-size: $text-body;
 }
 
@@ -885,7 +780,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   display: flex;
   align-items: center;
   padding-right: 12px;
-  border-right: 1px solid rgba($white, 0.1);
+  border-right: 1px solid color-mix(in srgb, $edge-tint 10%, transparent);
 }
 
 .dsp-exciter-isolate {

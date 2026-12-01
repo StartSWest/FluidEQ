@@ -1,19 +1,20 @@
 import { dialog, ipcMain, shell, type BrowserWindow } from 'electron';
 import path from 'path';
 import type { IScenePack } from '../../common/scenePacks';
-import { writeProjectSource, type TSourceWrite } from '../memberScenes/project';
+import { STUDIO_SCENE_KIND, type TSceneKind } from '../../common/sceneKind';
+import { createPublishedMarks } from '../memberScenes/publishedMarks';
+import type { IProjectPublished } from '../memberScenes/publishedRecords';
 import {
   mayAddProject as mayAdd,
   mayUseProject,
   settledList,
   type IStudioAccess,
 } from '../memberScenes/projectAccess';
+import { defaultProjectsRoot } from '../memberScenes/projectFolders';
 import {
-  createProjectFolder,
-  defaultProjectsRoot,
-  findProjectFolders,
-} from '../memberScenes/projectFolders';
-import { renameProjectFolder } from '../memberScenes/projectRename';
+  kindOfProject,
+  readFluidWallpapersStudio,
+} from '../memberScenes/fluidWallpapersStudio';
 import createStudioLooksCopy from './studioLooksCopy';
 import {
   findAgentProject,
@@ -21,27 +22,24 @@ import {
 } from '../studioAgent/agentProject';
 import type { IMemberSceneStore } from '../memberScenes/store';
 import {
+  isLookInside,
   readProjectList,
   withActive,
-  withFolder,
-  withFolders,
-  withProjectFolder,
   without,
-  withRoot,
   writeProjectList,
   type IProjectList,
   type IStoredProject,
 } from '../memberScenes/studioProjects';
+import { originOf, withTrusted } from '../memberScenes/projectOrigin';
 import {
   studioStateOf,
-  type ILinkFolderResult,
   type IStudioState,
   type TInspection,
-  type TNewProjectResult,
   type TProjectRestore,
-  type TRenameProjectResult,
 } from './studioProjectTypes';
 import { createProjectBench } from './studioProjectBench';
+import { registerStudioProjectAdding } from './studioProjectAdding';
+import { registerStudioProjectRenaming } from './studioProjectRenaming';
 import { createProjectMaking } from './studioProjectMaking';
 import { registerStudioProjectPanes } from './studioProjectPanes';
 
@@ -73,6 +71,11 @@ export interface IStudioProjectsIpcDeps {
   userDataDir: string;
   /** The member's Documents folder, where projects go until they choose. */
   documentsDir: string;
+  /**
+   * Where every app keeps its data folder, for FluidWallpapers' list of
+   * projects (`fluidWallpapersStudio.ts`); the folder holding userData's.
+   */
+  appDataDir?: string;
   store: IMemberSceneStore;
   /** Read fresh on every call: the Studio is any signed-in account's. */
   accountId: () => string | undefined;
@@ -81,6 +84,22 @@ export interface IStudioProjectsIpcDeps {
   logger?: { info(message: string): void; warn(message: string): void };
   dialogImpl?: IDialogLike;
   openPath?: (target: string) => Promise<string>;
+  /** What was last published from a folder here (`publishedRecords.ts`). */
+  publishedOf?: (folder: string) => Promise<IProjectPublished | undefined>;
+  /**
+   * Records the folders holding a publication this computer holds, which a
+   * scene published before records existed has none of
+   * (`publishedAdoption.ts`); true when one was.
+   */
+  adoptPublished?: (folders: readonly string[]) => Promise<boolean>;
+  /**
+   * What an earlier FluidEQ left in a project folder that belongs in
+   * FluidEQ itself taken back out - its brief in the notes, its skills in
+   * `.agents/skills` - for every project on the list, once at start.
+   */
+  tidyProject?: (folder: string) => void;
+  /** The member trusted a scene from outside FluidEQ (`studioChat.ts`). */
+  onTrusted?: (id: string) => void;
 }
 
 export interface IStudioProjectsIpcRegistration {
@@ -88,6 +107,8 @@ export interface IStudioProjectsIpcRegistration {
   activeFolder(): string | undefined;
   /** Whether the open project is a FluidEQ scene, opened only to look inside. */
   activeIsInspection(): boolean;
+  /** What the open project's scene publishes as (`fluidWallpapersStudio.ts`). */
+  activeKind(): Promise<TSceneKind>;
   /** Whether the open project may be used by who is asking (`projectAccess.ts`). */
   mayUseActive(): boolean;
   /** The member's own imported scene, back on the Studio's list. */
@@ -96,6 +117,10 @@ export interface IStudioProjectsIpcRegistration {
   openInspection(pack: IScenePack): Promise<TInspection>;
   /** The project the member's AI names by folder, or the open one (`agentProject.ts`). */
   agentProject(folder?: string): TAgentProject;
+  /** Whether a project's chat must ask before every command (`projectOrigin.ts`). */
+  chatMustAsk(id: string): boolean;
+  /** The folders of the member's own projects, never one only opened (`sceneRecovery.ts`). */
+  ownProjectFolders(): readonly string[];
   /**
    * The account changed, or what it owns: the bench settles on a project
    * the account may use and the Studio is told.
@@ -103,21 +128,19 @@ export interface IStudioProjectsIpcRegistration {
   accountChanged(): void;
   /** The Studio told again, so the bench shows its looks copy as it now is. */
   announceStudio(): void;
+  /** A chat's reply ended: any project's files may have changed. */
+  publishedMayHaveChanged(): void;
   dispose(): void;
 }
 
 const CHANNELS = [
   'studio-open',
   'studio-close',
-  'studio-link-folder',
   'studio-select-project',
   'studio-forget-project',
-  'studio-rename-project',
-  'studio-choose-root',
-  'studio-create-project',
+  'studio-trust-project',
   'studio-add-to-looks',
   'studio-show-folder',
-  'studio-write-source',
 ] as const;
 
 const STUDIO_FILE = path.join('member-scenes', 'studio.json');
@@ -126,22 +149,35 @@ export const registerStudioProjectsIpc = ({
   getMainWindow,
   userDataDir,
   documentsDir,
+  appDataDir = path.dirname(userDataDir),
   store,
   accountId,
   announceScenes,
   logger,
   dialogImpl = dialog,
   openPath = (target) => shell.openPath(target),
+  publishedOf,
+  adoptPublished,
+  tidyProject,
+  onTrusted,
 }: IStudioProjectsIpcDeps): IStudioProjectsIpcRegistration => {
   const studioPath = path.join(userDataDir, STUDIO_FILE);
 
   let projects: IProjectList = readProjectList(studioPath);
+  // Scenes opened to look inside are written by FluidEQ from their packs
+  // and hold nothing to take back.
+  projects.projects
+    .filter((project) => !isLookInside(project))
+    .forEach((project) => tidyProject?.(project.folder));
   let studioOpen = false;
 
   const activeProject = () =>
     projects.projects.find((project) => project.id === projects.active);
   const activeFolder = () => activeProject()?.folder;
-  const activeIsInspection = () => activeProject()?.official !== undefined;
+  const activeIsInspection = () => {
+    const active = activeProject();
+    return active !== undefined && isLookInside(active);
+  };
 
   /** Who is asking, for the access rules in `projectAccess.ts`. */
   const asking = (): IStudioAccess => ({
@@ -164,22 +200,6 @@ export const registerStudioProjectsIpc = ({
 
   const mayAddProject = () => mayAdd(asking());
 
-  /**
-   * Adding a project runs one call at a time. The list is read before the
-   * folder is made or chosen and written after, and two calls in flight
-   * together each wrote the list they had read, so one of the two projects
-   * was lost.
-   */
-  let adding: Promise<unknown> = Promise.resolve();
-  const oneAtATime = <T>(work: () => Promise<T>): Promise<T> => {
-    const run = adding.then(work, work);
-    adding = run.then(
-      () => undefined,
-      () => undefined,
-    );
-    return run;
-  };
-
   const projectsRoot = () => projects.root ?? defaultProjectsRoot(documentsDir);
 
   const studioState = (): IStudioState => {
@@ -189,14 +209,41 @@ export const registerStudioProjectsIpc = ({
       mayAddProject: mayAddProject(),
       projectsRoot: projectsRoot(),
       names: bench.names,
+      sceneIds: bench.sceneIds,
       usable,
       ...(build ? { build } : {}),
+      ...(marks ? { publishedOf: marks.of } : {}),
     });
     return look ? { ...state, look } : state;
   };
 
-  const announceStudio = () =>
+  const tellStudio = () =>
     getMainWindow()?.webContents.send('studio-changed', studioState());
+
+  // Each project's publication, read apart from any announcement
+  // (`publishedMarks.ts`).
+  const marks = publishedOf
+    ? createPublishedMarks({
+        stateOf: publishedOf,
+        ...(adoptPublished ? { adopt: adoptPublished } : {}),
+        folders: () =>
+          projects.projects
+            .filter((project) => !isLookInside(project))
+            .map((project) => project.folder),
+        isOpen: () => studioOpen,
+        changed: tellStudio,
+        ...(logger ? { logger } : {}),
+      })
+    : undefined;
+
+  /** The Studio told; the open scene may have changed, so its mark is read. */
+  const announceStudio = () => {
+    tellStudio();
+    const folder = activeFolder();
+    if (folder && !activeIsInspection()) {
+      marks?.refresh(folder);
+    }
+  };
 
   // The project's copy in the looks: kept from here, compared on the bench.
   const looksCopy = createStudioLooksCopy({
@@ -227,6 +274,9 @@ export const registerStudioProjectsIpc = ({
     if (switched || !bench.watching()) {
       bench.start();
     }
+    // A folder just added may hold a scene published before records were
+    // kept; one already compared costs a look at its pack.json.
+    marks?.refresh();
   };
 
   // Making a project out of a scene, and the folder dialog both "open a
@@ -242,10 +292,34 @@ export const registerStudioProjectsIpc = ({
       dialogImpl,
     });
 
-  ipcMain.handle('studio-open', () => {
+  // Opening a folder, New project, the projects folder chosen and the scan
+  // for new projects: `studioProjectAdding.ts`, writing to the list through
+  // `adopt` like everything else here.
+  const adding = registerStudioProjectAdding({
+    list: () => projects,
+    adopt,
+    keep: (list) => {
+      projects = list;
+      writeProjectList(studioPath, projects);
+    },
+    studioState,
+    mayAddProject,
+    projectsRoot,
+    chooseFolder,
+    refreshNames: bench.refreshNames,
+    appDataDir,
+    documentsDir,
+    ...(logger ? { logger } : {}),
+  });
+  const { scanProjects } = adding;
+
+  ipcMain.handle('studio-open', async () => {
     studioOpen = true;
     // The list as saved may open on a project another account left open.
     adopt(projects);
+    // And may list a folder of projects as one, which opened as nothing but
+    // "pack.json is missing": the scan sorts it out before the bench shows it.
+    await scanProjects();
     bench.start();
     bench.refreshNames().catch(() => undefined);
     return studioState();
@@ -256,30 +330,35 @@ export const registerStudioProjectsIpc = ({
     bench.stop();
   });
 
-  ipcMain.handle('studio-link-folder', (): Promise<ILinkFolderResult> =>
-    oneAtATime(async () => {
-      if (!mayAddProject()) {
-        return { state: studioState(), outcome: 'signed-out' };
-      }
-      const folder = await chooseFolder(['openDirectory']);
-      if (!folder) {
-        return { state: studioState(), outcome: 'cancelled' };
-      }
-      // A folder of scene folders lists every one of them, the first open.
-      const found = await findProjectFolders(folder);
-      if (!mayAddProject()) {
-        return { state: studioState(), outcome: 'signed-out' };
-      }
-      adopt(withFolders(projects, found, Date.now()));
-      await bench.refreshNames();
-      return { state: studioState(), outcome: 'linked' };
-    }),
-  );
-
+  // Choosing a project reads it afresh from its folder, every time, the one
+  // already open included (Ivan, 2026-11-18: "when loading a project in the
+  // Studio, refresh everything so it always loads any new change"). Its
+  // pack.json and code are edited outside the app - by the member's editor,
+  // by their AI, by a script writing through a temp file and a rename - and
+  // choosing the open project again used to change nothing, so an edit the
+  // watcher had not been told of stayed unread until FluidEQ restarted.
+  // A switch starts the bench through `adopt`; a reselect restarts it here.
+  // The names on the list are read again too.
   ipcMain.handle('studio-select-project', (_event, id: unknown) => {
     const wanted = projects.projects.find((project) => project.id === id);
     if (typeof id === 'string' && usable(wanted)) {
+      const reselect = id === projects.active;
       adopt(withActive(projects, id, Date.now()));
+      if (reselect) {
+        bench.start();
+      }
+      bench.refreshNames().catch(() => undefined);
+    }
+    return studioState();
+  });
+
+  // The member says a scene from outside is theirs. From the Studio's own
+  // page only, never from the chat: the AI has no way to this channel.
+  ipcMain.handle('studio-trust-project', (_event, id: unknown) => {
+    const project = projects.projects.find((entry) => entry.id === id);
+    if (typeof id === 'string' && project && originOf(project) === 'outside') {
+      adopt(withTrusted(projects, id));
+      onTrusted?.(id);
     }
     return studioState();
   });
@@ -299,94 +378,13 @@ export const registerStudioProjectsIpc = ({
     return studioState();
   });
 
-  // Renames a project's scene and its folder, where the folder already is,
-  // under the same id. The folder is let go of first — its watcher closed and
-  // the build it was reading finished — and the project then opens again from
-  // its new folder, or from the old one when the rename could not happen.
-  ipcMain.handle(
-    'studio-rename-project',
-    async (
-      _event,
-      id: unknown,
-      name: unknown,
-    ): Promise<TRenameProjectResult> => {
-      // A member's own project is theirs to rename; FluidEQ's own, opened to
-      // look inside, is nobody's to rename.
-      const project = projects.projects.find((entry) => entry.id === id);
-      if (project?.official) {
-        return 'refused';
-      }
-      if (!project || typeof name !== 'string') {
-        return 'invalid';
-      }
-      if (bench.isRenaming()) {
-        return 'failed';
-      }
-      bench.setRenaming(true);
-      const holding =
-        project.id === projects.active ? bench.watching() : undefined;
-      if (holding) {
-        bench.stop();
-        await holding.settled();
-      }
-      try {
-        const renamed = await renameProjectFolder(project.folder, name);
-        if (!renamed.ok) {
-          return renamed.reason;
-        }
-        adopt(withProjectFolder(projects, project.id, renamed.folder));
-        return 'renamed';
-      } catch (error) {
-        logger?.warn(`Renaming a Studio project failed: ${String(error)}`);
-        return 'failed';
-      } finally {
-        bench.setRenaming(false);
-        if (!bench.watching()) {
-          bench.start();
-        }
-        await bench.refreshNames();
-      }
-    },
-  );
-
-  // Where new projects go: chosen once, in the system dialog, opening on
-  // the folder in use now.
-  ipcMain.handle('studio-choose-root', async () => {
-    if (!mayAddProject()) {
-      return studioState();
-    }
-    const root = await chooseFolder(['openDirectory', 'createDirectory']);
-    if (root) {
-      projects = withRoot(projects, root);
-      writeProjectList(studioPath, projects);
-    }
-    return studioState();
+  // Renaming a project's scene and its folder: `studioProjectRenaming.ts`.
+  const disposeRenaming = registerStudioProjectRenaming({
+    list: () => projects,
+    adopt,
+    bench,
+    ...(logger ? { logger } : {}),
   });
-
-  ipcMain.handle(
-    'studio-create-project',
-    (_event, name: unknown): Promise<TNewProjectResult> =>
-      oneAtATime(async () => {
-        if (!mayAddProject()) {
-          return 'signed-out';
-        }
-        if (typeof name !== 'string') {
-          return 'invalid';
-        }
-        const made = await createProjectFolder(projectsRoot(), name).catch(
-          (error: unknown) => {
-            logger?.warn(`A new Studio project failed: ${String(error)}`);
-            return { ok: false, reason: 'failed' } as const;
-          },
-        );
-        if (!made.ok) {
-          return made.reason;
-        }
-        adopt(withFolder(projects, made.folder, Date.now()));
-        await bench.refreshNames();
-        return 'written';
-      }),
-  );
 
   ipcMain.handle('studio-show-folder', async () => {
     const folder = activeFolder();
@@ -394,19 +392,6 @@ export const registerStudioProjectsIpc = ({
       await openPath(folder);
     }
   });
-
-  // The code pane's save: text only, into the open project's own source
-  // file. The watcher rebuilds the stage from it like any other save.
-  ipcMain.handle(
-    'studio-write-source',
-    async (_event, text: unknown): Promise<TSourceWrite> => {
-      const folder = activeFolder();
-      if (!mayUseActive() || !folder || typeof text !== 'string') {
-        return 'failed';
-      }
-      return writeProjectSource(folder, text);
-    },
-  );
 
   // The notes, the Pictures card, the picture for the member's AI and the
   // scene's settings: `studioProjectPanes.ts`.
@@ -426,22 +411,49 @@ export const registerStudioProjectsIpc = ({
     ...(logger ? { logger } : {}),
   });
 
+  const activeKind = async (): Promise<TSceneKind> => {
+    const active = activeProject();
+    return active
+      ? kindOfProject(
+          active,
+          await readFluidWallpapersStudio(appDataDir, documentsDir),
+        )
+      : STUDIO_SCENE_KIND;
+  };
+
   return {
     activeFolder,
     activeIsInspection,
+    activeKind,
     mayUseActive,
     restoreOwnProject,
     openInspection,
     agentProject: (folder) => findAgentProject(projects, folder, usable),
+    chatMustAsk: (id) => {
+      const project = projects.projects.find((entry) => entry.id === id);
+      return project === undefined || originOf(project) === 'outside';
+    },
+    ownProjectFolders: () =>
+      projects.projects
+        .filter(
+          (project) =>
+            !isLookInside(project) &&
+            originOf(project) === 'own' &&
+            usable(project),
+        )
+        .map((project) => project.folder),
     accountChanged: () => {
       adopt(projects);
       bench.start();
       announceStudio();
     },
     announceStudio,
+    publishedMayHaveChanged: () => marks?.refresh(),
     dispose: () => {
       bench.stop();
       disposePanes();
+      adding.dispose();
+      disposeRenaming();
       CHANNELS.forEach((channel) => ipcMain.removeHandler(channel));
     },
   };

@@ -6,13 +6,17 @@ import {
   readScenePreviewMedia,
   type IScenePreviewUpload,
 } from '../../common/scenePreviewMedia';
+import storedScenePack from '../../common/sceneStoredPack';
 import { headers, type IAuthorised } from './galleryApi';
 import type { TPublishFailure } from './galleryPublishApi';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const SHA = /^[0-9a-f]{64}$/;
+/** Over the scene as it is sent and the server rebuilds it (`storedScenePack`). */
 export const previewPackSha256 = (pack: IScenePack): string =>
-  createHash('sha256').update(canonicalPreviewPayload(pack)).digest('hex');
+  createHash('sha256')
+    .update(canonicalPreviewPayload(storedScenePack(pack)))
+    .digest('hex');
 
 export const readPreviewUpload = (
   value: unknown,
@@ -36,7 +40,12 @@ export const readPreviewUpload = (
     item.sourceVersion < 1 ||
     typeof item.version !== 'number' ||
     !Number.isSafeInteger(item.version) ||
-    item.version < item.sourceVersion
+    // Not held to the project's own number: a publication goes out one above
+    // the gallery's (b2d35067b), which is below a project the AI pushed ahead
+    // (v23 on the bench, v11 out). That the clip is this pack's, at the version
+    // published, is `previewMatchesSource`'s check; that it goes up, the
+    // server's.
+    item.version < 1
   ) {
     return undefined;
   }

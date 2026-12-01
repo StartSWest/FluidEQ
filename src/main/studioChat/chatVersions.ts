@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { createHash } from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import type {
@@ -33,6 +34,8 @@ const SKIPPED_FOLDERS = new Set(['.git', 'node_modules']);
 interface IProjectFile {
   relative: string;
   size: number;
+  /** When it was last written, to the millisecond. */
+  written: number;
 }
 
 /** The scene's files under `folder`, or undefined when there are too many bytes. */
@@ -54,28 +57,30 @@ const filesOf = (folder: string): IProjectFile[] | undefined => {
       if (!entry.isFile() || (!prefix && LEFT_OUT.has(entry.name))) {
         return true;
       }
-      const { size } = fs.lstatSync(path.join(dir, entry.name));
+      const { size, mtimeMs } = fs.lstatSync(path.join(dir, entry.name));
       total += size;
-      found.push({ relative, size });
+      found.push({ relative, size, written: Math.round(mtimeMs) });
       return total <= MAX_SNAPSHOT_BYTES;
     });
   };
   return walk(folder, '') ? found : undefined;
 };
 
-/** The version number pack.json gives, if it gives one. */
-export const projectVersion = (folder: string): number | undefined => {
+/**
+ * The scene's own files as one hash of each one's path, size and time
+ * written - the files a version keeps, so neither the preview the Studio
+ * redraws nor the notes count - or undefined when it cannot be read.
+ */
+export const sceneFingerprint = (folder: string): string | undefined => {
   try {
-    const raw: unknown = JSON.parse(
-      fs.readFileSync(path.join(folder, 'pack.json'), 'utf8'),
-    );
-    const version =
-      typeof raw === 'object' && raw !== null
-        ? (raw as Record<string, unknown>).version
-        : undefined;
-    return typeof version === 'number' && Number.isInteger(version)
-      ? version
-      : undefined;
+    const files = filesOf(folder);
+    if (!files) {
+      return undefined;
+    }
+    const lines = files
+      .map(({ relative, size, written }) => `${relative}|${size}|${written}`)
+      .sort();
+    return createHash('sha256').update(lines.join('\n')).digest('hex');
   } catch {
     return undefined;
   }
@@ -174,20 +179,41 @@ export const restoreReplyVersion = (
 };
 
 /**
+ * The number the next version a chat keeps is shown under: one above the
+ * highest it shows. Counted in the chat, never read from pack.json: the
+ * scene's own number moves only when it is published (Ivan, 2026-11-09:
+ * "Only when publishing"), so every version between two publications would
+ * read the same. Above the highest rather than one past the count, because
+ * an older chat's versions carry the numbers pack.json had then, and
+ * counting would show one of them twice.
+ */
+export const nextReplyVersion = (
+  entries: readonly TStudioChatEntry[],
+): number =>
+  entries.reduce(
+    (highest, entry) =>
+      entry.kind === 'claude' && entry.version !== undefined
+        ? Math.max(highest, entry.version)
+        : highest,
+    0,
+  ) + 1;
+
+/**
  * The project as a reply that changed it left it, kept under the reply's id
- * so it can be brought back: the version it stands at, or undefined when
+ * so it can be brought back: `number` when it was kept, or undefined when
  * the reply wrote nothing or the copy could not be kept.
  */
 export const keepReplyVersion = (
   reply: Extract<TStudioChatEntry, { kind: 'claude' }>,
   folder: string,
   versionsDir: string,
+  number: number,
 ): number | undefined => {
   const wrote = reply.steps.some(
     (step) =>
       (step.kind === 'write' || step.kind === 'pack') && step.state === 'done',
   );
   return wrote && keepVersion(folder, path.join(versionsDir, reply.id))
-    ? projectVersion(folder)
+    ? number
     : undefined;
 };

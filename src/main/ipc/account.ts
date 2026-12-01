@@ -5,6 +5,7 @@ import {
   translate,
   type LocaleCode,
 } from '../../common/i18n';
+import { STARTER_CREDITS } from '../../common/sceneStore';
 import {
   ACCOUNT_CONFIG,
   isAccountConfigured,
@@ -19,14 +20,15 @@ import {
   type IAccountSession,
   type IAccountState,
 } from '../account/session';
-import { oauthPage, type IOAuthPages } from '../account/oauthLoopback';
+import type { IOAuthPages } from '../account/oauthLoopback';
+import { oauthPage } from '../account/oauthPage';
+import oauthInvite from '../account/oauthInvite';
 import {
   createEntitlement,
   isEntitlementRecord,
   type IEntitlement,
   type IEntitlementStatus,
 } from '../account/entitlement';
-import { createBillingClient } from '../account/billingClient';
 import {
   CODE_LENGTH,
   EMAIL_SHAPE,
@@ -167,8 +169,6 @@ export const registerAccountIpc = ({
     },
   });
 
-  const billing = createBillingClient(ACCOUNT_CONFIG);
-
   entitlement = createEntitlement({
     config: ACCOUNT_CONFIG,
     session,
@@ -180,10 +180,6 @@ export const registerAccountIpc = ({
     onChange: (status: IEntitlementStatus) =>
       send('entitlement-changed', status),
     logger,
-    // The merchant matches payments by email and its notice can arrive
-    // before the account exists: ask the server to look the account up
-    // right before every read of the row.
-    beforeFetch: (token) => billing.syncMembership(token),
     developmentOverride: developmentEntitlement,
   });
   const entitled = entitlement;
@@ -289,11 +285,14 @@ export const registerAccountIpc = ({
     return {
       done: oauthPage(
         locale,
+        'done',
         say('account.google.doneTitle'),
         say('account.google.doneBody'),
+        oauthInvite(locale, STARTER_CREDITS),
       ),
       failed: oauthPage(
         locale,
+        'failed',
         say('account.google.failedTitle'),
         say('account.google.failedBody'),
       ),

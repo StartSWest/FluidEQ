@@ -1,25 +1,37 @@
 const wallpaper = {
   'wallpaper.action': 'デスクトップの背景に設定',
+  'wallpaper.scene.onDesktop': 'デスクトップで再生中',
+  'wallpaper.scene.another': '別のモニターにも設定',
   'wallpaper.title': 'デスクトップの背景',
   'wallpaper.description':
-    'このビジュアライザーをデスクトップアイコンの背面に表示し、音楽に合わせて、または穏やかに単独で動かします。',
+    'このシーンをデスクトップアイコンの背面に表示し、音楽に合わせて、または穏やかに単独で動かします。',
   'wallpaper.manage.description':
     '各モニターがデスクトップアイコンの背面に表示している内容です。',
   'wallpaper.manage.empty':
     'すべてのモニターに通常の Windows の背景が表示されています。',
   'wallpaper.monitors': 'モニター',
   'wallpaper.monitors.hint':
-    '再生するモニターを選びます。モニターごとに別のビジュアライザーを表示できます。',
+    '再生するモニターを選びます。モニターごとに別のシーンを表示できます。',
   'wallpaper.monitors.all': 'すべてのモニター',
   'wallpaper.monitor.name': 'モニター {number}',
   'wallpaper.monitor.primary': 'メイン',
   'wallpaper.monitor.size': '{width} × {height}',
   'wallpaper.monitor.ordinary': 'Windows の背景',
   'wallpaper.monitor.disconnected': '切断されたモニター',
-  'wallpaper.visualizer.unknown': 'ビジュアライザー',
+  'wallpaper.visualizer.unknown': 'シーン',
   'wallpaper.pauseOnBattery': 'バッテリー使用時に一時停止',
   'wallpaper.pauseOnBattery.hint':
     'コンピューターが電源に接続されていないときに電力を節約します。',
+  'wallpaper.frameRate': 'フレームレート',
+  'wallpaper.frameRate.hint':
+    'デスクトップのシーンを描く頻度です。30 はなめらかで、PC への負担も軽めです。',
+  'wallpaper.frameRate.thirty': '30 fps',
+  'wallpaper.frameRate.sixty': '60 fps',
+  'wallpaper.frameRate.display': 'ディスプレイ',
+  'wallpaper.frameRate.thirty.hint': 'なめらかで PC に軽い',
+  'wallpaper.frameRate.sixty.hint': 'さらになめらか、負荷は 2 倍',
+  'wallpaper.frameRate.display.hint':
+    'モニターが表示するすべてのフレーム。バッテリー時は 60',
   'wallpaper.motion': '動き',
   'wallpaper.motion.music': '音楽に合わせる',
   'wallpaper.motion.music.hint': '再生中の音楽に合わせて動きます。',
@@ -31,6 +43,14 @@ const wallpaper = {
     'グラフに表示中のシーンを表示し、手動でも自動切り替えでも一緒に切り替わります。グラフにスタイルが表示されている間は、最後のシーンのままです。',
   'wallpaper.follow.choice':
     '選んだモニターは、手動でも自動切り替えでも、グラフのシーンに合わせて切り替わります。グラフにスタイルが表示されている間は、最後のシーンのままです。',
+  'wallpaper.daylight': '時刻',
+  'wallpaper.daylight.hint':
+    'グラフに合わせないモニターの時間帯：自分で決めた時間帯、アプリの明るさ、またはコンピューターの時計。',
+  'wallpaper.daylight.following':
+    'このモニターはグラフに合わせているので、グラフの時間帯になります。',
+  'wallpaper.interactive': 'インタラクティブ',
+  'wallpaper.interactive.hint':
+    '何もないデスクトップ上で、グラフと同じようにマウスに反応します。',
   'wallpaper.cancel': 'キャンセル',
   'wallpaper.done': '完了',
   'wallpaper.start': '背景に設定',
@@ -38,6 +58,10 @@ const wallpaper = {
   'wallpaper.retry': 'もう一度試す',
   'wallpaper.stop': '停止',
   'wallpaper.stopAll': 'すべて停止',
+  'wallpaper.pause': '一時停止',
+  'wallpaper.resume': '再開',
+  'wallpaper.pauseAll': 'すべて一時停止',
+  'wallpaper.resumeAll': 'すべて再開',
   'wallpaper.manage': '管理',
   'wallpaper.phase.playing': '再生中',
   'wallpaper.phase.starting': '開始中',
@@ -63,17 +87,17 @@ const wallpaper = {
   'wallpaper.error.notEntitled':
     'このシーンはまだあなたのものではありません。ギャラリーで入手すると、デスクトップに表示できます。',
   'wallpaper.error.missingScene':
-    'このビジュアライザーはインストールされていません。もう一度追加してお試しください。',
+    'このシーンはインストールされていません。もう一度追加してお試しください。',
   'wallpaper.error.refused':
-    'このビジュアライザーはこのコンピューターのグラフィックスで問題を起こしました。もう一度設定すると再試行できます。',
+    'このシーンはこのコンピューターのグラフィックスで問題を起こしました。もう一度設定すると再試行できます。',
   'wallpaper.error.missingDisplay':
     'そのモニターは切断されています。再接続すると背景が戻ります。',
   'wallpaper.error.host':
-    'Windows がビジュアライザーをデスクトップに配置できませんでした。もう一度お試しください。',
+    'Windows がシーンをデスクトップに配置できませんでした。もう一度お試しください。',
   'wallpaper.error.renderer':
-    'ビジュアライザーをデスクトップに描画できませんでした。もう一度お試しください。',
+    'シーンをデスクトップに描画できませんでした。もう一度お試しください。',
   'wallpaper.error.audio':
-    'デスクトップ ビジュアライザーが音楽信号を受信できなくなりました。もう一度お試しください。',
+    'デスクトップ シーンが音楽信号を受信できなくなりました。もう一度お試しください。',
 } as const;
 
 export default wallpaper;

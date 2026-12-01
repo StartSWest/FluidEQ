@@ -23,69 +23,258 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'color' as *;
 @use 'motion' as *;
 @use 'themeTokens' as *;
+@use 'buttonFaces' as *;
+
+// WORDS STANDING ON A PICTURE WEAR THE PICTURE'S INKS, NEVER THE WINDOW'S
+// (Ivan, 2026-11-17, approving the one colour model). The EQ head, the
+// graph's figures and its options row over a Plus scene, and a figure over a
+// look's bars, stand on whatever is drawn there, which has nothing to do with
+// whether the window is light or dark. They used to inherit the window's
+// words: on a light window that was near-black on a night sky (1.1:1), and
+// the dark ink for a bright picture, worked out from the window's floor, came
+// out as a mid-grey (OKLab 0.71, 2:1 on a pale sky) because a light window's
+// floor is near-white.
+//
+// Two inks, the same on every window, each a breath of the floor's colour so
+// the words keep the tint a scene lends the window; which one a word wears is
+// read from the picture behind it (`useSceneInk.ts`, `graphLabelInk.ts`):
+// - light, the figures at 82% as they always stood over a scene
+//   (`sceneInk.ts` turns on that), with a soft dark halo under it;
+// - dark, with a soft light halo, as dark print on a pale photograph.
+$picture-ink-light: color-mix(in oklab, #{$surface-base} 8%, #f4f8fb);
+$picture-ink-light-muted: color-mix(
+  in srgb,
+  #{$picture-ink-light} 82%,
+  transparent
+);
+$picture-ink-dark: color-mix(in oklab, #{$surface-base} 12%, #0b1114);
+
+// The accent where it marks something on the picture - the chosen page's bar,
+// a switch that is on, the slope's figure - beside the light ink: its light
+// step taken half way to that ink, the same on every window. A light window's
+// accent is deepened for its own white floor, and on a night sky it read as a
+// mark in the dark.
+$picture-accent-light: color-mix(
+  in oklab,
+  #{$secondary-light} 50%,
+  #{$picture-ink-light}
+);
+
+// The halo under light ink: text on a photograph reads by a soft shadow under
+// the letters, never a hard edge (Ivan, 2026-11-17: a 3px stroke "black edge"
+// read as grey words in black blobs over a bright sky). Only over a picture:
+// on a standard look the same words are the app's plain text ("when it is
+// standard, the text is normal"). HTML text takes the text shadow; SVG text,
+// glyphs and words painted through a gradient take the same shadow as a
+// filter.
+@mixin over-picture-text {
+  text-shadow:
+    0 0 1px rgba(2, 8, 15, 0.55),
+    0 1px 3px rgba(2, 8, 15, 0.5);
+}
+
+@mixin over-picture-shape {
+  filter: drop-shadow(0 0 1px rgba(2, 8, 15, 0.55))
+    drop-shadow(0 1px 2px rgba(2, 8, 15, 0.5));
+}
+
+// The halo under dark ink (Ivan, 2026-11-17: "put them the other way round,
+// black and white"): light, as dark print on a pale photograph lifts off it.
+@mixin over-bright-picture-text {
+  text-shadow:
+    0 0 1px rgba(255, 255, 255, 0.5),
+    0 1px 3px rgba(255, 255, 255, 0.42);
+}
+
+@mixin over-bright-picture-shape {
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.5))
+    drop-shadow(0 1px 2px rgba(255, 255, 255, 0.45));
+}
+
+// WORDS ON A FACE OVER A PICTURE keep the window's ink, and the halo that
+// lifts them runs the other way to it: dark under a dark window's light
+// words, light under a light window's dark ones (`--ink-halo`, App.scss).
+// Every strip over a picture and the EQ page's panels, once the picture comes
+// through their face (`has-scene-panel-ink`). The dark halo under a light
+// window's dark words read as a smudge round every letter.
+@mixin window-ink-halo {
+  text-shadow: var(--ink-halo);
+}
 
 // *** Mixins *****************************************************************
 
-// Cyan focus ring shared by every focusable surface. Using one ring keeps
-// keyboard navigation legible without each component inventing its own.
-// Two rings, and the inner one is the one that always survives.
-//
-// The halo is drawn OUTSIDE the control, so any ancestor that clips — a
-// scrolling list, a card with rounded corners, a pane with `overflow: hidden`
-// — cuts it off, and a control sitting flush against that edge showed a ring
-// on two sides and nothing on the other two. That is worse than no ring: it
-// reads as a rendering fault rather than as focus. Which ancestors clip is
-// not knowable from here and changes with every layout, so the indicator
-// cannot depend on room being available outside the box.
-//
-// So focus is said twice: a hairline just inside the control's own edge,
-// which nothing can clip, and the soft halo around it for the controls that
-// have the room. Both are the accent, so together they read as one ring
-// rather than as two.
-@mixin focus-ring($color: $secondary-default) {
-  outline: none;
-  box-shadow:
-    inset 0 0 0 1px rgba($color, 0.75),
-    0 0 0 3px rgba($color, 0.22);
-}
+// Focus (`focus-ring`), unavailable (`control-disabled`) and every button
+// face live in `_buttonFaces.scss`, the one definition of a control's face.
 
+// THE FIELD: the edge at rest and no fill (2026-11-17, the one control
+// theme: "fields with no fill, like the Library search"). It wore a slab of
+// its own (`$surface-control`), a third fill beside the buttons' none and
+// the Library's none; the Library's own fields had the edge as an inset
+// hairline. Now every box you type into or pick from is the line button's
+// outline holding a value.
 @mixin field-surface {
   color: $text-primary;
-  border: 1px solid $border-control;
+  border: 1px solid $edge-rest;
   border-radius: $radius-xs;
-  background: $surface-control;
+  background: none;
   box-shadow: none;
   transition: $transition-control;
 }
 
 // A field that names a choice rather than holding typed text: the closed
-// face of a select or a pick. Same surface, labelled like a button.
+// face of a select or a pick. The value in the text's own ink, semibold: it
+// was the accent's light in bold, so a picked value read as a link and
+// louder than a typed one beside it.
 @mixin choice-surface {
   @include field-surface;
-  color: $secondary-light;
-  font-weight: $weight-bold;
+  font-weight: $weight-semibold;
 }
 
-// Where a field shows it has the caret: the edge and the ring.
+// Where a field shows it has the caret, or a pick that it is open: its own
+// edge turns lit, 1px, and nothing round it (Ivan, 2026-11-17, of the halo
+// round a field being typed into: "I don't like the glow thing much"). The
+// field is the thing in use, so it wears the lit edge like any chosen thing.
 @mixin field-focus {
   &:focus-visible,
   &:focus-within {
+    outline: none;
     border-color: $border-field-focus;
+    box-shadow: none;
+  }
+}
+
+// A control you press that is dressed as a field — a select, a pick: it
+// answers the pointer as the line button beside it does, is lit while its
+// list is open, and takes the pressable controls' focus.
+@mixin field-interactive {
+  @include field-surface;
+
+  &:hover:not(:disabled, [aria-disabled='true']) {
+    border-color: $edge-hover;
+    background: $fill-hover;
+  }
+
+  &[aria-expanded='true'] {
+    border-color: $edge-lit;
+    background: $fill-hover;
+  }
+
+  &:focus-visible {
     @include focus-ring;
   }
 }
 
-// A control you press that is dressed as a field — a select, a pick, a chip:
-// it lifts under the pointer like the quiet button it sits beside.
-@mixin field-interactive {
-  @include field-surface;
+// A PICK, whole: the closed face of a select, a dropdown, a preset or look
+// picker. The field's outline holding a chosen value, answering the pointer
+// and lit while open as `field-interactive` is, at half light when it
+// cannot be used. Every picker in the app is this and nothing else.
+@mixin choice-interactive {
+  @include field-interactive;
+  font-weight: $weight-semibold;
+  cursor: pointer;
 
-  &:hover:not(:disabled):not([aria-disabled='true']) {
-    border-color: $border-control-hover;
-    background: $surface-control-hover;
+  &[aria-disabled='true'],
+  &:disabled {
+    @include control-disabled;
   }
+}
 
-  @include field-focus;
+// A STEPPER: a field's outline holding a value with its − and + inside it,
+// each a plain key, divided from the value by the field's own edge
+// (`stepper-key`, `stepper-divider`). The reading size had a grey frame of
+// its own and white tints for its keys.
+@mixin stepper-group {
+  @include field-surface;
+  display: inline-flex;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+@mixin stepper-key {
+  @include button-plain;
+  border-radius: 0;
+}
+
+@mixin stepper-divider {
+  border-inline: 1px solid $edge-rest;
+}
+
+// THE BADGE: a word that says a state ("Active", "New", "Failed") on a row,
+// a card or a key. Never pressed, so never a button's face: the lit tint of
+// its tone with the tone's light ink, 18px, the small corner, uppercase micro
+// letters (2026-11-17, the one control theme). Some fourteen badges each had
+// their own: solid fills with dark ink (the "Active" on the output picker,
+// the profile's "Act"), edges in five strengths, gradients, a pill.
+// `$tone` is the state's colour: the accent, `$active` for on, `$amber` for
+// a warning, `$red` for a failure.
+@mixin badge($tone: $secondary-default, $ink: $secondary-light) {
+  display: inline-flex;
+  min-height: 18px;
+  box-sizing: border-box;
+  align-items: center;
+  padding: 0 6px;
+  border: 0;
+  border-radius: $radius-2xs;
+  background: tone-fill-lit($tone);
+  color: $ink;
+  font-size: $text-micro;
+  font-weight: $weight-bold;
+  line-height: 1;
+  @include tracking(0.06em);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+// "On" as a badge: the output in use (ACTIVE), the profile on it (ON), the
+// configuration Windows plays. On a dark window the lit tint, its words the
+// colour lit halfway to the text's own ink: in the colour alone they stood
+// at 2.3:1 inside a chosen row once "on" could be a deep first colour (a
+// teal picked in the Tint). On a light window the colour itself with its own
+// label on it (`$on-active`: the floor's colour, or the dark ink on a light
+// "on", which is the contrast "on" is solved for, `filledFace` in
+// `windowFill.ts`): its own words on a 22% tint of it came out a pale chip,
+// and inside a chosen row, whose fill sits under the chip's, they fell to
+// 2.6:1 (Ivan, 2026-11-18: "fix the white icons", of the Output card on
+// white).
+@mixin badge-on {
+  @include badge($active, color-mix(in oklab, $active, $text-primary));
+
+  :root[data-window-ink='dark'] & {
+    background: $active;
+    color: $on-active;
+  }
+}
+
+// A badge that only labels, with no state to say ("Default", a kind): the
+// controls' edge drawn inside and the faint ink, no fill.
+@mixin badge-quiet {
+  @include badge;
+  background: none;
+  box-shadow: inset 0 0 0 1px $edge-rest;
+  color: $text-faint;
+}
+
+// A label chip: words that describe, in sentence case at the small size,
+// inside the controls' edge with no fill (a feature on an offer, a scene's
+// kind). Never pressed; a chip you press is a line button.
+@mixin label-chip {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  padding: 4px 10px;
+  border: 1px solid $edge-rest;
+  border-radius: $radius-xs;
+  background: none;
+  color: $text-muted;
+  font-size: $text-small;
+}
+
+// A count: a badge holding a number, in the number's own case.
+@mixin badge-count($tone: $secondary-default, $ink: $secondary-light) {
+  @include badge($tone, $ink);
+  @include tracking(0);
+  font-variant-numeric: tabular-nums;
+  text-transform: none;
 }
 
 // A field you type into: NOTHING changes under the pointer — not the fill,
@@ -103,37 +292,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   &:focus,
   &:focus-visible {
     border-color: $border-field-focus;
-    background: $surface-control;
     outline: none;
-    @include focus-ring;
+    box-shadow: none;
   }
 }
 
-// Unavailable, not switched off at the wall.
-//
-// This kept the opaque `$surface-panel` backstop after `field-surface` lost it,
-// so a disabled control was the one thing in the window still painting a solid
-// colour — and a dark one, which made "you cannot use this yet" look like "this
-// is broken". Disabled should read as quieter than its neighbours, not as a
-// hole in the panel.
+// Unavailable: the control at half light (`control-disabled`).
 @mixin field-disabled {
-  // The app's own dim ink and hairline, not the lavender the old palette
-  // left here: `$primary-lighter` is a violet-white from the purple family
-  // nothing else in the window uses any more, and on a cool black it was
-  // the one warm edge on the page.
-  color: $text-dim;
-  border-color: $border-subtle;
-  // No fill: an unavailable field is the outline of one, with dim ink.
-  //
-  // It was the plot's opaque face, which on the open floor was a slab of the
-  // pane's slate — lighter than the live fields beside it, so the two
-  // controls that could not be used were the loudest on the row (Ivan,
-  // 2026-09-26: "fix … disabled input colors"). Before that it was 40% of a
-  // colour, which came out different on every surface. Nothing at all is the
-  // same on every surface and is quieter than anything that can be used.
-  background: transparent;
-  box-shadow: none;
-  cursor: default;
+  @include control-disabled;
 }
 
 // Floating menu surface: dropdown lists, the titlebar tool menu, popovers.
@@ -175,13 +341,30 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
+// A key written as a key: the chip the View menu's shortcuts wear (Ctrl+W,
+// Space, the camera's key), and every other place that names one, so a key
+// reads the same wherever the app tells somebody to press it.
+@mixin keycap {
+  flex: 0 0 auto;
+  padding: 1px 5px;
+  border: 1px solid color-mix(in srgb, $edge-tint 16%, transparent);
+  border-radius: 4px;
+  color: $text-muted;
+  font-family: inherit;
+  font-size: $text-eyebrow;
+  white-space: nowrap;
+}
+
+// What floats and is read, not chosen from: a tooltip, a bubble, a tip. The
+// menus' own material - their floor and their edge - at the controls'
+// corner, so a tip over a menu and the menu are one stuff (2026-11-17, the
+// one control theme). It had an edge of its own (the edge tint at 14%), the
+// floating slab and a highlight along its top, which read as shine.
 @mixin floating-surface($lift: 0 8px 20px rgba($black, 0.3)) {
-  border: 1px solid color-mix(in srgb, $edge-tint 14%, transparent);
-  border-radius: $radius-2xs;
-  background: $surface-floating;
-  box-shadow:
-    $lift,
-    inset 0 1px 0 rgba($white, 0.05);
+  border: 1px solid var(--menu-edge, #{$menu-edge});
+  border-radius: $radius-xs;
+  background: $surface-menu-floor;
+  box-shadow: $lift;
 }
 
 // A dropdown's face: the card's colour, corner and a clear edge, lifted.
@@ -323,38 +506,257 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   box-shadow: none;
 }
 
-// Quiet, outline-only button (titlebar actions, graph overlay controls).
-@mixin ghost-button {
-  // The quiet button, everywhere: the same face as `.button.subtle` and as
-  // every select, so a titlebar tool and a graph overlay control are the same
-  // control as `Clear EQ` rather than a pill from a different kit.
-  color: $secondary-light;
+// A surface that floats over others and must be read on its own: a dialog, a
+// panel over the Karaoke Maker's editor. Opaque and never blurred (Ivan,
+// 2026-11-15: "make sure all modals are not transparent or blurred, also the
+// big modals across the app"): the page's card fill laid over the window's
+// floor, which is the very colour a card is seen as, so a dialog reads as a
+// card of the page lifted off it - only solid.
+@mixin solid-panel-face {
+  border: 1px solid $card-edge;
+  // The cards' corner: a floating panel is never a square slab.
+  border-radius: $card-radius;
+  background:
+    linear-gradient($surface-section, $surface-section), $surface-base;
+  backdrop-filter: none;
+}
+
+// THE ONE SLIDER for seeking, volume, zoom and any value set by dragging
+// (Ivan, 2026-11-15, choosing "Toggle knob" from the slider mockups: "make
+// all seek or volume or zoom sliders look the same"). The toggle's colours on
+// a slim line: its well with the hairline drawn inside, 6px, the played or set
+// part in the accent, and a 10 by 16 knob with the toggle's small corner,
+// lighter under the hand. The EQ band faders and the amps' faders are other
+// instruments and keep their own.
+//
+// `$fill` is where the accent stops, a percentage the slider's component keeps
+// in a custom property (a WebKit range has no fill of its own). It ends at the
+// value's share of the whole width rather than at the knob's centre: the two
+// differ by at most 2.5px, at a quarter and three quarters, and the 10px knob
+// covers it. `$ring` is the surface under the slider, so the knob stands on
+// the line rather than cutting into it.
+@mixin toggle-knob-slider($fill: var(--fill, 0%), $ring: $surface-section) {
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+
+  &::-webkit-slider-runnable-track {
+    height: 6px;
+    border: 0;
+    border-radius: 3px;
+    background:
+      linear-gradient($secondary-default, $secondary-default) 0 0 / #{$fill}
+        100% no-repeat,
+      $track-well;
+    box-shadow: inset 0 0 0 1px $border-subtle;
+  }
+
+  &::-webkit-slider-thumb {
+    width: 10px;
+    height: 16px;
+    margin-top: -5px;
+    appearance: none;
+    border: 0;
+    border-radius: 3px;
+    background: $secondary-default;
+    box-shadow: 0 0 0 2px $ring;
+    transition: background-color 120ms ease;
+  }
+
+  &:hover:not(:disabled)::-webkit-slider-thumb,
+  &:active:not(:disabled)::-webkit-slider-thumb {
+    background: $secondary-light;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible::-webkit-slider-thumb {
+    @include focus-ring;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: $disabled-opacity;
+  }
+}
+
+// The one checkbox (Ivan, 2026-11-15: "make smaller and then replace it in
+// the whole app", "better aligned with the text"): a 14px box with the
+// toggles' well, hairline and small corner, filled with the accent when on.
+//
+// Placed on the first line of its label whatever the label wraps to: the
+// box is centred on one line box (`1lh`, the label's own line height, since
+// inputs inherit the font) and then lowered by 0.08em, because the line box
+// centre is not where text looks centred - on Segoe UI the middle of the
+// capitals and the x-height sits 0.06-0.16em below it, and the 18px box this
+// replaced read as riding high beside its words.
+@mixin checkbox-face {
+  $size: 14px;
+  $centre: calc((1lh - #{$size}) / 2);
+
+  display: inline-grid;
+  width: $size;
+  height: $size;
+  margin: calc(#{$centre} + 0.08em) 0 calc(#{$centre} - 0.08em);
+  flex: 0 0 auto;
+  align-self: flex-start;
+  place-items: center;
+  appearance: none;
   border: 1px solid $border-control;
+  border-radius: $radius-2xs;
+  background: $track-well;
+  vertical-align: middle;
+  cursor: pointer;
+  transition: $transition-control;
+
+  // The tick, seen only on the accent's fill: the accent's label.
+  &::after {
+    width: 4px;
+    height: 7px;
+    margin-top: -2px;
+    border: solid $on-accent;
+    border-width: 0 1.5px 1.5px 0;
+    opacity: 0;
+    transform: rotate(45deg);
+    content: '';
+  }
+
+  &:hover:not(:disabled) {
+    border-color: $edge-hover;
+  }
+
+  &:checked {
+    border-color: $secondary-default;
+    background: $secondary-default;
+
+    &::after {
+      opacity: 1;
+    }
+  }
+
+  &:disabled {
+    @include control-disabled;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// The radio drawn on a span, for a choice whose real control is a row: the
+// same face, chosen when `$on` (a selector naming the row's state) holds.
+@mixin radio-mark($on) {
+  display: grid;
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  place-items: center;
+  border: 1px solid $edge-rest;
+  border-radius: 50%;
+  background: $track-well;
+  transition: $transition-control;
+
+  &::after {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: $secondary-default;
+    opacity: 0;
+    content: '';
+  }
+
+  #{$on} {
+    border-color: $edge-lit;
+    background: linear-gradient($fill-lit, $fill-lit), $track-well;
+
+    &::after {
+      opacity: 1;
+    }
+  }
+}
+
+// THE ONE RADIO: the checkbox's 14px, round, on the same well and edge;
+// chosen, the lit edge and tint round a dot in the solid accent. Three
+// dialogs drew their own (15, 18 and 18px, in three edges).
+@mixin radio-face {
+  $size: 14px;
+  $centre: calc((1lh - #{$size}) / 2);
+
+  display: inline-grid;
+  width: $size;
+  height: $size;
+  margin: calc(#{$centre} + 0.08em) 0 calc(#{$centre} - 0.08em);
+  flex: 0 0 auto;
+  align-self: flex-start;
+  place-items: center;
+  appearance: none;
+  border: 1px solid $edge-rest;
+  border-radius: 50%;
+  background: $track-well;
+  cursor: pointer;
+  transition: $transition-control;
+
+  &::after {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: $secondary-default;
+    opacity: 0;
+    content: '';
+  }
+
+  &:hover:not(:disabled) {
+    border-color: $edge-hover;
+  }
+
+  &:checked {
+    border-color: $edge-lit;
+    background: linear-gradient($fill-lit, $fill-lit), $track-well;
+
+    &::after {
+      opacity: 1;
+    }
+  }
+
+  &:disabled {
+    @include control-disabled;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// The line face (`.button.subtle`) for a button that is not a `.button`:
+// titlebar actions, graph overlay controls. It was a fourth face of its own,
+// light accent ink on a filled control slab, beside the lit, quiet and
+// danger ones.
+@mixin ghost-button {
+  @include button-face-line;
   border-radius: $radius-xs;
-  background: $surface-control;
   font: inherit;
   cursor: pointer;
   transition: $transition-control;
 
-  &:hover:not(:disabled),
-  &:focus-visible {
-    color: $white;
-    border-color: $border-control-hover;
-    background: $surface-control-hover;
-    outline: none;
+  &:hover:not(:disabled) {
+    @include button-face-line-hover;
   }
 
-  // Focus said as focus, not as hover. These carried the hover face and
-  // nothing else, so arriving by keyboard looked exactly like the pointer
-  // resting somewhere — and on a row of them there was no way to tell which
-  // one Enter would press.
+  &:active:not(:disabled) {
+    @include button-face-line-press;
+  }
+
   &:focus-visible {
     @include focus-ring;
   }
 
   &:disabled {
-    cursor: not-allowed;
-    opacity: $disabled-opacity;
+    @include control-disabled;
   }
 }
 
@@ -434,12 +836,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     height: 18px;
     place-items: center;
     padding: 0;
-    color: $text-faint;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
+    border-radius: $radius-xs;
     cursor: pointer;
     transition: $transition-control;
+    @include button-plain;
 
     svg {
       width: 9px;
@@ -448,13 +848,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
       stroke: currentcolor;
       stroke-linecap: round;
       stroke-width: 1.8;
-    }
-
-    &:hover,
-    &:focus-visible {
-      color: $secondary-light;
-      background: $hover-accent;
-      outline: none;
     }
   }
 

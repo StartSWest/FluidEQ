@@ -42,14 +42,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // WIN32_LEAN_AND_MEAN leaves COM out of `windows.h`, and the device
 // enumerator this program reaches through needs an initialised apartment.
 #include <objbase.h>
-#include <winver.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <optional>
 #include <string>
 #include <vector>
 
 #include "acl.h"
+#include "apo_lookup.h"
+#include "apo_names.h"
 #include "backup.h"
 #include "com_registration.h"
 #include "commands.h"
@@ -60,6 +62,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fx_list.h"
 #include "fx_modes.h"
 #include "json.h"
+#include "own_effects.h"
 #include "registry.h"
 #include "retry.h"
 #include "services.h"
@@ -89,6 +92,7 @@ using fluideq_engine::setup::is_valid_endpoint_guid;
 using fluideq_engine::setup::json_escape;
 using fluideq_engine::setup::kCommandTries;
 using fluideq_engine::setup::kEngineClsid;
+using fluideq_engine::setup::list_capture_endpoints;
 using fluideq_engine::setup::list_render_endpoints;
 using fluideq_engine::setup::path_exists;
 using fluideq_engine::setup::read_fx_values;
@@ -108,6 +112,13 @@ using fluideq_engine::setup::EndpointResult;
 using fluideq_engine::setup::describe_slots;
 using fluideq_engine::setup::held_slots;
 using fluideq_engine::setup::load_backup;
+using fluideq_engine::setup::RunningEffect;
+using fluideq_engine::setup::apo_info;
+using fluideq_engine::setup::dll_version;
+using fluideq_engine::setup::effect_json;
+using fluideq_engine::setup::effects_running;
+using fluideq_engine::setup::equal_ci;
+using fluideq_engine::setup::load_mic_own_off;
 using fluideq_engine::setup::mode_missing;
 using fluideq_engine::setup::slot_from_name;
 using fluideq_engine::setup::remembered_slots;
@@ -118,19 +129,23 @@ const char kUsage[] =
     "FluidEQ-Engine-Setup <command> [options]\n"
     "\n"
     "  install [--attach-all] [--restart-audio]\n"
-    "  attach <output-id>... [--slot "
+    "  attach <endpoint-id>... [--slot "
     "efx|mfx|sfx|efx-single|mfx-single|sfx-single|gfx|lfx] "
     "[--restart-audio]\n"
-    "  detach <output-id>... [--restart-audio]\n"
+    "  detach <endpoint-id>... [--restart-audio]\n"
     "  uninstall [--purge]\n"
     "  suspend-apo [--restart-audio]\n"
     "  restore-apo [--restart-audio]\n"
+    "  suspend-mic-effects <microphone-id>... [--restart-audio]\n"
+    "  restore-mic-effects <microphone-id>... [--restart-audio]\n"
     "  restart-audio\n"
     "  status\n"
     "  settle\n"
     "\n"
-    "An output id looks like {00000000-0000-0000-0000-000000000000} and is\n"
-    "listed by the status command. status and settle (which waits until\n"
+    "An endpoint id names an output or a microphone, looks like\n"
+    "{00000000-0000-0000-0000-000000000000} and is listed by the status\n"
+    "command, microphones apart under \"microphones\" (gfx is never created\n"
+    "on a microphone). status and settle (which waits until\n"
     "Windows audio has finished starting or stopping) never ask for\n"
     "administrator rights. Every other command is tried up to three times,\n"
     "waiting for Windows audio to settle between tries.\n"
@@ -154,7 +169,9 @@ bool parse(int argc, wchar_t** argv, Options& options) {
   }
   options.command = argv[1];
   const bool takes_guids =
-      options.command == L"attach" || options.command == L"detach";
+      options.command == L"attach" || options.command == L"detach" ||
+      options.command == L"suspend-mic-effects" ||
+      options.command == L"restore-mic-effects";
   if (options.command != L"install" && !takes_guids &&
       options.command != L"uninstall" &&
       options.command != L"suspend-apo" && options.command != L"restore-apo" &&
@@ -189,30 +206,6 @@ bool parse(int argc, wchar_t** argv, Options& options) {
     }
   }
   return !takes_guids || !options.guids.empty();
-}
-
-/** `1.0.0.0` from a DLL's version resource, or empty. */
-std::wstring dll_version(const std::wstring& path) {
-  DWORD ignored = 0;
-  const DWORD size = GetFileVersionInfoSizeW(path.c_str(), &ignored);
-  if (size == 0) {
-    return std::wstring();
-  }
-  std::vector<BYTE> block(size, 0);
-  if (GetFileVersionInfoW(path.c_str(), 0, size, block.data()) == 0) {
-    return std::wstring();
-  }
-  VS_FIXEDFILEINFO* fixed = nullptr;
-  UINT length = 0;
-  if (VerQueryValueW(block.data(), L"\\", reinterpret_cast<LPVOID*>(&fixed),
-                     &length) == 0 ||
-      fixed == nullptr || length < sizeof(VS_FIXEDFILEINFO)) {
-    return std::wstring();
-  }
-  return std::to_wstring(HIWORD(fixed->dwFileVersionMS)) + L"." +
-         std::to_wstring(LOWORD(fixed->dwFileVersionMS)) + L"." +
-         std::to_wstring(HIWORD(fixed->dwFileVersionLS)) + L"." +
-         std::to_wstring(LOWORD(fixed->dwFileVersionLS));
 }
 
 /**
@@ -270,35 +263,118 @@ bool engine_has_run() {
 }
 
 /**
- * The name a class id was registered under, or empty.
- *
- * `HKCR\CLSID\{…}` carries a default value that is the effect's own name as
- * its installer wrote it — "THX Spatial Audio APO", "Equalizer APO", ours —
- * and it is the only human-readable thing about a class id on the machine.
- * Read for the report only; nothing here is written.
+ * The name Windows has for a class id, or empty (`apo_names.h`): read for
+ * the report only; nothing here is written.
  */
 std::wstring registered_class_name(const std::wstring& clsid) {
-  HKEY raw = nullptr;
-  const std::wstring path = L"CLSID\\" + clsid;
-  if (RegOpenKeyExW(HKEY_CLASSES_ROOT, path.c_str(), 0,
-                    KEY_READ | KEY_WOW64_64KEY, &raw) != ERROR_SUCCESS) {
-    return std::wstring();
+  return apo_info(clsid).name;
+}
+
+/**
+ * One endpoint as the status document lists it: an output, or a
+ * microphone under `microphones`, in the same shape.
+ */
+std::wstring endpoint_json(const Endpoint& endpoint) {
+  std::wstring out;
+  FxValues values;
+  std::wstring unreadable;
+  const bool attached =
+      read_fx_values(endpoint.guid, values, unreadable) &&
+      is_attached(values, kEngineClsid);
+  out += L"{\"guid\":\"";
+  out += json_escape(endpoint.guid);
+  out += L"\",\"name\":\"";
+  out += json_escape(endpoint.name);
+  out += L"\",\"attached\":";
+  out += attached ? L"true" : L"false";
+  out += L",\"backupExists\":";
+  out += backup_exists(endpoint.guid) ? L"true" : L"false";
+  // Which slot it sits in, because that is the one thing the app can
+  // change about an output where the engine is attached and never loaded:
+  // a driver that creates no endpoint effect still creates a mode effect.
+  const std::optional<Slot> slot = slot_of(values, kEngineClsid);
+  out += L",\"slot\":";
+  out += slot.has_value() ? L"\"" + std::wstring(slot_name(*slot)) + L"\""
+                          : L"null";
+  // Whether that slot lacks the processing modes value Windows needs to
+  // reach it, which an attach into the same slot writes (`mode_missing`).
+  out += L",\"modeMissing\":";
+  out += mode_missing(values, kEngineClsid) ? L"true" : L"false";
+  // And every slot this output has already been put in, oldest first. The
+  // ladder walks newest to oldest, so where the engine is now says only
+  // how far down it got — not which rungs were tried, which is a different
+  // question the moment a rung is added to the middle of the ladder. An
+  // endpoint that had already reached the bottom would otherwise never be
+  // offered the new one.
+  out += L",\"slotsTried\":[";
+  const std::vector<Slot> tried = remembered_slots(endpoint.guid);
+  for (size_t step = 0; step < tried.size(); ++step) {
+    if (step != 0) {
+      out += L',';
+    }
+    out += L'"';
+    out += slot_name(tried[step]);
+    out += L'"';
   }
-  std::wstring name;
-  DWORD type = 0;
-  DWORD size = 0;
-  if (RegQueryValueExW(raw, nullptr, nullptr, &type, nullptr, &size) ==
-          ERROR_SUCCESS &&
-      type == REG_SZ && size >= sizeof(wchar_t)) {
-    std::vector<wchar_t> buffer(size / sizeof(wchar_t) + 1, L'\0');
-    if (RegQueryValueExW(raw, nullptr, nullptr, &type,
-                         reinterpret_cast<BYTE*>(buffer.data()),
-                         &size) == ERROR_SUCCESS) {
-      name.assign(buffer.data());
+  out += L']';
+  // And which rungs somebody else's effect holds (`held_slots`), so the
+  // app steps past them instead of spending a Windows prompt on a refusal.
+  out += L",\"slotsHeld\":[";
+  const std::vector<Slot> held = held_slots(
+      values, load_backup(endpoint.guid).value_or(values), kEngineClsid);
+  for (size_t step = 0; step < held.size(); ++step) {
+    if (step != 0) {
+      out += L',';
+    }
+    out += L'"';
+    out += slot_name(held[step]);
+    out += L'"';
+  }
+  out += L']';
+  // Everything in the output's effect slots, named, and how many are
+  // free: "attached" is one bit about a structure a sound card's own
+  // effects can fill, and which slot this engine sits in — and beside
+  // whom — is the question on a machine where it is attached and never
+  // heard. Read again here rather than reused: a read that failed above
+  // reported "not attached", and this says what it could see.
+  out += L',';
+  out += describe_slots(values, registered_class_name);
+  // What Windows actually runs here (`effects_run`): the list above also
+  // names a vendor's single value that a list now shadows, which no longer
+  // runs. And whether a microphone's own effects were taken off, with what
+  // the switch took, read from its record — the card lists those, each
+  // with its name, maker, file and where it runs (`effect_json`).
+  const auto named = [](const std::vector<RunningEffect>& effects) {
+    std::wstring list = L"[";
+    for (size_t at = 0; at < effects.size(); ++at) {
+      if (at != 0) {
+        list += L',';
+      }
+      list += effect_json(effects[at].clsid, effects[at].kind,
+                          apo_info(effects[at].clsid));
+    }
+    return list + L"]";
+  };
+  const std::vector<RunningEffect> runs = effects_running(values);
+  out += L",\"runs\":" + named(runs);
+  const std::optional<FxValues> own_off = load_mic_own_off(endpoint.guid);
+  out += L",\"ownEffectsOff\":";
+  out += own_off.has_value() ? L"true" : L"false";
+  std::vector<RunningEffect> taken;
+  if (own_off.has_value()) {
+    for (const RunningEffect& effect : effects_running(*own_off)) {
+      const bool still = std::any_of(
+          runs.begin(), runs.end(), [&effect](const RunningEffect& each) {
+            return equal_ci(each.clsid, effect.clsid);
+          });
+      if (!still) {
+        taken.push_back(effect);
+      }
     }
   }
-  RegCloseKey(raw);
-  return name;
+  out += L",\"ownEffectsTaken\":" + named(taken);
+  out += L'}';
+  return out;
 }
 
 int print_status() {
@@ -362,72 +438,28 @@ int print_status() {
     if (at != 0) {
       out += L',';
     }
-    FxValues values;
-    std::wstring unreadable;
-    const bool attached =
-        read_fx_values(endpoints[at].guid, values, unreadable) &&
-        is_attached(values, kEngineClsid);
-    out += L"{\"guid\":\"";
-    out += json_escape(endpoints[at].guid);
-    out += L"\",\"name\":\"";
-    out += json_escape(endpoints[at].name);
-    out += L"\",\"attached\":";
-    out += attached ? L"true" : L"false";
-    out += L",\"backupExists\":";
-    out += backup_exists(endpoints[at].guid) ? L"true" : L"false";
-    // Which slot it sits in, because that is the one thing the app can
-    // change about an output where the engine is attached and never loaded:
-    // a driver that creates no endpoint effect still creates a mode effect.
-    const std::optional<Slot> slot = slot_of(values, kEngineClsid);
-    out += L",\"slot\":";
-    out += slot.has_value() ? L"\"" + std::wstring(slot_name(*slot)) + L"\""
-                            : L"null";
-    // Whether that slot lacks the processing modes value Windows needs to
-    // reach it, which an attach into the same slot writes (`mode_missing`).
-    out += L",\"modeMissing\":";
-    out += mode_missing(values, kEngineClsid) ? L"true" : L"false";
-    // And every slot this output has already been put in, oldest first. The
-    // ladder walks newest to oldest, so where the engine is now says only
-    // how far down it got — not which rungs were tried, which is a different
-    // question the moment a rung is added to the middle of the ladder. An
-    // endpoint that had already reached the bottom would otherwise never be
-    // offered the new one.
-    out += L",\"slotsTried\":[";
-    const std::vector<Slot> tried = remembered_slots(endpoints[at].guid);
-    for (size_t step = 0; step < tried.size(); ++step) {
-      if (step != 0) {
-        out += L',';
-      }
-      out += L'"';
-      out += slot_name(tried[step]);
-      out += L'"';
-    }
-    out += L']';
-    // And which rungs somebody else's effect holds (`held_slots`), so the
-    // app steps past them instead of spending a Windows prompt on a refusal.
-    out += L",\"slotsHeld\":[";
-    const std::vector<Slot> held = held_slots(
-        values, load_backup(endpoints[at].guid).value_or(values), kEngineClsid);
-    for (size_t step = 0; step < held.size(); ++step) {
-      if (step != 0) {
-        out += L',';
-      }
-      out += L'"';
-      out += slot_name(held[step]);
-      out += L'"';
-    }
-    out += L']';
-    // Everything in the output's effect slots, named, and how many are
-    // free: "attached" is one bit about a structure a sound card's own
-    // effects can fill, and which slot this engine sits in — and beside
-    // whom — is the question on a machine where it is attached and never
-    // heard. Read again here rather than reused: a read that failed above
-    // reported "not attached", and this says what it could see.
-    out += L',';
-    out += describe_slots(values, registered_class_name);
-    out += L'}';
+    out += endpoint_json(endpoints[at]);
   }
-  out += L"]}";
+  out += L']';
+  // The microphones, in a list of their own so nothing that reads
+  // `endpoints` as the outputs ever mistakes one for an output. Asked once,
+  // after the outputs answered: a list that fails here is reported beside an
+  // empty one and costs the outputs nothing.
+  std::vector<Endpoint> microphones;
+  std::wstring microphones_error;
+  list_capture_endpoints(microphones, microphones_error);
+  out += L",\"microphones\":[";
+  for (size_t at = 0; at < microphones.size(); ++at) {
+    if (at != 0) {
+      out += L',';
+    }
+    out += endpoint_json(microphones[at]);
+  }
+  out += L']';
+  if (!microphones_error.empty()) {
+    out += L",\"microphonesError\":\"" + json_escape(microphones_error) + L"\"";
+  }
+  out += L'}';
   print_json(out);
   return 0;
 }

@@ -1,0 +1,371 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License version 3 or later.
+*/
+
+@use 'color' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+@use 'libraryTokens' as *;
+
+// The offer half of the Scenes tab's signed-out modal
+// (`VisualizersSignedOut`): the fan and the credit coin, the one loud way
+// in, the steps, the quiet Sign in, and what an account opens under them.
+// Apart from the story's sheet (`VisualizersSignedOut.scss`) so neither
+// passes the size rule; that sheet comes after this one in `cascade.ts`, so
+// its narrow layout wins.
+
+// The modal's face, which the fan's cards are ringed in so they part by
+// overlap alone: `solid-panel-face`'s section over the floor, as one colour.
+$signed-out-face: color-mix(in srgb, $surface-panel 85%, $surface-base);
+
+// The same tone as the story, parted from it by the Library rail's hairline
+// (`.studio-rail`'s edge) and by nothing else: no pane of its own, no glow.
+// What an account opens stands at the foot (`margin-top: auto`), so the half
+// ends where the story does.
+.signed-out__offer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 26px 32px 34px;
+  text-align: center;
+  border-left: 1px solid $studio-hair;
+}
+
+// Three scene pictures fanned behind the coin, the middle one raised. Its
+// height is set, so nothing moves while the pictures decode.
+.signed-out__fan {
+  position: relative;
+  display: grid;
+  width: 100%;
+  max-width: 340px;
+  height: 214px;
+  place-items: center;
+  margin-bottom: 4px;
+
+  img {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    width: 46%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    background: $surface-base;
+    border: 2px solid $signed-out-face;
+    border-radius: $radius-m;
+    transform-origin: 50% 120%;
+  }
+
+  img:nth-child(1) {
+    transform: translateX(-108%) rotate(-12deg);
+    opacity: 0.8;
+  }
+
+  img:nth-child(2) {
+    z-index: 1;
+    top: 0;
+    transform: translateX(-50%);
+  }
+
+  img:nth-child(3) {
+    transform: translateX(8%) rotate(12deg);
+    opacity: 0.8;
+  }
+
+  .credit-coin {
+    --coin: 84px;
+    z-index: 2;
+    margin-top: 92px;
+  }
+
+  // The coin stands still while nobody can see it (`useShown`); the app's
+  // Animations switch stops it with every other animation.
+  &.is-still {
+    .credit-coin__orbit,
+    .credit-coin__pulse,
+    .credit-coin__coin,
+    .credit-coin__spark,
+    .credit-coin__sheen::before {
+      animation-play-state: paused;
+    }
+  }
+}
+
+.signed-out__offer-title {
+  margin: 0;
+  color: $text-primary;
+  font-size: 1.35rem;
+  font-weight: $weight-bold;
+  text-wrap: balance;
+}
+
+.signed-out__offer-body {
+  max-width: 34ch;
+  margin: 0;
+  color: $text-muted;
+  font-size: $text-body;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+// THE way in: the loudest thing on the page, the reward in the button.
+.button.signed-out__create {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 100%;
+  height: auto;
+  white-space: normal;
+}
+
+.signed-out__create--l {
+  margin-top: 8px;
+  padding: 14px 18px;
+}
+
+.signed-out__create--m {
+  padding: 10px 16px;
+}
+
+.signed-out__create-main {
+  font-size: $text-lead;
+  font-weight: $weight-bold;
+}
+
+.signed-out__create-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: $text-small;
+  font-weight: $weight-medium;
+  opacity: 0.85;
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+// The three steps under the button, their numbers joined by a thread down
+// the side (the creator sign-up's steps draw the same), the first one lit:
+// it is the one the button above does.
+.signed-out__steps {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  margin: 8px 0 0;
+  padding: 0;
+  text-align: start;
+  list-style: none;
+
+  &::before {
+    position: absolute;
+    inset: 12px auto 12px 12px;
+    width: 1px;
+    background: color-mix(in srgb, $secondary-default 35%, transparent);
+    content: '';
+  }
+
+  li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: $text-muted;
+    font-size: $text-body;
+  }
+
+  li:first-child {
+    color: $text-primary;
+    font-weight: $weight-semibold;
+  }
+}
+
+.signed-out__step-n {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  color: $text-accent;
+  font-size: $text-small;
+  font-weight: $weight-bold;
+  background: $signed-out-face;
+  border: 1px solid color-mix(in srgb, $secondary-light 45%, transparent);
+  border-radius: 50%;
+
+  li:first-child & {
+    color: $on-accent;
+    background: $secondary-light;
+    border-color: $secondary-light;
+  }
+}
+
+.signed-out__sign-in {
+  margin: 2px 0 0;
+  color: $text-faint;
+  font-size: $text-small;
+}
+
+// What an account opens: a glyph and two lines each, at the half's foot.
+.signed-out__points {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  margin: auto 0 0;
+  padding: 30px 0 0;
+  text-align: start;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+  }
+
+  .signed-out__glyph {
+    margin-top: 1px;
+  }
+
+  li > span {
+    display: grid;
+    gap: 2px;
+    color: $text-muted;
+    font-size: $text-small;
+    line-height: 1.5;
+  }
+
+  b {
+    color: $text-primary;
+    font-size: $text-body;
+    font-weight: $weight-semibold;
+  }
+}
+
+// Folded under the story: the hairline runs across instead of down.
+@container signed-out (max-width: 760px) {
+  .signed-out__offer {
+    padding: 22px 20px 26px;
+    border-top: 1px solid $studio-hair;
+    border-left: 0;
+  }
+
+  // The column is as wide as the story now: the button, the steps and the
+  // rows under them keep the half's own measure, centred, rather than a
+  // button the tab's width.
+  .signed-out__offer > *,
+  .signed-out__quick .signed-out__create {
+    max-width: 440px;
+  }
+
+  .signed-out__points {
+    margin-top: 6px;
+    padding-top: 18px;
+  }
+}
+
+@container signed-out (max-width: 420px) {
+  .signed-out__offer {
+    padding: 18px 14px 22px;
+  }
+}
+
+// Plus, under the free offer: a band of its own - real scenes across its
+// top, the pass, every scene, both apps, the price large and the way in.
+// Lit from the purple of Plus, and a step under the free account above it,
+// which stays the lead for somebody without one.
+.signed-out__plus {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin-top: 22px;
+  padding: 0 16px 16px;
+  overflow: hidden;
+  text-align: start;
+  border: 1px solid color-mix(in srgb, $active 45%, transparent);
+  border-radius: $radius-l;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, $secondary-default 12%, transparent),
+    color-mix(in srgb, $active 18%, transparent)
+  );
+}
+
+.signed-out__plus-stills {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 -16px 6px;
+  mask-image: linear-gradient(180deg, $black 55%, transparent);
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+}
+
+.signed-out__plus-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: $text-primary;
+  font-size: $text-lead;
+
+  b {
+    font-weight: $weight-bold;
+  }
+}
+
+.signed-out__plus-mark.plus-mark {
+  width: 28px;
+  height: 28px;
+  color: $text-accent;
+}
+
+.signed-out__plus-body {
+  color: $text-muted;
+  font-size: $text-small;
+  line-height: 1.45;
+}
+
+.signed-out__plus-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-top: 4px;
+
+  .button {
+    gap: 7px;
+  }
+
+  .plus-mark {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.signed-out__plus-price {
+  display: grid;
+  color: $text-primary;
+  font-size: 1.3rem;
+  font-weight: $weight-bold;
+  letter-spacing: -0.01em;
+
+  small {
+    color: $text-muted;
+    font-size: $text-small;
+    font-weight: $weight-regular;
+    letter-spacing: 0;
+  }
+}

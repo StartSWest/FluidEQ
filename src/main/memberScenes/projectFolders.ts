@@ -72,7 +72,7 @@ export const sceneIdFor = (name: string): string => {
 };
 
 /** Whether `folder` holds a scene: a plain `pack.json` of its own. */
-const holdsScene = async (folder: string): Promise<boolean> => {
+export const holdsScene = async (folder: string): Promise<boolean> => {
   try {
     return (await fs.promises.lstat(path.join(folder, MANIFEST_FILE))).isFile();
   } catch {
@@ -81,40 +81,66 @@ const holdsScene = async (folder: string): Promise<boolean> => {
 };
 
 /**
- * The projects a folder the member opened stands for: the folder itself when
- * it holds a scene, or when nothing in it does (an empty folder is where a
- * chat's files get saved); otherwise every folder directly inside it that
- * holds one, in name order. Opened as one project, a folder of scenes showed
- * nothing but "pack.json is missing".
- *
- * One level down, and never through a link: a junction in a projects folder
- * can point anywhere, the folder itself included.
+ * Every folder directly inside `folder` that holds a scene, in name order,
+ * or none when it holds none or cannot be read. One level down, and never
+ * through a link: a junction in a projects folder can point anywhere, the
+ * folder itself included.
  */
-export const findProjectFolders = async (folder: string): Promise<string[]> => {
-  if (await holdsScene(folder)) {
-    return [folder];
-  }
+export const findScenesInside = async (folder: string): Promise<string[]> =>
+  (await sortScenes(await foldersInside(folder))).scenes;
+
+/** The plain folders directly inside `folder`, in name order; none when unread. */
+const foldersInside = async (folder: string): Promise<string[]> => {
   let entries: fs.Dirent[];
   try {
     entries = await fs.promises.readdir(folder, { withFileTypes: true });
   } catch {
-    return [folder];
+    return [];
   }
-  const inside = entries
+  return entries
     .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
     .map((entry) => entry.name)
     .sort((a, b) =>
       a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }),
     )
     .map((name) => path.join(folder, name));
-  const scenes = await Promise.all(
-    inside.map(async (candidate) =>
-      (await holdsScene(candidate)) ? candidate : undefined,
-    ),
-  );
-  const found = scenes.filter(
-    (candidate): candidate is string => candidate !== undefined,
-  );
+};
+
+/** `candidates` split into the scenes and the folders that are not one. */
+const sortScenes = async (candidates: readonly string[]) => {
+  const held = await Promise.all(candidates.map(holdsScene));
+  return {
+    scenes: candidates.filter((_, index) => held[index]),
+    others: candidates.filter((_, index) => !held[index]),
+  };
+};
+
+/**
+ * The scenes of a folder of projects, and of the folders of projects inside
+ * it: one level further down where a folder in it holds no scene itself.
+ * FluidWallpapers keeps its projects that way (Ivan's `FluidWallpapers
+ * StudioLilinWallpapers<scene>`): opened one level deep, that folder
+ * held no scene and was listed as a broken project of its own. Never inside
+ * a scene, and never through a link.
+ */
+export const findScenesBelow = async (folder: string): Promise<string[]> => {
+  const top = await sortScenes(await foldersInside(folder));
+  const deeper = await Promise.all(top.others.map(findScenesInside));
+  return [...top.scenes, ...deeper.flat()];
+};
+
+/**
+ * The projects a folder the member opened stands for: the folder itself when
+ * it holds a scene, or when nothing in it does (an empty folder is where a
+ * chat's files get saved); otherwise every folder directly inside it that
+ * holds one, a level further down too (`findScenesBelow`). Opened as one
+ * project, a folder of scenes showed nothing but "pack.json is missing".
+ */
+export const findProjectFolders = async (folder: string): Promise<string[]> => {
+  if (await holdsScene(folder)) {
+    return [folder];
+  }
+  const found = await findScenesBelow(folder);
   return found.length > 0 ? found : [folder];
 };
 

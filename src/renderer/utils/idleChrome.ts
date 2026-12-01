@@ -31,6 +31,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
  * milliseconds would be one fading while the other did not, which is worse than
  * either behaviour on its own.
  *
+ * ONE STATE FOR THE WHOLE FRAME (Ivan, 2026-11-17: "whether I move up or
+ * down, always all together, so both panels open"). Over a full-screen
+ * picture the header, the page's options row under it and the transport
+ * come out together from either edge and go together. The header and the
+ * transport had an edge each for a day (2026-11-16), and the row, which
+ * answered the clock alone, came out with either — so going up or down
+ * showed two of the three and never the same two.
+ *
  * The same shape as the other small stores here: a module-level value, a set of
  * listeners, and a `useSyncExternalStore` hook so anything reading it
  * re-renders when it moves.
@@ -41,11 +49,11 @@ import { useSyncExternalStore } from 'react';
 /**
  * How long the pointer has to be still.
  *
- * Five seconds. Two was long enough to reach a control after revealing it,
- * and short enough to be startling: the chrome left while you were still
- * looking at what you had just changed.
+ * Three seconds (Ivan, 2026-11-16: "the header and the bottom bar have to
+ * hide after, I don't know, 3 seconds"). It was five; two was long enough to
+ * reach a control after revealing it, and short enough to be startling.
  */
-export const CHROME_IDLE_MS = 5000;
+export const CHROME_IDLE_MS = 3000;
 
 /**
  * What counts as being here.
@@ -67,15 +75,22 @@ const ACTIVITY_EVENTS = [
   'focusout',
 ];
 
-// Dropdown lists are portalled out of the toolbar. Both surfaces must hold
-// its controls open while a look or interval is being chosen.
-const TOP_CHROME_SELECTOR =
-  '.live-output-controls, .graph-look-menu, .graph-auto-cycle-menu';
+// Every page's options row (`ViewBar`), and the menus portalled out of one:
+// the graph's look list, and every anchored menu (the Karaoke's text size and
+// microphone, a film's captions, the look picker's Auto). Each holds the row
+// up while it is in use.
+const TOP_CHROME_SELECTOR = '.view-bar, .graph-look-menu, [data-anchored-menu]';
 const isTopChrome = (target: EventTarget | null): boolean =>
   target instanceof Element && target.closest(TOP_CHROME_SELECTOR) !== null;
 let topPointerTarget: Element | null = null;
+// The keyboard's place counts as using the row only while the keyboard is
+// what is being used: a button keeps the focus after a click, and as a hold
+// that kept the row up after every press on it, until a press somewhere else
+// took the focus away.
+let isKeyboardInput = false;
 const isUsingTopChrome = () =>
-  !!topPointerTarget?.isConnected || isTopChrome(document.activeElement);
+  !!topPointerTarget?.isConnected ||
+  (isKeyboardInput && isTopChrome(document.activeElement));
 
 let isIdle = false;
 let isWatching = false;
@@ -95,6 +110,8 @@ let idleFrame: number | undefined;
  * right now.
  */
 let isHeld = false;
+
+const isKeptUp = () => isHeld;
 
 const listeners = new Set<() => void>();
 
@@ -128,12 +145,11 @@ const startIdleClock = () => {
   const tick = (now: number) => {
     // A menu can unmount without a pointermove or blur. Check the real target
     // on animation frames so that closing it releases the hold automatically.
-    if (isHeld || isUsingTopChrome() || isUsingSideChrome()) {
+    if (isKeptUp() || isUsingTopChrome() || isUsingSideChrome()) {
       lastActiveAt = now;
     }
     if (now - lastActiveAt >= CHROME_IDLE_MS) {
       idleFrame = undefined;
-      setNearBottom(false);
       // The side tabs otherwise have no way back down: they follow the
       // pointer, and a pointer that has left for a second monitor sends no
       // more moves. Five still seconds is what takes the rest of the chrome
@@ -166,21 +182,13 @@ const startIdleClock = () => {
  * approach to the edge without stealing the last part of those panels.
  */
 const TOP_WAKE_EDGE_PX = 120;
+//
+// Full screen keeps the same ten pixels. It had ninety, on the theory that
+// nothing ends above the transport there; the Karaoke's line-by-line score
+// does, and reaching a line to practise it brought the bar up and pushed the
+// rows away from the pointer (Ivan, 2026-11-16: "the bottom has too much
+// detection area, I cannot reach the karaoke's lines").
 export const BOTTOM_WAKE_EDGE_PX = 10;
-
-/**
- * The same band in full screen, where the reason for ten pixels does not
- * apply: nothing ends above the transport there — the plot is the window — so
- * there are no controls near the foot to steal. Ten pixels of a 1440px screen
- * is a target you have to aim at, and the bar reads as missing rather than
- * hidden.
- */
-const FULL_SCREEN_BOTTOM_WAKE_EDGE_PX = 90;
-
-const bottomWakeEdge = (): number =>
-  document.querySelector('.app-workspace.is-app-full')
-    ? FULL_SCREEN_BOTTOM_WAKE_EDGE_PX
-    : BOTTOM_WAKE_EDGE_PX;
 
 /**
  * Panels shortened by the floating transport become part of its interaction
@@ -191,16 +199,50 @@ const bottomWakeEdge = (): number =>
  * control under the pointer again. These are the three surfaces whose lower
  * controls participate in that layout.
  */
-const BOTTOM_CHROME_HOLD_SELECTOR =
-  '.now-playing-bar, .look-designer, .karaoke-playlist, .karaoke-pitch';
+//
+// Not the Karaoke's playlist or pitch strip any more: they fill most of a
+// full-screen stage, and a pointer left resting on either after a move held
+// the header and the bar up for good (Ivan, 2026-11-16: "Karaoke is not
+// working, I don't move the mouse").
+const BOTTOM_CHROME_HOLD_SELECTOR = '.now-playing-bar, .look-designer';
 
 const isInBottomChromeSurface = (event: PointerEvent): boolean =>
   event.target instanceof Element &&
   event.target.closest(BOTTOM_CHROME_HOLD_SELECTOR) !== null;
 
+const isInBottomZone = (event: PointerEvent): boolean =>
+  event.clientY >= window.innerHeight - BOTTOM_WAKE_EDGE_PX;
+
+/**
+ * The header's edge over a full-screen picture: the window's last few
+ * pixels, as the transport's is outside it. The 120px band belongs to the
+ * graph's strip in a pane; in full screen it covered the Karaoke playlist's
+ * head, so reaching its fold opened the header, which pushed the list down
+ * and the button out from under the pointer (Ivan, 2026-11-16: "when you go
+ * down to the playlist I want to reach its collapse without the header
+ * opening").
+ */
+//
+// Four pixels, not ten: every page's row stands 7-11px under the window's top
+// in full screen with the header away, so the last of a reach for its
+// buttons — full screen's way out among them — landed in a ten-pixel edge,
+// brought the header, and the header pushed the row and the button down out
+// from under the pointer (Ivan, 2026-11-16: "the exit full screen button is
+// still not easy to click"). The top of a full-screen window is the screen's,
+// where the pointer stops, so the edge is as easy to find at four.
+const FULL_SCREEN_TOP_WAKE_EDGE_PX = 4;
+
+const isAppFullScreen = (): boolean =>
+  document.querySelector('.app-workspace.is-app-full') !== null;
+
+const topWakeEdge = (): number =>
+  isAppFullScreen() ? FULL_SCREEN_TOP_WAKE_EDGE_PX : TOP_WAKE_EDGE_PX;
+
+const isInTopZone = (event: PointerEvent): boolean =>
+  event.clientY <= topWakeEdge();
+
 const isInWakeZone = (event: PointerEvent): boolean =>
-  event.clientY >= window.innerHeight - bottomWakeEdge() ||
-  event.clientY <= TOP_WAKE_EDGE_PX;
+  isInBottomZone(event) || isInTopZone(event);
 
 /**
  * How near the faded graph toolbar the pointer brings it back, in pixels.
@@ -217,12 +259,26 @@ const TOOLBAR_APPROACH_PX = 24;
  * transparent to the pointer, so the target test in `isTopChrome` cannot see
  * it either. Measured only while the chrome is away, on a move.
  */
-const isOverFadedToolbar = (event: PointerEvent): boolean => {
-  const strip = document.querySelector('.live-output-controls');
-  if (!strip) {
-    return false;
-  }
-  return Array.from(strip.children).some((control) => {
+// Every page's row of options fades with the chrome (`ViewBar`), and each
+// is found the same way.
+//
+// Not in full screen. There the row, the header and the transport come and go
+// as one (Ivan, 2026-11-17: "whether I move up or down, always all together"),
+// so finding the faded row would bring the header and the transport too — and
+// the row stands under the window's top where the Karaoke playlist's fold
+// does, which is why the full-screen top edge is four pixels at all. The top
+// of a full-screen window is where the pointer stops, so the edge is found
+// without it.
+const FADING_STRIPS = '.view-bar';
+
+const isOverFadedToolbar = (event: PointerEvent): boolean =>
+  !isAppFullScreen() &&
+  Array.from(document.querySelectorAll(FADING_STRIPS)).some((strip) =>
+    isOverStrip(strip, event),
+  );
+
+const isOverStrip = (strip: Element, event: PointerEvent): boolean =>
+  Array.from(strip.children).some((control) => {
     const box = control.getBoundingClientRect();
     return (
       box.width > 0 &&
@@ -232,45 +288,6 @@ const isOverFadedToolbar = (event: PointerEvent): boolean => {
       event.clientY <= box.bottom + TOOLBAR_APPROACH_PX
     );
   });
-};
-
-/**
- * Whether the pointer is at one of the window's chrome edges.
- *
- * EITHER edge, and the two bars answer it together: going to the top brings
- * the header AND the transport, going to the bottom brings both as well. They
- * are the app's two strips of chrome and hiding one while showing the other
- * made full screen feel like it had lost a piece rather than tidied itself.
- *
- * Entering an edge reveals them. Leaving starts the same five-second clock as
- * the rest of the chrome; it does not make a bar snap shut under a pointer
- * travelling to a neighbouring control.
- */
-let isNearBottom = false;
-const bottomListeners = new Set<() => void>();
-
-const setNearBottom = (next: boolean) => {
-  if (next === isNearBottom) {
-    return;
-  }
-  isNearBottom = next;
-  bottomListeners.forEach((listener) => listener());
-};
-
-const subscribeNearBottom = (listener: () => void) => {
-  bottomListeners.add(listener);
-  return () => {
-    bottomListeners.delete(listener);
-  };
-};
-
-/** True while the pointer is at either strip of chrome. */
-export const useIsPointerNearChrome = () =>
-  useSyncExternalStore(
-    subscribeNearBottom,
-    () => isNearBottom,
-    () => false,
-  );
 
 /**
  * The side edges, where the drawer tabs live.
@@ -358,6 +375,11 @@ const handleActivity = (event?: Event) => {
       : null;
     setNearSide(isInSideWakeZone(event as PointerEvent));
   }
+  if (event?.type === 'keydown') {
+    isKeyboardInput = true;
+  } else if (event?.type === 'pointerdown' || event?.type === 'pointermove') {
+    isKeyboardInput = false;
+  }
   if (event?.type === 'pointerdown' && !isTopChrome(event.target)) {
     return;
   }
@@ -366,8 +388,12 @@ const handleActivity = (event?: Event) => {
       ? (event.target as Element)
       : null;
   }
+  // Using a page's options row keeps the row, and whatever else is out,
+  // where it is. The row is only out with the rest of the chrome, so nothing
+  // arrives here that was not already on screen, and a pointer on one of the
+  // row's controls is never at the top edge, however close the row stands to
+  // it, so reaching a button never moves it.
   if (isUsingTopChrome()) {
-    setNearBottom(true);
     setIdle(false);
     startIdleClock();
     return;
@@ -377,14 +403,13 @@ const handleActivity = (event?: Event) => {
   if (event?.type === 'pointermove') {
     const move = event as PointerEvent;
     isInBottomSurface = isInBottomChromeSurface(move);
-    // A protected editor surface may HOLD a bar that the bottom edge already
-    // revealed, but it must never reveal one itself. Treating the whole panel
-    // as `nearBottom` made a pointer in the middle of the screen summon the
-    // transport — exactly the opposite of the ten-pixel wake target.
-    bottomSurfaceHoldsOpen = isInBottomSurface && isNearBottom && !isIdle;
-    if (isInWakeZone(move)) {
-      setNearBottom(true);
-    }
+    // A protected editor surface may HOLD a bar that is already out, but it
+    // must never reveal one itself. Treating the whole panel as a wake zone
+    // made a pointer in the middle of the screen summon the transport —
+    // exactly the opposite of the ten-pixel wake target. Full screen only,
+    // where the bar floats: docked under a pane it pushes nothing, and a hand
+    // resting on it there would keep the graph's strip up for good.
+    bottomSurfaceHoldsOpen = isInBottomSurface && !isIdle && isAppFullScreen();
   }
   // Keys and the wheel are deliberate by nature and wake it at once. The
   // pointer has to be where the chrome is — see `isInWakeZone`.
@@ -425,7 +450,7 @@ const handleActivity = (event?: Event) => {
   // left to consult here, only the clock.
   //
   // Held open: present, and no clock running to take it away again.
-  if (isHeld) {
+  if (isKeptUp()) {
     setIdle(false);
     clearTimer();
     return;
@@ -456,23 +481,19 @@ export const setChromeHeld = (next: boolean) => {
 };
 
 /**
- * Put the chrome away now, or bring it back — whichever it is not.
+ * Put the chrome away now, if it is out.
  *
- * Bound to a click on the drawing, and a toggle rather than a hide because a
- * control that only works in one direction is one somebody presses twice and
- * then stops trusting. Waiting out the timer is the right answer for a person
- * who has simply stopped moving, and a strange thing to ask of one who has just
- * said what they want.
+ * Bound to a click on the drawing. Waiting out the timer is the right answer
+ * for a person who has simply stopped moving, and a strange thing to ask of
+ * one who has just said what they want. It brings nothing back: the chrome
+ * comes from the window's edges (Ivan, 2026-11-16: "don't make both open at
+ * the same time on a click").
  *
- * Showing restarts the clock, so a click to look at something is followed by
- * the same fade as any other reveal.
+ * Full screen only, as both callers say: in a pane a click on the plot is
+ * editing, and the strip there is not the frame of a picture.
  */
 export const toggleChromeNow = () => {
-  if (!isWatching || isHeld) {
-    return;
-  }
-  if (isIdle) {
-    handleActivity();
+  if (!isWatching || isKeptUp() || isIdle || !isAppFullScreen()) {
     return;
   }
   clearTimer();
@@ -522,13 +543,13 @@ export const watchChromeIdle = (next: boolean) => {
     window.removeEventListener(event, handleActivity),
   );
   clearTimer();
-  setNearBottom(false);
   setNearSide(false);
   // A dismissal belongs to the mode it was made in. Carrying it out would mean
   // the next time this mode opened, the toolbar was already hidden and no
   // amount of moving the mouse would explain why. A hold is dropped for the
   // same reason: whatever was asking for it is gone with the mode.
   isHeld = false;
+  isKeyboardInput = false;
   topPointerTarget = null;
   sidePointerTarget = null;
   setIdle(false);

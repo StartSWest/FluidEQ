@@ -18,6 +18,24 @@ const plus = {
   'plus.gallery.sort.liked': 'Mais curtidas',
   'plus.gallery.sort.week': 'Nesta semana',
   'plus.gallery.sort.new': 'Mais novas',
+  'plus.gallery.sort.added': 'Mais usadas',
+  'plus.gallery.sort.addedHint': 'mais adicionadas',
+  'plus.gallery.sort.weekLiked': 'Mais curtidas da semana',
+  'plus.gallery.sort.weekNew': 'Novas da semana',
+  'plus.gallery.sort.weekNewChosen': 'Semana: novas',
+  'plus.gallery.sort.weekNewHint': 'primeira publicação',
+  'plus.gallery.sort.weekUpdated': 'Atualizadas na semana',
+  'plus.gallery.sort.weekUpdatedChosen': 'Semana: atualizadas',
+  'plus.gallery.sort.weekUpdatedHint': 'nova versão',
+  'plus.gallery.notMine': 'Ainda não são minhas',
+  'plus.gallery.wallpapers': 'Papéis de parede animados',
+  'plus.gallery.wallpapersHint':
+    'Mostrar também os papéis de parede animados criados no FluidWallpapers',
+  'plus.gallery.empty.weekNew': 'Ainda não há cenas novas nesta semana.',
+  'plus.gallery.empty.weekUpdated':
+    'Nenhuma cena foi atualizada nesta semana ainda.',
+  'plus.gallery.empty.allMine': 'Você já pode usar todas as cenas daqui.',
+  'plus.gallery.empty.showAll': 'Mostrar todas as cenas',
   'plus.gallery.categories': 'Categorias',
   'plus.gallery.all': 'Todas',
   'plus.gallery.mine': 'Suas cenas',
@@ -58,21 +76,25 @@ const plus = {
   'plus.card.added': 'Adicionada',
   'plus.card.updateTo': 'Atualizar para v{version}',
   'plus.version.new': 'Nova versão',
+  'plus.card.newScene': 'Nova',
+  'plus.card.wallpaper': 'Papel de parede',
+  'plus.move.badge': '3D',
+  'plus.move.title': 'Uma cena 3D que você pode mover',
+  'plus.move.drag': 'arrastar',
+  'plus.move.mouse': 'mover',
+  'plus.move.wheel': 'roda',
+  'plus.move.round': 'Girá-la por completo',
+  'plus.move.turn': 'Girá-la',
+  'plus.move.tilt': 'Incliná-la',
+  'plus.move.zoom': 'Aproximar e afastar',
+  'plus.move.reset': 'Mostra “{reset}” para voltar',
   'plus.version.line': 'v{version} · {when}',
   'plus.version.youHave': 'você tem a v{version}',
   'plus.version.title': 'Versões',
   'plus.version.pageLine': 'Versão {version} · {date}',
   'plus.version.whatsNew': 'Novidades da versão {version}',
-  'plus.version.earlier': 'Versões anteriores ({count})',
   'plus.version.short': 'v{version}',
-  'plus.version.noNote': 'Sem nota',
-  'plus.version.play': 'Usar',
-  'plus.version.playLabel': 'Usar a versão {version}',
-  'plus.version.playing': 'Em uso',
-  'plus.version.playingLine':
-    'Você está usando a versão {version}, guardada neste computador.',
-  'plus.version.backToNewest': 'Voltar à mais nova',
-  'plus.version.keptHere': 'Guardada neste computador',
+  'plus.version.youHaveOut': 'Você tem a v{have} · a v{version} já saiu',
   'plus.card.open': 'Abrir {name}',
 
   'plus.like.label': 'Curtir {name} ({count} curtidas)',
@@ -82,7 +104,7 @@ const plus = {
   'plus.add.done': '{name} está nos seus visuais.',
   'plus.add.unavailable':
     'Não foi possível baixar {name} agora. Tente de novo.',
-  'plus.add.blocked': '{name} foi removida.',
+  'plus.add.blocked': '{name} não está mais disponível.',
   'plus.add.changed':
     '{name} não passou na verificação do FluidEQ, por isso não foi adicionada.',
   'plus.add.failed': 'Não foi possível adicionar {name}. Tente de novo.',
@@ -92,9 +114,10 @@ const plus = {
   'plus.scene.next': 'Próxima cena: {name}',
   'plus.scene.loading': 'Carregando a cena…',
   'plus.scene.playing': 'Ao vivo com a sua música',
+  'plus.scene.demoSong': 'No ritmo da música da demo',
   'plus.scene.taste': 'Prévia · {seconds} s',
   'plus.scene.unavailable': 'Esta cena não pode ser baixada agora.',
-  'plus.scene.blocked': 'Esta cena foi removida.',
+  'plus.scene.blocked': 'Esta cena não está mais disponível.',
   'plus.scene.changed':
     'Esta cena não passou na verificação do FluidEQ, por isso não será reproduzida.',
   'plus.scene.heavy': 'Esta cena é pesada demais para este computador.',
@@ -135,7 +158,7 @@ const plus = {
   'plus.mine.blocked': 'Removida pelo FluidEQ',
   'plus.mine.unpublish': 'Despublicar',
   'plus.mine.confirm':
-    'Retirar da galeria e impedir novos downloads? Quem já baixou a cena mantém sua cópia.',
+    'Tirar {name} da galeria? Ninguém novo poderá obtê-la. Quem já a tem fica com ela.',
   'plus.mine.confirmYes': 'Despublicar',
   'plus.mine.confirmNo': 'Manter',
   'plus.mine.unpublished': '{name} não está mais na galeria.',
@@ -154,13 +177,57 @@ const plus = {
   'plus.report.cancel': 'Cancelar',
   'plus.report.failed': 'Não foi possível enviar a denúncia. Tente de novo.',
 
-  'plus.welcome.fine': 'Criar uma conta',
   'plus.welcome.scene.neonHorizon': 'Horizonte de néon',
   'plus.welcome.scene.nebulaHeart': 'Coração de nebulosa',
   'plus.welcome.scene.hyperdrive': 'Hipervelocidade',
   'plus.welcome.scene.reefLight': 'Luz de recife',
   'plus.welcome.scene.lanternLake': 'Lago de lanternas',
   'plus.welcome.scene.prismBloom': 'Flor de prisma',
+
+  // The tab before signing in (`VisualizersSignedOut`).
+  'plus.signedOut.title.one': 'Sua primeira cena é por nossa conta.',
+  'plus.signedOut.title.few':
+    'Suas {count} primeiras cenas são por nossa conta.',
+  'plus.signedOut.title.many':
+    'Suas {count} primeiras cenas são por nossa conta.',
+  'plus.signedOut.title.other':
+    'Suas {count} primeiras cenas são por nossa conta.',
+  'plus.signedOut.line':
+    'Crie uma conta grátis e resgate seu crédito inicial. Ele vale uma cena para você guardar para sempre.',
+  'plus.signedOut.free.title': 'Grátis, sem conta',
+  'plus.signedOut.free.body':
+    'O equalizador, os efeitos de áudio, a reprodução de música e os estilos padrão do gráfico do FluidEQ. Use sem nunca se cadastrar.',
+  'plus.signedOut.account.title': 'Com uma conta grátis',
+  'plus.signedOut.account.body':
+    'Obtenha cenas da galeria, a primeira de graça, e crie suas próprias cenas no Estúdio.',
+  'plus.signedOut.create': 'Criar sua conta grátis',
+  'plus.signedOut.createSub.one': 'e ganhar {count} cena',
+  'plus.signedOut.createSub.few': 'e ganhar {count} cenas',
+  'plus.signedOut.createSub.many': 'e ganhar {count} cenas',
+  'plus.signedOut.createSub.other': 'e ganhar {count} cenas',
+  'plus.signedOut.haveAccount': 'Já tem uma conta?',
+  'plus.signedOut.places': 'Uma cena se move com a sua música',
+  'plus.signedOut.place.graph': 'No gráfico do EQ',
+  'plus.signedOut.place.desktop': 'Como sua área de trabalho',
+  'plus.signedOut.place.lights': 'Nas suas luzes RGB',
+  'plus.signedOut.gallery.title': 'Feitas pelo FluidEQ e seus criadores',
+  'plus.signedOut.gallery.body':
+    'Cenas novas toda semana. Assista a qualquer uma por alguns segundos antes de obtê-la.',
+  'plus.signedOut.studio.title': 'Crie a sua no Estúdio',
+  'plus.signedOut.studio.body':
+    'Publique e ganhe meio crédito cada vez que alguém a obtiver com um crédito pago, até 3 créditos por cena até o marketplace abrir.',
+  'plus.signedOut.forum.title': 'Participe do Fórum',
+  'plus.signedOut.forum.body':
+    'Ideias, ajuda e cenas novas, com outros membros e o criador do FluidEQ.',
+  'plus.signedOut.offerTitle.one': '{count} cena grátis',
+  'plus.signedOut.offerTitle.few': '{count} cenas grátis',
+  'plus.signedOut.offerTitle.many': '{count} cenas grátis',
+  'plus.signedOut.offerTitle.other': '{count} cenas grátis',
+  'plus.signedOut.offerBody':
+    'Uma conta grátis começa com um crédito, e cada cena que você obtém é sua para sempre.',
+  'plus.signedOut.step.create': 'Crie sua conta',
+  'plus.signedOut.step.confirm': 'Confirme seu email',
+  'plus.signedOut.step.pick': 'Escolha a cena para guardar',
   'plus.add.notOwned':
     'Obtenha {name} primeiro: custa um crédito, e depois vai para os seus visuais.',
 } as const;

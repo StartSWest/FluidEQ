@@ -40,6 +40,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
  * Placeholders are `{name}` and are substituted positionally by name.
  */
 import karaoke from './karaoke';
+import karaokeScore from './karaokeScore';
 import eq from './eq';
 import app from './app';
 import look from './look';
@@ -47,13 +48,21 @@ import video from './video';
 import library from './library';
 import songEq from './songEq';
 import songSound from './songSound';
+import autoEq from './autoEq';
 import dsp from './dsp';
 import dspDeEsser from './dspDeEsser';
 import dspFootsteps from './dspFootsteps';
 import dspDynamics from './dspDynamics';
 import dspStageSave from './dspStageSave';
+import ownPresets from './ownPresets';
+import presetShare from './presetShare';
+import presetRating from './presetRating';
+import presetCommunity from './presetCommunity';
+import wavePreset from './wavePreset';
 import remoteAudio from './remoteAudio';
 import tour from './tour';
+import tour24 from './tour24';
+import tour26 from './tour26';
 import help from './help';
 import helpDetails from './helpDetails';
 import about from './about';
@@ -63,14 +72,16 @@ import profile from './profile';
 import terms from './terms';
 import studio from './studio';
 import studioChat from './studioChat';
+import studioPalette from './studioPalette';
 import studioStarter from './studioStarter';
 import plus from './plus';
-import trial from './trial';
 import store from './store';
+import subscription from './subscription';
 import creator from './creator';
 import termsNotice from './termsNotice';
 import engineHealth from './engineHealth';
 import dspOff from './dspOff';
+import lyricsHandoff from './lyricsHandoff';
 import engineUpdate from './engineUpdate';
 import lighting from './lighting';
 import wallpaper from './wallpaper';
@@ -91,9 +102,14 @@ import genreWorld from './genreWorld';
 import troubleshoot from './troubleshoot';
 import files from './files';
 import gaming from './gaming';
+import mic from './mic';
+import libraryTags from './libraryTags';
+import edit from './edit';
+import scene from './scene';
 
 const en = {
   ...karaoke,
+  ...karaokeScore,
   ...eq,
   ...app,
   ...look,
@@ -101,13 +117,21 @@ const en = {
   ...library,
   ...songEq,
   ...songSound,
+  ...autoEq,
   ...dsp,
   ...dspDeEsser,
   ...dspFootsteps,
   ...dspDynamics,
   ...dspStageSave,
+  ...ownPresets,
+  ...presetShare,
+  ...presetRating,
+  ...presetCommunity,
+  ...wavePreset,
   ...remoteAudio,
   ...tour,
+  ...tour24,
+  ...tour26,
   ...help,
   ...helpDetails,
   ...about,
@@ -117,14 +141,16 @@ const en = {
   ...terms,
   ...studio,
   ...studioChat,
+  ...studioPalette,
   ...studioStarter,
   ...plus,
-  ...trial,
   ...store,
+  ...subscription,
   ...creator,
   ...termsNotice,
   ...engineHealth,
   ...dspOff,
+  ...lyricsHandoff,
   ...engineUpdate,
   ...lighting,
   ...wallpaper,
@@ -145,6 +171,10 @@ const en = {
   ...troubleshoot,
   ...files,
   ...gaming,
+  ...mic,
+  ...libraryTags,
+  ...edit,
+  ...scene,
 };
 
 export type TranslationKey = keyof typeof en;

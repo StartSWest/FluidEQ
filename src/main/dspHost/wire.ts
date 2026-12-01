@@ -26,11 +26,14 @@ import {
   ANALYSIS_EQ_DETAIL_WINDOW,
   ANALYSIS_FOOTSTEPS_HEADER_BYTES,
   ANALYSIS_GAME_HEADER_BYTES,
+  ANALYSIS_DYNAMICS_HEADER_BYTES,
   ANALYSIS_DYNAMICS_TAG,
   ANALYSIS_HEADER_BYTES,
   ANALYSIS_MAX_BANDS,
   ANALYSIS_SCOPE_PAIRS,
   ANALYSIS_STAGES,
+  ANALYSIS_VOICE_HEADER_BYTES,
+  ANALYSIS_VOICE_TAG,
 } from '../../common/dsp/analysisWire';
 import type {
   IHostAnalysis,
@@ -38,6 +41,7 @@ import type {
   IHostAnalysisFootsteps,
   IHostAnalysisDynamics,
   IHostAnalysisGame,
+  IHostAnalysisVoice,
   TAnalysisStage,
 } from '../../common/dsp/analysisWire';
 import { CHAIN_PARAM_LEAD } from '../../common/dsp/chainWire';
@@ -57,7 +61,7 @@ import {
  * changes, so a stale host is refused at the handshake with a legible reason
  * rather than desynchronising on its first frame of that kind.
  */
-export const HOST_WIRE_PROTOCOL_VERSION = 9;
+export const HOST_WIRE_PROTOCOL_VERSION = 11;
 
 export const HANDSHAKE_BYTES = 104;
 export const COMMAND_BYTES = 32;
@@ -121,6 +125,45 @@ export const HOST_COMMANDS = {
   /** Model path, newline, runtime path, as UTF-8. Empty payload unloads. */
   loadVoiceModel: 22,
   setRawSharing: 23,
+  /**
+   * A deck's LAYER: a second file the deck plays in lockstep with its own,
+   * each at a gain of its own — the Karaoke's backing track and its separated
+   * voice, under two faders. The host side is `feq_player_load_layer` and its
+   * neighbours in the native player (`player.h`), held by
+   * `player_layer_test.cpp`; the contract is written down here too, beside
+   * the numbers, so the two halves cannot be read apart.
+   *
+   * `setDeckGain` (24): `parameterIndex` the deck, `value` the linear gain of
+   * the deck's own file, 0 to 1, gliding over 20 ms as the volume does. No
+   * payload — and that is load-bearing: it is the command the app probes
+   * with. A host that predates layers answers any command it does not know
+   * UNSUPPORTED (`host_commands.cpp`, `default:`) and reads nothing after the
+   * frame, so a payload-free probe leaves the stream in step. A probe with a
+   * payload would desynchronise every host built before it.
+   *
+   * `loadLayer` (25): `parameterIndex` the deck, `parameterId` the byte length
+   * of the UTF-8 path that follows; zero bytes takes the layer off. Sent only
+   * to a host that answered `setDeckGain` APPLIED. The layer is decoded by the
+   * deck's decoder thread into a read-ahead indexed by the DECK's own frame
+   * counter, so a layer frame can only ever be mixed with the deck frame it
+   * was decoded for: joined where the deck has reached (in over 20 ms) or
+   * from the first frame of a load or seek still on its way; moved by every
+   * SEEK_DECK of the deck in the same command; taken off by every LOAD_DECK or
+   * UNLOAD_DECK of it, which also puts the two gains back to 1 and 0. The
+   * audio thread sums `own * deckGain + layer * layerGain`. A layer frame not
+   * decoded yet, past the layer's end or of a file that would not open is
+   * silence for that frame, coming back in over 20 ms — the deck never waits
+   * for its layer, and the two never part, which is the whole point of having
+   * the host mix them rather than two players. Taken off or replaced, the
+   * layer leaves over 20 ms. The deck's position, duration and state in
+   * telemetry stay the deck's own file's.
+   *
+   * `setLayerGain` (26): `parameterIndex` the deck, `value` the layer's gain,
+   * 0 to 1, gliding over 20 ms. No payload.
+   */
+  setDeckGain: 24,
+  loadLayer: 25,
+  setLayerGain: 26,
 } as const;
 
 /** `parameterId` for `setDiagnosticSignal`; `value` carries the frequency. */
@@ -538,6 +581,71 @@ const decodeDynamics = (view: DataView): IHostAnalysisDynamics | undefined => {
   return { active: active === 1, levelDb, gainDb };
 };
 
+/**
+ * How many of the arrival tap's long-window bins follow the EQ tap's: 0 in a
+ * header before the mic's readings, `undefined` for a header that cannot be
+ * this build's (the tag missing, or a size this build never writes), which
+ * refuses the frame as a bad EQ detail size does.
+ */
+const voiceDetailBinsOf = (
+  header: Buffer,
+  headerBytes: number,
+): number | undefined => {
+  if (headerBytes < ANALYSIS_VOICE_HEADER_BYTES) {
+    return 0;
+  }
+  if (header.readUInt32LE(872) !== ANALYSIS_VOICE_TAG) {
+    return undefined;
+  }
+  const window = header.readUInt32LE(888);
+  const bins = header.readUInt32LE(892);
+  if (window !== 0 && window !== ANALYSIS_EQ_DETAIL_WINDOW) {
+    return undefined;
+  }
+  if (bins !== 0 && (window === 0 || bins !== ANALYSIS_EQ_DETAIL_BINS)) {
+    return undefined;
+  }
+  return bins;
+};
+
+/**
+ * A mic's gate, offsets 872 to 895, and from engine 1.33 Voice level's gain
+ * and level at 896 and 900; the tag was checked with the length.
+ */
+const decodeVoice = (
+  view: DataView,
+  detail: Float32Array | undefined,
+  headerBytes: number,
+): IHostAnalysisVoice | undefined => {
+  const active = view.getUint32(876, true);
+  const gateLevelDb = view.getFloat32(880, true);
+  const gateGainDb = view.getFloat32(884, true);
+  const level =
+    headerBytes >= ANALYSIS_HEADER_BYTES
+      ? {
+          levelGainDb: view.getFloat32(896, true),
+          levelHeardDb: view.getFloat32(900, true),
+        }
+      : undefined;
+  if (
+    active > 1 ||
+    !Number.isFinite(gateLevelDb) ||
+    !Number.isFinite(gateGainDb) ||
+    (level !== undefined &&
+      (!Number.isFinite(level.levelGainDb) ||
+        !Number.isFinite(level.levelHeardDb)))
+  ) {
+    return undefined;
+  }
+  return {
+    active: active === 1,
+    gateLevelDb,
+    gateGainDb,
+    ...(level ?? {}),
+    ...(detail ? { detail } : {}),
+  };
+};
+
 export const decodeTelemetry = (frame: Buffer): IHostTelemetry | undefined => {
   if (frame.length < TELEMETRY_BYTES) {
     return undefined;
@@ -650,6 +758,10 @@ export const analysisFrameLength = (
   ) {
     return 0;
   }
+  const voiceBins = voiceDetailBinsOf(header, headerBytes);
+  if (voiceBins === undefined) {
+    return 0;
+  }
   let present = 0;
   for (let stage = 0; stage < ANALYSIS_STAGES.length; stage += 1) {
     // stage_mask IS a bit field on the wire; spelling a mask test as
@@ -664,7 +776,8 @@ export const analysisFrameLength = (
     present * bins * Float32Array.BYTES_PER_ELEMENT +
     pairs * 2 * Float32Array.BYTES_PER_ELEMENT +
     bands * 2 * Float32Array.BYTES_PER_ELEMENT +
-    detailBins * Float32Array.BYTES_PER_ELEMENT
+    detailBins * Float32Array.BYTES_PER_ELEMENT +
+    voiceBins * Float32Array.BYTES_PER_ELEMENT
   );
 };
 
@@ -771,6 +884,17 @@ export const decodeAnalysis = (
     Buffer.from(frame.subarray(at, at + bytes)).copy(
       Buffer.from(detail.buffer, detail.byteOffset, bytes),
     );
+    at += bytes;
+  }
+  // A mic's arrival tap's long window, after the EQ tap's, copied out too.
+  const voiceBins = voiceDetailBinsOf(frame, headerBytes) ?? 0;
+  let voiceDetail: Float32Array | undefined;
+  if (voiceBins > 0) {
+    const bytes = voiceBins * Float32Array.BYTES_PER_ELEMENT;
+    voiceDetail = new Float32Array(voiceBins);
+    Buffer.from(frame.subarray(at, at + bytes)).copy(
+      Buffer.from(voiceDetail.buffer, voiceDetail.byteOffset, bytes),
+    );
   }
 
   return {
@@ -865,8 +989,13 @@ export const decodeAnalysis = (
     ...(headerBytes >= ANALYSIS_GAME_HEADER_BYTES
       ? { game: decodeGame(view) }
       : {}),
-    ...(headerBytes >= ANALYSIS_HEADER_BYTES
+    ...(headerBytes >= ANALYSIS_DYNAMICS_HEADER_BYTES
       ? { dynamics: decodeDynamics(view) }
+      : {}),
+    // After the 872 bytes that end with Dynamics, from an engine that reads
+    // a mic's gate and its voice as it arrives.
+    ...(headerBytes >= ANALYSIS_VOICE_HEADER_BYTES
+      ? { voice: decodeVoice(view, voiceDetail, headerBytes) }
       : {}),
     // From a writer whose EQ spectrum is the live one; offsets 84 and 88 were
     // two of the retired guard's zeros, which is what every writer before

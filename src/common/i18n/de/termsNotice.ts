@@ -23,6 +23,14 @@ const termsNotice = {
     'Außerdem kann FluidEQ neue Szenen in der App ankündigen. „Neu in FluidEQ“ kann außerdem kurze Filme der App von fluideq.com abspielen, ohne etwas über Sie.',
   'termsNotice.change.11':
     'Szenen gehören Ihnen jetzt für immer: ein Credit pro Szene, aus Paketen, die einmalig über Stripe bezahlt werden, und ein bestätigtes Konto erhält zum Start einige Credits gratis. Jede Szene lässt sich vorher einige Sekunden ansehen. Das Studio und das Veröffentlichen sind für jedes Konto kostenlos, und Ihre eigenen Szenen laufen überall, sobald sie veröffentlicht sind. FluidEQ kann außerdem einige seiner eigenen Szenen für alle kostenlos machen. Die Plus-Mitgliedschaft wird nicht mehr verkauft: Eine laufende funktioniert weiter, bis FluidEQ seine Mitglieder auf Credits umstellt, und die Szenen, die ein Mitglied hinzugefügt hat, bleiben dann ihm.',
+  'termsNotice.change.12':
+    'Eine Szene, die ihr Ersteller zurückzieht, bleibt jetzt bei allen, die sie geholt haben. Eine wegen eines Verstoßes entfernte oder gelöschte Szene gibt ihren Käufern den Credit zurück, und ihr Ersteller gibt zurück, was diese Käufe eingebracht haben. Kontosperren für immer werden durch vorübergehende Sperren ersetzt: Ein gesperrtes Konto kann die Erstattung dessen beantragen, was es kurz zuvor bezahlt hat, und wird bald danach gelöscht. Beim Ablehnen oder Entfernen einer Szene kann der Macher von FluidEQ außerdem für eine Weile verhindern, dass diese Szene oder alle Szenen eines Erstellers veröffentlicht werden.',
+  'termsNotice.change.13':
+    'FluidEQ zählt jetzt einmal am Tag als anonyme Summe, wie viele Computer welche Audio-Engine nutzen: Gesendet wird nur der Name der Engine, ohne etwas, das ihn mit Ihnen, Ihrem Konto oder Ihrem Computer verbindet.',
+  'termsNotice.change.14':
+    'Neue Konten erhalten zum Start jetzt einen kostenlosen Credit statt drei.',
+  'termsNotice.change.15':
+    'Plus ist jetzt ein Abonnement, monatlich oder jährlich, das jede Szene aus „Szenen“ in FluidEQ und FluidWallpapers abspielt, solange es läuft. Endet es, laufen die Szenen, die Sie nur über Plus hatten, nicht mehr, und ihre Downloads werden gelöscht; mit Credits geholte Szenen gehören Ihnen für immer. Ein Preset, das Sie als Link teilen, wird im Dienst von FluidEQ gespeichert, damit sich der Link öffnet, und die Szenen-Downloads jedes Kontos werden pro Tag gezählt, um ein Kontingent einzuhalten.',
 } as const;
 
 export default termsNotice;

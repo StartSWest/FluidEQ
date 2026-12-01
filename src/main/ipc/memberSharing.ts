@@ -47,6 +47,8 @@ export type TExportOutcome =
   | {
       ok: false;
       reason: TExportFailure | 'no-build' | 'cancelled' | 'inspect-only';
+      /** When a block the admin chose ends. */
+      blockedUntil?: string;
     };
 
 export type TImportOutcome =
@@ -86,6 +88,11 @@ export interface IMemberSharingIpcDeps {
   announce: () => void;
   /** An export recorded an agreement to this version of the Plus terms. */
   onTermsAgreed?: (version: number) => void;
+  /**
+   * A like the server accepted, by the scene it is filed under: the gallery's
+   * catalog lists say so from then on without asking (`plus/sceneMarks.ts`).
+   */
+  onLiked?: (authorId: string, sceneId: string, liked: boolean) => void;
   logger?: { warn(message: string): void };
   dialogImpl?: IDialogLike;
   fetchImpl?: typeof fetch;
@@ -162,6 +169,7 @@ export const registerMemberSharingIpc = ({
   restoreOwnProject,
   announce,
   onTermsAgreed,
+  onLiked,
   logger,
   dialogImpl = dialog,
   fetchImpl = fetch,
@@ -391,14 +399,18 @@ export const registerMemberSharingIpc = ({
       ) {
         return undefined;
       }
-      await setLike({
-        config,
-        accessToken,
-        authorId: ref.authorId,
-        sceneId: ref.packId,
-        liked,
-        fetchImpl,
-      });
+      if (
+        await setLike({
+          config,
+          accessToken,
+          authorId: ref.authorId,
+          sceneId: ref.packId,
+          liked,
+          fetchImpl,
+        })
+      ) {
+        onLiked?.(ref.authorId, ref.packId, liked);
+      }
       return likeStatus(lookId);
     },
   );

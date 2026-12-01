@@ -29,7 +29,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * measures that an unwatched host is still there afterwards.
  */
 import { spawn, spawnSync } from 'child_process';
-import { mkdtempSync, writeFileSync, rmSync } from 'fs';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import path from 'path';
 import { findDspHostExecutable } from '../../src/main/dspHost/hostPath';
@@ -54,6 +54,15 @@ const isAlive = (pid: number): boolean => {
     // Signal 0 asks the question without sending anything, on every platform
     // Node supports. It throws ESRCH once the process is gone.
     process.kill(pid, 0);
+    // On Linux a killed child answers signal 0 until its parent has reaped
+    // it, and the parent here is this script, between two turns of its loop.
+    // A zombie runs nothing: it is dead for every question this test asks.
+    if (process.platform === 'linux') {
+      const stat = readFileSync(`/proc/${pid}/stat`, 'utf8');
+      return (
+        stat.slice(stat.lastIndexOf(')') + 2, stat.lastIndexOf(')') + 3) !== 'Z'
+      );
+    }
     return true;
   } catch {
     return false;
@@ -205,6 +214,14 @@ const outlivesParent = async (parentPid: number, hostPid: number) => {
   // telemetry with nobody reading it.
   await sleep(2_000);
   hardKill(parentPid);
+  // `taskkill` returns once the process is gone; SIGKILL returns once it is
+  // queued, so on POSIX the death is waited for, as this script waits for
+  // every other process state it asks about.
+  const killedBy = Date.now() + 2_000;
+  while (isAlive(parentPid) && Date.now() < killedBy) {
+    // eslint-disable-next-line no-await-in-loop -- polling a real process.
+    await sleep(10);
+  }
   if (isAlive(parentPid)) {
     throw new Error(`Parent ${parentPid} is still alive after force-kill`);
   }

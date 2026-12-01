@@ -20,18 +20,18 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import {
   PointerEvent,
   useCallback,
+  useEffect,
   useId,
   useMemo,
   useRef,
   useState,
 } from 'react';
+import type { IResolvedLook } from 'common/customLooks';
 import { levelAxisSuitsLook } from 'common/graphAnalysis';
 import Axis from './Axis';
 import { ChartIdsContext, TChartIdOf } from './chartIds';
 import GridLine from './GridLine';
 import useController, {
-  GRAPH_END,
-  GRAPH_START,
   graphFrequencyRange,
   IChartCurveData,
   IChartGradientStop,
@@ -42,6 +42,8 @@ import useController, {
   OUTPUT_CURVE_ID,
 } from './ChartController';
 import LiveOutputCurve from './LiveOutputCurve';
+import { SPECTRUM_END, SPECTRUM_START } from './graphFrequencyRanges';
+import { useGraphFrequencyRange } from '../utils/graphScaleSettings';
 import {
   useGraphGridHidden,
   useGraphLook,
@@ -49,6 +51,8 @@ import {
 } from '../utils/graphStyle';
 import { toggleChromeNow } from '../utils/idleChrome';
 import CoverageOverlay from './CoverageOverlay';
+import SmartEqDust from './SmartEqDust';
+import SlopeLine from './SlopeLine';
 import Curve from './Curve';
 import EditablePoint from './EditablePoint';
 import BandLabels from './BandLabels';
@@ -57,10 +61,13 @@ import GenrePins, { useGenrePinSpots } from './GenrePins';
 import { useFluidEqContext } from '../utils/FluidEqContext';
 import LiveTraceCanvas from './LiveTraceCanvas';
 import ScenePlot from './ScenePlot';
+import SceneTroubleState from './SceneTroubleState';
+import { useSceneTrouble } from './sceneTrouble';
 import {
-  FREQUENCY_MAJOR_TICKS,
-  FREQUENCY_MINOR_TICKS,
+  FOOT_ROW_REACH,
+  frequencyGridFor,
   frequencyLabelTicksFor,
+  SIDE_LABEL_INSET,
   gainAxisTicksFor,
   GAIN_GRID_TICKS,
   getAxisPadding,
@@ -74,6 +81,8 @@ import {
   UNITY_TICKS,
 } from './graphPaper';
 import { graphLevelTickFormat } from './liveGraphBand';
+import axisLabelWidth from './axisLabelWidth';
+import { registerGraphLabels } from './graphLabelInk';
 
 export interface ChartDimensions {
   height: number;
@@ -127,6 +136,12 @@ interface IChartProps {
    * nothing.
    */
   onPlotDoubleClick?: (toWindow: boolean) => void;
+  /**
+   * A look the live trace is drawn in as a picture of itself, instead of the
+   * graph's look or scene: Help's figures (`HelpEqGraph`), which show the
+   * window as it opens and must not start the reader's chosen scene.
+   */
+  livePicture?: IResolvedLook;
 }
 
 const Chart = ({
@@ -139,6 +154,7 @@ const Chart = ({
   outputOffset,
   isPlotPartOfWindow = false,
   onPlotDoubleClick,
+  livePicture,
 }: IChartProps) => {
   const { width, height, margins } = dimensions;
   // This chart's own ids for its clips and its spectrum (`chartIds.ts`).
@@ -162,6 +178,7 @@ const Chart = ({
   // bottom for the frequency marks, all empty, all taken out of the drawing.
   // The wave runs edge to edge instead.
   const isGridHidden = useGraphGridHidden();
+  const frequencyRangeChoice = useGraphFrequencyRange();
   // The genre pins as drawn, and where a measuring view's key stands, for
   // the band labels to keep clear of.
   const genrePins = useGenrePinSpots(data, isLiveOutputForeground);
@@ -194,8 +211,8 @@ const Chart = ({
     [svgHeight, padding],
   );
 
-  // The whole spectrum with the grid on, trimmed to where records have sound
-  // with it off (`graphFrequencyRange`).
+  // The range the View menu names with the grid on, trimmed to where records
+  // have sound with it off (`graphFrequencyRange`).
   // Two gain axes: the EQ's own (`yScaleEq`), which compresses what is past
   // ±20 dB into the plot's ends so an output curve carried down by the
   // preamp is drawn whole, and the plain ±20 one the analyser and the scenes
@@ -206,14 +223,18 @@ const Chart = ({
       height: svgHeight,
       padding,
       drawingPadding,
-      frequencyRange: graphFrequencyRange(isGridHidden),
+      frequencyRange: graphFrequencyRange(isGridHidden, frequencyRangeChoice),
     });
 
-  const scene = useSceneLook();
+  const chosenScene = useSceneLook();
+  const chosenSceneTrouble = useSceneTrouble();
+  const scene = livePicture ? undefined : chosenScene;
+  const sceneTrouble = livePicture ? undefined : chosenSceneTrouble;
   const hasScene = Boolean(scene);
   // Only to decide whether the level scale describes what is drawn; the
   // trace subscribes to the look itself and is not re-rendered from here.
-  const look = useGraphLook();
+  const chosenLook = useGraphLook();
+  const look = livePicture ?? chosenLook;
   const liveLevelScale = useMemo(
     () =>
       liveLevelScaleFor({
@@ -255,14 +276,65 @@ const Chart = ({
     [liveLevelScale],
   );
   const gainTickValues = useMemo(() => gainAxisTicksFor(yScaleEq), [yScaleEq]);
-  const frequencyLabelTicks = useMemo(
-    () => frequencyLabelTicksFor(xScaleFreq),
-    [xScaleFreq],
-  );
+  // Every step of every decade on screen, from the range the plot shows.
+  const [frequencyLow, frequencyHigh] = xScaleFreq.domain().map(Number);
+  const frequencyGrid = frequencyGridFor(frequencyLow, frequencyHigh);
+  // The right-hand level scale, where it is drawn (see its `Axis` below).
+  const showsLevelAxis =
+    levelAxisSuitsLook(look.style) && liveCurves.length > 0;
+  const levelFormat = hasScene ? levelTickFormat : graphLevelTickFormat;
+  // The foot's row is shared: each side scale's lowest figures stand on it,
+  // on the same baseline as the frequency names (`_graphThemeChart.scss`).
+  // The names keep clear of whichever of those figures are drawn there, by
+  // their widths in the font on screen (`frequencyLabelTicksFor`).
+  const frequencyLabelTicks = useMemo(() => {
+    const floor = svgHeight - padding.bottom;
+    const onFootRow = (y: number) => Math.abs(floor - y) < FOOT_ROW_REACH;
+    const reservedBy = (
+      values: readonly number[],
+      scale: (value: number) => number,
+      format: (value: number) => string,
+    ) => {
+      const widest = Math.max(
+        0,
+        ...values
+          .filter((value) => onFootRow(Number(scale(value))))
+          .map((value) => axisLabelWidth(format(value))),
+      );
+      return SIDE_LABEL_INSET + widest;
+    };
+    return frequencyLabelTicksFor(xScaleFreq, {
+      nameWidth: (hz) => axisLabelWidth(xTickFormat(hz)),
+      reserved: [
+        reservedBy(gainTickValues, yScaleEq, yTickFormat),
+        showsLevelAxis
+          ? reservedBy(liveLevelTickValues, liveLevelScale, levelFormat)
+          : SIDE_LABEL_INSET,
+      ],
+    });
+  }, [
+    xScaleFreq,
+    svgHeight,
+    padding.bottom,
+    gainTickValues,
+    yScaleEq,
+    yTickFormat,
+    xTickFormat,
+    showsLevelAxis,
+    liveLevelTickValues,
+    liveLevelScale,
+    levelFormat,
+  ]);
   const eqGradientStops: IChartGradientStop[] =
     data.find((curve) => curve.id === 'EQ Response')?.line.gradientStops || [];
 
   const svgRef = useRef<SVGSVGElement>(null);
+  // The scale labels take dark ink where what is drawn behind them is bright
+  // (`graphLabelInk.ts`).
+  useEffect(() => {
+    const svg = svgRef.current;
+    return svg ? registerGraphLabels(svg) : undefined;
+  }, []);
   // Which canvas to mount for the live trace. Null is the ordinary look and
   // every way a premium scene can fail; see `useSceneLook`.
   const selectionRef = useRef<
@@ -378,22 +450,23 @@ const Chart = ({
 
           Handed how to draw and not what: the measurement it reads for itself,
           which is what keeps this chart still while the music plays. */}
+      {/* A scene chosen and not drawable right now: its loading or what
+          happened to it, never the 2D trace drawing a standard look in its
+          place (`sceneTrouble.ts`). */}
+      {/* Filling the plot box by its own style, never a size measured
+          before the plot had one. */}
+      {sceneTrouble && <SceneTroubleState trouble={sceneTrouble} />}
       {liveCurves.length > 0 &&
+        !sceneTrouble &&
         (scene ? (
-          // A premium scene owns the whole plot and the 2D trace is not
-          // drawn under it. Every way a scene can fail makes `scene` null
-          // again, and the ordinary canvas below takes over with the look
-          // the store already resolved for it.
-          // The scene itself runs above the pages (`GraphScene`); the plot
-          // says where it is and shows its loading.
+          // A scene owns the whole plot and the 2D trace is not drawn under
+          // it. The scene itself runs above the pages (`GraphScene`); the
+          // plot says where it is and shows its loading.
           <ScenePlot
             scene={scene}
             width={width}
             height={height}
             spectrumRect={sceneSpectrumRect}
-            // A plain drag is the band marquee wherever there are bands to
-            // select, and turning a scene must never cost the equaliser that.
-            dragTurns={!onMarqueeSelect}
             // Clear of the axes: their labels live in the padding inside the
             // drawing, not in its margins.
             inset={{
@@ -412,6 +485,7 @@ const Chart = ({
             offsetLeft={margins.left}
             offsetTop={margins.top}
             isForeground={isLiveOutputForeground}
+            picture={livePicture}
             // Before & after shows the music as it reached the EQ by taking
             // this back out of the reading; nothing else on the canvas uses
             // it, and no other curve on this chart is the whole chain.
@@ -421,6 +495,21 @@ const Chart = ({
             onLegendPlace={setLegendPlace}
           />
         ))}
+      {/* Smart correction's curve forming, where the coverage bars are: over
+          the curves' plot, and not while the response is off it. */}
+      {!isLiveOutputForeground && (
+        <SmartEqDust
+          xScale={xScaleFreq}
+          yScale={yScaleEq}
+          width={svgWidth}
+          height={svgHeight}
+          offsetLeft={margins.left}
+          offsetTop={margins.top}
+          plotLeft={padding.left}
+          plotRight={padding.left + plotWidth}
+          plotBottom={drawingFloor}
+        />
+      )}
       <svg
         ref={svgRef}
         width={svgWidth}
@@ -463,7 +552,12 @@ const Chart = ({
         // Not on a band handle: those are for dragging, and moving the toolbar
         // every time one is touched would be a control that punishes being used.
         onClick={(event) => {
-          if ((event.target as Element).closest?.('.graph-edit-point')) {
+          // The first press of a double click only: the second leaves full
+          // screen, and toggling on it as well flashed the frame on the way.
+          if (
+            event.detail > 1 ||
+            (event.target as Element).closest?.('.graph-edit-point')
+          ) {
             return;
           }
           toggleChromeNow();
@@ -484,8 +578,8 @@ const Chart = ({
           <linearGradient
             id={idOf('chart-eq-spectrum-gradient')}
             gradientUnits="userSpaceOnUse"
-            x1={xScaleFreq(GRAPH_START)}
-            x2={xScaleFreq(GRAPH_END)}
+            x1={xScaleFreq(SPECTRUM_START)}
+            x2={xScaleFreq(SPECTRUM_END)}
             y1={0}
             y2={0}
           >
@@ -534,14 +628,14 @@ const Chart = ({
           <GridLine
             type="vertical"
             scale={xScaleFreq}
-            tickValues={FREQUENCY_MAJOR_TICKS}
+            tickValues={frequencyGrid.major}
             size={svgHeight - padding.bottom}
             transform={`translate(0, ${svgHeight - padding.bottom})`}
           />
           <GridLine
             type="vertical"
             scale={xScaleFreq}
-            tickValues={FREQUENCY_MINOR_TICKS}
+            tickValues={frequencyGrid.minor}
             size={svgHeight - padding.bottom - 20}
             transform={`translate(0, ${svgHeight - padding.bottom - 10})`}
             color={MINOR_RULE_INK}
@@ -573,12 +667,9 @@ const Chart = ({
           waits. */}
         <CoverageOverlay
           xScale={xScaleFreq}
-          yScale={yScaleGain}
-          eqScale={yScaleEq}
           top={drawingPadding.top}
           plotHeight={drawingFloor}
           isResponseHidden={isLiveOutputForeground}
-          isOverScene={Boolean(scene)}
         />
         {selectionBox && (
           <rect
@@ -607,6 +698,15 @@ const Chart = ({
             <Curve key={e.id} data={e} xScale={xScaleFreq} yScale={yScaleEq} />
           ),
         )}
+        {/* The analyser's slope, for a moment after it changes: over the
+          curves, under the pins and the handles (`SlopeLine`). */}
+        <SlopeLine
+          xScale={xScaleFreq}
+          levelScale={liveLevelScale}
+          pivotY={Number(yScaleEq(0))}
+          left={padding.left}
+          right={padding.left + plotWidth}
+        />
         {/* A genre's pins on its Preset line: over the lines, under the
           band handles, so a handle standing on a pin can still be dragged.
           With the grid off too, wherever the line itself is drawn: they
@@ -633,15 +733,6 @@ const Chart = ({
             bottom: plotHeight - 4,
           }}
         />
-        {editablePoints.map((point) => (
-          <EditablePoint
-            key={point.id}
-            point={point}
-            svgRef={svgRef}
-            xScale={xScaleFreq}
-            yScale={yScaleEq}
-          />
-        ))}
         <clipPath id={idOf('chart-clip-path')}>
           <rect x={padding.left} y={0} width={plotWidth} height={plotHeight} />
         </clipPath>
@@ -660,8 +751,11 @@ const Chart = ({
         {/* The scales, in the same group as the lines they label. A decibel axis
           beside a plot with no grid is a ruler with no marks on it. */}
         <g className="chart-grid">
+          {/* Inside the plot's left edge, reading rightward: the graph
+            reaches the side under it (`GRID_AXIS_PADDING`). */}
           <Axis
-            type="left"
+            type="right"
+            className="chart-axis--inside"
             scale={yScaleEq}
             transform={`translate(${padding.left}, 0)`}
             tickValues={gainTickValues}
@@ -679,24 +773,41 @@ const Chart = ({
             is bottom up ... matching those?"). Absent too while no wave is
             drawn — hidden, or a chart of the layers alone (the Gaming Lab's
             Curve stage) — when there is nothing on the plot it measures. */}
-          {levelAxisSuitsLook(look.style) && liveCurves.length > 0 ? (
+          {showsLevelAxis ? (
             <Axis
-              type="right"
+              type="left"
+              className="chart-axis--inside"
               scale={liveLevelScale}
               transform={`translate(${padding.left + plotWidth}, 0)`}
               tickValues={liveLevelTickValues}
-              tickFormat={hasScene ? levelTickFormat : graphLevelTickFormat}
+              tickFormat={levelFormat}
               disableAnimation
             />
           ) : null}
+          {/* Inside the plot's foot, as the side scales are inside its edges
+            (Ivan, 2026-11-16: "too much spacing there"). */}
           <Axis
             type="bottom"
+            className="chart-axis--inside-bottom"
             scale={xScaleFreq}
             transform={`translate(0, ${svgHeight - padding.bottom})`}
             tickValues={frequencyLabelTicks}
             tickFormat={xTickFormat}
           />
         </g>
+        {/* The band handles last, over the scales: a handle dragged to the
+          plot's edge stood under "−40 dB" and its number read through it
+          (Ivan, 2026-11-17: "the graph's nodes have to go above the dB
+          labels"). */}
+        {editablePoints.map((point) => (
+          <EditablePoint
+            key={point.id}
+            point={point}
+            svgRef={svgRef}
+            xScale={xScaleFreq}
+            yScale={yScaleEq}
+          />
+        ))}
       </svg>
     </ChartIdsContext.Provider>
   );

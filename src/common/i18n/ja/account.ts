@@ -15,14 +15,31 @@ const account = {
 
   'account.signIn': 'サインイン',
   'account.signUp': 'アカウントを作成',
-  'account.signInHint':
-    'パスワードはアカウントサービスに直接送られ、アプリ内には一切保存されません。',
-  'account.signUpHint':
-    'そのアドレスに6桁のコードを送ります。ここに入力して完了してください。',
   'account.working': 'しばらくお待ちください…',
   'account.signOut': 'サインアウト',
   'account.signOut.confirm': 'このアカウントからサインアウトしますか？',
   'account.signOut.detail': 'いつでもサインインし直せます。',
+  'account.suspended.failed':
+    '返金を申請できませんでした。もう一度お試しください。',
+  'account.suspended.until': '{date}まで',
+  'account.suspended.daysLeft.other': 'あと {count} 日',
+  'account.suspended.daysLeft.many': 'あと {count} 日',
+  'account.suspended.daysLeft.few': 'あと {count} 日',
+  'account.suspended.daysLeft.one': 'あと {count} 日',
+  'account.suspended.asked':
+    '返金を申請しました：{amount}。アカウントが削除される{date}に返金されます。',
+  'account.suspended.ask': '返金を申請',
+  'account.suspended.maker':
+    'あなたのシーンはギャラリーから外れ、受け取り待ちだった分は取り消されました。',
+  'account.suspended.paid': 'この期間の支払い',
+  'account.suspended.bodyAsked':
+    '規則に違反したため、あなたのアカウントは停止されました。今後は利用も購入もできません。',
+  'account.suspended.bodyNothing':
+    '規則に違反したため、あなたのアカウントは停止されました。今後は利用も購入もできません。{until}にアカウントは削除されます。',
+  'account.suspended.body':
+    '規則に違反したため、あなたのアカウントは停止されました。今後は利用も購入もできません。{from}から{to}までに支払った分の返金を{until}まで申請できます。その日にアカウントは削除されます。',
+  'account.suspended.title': 'アカウントは停止されています',
+  'account.suspended.eyebrow': 'アカウント',
   'account.signOut.detailPlus':
     '再びサインインするまで、ここではあなたのシーンはロックされたままです。',
   'account.signOut.kept': 'このパソコンのものは何も削除されません。',
@@ -34,6 +51,9 @@ const account = {
   'account.scenes.empty':
     '手に入れたシーンはずっとあなたのもので、ここからグラフで再生できます。',
   'account.scenes.playing': '再生中',
+  'account.scenes.unpublished': '公開終了',
+  'account.scenes.unpublishedHint':
+    '作者がギャラリーから取り下げました。引き続きあなたのものです。',
   'account.scenes.play': '{name} をグラフで再生',
   'account.published.title': '公開済み',
   'account.published.live': 'ギャラリーに掲載中',
@@ -49,12 +69,11 @@ const account = {
     '誰にも表示されません。サインインとコードの受け取りにのみ使います',
   'account.field.password': 'パスワード',
   'account.field.passwordHint': '{count} 文字以上',
-  'account.field.name': '名前',
-  'account.field.optional': '任意',
+  'account.field.showPassword': 'パスワードを表示',
+  'account.field.hidePassword': 'パスワードを隠す',
   'account.field.code': 'メールのコード',
 
   'account.code.sent': '{email} に6桁のコードを送りました。',
-  'account.code.confirm': '確認',
   'account.code.sendAgain': 'コードを再送する',
   'account.code.sentAgain': '再送しました',
   'account.code.otherEmail': '別のメールアドレスを使う',
@@ -62,9 +81,11 @@ const account = {
     '届きませんか？迷惑メールフォルダを確認してください。また、このアドレスですでにアカウントがある場合はコードは送られません。代わりにサインインしてください。',
 
   'account.forgot.link': 'パスワードをお忘れですか？',
+  'account.forgot.title': 'パスワードの再設定',
   'account.forgot.lead':
     '登録に使ったアドレスを入力すると、そこにコードを送ります。',
   'account.forgot.submit': 'リセットコードを送る',
+  'account.reset.title': '新しいパスワードを設定',
   'account.reset.sent':
     '{email} に6桁のコードを送りました。ここにコードと新しいパスワードを入力してください。',
   'account.reset.submit': '新しいパスワードを設定',
@@ -98,18 +119,63 @@ const account = {
 
   'account.plus.eyebrow': 'FluidEQ',
 
-  'account.perk.looks': '永久にあなたのものになるシーン。1シーン1クレジット。',
-  'account.perk.visualizers':
-    'ビジュアライザー：メンバーが作ったシーンを、すべてのアカウントに公開。',
   // Signing in with Google, in the browser (main/account/googleSignIn.ts).
   'account.google': 'Googleで続行',
-  'account.or': 'または',
-  'account.google.waiting': 'ブラウザでGoogleのサインインを完了してください。',
+  'account.google.waitingTitle': 'ブラウザで完了してください',
+  'account.google.waitingBody':
+    'Google がブラウザで開いています。そちらで完了すると、FluidEQ が自動でサインインします。',
   'account.google.cancel': 'キャンセル',
+  // The sign-in screens Ivan approved on 2026-11-13 (`AccountWelcome`).
+  'account.welcome.createTitle.one': '{count}つのシーンがあなたを待っています',
+  'account.welcome.createTitle.few': '{count}つのシーンがあなたを待っています',
+  'account.welcome.createTitle.many': '{count}つのシーンがあなたを待っています',
+  'account.welcome.createTitle.other':
+    '{count}つのシーンがあなたを待っています',
+  'account.welcome.createLine.one':
+    '無料アカウントには最初に{count}クレジットが付きます。1クレジットで、ずっと使えるシーンを1つ入手できます。',
+  'account.welcome.createLine.few':
+    '無料アカウントには最初に{count}クレジットが付きます。1クレジットで、ずっと使えるシーンを1つ入手できます。',
+  'account.welcome.createLine.many':
+    '無料アカウントには最初に{count}クレジットが付きます。1クレジットで、ずっと使えるシーンを1つ入手できます。',
+  'account.welcome.createLine.other':
+    '無料アカウントには最初に{count}クレジットが付きます。1クレジットで、ずっと使えるシーンを1つ入手できます。',
+  'account.welcome.step.create': 'アカウントを作成',
+  'account.welcome.step.confirm': 'メールを確認',
+  'account.welcome.step.pick.one': 'シーンを{count}つ選ぶ',
+  'account.welcome.step.pick.few': 'シーンを{count}つ選ぶ',
+  'account.welcome.step.pick.many': 'シーンを{count}つ選ぶ',
+  'account.welcome.step.pick.other': 'シーンを{count}つ選ぶ',
+  'account.welcome.backTitle': 'おかえりなさい',
+  'account.welcome.backLine':
+    'シーン、クレジット、スタジオのプロジェクトは、そのまま残っています。',
+  'account.welcome.back.scenes':
+    'サインインしたどのコンピューターでもシーンが使えます',
+  'account.welcome.back.credits': 'すぐ使えるクレジット',
+  'account.welcome.back.studio': 'スタジオのシーンとギャラリー',
+  'account.welcome.free':
+    'FluidEQ のイコライザーと音の処理は、アカウントがなくても無料のままです。',
+  'account.google.note':
+    'いちばん早い方法：ワンクリック、覚えるパスワードはありません。',
+  'account.or.email': 'またはメールアドレスで',
+  'account.signUp.withEmail': 'メールでアカウントを作成',
+  'account.signIn.withEmail': 'メールでサインイン',
+  'account.signUp.terms':
+    'アカウントを作成すると、規約とプライバシーポリシーに同意したことになります。',
+  'account.code.step': 'ステップ 2/3',
+  'account.code.title': 'メールを確認してください',
+  'account.code.confirmEmail': 'メールアドレスを確認',
   'account.error.googleUnfinished':
     'Googleでのサインインが完了しませんでした。もう一度試すか、メールアドレスでサインインしてください。',
   'account.google.doneTitle': 'サインインしました',
   'account.google.doneBody': 'このタブを閉じてFluidEQに戻れます。',
+  'account.google.doneInvite.one':
+    '新しいアカウントには、FluidEQ のシーンに使える無料クレジットが {count} 付きます。',
+  'account.google.doneInvite.few':
+    '新しいアカウントには、FluidEQ のシーンに使える無料クレジットが {count} 付きます。',
+  'account.google.doneInvite.many':
+    '新しいアカウントには、FluidEQ のシーンに使える無料クレジットが {count} 付きます。',
+  'account.google.doneInvite.other':
+    '新しいアカウントには、FluidEQ のシーンに使える無料クレジットが {count} 付きます。',
   'account.google.failedTitle': 'サインインが完了しませんでした',
   'account.google.failedBody':
     'FluidEQに戻ってもう一度試すか、メールアドレスでサインインしてください。',

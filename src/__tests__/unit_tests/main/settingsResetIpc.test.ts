@@ -10,7 +10,6 @@ import os from 'os';
 import path from 'path';
 import ts from 'typescript';
 import type { IpcMainInvokeEvent, WebContents } from 'electron';
-import { readGpuPreference, writeGpuPreference } from 'main/graphicsPreference';
 import {
   registerSettingsResetIpc,
   SETTINGS_RESET_CHANNEL,
@@ -87,7 +86,6 @@ describe('resetting the settings main keeps', () => {
   beforeEach(() => {
     folder = fs.mkdtempSync(path.join(os.tmpdir(), 'fluideq-reset-'));
     writeMotionPreference(folder, 'reduced');
-    writeGpuPreference(folder, 'high');
     mockLogin.openAtLogin = true;
     mockLogin.refuse = false;
     owner = contents();
@@ -112,7 +110,6 @@ describe('resetting the settings main keeps', () => {
     askFrom(owner);
 
     expect(readMotionPreference(folder)).toBe('full');
-    expect(readGpuPreference(folder)).toBe('auto');
     expect(mockLogin.openAtLogin).toBe(false);
     expect(deps.resetDesktopBackgrounds).toHaveBeenCalledTimes(1);
     expect(deps.resetLighting).toHaveBeenCalledTimes(1);
@@ -215,7 +212,6 @@ describe('resetting the settings main keeps', () => {
     );
 
     expect(readMotionPreference(folder)).toBe('reduced');
-    expect(readGpuPreference(folder)).toBe('high');
     expect(mockLogin.openAtLogin).toBe(true);
     expect(deps.resetDesktopBackgrounds).not.toHaveBeenCalled();
     expect(deps.resetEngineKey).not.toHaveBeenCalled();
@@ -233,7 +229,6 @@ const REPO = path.resolve(__dirname, '../../../..');
 
 /** Put back by "Reset all settings" (`main/ipc/settingsReset.ts`). */
 const RESET_FILES = [
-  'graphics.json',
   'motion.json',
   'desktop-backgrounds.json',
   'lighting.json',
@@ -252,6 +247,8 @@ const KEPT_FILES = [
   // Which outputs a game's own sound has borrowed, so the music sound comes
   // back when the game ends: reset away, a game left playing kept its sound.
   'game-sound.json',
+  // Each microphone's own rack and profile, the sound people hear of you.
+  'mic-sound.json',
   'output-design-profiles-v1.json',
   'output-dsp-profiles-v1.json',
   // The engine and the outputs.
@@ -274,12 +271,22 @@ const KEPT_FILES = [
   'studio-notes.json',
   'studio-agent.json',
   'my-curves.json',
+  'user-presets.json',
   // The account, what it owns, and what it has agreed to or been told.
   'account.json',
   'entitlement.json',
+  // Plus, the scene subscription, as the server last answered it
+  // (`subscriptionRecord.ts`): reset away, a member would read as not
+  // subscribed and their scenes' downloads would be judged ended.
+  'plus-subscription.json',
   'scene-store.json',
-  'version-pins.json',
   'publications.json',
+  // Which version went out from each project folder here, and what the
+  // folder held then: a record of what was published, not a choice.
+  'studio-published.json',
+  // And which folders were compared with what came back and found edited
+  // since: bookkeeping that spares reading a whole scene at every launch.
+  'studio-published-checked.json',
   'catalogue.json',
   'rejected.json',
   'removed.json',
@@ -295,10 +302,20 @@ const KEPT_FILES = [
   'bug-report-mark.json',
   'unattended-update.json',
   'computer-id.json',
+  // The day the engine was last counted (`engineCount.ts`): reset away, the
+  // same computer would be counted twice that day, and the totals are daily.
+  'engine-count.json',
   'listening-ledger.json',
   'usage-ledger.json',
   'scene-plays.json',
   'opra-version.json',
+  // When the OPRA library was last checked and its validators
+  // (`opraFeed.ts`): reset away, the next launch would ask GitHub again
+  // inside the day and lose the rate limit's reset time.
+  'opra-feed.json',
+  // The launches that ended in a fatal error (`startFailures.ts`): reset
+  // away mid-loop, a FluidEQ that cannot start would never reach the report.
+  'start-failures.json',
   'index.json',
 ];
 
@@ -306,6 +323,9 @@ const KEPT_FILES = [
 const NOT_SETTING_FILES = [
   // The Linux engine's current hardware/route snapshot, not a saved choice.
   'outputs.json',
+  // What 2.4 and 2.5 pinned an older scene version with: named now only so
+  // the launch can take it away (`keptVersions.ts`, 22a9cb0a0), never kept.
+  'version-pins.json',
   // Inside a Studio project, a scene or a chat's own folder.
   'pack.json',
   'scene.json',
@@ -316,13 +336,47 @@ const NOT_SETTING_FILES = [
   // The message being written to Claude, beside its chat: the member's own
   // words, which no reset may take.
   'draft.json',
-  'codex.json',
   'limits.json',
   'meta.json',
   'fluideq-mcp.json',
+  // A chat's own: the queue, the member's own words like the draft; and what
+  // holds a chat across a restart in development - the helper's address, what
+  // it left, and what the chat knew - which is running state, not a choice.
+  'queued.json',
+  'relay.json',
+  'relay-left.json',
+  'relay-sessions.json',
+  // The tools a chat's member allowed always, kept in that chat's own folder
+  // (`chatAsks.ts`), and the conversations of the removed Animator chats,
+  // kept so they never show as the scene's earlier chats
+  // (`oldAnimatorChats.ts`).
+  'allowed-tools.json',
+  'retired-sessions.json',
+  // The settings file a chat in a scene from outside starts with, which
+  // puts every command and outside tool to the member (`chatLaunch.ts`):
+  // written by FluidEQ at each launch, never chosen by the member.
+  'careful-settings.json',
+  // An animation's undo history inside its Studio project
+  // (`animationHistory.ts`): the member's work, not a remembered choice.
+  'state.json',
+  'animation.json',
+  // What Claude Code said it offers, kept until the next start asks it again,
+  // and the settings file that keeps the member's hooks out of that ask
+  // (`claudeModels.ts`): a cache and a launch file, not a choice.
+  'claude-models.json',
+  'claude-models-settings.json',
+  // Whether the member's Higgsfield is connected, as Claude Code last
+  // answered (`higgsfieldWatch.ts`): a cache asked again on every ask.
+  'higgsfield.json',
   // Another program's sign-in, read where it keeps it.
   '.credentials.json',
-  'auth.json',
+  // FluidWallpapers' own list of the projects it adopted from FluidEQ, read
+  // in FluidWallpapers' data folder and never written by FluidEQ
+  // (`fluidWallpapersStudio.ts`): another program's file, not a choice.
+  'studio-adopted.json',
+  // The gallery's public catalog as last downloaded (`sceneCatalog.ts`): a
+  // copy of what the server publishes, fetched again when it changes.
+  'scene-catalog.json',
   // Exports and project files the listener saves where they choose.
   'fluideq.json',
   'fluideq-dsp.json',

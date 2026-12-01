@@ -222,6 +222,47 @@ describe('DspPanel presets, isolates and monitors', () => {
   });
 
   /**
+   * The Normalizer stands beside the presets like the crossfade (Ivan,
+   * 2026-11-15: "si el usuario lo pone on no debe decir custom ya que es
+   * independiente"): a pick keeps it, and switching it keeps the pick's name.
+   */
+  it('does not change the Normalizer when a DSP preset is chosen', async () => {
+    mockSetVoicing.mockResolvedValue(undefined);
+    const active: IDspSettings = {
+      ...DSP_DEFAULTS,
+      normalizer: { mode: 'loudness', truePeakDbtp: -2, targetLufs: -16 },
+    };
+    const { onChange } = renderPanel(active);
+    fireEvent.click(screen.getByRole('button', { name: 'Presets' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('menuitemradio', { name: /^Rock\s/i }));
+    });
+    const next = onChange.mock.calls[0][0] as IDspSettings;
+    expect(next.presetId).toBe('rock');
+    expect(next.normalizer).toEqual(active.normalizer);
+  });
+
+  it('keeps the preset named when the Normalizer is switched on', () => {
+    const rock = DSP_PRESETS.find((preset) => preset.id === 'rock');
+    if (!rock) {
+      throw new Error('the Rock chain is missing from the catalogue');
+    }
+    // POSITIVE CONTROL: the rack really is named Rock, with the Normalizer off.
+    expect(rock.settings.presetId).toBe('rock');
+    expect(rock.settings.normalizer.mode).toBe('off');
+    const { container, onChange } = renderPanel(rock.settings);
+    fireEvent.click(
+      container.querySelector('[data-dsp-section="normalizer"]') as HTMLElement,
+    );
+    // Library playback owns the rack here, so the Library's own mode names.
+    fireEvent.click(screen.getByRole('button', { name: 'True Peak' }));
+    const { calls } = onChange.mock;
+    const next = calls[calls.length - 1][0] as IDspSettings;
+    expect(next.normalizer.mode).toBe('truePeak');
+    expect(next.presetId).toBe('rock');
+  });
+
+  /**
    * The header says what the rack is doing, not what was asked for: the Room
    * takes every channel to place them around the head, so while it is on the
    * switch reads All channels and holds still.
@@ -340,7 +381,7 @@ describe('DspPanel presets, isolates and monitors', () => {
 
   it('keeps the filter preset at the left of its header', () => {
     const { container } = renderPanel();
-    fireEvent.click(screen.getByRole('button', { name: /Denoise/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Denoise$/i }));
     const header = container.querySelector('#dsp-denoise .dsp-card-header');
     expect(header).not.toBeNull();
     const visible = Array.from(header?.children ?? []).filter(
@@ -352,7 +393,7 @@ describe('DspPanel presets, isolates and monitors', () => {
 
   it('toggles a processor without disturbing the others', () => {
     const { onChange } = renderPanel();
-    fireEvent.click(screen.getByRole('button', { name: /Exciter/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Exciter$/i }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Exciter' }));
     const next = onChange.mock.calls[0][0] as IDspSettings;
     expect(next.exciter.enabled).toBe(true);
@@ -366,7 +407,7 @@ describe('DspPanel presets, isolates and monitors', () => {
       eq: { ...DSP_DEFAULTS.eq, enabled: true, isolate: true },
     };
     const { onChange, onCommit } = renderPanel(active);
-    fireEvent.click(screen.getByRole('button', { name: /Equaliser/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Equaliser$/i }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Equaliser' }));
     const next = onChange.mock.calls[0][0] as IDspSettings;
     expect(next.eq.enabled).toBe(false);
@@ -380,7 +421,7 @@ describe('DspPanel presets, isolates and monitors', () => {
       exciter: { ...DSP_DEFAULTS.exciter, enabled: true, isolate: true },
     };
     const { onChange, onCommit } = renderPanel(active);
-    fireEvent.click(screen.getByRole('button', { name: /Exciter/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Exciter$/i }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Exciter' }));
     const next = onChange.mock.calls[0][0] as IDspSettings;
     expect(next.exciter.enabled).toBe(false);
@@ -394,7 +435,7 @@ describe('DspPanel presets, isolates and monitors', () => {
       denoise: { ...DSP_DEFAULTS.denoise, enabled: true, isolate: true },
     };
     const { onChange, onCommit } = renderPanel(active);
-    fireEvent.click(screen.getByRole('button', { name: /Denoise/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Denoise$/i }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Denoise' }));
     const next = onChange.mock.calls[0][0] as IDspSettings;
     expect(next.denoise.enabled).toBe(false);
@@ -408,8 +449,8 @@ describe('DspPanel presets, isolates and monitors', () => {
       eq: { ...DSP_DEFAULTS.eq, enabled: true, isolate: true },
     };
     const { onChange, onCommit } = renderPanel(active);
-    fireEvent.click(screen.getByRole('button', { name: /Equaliser/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Exciter/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Equaliser$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Exciter$/i }));
     const next = onChange.mock.calls[0][0] as IDspSettings;
     expect(next.eq.isolate).toBe(false);
     expect(onCommit).toHaveBeenCalled();
@@ -421,8 +462,8 @@ describe('DspPanel presets, isolates and monitors', () => {
       exciter: { ...DSP_DEFAULTS.exciter, enabled: true, isolate: true },
     };
     const { onChange, onCommit } = renderPanel(active);
-    fireEvent.click(screen.getByRole('button', { name: /Exciter/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Maximizer/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Exciter$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Maximizer$/i }));
     const next = onChange.mock.calls[0][0] as IDspSettings;
     expect(next.exciter.isolate).toBe(false);
     expect(onCommit).toHaveBeenCalled();
@@ -434,8 +475,8 @@ describe('DspPanel presets, isolates and monitors', () => {
       denoise: { ...DSP_DEFAULTS.denoise, enabled: true, isolate: true },
     };
     const { onChange, onCommit } = renderPanel(active);
-    fireEvent.click(screen.getByRole('button', { name: /Denoise/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Maximizer/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Denoise$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Maximizer$/i }));
     const next = onChange.mock.calls[0][0] as IDspSettings;
     expect(next.denoise.isolate).toBe(false);
     expect(onCommit).toHaveBeenCalled();
@@ -454,7 +495,7 @@ describe('DspPanel presets, isolates and monitors', () => {
       bassPunch: { ...DSP_DEFAULTS.bassPunch, enabled: true, isolate: true },
     };
     const { onChange, onCommit } = renderPanel(active);
-    fireEvent.click(screen.getByRole('button', { name: /Bass Punch/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Bass Punch$/i }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Bass Punch' }));
     const next = onChange.mock.calls[0][0] as IDspSettings;
     expect(next.bassPunch.enabled).toBe(false);
@@ -468,7 +509,7 @@ describe('DspPanel presets, isolates and monitors', () => {
       bassForge: { ...DSP_DEFAULTS.bassForge, enabled: true, isolate: true },
     };
     const { onChange, onCommit } = renderPanel(active);
-    fireEvent.click(screen.getByRole('button', { name: /Bass Forge/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Bass Forge$/i }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Bass Forge' }));
     const next = onChange.mock.calls[0][0] as IDspSettings;
     expect(next.bassForge.enabled).toBe(false);
@@ -482,8 +523,8 @@ describe('DspPanel presets, isolates and monitors', () => {
       bassPunch: { ...DSP_DEFAULTS.bassPunch, enabled: true, isolate: true },
     };
     const { onChange, onCommit } = renderPanel(active);
-    fireEvent.click(screen.getByRole('button', { name: /Bass Punch/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Maximizer/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Bass Punch$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Maximizer$/i }));
     const next = onChange.mock.calls[0][0] as IDspSettings;
     expect(next.bassPunch.isolate).toBe(false);
     expect(onCommit).toHaveBeenCalled();
@@ -495,8 +536,8 @@ describe('DspPanel presets, isolates and monitors', () => {
       bassForge: { ...DSP_DEFAULTS.bassForge, enabled: true, isolate: true },
     };
     const { onChange, onCommit } = renderPanel(active);
-    fireEvent.click(screen.getByRole('button', { name: /Bass Forge/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Maximizer/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Bass Forge$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Maximizer$/i }));
     const next = onChange.mock.calls[0][0] as IDspSettings;
     expect(next.bassForge.isolate).toBe(false);
     expect(onCommit).toHaveBeenCalled();
@@ -518,8 +559,8 @@ describe('DspPanel presets, isolates and monitors', () => {
       bassForge: { ...DSP_DEFAULTS.bassForge, enabled: true, isolate: true },
     };
     const { onChange } = renderPanel(active);
-    fireEvent.click(screen.getByRole('button', { name: /Bass Forge/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Maximizer/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Bass Forge$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Maximizer$/i }));
     const next = onChange.mock.calls[0][0] as IDspSettings;
     expect(next.bassForge.isolate).toBe(false);
     expect(next.presetId).toBe('rock');

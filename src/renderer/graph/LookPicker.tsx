@@ -4,62 +4,92 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react';
 import Chevron from '../icons/Chevron';
 import LookIcon from '../icons/LookIcon';
 import SceneLookIcon from '../icons/SceneLookIcon';
-import { findGalleryScene } from '../plus/galleryStore';
+import { useGalleryFinder } from '../plus/galleryStore';
+import { useFluidEqHelpers } from '../plus/sceneStore';
 import { useCustomLooks } from '../utils/customLooks';
 import { useHoldGraphAutoCycle } from '../utils/graphAutoCycle';
 import { getSelectableLooks, useGraphPalette } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
+import { setLookSort, useLookSorts } from '../utils/lookOrder';
 import {
   isUnseenSceneVersion,
   useSeenSceneVersions,
 } from '../utils/seenSceneVersions';
 import {
+  listedLookOf,
   useLockedMemberScenes,
   useUsableMemberScenes,
 } from '../utils/memberScenes';
 import {
   refreshScenePacks,
+  useAwayScenes,
   useLockedScenes,
   useUsableScenes,
 } from '../utils/scenePacks';
-import AnchoredMenu, { isInsideAnchoredMenu } from '../widgets/AnchoredMenu';
+import { isInsideAnchoredMenu } from '../widgets/AnchoredMenu';
 import LookPickerBody from './LookPickerBody';
+import LookPickerWindow from './LookPickerWindow';
+import { shippedStillOf, useStillKind } from './lookStills/shippedStill';
+import { useStandardLookInk } from './standardLookInk';
+import { fetchShippedStills } from './lookStills/stillFetch';
+import {
+  freshnessOf,
+  isStylePlace,
+  keepFrom,
+  keepSceneIn,
+  keepStyleIn,
+  type TPickerFrom,
+  type TPickerPlace,
+  type TPickerView,
+} from './lookPickerFilter';
 import {
   buildPlusRows,
   buildStyleRows,
   type IPlusRow,
   type IStyleRow,
-  type TPlusFilter,
-  type TStyleFilter,
 } from './lookPickerRows';
-import { PICK, walkPicker } from './lookPickerParts';
+import { followPlaying } from './lookPickerFollow';
+import { walkPicker } from './lookPickerParts';
 import '../styles/LookPicker.scss';
 
 /**
- * The graph's style picker: the standard styles and the Plus visualizers side
- * by side, each filed and filterable, over one search.
+ * The graph's look picker: every standard style and scene, laid out as the
+ * Library is (Ivan, 2026-11-19) - places down a rail, who made a look in tabs
+ * of its own, the looks as pictures - over one search (`LookPickerBody`).
  *
  * It was a single 268px list, which was fine for forty styles and is not for a
  * collection that grows every week: the Plus scenes sat at the bottom of the
  * styles, a picture's worth of scene was a sixteen-pixel glyph, and there was
- * no way to ask for "something with water in it". Two columns let each half
- * be what it is — a style is a shape, read by its drawing; a visualizer is a
- * picture, read by its thumbnail — and a filter over each lets the list grow
- * without growing longer to scroll.
+ * no way to ask for "something with water in it". Two columns with rows of
+ * filter pills came next, and the pills wrapped into two rows with the makers
+ * mixed in among the categories; the rail names every place with its count.
  *
  * `graph-look-menu` stays on the window: the graph's idle chrome stays up while
  * the pointer is in it. The auto-cycle waits while it is open
  * (`useHoldGraphAutoCycle`).
  */
 
-/** Remembered for the session, so reopening lands where it was left. */
-let lastStyleFilter: TStyleFilter = 'all';
-let lastPlusFilter: TPlusFilter = 'all';
+/**
+ * Remembered for the session, so reopening lands where it was left. The
+ * order is the arrows' as well, so it is kept where they read it
+ * (`lookOrder.ts`).
+ */
+let lastPlace: TPickerPlace = 'everything';
+let lastFrom: TPickerFrom = 'all';
+let lastView: TPickerView = 'grid';
 
 interface ILookPickerProps {
   /** The selection, not the resolved look: a draft's id is in neither list. */
@@ -102,8 +132,11 @@ const LookPicker = ({
   const palette = useGraphPalette();
   const usable = useUsableScenes();
   const locked = useLockedScenes();
+  const away = useAwayScenes();
   const members = useUsableMemberScenes();
   const lockedMembers = useLockedMemberScenes();
+  const fluidEqHelpers = useFluidEqHelpers();
+  const findInGallery = useGalleryFinder();
   // Read for its changes: a look played at a new version loses its mark.
   useSeenSceneVersions();
 
@@ -113,8 +146,17 @@ const LookPicker = ({
   }
   useHoldGraphAutoCycle(isOpen);
   const [query, setQuery] = useState('');
-  const [styleFilter, setStyleFilter] = useState(lastStyleFilter);
-  const [plusFilter, setPlusFilter] = useState(lastPlusFilter);
+  const [place, setPlace] = useState(lastPlace);
+  const [from, setFrom] = useState(lastFrom);
+  const sorts = useLookSorts();
+  const [view, setView] = useState(lastView);
+  // What counts as new is decided as the picker opens, not while it is open.
+  const [openedAt, setOpenedAt] = useState<number | undefined>(undefined);
+  // Whether the window still shows the playing look, from the opening until
+  // the reader looks elsewhere (`followPlaying`).
+  const [follow, setFollow] = useState(false);
+  const following = isOpen && follow;
+  const [body, setBody] = useState<HTMLDivElement | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -122,26 +164,53 @@ const LookPicker = ({
   const styleRows = useMemo(
     () =>
       buildStyleRows(
-        getSelectableLooks(customLooks, palette, usable, members),
+        getSelectableLooks(customLooks, palette, usable, members, away),
         t,
       ),
-    [customLooks, palette, usable, members, t],
+    [customLooks, palette, usable, members, away, t],
   );
-  // Rebuilt on every opening as well: the gallery's filing is read, not
-  // subscribed to, and a scene browsed in the gallery since should file there.
+  // The standard looks' stills fetched while the picker is still shut, in
+  // the colours the window wears, so its first frame finds every one in
+  // memory and paints the whole grid at once (`ShippedLookStill`). In the
+  // colours the tiles draw them in, which while a scene lends the window its
+  // own are the window's own (`useStandardLookInk`).
+  const standardInk = useStandardLookInk();
+  const stillKind = useStillKind(standardInk);
+  useEffect(() => {
+    fetchShippedStills(
+      styleRows.flatMap((row) => {
+        const file = shippedStillOf(row.look, stillKind);
+        return file ? [file] : [];
+      }),
+    );
+  }, [styleRows, stillKind]);
+  // Rebuilt whenever a gallery list changes, open or not: the marks, sorts
+  // and categories are the gallery's word, and the Scenes tab and this
+  // window read the same lists (`useGalleryFinder`).
   const plusRows = useMemo(
     () =>
       buildPlusRows({
         usable,
         locked,
+        away,
         members,
         lockedMembers,
         locale,
         t,
-        findInGallery: findGalleryScene,
+        findInGallery,
+        fluidEqHelpers,
       }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- isOpen re-reads the gallery store
-    [usable, locked, members, lockedMembers, locale, t, isOpen],
+    [
+      usable,
+      locked,
+      away,
+      members,
+      lockedMembers,
+      locale,
+      t,
+      findInGallery,
+      fluidEqHelpers,
+    ],
   );
 
   const close = useCallback((refocus: boolean) => {
@@ -169,9 +238,23 @@ const LookPicker = ({
         return;
       }
       const menu = searchRef.current?.closest('[data-anchored-menu]');
-      if (menu?.contains(document.activeElement)) {
-        walkPicker(event, menu);
+      if (!menu?.contains(document.activeElement)) {
+        return;
       }
+      // The window opens with the keyboard on the playing tile, and a
+      // letter typed there is still a search: the caret moves to the box
+      // before the key's character lands, so the character lands in it.
+      const typed =
+        event.key.length === 1 &&
+        event.key !== ' ' &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey;
+      if (typed && !(document.activeElement instanceof HTMLInputElement)) {
+        searchRef.current?.focus();
+        return;
+      }
+      walkPicker(event, menu);
     };
     document.addEventListener('pointerdown', onPointer);
     document.addEventListener('keydown', onKey);
@@ -181,24 +264,17 @@ const LookPicker = ({
     };
   }, [isOpen, close]);
 
-  /**
-   * On arrival: the caret in the search and each column scrolled to its chosen
-   * row. A ref rather than an effect on `isOpen`, because AnchoredMenu draws
-   * nothing until it has placed the window, so on the render that opens it
-   * none of this exists yet.
-   */
-  const arrive = useCallback((columns: HTMLDivElement | null) => {
-    if (!columns) {
-      return;
+  // On arrival, and through every change to the list while the window is
+  // open, the playing look's tile is kept centred and focused until the
+  // reader takes over (`followPlaying`). The body is state, not a ref read
+  // on `isOpen`, because AnchoredMenu draws nothing until it has placed the
+  // window, so on the render that opens it none of this exists yet.
+  useLayoutEffect(() => {
+    if (!following || !body) {
+      return undefined;
     }
-    searchRef.current?.focus();
-    const chosen = columns.querySelector<HTMLElement>(
-      `${PICK}[aria-pressed="true"]`,
-    );
-    if (chosen && typeof chosen.scrollIntoView === 'function') {
-      chosen.scrollIntoView({ block: 'center' });
-    }
-  }, []);
+    return followPlaying(body, () => setFollow(false));
+  }, [following, body]);
 
   const choose = (lookId: string) => {
     onChoose(lookId);
@@ -208,6 +284,8 @@ const LookPicker = ({
   const toggle = () => {
     if (!isOpen) {
       setQuery('');
+      setOpenedAt(Date.now());
+      setFollow(true);
       // Opening the looks is when a newer version of one is worth having.
       // The list opens from what is held; whatever changed arrives through
       // the stores' own announcements, marked "New".
@@ -216,20 +294,67 @@ const LookPicker = ({
     setIsOpen(!isOpen);
   };
 
-  const chooseStyleFilter = (filter: TStyleFilter) => {
-    lastStyleFilter = filter;
-    setStyleFilter(filter);
+  // Pressing a place leaves the search: a place is a way of asking too. A
+  // family of styles leaves the From tab too: From is not offered there, so
+  // its counts in the rail are every maker's, and the tab must not come
+  // back to narrow the next place the rail just counted unnarrowed.
+  // A place, a maker tab or a search is the reader looking somewhere else:
+  // the playing look stops being followed. A new order or view is the same
+  // looks laid out again, and the playing one is still what is shown.
+  const choosePlace = (next: TPickerPlace) => {
+    setFollow(false);
+    lastPlace = next;
+    setPlace(next);
     setQuery('');
+    if (isStylePlace(next)) {
+      lastFrom = 'all';
+      setFrom('all');
+    }
   };
-  const choosePlusFilter = (filter: TPlusFilter) => {
-    lastPlusFilter = filter;
-    setPlusFilter(filter);
-    setQuery('');
+  const search = (next: string) => {
+    setFollow(false);
+    setQuery(next);
+  };
+  const chooseFrom = (next: TPickerFrom) => {
+    setFollow(false);
+    lastFrom = next;
+    setFrom(next);
+  };
+  const chooseView = (next: TPickerView) => {
+    lastView = next;
+    setView(next);
   };
 
+  // The row the selection is shown as: a publisher's own copy of one of
+  // FluidEQ's scenes is that scene's row (`listedLookOf`), so the pill names
+  // it and the window marks it as playing.
+  const shown = listedLookOf(value, members, usable);
   const current: IStyleRow | IPlusRow | undefined =
-    styleRows.find((row) => row.id === value) ??
-    plusRows.find((row) => row.id === value);
+    styleRows.find((row) => row.id === shown) ??
+    plusRows.find((row) => row.id === shown);
+
+  // THE WINDOW OPENS ON THE LOOK THAT IS PLAYING (Ivan, 2026-11-24 and
+  // 11-26). The place and maker tab left last time are kept when they hold
+  // it; otherwise the window stands on the look's own place, every maker.
+  // Decided in the render while the look is followed, not once as the
+  // window opens: the rows are rebuilt from the gallery while it is open,
+  // and a look whose row arrived after the press was decided without.
+  if (following && current) {
+    const shows =
+      'look' in current
+        ? keepStyleIn(current, place)
+        : keepSceneIn(current, place, freshnessOf(current, openedAt));
+    if (!shows) {
+      const own: TPickerPlace =
+        'look' in current ? current.family : 'all-scenes';
+      lastPlace = own;
+      setPlace(own);
+    }
+    if (!keepFrom(current, from)) {
+      lastFrom = 'all';
+      setFrom('all');
+    }
+  }
 
   return (
     <div
@@ -297,30 +422,32 @@ const LookPicker = ({
         )}
         {!trigger && <Chevron className="arrow" />}
       </button>
-      <AnchoredMenu
+      <LookPickerWindow
         anchor={rootRef.current}
         isOpen={isOpen}
-        className="graph-look-menu look-picker__menu"
-        role="dialog"
         ariaLabel={t('graph.picker.label')}
-        maxHeight={600}
       >
         <LookPickerBody
-          value={value}
+          value={shown}
           styleRows={styleRows}
           plusRows={plusRows}
           query={query}
-          styleFilter={styleFilter}
-          plusFilter={plusFilter}
-          onQuery={setQuery}
-          onStyleFilter={chooseStyleFilter}
-          onPlusFilter={choosePlusFilter}
+          place={place}
+          from={from}
+          sorts={sorts}
+          view={view}
+          openedAt={openedAt}
+          onQuery={search}
+          onPlace={choosePlace}
+          onFrom={chooseFrom}
+          onSort={setLookSort}
+          onView={chooseView}
           onChoose={choose}
           searchRef={searchRef}
-          columnsRef={arrive}
+          bodyRef={setBody}
           onLeave={() => close(false)}
         />
-      </AnchoredMenu>
+      </LookPickerWindow>
     </div>
   );
 };

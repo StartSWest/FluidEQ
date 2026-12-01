@@ -32,16 +32,23 @@ const look: Partial<Dictionary> = {
   'look.texture.scales': 'Schuppen',
   'look.texture.chevron': 'Chevron',
   'look.texture.static': 'Korn',
+  'look.texture.bricks': 'Ziegel',
+  'look.texture.honeycomb': 'Waben',
+  'look.texture.waves': 'Wellen',
+  'look.texture.speakers': 'Lautsprecher',
   'look.texture.image': 'Bild',
   'look.texture.replace': 'Bild ändern',
+  'look.texture.fit': 'Anpassung',
+  'look.texture.fit.cover': 'Ganzes Bild',
+  'look.texture.fit.tile': 'Gekachelt',
+  'look.texture.tileSize': 'Kachelgröße',
+  'look.texture.motion': 'Bewegt sich mit der Musik',
+  'look.texture.motionHint':
+    'Driftet leicht, schneller, wenn die Musik anzieht, und auf jedem Beat. Still, solange Bewegung reduziert ist.',
   'look.texture.tooBig':
     'Dieses Bild ist zu groß zum Speichern. Wählen Sie ein kleineres.',
   'look.texture.unreadable':
     'Diese Datei konnte nicht als Bild gelesen werden.',
-  'look.tilt': 'Neigung',
-  'look.tiltHint':
-    'Dezibel pro Oktave. Kippt die Anzeige zu den Höhen, damit eine ausgewogene Mischung gerade erscheint.',
-  'look.tiltValue': '{value} dB/Okt',
   'look.channels': 'Kanäle',
   'look.channels.joined': 'Zusammen',
   'look.channels.split': 'Links & rechts',
@@ -53,6 +60,8 @@ const look: Partial<Dictionary> = {
   'look.pickForm': 'Oben eine Form wählen oder die Leertaste drücken.',
   'look.colourBy': 'Einfärben nach',
   'look.palette.cycle': 'Färbung',
+  'look.palette.needsSecond':
+    'Wählen Sie im Menü unter Farbton eine zweite Farbe, um den Look nach Frequenz, Pegel oder Hitze einzufärben',
   'look.palette.flat': 'Einheitlich',
   'look.palette.flatHint': 'Eine Farbe für die gesamte Form',
   'look.palette.frequency': 'Frequenz',
@@ -74,9 +83,15 @@ const look: Partial<Dictionary> = {
   'look.removeColour': 'Farbe {number} entfernen',
   'look.custom': 'Benutzerdefiniert',
   'look.customColour': 'Eine andere Farbe',
-  'look.reset': 'Zurücksetzen',
-  'look.addColour': 'Farbe hinzufügen',
-  'look.addColourHint': 'Eine Farbe am Ende des Verlaufs hinzufügen',
+  'look.gradients': 'Verläufe',
+  'look.windowColours': 'Farben des Fensters',
+  'look.gradientHint':
+    'Klicken Sie auf den Balken, um eine Farbe hinzuzufügen. Ziehen Sie eine, um sie zu verschieben.',
+  'look.gradientFull': 'Ein Verlauf fasst bis zu {count} Farben.',
+  'look.axis.bass': 'Bass',
+  'look.axis.treble': 'Höhen',
+  'look.axis.quiet': 'Leise',
+  'look.axis.loud': 'Laut',
   'look.pieces': 'Teile',
   'look.gap': 'Abstand',
   'look.continuous': 'Diese Form wird als durchgehende Figur gezeichnet',
@@ -88,15 +103,13 @@ const look: Partial<Dictionary> = {
   'look.stroked': 'Kontur',
   'look.fill': 'Füllung',
   'look.weight': 'Stärke',
-  'look.rainbow': 'Bunt',
   'look.glow': 'Leuchten',
   'look.off': 'Aus',
   'look.glowHint': 'Wie stark die Form im Takt wächst und aufleuchtet.',
-  'look.needsRainbow': 'Benötigt den Bunten Modus.',
   'look.glowNotForForm': 'Diese Form hat kein Leuchten.',
   'look.rainbowBorder': 'Bunter Rand',
   'look.rainbowBorderHint':
-    'Umrahmt das Diagramm mit einer Farbe, die die Farben des Bunten Modus durchläuft.',
+    'Umrahmt das Diagramm mit einer Farbe, die die Farben des Fensters durchläuft.',
   'look.borderWeight': 'Randstärke',
   'look.litPeaks': 'Leuchtende Spitzen',
   'look.name': 'Name',
@@ -140,6 +153,21 @@ const look: Partial<Dictionary> = {
     'Speichern Sie die Karte und hängen Sie sie an Ihren Beitrag an – keines dieser Netzwerke kann ein Bild aus einem Link ziehen.',
   'support.game.shareSave': 'Karte speichern',
   'support.game.shareCopyCard': 'Karte kopieren',
+  'support.game.cardScore': 'Schlagen Sie mein Fluid-Ergebnis',
+  'support.game.cardStreak': 'Serie',
+  'support.game.cardTagline': 'Kostenloser EQ für Windows, macOS und Linux',
+  'support.game.postX':
+    '{name} ist ein kostenloser, quelloffener systemweiter Equalizer für Windows, macOS und Linux. Stellen Sie einen Ausgang einmal ein, und jede App darauf folgt. {run}',
+  'support.game.postLinkedIn':
+    '{name} ist ein kostenloser, quelloffener systemweiter Equalizer für Windows, macOS und Linux. Jede Einstellung gehört zu dem Ausgang, auf dem sie entstand, also folgt die richtige Abstimmung dem richtigen Gerät, ohne dass Sie etwas umschalten: eine veröffentlichte Messung Ihres genauen Kopfhörers, ausgewählte Klangkurven und ein Auto EQ, der sich den Klang jedes Songs merkt, alles über dem Live-Frequenzgang gezeichnet. {run}',
+  'support.game.postFacebook':
+    'Wenn Ihr Kopfhörer in der Hälfte Ihrer Apps falsch klingt, behebt das hier es ein für alle Mal. {name} ist ein kostenloser, quelloffener systemweiter Equalizer für Windows, macOS und Linux. Stellen Sie jeden Ausgang einmal ein, mit einer Korrektur für Ihr genaues Kopfhörermodell, Klangkurven und einem Auto EQ, der sich den Klang jedes Songs merkt, und er folgt diesem Gerät von selbst. {run}',
+  'support.game.postCopy':
+    '{name} ist ein kostenloser, quelloffener systemweiter Equalizer für Windows, macOS und Linux. Stellen Sie jeden Ausgang einmal ein, mit Kopfhörerkorrektur, Klangkurven und einem Auto EQ, der sich den Klang jedes Songs merkt, und die richtige Abstimmung folgt dem richtigen Gerät von selbst. {run}',
+  'support.game.postRun':
+    'Außerdem steckt ein Rhythmusspiel darin, in dem ich gerade {points} Punkte bei ×{peak} geholt habe.',
+  'support.game.postRunShort':
+    'Darin steckt ein Rhythmusspiel: {points} Punkte bei ×{peak}.',
   'support.game.shareCardCopied': 'Kopiert — einfach einfügen',
   'support.game.shareCopy': 'Text kopieren',
   'support.game.shareCopied': 'Kopiert',
@@ -152,13 +180,14 @@ const look: Partial<Dictionary> = {
   'support.title': 'Die Arbeit unterstützen',
   'support.close': 'Schließen',
   'support.pitch':
-    'FluidEQ ist frei und quelloffen und bleibt es auch — der Quelltext ist öffentlich, Sie können ihn jederzeit kostenlos selbst bauen, und es wird nie etwas mitgeschnitten. Verkauft wird der signierte, sofort lauffähige Build. Wenn es sich einen Platz in Ihrem Setup verdient hat, finanziert ein Beitrag die Zeit, die es am Leben hält, und die nächsten Ideen aus derselben Werkstatt.',
+    'FluidEQ ist frei und quelloffen und bleibt es auch — der Quelltext ist öffentlich, Sie können ihn jederzeit kostenlos selbst bauen, und es wird nie etwas mitgeschnitten. Jeder Build ist signiert, sofort lauffähig und für alle kostenlos – an FluidEQ selbst wird nichts verkauft. Wenn es sich einen Platz in Ihrem Setup verdient hat, finanziert ein Beitrag die Zeit, die es am Leben hält, und die nächsten Ideen aus derselben Werkstatt.',
   'support.craft':
     'Das hier ist die Arbeit eines Einzelnen, gebaut mit sehr viel Liebe und einer unvernünftigen Menge Sorgfalt im Detail. Jedes Panel ist von Hand gezeichnet und durchdiskutiert: wie sich die Kurve auf einen Blick liest, wie ein Menü aufklappt, was ein Regler tut, wenn man langsam zieht, welche Wörter auf einem Knopf stehen. Nichts davon ist eine Standardkomponente mit Anstrich.',
   'support.card': 'Karte oder Wallet',
   'support.card.hint':
     'Sichere Zahlung über Stripe. Öffnet sich im Browser — die App sieht Ihre Kartendaten nie.',
   'support.coffee': 'Spendieren Sie mir einen Kaffee',
+  'support.github': 'Auf GitHub unterstützen',
   'support.coffee.hint':
     'Ein einmaliges Trinkgeld, ohne Konto. Klicken, um es im Browser zu öffnen, oder den Code mit dem Handy scannen.',
   'support.verify': 'Prüfen Sie die Adresse vor dem Senden.',

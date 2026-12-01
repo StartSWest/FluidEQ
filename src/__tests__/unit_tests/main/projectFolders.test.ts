@@ -14,6 +14,8 @@ import path from 'path';
 import { readProject } from '../../../main/memberScenes/project';
 import {
   createProjectFolder,
+  findProjectFolders,
+  findScenesInside,
   folderNameFor,
   sceneIdFor,
 } from '../../../main/memberScenes/projectFolders';
@@ -106,5 +108,33 @@ describe('making a new project', () => {
       reason: 'invalid',
     });
     expect(fs.existsSync(root)).toBe(false);
+  });
+});
+
+describe('the scenes inside a folder', () => {
+  const scene = async (name: string) => {
+    const folder = path.join(root, name);
+    fs.mkdirSync(folder, { recursive: true });
+    fs.writeFileSync(path.join(folder, 'pack.json'), '{}');
+    return folder;
+  };
+
+  it('lists every folder directly inside that holds a scene, in name order', async () => {
+    const ten = await scene('Scene 10');
+    const two = await scene('Scene 2');
+    fs.mkdirSync(path.join(root, 'notes'));
+    fs.mkdirSync(path.join(root, '.hidden'));
+    fs.writeFileSync(path.join(root, '.hidden', 'pack.json'), '{}');
+    expect(await findScenesInside(root)).toEqual([two, ten]);
+    // Opened as a whole, the same folder stands for those scenes.
+    expect(await findProjectFolders(root)).toEqual([two, ten]);
+  });
+
+  it('finds none in a folder without scenes or one that is not there', async () => {
+    fs.mkdirSync(path.join(root, 'notes'), { recursive: true });
+    expect(await findScenesInside(root)).toEqual([]);
+    expect(await findScenesInside(path.join(base, 'missing'))).toEqual([]);
+    // Opened, an empty folder is still one project, where a chat saves.
+    expect(await findProjectFolders(root)).toEqual([root]);
   });
 });

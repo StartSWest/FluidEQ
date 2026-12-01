@@ -1,5 +1,9 @@
 import { useState } from 'react';
+import type { TranslationKey } from 'common/i18n';
 import type { IMemberSceneSummary } from 'main/memberScenes/store';
+import { getGraphLookId, setGraphLook } from '../utils/graphStyle';
+import { officialStoodInFor } from '../utils/memberScenes';
+import { getUsableScenes } from '../utils/scenePacks';
 import { useCanSetDesktop } from '../wallpaper/WallpaperControls';
 import { openWallpaperDialog } from '../wallpaper/wallpaperDialogs';
 import { addStudioSceneToLooks } from './studioStore';
@@ -24,13 +28,21 @@ export default function useStudioKeep(
   name: string,
   wave: IStudioWave,
   notify: (notice: ISharingNotice) => void,
+  /** Brings the EQ page and its graph forward (`CommunityPanel`). */
+  showGraph: () => void,
 ) {
   const canSetDesktop = useCanSetDesktop();
   const [settingDesktop, setSettingDesktop] = useState(false);
 
   const keep = (kept: (scene: IMemberSceneSummary) => void) => {
     // A new object on every press, so keeping again shows the toast again.
-    const failed = () => notify({ ok: false, key: 'studio.notice.addFailed' });
+    // Each failure in its own words: one line for all of them told a member
+    // who was signed out, or whose save failed, that the scene did not play.
+    const failed = () => notify({ ok: false, key: 'studio.notice.saveFailed' });
+    const said: Partial<Record<string, TranslationKey>> = {
+      'signed-out': 'studio.notice.signedOut',
+      'no-build': 'studio.notice.addFailed',
+    };
     return addStudioSceneToLooks()
       .then((outcome) => {
         if (outcome.ok) {
@@ -47,15 +59,40 @@ export default function useStudioKeep(
         } else if (outcome.reason === 'inspect-only') {
           notify({ ok: false, key: 'studio.inspect.locked' });
         } else {
-          failed();
+          notify({
+            ok: false,
+            key: said[outcome.reason] ?? 'studio.notice.saveFailed',
+          });
         }
         return undefined;
       })
       .catch(failed);
   };
 
+  // A member's own scene keeps its look id through every keep, so a graph
+  // playing it takes the new copy by itself. A copy of one of FluidEQ's own
+  // scenes kept by its publisher is listed in FluidEQ's row's place
+  // (`withoutOfficialCopies`) under a look id of its own, so a graph playing
+  // FluidEQ's version is moved onto the copy, or it would go on playing the
+  // published version beside a press that said the looks were updated.
   const add = () => {
-    keep(() => undefined);
+    keep((scene) => {
+      const stoodFor = officialStoodInFor(scene, getUsableScenes());
+      if (stoodFor && getGraphLookId() === stoodFor.lookId) {
+        setGraphLook(scene.lookId);
+      }
+    });
+  };
+
+  // The version on the stage, kept or brought up to date in the looks, then
+  // chosen on the graph and the graph shown: the gallery's own Play on the
+  // graph (`ScenePage`), so trying a scene where it will be seen is one
+  // press instead of three. A keep that fails leaves the graph as it was.
+  const play = () => {
+    keep((scene) => {
+      setGraphLook(scene.lookId);
+      showGraph();
+    });
   };
 
   const setDesktop = () => {
@@ -73,6 +110,7 @@ export default function useStudioKeep(
 
   return {
     add,
+    play,
     /** Absent on a computer that cannot put a visualizer on its desktop. */
     setDesktop: canSetDesktop ? setDesktop : undefined,
     settingDesktop,

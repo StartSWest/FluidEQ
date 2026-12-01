@@ -129,15 +129,23 @@ class FluidEqKaraokePitchProcessor extends AudioWorkletProcessor {
       this.window[index] = this.ring[(this.writeIndex + index) % WINDOW_SIZE];
     }
 
-    const startedAt = performance.now();
+    // `performance` does not exist in an AudioWorkletGlobalScope (Chromium
+    // 156 answers "performance is not defined"): reading it threw on the
+    // first analysis, the processor died, and every pitch the strip ever
+    // drew came from the analyser fallback in `useKaraokeMicrophone.ts`.
+    // `Date` is the clock this scope has; the window stamps the arrival on
+    // its own clock.
+    const startedAt = Date.now();
     const estimate = detectPitch(this.window, this.difference);
-    const capturedAtMs = performance.now();
     this.port.postMessage({
       frequencyHz: estimate ? estimate.frequencyHz : 0,
       confidence: estimate ? estimate.confidence : 0,
       rms: estimate ? estimate.rms : 0,
-      capturedAtMs,
-      processingMs: capturedAtMs - startedAt,
+      processingMs: Date.now() - startedAt,
+      // How late an estimate is depends on these (`karaokeDetectorDelayMs`):
+      // the window's middle is half of it old when the estimate is made.
+      windowFrames: WINDOW_SIZE,
+      hopFrames: HOP_SIZE,
     });
     return true;
   }

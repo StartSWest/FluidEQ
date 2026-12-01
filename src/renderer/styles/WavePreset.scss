@@ -1,0 +1,318 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+
+// *** The playing preset on the titlebar's wave *******************************
+//
+// The preset's glyph and name on a plate at the top centre of the wave, the
+// trace parting round it so it reads as part of the drawing, and on a press
+// the panel the "Wave preset panel" mockup drew (Ivan, 2026-11-20): what
+// plays, None, the favourites, and the Preset tab at its foot. Nothing comes
+// up on pointing. Flat: no shadows, steps of light.
+
+$panel-width: 372px;
+
+// The layer over the meter's label row. Three columns, the plate in the
+// middle one: the outer two share what the plate leaves, so it stands at the
+// centre while the right one can be as wide as the readouts it must clear;
+// once it cannot, the left one gives its width up first and the plate slides
+// into the caption's place, then shortens its name. The readouts' width is
+// measured (`useWavePresetRoom`), since it changes with the style and a CLIP.
+.wave-preset {
+  position: absolute;
+  z-index: 3;
+  top: 1px;
+  right: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr) minmax(0, max-content)
+    minmax(var(--wave-readout-room, 0px), 1fr);
+  // The plate's glyph then stands where the caption's light did (the label
+  // row's 14px, less the plate's own 8px of padding).
+  padding-inline: 6px;
+  // Every press that is not on the plate is the meter's, under it.
+  pointer-events: none;
+}
+
+.wave-preset__holder {
+  position: relative;
+  display: flex;
+  grid-column: 2;
+  min-width: 0;
+}
+
+// The plate: the app's plain key (`button-plain`), its hover and its open
+// state included, sized to the label row and carrying the row's words.
+.wave-preset__plate {
+  @include button-plain;
+  display: inline-flex;
+  min-width: 0;
+  height: 20px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 7px 0 8px;
+  color: $text-primary;
+  border-radius: $radius-xs;
+  font: inherit;
+  font-size: $text-body;
+  font-weight: $weight-semibold;
+  @include tracking(0.01em);
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+
+  &:focus-visible {
+    outline: 1.5px solid $secondary-default;
+    outline-offset: 1px;
+  }
+}
+
+.wave-preset__glyph {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  color: $text-accent;
+}
+
+.wave-preset__name {
+  @include truncate;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+// The mockup's chevron: it opens a list, and turns over while it is open.
+.wave-preset__caret {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  color: $text-muted;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform $motion-fast $ease-out;
+
+  .wave-preset__plate[aria-expanded='true'] & {
+    transform: rotate(180deg);
+  }
+}
+
+// One of the listener's own: the curve glyph in the Preset layer's violet,
+// which their presets wear (`_ownPresets.scss`). A shared preset from
+// Featured or Community, on its plate or its rows, wears it too.
+.wave-preset__plate.is-own .wave-preset__glyph,
+:is(
+  .wave-preset__glyph,
+  .wave-preset-menu__glyph,
+  .wave-preset-head__glyph
+).is-people {
+  color: var(--ink-preset);
+}
+
+// Nothing chosen says so quietly, in the faint ink.
+.wave-preset__plate.is-none {
+  color: $text-muted;
+
+  .wave-preset__glyph {
+    color: $text-muted;
+  }
+}
+
+// A game's own picture is a picture, not a stroke to colour.
+img.wave-preset__glyph {
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+// The live dot the Gaming Lab's tab wears (`.workspace-tab__live`), here
+// beside the game's name.
+.wave-preset__live.workspace-tab__live {
+  width: 5px;
+  height: 5px;
+  margin-left: 0;
+}
+
+// Where the panel hangs from: the plate's centre, half a panel wide, down to
+// the meter's foot, so the panel — right-aligned to it by AnchoredMenu —
+// stands centred under the plate and opens below the wave, not over it.
+.wave-preset__anchor {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(#{$panel-width} / 2);
+  height: calc(var(--title-bar-meter, 54px) - 1px);
+  pointer-events: none;
+}
+
+// The caption steps aside for the plate, which takes its place: the wave
+// says it is live, and the plate says what is playing on it.
+.waveform-visualizer-shell[data-wave-plate] .waveform-visualizer__signal {
+  visibility: hidden;
+}
+
+// The trace parts round the plate: faded out in an ellipse about it, clear
+// over the plate itself and coming back at its ends, so the name stands in
+// the drawing instead of a box over it (`useWavePresetRoom` says where; the
+// 60% is its `CLEAR_SHARE`).
+.waveform-visualizer-shell[data-wave-plate] .waveform-visualizer__stage {
+  mask-image: radial-gradient(
+    var(--wave-plate-rx, 0px) var(--wave-plate-ry, 0px) at
+      var(--wave-plate-x, 50%) var(--wave-plate-y, 0px),
+    transparent 60%,
+    #000 100%
+  );
+  transition: opacity $motion-base $ease-out;
+}
+
+// While the panel is open the wave steps back, so the plate and its panel
+// are what is read.
+.waveform-visualizer-shell:has(.wave-preset__plate[aria-expanded='true'])
+  .waveform-visualizer__stage {
+  opacity: 0.5;
+}
+
+// A narrow meter keeps the glyph and the chevron: the panel says the rest.
+@container wave-meter (max-width: 150px) {
+  .wave-preset__name,
+  .wave-preset__live.workspace-tab__live {
+    display: none;
+  }
+}
+
+// *** The panel ***************************************************************
+//
+// The app's menu surface and arrival (`rich-pick__menu`), at the mockup's
+// width, growing out of its top centre. Only the box under the search
+// scrolls (`WavePresetSearch.scss`): what plays and the foot keep their
+// places.
+
+.rich-pick__menu.wave-preset-menu {
+  width: $panel-width;
+  overflow: hidden;
+  transform-origin: top center;
+}
+
+.wave-preset-menu__inner {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  outline: none;
+}
+
+.wave-preset-menu__head {
+  display: grid;
+  flex: none;
+  gap: 8px;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid $menu-rule;
+}
+
+.wave-preset-head {
+  display: grid;
+  align-items: center;
+  gap: 2px 10px;
+  grid-template-columns: 22px minmax(0, 1fr);
+}
+
+.wave-preset-head__glyph {
+  width: 20px;
+  height: 20px;
+  grid-row: span 2;
+  color: $text-accent;
+
+  &.is-own {
+    color: var(--ink-preset);
+  }
+}
+
+img.wave-preset-head__glyph {
+  border-radius: $radius-xs;
+  object-fit: cover;
+}
+
+.wave-preset-head__name {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  font-size: $text-lead;
+  font-weight: $weight-bold;
+  overflow-wrap: anywhere;
+}
+
+.wave-preset-head__line {
+  @include truncate;
+  color: $text-muted;
+  font-size: $text-small;
+}
+
+// A head with no line under it: the glyph stands beside the name alone.
+.wave-preset-head:not(:has(.wave-preset-head__line)) .wave-preset-head__glyph {
+  grid-row: auto;
+}
+
+// Its curve, as the Preset tab's cards draw one (`PresetCardCurve`: the
+// accent for what plays, the Preset layer's violet for the listener's own),
+// in the head's flow rather than along a card's foot.
+.wave-preset-head__curve .preset-card-curve {
+  position: static;
+  width: 100%;
+  height: 30px;
+}
+
+.wave-preset-head__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.wave-preset-head__chip-glyph {
+  width: 13px;
+  height: 13px;
+  color: $text-accent;
+}
+
+// The foot: a hairline, then the way to the Preset tab in the accent, with
+// its arrow at the end.
+.wave-preset-menu__foot {
+  display: flex;
+  width: 100%;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 16px;
+  color: $text-accent;
+  border: 0;
+  border-top: 1px solid $menu-rule;
+  background: transparent;
+  font: inherit;
+  font-size: $text-body;
+  font-weight: $weight-bold;
+  text-align: left;
+  cursor: pointer;
+  transition: $transition-control;
+
+  &:hover,
+  &:focus-visible {
+    background: $hover-accent;
+    outline: none;
+  }
+}
+
+.wave-preset-menu__arrow {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}

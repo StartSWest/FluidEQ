@@ -1,16 +1,18 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import {
   FLUIDEQ_CREATOR_ID,
   type IGalleryScene,
   type TPlusCategory,
 } from 'common/plusGallery';
+import type { ISubscriptionState } from 'common/subscription';
 import { PLACES } from '../../community/CommunityPanel';
 import Avatar from '../../community/Avatar';
 import Glyph from '../../community/Glyph';
-import { identityStyle } from '../../community/identity';
+import PlaceHead from '../../community/PlaceHead';
 import BrandMark from '../../icons/BrandMark';
+import { useRailWidth } from '../../library/LibraryRailSplitter';
 import GalleryCard from '../../plus/GalleryCard';
 import GalleryList from '../../plus/GalleryList';
 import {
@@ -20,11 +22,13 @@ import {
   ScenePicture,
 } from '../../plus/GalleryParts';
 import GalleryToolbar from '../../plus/GalleryToolbar';
+import { PlusOffer } from '../../plus/PlusGalleryHead';
 import { officialLine } from '../../plus/SceneGet';
 import type { TPlusPlace } from '../../plus/plusNavigation';
 import { SceneStillsContext } from '../../plus/scenePictures';
 import { useTranslation } from '../../utils/I18nContext';
 import { SetDesktopButton } from '../../wallpaper/WallpaperControls';
+import StudioRail from '../../widgets/StudioRail';
 import alpine from '../../../../assets/tour/scene-alpine.jpg';
 import aurora from '../../../../assets/tour/scene-aurora.jpg';
 import bloom from '../../../../assets/tour/scene-bloom.jpg';
@@ -163,25 +167,28 @@ const galleryScene = (scene: IMadeUpScene, now: number): IGalleryScene => ({
 });
 
 /**
- * The tab's rail, as `CommunityPanel` draws it: the pin, the tab's name, its
- * places, and the member at its foot.
+ * Where the drawing's rail keeps its width: the drawing's own, never the
+ * page's, so dragging the figure in Help does not resize the reader's tab.
+ */
+const HELP_PLUS_RAIL_WIDTH_KEY = 'fluideq.help.plusRailWidth';
+
+/**
+ * The tab's rail, as `CommunityPanel` draws it: the studio rail with the
+ * tab's name beside its pin, its places, and the member at its foot. The pin
+ * folds the drawing alone.
  */
 const PlusRailDrawing = ({ shown }: { shown: TPlusPlace }) => {
   const { t } = useTranslation();
+  const rail = useRailWidth(HELP_PLUS_RAIL_WIDTH_KEY);
+  const [isPinned, setPinned] = useState(true);
   return (
-    <div className="community__rail-slot">
+    <StudioRail
+      rail={rail}
+      isPinned={isPinned}
+      onPinnedChange={setPinned}
+      heading={t('tabs.plus')}
+    >
       <nav className="community__rail" aria-label={t('tabs.plus')}>
-        <div className="community__rail-head">
-          <button
-            type="button"
-            className="community__rail-pin"
-            aria-pressed
-            aria-label={t('plus.rail.collapse')}
-          >
-            <Glyph name="rail-collapse" />
-          </button>
-          <span className="community__rail-title">{t('tabs.plus')}</span>
-        </div>
         <div className="community__channels">
           {PLACES.map((entry) => (
             <button
@@ -193,7 +200,7 @@ const PlusRailDrawing = ({ shown }: { shown: TPlusPlace }) => {
               <span className="community__channel-mark">
                 <Glyph name={entry.glyph} />
               </span>
-              <span className="community__channel-text">
+              <span className="community__channel-text studio-rail__word">
                 <span className="community__channel-name">{t(entry.name)}</span>
                 <span className="community__channel-blurb">
                   {t(entry.blurb)}
@@ -203,29 +210,28 @@ const PlusRailDrawing = ({ shown }: { shown: TPlusPlace }) => {
           ))}
         </div>
         <div className="community__foot">
-          <button
-            type="button"
-            className="community__account"
-            style={identityStyle(MEMBER.handle)}
-          >
+          <button type="button" className="community__account">
             <Avatar
               handle={MEMBER.handle}
               displayName={MEMBER.name}
               size="rail"
             />
-            <span className="community__account-text">
-              <span className="community__name community__name--hued">
-                {MEMBER.name}
+            <span className="community__account-text studio-rail__word">
+              <span className="community__account-head">
+                <span className="community__name">{MEMBER.name}</span>
               </span>
               <span className="community__account-line">
                 <span className="community__handle">@{MEMBER.handle}</span>
               </span>
             </span>
-            <span className="community__account-chevron" aria-hidden="true" />
+            <span
+              className="community__account-chevron studio-rail__word"
+              aria-hidden="true"
+            />
           </button>
         </div>
       </nav>
-    </div>
+    </StudioRail>
   );
 };
 
@@ -257,18 +263,11 @@ export const PlusTab = ({
 const VisualizersHead = () => {
   const { t } = useTranslation();
   return (
-    <header className="community__head gallery-head">
-      <span className="community__head-mark" aria-hidden="true">
-        <Glyph name="looks" />
-      </span>
-      <span className="community__head-text">
-        <span className="community__head-name">
-          {t('plus.visualizers.title')}
-        </span>
-        <span className="community__head-description">
-          {t('plus.visualizers.description')}
-        </span>
-      </span>
+    <PlaceHead
+      className="gallery-head"
+      title={t('plus.visualizers.title')}
+      description={t('plus.visualizers.description')}
+    >
       <div className="wallpaper-status wallpaper-status--running">
         <span className="wallpaper-status__mark" aria-hidden="true">
           <Glyph name="monitor" />
@@ -283,7 +282,7 @@ const VisualizersHead = () => {
           {t('wallpaper.stop')}
         </button>
       </div>
-    </header>
+    </PlaceHead>
   );
 };
 
@@ -328,6 +327,36 @@ export const VisualizersDrawing = () => {
   );
 };
 
+/**
+ * A made-up account without Plus. No plans: a price in a picture would be
+ * one Stripe never set, so the block shows its words and Get Plus alone.
+ */
+const NOT_A_MEMBER: ISubscriptionState = {
+  signedIn: true,
+  plans: [],
+  subscribed: false,
+  manageable: false,
+};
+
+/**
+ * The head of the gallery's front page for an account without Plus, as
+ * `PlusGalleryHead` puts it there: Plus first, a credit as the extra.
+ */
+export const PlusOfferDrawing = () => (
+  <PlusTab shown="visualizers" height={300}>
+    <div className="gallery-visualizers">
+      <div className="gallery-page gallery-gallery">
+        <GalleryToolbar
+          filters={{ sort: 'liked', text: '' }}
+          onFilters={nothing}
+          onMine={nothing}
+        />
+        <PlusOffer plus={NOT_A_MEMBER} />
+      </div>
+    </div>
+  </PlusTab>
+);
+
 /** The step arrows' chevron, as `SceneSteps` draws it. */
 const StepChevron = ({ back }: { back: boolean }) => (
   <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -366,7 +395,7 @@ export const SceneDrawing = () => {
         <VisualizersHead />
         <div className="gallery-visualizers">
           <div className="gallery-pagebar">
-            <button type="button" className="gallery-back">
+            <button type="button" className="library-hero__button gallery-back">
               <svg viewBox="0 0 16 16" aria-hidden="true">
                 <path d="M10 3.5 5.5 8l4.5 4.5" />
               </svg>
@@ -437,7 +466,7 @@ export const SceneDrawing = () => {
               </dl>
               <p className="gallery-included">
                 <Glyph name="check" />
-                {officialLine(t, true, false)}
+                {officialLine(t, true)}
               </p>
               <div className="gallery-scene__actions">
                 <button type="button" className="button small">
@@ -470,8 +499,11 @@ export const SceneDrawing = () => {
             </aside>
 
             <section className="gallery-scene__more">
-              <h4 className="gallery-section-title">
-                {t('plus.scene.moreBy', { name: 'FluidEQ' })}
+              <h4 className="library-section gallery-section-title">
+                <span className="library-section__label">
+                  {t('plus.scene.moreBy', { name: 'FluidEQ' })}
+                </span>
+                <span className="library-section__rule" aria-hidden="true" />
               </h4>
               <div className="gallery-grid gallery-grid--row">
                 {others.map((entry) => (

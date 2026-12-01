@@ -9,6 +9,7 @@ it under the terms of the GNU General Public License version 3 or later.
 import { useSyncExternalStore } from 'react';
 import type { TranslationKey } from 'common/i18n';
 import type { IScenePack } from 'common/scenePacks';
+import type { ISceneWindowColours } from 'common/sceneWindowColours';
 import { readStored, writeStored } from './graphStorage';
 import {
   SCENE_SKY_MEASUREMENT,
@@ -18,14 +19,29 @@ import {
   type ISceneColour,
   type ISceneSky,
 } from './sceneTint';
+import { DARK_KNEE, darkenSurfaces } from './sceneTintDark';
 import { getThemeShade, subscribeTheme } from './theme';
+import { setLightWindow } from './windowSide';
+import { migrateStopKey } from './sceneDayColours';
+import pickedWindow, { type TSurfaceWalk } from './pickedWindow';
+import { CODE_INK_TOKENS, codeInkTokens } from './codeInk';
 import {
-  THEME_SHADE_MAX,
-  THEME_SHADE_MIN,
-  THEME_SHADE_TOKENS,
+  INK_TOKENS,
+  LIGHT_INK,
+  WINDOW_INK_ATTRIBUTE,
+  groundOf,
+  inkTokens,
+} from './themeInk';
+import { filledFace, labOf } from './windowFill';
+import { darkInkSet, inkForSurface } from './windowLight';
+import { WINDOW_LABELS } from './windowTokens';
+import {
+  darkStepOf,
+  isLightShade,
+  shadeOfDarkStep,
+  themeActiveOf,
   themeShadeTokens,
 } from './themeShade';
-import { labToHex, parseCssColour, rgbToLab } from './oklab';
 
 /**
  * The window in a Plus visualizer's colour: the switch, what each scene's sky
@@ -43,18 +59,36 @@ import { labToHex, parseCssColour, rgbToLab } from './oklab';
 
 /**
  * What a scene does to the window: nothing — the theme as it is — its
- * colours, its colours with the window beating along with it
- * (`ScenePulse.tsx`) and its elements around it — Ambient — or all of that
- * with the scene itself behind the whole window, the graph still its frame:
- * the Backdrop (`SceneCover.tsx`; Ivan, 2026-09-25: "cover the app bg … as
- * the 4th option").
+ * colours, its colours with its elements drifting around the window
+ * (`SceneAmbient.tsx`) — Ambient — or all of that with the scene itself
+ * behind the window: the Backdrop.
+ *
+ * The window's surfaces stay flat in every mode. Ambient used to swell the
+ * scene's light over the panes once a bar, and the titlebar and the
+ * now-playing bar, which stand above that light, then showed as hard edges
+ * against the lit middle (Ivan, 2026-11-17: "it makes clear borders against
+ * the top and bottom bar"); it was taken out.
+ *
+ * The Backdrop is no longer anybody's choice in the full app, which has none
+ * (Ivan, 2026-11-16: "I didn't like the scene backdrop experiment so remove
+ * that"), so the three below are the choice, and `cover` is only what the
+ * window is in while the amp holds it (`useIsBackdrop`).
  */
 export const SCENE_TINT_MODES = ['off', 'tint', 'pulse', 'cover'] as const;
 export type TSceneTintMode = (typeof SCENE_TINT_MODES)[number];
 
 /**
- * Whether the window beats with the scene and wears its elements: Ambient,
- * and the Backdrop, which is Ambient with the scene behind the window too.
+ * The window's colours as they are chosen, in the actions menu (Ivan,
+ * 2026-11-16: "color = original so they change the color via app color
+ * slider, then we want scene color so they pick those scene colors, then
+ * scene colors plus flying things").
+ */
+export const SCENE_TINT_CHOICES = ['off', 'tint', 'pulse'] as const;
+export type TSceneTintChoice = (typeof SCENE_TINT_CHOICES)[number];
+
+/**
+ * Whether the window wears the scene's elements: Ambient, and the Backdrop,
+ * which is Ambient with the scene behind the window too.
  */
 export const isAmbientMode = (mode: TSceneTintMode): boolean =>
   mode === 'pulse' || mode === 'cover';
@@ -89,24 +123,34 @@ export const SCENE_TINT_MODE_ABOUT: Record<TSceneTintMode, TranslationKey> = {
   cover: 'graph.sceneTint.about.cover',
 };
 
-const isSceneTintMode = (value: unknown): value is TSceneTintMode =>
+const isSceneTintChoice = (value: unknown): value is TSceneTintChoice =>
   typeof value === 'string' &&
-  (SCENE_TINT_MODES as readonly string[]).includes(value);
+  (SCENE_TINT_CHOICES as readonly string[]).includes(value);
+
+/** Where the app's choice is kept, and the switch it replaced. */
+export const SCENE_TINT_MODE_KEY = 'fluideq.sceneTintMode';
+export const SCENE_TINT_LEGACY_KEY = 'fluideq.sceneTint';
 
 /**
  * A remembered mode. It replaced an on/off switch kept under `legacyKey`, and
  * somebody who had turned that off keeps the theme, somebody who had it on
  * keeps the colours: the new mode starts as the old switch left it.
+ *
+ * A Backdrop chosen when it was a mode is read as Ambient, which is what the
+ * Backdrop was besides the scene behind the window. Read so and never
+ * written back, so that reading in either order finds the old word.
  */
 const createModeSetting = (
   key: string,
   legacyKey: string,
-  fallback: TSceneTintMode,
+  fallback: TSceneTintChoice,
 ) => {
   const stored = readStored(key);
   const legacy = readStored(legacyKey);
-  let value: TSceneTintMode = fallback;
-  if (isSceneTintMode(stored)) {
+  let value: TSceneTintChoice = fallback;
+  if (stored === 'cover') {
+    value = 'pulse';
+  } else if (isSceneTintChoice(stored)) {
     value = stored;
   } else if (legacy !== null) {
     value = legacy === 'true' ? 'tint' : 'off';
@@ -114,7 +158,7 @@ const createModeSetting = (
   const modeListeners = new Set<() => void>();
   return {
     get: () => value,
-    set: (next: TSceneTintMode) => {
+    set: (next: TSceneTintChoice) => {
       if (next === value) {
         return;
       }
@@ -132,28 +176,25 @@ const createModeSetting = (
 };
 
 /**
- * The Backdrop from the start: the visualizer behind the whole window, with
- * Ambient's colours and light around it (Ivan, 2026-09-29: "when the user
- * selects a Plus viz the settings are Backdrop"; it was Ambient from
- * 2026-09-13). Choosing a Plus visualizer is choosing how the app looks, and
- * somebody who has just become a member should see everything a scene does
- * without first finding the control that turns it on; it sits beside the
- * picker for anyone who wants less. Only a profile that never chose starts
- * here — a mode picked before, or the old on/off switch, is kept. A free
- * look never wears it: the Backdrop needs a Plus visualizer to stand behind
- * the panes (`useIsBackdrop`).
+ * Ambient from the start: the visualizer's colours and elements around the
+ * window (Ivan, 2026-09-29: "when the user selects a Plus viz the settings
+ * are Backdrop", from when the Backdrop was the full app's too).
+ * Choosing a Plus visualizer is choosing how the app looks, and somebody who
+ * has just become a member should see everything a scene does without first
+ * finding the control that turns it on. Only a profile that never chose
+ * starts here — a mode picked before, or the old on/off switch, is kept.
  *
- * The app's mode, the graph's Window colours. The Studio has its own
+ * The app's choice, in the actions menu. The Studio has its own
  * (`useStudioTintMode`, below), and neither ever sets the other.
  */
 const setting = createModeSetting(
-  'fluideq.sceneTintMode',
-  'fluideq.sceneTint',
-  'cover',
+  SCENE_TINT_MODE_KEY,
+  SCENE_TINT_LEGACY_KEY,
+  'pulse',
 );
 
-export const setSceneTintMode = (next: TSceneTintMode) => setting.set(next);
-export const useSceneTintMode = () =>
+export const setSceneTintMode = (next: TSceneTintChoice) => setting.set(next);
+export const useSceneTintMode = (): TSceneTintChoice =>
   useSyncExternalStore(setting.subscribe, setting.get, () => 'off' as const);
 export const useSceneTintEnabled = () => useSceneTintMode() !== 'off';
 
@@ -171,11 +212,15 @@ export const useSceneTintEnabled = () => useSceneTintMode() !== 'off';
  *
  * The tiles set the app's mode for a day (09-27, "make studio ambient use
  * same mechanism that we use on EQ and graph"), so picking Theme in the
- * Studio put the whole app on Original. A new key, starting on Theme: the
+ * Studio put the whole app on Original. A new key, starting on Ambient: the
  * old `fluideq.studioTintMode` holds whatever an earlier version left there,
  * and following the app is what the Studio did all that day.
  */
-export const STUDIO_TINT_MODES = ['theme', 'tint', 'pulse'] as const;
+// No Theme: the Studio always wears the scene on its bench (Ivan, 2026-11-18: "Theme mode should not be the current Plus viz on the graph", "we should actually remove that", "and the Studio always tints as the scene"). On
+// Theme it showed whatever the graph's scene lent the window, which judged
+// somebody else's scene inside this one's Studio. A stored 'theme' reads as
+// the default.
+export const STUDIO_TINT_MODES = ['tint', 'pulse'] as const;
 export type TStudioTintMode = (typeof STUDIO_TINT_MODES)[number];
 
 const isStudioTintMode = (value: unknown): value is TStudioTintMode =>
@@ -185,7 +230,10 @@ const isStudioTintMode = (value: unknown): value is TStudioTintMode =>
 const STUDIO_MODE_KEY = 'fluideq.studioWindowMode';
 let studioMode: TStudioTintMode = (() => {
   const stored = readStored(STUDIO_MODE_KEY);
-  return isStudioTintMode(stored) ? stored : 'theme';
+  // Ambient until the member picks another: the Studio is where a scene's
+  // colours are judged, and on Theme the window showed none of them (Ivan,
+  // 2026-11-18: "Ambient should be selected by default in the Studio").
+  return isStudioTintMode(stored) ? stored : 'pulse';
 })();
 const studioModeListeners = new Set<() => void>();
 
@@ -209,7 +257,7 @@ export const useStudioTintMode = () =>
   useSyncExternalStore(
     subscribeStudioMode,
     () => studioMode,
-    () => 'theme' as const,
+    () => 'pulse' as const,
   );
 
 /** The Studio's project, while it is on the bench and the mode is not Original. */
@@ -300,8 +348,8 @@ export const useAmpHoldsWindow = () =>
  * The mode the window is in now: the Backdrop while the amp holds it, the
  * Studio's own while its project holds the window's colour — its bench on
  * screen and its choice not Theme — and the app's otherwise. What is drawn
- * round the window reads this (the glow, the scene's elements, the Studio's
- * own note on them); the app's Window colours menu shows and sets the app's
+ * round the window reads this (the scene's elements, the Studio's own note
+ * on them); the app's Window colours menu shows and sets the app's
  * alone.
  */
 export const useWindowTintMode = (): TSceneTintMode => {
@@ -312,18 +360,19 @@ export const useWindowTintMode = (): TSceneTintMode => {
   if (isAmp) {
     return 'cover';
   }
-  return source && studio !== 'theme' ? studio : app;
+  return source ? studio : app;
 };
 
 // *** What each scene's sky was measured to be ********************************
 
 const SKIES_KEY = 'fluideq.sceneTint.skies';
 /**
- * Every Plus look and a Studio's worth of member scenes. Past this the one
- * measured longest ago is forgotten; measuring it again is a second of GPU
- * work the next time it is chosen.
+ * Every Plus look and a Studio's worth of member scenes, each at night and
+ * by day (`sceneDayColours.ts`). Past this the one measured longest ago is
+ * forgotten; measuring it again is a second of GPU work the next time it is
+ * chosen.
  */
-const MAX_REMEMBERED_SKIES = 64;
+const MAX_REMEMBERED_SKIES = 128;
 
 export interface IRememberedSky {
   /** The scene version it was measured from. */
@@ -397,7 +446,8 @@ const readSkies = (): Map<string, IRememberedSky> => {
       typeof row[1] === 'string' &&
       (row[2] === null || isSky(row[2]))
     ) {
-      skies.set(row[0], { version: row[1], sky: row[2] });
+      // A day's copy kept by the two-point model is the 100 point's.
+      skies.set(migrateStopKey(row[0]), { version: row[1], sky: row[2] });
     }
   });
   return skies;
@@ -482,6 +532,51 @@ export type TSkyTone = 'lent' | 'held' | 'follow';
 /** The sky the window should be in; undefined for the theme as it is. */
 let wanted: ISceneSky | undefined;
 let wantedTone: TSkyTone = 'follow';
+/**
+ * Colours somebody named, worn as named (`pickedWindow.ts`) rather than toned
+ * from the theme by their hue; `wanted` is then their sky, for what shows the
+ * window's colour in a glyph.
+ */
+let wantedPicked: ISceneWindowColours | undefined;
+/** Who walks `wantedPicked`'s surface through the day (`TSurfaceWalk`). */
+let wantedWalk: TSurfaceWalk = 'brightness';
+
+/**
+ * "ON" IN THE WINDOW'S OWN COLOURS (Ivan, 2026-11-18: "the secondary on
+ * elements needs to be the same as the primary unless the user defines it").
+ * While the window wears its own colours - a standard look, or a scene on
+ * Original - `--active`, what the switches, the ON and ACTIVE pills, the lit
+ * marks and the DSP's curves say "on" in, is the second colour where one is
+ * given (the Tint's, `windowTint.ts`), and the accent itself where none is:
+ * the first colour exactly as the window wears it, solved for its label as
+ * the accent is. It was a colour of its own, Lagoon's periwinkle turned to
+ * the tint's hue, which nobody had picked: on a dark grey picked as the
+ * first colour, every "on" in the window was a slate blue (#526d8b).
+ *
+ * Undefined while a scene lends the window its colours: then a scene's own
+ * glow says "on", as it always has.
+ */
+export interface IOwnOn {
+  /** The second colour, `#rrggbb`, or undefined for the first. */
+  second: string | undefined;
+}
+
+let wantedOn: IOwnOn | undefined;
+
+const sameOn = (left: IOwnOn | undefined, right: IOwnOn | undefined) =>
+  left === right ||
+  (left !== undefined && right !== undefined && left.second === right.second);
+
+const samePicked = (
+  left: ISceneWindowColours | undefined,
+  right: ISceneWindowColours | undefined,
+) =>
+  left === right ||
+  (left !== undefined &&
+    right !== undefined &&
+    left.surface === right.surface &&
+    left.accent === right.accent &&
+    left.glow === right.glow);
 
 /**
  * Where a held sky's 0 stands on the theme's walk: the darkest shade at which
@@ -493,59 +588,32 @@ let wantedTone: TSkyTone = 'follow';
  */
 const HELD_SHADE_FLOOR = 30;
 
-/** The theme's shade a sky of `tone` is toned against, at `shade`. */
-const toneShadeOf = (tone: TSkyTone, shade: number) =>
-  tone === 'held'
-    ? Math.round(
+/** The dark walk's own scale, which `HELD_SHADE_FLOOR` was chosen on. */
+const DARK_STEPS = 100;
+
+/**
+ * The theme's shade a sky of `tone` is toned against, at `shade`. A held sky
+ * walks the dark stretch from `HELD_SHADE_FLOOR` up, measured on the dark
+ * walk's own scale; on the light stretch every tone is the shade itself, so
+ * the window turns light at the same place on the slider whatever lends it
+ * its colour.
+ */
+export const toneShadeOf = (tone: TSkyTone, shade: number) =>
+  tone === 'held' && !isLightShade(shade)
+    ? shadeOfDarkStep(
         HELD_SHADE_FLOOR +
-          ((shade - THEME_SHADE_MIN) / (THEME_SHADE_MAX - THEME_SHADE_MIN)) *
-            (THEME_SHADE_MAX - HELD_SHADE_FLOOR),
+          (darkStepOf(shade) / DARK_STEPS) * (DARK_STEPS - HELD_SHADE_FLOOR),
       )
     : shade;
 
 /**
- * Below this Brightness the window's floor (`--surface-base`) under a
- * visualizer's colours keeps the colour it has here and only darkens; from
- * here up it is the toning above, unchanged.
- *
- * THE CAUSE OF THE LOST TINT (Ivan, 2026-10-25: "when I move to 0 it gets
- * lost its color when on ambient or color mode"): the floor was re-mixed from
- * the theme's own colour at every step, and a scene that tints the window
- * only faintly is mostly that theme colour (`sceneTintStrength` — Fireflies
- * lends 0.2 of its hue), so as the theme walked toward Black its grey took the
- * floor with it: hue 214 at 50% sliding to 157, at 0.009 chroma, under the
- * Backdrop. Only the floor is held, at Ivan's word ("just the bg color dont
- * touch primary or sec or any color", "just its brightness when at 0"); the
- * panes, edges, accents and text keep the toning they have.
+ * Below the knee of the Brightness every surface under a visualizer's colours
+ * walks down from the knee's colour to a dark ceiling at 0, keeping its hue
+ * and enough colour to be seen (`sceneTintDark.ts`, which says why). It was
+ * the floor alone (Ivan, 2026-10-25: "when I move to 0 it gets lost its color
+ * when on ambient or color mode"), and the panes stayed light: "even on 0
+ * brightness the green is too light on the panels" (2026-11-14).
  */
-const DARK_FLOOR_KNEE = (THEME_SHADE_MIN + THEME_SHADE_MAX) / 2;
-
-/**
- * The floor's OKLab lightness at Brightness 0: near black, where the held
- * floor used to stop at 0.17 (Ivan, 2026-10-24: "we can go even darker … to
- * almost black but with that colored tint"). Its colour is scaled with its
- * lightness, the same share of colour to light, so it stays inside what the
- * screen shows: kept at full chroma, a teal floor at 0.13 clipped to the same
- * #00090d for every scene in that hue.
- */
-const DARK_FLOOR_LIGHTNESS = 0.13;
-
-/** `kneeFloor` at `brightness`, its lightness alone walked down. */
-const darkerFloor = (kneeFloor: string, brightness: number): string => {
-  const parsed = parseCssColour(kneeFloor);
-  if (!parsed) {
-    return kneeFloor;
-  }
-  const lab = rgbToLab(parsed.rgb);
-  const along =
-    (brightness - THEME_SHADE_MIN) / (DARK_FLOOR_KNEE - THEME_SHADE_MIN);
-  const lightness = Math.min(
-    lab.l,
-    DARK_FLOOR_LIGHTNESS + (lab.l - DARK_FLOOR_LIGHTNESS) * along,
-  );
-  const scale = lab.l > 0 ? lightness / lab.l : 1;
-  return labToHex({ l: lightness, a: lab.a * scale, b: lab.b * scale });
-};
 
 /**
  * What the root carries now, and the theme's shade it was toned against.
@@ -560,16 +628,22 @@ const darkerFloor = (kneeFloor: string, brightness: number): string => {
  * lighter, so its colour survives (`TSkyTone`). They used to be lifted past
  * the theme by a lift of their own, which is now the theme's light end
  * (`themeShade.ts`). And the Brightness itself, which the floor below
- * `DARK_FLOOR_KNEE` follows step by step where a held sky's shade, rounded,
+ * `DARK_KNEE` follows step by step where a held sky's shade, rounded,
  * can stand still for two of them.
  */
 let painted: {
   sky: ISceneSky | undefined;
+  picked: ISceneWindowColours | undefined;
+  walk: TSurfaceWalk;
+  on: IOwnOn | undefined;
   tone: TSkyTone;
   shade: number;
   brightness: number;
 } = {
   sky: undefined,
+  picked: undefined,
+  walk: 'brightness',
+  on: undefined,
   tone: 'follow',
   shade: getThemeShade(),
   brightness: getThemeShade(),
@@ -609,34 +683,13 @@ const sameSky = (left?: ISceneSky, right?: ISceneSky) =>
  * Measured on the window's 1,300 elements, that was one of the three style
  * passes a step cost, and the slider moved at 20 frames a second.
  *
- * The rest (`--active`) no shade changes, so it is read once, the same way.
- * A stylesheet edited under a running development window is not seen here
- * until it reloads.
+ * And `--active`, the colour for "on", which the theme moves only on its
+ * light stretch (`themeActiveOf`).
  */
-const SHADE_TOKENS: ReadonlySet<string> = new Set(THEME_SHADE_TOKENS);
-let fixedBase: Record<string, string> | undefined;
-
-const readFixedBase = () => {
-  if (fixedBase) {
-    return fixedBase;
-  }
-  const root = document.documentElement;
-  const fixed = SCENE_TINT_TOKENS.filter((token) => !SHADE_TOKENS.has(token));
-  const held = fixed.map(
-    (token) => [token, root.style.getPropertyValue(token)] as const,
-  );
-  held.forEach(([token]) => root.style.removeProperty(token));
-  const computed = getComputedStyle(root);
-  fixedBase = Object.fromEntries(
-    fixed.map((token) => [token, computed.getPropertyValue(token).trim()]),
-  );
-  held.forEach(([token, value]) => {
-    if (value) {
-      root.style.setProperty(token, value);
-    }
-  });
-  return fixedBase;
-};
+const baseOf = (shade: number) => ({
+  '--active': themeActiveOf(shade),
+  ...themeShadeTokens(shade),
+});
 
 let themeBase: { shade: number; values: Record<string, string> } | undefined;
 
@@ -644,14 +697,14 @@ const readThemeBase = (shade: number) => {
   if (themeBase?.shade !== shade) {
     themeBase = {
       shade,
-      values: { ...readFixedBase(), ...themeShadeTokens(shade) },
+      values: baseOf(shade),
     };
   }
   return themeBase.values;
 };
 
 /**
- * The theme at the knee's shade (`DARK_FLOOR_KNEE`), kept apart from
+ * The theme at the knee's shade (`DARK_KNEE`), kept apart from
  * `readThemeBase`: sharing its one slot, every step below the knee would work
  * out both tables again.
  */
@@ -661,7 +714,7 @@ const readKneeBase = (shade: number) => {
   if (kneeBase?.shade !== shade) {
     kneeBase = {
       shade,
-      values: { ...readFixedBase(), ...themeShadeTokens(shade) },
+      values: baseOf(shade),
     };
   }
   return kneeBase.values;
@@ -673,58 +726,256 @@ const readKneeBase = (shade: number) => {
  * old frame to be captured, and a change that lands at once in between would
  * otherwise be painted over by the older one.
  */
+/**
+ * Every token a paint may write on the root, and takes off when it does not.
+ * The labels on the filled accent and "on" are written only beside colours
+ * somebody picked (`pickedWindow`, `withOwnOn`); taken off, they are the
+ * stylesheet's floor colour again, which is what a sky's toned accent wears.
+ */
+const PAINTED_TOKENS = [
+  ...SCENE_TINT_TOKENS,
+  ...WINDOW_LABELS,
+  ...INK_TOKENS,
+  // Written on a light window alone, so a dark one takes them off.
+  ...CODE_INK_TOKENS,
+] as const;
+
+/**
+ * Which way the window's ink runs, on `:root` (`WINDOW_INK_ATTRIBUTE`): `dark`
+ * on a light window, nothing on a dark one. Written here and nowhere else
+ * after the first frame (`theme.ts`), in the same paint as the colours it
+ * belongs to, so the two can never disagree - not even for the length of a
+ * fade. The Brightness alone decides it, for the theme, a sky and named
+ * colours alike (`pickedWindow.ts`).
+ */
+const showInk = (ink: 'light' | 'dark') => {
+  const root = document.documentElement;
+  if (ink === 'dark') {
+    root.setAttribute(WINDOW_INK_ATTRIBUTE, 'dark');
+  } else {
+    root.removeAttribute(WINDOW_INK_ATTRIBUTE);
+  }
+  setLightWindow(ink === 'dark');
+};
+
+/**
+ * `palette` with every ink solved on the ground it paints (`inkTokens`), not
+ * on the theme's: the words stand on these panes. A light window's inks lean
+ * to no hue, as nothing else on it does: it stays white so its accent can be
+ * seen (Ivan, 2026-11-17, `pickedWindow.ts`). A dark window keeps the
+ * shipped light inks, only solved on its own ground.
+ */
+const withInks = (
+  palette: Readonly<Record<string, string>>,
+  base: Readonly<Record<string, string>>,
+): Record<string, string> => {
+  const floor = palette['--surface-base'] ?? base['--surface-base'];
+  const pane = palette['--surface-panel'] ?? base['--surface-panel'];
+  const accentLight = palette['--accent-light'] ?? base['--accent-light'];
+  if (!floor || !pane || !accentLight) {
+    return { ...palette };
+  }
+  const set =
+    inkForSurface(pane) === 'dark' ? darkInkSet(undefined) : LIGHT_INK;
+  const ground = groundOf(floor, pane, set.toward);
+  return {
+    ...palette,
+    ...inkTokens(ground, accentLight, set),
+    ...codeInkTokens(floor, ground, accentLight, set),
+  };
+};
+
+/** The tokens for `sky` in `tone`, toned from the theme at `shade`. */
+const tonedPalette = (
+  sky: ISceneSky | undefined,
+  tone: TSkyTone,
+  shade: number,
+  brightness: number,
+) => {
+  if (!sky) {
+    return undefined;
+  }
+  // A lent sky at Black lends no colour to the surfaces (`lentSkyReach`), and
+  // is still painted: left off there, the knobs, the wave, the meter, the
+  // arrows and the DSP's curves - which take a scene's colours while
+  // `data-scene-tint` says one is lent - jumped to colours of their own
+  // between Brightness 1 and 0.
+  const reach = tone === 'lent' ? lentSkyReach(shade) : 1;
+  const base = readThemeBase(shade);
+  const palette = tintThemePalette(base, sky, reach);
+  // A visualizer's colours, below the knee: every surface walks down from
+  // the knee's colour (`darkenSurfaces`). A lent sky keeps its own walk,
+  // which fades the colour out toward Black on purpose (`lentSkyReach`).
+  const walked =
+    tone !== 'lent' && brightness < DARK_KNEE
+      ? darkenSurfaces(
+          palette,
+          tintThemePalette(
+            readKneeBase(toneShadeOf(tone, DARK_KNEE)),
+            sky,
+            reach,
+          ),
+          brightness,
+        )
+      : palette;
+  return withInks(walked, base);
+};
+
+/**
+ * `tokens` with "on" in the window's own colours (`IOwnOn`): the second
+ * colour worn as a filled control wears a picked colour on these surfaces
+ * (`filledFace`, the accent's own rule), with the label that reads on it, or
+ * the accent exactly as `tokens` paint it, with the accent's label. A light
+ * window's toned palette leaves the surfaces to the theme, so the floor and
+ * panes are the theme's at `shade` there.
+ */
+const withOwnOn = (
+  tokens: Readonly<Record<string, string>>,
+  on: IOwnOn,
+  shade: number,
+  isLight: boolean,
+): Record<string, string> => {
+  const theme = (token: string): string | undefined =>
+    tokens[token] ?? readThemeBase(shade)[token];
+  const second = on.second === undefined ? undefined : labOf(on.second);
+  const floor = theme('--surface-base');
+  const pane = theme('--surface-panel');
+  if (second && floor && pane) {
+    const face = filledFace(second, {
+      floor,
+      pane,
+      ink: darkInkSet(undefined).ink,
+      isLight,
+    });
+    return { ...tokens, '--active': face.fill, '--on-active': face.label };
+  }
+  const accent = theme('--accent');
+  if (!accent) {
+    return { ...tokens };
+  }
+  // Undefined where the accent wears the stylesheet's floor-coloured label.
+  const label = tokens['--on-accent'];
+  return label
+    ? { ...tokens, '--active': accent, '--on-active': label }
+    : { ...tokens, '--active': accent };
+};
+
+/**
+ * Everything that decides what the window wears: a sky and how it meets the
+ * Brightness, colours somebody named and who walks them through the day,
+ * and "on" in the window's own colours. `showSky` takes one, and
+ * `windowTokensFor` answers what one looks like without wearing it.
+ */
+export interface IWindowRequest {
+  sky: ISceneSky | undefined;
+  tone: TSkyTone;
+  picked: ISceneWindowColours | undefined;
+  walk: TSurfaceWalk;
+  on: IOwnOn | undefined;
+}
+
+/**
+ * The tokens `request` writes on the root at `brightness`; undefined for the
+ * theme as it is. The one rule for both the root's paint and every picture
+ * of the window in colours it is not wearing (`windowTokensFor`), so the two
+ * can never drift apart.
+ */
+const wornTokens = (
+  request: IWindowRequest,
+  brightness: number,
+): Readonly<Record<string, string>> | undefined => {
+  const shade = toneShadeOf(request.tone, brightness);
+  const picked =
+    request.picked && pickedWindow(request.picked, brightness, request.walk);
+  const worn: Readonly<Record<string, string>> | undefined = picked
+    ? picked.tokens
+    : tonedPalette(request.sky, request.tone, shade, brightness);
+  return worn && request.on
+    ? withOwnOn(worn, request.on, shade, isLightShade(brightness))
+    : worn;
+};
+
+/**
+ * Every token a paint writes, as the root would carry it if it wore
+ * `request` at `brightness`: what the paint writes, and the theme's own
+ * value at that Brightness wherever it would write nothing. For drawing a
+ * picture of the window in colours it is not wearing yet - a standard look
+ * in the look picker while a scene lends the window its colours
+ * (`useStandardLookInk`) - from the very rule the paint follows.
+ */
+export const windowTokensFor = (
+  request: IWindowRequest,
+  brightness: number,
+): Readonly<Record<string, string>> => {
+  const shown = wornTokens(request, brightness);
+  const theme: Readonly<Record<string, string>> = baseOf(brightness);
+  const tokens: Record<string, string> = {};
+  PAINTED_TOKENS.forEach((token) => {
+    const value = shown?.[token] ?? theme[token];
+    if (value) {
+      tokens[token] = value;
+    }
+  });
+  return tokens;
+};
+
+/**
+ * The root, repainted to whatever is wanted at the moment it runs — never to
+ * what was wanted when a fade was asked for. A fade's update waits for the
+ * old frame to be captured, and a change that lands at once in between would
+ * otherwise be painted over by the older one.
+ */
 const paint = () => {
   const { style } = document.documentElement;
-  const shade = toneShadeOf(wantedTone, getThemeShade());
-  const reach = wantedTone === 'lent' ? lentSkyReach(shade) : 1;
-  // A lent sky at Black lends nothing, so the window is the theme's own there
-  // — the knobs, the wave and the meter included, which take a scene's
-  // colours only while `data-scene-tint` says one is lent.
-  const palette =
-    wanted && reach > 0
-      ? tintThemePalette(readThemeBase(shade), wanted, reach)
-      : undefined;
-  // A visualizer's colours, below the knee: the floor is the one the knee
-  // gives, darkened (`DARK_FLOOR_KNEE`). A lent sky keeps its own walk, which
-  // fades the colour out toward Black on purpose (`lentSkyReach`).
   const brightness = getThemeShade();
-  if (
-    palette &&
-    wanted &&
-    wantedTone !== 'lent' &&
-    brightness < DARK_FLOOR_KNEE
-  ) {
-    const kneeFloor = tintThemePalette(
-      readKneeBase(toneShadeOf(wantedTone, DARK_FLOOR_KNEE)),
-      wanted,
-      reach,
-    )['--surface-base'];
-    if (kneeFloor) {
-      palette['--surface-base'] = darkerFloor(kneeFloor, brightness);
-    }
-  }
-  SCENE_TINT_TOKENS.forEach((token) => {
-    const value = palette?.[token];
+  const shade = toneShadeOf(wantedTone, brightness);
+  const shown = wornTokens(
+    {
+      sky: wanted,
+      tone: wantedTone,
+      picked: wantedPicked,
+      walk: wantedWalk,
+      on: wantedOn,
+    },
+    brightness,
+  );
+  PAINTED_TOKENS.forEach((token) => {
+    const value = shown?.[token];
     if (value) {
       style.setProperty(token, value);
     } else {
       style.removeProperty(token);
     }
   });
+  showInk(isLightShade(brightness) ? 'dark' : 'light');
   // For what keeps a resting look of its own and takes the scene's only while
   // it is lent — the knobs, the titlebar wave, the level meter — without each
   // of them guessing from the tokens.
   document.documentElement.toggleAttribute(
     'data-scene-tint',
-    palette !== undefined,
+    shown !== undefined,
   );
-  painted = { sky: wanted, tone: wantedTone, shade, brightness };
+  painted = {
+    sky: wanted,
+    picked: wantedPicked,
+    walk: wantedWalk,
+    on: wantedOn,
+    tone: wantedTone,
+    shade,
+    brightness,
+  };
 };
 
 const needsPaint = () =>
   !sameSky(painted.sky, wanted) ||
+  !samePicked(painted.picked, wantedPicked) ||
+  painted.walk !== wantedWalk ||
+  !sameOn(painted.on, wantedOn) ||
   painted.tone !== wantedTone ||
-  (wanted !== undefined &&
+  // The side of the line, with nothing painted too: this paint is the one
+  // writer of which way the words run (`showInk`).
+  isLightShade(painted.brightness) !== isLightShade(getThemeShade()) ||
+  ((wanted !== undefined || wantedPicked !== undefined) &&
     (painted.shade !== toneShadeOf(wantedTone, getThemeShade()) ||
       painted.brightness !== getThemeShade()));
 
@@ -790,11 +1041,29 @@ const fadeToWanted = () => {
  * `fade` cross-fades when the window can; the first paint of a launch should
  * not, since there is no earlier colour to fade from.
  */
-const showSky = (sky: ISceneSky | undefined, tone: TSkyTone, fade: boolean) => {
-  if (!sameSky(sky, wanted) || tone !== wantedTone) {
+const showSky = (
+  sky: ISceneSky | undefined,
+  tone: TSkyTone,
+  fade: boolean,
+  picked: ISceneWindowColours | undefined,
+  on: IOwnOn | undefined,
+  walk: TSurfaceWalk = 'brightness',
+) => {
+  if (
+    !sameSky(sky, wanted) ||
+    tone !== wantedTone ||
+    !samePicked(picked, wantedPicked) ||
+    walk !== wantedWalk
+  ) {
     wanted = sky;
     wantedTone = tone;
+    wantedPicked = picked;
+    wantedWalk = walk;
     wantedListeners.forEach((listener) => listener());
+  }
+  // Only the paint reads it: nothing that listens for the sky shows "on".
+  if (!sameOn(on, wantedOn)) {
+    wantedOn = on;
   }
   if (!needsPaint()) {
     return;
@@ -808,20 +1077,56 @@ const showSky = (sky: ISceneSky | undefined, tone: TSkyTone, fade: boolean) => {
 
 /**
  * A visualizer's own sky: `held` in Colours and Ambient, `follow` under the
- * Backdrop (`TSkyTone`).
+ * Backdrop (`TSkyTone`). `on` where the sky is the window's own colours
+ * rather than a scene's (`IOwnOn`).
  */
 export const showSceneSky = (
   sky: ISceneSky | undefined,
   fade: boolean,
-  tone: Exclude<TSkyTone, 'lent'> = 'follow',
-) => showSky(sky, tone, fade);
+  tone: Exclude<TSkyTone, 'lent'>,
+  on?: IOwnOn,
+) => showSky(sky, tone, fade, undefined, on);
 
 /**
  * Lend the window `sky` as its own, with no visualizer chosen: toned like a
- * visualizer's, except that it fades out toward Black (`lentSkyReach`).
+ * visualizer's, except that it fades out toward Black (`lentSkyReach`), with
+ * "on" in the window's own colours (`IOwnOn`).
  */
-export const lendSceneSky = (sky: ISceneSky, fade: boolean) =>
-  showSky(sky, 'lent', fade);
+export const lendSceneSky = (sky: ISceneSky, fade: boolean, on: IOwnOn) =>
+  showSky(sky, 'lent', fade, undefined, on);
+
+/**
+ * Put the window in `request` as a whole: the window's own colours
+ * (`ownWindowRequest`), whose sky, tone and named colours are decided in one
+ * place for the paint and for the look picker's pictures alike.
+ */
+export const showWindowRequest = (request: IWindowRequest, fade: boolean) =>
+  showSky(
+    request.sky,
+    request.tone,
+    fade,
+    request.picked,
+    request.on,
+    request.walk,
+  );
+
+/**
+ * Put the window in colours somebody named - the listener's own for a scene,
+ * or the three its pack names - worn as named (`pickedWindow.ts`), light or
+ * dark by the Brightness. `sky` is the same colours as a sky, for the glyphs
+ * that show the window's colour. `on` where they are the window's own
+ * colours rather than a scene's (`IOwnOn`). `walk` says whether the
+ * Brightness still walks a dark surface toward black, or a scene's points
+ * already do (`TSurfaceWalk`).
+ */
+export const showWindowColours = (
+  colours: ISceneWindowColours,
+  sky: ISceneSky | undefined,
+  fade: boolean,
+  tone: Exclude<TSkyTone, 'lent'>,
+  on?: IOwnOn,
+  walk: TSurfaceWalk = 'brightness',
+) => showSky(sky, tone, fade, colours, on, walk);
 
 /**
  * A Brightness move lands at once, in the same task as the theme's own rule:

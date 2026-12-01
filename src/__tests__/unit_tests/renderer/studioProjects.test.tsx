@@ -12,15 +12,14 @@ import {
   resetAccountStore,
   subscribeAccount,
 } from '../../../renderer/account/accountStore';
-import {
-  registerRendererAddon,
-  resetRendererAddons,
-} from '../../../renderer/addons';
 import StudioProjects from '../../../renderer/studio/StudioProjects';
 import StudioPublishDialog from '../../../renderer/studio/StudioPublishDialog';
 import type { IPublishDraft } from '../../../renderer/studio/useStudioPublish';
 import type { IScenePack } from '../../../common/scenePacks';
-import { MAX_VERSION_NOTE } from '../../../common/sceneVersionNote';
+import {
+  MAX_VERSION_NOTE,
+  notesAsWritten,
+} from '../../../common/sceneVersionNote';
 
 // The recorder's own tests cover media/lifecycle. Dialog cases receive a
 // completed camera result while exercising the real category/note/cover gates.
@@ -73,8 +72,6 @@ const state: IStudioState = {
   ],
 };
 
-const PUBLISHER = '33333333-3333-4333-8333-333333333333';
-
 const bridge = {
   selectStudioProject: jest.fn(),
   createStudioStarter: jest.fn(),
@@ -94,10 +91,9 @@ beforeEach(() => {
   });
 });
 
-// Signed out and with no add-on, every test starts as a member again.
+// Signed out, every test starts as a member again.
 afterEach(() => {
   resetAccountStore();
-  resetRendererAddons();
 });
 
 describe('the Studio’s projects', () => {
@@ -262,6 +258,9 @@ describe('the publish dialog', () => {
     params: [],
   };
 
+  // A first publication's line in every language, as the chat writes it
+  // (Ivan, 2026-11-13: required "even on first version").
+  const FIRST_LINE = notesAsWritten('Neon rain over the signs');
   const draft = (over: Partial<IPublishDraft> = {}): IPublishDraft => ({
     shots: [
       {
@@ -289,96 +288,44 @@ describe('the publish dialog', () => {
         tuning={{}}
         onCapture={jest.fn()}
         onChoose={jest.fn()}
-        draft={draft()}
+        draft={draft({ suggestedNotes: FIRST_LINE })}
         running={false}
         onPublish={onPublish}
+        onTranslateNote={jest.fn().mockResolvedValue(false)}
         onCancel={jest.fn()}
       />,
     );
     // A member's scene waits for review first, and the dialog says so
     // before the press, not after it.
     expect(screen.getByText('studio.publish.pointReview')).toBeInTheDocument();
+    // And that the review can say no, and what is left of the scene then.
+    expect(screen.getByText('studio.publish.pointQuality')).toBeInTheDocument();
     const go = screen.getByRole('button', { name: 'studio.publish.goReview' });
-    expect(go).toBeDisabled();
+    // Never held for a missing part: the press says what is missing.
+    expect(go).toBeEnabled();
     await userEvent.click(
       screen.getByRole('button', { name: 'plus.category.space' }),
     );
     expect(go).toBeEnabled();
+    expect(go).not.toHaveAttribute('aria-disabled');
     await userEvent.click(go);
     expect(onPublish).toHaveBeenCalledWith(
       'space',
       undefined,
-      undefined,
+      FIRST_LINE,
       expect.objectContaining({ durationMs: 10000, blob: expect.any(Blob) }),
     );
   });
 
-  // An add-on (`renderer/addons.ts`) can say this account's publications go
-  // straight out; the test above, with none, is its control.
-  it('publishes straight to the gallery when an add-on says the account needs no review', async () => {
-    bridge.getAccountState.mockResolvedValue({
-      status: 'signed-in',
-      identity: { id: PUBLISHER },
-    });
-    let straight = false;
-    const listeners = new Set<() => void>();
-    const refresh = jest.fn(() => {
-      straight = true;
-      listeners.forEach((listener) => listener());
-    });
-    registerRendererAddon({
-      name: 'test-addon',
-      refresh,
-      capabilities: {
-        subscribe: (listener) => {
-          listeners.add(listener);
-          return () => listeners.delete(listener);
-        },
-        get: () => ({ publishesWithoutReview: straight }),
-      },
-    });
+  it('asks an update what is new, and sends it with the publication', async () => {
     const onPublish = jest.fn();
-    render(
-      <StudioPublishDialog
-        name="Neon City"
-        identity={CITY}
-        pack={pack}
-        tuning={{}}
-        onCapture={jest.fn()}
-        onChoose={jest.fn()}
-        draft={draft()}
-        running={false}
-        onPublish={onPublish}
-        onCancel={jest.fn()}
-      />,
-    );
-    // Asked on opening, for the account signed in: the answer the dialog
-    // opened with may have been a failure.
-    const go = await screen.findByRole('button', { name: 'studio.publish.go' });
-    expect(refresh).toHaveBeenCalled();
-    expect(
-      screen.queryByText('studio.publish.pointReview'),
-    ).not.toBeInTheDocument();
-    await userEvent.click(
-      screen.getByRole('button', { name: 'plus.category.space' }),
-    );
-    await userEvent.click(go);
-    expect(onPublish).toHaveBeenCalledWith(
-      'space',
-      undefined,
-      undefined,
-      expect.objectContaining({ durationMs: 10000, blob: expect.any(Blob) }),
-    );
-  });
-
-  it('asks what is new only of an update, and sends it with the publication', async () => {
-    const onPublish = jest.fn();
+    const onTranslateNote = jest.fn().mockResolvedValue(false);
     const published = {
       sceneId: 'neon-city',
       version: 3,
       category: 'cities',
     } as IPublishDraft['published'];
-    render(
+    const dialog = (extra: Partial<IPublishDraft> = {}) => (
       <StudioPublishDialog
         name="Neon City"
         identity={CITY}
@@ -386,26 +333,40 @@ describe('the publish dialog', () => {
         tuning={{}}
         onCapture={jest.fn()}
         onChoose={jest.fn()}
-        draft={draft({ published })}
+        draft={draft({ published, ...extra })}
         running={false}
         onPublish={onPublish}
+        onTranslateNote={onTranslateNote}
         onCancel={jest.fn()}
-      />,
+      />
     );
-    const note = screen.getByLabelText('studio.publish.note');
+    const { rerender } = render(dialog());
+    const note = screen.getByLabelText(/studio.publish.note /);
     expect(note).toHaveAttribute('maxLength', String(MAX_VERSION_NOTE));
     // An update waits too, while everybody keeps the version they have.
     expect(
       screen.getByText('studio.publish.pointReviewUpdate'),
     ).toBeInTheDocument();
+    expect(screen.getByText('studio.publish.pointQuality')).toBeInTheDocument();
     await userEvent.type(note, 'The peaks stay whole');
+    await userEvent.click(
+      screen.getByRole('button', { name: 'studio.publish.goReviewUpdate' }),
+    );
+    // The other eleven languages are asked of the scene's chat first.
+    expect(onTranslateNote).toHaveBeenCalledWith('The peaks stay whole', 'en');
+    expect(onPublish).not.toHaveBeenCalled();
+    // No chat could take it: the line goes in every language as written.
+    rerender(dialog({ noteAsWritten: true }));
+    expect(
+      screen.getByText('studio.publish.noteNotTranslated'),
+    ).toBeInTheDocument();
     await userEvent.click(
       screen.getByRole('button', { name: 'studio.publish.goReviewUpdate' }),
     );
     expect(onPublish).toHaveBeenLastCalledWith(
       'cities',
       undefined,
-      'The peaks stay whole',
+      notesAsWritten('The peaks stay whole'),
       expect.objectContaining({ durationMs: 10000, blob: expect.any(Blob) }),
     );
   });
@@ -420,9 +381,10 @@ describe('the publish dialog', () => {
         tuning={{}}
         onCapture={jest.fn()}
         onChoose={jest.fn()}
-        draft={draft()}
+        draft={draft({ suggestedNotes: FIRST_LINE })}
         running={false}
         onPublish={onPublish}
+        onTranslateNote={jest.fn().mockResolvedValue(false)}
         onCancel={jest.fn()}
       />,
     );
@@ -444,7 +406,7 @@ describe('the publish dialog', () => {
     expect(onPublish).toHaveBeenLastCalledWith(
       'cities',
       'space',
-      undefined,
+      FIRST_LINE,
       expect.objectContaining({ durationMs: 10000, blob: expect.any(Blob) }),
     );
     // Unpicking the first moves the second up.
@@ -455,7 +417,7 @@ describe('the publish dialog', () => {
     expect(onPublish).toHaveBeenLastCalledWith(
       'space',
       undefined,
-      undefined,
+      FIRST_LINE,
       expect.objectContaining({ durationMs: 10000, blob: expect.any(Blob) }),
     );
   });
@@ -476,6 +438,7 @@ describe('the publish dialog', () => {
         draft={draft({ held: 7 })}
         running={false}
         onPublish={jest.fn()}
+        onTranslateNote={jest.fn().mockResolvedValue(false)}
         onCancel={jest.fn()}
       />,
     );
@@ -491,11 +454,12 @@ describe('the publish dialog', () => {
         draft={draft()}
         running={false}
         onPublish={jest.fn()}
+        onTranslateNote={jest.fn().mockResolvedValue(false)}
         onCancel={jest.fn()}
       />,
     );
-    // Never out: the project's own number.
-    expect(screen.getByText('studio.publish.version:3')).toBeInTheDocument();
+    // Never out: the first version, whatever the project's file says.
+    expect(screen.getByText('studio.publish.version:1')).toBeInTheDocument();
   });
 
   it('selects completed covers and identifies captures still being drawn', async () => {
@@ -511,6 +475,7 @@ describe('the publish dialog', () => {
         draft={draft()}
         running={false}
         onPublish={jest.fn()}
+        onTranslateNote={jest.fn().mockResolvedValue(false)}
         onCancel={jest.fn()}
       />,
     );
@@ -531,6 +496,7 @@ describe('the publish dialog', () => {
         })}
         running={false}
         onPublish={jest.fn()}
+        onTranslateNote={jest.fn().mockResolvedValue(false)}
         onCancel={jest.fn()}
       />,
     );
@@ -571,6 +537,7 @@ describe('the publish dialog', () => {
         })}
         running={false}
         onPublish={onPublish}
+        onTranslateNote={jest.fn().mockResolvedValue(false)}
         onCancel={jest.fn()}
       />,
     );
@@ -593,7 +560,7 @@ describe('the publish dialog', () => {
     const go = screen.getByRole('button', {
       name: 'studio.publish.agreeReview',
     });
-    const field = screen.getByLabelText('studio.publish.note');
+    const field = screen.getByLabelText(/studio.publish.note /);
     expect(go).toBeEnabled();
     expect(field).not.toHaveAttribute('aria-invalid', 'true');
     fireEvent.click(go);
@@ -610,12 +577,189 @@ describe('the publish dialog', () => {
     expect(field).not.toHaveAttribute('aria-invalid', 'true');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     fireEvent.click(go);
-    expect(onPublish).toHaveBeenCalledWith(
-      'water',
-      'cities',
-      'the peaks no longer get cut on wide panels',
-      expect.objectContaining({ durationMs: 10000, blob: expect.any(Blob) }),
+    // Handed to the chat for the other languages before anything goes.
+    expect(onPublish).not.toHaveBeenCalled();
+  });
+
+  // Ivan, 2026-11-12: "when the AI is writing What's new the user can hit
+  // Send for review, and when that thing is done the window closes ... It
+  // needs to keep open, update the note text and enable the Send for review
+  // button at that last moment".
+  const waitingDialog = (
+    onPublish: jest.Mock,
+    onTranslateNote = jest.fn().mockResolvedValue(true),
+  ) => {
+    const published = {
+      sceneId: 'neon-city',
+      version: 3,
+      category: 'cities',
+    } as IPublishDraft['published'];
+    const dialog = (extra: Partial<IPublishDraft> = {}) => (
+      <StudioPublishDialog
+        name="Neon City"
+        identity={CITY}
+        pack={pack}
+        tuning={{}}
+        onCapture={jest.fn()}
+        onChoose={jest.fn()}
+        draft={draft({ published, ...extra })}
+        running={false}
+        onPublish={onPublish}
+        onTranslateNote={onTranslateNote}
+        onCancel={jest.fn()}
+      />
     );
+    // The last of the footer's buttons, whatever it says while it waits.
+    const send = () => {
+      const buttons = document.querySelectorAll<HTMLButtonElement>(
+        '.dialog-frame__actions button',
+      );
+      return buttons[buttons.length - 1];
+    };
+    return { dialog, send };
+  };
+
+  it('holds Send while the chat translates, fills the boxes when it ends, and sends only on the member’s press', async () => {
+    const onPublish = jest.fn();
+    const { dialog, send } = waitingDialog(onPublish);
+    const { rerender } = render(dialog());
+    await userEvent.type(
+      screen.getByLabelText(/studio.publish.note /),
+      'The peaks stay whole',
+    );
+    await userEvent.click(send());
+    rerender(dialog({ noteTranslating: true }));
+    // Shown from the press, Send held and saying why, with a way out that
+    // sends nothing.
+    expect(
+      screen.getAllByText('studio.publish.noteTranslating:11').length,
+    ).toBeGreaterThan(0);
+    expect(send()).toBeDisabled();
+    expect(send()).toHaveTextContent('studio.publish.noteTranslating:11');
+    expect(
+      screen.getByRole('button', { name: 'studio.publish.noteStopWaiting' }),
+    ).toBeInTheDocument();
+    // The reply ends with every language written for the member's line.
+    const written = {
+      ...notesAsWritten('The peaks stay whole'),
+      es: 'Los picos quedan enteros',
+      de: 'Die Gipfel bleiben ganz',
+    };
+    rerender(
+      dialog({
+        suggestedNotes: written,
+        noteTranslating: false,
+        noteTranslated: true,
+      }),
+    );
+    // Nothing went on its own, and the dialog is still there to read.
+    expect(onPublish).not.toHaveBeenCalled();
+    // Translated, so nothing says it goes as written.
+    expect(
+      screen.queryByText('studio.publish.noteNotTranslated'),
+    ).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/studio.publish.note /)).toHaveValue(
+      'The peaks stay whole',
+    );
+    expect(send()).toBeEnabled();
+    await userEvent.click(send());
+    expect(onPublish).toHaveBeenCalledTimes(1);
+    expect(onPublish).toHaveBeenCalledWith(
+      'cities',
+      undefined,
+      written,
+      expect.objectContaining({ durationMs: 10000 }),
+    );
+  });
+
+  it('holds Send while the chat writes the line, and gives it back with the line in the box', async () => {
+    const onPublish = jest.fn();
+    const { dialog, send } = waitingDialog(onPublish);
+    const { rerender } = render(dialog({ noteWriting: true }));
+    expect(send()).toBeDisabled();
+    expect(send()).toHaveTextContent('studio.publish.writingButton');
+    expect(screen.getByText('studio.publish.noteWriting')).toBeInTheDocument();
+    const lines = notesAsWritten('The rain falls behind the signs');
+    rerender(dialog({ noteWriting: false, suggestedNotes: lines }));
+    expect(onPublish).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/studio.publish.note /)).toHaveValue(lines.en);
+    expect(send()).toBeEnabled();
+    await userEvent.click(send());
+    expect(onPublish).toHaveBeenCalledWith(
+      'cities',
+      undefined,
+      lines,
+      expect.objectContaining({ durationMs: 10000 }),
+    );
+  });
+
+  it('keeps the member’s box and says it goes as written when the chat ends without their line', async () => {
+    const onPublish = jest.fn();
+    const { dialog, send } = waitingDialog(onPublish);
+    const { rerender } = render(dialog());
+    await userEvent.type(
+      screen.getByLabelText(/studio.publish.note /),
+      'The peaks stay whole',
+    );
+    await userEvent.click(send());
+    // A reply that wrote lines for some other line is not this one's.
+    rerender(
+      dialog({
+        suggestedNotes: notesAsWritten('An older line'),
+        noteTranslated: true,
+      }),
+    );
+    expect(onPublish).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/studio.publish.note /)).toHaveValue(
+      'The peaks stay whole',
+    );
+    expect(
+      screen.getByText('studio.publish.noteNotTranslated'),
+    ).toBeInTheDocument();
+    expect(send()).toBeEnabled();
+    await userEvent.click(send());
+    expect(onPublish).toHaveBeenCalledWith(
+      'cities',
+      undefined,
+      notesAsWritten('The peaks stay whole'),
+      expect.objectContaining({ durationMs: 10000 }),
+    );
+  });
+
+  it('stops waiting on Stop waiting without sending, and sends as written on the next press', async () => {
+    const onPublish = jest.fn();
+    const { dialog, send } = waitingDialog(onPublish);
+    const { rerender } = render(dialog());
+    await userEvent.type(
+      screen.getByLabelText(/studio.publish.note /),
+      'The peaks stay whole',
+    );
+    await userEvent.click(send());
+    rerender(dialog({ noteTranslating: true }));
+    await userEvent.click(
+      screen.getByRole('button', { name: 'studio.publish.noteStopWaiting' }),
+    );
+    expect(onPublish).not.toHaveBeenCalled();
+    expect(send()).toBeEnabled();
+    expect(
+      screen.getByText('studio.publish.noteNotTranslated'),
+    ).toBeInTheDocument();
+    await userEvent.click(send());
+    expect(onPublish).toHaveBeenCalledWith(
+      'cities',
+      undefined,
+      notesAsWritten('The peaks stay whole'),
+      expect.objectContaining({ durationMs: 10000 }),
+    );
+    // The control: the reply ending afterwards sends nothing more.
+    rerender(
+      dialog({
+        noteTranslating: false,
+        suggestedNotes: notesAsWritten('The peaks stay whole'),
+        noteTranslated: true,
+      }),
+    );
+    expect(onPublish).toHaveBeenCalledTimes(1);
   });
 
   // The line the member's AI wrote about its own change, offered as the note.
@@ -633,7 +777,8 @@ describe('the publish dialog', () => {
         onCapture={jest.fn()}
         onChoose={jest.fn()}
         draft={draft({
-          suggestedNote: 'the rain falls behind the signs now',
+          // Written by the chat in every language, as it is asked to.
+          suggestedNotes: notesAsWritten('the rain falls behind the signs now'),
           published: {
             sceneId: 'neon-city',
             version: 2,
@@ -649,10 +794,11 @@ describe('the publish dialog', () => {
         })}
         running={false}
         onPublish={onPublish}
+        onTranslateNote={jest.fn().mockResolvedValue(false)}
         onCancel={jest.fn()}
       />,
     );
-    expect(screen.getByLabelText('studio.publish.note')).toHaveValue(
+    expect(screen.getByLabelText(/studio.publish.note /)).toHaveValue(
       'the rain falls behind the signs now',
     );
     fireEvent.click(
@@ -661,7 +807,7 @@ describe('the publish dialog', () => {
     expect(onPublish).toHaveBeenCalledWith(
       'cities',
       undefined,
-      'the rain falls behind the signs now',
+      notesAsWritten('the rain falls behind the signs now'),
       expect.objectContaining({ durationMs: 10000, blob: expect.any(Blob) }),
     );
   });

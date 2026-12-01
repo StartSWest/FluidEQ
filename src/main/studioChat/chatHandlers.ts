@@ -4,12 +4,14 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import type {
-  IStudioChat,
-  IStudioChatLimits,
-  TStudioChatAvailability,
-  TStudioChatEntry,
-  TStudioChatRestore,
+import {
+  NO_STUDIO_CHAT_MODELS,
+  type IStudioChat,
+  type IStudioChatLimitsNews,
+  type IStudioChatModels,
+  type TStudioChatAvailability,
+  type TStudioChatEntry,
+  type TStudioChatRestore,
 } from '../../common/studioChat';
 import type { TAgentProject } from '../studioAgent/agentProject';
 import { restoreReplyVersion } from './chatVersions';
@@ -21,8 +23,12 @@ interface IChatHandlersDeps {
   agentProject(): TAgentProject;
   isBusy(projectId: string): boolean;
   activeChat(): IStudioChat | undefined;
+  /** The member's model and effort for the open chat (`chatShown.ts`). */
+  setPicks(raw: unknown): void;
   send(raw: unknown): Promise<void>;
   compact(raw: unknown): Promise<void>;
+  /** The update note asked of the chat, for the publish dialog. */
+  askForNote(raw: unknown): Promise<boolean>;
   /** The failed reply at the end of the chat, answered again in its place. */
   retry(raw: unknown): Promise<void>;
   /** A queued message taken back. */
@@ -33,7 +39,15 @@ interface IChatHandlersDeps {
   sendNow(raw: unknown): Promise<void>;
   entriesOf(projectId: string): readonly TStudioChatEntry[];
   versionsOf(projectId: string): string;
-  limits(): IStudioChatLimits | undefined;
+  /** The plan's usage for the account the window shows (`planUsage.ts`). */
+  limits(raw: unknown): IStudioChatLimitsNews;
+  /** The models Claude Code offers (`claudeModels.ts`). */
+  models(): Promise<IStudioChatModels>;
+  /**
+   * The member signed in from the Studio, maybe as somebody else: the model
+   * list is asked again and the running chats follow the account.
+   */
+  signedIn(): void;
 }
 
 /** What the window asks of the chat, each answered for the open project only. */
@@ -42,8 +56,10 @@ const registerChatHandlers = ({
   agentProject,
   isBusy,
   activeChat,
+  setPicks,
   send,
   compact,
+  askForNote,
   retry,
   unqueue,
   stop,
@@ -51,19 +67,31 @@ const registerChatHandlers = ({
   entriesOf,
   versionsOf,
   limits,
+  models,
+  signedIn,
 }: IChatHandlersDeps) => {
   const missing: Promise<TStudioChatAvailability> = Promise.resolve({
     state: 'missing',
   });
   handle('studio-chat-availability', missing, () => claudeCodeAvailability());
   handle('studio-chat-sign-in', missing, () =>
-    signInToClaudeCode().then(() => claudeCodeAvailability()),
+    signInToClaudeCode().then(() => {
+      signedIn();
+      return claudeCodeAvailability();
+    }),
   );
   handle('studio-chat-load', undefined, activeChat);
+  handle('studio-chat-picks', undefined, setPicks);
+  handle('studio-chat-models', Promise.resolve(NO_STUDIO_CHAT_MODELS), models);
   handle('studio-chat-send', undefined, send);
   handle('studio-chat-compact', undefined, compact);
+  handle('studio-chat-ask-note', Promise.resolve(false), askForNote);
   handle('studio-chat-retry', undefined, retry);
-  handle('studio-chat-limits', undefined, limits);
+  handle<IStudioChatLimitsNews>(
+    'studio-chat-limits',
+    { checking: false },
+    limits,
+  );
   handle('studio-chat-unqueue', undefined, (id) => {
     const project = agentProject();
     if (project.ok && typeof id === 'string') {

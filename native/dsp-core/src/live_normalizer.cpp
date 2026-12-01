@@ -26,6 +26,8 @@ struct FeqLiveNormalizer {
   bool gap_cleared = false;
   int mode = -1;
   FeqLevelingState song{};
+  double previous_input_peak = 0;
+  uint32_t release_left = 0;
   double song_peak = 0;  // linear twin of `song.song_peak_db`
   double settle_clock = 0;
   // The song's level and peak at the last two whole seconds of music, newest
@@ -89,6 +91,16 @@ constexpr double kGlideDbPerSecond = 2.0;
 // loudest peak rather than on every beat.
 constexpr double kPeakDownDbPerSecond = 10.0;
 constexpr double kPeakDeadband = 0.1;
+// Loudness comes down at that same rate wherever the gain has not yet been
+// decided from the song: a programme it has no level for, and a remembered
+// level still being reached. Both used to wait — no decision until the 3 s
+// window had filled, then 1 dB/s (2 dB/s for a remembered song) — so a loud
+// song after a quiet stretch played at the gain left from before, unity on a
+// fresh start: a master 9.9 LU over the target stood up to 9.4 LU over it for
+// 10 s, and after a boosted quiet song up to 14.7 LU over for 21-23 s (Ivan,
+// 2026-11-08: "the music suddenly higher and then it normalized"). The slow rates stay for an established song's later passages,
+// where a quick move would ride the phrasing.
+constexpr double kOpeningDownDbPerSecond = kPeakDownDbPerSecond;
 
 double db(double value) { return value > 1e-6 ? 20 * std::log10(value) : kUnknown; }
 double bounded(double value, double fallback, double low, double high) {
@@ -126,6 +138,11 @@ void begin_segment(FeqLiveNormalizer& state, uint64_t song_id, double level, dou
   song.established = false;
   song.glide = false;
   song.retarget_pending = false;
+  // A programme it knows nothing about never inherits a boost. The gain stays
+  // continuous otherwise (an inherited cut is only quiet until the song is
+  // trusted), but a quiet song's +11 dB carried into the next one played a
+  // loud master 11 dB over the gain it needed before anything was measured.
+  if (!song.known) song.target_db = std::min(song.target_db, 0.0);
 }
 
 double desired_gain(const FeqLevelingState& song, const FeqNormalizerSettings& settings,
@@ -215,6 +232,9 @@ void silent_frames(FeqLiveNormalizer& state, uint32_t frames) {
   empty_window(state);
   if (!state.song.named) {
     begin_segment(state, 0, kUnknown, kUnknown);
+    // Three seconds of digital silence are the one moment a gain can move
+    // unheard, and a host that flags silence sends no frames to ramp over.
+    state.song.gain_db = std::min(state.song.gain_db, 0.0);
     // Flagged silence carries no samples through the interpolation filters.
     // Their previous recording's tail must not become the next source peak.
     for (auto& detector : state.input_detectors) feq_true_peak_init(&detector, 4);
@@ -296,6 +316,21 @@ int level(FeqLiveNormalizer& state, const FeqLoudnessReading& measured, double p
     const double desired = desired_gain(song, settings, requested, peak_room);
     if (desired < song.target_db - kPeakDeadband) song.target_db = desired;
   }
+  if (settings.mode == 2 && !song.established && !song.known &&
+      measured.momentary_lufs > kLearningGateLufs) {
+    // A song it has no level for is judged from its first 400 ms (the
+    // momentary window, the shortest the meter fills), not after the 3 s
+    // window: down only, and the song's own level is left alone, so a first
+    // loud hit lowers the gain at once while what the song settles at is
+    // still learned from the 3 s window. The momentary reads a little
+    // over the short-term on most music, so this can start a dB or two low;
+    // the established decision below lifts it once the song is trusted.
+    FeqLevelingState opening = song;
+    opening.song_level = std::max(song.song_level, measured.momentary_lufs);
+    double requested = 0, peak_room = 0;
+    const double desired = desired_gain(opening, settings, requested, peak_room);
+    if (desired < song.target_db - kDeadband) song.target_db = desired;
+  }
   const bool settled = song.known || song.foreground_seconds >= kSettleSeconds;
   if (static_cast<double>(state.samples) < state.rate * kWindowSeconds ||
       measured.momentary_lufs <= kLearningGateLufs ||
@@ -372,6 +407,8 @@ void feq_live_normalizer_reset(FeqLiveNormalizer* state) {
   state->gap_cleared = false;
   state->mode = -1;
   state->song = FeqLevelingState{};
+  state->previous_input_peak = 0;
+  state->release_left = 0;
   state->song_peak = 0;
   restart_settled(*state);
   state->live = false;
@@ -402,14 +439,21 @@ uint32_t feq_live_normalizer_latency(const FeqLiveNormalizer* state) {
   return state == nullptr ? 0 : state->latency;
 }
 void feq_live_normalizer_silence(FeqLiveNormalizer* state, uint32_t frames) {
-  if (state != nullptr && state->mode == 2) silent_frames(*state, frames);
+  if (state == nullptr) return;
+  state->previous_input_peak = 0;
+  if (state->release_left != 0) {
+    state->release_left = 0;
+    state->song.gain_db = 0.0;
+  }
+  if (state->mode == 2) silent_frames(*state, frames);
 }
 static FeqLiveNormalizerReading process_piece(FeqLiveNormalizer* state,
     float* const* channels, uint32_t frames, const FeqNormalizerSettings* settings) {
   FeqLiveNormalizerReading reading{-120, -120, 0, -120, 0, -120};
   if (state == nullptr || channels == nullptr || settings == nullptr || frames == 0)
     return reading;
-  if (state->mode != settings->mode) {
+  const bool mode_changed = state->mode != settings->mode;
+  if (mode_changed) {
     const bool first = state->mode == -1;
     state->mode = settings->mode;
     empty_window(*state);
@@ -417,8 +461,8 @@ static FeqLiveNormalizerReading process_piece(FeqLiveNormalizer* state,
     state->gap_cleared = false;
     if (!first) {
       // Switching modes is the deliberate way to start over: nothing learned
-      // survives it, and the current song is announced to it afresh. The
-      // applied gain stays, so the switch ramps rather than steps.
+      // survives it, and the current song is announced to it afresh. Keep
+      // the old gain until the already available input peak bounds the taper.
       const double gain = state->song.gain_db;
       state->song = FeqLevelingState{};
       state->song.gain_db = gain;
@@ -428,6 +472,10 @@ static FeqLiveNormalizerReading process_piece(FeqLiveNormalizer* state,
     }
   }
   const bool learning = settings->mode == 1 || settings->mode == 2;
+  if (mode_changed) {
+    state->release_left = learning || state->song.gain_db == 0.0
+        ? 0u : feq_normalizer::release_frames(state->rate);
+  }
   if (learning) {
     // Adopt only on sound, as before, but take the programme boundary BEFORE
     // the true-peak scan on fresh chains too. Resetting interpolation after
@@ -467,19 +515,36 @@ static FeqLiveNormalizerReading process_piece(FeqLiveNormalizer* state,
   }
   reading.reference_lufs = state->song.song_level;
   auto& song = state->song;
+  if (state->release_left != 0 && song.gain_db > 0.0) {
+    const double gain = std::pow(10.0, song.gain_db / 20.0);
+    song.gain_db = db(feq_normalizer::release_start(
+        gain, 1.0, state->previous_input_peak, peak));
+  }
+  state->previous_input_peak = learning || state->release_left != 0
+      ? feq_normalizer::recent_peak(state->previous_input_peak, peak, frames, state->rate)
+      : 0.0;
   // Slow corrections plus a 0.75 LU deadband avoid riding every phrase.
-  // Mode changes return to unity promptly without stepping the waveform.
-  const double speed = !learning ? 30.0
+  // Off retires the gain over the same number of samples at any block size.
+  const bool lowering = target < song.gain_db;
+  const double speed = lowering && settings->mode == 1 ? kPeakDownDbPerSecond
+      : lowering && (!song.established || song.glide) ? kOpeningDownDbPerSecond
       : song.glide ? kGlideDbPerSecond
-      : target < song.gain_db
-          ? (settings->mode == 1 ? kPeakDownDbPerSecond : kDownDbPerSecond)
-          : kUpDbPerSecond;
-  const double step = speed / state->rate;
-  for (uint32_t frame = 0; frame < frames; ++frame) {
-    song.gain_db += std::clamp(target - song.gain_db, -step, step);
-    const double gain = std::pow(10.0, song.gain_db / 20);
-    for (uint32_t channel = 0; channel < state->channels; ++channel)
-      channels[channel][frame] = static_cast<float>(channels[channel][frame] * gain);
+      : lowering ? kDownDbPerSecond
+      : kUpDbPerSecond;
+  const uint32_t gain_frames = learning ? frames : std::min(frames, state->release_left);
+  if (gain_frames != 0 && (learning || song.gain_db != 0.0)) {
+    const double step = learning ? speed / state->rate :
+        std::abs(song.gain_db) / state->release_left;
+    for (uint32_t frame = 0; frame < gain_frames; ++frame) {
+      song.gain_db += std::clamp(target - song.gain_db, -step, step);
+      const double gain = std::pow(10.0, song.gain_db / 20);
+      for (uint32_t channel = 0; channel < state->channels; ++channel)
+        channels[channel][frame] = static_cast<float>(channels[channel][frame] * gain);
+    }
+  }
+  if (!learning) {
+    state->release_left -= gain_frames;
+    if (state->release_left == 0) song.gain_db = 0.0;
   }
   if (song.glide && std::abs(song.gain_db - target) < 1e-9) song.glide = false;
   // Only a block that carried music says anything about the programme. An

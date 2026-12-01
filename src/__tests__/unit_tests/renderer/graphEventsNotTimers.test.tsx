@@ -14,8 +14,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * previous write landing — and each null here stands beside the positive
  * control that proves the event still does its job. The nulls let time pass
  * (the fake timers) and show nothing moved for it; the window's timer count
- * is not asserted, because the look picker's auto-cycle rightly keeps an
- * animation frame queued.
+ * is not asserted, because the graph's auto-cycle rightly keeps an animation
+ * frame queued. Auto itself is here too: the graph runs it, and the bar under
+ * the plot no longer carries a control for it.
  */
 
 import '@testing-library/jest-dom';
@@ -33,6 +34,11 @@ import {
   toggleLiveOutputSolo,
   useLiveOutputSolo,
 } from 'renderer/utils/graphViewSettings';
+import {
+  isGraphAutoCycleRunning,
+  saveGraphAutoCycle,
+} from 'renderer/utils/graphAutoCycle';
+import { translate } from 'common/i18n';
 
 const band = (id: string, frequency: number, gain: number) => ({
   id,
@@ -72,7 +78,6 @@ jest.mock('renderer/utils/FluidEqContext', () => ({
     convolution: undefined,
     voicing: undefined,
     driver: undefined,
-    smartEq: undefined,
     setGlobalError: jest.fn(),
     setPreAmp: jest.fn(),
     dispatchFilter: jest.fn(),
@@ -132,10 +137,21 @@ const mockAudio = {
   },
   error: '',
 };
+type TMockFrame = (typeof mockAudio)['frame'];
 
 jest.mock('renderer/audio/LiveAudioContext', () => ({
   ...jest.requireActual('renderer/audio/LiveAudioContext'),
   useLiveAudioFrame: () => mockAudio.frame,
+  // The chart reads what it needs of the frame through a selector, and the
+  // meter through the store, since 2026-11-16; both read the same frame,
+  // which each re-render here changes.
+  useLiveAudioFrameSelector: <S,>(select: (frame: TMockFrame) => S) =>
+    select(mockAudio.frame),
+  useLiveAudioFrameListener: () => undefined,
+  useLiveAudioFrames: () => ({
+    read: () => mockAudio.frame,
+    subscribe: () => () => undefined,
+  }),
   useLiveAudioControl: () => ({
     error: mockAudio.error,
     isActive: true,
@@ -335,5 +351,43 @@ describe('dragging a band', () => {
     // POSITIVE CONTROL: with nothing in flight, the next move goes at once.
     act(() => point.onChange?.({ x: 500, y: 7 }, false));
     expect(mockWrites[4].args).toEqual(['frequency', 'low', 500]);
+  });
+});
+
+/**
+ * Auto has one control, in the look picker's bar (Ivan, 2026-11-28: "quita
+ * auto de la barra, ya está dentro"); the bar under the graph had a second
+ * one, which also ran the cycle. The cycle is the graph's own now, so taking
+ * the control away must not take Auto with it.
+ */
+describe('Auto, run by the graph and set in the look picker alone', () => {
+  const name = translate('en', 'graph.autoSwitch.label');
+
+  afterEach(() => {
+    act(() => saveGraphAutoCycle(0));
+  });
+
+  it('offers no Auto on the bar, counts while the graph is drawn and rests in the designer', () => {
+    act(() => saveGraphAutoCycle(30));
+    render(chart());
+    // POSITIVE CONTROL: the bar is drawn, with its other tools.
+    expect(
+      screen.getByRole('button', { name: 'New look' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('menu', { name })).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: new RegExp(`^${name}`) }),
+    ).toBeNull();
+    expect(screen.queryByText(/^Auto:/)).toBeNull();
+
+    expect(isGraphAutoCycleRunning()).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'New look' }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(isGraphAutoCycleRunning()).toBe(false);
+  });
+
+  it('counts nothing while Auto is off', () => {
+    render(chart());
+    expect(isGraphAutoCycleRunning()).toBe(false);
   });
 });

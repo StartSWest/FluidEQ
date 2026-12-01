@@ -132,6 +132,7 @@ const dsp = {
   'dsp.engineDown':
     'Нативный аудиодвижок не запустился, поэтому все ступени DSP выключены. Ничто ниже не обрабатывает вашу музыку, а элементы управления отключены; на само воспроизведение это не влияет. Обычно помогает перезапуск FluidEQ.',
   'dsp.presets': 'Пресеты',
+  'dsp.wholeChain': 'Вся цепочка',
   'dsp.preset.lossyRepair': 'Восстановить сжатое',
   'dsp.preset.loud': 'Громко',
   'dsp.preset.broadcast': 'Эфирный',
@@ -142,6 +143,15 @@ const dsp = {
   'dsp.normalizer.description':
     'Выравнивает самые громкие трёхсекундные фрагменты перед эффектами с учётом пределов пиков и усиления. Тихие фрагменты сохраняют относительный уровень. Библиотека измеряет файл; режим Live учится во время воспроизведения.',
   'dsp.normalizer.mode': 'Режим нормализации',
+  'dsp.rail.levelGroup': 'Уровень источника',
+  'dsp.rail.filtersGroup': 'Фильтры',
+  'dsp.rail.outputGroup': 'Уровень выхода',
+  'dsp.rail.turnOff': 'Выключить «{name}»',
+  'dsp.rail.turnOn': 'Включить «{name}»',
+  'dsp.normalizer.independent':
+    'Не зависит от пресетов: выбор пресета его не меняет, а его изменение сохраняет пресет.',
+  'dsp.master.independent':
+    'Не зависит от пресетов: выбор пресета его не меняет, а его изменение сохраняет пресет.',
   'dsp.normalizer.off': 'Выкл.',
   'dsp.normalizer.truePeak': 'Истинный пик',
   'dsp.normalizer.loudness': 'Громкость',
@@ -284,6 +294,7 @@ const dsp = {
   'dsp.eqPreset.vShape': 'V-образная',
   'dsp.eqPreset.rock': 'Рок',
   'dsp.eqPreset.pop': 'Поп',
+  'dsp.eqPreset.dancePop': 'Данс-поп',
   'dsp.eqPreset.ballad': 'Баллада',
   'dsp.eqPreset.jazz': 'Джаз',
   'dsp.eqPreset.classical': 'Классика',
@@ -553,7 +564,7 @@ const dsp = {
   'dsp.dimension.decorrelation': 'Рассеяние',
   'dsp.maximizer.title': 'Максимайзер',
   'dsp.maximizer.description':
-    'Поднимает общий уровень, не давая пикам выйти за потолок.',
+    'Повышает или понижает уровень на заданную величину и ограничивает пики.',
   'dsp.maximizer.drive': 'Разгон',
   'dsp.maximizer.reduction': 'Подавление',
   'dsp.maximizer.ceiling': 'Потолок',
@@ -561,7 +572,7 @@ const dsp = {
   'dsp.maximizer.release': 'Восстановление',
   'dsp.maximizer.group.loudness': 'Громкость',
   'dsp.maximizer.group.loudnessHint':
-    'Усиление в потолок, который никогда не двигается. Всё, что ниже пиков, поднимается.',
+    'Фиксированное усиление перед ограничением пиков. Отрицательное значение оставляет больше запаса.',
   'dsp.maximizer.group.timing': 'Тайминг',
   'dsp.maximizer.group.timingHint':
     'Насколько заранее лимитер видит пик и сколько времени ему нужно, чтобы отпустить.',
@@ -833,6 +844,7 @@ const dsp = {
   'dsp.scope.rawSender':
     'Передаётся необработанный звук. Эффекты применяются на принимающем ПК.',
   'tabs.dsp': 'DSP',
+  'dsp.eqPresetGroup.mic': 'Микрофон',
 };
 
 export default dsp;

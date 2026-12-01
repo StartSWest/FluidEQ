@@ -27,6 +27,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fluideq/dynamics.h"
 #include "fluideq/exciter.h"
 #include "fluideq/leveling_memory.h"
+#include "leveling_memory_internal.h"
 #include "fluideq/limiter.h"
 #include "fluideq/linear_phase.h"
 #include "fluideq/loudness_meter.h"
@@ -40,6 +41,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <cmath>
 #include <iterator>
 #include <vector>
 
@@ -110,6 +112,20 @@ constexpr double kMaximizerReleaseSnapRatio = 0.02;
  */
 constexpr double kMaximizerPlatformAttackMs = 150.0;
 constexpr double kMaximizerPlatformReleaseMs = 3000.0;
+/**
+ * Where the platform stops answering (`chain_process_maximizer`). A block
+ * under the floor carries no music — the engine's guard reads nothing under
+ * the same -65 dBFS (`output_guard.cpp`) — and the platform waits through
+ * it. Music, however quiet, moves it at its own speeds.
+ *
+ * It also let go over 30 s instead of 3 for a while (2026-11-08), once the
+ * music had stayed 6 dB under the ceiling for two seconds, to keep a fade or
+ * a quiet intro from giving the platform up. On a dynamic record that is a
+ * quiet passage held down: Dvorak's New World lost 0.230 LU to the limiter
+ * in the orchestra rack, over its 0.216 budget, where 3 s lost 0.208 — and
+ * the pause it was for is silence, which this floor already covers.
+ */
+constexpr double kMaximizerProgrammeFloorDb = -65.0;
 /** Where a Bass Forge fading out is taken as silent and cleared: -80 dB. */
 constexpr double kBassForgeSilentMix = 1e-4;
 /**
@@ -314,6 +330,10 @@ struct FeqChain {
   FeqFootsteps* footsteps = nullptr;
   /** Dynamics, just before the Maximizer (`compander.h`). */
   FeqCompander* compander = nullptr;
+  /** Voice, for a microphone (`voice.h`): front half and gate. */
+  FeqVoice* voice = nullptr;
+  /** Reverb, for a microphone (`reverb.h`): after Dynamics, wet only. */
+  FeqReverb* reverb = nullptr;
 
   ChainEqSlot slots[FEQ_CHAIN_MAX_CHANNELS];
   ChainExciterPath paths[kExciterPaths];
@@ -726,7 +746,14 @@ struct FeqChain {
 
   /* ------------------------------------------------------- track level -- */
   double input_gain_now = 1.0;
+  double previous_input_peak = 0.0;
   FeqLiveNormalizer* live_normalizer = nullptr;
+  bool release_source_gain = false;
+  bool release_master_gain = false;
+  uint32_t level_release_left = 0;
+  bool retiring_source_level = false;
+  bool retiring_master_level = false;
+  double retiring_drive_limit = 0.0;
   double input_gain_target_db = 0.0;
   double input_gain_start_db = 0.0;
   double master_loudness_now_db = 0.0;
@@ -785,6 +812,8 @@ struct FeqChain {
 /** The stages that are one call each, from `chain_stages.cpp`. */
 void chain_process_input_gain(FeqChain* chain, float* const* channels,
                               uint32_t frames);
+void chain_release_obsolete_gain(FeqChain* chain, bool source_was_leveling,
+                                 bool master_was_maximizing);
 void chain_process_dimension(FeqChain* chain, float* const* channels,
                              uint32_t frames);
 void chain_process_bass_forge(FeqChain* chain, float* const* channels,
@@ -840,6 +869,7 @@ void chain_process_footsteps(FeqChain* chain, float* const* channels,
                              uint32_t frames);
 /** Tell it which channels are the LFE and the centre. CONTROL thread. */
 void chain_apply_footsteps_layout(FeqChain* chain);
+void chain_configure_footsteps(FeqChain* chain);
 
 /** The mono maker after the EQ, and its return to a stream's start. */
 void chain_process_mono_maker(FeqChain* chain, float* const* channels,
@@ -992,6 +1022,25 @@ inline bool chain_bass_punch_idle(const FeqChain* chain) {
          chain->settings.bass_punch.enabled == 0;
 }
 
+inline bool chain_master_maximizes(const FeqChainSettings& settings) {
+  return settings.master.enabled != 0 && settings.master.loudness_maximize != 0;
+}
+
+inline double chain_maximizer_drive(const FeqChainSettings& settings) {
+  return settings.maximizer.enabled != 0
+      ? std::pow(10.0, settings.maximizer.drive_db / 20.0) : 1.0;
+}
+
+inline double chain_maximizer_target(const FeqChain* chain) {
+  const double wanted = chain_maximizer_drive(chain->settings);
+  return chain->retiring_source_level || chain->retiring_master_level
+      ? std::min(wanted, chain->retiring_drive_limit) : wanted;
+}
+
+inline bool chain_applies_master_loudness(const FeqChain* chain) {
+  return !chain->retiring_master_level && chain_master_maximizes(chain->settings);
+}
+
 /**
  * The Master's auto headroom runs its look-ahead whether or not it is on, so
  * that switching it on never steps the level; game mode takes it away while
@@ -1004,8 +1053,7 @@ inline bool chain_bass_punch_idle(const FeqChain* chain) {
  */
 inline uint32_t chain_headroom_look_ahead(const FeqChain* chain) {
   const bool idle = chain->settings.low_latency != 0 &&
-                    !(chain->settings.master.enabled != 0 &&
-                      chain->settings.master.loudness_maximize != 0);
+                    !chain_master_maximizes(chain->settings);
   return idle ? 0u : feq_post_filter_normalizer_look_ahead(chain->sample_rate);
 }
 

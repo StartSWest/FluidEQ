@@ -26,9 +26,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // *** The now-playing bar ****************************************************
 //
 // Fixed to the foot of the window rather than a row inside `.app-workspace`'s
-// grid, the same way `.update-notice` floats over everything else — it has to
-// stay visible while any tab is showing, and every tab lives in a different
-// branch of that grid. `App.scss`'s `.has-now-playing` reserves the strip of
+// grid, the same way the notices' stack (`.notice-dock`, which stands on
+// this bar) floats over everything else — it has to stay visible while any
+// tab is showing, and every tab lives in a different branch of that grid. `App.scss`'s `.has-now-playing` reserves the strip of
 // window this occupies so it never sits over the last row of content instead
 // of beside it.
 
@@ -92,6 +92,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // painted into it lost their subpixel antialiasing for it. This surface is
   // 94-98% opaque and the shell reserves its height, so there was never
   // anything behind it for the blur to soften.
+}
+
+// Floating over a full-screen picture it is a strip over that picture, and
+// wears their one face (`$surface-strip`; Ivan, 2026-11-17: "always that
+// background colour and that same transparency"), as the header and the
+// page's row above it do. The opaque floor's subpixel text goes with it here
+// and only here: docked, the bar keeps the floor.
+.now-playing-bar.is-floating {
+  background-color: $surface-strip;
 }
 
 // Out of the way, once full screen has been still for two seconds.
@@ -257,6 +266,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   min-width: 0;
   align-items: center;
   gap: $spacing-s;
+  // Measured by the song's sound (`.now-playing-bar__sound`), which keeps
+  // its words only where the column has room for them beside a title. Its
+  // width is the grid track's, never its content's, so the containment
+  // changes nothing about how wide it is laid out.
+  container: now-playing-track / inline-size;
 }
 
 // The same picture on a bar whose title is not a button. Only the library's
@@ -276,10 +290,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // text stacked inside it — which is what put the title over the corner of the
 // cover instead of next to it. Stated here as what it actually is: a row of
 // two things, with no chrome until it is pointed at.
+//
+// As wide as what it holds, not the column: the song's sound stands right
+// after the words it is about (`.now-playing-bar__sound`), not at the far end
+// of the column against the transport, and the hover outline hugs the song.
 .now-playing-bar__reveal {
   display: flex;
   min-width: 0;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   align-items: center;
   gap: $spacing-s;
   padding: 2px 3px;
@@ -390,10 +408,67 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 .now-playing-bar__unplayable {
   flex: 0 0 auto;
-  color: $red;
+  color: $ink-removed;
   font-size: $text-micro;
   font-weight: $weight-bold;
   white-space: nowrap;
+}
+
+// The song's sound on the bar (`SongSoundChip`, its own sheet for what it
+// is anywhere): a pill right after the song, its tint its own ink, so the
+// song's green, the album's amber and the listener's quiet grey read apart on
+// a dark window and a white one alike. Its words whole where the column has
+// room for them; past that, its glyph alone (the container query below).
+.now-playing-bar__sound {
+  max-width: 14rem;
+  height: 24px;
+  min-height: 0;
+  flex: 0 0 auto;
+  padding: 0 9px 0 7px;
+  border: 1px solid color-mix(in srgb, currentcolor 30%, transparent);
+  border-radius: $radius-pill;
+  background: color-mix(in srgb, currentcolor 8%, transparent);
+  box-shadow: none;
+  color: $text-muted;
+  font: inherit;
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+  line-height: 1;
+  transition: $transition-control;
+
+  &.is-song {
+    color: $sound-own;
+  }
+
+  &.is-album,
+  &.is-changed {
+    color: $sound-album;
+  }
+
+  &:hover {
+    border-color: color-mix(in srgb, currentcolor 55%, transparent);
+    background: color-mix(in srgb, currentcolor 15%, transparent);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+    outline: none;
+  }
+}
+
+// Narrow, its glyph alone, in its ink, its words in the tooltip: a pill cut
+// to "Albu…" beside a title cut to "Storm the S…" said neither. Wide, its
+// words whole, and the title gives way, as a long title already does.
+@container now-playing-track (max-width: 360px) {
+  .now-playing-bar__sound {
+    width: 24px;
+    justify-content: center;
+    padding: 0;
+
+    .song-sound-chip__text {
+      display: none;
+    }
+  }
 }
 
 // *** A tab's own controls, in the bar's wrapper *****************************
@@ -571,40 +646,25 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 .now-playing-bar__control {
   display: grid;
-  width: 34px;
-  min-width: 34px;
-  height: 34px;
-  min-height: 34px;
+  width: $control-height-sm;
+  min-width: $control-height-sm;
+  height: $control-height-sm;
+  min-height: $control-height-sm;
   place-items: center;
   padding: 0;
-  color: $text-accent;
-  border-color: transparent;
   border-radius: 50%;
-  background: transparent;
-  box-shadow: none;
   transition:
     color 180ms ease,
     background 180ms ease,
     box-shadow 180ms ease;
+}
 
-  // Under the pointer: the quiet buttons' lift and nothing round it — it
-  // glowed 16px of cyan, one more soft shadow on a flat page.
-  &:hover:not(:disabled) {
-    color: $white;
-    background: color-mix(in srgb, $secondary-default 14%, transparent);
-    box-shadow: none;
-  }
-
-  &:active:not(:disabled) {
-    color: $white;
-    background: color-mix(in srgb, $secondary-default 22%, transparent);
-  }
-
-  &:disabled {
-    color: $text-faint;
-    opacity: $disabled-opacity;
-    cursor: default;
-  }
+// Every key but Play is the plain tier in the accent. Play is not on it at
+// all: the tier's ink rule carries a :not() and so outweighed Play's own, and
+// the glyph came out in the accent's light - white on the light disc (Ivan,
+// 2026-11-17: "the icon ... is white. It doesn't look right").
+.now-playing-bar__control:not(.now-playing-bar__play) {
+  @include button-plain-accent;
 }
 
 // The accent disc, cut out of the bar by the crisp edge the EQ sliders' caps
@@ -619,7 +679,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   height: 44px;
   min-height: 44px;
   margin: -4px 1px;
-  color: $surface-base;
+  color: $on-accent;
   border: 1px solid
     oklch(
       from var(--surface-panel) calc(l + clamp(-0.16, (0.4 - l) * 1000, 0.08))
@@ -627,18 +687,25 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     );
   border-radius: 50%;
   background: $secondary-default;
-  box-shadow: inset 0 1px 0 rgba($white, 0.42);
+  // Flat (2026-11-17): the lit pixel along its top read as shine.
+  box-shadow: none;
+  cursor: pointer;
 
+  // The accent's light, a deep ink on the white window whatever the accent:
+  // the floor's colour reads on it on both windows.
   &:hover:not(:disabled) {
     color: $surface-base;
     background: $secondary-light;
-    box-shadow: inset 0 1px 0 rgba($white, 0.42);
   }
 
+  // A disc filled with the accent shows its focus 2px clear.
+  &:focus-visible {
+    @include focus-outline(2px);
+  }
+
+  // The same disc at half light, as every unavailable control.
   &:disabled {
-    color: $text-faint;
-    background: color-mix(in srgb, $surface-menu-top 60%, transparent);
-    box-shadow: none;
+    @include control-disabled;
   }
 }
 
@@ -677,45 +744,53 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   gap: 8px;
 }
 
+// Surprise me among the toggles: a disc of the accent, flat, made exactly as
+// the play button is - the accent filled, the crisp edge the sliders' caps
+// wear, no shine and no shadow - its glyph in the filled accent's label
+// colour (Ivan, 2026-11-19: "give it a background ... like a ball", then "it's
+// having a glow, you are not keeping the theme, we are doing flat style, look
+// how the other button is done"). Three classes: the toggles' plain-accent
+// ink (`button-plain-accent`, two) would otherwise win and draw a light
+// glyph on a light disc.
+.now-playing-bar__surprise.now-playing-bar__toggle.library-surprise {
+  color: $on-accent;
+  border: 1px solid
+    oklch(
+      from var(--surface-panel) calc(l + clamp(-0.16, (0.4 - l) * 1000, 0.08))
+        calc(c * 1.1) h
+    );
+  background: $secondary-default;
+  box-shadow: none;
+
+  .library-surprise__icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  // The accent's light, as the play button answers the pointer.
+  &:hover:not(:disabled) {
+    color: $surface-base;
+    background: $secondary-light;
+  }
+}
+
 .now-playing-bar__toggle {
   position: relative;
   display: grid;
-  width: 30px;
-  min-width: 30px;
-  height: 30px;
-  min-height: 30px;
+  width: $control-height-xs;
+  min-width: $control-height-xs;
+  height: $control-height-xs;
+  min-height: $control-height-xs;
   place-items: center;
   padding: 0;
-  color: $text-accent;
-  // Bare at rest, like the transport keys beside it: on a bar with no
-  // blocks, a faint disc round each of these was the last thing still
-  // drawing a box. The menu's rows keep theirs — see `__options`.
-  border: 1px solid transparent;
+  // Bare at rest, like the transport keys beside it (`button-plain-accent`).
+  // Lit while shuffle is on, or repeat anything other than off, or the
+  // options menu is open: the plain tier switched on. It was the accent,
+  // filled solid, with a 15px glow.
   border-radius: 50%;
-  background: transparent;
-  box-shadow: none;
   cursor: pointer;
   transition: $transition-control;
-
-  // The options button while its menu is open answers like a hover, so a
-  // bare glyph still says which button the menu belongs to.
-  &:hover,
-  &:focus-visible,
-  &[aria-expanded='true'] {
-    color: $white;
-    border-color: color-mix(in srgb, $secondary-light 45%, transparent);
-    background: color-mix(in srgb, $secondary-default 14%, transparent);
-    outline: none;
-  }
-
-  // Lit while shuffle is on, or while repeat is anything other than off — the
-  // same "switched-on" glow `.button.is-running`'s neighbours use elsewhere.
-  &[aria-pressed='true'] {
-    color: $surface-base;
-    border-color: color-mix(in srgb, $secondary-light 70%, transparent);
-    background: $secondary-default;
-    box-shadow: 0 0 15px color-mix(in srgb, $secondary-default 24%, transparent);
-  }
+  @include button-plain-accent;
 
   small {
     position: absolute;
@@ -730,7 +805,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     font-weight: $weight-bold;
     line-height: 1;
     background: $surface-panel;
-    border: 1px solid rgba(105, 246, 233, 0.38);
+    border: 1px solid $edge-lit;
     border-radius: 50%;
   }
 }
@@ -743,14 +818,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // library already wears for the same fact — a filled `$neon-yellow` star, the
 // colour `.library-list__badge--favorite` and the track menu's own star use —
 // so the row, the menu and the bar all say it the same way.
-.now-playing-bar__favorite {
-  &.is-on,
-  &.is-on:hover,
-  &.is-on:focus-visible {
-    color: $neon-yellow;
-    border-color: rgba($neon-yellow, 0.4);
-    background: rgba($neon-yellow, 0.1);
-    box-shadow: none;
+.now-playing-bar__favorite.is-on {
+  // The lit face in the star's own yellow, a tone swap like red.
+  @include button-face-lit($neon-yellow, $neon-yellow, $weight: null);
+
+  &:hover:not(:disabled) {
+    @include button-face-lit-hover($neon-yellow, $neon-yellow);
   }
 }
 
@@ -795,29 +868,16 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // border.
 .now-playing-bar__volume-icon {
   display: grid;
-  width: 28px;
-  height: 28px;
+  width: $control-height-xs;
+  height: $control-height-xs;
   flex: 0 0 auto;
   place-items: center;
   padding: 0;
-  color: $text-accent;
   // Bare at rest, like the toggles.
-  border: 1px solid transparent;
   border-radius: 50%;
-  background: transparent;
-  box-shadow: none;
   cursor: pointer;
   transition: $transition-control;
-
-  &:hover {
-    color: $white;
-    background: color-mix(in srgb, $secondary-default 16%, transparent);
-  }
-
-  &[aria-pressed='true'] {
-    color: $text-faint;
-    background: rgba($edge-tint, 0.09);
-  }
+  @include button-plain-accent;
 }
 
 // *** The icon glyphs *********************************************************
@@ -865,15 +925,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 // Half a step quieter than Play and the skips: these are conveniences beside
 // the controls that matter, not peers of them.
-.now-playing-bar__nudge {
+.now-playing-bar__nudge:not(:disabled) {
   opacity: 0.82;
 
-  &:hover:not(:disabled) {
+  &:hover {
     opacity: 1;
-  }
-
-  &:disabled {
-    opacity: $disabled-opacity;
   }
 }
 
@@ -890,57 +946,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 .now-playing-bar__seek,
 .now-playing-bar__volume-slider {
-  appearance: none;
+  // The one slider (`toggle-knob-slider`), on the bar's own floor.
+  @include toggle-knob-slider(var(--now-playing-progress), $surface-base);
   width: 100%;
-  height: 16px;
-  margin: 0;
-  background: transparent;
-  cursor: pointer;
-
-  // Flat, and on the same empty-track colour as every other groove in the app.
-  //
-  // The inset shadow that used to sit here read as a dark line ruled along the
-  // top of the bar rather than as depth — at 5px tall there is no room for a
-  // gradient to be anything else, and it was the only control in the window
-  // wearing one.
-  &::-webkit-slider-runnable-track {
-    height: 5px;
-    border-radius: $radius-pill;
-    background: linear-gradient(
-      90deg,
-      $secondary-default 0,
-      $secondary-default var(--now-playing-progress),
-      $track-well var(--now-playing-progress),
-      $track-well 100%
-    );
-    box-shadow: none;
-  }
-
-  &::-webkit-slider-thumb {
-    appearance: none;
-    width: 13px;
-    height: 13px;
-    margin-top: -4px;
-    border: 2px solid color-mix(in srgb, $text-primary 92%, transparent);
-    border-radius: 50%;
-    background: $secondary-default;
-    box-shadow: 0 0 12px color-mix(in srgb, $secondary-default 45%, transparent);
-  }
-
-  &:focus-visible {
-    outline: none;
-  }
-
-  &:focus-visible::-webkit-slider-thumb {
-    box-shadow:
-      0 0 0 3px color-mix(in srgb, $surface-base 95%, transparent),
-      0 0 0 5px color-mix(in srgb, $secondary-light 72%, transparent);
-  }
-
-  &:disabled {
-    cursor: default;
-    opacity: $disabled-opacity;
-  }
 }
 
 // *** The video stage **********************************************************

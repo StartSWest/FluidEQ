@@ -22,12 +22,26 @@ const forum = {
   'forum.board.polls': 'Sondaggi',
   'forum.board.qa': 'Q&A',
   'forum.board.showAndTell': 'Vetrina',
+  'forum.board.tips': 'Trucchi e consigli',
+  'forum.board.support': 'Sostieni FluidEQ',
+  'forum.board.presets': 'Preset',
   'forum.boardDescription.announcements': 'Novità dal creatore',
   'forum.boardDescription.general': 'Tutto su FluidEQ',
   'forum.boardDescription.ideas': 'Cosa dovrebbe fare dopo',
   'forum.boardDescription.polls': 'Vota cosa arriva dopo',
   'forum.boardDescription.qa': 'Chiedi e segna la risposta che ha funzionato',
   'forum.boardDescription.showAndTell': 'Una regolazione di cui vai fiero',
+  'forum.boardDescription.tips': 'Funzioni che non si vedono sullo schermo',
+  'forum.boardDescription.support': 'Aiuta FluidEQ ad andare avanti',
+  'forum.boardDescription.presets': 'Preset da aggiungere con un clic',
+  'reading.textSize.label': 'Dimensione del testo',
+  'reading.textSize.smaller': 'Testo più piccolo',
+  'reading.textSize.larger': 'Testo più grande',
+  'reading.textSize.smallerKeys': 'Testo più piccolo (Ctrl −)',
+  'reading.textSize.largerKeys': 'Testo più grande (Ctrl +)',
+  'reading.textSize.reset': 'Dimensione del testo {percent}. Torna al 100%',
+  'reading.textSize.resetKeys': 'Torna al 100% (Ctrl 0)',
+  'reading.textSize.now': 'Dimensione del testo {percent}',
   'forum.board.issues': 'Segnalazioni',
   'forum.boardDescription.issues':
     'Problemi segnalati su GitHub, e a che punto è ciascuno',
@@ -79,6 +93,7 @@ const forum = {
   'forum.topic.replies': 'Risposte: {count}',
   'forum.topic.votes': 'Voti positivi: {count}',
   'forum.topic.answered': 'Risolto',
+  'forum.topic.pinned': 'Fissato',
   'forum.topic.locked': 'Bloccato',
 
   'forum.backTo': 'Torna a {board}',
@@ -151,6 +166,10 @@ const forum = {
     'Racconta cosa stavi cercando di fare. Questo, più dell’idea in sé, decide se verrà realizzata.',
   'forum.compose.guidance.showAndTell':
     'Aggiungi su GitHub il tuo export .fluideq, così gli altri sentono esattamente ciò che senti tu.',
+  'forum.compose.guidance.tips':
+    "Un trucco per argomento. Indica dove si trova e cosa premere; se serve, aggiungi un'immagine su GitHub.",
+  'forum.compose.guidance.presets':
+    'Un preset per argomento. Indica a cosa serve e su cosa l’hai ascoltato; il preset è allegato qui sotto.',
 
   'forum.error.network':
     'Impossibile raggiungere il forum. Controlla la connessione e riprova.',

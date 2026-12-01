@@ -132,6 +132,7 @@ const dsp = {
   'dsp.engineDown':
     'Die native Audio-Engine konnte nicht starten, daher sind alle DSP-Stufen aus. Nichts unten verarbeitet Ihre Musik und die Regler sind deaktiviert – die Wiedergabe selbst ist nicht betroffen. Ein Neustart von FluidEQ hilft meist.',
   'dsp.presets': 'Presets',
+  'dsp.wholeChain': 'Ganze Kette',
   'dsp.preset.lossyRepair': 'Komprimiertes reparieren',
   'dsp.preset.loud': 'Laut',
   'dsp.preset.broadcast': 'Rundfunk',
@@ -142,6 +143,15 @@ const dsp = {
   'dsp.normalizer.description':
     'Gleicht die lautesten Drei-Sekunden-Passagen vor den Effekten innerhalb der Spitzen- und Verstärkungsgrenzen an. Leise Passagen behalten ihren relativen Pegel. Die Bibliothek misst die Datei; Live lernt während der Wiedergabe.',
   'dsp.normalizer.mode': 'Normalisierungsmodus',
+  'dsp.rail.levelGroup': 'Quellpegel',
+  'dsp.rail.filtersGroup': 'Filter',
+  'dsp.rail.outputGroup': 'Ausgangspegel',
+  'dsp.rail.turnOff': '{name} ausschalten',
+  'dsp.rail.turnOn': '{name} einschalten',
+  'dsp.normalizer.independent':
+    'Unabhängig von Presets: Ein Preset ändert ihn nie, und wenn Sie ihn ändern, bleibt Ihr Preset erhalten.',
+  'dsp.master.independent':
+    'Unabhängig von Presets: Ein Preset ändert ihn nie, und wenn Sie ihn ändern, bleibt Ihr Preset erhalten.',
   'dsp.normalizer.off': 'Aus',
   'dsp.normalizer.truePeak': 'True Peak',
   'dsp.normalizer.loudness': 'Lautheit',
@@ -288,6 +298,7 @@ const dsp = {
   'dsp.eqPreset.vShape': 'V-Form',
   'dsp.eqPreset.rock': 'Rock',
   'dsp.eqPreset.pop': 'Pop',
+  'dsp.eqPreset.dancePop': 'Dance-pop',
   'dsp.eqPreset.ballad': 'Ballade',
   'dsp.eqPreset.jazz': 'Jazz',
   'dsp.eqPreset.classical': 'Klassik',
@@ -561,7 +572,7 @@ const dsp = {
   'dsp.dimension.decorrelation': 'Streuung',
   'dsp.maximizer.title': 'Maximizer',
   'dsp.maximizer.description':
-    'Hebt den Gesamtpegel an, ohne Spitzen über die Obergrenze zu lassen.',
+    'Hebt oder senkt den Pegel um einen festen Wert und begrenzt Spitzen.',
   'dsp.maximizer.drive': 'Drive',
   'dsp.maximizer.reduction': 'Reduktion',
   'dsp.maximizer.ceiling': 'Obergrenze',
@@ -569,7 +580,7 @@ const dsp = {
   'dsp.maximizer.release': 'Release',
   'dsp.maximizer.group.loudness': 'Lautheit',
   'dsp.maximizer.group.loudnessHint':
-    'Verstärkung gegen eine Obergrenze, die sich nie bewegt. Alles unter den Spitzen kommt hoch.',
+    'Feste Verstärkung vor der Peak-Grenze. Negativer Drive lässt mehr Headroom.',
   'dsp.maximizer.group.timing': 'Timing',
   'dsp.maximizer.group.timingHint':
     'Wie früh der Limiter eine Spitze sieht und wie lange er zum Loslassen braucht.',
@@ -841,6 +852,7 @@ const dsp = {
   'dsp.scope.rawSender':
     'Audio wird unverarbeitet gesendet. Effekte werden auf dem Empfänger-PC angewendet.',
   'tabs.dsp': 'DSP',
+  'dsp.eqPresetGroup.mic': 'Mikrofon',
 };
 
 export default dsp;

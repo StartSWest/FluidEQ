@@ -45,6 +45,7 @@ import { ownPreset } from '../songSoundLoan';
 import type { IReplySink } from './profiles';
 import onWindowMessage from './windowMessages';
 import { asGameId, asSeed } from './gameSoundValues';
+import { createGameSounds, registerGameCopySoundIpc } from './gameCopySound';
 
 export interface IGameSoundIpcDeps {
   state: IState;
@@ -115,26 +116,13 @@ export const registerGameSoundIpc = ({
     notifyOutputStateChanged();
   };
 
-  /**
-   * The output's own sound as it stands, for a new copy to start from: the
-   * profile the game borrowed from if a game's sound is on, or the live one.
-   */
-  const musicSound = (deviceId: string, dir: string): IPresetV2 => {
-    const loan = loans.get(deviceId);
-    return loan
-      ? fetchPreset(loan.musicPresetName, dir)
-      : ownPreset(getCurrentPreset(), state);
-  };
-
-  /** The game's copy on this output, as it sounds now. */
-  const copySound = (gameId: string, dir: string): IPresetV2 | undefined => {
-    const copy = gameCopyName(gameId);
-    const deviceId = session.activeAudioDeviceId;
-    if (deviceProfileSettings.assignments[deviceId]?.presetName === copy) {
-      return ownPreset(getCurrentPreset(), state);
-    }
-    return doesPresetExist(copy, dir) ? fetchPreset(copy, dir) : undefined;
-  };
+  const { musicSound, copySound } = createGameSounds({
+    state,
+    session,
+    deviceProfileSettings,
+    loans,
+    getCurrentPreset,
+  });
 
   /**
    * Every output that lent its sound to a game has its own back, and the
@@ -258,6 +246,15 @@ export const registerGameSoundIpc = ({
     }
   };
 
+  registerGameCopySoundIpc({
+    session,
+    presetDirForDevice,
+    yours,
+    copySound,
+    musicSound,
+    handleError,
+  });
+
   onWindowMessage(ChannelEnum.GAME_SOUND_STATE, (event) => {
     const loan = loans.get(session.activeAudioDeviceId);
     const reply: TSuccess<IGameSoundState> = {
@@ -278,27 +275,32 @@ export const registerGameSoundIpc = ({
   onWindowMessage(ChannelEnum.GAME_SOUND_TUNED, (event, arg) => {
     const channel = ChannelEnum.GAME_SOUND_TUNED;
     const gameId = asGameId(Array.isArray(arg) ? arg[0] : undefined);
-    const deviceId = session.activeAudioDeviceId;
-    if (!gameId || !deviceId) {
+    if (!gameId) {
       handleError(event, channel, ErrorCode.INVALID_PARAMETER);
       return;
     }
-    const dir = presetDirForDevice(deviceId);
-    const origin = gameOriginName(gameId);
-    let tuned: TGameSoundPart[] = [];
+    const deviceId = session.activeAudioDeviceId;
+    if (!deviceId) {
+      // Saved games may render first; the window asks again on output change.
+      event.reply(channel, { result: [] });
+      return;
+    }
     try {
+      const dir = presetDirForDevice(deviceId);
+      const origin = gameOriginName(gameId);
       // The live sound while the copy plays: an edit changes the state the
       // moment it arrives and reaches the copy's file only when its write
       // lands, and the question is asked right behind the edit.
       const copy = copySound(gameId, dir);
-      if (copy && doesPresetExist(origin, dir)) {
-        tuned = tunedGameParts(copy, fetchPreset(origin, dir));
-      }
+      const tuned: TGameSoundPart[] =
+        copy && doesPresetExist(origin, dir)
+          ? tunedGameParts(copy, fetchPreset(origin, dir))
+          : [];
+      event.reply(channel, { result: tuned });
     } catch (error) {
       log.warn('Game sound: could not compare a copy with its origin', error);
+      handleError(event, channel, ErrorCode.FAILURE);
     }
-    const reply: TSuccess<string[]> = { result: tuned };
-    event.reply(channel, reply);
   });
 
   onGameMessage(

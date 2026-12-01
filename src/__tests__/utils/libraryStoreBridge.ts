@@ -34,6 +34,7 @@ import { createLibraryQueries } from '../../main/library/libraryQuery';
 import parseLibraryRequest from '../../main/library/libraryRequestGuard';
 import type { ILibraryStore } from '../../main/library/libraryStore';
 import { openLibraryStore } from '../../main/library/libraryStoreOpen';
+import { routeSongSounds } from './songSoundsBridge';
 
 type TIpcRenderer = Window['electron']['ipcRenderer'];
 
@@ -44,6 +45,9 @@ export type TLibraryStoreChannels = Pick<
   | 'queryLibrary'
   | 'onLibraryChanged'
   | 'onLibraryScanProgress'
+  | 'onLibraryTracksMoved'
+  | 'on'
+  | 'sendMessage'
 >;
 
 export interface ILibraryStoreBridge {
@@ -151,6 +155,11 @@ export const openLibraryStoreBridge = ({
         progressListeners.delete(listener);
       };
     },
+    // Main sends moves only after the tag editor renames a song's file, which
+    // nothing here does; the player's queue still listens from the start.
+    onLibraryTracksMoved: () => () => {},
+    // The sound column and the song menus read Auto EQ's song sounds.
+    ...routeSongSounds(),
   };
 
   return {

@@ -1,0 +1,73 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026> <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+@use 'mainContentTokens' as *;
+@use 'tiltEndsUnder';
+
+// *** Tone: the cuts and the four dials across the tab *************************
+
+.eq-tone-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 0 12px;
+}
+
+// The six dials on one line at the tab's middle, larger than they stood in
+// the editor's row: they are the whole of this tab.
+.eq-tone-tab .eq-flat-editor.eq-flat-editor--tone {
+  width: fit-content;
+  margin: 0;
+  justify-self: center;
+  grid-template-columns: repeat(6, minmax(96px, max-content));
+  gap: 28px;
+  --dial-size: 84px;
+}
+
+.eq-tone-tab__note {
+  display: flex;
+  max-width: 640px;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: $text-muted;
+  font-size: $text-small;
+  line-height: 1.45;
+}
+
+// The Tone line's own colour (`ColorEnum.TONE`, `.graph-legend--tone`).
+.eq-tone-tab__swatch {
+  width: 14px;
+  height: 2px;
+  flex: none;
+  border-radius: 1px;
+  background: #ddff1a;
+}
+
+@container eq-panel (max-width: #{$bp-md}) {
+  .eq-tone-tab .eq-flat-editor.eq-flat-editor--tone {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    // From the top, so Tilt's cell, a line taller than the others here,
+    // keeps its caption and dial on theirs rather than centring above them.
+    align-items: start;
+    gap: 10px;
+    --dial-size: 60px;
+  }
+
+  // Tilt's two words go under its reading here. Beside it they need the
+  // 28px gaps of the wide row: in 79px cells 10px apart, Spanish CÁLIDO and
+  // BRILLANTE lay over the readings of Treble and the high cut. Under it
+  // they have the whole line to themselves, centred on the dial, and may run
+  // into the empty space under the neighbours' readings.
+  .eq-tone-tab .tone-tilt {
+    @include tiltEndsUnder.ends-under;
+  }
+}

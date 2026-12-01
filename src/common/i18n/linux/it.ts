@@ -15,7 +15,7 @@ const it: Partial<Dictionary> = {
   'wallpaper.error.unsupported':
     'Gli sfondi del desktop richiedono GNOME e l’estensione FluidEQ Desktop.',
   'wallpaper.error.host':
-    'Il visualizzatore non ha potuto accedere al desktop. Attiva FluidEQ Desktop in Estensioni e riprova.',
+    'La scena non ha potuto accedere al desktop. Attiva FluidEQ Desktop in Estensioni e riprova.',
   'app.menu.restartAudio': 'Riavvia l’audio',
   'restart.title': 'Riavvia l’audio',
   'restart.failed': 'Impossibile riavviare l’audio.',
@@ -44,9 +44,8 @@ const it: Partial<Dictionary> = {
   'convolution.eyebrow': 'RISPOSTE ALL’IMPULSO',
   'convolution.notice.fluid':
     'Il catalogo scaricabile è fornito da AutoEq. Ogni download corrisponde alla frequenza a cui funziona la tua uscita, e il motore FluidEQ converte da solo qualsiasi altra frequenza.',
-  'graph.scene.gpu.auto': 'Decide il sistema',
   'settingsReset.body':
-    'Il grafico e i visualizzatori, Colori della finestra, il lettore, la Libreria, la lingua, le Animazioni, Avvia all’accesso e lo sfondo del desktop tornano come in una nuova installazione di FluidEQ.',
+    'Il grafico e le sue scene, Colori della finestra, il lettore, la Libreria, il punto in cui era rimasta ogni pagina, le Animazioni, Avvia all’accesso e lo sfondo del desktop tornano come in una nuova installazione di FluidEQ.',
   'app.processes.hint':
     'Il sistema chiama ognuno di questi come l’app, perché sono lo stesso programma. Questo è ciò che ciascuno fa davvero per FluidEQ.',
   'app.processes.what.engine':
@@ -85,13 +84,13 @@ const it: Partial<Dictionary> = {
   'tour.dsp.how':
     'Apri la scheda DSP, scegli una catena in Preset, poi clicca uno stadio nelle schede laterali e mettilo su Attivo.',
   'help.start.steps':
-    'Installa FluidEQ dal suo .deb o AppImage e aprilo: il motore FluidEQ parte insieme a lui, senza password e senza riavvio.\nScegli il tuo dispositivo d’ascolto in Dispositivo di uscita. Attiva EQ di sistema e lascia attivo Normalizza automaticamente.\nRiproduci un brano, apri EQ → Bande, modifica leggermente e confronta attivando e disattivando EQ di sistema.',
+    'Installa FluidEQ dal suo .deb o AppImage e aprilo: il motore FluidEQ parte insieme a lui, senza password e senza riavvio.\nScegli il dispositivo d’ascolto nella scheda Uscita del pannello del suono. Premi il tasto di accensione in cima alla colonna di sinistra e lascia attivo Normalizza automaticamente.\nMetti un brano, apri EQ → Bande, sposta un po’ il cursore di una banda e confronta con il tasto di accensione spento e acceso.',
   'help.start.tip':
     'L’EQ di sistema su Linux richiede PipeWire o PulseAudio, che ogni desktop attuale usa. Mentre FluidEQ è aperto, tutto ciò che riproduci passa da lì; uscendo ti restituisce il suono intatto.',
   'help.window.tip':
-    'Il menu Aiuto apre questa guida, Novità, la risoluzione dei problemi audio e Segnala un problema. Il pulsante a impulso accanto ad Aiuto contiene la scheda del motore, il tuo account, l’importazione di impostazioni EQ o di una risposta all’impulso, il riavvio dell’audio e Processi, che mostra cosa sta usando ogni parte di FluidEQ; in fondo al menu ci sono Luminosità e Trasparenza, le animazioni, Avvia all’accesso e la lingua. L’interruttore dopo questi due pulsanti trasforma la finestra nel Lettore compatto.',
+    'Il menu Aiuto apre questa guida, Novità, la risoluzione dei problemi audio e Segnala un problema. Il menu ≡ accanto ha due colonne. A sinistra: la scheda del motore, Risolvi problemi audio, Riavvia l’audio, il Tasto acceso/spento, l’importazione di impostazioni EQ o di una risposta all’impulso, Processi, che mostra cosa sta usando ogni parte di FluidEQ, Ripristina tutte le impostazioni, le animazioni, Avvia all’accesso (FluidEQ parte allora nell’area di notifica e modella il tuo suono senza aprire finestre) e la lingua. A destra, l’aspetto della finestra: Luminosità, Tinta (i suoi due campioni sono il colore della finestra e un secondo colore per una sfumatura), Colora l’icona (spenta all’inizio; dà alle icone dell’area di notifica e del suo menu i colori della finestra), i cursori dell’EQ e Imposta come sfondo del desktop. Gli avvisi si impilano in basso a destra nella finestra. L’interruttore dopo i menu trasforma la finestra nel Lettore compatto. Con lo zoom più grande, le schede che non ci stanno più passano in cima al menu ≡, prima le meno usate.',
   'help.window.actions':
-    'Il motore, il tuo account, l’importazione delle impostazioni EQ, il riavvio dell’audio e Processi; Luminosità e Trasparenza, le animazioni, Avvia all’accesso e la lingua.',
+    'Due colonne. Comandi e comportamento: il motore, Risolvi problemi audio, Riavvia l’audio, il Tasto acceso/spento (una scorciatoia che spegne e riaccende tutta l’elaborazione di FluidEQ mentre un’altra app è in primo piano; all’inizio nessuna, e una scheda sopra le altre finestre conferma ogni cambio), l’importazione di impostazioni EQ o di una risposta all’impulso, Processi, Ripristina tutte le impostazioni, le animazioni, Avvia all’accesso e la lingua. Aspetto: Luminosità, Tinta e il suo secondo colore, Colora l’icona, i cursori dell’EQ e Imposta come sfondo del desktop.',
   'help.player.tip':
     'Il volume del lettore è quello del tuo computer, quindi regola il livello di tutto ciò che il computer riproduce. Se il lettore finisce fuori dallo schermo, fai clic destro sull’icona di FluidEQ nella barra superiore e scegli Ripristina la finestra.',
   'help.player.volume':
@@ -99,7 +98,7 @@ const it: Partial<Dictionary> = {
   'help.requirements.intro':
     'FluidEQ gira su qualsiasi desktop Linux a 64 bit degli ultimi anni: Ubuntu, Debian, Fedora, Mint, Arch e tutti gli altri. Due parti chiedono più delle altre: i visualizzatori Plus disegnano sulla scheda grafica e il karaoke con IA scarica i suoi modelli la prima volta che lo usi.',
   'help.requirements.steps':
-    'Controlla il tuo sistema: Linux a 64 bit con PipeWire o PulseAudio (ogni desktop attuale ne ha uno), 4 GB di memoria e circa 600 MB di disco. Il .deb è per Ubuntu, Debian e le loro derivate; l’AppImage funziona su tutte le altre.\nApri un visualizzatore: qualsiasi scheda grafica o grafica integrata dal 2013 in poi. A 1080p la grafica integrata basta; per il 4K è meglio una scheda dedicata. Se la scheda è occupata, FluidEQ disegna la scena più piccola e lascia andare quelle che non stai guardando.\nProva il karaoke con IA: separare la voce scarica un modello da 713 MB la prima volta, quello dell’intonazione aggiunge circa 180 MB e la rimozione del rumore 11 MB. Lavora sul processore, dove un brano di quattro minuti si separa in circa quattro minuti. Tieni liberi 2 GB di memoria mentre lavora.\nPunta a questo se puoi: 8 GB di memoria, grafica dal 2018 in poi e 3 GB di disco liberi se usi le funzioni con IA.',
+    'Controlla il tuo sistema: Linux a 64 bit con PipeWire o PulseAudio (ogni desktop attuale ne ha uno), 4 GB di memoria e circa 600 MB di disco. Il .deb è per Ubuntu, Debian e le loro derivate; l’AppImage funziona su tutte le altre.\nPer riprodurre le scene: qualsiasi scheda grafica o grafica integrata dal 2013 in poi. A 1080p la grafica integrata basta; per il 4K è meglio una scheda dedicata. Se la scheda è occupata, FluidEQ disegna la scena più piccola e lascia andare quelle che non stai guardando.\nProva il karaoke con IA: separare la voce scarica un modello da 713 MB la prima volta, quello dell’intonazione aggiunge circa 180 MB e la rimozione del rumore 11 MB. Lavora sul processore, dove un brano di quattro minuti si separa in circa quattro minuti. Tieni liberi 2 GB di memoria mentre lavora.\nPunta a questo se puoi: 8 GB di memoria, grafica dal 2018 in poi e 3 GB di disco liberi se usi le funzioni con IA.',
   'help.requirements.keywords':
     'requisiti di sistema, requisiti minimi, requisiti consigliati, specifiche tecniche, hardware, sistema operativo, compatibilità, GPU, scheda video, CPU, RAM, spazio su disco, consumo risorse, portatile, notebook, prestazioni, lento, lag, Linux, Ubuntu, Debian, Fedora, Mint, Arch, PipeWire, PulseAudio, deb, AppImage',
   'help.engine.intro':
@@ -127,20 +126,18 @@ const it: Partial<Dictionary> = {
   'help.online.tip':
     'Con il motore FluidEQ, Media online passa dal tuo EQ e dal rack DSP come ogni altra app.',
   'help.library.tip':
-    'Libreria ha bisogno dei file originali: ricollega il disco o aggiungi di nuovo una cartella spostata.',
+    'Trascina musica sulla Libreria per riprodurla. La Libreria ha bisogno dei file dove li ha trovati: ricollega il disco o aggiungi di nuovo una cartella spostata.',
   'help.share.tip':
     'Il codice di connessione autorizza il collegamento: tienilo privato. Questo computer mantiene il suo DSP mentre condivide, e il computer che riproduce il suo suono applica il proprio. Riprodurre e inviare insieme richiede, su quel computer, Windows oppure il motore FluidEQ su Linux; altrove un collegamento funziona in una sola direzione.',
   'help.trouble.steps':
-    'Nessun suono: verifica riproduzione, uscita, volume e collegamento. Un solo lettore potrebbe aver messo in pausa un’altra sorgente.\nL’EQ non cambia nulla: verifica che EQ di sistema sia attivo e che l’uscita non mostri l’etichetta DISATT. Se un avviso dice che il motore non è in funzione, premi Riavvia l’audio.\nSembra tutto a posto e l’EQ continua a non fare nulla: verifica che FluidEQ sia ancora l’uscita nelle impostazioni audio; riavviare l’audio lo rimette al suo posto.\nDistorsione o bassi eccessivi: lascia attivo Normalizza automaticamente, riduci i rinforzi e spegni un livello alla volta. Se persiste, usa Segnala un problema e rivedi la segnalazione prima di inviarla.',
+    'Nessun suono: verifica che la riproduzione sia avviata, che sia scelta l’uscita giusta, che il volume sia alzato e che il dispositivo sia collegato. Controlla se Un solo lettore ha messo in pausa un’altra sorgente.\nL’EQ non cambia nulla: verifica che il tasto di accensione in cima alla colonna di sinistra sia acceso e che l’uscita non mostri il badge DISATT. Se l’avviso del motore dice che non è in funzione, premi Riavvia l’audio.\nSembra tutto a posto e l’EQ continua a non fare nulla: verifica che FluidEQ sia ancora l’uscita nelle impostazioni audio; riavviare l’audio lo rimette al suo posto.\nDistorsione o troppi bassi: lascia attivo Normalizza automaticamente, riduci i rinforzi ed escludi gli strati uno alla volta. Se persiste, usa Segnala un problema e controlla il rapporto prima di inviarlo.',
   'troubleshoot.description':
     'Su Linux un solo passaggio risolve quasi ogni problema: riavviare il motore FluidEQ, che richiede qualche secondo.',
   'troubleshoot.footer':
     'Ancora qualcosa non va dopo questo? Usa **{report}** nello stesso menu: raccoglie i log, toglie tutto ciò che potrebbe identificarti e te li mostra per intero prima di inviarli.',
-  'help.window.plus': 'Visualizzatori, la galleria e lo Studio.',
+  'help.window.plus': 'Scene: la galleria e lo Studio.',
   'help.plus.intro':
-    'L’account è facoltativo: tutto ciò che era gratuito funziona su questo computer anche senza. Con l’accesso, la scheda Plus raccoglie Visualizzatori e lo Studio. Una scena di Visualizzatori costa un credito ed è tua per sempre; un account confermato riceve alcuni crediti gratis, e i pacchetti di crediti si pagano una sola volta.',
-  'help.library.steps':
-    'Apri Libreria e aggiungi la cartella multimediale. Lascia finire la scansione prima di valutare cosa manca.\nScegli artista o album oppure cerca un brano e avvialo dai risultati.\nUsa la barra in fondo alla finestra per mettere in pausa, cercare e saltare. Il suo volume è quello del tuo computer.',
+    'L’account è facoltativo: tutto ciò che era gratuito funziona su questo computer anche senza. Con l’accesso, la scheda Scene raccoglie la Galleria, lo Studio e lo sfondo del desktop. Plus, l’abbonamento alle scene, riproduce ogni scena della Galleria finché sei membro, sia in FluidEQ sia in FluidWallpapers. Un credito tiene una scena per sempre, con o senza Plus; un account confermato riceve 1 credito gratis, e i pacchetti di crediti si pagano una sola volta.',
 };
 
 export default it;

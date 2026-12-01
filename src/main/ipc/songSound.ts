@@ -6,36 +6,42 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import ChannelEnum from '../../common/channels';
 import { IState } from '../../common/constants';
-import { ErrorCode } from '../../common/errors';
-import type { ISongIdentity, TSongSource } from '../../common/songIdentity';
 import type { IOutputEditor } from '../../common/outputSettings';
+import { TSongSoundLanded, toSongSound } from '../../common/songSound';
 import {
-  ISongSoundEntry,
-  TSongSoundLanded,
-  ISongSoundSettings,
+  type ISongSoundMatch,
+  albumKeyForSound,
+  canKeepSongSound,
   forgetSongSound,
+  libraryTrackIdOf,
+  lookupAlbumSound,
   lookupSongSound,
+  nameSongSound,
+  resolveStoredSound,
   saveSongSound,
-  toSongSound,
-} from '../../common/songSound';
-import { TError, TSuccess } from '../../renderer/utils/equalizerApi';
+  soundScopeOf,
+} from '../../common/songSoundMemory';
+import { isEqLink } from '../../common/savedEq';
 import {
+  type TSongSoundScope,
   keepSongSound,
+  lendOwnSound,
   putSongSoundOn,
   returnSongSound,
 } from '../songSoundLoan';
-import { storedSongIdentity } from '../songMemoryNames';
+import { storedSoundIdentity } from '../songMemoryNames';
+import type { ISongSoundHolder } from '../songSoundHolder';
 import {
-  keepSongSoundSettings,
-  loadSongSoundSettings,
-  readSongSoundSettings,
-  saveSongSoundSettings,
-} from '../songSoundStore';
+  isIdentity,
+  replyInvalidParameter,
+  replySuccess,
+  toKeptLink,
+} from './songSoundCheck';
 import onWindowMessage from './windowMessages';
 
 export interface ISongSoundIpcDeps {
   state: IState;
-  userDataDir: string;
+  holder: ISongSoundHolder;
   getOutputEditor: () => IOutputEditor | undefined;
   handleUpdateHelper: <T>(
     event: Electron.IpcMainEvent,
@@ -46,100 +52,58 @@ export interface ISongSoundIpcDeps {
   ) => Promise<void>;
 }
 
-/** Longer than any path, title or artist a player reports; a cap, not a fit. */
-const MAX_TEXT = 2048;
-const SOURCES: readonly string[] = [
-  'library',
-  'karaoke',
-  'media',
-  'system',
-  'remote',
-] satisfies readonly TSongSource[];
-
-const isText = (value: unknown, isOptional = false): boolean =>
-  (isOptional && value === undefined) ||
-  (typeof value === 'string' && value.length <= MAX_TEXT);
-
 /**
- * A song as the window names it, every string bounded and the source one of
- * the five, before any of it is kept in a file that lives for good.
- */
-const isIdentity = (value: unknown): value is ISongIdentity => {
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
-  const { key, alias, title, artist, source } = value as Record<
-    string,
-    unknown
-  >;
-  return (
-    isText(key) &&
-    key !== '' &&
-    isText(title) &&
-    isText(alias, true) &&
-    isText(artist, true) &&
-    typeof source === 'string' &&
-    SOURCES.includes(source)
-  );
-};
-
-/** An output id, as short and printable as Windows makes one. */
-const isDeviceId = (value: unknown): value is string =>
-  typeof value === 'string' && value !== '' && value.length <= 256;
-
-const replyInvalidParameter = (
-  event: Electron.IpcMainEvent,
-  channel: ChannelEnum,
-): void => {
-  const reply: TError = { errorCode: ErrorCode.INVALID_PARAMETER };
-  event.reply(channel, reply);
-};
-
-/**
- * The memory of each song's sound, and putting one on.
+ * The song that plays and its sound: what is kept for it, filing it, and
+ * putting one on.
  *
- * The memory is a file and three channels to it with no rules of their own —
- * what a lookup returns and what a save changes live in
- * `common/songSound.ts` — held in memory between writes, as the Smart EQ
- * memory's is (`songEq.ts`): nothing else writes the file, and a song ending
- * is not a moment for a disk read.
+ * What a lookup answers and what a save changes live in
+ * `common/songSoundMemory.ts`; the store is held by `songSoundHolder.ts`.
  *
  * Putting a sound on is one write of the bands, the Tone and the preset's
  * curve together, so the engine hears the song's sound arrive in one piece
  * rather than band by band. Whether it is lent, and what that keeps out of
  * the output's profile, is `songSoundLoan.ts`.
- *
- * Settles once the read just after launch has been taken in. Main does not
- * wait for it; the tests do.
  */
+/**
+ * How a sound is lent, as the window asks (`applySongSound`): as the
+ * listener's own, lent as it is (`asOwn`), and covering a preset alone
+ * (`presetOnly`). Nothing for an ask that is not one: either is only ever a
+ * loan.
+ */
+const toLending = (
+  value: unknown,
+  isLent: boolean,
+): { asOwn: boolean; scope: TSongSoundScope } | undefined => {
+  if (value === undefined) {
+    return { asOwn: false, scope: 'whole' };
+  }
+  if (
+    !isLent ||
+    typeof value !== 'object' ||
+    value === null ||
+    Array.isArray(value)
+  ) {
+    return undefined;
+  }
+  const { asOwn, presetOnly } = value as Record<string, unknown>;
+  if (
+    (asOwn !== undefined && asOwn !== true) ||
+    (presetOnly !== undefined && presetOnly !== true)
+  ) {
+    return undefined;
+  }
+  return {
+    asOwn: asOwn === true,
+    scope: presetOnly === true ? 'preset' : 'whole',
+  };
+};
+
 const registerSongSoundIpc = ({
   state,
-  userDataDir,
+  holder,
   getOutputEditor,
   handleUpdateHelper,
-}: ISongSoundIpcDeps): Promise<void> => {
-  let cached: ISongSoundSettings | undefined;
-  const settings = (): ISongSoundSettings => {
-    if (!cached) {
-      cached = loadSongSoundSettings(userDataDir);
-    }
-    return cached;
-  };
-  // Read once just after launch, off the main thread, rather than at the
-  // first song: a file written before 2026-10-26 names the songs in it, and
-  // reading it is what writes it again without them (`songMemoryNames.ts`).
-  // A lookup that lands first has read the file itself and written it then,
-  // and may have saved a song since, so this then leaves both alone.
-  const launchRead = readSongSoundSettings(userDataDir).then((loaded) => {
-    if (cached === undefined) {
-      cached = keepSongSoundSettings(userDataDir, loaded);
-    }
-    return undefined;
-  });
-  const replySuccess = (event: Electron.IpcMainEvent, channel: ChannelEnum) => {
-    const reply: TSuccess<void> = { result: undefined };
-    event.reply(channel, reply);
-  };
+}: ISongSoundIpcDeps): void => {
   const matchesEditor = (value: unknown): boolean => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
       return false;
@@ -156,59 +120,102 @@ const registerSongSoundIpc = ({
 
   onWindowMessage(ChannelEnum.LOOKUP_SONG_SOUND, (event, arg) => {
     const channel = ChannelEnum.LOOKUP_SONG_SOUND;
-    const deviceId = arg?.[0];
-    const identity = arg?.[1];
-    if (!isDeviceId(deviceId) || !isIdentity(identity)) {
+    const identity = arg?.[0];
+    if (!isIdentity(identity)) {
       replyInvalidParameter(event, channel);
       return;
     }
-    const reply: TSuccess<ISongSoundEntry | undefined> = {
-      result: lookupSongSound(
-        settings(),
-        deviceId,
-        storedSongIdentity(identity),
-      ),
-    };
-    event.reply(channel, reply);
+    if (!canKeepSongSound(identity)) {
+      replySuccess<ISongSoundMatch>(event, channel, {});
+      return;
+    }
+    const scope = soundScopeOf(identity.source);
+    const stored = storedSoundIdentity(identity);
+    const trackId = libraryTrackIdOf(identity);
+    if (trackId !== undefined) {
+      // A song kept before Auto EQ, known from now on by its track id.
+      holder.write(nameSongSound(holder.read(), stored.key, trackId));
+    }
+    const settings = holder.read();
+    // A linked computer's Library song plays as the same song from this
+    // Library would (`remoteSongIdentity`): a sound saved while it played
+    // here first, as for any remote song, then this Library's song sound,
+    // found by name — the Library's alias, as a file moved on disk is found.
+    const entry =
+      lookupSongSound(settings, stored, scope) ??
+      (identity.fromLinkedLibrary === true
+        ? lookupSongSound(
+            settings,
+            storedSoundIdentity({ ...identity, source: 'library' }),
+            'library',
+          )
+        : undefined);
+    // Albums are the Library's alone, a linked computer's Library song's
+    // included.
+    const albumKey = albumKeyForSound(identity);
+    const album =
+      albumKey === undefined ? undefined : lookupAlbumSound(settings, albumKey);
+    // A saved EQ is answered with its sound as it is now, and named, so the
+    // window plays what the EQ holds and says which one it is.
+    const song = entry && resolveStoredSound(settings, entry.sound);
+    const albumSound = album && resolveStoredSound(settings, album.sound);
+    replySuccess<ISongSoundMatch>(event, channel, {
+      ...(song ? { song } : {}),
+      ...(song && entry && isEqLink(entry.sound)
+        ? { songEqId: entry.sound.eqId }
+        : {}),
+      ...(album && albumSound
+        ? {
+            album: {
+              sound: albumSound,
+              title: album.title,
+              ...(isEqLink(album.sound) ? { eqId: album.sound.eqId } : {}),
+            },
+          }
+        : {}),
+    });
   });
 
   onWindowMessage(ChannelEnum.SAVE_SONG_SOUND, (event, arg) => {
     const channel = ChannelEnum.SAVE_SONG_SOUND;
-    const deviceId = arg?.[0];
-    const identity = arg?.[1];
-    const sound = toSongSound(arg?.[2]);
-    if (!isDeviceId(deviceId) || !isIdentity(identity) || !sound) {
+    const identity = arg?.[0];
+    // What plays, or a saved EQ the song follows from here.
+    const sound = toSongSound(arg?.[1]) ?? toKeptLink(holder.read(), arg?.[1]);
+    if (!isIdentity(identity) || !sound || !canKeepSongSound(identity)) {
       replyInvalidParameter(event, channel);
       return;
     }
-    cached = saveSongSound(
-      settings(),
-      deviceId,
-      storedSongIdentity(identity),
-      sound,
-      Date.now(),
+    const trackId = libraryTrackIdOf(identity);
+    holder.write(
+      saveSongSound(
+        holder.read(),
+        storedSoundIdentity(identity),
+        soundScopeOf(identity.source),
+        sound,
+        Date.now(),
+        trackId === undefined ? {} : { trackId },
+      ),
     );
-    saveSongSoundSettings(userDataDir, cached);
-    replySuccess(event, channel);
+    replySuccess(event, channel, undefined);
   });
 
   onWindowMessage(ChannelEnum.FORGET_SONG_SOUND, (event, arg) => {
     const channel = ChannelEnum.FORGET_SONG_SOUND;
-    const deviceId = arg?.[0];
-    const identity = arg?.[1];
-    if (!isDeviceId(deviceId) || !isIdentity(identity)) {
+    const identity = arg?.[0];
+    if (!isIdentity(identity)) {
       replyInvalidParameter(event, channel);
       return;
     }
     // The identity, not a key: which entry this removes is
-    // `common/songMemory.ts`'s decision, exactly as it is for a lookup.
-    cached = forgetSongSound(
-      settings(),
-      deviceId,
-      storedSongIdentity(identity),
+    // `common/songSoundMemory.ts`'s decision, exactly as it is for a lookup.
+    holder.write(
+      forgetSongSound(
+        holder.read(),
+        storedSoundIdentity(identity),
+        soundScopeOf(identity.source),
+      ),
     );
-    saveSongSoundSettings(userDataDir, cached);
-    replySuccess(event, channel);
+    replySuccess(event, channel, undefined);
   });
 
   onWindowMessage(ChannelEnum.APPLY_SONG_SOUND, async (event, arg) => {
@@ -218,9 +225,12 @@ const registerSongSoundIpc = ({
     // The preset's curve as the window's catalogue gives it; none for None,
     // a preset without one, or a hand-back that puts back what a loan took.
     const curve: unknown = arg?.[2];
+    const lending =
+      typeof isLent === 'boolean' ? toLending(arg?.[4], isLent) : undefined;
     if (
       !sound ||
       typeof isLent !== 'boolean' ||
+      !lending ||
       !matchesEditor(arg?.[3]) ||
       (curve !== undefined &&
         curve !== null &&
@@ -229,7 +239,15 @@ const registerSongSoundIpc = ({
       replyInvalidParameter(event, channel);
       return;
     }
-    putSongSoundOn(state, sound, isLent, curve);
+    // Only a sound put on as the listener's own changes their EQ. Lending a
+    // song's and handing theirs back leave it as it was, so neither writes
+    // the output's profile: every song change used to save it again.
+    const isOwnChange = !isLent && !state.songSoundLoan;
+    if (lending.asOwn) {
+      lendOwnSound(state, lending.scope);
+    } else {
+      putSongSoundOn(state, sound, isLent, curve, lending.scope);
+    }
     // What landed, so the window can tell an apply that finished from one
     // still on its way without waiting for its own copy of the state.
     const landed: TSongSoundLanded = {
@@ -238,7 +256,7 @@ const registerSongSoundIpc = ({
       voicing: state.voicing,
       eqFormat: state.eqFormat,
     };
-    await handleUpdateHelper(event, channel, landed, false, true);
+    await handleUpdateHelper(event, channel, landed, false, isOwnChange);
   });
 
   onWindowMessage(ChannelEnum.KEEP_SONG_SOUND, async (event, arg) => {
@@ -248,7 +266,7 @@ const registerSongSoundIpc = ({
       return;
     }
     if (!state.songSoundLoan) {
-      replySuccess(event, channel);
+      replySuccess(event, channel, undefined);
       return;
     }
     keepSongSound(state);
@@ -263,13 +281,12 @@ const registerSongSoundIpc = ({
       return;
     }
     if (!returnSongSound(state)) {
-      replySuccess(event, channel);
+      replySuccess(event, channel, undefined);
       return;
     }
-    await handleUpdateHelper(event, channel, undefined, false, true);
+    // The listener's own back as the profile already holds it: no save.
+    await handleUpdateHelper(event, channel, undefined, false, false);
   });
-
-  return launchRead;
 };
 
 export default registerSongSoundIpc;

@@ -20,13 +20,19 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import { useEffect, useState } from 'react';
 import { isAccountConfigured } from 'common/accountConfig';
 import { PRODUCT_VERSION } from 'common/branding';
-import { shouldShowFeatureTour } from 'common/featureTour';
+import { shouldShowFeatureTour, type TTourPart } from 'common/featureTour';
 import { SUPPORT_CONTRIBUTED_KEY } from 'common/support';
 import {
   subscribeAccountPanelRequests,
   type TAccountPanelPage,
 } from '../account/accountPanel';
+import { onFeatureTourRequest } from '../components/featureTour/featureTourRequests';
 import { subscribePlusTabRequests } from '../plus/plusTabRequest';
+import { openPlusPlace } from '../plus/plusNavigation';
+import {
+  plusSheetOpen,
+  subscribePlusReturns,
+} from '../plus/plusSubscriptionStore';
 import type { TWorkspaceTab } from '../workspaceTabs';
 
 /**
@@ -76,6 +82,21 @@ const useShellDialogs = (
       }),
     [selectTopWorkspaceTab],
   );
+  // Back from Stripe's checkout or portal through "Back to FluidEQ", with no
+  // Get Plus sheet open to say how it went: the gallery, whose head says
+  // where the account stands with Plus. A cancelled checkout changed
+  // nothing, so it moves nobody.
+  useEffect(
+    () =>
+      subscribePlusReturns((returned) => {
+        if (returned !== 'cancelled' && !plusSheetOpen()) {
+          openPlusPlace('visualizers');
+          setAccountDialogPage(undefined);
+          selectTopWorkspaceTab('community');
+        }
+      }),
+    [selectTopWorkspaceTab],
+  );
   const [showProcessesDialog, setShowProcessesDialog] = useState(false);
   // What the last import did (`ImportNotice`).
   const [importNotice, setImportNotice] = useState('');
@@ -101,6 +122,21 @@ const useShellDialogs = (
       PRODUCT_VERSION,
       localStorage.getItem(FEATURE_TOUR_DISMISSED_KEY),
     ),
+  );
+  // Which What's New is open: the sound's at launch and from the menu, the
+  // visualizers' only when the Visualizers tab asks for it.
+  const [featureTourPart, setFeatureTourPart] = useState<TTourPart>('sound');
+  const openFeatureTour = (part: TTourPart) => {
+    setFeatureTourPart(part);
+    setShowFeatureTour(true);
+  };
+  useEffect(
+    () =>
+      onFeatureTourRequest((part) => {
+        setFeatureTourPart(part);
+        setShowFeatureTour(true);
+      }),
+    [],
   );
   // Null when closed, otherwise how much of the changelog to show: `all`
   // from the menu and the tour's link, both requests to read the history.
@@ -130,6 +166,8 @@ const useShellDialogs = (
     bumpPrereqNonce: () => setPrereqNonce((n) => n + 1),
     showFeatureTour,
     setShowFeatureTour,
+    featureTourPart,
+    openFeatureTour,
     whatsNewScope,
     setWhatsNewScope,
     hasContributed,

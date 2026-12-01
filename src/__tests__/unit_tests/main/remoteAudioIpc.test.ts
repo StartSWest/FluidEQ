@@ -78,6 +78,8 @@ import path from 'path';
 // eslint-disable-next-line import/first
 import type { BrowserWindow } from 'electron';
 // eslint-disable-next-line import/first
+import log from 'electron-log';
+// eslint-disable-next-line import/first
 import {
   isRemoteAudioActive,
   registerRemoteAudioIpc,
@@ -85,7 +87,12 @@ import {
 // eslint-disable-next-line import/first
 import createRemoteAudioLan from '../../../main/remoteAudioLan';
 // eslint-disable-next-line import/first
-import { encodePairingCode } from '../../../main/remoteAudioLanProtocol';
+import { AudioWorkerStopped } from '../../../main/shareAudio/host';
+// eslint-disable-next-line import/first
+import {
+  computerIdOf,
+  encodePairingCode,
+} from '../../../main/remoteAudioLanProtocol';
 // eslint-disable-next-line import/first
 import { windowsAudioRestarted } from '../../../main/windowsAudioRestarts';
 
@@ -122,6 +129,86 @@ describe('Share Audio all to all: one code, every link kept', () => {
     });
   });
   afterEach(() => dispose());
+
+  describe('a start FluidEQ quits in the middle of', () => {
+    it('starts as usual when nothing stops it', async () => {
+      const error = jest.spyOn(log, 'error');
+      await expect(
+        handlers.get('remote-audio-lan-start')?.({}, false),
+      ).resolves.toEqual(
+        expect.objectContaining({ details: hostSession.details }),
+      );
+      expect(error).not.toHaveBeenCalled();
+    });
+
+    it('answers cancelled and logs no error when the quit stops the worker', async () => {
+      // The dev app's restarts logged "the local link could not start" and
+      // an Electron handler error for each of these (2026-11-13).
+      const error = jest.spyOn(log, 'error');
+      const info = jest.spyOn(log, 'info').mockImplementation(() => undefined);
+      mockStartRemoteAudioHostSession.mockRejectedValueOnce(
+        new AudioWorkerStopped(true),
+      );
+      await expect(
+        handlers.get('remote-audio-lan-start')?.({}, false),
+      ).resolves.toEqual({ cancelled: true });
+      expect(error).not.toHaveBeenCalled();
+      // Exactly one line, the quiet one.
+      expect(info.mock.calls).toEqual([
+        [
+          'Share Audio: local link start cancelled, FluidEQ closing or restarting',
+        ],
+      ]);
+      info.mockRestore();
+    });
+
+    it('answers failed, in one warning with no stack, when the system refuses it', async () => {
+      const warn = jest.spyOn(log, 'warn').mockImplementation(() => undefined);
+      const error = jest.spyOn(log, 'error');
+      mockStartRemoteAudioHostSession.mockRejectedValueOnce(
+        Object.assign(new Error('operation failed'), {
+          code: 'EACCES',
+          syscall: 'listen',
+        }),
+      );
+      await expect(
+        handlers.get('remote-audio-lan-start')?.({}, false),
+      ).resolves.toEqual({ failed: true });
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0]).toHaveLength(1);
+      expect(warn.mock.calls[0][0]).toContain(
+        'the system refused it (EACCES on listen)',
+      );
+      expect(error).not.toHaveBeenCalled();
+      warn.mockRestore();
+    });
+
+    it('answers failed, and logs the bug with its stack, when the worker dies on its own', async () => {
+      const error = jest
+        .spyOn(log, 'error')
+        .mockImplementation(() => undefined);
+      mockStartRemoteAudioHostSession.mockRejectedValueOnce(
+        new AudioWorkerStopped(false),
+      );
+      await expect(
+        handlers.get('remote-audio-lan-start')?.({}, false),
+      ).resolves.toEqual({ failed: true });
+      expect(error).toHaveBeenCalledTimes(1);
+      expect(error).toHaveBeenCalledWith(
+        expect.stringContaining(
+          'the Share Audio service stopped while it was starting (a bug)',
+        ),
+        expect.any(AudioWorkerStopped),
+      );
+      error.mockRestore();
+      // And a later start, on the next real signal, starts again.
+      await expect(
+        handlers.get('remote-audio-lan-start')?.({}, false),
+      ).resolves.toEqual(
+        expect.objectContaining({ details: hostSession.details }),
+      );
+    });
+  });
 
   it('listens on its code and goes back to every computer pasted here', async () => {
     const first = codeOf('a'.repeat(43), 'DESK');
@@ -191,15 +278,22 @@ describe('Share Audio all to all: one code, every link kept', () => {
     );
   });
 
-  it('saves nothing for a code that is not one', async () => {
+  it('saves nothing for a code that is not one, and says so in the answer', async () => {
+    const info = jest.spyOn(log, 'info').mockImplementation(() => undefined);
     lan.join.mockImplementation(() => {
       throw new Error('Invalid FluidEQ LAN pairing code.');
     });
 
     await expect(
       handlers.get('remote-audio-lan-join')?.({}, 'not a code'),
-    ).rejects.toThrow('Invalid FluidEQ LAN pairing code.');
+    ).resolves.toEqual({ failed: 'code' });
     expect(credentials.addJoin).not.toHaveBeenCalled();
+    expect(info).toHaveBeenCalledWith(
+      'Share Audio: a pasted code was refused: not a FluidEQ code, or this computer’s own',
+    );
+    // What was pasted is never written.
+    expect(JSON.stringify(info.mock.calls)).not.toContain('not a code"');
+    info.mockRestore();
   });
 
   it('unlinks one computer and nothing else', async () => {
@@ -231,6 +325,39 @@ describe('Share Audio all to all: one code, every link kept', () => {
     await expect(
       handlers.get('remote-audio-lan-reconnect')?.({}, 'c-id'),
     ).rejects.toThrow('Invalid Share Audio reconnect.');
+  });
+
+  it('reconnects a computer that is away with its saved code, as a paste', async () => {
+    const yoga = codeOf('y'.repeat(43), 'SWEST-YOGA');
+    credentials.read.mockReturnValue({ joins: [yoga], revoked: [] });
+    await handlers.get('remote-audio-lan-start')?.({}, true);
+    lan.join.mockReset().mockReturnValue({
+      computerId: computerIdOf('y'.repeat(43)),
+      deviceName: 'SWEST-YOGA',
+    });
+
+    await handlers.get('remote-audio-lan-reconnect')?.(
+      {},
+      { computerId: computerIdOf('y'.repeat(43)) },
+    );
+    // A paste is what a computer that unlinked this one still lets in.
+    expect(lan.join).toHaveBeenCalledWith(yoga, true);
+    expect(lan.reconnect).toHaveBeenCalledWith({
+      computerId: computerIdOf('y'.repeat(43)),
+    });
+    expect(lan.join.mock.invocationCallOrder[0]).toBeLessThan(
+      lan.reconnect.mock.invocationCallOrder[0],
+    );
+
+    // A computer with no saved code, or a link that is up, only reconnects.
+    lan.join.mockClear();
+    await handlers.get('remote-audio-lan-reconnect')?.(
+      {},
+      { computerId: computerIdOf('q'.repeat(43)) },
+    );
+    await handlers.get('remote-audio-lan-reconnect')?.({}, { peerId: 'p-1' });
+    expect(lan.join).not.toHaveBeenCalled();
+    expect(lan.reconnect).toHaveBeenCalledTimes(3);
   });
 
   it('tells a new window about the links already up, but never a past press', async () => {

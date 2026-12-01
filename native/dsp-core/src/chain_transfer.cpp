@@ -111,6 +111,11 @@ void transfer_histories(FeqChain& prepared, FeqChain& previous) noexcept {
   // Its gains and levels likewise: a turned knob must not drop every lift
   // to nothing and bring it back over the release.
   feq_compander_transfer(prepared.compander, previous.compander);
+  // The filters, the pop guard and the gate keep running: a profile
+  // switched mid-word must not open a closed gate or reset the low cut.
+  feq_voice_transfer(prepared.voice, previous.voice);
+  // The tail goes on ringing through a turned knob.
+  feq_reverb_transfer(prepared.reverb, previous.reverb);
   swap(prepared.bass_punch_low, previous.bass_punch_low);
   swap(prepared.bass_punch_bloom, previous.bass_punch_bloom);
   swap(prepared.bass_punch_bloom_pointers, previous.bass_punch_bloom_pointers);
@@ -156,6 +161,7 @@ void transfer_histories(FeqChain& prepared, FeqChain& previous) noexcept {
   swap(prepared.loudness_meter, previous.loudness_meter);
 
   swap(prepared.input_gain_now, previous.input_gain_now);
+  swap(prepared.previous_input_peak, previous.previous_input_peak);
   swap(prepared.live_normalizer, previous.live_normalizer);
   // What it learned is the programme's and comes across whole; its standby is
   // this chain's game mode, not the previous one's.
@@ -189,8 +195,11 @@ void transfer_histories(FeqChain& prepared, FeqChain& previous) noexcept {
 
 }
 
-extern "C" int feq_chain_transfer_state(FeqChain* prepared, FeqChain* previous) {
-  if (prepared == nullptr || previous == nullptr || prepared == previous ||
+namespace {
+
+/** Whether the prepared chain may take the playing one's histories at all. */
+bool chain_accepts(const FeqChain* prepared, const FeqChain* previous) {
+  return !(prepared == nullptr || previous == nullptr || prepared == previous ||
       prepared->sample_rate != previous->sample_rate ||
       prepared->channels != previous->channels ||
       prepared->max_frames != previous->max_frames ||
@@ -208,7 +217,19 @@ extern "C" int feq_chain_transfer_state(FeqChain* prepared, FeqChain* previous) 
       (prepared->live_normalizer == nullptr) != (previous->live_normalizer == nullptr) ||
       prepared->kernel_handoff.load(std::memory_order_relaxed) != nullptr ||
       previous->kernel_handoff.load(std::memory_order_relaxed) != nullptr ||
-      prepared->defer_convolver_retirement) {
+      prepared->defer_convolver_retirement);
+}
+
+}  // namespace
+
+extern "C" int feq_chain_carries_restoration(const FeqChain* prepared,
+                                             const FeqChain* previous) {
+  return chain_accepts(prepared, previous) &&
+         feq_denoise_can_transfer_state(prepared->denoise, previous->denoise) != 0;
+}
+
+extern "C" int feq_chain_transfer_state(FeqChain* prepared, FeqChain* previous) {
+  if (!chain_accepts(prepared, previous)) {
     return 0;
   }
   if (prepared->settings.denoise.enabled != 0 || previous->settings.denoise.enabled != 0) {
@@ -222,6 +243,12 @@ extern "C" int feq_chain_transfer_state(FeqChain* prepared, FeqChain* previous) 
   const double input_target = prepared->input_gain_target_db;
   const double master_target = prepared->master_loudness_target_db;
   transfer_histories(*prepared, *previous);
+  prepared->release_source_gain = previous->release_source_gain;
+  prepared->release_master_gain = previous->release_master_gain;
+  prepared->level_release_left = previous->level_release_left;
+  chain_release_obsolete_gain(prepared,
+      previous->settings.normalizer.mode != 0 || previous->release_source_gain,
+      chain_master_maximizes(previous->settings) || previous->release_master_gain);
   if (prepared->source_library) {
     feq_chain_set_track_level_gains(prepared, input_target, master_target, 0);
   }

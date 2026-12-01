@@ -18,7 +18,9 @@ it under the terms of the GNU General Public License version 3 or later.
 // Every Plus place stands in the app's own card (`section-card`), beside the
 // rail's card and like every other page's content (Ivan, 2026-09-27: "put a
 // wrapper card for all plus"). It stood on the bare floor between the rail
-// and the sound panel, the one page whose content had no card.
+// and the sound panel, the one page whose content had no card. The Forum's
+// still does; the Plus tab's places now stand on the tab's one card beside a
+// rail laid out as the Library's (`PlusRail.scss`).
 .community__main {
   @include section-card;
   display: flex;
@@ -30,8 +32,8 @@ it under the terms of the GNU General Public License version 3 or later.
   // 2026-11-04: "like on shared audio"); it stood 13px inside. The inset is
   // given back to the head outside and to the content inside each scroller:
   // here for the places whose scroller is the card's own child, and by the
-  // forum (ForumList.scss, ForumThread.scss) and an add-on's place, which
-  // hold theirs deeper, where they hold it.
+  // forum (ForumList.scss, ForumThread.scss), which holds its own deeper,
+  // where it holds it.
   padding: 10px 0 12px 12px;
 
   > .community__head {
@@ -55,11 +57,35 @@ it under the terms of the GNU General Public License version 3 or later.
   align-items: center;
   gap: 10px;
   padding: 2px 4px 10px;
-  // The quiet rule the rail parts an add-on's places with, on every place's head
+  // The quiet rule the rail parts What's New with, on every place's head
   // alike (Ivan, 2026-09-27, of the Studio's: "less visible ... like the
   // divider we did for the side pane"). The rows' hairline, solved to read
   // against a card, drew the head as a bar across the whole page.
   border-bottom: 1px solid $menu-rule;
+}
+
+// A Scenes place's name (`PlaceHead`), for screen readers only: the rail
+// beside the page shows it (Ivan, 2026-11-17).
+.place-head__name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// What a place hangs at its top (`PlaceHead`'s children): a row, its end
+// on the right, positioned for the toasts that hang from it.
+.place-head {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: $spacing-m;
+  padding: 0 4px 10px;
 }
 
 .community__head-mark {

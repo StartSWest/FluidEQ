@@ -9,9 +9,21 @@
 const studio = {
   'studio.notes.failed': 'Could not save the project description. Try again.',
   'studio.stage.loading': 'Loading scene…',
+  'studio.stage.updating': 'Updating…',
+  'studio.stage.demoSong': 'Playing to the demo song',
+  'studio.stage.music': 'With the music',
+  'studio.stage.calm': 'Calm',
+  'studio.stage.toCalm':
+    'Press for Calm: the slow, quiet animation a desktop background set to Calm plays, ignoring the music. Only this stage changes.',
+  'studio.stage.toMusic':
+    'Press to move with the music again: what is playing, or the demo song while nothing plays.',
   'studio.picture.download': 'Save image',
   'studio.picture.downloaded': 'Image saved',
   'studio.picture.downloadFailed': 'Could not save the image.',
+  'studio.picture.copy': 'Copy image',
+  'studio.picture.copying': 'Copying…',
+  'studio.picture.copied': 'Copied',
+  'studio.picture.copyFailed': 'Could not copy',
   'studio.picture.separate': 'Separate images ({count})',
   'studio.picture.separateHint':
     'These are parts of one image. Saving them leaves the scene unchanged.',
@@ -55,6 +67,7 @@ const studio = {
   'studio.action.copyPrompt': 'Copy AI prompt',
   'studio.action.showFolder': 'Show folder',
   'studio.action.addToLooks': 'Add to my looks',
+  'studio.action.playOnGraph': 'Play on the graph',
   'studio.action.export': 'Export…',
   'studio.action.desktop': 'Put on desktop…',
   'studio.action.publish': 'Publish…',
@@ -63,10 +76,37 @@ const studio = {
   'studio.project.label': 'Project',
   'studio.project.group': 'Your projects',
   'studio.project.groupOfficial': 'FluidEQ scenes to look inside',
+  'studio.project.groupMember': 'Members’ scenes to look inside',
+  'studio.project.groupPinned': 'Pinned',
+  'studio.pin.add': 'Pin to the top',
+  'studio.pin.remove': 'Unpin',
   'studio.project.inspect': 'Look inside a FluidEQ scene…',
   'studio.project.none': 'Choose a project',
   'studio.project.empty': 'No project yet',
   'studio.project.add': 'Open a folder…',
+  'studio.project.rescan': 'Find new projects',
+  'studio.project.rescanning': 'Looking for new projects…',
+  'studio.project.rescanNone': 'No new projects',
+  'studio.project.rescanOne': '1 new project found',
+  'studio.project.rescanMany': 'New projects found: {count}',
+  'studio.project.rescanHint':
+    'Look in your projects folder for scenes that are not on this list yet',
+  'studio.project.published': 'Published',
+  'studio.project.publishedHint':
+    'This version is in the gallery for everyone, and nothing has changed since',
+  'studio.project.inReview': 'In review',
+  'studio.project.inReviewHint':
+    'This version is waiting for review, and nothing has changed since',
+  'studio.project.changed': 'Changed',
+  'studio.project.changedHint':
+    'Changed since the version in the gallery, and not published yet',
+  'studio.project.aiWorking': 'AI working',
+  'studio.project.aiReplied': 'AI replied',
+  'studio.project.aiWorkingElsewhere': 'An AI is working on another scene',
+  'studio.project.aiRepliedElsewhere': 'Another scene’s AI replied',
+  'studio.project.aiWaiting': 'Waiting for you',
+  'studio.project.aiWaitingElsewhere':
+    'An AI is waiting for your OK on another scene',
   'studio.project.forget': 'Remove {name} from the list',
   'studio.project.new': 'New project…',
   'studio.project.forgetHint':
@@ -108,23 +148,38 @@ const studio = {
   'studio.publish.videoUploadFailed':
     'The preview could not be attached. Open Publish and try again.',
   'studio.publish.videoTitle': 'Video preview',
-  'studio.publish.videoHint':
-    'A silent, watermarked 10-second clip of this scene. Watch it here before publishing.',
+  'studio.publish.videoOnSend':
+    'Recorded when you send the scene: ten seconds of it moving to the demo song, at the time of day above, with no sound.',
+  'studio.publish.videoStarting': 'Starting the recording…',
+  'studio.publish.videoDone':
+    'Recorded. It plays on the Preview video tab above.',
+  'studio.publish.videoNotRecorded':
+    'The preview video could not be recorded. Send the scene again to try once more.',
+  'studio.publish.videoStopped': 'Stopped. Nothing was sent.',
+  'studio.publish.timeOfDayFor':
+    "The time of day your covers and the preview video are shot at, from night to full day. The app's own Daylight stays as it is.",
+  'studio.publish.askNote':
+    "There is no line on what's new yet. Do you want AI to write it?",
+  'studio.publish.askNoteFirst':
+    'This scene has no description yet. Do you want AI to write it?',
+  'studio.publish.askNoteMine': "I'll write it",
   'studio.publish.videoPreparing': 'Preparing the scene for recording…',
   'studio.publish.videoRecording': 'Recording preview · {seconds} / 10 s',
+  'studio.publish.videoPaused': "Paused while it's quiet · {seconds} / 10 s",
+  'studio.publish.videoWaitingView':
+    'The preview video is recorded in the Normal view.',
+  'studio.publish.videoHeldView':
+    'Paused in this view · {seconds} / 10 s. It carries on in the Normal view.',
   'studio.publish.videoEncoding': 'Finishing the video…',
   'studio.publish.videoChecking': 'Checking video playback…',
-  'studio.publish.videoReady': 'Your preview is ready. Play it below.',
-  'studio.publish.videoFailed':
-    'The preview could not be recorded or played. Try recording again.',
-  'studio.publish.videoCancelled':
-    'Recording cancelled. Record a preview to continue.',
   'studio.publish.videoCancel': 'Cancel recording',
-  'studio.publish.videoAgain': 'Record again',
-  'studio.publish.videoRetry': 'Retry recording',
+  'studio.publish.clipLocked':
+    'This clip is being published. If publishing fails, you can record it again.',
   'studio.publish.videoPlay': 'Play scene preview',
-  'studio.publish.videoRequired': 'Finish recording a playable preview first',
-  'studio.publish.videoWatermark': 'FluidEQ Plus · Preview',
+  'studio.publish.viewChoice': 'What the frame shows',
+  'studio.publish.viewLive': 'Live scene',
+  'studio.publish.viewRecorded': 'Preview video',
+  'studio.publish.videoWatermark': 'FluidEQ · Preview',
 
   'studio.publish.title': 'Publish {name}',
   'studio.publish.titleUpdate': 'Update {name} in the gallery',
@@ -133,14 +188,12 @@ const studio = {
   'studio.publish.note': "What's new in this version",
   'studio.publish.notePlaceholder':
     'One line listeners will see, like: the peaks no longer get cut on wide panels',
-  'studio.publish.hears': 'What the scene hears',
-  'studio.publish.yourMusic': 'Your music',
-  'studio.publish.demo': 'Demo',
   'studio.publish.capture': 'Capture this moment',
+  'studio.publish.nightToDay': 'Night to day',
+  'studio.publish.nightToDayHint':
+    'The preview video runs from night to full day across its ten seconds. Off, it is shot at the time of day above.',
+  'studio.publish.timeOfDay': 'Time of day',
   'studio.publish.capturing': 'Capturing…',
-  'studio.publish.quietTitle': 'Nothing is playing',
-  'studio.publish.quietBody': 'Play music in any app, or use the demo.',
-  'studio.publish.useDemo': 'Use the demo',
   'studio.publish.cover': 'Cover',
   'studio.publish.coverHint':
     'Capture the moment the scene looks its best. The cover with the tick is the one the gallery shows.',
@@ -153,21 +206,54 @@ const studio = {
     'The scene cannot play here right now. The covers below still work.',
   'studio.publish.category': 'Categories',
   'studio.publish.categoryHint': 'Up to two. Its card shows the first.',
-  'studio.publish.pickCategory': 'Choose a category first',
+  'studio.publish.stillNeeded': 'Still needed:',
+  'studio.publish.missing.name': 'your name and @handle, at the top',
+  'studio.publish.missing.category': 'a category',
+  'studio.publish.missing.size': 'a smaller scene',
+  'studio.publish.missing.note': 'a line on what is new',
+  'studio.publish.missing.noteFirst': 'a line about the scene',
+  'studio.publish.missing.under': '{what}, under {section}',
+  'studio.publish.writingButton': 'Writing the line…',
+  'studio.publish.recordingButton': 'Recording the preview…',
   'studio.publish.needNote': 'Say what is new in this version first',
+  'studio.publish.noteFirst': 'About this scene',
+  'studio.publish.notePlaceholderFirst':
+    'One line listeners will see, like: a lighthouse whose beam sweeps with the bass',
+  'studio.publish.noteWritingFirst':
+    'Your scene’s chat is writing what the scene is…',
+  'studio.publish.needNoteFirst': 'Say what the scene is first',
+  'studio.publish.noteUnreadable':
+    'Your scene’s chat left a line FluidEQ can’t read. Type the line here, or ask the chat to write it again.',
+  'studio.publish.noteYours': 'yours',
+  'studio.publish.noteFallback': 'for any language left out',
+  'studio.publish.noteFollows': 'follows your line when you send',
+  'studio.publish.noteMore': '{count} more languages',
+  'studio.publish.noteMoreWritten': '{count} more languages, all written',
+  'studio.publish.noteMoreAsWritten': '{count} more languages, as written',
+  'studio.publish.noteRowEmpty': 'Goes out as written',
+  'studio.publish.noteTranslating': 'Translating into {count} languages…',
+  'studio.publish.noteTranslatingHint': 'Your scene’s chat is writing them.',
+  'studio.publish.noteNotTranslated':
+    'Not translated: shown as written in every language.',
+  'studio.publish.noteStopWaiting': 'Stop waiting',
+  'studio.publish.shapeChoice': 'View to check',
+  'studio.publish.shapeNormal': 'Normal',
+  'studio.publish.shapeUltra': 'Ultra wide',
+  'studio.publish.shapeAmp': 'Amp',
+  'studio.publish.shapeHint':
+    'Check it in every view before you send it. The covers and the preview video are the Normal view.',
+  'studio.publish.coversNormal': 'Covers are caught in the Normal view',
+  'studio.publish.noteWriting': 'Your scene’s chat is writing what is new…',
   'studio.publish.noteNeeded': 'Needed',
+  'studio.publish.noteWriteAi': 'Write with AI',
   'studio.publish.point1':
-    'Anyone signed in can see it in Visualizers, watch it for a few seconds and get it with a credit. It plays free for you.',
+    'Anyone signed in can see it in the Scenes gallery, watch it for a few seconds and get it with a credit. It plays free for you.',
   'studio.publish.point3':
     'You can unpublish it so nobody new can get it. Whoever already has it keeps it.',
   'studio.publish.point3Update':
     'Members who added it see Update, and keep the old version until they press it.',
   'studio.publish.read': 'Read the terms',
   'studio.publish.cancel': 'Cancel',
-  'studio.publish.go': 'Publish',
-  'studio.publish.goUpdate': 'Publish update',
-  'studio.publish.agree': 'Agree and publish',
-  'studio.publish.running': 'Publishing…',
   'studio.publish.done': '{name} is in the gallery and playing on your graph.',
   'studio.publish.updated':
     'The gallery has the new version of {name}, and so does your graph.',
@@ -181,6 +267,13 @@ const studio = {
   'studio.publish.tooManyScenes':
     'You have {count} scenes in the gallery or waiting for review, the most one member can have. Unpublish one in Your scenes to publish a new one.',
   'studio.publish.signedOut': 'Sign in to publish your scene.',
+  'studio.publish.size': 'Package size',
+  'studio.publish.sizeOf': '{size} of {limit}',
+  'studio.publish.sizeArtwork': 'Artwork',
+  'studio.publish.sizeModels': '3D models',
+  'studio.publish.sizeCode': 'Code and settings',
+  'studio.publish.tooLarge':
+    'This scene is over {limit}, the most a scene can be published at. Make its artwork smaller (fewer or smaller pictures), or ask your AI to slim it down.',
   'studio.publish.failed': 'The scene could not be published. Try again.',
   'studio.publish.officialCopy':
     'Most of this scene is one of FluidEQ’s own. Take ideas from them, but make the scene your own before you publish it.',
@@ -188,10 +281,18 @@ const studio = {
     'The terms have a newer version. Update FluidEQ to read it and publish.',
   'studio.publish.versionTaken':
     'This scene was published again a moment ago. Try once more and it will go out as the next version.',
+  'studio.publish.packDiffers':
+    'Nothing was published: the gallery read this scene differently from how it plays here. Update FluidEQ and publish again; if it happens again, send a bug report.',
   'studio.publish.takenDown':
     "FluidEQ took this scene down from the gallery, so it can't take a new version. It can only come back as it was, if FluidEQ restores it.",
   'studio.publish.deleted':
     "FluidEQ deleted this scene from the gallery for good, so it can't be published again.",
+  'studio.publish.blockedAccount':
+    'You can’t publish or export scenes until {date}.',
+  'studio.publish.identityRequired':
+    'Choose a display name and a handle first: the gallery shows your scenes under them. Set them in the Account panel that has just opened, then publish again.',
+  'studio.publish.blockedScene':
+    'You can’t publish or export this scene until {date}.',
 
   // The pictures a scene asks for: any photo for each, fitted by FluidEQ.
   'studio.picture.files': 'Pictures',
@@ -210,6 +311,9 @@ const studio = {
   'studio.picture.saving': 'Saving the picture…',
   'studio.picture.saved': 'Your picture is in the scene.',
   'studio.picture.noSlot': 'This scene does not use a picture.',
+  'studio.picture.askTitle': 'Ask for one in the chat',
+  'studio.picture.askExample':
+    '“A photo of the night sky behind the stage.” The chat makes the picture, puts it in the scene, and it appears here, where you can change it for one of your own.',
   'studio.picture.badSlot':
     'pack.json asks for a picture FluidEQ cannot make. Ask your AI for a plain file name and a size up to 4096 × 2048.',
   'studio.picture.tooLarge':
@@ -225,6 +329,21 @@ const studio = {
   'studio.notice.updated':
     '{name} is updated in your looks, under Made by you.',
   'studio.notice.addFailed': 'This version can be added once it plays.',
+  'studio.unfit.lead': 'This scene doesn’t play yet. {reason}',
+  'studio.unfit.show': 'See the problems',
+  'studio.unfit.noDaylight': 'It has no Daylight control.',
+  'studio.unfit.missingFile': 'A file it needs is missing.',
+  'studio.unfit.badJson': 'Its pack.json can’t be read.',
+  'studio.unfit.world': 'Its 3D world can’t be built.',
+  'studio.unfit.tooLarge': 'It’s larger than a scene can be.',
+  'studio.unfit.compile': 'Its shader doesn’t compile.',
+  'studio.unfit.heavy': 'It’s too heavy for this computer.',
+  'studio.unfit.unavailable': 'This computer can’t draw it.',
+  'studio.unfit.file': '{file} needs fixing.',
+  'studio.notice.signedOut':
+    'Sign in to keep this scene in your looks or put it on your desktop.',
+  'studio.notice.saveFailed':
+    'This version couldn’t be saved to your looks. Try again.',
   'studio.notice.exported':
     '{file} is ready. Whoever you send it to can open it in FluidEQ.',
 
@@ -256,6 +375,10 @@ const studio = {
     'See how it is made and take ideas for your own scenes. Try any change here you like; it can’t be added to your looks, published or exported.',
   'studio.inspect.locked':
     'This is a FluidEQ scene, opened to look inside. It can’t be added to your looks, published or exported.',
+  'studio.memberCopy.title': '{maker}’s scene, to look inside',
+  'studio.memberCopy.titleNoName': 'A member’s scene, to look inside',
+  'studio.memberCopy.body':
+    'Your own copy of version {version}, to read and try changes on. The scene in the gallery is never touched, and this copy can’t be added to your looks, published or exported.',
   'studio.export.banned': 'This account can no longer share scenes.',
   'studio.export.outdated':
     'The terms have a newer version. Update FluidEQ to read it and export.',
@@ -270,7 +393,7 @@ const studio = {
   'studio.new.signedOut': 'Sign in to start a project.',
   'studio.import.changed':
     'That file was changed after it was exported, so FluidEQ will not play it.',
-  'studio.import.blocked': 'That scene has been taken down.',
+  'studio.import.blocked': 'That scene is no longer available.',
 
   'studio.idea.pet.label': 'My pet, alive',
   'studio.idea.pet.text':
@@ -317,29 +440,49 @@ const studio = {
   'studio.hears.drop':
     'a drop landing; the number counts them, so each can look different',
 
-  'studio.status.live': 'Updated from your last save',
-  'studio.status.problem': 'The last working version is still playing',
-  'studio.status.waiting': 'Waiting for a version that plays',
+  'studio.status.problem':
+    'Your latest save doesn’t play. The stage keeps the last one that worked.',
+  'studio.status.waiting': 'Nothing plays yet. Waiting for a save that works.',
+  'studio.line.unpublished':
+    'Only on this computer. It isn’t in the gallery yet.',
+  'studio.line.same':
+    'Version {version} is in the gallery, exactly as you see it.',
+  'studio.line.changed':
+    'You’ve changed it since version {version} went to the gallery.',
+  'studio.line.elsewhere':
+    'Version {version} is in the gallery. This computer can’t tell whether it has changed since.',
+  'studio.line.inGallery': 'Version {version} is in the gallery.',
+  'studio.line.review':
+    'Version {version} is waiting for review. The gallery keeps version {live} until then.',
+  'studio.line.firstReview':
+    'Version {version} is waiting for review. It goes into the gallery once it’s approved.',
+  'studio.line.rejected':
+    'Version {version} wasn’t approved. The gallery still has version {live}.',
+  'studio.line.firstRejected':
+    'Version {version} wasn’t approved, so it isn’t in the gallery.',
+  'studio.line.unknown': 'The gallery can’t be checked right now.',
+  'studio.line.inspect': 'Version {version} of this scene.',
+  'studio.line.seeWhy': 'See why',
+  'studio.line.inLooks': 'In my looks',
+  'studio.line.looksOlder': 'My looks have an older copy',
 
-  // The version on the bench, beside the status word. The number is what a
-  // publication is called and what an installed copy compares itself
-  // against, so the author needs it where they are working.
+  // The line beside the project (`versionLine.ts`): what people have
+  // in the gallery and what is on the bench, in one sentence. The stage's own
+  // lines above it are said only when the stage has news.
   'studio.version.group': 'Versions',
-  'studio.version.looks': 'Looks v{version}',
   'studio.version.looksCurrent': 'Your looks have exactly this scene.',
   'studio.version.looksBehind':
     'Your looks have an earlier save of version {version}. Add to my looks brings them up to date.',
-  'studio.version.gallery': 'Gallery v{version}',
-  'studio.version.label': 'v{version}',
-  'studio.version.unpublished':
-    'Version {version} of this scene. It has not been published.',
-  'studio.version.live':
-    'Version {version} of this scene, and the one people have.',
-  'studio.version.ahead':
-    'Version {version} of this scene. Version {published} is the one people have.',
   'studio.empty': 'Nothing to show yet',
   'studio.stage.label': '{name}, playing live',
+  'studio.stage.ultraBand': 'Ultra-wide graph',
+  'studio.stage.ultraRest': 'The rest of the window, behind the app',
+  'studio.stage.ultraWhole': 'Whole picture',
+  'studio.stage.ultraWholeHint':
+    'Show the part behind the app at full strength too',
   'studio.stage.resize': 'Drag to resize the preview',
+  'studio.stage.zoomHint':
+    'Ctrl + wheel zooms; hold Space and drag to move round',
   'studio.stage.startTitle': 'Your scene plays here',
   'studio.stage.startBody':
     'Start a project and FluidEQ makes its folder, with a scene that already moves. Your AI changes it from there.',
@@ -373,6 +516,134 @@ const studio = {
   'studio.work.label': 'Work on the scene',
   'studio.work.make': 'Make with AI',
   'studio.work.pictures': 'Pictures',
+  'studio.work.animations': 'Animations',
+  'studio.animation.title': 'Animations in the scene',
+  'studio.animation.lead':
+    'Each plays as it does in the scene. Open one to step through its frames, try it on a ground and see it bigger.',
+  'studio.animation.hint':
+    'Want another? The scene’s chat animates a picture from your scene, or lays out frames you bring.',
+  'studio.animation.askChat': 'Ask the scene’s chat',
+  'studio.animation.askDraft': 'Make an animation of ',
+  'studio.animation.emptyTitle': 'No animations yet',
+  'studio.animation.emptyText':
+    'Ask the scene’s chat for one: it animates a picture from your scene, or lays out frames you bring. Or bring in a sprite sheet, a GIF or an Aseprite file with Import.',
+  'studio.animation.menu': 'More for {name}',
+  'studio.animation.menuOpen': 'Open',
+  'studio.animation.menuRename': 'Rename',
+  'studio.animation.menuShow': 'Show in folder',
+  'studio.animation.menuDelete': 'Delete',
+  'studio.animation.removing': 'The chat is removing it',
+  'studio.animation.renameTitle': 'Rename the animation',
+  'studio.animation.renameLead':
+    'Its file, its sheet and its history take the new name. The scene keeps playing as it is.',
+  'studio.animation.renameRule':
+    'Use lowercase letters, digits and hyphens, starting with a letter: up to 40.',
+  'studio.animation.renameTaken': 'Another animation is already called {name}.',
+  'studio.animation.renameFailed': 'It could not be renamed. Try again.',
+  'studio.animation.deleteTitle': 'Delete {name}?',
+  'studio.animation.deleteLead':
+    'The scene may be using it. The scene’s chat removes it and fixes every place the scene uses it, so nothing is left broken.',
+  'studio.animation.unused': 'Not used in the scene',
+  'studio.animation.deleteLeadUsed':
+    'The scene uses it. The scene’s chat removes it and fixes every place the scene uses it, so nothing is left broken.',
+  'studio.animation.deleted': 'Deleted {name}.',
+  'studio.animation.undeleteTaken':
+    '{name} could not come back: another animation has its name now.',
+  'studio.animation.deleteFailed': '{name} could not be changed. Try again.',
+  'studio.animation.deleteAsk': 'Ask the chat to remove it',
+  'studio.animation.deleteRequest':
+    'Remove the animation “{name}” ({file} and its sheet) from this project, and fix every place the scene uses it, so nothing is left broken.',
+  'studio.animation.history': 'Versions',
+  'studio.animation.undo': 'Undo',
+  'studio.animation.redo': 'Redo',
+  'studio.animation.original': 'Back to the original',
+  'studio.animation.meta': '{count} frames · {fps} fps · loops',
+  'studio.animation.metaOnce': '{count} frames · {fps} fps · plays once',
+  'studio.animation.open': 'Open {name}',
+  'studio.animation.unreadable': 'Its picture could not be read',
+  'studio.animation.back': 'Animations',
+  'studio.animation.frameOf': 'Frame {frame} / {count}',
+  'studio.animation.frameLabel': '{name}, frame {frame}',
+  'studio.animation.background': 'Background',
+  'studio.animation.ground.none': 'None',
+  'studio.animation.ground.ground': 'Ground',
+  'studio.animation.ground.sky': 'Sky',
+  'studio.animation.ground.water': 'Water',
+  'studio.animation.slope': 'Slope of the ground',
+  'studio.animation.slope.flat': 'Flat',
+  'studio.animation.slope.up': 'Uphill',
+  'studio.animation.slope.down': 'Downhill',
+  'studio.animation.baseline': 'Base line · the feet stand on it',
+  'studio.animation.backgroundNote':
+    'The background is only for working on it here: the cards, the scene and anything published show the animal alone.',
+  'studio.animation.previous': 'Previous frame',
+  'studio.animation.next': 'Next frame',
+  'studio.animation.play': 'Play',
+  'studio.animation.playLoops': 'Plays on repeat until you pause it',
+  'studio.animation.repeatsHere':
+    'Plays once in the scene. Here it repeats so you can watch it.',
+  'studio.animation.pause': 'Pause',
+  'studio.animation.speed': 'Speed',
+  'studio.animation.fps': '{fps} fps',
+  'studio.animation.asMade': 'The speed it was made at',
+  'studio.animation.onion': 'Show the frame before',
+  'studio.animation.strip': 'Every frame',
+  'studio.animation.frame': 'Frame {frame}',
+  'studio.animation.expand': 'See it bigger',
+  'studio.animation.close': 'Back to the Studio',
+  'studio.animationImport.formats':
+    'A sprite sheet, an animated GIF, PNG or WebP, an Aseprite file, one picture per frame, or a sheet with its TexturePacker, Phaser or Aseprite JSON.',
+  'studio.animationImport.button': 'Import',
+  'studio.animationImport.drop': 'Drop to import',
+  'studio.animationImport.title': 'Import an animation',
+  'studio.animationImport.lead':
+    'Check how it plays, then add it. It is saved as a sheet in the scene’s art folder, like the animations the scene’s chat makes.',
+  'studio.animationImport.reading': 'Reading {file}…',
+  'studio.animationImport.kind.grid': 'A sprite sheet, cut into frames:',
+  'studio.animationImport.kind.atlas':
+    'A sheet cut by its JSON, with the timing it gives each frame.',
+  'studio.animationImport.kind.animated':
+    'An animated picture, with the timing it gives each frame.',
+  'studio.animationImport.kind.aseprite':
+    'An Aseprite file: its visible layers, its tags and the timing it gives each frame.',
+  'studio.animationImport.kind.sequence':
+    'One picture per frame, in the order of their names.',
+  'studio.animationImport.columns': 'Across',
+  'studio.animationImport.rows': 'Down',
+  'studio.animationImport.count': 'Frames',
+  'studio.animationImport.gridFound':
+    'Read from the gaps between the frames. Change it if the lines do not fall between them.',
+  'studio.animationImport.gridGuess':
+    'Set how many frames the sheet has across and down, and how many there are: the lines show where each one is cut.',
+  'studio.animationImport.clips': 'Animations in this file',
+  'studio.animationImport.include': 'Add this one',
+  'studio.animationImport.name': 'Name',
+  'studio.animationImport.nameRule':
+    'Use lowercase letters, digits and hyphens, starting with a letter.',
+  'studio.animationImport.nameTaken':
+    'The scene already has an animation called {name}.',
+  'studio.animationImport.loop': 'Loops',
+  'studio.animationImport.saved': 'Saved as {file}',
+  'studio.animationImport.add': 'Add to the scene',
+  'studio.animationImport.addCount': 'Add {count} animations',
+  'studio.animationImport.cancel': 'Cancel',
+  'studio.animationImport.again': 'Choose other files',
+  'studio.animationImport.refused.mixed':
+    'Choose one animation’s files at a time: one picture, a sheet and its JSON, or one picture for each frame.',
+  'studio.animationImport.refused.tooLarge':
+    '{file} is too large to import: a picture may be up to 40 MB, and a JSON up to 4 MB.',
+  'studio.animationImport.refused.tooMany':
+    'That is more than {most} frames, the most an animation can have.',
+  'studio.animationImport.refused.unreadable':
+    '{file} could not be read as a PNG, JPEG, WebP, GIF or Aseprite file of at most 16384 pixels on a side.',
+  'studio.animationImport.refused.noFrames':
+    '{file} names no frames that fit inside the picture chosen with it.',
+  'studio.animationImport.failed.full':
+    'The scene already has {most} animations, the most it can hold.',
+  'studio.animationImport.failed.write':
+    '{name} could not be written into the scene’s folder.',
+  'studio.animationImport.failed.closed':
+    'The scene was closed before the animation could be added.',
   'studio.work.tune': 'Tune',
   'studio.ship.more': 'More',
   'studio.signals.title': 'Preview audio',
@@ -463,9 +734,21 @@ const studio = {
   'studio.framing.saving': 'Saving…',
 
   'studio.size.full': 'Fullscreen',
-  'studio.size.player': 'Behind the compact player',
+  'studio.size.ultraWide': 'Ultra-wide graph',
+  'studio.size.ultraWideHint':
+    'The scene as the EQ graph shows it on an ultra-wide monitor, 3440 pixels across: five and a half times as wide as it is tall.',
+  'studio.size.player': 'Compact player',
   'studio.size.playerHint':
-    'The scene as the compact player shows it, behind the whole window at the shape it opens in. A scene keeps its important part in view on a narrow window by itself.',
+    "The scene in the Compact player's frame: its whole column, framed to the top panel where the song and the controls sit, and running on down the rest of the window.",
+  'studio.size.playerParts': 'Player on top',
+  'studio.size.playerPartsHint':
+    "Lays the Compact player's song, controls and frosted panels over the scene, as the player shows them. Off, the scene alone in the player's frame.",
+  'studio.size.workPane': 'Work pane',
+  'studio.size.workPaneHint': 'Tune, Code and the rest, over the scene',
+  'studio.size.workPaneHeight': 'Work pane height',
+  'studio.size.hidePane': 'Hide the work pane',
+  'studio.size.chat': 'Chat',
+  'studio.size.chatHint': "Your AI's chat, beside the scene",
   'studio.size.exit': 'Exit fullscreen',
   'studio.wave.title': 'Wave on the graph',
   'studio.wave.hint':
@@ -474,15 +757,14 @@ const studio = {
   // A switch under the size: the whole app in the colour of the scene on the
   // stage, for judging it as a theme without leaving the Studio.
   'studio.tint.label': 'FluidEQ with this scene',
-  // The first tile: the app's own Window colours, whatever they are set
-  // to. Here "Original" read as the scene's own colours.
-  'studio.tint.theme': 'Theme',
   // Under the window’s colours: the app’s own Brightness, which every
   // scene’s Daylight follows.
   'studio.brightness.hint':
     'The whole app’s Brightness, the same slider as in Window colours. Every scene goes from night at 0 to full day at 100 with it: try yours at both ends before you publish.',
   'studio.tint.hint':
-    'Only here, while you work: the graph’s Window colours stay as you set them. Theme keeps the window as the app has it; the others give it this scene’s colours, or glow softly around it with the music, so you see and feel it as every listener will.',
+    'Only here, while you work: the graph’s Window colours stay as you set them. Both give the window this scene’s colours, the second with its elements flying around the window too, so you see and feel it as every listener will.',
+  // The line under the tiles; the whole of studio.tint.hint is behind the "i".
+  'studio.tint.short': 'Only here, while you work.',
   'studio.grid.label': 'Show the graph grid',
   'studio.grid.hint':
     'Its frequency and level lines over the scene, with the room they take on the graph, so you can measure where the wave and each part of the scene land.',
@@ -528,8 +810,6 @@ const studio = {
     'The id must be 2 to 48 lowercase letters, digits and dashes.',
   'studio.problem.names-missing': 'An English name is required.',
   'studio.problem.name-too-long': 'A name is longer than 40 characters.',
-  'studio.problem.bad-fallback':
-    'fallbackStyle is not one of the looks FluidEQ has.',
   'studio.problem.bad-swatch': 'swatch needs 2 to 4 colours like #00e5cf.',
   'studio.problem.bad-artwork':
     'The picture is not a WebP of the size pack.json gives.',
@@ -537,10 +817,32 @@ const studio = {
     'A control in params needs an id of a-z, 0-9 and _, an English name, and a min below its max.',
   'studio.problem.too-many-params':
     'A scene can have at most 8 controls in params.',
+  'studio.problem.bad-palette':
+    'A palette in params needs an id of a-z, 0-9 and _, an English name, and 2 to 8 stops like #ff3030; positions, if given, are one per stop, 0 to 1, in order.',
+  'studio.problem.too-many-palettes':
+    'A scene can have at most 2 palettes in params.',
+  'studio.problem.bad-choice':
+    'A choice in params needs an id of a-z, 0-9 and _, an English name, and 2 to 8 options, each with an English name of up to 40 characters; min, if given, is 0 and max one less than the options.',
+  'studio.problem.bad-colour':
+    'A colour in params needs an id of a-z, 0-9 and _, an English name, and a value like #00b3a4; a scene can have at most 4.',
+  'studio.problem.bad-show-when':
+    'showWhen in params names a choice by its id with the option numbers that show the control, like "style": [0, 2]; at most 2 choices.',
   'studio.problem.no-daylight':
     'Every scene needs the Daylight control, {control} in params, and draws night at 0 and day at 100.',
   'studio.problem.bad-ambient':
     'Some ambient elements or controls in pack.json were left out. Check their shapes, motions, colours, counts and what each control moves.',
+  'studio.problem.bad-window-colours':
+    'windowColours/windowColourStops in pack.json needs surface, accent and glow, each a colour like #00e5cf.',
+  'studio.windowColours.failed': 'The colours could not be saved. Try again.',
+  'studio.windowColours.note':
+    'Saved into the scene, so everyone who plays it sees these colours.',
+  'studio.windowColours.none':
+    "FluidEQ works this scene's colours out from its picture once it plays. Ask your AI to choose them if you want your own.",
+  'studio.windowColours.title': 'Window colours',
+  'studio.windowColours.sourceAi': 'Chosen by your AI',
+  'studio.windowColours.sourceYou': 'Chosen by you',
+  'studio.windowColours.resetHint':
+    'Put back the colours this scene was published with, for this time of day',
   'studio.problem.bad-world':
     'The 3D world has nothing this version can draw. Check its nodes, materials and formulas.',
   'studio.problem.bad-model':
@@ -548,7 +850,7 @@ const studio = {
   'studio.problem.model-too-heavy':
     'The 3D models together have more than 500,000 triangles or more than 16 million pixels of pictures.',
   'studio.problem.pack-too-large':
-    'The whole scene is larger than 9 MB, the most a scene can be shared as. Use lighter models or a smaller picture.',
+    'The whole scene is larger than 10 MB, the most a scene can be shared as. Use lighter models or a smaller picture.',
   'studio.problem.bad-json': 'pack.json is not valid JSON.',
   'studio.problem.missing-file': 'A file the scene needs is missing.',
   'studio.problem.unsafe-path':
@@ -570,6 +872,15 @@ const studio = {
     'Model “{model}” could not be read: {detail}',
   'studio.compile.heading': 'The shader did not compile',
   'studio.compile.hint': 'Fix it and save, or paste the error into your AI.',
+  'studio.compileNote.heading': 'This version is slow to load on Windows',
+  'studio.compileNote.repeated-subsystem':
+    '“{name}” is built again at each of its {sites} calls. Send everything that needs it through one loop and call it once.',
+  'studio.compileNote.nearest-offers':
+    'The list of nearest things “{name}” keeps is filled from {sites} places. Gather every candidate in one loop with a single insertion.',
+  'studio.compileNote.loop-invariant':
+    'This loop redoes work that is the same on every turn. Work it out once, before the loop.',
+  'studio.compileNote.hint':
+    'It still plays. Ask your AI to make it quicker to build.',
   'studio.heavy.body':
     "It couldn't keep smooth motion even at an eighth of its size, so FluidEQ stopped it before it could freeze the screen. Try fewer loop steps, fewer texture reads, or fewer layers.",
 
@@ -577,11 +888,28 @@ const studio = {
   'studio.code.title': 'Code',
   'studio.code.label': 'Code of {file}',
   'studio.code.watching': 'Updates as it is saved',
-  'studio.code.unsaved': 'Not saved',
   'studio.code.save': 'Save',
   'studio.code.saving': 'Saving…',
+  'studio.code.undo': 'Undo',
+  'studio.code.redo': 'Redo',
+  'studio.code.discard': 'Discard',
+  'studio.code.checking': 'Checking…',
+  'studio.code.ready': 'Ready to save',
+  'studio.code.problemOne': '1 problem',
+  'studio.code.problems': '{count} problems',
+  'studio.code.noCompile': 'Does not compile',
+  'studio.code.saveBlocked': 'Fix what is shown in red first',
+  'studio.code.atLine': 'Line {line}',
+  'studio.code.badJson':
+    'This is not valid JSON from here: a comma, quote or bracket is missing or one too many.',
+  'studio.code.badAnimation':
+    'This is not an animation FluidEQ can play. Its sheet stays art/<name>.png, count and columns are whole numbers, fps is 1 to 60 and loop is true or false.',
+  'studio.code.compileError': 'The shader does not compile: {detail}',
+  'studio.code.checkedBy': "Checked by the same rules as your AI's saves",
+  'studio.code.playsDraft': 'The stage plays your draft once it builds',
+  'studio.code.notEditable':
+    "This file can't be changed here. Use your own editor or ask the AI.",
   'studio.code.failed': 'It could not be saved. Try again.',
-  'studio.code.tooLarge': 'A scene can be at most 64 KB. It was not saved.',
   'studio.code.changed':
     'The file changed outside the Studio while you were typing here.',
   'studio.code.load': 'Load the new version',
@@ -592,10 +920,38 @@ const studio = {
   'studio.code.updatedAt': 'Changed outside at {time}',
   'studio.code.unchanged': '{count} unchanged lines',
   'studio.code.delta': '{added} lines added, {removed} removed',
+  'studio.code.expandAll': 'Expand all',
+  'studio.code.collapseAll': 'Collapse all',
+  'studio.code.lines': '{count} lines',
+  'studio.code.oneLine': '1 line',
+  'studio.code.viewOnly': 'View only',
+  'studio.code.viewOnlyHint':
+    'Shown as it is on disk. To change it, use your own editor or ask the AI.',
+  'studio.notes.description': 'Description',
+  'studio.notes.descriptionHint':
+    'Your scene in your own words. Your AI reads this first.',
+  'studio.notes.whatsNew': "What's new",
+  'studio.notes.whatsNewHint':
+    'One line about this version. Publish offers it as the note.',
+  'studio.notes.count': '{count} / {max}',
+  'studio.notes.unsaved': 'Not saved',
+  'studio.notes.showFile': 'Show the file',
+  'studio.notes.saveFailed': "The notes couldn't be saved. Try again.",
+  'studio.notes.changedOutside':
+    'The notes changed on disk while you were typing. Save writes yours over them; Discard keeps the new ones.',
+  'studio.code.tooLargeToShow': 'This file is too large to show here ({size}).',
+  'studio.code.role.scene': 'Scene',
+  'studio.code.role.pack': 'Details',
+  'studio.code.role.world': '3D world',
+  'studio.code.role.material': 'Material',
+  'studio.code.role.animation': 'Animation',
+  'studio.code.role.notes': 'Notes',
   'studio.publish.pointReview':
     'FluidEQ reviews every scene before it appears in the gallery. You will be told when it is approved.',
   'studio.publish.pointReviewUpdate':
     'FluidEQ reviews every new version too. Everyone who has the scene keeps the current version until this one is approved.',
+  'studio.publish.pointQuality':
+    'A scene has to meet the gallery’s quality standard to be approved. If yours isn’t approved, it stays yours to play on your own computer, but it doesn’t go into the gallery and earns you nothing.',
   'studio.publish.goReview': 'Send for review',
   'studio.publish.goReviewUpdate': 'Send update for review',
   'studio.publish.agreeReview': 'Agree and send for review',
@@ -633,6 +989,115 @@ const studio = {
   'studio.agent.hearing': 'Listening for your AI',
   'studio.agent.hearingIdle': 'Play the song you want the scene for.',
   'studio.agent.hearingSong': '{time} of this song so far',
+  'studio.edit.switch': 'Edit',
+  'studio.edit.switchHint':
+    'Pick things in the scene to move them by hand or tell the AI about them',
+  'studio.edit.tool.move': 'Move',
+  'studio.edit.tool.turn': 'Turn',
+  'studio.edit.tool.size': 'Resize',
+  'studio.edit.snap': 'Snap',
+  'studio.edit.snapHint': 'Move in quarter steps, turn in 15° steps',
+  'studio.edit.freeze': 'Freeze the music',
+  'studio.edit.freezeHint': 'Hold the scene still while you edit',
+  'studio.edit.undo': 'Undo',
+  'studio.edit.redo': 'Redo',
+  'studio.edit.saving': 'Saving…',
+  'studio.edit.view.free': 'Look around',
+  'studio.edit.view.freeHint':
+    "Drag to look around, Shift-drag to slide, wheel to move closer. The scene's own camera stays as it is.",
+  'studio.edit.view.top': 'Top',
+  'studio.edit.view.front': 'Front',
+  'studio.edit.view.side': 'Side',
+  'studio.edit.view.keep': "Use as the scene's camera",
+  'studio.edit.view.keepHint': 'Viewers will see the scene from here',
+  'studio.edit.list.title': 'In this scene',
+  'studio.edit.list.find': 'Find a thing…',
+  'studio.edit.list.empty': 'Nothing matches.',
+  'studio.edit.kind.mesh': 'Shape',
+  'studio.edit.kind.instances': 'Copies',
+  'studio.edit.kind.points': 'Points',
+  'studio.edit.kind.ribbon': 'Ribbon',
+  'studio.edit.kind.terrain': 'Ground',
+  'studio.edit.kind.model': '3D model',
+  'studio.edit.kind.light': 'Light',
+  'studio.edit.kind.group': 'Group',
+  'studio.edit.unnamed': '{kind} {number}',
+  'studio.edit.hide': 'Hide',
+  'studio.edit.rename': 'Rename',
+  'studio.edit.copy': 'Make a copy',
+  'studio.edit.group': 'Group',
+  'studio.edit.delete': 'Delete',
+  'studio.edit.ask': 'Ask the AI about this',
+  'studio.edit.add': 'Add',
+  'studio.edit.add.box': 'Box',
+  'studio.edit.add.ball': 'Ball',
+  'studio.edit.add.light': 'Light',
+  'studio.edit.add.group': 'Empty group',
+  'studio.edit.add.ask': 'Ask the AI to make something',
+  'studio.edit.add.askDraft': 'Add to the scene: ',
+  'studio.edit.place': 'Place',
+  'studio.edit.turn': 'Turn',
+  'studio.edit.size': 'Size',
+  'studio.edit.shadow': 'Casts a shadow',
+  'studio.edit.follows': 'Moves on its own',
+  'studio.edit.stay': 'Make it stay here',
+  'studio.edit.stayHint':
+    'Replaces its motion with the numbers shown. Dragging keeps the motion and shifts it.',
+  'studio.edit.hint':
+    'Click a thing to pick it. Click it again to pick a part of it.',
+  'studio.edit.flat.title': 'A painted scene',
+  'studio.edit.flat.body':
+    'This scene is one picture painted by code, so it has no separate things to grab. Mark the part you mean and the AI changes just that.',
+  'studio.edit.flat.pin': 'Pin a spot',
+  'studio.edit.flat.box': 'Box an area',
+  'studio.edit.flat.clear': 'Clear marks',
+  'studio.edit.flat.removeMark': 'Remove mark {number}',
+  'studio.edit.flat.send': 'Send the marks to the AI',
+  'studio.edit.flat.rebuild': 'Ask the AI to rebuild it in 3D',
+  'studio.edit.flat.rebuildWhy': 'Dragging things by hand needs a 3D scene.',
+  'studio.edit.flat.rebuildDraft':
+    'Rebuild this scene as a 3D world, keeping its look, so I can move its things by hand.',
+  'studio.edit.failure.mismatch':
+    "Some things in this scene's file aren't drawn, so it can't be edited by hand. Ask the AI to fix the scene.",
+  'studio.edit.failure.formula':
+    "This value's formula is too long to shift any further. Ask the AI to change it.",
+  'studio.edit.failure.refused': "The scene can't hold that change.",
+  'studio.edit.failure.missing':
+    'That thing changed since you picked it. Pick it again.',
+  'studio.edit.failure.failed': "The change couldn't be saved.",
+  'studio.edit.save': 'Save',
+  'studio.edit.saveHint': 'Nothing is written to your scene until you save',
+  'studio.edit.discard': 'Discard',
+  'studio.edit.discardHint':
+    'Forget every change since the last save: the scene goes back exactly as it was',
+  'studio.edit.unsaved': '{count} not saved',
+  'studio.edit.many': '{count} things',
+  'studio.edit.show': 'Show',
+  'studio.edit.lockShort': 'Lock',
+  'studio.edit.parent': 'Whole',
+  'studio.edit.parentHint': 'Pick the whole thing this is a part of',
+  'studio.edit.solo': 'Solo',
+  'studio.edit.soloHint':
+    'Show only what is picked and hide the rest while you work. Nothing in the scene is changed.',
+  'studio.edit.copyNote':
+    'One copy of many that a single rule draws. To change just this one, ask the AI; to move them all, pick the whole.',
+  'studio.edit.expand': 'Open',
+  'studio.edit.collapse': 'Close',
+  'studio.edit.unlock': 'Unlock',
+  'studio.edit.lockedHint':
+    'Locked: you can pick it and ask about it, but not move it. Press to unlock.',
+  'studio.edit.unlockedHint':
+    'Unlocked: it can be moved. Press to lock it again.',
+  'studio.edit.lockedWhy': 'Locked. Unlock it to move or delete it.',
+  'studio.edit.hideHint':
+    "Hide while editing. The scene itself doesn't change.",
+  'studio.edit.soloOn': 'Shown alone. Press to show everything again.',
+  'studio.edit.soloInside': 'Something inside is shown alone',
+  'studio.edit.offInScene': 'Off in the scene',
+  'studio.edit.turnOn': 'Turn on',
+  'studio.edit.turnOnHint':
+    'Switched off in the scene itself. Turn it back on; Save keeps it.',
+  'studio.edit.panHint': 'Hold Space and drag to move the view.',
 } as const;
 
 export default studio;

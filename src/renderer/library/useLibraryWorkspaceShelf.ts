@@ -19,12 +19,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from '../utils/I18nContext';
 import { useLibrary } from './LibraryContext';
-import { useFolderTree } from './folderTree';
 import { usePlaylists } from './PlaylistContext';
 import { useLibraryPlayerSession } from './player/LibraryPlayerContext';
 import {
   BROWSE_MODE_KEY,
   BROWSE_MODES,
+  forgetFolderReading,
   OPEN_ALBUM_KEY,
   OPEN_ARTIST_KEY,
   OPEN_FOLDER_KEY,
@@ -36,9 +36,11 @@ import {
   SORT_DIRECTIONS,
   SORT_KEY,
   SORTS,
+  UP_NEXT_DEFAULT_WIDTH,
   UP_NEXT_FLOAT_WIDTH,
   UP_NEXT_MAX,
   UP_NEXT_MIN,
+  UP_NEXT_COLLAPSED_KEY,
   UP_NEXT_WIDTH_KEY,
   VIEW_MODE_KEY,
   VIEW_MODES,
@@ -46,21 +48,29 @@ import {
   writePersistedText,
 } from './libraryWorkspacePrefs';
 import {
+  type ILibraryTrack,
   type TLibraryBrowseMode,
   type TLibrarySort,
   type TLibrarySortDirection,
   type TLibraryViewMode,
 } from '../../common/library/types';
 import {
-  albumKey,
-  artistKey,
+  isTrackBeneathFolder,
+  normaliseFolderPath,
   parentFolderPath,
   trackFolderPath,
 } from '../../common/library/grouping';
 import { shelfQueryFor } from './libraryShelfQuery';
 import { useLibraryList } from './useLibraryList';
-import { trackGenreIds } from '../../common/library/genres';
 import { type ILibraryWorkspaceProps } from './LibraryWorkspace';
+import shelfItemOf from './shelfItem';
+
+/**
+ * The song put back at launch has been shown (`showLoadedSong`): once per
+ * window, not once per mount - a Library rebuilt on the way back from
+ * another tab is where the reader left it, never pulled to the song again.
+ */
+const launchReveal = { isDone: false };
 
 /**
  * The Library's shelf: the index and the queue, the browse mode, view and
@@ -86,9 +96,9 @@ const useLibraryWorkspaceShelf = ({
     forceRescan,
     cancelScan,
     removeRoot,
+    queueFiles,
   } = useLibrary();
   const { roots, wasReset, trackCount } = summary;
-  const isTree = useFolderTree();
   const { playlists, wasReset: playlistsWereReset } = usePlaylists();
   const {
     playTracks,
@@ -101,7 +111,32 @@ const useLibraryWorkspaceShelf = ({
     track: playingTrack,
     isPlaying,
     seek,
+    closeVideo,
   } = useLibraryPlayerSession();
+  /**
+   * Files dropped on the Library play, songs and films alike, in the order
+   * they were dropped (Ivan, 2026-11-15: "what happens if I drop videos into
+   * the Library player? We just play those"). They join the library on the
+   * way, as a drop on the queue already does; a dropped folder plays what
+   * is in it. Nothing playable in the drop leaves what is playing alone.
+   */
+  const playDroppedFiles = useCallback(
+    async (paths: string[]) => {
+      const trackIds = await queueFiles(paths);
+      const first = trackIds[0];
+      if (first !== undefined) {
+        playTracks(trackIds, first);
+      }
+    },
+    [playTracks, queueFiles],
+  );
+
+  /** The film on the tab, named in the place bar after the shelf it was
+   * opened from. */
+  const videoTitle =
+    videoTrackId !== undefined && playingTrack?.id === videoTrackId
+      ? playingTrack.title
+      : undefined;
 
   /**
    * The Up Next panel's fold, and the width it takes when open.
@@ -112,22 +147,54 @@ const useLibraryWorkspaceShelf = ({
    * that it is the reader's: folding it by hand sticks until the list next
    * goes from empty to not.
    */
-  const [isUpNextCollapsed, setIsUpNextCollapsed] = useState(true);
-  const hadUpNextRef = useRef(false);
+  //
+  // AND IT COMES BACK AS IT WAS LEFT (Ivan, 2026-11-15: "coming from Karaoke
+  // to the Library it forces Up Next open even when it was closed - open it
+  // with no animation, like coming from DSP"). Karaoke playing takes the
+  // Library's place as the last thing played, so the Library unmounts and is
+  // built again on the way back, where DSP leaves it standing. Rebuilt, the
+  // panel started folded, the list arrived, "from empty to not" opened it -
+  // the slide in, over whatever the reader had chosen. The fold is kept
+  // (`UP_NEXT_COLLAPSED_KEY`): a rebuilt Library starts in it, so nothing
+  // moves, and the list arriving is not news.
+  const [rememberedFold] = useState(() =>
+    readPersistedText(UP_NEXT_COLLAPSED_KEY),
+  );
+  const [isUpNextCollapsed, setIsUpNextCollapsed] = useState(
+    () => rememberedFold !== 'off',
+  );
+  const hadUpNextRef = useRef(rememberedFold !== undefined);
   useEffect(() => {
     const has = upNext.length > 0;
-    if (has && !hadUpNextRef.current) {
+    // Folded by the reader, it stays folded whatever starts playing (Ivan,
+    // 2026-11-15: "if Up Next is closed it needs to keep closed on
+    // changes"): the list filling again is not a reason to open it.
+    const isFoldedByChoice = readPersistedText(UP_NEXT_COLLAPSED_KEY) === 'on';
+    if (has && !hadUpNextRef.current && !isFoldedByChoice) {
       setIsUpNextCollapsed(false);
     }
     hadUpNextRef.current = has;
   }, [upNext.length]);
+  // Kept once it has been shown or changed: the fold a first launch starts
+  // in is not a choice, and keeping it would switch the rule above off.
+  const firstFoldRef = useRef<boolean | undefined>(isUpNextCollapsed);
+  useEffect(() => {
+    if (
+      rememberedFold === undefined &&
+      isUpNextCollapsed === firstFoldRef.current
+    ) {
+      return;
+    }
+    firstFoldRef.current = undefined;
+    writePersistedText(UP_NEXT_COLLAPSED_KEY, isUpNextCollapsed ? 'on' : 'off');
+  }, [isUpNextCollapsed, rememberedFold]);
 
   /** Dragged from the panel's own edge; remembered for the next session. */
   const [upNextWidth, setUpNextWidth] = useState(() => {
     const stored = Number(readPersistedText(UP_NEXT_WIDTH_KEY));
     return Number.isFinite(stored) && stored > 0
       ? Math.min(UP_NEXT_MAX, Math.max(UP_NEXT_MIN, stored))
-      : 260;
+      : UP_NEXT_DEFAULT_WIDTH;
   });
   /** The width the drag started from — the splitter reports a delta, not a
    * position, exactly as the karaoke panes' does. */
@@ -178,9 +245,48 @@ const useLibraryWorkspaceShelf = ({
    * scrollport with. The card is what is asked, not the window: the queue
    * takes a fifth of the card, so the two disagree by exactly the amount that
    * decides this.
+   *
+   * A CALLBACK REF, like the chrome's below, because the card is not one
+   * element for the life of this hook: off its tab the workspace renders
+   * nothing (`LibraryWorkspaceView`), and coming back mounts a new card. An
+   * effect over a `useRef` observed only the card that existed at mount — or
+   * none, if the hook mounted with the tab hidden — and kept watching a
+   * detached one, whose zero width is ignored below. The drawer then stayed
+   * whatever the last live card had been, so the same width docked the queue
+   * one time and floated it the next (Ivan, 2026-11-15).
    */
-  const cardRef = useRef<HTMLElement | null>(null);
   const [isCardNarrow, setIsCardNarrow] = useState(false);
+  const cardObserverRef = useRef<ResizeObserver | undefined>(undefined);
+  const cardRef = useCallback((node: HTMLElement | null) => {
+    cardObserverRef.current?.disconnect();
+    cardObserverRef.current = undefined;
+    if (!node || typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    const observer = new ResizeObserver((entries) => {
+      const width = entries[entries.length - 1]?.contentRect.width;
+      // A HIDDEN CARD HAS NO WIDTH TO JUDGE, and zero is not narrow.
+      //
+      // Over a video the card stays mounted while the tab is hidden, and
+      // reports a width of 0 — which read as "very narrow", turned the drawer
+      // on, and armed the press-outside listener. The next click anywhere in
+      // the app, on any other tab, then folded the queue away for no reason
+      // the reader could see. Nothing measurable means nothing to reconsider.
+      if (width !== undefined && width > 0) {
+        setIsCardNarrow(width < UP_NEXT_FLOAT_WIDTH);
+      }
+    });
+    // Observing reports the current size at once, so a new card is judged on
+    // its first frame rather than at its first resize.
+    observer.observe(node);
+    cardObserverRef.current = observer;
+  }, []);
+  useEffect(
+    () => () => {
+      cardObserverRef.current?.disconnect();
+    },
+    [],
+  );
   /**
    * How tall the controls above the shelf are, so the drawer can start below
    * them.
@@ -210,7 +316,9 @@ const useLibraryWorkspaceShelf = ({
     }
     setChromeHeight(Math.round(node.getBoundingClientRect().height));
     const observer = new ResizeObserver((entries) => {
-      const height = entries[entries.length - 1]?.contentRect.height;
+      // The border box: the head pads its top, and a content height short
+      // by that padding put the drawer's edge across the breadcrumb.
+      const height = entries[entries.length - 1]?.borderBoxSize?.[0]?.blockSize;
       if (height !== undefined && height > 0) {
         setChromeHeight(Math.round(height));
       }
@@ -224,28 +332,6 @@ const useLibraryWorkspaceShelf = ({
     },
     [],
   );
-  useEffect(() => {
-    const card = cardRef.current;
-    if (!card || typeof ResizeObserver === 'undefined') {
-      return undefined;
-    }
-    const observer = new ResizeObserver((entries) => {
-      const width = entries[entries.length - 1]?.contentRect.width;
-      // A HIDDEN CARD HAS NO WIDTH TO JUDGE, and zero is not narrow.
-      //
-      // This tab is hidden rather than unmounted, so leaving it reports a
-      // width of 0 — which read as "very narrow", turned the drawer on, and
-      // armed the press-outside listener. The next click anywhere in the app,
-      // on any other tab, then folded the queue away for no reason the reader
-      // could see. Nothing measurable means nothing to reconsider.
-      if (width !== undefined && width > 0) {
-        setIsCardNarrow(width < UP_NEXT_FLOAT_WIDTH);
-      }
-    });
-    observer.observe(card);
-    return () => observer.disconnect();
-  }, []);
-
   /**
    * Whether the queue stands over the shelf as a drawer rather than beside
    * it. Not whether it is open: the drawer keeps its look while it folds away
@@ -276,8 +362,19 @@ const useLibraryWorkspaceShelf = ({
         setIsUpNextCollapsed(true);
       }
     };
+    // Escape puts it away too, as every sheet here goes — unless something
+    // in it answered the key first (a menu, a field clearing its text).
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
+        setIsUpNextCollapsed(true);
+      }
+    };
     window.addEventListener('mousedown', onPointerDown);
-    return () => window.removeEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [isUpNextFloating]);
 
   /**
@@ -299,9 +396,10 @@ const useLibraryWorkspaceShelf = ({
   // The toolbar's own state. Held here rather than inside `LibraryToolbar` so
   // that component stays a pure controlled view, testable without a
   // `LibraryProvider` above it.
-  const [browseMode, setBrowseMode] = useState<TLibraryBrowseMode>(() =>
-    readPersistedMode(BROWSE_MODE_KEY, BROWSE_MODES, 'album'),
-  );
+  const [browseMode, setBrowseMode] = useState<TLibraryBrowseMode>(() => {
+    forgetFolderReading();
+    return readPersistedMode(BROWSE_MODE_KEY, BROWSE_MODES, 'album');
+  });
   // Cover Flow on a fresh install, and albums with it: the first thing the
   // library should be is a shelf of covers, because that is what somebody
   // recognises their own music by. The grid is a fine second look and the list
@@ -346,6 +444,17 @@ const useLibraryWorkspaceShelf = ({
   const [openPlaylistId, setOpenPlaylistId] = useState<string | undefined>(() =>
     readPersistedText(OPEN_PLAYLIST_KEY),
   );
+  /**
+   * Under a search on the Folders shelf, the folder the reader stands in was
+   * OPENED from a result, not only stood in, so it is drawn as its panel.
+   * The folder is both readings on that shelf, and a search answers the
+   * standing one from the shelf; a result pressed there only moved where
+   * the search's own matches go first, and the folder never opened (Ivan,
+   * 2026-11-17). Read through `isResultFolderOpen` in the navigation, which
+   * holds it to a search on the Folders shelf. Not kept across a restart,
+   * which keeps no search either.
+   */
+  const [isFolderOpened, setIsFolderOpened] = useState(false);
 
   useEffect(
     () => writePersistedText(OPEN_PLAYLIST_KEY, openPlaylistId),
@@ -543,7 +652,6 @@ const useLibraryWorkspaceShelf = ({
       search: query,
       sort: viewSort,
       direction: sortDirection,
-      isTree,
       hasRoots,
       folderLevel,
     }),
@@ -554,7 +662,6 @@ const useLibraryWorkspaceShelf = ({
       query,
       viewSort,
       sortDirection,
-      isTree,
       hasRoots,
       folderLevel,
     ],
@@ -573,19 +680,179 @@ const useLibraryWorkspaceShelf = ({
     if (!isPlaying || !playingTrack) {
       return undefined;
     }
-    switch (browseMode) {
-      case 'album':
-        return albumKey(playingTrack);
-      case 'artist':
-        return artistKey(playingTrack);
-      case 'genre':
-        return trackGenreIds(playingTrack)[0];
-      case 'folder':
-        return trackFolderPath(playingTrack.path);
-      default:
-        return playingTrack.id;
-    }
+    return shelfItemOf(browseMode, playingTrack);
   }, [browseMode, isPlaying, playingTrack]);
+
+  /**
+   * A cover for Cover Flow to centre, numbered so the same one twice still
+   * moves the row. Written by `showSurprisePick`.
+   */
+  const [centreRequest, setCentreRequest] = useState<
+    { id: string; nonce: number } | undefined
+  >(undefined);
+  /**
+   * Surprise me's pick, shown where the reader is browsing (Ivan,
+   * 2026-11-14: "it needs to also select that album so it shows down"). The
+   * shelf moves to the cover the pick belongs to, and whatever drill-in was
+   * open becomes the pick's own, so the panel under the row stops naming
+   * the record that was playing before. Nothing opens that was not open.
+   * Asked for while the draw spins, so Cover Flow is given back already
+   * standing on it.
+   */
+  const showSurprisePick = useCallback(
+    (track: ILibraryTrack) => {
+      // A pick from outside the folder the reader stands in steps out of it.
+      // A surprise comes from the whole library, but every shelf but Folders
+      // is narrowed to that folder, so the place bar went on naming it over
+      // the pick's own record — "Heidi Talbot › Exitos", Exitos being nowhere
+      // in Heidi Talbot, and "Nothing in Heidi Talbot" over the row (Ivan,
+      // 2026-11-15, after a surprise on Folders had left him standing there).
+      if (
+        browseMode !== 'folder' &&
+        openFolderPath !== undefined &&
+        !isTrackBeneathFolder(track.path, openFolderPath)
+      ) {
+        setOpenFolderPath(undefined);
+      }
+      if (browseMode === 'song') {
+        revealRow(track.id);
+        return;
+      }
+      if (browseMode === 'video' || browseMode === 'playlist') {
+        return;
+      }
+      const itemId = shelfItemOf(browseMode, track);
+      setCentreRequest((current) => ({
+        id: itemId,
+        nonce: (current?.nonce ?? 0) + 1,
+      }));
+      let isRecordOpen = true;
+      if (browseMode === 'album' && openAlbumId !== undefined) {
+        setOpenAlbumId(itemId);
+      } else if (browseMode === 'artist' && openArtistId !== undefined) {
+        setOpenArtistId(itemId);
+      } else if (browseMode === 'genre' && openGenreId !== undefined) {
+        setOpenGenreId(itemId);
+      } else if (browseMode === 'folder' && openFolderPath !== undefined) {
+        setOpenFolderPath(itemId);
+      } else {
+        isRecordOpen = false;
+      }
+      // The pick's own row in the record now open, marked and scrolled to
+      // (Ivan, 2026-11-15: "sometimes during Surprise me the selected
+      // highlight doesn't show"). The record changed to the pick's, and its
+      // song played with the playing tint, but nothing asked the record's
+      // list to select it, so the row had no mark when the record was the
+      // same one or the list kept the selection of the one before.
+      if (isRecordOpen) {
+        revealRow(track.id);
+      }
+    },
+    [
+      browseMode,
+      openAlbumId,
+      openArtistId,
+      openGenreId,
+      openFolderPath,
+      revealRow,
+    ],
+  );
+
+  /**
+   * A VIEW SWITCH WHILE A SONG IS LOADED SHOWS IT (Ivan, 2026-11-15:
+   * "while playing a song, when I switch views it always shows that song in
+   * view, or its root folder, or its album"). Details, Grid and Cover Flow are
+   * three looks at the same shelf, and each opened wherever its own scroll
+   * happened to be. The new view is handed what the playing song is on this
+   * shelf: the song itself on Songs, its album, artist or genre on those, its
+   * root on Folders' top level. With a record open the record keeps its
+   * place, and the song is looked for inside it. This is the view switch
+   * only: a shelf switch keeps where the reader stands, never what is playing
+   * (`handleBrowseMode`).
+   */
+  const showLoadedSong = useCallback(
+    (mode: TLibraryViewMode) => {
+      // The loaded song, paused or not: it is still the one being listened
+      // to, as the reveal from the now-playing bar has it.
+      if (!playingTrack) {
+        return;
+      }
+      const isRecordOpen =
+        (browseMode === 'album' && openAlbumId !== undefined) ||
+        (browseMode === 'artist' && openArtistId !== undefined) ||
+        (browseMode === 'genre' && openGenreId !== undefined) ||
+        (browseMode === 'folder' && openFolderPath !== undefined);
+      if (browseMode === 'song' || isRecordOpen) {
+        revealRow(playingTrack.id);
+        return;
+      }
+      let itemId: string | undefined;
+      if (browseMode === 'folder') {
+        // The top level is the roots: the deepest one holding the song.
+        const folder = trackFolderPath(playingTrack.path);
+        [itemId] = roots
+          .map((root) => normaliseFolderPath(root.path))
+          .filter((path) => folder === path || folder.startsWith(`${path}/`))
+          .sort((left, right) => right.length - left.length);
+      } else if (browseMode !== 'video' && browseMode !== 'playlist') {
+        itemId = shelfItemOf(browseMode, playingTrack);
+      }
+      if (itemId === undefined) {
+        return;
+      }
+      // The list and the grid find any item of their row by id; Cover Flow
+      // centres a container through its own request.
+      if (mode === 'coverflow') {
+        const id = itemId;
+        setCentreRequest((current) => ({
+          id,
+          nonce: (current?.nonce ?? 0) + 1,
+        }));
+      } else {
+        revealRow(itemId);
+      }
+    },
+    [
+      playingTrack,
+      browseMode,
+      openAlbumId,
+      openArtistId,
+      openGenreId,
+      openFolderPath,
+      revealRow,
+      roots,
+    ],
+  );
+  const chooseViewMode = useCallback(
+    (mode: TLibraryViewMode) => {
+      setViewMode(mode);
+      if (mode !== viewMode) {
+        showLoadedSong(mode);
+      }
+    },
+    [showLoadedSong, viewMode],
+  );
+
+  /**
+   * THE LIBRARY OPENS WHERE IT WAS LEFT (Ivan, 2026-11-15: "when opening
+   * the app it needs to continue from where it left us in the Library, so
+   * that song needs to be selected"). The song put back as the window
+   * opens is shown and marked in the view it opens on, as a view switch
+   * shows it - once in the window's life, the first time there is a loaded
+   * song, so the reader is never pulled back to it afterwards
+   * (`launchReveal`).
+   */
+  const loadedId = playingTrack?.id;
+  useEffect(() => {
+    if (loadedId === undefined || launchReveal.isDone) {
+      return;
+    }
+    launchReveal.isDone = true;
+    showLoadedSong(viewMode);
+    // Once, for the first song loaded; `showLoadedSong` and `viewMode` are
+    // read as they stand then.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loadedId]);
 
   return {
     t,
@@ -597,6 +864,7 @@ const useLibraryWorkspaceShelf = ({
     showScanNotice,
     addFolder,
     addFolderPaths,
+    playDroppedFiles,
     rescan,
     forceRescan,
     cancelScan,
@@ -613,6 +881,8 @@ const useLibraryWorkspaceShelf = ({
     appendToQueue,
     upNext,
     videoTrackId,
+    videoTitle,
+    closeVideo,
     playingTrack,
     isPlaying,
     seek,
@@ -640,6 +910,7 @@ const useLibraryWorkspaceShelf = ({
     setBrowseMode,
     viewMode,
     setViewMode,
+    chooseViewMode,
     sortDirection,
     setSortDirection,
     sort,
@@ -657,6 +928,8 @@ const useLibraryWorkspaceShelf = ({
     setOpenGenreId,
     openPlaylistId,
     setOpenPlaylistId,
+    isFolderOpened,
+    setIsFolderOpened,
     drillInDrivenMode,
     revealTrack,
     revealRow,
@@ -669,6 +942,8 @@ const useLibraryWorkspaceShelf = ({
     shelfQuery,
     shelfList,
     playingItemId,
+    centreRequest,
+    showSurprisePick,
   };
 };
 

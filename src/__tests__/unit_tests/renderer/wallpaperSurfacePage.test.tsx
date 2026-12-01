@@ -83,11 +83,13 @@ const pageFor = (
     })),
     drawn: jest.fn(),
     failed: jest.fn(),
+    logSceneFailure: jest.fn(),
     requestAudio: jest.fn(async () => ({ points: [], waveform: [] })),
     onState: (listener) => {
       push = listener;
       return () => undefined;
     },
+    onWheel: () => () => undefined,
   };
   return {
     bridge,
@@ -107,11 +109,11 @@ const running = (over: Partial<IWallpaperSurfaceState> = {}) => ({
   motion: 'music' as const,
   performance: {
     frameRate: 'display' as const,
-    resolution: 'auto' as const,
-    autoFloor: 0.35 as const,
-    upscaler: 'fsr' as const,
-    smoothing: 'off' as const,
+    quality: 'auto' as const,
   },
+  interactive: true,
+  camera: { move: 'drag' as const, follow: false, orbit: 'off' as const },
+  locale: 'en',
   ...over,
 });
 

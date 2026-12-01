@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import { useCallback, useState } from 'react';
 import { PRODUCT_VERSION } from 'common/branding';
 import { errorText } from 'common/errors';
 import { featureTourDismissal } from 'common/featureTour';
@@ -26,13 +27,19 @@ import AboutDialog from '../components/AboutDialog';
 import AudioEngineDialog from '../components/AudioEngineDialog';
 import AudioTroubleshooter from '../components/AudioTroubleshooter';
 import BugReportDialog from '../components/BugReportDialog';
-import DisclaimerGate from '../components/DisclaimerGate';
+import DisclaimerGate, {
+  isDisclaimerAccepted,
+} from '../components/DisclaimerGate';
 import EngineTroubleNotice from '../components/EngineTroubleNotice';
 import EngineUpdateNotice from '../components/EngineUpdateNotice';
 import FeatureTour from '../components/featureTour/FeatureTour';
 import { featureTourFor } from '../components/featureTour/slides';
 import MandatoryUpdateModal from '../components/MandatoryUpdateModal';
+import MemberNotice from '../components/MemberNotice';
+import StarterWelcome from '../components/StarterWelcome';
+import SuspensionScreen from '../account/SuspensionScreen';
 import PlusTermsNotice from '../components/PlusTermsNotice';
+import ProfileRecoveredNotice from '../components/ProfileRecoveredNotice';
 import SceneAnnouncementDialog from '../components/SceneAnnouncementDialog';
 import { AppNewsHost, AppNewsNotice } from '../components/AppNews';
 import ProcessesDialog from '../components/ProcessesDialog';
@@ -40,7 +47,6 @@ import RestartAudioDialog from '../components/RestartAudioDialog';
 import SceneReviewNotice from '../components/SceneReviewNotice';
 import SongEqNotice from '../components/SongEqNotice';
 import SongSoundNotice from '../components/SongSoundNotice';
-import SongSoundSaveNotice from '../components/SongSoundSaveNotice';
 import SongSoundHost from '../audio/SongSoundHost';
 import SpeechMemoryNotice from '../components/SpeechMemoryNotice';
 import UpdateNotice from '../components/UpdateNotice';
@@ -49,12 +55,10 @@ import SceneReportHost from '../plus/SceneReportHost';
 import PrereqMissingModal from '../PrereqMissingModal';
 import SupportDialog from '../SupportDialog';
 import { prereqBannerEngine } from '../utils/audioEngineApi';
-import { resetEuphoriaMode } from '../utils/euphoriaMode';
 import { useFluidEqShell } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
 import { resetRhythmRun } from '../utils/rhythmRun';
 import type { TWorkspaceTab } from '../workspaceTabs';
-import { rendererAddons } from '../addons';
 import { ImportNotice, RecoverableErrorNotice } from './ShellNotices';
 import {
   FEATURE_TOUR_DISMISSED_KEY,
@@ -91,6 +95,10 @@ const ShellDialogs = ({
   const { globalError, isBlockingError, isLoading, setGlobalError } =
     useFluidEqShell();
   const { t } = useTranslation();
+  // The licence gate is in front of everything at a first launch: What's New
+  // and the notices that open by themselves take their turn once it closes.
+  const [gateOpen, setGateOpen] = useState(() => !isDisclaimerAccepted());
+  const closeGate = useCallback(() => setGateOpen(false), []);
   const { engineStatus } = engine;
   const {
     showBugReport,
@@ -101,6 +109,7 @@ const ShellDialogs = ({
     setShowTroubleshooter,
     showFeatureTour,
     setShowFeatureTour,
+    featureTourPart,
     whatsNewScope,
     setWhatsNewScope,
   } = dialogs;
@@ -224,8 +233,8 @@ const ShellDialogs = ({
           onDismiss={() => dialogs.setImportNotice('')}
         />
       )}
-      {/* Bottom left, opposite the failure notices, so two things arriving
-          at once do not land on top of each other. */}
+      {/* In the notices' stack with the rest (`NoticeDock`): two things
+          arriving at once stand one above the other. */}
       <UpdateNotice />
       {/* Here rather than in the Karaoke tab that owns the model: the idle
           timer that raises it runs for as long as the model is loaded, and
@@ -241,17 +250,21 @@ const ShellDialogs = ({
           band and every position a player reports, and redraws only itself. */}
       <SongSoundHost />
       <SongSoundNotice />
-      <SongSoundSaveNotice />
+      {/* An output whose profile was gone at launch, and what it plays now:
+          about the sound, so on whichever tab is open. */}
+      <ProfileRecoveredNotice />
       {/* Here too: the terms promise that the app tells a member when they
           change, and a member need never open the Plus tab to use Plus. */}
       <PlusTermsNotice />
       {/* Here for the same reason: a maker's scene approved or not is news
           on whichever tab is open. */}
       <SceneReviewNotice />
-      {/* An add-on's own corner notices (`renderer/addons.ts`). */}
-      {rendererAddons().map(
-        ({ name, Notices }) => Notices && <Notices key={name} />,
-      )}
+      {/* What the server tells an account about its scenes: a scene gone
+          and its credit back, a takedown, a restore, a refunded buy. */}
+      <MemberNotice />
+      {/* The starter credits, offered once a new member is in, then once
+          more if put away (`StarterWelcome`). */}
+      <StarterWelcome />
       {/* A scene reported from the looks: the menu it was asked from
           closes under the dialog, so the dialog lives here. */}
       <SceneReportHost />
@@ -260,11 +273,20 @@ const ShellDialogs = ({
       <SceneAnnouncementDialog />
       <AppNewsNotice obscured={isNewsObscured} />
       <AppNewsHost />
-      {showFeatureTour && (
+      {showFeatureTour && !gateOpen && (
         <FeatureTour
+          // The other What's New starts afresh, on its first slide.
+          key={featureTourPart}
           version={PRODUCT_VERSION}
           slides={TOUR_SLIDES}
+          part={featureTourPart}
           onClose={(dontShowAgain) => {
+            // The visualizers' What's New has no tick and no say over
+            // whether the sound's opens at the next launch.
+            if (featureTourPart === 'visuals') {
+              setShowFeatureTour(false);
+              return;
+            }
             const dismissal = featureTourDismissal(
               PRODUCT_VERSION,
               dontShowAgain,
@@ -282,14 +304,17 @@ const ShellDialogs = ({
           isCovered={whatsNewScope !== null}
           onOpenTab={(tab) => {
             // Landing on the tab is not being done with the tour: the tick
-            // was not offered a chance, so it counts as left unticked.
-            localStorage.removeItem(FEATURE_TOUR_DISMISSED_KEY);
+            // was not offered a chance, so it counts as left unticked. The
+            // visualizers' What's New leaves the sound's tick alone.
+            if (featureTourPart === 'sound') {
+              localStorage.removeItem(FEATURE_TOUR_DISMISSED_KEY);
+            }
             setShowFeatureTour(false);
             selectTopWorkspaceTab(tab);
           }}
         />
       )}
-      {whatsNewScope && (
+      {whatsNewScope && !gateOpen && (
         <WhatsNewDialog
           scope={whatsNewScope}
           onClose={() => setWhatsNewScope(null)}
@@ -323,17 +348,12 @@ const ShellDialogs = ({
           }}
           // Development only — the button that calls this is compiled out of
           // a release build. Both halves have to go: the badge is what gates
-          // the game, and a run left standing would keep the whole window in
-          // euphoria mode for a creature that no longer has anything to
-          // celebrate.
+          // the game, and a run left standing would carry its streak into an
+          // install that has just been reset to never having played.
           onResetContribution={() => {
             localStorage.removeItem(SUPPORT_CONTRIBUTED_KEY);
             dialogs.setHasContributed(false);
             resetRhythmRun();
-            // The unlock goes too. Leaving it would put a working euphoria
-            // switch on the titlebar of an install that has just been reset
-            // to never having earned one.
-            resetEuphoriaMode();
           }}
           onClose={() => dialogs.setShowSupportDialog(false)}
         />
@@ -348,7 +368,9 @@ const ShellDialogs = ({
           update notice, and its Escape handler would eat the key that
           notice closes on. Front-most is the only place a lock belongs. */}
       <MandatoryUpdateModal />
-      <DisclaimerGate />
+      {/* A suspended account, while it is signed in (premium 0105). */}
+      <SuspensionScreen />
+      <DisclaimerGate onAccepted={closeGate} />
     </>
   );
 };

@@ -15,7 +15,7 @@ const de: Partial<Dictionary> = {
   'wallpaper.error.unsupported':
     'Desktop-Hintergründe benötigen GNOME und die Erweiterung FluidEQ Desktop.',
   'wallpaper.error.host':
-    'Der Visualizer konnte den Desktop nicht erreichen. Aktivieren Sie FluidEQ Desktop unter Erweiterungen und versuchen Sie es erneut.',
+    'Die Szene konnte den Desktop nicht erreichen. Aktivieren Sie FluidEQ Desktop unter Erweiterungen und versuchen Sie es erneut.',
   'app.menu.restartAudio': 'Audio neu starten',
   'restart.title': 'Audio neu starten',
   'restart.failed': 'Audio konnte nicht neu gestartet werden.',
@@ -44,9 +44,8 @@ const de: Partial<Dictionary> = {
   'convolution.eyebrow': 'IMPULSANTWORTEN',
   'convolution.notice.fluid':
     'Den herunterladbaren Katalog stellt AutoEq bereit. Jeder Download passt zur Abtastrate, mit der Ihr Ausgang läuft, und die FluidEQ-Engine rechnet jede andere Rate selbst um.',
-  'graph.scene.gpu.auto': 'Das System entscheidet',
   'settingsReset.body':
-    'Diagramm und Visualizer, Fensterfarben, Player, Bibliothek, Sprache, Animationen, „Beim Anmelden starten“ und der Desktop-Hintergrund werden so eingestellt wie bei einer neuen Installation von FluidEQ.',
+    'Diagramm und seine Szenen, Fensterfarben, Player, Bibliothek, die zuletzt geöffneten Stellen jeder Seite, Animationen, „Beim Anmelden starten“ und der Desktophintergrund werden so eingestellt wie bei einer neuen Installation von FluidEQ.',
   'app.processes.hint':
     'Ihr System benennt jeden davon nach der App, weil es dasselbe Programm ist. Hier steht, was jeder davon tatsächlich für FluidEQ tut.',
   'app.processes.what.engine':
@@ -85,13 +84,13 @@ const de: Partial<Dictionary> = {
   'tour.dsp.how':
     'Öffnen Sie den Tab DSP, wählen Sie unter Presets eine Kette, klicken Sie dann in den Seitentabs auf eine Stufe und schalten Sie sie auf Ein.',
   'help.start.steps':
-    'Installieren Sie FluidEQ aus seinem .deb oder AppImage und öffnen Sie es: Die FluidEQ-Engine startet mit, ohne Passwort und ohne Neustart.\nWählen Sie unter Ausgabegerät das Gerät, über das Sie hören. Aktivieren Sie System-EQ und lassen Sie Automatisch normalisieren eingeschaltet.\nSpielen Sie ein Lied, öffnen Sie EQ → Bänder, ändern Sie etwas leicht und vergleichen Sie mit ein- und ausgeschaltetem System-EQ.',
+    'Installieren Sie FluidEQ aus seinem .deb oder AppImage und öffnen Sie es: Die FluidEQ-Engine startet mit, ohne Passwort und ohne Neustart.\nWählen Sie Ihr Wiedergabegerät in der Karte Ausgabe im Klangfenster. Drücken Sie die Ein/Aus-Taste oben in der linken Leiste und lassen Sie Automatisch normalisieren eingeschaltet.\nSpielen Sie ein Lied, öffnen Sie EQ → Bänder, ziehen Sie den Regler eines Bands ein wenig und vergleichen Sie mit der Ein/Aus-Taste aus und an.',
   'help.start.tip':
     'Systemweiter EQ braucht unter Linux PipeWire oder PulseAudio, die jeder aktuelle Desktop verwendet. Solange FluidEQ geöffnet ist, läuft alles, was Sie abspielen, durch FluidEQ; beim Beenden bekommen Sie Ihren Ton unverändert zurück.',
   'help.window.tip':
-    'Hilfe öffnet dieses Handbuch, Neuerungen, die Audioreparatur und Problem melden. Hinter dem Puls-Knopf daneben finden Sie die Karte der Engine, Ihr Konto, den Import von EQ-Einstellungen oder einer Impulsantwort, den Neustart des Audios und Prozesse, wo Sie sehen, was jeder Teil von FluidEQ gerade nutzt; ganz unten stehen Helligkeit und Transparenz, die Animationen, Beim Anmelden starten und die Sprache. Mit dem Schalter danach wechselt das Fenster in die Ansicht Kompakter Player.',
+    'Hilfe öffnet dieses Handbuch, Neuerungen, die Audioreparatur und Problem melden. Das Menü ≡ daneben hat zwei Spalten. Links: die Karte der Engine, Audioprobleme beheben, Audio neu starten, die Ein/Aus-Taste, der Import von EQ-Einstellungen oder einer Impulsantwort, Prozesse, wo Sie sehen, was jeder Teil von FluidEQ gerade nutzt, Alle Einstellungen zurücksetzen, die Animationen, Beim Anmelden starten (FluidEQ startet dann im Infobereich und formt Ihren Klang, ohne ein Fenster zu öffnen) und die Sprache. Rechts das Aussehen des Fensters: Helligkeit, Farbton (seine zwei Farbfelder sind die Farbe des Fensters und eine zweite für einen Verlauf), App-Symbol einfärben (anfangs aus; färbt die Symbole im Infobereich und in dessen Menü in den Farben des Fensters), die EQ-Schieberegler und Als Desktophintergrund festlegen. Hinweise stapeln sich unten rechts im Fenster. Mit dem Schalter nach den Menüs wechselt das Fenster in die Ansicht Kompakter Player. Beim größten Zoom wandern Tabs, die nicht mehr passen, oben ins Menü ≡, die am wenigsten genutzten zuerst.',
   'help.window.actions':
-    'Die Engine, Ihr Konto, der Import von EQ-Einstellungen, der Neustart des Audios und Prozesse; Helligkeit und Transparenz, die Animationen, Beim Anmelden starten und die Sprache.',
+    'Zwei Spalten. Befehle und Verhalten: die Engine, Audioprobleme beheben, Audio neu starten, die Ein/Aus-Taste (ein Kürzel, das die ganze Verarbeitung von FluidEQ aus- und einschaltet, während eine andere App vorne ist; anfangs keines, und eine Karte über Ihren anderen Fenstern bestätigt jeden Wechsel), der Import von EQ-Einstellungen oder einer Impulsantwort, Prozesse, Alle Einstellungen zurücksetzen, die Animationen, Beim Anmelden starten und die Sprache. Aussehen: Helligkeit, Farbton und seine zweite Farbe, App-Symbol einfärben, die EQ-Schieberegler und Als Desktophintergrund festlegen.',
   'help.player.tip':
     'Die Lautstärke des Players ist die Ihres Computers und regelt daher den Pegel von allem, was der Computer abspielt. Landet der Player außerhalb des Bildschirms, klicken Sie in der oberen Leiste mit der rechten Maustaste auf das Symbol von FluidEQ und wählen Sie Fenster wiederherstellen.',
   'help.player.volume':
@@ -99,7 +98,7 @@ const de: Partial<Dictionary> = {
   'help.requirements.intro':
     'FluidEQ läuft auf jedem 64-Bit-Linux-Desktop der letzten Jahre – Ubuntu, Debian, Fedora, Mint, Arch und allen übrigen. Zwei Teile verlangen mehr als der Rest: die Plus-Visualizer zeichnen auf der Grafikkarte, und die Karaoke-KI lädt ihre Modelle beim ersten Mal herunter.',
   'help.requirements.steps':
-    'Prüfen Sie Ihr System: 64-Bit-Linux mit PipeWire oder PulseAudio (jeder aktuelle Desktop hat eines davon), 4 GB Arbeitsspeicher und rund 600 MB Festplatte. Das .deb ist für Ubuntu, Debian und ihre Verwandten; das AppImage läuft auf den übrigen.\nÖffnen Sie einen Visualizer: jede Grafikkarte oder integrierte Grafik ab 2013. Bei 1080p genügt die integrierte Grafik; für 4K ist eine eigene Karte besser. Ist die Karte ausgelastet, zeichnet FluidEQ die Szene kleiner und gibt die Szenen frei, die Sie nicht sehen.\nProbieren Sie das Karaoke mit KI: Das Trennen der Stimme lädt beim ersten Mal ein Modell von 713 MB, das Tonhöhenmodell kommt mit etwa 180 MB dazu und die Rauschentfernung mit 11 MB. Es läuft auf dem Prozessor, wo ein vierminütiges Lied in rund vier Minuten getrennt ist. Halten Sie währenddessen 2 GB Arbeitsspeicher frei.\nStreben Sie das an, wenn es geht: 8 GB Arbeitsspeicher, Grafik ab 2018 und 3 GB freier Speicher, wenn Sie die KI-Funktionen nutzen.',
+    'Prüfen Sie Ihr System: 64-Bit-Linux mit PipeWire oder PulseAudio (jeder aktuelle Desktop hat eines davon), 4 GB Arbeitsspeicher und rund 600 MB Festplatte. Das .deb ist für Ubuntu, Debian und ihre Verwandten; das AppImage läuft auf den übrigen.\nSzenen abspielen: jede Grafikkarte oder integrierte Grafik ab 2013. Bei 1080p genügt die integrierte Grafik; für 4K ist eine eigene Karte besser. Ist die Karte ausgelastet, zeichnet FluidEQ die Szene kleiner und gibt die Szenen frei, die Sie nicht sehen.\nProbieren Sie das Karaoke mit KI: Das Trennen der Stimme lädt beim ersten Mal ein Modell von 713 MB, das Tonhöhenmodell kommt mit etwa 180 MB dazu und die Rauschentfernung mit 11 MB. Es läuft auf dem Prozessor, wo ein vierminütiges Lied in rund vier Minuten getrennt ist. Halten Sie währenddessen 2 GB Arbeitsspeicher frei.\nStreben Sie das an, wenn es geht: 8 GB Arbeitsspeicher, Grafik ab 2018 und 3 GB freier Speicher, wenn Sie die KI-Funktionen nutzen.',
   'help.requirements.keywords':
     'systemanforderungen, systemvoraussetzungen, mindestanforderungen, anforderungen, voraussetzungen, empfohlen, hardware, specs, GPU, onboard-grafik, CPU, RAM, speicherplatz, laptop, notebook, leistung, performance, langsam, ruckelt, lag, kompatibilität, kompatibel, Linux, Ubuntu, Debian, Fedora, Mint, Arch, PipeWire, PulseAudio, deb, AppImage',
   'help.engine.intro':
@@ -127,20 +126,18 @@ const de: Partial<Dictionary> = {
   'help.online.tip':
     'Unter der FluidEQ-Engine läuft der Tab Online-Medien wie jede andere App durch Ihren EQ und das DSP-Rack.',
   'help.library.tip':
-    'Die Bibliothek braucht die Originaldateien: Verbinden Sie ein Laufwerk erneut oder fügen Sie einen verschobenen Ordner neu hinzu.',
+    'Ziehen Sie Musik auf die Bibliothek, um sie abzuspielen. Die Bibliothek braucht die Dateien dort, wo sie sie gefunden hat: Schließen Sie ein Laufwerk wieder an oder fügen Sie einen verschobenen Ordner neu hinzu.',
   'help.share.tip':
     'Halten Sie den Verbindungscode privat: Er erlaubt das Verbinden. Dieser Computer lässt sein DSP beim Teilen an, und der Computer, der seinen Ton abspielt, wendet sein eigenes an. Gleichzeitig abspielen und senden erfordert auf diesem Computer Windows oder unter Linux die FluidEQ-Engine; anderswo läuft eine Verbindung in eine Richtung.',
   'help.trouble.steps':
-    'Kein Ton: Prüfen Sie, ob die Wiedergabe läuft, der erwartete Ausgang gewählt ist, die Lautstärke aufgedreht und das Gerät verbunden ist. Prüfen Sie, ob Nur ein Player eine andere Quelle pausiert hat.\nKeine EQ-Wirkung: Prüfen Sie, ob System-EQ eingeschaltet ist und beim Ausgang nicht AUS steht. Meldet ein Hinweis, dass die Engine nicht läuft, drücken Sie Audio neu starten.\nAlles sieht richtig aus und der EQ tut trotzdem nichts: Prüfen Sie, ob FluidEQ in Ihren Soundeinstellungen noch die Ausgabe ist; ein Neustart des Audios stellt das wieder her.\nVerzerrung oder zu viel Bass: Lassen Sie Automatisch normalisieren eingeschaltet, reduzieren Sie Anhebungen und umgehen Sie Ebenen einzeln. Falls es bleibt, nutzen Sie Problem melden und prüfen Sie den Bericht vor dem Senden.',
+    'Kein Ton: Prüfen Sie, dass die Wiedergabe läuft, der erwartete Ausgang gewählt, die Lautstärke aufgedreht und das Gerät verbunden ist. Prüfen Sie, ob Nur ein Player eine andere Quelle angehalten hat.\nKeine EQ-Änderung: Prüfen Sie, dass die Ein/Aus-Taste oben in der linken Leiste an ist und der Ausgang kein AUS-Abzeichen zeigt. Sagt der Hinweis der Engine, dass sie nicht läuft, drücken Sie Audio neu starten.\nAlles sieht richtig aus und der EQ tut trotzdem nichts: Prüfen Sie, ob FluidEQ in Ihren Soundeinstellungen noch die Ausgabe ist; ein Neustart des Audios stellt das wieder her.\nVerzerrung oder zu viel Bass: Lassen Sie Automatisch normalisieren an, verringern Sie Anhebungen und umgehen Sie Ebenen nacheinander. Bleibt es, nutzen Sie Problem melden und prüfen Sie den Bericht vor dem Senden.',
   'troubleshoot.description':
     'Unter Linux behebt ein einziger Schritt fast jedes Problem: der Neustart der FluidEQ-Engine, der ein paar Sekunden dauert.',
   'troubleshoot.footer':
     'Stimmt danach immer noch etwas nicht? Nutzen Sie **{report}** im selben Menü – es sammelt die Protokolle, entfernt alles, was Sie identifizieren könnte, und zeigt Ihnen alles, bevor etwas gesendet wird.',
-  'help.window.plus': 'Visualizer, die Galerie und das Studio.',
+  'help.window.plus': 'Szenen: die Galerie und das Studio.',
   'help.plus.intro':
-    'Ein Konto ist optional: Alles, was kostenlos war, läuft auf diesem Computer auch ohne. Angemeldet bündelt der Plus-Tab „Visualizer“ und das Studio. Eine Szene aus „Visualizer“ kostet einen Credit und gehört Ihnen für immer; ein bestätigtes Konto erhält einige Credits gratis, und Credit-Pakete werden einmalig bezahlt.',
-  'help.library.steps':
-    'Öffnen Sie Bibliothek und fügen Sie den Ordner mit Ihren Medien hinzu. Warten Sie, bis das Einlesen fertig ist, bevor Sie beurteilen, was fehlt.\nWählen Sie einen Interpreten oder ein Album oder suchen Sie nach einem Song. Starten Sie einen Titel aus den Ergebnissen.\nMit der Leiste am unteren Fensterrand pausieren, spulen und springen Sie. Die Lautstärke dort ist die Ihres Computers.',
+    'Ein Konto ist optional: Alles, was kostenlos war, läuft auf diesem Computer auch ohne. Angemeldet bündelt der Tab Szenen die Galerie, das Studio und den Desktop-Hintergrund. Plus, das Szenen-Abo, spielt jede Szene der Galerie, solange Sie Mitglied sind, in FluidEQ wie in FluidWallpapers. Ein Credit behält eine Szene für immer, mit oder ohne Plus; ein bestätigtes Konto erhält 1 Credit gratis, und Credit-Pakete werden einmalig bezahlt.',
 };
 
 export default de;

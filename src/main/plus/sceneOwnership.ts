@@ -15,23 +15,29 @@ import {
   type TCheckoutLocale,
   type TSceneStoreOutcome,
   type TStarterOutcome,
+  type TSuspensionRefundOutcome,
+  STARTER_CREDITS,
 } from '../../common/sceneStore';
 import type { IAccountConfig } from '../../common/accountConfig';
+import type { ILibraryFields } from '../../common/subscription';
 import type { IEntitlement } from '../account/entitlement';
 import type { IAccountSession } from '../account/session';
 import type { IEncryptedJsonStore } from '../encryptedJsonStore';
+import type { ICreditsPush } from './creditsPush';
 import type { IGalleryAuth } from './galleryAccess';
 import {
   buyScene,
   claimStarterCredits,
+  dismissNotices,
   fetchSceneStore,
+  requestSuspensionRefund,
   startCreditCheckout,
 } from './sceneStoreApi';
 
 /**
  * Which scenes the signed-in account may play: the ones it bought, its own
- * whether published or not, and — until the cutover ends Plus — every other
- * scene while it is a Plus member (`mayPlayLook`).
+ * whether published or not, and every other scene while it has Plus, the
+ * scene subscription (`mayPlayLook`, `account/entitlementRecord.ts`).
  *
  * Every gate in main asks `owns(lookId)`, the graph's load, the desktop
  * background and the desk lights alike, so a scene is one answer wherever it
@@ -40,10 +46,11 @@ import {
  * good, and being offline must not take it away.
  *
  * The server is asked at events, never on a clock (`comeBackSignals.ts`), and
- * after every buy. Paying happens in the browser, which the app cannot hear,
- * so once somebody is sent to the checkout every event asks until the
- * balance they left with has changed — the entitlement's `expectChange`, for
- * the same reason.
+ * after every buy. Paying happens in the browser, so once somebody is sent to
+ * the checkout the server's push is listened to (`creditsPush.ts`) and every
+ * event asks too, until the balance they left with has changed — the push so
+ * the credits arrive with the window behind the browser, the events for a
+ * server that does not push, or a socket that dropped.
  */
 
 export interface ISceneStoreRecord {
@@ -62,6 +69,15 @@ export const isSceneStoreRecord = (
 /** As the membership: an event asks again once the last answer is this old. */
 export const SCENE_STORE_STALE_AFTER_MS = 4 * 60 * 60 * 1000;
 
+/** One answer the server gave `my_store`, heard as it landed. */
+export interface IStoreAnswer {
+  accountId: string;
+  store: ISceneStore;
+  /** What it said of Plus (`common/subscription.ts`). */
+  library: ILibraryFields;
+  at: number;
+}
+
 export interface ISceneOwnership {
   /** Whether this account may play this look anywhere, right now. */
   owns(lookId: string): boolean;
@@ -75,6 +91,19 @@ export interface ISceneOwnership {
   known(): ISceneStore | undefined;
   /** Hear about anything that changes `owns`: a buy, an account, Plus. */
   subscribe(listener: () => void): () => void;
+  /**
+   * Hear how many credits a pack paid for in the browser brought, once, at
+   * the moment its payment is confirmed: the first store after the checkout
+   * opened whose balance is above the one it opened from. Never at launch
+   * (nothing is owed then) and never on a refresh while nothing is owed.
+   */
+  onCreditsArrived(listener: (credits: number) => void): () => void;
+  /**
+   * Hear every answer the server gives, as it lands, for the account it was
+   * asked for: the store, and what the same answer said of Plus. Never a
+   * stored copy and never an answer rebuilt here after a buy.
+   */
+  onAnswer(listener: (answer: IStoreAnswer) => void): () => void;
   refreshIfDue(reason: string): Promise<void>;
   refreshNow(): Promise<TSceneStoreOutcome>;
   buy(scene: { authorId: string; sceneId: string }): Promise<TBuyOutcome>;
@@ -86,6 +115,10 @@ export interface ISceneOwnership {
   ): Promise<
     { ok: true; url: string } | { ok: false; reason: TCheckoutFailure }
   >;
+  /** A suspended account's refund asked for; the store read again after. */
+  requestSuspensionRefund(): Promise<TSuspensionRefundOutcome>;
+  /** Notices read, taken out of the store here and on the server. */
+  dismissNotices(ids: readonly number[]): Promise<void>;
   dispose(): void;
 }
 
@@ -98,6 +131,8 @@ export interface ISceneOwnershipDeps {
   logger?: { warn(message: string): void };
   now?: () => number;
   fetchImpl?: typeof fetch;
+  /** The server's word that the credits moved, heard while a payment is owed. */
+  createCreditsPush?: (onCredits: () => void) => ICreditsPush;
 }
 
 const sameStore = (a: ISceneStore | undefined, b: ISceneStore) =>
@@ -112,6 +147,7 @@ export const createSceneOwnership = ({
   logger,
   now = Date.now,
   fetchImpl = fetch,
+  createCreditsPush,
 }: ISceneOwnershipDeps): ISceneOwnership => {
   let record: ISceneStoreRecord | undefined;
   // Read the first time the cipher can read it, as the membership is: this is
@@ -121,6 +157,19 @@ export const createSceneOwnership = ({
   let checkedFor: string | undefined;
   /** The balance somebody left for the checkout with, while it is owed. */
   let awaiting: { userId: string; balance: number } | undefined;
+  // Listened to exactly while a payment is owed, and asked for the store
+  // whenever it says the credits moved.
+  const push = createCreditsPush?.(() => {
+    refreshNow().catch(() => undefined);
+  });
+  const owe = (next: typeof awaiting) => {
+    awaiting = next;
+    if (next) {
+      push?.watch();
+    } else {
+      push?.stop();
+    }
+  };
   let inFlight:
     { userId: string; promise: Promise<TSceneStoreOutcome> } | undefined;
   const listeners = new Set<() => void>();
@@ -142,20 +191,31 @@ export const createSceneOwnership = ({
   };
 
   const announce = () => listeners.forEach((listener) => listener());
+  const arrivals = new Set<(credits: number) => void>();
+  const answers = new Set<(answer: IStoreAnswer) => void>();
 
   const adopt = (userId: string, next: ISceneStore) => {
+    // The balance the checkout opened from has moved: the payment is
+    // settled, and it is settled once, here, because the wait ends with it.
+    // A fall (a scene bought meanwhile) settles the wait and brings nothing.
+    let arrived = 0;
     if (awaiting?.userId === userId && awaiting.balance !== next.balance) {
-      awaiting = undefined;
+      arrived = next.balance - awaiting.balance;
+      owe(undefined);
     }
-    if (record?.userId === userId && sameStore(record.store, next)) {
-      return;
+    if (record?.userId !== userId || !sameStore(record.store, next)) {
+      record = { userId, store: next };
+      loaded = true;
+      if (store.available()) {
+        store.write(record);
+      }
+      announce();
     }
-    record = { userId, store: next };
-    loaded = true;
-    if (store.available()) {
-      store.write(record);
+    // After the store itself has gone out, so the window that celebrates the
+    // credits already shows them in the balance they fly to.
+    if (arrived > 0) {
+      arrivals.forEach((listener) => listener(arrived));
     }
-    announce();
   };
 
   const authFor = async (userId: string): Promise<IGalleryAuth | undefined> => {
@@ -193,7 +253,20 @@ export const createSceneOwnership = ({
         : { ok: false, reason: answer.reason };
     }
     adopt(userId, answer.store);
-    return answer;
+    const heard: IStoreAnswer = {
+      accountId: userId,
+      store: answer.store,
+      library: answer.library,
+      at: now(),
+    };
+    answers.forEach((listener) => {
+      try {
+        listener(heard);
+      } catch (error) {
+        logger?.warn(`A listener to the store failed: ${String(error)}`);
+      }
+    });
+    return { ok: true, store: answer.store };
   };
 
   const refreshNow = (): Promise<TSceneStoreOutcome> => {
@@ -218,6 +291,10 @@ export const createSceneOwnership = ({
     const userId = accountId();
     if (!userId) {
       return;
+    }
+    if (awaiting?.userId === userId) {
+      // A socket that dropped and stopped rejoining listens again from here.
+      push?.watch();
     }
     if (
       awaiting?.userId === userId ||
@@ -251,7 +328,7 @@ export const createSceneOwnership = ({
 
   const offEntitlement = entitlement.subscribe(announce);
   const offIdentity = onIdentityChange(() => {
-    awaiting = undefined;
+    owe(undefined);
     announce();
     refreshIfDue().catch(() => undefined);
   });
@@ -276,6 +353,18 @@ export const createSceneOwnership = ({
       listeners.add(listener);
       return () => {
         listeners.delete(listener);
+      };
+    },
+    onCreditsArrived: (listener) => {
+      arrivals.add(listener);
+      return () => {
+        arrivals.delete(listener);
+      };
+    },
+    onAnswer: (listener) => {
+      answers.add(listener);
+      return () => {
+        answers.delete(listener);
       };
     },
     refreshIfDue,
@@ -317,6 +406,13 @@ export const createSceneOwnership = ({
       if (!claimed.ok) {
         return claimed;
       }
+      // Not the payment a checkout is waiting for: claimed with Get credits
+      // open on a pack, the rise was read as the pack arriving and the
+      // window celebrated the same starter credits twice — once as the
+      // starter's (`onStarterCreditsClaimed`) and once as a payment.
+      if (awaiting?.userId === userId) {
+        awaiting = { userId, balance: awaiting.balance + STARTER_CREDITS };
+      }
       const refreshed = await refreshNow();
       return refreshed.ok
         ? { ok: true, store: refreshed.store }
@@ -328,16 +424,53 @@ export const createSceneOwnership = ({
       if (!userId || !auth) {
         return { ok: false, reason: 'signed-out' };
       }
-      const page = await startCreditCheckout(auth, packId, locale);
+      const page = await startCreditCheckout(auth, packId, locale, { logger });
       if (page.ok && accountId() === userId) {
-        awaiting = { userId, balance: known()?.balance ?? 0 };
+        owe({ userId, balance: known()?.balance ?? 0 });
       }
       return page;
     },
+    requestSuspensionRefund: async () => {
+      const userId = accountId();
+      const auth = userId ? await authFor(userId) : undefined;
+      if (!userId || !auth) {
+        return { ok: false, reason: 'signed-out' };
+      }
+      const asked = await requestSuspensionRefund(auth);
+      if (!asked.ok) {
+        return asked;
+      }
+      const refreshed = await refreshNow();
+      return refreshed.ok
+        ? { ok: true, store: refreshed.store }
+        : { ok: false, reason: refreshed.reason };
+    },
+    dismissNotices: async (ids) => {
+      const userId = accountId();
+      const auth = userId ? await authFor(userId) : undefined;
+      if (!userId || !auth || ids.length === 0) {
+        return;
+      }
+      // Taken out here at once, so the window does not show them again
+      // while the server is asked; a server that did not hear it gives them
+      // back with the next store, and they are shown once more then.
+      const last = known();
+      if (last?.notices) {
+        const left = last.notices.filter((notice) => !ids.includes(notice.id));
+        const next: ISceneStore = { ...last, notices: left };
+        if (left.length === 0) {
+          delete next.notices;
+        }
+        adopt(userId, next);
+      }
+      await dismissNotices(auth, ids);
+    },
     dispose: () => {
+      push?.stop();
       offEntitlement();
       offIdentity();
       listeners.clear();
+      answers.clear();
     },
   };
 };

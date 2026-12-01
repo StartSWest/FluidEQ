@@ -29,6 +29,19 @@ const app: Partial<Dictionary> = {
   'recovery.quit': '終了',
   'recovery.copy': '詳細をコピー',
   'recovery.history': '過去のエラー',
+  'startFailure.title': 'FluidEQ を起動できませんでした',
+  'startFailure.lead':
+    '起動中に何度も続けて終了したため、再試行を止めました。レポートを送ると修正に役立ちます。前回のレポート以降のログが含まれ、個人情報は取り除かれます。',
+  'startFailure.cause': '問題の内容',
+  'startFailure.unknown': 'エラーは記録されていません。',
+  'startFailure.send': 'レポートを送信',
+  'startFailure.sent':
+    'レポートをクリップボードにコピーし、送信用のページを開きました。ありがとうございます。',
+  'startFailure.sendFailed':
+    'レポートを作成できませんでした。ログフォルダーを開いてログを添付してください。',
+  'startFailure.logs': 'ログフォルダーを開く',
+  'startFailure.retry': 'もう一度試す',
+  'startFailure.quit': '終了',
   'app.tagline': 'あなたの音を、どの機器でも、自動で。',
   'app.knob.type': 'クリックして値を入力',
   'app.actions': 'FluidEQ の操作',
@@ -70,7 +83,7 @@ const app: Partial<Dictionary> = {
   'app.menu.resetSettings': 'すべての設定をリセット…',
   'settingsReset.title': 'すべての設定をリセットしますか？',
   'settingsReset.body':
-    'グラフとビジュアライザー、ウィンドウの色、プレーヤー、ライブラリ、各ページで開いていた場所、アニメーション、Windows と一緒に起動、デスクトップの背景、ダイナミック ライティングが、FluidEQ を新しくインストールしたときの状態に戻ります。',
+    'グラフとシーン、ウィンドウの色、プレーヤー、ライブラリ、各ページで開いていた場所、アニメーション、Windows と一緒に起動、デスクトップの背景、ダイナミック ライティングが、FluidEQ を新しくインストールしたときの状態に戻ります。',
   'settingsReset.kept':
     'EQ、プリセット、カーブ、DSP はそのまま残ります。出力、オーディオ エンジン、言語、保存したものもすべてそのままです。',
   'settingsReset.action': '設定をリセット',
@@ -92,7 +105,7 @@ const app: Partial<Dictionary> = {
     '{place}：{name}、1 フレーム {ms} ms・{fps} fps、{drawn} で描いて {shown} に表示',
   'app.processes.sceneRate':
     '{place}：{name}、{fps} fps、{drawn} で描いて {shown} に表示',
-  'app.processes.place.graph': 'グラフのビジュアライザー',
+  'app.processes.place.graph': 'グラフのシーン',
   'app.processes.place.studio': 'スタジオのステージ',
   'app.processes.name.window': '画面',
   'app.processes.what.window':
@@ -106,15 +119,15 @@ const app: Partial<Dictionary> = {
   'app.processes.name.graphics': 'グラフィックス',
   'app.processes.what.graphics':
     '画面上のすべてをグラフィックスカードで描きます。スペクトラム、カーブ、あらゆるアニメーション、そしてシーン。何かが動いていれば動作します。ここではモデルは動きません。',
-  'app.processes.name.desktop': 'デスクトップ ビジュアライザー',
+  'app.processes.name.desktop': 'デスクトップ シーン',
   'app.processes.what.desktop':
     'モニターのデスクトップの背景として描かれるシーンで、このウィンドウとは別に動きます。表示しているモニターごとに 1 つです。ウィンドウがそのモニターを覆っている間や PC がロックされている間は一時停止します。',
-  'app.processes.name.desktopHost': 'デスクトップ ビジュアライザーの補助',
+  'app.processes.name.desktopHost': 'デスクトップ シーンの補助',
   'app.processes.what.desktopHost':
-    'そのモニターのデスクトップ ビジュアライザーをアイコンの後ろに置き、ウィンドウが画面を覆ったことを知らせます。表示しているモニターごとに 1 つです。',
+    'そのモニターのデスクトップ シーンをアイコンの後ろに置き、ウィンドウが画面を覆ったことを知らせます。表示しているモニターごとに 1 つです。',
   'app.processes.name.shareCapture': '音声のキャプチャ',
   'app.processes.what.shareCapture':
-    'この PC で鳴っている音をイコライザーの前でキャプチャし、「音声を共有」タブ、2 つめの出力、スマート EQ に渡します。これらのどれかを使っている間だけ動作します。',
+    'この PC で鳴っている音をイコライザーの前でキャプチャし、「音声を共有」タブ、2 つめの出力、スマート補正に渡します。これらのどれかを使っている間だけ動作します。',
   'app.processes.name.sharePlayback': '共有された音声の再生',
   'app.processes.what.sharePlayback':
     '別の FluidEQ がこの PC に共有している音を再生し、音声キャプチャを起動します。これにより、この PC が送る音にその音が戻って混ざることはありません。これらのどれかを使っている間だけ動作します。',
@@ -270,19 +283,28 @@ const app: Partial<Dictionary> = {
   'tabs.aria': 'サウンド作業領域',
   'tabs.eq': 'EQ',
   'tabs.eqMain': 'バンド',
-  'tabs.presets': 'EQ プリセット',
+  'tabs.presets': 'ヘッドホン補正',
   'tabs.convolution': 'コンボリューション',
   'tabs.config': 'Config',
   'tabs.media': 'オンラインメディア',
   'tabs.mediaShort': 'メディア',
   'tabs.karaoke': 'カラオケ',
-  'tabs.plus': 'ビジュアライザー',
+  'tabs.plus': 'シーン',
   'tabs.scrollBack': 'タブを前へスクロール',
   'tabs.scrollForward': 'タブを後へスクロール',
   'notice.apoReconfigured':
     'Equalizer APO がインストールまたは再設定されました。音が出ない場合は PC を再起動せず、Windows オーディオを再起動してください。',
   'notice.restartNow': 'いますぐオーディオを再起動',
   'notice.importComplete': '読み込みが完了しました',
+  'notice.profileRecovered.title': '出力のプロファイルが見つかりませんでした',
+  'notice.profileRecovered.titleMany':
+    'いくつかの出力のプロファイルが見つかりませんでした',
+  'notice.profileRecovered.copied':
+    '「{missing}」が見つからなかったため、別の出力からコピーを戻しました。',
+  'notice.profileRecovered.own':
+    '「{missing}」が見つからなかったため、「{now}」で再生しています。',
+  'notice.profileRecovered.new':
+    '「{missing}」が見つからなかったため、新しい空のプロファイル「{now}」から始めます。',
   'notice.apoReconfiguredTitle': 'Equalizer APO が変更されました',
   'notice.captureFailed': 'ライブ出力を開始できませんでした',
   'notice.captureFailedBody':
@@ -418,8 +440,8 @@ const app: Partial<Dictionary> = {
   'startup.failed': 'Windows が変更を許可しませんでした',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
-  'settings.group.picture': '画面',
-  'settings.group.visualizer': 'ビジュアライザー',
+  'settings.group.picture': 'グラフ',
+  'settings.group.visualizer': 'シーン',
   'settings.group.drawing': '描き方',
   'settings.group.thisView': 'この表示',
   'settings.group.studioOnly': 'スタジオだけ',

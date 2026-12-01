@@ -12,6 +12,8 @@ import {
   type IWallpaperAudio,
   type IWallpaperChoice,
   type IWallpaperDisplay,
+  type IWallpaperPause,
+  type IWallpaperScreen,
   type IWallpaperStart,
   type IWallpaperState,
   type IWallpaperTuning,
@@ -22,12 +24,23 @@ import {
   sameScenePerformance,
   type IScenePerformance,
 } from '../../common/scenePerformance';
+import {
+  backgroundPerformance,
+  type TWallpaperFrameRate,
+} from '../../common/wallpaperFrameRate';
+import {
+  sameSceneCameraControl,
+  type ISceneCameraControl,
+} from '../../common/sceneCameraControl';
+import type { IScenePack } from '../../common/scenePacks';
+import { DEFAULT_LOCALE, type LocaleCode } from '../../common/i18n';
 import type { ISceneOwnership } from '../plus/sceneOwnership';
 import {
   linuxWallpaperDisplays,
   linuxWallpaperSupported,
 } from '../linux/linuxWallpaper';
 import { isSceneFailure } from '../scenePackStore';
+import type { TSceneFailureReason } from '../../common/sceneFailureLog';
 import {
   EMPTY_ARRANGEMENT,
   matchSavedScreens,
@@ -40,8 +53,11 @@ import { createMonitorBackgrounds } from './backgrounds';
 import { watchDesktopConditions, type IDesktopConditions } from './conditions';
 import { toWallpaperDisplays } from './displays';
 import { wallpaperHostPath } from './nativeHost';
-import type { IWallpaperScenes } from './scenes';
+import { sameScenePack, type IWallpaperScenes } from './scenes';
 import type { IDesktopSurface } from './surface';
+import { createDeskActions } from './deskActions';
+import createSavedDesk from './savedDesk';
+import { screensWithPeer, type IWallpaperSharing } from './sharing';
 
 export interface IWallpaperDeps extends IWallpaperScenes {
   getMainWindow(): BrowserWindow | null;
@@ -49,6 +65,28 @@ export interface IWallpaperDeps extends IWallpaperScenes {
   ownership: Pick<ISceneOwnership, 'owns' | 'subscribe'>;
   /** Where each monitor's background is remembered between launches. */
   arrangement: IArrangementStore;
+  /** A page drew this pack of the look (`sceneBuilds.ts`). */
+  sceneDrawn(lookId: string, pack: IScenePack): void;
+  /**
+   * This pack of the look would not build. True when an earlier build of it
+   * is kept, which `loadScene` answers in its place from now on.
+   */
+  sceneWouldNotBuild(lookId: string, pack: IScenePack): boolean;
+  /**
+   * A look whose code would not build, put right from a better copy
+   * (`memberScenes/sceneRecovery.ts`): true once one is kept, which
+   * `loadScene` then answers. Absent, nothing is recovered.
+   */
+  recoverScene?(lookId: string): Promise<boolean>;
+  /** The window's language as main has it, for the words a page shows. */
+  locale(): LocaleCode;
+  /** Told whenever the window's language changes; returns how to stop. */
+  onLocale(listener: (next: LocaleCode) => void): () => void;
+  /**
+   * Desktop sharing with FluidWallpapers (`desktopShare/`): absent, FluidEQ
+   * plays every monitor it is asked to, as it always did.
+   */
+  sharing?: IWallpaperSharing;
 }
 
 /** Failures a monitor changing shape may clear. */
@@ -77,12 +115,18 @@ const MENDED_BY_ANOTHER_SCENE: readonly TWallpaperError[] = [
  */
 export const createWallpaperManager = (deps: IWallpaperDeps) => {
   const remembered = deps.arrangement.read();
-  let { pauseOnBattery, performance, tuning } = remembered;
-  // What each monitor was set to show, by the id it is connected under now.
-  // A failure or an unplugged cable leaves it here; only Stop takes it away.
-  const saved = new Map<number, ISavedScreen>(
-    remembered.screens.map((entry) => [entry.displayId, entry]),
-  );
+  let { pauseOnBattery, performance, frameRate, cameraControl, tuning } =
+    remembered;
+  const { sharing } = deps;
+  const desk = createSavedDesk({
+    remembered,
+    highestSeen: () => sharing?.highestSeen() ?? 0,
+  });
+  const { saved, remember, personNow } = desk;
+  // Monitors set while the other app plays, waiting for it to hand the
+  // desktop over (desktop sharing's take, §5.4): shown starting meanwhile.
+  const taking = new Map<number, IWallpaperChoice>();
+  const changeListeners = new Set<() => void>();
   let restorePending = saved.size > 0;
   let disposed = false;
   let conditions: Readonly<IDesktopConditions> = {
@@ -101,6 +145,12 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
   // (a number, or the clock): what every monitor following the graph draws
   // its scene at. Not kept either; the window says it again as it opens.
   let graphDaylight: TWallpaperDaylight | undefined;
+  // The window's Brightness as a time of day, as the window last said it:
+  // what a monitor set to follow Brightness on its own plays at. Not kept
+  // either; the window says it as it opens.
+  let brightnessDaylight: number | undefined;
+  // The window's language, which a page's words are in (`setLocale`).
+  let locale: LocaleCode = DEFAULT_LOCALE;
   const relay = createWallpaperAudioRelay();
   const cleanups: (() => void)[] = [];
   const hookedOwners = new WeakSet<WebContents>();
@@ -141,24 +191,66 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
         game: gameInFront,
         cover,
       }),
-    performance: () => performance,
+    // The window's quality at the backgrounds' own rate, never the graph's
+    // rate (`backgroundPerformance`).
+    performance: () => backgroundPerformance(performance, frameRate),
+    cameraControl: () => cameraControl,
     tuning: (lookId) => tuning[lookId],
     daylight: () => graphDaylight,
+    brightness: () => brightnessDaylight,
+    locale: () => locale,
     onEmpty: () => relay.cancel(),
+    // One engine on the desktop at a time: never a window of ours while the
+    // other app plays it (desktop sharing, §5.1).
+    ...(sharing
+      ? {
+          mayPlace: () => {
+            sharing.beforePlace();
+            return !sharing.holds();
+          },
+        }
+      : {}),
   });
 
-  const state = (): IWallpaperState => ({
-    supported: supported(),
-    displays: connectedDisplays(),
-    screens: backgrounds.screens(),
-    pauseOnBattery,
-  });
+  const state = (): IWallpaperState => {
+    const displays = connectedDisplays();
+    const shown = sharing
+      ? screensWithPeer(
+          backgrounds.screens(),
+          displays,
+          (display) => sharing.shownOn(display, displays),
+          (displayId) => saved.get(displayId)?.choice,
+        )
+      : backgrounds.screens();
+    return {
+      supported: supported(),
+      displays,
+      // A monitor set while the other app hands the desktop over is starting,
+      // as any set is.
+      screens: [
+        ...shown.filter((screen) => !taking.has(screen.displayId)),
+        ...[...taking].map(([displayId, choice]): IWallpaperScreen => ({
+          displayId,
+          ...choice,
+          phase: 'starting',
+        })),
+      ],
+      pauseOnBattery,
+      frameRate,
+    };
+  };
 
-  const publish = () => {
+  /** The window is told what every monitor shows. */
+  const publishWindow = () => {
     const owner = ownerContents();
     if (owner && !owner.isDestroyed()) {
       owner.send(WALLPAPER.changed, state());
     }
+  };
+  /** Something on the desktop changed: the window, and desktop sharing. */
+  const publish = () => {
+    publishWindow();
+    changeListeners.forEach((listener) => listener());
   };
   backgrounds.onChange(publish);
 
@@ -167,8 +259,11 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
       deps.arrangement.write({
         pauseOnBattery,
         performance,
+        frameRate,
+        cameraControl,
         tuning,
         screens: [...saved.values()],
+        cleared: desk.cleared(),
       });
     } catch (error) {
       log.warn(`Desktop backgrounds could not be remembered: ${error}`);
@@ -176,10 +271,11 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
   };
 
   /**
-   * The window's performance choice for visualizers — the frame rate, the
-   * resolution and its floor, the scaler and the smoothing. One setting for
-   * every monitor, kept with the backgrounds so a monitor started at the next
-   * launch draws by it before the window has said a word.
+   * The window's performance choice for visualizers — the resolution and its
+   * floor, the scaler and the smoothing. One setting for every monitor, kept
+   * with the backgrounds so a monitor started at the next launch draws by it
+   * before the window has said a word. Its frame rate is the graph's alone:
+   * the backgrounds draw at their own (`setFrameRate`).
    *
    * Every field, because the page draws by every field: comparing the rate
    * and the size alone left a background on the scaler and the smoothing it
@@ -191,15 +287,34 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
     }
     performance = next;
     save();
-    backgrounds.retunePerformance(next);
+    backgrounds.retunePerformance(backgroundPerformance(next, frameRate));
   };
 
-  const remember = (display: IWallpaperDisplay, choice: IWallpaperChoice) => {
-    saved.set(display.id, {
-      displayId: display.id,
-      choice,
-      monitor: savedMonitorOf(display),
-    });
+  /**
+   * How often every background draws, the Set dialog's choice: every monitor
+   * playing takes it at once and the next launch starts at it. Not the
+   * window's rate, which is the graph's alone (`wallpaperFrameRate.ts`).
+   */
+  const setFrameRate = (next: TWallpaperFrameRate) => {
+    if (next === frameRate) {
+      return;
+    }
+    frameRate = next;
+    backgrounds.retunePerformance(backgroundPerformance(performance, next));
+  };
+
+  /**
+   * How a scene's camera is moved, the window's choice: every monitor's page
+   * turns by it and every helper reads its key. Kept with the backgrounds,
+   * as the performance is.
+   */
+  const setCameraControl = (next: ISceneCameraControl) => {
+    if (disposed || sameSceneCameraControl(next, cameraControl)) {
+      return;
+    }
+    cameraControl = next;
+    save();
+    backgrounds.retuneCameraControl(next);
   };
 
   /**
@@ -295,7 +410,7 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
       // Under the id the monitor has now, which a renumbering may have moved.
       saved.delete(entry.displayId);
       backgrounds.clear(entry.displayId);
-      remember(display, entry.choice);
+      remember(display, entry.choice, entry);
       const target = connected.find((candidate) => candidate.id === display.id);
       if (target && backgrounds.lookOn(display.id) !== entry.choice.lookId) {
         restore(target, entry.choice);
@@ -313,7 +428,15 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
    * crossfades (`backgrounds.change`).
    */
   const followGraph = (): boolean => {
-    if (disposed || !graphLook || !app.isReady() || !owns(graphLook)) {
+    // A monitor following the graph stops following while the other app
+    // plays it, and follows again once FluidEQ plays it again.
+    if (
+      disposed ||
+      !graphLook ||
+      !app.isReady() ||
+      !owns(graphLook) ||
+      sharing?.holds() === true
+    ) {
       return false;
     }
     const lookId = graphLook;
@@ -372,7 +495,8 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
   /**
    * The time of day the window asks of its scenes, each time it moves, or
    * the clock: the monitors following the graph turn with the window's own,
-   * and the rest keep the hour their scene was made at. Nothing is saved;
+   * and the rest play their own time of day, or their scene's hour where
+   * they have none (`monitorDaylight`). Nothing is saved;
    * the window says it again as soon as it opens.
    */
   const setGraphDaylight = (daylight: TWallpaperDaylight) => {
@@ -381,6 +505,24 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
     }
     graphDaylight = daylight;
     backgrounds.applyDaylight();
+  };
+
+  /** The window's Brightness moved, for the monitors that follow it. */
+  const setBrightnessDaylight = (daylight: number) => {
+    if (disposed || daylight === brightnessDaylight) {
+      return;
+    }
+    brightnessDaylight = daylight;
+    backgrounds.applyDaylight();
+  };
+
+  /** The window's language changed: every page's words follow it. */
+  const setLocale = (next: LocaleCode) => {
+    if (disposed || next === locale) {
+      return;
+    }
+    locale = next;
+    backgrounds.applyLocale();
   };
 
   /**
@@ -401,16 +543,37 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
     }
     restorePending = false;
     watchOwner(owner);
-    const { missing } = bringBack([...saved.values()], connectedDisplays());
-    // Still remembered, and listed as waiting for its monitor, with a Stop.
-    missing.forEach((entry) =>
-      backgrounds.fail(entry.displayId, entry.choice, 'missing-display'),
-    );
-    // The graph may have moved on since FluidEQ last closed, and said so
-    // before these were back.
-    followGraph();
-    save();
-    publish();
+    const bring = () => {
+      const { missing } = bringBack([...saved.values()], connectedDisplays());
+      // Still remembered, and listed as waiting for its monitor, with a Stop.
+      missing.forEach((entry) =>
+        backgrounds.fail(entry.displayId, entry.choice, 'missing-display'),
+      );
+      // The graph may have moved on since FluidEQ last closed, and said so
+      // before these were back.
+      followGraph();
+      save();
+      publish();
+    };
+    if (!sharing) {
+      bring();
+      return;
+    }
+    // With FluidWallpapers installed, the channel settles first, and with
+    // nobody heard on it, its helper is looked for once (desktop sharing,
+    // §5.5): what was saved waits, never a clock.
+    sharing
+      .launch()
+      .then((go) => {
+        if (go && !disposed) {
+          bring();
+        }
+        sharing.restored();
+        return undefined;
+      })
+      .catch((error: unknown) =>
+        log.warn(`Desktop backgrounds were not brought back: ${error}`),
+      );
   };
 
   /** Remembered monitors that could not start for one of `errors`, again. */
@@ -441,7 +604,15 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
     if (disposed) {
       return;
     }
-    const { displayIds, lookId, wave, motion, followsGraph } = request;
+    const {
+      displayIds,
+      lookId,
+      wave,
+      motion,
+      followsGraph,
+      daylight,
+      interactive,
+    } = request;
     // Rebuilt field by field: what is kept, sent back and written to disk is
     // exactly these numbers, whatever else the request carried.
     const choice: IWallpaperChoice = {
@@ -452,16 +623,75 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
     // Following the graph as the request says. Unsaid, a monitor already set
     // to this look keeps following if it did — the same look set again for
     // its wave or its motion — and one given a different look by name stops.
+    // The monitor's own time of day as the request says, and unsaid, the
+    // one it had, whatever it showed: the hour is the monitor's, not the
+    // look's.
     const choiceFor = (displayId: number): IWallpaperChoice => {
       const kept = saved.get(displayId)?.choice;
       const follows =
         followsGraph ?? (kept?.lookId === lookId && kept.followsGraph === true);
-      return follows ? { ...choice, followsGraph: true } : choice;
+      const ownDaylight = daylight ?? kept?.daylight;
+      // Whether its scene answers the mouse, the same way: the request's
+      // word, else what the monitor had.
+      const mouse = interactive ?? kept?.interactive ?? true;
+      // The person's pause stays through the same visualizer set again for
+      // its wave, motion or time of day; another visualizer set by name plays.
+      const held = kept?.lookId === lookId && kept.paused === true;
+      return {
+        ...choice,
+        ...(follows ? { followsGraph: true } : {}),
+        ...(mouse ? {} : { interactive: false }),
+        ...(held ? { paused: true } : {}),
+        ...(ownDaylight
+          ? {
+              daylight: {
+                source: ownDaylight.source,
+                daylight: ownDaylight.daylight,
+              },
+            }
+          : {}),
+      };
     };
     pauseOnBattery = request.pauseOnBattery;
+    if (request.frameRate !== undefined) {
+      setFrameRate(request.frameRate);
+    }
     const owner = ownerContents();
     const scene = owns(lookId) ? deps.loadScene(lookId) : undefined;
-    if (!supported() || !owns(lookId) || !owner || !scene) {
+    const chosenAt = personNow();
+    if (sharing?.mustTake() === true && supported()) {
+      // The other app plays the desktop and hands it over when asked: the
+      // choice is kept, newest of all, and every monitor plays the desk once
+      // it is ours (§5.4). One take for the whole set.
+      const displays = connectedDisplays();
+      displayIds.forEach((id) => {
+        const display = displays.find((entry) => entry.id === id);
+        if (display) {
+          remember(display, choiceFor(id), chosenAt);
+          taking.set(id, choiceFor(id));
+        }
+      });
+      sharing
+        .take()
+        .then(() => {
+          displayIds.forEach((id) => taking.delete(id));
+          publish();
+          return undefined;
+        })
+        .catch((error: unknown) =>
+          log.warn(`Desktop background: the hand-over failed: ${error}`),
+        );
+    } else if (sharing?.holds() === true && supported()) {
+      // The other app plays the desktop: the choice is kept, newest of all,
+      // and plays wherever FluidEQ next plays this monitor.
+      const displays = connectedDisplays();
+      displayIds.forEach((id) => {
+        const display = displays.find((entry) => entry.id === id);
+        if (display) {
+          remember(display, choiceFor(id), chosenAt);
+        }
+      });
+    } else if (!supported() || !owns(lookId) || !owner || !scene) {
       let reason: TWallpaperError;
       if (!supported()) {
         reason = 'unsupported';
@@ -486,10 +716,15 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
           return;
         }
         const playing = backgrounds.surfaceOn(id);
-        if (playing?.lookId === lookId) {
+        if (
+          playing?.lookId === lookId &&
+          sameScenePack(playing.scene.pack, scene.pack)
+        ) {
           // Set again with another wave or motion, or to follow the graph or
           // not: the one already playing takes it, with no restart and no
-          // blink.
+          // blink. Only while it is the same scene: the Studio's "Set on
+          // desktop" brings the look up to the stage first, and a retune kept
+          // the version the monitor already had.
           playing.retune(chosen);
         } else {
           backgrounds.change(target, chosen, scene);
@@ -499,7 +734,11 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
         if (backgrounds.lookOn(id) === lookId) {
           // What it actually draws: a look tuned in the window lands on that
           // band, and the file has to agree with the desktop.
-          remember(display, backgrounds.surfaceOn(id)?.choice() ?? chosen);
+          remember(
+            display,
+            backgrounds.surfaceOn(id)?.choice() ?? chosen,
+            chosenAt,
+          );
         }
       });
       // Set to follow the graph while the graph shows another Plus
@@ -519,9 +758,30 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
     const ids = displayIds ?? [
       ...new Set([...backgrounds.ids(), ...saved.keys()]),
     ];
+    const stoppedAt = personNow();
+    const displays = connectedDisplays();
+    if (sharing) {
+      // Stop reaches the monitors the other app plays too (§5.7).
+      const theirs = displays.filter(
+        (display) =>
+          !backgrounds.surfaceOn(display.id) &&
+          sharing.shownOn(display, displays) !== undefined &&
+          (displayIds === undefined || displayIds.includes(display.id)),
+      );
+      if (theirs.length > 0) {
+        sharing.command('stop', displayIds === undefined ? 'all' : theirs);
+        theirs.forEach((display) => {
+          if (!ids.includes(display.id)) {
+            desk.stopped(display.id, savedMonitorOf(display), stoppedAt);
+          }
+        });
+      }
+    }
     ids.forEach((id) => {
       backgrounds.clear(id);
-      saved.delete(id);
+      // Nothing there is the person's choice too, dated like a scene.
+      const display = displays.find((entry) => entry.id === id);
+      desk.stopped(id, display && savedMonitorOf(display), stoppedAt);
     });
     save();
     publish();
@@ -536,9 +796,13 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
     if (disposed) {
       return;
     }
-    ({ pauseOnBattery, performance } = EMPTY_ARRANGEMENT);
+    ({ pauseOnBattery, performance, frameRate, cameraControl } =
+      EMPTY_ARRANGEMENT);
     tuning = {};
     stop(undefined);
+    // As a new install: not even when each monitor was stopped.
+    desk.forgetStops();
+    save();
   };
 
   /**
@@ -550,16 +814,99 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
    * driver a few times a minute takes Windows down with it.
    */
   const surfaceFailed = (surface: IDesktopSurface, reason: unknown) => {
+    // The page's scene loop already wrote why, in the driver's words
+    // (`WALLPAPER.sceneFailure`); main writes only what it decided.
+    const failed = (cause: TSceneFailureReason) =>
+      deps.reportSceneFailure({
+        lookId: surface.lookId,
+        version: String(surface.scene.pack.version),
+        reason: cause,
+      });
     if (!isSceneFailure(reason)) {
       surface.fail('renderer');
       return;
     }
+    // A version that will not compile is not the scene: the last version of
+    // it that drew here takes its place, as it does in the graph, and the
+    // monitor never shows a refusal for a scene that has a build to play.
+    // Only a compile — a reset of the driver is the scene's frame, whatever
+    // version it is, and stays refused.
+    const display = screen
+      .getAllDisplays()
+      .find((entry) => entry.id === surface.displayId);
+    const earlier =
+      reason === 'compile' &&
+      display !== undefined &&
+      deps.sceneWouldNotBuild(surface.lookId, surface.scene.pack)
+        ? deps.loadScene(surface.lookId)
+        : undefined;
+    if (display && earlier) {
+      failed('stood-in');
+      backgrounds.change(display, surface.choice(), earlier);
+      publish();
+      // The version that would not build is put right behind the earlier
+      // one; a better copy reaches this monitor through the stores, as any
+      // update does (`refreshScenes`).
+      recover(surface.lookId);
+      return;
+    }
     surface.fail('refused');
-    deps.reportSceneFailure(surface.lookId, reason);
+    if (reason === 'compile') {
+      recover(surface.lookId);
+    }
+  };
+
+  /**
+   * A look that would not build is put right from a better copy, and every
+   * monitor refused for it plays it again (Ivan, 2026-11-11: "if it fails it
+   * recovers"). A refusal is otherwise never tried again on its own
+   * (`refreshScenes`): this is the one way back, and only for a copy that
+   * is a different one, which the recovery alone keeps.
+   */
+  const recover = (lookId: string) => {
+    deps
+      .recoverScene?.(lookId)
+      .then((kept) => {
+        if (kept) {
+          retryRefused(lookId);
+        }
+        return undefined;
+      })
+      .catch(() => undefined);
+  };
+
+  const retryRefused = (lookId: string) => {
+    if (disposed || !app.isReady() || !owns(lookId)) {
+      return;
+    }
+    const connected = screen.getAllDisplays();
+    let changed = false;
+    backgrounds.failures().forEach(([displayId, failure]) => {
+      const display = connected.find((entry) => entry.id === displayId);
+      const scene =
+        display &&
+        failure.error === 'refused' &&
+        failure.choice.lookId === lookId
+          ? deps.loadScene(lookId)
+          : undefined;
+      if (display && scene) {
+        backgrounds.place(display, failure.choice, scene);
+        changed = true;
+      }
+    });
+    if (changed) {
+      publish();
+    }
+  };
+
+  /** A page drew the scene it was last given. */
+  const surfaceDrawn = (surface: IDesktopSurface) => {
+    deps.sceneDrawn(surface.lookId, surface.scene.pack);
   };
 
   const refreshScenes = () => {
     restoreSaved();
+    sharing?.libraryChanged();
     if (disposed || !app.isReady()) {
       return;
     }
@@ -578,12 +925,12 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
       }
       const display = connected.find((entry) => entry.id === surface.displayId);
       // An updated scene replaces the one on the desktop, as in the graph —
-      // a Studio save of the listener's own scene among them.
-      if (
-        display &&
-        (next.pack.version !== surface.scene.pack.version ||
-          next.pack.source !== surface.scene.pack.source)
-      ) {
+      // a Studio save of the listener's own scene among them. All of it, not
+      // its version and shader alone: a Studio save keeps the version, and
+      // one that changed a world, a control or a picture left the desktop on
+      // the scene before (Ivan, 2026-11-09: "set on desktop from studio is
+      // not setting last scene from studio").
+      if (display && !sameScenePack(next.pack, surface.scene.pack)) {
         backgrounds.change(display, surface.choice(), next);
         changed = true;
       }
@@ -659,6 +1006,7 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
     deps.ownership.subscribe(() => {
       failUnowned();
       restoreSaved();
+      sharing?.libraryChanged();
       // A scene bought, or a membership back after lapsing, brings back what
       // had stopped for it.
       if (retryWaiting(['not-entitled', 'missing-scene'])) {
@@ -703,20 +1051,116 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
     publish();
   };
 
+  /**
+   * The other app went, or turned out to play nothing: what was saved comes
+   * back wherever nothing of FluidEQ's plays, as a launch brings it back.
+   */
+  const reclaim = () => {
+    if (disposed || !supported() || !app.isReady() || !ownerContents()) {
+      return;
+    }
+    const held = new Set(backgrounds.surfaces().map((each) => each.displayId));
+    const free = connectedDisplays().filter((display) => !held.has(display.id));
+    const waiting = [...saved.values()].filter(
+      (entry) => !held.has(entry.displayId),
+    );
+    if (waiting.length === 0) {
+      return;
+    }
+    bringBack(waiting, free);
+    followGraph();
+    save();
+    publish();
+  };
+
+  const actions = createDeskActions({
+    backgrounds,
+    saved,
+    remember,
+    stopped: desk.stopped,
+    personNow,
+    restore,
+    connected: () => screen.getAllDisplays(),
+    displays: connectedDisplays,
+    followGraph,
+    save,
+    publish,
+  });
+
+  /**
+   * The person's Pause or Resume (`WALLPAPER.pause`): kept per monitor for
+   * FluidEQ's own, and passed to the other app for the monitors it plays.
+   */
+  const pause = ({ displayIds, paused }: IWallpaperPause) => {
+    if (disposed) {
+      return;
+    }
+    const displays = connectedDisplays();
+    const named = (id: number) =>
+      displayIds === undefined || displayIds.includes(id);
+    const theirs = sharing
+      ? displays.filter(
+          (display) =>
+            named(display.id) &&
+            !backgrounds.surfaceOn(display.id) &&
+            sharing.shownOn(display, displays) !== undefined,
+        )
+      : [];
+    if (sharing && theirs.length > 0) {
+      sharing.command(
+        paused ? 'pause' : 'resume',
+        displayIds === undefined ? 'all' : theirs,
+      );
+    }
+    actions.pause(
+      [...saved.keys()].filter(
+        (id) => named(id) && !theirs.some((display) => display.id === id),
+      ),
+      paused,
+    );
+  };
+
+  sharing?.attach({
+    displays: connectedDisplays,
+    savedScreens: () => [...saved.values()],
+    clearedScreens: desk.cleared,
+    ownScreens: () => backgrounds.screens(),
+    held: () => backgrounds.surfaces().map((surface) => surface.displayId),
+    lend: () => {
+      backgrounds.releaseAll();
+      publish();
+    },
+    reclaim,
+    applyDesk: actions.applyDesk,
+    playable: (lookId) => owns(lookId) && deps.loadScene(lookId) !== undefined,
+    pauseHeld: actions.pauseHeld,
+    stopHeld: actions.stopHeld,
+    sharingChanged: publishWindow,
+    onChange: (listener) => {
+      changeListeners.add(listener);
+      return () => changeListeners.delete(listener);
+    },
+  });
+
   return {
     state,
     start,
     stop,
+    pause,
     reset,
     setGameInFront,
     setPerformance,
+    setCameraControl,
     setTuning,
     setGraphLook,
     setGraphDaylight,
+    setBrightnessDaylight,
+    setLocale,
     restoreSaved,
     failEverywhere,
     failUnowned,
     surfaceFailed,
+    surfaceDrawn,
     surfaceOwned,
     ownerContents,
     surfaceFor: backgrounds.surfaceFor,
@@ -743,6 +1187,10 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
       }
       disposed = true;
       backgrounds.dispose();
+      // Every helper of ours is off the desktop by now: the other app may
+      // carry the desk on (desktop sharing, §5.2.3).
+      sharing?.bye();
+      changeListeners.clear();
       cleanups.forEach((cleanup) => cleanup());
     },
   };

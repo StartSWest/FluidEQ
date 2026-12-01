@@ -20,7 +20,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { IWindowState } from 'common/windowMode';
 import { holdGraphUntil } from '../graph/graphArrival';
-import { setPlayerVisFull } from '../player/playerLayout';
 import {
   afterNextFrame,
   untilViewportIsWindow,
@@ -29,13 +28,17 @@ import {
   exitGraphFullScreen,
   getGraphView,
   onWindowFullScreenChange,
-  toggleGraphExpanded,
   toggleGraphFullScreen,
-  useFullScreenTopBar,
 } from '../utils/graphStyle';
 import {
+  toggleFilmFullScreenTopBar,
+  toggleFullScreenTopBar,
+  useFilmFullScreenTopBar,
+  useFullScreenBottomBar,
+  useFullScreenTopBar,
+} from '../utils/fullScreenPins';
+import {
   useIsChromeIdle,
-  useIsPointerNearChrome,
   useIsPointerNearSideChrome,
   watchChromeIdle,
 } from '../utils/idleChrome';
@@ -43,6 +46,7 @@ import { reportError } from '../utils/logger';
 import { isStageFullScreenClaimed } from '../utils/stageFullScreen';
 import useAppFullMark from '../utils/useAppFullMark';
 import type { TWorkspaceTab } from '../workspaceTabs';
+import refitWindow from './windowRefit';
 import { isFullscreenMediaTab } from './workspaceGroups';
 
 export interface IShellFullScreenInput {
@@ -50,8 +54,6 @@ export interface IShellFullScreenInput {
   /** Whether the open tab draws its response graph. */
   showsGraph: boolean;
   graphView: ReturnType<typeof getGraphView>;
-  /** The player's visualizer on the whole screen, which claims it too. */
-  isPlayerVisFull: boolean;
   /** Switches the open tab's graph on or off, for the graph shortcuts. */
   setActiveTabGraphVisibility: (next: boolean) => void;
 }
@@ -65,7 +67,6 @@ const useShellFullScreen = ({
   activeWorkspaceTab,
   showsGraph,
   graphView,
-  isPlayerVisFull,
   setActiveTabGraphVisibility,
 }: IShellFullScreenInput) => {
   // WHICH playback workspace owns the native-window full screen, not merely
@@ -89,7 +90,25 @@ const useShellFullScreen = ({
   // Full screen with the top bar kept. Everything below reads this rather than
   // the mode alone, so "full screen" and "full screen with the bar" cannot end
   // up disagreeing about which pieces are on screen.
-  const hasFullScreenTopBar = useFullScreenTopBar();
+  //
+  // A film keeps a pin of its own, off until it is pressed on the film's row:
+  // a Library or Online Media video gone full screen is the picture alone,
+  // header and all (Ivan, 2026-11-15: "it is a video full screen so don't
+  // show the app header"), and its row carries the same pin as every other
+  // page's (2026-11-16: "the same base bar for all the screens"). The graph's
+  // full screen, Karaoke's and the stage's share the other.
+  const isFilmFullScreen =
+    mediaFullScreenOwner === 'library' || mediaFullScreenOwner === 'video';
+  const prefersFullScreenTopBar = useFullScreenTopBar();
+  const prefersFilmTopBar = useFilmFullScreenTopBar();
+  const hasFullScreenBottomBar = useFullScreenBottomBar();
+  const hasFullScreenTopBar = isFilmFullScreen
+    ? prefersFilmTopBar
+    : prefersFullScreenTopBar;
+  /** The pin of the full screen on screen, for its row's header icon. */
+  const toggleTopBar = isFilmFullScreen
+    ? toggleFilmFullScreenTopBar
+    : toggleFullScreenTopBar;
   const isChromeHidden =
     (isGraphAppFullScreen || isMediaFullScreen) && !hasFullScreenTopBar;
   /**
@@ -119,16 +138,11 @@ const useShellFullScreen = ({
    * step — which is the "I have to do it twice" this exists to end.
    */
   const windowFullScreenClaimRef = useRef(false);
-  // The player's visualizer counts as a claim too: its picture on the whole
-  // screen is the window changing, and without this the reconciliation below
-  // would take the window straight back out of the mode it was just put in.
-  windowFullScreenClaimRef.current = isAppFullScreen || isPlayerVisFull;
+  windowFullScreenClaimRef.current = isAppFullScreen;
 
   // Watched only in full screen, and stopped on the way out — see the store for
   // why leaving it running would strand a faded workspace.
   const isChromeIdle = useIsChromeIdle();
-  // The bar answers to the pointer, not to the clock — see `idleChrome`.
-  const isPointerNearChrome = useIsPointerNearChrome();
   // The drawer tabs answer the side edges the same way.
   const isPointerNearSideChrome = useIsPointerNearSideChrome();
 
@@ -137,12 +151,17 @@ const useShellFullScreen = ({
   // fades, and CSS cannot read a React flag.
   useEffect(() => {
     const root = document.getElementById('root');
+    // The header and the transport from the one state the options row
+    // reads too, so the three come and go together from either edge (Ivan,
+    // 2026-11-17: "always all together"). `is-bar-idle` apart only because a
+    // pinned transport stays.
+    root?.classList.toggle('is-chrome-idle', isAppFullScreen && isChromeIdle);
     root?.classList.toggle(
-      'is-chrome-idle',
-      isAppFullScreen && (!isPointerNearChrome || isChromeIdle),
+      'is-bar-idle',
+      isAppFullScreen && !hasFullScreenBottomBar && isChromeIdle,
     );
-    return () => root?.classList.remove('is-chrome-idle');
-  }, [isAppFullScreen, isChromeIdle, isPointerNearChrome]);
+    return () => root?.classList.remove('is-chrome-idle', 'is-bar-idle');
+  }, [hasFullScreenBottomBar, isAppFullScreen, isChromeIdle]);
   // And the same for the two drawer tabs, which are the only chrome that
   // lives on the vertical edges. Kept apart from the flag above so that
   // reaching for a panel does not also summon the header and the transport.
@@ -170,9 +189,16 @@ const useShellFullScreen = ({
     // `isChromeHidden` as well: full screen fades the transport bar too, and a
     // full-screen surface with no graph on it would otherwise have nothing
     // watching for the stillness that fades it.
-    watchChromeIdle(showsGraph || isMediaFullScreen || isChromeHidden);
+    // And the Karaoke in any view: its options row fades as the graph's strip
+    // does (`KaraokeStageToolbar`).
+    watchChromeIdle(
+      showsGraph ||
+        isMediaFullScreen ||
+        isChromeHidden ||
+        activeWorkspaceTab === 'karaoke',
+    );
     return () => watchChromeIdle(false);
-  }, [isChromeHidden, isMediaFullScreen, showsGraph]);
+  }, [activeWorkspaceTab, isChromeHidden, isMediaFullScreen, showsGraph]);
 
   /**
    * THE ONE WAY THIS APP ASKS FOR A FULL-SCREEN WINDOW.
@@ -197,36 +223,61 @@ const useShellFullScreen = ({
     return window.electron.ipcRenderer.setWindowFullScreen(next);
   }, []);
 
-  // The graph goes out of sight while the window changes size for it and
-  // fades in once the page is drawn at the new size (`graphArrival.ts`):
-  // main answers once it has moved the window, and the page's own size says
-  // when that has reached it.
+  // The graph's scene holds its picture while the window changes size for it
+  // (`graphArrival.ts`): main answers once it has moved the window, and the
+  // page's own size says when that has reached it. All of it behind the cover
+  // (`windowRefit.ts`), put up in the same task as the view's change — the
+  // store calls this before it tells anybody the view moved.
   useEffect(() => {
+    let isRegistering = true;
     onWindowFullScreenChange((next) => {
-      const moved = requestWindowFullScreen(next);
-      holdGraphUntil(moved.then(untilViewportIsWindow).then(afterNextFrame));
-      moved.catch((e) => {
-        reportError('Could not change the window to full screen', e);
-      });
+      const change = () => {
+        const moved = requestWindowFullScreen(next);
+        holdGraphUntil(moved.then(untilViewportIsWindow).then(afterNextFrame));
+        moved.catch((e) => {
+          reportError('Could not change the window to full screen', e);
+        });
+        return moved;
+      };
+      // A full screen restored at launch is applied as the store is
+      // registered, while the columns are still rising in from nothing, and
+      // a cover in the top layer would stand over that rise in black.
+      if (isRegistering) {
+        change();
+        return;
+      }
+      refitWindow(next, change);
     });
+    isRegistering = false;
     return () => onWindowFullScreenChange(() => undefined);
   }, [requestWindowFullScreen]);
 
-  /** `undefined` leaves full screen; a tab takes it, and owns it. */
+  /**
+   * `undefined` leaves full screen; a tab takes it, and owns it. Behind the
+   * cover whenever the surface comes or goes (`windowRefit.ts`) — Karaoke's
+   * stage and a film reflow the page as the graph's full screen does.
+   */
   const applyMediaFullScreen = useCallback(
     async (owner: TWorkspaceTab | undefined) => {
       const next = owner !== undefined;
-      mediaFullScreenRequestedRef.current = next;
-      setMediaFullScreenOwner(owner);
-      try {
-        const applied = await requestWindowFullScreen(next);
-        mediaFullScreenRequestedRef.current = next && applied;
-        setMediaFullScreenOwner(next && applied ? owner : undefined);
-      } catch (error) {
-        mediaFullScreenRequestedRef.current = false;
-        setMediaFullScreenOwner(undefined);
-        reportError('Could not change the media surface full screen', error);
+      const change = async () => {
+        mediaFullScreenRequestedRef.current = next;
+        setMediaFullScreenOwner(owner);
+        try {
+          const applied = await requestWindowFullScreen(next);
+          mediaFullScreenRequestedRef.current = next && applied;
+          setMediaFullScreenOwner(next && applied ? owner : undefined);
+        } catch (error) {
+          mediaFullScreenRequestedRef.current = false;
+          setMediaFullScreenOwner(undefined);
+          reportError('Could not change the media surface full screen', error);
+        }
+      };
+      if (next === mediaFullScreenRequestedRef.current) {
+        await change();
+        return;
       }
+      await refitWindow(next, change);
     },
     [requestWindowFullScreen],
   );
@@ -277,7 +328,7 @@ const useShellFullScreen = ({
         (event.ctrlKey || event.metaKey) &&
         !event.altKey &&
         !event.repeat &&
-        (shortcut === 'f' || shortcut === 's');
+        shortcut === 'f';
       const wantsExit = event.key === 'Escape' && isMediaFullScreen;
       if (!wantsToggle && !wantsExit) {
         return;
@@ -308,11 +359,7 @@ const useShellFullScreen = ({
         releaseMediaSurface();
       }
       setActiveTabGraphVisibility(true);
-      if (shortcut === 's') {
-        toggleGraphExpanded();
-      } else {
-        toggleGraphFullScreen();
-      }
+      toggleGraphFullScreen();
     };
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
@@ -434,7 +481,6 @@ const useShellFullScreen = ({
         if (getGraphView() === 'fullscreen') {
           exitGraphFullScreen();
         }
-        setPlayerVisFull(false);
       }
       wasFullScreen = false;
       mediaFullScreenRequestedRef.current = false;
@@ -484,9 +530,10 @@ const useShellFullScreen = ({
     /** As large as it goes, by either route. */
     isWindowFilled: isWindowMaximized || isAppFullScreen,
     hasFullScreenTopBar,
+    toggleFullScreenTopBar: toggleTopBar,
+    hasFullScreenBottomBar,
     isChromeHidden,
     isChromeIdle,
-    isPointerNearChrome,
     applyMediaFullScreen,
     releaseMediaSurface,
     leaveFullScreen,

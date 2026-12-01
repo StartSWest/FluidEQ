@@ -1,6 +1,8 @@
 import type { Display, WebContents } from 'electron';
 import log from 'electron-log';
+import type { LocaleCode } from '../../common/i18n';
 import type { IScenePerformance } from '../../common/scenePerformance';
+import type { ISceneCameraControl } from '../../common/sceneCameraControl';
 import type {
   IWallpaperChoice,
   IWallpaperScreen,
@@ -31,12 +33,25 @@ interface IMonitorBackgroundsOptions {
   pauseReason(cover: TWallpaperCover): TWallpaperPause | undefined;
   /** The window's frame rate and resolution choice, as it is now. */
   performance(): IScenePerformance;
+  /** How the window moves a scene's camera, as it is now. */
+  cameraControl(): ISceneCameraControl;
   /** What the listener set for one visualizer, as it is now. */
   tuning(lookId: string): IWallpaperTuning | undefined;
   /** The window's time of day, once it has said it. */
   daylight(): TWallpaperDaylight | undefined;
+  /** The window's Brightness as a time of day, once it has said it. */
+  brightness(): number | undefined;
+  /** The window's language, as it is now. */
+  locale(): LocaleCode;
   /** The last surface has gone. */
   onEmpty(): void;
+  /**
+   * Whether a new window may go on the desktop now: false while the other
+   * app plays the desktop (desktop sharing, one engine at a time). Nothing is
+   * recorded for a monitor refused this way: it shows the other app's scene.
+   * Absent, always.
+   */
+  mayPlace?(): boolean;
 }
 
 /**
@@ -90,6 +105,9 @@ export const createMonitorBackgrounds = (
     choice: IWallpaperChoice,
     scene: IWallpaperScene,
   ) => {
+    if (options.mayPlace && !options.mayPlace()) {
+      return;
+    }
     // A new window replacing another — a monitor that changed shape, which
     // no window can follow (`change` covers everything else) — used to take
     // the old one off the desktop first, so the plain wallpaper was on screen
@@ -117,11 +135,15 @@ export const createMonitorBackgrounds = (
       surface = createDesktopSurface({
         displayId: display.id,
         bounds: display.bounds,
+        scale: display.scaleFactor,
         choice,
         scene,
         performance: options.performance(),
+        cameraControl: options.cameraControl(),
         tuning: options.tuning(choice.lookId),
         daylight: options.daylight,
+        brightness: options.brightness,
+        locale: options.locale,
         executable,
         pauseReason: options.pauseReason,
         onReady: () => {
@@ -196,6 +218,15 @@ export const createMonitorBackgrounds = (
       remove(displayId);
       failures.delete(displayId);
     },
+    /**
+     * Every window off the desktop at once, the ones on their way out too,
+     * with nothing recorded against their monitors: the other app plays them
+     * now. A monitor's failure stays.
+     */
+    releaseAll: () => {
+      [...surfaces.keys()].forEach(remove);
+      [...leaving.keys()].forEach(letGo);
+    },
     /** Every running surface failed for one reason; false when none ran. */
     failEverywhere: (error: TWallpaperError): boolean => {
       const running = [...surfaces.values()];
@@ -223,6 +254,9 @@ export const createMonitorBackgrounds = (
     /** The window's choice changed: every monitor playing follows it. */
     retunePerformance: (next: IScenePerformance) =>
       surfaces.forEach((surface) => surface.retunePerformance(next)),
+    /** The window's way of moving a camera changed: every monitor follows. */
+    retuneCameraControl: (next: ISceneCameraControl) =>
+      surfaces.forEach((surface) => surface.retuneCameraControl(next)),
     /**
      * The listener tuned their visualizers: every monitor takes what belongs
      * to the look it shows, whichever monitors those are.
@@ -239,6 +273,11 @@ export const createMonitorBackgrounds = (
     applyDaylight: () => {
       surfaces.forEach((surface) => surface.applyDaylight());
       leaving.forEach((surface) => surface.applyDaylight());
+    },
+    /** The window's language changed: every page's words follow it. */
+    applyLocale: () => {
+      surfaces.forEach((surface) => surface.applyLocale());
+      leaving.forEach((surface) => surface.applyLocale());
     },
     screens: (): IWallpaperScreen[] => [
       ...[...surfaces.values()].map((surface): IWallpaperScreen => ({

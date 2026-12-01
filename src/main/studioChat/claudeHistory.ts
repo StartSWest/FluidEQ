@@ -12,6 +12,8 @@ import type { TStudioChatEntry } from '../../common/studioChat';
 import { chatPictureFromDataUrl } from './chatPicture';
 import { readStreamLine } from './chatStream';
 import type { IChatTranscript } from './chatTranscript';
+import { settledMade } from './higgsfieldJobs';
+import { pictureHashOfFile, picturesOnce } from './picturesOnce';
 import withEvent from './replyEvents';
 
 /**
@@ -126,14 +128,20 @@ export const readClaudeHistory = (
   let reply: TReply | undefined;
   let sessionId: string | undefined;
   let ours = false;
+  /** The whole path of the picture file each Read opened, by its step. */
+  const sources = new Map<string, string>();
   const close = () => {
     if (reply) {
       entries.push({
         ...reply,
         state: 'done',
-        steps: reply.steps.map((step) =>
-          step.state === 'running' ? { ...step, state: 'done' } : step,
-        ),
+        // Nothing fetches a Higgsfield picture for a rebuilt chat: a card
+        // that would wait on one says it was not brought in.
+        steps: reply.steps.map((step) => ({
+          ...step,
+          ...(step.state === 'running' ? { state: 'done' as const } : {}),
+          ...(step.made ? { made: settledMade(step.made) } : {}),
+        })),
       });
       reply = undefined;
     }
@@ -191,9 +199,26 @@ export const readClaudeHistory = (
         reply &&
         event.type !== 'session' &&
         event.type !== 'read' &&
-        event.type !== 'end'
+        event.type !== 'end' &&
+        event.type !== 'permission'
       ) {
-        reply = withEvent(reply, event);
+        if (event.type === 'step' && event.source) {
+          sources.set(event.step.id, event.source);
+        }
+        // A Read's picture compared by the file it opened, where that file
+        // is still there; else by what Claude Code kept of it.
+        const source =
+          event.type === 'step-end' ? sources.get(event.id) : undefined;
+        const fileHash =
+          source && event.type === 'step-end' && event.picture
+            ? pictureHashOfFile(source)
+            : undefined;
+        reply = withEvent(
+          reply,
+          fileHash && event.type === 'step-end'
+            ? { ...event, pictureHash: fileHash }
+            : event,
+        );
       }
     });
   });
@@ -204,7 +229,9 @@ export const readClaudeHistory = (
   if (!ours || said.length === 0) {
     return undefined;
   }
-  return sessionId ? { entries, sessionId } : { entries };
+  // Each picture once, by the same rule the chat keeps as it is written.
+  const once = picturesOnce(entries);
+  return sessionId ? { entries: once, sessionId } : { entries: once };
 };
 
 export interface IClaudeHistoryItem {

@@ -32,15 +32,22 @@ const look: Partial<Dictionary> = {
   'look.texture.scales': 'शल्क',
   'look.texture.chevron': 'शेवरॉन',
   'look.texture.static': 'दाना',
+  'look.texture.bricks': 'ईंटें',
+  'look.texture.honeycomb': 'मधुकोश',
+  'look.texture.waves': 'लहरें',
+  'look.texture.speakers': 'स्पीकर',
   'look.texture.image': 'तस्वीर',
   'look.texture.replace': 'तस्वीर बदलें',
+  'look.texture.fit': 'फ़िट',
+  'look.texture.fit.cover': 'पूरी तस्वीर',
+  'look.texture.fit.tile': 'टाइल में',
+  'look.texture.tileSize': 'टाइल का आकार',
+  'look.texture.motion': 'संगीत के साथ चलता है',
+  'look.texture.motionHint':
+    'संगीत के उठने और हर बीट पर थोड़ा तेज़, धीरे-धीरे बहता है। गति कम होने पर स्थिर रहता है।',
   'look.texture.tooBig':
     'यह तस्वीर सहेजने के लिए बहुत बड़ी है। कोई छोटी आज़माएँ।',
   'look.texture.unreadable': 'यह फ़ाइल तस्वीर के रूप में नहीं पढ़ी जा सकी।',
-  'look.tilt': 'ढलान',
-  'look.tiltHint':
-    'प्रति ऑक्टेव डेसिबल। प्रदर्शन को ट्रेबल की ओर झुकाता है, ताकि संतुलित मिक्स सपाट दिखे।',
-  'look.tiltValue': '{value} dB/ऑक्टेव',
   'look.channels': 'चैनल',
   'look.channels.joined': 'एक साथ',
   'look.channels.split': 'बायाँ और दायाँ',
@@ -52,6 +59,8 @@ const look: Partial<Dictionary> = {
   'look.pickForm': 'ऊपर चयनक से आकार चुनें या Space दबाएँ।',
   'look.colourBy': 'रंग का आधार',
   'look.palette.cycle': 'रंग-योजना',
+  'look.palette.needsSecond':
+    'लुक को फ़्रीक्वेंसी, लेवल या हीट से रंगने के लिए मेनू में रंगत के नीचे दूसरा रंग चुनें',
   'look.palette.flat': 'एक रंग',
   'look.palette.flatHint': 'पूरी आकृति के लिए एक रंग',
   'look.palette.frequency': 'आवृत्ति',
@@ -72,9 +81,15 @@ const look: Partial<Dictionary> = {
   'look.removeColour': 'रंग {number} हटाएँ',
   'look.custom': 'कस्टम',
   'look.customColour': 'कोई दूसरा रंग',
-  'look.reset': 'रीसेट',
-  'look.addColour': 'रंग जोड़ें',
-  'look.addColourHint': 'ग्रेडिएंट के अंत में रंग जोड़ें',
+  'look.gradients': 'ग्रेडिएंट',
+  'look.windowColours': 'विंडो के रंग',
+  'look.gradientHint':
+    'रंग जोड़ने के लिए पट्टी पर क्लिक करें। किसी रंग को खिसकाने के लिए उसे खींचें।',
+  'look.gradientFull': 'एक ग्रेडिएंट में अधिकतम {count} रंग हो सकते हैं।',
+  'look.axis.bass': 'बास',
+  'look.axis.treble': 'ट्रेबल',
+  'look.axis.quiet': 'धीमा',
+  'look.axis.loud': 'तेज़',
   'look.pieces': 'खंड',
   'look.gap': 'अंतर',
   'look.continuous': 'यह आकार एक लगातार आकृति के रूप में बनता है',
@@ -86,15 +101,13 @@ const look: Partial<Dictionary> = {
   'look.stroked': 'रेखांकित',
   'look.fill': 'भराव',
   'look.weight': 'मोटाई',
-  'look.rainbow': 'रंगीन',
   'look.glow': 'चमक',
   'look.off': 'बंद',
   'look.glowHint': 'बीट पर आकृति कितनी फैलती और चमकती है।',
-  'look.needsRainbow': 'रंगीन मोड चाहिए।',
   'look.glowNotForForm': 'इस आकार में चमक नहीं है।',
   'look.rainbowBorder': 'रंगीन बॉर्डर',
   'look.rainbowBorderHint':
-    'रंगीन मोड के रंगों से होकर घूमते रंग से ग्राफ़ को घेरता है।',
+    'विंडो के रंगों से होकर घूमते रंग से ग्राफ़ को घेरता है।',
   'look.borderWeight': 'बॉर्डर की मोटाई',
   'look.litPeaks': 'चमकते शिखर',
   'look.name': 'नाम',
@@ -136,6 +149,21 @@ const look: Partial<Dictionary> = {
     'कार्ड सहेजें और उसे अपनी पोस्ट में जोड़ें — इनमें से कोई भी नेटवर्क लिंक से तस्वीर नहीं निकाल सकता।',
   'support.game.shareSave': 'कार्ड सहेजें',
   'support.game.shareCopyCard': 'कार्ड कॉपी करें',
+  'support.game.cardScore': 'मेरा Fluid स्कोर पार करके दिखाइए',
+  'support.game.cardStreak': 'स्ट्रीक',
+  'support.game.cardTagline': 'Windows, macOS और Linux के लिए मुफ़्त EQ',
+  'support.game.postX':
+    '{name} Windows, macOS और Linux के लिए मुफ़्त, ओपन-सोर्स, पूरे सिस्टम का इक्वलाइज़र है। एक आउटपुट को एक बार ट्यून करें और उस पर हर ऐप उसका पालन करता है। {run}',
+  'support.game.postLinkedIn':
+    '{name} Windows, macOS और Linux के लिए मुफ़्त, ओपन-सोर्स, पूरे सिस्टम का इक्वलाइज़र है। हर सेटिंग उसी आउटपुट की होती है जिस पर वह बनी, इसलिए सही ट्यूनिंग बिना हाथ से बदले सही डिवाइस के साथ चलती है: आपके सटीक हेडफ़ोन का प्रकाशित माप, चुने हुए साउंड कर्व, और हर गाने की आवाज़ याद रखने वाला Auto EQ, सब लाइव रिस्पॉन्स पर बना हुआ। {run}',
+  'support.game.postFacebook':
+    'अगर आपके हेडफ़ोन आधे ऐप्स में गलत सुनाई देते हैं, तो यह एक बार में ठीक कर देता है। {name} Windows, macOS और Linux के लिए मुफ़्त, ओपन-सोर्स, पूरे सिस्टम का इक्वलाइज़र है। हर आउटपुट को एक बार ट्यून करें, आपके सटीक हेडफ़ोन मॉडल के सुधार, साउंड कर्व और हर गाने की आवाज़ याद रखने वाले Auto EQ के साथ, और यह उस डिवाइस के साथ अपने आप चलता है। {run}',
+  'support.game.postCopy':
+    '{name} Windows, macOS और Linux के लिए मुफ़्त, ओपन-सोर्स, पूरे सिस्टम का इक्वलाइज़र है। हर आउटपुट को एक बार ट्यून करें, हेडफ़ोन सुधार, साउंड कर्व और हर गाने की आवाज़ याद रखने वाले Auto EQ के साथ, और सही ट्यूनिंग अपने आप सही डिवाइस के साथ चलती है। {run}',
+  'support.game.postRun':
+    'इसमें एक बीट गेम भी छिपा है, जिसमें मैंने अभी ×{peak} पर {points} अंक बनाए।',
+  'support.game.postRunShort':
+    'इसमें एक बीट गेम छिपा है: ×{peak} पर {points} अंक।',
   'support.game.shareCardCopied': 'कॉपी हुआ — चिपका दें',
   'support.game.shareCopy': 'टेक्स्ट कॉपी करें',
   'support.game.shareCopied': 'कॉपी हो गया',
@@ -148,13 +176,14 @@ const look: Partial<Dictionary> = {
   'support.title': 'इस काम का साथ दें',
   'support.close': 'बंद करें',
   'support.pitch':
-    'FluidEQ मुफ़्त और ओपन सोर्स है, और आगे भी रहेगा: सोर्स सार्वजनिक है, आप इसे हमेशा खुद बिना कुछ चुकाए बना सकते हैं, और यहाँ कुछ भी ट्रैक नहीं किया जाता। बेचा जाता है वह साइन किया हुआ, चलने को तैयार बिल्ड। अगर इसने आपके सेटअप में जगह बनाई है, तो एक योगदान उस समय को सहारा देता है जो इसे बनाए रखता है, और उन अगले विचारों को जो इसी कार्यशाला से निकलते हैं।',
+    'FluidEQ मुफ़्त और ओपन सोर्स है, और आगे भी रहेगा: सोर्स सार्वजनिक है, आप इसे हमेशा खुद बिना कुछ चुकाए बना सकते हैं, और यहाँ कुछ भी ट्रैक नहीं किया जाता। हर बिल्ड साइन किया हुआ, चलने को तैयार और सबके लिए मुफ़्त है; FluidEQ में खुद कुछ भी बेचा नहीं जाता। अगर इसने आपके सेटअप में जगह बनाई है, तो एक योगदान उस समय को सहारा देता है जो इसे बनाए रखता है, और उन अगले विचारों को जो इसी कार्यशाला से निकलते हैं।',
   'support.craft':
     'यह एक ही व्यक्ति का काम है, बहुत सारे प्यार और हद से ज़्यादा बारीक़ी के साथ बनाया गया। हर पैनल हाथ से बनाया और बार-बार सोचा-समझा गया है: ग्राफ़ एक नज़र में कैसा पढ़ा जाता है, मेन्यू कैसे खुलता है, नॉब धीरे घुमाने पर क्या करता है, बटन पर कौन से शब्द जाएँ। यहाँ कुछ भी बना-बनाया कंपोनेंट नहीं है जिस पर बस रंग चढ़ा दिया गया हो।',
   'support.card': 'कार्ड या वॉलेट',
   'support.card.hint':
     'Stripe पर सुरक्षित भुगतान। आपके ब्राउज़र में खुलेगा — ऐप आपके कार्ड की जानकारी कभी नहीं देखता।',
   'support.coffee': 'मुझे एक कॉफ़ी पिलाइए',
+  'support.github': 'GitHub पर प्रायोजक बनें',
   'support.coffee.hint':
     'एक बार की मदद, खाता बनाने की ज़रूरत नहीं। ब्राउज़र में खोलने के लिए क्लिक करें, या फ़ोन से कोड स्कैन करें।',
   'support.verify': 'भेजने से पहले पता जाँच लें।',

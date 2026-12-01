@@ -63,13 +63,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   pointer-events: none;
 
   // The chips, and only the chips: a live figure inside one is made of spans
-  // too (`LiveFigure`), and a chip's padding and border on each of those
-  // would draw chips inside the chip.
+  // too (`LiveFigure`), and a chip's padding on each of those would draw
+  // chips inside the chip. Each says its state in its ink, on the plot's
+  // floor as the plot is on the card's (`dsp-box`): no edge, no ground. A
+  // warning keeps its red wash, which is the state and not a frame.
   > span {
     padding: 3px 7px;
-    border: 1px solid rgba($white, 0.08);
     border-radius: $radius-xs;
-    background: $surface-plot;
     color: $text-faint;
     font-size: $text-eyebrow;
     @include tracking(0.035em);
@@ -78,19 +78,16 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 
   .is-safe {
-    border-color: color-mix(in srgb, $secondary-default 20%, transparent);
     color: $text-accent;
   }
 
   .is-fixed {
-    border-color: rgba(255, 176, 89, 0.3);
     color: rgb(255, 196, 126);
   }
 
   .is-warning {
-    border-color: rgba($red, 0.42);
     background: rgba($red, 0.1);
-    color: $red;
+    color: $ink-removed;
   }
 }
 
@@ -111,17 +108,17 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
+  gap: 6px 24px;
   margin-top: 8px;
 
   span {
     display: flex;
     gap: 5px;
     align-items: baseline;
-    padding: 4px 9px;
+    // A reading is its name and its value on the floor, no tile.
+    padding: 4px 0;
     @include dsp-box;
-    border-radius: $radius-xs;
-    color: rgba($white, 0.82);
+    color: color-mix(in srgb, $ink 82%, transparent);
     font-size: $text-body;
     font-variant-numeric: tabular-nums;
 
@@ -137,13 +134,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     // The integrated reading is the one a delivery target is judged against,
     // so it wears the accent the rest of the row does not.
     &.is-primary {
-      border-color: color-mix(in srgb, $secondary-default 30%, transparent);
       color: color-mix(in srgb, $secondary-light 96%, transparent);
     }
 
     &.is-warning {
-      border-color: rgba($red, 0.42);
-      color: $red;
+      color: $ink-removed;
     }
   }
 }
@@ -263,7 +258,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 .dsp-card-header.has-toolbar .dsp-card-power {
   min-height: $control-height;
   padding-left: 16px;
-  border-left: 1px solid rgba($white, 0.1);
+  border-left: 1px solid color-mix(in srgb, $edge-tint 10%, transparent);
 }
 
 // `min-content` is the toolbar's widest single group — the preset picker and
@@ -321,7 +316,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   gap: 10px;
   width: 100%;
   padding-bottom: 10px;
-  border-bottom: 1px solid rgba($white, 0.06);
+  border-bottom: 1px solid color-mix(in srgb, $edge-tint 6%, transparent);
 }
 
 .dsp-band {
@@ -330,8 +325,31 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   flex-direction: column;
   gap: 6px;
   min-width: 0;
-  padding: 8px 10px 4px;
-  @include dsp-box;
+  // A card of dials: its edge, no fill (`dsp-knob-card`).
+  padding: 8px 10px 6px;
+  @include dsp-knob-card;
+}
+
+// A flat block's heading, and the one line it keeps (`dsp-section-head`):
+// the Normalizer's analysis and meter, Denoise's analysis, the EQ's phase
+// meter, the crossfade's controls - the blocks with no card of their own.
+// Whatever row heads one - its name and status, or the name alone - is drawn
+// across the block with the hairline under it.
+:is(
+    .dsp-normalizer-analysis,
+    .dsp-normalizer-live,
+    .dsp-denoise-analysis,
+    .dsp-eq-phase,
+    .dsp-crossfade-controls
+  )
+  > :is(
+    .dsp-band-head,
+    .dsp-band-title,
+    .dsp-denoise-analysis-head,
+    .dsp-eq-phase-head
+  ):first-child {
+  align-self: stretch;
+  @include dsp-section-head;
 }
 
 .dsp-band-title {
@@ -384,7 +402,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   border: 1px solid rgba($red, 0.4);
   border-radius: $radius-xs;
   background: rgba($red, 0.08);
-  color: $red;
+  color: $ink-removed;
   font-size: $text-body;
   line-height: 1.4;
 }
@@ -393,7 +411,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // is not a fourth band and must not read as one: a different effect, its own
 // bandpass, its own colour.
 .dsp-band-organic {
-  border-color: rgba(255, 176, 89, 0.28);
+  // The one fill a stage keeps, inside the card's edge like every band.
   background: rgba(255, 176, 89, 0.05);
 }
 

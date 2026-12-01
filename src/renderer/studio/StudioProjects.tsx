@@ -1,28 +1,91 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { TranslationKey } from 'common/i18n';
-import { FLUIDEQ_CREATOR_ID } from 'common/plusGallery';
 import { resolveSceneName } from 'common/scenePacks';
-import type { IStudioState } from 'main/ipc/memberScenes';
+import type { IStudioProject, IStudioState } from 'main/ipc/memberScenes';
 import Glyph, { type TCommunityGlyph } from '../community/Glyph';
 import Chevron from '../icons/Chevron';
-import { openGalleryPage, type IMakerRef } from '../plus/plusNavigation';
+import MenuIcon from '../icons/MenuIcon';
+import { FLUIDEQ_MAKER, openGalleryPage } from '../plus/plusNavigation';
 import { useTranslation } from '../utils/I18nContext';
+import ResizableMenu from '../widgets/ResizableMenu';
 import RichPick, { type IRichPickEntry } from '../widgets/RichPick';
 import StudioRenameProjectDialog from './StudioRenameProjectDialog';
+import SceneReviewBadge from '../plus/SceneReviewBadge';
+import { useStudioChat, type TStudioChatWork } from './chat/studioChatStore';
 import { forgetStudioProject, selectStudioProject } from './studioStore';
+import {
+  keepPinsFor,
+  pinnedFirst,
+  toggleProjectPin,
+  useStudioPins,
+} from './studioPins';
+import useProjectsReleased, {
+  type TProjectRelease,
+} from './useProjectsReleased';
+import { PROJECT_PICKER_SIZING } from './projectPickerSize';
+import { StudioProjectsRescan, useProjectRescan } from './StudioProjectsRescan';
 
 const GROUP_OWN = 'projects';
 const GROUP_OFFICIAL = 'official';
+const GROUP_MEMBER = 'member';
+// Above every other group, whatever the pinned project's own.
+const GROUP_PINNED = 'pinned';
 
-/**
- * FluidEQ's page in the gallery, where each of its scenes has "Open in
- * Studio". Named as the gallery names FluidEQ on every official scene.
- */
-const FLUIDEQ_MAKER: IMakerRef = {
-  authorId: FLUIDEQ_CREATOR_ID,
-  name: 'FluidEQ',
-  handle: 'fluideq',
+/** Where a project files in the list: the member's own first. */
+const groupOf = (project: IStudioProject) => {
+  if (project.member) {
+    return GROUP_MEMBER;
+  }
+  return project.official ? GROUP_OFFICIAL : GROUP_OWN;
 };
+const GROUP_ORDER = [GROUP_OWN, GROUP_OFFICIAL, GROUP_MEMBER];
+
+const GLYPH_OF: Record<string, TCommunityGlyph> = {
+  [GROUP_OWN]: 'folder',
+  [GROUP_OFFICIAL]: 'looks',
+  [GROUP_MEMBER]: 'person',
+};
+
+const GROUP_LABELS: Record<string, TranslationKey> = {
+  [GROUP_PINNED]: 'studio.project.groupPinned',
+  [GROUP_OWN]: 'studio.project.group',
+  [GROUP_OFFICIAL]: 'studio.project.groupOfficial',
+  [GROUP_MEMBER]: 'studio.project.groupMember',
+};
+
+/** What a project's row says its chat is doing, ahead of its folder. */
+const WORK_LABEL: Record<TStudioChatWork, TranslationKey> = {
+  working: 'studio.project.aiWorking',
+  waiting: 'studio.project.aiWaiting',
+  replied: 'studio.project.aiReplied',
+};
+
+/** Where a project stands in the gallery, when its AI is not at it. */
+const RELEASE_LABEL: Record<TProjectRelease, TranslationKey> = {
+  published: 'studio.project.published',
+  review: 'studio.project.inReview',
+  changed: 'studio.project.changed',
+};
+
+const RELEASE_HINT: Record<TProjectRelease, TranslationKey> = {
+  published: 'studio.project.publishedHint',
+  review: 'studio.project.inReviewHint',
+  changed: 'studio.project.changedHint',
+};
+
+/** What the picker's own button says about the other scenes' chats. */
+const NEWS_LABEL: Record<TStudioChatWork, TranslationKey> = {
+  working: 'studio.project.aiWorkingElsewhere',
+  waiting: 'studio.project.aiWaitingElsewhere',
+  replied: 'studio.project.aiRepliedElsewhere',
+};
+
+/** Which news the button carries: what needs the member most comes first. */
+const NEWS_ORDER: readonly TStudioChatWork[] = [
+  'waiting',
+  'replied',
+  'working',
+];
 
 interface IMenuRow {
   glyph: TCommunityGlyph;
@@ -80,6 +143,17 @@ export default function StudioProjects({
   onOpenFile,
 }: IStudioProjectsProps) {
   const { t, locale } = useTranslation();
+  const { work } = useStudioChat();
+  const releaseOf = useProjectsReleased(state.projects);
+  const pins = useStudioPins();
+  // A project the Studio no longer lists - forgotten, or its folder gone -
+  // takes its pins with it. Never on an empty list, which is also what the
+  // Studio holds before it has read its projects.
+  useEffect(() => {
+    if (state.projects.length > 0) {
+      keepPinsFor(state.projects.map((project) => project.id));
+    }
+  }, [state.projects]);
   const [switching, setSwitching] = useState(false);
   const picking = useRef(false);
   // The project being renamed, as it was when Rename was pressed.
@@ -89,35 +163,115 @@ export default function StudioProjects({
     path: string;
   }>();
   const closeRename = useCallback(() => setRenaming(undefined), []);
+  const rescan = useProjectRescan();
+  const { mayAddProject } = state;
+  const { run: runRescan } = rescan;
+  // Every opening looks for new projects too: the list on screen at once,
+  // and any new rows joining it when the scan answers (`StudioProjectsRescan`).
+  const scanOnOpen = useCallback(() => {
+    if (mayAddProject) {
+      runRescan(false);
+    }
+  }, [mayAddProject, runRescan]);
 
   const entries = useMemo<IRichPickEntry[]>(
     // The server returns recency order after every selection. A fixed folder
     // order lets the arrows traverse every project instead of bouncing back.
-    // FluidEQ's scenes opened to look inside file after the member's own, so
-    // a project called "Aurora" of theirs is never mistaken for FluidEQ's.
+    // Scenes opened to look inside file after the member's own, FluidEQ's
+    // and then other members', so a project called "Aurora" of theirs is
+    // never mistaken for somebody else's.
+    // Pinned projects stand above all of it, newest pin first, under a
+    // heading of their own (`studioPins.ts`).
     () =>
-      [...state.projects]
-        .sort(
+      pinnedFirst(
+        [...state.projects].sort(
           (a, b) =>
-            Number(Boolean(a.official)) - Number(Boolean(b.official)) ||
+            GROUP_ORDER.indexOf(groupOf(a)) - GROUP_ORDER.indexOf(groupOf(b)) ||
             a.path.localeCompare(b.path),
-        )
-        .map((project) => ({
+        ),
+        pins.projects,
+        (project) => project.id,
+      ).map((project) => {
+        const doing = work[project.id];
+        // An AI at work on it says so instead: the scene is changing.
+        const release = doing ? undefined : releaseOf(project);
+        // The review's word on it stands beside whatever else is said. A
+        // version in review says so by its icon alone (below), so the
+        // review's own pending icon would only say it twice.
+        const mark =
+          groupOf(project) !== GROUP_OWN || release === 'review' ? null : (
+            <SceneReviewBadge sceneId={project.sceneId} />
+          );
+        let trailing;
+        if (doing) {
+          trailing = (
+            <span className={`studio-projects__state is-${doing}`}>
+              {t(WORK_LABEL[doing])}
+            </span>
+          );
+        } else if (release === 'review') {
+          // The icon alone at the row's end, its words on a hover and to a
+          // screen reader (Ivan, 2026-11-12: "just keep the icon at the end,
+          // and the hover says it"). As a word it wrapped onto a second
+          // line on a narrow picker and made the row taller than the rest.
+          trailing = (
+            <span
+              className="scene-review-mark scene-review-mark--pending"
+              role="img"
+              aria-label={t(RELEASE_LABEL.review)}
+              title={t(RELEASE_HINT.review)}
+            >
+              <MenuIcon name="pending" />
+            </span>
+          );
+        } else if (release) {
+          trailing = (
+            <span
+              className={`studio-projects__state is-${release}`}
+              title={t(RELEASE_HINT[release])}
+            >
+              {t(RELEASE_LABEL[release])}
+            </span>
+          );
+        }
+        return {
           id: project.id,
           name: project.names
             ? resolveSceneName({ names: project.names }, locale)
             : project.folderName,
           hint: project.path,
-          group: project.official ? GROUP_OFFICIAL : GROUP_OWN,
+          group: pins.projects.includes(project.id)
+            ? GROUP_PINNED
+            : groupOf(project),
           icon: (
             <Glyph
-              name={project.official ? 'looks' : 'folder'}
+              name={GLYPH_OF[groupOf(project)] ?? 'folder'}
               className="rich-pick__glyph"
             />
           ),
-        })),
-    [state.projects, locale],
+          // One box for the row's whole end: the row's grid has a single
+          // column for it, so the review mark and a state chip as two loose
+          // children put the chip on a second line (Ivan, 2026-11-25).
+          ...(trailing || mark
+            ? {
+                trailing: (
+                  <span className="studio-projects__trailing">
+                    {mark}
+                    {trailing}
+                  </span>
+                ),
+              }
+            : {}),
+        };
+      }),
+    [state.projects, locale, work, t, releaseOf, pins.projects],
   );
+  // Another scene's chat with news: one waiting on the member first, then a
+  // reply, then one at work.
+  const elsewhere = Object.entries(work)
+    .filter(([id]) => id !== state.activeId)
+    .map(([, doing]) => doing);
+  const news = NEWS_ORDER.find((doing) => elsewhere.includes(doing));
   const active = entries.find((entry) => entry.id === state.activeId);
   const at = entries.findIndex((entry) => entry.id === state.activeId);
   const previous = entries[(at > 0 ? at : entries.length) - 1];
@@ -144,29 +298,66 @@ export default function StudioProjects({
       <RichPick
         className="studio-projects"
         menuClassName="studio-projects-menu"
-        menuMaxHeight={520}
         disabled={switching}
         entries={entries}
-        groupLabel={(group) =>
-          t(
-            group === GROUP_OFFICIAL
-              ? 'studio.project.groupOfficial'
-              : 'studio.project.group',
-          )
-        }
+        favourites={{
+          ids: pins.projects,
+          onToggle: toggleProjectPin,
+          addLabel: t('studio.pin.add'),
+          removeLabel: t('studio.pin.remove'),
+          icon: 'pin',
+        }}
+        groupLabel={(group) => t(GROUP_LABELS[group] ?? 'studio.project.group')}
         activeId={state.activeId ?? ''}
         onPick={pick}
         placeholder={t(
           entries.length > 0 ? 'studio.project.none' : 'studio.project.empty',
         )}
-        triggerAriaLabel={t('studio.project.label')}
-        triggerTitle={active?.hint ?? t('studio.project.label')}
+        triggerAriaLabel={
+          news
+            ? `${t('studio.project.label')} · ${t(NEWS_LABEL[news])}`
+            : t('studio.project.label')
+        }
+        triggerTitle={
+          news
+            ? `${active?.hint ?? t('studio.project.label')}\n${t(NEWS_LABEL[news])}`
+            : (active?.hint ?? t('studio.project.label'))
+        }
         placeholderIcon={<Glyph name="folder" className="rich-pick__glyph" />}
         triggerExtra={
-          active && (
-            <span className="studio-projects__live" aria-hidden="true" />
-          )
+          <>
+            {active && (
+              <span className="studio-projects__live" aria-hidden="true" />
+            )}
+            {news && (
+              <span
+                className={`studio-projects__news is-${news}`}
+                aria-hidden="true"
+              />
+            )}
+          </>
         }
+        onOpen={scanOnOpen}
+        // A window its reader sizes, with the look picker's own grips (Ivan,
+        // 2026-11-29: "use same nice resize corners as the scenes browser"):
+        // wider shows more of each folder's path, taller more of the list.
+        renderMenu={(menu) => (
+          <ResizableMenu
+            anchor={menu.anchor}
+            isOpen={menu.isOpen}
+            className={menu.className}
+            sizing={PROJECT_PICKER_SIZING}
+            edgeLabels={{
+              top: t('graph.picker.edgeTop'),
+              bottom: t('graph.picker.edgeBottom'),
+              left: t('graph.picker.edgeLeft'),
+              right: t('graph.picker.edgeRight'),
+            }}
+            fitContent
+          >
+            {menu.children}
+          </ResizableMenu>
+        )}
         renderFooter={(close) => (
           <>
             {state.mayAddProject && (
@@ -183,6 +374,7 @@ export default function StudioProjects({
                   close={close}
                   onPick={onLinkFolder}
                 />
+                <StudioProjectsRescan scan={rescan.scan} run={rescan.run} />
               </>
             )}
             <MenuAction
@@ -203,10 +395,12 @@ export default function StudioProjects({
             />
             {active &&
               state.projects.some(
-                (project) => project.id === active.id && !project.official,
+                (project) =>
+                  project.id === active.id && groupOf(project) === GROUP_OWN,
               ) && (
-                // A FluidEQ scene opened to look inside is not renamed: it is
-                // theirs to take ideas from, not the member's to keep.
+                // A scene opened to look inside, FluidEQ's or another
+                // member's, is not renamed: it is there to take ideas from,
+                // not the member's to keep.
                 <button
                   type="button"
                   className="rich-pick__action"

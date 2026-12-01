@@ -90,6 +90,20 @@ jest.mock('../../../renderer/plus/ScenePreview', () => ({
     </div>
   ),
 }));
+// What the preview hears comes from the window's audio, which these tests do
+// not mount; quietDemoAudio.test.tsx holds that hook.
+jest.mock('../../../renderer/audio/useQuietDemoAudio', () => ({
+  __esModule: true,
+  default: () => ({
+    audio: {
+      points: [],
+      waveform: [],
+      isPaused: false,
+      readFrame: () => undefined,
+    },
+    demo: false,
+  }),
+}));
 
 // Drawing a scene's own frame needs WebGL too: stand in with a picture that
 // is recognisably the drawn one.
@@ -228,7 +242,7 @@ describe('Visualizers', () => {
     ).toBeInTheDocument();
     // No banner over the gallery: what the free app is was said before
     // signing in (Ivan, 2026-10-21).
-    expect(screen.queryByText('trial.free.title')).not.toBeInTheDocument();
+    expect(screen.queryByText('plus.signedOut.line')).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'plus.card.add' }),
     ).not.toBeInTheDocument();
@@ -261,11 +275,11 @@ describe('Visualizers', () => {
     expect(screen.queryByTestId('scene-preview')).not.toBeInTheDocument();
     expect(bridge.previewGalleryScene).not.toHaveBeenCalled();
     expect(await pageGet()).toHaveLength(1);
-    expect(screen.queryByText('trial.free.title')).not.toBeInTheDocument();
+    expect(screen.queryByText('plus.signedOut.line')).not.toBeInTheDocument();
     expect(bridge.addGalleryScene).not.toHaveBeenCalled();
   });
 
-  it('plays a scene’s published clip once for a member who does not own it, then the way to get it', async () => {
+  it('loops an unowned scene’s clip without another download or code request, with a photo fallback', async () => {
     mockEntitled = false;
     bridge.galleryClip.mockResolvedValue({
       bytes: new Uint8Array([0x1a, 0x45, 0xdf, 0xa3]),
@@ -310,6 +324,7 @@ describe('Visualizers', () => {
     });
     expect(clip).toHaveAttribute('src', 'blob:clip');
     expect(clip.muted).toBe(true);
+    expect(clip.loop).toBe(true);
     expect(screen.getByText(/plus\.scene\.taste/)).toBeInTheDocument();
     // Asked by the gallery row's version and revision; the scene itself never.
     expect(bridge.galleryClip).toHaveBeenCalledWith(
@@ -322,10 +337,16 @@ describe('Visualizers', () => {
     expect(screen.queryByText(/store\.scene\.tasted/)).not.toBeInTheDocument();
 
     fireEvent.ended(clip);
-    expect(await screen.findByText(/store\.scene\.tasted/)).toBeInTheDocument();
+    fireEvent.ended(clip);
+    fireEvent.ended(clip);
+    expect(document.querySelector('video.gallery-preview__clip')).toBe(clip);
+    expect(bridge.galleryClip).toHaveBeenCalledTimes(1);
+    expect(bridge.previewGalleryScene).not.toHaveBeenCalled();
+    expect(await pageGet()).toHaveLength(1);
+    fireEvent.error(clip);
+    expect(await screen.findByText('store.scene.locked')).toBeInTheDocument();
     expect(document.querySelector('video.gallery-preview__clip')).toBeNull();
-    // The veil's Get beside the page's own.
-    expect(await pageGet()).toHaveLength(2);
+    expect(await pageGet()).toHaveLength(1);
     unmount();
     expect(revokeUrl).toHaveBeenCalledWith('blob:clip');
   });
@@ -339,8 +360,11 @@ describe('Visualizers', () => {
     expect(
       screen.getByRole('button', { name: 'Deep Sea' }),
     ).toBeInTheDocument();
+    // Newest, every time the gallery opens (Ivan, 2026-11-09).
+    // Made for FluidEQ alone, as a visit opens (Ivan, 2026-11-29).
     expect(bridge.listGallery).toHaveBeenCalledWith({
-      sort: 'liked',
+      sort: 'new',
+      kind: 'fluideq',
       offset: 0,
     });
   });
@@ -353,18 +377,20 @@ describe('Visualizers', () => {
     );
     await waitFor(() =>
       expect(bridge.listGallery).toHaveBeenLastCalledWith({
-        sort: 'liked',
+        sort: 'new',
         category: 'water',
+        kind: 'fluideq',
         offset: 0,
       }),
     );
     await userEvent.click(
-      screen.getByRole('button', { name: 'plus.gallery.sort.new' }),
+      screen.getByRole('button', { name: 'plus.gallery.sort.liked' }),
     );
     await waitFor(() =>
       expect(bridge.listGallery).toHaveBeenLastCalledWith({
-        sort: 'new',
+        sort: 'liked',
         category: 'water',
+        kind: 'fluideq',
         offset: 0,
       }),
     );
@@ -385,16 +411,18 @@ describe('Visualizers', () => {
     await userEvent.type(search, 'neo');
     // Only the first letter went while its answer was on the way.
     expect(bridge.listGallery).toHaveBeenLastCalledWith({
-      sort: 'liked',
+      sort: 'new',
       query: 'n',
+      kind: 'fluideq',
       offset: 0,
     });
     const asked = bridge.listGallery.mock.calls.length;
     await act(async () => settle({ ok: true, scenes: [scene()], more: false }));
     await waitFor(() =>
       expect(bridge.listGallery).toHaveBeenLastCalledWith({
-        sort: 'liked',
+        sort: 'new',
         query: 'neo',
+        kind: 'fluideq',
         offset: 0,
       }),
     );
@@ -767,13 +795,15 @@ describe('the member’s own published scenes', () => {
       bridge.unpublishScene.mockResolvedValue({ ok: true });
       renderGallery();
       await userEvent.click(
-        await screen.findByRole('button', { name: 'plus.gallery.mine' }),
+        // Its name carries how many scenes it holds once that is known.
+        await screen.findByRole('button', { name: /^plus\.gallery\.mine/ }),
       );
       await userEvent.click(
         await screen.findByRole('button', { name: 'plus.mine.unpublish' }),
       );
       expect(bridge.unpublishScene).not.toHaveBeenCalled();
-      expect(screen.getByText('plus.mine.confirm')).toBeInTheDocument();
+      // The question names the scene it is about.
+      expect(screen.getByText(/^plus\.mine\.confirm:/)).toBeInTheDocument();
       expect(screen.queryAllByText('plus.official.author')).toHaveLength(
         official ? 1 : 0,
       );

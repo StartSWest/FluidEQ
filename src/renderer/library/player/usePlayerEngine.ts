@@ -21,7 +21,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * PREVIOUS track had reached played from the middle while the seek bar read
  * zero, because each side was telling the truth about a different player.
  */
-import { MutableRefObject, useCallback, useReducer, useRef } from 'react';
+import {
+  MutableRefObject,
+  useCallback,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
 import { IDspSettings } from '../../../common/dsp/chain';
 import { ILibraryTrack } from '../../../common/library/types';
 import { readDspNativeTransport, useDspNativeTransport } from '../../dsp/store';
@@ -32,6 +38,8 @@ import {
   seekSettled,
 } from './pendingSeek';
 import { MIN_LEAD_IN_TRIM_MS } from './playerContract';
+import { useQuietWhileEngaging } from '../../dsp/hostResidency';
+import { useMuteWhileEngaging } from '../../dsp/mirrorElements';
 import {
   useNativeBackend,
   useNativeDeviceGeneration,
@@ -52,7 +60,29 @@ export interface IPlayerEngine {
   publishedDurationMs: number;
   /** Fired for at most one track. */
   endedTrackRef: MutableRefObject<string | undefined>;
+  /**
+   * The song the host's clock and `hostEnded` describe, while the host owns
+   * the transport. See `hostClockTrackOf`.
+   */
+  hostClockTrackId: string | undefined;
 }
+
+/**
+ * The player's song, once the host's clock describes it; nothing before.
+ *
+ * Telemetry names no file, so the host's position, duration and end are the
+ * song the mirror has finished bringing it to (`onClockTrack`). Until the
+ * host has the new song they are still the one it had before — and an end
+ * judged by them was judged for the wrong song: "It's Gonna Be Me" (3:11),
+ * pressed while another song played at 4:10, read as already past its end,
+ * and the player handed over at once to the first song Keep playing had
+ * drawn under it (Ivan, 2026-11-24).
+ */
+export const hostClockTrackOf = (
+  hostClockPath: string | undefined,
+  track: Pick<ILibraryTrack, 'id' | 'path'> | undefined,
+): string | undefined =>
+  track !== undefined && hostClockPath === track.path ? track.id : undefined;
 
 export const usePlayerEngine = (options: {
   dspSettings: IDspSettings;
@@ -116,11 +146,21 @@ export const usePlayerEngine = (options: {
    * whether it is playing this instant, and the resident process is bounded by
    * the Library provider's own off-tab lease rather than by the pause button.
    */
+  /**
+   * And only while the host is the Library's to drive: the Karaoke borrows
+   * it while it plays, or while its tab is in front with a song and nothing
+   * of the Library's is playing (`hostLease.ts`). Lent, the engine lets go
+   * exactly as it does when the track goes away; given back, it engages and
+   * cues the track again where the host had left it. The lease is the hook's
+   * to read: the want alone, apart from it, is what keeps the host running
+   * across the handover (`hostResidency.ts`).
+   */
   const nativeBackend = useNativeBackend(dspSettings, track?.kind === 'audio');
+  // The element a press of Play starts while the host is still being handed
+  // over from the Karaoke stays quiet until the host has the track.
+  useMuteWhileEngaging(audioElements, useQuietWhileEngaging('library'));
   // And the mirror re-cues when the host moves to a different endpoint.
   useNativeDeviceGeneration(nativeBackend);
-  // The clock comes from the engine making the sound. See `hostTransport`.
-  useNativeTransport(nativeBackend);
   /**
    * One clock, and it belongs to whatever is audible.
    *
@@ -170,36 +210,57 @@ export const usePlayerEngine = (options: {
   /** Fired for at most one track; see the effect beside `handleEnded`. */
   const endedTrackRef = useRef<string | undefined>(undefined);
   const measuredLeadInMs = track?.normalization?.edges?.leadInMs ?? 0;
-  const mirrorSeek = useNativeMirror(nativeBackend, audioElements, {
-    mediaPath: track?.path,
-    isPlaying,
-    positionMs,
-    upcoming:
-      upcoming === undefined
-        ? undefined
-        : {
-            path: upcoming.path,
+  const [hostClockPath, setHostClockPath] = useState<string | undefined>(
+    undefined,
+  );
+  const mirrorSeek = useNativeMirror(
+    nativeBackend,
+    audioElements,
+    {
+      mediaPath: track?.path,
+      isPlaying,
+      positionMs,
+      upcoming:
+        upcoming === undefined
+          ? undefined
+          : {
+              path: upcoming.path,
+              startPositionMs:
+                upcoming.leadInMs >= MIN_LEAD_IN_TRIM_MS
+                  ? upcoming.leadInMs
+                  : 0,
+            },
+      /**
+       * The fade the mirror should use if the track changes under it.
+       *
+       * Passed as state rather than called as an event: the player sets the new
+       * track, React re-renders, and the mirror sees the change on the very next
+       * sync — which is exactly when the fade should start. A method called
+       * afterwards always arrived to find the track already cued as a cut.
+       */
+      transition: dspSettings.crossfade.enabled
+        ? {
+            durationMs: dspSettings.crossfade.durationMs,
+            curve: dspSettings.crossfade.curve,
+            shape: dspSettings.crossfade.shape,
             startPositionMs:
-              upcoming.leadInMs >= MIN_LEAD_IN_TRIM_MS ? upcoming.leadInMs : 0,
-          },
-    /**
-     * The fade the mirror should use if the track changes under it.
-     *
-     * Passed as state rather than called as an event: the player sets the new
-     * track, React re-renders, and the mirror sees the change on the very next
-     * sync — which is exactly when the fade should start. A method called
-     * afterwards always arrived to find the track already cued as a cut.
-     */
-    transition: dspSettings.crossfade.enabled
-      ? {
-          durationMs: dspSettings.crossfade.durationMs,
-          curve: dspSettings.crossfade.curve,
-          shape: dspSettings.crossfade.shape,
-          startPositionMs:
-            measuredLeadInMs >= MIN_LEAD_IN_TRIM_MS ? measuredLeadInMs : 0,
-        }
-      : undefined,
-  });
+              measuredLeadInMs >= MIN_LEAD_IN_TRIM_MS ? measuredLeadInMs : 0,
+          }
+        : undefined,
+    },
+    { onClockTrack: setHostClockPath },
+  );
+  /**
+   * The clock comes from the engine making the sound. See `hostTransport`.
+   *
+   * Called AFTER the mirror, and the order is the point: React tears a
+   * component's effects down in the order they were declared, and this one's
+   * teardown empties the transport store. The mirror's reads the host's last
+   * position from that store to hand the element back at it (`release`), so
+   * it has to run first — the other way round, every engine let go handed
+   * its track back at the place the host first took it, minutes behind.
+   */
+  useNativeTransport(nativeBackend);
 
   /**
    * The scrubber's route to the deck that is making the sound.
@@ -244,5 +305,6 @@ export const usePlayerEngine = (options: {
     publishedPositionMs,
     publishedDurationMs,
     endedTrackRef,
+    hostClockTrackId: hostClockTrackOf(hostClockPath, track),
   };
 };

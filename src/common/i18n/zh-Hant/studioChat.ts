@@ -42,6 +42,10 @@ const studioChat = {
   'studioChat.step.theScene': '現場',
   'studioChat.step.look': '看了現場',
   'studioChat.step.lookNow': '看著現場…',
+  'studioChat.step.animation': '查看了動畫 {file}',
+  'studioChat.step.animationNow': '正在查看動畫 {file}…',
+  'studioChat.step.sheet': '製作了 {file} 的影格',
+  'studioChat.step.sheetNow': '正在製作 {file} 的影格…',
   'studioChat.step.hear': '聽了音樂',
   'studioChat.step.hearNow': '聽音樂…',
   'studioChat.step.read': '讀取 {file}',
@@ -60,16 +64,34 @@ const studioChat = {
   'studioChat.stopped': '停了。',
   'studioChat.failed.missing': 'Claude Code不再在此電腦上。',
   'studioChat.failed.signedOut':
-    'Claude Code已登出。登入，然後再次傳送您的訊息。',
+    'Claude Code 已登出，或登入已過期。請重新登入 Claude 後繼續。',
   'studioChat.failed.limit':
     '您的 Claude 計劃已達到使用限制。一段時間後會重設；然後再傳送您的訊息。',
   'studioChat.failed.crashed':
     'Claude Code還沒說完就停了下來。再次傳送您的訊息以繼續。',
+  'studioChat.failed.limitFiveHour':
+    '您的 Claude 方案已達到 5 小時工作階段上限。',
+  'studioChat.failed.limitWeek': '您的 Claude 方案已達到每週上限。',
+  'studioChat.failed.limitOpus': '您的 Claude 方案已達到 Opus 的每週上限。',
+  'studioChat.failed.subscription':
+    'Claude Code 目前無法使用您的 Claude 訂閱。通常是有款項逾期，或您的組織已將其關閉。請在 claude.ai 查看您的方案，然後重試。',
+  'studioChat.failed.network': '無法連線到 Claude。請檢查網路連線，然後重試。',
+  'studioChat.failed.server':
+    'Claude 負載過高，或它那邊出了問題。通常很快就會恢復。',
+  'studioChat.failed.tooLong':
+    '這個聊天太長，Claude 已無法讀取。請壓縮它，或開始新聊天。',
+  'studioChat.failed.said': 'Claude Code 的回覆：「{words}」',
+  'studioChat.failed.model':
+    'Claude Code 拒絕了這個模型：你的 Claude 方案或帳號不包含它。請選擇其他模型，然後再試一次。',
+  'studioChat.modelOthers': '其他版本',
   'studioChat.placeholderFirst': '描述一下你的場景…',
   'studioChat.placeholder': '要求改變，例如“讓軍鼓上的燈光閃爍”',
   'studioChat.attach': '安裝舞臺',
-  'studioChat.attached': '附舞臺',
+  'studioChat.attached': '已附上圖片',
   'studioChat.attachHint': '將當前場景的圖片與您的訊息一起傳送',
+  'studioChat.attachPicture': '附加圖片',
+  'studioChat.attachPictureHint':
+    '從電腦附加一張圖片。也可以用 Ctrl+V 貼上，或拖放到這裡。',
   'studioChat.send': '傳送',
   'studioChat.stop': '停止',
   'studioChat.fine':
@@ -89,6 +111,10 @@ const studioChat = {
   'studioChat.resize': '拖曳以調整聊天大小',
   'studioChat.effortHint': '克勞德多麼努力地想。中等適合大多數變化。',
   'studioChat.modelHintDefault': 'Claude Code設定了什麼',
+  'studioChat.modelHintDefaultNamed': 'Claude Code 目前的設定：{model}',
+  'studioChat.modelUnavailable': '不在你的 Claude 方案中',
+  'studioChat.modelUnavailableChosen':
+    '不在你的 Claude 方案中，因此聊天使用預設模型',
   'studioChat.modelHintFable': '最有能力，應對最困難的場景',
   'studioChat.modelHintOpus': '深入細心，迎接大改變',
   'studioChat.modelHintSonnet': '快速且強大，適合大多數變化',
@@ -96,27 +122,34 @@ const studioChat = {
   'studioChat.effortWarning':
     '更高的努力讓克勞德思考得更久：回覆需要更多的時間，並且更快地使用你的克勞德計劃的限制。',
   'studioChat.step.picture': '製作了圖片 {file}',
-  'studioChat.step.pictureNow': '使用 ChatGPT 製作圖片 {file}...',
   'studioChat.step.pack': '將圖片放入場景中',
   'studioChat.step.packNow': '將圖片放入場景中...',
-  'studioChat.ask.connectTitle': '用 ChatGPT 製作圖片？',
-  'studioChat.ask.connectBody':
-    'Claude 希望 ChatGPT 透過 Codex 應用程式在您的 ChatGPT 計劃上為此場景繪製圖片，例如紋理和切口。每張照片之前都會詢問您。',
-  'studioChat.ask.needsCodex':
-    '這需要 OpenAI 的 Codex 應用程式，並使用您的 ChatGPT 帳戶登入。安裝它，然後回到這裡。',
-  'studioChat.ask.codexSignedOut': 'Codex 已安裝，但未使用 ChatGPT 登入。',
-  'studioChat.ask.connect': '連線聊天GPT',
-  'studioChat.ask.getCodex': '取得法典',
-  'studioChat.ask.signIn': '使用 ChatGPT 登入',
-  'studioChat.ask.notNow': '現在不行',
-  'studioChat.ask.pictureTitle': '用 ChatGPT 製作這張圖片？',
-  'studioChat.ask.pictureSize': '{width} × {height}',
-  'studioChat.ask.transparent': '在透明背景上剪出',
-  'studioChat.ask.makeIt': '做到這一點',
-  'studioChat.ask.allowChat': '允許此聊天',
-  'studioChat.ask.cost': '使用您的 ChatGPT 計劃；大約一分鐘。',
-  'studioChat.chatgptOn': 'ChatGPT 圖片已開啟。',
-  'studioChat.chatgptTurnOff': '關閉',
+  'studioChat.step.pictureNow': '正在製作圖片 {file}…',
+  'studioChat.step.make': '已用 Higgsfield 製作',
+  'studioChat.step.makeNow': '正在用 Higgsfield 製作…',
+  'studioChat.step.makeAsked': '已向 Higgsfield 請求',
+  'studioChat.made.working': 'Higgsfield 正在製作圖片…',
+  'studioChat.made.fetching': '正在取回圖片…',
+  'studioChat.made.refused': 'Higgsfield 無法製作這張圖片。',
+  'studioChat.made.unreadable': 'Higgsfield 已製作圖片，但無法將其帶入聊天。',
+  'studioChat.made.unfinished': '回覆結束時，Higgsfield 還沒有完成這張圖片。',
+  'studioChat.ask.toolTitle': '允許 Claude 使用 {tool}？',
+  'studioChat.ask.toolBody':
+    '這是你自己的 Claude Code 工具或外掛程式。只有在你允許時，它才會在這台電腦上用你的帳戶執行。',
+  'studioChat.ask.allow': '允許',
+  'studioChat.ask.allowAlways': '一律允許',
+  'studioChat.ask.allowAlwaysHint':
+    '不再詢問 {tool}：會保存在你自己的 Claude Code 設定中',
+  'studioChat.ask.deny': '不允許',
+  'studioChat.ask.foreign':
+    '這個場景來自 FluidEQ 之外，因此 AI 在每個指令前都會詢問。',
+  'studioChat.outside.title': '這個場景來自 FluidEQ 之外',
+  'studioChat.outside.body':
+    '這個資料夾不是 FluidEQ 建立的，其中的文字可能要求 AI 執行指令，所以每次都會先問你。如果這個場景是你的，或你知道是誰做的，就信任它：之後它就算是你自己的場景。',
+  'studioChat.outside.trust': '我信任這個場景',
+  'studioChat.memberCopy.title': '成員的場景：AI 每個指令前都會詢問',
+  'studioChat.memberCopy.body':
+    '它檔案中的文字可能讓 AI 執行某些內容，因此每個指令前都會先詢問你。成員的場景無法標記為可信。',
   'studioChat.past.title': '過去的聊天記錄',
   'studioChat.past.empty':
     '還沒有更早的聊天記錄。開始新的聊天會將這個聊天保留在這裡。',
@@ -131,11 +164,17 @@ const studioChat = {
   'studioChat.zoom.out': '較小的文字',
   'studioChat.zoom.reset': '回到正常尺寸',
   'studioChat.copy': '複製',
+  'studioChat.latest': '跳到最新',
+  'studioChat.latestWriting': 'Claude 仍在輸入：跳到最新',
   'studioChat.copied': '已複製',
   'studioChat.sketch.title': '在圖片上畫畫',
   'studioChat.sketch.lead':
-    '圈出事物，用箭頭指向它們或在它們旁邊寫字。克勞德在照片上看到了你的標記。',
+    '可以圈出、用箭頭指出、在旁邊寫字，或裁切出重點部分。Claude 會連同圖片一起看到你的標記。按住空白鍵拖曳，即可移動放大後的圖片。',
   'studioChat.sketch.done': '使用這張圖片',
+  'studioChat.sketch.attach': '附加到聊天',
+  'studioChat.viewer.draw': '畫畫',
+  'studioChat.viewer.drawHint':
+    '在放大的位置直接在這張圖片上畫，然後把它附加到你的下一則訊息。',
   'studioChat.sketch.cancel': '取消',
   'studioChat.sketch.undo': '撤銷',
   'studioChat.sketch.clear': '清除',
@@ -155,23 +194,16 @@ const studioChat = {
   'studioChat.sketch.arrow': '箭頭',
   'studioChat.sketch.text': '文字',
   'studioChat.sketch.textHint': '鍵入，然後輸入',
+  'studioChat.sketch.crop': '裁切',
+  'studioChat.sketch.cropApply': '裁切',
+  'studioChat.sketch.cropHint': '只保留框內的部分（Enter）',
   'studioChat.accounts.title': '帳戶',
   'studioChat.accounts.open': '檢視聊天使用哪些帳戶',
   'studioChat.accounts.claude': '克洛德',
-  'studioChat.accounts.chatgpt': '聊天GPT',
   'studioChat.accounts.unknown': '已登入',
   'studioChat.accounts.switch': '使用另一個帳戶',
   'studioChat.accounts.claudeMissing': '此電腦上未安裝 Claude Code。',
   'studioChat.accounts.claudeOut': 'Claude Code未登入。',
-  'studioChat.accounts.codexMissing':
-    '未安裝 Codex 應用程式，因此 ChatGPT 無法製作圖片。',
-  'studioChat.accounts.codexOut': 'Codex 未使用 ChatGPT 登入。',
-  'studioChat.accounts.picturesOn':
-    '當您對每個人都說“是”時，就會在此聊天中拍照。',
-  'studioChat.accounts.picturesOff':
-    '還沒拍照：克勞德第一次想要照片時，它會問你。',
-  'studioChat.accounts.picturesOffButton': '關閉圖片',
-  'studioChat.accounts.codexPlan': 'ChatGPT {plan} 計劃·通過 Codex',
   'studioChat.accounts.fine':
     'FluidEQ 顯示了這些帳戶，但從未看到他們的登入情況。',
   'studioChat.welcomeSceneTitle': '{name} 應更改哪些內容？',
@@ -185,18 +217,28 @@ const studioChat = {
   'studioChat.step.compact': '壓縮對話',
   'studioChat.step.compactNow': '壓縮對話...',
   'studioChat.step.compactTokens': '{before} → {after} 代幣',
-  'studioChat.compact.label': '緊湊型',
+  'studioChat.compact.label': '壓縮',
   'studioChat.context.share': '{percent} 上下文百分比',
   'studioChat.context.detail':
     'Claude 上下文視窗中的 {used} 或 {window} 令牌。緊湊，騰出空間。',
   'studioChat.context.tokens': '{used} 上下文標記',
+  'studioChat.failed.fableLimit': 'Fable 的每週額度已用完。',
+  'studioChat.fable.back': 'Fable 將於 {time} 恢復。',
+  'studioChat.fable.checking': '正在檢查 Opus 是否還有餘量…',
+  'studioChat.fable.opusRoom':
+    '你的方案中 Opus 仍有餘量。要將這個聊天切換到 Opus 並重新傳送訊息嗎？',
+  'studioChat.fable.switch': '切換到 Opus',
+  'studioChat.fable.notNow': '暫不',
+  'studioChat.fable.opusFull': 'Opus 也已達到額度上限：',
+  'studioChat.limits.fable': 'Fable · 本週',
+  'studioChat.limits.opus': 'Opus · 本週',
   'studioChat.limits.fiveHour': '當前課程（5 小時）',
   'studioChat.limits.week': '本週',
   'studioChat.limits.used': '{percent}% 已使用',
   'studioChat.limits.resets': '重設 {time}',
   'studioChat.limits.asOf': '自 {time} · 每次克勞德回答時更新',
   'studioChat.limits.none':
-    '克勞德回覆訊息後，您的 5 小時和每週限制就會顯示在此。',
+    'Claude Code 沒有提供此帳戶的 5 小時和每週限制。下次開啟這裡時會再次查詢。',
   'studioChat.context.tokensOf': '{window} 代幣的 {used}',
   'studioChat.context.explain':
     '每條訊息都承載著整個對話。到目前為止，Compact 總結了它，因此它後面的訊息攜帶的資訊較少。',
@@ -204,6 +246,30 @@ const studioChat = {
   'studioChat.queue.sendNowHint':
     '停止克勞德正在進行的步驟並立即閱讀這些內容，作為一條訊息',
   'studioChat.step.times': '×{count}',
+  'studioChat.picked.lead': '在場景中選取（除非我另有說明，只改這些）：',
+  'studioChat.picked.label': '在場景中選取',
+  'studioChat.picked.remove': '移除 {name}',
+  'studioChat.accounts.higgsfield': 'Higgsfield',
+  'studioChat.accounts.higgsfieldReady': '已透過您的 Claude Code 連線',
+  'studioChat.accounts.higgsfieldNote':
+    '用你自己的 Higgsfield 點數製作圖片、可變為動畫的影片和 3D 模型。',
+  'studioChat.accounts.higgsfieldMissing':
+    '尚未設定。FluidEQ 可以把 Higgsfield 自己的工具加入您的 Claude Code，並在瀏覽器中開啟它的登入頁面。Higgsfield 需要付費方案，它製作的一切都會消耗其點數。',
+  'studioChat.accounts.higgsfieldOut':
+    'Higgsfield 已在您的 Claude Code 中，但尚未登入。',
+  'studioChat.accounts.higgsfieldConnector':
+    'Higgsfield 透過 claude.ai 連接到你的 Claude Code，而這個聊天無法使用 claude.ai 的連線。在這裡設定一次並登入，聊天就能使用它。',
+  'studioChat.accounts.higgsfieldUnreachable':
+    'Claude Code 目前無法連線到 Higgsfield。',
+  'studioChat.accounts.higgsfieldConnecting':
+    '請在瀏覽器中的 Higgsfield 頁面完成登入。完成後此卡片會更新。',
+  'studioChat.accounts.higgsfieldSetUp': '設定 Higgsfield',
+  'studioChat.accounts.higgsfieldSignIn': '使用 Higgsfield 登入',
+  'studioChat.accounts.higgsfieldAbout': '什麼是 Higgsfield？',
+  'studioChat.accounts.checkAgain': '再次檢查',
+  'studioChat.accounts.higgsfieldChecking':
+    '正在您的 Claude Code 中尋找 Higgsfield…',
+  'studioChat.accounts.checking': '檢查中…',
 } satisfies Partial<Dictionary>;
 
 export default studioChat;

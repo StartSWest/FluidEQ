@@ -8,6 +8,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
 import { fillBetween, zoneColour } from './meterPaint';
 import { type IStrip, drawPeakRule, drawTip, heightAt } from './meterStrip';
+import { readEdge } from '../../utils/theme';
 
 /**
  * The two styles that are instruments rather than columns: a pointer on a
@@ -15,7 +16,7 @@ import { type IStrip, drawPeakRule, drawTip, heightAt } from './meterStrip';
  */
 
 /** The scale's ink: the slot's hairline, a step stronger to read as print. */
-const TICK_INK = 'rgba(214, 233, 247, 0.32)';
+const TICK_ALPHA = 0.32;
 const TICKS = 20;
 
 /**
@@ -42,7 +43,7 @@ export const drawNeedle = (strip: IStrip) => {
     context.globalAlpha = 1;
   }
 
-  context.fillStyle = TICK_INK;
+  context.fillStyle = readEdge(TICK_ALPHA);
   for (let tick = 0; tick <= TICKS; tick += 1) {
     const y = pen.px(floor - (tick * inner.height) / TICKS);
     const length = inner.width * (tick % 5 === 0 ? 0.55 : 0.3);
@@ -50,7 +51,7 @@ export const drawNeedle = (strip: IStrip) => {
   }
 
   drawPeakRule(strip);
-  const ink = zoneColour(channel.zone);
+  const ink = zoneColour(pen, channel.zone);
   context.fillStyle = ink;
   fillBetween(pen, inner.x, pointer, right, pointer + 2);
   const head = Math.max(3, inner.width * 0.45);
@@ -88,7 +89,7 @@ export const drawPulse = (strip: IStrip) => {
   const lit = floor - top;
   const speed = 0.00045 + channel.level * 0.0011;
   const pulse = floor - lit * ((pen.now * speed) % 1);
-  const glint = zoneColour('safe');
+  const glint = zoneColour(pen, 'safe');
 
   for (let row = 0; row < rows; row += 1) {
     const lineBottom = pen.px(floor - row * pitch);

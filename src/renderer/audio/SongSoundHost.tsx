@@ -5,6 +5,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useEffect, useMemo, useRef } from 'react';
+import ChannelEnum from 'common/channels';
+import { canKeepSongSound } from 'common/songSoundMemory';
 import { useDspSettings } from '../dsp/store';
 import { useSoundingGame } from '../games/useGameSound';
 import { useFluidEqContext } from '../utils/FluidEqContext';
@@ -14,6 +16,7 @@ import { useNowPlayingIdentity } from './nowPlayingIdentity';
 import {
   feedSongSound,
   holdSongSound,
+  reconsiderSongSound,
   registerSongSoundHost,
   returnLeftoverSongSound,
 } from './songSoundSession';
@@ -21,8 +24,8 @@ import songSoundOf from './songSoundOf';
 import { useTransportSources } from './transportSource';
 
 /**
- * Tells the song sound memory (`songSoundSession.ts`) what plays, what is
- * heard and that time passes, and draws nothing.
+ * Tells Auto EQ's song and album sounds (`songSoundSession.ts`) what plays,
+ * what is heard and that time passes, and draws nothing.
  *
  * A component of its own beside the notices rather than a hook in the
  * window's root: it reads the bands, which change with every step of a band
@@ -40,7 +43,13 @@ const SongSoundHost = () => {
   const { editor } = useOutputEditor();
   const rack = useDspSettings();
   const status = useKnownAudioEngineStatus();
-  const { identity, isPlaying } = useNowPlayingIdentity();
+  const { identity: playingIdentity, isPlaying } = useNowPlayingIdentity();
+  // A film, a video or a page that is not a song plays the listener's own
+  // sound, as nothing playing does: the next song decides again.
+  const identity =
+    playingIdentity && canKeepSongSound(playingIdentity)
+      ? playingIdentity
+      : undefined;
   const sources = useTransportSources();
   const game = useSoundingGame();
 
@@ -58,11 +67,29 @@ const SongSoundHost = () => {
     });
   }, [refreshState]);
 
-  // A game's own sound holds the memory off for as long as it plays.
+  // Auto EQ steps aside only while a game plays its own sound: a song's or an
+  // album's sound put on then would take the game's place. It used to step
+  // aside while DSP was off and while a Gaming chain was the rack too, and
+  // picking None turns the rack off, so None read as "Paused" (Ivan,
+  // 2026-11-20: "if I select none it doesn't pause"). None and a Gaming
+  // chain are sounds like any other: the listener's own when picked by hand,
+  // with a song's or an album's sound going on over them while its part is on.
   const isGameSounding = game !== undefined;
   useEffect(() => {
     holdSongSound(isGameSounding);
   }, [isGameSounding]);
+
+  // What is kept changed — in the Library, in Manage, or a save that landed:
+  // the playing song is asked about again.
+  useEffect(() => {
+    const unsubscribe = window.electron.ipcRenderer.on(
+      ChannelEnum.SONG_SOUNDS_CHANGED,
+      () => reconsiderSongSound(),
+    );
+    return () => {
+      unsubscribe();
+    };
+  }, []);
 
   useEffect(() => {
     feedSongSound({ kind: 'deviceChanged', deviceId: editor?.device.id ?? '' });

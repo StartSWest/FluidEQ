@@ -2,10 +2,10 @@
 import { Dictionary } from '../en';
 
 const tour: Partial<Dictionary> = {
-  'tour.karaokeBackground.title': 'Visualizer hinter Ihrem Liedtext',
+  'tour.karaokeBackground.title': 'Szenen hinter Ihrem Liedtext',
   'tour.karaokeBackground.subtitle': 'Ihr gewählter Look auf der Karaoke-Bühne',
   'tour.karaokeBackground.lead':
-    'Wählen Sie einen Visualizer oder eine Szene als Karaoke-Hintergrund.',
+    'Wählen Sie eine Szene oder einen Standardstil als Karaoke-Hintergrund.',
   'tour.karaokeBackground.how':
     'Wählen Sie unter {looks} im EQ einen Look und drücken Sie dann in Karaoke auf {showGraph}.',
   'tour.karaokeBackground.open': 'Karaoke öffnen',
@@ -63,24 +63,23 @@ const tour: Partial<Dictionary> = {
   'tour.player.title': 'Die ganze App in einer Spalte',
   'tour.player.subtitle': 'Ein Player, gleich in allen Fensterfarben',
   'tour.player.lead':
-    'Ein Schalter in der Titelleiste klappt FluidEQ zu einer Spalte zusammen: oben der Visualizer mit dem Song, darunter die Bedienung, Ihr Klang und was als Nächstes läuft. Derselbe Player in allen Fensterfarben, und eine gewählte Szene läuft hinter allem, im Modus {backdrop}.',
+    'Ein Schalter in der Titelleiste klappt FluidEQ zu einer Spalte zusammen: oben die Szene mit dem Song, darunter die Bedienung, Ihr Klang und was als Nächstes läuft. Derselbe Player in allen Fensterfarben, und eine gewählte Szene läuft hinter allem, im Modus {backdrop}.',
   'tour.player.point1':
-    'Unter {sound}: Regler für Bass, Mitten und Höhen oder Ihre EQ-Bänder, daneben Preset, Smart-EQ und EQ-Modus.',
+    'Unter {sound}: Regler für Bass, Mitten und Höhen oder Ihre EQ-Bänder, daneben Preset, Auto-EQ und EQ-Modus.',
   'tour.player.point2':
     '„{upNext}“ und {playlists} stehen unten; klappen Sie sie für ein größeres Bild ein. Musik, die Sie irgendwo auf dem Player ablegen, kommt in die Warteschlange.',
   'tour.player.point3':
-    'Feste Breite, die Höhe ziehen Sie am oberen oder unteren Rand. Auf eine Zeile einklappen, über anderen Fenstern halten oder per Doppelklick aufs Bild als Vollbild.',
+    'Feste Breite, die Höhe ziehen Sie am oberen oder unteren Rand. Auf eine Zeile einklappen oder über anderen Fenstern halten.',
   'tour.player.how':
     'Drücken Sie in der Titelleiste neben Hilfe den Schalter Kompakter Player. Im Player holt derselbe Schalter die vollständige App zurück.',
   'tour.player.open': 'Kompakter Player ausprobieren',
   'tour.player.imageAlt':
-    'Die Ecke der Titelleiste mit markiertem Schalter {player} und zweimal der Kompakte Player: über einer Szene im Modus {backdrop} mit geöffneten EQ-Bändern und mit einem Standard-Visualizer hinter dem Song und geöffneten Klangreglern.',
+    'Die Ecke der Titelleiste mit markiertem Schalter {player} und zweimal der Kompakte Player: über einer Szene im Modus {backdrop} mit geöffneten EQ-Bändern und mit einem Standardstil hinter dem Song und geöffneten Klangreglern.',
   'tour.player.scene': 'Mit einer Szene, im Modus {backdrop}',
-  'tour.player.standard': 'Mit einem Standard-Visualizer',
+  'tour.player.standard': 'Mit einem Standardstil',
   'tour.look.kicker': 'NEUES AUSSEHEN',
   'tour.look.title': 'Ein neues Fenster in neuen Farben',
-  'tour.look.subtitle':
-    'Ein Regler für das Design und ein Visualizer hinter allem',
+  'tour.look.subtitle': 'Ein Regler für das Design und eine Szene hinter allem',
   'tour.look.lead':
     'Die Bereiche stehen auf einer offenen Fläche in den Farben des neuen Symbols, und ein einziger Regler, {brightness}, führt das ganze Fenster von fast Schwarz bis zu einem hellen Ozeanblau. Mit einer Szene im Diagramm kann das Fenster ihre Farben annehmen oder sie hinter allem abspielen.',
   'tour.look.point1':
@@ -88,20 +87,20 @@ const tour: Partial<Dictionary> = {
   'tour.look.point2':
     '{windowColours} bietet {original}, {colours}, {ambient} und {backdrop}, jeweils mit einer Zeile dazu, was es mit dem Fenster macht.',
   'tour.look.point3':
-    'Dialoge und Menüs sind aus einem Material, und „{rainbow}“ läuft durch die Farben des Symbols oder die eines Visualizers.',
+    'Dialoge und Menüs sind aus einem Material, und die Bänder und leuchtenden Bedienelemente tragen die Farben des Symbols oder die einer Szene.',
   'tour.look.how':
     'Verschieben Sie {brightness} im Aktionsmenü hinter dem Puls-Symbol oben rechts. Mit einer Szene im Diagramm öffnen Sie {windowColours} über die Leiste des Diagramms und wählen {backdrop}.',
   'tour.look.open': 'EQ öffnen',
   'tour.look.imageAlt':
-    'FluidEQ in seinen eigenen Farben auf der EQ-Seite, der Analyzer zeichnet einen Song unter den Kurven, und das Menü hinter dem Puls-Symbol ist über seiner Ecke geöffnet, mit Helligkeit auf halber Höhe und eingeschaltetem „Bunter Modus“.',
-  'tour.gpu.kicker': 'EINE NEUE VISUALIZER-ENGINE',
-  'tour.gpu.title': 'Jeder Visualizer auf Ihrer Grafikkarte',
+    'FluidEQ in seinen eigenen Farben auf der EQ-Seite, der Analyzer zeichnet einen Song unter den Kurven, und das Menü hinter dem Puls-Symbol ist über seiner Ecke geöffnet, mit Helligkeit auf halber Höhe.',
+  'tour.gpu.kicker': 'EINE NEUE SZENEN-ENGINE',
+  'tour.gpu.title': 'Jede Szene auf Ihrer Grafikkarte',
   'tour.gpu.subtitle':
-    'Vierzig Darstellungen im Takt Ihres Bildschirms, und 3D-Welten',
+    'Jede Darstellung im Takt Ihres Bildschirms, und 3D-Welten',
   'tour.gpu.lead':
-    'Die vierzig Darstellungen des Diagramms laufen jetzt auf der Engine der Szenen: auf Ihrer Grafikkarte, mit der Bildwiederholrate Ihres Bildschirms, sodass Balken, Partikel und Spitzen gleiten, wo sie früher ruckelten. Und eine Szene kann jetzt eine echte 3D-Welt sein.',
+    'Die {looks} Darstellungen des Diagramms laufen jetzt auf der Engine der Szenen: auf Ihrer Grafikkarte, mit der Bildwiederholrate Ihres Bildschirms, sodass Balken, Partikel und Spitzen gleiten, wo sie früher ruckelten. Und eine Szene kann jetzt eine echte 3D-Welt sein.',
   'tour.gpu.point1':
-    'Achtzehn neue Darstellungen unter {scenes}, darunter {synthwave}, {horizon}, {towers} und {ledwall}; eine Darstellung ohne eigene Farben trägt die des Fensters.',
+    'Neue Darstellungen unter {scenes}, darunter {halo}, {horizon}, {towers} und {ledwall}; eine Darstellung ohne eigene Farben trägt die des Fensters.',
   'tour.gpu.point2':
     '3D-Welten treten auf die Kick, wiegen sich mit der Snare, springen beim Drop und wechseln mit {brightness} von Nacht zu Tag; ziehen Sie eine, um sie von einer anderen Seite zu sehen.',
   'tour.gpu.point3':
@@ -110,24 +109,24 @@ const tour: Partial<Dictionary> = {
     'Klicken Sie im Diagramm auf den Namen der Darstellung und wählen Sie eine unter {scenes}.',
   'tour.gpu.open': 'EQ öffnen',
   'tour.gpu.imageAlt':
-    'Eine Szene als nächtliche 3D-Stadt und vier neue Darstellungen, im Diagramm fotografiert – {synthwave}, {horizon}, {towers} und {ledwall} –, bei der ersten die Auswahl der Darstellung markiert.',
+    'Eine Szene als nächtliche 3D-Stadt und vier neue Darstellungen, im Diagramm fotografiert – {halo}, {horizon}, {towers} und {ledwall} –, bei der ersten die Auswahl der Darstellung markiert.',
   'tour.gpu.world': '3D-Welt',
   'tour.sparks.kicker': 'ZEIGER-FUNKEN',
-  'tour.sparks.title': 'Visualizer, die auf Ihre Maus antworten',
+  'tour.sparks.title': 'Szenen, die auf Ihre Maus antworten',
   'tour.sparks.subtitle': 'Funken, Blüten oder Schnee am Mauszeiger',
   'tour.sparks.lead':
     'Bewegen Sie die Maus über eine Szene, und sie wirft, woraus sie gemacht ist – Funken, Blüten, Schnee, Glut – als Spur hinter dem Zeiger her und sprüht, wo Sie klicken. In den Modi {ambient} und {backdrop} ziehen ihre Vögel, Blüten und Lichter außerdem über das ganze Fenster.',
   'tour.sparks.point1':
-    'Jeder Visualizer wirft sein Eigenes: Schnee aus einer Winterszene, Glut aus einem Lagerfeuer, Blüten aus einem Garten.',
+    'Jede Szene wirft ihr Eigenes: Schnee aus einer Winterszene, Glut aus einem Lagerfeuer, Blüten aus einem Garten.',
   'tour.sparks.point2':
     'Die Bühne des Studios zeigt sie immer, damit man beim Bauen einer Szene formen kann, was sie wirft.',
   'tour.sparks.point3':
-    'Ein Schalter für alle Visualizer: {sparks}, in {windowColours} unter {rainbow}.',
+    'Ein Schalter für alle Szenen: {sparks}, in {windowColours}.',
   'tour.sparks.how':
-    'Fahren Sie mit einer Szene im Diagramm mit der Maus darüber und klicken Sie. {sparks} finden Sie in {windowColours} unter {rainbow}.',
+    'Fahren Sie mit einer Szene im Diagramm mit der Maus darüber und klicken Sie. {sparks} finden Sie in {windowColours}.',
   'tour.sparks.open': 'EQ öffnen',
   'tour.sparks.imageAlt':
-    'Ein Polarlicht-Visualizer mit einer Spur leuchtender Funken hinter dem Mauszeiger und einem Funkenregen, wo geklickt wurde, dazu {windowColours} mit markiertem Schalter {sparks}.',
+    'Eine Polarlicht-Szene mit einer Spur leuchtender Funken hinter dem Mauszeiger und einem Funkenregen, wo geklickt wurde, dazu {windowColours} mit markiertem Schalter {sparks}.',
   'tour.sound.kicker': 'DIE FLUIDEQ-ENGINE',
   'tour.sound.title': 'Klang genau so, wie Sie ihn gezeichnet haben',
   'tour.sound.subtitle':
@@ -216,7 +215,7 @@ const tour: Partial<Dictionary> = {
   'tour.tone.imageAlt':
     'Die Kurve des Equalizers in ihren Dritteln für Bass, Mitten und Höhen, die drei Regler, die sie bewegen, und Schnelle Anordnungen von sechs bis einunddreißig Bändern.',
   'tour.studio.kicker': 'FLUIDEQ PLUS',
-  'tour.studio.title': 'Bauen Sie Ihren eigenen Visualizer',
+  'tour.studio.title': 'Bauen Sie Ihre eigene Szene',
   'tour.studio.subtitle': 'Kostenlos für jedes Konto',
   'tour.studio.lead':
     'Das Studio macht aus einer Idee eine Szene, die sich mit Ihrer Musik bewegt. Es ist für jedes Konto kostenlos: Erstellen, exportieren und veröffentlichen Sie so viele Szenen, wie Sie möchten.',
@@ -227,8 +226,8 @@ const tour: Partial<Dictionary> = {
   'tour.studio.point3':
     'Kopieren Sie den KI-Prompt, und Ihr KI-Assistent kann Ihre Szene sehen und hören, wie sich der Song bewegt.',
   'tour.studio.how':
-    'Öffnen Sie Visualizer und wählen Sie Studio in der Seitenleiste.',
-  'tour.studio.open': 'Visualizer öffnen',
+    'Öffnen Sie Szenen und wählen Sie Studio in der Seitenleiste.',
+  'tour.studio.open': 'Szenen öffnen',
   'tour.studio.imageAlt':
     'Das Studio mit Alpine auf der Bühne, ein See unter verschneiten Gipfeln und ein Polarlicht, darunter die drei Schritte, mit Ihrer KI eine Szene zu erstellen, und zwei Hinweise: kostenlos für jedes Konto, und eine veröffentlichte Szene läuft für ihren Macher kostenlos.',
   'tour.studio.earned': 'Veröffentlicht: läuft für Sie kostenlos',
@@ -293,29 +292,29 @@ const tour: Partial<Dictionary> = {
   'tour.room.imageAlt':
     'Ein Raum von oben: sieben Lautsprecher und ein Sub um einen Kopf in der Mitte, jeder mit seinem Weg zu den Ohren.',
 
-  'tour.plus.kicker': 'VISUALIZER',
+  'tour.plus.kicker': 'SZENEN',
   'tour.plus.title': 'Szenen, die Ihnen für immer gehören',
-  'tour.plus.subtitle': 'Visualizer, Studio, Beleuchtung und mehr',
+  'tour.plus.subtitle': 'Szenen, Studio, Beleuchtung und mehr',
   'tour.plus.lead':
     'Ein ganzer Tab mit Extras, der FluidEQ wachsen lässt: Szenen, die auf Ihrer Grafikkarte gezeichnet werden, ein Studio für eigene Szenen, Desktop-Hintergründe und dynamische Beleuchtung. Eine Szene kostet einen Credit und bleibt Ihre, und der Equalizer, das Rack und die Player bleiben kostenlos, wie sie es immer waren.',
   'tour.plus.point1':
-    'Melden Sie sich über Konto im Aktionsmenü an: Ein bestätigtes Konto erhält zum Start Credits gratis.',
+    'Melden Sie sich im Tab Szenen an: Ein bestätigtes Konto erhält zum Start einen Credit gratis.',
   'tour.plus.point2':
     'Credit-Pakete werden einmalig bezahlt, mit Bedingungen in klaren Worten vor der Zahlung. Nichts verlängert sich, und die App sieht Ihre Karte nie.',
   'tour.plus.point3':
     'Jede Szene lässt sich zuerst ansehen, und die geholten laufen auf jedem Computer, auf dem Sie sich anmelden.',
   'tour.plus.how':
-    'Öffnen Sie den Tab Visualizer: Links untereinander stehen Galerie, Studio und Dynamische Beleuchtung.',
-  'tour.plus.open': 'Visualizer öffnen',
+    'Öffnen Sie den Tab Szenen: Links untereinander stehen Galerie, Studio und Dynamische Beleuchtung.',
+  'tour.plus.open': 'Szenen öffnen',
   'tour.plus.imageAlt':
-    'Der Tab Visualizer: Galerie, Studio und Dynamische Beleuchtung seitlich untereinander und die Galerie mit Chrom, Blüte, Aurora, Alpin und Neonstadt.',
+    'Der Tab Szenen: Galerie, Studio und Dynamische Beleuchtung seitlich untereinander und die Galerie mit Chrom, Blüte, Aurora, Alpin und Neonstadt.',
   'tour.scene.alpine': 'Alpin',
   'tour.scene.aurora': 'Aurora',
   'tour.scene.bloom': 'Blüte',
   'tour.scene.chrome': 'Chrom',
   'tour.scene.neonCity': 'Neonstadt',
 
-  'tour.visualizers.kicker': 'VISUALIZER',
+  'tour.visualizers.kicker': 'SZENEN',
   'tour.visualizers.title': 'Szenen, die sich mit Ihrer Musik bewegen',
   'tour.visualizers.subtitle': 'Auf Ihrer Grafikkarte gezeichnet',
   'tour.visualizers.lead':
@@ -327,18 +326,18 @@ const tour: Partial<Dictionary> = {
   'tour.visualizers.point3':
     'Lassen Sie Darstellungen automatisch wechseln, schalten Sie auf Vollbild und stellen Sie unter Ansicht Attack und Release einer Szene ein.',
   'tour.visualizers.how':
-    'Klicken Sie im Diagramm auf den Namen der Darstellung und wählen Sie unter Visualizer eine Szene – alle finden Sie unter Visualizer → Galerie.',
+    'Klicken Sie im Diagramm auf den Namen der Darstellung und wählen Sie unter Szenen eine aus – alle finden Sie unter Szenen → Galerie.',
   'tour.visualizers.open': 'EQ öffnen',
   'tour.visualizers.imageAlt':
     'Alpin, eine Szene mit Bergen über einem See bei Nacht, läuft im Diagramm unter den EQ-Kurven, darunter vier weitere Szenen.',
 
-  'tour.desktop.kicker': 'DESKTOP-VISUALIZER',
+  'tour.desktop.kicker': 'DESKTOP-HINTERGRUND',
   'tour.desktop.title': 'Ihre Musik hinter Ihrem Desktop',
   'tour.desktop.subtitle': 'Eine Szene auf jedem Monitor',
   'tour.desktop.lead':
     'Legen Sie eine Szene hinter Ihre Desktopsymbole. Sie bewegt sich zu allem, was Sie gerade hören, oder ruhig für sich, und jeder Monitor kann eine eigene Szene zeigen.',
   'tour.desktop.point1':
-    'Wählen Sie Monitore auf einer Karte Ihres Schreibtischs, jeden mit seinem eigenen Visualizer.',
+    'Wählen Sie Monitore auf einer Karte Ihres Schreibtischs, jeden mit seiner eigenen Szene.',
   'tour.desktop.point2':
     'Er pausiert, solange Fenster den Monitor verdecken, bei gesperrtem PC und im Akkubetrieb.',
   'tour.desktop.point3':
@@ -351,18 +350,18 @@ const tour: Partial<Dictionary> = {
 
   'tour.lighting.kicker': 'DYNAMISCHE BELEUCHTUNG',
   'tour.lighting.title': 'Ihr Schreibtisch leuchtet mit der Szene',
-  'tour.lighting.subtitle': 'Beta · Ihre RGB-Geräte folgen dem Visualizer',
+  'tour.lighting.subtitle': 'Beta · Ihre RGB-Geräte folgen der Szene',
   'tour.lighting.lead':
     'Tastatur, Maus, Mauspad, Headset und Ständer übernehmen die Farben und den Rhythmus der Szene im Diagramm, über Windows Dynamic Lighting und Razer Chroma.',
   'tour.lighting.point1':
-    'Vier Stile für jeden Visualizer: Szene, Farbwelle, Spektrum und Beat-Welle.',
+    'Vier Stile für jede Szene: Szene, Farbwelle, Spektrum und Beat-Welle.',
   'tour.lighting.point2':
     'Stimmen Sie jedes Gerät einzeln ab und wählen Sie, was passiert, wenn die Musik stoppt.',
   'tour.lighting.point3':
     'Eine Live-Vorschau zeichnet Ihren eigenen Schreibtisch, während er leuchtet. Die Funktion ist in der Betaphase: Sagen Sie uns, wie sich Ihre Geräte verhalten.',
   'tour.lighting.how':
-    'Öffnen Sie Visualizer → Dynamische Beleuchtung und schalten Sie sie ein; lassen Sie dann eine Szene im Diagramm laufen.',
-  'tour.lighting.open': 'Visualizer öffnen',
+    'Öffnen Sie Szenen → Dynamische Beleuchtung und schalten Sie sie ein; lassen Sie dann eine Szene im Diagramm laufen.',
+  'tour.lighting.open': 'Szenen öffnen',
   'tour.lighting.imageAlt':
     'Eine Tastatur, eine Maus und ein Mauspad, beleuchtet im Pink, Violett und Cyan von Neonstadt.',
 
@@ -410,7 +409,7 @@ const tour: Partial<Dictionary> = {
   'tour.library.point3':
     'Playlists und eine feste Favoritenliste. Rechtsklick auf einen Song, um ihn dort oder in die Warteschlange zu legen.',
   'tour.library.point4':
-    'Smart-EQ-Songgedächtnis: „Für diesen Song speichern“ umlegen, während Smart-EQ laufend misst, und nach zwei Minuten bleibt seine Korrektur für diesen Titel gespeichert und kommt zurück, wenn er wieder läuft.',
+    'Auto-EQ: Geben Sie einem Song, einer Auswahl oder einem ganzen Album in der Bibliothek ein eigenes Preset, und es spielt jedes Mal, wenn diese Musik läuft.',
   'tour.library.how':
     'Öffnen Sie den Tab Bibliothek, drücken Sie „Ordner hinzufügen“ oder ziehen Sie einen Ordner auf die Seite und warten Sie, bis das Einlesen fertig ist. Wählen Sie Alben, Interpreten, Genres, Songs, Ordner oder Baum und drücken Sie dann Wiedergeben.',
   'tour.library.open': 'Bibliothek öffnen',
@@ -587,7 +586,7 @@ const tour: Partial<Dictionary> = {
   'tour.film.headphones.intro':
     'FluidEQ kann Ihren Kopfhörer mit Messungen anderer korrigieren.',
   'tour.film.headphones.search':
-    'Öffnen Sie EQ-Presets und suchen Sie Ihren Kopfhörer in der OPRA-Bibliothek.',
+    'Öffnen Sie Kopfhörer-Korrekturen und suchen Sie Ihren Kopfhörer in der OPRA-Bibliothek.',
   'tour.film.headphones.measure':
     'Wählen Sie eine Messung. Bei jeder steht, wer sie gemacht hat.',
   'tour.film.headphones.applied':
@@ -627,71 +626,8 @@ const tour: Partial<Dictionary> = {
   'tour.walkthrough.title': 'Ganz FluidEQ in einem Video',
   'tour.walkthrough.subtitle': 'Von Anfang bis Ende ansehen',
   'tour.walkthrough.lead':
-    'Ein geführter Rundgang durch alles, was FluidEQ kann, vom ersten Band, das Sie ziehen, bis zu den Visualizern, mit einer Stimme, die erklärt, wie Sie jeden Teil verwenden.',
-  'tour.film.walkthrough.intro':
-    'Das ist FluidEQ 2.2: ein Equalizer für alles, was Ihr Computer abspielt. Machen wir einen Rundgang.',
-  'tour.film.walkthrough.graph':
-    'Ziehen Sie einen beliebigen Punkt im Diagramm, um den Klang zu formen. Jedes Band zeigt Frequenz und Verstärkung direkt auf der Kurve.',
-  'tour.film.walkthrough.sliders':
-    'Die Regler bewegen dieselben Bänder, und die Kurve folgt sofort. Das Band, das Sie berühren, öffnet darunter seine eigenen Einstellungen.',
-  'tour.film.walkthrough.tone':
-    'Klicken Sie daneben, und die Zeile „Klang“ ist wieder da: Bass, Mitten und Höhen, mit einer Tiefen- und einer Höhensperre zu beiden Seiten.',
-  'tour.film.walkthrough.ears':
-    'Klicken Sie mit der rechten Maustaste auf ein Band und wählen Sie Links + rechts, um jedes Ohr für sich einzustellen. Die durchgezogene Linie ist Ihr linkes Ohr, die gestrichelte Ihr rechtes.',
-  'tour.film.walkthrough.eqmode':
-    'Der EQ-Modus sitzt neben dem Diagramm. Er legt fest, wie stark Ihre Kurven wirken, und Präzise spielt die Höhen genau so, wie sie gezeichnet sind.',
-  'tour.film.walkthrough.headphones':
-    'Unter EQ-Presets finden Sie Ihre Kopfhörer unter Tausenden gemessenen Modellen und wenden ihre Korrektur mit einem Klick an.',
-  'tour.film.walkthrough.mycurves':
-    'Speichern Sie sie in Meine Kurven, Ihrer eigenen Liste neben der von OPRA, jederzeit griffbereit.',
-  'tour.film.walkthrough.outputs':
-    'Jeder Ausgang behält seinen eigenen Klang. Wechseln Sie zu Ihren Kopfhörern, und sie klingen genau so, wie Sie sie verlassen haben. Ein zweiter Ausgang spielt dieselbe Musik auf einem anderen Gerät.',
-  'tour.film.walkthrough.songs':
-    'Schalten Sie Klang jedes Songs merken ein, und jeder Song kommt mit dem Klang zurück, den Sie ihm gegeben haben.',
-  'tour.film.walkthrough.games':
-    'Spiel-Presets wechseln den Klang, sobald ein Spiel in den Vordergrund kommt, und wechseln zurück, wenn Sie es schließen.',
-  'tour.film.walkthrough.dsp':
-    'Das DSP-Rack ist eine Kette von Studioeffekten für alles, was Sie hören. Wählen Sie ein Preset für das ganze Rack, von Musikstilen bis zu Filmen und Spielen.',
-  'tour.film.walkthrough.deesser':
-    'Der neue De-Esser senkt nur das scharfe S in einer Stimme und lässt die Becken in Ruhe.',
-  'tour.film.walkthrough.character':
-    'Der Exciter bringt Glanz, die Bass-Schmiede Gewicht, und Dimension macht das Stereobild breiter.',
-  'tour.film.walkthrough.room':
-    'Der Raum stellt Sie zwischen Lautsprecher in einem echten Raum, sogar mit Kopfhörern.',
-  'tour.film.walkthrough.maximizer':
-    'Und der Maximizer hält alles laut und sauber, ohne je zu übersteuern.',
-  'tour.film.walkthrough.footsteps':
-    'Neu im Rack: Schritte hebt die leisen Geräusche eines Spiels hervor, etwa Schritte und Nachladen, genau in dem Moment, in dem sie passieren.',
-  'tour.film.walkthrough.library':
-    'Die Bibliothek spielt Ihre eigene Musik mit demselben Klang, mit Alben, Playlists und Als Nächstes.',
-  'tour.film.walkthrough.compact':
-    'Der Kompakte Player bringt alles in ein kleines Fenster: den Song, die Steuerung und Ihren EQ.',
-  'tour.film.walkthrough.desktop':
-    'Dahinter kann jeder Visualizer auf Ihrem Desktop laufen und sich mit Ihrer Musik bewegen.',
-  'tour.film.walkthrough.oneline':
-    'Falten Sie ihn auf eine Zeile, und er ist Ihnen nicht im Weg, mit einem Visualizer, der sanft hinter dem Song spielt.',
-  'tour.film.walkthrough.looks':
-    'Das Diagramm kann selbst zum Visualizer werden. Wählen Sie einen Look oder eine ganze Szene, und das Fenster übernimmt ihre Farben.',
-  'tour.film.walkthrough.gallery':
-    'In der Galerie unter Visualizer finden Sie Szenen von FluidEQ und seiner Community. Jede gehört Ihnen für immer, für ein Credit.',
-  'tour.film.walkthrough.studio':
-    'Im Studio beschreiben Sie eine Änderung in Ihren eigenen Worten und sehen zu, wie sie auf der Bühne entsteht.',
-  'tour.film.walkthrough.karaoke':
-    'Karaoke macht Ihre Songs zum Mitsingen, mit getimten Texten und Ihrer Tonhöhe auf dem Bildschirm.',
-  'tour.film.walkthrough.karaokeplay':
-    'Öffnen Sie einen Song mit seinem Text und drücken Sie auf Wiedergabe. Jedes Wort leuchtet auf, während es gesungen wird, und die Tonhöhenanzeige darunter zeigt jede Note, die Sie treffen sollen.',
-  'tour.film.walkthrough.karaokestage':
-    'Und hinter dem Text kann die Bühne jeden Visualizer zeigen, der sich mit dem Song bewegt.',
-  'tour.film.walkthrough.share':
-    'Audio teilen verbindet die Computer in Ihrem Heimnetz, sodass Musik zwischen ihnen fließt, in beide Richtungen.',
-  'tour.film.walkthrough.sharelink':
-    'Jeder Computer sendet nur, was er selbst abspielt, sodass nichts zurückhallt, und der Computer, an dem Sie zuhören, wendet seinen eigenen EQ an.',
-  'tour.film.walkthrough.sharemix':
-    'Jede Verbindung hat ihre eigene Lautstärke, und der Ton kommt verlustfrei und im Takt an, ohne Aussetzer.',
-  'tour.film.walkthrough.help':
-    'Und alles hier steht im Benutzerhandbuch, gezeichnet aus der App selbst.',
-  'tour.film.walkthrough.outro':
-    'Das ist FluidEQ. Machen Sie es zu Ihrem Klang und zu Ihrem Look.',
+    'Ein geführter Rundgang durch alles, was FluidEQ kann, vom ersten Band, das Sie ziehen, bis zu den Szenen, mit einer Stimme, die erklärt, wie Sie jeden Teil verwenden.',
+  'tour.film.walkthrough.intro': 'Ganz FluidEQ in einem Video',
   'tour.film.engine.intro':
     'FluidEQ hat eine eigene Audio-Engine. Sie bringt Ihren EQ und das DSP-Rack zu allem, was der Computer abspielt.',
   'tour.film.engine.choose':
@@ -727,9 +663,9 @@ const tour: Partial<Dictionary> = {
     '{exportList} schreibt die ganze Liste in eine Datei, als Sicherung oder für einen anderen Computer; {importList} liest sie wieder ein und sagt, was ausgelassen wird.',
   'tour.myCurves.how':
     'Öffnen Sie {eqPresets} unter EQ, wählen Sie {myCurves} und drücken Sie {add}.',
-  'tour.myCurves.open': 'EQ-Presets öffnen',
+  'tour.myCurves.open': 'Kopfhörer-Korrekturen öffnen',
   'tour.myCurves.imageAlt':
-    'Die Seite EQ-Presets unter Meine Kurven: eine Liste von vier Kopfhörerkurven, jede mit Namen, Herkunft, dem Tag, an dem sie hinzukam, und einer Zeichnung ihrer Form. Eine gerade aus Squiglink gespeicherte Kurve kommt oben an und spielt als Kopfhörerkorrektur.',
+    'Die Seite Kopfhörer-Korrekturen unter Meine Kurven: eine Liste von vier Kopfhörerkurven, jede mit Namen, Herkunft, dem Tag, an dem sie hinzukam, und einer Zeichnung ihrer Form. Eine gerade aus Squiglink gespeicherte Kurve kommt oben an und spielt als Kopfhörerkorrektur.',
 
   'tour.songs.kicker': 'EIN KLANG FÜR JEDEN SONG',
   'tour.songs.title': 'Songs, die sich merken, wie Sie sie mögen',
@@ -778,14 +714,14 @@ const tour: Partial<Dictionary> = {
     'Er läuft mit Claude Code auf diesem Computer, mit Ihrem eigenen Abo, und zeigt Ihre restlichen Limits.',
   'tour.chat.how':
     'Öffnen Sie {plus}, wählen Sie in der Leiste {studio}, wählen oder beginnen Sie eine Szene und schreiben Sie in das Feld neben der Bühne.',
-  'tour.chat.open': 'Visualizer öffnen',
+  'tour.chat.open': 'Szenen öffnen',
   'tour.chat.imageAlt':
     'Die Bühne des Studios neben seinem Chat: die Bitte, das Bühnenlicht auf der Snare blitzen zu lassen, die Schritte der Antwort nacheinander abgehakt, Version 2 mit Zurückholen behalten, und das Licht der Bühne, das zu blitzen beginnt, sobald Version 2 spielt.',
   'tour.chat.ask': 'Lass das Bühnenlicht auf der Snare blitzen.',
   'tour.chat.reply':
     'Erledigt: Beide Spots blitzen auf jeder Snare weiß und klingen wieder zu Pink ab.',
 
-  'tour.looks.kicker': 'IHR EIGENER VISUALIZER',
+  'tour.looks.kicker': 'IHRE EIGENE SZENE',
   'tour.looks.title': 'Eigene Darstellungen für das Diagramm',
   'tour.looks.subtitle': 'Ihre Formen, Ihre Farben, Ihre Bewegung',
   'tour.looks.lead':
@@ -866,7 +802,7 @@ const tour: Partial<Dictionary> = {
   'tour.v23.forum':
     'Jeder Forumsbereich zählt ungesehene Aktivität, Probleme zählt offene Probleme, und angefangene Themen und Antworten bleiben gespeichert.',
   'tour.v23.layout':
-    'Visualizer steht am Anfang der Kopfleiste, Online-Medien am Ende. Der Kompaktspieler hält Spielnamen kurz, die Lautstärkeanzeige bleibt stabil, Spiel hinzufügen hält seine Tasten sichtbar und Scrollleisten reichen bis zum Rand.',
+    'Szenen steht am Anfang der Kopfleiste, Online-Medien am Ende. Der Kompaktspieler hält Spielnamen kurz, die Lautstärkeanzeige bleibt stabil, Spiel hinzufügen hält seine Tasten sichtbar und Scrollleisten reichen bis zum Rand.',
 };
 
 export default tour;

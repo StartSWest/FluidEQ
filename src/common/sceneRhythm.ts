@@ -5,6 +5,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import {
+  createDrumNetState,
+  hearDrumNet,
+  restartDrumNet,
+  type IDrumNetState,
+  type IDrumsHeard,
+} from './drumNet';
+import {
   createRhythmClock,
   followClock,
   holdOnset,
@@ -19,14 +26,17 @@ import {
   followBandTops,
   gateRises,
   keepBandFrame,
+  stepHat,
   stepRises,
   tempoStrength,
   type IBandFrame,
 } from './rhythmDrums';
 import {
   createDrumKit,
+  followHitHeight,
   HAT_HALF_LIFE_MS,
   hearKit,
+  hearKitNet,
   KICK_HALF_LIFE_MS,
   quietKit,
   restartKit,
@@ -168,9 +178,17 @@ export interface IRhythmState extends IRhythmClock {
   quietMs: number;
   /** The kick, the snare and the hats (`rhythmKit.ts`). */
   kit: TDrumKit;
+  /**
+   * How tall the kick's and the snare's hits stand on the bands, at the hits
+   * the kit heard, for the beat grid (`beatStrength`).
+   */
+  gridHeights: { kick: number; snare: number };
   section: ISectionState;
   /** The last frames of the two windows' bins, for the drums' rises. */
   spectrumDrums: ISpectrumDrumState;
+  /** The net that hears the kit in the sound's own bins, and its last word. */
+  drumNet: IDrumNetState;
+  drumsHeard: IDrumsHeard;
   /** What the last step heard. */
   step: IRhythmStep;
 }
@@ -222,8 +240,11 @@ export const createRhythmState = (): IRhythmState => ({
   bandTops: new Float32Array(24),
   quietMs: 0,
   kit: createDrumKit(),
+  gridHeights: { kick: 0, snare: 0 },
   section: createSectionState(),
   spectrumDrums: createSpectrumDrumState(),
+  drumNet: createDrumNetState(),
+  drumsHeard: { kick: 0, snare: 0, hat: 0, top: 1 },
   step: { kick: false, snare: false, drumsSinceMs: 60_000, broad: 0 },
 });
 
@@ -255,6 +276,7 @@ const startSong = (state: IRhythmState) => {
   state.frames.length = 0;
   state.bandTops.fill(0);
   state.spectrumDrums = createSpectrumDrumState();
+  restartDrumNet(state.drumNet);
   restartKit(state.kit);
   state.section = {
     ...createSectionState(),
@@ -272,9 +294,14 @@ const listenToDrums = (
   features: { kick: number; snare: number; hat: number },
   bands: readonly number[],
   step: number,
+  /** The sound's own bins, where it has them: the net hears the kit there. */
+  spectrum: IRhythmSpectrum | undefined,
+  elapsedMs: number,
 ) => {
   const sure = state.tempo > 0 && state.confidence >= PATTERN_SURE;
-  const shown = hearKit(
+  // The detectors always listen: the beat's grid is weighed by their hits.
+  // They show the drums too only where there is no net to (`hearKit`).
+  let shown = hearKit(
     state.kit,
     features,
     bands,
@@ -287,7 +314,12 @@ const listenToDrums = (
         }
       : undefined,
     step,
+    !spectrum,
   );
+  if (spectrum) {
+    hearDrumNet(state.drumNet, spectrum, elapsedMs, state.drumsHeard);
+    shown = hearKitNet(state.kit, state.drumsHeard, state.clockMs, step);
+  }
   state.step.kick = shown.kick;
   state.step.snare = shown.snare;
   state.step.drumsSinceMs = Math.min(
@@ -314,6 +346,7 @@ const holdQuiet = (state: IRhythmState, quietMs: number): ISceneRhythm => {
   }
   state.frames.length = 0;
   state.spectrumDrums.frames.length = 0;
+  restartDrumNet(state.drumNet);
   return read(state, false);
 };
 
@@ -370,25 +403,47 @@ export const advanceRhythm = (
     bands,
     state.bandTops,
   );
+  const spectrumDrums = heard.spectrum
+    ? readSpectrumDrums(state.spectrumDrums, state.clockMs, heard.spectrum)
+    : undefined;
+  // Whether this step's snare is a hat: from the spectrum where there is
+  // one, which parts them more cleanly than the bands can.
+  const hat = spectrumDrums
+    ? spectrumDrums.steppedHat
+    : stepHat(state.frames, bands);
   keepBandFrame(state.frames, state.clockMs, bands);
   const drums = drumFeatures(rises);
   state.step.broad = drums.broad;
   listenToDrums(
     state,
-    heard.spectrum
-      ? readSpectrumDrums(state.spectrumDrums, state.clockMs, heard.spectrum)
-      : drums,
+    spectrumDrums ?? drums,
     bands,
+    step,
+    heard.spectrum,
+    elapsedMs,
+  );
+  // The grid counts the bands' rises, so each drum is weighed against how
+  // tall its hits stand on the bands - never against its detector's own
+  // height, which is on the spectrum's scale wherever there is a spectrum.
+  const heights = state.gridHeights;
+  heights.kick = followHitHeight(
+    state.kit,
+    'kick',
+    heights.kick,
+    drums.kick,
+    step,
+  );
+  heights.snare = followHitHeight(
+    state.kit,
+    'snare',
+    heights.snare,
+    drums.snare,
     step,
   );
   holdOnset(state.tempoOnsets, tempoStrength(rises, bands), step);
   keepOnset(
     state.beatOnsets,
-    beatStrength(
-      stepped,
-      state.kit.kick.detector.peak,
-      state.kit.snare.detector.peak,
-    ),
+    beatStrength(stepped, heights.kick, heights.snare, hat),
     step,
   );
   // How hard, not whether: every kick's envelope is 1 at its hit, and the

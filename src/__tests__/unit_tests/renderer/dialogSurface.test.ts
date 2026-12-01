@@ -216,15 +216,9 @@ describe('what stands on the floor', () => {
   // floor — never lighter than a pane ("fix those pane too light").
   it.each([
     ['Library.scss', '.library-grid__tile'],
-    ['Library.scss', '.library-list'],
-    ['Library.scss', '.library-up-next'],
-    ['Library.scss', '.library-empty__card'],
-    ['Games.scss', '.gaming-game'],
-    ['ConfigInspector.scss', '.config-card'],
     ['StudioMaker.scss', '.studio-maker'],
     ['RemoteAudio.scss', '.remote-audio__link-form'],
     ['RemoteAudio.scss', '.remote-audio__link'],
-    ['Karaoke.scss', '.karaoke-playlist'],
   ])('%s fills %s with the card', (sheet, selector) => {
     const card = declarationsOf(compiledCss(sheet), selector);
     expect(card).toContain(
@@ -233,23 +227,154 @@ describe('what stands on the floor', () => {
     expect(card).toContain('radial-gradient(');
   });
 
-  // The control: the box that holds a set keeps its edge alone — the grid
-  // round the Library's tiles is not a card (Ivan: "the grid card, not the
-  // bg").
-  it('leaves the box round a set unfilled', () => {
-    expect(
-      declarationsOf(compiledCss('Library.scss'), '.library-grid'),
-    ).toContain('background: transparent');
+  // The Gaming Lab's profiles and Config's output tiles are flat tiles on
+  // the page's card, with no card inside the card (2026-11-19, the Gaming
+  // Lab and the EQ sub-pages laid out like the Library): the Library's step
+  // of light (`$studio-surface`), no edge, and none of the card's glow.
+  it.each([
+    ['Games.scss', '.gaming-profile'],
+    ['ConfigInspector.scss', '.config-card'],
+  ])('%s stands %s on the Library’s step of light', (sheet, selector) => {
+    const tile = declarationsOf(compiledCss(sheet), selector);
+    // The control: the rule read is the tile's, with its layout in it.
+    expect(tile).toContain('flex-direction: column');
+    expect(tile).toContain(
+      'background: color-mix(in srgb, var(--edge-tint) 5%, transparent)',
+    );
+    expect(tile).not.toContain('radial-gradient(');
+    expect(tile).not.toMatch(SLAB);
+    expect(tile).not.toMatch(/(?:^|;)\s*border:\s*1px/);
   });
 
-  // A control's track is every control's face and edge, the ones each select
-  // and quiet button beside it wears — never the block's grey, and no tint
-  // of the accent: a pale slab with a paler choice in it (Ivan, 2026-09-26:
-  // "not good, too light color"), then an olive track in Rainbow mode's
-  // violet (2026-09-27: "input colors this mess sucks").
-  it('gives a segmented track the controls’ face, and its choice a step of mist', () => {
+  // The Library is one panel with no card inside it - the mockups' "Library
+  // C" (Ivan, 2026-11-15: "no card in the centre or colour, so all three
+  // panes are the same background"): the page's section card, and the rail,
+  // the queue and the status line on its one tone, parted by hairlines.
+  const surfaceOf = (declarations: string) =>
+    ['background', 'border', 'border-radius'].map((property) =>
+      declarations
+        .match(new RegExp(`(?:^|;)\\s*${property}:\\s*([^;]+)`))?.[1]
+        ?.trim(),
+    );
+
+  // The Karaoke's list is flush like the Library's rail (the K1 mockup,
+  // 2026-11-16: "the list is flush like its rail"): the page's card, parted
+  // from the stage by a hairline, and no card of its own.
+  it('stands the Karaoke playlist on the page’s card, like the Library’s rail', () => {
+    const list = declarationsOf(
+      compiledCss('Karaoke.scss'),
+      '.karaoke-playlist',
+    );
+    // The control: the rule read is the list's, with its layout in it.
+    expect(list).toContain('flex-direction: column');
+    expect(list).toContain('background: none');
+    expect(list).toContain('border-right: 1px solid');
+    expect(list).not.toContain('radial-gradient(');
+  });
+
+  // The Library's shelves stand in the studio rail every page with one
+  // shares (`StudioRail`, 2026-11-19), whose column carries the tone and the
+  // hairline; the shelves paint nothing of their own over it.
+  it('stands the whole Library on one panel, the rail on its tone', () => {
+    const rail = declarationsOf(compiledCss('StudioRail.scss'), '.studio-rail');
+    expect(rail).toContain('background: none');
+    expect(rail).toContain('border-right: 1px solid');
+    const shelves = declarationsOf(
+      compiledCss('Library.scss'),
+      '.library-rail',
+    );
+    // The control: the rule read is the shelves', with their layout in it.
+    expect(shelves).toContain('flex-direction: column');
+    expect(shelves).not.toMatch(/(?:^|;)\s*(background|border)(-color)?:/);
+    // No second card drawn behind the shelf and the queue.
+    expect(compiledCss('Library.scss')).not.toContain(
+      '.library-workspace::before',
+    );
+  });
+
+  // The Scenes tab is laid out as the Library is: its rail, pinned, and the
+  // place beside it both stand on the tab's one card with no tone of their
+  // own ("same colour, different"); folded open over the place, the shared
+  // rail takes the menus' opaque floor, and gives it back at rest.
+  it('stands the Scenes rail on the same card as the Scenes place', () => {
+    const plus = compiledCss('PlusRail.scss');
+    const rail = surfaceOf(
+      declarationsOf(plus, '.community--plus .community__rail'),
+    );
+    const place = surfaceOf(
+      declarationsOf(plus, '.community--plus > .community__main'),
+    );
+    expect(place.every((value) => value !== undefined)).toBe(true);
+    expect(place[0]).toBe('none');
+    expect(rail).toEqual(place);
+    const shared = compiledCss('StudioRail.scss');
+    expect(
+      declarationsOf(shared, '.studio-rail-slot.is-folded > .studio-rail'),
+    ).toContain('background: var(--surface-menu-floor)');
+    expect(
+      declarationsOf(
+        shared,
+        '.studio-rail-slot.is-folded > .studio-rail:not(:hover):not(:has(:focus-visible))',
+      ),
+    ).toContain('background: none');
+  });
+
+  // The empty Library stands straight on that card, as the A design draws
+  // the screen - Ivan, 2026-11-15: "make the centre card flat, no card, like
+  // in A".
+  it('draws the empty Library on the content card, with no card of its own', () => {
+    const empty = declarationsOf(
+      compiledCss('Library.scss'),
+      '.library-empty__card',
+    );
+    // The control: the rule read is the empty state's, with its layout in it.
+    expect(empty).toContain('display: grid');
+    expect(empty).not.toMatch(/(?:^|;)\s*(background|border|box-shadow):/);
+  });
+
+  it.each([
+    ['Library.scss', '.library-side'],
+    ['Library.scss', '.library-status'],
+  ])(
+    '%s gives %s no tone of its own on the content card',
+    (sheet, selector) => {
+      expect(declarationsOf(compiledCss(sheet), selector)).toContain(
+        'background: none',
+      );
+    },
+  );
+
+  // The details table stands on the shelf's floor under one hairline, as the
+  // mockup's table does: no card round it.
+  it('draws the Library table as rows under a hairline, not a card', () => {
+    const table = declarationsOf(compiledCss('Library.scss'), '.library-list');
+    expect(table).toContain('border-top: 1px solid');
+    expect(table).not.toContain('radial-gradient(');
+  });
+
+  // The control: the Library's tiles stand straight on the main column, with
+  // no box round the set at all — not filled ("the grid card, not the bg")
+  // and, since 2026-11-15, not edged either ("the grid view has like a double
+  // wrapper ... let the grid cards land on the root container").
+  it('draws no box round the Library’s tiles', () => {
+    const grid = declarationsOf(compiledCss('Library.scss'), '.library-grid');
+    expect(grid).toContain('display: grid');
+    expect(grid).not.toMatch(/(^|;)\s*border(-radius)?:/);
+    expect(grid).not.toMatch(/(^|;)\s*background(-color)?:/);
+  });
+
+  // A control's track is the field's outline holding the choices, with no
+  // fill (the one control theme's step 6, 2026-11-17) — never the block's
+  // grey, and no tint of the accent: a pale slab with a paler choice in it
+  // (Ivan, 2026-09-26: "not good, too light color"), then an olive track in
+  // Rainbow mode's violet (2026-09-27: "input colors this mess sucks"). The
+  // chosen option is lit inside its edge.
+  it('gives a segmented track the field’s outline and no fill, and lights its choice', () => {
     const track = declarationsOf(compiledCss('Dsp.scss'), '.segmented');
-    expect(track).toContain('background: var(--surface-control)');
+    expect(track).toContain('background: none');
+    expect(track).toContain(
+      'border: 1px solid color-mix(in srgb, var(--accent-light) var(--field-edge-share), transparent)',
+    );
     expect(track).not.toContain(BLOCK);
     expect(track).not.toContain('var(--accent)');
     // The EQ mode rows are the same track, with no fill of their own, in the
@@ -264,25 +389,47 @@ describe('what stands on the floor', () => {
       compiledCss('Dsp.scss'),
       '.segmented__option.is-selected',
     );
-    expect(chosen).toContain('background: rgba(214, 233, 247, 0.12)');
+    // CONTROL: the choice does carry a fill, the accent's lit tint, so the
+    // track's "none" is not every option's.
+    expect(chosen).toContain(
+      'background: color-mix(in srgb, var(--accent) 22%, transparent)',
+    );
     expect(chosen).toContain('color: var(--accent-light)');
   });
 
-  // What floats over the karaoke stage's picture keeps a fill, and it is the
-  // card laid over the floor — opaque, and the playlist's own material rather
-  // than the block's grey (Ivan, 2026-09-26: "karaoke fix all those suck ui").
+  // What floats over the karaoke stage's picture keeps an opaque fill, never
+  // the block's grey (Ivan, 2026-09-26: "karaoke fix all those suck ui"),
+  // each on the face the control set gives its kind (2026-11-16/17): the
+  // transport the card laid over the floor, the count-in the dialogs' solid
+  // panel, the folded playlist's pill the floating line button, and the
+  // lyric size inside the stage bar's popover on the menus' floor.
   it.each([
-    '.karaoke-chords',
-    '.karaoke-song__text-size',
-    '.karaoke-playlist__expand',
-    '.karaoke-count-in',
-    '.karaoke-transport',
-  ])('lays the card over the floor under %s', (selector) => {
-    const chip = declarationsOf(compiledCss('Karaoke.scss'), selector);
+    [
+      '.karaoke-transport',
+      'linear-gradient(color-mix(in srgb, color-mix(in srgb, var(--accent) 4%, var(--surface-panel)) 34%, transparent) 0 0), var(--surface-base)',
+    ],
+    ['.karaoke-count-in', 'var(--surface-base)'],
+    ['.karaoke-playlist__expand', 'background: var(--surface-menu)'],
+    ['.karaoke-stage-bar__popover', 'background: var(--surface-menu-floor)'],
+  ])('keeps an opaque face over the picture under %s', (selector, face) => {
+    const floater = declarationsOf(compiledCss('Karaoke.scss'), selector);
+    expect(floater).toContain(face);
+    expect(floater).not.toMatch(SLAB);
+  });
+
+  // The chords are the K1 mockup's chips over the pitch strip (2026-11-16):
+  // the Library's faint surface, the one sounding on the chosen tint, and no
+  // slab of their own.
+  it('draws the chord chips on the Library’s faint surface', () => {
+    const css = compiledCss('Karaoke.scss');
+    const chip = declarationsOf(css, '.karaoke-chords__chip');
     expect(chip).toContain(
-      'color-mix(in srgb, color-mix(in srgb, var(--accent) 4%, var(--surface-panel)) 34%, transparent)',
+      'background: color-mix(in srgb, var(--edge-tint) 5%, transparent)',
     );
-    expect(chip).toContain('var(--surface-base)');
     expect(chip).not.toMatch(SLAB);
+    // CONTROL: the row itself paints nothing, so the chips are what is seen.
+    expect(declarationsOf(css, '.karaoke-chords')).not.toMatch(
+      /(?:^|;)\s*background(-color)?:/,
+    );
   });
 });

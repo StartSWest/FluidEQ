@@ -4,8 +4,7 @@ Copyright (C) <2026> <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import type { CSSProperties } from 'react';
-import { PRODUCT_NAME } from 'common/branding';
+import type { CSSProperties, ReactNode } from 'react';
 import Chevron from '../../icons/Chevron';
 import LookIcon from '../../icons/LookIcon';
 import SceneLookIcon from '../../icons/SceneLookIcon';
@@ -14,6 +13,7 @@ import { formatDuration } from '../../library/player/NowPlayingBar';
 import Marquee from '../../player/Marquee';
 import PlayerIcon from '../../player/PlayerIcon';
 import PlayerSource from '../../player/PlayerSource';
+import { PlayerWordmarkStill } from '../../player/PlayerWordmark';
 import SeekRange from '../../player/SeekRange';
 import { useTranslation } from '../../utils/I18nContext';
 import SignalBrandMark from '../SignalBrandMark';
@@ -33,7 +33,7 @@ import {
   PICTURE_VOLUME,
 } from './playerPictureData';
 import playerAurora from '../../../../assets/tour/player-aurora.jpg';
-import playerSynthwave from '../../../../assets/tour/player-synthwave.jpg';
+import playerHalo from '../../../../assets/tour/player-halo.jpg';
 import '../../styles/MiniPlayer.scss';
 
 /**
@@ -49,10 +49,11 @@ import '../../styles/MiniPlayer.scss';
  * `playerPictureData.ts`, at the player's own width, and the slide scales it.
  *
  * ONLY THE VISUALIZERS ARE STILLS: the aurora scene behind the whole player,
- * and the Synthwave look in its panel — a scene is drawn by the graphics
+ * and the Halo look in its panel — a scene is drawn by the graphics
  * card and a look from the live sound, neither of which a slide has
- * (`assets/tour/player-aurora.jpg`, `player-synthwave.jpg`, taken from the
- * player's harness with every control hidden).
+ * (`assets/tour/player-aurora.jpg`, taken from the player's harness with
+ * every control hidden; `player-halo.jpg`, the look alone on the whole-app
+ * harness's graph — solo, no grid — cut to the panel's 8:3).
  *
  * Nothing in it can be pressed, focused or read out: the slide gives it
  * `inert` and `aria-hidden` and says what it shows in words.
@@ -81,8 +82,7 @@ const PictureTitle = () => {
         </div>
       </div>
       <span className="player-title__handle">
-        <span className="player-title__line" />
-        <span className="player-title__name">{PRODUCT_NAME}</span>
+        <PlayerWordmarkStill />
         <span className="player-title__line" />
       </span>
       <div className="player-title__controls">
@@ -134,20 +134,12 @@ const PictureHero = ({ picture }: { picture: TPlayerPicture }) => {
     <section className={`player-hero${isScene ? ' has-scene' : ''}`}>
       {!isScene && (
         <div className="player-hero__view">
-          <img className="player-picture__still" src={playerSynthwave} alt="" />
+          <img className="player-picture__still" src={playerHalo} alt="" />
         </div>
       )}
       <div className="player-hero__shade" />
       <div className="player-hero__top">
-        <span className="player-hero__keys">
-          <button
-            type="button"
-            className="player-hero__key"
-            aria-label={t('graph.view.fullscreen')}
-          >
-            <PlayerIcon name="expand" />
-          </button>
-        </span>
+        <span className="player-hero__keys" />
       </div>
       <div className="player-hero__now">
         <span className="player-hero__art">
@@ -280,7 +272,7 @@ const PictureDock = ({ picture }: { picture: TPlayerPicture }) => {
                       palette="auto"
                     />
                     <span className="graph-look-name">
-                      {t('graph.styleName.synthwave')}
+                      {t('graph.styleName.halo')}
                     </span>
                   </>
                 )}
@@ -298,13 +290,20 @@ const PictureDock = ({ picture }: { picture: TPlayerPicture }) => {
  * One Compact player at its own size, 480 CSS pixels wide, over a scene on
  * the Backdrop with its bands open (`scene`) or with a standard look in its
  * panel and its Tone open (`look`), laid out `zoom` times that size.
+ *
+ * Behind a `scene` player stands `still`, the aurora's picture unless the
+ * caller says otherwise. The Studio's stage passes `null` and draws the
+ * scene being made under the player instead (`StudioStagePlayer`), so the
+ * frost and the shade the player lays over its stage fall on that scene.
  */
 export default function PlayerPicture({
   picture,
   zoom,
+  still = <img className="player-picture__still" src={playerAurora} alt="" />,
 }: {
   picture: TPlayerPicture;
   zoom: number;
+  still?: ReactNode;
 }) {
   const isScene = picture === 'scene';
   return (
@@ -315,7 +314,7 @@ export default function PlayerPicture({
             className="player-stage has-scene"
             style={PICTURE_STAGE_LAYER as CSSProperties}
           >
-            <img className="player-picture__still" src={playerAurora} alt="" />
+            {still}
           </div>
         )}
         <PictureTitle />

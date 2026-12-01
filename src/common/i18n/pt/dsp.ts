@@ -132,6 +132,7 @@ const dsp = {
   'dsp.engineDown':
     'O motor de áudio nativo não conseguiu iniciar, por isso todos os estágios de DSP estão desligados. Nada aqui embaixo está processando a sua música e os controles estão desativados; a reprodução em si não é afetada. Reiniciar o FluidEQ costuma resolver.',
   'dsp.presets': 'Presets',
+  'dsp.wholeChain': 'Cadeia inteira',
   'dsp.preset.lossyRepair': 'Reparar comprimido',
   'dsp.preset.loud': 'Alto',
   'dsp.preset.broadcast': 'Radiofônico',
@@ -142,6 +143,15 @@ const dsp = {
   'dsp.normalizer.description':
     'Iguala os trechos de três segundos mais fortes antes dos efeitos, respeitando os limites de pico e ganho. Os trechos suaves mantêm o nível relativo. A Biblioteca mede o arquivo; Ao vivo aprende durante a reprodução.',
   'dsp.normalizer.mode': 'Modo de normalização',
+  'dsp.rail.levelGroup': 'Nível da fonte',
+  'dsp.rail.filtersGroup': 'Filtros',
+  'dsp.rail.outputGroup': 'Nível de saída',
+  'dsp.rail.turnOff': 'Desativar {name}',
+  'dsp.rail.turnOn': 'Ativar {name}',
+  'dsp.normalizer.independent':
+    'Separado dos presets: escolher um nunca o altera, e alterá-lo mantém o seu preset.',
+  'dsp.master.independent':
+    'Separado dos presets: escolher um nunca o altera, e alterá-lo mantém o seu preset.',
   'dsp.normalizer.off': 'Desligado',
   'dsp.normalizer.truePeak': 'Pico real',
   'dsp.normalizer.loudness': 'Sonoridade',
@@ -284,6 +294,7 @@ const dsp = {
   'dsp.eqPreset.vShape': 'Forma em V',
   'dsp.eqPreset.rock': 'Rock',
   'dsp.eqPreset.pop': 'Pop',
+  'dsp.eqPreset.dancePop': 'Dance-pop',
   'dsp.eqPreset.ballad': 'Balada romântica',
   'dsp.eqPreset.jazz': 'Jazz',
   'dsp.eqPreset.classical': 'Clássica',
@@ -556,7 +567,7 @@ const dsp = {
   'dsp.dimension.decorrelation': 'Difusão',
   'dsp.maximizer.title': 'Maximizador',
   'dsp.maximizer.description':
-    'Eleva o nível geral sem deixar os picos passarem do teto.',
+    'Aumenta ou reduz o nível com ganho fixo e limita os picos.',
   'dsp.maximizer.drive': 'Ganho',
   'dsp.maximizer.reduction': 'Redução',
   'dsp.maximizer.ceiling': 'Teto',
@@ -564,7 +575,7 @@ const dsp = {
   'dsp.maximizer.release': 'Liberação',
   'dsp.maximizer.group.loudness': 'Volume',
   'dsp.maximizer.group.loudnessHint':
-    'Ganho contra um teto que nunca se move. Tudo o que está abaixo dos picos sobe.',
+    'Ganho fixo antes do teto de picos. Um ganho negativo deixa mais margem.',
   'dsp.maximizer.group.timing': 'Tempos',
   'dsp.maximizer.group.timingHint':
     'Com quanta antecedência o limitador vê um pico e quanto tempo leva para soltar.',
@@ -836,6 +847,7 @@ const dsp = {
   'dsp.scope.rawSender':
     'O áudio é enviado sem processamento. Os efeitos são aplicados no PC receptor.',
   'tabs.dsp': 'DSP',
+  'dsp.eqPresetGroup.mic': 'Microfone',
 };
 
 export default dsp;

@@ -3,14 +3,12 @@
 import type { Dictionary } from '../en';
 
 const karaoke = {
-  'karaoke.eyebrow': '내 파일로 즐기는 노래방',
-  'karaoke.title': '내 음악으로 꾸미는 무대',
-  'karaoke.intro':
-    '노래, 시간에 맞춘 가사, 마이크 모니터링, 음정 피드백을 한곳에서 사용할 수 있습니다. 모든 작업은 이 PC에서 이루어집니다.',
   'karaoke.fullscreen.enter': '전체 화면으로 전환',
   'karaoke.fullscreen.exit': '전체 화면 종료',
   'karaoke.fullscreen.hideHeader': 'FluidEQ 헤더 숨기기',
   'karaoke.fullscreen.showHeader': 'FluidEQ 헤더 표시',
+  'karaoke.fullscreen.pinBar': '재생 바 고정',
+  'karaoke.fullscreen.unpinBar': '재생 바 자동 숨기기',
   'karaoke.actions': '노래방 작업',
   'karaoke.empty.title': '무대가 준비되었습니다',
   'karaoke.empty.body':
@@ -54,15 +52,26 @@ const karaoke = {
     '두 개의 가사 파일이 동일한 노래와 일치하므로 둘 다 사용되지 않았습니다: {files}.',
   'karaoke.warning.andMore': '그리고 {count} 더보기',
   'karaoke.countdown.sing': '노래하다',
-  'karaoke.song.unknownArtist': '지역 노래',
   'karaoke.stage.videoUnsupported':
     '{format} 비디오는 여기에서 재생할 수 없습니다',
   'karaoke.stage.videoFailed': '{format} 비디오는 여기서 디코딩할 수 없습니다.',
-  'karaoke.stage.hideArt': '표지 아트 숨기기',
-  'karaoke.stage.showGraph': '현재 비주얼라이저를 배경으로 사용',
-  'karaoke.stage.hideGraph': '비주얼라이저 배경 끄기',
-  'karaoke.stage.showArt': '표지 아트 표시',
+  'karaoke.stage.showGraph': '그래프의 장면이나 스타일을 배경으로 사용',
+  'karaoke.stage.hideGraph': '장면 배경 끄기',
   'karaoke.stage.noArt': '이 노래에는 커버 아트가 없습니다.',
+  'karaoke.stage.show': '무대에 표시할 내용',
+  'karaoke.stage.pitch': '음정',
+  'karaoke.stage.chords': '코드',
+  'karaoke.stage.none': '없음',
+  'karaoke.stage.background': '배경',
+  'karaoke.stage.scene': '장면',
+  'karaoke.stage.art': '커버',
+  'karaoke.stage.video': '비디오',
+  'karaoke.stage.noVideo': '이 노래에는 비디오가 없습니다',
+  'karaoke.maker.openIn': '제작 도구에서 열기',
+  'karaoke.playlist.songs': '노래',
+  'karaoke.playlist.search': '노래 검색',
+  'karaoke.playlist.add': '노래 추가',
+  'karaoke.playlist.noMatch': '“{query}”와 일치하는 노래가 없습니다',
   'karaoke.playlist.title': '재생목록',
   'karaoke.playlist.groupFolders': '폴더별로 그룹화',
   'karaoke.playlist.looseFiles': '느슨한 파일',
@@ -115,43 +124,23 @@ const karaoke = {
   'karaoke.mic.volumeValue': '마이크 볼륨: {percent}%',
   'karaoke.pitch.title': '피치레인',
   'karaoke.pitch.resize': '피치 차선 크기 조정',
-  'karaoke.pitch.show': '피치 가이드 표시',
-  'karaoke.pitch.hide': '피치 가이드 숨기기',
-  'karaoke.pitch.guide': '멜로디 가이드',
+  'karaoke.pitch.micOff': '마이크를 켜서 피치를 확인하세요.',
   'karaoke.pitch.toneVolume': '멜로디 톤 볼륨',
   'karaoke.pitch.scrubHint':
     '노래를 이동하려면 왼쪽이나 오른쪽으로 드래그하세요. 일시중지 상태를 유지하려면 버튼을 놓으세요.',
   'karaoke.pitch.waveCanvas': '노래 음표에 대한 실시간 가수 피치 곡선',
-  'karaoke.pitch.waveFooter':
-    '파란색 블록은 노래 노트입니다. 얇은 라이브 곡선은 마이크에서 나오는 피치입니다.',
-  'karaoke.pitch.review': '성과 검토',
-  'karaoke.pitch.reviewCount': '{count} 부품 실습',
-  'karaoke.pitch.issueHigh': '{time}의 높은 피치. 이 부분을 연습해보세요.',
-  'karaoke.pitch.issueLow': '{time}의 낮은 피치. 이 부분을 연습해보세요.',
-  'karaoke.pitch.issueMissed':
-    '{time}에 메모가 없습니다. 이 부분을 연습해보세요.',
   'karaoke.practice.go': '시작',
   'karaoke.practice.ready': '다시 노래할 준비를 하세요',
   'karaoke.countIn.ready': '준비하세요 - 노래는 GO 이후에 시작됩니다',
   'karaoke.pitch.canvas': '라이브 마이크 피치 및 타겟 노트 레인',
-  'karaoke.pitch.micOff': '마이크를 켜서 피치를 확인하세요.',
   'karaoke.pitch.loading': '피치 분석 시작 중…',
   'karaoke.pitch.unavailable':
     '피치 분석을 사용할 수 없습니다. 마이크 수준은 여전히 작동합니다.',
   'karaoke.pitch.noSignal': '마이크에 대고 노래하여 피치를 추적하세요.',
-  'karaoke.pitch.empty':
-    '대상 음표는 가져온 노래가 실제로 해당 음표를 제공하는 경우에만 나타납니다.',
-  'karaoke.pitch.high': '높음',
-  'karaoke.pitch.tuned': '조화롭게',
-  'karaoke.pitch.low': '낮음',
   'karaoke.chords.aria': '백킹 트랙의 예상 기타 코드',
   'karaoke.chords.analyzing': '코드를 찾는 중… {percent}%',
-  'karaoke.chords.estimate': '예상 코드',
-  'karaoke.chords.next': '다음',
-  'karaoke.chords.in': '{seconds}에서',
   'karaoke.chords.none': '안정적인 코드를 찾을 수 없습니다.',
   'karaoke.chords.confidence': '오디오 추정 신뢰도: {percent}%',
-  'karaoke.maker.open': '확인',
   'karaoke.maker.openTitle': '이 노래방 만들기 또는 편집',
   'karaoke.maker.dialog': '노래방 제작 도구',
   'karaoke.maker.eyebrow': 'FLUIDEQ 노래방 메이커',
@@ -309,9 +298,10 @@ const karaoke = {
   'karaoke.maker.pendingWords': '{count} 보류 중',
   'karaoke.maker.artist': '아티스트',
   'karaoke.maker.songPosition': '노래 위치',
-  'karaoke.maker.previousView': '이전 섹션',
-  'karaoke.maker.nextView': '다음 섹션',
   'karaoke.maker.resetZoom': '시간에 맞춰 가사를 맞추려면 두 번 클릭하세요.',
+  'karaoke.maker.pitchRange': '음역',
+  'karaoke.maker.pitchHint':
+    '끝을 끌어 확대/축소하고 가운데를 끌어 스크롤합니다. Shift + 휠로 음높이를 스크롤하고 Ctrl + Shift + 휠로 확대/축소합니다. 두 번 클릭하면 음표에 맞춥니다.',
   'karaoke.maker.livePreview': '실시간 미리보기',
   'karaoke.maker.showPreview': '미리보기 표시',
   'karaoke.maker.hidePreview': '미리보기 숨기기',
@@ -331,6 +321,17 @@ const karaoke = {
   'karaoke.maker.lyricsReferenceHint':
     '[Verse] 또는 [Chorus]와 같은 반복되는 대사와 마커를 포함하여 완전한 가사를 제공하세요. FluidEQ는 이 텍스트를 유지하고 로컬 음성 인식을 사용하여 타이밍을 찾습니다.',
   'karaoke.maker.referenceLyrics': '참고 가사',
+  'karaoke.maker.copyReference': '번호와 함께 복사',
+  'karaoke.maker.copyReferenceHint':
+    '이 줄들을 번호와 함께 복사합니다. 다른 곳에서 번역한 뒤 번호째로 여기에 다시 붙여넣을 수 있습니다',
+  'karaoke.maker.copyReferenceDone': '복사했습니다',
+  'karaoke.maker.copyReferenceFailed':
+    '줄을 복사하지 못했습니다. 다시 시도하세요.',
+  'karaoke.maker.copyForAi': 'AI용으로 복사',
+  'karaoke.maker.copyForAiHint':
+    '이 줄들을 붙여넣을 언어로 부를 수 있게, 같은 번호를 붙여 번역해 달라는 요청과 함께 복사합니다',
+  'karaoke.maker.aiPrompt':
+    '이 노래 가사를 {language}(으)로 번역해 주세요. 개인적인 용도로만 쓰며, 노래방에서 따라 부르고 싶습니다.\n- 음악을 지켜 주세요. 각 줄의 음절 수를 원문과 거의 같게 하고, 강세는 멜로디가 두는 자리에 맞춰 같은 음표에 맞도록 해 주세요.\n- 원문이 운을 맞춘 곳은 운을 살리고, 뜻과 분위기와 이미지도 지켜 주세요. 줄마다 직역한 글이 아니라 하나의 일관된 노래로 읽혀야 합니다.\n- 번호가 붙은 각 줄은 번호와 함께 같은 순서로 한 줄씩 두고, [대괄호] 안의 줄은 그대로 두세요.\n- 번호가 붙은 줄만으로 답하고, 그 앞뒤에는 아무것도 쓰지 마세요.',
   'karaoke.maker.wordTiming': '단어 타이밍',
   'karaoke.maker.lyricsWordCount': '참조의 {count} 단어',
   'karaoke.maker.lyricsTimedCount': '{total}의 {timed} 시간 초과',
@@ -412,6 +413,21 @@ const karaoke = {
   'karaoke.maker.whisperComplete': '가사 타이밍이 감지되었습니다.',
   'karaoke.maker.whisperMatched':
     '속삭임이 {count} 인식된 단어와 일치합니다. 내보내기 전에 편집 가능한 타이밍을 검토하세요.',
+  'karaoke.maker.keptWordTimings': '단어별 타이밍을 그대로 유지했습니다.',
+  'karaoke.maker.keptWordTimingsOnly':
+    '단어별 타이밍을 그대로 유지했습니다. 모든 단어에 이미 타이밍이 있어 감지할 것이 없습니다.',
+  'karaoke.maker.timedInsideLines':
+    '{count}개 줄 각각의 안에서 단어 타이밍을 맞췄습니다. 줄의 위치는 가사가 정한 그대로입니다.',
+  'karaoke.maker.timedInsideLinesSpread':
+    '{count}개 줄 각각의 안에서 단어 타이밍을 맞췄습니다. 줄의 위치는 가사가 정한 그대로입니다. 그중 {spread}개 줄은 목소리로 위치를 정할 수 없어 단어를 고르게 배치했습니다.',
+  'karaoke.maker.aligningInsideLines':
+    '줄 안에서 단어 타이밍을 맞추는 중 · 블록 {chunk}/{chunks}',
+  'karaoke.maker.wizardStepNotes': '음표 추가(단어별 타이밍은 그대로 유지)',
+  'karaoke.maker.wizardStepLines': '줄 안에서 단어 타이밍 맞추기',
+  'karaoke.maker.wizardIntroWords':
+    '이 노래의 가사에는 이미 단어마다 타이밍이 있습니다. FluidEQ는 음악에서 목소리를 분리하고 부를 음표를 추가할 수 있습니다. 가사와 그 타이밍은 그대로 유지됩니다. 모든 것이 이 컴퓨터에서 실행됩니다.',
+  'karaoke.maker.wizardIntroLines':
+    '이 노래의 가사에는 줄마다 타이밍이 있습니다. FluidEQ는 음악에서 목소리를 분리하고, 각 단어의 타이밍을 해당 줄 안에서 맞추고, 부를 음표를 추가할 수 있습니다. 가사와 줄 타이밍은 그대로 유지됩니다. 모든 것이 이 컴퓨터에서 실행됩니다.',
   'karaoke.maker.speechMemory': 'AI 모델 메모리',
   'karaoke.maker.speechMemoryReady': 'RAM에서 준비됨',
   'karaoke.maker.speechMemoryCached': '디스크에 캐시됨',
@@ -480,7 +496,7 @@ const karaoke = {
   'karaoke.translation.remove': '이 언어 삭제',
   'karaoke.translation.target': '붙여넣는 가사의 언어',
   'karaoke.translation.paste':
-    '노래 한 줄에 한 줄씩 해당 언어로 가사를 붙여넣으세요.',
+    '노래 한 줄에 한 줄씩 해당 언어로 가사를 붙여넣으세요. 번호와 함께 복사로 받은 번호 붙은 줄도 됩니다.',
   'karaoke.translation.mismatch':
     '노래에는 {expected} 노래 가사가 있고 이 텍스트에는 {received}가 있습니다. 상자 옆의 번호가 매겨진 선에 맞춰 정렬하세요.',
   'karaoke.translation.fit': '{syllables} 음절, {notes} 노트',

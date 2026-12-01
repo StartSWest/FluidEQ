@@ -4,11 +4,16 @@ import {
   type IpcMainEvent,
   type IpcMainInvokeEvent,
 } from 'electron';
+import log from 'electron-log';
+import { readSceneFailureEntry } from '../../common/sceneFailureLog';
+import { logSceneFailure } from '../sceneFailures';
+import { isSceneCameraControl } from '../../common/sceneCameraControl';
 import { isScenePerformance } from '../../common/scenePerformance';
 import {
   WALLPAPER,
   isWallpaperDaylight,
   isWallpaperLookId,
+  isWallpaperPause,
   isWallpaperStart,
   isWallpaperStop,
   isWallpaperTuningMap,
@@ -55,17 +60,34 @@ const registerWallpaperIpc = (
   ipcMain.handle(
     WALLPAPER.start,
     ownerOnly((raw) => {
-      if (isWallpaperStart(raw)) {
-        manager.start(raw);
+      // A request this main cannot read is refused out loud: answered with
+      // the state as it was, the dialog took "nothing changed" for success
+      // and closed, and the desktop stayed as it was with nothing said.
+      if (!isWallpaperStart(raw)) {
+        log.warn('Desktop background: a start request of an unknown shape.');
+        throw new Error('Not a desktop background request.');
       }
+      manager.start(raw);
     }),
   );
   ipcMain.handle(
     WALLPAPER.stop,
     ownerOnly((raw) => {
-      if (isWallpaperStop(raw)) {
-        manager.stop(raw);
+      if (!isWallpaperStop(raw)) {
+        log.warn('Desktop background: a stop request of an unknown shape.');
+        throw new Error('Not a desktop background request.');
       }
+      manager.stop(raw);
+    }),
+  );
+  ipcMain.handle(
+    WALLPAPER.pause,
+    ownerOnly((raw) => {
+      if (!isWallpaperPause(raw)) {
+        log.warn('Desktop background: a pause request of an unknown shape.');
+        throw new Error('Not a desktop background request.');
+      }
+      manager.pause(raw);
     }),
   );
   ipcMain.handle(
@@ -100,6 +122,11 @@ const registerWallpaperIpc = (
         manager.setPerformance(raw);
       }
     }),
+    onWindowMessage(WALLPAPER.cameraControl, (event, raw: unknown) => {
+      if (fromOwner(event) && isSceneCameraControl(raw)) {
+        manager.setCameraControl(raw);
+      }
+    }),
     onWindowMessage(WALLPAPER.tuning, (event, raw: unknown) => {
       if (fromOwner(event) && isWallpaperTuningMap(raw)) {
         manager.setTuning(raw);
@@ -115,6 +142,22 @@ const registerWallpaperIpc = (
         manager.setGraphDaylight(raw);
       }
     }),
+    onWindowMessage(WALLPAPER.brightnessDaylight, (event, raw: unknown) => {
+      // A number only: Brightness is never the clock.
+      if (
+        fromOwner(event) &&
+        typeof raw === 'number' &&
+        isWallpaperDaylight(raw)
+      ) {
+        manager.setBrightnessDaylight(raw);
+      }
+    }),
+    // The window's language, for the words a desktop page shows (its view
+    // reset): as main has it now, and again whenever the window changes it.
+    (() => {
+      manager.setLocale(deps.locale());
+      return deps.onLocale(manager.setLocale);
+    })(),
     onWindowMessage(WALLPAPER.audio, (event, raw: unknown) => {
       if (fromOwner(event)) {
         manager.acceptAudio(raw);
@@ -131,6 +174,19 @@ const registerWallpaperIpc = (
         manager.surfaceFailed(surface, reason);
       }
     }),
+    // What the page's scene loop saw, named by the look this monitor shows:
+    // the page itself knows only the pack.
+    onWindowMessage(WALLPAPER.sceneFailure, (event, raw: unknown) => {
+      const surface = surfaceOf(event);
+      const entry = readSceneFailureEntry(raw);
+      if (surface && entry) {
+        logSceneFailure({
+          ...entry,
+          lookId: surface.lookId,
+          surface: 'desktop',
+        });
+      }
+    }),
     onWindowMessage(WALLPAPER.drawn, (event, generation: unknown) => {
       const surface = surfaceOf(event);
       if (!surface) {
@@ -140,7 +196,9 @@ const registerWallpaperIpc = (
         manager.failUnowned();
         return;
       }
-      surface.drawn(generation);
+      if (surface.drawn(generation)) {
+        manager.surfaceDrawn(surface);
+      }
     }),
   ];
 
@@ -156,6 +214,7 @@ const registerWallpaperIpc = (
       WALLPAPER.state,
       WALLPAPER.start,
       WALLPAPER.stop,
+      WALLPAPER.pause,
       WALLPAPER.bootstrap,
       WALLPAPER.requestAudio,
     ].forEach((channel) => ipcMain.removeHandler(channel));

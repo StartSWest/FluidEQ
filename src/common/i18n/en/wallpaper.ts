@@ -1,25 +1,37 @@
 const wallpaper = {
   'wallpaper.action': 'Set as desktop background',
+  'wallpaper.scene.onDesktop': 'On your desktop',
+  'wallpaper.scene.another': 'Set on another monitor',
   'wallpaper.title': 'Desktop background',
   'wallpaper.description':
-    'Keep this visualizer behind your desktop icons, moving with your music or calmly on its own.',
+    'Keep this scene behind your desktop icons, moving with your music or calmly on its own.',
   'wallpaper.manage.description':
     'What each monitor shows behind your desktop icons.',
   'wallpaper.manage.empty':
     'Every monitor is showing its ordinary Windows background.',
   'wallpaper.monitors': 'Monitors',
   'wallpaper.monitors.hint':
-    'Pick where it plays. Each monitor can show a visualizer of its own.',
+    'Pick where it plays. Each monitor can show a scene of its own.',
   'wallpaper.monitors.all': 'All monitors',
   'wallpaper.monitor.name': 'Monitor {number}',
   'wallpaper.monitor.primary': 'Primary',
   'wallpaper.monitor.size': '{width} × {height}',
   'wallpaper.monitor.ordinary': 'Windows background',
   'wallpaper.monitor.disconnected': 'Disconnected monitor',
-  'wallpaper.visualizer.unknown': 'Visualizer',
+  'wallpaper.visualizer.unknown': 'Scene',
   'wallpaper.pauseOnBattery': 'Pause on battery power',
   'wallpaper.pauseOnBattery.hint':
     'Saves power when this computer is unplugged.',
+  'wallpaper.frameRate': 'Frame rate',
+  'wallpaper.frameRate.hint':
+    'How often your desktop scenes are drawn. 30 is smooth and light on your PC.',
+  'wallpaper.frameRate.thirty': '30 fps',
+  'wallpaper.frameRate.sixty': '60 fps',
+  'wallpaper.frameRate.display': 'Display',
+  'wallpaper.frameRate.thirty.hint': 'Smooth, and light on your PC',
+  'wallpaper.frameRate.sixty.hint': 'Smoother, for twice the work',
+  'wallpaper.frameRate.display.hint':
+    'Every frame your monitor shows; 60 on battery',
   'wallpaper.motion': 'Motion',
   'wallpaper.motion.music': 'With the music',
   'wallpaper.motion.music.hint': 'Moves to whatever is playing.',
@@ -31,6 +43,14 @@ const wallpaper = {
     'Shows the scene the graph is showing and changes with it, whether you pick it or automatic switching does. While the graph shows a style instead, this screen keeps the last scene.',
   'wallpaper.follow.choice':
     'The chosen monitors change with the graph’s scene, whether you pick it or automatic switching does, and keep the last one while the graph shows a style.',
+  'wallpaper.daylight': 'Time of day',
+  'wallpaper.daylight.hint':
+    'For a monitor that doesn’t follow the graph: a time of day you set, the app’s Brightness, or the computer’s clock.',
+  'wallpaper.daylight.following':
+    'This monitor follows the graph, so it takes the graph’s time of day.',
+  'wallpaper.interactive': 'Interactive',
+  'wallpaper.interactive.hint':
+    'Answers your mouse on the empty desktop, as on the graph.',
   'wallpaper.cancel': 'Cancel',
   'wallpaper.done': 'Done',
   'wallpaper.start': 'Set background',
@@ -38,6 +58,10 @@ const wallpaper = {
   'wallpaper.retry': 'Try again',
   'wallpaper.stop': 'Stop',
   'wallpaper.stopAll': 'Stop all',
+  'wallpaper.pause': 'Pause',
+  'wallpaper.resume': 'Resume',
+  'wallpaper.pauseAll': 'Pause all',
+  'wallpaper.resumeAll': 'Resume all',
   'wallpaper.manage': 'Manage',
   'wallpaper.phase.playing': 'Playing',
   'wallpaper.phase.starting': 'Starting',
@@ -62,17 +86,17 @@ const wallpaper = {
   'wallpaper.error.notEntitled':
     'This scene isn’t yours yet. Get it in the Gallery to put it on your desktop.',
   'wallpaper.error.missingScene':
-    'This visualizer is no longer installed. Add it again and retry.',
+    'This scene is no longer installed. Add it again and retry.',
   'wallpaper.error.refused':
-    "This visualizer failed on this computer's graphics. Set it again to try it once more.",
+    "This scene failed on this computer's graphics. Set it again to try it once more.",
   'wallpaper.error.missingDisplay':
     'That monitor is disconnected. Its background returns when it is plugged back in.',
   'wallpaper.error.host':
-    'Windows could not place the visualizer on the desktop. Try again.',
+    'Windows could not place the scene on the desktop. Try again.',
   'wallpaper.error.renderer':
-    'The visualizer could not draw on the desktop. Try again.',
+    'The scene could not draw on the desktop. Try again.',
   'wallpaper.error.audio':
-    'The desktop visualizer lost its music signal. Try again.',
+    'The desktop scene lost its music signal. Try again.',
 } as const;
 
 export default wallpaper;

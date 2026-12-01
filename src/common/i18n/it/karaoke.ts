@@ -23,14 +23,13 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.import.clearTitle': 'Rimuovere tutti i brani dal karaoke?',
   'karaoke.import.clearBody':
     'La riproduzione si fermerà e l’intera playlist del karaoke verrà svuotata. I file rimarranno su questo computer.',
-  'karaoke.eyebrow': 'KARAOKE LOCALE',
-  'karaoke.title': 'Un palco costruito intorno alla tua musica',
-  'karaoke.intro':
-    'Questo spazio riunirà brani, testi sincronizzati, monitoraggio del microfono e guida dell’intonazione, tutto in locale sul tuo PC.',
   'karaoke.fullscreen.enter': 'Passa a schermo intero',
   'karaoke.fullscreen.exit': 'Esci da schermo intero',
   'karaoke.fullscreen.hideHeader': 'Nascondi l’intestazione FluidEQ',
   'karaoke.fullscreen.showHeader': 'Mostra l’intestazione FluidEQ',
+  'karaoke.fullscreen.pinBar': 'Fissa la barra di riproduzione',
+  'karaoke.fullscreen.unpinBar':
+    'Lascia che la barra di riproduzione si nasconda',
   'karaoke.actions': 'Azioni karaoke',
   'karaoke.empty.title': 'Il palco è pronto',
   'karaoke.empty.body':
@@ -75,16 +74,27 @@ const karaoke: Partial<Dictionary> = {
     'Due file di testo corrispondevano allo stesso brano, quindi non ne è stato usato nessuno: {files}.',
   'karaoke.warning.andMore': 'e altri {count}',
   'karaoke.countdown.sing': 'Canta',
-  'karaoke.song.unknownArtist': 'Brano locale',
   'karaoke.stage.videoUnsupported':
     'Non è possibile riprodurre video {format} qui',
   'karaoke.stage.videoFailed':
     'Non è stato possibile decodificare il video {format} qui',
-  'karaoke.stage.hideArt': 'Nascondi la copertina',
-  'karaoke.stage.showGraph': 'Usa il visualizzatore attuale come sfondo',
-  'karaoke.stage.hideGraph': 'Disattiva lo sfondo con visualizzatore',
-  'karaoke.stage.showArt': 'Mostra la copertina',
+  'karaoke.stage.showGraph': 'Usa la scena o lo stile del grafico come sfondo',
+  'karaoke.stage.hideGraph': 'Disattiva lo sfondo con la scena',
   'karaoke.stage.noArt': 'Questo brano non ha una copertina',
+  'karaoke.stage.show': 'Cosa mostra il palco',
+  'karaoke.stage.pitch': 'Intonazione',
+  'karaoke.stage.chords': 'Accordi',
+  'karaoke.stage.none': 'Nessuno',
+  'karaoke.stage.background': 'Sfondo',
+  'karaoke.stage.scene': 'Scena',
+  'karaoke.stage.art': 'Copertina',
+  'karaoke.stage.video': 'Video',
+  'karaoke.stage.noVideo': 'Questo brano non ha un video',
+  'karaoke.maker.openIn': 'Apri nel Creatore',
+  'karaoke.playlist.songs': 'Brani',
+  'karaoke.playlist.search': 'Cerca brani',
+  'karaoke.playlist.add': 'Aggiungi brani',
+  'karaoke.playlist.noMatch': 'Nessun brano corrisponde a «{query}»',
   'karaoke.playlist.title': 'Scaletta',
   'karaoke.playlist.groupFolders': 'Raggruppa per cartella',
   'karaoke.playlist.looseFiles': 'File non raggruppati',
@@ -137,48 +147,26 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.mic.volumeValue': 'Volume microfono: {percent}%',
   'karaoke.pitch.title': 'Traccia dell’intonazione',
   'karaoke.pitch.resize': 'Ridimensiona la traccia dell’intonazione',
-  'karaoke.pitch.show': 'Mostra la guida dell’intonazione',
-  'karaoke.pitch.hide': 'Nascondi la guida dell’intonazione',
-  'karaoke.pitch.guide': 'Guida melodica',
+  'karaoke.pitch.micOff': 'Attiva il microfono per vedere la tua intonazione.',
   'karaoke.pitch.toneVolume': 'Volume del tono melodia',
   'karaoke.pitch.scrubHint':
     'Trascina a sinistra o a destra per spostarti nel brano; rilascia per restare in pausa.',
   'karaoke.pitch.waveCanvas':
     'Curva in tempo reale dell’intonazione del cantante sulle note del brano',
-  'karaoke.pitch.waveFooter':
-    'I blocchi blu sono le note del brano; la sottile curva dal vivo è l’intonazione rilevata dal microfono.',
-  'karaoke.pitch.review': 'Riepilogo esibizione',
-  'karaoke.pitch.reviewCount': '{count} parti da esercitare',
-  'karaoke.pitch.issueHigh':
-    'Intonazione alta a {time}. Esercitati su questa parte.',
-  'karaoke.pitch.issueLow':
-    'Intonazione bassa a {time}. Esercitati su questa parte.',
-  'karaoke.pitch.issueMissed':
-    'Note mancate a {time}. Esercitati su questa parte.',
   'karaoke.practice.go': 'VIA!',
   'karaoke.practice.ready': 'Preparati a cantare di nuovo',
   'karaoke.countIn.ready': 'Preparati: il brano inizia dopo VIA',
   'karaoke.pitch.canvas':
     'Traccia dal vivo del microfono e delle note obiettivo',
-  'karaoke.pitch.micOff': 'Attiva il microfono per vedere la tua intonazione.',
   'karaoke.pitch.loading': 'Avvio dell’analisi dell’intonazione…',
   'karaoke.pitch.unavailable':
     'L’analisi dell’intonazione non è disponibile. Il livello del microfono continua a funzionare.',
   'karaoke.pitch.noSignal':
     'Canta nel microfono per tracciare la tua intonazione.',
-  'karaoke.pitch.empty':
-    'Le note obiettivo appariranno solo se il brano importato le contiene davvero.',
-  'karaoke.pitch.high': 'Alta',
-  'karaoke.pitch.tuned': 'Intonata',
-  'karaoke.pitch.low': 'Bassa',
   'karaoke.chords.aria': 'Accordi di chitarra stimati dalla base',
   'karaoke.chords.analyzing': 'Ricerca accordi… {percent}%',
-  'karaoke.chords.estimate': 'Accordo stimato',
-  'karaoke.chords.next': 'Successivo',
-  'karaoke.chords.in': 'tra {seconds}s',
   'karaoke.chords.none': 'Nessun accordo stabile trovato',
   'karaoke.chords.confidence': 'Affidabilità della stima audio: {percent}%',
-  'karaoke.maker.open': 'Crea',
   'karaoke.maker.openTitle': 'Crea o modifica questo karaoke',
   'karaoke.maker.dialog': 'Creatore di karaoke',
   'karaoke.maker.eyebrow': 'CREATORE DI KARAOKE FLUIDEQ',
@@ -337,9 +325,10 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.maker.pendingWords': '{count} in sospeso',
   'karaoke.maker.artist': 'Artista',
   'karaoke.maker.songPosition': 'Posizione nel brano',
-  'karaoke.maker.previousView': 'Sezione precedente',
-  'karaoke.maker.nextView': 'Sezione successiva',
   'karaoke.maker.resetZoom': 'Doppio clic per adattare il testo',
+  'karaoke.maker.pitchRange': 'Intervallo di altezza',
+  'karaoke.maker.pitchHint':
+    'Trascina un’estremità per ingrandire, il centro per scorrere. Shift + rotella scorre l’altezza, Ctrl + Shift + rotella la ingrandisce. Doppio clic per adattare alle note.',
   'karaoke.maker.livePreview': 'Anteprima dal vivo',
   'karaoke.maker.showPreview': 'Mostra anteprima',
   'karaoke.maker.hidePreview': 'Nascondi anteprima',
@@ -360,6 +349,17 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.maker.lyricsReferenceHint':
     'Fornisci il testo completo, incluse le righe ripetute e indicatori come [Strofa] o [Ritornello]. FluidEQ conserva questo testo e usa il riconoscimento vocale locale per trovarne i tempi.',
   'karaoke.maker.referenceLyrics': 'Testo di riferimento',
+  'karaoke.maker.copyReference': 'Copia numerate',
+  'karaoke.maker.copyReferenceHint':
+    'Copia queste righe con i loro numeri, per tradurle altrove e incollare qui la traduzione, numeri compresi',
+  'karaoke.maker.copyReferenceDone': 'Copiate',
+  'karaoke.maker.copyReferenceFailed':
+    'Non è stato possibile copiare le righe. Riprova.',
+  'karaoke.maker.copyForAi': 'Copia per l’IA',
+  'karaoke.maker.copyForAiHint':
+    'Copia queste righe con una richiesta a un’IA di chat di tradurle nella lingua che stai incollando, cantabili e numerate allo stesso modo',
+  'karaoke.maker.aiPrompt':
+    'Traduci questo testo di canzone in {language}, solo per mio uso personale: voglio cantarlo al karaoke.\n- Mantieni la musica. Dai a ogni riga più o meno le stesse sillabe dell’originale, con gli accenti dove li mette la melodia, così che stia sulle stesse note.\n- Mantieni le rime dove l’originale rima, e il suo senso, il tono e le immagini. Le strofe devono leggersi come una canzone coerente, non come una traduzione letterale riga per riga.\n- Tieni ogni riga numerata come una sola riga, con il suo numero e nello stesso ordine, e lascia le righe tra [parentesi quadre] esattamente come sono.\n- Rispondi solo con le righe numerate, niente prima o dopo.',
   'karaoke.maker.wordTiming': 'Tempo della parola',
   'karaoke.maker.lyricsWordCount': '{count} parole nel riferimento',
   'karaoke.maker.lyricsTimedCount': '{timed} di {total} temporizzate',
@@ -443,6 +443,24 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.maker.whisperComplete': 'Trascrizione completata',
   'karaoke.maker.whisperMatched':
     'Whisper ha associato {count} parole riconosciute. Controlla i tempi modificabili prima dell’esportazione.',
+  'karaoke.maker.keptWordTimings':
+    'I tuoi tempi parola per parola sono stati mantenuti.',
+  'karaoke.maker.keptWordTimingsOnly':
+    'I tuoi tempi parola per parola sono stati mantenuti. Ogni parola ha già il suo tempo, quindi non c’è nulla da rilevare.',
+  'karaoke.maker.timedInsideLines':
+    'Le parole sono state sincronizzate all’interno delle tue {count} righe; le righe restano dove le ha messe il tuo testo.',
+  'karaoke.maker.timedInsideLinesSpread':
+    'Le parole sono state sincronizzate all’interno delle tue {count} righe; le righe restano dove le ha messe il tuo testo. In {spread} non è stato possibile collocarle in base alla voce e sono distribuite in modo uniforme.',
+  'karaoke.maker.aligningInsideLines':
+    'Sincronizzazione delle parole all’interno delle tue righe · blocco {chunk}/{chunks}',
+  'karaoke.maker.wizardStepNotes':
+    'Aggiungi le note (i tuoi tempi parola per parola restano)',
+  'karaoke.maker.wizardStepLines':
+    'Sincronizza le parole all’interno delle tue righe',
+  'karaoke.maker.wizardIntroWords':
+    'Il testo di questo brano ha già un tempo per ogni parola. FluidEQ può separare la voce dalla musica e aggiungere le note da cantare. Le tue parole e i loro tempi restano esattamente come sono. Tutto viene eseguito su questo computer.',
+  'karaoke.maker.wizardIntroLines':
+    'Il testo di questo brano ha un tempo per ogni riga. FluidEQ può separare la voce dalla musica, sincronizzare ogni parola all’interno della propria riga e aggiungere le note da cantare. Le tue parole e i tempi delle tue righe restano esattamente come sono. Tutto viene eseguito su questo computer.',
   'karaoke.maker.speechMemory': 'Memoria dei modelli IA',
   'karaoke.maker.speechMemoryReady': 'Pronto nella RAM',
   'karaoke.maker.speechMemoryCached': 'In cache sul disco',
@@ -515,7 +533,7 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.translation.remove': 'Rimuovi questa lingua',
   'karaoke.translation.target': 'Lingua del testo che stai incollando',
   'karaoke.translation.paste':
-    'Incolla il testo in quella lingua, una riga per ogni riga del brano.',
+    'Incolla il testo in quella lingua, una riga per ogni riga del brano. Vanno bene anche le righe numerate, come le dà Copia numerate.',
   'karaoke.translation.mismatch':
     'Il brano ha {expected} righe cantate e questo testo ne ha {received}. Allinea le righe a quelle numerate accanto al riquadro.',
   'karaoke.translation.fit': '{syllables} sillabe, {notes} note',

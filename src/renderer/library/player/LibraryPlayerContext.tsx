@@ -78,12 +78,17 @@ import {
 import { usePublishedPlaylistDeck } from '../../player/playlistDeck';
 import { useQueueControls } from './useQueueControls';
 import { useSessionMemory } from './useSessionMemory';
+import { useSurprise } from './useSurprise';
+import { useSurpriseAtEnd } from './useSurpriseAtEnd';
 import { useTrackAnalysis } from './useTrackAnalysis';
 import { useTransportControls } from './useTransportControls';
 import { useUpNext } from './useUpNext';
+import useQueueFollowsMoves from './useQueueFollowsMoves';
 import { useVideoElement } from './useVideoElement';
 import useTrackEnd from './useTrackEnd';
+import usePlayCounter from './usePlayCounter';
 import { useTrackLoader } from './useTrackLoader';
+import { readPlaybackMemory } from './playbackMemory';
 
 // Re-exported so every existing importer keeps working: the contract moved,
 // the module that serves it did not.
@@ -96,6 +101,18 @@ const LibraryPlayerContext = createContext<ILibraryPlayerSession | undefined>(
 const LibraryPlayerClockContext = createContext<
   ILibraryPlayerClock | undefined
 >(undefined);
+
+/**
+ * The song the player last described, for the life of the window. Another
+ * tab playing takes the Library's place as the last thing played, and the
+ * player is disposed with the Library; built again on the way back, it
+ * spent its first moments with no song while the remembered queue was read
+ * back and the song looked up, and the pane said "Nothing playing", then
+ * the song (Ivan, 2026-11-15: "it still shows something there before
+ * showing the final song title", where DSP, which keeps the player, shows
+ * the song at once). Until the queue is known again it is still this song.
+ */
+const lastShown: { track?: ILibraryTrack } = {};
 
 export const LibraryPlayerProvider = ({
   children,
@@ -241,6 +258,7 @@ export const LibraryPlayerProvider = ({
     publishedPositionMs,
     publishedDurationMs,
     endedTrackRef,
+    hostClockTrackId,
   } = usePlayerEngine({
     dspSettings,
     audioElements,
@@ -249,6 +267,13 @@ export const LibraryPlayerProvider = ({
     positionMs,
     durationMs,
     upcoming,
+  });
+  // The Library's Plays column, from the clock the transport publishes.
+  usePlayCounter({
+    trackId: track?.id,
+    positionMs: publishedPositionMs,
+    durationMs: publishedDurationMs,
+    isPlaying,
   });
   // The element claims fallback playback from its own `play` event. A native
   // deck has no DOM event, so its first non-ended telemetry frame is the real
@@ -292,7 +317,7 @@ export const LibraryPlayerProvider = ({
    * its playhead offered to the loader, never a window that starts making
    * noise on its own. See `useSessionMemory`.
    */
-  const { pendingRestore } = useSessionMemory({
+  const { pendingRestore, isQueueKnown } = useSessionMemory({
     queue,
     queueRef,
     positionMs,
@@ -303,6 +328,8 @@ export const LibraryPlayerProvider = ({
    * A track running out — what to do about it, when the host says it has,
    * and when to start an overlap before it does. See `useTrackEnd`.
    */
+  /** Surprise me at the end of the list, set once it exists below. */
+  const carryOnRef = useRef<(endedTrackId: string) => boolean>(() => false);
   const handleEnded = useTrackEnd({
     queueRef,
     setQueue,
@@ -316,9 +343,12 @@ export const LibraryPlayerProvider = ({
     hostOwnsTransportRef,
     seekHost,
     hostEnded,
+    hostClockTrackId,
+    elementTrackRef,
     dspSettings,
     publishedPositionMs,
     publishedDurationMs,
+    carryOnRef,
   });
   /**
    * What the player learns by listening to a deck. See `useMediaEvents`,
@@ -436,13 +466,18 @@ export const LibraryPlayerProvider = ({
     setAddedIds,
     addedIdsRef,
     continuedIdsRef,
+    playedIdsRef,
     isGuess,
+    isDrawingMore,
+    isSettling: isUpNextSettling,
   } = useUpNext({
     queue,
+    isQueueKnown,
     trackId,
     trackById,
     setQueue,
   });
+  useQueueFollowsMoves({ setQueue, setAddedIds });
   /**
    * Start, stop and suspend — the three commands that decide whether there
    * is anything playing at all. See `usePlaybackCommands`.
@@ -547,6 +582,26 @@ export const LibraryPlayerProvider = ({
     setAddedIds,
     playTracks,
   });
+  /** Surprise me: a song from anywhere, and Up Next in its style. See `useSurprise`. */
+  const { surprise, lastSurprise } = useSurprise({
+    queueRef,
+    addedIdsRef,
+    playedIdsRef,
+    playTracks,
+    setQueue,
+    setAddedIds,
+  });
+  const stopAtEnd = useCallback(() => {
+    releasePlayback('library');
+    setIsPlaying(false);
+  }, []);
+  /** And pressed by itself when the list has nothing left. See `useSurpriseAtEnd`. */
+  carryOnRef.current = useSurpriseAtEnd({
+    isContinuationOn,
+    trackById,
+    surprise,
+    stop: stopAtEnd,
+  });
   /**
    * Next/Previous, the scrubber and the fader — the controls that move the
    * listener rather than the list. See `useTransportControls`.
@@ -576,6 +631,7 @@ export const LibraryPlayerProvider = ({
     skip,
     isUnplayable,
     seek,
+    surprise,
   });
   /**
    * And what only this player has, for the mini player: its cover and
@@ -623,6 +679,7 @@ export const LibraryPlayerProvider = ({
     setShuffle,
     cycleRepeat,
     jumpToQueuePosition,
+    surprise,
     addFiles,
     moveUpNext,
     removeUpNextAt,
@@ -649,10 +706,41 @@ export const LibraryPlayerProvider = ({
    * read either number. The clock has one visual consumer; the session has the
    * rest, so their context boundaries now match their actual update rates.
    */
+  // The published playhead behind a function that never changes, so reading
+  // it at a press redraws nothing (`readPositionMs` in `playerContract.ts`).
+  const positionNowRef = useRef(publishedPositionMs);
+  positionNowRef.current = publishedPositionMs;
+  const readPositionMs = useCallback(() => positionNowRef.current, []);
+  useEffect(() => {
+    if (track !== undefined) {
+      lastShown.track = track;
+    }
+  }, [track]);
+  // While the remembered queue is being read back, the song it held - and
+  // only if the queue being read back is on that very song.
+  const [rememberedId] = useState(() => {
+    const memory = readPlaybackMemory();
+    const index = memory?.order[memory.position];
+    return index === undefined ? undefined : memory?.trackIds[index];
+  });
+  // Through the whole of it: the queue read back first, then its song
+  // looked up - the song the queue is on, or before the queue is back, the
+  // one it was on when the window last wrote it.
+  const pendingId = queuedTrackId ?? (isQueueKnown ? undefined : rememberedId);
+  // Only while the song is still being looked up: one the store has answered
+  // as gone (a removed folder's) is no song to stand in for, or the bar went
+  // on showing it with nothing left to play.
+  const shownTrack =
+    track ??
+    (pendingId !== undefined &&
+    !lookup.has(pendingId) &&
+    lastShown.track?.id === pendingId
+      ? lastShown.track
+      : undefined);
   const value = useMemo<ILibraryPlayerSession>(
     () => ({
       queue,
-      track,
+      track: shownTrack,
       isPlaying,
       isShuffled: queue?.isShuffled ?? false,
       repeat: queue?.repeat ?? 'off',
@@ -665,21 +753,26 @@ export const LibraryPlayerProvider = ({
       retargetQueue,
       topUpQueue,
       upNext,
+      isDrawingMore,
+      isUpNextSettling,
       isContinuationOn,
       setIsContinuationOn,
       jumpToQueuePosition,
       appendToQueue,
       removeUpNextAt,
       moveUpNext,
+      surprise,
+      lastSurprise,
       skip,
       seek,
+      readPositionMs,
       setShuffle,
       cycleRepeat,
       registerVideoElement,
     }),
     [
       queue,
-      track,
+      shownTrack,
       isPlaying,
       videoTrackId,
       isUnplayable,
@@ -690,14 +783,19 @@ export const LibraryPlayerProvider = ({
       retargetQueue,
       topUpQueue,
       upNext,
+      isDrawingMore,
+      isUpNextSettling,
       isContinuationOn,
       setIsContinuationOn,
       jumpToQueuePosition,
       appendToQueue,
       removeUpNextAt,
       moveUpNext,
+      surprise,
+      lastSurprise,
       skip,
       seek,
+      readPositionMs,
       setShuffle,
       cycleRepeat,
       registerVideoElement,
@@ -729,6 +827,15 @@ export const useLibraryPlayerSession = (): ILibraryPlayerSession => {
   }
   return context;
 };
+
+/**
+ * The session when a player stands above, nothing otherwise: for a panel
+ * that offers more with a player (a record's Shuffle) and is still a whole
+ * panel without one.
+ */
+export const useLibraryPlayerSessionIfAny = ():
+  ILibraryPlayerSession | undefined =>
+  useContext(LibraryPlayerContext) ?? undefined;
 
 export const useLibraryPlayer = (): ILibraryPlayerContextValue => {
   const session = useLibraryPlayerSession();
