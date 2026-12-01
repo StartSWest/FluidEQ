@@ -345,11 +345,19 @@ $signed-out-face: color-mix(in srgb, $surface-panel 85%, $surface-base);
   gap: 8px 14px;
   margin-top: 4px;
 
+  // The sign-in key may break over two lines rather than run out of the band:
+  // "Melden Sie sich an, um Plus zu holen" stood 67px past it in a 1100px
+  // window, cut by the band's own overflow.
   .button {
     gap: 7px;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    text-align: start;
   }
 
   .plus-mark {
+    flex: none;
     width: 16px;
     height: 16px;
   }
