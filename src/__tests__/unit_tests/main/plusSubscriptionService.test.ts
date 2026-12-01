@@ -247,6 +247,64 @@ describe('Plus where the account is not yet read', () => {
   });
 });
 
+describe('a gift of Plus (premium 0138)', () => {
+  /** The row and the store asked again, as a come-back asks them. */
+  const reread = async (app: IPlusApp) => {
+    await app.entitlement.checkNow();
+    await app.ownership.refreshNow();
+    await app.idle();
+  };
+  const giftRow = (end: number, status = 'active') => ({
+    status,
+    current_period_end: new Date(end).toISOString(),
+    plan: 'library-gift',
+    cancel_at_period_end: true,
+  });
+
+  it('is Plus, says a gift until its end, and offers nothing to manage', async () => {
+    const { service, backend, app } = await setup();
+    backend.state.row = giftRow(NOW + 40 * DAY);
+    await reread(app);
+    const state = service.state();
+    expect(state.subscribed).toBe(true);
+    expect(state.status).toEqual({
+      gift: true,
+      until: new Date(NOW + 40 * DAY).toISOString(),
+    });
+    expect(state.manageable).toBe(false);
+  });
+
+  it('says no end for one that runs until taken back', async () => {
+    const { service, backend, app } = await setup();
+    backend.state.row = giftRow(Date.parse('2999-12-31T00:00:00.000Z'));
+    await reread(app);
+    expect(service.state().status).toEqual({ gift: true });
+  });
+
+  it('is no Plus once taken back', async () => {
+    const { service, backend, app } = await setup();
+    backend.state.row = giftRow(NOW + 40 * DAY);
+    await reread(app);
+    backend.state.row = giftRow(NOW - 1, 'canceled');
+    await reread(app);
+    expect(service.state().subscribed).toBe(false);
+  });
+
+  it('beside a subscription the account pays for, says that one, which is managed as ever', async () => {
+    const { service, backend, app } = await setup();
+    backend.state.row = giftRow(NOW + 40 * DAY);
+    backend.state.library = library(NOW + 20 * DAY);
+    await reread(app);
+    const state = service.state();
+    expect(state.status).toEqual({
+      plan: 'monthly',
+      until: new Date(NOW + 20 * DAY).toISOString(),
+      renewing: true,
+    });
+    expect(state.manageable).toBe(true);
+  });
+});
+
 describe('the checkout', () => {
   it('lists the plans the server sells, month first', async () => {
     const { service } = await setup();

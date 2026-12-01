@@ -155,7 +155,12 @@ function PlusMemberLine({ plus }: { plus: ISubscriptionState }) {
   const ending = plusEnding(plus);
   const date = status?.until ? plusDate(status.until, locale) : undefined;
   let said = t('subscription.line.plain');
-  if (date) {
+  if (status?.gift) {
+    // A gift (premium 0138): never renewing, perhaps with no end at all.
+    said = date
+      ? t('subscription.gift.lineUntil', { date })
+      : t('subscription.gift.line');
+  } else if (date) {
     said = t(ending ? 'subscription.line.ends' : 'subscription.line.renews', {
       date,
     });

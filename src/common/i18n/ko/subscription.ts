@@ -175,6 +175,16 @@ const subscription = {
   'subscription.trial.reasonOther': '기타',
   'subscription.trial.ineligible': '이 계정은 이미 무료 일주일을 사용했습니다.',
   'subscription.trial.unavailable': '지금은 무료 일주일을 이용할 수 없습니다.',
+  // A gift of Plus (premium 0138).
+  'subscription.pass.gift': '선물',
+  'subscription.gift.lineUntil':
+    '모든 장면을 재생할 수 있어요, {date}까지 선물 · FluidWallpapers에서도 사용 가능',
+  'subscription.gift.line':
+    '모든 장면을 재생할 수 있어요, 선물 · FluidWallpapers에서도 사용 가능',
+  'subscription.gift.accountUntil':
+    '{date}까지 선물 · FluidWallpapers에서도 사용 가능',
+  'subscription.gift.account':
+    '종료일 없는 선물 · FluidWallpapers에서도 사용 가능',
 } satisfies Partial<Dictionary>;
 
 export default subscription;

@@ -164,6 +164,37 @@ describe('what a stored subscription means at a given moment', () => {
     },
   );
 
+  /**
+   * A gift of Plus (premium 0138): its own plan, `active` while it lasts
+   * and never renewing, so it ends on its day with no grace after.
+   */
+  it('reads a gift’s row as Plus while it lasts, and ends it on its day', () => {
+    const gift = { plan: 'library-gift', cancelAtPeriodEnd: true };
+    expect(
+      resolveEntitlementState(
+        record({ ...gift, periodEndsAt: NOW + DAY }),
+        NOW,
+      ),
+    ).toEqual({
+      state: 'active',
+      plan: 'library-gift',
+      periodEndsAt: NOW + DAY,
+      renewing: false,
+    });
+    expect(
+      resolveEntitlementState(
+        record({ ...gift, periodEndsAt: NOW - 1, verifiedAt: NOW - DAY }),
+        NOW,
+      ).state,
+    ).toBe('none');
+    expect(
+      resolveEntitlementState(
+        record({ ...gift, status: 'canceled', periodEndsAt: NOW - 1 }),
+        NOW,
+      ).state,
+    ).toBe('none');
+  });
+
   it('reads both of Plus’s plans as Plus', () => {
     expect(
       resolveEntitlementState(record({ plan: 'library-yearly' }), NOW).state,
