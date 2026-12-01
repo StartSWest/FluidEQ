@@ -620,7 +620,19 @@ const LiveTraceCanvas = ({
           visibleRef.current = entries.some((entry) => entry.isIntersecting);
           if (visibleRef.current) {
             kickFrames();
+            return;
           }
+          // Out of sight, its pixels are let go. The amp keeps the full
+          // window's page mounted but hidden (`App.tsx`'s Activity), and this
+          // canvas kept its backing store there at the full window's size:
+          // 2096x646 on Ivan's screen, 21 MB in the window and four 5 MB
+          // copies in the graphics process (memory dump, 2026-11-30), for a
+          // plot nobody could see. Chromium frees a canvas's pixels by itself
+          // only when the whole window is hidden, not a part of the page. Each
+          // frame sizes the backing store before it draws (`drawLiveTraceFrame`),
+          // so the first frame after it is seen again puts it back.
+          canvas.width = 0;
+          canvas.height = 0;
         });
         intersectionRef.current.observe(canvas);
       }
