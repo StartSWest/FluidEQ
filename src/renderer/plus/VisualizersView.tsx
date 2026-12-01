@@ -138,11 +138,14 @@ export default function VisualizersView({
             onMine={() => openGalleryPage({ kind: 'mine' })}
             mineCount={me === undefined ? undefined : (mineCount ?? null)}
             signedIn={me !== undefined}
+            status={<WallpaperStatus />}
           />
         ) : (
-          <PageBar page={page} />
+          <>
+            <PageBar page={page} />
+            <WallpaperStatus />
+          </>
         )}
-        <WallpaperStatus />
         <PlusToastStack<IGalleryNotice>
           sources={{ gallery: notice }}
           text={(entry) => t(entry.key, entry.vars)}

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { TranslationKey } from 'common/i18n';
 import {
   MAX_GALLERY_QUERY,
@@ -36,6 +37,8 @@ interface IGalleryToolbarProps {
   mineCount?: number | null;
   /** "Not mine yet" is offered only to somebody signed in. */
   signedIn?: boolean;
+  /** Said at the top bar's end: what the desktop background is doing. */
+  status?: ReactNode;
 }
 
 /**
@@ -51,6 +54,7 @@ export default function GalleryToolbar({
   onMine,
   mineCount,
   signedIn = false,
+  status,
 }: IGalleryToolbarProps) {
   const { t } = useTranslation();
   // The week's new and updated scenes, Most used and "Not mine yet" are
@@ -164,27 +168,10 @@ export default function GalleryToolbar({
             BASIC_SORTS.map(plain)
           )}
         </div>
-        <span className="gallery-toolbar__own">
-          <button
-            type="button"
-            className="library-hero__button"
-            onClick={onMine}
-          >
-            <Glyph name="upload" className="library-hero__glyph" />
-            {t('plus.gallery.mine')}
-            {/* The space is for the button's name ("Your scenes 4"); a flex
-                row draws none. */}
-            {typeof mineCount === 'number' && ' '}
-            {mineCount !== undefined && (
-              <span
-                className="gallery-toolbar__count"
-                aria-hidden={mineCount === null || undefined}
-              >
-                {mineCount ?? ''}
-              </span>
-            )}
-          </button>
-        </span>
+        {/* What the desktop background is doing, at the top bar's end
+            (Ivan, 2026-12-01: "pon eso arriba, tope"): a row of its own under
+            the filters left a band of empty bar over the cards. */}
+        {status}
       </div>
 
       {/* The categories scroll sideways in their track where the bar is too
@@ -279,6 +266,30 @@ export default function GalleryToolbar({
             )}
           </div>
         ) : null}
+        {/* Your scenes, at the filters' end on the right (Ivan, 2026-12-01:
+            "Your Scenes, pone a la misma línea de los filtros, pero a la
+            derecha"). */}
+        <span className="gallery-toolbar__own">
+          <button
+            type="button"
+            className="library-hero__button"
+            onClick={onMine}
+          >
+            <Glyph name="upload" className="library-hero__glyph" />
+            {t('plus.gallery.mine')}
+            {/* The space is for the button's name ("Your scenes 4"); a flex
+                row draws none. */}
+            {typeof mineCount === 'number' && ' '}
+            {mineCount !== undefined && (
+              <span
+                className="gallery-toolbar__count"
+                aria-hidden={mineCount === null || undefined}
+              >
+                {mineCount ?? ''}
+              </span>
+            )}
+          </button>
+        </span>
       </div>
     </>
   );
