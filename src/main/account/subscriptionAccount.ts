@@ -5,6 +5,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import {
+  GIFT_FOREVER_AFTER,
+  GIFT_ROW_PLAN,
+  isPlusRowPlan,
   libraryPlanOfRow,
   type ILibraryPlan,
   type ISubscriptionStatus,
@@ -233,7 +236,7 @@ export const createSubscriptionAccount = (
    */
   const ownRecord = (id: string): IEntitlementRecord | undefined => {
     const record = entitlement.record();
-    return record?.userId === id && libraryPlanOfRow(record.plan) !== undefined
+    return record?.userId === id && isPlusRowPlan(record.plan)
       ? record
       : undefined;
   };
@@ -290,7 +293,7 @@ export const createSubscriptionAccount = (
     if (
       !record ||
       resolveEntitlementState(record, at).state !== 'none' ||
-      libraryPlanOfRow(record.plan) === undefined ||
+      !isPlusRowPlan(record.plan) ||
       !paidStatus(record, at) ||
       record.cancelAtPeriodEnd ||
       record.periodEndsAt > at
@@ -328,6 +331,18 @@ export const createSubscriptionAccount = (
     if (membership?.kind === 'present') {
       const { plan, until, renewing } = membership.membership;
       return { plan, until, renewing, ...graceUntil };
+    }
+    // A gift (premium 0138): it renews never, and says no end when it runs
+    // until taken back.
+    if (row.plan === GIFT_ROW_PLAN) {
+      return {
+        gift: true,
+        ...(row.periodEndsAt !== undefined &&
+        row.periodEndsAt < GIFT_FOREVER_AFTER
+          ? { until: iso(row.periodEndsAt) }
+          : {}),
+        ...graceUntil,
+      };
     }
     const plan = libraryPlanOfRow(row.plan);
     return {
@@ -481,7 +496,7 @@ export const createSubscriptionAccount = (
       state: resolveEntitlementState(record, at).state,
       status: record?.status,
     };
-    if (record && libraryPlanOfRow(record.plan) !== undefined) {
+    if (record && isPlusRowPlan(record.plan)) {
       const watch = watches.watch(id) ?? {};
       const next: ISubscriptionWatch = { ...watch };
       const paid = paidStatus(record, at);

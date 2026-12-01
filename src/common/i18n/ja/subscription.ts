@@ -182,6 +182,15 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.ineligible':
     'このアカウントは無料の 1 週間を利用済みです。',
   'subscription.trial.unavailable': '無料の 1 週間は現在ご利用いただけません。',
+  // A gift of Plus (premium 0138).
+  'subscription.pass.gift': 'ギフト',
+  'subscription.gift.lineUntil':
+    'すべてのシーンが使えます · ギフト（{date} まで） · FluidWallpapers でも有効',
+  'subscription.gift.line':
+    'すべてのシーンが使えます · ギフト · FluidWallpapers でも有効',
+  'subscription.gift.accountUntil':
+    'ギフト（{date} まで） · FluidWallpapers でも有効',
+  'subscription.gift.account': '終了日のないギフト · FluidWallpapers でも有効',
 };
 
 export default subscription;

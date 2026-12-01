@@ -30,7 +30,12 @@ function PlusPass({ plus }: { plus: ISubscriptionState }) {
   const ending = plusEnding(plus);
   const date = status?.until ? plusDate(status.until, locale) : undefined;
   let line = t('subscription.line.plain');
-  if (date) {
+  if (status?.gift) {
+    // A gift (premium 0138): never renewing, perhaps with no end at all.
+    line = date
+      ? t('subscription.gift.accountUntil', { date })
+      : t('subscription.gift.account');
+  } else if (date) {
     line = t(
       ending ? 'subscription.account.ends' : 'subscription.account.renews',
       {
@@ -40,6 +45,12 @@ function PlusPass({ plus }: { plus: ISubscriptionState }) {
   }
   if (status?.plan) {
     line = `${planName(t, status.plan)} · ${line}`;
+  }
+  let eyebrow = t('subscription.pass.member');
+  if (status?.gift) {
+    eyebrow = t('subscription.pass.gift');
+  } else if (ending) {
+    eyebrow = t('subscription.pass.ending');
   }
   return (
     <section
@@ -51,9 +62,7 @@ function PlusPass({ plus }: { plus: ISubscriptionState }) {
         <span className="plus-pass__brand">{t('subscription.name')}</span>
       </span>
       <span className="plus-pass__words">
-        <span className="plus-pass__eyebrow">
-          {t(ending ? 'subscription.pass.ending' : 'subscription.pass.member')}
-        </span>
+        <span className="plus-pass__eyebrow">{eyebrow}</span>
         <span id="plus-pass-title" className="plus-pass__title">
           {t('subscription.account.yours')}
         </span>

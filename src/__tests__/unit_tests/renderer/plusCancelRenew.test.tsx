@@ -149,3 +149,45 @@ describe('Plus cancelled, renewed and ended', () => {
     ).toBeInTheDocument();
   });
 });
+
+/**
+ * A gift of Plus (premium 0138, Ivan, 2026-11-30: "I want to give subs"):
+ * the gallery line and the pass say a gift, with its end or none, never
+ * "renews", never "cancelled", and offer nothing to manage or renew.
+ */
+describe('a gift of Plus', () => {
+  const gift: ISubscriptionState = {
+    signedIn: true,
+    plans,
+    subscribed: true,
+    manageable: false,
+    status: { gift: true, until },
+  };
+
+  it('says a gift until its end, and offers no Manage or Renew', async () => {
+    showWith(gift);
+    expect(
+      await screen.findByText(/^subscription\.gift\.lineUntil:/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/^subscription\.gift\.accountUntil:/),
+    ).toBeInTheDocument();
+    expect(screen.getByText('subscription.pass.gift')).toBeInTheDocument();
+    expect(screen.queryByText(/renews/)).toBeNull();
+    expect(screen.queryByText('subscription.pass.ending')).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'subscription.manage' }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'subscription.renew' }),
+    ).toBeNull();
+  });
+
+  it('says a gift with no end when it runs until taken back', async () => {
+    showWith({ ...gift, status: { gift: true } });
+    expect(
+      await screen.findByText('subscription.gift.line'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('subscription.gift.account')).toBeInTheDocument();
+  });
+});

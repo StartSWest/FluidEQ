@@ -263,8 +263,9 @@ export const createSubscriptionService = ({
     if (!id || !aware() || trial?.trialPlaying()) {
       return false;
     }
+    // A gift alone (premium 0138) has no Stripe subscription to manage.
     return (
-      subscription.subscribed() ||
+      (subscription.subscribed() && subscription.status()?.gift !== true) ||
       subscription.answer()?.membership.kind === 'present' ||
       knownSubscribed === id
     );

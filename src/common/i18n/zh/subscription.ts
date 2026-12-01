@@ -164,6 +164,16 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.reasonOther': '其他',
   'subscription.trial.ineligible': '此账户已用过免费一周。',
   'subscription.trial.unavailable': '免费一周目前不可用。',
+  // A gift of Plus (premium 0138).
+  'subscription.pass.gift': '赠礼',
+  'subscription.gift.lineUntil':
+    '所有场景任你播放，赠礼至 {date} · 在 FluidWallpapers 中同样有效',
+  'subscription.gift.line':
+    '所有场景任你播放，赠礼 · 在 FluidWallpapers 中同样有效',
+  'subscription.gift.accountUntil':
+    '赠礼至 {date} · 在 FluidWallpapers 中同样有效',
+  'subscription.gift.account':
+    '赠礼，无结束日期 · 在 FluidWallpapers 中同样有效',
 };
 
 export default subscription;

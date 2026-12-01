@@ -175,6 +175,16 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.reasonOther': 'कुछ और',
   'subscription.trial.ineligible': 'इस खाते का मुफ़्त हफ़्ता हो चुका है।',
   'subscription.trial.unavailable': 'मुफ़्त हफ़्ता अभी उपलब्ध नहीं है।',
+  // A gift of Plus (premium 0138).
+  'subscription.pass.gift': 'उपहार',
+  'subscription.gift.lineUntil':
+    'हर दृश्य आपका है, {date} तक उपहार · FluidWallpapers में भी काम करता है',
+  'subscription.gift.line':
+    'हर दृश्य आपका है, उपहार · FluidWallpapers में भी काम करता है',
+  'subscription.gift.accountUntil':
+    '{date} तक उपहार · FluidWallpapers में भी काम करता है',
+  'subscription.gift.account':
+    'बिना समाप्ति तिथि का उपहार · FluidWallpapers में भी काम करता है',
 };
 
 export default subscription;
