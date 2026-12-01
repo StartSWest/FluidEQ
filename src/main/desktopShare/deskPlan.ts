@@ -15,7 +15,7 @@ import {
   DEFAULT_WALLPAPER_WAVE,
   type IWallpaperChoice,
 } from '../../common/wallpaper';
-import type { ISavedDate } from '../wallpaper/arrangement';
+import type { ISavedDate, ISavedScreen } from '../wallpaper/arrangement';
 import type { IDeskPlan, TDeskStep } from '../wallpaper/sharing';
 import {
   datedOn,
@@ -44,6 +44,12 @@ export type TTieKeeps = 'desk' | 'ours';
 export interface IPlanInput extends IOurDeskInput {
   /** FluidEQ's library plays this look here now, under this account. */
   playable(lookId: string): boolean;
+  /**
+   * One of the member's own scenes (`local`) that FluidEQ plays here: the
+   * very pack it sent FluidWallpapers (engine priority, §8.3). Absent, no
+   * `local` scene is played from the other app's desk.
+   */
+  holdsLocal?(lookId: string): boolean;
 }
 
 /**
@@ -110,7 +116,13 @@ export const planDesk = (
       ? [{ rect: rectOf(display), lookId: entry.choice.lookId }]
       : [];
   });
-  const carried = carryOnDesk(rects, merged, own, input.playable);
+  const carried = carryOnDesk(
+    rects,
+    merged,
+    own,
+    input.playable,
+    input.holdsLocal,
+  );
   const plan: IDeskPlan = new Map();
   carried.forEach((screen, index) => {
     const display = shown[index];
@@ -184,7 +196,11 @@ export const adoptionPlan = (
     const { scene } = monitor;
     if (!scene) {
       plan.set(match.id, { kind: 'stop', date: dateOf(monitor) });
-    } else if (scene.origin === 'server' && input.playable(scene.lookId)) {
+    } else if (
+      scene.origin === 'server'
+        ? input.playable(scene.lookId)
+        : input.holdsLocal?.(scene.lookId) === true
+    ) {
       plan.set(match.id, {
         kind: 'choice',
         choice: choiceOf(monitor, scene.lookId, saved.get(match.id)?.choice),
@@ -195,4 +211,30 @@ export const adoptionPlan = (
     }
   });
   return plan;
+};
+
+/**
+ * Our saved choices newer than the other app's on the same monitor (engine
+ * priority, §1 rule 1): what FluidEQ sends FluidWallpapers when it finds it
+ * already playing and has played nothing itself, so the desk ends the same
+ * whichever app started first. A monitor the other app chose for later, or
+ * on the same date, keeps its scene; a monitor we stopped is left to it.
+ */
+export const ourNewerChoices = (
+  input: IOurDeskInput,
+  theirDesk: readonly IDeskMonitor[],
+): { display: IOurDeskInput['displays'][number]; entry: ISavedScreen }[] => {
+  const shown = screensOf(input.displays);
+  const rects = shown.map(rectOf);
+  const theirs = mergeDesk(rects, [], theirDesk);
+  const { saved } = datedOn(input);
+  return shown.flatMap((display, index) => {
+    const entry = saved.get(display.id);
+    const their = theirs.find((each) => sameRect(each.rect, rects[index]));
+    return entry &&
+      input.sceneOf(entry.choice.lookId) &&
+      entry.claimedAt > (their?.claimedAt ?? 0)
+      ? [{ display, entry }]
+      : [];
+  });
 };

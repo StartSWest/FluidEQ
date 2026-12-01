@@ -23,9 +23,11 @@ jest.mock('../../../main/wallpaper/surface', () => mockSurfaceModule());
 /* eslint-disable import/first -- install the mocks first */
 import type { IWallpaperDisplay } from '../../../common/wallpaper';
 import { createWallpaperManager } from '../../../main/wallpaper/manager';
+import type { TSendOutcome } from '../../../main/desktopShare/sends';
 import type {
   IDeskControl,
   IPeerScreen,
+  IWallpaperSend,
   IWallpaperSharing,
 } from '../../../main/wallpaper/sharing';
 /* eslint-enable import/first */
@@ -52,11 +54,20 @@ const fakeSharing = () => {
   let desk: IDeskControl | undefined;
   let open: (go: boolean) => void = () => undefined;
   const shownOn = new Map<number, IPeerScreen>();
+  let sending = false;
+  const sent: {
+    request: IWallpaperSend;
+    answer(outcome: TSendOutcome): void;
+  }[] = [];
   const sharing: IWallpaperSharing & {
     hold(next: boolean): void;
     desk(): IDeskControl;
     openLaunch(go: boolean): void;
     shown: Map<number, IPeerScreen>;
+    /** FluidWallpapers' engine plays everything (engine priority). */
+    sending(next: boolean): void;
+    /** Every set sent, with how to answer it. */
+    sent: typeof sent;
   } = {
     shown: shownOn,
     hold: (next) => {
@@ -85,6 +96,17 @@ const fakeSharing = () => {
     restored: jest.fn(),
     bye: jest.fn(),
     mustTake: () => false,
+    mustSend: () => sending,
+    send: jest.fn(
+      (request: IWallpaperSend) =>
+        new Promise<TSendOutcome>((resolve) => {
+          sent.push({ request, answer: resolve });
+        }),
+    ),
+    sending: (next: boolean) => {
+      sending = next;
+    },
+    sent,
     take: jest.fn(() => Promise.resolve('granted' as const)),
     command: jest.fn(),
     libraryChanged: jest.fn(),
@@ -273,5 +295,116 @@ describe('quitting', () => {
     });
     manager.dispose();
     expect(sharing.bye).toHaveBeenCalledTimes(1);
+  });
+});
+
+// Engine priority: while FluidWallpapers runs, the person's set goes to it
+// and FluidEQ starts nothing of its own (FluidWallpapers' engine-priority
+// spec, §5).
+describe('a set while FluidWallpapers plays everything', () => {
+  const sendingManager = () => {
+    const made = make();
+    made.sharing.hold(true);
+    made.sharing.sending(true);
+    return made;
+  };
+
+  it('starts no window, sends each monitor once, and shows it starting', () => {
+    const { manager, sharing } = sendingManager();
+    manager.start(request({ displayIds: [2, 3] }));
+    expect(mockSurfaces).toHaveLength(0);
+    expect(sharing.sent.map(({ request: each }) => each.display.id)).toEqual([
+      2, 3,
+    ]);
+    expect(sharing.sent[0].request.choice.lookId).toBe('premium:alpine');
+    expect(sharing.sent[0].request.claimedAt).toBeGreaterThan(5_000);
+    expect(
+      manager.state().screens.map((screen) => [screen.displayId, screen.phase]),
+    ).toEqual([
+      [2, 'starting'],
+      [3, 'starting'],
+    ]);
+  });
+
+  it('keeps the choice once placed, dated as the person made it', async () => {
+    const { manager, sharing, file } = sendingManager();
+    manager.start(request({ displayIds: [2] }));
+    expect(
+      file().screens.find((entry) => entry.displayId === 2),
+    ).toBeUndefined();
+    sharing.sent[0].answer('placed');
+    await flush();
+    const kept = file().screens.find((entry) => entry.displayId === 2);
+    expect(kept?.choice.lookId).toBe('premium:alpine');
+    expect(kept?.claimedAt).toBe(sharing.sent[0].request.claimedAt);
+    expect(manager.state().screens).toEqual([]);
+    expect(mockSurfaces).toHaveLength(0);
+  });
+
+  it('says why when it cannot play the scene, until the monitor is stopped', async () => {
+    const { manager, sharing, file } = sendingManager();
+    manager.start(request({ displayIds: [2, 3] }));
+    sharing.sent[0].answer('not-playable');
+    sharing.sent[1].answer('failed');
+    await flush();
+    expect(
+      manager.state().screens.map((screen) => [screen.displayId, screen.error]),
+    ).toEqual([
+      [2, 'peer-not-playable'],
+      [3, 'peer-failed'],
+    ]);
+    // Nothing refused is kept to come back.
+    expect(
+      file().screens.find((entry) => entry.displayId === 2),
+    ).toBeUndefined();
+    manager.stop([2]);
+    expect(manager.state().screens.map((screen) => screen.displayId)).toEqual([
+      3,
+    ]);
+  });
+
+  it('plays it here when FluidWallpapers goes before it answers', async () => {
+    const { manager, sharing } = sendingManager();
+    manager.start(request({ displayIds: [2] }));
+    sharing.hold(false);
+    sharing.sending(false);
+    sharing.sent[0].answer('gone');
+    await flush();
+    expect(mockSurfaces).toHaveLength(1);
+  });
+
+  it('a newer set of the same monitor answers for it: the older answer changes nothing', async () => {
+    const { manager, sharing, file } = sendingManager();
+    manager.start(request({ displayIds: [2] }));
+    manager.start(request({ displayIds: [2], lookId: 'premium:beacon' }));
+    sharing.sent[0].answer('placed');
+    await flush();
+    expect(
+      file().screens.find((entry) => entry.displayId === 2),
+    ).toBeUndefined();
+    sharing.sent[1].answer('placed');
+    await flush();
+    expect(
+      file().screens.find((entry) => entry.displayId === 2)?.choice.lookId,
+    ).toBe('premium:beacon');
+  });
+
+  it('(control) a share peer that plays gets no set: the choice is kept for its take', () => {
+    const { manager, sharing } = make();
+    sharing.hold(true);
+    manager.start(request({ displayIds: [2] }));
+    expect(sharing.sent).toEqual([]);
+  });
+
+  it('tells desktop sharing how backgrounds draw, and when that changes', () => {
+    const { manager, sharing } = make();
+    const heard = jest.fn();
+    sharing.desk().onChange(heard);
+    expect(sharing.desk().playSettings()).toEqual(
+      expect.objectContaining({ frameRate: expect.any(String) }),
+    );
+    manager.start(request({ displayIds: [2], frameRate: 'sixty' }));
+    expect(sharing.desk().playSettings().frameRate).toBe('sixty');
+    expect(heard).toHaveBeenCalled();
   });
 });

@@ -4,8 +4,11 @@ import {
   type IWallpaperDisplay,
   type IWallpaperPeerScene,
   type IWallpaperScreen,
+  type IWallpaperTuning,
   type TWallpaperPhase,
 } from '../../common/wallpaper';
+import type { IPlay } from '../../common/desktopShare/protocol';
+import type { TSendOutcome } from '../desktopShare/sends';
 import type { ISavedClear, ISavedDate, ISavedScreen } from './arrangement';
 
 /**
@@ -84,6 +87,25 @@ export interface IDeskControl {
   sharingChanged(): void;
   /** FluidEQ's own monitors changed. Returns how to stop listening. */
   onChange(listener: () => void): () => void;
+  /**
+   * How every background of FluidEQ's draws: the Set dialog's rate and the
+   * window's quality. They travel with each scene to the other app (engine
+   * priority, `IPlay`).
+   */
+  playSettings(): Pick<IPlay, 'frameRate' | 'quality'>;
+  /**
+   * The person's tuning of a look, as the window has it: it travels with
+   * that look's scene to the other app too (engine priority).
+   */
+  tuningOf(lookId: string): IWallpaperTuning | undefined;
+}
+
+/** One monitor's scene, set by the person, for the other app to play. */
+export interface IWallpaperSend {
+  display: IWallpaperDisplay;
+  choice: IWallpaperChoice;
+  /** The person's choice, dated (`personNow`). */
+  claimedAt: number;
 }
 
 /** Desktop sharing, as the manager asks it. */
@@ -129,6 +151,14 @@ export interface IWallpaperSharing {
   ): void;
   /** FluidEQ's library or its account changed: what it can play may have. */
   libraryChanged(): void;
+  /**
+   * FluidWallpapers runs and its engine plays everything (engine priority,
+   * `send`): a set of the person's is sent to it, and nothing of
+   * FluidEQ's own starts.
+   */
+  mustSend(): boolean;
+  /** Sends one monitor's scene to the other app; answered once it has. */
+  send(request: IWallpaperSend): Promise<TSendOutcome>;
 }
 
 /** One monitor the other app plays, as a screen of ours. */

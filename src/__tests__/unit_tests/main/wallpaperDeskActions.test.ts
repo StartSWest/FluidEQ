@@ -80,6 +80,8 @@ const fakeSharing = () => {
     restored: () => undefined,
     bye: () => undefined,
     mustTake: () => holds,
+    mustSend: () => false,
+    send: jest.fn(() => Promise.resolve('placed' as const)),
     take: jest.fn(
       () =>
         new Promise<'granted' | 'denied' | 'gone'>((resolve) => {

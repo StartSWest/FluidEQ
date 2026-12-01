@@ -209,7 +209,11 @@ export type TWallpaperError =
   | 'missing-display'
   | 'host'
   | 'renderer'
-  | 'audio';
+  | 'audio'
+  // FluidWallpapers' engine plays everything (engine priority) and would
+  // not play the scene set here, or could not.
+  | 'peer-not-playable'
+  | 'peer-failed';
 
 /**
  * Why a monitor is not drawing. `covered` means no part of that
@@ -409,6 +413,8 @@ const WALLPAPER_ERRORS: readonly TWallpaperError[] = [
   'host',
   'renderer',
   'audio',
+  'peer-not-playable',
+  'peer-failed',
 ];
 
 const WALLPAPER_PAUSES: readonly TWallpaperPause[] = [

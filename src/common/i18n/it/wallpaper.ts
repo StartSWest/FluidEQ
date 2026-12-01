@@ -98,6 +98,10 @@ const wallpaper = {
     'La scena non è riuscita a comparire sul desktop. Riprova.',
   'wallpaper.error.audio':
     'La scena del desktop ha perso il segnale musicale. Riprova.',
+  'wallpaper.error.peerNotPlayable':
+    'FluidWallpapers sta riproducendo il tuo desktop e non può riprodurre questa scena. Quello schermo continua a mostrare ciò che mostrava.',
+  'wallpaper.error.peerFailed':
+    'FluidWallpapers sta riproducendo il tuo desktop e non è riuscito a mettere questa scena su quello schermo. Riprova.',
 } as const;
 
 export default wallpaper;

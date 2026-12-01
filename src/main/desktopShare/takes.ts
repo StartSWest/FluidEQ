@@ -31,6 +31,11 @@ export interface ITakesDeps {
   link(): IPeerLink | undefined;
   /** The peer takes, commands and carries on (`share`). */
   sharePeer(): boolean;
+  /**
+   * The peer's engine plays everything while it runs (`send`, engine
+   * priority): ours never takes, and its takes are always granted.
+   */
+  sendPeer(): boolean;
   /** The newest `claimedAt` on the desk we are about to play. */
   ourNewest(): number;
   /** Whether a helper of ours plays a monitor now. */
@@ -73,7 +78,7 @@ export const createTakes = (deps: ITakesDeps) => {
       return out.done;
     }
     const link = deps.link();
-    if (!link || !deps.sharePeer()) {
+    if (!link || !deps.sharePeer() || deps.sendPeer()) {
       return Promise.resolve('denied');
     }
     let answered: (outcome: TTakeOutcome) => void = () => undefined;
@@ -135,7 +140,10 @@ export const createTakes = (deps: ITakesDeps) => {
         }
         settle('denied');
       }
-      if (message.kind === 'auto' && deps.weHold()) {
+      // A `send` peer's automatic take comes once its engine already plays
+      // every monitor we played (its takeover, engine priority §4): granted,
+      // so ours lets go with no gap.
+      if (message.kind === 'auto' && deps.weHold() && !deps.sendPeer()) {
         answer(false, 'playing');
         return;
       }

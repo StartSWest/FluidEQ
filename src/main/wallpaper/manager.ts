@@ -57,6 +57,7 @@ import { sameScenePack, type IWallpaperScenes } from './scenes';
 import type { IDesktopSurface } from './surface';
 import { createDeskActions } from './deskActions';
 import createSavedDesk from './savedDesk';
+import { createPeerSends } from './peerSends';
 import { screensWithPeer, type IWallpaperSharing } from './sharing';
 
 export interface IWallpaperDeps extends IWallpaperScenes {
@@ -222,19 +223,20 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
           (displayId) => saved.get(displayId)?.choice,
         )
       : backgrounds.screens();
+    // A monitor set while the other app hands the desktop over is starting,
+    // as any set is.
+    const withTakes = [
+      ...shown.filter((screen) => !taking.has(screen.displayId)),
+      ...[...taking].map(([displayId, choice]): IWallpaperScreen => ({
+        displayId,
+        ...choice,
+        phase: 'starting',
+      })),
+    ];
     return {
       supported: supported(),
       displays,
-      // A monitor set while the other app hands the desktop over is starting,
-      // as any set is.
-      screens: [
-        ...shown.filter((screen) => !taking.has(screen.displayId)),
-        ...[...taking].map(([displayId, choice]): IWallpaperScreen => ({
-          displayId,
-          ...choice,
-          phase: 'starting',
-        })),
-      ],
+      screens: peerSends ? peerSends.screens(withTakes) : withTakes,
       pauseOnBattery,
       frameRate,
     };
@@ -270,6 +272,11 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
     }
   };
 
+  // While FluidWallpapers' engine plays everything, a set goes to it.
+  const peerSends = sharing
+    ? createPeerSends({ sharing, remember, save, publish })
+    : undefined;
+
   /**
    * The window's performance choice for visualizers — the resolution and its
    * floor, the scaler and the smoothing. One setting for every monitor, kept
@@ -288,6 +295,8 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
     performance = next;
     save();
     backgrounds.retunePerformance(backgroundPerformance(next, frameRate));
+    // So does the quality.
+    changeListeners.forEach((listener) => listener());
   };
 
   /**
@@ -301,6 +310,8 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
     }
     frameRate = next;
     backgrounds.retunePerformance(backgroundPerformance(performance, next));
+    // The rate travels with every scene of ours: the other app hears it.
+    changeListeners.forEach((listener) => listener());
   };
 
   /**
@@ -659,7 +670,22 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
     const owner = ownerContents();
     const scene = owns(lookId) ? deps.loadScene(lookId) : undefined;
     const chosenAt = personNow();
-    if (sharing?.mustTake() === true && supported()) {
+    if (peerSends && sharing?.mustSend() === true && supported()) {
+      // FluidWallpapers runs, and its engine plays everything (engine
+      // priority): each monitor's scene goes to it; nothing of ours starts.
+      // Gone before it answers, the monitor is set here as any set is.
+      const displays = connectedDisplays();
+      displayIds.forEach((id) => {
+        const display = displays.find((entry) => entry.id === id);
+        if (!display) {
+          backgrounds.fail(id, choiceFor(id), 'missing-display');
+          return;
+        }
+        peerSends.send(display, choiceFor(id), chosenAt, () =>
+          start({ ...request, displayIds: [id] }),
+        );
+      });
+    } else if (sharing?.mustTake() === true && supported()) {
       // The other app plays the desktop and hands it over when asked: the
       // choice is kept, newest of all, and every monitor plays the desk once
       // it is ours (§5.4). One take for the whole set.
@@ -760,6 +786,8 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
     ];
     const stoppedAt = personNow();
     const displays = connectedDisplays();
+    // A set still waiting on FluidWallpapers, or refused by it, is stopped too.
+    peerSends?.forget(displayIds ?? displays.map((display) => display.id));
     if (sharing) {
       // Stop reaches the monitors the other app plays too (§5.7).
       const theirs = displays.filter(
@@ -1140,6 +1168,8 @@ export const createWallpaperManager = (deps: IWallpaperDeps) => {
       changeListeners.add(listener);
       return () => changeListeners.delete(listener);
     },
+    playSettings: () => ({ frameRate, quality: performance.quality }),
+    tuningOf: (lookId) => tuning[lookId],
   });
 
   return {

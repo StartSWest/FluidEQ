@@ -209,6 +209,10 @@ export interface IFakeDesk extends IDeskControl {
   readonly stopped: TMonitors[];
   /** FluidEQ's monitors changed. */
   change(): void;
+  /** How every background of ours draws (`playSettings`). */
+  settings: ReturnType<IDeskControl['playSettings']>;
+  /** The person's tuning of each look (`tuningOf`). */
+  tunings: Record<string, NonNullable<ReturnType<IDeskControl['tuningOf']>>>;
 }
 
 export const fakeDesk = (displays: IWallpaperDisplay[]): IFakeDesk => {
@@ -270,6 +274,10 @@ export const fakeDesk = (displays: IWallpaperDisplay[]): IFakeDesk => {
       return () => listeners.delete(listener);
     },
     change: () => listeners.forEach((listener) => listener()),
+    settings: {},
+    playSettings: () => desk.settings,
+    tunings: {},
+    tuningOf: (lookId) => desk.tunings[lookId],
   };
   return desk;
 };

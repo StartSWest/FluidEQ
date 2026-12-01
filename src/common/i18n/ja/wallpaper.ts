@@ -98,6 +98,10 @@ const wallpaper = {
     'シーンをデスクトップに描画できませんでした。もう一度お試しください。',
   'wallpaper.error.audio':
     'デスクトップ シーンが音楽信号を受信できなくなりました。もう一度お試しください。',
+  'wallpaper.error.peerNotPlayable':
+    'FluidWallpapers がデスクトップを再生中のため、このシーンを再生できません。その画面はそれまでの表示のままです。',
+  'wallpaper.error.peerFailed':
+    'FluidWallpapers がデスクトップを再生中ですが、このシーンをその画面に配置できませんでした。もう一度お試しください。',
 } as const;
 
 export default wallpaper;

@@ -97,6 +97,10 @@ const wallpaper = {
     'A cena não conseguiu desenhar na área de trabalho. Tente novamente.',
   'wallpaper.error.audio':
     'A cena da área de trabalho perdeu o sinal de música. Tente novamente.',
+  'wallpaper.error.peerNotPlayable':
+    'O FluidWallpapers está reproduzindo sua área de trabalho e não pode reproduzir esta cena. Essa tela continua com o que mostrava.',
+  'wallpaper.error.peerFailed':
+    'O FluidWallpapers está reproduzindo sua área de trabalho e não conseguiu colocar esta cena nessa tela. Tente novamente.',
 } as const;
 
 export default wallpaper;

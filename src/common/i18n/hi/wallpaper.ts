@@ -97,6 +97,10 @@ const wallpaper = {
     'सीन डेस्कटॉप पर दिखाई नहीं दे सका। फिर कोशिश करें।',
   'wallpaper.error.audio':
     'डेस्कटॉप सीन का संगीत सिग्नल खो गया। फिर कोशिश करें।',
+  'wallpaper.error.peerNotPlayable':
+    'FluidWallpapers आपका डेस्कटॉप चला रहा है और यह सीन नहीं चला सकता। वह स्क्रीन वही दिखाती रहेगी जो दिखा रही थी।',
+  'wallpaper.error.peerFailed':
+    'FluidWallpapers आपका डेस्कटॉप चला रहा है और यह सीन उस स्क्रीन पर नहीं लगा सका। फिर कोशिश करें।',
 } as const;
 
 export default wallpaper;

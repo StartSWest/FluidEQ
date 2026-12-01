@@ -100,6 +100,10 @@ const wallpaper = {
     '장면이 바탕 화면에 그릴 수 없습니다. 다시 시도해 보세요.',
   'wallpaper.error.audio':
     '데스크탑 장면의 음악 신호가 손실되었습니다. 다시 시도해 보세요.',
+  'wallpaper.error.peerNotPlayable':
+    'FluidWallpapers가 데스크탑을 재생 중이어서 이 장면을 재생할 수 없습니다. 해당 화면은 보여 주던 내용을 그대로 유지합니다.',
+  'wallpaper.error.peerFailed':
+    'FluidWallpapers가 데스크탑을 재생 중이지만 이 장면을 해당 화면에 놓지 못했습니다. 다시 시도해 보세요.',
 } satisfies Partial<Dictionary>;
 
 export default wallpaper;
