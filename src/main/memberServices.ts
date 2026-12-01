@@ -34,6 +34,7 @@ import registerSharedPresetLinksIpc from './ipc/sharedPresetLinks';
 import registerSharedPresetRatingsIpc from './ipc/sharedPresetRatings';
 import { registerPlusGalleryIpc } from './ipc/plusGallery';
 import { registerGalleryClipIpc } from './ipc/plusGalleryClip';
+import { registerPublicScenesIpc } from './ipc/plusPublicScenes';
 import registerSceneDownloadsPausedNotice from './ipc/sceneDownloadsPaused';
 import { registerPlusProfileIpc } from './ipc/plusProfile';
 import { registerPlusPublishingIpc } from './ipc/plusPublishing';
@@ -466,6 +467,13 @@ const registerMemberServices = ({
     catalog: galleryCatalog.catalog,
     logger: log,
   });
+  // Signed out: the gallery's public posters and clips, from the catalog
+  // (`ipc/plusPublicScenes.ts`).
+  const publicScenesIpc = registerPublicScenesIpc({
+    catalog: galleryCatalog.catalog,
+    posterDir: path.join(userDataDir, 'gallery-public-posters'),
+    logger: log,
+  });
   // The server's daily download allowance, said in words (server 0117).
   const disposeDownloadsPaused = registerSceneDownloadsPausedNotice({
     getMainWindow,
@@ -630,6 +638,7 @@ const registerMemberServices = ({
     sceneRecoveryIpc.dispose();
     keptSceneSync.dispose();
     galleryClipIpc.dispose();
+    publicScenesIpc.dispose();
     galleryCatalog.dispose();
     disposeDownloadsPaused();
     memberSharingIpc.dispose();

@@ -196,6 +196,7 @@ const plus = {
   'plus.signedOut.createSub.many': '장면 {count}개 받기',
   'plus.signedOut.createSub.other': '장면 {count}개 받기',
   'plus.signedOut.haveAccount': '이미 계정이 있나요?',
+  'plus.signedOut.sceneGet': '{name}: 받으려면 계정을 만드세요',
   'plus.signedOut.places': '장면은 음악에 맞춰 움직입니다',
   'plus.signedOut.place.graph': 'EQ 그래프 위에서',
   'plus.signedOut.place.desktop': '바탕 화면으로',

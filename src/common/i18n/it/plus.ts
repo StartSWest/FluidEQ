@@ -206,6 +206,7 @@ const plus = {
   'plus.signedOut.createSub.many': 'e ottieni {count} scene',
   'plus.signedOut.createSub.other': 'e ottieni {count} scene',
   'plus.signedOut.haveAccount': 'Hai già un account?',
+  'plus.signedOut.sceneGet': '{name}: crea un account per ottenerla',
   'plus.signedOut.places': 'Una scena si muove con la tua musica',
   'plus.signedOut.place.graph': 'Sul grafico dell’EQ',
   'plus.signedOut.place.desktop': 'Come sfondo del desktop',

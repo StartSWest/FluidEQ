@@ -7,6 +7,7 @@ it under the terms of the GNU General Public License version 3 or later.
 */
 
 @use 'color' as *;
+@use 'motion' as *;
 @use 'spacing' as *;
 @use 'theme' as *;
 @use 'libraryTokens' as *;
@@ -273,6 +274,79 @@ it under the terms of the GNU General Public License version 3 or later.
   &.is-still img {
     animation-play-state: paused;
   }
+
+  // A place laid out before its poster arrives: the gallery's own shimmer,
+  // so the wall never moves when the pictures land.
+  &.is-waiting {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, $edge-tint 3%, $surface-plot) 0%,
+      color-mix(in srgb, $edge-tint 8%, $surface-plot) 50%,
+      color-mix(in srgb, $edge-tint 3%, $surface-plot) 100%
+    );
+    background-size: 200% 100%;
+    animation: signed-out-shimmer 1.6s linear infinite;
+  }
+
+  // A public scene: the whole picture is the way in, and hovered or focused
+  // it lifts a little while its clip comes in over it (`PublicSceneWall`).
+  &:has(.signed-out__scene-open) img {
+    transition:
+      transform $motion-slow $ease-out,
+      filter $motion-slow $ease-out;
+  }
+
+  &:not(.is-lead):has(
+      .signed-out__scene-open:hover,
+      .signed-out__scene-open:focus-visible
+    )
+    img {
+    transform: scale(1.04);
+    filter: brightness(1.08);
+  }
+}
+
+.signed-out__scene-open {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    @include focus-outline(-2px);
+  }
+}
+
+// The scene's clip over its poster, transparent until its first frame is
+// painted (`SceneClip`), exactly as on a gallery card.
+.signed-out__scene-clip {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity $motion-fast $ease-out;
+
+  &.is-playing {
+    opacity: 1;
+  }
+}
+
+.signed-out__scene figcaption {
+  pointer-events: none;
+}
+
+@keyframes signed-out-shimmer {
+  to {
+    background-position: -200% 0;
+  }
 }
 
 @keyframes signed-out-drift {
@@ -286,8 +360,14 @@ it under the terms of the GNU General Public License version 3 or later.
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .signed-out__scene.is-lead img {
+  .signed-out__scene.is-lead img,
+  .signed-out__scene.is-waiting {
     animation: none;
+  }
+
+  .signed-out__scene img {
+    transition: none;
+    transform: none;
   }
 }
 

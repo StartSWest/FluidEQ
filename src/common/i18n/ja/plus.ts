@@ -204,6 +204,7 @@ const plus = {
   'plus.signedOut.createSub.many': 'シーンを{count}つ入手',
   'plus.signedOut.createSub.other': 'シーンを{count}つ入手',
   'plus.signedOut.haveAccount': 'アカウントをお持ちですか？',
+  'plus.signedOut.sceneGet': '{name}：入手するにはアカウントを作成してください',
   'plus.signedOut.places': 'シーンは音楽に合わせて動きます',
   'plus.signedOut.place.graph': 'EQ グラフの上で',
   'plus.signedOut.place.desktop': 'デスクトップとして',

@@ -31,6 +31,7 @@ import type {
 } from './ipc/plusPublishing';
 import type { IGalleryQuery, TReportReason } from '../common/plusGallery';
 import type { IGalleryClip } from './plus/galleryClip';
+import type { IPublicScene } from '../common/publicScenes';
 import type { TPlusProfileResult } from './ipc/plusProfile';
 import type { IPlusProfile, THandleAvailability } from '../common/plusProfile';
 
@@ -171,11 +172,29 @@ const plusHandleAvailability = (handle: string) =>
     TPlusProfileResult<THandleAvailability>
   >;
 
+/**
+ * Signed out: the gallery's public posters and clips (`ipc/plusPublicScenes.ts`),
+ * a scene named by its author and id and its files by the catalog alone.
+ */
+const publicScenes = (limit: number) =>
+  ipcRenderer.invoke('plus-public-scenes', limit) as Promise<IPublicScene[]>;
+const publicScenePoster = (authorId: string, sceneId: string) =>
+  ipcRenderer.invoke('plus-public-poster', authorId, sceneId) as Promise<
+    string | undefined
+  >;
+const publicSceneClip = (authorId: string, sceneId: string) =>
+  ipcRenderer.invoke('plus-public-clip', authorId, sceneId) as Promise<
+    IGalleryClip | undefined
+  >;
+
 const plusBridge = {
   listGallery,
   galleryPicture,
   previewGalleryScene,
   galleryClip,
+  publicScenes,
+  publicScenePoster,
+  publicSceneClip,
   addGalleryScene,
   reportGalleryScene,
   galleryVersions,

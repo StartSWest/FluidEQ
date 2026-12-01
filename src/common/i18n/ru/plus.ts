@@ -202,6 +202,7 @@ const plus = {
   'plus.signedOut.createSub.many': 'и получить {count} сцен',
   'plus.signedOut.createSub.other': 'и получить {count} сцены',
   'plus.signedOut.haveAccount': 'Уже есть аккаунт?',
+  'plus.signedOut.sceneGet': '{name}: создайте аккаунт, чтобы получить её',
   'plus.signedOut.places': 'Сцена движется под вашу музыку',
   'plus.signedOut.place.graph': 'На графике эквалайзера',
   'plus.signedOut.place.desktop': 'Как рабочий стол',

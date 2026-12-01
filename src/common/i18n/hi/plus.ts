@@ -201,6 +201,7 @@ const plus = {
   'plus.signedOut.createSub.many': 'और {count} सीन पाएँ',
   'plus.signedOut.createSub.other': 'और {count} सीन पाएँ',
   'plus.signedOut.haveAccount': 'पहले से खाता है?',
+  'plus.signedOut.sceneGet': '{name}: इसे पाने के लिए खाता बनाएँ',
   'plus.signedOut.places': 'सीन आपके संगीत के साथ चलता है',
   'plus.signedOut.place.graph': 'EQ ग्राफ़ पर',
   'plus.signedOut.place.desktop': 'आपके डेस्कटॉप के रूप में',

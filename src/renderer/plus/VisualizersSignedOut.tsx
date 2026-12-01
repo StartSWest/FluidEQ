@@ -13,6 +13,7 @@ import neonHorizon from '../../../assets/plus/neon-horizon.jpg';
 import prismBloom from '../../../assets/plus/prism-bloom.jpg';
 import reefLight from '../../../assets/plus/reef-light.jpg';
 import CreditCoin from './CreditCoin';
+import PublicSceneWall from './PublicSceneWall';
 import { landInGalleryOnSignIn } from './signedOutLanding';
 import SignedOutPlus from './SignedOutPlus';
 import '../styles/VisualizersSignedOutOffer.scss';
@@ -20,17 +21,42 @@ import '../styles/VisualizersSignedOut.scss';
 
 /**
  * Six of FluidEQ's scenes, as pictures: frames of the real scenes, shipped
- * as images, so the page needs no GPU and no server. The first leads the
- * wall. No scene's clip is shipped, and asking the server for one needs the
- * scene as the gallery lists it, which this page has not been given.
+ * as images, so the page needs no GPU and no server. The wall shows the
+ * gallery's own public posters and clips over them when it can
+ * (`PublicSceneWall`); these fill in where it cannot, and lead the offer's
+ * fan. Each is named by its pack id, so the wall never shows one twice.
  */
-const WALL: readonly { key: TranslationKey; picture: string }[] = [
-  { key: 'plus.welcome.scene.neonHorizon', picture: neonHorizon },
-  { key: 'plus.welcome.scene.nebulaHeart', picture: nebulaHeart },
-  { key: 'plus.welcome.scene.lanternLake', picture: lanternLake },
-  { key: 'plus.welcome.scene.hyperdrive', picture: hyperdrive },
-  { key: 'plus.welcome.scene.reefLight', picture: reefLight },
-  { key: 'plus.welcome.scene.prismBloom', picture: prismBloom },
+const WALL: readonly {
+  id: string;
+  key: TranslationKey;
+  picture: string;
+}[] = [
+  {
+    id: 'neon-horizon',
+    key: 'plus.welcome.scene.neonHorizon',
+    picture: neonHorizon,
+  },
+  {
+    id: 'nebula-heart',
+    key: 'plus.welcome.scene.nebulaHeart',
+    picture: nebulaHeart,
+  },
+  {
+    id: 'lantern-lake',
+    key: 'plus.welcome.scene.lanternLake',
+    picture: lanternLake,
+  },
+  {
+    id: 'hyperdrive',
+    key: 'plus.welcome.scene.hyperdrive',
+    picture: hyperdrive,
+  },
+  { id: 'reef-light', key: 'plus.welcome.scene.reefLight', picture: reefLight },
+  {
+    id: 'prism-bloom',
+    key: 'plus.welcome.scene.prismBloom',
+    picture: prismBloom,
+  },
 ];
 
 /** Three of the wall's scenes for the offer's fan, left to right. */
@@ -138,7 +164,7 @@ export default function VisualizersSignedOut({
   const { t, locale } = useTranslation();
   const plural = pluralCategory(STARTER_CREDITS, locale);
   const count = { count: String(STARTER_CREDITS) };
-  const [leadRef, leadShown] = useShown<HTMLElement>();
+  const [wallRef, wallShown] = useShown<HTMLDivElement>();
   const [fanRef, fanShown] = useShown<HTMLDivElement>();
   return (
     <div className="signed-out">
@@ -181,20 +207,16 @@ export default function VisualizersSignedOut({
               <SignInLink onSignIn={onSignIn} />
             </div>
 
-            <div className="signed-out__wall">
-              {WALL.map((scene, index) => (
-                <figure
-                  key={scene.key}
-                  ref={index === 0 ? leadRef : undefined}
-                  className={`signed-out__scene${
-                    index === 0 ? ` is-lead${leadShown ? '' : ' is-still'}` : ''
-                  }`}
-                >
-                  <img src={scene.picture} alt="" />
-                  <figcaption>{t(scene.key)}</figcaption>
-                </figure>
-              ))}
-            </div>
+            <PublicSceneWall
+              stills={WALL.map((still) => ({
+                id: still.id,
+                name: t(still.key),
+                picture: still.picture,
+              }))}
+              onOpen={createAccount}
+              shownRef={wallRef}
+              shown={wallShown}
+            />
 
             <div className="signed-out__places">
               <span className="signed-out__places-title">

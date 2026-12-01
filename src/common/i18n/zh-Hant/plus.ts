@@ -182,6 +182,7 @@ const plus = {
   'plus.signedOut.createSub.many': '並取得 {count} 個場景',
   'plus.signedOut.createSub.other': '並取得 {count} 個場景',
   'plus.signedOut.haveAccount': '已經有帳戶？',
+  'plus.signedOut.sceneGet': '{name}：建立帳戶即可取得',
   'plus.signedOut.places': '場景隨您的音樂而動',
   'plus.signedOut.place.graph': '在 EQ 曲線圖上',
   'plus.signedOut.place.desktop': '作為桌面',
