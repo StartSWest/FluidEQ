@@ -43,6 +43,19 @@ it under the terms of the GNU General Public License version 3 or later.
  * means "start". The cost of a wrong start is the confusion this prevents;
  * the cost of a wrong refusal is an equaliser that will not open, and those
  * are not the same size.
+ *
+ * A LAUNCH THAT GOES HANDS ITS LINKS TO THE COPY THAT STAYS. Windows sends a
+ * `fluideq://` link to whichever build registered the scheme last, normally
+ * the installed one; with the other build already running, that launch used
+ * to log the refusal and quit with the link, so "Open in FluidEQ" on a preset
+ * page did nothing at all while development was open (Ivan, 2026-12-02: "not
+ * opening fluid ... it should be even dev one"). The server answers with its
+ * pid and closes its side, as it always has; a launch with something to hand
+ * over writes it and closes its own, and the server reads it after its half
+ * is closed — a Windows pipe keeps the other direction open for that,
+ * measured under both Node and Electron. A launch that says nothing, every
+ * build before this one included, is answered exactly as before, and a build
+ * before this one that is handed a link reads nothing and loses only that.
  */
 
 import { createHash } from 'crypto';
@@ -86,11 +99,20 @@ type TProbe =
   | { status: 'nobody'; code: string | undefined };
 
 /**
+ * The most a launch hands over: its links, one per line. A preset link is 25
+ * characters and an app link not much more; anything longer is not a launch
+ * of ours and is dropped whole rather than read in part.
+ */
+export const HAND_OVER_MAX = 4096;
+
+/**
  * Ask the lock whether anybody is serving it. The server answers every
  * connection with its pid and closes it, so the answer is the connection
- * itself, and the pid is only there for the log.
+ * itself, and the pid is only there for the log. `handOver`, when there is
+ * any, is written to the copy that answers and the connection closed behind
+ * it (see the head of this file).
  */
-const probe = (lockPath: string): Promise<TProbe> =>
+const probe = (lockPath: string, handOver = ''): Promise<TProbe> =>
   new Promise((resolve) => {
     let said = '';
     let isConnected = false;
@@ -98,6 +120,9 @@ const probe = (lockPath: string): Promise<TProbe> =>
     socket.setEncoding('utf8');
     socket.on('connect', () => {
       isConnected = true;
+      if (handOver) {
+        socket.end(handOver);
+      }
     });
     socket.on('data', (chunk: string) => {
       said += chunk;
@@ -139,12 +164,40 @@ const describeProbe = (answer: TProbe): string =>
 export const describeInstanceHolder = (lockPath: string): Promise<string> =>
   probe(lockPath).then(describeProbe);
 
-const serve = (lockPath: string): Promise<net.Server | NodeJS.ErrnoException> =>
+/** What a launch handed over, as the lines it wrote. */
+export type THandedOver = (lines: string[]) => void;
+
+const serve = (
+  lockPath: string,
+  onHandedOver: THandedOver,
+): Promise<net.Server | NodeJS.ErrnoException> =>
   new Promise((resolve) => {
     const server = net.createServer((socket) => {
-      // A probe, told who is here. It never writes; an error on it — a probe
-      // that went away first — ends that connection and nothing else.
+      // A probe, told who is here; an error on it — a probe that went away
+      // first — ends that connection and nothing else.
+      let heard = '';
+      let isTooLong = false;
+      socket.setEncoding('utf8');
       socket.on('error', () => undefined);
+      socket.on('data', (chunk: string) => {
+        if (isTooLong) {
+          return;
+        }
+        heard += chunk;
+        if (heard.length > HAND_OVER_MAX) {
+          isTooLong = true;
+          heard = '';
+        }
+      });
+      socket.on('end', () => {
+        const lines = heard
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean);
+        if (lines.length > 0) {
+          onHandedOver(lines);
+        }
+      });
       socket.end(String(process.pid));
     });
     server.once('error', (error: NodeJS.ErrnoException) => resolve(error));
@@ -184,18 +237,26 @@ const NOTHING_TO_RELEASE = () => undefined;
  * Taken only when another copy's server answers. A Unix socket left by a copy
  * that crashed answers nothing — its file is there with no server behind it
  * — and is replaced; a Windows pipe goes with its process by itself.
+ *
+ * `handOver` is this launch's links, written to the copy that holds the lock
+ * when it is taken; `onHandedOver` hears another launch's, while this copy
+ * holds it.
  */
 export const claimInstance = async (
   lockPath: string,
+  {
+    handOver = [],
+    onHandedOver = () => undefined,
+  }: { handOver?: readonly string[]; onHandedOver?: THandedOver } = {},
 ): Promise<TInstanceClaim> => {
-  const first = await serve(lockPath);
+  const first = await serve(lockPath, onHandedOver);
   if (first instanceof net.Server) {
     return { status: 'claimed', release: released(first, lockPath) };
   }
   if (first.code !== 'EADDRINUSE') {
     return { status: 'claimed', release: NOTHING_TO_RELEASE };
   }
-  const answer = await probe(lockPath);
+  const answer = await probe(lockPath, handOver.join('\n'));
   if (answer.status === 'answered') {
     return { status: 'taken', holder: describeProbe(answer) };
   }
@@ -205,7 +266,7 @@ export const claimInstance = async (
     } catch {
       return { status: 'claimed', release: NOTHING_TO_RELEASE };
     }
-    const second = await serve(lockPath);
+    const second = await serve(lockPath, onHandedOver);
     if (second instanceof net.Server) {
       return { status: 'claimed', release: released(second, lockPath) };
     }
