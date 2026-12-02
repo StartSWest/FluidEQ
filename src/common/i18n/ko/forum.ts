@@ -179,6 +179,8 @@ const forum = {
   'forum.error.unconfigured': '이 빌드는 GitHub에 로그인할 수 없습니다.',
   'forum.error.unavailable':
     '지금은 프리셋을 삭제할 수 없습니다. 나중에 다시 시도하세요.',
+  'forum.error.name_taken':
+    '커뮤니티에 이미 같은 이름의 프리셋이 있습니다. 내 프리셋에 다른 이름을 붙여 다시 게시하세요.',
   'forum.presetDelete.title': '이 프리셋을 포럼에서 삭제하시겠습니까?',
   'forum.presetDelete.body':
     '"{name}"이(가) 좋아요와 답글과 함께 모두에게서 사라지고, fluideq.com 링크로도 더 이상 열리지 않습니다. 되돌릴 수 없습니다.',

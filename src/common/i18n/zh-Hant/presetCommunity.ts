@@ -64,6 +64,8 @@ export default {
   'presetCommunity.notYours': '它來自其他成員的貼文，分享權屬於對方。',
   'presetCommunity.signedOut': '請先在論壇中登入 GitHub。',
   'presetCommunity.rateLimited': 'GitHub 要求稍等一下。請稍後再試。',
+  'presetCommunity.nameTaken':
+    '社群中另一個預設組已使用此名稱。請重新命名你的預設組，然後再次展示。',
   'presetCommunity.unconfigured': '此版本的 FluidEQ 無法在論壇發文。',
   'presetCommunity.failed': '論壇沒有回應。請再試一次。',
 } as const;

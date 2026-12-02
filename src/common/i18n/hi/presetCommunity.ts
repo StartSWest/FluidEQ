@@ -71,6 +71,8 @@ export default {
   'presetCommunity.signedOut': 'पहले फ़ोरम में GitHub से साइन इन करें।',
   'presetCommunity.rateLimited':
     'GitHub थोड़ा रुकने को कह रहा है। बाद में फिर कोशिश करें।',
+  'presetCommunity.nameTaken':
+    'समुदाय में किसी और प्रीसेट का यही नाम है। अपने प्रीसेट का नाम बदलें, फिर उसे दोबारा दिखाएँ।',
   'presetCommunity.unconfigured':
     'FluidEQ का यह बिल्ड फ़ोरम पर पोस्ट नहीं कर सकता।',
   'presetCommunity.failed': 'फ़ोरम ने जवाब नहीं दिया। फिर कोशिश करें।',

@@ -189,6 +189,8 @@ const forum = {
   'forum.error.unconfigured': 'Esta versão não consegue entrar no GitHub.',
   'forum.error.unavailable':
     'Não é possível excluir presets agora. Tente mais tarde.',
+  'forum.error.name_taken':
+    'Já existe um preset com este nome na Comunidade. Dê ao seu um nome próprio e publique de novo.',
   'forum.presetDelete.title': 'Excluir este preset do fórum?',
   'forum.presetDelete.body':
     '“{name}” some para todos, com as curtidas e respostas, e o link do fluideq.com deixa de abri-lo. Não dá para desfazer.',

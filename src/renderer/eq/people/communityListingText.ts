@@ -15,6 +15,7 @@ const OUTCOME_KEYS: Record<TListOutcome, TranslationKey> = {
   'signed-out': 'presetCommunity.signedOut',
   'not-yours': 'presetCommunity.notYours',
   'rate-limited': 'presetCommunity.rateLimited',
+  'name-taken': 'presetCommunity.nameTaken',
   unconfigured: 'presetCommunity.unconfigured',
   offline: 'presetCommunity.failed',
 };

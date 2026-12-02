@@ -175,6 +175,8 @@ const forum = {
   'forum.error.rejected': 'GitHub 拒绝了该操作。',
   'forum.error.unconfigured': '此版本无法登录 GitHub。',
   'forum.error.unavailable': '目前无法删除预设，请稍后再试。',
+  'forum.error.name_taken':
+    '社区中已有同名预设。请给你的预设另起一个名字，然后重新发布。',
   'forum.presetDelete.title': '要从论坛删除这个预设吗？',
   'forum.presetDelete.body':
     '“{name}”及其点赞和回复将对所有人删除，它的 fluideq.com 链接也将无法再打开它。此操作无法撤销。',

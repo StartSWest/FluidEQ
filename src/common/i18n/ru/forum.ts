@@ -187,6 +187,8 @@ const forum = {
   'forum.error.rejected': 'GitHub отклонил запрос.',
   'forum.error.unconfigured': 'Эта сборка не может войти в GitHub.',
   'forum.error.unavailable': 'Сейчас удалить пресет нельзя. Попробуйте позже.',
+  'forum.error.name_taken':
+    'В сообществе уже есть пресет с таким названием. Дайте своему собственное название и опубликуйте снова.',
   'forum.presetDelete.title': 'Удалить этот пресет с форума?',
   'forum.presetDelete.body':
     '«{name}» исчезнет для всех вместе с лайками и ответами, а его ссылка на fluideq.com перестанет его открывать. Отменить нельзя.',

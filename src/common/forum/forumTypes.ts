@@ -229,6 +229,8 @@ export type TForumFailure =
   | 'unconfigured'
   /** FluidEQ's own server, which deletes a member's preset post, is off. */
   | 'unavailable'
+  /** A preset post named like one Community already lists (`presetNames.ts`). */
+  | 'name_taken'
   | 'cancelled';
 
 export interface IForumFailure {

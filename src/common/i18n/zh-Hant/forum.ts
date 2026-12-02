@@ -170,6 +170,8 @@ const forum = {
   'forum.error.rejected': 'GitHub 拒絕了。',
   'forum.error.unconfigured': '此版本無法登入 GitHub。',
   'forum.error.unavailable': '目前無法刪除預設，請稍後再試。',
+  'forum.error.name_taken':
+    '社群中已有同名的預設組。請為你的預設組另取一個名字，然後重新發佈。',
   'forum.presetDelete.title': '要從論壇刪除這個預設嗎？',
   'forum.presetDelete.body':
     '「{name}」及其按讚和回覆將對所有人刪除，它的 fluideq.com 連結也將無法再開啟它。此操作無法復原。',

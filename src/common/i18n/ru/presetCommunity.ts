@@ -71,6 +71,8 @@ export default {
   'presetCommunity.signedOut': 'Сначала войдите в GitHub на форуме.',
   'presetCommunity.rateLimited':
     'GitHub просит немного подождать. Попробуйте позже.',
+  'presetCommunity.nameTaken':
+    'У другого пресета в сообществе уже есть такое название. Переименуйте свой и покажите его снова.',
   'presetCommunity.unconfigured':
     'Эта сборка FluidEQ не может публиковать на форуме.',
   'presetCommunity.failed': 'Форум не ответил. Попробуйте ещё раз.',

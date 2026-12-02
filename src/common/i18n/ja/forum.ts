@@ -187,6 +187,8 @@ const forum = {
   'forum.error.unconfigured': 'このビルドは GitHub にサインインできません。',
   'forum.error.unavailable':
     '現在プリセットを削除できません。しばらくしてからもう一度お試しください。',
+  'forum.error.name_taken':
+    'この名前のプリセットはすでにコミュニティにあります。あなたのプリセットに別の名前を付けて、もう一度投稿してください。',
   'forum.presetDelete.title': 'このプリセットをフォーラムから削除しますか？',
   'forum.presetDelete.body':
     '「{name}」は、いいねや返信ごと全員から削除され、fluideq.com のリンクからも開けなくなります。元に戻せません。',

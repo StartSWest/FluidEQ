@@ -1,6 +1,7 @@
 import { BrowserWindow, ipcMain } from 'electron';
 import {
   FORUM_BODY_MAX,
+  FORUM_PRESETS_BOARD,
   FORUM_SEARCH_MAX,
   FORUM_TITLE_MAX,
   type IForumPerson,
@@ -26,6 +27,7 @@ import {
 } from '../../common/presetShare/presetCommunity';
 import { createForumFeed, createJsonFeed } from '../forum/forumFeed';
 import { createForumPresetPosts } from '../forum/forumPresetPosts';
+import { createPresetNameGuard } from '../forum/presetNames';
 import { createForumIssues } from '../forum/forumIssues';
 import { createIssuesLive } from '../forum/issuesLive';
 import { createForumService } from '../forum/forumService';
@@ -217,6 +219,11 @@ export const registerForumIpc = ({
     logger,
   });
 
+  // One name per preset in Community (`presetNames.ts`).
+  const presetNames = createPresetNameGuard(async () =>
+    (await presetFeed.load()).map((preset) => preset.title),
+  );
+
   const guard = async <T>(work: () => Promise<T>): Promise<TForumResult<T>> => {
     try {
       return { ok: true, value: await work() };
@@ -319,11 +326,15 @@ export const registerForumIpc = ({
       if (!SLUG.test(board)) {
         throw new ForumError('rejected', 'Malformed board.');
       }
-      return service.createTopic(
-        board,
-        text(input.title, FORUM_TITLE_MAX),
-        text(input.body, FORUM_BODY_MAX),
-      );
+      const title = text(input.title, FORUM_TITLE_MAX);
+      const body = text(input.body, FORUM_BODY_MAX);
+      if (board !== FORUM_PRESETS_BOARD) {
+        return service.createTopic(board, title, body);
+      }
+      await presetNames.assertFree(title);
+      const created = await service.createTopic(board, title, body);
+      presetNames.remember(title);
+      return created;
     }),
   );
 

@@ -41,6 +41,8 @@ export type TListOutcome =
   | 'signed-out'
   | 'not-yours'
   | 'rate-limited'
+  /** Community already lists a preset of this name (main's `presetNames.ts`). */
+  | 'name-taken'
   | 'unconfigured'
   | 'offline';
 
@@ -111,6 +113,9 @@ const outcomeOf = (failure: string): TListOutcome => {
   }
   if (failure === 'rate_limited') {
     return 'rate-limited';
+  }
+  if (failure === 'name_taken') {
+    return 'name-taken';
   }
   return failure === 'unconfigured' ? 'unconfigured' : 'offline';
 };

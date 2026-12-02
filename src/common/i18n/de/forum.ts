@@ -193,6 +193,8 @@ const forum = {
     'Diese Version kann sich nicht bei GitHub anmelden.',
   'forum.error.unavailable':
     'Presets können gerade nicht gelöscht werden. Versuche es später noch einmal.',
+  'forum.error.name_taken':
+    'In der Community gibt es schon ein Preset mit diesem Namen. Gib deinem einen eigenen Namen und poste es noch einmal.',
   'forum.presetDelete.title': 'Dieses Preset aus dem Forum löschen?',
   'forum.presetDelete.body':
     '„{name}“ verschwindet für alle, mit seinen Likes und Antworten, und sein fluideq.com-Link öffnet es nicht mehr. Das lässt sich nicht rückgängig machen.',

@@ -189,6 +189,8 @@ const forum = {
     'Cette version ne peut pas se connecter à GitHub.',
   'forum.error.unavailable':
     'Impossible de supprimer des préréglages pour le moment. Réessayez plus tard.',
+  'forum.error.name_taken':
+    'Un préréglage porte déjà ce nom dans Communauté. Donnez au vôtre un nom à lui et publiez-le à nouveau.',
   'forum.presetDelete.title': 'Supprimer ce préréglage du forum ?',
   'forum.presetDelete.body':
     '« {name} » disparaît pour tout le monde, avec ses j’aime et ses réponses, et son lien fluideq.com ne l’ouvre plus. Impossible d’annuler.',
