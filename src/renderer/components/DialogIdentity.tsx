@@ -17,6 +17,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import type { ReactNode } from 'react';
+import { PRODUCT_NAME } from 'common/branding';
+import WordmarkLetters from '../shell/wordmark/WordmarkLetters';
 import '../styles/DialogFrame.scss';
 
 export interface IDialogIdentityProps {
@@ -42,6 +44,20 @@ export interface IDialogIdentityProps {
  * user guide, a native `<dialog>` the frame cannot wrap, draws it itself so
  * its head is the same as everybody else's.
  */
+/**
+ * FluidEQ's own name, wherever a dialog's heading says it, is drawn as the
+ * window's broad-pen wordmark rather than typed (Ivan, 2026-12-02: "update
+ * the title in handwritten mode like the app and everywhere is fluid eq
+ * with the icon"). The drawing carries the name for screen readers, so a
+ * heading that names the dialog still names it.
+ */
+const named = (text: string): ReactNode =>
+  text === PRODUCT_NAME ? (
+    <WordmarkLetters className="dialog-frame__wordmark" />
+  ) : (
+    text
+  );
+
 export default function DialogIdentity({
   icon,
   title,
@@ -58,7 +74,7 @@ export default function DialogIdentity({
       <div className="dialog-frame__heading">
         {eyebrow && (
           <span id={`${titleId}-eyebrow`} className="dialog-frame__eyebrow">
-            {eyebrow}
+            {named(eyebrow)}
           </span>
         )}
         {/* The badge is the heading's sibling, not its child: the title's id
@@ -66,7 +82,7 @@ export default function DialogIdentity({
             on every release. */}
         <div className="dialog-frame__title-row">
           <h2 id={titleId} className="dialog-frame__title">
-            {title}
+            {named(title)}
           </h2>
           {badge}
         </div>

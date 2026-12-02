@@ -108,6 +108,18 @@ $rail-width: 16.5rem;
   gap: 6px;
 }
 
+// FluidEQ's name as the window draws it (`DialogIdentity`): the eyebrow's
+// a line of the logo, the title's the size the word stands at in the title
+// bar. Its own height, since the drawing has no letters to size by.
+.dialog-frame__eyebrow .dialog-frame__wordmark {
+  height: 18px;
+  margin-block: 1px 2px;
+}
+
+.dialog-frame__title .dialog-frame__wordmark {
+  height: 34px;
+}
+
 .dialog-frame__eyebrow {
   color: $text-accent;
   font-size: $text-eyebrow;
