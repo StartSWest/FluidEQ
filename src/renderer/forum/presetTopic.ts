@@ -1,5 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import { FORUM_PRESETS_BOARD } from '../../common/forum/forumTypes';
 import {
   SHARED_PRESET_PAGE,
   isSharedPresetId,
@@ -16,7 +17,7 @@ import { NEW_TOPIC_DRAFT, writeDraft } from './forumDrafts';
  * GitHub like Tips & tricks. Until it exists a preset goes to Show and tell,
  * which is the board GitHub made for showing what somebody built.
  */
-export const PRESETS_BOARD = 'presets';
+export const PRESETS_BOARD = FORUM_PRESETS_BOARD;
 const STAND_IN_BOARD = 'show-and-tell';
 
 /** Asked of the window: the Forum's page, on the new topic (`App.tsx`). */

@@ -101,6 +101,10 @@ const forumSetPresetCode = (number: number, code: string) =>
   ipcRenderer.invoke('forum-preset-code', number, code) as Promise<
     TForumResult<void>
   >;
+const forumDeletePreset = (number: number) =>
+  ipcRenderer.invoke('forum-preset-delete', number) as Promise<
+    TForumResult<void>
+  >;
 const onForumState = (listener: (state: TForumAuthState) => void) => {
   const wrapped = (_event: IpcRendererEvent, state: TForumAuthState) =>
     listener(state);
@@ -129,6 +133,7 @@ const communityBridge = {
   forumPresetFeed,
   forumSetPresetClosed,
   forumSetPresetCode,
+  forumDeletePreset,
   onForumState,
 };
 

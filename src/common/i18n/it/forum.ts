@@ -186,6 +186,15 @@ const forum = {
     'Quell’argomento non c’è più: potrebbe essere stato eliminato o spostato.',
   'forum.error.rejected': 'GitHub l’ha rifiutato.',
   'forum.error.unconfigured': 'Questa versione non può accedere a GitHub.',
+  'forum.error.unavailable':
+    'Al momento non è possibile eliminare i preset. Riprova più tardi.',
+  'forum.presetDelete.title': 'Eliminare questo preset dal forum?',
+  'forum.presetDelete.body':
+    '«{name}» viene rimosso per tutti, con i suoi mi piace e le risposte, e il suo link fluideq.com non lo apre più. Non si può annullare.',
+  'forum.presetDelete.kept':
+    'Chi l’ha già aggiunto conserva la sua copia, e resta tra i tuoi preset.',
+  'forum.presetDelete.action': 'Elimina preset',
+  'forum.presetDelete.deleting': 'Eliminazione…',
   'forum.error.dismiss': 'Chiudi',
 
   'forum.signInPage.successTitle': 'Accesso effettuato',

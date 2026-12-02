@@ -776,6 +776,8 @@ const forumIpc = registerForumIpc({
   getMainWindow,
   userDataDir,
   logger: log,
+  // Only so a member deleting their preset's post takes its short link back.
+  account: { session: members.accountIpc.session },
 });
 
 registerKaraokeIpc({

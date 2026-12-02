@@ -34,6 +34,8 @@ const failureMessage = (
       return t('forum.error.not_found');
     case 'unconfigured':
       return t('forum.error.unconfigured');
+    case 'unavailable':
+      return t('forum.error.unavailable');
     case 'cancelled':
       return '';
     default:

@@ -7,7 +7,10 @@ import type { Translate } from '../../../common/i18n';
 import { encodePresetShareCode } from '../../../common/presetShare/presetShareCode';
 import { presetSound } from '../../../common/userPresetsFile';
 import type { IDspCatalogEntry } from '../../dsp/dspPresetCatalog';
-import { rememberForumPost } from '../../dsp/userDspPresets';
+import {
+  readUserDspPresets,
+  rememberForumPost,
+} from '../../dsp/userDspPresets';
 import { PRESETS_BOARD, startPresetTopic } from '../../forum/presetTopic';
 import { presetShareText } from '../ownPresets/share/presetShareText';
 import { addPostedPreset, dropPostedPreset, peopleId } from './peoplePresets';
@@ -194,6 +197,21 @@ export const takeOutOfCommunity = async (
   );
   dropPostedPreset(kept.post);
   return 'unlisted';
+};
+
+/**
+ * A post deleted from the forum (`deleteOwnPreset`): out of Community on
+ * this window at once, and forgotten by every preset of the listener's that
+ * went out as it, so Show in Community makes a new post rather than trying
+ * to reopen one that is gone.
+ */
+export const forgetPresetPost = (post: number): void => {
+  dropPostedPreset(post);
+  readUserDspPresets()
+    .filter((preset) => preset.forumPost?.post === post)
+    .forEach((preset) => {
+      rememberForumPost(preset.id, undefined).catch(() => undefined);
+    });
 };
 
 /** Writes the preset's sound now into its post, the post's words kept. */

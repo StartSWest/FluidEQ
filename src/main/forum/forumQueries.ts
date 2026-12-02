@@ -116,7 +116,7 @@ query ForumTopic($owner: String!, $name: String!, $number: Int!, $cursor: String
     discussion(number: $number) {
       ...TopicSummary
       body bodyHTML lastEditedAt authorAssociation
-      viewerCanUpdate viewerCanDelete
+      viewerCanUpdate viewerCanDelete viewerDidAuthor
       ${VOTE_STATE}
       thread: comments(first: 50, after: $cursor) {
         totalCount

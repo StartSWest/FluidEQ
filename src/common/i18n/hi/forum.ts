@@ -185,6 +185,15 @@ const forum = {
     'वह विषय अब मौजूद नहीं है — शायद उसे हटा दिया गया या कहीं और ले जाया गया।',
   'forum.error.rejected': 'GitHub ने इसे अस्वीकार कर दिया।',
   'forum.error.unconfigured': 'यह बिल्ड GitHub में साइन इन नहीं कर सकता।',
+  'forum.error.unavailable':
+    'अभी प्रीसेट नहीं हटाए जा सकते। बाद में फिर कोशिश करें।',
+  'forum.presetDelete.title': 'यह प्रीसेट फ़ोरम से हटाएँ?',
+  'forum.presetDelete.body':
+    '“{name}” सभी के लिए हट जाएगा, उसकी पसंद और जवाबों के साथ, और उसका fluideq.com लिंक इसे नहीं खोलेगा। इसे पूर्ववत नहीं किया जा सकता।',
+  'forum.presetDelete.kept':
+    'जिन्होंने इसे पहले ही जोड़ लिया है, उनकी कॉपी उनके पास रहेगी, और यह आपके अपने प्रीसेट में बना रहेगा।',
+  'forum.presetDelete.action': 'प्रीसेट हटाएँ',
+  'forum.presetDelete.deleting': 'हटाया जा रहा है…',
   'forum.error.dismiss': 'बंद करें',
 
   'forum.signInPage.successTitle': 'आप साइन इन हो गए हैं',

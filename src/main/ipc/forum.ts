@@ -10,7 +10,13 @@ import {
   type TForumPostKind,
   type TForumResult,
 } from '../../common/forum/forumTypes';
+import {
+  ACCOUNT_CONFIG,
+  type IAccountConfig,
+} from '../../common/accountConfig';
 import { loadLocale, resolveLocale, translate } from '../../common/i18n';
+import type { IAccountSession } from '../account/session';
+import { unsharePresetLink } from '../sharedPresets';
 import { FORUM_CONFIG, type IForumConfig } from '../forum/forumConfig';
 import ForumError from '../forum/forumError';
 import {
@@ -47,6 +53,15 @@ export interface IForumIpcDeps {
   logger?: { warn(message: string): void };
   config?: IForumConfig;
   fetchImpl?: typeof fetch;
+  /**
+   * The FluidEQ account, for one thing only: a member who deletes their
+   * preset's post takes its fluideq.com/p link back with it. Without it the
+   * link is left.
+   */
+  account?: {
+    session: Pick<IAccountSession, 'state' | 'accessToken'>;
+    config?: IAccountConfig;
+  };
 }
 
 const CHANNELS = [
@@ -68,6 +83,7 @@ const CHANNELS = [
   FORUM_PRESET_FEED,
   'forum-preset-closed',
   'forum-preset-code',
+  'forum-preset-delete',
 ] as const;
 
 /** A post's number as GitHub numbers them. */
@@ -131,6 +147,7 @@ export const registerForumIpc = ({
   logger,
   config = FORUM_CONFIG,
   fetchImpl = fetch,
+  account,
 }: IForumIpcDeps) => {
   const send = (channel: string, payload: unknown) => {
     getMainWindow()?.webContents.send(channel, payload);
@@ -179,7 +196,26 @@ export const registerForumIpc = ({
     fetchImpl,
     [],
   );
-  const presetPosts = createForumPresetPosts({ config, session, fetchImpl });
+  const withdrawShortLink = account
+    ? async (id: string): Promise<boolean> => {
+        if (!account.session.state().identity) {
+          return false;
+        }
+        return unsharePresetLink({
+          config: account.config ?? ACCOUNT_CONFIG,
+          accessToken: await account.session.accessToken(),
+          id,
+          fetchImpl,
+        });
+      }
+    : undefined;
+  const presetPosts = createForumPresetPosts({
+    config,
+    session,
+    fetchImpl,
+    withdrawShortLink,
+    logger,
+  });
 
   const guard = async <T>(work: () => Promise<T>): Promise<TForumResult<T>> => {
     try {
@@ -372,6 +408,15 @@ export const registerForumIpc = ({
         }
         return presetPosts.replaceCode(number, code);
       }),
+  );
+
+  ipcMain.handle('forum-preset-delete', (_event, number: unknown) =>
+    guard(async () => {
+      if (!isPostNumber(number)) {
+        throw new ForumError('rejected', 'Malformed preset post.');
+      }
+      return presetPosts.deletePost(number);
+    }),
   );
 
   return {

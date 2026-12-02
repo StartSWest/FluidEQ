@@ -160,3 +160,39 @@ export const fetchSharedPreset = async ({
     return { ok: false, problem: 'offline' };
   }
 };
+
+/**
+ * Takes back a short link (`unshare_preset`): the page then says the preset
+ * is gone, within the five minutes the site keeps a found one. The server
+ * takes back only a link of the signed-in member's own, and answers false for
+ * anybody else's or one already taken back. Used when a member deletes their
+ * preset's post on the forum (`forumPresetPosts.ts`).
+ */
+export const unsharePresetLink = async ({
+  config,
+  accessToken,
+  id,
+  fetchImpl = fetch,
+}: {
+  config: IAccountConfig;
+  accessToken: string;
+  id: string;
+  fetchImpl?: typeof fetch;
+}): Promise<boolean> => {
+  if (!isSharedPresetId(id)) {
+    return false;
+  }
+  try {
+    const response = await fetchImpl(rpcUrl(config, 'unshare_preset'), {
+      method: 'POST',
+      headers: headers(config, accessToken),
+      body: JSON.stringify({ p_id: id }),
+    });
+    if (!response.ok) {
+      return false;
+    }
+    return (await response.json()) === true;
+  } catch {
+    return false;
+  }
+};

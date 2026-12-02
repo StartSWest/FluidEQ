@@ -185,6 +185,15 @@ const forum = {
     'そのトピックはもうありません。削除または移動された可能性があります。',
   'forum.error.rejected': 'GitHub に拒否されました。',
   'forum.error.unconfigured': 'このビルドは GitHub にサインインできません。',
+  'forum.error.unavailable':
+    '現在プリセットを削除できません。しばらくしてからもう一度お試しください。',
+  'forum.presetDelete.title': 'このプリセットをフォーラムから削除しますか？',
+  'forum.presetDelete.body':
+    '「{name}」は、いいねや返信ごと全員から削除され、fluideq.com のリンクからも開けなくなります。元に戻せません。',
+  'forum.presetDelete.kept':
+    'すでに追加した人の手元のコピーは残り、あなた自身のプリセットにも残ります。',
+  'forum.presetDelete.action': 'プリセットを削除',
+  'forum.presetDelete.deleting': '削除中…',
   'forum.error.dismiss': '閉じる',
 
   'forum.signInPage.successTitle': 'サインインしました',

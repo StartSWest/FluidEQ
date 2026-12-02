@@ -9,6 +9,7 @@ import { useTranslation } from '../utils/I18nContext';
 import { boardName } from './boardNames';
 import ForumGlyph, { boardGlyph } from './ForumGlyph';
 import { ForumLoadingLayer, ThreadLoading } from './ForumLoading';
+import DeletePresetPostDialog from './DeletePresetPostDialog';
 import ForumPost from './ForumPost';
 import {
   backToList,
@@ -46,6 +47,7 @@ export default function TopicView({ forum }: ITopicViewProps) {
   const { t, locale } = useTranslation();
   const [replyingTo, setReplyingTo] = useState<IReplyTarget | undefined>();
   const [editingTitle, setEditingTitle] = useState(false);
+  const [askingDelete, setAskingDelete] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
   const { topic } = forum;
 
@@ -264,6 +266,9 @@ export default function TopicView({ forum }: ITopicViewProps) {
             topicAuthor={topic.author.login}
             className="forum-post--opening"
             isNew={isNew(topic.post)}
+            onDeleteTopic={
+              topic.canDeleteOwnPreset ? () => setAskingDelete(true) : undefined
+            }
             onReply={
               canReply
                 ? () => {
@@ -376,6 +381,13 @@ export default function TopicView({ forum }: ITopicViewProps) {
         </div>
         {placeholder}
       </div>
+      {askingDelete && topic.canDeleteOwnPreset && (
+        <DeletePresetPostDialog
+          number={topic.number}
+          title={topic.title}
+          onClose={() => setAskingDelete(false)}
+        />
+      )}
     </div>
   );
 }

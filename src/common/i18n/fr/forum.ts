@@ -187,6 +187,15 @@ const forum = {
   'forum.error.rejected': 'GitHub a refusé.',
   'forum.error.unconfigured':
     'Cette version ne peut pas se connecter à GitHub.',
+  'forum.error.unavailable':
+    'Impossible de supprimer des préréglages pour le moment. Réessayez plus tard.',
+  'forum.presetDelete.title': 'Supprimer ce préréglage du forum ?',
+  'forum.presetDelete.body':
+    '« {name} » disparaît pour tout le monde, avec ses j’aime et ses réponses, et son lien fluideq.com ne l’ouvre plus. Impossible d’annuler.',
+  'forum.presetDelete.kept':
+    'Ceux qui l’ont déjà ajouté gardent leur copie, et il reste dans vos propres préréglages.',
+  'forum.presetDelete.action': 'Supprimer le préréglage',
+  'forum.presetDelete.deleting': 'Suppression…',
   'forum.error.dismiss': 'Fermer',
 
   'forum.signInPage.successTitle': 'Vous êtes connecté',

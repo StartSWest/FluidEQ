@@ -20,6 +20,12 @@ interface IForumPostProps {
   isNew?: boolean;
   /** Present where replying makes sense and the topic is open for it. */
   onReply?: () => void;
+  /**
+   * Present on the reader's own preset post alone: asks to delete the whole
+   * topic (`DeletePresetPostDialog`). A comment's delete is GitHub's own and
+   * asks in place.
+   */
+  onDeleteTopic?: () => void;
   className?: string;
 }
 
@@ -38,6 +44,7 @@ export default function ForumPost({
   isAnswer = false,
   isNew = false,
   onReply,
+  onDeleteTopic,
   className,
 }: IForumPostProps) {
   const { t, locale } = useTranslation();
@@ -208,6 +215,17 @@ export default function ForumPost({
             >
               <ForumGlyph name="edit" />
               {t('forum.action.edit')}
+            </button>
+          )}
+          {onDeleteTopic && (
+            <button
+              type="button"
+              className="forum-post__action forum-post__action--danger"
+              aria-haspopup="dialog"
+              onClick={onDeleteTopic}
+            >
+              <ForumGlyph name="delete" />
+              {t('forum.action.delete')}
             </button>
           )}
           {viewer?.canDelete && kind === 'comment' && !confirmingDelete && (

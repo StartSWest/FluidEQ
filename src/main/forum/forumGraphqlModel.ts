@@ -1,11 +1,12 @@
-import type {
-  IForumBoard,
-  IForumComment,
-  IForumPost,
-  IForumPostViewer,
-  IForumTopic,
-  IForumTopicPage,
-  IForumTopicSummary,
+import {
+  FORUM_PRESETS_BOARD,
+  type IForumBoard,
+  type IForumComment,
+  type IForumPost,
+  type IForumPostViewer,
+  type IForumTopic,
+  type IForumTopicPage,
+  type IForumTopicSummary,
 } from '../../common/forum/forumTypes';
 import {
   arr,
@@ -248,6 +249,11 @@ export const readTopic = (
     minimized: false,
     viewer: discussionViewer,
   };
+  // A member's own preset post is theirs to delete (`forumPresetPosts.ts`):
+  // GitHub lets an author edit a discussion but not delete it, so the delete
+  // goes through FluidEQ's site, which checks this same authorship again.
+  const ownPreset =
+    summary.board === FORUM_PRESETS_BOARD && bool(node.viewerDidAuthor);
   return {
     ...summary,
     post,
@@ -255,6 +261,7 @@ export const readTopic = (
     comments,
     commentTotal: total,
     ...rest,
+    ...(ownPreset ? { canDeleteOwnPreset: true } : {}),
   };
 };
 

@@ -187,6 +187,15 @@ const forum = {
     'Esse tópico não existe mais — pode ter sido excluído ou movido.',
   'forum.error.rejected': 'O GitHub recusou isso.',
   'forum.error.unconfigured': 'Esta versão não consegue entrar no GitHub.',
+  'forum.error.unavailable':
+    'Não é possível excluir presets agora. Tente mais tarde.',
+  'forum.presetDelete.title': 'Excluir este preset do fórum?',
+  'forum.presetDelete.body':
+    '“{name}” some para todos, com as curtidas e respostas, e o link do fluideq.com deixa de abri-lo. Não dá para desfazer.',
+  'forum.presetDelete.kept':
+    'Quem já o adicionou mantém a sua cópia, e ele continua nos seus presets.',
+  'forum.presetDelete.action': 'Excluir preset',
+  'forum.presetDelete.deleting': 'Excluindo…',
   'forum.error.dismiss': 'Dispensar',
 
   'forum.signInPage.successTitle': 'Você está conectado',

@@ -207,3 +207,133 @@ describe('giving a post the preset’s new sound', () => {
     expect(withCode('nothing', NEW)).toBeUndefined();
   });
 });
+
+describe('deleting the reader’s own preset post', () => {
+  const SITE = 'https://example.test/api/forum/preset-delete';
+  const LINKED = `${BODY}\n[Open in FluidEQ](https://fluideq.com/p/Ab12Cd34)`;
+
+  /**
+   * GitHub for the post's read, then the site: each request answered in
+   * turn — a GraphQL `data`, or a site answer as `{ site: status, body }`.
+   */
+  const world = (...answers: unknown[]) => {
+    const queue = [...answers];
+    return jest.fn<Promise<Response>, Parameters<typeof fetch>>(() => {
+      const next = queue.shift() as Record<string, unknown> | undefined;
+      if (next && typeof next.site === 'number') {
+        return Promise.resolve(
+          new Response(JSON.stringify(next.body ?? {}), {
+            status: next.site,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        );
+      }
+      return Promise.resolve(
+        new Response(JSON.stringify({ data: next }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      );
+    });
+  };
+
+  const make = (
+    fetchImpl: jest.Mock,
+    extra: { withdrawShortLink?: (id: string) => Promise<boolean> } = {},
+  ) =>
+    createForumPresetPosts({
+      config: CONFIG,
+      session: session(SIGNED_IN),
+      fetchImpl,
+      deleteUrl: SITE,
+      ...extra,
+    });
+
+  it('asks the site, with the reader’s own token, when GitHub will not let them delete', async () => {
+    const fetchImpl = world(post({ viewerCanDelete: false }), {
+      site: 200,
+      body: { ok: true },
+    });
+    await make(fetchImpl).deletePost(41);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    const [url, init] = fetchImpl.mock.calls[1];
+    expect(url).toBe(SITE);
+    expect(init?.method).toBe('POST');
+    expect(new Headers(init?.headers).get('Authorization')).toBe(
+      'Bearer ghu_token',
+    );
+    expect(JSON.parse(String(init?.body))).toEqual({ number: 41 });
+  });
+
+  it('deletes on GitHub itself where GitHub lets the reader (the owner)', async () => {
+    const fetchImpl = world(post({ viewerCanDelete: true }), {
+      deleteDiscussion: { discussion: { id: 'D_kwDOtest' } },
+    });
+    await make(fetchImpl).deletePost(41);
+    expect(sent(fetchImpl, 1).query).toContain('deleteDiscussion');
+    expect(sent(fetchImpl, 1).variables).toEqual({ id: 'D_kwDOtest' });
+    expect(fetchImpl.mock.calls.every(([url]) => url !== SITE)).toBe(true);
+  });
+
+  it('never deletes somebody else’s post, even where GitHub would let a maintainer', async () => {
+    const fetchImpl = world(
+      post({ viewerDidAuthor: false, viewerCanDelete: true }),
+    );
+    await expect(make(fetchImpl).deletePost(41)).rejects.toMatchObject({
+      failure: 'forbidden',
+    });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it('never deletes the reader’s post on another board', async () => {
+    const fetchImpl = world(post({ category: { slug: 'general' } }));
+    await expect(make(fetchImpl).deletePost(41)).rejects.toMatchObject({
+      failure: 'forbidden',
+    });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    [401, 'signed_out'],
+    [403, 'forbidden'],
+    [404, 'not_found'],
+    [429, 'rate_limited'],
+    [503, 'unavailable'],
+    [500, 'network'],
+  ])('says the site’s %i as %s', async (status, failure) => {
+    const fetchImpl = world(post(), {
+      site: status,
+      body: { error: 'x' },
+    });
+    await expect(make(fetchImpl).deletePost(41)).rejects.toMatchObject({
+      failure,
+    });
+  });
+
+  it('takes the post’s short link back once the post is gone', async () => {
+    const withdrawShortLink = jest.fn(() => Promise.resolve(true));
+    const fetchImpl = world(post({ body: LINKED }), { site: 200 });
+    await make(fetchImpl, { withdrawShortLink }).deletePost(41);
+    expect(withdrawShortLink).toHaveBeenCalledWith('Ab12Cd34');
+  });
+
+  it('leaves the link alone when the delete fails, and asks nothing of a post with none', async () => {
+    const withdrawShortLink = jest.fn(() => Promise.resolve(true));
+    const refused = world(post({ body: LINKED }), { site: 503 });
+    await expect(
+      make(refused, { withdrawShortLink }).deletePost(41),
+    ).rejects.toMatchObject({ failure: 'unavailable' });
+    const plain = world(post(), { site: 200 });
+    await make(plain, { withdrawShortLink }).deletePost(41);
+    expect(withdrawShortLink).not.toHaveBeenCalled();
+  });
+
+  it('counts the delete done though the link could not be taken back', async () => {
+    const fetchImpl = world(post({ body: LINKED }), { site: 200 });
+    await expect(
+      make(fetchImpl, {
+        withdrawShortLink: () => Promise.reject(new Error('offline')),
+      }).deletePost(41),
+    ).resolves.toBeUndefined();
+  });
+});

@@ -177,6 +177,15 @@ const forum = {
     '해당 주제는 더 이상 존재하지 않습니다. 삭제되었거나 이동되었을 수 있습니다.',
   'forum.error.rejected': 'GitHub는 이를 거절했습니다.',
   'forum.error.unconfigured': '이 빌드는 GitHub에 로그인할 수 없습니다.',
+  'forum.error.unavailable':
+    '지금은 프리셋을 삭제할 수 없습니다. 나중에 다시 시도하세요.',
+  'forum.presetDelete.title': '이 프리셋을 포럼에서 삭제하시겠습니까?',
+  'forum.presetDelete.body':
+    '"{name}"이(가) 좋아요와 답글과 함께 모두에게서 사라지고, fluideq.com 링크로도 더 이상 열리지 않습니다. 되돌릴 수 없습니다.',
+  'forum.presetDelete.kept':
+    '이미 추가한 사람은 자신의 사본을 그대로 갖고, 내 프리셋에도 남아 있습니다.',
+  'forum.presetDelete.action': '프리셋 삭제',
+  'forum.presetDelete.deleting': '삭제하는 중…',
   'forum.error.dismiss': '닫기',
   'forum.signInPage.successTitle': '로그인되었습니다',
   'forum.signInPage.successBody':

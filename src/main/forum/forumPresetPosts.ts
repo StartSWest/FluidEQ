@@ -1,7 +1,10 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import { FORUM_PRESETS_BOARD } from '../../common/forum/forumTypes';
+import { findSharedPresetId } from '../../common/presetShare/sharedPresetLink';
 import type { IForumConfig } from './forumConfig';
 import ForumError from './forumError';
+import { deleteThroughSite, PRESET_DELETE_URL } from './forumPresetDelete';
 import { bool, rec, str } from './forumRead';
 import type { IForumSession } from './forumSession';
 import { createGithubApi, type IGithubApi } from './githubApi';
@@ -9,8 +12,9 @@ import { createGithubApi, type IGithubApi } from './githubApi';
 /**
  * A member's own community preset on the forum (Ivan, 2026-11-30: Community
  * is the forum's Presets board): taken out by closing its post, shown again
- * by reopening it, and brought up to the preset's current sound by writing
- * the new code over the old one in the post.
+ * by reopening it, brought up to the preset's current sound by writing
+ * the new code over the old one in the post, and deleted for good
+ * (`forumPresetDelete.ts`).
  *
  * Only ever the signed-in reader's own post: GitHub decides who may close
  * what, and a moderator could close anybody's; this refuses anything the
@@ -25,7 +29,7 @@ const POST_STATE = `
 query ForumPresetPost($owner: String!, $name: String!, $number: Int!) {
   repository(owner: $owner, name: $name) {
     discussion(number: $number) {
-      id body closed viewerDidAuthor viewerCanUpdate
+      id body closed viewerDidAuthor viewerCanUpdate viewerCanDelete
       category { slug }
     }
   }
@@ -46,6 +50,14 @@ mutation ForumReopenPresetPost($id: ID!) {
 }
 `;
 
+// GitHub answers this only for the repository's maintainers and owner: for
+// them, their own post goes straight to GitHub under their own token.
+const DELETE_POST = `
+mutation ForumDeletePresetPost($id: ID!) {
+  deleteDiscussion(input: { id: $id }) { discussion { id } }
+}
+`;
+
 const UPDATE_BODY = `
 mutation ForumUpdatePresetPost($id: ID!, $body: String!) {
   updateDiscussion(input: { discussionId: $id, body: $body }) { discussion { id } }
@@ -57,12 +69,27 @@ export interface IForumPresetPosts {
   setClosed(number: number, closed: boolean): Promise<{ closed: boolean }>;
   /** The reader's own post's code replaced by `code`, the rest kept. */
   replaceCode(number: number, code: string): Promise<void>;
+  /**
+   * The reader's own preset post deleted, the whole topic with its likes
+   * and replies, and the short link it carries taken back when it is
+   * theirs (`withdrawShortLink`).
+   */
+  deletePost(number: number): Promise<void>;
 }
 
 export interface IForumPresetPostsDeps {
   config: IForumConfig;
   session: IForumSession;
   fetchImpl?: typeof fetch;
+  /** Where the site deletes a member's post (`forumPresetDelete.ts`). */
+  deleteUrl?: string;
+  /**
+   * Takes back a fluideq.com/p link by id, under the member's FluidEQ
+   * account; the server takes back only the member's own (premium 0116,
+   * `unshare_preset`). Resolves whether it did. Absent, links are left.
+   */
+  withdrawShortLink?: (id: string) => Promise<boolean>;
+  logger?: { warn(message: string): void };
 }
 
 interface IPostState {
@@ -70,6 +97,8 @@ interface IPostState {
   body: string;
   closed: boolean;
   canUpdate: boolean;
+  canDelete: boolean;
+  board: string;
 }
 
 /** Where a post's code is replaced: the first code in it, the rest as written. */
@@ -80,6 +109,9 @@ export const createForumPresetPosts = ({
   config,
   session,
   fetchImpl = fetch,
+  deleteUrl = PRESET_DELETE_URL,
+  withdrawShortLink,
+  logger,
 }: IForumPresetPostsDeps): IForumPresetPosts => {
   const api: IGithubApi = createGithubApi({
     accessToken: () => session.accessToken(),
@@ -112,6 +144,8 @@ export const createForumPresetPosts = ({
       body: str(post.body),
       closed: bool(post.closed),
       canUpdate: bool(post.viewerCanUpdate),
+      canDelete: bool(post.viewerCanDelete),
+      board: str(rec(post.category).slug),
     };
   };
 
@@ -145,6 +179,41 @@ export const createForumPresetPosts = ({
       const data = rec(await api.graphql(UPDATE_BODY, { id: post.id, body }));
       if (!str(rec(rec(data.updateDiscussion).discussion).id)) {
         throw new ForumError('rejected', 'GitHub did not keep the new code.');
+      }
+    },
+
+    deletePost: async (number) => {
+      const post = await ownPost(number);
+      // Only a preset's post: the site deletes nothing else, and a press
+      // in the Forum is offered on nothing else (`canDeleteOwnPreset`).
+      if (post.board !== FORUM_PRESETS_BOARD) {
+        throw new ForumError('forbidden', `Topic ${number} is not a preset.`);
+      }
+      if (post.canDelete) {
+        await api.graphql(DELETE_POST, { id: post.id });
+      } else {
+        const token = await session.accessToken();
+        try {
+          await deleteThroughSite({ number, token, url: deleteUrl, fetchImpl });
+        } catch (error) {
+          if (error instanceof ForumError && error.failure === 'signed_out') {
+            session.invalidate();
+          }
+          throw error;
+        }
+      }
+      // The post is gone; its short link, made by the same member's Share,
+      // would still open the preset on fluideq.com. Taken back too, so a
+      // delete removes the preset everywhere it was offered. Best effort:
+      // the delete itself has happened and is not undone by this failing.
+      const link = findSharedPresetId(post.body);
+      if (link && withdrawShortLink) {
+        const withdrawn = await withdrawShortLink(link).catch(() => false);
+        if (!withdrawn) {
+          logger?.warn(
+            `Preset post ${number} was deleted; its short link was not taken back (not signed in to the account, or not the member's).`,
+          );
+        }
       }
     },
   };

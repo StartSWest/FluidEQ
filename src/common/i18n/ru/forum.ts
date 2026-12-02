@@ -186,6 +186,14 @@ const forum = {
     'Этой темы больше нет — возможно, её удалили или перенесли.',
   'forum.error.rejected': 'GitHub отклонил запрос.',
   'forum.error.unconfigured': 'Эта сборка не может войти в GitHub.',
+  'forum.error.unavailable': 'Сейчас удалить пресет нельзя. Попробуйте позже.',
+  'forum.presetDelete.title': 'Удалить этот пресет с форума?',
+  'forum.presetDelete.body':
+    '«{name}» исчезнет для всех вместе с лайками и ответами, а его ссылка на fluideq.com перестанет его открывать. Отменить нельзя.',
+  'forum.presetDelete.kept':
+    'Те, кто уже добавил его, сохранят свою копию, а у вас он останется в ваших пресетах.',
+  'forum.presetDelete.action': 'Удалить пресет',
+  'forum.presetDelete.deleting': 'Удаление…',
   'forum.error.dismiss': 'Скрыть',
 
   'forum.signInPage.successTitle': 'Вход выполнен',

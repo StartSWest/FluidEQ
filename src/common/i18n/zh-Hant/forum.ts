@@ -169,6 +169,14 @@ const forum = {
   'forum.error.not_found': '該主題不再存在——它可能已被刪除或移動。',
   'forum.error.rejected': 'GitHub 拒絕了。',
   'forum.error.unconfigured': '此版本無法登入 GitHub。',
+  'forum.error.unavailable': '目前無法刪除預設，請稍後再試。',
+  'forum.presetDelete.title': '要從論壇刪除這個預設嗎？',
+  'forum.presetDelete.body':
+    '「{name}」及其按讚和回覆將對所有人刪除，它的 fluideq.com 連結也將無法再開啟它。此操作無法復原。',
+  'forum.presetDelete.kept':
+    '已經加入過它的人仍保留各自的副本，它也仍在你自己的預設中。',
+  'forum.presetDelete.action': '刪除預設',
+  'forum.presetDelete.deleting': '正在刪除…',
   'forum.error.dismiss': '關閉',
   'forum.signInPage.successTitle': '您已登入',
   'forum.signInPage.successBody':
