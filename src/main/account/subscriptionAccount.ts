@@ -332,7 +332,7 @@ export const createSubscriptionAccount = (
       const { plan, until, renewing } = membership.membership;
       return { plan, until, renewing, ...graceUntil };
     }
-    // A gift (premium 0138): it renews never, and says no end when it runs
+    // A gift (premium 0144): it renews never, and says no end when it runs
     // until taken back.
     if (row.plan === GIFT_ROW_PLAN) {
       return {

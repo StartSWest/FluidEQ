@@ -15,7 +15,7 @@ import { isPlusRowPlan } from '../../common/subscription';
  * `entitlement.ts`.
  *
  * Plus is the scene subscription (premium 0122), and a row is Plus only
- * under its two plans (`libraryPlanOfRow`), or a gift of it (premium 0138,
+ * under its two plans (`libraryPlanOfRow`), or a gift of it (premium 0144,
  * `library-gift`, `isPlusRowPlan`). The membership that carried the
  * name before it — Buy Me a Coffee, trials, gifts, months earned by
  * publishing — is gone and nobody holds it (Ivan, 2026-11-27), so no other

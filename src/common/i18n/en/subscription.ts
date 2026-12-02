@@ -181,7 +181,7 @@ const subscription = {
   'subscription.trial.reasonOther': 'Something else',
   'subscription.trial.ineligible': 'This account has had its free week.',
   'subscription.trial.unavailable': 'The free week is not available right now.',
-  // A gift of Plus (premium 0138).
+  // A gift of Plus (premium 0144).
   'subscription.pass.gift': 'A gift',
   'subscription.gift.lineUntil':
     'Every scene is yours to play, a gift until {date} · works in FluidWallpapers too',

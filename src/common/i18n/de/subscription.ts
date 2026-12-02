@@ -183,7 +183,7 @@ const subscription: Partial<Dictionary> = {
     'Dieses Konto hatte seine Gratiswoche schon.',
   'subscription.trial.unavailable':
     'Die Gratiswoche ist gerade nicht verfügbar.',
-  // A gift of Plus (premium 0138).
+  // A gift of Plus (premium 0144).
   'subscription.pass.gift': 'Ein Geschenk',
   'subscription.gift.lineUntil':
     'Jede Szene gehört dir, ein Geschenk bis {date} · auch in FluidWallpapers',
