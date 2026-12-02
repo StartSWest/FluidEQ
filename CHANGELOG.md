@@ -37,15 +37,14 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **Fewer audio streams of FluidEQ's own.** The graphs, meters and loudness
   analysis no longer open a silent playback stream beside the music, and the
   Library's player runs above any desktop background's work.
-
-### Presets
-
 - **"Open in FluidEQ" on a shared preset** reaches the FluidEQ you have open.
   It used to start a second copy, which closed again without the preset.
 - **One name per community preset.** FluidEQ does not post a preset to
   Community under a name another preset there already has, and says so.
 - **Delete your own preset from the forum.** Your own posts on the forum's
   Presets board have **Delete** beside **Edit**.
+- **The installer's own parts are signed too**, so Windows' Smart App Control
+  no longer stops the installer from running.
 
 ### Scenes
 
@@ -72,11 +71,6 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   you have Plus says so on its picture, in Plus's own badge.
 - **The Desktop background window scrolls** to every monitor's settings; with
   three monitors the last one was cut off.
-
-### Windows
-
-- **The installer's own parts are signed too**, so Windows' Smart App Control
-  no longer stops the installer from running.
 
 ## 2.6.0
 
