@@ -2,6 +2,13 @@ const path = require('path');
 const { app } = require('electron');
 
 app.setName('FluidEQ');
+// Started by a fluideq:// link (`src/main/devAppLinks.ts`), Windows runs
+// this from its own folder, not the checkout: ts-node then found no
+// tsconfig.json, compiled main with its defaults and died on TypeScript's
+// deprecation of them before it could hand the link to the running copy.
+// The checkout is where `pnpm dev` runs it from, so it is where it runs.
+process.chdir(__dirname);
+process.env.NODE_ENV ??= 'development';
 // A copy run beside the FluidEQ in use keeps everything of its own in a
 // folder of its own (`src/main/besideCopy.ts`). Here, before any module is
 // loaded: the data folder is read at import time, and Electron's own lock is
