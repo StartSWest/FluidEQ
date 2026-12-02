@@ -4,13 +4,12 @@
  *
  * A context made with the default sink opens a real playback stream on the
  * PC's output the moment it runs, even with nothing connected to its
- * destination, and Windows treats it as one more stream to process. On an
- * output whose driver adds a per-stream effect — Razer's THX Spatial Audio
- * on Ivan's headset is one — every such stream is another instance of that
- * effect inside `audiodg.exe`'s single audio pass, beside the FluidEQ
- * Engine. Measured on 2026-12-01: the silent stream FluidWallpapers' music
- * analysis added took audiodg from 21% to 39% of a core, and the crackles
- * came with it; FluidEQ's own live capture added one more.
+ * destination: a new session appears on the output for it, and Windows
+ * mixes it with everything else for as long as it runs. A context that only
+ * listens has no business there. It was suspected in the crackles of
+ * 2026-12-01 and is NOT their measured cause: one extra silent stream, fed
+ * zeros as Chromium feeds it, cost audiodg nothing measurable against the
+ * minute-to-minute spread on Ivan's Razer headset (THX Spatial Audio on).
  *
  * `sinkId: { type: 'none' }` (Chromium 110+) keeps the context's clock,
  * analysers and worklets running in real time — measured 1.501 s of audio

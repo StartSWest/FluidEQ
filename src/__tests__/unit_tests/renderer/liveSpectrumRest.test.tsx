@@ -126,8 +126,8 @@ afterEach(() => {
 
 describe('the live capture at the output', () => {
   it('listens through a context that opens no playback stream', () => {
-    // A default sink was one more stream on the output it captures, and on
-    // Ivan's Razer headset one more THX Spatial instance in audiodg.
+    // A default sink was one more playback stream, silent, on the very
+    // output it captures.
     const made = (globalThis.AudioContext as unknown as jest.Mock).mock.calls;
     expect(made.length).toBeGreaterThan(0);
     expect(made[made.length - 1]).toEqual([{ sinkId: { type: 'none' } }]);
