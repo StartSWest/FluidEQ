@@ -42,7 +42,7 @@ const termsNotice = {
   'termsNotice.change.15':
     'Plus is now a subscription, monthly or yearly, that plays every scene in Scenes, in FluidEQ and FluidWallpapers, while it lasts. When it ends, the scenes you had only through Plus stop playing and their downloads are deleted; scenes you got with credits stay yours for good. A preset you share as a link is kept on FluidEQ’s service so the link opens, and each account’s scene downloads are counted per day to hold an allowance.',
   'termsNotice.change.16':
-    'An account that has never had Plus may be offered a free trial of it, once: seven days, with no card, that simply ends unless you subscribe. Nothing is ever charged for it.',
+    'An account that has never had Plus may be offered a free trial of it, once: seven days, with no card, that simply ends unless you get Plus. Nothing is ever charged for it.',
 } as const;
 
 export default termsNotice;

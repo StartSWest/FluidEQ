@@ -34,7 +34,7 @@ const termsNotice = {
   'termsNotice.change.15':
     'Plus 現在是按月或按年的訂閱，在有效期間可在 FluidEQ 和 FluidWallpapers 中播放「場景」裡的所有場景。Plus 結束後，您只透過 Plus 擁有的場景會停止播放，其下載內容會被刪除；您用點數取得的場景永遠屬於您。您以連結分享的預設會保存在 FluidEQ 的服務中，以便連結能開啟；每個帳戶每天的場景下載會被計數，以執行限額。',
   'termsNotice.change.16':
-    '從未擁有過 Plus 的帳戶可能獲得一次免費試用：七天，不需要信用卡，除非您訂閱，否則到期直接結束。它絕不收費。',
+    '從未擁有過 Plus 的帳戶可能獲得一次免費試用：七天，不需要信用卡，除非您開通 Plus，否則到期直接結束。它絕不收費。',
 } satisfies Partial<Dictionary>;
 
 export default termsNotice;

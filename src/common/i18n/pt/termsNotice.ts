@@ -32,7 +32,7 @@ const termsNotice = {
   'termsNotice.change.15':
     'O Plus agora é uma assinatura, mensal ou anual, que reproduz todas as cenas de Cenas no FluidEQ e no FluidWallpapers enquanto durar. Quando ele termina, as cenas que você tinha só pelo Plus deixam de tocar e os downloads delas são apagados; as cenas que você obteve com créditos continuam sendo suas para sempre. Um preset que você compartilha por link fica guardado no serviço do FluidEQ para que o link abra, e os downloads de cenas de cada conta são contados por dia para manter um limite.',
   'termsNotice.change.16':
-    'Uma conta que nunca teve o Plus pode receber a oferta de um teste gratuito, uma única vez: sete dias, sem cartão, que simplesmente termina a menos que você assine. Nada é cobrado por ele.',
+    'Uma conta que nunca teve o Plus pode receber a oferta de um teste gratuito, uma única vez: sete dias, sem cartão, que simplesmente termina a menos que você assine o Plus. Nada é cobrado por ele.',
 } as const;
 
 export default termsNotice;
