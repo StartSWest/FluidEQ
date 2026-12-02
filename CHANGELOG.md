@@ -6,6 +6,78 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 
 ---
 
+## 2.6.1
+
+### FluidEQ
+
+- **Tilt, a fourth Tone dial.** Beside Bass, Mid and Treble, **Tilt** makes
+  the whole sound warmer or brighter in one turn, up to 6 dB either way,
+  pivoting around 700 Hz: turned towards **Bright** the treble rises as the
+  bass falls, and towards **Warm** the other way round. It is the quickest
+  fix for headphones that sound a little too sharp or a little too dull on a
+  song. It is on the EQ page's Tone tab and in the Compact player's Tone,
+  is drawn on the graph's Tone line, is saved with each output's sound, and
+  **Reset Tone** sets it back to 0 with the others.
+- **Bigger Tone dials in the Compact player.** The five dials are larger in
+  the same space, and the preamp's **AUTO** now lights up in its reading.
+- **See what you tune in the Compact player.** While you move a fader, the
+  preamp or a Tone dial, or change the preset, the curves appear over the
+  picture at the top, the one you are moving drawn bolder, and fade away two
+  seconds after you let go.
+- **A lighter window.** Every drawing reads the music once per screen frame,
+  the title bar's wave no longer lays the page out on every frame, displays
+  faster than 120 Hz read the music every 8 ms instead of every frame, and the
+  graph gives its memory back while it cannot be seen.
+- **The Processes window shows every FluidEQ process** with its graphics
+  (GPU) use, graphics memory and disk reads and writes beside memory and
+  processor, measured the way Windows measures them.
+- **FluidEQ's name in its own pen.** The account panel, About, Processes, the
+  bug report and the sign-in and sign-up screens draw FluidEQ's name as the
+  title bar does.
+- **Fewer audio streams of FluidEQ's own.** The graphs, meters and loudness
+  analysis no longer open a silent playback stream beside the music, and the
+  Library's player runs above any desktop background's work.
+
+### Presets
+
+- **"Open in FluidEQ" on a shared preset** reaches the FluidEQ you have open.
+  It used to start a second copy, which closed again without the preset.
+- **One name per community preset.** FluidEQ does not post a preset to
+  Community under a name another preset there already has, and says so.
+- **Delete your own preset from the forum.** Your own posts on the forum's
+  Presets board have **Delete** beside **Edit**.
+
+### Scenes
+
+- **Try Plus free for a week.** **Get Plus** now offers a week of Plus with no
+  card: every scene, in FluidEQ and FluidWallpapers, for seven days. Nothing
+  is charged, it simply ends, and scenes you bought with credits stay yours.
+  While it runs, Scenes shows the days left, and in its last two days it says
+  what happens either way. One free week per account.
+- **One desktop engine with FluidWallpapers.** While FluidWallpapers is
+  open, a scene you set as your desktop in FluidEQ is played by
+  FluidWallpapers, your own scenes included, and FluidEQ runs no desktop
+  engine of its own, so the two apps never both use memory for it. The
+  desktop dialogs say so and open it there. Without FluidWallpapers, FluidEQ
+  plays your desktop as before, and it takes it back if FluidWallpapers
+  closes.
+- **The Scenes page before you sign in** shows the gallery's real pictures and
+  plays a scene's clip when you point at it.
+- **A tidier gallery bar:** what the desktop is doing sits at the top's end,
+  and **Your scenes** at the end of the filters.
+- **Waiting for a Plus payment is said everywhere.** After paying for Plus
+  on Stripe's page, every **Get Plus** button shows that the payment is being
+  confirmed until Plus switches on, so nobody pays twice.
+- **"Included with Plus" on the scene itself.** A scene that plays because
+  you have Plus says so on its picture, in Plus's own badge.
+- **The Desktop background window scrolls** to every monitor's settings; with
+  three monitors the last one was cut off.
+
+### Windows
+
+- **The installer's own parts are signed too**, so Windows' Smart App Control
+  no longer stops the installer from running.
+
 ## 2.6.0
 
 ### FluidEQ
