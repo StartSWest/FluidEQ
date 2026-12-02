@@ -128,6 +128,53 @@ const subscription: Partial<Dictionary> = {
   'subscription.everyScene.body':
     'गैलरी का हर सीन इस खाते का है, इसलिए Plus इसमें कुछ नहीं जोड़ता।',
   'subscription.chip.until': 'Plus {date} तक',
+  'subscription.trial.button': 'Plus को {days} दिन मुफ़्त आज़माएँ',
+  'subscription.trial.dialFree': 'दिन मुफ़्त',
+  'subscription.trial.title': 'Plus, {days} दिन मुफ़्त',
+  'subscription.trial.lead':
+    'दृश्य का हर दृश्य, FluidEQ और FluidWallpapers में, पूरे एक हफ़्ते।',
+  'subscription.trial.noCard': 'कार्ड नहीं',
+  'subscription.trial.noCardDetail': 'कुछ भरना नहीं, कोई शुल्क नहीं।',
+  'subscription.trial.ends': 'यह बस ख़त्म हो जाता है',
+  'subscription.trial.endsDetail':
+    '{date} को, अगर आप उससे पहले Plus नहीं चुनते।',
+  'subscription.trial.kept': 'आपके दृश्य रहते हैं',
+  'subscription.trial.keptDetail': 'क्रेडिट से ख़रीदे गए दृश्य हमेशा आपके हैं।',
+  'subscription.trial.start': 'मेरा मुफ़्त हफ़्ता शुरू करें',
+  'subscription.trial.starting': 'शुरू हो रहा है…',
+  'subscription.trial.plans': 'इसके बजाय प्लान देखें',
+  'subscription.trial.once':
+    'हर खाते के लिए एक मुफ़्त हफ़्ता। शुरू करके आप इनसे सहमत होते हैं:',
+  'subscription.trial.startedTitle': 'आपका मुफ़्त हफ़्ता शुरू हो गया',
+  'subscription.trial.startedBody':
+    '{date} तक हर दृश्य चलेगा। कोई शुल्क नहीं लगेगा।',
+  'subscription.trial.explore': 'दृश्य देखें',
+  'subscription.trial.daysLeft': 'मुफ़्त हफ़्ता · {count} दिन बाकी',
+  'subscription.trial.lastDay': 'मुफ़्त हफ़्ता · आख़िरी दिन',
+  'subscription.trial.lineEnds': '{date} को ख़त्म। कोई शुल्क नहीं।',
+  'subscription.trial.keep': 'Plus रखें',
+  'subscription.trial.during':
+    'आपका मुफ़्त हफ़्ता चल रहा है। {date} के बाद Plus रखने के लिए एक प्लान चुनें।',
+  'subscription.trial.reminderTitle': 'आपका मुफ़्त हफ़्ता {date} को ख़त्म होगा',
+  'subscription.trial.reminderBody':
+    'हर दृश्य रखने के लिए Plus चुनें। वरना यह बस ख़त्म हो जाएगा और कोई शुल्क नहीं लगेगा।',
+  'subscription.trial.reminderDismiss': 'छिपाएँ',
+  'subscription.trial.endedTitle': 'आपका मुफ़्त हफ़्ता ख़त्म हो गया',
+  'subscription.trial.endedBody':
+    'कोई शुल्क नहीं लगा। क्रेडिट से ख़रीदे गए दृश्य आपके ही रहेंगे।',
+  'subscription.trial.endedDismiss': 'अभी नहीं',
+  'subscription.trial.exitTitle': 'Plus लेने से आपको किसने रोका?',
+  'subscription.trial.exitHint': 'वैकल्पिक, एक टैप।',
+  'subscription.trial.exitThanks': 'धन्यवाद, इससे मदद मिलती है।',
+  'subscription.trial.reasonPrice': 'कीमत',
+  'subscription.trial.reasonNotEnough': 'पसंद के दृश्य कम हैं',
+  'subscription.trial.reasonFreeIsEnough': 'मुफ़्त दृश्य काफ़ी हैं',
+  'subscription.trial.reasonNoTime': 'आज़माने का समय नहीं मिला',
+  'subscription.trial.reasonProblems': 'कुछ काम नहीं किया',
+  'subscription.trial.reasonPayment': 'भुगतान नहीं कर पाया',
+  'subscription.trial.reasonOther': 'कुछ और',
+  'subscription.trial.ineligible': 'इस खाते का मुफ़्त हफ़्ता हो चुका है।',
+  'subscription.trial.unavailable': 'मुफ़्त हफ़्ता अभी उपलब्ध नहीं है।',
 };
 
 export default subscription;

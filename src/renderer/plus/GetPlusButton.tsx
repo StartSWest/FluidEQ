@@ -10,6 +10,8 @@ import GetPlusDialog from './GetPlusDialog';
 import PlusConfirming from './PlusConfirming';
 import PlusMark from './PlusMark';
 import { plusConfirming, usePlusSubscription } from './plusSubscriptionStore';
+import { usePlusTrial } from './plusTrialStore';
+import { useTranslation } from '../utils/I18nContext';
 
 interface IGetPlusButtonProps {
   /** What it says: Get Plus, or Get Plus again after it ended. */
@@ -30,8 +32,15 @@ export default function GetPlusButton({
   className,
   plan,
 }: IGetPlusButtonProps) {
+  const { t } = useTranslation();
   const plus = usePlusSubscription();
+  const trial = usePlusTrial();
   const [open, setOpen] = useState(false);
+  // The week with no card is what the sheet leads with while it is on offer,
+  // so the way into it says so (`common/plusTrial.ts`).
+  const said = trial?.offerable
+    ? t('subscription.trial.button', { days: trial.days })
+    : label;
   return (
     <>
       {plusConfirming(plus) ? (
@@ -43,7 +52,7 @@ export default function GetPlusButton({
           onClick={() => setOpen(true)}
         >
           <PlusMark />
-          {label}
+          {said}
         </button>
       )}
       {/* A sheet open when the paid return lands stays, and says the wait

@@ -131,6 +131,56 @@ const subscription: Partial<Dictionary> = {
   'subscription.everyScene.body':
     'Этому аккаунту принадлежат все сцены галереи, поэтому Plus ему ничего не добавляет.',
   'subscription.chip.until': 'Plus до {date}',
+  'subscription.trial.button': 'Попробовать Plus бесплатно ({days} дн.)',
+  'subscription.trial.dialFree': 'дн. бесплатно',
+  'subscription.trial.title': 'Plus бесплатно на {days} дн.',
+  'subscription.trial.lead':
+    'Каждая сцена в разделе «Сцены», в FluidEQ и FluidWallpapers, целую неделю.',
+  'subscription.trial.noCard': 'Без карты',
+  'subscription.trial.noCardDetail':
+    'Ничего не нужно вводить, ничего не списывается.',
+  'subscription.trial.ends': 'Она просто закончится',
+  'subscription.trial.endsDetail': '{date}, если вы не выберете Plus раньше.',
+  'subscription.trial.kept': 'Ваши сцены останутся',
+  'subscription.trial.keptDetail':
+    'Сцены, купленные за кредиты, остаются вашими навсегда.',
+  'subscription.trial.start': 'Начать бесплатную неделю',
+  'subscription.trial.starting': 'Запуск…',
+  'subscription.trial.plans': 'Посмотреть тарифы',
+  'subscription.trial.once':
+    'Одна бесплатная неделя на аккаунт. Начиная её, вы принимаете',
+  'subscription.trial.startedTitle': 'Ваша бесплатная неделя началась',
+  'subscription.trial.startedBody':
+    'Все сцены доступны до {date}. Ничего не будет списано.',
+  'subscription.trial.explore': 'Смотреть сцены',
+  'subscription.trial.daysLeft': 'Бесплатная неделя · осталось дней: {count}',
+  'subscription.trial.lastDay': 'Бесплатная неделя · последний день',
+  'subscription.trial.lineEnds': 'Закончится {date}. Ничего не списывается.',
+  'subscription.trial.keep': 'Оставить Plus',
+  'subscription.trial.during':
+    'У вас бесплатная неделя. Выберите тариф, чтобы сохранить Plus после {date}.',
+  'subscription.trial.reminderTitle':
+    'Ваша бесплатная неделя закончится {date}',
+  'subscription.trial.reminderBody':
+    'Выберите Plus, чтобы сохранить все сцены. Иначе она просто закончится, и ничего не будет списано.',
+  'subscription.trial.reminderDismiss': 'Скрыть',
+  'subscription.trial.endedTitle': 'Ваша бесплатная неделя закончилась',
+  'subscription.trial.endedBody':
+    'Ничего не было списано. Сцены, купленные за кредиты, остаются вашими.',
+  'subscription.trial.endedDismiss': 'Не сейчас',
+  'subscription.trial.exitTitle': 'Что помешало вам выбрать Plus?',
+  'subscription.trial.exitHint': 'Необязательно, одно касание.',
+  'subscription.trial.exitThanks': 'Спасибо, это помогает.',
+  'subscription.trial.reasonPrice': 'Цена',
+  'subscription.trial.reasonNotEnough': 'Мало сцен, которые мне нравятся',
+  'subscription.trial.reasonFreeIsEnough': 'Мне хватает бесплатных сцен',
+  'subscription.trial.reasonNoTime': 'Не было времени попробовать',
+  'subscription.trial.reasonProblems': 'Что-то не работало',
+  'subscription.trial.reasonPayment': 'Не получилось оплатить',
+  'subscription.trial.reasonOther': 'Другое',
+  'subscription.trial.ineligible':
+    'У этого аккаунта уже была бесплатная неделя.',
+  'subscription.trial.unavailable': 'Бесплатная неделя сейчас недоступна.',
 };
 
 export default subscription;

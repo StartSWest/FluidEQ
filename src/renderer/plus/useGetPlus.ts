@@ -141,13 +141,16 @@ export const useGetPlusCheckout = (
       });
   }, [live, locale, opening, selected]);
 
+  // The week with no card already plays as Plus; only a Plus that is not
+  // the trial is the one this checkout was for.
+  const paidPlus = plus.subscribed && plus.trial === undefined;
   return {
     selected,
     select: setChosen,
     opening,
-    waiting: opened && !plus.subscribed,
+    waiting: opened && !paidPlus,
     confirming,
-    done: (opened || sawConfirming) && plus.subscribed,
+    done: (opened || sawConfirming) && paidPlus,
     failure,
     alreadySubscribed,
     pay,

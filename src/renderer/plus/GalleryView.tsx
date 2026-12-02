@@ -16,6 +16,7 @@ import {
 } from './plusNavigation';
 import PlusGalleryHead from './PlusGalleryHead';
 import PlusLapseCard from './PlusLapseCard';
+import PlusTrialEndedCard from './PlusTrialEndedCard';
 import StarterCard from './StarterCard';
 
 interface IGalleryViewProps {
@@ -93,6 +94,7 @@ export default function GalleryView({ me }: IGalleryViewProps) {
       {/* What stopped when Plus ended, and otherwise, for an account without
           it, the two ways a scene is had: a credit or Plus. */}
       <PlusLapseCard />
+      <PlusTrialEndedCard />
       <PlusGalleryHead />
 
       <GalleryList

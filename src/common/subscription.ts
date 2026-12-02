@@ -346,6 +346,12 @@ export interface ISubscriptionState {
   /** The account plays every scene in Scenes through Plus now. */
   subscribed: boolean;
   /**
+   * The Plus playing is the week with no card (`common/plusTrial.ts`):
+   * nothing renews, nothing is managed, and getting Plus is still on offer
+   * (the server lets a checkout replace the trial). Absent otherwise.
+   */
+  trial?: { endsAt: string };
+  /**
    * Stripe's page said this account's checkout was paid and the server has
    * not said so yet (its webhook can be late, or fail): every place that
    * offers Plus says it is being confirmed instead of offering it, and main

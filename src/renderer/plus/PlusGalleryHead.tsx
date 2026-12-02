@@ -17,6 +17,8 @@ import {
 } from './plusSubscriptionStore';
 import { planPriceText, plusDate } from './plusWords';
 import { useManagePlus } from './useGetPlus';
+import { PlusTrialLine } from './PlusTrial';
+import { usePlusTrial } from './plusTrialStore';
 
 /**
  * Where FluidWallpapers is downloaded: its site's own download section.
@@ -199,8 +201,12 @@ function PlusMemberLine({ plus }: { plus: ISubscriptionState }) {
  */
 export default function PlusGalleryHead() {
   const plus = usePlusSubscription();
+  const trial = usePlusTrial();
   if (!plus) {
     return null;
+  }
+  if (plus.subscribed && trial?.active) {
+    return <PlusTrialLine active={trial.active} days={trial.days} />;
   }
   if (plus.subscribed) {
     return <PlusMemberLine plus={plus} />;

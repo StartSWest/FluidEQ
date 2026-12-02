@@ -133,6 +133,55 @@ const subscription: Partial<Dictionary> = {
   'subscription.everyScene.body':
     'このアカウントはギャラリーのすべてのシーンを所有しているため、Plus で増えるものはありません。',
   'subscription.chip.until': 'Plus {date} まで',
+  'subscription.trial.button': 'Plus を {days} 日間無料で試す',
+  'subscription.trial.dialFree': '日間無料',
+  'subscription.trial.title': 'Plus を {days} 日間無料で',
+  'subscription.trial.lead':
+    'シーンのすべてのシーンを、FluidEQ でも FluidWallpapers でも、まる 1 週間。',
+  'subscription.trial.noCard': 'カード不要',
+  'subscription.trial.noCardDetail': '入力するものはなく、請求もありません。',
+  'subscription.trial.ends': 'そのまま終わります',
+  'subscription.trial.endsDetail':
+    '{date} に終わります。それまでに Plus を選ばなければ。',
+  'subscription.trial.kept': 'シーンは残ります',
+  'subscription.trial.keptDetail':
+    'クレジットで購入したシーンはずっとあなたのものです。',
+  'subscription.trial.start': '無料の 1 週間を始める',
+  'subscription.trial.starting': '開始しています…',
+  'subscription.trial.plans': 'プランを見る',
+  'subscription.trial.once':
+    '無料の 1 週間はアカウントごとに 1 回です。始めると、次に同意したことになります:',
+  'subscription.trial.startedTitle': '無料の 1 週間が始まりました',
+  'subscription.trial.startedBody':
+    '{date} まですべてのシーンが再生できます。請求はありません。',
+  'subscription.trial.explore': 'シーンを見る',
+  'subscription.trial.daysLeft': '無料期間 · 残り {count} 日',
+  'subscription.trial.lastDay': '無料期間 · 最終日',
+  'subscription.trial.lineEnds': '{date} に終わります。請求はありません。',
+  'subscription.trial.keep': 'Plus を続ける',
+  'subscription.trial.during':
+    '無料の 1 週間を利用中です。{date} 以降も Plus を続けるにはプランを選んでください。',
+  'subscription.trial.reminderTitle': '無料の 1 週間は {date} に終わります',
+  'subscription.trial.reminderBody':
+    'すべてのシーンを残すには Plus を選んでください。選ばなければそのまま終わり、請求はありません。',
+  'subscription.trial.reminderDismiss': '閉じる',
+  'subscription.trial.endedTitle': '無料の 1 週間が終わりました',
+  'subscription.trial.endedBody':
+    '請求はありませんでした。クレジットで購入したシーンはあなたのものです。',
+  'subscription.trial.endedDismiss': '今はしない',
+  'subscription.trial.exitTitle': 'Plus にしなかった理由は?',
+  'subscription.trial.exitHint': '任意、ワンタップ。',
+  'subscription.trial.exitThanks': 'ありがとうございます。参考になります。',
+  'subscription.trial.reasonPrice': '価格',
+  'subscription.trial.reasonNotEnough': '好きなシーンが少ない',
+  'subscription.trial.reasonFreeIsEnough': '無料のシーンで十分',
+  'subscription.trial.reasonNoTime': '試す時間がなかった',
+  'subscription.trial.reasonProblems': 'うまく動かなかった',
+  'subscription.trial.reasonPayment': '支払えなかった',
+  'subscription.trial.reasonOther': 'その他',
+  'subscription.trial.ineligible':
+    'このアカウントは無料の 1 週間を利用済みです。',
+  'subscription.trial.unavailable': '無料の 1 週間は現在ご利用いただけません。',
 };
 
 export default subscription;

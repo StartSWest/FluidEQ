@@ -133,6 +133,54 @@ const subscription = {
   'subscription.everyScene.body':
     'This account owns every scene in the gallery, so Plus adds nothing to it.',
   'subscription.chip.until': 'Plus until {date}',
+  'subscription.trial.button': 'Try Plus free for {days} days',
+  'subscription.trial.dialFree': 'days free',
+  'subscription.trial.title': 'Plus, free for {days} days',
+  'subscription.trial.lead':
+    'Every scene in Scenes, in FluidEQ and in FluidWallpapers, for a whole week.',
+  'subscription.trial.noCard': 'No card',
+  'subscription.trial.noCardDetail': 'Nothing to enter and nothing is charged.',
+  'subscription.trial.ends': 'It simply ends',
+  'subscription.trial.endsDetail':
+    'On {date}, unless you choose Plus before then.',
+  'subscription.trial.kept': 'Your scenes stay',
+  'subscription.trial.keptDetail':
+    'Scenes you bought with credits are yours for good.',
+  'subscription.trial.start': 'Start my free week',
+  'subscription.trial.starting': 'Starting…',
+  'subscription.trial.plans': 'See the plans instead',
+  'subscription.trial.once':
+    'One free week per account. Starting it, you agree to the',
+  'subscription.trial.startedTitle': 'Your free week has started',
+  'subscription.trial.startedBody':
+    'Every scene plays until {date}. Nothing will be charged.',
+  'subscription.trial.explore': 'Explore scenes',
+  'subscription.trial.daysLeft': 'Free week · {count} days left',
+  'subscription.trial.lastDay': 'Free week · last day',
+  'subscription.trial.lineEnds': 'Ends {date}. Nothing is charged.',
+  'subscription.trial.keep': 'Keep Plus',
+  'subscription.trial.during':
+    'You are in your free week. Choose a plan to keep Plus after {date}.',
+  'subscription.trial.reminderTitle': 'Your free week ends {date}',
+  'subscription.trial.reminderBody':
+    'Choose Plus to keep every scene. Otherwise it simply ends, and nothing is charged.',
+  'subscription.trial.reminderDismiss': 'Put this away',
+  'subscription.trial.endedTitle': 'Your free week has ended',
+  'subscription.trial.endedBody':
+    'Nothing was charged. Scenes you bought with credits stay yours.',
+  'subscription.trial.endedDismiss': 'Not now',
+  'subscription.trial.exitTitle': 'What kept you from Plus?',
+  'subscription.trial.exitHint': 'Optional, one tap.',
+  'subscription.trial.exitThanks': 'Thank you, that helps.',
+  'subscription.trial.reasonPrice': 'The price',
+  'subscription.trial.reasonNotEnough': 'Not enough scenes I like',
+  'subscription.trial.reasonFreeIsEnough': 'The free scenes are enough',
+  'subscription.trial.reasonNoTime': 'No time to try it',
+  'subscription.trial.reasonProblems': 'Something did not work',
+  'subscription.trial.reasonPayment': 'I could not pay',
+  'subscription.trial.reasonOther': 'Something else',
+  'subscription.trial.ineligible': 'This account has had its free week.',
+  'subscription.trial.unavailable': 'The free week is not available right now.',
 };
 
 export default subscription;

@@ -132,6 +132,56 @@ const subscription: Partial<Dictionary> = {
   'subscription.everyScene.body':
     'Esta cuenta es dueña de todas las escenas de la galería, así que Plus no le añade nada.',
   'subscription.chip.until': 'Plus hasta el {date}',
+  'subscription.trial.button': 'Prueba Plus gratis {days} días',
+  'subscription.trial.dialFree': 'días gratis',
+  'subscription.trial.title': 'Plus, gratis {days} días',
+  'subscription.trial.lead':
+    'Todas las escenas de Escenas, en FluidEQ y en FluidWallpapers, durante una semana entera.',
+  'subscription.trial.noCard': 'Sin tarjeta',
+  'subscription.trial.noCardDetail':
+    'No hay nada que introducir y no se cobra nada.',
+  'subscription.trial.ends': 'Simplemente termina',
+  'subscription.trial.endsDetail': 'El {date}, salvo que elijas Plus antes.',
+  'subscription.trial.kept': 'Tus escenas se quedan',
+  'subscription.trial.keptDetail':
+    'Las escenas que compraste con créditos son tuyas para siempre.',
+  'subscription.trial.start': 'Empezar mi semana gratis',
+  'subscription.trial.starting': 'Empezando…',
+  'subscription.trial.plans': 'Ver los planes',
+  'subscription.trial.once':
+    'Una semana gratis por cuenta. Al empezarla, aceptas los',
+  'subscription.trial.startedTitle': 'Tu semana gratis ha empezado',
+  'subscription.trial.startedBody':
+    'Todas las escenas se reproducen hasta el {date}. No se cobrará nada.',
+  'subscription.trial.explore': 'Explorar escenas',
+  'subscription.trial.daysLeft': 'Semana gratis · quedan {count} días',
+  'subscription.trial.lastDay': 'Semana gratis · último día',
+  'subscription.trial.lineEnds': 'Termina el {date}. No se cobra nada.',
+  'subscription.trial.keep': 'Quedarme con Plus',
+  'subscription.trial.during':
+    'Estás en tu semana gratis. Elige un plan para seguir con Plus después del {date}.',
+  'subscription.trial.reminderTitle': 'Tu semana gratis termina el {date}',
+  'subscription.trial.reminderBody':
+    'Elige Plus para quedarte con todas las escenas. Si no, simplemente termina y no se cobra nada.',
+  'subscription.trial.reminderDismiss': 'Ocultar esto',
+  'subscription.trial.endedTitle': 'Tu semana gratis ha terminado',
+  'subscription.trial.endedBody':
+    'No se cobró nada. Las escenas que compraste con créditos siguen siendo tuyas.',
+  'subscription.trial.endedDismiss': 'Ahora no',
+  'subscription.trial.exitTitle': '¿Qué te frenó para tener Plus?',
+  'subscription.trial.exitHint': 'Opcional, un toque.',
+  'subscription.trial.exitThanks': 'Gracias, nos ayuda.',
+  'subscription.trial.reasonPrice': 'El precio',
+  'subscription.trial.reasonNotEnough':
+    'No hay bastantes escenas que me gusten',
+  'subscription.trial.reasonFreeIsEnough': 'Me bastan las escenas gratis',
+  'subscription.trial.reasonNoTime': 'No tuve tiempo de probarlo',
+  'subscription.trial.reasonProblems': 'Algo no funcionó',
+  'subscription.trial.reasonPayment': 'No pude pagar',
+  'subscription.trial.reasonOther': 'Otra cosa',
+  'subscription.trial.ineligible': 'Esta cuenta ya tuvo su semana gratis.',
+  'subscription.trial.unavailable':
+    'La semana gratis no está disponible ahora mismo.',
 };
 
 export default subscription;

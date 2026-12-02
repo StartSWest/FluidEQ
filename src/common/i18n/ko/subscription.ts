@@ -128,6 +128,53 @@ const subscription = {
   'subscription.everyScene.body':
     '이 계정은 갤러리의 모든 장면을 소유하고 있어 Plus로 더해지는 것이 없습니다.',
   'subscription.chip.until': 'Plus {date}까지',
+  'subscription.trial.button': 'Plus {days}일 무료 체험',
+  'subscription.trial.dialFree': '일 무료',
+  'subscription.trial.title': 'Plus를 {days}일 무료로',
+  'subscription.trial.lead':
+    '장면의 모든 장면을 FluidEQ와 FluidWallpapers에서 일주일 내내.',
+  'subscription.trial.noCard': '카드 없음',
+  'subscription.trial.noCardDetail': '입력할 것도 없고 결제도 없습니다.',
+  'subscription.trial.ends': '그냥 끝납니다',
+  'subscription.trial.endsDetail':
+    '{date}에 끝납니다. 그 전에 Plus를 고르지 않는다면요.',
+  'subscription.trial.kept': '장면은 그대로',
+  'subscription.trial.keptDetail': '크레딧으로 산 장면은 영원히 내 것입니다.',
+  'subscription.trial.start': '무료 일주일 시작',
+  'subscription.trial.starting': '시작하는 중…',
+  'subscription.trial.plans': '요금제 보기',
+  'subscription.trial.once':
+    '무료 일주일은 계정당 한 번입니다. 시작하면 다음에 동의하게 됩니다:',
+  'subscription.trial.startedTitle': '무료 일주일이 시작되었습니다',
+  'subscription.trial.startedBody':
+    '{date}까지 모든 장면이 재생됩니다. 결제되지 않습니다.',
+  'subscription.trial.explore': '장면 둘러보기',
+  'subscription.trial.daysLeft': '무료 체험 · {count}일 남음',
+  'subscription.trial.lastDay': '무료 체험 · 마지막 날',
+  'subscription.trial.lineEnds': '{date}에 끝납니다. 결제되지 않습니다.',
+  'subscription.trial.keep': 'Plus 계속하기',
+  'subscription.trial.during':
+    '무료 일주일을 쓰는 중입니다. {date} 이후에도 Plus를 쓰려면 요금제를 고르세요.',
+  'subscription.trial.reminderTitle': '무료 일주일이 {date}에 끝납니다',
+  'subscription.trial.reminderBody':
+    '모든 장면을 계속 쓰려면 Plus를 고르세요. 아니면 그냥 끝나고 결제되지 않습니다.',
+  'subscription.trial.reminderDismiss': '숨기기',
+  'subscription.trial.endedTitle': '무료 일주일이 끝났습니다',
+  'subscription.trial.endedBody':
+    '결제된 것은 없습니다. 크레딧으로 산 장면은 계속 내 것입니다.',
+  'subscription.trial.endedDismiss': '나중에',
+  'subscription.trial.exitTitle': 'Plus를 고르지 않은 이유는?',
+  'subscription.trial.exitHint': '선택 사항, 한 번 탭.',
+  'subscription.trial.exitThanks': '감사합니다. 도움이 됩니다.',
+  'subscription.trial.reasonPrice': '가격',
+  'subscription.trial.reasonNotEnough': '마음에 드는 장면이 부족함',
+  'subscription.trial.reasonFreeIsEnough': '무료 장면으로 충분함',
+  'subscription.trial.reasonNoTime': '써 볼 시간이 없었음',
+  'subscription.trial.reasonProblems': '무언가 작동하지 않았음',
+  'subscription.trial.reasonPayment': '결제할 수 없었음',
+  'subscription.trial.reasonOther': '기타',
+  'subscription.trial.ineligible': '이 계정은 이미 무료 일주일을 사용했습니다.',
+  'subscription.trial.unavailable': '지금은 무료 일주일을 이용할 수 없습니다.',
 } satisfies Partial<Dictionary>;
 
 export default subscription;

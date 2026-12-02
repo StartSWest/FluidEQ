@@ -91,6 +91,15 @@ export interface ISubscriptionServiceDeps {
   /** `safeExternal`'s gate: opens a page in the person's own browser. */
   openExternal: (url: string) => boolean;
   logger?: { info(message: string): void; warn(message: string): void };
+  /**
+   * The week with no card (`trialService.ts`): while it is the Plus playing,
+   * a checkout is still offered (the server lets it replace the trial), the
+   * state says so, and there is nothing to manage.
+   */
+  trial?: {
+    trialPlaying(): { endsAt: string } | undefined;
+    onChange(listener: () => void): () => void;
+  };
 }
 
 /** A page on `origin` itself, over https, with no credentials in it. */
@@ -161,6 +170,7 @@ export const createSubscriptionService = ({
   auth,
   openExternal,
   logger,
+  trial,
 }: ISubscriptionServiceDeps): ISubscriptionService => {
   const listeners = new Set<() => void>();
   const accountId = (): string | undefined =>
@@ -250,7 +260,7 @@ export const createSubscriptionService = ({
 
   const manageable = (): boolean => {
     const id = accountId();
-    if (!id || !aware()) {
+    if (!id || !aware() || trial?.trialPlaying()) {
       return false;
     }
     return (
@@ -301,11 +311,13 @@ export const createSubscriptionService = ({
       };
     }
     const offer = lapse();
+    const trialNow = trial?.trialPlaying();
     return {
       signedIn: true,
       ...plansShown(),
       ...(subscription.answer()?.suspended ? { suspended: true as const } : {}),
       subscribed: subscription.subscribed(),
+      ...(trialNow ? { trial: trialNow } : {}),
       ...(paid.is(id) ? { confirming: true as const } : {}),
       ...(status ? { status } : {}),
       manageable: manageable(),
@@ -389,7 +401,9 @@ export const createSubscriptionService = ({
       readStoreAgain();
       return 'not-on-sale';
     }
-    if (subscription.subscribed()) {
+    // The week with no card is no subscription to keep: getting Plus is how
+    // it becomes one (the server replaces the trial with what is bought).
+    if (subscription.subscribed() && !trial?.trialPlaying()) {
       return 'already-subscribed';
     }
     const token = await authFor(id);
@@ -502,6 +516,7 @@ export const createSubscriptionService = ({
     emit();
   });
   const offRecords = records.onChange(emit);
+  const offTrial = trial?.onChange(emit);
   // A scene got with a credit leaves the lapse offer.
   const offOwnership = ownership.subscribe(emit);
 
@@ -561,6 +576,7 @@ export const createSubscriptionService = ({
     dispose: () => {
       offSubscription();
       offRecords();
+      offTrial?.();
       offOwnership();
       listeners.clear();
     },

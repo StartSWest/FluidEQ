@@ -23,8 +23,15 @@ import {
   SUBSCRIPTION_FILE,
 } from './account/subscriptionRecord';
 import { createSubscriptionService } from './account/subscriptionService';
+import {
+  createTrialRecords,
+  isTrialRecordFile,
+  TRIAL_FILE,
+} from './account/trialRecord';
+import { createTrialService } from './account/trialService';
 import { createEncryptedJsonStore } from './encryptedJsonStore';
 import registerPlusSubscriptionIpc from './ipc/plusSubscription';
+import registerPlusTrialIpc from './ipc/plusTrial';
 import type { IMemberSceneStore } from './memberScenes/store';
 import { createAccountPush } from './plus/accountPush';
 import { creditsTopic } from './plus/creditsPush';
@@ -111,6 +118,25 @@ export const registerPlusSubscription = ({
     now: Date.now,
     logger,
   });
+  // The week of Plus with no card, offered at intent; the server decides
+  // who may have it (`account/trialService.ts`).
+  const trial = createTrialService({
+    configured: () => configured,
+    accountId,
+    onIdentityChange,
+    subscription: account,
+    ownership,
+    auth: () => galleryAccess.auth(),
+    records: createTrialRecords({
+      store: createEncryptedJsonStore(
+        userDataDir,
+        TRIAL_FILE,
+        isTrialRecordFile,
+      ),
+      logger,
+    }),
+    logger,
+  });
   const service = createSubscriptionService({
     configured: () => configured,
     accountId,
@@ -120,6 +146,7 @@ export const registerPlusSubscription = ({
     auth: () => galleryAccess.auth(),
     openExternal,
     logger,
+    trial,
   });
   const adds = createSubscriptionAdds({
     accountId,
@@ -191,6 +218,8 @@ export const registerPlusSubscription = ({
     },
   });
 
+  const trialIpc = registerPlusTrialIpc({ getMainWindow, trial });
+
   return {
     /** A scene the member chose to add is in their looks now. */
     added: (lookId: string) => {
@@ -198,8 +227,10 @@ export const registerPlusSubscription = ({
     },
     dispose: () => {
       ipc.dispose();
+      trialIpc.dispose();
       lapse.dispose();
       service.dispose();
+      trial.dispose();
       account.dispose();
     },
   };
