@@ -226,7 +226,7 @@ describe('terms revision 16: a free trial of Plus, once, seven days, no card', (
     expect(enTerms['terms.subscription.p2']).toContain(
       'may be offered one free trial of Plus, once: seven days, with no card.',
     );
-    expect(enTerms['terms.subscription.p2']).toContain('it simply ends, unless you subscribe.');
+    expect(enTerms['terms.subscription.p2']).toContain('it simply ends, unless you get Plus.');
     expect(enTerms['terms.subscription.p2']).not.toContain('There is no free trial');
     expect(esTerms['terms.subscription.p2']).not.toContain('No hay prueba gratuita');
     // Every language says it in seven days, as its own number or word.
