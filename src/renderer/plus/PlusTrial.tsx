@@ -37,6 +37,12 @@ export function PlusTrialLine({
   const { t, locale } = useTranslation();
   const date = plusDate(active.endsAt, locale);
   const { reminder } = active;
+  let heading = t('subscription.trial.lastDay');
+  if (reminder) {
+    heading = t('subscription.trial.reminderTitle', { date });
+  } else if (active.daysLeft > 1) {
+    heading = t('subscription.trial.daysLeft', { count: active.daysLeft });
+  }
   return (
     <section
       className={`plus-line plus-trial-line${reminder ? ' is-ending' : ''}`}
@@ -47,11 +53,7 @@ export function PlusTrialLine({
         className="plus-trial-line__dial"
       />
       <p className="plus-line__words">
-        <strong>
-          {active.daysLeft > 1
-            ? t('subscription.trial.daysLeft', { count: active.daysLeft })
-            : t('subscription.trial.lastDay')}
-        </strong>
+        <strong>{heading}</strong>
         <span>
           {reminder
             ? t('subscription.trial.reminderBody')

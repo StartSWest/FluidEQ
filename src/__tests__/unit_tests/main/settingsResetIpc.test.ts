@@ -267,6 +267,9 @@ const KEPT_FILES = [
   // (`subscriptionRecord.ts`): reset away, a member would read as not
   // subscribed and their scenes' downloads would be judged ended.
   'plus-subscription.json',
+  // The week of Plus with no card (`trialRecord.ts`): which reminder and
+  // ending were put away. Reset away, both would come back.
+  'plus-trial.json',
   'scene-store.json',
   'publications.json',
   // Which version went out from each project folder here, and what the
