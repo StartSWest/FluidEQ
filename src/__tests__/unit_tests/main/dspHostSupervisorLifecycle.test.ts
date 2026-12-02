@@ -57,6 +57,15 @@ jest.mock('child_process', () => ({
   }),
 }));
 
+// The fake host's pid is a number some real process may hold: the priority
+// call is recorded here and never reaches Windows (`dspHostPriority.test.ts`).
+const mockRaisedPids: (number | undefined)[] = [];
+jest.mock('../../../main/dspHost/dspHostPriority', () => ({
+  raiseDspHostPriority: (pid: number | undefined) => {
+    mockRaisedPids.push(pid);
+  },
+}));
+
 // eslint-disable-next-line import/first -- the process boundary is installed first
 import { DspHostSupervisor } from '../../../main/dspHost/supervisor';
 
@@ -172,6 +181,19 @@ describe('the handshake', () => {
     const { host } = await started();
     expect(host.getState()).toBe('ready');
     expect(jest.getTimerCount()).toBe(0);
+  });
+});
+
+describe("the host's priority", () => {
+  it('is raised above normal the moment the host is spawned, before its handshake', async () => {
+    mockRaisedPids.length = 0;
+    const host = supervisor();
+    const starting = host.start();
+    // Before the handshake: the host's threads start at the class it is given.
+    expect(mockRaisedPids).toEqual([4242]);
+    hosts[hosts.length - 1].stdout.write(handshake());
+    await expect(starting).resolves.toBe(true);
+    expect(mockRaisedPids).toEqual([4242]);
   });
 });
 
