@@ -247,7 +247,7 @@ describe('Plus where the account is not yet read', () => {
   });
 });
 
-describe('a gift of Plus (premium 0138)', () => {
+describe('a gift of Plus (premium 0144)', () => {
   /** The row and the store asked again, as a come-back asks them. */
   const reread = async (app: IPlusApp) => {
     await app.entitlement.checkNow();

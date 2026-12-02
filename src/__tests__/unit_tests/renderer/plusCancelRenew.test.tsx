@@ -151,7 +151,7 @@ describe('Plus cancelled, renewed and ended', () => {
 });
 
 /**
- * A gift of Plus (premium 0138, Ivan, 2026-11-30: "I want to give subs"):
+ * A gift of Plus (premium 0144, Ivan, 2026-11-30: "I want to give subs"):
  * the gallery line and the pass say a gift, with its end or none, never
  * "renews", never "cancelled", and offer nothing to manage or renew.
  */

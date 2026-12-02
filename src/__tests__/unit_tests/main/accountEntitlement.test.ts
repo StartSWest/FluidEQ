@@ -165,7 +165,7 @@ describe('what a stored subscription means at a given moment', () => {
   );
 
   /**
-   * A gift of Plus (premium 0138): its own plan, `active` while it lasts
+   * A gift of Plus (premium 0144): its own plan, `active` while it lasts
    * and never renewing, so it ends on its day with no grace after.
    */
   it('reads a gift’s row as Plus while it lasts, and ends it on its day', () => {

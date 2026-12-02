@@ -113,7 +113,7 @@ export const libraryPlanOfRow = (
   plan === undefined ? undefined : ROW_PLANS.get(plan);
 
 /**
- * The plan of a gift's row (premium 0138, Ivan, 2026-11-30: "I want to give
+ * The plan of a gift's row (premium 0144, Ivan, 2026-11-30: "I want to give
  * subs"): Plus the admin gave, every scene while it lasts, with no Stripe
  * subscription behind it. The server writes it `active`, ending when the
  * gift ends, and never renewing; taking it back cancels it.
@@ -325,7 +325,7 @@ export interface ILapseOffer {
 export interface ISubscriptionStatus {
   plan?: TLibraryPlanId;
   /**
-   * Plus is a gift (premium 0138): nothing renews, there is no Stripe
+   * Plus is a gift (premium 0144): nothing renews, there is no Stripe
    * subscription to manage, and `until` is absent for one that runs until
    * the admin takes it back. A subscription the account also pays for is
    * what the status says instead.

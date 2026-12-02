@@ -164,7 +164,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.reasonOther': '其他',
   'subscription.trial.ineligible': '此账户已用过免费一周。',
   'subscription.trial.unavailable': '免费一周目前不可用。',
-  // A gift of Plus (premium 0138).
+  // A gift of Plus (premium 0144).
   'subscription.pass.gift': '赠礼',
   'subscription.gift.lineUntil':
     '所有场景任你播放，赠礼至 {date} · 在 FluidWallpapers 中同样有效',

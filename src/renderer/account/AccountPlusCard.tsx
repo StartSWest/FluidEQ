@@ -31,7 +31,7 @@ function PlusPass({ plus }: { plus: ISubscriptionState }) {
   const date = status?.until ? plusDate(status.until, locale) : undefined;
   let line = t('subscription.line.plain');
   if (status?.gift) {
-    // A gift (premium 0138): never renewing, perhaps with no end at all.
+    // A gift (premium 0144): never renewing, perhaps with no end at all.
     line = date
       ? t('subscription.gift.accountUntil', { date })
       : t('subscription.gift.account');

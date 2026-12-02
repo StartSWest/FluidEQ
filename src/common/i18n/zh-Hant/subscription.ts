@@ -164,7 +164,7 @@ const subscription = {
   'subscription.trial.reasonOther': '其他',
   'subscription.trial.ineligible': '這個帳戶已用過免費一週。',
   'subscription.trial.unavailable': '免費一週目前無法使用。',
-  // A gift of Plus (premium 0138).
+  // A gift of Plus (premium 0144).
   'subscription.pass.gift': '贈禮',
   'subscription.gift.lineUntil':
     '所有場景任你播放，贈禮至 {date} · 在 FluidWallpapers 中同樣有效',
