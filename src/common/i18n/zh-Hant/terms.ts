@@ -26,7 +26,7 @@ const terms = {
   'terms.subscription.p1':
     'Plus 是可以播放所有場景的訂閱，按月或按年計費。只要訂閱有效，它就會在 FluidEQ 和 FluidWallpapers 中，在您用這個帳戶登入的每台電腦上，播放「場景」裡的每一個場景——FluidEQ 自己的場景和會員發布的場景：在圖表、桌面、燈光上，以及作為動態桌布，每個場景都是目前的版本。舊版本以及已不在「場景」中的場景不包括在內。',
   'terms.subscription.p2':
-    '它按月或按年出售，價格和幣別會在您付款前顯示，並在 Stripe 頁面上再次顯示，透過 Stripe 付款，適用 Stripe 自己的條款；FluidEQ 永遠看不到您的卡片或銀行資訊。在您取消之前，它會在每個已付費期間結束時續訂。沒有免費試用，一個帳戶同一時間只能有一個 Plus 訂閱：第二個會被拒絕。',
+    '它按月或按年出售，價格和幣別會在您付款前顯示，並在 Stripe 頁面上再次顯示，透過 Stripe 付款，適用 Stripe 自己的條款；FluidEQ 永遠看不到您的卡片或銀行資訊。在您取消之前，它會在每個已付費期間結束時續訂。一個帳戶同一時間只能有一個 Plus 訂閱：第二個會被拒絕。從未擁有過 Plus 的帳戶可能獲得一次 Plus 免費試用：七天，不需要信用卡。開始試用不收任何費用，也絕不會自動變成付費訂閱：七天結束時，除非您訂閱，否則它會直接結束。試用期間，Plus 按這裡所述運作，只是不會讓成員因其場景獲得任何收益；試用結束時，它播放的場景會停止，其下載內容會被刪除，與 Plus 結束時相同，而您用點數取得的場景仍然屬於您。如果您在試用期間訂閱，剩餘天數可能會保留到您的首次付款之前，付款前 Stripe 頁面會顯示這一點。免費試用可能隨時停止提供；已經開始的試用保留其剩餘天數。',
   'terms.subscription.p3':
     '您可以隨時在 Plus 的 Stripe 頁面上取消、更換卡片，或在按月和按年之間切換，這個頁面由「管理 Plus」開啟。Plus 取消後會繼續有效到已付費期間結束，不會再扣款。如果續訂無法付款，Stripe 會在大約兩週內重試，期間 Plus 繼續有效；如果仍然無法付款，Plus 就會結束。',
   'terms.subscription.p4':
@@ -62,7 +62,7 @@ const terms = {
   'terms.sent.subscriptionPayment.what':
     '您選擇的方案、您開通 Plus 所用的應用程式、您的語言和您同意的條款版本；之後來自 Stripe 的：您付款使用的電子郵件、您的 Plus 訂閱的方案、狀態和期間、是否續訂，以及 Stripe 為您這位客戶、您的 Plus 訂閱及其付款產生的 ID',
   'terms.sent.subscriptionPayment.when':
-    '當您選擇方案並繼續付款時、當您開啟「管理 Plus」時，以及 Stripe 確認、續訂、變更、取消、退款或對其提出異議時',
+    '當您選擇方案並繼續付款時、當您開始免費試用時、當您開啟「管理 Plus」時，以及 Stripe 確認、續訂、變更、取消、退款或對其提出異議時',
   'terms.sent.subscriptionPayment.who':
     '製作者，用於開啟和關閉您的 Plus。您的卡片資訊只會傳給 Stripe。',
   'terms.sent.subscriptionClaim.what':
@@ -72,7 +72,7 @@ const terms = {
   'terms.sent.subscriptionClaim.who':
     '儲存在您的帳戶中，確保只計算一次。在您的 Plus 已付費期間，該場景的製作者會從中獲得一半的點數，但永遠不會知道是誰。',
   'terms.sent.agreement.what': '您同意這些條款的哪個版本以及何時',
-  'terms.sent.agreement.when': '當您繼續支付點數或 Plus、匯出或發布場景時',
+  'terms.sent.agreement.when': '當您繼續支付點數或 Plus、開始免費試用、匯出或發布場景時',
   'terms.sent.agreement.who':
     '製造者。即使您不繼續付款，它也會儲存在您的帳戶中。',
   'terms.sent.looks.what':

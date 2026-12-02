@@ -31,6 +31,8 @@ const termsNotice = {
     'Las cuentas nuevas ahora reciben un crédito gratis para empezar, en lugar de tres.',
   'termsNotice.change.15':
     'Plus ahora es una suscripción, mensual o anual, que reproduce todas las escenas de Escenas, en FluidEQ y FluidWallpapers, mientras dura. Cuando termina, las escenas que tenías solo por Plus dejan de reproducirse y sus descargas se borran; las escenas que conseguiste con créditos siguen siendo tuyas para siempre. Un preset que compartes como enlace se guarda en el servicio de FluidEQ para que el enlace abra, y las descargas de escenas de cada cuenta se cuentan por día para mantener un límite.',
+  'termsNotice.change.16':
+    'A una cuenta que nunca ha tenido Plus se le puede ofrecer una prueba gratuita, una sola vez: siete días, sin tarjeta, que simplemente termina salvo que te suscribas. Nunca se cobra nada por ella.',
 } as const;
 
 export default termsNotice;

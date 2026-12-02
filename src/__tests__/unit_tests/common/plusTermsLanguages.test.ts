@@ -217,10 +217,27 @@ describe('the terms in every language', () => {
   });
 });
 
-describe('terms revision 15: Plus is the scene subscription', () => {
+describe('terms revision 16: a free trial of Plus, once, seven days, no card', () => {
   it('is the revision this build carries', () => {
-    expect(PLUS_TERMS_VERSION).toBe(15);
+    expect(PLUS_TERMS_VERSION).toBe(16);
   });
+
+  it('say in every language that the trial is once, seven days, with no card, and ends by itself', () => {
+    expect(enTerms['terms.subscription.p2']).toContain(
+      'may be offered one free trial of Plus, once: seven days, with no card.',
+    );
+    expect(enTerms['terms.subscription.p2']).toContain('it simply ends, unless you subscribe.');
+    expect(enTerms['terms.subscription.p2']).not.toContain('There is no free trial');
+    expect(esTerms['terms.subscription.p2']).not.toContain('No hay prueba gratuita');
+    // Every language says it in seven days, as its own number or word.
+    const unsaid = (Object.keys(TERMS) as TCode[]).filter(
+      (code) => !/7|seven|siete|sieben|sept|sette|sete|семь|सात|七|7일/.test(TERMS[code]['terms.subscription.p2']),
+    );
+    expect(unsaid).toEqual([]);
+  });
+});
+
+describe('terms revision 15: Plus is the scene subscription', () => {
 
   /**
    * Nobody holds the old Plus membership (Ivan, 2026-11-27: "No hay nadie

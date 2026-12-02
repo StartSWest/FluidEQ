@@ -24,7 +24,7 @@ const terms = {
   'terms.subscription.p1':
     'O Plus é a assinatura que reproduz todas as cenas, por mês ou por ano. Ele reproduz todas as cenas de Cenas — as do próprio FluidEQ e as que os membros publicam — no FluidEQ e no FluidWallpapers, em todo computador em que você entrar com esta conta, enquanto durar: no gráfico, na sua área de trabalho, nas suas luzes e como papéis de parede animados, cada uma na sua versão atual. As versões anteriores, e as cenas que já não estão em Cenas, não fazem parte dele.',
   'terms.subscription.p2':
-    'É vendido por mês ou por ano, pelo preço e na moeda mostrados antes de você pagar e de novo na página da Stripe, e pago pela Stripe, sob os termos dela; o FluidEQ nunca vê seu cartão nem seus dados bancários. Ele se renova no fim de cada período pago até você cancelá-lo. Não há teste gratuito, e uma conta tem uma única assinatura Plus por vez: uma segunda é recusada.',
+    'É vendido por mês ou por ano, pelo preço e na moeda mostrados antes de você pagar e de novo na página da Stripe, e pago pela Stripe, sob os termos dela; o FluidEQ nunca vê seu cartão nem seus dados bancários. Ele se renova no fim de cada período pago até você cancelá-lo. Uma conta tem uma única assinatura Plus por vez: uma segunda é recusada. Uma conta que nunca teve o Plus pode receber a oferta de um teste gratuito do Plus, uma única vez: sete dias, sem cartão. Começá-lo não cobra nada, e ele nunca vira sozinho uma assinatura paga: ao fim dos sete dias, ele simplesmente termina, a menos que você assine. Durante o teste, o Plus funciona como descrito aqui, só que não faz os membros ganharem nada por suas cenas; quando termina, as cenas que ele reproduzia param e seus downloads são excluídos, como quando o Plus termina, e as cenas que você conseguiu com créditos continuam suas. Se você assinar durante o teste, os dias restantes podem ser mantidos antes do seu primeiro pagamento, como a página da Stripe mostra antes de você pagar. O teste pode deixar de ser oferecido a qualquer momento; um já começado mantém seus dias.',
   'terms.subscription.p3':
     'Você pode cancelar a qualquer momento, trocar de cartão ou passar do mensal para o anual, ou o contrário, na página da Stripe para o Plus, que Gerenciar Plus abre. O Plus, depois de cancelado, continua funcionando até o fim do período pago, e nada mais é cobrado. Se uma renovação não puder ser paga, a Stripe tenta de novo por até cerca de duas semanas enquanto o Plus continua funcionando; se ainda assim não puder ser paga, o Plus termina.',
   'terms.subscription.p4':
@@ -64,7 +64,7 @@ const terms = {
   'terms.sent.subscriptionPayment.what':
     'O plano que você escolhe, o app pelo qual você assina o Plus, seu idioma e a versão dos termos que você aceitou; depois, da Stripe: o e-mail com que você paga, o plano, o status e o período da sua assinatura Plus, se ela se renova, e os ids da Stripe para você como cliente, para a sua assinatura Plus e para os pagamentos dela',
   'terms.sent.subscriptionPayment.when':
-    'Quando você escolhe um plano e continua para o pagamento, quando abre Gerenciar Plus, e quando a Stripe o confirma, renova, altera, cancela, reembolsa ou contesta',
+    'Quando você escolhe um plano e continua para o pagamento, quando começa o teste gratuito, quando abre Gerenciar Plus, e quando a Stripe o confirma, renova, altera, cancela, reembolsa ou contesta',
   'terms.sent.subscriptionPayment.who':
     'O criador, para ativar e desativar o seu Plus. Seu cartão vai só para a Stripe.',
   'terms.sent.subscriptionClaim.what':
@@ -76,7 +76,7 @@ const terms = {
   'terms.sent.agreement.what':
     'Que versão destes termos você aceitou, e quando',
   'terms.sent.agreement.when':
-    'Quando você continua para o pagamento de créditos ou do Plus, exporta uma cena ou publica uma',
+    'Quando você continua para o pagamento de créditos ou do Plus, começa o teste gratuito, exporta uma cena ou publica uma',
   'terms.sent.agreement.who':
     'O criador. Fica armazenado com sua conta, mesmo que você não chegue a pagar.',
   'terms.sent.looks.what':
