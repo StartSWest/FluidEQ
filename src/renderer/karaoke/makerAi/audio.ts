@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { IKaraokeMakerLicenseRecord } from '../../../common/karaoke/makerProject';
+import createSilentAudioContext from '../../audio/silentAudioContext';
 
 export const WHISPER_SAMPLE_RATE = 16_000;
 const MAX_AI_DURATION_SECONDS = 30 * 60;
@@ -110,7 +111,7 @@ const decodeSourceMono = (file: File): Promise<IDecodedMonoAudio> => {
     if (file.size > MAX_AI_FILE_BYTES) {
       throw new Error('AI analysis is limited to audio files of 1 GB or less.');
     }
-    const context = new AudioContext();
+    const context = createSilentAudioContext();
     try {
       const buffer = await context.decodeAudioData(await file.arrayBuffer());
       if (buffer.duration > MAX_AI_DURATION_SECONDS) {
