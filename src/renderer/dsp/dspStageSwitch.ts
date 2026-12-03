@@ -15,11 +15,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import type { IDspSettings } from '../../common/dsp/chain';
-import type { TDspSection } from './sections';
+import type { TRackStage } from './sections';
 
 /** Whether a stage of a rack is switched on, as its card's switch reads it. */
 export const dspStageIsOn = (
-  section: TDspSection,
+  section: TRackStage,
   rack: IDspSettings,
 ): boolean =>
   section === 'normalizer'
@@ -29,7 +29,7 @@ export const dspStageIsOn = (
 /** Every stage's own on/off at once, for a rail of all of them. */
 export const dspStagesOn = (
   rack: IDspSettings,
-): Record<TDspSection, boolean> => ({
+): Record<TRackStage, boolean> => ({
   normalizer: dspStageIsOn('normalizer', rack),
   denoise: dspStageIsOn('denoise', rack),
   deEsser: dspStageIsOn('deEsser', rack),
@@ -58,7 +58,7 @@ export interface IDspStageSwitch {
 
 /** The rack's edit that turns one stage off, or back on as it was. */
 export const dspStageSwitch = (
-  section: TDspSection,
+  section: TRackStage,
   rack: IDspSettings,
 ): IDspStageSwitch => {
   const on = dspStageIsOn(section, rack);
@@ -138,7 +138,7 @@ export const dspStageSwitch = (
  * way a control let go is saved: what every one of the stage's switches runs.
  */
 export const turnDspStage = (
-  section: TDspSection,
+  section: TRackStage,
   rack: IDspSettings,
   onPatch: (next: Partial<IDspSettings>, preservePreset: boolean) => void,
   onCommit: () => void,

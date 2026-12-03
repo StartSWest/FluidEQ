@@ -11,6 +11,7 @@ import {
   toDspChainPresetFile,
 } from '../../common/dsp/dspChainPresetFile';
 import { DSP_PRESETS } from '../../common/dsp/presets';
+import { rackModifiedFrom } from '../../common/dsp/rackEdited';
 import { dspVoicingCurve } from '../../common/dsp/presetVoicing';
 import VoicingIcon from '../icons/VoicingIcon';
 import { useFluidEqLayers } from '../utils/FluidEqContext';
@@ -109,6 +110,17 @@ const DspChainPresetBar = ({
   // arrived it sounded like None. A pick keeps what is the listener's and
   // not the sound's: the crossfade, the surround switch, the head.
   const reset = () => applyPreset(DEFAULT_CHAIN_ID);
+
+  // A chain changed since it was picked keeps its name, said to be modified,
+  // with the way back to it beside the picker (Ivan, 2026-12-02). Reset
+  // above stays the Default chain; this is the chain that was picked.
+  const originId = rackModifiedFrom(settings);
+  const originFactory = DSP_PRESETS.find((preset) => preset.id === originId);
+  const originName =
+    originId === undefined
+      ? undefined
+      : (findUserDspPreset(originId)?.name ??
+        (originFactory ? dspPresetName(originFactory, t) : undefined));
 
   // The chosen chain's notes, where it is a genre's. The button stays in the
   // row for every other chain, dimmed: coming and going as the arrows step
@@ -223,7 +235,10 @@ const DspChainPresetBar = ({
           onPick={applyPreset}
           // A preset being made is in no list yet: its own name, not Custom.
           placeholder={
-            editedPresetName(settings.presetId) ?? t('dsp.eqPreset.custom')
+            editedPresetName(settings.presetId) ??
+            (originName === undefined
+              ? t('dsp.eqPreset.custom')
+              : t('dsp.chainModified', { name: originName }))
           }
           placeholderIcon={<VoicingIcon className="rich-pick__glyph" />}
           triggerAriaLabel={t('dsp.presets')}
@@ -257,6 +272,22 @@ const DspChainPresetBar = ({
             <path d="m6 3 5 5-5 5" />
           </svg>
         </button>
+        {/* Its place is kept while nothing is changed, so the row does not
+            jump along the moment a stage is touched. */}
+        {originId !== undefined && originName !== undefined ? (
+          <button
+            type="button"
+            className="dsp-eq-step dsp-chain-restore"
+            aria-label={t('wavePreset.resetHint', { name: originName })}
+            title={t('wavePreset.resetHint', { name: originName })}
+            disabled={disabled || selecting}
+            onClick={() => applyPreset(originId)}
+          >
+            <DspBarIcon name="revert" />
+          </button>
+        ) : (
+          <span className="dsp-eq-step dsp-chain-restore is-idle" aria-hidden />
+        )}
         {/* Only where there are notes to open: a greyed button beside every
             chain that has none read as broken (Ivan, 2026-09-25). */}
         {notesName !== undefined && (

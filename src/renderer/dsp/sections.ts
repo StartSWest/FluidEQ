@@ -18,6 +18,7 @@ export type TDspSection =
   | 'denoise'
   | 'deEsser'
   | 'crossfade'
+  | 'curve'
   | 'eq'
   | 'footsteps'
   | 'exciter'
@@ -28,6 +29,17 @@ export type TDspSection =
   | 'dynamics'
   | 'maximizer'
   | 'master';
+
+/**
+ * Every page but the Curve filter's: the stages the rack itself holds, each
+ * with its settings and its switch in the rack. The Curve is the Preset
+ * layer, a curve in the main EQ (`presetCurve.ts`): it has a page on the
+ * rail, and its switch and strength are the layer's own.
+ */
+export type TRackStage = Exclude<TDspSection, 'curve'>;
+
+export const isRackStage = (section: TDspSection): section is TRackStage =>
+  section !== 'curve';
 
 /**
  * The rack's visible workflow, with the output boundary fixed last.
@@ -50,6 +62,12 @@ export const DSP_SECTIONS: { id: TDspSection; labelKey: TranslationKey }[] = [
   // everything that will be heard rather than everything except what the
   // rack's two synthesis stages just made.
   { id: 'bassForge', labelKey: 'dsp.bassForge.title' },
+  // The preset's or the game's tone, as a filter of its own just before the
+  // Equaliser, beside the other tone filter (Ivan, 2026-12-02, "One Curve
+  // filter"). Where it is listed, not where it plays: the Preset layer is a
+  // curve in the main EQ, after the rack, on either engine
+  // (`presetCurve.ts`), and the rack's TONE trailer limits through it.
+  { id: 'curve', labelKey: 'dsp.curve.title' },
   { id: 'eq', labelKey: 'dsp.eq.title' },
   // The Game filter (`footsteps`) runs after the EQ and before Bass Punch
   // (`chain_process_footsteps`) but has no page here: it is tuned per game,

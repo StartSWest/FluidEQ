@@ -11,6 +11,7 @@ import DspBassForgeCard from './DspBassForgeCard';
 import DspBassPunchCard from './DspBassPunchCard';
 import { ProcessorCard } from './DspControls';
 import DspCrossfadeCard from './DspCrossfadeCard';
+import DspCurveStage from './DspCurveStage';
 import DspDeEsserCard from './DspDeEsserCard';
 import DspDenoiseCard from './DspDenoiseCard';
 import DspDimensionCard from './DspDimensionCard';
@@ -25,7 +26,7 @@ import DspNormalizerCard from './DspNormalizerCard';
 import DspRoomCard from './DspRoomCard';
 import { turnDspStage } from './dspStageSwitch';
 import { masterLoudnessBreakdown } from './inputNormalizer';
-import { TDspSection } from './sections';
+import { isRackStage, TDspSection } from './sections';
 import {
   requestDspNoiseRescan,
   useDspInputAnalysis,
@@ -93,9 +94,17 @@ const DspStageCards = ({
   const voiceModel = useVoiceModel();
   // The card's power switch makes the rail's edit, so the two can never
   // turn a stage off differently.
-  const toggle = () => turnDspStage(section, settings, onPatch, onCommit);
+  // The Curve's switch is its layer's own (`useCurveSwitch`), never the
+  // rack's.
+  const toggle = () => {
+    if (isRackStage(section)) {
+      turnDspStage(section, settings, onPatch, onCommit);
+    }
+  };
 
   switch (section) {
+    case 'curve':
+      return <DspCurveStage id="dsp-curve" />;
     case 'normalizer':
       return (
         <DspNormalizerCard

@@ -55,13 +55,13 @@ export default {
   'gaming.status.same':
     'プロファイルと同じです。ここで変えたものはこのゲームにだけ残り、プロファイル自体は変わりません。',
   'gaming.rail.game': 'ゲーム',
-  'gaming.rail.sound': 'サウンド',
   'gaming.rail.dsp': 'DSP',
   'gaming.rail.tuned': '調整済み',
   'gaming.stage.footsteps': 'ゲームフィルター',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': 'カーブ',
   'gaming.curve.any': 'どのゲームでも',
+  'gaming.curve.own': 'あなたのカーブ',
   'gaming.editor.notLoaded': '{game} 専用のサウンドは再生されていません',
   'gaming.sheet.lead':
     '音楽用のサウンドが再生中です。下は {game} が鳴らす内容です。今すぐ試すか、各パートの「調整」で、聴きながらここで調整できます。',
@@ -71,8 +71,6 @@ export default {
   'gaming.sheet.tuneRackHint':
     '{game} 専用のサウンドをオンにして DSP ステージを開きます。',
   'gaming.sheet.off': 'オフ',
-  'gaming.sheet.none': 'なし',
-  'gaming.sheet.flat': 'フラット',
   'gaming.sheet.asMixed': 'ミックスのまま',
   'gaming.sheet.filterOff':
     'このゲームのサウンドではゲームフィルターがオフです。',
@@ -85,22 +83,11 @@ export default {
   'gaming.sheet.environmentAsMixed': '雨・風・ハムはゲームが作ったまま',
   'gaming.sheet.calm': '抑制 最大 {db}',
   'gaming.sheet.alsoOn': 'ほかにオン：{parts}',
-  'gaming.sheet.bands': 'バンド',
-  'gaming.sheet.bandsNone': '再生中に追加したバンドはこのゲームに残ります',
-  'gaming.sheet.bandsSome': 'このゲーム専用のバンド（カーブの上に重なります）',
-  'gaming.sheet.toneOn': '設定済み',
-  'gaming.sheet.toneFlat': '低音・中音・高音・チルトとも 0 dB',
-  'gaming.sheet.toneSet':
-    '低音 {bass} · 中音 {mid} · 高音 {treble} · チルト {tilt}',
   'gaming.sheet.correction': 'ヘッドホン補正も一緒に再生されます。',
   'gaming.sheet.rackOff': 'ラックのステージはすべてオフです。',
   'gaming.sheet.gameMode': 'ゲームモード オン',
   'gaming.sheet.restOff': 'オフ：{stages}',
   'gaming.sheet.dbUnit': 'dB',
-  'gaming.editor.eqNote':
-    'このゲーム専用のバンドです。上のグラフが表示されているときはそこに描かれます。',
-  'gaming.editor.curveNote':
-    'このゲームで鳴るヘッドホン補正(あなたのカーブ、またはヘッドホンのもの)と、一緒にかかっているすべてのカーブ。それぞれの × で外せます。',
   'gaming.saveDialog.title': 'ゲーミングプロファイルとして保存',
   'gaming.saveDialog.hint':
     'ゲーミングプロファイルの一覧から、ほかのゲームもここから始められます。',

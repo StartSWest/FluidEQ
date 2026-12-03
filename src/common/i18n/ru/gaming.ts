@@ -55,13 +55,13 @@ export default {
   'gaming.status.same':
     'Так же, как в профиле. Всё, что вы меняете здесь, остаётся у этой игры; сам профиль не меняется никогда.',
   'gaming.rail.game': 'Игра',
-  'gaming.rail.sound': 'Звук',
   'gaming.rail.dsp': 'DSP',
   'gaming.rail.tuned': 'настроено',
   'gaming.stage.footsteps': 'Фильтр «Игра»',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': 'Кривая',
   'gaming.curve.any': 'Любая игра',
+  'gaming.curve.own': 'Ваша кривая',
   'gaming.editor.notLoaded': 'Собственный звук {game} сейчас не играет',
   'gaming.sheet.lead':
     'Сейчас играет ваш музыкальный звук. Ниже — то, что играет {game}: нажмите «Попробовать сейчас» или «Настроить» у любой части, чтобы услышать и настроить прямо здесь.',
@@ -71,8 +71,6 @@ export default {
   'gaming.sheet.tuneRackHint':
     'Включает собственный звук {game} и открывает его ступени DSP.',
   'gaming.sheet.off': 'Выкл.',
-  'gaming.sheet.none': 'Нет',
-  'gaming.sheet.flat': 'Ровно',
   'gaming.sheet.asMixed': 'Как сведено',
   'gaming.sheet.filterOff': 'В звуке этой игры фильтр «Игра» выключен.',
   'gaming.sheet.footstepsOn': 'Тихий шаг поднимается, пока звучит',
@@ -85,23 +83,11 @@ export default {
     'Дождь, ветер и гул такие, как сделала игра',
   'gaming.sheet.calm': 'Смягчение до {db}',
   'gaming.sheet.alsoOn': 'Также включено: {parts}',
-  'gaming.sheet.bands': 'Полосы',
-  'gaming.sheet.bandsNone':
-    'Полосы, добавленные во время игры, остаются с этой игрой',
-  'gaming.sheet.bandsSome': 'Собственные полосы этой игры, поверх её кривой',
-  'gaming.sheet.toneOn': 'Задан',
-  'gaming.sheet.toneFlat': 'Басы, середина, верха и наклон на 0 дБ',
-  'gaming.sheet.toneSet':
-    'Басы {bass} · Середина {mid} · Верха {treble} · Наклон {tilt}',
   'gaming.sheet.correction': 'Вместе с ней играет коррекция наушников.',
   'gaming.sheet.rackOff': 'Все ступени рэка выключены.',
   'gaming.sheet.gameMode': 'Игровой режим включён',
   'gaming.sheet.restOff': 'Выключены: {stages}',
   'gaming.sheet.dbUnit': 'дБ',
-  'gaming.editor.eqNote':
-    'Собственные полосы этой игры, нарисованные на графике выше, когда он показан.',
-  'gaming.editor.curveNote':
-    'Коррекция наушников, которую играет эта игра, из ваших кривых или для наушников, и каждая кривая, применённая вместе с ней, — у каждой свой ×, чтобы её убрать.',
   'gaming.saveDialog.title': 'Сохранить как игровой профиль',
   'gaming.saveDialog.hint':
     'Другие игры смогут начинать с него, в списке игровых профилей.',

@@ -17,6 +17,7 @@ import {
   resolveDspPreset,
   resolveDspPresetCurve,
 } from '../../dsp/dspPresetCatalog';
+import { openDspSection } from '../../dsp/openSection';
 import { releaseRackHold } from '../../dsp/rackHeldForApo';
 import {
   applyDspSettings,
@@ -52,14 +53,18 @@ export interface IPresetEditStart {
 
 /**
  * Opening, keeping and throwing away a preset being edited
- * (`presetEditSession.ts`). Each ends on the EQ page; Save and Discard on its
- * Preset tab, where the preset just made or left stands in Yours.
+ * (`presetEditSession.ts`). Opening one lands on the DSP page's Curve filter,
+ * where the copy is edited; Save and Discard end on the EQ page's Preset tab,
+ * where the preset just made or left stands in Yours.
  */
 const usePresetEditActions = () => {
   const { voicing, setVoicing, setGlobalError } = useFluidEqLayers();
   const [isBusy, setBusy] = useState(false);
 
-  /** The draft's rack and curve put on, and the EQ page on its curve. */
+  /**
+   * The draft's rack and curve put on, and the DSP page on its Curve, where
+   * both are edited (Ivan, 2026-12-02, "One Curve filter").
+   */
   const begin = (start: IPresetEditStart) => {
     startPresetEditSession(start, { dsp: readDspSettings(), voicing });
     // The rack is the DSP page's own while the session lasts: what it plays
@@ -72,7 +77,8 @@ const usePresetEditActions = () => {
       presetId: start.presetId,
     });
     persistDspSettings();
-    openPresetEditPage('eq');
+    openDspSection('curve');
+    openPresetEditPage('dsp');
   };
 
   /**

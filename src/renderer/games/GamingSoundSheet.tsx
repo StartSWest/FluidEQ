@@ -14,10 +14,9 @@ import {
 import { gameCurveOfVoicing } from '../../common/dsp/gameCurves';
 import type { IGameCopySound } from '../../common/gaming';
 import type { TranslationKey } from '../../common/i18n/en';
-import { hasTone } from '../../common/tone';
 import { presetLayerNameOf } from '../dsp/dspPresetCatalog';
 import { dspStageIsOn } from '../dsp/dspStageSwitch';
-import type { TDspSection } from '../dsp/sections';
+import { isRackStage, type TRackStage } from '../dsp/sections';
 import { useTranslation } from '../utils/I18nContext';
 import GamingProfileCurve from './GamingProfileCurve';
 import rackStageProfileKey from './gamingStageProfile';
@@ -44,7 +43,11 @@ const environmentKey = (bedDb: number): TranslationKey => {
     : 'gaming.sheet.environmentAsMixed';
 };
 
-const RACK_STAGES = GAMING_STAGES.filter((stage) => stage.group === 'dsp');
+/** The parts that are stages of the rack, in the rail's order. */
+const RACK_STAGES = GAMING_STAGES.filter(
+  (stage): stage is typeof stage & { id: TRackStage } =>
+    stage.id !== 'footsteps' && stage.id !== 'mainEq' && isRackStage(stage.id),
+);
 
 interface ISectionProps {
   title: string;
@@ -120,6 +123,8 @@ const Reading = ({ label, value, isQuiet, more }: IReadingProps) => (
 interface IGamingSoundSheetProps {
   gameName: string;
   sound: IGameCopySound;
+  /** The curve has been tuned away from the profile's. */
+  isCurveTuned: boolean;
   /** The part chosen in the rail. */
   stage: TGamingStage;
   onTune: (part: TGamingStage) => void;
@@ -129,13 +134,16 @@ interface IGamingSoundSheetProps {
 /**
  * Everything a game's sound does, read from its copy, on the page while that
  * sound is off (Ivan, 2026-11-19: "is too empty"): the Game filter's reach,
- * Your EQ and the Tone, the curve drawn, and which stages of the rack play.
+ * the curve drawn, and which stages of the rack play. No EQ block: a game has
+ * one curve, its own bands moved into it (Ivan, 2026-12-02, "One Curve
+ * filter").
  * Nothing here is tuned blind: every part's Tune puts the sound on first.
  * Every number is the sound's own, in the units its editor shows.
  */
 const GamingSoundSheet = ({
   gameName,
   sound,
+  isCurveTuned,
   stage,
   onTune,
   isBusy,
@@ -156,7 +164,7 @@ const GamingSoundSheet = ({
   const steps = dsp.footsteps;
   const hintFor = (nameKey: TranslationKey) =>
     t('gaming.sheet.tuneHint', { game: gameName, part: t(nameKey) });
-  const isRackStage = !['footsteps', 'mainEq', 'curve'].includes(stage);
+  const isRackPart = !['footsteps', 'mainEq', 'curve'].includes(stage);
 
   const lift = steps.lift * FOOTSTEPS_MAX_LIFT_DB;
   const voices = steps.voices * VOICES_MAX_LIFT_DB;
@@ -170,16 +178,19 @@ const GamingSoundSheet = ({
   ];
 
   const curve = sound.curveId ? gameCurveOfVoicing(sound.curveId) : undefined;
-  const curveName = sound.curveId
+  const curveGains = sound.curveGains ?? curve?.gains;
+  const layerName = sound.curveId
     ? presetLayerNameOf(sound.curveId, t)
-    : t('gaming.profiles.noCurve');
+    : undefined;
+  let curveName = t('gaming.profiles.noCurve');
+  if (layerName !== undefined) {
+    curveName = isCurveTuned
+      ? t('dsp.chainModified', { name: layerName })
+      : layerName;
+  }
 
-  const playing = RACK_STAGES.filter(({ id }) =>
-    dspStageIsOn(id as TDspSection, dsp),
-  );
-  const resting = RACK_STAGES.filter(
-    ({ id }) => !dspStageIsOn(id as TDspSection, dsp),
-  );
+  const playing = RACK_STAGES.filter(({ id }) => dspStageIsOn(id, dsp));
+  const resting = RACK_STAGES.filter(({ id }) => !dspStageIsOn(id, dsp));
   const chainName = dsp.presetId ? presetLayerNameOf(dsp.presetId, t) : '';
 
   return (
@@ -235,65 +246,23 @@ const GamingSoundSheet = ({
       </Section>
 
       <Section
-        title={t('gaming.stage.mainEq')}
-        part="mainEq"
-        isChosen={stage === 'mainEq'}
-        className="gaming-sheet__part--eq"
-        tuneHint={hintFor('gaming.stage.mainEq')}
-        onTune={onTune}
-        isBusy={isBusy}
-      >
-        <div className="gaming-sheet__readings">
-          <Reading
-            label={t('gaming.sheet.bands')}
-            value={
-              sound.bands > 0
-                ? new Intl.NumberFormat(locale).format(sound.bands)
-                : t('gaming.sheet.none')
-            }
-            isQuiet={sound.bands === 0}
-            more={t(
-              sound.bands > 0
-                ? 'gaming.sheet.bandsSome'
-                : 'gaming.sheet.bandsNone',
-            )}
-          />
-          <Reading
-            label={t('eq.tone')}
-            value={t(
-              hasTone(sound.tone) ? 'gaming.sheet.toneOn' : 'gaming.sheet.flat',
-            )}
-            isQuiet={!hasTone(sound.tone)}
-            more={
-              hasTone(sound.tone)
-                ? t('gaming.sheet.toneSet', {
-                    bass: db(sound.tone.bass),
-                    mid: db(sound.tone.mid),
-                    treble: db(sound.tone.treble),
-                    tilt: db(sound.tone.tilt),
-                  })
-                : t('gaming.sheet.toneFlat')
-            }
-          />
-        </div>
-      </Section>
-
-      <Section
-        title={t('gaming.stage.curve')}
+        title={t('dsp.curve.title')}
+        aside={curveName}
         part="curve"
         isChosen={stage === 'curve'}
         className="gaming-sheet__part--curve"
-        tuneHint={hintFor('gaming.stage.curve')}
+        tuneHint={hintFor('dsp.curve.title')}
         onTune={onTune}
         isBusy={isBusy}
       >
-        <p className="gaming-sheet__curve-name">{curveName}</p>
-        {/* A Preset layer that is not a game curve has no bands here to
-            draw, and a flat line would say it plays nothing. */}
-        {(curve || !sound.curveId) && (
+        {/* Drawn as it plays, tuned or not (`curveGainsOf`); a main older
+            than that sends only a game curve's name, whose table is drawn,
+            and nothing for any other curve rather than a flat line that
+            would say it plays nothing. */}
+        {(curveGains || !sound.curveId) && (
           <div className="gaming-sheet__plot">
             <GamingProfileCurve
-              gains={curve?.gains ?? []}
+              gains={curveGains ?? []}
               className="gaming-sheet__curve"
             />
             <span className="gaming-sheet__zero" aria-hidden="true">
@@ -316,8 +285,8 @@ const GamingSoundSheet = ({
       <Section
         title={t('gaming.rail.dsp')}
         aside={chainName}
-        part={isRackStage ? stage : (playing[0]?.id ?? 'normalizer')}
-        isChosen={isRackStage}
+        part={isRackPart ? stage : (playing[0]?.id ?? 'normalizer')}
+        isChosen={isRackPart}
         className="gaming-sheet__part--rack"
         tuneHint={t('gaming.sheet.tuneRackHint', { game: gameName })}
         onTune={onTune}
@@ -326,7 +295,7 @@ const GamingSoundSheet = ({
         {playing.length > 0 ? (
           <ul className="gaming-sheet__stages">
             {playing.map(({ id, labelKey }) => {
-              const profileKey = rackStageProfileKey(id as TDspSection, dsp);
+              const profileKey = rackStageProfileKey(id, dsp);
               return (
                 <li key={id} className="gaming-sheet__stage-row">
                   <button

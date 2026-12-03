@@ -334,17 +334,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-// The EQ page's own glyphs, drawn in the rack glyphs' place.
-.gaming-rail__glyph {
-  display: grid;
-  place-items: center;
-
-  > svg {
-    width: 100%;
-    height: 100%;
-  }
-}
-
 // Tuned away from its profile there: the word in the colour every "tuned"
 // in the Lab wears, at the button's end, before the stage's switch.
 .gaming-rail__tuned {
@@ -417,15 +406,4 @@ SPDX-License-Identifier: GPL-3.0-or-later
     background: $ink-tuned;
     content: '';
   }
-}
-
-// *** The stages: the page itself ******************************************
-
-// The EQ page's editor sits on the page as the DSP's stages do, with no card
-// of its own (the EQ page gives it none either, `.main-content` on its
-// section card).
-.gaming-eq > .main-content {
-  border: 0;
-  background: transparent;
-  box-shadow: none;
 }

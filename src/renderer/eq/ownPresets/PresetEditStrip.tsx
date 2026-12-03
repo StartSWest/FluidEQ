@@ -6,28 +6,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import MenuIcon from '../../icons/MenuIcon';
 import { useTranslation } from '../../utils/I18nContext';
-import { openPresetEditPage, type TPresetEditPage } from './presetEditPages';
-import { canAddDraftBand } from './presetEditBands';
-import { addDraftBand, usePresetEditSession } from './presetEditSession';
+import { usePresetEditSession } from './presetEditSession';
 import usePresetEditActions from './usePresetEditActions';
 
-const PARTS: ReadonlyArray<{
-  page: TPresetEditPage;
-  icon: 'eqBars' | 'configure';
-  label: 'eq.own.curve' | 'eq.own.rack';
-}> = [
-  { page: 'eq', icon: 'eqBars', label: 'eq.own.curve' },
-  { page: 'dsp', icon: 'configure', label: 'eq.own.rack' },
-];
-
 /**
- * What stands where the EQ page's tab row stood, and over the DSP page,
- * while one of the listener's presets is open (Ivan, 2026-11-20, own
- * presets, Direction A): which preset, its two parts — the curve on the EQ
- * page, the rack on the DSP page — and Discard and Save, either page. The
- * part lit is the page it stands on; the other is the way there.
+ * What stands over the DSP page while one of the listener's presets is open
+ * (Ivan, 2026-11-20, own presets, Direction A): which preset, whether there
+ * is anything to keep, and Discard and Save.
+ *
+ * Over the DSP page alone (2026-12-02, "One Curve filter"): the preset's
+ * curve and its rack are both filters on that page's rail, so the strip's
+ * Curve | Rack switch, which jumped between the EQ page and this one, went
+ * with the EQ page's draft view.
  */
-const PresetEditStrip = ({ page }: { page: TPresetEditPage }) => {
+const PresetEditStrip = () => {
   const { t } = useTranslation();
   const session = usePresetEditSession();
   const { discard, save, isBusy } = usePresetEditActions();
@@ -45,39 +37,6 @@ const PresetEditStrip = ({ page }: { page: TPresetEditPage }) => {
         <span className="own-preset-strip__editing">{t('eq.own.editing')}</span>
         <strong title={session.name}>{session.name}</strong>
       </div>
-      <div
-        className="segmented own-preset-strip__parts"
-        role="group"
-        aria-label={t('eq.own.parts')}
-      >
-        {PARTS.map((part) => (
-          <button
-            key={part.page}
-            type="button"
-            className={`segmented__option${
-              part.page === page ? ' is-selected' : ''
-            }`}
-            aria-pressed={part.page === page}
-            onClick={() => openPresetEditPage(part.page)}
-          >
-            <MenuIcon name={part.icon} className="own-preset-strip__icon" />
-            <span>{t(part.label)}</span>
-          </button>
-        ))}
-      </div>
-      {/* The curve's own tool, on the page where the curve is. */}
-      {page === 'eq' && (
-        <button
-          type="button"
-          className="button small subtle own-preset-strip__add"
-          disabled={!canAddDraftBand(session.bands)}
-          title={t('eq.addBandAria')}
-          onClick={addDraftBand}
-        >
-          <MenuIcon name="plus" className="own-preset-strip__icon" />
-          <span>{t('eq.own.addBand')}</span>
-        </button>
-      )}
       {/* Whether there is anything to keep, with the two answers to it: one
           group, so a narrow row wraps them together, at its end. */}
       <div className="own-preset-strip__actions">

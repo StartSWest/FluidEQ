@@ -25,6 +25,22 @@ export const curveSmoothingOf = (saved: unknown): TCurveSmoothing =>
     ? saved
     : DEFAULT_CURVE_SMOOTHING;
 
+/**
+ * What a Band Q choice multiplies a band's Q by before it is written: only a
+ * peak's, and only by how far its gain goes. A gain is never touched, so the
+ * factor of a band is known from the band alone.
+ */
+export const bandQFactor = (
+  shape: TBandQ,
+  filter: Pick<IFilter, 'type' | 'gain'>,
+): number => {
+  if (shape === 'off' || filter.type !== FilterTypeEnum.PK) {
+    return 1;
+  }
+  const narrowing = Math.sqrt(1 + Math.min(20, Math.abs(filter.gain)) / 12);
+  return shape === 'asymmetric' && filter.gain > 0 ? 1 / narrowing : narrowing;
+};
+
 export const shapeEqFilters = <
   T extends Pick<IFilter, 'type' | 'gain' | 'quality'>,
 >(
@@ -35,12 +51,12 @@ export const shapeEqFilters = <
     if (shape === 'off' || filter.type !== FilterTypeEnum.PK) {
       return filter;
     }
-    const narrowing = Math.sqrt(1 + Math.min(20, Math.abs(filter.gain)) / 12);
-    const factor =
-      shape === 'asymmetric' && filter.gain > 0 ? 1 / narrowing : narrowing;
     return {
       ...filter,
-      quality: Math.round(clampQuality(filter.quality * factor) * 100) / 100,
+      quality:
+        Math.round(
+          clampQuality(filter.quality * bandQFactor(shape, filter)) * 100,
+        ) / 100,
     };
   });
 

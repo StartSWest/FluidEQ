@@ -55,13 +55,13 @@ export default {
   'gaming.status.same':
     'Igual que el perfil. Lo que cambies aquí se queda con este juego; el perfil en sí nunca cambia.',
   'gaming.rail.game': 'Juego',
-  'gaming.rail.sound': 'Sonido',
   'gaming.rail.dsp': 'DSP',
   'gaming.rail.tuned': 'ajustado',
   'gaming.stage.footsteps': 'Filtro Juego',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': 'Curva',
   'gaming.curve.any': 'Cualquier juego',
+  'gaming.curve.own': 'Tu propia curva',
   'gaming.editor.notLoaded': 'El sonido propio de {game} no está sonando',
   'gaming.sheet.lead':
     'Está sonando tu sonido de música. Abajo está lo que suena en {game}: Probar ahora, o Ajustar en cualquier parte, para oírlo y ajustarlo aquí mismo.',
@@ -70,8 +70,6 @@ export default {
   'gaming.sheet.tuneRackHint':
     'Pone el sonido propio de {game} y abre sus etapas DSP.',
   'gaming.sheet.off': 'Apagado',
-  'gaming.sheet.none': 'Ninguna',
-  'gaming.sheet.flat': 'Plano',
   'gaming.sheet.asMixed': 'Como viene',
   'gaming.sheet.filterOff':
     'El Filtro Juego está apagado en el sonido de este juego.',
@@ -85,23 +83,11 @@ export default {
     'Lluvia, viento y zumbido como los hizo el juego',
   'gaming.sheet.calm': 'Calmar hasta {db}',
   'gaming.sheet.alsoOn': 'También activado: {parts}',
-  'gaming.sheet.bands': 'Bandas',
-  'gaming.sheet.bandsNone':
-    'Las bandas que añadas mientras suena se quedan con este juego',
-  'gaming.sheet.bandsSome': 'Las bandas propias de este juego, sobre su curva',
-  'gaming.sheet.toneOn': 'Ajustado',
-  'gaming.sheet.toneFlat': 'Graves, medios, agudos e inclinación a 0 dB',
-  'gaming.sheet.toneSet':
-    'Graves {bass} · Medios {mid} · Agudos {treble} · Inclinación {tilt}',
   'gaming.sheet.correction': 'Suena con una corrección de auriculares.',
   'gaming.sheet.rackOff': 'Todas las etapas del rack están apagadas.',
   'gaming.sheet.gameMode': 'Modo juego activado',
   'gaming.sheet.restOff': 'Apagadas: {stages}',
   'gaming.sheet.dbUnit': 'dB',
-  'gaming.editor.eqNote':
-    'Las bandas propias de este juego, dibujadas en la gráfica de arriba cuando se muestra.',
-  'gaming.editor.curveNote':
-    'La corrección de auriculares que suena en este juego, de tus curvas o la de unos auriculares, y cada curva aplicada con ella, cada una con su × para quitarla.',
   'gaming.saveDialog.title': 'Guardar como perfil gaming',
   'gaming.saveDialog.hint':
     'Otros juegos pueden partir de él, en la lista de perfiles gaming.',

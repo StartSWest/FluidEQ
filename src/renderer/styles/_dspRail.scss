@@ -235,6 +235,20 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   white-space: nowrap;
 }
 
+// A filter changed since its preset was picked (`changedStages`): the
+// mockup's dot, after the name and before the switch, in the caution ink the
+// card's "Changed from" note wears. The mockup drew it violet, but a rail
+// lamp that is on wears the window's accent, violet on the shipped window,
+// and the two would read as one. It goes with the words when the rail folds.
+.dsp-rail-changed {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: $radius-pill;
+  background: $ink-caution;
+}
+
 // The processor's own on/off, not the selection. Reading which of these are
 // doing something has to be possible without visiting each one.
 .dsp-rail-lamp {

@@ -12,6 +12,7 @@ import {
 } from '../../dsp/dspPresetCatalog';
 import PresetCardCurve from '../../eq/presetCard/PresetCardCurve';
 import usePresetCurveDesign from '../../eq/presetCard/usePresetCurveDesign';
+import DspBarIcon from '../../dsp/DspBarIcon';
 import Chevron from '../../icons/Chevron';
 import VoicingIcon from '../../icons/VoicingIcon';
 import { useTranslation } from '../../utils/I18nContext';
@@ -41,7 +42,7 @@ import WavePresetPanel from './WavePresetPanel';
 const WavePresetMusic = () => {
   const { t } = useTranslation();
   const playing = usePlayingPreset();
-  const { active, activeId, isApo } = playing;
+  const { active, activeId, isApo, original } = playing;
   const menu = useWaveMenu();
   const browse = usePresetBrowse(menu.isOpen, menu.close, playing);
   // The curve drawn as the Preset tab's cards draw it, with the EQ's own
@@ -51,16 +52,22 @@ const WavePresetMusic = () => {
   // places itself once the element is there.
   const [anchor, setAnchor] = useState<HTMLSpanElement | null>(null);
   const isNone = activeId === 'none';
-  const isOwn = isOwnPreset(active);
+  // A rack changed since its preset went on is still that preset, by its
+  // name and glyph, said to be modified, with the way back beside it.
+  const shown = active ?? original;
+  const isOwn = isOwnPreset(shown);
   // A Preset layer no list holds is named as the layers' chip names it: a
   // game's curve by its own name, a preset being made by the name it is
   // getting, a saved chain deleted while its layer plays as Custom.
   const name = isNone
     ? t('wavePreset.none')
-    : (active?.name ?? presetLayerNameOf(activeId, t));
+    : (shown?.name ?? presetLayerNameOf(activeId, t));
+  const modified = original && (
+    <span className="wave-preset__modified">{t('wavePreset.modified')}</span>
+  );
   const glyphOf = (className: string) =>
-    active ? (
-      presetGlyph(active, className)
+    shown ? (
+      presetGlyph(shown, className)
     ) : (
       <VoicingIcon
         profileId={isNone ? 'none' : undefined}
@@ -73,6 +80,8 @@ const WavePresetMusic = () => {
   } else if (isApo) {
     // Equalizer APO plays a preset's curve and none of its rack.
     line = t('dsp.quick.apo');
+  } else if (original) {
+    line = t('wavePreset.modifiedLine');
   } else if (isOwn) {
     line = t('wavePreset.yours');
   } else if (active?.group === PEOPLE_GROUP) {
@@ -83,7 +92,11 @@ const WavePresetMusic = () => {
     // list of its stages, which the chips under it already are.
     line = dspPresetRowHint(active, t);
   }
-  const stages = active && !isApo ? dspPresetStages(active, t) : [];
+  // A modified rack's stages are the ones it runs now, not its preset's.
+  const stages =
+    shown && !isApo
+      ? dspPresetStages({ ...shown, settings: playing.settings }, t)
+      : [];
 
   return (
     <div className="wave-preset__holder" ref={menu.holderRef}>
@@ -96,12 +109,21 @@ const WavePresetMusic = () => {
         aria-haspopup="menu"
         aria-expanded={menu.isOpen}
         aria-label={
-          isNone ? t('wavePreset.noneLabel') : t('wavePreset.label', { name })
+          isNone
+            ? t('wavePreset.noneLabel')
+            : t(original ? 'wavePreset.modifiedLabel' : 'wavePreset.label', {
+                name,
+              })
         }
         onClick={menu.toggle}
       >
         {glyphOf('wave-preset__glyph')}
-        <span className="wave-preset__name">{name}</span>
+        {/* One box on the name's baseline: centred apart, the smaller word
+            sat on a line of its own, higher than the name's. */}
+        <span className="wave-preset__title">
+          <span className="wave-preset__name">{name}</span>
+          {modified}
+        </span>
         <Chevron className="wave-preset__caret" />
       </button>
       <span ref={setAnchor} className="wave-preset__anchor" aria-hidden />
@@ -114,15 +136,35 @@ const WavePresetMusic = () => {
         onKeyDown={presetMenuKeyDown(browse, runsOnMac())}
         header={
           <>
-            <div className="wave-preset-head">
+            <div
+              className={`wave-preset-head${original ? ' is-modified' : ''}`}
+            >
               {glyphOf('wave-preset-head__glyph')}
-              <strong className="wave-preset-head__name">{name}</strong>
+              <strong className="wave-preset-head__name">
+                {name}
+                {modified}
+              </strong>
               {line && <span className="wave-preset-head__line">{line}</span>}
+              {/* At the row's end, where the eye leaves the name: the preset
+                  put back as it was, rack and curve, as a pick puts it on. */}
+              {original && (
+                <button
+                  type="button"
+                  className="button small subtle wave-preset-head__reset"
+                  title={t('wavePreset.resetHint', { name })}
+                  aria-label={t('wavePreset.resetHint', { name })}
+                  disabled={browse.isDisabled}
+                  onClick={() => browse.play(original.id)}
+                >
+                  <DspBarIcon name="revert" />
+                  {t('wavePreset.reset')}
+                </button>
+              )}
             </div>
-            {active?.curve && (
+            {shown?.curve && (
               <div className="wave-preset-head__curve">
                 <PresetCardCurve
-                  curve={active.curve}
+                  curve={shown.curve}
                   design={curveDesign}
                   tone={isOwn ? 'own' : 'playing'}
                 />

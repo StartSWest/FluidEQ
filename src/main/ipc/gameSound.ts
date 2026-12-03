@@ -31,10 +31,8 @@ import {
   gameCopyFromSeed,
   gameCopyName,
   gameOriginName,
-  hasGameMode,
   TGameLoans,
   TYoursGamingProfiles,
-  withGameMode,
 } from '../gameSound';
 import { TGameSoundPart, tunedGameParts } from '../../common/gameSoundParts';
 import type { IMainSession } from '../mainSession';
@@ -46,6 +44,7 @@ import type { IReplySink } from './profiles';
 import onWindowMessage from './windowMessages';
 import { asGameId, asSeed } from './gameSoundValues';
 import { createGameSounds, registerGameCopySoundIpc } from './gameCopySound';
+import settleGameCopyFiles from '../gameCopyLoad';
 
 export interface IGameSoundIpcDeps {
   state: IState;
@@ -323,16 +322,15 @@ export const registerGameSoundIpc = ({
         handleError(event, channel, ErrorCode.PRESET_FILE_ERROR);
         return;
       }
-      // Every game plays with Game mode on: a copy made before that rule, or
-      // switched off by hand last time, gets it back as it loads.
-      const kept = fetchPreset(copy, dir);
-      if (!hasGameMode(kept)) {
-        await savePreset(copy, withGameMode(kept), dir, 'game-mode');
-      }
+      const settled = await settleGameCopyFiles(gameId, dir);
       const loan = loans.get(deviceId);
       const attached = deviceProfileSettings.assignments[deviceId]?.presetName;
       if (loan?.gameId === gameId && attached === copy) {
-        await handleUpdate(event, channel, false);
+        // Already playing: the live sound is the copy as it was, and the next
+        // write of it would put back what was just changed in its file.
+        await (settled
+          ? playProfile(event, channel, copy, dir)
+          : handleUpdate(event, channel, false));
         return;
       }
       // The music profile is the one from before any game: a second game in a

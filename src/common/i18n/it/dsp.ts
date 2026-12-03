@@ -133,6 +133,7 @@ const dsp = {
     'Il motore audio nativo non è riuscito ad avviarsi, quindi ogni stadio DSP è spento. Niente qui sotto sta elaborando la tua musica e i controlli sono disattivati; la riproduzione in sé non è interessata. Di solito basta riavviare FluidEQ.',
   'dsp.presets': 'Preset',
   'dsp.wholeChain': 'Catena intera',
+  'dsp.chainModified': '{name} (modificato)',
   'dsp.preset.lossyRepair': 'Ripara compresso',
   'dsp.preset.loud': 'Forte',
   'dsp.preset.broadcast': 'Radiofonico',

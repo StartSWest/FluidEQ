@@ -1,0 +1,232 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+@use 'dspTokens' as *;
+
+// THE CURVE CARD (Ivan, 2026-12-02, "One Curve filter"): a preset's or a
+// game's tone, on the DSP page and in the Gaming Lab alike. Its graph is the
+// Equaliser's (`.dsp-eq-plot`), so it is dimmed off, sized and dragged as
+// that one is; what is its own is the row over it (where it starts from, and
+// what it was changed from), the numbered bands under it, and the strip of
+// the picked band's controls. Teal while it plays; the preset's violet
+// (`--ink-preset`) while it is a copy not saved yet, as the bar over the page
+// is.
+$curve-ink: $secondary-default;
+$curve-draft: var(--ink-preset);
+
+.dsp-curve-card {
+  --dsp-curve-ink: #{$curve-ink};
+}
+
+.dsp-curve-card.is-draft {
+  --dsp-curve-ink: #{$curve-draft};
+
+  border-color: color-mix(in srgb, $curve-draft 55%, transparent);
+}
+
+// The start picker and the "Changed from" note share one line with the
+// switch, and wrap under each other rather than squeezing the picker: its
+// name is the part a listener reads.
+.dsp-curve-toolbar {
+  display: flex;
+  flex: 1 1 min-content;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  min-width: 0;
+}
+
+.dsp-curve-start {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+// Where the curve came from, beside the one press that puts it back: the
+// caution ink, because it says the sound is no longer the preset's own. Its
+// place is held while nothing is changed (`is-idle`), so the row never
+// shifts the moment a dot moves.
+.dsp-curve-changed {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: $ink-caution;
+  font-size: $text-small;
+  font-weight: $weight-medium;
+
+  &.is-idle {
+    visibility: hidden;
+  }
+}
+
+.dsp-curve-changed__words {
+  @include truncate;
+  min-width: 0;
+}
+
+.dsp-curve {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.dsp-curve-plot {
+  position: relative;
+}
+
+// Said over the empty grid, just above its 0 dB line, where the curve would
+// be drawn: centred on the plot it sat on the line and was struck through.
+.dsp-curve-empty {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 36%;
+  display: grid;
+  place-items: end center;
+  margin: 0;
+  // Clear of the two scales' labels down either side of the plot.
+  padding: 0 56px 8px;
+  color: $text-faint;
+  font-size: $text-body;
+  text-align: center;
+  pointer-events: none;
+}
+
+// One chip per band, numbered as its dot is. They wrap rather than scroll: a
+// curve rarely holds more than a dozen, and a row that scrolls hides the one
+// being looked for.
+.dsp-curve-bands {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dsp-curve-band {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 3px 9px 3px 4px;
+  border: 1px solid $card-edge;
+  border-radius: $radius-s;
+  background: none;
+  color: $text-muted;
+  font: inherit;
+  font-size: $text-small;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color $motion-fast $ease-out,
+    color $motion-fast $ease-out;
+
+  b {
+    color: $text-primary;
+    font-weight: $weight-semibold;
+  }
+
+  &:hover:not(:disabled) {
+    color: $text-primary;
+    border-color: color-mix(in srgb, var(--dsp-curve-ink) 45%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--dsp-curve-ink);
+    outline-offset: 2px;
+  }
+
+  &.is-active {
+    border-color: var(--dsp-curve-ink);
+    color: $text-primary;
+  }
+
+  // A band switched off keeps its place and its number, struck quiet.
+  &.is-off {
+    opacity: $disabled-opacity;
+  }
+}
+
+.dsp-curve-band__number {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: $radius-pill;
+  background: var(--dsp-curve-ink);
+  color: $on-accent;
+  font-size: $text-micro;
+  font-weight: $weight-bold;
+  font-variant-numeric: tabular-nums;
+}
+
+// The violet is the preset's own ink, which white words read on in either
+// window; the accent's own pairing (`$on-accent`) is for the teal.
+.dsp-curve-card.is-draft .dsp-curve-band__number {
+  color: #fff;
+}
+
+.dsp-curve-band__type {
+  color: $text-faint;
+}
+
+.dsp-curve-band__gain {
+  font-variant-numeric: tabular-nums;
+}
+
+.dsp-curve-add .menu-icon,
+.dsp-curve-remove .menu-icon {
+  width: 14px;
+  height: 14px;
+}
+
+// The picked band's controls with the strength beside them, centred under
+// the graph as the Equaliser's strip is, in one card of dials. Two groups
+// that wrap whole, so a narrow card breaks between them and never leaves a
+// lone dial on a line.
+.dsp-curve-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px 24px;
+  min-width: 0;
+  padding: 10px 14px;
+  @include dsp-knob-card;
+}
+
+// Parted from the band's controls by the strip's gap alone: a rule beside it
+// stayed standing with nothing on its other side once the strip wrapped.
+.dsp-curve-strength {
+  flex: 0 0 auto;
+}
+
+.dsp-curve-fields {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px 18px;
+  min-width: 0;
+}

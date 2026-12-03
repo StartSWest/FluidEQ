@@ -16,6 +16,12 @@ export default {
   'wavePreset.backToMusic': 'Revenir au son musique',
   'wavePreset.gameOn': '{game} joue son propre son.',
   'wavePreset.yours': 'Un de vos propres préréglages',
+  'wavePreset.modified': '(modifié)',
+  'wavePreset.modifiedLabel':
+    'Préréglage en cours : {name}, modifié. Appuyez pour le changer',
+  'wavePreset.modifiedLine': 'Modifié depuis que vous l’avez choisi',
+  'wavePreset.reset': 'Rétablir',
+  'wavePreset.resetHint': 'Remettre {name} tel qu’il était',
   'wavePreset.noneHint': 'Votre égaliseur seul',
   'wavePreset.openTab': 'Ouvrir l’onglet Préréglage',
   'wavePreset.playingNow': 'En cours',

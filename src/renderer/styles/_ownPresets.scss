@@ -361,8 +361,7 @@ $own-edge: color-mix(in srgb, var(--ink-preset) 55%, transparent);
   background: $studio-surface;
 }
 
-// --- The strip: where the EQ page's tab row stood, and over the DSP page,
-// while a preset is open. The row's own height, on the violet's tint, with
+// --- The strip: over the DSP page while a preset is open. The row's own height, on the violet's tint, with
 // the violet's hairline under it: the page is in another mode, plainly.
 .own-preset-strip {
   display: flex;
@@ -414,32 +413,6 @@ $own-edge: color-mix(in srgb, var(--ink-preset) 55%, transparent);
   flex: none;
 }
 
-// Curve and Rack: the segmented track, the part lit in the violet.
-.segmented.own-preset-strip__parts {
-  flex: none;
-  border-color: $own-edge;
-
-  .segmented__option {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 11px;
-  }
-
-  .segmented__option.is-selected {
-    color: $own-ink;
-    background: $own-tint;
-    box-shadow: inset 0 0 0 1px $own-edge;
-    font-weight: $weight-semibold;
-
-    :root[data-window-ink='dark'] & {
-      color: $white;
-      background: $own-ink;
-      box-shadow: none;
-    }
-  }
-}
-
 .own-preset-strip__unsaved {
   margin-right: 4px;
   color: $own-ink;
@@ -458,25 +431,4 @@ $own-edge: color-mix(in srgb, var(--ink-preset) 55%, transparent);
   .button {
     gap: 6px;
   }
-}
-
-// Add band: a tool, flat as the tab row's tools are, beside the parts it
-// belongs to; the edged buttons at the end are the strip's actions.
-.button.small.subtle.own-preset-strip__add {
-  gap: 6px;
-  color: $text-primary;
-  border-color: transparent;
-  background: none;
-  box-shadow: none;
-
-  &:hover:not(:disabled) {
-    border-color: transparent;
-    background: $studio-surface;
-  }
-}
-
-// The graph's key names the preset's line in the violet it is drawn in while
-// it is the one being shaped (`presetEditCurves`).
-.graph-wrapper.is-editing-preset .graph-legend--voicing {
-  --curve-color: #{$own-ink};
 }

@@ -58,7 +58,7 @@ const GAMES: readonly IGameProfile[] = [
   },
 ];
 
-const TUNED: readonly TGamingStage[] = ['footsteps', 'mainEq', 'curve'];
+const TUNED: readonly TGamingStage[] = ['footsteps', 'curve'];
 
 /**
  * Game mode as the Lab's top line shows it (`GameModeSwitch`), drawn from its

@@ -15,6 +15,12 @@ export default {
   'wavePreset.backToMusic': 'Вернуть музыкальный звук',
   'wavePreset.gameOn': 'Играет собственный звук {game}.',
   'wavePreset.yours': 'Ваш собственный пресет',
+  'wavePreset.modified': '(изменён)',
+  'wavePreset.modifiedLabel':
+    'Играет пресет: {name}, изменён. Нажмите, чтобы сменить',
+  'wavePreset.modifiedLine': 'Изменён после выбора',
+  'wavePreset.reset': 'Сбросить',
+  'wavePreset.resetHint': 'Вернуть {name} как было',
   'wavePreset.noneHint': 'Только ваш эквалайзер',
   'wavePreset.openTab': 'Открыть вкладку «Пресет»',
   'wavePreset.playingNow': 'Играет сейчас',

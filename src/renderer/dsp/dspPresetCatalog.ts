@@ -13,7 +13,10 @@ import {
   dspPresetCurve,
   dspPresetSettings,
 } from '../../common/dsp/presets';
-import { gameCurveOfVoicing } from '../../common/dsp/gameCurves';
+import {
+  GAME_OWN_CURVE_ID,
+  gameCurveOfVoicing,
+} from '../../common/dsp/gameCurves';
 import { dspVoicingPresetId } from '../../common/dsp/presetVoicing';
 import type { IVoicingSettings } from '../../common/constants';
 import type { Translate } from '../../common/i18n';
@@ -244,6 +247,10 @@ export const presetLayerNameOf = (id: string, t: Translate): string => {
   const gameCurve = gameCurveOfVoicing(id);
   if (gameCurve) {
     return t(gameCurve.labelKey);
+  }
+  // The curve a game's own bands were moved into (`gameCurveFold.ts`).
+  if (id === GAME_OWN_CURVE_ID) {
+    return t('gaming.curve.own');
   }
   const saved = findUserDspPreset(id);
   const factory = DSP_PRESETS.find((preset) => preset.id === id);

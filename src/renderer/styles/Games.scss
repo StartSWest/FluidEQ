@@ -151,14 +151,38 @@ SPDX-License-Identifier: GPL-3.0-or-later
   white-space: nowrap;
 }
 
+// The caption over the picker, and the picker with its way back beside it on
+// one line, as the DSP page's chain picker has (`dsp-chain-restore`): under
+// it, the restore read as a control of the row below.
 .gaming-panel__profile {
   display: grid;
-  gap: 4px;
+  grid-template-columns: minmax(0, auto) auto;
+  align-items: center;
+  gap: 4px 6px;
   min-width: 0;
+
+  > .gaming-cap {
+    grid-column: 1 / -1;
+  }
 }
 
+// A long name, "(modified)" after it and the kind word, ends in an ellipsis
+// on a narrow panel rather than running out of its own button and under the
+// restore beside it; the kind, said last, is what goes first.
 .gaming-panel__pick {
   min-width: min(260px, 100%);
+
+  .rich-pick__trigger {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .rich-pick__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 .gaming-panel__actions {
@@ -207,70 +231,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
   gap: 10px;
   min-width: 0;
   container: dsp-panel / inline-size;
-}
-
-.gaming-editor__note {
-  margin: 0;
-  color: $text-faint;
-  font-size: $text-small;
-  line-height: 1.4;
-}
-
-// The curve's part, on the page like every stage: no card inside the card.
-.gaming-editor__card {
-  display: grid;
-  gap: 12px;
-}
-
-// The EQ page's editor in the box its own page gives it
-// (`.workspace-tab-panel__scroll`): the same width container, so its rows
-// fold here exactly as they do there at this width, and a height, because
-// the band rows take theirs from the pane they stand in. Without one the row
-// measured nothing and the bands spilled over the toolbar and the Tone row.
-// Never under 560px: beside the rail the toolbar wraps to two rows, and in
-// 464px (58vh of an 800px window) the frequencies and the Tone row ran into
-// it. The page scrolls; the editor does not get squeezed.
-.gaming-eq {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-  height: clamp(560px, 64vh, 680px);
-  container-name: autoeq-workspace eq-panel;
-  container-type: inline-size;
-
-  > .main-content {
-    flex: 1 1 auto;
-    min-height: 0;
-  }
-
-  // The Lab's own top line already says what plays (`GamingNowPlaying`),
-  // and this toolbar is narrower than the EQ page's.
-  .voicing-pick__game-preset {
-    display: none;
-  }
-}
-
-// Every curve, as the main graph draws them, on the plot's own ground: tall
-// enough for the ±20 dB scale to read, never so tall that the chips and the
-// list under it leave the screen.
-.gaming-curve__graph {
-  flex: 0 0 auto;
-  height: clamp(220px, 30vh, 320px);
-  // The plot's darker ground is what its lines are read against; the
-  // hairline round it went, the ground being edge enough.
-  border-radius: $radius-m;
-  background: $surface-plot;
-}
-
-// The chips stand on the card itself, not in a floating menu: no shadow, no
-// edge of their own.
-.gaming-curve__layers {
-  position: static;
-  box-shadow: none;
-  border: 0;
-  background: none;
-  padding: 0;
 }
 
 // ---- The Save as profile menu ---------------------------------------------

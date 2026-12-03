@@ -80,7 +80,8 @@ export const useGameTuned = (
   isLoaded: boolean,
 ): TGameSoundPart[] => {
   const [tuned, setTuned] = useState<TGameSoundPart[]>([]);
-  const { filters, tone, headphone, eqImport, headset } = useFluidEqContext();
+  const { filters, tone, headphone, eqImport, headset, voicing } =
+    useFluidEqContext();
   const rack = useDspSettings();
   const asking = useRef(false);
   const again = useRef(false);
@@ -129,11 +130,22 @@ export const useGameTuned = (
   }, [ask, gameId]);
 
   // The sound moved while this game's copy plays: the copy moved with it.
+  // The curve among it, which the Curve part edits in place.
   useEffect(() => {
     if (isLoaded) {
       ask();
     }
-  }, [ask, isLoaded, filters, tone, headphone, eqImport, headset, rack]);
+  }, [
+    ask,
+    isLoaded,
+    filters,
+    tone,
+    headphone,
+    eqImport,
+    headset,
+    voicing,
+    rack,
+  ]);
 
   return tuned;
 };

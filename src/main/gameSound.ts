@@ -34,6 +34,8 @@ import {
 } from '../common/gaming';
 import { clampDspSettings } from '../common/dsp/chain';
 import { gameCurveVoicing } from '../common/dsp/gameCurves';
+import foldGameBands from '../common/dsp/gameCurveFold';
+import { curveGainsOf } from '../common/dsp/curveOrigin';
 import {
   dspPresetVoicing,
   dspVoicingPresetId,
@@ -197,6 +199,21 @@ export const hasGameMode = (sound: IPresetV2): boolean =>
   sound.dsp?.gameMode === true;
 
 /**
+ * A game's copy as it has to be when it loads, or undefined when it already
+ * is: Game mode on (a copy made before that rule, or switched off by hand
+ * last time, gets it back), and its own bands and Tone in its curve, where
+ * the Lab shows and edits them (`gameCurveFold.ts`).
+ */
+export const gameCopyAsItLoads = (sound: IPresetV2): IPresetV2 | undefined => {
+  const folded = foldGameBands(sound);
+  const base = folded ?? sound;
+  if (hasGameMode(base)) {
+    return folded;
+  }
+  return withGameMode(base);
+};
+
+/**
  * A game's copy as its Gaming profile makes it: the first one, and again on
  * Reset to the profile.
  *
@@ -262,9 +279,11 @@ export const yoursSummary = (sound: IPresetV2): IYoursSoundSummary => {
  */
 export const gameCopySound = (sound: IPresetV2): IGameCopySound => {
   const curveId = dspVoicingPresetId(sound.voicing);
+  const curveGains = curveGainsOf(sound.voicing);
   return {
     dsp: clampDspSettings(sound.dsp),
     ...(curveId ? { curveId } : {}),
+    ...(curveGains ? { curveGains } : {}),
     bands: Object.values(sound.filters).filter(
       (band) => isBandEnabled(band) && band.gain !== 0,
     ).length,

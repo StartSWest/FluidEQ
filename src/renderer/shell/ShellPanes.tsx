@@ -64,15 +64,23 @@ export const DspPage = memo(
     const { musicDsp } = useLoadedGame();
     // A game's own sound is tuned in the Gaming Lab alone; while it is on,
     // this page says the music rack is paused instead of editing the game's.
+    // A preset of the listener's opened meanwhile keeps its strip over the
+    // notice: its edit lives on this page alone, and without the strip a copy
+    // begun while a game played had no Save and no Discard anywhere.
     if (game) {
-      return <DspPausedForGame gameName={game.name} musicDsp={musicDsp} />;
+      return (
+        <>
+          <PresetEditStrip />
+          <DspPausedForGame gameName={game.name} musicDsp={musicDsp} />
+        </>
+      );
     }
     // Over the page while one of the listener's presets is open: this page
-    // is that preset's rack meanwhile, and the strip is the way back to its
-    // curve and to Save (own presets, Direction A).
+    // is that preset's curve and rack meanwhile, and the strip is the way to
+    // Save or Discard it (own presets, Direction A; "One Curve filter").
     return (
       <>
-        <PresetEditStrip page="dsp" />
+        <PresetEditStrip />
         <DspPanelPage.Page
           settings={settings}
           onChange={applyDspSettings}

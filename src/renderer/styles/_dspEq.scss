@@ -669,6 +669,34 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   @include button-plain;
 }
 
+// The way back to a changed chain, after the arrows: the glyph alone, so the
+// gap a worded button keeps after its picture would only push it off centre.
+.dsp-chain-restore .dsp-bar-icon {
+  margin-right: 0;
+}
+
+.dsp-chain-restore.is-idle {
+  visibility: hidden;
+}
+
+// With the way back beside the arrows the chain's group outgrew a phone-width
+// page by 22px and the whole page scrolled sideways (measured at a 420px
+// window, 360px page). The narrow rule in `_dspEqSizes.scss` that drops the
+// caption asks the rack's own container, which the page's header no longer
+// sits in; this one asks the page. The picker carries the same name on its
+// own title.
+@container eq-panel (max-width: 520px) {
+  .dsp-header-line > .dsp-presets {
+    .dsp-eq-preset-label {
+      display: none;
+    }
+
+    .dsp-eq-preset-first .rich-pick__trigger {
+      min-width: 150px;
+    }
+  }
+}
+
 // The preset menu's own width moved to `RichPick.scss` when the picker stopped
 // being a Dropdown, and its resizing history moved with it: it is NOT
 // user-resizable, and that was tried. A menu that can size itself feeds the

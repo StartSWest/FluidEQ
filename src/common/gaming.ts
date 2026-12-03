@@ -266,6 +266,12 @@ export interface IGameCopySound {
   dsp: IDspSettings;
   /** The Preset layer's preset id (`dsp:` taken off): a game curve or a chain. */
   curveId?: string;
+  /**
+   * What that curve does at the canonical rack's fifteen frequencies, at the
+   * strength it plays at (`curveGainsOf`), for the page to draw it as
+   * played, tuned or not. Absent from a main older than the Curve filter.
+   */
+  curveGains?: number[];
   /** Your EQ's bands that are on and do something. */
   bands: number;
   tone: ITone;

@@ -59,7 +59,7 @@ const GAMES: readonly IGameProfile[] = [
   },
 ];
 
-const TUNED: readonly TGamingStage[] = ['footsteps', 'mainEq', 'curve'];
+const TUNED: readonly TGamingStage[] = ['footsteps', 'curve'];
 
 /**
  * What a ready-made profile's first copy plays, as main makes it from the
@@ -188,6 +188,7 @@ export const GamingPartsDrawing = () => {
                   game={shown}
                   sound={soundOfProfile(gamingProfileOf(shown))}
                   stage="footsteps"
+                  tuned={TUNED}
                   isBusy={false}
                   onTune={nothing}
                 />

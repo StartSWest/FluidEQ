@@ -15,7 +15,7 @@ import {
 } from '../../common/gaming';
 import type { TranslationKey } from '../../common/i18n/en';
 import { turnDspStage } from '../dsp/dspStageSwitch';
-import type { TDspSection } from '../dsp/sections';
+import useCurveSwitch from '../dsp/useCurveSwitch';
 import {
   persistDspSettings,
   readDspSettings,
@@ -42,9 +42,12 @@ import GamingStageWaiting from './GamingStageWaiting';
 import { gamingProfileEntry } from './gamingCatalog';
 import gameSeedFor from './gameSeed';
 import { removeGameProfile, updateGameProfile } from './gameProfiles';
-import { gamingStageIsOn, TGamingStage } from './gamingStages';
+import {
+  gamingStageIsOn,
+  gamingStageSection,
+  TGamingStage,
+} from './gamingStages';
 import { putGameSoundOn, putMusicSoundBack } from './useGameSound';
-import usePlayingGamePreset from './usePlayingGamePreset';
 import {
   sayGameCopyChanged,
   sayGamingProfilesChanged,
@@ -74,15 +77,12 @@ const GamingGamePanel = ({
   isPlaying,
 }: IGamingGamePanelProps) => {
   const { t } = useTranslation();
-  const { setGlobalError, filters, tone, headphone, headset } =
-    useFluidEqContext();
+  const { setGlobalError, filters } = useFluidEqContext();
   const rack = useDspSettings();
   const outputName = useOutputName();
   const tuned = useGameTuned(game.id, isLoaded);
-  // The game's own curve lights the Curve part as a correction does (Ivan,
-  // 2026-11-03: "curve tab needs to be on on game curve too"): it is one of
-  // that part's chips, and the lamp read only the headphone layers.
-  const playingPreset = usePlayingGamePreset();
+  // The Curve part is the game's curve and its switch is the layer's.
+  const curveSwitch = useCurveSwitch();
   const profileId = gamingProfileOf(game);
   const profile = gamingProfileEntry(profileId, yours, t);
   const yoursId = gamingProfileRef(profileId);
@@ -127,23 +127,30 @@ const GamingGamePanel = ({
             part,
             gamingStageIsOn(part, rack, {
               hasBands: Object.values(filters).some((band) => band.gain !== 0),
-              tone,
-              hasCurve:
-                Boolean(headphone) ||
-                Boolean(headset) ||
-                playingPreset !== undefined,
+              isCurveOn: curveSwitch.isOn,
             }),
           ]),
         ),
-        // The edit the stage card's own switch makes, on the rack playing
-        // now, which is this game's copy (`GamingRackStage`).
-        onToggle: (section: TDspSection) =>
-          turnDspStage(
-            section,
-            readDspSettings(),
-            patchPlayingRack,
-            persistDspSettings,
-          ),
+        // The edit the part's own card switch makes: the rack's stages on the
+        // rack playing now, which is this game's copy (`GamingRackStage`),
+        // and the Curve on its layer.
+        onToggle: (part: TGamingStage) => {
+          const section = gamingStageSection(part);
+          if (section) {
+            turnDspStage(
+              section,
+              readDspSettings(),
+              patchPlayingRack,
+              persistDspSettings,
+            );
+          } else if (part === 'curve') {
+            curveSwitch.toggle();
+          }
+        },
+        hasSwitch: (part: TGamingStage) =>
+          part === 'curve'
+            ? curveSwitch.hasCurve
+            : gamingStageSection(part) !== undefined,
       }
     : undefined;
 
@@ -166,6 +173,8 @@ const GamingGamePanel = ({
             yours={yours}
             onPick={pickProfile}
             disabled={busy}
+            isModified={tuned.length > 0}
+            onRevert={() => startFrom(profileId)}
           />
         }
         actions={
@@ -248,11 +257,12 @@ const GamingGamePanel = ({
           tuned={tuned}
         />
         {isLoaded ? (
-          <GamingStageEditor stage={stage} />
+          <GamingStageEditor stage={stage} gameName={game.name} />
         ) : (
           <GamingStageWaiting
             game={game}
             sound={copySound}
+            tuned={tuned}
             stage={stage}
             isBusy={busy}
             onTune={(part) => {

@@ -1,0 +1,66 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+import { useMemo } from 'react';
+import { sameCurve } from '../../common/dsp/curveOrigin';
+import {
+  sessionCurve,
+  setDraftCurve,
+  usePresetEditSession,
+  type IPresetEditSession,
+} from '../eq/ownPresets/presetEditSession';
+import { useTranslation } from '../utils/I18nContext';
+import DspCurveCard from './DspCurveCard';
+import PlayingCurveCard from './PlayingCurveCard';
+
+/**
+ * A preset of the listener's own being made or changed: its curve is the
+ * draft's, in the preset's violet, and an edit is the draft's alone until
+ * Save (`PresetEditLive` makes it heard). No strength and no switch: the
+ * draft is what the preset will be, not how much of it plays.
+ */
+const DraftCurveCard = ({
+  id,
+  session,
+}: {
+  id: string;
+  session: IPresetEditSession;
+}) => {
+  const { t } = useTranslation();
+  const curve = useMemo(() => sessionCurve(session), [session]);
+  const original = sameCurve(curve, session.base) ? undefined : session.base;
+  return (
+    <DspCurveCard
+      id={id}
+      curve={curve}
+      original={original}
+      originName={original ? session.name : undefined}
+      onRevert={() => setDraftCurve(session.base)}
+      description={t('dsp.curve.descDraft')}
+      isDraft
+      onChange={setDraftCurve}
+      // The draft is kept by Save, never by the end of a gesture.
+      onCommit={() => undefined}
+      onStart={(start) => setDraftCurve(start.curve)}
+    />
+  );
+};
+
+/**
+ * The Curve filter's page: the draft while one of the listener's presets is
+ * open, the curve playing otherwise (Ivan, 2026-12-02, "One Curve filter").
+ * `game` names the game whose copy is the sound on, in the Gaming Lab.
+ */
+const DspCurveStage = ({ id, game }: { id: string; game?: string }) => {
+  const session = usePresetEditSession();
+  return session && game === undefined ? (
+    <DraftCurveCard id={id} session={session} />
+  ) : (
+    <PlayingCurveCard id={id} game={game} />
+  );
+};
+
+export default DspCurveStage;

@@ -15,6 +15,12 @@ export default {
   'wavePreset.backToMusic': '音楽用のサウンドに戻す',
   'wavePreset.gameOn': '{game} 専用のサウンドを再生中です。',
   'wavePreset.yours': '自分で作ったプリセット',
+  'wavePreset.modified': '（変更あり）',
+  'wavePreset.modifiedLabel':
+    '再生中のプリセット: {name}（変更あり）。押して変更',
+  'wavePreset.modifiedLine': '選んだ後に変更されています',
+  'wavePreset.reset': 'リセット',
+  'wavePreset.resetHint': '{name} を元に戻す',
   'wavePreset.noneHint': '自分の EQ のみ',
   'wavePreset.openTab': 'プリセットタブを開く',
   'wavePreset.playingNow': '再生中',

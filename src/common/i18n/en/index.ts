@@ -52,6 +52,7 @@ import songSound from './songSound';
 import autoEq from './autoEq';
 import dsp from './dsp';
 import dspDeEsser from './dspDeEsser';
+import dspCurve from './dspCurve';
 import dspFootsteps from './dspFootsteps';
 import dspDynamics from './dspDynamics';
 import dspStageSave from './dspStageSave';
@@ -122,6 +123,7 @@ const en = {
   ...autoEq,
   ...dsp,
   ...dspDeEsser,
+  ...dspCurve,
   ...dspFootsteps,
   ...dspDynamics,
   ...dspStageSave,

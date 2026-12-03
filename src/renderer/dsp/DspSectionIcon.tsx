@@ -46,6 +46,13 @@ const GLYPHS: Record<TDspSection, { frame: string; accent: string }> = {
     frame: 'M2 6 H6 C9 6 11 14 14 14 H18 M2 14 H6 C9 14 11 6 14 6 H18',
     accent: 'M8 10 H12',
   },
+  // A smooth tone drawn over a flat line with one handle on it: the
+  // Curve is one line shaped by its dots, where the Equaliser beside it is
+  // a set of faders.
+  curve: {
+    frame: 'M2 13 H18',
+    accent: 'M2 13 C5 13 5.5 6 9 6 C12.5 6 12.5 11 15 11 C16.6 11 17.2 9 18 8',
+  },
   eq: {
     frame: 'M4 3 V17 M10 3 V17 M16 3 V17',
     accent: 'M1.8 12.5 H6.2 M7.8 6.5 H12.2 M13.8 14.5 H18.2',

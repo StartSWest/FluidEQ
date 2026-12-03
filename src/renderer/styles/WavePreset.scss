@@ -83,10 +83,29 @@ $panel-width: 372px;
   color: $text-accent;
 }
 
+.wave-preset__title {
+  display: inline-flex;
+  min-width: 0;
+  flex: 0 1 auto;
+  align-items: baseline;
+  gap: 5px;
+}
+
 .wave-preset__name {
   @include truncate;
   min-width: 0;
   flex: 0 1 auto;
+}
+
+// "(modified)" after a changed preset's name, in the plate and the panel's
+// head: quieter than the name, and never the part that shortens — a long
+// name gives way first, because the word is what says the sound moved.
+.wave-preset__modified {
+  flex: none;
+  color: $text-muted;
+  font-size: $text-small;
+  font-weight: $weight-regular;
+  white-space: nowrap;
 }
 
 // The mockup's chevron: it opens a list, and turns over while it is open.
@@ -183,6 +202,7 @@ img.wave-preset__glyph {
 
 // A narrow meter keeps the glyph and the chevron: the panel says the rest.
 @container wave-meter (max-width: 150px) {
+  .wave-preset__title,
   .wave-preset__name,
   .wave-preset__live.workspace-tab__live {
     display: none;
@@ -255,6 +275,20 @@ img.wave-preset-head__glyph {
   @include truncate;
   color: $text-muted;
   font-size: $text-small;
+}
+
+// A changed preset: Reset at the end of the head, beside the name and its
+// line, so the way back is on the row that says the sound moved.
+.wave-preset-head.is-modified {
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+}
+
+.wave-preset-head__reset {
+  grid-row: 1 / span 2;
+  grid-column: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
 // A head with no line under it: the glyph stands beside the name alone.

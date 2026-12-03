@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import type { ReactNode } from 'react';
 import type { IGameProfile } from '../../common/games';
 import type { IYoursGamingProfile } from '../../common/gaming';
+import DspBarIcon from '../dsp/DspBarIcon';
 import { useTranslation } from '../utils/I18nContext';
 import RichPick from '../widgets/RichPick';
 import GameIcon from './GameIcon';
@@ -46,6 +47,13 @@ interface IGamingProfilePickProps {
   yours: readonly IYoursGamingProfile[];
   onPick: (id: string) => void;
   disabled: boolean;
+  /**
+   * The game's copy has been tuned away from the profile. Absent where no
+   * copy is drawn: Help's figure and the tour show a profile as it comes.
+   */
+  isModified?: boolean;
+  /** The copy made again from the profile, as Reset in its menu does. */
+  onRevert?: () => void;
 }
 
 /**
@@ -59,6 +67,8 @@ export const GamingProfilePick = ({
   yours,
   onPick,
   disabled,
+  isModified = false,
+  onRevert,
 }: IGamingProfilePickProps) => {
   const { t } = useTranslation();
   const profile = gamingProfileEntry(profileId, yours, t);
@@ -87,9 +97,16 @@ export const GamingProfilePick = ({
                 ],
               )
         }
-        activeId={profileId}
+        // A copy tuned away from its profile is no longer that profile as it
+        // is: named as the DSP page names a changed rack, "Pop (modified)"
+        // (Ivan, 2026-12-02, "One Curve filter").
+        activeId={isModified ? '' : profileId}
         onPick={onPick}
-        placeholder={profile.name}
+        placeholder={
+          isModified
+            ? t('dsp.chainModified', { name: profile.name })
+            : profile.name
+        }
         placeholderIcon={<GamepadGlyph />}
         triggerAriaLabel={t('gaming.profile.label')}
         triggerTitle={t('gaming.profile.pickHint')}
@@ -100,6 +117,22 @@ export const GamingProfilePick = ({
         }
         disabled={disabled}
       />
+      {/* Right after the name, its place kept while nothing is changed so
+          the row does not shift the moment a dial moves. */}
+      {isModified ? (
+        <button
+          type="button"
+          className="dsp-eq-step dsp-chain-restore"
+          aria-label={t('wavePreset.resetHint', { name: profile.name })}
+          title={t('wavePreset.resetHint', { name: profile.name })}
+          disabled={disabled || !onRevert}
+          onClick={onRevert}
+        >
+          <DspBarIcon name="revert" />
+        </button>
+      ) : (
+        <span className="dsp-eq-step dsp-chain-restore is-idle" aria-hidden />
+      )}
     </div>
   );
 };

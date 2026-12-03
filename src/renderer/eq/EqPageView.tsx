@@ -58,10 +58,7 @@ import EqPresetSearch from './EqPresetSearch';
 import EqToneTab from './EqToneTab';
 import NewPresetButton from './ownPresets/NewPresetButton';
 import NewPresetDialog from './ownPresets/NewPresetDialog';
-import PresetCurveRail from './ownPresets/PresetCurveRail';
-import PresetEditStrip from './ownPresets/PresetEditStrip';
 import { useNewPresetDialogOpen } from './ownPresets/newPresetDialogState';
-import { usePresetEditSession } from './ownPresets/presetEditSession';
 
 type TEqPageViewProps = {
   bands: TEqPageBands;
@@ -85,10 +82,9 @@ const EqPageView = ({ bands, actions, tab }: TEqPageViewProps) => {
   // On the EQ page the row stands above the scrolling page, on the graph's
   // surface (`eqRowSlot.ts`); elsewhere it stays inline over the bands.
   const rowSlot = useEqRowSlot();
-  // One of the listener's presets open: its strip stands where the tab row
-  // stood and its bands where the open tab's page was (own presets,
-  // Direction A). Your EQ's bands, hooks and all, wait untouched underneath.
-  const isEditingPreset = usePresetEditSession() !== undefined;
+  // A preset of the listener's own being edited is not shown here: its curve
+  // is the DSP page's Curve filter and its bar stands over that page (Ivan,
+  // 2026-12-02, "One Curve filter"). This page is only Your EQ.
   const isNewPresetOpen = useNewPresetDialogOpen();
   const {
     filters,
@@ -203,9 +199,7 @@ const EqPageView = ({ bands, actions, tab }: TEqPageViewProps) => {
       </Button>
     ),
   };
-  const row = isEditingPreset ? (
-    <PresetEditStrip page="eq" />
-  ) : (
+  const row = (
     <EqLayerTabs
       active={tab}
       bandCount={frequencySortedFilters.length}
@@ -253,17 +247,10 @@ const EqPageView = ({ bands, actions, tab }: TEqPageViewProps) => {
       <OutputEditingNotice />
       {/* The same popover beside a handle on the graph, whichever layer tab is
           open: the graph's handles are the bands on every one of them. */}
-      {!isEditingPreset && (
-        <EqBandPopoverOnGraph
-          bands={bands}
-          actions={actions}
-          popover={popover}
-        />
-      )}
+      <EqBandPopoverOnGraph bands={bands} actions={actions} popover={popover} />
       {rowSlot === undefined ? row : rowSlot && createPortal(row, rowSlot)}
       {isNewPresetOpen && <NewPresetDialog />}
-      {isEditingPreset && <PresetCurveRail />}
-      {!isEditingPreset && tab === 'bands' && (
+      {tab === 'bands' && (
         <div
           id={eqLayerPanelId('bands')}
           role="tabpanel"
@@ -400,7 +387,7 @@ const EqPageView = ({ bands, actions, tab }: TEqPageViewProps) => {
           </div>
         </div>
       )}
-      {!isEditingPreset && tab === 'preset' && (
+      {tab === 'preset' && (
         <div
           id={eqLayerPanelId('preset')}
           role="tabpanel"
@@ -410,7 +397,7 @@ const EqPageView = ({ bands, actions, tab }: TEqPageViewProps) => {
           <EqPresetTab />
         </div>
       )}
-      {!isEditingPreset && tab === 'tone' && (
+      {tab === 'tone' && (
         <div
           id={eqLayerPanelId('tone')}
           role="tabpanel"

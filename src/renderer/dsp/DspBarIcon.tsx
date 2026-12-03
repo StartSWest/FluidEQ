@@ -4,7 +4,8 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-export type TDspBarIcon = 'reset' | 'save' | 'share' | 'import' | 'delete';
+export type TDspBarIcon =
+  'reset' | 'revert' | 'save' | 'share' | 'import' | 'delete';
 
 /**
  * The glyphs on the preset row, drawn rather than pulled from a font.
@@ -23,6 +24,10 @@ export type TDspBarIcon = 'reset' | 'save' | 'share' | 'import' | 'delete';
 const PATHS: Record<TDspBarIcon, string> = {
   // A circle that does not quite close, with the arrowhead at its opening.
   reset: 'M13 8a5 5 0 1 1-1.6-3.7M13 2v3h-3',
+  // Undo: the arrow turning back on its own path. A changed preset put back
+  // as it was, beside Reset (the Default chain), so the two never share a
+  // shape in the same row.
+  revert: 'M5.6 3.4 3 6l2.6 2.6M3 6h6.4a3.6 3.6 0 0 1 0 7.2H6.6',
   // Into a tray: the arrow lands on a line.
   save: 'M8 2v7M5.2 6.4 8 9.2l2.8-2.8M3 11.5v1.2A1.3 1.3 0 0 0 4.3 14h7.4a1.3 1.3 0 0 0 1.3-1.3v-1.2',
   // Out of a tray, which is the same shape upside down.

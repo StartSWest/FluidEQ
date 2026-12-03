@@ -13,7 +13,6 @@ import DspRackSwitches from './DspRackSwitches';
 import DspScopeNotice from './DspScopeNotice';
 import TitleRate from '../components/TitleRate';
 import DspSideTabs from './DspSideTabs';
-import { dspStagesOn, turnDspStage } from './dspStageSwitch';
 import { useRailWidth } from '../library/LibraryRailSplitter';
 import {
   StudioRailPin,
@@ -23,6 +22,7 @@ import {
 import OutputEditingNotice from '../OutputEditingNotice';
 import { rackSuspension, useRackGate } from './rackPlacement';
 import { TDspSection } from './sections';
+import { useDspRail, useOpenSectionRequests } from './useDspRail';
 import { useTranslation } from '../utils/I18nContext';
 import { useOutputEditor } from '../utils/outputEditor';
 import {
@@ -51,6 +51,7 @@ import useBarWords from './useBarWords';
 import { usePlaybackOwner } from '../audio/playbackOwner';
 import { useTransportIdentitySources } from '../audio/transportSource';
 import { useRemoteAudioReceiving } from '../remoteAudio/remoteAudioValueContext';
+import { editedRack } from '../../common/dsp/rackEdited';
 
 interface IDspPanelProps {
   settings: IDspSettings;
@@ -269,8 +270,14 @@ const DspPanel = ({
   const [section, setSection] = useState<TDspSection>(() =>
     readOpenDspSection('normalizer'),
   );
-  const isStageDisabled =
-    section === 'crossfade' ? !hasLibraryPlayback : !areControlsUsable;
+  // The Curve is a curve in the main EQ, heard with the rack off and under
+  // Equalizer APO alike (`presetCurve.ts`), so its page is never inert.
+  let isStageDisabled = !areControlsUsable;
+  if (section === 'curve') {
+    isStageDisabled = false;
+  } else if (section === 'crossfade') {
+    isStageDisabled = !hasLibraryPlayback;
+  }
   // The chain's rail: its dragged width and its pin, each remembered.
   const rail = useRailWidth(DSP_RAIL_WIDTH_KEY);
   const [isRailPinned, setRailPinned] = useRailPinned(DSP_RAIL_PINNED_KEY);
@@ -308,7 +315,7 @@ const DspPanel = ({
       clampDspSettings({
         ...settings,
         ...next,
-        presetId: preservePreset ? settings.presetId : '',
+        ...(preservePreset ? {} : editedRack(settings)),
       }),
     );
 
@@ -337,6 +344,11 @@ const DspPanel = ({
     setSection(next);
     writeOpenDspSection(next);
   };
+
+  // Through `selectSection`, so a solo is let go on the way past as a
+  // click on the rail lets it go.
+  useOpenSectionRequests(selectSection);
+  const rows = useDspRail(settings, patch, onCommit);
 
   return (
     // THE LIBRARY'S LAYOUT (Ivan, 2026-11-19: "que luzca como la librería
@@ -410,10 +422,9 @@ const DspPanel = ({
           onSelect={selectSection}
           filtersDisabled={!areControlsUsable}
           playbackDisabled={!hasLibraryPlayback}
-          // Through `patch`, as the card's own switch goes (`DspStageCards`):
-          // one edit, so both switches always read the same.
-          onToggle={(stage) => turnDspStage(stage, settings, patch, onCommit)}
-          enabled={dspStagesOn(settings)}
+          onToggle={rows.onToggle}
+          enabled={rows.enabled}
+          changed={rows.changed}
         />
       </StudioRailUnderBar>
       <div className="dsp-panel dsp-studio__main">

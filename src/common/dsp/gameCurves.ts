@@ -207,8 +207,17 @@ export const gameCurveOfVoicing = (
     ? undefined
     : ALL_CURVES.find((curve) => curve.voicingId === voicingId);
 
-/** Whether a Preset layer's id names a game curve. */
+/**
+ * The Preset layer of a game that had bands of its own and no curve to fold
+ * them into (`gameCurveFold.ts`): a game curve like the table's, named by no
+ * profile, so `presetLayerForRack` keeps it over the rack's chain as it keeps
+ * every other game curve.
+ */
+export const GAME_OWN_CURVE_ID = `${VOICING_PREFIX}own`;
+
+/** Whether a Preset layer's id names a game curve, a game's own included. */
 export const isGameCurveVoicing = (voicingId: string | undefined): boolean =>
+  voicingId === GAME_OWN_CURVE_ID ||
   gameCurveOfVoicing(voicingId) !== undefined;
 
 /** A game curve's bands, for its Preset layer. */

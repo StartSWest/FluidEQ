@@ -55,13 +55,13 @@ export default {
   'gaming.status.same':
     'Wie das Profil. Was Sie hier ändern, bleibt bei diesem Spiel; das Profil selbst ändert sich nie.',
   'gaming.rail.game': 'Spiel',
-  'gaming.rail.sound': 'Sound',
   'gaming.rail.dsp': 'DSP',
   'gaming.rail.tuned': 'angepasst',
   'gaming.stage.footsteps': 'Filter Spiel',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': 'Kurve',
   'gaming.curve.any': 'Jedes Spiel',
+  'gaming.curve.own': 'Ihre eigene Kurve',
   'gaming.editor.notLoaded': 'Der eigene Klang von {game} spielt nicht',
   'gaming.sheet.lead':
     'Ihr Musikklang läuft. Darunter steht, was {game} spielt: Mit „Jetzt ausprobieren“ oder „Anpassen“ bei einem Teil hören Sie es und stimmen es gleich hier ab.',
@@ -71,8 +71,6 @@ export default {
   'gaming.sheet.tuneRackHint':
     'Schaltet den eigenen Klang von {game} ein und öffnet seine DSP-Stufen.',
   'gaming.sheet.off': 'Aus',
-  'gaming.sheet.none': 'Keine',
-  'gaming.sheet.flat': 'Neutral',
   'gaming.sheet.asMixed': 'Wie gemischt',
   'gaming.sheet.filterOff': 'Der Filter Spiel ist im Klang dieses Spiels aus.',
   'gaming.sheet.footstepsOn':
@@ -89,24 +87,11 @@ export default {
     'Regen, Wind und Brummen, wie das Spiel sie gemacht hat',
   'gaming.sheet.calm': 'Dämpfen bis zu {db}',
   'gaming.sheet.alsoOn': 'Außerdem an: {parts}',
-  'gaming.sheet.bands': 'Bänder',
-  'gaming.sheet.bandsNone':
-    'Bänder, die Sie beim Spielen hinzufügen, bleiben bei diesem Spiel',
-  'gaming.sheet.bandsSome':
-    'Die eigenen Bänder dieses Spiels, über seiner Kurve',
-  'gaming.sheet.toneOn': 'Eingestellt',
-  'gaming.sheet.toneFlat': 'Bass, Mitten, Höhen und Neigung bei 0 dB',
-  'gaming.sheet.toneSet':
-    'Bass {bass} · Mitten {mid} · Höhen {treble} · Neigung {tilt}',
   'gaming.sheet.correction': 'Eine Kopfhörerkorrektur spielt mit.',
   'gaming.sheet.rackOff': 'Alle Stufen des Racks sind aus.',
   'gaming.sheet.gameMode': 'Spielmodus an',
   'gaming.sheet.restOff': 'Aus: {stages}',
   'gaming.sheet.dbUnit': 'dB',
-  'gaming.editor.eqNote':
-    'Die eigenen Bänder dieses Spiels, oben im Diagramm gezeichnet, wenn es angezeigt wird.',
-  'gaming.editor.curveNote':
-    'Die Kopfhörerkorrektur, die dieses Spiel spielt, aus Ihren Kurven oder der eines Kopfhörers, und jede Kurve, die mit ihr läuft – jede mit ihrem ×, um sie zu entfernen.',
   'gaming.saveDialog.title': 'Als Gaming-Profil speichern',
   'gaming.saveDialog.hint':
     'Andere Spiele können davon ausgehen, in der Liste der Gaming-Profile.',

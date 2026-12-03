@@ -58,13 +58,13 @@ export default {
   'gaming.status.same':
     'Same as the profile. Whatever you change here stays with this game; the profile itself never changes.',
   'gaming.rail.game': 'Game',
-  'gaming.rail.sound': 'Sound',
   'gaming.rail.dsp': 'DSP',
   'gaming.rail.tuned': 'tuned',
   'gaming.stage.footsteps': 'Game filter',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': 'Curve',
   'gaming.curve.any': 'Any game',
+  'gaming.curve.own': 'Your own curve',
   'gaming.editor.notLoaded': '{game}’s own sound isn’t playing',
   'gaming.sheet.lead':
     'Your music sound is on. Below is what {game} plays: Try it now, or Tune on any part, to hear it and tune it right here.',
@@ -73,8 +73,6 @@ export default {
   'gaming.sheet.tuneRackHint':
     'Puts {game}’s own sound on and opens its DSP stages.',
   'gaming.sheet.off': 'Off',
-  'gaming.sheet.none': 'None',
-  'gaming.sheet.flat': 'Flat',
   'gaming.sheet.asMixed': 'As mixed',
   'gaming.sheet.filterOff': 'The Game filter is off in this game’s sound.',
   'gaming.sheet.footstepsOn': 'A quiet step comes up while it arrives',
@@ -86,22 +84,11 @@ export default {
   'gaming.sheet.environmentAsMixed': 'Rain, wind and hum as the game made them',
   'gaming.sheet.calm': 'Calm up to {db}',
   'gaming.sheet.alsoOn': 'Also on: {parts}',
-  'gaming.sheet.bands': 'Bands',
-  'gaming.sheet.bandsNone': 'Bands you add while it plays stay with this game',
-  'gaming.sheet.bandsSome': 'This game’s own bands, on top of its curve',
-  'gaming.sheet.toneOn': 'Set',
-  'gaming.sheet.toneFlat': 'Bass, Mid, Treble and Tilt at 0 dB',
-  'gaming.sheet.toneSet':
-    'Bass {bass} · Mid {mid} · Treble {treble} · Tilt {tilt}',
   'gaming.sheet.correction': 'A headphone correction plays with it.',
   'gaming.sheet.rackOff': 'Every stage of the rack is off.',
   'gaming.sheet.gameMode': 'Game mode on',
   'gaming.sheet.restOff': 'Off: {stages}',
   'gaming.sheet.dbUnit': 'dB',
-  'gaming.editor.eqNote':
-    'This game’s own bands, drawn on the graph above when it is showing.',
-  'gaming.editor.curveNote':
-    'The headphone correction this game plays, from your curves or a headphone’s, and every curve applied with it — each with its × to take it off.',
   'gaming.saveDialog.title': 'Save as a Gaming profile',
   'gaming.saveDialog.hint':
     'Other games can start from it, in the Gaming profiles list.',

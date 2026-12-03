@@ -14,6 +14,7 @@ import {
   DSP_LEVEL_SECTIONS,
   DSP_OUTPUT_SECTIONS,
   DSP_SECTIONS,
+  isRackStage,
 } from '../dsp/sections';
 import { useFluidEqContext } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
@@ -48,7 +49,8 @@ const DspPausedForGame = ({ gameName, musicDsp }: IDspPausedForGameProps) => {
       : undefined) ?? t('dsp.eqPreset.custom');
   const waiting = musicDsp
     ? [...DSP_LEVEL_SECTIONS, ...DSP_SECTIONS, ...DSP_OUTPUT_SECTIONS].filter(
-        ({ id }) => id !== 'crossfade' && dspStageIsOn(id, musicDsp),
+        ({ id }) =>
+          id !== 'crossfade' && isRackStage(id) && dspStageIsOn(id, musicDsp),
       )
     : undefined;
 
