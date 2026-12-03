@@ -36,6 +36,7 @@ import RackFollowsEngine from './dsp/RackFollowsEngine';
 import useMainEditorWhile from './utils/useMainEditorWhile';
 import PresetToneFeed from './dsp/PresetToneFeed';
 import PresetEditLive from './eq/ownPresets/PresetEditLive';
+import GamingProfileEditGuard from './games/GamingProfileEditGuard';
 import './styles/App.scss';
 // After App.scss: these are the accents in their rainbow form, and they have to
 // win against the cyan ones they replace without reaching for `!important`.
@@ -766,6 +767,9 @@ const AppContent = () => {
               {/* A preset of the listener's own being edited, heard as it
                   is shaped, whichever page it is shaped on. */}
               <PresetEditLive />
+              {/* A Gaming profile's copy closed once its game is no longer
+                  the sound on. */}
+              <GamingProfileEditGuard />
               {/* A shared preset opened from fluideq.com, asked about over
                   whichever page is open. */}
               <PresetLinkReceiver />

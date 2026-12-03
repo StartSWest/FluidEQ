@@ -421,10 +421,16 @@ $own-edge: color-mix(in srgb, var(--ink-preset) 55%, transparent);
   white-space: nowrap;
 }
 
+// Wraps inside itself when the bar is narrower than the row: over the
+// Gaming Lab at a phone's width the column is ~220px, and a row that never
+// wrapped pushed Save past the bar's edge, clipped.
 .own-preset-strip__actions {
   display: flex;
-  flex: none;
+  min-width: 0;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
   margin-left: auto;
 

@@ -43,6 +43,17 @@ export default {
   'gaming.save.delete': 'このコピーを削除',
   'gaming.save.deleteHint':
     'このゲームとその調整を削除します。プロファイルはそのまま残ります。',
+  'gaming.edit.copy': '{profile} のコピーを編集',
+  'gaming.edit.copyHint':
+    'ここで整えて、自分のプロファイルとして残します。「破棄」でこのゲームは元に戻ります。',
+  'gaming.edit.own': '{profile} を編集',
+  'gaming.edit.ownHint':
+    'このゲームのコピーだけでなく、プロファイル自体を変えます。「破棄」で両方とも元に戻ります。',
+  'gaming.edit.save': 'プロファイルを保存',
+  'gaming.edit.descCopy':
+    'プロファイルのコピーのカーブです。「プロファイルを保存」で自分のプロファイルとして残り、このゲームはそこから始まります。',
+  'gaming.edit.descOwn':
+    'プロファイルのカーブです。「プロファイルを保存」でプロファイルに残ります。そこから始めたゲームは自分のコピーを保ちます。',
   'gaming.action.unload': 'アンロード',
   'gaming.action.unloadHint': '音楽用のサウンドが今すぐ戻ります。',
   'gaming.action.try': '今すぐ試す',

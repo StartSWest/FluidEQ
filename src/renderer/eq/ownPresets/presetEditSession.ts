@@ -27,7 +27,21 @@ import {
  *
  * One session at a time, held here rather than in a component: the DSP
  * page, the shell and the layer names all read it, from several subtrees.
+ *
+ * The same session edits a Gaming profile in the Gaming Lab (frame 5 of the
+ * approved "One Curve filter" mockup, 2026-12-02): the same violet bar and
+ * Curve card over the game whose copy is playing, saving a profile instead of
+ * a preset (`gaming`, `useGamingProfileEdit`). One piece of screen, used
+ * both ways, and never two sessions open at once.
  */
+
+/** A Gaming profile open in the Lab, on the game whose copy plays it. */
+export interface IGamingProfileEdit {
+  gameId: string;
+  gameName: string;
+  /** One of the listener's own, which Save writes; absent for a new one. */
+  yoursId?: string;
+}
 
 export interface IPresetEditSession {
   /** The id the preset is kept under: its own, or the one it will get. */
@@ -40,6 +54,8 @@ export interface IPresetEditSession {
   bands: readonly IDraftBand[];
   /** Something changed since the session began. */
   isDirty: boolean;
+  /** Set when the session is a Gaming profile's, edited in the Lab. */
+  gaming?: IGamingProfileEdit;
 }
 
 /** What played before the session, put back by Discard. */
@@ -88,7 +104,7 @@ export const editedPresetName = (presetId: string): string | undefined =>
   session?.presetId === presetId ? session.name : undefined;
 
 export const startPresetEditSession = (
-  start: Pick<IPresetEditSession, 'presetId' | 'name' | 'isNew'> & {
+  start: Pick<IPresetEditSession, 'presetId' | 'name' | 'isNew' | 'gaming'> & {
     curve: IEqSettings;
   },
   before: IPresetEditRestore,
@@ -101,6 +117,7 @@ export const startPresetEditSession = (
     base: start.curve,
     bands: draftBandsOf(start.curve),
     isDirty: start.isNew,
+    ...(start.gaming ? { gaming: start.gaming } : {}),
   });
 };
 

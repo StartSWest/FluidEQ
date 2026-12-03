@@ -20,6 +20,13 @@ interface IGamingSaveMenuProps {
   isBusy: boolean;
   onSaveNew: (name: string) => void;
   onUpdate: () => void;
+  /**
+   * The profile opened for editing in the Lab, a copy of it or (`own`) one
+   * of the listener's own in place, under the violet bar ("One Curve
+   * filter", frame 5). Absent while it cannot be: the game's sound is not
+   * on, or a Community profile is being tried.
+   */
+  onEdit?: (own: boolean) => void;
   onReset: () => void;
   onRename: (name: string) => void;
   onDelete: () => void;
@@ -42,6 +49,7 @@ const GamingSaveMenu = ({
   isBusy,
   onSaveNew,
   onUpdate,
+  onEdit,
   onReset,
   onRename,
   onDelete,
@@ -135,6 +143,45 @@ const GamingSaveMenu = ({
                 </span>
               </span>
             </button>
+          )}
+          {onEdit && (
+            <>
+              <span className="gaming-save__rule" role="separator" />
+              <button
+                type="button"
+                role="menuitem"
+                className="gaming-save__item"
+                onClick={() => choose(() => onEdit(false))}
+              >
+                <MenuIcon name="duplicate" className="gaming-save__icon" />
+                <span className="gaming-save__text">
+                  <span className="gaming-save__label">
+                    {t('gaming.edit.copy', { profile: profileName })}
+                  </span>
+                  <span className="gaming-save__hint">
+                    {t('gaming.edit.copyHint')}
+                  </span>
+                </span>
+              </button>
+              {isYours && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="gaming-save__item"
+                  onClick={() => choose(() => onEdit(true))}
+                >
+                  <MenuIcon name="eqBars" className="gaming-save__icon" />
+                  <span className="gaming-save__text">
+                    <span className="gaming-save__label">
+                      {t('gaming.edit.own', { profile: profileName })}
+                    </span>
+                    <span className="gaming-save__hint">
+                      {t('gaming.edit.ownHint')}
+                    </span>
+                  </span>
+                </button>
+              )}
+            </>
           )}
           <span className="gaming-save__rule" role="separator" />
           <button

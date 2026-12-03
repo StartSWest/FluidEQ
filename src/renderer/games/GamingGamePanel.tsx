@@ -21,6 +21,10 @@ import {
   readDspSettings,
   useDspSettings,
 } from '../dsp/store';
+import {
+  readPresetEditSession,
+  usePresetEditSession,
+} from '../eq/ownPresets/presetEditSession';
 import useOutputName from '../player/useOutputName';
 import { useFluidEqContext } from '../utils/FluidEqContext';
 import {
@@ -35,6 +39,7 @@ import {
   GamingGameStatus,
   GamingProfilePick,
 } from './GamingGameHead';
+import GamingProfileEditStrip from './GamingProfileEditStrip';
 import GamingSaveMenu from './GamingSaveMenu';
 import GamingStageEditor, { patchPlayingRack } from './GamingStageEditor';
 import GamingStageRail from './GamingStageRail';
@@ -65,6 +70,7 @@ import {
   useGameCopySound,
   useGameTuned,
 } from './useGamingData';
+import useGamingProfileEdit from './useGamingProfileEdit';
 
 const sourceKey = (source: TGameSource): TranslationKey =>
   `games.source.${source}` as TranslationKey;
@@ -103,16 +109,28 @@ const GamingGamePanel = ({
   const people = useGamingPeople();
   const trial = useGamingTrial();
   const trying = trial?.gameId === game.id ? trial.shared : undefined;
+  const profileEdit = useGamingProfileEdit();
+  const isEditing = usePresetEditSession()?.gaming?.gameId === game.id;
 
+  /*
+   * A pick, a reset or the sound taken off while a copy of a profile is open
+   * throws the copy away first, and its bar closes, as a pick does over a
+   * preset's copy ("One Curve filter", frame 5). The work then reads the
+   * rack from the store, never from this render: the draft's rack is gone.
+   */
   const run = (work: () => Promise<void>) => {
     setBusy(true);
-    work()
+    const leaveDraft = readPresetEditSession()?.gaming
+      ? profileEdit.throwAway()
+      : Promise.resolve(undefined);
+    leaveDraft
+      .then(work)
       .catch((error: unknown) => setGlobalError(error as ErrorDescription))
       .finally(() => setBusy(false));
   };
 
   const seedOf = (id: string) => {
-    const seed = gameSeedFor(id, rack);
+    const seed = gameSeedFor(id, readDspSettings());
     if (!seed) {
       throw new Error(`No Gaming profile to start ${game.name} from.`);
     }
@@ -132,7 +150,7 @@ const GamingGamePanel = ({
     if (isGamingPeopleId(id)) {
       const shared = findGamingPeople(id);
       if (shared && shared.id !== trying?.id) {
-        run(() => tryOnGame(game, shared, rack, isLoaded));
+        run(() => tryOnGame(game, shared, readDspSettings(), isLoaded));
       }
       return;
     }
@@ -217,7 +235,8 @@ const GamingGamePanel = ({
               gameName={game.name}
               profileName={profile.name}
               isYours={yoursId?.kind === 'yours'}
-              isBusy={busy}
+              // While a copy is open its bar is the way to keep it or not.
+              isBusy={busy || isEditing}
               onSaveNew={(name) =>
                 run(async () => {
                   const saved = await saveGamingProfile(
@@ -240,6 +259,24 @@ const GamingGamePanel = ({
                     sayGameCopyChanged();
                   }
                 })
+              }
+              onEdit={
+                isLoaded && !trying
+                  ? (own) =>
+                      run(async () => {
+                        await profileEdit.begin({
+                          gameId: game.id,
+                          gameName: game.name,
+                          name: own
+                            ? profile.name
+                            : t('eq.own.copyName', { name: profile.name }),
+                          ...(own && yoursId?.kind === 'yours'
+                            ? { yoursId: yoursId.id }
+                            : {}),
+                        });
+                        setStage('curve');
+                      })
+                  : undefined
               }
               onReset={() => startFrom(profileId)}
               onRename={(name) =>
@@ -268,7 +305,9 @@ const GamingGamePanel = ({
                 className="button small"
                 title={t('gaming.action.tryHint', { game: game.name })}
                 disabled={busy}
-                onClick={() => run(() => putGameSoundOn(game, rack))}
+                onClick={() =>
+                  run(() => putGameSoundOn(game, readDspSettings()))
+                }
               >
                 {t('gaming.action.try')}
               </button>
@@ -282,6 +321,8 @@ const GamingGamePanel = ({
         profileName={profile.name}
         copyName={game.copyName}
       />
+
+      <GamingProfileEditStrip gameId={game.id} />
 
       <div className="dsp-body gaming-panel__body">
         <GamingStageRail
@@ -301,7 +342,7 @@ const GamingGamePanel = ({
             isBusy={busy}
             onTune={(part) => {
               setStage(part);
-              run(() => putGameSoundOn(game, rack));
+              run(() => putGameSoundOn(game, readDspSettings()));
             }}
           />
         )}

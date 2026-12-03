@@ -46,6 +46,17 @@ export default {
   'gaming.save.delete': 'Delete this copy',
   'gaming.save.deleteHint':
     'Removes this game and its tuning. The profile stays as it is.',
+  'gaming.edit.copy': 'Edit a copy of {profile}',
+  'gaming.edit.copyHint':
+    'Shape it here and keep it as a profile of your own. Discard puts this game back as it was.',
+  'gaming.edit.own': 'Edit {profile}',
+  'gaming.edit.ownHint':
+    'Change the profile itself, not only this game’s copy. Discard puts both back as they were.',
+  'gaming.edit.save': 'Save profile',
+  'gaming.edit.descCopy':
+    'Your profile copy’s curve. Save profile keeps it as a profile of your own, and this game starts from it.',
+  'gaming.edit.descOwn':
+    'Your profile’s curve. Save profile keeps it in the profile; games that started from it keep their own copies.',
   'gaming.action.unload': 'Unload',
   'gaming.action.unloadHint': 'Your music sound comes back now.',
   'gaming.action.try': 'Try it now',

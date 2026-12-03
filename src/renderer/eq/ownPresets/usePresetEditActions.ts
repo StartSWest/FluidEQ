@@ -5,18 +5,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useState } from 'react';
-import type { IVoicingSettings } from '../../../common/constants';
 import type { IDspSettings, IEqSettings } from '../../../common/dsp/chain';
-import {
-  dspPresetVoicing,
-  dspVoicingCurve,
-  dspVoicingPresetId,
-} from '../../../common/dsp/presetVoicing';
 import type { ErrorDescription } from '../../../common/errors';
-import {
-  resolveDspPreset,
-  resolveDspPresetCurve,
-} from '../../dsp/dspPresetCatalog';
+import { resolveDspPreset } from '../../dsp/dspPresetCatalog';
 import { openDspSection } from '../../dsp/openSection';
 import { releaseRackHold } from '../../dsp/rackHeldForApo';
 import {
@@ -30,18 +21,18 @@ import {
   updateUserDspPreset,
 } from '../../dsp/userDspPresets';
 import { useFluidEqLayers } from '../../utils/FluidEqContext';
-import { setVoicing as setVoicingApi } from '../../utils/equalizerApi';
 import { setEqLayerTab } from '../eqLayerTab';
 import { flatCurve } from './presetEditBands';
 import { settleDraftCurve } from './draftCurveSend';
 import { openPresetEditPage } from './presetEditPages';
 import {
   endPresetEditSession,
-  readPresetEditRestore,
   readPresetEditSession,
   sessionCurve,
   startPresetEditSession,
+  type IPresetEditRestore,
 } from './presetEditSession';
+import useEditSessionThrowAway from './useEditSessionThrowAway';
 
 export interface IPresetEditStart {
   presetId: string;
@@ -58,15 +49,12 @@ export interface IPresetEditStart {
  * where the preset just made or left stands in Yours.
  */
 const usePresetEditActions = () => {
-  const { voicing, setVoicing, setGlobalError } = useFluidEqLayers();
+  const { voicing, setGlobalError } = useFluidEqLayers();
+  const throwAway = useEditSessionThrowAway();
   const [isBusy, setBusy] = useState(false);
 
-  /**
-   * The draft's rack and curve put on, and the DSP page on its Curve, where
-   * both are edited (Ivan, 2026-12-02, "One Curve filter").
-   */
-  const begin = (start: IPresetEditStart) => {
-    startPresetEditSession(start, { dsp: readDspSettings(), voicing });
+  const open = (start: IPresetEditStart, before: IPresetEditRestore) => {
+    startPresetEditSession(start, before);
     // The rack is the DSP page's own while the session lasts: what it plays
     // is what Save keeps. Off under Equalizer APO for a quick pick, so the
     // hold that keeps it off is let go here, where it is edited on purpose.
@@ -79,6 +67,25 @@ const usePresetEditActions = () => {
     persistDspSettings();
     openDspSection('curve');
     openPresetEditPage('dsp');
+  };
+
+  /**
+   * The draft's rack and curve put on, and the DSP page on its Curve, where
+   * both are edited (Ivan, 2026-12-02, "One Curve filter"). A session still
+   * open — a Gaming profile's, left in the Lab — is thrown away first, as a
+   * pick over it would throw it away, and what it put back is the new
+   * session's "before".
+   */
+  const begin = (start: IPresetEditStart) => {
+    if (!readPresetEditSession()) {
+      open(start, { dsp: readDspSettings(), voicing });
+      return;
+    }
+    throwAway()
+      .then((before) =>
+        open(start, before ?? { dsp: readDspSettings(), voicing }),
+      )
+      .catch((error: unknown) => setGlobalError(error as ErrorDescription));
   };
 
   /**
@@ -101,35 +108,6 @@ const usePresetEditActions = () => {
     });
   };
 
-  /**
-   * The layer that played before, played again. A preset's curve is sent as
-   * it was heard; any other voicing by its own name and strength.
-   */
-  const putBack = async (before: IVoicingSettings | undefined) => {
-    const presetOfLayer = dspVoicingPresetId(before);
-    if (!before?.profileId) {
-      await setVoicingApi('', 1);
-      setVoicing({ profileId: '', intensity: 1 });
-      return;
-    }
-    if (presetOfLayer === undefined) {
-      await setVoicingApi(before.profileId, before.intensity);
-      setVoicing(before);
-      return;
-    }
-    const curve =
-      (before.intensity === 1
-        ? resolveDspPresetCurve(presetOfLayer)
-        : undefined) ?? dspVoicingCurve(before);
-    if (!curve) {
-      await setVoicingApi('', 1);
-      setVoicing({ profileId: '', intensity: 1 });
-      return;
-    }
-    await setVoicingApi(before.profileId, 1, curve);
-    setVoicing(dspPresetVoicing(presetOfLayer, curve));
-  };
-
   const finish = () => {
     endPresetEditSession();
     setEqLayerTab('preset');
@@ -138,17 +116,14 @@ const usePresetEditActions = () => {
 
   /** Everything as it was before the session; nothing kept. */
   const discard = async () => {
-    const restore = readPresetEditRestore();
-    if (!readPresetEditSession() || !restore || isBusy) {
+    if (!readPresetEditSession() || isBusy) {
       return;
     }
     setBusy(true);
     try {
-      await settleDraftCurve(true);
-      applyDspSettings(restore.dsp);
-      persistDspSettings();
-      await putBack(restore.voicing);
-      finish();
+      if (await throwAway()) {
+        finish();
+      }
     } catch (error) {
       setGlobalError(error as ErrorDescription);
     } finally {
@@ -162,7 +137,8 @@ const usePresetEditActions = () => {
    */
   const save = async () => {
     const session = readPresetEditSession();
-    if (!session || isBusy) {
+    // A Gaming profile is kept by the Lab's own Save (`useGamingProfileEdit`).
+    if (!session || session.gaming || isBusy) {
       return;
     }
     setBusy(true);

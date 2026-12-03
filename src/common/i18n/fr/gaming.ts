@@ -43,6 +43,17 @@ export default {
   'gaming.save.delete': 'Supprimer cette copie',
   'gaming.save.deleteHint':
     'Retire ce jeu et ses réglages. Le profil reste tel quel.',
+  'gaming.edit.copy': 'Modifier une copie de {profile}',
+  'gaming.edit.copyHint':
+    'Façonnez-la ici et gardez-la comme profil à vous. Abandonner remet ce jeu comme il était.',
+  'gaming.edit.own': 'Modifier {profile}',
+  'gaming.edit.ownHint':
+    'Change le profil lui-même, pas seulement la copie de ce jeu. Abandonner remet les deux comme avant.',
+  'gaming.edit.save': 'Enregistrer le profil',
+  'gaming.edit.descCopy':
+    'La courbe de la copie de votre profil. Enregistrer le profil la garde comme profil à vous, et ce jeu part de lui.',
+  'gaming.edit.descOwn':
+    'La courbe de votre profil. Enregistrer le profil la garde dans le profil ; les jeux partis de lui gardent leurs propres copies.',
   'gaming.action.unload': 'Décharger',
   'gaming.action.unloadHint': 'Votre son musique revient maintenant.',
   'gaming.action.try': 'Essayer maintenant',

@@ -39,6 +39,17 @@ export default {
   'gaming.save.rename': '重新命名此副本…',
   'gaming.save.delete': '刪除此副本',
   'gaming.save.deleteHint': '移除這個遊戲及其調整。設定檔本身維持不變。',
+  'gaming.edit.copy': '編輯 {profile} 的副本',
+  'gaming.edit.copyHint':
+    '在這裡調整，並另存為你自己的設定檔。捨棄會讓這個遊戲恢復原樣。',
+  'gaming.edit.own': '編輯 {profile}',
+  'gaming.edit.ownHint':
+    '修改設定檔本身，而不只是這個遊戲的副本。捨棄會讓兩者都恢復原樣。',
+  'gaming.edit.save': '儲存設定檔',
+  'gaming.edit.descCopy':
+    '你設定檔副本的曲線。按「儲存設定檔」會把它存為你自己的設定檔，這個遊戲從它開始。',
+  'gaming.edit.descOwn':
+    '你設定檔的曲線。按「儲存設定檔」會存入設定檔；從它開始的遊戲保留各自的副本。',
   'gaming.action.unload': '卸載',
   'gaming.action.unloadHint': '您的音樂聲音現在恢復。',
   'gaming.action.try': '立即試聽',

@@ -43,6 +43,17 @@ export default {
   'gaming.save.delete': '이 복사본 삭제',
   'gaming.save.deleteHint':
     '이 게임과 그 조정을 지웁니다. 프로필은 그대로 남습니다.',
+  'gaming.edit.copy': '{profile} 사본 편집',
+  'gaming.edit.copyHint':
+    '여기서 다듬어 나만의 프로필로 남깁니다. 버리기를 누르면 이 게임이 원래대로 돌아갑니다.',
+  'gaming.edit.own': '{profile} 편집',
+  'gaming.edit.ownHint':
+    '이 게임의 사본뿐 아니라 프로필 자체를 바꿉니다. 버리기를 누르면 둘 다 원래대로 돌아갑니다.',
+  'gaming.edit.save': '프로필 저장',
+  'gaming.edit.descCopy':
+    '프로필 사본의 커브입니다. 프로필 저장을 누르면 나만의 프로필로 남고, 이 게임은 거기서 시작합니다.',
+  'gaming.edit.descOwn':
+    '프로필의 커브입니다. 프로필 저장을 누르면 프로필에 남고, 거기서 시작한 게임은 각자의 사본을 유지합니다.',
   'gaming.action.unload': '언로드',
   'gaming.action.unloadHint': '음악용 사운드가 지금 돌아옵니다.',
   'gaming.action.try': '지금 사용해 보기',
