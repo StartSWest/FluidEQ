@@ -599,6 +599,9 @@ const eq = {
   'output.own.failed': 'It could not be changed on this output.',
   'output.own.windows': 'Part of Windows',
   'output.own.unnamed': 'Unnamed effect',
+  'output.own.inside': 'Inside the device itself',
+  'output.own.insideAbout':
+    'An EQ its maker’s app saved there keeps playing either way. Set it flat in that app.',
   'extraOutput.singlePlayer': 'One player at a time',
   'extraOutput.singlePlayerHint':
     'Starting something here pauses the rest of the machine, and the other way round.',

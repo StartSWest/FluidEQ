@@ -36,7 +36,7 @@ const mockReportError = jest.fn();
 
 jest.mock('../../../renderer/utils/useAudioEngineStatus', () => ({
   __esModule: true,
-  useAudioEngineStatus: () => ({ status: mockStatus, refresh: mockRefresh }),
+  useKnownAudioEngineStatus: () => mockStatus,
   refreshAudioEngineStatus: () => mockRefresh(),
 }));
 jest.mock('../../../renderer/utils/audioEngineApi', () => ({

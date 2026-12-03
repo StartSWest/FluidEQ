@@ -597,6 +597,9 @@ const eq: Partial<Dictionary> = {
   'output.own.failed': 'Es konnte an dieser Ausgabe nicht geändert werden.',
   'output.own.windows': 'Teil von Windows',
   'output.own.unnamed': 'Unbenannter Effekt',
+  'output.own.inside': 'Im Gerät selbst',
+  'output.own.insideAbout':
+    'Ein EQ, den die App des Herstellers dort gespeichert hat, spielt in beiden Fällen weiter. Stellen Sie ihn in dieser App auf neutral.',
   'extraOutput.singlePlayer': 'Nur ein Player',
   'extraOutput.singlePlayerHint':
     'Startet hier etwas, pausiert der Rest des Systems — und umgekehrt.',

@@ -581,6 +581,9 @@ const eq: Partial<Dictionary> = {
   'output.own.failed': 'この出力では変更できませんでした。',
   'output.own.windows': 'Windows の一部',
   'output.own.unnamed': '名前のないエフェクト',
+  'output.own.inside': 'デバイス本体の中',
+  'output.own.insideAbout':
+    'メーカーのアプリが本体に保存した EQ は、どちらの状態でも効き続けます。そのアプリでフラットにしてください。',
   'extraOutput.singlePlayer': '再生はひとつだけ',
   'extraOutput.singlePlayerHint':
     'ここで再生すると他のアプリが一時停止し、その逆も同じです。',

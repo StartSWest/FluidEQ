@@ -526,6 +526,9 @@ const eq = {
   'output.own.failed': '無法在此輸出上變更。',
   'output.own.windows': 'Windows 內建',
   'output.own.unnamed': '未命名效果',
+  'output.own.inside': '裝置本身內部',
+  'output.own.insideAbout':
+    '廠商應用程式存進裝置裡的 EQ 無論開關都會繼續生效。請在那個應用程式裡把它調平。',
   'extraOutput.singlePlayer': '一次使用一個播放器',
   'extraOutput.singlePlayerHint':
     '在這裡開始某件事會暫停機器的其餘部分，反之亦然。',

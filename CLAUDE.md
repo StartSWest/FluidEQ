@@ -1262,7 +1262,20 @@ Out-String` (or any other capture) is what actually waits for it and shows
   Windows' own effects come off with the vendor's and are listed as "Part
   of Windows". Held by `output_effects_test.cpp` (ctest
   `engine-output-effects`), each case beside the microphone's edit or an
-  unguarded write as its control.
+  unguarded write as its control. What a device does inside itself is past
+  the switch, and the card says so in both states (`output.own.inside`):
+  Ivan's Kraken V4 Pro kept Razer's EQ with both THX effects out of its
+  lists ("the EQ from razer still working", 2026-12-02), because Razer's app
+  sends the EQ into the headset over USB as well as to the THX effect — its
+  own log for the headset says `Set Customer EQ Band` on every change — and
+  nothing registered in Windows plays that copy. When a vendor's effect
+  "still works" after the switch, read the output's `FxProperties` and the
+  vendor app's log before touching the helper: here both lists were empty,
+  as written. The card reads the status the window already holds
+  (`useKnownAudioEngineStatus`) and asks only after a press: it first used
+  the hook that asks on every mount, and the card mounts each time the Sound
+  pane opens, so every opening ran the setup helper once more
+  (`outputCardOwnEffects.test.tsx`).
 - **Installed, attached, and never once created by Windows is its own state,
   and the app repairs it.** Two machine-wide things decide whether
   `audiodg.exe` will load this effect at all: `DisableProtectedAudioDG`, and

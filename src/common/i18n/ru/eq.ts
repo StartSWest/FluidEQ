@@ -586,6 +586,9 @@ const eq: Partial<Dictionary> = {
   'output.own.failed': 'Не удалось изменить на этом выходе.',
   'output.own.windows': 'Часть Windows',
   'output.own.unnamed': 'Эффект без названия',
+  'output.own.inside': 'Внутри самого устройства',
+  'output.own.insideAbout':
+    'EQ, сохранённый там приложением производителя, работает в любом случае. Выровняйте его в этом приложении.',
   'extraOutput.singlePlayer': 'Только один проигрыватель',
   'extraOutput.singlePlayerHint':
     'Запуск здесь ставит остальное на паузу, и наоборот.',

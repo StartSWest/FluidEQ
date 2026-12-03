@@ -41,6 +41,22 @@ jest.mock('renderer/utils/equalizerApi', () => {
   };
 });
 
+// The window's engine reading, which the own-effects switch in this card
+// goes by: main answers Equalizer APO alone, so the switch stays away and
+// these cases are about the rest of the card. Without it an engine change
+// here asked a main that is not there (the switch has its own cases in
+// `renderer/outputCardOwnEffects.test.tsx`).
+jest.mock('renderer/utils/audioEngineApi', () => ({
+  ...jest.requireActual<object>('renderer/utils/audioEngineApi'),
+  getAudioEngineStatus: async () => ({
+    engine: 'apo',
+    apo: { installed: true },
+    fluid: { installed: false, endpoints: [] },
+    fluidSupported: true,
+    fluidUpdateReady: false,
+  }),
+}));
+
 const missingApoDevice = {
   id: 'speakers',
   name: 'USB Speakers',

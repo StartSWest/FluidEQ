@@ -549,6 +549,9 @@ const eq = {
   'output.own.failed': '이 출력에서는 바꿀 수 없었습니다.',
   'output.own.windows': 'Windows 기본 제공',
   'output.own.unnamed': '이름 없는 효과',
+  'output.own.inside': '장치 자체 내부',
+  'output.own.insideAbout':
+    '제조사 앱이 장치에 저장한 EQ는 어느 쪽이든 계속 적용됩니다. 해당 앱에서 평탄하게 맞추세요.',
   'extraOutput.singlePlayer': '한 번에 한 플레이어만 재생',
   'extraOutput.singlePlayerHint':
     '여기에서 무언가를 시작하면 나머지 시스템이 일시 중지되고 그 반대의 경우도 마찬가지입니다.',

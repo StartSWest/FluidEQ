@@ -21,14 +21,18 @@ import { reportError } from './logger';
 import { outputOwnEffects } from './outputOwnEffects';
 import {
   refreshAudioEngineStatus,
-  useAudioEngineStatus,
+  useKnownAudioEngineStatus,
 } from './useAudioEngineStatus';
 
 const useOutputOwnEffects = (
   device: IAudioDevice | undefined,
   engine: TAudioEngine | null,
 ) => {
-  const { status } = useAudioEngineStatus();
+  // What the window already holds, never a question of its own: the card
+  // mounts each time the Sound pane opens, and the asking hook here ran the
+  // setup helper once more on every opening for an answer the shell had held
+  // since launch. A press asks again itself, below.
+  const status = useKnownAudioEngineStatus();
   const [press, setPress] = useState<TOwnEffectsPress>('idle');
   const guid = device?.guid;
   // The output on the card now, for an answer that lands after it changed.

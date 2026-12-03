@@ -579,6 +579,9 @@ const eq: Partial<Dictionary> = {
   'output.own.failed': 'इस आउटपुट पर इसे बदला नहीं जा सका।',
   'output.own.windows': 'Windows का हिस्सा',
   'output.own.unnamed': 'बिना नाम का इफ़ेक्ट',
+  'output.own.inside': 'डिवाइस के अपने अंदर',
+  'output.own.insideAbout':
+    'निर्माता के ऐप ने वहाँ जो EQ सहेजा है, वह दोनों हालत में चलता रहता है। उसे उसी ऐप में फ़्लैट कर दें।',
   'extraOutput.singlePlayer': 'एक समय पर एक प्लेयर',
   'extraOutput.singlePlayerHint':
     'यहाँ कुछ चलाने पर बाकी सिस्टम रुक जाता है, और इसका उल्टा भी।',

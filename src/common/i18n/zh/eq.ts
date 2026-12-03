@@ -551,6 +551,9 @@ const eq: Partial<Dictionary> = {
   'output.own.failed': '无法在此输出上更改。',
   'output.own.windows': 'Windows 自带',
   'output.own.unnamed': '未命名效果',
+  'output.own.inside': '设备自身内部',
+  'output.own.insideAbout':
+    '厂商应用存进设备里的 EQ 无论开关都会继续生效。请在那个应用里把它调平。',
   'extraOutput.singlePlayer': '同时只播放一处',
   'extraOutput.singlePlayerHint': '在此开始播放会暂停系统其他声音，反之亦然。',
   'extraOutput.title': '第二路输出',

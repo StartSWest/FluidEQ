@@ -97,6 +97,29 @@ SPDX-License-Identifier: GPL-3.0-or-later
   color: $text-faint;
 }
 
+// What the switch cannot reach, said under what it can: an aside with a rule
+// down its edge, so it reads as neither one more effect (those have lights)
+// nor the status under it. Its lead keeps its colour when the effects go
+// quiet, because off is when "this one still plays" matters.
+.output-own__inside {
+  min-width: 0;
+  // The rule stands in the lights' column and the words start where the
+  // effects' names do: 2px of rule and 12px make the light (7px) and its gap.
+  margin: 2px 0 2px 50px;
+  padding-left: 12px;
+  border-left: 2px solid $border-panel;
+  color: $text-muted;
+  font-size: $text-small;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.output-own__inside-lead {
+  display: block;
+  color: $text-primary;
+  font-weight: $weight-semibold;
+}
+
 // One line, always there, so the card never moves around a press. Two lines
 // tall, because the longest thing it says is two lines in this pane.
 .output-own__press {
