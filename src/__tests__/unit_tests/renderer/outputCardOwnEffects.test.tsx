@@ -142,6 +142,44 @@ describe("the Output card's own-effects switch, in the card", () => {
     await waitFor(() => expect(theSwitch()).not.toBeInTheDocument());
   });
 
+  it("names Windows' spatial sound on the output on the card, with or without the switch", async () => {
+    // Many headsets' effect is this and nothing in an effect list, so it is
+    // said from the output list alone: here the window holds no reading of
+    // the engine at all, and the switch is not there.
+    const withAtmos = {
+      ...headset,
+      spatialSound: '{1459AC38-3875-49BF-BB59-0FE80F4D395D}',
+      spatialSoundName: 'DolbyAtmosForHeadphones',
+    };
+    jest.mocked(getAudioDevices).mockResolvedValue([withAtmos]);
+    const first = render(card());
+    expect(
+      await screen.findByText('Dolby Atmos for Headphones'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: en['output.spatial.title'] }),
+    ).toBeInTheDocument();
+    expect(theSwitch()).not.toBeInTheDocument();
+    expect(getAudioEngineStatus).not.toHaveBeenCalled();
+
+    // Under the switch too, once there is one.
+    jest.mocked(getAudioEngineStatus).mockResolvedValue(reading(THX));
+    await act(() => refreshAudioEngineStatus());
+    expect(theSwitch()).toBeChecked();
+    expect(screen.getByText('Dolby Atmos for Headphones')).toBeInTheDocument();
+    first.unmount();
+
+    // Control: the same output with the format off says nothing of it.
+    jest
+      .mocked(getAudioDevices)
+      .mockResolvedValue([{ ...withAtmos, spatialSound: '' }]);
+    render(card());
+    expect(await screen.findByText('THX Spatial Audio')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('region', { name: en['output.spatial.title'] }),
+    ).not.toBeInTheDocument();
+  });
+
   it('stays away until the window has a reading at all', async () => {
     render(card());
     expect(await screen.findByText('Gaming Headset')).toBeInTheDocument();

@@ -29,15 +29,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { IAudioDevice } from './profileTypes';
 
-const SPELLED: Readonly<Record<string, string>> = {
-  WindowsSonic: 'Windows Sonic for Headphones',
-  DolbyAtmosForHeadphones: 'Dolby Atmos for Headphones',
-  DolbyAtmosForSpeakers: 'Dolby Atmos for built-in speakers',
-  DolbyAtmosForHomeTheater: 'Dolby Atmos for home theater',
-  DTSHeadphoneX: 'DTS Headphone:X',
-  DTSXUltra: 'DTS:X Ultra',
-  DTSXForHomeTheater: 'DTS:X for home theater',
-};
+// A map, not an object: an identifier is any word Windows publishes, and an
+// object answers `constructor` or `toString` with a function of its own,
+// which would have been handed to the card as the format's name.
+const SPELLED: ReadonlyMap<string, string> = new Map([
+  ['WindowsSonic', 'Windows Sonic for Headphones'],
+  ['DolbyAtmosForHeadphones', 'Dolby Atmos for Headphones'],
+  ['DolbyAtmosForSpeakers', 'Dolby Atmos for built-in speakers'],
+  ['DolbyAtmosForHomeTheater', 'Dolby Atmos for home theater'],
+  ['DTSHeadphoneX', 'DTS Headphone:X'],
+  ['DTSXUltra', 'DTS:X Ultra'],
+  ['DTSXForHomeTheater', 'DTS:X for home theater'],
+]);
 
 /** What an identifier may be made of: nothing else is ever put on screen. */
 const IDENTIFIER = /^[A-Za-z][A-Za-z0-9]{0,63}$/;
@@ -74,5 +77,5 @@ export const spatialSoundOn = (
   if (typeof identifier !== 'string' || !IDENTIFIER.test(identifier)) {
     return { name: undefined };
   }
-  return { name: SPELLED[identifier] ?? inWords(identifier) };
+  return { name: SPELLED.get(identifier) ?? inWords(identifier) };
 };

@@ -184,6 +184,39 @@ describe("the Output card's own-effects switch", () => {
     expect(screen.getByRole('status').textContent).toBe(PROMPT);
   });
 
+  it('says what the switch cannot reach, on and off alike', () => {
+    // Ivan's Kraken V4 Pro kept Razer's EQ with both THX effects out of its
+    // lists (2026-12-02): the maker's app sends it into the headset itself.
+    // Said before a press as well as after it, and of any maker.
+    const LEAD = 'Inside the device or its maker’s app';
+    const ABOUT =
+      'Anything set there keeps playing either way. Turn it off in that app.';
+    // One sentence under its lead, and not one of the effects the switch
+    // moves.
+    const theNote = () => {
+      const note = screen.getByText(ABOUT);
+      expect(note.textContent).toBe(`${LEAD}${ABOUT}`);
+      expect(note.contains(screen.getByText(LEAD))).toBe(true);
+      expect(note.closest('li')).toBeNull();
+      return note;
+    };
+
+    const { rerender } = renderCard();
+    expect(theSwitch().checked).toBe(true);
+    theNote();
+
+    mockStatus = statusOf('fluid', TAKEN_OFF);
+    rerender(
+      <OutputOwnEffects
+        device={device(HEADSET)}
+        engine="fluid"
+        isDisabled={false}
+      />,
+    );
+    expect(theSwitch().checked).toBe(false);
+    theNote();
+  });
+
   it('is not there where there is nothing to switch', () => {
     const { container, rerender } = renderCard(HEADSET, 'apo');
     expect(container.firstChild).toBeNull();
