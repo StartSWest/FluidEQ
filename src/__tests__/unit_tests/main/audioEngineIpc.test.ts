@@ -623,6 +623,85 @@ describe('the audio engine channels', () => {
     });
   });
 
+  /**
+   * An output's own effects (THX, a sound card's suite) off, and back.
+   *
+   * Taking them off where the FluidEQ Engine is not the engine in use would
+   * leave nothing processing that output, so main refuses it there before
+   * the helper — and its Windows prompt — is reached. Putting them back is
+   * never refused: a record is somebody's effects, whatever engine is chosen.
+   */
+  describe("an output's own effects", () => {
+    it('takes them off and puts them back on one output, restarting audio', async () => {
+      engine = 'fluid';
+      const off = await fire(ChannelEnum.SUSPEND_OUTPUT_OWN_EFFECTS, [GUID]);
+      expect(runEngineSetup).toHaveBeenLastCalledWith(
+        'suspend-output-effects',
+        [GUID, '--restart-audio'],
+      );
+      expect(replied(off)).toEqual({ result: OK });
+
+      const on = await fire(ChannelEnum.RESTORE_OUTPUT_OWN_EFFECTS, [GUID]);
+      expect(runEngineSetup).toHaveBeenLastCalledWith(
+        'restore-output-effects',
+        [GUID, '--restart-audio'],
+      );
+      expect(replied(on)).toEqual({ result: OK });
+      expect(runEngineSetup).toHaveBeenCalledTimes(2);
+    });
+
+    it('never takes them off under Equalizer APO, or with no engine chosen', async () => {
+      const underApo = await fire(ChannelEnum.SUSPEND_OUTPUT_OWN_EFFECTS, [
+        GUID,
+      ]);
+      expect(replied(underApo)).toEqual({
+        errorCode: ErrorCode.INVALID_PARAMETER,
+      });
+
+      engine = null;
+      const unchosen = await fire(ChannelEnum.SUSPEND_OUTPUT_OWN_EFFECTS, [
+        GUID,
+      ]);
+      expect(replied(unchosen)).toEqual({
+        errorCode: ErrorCode.INVALID_PARAMETER,
+      });
+      expect(runEngineSetup).not.toHaveBeenCalled();
+    });
+
+    it('puts them back whatever engine is chosen', async () => {
+      const reply = await fire(ChannelEnum.RESTORE_OUTPUT_OWN_EFFECTS, [GUID]);
+
+      expect(runEngineSetup).toHaveBeenCalledWith('restore-output-effects', [
+        GUID,
+        '--restart-audio',
+      ]);
+      expect(replied(reply)).toEqual({ result: OK });
+    });
+
+    it('passes a declined prompt on as the helper said it', async () => {
+      engine = 'fluid';
+      runEngineSetup.mockResolvedValue(DECLINED);
+
+      const reply = await fire(ChannelEnum.SUSPEND_OUTPUT_OWN_EFFECTS, [GUID]);
+
+      expect(replied(reply)).toEqual({ result: DECLINED });
+      // Nothing changed, so nothing is re-read or written again.
+      expect(reflush).not.toHaveBeenCalled();
+    });
+
+    it('never hands the helper a GUID it cannot recognise, either way', async () => {
+      engine = 'fluid';
+      const off = await fire(ChannelEnum.SUSPEND_OUTPUT_OWN_EFFECTS, [
+        '{not-a-guid}',
+      ]);
+      const on = await fire(ChannelEnum.RESTORE_OUTPUT_OWN_EFFECTS, []);
+
+      expect(runEngineSetup).not.toHaveBeenCalled();
+      expect(replied(off)).toEqual({ errorCode: ErrorCode.INVALID_PARAMETER });
+      expect(replied(on)).toEqual({ errorCode: ErrorCode.INVALID_PARAMETER });
+    });
+  });
+
   it('refuses a rack snapshot of the wrong length', async () => {
     engine = 'fluid';
     const reply = await fire(ChannelEnum.SET_SYSTEM_DSP_CHAIN, [[1, 2, 3]]);
