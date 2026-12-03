@@ -277,6 +277,21 @@ export interface IAudioDevice {
    * between the headset and its maker's software, and Windows never sees it.
    */
   batteryPercent?: number | null;
+  /**
+   * Windows' spatial sound on this output: the format's id while one is on
+   * (Windows Sonic, Dolby Atmos for Headphones, DTS Headphone:X...), an empty
+   * string while it is off. Missing or `null` where Windows did not answer,
+   * the same convention as the flags above. It is a setting of the output
+   * and not an effect in its lists, so neither engine's reading shows it.
+   * See `common/spatialSound.ts`.
+   */
+  spatialSound?: string | null;
+  /**
+   * Windows' own identifier for that format (`DolbyAtmosForHeadphones`),
+   * where the running Windows publishes one. Missing for a format it has no
+   * name for, which is still on.
+   */
+  spatialSoundName?: string | null;
 }
 
 export interface IDeviceProfileAssignment {

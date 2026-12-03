@@ -100,11 +100,13 @@ const OutputOwnEffects = ({
         ))}
       </ul>
       {/* Not an effect, and not this switch's: what a device does inside
-          itself plays after Windows, with every effect above off. Ivan's
-          Kraken V4 Pro kept Razer's EQ with both THX effects out of its
-          lists (2026-12-02), because Razer's app sends the EQ into the
-          headset. In both states, so the card says before a press what the
-          press cannot reach, and is the same height after it. */}
+          itself plays after Windows, and what its maker's app does on an
+          output of its own plays outside Windows' effects, with every
+          effect above off. Ivan's Kraken V4 Pro kept Razer's EQ with both
+          THX effects out of its lists (2026-12-02), because Razer's app
+          sends the EQ into the headset. Said of any maker, since the switch
+          is for any output. In both states, so the card says before a press
+          what the press cannot reach, and is the same height after it. */}
       <p className="output-own__inside">
         <span className="output-own__inside-lead">
           {t('output.own.inside')}

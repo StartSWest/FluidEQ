@@ -586,9 +586,15 @@ const eq: Partial<Dictionary> = {
   'output.own.failed': 'Не удалось изменить на этом выходе.',
   'output.own.windows': 'Часть Windows',
   'output.own.unnamed': 'Эффект без названия',
-  'output.own.inside': 'Внутри самого устройства',
+  'output.own.inside': 'Внутри устройства или приложения производителя',
   'output.own.insideAbout':
-    'EQ, сохранённый там приложением производителя, работает в любом случае. Выровняйте его в этом приложении.',
+    'Всё, что настроено там, работает в любом случае. Отключите это в том приложении.',
+  'output.spatial.title': 'Пространственный звук Windows',
+  'output.spatial.on':
+    'Пространственный звук Windows, включён для этого выхода',
+  'output.spatial.unnamed': 'Пространственный звук',
+  'output.spatial.about':
+    'Он работает вместе с FluidEQ, и отключить его может только Windows: в параметрах звука, на странице этого выхода.',
   'extraOutput.singlePlayer': 'Только один проигрыватель',
   'extraOutput.singlePlayerHint':
     'Запуск здесь ставит остальное на паузу, и наоборот.',

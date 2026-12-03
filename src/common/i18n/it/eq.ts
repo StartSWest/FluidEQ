@@ -588,9 +588,14 @@ const eq: Partial<Dictionary> = {
   'output.own.failed': 'Non è stato possibile cambiarlo su questa uscita.',
   'output.own.windows': 'Parte di Windows',
   'output.own.unnamed': 'Effetto senza nome',
-  'output.own.inside': 'Nel dispositivo stesso',
+  'output.own.inside': 'Nel dispositivo o nell’app del suo produttore',
   'output.own.insideAbout':
-    'Un EQ che l’app del produttore ha salvato lì continua a suonare in ogni caso. Impostalo piatto in quell’app.',
+    'Ciò che è impostato lì continua a suonare in ogni caso. Disattivalo in quell’app.',
+  'output.spatial.title': 'Audio spaziale di Windows',
+  'output.spatial.on': 'Audio spaziale di Windows, attivo su questa uscita',
+  'output.spatial.unnamed': 'Audio spaziale',
+  'output.spatial.about':
+    'Suona insieme a FluidEQ, e solo Windows può disattivarlo: nelle impostazioni audio, nella pagina di questa uscita.',
   'extraOutput.singlePlayer': 'Un solo lettore',
   'extraOutput.singlePlayerHint':
     'Se parte qualcosa qui, il resto del sistema si mette in pausa, e viceversa.',

@@ -581,9 +581,14 @@ const eq: Partial<Dictionary> = {
   'output.own.failed': 'この出力では変更できませんでした。',
   'output.own.windows': 'Windows の一部',
   'output.own.unnamed': '名前のないエフェクト',
-  'output.own.inside': 'デバイス本体の中',
+  'output.own.inside': 'デバイス本体またはメーカーのアプリの中',
   'output.own.insideAbout':
-    'メーカーのアプリが本体に保存した EQ は、どちらの状態でも効き続けます。そのアプリでフラットにしてください。',
+    'そこで設定したものは、どちらの状態でも効き続けます。そのアプリでオフにしてください。',
+  'output.spatial.title': 'Windows の立体音響',
+  'output.spatial.on': 'Windows の立体音響、この出力でオン',
+  'output.spatial.unnamed': '立体音響',
+  'output.spatial.about':
+    'FluidEQ と並んで働き、オフにできるのは Windows だけです。サウンド設定の、この出力のページで切り替えます。',
   'extraOutput.singlePlayer': '再生はひとつだけ',
   'extraOutput.singlePlayerHint':
     'ここで再生すると他のアプリが一時停止し、その逆も同じです。',

@@ -551,9 +551,14 @@ const eq: Partial<Dictionary> = {
   'output.own.failed': '无法在此输出上更改。',
   'output.own.windows': 'Windows 自带',
   'output.own.unnamed': '未命名效果',
-  'output.own.inside': '设备自身内部',
+  'output.own.inside': '设备内部或其厂商应用中',
   'output.own.insideAbout':
-    '厂商应用存进设备里的 EQ 无论开关都会继续生效。请在那个应用里把它调平。',
+    '在那里设置的效果无论开关都会继续生效。请在那个应用里关闭。',
+  'output.spatial.title': 'Windows 空间音效',
+  'output.spatial.on': 'Windows 空间音效，已在此输出上开启',
+  'output.spatial.unnamed': '空间音效',
+  'output.spatial.about':
+    '它与 FluidEQ 同时生效，只有 Windows 能关闭它：在声音设置中此输出的页面里。',
   'extraOutput.singlePlayer': '同时只播放一处',
   'extraOutput.singlePlayerHint': '在此开始播放会暂停系统其他声音，反之亦然。',
   'extraOutput.title': '第二路输出',

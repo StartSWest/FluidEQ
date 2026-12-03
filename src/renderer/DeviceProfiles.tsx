@@ -29,6 +29,7 @@ import CompactFrame from './components/CompactFrame';
 import { DockedNotice } from './components/NoticeDock';
 import RoomOutputNotice from './components/RoomOutputNotice';
 import OutputOwnEffects from './components/OutputOwnEffects';
+import OutputSpatialSound from './components/OutputSpatialSound';
 import MenuIcon from './icons/MenuIcon';
 import { IOptionEntry } from './widgets/List';
 import { useFluidEqShell } from './utils/FluidEqContext';
@@ -442,6 +443,7 @@ const DeviceProfiles = ({
         engine={engine}
         isDisabled={isBlockingError}
       />
+      <OutputSpatialSound device={selectedDevice} />
       {showEngineNotice && selectedDevice && (
         <DockedNotice>
           <CompactFrame

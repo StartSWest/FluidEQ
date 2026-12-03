@@ -579,9 +579,14 @@ const eq: Partial<Dictionary> = {
   'output.own.failed': 'इस आउटपुट पर इसे बदला नहीं जा सका।',
   'output.own.windows': 'Windows का हिस्सा',
   'output.own.unnamed': 'बिना नाम का इफ़ेक्ट',
-  'output.own.inside': 'डिवाइस के अपने अंदर',
+  'output.own.inside': 'डिवाइस या उसके निर्माता के ऐप के अंदर',
   'output.own.insideAbout':
-    'निर्माता के ऐप ने वहाँ जो EQ सहेजा है, वह दोनों हालत में चलता रहता है। उसे उसी ऐप में फ़्लैट कर दें।',
+    'वहाँ जो भी सेट है, वह दोनों हालत में चलता रहता है। उसे उसी ऐप में बंद करें।',
+  'output.spatial.title': 'Windows स्पेशियल साउंड',
+  'output.spatial.on': 'Windows स्पेशियल साउंड, इस आउटपुट पर चालू',
+  'output.spatial.unnamed': 'स्पेशियल साउंड',
+  'output.spatial.about':
+    'यह FluidEQ के साथ चलता है, और इसे सिर्फ़ Windows बंद कर सकता है: साउंड सेटिंग्स में, इस आउटपुट के पेज पर।',
   'extraOutput.singlePlayer': 'एक समय पर एक प्लेयर',
   'extraOutput.singlePlayerHint':
     'यहाँ कुछ चलाने पर बाकी सिस्टम रुक जाता है, और इसका उल्टा भी।',

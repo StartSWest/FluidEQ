@@ -526,9 +526,14 @@ const eq = {
   'output.own.failed': '無法在此輸出上變更。',
   'output.own.windows': 'Windows 內建',
   'output.own.unnamed': '未命名效果',
-  'output.own.inside': '裝置本身內部',
+  'output.own.inside': '裝置內部或其廠商應用程式中',
   'output.own.insideAbout':
-    '廠商應用程式存進裝置裡的 EQ 無論開關都會繼續生效。請在那個應用程式裡把它調平。',
+    '在那裡設定的效果無論開關都會繼續生效。請在那個應用程式裡關閉。',
+  'output.spatial.title': 'Windows 空間音效',
+  'output.spatial.on': 'Windows 空間音效，已在此輸出上開啟',
+  'output.spatial.unnamed': '空間音效',
+  'output.spatial.about':
+    '它與 FluidEQ 同時生效，只有 Windows 能關閉它：在聲音設定中此輸出的頁面裡。',
   'extraOutput.singlePlayer': '一次使用一個播放器',
   'extraOutput.singlePlayerHint':
     '在這裡開始某件事會暫停機器的其餘部分，反之亦然。',

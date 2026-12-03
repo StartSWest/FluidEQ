@@ -1275,7 +1275,23 @@ Out-String` (or any other capture) is what actually waits for it and shows
   (`useKnownAudioEngineStatus`) and asks only after a press: it first used
   the hook that asks on every mount, and the card mounts each time the Sound
   pane opens, so every opening ran the setup helper once more
-  (`outputCardOwnEffects.test.tsx`).
+  (`outputCardOwnEffects.test.tsx`). Nothing in the switch knows a maker:
+  it moves whatever Windows has registered on the output, in any of the
+  three generations, and names each effect from Windows' own records. One
+  family is not in those lists at all — Windows' spatial sound (Windows
+  Sonic, Dolby Atmos for Headphones, DTS Headphone:X), which is what many
+  headsets ship as their effect. The output list reads it per output
+  (`windows-audio-devices.ps1`, `spatialSound`: the format's id, an empty
+  string while off, nothing where Windows did not answer) with Windows' own
+  identifier for the format, read from the running Windows
+  (`SpatialAudioFormatSubtype`) and never from a list of ours, so any
+  format is reported and a later Windows' formats are named
+  (`common/spatialSound.ts`). It is shown under the switch
+  (`OutputSpatialSound`) with a light and Windows' Sound page, never a
+  switch: Windows lets a format be set by "the app that owns" it and by
+  nobody else, and a switch that cannot switch is the bug above. The output
+  id Windows answers for is `\\?\SWD#MMDEVAPI#<endpoint id>#{e6327cad-...}`;
+  the bare endpoint id is answered "not supported" for every output.
 - **Installed, attached, and never once created by Windows is its own state,
   and the app repairs it.** Two machine-wide things decide whether
   `audiodg.exe` will load this effect at all: `DisableProtectedAudioDG`, and

@@ -599,9 +599,14 @@ const eq = {
   'output.own.failed': 'It could not be changed on this output.',
   'output.own.windows': 'Part of Windows',
   'output.own.unnamed': 'Unnamed effect',
-  'output.own.inside': 'Inside the device itself',
+  'output.own.inside': 'Inside the device or its maker’s app',
   'output.own.insideAbout':
-    'An EQ its maker’s app saved there keeps playing either way. Set it flat in that app.',
+    'Anything set there keeps playing either way. Turn it off in that app.',
+  'output.spatial.title': 'Windows spatial sound',
+  'output.spatial.on': 'Windows spatial sound, on for this output',
+  'output.spatial.unnamed': 'Spatial sound',
+  'output.spatial.about':
+    'It plays alongside FluidEQ, and only Windows can turn it off: in Sound settings, on this output’s page.',
   'extraOutput.singlePlayer': 'One player at a time',
   'extraOutput.singlePlayerHint':
     'Starting something here pauses the rest of the machine, and the other way round.',
