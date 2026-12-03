@@ -469,6 +469,13 @@ int print_status() {
   // from nor write a status to. From outside, identical to never loading.
   out += L",\"serviceCanWrite\":";
   out += service_can_write(engine_root()) ? L"true" : L"false";
+  // That this helper has `suspend-output-effects` and `restore-output-effects`.
+  // Nothing else in this document says so: every helper since the microphone's
+  // switch has written `runs` and `ownEffectsOff` for outputs too, so an app
+  // that went by those offered the output's switch over a helper with no such
+  // command, and each press printed the usage text and failed. The app shows
+  // the switch only when it reads this.
+  out += L",\"outputOwnEffects\":true";
   out += L",\"endpoints\":[";
   for (size_t at = 0; at < endpoints.size(); ++at) {
     if (at != 0) {

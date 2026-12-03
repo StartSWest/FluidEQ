@@ -1246,8 +1246,15 @@ Out-String` (or any other capture) is what actually waits for it and shows
   them and leave them on; `uninstall` restores every record
   (`restore_output_own_all`). The status's `slotsHeld` is judged the same
   way, or a rung the vendor holds would read as free while the switch is
-  off. The card (`OutputOwnEffects`, in the Output section) goes by the
-  helper's own `runs`, `ownEffectsOff` and `ownEffectsTaken`: shown while
+  off. The card (`OutputOwnEffects`, in the Output section) is there only
+  when the helper's status says `outputOwnEffects: true`, its own word that
+  it has the two commands. An output's `runs` cannot say it: every helper
+  since the microphone's switch wrote `runs` for outputs too, and the first
+  landing, going by that, stood the switch in Ivan's window over the helper
+  from before — four presses, four usage texts, four failures (2026-12-02).
+  A new helper command the app offers gets a word of its own in the status,
+  never an inference from a field older helpers also write. Past that it
+  goes by the helper's `runs`, `ownEffectsOff` and `ownEffectsTaken`: shown while
   something runs beside the engine on an output where the FluidEQ Engine is
   chosen, attached and Windows' enhancements are on, and for as long as a
   record says they are off whichever engine is chosen, so they can always be

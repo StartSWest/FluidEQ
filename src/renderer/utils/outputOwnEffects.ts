@@ -44,10 +44,14 @@ export const outputOwnEffects = (
   engine: TAudioEngine | null | undefined,
   /** Windows' "Audio enhancements" switch for the output: off, nothing runs. */
   effectsEnabled: boolean,
+  /** The helper said it has the commands (`IFluidEngineStatus.outputOwnEffects`). */
+  helperCanSwitch: boolean,
 ): IOutputOwnEffects => {
-  // No reading (an output connected since the helper ran) or a helper from
-  // before the switch: nothing is said on a guess.
-  if (!endpoint || endpoint.runs === undefined) {
+  // A helper without the commands still reports what runs on every output,
+  // so its reading alone offered a switch whose every press failed (Ivan's
+  // window, 2026-12-02, before the helper was rebuilt). Never without its
+  // word. Nor with no reading: an output connected since the helper ran.
+  if (!helperCanSwitch || !endpoint || endpoint.runs === undefined) {
     return HIDDEN;
   }
   const running = endpoint.runs.filter((effect) => !isEngine(effect));

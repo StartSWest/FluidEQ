@@ -204,6 +204,16 @@ export interface IFluidEngineStatus {
    */
   serviceCanWrite?: boolean;
   /**
+   * Whether this helper can switch an output's own effects off and back
+   * (`suspend-output-effects`, `restore-output-effects`). True only when the
+   * helper says so.
+   *
+   * An output's `runs` cannot stand in for it: helpers from before those
+   * commands report `runs` for outputs as well, and the Output card's switch
+   * was once offered over one of them — every press failed.
+   */
+  outputOwnEffects?: boolean;
+  /**
    * The microphones, apart from the outputs (`status`'s `microphones` list):
    * nothing that reads `endpoints` as the outputs may meet one. Absent from a
    * helper older than mic support.

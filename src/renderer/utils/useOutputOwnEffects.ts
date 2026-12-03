@@ -48,6 +48,7 @@ const useOutputOwnEffects = (
     endpoint,
     engine,
     device?.effectsEnabled !== false,
+    status?.fluid.outputOwnEffects === true,
   );
 
   const switchTo = (on: boolean) => {

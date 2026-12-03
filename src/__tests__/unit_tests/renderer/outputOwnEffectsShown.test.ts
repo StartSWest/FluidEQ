@@ -21,7 +21,7 @@ import {
   type IFluidEngineEndpoint,
   type IOwnEffect,
 } from '../../../common/audioEngine';
-import { outputOwnEffects } from '../../../renderer/utils/outputOwnEffects';
+import { outputOwnEffects as decide } from '../../../renderer/utils/outputOwnEffects';
 
 const OURS: IOwnEffect = { clsid: FLUID_ENGINE_CLSID, name: 'FluidEQ Engine' };
 const THX: IOwnEffect = {
@@ -46,7 +46,37 @@ const output = (
 
 const HIDDEN = { shown: false, on: false, effects: [] };
 
+/** As the card asks, over a helper that has said it has the commands. */
+const outputOwnEffects = (
+  endpoint: Parameters<typeof decide>[0],
+  engine: Parameters<typeof decide>[1],
+  effectsEnabled: boolean,
+) => decide(endpoint, engine, effectsEnabled, true);
+
 describe("the Output card's own-effects switch", () => {
+  /**
+   * Ivan's window, 2026-12-02: the app had landed and the helper beside it
+   * was the one from before. That helper reports what runs on every output
+   * — it always did — and has no command to act on it, so the switch was
+   * there and every press printed the helper's usage text and failed.
+   */
+  it('is never offered over a helper that has not said it can switch it', () => {
+    // Exactly what the older helper reports for an output with THX on it.
+    const reported = output({ runs: [THX, OURS, WINDOWS] });
+    expect(decide(reported, 'fluid', true, false)).toEqual(HIDDEN);
+    // Nor the off state, which only such a helper's successor can have made.
+    expect(
+      decide(
+        output({ runs: [OURS], ownEffectsOff: true, ownEffectsTaken: [THX] }),
+        'fluid',
+        true,
+        false,
+      ),
+    ).toEqual(HIDDEN);
+    // Control: the same reading from a helper that has the commands.
+    expect(decide(reported, 'fluid', true, true).shown).toBe(true);
+  });
+
   it('lists what runs beside the engine, and never the engine itself', () => {
     expect(
       outputOwnEffects(output({ runs: [THX, OURS, WINDOWS] }), 'fluid', true),

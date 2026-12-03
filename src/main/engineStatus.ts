@@ -268,6 +268,7 @@ interface IRawStatus {
   runtimeBeside?: unknown;
   everRan?: unknown;
   serviceCanWrite?: unknown;
+  outputOwnEffects?: unknown;
 }
 
 /**
@@ -322,6 +323,11 @@ export const parseFluidEngineStatus = (stdout: string): IFluidEngineStatus => {
   }
   if (typeof raw.serviceCanWrite === 'boolean') {
     status.serviceCanWrite = raw.serviceCanWrite;
+  }
+  // Only the helper's own word: an older one has no such commands, and says
+  // nothing here while reporting every output's effects all the same.
+  if (raw.outputOwnEffects === true) {
+    status.outputOwnEffects = true;
   }
   // Only from a helper that lists them: none at all is not "no mics".
   if (Array.isArray(raw.microphones)) {

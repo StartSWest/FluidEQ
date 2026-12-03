@@ -92,7 +92,8 @@ const statusOf = (
 ): IAudioEngineStatus => ({
   engine,
   apo: { installed: false },
-  fluid: { installed: true, endpoints },
+  // A helper that has the two commands says so; one case below takes it away.
+  fluid: { installed: true, endpoints, outputOwnEffects: true },
   fluidSupported: true,
   fluidUpdateReady: false,
 });
@@ -196,6 +197,29 @@ describe("the Output card's own-effects switch", () => {
     );
     expect(container.firstChild).toBeNull();
     // Control: the output it does have a reading of, under the engine.
+    rerender(
+      <OutputOwnEffects
+        device={device(HEADSET)}
+        engine="fluid"
+        isDisabled={false}
+      />,
+    );
+    expect(container.firstChild).not.toBeNull();
+  });
+
+  it('is not there over a helper that cannot switch them', () => {
+    // The helper from before the commands: the same reading of the output,
+    // without its word that it can act on it (Ivan's window, 2026-12-02,
+    // where the switch stood and every press failed).
+    const withCommands = statusOf('fluid', RUNNING);
+    mockStatus = {
+      ...withCommands,
+      fluid: { installed: true, endpoints: withCommands.fluid.endpoints },
+    };
+    const { container, rerender } = renderCard();
+    expect(container.firstChild).toBeNull();
+    // Control: the same reading once the helper says it can.
+    mockStatus = withCommands;
     rerender(
       <OutputOwnEffects
         device={device(HEADSET)}

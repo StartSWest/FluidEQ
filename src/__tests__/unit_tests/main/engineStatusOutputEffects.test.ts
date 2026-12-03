@@ -139,6 +139,33 @@ describe("an output's own effects in the status", () => {
     expect(output.runs).toEqual([]);
   });
 
+  /**
+   * The helper's own word that it has the two commands. An output's `runs`
+   * cannot say it: every helper since the microphone's switch has written
+   * `runs` for outputs too, and going by that offered the output's switch
+   * over a helper that could only print its usage text.
+   */
+  it('reads that the helper can switch them only from its own word', () => {
+    const read = (extra: Record<string, unknown>) =>
+      parseFluidEngineStatus(
+        JSON.stringify({
+          installed: true,
+          endpoints: [{ guid: GUID, attached: true, runs: [] }],
+          ...extra,
+        }),
+      );
+    expect(read({ outputOwnEffects: true }).outputOwnEffects).toBe(true);
+    // The helper from before: reports the output's effects, says nothing.
+    const before = read({});
+    expect('outputOwnEffects' in before).toBe(false);
+    expect(before.endpoints[0].runs).toEqual([]);
+    // Anything but true is not its word.
+    expect('outputOwnEffects' in read({ outputOwnEffects: 'true' })).toBe(
+      false,
+    );
+    expect('outputOwnEffects' in read({ outputOwnEffects: 1 })).toBe(false);
+  });
+
   it('reads a microphone the same way, with its name', () => {
     const status = parseFluidEngineStatus(
       JSON.stringify({
