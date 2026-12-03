@@ -28,6 +28,11 @@ import type {
   TSceneWorkerReply,
   TSceneWorkerRequest,
 } from './sceneWorkerMessages';
+import {
+  relayUncaughtErrors,
+  workerErrorOf,
+  type IWorkerScope,
+} from './workerErrors';
 
 const scope = globalThis as unknown as {
   onmessage: (event: MessageEvent<TSceneWorkerRequest>) => void;
@@ -35,6 +40,9 @@ const scope = globalThis as unknown as {
   requestAnimationFrame(callback: (now: number) => void): number;
   cancelAnimationFrame(handle: number): void;
 };
+// What this worker cannot handle reaches the page with its stack, the 3D
+// world's engine included (`workerErrors.ts`).
+relayUncaughtErrors(globalThis as unknown as IWorkerScope);
 
 type TDrawRequest = Extract<TSceneWorkerRequest, { kind: 'draw' }>;
 
@@ -605,6 +613,10 @@ scope.onmessage = ({ data }) => {
       edit && reply.kind === 'drawn' ? { ...reply, edit } : reply,
     );
   } catch (error) {
-    scope.postMessage({ kind: 'error', log: String(error) });
+    scope.postMessage({
+      kind: 'error',
+      log: String(error),
+      error: workerErrorOf(error),
+    });
   }
 };

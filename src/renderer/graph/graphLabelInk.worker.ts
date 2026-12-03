@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { toLinear } from '../utils/oklab';
 import type { ILabelInkReply, ILabelInkRequest } from './graphLabelInkMessages';
+import { relayUncaughtErrors, type IWorkerScope } from './workerErrors';
 
 /**
  * Reads the picture behind the graph's scale labels back from the GPU, off
@@ -21,6 +22,9 @@ const scope = globalThis as unknown as {
   onmessage: ((event: MessageEvent<ILabelInkRequest>) => void) | null;
   postMessage(value: ILabelInkReply, transfer: Transferable[]): void;
 };
+// What this worker cannot handle reaches the page with its stack
+// (`workerErrors.ts`).
+relayUncaughtErrors(globalThis as unknown as IWorkerScope);
 
 let reader: OffscreenCanvasRenderingContext2D | null = null;
 

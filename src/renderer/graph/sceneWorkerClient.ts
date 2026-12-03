@@ -16,6 +16,8 @@ import type {
   TSceneWorkerReply,
   TSceneWorkerRequest,
 } from './sceneWorkerMessages';
+import { isWorkerUncaught } from './workerErrors';
+import { hearWorkerErrors } from './workerErrorHearing';
 
 /** What the worker says of a frame it was sent (`TSceneWorkerReply`). */
 export interface ISceneDrawn {
@@ -173,9 +175,17 @@ export const warmSceneProgram = (
             worker.terminate();
             resolve();
           };
-          worker.onerror = () => end(true);
+          const errors = hearWorkerErrors('scene');
+          worker.onerror = (event) => {
+            errors.failed(event);
+            end(true);
+          };
           worker.onmessageerror = () => end(true);
           worker.onmessage = ({ data }: MessageEvent<TSceneWorkerReply>) => {
+            if (isWorkerUncaught(data)) {
+              errors.heard(data.error);
+              return;
+            }
             if (data.kind === 'loaded') {
               if (data.result.kind !== 'ready') {
                 warmed.delete(warmedKey);
@@ -235,6 +245,7 @@ export const createSceneWorkerClient = (
     return undefined;
   }
   const worker = startSceneWorker();
+  const errors = hearWorkerErrors('scene');
   // Before any load, which the worker answers with this canvas's context.
   const attach: TSceneWorkerRequest = { kind: 'attach', canvas: offscreen };
   worker.postMessage(attach, [offscreen]);
@@ -386,16 +397,21 @@ export const createSceneWorkerClient = (
     failed('unavailable', log);
   };
   worker.onerror = (event) => {
+    const log = errors.failed(event);
     if (retiring) {
       letTurnsGo();
       worker.terminate();
       return;
     }
-    fail(event.message);
+    fail(log);
   };
   worker.onmessageerror = () =>
     fail('Scene worker reply could not be decoded.');
   worker.onmessage = ({ data }: MessageEvent<TSceneWorkerReply>) => {
+    if (isWorkerUncaught(data)) {
+      errors.heard(data.error);
+      return;
+    }
     if (data.kind === 'retired') {
       letTurnsGo();
       // A link that finished inside a frame of the canvas going would free
@@ -444,6 +460,9 @@ export const createSceneWorkerClient = (
       canvas.style.visibility = '';
       recovered();
     } else {
+      if (data.error) {
+        errors.heard(data.error);
+      }
       fail(data.log);
     }
   };

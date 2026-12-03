@@ -9,6 +9,8 @@ import type {
   TSceneStillRequest,
 } from './sceneStillMessages';
 import { parseAccent } from './sceneUniforms';
+import { isWorkerUncaught, type IWorkerUncaught } from './workerErrors';
+import { hearWorkerErrors } from './workerErrorHearing';
 
 /**
  * The page's side of the scene still worker (`sceneStill.worker.ts`).
@@ -97,7 +99,14 @@ const started = (): Worker | undefined => {
     return undefined;
   }
   const next = startSceneStillWorker();
-  next.onmessage = ({ data }: MessageEvent<TSceneStillReply>) => {
+  const errors = hearWorkerErrors('scene still');
+  next.onmessage = ({
+    data,
+  }: MessageEvent<TSceneStillReply | IWorkerUncaught>) => {
+    if (isWorkerUncaught(data)) {
+      errors.heard(data.error);
+      return;
+    }
     const resolve = waiting.get(data.id);
     waiting.delete(data.id);
     resolve?.(data);
@@ -106,7 +115,7 @@ const started = (): Worker | undefined => {
     }
   };
   next.onerror = (event) => {
-    console.error('The scene still worker failed:', event.message);
+    console.error('The scene still worker failed:', errors.failed(event));
     letGo();
   };
   next.onmessageerror = () => {

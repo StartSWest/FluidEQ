@@ -30,6 +30,7 @@ import type {
   TSceneStillReply,
   TSceneStillRequest,
 } from './sceneStillMessages';
+import { relayUncaughtErrors, type IWorkerScope } from './workerErrors';
 
 /**
  * The scene still worker: every scene drawn off screen — the gallery's and
@@ -55,6 +56,9 @@ const scope = globalThis as unknown as {
   ) => void;
   postMessage(reply: TSceneStillReply, transfer?: Transferable[]): void;
 };
+// What this worker cannot handle reaches the page with its stack
+// (`workerErrors.ts`).
+relayUncaughtErrors(globalThis as unknown as IWorkerScope);
 
 /**
  * A JPEG, not the PNG the preview file is: the picture travels inside the
