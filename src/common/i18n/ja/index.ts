@@ -37,6 +37,7 @@ import dspDynamics from './dspDynamics';
 import dspStageSave from './dspStageSave';
 import ownPresets from './ownPresets';
 import presetShare from './presetShare';
+import gamingShare from './gamingShare';
 import presetRating from './presetRating';
 import presetCommunity from './presetCommunity';
 import wavePreset from './wavePreset';
@@ -108,6 +109,7 @@ const ja: Partial<Dictionary> = {
   ...dspStageSave,
   ...ownPresets,
   ...presetShare,
+  ...gamingShare,
   ...presetRating,
   ...presetCommunity,
   ...wavePreset,

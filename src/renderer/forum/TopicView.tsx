@@ -265,6 +265,7 @@ export default function TopicView({ forum }: ITopicViewProps) {
             kind={topic.postKind}
             topicAuthor={topic.author.login}
             className="forum-post--opening"
+            topicNumber={topic.number}
             isNew={isNew(topic.post)}
             onDeleteTopic={
               topic.canDeleteOwnPreset ? () => setAskingDelete(true) : undefined

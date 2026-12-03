@@ -11,6 +11,7 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
+  type ReactNode,
 } from 'react';
 import MenuIcon, { type MenuIconName } from '../../icons/MenuIcon';
 import AnchoredMenu, { isInsideAnchoredMenu } from '../../widgets/AnchoredMenu';
@@ -24,6 +25,8 @@ export interface IPresetMenuItem {
   isDisabled?: boolean;
   /** The first of a group of its own, set apart by a rule. */
   startsGroup?: boolean;
+  /** A second, quieter line saying what the item does (a Share menu's). */
+  detail?: string;
 }
 
 /**
@@ -57,6 +60,10 @@ interface IPresetMenuProps {
   /** The ⋯ button's class: each card places it its own way. */
   buttonClassName: string;
   onPoint?: () => void;
+  /** What the button shows instead of the ⋯: a word and a caret, say. */
+  buttonContent?: ReactNode;
+  /** The menu's own class beside the shared ones. */
+  menuClassName?: string;
 }
 
 /**
@@ -74,6 +81,8 @@ const PresetMenu = ({
   onOpenChange,
   buttonClassName,
   onPoint,
+  buttonContent,
+  menuClassName,
 }: IPresetMenuProps) => {
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
 
@@ -140,12 +149,14 @@ const PresetMenu = ({
         onPointerEnter={onPoint}
         onClick={() => onOpenChange(!isOpen)}
       >
-        <MenuIcon name="menu" />
+        {buttonContent ?? <MenuIcon name="menu" />}
       </button>
       <AnchoredMenu
         anchor={anchor}
         isOpen={isOpen}
-        className="band-menu own-preset-menu"
+        className={`band-menu own-preset-menu${
+          menuClassName ? ` ${menuClassName}` : ''
+        }`}
         ariaLabel={label}
       >
         {/* The keys are heard on the items' own box: AnchoredMenu draws
@@ -169,7 +180,14 @@ const PresetMenu = ({
                 }}
               >
                 <MenuIcon name={item.icon} className="band-menu__icon" />
-                <span>{item.label}</span>
+                {item.detail ? (
+                  <span className="preset-menu__words">
+                    <span>{item.label}</span>
+                    <span className="preset-menu__detail">{item.detail}</span>
+                  </span>
+                ) : (
+                  <span>{item.label}</span>
+                )}
               </button>
             </Fragment>
           ))}

@@ -1,6 +1,9 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { FORUM_PRESETS_BOARD } from '../../common/forum/forumTypes';
+import {
+  FORUM_PRESETS_BOARD,
+  isCommunityBoard,
+} from '../../common/forum/forumTypes';
 import {
   SHARED_PRESET_PAGE,
   isSharedPresetId,
@@ -94,7 +97,8 @@ export const readTopicPreset = (value: unknown): ITopicPreset | undefined => {
 
 /**
  * Where a topic picked for `picked` goes, among the boards this reader can
- * start one in: the Presets board, or its stand-in while it does not exist.
+ * start one in: a Community board (Presets, Gaming presets), or the
+ * stand-in while it does not exist yet on GitHub.
  * Anything else as `NewTopicForm` always chose it.
  */
 export const boardForTopic = (
@@ -102,8 +106,9 @@ export const boardForTopic = (
   canStartIn: readonly string[],
 ): string | undefined => {
   if (
-    picked === PRESETS_BOARD &&
-    !canStartIn.includes(PRESETS_BOARD) &&
+    picked !== undefined &&
+    isCommunityBoard(picked) &&
+    !canStartIn.includes(picked) &&
     canStartIn.includes(STAND_IN_BOARD)
   ) {
     return STAND_IN_BOARD;

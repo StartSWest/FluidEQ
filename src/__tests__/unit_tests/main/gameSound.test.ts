@@ -50,6 +50,7 @@ import {
   withGameMode,
 } from '../../../main/gameSound';
 import { registerGameSoundIpc } from '../../../main/ipc/gameSound';
+import { createGameTrials } from '../../../main/gameTrials';
 import onWindowMessage from '../../../main/ipc/windowMessages';
 import createMainSession, {
   type IMainSession,
@@ -348,6 +349,7 @@ describe('the game sound messages', () => {
       presetDirForDevice,
       loans,
       yours: createYoursGamingProfiles(root),
+      trials: createGameTrials(),
       runProfileMutation: (work) => {
         queue = queue.then(work);
         return queue;

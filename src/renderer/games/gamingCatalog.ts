@@ -11,6 +11,7 @@ import {
 } from '../../common/dsp/footstepsPresets';
 import {
   gamingProfileRef,
+  isListedGamingProfile,
   IYoursGamingProfile,
   READY_GAMING_PROFILES,
   readyGamingProfileId,
@@ -20,7 +21,14 @@ import type { Translate } from '../../common/i18n';
 import type { TranslationKey } from '../../common/i18n/en';
 import { dspPresetCatalog } from '../dsp/dspPresetCatalog';
 
-export type TGamingProfileKind = 'title' | 'kind' | 'yours' | 'chain' | 'gone';
+export type TGamingProfileKind =
+  | 'title'
+  | 'kind'
+  | 'yours'
+  /** One of Yours taken from somebody's post in Community. */
+  | 'community'
+  | 'chain'
+  | 'gone';
 
 export interface IGamingProfileEntry {
   id: string;
@@ -70,17 +78,25 @@ const yoursEntry = (
 ): IGamingProfileEntry => ({
   id: yoursGamingProfileId(profile.id),
   name: profile.name,
-  kind: 'yours',
+  kind: profile.people ? 'community' : 'yours',
   group: 'yours',
-  hint: t('gaming.profiles.savedFrom', { game: profile.from }),
+  hint: profile.people
+    ? t('gaming.people.by', { author: profile.people.author })
+    : t('gaming.profiles.savedFrom', { game: profile.from }),
 });
 
-/** Every profile a game can start from: the listener's own first. */
+/**
+ * Every profile a game can start from: the listener's own first, those a
+ * game keeps from Community without Add to Yours left out of the list (they
+ * are still named where a game plays one, `gamingProfileEntry`).
+ */
 export const gamingProfileEntries = (
   yours: readonly IYoursGamingProfile[],
   t: Translate,
 ): IGamingProfileEntry[] => [
-  ...yours.map((profile) => yoursEntry(profile, t)),
+  ...yours
+    .filter(isListedGamingProfile)
+    .map((profile) => yoursEntry(profile, t)),
   ...FOOTSTEPS_PRESET_GROUPS.flatMap((group) =>
     READY_GAMING_PROFILES.filter((preset) => preset.group === group).map(
       (preset) => readyEntry(preset, t),
@@ -134,6 +150,7 @@ export const GAMING_KIND_LABEL_KEYS: Record<
   title: 'gaming.profile.kind.title',
   kind: 'gaming.profile.kind.kind',
   yours: 'gaming.profile.kind.yours',
+  community: 'gaming.profile.kind.community',
   chain: 'gaming.profile.kind.chain',
   gone: undefined,
 };

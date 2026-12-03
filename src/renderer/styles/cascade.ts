@@ -33,6 +33,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import './ConfigInspector.scss';
 import './RichPick.scss';
 import './Games.scss';
+import './GamingShare.scss';
+import './GamingShareActions.scss';
 import './App.scss';
 // The cover full screen changes behind, and the transitions it holds.
 import './WindowRefit.scss';
@@ -280,6 +282,11 @@ import './EngineKeyDialog.scss';
 // and checked against it winning a tie. A dialog's own rule that has to win
 // is written against the frame's class as well.
 import './DialogFrame.scss';
+// The Output card's own-effects switch and its spatial sound line. Each
+// reached the window only through its component, which placed it after
+// every sheet above; listed here at that same place, so no tie changes.
+import './OutputOwnEffects.scss';
+import './OutputSpatialSound.scss';
 // After the window's own sheets: the tooltip layer is installed by
 // `index.tsx` once the whole tree is imported, and its bubble floats over
 // every surface. The crash screen stays last of all.

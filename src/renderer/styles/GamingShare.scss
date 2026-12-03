@@ -1,0 +1,420 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// Sharing Gaming profiles in the Gaming Lab (the mockup Ivan approved on
+// 2026-12-03): the profiles page split into the list and one profile's
+// details, and the people groups and their marks. The Share menu, the bar
+// while a shared profile is tried and the Forum card are in
+// `GamingShareActions.scss`.
+//
+// Everything is drawn from the Lab's own surfaces (`Games.scss`): the flat
+// studio tile, the kind's hue as the art, small spaced capitals for words
+// that label. No edge, no shadow.
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+@use 'libraryTokens' as *;
+@use 'gamingKinds' as *;
+
+// ---- The page: the list, and one profile beside it ------------------------
+
+// The details stand beside the list where both fit at a reading width, and
+// cover it where they do not, opened by a press and closed by their ×.
+.gaming-profiles {
+  container: gaming-profiles / inline-size;
+}
+
+.gaming-profiles__split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.gaming-profiles__list {
+  display: grid;
+  min-width: 0;
+  gap: 18px;
+}
+
+.gaming-profiles__import {
+  gap: 6px;
+  margin-left: auto;
+
+  > svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+// The people pills and FluidEQ's own are set apart by a hairline before
+// each group's first, so the eye reads three families on one line.
+.gaming-filter.starts-group {
+  position: relative;
+  margin-left: 9px;
+
+  &::before {
+    position: absolute;
+    top: 25%;
+    bottom: 25%;
+    left: -7px;
+    width: 1px;
+    background: $menu-rule;
+    content: '';
+  }
+}
+
+.gaming-profiles__section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.gaming-profiles__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: $text-muted;
+  font-size: $text-small;
+  line-height: 1.45;
+
+  p {
+    margin: 0;
+  }
+}
+
+// One card at a time is the one the panel speaks for: its kind's ink drawn
+// round it inside the tile, never a shadow under it.
+.gaming-profile.is-pickable {
+  position: relative;
+}
+
+.gaming-profile.is-selected {
+  background: $studio-raise;
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in srgb, var(--kind-ink) 65%, transparent);
+}
+
+// The name is the card's one press, its hit area stretched over the tile;
+// the actions sit above it so each keeps its own press.
+.gaming-profile__open {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: '';
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid $text-accent;
+      outline-offset: -2px;
+    }
+  }
+}
+
+.gaming-profile.is-pickable .gaming-profile__actions,
+.gaming-profile.is-pickable .gaming-mark {
+  position: relative;
+  z-index: 1;
+}
+
+.gaming-profile__people {
+  gap: 10px;
+  color: $text-muted;
+}
+
+.gaming-profile__replies {
+  font-variant-numeric: tabular-nums;
+}
+
+// A word at the end of a head: a FluidEQ pick, a profile in Community.
+.gaming-mark {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: $radius-pill;
+  background: color-mix(in srgb, $edge-tint 8%, transparent);
+  color: $studio-t2;
+  font-size: $text-eyebrow;
+  font-weight: $weight-semibold;
+  @include tracking(0.07em);
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  &.is-pick {
+    background: color-mix(in srgb, $secondary-default 16%, transparent);
+    color: $text-accent;
+  }
+
+  &.is-listed {
+    background: color-mix(in srgb, $active 16%, transparent);
+    color: $active-ink;
+  }
+}
+
+// ---- The details panel ----------------------------------------------------
+
+.gaming-details {
+  --kind: #{$secondary-default};
+  --kind-ink: color-mix(in srgb, var(--kind) 80%, #{$text-primary});
+
+  display: none;
+  min-width: 0;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px;
+  border-radius: $radius-l;
+  // The kind's hue as light from the top left, as on the card's art, so the
+  // panel is the same profile at a larger size.
+  background:
+    radial-gradient(
+      140% 60% at 0% 0%,
+      color-mix(in srgb, var(--kind) 14%, transparent),
+      transparent 70%
+    ),
+    $studio-surface;
+  @include gaming-kind-hue;
+  @include animate(fade-in);
+}
+
+// Narrow: the panel takes the list's place while it is open.
+.gaming-profiles.is-open {
+  .gaming-profiles__list {
+    display: none;
+  }
+
+  .gaming-details {
+    display: flex;
+  }
+}
+
+@container gaming-profiles (min-width: #{$bp-two-column}) {
+  .gaming-profiles__split {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
+  }
+
+  .gaming-profiles.is-open .gaming-profiles__list,
+  .gaming-profiles__list {
+    display: grid;
+  }
+
+  .gaming-details {
+    position: sticky;
+    top: 0;
+    display: flex;
+    max-height: calc(100vh - 160px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .gaming-details__close {
+    display: none;
+  }
+}
+
+.gaming-details__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.gaming-details__glyph {
+  width: 52px;
+  height: 52px;
+
+  > svg {
+    width: 27px;
+    height: 27px;
+  }
+}
+
+.gaming-details__names {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 3px;
+  min-width: 0;
+}
+
+.gaming-details__name {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: $text-primary;
+  font-size: $text-lead;
+  font-weight: $weight-bold;
+  line-height: 1.25;
+}
+
+.gaming-details__hint {
+  color: $text-faint;
+  font-size: $text-small;
+  line-height: 1.4;
+}
+
+.gaming-details__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 4px;
+  color: $text-muted;
+  font-size: $text-small;
+}
+
+.gaming-details__close {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: $control-height-xs;
+  height: $control-height-xs;
+  padding: 0;
+  border-radius: $radius-pill;
+  cursor: pointer;
+  @include button-plain;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+// The curve drawn large: the line in the kind's ink over its own soft
+// floor, the plot the card shows at a glance, here to be read.
+.gaming-details__curve {
+  padding: 10px 12px 8px;
+  border-radius: $radius-m;
+  background: color-mix(in srgb, var(--kind) 7%, transparent);
+
+  .gaming-profile__curve {
+    height: 92px;
+  }
+}
+
+.gaming-details__part {
+  display: grid;
+  gap: 8px;
+}
+
+.gaming-details__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  .gaming-profile__tag {
+    padding: 4px 10px;
+    border-radius: $radius-pill;
+    background: color-mix(in srgb, var(--kind) 12%, transparent);
+    color: var(--kind-ink);
+    text-transform: none;
+    @include tracking(0.01em);
+    font-size: $text-small;
+  }
+}
+
+.gaming-details__stages {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    color: $text-primary;
+    font-size: $text-small;
+    overflow-wrap: anywhere;
+  }
+
+  .gaming-dot {
+    flex: 0 0 auto;
+    background: var(--kind-ink);
+  }
+}
+
+.gaming-details__used {
+  margin: 0;
+  color: $active-ink;
+  font-size: $text-small;
+}
+
+.gaming-details__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.gaming-details__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin-top: -6px;
+
+  .gaming-profile__ask {
+    flex-basis: 100%;
+  }
+}
+
+// A quiet press that reads as a link: its glyph and its word, no face.
+.gaming-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: $text-muted;
+  font: inherit;
+  font-size: $text-small;
+  cursor: pointer;
+  transition: $transition-control;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: $text-primary;
+  }
+
+  &.is-danger:hover,
+  &.is-danger:focus-visible {
+    color: $ink-removed;
+  }
+}
+
+// The presets' panel caps itself at 560px for a dialog; in the details it
+// runs the panel's width, or its hairline stops short of every other part.
+.gaming-details .preset-post {
+  max-width: none;
+  margin-top: 2px;
+}

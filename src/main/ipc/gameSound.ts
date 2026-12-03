@@ -36,15 +36,15 @@ import {
 } from '../gameSound';
 import { TGameSoundPart, tunedGameParts } from '../../common/gameSoundParts';
 import type { IMainSession } from '../mainSession';
-import putPresetInState from '../presetIntoState';
 import { getAutomaticPresetName } from '../profileStore';
-import { userMessageOf } from '../refusal';
 import { ownPreset } from '../songSoundLoan';
 import type { IReplySink } from './profiles';
 import onWindowMessage from './windowMessages';
 import { asGameId, asSeed } from './gameSoundValues';
 import { createGameSounds, registerGameCopySoundIpc } from './gameCopySound';
 import settleGameCopyFiles from '../gameCopyLoad';
+import type { TGameTrials } from '../gameTrials';
+import createGameSoundPlay from './gameSoundPlay';
 
 export interface IGameSoundIpcDeps {
   state: IState;
@@ -54,6 +54,8 @@ export interface IGameSoundIpcDeps {
   presetDirForDevice: TPresetDirForDevice;
   loans: TGameLoans;
   yours: TYoursGamingProfiles;
+  /** Community profiles being tried on a game (`gameTrials.ts`). */
+  trials: TGameTrials;
   runProfileMutation: (work: () => Promise<void>) => Promise<void>;
   attachPresetToActiveDevice: (presetName: string) => void;
   createEmptyProfileForActiveDevice: () => void;
@@ -78,42 +80,25 @@ export interface IGameSoundIpcDeps {
  * when the game is over (`gameSound.ts`).
  *
  * Every handler here changes which profile an output plays, so each runs in
- * the same queue as the profile picker's (`runProfileMutation`): a game coming
- * to the front while the listener loads a profile must not interleave with it
- * and leave one output's sound attached as another's.
+ * the same queue as the profile picker's (`gameSoundPlay.ts`).
  */
-export const registerGameSoundIpc = ({
-  state,
-  session,
-  deviceProfileSettings,
-  userDataDir,
-  presetDirForDevice,
-  loans,
-  yours,
-  runProfileMutation,
-  attachPresetToActiveDevice,
-  createEmptyProfileForActiveDevice,
-  getCurrentPreset,
-  hydrateActiveConvolution,
-  notifyOutputStateChanged,
-  handleUpdate,
-  handleError,
-}: IGameSoundIpcDeps) => {
-  /** A profile file put on as the live sound and attached to the output. */
-  const playProfile = async (
-    event: IReplySink,
-    channel: ChannelEnum,
-    presetName: string,
-    dir: string,
-  ) => {
-    putPresetInState(state, session, fetchPreset(presetName, dir));
-    hydrateActiveConvolution();
-    attachPresetToActiveDevice(presetName);
-    await handleUpdate(event, channel, true);
-    // The window holds its own copy of every layer and of the rack; it reads
-    // them again exactly as it does when the output itself changes.
-    notifyOutputStateChanged();
-  };
+export const registerGameSoundIpc = (deps: IGameSoundIpcDeps) => {
+  const {
+    state,
+    session,
+    deviceProfileSettings,
+    userDataDir,
+    presetDirForDevice,
+    loans,
+    yours,
+    trials,
+    createEmptyProfileForActiveDevice,
+    getCurrentPreset,
+    notifyOutputStateChanged,
+    handleUpdate,
+    handleError,
+  } = deps;
+  const { playProfile, onGameMessage } = createGameSoundPlay(deps);
 
   const { musicSound, copySound } = createGameSounds({
     state,
@@ -178,23 +163,6 @@ export const registerGameSoundIpc = ({
       return;
     }
     await handleUpdate(event, channel, false);
-  };
-
-  const onGameMessage = (
-    channel: ChannelEnum,
-    work: (event: Electron.IpcMainEvent, args: unknown[]) => Promise<void>,
-  ) => {
-    onWindowMessage(channel, (event, arg) => {
-      const args: unknown[] = Array.isArray(arg) ? arg : [];
-      runProfileMutation(async () => {
-        try {
-          await work(event, args);
-        } catch (error) {
-          log.error(`Game sound: ${channel} failed`, error);
-          handleError(event, channel, ErrorCode.FAILURE, userMessageOf(error));
-        }
-      }).catch(() => undefined);
-    });
   };
 
   /**
@@ -315,6 +283,7 @@ export const registerGameSoundIpc = ({
       }
       const dir = presetDirForDevice(deviceId);
       const copy = gameCopyName(gameId);
+      await trials.recover(gameId, dir);
       if (
         !doesPresetExist(copy, dir) &&
         !(await makeCopy(gameId, seed, deviceId, dir, 'game-copy'))
@@ -367,6 +336,9 @@ export const registerGameSoundIpc = ({
       }
       const dir = presetDirForDevice(deviceId);
       const copy = gameCopyName(gameId);
+      // A profile picked, or the copy reset, ends any trial without putting
+      // its backup back: the new seed is the sound asked for now.
+      await trials.drop(gameId, dir);
       if (!(await makeCopy(gameId, seed, deviceId, dir, 'game-reset'))) {
         handleError(event, channel, ErrorCode.PRESET_FILE_ERROR);
         return;
@@ -401,18 +373,19 @@ export const registerGameSoundIpc = ({
       session.activeAudioDeviceId,
       ...Object.keys(deviceProfileSettings.assignments),
     ]);
-    const deletions = [...devices]
+    const dirs = [...devices]
       .filter((deviceId) => deviceId !== '')
-      .map((deviceId) => presetDirForDevice(deviceId))
-      .flatMap((dir) =>
-        names
-          .filter((name) => doesPresetExist(name, dir))
-          .map((name) =>
-            deletePreset(name, dir).catch((error) => {
-              log.error('Game sound: a copy could not be deleted', dir, error);
-            }),
-          ),
-      );
+      .map((deviceId) => presetDirForDevice(deviceId));
+    await Promise.all(dirs.map((dir) => trials.drop(gameId, dir)));
+    const deletions = dirs.flatMap((dir) =>
+      names
+        .filter((name) => doesPresetExist(name, dir))
+        .map((name) =>
+          deletePreset(name, dir).catch((error) => {
+            log.error('Game sound: a copy could not be deleted', dir, error);
+          }),
+        ),
+    );
     await Promise.all(deletions);
   });
 

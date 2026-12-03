@@ -190,6 +190,17 @@ export interface IForumTopic extends IForumTopicSummary {
  */
 export const FORUM_PRESETS_BOARD = 'presets';
 
+/**
+ * The Gaming presets board's slug, beside Presets: a shared Gaming profile
+ * is a post there (Ivan, 2026-12-03), held to the same rules — one name per
+ * post, the author's own to take out, update or delete.
+ */
+export const FORUM_GAMING_PRESETS_BOARD = 'gaming-presets';
+
+/** A board whose posts carry a code Community lists. */
+export const isCommunityBoard = (board: string): boolean =>
+  board === FORUM_PRESETS_BOARD || board === FORUM_GAMING_PRESETS_BOARD;
+
 export interface IForumTopicPage {
   topics: IForumTopicSummary[];
   total: number;

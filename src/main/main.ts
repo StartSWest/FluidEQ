@@ -118,6 +118,8 @@ import { registerMotionPreferenceIpc } from './ipc/motionPreference';
 import registerClipboardTextIpc from './ipc/clipboardText';
 import { registerGamesIpc } from './ipc/games';
 import { registerGameSoundIpc } from './ipc/gameSound';
+import registerGamingShareIpc from './ipc/gamingShare';
+import { createGameTrials } from './gameTrials';
 import {
   createGameLoans,
   createYoursGamingProfiles,
@@ -589,7 +591,7 @@ registerSmartEqStepIpc({
   handleError,
   applyingLayer: profiles.applyingLayer,
 });
-registerGameSoundIpc({
+const gameSoundDeps = {
   state,
   session,
   deviceProfileSettings,
@@ -597,6 +599,7 @@ registerGameSoundIpc({
   presetDirForDevice: profiles.presetDirForDevice,
   loans: gameLoans,
   yours: yoursGamingProfiles,
+  trials: createGameTrials(),
   runProfileMutation: profiles.runProfileMutation,
   attachPresetToActiveDevice: profiles.attachPresetToActiveDevice,
   createEmptyProfileForActiveDevice: profiles.createEmptyProfileForActiveDevice,
@@ -605,7 +608,9 @@ registerGameSoundIpc({
   notifyOutputStateChanged,
   handleUpdate,
   handleError,
-});
+};
+registerGameSoundIpc(gameSoundDeps);
+registerGamingShareIpc(gameSoundDeps, getMainWindow);
 
 registerSongEqHandlers(userDataDir);
 // One store for Auto EQ's song and album sounds, read by the song that plays

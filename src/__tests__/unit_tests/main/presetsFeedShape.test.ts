@@ -13,14 +13,22 @@ Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-l
  * posts that carry a code, a post closed by its author left out.
  */
 
-import { readPresetFeed } from '../../../common/presetShare/presetCommunity';
+import {
+  readGamingFeed,
+  readPresetFeed,
+} from '../../../common/presetShare/presetCommunity';
 
 // The workflow's own script, run here exactly as the Action runs it.
-const { shapePresets, codeIn } =
+const { shapePresets, shapeGamingPresets, codeIn, gamingCodeIn } =
   // eslint-disable-next-line @typescript-eslint/no-var-requires, global-require -- a CommonJS file outside src, required as the workflow requires it.
   require('../../../../.github/scripts/presets-feed.cjs') as {
     shapePresets: (raw: unknown, generatedAt: string) => { presets: unknown[] };
+    shapeGamingPresets: (
+      raw: unknown,
+      generatedAt: string,
+    ) => { presets: unknown[] };
     codeIn: (text: unknown) => string | null;
+    gamingCodeIn: (text: unknown) => string | null;
   };
 
 const CODE = `FQP1.${'Ab3_-x'.repeat(10)}`;
@@ -198,5 +206,58 @@ describe('finding the code in a post', () => {
     expect(codeIn('No preset here')).toBeNull();
     expect(codeIn(`xFQP1.${'A'.repeat(20)}`)).toBeNull();
     expect(codeIn(undefined)).toBeNull();
+  });
+});
+
+describe('the Gaming presets file the workflow writes beside it', () => {
+  const GAMING = `FQG1.${'Gm4_-q'.repeat(1500)}`;
+  const gamingPost = (fields: Record<string, unknown> = {}) =>
+    discussion({
+      number: 77,
+      url: URL_OF(77),
+      title: 'Ranked nights',
+      body: `**Ranked nights**\n\`\`\`fluideq-gaming\n${GAMING}\n\`\`\``,
+      bodyText: `Ranked nights ${GAMING}`,
+      category: { slug: 'gaming-presets' },
+      ...fields,
+    });
+
+  it('lists a Gaming presets post with a profile code, longer than a preset’s', () => {
+    expect(GAMING.length).toBeGreaterThan(4000);
+    const feed = shapeGamingPresets(
+      { discussions: [gamingPost(), discussion()] },
+      'now',
+    );
+    const read = readGamingFeed(feed);
+    expect(read?.map((one) => [one.post, one.code])).toEqual([[77, GAMING]]);
+    // The control: the Presets file of the same forum holds only the preset.
+    expect(
+      readPresetFeed(
+        shapePresets({ discussions: [gamingPost(), discussion()] }, 'now'),
+      )?.map((one) => one.post),
+    ).toEqual([41]);
+  });
+
+  it('never takes a preset’s code on the Gaming board, nor a profile’s on Presets', () => {
+    const crossed = shapeGamingPresets(
+      {
+        discussions: [
+          gamingPost({
+            body: `\`\`\`fluideq-preset\n${CODE}\n\`\`\``,
+            bodyText: CODE,
+          }),
+        ],
+      },
+      'now',
+    );
+    expect(crossed.presets).toEqual([]);
+    expect(
+      shapePresets(
+        { discussions: [discussion({ body: GAMING, bodyText: GAMING })] },
+        'now',
+      ).presets,
+    ).toEqual([]);
+    expect(gamingCodeIn(`see ${GAMING}.`)).toBe(GAMING);
+    expect(gamingCodeIn(`see ${CODE}.`)).toBeNull();
   });
 });

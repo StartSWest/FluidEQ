@@ -6,9 +6,8 @@ import { openForumTopic } from '../../forum/presetTopic';
 import MenuIcon from '../../icons/MenuIcon';
 import { useTranslation } from '../../utils/I18nContext';
 import PeopleLikes from './PeopleLikes';
-import { ensurePeople } from './peoplePresets';
 import shareDay from './peopleText';
-import useForumPost from './useForumPost';
+import useForumPost, { type IForumPostSource } from './useForumPost';
 
 interface IForumPostPanelProps {
   /** The discussion's number on GitHub. */
@@ -17,6 +16,8 @@ interface IForumPostPanelProps {
   url?: string;
   /** The listener's own post: no Like, no Report. */
   isOwn: boolean;
+  /** The board's file, where it is not Presets' (`IForumPostSource`). */
+  source?: IForumPostSource;
 }
 
 /**
@@ -33,16 +34,16 @@ interface IForumPostPanelProps {
  * comment is written. Report opens the post on GitHub itself, whose own
  * report is what reaches its moderators. Nothing here asks FluidEQ's server.
  */
-const ForumPostPanel = ({ post, url, isOwn }: IForumPostPanelProps) => {
+const ForumPostPanel = ({ post, url, isOwn, source }: IForumPostPanelProps) => {
   const { t, locale } = useTranslation();
-  const { shown, isSignedIn, like } = useForumPost(post);
+  const { shown, isSignedIn, like, ensure } = useForumPost(post, source);
   const [isVoting, setVoting] = useState(false);
 
   // Signed out, the counts are the community file's: asked for here too, as
   // the notes of a preset of the listener's open with no tab having asked.
   useEffect(() => {
-    ensurePeople().catch(() => undefined);
-  }, []);
+    ensure().catch(() => undefined);
+  }, [ensure]);
 
   const label = isOwn
     ? t('presetCommunity.yourPost')

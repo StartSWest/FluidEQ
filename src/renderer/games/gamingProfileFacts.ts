@@ -30,14 +30,18 @@ import {
   gameCurveForProfile,
   gameCurveOfVoicing,
   IGameCurve,
+  type TGameCurveId,
 } from '../../common/dsp/gameCurves';
+import type { ISharedGamingProfile } from '../../common/gamingShare/gamingShareCode';
 import { roomPresetOf } from '../../common/dsp/roomPresets';
 import {
   gamingProfileRef,
   IYoursSoundSummary,
   readyGamingChain,
 } from '../../common/gaming';
+import type { IDspSettings } from '../../common/dsp/chain';
 import type { Translate } from '../../common/i18n';
+import { rackStageNames } from '../eq/ownPresets/share/presetShareText';
 import type { TranslationKey } from '../../common/i18n/en';
 
 /** The picture a card wears: the kind of game, never the same controller. */
@@ -210,4 +214,58 @@ export const matchesSearch = (
   query: string,
 ): boolean => {
   return searchMatcher(query)(words.join(' '));
+};
+
+/**
+ * The rack's stages a shared profile's card and details list after its facts:
+ * every stage but the Game filter and the Room, which the facts already say
+ * in their own words ("Footsteps +9 dB", "No Room") — listed again by stage
+ * name they read as two more things it switches on.
+ */
+export const sharedRackStages = (dsp: IDspSettings, t: Translate): string[] => {
+  const saidByFacts = new Set([t('dsp.footsteps.title'), t('dsp.room.title')]);
+  return rackStageNames(dsp, t).filter((name) => !saidByFacts.has(name));
+};
+
+/** The picture a game curve's kind wears, for a profile somebody shared. */
+const CURVE_GLYPHS: Record<TGameCurveId, TGamingProfileGlyph> = {
+  competitive: 'competitive',
+  battle: 'battle',
+  tactical: 'tactical',
+  moba: 'topDown',
+  hots: 'topDown',
+  rpg: 'worlds',
+  story: 'story',
+  any: 'room',
+};
+
+/**
+ * The facts of a profile somebody shared (`gamingShareCode.ts`), read from
+ * the code alone as one of Yours is read from its saved sound, with the Room
+ * said either way: the person taking it has to know whether it switches
+ * their Room on, and the code says which room.
+ */
+export const sharedProfileFacts = (
+  profile: Pick<ISharedGamingProfile, 'dsp' | 'curve'>,
+  t: Translate,
+): IGamingProfileFacts => {
+  const { dsp } = profile;
+  const { enabled, lift, voices, environment } = dsp.footsteps;
+  const facts = yoursProfileFacts({
+    ...(profile.curve ? { curveId: profile.curve.voicingId } : {}),
+    ...(dsp.presetId ? { chainId: dsp.presetId } : {}),
+    ...(enabled ? { footsteps: { lift, voices, environment } } : {}),
+  });
+  const room = dsp.room.enabled ? roomPresetOf(dsp.room.presetId) : undefined;
+  return {
+    ...facts,
+    glyph: facts.curve ? CURVE_GLYPHS[facts.curve.curveId] : 'room',
+    roomNote: dsp.room.enabled
+      ? t('gaming.people.roomOn', {
+          room: room
+            ? t(room.labelKey as TranslationKey)
+            : t('gaming.people.roomCustom'),
+        })
+      : t('gaming.people.roomOff'),
+  };
 };

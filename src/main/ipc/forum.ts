@@ -1,6 +1,7 @@
 import { BrowserWindow, ipcMain } from 'electron';
 import {
   FORUM_BODY_MAX,
+  FORUM_GAMING_PRESETS_BOARD,
   FORUM_PRESETS_BOARD,
   FORUM_SEARCH_MAX,
   FORUM_TITLE_MAX,
@@ -21,7 +22,9 @@ import { unsharePresetLink } from '../sharedPresets';
 import { FORUM_CONFIG, type IForumConfig } from '../forum/forumConfig';
 import ForumError from '../forum/forumError';
 import {
+  FORUM_GAMING_FEED,
   FORUM_PRESET_FEED,
+  readGamingFeed,
   readPresetFeed,
   type TPresetFeedFetch,
 } from '../../common/presetShare/presetCommunity';
@@ -83,6 +86,7 @@ const CHANNELS = [
   'forum-mark-answer',
   'forum-preview',
   FORUM_PRESET_FEED,
+  FORUM_GAMING_FEED,
   'forum-preset-closed',
   'forum-preset-code',
   'forum-preset-delete',
@@ -96,6 +100,8 @@ const isPostNumber = (value: unknown): value is number =>
   value <= 1_000_000_000;
 /** A preset code as the app writes it (`presetShareCode.ts`). */
 const SHARE_CODE = /^FQP\d{1,3}\.[A-Za-z0-9_-]{8,4000}$/;
+/** A Gaming profile's code (`gamingShareCode.ts`). */
+const GAMING_CODE = /^FQG\d{1,3}\.[A-Za-z0-9_-]{8,12000}$/;
 
 /** GitHub's node ids: a type prefix and base64url. */
 const NODE_ID = /^[A-Za-z0-9_=-]{4,120}$/;
@@ -219,10 +225,37 @@ export const registerForumIpc = ({
     logger,
   });
 
-  // One name per preset in Community (`presetNames.ts`).
+  const gamingFeed = createJsonFeed(
+    config.gamingPresetsUrl,
+    (payload) => {
+      const presets = readGamingFeed(payload);
+      if (!presets) {
+        throw new ForumError(
+          'rejected',
+          'gaming-presets.json is not the feed.',
+        );
+      }
+      return presets;
+    },
+    fetchImpl,
+    [],
+  );
+
+  // One name per preset in Community (`presetNames.ts`), and one per Gaming
+  // profile on its own board: the two lists are apart, so a game's profile
+  // may share a name with a music preset.
   const presetNames = createPresetNameGuard(async () =>
     (await presetFeed.load()).map((preset) => preset.title),
   );
+  const gamingNames = createPresetNameGuard(async () =>
+    (await gamingFeed.load()).map((preset) => preset.title),
+  );
+  const namesFor = (board: string) => {
+    if (board === FORUM_PRESETS_BOARD) {
+      return presetNames;
+    }
+    return board === FORUM_GAMING_PRESETS_BOARD ? gamingNames : undefined;
+  };
 
   const guard = async <T>(work: () => Promise<T>): Promise<TForumResult<T>> => {
     try {
@@ -328,12 +361,13 @@ export const registerForumIpc = ({
       }
       const title = text(input.title, FORUM_TITLE_MAX);
       const body = text(input.body, FORUM_BODY_MAX);
-      if (board !== FORUM_PRESETS_BOARD) {
+      const names = namesFor(board);
+      if (!names) {
         return service.createTopic(board, title, body);
       }
-      await presetNames.assertFree(title);
+      await names.assertFree(title);
       const created = await service.createTopic(board, title, body);
-      presetNames.remember(title);
+      names.remember(title);
       return created;
     }),
   );
@@ -395,6 +429,15 @@ export const registerForumIpc = ({
     }
   });
 
+  ipcMain.handle(FORUM_GAMING_FEED, async (): Promise<TPresetFeedFetch> => {
+    try {
+      return { ok: true, presets: await gamingFeed.load() };
+    } catch (error) {
+      logger?.warn(`Community Gaming profiles could not be read: ${error}`);
+      return { ok: false, problem: 'offline' };
+    }
+  });
+
   ipcMain.handle(
     'forum-preset-closed',
     (_event, number: unknown, closed: unknown) =>
@@ -413,7 +456,7 @@ export const registerForumIpc = ({
         if (
           !isPostNumber(number) ||
           typeof code !== 'string' ||
-          !SHARE_CODE.test(code)
+          !(SHARE_CODE.test(code) || GAMING_CODE.test(code))
         ) {
           throw new ForumError('rejected', 'Malformed preset post.');
         }

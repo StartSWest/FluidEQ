@@ -14,10 +14,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // that tunes the music. What is new here is the list, the header that says
 // where a game's copy came from, and the word "tuned".
 
-@use 'sass:list';
 @use 'color' as *;
 @use 'constant' as *;
 @use 'dialog' as dialog;
+@use 'gamingKinds' as *;
 @use 'motion' as *;
 @use 'theme' as *;
 @use 'libraryTokens' as *;
@@ -632,30 +632,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
   gap: 12px;
-
-  // A profile of Yours carries Rename and Delete beside Use: wide enough for
-  // the three on one line.
-  &.is-yours {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-  }
 }
-
-// Each kind of game wears a colour of its own, on its icon and its curve
-// (Ivan, 2026-11-04: "add icons with colors so they are more appealing"):
-// forty-two cards in the accent alone read as one card repeated. The
-// palette's own hues, one per glyph, far enough apart on the wheel that two
-// kinds side by side never read as one.
-$gaming-kind-colours: (
-  'competitive': $red,
-  'battle': $amber,
-  'tactical': $analogous-2,
-  'story': $triadic-1,
-  'room': $neon-cyan,
-  'topDown': list.nth($lagoon, 6),
-  'worlds': $neon-lime,
-  'speed': $neon-yellow,
-  'impact': $triadic-2,
-);
 
 .gaming-profile {
   // The ink is the kind's hue drawn toward this theme's text, so a neon
@@ -674,11 +651,7 @@ $gaming-kind-colours: (
   background: $studio-surface;
   transition: $transition-control;
 
-  @each $kind, $colour in $gaming-kind-colours {
-    &[data-kind='#{$kind}'] {
-      --kind: #{$colour};
-    }
-  }
+  @include gaming-kind-hue;
 
   &:hover,
   &:focus-within {

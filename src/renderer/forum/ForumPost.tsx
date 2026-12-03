@@ -6,6 +6,7 @@ import ForumGlyph from './ForumGlyph';
 import { deletePost, editPost, markAnswer, vote } from './forumStore';
 import { absoluteTime, relativeTime } from './forumTime';
 import GithubHtml from './GithubHtml';
+import PostGamingCard from './PostGamingCard';
 import PostPresetCard from './PostPresetCard';
 import PostComposer from './PostComposer';
 
@@ -26,6 +27,8 @@ interface IForumPostProps {
    * asks in place.
    */
   onDeleteTopic?: () => void;
+  /** The topic's number, on its opening post alone (`PostGamingCard`). */
+  topicNumber?: number;
   className?: string;
 }
 
@@ -45,6 +48,7 @@ export default function ForumPost({
   isNew = false,
   onReply,
   onDeleteTopic,
+  topicNumber,
   className,
 }: IForumPostProps) {
   const { t, locale } = useTranslation();
@@ -135,7 +139,14 @@ export default function ForumPost({
           {/* A shared preset in the post, as a card to take it with. Not on
               a post a moderator hid until it is shown. */}
           {!(post.minimized && !revealed) && (
-            <PostPresetCard html={post.bodyHtml} author={post.author.login} />
+            <>
+              <PostPresetCard html={post.bodyHtml} author={post.author.login} />
+              <PostGamingCard
+                html={post.bodyHtml}
+                author={post.author.login}
+                topic={topicNumber}
+              />
+            </>
           )}
         </>
       )}

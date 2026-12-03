@@ -1,5 +1,5 @@
 import {
-  FORUM_PRESETS_BOARD,
+  isCommunityBoard,
   type IForumBoard,
   type IForumComment,
   type IForumPost,
@@ -253,7 +253,7 @@ export const readTopic = (
   // GitHub lets an author edit a discussion but not delete it, so the delete
   // goes through FluidEQ's site, which checks this same authorship again.
   const ownPreset =
-    summary.board === FORUM_PRESETS_BOARD && bool(node.viewerDidAuthor);
+    isCommunityBoard(summary.board) && bool(node.viewerDidAuthor);
   return {
     ...summary,
     post,

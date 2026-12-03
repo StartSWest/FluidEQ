@@ -47,6 +47,17 @@ import {
   gamingStageSection,
   TGamingStage,
 } from './gamingStages';
+import {
+  ensureGamingPeople,
+  findGamingPeople,
+  isGamingPeopleId,
+  useGamingPeople,
+} from './people/gamingPeople';
+import {
+  forgetTrialFor,
+  tryOnGame,
+  useGamingTrial,
+} from './people/gamingTrial';
 import { putGameSoundOn, putMusicSoundBack } from './useGameSound';
 import {
   sayGameCopyChanged,
@@ -89,6 +100,9 @@ const GamingGamePanel = ({
   const [stage, setStage] = useState<TGamingStage>('footsteps');
   const [busy, setBusy] = useState(false);
   const copySound = useGameCopySound(game.id, profileId, isLoaded);
+  const people = useGamingPeople();
+  const trial = useGamingTrial();
+  const trying = trial?.gameId === game.id ? trial.shared : undefined;
 
   const run = (work: () => Promise<void>) => {
     setBusy(true);
@@ -113,9 +127,21 @@ const GamingGamePanel = ({
     });
 
   const pickProfile = (id: string) => {
-    if (id === profileId) {
+    // A Community profile is tried first, never made the game's at once
+    // (Ivan accepted the call on 2026-12-03); the bar over the Lab keeps it.
+    if (isGamingPeopleId(id)) {
+      const shared = findGamingPeople(id);
+      if (shared && shared.id !== trying?.id) {
+        run(() => tryOnGame(game, shared, rack, isLoaded));
+      }
       return;
     }
+    if (id === profileId && !trying) {
+      return;
+    }
+    // Another profile picked over a trial: the copy is made from it again,
+    // and main lets the trial's backup go with the reset.
+    forgetTrialFor(game.id);
     updateGameProfile(game.id, { profileId: id });
     startFrom(id);
   };
@@ -175,6 +201,14 @@ const GamingGamePanel = ({
             disabled={busy}
             isModified={tuned.length > 0}
             onRevert={() => startFrom(profileId)}
+            community={{
+              gameName: game.name,
+              people: people.profiles,
+              trying,
+              onOpen: () => {
+                ensureGamingPeople().catch(() => undefined);
+              },
+            }}
           />
         }
         actions={

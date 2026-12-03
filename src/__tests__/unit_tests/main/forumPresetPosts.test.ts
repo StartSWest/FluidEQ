@@ -26,6 +26,7 @@ const CONFIG: IForumConfig = {
   feedUrl: 'https://example.test/discussions.json',
   issuesUrl: 'https://example.test/issues.json',
   presetsUrl: 'https://example.test/presets.json',
+  gamingPresetsUrl: 'https://example.test/gaming-presets.json',
   clientId: 'Iv23liTestClient01',
   tokenUrl: 'https://example.test/github-token',
 };

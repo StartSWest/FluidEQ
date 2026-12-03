@@ -129,7 +129,7 @@ export const withSharedProfileNames = (
   return out as unknown as IDspSettings;
 };
 
-const toBase64Url = (bytes: Uint8Array): string => {
+export const toBase64Url = (bytes: Uint8Array): string => {
   let binary = '';
   bytes.forEach((byte) => {
     binary += String.fromCharCode(byte);
@@ -140,7 +140,9 @@ const toBase64Url = (bytes: Uint8Array): string => {
     .replace(/=+$/, '');
 };
 
-const fromBase64Url = (text: string): Uint8Array<ArrayBuffer> | undefined => {
+export const fromBase64Url = (
+  text: string,
+): Uint8Array<ArrayBuffer> | undefined => {
   try {
     const binary = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
     return Uint8Array.from(binary, (char) => char.charCodeAt(0));
@@ -153,7 +155,7 @@ const fromBase64Url = (text: string): Uint8Array<ArrayBuffer> | undefined => {
  * Bytes through a compression stream, read as they come out and abandoned
  * past `cap`. Undefined for anything the stream refuses.
  */
-const through = async (
+export const through = async (
   bytes: Uint8Array<ArrayBuffer>,
   transform: CompressionStream | DecompressionStream,
   cap: number,

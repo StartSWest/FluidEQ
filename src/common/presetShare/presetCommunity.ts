@@ -44,6 +44,11 @@ const LABELS_MAX = 10;
 const COUNT_MAX = 100_000_000;
 /** A preset code as the app writes it, in any format a newer app may. */
 const SHARE_CODE = /^FQP\d{1,3}\.[A-Za-z0-9_-]{8,4000}$/;
+/**
+ * A Gaming profile's code (`gamingShareCode.ts`), on the Gaming presets
+ * board's file (`gaming-presets.json`): the same records, another code.
+ */
+const GAMING_CODE = /^FQG\d{1,3}\.[A-Za-z0-9_-]{8,12000}$/;
 /** A GitHub login, a bot's included; `ghost` is a deleted account. */
 const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})(?:\[bot\])?$/;
 /** Only a discussion on GitHub itself: the post Like and Review open. */
@@ -130,6 +135,7 @@ const readComment = (value: unknown): IForumPresetComment | undefined => {
  */
 export const readForumPreset = (
   value: unknown,
+  codePattern: RegExp = SHARE_CODE,
 ): IForumPresetRecord | undefined => {
   if (!isRecord(value)) {
     return undefined;
@@ -151,7 +157,7 @@ export const readForumPreset = (
     !isCount(value.votes) ||
     !isCount(value.replies) ||
     typeof code !== 'string' ||
-    !SHARE_CODE.test(code) ||
+    !codePattern.test(code) ||
     !Array.isArray(labels) ||
     labels.length > LABELS_MAX ||
     !Array.isArray(latest) ||
@@ -187,6 +193,7 @@ export const readForumPreset = (
  */
 export const readPresetFeed = (
   value: unknown,
+  codePattern: RegExp = SHARE_CODE,
 ): IForumPresetRecord[] | undefined => {
   if (
     !isRecord(value) ||
@@ -197,7 +204,7 @@ export const readPresetFeed = (
   }
   const seen = new Set<number>();
   return value.presets
-    .map(readForumPreset)
+    .map((entry) => readForumPreset(entry, codePattern))
     .filter((preset): preset is IForumPresetRecord => {
       if (!preset || seen.has(preset.post)) {
         return false;
@@ -253,5 +260,12 @@ export const matchesPeopleSearch = (
   return words.every((word) => haystack.includes(word));
 };
 
+/** `gaming-presets.json` read whole, as `readPresetFeed` reads its file. */
+export const readGamingFeed = (
+  value: unknown,
+): IForumPresetRecord[] | undefined => readPresetFeed(value, GAMING_CODE);
+
 /** The call the window makes of main (`main/ipc/forum.ts`). */
 export const FORUM_PRESET_FEED = 'forum-preset-feed';
+/** The same for the Gaming presets board. */
+export const FORUM_GAMING_FEED = 'forum-gaming-feed';

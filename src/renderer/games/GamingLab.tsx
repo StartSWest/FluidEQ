@@ -5,6 +5,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useState } from 'react';
+import type { ErrorDescription } from '../../common/errors';
+import { yoursGamingProfileId } from '../../common/gaming';
 import ListenedLatency from '../components/ListenedLatency';
 import { useRailWidth } from '../library/LibraryRailSplitter';
 import { useRailPinned } from '../widgets/StudioRail';
@@ -16,7 +18,13 @@ import GamingNowPlaying from './GamingNowPlaying';
 import GamingProfilesView from './GamingProfilesView';
 import { setGamesEnabled } from './gameProfiles';
 import { GAMING_RAIL_PINNED_KEY, GAMING_RAIL_WIDTH_KEY } from './gamingRail';
+import type { IGamingPeopleProfile } from './people/gamingPeople';
+import GamingTryingBar from './people/GamingTryingBar';
 import { useGameSound } from './useGameSound';
+import { sayGamingProfilesChanged } from './useGamingData';
+import { useFluidEqContext } from '../utils/FluidEqContext';
+import { addGamingProfile } from '../utils/gamingShareApi';
+import { deleteGamingProfile } from '../utils/gamingApi';
 
 /**
  * The Gaming Lab: the listener's games, each with a sound of its own copied
@@ -36,7 +44,15 @@ const GamingLab = () => {
     always: true,
   });
   const [view, setView] = useState<TGamingLabView>('games');
-  const [adding, setAdding] = useState<{ profileId?: string } | undefined>();
+  const { setGlobalError } = useFluidEqContext();
+  /**
+   * The dialog adding a game, with the profile it starts from. `kept` is a
+   * Community profile saved for this game alone (unlisted): Cancel lets it
+   * go again, so a closed dialog leaves nothing behind.
+   */
+  const [adding, setAdding] = useState<
+    { profileId?: string; kept?: string } | undefined
+  >();
   const [selected, setSelected] = useState<string | undefined>();
   const [isPinned, setPinned] = useRailPinned(GAMING_RAIL_PINNED_KEY);
   const railWidth = useRailWidth(GAMING_RAIL_WIDTH_KEY);
@@ -44,6 +60,22 @@ const GamingLab = () => {
   const showGame = (id: string) => {
     setSelected(id);
     setView('games');
+  };
+  const useShared = (shared: IGamingPeopleProfile) => {
+    addGamingProfile(
+      shared.code,
+      { post: shared.post, author: shared.author },
+      false,
+    )
+      .then((saved) => {
+        sayGamingProfilesChanged();
+        setAdding({
+          profileId: yoursGamingProfileId(saved.id),
+          kept: saved.id,
+        });
+        return saved;
+      })
+      .catch((error: unknown) => setGlobalError(error as ErrorDescription));
   };
 
   return (
@@ -81,6 +113,7 @@ const GamingLab = () => {
           />
         }
       >
+        <GamingTryingBar />
         {view === 'games' ? (
           <GamingGames
             shown={shown}
@@ -91,6 +124,12 @@ const GamingLab = () => {
           <GamingProfilesView
             games={profiles}
             onUse={(profileId) => setAdding({ profileId })}
+            onUseShared={useShared}
+            tryTarget={
+              playing
+                ? { game: playing, isLoaded: sounding?.id === playing.id }
+                : undefined
+            }
           />
         )}
       </GamingLabFrame>
@@ -103,7 +142,17 @@ const GamingLab = () => {
             setAdding(undefined);
             showGame(id);
           }}
-          onClose={() => setAdding(undefined)}
+          onClose={() => {
+            const { kept } = adding;
+            setAdding(undefined);
+            if (kept) {
+              deleteGamingProfile(kept)
+                .then(() => sayGamingProfilesChanged())
+                .catch((error: unknown) =>
+                  setGlobalError(error as ErrorDescription),
+                );
+            }
+          }}
         />
       )}
     </>

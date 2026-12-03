@@ -4,7 +4,11 @@ import { useCallback, useEffect, useState } from 'react';
 import type { IForumTopic } from '../../../common/forum/forumTypes';
 import type { IForumPresetComment } from '../../../common/presetShare/presetCommunity';
 import { useForum, watchForumAuth } from '../../forum/forumStore';
-import { refreshPostCounts, usePeoplePresets } from './peoplePresets';
+import {
+  ensurePeople,
+  refreshPostCounts,
+  usePeoplePresets,
+} from './peoplePresets';
 
 /** Comments a preset's notes show: the newest, as the file carries them. */
 const LATEST = 3;
@@ -20,6 +24,20 @@ export interface IForumPostView {
   canVote: boolean;
   /** Its node id on GitHub, which a 👍 is addressed to. */
   nodeId?: string;
+}
+
+/**
+ * Where a post's counts come from while GitHub is not asked: the file the
+ * window already holds for its board (`peoplePresets.ts` for Presets, the
+ * Gaming Lab's `gamingPeople.ts` for Gaming presets), and where a live
+ * answer is written back so every list shows the same number.
+ */
+export interface IForumPostSource {
+  held?: Pick<IForumPostView, 'votes' | 'replies' | 'latest'>;
+  isLoading: boolean;
+  refresh: (post: number, counts: { votes: number; replies: number }) => void;
+  /** The file asked for, the first time anything needs it. */
+  ensure: () => Promise<void>;
 }
 
 export type TForumPostState =
@@ -62,9 +80,16 @@ export const viewOfTopic = (topic: IForumTopic): IForumPostView => ({
  * is on it, so Like can be pressed here); signed out, the community file
  * the window already holds answers. `like` casts or takes back the 👍.
  */
-const useForumPost = (post: number) => {
+const useForumPost = (post: number, from?: IForumPostSource) => {
   const { auth } = useForum();
   const people = usePeoplePresets();
+  const source: IForumPostSource = from ?? {
+    held: people.presets.find((preset) => preset.post === post),
+    isLoading: people.state === 'loading',
+    refresh: refreshPostCounts,
+    ensure: ensurePeople,
+  };
+  const { refresh } = source;
   const isSignedIn = auth.status === 'signed-in';
   const [live, setLive] = useState<TForumPostState | undefined>(undefined);
   const [asked, setAsked] = useState(0);
@@ -86,7 +111,7 @@ const useForumPost = (post: number) => {
         }
         if (answer.ok) {
           const view = viewOfTopic(answer.value);
-          refreshPostCounts(post, view);
+          refresh(post, view);
           setLive({ state: 'ready', view });
         } else {
           // Not there for GitHub is gone; anything else falls back to the
@@ -105,9 +130,11 @@ const useForumPost = (post: number) => {
     return () => {
       current = false;
     };
-  }, [post, isSignedIn, asked]);
+    // `refresh` is a board store's own function, the same for the window's
+    // life, so it never asks GitHub again by itself.
+  }, [post, isSignedIn, asked, refresh]);
 
-  const held = people.presets.find((preset) => preset.post === post);
+  const { held } = source;
   let shown: TForumPostState;
   if (live) {
     shown = live;
@@ -122,8 +149,7 @@ const useForumPost = (post: number) => {
       },
     };
   } else {
-    shown =
-      people.state === 'loading' ? { state: 'loading' } : { state: 'unknown' };
+    shown = source.isLoading ? { state: 'loading' } : { state: 'unknown' };
   }
 
   /** The 👍 cast or taken back; false when it could not be, here. */
@@ -141,12 +167,13 @@ const useForumPost = (post: number) => {
       votes: answer.value.votes,
       hasVoted: answer.value.hasVoted,
     };
-    refreshPostCounts(post, view);
+    refresh(post, view);
     setLive({ state: 'ready', view });
     return true;
-  }, [live, post]);
+  }, [live, post, refresh]);
 
   return {
+    ensure: source.ensure,
     shown,
     isSignedIn,
     like,

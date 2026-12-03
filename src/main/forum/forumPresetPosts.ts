@@ -1,6 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { FORUM_PRESETS_BOARD } from '../../common/forum/forumTypes';
+import { isCommunityBoard } from '../../common/forum/forumTypes';
 import { findSharedPresetId } from '../../common/presetShare/sharedPresetLink';
 import type { IForumConfig } from './forumConfig';
 import ForumError from './forumError';
@@ -22,8 +22,11 @@ import { createGithubApi, type IGithubApi } from './githubApi';
  * preset. Everything goes under the reader's own token, to GitHub.
  */
 
-/** The fenced code the app's posts carry, or a bare one (`presets-feed.cjs`). */
-const CODE = /FQP\d{1,3}\.[A-Za-z0-9_-]{8,4000}/;
+/**
+ * The fenced code the app's posts carry, or a bare one (`presets-feed.cjs`):
+ * a preset's, or a Gaming profile's on its own board.
+ */
+const CODE = /FQ[PG]\d{1,3}\.[A-Za-z0-9_-]{8,12000}/;
 
 const POST_STATE = `
 query ForumPresetPost($owner: String!, $name: String!, $number: Int!) {
@@ -102,8 +105,14 @@ interface IPostState {
 }
 
 /** Where a post's code is replaced: the first code in it, the rest as written. */
-export const withCode = (body: string, code: string): string | undefined =>
-  CODE.test(body) ? body.replace(CODE, code) : undefined;
+export const withCode = (body: string, code: string): string | undefined => {
+  const found = CODE.exec(body);
+  // A preset's post takes a preset's code and a profile's post a profile's:
+  // the prefix says which (`FQP`, `FQG`).
+  return found && found[0].slice(0, 3) === code.slice(0, 3)
+    ? body.replace(CODE, code)
+    : undefined;
+};
 
 export const createForumPresetPosts = ({
   config,
@@ -184,9 +193,10 @@ export const createForumPresetPosts = ({
 
     deletePost: async (number) => {
       const post = await ownPost(number);
-      // Only a preset's post: the site deletes nothing else, and a press
-      // in the Forum is offered on nothing else (`canDeleteOwnPreset`).
-      if (post.board !== FORUM_PRESETS_BOARD) {
+      // Only a preset's or a Gaming profile's post: the site deletes
+      // nothing else, and a press in the Forum is offered on nothing else
+      // (`canDeleteOwnPreset`).
+      if (!isCommunityBoard(post.board)) {
         throw new ForumError('forbidden', `Topic ${number} is not a preset.`);
       }
       if (post.canDelete) {
