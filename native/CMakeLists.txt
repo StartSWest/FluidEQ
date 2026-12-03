@@ -756,10 +756,17 @@ endif()
 # so the app follows a new headset with its window hidden and nothing polls.
 # Runs for as long as the app does, and exits when its input closes.
 if(WIN32)
+  # spatial_watch.cpp hears Windows' spatial sound events through C++/WinRT
+  # from the SDK, like the media helper below: WindowsApp, and Microsoft's
+  # projection compiled as external so /W4 /WX holds for this code alone.
   add_executable(fluideq-output-watch
     output-watch/src/main.cpp
+    output-watch/src/spatial_watch.cpp
     output-watch/src/output-watch.rc)
-  target_link_libraries(fluideq-output-watch PRIVATE feq_strict ole32 advapi32)
+  target_link_libraries(fluideq-output-watch PRIVATE
+    feq_strict ole32 advapi32 WindowsApp)
+  target_compile_options(fluideq-output-watch PRIVATE
+    /external:anglebrackets /external:W0 /bigobj)
   set_source_files_properties(output-watch/src/output-watch.rc
     PROPERTIES COMPILE_DEFINITIONS
       "FEQ_OUTPUTS_VERSION_STRING=\"${FEQ_CORE_VERSION}\"")

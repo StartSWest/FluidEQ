@@ -1291,7 +1291,19 @@ Out-String` (or any other capture) is what actually waits for it and shows
   switch: Windows lets a format be set by "the app that owns" it and by
   nobody else, and a switch that cannot switch is the bug above. The output
   id Windows answers for is `\\?\SWD#MMDEVAPI#<endpoint id>#{e6327cad-...}`;
-  the bare endpoint id is answered "not supported" for every output.
+  the bare endpoint id is answered "not supported" for every output. A
+  format switched in Windows is heard by the output watcher through Windows'
+  own event for it, per output (`spatial_watch.h`,
+  `SpatialAudioDeviceConfiguration.ConfigurationChanged`): no endpoint
+  callback announces it, and the card said Windows Sonic beside a Sound page
+  that said Dolby Atmos until FluidEQ's window was clicked (2026-12-02).
+  Windows' own "Audio enhancements" dropdown is not this switch and cannot
+  replace it: its Off loads no effect on the output at all, the FluidEQ
+  Engine included, and its list is the driver's label
+  (`{b725f130-...},10` in `FxProperties`), which goes on naming THX with
+  both of THX's lists empty. Only some drivers write that name (his Realtek
+  output, with three makers' effects, has none), which is why the card names
+  each effect and not the output's one label.
 - **Installed, attached, and never once created by Windows is its own state,
   and the app repairs it.** Two machine-wide things decide whether
   `audiodg.exe` will load this effect at all: `DisableProtectedAudioDG`, and

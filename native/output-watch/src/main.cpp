@@ -48,7 +48,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * lives on the Bluetooth device's own node, so it is watched through a
  * device query Windows updates when the level moves (`DevCreateObjectQuery`,
  * as Windows' own Bluetooth page is) — nothing polls, and a percent moves
- * every few minutes at most. Every other property (a jack's details) is
+ * every few minutes at most. An output's spatial sound being switched is not
+ * an endpoint property under any documented name either; Windows announces it
+ * per output, and `spatial_watch.h` hears that. Every other property (a
+ * jack's details) is
  * ignored: each line costs the app a PowerShell run, and those change
  * nothing the list says. Added, removed and state changes are not
  * filtered to render endpoints: the only cheap test is the endpoint id's
@@ -73,6 +76,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <atomic>
 #include <cstdio>
+
+#include "spatial_watch.h"
 
 namespace {
 
@@ -441,6 +446,10 @@ int run() {
     return 1;
   }
   CloseHandle(reader);
+  // Heard before the first line, like the endpoint callback: nothing that
+  // changes between the app's first read and here is lost.
+  fluideq_outputs::SpatialWatch spatial(state.changed);
+  spatial.follow(*devices);
 
   say_outputs();
   int code = 0;
@@ -471,6 +480,9 @@ int run() {
           code = 1;
           break;
         }
+        // The services that answered for every output are new ones.
+        spatial.forget();
+        spatial.follow(*devices);
         say_outputs();
       }
       continue;
@@ -484,9 +496,14 @@ int run() {
       break;
     }
     if (result == WAIT_OBJECT_0 + 1) {
+      // First, so an output that has just arrived is heard before the app is
+      // told to read it.
+      spatial.follow(*devices);
       say_outputs();
     }
   }
+  // Let go while COM is still open.
+  spatial.forget();
   // Closed first: once it returns no callback runs, and none may wake a loop
   // that has ended.
   if (batteries != nullptr) {
