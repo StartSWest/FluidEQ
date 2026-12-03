@@ -515,6 +515,17 @@ const eq = {
   'output.mapping.live': '附現場調音',
   'output.hint':
     '編輯內容會儲存到開啟的設定檔中，並在 Windows 選擇它時遵循此輸出。',
+  'output.own.title': '此輸出內建效果',
+  'output.own.on': '與 FluidEQ 一同運作',
+  'output.own.off': '已關閉。只有 FluidEQ 處理此輸出',
+  'output.own.about':
+    '此輸出的廠商和 Windows 加在聲音上的處理，例如 THX 或音效卡軟體。關掉後只有 FluidEQ 處理此輸出；重新打開則完全恢復原樣。',
+  'output.own.prompt': 'Windows 每次都會要求權限，聲音會中斷片刻。',
+  'output.own.working': '正在等待 Windows…',
+  'output.own.declined': 'Windows 沒有授予權限，因此沒有任何變更。',
+  'output.own.failed': '無法在此輸出上變更。',
+  'output.own.windows': 'Windows 內建',
+  'output.own.unnamed': '未命名效果',
   'extraOutput.singlePlayer': '一次使用一個播放器',
   'extraOutput.singlePlayerHint':
     '在這裡開始某件事會暫停機器的其餘部分，反之亦然。',

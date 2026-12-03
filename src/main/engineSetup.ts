@@ -59,6 +59,13 @@ export type TEngineSetupCommand =
   // reads (`own_effects.h`).
   | 'suspend-mic-effects'
   | 'restore-mic-effects'
+  // The same for an output — a headset's own software (THX, Nahimic, a
+  // sound card's effects) — where the engine may sit in a value that holds
+  // one effect, so a vendor's value is removed under the record rather than
+  // shadowed by a list (`output_effects.h`). The helper refuses an output
+  // the FluidEQ Engine is not on.
+  | 'suspend-output-effects'
+  | 'restore-output-effects'
   | 'restart-audio'
   | 'settle';
 

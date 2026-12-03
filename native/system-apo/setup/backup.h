@@ -71,6 +71,22 @@ std::optional<FxValues> load_mic_own_off(const std::wstring& guid);
 void remove_mic_own_off(const std::wstring& guid);
 std::vector<std::wstring> mic_own_off_endpoints();
 
+/**
+ * The same, for an output's own effects taken off (`output_effects.h`) —
+ * `<engine root>\output-own-off\<guid>.json`.
+ *
+ * Written, then read back and compared, before the caller changes anything:
+ * on an output the switch can REMOVE a vendor's own value, and the record is
+ * then the only copy of it. A file that is there and cannot be read (a run
+ * that died mid-write) is replaced rather than taken for a record, which is
+ * what "once" alone would do.
+ */
+bool save_output_own_off(const std::wstring& guid, const FxValues& values,
+                         std::wstring& error);
+std::optional<FxValues> load_output_own_off(const std::wstring& guid);
+void remove_output_own_off(const std::wstring& guid);
+std::vector<std::wstring> output_own_off_endpoints();
+
 }  // namespace fluideq_engine::setup
 
 #endif  // FLUIDEQ_ENGINE_SETUP_BACKUP_H

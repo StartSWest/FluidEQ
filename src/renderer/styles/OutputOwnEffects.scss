@@ -1,0 +1,118 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// The Output card's switch for the chosen output's own effects. Its switch
+// row is the card's own (`extra-outputs__row`, a switch and a name over a
+// quiet line); what is added here is the list under it and the line that
+// says what a press costs.
+
+@use 'color' as *;
+@use 'theme' as *;
+
+// Fenced above like the card's other rule about the sound (the song memory's
+// switch): it is not one more profile, and not part of the hint over it.
+.output-own {
+  display: grid;
+  min-width: 0;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid $border-panel;
+  gap: 6px;
+}
+
+// The quiet line is a sentence, and a clipped sentence loses the half that
+// says what the switch does: it wraps, as the song memory's does.
+.output-own__state {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+// Under the text of the switch row, not under the switch: the effects belong
+// to the sentence above them. 50px is the switch (42px) and the row's gap.
+.output-own__list {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 0 50px;
+  gap: 5px;
+  list-style: none;
+}
+
+// A light, then the name and whose it is. The light has a column of its own:
+// in one wrapping row with the words, a sound card's long name took the whole
+// next line and left the light alone above it. It sits in the middle of the
+// first line of the name (a 7px dot in a line 1.35em tall).
+.output-own__effect {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 7px;
+  font-size: $text-small;
+  line-height: 1.35;
+
+  > .device-dot {
+    margin-top: calc((1.35em - 7px) / 2);
+  }
+}
+
+// The maker drops under the name when the two do not fit side by side: the
+// pane leaves this list about 230px, and a name alone can fill that.
+.output-own__words {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+
+.output-own__name {
+  min-width: 0;
+  flex: 1 1 auto;
+  color: $text-primary;
+  font-weight: $weight-semibold;
+  overflow-wrap: anywhere;
+}
+
+.output-own__maker {
+  min-width: 0;
+  flex: 0 1 auto;
+  color: $text-muted;
+  overflow-wrap: anywhere;
+}
+
+// Off: still listed, so what would come back is in plain sight, and plainly
+// not running — the lights out and the names gone quiet. Not struck through:
+// that reads as removed, and these are one press from coming back.
+.output-own.is-off .output-own__name {
+  color: $text-muted;
+  font-weight: $weight-regular;
+}
+
+.output-own.is-off .output-own__maker {
+  color: $text-faint;
+}
+
+// One line, always there, so the card never moves around a press. Two lines
+// tall, because the longest thing it says is two lines in this pane.
+.output-own__press {
+  min-height: 2.7em;
+  margin: 0;
+  padding-left: 50px;
+  color: $text-muted;
+  font-size: $text-small;
+  line-height: 1.35;
+
+  &.is-working {
+    color: $text-primary;
+  }
+
+  &.is-declined,
+  &.is-failed {
+    color: $ink-caution;
+  }
+}

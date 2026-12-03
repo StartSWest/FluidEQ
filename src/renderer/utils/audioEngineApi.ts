@@ -170,6 +170,22 @@ export const setMicOwnEffects = (
     [guid],
   );
 
+/**
+ * An output's own effects (its maker's software: THX, Nahimic, a sound
+ * card's) off so only the FluidEQ Engine processes it, or back on exactly as
+ * they were. One Windows prompt each, and Windows audio restarts.
+ */
+export const setOutputOwnEffects = (
+  guid: string,
+  on: boolean,
+): Promise<IEngineSetupResult> =>
+  engineSetupCall(
+    on
+      ? ChannelEnum.RESTORE_OUTPUT_OWN_EFFECTS
+      : ChannelEnum.SUSPEND_OUTPUT_OWN_EFFECTS,
+    [guid],
+  );
+
 /** Take one output back off the engine. */
 export const detachFluidEngine = (guid: string): Promise<IEngineSetupResult> =>
   engineSetupCall(ChannelEnum.DETACH_FLUID_ENGINE, [guid]);

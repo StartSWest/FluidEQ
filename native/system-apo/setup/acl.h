@@ -57,7 +57,8 @@ bool apply_config_acl(const std::wstring& directory, std::wstring& error);
 /**
  * SYSTEM and Administrators full, Users READ only, all of it inherited.
  *
- * For `backup\`, `apo-off\`, `slots\` and the root's own parent. The backups
+ * For `backup\`, `apo-off\`, `mic-own-off\`, `output-own-off\`, `slots\` and
+ * the root's own parent. The backups
  * are the record of what each endpoint's effect lists held before the engine
  * was attached, and a detach or an uninstall restores from them; an
  * unelevated user who could delete one left the detach no reference to

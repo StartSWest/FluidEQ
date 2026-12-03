@@ -570,6 +570,17 @@ const eq: Partial<Dictionary> = {
   'output.mapping.live': '現在の調整を割り当て済み',
   'output.hint':
     '変更はオンのプロファイルに保存され、Windows がこの出力を選ぶたびに付いてきます。',
+  'output.own.title': 'この出力独自のエフェクト',
+  'output.own.on': 'FluidEQ と一緒に動作中',
+  'output.own.off': 'オフ。処理するのは FluidEQ だけです',
+  'output.own.about':
+    'この出力のメーカーや Windows が音にかける処理です。THX やサウンドカードのソフトウェアなどがこれにあたります。オフにすると FluidEQ だけがこの出力を処理し、オンに戻すと元どおりになります。',
+  'output.own.prompt': 'Windows は毎回許可を求め、音が一瞬止まります。',
+  'output.own.working': 'Windows を待っています…',
+  'output.own.declined': 'Windows が許可しなかったため、何も変わっていません。',
+  'output.own.failed': 'この出力では変更できませんでした。',
+  'output.own.windows': 'Windows の一部',
+  'output.own.unnamed': '名前のないエフェクト',
   'extraOutput.singlePlayer': '再生はひとつだけ',
   'extraOutput.singlePlayerHint':
     'ここで再生すると他のアプリが一時停止し、その逆も同じです。',

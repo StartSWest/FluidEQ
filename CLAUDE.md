@@ -1098,7 +1098,7 @@ Everything worth knowing about them is available through commands:
   them unelevated when it first asks for the config folder, and an owner can
   rewrite any permission), then: Users read on the root, modify on
   `config\`, append-only on `setup.log`; `backup\`, `apo-off\`,
-  `mic-own-off\` and `slots\` read-only to them, because a deleted record left a detach or an uninstall
+  `mic-own-off\`, `output-own-off\` and `slots\` read-only to them, because a deleted record left a detach or an uninstall
   nothing to restore somebody's effects from; LOCAL SERVICE modify on the
   root by name, for the statuses and `engine.log` (`acl.h`). Anything the app
   writes outside `config\` fails for a standard user on an installed engine.
@@ -1211,8 +1211,51 @@ Out-String` (or any other capture) is what actually waits for it and shows
   under `HKLM\SOFTWARE\Classes`, which is why every name once read
   "unnamed". A worded name beats a code-like one, and the driver kit's
   placeholder company ("Windows (R) Win 7 DDK provider") is never the maker.
-  Only an endpoint `list_capture_endpoints` finds is accepted: an output's
-  effects are its own business.
+  Only an endpoint `list_capture_endpoints` finds is accepted: an output has
+  a switch of its own, below, with rules a microphone's does not need.
+- **An output's own effects come off on the Output card's switch, and the
+  edit follows the generation the engine sits in** (Ivan, 2026-12-02: "same
+  way we were able to disable mic brand FX ... THX or what ever thing comes
+  with that headset software"). `suspend-output-effects <guid>` and
+  `restore-output-effects <guid>`, with `--restart-audio`: one Windows prompt
+  each way, never on its own, and refused on an output the engine is not on.
+  The slot ladder may have put the engine anywhere, so
+  `plan_suspend_output_others` (`output_effects.cpp`) does the microphone's
+  list-only edit only while the engine is in a list; with the engine in a
+  one-value slot it makes no list (a list is the newer generation, and its
+  existence stops that endpoint being read from its singles — the engine
+  would stop with the vendor), drops the others from lists that already
+  exist, and REMOVES the vendor's single values no list shadows, plus the
+  other legacy value only when the engine is in the legacy pair. Removing a
+  vendor's value is the one write `write_fx_values` otherwise refuses: the
+  guard (`refused_value_change` in `value_guard.cpp`) admits it only when
+  handed the record and the value removed is the record's, and a write into
+  an absent value only when it is the record's own (`recorded_only`). The
+  record goes to `<engine root>\output-own-off\<guid>.json`, is read back and
+  compared before any registry write, and is read-only to Users.
+  `plan_restore_output_own` writes it back word for word while the endpoint
+  is exactly as the switch left it; otherwise slot by slot — the recorded
+  entries back in their order beside whatever is there now (Equalizer APO
+  added since stays), a removed value put back only if still absent (a
+  vendor's reinstall is not overwritten, and nothing is brought back that an
+  uninstall took), and the engine never registered twice when the ladder
+  has moved it. Every command that reads or moves an output's registration
+  does it on the output as its maker left it: an attach (a slot move
+  included) and `suspend-apo` restore that output's own effects first, do
+  their work, and switch them off again; `restore-apo` and a detach restore
+  them and leave them on; `uninstall` restores every record
+  (`restore_output_own_all`). The status's `slotsHeld` is judged the same
+  way, or a rung the vendor holds would read as free while the switch is
+  off. The card (`OutputOwnEffects`, in the Output section) goes by the
+  helper's own `runs`, `ownEffectsOff` and `ownEffectsTaken`: shown while
+  something runs beside the engine on an output where the FluidEQ Engine is
+  chosen, attached and Windows' enhancements are on, and for as long as a
+  record says they are off whichever engine is chosen, so they can always be
+  put back; main refuses a suspend under Equalizer APO and never a restore.
+  Windows' own effects come off with the vendor's and are listed as "Part
+  of Windows". Held by `output_effects_test.cpp` (ctest
+  `engine-output-effects`), each case beside the microphone's edit or an
+  unguarded write as its control.
 - **Installed, attached, and never once created by Windows is its own state,
   and the app repairs it.** Two machine-wide things decide whether
   `audiodg.exe` will load this effect at all: `DisableProtectedAudioDG`, and

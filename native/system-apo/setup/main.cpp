@@ -62,6 +62,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fx_list.h"
 #include "fx_modes.h"
 #include "json.h"
+#include "output_effects.h"
 #include "own_effects.h"
 #include "registry.h"
 #include "retry.h"
@@ -119,6 +120,8 @@ using fluideq_engine::setup::effect_json;
 using fluideq_engine::setup::effects_running;
 using fluideq_engine::setup::equal_ci;
 using fluideq_engine::setup::load_mic_own_off;
+using fluideq_engine::setup::load_output_own_off;
+using fluideq_engine::setup::plan_restore_output_own;
 using fluideq_engine::setup::mode_missing;
 using fluideq_engine::setup::slot_from_name;
 using fluideq_engine::setup::remembered_slots;
@@ -138,6 +141,8 @@ const char kUsage[] =
     "  restore-apo [--restart-audio]\n"
     "  suspend-mic-effects <microphone-id>... [--restart-audio]\n"
     "  restore-mic-effects <microphone-id>... [--restart-audio]\n"
+    "  suspend-output-effects <output-id>... [--restart-audio]\n"
+    "  restore-output-effects <output-id>... [--restart-audio]\n"
     "  restart-audio\n"
     "  status\n"
     "  settle\n"
@@ -171,7 +176,9 @@ bool parse(int argc, wchar_t** argv, Options& options) {
   const bool takes_guids =
       options.command == L"attach" || options.command == L"detach" ||
       options.command == L"suspend-mic-effects" ||
-      options.command == L"restore-mic-effects";
+      options.command == L"restore-mic-effects" ||
+      options.command == L"suspend-output-effects" ||
+      options.command == L"restore-output-effects";
   if (options.command != L"install" && !takes_guids &&
       options.command != L"uninstall" &&
       options.command != L"suspend-apo" && options.command != L"restore-apo" &&
@@ -272,9 +279,14 @@ std::wstring registered_class_name(const std::wstring& clsid) {
 
 /**
  * One endpoint as the status document lists it: an output, or a
- * microphone under `microphones`, in the same shape.
+ * microphone under `microphones`, in the same shape. `own_off` is what its
+ * own effects were before somebody switched them off, from the store its
+ * kind keeps, or nothing. `slots_from` is the output the slot ladder is
+ * judged on.
  */
-std::wstring endpoint_json(const Endpoint& endpoint) {
+std::wstring endpoint_json(const Endpoint& endpoint,
+                           const std::optional<FxValues>& own_off,
+                           const FxValues* slots_from) {
   std::wstring out;
   FxValues values;
   std::wstring unreadable;
@@ -320,8 +332,9 @@ std::wstring endpoint_json(const Endpoint& endpoint) {
   // And which rungs somebody else's effect holds (`held_slots`), so the
   // app steps past them instead of spending a Windows prompt on a refusal.
   out += L",\"slotsHeld\":[";
+  const FxValues& judged = slots_from == nullptr ? values : *slots_from;
   const std::vector<Slot> held = held_slots(
-      values, load_backup(endpoint.guid).value_or(values), kEngineClsid);
+      judged, load_backup(endpoint.guid).value_or(judged), kEngineClsid);
   for (size_t step = 0; step < held.size(); ++step) {
     if (step != 0) {
       out += L',';
@@ -341,7 +354,7 @@ std::wstring endpoint_json(const Endpoint& endpoint) {
   out += describe_slots(values, registered_class_name);
   // What Windows actually runs here (`effects_run`): the list above also
   // names a vendor's single value that a list now shadows, which no longer
-  // runs. And whether a microphone's own effects were taken off, with what
+  // runs. And whether the endpoint's own effects were taken off, with what
   // the switch took, read from its record — the card lists those, each
   // with its name, maker, file and where it runs (`effect_json`).
   const auto named = [](const std::vector<RunningEffect>& effects) {
@@ -357,7 +370,6 @@ std::wstring endpoint_json(const Endpoint& endpoint) {
   };
   const std::vector<RunningEffect> runs = effects_running(values);
   out += L",\"runs\":" + named(runs);
-  const std::optional<FxValues> own_off = load_mic_own_off(endpoint.guid);
   out += L",\"ownEffectsOff\":";
   out += own_off.has_value() ? L"true" : L"false";
   std::vector<RunningEffect> taken;
@@ -375,6 +387,30 @@ std::wstring endpoint_json(const Endpoint& endpoint) {
   out += L",\"ownEffectsTaken\":" + named(taken);
   out += L'}';
   return out;
+}
+
+/** A microphone: its record is its own store's, its slots judged as found. */
+std::wstring microphone_json(const Endpoint& endpoint) {
+  return endpoint_json(endpoint, load_mic_own_off(endpoint.guid), nullptr);
+}
+
+/**
+ * An output. Where somebody switched its own effects off, the slot ladder
+ * is judged on the output with them back: a vendor's value that switch
+ * removed is still the vendor's, and reading it as a free rung would spend
+ * a Windows prompt on a move the attach then refuses.
+ */
+std::wstring output_json(const Endpoint& endpoint) {
+  const std::optional<FxValues> own_off = load_output_own_off(endpoint.guid);
+  FxValues values;
+  std::wstring unreadable;
+  if (!own_off.has_value() ||
+      !read_fx_values(endpoint.guid, values, unreadable)) {
+    return endpoint_json(endpoint, own_off, nullptr);
+  }
+  const FxValues with_own_back =
+      plan_restore_output_own(values, *own_off, kEngineClsid).after;
+  return endpoint_json(endpoint, own_off, &with_own_back);
 }
 
 int print_status() {
@@ -438,7 +474,7 @@ int print_status() {
     if (at != 0) {
       out += L',';
     }
-    out += endpoint_json(endpoints[at]);
+    out += output_json(endpoints[at]);
   }
   out += L']';
   // The microphones, in a list of their own so nothing that reads
@@ -453,7 +489,7 @@ int print_status() {
     if (at != 0) {
       out += L',';
     }
-    out += endpoint_json(microphones[at]);
+    out += microphone_json(microphones[at]);
   }
   out += L']';
   if (!microphones_error.empty()) {

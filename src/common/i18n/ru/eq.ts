@@ -573,6 +573,19 @@ const eq: Partial<Dictionary> = {
   'output.mapping.live': 'Привязана текущая настройка',
   'output.hint':
     'Изменения сохраняются в активный профиль и следуют за этим выходом всякий раз, когда Windows его выбирает.',
+  'output.own.title': 'Собственные эффекты этого выхода',
+  'output.own.on': 'Работают вместе с FluidEQ',
+  'output.own.off': 'Выключены. Работает только FluidEQ',
+  'output.own.about':
+    'То, что производитель этого выхода и Windows накладывают на его звук, например THX или программа звуковой карты. Когда они выключены, этот выход обрабатывает только FluidEQ; включите обратно, и всё будет точно как было.',
+  'output.own.prompt':
+    'Windows каждый раз просит разрешения, и звук на мгновение пропадает.',
+  'output.own.working': 'Ждём Windows…',
+  'output.own.declined':
+    'Windows не дала разрешения, поэтому ничего не изменилось.',
+  'output.own.failed': 'Не удалось изменить на этом выходе.',
+  'output.own.windows': 'Часть Windows',
+  'output.own.unnamed': 'Эффект без названия',
   'extraOutput.singlePlayer': 'Только один проигрыватель',
   'extraOutput.singlePlayerHint':
     'Запуск здесь ставит остальное на паузу, и наоборот.',

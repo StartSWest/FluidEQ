@@ -587,6 +587,18 @@ const eq = {
   'output.mapping.live': 'Live tuning attached',
   'output.hint':
     'Edits save to the profile that is on and follow this output whenever Windows selects it.',
+  'output.own.title': 'This output’s own effects',
+  'output.own.on': 'Running alongside FluidEQ',
+  'output.own.off': 'Off. Only FluidEQ processes this output',
+  'output.own.about':
+    'What this output’s maker and Windows put on its sound, such as THX or a sound card’s software. Off, only FluidEQ processes this output; back on, they are exactly as they were.',
+  'output.own.prompt':
+    'Windows asks for permission each time, and sound stops for a moment.',
+  'output.own.working': 'Waiting for Windows…',
+  'output.own.declined': 'Windows did not give permission, so nothing changed.',
+  'output.own.failed': 'It could not be changed on this output.',
+  'output.own.windows': 'Part of Windows',
+  'output.own.unnamed': 'Unnamed effect',
   'extraOutput.singlePlayer': 'One player at a time',
   'extraOutput.singlePlayerHint':
     'Starting something here pauses the rest of the machine, and the other way round.',

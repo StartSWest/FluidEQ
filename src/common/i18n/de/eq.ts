@@ -584,6 +584,19 @@ const eq: Partial<Dictionary> = {
   'output.mapping.live': 'Laufende Abstimmung zugeordnet',
   'output.hint':
     'Änderungen werden im aktiven Profil gespeichert und folgen dieser Ausgabe, wann immer Windows sie auswählt.',
+  'output.own.title': 'Eigene Effekte dieser Ausgabe',
+  'output.own.on': 'Laufen neben FluidEQ',
+  'output.own.off': 'Aus. Nur FluidEQ bearbeitet diese Ausgabe',
+  'output.own.about':
+    'Was der Hersteller dieser Ausgabe und Windows auf ihren Klang legen, etwa THX oder die Software einer Soundkarte. Ausgeschaltet bearbeitet nur FluidEQ diese Ausgabe; wieder eingeschaltet ist alles genau wie zuvor.',
+  'output.own.prompt':
+    'Windows fragt jedes Mal nach der Berechtigung, und der Ton setzt kurz aus.',
+  'output.own.working': 'Warten auf Windows…',
+  'output.own.declined':
+    'Windows hat die Berechtigung nicht erteilt, daher hat sich nichts geändert.',
+  'output.own.failed': 'Es konnte an dieser Ausgabe nicht geändert werden.',
+  'output.own.windows': 'Teil von Windows',
+  'output.own.unnamed': 'Unbenannter Effekt',
   'extraOutput.singlePlayer': 'Nur ein Player',
   'extraOutput.singlePlayerHint':
     'Startet hier etwas, pausiert der Rest des Systems — und umgekehrt.',

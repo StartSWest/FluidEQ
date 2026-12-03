@@ -28,6 +28,7 @@ import SidebarSection from './components/SidebarSection';
 import CompactFrame from './components/CompactFrame';
 import { DockedNotice } from './components/NoticeDock';
 import RoomOutputNotice from './components/RoomOutputNotice';
+import OutputOwnEffects from './components/OutputOwnEffects';
 import MenuIcon from './icons/MenuIcon';
 import { IOptionEntry } from './widgets/List';
 import { useFluidEqShell } from './utils/FluidEqContext';
@@ -436,6 +437,11 @@ const DeviceProfiles = ({
     >
       {children}
       <p className="device-profiles__hint">{t('output.hint')}</p>
+      <OutputOwnEffects
+        device={selectedDevice}
+        engine={engine}
+        isDisabled={isBlockingError}
+      />
       {showEngineNotice && selectedDevice && (
         <DockedNotice>
           <CompactFrame

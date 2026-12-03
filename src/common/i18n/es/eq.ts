@@ -581,6 +581,18 @@ const eq: Partial<Dictionary> = {
   'output.mapping.live': 'Ajuste en directo asociado',
   'output.hint':
     'Los cambios se guardan en el perfil activo y acompañan a esta salida siempre que Windows la seleccione.',
+  'output.own.title': 'Efectos propios de esta salida',
+  'output.own.on': 'Funcionan junto a FluidEQ',
+  'output.own.off': 'Desactivados. Solo FluidEQ procesa esta salida',
+  'output.own.about':
+    'Lo que el fabricante de esta salida y Windows ponen en su sonido, como THX o el software de una tarjeta de sonido. Desactivados, solo FluidEQ procesa esta salida; al volver a activarlos quedan exactamente como estaban.',
+  'output.own.prompt':
+    'Windows pide permiso cada vez y el sonido se corta un momento.',
+  'output.own.working': 'Esperando a Windows…',
+  'output.own.declined': 'Windows no dio permiso, así que no cambió nada.',
+  'output.own.failed': 'No se pudo cambiar en esta salida.',
+  'output.own.windows': 'Parte de Windows',
+  'output.own.unnamed': 'Efecto sin nombre',
   'extraOutput.singlePlayer': 'Un solo reproductor',
   'extraOutput.singlePlayerHint':
     'Si empieza algo aquí, se pausa lo demás del sistema, y al revés.',

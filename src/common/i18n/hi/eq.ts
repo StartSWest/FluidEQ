@@ -567,6 +567,18 @@ const eq: Partial<Dictionary> = {
   'output.mapping.live': 'चालू ट्यूनिंग जुड़ी है',
   'output.hint':
     'बदलाव चालू प्रोफ़ाइल में सहेजे जाते हैं और Windows जब भी इस आउटपुट को चुनेगा, उसके साथ रहेंगे।',
+  'output.own.title': 'इस आउटपुट के अपने इफ़ेक्ट',
+  'output.own.on': 'FluidEQ के साथ चल रहे हैं',
+  'output.own.off': 'बंद। केवल FluidEQ इस आउटपुट को प्रोसेस करता है',
+  'output.own.about':
+    'वह सब जो इस आउटपुट का निर्माता और Windows इसकी ध्वनि पर लगाते हैं, जैसे THX या साउंड कार्ड का सॉफ़्टवेयर। बंद करने पर केवल FluidEQ इस आउटपुट को प्रोसेस करता है; वापस चालू करने पर सब ठीक पहले जैसा हो जाता है।',
+  'output.own.prompt':
+    'Windows हर बार अनुमति माँगता है, और ध्वनि एक पल के लिए रुकती है।',
+  'output.own.working': 'Windows की प्रतीक्षा…',
+  'output.own.declined': 'Windows ने अनुमति नहीं दी, इसलिए कुछ नहीं बदला।',
+  'output.own.failed': 'इस आउटपुट पर इसे बदला नहीं जा सका।',
+  'output.own.windows': 'Windows का हिस्सा',
+  'output.own.unnamed': 'बिना नाम का इफ़ेक्ट',
   'extraOutput.singlePlayer': 'एक समय पर एक प्लेयर',
   'extraOutput.singlePlayerHint':
     'यहाँ कुछ चलाने पर बाकी सिस्टम रुक जाता है, और इसका उल्टा भी।',

@@ -280,6 +280,11 @@ enum ChannelEnum {
   // (`own_effects.h` in the setup helper). One Windows prompt each way.
   SUSPEND_MIC_OWN_EFFECTS = 'suspendMicOwnEffects',
   RESTORE_MIC_OWN_EFFECTS = 'restoreMicOwnEffects',
+  // The same for an output: a headset's or a sound card's own effects (THX,
+  // Nahimic, the maker's software) off so only the FluidEQ Engine processes
+  // it, and back exactly (`output_effects.h`). Pressed on the Output card.
+  SUSPEND_OUTPUT_OWN_EFFECTS = 'suspendOutputOwnEffects',
+  RESTORE_OUTPUT_OWN_EFFECTS = 'restoreOutputOwnEffects',
   // Each microphone's own sound (`micSound.ts`): read them all, set one
   // mic's (saved, and written to that mic's rack file under the FluidEQ
   // Engine), and remember which mic the Mic tab shows. A mic goes on and off

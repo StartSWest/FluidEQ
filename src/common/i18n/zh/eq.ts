@@ -540,6 +540,17 @@ const eq: Partial<Dictionary> = {
   'output.mapping.live': '已绑定当前调音',
   'output.hint':
     '修改会保存到当前启用的配置，并在 Windows 选中该输出时跟着走。',
+  'output.own.title': '此输出自带效果',
+  'output.own.on': '与 FluidEQ 一同运行',
+  'output.own.off': '已关闭。只有 FluidEQ 处理此输出',
+  'output.own.about':
+    '此输出的厂商和 Windows 加在声音上的处理，例如 THX 或声卡软件。关掉后只有 FluidEQ 处理此输出；重新打开则完全恢复原样。',
+  'output.own.prompt': 'Windows 每次都会请求权限，声音会中断片刻。',
+  'output.own.working': '正在等待 Windows…',
+  'output.own.declined': 'Windows 没有授予权限，因此没有任何更改。',
+  'output.own.failed': '无法在此输出上更改。',
+  'output.own.windows': 'Windows 自带',
+  'output.own.unnamed': '未命名效果',
   'extraOutput.singlePlayer': '同时只播放一处',
   'extraOutput.singlePlayerHint': '在此开始播放会暂停系统其他声音，反之亦然。',
   'extraOutput.title': '第二路输出',

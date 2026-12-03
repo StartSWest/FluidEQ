@@ -537,6 +537,18 @@ const eq = {
   'output.mapping.live': '라이브 튜닝 첨부',
   'output.hint':
     '편집 내용은 현재 있는 프로필에 저장되며 Windows에서 선택할 때마다 이 출력을 따릅니다.',
+  'output.own.title': '이 출력의 자체 효과',
+  'output.own.on': 'FluidEQ와 함께 작동 중',
+  'output.own.off': '꺼짐. FluidEQ만 이 출력을 처리합니다',
+  'output.own.about':
+    '이 출력의 제조사와 Windows가 소리에 거는 처리입니다. THX나 사운드 카드 소프트웨어 같은 것이 여기에 해당합니다. 끄면 FluidEQ만 이 출력을 처리하고, 다시 켜면 그대로 돌아옵니다.',
+  'output.own.prompt': 'Windows가 매번 권한을 묻고, 소리가 잠깐 멈춥니다.',
+  'output.own.working': 'Windows를 기다리는 중…',
+  'output.own.declined':
+    'Windows가 권한을 주지 않아 아무것도 바뀌지 않았습니다.',
+  'output.own.failed': '이 출력에서는 바꿀 수 없었습니다.',
+  'output.own.windows': 'Windows 기본 제공',
+  'output.own.unnamed': '이름 없는 효과',
   'extraOutput.singlePlayer': '한 번에 한 플레이어만 재생',
   'extraOutput.singlePlayerHint':
     '여기에서 무언가를 시작하면 나머지 시스템이 일시 중지되고 그 반대의 경우도 마찬가지입니다.',

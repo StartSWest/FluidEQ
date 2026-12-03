@@ -717,6 +717,43 @@ export const registerAudioEngineIpc = ({
     );
   });
 
+  // The same for an output, pressed on the Output card. Taking them off is
+  // refused here unless the FluidEQ Engine is the engine in use — without it
+  // nothing would be left processing that output — and again by the helper
+  // unless the engine is on that very output. Putting them back is never
+  // refused: a record is somebody's effects, whatever engine is chosen now.
+  onWindowMessage(
+    ChannelEnum.SUSPEND_OUTPUT_OWN_EFFECTS,
+    async (event, arg) => {
+      if (getEngine() !== 'fluid') {
+        refuse(
+          event,
+          ChannelEnum.SUSPEND_OUTPUT_OWN_EFFECTS,
+          ErrorCode.INVALID_PARAMETER,
+        );
+        return;
+      }
+      await endpointCommand(
+        event,
+        ChannelEnum.SUSPEND_OUTPUT_OWN_EFFECTS,
+        'suspend-output-effects',
+        arg,
+      );
+    },
+  );
+
+  onWindowMessage(
+    ChannelEnum.RESTORE_OUTPUT_OWN_EFFECTS,
+    async (event, arg) => {
+      await endpointCommand(
+        event,
+        ChannelEnum.RESTORE_OUTPUT_OWN_EFFECTS,
+        'restore-output-effects',
+        arg,
+      );
+    },
+  );
+
   /**
    * The rack, system-wide — and the three ways it can decline are named
    * rather than collapsed into one `false`.
