@@ -223,8 +223,16 @@ it under the terms of the GNU General Public License version 3 or later.
   align-items: center;
   gap: 6px;
 
-  > .output-profile-select {
+  > .output-profile-select,
+  > .output-profile-rename {
     flex: 1 1 auto;
+  }
+
+  // While a name is typed it has the row: beside "Edit sound" the field was
+  // 99px and cut "Untitled profile 1" at both ends. The rename closes on any
+  // click outside it, so nothing hidden here is out of reach.
+  &:has(> .output-profile-rename) > :not(.output-profile-rename) {
+    display: none;
   }
 }
 

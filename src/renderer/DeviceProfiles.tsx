@@ -264,6 +264,25 @@ const DeviceProfiles = ({
     },
     [settings, t],
   );
+  /**
+   * The profile an output plays through, as its row in the list names it, or
+   * nothing for an output with none (Ivan, 2026-12-02: "show current profile
+   * on each listed output only if have one"): the name alone, since the row
+   * is the output and the line under it can only be what it plays. Neutral is
+   * no profile and is left out rather than listed seven times.
+   */
+  const listedProfile = useCallback(
+    (deviceId: string): string | undefined => {
+      const assigned = settings.assignments[deviceId]?.presetName || '';
+      if (!assigned) {
+        return undefined;
+      }
+      return assigned.startsWith(AUTOMATIC_PRESET_PREFIX)
+        ? t('output.mapping.live')
+        : assigned;
+    },
+    [settings, t],
+  );
 
   const handleDeviceChange = async (deviceId: string) => {
     setIsBusy(true);
@@ -375,6 +394,11 @@ const DeviceProfiles = ({
               </svg>
               <span className="device-option__text">
                 <span className="device-option__name">{device.name}</span>
+                {listedProfile(device.id) !== undefined && (
+                  <span className="device-option__profile">
+                    {listedProfile(device.id)}
+                  </span>
+                )}
                 <span className={`device-option__sub${isOff ? ' is-off' : ''}`}>
                   {/* First, so a long profile name truncates and the level
                       never does. */}
@@ -401,7 +425,7 @@ const DeviceProfiles = ({
           ),
         };
       }),
-    [describeMapping, devices, engine, t],
+    [describeMapping, devices, engine, listedProfile, t],
   );
 
   return (
