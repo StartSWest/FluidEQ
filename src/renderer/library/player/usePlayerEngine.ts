@@ -30,7 +30,11 @@ import {
 } from 'react';
 import { IDspSettings } from '../../../common/dsp/chain';
 import { ILibraryTrack } from '../../../common/library/types';
-import { readDspNativeTransport, useDspNativeTransport } from '../../dsp/store';
+import {
+  type IDspNativeTransport,
+  readDspNativeTransport,
+  useDspNativeTransport,
+} from '../../dsp/store';
 import {
   IPendingSeek,
   holdSeek,
@@ -77,12 +81,38 @@ export interface IPlayerEngine {
  * pressed while another song played at 4:10, read as already past its end,
  * and the player handed over at once to the first song Keep playing had
  * drawn under it (Ivan, 2026-11-24).
+ *
+ * AND ONLY FROM A READING THAT ARRIVED AFTER THE MIRROR NAMED IT. The mirror
+ * names the song when the host answers the step that brought it, and at that
+ * moment the transport still holds the last frame of the song before:
+ * telemetry is a separate stream, and the next frame is the first one taken
+ * after the step (both reach the window in the order the host wrote them). A
+ * crossfade's handover read that frame as the new song's — the old song's
+ * position two seconds from the old song's end — judged the new song to be
+ * ending, and handed over again at once. Every second song of an album was
+ * skipped while Crossfade was on, the queue itself in order (Ivan,
+ * 2026-12-02: Five For Fighting's American Town played 1, 3, 5, 7, 8, 9, 11;
+ * Earth, Wind & Fire's Ultimate "jumping"). `namedOver` is the frame the
+ * transport held when the song was named; a reading is the song's once it is
+ * a different frame.
  */
 export const hostClockTrackOf = (
-  hostClockPath: string | undefined,
+  hostClock: IHostClock,
+  reading: IDspNativeTransport,
   track: Pick<ILibraryTrack, 'id' | 'path'> | undefined,
 ): string | undefined =>
-  track !== undefined && hostClockPath === track.path ? track.id : undefined;
+  track !== undefined &&
+  hostClock.path === track.path &&
+  reading !== hostClock.namedOver
+    ? track.id
+    : undefined;
+
+/** The song the mirror named the host's clock for, and the frame the
+ * transport held as it did (`hostClockTrackOf`). */
+export interface IHostClock {
+  path: string | undefined;
+  namedOver: IDspNativeTransport | undefined;
+}
 
 export const usePlayerEngine = (options: {
   dspSettings: IDspSettings;
@@ -210,9 +240,10 @@ export const usePlayerEngine = (options: {
   /** Fired for at most one track; see the effect beside `handleEnded`. */
   const endedTrackRef = useRef<string | undefined>(undefined);
   const measuredLeadInMs = track?.normalization?.edges?.leadInMs ?? 0;
-  const [hostClockPath, setHostClockPath] = useState<string | undefined>(
-    undefined,
-  );
+  const [hostClock, setHostClock] = useState<IHostClock>({
+    path: undefined,
+    namedOver: undefined,
+  });
   const mirrorSeek = useNativeMirror(
     nativeBackend,
     audioElements,
@@ -248,7 +279,10 @@ export const usePlayerEngine = (options: {
           }
         : undefined,
     },
-    { onClockTrack: setHostClockPath },
+    {
+      onClockTrack: (path) =>
+        setHostClock({ path, namedOver: readDspNativeTransport() }),
+    },
   );
   /**
    * The clock comes from the engine making the sound. See `hostTransport`.
@@ -305,6 +339,6 @@ export const usePlayerEngine = (options: {
     publishedPositionMs,
     publishedDurationMs,
     endedTrackRef,
-    hostClockTrackId: hostClockTrackOf(hostClockPath, track),
+    hostClockTrackId: hostClockTrackOf(hostClock, hostTransport, track),
   };
 };
