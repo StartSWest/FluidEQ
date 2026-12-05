@@ -35,6 +35,9 @@ import {
   SORT_DIRECTION_KEY,
   SORT_DIRECTIONS,
   SORT_KEY,
+  SEARCH_FOLDER_OPENED_KEY,
+  SEARCH_KEY,
+  SEARCH_SORT_CHOSEN_KEY,
   SORTS,
   UP_NEXT_DEFAULT_WIDTH,
   UP_NEXT_FLOAT_WIDTH,
@@ -47,6 +50,7 @@ import {
   writePersistedMode,
   writePersistedText,
 } from './libraryWorkspacePrefs';
+import { holdPlacesTo, isBeneathRoots, rootsSignature } from './libraryPlaces';
 import {
   type ILibraryTrack,
   type TLibraryBrowseMode,
@@ -414,11 +418,13 @@ const useLibraryWorkspaceShelf = ({
   const [sort, setSort] = useState<TLibrarySort>(() =>
     readPersistedMode(SORT_KEY, SORTS, 'title'),
   );
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(() => readPersistedText(SEARCH_KEY) ?? '');
   // Whether the order on screen was asked for or merely inherited. See
   // `viewSort`: it is the difference between "these are your matches, best
   // first" and "these are your matches, by year".
-  const [isSortChosen, setIsSortChosen] = useState(false);
+  const [isSortChosen, setIsSortChosen] = useState(
+    () => readPersistedText(SEARCH_SORT_CHOSEN_KEY) === 'on',
+  );
 
   // The drill-in behind a grid tile or a list row, kept across restarts along
   // with the browse and view modes: coming back and finding the album you
@@ -451,10 +457,30 @@ const useLibraryWorkspaceShelf = ({
    * standing one from the shelf; a result pressed there only moved where
    * the search's own matches go first, and the folder never opened (Ivan,
    * 2026-11-17). Read through `isResultFolderOpen` in the navigation, which
-   * holds it to a search on the Folders shelf. Not kept across a restart,
-   * which keeps no search either.
+   * holds it to a search on the Folders shelf. Kept across a restart with
+   * the search it was opened from.
    */
-  const [isFolderOpened, setIsFolderOpened] = useState(false);
+  const [isFolderOpened, setIsFolderOpened] = useState(
+    () => readPersistedText(SEARCH_FOLDER_OPENED_KEY) === 'on',
+  );
+
+  /**
+   * The folders the library reads, once the index has said what they are:
+   * the places kept under other folders go (`holdPlacesTo`), and a folder
+   * remembered from beneath a root since removed is let go, so the reader
+   * lands on the shelf rather than inside a place that is not there.
+   */
+  useEffect(() => {
+    if (!isIndexLoaded) {
+      return;
+    }
+    holdPlacesTo(rootsSignature(roots));
+    setOpenFolderPath((current) =>
+      current === undefined || isBeneathRoots(current, roots)
+        ? current
+        : undefined,
+    );
+  }, [isIndexLoaded, roots]);
 
   useEffect(
     () => writePersistedText(OPEN_PLAYLIST_KEY, openPlaylistId),
@@ -475,6 +501,26 @@ const useLibraryWorkspaceShelf = ({
   useEffect(
     () => writePersistedText(OPEN_FOLDER_KEY, openFolderPath),
     [openFolderPath],
+  );
+
+  // A keystroke's write, not a frame's: storage is synchronous, and the box
+  // already re-asks the store on every key.
+  useEffect(() => writePersistedText(SEARCH_KEY, query || undefined), [query]);
+  useEffect(
+    () =>
+      writePersistedText(
+        SEARCH_SORT_CHOSEN_KEY,
+        isSortChosen ? 'on' : undefined,
+      ),
+    [isSortChosen],
+  );
+  useEffect(
+    () =>
+      writePersistedText(
+        SEARCH_FOLDER_OPENED_KEY,
+        isFolderOpened ? 'on' : undefined,
+      ),
+    [isFolderOpened],
   );
 
   useEffect(

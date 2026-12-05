@@ -16,6 +16,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import { useLayoutEffect, useRef } from 'react';
 import type {
   ILibraryRoot,
   TLibraryBrowseMode,
@@ -30,6 +31,7 @@ import { useTranslation } from '../utils/I18nContext';
 import { formatCount } from './libraryFormat';
 import LibraryFolderTree from './LibraryFolderTree';
 import LibraryRootsMenu from './LibraryRootsMenu';
+import { useLibraryPlace } from './useLibraryPlace';
 import { type ILibraryShelfCounts } from './useLibraryAnswer';
 
 /** The shelves that read the files, in the order the chips had them. */
@@ -102,11 +104,41 @@ const LibraryShelfRail = ({
   };
   const isPlaylistShelf = browseMode === 'playlist';
 
+  /**
+   * The rail's own scroll, kept across a tab switch and a restart like the
+   * shelf's (`useLibraryPlace`): a tree opened deep and scrolled to its
+   * folder came back at the top of the shelves. Owed until the rail is tall
+   * enough to hold it, which a tree's branches make it only as each answers
+   * - and a branch growing re-renders the branch, never the rail, so the
+   * rail's rows are watched for their size instead.
+   */
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const { remember, settle } = useLibraryPlace({
+    surface: 'rail',
+    resetKey: '',
+    elementRef: scrollRef,
+    onPlaced: () => undefined,
+  });
+  const playlistCount = playlists.length;
+  useLayoutEffect(() => {
+    const element = scrollRef.current;
+    if (!element) {
+      return undefined;
+    }
+    const observer = new ResizeObserver(settle);
+    Array.from(element.children).forEach((child) => observer.observe(child));
+    return () => observer.disconnect();
+  }, [browseMode, playlistCount, roots, settle]);
+
   return (
     <nav className="library-rail" aria-label={t('library.browse.aria')}>
       {/* No "Library" over the shelves: the rail's head says it, beside its
           pin (`StudioRail`), as every page with a rail names itself. */}
-      <div className="library-rail__scroll">
+      <div
+        className="library-rail__scroll"
+        ref={scrollRef}
+        onScroll={(event) => remember(event.currentTarget)}
+      >
         {SHELVES.map(({ mode, icon, label }) => {
           const isActive = browseMode === mode;
           const count = countOf(mode);

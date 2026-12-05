@@ -46,6 +46,7 @@ import useCoverFlowGestures from './useCoverFlowGestures';
 import type { ILibraryList } from './useLibraryList';
 import usePlaylistCovers from './usePlaylistCovers';
 import { useLibrary } from './LibraryContext';
+import { keepPlace, recallPlace, savePlaces } from './libraryPlaces';
 import '../styles/LibraryCoverFlow.scss';
 
 /** Covers asked for and named either side of the centre — the scene's own
@@ -101,6 +102,11 @@ interface ILibraryCoverFlowProps {
   /** A cover to centre, numbered so the same one twice still moves the row:
    * Surprise me's pick (`showSurprisePick`). */
   centreRequest?: { id: string; nonce: number };
+  /** What makes the row a different row (the workspace's `listResetKey`):
+   * the cover centred on it is remembered under this, across a restart.
+   * Absent, nothing is remembered: a row with no name of its own would share
+   * one memory with every other such row. */
+  resetKey?: string;
 }
 
 /**
@@ -136,6 +142,7 @@ const LibraryCoverFlow = ({
   onQueueTracks,
   surpriseStageRef,
   centreRequest,
+  resetKey,
 }: ILibraryCoverFlowProps) => {
   const { t } = useTranslation();
   const { isScanning } = useLibrary();
@@ -190,11 +197,28 @@ const LibraryCoverFlow = ({
    * open as soon as the store says where that is — the hand-off below.
    */
   const [currentIndex, setCurrentIndex] = useState(0);
+  /**
+   * The cover the reader left centred on this row, when the row was left
+   * with the same record open as now (Ivan, 2026-11-18: back to "that exact
+   * position, always"). Turning the row moves the centre without opening
+   * anything, so the open record alone put the row back on the wrong cover.
+   * Remembered with what was open, because a record opened since in another
+   * view is where the reader went, and the row carries them there instead.
+   */
+  const [rememberedCentre] = useState(() => {
+    const place =
+      resetKey === undefined ? undefined : recallPlace('coverflow', resetKey);
+    return place?.openId === openId ? place?.activeId : undefined;
+  });
   // The id of whatever is centred, kept beside the index so a new list can
   // find the same album, artist or song again — see the effect on the list.
-  const centredId = useRef<string | undefined>(undefined);
-  /** The `openId` this view has already centred on — once per id. */
-  const appliedOpenId = useRef<string | undefined>(undefined);
+  // A remembered cover starts here, and the list's own effects find it.
+  const centredId = useRef<string | undefined>(rememberedCentre);
+  /** The `openId` this view has already centred on — once per id. A row
+   * coming back to a remembered cover has already been where it was. */
+  const appliedOpenId = useRef<string | undefined>(
+    rememberedCentre === undefined ? undefined : openId,
+  );
   /** A centre request still waiting for a row that holds its cover. */
   const pendingRequest = useRef<{ id: string; nonce: number } | undefined>(
     undefined,
@@ -330,6 +354,21 @@ const LibraryCoverFlow = ({
    * on the store.
    */
   const centreId = itemAt(currentIndex)?.id;
+  useEffect(() => {
+    if (
+      resetKey !== undefined &&
+      centreId !== undefined &&
+      centreId === centredId.current
+    ) {
+      keepPlace('coverflow', resetKey, {
+        scrollTop: 0,
+        activeId: centreId,
+        openId,
+      });
+    }
+  }, [centreId, openId, resetKey]);
+  // To storage when the row is left: a turn is a press, not a frame.
+  useEffect(() => savePlaces, []);
   const heldPositionOfRef = useRef(heldPositionOf);
   heldPositionOfRef.current = heldPositionOf;
   useLayoutEffect(() => {

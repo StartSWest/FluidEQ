@@ -97,6 +97,23 @@ export const OPEN_FOLDER_KEY = 'fluideq.library.openFolder';
 
 export const OPEN_PLAYLIST_KEY = 'fluideq.library.openPlaylist';
 
+/**
+ * The search in the box, kept like the place it was typed in (Ivan,
+ * 2026-11-18: the Library comes back exactly where it was left, "whatever it
+ * was"). With it, whether the reader chose an order over the search's own
+ * ranking, and whether a folder was opened from its results: the search's
+ * answer is drawn by both, and either lost put the same search back in
+ * another order or out of the folder that was open.
+ */
+export const SEARCH_KEY = 'fluideq.library.search';
+
+export const SEARCH_SORT_CHOSEN_KEY = 'fluideq.library.searchSortChosen';
+
+export const SEARCH_FOLDER_OPENED_KEY = 'fluideq.library.searchFolderOpened';
+
+/** The folders opened in the rail's tree, as a JSON list of paths. */
+export const TREE_OPEN_KEY = 'fluideq.library.treeOpen';
+
 export const BROWSE_MODES: readonly TLibraryBrowseMode[] = [
   'album',
   'artist',

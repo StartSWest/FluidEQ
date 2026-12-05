@@ -50,6 +50,7 @@ import { ILibraryRows, libraryRows, TLibraryRow } from './libraryRows';
 import type { ILibraryList } from './useLibraryList';
 import usePlaylistCovers from './usePlaylistCovers';
 import useAlbumTileMenu from './useAlbumTileMenu';
+import { useLibraryPlace } from './useLibraryPlace';
 
 interface ILibraryGridViewProps {
   /** What the grid holds, a page at a time (`useLibraryList`). Every shelf
@@ -88,29 +89,6 @@ const NO_OFFLINE_ROOTS: ReadonlySet<string> = new Set();
  * right number to hardcode. */
 const TILE_HEIGHT = 196;
 const TILE_COLUMNS = 6;
-
-/** Where each grid was left, keyed by what it showed — module-level because
- * opening an album unmounts the grid, and capped because the key holds the
- * search text. */
-const rememberedGridState = new Map<
-  string,
-  { scrollTop: number; activeId?: string }
->();
-const REMEMBERED_GRIDS = 200;
-
-const rememberGrid = (
-  key: string,
-  value: { scrollTop: number; activeId?: string },
-): void => {
-  rememberedGridState.delete(key);
-  rememberedGridState.set(key, value);
-  if (rememberedGridState.size > REMEMBERED_GRIDS) {
-    const oldest = rememberedGridState.keys().next();
-    if (!oldest.done) {
-      rememberedGridState.delete(oldest.value);
-    }
-  }
-};
 
 /** A tile's facts on one line, the empty ones left out. */
 const facts = (...parts: string[]) => parts.filter(Boolean).join(' · ');
@@ -164,10 +142,8 @@ const LibraryGridView = ({
   const isPlaylists = browseMode === 'playlist';
   const covers = usePlaylistCovers(isPlaylists ? playlists : []);
   const gridRef = useRef<HTMLDivElement | null>(null);
-  const isRestoringRef = useRef(false);
-  const [activeId, setActiveId] = useState<string | undefined>(
-    () => rememberedGridState.get(resetKey)?.activeId,
-  );
+  /** A real tile has been measured, so the rows stand at their own height. */
+  const [hasTileHeight, setHasTileHeight] = useState(false);
 
   const rows = useMemo(
     () => (list === undefined ? undefined : libraryRows(list)),
@@ -234,34 +210,20 @@ const LibraryGridView = ({
     setGridWindow(next);
   }, []);
 
-  /** Recorded as the reader scrolls, never off an element being torn down —
-   * see `useListWindow`. */
-  const remember = useCallback(
-    (element: HTMLDivElement) => {
-      if (isRestoringRef.current) {
-        return;
-      }
-      rememberGrid(resetKey, {
-        scrollTop: element.scrollTop,
-        activeId: rememberedGridState.get(resetKey)?.activeId,
-      });
-    },
-    [resetKey],
-  );
-
-  const rememberActive = useCallback(
-    (id: string) => {
-      setActiveId(id);
-      rememberGrid(resetKey, {
-        scrollTop:
-          gridRef.current?.scrollTop ??
-          rememberedGridState.get(resetKey)?.scrollTop ??
-          0,
-        activeId: id,
-      });
-    },
-    [resetKey],
-  );
+  // Where the grid was left, kept across a restart and put back once the
+  // tiles it needs have arrived (`useLibraryPlace`).
+  const { activeId, rememberActive, remember, settle, release } =
+    useLibraryPlace({
+      surface: 'grid',
+      resetKey,
+      elementRef: gridRef,
+      onPlaced: (element) => applyWindow(windowFor(element)),
+      // Playlists are the listener's own and are here from the first render.
+      // And only once a real tile has been measured: until then the rows
+      // stand at the guessed height, and an offset past them is not past
+      // the grid.
+      isAnswered: hasTileHeight && (isPlaylists || (list?.isLoaded ?? false)),
+    });
 
   // The mark moves on with the music when it was on the tile that stopped
   // playing - the reason `LibraryListView` gives at length.
@@ -283,63 +245,63 @@ const LibraryGridView = ({
     }
   }, [playingItemId, rememberActive]);
 
-  // Back to where the reader left this grid, or to the top. Keyed on what the
-  // grid MEANS, never on its rows, which change under a scan.
-  useLayoutEffect(() => {
-    const element = gridRef.current;
-    const remembered = rememberedGridState.get(resetKey);
-    if (!element) {
-      return;
-    }
-    isRestoringRef.current = true;
-    setActiveId(remembered?.activeId);
-    element.scrollTop = remembered?.scrollTop ?? 0;
-    applyWindow(windowFor(element));
-    isRestoringRef.current = false;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new grid, and only that
-  }, [resetKey]);
-
   /**
    * What the grid really laid out, measured: a tile's height, the gap between
    * rows, how many columns `auto-fill` chose, and the padding. The left
    * padding, because top and bottom are not the stylesheet's to report once
    * spacers stand in for rows.
    */
+  const measure = useCallback(() => {
+    const element = gridRef.current;
+    if (!element) {
+      return;
+    }
+    const style = getComputedStyle(element);
+    const columns = style.gridTemplateColumns.split(' ').filter(Boolean).length;
+    // A real tile: one whose page is still out is drawn to the same size,
+    // but measuring it would be trusting the copy over the thing.
+    const tile = element.querySelector(
+      '.library-grid__tile:not(.library-grid__tile--placeholder)',
+    );
+    const tileHeight = tile?.getBoundingClientRect().height ?? 0;
+    metricsRef.current = {
+      tileHeight: tileHeight > 0 ? tileHeight : metricsRef.current.tileHeight,
+      rowGap: parseFloat(style.rowGap) || 0,
+      columns: columns > 0 ? columns : metricsRef.current.columns,
+      padding: parseFloat(style.paddingLeft) || 0,
+    };
+    if (tileHeight > 0) {
+      setHasTileHeight(true);
+    }
+    applyWindow(windowFor(element));
+    settle();
+  }, [applyWindow, settle, windowFor]);
   useLayoutEffect(() => {
     const element = gridRef.current;
     if (!element) {
       return undefined;
     }
-    const measure = () => {
-      const style = getComputedStyle(element);
-      const columns = style.gridTemplateColumns
-        .split(' ')
-        .filter(Boolean).length;
-      // A real tile: one whose page is still out is drawn to the same size,
-      // but measuring it would be trusting the copy over the thing.
-      const tile = element.querySelector(
-        '.library-grid__tile:not(.library-grid__tile--placeholder)',
-      );
-      const tileHeight = tile?.getBoundingClientRect().height ?? 0;
-      metricsRef.current = {
-        tileHeight: tileHeight > 0 ? tileHeight : metricsRef.current.tileHeight,
-        rowGap: parseFloat(style.rowGap) || 0,
-        columns: columns > 0 ? columns : metricsRef.current.columns,
-        padding: parseFloat(style.paddingLeft) || 0,
-      };
-      applyWindow(windowFor(element));
-    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [applyWindow, windowFor]);
+  }, [measure]);
 
   /** A window worked out for other blocks than there now are — a grid that
-   * grew with no scroll or resize. Costs a comparison when nothing changed. */
+   * grew with no scroll or resize. Costs a comparison when nothing changed.
+   * And the first real tile, measured the render it appears: on a grid that
+   * mounted before its list answered, nothing else measures one until the
+   * pane is resized, and every spacer stood at the guessed height. */
   useLayoutEffect(() => {
     const element = gridRef.current;
-    if (element && windowBlocksRef.current !== blocksRef.current) {
+    if (!element) {
+      return;
+    }
+    if (!hasTileHeight) {
+      measure();
+      return;
+    }
+    if (windowBlocksRef.current !== blocksRef.current) {
       applyWindow(windowFor(element));
     }
   });
@@ -388,6 +350,7 @@ const LibraryGridView = ({
         return;
       }
       const { tileHeight, padding } = metricsRef.current;
+      release();
       element.scrollTop = Math.max(
         0,
         padding + top - (element.clientHeight - tileHeight) / 2,

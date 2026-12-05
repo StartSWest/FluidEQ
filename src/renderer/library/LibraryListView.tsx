@@ -285,7 +285,14 @@ const LibraryListView = ({
     rememberActive,
     onScroll,
     scrollToRow,
-  } = useListWindow({ bodyRef, count, resetKey, onReset: clearSelection });
+  } = useListWindow({
+    bodyRef,
+    count,
+    resetKey,
+    onReset: clearSelection,
+    // Playlists are the listener's own and are here from the first render.
+    isAnswered: isPlaylists || (list?.isLoaded ?? false),
+  });
 
   // The pages under the rows on screen, asked for as the window moves.
   useEffect(() => {
