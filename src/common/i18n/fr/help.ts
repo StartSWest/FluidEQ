@@ -475,6 +475,8 @@ const help: Record<keyof typeof en, string> = {
   'help.dsp.maximizer':
     'Augmente le niveau sans laisser les crêtes dépasser le plafond.',
   'help.dsp.master': 'Niveau final, cible de sonie et protection des crêtes.',
+  'help.dsp.curve':
+    'La couleur d’un préréglage ou d’un jeu, jouée par-dessus Votre égaliseur. Faites glisser un point pour la modifier.',
   'help.dsp.crossfade':
     'Enchaîne une piste de la Bibliothèque sur la suivante.',
   'help.dsp.presets':

@@ -467,6 +467,8 @@ const help: Record<keyof typeof en, string> = {
     'Surround nos fones de ouvido: cada canal vira um alto-falante numa sala ao seu redor.',
   'help.dsp.maximizer': 'Eleva o nível sem deixar os picos passarem do teto.',
   'help.dsp.master': 'Nível final, alvo de sonoridade e proteção de picos.',
+  'help.dsp.curve':
+    'O timbre de um preset ou de um jogo, tocando sobre Seu EQ. Arraste um ponto para mudá-lo.',
   'help.dsp.crossfade': 'Funde uma faixa da Biblioteca na seguinte.',
   'help.dsp.presets':
     'Cadeias prontas para música, gêneros, dispositivos e reparos. Escolher uma ajusta todas as etapas de uma vez.',

@@ -474,6 +474,8 @@ const help: Record<keyof typeof en, string> = {
     'Sube el nivel sin dejar que los picos pasen del techo.',
   'help.dsp.master':
     'Nivel final, objetivo de sonoridad y protección de picos.',
+  'help.dsp.curve':
+    'El tono de un preset o de un juego, sonando sobre Tu EQ. Arrastra un punto para cambiarlo.',
   'help.dsp.crossfade': 'Funde una pista de la Biblioteca con la siguiente.',
   'help.dsp.presets':
     'Cadenas listas para música, géneros, dispositivos y reparaciones. Elegir una ajusta todas las etapas a la vez.',

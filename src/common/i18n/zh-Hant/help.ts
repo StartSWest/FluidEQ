@@ -421,6 +421,8 @@ const help = {
   'help.dsp.room': '耳機環繞聲：每個聲道都成為您周圍房間中的喇叭。',
   'help.dsp.maximizer': '提高電平而不讓峰值超過天花板。',
   'help.dsp.master': '最終電平、響度目標和峰值安全。',
+  'help.dsp.curve':
+    '預設組或遊戲的音色，疊在你的 EQ 之上播放。拖動一個點即可修改。',
   'help.dsp.crossfade': '將一個庫曲目混合到下一個庫曲目。',
   'help.dsp.presets':
     '為音樂、流派、裝置和修復準備好的鏈。選一條即可一次設定所有級。',

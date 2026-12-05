@@ -478,6 +478,8 @@ const help: Record<keyof typeof en, string> = {
   'help.dsp.maximizer':
     'Hebt den Pegel an, ohne Spitzen über die Obergrenze zu lassen.',
   'help.dsp.master': 'Endpegel, Lautheitsziel und Spitzenschutz.',
+  'help.dsp.curve':
+    'Der Klang eines Presets oder eines Spiels, über Ihrem EQ gespielt. Ziehen Sie einen Punkt, um ihn zu ändern.',
   'help.dsp.crossfade':
     'Blendet einen Titel der Bibliothek in den nächsten über.',
   'help.dsp.presets':

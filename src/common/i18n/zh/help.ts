@@ -430,6 +430,8 @@ const help: Record<keyof typeof en, string> = {
   'help.dsp.room': '耳机上的环绕声：每个声道都成为你周围房间里的一只音箱。',
   'help.dsp.maximizer': '提高电平，同时不让峰值超过上限。',
   'help.dsp.master': '最终电平、响度目标和峰值保护。',
+  'help.dsp.curve':
+    '预设或游戏的音色，叠在你的均衡之上播放。拖动一个点即可修改。',
   'help.dsp.crossfade': '让一首媒体库曲目平滑过渡到下一首。',
   'help.dsp.presets':
     '为音乐、流派、设备和修复准备好的链。选一条即可一次设置所有级。',

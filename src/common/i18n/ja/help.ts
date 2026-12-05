@@ -463,6 +463,8 @@ const help: Record<keyof typeof en, string> = {
   'help.dsp.maximizer':
     'ピークが上限を超えないようにしながら、音量を上げます。',
   'help.dsp.master': '最終レベル、ラウドネス目標、ピーク保護。',
+  'help.dsp.curve':
+    'プリセットやゲームの音色を、あなたの EQ の上に重ねて再生します。点をドラッグして変更します。',
   'help.dsp.crossfade': 'ライブラリの曲を次の曲へなめらかにつなぎます。',
   'help.dsp.presets':
     '音楽、ジャンル、機器、補修のための既製のチェーン。選ぶとすべてのステージを一度に設定します。',

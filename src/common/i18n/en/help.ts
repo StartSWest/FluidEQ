@@ -469,6 +469,8 @@ const help = {
   'help.dsp.maximizer':
     'Raises the level without letting peaks pass the ceiling.',
   'help.dsp.master': 'Final level, loudness target and peak safety.',
+  'help.dsp.curve':
+    'A preset’s or a game’s tone, played on top of Your EQ. Drag a dot to change it.',
   'help.dsp.crossfade': 'Blends one Library track into the next.',
   'help.dsp.presets':
     'Ready-made chains for music, genres, devices and repairs. Picking one sets every stage at once.',
