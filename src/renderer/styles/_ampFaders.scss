@@ -81,6 +81,17 @@ $player-fader-around: 58px;
     min-width: 0;
   }
 
+  // Your EQ switched off in the curves menu: as quiet as the EQ page's bands
+  // (`.main-content.is-eq-bypassed`), and a press wakes it (`useLayerWake`).
+  .player-bands__faders.is-layer-off {
+    opacity: 0.45;
+    cursor: pointer;
+
+    * {
+      cursor: pointer;
+    }
+  }
+
   // One fader: a well, the lit part between flat and the cap, and the cap.
   //
   // The lit part says how far from flat the band is and which way, which is

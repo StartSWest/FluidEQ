@@ -17,6 +17,16 @@ import EqToneTab from 'renderer/eq/EqToneTab';
 import ToneTiltEnds from 'renderer/eq/ToneTiltEnds';
 import type { TEqPageActions } from 'renderer/eq/useEqPageActions';
 
+// The tab asks whether its layer is switched off, to wake it from a press.
+jest.mock('renderer/utils/FluidEqContext', () => ({
+  ...jest.requireActual('renderer/utils/FluidEqContext'),
+  useFluidEqLayers: () => ({
+    bypassed: [],
+    refreshState: jest.fn(() => Promise.resolve()),
+    setGlobalError: jest.fn(),
+  }),
+}));
+
 jest.mock('renderer/eq/EqCutKnob', () => ({
   __esModule: true,
   default: () => <span data-cut />,

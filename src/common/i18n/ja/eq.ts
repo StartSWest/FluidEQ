@@ -575,6 +575,8 @@ const eq: Partial<Dictionary> = {
   'output.own.off': 'オフ。処理するのは FluidEQ だけです',
   'output.own.about':
     'この出力のメーカーや Windows が音にかける処理です。THX やサウンドカードのソフトウェアなどがこれにあたります。オフにすると FluidEQ だけがこの出力を処理し、オンに戻すと元どおりになります。',
+  'output.own.showEffects': 'エフェクトを表示',
+  'output.own.hideEffects': 'エフェクトを隠す',
   'output.own.prompt': 'Windows は毎回許可を求め、音が一瞬止まります。',
   'output.own.working': 'Windows を待っています…',
   'output.own.declined': 'Windows が許可しなかったため、何も変わっていません。',
@@ -751,8 +753,6 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.aria': 'EQ のレイヤー',
   'eq.tabs.bands': 'あなたの EQ',
   'eq.tabs.preset': 'プリセット',
-  'eq.tabs.toneOn': 'オン',
-  'eq.tabs.toneOff': 'オフ',
   'eq.tone.reset': 'トーンをリセット',
   'eq.tone.note':
     '低音・中音・高音・チルトは独立したレイヤーで、グラフにはトーンの線として描かれます。バンドは設定したまま変わりません。',

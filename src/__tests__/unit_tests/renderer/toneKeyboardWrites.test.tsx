@@ -6,6 +6,7 @@ const mockRefresh = jest.fn();
 jest.mock('renderer/utils/FluidEqContext', () => ({
   useFluidEqLayers: () => ({
     tone: { bass: 0, mid: 0, treble: 0 },
+    bypassed: [],
     setTone: jest.fn(),
     refreshState: mockRefresh,
     setGlobalError: jest.fn(),

@@ -592,6 +592,8 @@ const eq = {
   'output.own.off': 'Off. Only FluidEQ processes this output',
   'output.own.about':
     'What this output’s maker and Windows put on its sound, such as THX or a sound card’s software. Off, only FluidEQ processes this output; back on, they are exactly as they were.',
+  'output.own.showEffects': 'Show the effects',
+  'output.own.hideEffects': 'Hide the effects',
   'output.own.prompt':
     'Windows asks for permission each time, and sound stops for a moment.',
   'output.own.working': 'Waiting for Windows…',
@@ -769,8 +771,6 @@ const eq = {
   'eq.tabs.aria': 'EQ layers',
   'eq.tabs.bands': 'Your EQ',
   'eq.tabs.preset': 'Preset',
-  'eq.tabs.toneOn': 'On',
-  'eq.tabs.toneOff': 'Off',
   'eq.tone.reset': 'Reset Tone',
   'eq.tone.note':
     'Bass, Mid, Treble and Tilt are a layer of their own, drawn as the Tone line on the graph. Your bands stay as you set them.',

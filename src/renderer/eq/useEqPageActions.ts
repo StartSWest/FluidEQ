@@ -51,10 +51,9 @@ import {
 } from '../utils/equalizerApi';
 import { FilterActionEnum, useFluidEqLayers } from '../utils/FluidEqContext';
 import useTone from './useTone';
-import { cutCorners, isToneInUse, resetToneAndCuts } from './toneCuts';
+import { isToneInUse, resetToneAndCuts } from './toneCuts';
 import { bandLayoutDefaults } from './bandLayoutDefaults';
 import freeBandFrequency from './freeBandFrequency';
-import { hasTone } from '../../common/tone';
 import { clamp } from '../utils/utils';
 import { BAND_MENU_EVENT } from '../components/BandMenu';
 import { type TEqPageBands } from './useEqPageBands';
@@ -720,9 +719,6 @@ const useEqPageActions = (bands: TEqPageBands) => {
     resetTone,
     resetToneTab,
     isToneTabInUse,
-    // The cuts by where they stand while they are all the Tone does; with a
-    // dial turned too, the tab says On.
-    toneCutCorners: hasTone(tone) ? undefined : cutCorners(eqCuts),
     setSelectedType,
     addFilter,
     addFilterBeside,

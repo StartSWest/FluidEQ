@@ -57,8 +57,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
     order: 1;
   }
 
-  > .voicing-pick {
+  > .voicing-pick,
+  > .voicing-pick__revert {
     order: 2;
+  }
+
+  // Close behind the changed preset's name it undoes, not a full gap away.
+  > .voicing-pick__revert {
+    margin-left: -10px;
+
+    .dsp-bar-icon {
+      margin-right: 0;
+    }
   }
 
   .eq-layer-tabs__tab:last-child {

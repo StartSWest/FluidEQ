@@ -633,10 +633,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  // Full control height, so the pair sits level with the field between them
-  // rather than floating short of it.
+  // The field's own height (`rich-pick__trigger`), so the arrows and the way
+  // back sit level with it and with the buttons of the row. At the full
+  // control height they stood 3px over and under a 32px field, and made
+  // their row 6px taller than the buttons beside it (Ivan, 2026-12-03:
+  // "make all aligned").
   width: 30px;
-  height: $control-height;
+  height: $control-height-sm;
   padding: 0;
   border-radius: $radius-xs;
   // A well cut into its card: the shell colour, which is the one thing in
@@ -685,7 +688,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // caption asks the rack's own container, which the page's header no longer
 // sits in; this one asks the page. The picker carries the same name on its
 // own title.
-@container eq-panel (max-width: 520px) {
+@container eq-panel (max-width: #{$bp-sm}) {
   .dsp-header-line > .dsp-presets {
     .dsp-eq-preset-label {
       display: none;

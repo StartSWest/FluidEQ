@@ -20,7 +20,74 @@ SPDX-License-Identifier: GPL-3.0-or-later
   margin-top: 4px;
   padding-top: 10px;
   border-top: 1px solid $border-panel;
+  // No gap: folded, a gap would stand empty under the switch row. Each part
+  // under the row takes its own 6px instead.
+  gap: 0;
+
+  > .output-own__press {
+    margin-top: 6px;
+  }
+}
+
+// The chevron at the switch row's end: the only press that shows or hides
+// the effects. A whole 28px press, quiet until the pointer is on it.
+.output-own__fold {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  align-self: center;
+  place-items: center;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: $radius-s;
+  background: none;
+  color: $text-muted;
+  cursor: pointer;
+  transition: $transition-control;
+
+  &:hover {
+    background: $fill-hover;
+    color: $text-primary;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+    outline: none;
+  }
+}
+
+// Folded by default; the sound panel's sections fold the same way, by a row
+// that goes from 0fr to 1fr, so a list of any length opens smoothly.
+.output-own__reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 260ms cubic-bezier(0.32, 0.72, 0, 1);
+
+  .output-own.is-open > & {
+    grid-template-rows: 1fr;
+  }
+}
+
+.output-own__details {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
   gap: 6px;
+  // The child of a 0fr row still paints unless it is told not to.
+  overflow: hidden;
+
+  // Clear of the switch row once open; inside the fold, so it folds too.
+  > :first-child {
+    margin-top: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .output-own__reveal {
+    transition: none;
+  }
 }
 
 // The quiet line is a sentence, and a clipped sentence loses the half that

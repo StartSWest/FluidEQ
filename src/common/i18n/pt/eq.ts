@@ -582,6 +582,8 @@ const eq: Partial<Dictionary> = {
   'output.own.off': 'Desligados. Só o FluidEQ processa esta saída',
   'output.own.about':
     'O que o fabricante desta saída e o Windows aplicam ao som dela, como o THX ou o software de uma placa de som. Desligados, só o FluidEQ processa esta saída; ligados de novo, ficam exatamente como estavam.',
+  'output.own.showEffects': 'Mostrar os efeitos',
+  'output.own.hideEffects': 'Ocultar os efeitos',
   'output.own.prompt':
     'O Windows pede permissão toda vez, e o som para por um momento.',
   'output.own.working': 'Aguardando o Windows…',
@@ -761,8 +763,6 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.aria': 'Camadas do EQ',
   'eq.tabs.bands': 'Seu EQ',
   'eq.tabs.preset': 'Preset',
-  'eq.tabs.toneOn': 'Ligado',
-  'eq.tabs.toneOff': 'Desligado',
   'eq.tone.reset': 'Redefinir tom',
   'eq.tone.note':
     'Graves, médios, agudos e inclinação são uma camada própria, desenhada como a linha de Tom no gráfico. Suas bandas ficam como você as deixou.',

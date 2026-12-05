@@ -578,6 +578,8 @@ const eq: Partial<Dictionary> = {
   'output.own.off': 'Выключены. Работает только FluidEQ',
   'output.own.about':
     'То, что производитель этого выхода и Windows накладывают на его звук, например THX или программа звуковой карты. Когда они выключены, этот выход обрабатывает только FluidEQ; включите обратно, и всё будет точно как было.',
+  'output.own.showEffects': 'Показать эффекты',
+  'output.own.hideEffects': 'Скрыть эффекты',
   'output.own.prompt':
     'Windows каждый раз просит разрешения, и звук на мгновение пропадает.',
   'output.own.working': 'Ждём Windows…',
@@ -760,8 +762,6 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.aria': 'Слои эквалайзера',
   'eq.tabs.bands': 'Ваш EQ',
   'eq.tabs.preset': 'Пресет',
-  'eq.tabs.toneOn': 'Вкл.',
-  'eq.tabs.toneOff': 'Выкл.',
   'eq.tone.reset': 'Сбросить тембр',
   'eq.tone.note':
     'Низкие, средние, высокие и наклон — отдельный слой, на графике это линия тембра. Ваши полосы остаются такими, как вы их настроили.',

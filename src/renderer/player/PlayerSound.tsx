@@ -5,16 +5,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { type KeyboardEvent, useEffect, useId, useRef } from 'react';
-import { hasTone } from 'common/tone';
 import BandLayoutMenu from '../components/BandLayoutMenu';
 import ClearEqButton from '../components/ClearEqButton';
 import VoicingQuickPick from '../components/VoicingQuickPick';
 import { OPEN_AUTO_EQ_EVENT } from '../eq/autoEq/autoEqOpen';
 import SavedEqKeys from '../eq/autoEq/SavedEqKeys';
 import EqToolGroup from '../eq/EqToolGroup';
-import { cutCorners, isToneInUse } from '../eq/toneCuts';
 import MenuIcon from '../icons/MenuIcon';
-import { useFluidEqContext, useFluidEqLayers } from '../utils/FluidEqContext';
+import { useFluidEqContext } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
 import useEqualizerPower from '../utils/useEqualizerPower';
 import MiniBands from './MiniBands';
@@ -82,7 +80,6 @@ const PlayerSound = ({
 }) => {
   const { t } = useTranslation();
   const { filters, voicing } = useFluidEqContext();
-  const { tone, eqCuts } = useFluidEqLayers();
   const power = useEqualizerPower();
   const { sound, setSound } = usePlayerSound();
   const headRef = useRef<HTMLDivElement>(null);
@@ -109,19 +106,14 @@ const PlayerSound = ({
     return () => window.removeEventListener(OPEN_AUTO_EQ_EVENT, unfold);
   }, [setSound]);
 
-  const isToneOn = isToneInUse(tone, eqCuts);
   const label: Record<TPlayerSoundFace, string> = {
     bands: t('eq.tabs.bands'),
     tone: t('eq.tone'),
   };
-  // What each tab holds, as the page's tabs say it: every band, and On, Off
-  // or where the cuts stand when they are all the Tone is doing.
-  const meta: Record<TPlayerSoundFace, string> = {
+  // What each tab holds, as the page's tabs say it: every band. The Tone says
+  // nothing, as on the page (`EqLayerTabs`).
+  const meta: Partial<Record<TPlayerSoundFace, string>> = {
     bands: String(Object.keys(filters).length),
-    tone: isToneOn
-      ? ((hasTone(tone) ? undefined : cutCorners(eqCuts)) ??
-        t('eq.tabs.toneOn'))
-      : t('eq.tabs.toneOff'),
   };
 
   // A tab opens the drawer too: picking what to see is asking to see it.
@@ -189,13 +181,9 @@ const PlayerSound = ({
             >
               <MenuIcon name={FACE_ICON[face]} className="eq-toolbar__icon" />
               <span className="eq-layer-tabs__word">{label[face]}</span>
-              <span
-                className={`eq-layer-tabs__meta${
-                  face === 'tone' && !isToneOn ? ' is-off' : ''
-                }`}
-              >
-                {meta[face]}
-              </span>
+              {meta[face] !== undefined && (
+                <span className="eq-layer-tabs__meta">{meta[face]}</span>
+              )}
             </button>
           ))}
         </div>

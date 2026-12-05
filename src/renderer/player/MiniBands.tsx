@@ -30,6 +30,7 @@ import PlayerFader from './PlayerFader';
 import PlayerIcon from './PlayerIcon';
 import useFaderRow from './useFaderRow';
 import useAutoPreAmp from '../components/useAutoPreAmp';
+import useLayerWake from '../eq/useLayerWake';
 
 /** The preamp's key among the faders, for the screen's read-out. */
 export const PREAMP_FOCUS = 'preamp';
@@ -142,6 +143,10 @@ const MiniBands = ({ onFocus }: { onFocus?: TFocus }) => {
   );
   const isLocked = !isEnabled || isBlockingError;
   const auto = useAutoPreAmp();
+  // Your EQ switched off in the curves menu: the band faders go quiet and the
+  // first press on them switches it back on, as on the EQ page
+  // (`useLayerWake`). The preamp is not the layer and stays as it is.
+  const eqWake = useLayerWake('eq');
   const fadersRef = useRef<HTMLDivElement>(null);
   const count = bands.length;
   // Whether the row runs on past either edge: the arrow on that side is
@@ -236,7 +241,13 @@ const MiniBands = ({ onFocus }: { onFocus?: TFocus }) => {
           pages.canOn ? ' can-on' : ''
         }`}
       >
-        <div className="player-bands__faders" ref={fadersRef}>
+        <div
+          className={`player-bands__faders${eqWake.isOff ? ' is-layer-off' : ''}`}
+          ref={fadersRef}
+          onPointerDownCapture={eqWake.onPointerDownCapture}
+          onWheelCapture={eqWake.onWheelCapture}
+          onKeyDownCapture={eqWake.onKeyDownCapture}
+        >
           {bands.map((band, i) => (
             <MiniBand
               key={band.id}

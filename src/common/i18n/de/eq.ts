@@ -589,6 +589,8 @@ const eq: Partial<Dictionary> = {
   'output.own.off': 'Aus. Nur FluidEQ bearbeitet diese Ausgabe',
   'output.own.about':
     'Was der Hersteller dieser Ausgabe und Windows auf ihren Klang legen, etwa THX oder die Software einer Soundkarte. Ausgeschaltet bearbeitet nur FluidEQ diese Ausgabe; wieder eingeschaltet ist alles genau wie zuvor.',
+  'output.own.showEffects': 'Effekte anzeigen',
+  'output.own.hideEffects': 'Effekte ausblenden',
   'output.own.prompt':
     'Windows fragt jedes Mal nach der Berechtigung, und der Ton setzt kurz aus.',
   'output.own.working': 'Warten auf Windows…',
@@ -770,8 +772,6 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.aria': 'EQ-Ebenen',
   'eq.tabs.bands': 'Ihr EQ',
   'eq.tabs.preset': 'Preset',
-  'eq.tabs.toneOn': 'Ein',
-  'eq.tabs.toneOff': 'Aus',
   'eq.tone.reset': 'Klang zurücksetzen',
   'eq.tone.note':
     'Bass, Mitten, Höhen und Neigung sind eine eigene Ebene, im Diagramm als Klang-Linie gezeichnet. Ihre Bänder bleiben, wie Sie sie eingestellt haben.',

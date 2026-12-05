@@ -29,7 +29,7 @@ export const PictureSoundHead = ({ face }: { face: 'tone' | 'bands' }) => {
     which: 'tone' | 'bands',
     icon: 'eqBars' | 'waveform',
     word: string,
-    meta: string,
+    meta?: string,
   ) => (
     <button
       type="button"
@@ -39,7 +39,9 @@ export const PictureSoundHead = ({ face }: { face: 'tone' | 'bands' }) => {
     >
       <MenuIcon name={icon} className="eq-toolbar__icon" />
       <span className="eq-layer-tabs__word">{word}</span>
-      <span className="eq-layer-tabs__meta">{meta}</span>
+      {meta !== undefined && (
+        <span className="eq-layer-tabs__meta">{meta}</span>
+      )}
     </button>
   );
   return (
@@ -59,7 +61,7 @@ export const PictureSoundHead = ({ face }: { face: 'tone' | 'bands' }) => {
           t('eq.tabs.bands'),
           String(PICTURE_BANDS.length),
         )}
-        {tab('tone', 'waveform', t('eq.tone'), t('eq.tabs.toneOn'))}
+        {tab('tone', 'waveform', t('eq.tone'))}
       </div>
       <div className="rich-pick voicing-pick">
         <button

@@ -589,6 +589,8 @@ const eq: Partial<Dictionary> = {
   'output.own.off': 'Désactivés. Seul FluidEQ traite cette sortie',
   'output.own.about':
     'Ce que le fabricant de cette sortie et Windows appliquent à son son, comme THX ou le logiciel d’une carte son. Désactivés, seul FluidEQ traite cette sortie ; réactivés, ils redeviennent exactement comme avant.',
+  'output.own.showEffects': 'Afficher les effets',
+  'output.own.hideEffects': 'Masquer les effets',
   'output.own.prompt':
     'Windows demande l’autorisation à chaque fois, et le son s’interrompt un instant.',
   'output.own.working': 'En attente de Windows…',
@@ -771,8 +773,6 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.aria': 'Couches de l’égaliseur',
   'eq.tabs.bands': 'Votre égaliseur',
   'eq.tabs.preset': 'Préréglage',
-  'eq.tabs.toneOn': 'Activée',
-  'eq.tabs.toneOff': 'Désactivée',
   'eq.tone.reset': 'Réinitialiser la tonalité',
   'eq.tone.note':
     'Graves, médiums, aigus et bascule forment une couche à part, tracée sur le graphique comme la ligne Tonalité. Vos bandes restent telles que vous les avez réglées.',

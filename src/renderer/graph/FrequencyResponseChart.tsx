@@ -17,7 +17,11 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import type { ReactNode } from 'react';
+import type {
+  PointerEvent as ReactPointerEvent,
+  ReactNode,
+  SyntheticEvent,
+} from 'react';
 import {
   IFilter,
   isBandEnabled,
@@ -165,13 +169,14 @@ import { useWindowMode } from '../player/windowModeStore';
 import { hasHeadphoneLayer } from '../../common/headphone';
 import { hasSmartEqLayer } from '../../common/smartEq';
 import { hasCustomFxCurve } from '../../common/customFx';
-import { hasEqCut } from '../../common/eqCuts';
+import { eqCutsHeard, hasEqCut } from '../../common/eqCuts';
 import { hasTone } from '../../common/tone';
 import { SUPPORTING_CURVE_OPACITY } from './buildChartData';
 import { RIGHT_EAR_CURVE_ID } from './chartCurves';
 import '../styles/MultiSelect.scss';
 import '../styles/GraphTheme.scss';
 import '../styles/EqChannels.scss';
+import useLayerWake from '../eq/useLayerWake';
 
 type PendingPointEdit = Partial<
   Pick<IFilter, 'frequency' | 'gain' | 'quality'>
@@ -641,6 +646,7 @@ const FrequencyResponseChart = ({
     customFx,
   } = useFluidEqContext();
   const smartEq = useFluidEqSmartEq();
+  const { wake: wakeEq } = useLayerWake('eq');
   const currentEngine = useCurrentEngine();
   // Under the FluidEQ Engine's automatic preamp the gain is live and moves at
   // display rate on loud passages, so it never enters this component's state:
@@ -758,8 +764,9 @@ const FrequencyResponseChart = ({
       hasSmartEqLayer(smartEq) ||
       hasTone(tone) ||
       hasCustomFxCurve(customFx) ||
-      // The output curve is the one that carries the cuts (`hasExtraLayers`).
-      hasEqCut(eqCuts)
+      // The output curve is the one that carries the cuts (`hasExtraLayers`),
+      // and only while they play (`eqCutsHeard`).
+      hasEqCut(eqCutsHeard({ eqCuts, bypassed }))
     ) {
       curveChips.push({ curve: 'total', label: t('graph.curve.total') });
     }
@@ -1500,8 +1507,32 @@ const FrequencyResponseChart = ({
     setSelectedFilterIds,
   ]);
 
+  // A band's handle pressed while Your EQ is switched off switches it on and
+  // moves nothing (`useLayerWake`), as the band sliders do.
+  const isEqAsleep = bypassed.includes('eq');
+  const isOnHandle = (event: SyntheticEvent) =>
+    event.target instanceof Element &&
+    event.target.closest('.graph-edit-point') !== null;
+  const wakeEqFromHandle = (event: ReactPointerEvent) => {
+    if (isOnHandle(event)) {
+      event.preventDefault();
+      event.stopPropagation();
+      wakeEq();
+    }
+  };
+  // A wheel on a handle is a Q edit; stopped, never prevented (React's wheel
+  // listener is passive), and spent on switching the layer on.
+  const wakeEqFromWheel = (event: SyntheticEvent) => {
+    if (isOnHandle(event)) {
+      event.stopPropagation();
+      wakeEq();
+    }
+  };
+
   return isGraphViewOn ? (
     <div
+      onPointerDownCapture={isEqAsleep ? wakeEqFromHandle : undefined}
+      onWheelCapture={isEqAsleep ? wakeEqFromWheel : undefined}
       className={`graph-wrapper${
         bypassed.includes('eq') ? ' is-eq-bypassed' : ''
       }${areHandlesHidden || isLiveOutputForeground ? ' is-handles-hidden' : ''}${

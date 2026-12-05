@@ -542,6 +542,8 @@ const eq = {
   'output.own.off': '꺼짐. FluidEQ만 이 출력을 처리합니다',
   'output.own.about':
     '이 출력의 제조사와 Windows가 소리에 거는 처리입니다. THX나 사운드 카드 소프트웨어 같은 것이 여기에 해당합니다. 끄면 FluidEQ만 이 출력을 처리하고, 다시 켜면 그대로 돌아옵니다.',
+  'output.own.showEffects': '효과 보기',
+  'output.own.hideEffects': '효과 숨기기',
   'output.own.prompt': 'Windows가 매번 권한을 묻고, 소리가 잠깐 멈춥니다.',
   'output.own.working': 'Windows를 기다리는 중…',
   'output.own.declined':
@@ -721,8 +723,6 @@ const eq = {
   'eq.tabs.aria': 'EQ 레이어',
   'eq.tabs.bands': '내 EQ',
   'eq.tabs.preset': '프리셋',
-  'eq.tabs.toneOn': '켜짐',
-  'eq.tabs.toneOff': '꺼짐',
   'eq.tone.reset': '톤 초기화',
   'eq.tone.note':
     '저음, 중음, 고음, 틸트는 별도의 레이어로, 그래프에 톤 선으로 그려집니다. 밴드는 설정한 그대로 유지됩니다.',

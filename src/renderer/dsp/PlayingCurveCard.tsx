@@ -169,6 +169,7 @@ const PlayingCurveCard = ({ id, game }: { id: string; game?: string }) => {
       onStart={startFrom}
       strength={curve ? { value: intensity, onChange: setStrength } : undefined}
       power={curve ? { isOn: power.isOn, onToggle: power.toggle } : undefined}
+      presetId={layerId}
     />
   );
 };

@@ -586,6 +586,8 @@ const eq: Partial<Dictionary> = {
   'output.own.off': 'Desactivados. Solo FluidEQ procesa esta salida',
   'output.own.about':
     'Lo que el fabricante de esta salida y Windows ponen en su sonido, como THX o el software de una tarjeta de sonido. Desactivados, solo FluidEQ procesa esta salida; al volver a activarlos quedan exactamente como estaban.',
+  'output.own.showEffects': 'Mostrar los efectos',
+  'output.own.hideEffects': 'Ocultar los efectos',
   'output.own.prompt':
     'Windows pide permiso cada vez y el sonido se corta un momento.',
   'output.own.working': 'Esperando a Windows…',
@@ -766,8 +768,6 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.aria': 'Capas del EQ',
   'eq.tabs.bands': 'Tu EQ',
   'eq.tabs.preset': 'Preset',
-  'eq.tabs.toneOn': 'Activado',
-  'eq.tabs.toneOff': 'Apagado',
   'eq.tone.reset': 'Restablecer tono',
   'eq.tone.note':
     'Graves, Medios, Agudos e Inclinación son una capa propia, dibujada como la línea de Tono en la gráfica. Tus bandas se quedan como las dejaste.',

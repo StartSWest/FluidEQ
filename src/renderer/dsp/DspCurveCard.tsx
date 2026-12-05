@@ -26,7 +26,12 @@ import RichPick from '../widgets/RichPick';
 import Switch from '../widgets/Switch';
 import DspBarIcon from './DspBarIcon';
 import { DspCurveBandFields, DspCurveBandList } from './DspCurveBands';
+import DspCurveGenrePins from './DspCurveGenrePins';
 import DspEqGraph from './DspEqGraph';
+import { InfoMark } from './GenreNotesParts';
+import { genreNotesFor } from './genreNotesModel';
+import { openGenreNotes } from './genreNotesStore';
+import type { TranslationKey } from '../../common/i18n/en';
 import useCurveStartFrom, { type ICurveStart } from './useCurveStartFrom';
 import MenuIcon from '../icons/MenuIcon';
 
@@ -53,6 +58,11 @@ export interface IDspCurveCardProps {
   strength?: { value: number; onChange: (value: number) => void };
   /** The layer's own switch, where it has one. */
   power?: { isOn: boolean; onToggle: () => void };
+  /**
+   * The preset the curve is, by id: a genre's brings its numbered pins onto
+   * the graph and an About for its notes, as the EQ page's curve had them.
+   */
+  presetId?: string;
 }
 
 /**
@@ -92,8 +102,11 @@ const DspCurveCard = ({
   onStart,
   strength,
   power,
+  presetId,
 }: IDspCurveCardProps) => {
   const { t } = useTranslation();
+  const notes = curve ? genreNotesFor(presetId) : undefined;
+  const notesName = notes ? t(notes.labelKey as TranslationKey) : undefined;
   const start = useCurveStartFrom();
   const matched = useMatchedDesign().eq;
   const sampleRate = useOutputRate('editor') ?? UNKNOWN_OUTPUT_RATE;
@@ -169,6 +182,21 @@ const DspCurveCard = ({
             triggerAriaLabel={t('dsp.curve.startFrom')}
             triggerTitle={t('dsp.curve.startFromHint')}
           />
+          {/* Only where there are notes to open, as on the chain's bar. */}
+          {notesName !== undefined && presetId !== undefined && (
+            <button
+              type="button"
+              className="button small subtle genre-about"
+              aria-label={t('genre.notes.about', { name: notesName })}
+              title={t('genre.notes.about', { name: notesName })}
+              onClick={() => openGenreNotes(presetId)}
+            >
+              <InfoMark />
+              <span className="genre-about__label">
+                {t('genre.notes.aboutShort')}
+              </span>
+            </button>
+          )}
           {/* Its place is kept while nothing is changed, so the row does not
               shift along the moment a dot is moved. */}
           <span
@@ -231,6 +259,14 @@ const DspCurveCard = ({
             ink={ink}
             original={original}
           />
+          {curve && !isOff && (
+            <DspCurveGenrePins
+              presetId={presetId}
+              eq={curve}
+              sampleRate={sampleRate}
+              matched={matched}
+            />
+          )}
           {curve === undefined && (
             <p className="dsp-curve-empty">{t('dsp.curve.empty')}</p>
           )}

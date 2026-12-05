@@ -520,6 +520,8 @@ const eq = {
   'output.own.off': '已關閉。只有 FluidEQ 處理此輸出',
   'output.own.about':
     '此輸出的廠商和 Windows 加在聲音上的處理，例如 THX 或音效卡軟體。關掉後只有 FluidEQ 處理此輸出；重新打開則完全恢復原樣。',
+  'output.own.showEffects': '顯示效果',
+  'output.own.hideEffects': '隱藏效果',
   'output.own.prompt': 'Windows 每次都會要求權限，聲音會中斷片刻。',
   'output.own.working': '正在等待 Windows…',
   'output.own.declined': 'Windows 沒有授予權限，因此沒有任何變更。',
@@ -688,8 +690,6 @@ const eq = {
   'eq.tabs.aria': '等化層',
   'eq.tabs.bands': '你的 EQ',
   'eq.tabs.preset': '預設組',
-  'eq.tabs.toneOn': '開啟',
-  'eq.tabs.toneOff': '關閉',
   'eq.tone.reset': '重設音色',
   'eq.tone.note':
     '低音、中音、高音和傾斜是獨立的一層，在圖上畫成音色線。你的頻段維持你設定的樣子。',

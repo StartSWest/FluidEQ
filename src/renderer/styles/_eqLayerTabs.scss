@@ -117,7 +117,8 @@ $eq-row-ink-quiet: color-mix(in srgb, $text-primary 62%, transparent);
   }
 }
 
-// What the tab holds now: the band count, the preset's name, On or Off.
+// What the tab holds now: the band count, the preset's name. The Tone tab has
+// none (`EqLayerTabs`).
 .eq-layer-tabs__meta {
   @include truncate;
   max-width: 140px;
@@ -126,10 +127,6 @@ $eq-row-ink-quiet: color-mix(in srgb, $text-primary 62%, transparent);
   border-radius: $radius-s;
   background: $studio-raise;
   font-size: $studio-text-meta;
-
-  &.is-off {
-    color: $eq-row-ink-quiet;
-  }
 }
 
 // On a light window the tabs are a sunken selector and the open one a key
@@ -361,17 +358,20 @@ $eq-row-ink-quiet: color-mix(in srgb, $text-primary 62%, transparent);
   }
 }
 
+// The tabs' part goes by `data-tabs-fit`, the deepest level any tab's tools
+// need at this width, so the tabs read the same whichever one is open
+// (`useToolRowFit`).
 .eq-layer-tabs:is(
-    [data-fit='bare-tabs'],
-    [data-fit='icons'],
-    [data-fit='icon-tabs'],
-    [data-fit='icon-auto']
+    [data-tabs-fit='bare-tabs'],
+    [data-tabs-fit='icons'],
+    [data-tabs-fit='icon-tabs'],
+    [data-tabs-fit='icon-auto']
   )
   .eq-layer-tabs__meta {
   display: none;
 }
 
-.eq-layer-tabs:is([data-fit='icon-tabs'], [data-fit='icon-auto']) {
+.eq-layer-tabs:is([data-tabs-fit='icon-tabs'], [data-tabs-fit='icon-auto']) {
   .eq-layer-tabs__word {
     @include words-hidden;
   }

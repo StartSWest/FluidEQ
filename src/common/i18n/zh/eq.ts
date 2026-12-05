@@ -545,6 +545,8 @@ const eq: Partial<Dictionary> = {
   'output.own.off': '已关闭。只有 FluidEQ 处理此输出',
   'output.own.about':
     '此输出的厂商和 Windows 加在声音上的处理，例如 THX 或声卡软件。关掉后只有 FluidEQ 处理此输出；重新打开则完全恢复原样。',
+  'output.own.showEffects': '显示效果',
+  'output.own.hideEffects': '隐藏效果',
   'output.own.prompt': 'Windows 每次都会请求权限，声音会中断片刻。',
   'output.own.working': '正在等待 Windows…',
   'output.own.declined': 'Windows 没有授予权限，因此没有任何更改。',
@@ -712,8 +714,6 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.aria': '均衡层',
   'eq.tabs.bands': '你的均衡',
   'eq.tabs.preset': '预设',
-  'eq.tabs.toneOn': '开启',
-  'eq.tabs.toneOff': '关闭',
   'eq.tone.reset': '重置音色',
   'eq.tone.note':
     '低音、中音、高音和倾斜是独立的一层，在图上画作音色线。你的频段保持你设定的样子。',

@@ -63,7 +63,9 @@ jest.mock('renderer/utils/FluidEqContext', () => ({
   }),
   useFluidEqLayers: () => ({
     eqCuts: undefined,
+    bypassed: [],
     refreshState: jest.fn(() => Promise.resolve()),
+    setGlobalError: jest.fn(),
   }),
 }));
 jest.mock('renderer/components/useAutoPreAmp', () => ({

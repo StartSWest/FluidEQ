@@ -39,3 +39,21 @@ SPDX-License-Identifier: GPL-3.0-or-later
   gap: 10px 8px;
   min-height: calc(var(--player-band-min) + 30px);
 }
+
+// The four Tone dials' wake (`useLayerWake`): no box of its own, so the
+// dials stay items of the row and of the amp's grid beside the preamp.
+// Switched off, they go as quiet as the faders do.
+.player-tone__layer {
+  display: contents;
+
+  &.is-layer-off {
+    > * {
+      opacity: 0.45;
+    }
+
+    &,
+    * {
+      cursor: pointer;
+    }
+  }
+}

@@ -100,6 +100,12 @@ jest.mock('renderer/utils/FluidEqContext', () => ({
     hoveredFilterId: '',
     setHoveredFilterId: jest.fn(),
   }),
+  // What the graph asks to wake a switched-off EQ from a press on it.
+  useFluidEqLayers: () => ({
+    bypassed: [],
+    refreshState: jest.fn(() => Promise.resolve()),
+    setGlobalError: jest.fn(),
+  }),
 }));
 jest.mock('renderer/utils/equalizerApi', () => ({
   setFrequency: jest.fn(() => Promise.resolve()),

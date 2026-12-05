@@ -572,6 +572,8 @@ const eq: Partial<Dictionary> = {
   'output.own.off': 'बंद। केवल FluidEQ इस आउटपुट को प्रोसेस करता है',
   'output.own.about':
     'वह सब जो इस आउटपुट का निर्माता और Windows इसकी ध्वनि पर लगाते हैं, जैसे THX या साउंड कार्ड का सॉफ़्टवेयर। बंद करने पर केवल FluidEQ इस आउटपुट को प्रोसेस करता है; वापस चालू करने पर सब ठीक पहले जैसा हो जाता है।',
+  'output.own.showEffects': 'इफ़ेक्ट दिखाएँ',
+  'output.own.hideEffects': 'इफ़ेक्ट छिपाएँ',
   'output.own.prompt':
     'Windows हर बार अनुमति माँगता है, और ध्वनि एक पल के लिए रुकती है।',
   'output.own.working': 'Windows की प्रतीक्षा…',
@@ -749,8 +751,6 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.aria': 'EQ परतें',
   'eq.tabs.bands': 'आपका EQ',
   'eq.tabs.preset': 'प्रीसेट',
-  'eq.tabs.toneOn': 'चालू',
-  'eq.tabs.toneOff': 'बंद',
   'eq.tone.reset': 'टोन रीसेट करें',
   'eq.tone.note':
     'बास, मिड, ट्रेबल और टिल्ट अपनी अलग परत हैं, जो ग्राफ़ पर टोन रेखा के रूप में दिखती है। आपके बैंड वैसे ही रहते हैं जैसे आपने सेट किए।',

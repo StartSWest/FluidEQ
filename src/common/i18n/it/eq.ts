@@ -580,6 +580,8 @@ const eq: Partial<Dictionary> = {
   'output.own.off': 'Disattivati. Solo FluidEQ elabora questa uscita',
   'output.own.about':
     'Ciò che il produttore di questa uscita e Windows applicano al suo suono, come THX o il software di una scheda audio. Disattivati, solo FluidEQ elabora questa uscita; riattivati, tornano esattamente com’erano.',
+  'output.own.showEffects': 'Mostra gli effetti',
+  'output.own.hideEffects': 'Nascondi gli effetti',
   'output.own.prompt':
     'Windows chiede il permesso ogni volta e l’audio si interrompe per un attimo.',
   'output.own.working': 'In attesa di Windows…',
@@ -760,8 +762,6 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.aria': 'Livelli dell’EQ',
   'eq.tabs.bands': 'Il tuo EQ',
   'eq.tabs.preset': 'Preset',
-  'eq.tabs.toneOn': 'Attivo',
-  'eq.tabs.toneOff': 'Spento',
   'eq.tone.reset': 'Azzera il tono',
   'eq.tone.note':
     'Bassi, medi, alti e inclinazione sono un livello a sé, disegnato sul grafico come la linea del Tono. Le tue bande restano come le hai impostate.',

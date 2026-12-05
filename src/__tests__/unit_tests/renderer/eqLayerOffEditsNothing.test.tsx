@@ -52,8 +52,12 @@ const isDimmed = (element: Element | null): boolean =>
 
 type TListener = (...args: unknown[]) => void;
 
+/** Every request the window sent, by channel, with its arguments. */
+let sent: { channel: string; args: unknown[] }[] = [];
+
 /** Main, answering the state request as its handler does, and nothing else. */
 const installMain = (bypassed: TApoLayer[]) => {
+  sent = [];
   const listeners = new Map<string, TListener[]>();
   const subscribe = (channel: string, listener: TListener) => {
     listeners.set(channel, [...(listeners.get(channel) ?? []), listener]);
@@ -69,7 +73,8 @@ const installMain = (bypassed: TApoLayer[]) => {
     get: () => ({
       platform: 'win32',
       ipcRenderer: {
-        sendMessage: (channel: string, _args: unknown[], id?: unknown) => {
+        sendMessage: (channel: string, args: unknown[], id?: unknown) => {
+          sent.push({ channel, args });
           if (channel !== ChannelEnum.GET_STATE) {
             return;
           }
@@ -158,9 +163,36 @@ afterEach(async () => {
   setEqLayerTab('bands');
 });
 
-it('takes the bands off the keyboard, on the graph and in the row', async () => {
+it('spends a key on a switched-off band on switching the EQ back on, never on the band', async () => {
+  const { rail } = await renderShell(['eq']);
+  // Not inert any more (Ivan, 2026-12-02: "if user clicks it enables it"):
+  // the row takes the press, and the press wakes the layer instead.
+  expect(rail).not.toHaveAttribute('inert');
+  const slider = rail.querySelector<HTMLInputElement>('input[type="range"]');
+  if (!slider) {
+    throw new Error('the Bands page drew no band slider');
+  }
+  const before = slider.value;
+  const edits = () =>
+    sent.filter(({ channel }) => channel !== ChannelEnum.GET_STATE);
+  const quietBefore = edits().length;
+  await act(async () => {
+    fireEvent.keyDown(slider, { key: 'ArrowUp' });
+  });
+  expect(slider.value).toBe(before);
+  const after = edits().slice(quietBefore);
+  expect(after).toEqual([
+    { channel: ChannelEnum.SET_LAYER_BYPASS, args: ['eq', false] },
+  ]);
+  // Tab still passes through, so the keyboard can leave the row.
+  await act(async () => {
+    fireEvent.keyDown(slider, { key: 'Tab' });
+  });
+  expect(edits().slice(quietBefore)).toHaveLength(1);
+});
+
+it('draws the switched-off bands quiet, on the graph and in the row', async () => {
   const { rail, handles, labels } = await renderShell(['eq']);
-  expect(rail).toHaveAttribute('inert');
   // Their readouts on the graph go quiet with them.
   expect(isDimmed(labels)).toBe(true);
   expect(handles.length).toBeGreaterThan(0);

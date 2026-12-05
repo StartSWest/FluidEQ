@@ -37,7 +37,6 @@ import {
   writeApoConfigFile,
 } from '../utils/equalizerApi';
 import { dspVoicingPresetId } from '../../common/dsp/presetVoicing';
-import { hasTone } from '../../common/tone';
 import { clearEqCuts, cutNames, isToneInUse } from '../eq/toneCuts';
 import switchPresetRackOff from '../dsp/presetRackOff';
 import type { MenuIconName } from '../icons/MenuIcon';
@@ -402,10 +401,9 @@ export const collectLayers = ({
    *
    * The cuts stand on the Tone tab with those dials, so the chip counts them
    * too (Ivan, 2026-11-16: "the cuts need to also get on tone"), named after
-   * the dials and cleared by the same ×. Its switch is the three dials' layer
-   * alone: the cuts are a file with no layer to switch (`eqCuts.ts`), so a
-   * chip for the cuts by themselves has no switch rather than one that
-   * changes nothing.
+   * the dials and cleared by the same ×. Its switch takes them with the dials
+   * (`eqCutsHeard`, Ivan, 2026-12-02), so a chip for the cuts alone has one
+   * too.
    */
   if (isToneInUse(tone, eqCuts)) {
     layers.push({
@@ -425,7 +423,7 @@ export const collectLayers = ({
         await Promise.all([setToneApi(null), clearEqCuts(eqCuts)]);
         await refreshState();
       },
-      ...(hasTone(tone) ? { feature: 'tone' as const } : {}),
+      feature: 'tone',
     });
   }
 

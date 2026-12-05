@@ -60,7 +60,15 @@ const DspChainPresetBar = ({
 }: IDspChainPresetBarProps) => {
   const { t } = useTranslation();
   const scope = useDspPresetScope();
-  const { voicing, setGlobalError } = useFluidEqLayers();
+  const { voicing, bypassed, setGlobalError } = useFluidEqLayers();
+  // A chain is kept and sent as it is heard. A Curve switched off is not
+  // heard, and a kept chain has nowhere to say "off": it used to travel all
+  // the same and arrive switched on, a tone the sender never heard in it.
+  // The Gaming share code leaves a switched-off curve out for the same
+  // reason (`gamingShareSound.ts`). Save and Export read this one answer.
+  const heardCurve = bypassed.includes('voicing')
+    ? undefined
+    : dspVoicingCurve(voicing);
   const [notice, setNotice] = useState('');
   const [isImporting, setIsImporting] = useState(false);
   const [isNaming, setIsNaming] = useState(false);
@@ -130,15 +138,11 @@ const DspChainPresetBar = ({
   const notesName = notes ? t(notes.labelKey as TranslationKey) : undefined;
 
   // A chain is saved and shared as it is heard: the rack, and the tone the
-  // Preset layer is playing in the main EQ (`presetCurve.ts`).
+  // Preset layer is playing in the main EQ (`presetCurve.ts`, `heardCurve`).
   const handleSave = async (name: string) => {
     setIsNaming(false);
     try {
-      const saved = await saveUserDspPreset(
-        name,
-        settings,
-        dspVoicingCurve(voicing),
-      );
+      const saved = await saveUserDspPreset(name, settings, heardCurve);
       refreshUserPresets();
       onChange({ ...settings, presetId: saved.id });
       onCommit();
@@ -200,7 +204,7 @@ const DspChainPresetBar = ({
     try {
       const exported = await exportDspChainPreset(
         name,
-        toDspChainPresetFile(name, settings, dspVoicingCurve(voicing)),
+        toDspChainPresetFile(name, settings, heardCurve),
       );
       if (exported) {
         setNotice(t('dsp.eqShare.saved'));

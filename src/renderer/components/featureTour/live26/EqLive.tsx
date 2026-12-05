@@ -78,10 +78,10 @@ export default function EqLive() {
     { fps: 4, still: 0 },
   );
   const playing = presets.find((preset) => preset.id === picked);
-  const meta: Record<string, string> = {
+  // The Tone tab holds no chip, as on the page (`EqLayerTabs`).
+  const meta: Record<string, string | undefined> = {
     bands: '15',
     preset: playing?.name ?? '',
-    tone: t('eq.tabs.toneOff'),
   };
 
   return (
@@ -97,13 +97,9 @@ export default function EqLive() {
             >
               <MenuIcon name={tab.icon} className="eq-toolbar__icon" />
               <span className="eq-layer-tabs__word">{t(tab.label)}</span>
-              <span
-                className={`eq-layer-tabs__meta${
-                  tab.id === 'tone' ? ' is-off' : ''
-                }`}
-              >
-                {meta[tab.id]}
-              </span>
+              {meta[tab.id] !== undefined && (
+                <span className="eq-layer-tabs__meta">{meta[tab.id]}</span>
+              )}
             </span>
           ))}
         </div>

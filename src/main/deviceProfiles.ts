@@ -23,7 +23,12 @@ import {
   apoFeatureFileWord,
   getDefaultState,
 } from '../common/constants';
-import { eqCutsFileText, hasEqCut, toEqCuts } from '../common/eqCuts';
+import {
+  eqCutsFileText,
+  eqCutsHeard,
+  hasEqCut,
+  toEqCuts,
+} from '../common/eqCuts';
 import { toTone } from '../common/tone';
 import { clampDspSettings } from '../common/dsp/chain';
 import presetLayerForRack from '../common/dsp/presetLayerForRack';
@@ -436,7 +441,7 @@ const renderAssignedDevice = (
           `${assignment.deviceName} -> ${assignment.presetName}`,
           assignment.deviceGuid || assignment.deviceName,
           assignment.deviceId,
-          preset.eqCuts,
+          eqCutsHeard(preset),
         )
       : undefined,
     keepable: !preset.convolution,
@@ -739,7 +744,7 @@ export const deviceProfilesToFiles = (
         : 'Active FluidEQ session override',
       override.devicePattern,
       override.deviceId || override.devicePattern,
-      activeState.eqCuts,
+      eqCutsHeard(activeState),
     );
   });
 

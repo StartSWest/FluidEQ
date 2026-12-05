@@ -94,6 +94,27 @@ $curve-draft: var(--ink-preset);
   position: relative;
 }
 
+// A genre's numbered pins (`DspCurveGenrePins`), laid over the canvas at its
+// size. Only the numbers take a press: the dots stand on the line where the
+// band handles are dragged, so the canvas keeps every press but those.
+.dsp-curve-pins {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+
+  .genre-pin__halo,
+  .genre-pin__dot {
+    pointer-events: none;
+  }
+
+  .genre-pin__badge {
+    pointer-events: auto;
+  }
+}
+
 // Said over the empty grid, just above its 0 dB line, where the curve would
 // be drawn: centred on the plot it sat on the line and was struck through.
 .dsp-curve-empty {

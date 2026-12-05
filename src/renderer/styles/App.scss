@@ -3170,10 +3170,13 @@ $graph-card-pages: list.join(
 
   // The divider takes no room (it was a 12px band of card) and the split
   // counts it as nothing (`measureSeam`). Its strip hangs from the graph's
-  // foot down onto the hairline under the row, the grip lying on that line,
-  // and still takes a drag along the whole width. The strip starts 1px
-  // above the hairline, clear of the tools' 32px faces, which end 3px above
-  // it, so only the tabs' last 2px are shared with it.
+  // foot down over the hairline under the row and still takes a drag along
+  // the whole width. The strip starts 1px above the hairline, clear of the
+  // tools' 32px faces, which end 3px above it, so only the tabs' last 2px
+  // are shared with it. The grip sits just under the hairline, never on
+  // it: centred, it lay on the open tab's underline wherever the window was
+  // narrow enough to bring the tabs to the middle (Ivan, 2026-12-02,
+  // "splitter colliding with tone under highlight").
   > .graph-pane-splitter {
     z-index: 5;
     height: 0;
@@ -3186,7 +3189,9 @@ $graph-card-pages: list.join(
       height: 10px;
 
       .karaoke-pane-splitter__handle {
+        box-sizing: border-box;
         align-items: flex-start;
+        padding-top: 4px;
       }
     }
   }

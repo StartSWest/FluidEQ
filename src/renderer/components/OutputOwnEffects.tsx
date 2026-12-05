@@ -11,17 +11,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * puts them back exactly (`utils/outputOwnEffects.ts`).
  *
  * The same shape as the card's other switch rows — a switch, then a name
- * over a quiet line — with the effects listed under it. The list is the same
- * in both states, lit or struck through, and the last line is always there,
- * so the card is the same height before a press, while Windows is asked, and
- * after its answer.
+ * over a quiet line — with the effects listed under it, folded behind a
+ * chevron at the row's end until asked for. The list is the same in both
+ * states, lit or gone quiet; what a press is doing stands under the switch,
+ * open or folded.
  */
 
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import type { IOwnEffect, TAudioEngine } from '../../common/audioEngine';
 import type { IAudioDevice } from '../../common/constants';
 import type { TranslationKey } from '../../common/i18n';
 import type { TOwnEffectsPress } from '../mic/MicOwnEffectsCard';
+import Chevron from '../icons/Chevron';
 import { useTranslation } from '../utils/I18nContext';
 import useOutputOwnEffects from '../utils/useOutputOwnEffects';
 import Switch from '../widgets/Switch';
@@ -56,6 +57,30 @@ const OwnEffect = ({ effect, on }: { effect: IOwnEffect; on: boolean }) => {
   );
 };
 
+/**
+ * Whether the effects and the notes under the switch are shown. Folded until
+ * opened (Ivan, 2026-12-03: "so it shows only the toggle or all"), and kept
+ * across openings of the pane: the list is read once, the switch every time.
+ */
+const OPEN_KEY = 'fluideq.outputOwnEffects.open';
+
+const readOpen = (): boolean => {
+  try {
+    return window.localStorage.getItem(OPEN_KEY) === '1';
+  } catch {
+    // Storage refused (a locked-down profile): folded, as for a first look.
+    return false;
+  }
+};
+
+const keepOpen = (open: boolean): void => {
+  try {
+    window.localStorage.setItem(OPEN_KEY, open ? '1' : '0');
+  } catch {
+    // Not kept: nothing is lost but the choice across openings.
+  }
+};
+
 interface IOutputOwnEffectsProps {
   device: IAudioDevice | undefined;
   engine: TAudioEngine | null;
@@ -69,14 +94,31 @@ const OutputOwnEffects = ({
 }: IOutputOwnEffectsProps) => {
   const { t } = useTranslation();
   const id = useId();
+  const detailsId = useId();
+  const [isOpen, setOpen] = useState(readOpen);
   const { press, state, switchTo } = useOutputOwnEffects(device, engine);
   if (!state.shown) {
     return null;
   }
   const { on, effects } = state;
+  const toggle = () => {
+    keepOpen(!isOpen);
+    setOpen(!isOpen);
+  };
+  // What a press is doing, or why it did not take, is never folded away: it
+  // answers the switch, which is always there.
+  const pressLine = (
+    <p
+      className={`output-own__press is-${press}`}
+      role="status"
+      aria-live="polite"
+    >
+      {t(PRESS_WORDS[press])}
+    </p>
+  );
   return (
     <section
-      className={`output-own${on ? '' : ' is-off'}`}
+      className={`output-own${on ? '' : ' is-off'}${isOpen ? ' is-open' : ''}`}
       aria-label={t('output.own.title')}
     >
       <div className="extra-outputs__row" title={t('output.own.about')}>
@@ -93,13 +135,33 @@ const OutputOwnEffects = ({
             {t(on ? 'output.own.on' : 'output.own.off')}
           </span>
         </span>
+        <button
+          type="button"
+          className="output-own__fold"
+          aria-expanded={isOpen}
+          aria-controls={detailsId}
+          aria-label={t(
+            isOpen ? 'output.own.hideEffects' : 'output.own.showEffects',
+          )}
+          title={t(
+            isOpen ? 'output.own.hideEffects' : 'output.own.showEffects',
+          )}
+          onClick={toggle}
+        >
+          <Chevron />
+        </button>
       </div>
-      <ul className="output-own__list">
-        {effects.map((effect) => (
-          <OwnEffect key={effect.clsid} effect={effect} on={on} />
-        ))}
-      </ul>
-      {/* Not an effect, and not this switch's: what a device does inside
+      {press !== 'idle' && pressLine}
+      {/* The 0fr to 1fr row the sound panel's sections fold by: the list
+          can be any length and still opens smoothly. */}
+      <div className="output-own__reveal" id={detailsId}>
+        <div className="output-own__details" inert={!isOpen}>
+          <ul className="output-own__list">
+            {effects.map((effect) => (
+              <OwnEffect key={effect.clsid} effect={effect} on={on} />
+            ))}
+          </ul>
+          {/* Not an effect, and not this switch's: what a device does inside
           itself plays after Windows, and what its maker's app does on an
           output of its own plays outside Windows' effects, with every
           effect above off. Ivan's Kraken V4 Pro kept Razer's EQ with both
@@ -107,21 +169,16 @@ const OutputOwnEffects = ({
           sends the EQ into the headset. Said of any maker, since the switch
           is for any output. In both states, so the card says before a press
           what the press cannot reach, and is the same height after it. */}
-      <p className="output-own__inside">
-        <span className="output-own__inside-lead">
-          {t('output.own.inside')}
-        </span>
-        {t('output.own.insideAbout')}
-      </p>
-      {/* One line, always there: what a press costs, then what it is doing,
-          so the card never grows or shrinks around it. */}
-      <p
-        className={`output-own__press is-${press}`}
-        role="status"
-        aria-live="polite"
-      >
-        {t(PRESS_WORDS[press])}
-      </p>
+          <p className="output-own__inside">
+            <span className="output-own__inside-lead">
+              {t('output.own.inside')}
+            </span>
+            {t('output.own.insideAbout')}
+          </p>
+          {/* What a press costs, under the effects it would move. */}
+          {press === 'idle' && pressLine}
+        </div>
+      </div>
     </section>
   );
 };
