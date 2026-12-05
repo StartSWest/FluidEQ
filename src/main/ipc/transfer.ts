@@ -22,9 +22,10 @@ import path from 'path';
 import { BrowserWindow, dialog } from 'electron';
 import log from 'electron-log';
 import { getEqMode, getCurveEqMode } from '../../common/eqMode';
+import type { IMainSession } from '../mainSession';
+import putPresetInState from '../presetIntoState';
 import { normalizeBandDesign } from '../../common/bandDesigns';
 import {
-  IAudioDevice,
   IDeviceProfileSettings,
   IFiltersMap,
   IEqImportReference,
@@ -45,14 +46,12 @@ import {
   serializeChainBundle,
 } from '../../common/chainBundle';
 import { parseEqText } from '../../common/apoText';
-import { toTone } from '../../common/tone';
 import { MAX_CORRECTION_GAIN } from '../../common/correctionRange';
 import { fromPresetFile } from '../../common/dsp/presetFile';
 import { fromDspChainPresetFile } from '../../common/dsp/dspChainPresetFile';
 import { fetchPreset, savePreset, savePresetBaseline } from '../flush';
 import { getCustomFileNameForDevice } from '../deviceProfiles';
 import { getConfigPath } from '../registry';
-import { TAudioEngine } from '../../common/audioEngine';
 import {
   type IImportedEq,
   importConvolutionFile,
@@ -85,13 +84,17 @@ export interface ITransferIpcDeps {
   userDataDir: string;
   state: IState;
   deviceProfileSettings: IDeviceProfileSettings;
-  session: {
-    configPath: string;
-    activeAudioDeviceId: string;
-    activeAudioDevice: IAudioDevice | undefined;
-    hasActiveSessionOverride: boolean;
-    audioEngine: TAudioEngine | null;
-  };
+  session: Pick<
+    IMainSession,
+    | 'configPath'
+    | 'activeAudioDeviceId'
+    | 'activeAudioDevice'
+    | 'hasActiveSessionOverride'
+    | 'audioEngine'
+    | 'outputDspOverrides'
+    | 'outputStateOverrides'
+    | 'outputEditGeneration'
+  >;
   activeBaselineDir: () => string;
 
   /**
@@ -734,53 +737,19 @@ export const registerTransferIpc = ({
         }
       }
 
-      // Field by field, like loading a profile, because `state` is the live one
-      // rather than a value to swap: every reader here holds the same object.
-      state.preAmp = bundle.preset.preAmp;
-      state.filters = bundle.preset.filters;
-      state.eqFormat = bundle.preset.eqFormat;
-      state.graphicEq = bundle.preset.graphicEq;
-      state.convolution = bundle.preset.convolution;
-      hydrateActiveConvolution();
-      state.isFlat = bundle.preset.isFlat;
-      state.eqMode = getEqMode(bundle.preset);
-      state.curveEqMode = getCurveEqMode(bundle.preset);
-      state.mainBandQ = bundle.preset.mainBandQ;
-      state.eqBandQ = bundle.preset.eqBandQ;
-      state.curveBandQ = bundle.preset.curveBandQ;
-      state.curveSmoothing = bundle.preset.curveSmoothing;
-      state.eqBandDesign = normalizeBandDesign(bundle.preset.eqBandDesign);
-      state.isEqDoubleOn = state.eqMode === 'double';
-      state.tone = toTone(bundle.preset.tone);
-      state.voicing = bundle.preset.voicing;
-      state.driver = bundle.preset.driver;
-      state.smartEq = bundle.preset.smartEq;
-      state.headset = bundle.preset.headset;
-      state.headsetTarget = bundle.preset.headsetTarget;
-      state.headsetSource = bundle.preset.headsetSource;
-      state.eqImport = bundle.preset.eqImport;
       /*
-       * The headphone layer, which this list forgot when the layer was added.
-       *
-       * Three other sites copy a preset onto the live state and all three carry
-       * it; only this one did not, so importing a chain silently dropped the
-       * correction it was carrying. Worse than dropped: the signature of the
-       * applied reference WAS copied beside it, so the layers strip then
-       * described a correction against bands that had never produced it.
-       *
-       * And it did not stop at this run. `handleUpdateHelper` re-saves the
-       * profile from `getCurrentPreset()`, which reads the live state — so the
-       * correct file this import had just written to disk was immediately
-       * overwritten from a state still holding the PREVIOUS output's correction.
-       * The imported profile was destroyed by the act of importing it.
-       *
-       * The comment above this block names the invariant it broke, and the one on
-       * `getCurrentPreset` says a miss of exactly this kind "was missed for
-       * months". Both were right and neither was enough; a test is, so there is
-       * one now.
+       * The profile's whole sound made the live one through the same list the
+       * profile picker uses (`putPresetInState`), never a list of this file's
+       * own. This handler kept one, and it fell behind twice: first the
+       * headphone layer, then everything an output's sound gained after it —
+       * the DSP rack with every one of its filters, the Tone panel's cuts,
+       * the phase and the Treble choice. The file written above held them;
+       * the live state did not, and `handleUpdateHelper` re-saves the profile
+       * from the live state, so the imported rack was overwritten with the
+       * one already playing the moment it arrived (2026-12-04).
        */
-      state.headphone = bundle.preset.headphone;
-      state.bypassed = bundle.preset.bypassed;
+      putPresetInState(state, session, bundle.preset);
+      hydrateActiveConvolution();
 
       await handleUpdateHelper<IChainImport>(
         event,
