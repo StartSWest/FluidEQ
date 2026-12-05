@@ -121,7 +121,12 @@ const ShellDialogs = ({
       {showBugReport && (
         <BugReportDialog onClose={() => setShowBugReport(false)} />
       )}
-      {showAbout && <AboutDialog onClose={() => setShowAbout(false)} />}
+      {showAbout && (
+        <AboutDialog
+          hasContributed={dialogs.hasContributed}
+          onClose={() => setShowAbout(false)}
+        />
+      )}
       {/* The repairs are the same handlers the menu calls directly. Passed
           in rather than imported there, so there is one definition of what
           "reinstall Equalizer APO" does — including the confirmation and the

@@ -131,12 +131,6 @@ it under the terms of the GNU General Public License version 3 or later.
   display: grid;
   justify-items: center;
   padding: 6px 0 2px;
-
-  img {
-    display: block;
-    width: min(100%, 120px);
-    height: auto;
-  }
 }
 
 .about-brand__description {
