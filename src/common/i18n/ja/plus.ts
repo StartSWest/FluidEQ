@@ -29,9 +29,6 @@ const plus = {
   'plus.gallery.sort.weekUpdatedChosen': '今週：更新',
   'plus.gallery.sort.weekUpdatedHint': '新バージョン',
   'plus.gallery.notMine': 'まだ持っていない',
-  'plus.gallery.wallpapers': 'ライブ壁紙',
-  'plus.gallery.wallpapersHint':
-    'FluidWallpapers で作られたライブ壁紙も表示します',
   'plus.gallery.empty.weekNew': '今週はまだ新しいシーンがありません。',
   'plus.gallery.empty.weekUpdated': '今週はまだ更新されたシーンがありません。',
   'plus.gallery.empty.allMine': 'ここのシーンはすべてもう使えます。',
@@ -207,7 +204,7 @@ const plus = {
   'plus.signedOut.sceneGet': '{name}：入手するにはアカウントを作成してください',
   'plus.signedOut.places': 'シーンは音楽に合わせて動きます',
   'plus.signedOut.place.graph': 'EQ グラフの上で',
-  'plus.signedOut.place.desktop': 'デスクトップとして',
+  'plus.signedOut.place.desktop': 'FluidWallpapers でデスクトップに',
   'plus.signedOut.place.lights': 'RGB ライトで',
   'plus.signedOut.gallery.title': 'FluidEQ とクリエイターによるシーン',
   'plus.signedOut.gallery.body':

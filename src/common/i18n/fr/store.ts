@@ -20,7 +20,7 @@ const store: Partial<Dictionary> = {
   'store.credits.lead':
     'Un crédit garde une scène pour toujours. Vous payez une fois, rien ne se renouvelle.',
   'store.credits.what':
-    'Chaque crédit garde pour toujours une scène de la galerie : sur le graphique, votre Bureau et vos lumières.',
+    'Chaque crédit garde pour toujours une scène de la galerie : sur le graphique et vos lumières, et sur votre Bureau avec FluidWallpapers.',
   'store.credits.half':
     'Un demi-crédit vous attend : la prochaine de vos scènes obtenue avec un crédit payé le complète.',
   'store.credits.buy': 'Obtenir plus de crédits',
@@ -60,7 +60,7 @@ const store: Partial<Dictionary> = {
   'store.pack.best': 'Meilleur prix',
   'store.buy.title': 'Garder {name} pour toujours ?',
   'store.buy.lead':
-    'Elle devient la vôtre : sur le graphique, votre Bureau et vos lumières, sur chaque ordinateur où vous vous connectez.',
+    'Elle devient la vôtre : sur le graphique et vos lumières, et sur votre Bureau avec FluidWallpapers, sur chaque ordinateur où vous vous connectez.',
   'store.buy.keep':
     'À vous pour toujours, avec chaque mise à jour que publie son auteur.',
   'store.buy.balance': 'Vous avez {credits}. Ensuite : {after}.',

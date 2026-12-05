@@ -28,9 +28,6 @@ const plus = {
   'plus.gallery.sort.weekUpdatedChosen': 'हफ़्ता: अपडेट',
   'plus.gallery.sort.weekUpdatedHint': 'नया संस्करण',
   'plus.gallery.notMine': 'अभी मेरे नहीं',
-  'plus.gallery.wallpapers': 'लाइव वॉलपेपर',
-  'plus.gallery.wallpapersHint':
-    'FluidWallpapers में बने लाइव वॉलपेपर भी दिखाएँ',
   'plus.gallery.empty.weekNew': 'इस हफ़्ते अभी कोई नया सीन नहीं है।',
   'plus.gallery.empty.weekUpdated': 'इस हफ़्ते अभी कोई सीन अपडेट नहीं हुआ है।',
   'plus.gallery.empty.allMine':
@@ -204,7 +201,7 @@ const plus = {
   'plus.signedOut.sceneGet': '{name}: इसे पाने के लिए खाता बनाएँ',
   'plus.signedOut.places': 'सीन आपके संगीत के साथ चलता है',
   'plus.signedOut.place.graph': 'EQ ग्राफ़ पर',
-  'plus.signedOut.place.desktop': 'आपके डेस्कटॉप के रूप में',
+  'plus.signedOut.place.desktop': 'आपके डेस्कटॉप पर, FluidWallpapers के साथ',
   'plus.signedOut.place.lights': 'आपकी RGB लाइटों पर',
   'plus.signedOut.gallery.title': 'FluidEQ और उसके रचनाकारों के बनाए',
   'plus.signedOut.gallery.body':

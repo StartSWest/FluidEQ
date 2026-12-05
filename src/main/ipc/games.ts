@@ -40,7 +40,6 @@ export const GAME_PROGRAMS_CHANNEL = 'game-programs';
 export const GAME_WATCH_CHANNEL = 'game-watch';
 export const GAME_CHOOSE_CHANNEL = 'game-choose';
 export const GAME_TOAST_CHANNEL = 'game-toast';
-export const GAME_PLAYING_CHANNEL = 'game-playing';
 export const GAME_HOLD_CHANNEL = 'game-hold';
 export const GAME_ENDED_CHANNEL = 'game-ended';
 
@@ -111,8 +110,6 @@ export interface IGamesIpcDeps {
     onGone: (pid: number) => void,
   ) => IGameWatch;
   toasts?: { show: (toast: IGameToast) => void; close: () => void };
-  /** Told whenever one of this listener's own games comes to the front. */
-  onPlaying?: (playing: boolean) => void;
 }
 
 export const registerGamesIpc = (deps: IGamesIpcDeps): { stop: () => void } => {
@@ -286,20 +283,6 @@ export const registerGamesIpc = (deps: IGamesIpcDeps): { stop: () => void } => {
   });
 
   /**
-   * A game of this listener's own is in front, or has left it.
-   *
-   * Only the window can say: the profiles that decide what counts as a game
-   * are the window's. Main passes it to the desktop backgrounds, which hold
-   * every screen still while somebody is playing.
-   */
-  onWindowMessage(GAME_PLAYING_CHANNEL, (event, arg: unknown) => {
-    if (event.sender !== deps.getMainWindow()?.webContents) {
-      return;
-    }
-    deps.onPlaying?.(Array.isArray(arg) && arg[0] === true);
-  });
-
-  /**
    * The game whose sound is on, to be told the end of; 0 for none.
    *
    * Only the window can name it: which program counts as a game is the
@@ -319,7 +302,6 @@ export const registerGamesIpc = (deps: IGamesIpcDeps): { stop: () => void } => {
   const stop = () => {
     watch.stop();
     toasts.close();
-    deps.onPlaying?.(false);
   };
   app?.on?.('will-quit', stop);
   return { stop };

@@ -11,7 +11,6 @@ import {
 } from 'react';
 import type { TranslationKey } from 'common/i18n';
 import type { IScenePack } from 'common/scenePacks';
-import type { TWallpaperMotion } from 'common/wallpaper';
 import type { IWorldReport } from 'common/worldNotes';
 import { useLiveAudioCapture } from '../audio/LiveAudioContext';
 import { useSceneAudio } from '../audio/SceneAudioContext';
@@ -31,8 +30,7 @@ import StudioStageReading from './StudioStageReading';
 import StudioGraphPaper from './StudioGraphPaper';
 import { forgetSceneDraw, reportSceneDraw } from '../utils/sceneDrawStats';
 import StudioStageLoading from './StudioStageLoading';
-import StudioStageMotion from './StudioStageMotion';
-import { useStageCalm } from './stageMotion';
+import StudioStageDemoTag from './StudioStageDemoTag';
 import { studioPaper } from './studioPaper';
 import { studioSpectrumRect, type IStudioWave } from './studioWave';
 import {
@@ -102,12 +100,6 @@ interface IStudioStageProps {
   signal: TStudioSignal;
   /** Nothing is playing and the scene moves to the demo song (`StudioStageSound`). */
   demo: boolean;
-  /**
-   * What the scene hears: the music, or Calm as a desktop set to it plays,
-   * switched by the plate's first button (`StudioStageMotion`).
-   */
-  motion: TWallpaperMotion;
-  onToggleMotion: () => void;
   size: TStudioSize;
   /**
    * What the scene is shown as, inside either size: the stage itself, the
@@ -187,8 +179,6 @@ export default function StudioStage({
   serial,
   signal,
   demo,
-  motion,
-  onToggleMotion,
   size,
   preview,
   hasPlayerParts = false,
@@ -301,16 +291,11 @@ export default function StudioStage({
   // the graph's band where the graph stands (`ULTRA_WIDE_PANEL_VIEW`).
   const isUltraRef = useRef(isUltra);
   isUltraRef.current = isUltra;
-  // Calm takes the place of whatever the stage hears — the music, the demo
-  // song or a test signal — as it takes the music's place on a desktop.
-  const calm = useStageCalm(motion);
   const shapeFrame = useMemo(
     () => (frame: ISceneFrame) => {
-      const shaped = calm(
-        shapeStudioFrame(frame, signalRef.current, buffers, {
-          sound: readFrameRef.current()?.sound,
-        }),
-      );
+      const shaped = shapeStudioFrame(frame, signalRef.current, buffers, {
+        sound: readFrameRef.current()?.sound,
+      });
       let view;
       if (isPlayerRef.current) {
         view = PLAYER_PANEL_VIEW;
@@ -319,7 +304,7 @@ export default function StudioStage({
       }
       return edit.shape(view ? { ...shaped, view } : shaped);
     },
-    [buffers, calm, edit],
+    [buffers, edit],
   );
 
   const drawnRef = useRef(onDrawn);
@@ -585,13 +570,8 @@ export default function StudioStage({
               : undefined
           }
         >
-          {/* What the scene hears — the music, the demo song unheard while
-              nothing plays, or Calm — and the press that swaps them. */}
-          <StudioStageMotion
-            motion={motion}
-            demo={demo}
-            onToggle={onToggleMotion}
-          />
+          {/* The demo song the scene moves to while nothing plays. */}
+          <StudioStageDemoTag demo={demo} />
           {/* A save's new version building beside the picture, which plays
               on meanwhile and is swapped for it the moment it is ready. */}
           {updating && (

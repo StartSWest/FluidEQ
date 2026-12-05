@@ -306,10 +306,4 @@ export const INVOKES: Record<string, TAnswer> = {
   'plus-terms-notice': () => null,
   'plus-welcome': () => null,
   'scene-review-notice': () => ({ notice: null }),
-  'wallpaper-state': () => ({
-    supported: true,
-    displays: [],
-    screens: [],
-    pauseOnBattery: true,
-  }),
 };

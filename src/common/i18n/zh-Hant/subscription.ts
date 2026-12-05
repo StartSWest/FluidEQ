@@ -41,7 +41,7 @@ const subscription = {
   'subscription.scene.plus.body':
     '這個和其他所有場景，會員期間都可以。{prices}。',
   'subscription.scene.member.note':
-    '只要你有 Plus，它就會在圖表、桌面和燈光上播放。',
+    '只要你有 Plus，就能在圖表和燈光上播放，並在 FluidWallpapers 中於桌面播放。',
   'subscription.scene.member.keep':
     '希望 Plus 結束後也能保留？用一個點數保留它，永遠屬於你。',
   'subscription.scene.member.keepButton': '永久保留 · {credits}',
@@ -58,7 +58,7 @@ const subscription = {
     '場景中的所有場景，包括 FluidEQ 的和社群的。',
   'subscription.sheet.heading': '只要有 Plus，所有場景都能用',
   'subscription.sheet.lead':
-    '它們會在你的圖表、桌面和燈光上播放，在這裡和 FluidWallpapers 中，在你登入的每台電腦上。',
+    '它們在這裡於圖表和燈光上播放，在 FluidWallpapers 中於桌面播放，在你登入的每台電腦上都可以。',
   'subscription.sheet.choose': '付款方式',
   'subscription.sheet.renews':
     'Plus 會一直續訂，直到你取消。隨時可在 Stripe 頁面上取消。',

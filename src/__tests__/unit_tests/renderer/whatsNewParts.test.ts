@@ -17,11 +17,10 @@ import {
  * separate what's new").
  */
 
-/** Every slide about scenes, the Gallery, the Studio, desktops or lighting. */
+/** Every slide about scenes, the Gallery, the Studio or lighting. */
 const VISUALS = [
   'fluideq-plus',
   'visualizers',
-  'desktop-visualizer',
   'dynamic-lighting',
   'visualizer-engine',
   'pointer-sparks',
@@ -34,7 +33,6 @@ const VISUALS = [
   'studio-stage',
   'studio-ai',
   'scene-controls',
-  'scene-camera',
   'studio-edit',
   'studio-fullscreen',
   'studio-watch',
@@ -117,13 +115,12 @@ describe("What's New: the sound's and the visualizers'", () => {
       'studio-stage',
       'studio-ai',
       'scene-controls',
-      'scene-camera',
     ]);
   });
 
   it('marks the Visualizers’ news only for a release that brought some', () => {
     expect(newInPart(featureTourFor('2.4.0'), 'visuals', '2.4.0')).toHaveLength(
-      6,
+      5,
     );
     expect(
       newInPart(featureTourFor('2.5.0'), 'visuals', '2.5.0').map((s) => s.id),

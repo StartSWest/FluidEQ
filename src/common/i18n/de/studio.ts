@@ -6,10 +6,6 @@ const studio = {
   'studio.stage.demoSong': 'Läuft zum Demosong',
   'studio.stage.music': 'Mit der Musik',
   'studio.stage.calm': 'Ruhig',
-  'studio.stage.toCalm':
-    'Drücken für „Ruhig“: die langsame, ruhige Animation, die ein auf „Ruhig“ gestellter Desktophintergrund zeigt und die die Musik ignoriert. Nur diese Bühne ändert sich.',
-  'studio.stage.toMusic':
-    'Drücken, um wieder mit der Musik zu laufen: mit dem, was gerade spielt, oder mit dem Demosong, solange nichts läuft.',
   'studio.picture.download': 'Bild speichern',
   'studio.picture.downloaded': 'Bild gespeichert',
   'studio.picture.downloadFailed': 'Das Bild konnte nicht gespeichert werden.',
@@ -64,7 +60,6 @@ const studio = {
   'studio.action.addToLooks': 'Zu meinen Darstellungen',
   'studio.action.playOnGraph': 'Im Diagramm abspielen',
   'studio.action.export': 'Exportieren…',
-  'studio.action.desktop': 'Auf den Desktop…',
   'studio.action.import': 'Szenendatei öffnen…',
   'studio.action.publish': 'Veröffentlichen…',
 
@@ -346,7 +341,7 @@ const studio = {
   'studio.unfit.unavailable': 'Dieser Computer kann sie nicht zeichnen.',
   'studio.unfit.file': 'Zu beheben: {file}.',
   'studio.notice.signedOut':
-    'Melden Sie sich an, um diese Szene in Ihren Darstellungen zu behalten oder auf Ihren Desktop zu bringen.',
+    'Melden Sie sich an, um diese Szene in Ihren Darstellungen zu behalten.',
   'studio.notice.saveFailed':
     'Diese Version konnte nicht in Ihren Darstellungen gespeichert werden. Versuchen Sie es erneut.',
 
@@ -776,7 +771,7 @@ const studio = {
 
   'studio.performance.title': 'Leistung',
   'studio.performance.hint':
-    'Eine Wahl für das Diagramm, diese Bühne und den Desktop: dieselben Zeilen wie im Menü des Diagramms.',
+    'Eine Wahl für das Diagramm und diese Bühne: dieselben Zeilen wie im Menü des Diagramms.',
   'studio.cost.full': 'Läuft flüssig',
   'studio.cost.reading': '{ms} ms · {fps} fps · {size} %',
   'studio.cost.readingRate': '{fps} fps · {size} %',

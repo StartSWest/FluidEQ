@@ -118,24 +118,8 @@ const tour24 = {
   'tour.controls.glow': 'Brillo de la luna',
   'tour.controls.snowfall': 'Nevada',
 
-  'tour.camera.kicker': 'ESCENAS',
-  'tour.camera.title':
-    'Muévete por una escena, en la gráfica y en el escritorio',
-  'tour.camera.subtitle':
-    'Tu tecla de cámara y un escritorio que responde al ratón',
-  'tour.camera.lead':
-    'Elige la tecla que mueve la cámara de una escena 3D —Ctrl, Alt, Mayús o la que quieras— y si mantienes y arrastras, o solo mantienes y mueves.',
-  'tour.camera.point1':
-    'Activa Seguir al ratón y la escena se inclina tras tu puntero, o deja que gire sola. Restablecer vista solo aparece mientras mantienes la tecla.',
-  'tour.camera.point2':
-    'Una escena en tu escritorio responde al ratón sobre el escritorio vacío, cada monitor tiene su propia hora del día, y el Estudio pone en el escritorio tu versión más nueva.',
-  'tour.camera.point3':
-    'Los destellos de ritmo caen en el bombo, las vistas previas de la Galería se mueven con la canción de la demo cuando no suena nada, y una escena que se rompe reproduce su última versión que funcionaba en lugar del aspecto simple.',
   'tour.camera.how':
     'Los ajustes de la cámara están en el menú Vista de la gráfica, bajo la escena.',
-  'tour.camera.open': 'Abrir EQ',
-  'tour.camera.imageAlt':
-    'Dos monitores con una escena en cada escritorio: en el primero la escena se inclina tras el puntero y aparece Restablecer vista mientras se mantiene Ctrl, cada uno con su hora del día, sobre los ajustes de la cámara.',
 
   'tour.v24.also': 'También en 2.4',
   'tour.v24.heroes':

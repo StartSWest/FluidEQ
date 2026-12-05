@@ -314,10 +314,6 @@ const showGameToast = (said: {
   icon?: string;
 }): void => ipcRenderer.send('game-toast', [said]);
 
-/** One of this listener's own games is in front, or has left it. */
-const setGamePlaying = (playing: boolean): void =>
-  ipcRenderer.send('game-playing', [playing]);
-
 /** Be told when this game ends, which is what puts the sound back; 0 none. */
 const holdGameProcess = (pid: number): void =>
   ipcRenderer.send('game-hold', [pid]);
@@ -374,7 +370,6 @@ export const dspHostBridge = {
   watchGames,
   chooseGameProgram,
   showGameToast,
-  setGamePlaying,
   holdGameProcess,
   readEngineKey,
   setEngineKey,

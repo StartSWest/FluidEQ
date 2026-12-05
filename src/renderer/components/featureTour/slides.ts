@@ -20,7 +20,6 @@ import {
   SecondOutputSlide,
 } from './evergreen';
 import {
-  DesktopVisualizerSlide,
   DynamicLightingSlide,
   FluidEngineSlide,
   PlusSlide,
@@ -54,7 +53,6 @@ import KaraokeBackgroundSlide, { LanguagesSlide, TraySlide } from './release22';
 import GamingLabSlide from './release23';
 import {
   AnimationsSlide,
-  CameraSlide,
   PicturesSlide,
   SceneControlsSlide,
   StageSlide,
@@ -128,7 +126,7 @@ export interface ITourSlide {
   /**
    * Which What's New the slide is in. Absent is the sound's, which opens
    * after an update; `visuals` is the Visualizers tab's own: scenes, the
-   * Gallery, the Studio, desktop backgrounds and lighting (Ivan, 2026-11-11:
+   * Gallery, the Studio and lighting (Ivan, 2026-11-11:
    * "nothing to do with the visualizer, never").
    */
   part?: TTourPart;
@@ -207,13 +205,6 @@ const RELEASE_17: TSlideEntry[] = [
     titleKey: 'tour.visualizers.title',
     subtitleKey: 'tour.visualizers.subtitle',
     Body: VisualizersSlide,
-  },
-  {
-    id: 'desktop-visualizer',
-    part: 'visuals',
-    titleKey: 'tour.desktop.title',
-    subtitleKey: 'tour.desktop.subtitle',
-    Body: DesktopVisualizerSlide,
   },
   {
     id: 'dynamic-lighting',
@@ -394,8 +385,8 @@ const RELEASE_23: TSlideEntry[] = [GAMING_LAB];
  * 2.4: the Studio first and most of all (Ivan, 2026-11-09: "whats new very
  * big the new studio capability and all that is posible to do with it") -
  * its animations, the pictures in its chat, its stage, its AI and what a
- * scene hands the member to tune - then the visualizers' camera, on the
- * graph and the desktop, with the rest of the release listed under it.
+ * scene hands the member to tune - with the rest of the release listed
+ * under the last of them.
  */
 const RELEASE_24: TSlideEntry[] = [
   {
@@ -432,13 +423,6 @@ const RELEASE_24: TSlideEntry[] = [
     titleKey: 'tour.controls.title',
     subtitleKey: 'tour.controls.subtitle',
     Body: SceneControlsSlide,
-  },
-  {
-    id: 'scene-camera',
-    part: 'visuals',
-    titleKey: 'tour.camera.title',
-    subtitleKey: 'tour.camera.subtitle',
-    Body: CameraSlide,
   },
 ];
 

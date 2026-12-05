@@ -65,7 +65,7 @@ const app = {
   'app.menu.resetSettings': '모든 설정 재설정…',
   'settingsReset.title': '모든 설정을 재설정하시겠습니까?',
   'settingsReset.body':
-    '그래프 및 장면, 창 색상, 플레이어, 각 페이지가 남아 있는 라이브러리, 애니메이션, Windows 시작, 바탕 화면 배경 및 동적 조명은 FluidEQ의 새로운 설치가 시작되는 방식으로 돌아갑니다.',
+    '그래프 및 장면, 창 색상, 플레이어, 각 페이지가 남아 있는 라이브러리, 애니메이션, Windows 시작 및 동적 조명은 FluidEQ의 새로운 설치가 시작되는 방식으로 돌아갑니다.',
   'settingsReset.kept':
     'EQ, 프리셋, 곡선 및 DSP는 그대로 유지되며 출력, 오디오 엔진, 언어 및 저장한 모든 것도 그대로 유지됩니다.',
   'settingsReset.action': '설정 재설정',

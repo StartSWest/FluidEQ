@@ -6,10 +6,6 @@ const studio = {
   'studio.stage.demoSong': 'डेमो गाने पर चल रहा है',
   'studio.stage.music': 'संगीत के साथ',
   'studio.stage.calm': 'शांत',
-  'studio.stage.toCalm':
-    'शांत के लिए दबाएँ: वही धीमा, शांत एनिमेशन जो शांत पर सेट डेस्कटॉप बैकग्राउंड चलाता है और संगीत को अनदेखा करता है। सिर्फ़ यह स्टेज बदलता है।',
-  'studio.stage.toMusic':
-    'फिर से संगीत के साथ चलाने के लिए दबाएँ: जो बज रहा है, या कुछ न बजने तक डेमो गाना।',
   'studio.picture.download': 'चित्र सहेजें',
   'studio.picture.downloaded': 'चित्र सहेजा गया',
   'studio.picture.downloadFailed': 'चित्र सहेजा नहीं जा सका।',
@@ -63,7 +59,6 @@ const studio = {
   'studio.action.addToLooks': 'मेरे रूपों में जोड़ें',
   'studio.action.playOnGraph': 'ग्राफ़ पर चलाएँ',
   'studio.action.export': 'एक्सपोर्ट करें…',
-  'studio.action.desktop': 'डेस्कटॉप पर लगाएँ…',
   'studio.action.import': 'सीन फ़ाइल खोलें…',
   'studio.action.publish': 'प्रकाशित करें…',
 
@@ -333,7 +328,7 @@ const studio = {
   'studio.unfit.unavailable': 'यह कंप्यूटर इसे नहीं बना सकता।',
   'studio.unfit.file': 'ठीक करना है: {file}।',
   'studio.notice.signedOut':
-    'इस सीन को अपने रूपों में रखने या डेस्कटॉप पर लगाने के लिए साइन इन करें।',
+    'इस सीन को अपने रूपों में रखने के लिए साइन इन करें।',
   'studio.notice.saveFailed':
     'यह संस्करण आपके रूपों में सहेजा नहीं जा सका। फिर से कोशिश करें।',
 
@@ -747,7 +742,7 @@ const studio = {
 
   'studio.performance.title': 'प्रदर्शन',
   'studio.performance.hint':
-    'ग्राफ़, इस स्टेज और डेस्कटॉप के लिए एक ही चुनाव: ग्राफ़ के मेनू वाली पंक्तियाँ।',
+    'ग्राफ़ और इस स्टेज के लिए एक ही चुनाव: ग्राफ़ के मेनू वाली वही पंक्तियाँ।',
   'studio.cost.full': 'सहज चल रहा है',
   'studio.cost.reading': '{ms} ms · {fps} fps · {size}%',
   'studio.cost.readingRate': '{fps} fps · {size}%',

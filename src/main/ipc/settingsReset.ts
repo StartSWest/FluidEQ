@@ -18,8 +18,6 @@ export interface ISettingsResetDeps {
   userDataDir: string;
   /** The window allowed to ask: the app's own, never a guest page. */
   ownerContents: () => WebContents | undefined;
-  /** Every monitor's background stopped, and their choices as new. */
-  resetDesktopBackgrounds: () => void;
   /** The desk lights' switch, brightness and devices as new. */
   resetLighting: () => void;
   /** The engine's shortcut choice, none; its power and sound stay as they are. */
@@ -69,7 +67,6 @@ export const registerSettingsResetIpc = (deps: ISettingsResetDeps) => {
         }
       },
     ],
-    ['desktop backgrounds', deps.resetDesktopBackgrounds],
     ['desk lights', deps.resetLighting],
     ['engine on/off key', deps.resetEngineKey],
     ['always on top', deps.unpinWindow],

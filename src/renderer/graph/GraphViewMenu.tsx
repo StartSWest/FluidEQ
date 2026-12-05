@@ -29,7 +29,7 @@ import { useTranslation } from '../utils/I18nContext';
 import useExitAnimation from '../utils/useExitAnimation';
 import ViewMenuSwitch from './ViewMenuSwitch';
 import GraphScaleChoices from './GraphScaleChoices';
-import { WallpaperMenuAction } from '../wallpaper/WallpaperControls';
+import { FluidWallpapersMenuLine } from '../fluidWallpapers/FluidWallpapersPointers';
 import {
   MIN_GRAPH_WAVE_HEIGHT,
   toggleGraphBandLabels,
@@ -293,10 +293,7 @@ const GraphViewMenu = ({
               </>
             )}
             {sceneLookId && (
-              <WallpaperMenuAction
-                lookId={sceneLookId}
-                onChoose={() => setIsOpen(false)}
-              />
+              <FluidWallpapersMenuLine onChoose={() => setIsOpen(false)} />
             )}
           </Group>
 

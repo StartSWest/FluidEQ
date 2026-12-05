@@ -62,10 +62,10 @@ it('counts a process that started or restarted inside a stretch from its own sta
   pass(100);
   const restarted: TProcessReading[] = [
     { pid: 2, role: 'window', cpuSeconds: 5 },
-    { pid: 9, role: 'desktop', cpuSeconds: 20 },
+    { pid: 9, role: 'models', cpuSeconds: 20 },
   ];
   expect(performanceLog.report(restarted)).toEqual([
-    'Performance: library, app, look analyzer-auto for 1.7 min, 25.0% of one core (desktop 20.0%, window 5.0%), up to 0 MB',
+    'Performance: library, app, look analyzer-auto for 1.7 min, 25.0% of one core (models 20.0%, window 5.0%), up to 0 MB',
   ]);
 });
 
@@ -116,9 +116,9 @@ describe('the audio service, which FluidEQ shares with every program', () => {
     const { performanceLog, pass } = setup();
     performanceLog.show([own(0)], 'eq, app, look analyzer-auto');
     pass(60);
-    const desktop: TProcessReading = { pid: 9, role: 'desktop', cpuSeconds: 6 };
-    expect(performanceLog.report([own(6), desktop])).toEqual([
-      'Performance: eq, app, look analyzer-auto for 1.0 min, 20.0% of one core (window 10.0%, desktop 10.0%), up to 500 MB',
+    const models: TProcessReading = { pid: 9, role: 'models', cpuSeconds: 6 };
+    expect(performanceLog.report([own(6), models])).toEqual([
+      'Performance: eq, app, look analyzer-auto for 1.0 min, 20.0% of one core (window 10.0%, models 10.0%), up to 500 MB',
     ]);
   });
 });

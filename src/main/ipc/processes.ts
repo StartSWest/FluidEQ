@@ -32,23 +32,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * most needs to identify a runaway engine, renderer, or Chromium service.
  */
 import path from 'path';
-import {
-  BrowserWindow,
-  WebContents,
-  app,
-  ipcMain,
-  webContents as allWebContents,
-} from 'electron';
+import { BrowserWindow, WebContents, app, ipcMain } from 'electron';
 import type { IHostStats } from '../dspHost/wire';
 import type { IEngineProcessStats } from '../engineAnalysisPipe';
 import type { IProcessMeter } from '../processMeter';
-import {
-  IAppProcess,
-  byRole,
-  isDesktopVisualizerPage,
-  megabytes,
-  roleFor,
-} from '../processRoles';
+import { IAppProcess, byRole, megabytes, roleFor } from '../processRoles';
 import rowsFromReadings from '../processRows';
 import onWindowMessage from './windowMessages';
 
@@ -98,19 +86,6 @@ const processIdOf = (contents: WebContents | undefined): number => {
   }
 };
 
-/** The renderers drawing desktop visualizers, one per monitor showing one. */
-const desktopVisualizerPids = (): Set<number> =>
-  new Set(
-    allWebContents
-      .getAllWebContents()
-      .filter(
-        (contents) =>
-          !contents.isDestroyed() && isDesktopVisualizerPage(contents.getURL()),
-      )
-      .map(processIdOf)
-      .filter((pid) => pid !== 0),
-  );
-
 export const registerProcessIpc = (
   deps: IProcessIpcDeps,
 ): {
@@ -140,7 +115,6 @@ export const registerProcessIpc = (
     const window = deps.getMainWindow();
     const context = {
       appWindowPid: processIdOf(window?.webContents),
-      desktopPids: desktopVisualizerPids(),
     };
 
     const rows: IAppProcess[] = app.getAppMetrics().map((metric) => {

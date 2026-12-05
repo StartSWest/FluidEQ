@@ -106,8 +106,8 @@ export const SETTINGS_ROWS: readonly ISettingsRow[] = [
   { id: 'camera', group: 'visualizer', on: 'graph' },
   { id: 'ambient', group: 'visualizer', on: 'studio' },
 
-  // How it is drawn: Plus shares its choices across the graph, Studio and
-  // desktop. Standard looks keep a separate pair on the graph — see
+  // How it is drawn: Plus shares its choices across the graph and the
+  // Studio. Standard looks keep a separate pair on the graph — see
   // `common/scenePerformance.ts`.
   { id: 'frameRate', group: 'drawing', on: 'both' },
   { id: 'quality', group: 'drawing', on: 'both' },
@@ -120,7 +120,6 @@ export const SETTINGS_ROWS: readonly ISettingsRow[] = [
   { id: 'topBar', group: 'own', on: 'graph' },
   { id: 'seeThrough', group: 'own', on: 'graph' },
   { id: 'blur', group: 'own', on: 'graph' },
-  { id: 'wallpaper', group: 'own', on: 'graph' },
   { id: 'signals', group: 'own', on: 'studio' },
   { id: 'size', group: 'own', on: 'studio' },
   { id: 'tint', group: 'own', on: 'studio' },

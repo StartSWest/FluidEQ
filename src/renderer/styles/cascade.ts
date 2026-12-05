@@ -119,8 +119,6 @@ import './CoinCelebration.scss';
 import './AccountWelcome.scss';
 import './VisualizersSignedOutOffer.scss';
 import './VisualizersSignedOut.scss';
-import './WallpaperMonitors.scss';
-import './WallpaperControls.scss';
 import './Studio.scss';
 import './StudioVersionLine.scss';
 import './StudioControls.scss';
@@ -287,6 +285,10 @@ import './DialogFrame.scss';
 // every sheet above; listed here at that same place, so no tie changes.
 import './OutputOwnEffects.scss';
 import './OutputSpatialSound.scss';
+// Where desktop backgrounds went (FluidWallpapers): the graph menu's line,
+// the gallery's card and the notice for the one who used them, over the
+// menu, the gallery and the dialog frame they sit in.
+import './FluidWallpapersPointers.scss';
 // After the window's own sheets: the tooltip layer is installed by
 // `index.tsx` once the whole tree is imported, and its bubble floats over
 // every surface. The crash screen stays last of all.

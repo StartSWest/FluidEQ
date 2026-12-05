@@ -30,8 +30,6 @@ const plus = {
   'plus.gallery.sort.weekUpdatedChosen': '本週：更新',
   'plus.gallery.sort.weekUpdatedHint': '新版本',
   'plus.gallery.notMine': '還不是我的',
-  'plus.gallery.wallpapers': '動態桌布',
-  'plus.gallery.wallpapersHint': '同時顯示在 FluidWallpapers 中製作的動態桌布',
   'plus.gallery.empty.weekNew': '本週還沒有新場景。',
   'plus.gallery.empty.weekUpdated': '本週還沒有場景更新。',
   'plus.gallery.empty.allMine': '這裡的場景你都已經可以使用。',
@@ -185,7 +183,7 @@ const plus = {
   'plus.signedOut.sceneGet': '{name}：建立帳戶即可取得',
   'plus.signedOut.places': '場景隨您的音樂而動',
   'plus.signedOut.place.graph': '在 EQ 曲線圖上',
-  'plus.signedOut.place.desktop': '作為桌面',
+  'plus.signedOut.place.desktop': '用 FluidWallpapers 放到桌面上',
   'plus.signedOut.place.lights': '在您的 RGB 燈光上',
   'plus.signedOut.gallery.title': '由 FluidEQ 及其創作者製作',
   'plus.signedOut.gallery.body':

@@ -32,12 +32,6 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.graphics': 'Gráficos',
   'app.processes.what.graphics':
     'Desenha tudo o que está na tela na placa de vídeo: o espectro, a curva, cada animação e as cenas. Trabalha sempre que algo se move; nenhum modelo roda aqui.',
-  'app.processes.name.desktop': 'Cena da área de trabalho',
-  'app.processes.what.desktop':
-    'Uma cena desenhada como fundo da área de trabalho de um monitor, à parte desta janela: uma para cada monitor que a mostra. Pausa enquanto as janelas cobrem esse monitor ou o PC está bloqueado.',
-  'app.processes.name.desktopHost': 'Ajudante da cena da área de trabalho',
-  'app.processes.what.desktopHost':
-    'Coloca a cena da área de trabalho desse monitor atrás dos ícones e a avisa quando as janelas cobrem a tela. Um para cada monitor que a mostra.',
   'app.processes.name.shareCapture': 'Captura de áudio',
   'app.processes.what.shareCapture':
     'Captura o que este PC toca, antes do equalizador, para a aba Compartilhar áudio, uma segunda saída e a Correção inteligente. Só roda enquanto um deles está em uso.',

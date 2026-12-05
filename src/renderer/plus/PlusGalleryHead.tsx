@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { FLUIDWALLPAPERS_DOWNLOAD } from 'common/fluidWallpapers';
 import type { ISubscriptionState } from 'common/subscription';
 import Glyph from '../community/Glyph';
 import { useTranslation } from '../utils/I18nContext';
@@ -19,14 +20,6 @@ import { planPriceText, plusDate } from './plusWords';
 import { useManagePlus } from './useGetPlus';
 import { PlusTrialLine } from './PlusTrial';
 import { usePlusTrial } from './plusTrialStore';
-
-/**
- * Where FluidWallpapers is downloaded: its site's own download section.
- * Scenes are made there, and Plus is the same subscription in both apps
- * (Ivan, 2026-11-28: "make users aware they need to download fluidwalerp to
- * make scenes"). Opened in the browser by the window's link policy.
- */
-export const FLUIDWALLPAPERS_DOWNLOAD = 'https://fluidwallpapers.com/#download';
 
 /**
  * Whether a member's Plus was cancelled to end at its period's end: it still

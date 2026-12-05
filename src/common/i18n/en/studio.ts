@@ -13,10 +13,6 @@ const studio = {
   'studio.stage.demoSong': 'Playing to the demo song',
   'studio.stage.music': 'With the music',
   'studio.stage.calm': 'Calm',
-  'studio.stage.toCalm':
-    'Press for Calm: the slow, quiet animation a desktop background set to Calm plays, ignoring the music. Only this stage changes.',
-  'studio.stage.toMusic':
-    'Press to move with the music again: what is playing, or the demo song while nothing plays.',
   'studio.picture.download': 'Save image',
   'studio.picture.downloaded': 'Image saved',
   'studio.picture.downloadFailed': 'Could not save the image.',
@@ -71,7 +67,6 @@ const studio = {
   'studio.action.addToLooks': 'Add to my looks',
   'studio.action.playOnGraph': 'Play on the graph',
   'studio.action.export': 'Export…',
-  'studio.action.desktop': 'Put on desktop…',
   'studio.action.publish': 'Publish…',
   'studio.action.import': 'Open a scene file…',
 
@@ -342,8 +337,7 @@ const studio = {
   'studio.unfit.heavy': 'It’s too heavy for this computer.',
   'studio.unfit.unavailable': 'This computer can’t draw it.',
   'studio.unfit.file': '{file} needs fixing.',
-  'studio.notice.signedOut':
-    'Sign in to keep this scene in your looks or put it on your desktop.',
+  'studio.notice.signedOut': 'Sign in to keep this scene in your looks.',
   'studio.notice.saveFailed':
     'This version couldn’t be saved to your looks. Try again.',
   'studio.notice.exported':
@@ -773,7 +767,7 @@ const studio = {
 
   'studio.performance.title': 'Performance',
   'studio.performance.hint':
-    'One choice for the graph, this stage and the desktop: the same rows as the graph’s menu.',
+    'One choice for the graph and this stage: the same rows as the graph’s menu.',
   'studio.cost.full': 'Runs smoothly',
   'studio.cost.reading': '{ms} ms · {fps} fps · {size}%',
   'studio.cost.readingRate': '{fps} fps · {size}%',

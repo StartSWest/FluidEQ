@@ -24,8 +24,7 @@ import { THIRTY_A_SECOND_MS } from './smoothing';
  *   resolution, smallest size, scaler, smooth edges, graphics card — and a
  *   listener had to know what each one cost to choose well.
  *
- * Shared with main because the desktop background is drawn in another window
- * with a storage of its own; the choice travels there through main.
+ * FluidWallpapers carries this file too, for its desktop backgrounds.
  */
 
 export type TSceneFrameRate = 'display' | 'sixty' | 'thirty' | 'fifteen';
@@ -48,7 +47,7 @@ export const SCENE_FRAME_RATES: readonly TSceneFrameRate[] = [
 
 /**
  * The frame rates FluidEQ's own menu offers, in the order it cycles them.
- * Fifteen is left out: it exists for a wallpaper on battery, and a fourth
+ * Fifteen is left out: it exists for FluidWallpapers' desktops on battery, and a fourth
  * stop on a visualizer's row is one more thing to read for nobody.
  */
 export const SCENE_MENU_FRAME_RATES: readonly TSceneFrameRate[] = [

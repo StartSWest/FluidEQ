@@ -23,7 +23,6 @@ import {
   resetStudioStore,
   type IStudioView,
 } from '../../../renderer/studio/studioStore';
-import { useCanSetDesktop } from '../../../renderer/wallpaper/WallpaperControls';
 import { useOwnsLook } from '../../../renderer/plus/sceneStore';
 import { resetStudioChatStore } from '../../../renderer/studio/chat/studioChatStore';
 import { memberPack } from '../../utils/memberSceneFixtures';
@@ -74,10 +73,6 @@ jest.mock('../../../renderer/plus/sceneStore', () => ({
   useOwnsLook: jest.fn(() => false),
 }));
 
-jest.mock('../../../renderer/wallpaper/WallpaperControls', () => ({
-  useCanSetDesktop: jest.fn(() => true),
-}));
-
 const project: IStudioProject = {
   id: '11111111-1111-4111-8111-111111111111',
   folderName: 'Neon City',
@@ -103,7 +98,6 @@ beforeEach(() => {
   resetStudioStore();
   resetStudioChatStore();
   jest.clearAllMocks();
-  jest.mocked(useCanSetDesktop).mockReturnValue(true);
   jest.mocked(useOwnsLook).mockReturnValue(false);
   Object.defineProperty(window, 'electron', {
     configurable: true,
@@ -287,26 +281,19 @@ it('leaves every action quiet while the gallery cannot be asked', async () => {
   ).toHaveClass('subtle');
 });
 
-it('offers every way out under More with no lock, and no desktop where there can be none', async () => {
+it('offers every way out under More with no lock, and no desktop background', async () => {
   render(<StudioBench view={view()} onShowGraph={jest.fn()} />);
   await screen.findByRole('textbox', { name: 'studioChat.label' });
   await userEvent.click(
     screen.getByRole('button', { name: 'studio.ship.more' }),
   );
-  ['studio.action.export', 'studio.action.desktop'].forEach((name) =>
-    expect(screen.getByRole('menuitem', { name })).not.toHaveAttribute('title'),
-  );
-  await userEvent.click(
-    screen.getByRole('button', { name: 'studio.ship.more' }),
-  );
-
-  jest.mocked(useCanSetDesktop).mockReturnValue(false);
-  render(<StudioBench view={view()} onShowGraph={jest.fn()} />);
-  const [, more] = screen.getAllByRole('button', { name: 'studio.ship.more' });
-  await userEvent.click(more);
   expect(
-    screen.queryAllByRole('menuitem', { name: 'studio.action.desktop' }),
-  ).toHaveLength(0);
+    screen.getByRole('menuitem', { name: 'studio.action.export' }),
+  ).not.toHaveAttribute('title');
+  // Desktop backgrounds are FluidWallpapers' (Ivan, 2026-12-04).
+  expect(
+    screen.getAllByRole('menuitem').map((item) => item.textContent),
+  ).not.toContain('studio.action.desktop');
 });
 
 it('says what a FluidEQ scene opened to look inside is for, with nothing to keep', async () => {

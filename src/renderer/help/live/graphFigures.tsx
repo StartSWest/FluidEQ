@@ -16,7 +16,6 @@ import LookIcon from '../../icons/LookIcon';
 import PaletteIcon from '../../icons/PaletteIcon';
 import { FluidEqProviderWrapper } from '../../utils/FluidEqContext';
 import { useTranslation } from '../../utils/I18nContext';
-import DesktopGlyph from '../../wallpaper/DesktopGlyph';
 import { HelpEqGraphCard } from './HelpEqGraph';
 import helpEqState from './helpEqState';
 import aurora from '../../../../assets/tour/scene-aurora.jpg';
@@ -259,14 +258,6 @@ const SceneReel = () => {
                 <path d="M6 11h4" />
                 <path d="M8 2v2.4M3.6 3.6l1.6 1.6M12.4 3.6l-1.6 1.6" />
               </svg>
-            </button>
-            <button
-              type="button"
-              className="graph-look-step graph-look-step--toggle graph-wallpaper"
-              aria-pressed={false}
-              aria-label={t('wallpaper.action')}
-            >
-              <DesktopGlyph />
             </button>
             <GridToggle />
             <EditHint />

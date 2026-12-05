@@ -98,7 +98,6 @@ describe('lists from the catalog', () => {
       ownedOutright: () => undefined,
     });
     const page = await list({ sort: 'liked' }, server.auth);
-    expect(page?.typed).toBe(true);
     expect(
       page?.scenes.find((entry) => entry.sceneId === 'aurora')?.liked,
     ).toBe(true);

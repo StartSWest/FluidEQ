@@ -37,16 +37,6 @@ export type TProcessRole =
    * visualizers' WebGL actually executes; runs no models.
    */
   | 'graphics'
-  /**
-   * A desktop visualizer's page: a Plus scene drawn as one monitor's
-   * background, in a window of its own — so one of these per monitor.
-   */
-  | 'desktop'
-  /**
-   * `FluidEQ-Wallpaper.exe`, one per monitor: places that monitor's desktop
-   * visualizer behind the icons and says when a full-screen app covers it.
-   */
-  | 'desktopHost'
   /** Our karaoke models (voice separation, pitch), forked on first use. */
   | 'models'
   /** Our library scan, forked for one scan and closed when it finishes. */
@@ -226,19 +216,6 @@ const OWN_UTILITY_ROLES: Record<string, TProcessRole> = {
   [LIBRARY_SCAN_PROCESS_NAME]: 'libraryScan',
 };
 
-/**
- * Whether a page is a desktop visualizer's, by the document every one loads
- * (`wallpaper/window.ts`, `wallpaperUrl`). Its renderer is an Electron tab
- * like a Video page, and was listed as one.
- */
-export const isDesktopVisualizerPage = (url: string): boolean => {
-  try {
-    return new URL(url).pathname.endsWith('/wallpaper.html');
-  } catch {
-    return false;
-  }
-};
-
 export interface IElectronProcess {
   type: string;
   serviceName?: string;
@@ -249,22 +226,17 @@ export interface IElectronProcess {
 export interface IRoleContext {
   /** The renderer of the app's own window. */
   appWindowPid: number;
-  /** The renderers drawing desktop visualizers. */
-  desktopPids: ReadonlySet<number>;
 }
 
 export const roleFor = (
   metric: IElectronProcess,
-  { appWindowPid, desktopPids }: IRoleContext,
+  { appWindowPid }: IRoleContext,
 ): TProcessRole => {
   if (metric.type === 'Browser') {
     return 'core';
   }
   if (metric.type === 'Tab') {
-    if (metric.pid === appWindowPid) {
-      return 'window';
-    }
-    return desktopPids.has(metric.pid) ? 'desktop' : 'page';
+    return metric.pid === appWindowPid ? 'window' : 'page';
   }
   if (metric.type === 'GPU') {
     return 'graphics';
@@ -285,13 +257,12 @@ export const roleFor = (
  *
  * Found by asking which processes the app started (`FluidEQ-Meter.exe`,
  * `c<pid>`), not by each feature registering its own: the list otherwise shows
- * only what somebody remembered to add, and three desktop visualizer helpers
- * and a PowerShell were running unlisted, their memory missing from the total.
+ * only what somebody remembered to add, and three helpers and a PowerShell
+ * were running unlisted, their memory missing from the total.
  * The setup helper is left out on purpose — it runs for a moment at a time,
  * and a row that blinks in and out says nothing anybody can read.
  */
 export const EXECUTABLE_ROLES: Readonly<Record<string, TProcessRole>> = {
-  'fluideq-wallpaper.exe': 'desktopHost',
   'fluideq-lan-capture.exe': 'shareCapture',
   'fluideq-lan-playback.exe': 'sharePlayback',
   'fluideq-volume.exe': 'volume',
@@ -350,8 +321,6 @@ const ROLE_ORDER: readonly TProcessRole[] = [
   'systemEngine',
   'lighting',
   'graphics',
-  'desktop',
-  'desktopHost',
   'models',
   'libraryScan',
   'shareCapture',

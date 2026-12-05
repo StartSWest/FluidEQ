@@ -113,24 +113,8 @@ const tour24 = {
   'tour.controls.glow': 'Mondschein',
   'tour.controls.snowfall': 'Schneefall',
 
-  'tour.camera.kicker': 'SZENEN',
-  'tour.camera.title':
-    'Bewegen Sie sich durch eine Szene, im Diagramm und auf dem Desktop',
-  'tour.camera.subtitle':
-    'Ihre Kamerataste und ein Desktop, der auf die Maus antwortet',
-  'tour.camera.lead':
-    'Wählen Sie die Taste, die die Kamera einer 3D-Szene bewegt – Strg, Alt, Umschalt oder eine beliebige – und ob Sie halten und ziehen oder nur halten und bewegen.',
-  'tour.camera.point1':
-    'Schalten Sie Der Maus folgen ein, und die Szene neigt sich Ihrem Zeiger nach – oder lassen Sie sie selbst kreisen. Ansicht zurücksetzen erscheint nur, solange Sie die Taste halten.',
-  'tour.camera.point2':
-    'Eine Szene auf Ihrem Desktop antwortet auf die Maus über dem leeren Desktop, jeder Monitor behält seine eigene Tageszeit, und das Studio legt Ihre neueste Version auf den Desktop.',
-  'tour.camera.point3':
-    'Beat-Blitze landen auf der Bassdrum, Vorschauen in der Galerie bewegen sich zum Demosong, solange nichts läuft, und eine Szene, die kaputtgeht, spielt ihre letzte funktionierende Version statt des schlichten Aussehens.',
   'tour.camera.how':
     'Die Einstellungen der Kamera finden Sie im Menü Ansicht des Diagramms, unter der Szene.',
-  'tour.camera.open': 'EQ öffnen',
-  'tour.camera.imageAlt':
-    'Zwei Monitore mit einer Szene auf jedem Desktop: Auf dem ersten neigt sich die Szene dem Zeiger nach, und Ansicht zurücksetzen erscheint, solange Strg gehalten wird, jeder mit seiner eigenen Tageszeit, über den Einstellungen der Kamera.',
 
   'tour.v24.also': 'Außerdem in 2.4',
   'tour.v24.heroes':

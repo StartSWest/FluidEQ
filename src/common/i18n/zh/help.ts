@@ -69,7 +69,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.steps':
     '从标题栏打开页面：场景、共享音频、麦克风、游戏实验室、均衡器、DSP、媒体库、卡拉OK、在线媒体。\n按左侧栏顶部的电源键开启 FluidEQ，并保持“自动归一化”开启，这样任何提升都不会削波。\n点击电平表切换到下一种样式；按住 Ctrl 点击则回到上一种。\n在 ≡ 菜单中把“亮度”放在从全黑到全白之间的任意位置，并给“色调”设置第二种颜色，频段、标题和亮起的控件就会以两种颜色之间的渐变绘制。\n要从其他应用切换处理，打开 ≡ → 开关快捷键 并选择组合键。起初没有分配快捷键；其他窗口上方的通知会确认 FluidEQ 已开启或关闭。\n在任意文本框中右键单击，即可使用剪切、复制、粘贴和全选。搜索会忽略大小写、重音符号、空格和标点：输入kpop就能找到K-pop。',
   'help.window.tip':
-    '“帮助”菜单可打开本指南、“更新说明”、音频排障工具和“报告问题”。旁边的 ≡ 菜单分为两列。左列是引擎卡片、修复音频问题、重启 Windows 音频、开关快捷键、导入均衡设置或脉冲响应、“进程”（显示 FluidEQ 的每个部分正在占用什么）、重置所有设置、动画、“随 Windows 启动”（FluidEQ 会在系统托盘中启动，无需打开窗口即可处理你的声音）和语言。右列是窗口的外观：“亮度”“色调”（它的两个色块分别是窗口的颜色和用于渐变的第二种颜色）、“为应用图标着色”（默认关闭；让任务栏、托盘及托盘菜单中的图标使用窗口的颜色）、EQ 滑块和“设为桌面背景”。通知会叠放在窗口右下角。菜单之后的开关会把窗口变成迷你播放器。在最大缩放时，放不下的标签页会按使用频率从低到高移到 ≡ 菜单顶部。',
+    '“帮助”菜单可打开本指南、“更新说明”、音频排障工具和“报告问题”。旁边的 ≡ 菜单分为两列。左列是引擎卡片、修复音频问题、重启 Windows 音频、开关快捷键、导入均衡设置或脉冲响应、“进程”（显示 FluidEQ 的每个部分正在占用什么）、重置所有设置、动画、“随 Windows 启动”（FluidEQ 会在系统托盘中启动，无需打开窗口即可处理你的声音）和语言。右列是窗口的外观：“亮度”“色调”（它的两个色块分别是窗口的颜色和用于渐变的第二种颜色）、“为应用图标着色”（默认关闭；让任务栏、托盘及托盘菜单中的图标使用窗口的颜色）和 EQ 滑块。通知会叠放在窗口右下角。菜单之后的开关会把窗口变成迷你播放器。在最大缩放时，放不下的标签页会按使用频率从低到高移到 ≡ 菜单顶部。',
   'help.window.keywords':
     '主界面, 界面介绍, UI, 导航, 标签页, 选项卡, 工具栏, 侧边栏, 顶栏, 底栏, 播放栏, 音量表, 色调, 颜色, 第二种颜色, 渐变, tint, colour, color, second colour, gradient, 主题, 深色模式, 浅色模式, 暗黑模式, 夜间模式, 深色主题, 浅色主题, 语言, 界面语言, 切换语言, 随 Windows 启动, 开机启动, 开机自启, 自启动, 启动项, 搜索, 大小写, 重音符号, 空格, 标点, search, accents, spaces, punctuation, case insensitive, 电源, 电源键, 亮度, 白色窗口, 右键, 右键菜单, 剪切, 复制, 粘贴, 通知, 麦克风',
   'help.window.headerLeftCaption': '标题栏，到音频信号为止',
@@ -93,7 +93,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.help':
     '打开本指南、更新内容、完整发行说明、论坛、音频故障排除、报告问题和关于 FluidEQ。完整发行说明可以直接打开。“关于”包含各章节的跳转链接；支持链接可用时，还会显示带二维码的 Buy Me a Coffee 卡片。',
   'help.window.actions':
-    '分为两列。命令与行为：引擎、修复音频问题、重启 Windows 音频、开关快捷键（在其他应用位于前台时开关 FluidEQ 的全部处理；起初没有分配，每次切换都会在其他窗口上方显示一张卡片确认）、导入均衡设置或脉冲响应、进程、重置所有设置、动画、随 Windows 启动和语言。外观：亮度、色调及其第二种颜色、为应用图标着色、EQ 滑块和设为桌面背景。',
+    '分为两列。命令与行为：引擎、修复音频问题、重启 Windows 音频、开关快捷键（在其他应用位于前台时开关 FluidEQ 的全部处理；起初没有分配，每次切换都会在其他窗口上方显示一张卡片确认）、导入均衡设置或脉冲响应、进程、重置所有设置、动画、随 Windows 启动和语言。外观：亮度、色调及其第二种颜色、为应用图标着色和 EQ 滑块。',
   'help.window.systemEq':
     'FluidEQ 的电源键：为电脑播放的所有声音开启或关闭处理。下面一行显示引擎名称；当引擎没有作用到你正在收听的输出时会变成红色，此时按下会询问引擎的情况。',
   'help.window.preamp':
@@ -171,7 +171,7 @@ const help: Record<keyof typeof en, string> = {
   'help.requirements.intro':
     'FluidEQ 能在近十年的任何 Windows 电脑上运行。只有两部分要求更高：场景由显卡绘制，AI 卡拉OK 会在你第一次使用时下载它的模型。',
   'help.requirements.steps':
-    '先看看你的 Windows：64 位的 Windows 10 1803 版或更高，或 Windows 11，4 GB 内存，约 600 MB 磁盘空间。要处理电脑播放的所有声音，需要 FluidEQ 引擎或 Equalizer APO，安装时 Windows 会请求一次权限。\n播放场景：2013 年以后的任何显卡或核显。1080p 用核显就够；4K，或同时在多块屏幕上做桌面背景，独立显卡更合适。在有两块显卡的电脑上，场景在高速的那块上绘制。显卡繁忙时，FluidEQ 会把场景画得更小，并放开你看不到的场景。\n试一次 AI 卡拉OK：分离人声第一次会下载 713 MB 的模型，音高模型再加约 360 MB，降噪模型 11 MB。有支持 DirectX 12 的显卡时，四分钟的歌大约半分钟就能分离；只用处理器则约需四分钟。处理期间请留出 2 GB 内存。\n条件允许就照这个来：Windows 11、8 GB 内存、2018 年以后的显卡；如果使用 AI 功能，再留出 3 GB 磁盘空间。',
+    '先看看你的 Windows：64 位的 Windows 10 1803 版或更高，或 Windows 11，4 GB 内存，约 600 MB 磁盘空间。要处理电脑播放的所有声音，需要 FluidEQ 引擎或 Equalizer APO，安装时 Windows 会请求一次权限。\n播放场景：2013 年以后的任何显卡或核显。1080p 用核显就够；4K 用独立显卡更合适。在有两块显卡的电脑上，场景在高速的那块上绘制。显卡繁忙时，FluidEQ 会把场景画得更小，并放开你看不到的场景。\n试一次 AI 卡拉OK：分离人声第一次会下载 713 MB 的模型，音高模型再加约 360 MB，降噪模型 11 MB。有支持 DirectX 12 的显卡时，四分钟的歌大约半分钟就能分离；只用处理器则约需四分钟。处理期间请留出 2 GB 内存。\n条件允许就照这个来：Windows 11、8 GB 内存、2018 年以后的显卡；如果使用 AI 功能，再留出 3 GB 磁盘空间。',
   'help.requirements.tip':
     '除了 AI 模型，其余都在安装程序里；模型只在你第一次使用该功能时下载。操作菜单中的“进程”会显示 FluidEQ 的每个部分此刻在你电脑上占用了什么。',
   'help.requirements.keywords':
@@ -538,7 +538,6 @@ const help: Record<keyof typeof en, string> = {
   'help.graph.like':
     '为正在播放的场景点赞，作者会因此得分。在你自己的场景上，它显示获得了多少个赞。',
   'help.graph.lighting': '用这个场景点亮你的 RGB 设备。',
-  'help.graph.desktop': '把这个场景放到桌面图标后面。',
   'help.graph.viewCaption': '“视图”菜单',
   'help.graph.fullscreen': '图表铺满整个屏幕。',
   'help.graph.curves':
@@ -578,7 +577,7 @@ const help: Record<keyof typeof en, string> = {
 
   'help.plus.title': '你的账户、Plus 和点数',
   'help.plus.intro':
-    '账户是可选的：原本免费的一切在这台电脑上无需账户即可运行。登录后，“场景”标签页包含图库、工作室、动态灯光和桌面背景。场景订阅 Plus 能在你作为会员期间播放图库中的每个场景，在 FluidEQ 和 FluidWallpapers 中都可以。点数可以永久保留一个场景，有没有 Plus 都行；已确认的账户可免费获得 1 个点数，点数包只需付款一次。',
+    '账户是可选的：原本免费的一切在这台电脑上无需账户即可运行。登录后，“场景”标签页包含图库、工作室和动态灯光。场景订阅 Plus 能在你作为会员期间播放图库中的每个场景，在 FluidEQ 和 FluidWallpapers 中都可以。点数可以永久保留一个场景，有没有 Plus 都行；已确认的账户可免费获得 1 个点数，点数包只需付款一次。',
   'help.plus.steps':
     '打开“场景”标签页，按“登录”或“创建免费账户”，然后输入发送到你邮箱的六位验证码。登录后，标签页左栏底部的卡片就是你的账户。\n选择“图库”。打开一个场景，观看后按“获取”，用一个点数永久保留它，或开通 Plus 获得所有场景。\n要开通 Plus，在图库顶部按“开通 Plus”，选择按月或按年；在浏览器中通过 Stripe 付款。账户里的“管理 Plus”可以更改或取消订阅，“续订 Plus”可以恢复已取消的订阅。\n需要更多点数时，从那张卡片打开账户并选择一个点数包。它在浏览器中通过 Stripe 一次性付款。',
   'help.plus.tip':
@@ -613,13 +612,10 @@ const help: Record<keyof typeof en, string> = {
   'help.gallery.cardName': '场景',
   'help.gallery.card':
     '点击图片打开场景。“获取”会提供 Plus，或用 1 点数只保留这个场景，心形按钮为它点赞。',
-  'help.gallery.manage': '每台显示器作为桌面背景显示的内容。',
-  'help.gallery.stop': '停止所有桌面背景。',
   'help.gallery.sceneCaption': '场景页面',
   'help.gallery.back': '回到图库中你离开时的位置。',
   'help.gallery.play':
     '在图表上播放场景。你还没有的场景会先提供 Plus，也可以用 1 点数只保留这一个。',
-  'help.gallery.desktop': '把场景放到桌面图标后面。',
   'help.gallery.inspect': '在工作室中打开 FluidEQ 的场景，看看它是怎么做的。',
 
   'help.studio.title': '在工作室中创作场景',
@@ -644,20 +640,13 @@ const help: Record<keyof typeof en, string> = {
 
   'help.desktop.title': '桌面背景',
   'help.desktop.intro':
-    '桌面背景会在 FluidEQ 运行期间，把场景放到桌面图标后面，可以只放在一台显示器上，也可以放在每一台上。',
+    'FluidEQ 在图表、播放器和工作室中绘制场景。要把场景放到桌面图标后面，无论是一块显示器还是所有显示器，请使用它的姊妹应用 FluidWallpapers。',
   'help.desktop.steps':
-    '在图表上显示一个场景，按下其名称旁的显示器按钮，或选择“视图 → 设为桌面背景”。“场景 → 图库”中的场景页面也有“设为桌面背景”，适用于你能播放的任何场景；它会先把场景加入你的外观。\n在排布图上点选显示器，选择“随音乐”或“平静”，然后按“设置背景”。\n要更改或停止它，请打开“场景 → 图库”，使用顶部的“管理”或“停止”。',
+    '从 fluidwallpapers.com 获取 FluidWallpapers。FluidEQ 会在图表的“视图”菜单中（图表上有场景时）以及“场景 → 图库”的末尾提供入口。\n用同一个账户登录 FluidWallpapers：Plus 在那里同样能播放每个场景。\n安装 FluidWallpapers 后，这些按钮会直接打开它。',
   'help.desktop.tip':
-    '窗口盖住显示器、电脑锁定，以及（如果你选择）使用电池时，它会暂停；FluidEQ 启动时它会恢复。退出 FluidEQ 会停止它。仅限 Windows。',
+    'FluidEQ 和 FluidWallpapers 共用一个订阅：在任一应用中开通，两个应用都有效。',
   'help.desktop.keywords':
-    '动态壁纸, 桌面壁纸, 桌面美化, 多屏, 双屏, 副屏, 多显示器, Wallpaper Engine',
-  'help.desktop.monitors':
-    '你的显示器，按 Windows 中的排列方式显示。点选要使用的显示器。',
-  'help.desktop.music': '随正在播放的内容而动。',
-  'help.desktop.calm': '缓慢安静的动画，不受音乐影响。',
-  'help.desktop.follow': '随图表上的场景一起切换，无论是你选的还是自动切换的。',
-  'help.desktop.battery': '电脑未接通电源时节省电量。',
-  'help.desktop.start': '在你选择的显示器上启动它。',
+    '动态壁纸, 桌面壁纸, 桌面美化, 多屏, 双屏, 副屏, 多显示器, Wallpaper Engine, fluidwallpapers',
 
   'help.lighting.title': '动态灯效（Beta）',
   'help.lighting.intro':

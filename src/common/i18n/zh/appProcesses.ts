@@ -32,12 +32,6 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.graphics': '图形',
   'app.processes.what.graphics':
     '在显卡上绘制屏幕上的一切：频谱、曲线、每一个动画，以及场景。只要有东西在动它就忙碌；这里不运行任何模型。',
-  'app.processes.name.desktop': '桌面场景',
-  'app.processes.what.desktop':
-    '作为某个显示器桌面背景绘制的场景，与此窗口分开运行：每个显示它的显示器各一个。当窗口盖住该显示器或电脑锁定时会暂停。',
-  'app.processes.name.desktopHost': '桌面场景助手',
-  'app.processes.what.desktopHost':
-    '把该显示器的桌面场景放在图标后面，并在窗口盖住屏幕时通知它。每个显示它的显示器各一个。',
   'app.processes.name.shareCapture': '音频采集',
   'app.processes.what.shareCapture':
     '在均衡器之前采集这台电脑播放的声音，供“共享音频”标签页、第二路输出和智能校正使用。只在其中之一使用时运行。',

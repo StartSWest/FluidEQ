@@ -84,8 +84,6 @@ const stage = (preview: TStagePreview, isGridShown = false) => (
     demo={false}
     size="graph"
     preview={preview}
-    motion="music"
-    onToggleMotion={jest.fn()}
     wave={{ height: 1, position: 0 }}
     isGridShown={isGridShown}
     readingRef={{ current: null }}

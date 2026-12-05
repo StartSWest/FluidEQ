@@ -71,7 +71,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.steps':
     'Öffnen Sie eine Seite über die Kopfleiste: Szenen, Audio teilen, Mikrofon, Gaming-Labor, EQ, DSP, Bibliothek, Karaoke, Online-Medien.\nDrücken Sie die Ein/Aus-Taste oben in der linken Leiste, um FluidEQ einzuschalten, und lassen Sie Automatisch normalisieren eingeschaltet, damit keine Anhebung übersteuern kann.\nDrücken Sie auf die Pegelanzeige für ihren nächsten Stil; mit Strg geht es einen zurück.\nSchieben Sie im Menü ≡ die Helligkeit beliebig zwischen ganz dunkel und ganz weiß, und geben Sie dem Farbton eine zweite Farbe, um Bänder, Titel und leuchtende Bedienelemente in einem Verlauf zwischen beiden zu zeichnen.\nÖffnen Sie für einen Schalter aus anderen Apps ≡ → Ein/Aus-Taste und wählen Sie eine Tastenkombination. Anfangs ist keine belegt; der Hinweis über anderen Fenstern bestätigt Ein oder Aus.\nEin Rechtsklick in ein Textfeld bietet Ausschneiden, Kopieren, Einfügen und Alles auswählen. Die Suche ignoriert Groß- und Kleinschreibung, Akzente, Leer- und Satzzeichen: kpop findet K-pop.',
   'help.window.tip':
-    'Hilfe öffnet dieses Handbuch, Neuerungen, die Audioreparatur und Problem melden. Das Menü ≡ daneben hat zwei Spalten. Links: die Karte der Engine, Audioprobleme beheben, Windows-Audio neu starten, die Ein/Aus-Taste, der Import von EQ-Einstellungen oder einer Impulsantwort, Prozesse, wo Sie sehen, was jeder Teil von FluidEQ gerade nutzt, Alle Einstellungen zurücksetzen, die Animationen, Mit Windows starten (FluidEQ startet dann im Infobereich und formt Ihren Klang, ohne ein Fenster zu öffnen) und die Sprache. Rechts das Aussehen des Fensters: Helligkeit, Farbton (seine zwei Farbfelder sind die Farbe des Fensters und eine zweite für einen Verlauf), App-Symbol einfärben (anfangs aus; färbt die Symbole in Taskleiste, Infobereich und dessen Menü in den Farben des Fensters), die EQ-Schieberegler und Als Desktophintergrund festlegen. Hinweise stapeln sich unten rechts im Fenster. Mit dem Schalter nach den Menüs wechselt das Fenster in die Ansicht Kompakter Player. Beim größten Zoom wandern Tabs, die nicht mehr passen, oben ins Menü ≡, die am wenigsten genutzten zuerst.',
+    'Hilfe öffnet dieses Handbuch, Neuerungen, die Audioreparatur und Problem melden. Das Menü ≡ daneben hat zwei Spalten. Links: die Karte der Engine, Audioprobleme beheben, Windows-Audio neu starten, die Ein/Aus-Taste, der Import von EQ-Einstellungen oder einer Impulsantwort, Prozesse, wo Sie sehen, was jeder Teil von FluidEQ gerade nutzt, Alle Einstellungen zurücksetzen, die Animationen, Mit Windows starten (FluidEQ startet dann im Infobereich und formt Ihren Klang, ohne ein Fenster zu öffnen) und die Sprache. Rechts das Aussehen des Fensters: Helligkeit, Farbton (seine zwei Farbfelder sind die Farbe des Fensters und eine zweite für einen Verlauf), App-Symbol einfärben (anfangs aus; färbt die Symbole in Taskleiste, Infobereich und dessen Menü in den Farben des Fensters) und die EQ-Schieberegler. Hinweise stapeln sich unten rechts im Fenster. Mit dem Schalter nach den Menüs wechselt das Fenster in die Ansicht Kompakter Player. Beim größten Zoom wandern Tabs, die nicht mehr passen, oben ins Menü ≡, die am wenigsten genutzten zuerst.',
   'help.window.keywords':
     'oberfläche, benutzeroberfläche, übersicht, menüleiste, titelleiste, obere leiste, symbolleiste, seitenleiste, tabs, reiter, registerkarten, navigation, layout, untere leiste, pegelmesser, VU-meter, farbton, farbe, zweite farbe, farbverlauf, verlauf, tint, colour, color, second colour, gradient, preamp, headroom, einschalten, ausschalten, design, theme, dunkles design, helles design, dunkelmodus, dunkler modus, dark mode, nachtmodus, heller modus, light mode, sprache, sprache ändern, mit windows starten, autostart, automatisch starten, beim hochfahren, suche, suchen, großschreibung, kleinschreibung, akzente, leerzeichen, satzzeichen, search, accents, spaces, punctuation, case insensitive, ein/aus-taste, power, helligkeit, weißes fenster, rechtsklick, kontextmenü, ausschneiden, kopieren, einfügen, hinweise, mikrofon',
   'help.window.headerLeftCaption': 'Die Kopfzeile bis zum Signal',
@@ -102,7 +102,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.help':
     'Dieser Leitfaden, Neuigkeiten, Vollständige Versionshinweise, Forum, die Audio-Fehlerbehebung, Problem melden und Über FluidEQ. Die vollständigen Hinweise öffnen sich direkt. Über FluidEQ bietet Sprunglinks zu seinen Abschnitten und, wenn der Unterstützungslink verfügbar ist, eine Buy-Me-a-Coffee-Karte mit QR-Code.',
   'help.window.actions':
-    'Zwei Spalten. Befehle und Verhalten: die Engine, Audioprobleme beheben, Windows-Audio neu starten, die Ein/Aus-Taste (ein Kürzel, das die ganze Verarbeitung von FluidEQ aus- und einschaltet, während eine andere App vorne ist; anfangs keines, und eine Karte über Ihren anderen Fenstern bestätigt jeden Wechsel), der Import von EQ-Einstellungen oder einer Impulsantwort, Prozesse, Alle Einstellungen zurücksetzen, die Animationen, Mit Windows starten und die Sprache. Aussehen: Helligkeit, Farbton und seine zweite Farbe, App-Symbol einfärben, die EQ-Schieberegler und Als Desktophintergrund festlegen.',
+    'Zwei Spalten. Befehle und Verhalten: die Engine, Audioprobleme beheben, Windows-Audio neu starten, die Ein/Aus-Taste (ein Kürzel, das die ganze Verarbeitung von FluidEQ aus- und einschaltet, während eine andere App vorne ist; anfangs keines, und eine Karte über Ihren anderen Fenstern bestätigt jeden Wechsel), der Import von EQ-Einstellungen oder einer Impulsantwort, Prozesse, Alle Einstellungen zurücksetzen, die Animationen, Mit Windows starten und die Sprache. Aussehen: Helligkeit, Farbton und seine zweite Farbe, App-Symbol einfärben und die EQ-Schieberegler.',
   'help.window.systemEq':
     'Die Ein/Aus-Taste von FluidEQ: schaltet die Verarbeitung für alles, was der PC abspielt, ein oder aus. Die Zeile darunter nennt die Engine; sie wird rot, wenn die Engine den Ausgang, den Sie hören, nicht erreicht, und ein Druck fragt dann nach der Engine.',
   'help.window.preamp':
@@ -190,7 +190,7 @@ const help: Record<keyof typeof en, string> = {
   'help.requirements.intro':
     'FluidEQ läuft auf jedem Windows-PC der letzten zehn Jahre. Zwei Teile verlangen mehr als der Rest: die Szenen zeichnen auf der Grafikkarte, und die Karaoke-KI lädt ihre Modelle beim ersten Mal herunter.',
   'help.requirements.steps':
-    'Prüfen Sie Ihr Windows: Windows 10 Version 1803 oder neuer oder Windows 11, 64 Bit, 4 GB Arbeitsspeicher und rund 600 MB Festplatte. Damit alles verarbeitet wird, was der PC abspielt, braucht es die FluidEQ-Engine oder Equalizer APO; Windows fragt einmal nach der Erlaubnis, während sie installiert wird.\nSzenen abspielen: jede Grafikkarte oder integrierte Grafik ab 2013. Bei 1080p genügt die integrierte Grafik; für 4K oder einen Desktop-Hintergrund auf mehreren Bildschirmen zugleich ist eine eigene Karte besser. Auf einem PC mit zwei Grafikkarten zeichnen Szenen auf der schnellen. Ist die Karte ausgelastet, zeichnet FluidEQ die Szene kleiner und gibt die Szenen frei, die Sie nicht sehen.\nProbieren Sie das Karaoke mit KI: Das Trennen der Stimme lädt beim ersten Mal ein Modell von 713 MB, das Tonhöhenmodell kommt mit etwa 360 MB dazu und die Rauschentfernung mit 11 MB. Mit einer Grafikkarte mit DirectX 12 ist ein vierminütiges Lied in etwa einer halben Minute getrennt; allein mit dem Prozessor dauert es rund vier Minuten. Halten Sie währenddessen 2 GB Arbeitsspeicher frei.\nStreben Sie das an, wenn es geht: Windows 11, 8 GB Arbeitsspeicher, Grafik ab 2018 und 3 GB freier Speicher, wenn Sie die KI-Funktionen nutzen.',
+    'Prüfen Sie Ihr Windows: Windows 10 Version 1803 oder neuer oder Windows 11, 64 Bit, 4 GB Arbeitsspeicher und rund 600 MB Festplatte. Damit alles verarbeitet wird, was der PC abspielt, braucht es die FluidEQ-Engine oder Equalizer APO; Windows fragt einmal nach der Erlaubnis, während sie installiert wird.\nSzenen abspielen: jede Grafikkarte oder integrierte Grafik ab 2013. Bei 1080p genügt die integrierte Grafik; für 4K ist eine eigene Karte besser. Auf einem PC mit zwei Grafikkarten zeichnen Szenen auf der schnellen. Ist die Karte ausgelastet, zeichnet FluidEQ die Szene kleiner und gibt die Szenen frei, die Sie nicht sehen.\nProbieren Sie das Karaoke mit KI: Das Trennen der Stimme lädt beim ersten Mal ein Modell von 713 MB, das Tonhöhenmodell kommt mit etwa 360 MB dazu und die Rauschentfernung mit 11 MB. Mit einer Grafikkarte mit DirectX 12 ist ein vierminütiges Lied in etwa einer halben Minute getrennt; allein mit dem Prozessor dauert es rund vier Minuten. Halten Sie währenddessen 2 GB Arbeitsspeicher frei.\nStreben Sie das an, wenn es geht: Windows 11, 8 GB Arbeitsspeicher, Grafik ab 2018 und 3 GB freier Speicher, wenn Sie die KI-Funktionen nutzen.',
   'help.requirements.tip':
     'Alles außer den KI-Modellen steckt im Installationsprogramm, und die Modelle laden erst beim ersten Einsatz der Funktion. Prozesse im Aktionsmenü zeigt, was jeder Teil von FluidEQ auf Ihrem Rechner gerade benutzt.',
   'help.requirements.keywords':
@@ -592,7 +592,6 @@ const help: Record<keyof typeof en, string> = {
   'help.graph.like':
     'Vergibt ein „Gefällt mir“ für die laufende Szene und bringt ihrem Autor Punkte. Bei einer eigenen Szene zeigt es, wie viele „Gefällt mir“ sie hat.',
   'help.graph.lighting': 'Beleuchtet Ihre RGB-Geräte mit dieser Szene.',
-  'help.graph.desktop': 'Legt diese Szene hinter Ihre Desktopsymbole.',
   'help.graph.viewCaption': 'Das Menü Ansicht',
   'help.graph.fullscreen': 'Das Diagramm füllt den Bildschirm.',
   'help.graph.curves':
@@ -636,7 +635,7 @@ const help: Record<keyof typeof en, string> = {
 
   'help.plus.title': 'Ihr Konto, Plus und Credits',
   'help.plus.intro':
-    'Ein Konto ist optional: Alles, was kostenlos war, läuft auf diesem Computer auch ohne. Angemeldet bündelt der Tab Szenen die Galerie, das Studio, die dynamische Beleuchtung und den Desktop-Hintergrund. Plus, das Szenen-Abo, spielt jede Szene der Galerie, solange Sie Mitglied sind, in FluidEQ wie in FluidWallpapers. Ein Credit behält eine Szene für immer, mit oder ohne Plus; ein bestätigtes Konto erhält 1 Credit gratis, und Credit-Pakete werden einmalig bezahlt.',
+    'Ein Konto ist optional: Alles, was kostenlos war, läuft auf diesem Computer auch ohne. Angemeldet bündelt der Tab Szenen die Galerie, das Studio und die dynamische Beleuchtung. Plus, das Szenen-Abo, spielt jede Szene der Galerie, solange Sie Mitglied sind, in FluidEQ wie in FluidWallpapers. Ein Credit behält eine Szene für immer, mit oder ohne Plus; ein bestätigtes Konto erhält 1 Credit gratis, und Credit-Pakete werden einmalig bezahlt.',
   'help.plus.steps':
     'Öffnen Sie den Tab Szenen und drücken Sie Anmelden oder Kostenloses Konto erstellen, und geben Sie den sechsstelligen Code ein, der an Ihre E-Mail-Adresse geschickt wurde. Danach ist Ihr Konto die Karte unten in der linken Leiste des Tabs.\nWählen Sie Galerie. Öffnen Sie eine Szene, sehen Sie sie an, und drücken Sie Holen, um sie mit einem Credit für immer zu behalten, oder nehmen Sie Plus für jede Szene.\nFür Plus drücken Sie oben in der Galerie Plus holen und wählen monatlich oder jährlich; bezahlt wird über Stripe in Ihrem Browser. Mit Plus verwalten in Ihrem Konto ändern oder kündigen Sie es, und Plus verlängern nimmt ein gekündigtes wieder auf.\nFür weitere Credits öffnen Sie Ihr Konto über diese Karte und wählen ein Paket. Es wird einmalig über Stripe in Ihrem Browser bezahlt.',
   'help.plus.tip':
@@ -677,14 +676,11 @@ const help: Record<keyof typeof en, string> = {
   'help.gallery.cardName': 'Eine Szene',
   'help.gallery.card':
     'Das Bild öffnet die Szene. Holen bietet Plus an oder behält nur diese Szene für einen Credit, und mit dem Herz zeigen Sie, dass sie Ihnen gefällt.',
-  'help.gallery.manage': 'Was jeder Monitor als Desktophintergrund zeigt.',
-  'help.gallery.stop': 'Beendet alle Desktophintergründe.',
   'help.gallery.sceneCaption': 'Die Seite einer Szene',
   'help.gallery.back':
     'Zurück zur Galerie, dorthin, wo Sie sie verlassen haben.',
   'help.gallery.play':
     'Spielt die Szene im Diagramm ab. Eine Szene, die Sie noch nicht haben, bietet zuerst Plus an und daneben, nur diese mit einem Credit zu behalten.',
-  'help.gallery.desktop': 'Legt die Szene hinter Ihre Desktopsymbole.',
   'help.gallery.inspect':
     'Öffnet die Szene von FluidEQ im Studio, damit Sie sehen, wie sie gemacht ist.',
 
@@ -710,25 +706,15 @@ const help: Record<keyof typeof en, string> = {
   'help.studio.signals': 'Testsignale, die nur diese Vorschau antreiben.',
   'help.studio.size': 'Testet die Szene im Vollbild.',
 
-  'help.desktop.title': 'Der Desktop-Hintergrund',
+  'help.desktop.title': 'Desktop-Hintergründe',
   'help.desktop.intro':
-    'Der Desktop-Hintergrund legt eine Szene hinter Ihre Desktopsymbole, auf einem Monitor oder auf jedem davon, solange FluidEQ läuft.',
+    'FluidEQ zeichnet Szenen im Diagramm, in seinen Playern und im Studio. Um eine Szene hinter Ihre Desktopsymbole zu legen, auf einem Monitor oder auf allen, verwenden Sie FluidWallpapers, die Schwester-App.',
   'help.desktop.steps':
-    'Lassen Sie eine Szene im Diagramm laufen und drücken Sie den Monitor-Knopf neben ihrem Namen, oder wählen Sie Ansicht → Als Desktophintergrund festlegen. Auch die Seite einer Szene unter Szenen → Galerie hat „Als Desktophintergrund festlegen“, für jede Szene, die Sie abspielen; sie fügt die Szene zuerst Ihren Darstellungen hinzu.\nDrücken Sie die Monitore auf der Karte, wählen Sie Mit der Musik oder Ruhig und drücken Sie Hintergrund festlegen.\nZum Ändern oder Beenden öffnen Sie Szenen → Galerie und nutzen Sie oben Verwalten oder Beenden.',
+    'Laden Sie FluidWallpapers von fluidwallpapers.com. FluidEQ verweist darauf im Menü Ansicht des Diagramms, solange dort eine Szene läuft, und am Ende von Szenen → Galerie.\nMelden Sie sich in FluidWallpapers mit demselben Konto an: Plus spielt dort ebenfalls jede Szene.\nIst FluidWallpapers installiert, öffnen dieselben Knöpfe die App.',
   'help.desktop.tip':
-    'Er pausiert, solange Fenster den Monitor verdecken, bei gesperrtem PC und, wenn Sie wollen, im Akkubetrieb, und kehrt zurück, wenn FluidEQ startet. Beim Beenden von FluidEQ stoppt er. Nur unter Windows.',
+    'Ein Abo für FluidEQ und FluidWallpapers: in einer der beiden Apps abgeschlossen, gilt es in beiden.',
   'help.desktop.keywords':
-    'hintergrundbild, wallpaper, live-wallpaper, animiertes hintergrundbild, bildschirmhintergrund, zweiter monitor, mehrere bildschirme',
-  'help.desktop.monitors':
-    'Ihre Monitore, so wie Windows sie anordnet. Drücken Sie die, die Sie nutzen wollen.',
-  'help.desktop.music': 'Bewegt sich zu dem, was gerade läuft.',
-  'help.desktop.calm':
-    'Eine langsame, ruhige Animation, die die Musik ignoriert.',
-  'help.desktop.follow':
-    'Wechselt mit der Szene im Diagramm, ob Sie sie wählen oder sie automatisch wechselt.',
-  'help.desktop.battery':
-    'Spart Energie, solange der Computer nicht am Stromnetz ist.',
-  'help.desktop.start': 'Startet ihn auf den Monitoren, die Sie gewählt haben.',
+    'hintergrundbild, wallpaper, live-wallpaper, animiertes hintergrundbild, bildschirmhintergrund, zweiter monitor, mehrere bildschirme, fluidwallpapers',
 
   'help.lighting.title': 'Dynamische Beleuchtung (Beta)',
   'help.lighting.intro':

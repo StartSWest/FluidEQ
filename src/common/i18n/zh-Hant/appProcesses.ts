@@ -32,12 +32,6 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.graphics': '圖形',
   'app.processes.what.graphics':
     '在顯示卡畫面上繪製所有內容：光譜、曲線、每個動畫和場景。有事一動就忙；它不執行任何模型。',
-  'app.processes.name.desktop': '桌面場景',
-  'app.processes.what.desktop':
-    '除此視窗外，繪製為顯示器桌面背景的場景：每個顯示器顯示一個場景。當視窗覆蓋顯示器或 PC 被鎖定時，它會暫停。',
-  'app.processes.name.desktopHost': '桌面場景助手',
-  'app.processes.what.desktopHost':
-    '將顯示器的桌面場景放在圖示後面，並在視窗覆蓋螢幕時通知它。每臺顯示器顯示一個。',
   'app.processes.name.shareCapture': '音訊捕捉',
   'app.processes.what.shareCapture':
     '擷取該電腦在等化器之前播放的內容，用於「共享音訊」標籤、第二個輸出和智慧校正。僅當其中之一正在使用時執行。',

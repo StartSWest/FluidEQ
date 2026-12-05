@@ -739,13 +739,7 @@ const stopOutputMirrors = registerOutputMirrorIpc(getMainWindow, secondOutputs);
 // Game profiles: what the launchers have installed, and which program
 // Windows has put in front. The watcher behind it runs only while the window
 // asks for it — see `ipc/games.ts`.
-registerGamesIpc({
-  getMainWindow,
-  // A game in front holds the desktop backgrounds still: they and the game
-  // draw on the same graphics card, and the one being played is the one that
-  // matters.
-  onPlaying: (playing) => members.wallpaperIpc.setGameInFront(playing),
-});
+registerGamesIpc({ getMainWindow });
 
 // The system volume, for the compact player's slider when what is playing is
 // another program's. The helper behind it runs only while the window shows
@@ -862,7 +856,6 @@ registerSettingsResetIpc({
     mainWindow && !mainWindow.isDestroyed()
       ? mainWindow.webContents
       : undefined,
-  resetDesktopBackgrounds: () => members.wallpaperIpc.reset(),
   resetLighting: () => lighting.setSettings(DEFAULT_LIGHTING_SETTINGS),
   resetEngineKey,
   unpinWindow: () => {

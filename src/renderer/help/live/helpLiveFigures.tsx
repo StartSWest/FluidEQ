@@ -10,7 +10,6 @@ import {
 import BandDesignsDrawing from './bandDesignsFigure';
 import ConfigDrawing from './configFigure';
 import ConvolutionDrawing from './convolutionFigure';
-import DesktopDialogDrawing from './desktopFigures';
 import {
   BandMenuDrawing,
   EqBandPopoverDrawing,
@@ -73,7 +72,6 @@ import WindowHeaderDrawing from './windowFigures';
 const HELP_LIVE_FIGURES: Readonly<Record<THelpLiveId, ComponentType>> = {
   'config-page': ConfigDrawing,
   'convolution-page': ConvolutionDrawing,
-  'desktop-dialog': DesktopDialogDrawing,
   'dsp-deesser': DeEsserDrawing,
   'dsp-denoise': DenoiseDrawing,
   'dsp-dynamics': DynamicsDrawing,

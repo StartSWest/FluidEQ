@@ -31,9 +31,6 @@ const plus = {
   'plus.gallery.sort.weekUpdatedChosen': '이번 주: 업데이트',
   'plus.gallery.sort.weekUpdatedHint': '새 버전',
   'plus.gallery.notMine': '아직 내 것이 아님',
-  'plus.gallery.wallpapers': '라이브 배경화면',
-  'plus.gallery.wallpapersHint':
-    'FluidWallpapers에서 만든 라이브 배경화면도 표시합니다',
   'plus.gallery.empty.weekNew': '이번 주에는 아직 새 장면이 없습니다.',
   'plus.gallery.empty.weekUpdated':
     '이번 주에는 아직 업데이트된 장면이 없습니다.',
@@ -199,7 +196,7 @@ const plus = {
   'plus.signedOut.sceneGet': '{name}: 받으려면 계정을 만드세요',
   'plus.signedOut.places': '장면은 음악에 맞춰 움직입니다',
   'plus.signedOut.place.graph': 'EQ 그래프 위에서',
-  'plus.signedOut.place.desktop': '바탕 화면으로',
+  'plus.signedOut.place.desktop': 'FluidWallpapers로 바탕 화면에',
   'plus.signedOut.place.lights': 'RGB 조명에서',
   'plus.signedOut.gallery.title': 'FluidEQ와 제작자들이 만든 장면',
   'plus.signedOut.gallery.body':

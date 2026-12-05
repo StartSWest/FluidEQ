@@ -326,22 +326,6 @@ const tour: Partial<Dictionary> = {
   'tour.visualizers.imageAlt':
     'Alpino, una scena con montagne su un lago di notte, in riproduzione sul grafico sotto le curve dell’EQ, con altre quattro scene più in basso.',
 
-  'tour.desktop.kicker': 'SFONDO DEL DESKTOP',
-  'tour.desktop.title': 'La tua musica dietro il desktop',
-  'tour.desktop.subtitle': 'Una scena su ogni monitor',
-  'tour.desktop.lead':
-    'Metti una scena dietro le icone del desktop. Si muove con ciò che stai ascoltando, o con calma per conto suo, e ogni monitor può mostrare una propria scena.',
-  'tour.desktop.point1':
-    'Scegli i monitor su una mappa della tua scrivania, ognuno con la sua scena.',
-  'tour.desktop.point2':
-    'Si mette in pausa mentre le finestre coprono il monitor, con il PC bloccato e quando va a batteria.',
-  'tour.desktop.point3': 'Riparte da solo al prossimo avvio di FluidEQ.',
-  'tour.desktop.how':
-    'Con una scena sul grafico, premi il pulsante del monitor accanto al suo nome oppure scegli Vista → Imposta come sfondo del desktop.',
-  'tour.desktop.open': 'Apri l’EQ',
-  'tour.desktop.imageAlt':
-    'Tre monitor, ognuno con una scena (Aurora, Alpino e Città al neon) dietro le icone del desktop e la barra delle applicazioni.',
-
   'tour.lighting.kicker': 'ILLUMINAZIONE DINAMICA',
   'tour.lighting.title': 'La tua scrivania si accende con la scena',
   'tour.lighting.subtitle': 'Beta · i tuoi dispositivi RGB seguono la scena',

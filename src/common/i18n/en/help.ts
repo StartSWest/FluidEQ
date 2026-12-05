@@ -75,7 +75,7 @@ const help = {
   'help.window.steps':
     'Open a page from the header: Scenes, Share Audio, Mic, Gaming Lab, EQ, DSP, Library, Karaoke, Online Media.\nPress the power key at the top of the left rail to turn FluidEQ on, and leave Auto normalize on, so no boost can clip.\nPress the level meter for its next style; Ctrl+press goes back one.\nIn the ≡ menu, slide Brightness anywhere from fully dark to fully white, and give Tint a second colour to draw the bands, the title and the lit controls in a gradient between the two.\nTo switch processing from another app, open the ≡ menu → On/off key and choose your own key combination. No key is assigned at first; the confirmation above other windows says whether FluidEQ is on or off.\nRight-click any text field for Cut, Copy, Paste and Select all. Searches ignore case, accents, spaces and punctuation: typing kpop matches K-pop.',
   'help.window.tip':
-    'Help opens this guide, What’s new, the audio troubleshooter and Report a problem. The ≡ menu beside it has two columns. On the left: the engine card, Fix audio problems, Restart Windows audio, the On/off key, importing EQ settings or an impulse response, Processes, which shows what each part of FluidEQ is using, Reset all settings, animations, Start with Windows (FluidEQ then starts in the tray, shaping your sound with no window open) and the language. On the right, the window’s looks: Brightness, Tint (its two swatches are the window’s colour and a second one for a gradient), Tint app icon (off at first; it puts the taskbar, tray and tray-menu icons in the window’s colours), the EQ sliders and Set as desktop background. Notices stack at the bottom right of the window. The switch after the menus turns the window into the Compact player. At the largest zoom, tabs that no longer fit move into the top of the ≡ menu, the least used first.',
+    'Help opens this guide, What’s new, the audio troubleshooter and Report a problem. The ≡ menu beside it has two columns. On the left: the engine card, Fix audio problems, Restart Windows audio, the On/off key, importing EQ settings or an impulse response, Processes, which shows what each part of FluidEQ is using, Reset all settings, animations, Start with Windows (FluidEQ then starts in the tray, shaping your sound with no window open) and the language. On the right, the window’s looks: Brightness, Tint (its two swatches are the window’s colour and a second one for a gradient), Tint app icon (off at first; it puts the taskbar, tray and tray-menu icons in the window’s colours) and the EQ sliders. Notices stack at the bottom right of the window. The switch after the menus turns the window into the Compact player. At the largest zoom, tabs that no longer fit move into the top of the ≡ menu, the least used first.',
   'help.window.keywords':
     'header, tabs, pages, menu, navigation, interface, layout, toolbar, sidebar, top bar, bottom bar, player bar, meter, tint, colour, color, second colour, gradient, theme, dark mode, light mode, dark theme, light theme, language, start with windows, autostart, startup, search, find names, accents, spaces, punctuation, case insensitive, power, power key, on off, brightness, white window, right-click, context menu, cut, copy, paste, notices, mic',
   'help.window.headerLeftCaption': 'The header, up to the signal',
@@ -103,7 +103,7 @@ const help = {
   'help.window.help':
     'This guide, What’s new, Full release notes, Forum, the audio troubleshooter, Report a problem and About FluidEQ. Full release notes opens all the notes directly. About has links to its sections and, where the support link is available, a Buy Me a Coffee card with a QR code.',
   'help.window.actions':
-    'Two columns. Commands and behaviour: the engine, Fix audio problems, Restart Windows audio, the On/off key (a shortcut that turns all FluidEQ processing off and on while another app is in front; none at first, and a card above your other windows confirms each switch), importing EQ settings or an impulse response, Processes, Reset all settings, animations, Start with Windows and the language. Looks: Brightness, Tint and its second colour, Tint app icon, the EQ sliders and Set as desktop background.',
+    'Two columns. Commands and behaviour: the engine, Fix audio problems, Restart Windows audio, the On/off key (a shortcut that turns all FluidEQ processing off and on while another app is in front; none at first, and a card above your other windows confirms each switch), importing EQ settings or an impulse response, Processes, Reset all settings, animations, Start with Windows and the language. Looks: Brightness, Tint and its second colour, Tint app icon and the EQ sliders.',
   'help.window.systemEq':
     'FluidEQ’s power key: turns its processing on or off for everything the PC plays. The line under it names the engine; it turns red when the engine is not reaching the output you are listening to, and a press then asks about the engine.',
   'help.window.preamp':
@@ -187,7 +187,7 @@ const help = {
   'help.requirements.intro':
     'FluidEQ runs on any Windows PC of the last ten years. Two parts ask for more than the rest: the scenes draw on the graphics card, and the karaoke AI downloads its models the first time you use it.',
   'help.requirements.steps':
-    'Check your Windows: Windows 10 version 1803 or later, or Windows 11, 64-bit, 4 GB of memory and about 600 MB of disk. Processing everything the PC plays needs the FluidEQ Engine or Equalizer APO, and Windows asks for permission once while it installs.\nPlay scenes: any graphics card or built-in graphics from 2013 onwards. At 1080p built-in graphics are enough; 4K, or a desktop background on several screens at once, is happier with a dedicated card. On a PC with two graphics cards scenes draw on the fast one, and on a busy card FluidEQ draws the scene smaller and lets go of the ones you cannot see.\nTry the karaoke AI: separating a voice downloads a 713 MB model the first time, the pitch model adds about 360 MB, and noise removal 11 MB. With a DirectX 12 graphics card a four-minute song separates in around half a minute; on the processor alone it takes about four minutes. Keep 2 GB of memory free while it works.\nAim for this if you can: Windows 11, 8 GB of memory, graphics from 2018 onwards, and 3 GB of disk free if you use the AI features.',
+    'Check your Windows: Windows 10 version 1803 or later, or Windows 11, 64-bit, 4 GB of memory and about 600 MB of disk. Processing everything the PC plays needs the FluidEQ Engine or Equalizer APO, and Windows asks for permission once while it installs.\nPlay scenes: any graphics card or built-in graphics from 2013 onwards. At 1080p built-in graphics are enough; 4K is happier with a dedicated card. On a PC with two graphics cards scenes draw on the fast one, and on a busy card FluidEQ draws the scene smaller and lets go of the ones you cannot see.\nTry the karaoke AI: separating a voice downloads a 713 MB model the first time, the pitch model adds about 360 MB, and noise removal 11 MB. With a DirectX 12 graphics card a four-minute song separates in around half a minute; on the processor alone it takes about four minutes. Keep 2 GB of memory free while it works.\nAim for this if you can: Windows 11, 8 GB of memory, graphics from 2018 onwards, and 3 GB of disk free if you use the AI features.',
   'help.requirements.tip':
     'Everything but the AI models is in the installer, and those download only when you first use the feature. Processes, in the actions menu, shows what each part of FluidEQ is using on your machine right now.',
   'help.requirements.keywords':
@@ -581,7 +581,6 @@ const help = {
   'help.graph.like':
     'Likes the scene playing, which gives its maker points. On a scene of your own it shows how many likes it has.',
   'help.graph.lighting': 'Lights your RGB devices with this scene.',
-  'help.graph.desktop': 'Puts this scene behind your desktop icons.',
   'help.graph.viewCaption': 'The View menu',
   'help.graph.fullscreen': 'The graph fills the screen.',
   'help.graph.curves':
@@ -624,7 +623,7 @@ const help = {
 
   'help.plus.title': 'Your account, Plus and credits',
   'help.plus.intro':
-    'An account is optional: everything that was free runs on this computer without one. Signed in, the Scenes tab holds the Gallery, the Studio, Dynamic lighting and the desktop background. Plus, the scene subscription, plays every scene in the Gallery for as long as you are a member, in FluidEQ and FluidWallpapers alike. A credit keeps one scene for good, with or without Plus; a confirmed account gets 1 credit free, and packs of credits are paid once.',
+    'An account is optional: everything that was free runs on this computer without one. Signed in, the Scenes tab holds the Gallery, the Studio and Dynamic lighting. Plus, the scene subscription, plays every scene in the Gallery for as long as you are a member, in FluidEQ and FluidWallpapers alike. A credit keeps one scene for good, with or without Plus; a confirmed account gets 1 credit free, and packs of credits are paid once.',
   'help.plus.steps':
     'Open the Scenes tab and press Sign in, or Create your free account and type the six-digit code sent to your email. Once you are in, your account is the card at the foot of the tab’s left rail.\nChoose Gallery. Open a scene, watch it, and press Get to keep it for good with a credit, or take Plus for every scene.\nFor Plus, press Get Plus at the head of the Gallery and choose monthly or yearly; it is paid on Stripe, in your browser. Manage Plus, in your account, changes or cancels it, and Renew Plus takes a cancelled one up again.\nFor more credits, open your account from that card and choose a pack. It is paid once on Stripe, in your browser.',
   'help.plus.tip':
@@ -662,13 +661,10 @@ const help = {
   'help.gallery.cardName': 'A scene',
   'help.gallery.card':
     'Its picture opens the scene. Get offers Plus, or keeps just this scene with a credit, and the heart likes it.',
-  'help.gallery.manage': 'What each monitor shows as a desktop background.',
-  'help.gallery.stop': 'Stops every desktop background.',
   'help.gallery.sceneCaption': "A scene's page",
   'help.gallery.back': 'Back to the gallery, where you left it.',
   'help.gallery.play':
     'Plays the scene on the graph. A scene you do not have yet offers Plus first, and keeping just this one with a credit.',
-  'help.gallery.desktop': 'Puts the scene behind your desktop icons.',
   'help.gallery.inspect':
     'Opens FluidEQ’s scene in the Studio to see how it is made.',
 
@@ -694,23 +690,15 @@ const help = {
   'help.studio.signals': 'Test signals that drive only this preview.',
   'help.studio.size': 'Tries the scene full screen.',
 
-  'help.desktop.title': 'The desktop background',
+  'help.desktop.title': 'Desktop backgrounds',
   'help.desktop.intro':
-    'The desktop background puts a scene behind your desktop icons, on one monitor or on each of them, for as long as FluidEQ runs.',
+    'FluidEQ draws scenes in its graph, its players and the Studio. To put one behind your desktop icons, on one monitor or on all of them, use FluidWallpapers, its companion app.',
   'help.desktop.steps':
-    'Put a scene on the graph and press the monitor button beside its name, or choose View → Set as desktop background. A scene’s page in Scenes → Gallery has Set as desktop background too, for any scene you play; it adds the scene to your looks first.\nPress the monitors on the map, choose With the music or Calm, and press Set background.\nTo change or stop it, open Scenes → Gallery and use Manage or Stop at the top.',
+    'Get FluidWallpapers from fluidwallpapers.com. FluidEQ points to it from the graph’s View menu while a scene is on the graph, and at the end of Scenes → Gallery.\nSign in to FluidWallpapers with the same account: Plus plays every scene there too.\nOnce FluidWallpapers is installed, those same buttons open it.',
   'help.desktop.tip':
-    'It pauses while windows cover the monitor, while the PC is locked and, if you choose, on battery power, and returns when FluidEQ starts. Quitting FluidEQ stops it. Windows only.',
+    'One subscription for FluidEQ and FluidWallpapers: get it in either app and it counts in both.',
   'help.desktop.keywords':
-    'wallpaper, live wallpaper, animated wallpaper, desktop background, background, multiple monitors, second monitor, screens',
-  'help.desktop.monitors':
-    'Your monitors as Windows arranges them. Press the ones to use.',
-  'help.desktop.music': 'Moves to whatever is playing.',
-  'help.desktop.calm': 'A slow, quiet animation that ignores the music.',
-  'help.desktop.follow':
-    'Changes with the scene on the graph, whether you pick it or automatic switching does.',
-  'help.desktop.battery': 'Saves power while the computer is unplugged.',
-  'help.desktop.start': 'Starts it on the monitors you chose.',
+    'wallpaper, live wallpaper, animated wallpaper, desktop background, background, multiple monitors, second monitor, screens, fluidwallpapers',
 
   'help.lighting.title': 'Dynamic lighting (beta)',
   'help.lighting.intro':

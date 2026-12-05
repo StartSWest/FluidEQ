@@ -6,10 +6,6 @@ const studio = {
   'studio.stage.demoSong': 'デモ曲に合わせて再生中',
   'studio.stage.music': '音楽に合わせる',
   'studio.stage.calm': '穏やか',
-  'studio.stage.toCalm':
-    '押すと「穏やか」になります。「穏やか」に設定したデスクトップ背景と同じ、音楽に反応しないゆっくりとした静かなアニメーションです。変わるのはこのステージだけです。',
-  'studio.stage.toMusic':
-    '押すと再び音楽に合わせて動きます。再生中の曲に、何も再生していないときはデモ曲に合わせます。',
   'studio.picture.download': '画像を保存',
   'studio.picture.downloaded': '画像を保存しました',
   'studio.picture.downloadFailed': '画像を保存できませんでした。',
@@ -63,7 +59,6 @@ const studio = {
   'studio.action.addToLooks': 'マイ表示に追加',
   'studio.action.playOnGraph': 'グラフで再生',
   'studio.action.export': 'エクスポート…',
-  'studio.action.desktop': 'デスクトップに設定…',
   'studio.action.import': 'シーンファイルを開く…',
   'studio.action.publish': '公開…',
 
@@ -335,7 +330,7 @@ const studio = {
   'studio.unfit.unavailable': 'このコンピューターでは描画できません。',
   'studio.unfit.file': '修正が必要です：{file}。',
   'studio.notice.signedOut':
-    'このシーンを保存したりデスクトップに設定したりするには、サインインしてください。',
+    'このシーンを保存するには、サインインしてください。',
   'studio.notice.saveFailed':
     'このバージョンを保存できませんでした。もう一度お試しください。',
 
@@ -758,7 +753,7 @@ const studio = {
 
   'studio.performance.title': 'パフォーマンス',
   'studio.performance.hint':
-    'グラフ、このステージ、デスクトップで共通の設定です。グラフのメニューと同じ行です。',
+    'グラフとこのステージで共通の選択です。グラフのメニューと同じ項目です。',
   'studio.cost.full': 'なめらかに動作中',
   'studio.cost.reading': '{ms} ms · {fps} fps · {size}%',
   'studio.cost.readingRate': '{fps} fps · {size}%',

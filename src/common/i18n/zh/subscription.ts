@@ -41,7 +41,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.scene.plus.body':
     '这个和其他所有场景，会员期间都可以。{prices}。',
   'subscription.scene.member.note':
-    '只要你有 Plus，它就会在图表、桌面和灯光上播放。',
+    '只要你有 Plus，就能在图表和灯光上播放，并在 FluidWallpapers 中于桌面播放。',
   'subscription.scene.member.keep':
     '希望 Plus 结束后也能保留？用一个点数保留它，永久归你。',
   'subscription.scene.member.keepButton': '永久保留 · {credits}',
@@ -58,7 +58,7 @@ const subscription: Partial<Dictionary> = {
     '场景中的所有场景，包括 FluidEQ 的和社区的。',
   'subscription.sheet.heading': '只要有 Plus，所有场景都归你用',
   'subscription.sheet.lead':
-    '它们会在你的图表、桌面和灯光上播放，在这里和 FluidWallpapers 中，在你登录的每台电脑上。',
+    '它们在这里于图表和灯光上播放，在 FluidWallpapers 中于桌面播放，在你登录的每台电脑上都可以。',
   'subscription.sheet.choose': '付款方式',
   'subscription.sheet.renews':
     'Plus 会一直续订，直到你取消。随时可在 Stripe 页面上取消。',

@@ -15,18 +15,10 @@ import { forgetSettings } from '../../../renderer/utils/settingsReset';
 const KEY = 'fluideq.scenePerformance';
 const STANDARD_KEY = 'fluideq.standardPerformance';
 
-const withBridge = (setScene: jest.Mock) => {
-  Object.defineProperty(window, 'electron', {
-    configurable: true,
-    value: { ipcRenderer: { setScenePerformance: setScene } },
-  });
-};
-
 describe('the visualizer drawing store', () => {
   afterEach(() => {
     window.localStorage.removeItem(KEY);
     window.localStorage.removeItem(STANDARD_KEY);
-    delete (window as { electron?: unknown }).electron;
     resetScenePerformanceForTesting();
   });
 
@@ -94,14 +86,10 @@ describe('the visualizer drawing store', () => {
     });
   });
 
-  it('remembers every Standard choice across reloads without changing Plus or the desktop', () => {
-    const setScene = jest.fn();
-    withBridge(setScene);
+  it('remembers every Standard choice across reloads without changing Plus', () => {
     const plus = readScenePerformance('plus');
     const standard = { frameRate: 'thirty', quality: 'balanced' } as const;
     setScenePerformance(standard, 'standard');
-    expect(setScene).toHaveBeenCalledTimes(1);
-    expect(setScene).toHaveBeenLastCalledWith(plus);
     expect(readScenePerformance('plus')).toEqual(plus);
     resetScenePerformanceForTesting();
     expect(readScenePerformance('standard')).toEqual(standard);
@@ -139,10 +127,7 @@ describe('the visualizer drawing store', () => {
     });
   });
 
-  /** The desktop's pages have no store of their own: main is told, once and on every change. */
-  it('resets both drawing groups through Reset all settings and sends Plus defaults to the desktop after reload', () => {
-    const setScene = jest.fn();
-    withBridge(setScene);
+  it('resets both drawing groups through Reset all settings', () => {
     setScenePerformance({ quality: 'full' }, 'plus');
     setScenePerformance(
       { quality: 'balanced', frameRate: 'sixty' },
@@ -161,26 +146,6 @@ describe('the visualizer drawing store', () => {
     expect(readScenePerformance('plus')).toEqual({
       frameRate: 'display',
       quality: 'auto',
-    });
-    expect(setScene).toHaveBeenLastCalledWith(readScenePerformance('plus'));
-  });
-
-  it('tells main the choice on first read and on every change', () => {
-    const setScene = jest.fn();
-    withBridge(setScene);
-    resetScenePerformanceForTesting();
-    readScenePerformance();
-    readScenePerformance();
-    expect(setScene).toHaveBeenCalledTimes(1);
-    expect(setScene).toHaveBeenLastCalledWith({
-      frameRate: 'display',
-      quality: 'auto',
-    });
-    setScenePerformance({ quality: 'full' });
-    expect(setScene).toHaveBeenCalledTimes(2);
-    expect(setScene).toHaveBeenLastCalledWith({
-      frameRate: 'display',
-      quality: 'full',
     });
   });
 });

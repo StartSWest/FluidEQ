@@ -106,21 +106,7 @@ const tour24 = {
   'tour.controls.glow': '月光',
   'tour.controls.snowfall': '降雪',
 
-  'tour.camera.kicker': '場景',
-  'tour.camera.title': '在場景中穿梭，在圖表上，也在桌面上',
-  'tour.camera.subtitle': '你自己的鏡頭鍵，以及回應滑鼠的桌面',
-  'tour.camera.lead':
-    '選擇移動 3D 場景鏡頭的按鍵——Ctrl、Alt、Shift 或任何按鍵——以及要按住拖曳，還是按住移動就好。',
-  'tour.camera.point1':
-    '開啟「跟隨滑鼠」，場景會朝指標傾斜；也可以讓它「自動環繞」。「重設檢視」只在按住按鍵時出現。',
-  'tour.camera.point2':
-    '桌面上的場景會回應空白桌面上的滑鼠，每台螢幕都有自己的時間，工作室會把你最新的版本放到桌面上。',
-  'tour.camera.point3':
-    '節拍閃光落在大鼓上，沒有播放時畫廊預覽會隨示範歌曲動起來，出錯的場景會播放最後一個能用的版本，而不是素色外觀。',
   'tour.camera.how': '鏡頭設定在圖表的「檢視」選單中，場景下方。',
-  'tour.camera.open': '開啟等化器',
-  'tour.camera.imageAlt':
-    '兩台螢幕，每個桌面上都有場景：第一台上場景朝指標傾斜，按住 Ctrl 時出現「重設檢視」；每台都有自己的時間；下方是鏡頭設定。',
 
   'tour.v24.also': '2.4 的其他更新',
   'tour.v24.heroes':

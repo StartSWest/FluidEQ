@@ -33,9 +33,6 @@ const plus = {
   'plus.gallery.sort.weekUpdatedChosen': 'This week: updated',
   'plus.gallery.sort.weekUpdatedHint': 'new version',
   'plus.gallery.notMine': 'Not mine yet',
-  'plus.gallery.wallpapers': 'Live wallpapers',
-  'plus.gallery.wallpapersHint':
-    'Also list the live wallpapers made in FluidWallpapers',
   'plus.gallery.empty.weekNew': 'No new scenes this week yet.',
   'plus.gallery.empty.weekUpdated': 'No scene has been updated this week yet.',
   'plus.gallery.empty.allMine': 'You can already play every scene here.',
@@ -209,7 +206,7 @@ const plus = {
   'plus.signedOut.sceneGet': '{name}: create an account to get it',
   'plus.signedOut.places': 'A scene moves with your music',
   'plus.signedOut.place.graph': 'On the EQ graph',
-  'plus.signedOut.place.desktop': 'As your desktop',
+  'plus.signedOut.place.desktop': 'On your desktop, with FluidWallpapers',
   'plus.signedOut.place.lights': 'On your RGB lights',
   'plus.signedOut.gallery.title': 'Made by FluidEQ and its makers',
   'plus.signedOut.gallery.body':

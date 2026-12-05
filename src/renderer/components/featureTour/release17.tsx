@@ -9,11 +9,7 @@ import LightingVisual from './LightingVisual';
 import { FREE_LOOK_COUNT } from './lookCounts';
 import RoomVisual from './RoomVisual';
 import ShowcaseSlide from './ShowcaseSlide';
-import {
-  DesktopVisual,
-  PlusVisual,
-  VisualizersVisual,
-} from './showcaseVisuals';
+import { PlusVisual, VisualizersVisual } from './showcaseVisuals';
 import type { ISlideActions } from './slides';
 
 /**
@@ -63,16 +59,6 @@ export function VisualizersSlide({ actions }: ISlideProps) {
       onOpen={() => actions.openTab('eq')}
       visual={<VisualizersVisual />}
       values={{ styles: FREE_LOOK_COUNT }}
-    />
-  );
-}
-
-export function DesktopVisualizerSlide({ actions }: ISlideProps) {
-  return (
-    <ShowcaseSlide
-      prefix="tour.desktop"
-      onOpen={() => actions.openTab('eq')}
-      visual={<DesktopVisual />}
     />
   );
 }

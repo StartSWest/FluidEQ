@@ -111,24 +111,8 @@ const tour24 = {
   'tour.controls.glow': 'Lueur de la lune',
   'tour.controls.snowfall': 'Chute de neige',
 
-  'tour.camera.kicker': 'SCÈNES',
-  'tour.camera.title':
-    'Déplacez-vous dans une scène, sur le graphique et le bureau',
-  'tour.camera.subtitle':
-    'Votre touche de caméra, et un bureau qui répond à la souris',
-  'tour.camera.lead':
-    'Choisissez la touche qui déplace la caméra d’une scène 3D — Ctrl, Alt, Maj ou celle que vous voulez — et si vous maintenez et faites glisser, ou maintenez et bougez simplement.',
-  'tour.camera.point1':
-    'Activez Suivre la souris et la scène se penche vers votre pointeur, ou laissez-la tourner seule. Réinitialiser la vue n’apparaît que tant que vous tenez la touche.',
-  'tour.camera.point2':
-    'Une scène sur votre bureau répond à la souris au-dessus du bureau vide, chaque écran garde son heure du jour, et le Studio met votre version la plus récente sur le bureau.',
-  'tour.camera.point3':
-    'Les éclairs de rythme tombent sur la grosse caisse, les aperçus de la Galerie bougent sur la chanson de la démo quand rien ne joue, et une scène qui casse joue sa dernière version qui fonctionnait au lieu de l’aspect simple.',
   'tour.camera.how':
     'Les réglages de la caméra sont dans le menu Affichage du graphique, sous la scène.',
-  'tour.camera.open': 'Ouvrir l’Égaliseur',
-  'tour.camera.imageAlt':
-    'Deux écrans avec une scène sur chaque bureau : sur le premier, la scène se penche vers le pointeur et Réinitialiser la vue apparaît tant que Ctrl est tenue, chacun avec son heure du jour, au-dessus des réglages de la caméra.',
 
   'tour.v24.also': 'Aussi dans la 2.4',
   'tour.v24.heroes':

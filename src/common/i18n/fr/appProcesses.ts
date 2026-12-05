@@ -33,12 +33,6 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.graphics': 'Graphismes',
   'app.processes.what.graphics':
     "Dessine tout ce qui est à l'écran sur la carte graphique : le spectre, la courbe, chaque animation et les scènes. Occupé dès que quelque chose bouge ; aucun modèle ne tourne ici.",
-  'app.processes.name.desktop': 'Scène du Bureau',
-  'app.processes.what.desktop':
-    "Une scène dessinée en arrière-plan du Bureau d'un écran, à l'écart de cette fenêtre : une pour chaque écran qui en affiche une. Elle se met en pause tant que des fenêtres couvrent cet écran ou que le PC est verrouillé.",
-  'app.processes.name.desktopHost': 'Assistant de la scène du Bureau',
-  'app.processes.what.desktopHost':
-    "Place la scène du Bureau de cet écran derrière les icônes et la prévient quand des fenêtres couvrent l'écran. Un pour chaque écran qui en affiche une.",
   'app.processes.name.shareCapture': 'Capture audio',
   'app.processes.what.shareCapture':
     "Capture ce que joue ce PC, avant l'égaliseur, pour l'onglet Partager l’audio, une deuxième sortie et la Correction intelligente. Ne tourne que pendant que l'un d'eux est utilisé.",

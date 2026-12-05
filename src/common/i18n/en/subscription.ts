@@ -47,7 +47,7 @@ const subscription = {
   'subscription.scene.plus.body':
     "This one and all the others, while you're a member. {prices}.",
   'subscription.scene.member.note':
-    'Plays on your graph, desktop and lights for as long as you have Plus.',
+    'Plays on your graph and your lights, and on your desktop in FluidWallpapers, for as long as you have Plus.',
   'subscription.scene.member.keep':
     'Want it even if Plus ends? Keep it with a credit, yours forever.',
   'subscription.scene.member.keepButton': 'Keep it forever · {credits}',
@@ -64,7 +64,7 @@ const subscription = {
     "Every scene in Scenes, FluidEQ's own and the community's.",
   'subscription.sheet.heading': 'Every scene, for as long as you have Plus',
   'subscription.sheet.lead':
-    'They play on your graph, your desktop and your lights, here and in FluidWallpapers, on every computer you sign in to.',
+    'They play on your graph and your lights here, and on your desktop in FluidWallpapers, on every computer you sign in to.',
   'subscription.sheet.choose': 'How to pay',
   'subscription.sheet.renews':
     "Plus renews until you cancel. Cancel anytime on Stripe's page.",

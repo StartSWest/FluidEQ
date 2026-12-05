@@ -103,16 +103,12 @@ export const createPublicScenes = ({
       // The page being opened is an event like the gallery being opened:
       // asked at most once a minute, and a 304 when nothing changed.
       await catalog.revalidate(CATALOG_ON_GALLERY_MS).catch(() => false);
-      const withPoster = (catalog.scenes() ?? []).filter(
-        (scene) => scene.posterUrl !== undefined,
+      // FluidEQ's own kind alone: desktop wallpapers are FluidWallpapers'
+      // (Ivan, 2026-12-04), and this page shows what plays here.
+      const shown = (catalog.scenes() ?? []).filter(
+        (scene) => scene.posterUrl !== undefined && !scene.wallpaper,
       );
-      // FluidEQ's own kind first: this is FluidEQ's page. Live wallpapers
-      // made in FluidWallpapers fill in only when there are not enough.
-      const ordered = [
-        ...withPoster.filter((scene) => !scene.wallpaper),
-        ...withPoster.filter((scene) => scene.wallpaper),
-      ];
-      return ordered.slice(0, Math.max(0, Math.min(limit, 24))).map(toPublic);
+      return shown.slice(0, Math.max(0, Math.min(limit, 24))).map(toPublic);
     },
 
     poster: (authorId, sceneId) => {

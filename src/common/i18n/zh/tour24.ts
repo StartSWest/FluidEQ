@@ -106,21 +106,7 @@ const tour24 = {
   'tour.controls.glow': '月光',
   'tour.controls.snowfall': '降雪',
 
-  'tour.camera.kicker': '场景',
-  'tour.camera.title': '在场景中穿梭，在图表上，也在桌面上',
-  'tour.camera.subtitle': '你自己的镜头键，以及响应鼠标的桌面',
-  'tour.camera.lead':
-    '选择移动 3D 场景镜头的按键——Ctrl、Alt、Shift 或任意键——以及是按住拖动，还是按住移动即可。',
-  'tour.camera.point1':
-    '打开“跟随鼠标”，场景会朝指针倾斜；也可以让它“自动环绕”。“重置视角”只在按住按键时出现。',
-  'tour.camera.point2':
-    '桌面上的场景会响应空白桌面上的鼠标，每台显示器有自己的时间，工作室会把你最新的版本放到桌面上。',
-  'tour.camera.point3':
-    '节拍闪光落在底鼓上，没有播放时图库预览会随演示歌曲动起来，出错的场景会播放最后一个能用的版本，而不是素色外观。',
   'tour.camera.how': '镜头设置在图表的“视图”菜单中，场景下方。',
-  'tour.camera.open': '打开均衡器',
-  'tour.camera.imageAlt':
-    '两台显示器，每个桌面上都有场景：第一台上场景朝指针倾斜，按住 Ctrl 时出现“重置视角”；每台都有自己的时间；下方是镜头设置。',
 
   'tour.v24.also': '2.4 的其他更新',
   'tour.v24.heroes':

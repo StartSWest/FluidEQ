@@ -328,22 +328,6 @@ const tour: Partial<Dictionary> = {
   'tour.visualizers.imageAlt':
     'Alpino, uma cena de montanhas sobre um lago à noite, tocando no gráfico por baixo das curvas do EQ, com mais quatro cenas abaixo.',
 
-  'tour.desktop.kicker': 'FUNDO DA ÁREA DE TRABALHO',
-  'tour.desktop.title': 'Sua música no fundo da área de trabalho',
-  'tour.desktop.subtitle': 'Uma cena em cada monitor',
-  'tour.desktop.lead':
-    'Coloque uma cena atrás dos ícones da área de trabalho. Ela se move com o que você estiver ouvindo, ou calmamente por conta própria, e cada monitor pode mostrar uma cena própria.',
-  'tour.desktop.point1':
-    'Escolha os monitores em um mapa da sua mesa, cada um com sua própria cena.',
-  'tour.desktop.point2':
-    'Fica em pausa enquanto as janelas cobrem o monitor, com o PC bloqueado e na bateria.',
-  'tour.desktop.point3': 'Volta sozinho na próxima vez que o FluidEQ iniciar.',
-  'tour.desktop.how':
-    'Com uma cena no gráfico, pressione o botão de monitor ao lado do nome dela ou escolha Visualização → Definir como fundo da área de trabalho.',
-  'tour.desktop.open': 'Abrir EQ',
-  'tour.desktop.imageAlt':
-    'Três monitores, cada um mostrando uma cena (Aurora, Alpino e Cidade de neon) atrás dos ícones da área de trabalho e da barra de tarefas.',
-
   'tour.lighting.kicker': 'ILUMINAÇÃO DINÂMICA',
   'tour.lighting.title': 'Sua mesa acende com a cena',
   'tour.lighting.subtitle': 'Beta · seus dispositivos RGB seguem a cena',

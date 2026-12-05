@@ -107,11 +107,6 @@ const VISUAL_CHAPTERS = [
             name: 'lighting.title',
             text: 'help.graph.lighting',
           },
-          {
-            target: '.graph-wallpaper',
-            name: 'wallpaper.action',
-            text: 'help.graph.desktop',
-          },
         ],
       },
       {

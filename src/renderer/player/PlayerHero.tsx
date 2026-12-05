@@ -8,7 +8,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { isMemberLookId } from 'common/memberScenes';
 import { useLastShown } from '../audio/lastShown';
 import { useLiveAudioCapture } from '../audio/LiveAudioContext';
-import GraphWallpaperToggle from '../graph/GraphWallpaperToggle';
 import LightingToggle from '../graph/LightingToggle';
 import LiveTraceCanvas from '../graph/LiveTraceCanvas';
 import { liveLevelScaleFor } from '../graph/graphPaper';
@@ -238,7 +237,6 @@ const PlayerHero = ({
             <SceneLikeButton key={memberScene.lookId} scene={memberScene} />
           )}
           {scene && <LightingToggle />}
-          {scene && <GraphWallpaperToggle lookId={selectedLookId} />}
         </span>
       </div>
       <div className="player-hero__now">

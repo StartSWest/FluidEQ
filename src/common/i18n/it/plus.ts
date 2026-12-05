@@ -28,9 +28,6 @@ const plus = {
   'plus.gallery.sort.weekUpdatedChosen': 'Settimana: aggiornate',
   'plus.gallery.sort.weekUpdatedHint': 'nuova versione',
   'plus.gallery.notMine': 'Non ancora mie',
-  'plus.gallery.wallpapers': 'Sfondi animati',
-  'plus.gallery.wallpapersHint':
-    'Mostra anche gli sfondi animati creati in FluidWallpapers',
   'plus.gallery.empty.weekNew': 'Ancora nessuna scena nuova questa settimana.',
   'plus.gallery.empty.weekUpdated':
     'Nessuna scena è stata ancora aggiornata questa settimana.',
@@ -209,7 +206,7 @@ const plus = {
   'plus.signedOut.sceneGet': '{name}: crea un account per ottenerla',
   'plus.signedOut.places': 'Una scena si muove con la tua musica',
   'plus.signedOut.place.graph': 'Sul grafico dell’EQ',
-  'plus.signedOut.place.desktop': 'Come sfondo del desktop',
+  'plus.signedOut.place.desktop': 'Sul desktop, con FluidWallpapers',
   'plus.signedOut.place.lights': 'Sulle tue luci RGB',
   'plus.signedOut.gallery.title': 'Create da FluidEQ e dai suoi autori',
   'plus.signedOut.gallery.body':

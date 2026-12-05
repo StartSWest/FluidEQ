@@ -5,10 +5,6 @@ const studio = {
   'studio.stage.demoSong': '正随演示歌曲播放',
   'studio.stage.music': '随音乐',
   'studio.stage.calm': '平静',
-  'studio.stage.toCalm':
-    '按下切换到“平静”：与设为“平静”的桌面背景相同的缓慢安静动画，不受音乐影响。只改变这个舞台。',
-  'studio.stage.toMusic':
-    '按下恢复随音乐而动：随正在播放的音乐，没有播放时随演示歌曲。',
   'studio.picture.download': '保存图片',
   'studio.picture.downloaded': '图片已保存',
   'studio.picture.downloadFailed': '无法保存图片。',
@@ -61,7 +57,6 @@ const studio = {
   'studio.action.addToLooks': '添加到我的外观',
   'studio.action.playOnGraph': '在图表上播放',
   'studio.action.export': '导出…',
-  'studio.action.desktop': '设为桌面背景…',
   'studio.action.import': '打开场景文件…',
   'studio.action.publish': '发布…',
 
@@ -298,7 +293,7 @@ const studio = {
   'studio.unfit.heavy': '对这台电脑来说太重了。',
   'studio.unfit.unavailable': '这台电脑无法绘制它。',
   'studio.unfit.file': '需要修复：{file}。',
-  'studio.notice.signedOut': '登录后才能将此场景保存到你的外观或设为桌面背景。',
+  'studio.notice.signedOut': '登录后才能将此场景保存到你的外观。',
   'studio.notice.saveFailed': '此版本未能保存到你的外观。请重试。',
 
   'studio.notice.exported':
@@ -678,8 +673,7 @@ const studio = {
     '在场景上叠加图表的频率线和电平线，并保留它们在图表上占用的边距，方便测量波形和场景各部分的位置。',
 
   'studio.performance.title': '性能',
-  'studio.performance.hint':
-    '图表、此舞台和桌面共用一个选择，与图表菜单中的行相同。',
+  'studio.performance.hint': '图表和此舞台共用一个选择：与图表菜单中的行相同。',
   'studio.cost.full': '运行流畅',
   'studio.cost.reading': '{ms} ms · {fps} fps · {size}%',
   'studio.cost.readingRate': '{fps} fps · {size}%',

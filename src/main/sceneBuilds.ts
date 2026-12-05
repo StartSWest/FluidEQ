@@ -11,7 +11,7 @@ import { parseMemberLookId, readMemberScene } from '../common/memberScenes';
 import type { IScenePack } from '../common/scenePacks';
 import storedScenePack, { storedFormOf } from '../common/sceneStoredPack';
 import { readSceneCache, writeSceneCache } from './sceneCacheFile';
-import type { IWallpaperScene } from './wallpaper/surface';
+import type { ISceneLook } from './sceneLooks';
 
 /**
  * The last version of each look that built and drew on this computer, kept
@@ -39,26 +39,16 @@ import type { IWallpaperScene } from './wallpaper/surface';
 export interface ISceneBuildsDeps {
   /** Where a member look's last build is kept. */
   dir: string;
-  /** The look as the stores have it now (`createWallpaperScenes`). */
-  loadScene(lookId: string): IWallpaperScene | undefined;
+  /** The look as the stores have it now (`createSceneLookLoader`). */
+  loadScene(lookId: string): ISceneLook | undefined;
   logger?: { warn(message: string): void };
 }
 
 export interface ISceneBuilds {
   /** The window built this revision of the look: kept if it is the stores'. */
   built(lookId: string, revision: string): void;
-  /** A desktop page drew this pack of the look. */
-  drawn(lookId: string, pack: IScenePack): void;
   /** The last build of the look, while the look can still be loaded. */
   lastBuilt(lookId: string): IScenePack | undefined;
-  /**
-   * This pack of the look would not build here. True when a different build
-   * is kept, which `loadScene` answers from now on in its place, until the
-   * stores hold another version.
-   */
-  wouldNotBuild(lookId: string, pack: IScenePack): boolean;
-  /** The look as the stores have it, or its last build where that will not build. */
-  loadScene(lookId: string): IWallpaperScene | undefined;
   /** The look was removed from this computer. */
   forget(lookId: string): void;
 }
@@ -91,11 +81,6 @@ export const createSceneBuilds = ({
   const kept = new Map<string, IKept>();
   // Looks whose disk copy has been looked for this session, found or not.
   const read = new Set<string>();
-  // The revision of each look that would not build here, this session.
-  const broken = new Map<string, string>();
-  // Packs a desktop page has drawn, already kept: hashing a pack with its
-  // artwork is not free, and every monitor showing a look reports it.
-  const drawnPacks = new WeakSet<IScenePack>();
 
   const readDisk = (lookId: string): IKept | undefined => {
     const ref = parseMemberLookId(lookId);
@@ -163,39 +148,9 @@ export const createSceneBuilds = ({
         keep(lookId, current.pack, revision);
       }
     },
-    drawn: (lookId, pack) => {
-      if (!drawnPacks.has(pack) && loadScene(lookId)) {
-        drawnPacks.add(pack);
-        keep(lookId, pack, sceneRevisionOf(pack));
-      }
-    },
     lastBuilt,
-    wouldNotBuild: (lookId, pack) => {
-      const last = lastBuilt(lookId);
-      const revision = sceneRevisionOf(pack);
-      if (!last || keptOf(lookId)?.revision === revision) {
-        return false;
-      }
-      broken.set(lookId, revision);
-      return true;
-    },
-    loadScene: (lookId) => {
-      const current = loadScene(lookId);
-      const bad = broken.get(lookId);
-      if (!current || bad === undefined) {
-        return current;
-      }
-      if (sceneRevisionOf(current.pack) !== bad) {
-        // The stores hold another version now: it gets its own try.
-        broken.delete(lookId);
-        return current;
-      }
-      const last = keptOf(lookId)?.pack;
-      return last ? { ...current, pack: last } : current;
-    },
     forget: (lookId) => {
       kept.delete(lookId);
-      broken.delete(lookId);
       read.add(lookId);
       if (parseMemberLookId(lookId)) {
         try {

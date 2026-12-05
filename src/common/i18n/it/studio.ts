@@ -6,10 +6,6 @@ const studio = {
   'studio.stage.demoSong': 'In riproduzione sul brano della demo',
   'studio.stage.music': 'Con la musica',
   'studio.stage.calm': 'Calmo',
-  'studio.stage.toCalm':
-    'Premi per Calmo: l’animazione lenta e tranquilla che riproduce uno sfondo del desktop impostato su Calmo, ignorando la musica. Cambia solo questo palco.',
-  'studio.stage.toMusic':
-    'Premi per seguire di nuovo la musica: ciò che è in riproduzione, o il brano della demo finché non suona niente.',
   'studio.picture.download': 'Salva immagine',
   'studio.picture.downloaded': 'Immagine salvata',
   'studio.picture.downloadFailed': 'Impossibile salvare l’immagine.',
@@ -64,7 +60,6 @@ const studio = {
   'studio.action.addToLooks': 'Aggiungi ai miei aspetti',
   'studio.action.playOnGraph': 'Riproduci sul grafico',
   'studio.action.export': 'Esporta…',
-  'studio.action.desktop': 'Metti sul desktop…',
   'studio.action.import': 'Apri un file di scena…',
   'studio.action.publish': 'Pubblica…',
 
@@ -341,8 +336,7 @@ const studio = {
   'studio.unfit.heavy': 'È troppo pesante per questo computer.',
   'studio.unfit.unavailable': 'Questo computer non può disegnarla.',
   'studio.unfit.file': 'Da correggere: {file}.',
-  'studio.notice.signedOut':
-    'Accedi per tenere questa scena nei tuoi aspetti o metterla sul desktop.',
+  'studio.notice.signedOut': 'Accedi per tenere questa scena nei tuoi aspetti.',
   'studio.notice.saveFailed':
     'Non è stato possibile salvare questa versione nei tuoi aspetti. Riprova.',
 
@@ -765,7 +759,7 @@ const studio = {
 
   'studio.performance.title': 'Prestazioni',
   'studio.performance.hint':
-    'Una sola scelta per il grafico, questo palco e il desktop: le stesse righe del menu del grafico.',
+    'Una sola scelta per il grafico e questo palco: le stesse righe del menu del grafico.',
   'studio.cost.full': 'Gira in modo fluido',
   'studio.cost.reading': '{ms} ms · {fps} fps · {size}%',
   'studio.cost.readingRate': '{fps} fps · {size}%',

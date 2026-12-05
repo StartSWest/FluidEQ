@@ -6,10 +6,6 @@ const studio = {
   'studio.stage.demoSong': 'Играет под демо-песню',
   'studio.stage.music': 'Под музыку',
   'studio.stage.calm': 'Спокойно',
-  'studio.stage.toCalm':
-    'Нажмите для режима «Спокойно»: медленная тихая анимация, как у фона рабочего стола в режиме «Спокойно», которая не слушает музыку. Меняется только этот предпросмотр.',
-  'studio.stage.toMusic':
-    'Нажмите, чтобы снова двигаться под музыку: под то, что играет, или под демо-песню, пока ничего не играет.',
   'studio.picture.download': 'Сохранить изображение',
   'studio.picture.downloaded': 'Изображение сохранено',
   'studio.picture.downloadFailed': 'Не удалось сохранить изображение.',
@@ -63,7 +59,6 @@ const studio = {
   'studio.action.addToLooks': 'Добавить в мои оформления',
   'studio.action.playOnGraph': 'Запустить на графике',
   'studio.action.export': 'Экспортировать…',
-  'studio.action.desktop': 'На рабочий стол…',
   'studio.action.import': 'Открыть файл сцены…',
   'studio.action.publish': 'Опубликовать…',
 
@@ -333,7 +328,7 @@ const studio = {
   'studio.unfit.unavailable': 'Этот компьютер не может её нарисовать.',
   'studio.unfit.file': 'Нужно исправить: {file}.',
   'studio.notice.signedOut':
-    'Войдите, чтобы сохранить эту сцену в своих оформлениях или поставить её на рабочий стол.',
+    'Войдите, чтобы сохранить эту сцену в своих оформлениях.',
   'studio.notice.saveFailed':
     'Не удалось сохранить эту версию в ваших оформлениях. Попробуйте ещё раз.',
 
@@ -756,7 +751,7 @@ const studio = {
 
   'studio.performance.title': 'Производительность',
   'studio.performance.hint':
-    'Один выбор для графика, этой сцены и рабочего стола: те же строки, что в меню графика.',
+    'Один выбор для графика и этой сцены: те же строки, что и в меню графика.',
   'studio.cost.full': 'Работает плавно',
   'studio.cost.reading': '{ms} мс · {fps} fps · {size} %',
   'studio.cost.readingRate': '{fps} fps · {size} %',

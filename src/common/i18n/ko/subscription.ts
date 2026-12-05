@@ -42,7 +42,7 @@ const subscription = {
   'subscription.scene.plus.body':
     '이 장면과 다른 모든 장면을 회원인 동안. {prices}.',
   'subscription.scene.member.note':
-    'Plus가 있는 동안 그래프, 데스크톱, 조명에서 재생됩니다.',
+    'Plus가 있는 동안 그래프와 조명에서 재생되고, FluidWallpapers에서는 바탕 화면에서도 재생됩니다.',
   'subscription.scene.member.keep':
     'Plus가 끝나도 갖고 싶나요? 크레딧으로 소장하면 영원히 당신의 것입니다.',
   'subscription.scene.member.keepButton': '영원히 소장 · {credits}',
@@ -59,7 +59,7 @@ const subscription = {
     '장면의 모든 장면. FluidEQ의 장면과 커뮤니티의 장면 모두.',
   'subscription.sheet.heading': 'Plus가 있는 동안 모든 장면',
   'subscription.sheet.lead':
-    '그래프, 데스크톱, 조명에서, 여기와 FluidWallpapers에서, 로그인하는 모든 컴퓨터에서 재생됩니다.',
+    '여기서는 그래프와 조명에서, FluidWallpapers에서는 바탕 화면에서, 로그인하는 모든 컴퓨터에서 재생됩니다.',
   'subscription.sheet.choose': '결제 방법',
   'subscription.sheet.renews':
     'Plus는 해지할 때까지 갱신됩니다. Stripe 페이지에서 언제든지 해지할 수 있습니다.',

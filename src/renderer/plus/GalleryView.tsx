@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { TranslationKey } from 'common/i18n';
 import type { IGalleryScene } from 'common/plusGallery';
+import { FluidWallpapersCard } from '../fluidWallpapers/FluidWallpapersPointers';
 import { useTranslation } from '../utils/I18nContext';
 import useGalleryLocalScenes from './useGalleryLocalScenes';
 import GalleryCard from './GalleryCard';
@@ -139,6 +140,10 @@ export default function GalleryView({ me }: IGalleryViewProps) {
           />
         ))}
       </GalleryList>
+      {/* Where somebody looking for a desktop background ends up: past the
+          last scene, once the list has answered. FluidEQ draws scenes in its
+          graph and never on the desktop (Ivan, 2026-12-04). */}
+      {list.loaded && list.scenes.length > 0 && <FluidWallpapersCard />}
     </div>
   );
 }

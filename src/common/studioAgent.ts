@@ -67,7 +67,7 @@ export const STUDIO_AGENT_SHAPES = {
     width: COMPACT_PLAYER_COLUMN.width,
     height: COMPACT_PLAYER_COLUMN.height,
   },
-  /** A visualizer full screen or on the desktop, 16:9. */
+  /** The graph's visualizer full screen, 16:9. */
   'full-screen': { width: 1280, height: 720 },
 } as const;
 

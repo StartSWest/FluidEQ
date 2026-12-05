@@ -35,12 +35,6 @@ const appProcesses = {
   'app.processes.name.graphics': 'Graphics',
   'app.processes.what.graphics':
     'Draws everything on screen on the graphics card: the spectrum, the curve, every animation and the scenes. Busy whenever anything moves; it runs no models.',
-  'app.processes.name.desktop': 'Desktop scene',
-  'app.processes.what.desktop':
-    'A scene drawn as a monitor’s desktop background, apart from this window: one for each monitor showing one. It pauses while windows cover that monitor or the PC is locked.',
-  'app.processes.name.desktopHost': 'Desktop scene helper',
-  'app.processes.what.desktopHost':
-    'Puts that monitor’s desktop scene behind the icons and tells it when windows cover the screen. One for each monitor showing one.',
   'app.processes.name.shareCapture': 'Audio capture',
   'app.processes.what.shareCapture':
     'Captures what this PC plays, before the equalizer, for the Share Audio tab, a second output and Smart correction. Runs only while one of them is in use.',

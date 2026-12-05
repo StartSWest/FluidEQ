@@ -62,9 +62,7 @@ export const createCatalogLister =
   async (
     query: IGalleryQuery,
     auth: IAuthorised,
-  ): Promise<
-    { scenes: IGalleryScene[]; more: boolean; typed: true } | undefined
-  > => {
+  ): Promise<{ scenes: IGalleryScene[]; more: boolean } | undefined> => {
     const me = access.accountId();
     if (!me) {
       return undefined;
@@ -84,7 +82,7 @@ export const createCatalogLister =
     }
     const keyOf = (scene: IGalleryScene) =>
       markKey(scene.authorId, scene.sceneId);
-    const page = queryCatalog(
+    return queryCatalog(
       scenes.map(asListed),
       query,
       {
@@ -94,9 +92,6 @@ export const createCatalogLister =
       },
       now(),
     );
-    // Every catalog row carries its type: the type filter has something to
-    // filter, as on a server from 0130.
-    return { ...page, typed: true };
   };
 
 /** The catalog's row for a look id, member or FluidEQ's own. */

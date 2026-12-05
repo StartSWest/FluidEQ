@@ -54,7 +54,7 @@ export interface IMeterReading {
    * engines that ran anything; one missing has run nothing yet.
    */
   gpuEngines?: Readonly<Record<string, number>>;
-  /** The executable's file name, `FluidEQ-Wallpaper.exe`, when it could be read. */
+  /** The executable's file name, when it could be read. */
   executable?: string;
 }
 

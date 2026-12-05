@@ -132,7 +132,7 @@ describe('public scene URLs', () => {
 });
 
 describe('the Scenes page before signing in', () => {
-  it('lists the scenes that have a poster, FluidEQ’s kind first, most liked first', async () => {
+  it('lists FluidEQ’s scenes that have a poster, most liked first, and no wallpaper', async () => {
     const { scenes } = setUp([
       catalogRow('wall', { poster_url: posterUrl('wall'), kind: 'wallpaper' }),
       catalogRow('bare'),
@@ -143,11 +143,7 @@ describe('the Scenes page before signing in', () => {
       catalogRow('lake', { poster_url: posterUrl('lake') }),
     ]);
     const listed = await scenes.list(6);
-    expect(listed.map((scene) => scene.sceneId)).toEqual([
-      'aurora',
-      'lake',
-      'wall',
-    ]);
+    expect(listed.map((scene) => scene.sceneId)).toEqual(['aurora', 'lake']);
     expect(listed[0]).toEqual({
       authorId: CATALOG_AUTHOR,
       sceneId: 'aurora',

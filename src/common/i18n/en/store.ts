@@ -22,7 +22,7 @@ const store = {
   'store.credits.lead':
     'One credit keeps one scene for good. You pay once, and nothing renews.',
   'store.credits.what':
-    'Each credit keeps one scene from the gallery for good: on the graph, your desktop and your lights.',
+    'Each credit keeps one scene from the gallery for good: on the graph and your lights, and on your desktop in FluidWallpapers.',
   'store.credits.half':
     'Half a credit is waiting: the next scene of yours got with a paid credit makes it whole.',
   'store.credits.buy': 'Get more credits',
@@ -57,7 +57,7 @@ const store = {
   'store.pack.best': 'Best price',
   'store.buy.title': 'Keep {name} for good?',
   'store.buy.lead':
-    'It becomes yours: on the graph, your desktop and your lights, on every computer you sign in to.',
+    'It becomes yours: on the graph and your lights, and on your desktop in FluidWallpapers, on every computer you sign in to.',
   'store.buy.keep': 'Yours for good, with every update its maker publishes.',
   'store.buy.balance': 'You have {credits}. After this: {after}.',
   'store.buy.final':

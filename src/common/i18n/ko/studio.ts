@@ -10,10 +10,6 @@ const studio = {
   'studio.stage.demoSong': '데모 곡에 맞춰 재생 중',
   'studio.stage.music': '음악과 함께',
   'studio.stage.calm': '진정',
-  'studio.stage.toCalm':
-    '누르면 진정으로 바뀝니다. 진정으로 설정한 바탕 화면 배경처럼 음악을 무시하는 느리고 조용한 애니메이션입니다. 이 무대만 바뀝니다.',
-  'studio.stage.toMusic':
-    '누르면 다시 음악에 맞춰 움직입니다. 재생 중인 곡에, 아무것도 재생하지 않을 때는 데모 곡에 맞춥니다.',
   'studio.picture.download': '이미지 저장',
   'studio.picture.downloaded': '이미지가 저장되었습니다',
   'studio.picture.downloadFailed': '이미지를 저장할 수 없습니다.',
@@ -65,7 +61,6 @@ const studio = {
   'studio.action.addToLooks': '내 외모에 추가',
   'studio.action.playOnGraph': '그래프에서 재생',
   'studio.action.export': '내보내기…',
-  'studio.action.desktop': '데스크탑에 올려보세요...',
   'studio.action.publish': '게시…',
   'studio.action.import': '장면 파일 열기…',
   'studio.project.label': '프로젝트',
@@ -329,8 +324,7 @@ const studio = {
   'studio.unfit.heavy': '이 컴퓨터에는 너무 무겁습니다.',
   'studio.unfit.unavailable': '이 컴퓨터에서는 그릴 수 없습니다.',
   'studio.unfit.file': '고쳐야 할 곳: {file}.',
-  'studio.notice.signedOut':
-    '이 장면을 저장하거나 바탕 화면에 올리려면 로그인하세요.',
+  'studio.notice.signedOut': '이 장면을 저장하려면 로그인하세요.',
   'studio.notice.saveFailed': '이 버전을 저장하지 못했습니다. 다시 시도하세요.',
   'studio.notice.exported':
     '{file}가 준비되었습니다. 누구에게 보내든 FluidEQ에서 열 수 있습니다.',
@@ -732,7 +726,7 @@ const studio = {
     '장면 위의 주파수 및 레벨 선과 그래프에서 공간을 차지하므로 파도와 장면의 각 부분이 어디에 도달하는지 측정할 수 있습니다.',
   'studio.performance.title': '성능',
   'studio.performance.hint':
-    '그래프, 이 단계 및 데스크탑에 대한 하나의 선택: 그래프 메뉴와 동일한 행입니다.',
+    '그래프와 이 스테이지에 하나의 선택: 그래프 메뉴와 같은 항목입니다.',
   'studio.cost.full': '원활하게 실행',
   'studio.cost.reading': '{ms} ms · {fps} fps · {size}%',
   'studio.cost.readingRate': '{fps}fps · {size}%',

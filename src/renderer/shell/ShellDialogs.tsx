@@ -36,6 +36,7 @@ import FeatureTour from '../components/featureTour/FeatureTour';
 import { featureTourFor } from '../components/featureTour/slides';
 import MandatoryUpdateModal from '../components/MandatoryUpdateModal';
 import MemberNotice from '../components/MemberNotice';
+import DesktopMovedNotice from '../fluidWallpapers/DesktopMovedNotice';
 import StarterWelcome from '../components/StarterWelcome';
 import SuspensionScreen from '../account/SuspensionScreen';
 import PlusTermsNotice from '../components/PlusTermsNotice';
@@ -267,6 +268,9 @@ const ShellDialogs = ({
       {/* What the server tells an account about its scenes: a scene gone
           and its credit back, a takedown, a restore, a refunded buy. */}
       <MemberNotice />
+      {/* Desktop backgrounds moved to FluidWallpapers: said once, on
+          whichever tab is open, to a listener who had one playing. */}
+      <DesktopMovedNotice />
       {/* The starter credits, offered once a new member is in, then once
           more if put away (`StarterWelcome`). */}
       <StarterWelcome />

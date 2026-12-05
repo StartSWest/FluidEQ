@@ -9,10 +9,6 @@ const studio = {
   'studio.stage.demoSong': '正隨示範歌曲播放',
   'studio.stage.music': '隨著音樂',
   'studio.stage.calm': '冷靜',
-  'studio.stage.toCalm':
-    '按下切換到「冷靜」：與設為「冷靜」的桌面背景相同的緩慢安靜動畫，不受音樂影響。只改變這個舞臺。',
-  'studio.stage.toMusic':
-    '按下恢復隨著音樂而動：隨正在播放的音樂，沒有播放時隨示範歌曲。',
   'studio.picture.download': '儲存影像',
   'studio.picture.downloaded': '影像已儲存',
   'studio.picture.downloadFailed': '無法儲存影像。',
@@ -63,7 +59,6 @@ const studio = {
   'studio.action.addToLooks': '新增到我的外觀',
   'studio.action.playOnGraph': '在圖表上播放',
   'studio.action.export': '出口…',
-  'studio.action.desktop': '放到桌面上...',
   'studio.action.publish': '發布...',
   'studio.action.import': '開啟場景檔...',
   'studio.project.label': '專案',
@@ -297,7 +292,7 @@ const studio = {
   'studio.unfit.heavy': '對這台電腦來說太重了。',
   'studio.unfit.unavailable': '這台電腦無法繪製它。',
   'studio.unfit.file': '需要修正：{file}。',
-  'studio.notice.signedOut': '登入後才能將這個場景保存到您的外觀或放到桌面上。',
+  'studio.notice.signedOut': '登入後才能將這個場景保存到您的外觀。',
   'studio.notice.saveFailed': '這個版本未能保存到您的外觀。請再試一次。',
   'studio.notice.exported':
     '{file} 已準備就緒。無論您將其傳送給誰，都可以在 FluidEQ 中開啟它。',
@@ -661,8 +656,7 @@ const studio = {
   'studio.grid.hint':
     '它在場景上的頻率線和電平以及它們在圖表上所佔的空間，因此您可以測量波浪和場景的每個部分的著陸位置。',
   'studio.performance.title': '效能',
-  'studio.performance.hint':
-    '圖形、此階段和桌面的一種選擇：與圖形選單相同的行。',
+  'studio.performance.hint': '圖表和此舞台共用一個選擇：與圖表選單中的列相同。',
   'studio.cost.full': '執行流暢',
   'studio.cost.reading': '{ms} 毫秒 {fps} 每秒 {size}%',
   'studio.cost.readingRate': '{fps} fps · {size}%',

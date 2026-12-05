@@ -157,7 +157,6 @@ import {
 } from '../utils/graphAutoCycle';
 import { isGraphWaveDrawn } from './graphScenePlace';
 import GraphUpdateNotice from './GraphUpdateNotice';
-import GraphWallpaperToggle from './GraphWallpaperToggle';
 import LightingToggle from './LightingToggle';
 import GraphViewMenu from './GraphViewMenu';
 import useResponseCurves from './useResponseCurves';
@@ -1683,11 +1682,6 @@ const FrequencyResponseChart = ({
               {/* The desk lights follow a Plus scene, so their switch is
                   here only while one is on the graph. */}
               {isPremiumSceneSelected && <LightingToggle />}
-              {/* And the desktop background, for the scene actually drawn: a
-                  fallback or a draft has nothing to put there. */}
-              {drawnScene && (
-                <GraphWallpaperToggle lookId={drawnScene.lookId} />
-              )}
               <button
                 type="button"
                 className="graph-look-step graph-look-step--toggle"

@@ -2,7 +2,7 @@
 
 import { type IHelpChapter } from './model';
 
-/** FluidEQ Plus: the account, the gallery, the Studio, the desktop and lighting. */
+/** FluidEQ Plus: the account, the gallery, the Studio, where desktop backgrounds went, and lighting. */
 // The Plus pictures come from the running window at 2560 x 1392 on
 // 2026-09-29, signed in as FluidEQ's maker. The Admin channel only an
 // administrator sees is hidden for them.
@@ -117,18 +117,6 @@ const PLUS_CHAPTERS = [
             name: 'plus.gallery.mine',
             text: 'help.gallery.mine',
           },
-          {
-            target: '.wallpaper-status .button:nth-of-type(1)',
-            name: 'wallpaper.manage',
-            text: 'help.gallery.manage',
-          },
-          {
-            // "Stop" with one monitor playing, "Stop all" with more: the
-            // drawing has one.
-            target: '.wallpaper-status .button:nth-of-type(2)',
-            name: 'wallpaper.stop',
-            text: 'help.gallery.stop',
-          },
         ],
       },
       {
@@ -145,11 +133,6 @@ const PLUS_CHAPTERS = [
             target: '.gallery-scene__actions > .button:first-child',
             name: 'plus.scene.play',
             text: 'help.gallery.play',
-          },
-          {
-            target: '.wallpaper-scene-action',
-            name: 'wallpaper.action',
-            text: 'help.gallery.desktop',
           },
           {
             target: '.gallery-scene__inspect .button',
@@ -221,55 +204,12 @@ const PLUS_CHAPTERS = [
     ],
   },
   {
+    // Desktop backgrounds left FluidEQ for FluidWallpapers (Ivan,
+    // 2026-12-04). The chapter stays, with no figure, so a reader who looks
+    // for a wallpaper in the guide is told where it went.
     id: 'desktop',
     group: 'plus',
-    figures: [
-      {
-        // The dialog drawn by its own frame, stage and choices
-        // (`help/live/desktopFigures`) for three made-up monitors.
-        live: 'desktop-dialog',
-        width: 900,
-        height: 760,
-        frame: '.wallpaper-dialog',
-        still: 'help/desktop-dialog.png',
-        controls: [
-          {
-            // The monitor tiles the line describes, not the "All monitors"
-            // box above them, which is where this pointed until 1.7.5.
-            target: '.wallpaper-stage',
-            name: 'wallpaper.monitors',
-            text: 'help.desktop.monitors',
-          },
-          {
-            target: '.wallpaper-motion__option--music',
-            name: 'wallpaper.motion.music',
-            text: 'help.desktop.music',
-          },
-          {
-            target: '.wallpaper-motion__option--calm',
-            name: 'wallpaper.motion.calm',
-            text: 'help.desktop.calm',
-          },
-          {
-            target: '.wallpaper-dialog__setting:nth-child(3)',
-            name: 'wallpaper.follow',
-            text: 'help.desktop.follow',
-          },
-          {
-            // The panel's last row. Fourth was the time of day's once that
-            // row and the mouse's came in above it.
-            target: '.wallpaper-dialog__settings > :last-child',
-            name: 'wallpaper.pauseOnBattery',
-            text: 'help.desktop.battery',
-          },
-          {
-            target: '.dialog-frame__actions > .button:last-child',
-            name: 'wallpaper.start',
-            text: 'help.desktop.start',
-          },
-        ],
-      },
-    ],
+    figures: [],
   },
   {
     id: 'lighting',

@@ -27,8 +27,6 @@ const plus = {
   'plus.gallery.sort.weekUpdatedChosen': '本周：更新',
   'plus.gallery.sort.weekUpdatedHint': '新版本',
   'plus.gallery.notMine': '还不是我的',
-  'plus.gallery.wallpapers': '动态壁纸',
-  'plus.gallery.wallpapersHint': '同时显示在 FluidWallpapers 中制作的动态壁纸',
   'plus.gallery.empty.weekNew': '本周还没有新场景。',
   'plus.gallery.empty.weekUpdated': '本周还没有场景更新。',
   'plus.gallery.empty.allMine': '这里的场景你都已经可以使用。',
@@ -191,7 +189,7 @@ const plus = {
   'plus.signedOut.sceneGet': '{name}：创建账户即可获取',
   'plus.signedOut.places': '场景随你的音乐而动',
   'plus.signedOut.place.graph': '在 EQ 曲线图上',
-  'plus.signedOut.place.desktop': '作为桌面',
+  'plus.signedOut.place.desktop': '用 FluidWallpapers 放到桌面上',
   'plus.signedOut.place.lights': '在你的 RGB 灯光上',
   'plus.signedOut.gallery.title': '由 FluidEQ 及其创作者制作',
   'plus.signedOut.gallery.body':

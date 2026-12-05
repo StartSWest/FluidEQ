@@ -82,7 +82,7 @@ const app: Partial<Dictionary> = {
   'app.menu.resetSettings': 'すべての設定をリセット…',
   'settingsReset.title': 'すべての設定をリセットしますか？',
   'settingsReset.body':
-    'グラフとシーン、ウィンドウの色、プレーヤー、ライブラリ、各ページで開いていた場所、アニメーション、Windows と一緒に起動、デスクトップの背景、ダイナミック ライティングが、FluidEQ を新しくインストールしたときの状態に戻ります。',
+    'グラフとシーン、ウィンドウの色、プレーヤー、ライブラリ、各ページで開いていた場所、アニメーション、Windows と一緒に起動、ダイナミック ライティングが、FluidEQ を新しくインストールしたときの状態に戻ります。',
   'settingsReset.kept':
     'EQ、プリセット、カーブ、DSP はそのまま残ります。出力、オーディオ エンジン、言語、保存したものもすべてそのままです。',
   'settingsReset.action': '設定をリセット',

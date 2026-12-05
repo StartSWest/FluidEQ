@@ -32,12 +32,6 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.graphics': 'Grafik',
   'app.processes.what.graphics':
     'Zeichnet alles auf dem Bildschirm auf der Grafikkarte: Spektrum, Kurve, jede Animation und die Szenen. Beschäftigt, sobald sich etwas bewegt; hier laufen keine Modelle.',
-  'app.processes.name.desktop': 'Desktop-Szene',
-  'app.processes.what.desktop':
-    'Eine Szene als Desktophintergrund eines Monitors, getrennt von diesem Fenster: eine für jeden Monitor, der eine zeigt. Sie pausiert, solange Fenster diesen Monitor verdecken oder der PC gesperrt ist.',
-  'app.processes.name.desktopHost': 'Desktop-Szenen-Helfer',
-  'app.processes.what.desktopHost':
-    'Legt die Desktop-Szene dieses Monitors hinter die Symbole und meldet ihr, wenn Fenster den Bildschirm verdecken. Einer für jeden Monitor, der eine zeigt.',
   'app.processes.name.shareCapture': 'Audioaufnahme',
   'app.processes.what.shareCapture':
     'Nimmt auf, was dieser PC abspielt, vor dem Equalizer – für den Tab „Audio teilen“, eine zweite Ausgabe und die Smart-Korrektur. Läuft nur, solange eines davon genutzt wird.',

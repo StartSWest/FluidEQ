@@ -32,12 +32,6 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.graphics': '그래픽',
   'app.processes.what.graphics':
     '스펙트럼, 곡선, 모든 애니메이션 및 장면 등 그래픽 카드의 화면에 모든 것을 그립니다. 무엇이든 움직일 때마다 바쁘다. 모델을 실행하지 않습니다.',
-  'app.processes.name.desktop': '데스크탑 장면',
-  'app.processes.what.desktop':
-    '이 창을 제외하고 모니터의 바탕 화면 배경으로 그려진 장면: 각 모니터마다 하나씩 표시됩니다. 모니터가 창을 가리거나 PC가 잠겨 있는 동안에는 일시 정지됩니다.',
-  'app.processes.name.desktopHost': '데스크탑 장면',
-  'app.processes.what.desktopHost':
-    '해당 모니터의 데스크탑 장면을 아이콘 뒤에 배치하고 창이 화면을 덮을 때 이를 알려줍니다. 각 모니터마다 하나씩 표시됩니다.',
   'app.processes.name.shareCapture': '오디오 캡처',
   'app.processes.what.shareCapture':
     '오디오 공유 탭, 두 번째 출력 및 스마트 보정을 위해 이퀄라이저 이전에 이 PC가 재생하는 내용을 캡처합니다. 둘 중 하나가 사용 중인 동안에만 실행됩니다.',

@@ -279,21 +279,6 @@ const tour = {
   'tour.visualizers.open': '오픈 EQ',
   'tour.visualizers.imageAlt':
     '밤에 호수 위에 산이 있는 장면을 EQ 곡선 아래 그래프에서 재생하는 알파인(Alpine)과 그 아래에 4개의 장면이 더 있습니다.',
-  'tour.desktop.kicker': '바탕 화면 배경',
-  'tour.desktop.title': '데스크탑 뒤에 있는 음악',
-  'tour.desktop.subtitle': '모든 모니터의 장면',
-  'tour.desktop.lead':
-    '데스크탑 아이콘 뒤에 장면을 추가하세요. 여러분이 듣고 있는 음악과 함께 움직이거나 조용히 저절로 움직이며, 모든 모니터가 그 자체의 장면을 보여줄 수 있습니다.',
-  'tour.desktop.point1':
-    '책상 지도에서 모니터를 선택하세요. 각 모니터에는 자체 장면이 있습니다.',
-  'tour.desktop.point2':
-    'Windows가 모니터를 덮고 있는 동안, PC가 잠겨 있고 배터리가 켜져 있는 동안에는 일시 중지됩니다.',
-  'tour.desktop.point3': '다음에 FluidEQ가 시작되면 자동으로 다시 나타납니다.',
-  'tour.desktop.how':
-    '그래프의 장면에서 이름 옆에 있는 모니터 버튼을 누르거나 보기 → 바탕화면 배경으로 설정을 선택하세요.',
-  'tour.desktop.open': '오픈 EQ',
-  'tour.desktop.imageAlt':
-    '데스크탑 아이콘과 작업 표시줄 뒤에 각각 Aurora, Alpine, Neon City 장면을 표시하는 3개의 모니터가 있습니다.',
   'tour.lighting.kicker': '동적 조명',
   'tour.lighting.title': '장면에 따라 책상이 밝아집니다',
   'tour.lighting.subtitle': '베타 · RGB 장치는 장면을 따릅니다.',

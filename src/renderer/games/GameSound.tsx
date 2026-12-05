@@ -19,7 +19,6 @@ interface IGameToastBridge {
     icon?: string;
     colors?: Record<string, string>;
   }) => void;
-  setGamePlaying?: (playing: boolean) => void;
 }
 
 /**
@@ -39,7 +38,7 @@ interface IGameToastBridge {
 const GameSound = () => {
   const { t } = useTranslation();
   const yours = useYoursGamingProfiles();
-  const { switched, forgetSwitch, playing, sounding } = useGameSound({
+  const { switched, forgetSwitch, sounding } = useGameSound({
     applies: true,
   });
   // Read when a switch arrives rather than closed over, so a change of
@@ -65,15 +64,6 @@ const GameSound = () => {
     });
     forgetSwitch();
   }, [switched, forgetSwitch]);
-
-  // The desktop backgrounds hold still while a game is in front: they and the
-  // game draw on the same graphics card, and the game is the one that matters.
-  // Main is told from here because only this window knows which of the
-  // programs Windows puts in front are this listener's games.
-  useEffect(() => {
-    const bridge = window.electron?.ipcRenderer as IGameToastBridge | undefined;
-    bridge?.setGamePlaying?.(playing !== undefined);
-  }, [playing]);
 
   // Whether the game's copy on now is tuned, for the presets pick to say so
   // wherever it stands (the EQ page, the player).

@@ -42,7 +42,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.scene.plus.body':
     'このシーンもほかのシーンも、メンバーの間すべて。{prices}。',
   'subscription.scene.member.note':
-    'Plus がある間、グラフ、デスクトップ、ライトで再生されます。',
+    'Plus がある限り、グラフとライトで再生され、FluidWallpapers ならデスクトップでも再生されます。',
   'subscription.scene.member.keep':
     'Plus が終わっても使いたいですか? クレジットで持てば、ずっとあなたのものです。',
   'subscription.scene.member.keepButton': 'ずっと持つ · {credits}',
@@ -59,7 +59,7 @@ const subscription: Partial<Dictionary> = {
     'シーンのすべてのシーン。FluidEQ のものも、コミュニティのものも。',
   'subscription.sheet.heading': 'Plus がある間、すべてのシーン',
   'subscription.sheet.lead':
-    'グラフ、デスクトップ、ライトで、ここでも FluidWallpapers でも、サインインするすべてのコンピューターで再生されます。',
+    'ここではグラフとライトで、FluidWallpapers ならデスクトップで、サインインしたどのコンピューターでも再生されます。',
   'subscription.sheet.choose': '支払い方法',
   'subscription.sheet.renews':
     'Plus は解約するまで更新されます。Stripe のページでいつでも解約できます。',

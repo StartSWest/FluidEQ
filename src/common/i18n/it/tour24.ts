@@ -116,23 +116,8 @@ const tour24 = {
   'tour.controls.glow': 'Bagliore lunare',
   'tour.controls.snowfall': 'Nevicata',
 
-  'tour.camera.kicker': 'SCENE',
-  'tour.camera.title': 'Muoviti in una scena, sul grafico e sul desktop',
-  'tour.camera.subtitle':
-    'Il tuo tasto per la telecamera, e un desktop che risponde al mouse',
-  'tour.camera.lead':
-    'Scegli il tasto che muove la telecamera di una scena 3D — Ctrl, Alt, Maiusc o quello che preferisci — e se tenere premuto e trascinare, o solo tenere premuto e muovere.',
-  'tour.camera.point1':
-    'Attiva Segui il mouse e la scena si inclina dietro al puntatore, oppure lasciala ruotare da sola. Ripristina vista compare solo mentre tieni premuto il tasto.',
-  'tour.camera.point2':
-    'Una scena sul desktop risponde al mouse sopra il desktop vuoto, ogni monitor ha la sua ora del giorno, e lo Studio mette sul desktop la tua versione più recente.',
-  'tour.camera.point3':
-    'I lampi del ritmo cadono sulla cassa, le anteprime della Galleria si muovono sul brano della demo quando non suona niente, e una scena che si rompe riproduce l’ultima versione funzionante invece dell’aspetto semplice.',
   'tour.camera.how':
     'Le impostazioni della telecamera sono nel menu Vista del grafico, sotto la scena.',
-  'tour.camera.open': 'Apri l’EQ',
-  'tour.camera.imageAlt':
-    'Due monitor con una scena su ogni desktop: sul primo la scena si inclina dietro al puntatore e Ripristina vista compare mentre si tiene premuto Ctrl, ognuno con la sua ora del giorno, sopra le impostazioni della telecamera.',
 
   'tour.v24.also': 'Anche nella 2.4',
   'tour.v24.heroes':

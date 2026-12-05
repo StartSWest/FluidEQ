@@ -113,7 +113,7 @@ describe('a gallery row’s type', () => {
 });
 
 describe('asking the gallery for one type', () => {
-  it('sends the type only when one is asked for, and says the rows carry types', async () => {
+  it('sends the type only when one is asked for', async () => {
     const fetchImpl = jest.fn(async () =>
       fakeResponse(200, [{ ...row, kind: 'fluideq' }]),
     );
@@ -123,15 +123,8 @@ describe('asking the gallery for one type', () => {
     const [first, second] = bodiesOf(fetchImpl);
     expect(first).toMatchObject({ p_sort: 'new', p_kind: 'fluideq' });
     expect(second).not.toHaveProperty('p_kind');
-    expect(typed).toMatchObject({ ok: true, typed: true });
-    expect(every).toMatchObject({ ok: true, typed: true });
-  });
-
-  it('says nothing of types for rows that carry none', async () => {
-    const fetchImpl = jest.fn(async () => fakeResponse(200, [row]));
-    const outcome = await listGallery(authWith(fetchImpl), { sort: 'new' });
-    expect(outcome.ok).toBe(true);
-    expect(outcome).not.toHaveProperty('typed');
+    expect(typed.ok && typed.scenes).toHaveLength(1);
+    expect(every.ok && every.scenes).toHaveLength(1);
   });
 
   it('asks a server from before the type again without it, and never sends it there again', async () => {

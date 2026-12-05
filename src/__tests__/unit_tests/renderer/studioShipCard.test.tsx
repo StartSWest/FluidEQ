@@ -7,9 +7,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /**
  * What the Studio's bar offers for a scene that plays: publishing it, the
  * main action and the only loud one while there is something to publish,
- * keeping it and playing it on the graph, and behind More sending it and
- * putting it on the desktop — and none of it for a scene that does not play
- * yet.
+ * keeping it and playing it on the graph, and behind More sending it — and
+ * none of it for a scene that does not play yet.
  */
 
 import '@testing-library/jest-dom';
@@ -34,8 +33,6 @@ const card = (
     onPublish: jest.fn(),
     exporting: false,
     onExport: jest.fn(),
-    onSetDesktop: jest.fn(),
-    settingDesktop: false,
     unfitReason: undefined as string | undefined,
     onShowProblems: jest.fn(),
     publishCall: 'quiet' as TPublishCall,
@@ -50,8 +47,6 @@ const card = (
       onPublish={props.onPublish}
       exporting={props.exporting}
       onExport={props.onExport}
-      onSetDesktop={props.onSetDesktop}
-      settingDesktop={props.settingDesktop}
       unfitReason={props.unfitReason}
       onShowProblems={props.onShowProblems}
       publishCall={props.publishCall}
@@ -83,7 +78,7 @@ it('puts Publish last, where the eye ends the bar, with Add, Play and More quiet
     expect(quiet).toHaveClass('button', 'small', 'subtle'),
   );
   expect(more()).toHaveAttribute('aria-expanded', 'false');
-  // Sending and the desktop wait behind More.
+  // Sending waits behind More.
   expect(
     screen.queryByRole('menuitem', { name: 'studio.action.export' }),
   ).toBeNull();
@@ -92,8 +87,12 @@ it('puts Publish last, where the eye ends the bar, with Add, Play and More quiet
   expect(
     screen.getByRole('menu', { name: 'studio.ship.more' }),
   ).toBeInTheDocument();
+  // Desktop backgrounds are FluidWallpapers' (Ivan, 2026-12-04).
+  expect(
+    screen.queryByRole('menuitem', { name: 'studio.action.desktop' }),
+  ).toBeNull();
   await userEvent.click(
-    screen.getByRole('menuitem', { name: 'studio.action.desktop' }),
+    screen.getByRole('menuitem', { name: 'studio.action.export' }),
   );
   // Choosing one closes the menu.
   expect(screen.queryByRole('menu', { name: 'studio.ship.more' })).toBeNull();
@@ -103,7 +102,7 @@ it('puts Publish last, where the eye ends the bar, with Add, Play and More quiet
   expect(props.onAdd).toHaveBeenCalledTimes(1);
   expect(props.onPlay).toHaveBeenCalledTimes(1);
   expect(props.onPublish).toHaveBeenCalledTimes(1);
-  expect(props.onSetDesktop).toHaveBeenCalledTimes(1);
+  expect(props.onExport).toHaveBeenCalledTimes(1);
 });
 
 describe('how loudly Publish asks', () => {
@@ -162,17 +161,6 @@ describe('how loudly Publish asks', () => {
   });
 });
 
-it('offers no desktop on a computer that cannot put a visualizer there', async () => {
-  card({ onSetDesktop: undefined });
-  await userEvent.click(more());
-  expect(
-    screen.queryByRole('menuitem', { name: 'studio.action.desktop' }),
-  ).toBeNull();
-  expect(
-    screen.getByRole('menuitem', { name: 'studio.action.export' }),
-  ).toBeInTheDocument();
-});
-
 it('waits for a scene that plays before any of it', async () => {
   card({ unfit: true });
   expect(
@@ -190,16 +178,16 @@ it('waits for a scene that plays before any of it', async () => {
     .forEach((item) => expect(item).toBeDisabled());
 });
 
-it('shows the desktop being prepared, and does not start it twice', async () => {
-  const props = card({ settingDesktop: true });
+it('shows the scene being sent, and does not send it twice', async () => {
+  const props = card({ exporting: true });
   await userEvent.click(more());
-  const desktop = screen.getByRole('menuitem', {
-    name: 'studio.action.desktop',
+  const send = screen.getByRole('menuitem', {
+    name: 'studio.action.export',
   });
-  expect(desktop).toHaveAttribute('aria-busy', 'true');
-  expect(desktop).toHaveClass('is-running');
-  await userEvent.click(desktop);
-  expect(props.onSetDesktop).not.toHaveBeenCalled();
+  expect(send).toHaveAttribute('aria-busy', 'true');
+  expect(send).toHaveClass('is-running');
+  await userEvent.click(send);
+  expect(props.onExport).not.toHaveBeenCalled();
 });
 
 it('says what an inspected FluidEQ scene is for, in place of every action', () => {
@@ -209,8 +197,8 @@ it('says what an inspected FluidEQ scene is for, in place of every action', () =
 });
 
 // The menu closes on the press, so a running item is shown on More itself.
-it('shows More running while the desktop is being prepared, and not otherwise', () => {
-  card({ settingDesktop: true });
+it('shows More running while the scene is being sent, and not otherwise', () => {
+  card({ exporting: true });
   expect(more()).toHaveClass('is-running');
   expect(more()).toHaveAttribute('aria-busy', 'true');
 });
@@ -222,25 +210,25 @@ it('shows More at rest with nothing running', () => {
 
 /**
  * A scene that does not play yet — the stage keeps playing the last version
- * that worked — has "Put on desktop" off, and says why under it with the way
- * to its problems. Off and silent, a press on it did nothing anybody could
+ * that worked — has Export off, and says why under it with the way to its
+ * problems. Off and silent, a press on it did nothing anybody could
  * see (Ivan, 2026-11-10: "it is there but when I try to set the desktop
  * nothing happens").
  */
-describe('putting a scene that does not play on the desktop', () => {
+describe('sending a scene that does not play', () => {
   it('is off, says why in plain words, and shows the problems from there', async () => {
     const props = card({ unfit: true, unfitReason: 'studio.unfit.noDaylight' });
     await userEvent.click(more());
-    const desktop = screen.getByRole('menuitem', {
-      name: 'studio.action.desktop',
+    const send = screen.getByRole('menuitem', {
+      name: 'studio.action.export',
     });
-    expect(desktop).toBeDisabled();
-    expect(desktop).toHaveAccessibleDescription('studio.unfit.lead');
+    expect(send).toBeDisabled();
+    expect(send).toHaveAccessibleDescription('studio.unfit.lead');
     await userEvent.click(
       screen.getByRole('menuitem', { name: 'studio.unfit.show' }),
     );
     expect(props.onShowProblems).toHaveBeenCalledTimes(1);
-    expect(props.onSetDesktop).not.toHaveBeenCalled();
+    expect(props.onExport).not.toHaveBeenCalled();
   });
 
   // The control: a scene that plays — published or not — goes on.
@@ -249,16 +237,16 @@ describe('putting a scene that does not play on the desktop', () => {
     await userEvent.click(more());
     expect(screen.queryByText('studio.unfit.lead')).toBeNull();
     await userEvent.click(
-      screen.getByRole('menuitem', { name: 'studio.action.desktop' }),
+      screen.getByRole('menuitem', { name: 'studio.action.export' }),
     );
-    expect(props.onSetDesktop).toHaveBeenCalledTimes(1);
+    expect(props.onExport).toHaveBeenCalledTimes(1);
   });
 
   it('says nothing for a scene that plays, whatever reason is left over', async () => {
     card({ unfit: false, unfitReason: 'studio.unfit.compile' });
     await userEvent.click(more());
     expect(
-      screen.getByRole('menuitem', { name: 'studio.action.desktop' }),
+      screen.getByRole('menuitem', { name: 'studio.action.export' }),
     ).toBeEnabled();
     expect(screen.queryByText('studio.unfit.lead')).toBeNull();
   });
@@ -267,7 +255,7 @@ describe('putting a scene that does not play on the desktop', () => {
     card({ unfit: true, unfitReason: undefined });
     await userEvent.click(more());
     expect(
-      screen.getByRole('menuitem', { name: 'studio.action.desktop' }),
+      screen.getByRole('menuitem', { name: 'studio.action.export' }),
     ).toBeDisabled();
     expect(screen.queryByText('studio.unfit.lead')).toBeNull();
   });

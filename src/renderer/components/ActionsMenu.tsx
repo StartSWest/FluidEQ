@@ -41,9 +41,6 @@ import EngineKeyDialog from './EngineKeyDialog';
 import SliderHandlePicker from './SliderHandlePicker';
 import StartupPicker from './StartupPicker';
 import WindowLookSection from './WindowLookSection';
-import { useSelectedSceneLookId } from '../utils/graphStyle';
-import { useCanSetDesktop } from '../wallpaper/WallpaperControls';
-import { openWallpaperDialog } from '../wallpaper/wallpaperDialogs';
 import '../styles/ActionsMenu.scss';
 
 /**
@@ -247,11 +244,6 @@ const ActionsMenu = ({
     };
   }, [open]);
 
-  // The scene the window wears, to put behind the desktop's icons; a
-  // standard look has none, and a machine without the desktop manager
-  // cannot take one.
-  const sceneLookId = useSelectedSceneLookId();
-  const canSetDesktop = useCanSetDesktop();
   const run = (action: () => void) => () => {
     setOpen(false);
     action();
@@ -542,14 +534,6 @@ const ActionsMenu = ({
                 <WindowLookSection />
                 <SliderHandlePicker />
               </div>
-              {sceneLookId && canSetDesktop && (
-                <Item
-                  icon="monitor"
-                  onSelect={run(() => openWallpaperDialog(sceneLookId))}
-                >
-                  {t('wallpaper.action')}
-                </Item>
-              )}
             </div>
           </div>
         </div>

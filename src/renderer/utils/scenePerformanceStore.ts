@@ -18,10 +18,6 @@ import { readStored, writeStored } from './graphStorage';
  * Two independent drawing preferences: one for Standard looks and one for
  * Plus scenes, from the same start. Moving Standard looks onto the scene
  * engine must not make them follow a quality chosen for the scenes.
- *
- * Plus is told to main as well, because the desktop background is another window
- * with a storage of its own and follows the same choice: main keeps it beside
- * the backgrounds' own settings and hands it to each monitor's page.
  */
 
 const STORAGE_KEYS: Record<TScenePerformanceGroup, string> = {
@@ -29,13 +25,6 @@ const STORAGE_KEYS: Record<TScenePerformanceGroup, string> = {
   plus: 'fluideq.scenePerformance',
   standard: 'fluideq.standardPerformance',
 };
-interface IPerformanceBridge {
-  setScenePerformance?: (value: IScenePerformance) => void;
-}
-
-const bridge = (): IPerformanceBridge | undefined =>
-  window.electron?.ipcRenderer as IPerformanceBridge | undefined;
-
 const read = (group: TScenePerformanceGroup): IScenePerformance => {
   const stored = readStored(STORAGE_KEYS[group]);
   if (stored === null) {
@@ -53,23 +42,10 @@ const read = (group: TScenePerformanceGroup): IScenePerformance => {
 
 let values = { plus: read('plus'), standard: read('standard') };
 const listeners = new Set<() => void>();
-let told = false;
-
-const tellMain = () => {
-  told = true;
-  bridge()?.setScenePerformance?.(values.plus);
-};
 
 export const readScenePerformance = (
   group: TScenePerformanceGroup = 'plus',
-): IScenePerformance => {
-  // Main learns the choice the first time anything reads it, so a desktop
-  // background set before the graph's menu was ever opened draws by it too.
-  if (group === 'plus' && !told) {
-    tellMain();
-  }
-  return values[group];
-};
+): IScenePerformance => values[group];
 
 export const setScenePerformance = (
   next: Partial<IScenePerformance>,
@@ -81,9 +57,6 @@ export const setScenePerformance = (
   }
   values[group] = merged;
   writeStored(STORAGE_KEYS[group], JSON.stringify(merged));
-  if (group === 'plus') {
-    tellMain();
-  }
   listeners.forEach((listener) => listener());
 };
 
@@ -105,6 +78,5 @@ export const useScenePerformance = (
 /** For a test: back to what a fresh install has, without touching storage. */
 export const resetScenePerformanceForTesting = () => {
   values = { plus: read('plus'), standard: read('standard') };
-  told = false;
   listeners.forEach((listener) => listener());
 };

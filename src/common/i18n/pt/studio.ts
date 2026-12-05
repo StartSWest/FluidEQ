@@ -6,10 +6,6 @@ const studio = {
   'studio.stage.demoSong': 'No ritmo da música da demo',
   'studio.stage.music': 'Com a música',
   'studio.stage.calm': 'Calmo',
-  'studio.stage.toCalm':
-    'Pressione para Calmo: a animação lenta e serena que um fundo de área de trabalho no modo Calmo mostra, ignorando a música. Só este palco muda.',
-  'studio.stage.toMusic':
-    'Pressione para voltar a se mover com a música: o que estiver tocando, ou a música da demo enquanto nada toca.',
   'studio.picture.download': 'Salvar imagem',
   'studio.picture.downloaded': 'Imagem salva',
   'studio.picture.downloadFailed': 'Não foi possível salvar a imagem.',
@@ -63,7 +59,6 @@ const studio = {
   'studio.action.addToLooks': 'Adicionar aos meus visuais',
   'studio.action.playOnGraph': 'Reproduzir no gráfico',
   'studio.action.export': 'Exportar…',
-  'studio.action.desktop': 'Pôr na área de trabalho…',
   'studio.action.import': 'Abrir um arquivo de cena…',
   'studio.action.publish': 'Publicar…',
 
@@ -336,8 +331,7 @@ const studio = {
   'studio.unfit.heavy': 'Ela é pesada demais para este computador.',
   'studio.unfit.unavailable': 'Este computador não consegue desenhá-la.',
   'studio.unfit.file': 'Precisa de correção: {file}.',
-  'studio.notice.signedOut':
-    'Entre para guardar esta cena nos seus visuais ou colocá-la na sua área de trabalho.',
+  'studio.notice.signedOut': 'Entre para guardar esta cena nos seus visuais.',
   'studio.notice.saveFailed':
     'Não foi possível salvar esta versão nos seus visuais. Tente de novo.',
 
@@ -757,7 +751,7 @@ const studio = {
 
   'studio.performance.title': 'Desempenho',
   'studio.performance.hint':
-    'Uma só escolha para o gráfico, este palco e a área de trabalho: as mesmas linhas do menu do gráfico.',
+    'Uma escolha só para o gráfico e este palco: as mesmas linhas do menu do gráfico.',
   'studio.cost.full': 'Roda com fluidez',
   'studio.cost.reading': '{ms} ms · {fps} fps · {size}%',
   'studio.cost.readingRate': '{fps} fps · {size}%',

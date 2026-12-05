@@ -71,7 +71,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.steps':
     'Abra uma página pelo cabeçalho: Cenas, Compartilhar áudio, Microfone, Laboratório gamer, EQ, DSP, Biblioteca, Karaokê, Mídia online.\nPressione o botão de ligar no alto do painel da esquerda para ligar o FluidEQ, e deixe Normalizar automaticamente ligado, para que nenhum reforço sature.\nPressione o medidor de nível para passar ao próximo estilo; com Ctrl você volta ao anterior.\nNo menu ≡, leve o Brilho aonde quiser, do totalmente escuro ao totalmente branco, e dê ao Tom uma segunda cor para desenhar as bandas, o título e os controles acesos num degradê entre as duas.\nPara ligar ou desligar a partir de outro app, abra ≡ → Tecla liga/desliga e escolha uma combinação. Nenhuma vem atribuída; o aviso sobre as janelas confirma o estado do FluidEQ.\nClique com o botão direito em qualquer campo de texto para Recortar, Copiar, Colar e Selecionar tudo. A busca ignora maiúsculas, acentos, espaços e pontuação: kpop encontra K-pop.',
   'help.window.tip':
-    'O menu Ajuda abre este guia, Novidades, a solução de problemas de áudio e Relatar um problema. O menu ≡ ao lado dele tem duas colunas. À esquerda: o cartão do motor, Corrigir problemas de áudio, Reiniciar o áudio do Windows, a Tecla liga/desliga, a importação de configurações de EQ ou de uma resposta ao impulso, Processos, que mostra o que cada parte do FluidEQ está usando, Redefinir todas as configurações, as animações, Iniciar com o Windows (o FluidEQ então inicia na bandeja e molda o seu som sem abrir nenhuma janela) e o idioma. À direita, a aparência da janela: Brilho, Tom (as duas amostras dele são a cor da janela e uma segunda cor para um degradê), Colorir o ícone (desligado no início; deixa os ícones da barra de tarefas, da bandeja e do menu dela nas cores da janela), os deslizantes do EQ e Definir como fundo da área de trabalho. Os avisos se empilham no canto inferior direito da janela. O botão depois dos menus transforma a janela no Player compacto. No maior zoom, as abas que não cabem mais vão para o topo do menu ≡, as menos usadas primeiro.',
+    'O menu Ajuda abre este guia, Novidades, a solução de problemas de áudio e Relatar um problema. O menu ≡ ao lado dele tem duas colunas. À esquerda: o cartão do motor, Corrigir problemas de áudio, Reiniciar o áudio do Windows, a Tecla liga/desliga, a importação de configurações de EQ ou de uma resposta ao impulso, Processos, que mostra o que cada parte do FluidEQ está usando, Redefinir todas as configurações, as animações, Iniciar com o Windows (o FluidEQ então inicia na bandeja e molda o seu som sem abrir nenhuma janela) e o idioma. À direita, a aparência da janela: Brilho, Tom (as duas amostras dele são a cor da janela e uma segunda cor para um degradê), Colorir o ícone (desligado no início; deixa os ícones da barra de tarefas, da bandeja e do menu dela nas cores da janela) e os deslizantes do EQ. Os avisos se empilham no canto inferior direito da janela. O botão depois dos menus transforma a janela no Player compacto. No maior zoom, as abas que não cabem mais vão para o topo do menu ≡, as menos usadas primeiro.',
   'help.window.keywords':
     'interface, abas, navegação, tela principal, visão geral, barra superior, barra inferior, painel lateral, VU meter, preamp, tom, cor, segunda cor, degradê, gradiente, tint, colour, color, second colour, gradient, tema, modo escuro, modo claro, tema escuro, tema claro, dark mode, idioma, língua, iniciar com o windows, iniciar automaticamente, inicialização automática, inicialização, busca, buscar, pesquisa, maiúsculas, minúsculas, acentos, espaços, pontuação, search, accents, spaces, punctuation, case insensitive, ligar, botão de ligar, brilho, janela branca, clique direito, menu de contexto, recortar, copiar, colar, avisos, microfone',
   'help.window.headerLeftCaption': 'O cabeçalho, até o sinal',
@@ -101,7 +101,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.help':
     'Este guia, Novidades, Notas de versão completas, Fórum, a solução de problemas de áudio, Relatar um problema e Sobre o FluidEQ. As notas completas abrem diretamente. Sobre tem links para suas seções e, quando o link de apoio está disponível, um cartão do Buy Me a Coffee com código QR.',
   'help.window.actions':
-    'Duas colunas. Comandos e comportamento: o motor, Corrigir problemas de áudio, Reiniciar o áudio do Windows, a Tecla liga/desliga (um atalho que desliga e liga todo o processamento do FluidEQ enquanto outro app está na frente; nenhum no início, e um cartão sobre as outras janelas confirma cada troca), a importação de configurações de EQ ou de uma resposta ao impulso, Processos, Redefinir todas as configurações, as animações, Iniciar com o Windows e o idioma. Aparência: Brilho, Tom e a segunda cor dele, Colorir o ícone, os deslizantes do EQ e Definir como fundo da área de trabalho.',
+    'Duas colunas. Comandos e comportamento: o motor, Corrigir problemas de áudio, Reiniciar o áudio do Windows, a Tecla liga/desliga (um atalho que desliga e liga todo o processamento do FluidEQ enquanto outro app está na frente; nenhum no início, e um cartão sobre as outras janelas confirma cada troca), a importação de configurações de EQ ou de uma resposta ao impulso, Processos, Redefinir todas as configurações, as animações, Iniciar com o Windows e o idioma. Aparência: Brilho, Tom e a segunda cor dele, Colorir o ícone e os deslizantes do EQ.',
   'help.window.systemEq':
     'O botão de ligar do FluidEQ: liga ou desliga o processamento para tudo o que o PC toca. A linha embaixo dele dá o nome do motor; ela fica vermelha quando o motor não chega à saída que você está ouvindo, e então um toque pergunta sobre o motor.',
   'help.window.preamp':
@@ -184,7 +184,7 @@ const help: Record<keyof typeof en, string> = {
   'help.requirements.intro':
     'O FluidEQ roda em qualquer PC com Windows dos últimos dez anos. Duas partes pedem mais que o resto: as cenas desenham na placa de vídeo, e o karaokê com IA baixa seus modelos na primeira vez que você o usa.',
   'help.requirements.steps':
-    'Veja qual Windows você tem: Windows 10 versão 1803 ou posterior, ou Windows 11, de 64 bits, 4 GB de memória e cerca de 600 MB de disco. Processar tudo o que o PC toca precisa do Motor FluidEQ ou do Equalizer APO, e o Windows pede permissão uma vez durante a instalação.\nPara tocar cenas: qualquer placa de vídeo ou vídeo integrado de 2013 em diante. Em 1080p o vídeo integrado basta; para 4K, ou um plano de fundo em várias telas ao mesmo tempo, uma placa dedicada é melhor. Num PC com duas placas de vídeo, as cenas são desenhadas na rápida. Com a placa ocupada, o FluidEQ desenha a cena menor e solta as que você não está vendo.\nExperimente o karaokê com IA: separar a voz baixa um modelo de 713 MB na primeira vez, o da afinação acrescenta cerca de 360 MB e o de remover ruído, 11 MB. Com uma placa de vídeo com DirectX 12, uma música de quatro minutos é separada em meio minuto; só com o processador leva cerca de quatro minutos. Deixe 2 GB de memória livres enquanto ele trabalha.\nMire nisto se puder: Windows 11, 8 GB de memória, vídeo de 2018 em diante e 3 GB de disco livres se você usar os recursos com IA.',
+    'Veja qual Windows você tem: Windows 10 versão 1803 ou posterior, ou Windows 11, de 64 bits, 4 GB de memória e cerca de 600 MB de disco. Processar tudo o que o PC toca precisa do Motor FluidEQ ou do Equalizer APO, e o Windows pede permissão uma vez durante a instalação.\nPara tocar cenas: qualquer placa de vídeo ou vídeo integrado de 2013 em diante. Em 1080p o vídeo integrado basta; para 4K, uma placa dedicada é melhor. Num PC com duas placas de vídeo, as cenas são desenhadas na rápida. Com a placa ocupada, o FluidEQ desenha a cena menor e solta as que você não está vendo.\nExperimente o karaokê com IA: separar a voz baixa um modelo de 713 MB na primeira vez, o da afinação acrescenta cerca de 360 MB e o de remover ruído, 11 MB. Com uma placa de vídeo com DirectX 12, uma música de quatro minutos é separada em meio minuto; só com o processador leva cerca de quatro minutos. Deixe 2 GB de memória livres enquanto ele trabalha.\nMire nisto se puder: Windows 11, 8 GB de memória, vídeo de 2018 em diante e 3 GB de disco livres se você usar os recursos com IA.',
   'help.requirements.tip':
     'Tudo, menos os modelos de IA, vem no instalador, e eles só são baixados quando você usa o recurso pela primeira vez. Processos, no menu de ações, mostra o que cada parte do FluidEQ está usando na sua máquina agora.',
   'help.requirements.keywords':
@@ -577,8 +577,6 @@ const help: Record<keyof typeof en, string> = {
   'help.graph.like':
     'Curte a cena que está tocando e dá pontos a quem a criou. Numa cena sua, mostra quantas curtidas ela tem.',
   'help.graph.lighting': 'Ilumina seus dispositivos RGB com esta cena.',
-  'help.graph.desktop':
-    'Coloca esta cena atrás dos ícones da área de trabalho.',
   'help.graph.viewCaption': 'O menu Visualização',
   'help.graph.fullscreen': 'O gráfico ocupa a tela toda.',
   'help.graph.curves':
@@ -622,7 +620,7 @@ const help: Record<keyof typeof en, string> = {
 
   'help.plus.title': 'Sua conta, o Plus e os créditos',
   'help.plus.intro':
-    'A conta é opcional: tudo o que era gratuito funciona neste computador sem ela. Conectado, a aba Cenas reúne a Galeria, o Estúdio, a Iluminação dinâmica e o fundo da área de trabalho. O Plus, a assinatura de cenas, toca todas as cenas da Galeria enquanto você for membro, tanto no FluidEQ quanto no FluidWallpapers. Um crédito guarda uma cena para sempre, com ou sem o Plus; uma conta confirmada recebe 1 crédito grátis, e os pacotes de créditos são pagos uma única vez.',
+    'A conta é opcional: tudo o que era gratuito funciona neste computador sem ela. Conectado, a aba Cenas reúne a Galeria, o Estúdio e a Iluminação dinâmica. O Plus, a assinatura de cenas, toca todas as cenas da Galeria enquanto você for membro, tanto no FluidEQ quanto no FluidWallpapers. Um crédito guarda uma cena para sempre, com ou sem o Plus; uma conta confirmada recebe 1 crédito grátis, e os pacotes de créditos são pagos uma única vez.',
   'help.plus.steps':
     'Abra a aba Cenas e pressione Entrar, ou Criar sua conta grátis e digite o código de seis dígitos enviado para seu email. Depois de entrar, sua conta é o cartão no pé da coluna esquerda da aba.\nEscolha Galeria. Abra uma cena, assista e pressione Obter para guardá-la para sempre com um crédito, ou assine o Plus para ter todas.\nPara o Plus, pressione Assinar o Plus no topo da Galeria e escolha mensal ou anual; o pagamento é feito na Stripe, no seu navegador. Gerenciar Plus, na sua conta, muda ou cancela a assinatura, e Renovar o Plus retoma uma cancelada.\nPara ter mais créditos, abra sua conta por esse cartão e escolha um pacote. Ele é pago uma única vez na Stripe, no seu navegador.',
   'help.plus.tip':
@@ -661,14 +659,10 @@ const help: Record<keyof typeof en, string> = {
   'help.gallery.cardName': 'Uma cena',
   'help.gallery.card':
     'A imagem abre a cena. Obter oferece o Plus, ou guarda só esta cena com um crédito, e o coração curte a cena.',
-  'help.gallery.manage':
-    'O que cada monitor mostra como fundo da área de trabalho.',
-  'help.gallery.stop': 'Para todos os fundos da área de trabalho.',
   'help.gallery.sceneCaption': 'A página de uma cena',
   'help.gallery.back': 'Volta à galeria, onde você parou.',
   'help.gallery.play':
     'Reproduz a cena no gráfico. Uma cena que você ainda não tem oferece primeiro o Plus, e guardar só esta com um crédito.',
-  'help.gallery.desktop': 'Coloca a cena atrás dos ícones da área de trabalho.',
   'help.gallery.inspect':
     'Abre a cena do FluidEQ no Estúdio para ver como ela é feita.',
 
@@ -695,24 +689,15 @@ const help: Record<keyof typeof en, string> = {
   'help.studio.signals': 'Sinais de teste que movem só esta prévia.',
   'help.studio.size': 'Testa a cena em tela cheia.',
 
-  'help.desktop.title': 'O fundo da área de trabalho',
+  'help.desktop.title': 'Fundos da área de trabalho',
   'help.desktop.intro':
-    'O fundo da área de trabalho coloca uma cena atrás dos seus ícones, em um monitor ou em cada um deles, enquanto o FluidEQ estiver aberto.',
+    'O FluidEQ desenha as cenas no gráfico, nos players e no Estúdio. Para colocar uma atrás dos ícones da área de trabalho, em um monitor ou em todos, use o FluidWallpapers, o app irmão dele.',
   'help.desktop.steps':
-    'Coloque uma cena no gráfico e pressione o botão de monitor ao lado do nome dela, ou escolha Visualização → Definir como fundo da área de trabalho. A página de uma cena em Cenas → Galeria também tem Definir como fundo da área de trabalho, para qualquer cena que você reproduz; antes, ela adiciona a cena aos seus visuais.\nPressione os monitores no mapa, escolha Com a música ou Calmo e pressione Definir fundo.\nPara mudar ou parar, abra Cenas → Galeria e use Gerenciar ou Parar no topo.',
+    'Baixe o FluidWallpapers em fluidwallpapers.com. O FluidEQ leva até ele pelo menu Visualização do gráfico enquanto há uma cena nele, e pelo fim de Cenas → Galeria.\nEntre no FluidWallpapers com a mesma conta: o Plus também toca todas as cenas lá.\nCom o FluidWallpapers instalado, esses mesmos botões o abrem.',
   'help.desktop.tip':
-    'Ele fica em pausa enquanto as janelas cobrem o monitor, com o PC bloqueado e, se você quiser, na bateria, e volta quando o FluidEQ inicia. Sair do FluidEQ o interrompe. Só no Windows.',
+    'Uma assinatura para o FluidEQ e o FluidWallpapers: assine em qualquer um e vale nos dois.',
   'help.desktop.keywords':
-    'papel de parede, papel de parede animado, wallpaper, plano de fundo, fundo de tela, dois monitores, vários monitores, segundo monitor, desktop',
-  'help.desktop.monitors':
-    'Seus monitores como o Windows os organiza. Pressione os que quer usar.',
-  'help.desktop.music': 'Move-se com o que estiver tocando.',
-  'help.desktop.calm': 'Uma animação lenta e tranquila que ignora a música.',
-  'help.desktop.follow':
-    'Muda com a cena do gráfico, seja você que a escolha ou a troca automática.',
-  'help.desktop.battery':
-    'Economiza energia enquanto o computador está fora da tomada.',
-  'help.desktop.start': 'Inicia nos monitores que você escolheu.',
+    'papel de parede, papel de parede animado, wallpaper, plano de fundo, fundo de tela, dois monitores, vários monitores, segundo monitor, desktop, fluidwallpapers',
 
   'help.lighting.title': 'Iluminação dinâmica (beta)',
   'help.lighting.intro':

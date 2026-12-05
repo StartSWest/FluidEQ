@@ -134,7 +134,8 @@ const tour26 = {
   'tour.v26.plus.title': '一个订阅，所有场景',
   'tour.v26.plus.lead':
     '只要你是会员，Plus 就能播放图库中的每个场景，包括 FluidEQ 自己的和社区的，新的也包括，在 FluidEQ 和 FluidWallpapers 中都可以。点数可以永久保留一个场景，新账户会附带一个。',
-  'tour.v26.plus.point1': '每个场景，都能在你的图表、桌面和灯光上播放。',
+  'tour.v26.plus.point1':
+    '每个场景，在你的图表和灯光上，并在 FluidWallpapers 中于桌面。',
   'tour.v26.plus.point2': '开通 Plus，按月或按年，在浏览器的 Stripe 页面付款。',
   'tour.v26.plus.point3': '点数可以永久保留一个场景，有没有 Plus 都行。',
   'tour.v26.plus.open': '打开“场景”',

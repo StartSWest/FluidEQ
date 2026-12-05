@@ -20,13 +20,6 @@ export const isSceneKind = (value: unknown): value is TSceneKind =>
   typeof value === 'string' &&
   (SCENE_KINDS as readonly string[]).includes(value);
 
-/**
- * Whether a server's rows carry a type at all: a server from before 0130
- * sends none, and then every scene on it is FluidEQ's.
- */
-export const rowsCarryKind = (rows: readonly unknown[]): boolean =>
-  rows.some((row) => typeof row === 'object' && row !== null && 'kind' in row);
-
 /** A gallery row's `kind`: a wallpaper only when it says exactly that. */
 export const isWallpaperKind = (value: unknown): boolean =>
   value === 'wallpaper';

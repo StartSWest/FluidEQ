@@ -1,7 +1,8 @@
 // What's New for 2.4 (`renderer/components/featureTour/release24.tsx`): the
-// Studio's animations, pictures, stage, AI and scene controls, the
-// visualizers' camera, and the rest of the release under it. Apart from
-// `tour.ts`, which was already past the size a file is held to.
+// Studio's animations, pictures, stage, AI and scene controls, and the rest
+// of the release under the last of them. The camera's slide went with
+// desktop backgrounds; its one line left is the camera tip's (`SceneMoveTip`).
+// Apart from `tour.ts`, which was already past the size a file is held to.
 const tour24 = {
   'tour.animations.kicker': 'STUDIO · ANIMATIONS',
   'tour.animations.title': 'Pictures that move, checked frame by frame',
@@ -112,23 +113,8 @@ const tour24 = {
   'tour.controls.glow': 'Moon glow',
   'tour.controls.snowfall': 'Snowfall',
 
-  'tour.camera.kicker': 'SCENES',
-  'tour.camera.title': 'Move around a scene, on the graph and the desktop',
-  'tour.camera.subtitle':
-    'Your camera key, and a desktop that answers the mouse',
-  'tour.camera.lead':
-    'Choose the key that moves a 3D scene’s camera — Ctrl, Alt, Shift or any key you like — and whether you hold and drag, or just hold and move.',
-  'tour.camera.point1':
-    'Turn on Follow the mouse and the scene leans after your pointer, or let it Circle by itself. Reset view shows only while you hold the key.',
-  'tour.camera.point2':
-    'A scene on your desktop answers the mouse over the empty desktop, each monitor keeps its own time of day, and Set on desktop puts your newest Studio version there.',
-  'tour.camera.point3':
-    'Beat flashes land on the kick, Gallery previews move to the demo song while nothing plays, and a scene that breaks plays its last working version instead of the plain look.',
   'tour.camera.how':
     'The camera’s settings are in the graph’s View menu, under the scene.',
-  'tour.camera.open': 'Open EQ',
-  'tour.camera.imageAlt':
-    'Two monitors with a scene on each desktop: on the first the scene leans after the pointer and Reset view shows while Ctrl is held, each with its own time of day, above the camera’s settings.',
 
   'tour.v24.also': 'Also in 2.4',
   'tour.v24.heroes':

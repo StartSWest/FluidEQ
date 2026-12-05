@@ -17,7 +17,6 @@ import {
   type IScenePackEnvelope,
 } from '../../common/scenePacks';
 import { MAX_MEMBER_SCENE_FILE_BYTES } from '../../common/memberSceneFile';
-import { rowsCarryKind } from '../../common/sceneKind';
 import { readWebpSize } from '../../common/sceneArtwork';
 import galleryPublishedFile from './galleryPublishedFile';
 import { fetchSceneMedia } from './sceneMediaApi';
@@ -89,11 +88,6 @@ type TListOutcome =
       ok: true;
       scenes: IGalleryScene[];
       more: boolean;
-      /**
-       * The server answered each scene's type (fluideq-premium 0130), so the
-       * gallery's type filter has something to filter.
-       */
-      typed?: true;
     }
   | { ok: false; reason: TGalleryFailure };
 
@@ -187,7 +181,6 @@ const listOnce = async (
     // Counted before parsing: a full page with a row dropped still has
     // another page behind it.
     more: rows.length >= GALLERY_PAGE_SIZE,
-    ...(rowsCarryKind(rows) ? { typed: true } : {}),
   };
 };
 

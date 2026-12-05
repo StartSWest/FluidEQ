@@ -51,10 +51,6 @@ import { watchStudioChat } from './studio/chat/studioChatStore';
 import { watchStudioMakers } from './studio/chat/studioMakersStore';
 import DynamicLightingLoop from './lighting/DynamicLightingLoop';
 import HeardSongNames from './graph/HeardSongNames';
-import WallpaperAudio from './wallpaper/WallpaperAudio';
-import WallpaperGraphLook from './wallpaper/WallpaperGraphLook';
-import WallpaperTuning from './wallpaper/WallpaperTuning';
-import { WallpaperDialogHost } from './wallpaper/WallpaperControls';
 import { GenreNotesHost } from './dsp/GenreNotesDialog';
 import CoinCelebration from './plus/CoinCelebration';
 import { FluidEqProvider, useFluidEqShell } from './utils/FluidEqContext';
@@ -924,14 +920,6 @@ export default function App() {
             {/* Which song the players say is playing, so the songs kept for
                 the member's AI are told apart. Renders nothing. */}
             <HeardSongNames />
-            {/* The desktop background's music, read for its monitors while
-                any plays; what every visualizer is set to, for the monitors
-                showing one; the graph's own, for the monitors following it;
-                and its dialogs, which outlive the menus that open them. */}
-            <WallpaperAudio />
-            <WallpaperTuning />
-            <WallpaperGraphLook />
-            <WallpaperDialogHost />
             {/* A genre's notes, for the same reason: two of the places that
                 open them are menus, which close when pressed. */}
             <GenreNotesHost />

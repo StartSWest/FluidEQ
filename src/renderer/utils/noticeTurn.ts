@@ -38,7 +38,9 @@ import { useLayoutEffect, useReducer, useSyncExternalStore } from 'react';
  *   one before the song's own sound, one card at a time), and full screen,
  *   which keeps the picture clear. Then the outputs whose lost profile
  *   the launch replaced, then the Plus terms notice, then news of a scene
- *   reviewed, then new scenes announced.
+ *   reviewed, then the server's word on the account's scenes, then the one
+ *   word that desktop backgrounds moved to FluidWallpapers, then new scenes
+ *   announced.
  *
  * - **Auto EQ's panel**, open, holds every notice back, engine and news:
  *   it opens above its button when the page has no room below, up to the
@@ -69,6 +71,8 @@ export type TNoticeClaim =
   | 'sceneReview'
   /** What the server tells an account about its scenes (`MemberNotice`). */
   | 'memberNotice'
+  /** Desktop backgrounds moved to FluidWallpapers, said once (`DesktopMovedNotice`). */
+  | 'desktopMoved'
   /** The starter credits offered to a new member (`StarterWelcome`). */
   | 'starterWelcome'
   /** New scenes announced, big (`SceneAnnouncementDialog`). */
@@ -118,6 +122,15 @@ export const NOTICE_WAITS_FOR: Readonly<
   plusTerms: [...CORNER_WAITS_FOR, 'profiles'],
   sceneReview: [...CORNER_WAITS_FOR, 'profiles', 'plusTerms'],
   memberNotice: [...CORNER_WAITS_FOR, 'profiles', 'plusTerms', 'sceneReview'],
+  // Something the listener noticed missing from their desktop: after the
+  // account's own answers, ahead of every piece of news.
+  desktopMoved: [
+    ...CORNER_WAITS_FOR,
+    'profiles',
+    'plusTerms',
+    'sceneReview',
+    'memberNotice',
+  ],
   // After everything about the account that is owed an answer; ahead of
   // the news, which a new member has no stake in yet.
   starterWelcome: [
@@ -126,6 +139,7 @@ export const NOTICE_WAITS_FOR: Readonly<
     'plusTerms',
     'sceneReview',
     'memberNotice',
+    'desktopMoved',
   ],
   // Waits for every notice that carries something to do or to know first:
   // an announcement is news, never urgent.
@@ -135,6 +149,7 @@ export const NOTICE_WAITS_FOR: Readonly<
     'plusTerms',
     'sceneReview',
     'memberNotice',
+    'desktopMoved',
     'starterWelcome',
   ],
   appFull: [],
@@ -145,6 +160,7 @@ export const NOTICE_WAITS_FOR: Readonly<
     'plusTerms',
     'sceneReview',
     'memberNotice',
+    'desktopMoved',
     'starterWelcome',
     'sceneAnnouncement',
   ],

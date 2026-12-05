@@ -32,12 +32,6 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.graphics': 'Gráficos',
   'app.processes.what.graphics':
     'Dibuja todo lo que hay en pantalla en la tarjeta gráfica: el espectro, la curva, cada animación y las escenas. Trabaja siempre que algo se mueve; aquí no se ejecuta ningún modelo.',
-  'app.processes.name.desktop': 'Escena de escritorio',
-  'app.processes.what.desktop':
-    'Una escena dibujada como fondo de escritorio de un monitor, aparte de esta ventana: una por cada monitor que la muestra. Se pausa mientras las ventanas cubren ese monitor o el PC está bloqueado.',
-  'app.processes.name.desktopHost': 'Ayudante de la escena de escritorio',
-  'app.processes.what.desktopHost':
-    'Coloca la escena de escritorio de ese monitor detrás de los iconos y le avisa cuando las ventanas cubren la pantalla. Uno por cada monitor que la muestra.',
   'app.processes.name.shareCapture': 'Captura de audio',
   'app.processes.what.shareCapture':
     'Captura lo que suena en este PC, antes del ecualizador, para la pestaña Compartir audio, una segunda salida y la Corrección inteligente. Solo funciona mientras alguno de ellos está en uso.',

@@ -15,7 +15,7 @@ import { useTranslation } from '../utils/I18nContext';
 import useModalKeys from '../utils/useModalKeys';
 import { creditsText } from './credits';
 import { ScenePicture } from './GalleryParts';
-import { OPENING_KIND, useGalleryList } from './galleryStore';
+import { useGalleryList } from './galleryStore';
 import { OPENING_SORT, openPlusPlace } from './plusNavigation';
 import PlusConfirming from './PlusConfirming';
 import PlusMark from './PlusMark';
@@ -49,7 +49,7 @@ const RAIL_PICTURES = 10;
  * covered whatever the count.
  */
 function PlusRailPictures() {
-  const { list } = useGalleryList({ sort: OPENING_SORT, ...OPENING_KIND });
+  const { list } = useGalleryList({ sort: OPENING_SORT });
   const { scenes } = list;
   const wall =
     scenes.length === 0

@@ -206,7 +206,7 @@ const costLine = (drawMs: number, width: number, height: number) => {
   if (ms <= HEAVY_MS) {
     return `${cost} - slower than 60 frames a second, so FluidEQ will draw it smaller and blurrier. Look again before changing anything for it; if it stays there, make it cheaper.`;
   }
-  return `${cost} - HEAVY. On an ordinary laptop this plays blurry and stuttering, and at 4K as a desktop background far worse. Make it much cheaper: fewer loop turns, fewer texture reads, skip work early for pixels that cannot be touched.`;
+  return `${cost} - HEAVY. On an ordinary laptop this plays blurry and stuttering, and full screen at 4K far worse. Make it much cheaper: fewer loop turns, fewer texture reads, skip work early for pixels that cannot be touched.`;
 };
 
 const round = (value: number) => Number(value.toFixed(3));

@@ -325,22 +325,6 @@ const tour: Partial<Dictionary> = {
   'tour.visualizers.imageAlt':
     '夜の湖の向こうにそびえる山々を描いたシーン「アルプス」が、グラフの EQ カーブの下で再生され、その下にさらに 4 つのシーンが並んでいます。',
 
-  'tour.desktop.kicker': 'デスクトップの背景',
-  'tour.desktop.title': 'デスクトップの背景に、あなたの音楽を',
-  'tour.desktop.subtitle': 'モニターごとにシーンを',
-  'tour.desktop.lead':
-    'シーンをデスクトップアイコンの背面に置けます。聴いている音楽に合わせて、または穏やかに単独で動き、モニターごとに別のシーンを映せます。',
-  'tour.desktop.point1':
-    'デスクの配置図でモニターを選び、それぞれに別のシーンを設定できます。',
-  'tour.desktop.point2':
-    'ウィンドウがモニターを覆っている間、PC のロック中、バッテリー駆動中は一時停止します。',
-  'tour.desktop.point3': '次に FluidEQ を起動すると、自動で再開します。',
-  'tour.desktop.how':
-    'グラフにシーンを表示し、名前の横にあるモニターのボタンを押すか、「表示 → デスクトップの背景に設定」を選びます。',
-  'tour.desktop.open': 'EQ を開く',
-  'tour.desktop.imageAlt':
-    '3 台のモニター。それぞれのデスクトップアイコンとタスクバーの背後に、シーンのオーロラ、アルプス、ネオンシティが映っています。',
-
   'tour.lighting.kicker': 'ダイナミック ライティング',
   'tour.lighting.title': 'シーンに合わせてデスクが光る',
   'tour.lighting.subtitle': 'ベータ · RGB デバイスがシーンに連動',

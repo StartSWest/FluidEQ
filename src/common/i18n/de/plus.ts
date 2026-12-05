@@ -29,9 +29,6 @@ const plus = {
   'plus.gallery.sort.weekUpdatedChosen': 'Woche: aktualisiert',
   'plus.gallery.sort.weekUpdatedHint': 'neue Version',
   'plus.gallery.notMine': 'Noch nicht meine',
-  'plus.gallery.wallpapers': 'Live-Hintergründe',
-  'plus.gallery.wallpapersHint':
-    'Auch die in FluidWallpapers erstellten Live-Hintergründe anzeigen',
   'plus.gallery.empty.weekNew': 'Diese Woche gibt es noch keine neuen Szenen.',
   'plus.gallery.empty.weekUpdated':
     'Diese Woche wurde noch keine Szene aktualisiert.',
@@ -217,7 +214,7 @@ const plus = {
     '{name}: Erstellen Sie ein Konto, um sie zu bekommen',
   'plus.signedOut.places': 'Eine Szene bewegt sich mit Ihrer Musik',
   'plus.signedOut.place.graph': 'Auf dem EQ-Graphen',
-  'plus.signedOut.place.desktop': 'Als Ihr Desktop',
+  'plus.signedOut.place.desktop': 'Auf Ihrem Desktop, mit FluidWallpapers',
   'plus.signedOut.place.lights': 'Auf Ihren RGB-Lichtern',
   'plus.signedOut.gallery.title': 'Von FluidEQ und seinen Machern',
   'plus.signedOut.gallery.body':

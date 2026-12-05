@@ -63,12 +63,9 @@ import { createProcessMeter } from '../../../main/processMeter';
 // eslint-disable-next-line import/first
 import { createSystemVolumeWatch } from '../../../main/systemVolume';
 // eslint-disable-next-line import/first
-import { startWallpaperHost } from '../../../main/wallpaper/nativeHost';
-// eslint-disable-next-line import/first
 import { runEngineSetup } from '../../../main/engineSetup';
 
 const here = () => 'C:/FluidEQ/resources/helper.exe';
-const handle = Buffer.alloc(8);
 
 const startLines = () =>
   mockLog.error.mock.calls
@@ -132,24 +129,6 @@ describe('a helper Windows refuses to start', () => {
     expect(() => watch.start()).not.toThrow();
     expect(onChange).toHaveBeenCalledWith(null);
     expect(startLines()).toHaveLength(1);
-  });
-
-  it('fails the desktop host after its start returns, never from inside it', async () => {
-    const onEvent = jest.fn();
-    const host = startWallpaperHost('C:/x.exe', handle, onEvent, jest.fn());
-    // Nothing from inside the call: the 2.5.2 crash was a callback reading
-    // a value its own start had not finished assigning.
-    expect(onEvent).not.toHaveBeenCalled();
-    expect(() => host.setVisible(true)).not.toThrow();
-    await Promise.resolve();
-    expect(onEvent).toHaveBeenCalledWith('error');
-  });
-
-  it('says nothing for a desktop host stopped before its failure lands', async () => {
-    const onEvent = jest.fn();
-    startWallpaperHost('C:/x.exe', handle, onEvent, jest.fn()).stop();
-    await Promise.resolve();
-    expect(onEvent).not.toHaveBeenCalled();
   });
 
   it('answers an engine setup command with a failure, never a rejection', async () => {

@@ -11,7 +11,6 @@ import { dspWorkletConfig } from './webpack.dspWorklet';
 import checkNodeEnv from '../scripts/check-node-env';
 import PUBLIC_ENV_DEFAULTS from './public-env';
 import contentSecurityPolicy from '../../src/main/contentSecurityPolicy';
-import wallpaperContentSecurityPolicy from '../../src/main/wallpaper/wallpaperPolicy';
 
 // When an ESLint server is running, we can't set the NODE_ENV so we'll check if it's
 // at the dev webpack config is not accidentally run in a production environment
@@ -100,7 +99,6 @@ const configuration: webpack.Configuration = {
     // same renderer: one announced HMR enabled, the duplicate announced it
     // disabled, and both waited for updates for the lifetime of the window.
     renderer: path.join(webpackPaths.srcRendererPath, 'index.tsx'),
-    wallpaper: path.join(webpackPaths.srcRendererPath, 'wallpaper/index.tsx'),
     'karaoke-whisper-worker': path.join(
       webpackPaths.srcRendererPath,
       'karaoke/whisper.worker.ts',
@@ -214,14 +212,6 @@ const configuration: webpack.Configuration = {
     }),
 
     new ReactRefreshWebpackPlugin({ overlay: false }),
-
-    new HtmlWebpackPlugin({
-      filename: 'wallpaper.html',
-      template: path.join(webpackPaths.srcRendererPath, 'wallpaper/index.ejs'),
-      chunks: ['wallpaper'],
-      // The same policy the header carries (wallpaperPolicy.ts).
-      csp: wallpaperContentSecurityPolicy(true),
-    }),
 
     new HtmlWebpackPlugin({
       filename: path.join('index.html'),

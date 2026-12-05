@@ -42,7 +42,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.scene.plus.body':
     'Diese und alle anderen, solange Sie Mitglied sind. {prices}.',
   'subscription.scene.member.note':
-    'Läuft auf Ihrem Graphen, Ihrem Desktop und Ihren Lichtern, solange Sie Plus haben.',
+    'Läuft im Diagramm und an Ihren Lichtern und mit FluidWallpapers auf Ihrem Desktop, solange Sie Plus haben.',
   'subscription.scene.member.keep':
     'Sie wollen sie auch nach dem Ende von Plus? Behalten Sie sie mit einem Credit, für immer Ihre.',
   'subscription.scene.member.keepButton': 'Für immer behalten · {credits}',
@@ -59,7 +59,7 @@ const subscription: Partial<Dictionary> = {
     'Alle Szenen in Szenen, die von FluidEQ und die der Community.',
   'subscription.sheet.heading': 'Alle Szenen, solange Sie Plus haben',
   'subscription.sheet.lead':
-    'Sie laufen auf Ihrem Graphen, Ihrem Desktop und Ihren Lichtern, hier und in FluidWallpapers, auf jedem Computer, an dem Sie sich anmelden.',
+    'Sie laufen hier im Diagramm und an Ihren Lichtern und mit FluidWallpapers auf Ihrem Desktop, auf jedem Computer, an dem Sie sich anmelden.',
   'subscription.sheet.choose': 'Zahlweise',
   'subscription.sheet.renews':
     'Plus verlängert sich, bis Sie kündigen. Kündigen Sie jederzeit auf der Seite von Stripe.',

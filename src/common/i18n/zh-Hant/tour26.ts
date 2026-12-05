@@ -135,7 +135,8 @@ const tour26 = {
   'tour.v26.plus.title': '一個訂閱，所有場景',
   'tour.v26.plus.lead':
     '只要你是會員，Plus 就能播放畫廊中的每個場景，包括 FluidEQ 自己的和社群的，新的也包括，在 FluidEQ 和 FluidWallpapers 中都可以。點數可以永久保留一個場景，新帳號會附帶一個。',
-  'tour.v26.plus.point1': '每個場景，都能在你的圖表、桌面和燈光上播放。',
+  'tour.v26.plus.point1':
+    '每個場景，在你的圖表和燈光上，並在 FluidWallpapers 中於桌面。',
   'tour.v26.plus.point2': '開通 Plus，按月或按年，在瀏覽器的 Stripe 頁面付款。',
   'tour.v26.plus.point3': '點數可以永久保留一個場景，有沒有 Plus 都行。',
   'tour.v26.plus.open': '開啟場景',

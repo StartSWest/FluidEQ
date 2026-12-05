@@ -42,7 +42,6 @@ import {
 import ReportDialog from './ReportDialog';
 import PlusMark from './PlusMark';
 import SceneGet, { SceneLockedVeil } from './SceneGet';
-import SceneDesktopAction from './SceneDesktopAction';
 import SceneInspectButton from './SceneInspectButton';
 import GalleryScenePreview from './GalleryScenePreview';
 import type { TPreviewTrouble } from './ScenePreview';
@@ -524,14 +523,6 @@ export default function ScenePage({
               name={name}
               own={own}
               className="gallery-like--large"
-            />
-          }
-          desktop={
-            <SceneDesktopAction
-              scene={scene}
-              name={name}
-              current={current}
-              unavailable={preview.state === 'failed'}
             />
           }
         />

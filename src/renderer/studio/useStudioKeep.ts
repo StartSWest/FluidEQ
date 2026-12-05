@@ -1,39 +1,23 @@
-import { useState } from 'react';
 import type { TranslationKey } from 'common/i18n';
 import type { IMemberSceneSummary } from 'main/memberScenes/store';
 import { getGraphLookId, setGraphLook } from '../utils/graphStyle';
 import { officialStoodInFor } from '../utils/memberScenes';
 import { getUsableScenes } from '../utils/scenePacks';
-import { useCanSetDesktop } from '../wallpaper/WallpaperControls';
-import { openWallpaperDialog } from '../wallpaper/wallpaperDialogs';
 import { addStudioSceneToLooks } from './studioStore';
-import type { IStudioWave } from './studioWave';
 import type { ISharingNotice } from './useStudioSharing';
 
 /**
- * Keeping the Studio's scene: in the member's looks, and from there on their
- * desktop.
- *
- * A desktop background plays a look, never a project folder. It comes back
- * after a restart, loaded and checked by main, and by then a folder can have
- * moved or been left half saved. So putting the scene on the desktop keeps
- * the version on the stage in the looks first, and opens the desktop's own
- * dialog on that look with the stage's wave: the band the member has been
- * judging the scene in, not whatever the graph was last set to. Pressed
- * again after more saves, the look is brought up to date and the desktop
- * takes the new version: a maker's own scene plays everywhere for them,
- * published or not (Ivan, 2026-10-21: "no need to publish to run on grahp").
+ * Keeping the Studio's scene in the member's looks, and from there on the
+ * graph. Pressed again after more saves, the look is brought up to date: a
+ * maker's own scene plays everywhere for them, published or not (Ivan,
+ * 2026-10-21: "no need to publish to run on grahp").
  */
 export default function useStudioKeep(
   name: string,
-  wave: IStudioWave,
   notify: (notice: ISharingNotice) => void,
   /** Brings the EQ page and its graph forward (`CommunityPanel`). */
   showGraph: () => void,
 ) {
-  const canSetDesktop = useCanSetDesktop();
-  const [settingDesktop, setSettingDesktop] = useState(false);
-
   const keep = (kept: (scene: IMemberSceneSummary) => void) => {
     // A new object on every press, so keeping again shows the toast again.
     // Each failure in its own words: one line for all of them told a member
@@ -95,24 +79,5 @@ export default function useStudioKeep(
     });
   };
 
-  const setDesktop = () => {
-    if (settingDesktop) {
-      return;
-    }
-    setSettingDesktop(true);
-    keep((scene) => openWallpaperDialog(scene.lookId, wave))
-      .then(() => {
-        setSettingDesktop(false);
-        return undefined;
-      })
-      .catch(() => setSettingDesktop(false));
-  };
-
-  return {
-    add,
-    play,
-    /** Absent on a computer that cannot put a visualizer on its desktop. */
-    setDesktop: canSetDesktop ? setDesktop : undefined,
-    settingDesktop,
-  };
+  return { add, play };
 }

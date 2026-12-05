@@ -48,7 +48,7 @@ it('boots React from the development entry in an isolated page without a DLL', a
         ...(source.resolve?.modules ?? []),
       ],
     },
-    entry: { renderer: entry, wallpaper: entry },
+    entry: { renderer: entry },
     devtool: false,
     watch: false,
     cache: false,
@@ -76,10 +76,7 @@ it('boots React from the development entry in an isolated page without a DLL', a
     ),
   ).toBe(false);
 
-  [
-    ['index.html', 'renderer.dev.js'],
-    ['wallpaper.html', 'wallpaper.dev.js'],
-  ].forEach(([htmlFile, scriptFile]) => {
+  [['index.html', 'renderer.dev.js']].forEach(([htmlFile, scriptFile]) => {
     const html = fs.readFileSync(path.join(directory, htmlFile), 'utf8');
     const scripts = [
       ...html.matchAll(
@@ -110,7 +107,6 @@ it('does not put a development-only dependency in the shared HTML templates', ()
   );
   expect(plugins?.map((plugin) => plugin.userOptions.filename).sort()).toEqual([
     'index.html',
-    'wallpaper.html',
   ]);
   plugins?.forEach((plugin) => {
     expect(plugin.userOptions.rendererDll).toBeUndefined();

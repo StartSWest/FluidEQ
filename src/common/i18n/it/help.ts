@@ -71,7 +71,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.steps':
     'Apri una pagina dall’intestazione: Scene, Condividi audio, Microfono, Laboratorio gaming, EQ, DSP, Libreria, Karaoke, Media online.\nPremi il tasto di accensione in cima alla colonna di sinistra per accendere FluidEQ, e lascia attivo Normalizza automaticamente, così nessun rinforzo va in saturazione.\nPremi il misuratore di livello per passare allo stile successivo; con Ctrl torni al precedente.\nNel menu ≡, porta la Luminosità dove vuoi, dal tutto scuro al tutto bianco, e dai alla Tinta un secondo colore per disegnare le bande, il titolo e i controlli accesi in una sfumatura tra i due.\nPer attivare o disattivare da un’altra app, apri ≡ → Tasto acceso/spento e scegli una combinazione. All’inizio non ne è assegnata nessuna; l’avviso sopra le finestre conferma lo stato di FluidEQ.\nFai clic destro su un campo di testo per Taglia, Copia, Incolla e Seleziona tutto. La ricerca ignora maiuscole, accenti, spazi e punteggiatura: kpop trova K-pop.',
   'help.window.tip':
-    'Il menu Aiuto apre questa guida, Novità, la risoluzione dei problemi audio e Segnala un problema. Il menu ≡ accanto ha due colonne. A sinistra: la scheda del motore, Risolvi problemi audio, Riavvia l’audio di Windows, il Tasto acceso/spento, l’importazione di impostazioni EQ o di una risposta all’impulso, Processi, che mostra cosa sta usando ogni parte di FluidEQ, Ripristina tutte le impostazioni, le animazioni, Avvia con Windows (FluidEQ parte allora nell’area di notifica e modella il tuo suono senza aprire finestre) e la lingua. A destra, l’aspetto della finestra: Luminosità, Tinta (i suoi due campioni sono il colore della finestra e un secondo colore per una sfumatura), Colora l’icona (spenta all’inizio; dà alle icone della barra delle applicazioni, dell’area di notifica e del suo menu i colori della finestra), i cursori dell’EQ e Imposta come sfondo del desktop. Gli avvisi si impilano in basso a destra nella finestra. L’interruttore dopo i menu trasforma la finestra nel Lettore compatto. Con lo zoom più grande, le schede che non ci stanno più passano in cima al menu ≡, prima le meno usate.',
+    'Il menu Aiuto apre questa guida, Novità, la risoluzione dei problemi audio e Segnala un problema. Il menu ≡ accanto ha due colonne. A sinistra: la scheda del motore, Risolvi problemi audio, Riavvia l’audio di Windows, il Tasto acceso/spento, l’importazione di impostazioni EQ o di una risposta all’impulso, Processi, che mostra cosa sta usando ogni parte di FluidEQ, Ripristina tutte le impostazioni, le animazioni, Avvia con Windows (FluidEQ parte allora nell’area di notifica e modella il tuo suono senza aprire finestre) e la lingua. A destra, l’aspetto della finestra: Luminosità, Tinta (i suoi due campioni sono il colore della finestra e un secondo colore per una sfumatura), Colora l’icona (spenta all’inizio; dà alle icone della barra delle applicazioni, dell’area di notifica e del suo menu i colori della finestra) e i cursori dell’EQ. Gli avvisi si impilano in basso a destra nella finestra. L’interruttore dopo i menu trasforma la finestra nel Lettore compatto. Con lo zoom più grande, le schede che non ci stanno più passano in cima al menu ≡, prima le meno usate.',
   'help.window.keywords':
     'interfaccia, navigazione, panoramica, schermata principale, barra superiore, barra di riproduzione, pannello laterale, layout, tab, header, toolbar, vumetro, VU meter, tinta, colore, secondo colore, sfumatura, gradiente, tint, colour, color, second colour, gradient, indicatore di livello, tema, tema scuro, tema chiaro, modalità scura, modalità chiara, dark mode, lingua, cambiare lingua, avvio con windows, avvio automatico, esecuzione automatica, all’avvio, ricerca, cercare, maiuscole, minuscole, accenti, spazi, punteggiatura, search, accents, spaces, punctuation, case insensitive, accensione, tasto di accensione, luminosità, finestra bianca, clic destro, menu contestuale, taglia, copia, incolla, avvisi, microfono',
   'help.window.headerLeftCaption': 'L’intestazione, fino al segnale',
@@ -102,7 +102,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.help':
     'Questa guida, Novità, Note di rilascio complete, Forum, la risoluzione dei problemi audio, Segnala un problema e Informazioni su FluidEQ. Le note complete si aprono direttamente. Informazioni include collegamenti alle sezioni e, se il link di supporto è disponibile, una scheda Buy Me a Coffee con codice QR.',
   'help.window.actions':
-    'Due colonne. Comandi e comportamento: il motore, Risolvi problemi audio, Riavvia l’audio di Windows, il Tasto acceso/spento (una scorciatoia che spegne e riaccende tutta l’elaborazione di FluidEQ mentre un’altra app è in primo piano; all’inizio nessuna, e una scheda sopra le altre finestre conferma ogni cambio), l’importazione di impostazioni EQ o di una risposta all’impulso, Processi, Ripristina tutte le impostazioni, le animazioni, Avvia con Windows e la lingua. Aspetto: Luminosità, Tinta e il suo secondo colore, Colora l’icona, i cursori dell’EQ e Imposta come sfondo del desktop.',
+    'Due colonne. Comandi e comportamento: il motore, Risolvi problemi audio, Riavvia l’audio di Windows, il Tasto acceso/spento (una scorciatoia che spegne e riaccende tutta l’elaborazione di FluidEQ mentre un’altra app è in primo piano; all’inizio nessuna, e una scheda sopra le altre finestre conferma ogni cambio), l’importazione di impostazioni EQ o di una risposta all’impulso, Processi, Ripristina tutte le impostazioni, le animazioni, Avvia con Windows e la lingua. Aspetto: Luminosità, Tinta e il suo secondo colore, Colora l’icona e i cursori dell’EQ.',
   'help.window.systemEq':
     'Il tasto di accensione di FluidEQ: accende o spegne l’elaborazione per tutto ciò che il PC riproduce. La riga sotto nomina il motore; diventa rossa quando il motore non raggiunge l’uscita che stai ascoltando, e allora una pressione chiede del motore.',
   'help.window.preamp':
@@ -188,7 +188,7 @@ const help: Record<keyof typeof en, string> = {
   'help.requirements.intro':
     'FluidEQ gira su qualsiasi PC Windows degli ultimi dieci anni. Due parti chiedono più delle altre: le scene disegnano sulla scheda grafica e il karaoke con IA scarica i suoi modelli la prima volta che lo usi.',
   'help.requirements.steps':
-    'Controlla il tuo Windows: Windows 10 versione 1803 o successiva, oppure Windows 11, a 64 bit, 4 GB di memoria e circa 600 MB di disco. Per elaborare tutto ciò che il PC riproduce serve il motore FluidEQ o Equalizer APO, e Windows chiede il permesso una volta durante l’installazione.\nPer riprodurre le scene: qualsiasi scheda grafica o grafica integrata dal 2013 in poi. A 1080p la grafica integrata basta; per il 4K, o uno sfondo del desktop su più schermi insieme, è meglio una scheda dedicata. Su un PC con due schede grafiche le scene si disegnano su quella veloce. Se la scheda è occupata, FluidEQ disegna la scena più piccola e lascia andare quelle che non stai guardando.\nProva il karaoke con IA: separare la voce scarica un modello da 713 MB la prima volta, quello dell’intonazione aggiunge circa 360 MB e la rimozione del rumore 11 MB. Con una scheda grafica con DirectX 12 un brano di quattro minuti si separa in circa mezzo minuto; con il solo processore servono circa quattro minuti. Tieni liberi 2 GB di memoria mentre lavora.\nPunta a questo se puoi: Windows 11, 8 GB di memoria, grafica dal 2018 in poi e 3 GB di disco liberi se usi le funzioni con IA.',
+    'Controlla il tuo Windows: Windows 10 versione 1803 o successiva, oppure Windows 11, a 64 bit, 4 GB di memoria e circa 600 MB di disco. Per elaborare tutto ciò che il PC riproduce serve il motore FluidEQ o Equalizer APO, e Windows chiede il permesso una volta durante l’installazione.\nPer riprodurre le scene: qualsiasi scheda grafica o grafica integrata dal 2013 in poi. A 1080p la grafica integrata basta; per il 4K è meglio una scheda dedicata. Su un PC con due schede grafiche le scene si disegnano su quella veloce. Se la scheda è occupata, FluidEQ disegna la scena più piccola e lascia andare quelle che non stai guardando.\nProva il karaoke con IA: separare la voce scarica un modello da 713 MB la prima volta, quello dell’intonazione aggiunge circa 360 MB e la rimozione del rumore 11 MB. Con una scheda grafica con DirectX 12 un brano di quattro minuti si separa in circa mezzo minuto; con il solo processore servono circa quattro minuti. Tieni liberi 2 GB di memoria mentre lavora.\nPunta a questo se puoi: Windows 11, 8 GB di memoria, grafica dal 2018 in poi e 3 GB di disco liberi se usi le funzioni con IA.',
   'help.requirements.tip':
     'Tutto tranne i modelli di IA è nell’installatore, e quelli si scaricano solo al primo uso della funzione. Processi, nel menu delle azioni, mostra che cosa sta usando ogni parte di FluidEQ sulla tua macchina in questo momento.',
   'help.requirements.keywords':
@@ -584,7 +584,6 @@ const help: Record<keyof typeof en, string> = {
   'help.graph.like':
     'Mette mi piace alla scena in riproduzione e dà punti a chi l’ha creata. Su una scena tua mostra quanti mi piace ha.',
   'help.graph.lighting': 'Illumina i tuoi dispositivi RGB con questa scena.',
-  'help.graph.desktop': 'Mette questa scena dietro le icone del desktop.',
   'help.graph.viewCaption': 'Il menu Vista',
   'help.graph.fullscreen': 'Il grafico riempie lo schermo.',
   'help.graph.curves':
@@ -627,7 +626,7 @@ const help: Record<keyof typeof en, string> = {
 
   'help.plus.title': 'Il tuo account, Plus e i crediti',
   'help.plus.intro':
-    'L’account è facoltativo: tutto ciò che era gratuito funziona su questo computer anche senza. Con l’accesso, la scheda Scene raccoglie la Galleria, lo Studio, l’Illuminazione dinamica e lo sfondo del desktop. Plus, l’abbonamento alle scene, riproduce ogni scena della Galleria finché sei membro, sia in FluidEQ sia in FluidWallpapers. Un credito tiene una scena per sempre, con o senza Plus; un account confermato riceve 1 credito gratis, e i pacchetti di crediti si pagano una sola volta.',
+    'L’account è facoltativo: tutto ciò che era gratuito funziona su questo computer anche senza. Con l’accesso, la scheda Scene raccoglie la Galleria, lo Studio e l’Illuminazione dinamica. Plus, l’abbonamento alle scene, riproduce ogni scena della Galleria finché sei membro, sia in FluidEQ sia in FluidWallpapers. Un credito tiene una scena per sempre, con o senza Plus; un account confermato riceve 1 credito gratis, e i pacchetti di crediti si pagano una sola volta.',
   'help.plus.steps':
     'Apri la scheda Scene e premi Accedi, oppure Crea il tuo account gratuito e inserisci il codice di sei cifre inviato alla tua email. Dopo l’accesso, il tuo account è il riquadro in fondo alla colonna di sinistra.\nScegli Galleria. Apri una scena, guardala e premi Ottieni per tenerla per sempre con un credito, oppure passa a Plus per averle tutte.\nPer Plus, premi Passa a Plus in cima alla Galleria e scegli mensile o annuale; si paga su Stripe, nel browser. Gestisci Plus, nel tuo account, lo cambia o lo annulla, e Rinnova Plus riprende un abbonamento annullato.\nPer avere altri crediti, apri il tuo account da quel riquadro e scegli un pacchetto. Si paga una sola volta su Stripe, nel browser.',
   'help.plus.tip':
@@ -667,13 +666,10 @@ const help: Record<keyof typeof en, string> = {
   'help.gallery.cardName': 'Una scena',
   'help.gallery.card':
     'La sua immagine apre la scena. Ottieni propone Plus, o tiene solo questa scena con un credito, e il cuore le mette un mi piace.',
-  'help.gallery.manage': 'Cosa mostra ogni monitor come sfondo del desktop.',
-  'help.gallery.stop': 'Interrompe tutti gli sfondi del desktop.',
   'help.gallery.sceneCaption': 'La pagina di una scena',
   'help.gallery.back': 'Torna alla galleria, dove l’avevi lasciata.',
   'help.gallery.play':
     'Riproduce la scena sul grafico. Una scena che non hai ancora propone prima Plus, e di tenere solo questa con un credito.',
-  'help.gallery.desktop': 'Mette la scena dietro le icone del desktop.',
   'help.gallery.inspect':
     'Apre la scena di FluidEQ nello Studio per vedere come è fatta.',
 
@@ -700,23 +696,15 @@ const help: Record<keyof typeof en, string> = {
   'help.studio.signals': 'Segnali di prova che animano solo questa anteprima.',
   'help.studio.size': 'Prova la scena a schermo intero.',
 
-  'help.desktop.title': 'Lo sfondo del desktop',
+  'help.desktop.title': 'Sfondi del desktop',
   'help.desktop.intro':
-    'Lo sfondo del desktop mette una scena dietro le icone del desktop, su un monitor o su ciascuno di essi, finché FluidEQ è in esecuzione.',
+    'FluidEQ disegna le scene nel suo grafico, nei suoi lettori e nello Studio. Per metterne una dietro le icone del desktop, su un monitor o su tutti, usa FluidWallpapers, la sua app gemella.',
   'help.desktop.steps':
-    'Metti una scena sul grafico e premi il pulsante del monitor accanto al suo nome, oppure scegli Vista → Imposta come sfondo del desktop. Anche la pagina di una scena in Scene → Galleria ha Imposta come sfondo del desktop, per ogni scena che riproduci; prima la aggiunge ai tuoi aspetti.\nPremi i monitor sulla mappa, scegli Con la musica o Calmo e premi Imposta sfondo.\nPer cambiarlo o fermarlo, apri Scene → Galleria e usa Gestisci o Interrompi in alto.',
+    'Scarica FluidWallpapers da fluidwallpapers.com. FluidEQ ti ci porta dal menu Vista del grafico quando c’è una scena, e dalla fine di Scene → Galleria.\nAccedi a FluidWallpapers con lo stesso account: anche lì Plus riproduce ogni scena.\nCon FluidWallpapers installato, gli stessi pulsanti lo aprono.',
   'help.desktop.tip':
-    'Si mette in pausa mentre le finestre coprono il monitor, con il PC bloccato e, se vuoi, a batteria, e torna all’avvio di FluidEQ. Uscire da FluidEQ lo ferma. Solo su Windows.',
+    'Un solo abbonamento per FluidEQ e FluidWallpapers: preso in una delle due app, vale in entrambe.',
   'help.desktop.keywords':
-    'wallpaper, sfondo animato, sfondo live, impostare sfondo, doppio monitor, multi monitor, più schermi',
-  'help.desktop.monitors':
-    'I tuoi monitor come li dispone Windows. Premi quelli da usare.',
-  'help.desktop.music': 'Si muove con ciò che è in riproduzione.',
-  'help.desktop.calm': 'Un’animazione lenta e tranquilla che ignora la musica.',
-  'help.desktop.follow':
-    'Cambia con la scena del grafico, che la scelga tu o il cambio automatico.',
-  'help.desktop.battery': 'Risparmia energia mentre il computer è scollegato.',
-  'help.desktop.start': 'Lo avvia sui monitor che hai scelto.',
+    'wallpaper, sfondo animato, sfondo live, impostare sfondo, doppio monitor, multi monitor, più schermi, fluidwallpapers',
 
   'help.lighting.title': 'Illuminazione dinamica (beta)',
   'help.lighting.intro':

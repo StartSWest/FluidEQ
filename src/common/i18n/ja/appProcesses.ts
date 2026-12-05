@@ -32,12 +32,6 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.graphics': 'グラフィックス',
   'app.processes.what.graphics':
     '画面上のすべてをグラフィックスカードで描きます。スペクトラム、カーブ、あらゆるアニメーション、そしてシーン。何かが動いていれば動作します。ここではモデルは動きません。',
-  'app.processes.name.desktop': 'デスクトップ シーン',
-  'app.processes.what.desktop':
-    'モニターのデスクトップの背景として描かれるシーンで、このウィンドウとは別に動きます。表示しているモニターごとに 1 つです。ウィンドウがそのモニターを覆っている間や PC がロックされている間は一時停止します。',
-  'app.processes.name.desktopHost': 'デスクトップ シーンの補助',
-  'app.processes.what.desktopHost':
-    'そのモニターのデスクトップ シーンをアイコンの後ろに置き、ウィンドウが画面を覆ったことを知らせます。表示しているモニターごとに 1 つです。',
   'app.processes.name.shareCapture': '音声のキャプチャ',
   'app.processes.what.shareCapture':
     'この PC で鳴っている音をイコライザーの前でキャプチャし、「音声を共有」タブ、2 つめの出力、スマート補正に渡します。これらのどれかを使っている間だけ動作します。',

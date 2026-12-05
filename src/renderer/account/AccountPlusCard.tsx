@@ -4,9 +4,9 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { FLUIDWALLPAPERS_DOWNLOAD } from 'common/fluidWallpapers';
 import type { ISubscriptionState } from 'common/subscription';
 import {
-  FLUIDWALLPAPERS_DOWNLOAD,
   ManagePlusButton,
   PlusOffer,
   plusEnding,

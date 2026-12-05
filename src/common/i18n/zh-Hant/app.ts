@@ -61,7 +61,7 @@ const app = {
   'app.menu.resetSettings': '重設所有設定...',
   'settingsReset.title': '重設所有設定？',
   'settingsReset.body':
-    '圖形和場景、視窗顏色、播放器、庫、每個頁面所在的位置、動畫、從 Windows 開始、桌面背景和動態照明都可以追溯到 FluidEQ 新安裝的啟動方式。',
+    '圖形和場景、視窗顏色、播放器、庫、每個頁面所在的位置、動畫、從 Windows 開始和動態照明都可以追溯到 FluidEQ 新安裝的啟動方式。',
   'settingsReset.kept':
     '您的 EQ、預設、曲線和 DSP 保持原樣，您的輸出、音訊引擎、語言和您儲存的所有內容也保持原樣。',
   'settingsReset.action': '重設設定',

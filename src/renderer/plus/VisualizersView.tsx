@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { resolveSceneName } from 'common/scenePacks';
 import { useAccount } from '../account/accountStore';
 import { useTranslation } from '../utils/I18nContext';
-import { WallpaperStatus } from '../wallpaper/WallpaperControls';
 import { useGalleryNotice, type IGalleryNotice } from './galleryActions';
 import { refreshGalleryOnShow } from './galleryStore';
 import GalleryToolbar from './GalleryToolbar';
@@ -138,13 +137,9 @@ export default function VisualizersView({
             onMine={() => openGalleryPage({ kind: 'mine' })}
             mineCount={me === undefined ? undefined : (mineCount ?? null)}
             signedIn={me !== undefined}
-            status={<WallpaperStatus />}
           />
         ) : (
-          <>
-            <PageBar page={page} />
-            <WallpaperStatus />
-          </>
+          <PageBar page={page} />
         )}
         <PlusToastStack<IGalleryNotice>
           sources={{ gallery: notice }}

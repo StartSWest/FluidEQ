@@ -28,9 +28,6 @@ const plus = {
   'plus.gallery.sort.weekUpdatedChosen': 'Неделя: обновлённые',
   'plus.gallery.sort.weekUpdatedHint': 'новая версия',
   'plus.gallery.notMine': 'Ещё не мои',
-  'plus.gallery.wallpapers': 'Живые обои',
-  'plus.gallery.wallpapersHint':
-    'Показывать и живые обои, созданные в FluidWallpapers',
   'plus.gallery.empty.weekNew': 'На этой неделе новых сцен пока нет.',
   'plus.gallery.empty.weekUpdated': 'На этой неделе сцены пока не обновлялись.',
   'plus.gallery.empty.allMine': 'Все сцены отсюда вам уже доступны.',
@@ -205,7 +202,7 @@ const plus = {
   'plus.signedOut.sceneGet': '{name}: создайте аккаунт, чтобы получить её',
   'plus.signedOut.places': 'Сцена движется под вашу музыку',
   'plus.signedOut.place.graph': 'На графике эквалайзера',
-  'plus.signedOut.place.desktop': 'Как рабочий стол',
+  'plus.signedOut.place.desktop': 'На рабочем столе, с FluidWallpapers',
   'plus.signedOut.place.lights': 'На вашей RGB-подсветке',
   'plus.signedOut.gallery.title': 'От FluidEQ и его авторов',
   'plus.signedOut.gallery.body':

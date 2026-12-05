@@ -15,7 +15,6 @@ import {
   createStudioSignalBuffers,
   shapeStudioFrame,
 } from '../../../renderer/studio/studioSignals';
-import { createCalmShaper } from '../../../renderer/wallpaper/calmMotion';
 
 /**
  * Every place rests a scene the same way — thirty frames a second after ten
@@ -23,11 +22,10 @@ import { createCalmShaper } from '../../../renderer/wallpaper/calmMotion';
  * on the frame as its place has shaped it, not on the room.
  *
  * Only the graph used to rest at all. The Studio drew its made-up music at
- * the display's full rate in a silent room, and was right to; a desktop set
- * calm drew its slow swells at the display's rate for nobody. Judged on the
+ * the display's full rate in a silent room, and was right to. Judged on the
  * room, the Studio's test music would have slowed to thirty the moment the
- * song stopped; judged on the shaped frame, it plays as music, the Studio's
- * Silence rests, and so does a calm desktop.
+ * song stopped; judged on the shaped frame, it plays as music, and the
+ * Studio's Silence rests.
  */
 
 const heard = (playing: boolean): ISceneFrame => ({
@@ -61,14 +59,6 @@ describe('what counts as nothing played', () => {
     // Live is the room itself: the frame goes through as it was heard.
     expect(shapeStudioFrame(heard(false), 'live', buffers).playing).toBe(false);
     expect(shapeStudioFrame(heard(true), 'live', buffers).playing).toBe(true);
-  });
-
-  it('is a calm desktop, whatever the music is doing', () => {
-    const calm = createCalmShaper('calm');
-    expect(calm.shape(heard(true)).playing).toBe(false);
-    // Positive control: set to follow the music, it hears the music.
-    const music = createCalmShaper('music');
-    expect(music.shape(heard(true)).playing).toBe(true);
   });
 
   it('is read by the runner once its place has had its say', () => {

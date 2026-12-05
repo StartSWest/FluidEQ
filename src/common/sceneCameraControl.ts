@@ -13,9 +13,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * wheel with the same key moves in and out either way; a plain click, press
  * or wheel stays the scene's own and the panel's (`sceneInteraction.ts`).
  *
- * One setting for every surface - the graph, the Studio's stage, the
- * gallery's preview and the desktop background - kept by the window and
- * told to main, which keeps it for the desktop's pages and its helper.
+ * One setting for every surface - the graph, the Studio's stage and the
+ * gallery's preview - kept by the window.
  */
 
 /**
@@ -48,9 +47,6 @@ export interface ISceneCameraControl {
   follow: boolean;
   orbit: TSceneCameraOrbit;
 }
-
-/** What a desktop page is told of it: everything but the key (`IWallpaperSurfaceState`). */
-export type TSceneCameraMotion = Omit<ISceneCameraControl, 'key'>;
 
 export const SCENE_CAMERA_ORBITS: readonly TSceneCameraOrbit[] = [
   'off',
@@ -258,13 +254,6 @@ export const sameSceneCameraControl = (
   left.move === right.move &&
   left.follow === right.follow &&
   left.orbit === right.orbit;
-
-/** The parts a desktop page turns by. */
-export const cameraMotionOf = ({
-  move,
-  follow,
-  orbit,
-}: ISceneCameraControl): TSceneCameraMotion => ({ move, follow, orbit });
 
 /**
  * A key code as it is written on the key, where that is plain: the letter
