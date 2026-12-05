@@ -102,9 +102,14 @@ const TRACK_FLOORS: Record<TLibraryColumn, number> = {
 /** A column whose width the reader can drag: Title and every chosen one. */
 export type TSizedColumn = 'title' | TLibraryColumn;
 
-/** Each column's share of the table, as dragged; absent, the design's. */
-export type TColumnShares = Readonly<Partial<Record<TSizedColumn, number>>>;
+/**
+ * Each column's width in pixels, as the reader dragged it. Empty is the
+ * design's table, laid out by shares; once any line has been dragged every
+ * column has a width of its own (`libraryColumnWidths.ts`).
+ */
+export type TColumnWidths = Readonly<Partial<Record<TSizedColumn, number>>>;
 
+/** The design's shares of the table, while nothing has been dragged. */
 export const DEFAULT_SHARES: Readonly<Record<TSizedColumn, number>> = {
   title: 2.5,
   artist: 1.8,
@@ -120,24 +125,95 @@ export const DEFAULT_SHARES: Readonly<Record<TSizedColumn, number>> = {
 const track = (floor: number, share: number) =>
   `minmax(${floor === 0 ? '0' : `${floor}px`}, ${share}fr)`;
 
+/** `#` and the chooser, either side of the sized columns. */
+const NUMBER_WIDTH = 44;
+const CHOOSER_WIDTH = 34;
+
 /**
- * `#`, Title, the chosen columns in their fixed order, the chooser. A
- * dragged width is a share like the design's own, never pixels: the columns
- * then always fill the table exactly, at any window size and with any
- * column shown or hidden.
+ * A column's width before the reader gave it one: the design's share of a
+ * table about 1100px wide, which is the Library at a 1366 window. Only met
+ * by a column shown after the widths were dragged.
+ */
+export const DEFAULT_WIDTHS: Readonly<Record<TSizedColumn, number>> = {
+  title: 240,
+  artist: 170,
+  album: 180,
+  sound: 130,
+  year: 72,
+  genre: 120,
+  format: 120,
+  plays: 90,
+  time: 80,
+};
+
+export const hasColumnWidths = (widths: TColumnWidths): boolean =>
+  Object.keys(widths).length > 0;
+
+/** A sized column's width: the dragged one, or its default. */
+export const widthOf = (widths: TColumnWidths, column: TSizedColumn) =>
+  widths[column] ?? DEFAULT_WIDTHS[column];
+
+/**
+ * `#`, Title, the chosen columns in their fixed order, the chooser.
+ *
+ * Undragged, the design's shares fill the table exactly. Dragged, every
+ * column is the width it was given and the table is as wide as their sum,
+ * scrolling sideways where the window is narrower (Ivan, 2026-12-05: a
+ * resize that cannot go past the window's edge is no resize at all). The
+ * last column also takes whatever the window has over that sum, so a wide
+ * window never shows a hole before the chooser.
  */
 export const columnTemplate = (
   columns: readonly TLibraryColumn[],
-  shares: TColumnShares = {},
-): string =>
-  [
-    '44px',
-    track(0, shares.title ?? DEFAULT_SHARES.title),
-    ...columns.map((column) =>
-      track(TRACK_FLOORS[column], shares[column] ?? DEFAULT_SHARES[column]),
+  widths: TColumnWidths = {},
+): string => {
+  if (!hasColumnWidths(widths)) {
+    return [
+      `${NUMBER_WIDTH}px`,
+      track(0, DEFAULT_SHARES.title),
+      ...columns.map((column) =>
+        track(TRACK_FLOORS[column], DEFAULT_SHARES[column]),
+      ),
+      `${CHOOSER_WIDTH}px`,
+    ].join(' ');
+  }
+  const sized: readonly TSizedColumn[] = ['title', ...columns];
+  return [
+    `${NUMBER_WIDTH}px`,
+    ...sized.map((column, at) =>
+      at === sized.length - 1
+        ? `minmax(${widthOf(widths, column)}px, 1fr)`
+        : `${widthOf(widths, column)}px`,
     ),
-    '34px',
+    `${CHOOSER_WIDTH}px`,
   ].join(' ');
+};
+
+/** The least a dragged table is wide: every track at its own width. */
+export const columnTableWidth = (
+  columns: readonly TLibraryColumn[],
+  widths: TColumnWidths,
+): number =>
+  NUMBER_WIDTH +
+  widthOf(widths, 'title') +
+  columns.reduce((sum, column) => sum + widthOf(widths, column), 0) +
+  CHOOSER_WIDTH;
+
+/** A sized column's part of the sized columns shown, 0 to 100: its line's
+ * position for a screen reader. */
+export const columnPercent = (
+  columns: readonly TLibraryColumn[],
+  widths: TColumnWidths,
+  column: TSizedColumn,
+): number => {
+  const sizeOf = (name: TSizedColumn) =>
+    hasColumnWidths(widths) ? widthOf(widths, name) : DEFAULT_SHARES[name];
+  const total = columns.reduce(
+    (sum, name) => sum + sizeOf(name),
+    sizeOf('title'),
+  );
+  return total > 0 ? (sizeOf(column) * 100) / total : 0;
+};
 
 /** The least a column can be read in, for deciding what fits. */
 export const MIN_WIDTHS: Record<TLibraryColumn, number> = {
@@ -169,7 +245,9 @@ const STEP_ASIDE: readonly TLibraryColumn[] = [
  * The chosen columns a table this wide can show: the least needed step aside
  * one at a time until the rest fit, rather than every column squeezed to two
  * letters. They come back when there is room; the choice itself is kept.
- * Nothing is taken away before the table has been measured.
+ * Nothing is taken away before the table has been measured. Only the
+ * design's table steps columns aside: one whose widths were dragged shows
+ * every chosen column and scrolls instead.
  */
 export const fitColumns = (
   columns: readonly TLibraryColumn[],

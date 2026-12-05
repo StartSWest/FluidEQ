@@ -50,16 +50,19 @@ import { usePlaylists } from './PlaylistContext';
 import { libraryRows } from './libraryRows';
 import type { ILibraryList } from './useLibraryList';
 import { useListWindow } from './useListWindow';
+import useHeaderFollowsScroll from './useHeaderFollowsScroll';
 import usePlaylistCovers from './usePlaylistCovers';
 import LibraryColumnChooser from './LibraryColumnChooser';
 import LibraryColumnResizer from './LibraryColumnResizer';
-import { useLibraryColumnShares } from './libraryColumnWidths';
+import { useLibraryColumnWidths } from './libraryColumnWidths';
 import {
   COLUMN_LABEL_KEYS as TABLE_COLUMN_LABEL_KEYS,
   COLUMN_SORTS,
+  columnPercent,
+  columnTableWidth,
   columnTemplate,
-  DEFAULT_SHARES,
   fitColumns,
+  hasColumnWidths,
   NUMERIC_COLUMNS,
   type TSizedColumn,
   useLibraryColumns,
@@ -223,7 +226,9 @@ const LibraryListView = ({
   /** Songs are the details table; every other shelf lists what it groups. */
   const isSongTable = browseMode === 'song';
   const { columns, toggleColumn } = useLibraryColumns();
-  const columnShares = useLibraryColumnShares();
+  const columnWidths = useLibraryColumnWidths();
+  /** Widths dragged: the table is their sum, and scrolls sideways. */
+  const isSized = isSongTable && hasColumnWidths(columnWidths);
   /** The table's width, so a narrow one shows the columns that fit. */
   const tableRef = useRef<HTMLDivElement | null>(null);
   const [tableWidth, setTableWidth] = useState(0);
@@ -243,8 +248,13 @@ const LibraryListView = ({
     return () => observer.disconnect();
   }, [isSongTable]);
   const shownColumns = useMemo(
-    () => fitColumns(columns, tableWidth),
-    [columns, tableWidth],
+    () => (isSized ? columns : fitColumns(columns, tableWidth)),
+    [isSized, columns, tableWidth],
+  );
+  const headerRef = useRef<HTMLDivElement | null>(null);
+  const { rowsScrolled, headerScrolled } = useHeaderFollowsScroll(
+    headerRef,
+    bodyRef,
   );
   const count = isPlaylists ? playlists.length : (rows?.count ?? 0);
 
@@ -561,17 +571,6 @@ const LibraryListView = ({
       </span>
     ) : null;
 
-  /** The sized columns on screen: the last has no line to drag, because
-   * nothing after it could take what it gives. */
-  const lastSized: TSizedColumn =
-    shownColumns[shownColumns.length - 1] ?? 'title';
-  const shareOf = (column: TSizedColumn) =>
-    columnShares[column] ?? DEFAULT_SHARES[column];
-  const sharesShown = shownColumns.reduce(
-    (sum, column) => sum + shareOf(column),
-    shareOf('title'),
-  );
-
   /** A header cell that orders the table when pressed, or a plain label
    * where nothing orders by it (or where the table's order is its own). */
   const headerCell = (
@@ -610,11 +609,11 @@ const LibraryListView = ({
         ) : (
           <span className="library-list__sort-label">{label}</span>
         )}
-        {sized !== undefined && sized !== lastSized && (
+        {sized !== undefined && (
           <LibraryColumnResizer
             column={sized}
             label={t('library.columns.resize', { column: label })}
-            percent={(shareOf(sized) * 100) / sharesShown}
+            percent={columnPercent(shownColumns, columnWidths, sized)}
           />
         )}
       </span>
@@ -905,18 +904,33 @@ const LibraryListView = ({
   return (
     <div
       ref={tableRef}
-      className={`library-list${isSongTable ? ' library-list--songs' : ''}`}
+      className={`library-list${isSongTable ? ' library-list--songs' : ''}${
+        isSized ? ' library-list--sized' : ''
+      }`}
       role="table"
       aria-label={t('tabs.library')}
       style={
         isSongTable
           ? ({
-              '--library-columns': columnTemplate(shownColumns, columnShares),
+              '--library-columns': columnTemplate(shownColumns, columnWidths),
+              ...(isSized
+                ? {
+                    '--library-table-width': `${columnTableWidth(
+                      shownColumns,
+                      columnWidths,
+                    )}px`,
+                  }
+                : {}),
             } as CSSProperties)
           : undefined
       }
     >
-      <div className="library-list__header" role="row">
+      <div
+        className="library-list__header"
+        role="row"
+        ref={headerRef}
+        onScroll={(event) => headerScrolled(event.currentTarget)}
+      >
         {!isSongTable && (
           <span
             className="library-list__col library-list__col--art"
@@ -929,7 +943,10 @@ const LibraryListView = ({
         className="library-list__body"
         role="rowgroup"
         ref={bodyRef}
-        onScroll={(event) => onScroll(event.currentTarget)}
+        onScroll={(event) => {
+          onScroll(event.currentTarget);
+          rowsScrolled(event.currentTarget);
+        }}
       >
         {/* The rows that are not mounted, as two empty blocks standing in for
             them, which keeps the scrollbar measuring the whole table from the

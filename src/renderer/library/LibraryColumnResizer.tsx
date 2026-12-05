@@ -22,19 +22,19 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { TColumnShares, TSizedColumn } from './libraryColumns';
+import type { TColumnWidths, TSizedColumn } from './libraryColumns';
 import {
-  columnShares,
+  columnWidths,
   IMeasuredColumn,
   isSizedColumn,
-  keepColumnShares,
-  resetColumnShares,
-  sharesAfterDrag,
-  showColumnShares,
+  keepColumnWidths,
+  resetColumnWidths,
+  showColumnWidths,
+  widthsAfterDrag,
 } from './libraryColumnWidths';
 
 interface ILibraryColumnResizerProps {
-  /** The column this line closes; the drag trades with the one after it. */
+  /** The column this line closes: the drag widens or narrows it alone. */
   column: TSizedColumn;
   /** "Resize Artist", for the tooltip and a screen reader. */
   label: string;
@@ -49,7 +49,7 @@ interface IDrag {
   x: number;
   measured: readonly IMeasuredColumn[];
   index: number;
-  shares: TColumnShares;
+  widths: TColumnWidths;
 }
 
 /**
@@ -78,7 +78,8 @@ const measure = (handle: HTMLElement): readonly IMeasuredColumn[] => {
 /**
  * The line on a heading's trailing edge that drags its width. Sits beside
  * the heading's own button, never inside it, so a drag is never a sort.
- * Double-press puts every column back to the design's width.
+ * Double-press puts every column back to the design's width, and the
+ * table back inside the window.
  */
 const LibraryColumnResizer = ({
   column,
@@ -93,7 +94,7 @@ const LibraryColumnResizer = ({
     const index = measured.findIndex((entry) => entry.column === column);
     return index === -1
       ? undefined
-      : { x, measured, index, shares: columnShares() };
+      : { x, measured, index, widths: columnWidths() };
   };
 
   const onPointerDown = (event: ReactPointerEvent<HTMLSpanElement>) => {
@@ -116,12 +117,12 @@ const LibraryColumnResizer = ({
     if (!drag) {
       return;
     }
-    showColumnShares(
-      sharesAfterDrag(
+    showColumnWidths(
+      widthsAfterDrag(
         drag.measured,
         drag.index,
         event.clientX - drag.x,
-        drag.shares,
+        drag.widths,
       ),
     );
   };
@@ -134,7 +135,7 @@ const LibraryColumnResizer = ({
     }
     dragRef.current = undefined;
     setIsDragging(false);
-    keepColumnShares();
+    keepColumnWidths();
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLSpanElement>) => {
@@ -146,15 +147,15 @@ const LibraryColumnResizer = ({
       return;
     }
     event.preventDefault();
-    showColumnShares(
-      sharesAfterDrag(
+    showColumnWidths(
+      widthsAfterDrag(
         drag.measured,
         drag.index,
         event.key === 'ArrowLeft' ? -KEY_STEP_PX : KEY_STEP_PX,
-        drag.shares,
+        drag.widths,
       ),
     );
-    keepColumnShares();
+    keepColumnWidths();
   };
 
   return (
@@ -177,7 +178,7 @@ const LibraryColumnResizer = ({
       onPointerUp={end}
       onPointerCancel={end}
       onLostPointerCapture={end}
-      onDoubleClick={resetColumnShares}
+      onDoubleClick={resetColumnWidths}
       onKeyDown={onKeyDown}
     />
   );

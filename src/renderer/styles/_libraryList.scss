@@ -207,6 +207,39 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
+// Widths the reader dragged (`libraryColumnWidths.ts`): the table is as
+// wide as its columns, and the rows' scroller scrolls sideways where the
+// window is narrower. Every row is the table's whole width, so its stripe,
+// hover and mark reach the last column. The headings are a scroller of their
+// own, moved with the rows (`useHeaderFollowsScroll`); both keep the
+// vertical bar's gutter whether or not the rows need it, or the headings
+// would end 8px short of the rows at the far right.
+.library-list--sized {
+  .library-list__header {
+    @include slim-scrollbar;
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  .library-list__body {
+    scrollbar-gutter: stable;
+  }
+
+  .library-list__row {
+    min-width: var(--library-table-width);
+  }
+
+  // A label over the rows names them wherever the reader has scrolled to:
+  // scrolled with the rows, a folder's name went off the left edge and left
+  // an empty band above its songs.
+  .library-list__folder-heading,
+  .library-list__more,
+  .library-section--row {
+    position: sticky;
+    left: 0;
+  }
+}
+
 .library-list__header {
   flex: 0 0 auto;
   margin-inline: 6px;
