@@ -115,6 +115,7 @@ export default function MicPageDrawing() {
           live
           ownEffects={{ on: true, available: true }}
           onOwnToggle={nothing}
+          ownWarnings={0}
         />
       </StudioRail>
       <div className="mic-page__main">

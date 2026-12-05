@@ -237,6 +237,53 @@ export default {
   'mic.own.working': 'En attente de Windows…',
   'mic.own.declined': 'Windows n’a pas donné l’autorisation, rien n’a changé.',
   'mic.own.failed': 'Impossible de le changer sur ce micro.',
+  'mic.around.group': 'Dans Windows, autour de ce micro',
+  'mic.around.warn': 'Windows : {count} à vérifier',
+  'mic.around.asking': 'Interrogation de Windows…',
+  'mic.around.unread': 'Impossible d’interroger Windows sur ce micro.',
+  'mic.around.source':
+    'Ce sont les réglages de Windows. FluidEQ les lit et n’en change aucun.',
+  'mic.around.again': 'Regarder à nouveau',
+  'mic.around.muted': 'Coupé dans Windows',
+  'mic.around.muted.body':
+    'Windows n’enregistre rien de ce micro. Réactivez-le dans les paramètres son de Windows.',
+  'mic.around.silent': 'Niveau à 0 dans Windows',
+  'mic.around.silent.body':
+    'Windows enregistre ce micro sans niveau. Montez-le dans les paramètres son de Windows.',
+  'mic.around.handsFree': 'Mode appel Bluetooth',
+  'mic.around.handsFree.body':
+    'C’est le micro d’un casque Bluetooth. Tant qu’une appli l’enregistre, le casque passe en mode appel : le micro sonne étroit et les écouteurs tombent en qualité d’appel, quoi que fasse FluidEQ. Avec un micro séparé, le casque garde toute sa qualité.',
+  'mic.around.listen': '« Écouter ce périphérique » est activé',
+  'mic.around.listen.body':
+    'Windows diffuse ce micro dans vos haut-parleurs ou votre casque : vous vous entendez, en retard.',
+  'mic.around.notDefault': 'Pas le micro par défaut de Windows',
+  'mic.around.notDefault.body':
+    'Les applis qui ne vous laissent pas choisir enregistrent {name}, pas celui-ci.',
+  'mic.around.notDefaultForCalls': 'Pas le micro par défaut pour les appels',
+  'mic.around.notDefaultForCalls.body':
+    'Les applis d’appel laissées sur « Par défaut » enregistrent {name}, pas celui-ci.',
+  'mic.around.boost': 'Amplification du micro : +{db} dB',
+  'mic.around.boost.body':
+    'Le pilote l’ajoute avant tout le reste, et elle monte le bruit de la pièce avec votre voix. Baissez-la si le micro souffle.',
+  'mic.around.automaticGain': 'Le gain automatique du pilote est activé',
+  'mic.around.automaticGain.body':
+    'Le pilote règle le niveau lui-même, avant le Niveau de voix de FluidEQ. Deux niveleurs pompent : gardez-en un.',
+  'mic.around.apps': 'L’enregistrent en ce moment : {apps}',
+  'mic.around.apps.body':
+    'Chacune entend votre voix après FluidEQ. La suppression de bruit, l’annulation d’écho ou le gain automatique d’une appli agit alors une seconde fois : désactivez-les dans l’appli.',
+  'mic.around.callsMute': 'Les appels coupent tous les autres sons',
+  'mic.around.callsMute.body':
+    'Windows coupe jeux et musique tant qu’il détecte un appel. C’est sous Communications, dans les paramètres son de Windows.',
+  'mic.around.callsDown':
+    'Les appels baissent tous les autres sons de {percent} %',
+  'mic.around.callsDown.body':
+    'Windows baisse jeux et musique tant qu’il détecte un appel. C’est sous Communications, dans les paramètres son de Windows.',
+  'mic.around.exclusive': 'Une appli peut prendre ce micro pour elle seule',
+  'mic.around.exclusive.body':
+    'Tant qu’une appli l’enregistre en mode exclusif, Windows n’y applique aucun effet, ceux de FluidEQ compris. C’est dans les paramètres avancés du micro, dans Windows.',
+  'mic.around.inside': 'Dans le micro ou l’appli de son fabricant',
+  'mic.around.inside.body':
+    'Un noise gate ou un égaliseur que le micro applique lui-même, ou que l’appli du fabricant lui envoie, échappe à tout ce qui se trouve dans Windows.',
   'mic.empty.title': 'Aucun microphone trouvé',
   'mic.empty.body':
     'Branchez un microphone, ou mettez à jour le FluidEQ Engine pour qu’il puisse les lister.',

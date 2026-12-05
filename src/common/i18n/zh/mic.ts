@@ -207,6 +207,52 @@ export default {
   'mic.own.working': '正在等待 Windows…',
   'mic.own.declined': 'Windows 没有授予权限，因此没有任何更改。',
   'mic.own.failed': '无法在这支麦克风上更改。',
+  'mic.around.group': 'Windows 里与这支麦克风有关的设置',
+  'mic.around.warn': 'Windows：{count} 项需要查看',
+  'mic.around.asking': '正在询问 Windows…',
+  'mic.around.unread': '无法向 Windows 询问这支麦克风。',
+  'mic.around.source':
+    '这些是 Windows 自己的设置。FluidEQ 只读取，不做任何更改。',
+  'mic.around.again': '重新查看',
+  'mic.around.muted': '已在 Windows 中静音',
+  'mic.around.muted.body':
+    'Windows 没有从这支麦克风录到任何声音。请在 Windows 声音设置中取消静音。',
+  'mic.around.silent': 'Windows 中的音量为 0',
+  'mic.around.silent.body':
+    'Windows 以零音量录制这支麦克风。请在 Windows 声音设置中调高。',
+  'mic.around.handsFree': '蓝牙通话模式',
+  'mic.around.handsFree.body':
+    '这是蓝牙耳机的麦克风。只要有应用在录它，耳机就会切换到通话模式：无论 FluidEQ 做什么，麦克风的声音都会变窄，耳机也会降到通话音质。使用单独的麦克风，耳机才能保持完整音质。',
+  'mic.around.listen': '“侦听此设备”已打开',
+  'mic.around.listen.body':
+    'Windows 正通过你的扬声器或耳机播放这支麦克风，所以你会延迟听到自己的声音。',
+  'mic.around.notDefault': '不是 Windows 的默认麦克风',
+  'mic.around.notDefault.body':
+    '不让你选择麦克风的应用录的是 {name}，而不是这支。',
+  'mic.around.notDefaultForCalls': '不是通话的默认麦克风',
+  'mic.around.notDefaultForCalls.body':
+    '停留在“默认”的通话应用录的是 {name}，而不是这支。',
+  'mic.around.boost': '麦克风加强：+{db} dB',
+  'mic.around.boost.body':
+    '驱动程序最先加上它，它会把房间噪声和你的声音一起抬高。如果麦克风有嘶嘶声，请调低。',
+  'mic.around.automaticGain': '驱动程序的自动增益已打开',
+  'mic.around.automaticGain.body':
+    '驱动程序在 FluidEQ 的人声电平之前自行调整电平。两个电平器会让声音忽大忽小：只留一个。',
+  'mic.around.apps': '正在录制它的应用：{apps}',
+  'mic.around.apps.body':
+    '它们听到的都是经过 FluidEQ 的声音。应用自带的降噪、回声消除或自动增益会再处理一次：请在应用里关掉。',
+  'mic.around.callsMute': '通话时其他声音全部静音',
+  'mic.around.callsMute.body':
+    'Windows 检测到通话时会把游戏和音乐静音。该设置在 Windows 声音设置的“通信”中。',
+  'mic.around.callsDown': '通话时其他声音降低 {percent}%',
+  'mic.around.callsDown.body':
+    'Windows 检测到通话时会降低游戏和音乐的音量。该设置在 Windows 声音设置的“通信”中。',
+  'mic.around.exclusive': '应用可以独占这支麦克风',
+  'mic.around.exclusive.body':
+    '应用以独占模式录制时，Windows 不会对它运行任何效果，FluidEQ 的也不例外。该设置在 Windows 中麦克风的高级设置里。',
+  'mic.around.inside': '麦克风内部或厂商的应用里',
+  'mic.around.inside.body':
+    '麦克风自己加上的、或厂商应用发送到麦克风里的噪声门或 EQ，Windows 里的任何设置都管不到。',
   'mic.empty.title': '没有找到麦克风',
   'mic.empty.body': '请插入麦克风，或更新 FluidEQ Engine 以便它列出麦克风。',
   'mic.stage.lowCut': '低切',

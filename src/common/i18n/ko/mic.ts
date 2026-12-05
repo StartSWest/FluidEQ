@@ -225,6 +225,52 @@ export default {
   'mic.own.working': 'Windows를 기다리는 중…',
   'mic.own.declined': 'Windows가 권한을 주지 않아 아무것도 바뀌지 않았습니다.',
   'mic.own.failed': '이 마이크에서는 바꿀 수 없었습니다.',
+  'mic.around.group': 'Windows에서 이 마이크에 관여하는 것',
+  'mic.around.warn': 'Windows: 확인할 항목 {count}개',
+  'mic.around.asking': 'Windows에 물어보는 중…',
+  'mic.around.unread': '이 마이크에 대해 Windows에 물어볼 수 없었습니다.',
+  'mic.around.source':
+    'Windows 자체 설정입니다. FluidEQ는 읽기만 하고 아무것도 바꾸지 않습니다.',
+  'mic.around.again': '다시 확인',
+  'mic.around.muted': 'Windows에서 음소거됨',
+  'mic.around.muted.body':
+    'Windows가 이 마이크에서 아무것도 녹음하지 않습니다. Windows 소리 설정에서 음소거를 해제하세요.',
+  'mic.around.silent': 'Windows에서 레벨이 0',
+  'mic.around.silent.body':
+    'Windows가 이 마이크를 레벨 0으로 녹음합니다. Windows 소리 설정에서 올리세요.',
+  'mic.around.handsFree': 'Bluetooth 통화 모드',
+  'mic.around.handsFree.body':
+    'Bluetooth 헤드셋의 마이크입니다. 어떤 앱이든 녹음하는 동안 헤드셋이 통화 모드로 바뀝니다. FluidEQ가 무엇을 하든 마이크 소리는 좁아지고 헤드폰은 통화 품질로 떨어집니다. 별도의 마이크를 쓰면 헤드폰이 원래 음질을 유지합니다.',
+  'mic.around.listen': '“이 장치로 듣기”가 켜져 있음',
+  'mic.around.listen.body':
+    'Windows가 이 마이크를 스피커나 헤드폰으로 재생해서 내 목소리가 늦게 들립니다.',
+  'mic.around.notDefault': 'Windows의 기본 마이크가 아님',
+  'mic.around.notDefault.body':
+    '마이크를 고를 수 없는 앱은 이 마이크가 아니라 {name}을(를) 녹음합니다.',
+  'mic.around.notDefaultForCalls': '통화용 기본 마이크가 아님',
+  'mic.around.notDefaultForCalls.body':
+    '“기본값”으로 둔 통화 앱은 이 마이크가 아니라 {name}을(를) 녹음합니다.',
+  'mic.around.boost': '마이크 증폭: +{db} dB',
+  'mic.around.boost.body':
+    '드라이버가 무엇보다 먼저 더하며, 목소리와 함께 방의 소음도 끌어올립니다. 마이크에서 쉬 소리가 나면 낮추세요.',
+  'mic.around.automaticGain': '드라이버의 자동 게인이 켜져 있음',
+  'mic.around.automaticGain.body':
+    '드라이버가 FluidEQ의 음성 레벨보다 앞에서 레벨을 스스로 움직입니다. 레벨러가 둘이면 소리가 출렁입니다. 하나만 두세요.',
+  'mic.around.apps': '지금 녹음 중: {apps}',
+  'mic.around.apps.body':
+    '각 앱은 FluidEQ를 거친 목소리를 듣습니다. 앱 자체의 소음 억제, 에코 제거, 자동 게인은 두 번째로 걸립니다. 앱에서 끄세요.',
+  'mic.around.callsMute': '통화 중에는 다른 소리가 모두 음소거됨',
+  'mic.around.callsMute.body':
+    'Windows가 통화를 감지하는 동안 게임과 음악을 음소거합니다. Windows 소리 설정의 통신에 있습니다.',
+  'mic.around.callsDown': '통화 중에는 다른 소리가 {percent}% 줄어듦',
+  'mic.around.callsDown.body':
+    'Windows가 통화를 감지하는 동안 게임과 음악 소리를 줄입니다. Windows 소리 설정의 통신에 있습니다.',
+  'mic.around.exclusive': '앱이 이 마이크를 독점할 수 있음',
+  'mic.around.exclusive.body':
+    '앱이 단독 모드로 녹음하는 동안 Windows는 효과를 전혀 적용하지 않으며, FluidEQ의 효과도 마찬가지입니다. Windows의 마이크 고급 설정에 있습니다.',
+  'mic.around.inside': '마이크 내부 또는 제조사 앱',
+  'mic.around.inside.body':
+    '마이크가 스스로 적용하거나 제조사 앱이 마이크로 보내는 노이즈 게이트나 EQ는 Windows의 어떤 것으로도 닿지 않습니다.',
   'mic.empty.title': '마이크를 찾을 수 없음',
   'mic.empty.body':
     '마이크를 연결하거나, 목록을 불러올 수 있도록 FluidEQ Engine을 업데이트하세요.',

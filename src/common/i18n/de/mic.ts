@@ -237,6 +237,55 @@ export default {
   'mic.own.declined':
     'Windows hat die Berechtigung nicht erteilt, daher hat sich nichts geändert.',
   'mic.own.failed': 'Es konnte an diesem Mikrofon nicht geändert werden.',
+  'mic.around.group': 'In Windows, rund um dieses Mikrofon',
+  'mic.around.warn': 'Windows: {count} zu prüfen',
+  'mic.around.asking': 'Windows wird gefragt…',
+  'mic.around.unread':
+    'Windows konnte zu diesem Mikrofon nicht befragt werden.',
+  'mic.around.source':
+    'Das sind Windows’ eigene Einstellungen. FluidEQ liest sie und ändert keine.',
+  'mic.around.again': 'Erneut nachsehen',
+  'mic.around.muted': 'In Windows stummgeschaltet',
+  'mic.around.muted.body':
+    'Windows nimmt von diesem Mikrofon nichts auf. Heben Sie die Stummschaltung in den Windows-Soundeinstellungen auf.',
+  'mic.around.silent': 'Pegel in Windows auf 0',
+  'mic.around.silent.body':
+    'Windows nimmt dieses Mikrofon ohne Pegel auf. Erhöhen Sie ihn in den Windows-Soundeinstellungen.',
+  'mic.around.handsFree': 'Bluetooth-Anrufmodus',
+  'mic.around.handsFree.body':
+    'Dies ist das Mikrofon eines Bluetooth-Headsets. Solange eine App es aufnimmt, wechselt das Headset in den Anrufmodus: Das Mikrofon klingt schmal und die Kopfhörer fallen auf Anrufqualität, was immer FluidEQ tut. Mit einem separaten Mikrofon behalten die Kopfhörer ihre volle Qualität.',
+  'mic.around.listen': '„Dieses Gerät als Wiedergabequelle verwenden“ ist an',
+  'mic.around.listen.body':
+    'Windows gibt dieses Mikrofon über Ihre Lautsprecher oder Kopfhörer wieder, Sie hören sich also selbst, verzögert.',
+  'mic.around.notDefault': 'Nicht das Standardmikrofon von Windows',
+  'mic.around.notDefault.body':
+    'Apps, die Ihnen keine Wahl lassen, nehmen {name} auf, nicht dieses.',
+  'mic.around.notDefaultForCalls': 'Nicht das Standardmikrofon für Anrufe',
+  'mic.around.notDefaultForCalls.body':
+    'Anruf-Apps, die auf „Standard“ stehen, nehmen {name} auf, nicht dieses.',
+  'mic.around.boost': 'Mikrofonverstärkung: +{db} dB',
+  'mic.around.boost.body':
+    'Der Treiber fügt sie vor allem anderen hinzu, und sie hebt das Raumrauschen mit Ihrer Stimme an. Senken Sie sie, wenn das Mikrofon rauscht.',
+  'mic.around.automaticGain':
+    'Die automatische Verstärkung des Treibers ist an',
+  'mic.around.automaticGain.body':
+    'Der Treiber regelt den Pegel selbst, vor dem Stimmpegel von FluidEQ. Zwei Regler pumpen: Behalten Sie einen.',
+  'mic.around.apps': 'Nehmen es gerade auf: {apps}',
+  'mic.around.apps.body':
+    'Jede hört Ihre Stimme nach FluidEQ. Die eigene Rauschunterdrückung, Echounterdrückung oder automatische Verstärkung einer App arbeitet dann ein zweites Mal: Schalten Sie sie dort aus.',
+  'mic.around.callsMute': 'Anrufe schalten alles andere stumm',
+  'mic.around.callsMute.body':
+    'Windows schaltet Spiele und Musik stumm, solange es einen Anruf erkennt. Das steht unter „Kommunikation“ in den Windows-Soundeinstellungen.',
+  'mic.around.callsDown': 'Anrufe senken alles andere um {percent} %',
+  'mic.around.callsDown.body':
+    'Windows senkt Spiele und Musik, solange es einen Anruf erkennt. Das steht unter „Kommunikation“ in den Windows-Soundeinstellungen.',
+  'mic.around.exclusive':
+    'Eine App kann dieses Mikrofon für sich allein nehmen',
+  'mic.around.exclusive.body':
+    'Solange eine App es im exklusiven Modus aufnimmt, führt Windows darauf keinen Effekt aus, auch die von FluidEQ nicht. Das steht in den erweiterten Einstellungen des Mikrofons in Windows.',
+  'mic.around.inside': 'Im Mikrofon oder in der App seines Herstellers',
+  'mic.around.inside.body':
+    'Ein Noise Gate oder ein EQ, den das Mikrofon selbst anwendet oder den die App des Herstellers hineinsendet, liegt außerhalb von allem in Windows.',
   'mic.empty.title': 'Kein Mikrofon gefunden',
   'mic.empty.body':
     'Schließen Sie ein Mikrofon an oder aktualisieren Sie die FluidEQ Engine, damit sie Mikrofone auflisten kann.',

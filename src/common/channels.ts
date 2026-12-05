@@ -302,6 +302,10 @@ enum ChannelEnum {
   // Whether Windows' "Audio enhancements" are on for one mic: off, Windows
   // loads no effect there and the engine never runs on it.
   GET_MIC_EFFECTS = 'getMicEffects',
+  // What Windows itself does with one mic, beside its registered effects:
+  // default places, Bluetooth call mode, boost, the apps recording it
+  // (`common/micFacts.ts`). Read only.
+  GET_MIC_FACTS = 'getMicFacts',
   // The DSP rack, system-wide. The renderer already builds this array for the
   // Library player's host; under the FluidEQ Engine the same array is written
   // beside the config so the DLL runs the rack on every output.

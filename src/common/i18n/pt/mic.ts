@@ -233,6 +233,53 @@ export default {
   'mic.own.working': 'Aguardando o Windows…',
   'mic.own.declined': 'O Windows não deu permissão, então nada mudou.',
   'mic.own.failed': 'Não foi possível mudar neste microfone.',
+  'mic.around.group': 'No Windows, em volta deste microfone',
+  'mic.around.warn': 'Windows: {count} para conferir',
+  'mic.around.asking': 'Perguntando ao Windows…',
+  'mic.around.unread':
+    'Não foi possível perguntar ao Windows sobre este microfone.',
+  'mic.around.source':
+    'São configurações do próprio Windows. O FluidEQ as lê e não muda nenhuma.',
+  'mic.around.again': 'Olhar de novo',
+  'mic.around.muted': 'Sem som no Windows',
+  'mic.around.muted.body':
+    'O Windows não grava nada deste microfone. Reative o som dele nas configurações de som do Windows.',
+  'mic.around.silent': 'Nível em 0 no Windows',
+  'mic.around.silent.body':
+    'O Windows grava este microfone sem nível. Aumente-o nas configurações de som do Windows.',
+  'mic.around.handsFree': 'Modo de chamada do Bluetooth',
+  'mic.around.handsFree.body':
+    'Este é o microfone de um headset Bluetooth. Enquanto algum app o grava, o headset passa para o modo de chamada: o microfone soa estreito e os fones caem para qualidade de chamada, não importa o que o FluidEQ faça. Com um microfone separado, os fones mantêm a qualidade total.',
+  'mic.around.listen': '“Escutar este dispositivo” está ativado',
+  'mic.around.listen.body':
+    'O Windows reproduz este microfone nos seus alto-falantes ou fones, então você se ouve, com atraso.',
+  'mic.around.notDefault': 'Não é o microfone padrão do Windows',
+  'mic.around.notDefault.body':
+    'Os apps que não deixam você escolher gravam {name}, não este.',
+  'mic.around.notDefaultForCalls': 'Não é o microfone padrão para chamadas',
+  'mic.around.notDefaultForCalls.body':
+    'Os apps de chamada deixados em “Padrão” gravam {name}, não este.',
+  'mic.around.boost': 'Aumento do microfone: +{db} dB',
+  'mic.around.boost.body':
+    'O driver o adiciona antes de tudo, e ele sobe o ruído da sala junto com sua voz. Diminua-o se o microfone chiar.',
+  'mic.around.automaticGain': 'O ganho automático do driver está ativado',
+  'mic.around.automaticGain.body':
+    'O driver mexe no nível sozinho, antes do Nível de voz do FluidEQ. Dois niveladores bombeiam: fique com um.',
+  'mic.around.apps': 'Gravando agora: {apps}',
+  'mic.around.apps.body':
+    'Cada um ouve sua voz depois do FluidEQ. A supressão de ruído, o cancelamento de eco ou o ganho automático do próprio app então age uma segunda vez: desative-os lá.',
+  'mic.around.callsMute': 'As chamadas silenciam todo o resto',
+  'mic.around.callsMute.body':
+    'O Windows silencia jogos e música enquanto detecta uma chamada. Fica em Comunicações, nas configurações de som do Windows.',
+  'mic.around.callsDown': 'As chamadas baixam todo o resto em {percent}%',
+  'mic.around.callsDown.body':
+    'O Windows baixa jogos e música enquanto detecta uma chamada. Fica em Comunicações, nas configurações de som do Windows.',
+  'mic.around.exclusive': 'Um app pode tomar este microfone só para ele',
+  'mic.around.exclusive.body':
+    'Enquanto um app o grava em modo exclusivo, o Windows não aplica nenhum efeito nele, nem os do FluidEQ. Fica nas configurações avançadas do microfone no Windows.',
+  'mic.around.inside': 'Dentro do microfone ou no app do fabricante',
+  'mic.around.inside.body':
+    'Um noise gate ou um EQ que o microfone aplica sozinho, ou que o app do fabricante envia para ele, está fora do alcance do Windows.',
   'mic.empty.title': 'Nenhum microfone encontrado',
   'mic.empty.body':
     'Conecte um microfone ou atualize o FluidEQ Engine para que ele consiga listá-los.',

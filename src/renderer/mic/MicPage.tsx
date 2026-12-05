@@ -49,7 +49,9 @@ import useMicEngineHealth from './useMicEngineHealth';
 import { DspPresetScopeProvider } from '../dsp/presetScope';
 import MicVoicePicture from './MicVoicePicture';
 import MicLiveBar from './MicLiveBar';
+import { micNotes } from '../../common/micFacts';
 import useMicEffects from './useMicEffects';
+import useMicFacts from './useMicFacts';
 import useMicLevels, { TMicListen } from './useMicLevels';
 import useMicSound from './useMicSound';
 import MicOwnEffectsCard from './MicOwnEffectsCard';
@@ -142,6 +144,14 @@ const MicPage = () => {
   const isFluid = status?.engine === 'fluid';
   const attached = isFluid && mic?.attached === true;
   const effects = useMicEffects(attached ? mic?.guid : undefined, status);
+  // Windows' own settings around the mic: true of it under either engine,
+  // attached or not, so asked for any mic on the tab.
+  const around = useMicFacts(mic?.guid);
+  // What stops or spoils the voice is said on the rail too: the card that
+  // lists it is one stage of eleven, and a muted mic must not wait there.
+  const aroundWarnings = around.facts
+    ? micNotes(around.facts).filter((note) => note.tone === 'warn').length
+    : 0;
   // The tab records the mic only where the engine can be on it: attached,
   // and Windows' enhancements not known to be off.
   const listening = attached && effects !== 'off';
@@ -311,6 +321,7 @@ const MicPage = () => {
           live={live}
           ownEffects={{ on: own.state.on, available: own.available }}
           onOwnToggle={() => own.switchTo(!own.state.on)}
+          ownWarnings={aroundWarnings}
         />
       </StudioRail>
       <div className="mic-page__main">
@@ -452,6 +463,7 @@ const MicPage = () => {
               mic={mic}
               press={own.press}
               onSwitch={own.switchTo}
+              around={around}
             />
           </div>
         )}

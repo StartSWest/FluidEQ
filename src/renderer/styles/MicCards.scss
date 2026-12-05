@@ -294,6 +294,78 @@ $mic-taken: #e86a34;
   text-decoration: line-through;
 }
 
+// *** In Windows, around the mic ********************************************
+
+// One row per thing Windows does with the mic outside its effect lists: a
+// light, what it is, and a sentence under it. Parted by the studio's hairline
+// like the effects above. A row that stops or spoils the voice has the
+// caution ink on its light and its title; the rest are quiet.
+.mic-around__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mic-around__note {
+  display: grid;
+  align-items: baseline;
+  gap: 3px 10px;
+  grid-template-columns: 8px minmax(0, 1fr);
+  padding: 9px 0;
+
+  & + & {
+    border-top: 1px solid $studio-hair;
+  }
+
+  &:first-child {
+    padding-top: 2px;
+  }
+}
+
+.mic-around__light {
+  width: 8px;
+  height: 8px;
+  // A ring for what is only worth knowing, filled for what spoils the voice:
+  // a column of filled lights read as eleven alarms.
+  border: 1.5px solid $text-faint;
+  border-radius: 50%;
+  // On the title's line, at the middle of its x-height.
+  transform: translateY(-1px);
+
+  .mic-around__note.is-warn & {
+    border-color: $ink-caution;
+    background: $ink-caution;
+  }
+}
+
+.mic-around__title {
+  min-width: 0;
+  color: $text-primary;
+  font-weight: $weight-semibold;
+  overflow-wrap: anywhere;
+
+  .mic-around__note.is-warn & {
+    color: $ink-caution;
+  }
+}
+
+.mic-around__body {
+  grid-column: 2;
+  min-width: 0;
+  color: $text-muted;
+  font-size: $studio-text-label;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.mic-around__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
 // One line, always there, so the card never moves around it.
 .mic-own__press {
   min-height: 1.4em;

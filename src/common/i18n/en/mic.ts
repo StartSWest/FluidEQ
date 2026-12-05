@@ -224,6 +224,52 @@ export default {
   'mic.own.working': 'Waiting for Windows…',
   'mic.own.declined': 'Windows did not give permission, so nothing changed.',
   'mic.own.failed': 'It could not be changed on this mic.',
+  'mic.around.group': 'In Windows, around this mic',
+  'mic.around.warn': 'Windows: {count} to look at',
+  'mic.around.asking': 'Asking Windows…',
+  'mic.around.unread': 'Windows could not be asked about this mic.',
+  'mic.around.source':
+    'These are Windows’ own settings. FluidEQ reads them and changes none.',
+  'mic.around.again': 'Look again',
+  'mic.around.muted': 'Muted in Windows',
+  'mic.around.muted.body':
+    'Windows records nothing from this mic. Unmute it in Windows’ sound settings.',
+  'mic.around.silent': 'Level at 0 in Windows',
+  'mic.around.silent.body':
+    'Windows records this mic at no level. Raise it in Windows’ sound settings.',
+  'mic.around.handsFree': 'Bluetooth call mode',
+  'mic.around.handsFree.body':
+    'This is a Bluetooth headset’s mic. While any app records it, the headset switches to call mode: the mic is narrow and the headphones drop to call quality, whatever FluidEQ does. A separate mic keeps the headphones at full quality.',
+  'mic.around.listen': '“Listen to this device” is on',
+  'mic.around.listen.body':
+    'Windows plays this mic through your speakers or headphones, so you hear yourself, late.',
+  'mic.around.notDefault': 'Not Windows’ default mic',
+  'mic.around.notDefault.body':
+    'Apps that do not let you choose record {name}, not this one.',
+  'mic.around.notDefaultForCalls': 'Not the default mic for calls',
+  'mic.around.notDefaultForCalls.body':
+    'Call apps left on “Default” record {name}, not this one.',
+  'mic.around.boost': 'Mic boost: +{db} dB',
+  'mic.around.boost.body':
+    'The driver adds it before anything else, and it lifts the room’s noise with your voice. Lower it if the mic hisses.',
+  'mic.around.automaticGain': 'The driver’s automatic gain is on',
+  'mic.around.automaticGain.body':
+    'The driver moves the level by itself, ahead of FluidEQ’s Voice level. Two levellers pump: keep one.',
+  'mic.around.apps': 'Recording it now: {apps}',
+  'mic.around.apps.body':
+    'Each hears your voice after FluidEQ. An app’s own noise suppression, echo cancelling or automatic gain then works a second time: switch it off there.',
+  'mic.around.callsMute': 'Calls mute every other sound',
+  'mic.around.callsMute.body':
+    'Windows mutes games and music while it detects a call. It is under Communications in Windows’ sound settings.',
+  'mic.around.callsDown': 'Calls turn every other sound down {percent}%',
+  'mic.around.callsDown.body':
+    'Windows lowers games and music while it detects a call. It is under Communications in Windows’ sound settings.',
+  'mic.around.exclusive': 'An app can take this mic for itself',
+  'mic.around.exclusive.body':
+    'While an app records it in exclusive mode, Windows runs no effect on it, FluidEQ’s included. It is in the mic’s Advanced settings in Windows.',
+  'mic.around.inside': 'Inside the mic or its maker’s app',
+  'mic.around.inside.body':
+    'A noise gate or an EQ the mic applies itself, or its maker’s app sends into it, is past anything in Windows.',
   'mic.empty.title': 'No microphone found',
   'mic.empty.body':
     'Plug a microphone in, or update the FluidEQ Engine so it can list them.',

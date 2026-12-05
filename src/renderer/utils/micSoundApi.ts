@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /** Each microphone's sound, between the Mic tab and main (`ipc/micSound.ts`). */
 
 import ChannelEnum from 'common/channels';
+import type { IMicFacts } from 'common/micFacts';
 import type {
   IMicSoundEntry,
   IMicSoundFile,
@@ -44,6 +45,16 @@ export const getMicEffects = (guid: string): Promise<TMicEffects> =>
     [guid],
     buildResponseHandler<TMicEffects>((result, resolve) => resolve(result)),
   );
+
+/** What Windows does with one mic; null where it could not be asked. */
+export const getMicFacts = (guid: string): Promise<IMicFacts | null> =>
+  sendRequest<IMicFacts | false>(
+    ChannelEnum.GET_MIC_FACTS,
+    [guid],
+    buildResponseHandler<IMicFacts | false>((result, resolve) =>
+      resolve(result),
+    ),
+  ).then((facts) => facts || null);
 
 export const selectMic = (guid: string): Promise<boolean> =>
   sendRequest<boolean>(

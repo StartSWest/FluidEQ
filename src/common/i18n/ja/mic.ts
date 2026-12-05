@@ -224,6 +224,53 @@ export default {
   'mic.own.working': 'Windows を待っています…',
   'mic.own.declined': 'Windows が許可しなかったため、何も変わっていません。',
   'mic.own.failed': 'このマイクでは変更できませんでした。',
+  'mic.around.group': 'Windows 側でこのマイクに関わるもの',
+  'mic.around.warn': 'Windows：確認が必要 {count} 件',
+  'mic.around.asking': 'Windows に問い合わせ中…',
+  'mic.around.unread':
+    'このマイクについて Windows に問い合わせできませんでした。',
+  'mic.around.source':
+    'これらは Windows 自身の設定です。FluidEQ は読み取るだけで、変更はしません。',
+  'mic.around.again': 'もう一度確認',
+  'mic.around.muted': 'Windows でミュート中',
+  'mic.around.muted.body':
+    'Windows はこのマイクから何も録音していません。Windows のサウンド設定でミュートを解除してください。',
+  'mic.around.silent': 'Windows でレベルが 0',
+  'mic.around.silent.body':
+    'Windows はこのマイクをレベル 0 で録音しています。Windows のサウンド設定で上げてください。',
+  'mic.around.handsFree': 'Bluetooth の通話モード',
+  'mic.around.handsFree.body':
+    'これは Bluetooth ヘッドセットのマイクです。どれかのアプリが録音している間、ヘッドセットは通話モードに切り替わります。FluidEQ が何をしても、マイクの音は狭くなり、ヘッドホンは通話品質に下がります。別のマイクを使えば、ヘッドホンは本来の音質のままです。',
+  'mic.around.listen': '「このデバイスを聴く」がオン',
+  'mic.around.listen.body':
+    'Windows がこのマイクをスピーカーやヘッドホンから再生しているため、自分の声が遅れて聞こえます。',
+  'mic.around.notDefault': 'Windows の既定のマイクではありません',
+  'mic.around.notDefault.body':
+    'マイクを選べないアプリは、このマイクではなく {name} を録音します。',
+  'mic.around.notDefaultForCalls': '通話用の既定のマイクではありません',
+  'mic.around.notDefaultForCalls.body':
+    '「既定」のままの通話アプリは、このマイクではなく {name} を録音します。',
+  'mic.around.boost': 'マイク ブースト：+{db} dB',
+  'mic.around.boost.body':
+    'ドライバーが何よりも先に加え、声と一緒に部屋のノイズも持ち上げます。マイクがサーッと鳴るなら下げてください。',
+  'mic.around.automaticGain': 'ドライバーの自動ゲインがオン',
+  'mic.around.automaticGain.body':
+    'ドライバーが FluidEQ の「声のレベル」の前で、レベルを自分で動かします。レベラーが 2 つあると音が波打ちます。1 つだけにしてください。',
+  'mic.around.apps': '今録音しているアプリ：{apps}',
+  'mic.around.apps.body':
+    'どのアプリも FluidEQ の後の声を聞きます。アプリ自身のノイズ抑制、エコー キャンセル、自動ゲインは二重にかかります。アプリ側でオフにしてください。',
+  'mic.around.callsMute': '通話中は他の音がすべてミュート',
+  'mic.around.callsMute.body':
+    'Windows は通話を検出している間、ゲームや音楽をミュートします。Windows のサウンド設定の「通信」にあります。',
+  'mic.around.callsDown': '通話中は他の音が {percent}% 下がる',
+  'mic.around.callsDown.body':
+    'Windows は通話を検出している間、ゲームや音楽の音量を下げます。Windows のサウンド設定の「通信」にあります。',
+  'mic.around.exclusive': 'アプリがこのマイクを独占できます',
+  'mic.around.exclusive.body':
+    'アプリが排他モードで録音している間、Windows はエフェクトを一切かけません。FluidEQ のものも同じです。Windows のマイクの詳細設定にあります。',
+  'mic.around.inside': 'マイク本体またはメーカーのアプリの中',
+  'mic.around.inside.body':
+    'マイク自身がかける、またはメーカーのアプリがマイクに送るノイズ ゲートや EQ には、Windows からは手が届きません。',
   'mic.empty.title': 'マイクが見つかりません',
   'mic.empty.body':
     'マイクを接続するか、一覧を表示できるよう FluidEQ Engine を更新してください。',

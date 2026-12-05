@@ -58,6 +58,7 @@ import type {
 // Type only, so the renderer bundle never pulls `child_process` in behind the
 // engine setup helper's module.
 import type { IEngineSetupResult } from 'main/engineSetup';
+import type { IMicFacts } from 'common/micFacts';
 import type { IMicSoundFile } from 'common/micSound';
 
 /**
@@ -259,6 +260,7 @@ export const buildResponseHandler = <
     | IYoursGamingProfile
     | IYoursGamingProfile[]
     | IMicSoundFile
+    | IMicFacts
     | Record<string, string>,
 >(
   resultEvaluator: (

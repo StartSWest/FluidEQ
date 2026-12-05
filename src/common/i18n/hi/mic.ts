@@ -226,6 +226,52 @@ export default {
   'mic.own.working': 'Windows की प्रतीक्षा…',
   'mic.own.declined': 'Windows ने अनुमति नहीं दी, इसलिए कुछ नहीं बदला।',
   'mic.own.failed': 'इस माइक पर इसे बदला नहीं जा सका।',
+  'mic.around.group': 'Windows में, इस माइक के आसपास',
+  'mic.around.warn': 'Windows: देखने के लिए {count}',
+  'mic.around.asking': 'Windows से पूछा जा रहा है…',
+  'mic.around.unread': 'इस माइक के बारे में Windows से पूछा नहीं जा सका।',
+  'mic.around.source':
+    'ये Windows की अपनी सेटिंग्स हैं। FluidEQ इन्हें पढ़ता है और कोई नहीं बदलता।',
+  'mic.around.again': 'फिर से देखें',
+  'mic.around.muted': 'Windows में म्यूट है',
+  'mic.around.muted.body':
+    'Windows इस माइक से कुछ भी रिकॉर्ड नहीं कर रहा। Windows की साउंड सेटिंग्स में इसे अनम्यूट करें।',
+  'mic.around.silent': 'Windows में स्तर 0 पर है',
+  'mic.around.silent.body':
+    'Windows इस माइक को शून्य स्तर पर रिकॉर्ड कर रहा है। Windows की साउंड सेटिंग्स में इसे बढ़ाएँ।',
+  'mic.around.handsFree': 'Bluetooth कॉल मोड',
+  'mic.around.handsFree.body':
+    'यह एक Bluetooth हेडसेट का माइक है। जब तक कोई ऐप इसे रिकॉर्ड करता है, हेडसेट कॉल मोड में चला जाता है: FluidEQ कुछ भी करे, माइक की आवाज़ संकरी हो जाती है और हेडफ़ोन कॉल की क्वालिटी पर आ जाते हैं। अलग माइक के साथ हेडफ़ोन पूरी क्वालिटी पर रहते हैं।',
+  'mic.around.listen': '“इस डिवाइस को सुनें” चालू है',
+  'mic.around.listen.body':
+    'Windows इस माइक को आपके स्पीकर या हेडफ़ोन पर बजा रहा है, इसलिए आप खुद को देर से सुनते हैं।',
+  'mic.around.notDefault': 'Windows का डिफ़ॉल्ट माइक नहीं है',
+  'mic.around.notDefault.body':
+    'जो ऐप आपको चुनने नहीं देते, वे इसे नहीं, {name} को रिकॉर्ड करते हैं।',
+  'mic.around.notDefaultForCalls': 'कॉल के लिए डिफ़ॉल्ट माइक नहीं है',
+  'mic.around.notDefaultForCalls.body':
+    '“डिफ़ॉल्ट” पर छोड़े गए कॉल ऐप इसे नहीं, {name} को रिकॉर्ड करते हैं।',
+  'mic.around.boost': 'माइक बूस्ट: +{db} dB',
+  'mic.around.boost.body':
+    'ड्राइवर इसे सबसे पहले जोड़ता है, और यह आपकी आवाज़ के साथ कमरे का शोर भी उठाता है। माइक में सरसराहट हो तो इसे घटाएँ।',
+  'mic.around.automaticGain': 'ड्राइवर का ऑटोमैटिक गेन चालू है',
+  'mic.around.automaticGain.body':
+    'ड्राइवर FluidEQ के वॉइस लेवल से पहले स्तर को खुद बदलता है। दो लेवलर आवाज़ को ऊपर-नीचे करते हैं: एक ही रखें।',
+  'mic.around.apps': 'अभी इसे रिकॉर्ड कर रहे हैं: {apps}',
+  'mic.around.apps.body':
+    'हर ऐप आपकी आवाज़ FluidEQ के बाद सुनता है। ऐप का अपना नॉइज़ सप्रेशन, इको कैंसलेशन या ऑटोमैटिक गेन तब दूसरी बार काम करता है: उसे वहीं बंद करें।',
+  'mic.around.callsMute': 'कॉल में बाकी हर आवाज़ म्यूट हो जाती है',
+  'mic.around.callsMute.body':
+    'Windows कॉल का पता चलने पर गेम और संगीत को म्यूट कर देता है। यह Windows की साउंड सेटिंग्स में संचार के अंतर्गत है।',
+  'mic.around.callsDown': 'कॉल में बाकी हर आवाज़ {percent}% कम हो जाती है',
+  'mic.around.callsDown.body':
+    'Windows कॉल का पता चलने पर गेम और संगीत की आवाज़ कम कर देता है। यह Windows की साउंड सेटिंग्स में संचार के अंतर्गत है।',
+  'mic.around.exclusive': 'कोई ऐप इस माइक को सिर्फ़ अपने लिए ले सकता है',
+  'mic.around.exclusive.body':
+    'जब तक कोई ऐप इसे एक्सक्लूसिव मोड में रिकॉर्ड करता है, Windows इस पर कोई इफ़ेक्ट नहीं चलाता, FluidEQ के भी नहीं। यह Windows में माइक की उन्नत सेटिंग्स में है।',
+  'mic.around.inside': 'माइक के अंदर या उसके निर्माता के ऐप में',
+  'mic.around.inside.body':
+    'जो नॉइज़ गेट या EQ माइक खुद लगाता है, या उसके निर्माता का ऐप उसमें भेजता है, वह Windows की किसी भी चीज़ की पहुँच से बाहर है।',
   'mic.empty.title': 'कोई माइक्रोफ़ोन नहीं मिला',
   'mic.empty.body':
     'माइक्रोफ़ोन लगाएँ, या FluidEQ Engine अपडेट करें ताकि वह उन्हें दिखा सके।',

@@ -1213,6 +1213,25 @@ Out-String` (or any other capture) is what actually waits for it and shows
   placeholder company ("Windows (R) Win 7 DDK provider") is never the maker.
   Only an endpoint `list_capture_endpoints` finds is accepted: an output has
   a switch of its own, below, with rules a microphone's does not need.
+- **What Windows does with a microphone outside its effect lists is read,
+  shown and never switched** (Ivan, 2026-12-04: "not sure if we need those
+  switches"). `windows-mic-facts.ps1` reads, per mic: the default and the
+  default-for-calls microphone (Windows keeps two), a Bluetooth hands-free
+  mic by its bus name (`BTHHF...`), level and mute, "Listen to this device",
+  whether an app may take it in exclusive mode, the apps recording it now
+  (this app left out by its own program path), the call ducking setting,
+  and a boost or automatic gain in the driver. The driver's parts are
+  walked with `EnumPartsOutgoing` from the jack: a capture endpoint plugs
+  in at the jack and `EnumPartsIncoming` finds nothing. A boost is a level
+  part that cannot go under 0 dB, never a part's name, which is the
+  driver's and translated. `micNotes` (`common/micFacts.ts`) makes a row
+  only from a fact that was read; the rows stand last in the Mic's
+  own-effects card (`MicAroundBand`), and the ones that stop or spoil the
+  voice also light the rail's own-effects row. `GET_MIC_FACTS` answers
+  `false` for unread, because the bridge's reply types carry no null. It
+  is asked on a mic change, on the window taking focus and on "Look
+  again", never on the engine's status changing: each ask is a PowerShell
+  of about a second.
 - **An output's own effects come off on the Output card's switch, and the
   edit follows the generation the engine sits in** (Ivan, 2026-12-02: "same
   way we were able to disable mic brand FX ... THX or what ever thing comes
