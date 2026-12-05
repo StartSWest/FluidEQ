@@ -156,6 +156,7 @@ export const SETTING_STEMS: readonly string[] = [
   'fluideq.library.browseMode',
   // The details table's columns, and which tab the right pane stands on.
   'fluideq.library.columns',
+  'fluideq.library.columnWidths',
   'fluideq.library.paneTab',
   // The shelf rail's dragged width, and whether it is pinned open or folded
   // to its glyphs.
@@ -227,6 +228,8 @@ export const SETTING_STEMS: readonly string[] = [
   // playlists, queue and projects — is never touched.
   'fluideq.workspaceTab',
   'fluideq.dsp.openSection',
+  // Whether the Output card's own-effects list is unfolded under its switch.
+  'fluideq.outputOwnEffects.open',
   // The EQ page's open tab under its graph: the bands, the preset, the Tone.
   'fluideq.eqLayerTab',
   'fluideq.plusPlace',

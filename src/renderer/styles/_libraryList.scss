@@ -236,6 +236,55 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   .library-list__col.is-sorted {
     color: $text-primary;
   }
+
+  // The line a heading's width is dragged by stands on its trailing edge.
+  .library-list__col[data-column] {
+    position: relative;
+  }
+}
+
+// A 9px grip (a hairline is too thin to catch) drawing a 1px line: faint
+// while the pointer is anywhere on the headings, so the reader can see the
+// widths can be dragged, and the accent under the pointer, while it is
+// dragged and when the keyboard is on it.
+.library-list__resize {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+
+  &::after {
+    position: absolute;
+    top: 9px;
+    right: 0;
+    bottom: 7px;
+    width: 1px;
+    background: $studio-hair;
+    content: '';
+    opacity: 0;
+    transition:
+      opacity 120ms ease,
+      background-color 120ms ease;
+  }
+
+  .library-list__header:hover &::after {
+    opacity: 1;
+  }
+
+  &:hover::after,
+  &:focus-visible::after,
+  &.is-dragging::after {
+    width: 2px;
+    background: $secondary-light;
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
 }
 
 .library-list__sort-label {

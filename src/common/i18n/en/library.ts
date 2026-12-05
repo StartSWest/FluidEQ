@@ -75,6 +75,8 @@ const library = {
   'library.column.format': 'Format',
   'library.column.plays': 'Plays',
   'library.columns.choose': 'Choose columns',
+  'library.columns.resize':
+    'Drag to resize {column}. Double-click to reset the widths.',
   'library.kind.album': 'Album',
   'library.kind.artist': 'Artist',
   'library.kind.genre': 'Genre',

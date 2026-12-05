@@ -79,6 +79,8 @@ const library: Partial<Dictionary> = {
   'library.column.format': 'Formato',
   'library.column.plays': 'Escuchas',
   'library.columns.choose': 'Elegir columnas',
+  'library.columns.resize':
+    'Arrastra para cambiar el ancho de {column}. Doble clic para restablecer los anchos.',
   'library.kind.album': 'Álbum',
   'library.kind.artist': 'Artista',
   'library.kind.genre': 'Género',

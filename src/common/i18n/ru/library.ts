@@ -80,6 +80,8 @@ const library: Partial<Dictionary> = {
   'library.column.format': 'Формат',
   'library.column.plays': 'Прослушивания',
   'library.columns.choose': 'Выбрать столбцы',
+  'library.columns.resize':
+    'Перетащите, чтобы изменить ширину столбца «{column}». Двойной щелчок сбрасывает ширину.',
   'library.kind.album': 'Альбом',
   'library.kind.artist': 'Исполнитель',
   'library.kind.genre': 'Жанр',

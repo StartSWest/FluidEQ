@@ -88,28 +88,59 @@ export const NUMERIC_COLUMNS: ReadonlySet<TLibraryColumn> = new Set([
  * a narrow table cuts the longest with an ellipsis, the whole word on its
  * tooltip, as a file manager's headings do.
  */
-const TRACKS: Record<TLibraryColumn, string> = {
-  artist: 'minmax(0, 1.8fr)',
-  album: 'minmax(0, 2fr)',
-  sound: 'minmax(0, 1.4fr)',
-  year: 'minmax(72px, 0.8fr)',
-  genre: 'minmax(0, 1.2fr)',
-  format: 'minmax(80px, 1.6fr)',
-  plays: 'minmax(84px, 1fr)',
-  time: 'minmax(80px, 0.8fr)',
+const TRACK_FLOORS: Record<TLibraryColumn, number> = {
+  artist: 0,
+  album: 0,
+  sound: 0,
+  year: 72,
+  genre: 0,
+  format: 80,
+  plays: 84,
+  time: 80,
 };
 
-/** `#`, Title, the chosen columns in their fixed order, the chooser. */
-export const columnTemplate = (columns: readonly TLibraryColumn[]): string =>
+/** A column whose width the reader can drag: Title and every chosen one. */
+export type TSizedColumn = 'title' | TLibraryColumn;
+
+/** Each column's share of the table, as dragged; absent, the design's. */
+export type TColumnShares = Readonly<Partial<Record<TSizedColumn, number>>>;
+
+export const DEFAULT_SHARES: Readonly<Record<TSizedColumn, number>> = {
+  title: 2.5,
+  artist: 1.8,
+  album: 2,
+  sound: 1.4,
+  year: 0.8,
+  genre: 1.2,
+  format: 1.6,
+  plays: 1,
+  time: 0.8,
+};
+
+const track = (floor: number, share: number) =>
+  `minmax(${floor === 0 ? '0' : `${floor}px`}, ${share}fr)`;
+
+/**
+ * `#`, Title, the chosen columns in their fixed order, the chooser. A
+ * dragged width is a share like the design's own, never pixels: the columns
+ * then always fill the table exactly, at any window size and with any
+ * column shown or hidden.
+ */
+export const columnTemplate = (
+  columns: readonly TLibraryColumn[],
+  shares: TColumnShares = {},
+): string =>
   [
     '44px',
-    'minmax(0, 2.5fr)',
-    ...columns.map((column) => TRACKS[column]),
+    track(0, shares.title ?? DEFAULT_SHARES.title),
+    ...columns.map((column) =>
+      track(TRACK_FLOORS[column], shares[column] ?? DEFAULT_SHARES[column]),
+    ),
     '34px',
   ].join(' ');
 
 /** The least a column can be read in, for deciding what fits. */
-const MIN_WIDTHS: Record<TLibraryColumn, number> = {
+export const MIN_WIDTHS: Record<TLibraryColumn, number> = {
   artist: 120,
   album: 120,
   sound: 110,

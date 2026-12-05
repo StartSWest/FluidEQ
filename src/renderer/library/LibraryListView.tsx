@@ -52,12 +52,16 @@ import type { ILibraryList } from './useLibraryList';
 import { useListWindow } from './useListWindow';
 import usePlaylistCovers from './usePlaylistCovers';
 import LibraryColumnChooser from './LibraryColumnChooser';
+import LibraryColumnResizer from './LibraryColumnResizer';
+import { useLibraryColumnShares } from './libraryColumnWidths';
 import {
   COLUMN_LABEL_KEYS as TABLE_COLUMN_LABEL_KEYS,
   COLUMN_SORTS,
   columnTemplate,
+  DEFAULT_SHARES,
   fitColumns,
   NUMERIC_COLUMNS,
+  type TSizedColumn,
   useLibraryColumns,
 } from './libraryColumns';
 import { countText } from './libraryFormat';
@@ -219,6 +223,7 @@ const LibraryListView = ({
   /** Songs are the details table; every other shelf lists what it groups. */
   const isSongTable = browseMode === 'song';
   const { columns, toggleColumn } = useLibraryColumns();
+  const columnShares = useLibraryColumnShares();
   /** The table's width, so a narrow one shows the columns that fit. */
   const tableRef = useRef<HTMLDivElement | null>(null);
   const [tableWidth, setTableWidth] = useState(0);
@@ -556,6 +561,17 @@ const LibraryListView = ({
       </span>
     ) : null;
 
+  /** The sized columns on screen: the last has no line to drag, because
+   * nothing after it could take what it gives. */
+  const lastSized: TSizedColumn =
+    shownColumns[shownColumns.length - 1] ?? 'title';
+  const shareOf = (column: TSizedColumn) =>
+    columnShares[column] ?? DEFAULT_SHARES[column];
+  const sharesShown = shownColumns.reduce(
+    (sum, column) => sum + shareOf(column),
+    shareOf('title'),
+  );
+
   /** A header cell that orders the table when pressed, or a plain label
    * where nothing orders by it (or where the table's order is its own). */
   const headerCell = (
@@ -563,6 +579,7 @@ const LibraryListView = ({
     key: TLibrarySort | undefined,
     extraClass?: string,
     hint?: string,
+    sized?: TSizedColumn,
   ) => {
     const isActive =
       onSort !== undefined &&
@@ -579,6 +596,7 @@ const LibraryListView = ({
         // A heading longer than its column (Russian's "Plays" in a narrow
         // table) is cut with an ellipsis; the whole word is on the tooltip.
         title={hint ?? label}
+        data-column={sized}
       >
         {onSort && key !== undefined ? (
           <button
@@ -591,6 +609,13 @@ const LibraryListView = ({
           </button>
         ) : (
           <span className="library-list__sort-label">{label}</span>
+        )}
+        {sized !== undefined && sized !== lastSized && (
+          <LibraryColumnResizer
+            column={sized}
+            label={t('library.columns.resize', { column: label })}
+            percent={(shareOf(sized) * 100) / sharesShown}
+          />
         )}
       </span>
     );
@@ -616,7 +641,13 @@ const LibraryListView = ({
         'library-list__col--no is-numeric',
         t(COLUMN_LABEL_KEYS.trackNo),
       )}
-      {headerCell(columnHeader('title'), 'title', 'library-list__col--title')}
+      {headerCell(
+        columnHeader('title'),
+        'title',
+        'library-list__col--title',
+        undefined,
+        'title',
+      )}
       {shownColumns.map((column) =>
         headerCell(
           t(TABLE_COLUMN_LABEL_KEYS[column]),
@@ -624,6 +655,8 @@ const LibraryListView = ({
           `library-list__col--${column}${
             NUMERIC_COLUMNS.has(column) ? ' is-numeric' : ''
           }`,
+          undefined,
+          column,
         ),
       )}
       <span
@@ -878,7 +911,7 @@ const LibraryListView = ({
       style={
         isSongTable
           ? ({
-              '--library-columns': columnTemplate(shownColumns),
+              '--library-columns': columnTemplate(shownColumns, columnShares),
             } as CSSProperties)
           : undefined
       }

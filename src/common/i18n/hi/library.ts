@@ -77,6 +77,8 @@ const library: Partial<Dictionary> = {
   'library.column.format': 'फ़ॉर्मैट',
   'library.column.plays': 'प्ले',
   'library.columns.choose': 'कॉलम चुनें',
+  'library.columns.resize':
+    '{column} की चौड़ाई बदलने के लिए खींचें। चौड़ाइयाँ रीसेट करने के लिए डबल-क्लिक करें।',
   'library.kind.album': 'एल्बम',
   'library.kind.artist': 'कलाकार',
   'library.kind.genre': 'शैली',

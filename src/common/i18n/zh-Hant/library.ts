@@ -56,6 +56,7 @@ const library = {
   'library.column.format': '格式',
   'library.column.plays': '播放次數',
   'library.columns.choose': '選擇欄位',
+  'library.columns.resize': '拖曳以調整「{column}」的寬度。按兩下可重設欄寬。',
   'library.kind.album': '專輯',
   'library.kind.artist': '演出者',
   'library.kind.genre': '類型',

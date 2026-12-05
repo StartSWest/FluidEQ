@@ -80,6 +80,8 @@ const library: Partial<Dictionary> = {
   'library.column.format': 'Format',
   'library.column.plays': 'Écoutes',
   'library.columns.choose': 'Choisir les colonnes',
+  'library.columns.resize':
+    'Faites glisser pour redimensionner {column}. Double-cliquez pour rétablir les largeurs.',
   'library.kind.album': 'Album',
   'library.kind.artist': 'Artiste',
   'library.kind.genre': 'Genre',

@@ -80,6 +80,8 @@ const library: Partial<Dictionary> = {
   'library.column.format': '形式',
   'library.column.plays': '再生回数',
   'library.columns.choose': '列を選択',
+  'library.columns.resize':
+    'ドラッグして{column}の幅を変更。ダブルクリックで幅をリセット。',
   'library.kind.album': 'アルバム',
   'library.kind.artist': 'アーティスト',
   'library.kind.genre': 'ジャンル',

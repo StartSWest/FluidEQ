@@ -76,6 +76,7 @@ const library: Partial<Dictionary> = {
   'library.column.format': '格式',
   'library.column.plays': '播放次数',
   'library.columns.choose': '选择列',
+  'library.columns.resize': '拖动以调整“{column}”的宽度。双击可重置列宽。',
   'library.kind.album': '专辑',
   'library.kind.artist': '艺人',
   'library.kind.genre': '流派',
