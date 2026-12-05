@@ -13,6 +13,15 @@ import {
   type TSharedPresetFetchOutcome,
 } from '../common/presetShare/sharedPresetLink';
 import {
+  FETCH_SHARED_GAMING,
+  GAMING_LINK_ARRIVED,
+  GAMING_LINK_TAKE,
+  SHARE_GAMING_LINK,
+  isSharedGamingId,
+  type TShareGamingLinkOutcome,
+  type TSharedGamingFetchOutcome,
+} from '../common/gamingShare/sharedGamingLink';
+import {
   REPORT_SHARED_PRESET,
   type TPresetRatingAct,
   type TPresetReportReason,
@@ -41,6 +50,25 @@ export const presetLinkBridge = {
     ipcRenderer.invoke(SHARE_PRESET_LINK, name, code),
   fetchSharedPreset: (id: string): Promise<TSharedPresetFetchOutcome> =>
     ipcRenderer.invoke(FETCH_SHARED_PRESET, id),
+  // The same four for a shared Gaming profile (`fluideq.com/g/<id>`).
+  takeGamingLink: async (): Promise<string | undefined> => {
+    const id: unknown = await ipcRenderer.invoke(GAMING_LINK_TAKE);
+    return isSharedGamingId(id) ? id : undefined;
+  },
+  onGamingLink: (listener: () => void) => {
+    const handler = () => listener();
+    ipcRenderer.on(GAMING_LINK_ARRIVED, handler);
+    return () => {
+      ipcRenderer.removeListener(GAMING_LINK_ARRIVED, handler);
+    };
+  },
+  shareGamingLink: (
+    name: string,
+    code: string,
+  ): Promise<TShareGamingLinkOutcome> =>
+    ipcRenderer.invoke(SHARE_GAMING_LINK, name, code),
+  fetchSharedGaming: (id: string): Promise<TSharedGamingFetchOutcome> =>
+    ipcRenderer.invoke(FETCH_SHARED_GAMING, id),
   // A report on it (`ipc/sharedPresetRatings.ts`); its likes and reviews
   // are its forum post's.
   reportPreset: (

@@ -22,7 +22,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // "where is the line you promised on the mockup"). On the playing editor
 // too: the rail is the same index whether the game's sound is on or not.
 .gaming-panel__body > .gaming-editor {
-  padding-inline-start: 24px;
+  // The DSP stage's own inset from its rail's hairline (`GamingLab.scss`).
+  padding-inline-start: 16px;
   border-inline-start: 1px solid $studio-hair;
 }
 

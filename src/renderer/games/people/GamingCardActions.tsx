@@ -9,9 +9,7 @@ import { useFluidEqContext } from '../../utils/FluidEqContext';
 import { addGamingProfile } from '../../utils/gamingShareApi';
 import { useTranslation } from '../../utils/I18nContext';
 import { sayGamingProfilesChanged } from '../useGamingData';
-import type { TGamingDetailsSubject } from './GamingProfileDetails';
 import type { IGamingPeopleProfile } from './gamingPeople';
-import GamingShareMenu from './GamingShareMenu';
 import { tryOnGame, useGamingTrial } from './gamingTrial';
 
 /** The game a shared profile can be tried on now: the one being played. */
@@ -21,27 +19,24 @@ export interface IGamingTryTarget {
   isLoaded: boolean;
 }
 
-interface IGamingDetailsActionsProps {
-  subject: TGamingDetailsSubject;
+interface IGamingPeopleActionsProps {
+  shared: IGamingPeopleProfile;
   yours: readonly IYoursGamingProfile[];
   tryTarget?: IGamingTryTarget;
-  onUse: (profileId: string) => void;
   onUseShared: (shared: IGamingPeopleProfile) => void;
 }
 
 /**
- * The details panel's presses (frame 2 of the mockup): Use for a game is the
- * recommended one everywhere and wears the loud style; beside it a shared
- * profile offers Add to Yours and Try on the game being played, and one of
- * the listener's own offers Share.
+ * A shared profile's presses, on its own card (Ivan, 2026-12-03: the panel
+ * beside the list was taken out, "only put buttons on the cards to share"):
+ * Add to Yours, Try on the game being played, and Use for a game.
  */
-const GamingDetailsActions = ({
-  subject,
+const GamingPeopleActions = ({
+  shared,
   yours,
   tryTarget,
-  onUse,
   onUseShared,
-}: IGamingDetailsActionsProps) => {
+}: IGamingPeopleActionsProps) => {
   const { t } = useTranslation();
   const { setGlobalError } = useFluidEqContext();
   const rack = useDspSettings();
@@ -55,24 +50,6 @@ const GamingDetailsActions = ({
       .finally(() => setBusy(undefined));
   };
 
-  if (subject.kind === 'catalog') {
-    return (
-      <>
-        <button
-          type="button"
-          className="button small"
-          onClick={() => onUse(subject.entry.id)}
-        >
-          {t('gaming.profiles.use')}
-        </button>
-        {subject.own && (
-          <GamingShareMenu profile={subject.own} usedBy={subject.users} />
-        )}
-      </>
-    );
-  }
-
-  const { shared } = subject;
   // In Yours already when a listed profile of the listener's came from this
   // very post: a second Add would only make a second copy of one sound.
   const isInYours = yours.some(
@@ -85,13 +62,6 @@ const GamingDetailsActions = ({
 
   return (
     <>
-      <button
-        type="button"
-        className="button small"
-        onClick={() => onUseShared(shared)}
-      >
-        {t('gaming.profiles.use')}
-      </button>
       <button
         type="button"
         className={`button small subtle${busy === 'add' ? ' is-running' : ''}`}
@@ -124,8 +94,15 @@ const GamingDetailsActions = ({
             : t('gaming.details.tryOn', { game: tryTarget.game.name })}
         </button>
       )}
+      <button
+        type="button"
+        className="button small subtle"
+        onClick={() => onUseShared(shared)}
+      >
+        {t('gaming.profiles.use')}
+      </button>
     </>
   );
 };
 
-export default GamingDetailsActions;
+export default GamingPeopleActions;

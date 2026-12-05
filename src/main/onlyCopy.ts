@@ -22,8 +22,11 @@ import log from 'electron-log';
 import { sweepAbandonedWrites } from './asyncWriter';
 import { appLinkInArgs, appLinkOf, deliverAppLink } from './appLinks';
 import {
+  gamingLinkIdOf,
+  gamingLinkInArgs,
   presetLinkIdOf,
   presetLinkInArgs,
+  receiveGamingLink,
   receivePresetLink,
 } from './presetLinks';
 import { karaokeMakerDraftDir } from './karaokeMakerStorage';
@@ -48,7 +51,10 @@ export interface IOnlyCopyDeps {
  */
 export const linksInLaunch = (argv: readonly string[]): string[] =>
   argv.filter(
-    (arg) => appLinkOf(arg) !== undefined || presetLinkIdOf(arg) !== undefined,
+    (arg) =>
+      appLinkOf(arg) !== undefined ||
+      presetLinkIdOf(arg) !== undefined ||
+      gamingLinkIdOf(arg) !== undefined,
   );
 
 /**
@@ -68,7 +74,11 @@ const takeLaunchLinks = (argv: readonly string[]): boolean => {
   if (preset) {
     receivePresetLink(preset);
   }
-  return link !== undefined || preset !== undefined;
+  const gaming = gamingLinkInArgs(argv);
+  if (gaming) {
+    receiveGamingLink(gaming);
+  }
+  return link !== undefined || preset !== undefined || gaming !== undefined;
 };
 
 const bringForward = (mainWindow: BrowserWindow | null) => {

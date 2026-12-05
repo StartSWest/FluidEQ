@@ -63,6 +63,8 @@ export default {
     'La copie de {profile} propre à ce jeu. Ajusté : {parts}. Le profil lui-même reste intact.',
   'gaming.status.tunedNamed':
     '{copy} : la copie de {profile} propre à ce jeu. Ajusté : {parts}. Le profil lui-même reste intact.',
+  'gaming.status.gone':
+    'Le profil dont ce jeu est parti a été supprimé. Son son reste avec ce jeu ; Enregistrer comme nouveau profil en refait un profil.',
   'gaming.status.same':
     'Identique au profil. Ce que vous changez ici reste avec ce jeu ; le profil lui-même ne change jamais.',
   'gaming.rail.game': 'Jeu',

@@ -285,11 +285,15 @@ describe('the frozen base', () => {
       path.join(__dirname, '../../../common/gamingShare/gamingShareBase1.json'),
       'utf8',
     );
+    // Its content, not its text: the commit hook's formatter rewrites the
+    // file's layout, and a code is read against the parsed values alone. The
+    // first pin was of the text before the formatter had run, and failed on
+    // the very commit that landed it.
     const digest = createHash('sha256')
-      .update(text.replace(/\r\n/g, '\n'))
+      .update(JSON.stringify(JSON.parse(text)))
       .digest('hex');
     expect(digest).toBe(
-      '1c33b2d4d126c41ea1322f457a3c799d3ea832ec3042960ae9cacfa0d04f2e23',
+      '251429d6b6a095500e0f156cdc63b617d2bc044d0067d0445aa3a57d5e2c6e02',
     );
   });
 });

@@ -5,6 +5,7 @@ import {
   clampGain,
   clampQuality,
   FilterTypeEnum,
+  type IEqCuts,
   type IFiltersMap,
   type IGraphicEqPoint,
 } from '../constants';
@@ -16,6 +17,7 @@ import {
 } from '../dsp/chain';
 import { portableDspChainSettings } from '../dsp/dspChainPresetFile';
 import { GAME_OWN_CURVE_ID, isGameCurveVoicing } from '../dsp/gameCurves';
+import { hasEqCut, toEqCuts } from '../eqCuts';
 import { gamingProfileName } from '../gaming';
 import {
   diffFromBase,
@@ -41,6 +43,11 @@ import GAMING_BASE_V1 from './gamingShareBase1.json';
  * preset leaves it: the Normalizer and the Master (`portableDspChainSettings`),
  * and the Room's head and bass management, which fit somebody's ears and
  * speakers and nothing about the game.
+ *
+ * The low and high cut travel too, as the two slopes the Tone tab's dials
+ * set: they are part of how the profile sounds and fit nobody's ears or
+ * speakers in particular. Bands and Tone added to a game from the EQ page
+ * are in the curve by the time a code is made (`gamingShareSound.ts`).
  *
  * Two things travel only when asked. The Room, which a poster may keep to
  * themselves, and the headphone correction, which is left out by default
@@ -105,6 +112,8 @@ export interface ISharedGamingProfile {
   dsp: IDspSettings;
   curve?: ISharedGamingCurve;
   headphone?: ISharedHeadphone;
+  /** The low and high cut, while either is on. */
+  cuts?: IEqCuts;
   /** The games it was tuned on, as the poster's Gaming Lab named them. */
   madeFor: string[];
 }
@@ -120,6 +129,8 @@ export interface IGamingShareInput {
     points?: IGraphicEqPoint[];
   };
   headphone?: { bands: IShareBand[]; points?: IGraphicEqPoint[] };
+  /** The low and high cut as they are heard. */
+  cuts?: IEqCuts;
   madeFor: readonly string[];
   /** The Room travels; off, the profile arrives with the Room off. */
   includeRoom: boolean;
@@ -253,6 +264,11 @@ export const encodeGamingShareCode = async (
           },
         }
       : {}),
+    // Slopes, low then high. A FluidEQ from before the cuts travelled reads
+    // the rest and passes over this key.
+    ...(hasEqCut(input.cuts) && input.cuts
+      ? { x: [input.cuts.low, input.cuts.high] }
+      : {}),
     ...(madeFor.length > 0 ? { g: madeFor } : {}),
   });
   const packed = await through(
@@ -363,6 +379,12 @@ const readHeadphone = (value: unknown): ISharedHeadphone | undefined => {
   return { filters, ...(points.length > 0 ? { graphicEq: points } : {}) };
 };
 
+/** The cuts as the dials can set them (`toEqCuts`), or none. */
+const readCuts = (value: unknown): IEqCuts | undefined =>
+  Array.isArray(value) && value.length === 2
+    ? toEqCuts({ low: value[0], high: value[1] })
+    : undefined;
+
 /** The profile inside `text`, checked and clamped, or why there is none. */
 export const readGamingShareCode = async (
   text: string,
@@ -420,6 +442,7 @@ export const readGamingShareCode = async (
   );
   const curve = readCurve(parsed.c);
   const headphone = readHeadphone(parsed.h);
+  const cuts = readCuts(parsed.x);
   return {
     ok: true,
     profile: {
@@ -427,6 +450,7 @@ export const readGamingShareCode = async (
       dsp: { ...rack, room: roomWithoutListener(rack.room) },
       ...(curve ? { curve } : {}),
       ...(headphone ? { headphone } : {}),
+      ...(cuts ? { cuts } : {}),
       madeFor: cleanMadeFor(Array.isArray(parsed.g) ? parsed.g : []),
     },
   };

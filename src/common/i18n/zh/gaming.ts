@@ -58,6 +58,8 @@ export default {
     '这个游戏的 {profile} 副本。已调整：{parts}。配置本身未被改动。',
   'gaming.status.tunedNamed':
     '{copy}：这个游戏的 {profile} 副本。已调整：{parts}。配置本身未被改动。',
+  'gaming.status.gone':
+    '这个游戏所基于的配置已被删除。它的声音仍留在这个游戏中；“另存为新配置”可以再次把它存为配置。',
   'gaming.status.same':
     '与配置相同。你在这里的任何更改都只属于这个游戏；配置本身永远不会改变。',
   'gaming.rail.game': '游戏',

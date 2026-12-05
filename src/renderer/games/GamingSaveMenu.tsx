@@ -27,7 +27,12 @@ interface IGamingSaveMenuProps {
    * on, or a Community profile is being tried.
    */
   onEdit?: (own: boolean) => void;
-  onReset: () => void;
+  /**
+   * The copy made again from its profile. Absent when the profile was
+   * deleted: there is nothing to start again from, and the press read a
+   * file that is gone ("Failed to read or modify preset files", 2026-12-03).
+   */
+  onReset?: () => void;
   onRename: (name: string) => void;
   onDelete: () => void;
 }
@@ -184,22 +189,24 @@ const GamingSaveMenu = ({
             </>
           )}
           <span className="gaming-save__rule" role="separator" />
-          <button
-            type="button"
-            role="menuitem"
-            className="gaming-save__item"
-            onClick={() => choose(onReset)}
-          >
-            <MenuIcon name="reset" className="gaming-save__icon" />
-            <span className="gaming-save__text">
-              <span className="gaming-save__label">
-                {t('gaming.save.reset', { profile: profileName })}
+          {onReset && (
+            <button
+              type="button"
+              role="menuitem"
+              className="gaming-save__item"
+              onClick={() => choose(onReset)}
+            >
+              <MenuIcon name="reset" className="gaming-save__icon" />
+              <span className="gaming-save__text">
+                <span className="gaming-save__label">
+                  {t('gaming.save.reset', { profile: profileName })}
+                </span>
+                <span className="gaming-save__hint">
+                  {t('gaming.save.resetHint')}
+                </span>
               </span>
-              <span className="gaming-save__hint">
-                {t('gaming.save.resetHint')}
-              </span>
-            </span>
-          </button>
+            </button>
+          )}
           <button
             type="button"
             role="menuitem"

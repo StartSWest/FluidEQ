@@ -62,8 +62,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
   flex-direction: column;
   gap: 18px;
   // The DSP page's column (`.dsp-studio__main`): the Library's 14px over its
-  // bar, 16 at the sides because a stage's plots run to the column's edges.
-  padding: 14px 16px 16px;
+  // bar, 16 at the right because a stage's plots run to the column's edge.
+  // At the left the parts' list stands here, so it takes the DSP rail's own
+  // 10px from the hairline before it, and the game's head lines up with it
+  // (Ivan, 2026-12-03: "still to much left pading" at 16).
+  padding: 14px 16px 16px 10px;
   overflow-x: hidden;
   overflow-y: auto;
   container: gaming-lab / inline-size;
@@ -291,10 +294,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 // *** A game's parts: the stage list beside the editor **********************
 
-// The parts and the editor, parted by air: the DSP page's rail is the page's
-// rail there, and here it is a list inside the page, so no hairline.
+// The parts and the editor stand as the DSP page's rail and stage do: 10px
+// from the chosen row's band to the hairline (the studio rail's own inset),
+// 16px from it to the editor (`.dsp-studio__main`'s). At 24px each side the
+// band stopped well short of the line (Ivan, 2026-12-03: "same spacing than
+// in DSP"), folded or open.
 .gaming-panel__body {
-  gap: 24px;
+  gap: 10px;
 }
 
 // The DSP page's rows (`_dspStudio.scss` draws them for both pages), in
@@ -355,10 +361,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // apart by the Library's hairline where their names were, the lamp sits on
 // its glyph's corner and "tuned" becomes a dot of its colour under it.
 @container gaming-lab (max-width: 760px) {
-  .gaming-panel__body {
-    gap: 14px;
-  }
-
   .gaming-rail {
     width: 36px;
     gap: 0;

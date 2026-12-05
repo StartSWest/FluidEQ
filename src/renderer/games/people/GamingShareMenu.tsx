@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { IYoursGamingProfile } from '../../../common/gaming';
+import type { TranslationKey } from '../../../common/i18n/en';
 import type { TListOutcome } from '../../eq/people/communityListing';
 import listOutcomeKey, {
   isListDone,
@@ -12,6 +13,7 @@ import PresetMenu, {
 import { startGamingTopic } from '../../forum/gamingTopic';
 import { exportGamingProfile } from '../../utils/gamingShareApi';
 import { useTranslation } from '../../utils/I18nContext';
+import { copyGamingLink, type TCopyGamingLinkResult } from './gamingLink';
 import {
   canListGamingProfile,
   choicesOf,
@@ -31,7 +33,21 @@ interface IGamingShareMenuProps {
 type TShareLine =
   | { kind: 'outcome'; outcome: TListOutcome }
   | { kind: 'exported' }
+  | { kind: 'link'; result: TCopyGamingLinkResult }
   | { kind: 'failed' };
+
+/** What Copy link came to, in the presets' own words for it. */
+const LINK_TEXT: Record<TCopyGamingLinkResult, TranslationKey> = {
+  copied: 'presetShare.linkCopied',
+  'not-copied': 'presetShare.export.failed',
+  'signed-out': 'presetShare.linkFailed.signedOut',
+  suspended: 'presetShare.linkFailed.suspended',
+  'rate-limited': 'presetShare.linkFailed.rateLimited',
+  'too-many': 'presetShare.linkFailed.tooMany',
+  'taken-down': 'presetShare.linkFailed.takenDown',
+  invalid: 'presetShare.linkFailed.offline',
+  offline: 'presetShare.linkFailed.offline',
+};
 
 const Caret = () => (
   <svg
@@ -52,9 +68,10 @@ const Caret = () => (
  * longer sounds as its post does) and Take out. What a press came to is said
  * under the button, where the press was.
  *
- * Copy link is drawn and switched off: a link needs the site's short-link
- * page, which is not live yet, and a link that opens nothing is worse than
- * none. It says so in its own line.
+ * Copy link keeps the profile's code on FluidEQ's server under the account
+ * and copies `fluideq.com/g/<id>`, the page that shows the profile and opens
+ * it in FluidEQ (`gamingLink.ts`). It sends what a post would: the choices
+ * the profile last went out with.
  */
 const GamingShareMenu = ({ profile, usedBy }: IGamingShareMenuProps) => {
   const { t } = useTranslation();
@@ -138,9 +155,12 @@ const GamingShareMenu = ({ profile, usedBy }: IGamingShareMenuProps) => {
       key: 'link',
       icon: 'external',
       label: t('gamingShare.menu.link'),
-      detail: t('gamingShare.menu.linkSoon'),
-      isDisabled: true,
-      run: () => undefined,
+      detail: t('gamingShare.menu.linkDetail'),
+      run: () =>
+        run(async () => ({
+          kind: 'link',
+          result: await copyGamingLink(profile, choices),
+        })),
     },
     {
       key: 'export',
@@ -190,6 +210,9 @@ const GamingShareMenu = ({ profile, usedBy }: IGamingShareMenuProps) => {
   } else if (line?.kind === 'exported') {
     said = t('gamingShare.menu.exported');
     isDone = true;
+  } else if (line?.kind === 'link') {
+    said = t(LINK_TEXT[line.result]);
+    isDone = line.result === 'copied';
   } else if (line?.kind === 'failed') {
     said = t('presetCommunity.failed');
   }

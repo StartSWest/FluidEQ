@@ -63,6 +63,8 @@ export default {
     'このゲーム用の {profile} のコピー。調整済み: {parts}。プロファイル自体は変わっていません。',
   'gaming.status.tunedNamed':
     '{copy}: このゲーム用の {profile} のコピー。調整済み: {parts}。プロファイル自体は変わっていません。',
+  'gaming.status.gone':
+    'このゲームの元のプロファイルは削除されました。音はこのゲームに残ります。「新しいプロファイルとして保存」で再びプロファイルにできます。',
   'gaming.status.same':
     'プロファイルと同じです。ここで変えたものはこのゲームにだけ残り、プロファイル自体は変わりません。',
   'gaming.rail.game': 'ゲーム',

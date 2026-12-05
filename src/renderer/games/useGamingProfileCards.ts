@@ -14,11 +14,31 @@ import {
   sharedProfileFacts,
   yoursProfileFacts,
 } from './gamingProfileFacts';
-import type { TGamingDetailsSubject } from './people/GamingProfileDetails';
+import type { IGamingProfileEntry } from './gamingCatalog';
+import type { IGamingProfileFacts } from './gamingProfileFacts';
 import type { IGamingPeopleProfile } from './people/gamingPeople';
 
-/** A card on the profiles page: what the details panel shows, and its words. */
-export type TGamingProfileCard = TGamingDetailsSubject & {
+/** What a card is about: one of the Lab's own profiles, or somebody's. */
+export type TGamingProfileSubject =
+  | {
+      kind: 'catalog';
+      entry: IGamingProfileEntry;
+      facts?: IGamingProfileFacts;
+      chainName?: string;
+      /** The games whose copies started from it. */
+      users: readonly string[];
+      /** The saved profile behind an entry of Yours. */
+      own?: IYoursGamingProfile;
+    }
+  | {
+      kind: 'people';
+      shared: IGamingPeopleProfile;
+      facts: IGamingProfileFacts;
+      chainName?: string;
+    };
+
+/** A card on the profiles page: what it shows, and the words a search reads. */
+export type TGamingProfileCard = TGamingProfileSubject & {
   key: string;
   /** What the search reads: the same words the card shows. */
   words: string[];

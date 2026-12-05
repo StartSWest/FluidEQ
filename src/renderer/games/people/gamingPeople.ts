@@ -157,26 +157,6 @@ export const dropPostedGamingProfile = (post: number): void => {
   });
 };
 
-/** A post's likes and comments as GitHub answered just now. */
-export const refreshGamingPostCounts = (
-  post: number,
-  counts: { votes: number; replies: number },
-): void => {
-  const held = snapshot.profiles.find((one) => one.post === post);
-  if (
-    !held ||
-    (held.votes === counts.votes && held.replies === counts.replies)
-  ) {
-    return;
-  }
-  publish({
-    ...snapshot,
-    profiles: snapshot.profiles.map((one) =>
-      one.post === post ? { ...one, ...counts } : one,
-    ),
-  });
-};
-
 /** Back to the start, for tests. */
 export const resetGamingPeople = (): void => {
   publish({ state: 'idle', profiles: [] });

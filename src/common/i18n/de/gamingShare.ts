@@ -32,12 +32,7 @@ export default {
   'gaming.trying.stop': 'Ausprobieren beenden',
   'gaming.trying.use': 'Für {game} nutzen',
 
-  'gaming.details.label': 'Über {name}',
-  'gaming.details.close': 'Schließen',
   'gaming.details.pick': 'Von FluidEQ empfohlen',
-  'gaming.details.ready': 'FluidEQ · fertig',
-  'gaming.details.madeFor': 'Gemacht für',
-  'gaming.details.switches': 'Was es einschaltet',
   'gaming.details.add': 'Zu Ihren hinzufügen',
   'gaming.details.inYours': 'In Ihren',
   'gaming.details.tryOn': 'Auf {game} ausprobieren',
@@ -51,7 +46,12 @@ export default {
   'gamingShare.menu.forumDetail':
     'Öffnet ein neues Thema mit dem Profil im Anhang, um erst etwas dazu zu schreiben.',
   'gamingShare.menu.link': 'Link kopieren',
-  'gamingShare.menu.linkSoon': 'Kurzlinks für Gaming-Profile kommen bald.',
+  'gamingShare.menu.linkDetail':
+    'Ein Kurzlink zur Seite dieses Profils, in der Zwischenablage.',
+  'gamingShare.link.title': 'Dieses Gaming-Profil hinzufügen?',
+  'gamingShare.link.fetching': 'Profil wird von FluidEQ geholt…',
+  'gamingShare.link.gone':
+    'Dieses Profil wird nicht mehr geteilt. Fragen Sie stattdessen nach seinem Code.',
   'gamingShare.menu.export': 'In eine Datei exportieren',
   'gamingShare.menu.exportDetail':
     'Eine .fluideq-gaming-Datei, die jeder mit FluidEQ importieren kann.',

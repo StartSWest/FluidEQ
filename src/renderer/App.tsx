@@ -80,6 +80,7 @@ import type { IHelpHandlers } from './help/helpMenuActions';
 import MiniPlayer from './player/MiniPlayer';
 import { useWindowMode } from './player/windowModeStore';
 import PresetLinkReceiver from './eq/ownPresets/share/PresetLinkReceiver';
+import GamingLinkReceiver from './games/people/GamingLinkReceiver';
 import { applyThemeScope } from './utils/theme';
 import {
   applyBackdropVeilScope,
@@ -773,6 +774,7 @@ const AppContent = () => {
               {/* A shared preset opened from fluideq.com, asked about over
                   whichever page is open. */}
               <PresetLinkReceiver />
+              <GamingLinkReceiver />
             </MiddleContent>
           </EqGraphAboveContext.Provider>
           {/* One divider, both tabs, always in the same place: the seam between

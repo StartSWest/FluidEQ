@@ -63,6 +63,8 @@ export default {
     '이 게임용 {profile} 복사본. 조정됨: {parts}. 프로필 자체는 그대로입니다.',
   'gaming.status.tunedNamed':
     '{copy}: 이 게임용 {profile} 복사본. 조정됨: {parts}. 프로필 자체는 그대로입니다.',
+  'gaming.status.gone':
+    '이 게임이 시작한 프로필이 삭제되었습니다. 소리는 이 게임에 그대로 남고, 새 프로필로 저장하면 다시 프로필이 됩니다.',
   'gaming.status.same':
     '프로필과 같습니다. 여기서 바꾼 것은 이 게임에만 남고, 프로필 자체는 절대 바뀌지 않습니다.',
   'gaming.rail.game': '게임',

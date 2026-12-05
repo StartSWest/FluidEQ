@@ -37,7 +37,7 @@ const CONTROL = /[\u0000-\u001f\u007f-\u009f]/;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const isCleanText = (value: unknown): value is string =>
+export const isCleanText = (value: unknown): value is string =>
   typeof value === 'string' &&
   value.trim() !== '' &&
   value.length <= NAME_MAX &&
@@ -46,14 +46,14 @@ const isCleanText = (value: unknown): value is string =>
 export const isShareCode = (value: unknown): value is string =>
   typeof value === 'string' && SHARE_CODE.test(value);
 
-const headers = (config: IAccountConfig, bearer: string) => ({
+export const headers = (config: IAccountConfig, bearer: string) => ({
   apikey: config.supabaseAnonKey,
   Authorization: `Bearer ${bearer}`,
   'Content-Type': 'application/json',
   Accept: 'application/json',
 });
 
-const rpcUrl = (config: IAccountConfig, name: string) =>
+export const rpcUrl = (config: IAccountConfig, name: string) =>
   new URL(`/rest/v1/rpc/${name}`, config.supabaseUrl).toString();
 
 /** What `share_preset` raises, read from PostgREST's error body. */
@@ -67,7 +67,7 @@ const REFUSALS: ReadonlyArray<[string, TSharePresetLinkRefusal]> = [
   ['bad_code', 'invalid'],
 ];
 
-const refusalOf = (body: unknown): TSharePresetLinkRefusal => {
+export const refusalOf = (body: unknown): TSharePresetLinkRefusal => {
   const message =
     isRecord(body) && typeof body.message === 'string' ? body.message : '';
   return REFUSALS.find(([word]) => message === word)?.[1] ?? 'offline';

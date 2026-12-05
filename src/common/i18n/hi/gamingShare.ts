@@ -32,12 +32,7 @@ export default {
   'gaming.trying.stop': 'आज़माना बंद करें',
   'gaming.trying.use': '{game} के लिए इस्तेमाल करें',
 
-  'gaming.details.label': '{name} के बारे में',
-  'gaming.details.close': 'बंद करें',
   'gaming.details.pick': 'FluidEQ की पसंद',
-  'gaming.details.ready': 'FluidEQ · तैयार',
-  'gaming.details.madeFor': 'किसके लिए बनी',
-  'gaming.details.switches': 'यह क्या चालू करती है',
   'gaming.details.add': 'आपकी में जोड़ें',
   'gaming.details.inYours': 'आपकी में है',
   'gaming.details.tryOn': '{game} पर आज़माएँ',
@@ -51,7 +46,12 @@ export default {
   'gamingShare.menu.forumDetail':
     'प्रोफ़ाइल जुड़े हुए नया विषय खोलता है, ताकि आप पहले उसके बारे में लिख सकें।',
   'gamingShare.menu.link': 'लिंक कॉपी करें',
-  'gamingShare.menu.linkSoon': 'गेमिंग प्रोफ़ाइल के छोटे लिंक जल्द आ रहे हैं।',
+  'gamingShare.menu.linkDetail':
+    'इस प्रोफ़ाइल के पेज का छोटा लिंक, क्लिपबोर्ड पर।',
+  'gamingShare.link.title': 'यह गेमिंग प्रोफ़ाइल जोड़ें?',
+  'gamingShare.link.fetching': 'FluidEQ से प्रोफ़ाइल लाया जा रहा है…',
+  'gamingShare.link.gone':
+    'यह प्रोफ़ाइल अब साझा नहीं है। इसके बजाय इसका कोड माँगें।',
   'gamingShare.menu.export': 'फ़ाइल में निर्यात करें',
   'gamingShare.menu.exportDetail':
     'एक .fluideq-gaming फ़ाइल, जिसे FluidEQ वाला कोई भी आयात कर सकता है।',

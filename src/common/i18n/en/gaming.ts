@@ -66,6 +66,8 @@ export default {
     'This game’s copy of {profile}. Tuned: {parts}. The profile itself is untouched.',
   'gaming.status.tunedNamed':
     '{copy}: this game’s copy of {profile}. Tuned: {parts}. The profile itself is untouched.',
+  'gaming.status.gone':
+    'The profile this game started from was deleted. Its sound stays with this game; Save as a new profile keeps it as one again.',
   'gaming.status.same':
     'Same as the profile. Whatever you change here stays with this game; the profile itself never changes.',
   'gaming.rail.game': 'Game',

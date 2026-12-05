@@ -238,6 +238,8 @@ interface IGamingGameStatusProps {
   profileName: string;
   /** The name the listener gave this game's copy, if any. */
   copyName?: string;
+  /** The profile the copy started from was deleted (one of Yours). */
+  isGone?: boolean;
 }
 
 /**
@@ -249,6 +251,7 @@ export const GamingGameStatus = ({
   tuned,
   profileName,
   copyName,
+  isGone = false,
 }: IGamingGameStatusProps) => {
   const { t, locale } = useTranslation();
   const parts = new Intl.ListFormat(locale, {
@@ -256,7 +259,11 @@ export const GamingGameStatus = ({
     type: 'conjunction',
   }).format(tuned.map((part) => t(gamingStageLabelKey(part))));
   let status: string;
-  if (tuned.length === 0) {
+  if (isGone) {
+    // Nothing to be the same as or tuned away from: "Same as the profile"
+    // over a copy of a deleted one named a profile nobody can open.
+    status = t('gaming.status.gone');
+  } else if (tuned.length === 0) {
     status = t('gaming.status.same');
   } else if (copyName) {
     status = t('gaming.status.tunedNamed', {

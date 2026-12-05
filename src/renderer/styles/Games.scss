@@ -657,6 +657,24 @@ SPDX-License-Identifier: GPL-3.0-or-later
   &:focus-within {
     background: $studio-raise;
   }
+
+  // What a press on Share came to ("Share link copied"), on the tile's own
+  // bottom margin under its buttons. In the row beside Share it pushed Use
+  // for a game onto a second line and the tile, with every tile below it,
+  // grew by a row; here nothing moves when it appears or goes.
+  position: relative;
+
+  .gaming-share__said {
+    position: absolute;
+    right: 14px;
+    bottom: 0;
+    left: 14px;
+    overflow: hidden;
+    line-height: 14px;
+    text-align: end;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 .gaming-profile__head {
@@ -835,11 +853,50 @@ SPDX-License-Identifier: GPL-3.0-or-later
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  // A row too long for a narrow card wraps toward the card's right edge,
+  // where Use for a game stands on every other card.
+  justify-content: flex-end;
   gap: 6px;
   margin-left: auto;
 
   .is-danger {
     color: $ink-removed;
+  }
+
+  // Rename and Delete on one of Yours: glyphs at the buttons' own height, so
+  // they stand on Share and Use's line with a whole press each. Quiet until
+  // the pointer is on one; Delete turns red only then.
+  > .iconButton {
+    width: 32px;
+    height: 32px;
+    border-radius: $radius-s;
+    color: $text-muted;
+    cursor: pointer;
+    transition: $transition-control;
+
+    svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    &:hover {
+      background: $fill-hover;
+      color: $text-primary;
+    }
+
+    &.is-danger:hover {
+      color: $ink-removed;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+      outline: none;
+    }
+  }
+
+  // The two glyphs stand as one pair, a little apart from Share.
+  > .iconButton + .iconButton {
+    margin-left: -4px;
   }
 }
 

@@ -63,6 +63,8 @@ export default {
     'A cópia de {profile} deste jogo. Ajustado: {parts}. O perfil em si não é tocado.',
   'gaming.status.tunedNamed':
     '{copy}: a cópia de {profile} deste jogo. Ajustado: {parts}. O perfil em si não é tocado.',
+  'gaming.status.gone':
+    'O perfil de onde este jogo partiu foi apagado. O som fica com este jogo; Salvar como novo perfil o torna um perfil de novo.',
   'gaming.status.same':
     'Igual ao perfil. O que você mudar aqui fica com este jogo; o perfil em si nunca muda.',
   'gaming.rail.game': 'Jogo',

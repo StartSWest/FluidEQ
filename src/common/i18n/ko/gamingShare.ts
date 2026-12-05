@@ -32,12 +32,7 @@ export default {
   'gaming.trying.stop': '체험 그만하기',
   'gaming.trying.use': '{game}에 사용',
 
-  'gaming.details.label': '{name} 정보',
-  'gaming.details.close': '닫기',
   'gaming.details.pick': 'FluidEQ 추천',
-  'gaming.details.ready': 'FluidEQ · 기본 제공',
-  'gaming.details.madeFor': '대상 게임',
-  'gaming.details.switches': '켜지는 기능',
   'gaming.details.add': '내 프로필에 추가',
   'gaming.details.inYours': '내 프로필에 있음',
   'gaming.details.tryOn': '{game}에서 체험',
@@ -51,7 +46,12 @@ export default {
   'gamingShare.menu.forumDetail':
     '프로필을 첨부한 새 주제를 열어 먼저 설명을 쓸 수 있습니다.',
   'gamingShare.menu.link': '링크 복사',
-  'gamingShare.menu.linkSoon': '게이밍 프로필 짧은 링크는 곧 제공됩니다.',
+  'gamingShare.menu.linkDetail':
+    '이 프로필 페이지의 짧은 링크를 클립보드에 복사합니다.',
+  'gamingShare.link.title': '이 게이밍 프로필을 추가할까요?',
+  'gamingShare.link.fetching': 'FluidEQ에서 프로필을 가져오는 중…',
+  'gamingShare.link.gone':
+    '이 프로필은 더 이상 공유되지 않습니다. 대신 코드를 요청하세요.',
   'gamingShare.menu.export': '파일로 내보내기',
   'gamingShare.menu.exportDetail':
     'FluidEQ가 있으면 누구나 가져올 수 있는 .fluideq-gaming 파일입니다.',

@@ -30,12 +30,7 @@ export default {
   'gaming.trying.stop': '停止试听',
   'gaming.trying.use': '用于 {game}',
 
-  'gaming.details.label': '关于 {name}',
-  'gaming.details.close': '关闭',
   'gaming.details.pick': 'FluidEQ 精选',
-  'gaming.details.ready': 'FluidEQ · 现成',
-  'gaming.details.madeFor': '适用游戏',
-  'gaming.details.switches': '它会开启什么',
   'gaming.details.add': '添加到你的',
   'gaming.details.inYours': '已在你的',
   'gaming.details.tryOn': '在 {game} 上试听',
@@ -49,7 +44,10 @@ export default {
   'gamingShare.menu.forumDetail':
     '打开一个附带此配置的新主题，可先写几句介绍。',
   'gamingShare.menu.link': '复制链接',
-  'gamingShare.menu.linkSoon': '游戏配置的短链接即将推出。',
+  'gamingShare.menu.linkDetail': '把这个配置页面的短链接复制到剪贴板。',
+  'gamingShare.link.title': '添加这个游戏配置？',
+  'gamingShare.link.fetching': '正在从 FluidEQ 获取配置…',
+  'gamingShare.link.gone': '这个配置已不再分享。请改为索取它的代码。',
   'gamingShare.menu.export': '导出为文件',
   'gamingShare.menu.exportDetail':
     '一个 .fluideq-gaming 文件，任何有 FluidEQ 的人都能导入。',

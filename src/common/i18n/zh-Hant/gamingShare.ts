@@ -31,12 +31,7 @@ export default {
   'gaming.trying.stop': '停止試聽',
   'gaming.trying.use': '用於 {game}',
 
-  'gaming.details.label': '關於 {name}',
-  'gaming.details.close': '關閉',
   'gaming.details.pick': 'FluidEQ 精選',
-  'gaming.details.ready': 'FluidEQ · 現成',
-  'gaming.details.madeFor': '適用遊戲',
-  'gaming.details.switches': '它會開啟什麼',
   'gaming.details.add': '加入您的',
   'gaming.details.inYours': '已在您的',
   'gaming.details.tryOn': '在 {game} 上試聽',
@@ -50,7 +45,10 @@ export default {
   'gamingShare.menu.forumDetail':
     '開啟一個附上此設定檔的新主題，可先寫幾句介紹。',
   'gamingShare.menu.link': '複製連結',
-  'gamingShare.menu.linkSoon': '遊戲設定檔的短連結即將推出。',
+  'gamingShare.menu.linkDetail': '把這個設定檔頁面的短連結複製到剪貼簿。',
+  'gamingShare.link.title': '要加入這個遊戲設定檔嗎？',
+  'gamingShare.link.fetching': '正在從 FluidEQ 取得設定檔…',
+  'gamingShare.link.gone': '這個設定檔已不再分享。請改為索取它的代碼。',
   'gamingShare.menu.export': '匯出為檔案',
   'gamingShare.menu.exportDetail':
     '一個 .fluideq-gaming 檔案，任何有 FluidEQ 的人都能匯入。',

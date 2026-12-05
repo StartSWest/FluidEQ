@@ -103,6 +103,9 @@ const GamingGamePanel = ({
   const profileId = gamingProfileOf(game);
   const profile = gamingProfileEntry(profileId, yours, t);
   const yoursId = gamingProfileRef(profileId);
+  // One of Yours this game started from, deleted since: nothing can be
+  // updated, edited, reset to or compared with, so nothing offers to.
+  const isGone = profile.kind === 'gone';
   const [stage, setStage] = useState<TGamingStage>('footsteps');
   const [busy, setBusy] = useState(false);
   const copySound = useGameCopySound(game.id, profileId, isLoaded);
@@ -217,8 +220,8 @@ const GamingGamePanel = ({
             yours={yours}
             onPick={pickProfile}
             disabled={busy}
-            isModified={tuned.length > 0}
-            onRevert={() => startFrom(profileId)}
+            isModified={!isGone && tuned.length > 0}
+            onRevert={isGone ? undefined : () => startFrom(profileId)}
             community={{
               gameName: game.name,
               people: people.profiles,
@@ -234,7 +237,7 @@ const GamingGamePanel = ({
             <GamingSaveMenu
               gameName={game.name}
               profileName={profile.name}
-              isYours={yoursId?.kind === 'yours'}
+              isYours={!isGone && yoursId?.kind === 'yours'}
               // While a copy is open its bar is the way to keep it or not.
               isBusy={busy || isEditing}
               onSaveNew={(name) =>
@@ -261,7 +264,7 @@ const GamingGamePanel = ({
                 })
               }
               onEdit={
-                isLoaded && !trying
+                isLoaded && !trying && !isGone
                   ? (own) =>
                       run(async () => {
                         await profileEdit.begin({
@@ -278,7 +281,7 @@ const GamingGamePanel = ({
                       })
                   : undefined
               }
-              onReset={() => startFrom(profileId)}
+              onReset={isGone ? undefined : () => startFrom(profileId)}
               onRename={(name) =>
                 updateGameProfile(game.id, { copyName: name })
               }
@@ -320,6 +323,7 @@ const GamingGamePanel = ({
         tuned={tuned}
         profileName={profile.name}
         copyName={game.copyName}
+        isGone={isGone}
       />
 
       <GamingProfileEditStrip gameId={game.id} />

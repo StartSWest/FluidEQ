@@ -25,9 +25,6 @@ interface IGamingProfileCardProps {
   mark?: ReactNode;
   /** The foot's own line where it is not the games that use it: who shared it. */
   byline?: ReactNode;
-  /** Picking the card opens its details beside the list. */
-  onSelect?: () => void;
-  isSelected?: boolean;
 }
 
 /**
@@ -46,8 +43,6 @@ const GamingProfileCard = ({
   actions,
   mark,
   byline,
-  onSelect,
-  isSelected = false,
 }: IGamingProfileCardProps) => {
   const { t, locale } = useTranslation();
   const db = new Intl.NumberFormat(locale, {
@@ -61,9 +56,7 @@ const GamingProfileCard = ({
 
   return (
     <article
-      className={`gaming-profile${isYours ? ' is-yours' : ''}${
-        onSelect ? ' is-pickable' : ''
-      }${isSelected ? ' is-selected' : ''}`}
+      className={`gaming-profile${isYours ? ' is-yours' : ''}`}
       data-kind={glyph}
     >
       <div className="gaming-profile__head">
@@ -71,24 +64,9 @@ const GamingProfileCard = ({
           <GamingProfileGlyph glyph={glyph} />
         </span>
         <span className="gaming-profile__names">
-          {/* The name is the card's one press: its hit area is stretched
-              over the whole card, with the actions raised above it, so a
-              card picks without becoming a button holding buttons. */}
-          {onSelect ? (
-            <button
-              type="button"
-              className="gaming-profile__name gaming-profile__open"
-              title={entry.name}
-              aria-pressed={isSelected}
-              onClick={onSelect}
-            >
-              {entry.name}
-            </button>
-          ) : (
-            <span className="gaming-profile__name" title={entry.name}>
-              {entry.name}
-            </span>
-          )}
+          <span className="gaming-profile__name" title={entry.name}>
+            {entry.name}
+          </span>
           <span className="gaming-profile__hint" title={entry.hint}>
             {entry.hint}
           </span>
