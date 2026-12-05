@@ -206,6 +206,17 @@ export const createSubscriptionAccount = (
   let rowFailed: IHeard | undefined;
   /** Whether the row played Plus at its last change. */
   let rowWasLive: boolean | undefined;
+  /**
+   * An answer of this run that said no Plus while the row played it: the row
+   * is asked for its word on that until one read reaches it (a read that
+   * cannot reach the server settles nothing), and then not again until the
+   * two agree or the row stops playing. Asked again at every answer, an account whose two sources
+   * kept disagreeing read its row 130 times in a day ("Reading Plus again",
+   * 2026-12-03) and learned nothing new: the row still plays, and its own
+   * reads at launch, resume and every four hours (`entitlement.ts`) still
+   * catch it ending, which is what `heardRow` measures against this answer.
+   */
+  let disagreed: { accountId: string; settled: boolean } | undefined;
   let storeAsked = false;
   let lastView = '';
 
@@ -456,12 +467,20 @@ export const createSubscriptionAccount = (
     if (next.aware && !next.suspended) {
       const watch = watches.watch(id) ?? {};
       if (next.membership.kind === 'present') {
+        disagreed = undefined;
         const until = Date.parse(next.membership.membership.until);
         setWatch(id, { paidUntil: Math.max(watch.paidUntil ?? until, until) });
         if (!rowLive()) {
           askRow('my_store has Plus and the account row does not show it');
         }
-      } else if (next.membership.kind === 'absent') {
+      } else if (
+        next.membership.kind === 'absent' &&
+        // `library` is the Stripe subscription alone (premium 0144), so a
+        // gift's row is never contradicted by it: read as a disagreement, a
+        // gifted account that had paid here asked for its row again at
+        // every store answer.
+        entitlement.status().plan !== GIFT_ROW_PLAN
+      ) {
         const periodEnd = periodEndOf(id);
         // Only an account this computer saw paying has anything to end.
         if (periodEnd !== undefined) {
@@ -472,9 +491,17 @@ export const createSubscriptionAccount = (
           // the row still plays it; else whether it ended (early, or for
           // the second time), while there is anything left here to delete.
           if (rowLive()) {
-            askRow('my_store has no Plus and the account row still shows it');
-          } else if (watches.hasDownloads(id)) {
-            askRow();
+            if (disagreed?.accountId !== id) {
+              disagreed = { accountId: id, settled: false };
+            }
+            if (!disagreed.settled) {
+              askRow('my_store has no Plus and the account row still shows it');
+            }
+          } else {
+            disagreed = undefined;
+            if (watches.hasDownloads(id)) {
+              askRow();
+            }
           }
         }
       }
@@ -490,6 +517,10 @@ export const createSubscriptionAccount = (
       return;
     }
     const { record } = read;
+    // A row reached after the disagreement began has given its word on it.
+    if (disagreed?.accountId === id) {
+      disagreed.settled = true;
+    }
     rowHeard = {
       accountId: id,
       at,
