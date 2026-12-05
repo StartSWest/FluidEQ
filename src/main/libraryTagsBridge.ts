@@ -63,10 +63,6 @@ const answerLibraryTagItem = (
     answer,
   ) as Promise<void>;
 
-/** The song that was playing has ended: its file can be written now. */
-const releaseLibraryTagItem = (jobId: string, trackId: string) =>
-  ipcRenderer.invoke('library-tags-release', jobId, trackId) as Promise<void>;
-
 /** Puts back every file the job wrote; answers the undo's own job id. */
 const undoLibraryTagJob = (jobId: string) =>
   ipcRenderer.invoke('library-tags-undo', jobId) as Promise<string | undefined>;
@@ -124,7 +120,6 @@ const libraryTagsBridge = {
   writeLibraryTags,
   cancelLibraryTagJob,
   answerLibraryTagItem,
-  releaseLibraryTagItem,
   undoLibraryTagJob,
   pickLibraryTagCover,
   readLibraryTagFolders,

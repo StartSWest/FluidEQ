@@ -225,12 +225,6 @@ const libraryTags = {
   'library.tags.problems.title': '{count} फ़ाइलों को आपकी ज़रूरत है',
   'library.tags.problems.titleOne': '1 फ़ाइल को आपकी ज़रूरत है',
   'library.tags.problems.allHandled': 'सब सुलझ गया',
-  'library.tags.problems.waiting':
-    '{count} अपने गाने के ख़त्म होने का इंतज़ार कर रही हैं',
-  'library.tags.problems.waitingOne':
-    '1 अपने गाने के ख़त्म होने का इंतज़ार कर रही है',
-  'library.tags.problems.held':
-    'अभी FluidEQ में चल रहा है — गाना ख़त्म होते ही लिखा जाएगा।',
   'library.tags.problems.locked':
     'किसी दूसरे प्रोग्राम में खुला है। उसे वहाँ बंद करें, फिर दोबारा कोशिश करें।',
   'library.tags.problems.readOnly':
@@ -260,7 +254,6 @@ const libraryTags = {
   'library.tags.problems.options': 'इस फ़ाइल के विकल्प',
   'library.tags.problems.openTags': 'इसके टैग देखें',
   'library.tags.problems.reveal': 'एक्सप्लोरर में दिखाएँ',
-  'library.tags.problems.nothingToDo': 'कुछ करने की ज़रूरत नहीं।',
   'library.tags.problems.everythingElse': 'बाकी सब लिखा जा चुका है',
   'library.tags.problems.undoCovers': 'पूर्ववत करें इन पर भी लागू होता है',
   'library.tags.menu.fix': 'टैग अपने-आप ठीक करें…',

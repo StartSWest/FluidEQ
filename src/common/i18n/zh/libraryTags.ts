@@ -213,9 +213,6 @@ const libraryTags = {
   'library.tags.problems.title': '{count} 个文件需要你处理',
   'library.tags.problems.titleOne': '1 个文件需要你处理',
   'library.tags.problems.allHandled': '全部处理完毕',
-  'library.tags.problems.waiting': '{count} 个在等待歌曲播完',
-  'library.tags.problems.waitingOne': '1 个在等待歌曲播完',
-  'library.tags.problems.held': '正在 FluidEQ 中播放，歌曲播完后立即写入。',
   'library.tags.problems.locked': '已在其他程序中打开。请在那里关闭后重试。',
   'library.tags.problems.readOnly': '此文件为只读，按现状无法修改。',
   'library.tags.problems.failed':
@@ -242,7 +239,6 @@ const libraryTags = {
   'library.tags.problems.options': '此文件的选项',
   'library.tags.problems.openTags': '查看标签',
   'library.tags.problems.reveal': '在资源管理器中显示',
-  'library.tags.problems.nothingToDo': '无需操作。',
   'library.tags.problems.everythingElse': '其余文件都已写入',
   'library.tags.problems.undoCovers': '撤销也包括这些文件',
   'library.tags.menu.fix': '自动修正标签…',

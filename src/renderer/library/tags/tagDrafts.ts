@@ -134,13 +134,9 @@ export const editOfDraft = (trackId: string, draft: ITagDraft): ITagEdit => {
   };
 };
 
-/**
- * Every draft as one write: each picture sent once, and the song playing
- * now held until it ends.
- */
+/** Every draft as one write, each picture sent once. */
 export const requestOfDrafts = (
   drafts: ReadonlyMap<string, ITagDraft>,
-  playingTrackId: string | undefined,
 ): ITagWriteRequest => {
   const edits: ITagEdit[] = [];
   const covers: ITagWriteRequest['covers'] = {};
@@ -156,12 +152,5 @@ export const requestOfDrafts = (
       };
     }
   });
-  return {
-    edits,
-    covers,
-    heldTrackIds:
-      playingTrackId !== undefined && drafts.has(playingTrackId)
-        ? [playingTrackId]
-        : [],
-  };
+  return { edits, covers };
 };

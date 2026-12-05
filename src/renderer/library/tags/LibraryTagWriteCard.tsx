@@ -55,7 +55,7 @@ const LibraryTagWriteCard = () => {
   const done = counts.total - counts.waiting;
   const isUndo = job.kind === 'undo';
   const current = job.items.find((item) => item.state === 'writing');
-  const needYou = counts.needYou + counts.held;
+  const { needYou } = counts;
   const percent = counts.total === 0 ? 0 : (done / counts.total) * 100;
 
   if (!job.isSettled && isJobInBackground) {

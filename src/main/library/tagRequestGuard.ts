@@ -63,7 +63,6 @@ export interface IGuardedItem {
 
 export interface IGuardedRequest {
   items: IGuardedItem[];
-  heldTrackIds: Set<string>;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -256,12 +255,5 @@ export const guardTagWriteRequest = (
       },
     });
   }
-  const heldTrackIds = new Set<string>(
-    Array.isArray(raw.heldTrackIds)
-      ? raw.heldTrackIds.filter(
-          (id): id is string => typeof id === 'string' && seen.has(id),
-        )
-      : [],
-  );
-  return { items, heldTrackIds };
+  return { items };
 };

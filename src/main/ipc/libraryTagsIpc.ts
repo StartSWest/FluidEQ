@@ -36,6 +36,7 @@ import type { ILibraryStore } from '../library/libraryStore';
 import { storeArtwork } from '../library/libraryArtwork';
 import { LYRICS_STORE_FOLDER } from '../library/libraryLyricsPlaces';
 import { readFolderCover, readFolderFacts } from '../library/tagFolderFacts';
+import type { ITagJobDeps } from '../library/tagJobDeps';
 import type { ITagJobs } from '../library/tagJobs';
 import mainText from '../mainText';
 
@@ -53,7 +54,7 @@ export interface ILibraryTagsIpcDeps {
   getMainWindow: () => BrowserWindow | null;
   announce: () => void;
   /** The player's hold on a file let go for a write (`releaseDspHostFile`). */
-  releaseFile?: (filePath: string) => Promise<() => Promise<void>>;
+  releaseFile?: ITagJobDeps['releaseFile'];
   /** Songs a write renamed: the playlists and the window follow them. */
   onTracksMoved: (moves: readonly ITagTrackMove[]) => void;
 }
@@ -134,7 +135,7 @@ export const registerLibraryTagsIpc = ({
     if (request === undefined) {
       return undefined;
     }
-    return (await loadJobs()).start(request.items, request.heldTrackIds);
+    return (await loadJobs()).start(request.items);
   });
 
   // Answers for a job only exist once a job does, so these never load the
@@ -151,15 +152,6 @@ export const registerLibraryTagsIpc = ({
       const answer = ANSWERS.find((candidate) => candidate === rawAnswer);
       if (isId(rawJobId) && isId(rawTrackId) && answer !== undefined) {
         jobs?.answer(rawJobId, rawTrackId, answer);
-      }
-    },
-  );
-
-  ipcMain.handle(
-    'library-tags-release',
-    (_event, rawJobId: unknown, rawTrackId: unknown) => {
-      if (isId(rawJobId) && isId(rawTrackId)) {
-        jobs?.release(rawJobId, rawTrackId);
       }
     },
   );

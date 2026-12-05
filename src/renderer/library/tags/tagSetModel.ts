@@ -220,7 +220,6 @@ export const summarise = (
 export const requestOfSet = (
   state: ISetState,
   sheets: readonly ITrackTagSheet[],
-  playingTrackId: string | undefined,
   renames: readonly IRenameOrder[] = [],
 ): ITagWriteRequest => {
   const changes = changedFields(state, sheets);
@@ -284,11 +283,6 @@ export const requestOfSet = (
           },
         }
       : {},
-    heldTrackIds:
-      playingTrackId !== undefined &&
-      ordered.some((edit) => edit.trackId === playingTrackId)
-        ? [playingTrackId]
-        : [],
   };
 };
 

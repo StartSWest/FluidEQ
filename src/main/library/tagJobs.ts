@@ -23,9 +23,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  * One file at a time across every job, through one chain: two writes to the
  * same song at once would each copy the original and the second rename
- * would undo the first. A song playing in FluidEQ waits as `held` until the
- * window says its song ended (`release`); a file another program holds, or
- * a read-only one, waits for Retry, Skip or Make writable (`answer`).
+ * would undo the first. A song playing in FluidEQ is written at once: the
+ * player pauses it for the write and plays on from the same second
+ * (`deckRelease.ts`). A file another program holds, or a read-only one,
+ * waits for Retry, Skip or Make writable (`answer`).
  *
  * Undo is kept for the session in `<userData>/library-tag-undo`, emptied at
  * every launch: an Undo offered from a write the window no longer shows is
@@ -78,10 +79,9 @@ interface IJob {
 }
 
 export interface ITagJobs {
-  start: (items: IGuardedItem[], held: ReadonlySet<string>) => string;
+  start: (items: IGuardedItem[]) => string;
   cancel: (jobId: string) => void;
   answer: (jobId: string, trackId: string, answer: TTagItemAnswer) => void;
-  release: (jobId: string, trackId: string) => void;
   undo: (jobId: string) => string | undefined;
 }
 
@@ -181,8 +181,11 @@ export const createTagJobs = (deps: ITagJobDeps): ITagJobs => {
     filePath: string,
     fileName: string,
   ): Promise<string | undefined> => {
-    const outcome = await withReleased(deps, filePath, () =>
-      renameTrackFile(filePath, fileName, deps.lyricsStoreDir),
+    const outcome = await withReleased(
+      deps,
+      filePath,
+      () => renameTrackFile(filePath, fileName, deps.lyricsStoreDir),
+      (renamed) => (renamed.state === 'renamed' ? renamed.newPath : undefined),
     );
     if (outcome.state === 'failed') {
       setState(job, item, 'failed', outcome.reason);
@@ -364,7 +367,7 @@ export const createTagJobs = (deps: ITagJobDeps): ITagJobs => {
   };
 
   return {
-    start: (items, held) => {
+    start: (items) => {
       const jobId = newJobId();
       const job: IJob = {
         jobId,
@@ -373,10 +376,10 @@ export const createTagJobs = (deps: ITagJobDeps): ITagJobs => {
         undo: new Map(),
         undoFolder: path.join(deps.undoRoot, jobId),
         didRename: false,
-        items: items.map((source) => ({
+        items: items.map((source): IJobItem => ({
           trackId: source.track.id,
           fileName: path.basename(source.track.path),
-          state: held.has(source.track.id) ? 'held' : 'queued',
+          state: 'queued',
           source,
           makeWritable: false,
         })),
@@ -384,11 +387,7 @@ export const createTagJobs = (deps: ITagJobDeps): ITagJobs => {
       jobs.set(jobId, job);
       dropOldJobs();
       tell(job);
-      job.items.forEach((item) => {
-        if (item.state === 'queued') {
-          enqueue(job, item);
-        }
-      });
+      job.items.forEach((item) => enqueue(job, item));
       return jobId;
     },
 
@@ -437,15 +436,6 @@ export const createTagJobs = (deps: ITagJobDeps): ITagJobs => {
       job.isCancelled = false;
       setState(job, item, 'queued');
       enqueue(job, item);
-    },
-
-    release: (jobId, trackId) => {
-      const found = findItem(jobId, trackId);
-      if (found === undefined || found.item.state !== 'held') {
-        return;
-      }
-      setState(found.job, found.item, 'queued');
-      enqueue(found.job, found.item);
     },
 
     undo: (jobId) => {

@@ -27,6 +27,11 @@ import fs from 'fs';
 import path from 'path';
 import type { ILibrarySummary } from '../../common/library/query';
 import type { ILibraryNormalizationAnalysis } from '../../common/library/types';
+import {
+  currentTrackIdOf,
+  noteTrackRename,
+  type TTrackRenames,
+} from '../../common/library/trackRenames';
 import { createLibraryQueries } from '../library/libraryQuery';
 import { buildRoot, queueLibraryFiles } from '../library/libraryQueueFiles';
 import parseLibraryRequest from '../library/libraryRequestGuard';
@@ -155,6 +160,16 @@ export const registerLibraryIpc = (deps: ILibraryIpcDeps): ILibraryIpc => {
   const announce = (): void => {
     getMainWindow()?.webContents.send('library-changed', summary());
   };
+
+  /**
+   * Songs a tag write renamed this session. The media a song plays from is
+   * asked for by the id it was loaded under, and the song playing can be
+   * renamed under the player, which goes on reading it by its old id.
+   */
+  const renames: TTrackRenames = new Map();
+  const mediaTrackPath = (trackId: string): string | undefined =>
+    store.trackPath(trackId) ??
+    store.trackPath(currentTrackIdOf(renames, trackId));
 
   const scans = createLibraryScanRunner({
     store,
@@ -432,6 +447,7 @@ export const registerLibraryIpc = (deps: ILibraryIpcDeps): ILibraryIpc => {
     // A renamed song is a new id: playlists keep it, and the window's queue
     // and views are told which id became which.
     onTracksMoved: (moves) => {
+      moves.forEach((move) => noteTrackRename(renames, move));
       moveLibraryPlaylistTracks(moves);
       getMainWindow()?.webContents.send('library-tracks-moved', moves);
     },
@@ -463,7 +479,7 @@ export const registerLibraryIpc = (deps: ILibraryIpcDeps): ILibraryIpc => {
     }
   };
   return {
-    trackPath: store.trackPath,
+    trackPath: mediaTrackPath,
     watchWindow: (window) => {
       if (launchRescanStarted) {
         return;

@@ -45,7 +45,6 @@ import type {
   ITagWriteRequest,
   TTagItemAnswer,
 } from '../../../common/library/tagFields';
-import { useLibraryPlayerSessionIfAny } from '../player/LibraryPlayerContext';
 import type { IPendingChanges } from './tagChanges';
 import { type ITagDraft, isDraftEmpty, requestOfDrafts } from './tagDrafts';
 
@@ -185,8 +184,6 @@ export const TagEditorProvider = ({ children }: { children: ReactNode }) => {
   const [isJobInBackground, setIsJobInBackground] = useState(false);
   /** Item states already seen, to notice the moment one is written. */
   const seenStates = useRef(new Map<string, string>());
-  const session = useLibraryPlayerSessionIfAny();
-  const playingTrackId = session?.track?.id;
   // Read through the tick, which every state from main bumps.
   const job = useMemo(
     () => (jobId === undefined ? undefined : states.current.get(jobId)),
@@ -244,20 +241,6 @@ export const TagEditorProvider = ({ children }: { children: ReactNode }) => {
     [],
   );
 
-  // The playing song's file is written once the player has moved off it.
-  useEffect(() => {
-    if (job === undefined) {
-      return;
-    }
-    job.items.forEach((item) => {
-      if (item.state === 'held' && item.trackId !== playingTrackId) {
-        window.electron.ipcRenderer
-          .releaseLibraryTagItem(job.jobId, item.trackId)
-          .catch(() => undefined);
-      }
-    });
-  }, [job, playingTrackId]);
-
   const write = useCallback(async (request: ITagWriteRequest) => {
     if (request.edits.length === 0) {
       return false;
@@ -274,8 +257,8 @@ export const TagEditorProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const saveDrafts = useCallback(
-    () => write(requestOfDrafts(drafts, playingTrackId)),
-    [drafts, playingTrackId, write],
+    () => write(requestOfDrafts(drafts)),
+    [drafts, write],
   );
 
   const setDraft = useCallback((trackId: string, draft: ITagDraft) => {

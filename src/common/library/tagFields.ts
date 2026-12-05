@@ -250,16 +250,12 @@ export interface ITagWriteRequest {
   edits: ITagEdit[];
   /** One copy of each picture, however many songs it goes to. */
   covers?: Record<string, { bytes: Uint8Array; mime: TTagCoverMime }>;
-  /** Songs playing now: written the moment the window says they ended. */
-  heldTrackIds?: string[];
 }
 
 export type TTagItemState =
   | 'queued'
   | 'writing'
   | 'written'
-  /** Playing in FluidEQ; written when its song ends. */
-  | 'held'
   /** Another program has it open. */
   | 'locked'
   | 'read-only'
@@ -293,8 +289,8 @@ export interface ITagJobState {
   jobId: string;
   kind: TTagJobKind;
   items: ITagJobItem[];
-  /** True once nothing is queued or writing; held, locked and read-only
-   * items may still wait for an answer. */
+  /** True once nothing is queued or writing; locked and read-only items
+   * may still wait for an answer. */
   isSettled: boolean;
   isCancelled: boolean;
   /** True while Undo can put back what this job wrote. */
@@ -314,7 +310,6 @@ export const countTagItems = (items: readonly ITagJobItem[]) => {
     total: items.length,
     written: count('written'),
     waiting: count('queued') + count('writing'),
-    held: count('held'),
     needYou: count('locked') + count('read-only'),
     failed: count('failed') + count('missing'),
     skipped: count('skipped'),

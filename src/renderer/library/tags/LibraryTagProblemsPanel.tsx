@@ -31,13 +31,7 @@ import { useLibraryTracks } from '../useLibraryTracks';
 import { CloseGlyph } from './LibraryTagSongPanel';
 import { useTagEditor } from './TagEditorContext';
 
-const NEEDS_LOOK = new Set([
-  'held',
-  'locked',
-  'read-only',
-  'failed',
-  'missing',
-]);
+const NEEDS_LOOK = new Set(['locked', 'read-only', 'failed', 'missing']);
 
 /** Why a file failed, said so it can be acted on rather than shrugged at. */
 const FAIL_KEYS: Record<TTagFailReason, TranslationKey> = {
@@ -115,8 +109,6 @@ const LibraryTagProblemsPanel = () => {
 
   const why = (item: ITagJobItem) => {
     switch (item.state) {
-      case 'held':
-        return t('library.tags.problems.held');
       case 'locked':
         return t('library.tags.problems.locked');
       case 'read-only':
@@ -171,13 +163,6 @@ const LibraryTagProblemsPanel = () => {
         </>
       );
     }
-    if (item.state === 'held') {
-      return (
-        <span className="library-tags__note">
-          {t('library.tags.problems.nothingToDo')}
-        </span>
-      );
-    }
     return null;
   };
 
@@ -191,16 +176,7 @@ const LibraryTagProblemsPanel = () => {
       aria-label={t('library.tags.problems.allHandled')}
     >
       <header className="library-tags-panel__head">
-        <h3>
-          {headline}
-          {counts.held > 0 && (
-            <span>
-              {counts.held === 1
-                ? t('library.tags.problems.waitingOne')
-                : t('library.tags.problems.waiting', { count: counts.held })}
-            </span>
-          )}
-        </h3>
+        <h3>{headline}</h3>
         <button
           type="button"
           className="library-tags__icon-button"

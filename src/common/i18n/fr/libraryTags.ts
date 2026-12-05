@@ -229,10 +229,6 @@ const libraryTags = {
   'library.tags.problems.title': '{count} fichiers ont besoin de vous',
   'library.tags.problems.titleOne': '1 fichier a besoin de vous',
   'library.tags.problems.allHandled': 'Tout est réglé',
-  'library.tags.problems.waiting': '{count} attendent la fin de leur chanson',
-  'library.tags.problems.waitingOne': '1 attend la fin de sa chanson',
-  'library.tags.problems.held':
-    'En lecture dans FluidEQ : écrit dès la fin de la chanson.',
   'library.tags.problems.locked':
     'Ouvert dans un autre programme. Fermez-le, puis réessayez.',
   'library.tags.problems.readOnly':
@@ -262,7 +258,6 @@ const libraryTags = {
   'library.tags.problems.options': 'Options pour ce fichier',
   'library.tags.problems.openTags': 'Voir ses tags',
   'library.tags.problems.reveal': 'Afficher dans l’Explorateur',
-  'library.tags.problems.nothingToDo': 'Rien à faire.',
   'library.tags.problems.everythingElse': 'Tout le reste est écrit',
   'library.tags.problems.undoCovers': 'Annuler s’applique aussi à ceux-ci',
   'library.tags.menu.fix': 'Corriger les tags automatiquement…',

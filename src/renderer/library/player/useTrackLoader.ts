@@ -58,6 +58,7 @@ import {
   TRACK_FADE_IN_MS,
   normalizationChanged,
 } from './playerContract';
+import { adoptRenamedSong } from './useSongAcrossRenames';
 
 export interface ITrackLoaderDeps {
   /** What to load. The effect is keyed on the id alone; see above. */
@@ -65,6 +66,8 @@ export interface ITrackLoaderDeps {
   track: ILibraryTrack | undefined;
   /** Bumped to force a reload of the same id — a retry after a failure. */
   loadRequest: number;
+  /** Which id became which as tag writes renamed songs, this session. */
+  renames: ReadonlyMap<string, string>;
   audioElements: readonly HTMLAudioElement[];
 
   audioElementRef: MutableRefObject<HTMLAudioElement | undefined>;
@@ -113,6 +116,7 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
     trackId,
     track,
     loadRequest,
+    renames,
     audioElements,
     audioElementRef,
     dspSettingsRef,
@@ -141,6 +145,18 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
   // playing, which is exactly what would happen if `track`/`trackById` were
   // dependencies too.
   useEffect(() => {
+    // The song on the deck renamed by a tag write is the same song; loading
+    // it would start it again from the top.
+    if (
+      adoptRenamedSong(
+        elementTrackRef.current,
+        audioElementRef.current,
+        trackId,
+        renames,
+      )
+    ) {
+      return undefined;
+    }
     // A track load owns exactly one analysis job. Aborting before every early
     // return prevents rapid next/previous actions from leaving an old decoder
     // alive or letting its result touch the newly selected track.
