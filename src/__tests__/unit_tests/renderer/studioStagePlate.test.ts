@@ -13,8 +13,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * the divider). The reading is one line there - light, words and figures -
  * where the card down the column keeps its two; the figures fold away on a
  * stage too narrow to carry them; the drawings never give way, so the words
- * of what the scene hears are what is cut short, with an ellipsis and room
- * for their last letter. jsdom lays nothing out, so what is held is the
+ * naming the demo song the scene hears are what is cut short, with an
+ * ellipsis and room for their last letter (they named the scene's motion
+ * until that control left with the desktop backgrounds, 2026-12-05). jsdom lays nothing out, so what is held is the
  * compiled rule; each was measured in the harness (`getBoundingClientRect`)
  * at 2560, 1600, the 1024 floor and the 284x121 stage.
  *
@@ -98,7 +99,7 @@ describe('the plate’s one row', () => {
   });
 
   it('cuts the words of what the scene hears short with an ellipsis, never at the letter', () => {
-    const label = bodyOf(stage, '.studio-stage-motion__label');
+    const label = bodyOf(stage, '.studio-stage-demo__label');
     expect(label).toContain('min-width: 0');
     expect(label).toContain('overflow: hidden');
     expect(label).toContain('text-overflow: ellipsis');
@@ -106,16 +107,14 @@ describe('the plate’s one row', () => {
     // The clip a little past the last letter, taken back from the layout.
     expect(label).toContain('padding-inline-end: 0.15em');
     expect(label).toContain('margin-inline-end: -0.15em');
-    // Its button is what may narrow, the plate's other parts never.
-    expect(
-      bodyOf(stage, '.studio-stage__bar .studio-stage-motion__button'),
-    ).toContain('flex: 0 1 auto');
+    // The tag is what may narrow, the plate's other parts never.
+    expect(bodyOf(stage, '.studio-stage-demo')).toContain('flex: 0 1 auto');
   });
 
   it('control: a small stage still folds the words to their glyphs', () => {
     const small = queryOf(work, 'max-width: 440px');
     expect(small).toContain('.studio-stage__bar .studio-stage__reading');
-    expect(small).toContain('.studio-stage__bar .studio-stage-motion__button');
+    expect(small).toContain('.studio-stage__bar .studio-stage-demo');
     expect(small).toContain('font-size: 0');
   });
 });
