@@ -44,6 +44,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.games': '遊戲檢測',
   'app.processes.what.games':
     '告訴 FluidEQ 哪個程式在前面，因此當您切換到遊戲時，遊戲就會發出自己的聲音。僅當遊戲有自己的聲音或遊戲預設頁面開啟時執行。',
+  'app.processes.name.gameCard': '遊戲通知',
+  'app.processes.what.gameCard':
+    '桌面上的通知：遊戲啟動時告訴您它的聲音已啟用，關閉遊戲時告訴您音樂的聲音已恢復。顯示幾秒後自動關閉。',
   'app.processes.name.outputs': '輸出裝置監控',
   'app.processes.what.outputs':
     '聽到 Windows 說輸出已插入、拔出或更改，因此 FluidEQ 會移動到該輸出的設定檔，即使其視窗處於隱藏狀態。執行時間與 FluidEQ 一樣長。',
@@ -99,7 +102,7 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.started': '也計入此列，由此處理程序啟動：{names}',
   'app.processes.totalLabel': 'FluidEQ 合計',
   'app.processes.totalWhat':
-    '上方所有列，但不含與其他程式共用的 Windows 音訊服務。',
+    '上方所有列，但不含與其他程式共用的 Windows 音訊服務。FluidEQ 只是為您開啟的程式（例如瀏覽器）不屬於 FluidEQ，不會列出。',
   'app.processes.ioNote':
     'I/O 計算每一次讀寫：不只是檔案，也包括 FluidEQ 各處理程序之間傳遞工作，例如介面把繪圖交給圖形處理程序。工作管理員「磁碟」欄中僅限磁碟的數值，Windows 只提供給以系統管理員身分執行的程式。',
   'app.processes.sharedTag': '不計入合計',

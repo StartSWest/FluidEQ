@@ -44,6 +44,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.games': 'ゲームの検出',
   'app.processes.what.games':
     'どのプログラムが前面にあるかを FluidEQ に伝え、ゲームに切り替えたその瞬間にゲーム専用の音にします。ゲームに専用の音が設定されているときか、「ゲームプリセット」ページを開いているときだけ動作します。',
+  'app.processes.name.gameCard': 'ゲームの通知',
+  'app.processes.what.gameCard':
+    'ゲームを起動するとその音が有効になったことを、閉じると音楽用の音に戻ったことを知らせる、デスクトップ上の通知です。数秒表示され、自動で閉じます。',
   'app.processes.name.outputs': '出力の監視',
   'app.processes.what.outputs':
     '出力の接続・取り外し・変更を Windows が知らせるのを受け取り、ウィンドウが隠れていても FluidEQ がその出力のプロファイルに切り替わるようにします。FluidEQ が動いている間は動作します。',
@@ -100,7 +103,7 @@ const appProcesses: Record<keyof typeof en, string> = {
     'このプロセスが起動した次のプロセスもここに含みます: {names}',
   'app.processes.totalLabel': 'FluidEQ の合計',
   'app.processes.totalWhat':
-    '上の行すべて。ただし他のプログラムと共有する Windows のオーディオ サービスは除きます。',
+    '上の行すべて。ただし他のプログラムと共有する Windows のオーディオ サービスは除きます。ブラウザーなど、FluidEQ が開くだけのプログラムは FluidEQ ではないため表示されません。',
   'app.processes.ioNote':
     'I/O はすべての読み書きを数えます。ファイルだけでなく、画面が描画をグラフィックスに渡すような FluidEQ のプロセス同士の受け渡しも含みます。タスク マネージャーの「ディスク」列にあるディスクだけの値は、Windows が管理者として実行されたプログラムにしか渡しません。',
   'app.processes.sharedTag': '合計に含めない',

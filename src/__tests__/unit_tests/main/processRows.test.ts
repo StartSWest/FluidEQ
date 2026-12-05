@@ -109,15 +109,70 @@ describe('the rows the meter answers for', () => {
       108, 109, 110, 111,
     ]);
     expect(chat?.memoryMb).toBe(330);
-    // On its own, a PowerShell the app started is the media watcher's: the
-    // control that the rule above is what kept this one in the chat.
+    // On its own, a PowerShell the app started is one of the app's scripts,
+    // counted in App core: the control that the rule above is what kept this
+    // one in the chat.
     const alone = new Map([
       [MAIN, reading(1, 'FluidEQ.exe')],
       [120, reading(MAIN, 'powershell.exe')],
     ]);
-    expect(
-      byPid(rowsFromReadings([LISTED[0]], alone, 'FluidEQ.exe')).get(120)?.role,
-    ).toBe('mediaWatch');
+    const core = byPid(rowsFromReadings([LISTED[0]], alone, 'FluidEQ.exe')).get(
+      MAIN,
+    );
+    expect(core?.parts?.map((part) => part.pid)).toEqual([MAIN, 120]);
+  });
+
+  it('counts the app’s own tools in the process that started them', () => {
+    // A script, the console host beside it, and the engine's setup helper:
+    // each is FluidEQ at work, with no row of its own.
+    const readings = new Map([
+      [MAIN, reading(1, 'FluidEQ.exe')],
+      [140, reading(MAIN, 'powershell.exe', { privateBytes: 40 * MB })],
+      [141, reading(140, 'conhost.exe', { privateBytes: 2 * MB })],
+      [
+        142,
+        reading(MAIN, 'FluidEQ-Engine-Setup.exe', { privateBytes: 3 * MB }),
+      ],
+    ]);
+    const rows = rowsFromReadings([LISTED[0]], readings, 'FluidEQ.exe');
+    expect(rows.map((row) => row.pid)).toEqual([MAIN]);
+    expect(rows[0].parts?.map((part) => part.pid)).toEqual([
+      MAIN,
+      140,
+      141,
+      142,
+    ]);
+    expect(rows[0].memoryMb).toBe(55);
+  });
+
+  it('leaves out a program the app only opened, and everything it started', () => {
+    // Windows says FluidEQ started a browser it opened for a link, and a
+    // program the listener's helper app launched: neither is FluidEQ.
+    const readings = new Map([
+      [MAIN, reading(1, 'FluidEQ.exe')],
+      [150, reading(MAIN, 'chrome.exe', { privateBytes: 300 * MB })],
+      [151, reading(150, 'chrome.exe', { privateBytes: 200 * MB })],
+      [152, reading(150, 'conhost.exe', { privateBytes: 1 * MB })],
+      [153, reading(MAIN, 'FluidWallpapers.exe', { privateBytes: 90 * MB })],
+      [154, reading(153, 'FluidEQ-Volume.exe', { privateBytes: 2 * MB })],
+      // The control: a script the app runs beside them is still counted.
+      [155, reading(MAIN, 'cmd.exe', { privateBytes: 4 * MB })],
+    ]);
+    const rows = rowsFromReadings([LISTED[0]], readings, 'FluidEQ.exe');
+    expect(rows.map((row) => row.pid)).toEqual([MAIN]);
+    expect(rows[0].parts?.map((part) => part.pid)).toEqual([MAIN, 155]);
+    expect(rows[0].memoryMb).toBe(14);
+  });
+
+  it('still counts what a chat runs, whatever program it is', () => {
+    const readings = new Map([
+      [MAIN, reading(1, 'FluidEQ.exe')],
+      [160, reading(MAIN, 'claude.exe', { privateBytes: 100 * MB })],
+      [161, reading(160, 'chrome.exe', { privateBytes: 50 * MB })],
+    ]);
+    const rows = byPid(rowsFromReadings([LISTED[0]], readings, 'FluidEQ.exe'));
+    expect(rows.get(160)?.parts?.map((part) => part.pid)).toEqual([160, 161]);
+    expect(rows.get(160)?.memoryMb).toBe(150);
   });
 
   it('carries each part’s running totals for the window to work out rates', () => {

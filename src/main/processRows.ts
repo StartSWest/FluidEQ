@@ -17,6 +17,7 @@ import {
   type IAppProcess,
   type IProcessPart,
   type TProcessRole,
+  isOwnTool,
   megabytes,
   roleForExecutable,
 } from './processRoles';
@@ -78,13 +79,15 @@ const sumOf = (
  * everything the app started.
  *
  * A process the app started gets a row of its own when its executable has a
- * role — each monitor's desktop visualizer helper, the audio sharing
- * capture, the meter itself, a chat's Claude Code. Anything else — the
- * console host Windows starts beside every console helper, the tools a chat
- * runs — joins the row of the nearest process above it that has one: those
- * are part of what that process costs, and a row each would be a column of
- * names nobody asked about. Everything under a chat stays the chat's, even a
- * PowerShell, which on its own would read as the media watcher's.
+ * role — the audio sharing capture, the output watcher, the meter itself, a
+ * chat's Claude Code. The app's tools (`isOwnTool`: a PowerShell script, the
+ * console host Windows starts beside every console helper) and everything a
+ * chat runs join the row of the nearest process above them that has one:
+ * those are part of what that process costs, and a row each would be a
+ * column of names nobody asked about. Any other program, and whatever it
+ * started, is one the app only opened — a browser for a link,
+ * FluidWallpapers, Equalizer APO's editor — and is left out of every row and
+ * the total: it is not FluidEQ, though Windows says FluidEQ started it.
  *
  * Memory is the private working set: Electron's working set counts
  * Chromium's shared DLL pages once per process, and summed over the list
@@ -123,13 +126,31 @@ const rowsFromReadings = (
     }
   });
   const chats = new Set(added.map((row) => row.pid));
+  const inChat = (pid: number) =>
+    ownerOf(pid, readings, (up) => chats.has(up)) !== undefined;
+  const listedPids = new Set(listed.map((row) => row.pid));
+  // Whether `pid` is, or was started by, a program the app only opened: on
+  // the way up to the first process another source listed, one that is
+  // neither the app's own program nor one of its tools.
+  const isOpened = (pid: number): boolean => {
+    let at: number | undefined = pid;
+    for (let depth = 0; at !== undefined && depth < MAX_DEPTH; depth += 1) {
+      if (listedPids.has(at)) {
+        return false;
+      }
+      if (
+        roleOf(at) === undefined &&
+        !isOwnTool(readings.get(at)?.executable)
+      ) {
+        return true;
+      }
+      at = readings.get(at)?.parentPid;
+    }
+    return false;
+  };
   readings.forEach((_reading, pid) => {
     const role = roleOf(pid);
-    if (
-      roles.has(pid) ||
-      role === undefined ||
-      ownerOf(pid, readings, (up) => chats.has(up)) !== undefined
-    ) {
+    if (roles.has(pid) || role === undefined || inChat(pid) || isOpened(pid)) {
       return;
     }
     roles.set(pid, role);
@@ -146,7 +167,7 @@ const rowsFromReadings = (
       return;
     }
     const owner = ownerOf(pid, readings, (up) => roles.has(up));
-    if (owner !== undefined) {
+    if (owner !== undefined && (chats.has(owner) || !isOpened(pid))) {
       folded.set(owner, [...(folded.get(owner) ?? []), pid]);
     }
   });

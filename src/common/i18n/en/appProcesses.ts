@@ -47,6 +47,9 @@ const appProcesses = {
   'app.processes.name.games': 'Game detection',
   'app.processes.what.games':
     'Tells FluidEQ which program is in front, so a game gets its own sound the moment you switch to it. Runs only while a game has a sound of its own or the Game presets page is open.',
+  'app.processes.name.gameCard': 'Game card',
+  'app.processes.what.gameCard':
+    'The card on the desktop that says a game’s sound is on when it starts, and that your music sound is back when it closes. It shows for a few seconds and closes by itself.',
   'app.processes.name.outputs': 'Output watcher',
   'app.processes.what.outputs':
     'Hears Windows say an output was plugged in, unplugged or changed, so FluidEQ moves to that output’s profile even while its window is hidden. Runs for as long as FluidEQ does.',
@@ -103,7 +106,7 @@ const appProcesses = {
     'Also counted here, started by this process: {names}',
   'app.processes.totalLabel': 'FluidEQ in total',
   'app.processes.totalWhat':
-    'Every row above except Windows’ audio service, which other programs share.',
+    'Every row above except Windows’ audio service, which other programs share. A program FluidEQ only opens for you, like your browser, is not FluidEQ and is not listed.',
   'app.processes.ioNote':
     'I/O counts every read and write: files, and also FluidEQ’s processes passing work to each other, like the interface handing its drawing to Graphics. The disk-only figure in Task Manager’s Disk column is one Windows gives only to programs run as administrator.',
   'app.processes.sharedTag': 'not in the total',

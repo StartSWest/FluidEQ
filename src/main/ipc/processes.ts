@@ -32,11 +32,23 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * most needs to identify a runaway engine, renderer, or Chromium service.
  */
 import path from 'path';
-import { BrowserWindow, WebContents, app, ipcMain } from 'electron';
+import {
+  BrowserWindow,
+  WebContents,
+  app,
+  ipcMain,
+  webContents as allWebContents,
+} from 'electron';
 import type { IHostStats } from '../dspHost/wire';
 import type { IEngineProcessStats } from '../engineAnalysisPipe';
 import type { IProcessMeter } from '../processMeter';
-import { IAppProcess, byRole, megabytes, roleFor } from '../processRoles';
+import {
+  IAppProcess,
+  byRole,
+  isGameCardPage,
+  megabytes,
+  roleFor,
+} from '../processRoles';
 import rowsFromReadings from '../processRows';
 import onWindowMessage from './windowMessages';
 
@@ -86,6 +98,19 @@ const processIdOf = (contents: WebContents | undefined): number => {
   }
 };
 
+/** The renderers of the game card, while one is on the desktop. */
+const gameCardPids = (): Set<number> =>
+  new Set(
+    allWebContents
+      .getAllWebContents()
+      .filter(
+        (contents) =>
+          !contents.isDestroyed() && isGameCardPage(contents.getURL()),
+      )
+      .map(processIdOf)
+      .filter((pid) => pid !== 0),
+  );
+
 export const registerProcessIpc = (
   deps: IProcessIpcDeps,
 ): {
@@ -115,6 +140,7 @@ export const registerProcessIpc = (
     const window = deps.getMainWindow();
     const context = {
       appWindowPid: processIdOf(window?.webContents),
+      gameCardPids: gameCardPids(),
     };
 
     const rows: IAppProcess[] = app.getAppMetrics().map((metric) => {
@@ -203,11 +229,12 @@ export const registerProcessIpc = (
   ipcMain.handle('app-processes', async (): Promise<IAppProcess[]> => {
     const { window, listed, unique, relayPid } = await listQuietly();
     watchWindow(window);
-    // Everything this process started, and everything those started: each
-    // monitor's desktop visualizer helper, the audio sharing captures (which
-    // the LAN audio helper starts as its own children, so the capture sent to
-    // another computer leaves its sound out), the console hosts, the meter
-    // itself. In development the chats run under the relay instead.
+    // Everything this process started, and everything those started: the
+    // helpers, the audio sharing captures (which the LAN audio helper starts
+    // as its own children, so the capture sent to another computer leaves
+    // its sound out), the console hosts, the meter itself — and any program
+    // the app only opened, which `rowsFromReadings` leaves out. In
+    // development the chats run under the relay instead.
     const readings = await deps.meter?.read(
       [...listed],
       [process.pid, ...(relayPid === undefined ? [] : [relayPid])],

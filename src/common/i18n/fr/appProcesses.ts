@@ -45,6 +45,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.games': 'Détection des jeux',
   'app.processes.what.games':
     'Indique à FluidEQ quel programme est au premier plan, pour qu’un jeu ait son propre son dès que vous y passez. Ne tourne que lorsqu’un jeu a un son à lui ou que la page Préréglages de jeu est ouverte.',
+  'app.processes.name.gameCard': 'Notification de jeu',
+  'app.processes.what.gameCard':
+    'La notification sur le bureau qui indique que le son d’un jeu est actif à son lancement, et que votre son de musique est revenu quand vous le fermez. Elle s’affiche quelques secondes et se ferme d’elle-même.',
   'app.processes.name.outputs': 'Veille des sorties',
   'app.processes.what.outputs':
     'Entend Windows signaler qu’une sortie a été branchée, débranchée ou modifiée, pour que FluidEQ passe au profil de cette sortie même quand sa fenêtre est masquée. Tourne tant que FluidEQ tourne.',
@@ -100,7 +103,7 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.started': 'Compté ici aussi, lancé par ce processus : {names}',
   'app.processes.totalLabel': 'FluidEQ au total',
   'app.processes.totalWhat':
-    "Toutes les lignes ci-dessus sauf le service audio de Windows, que d'autres programmes partagent.",
+    "Toutes les lignes ci-dessus sauf le service audio de Windows, que d'autres programmes partagent. Un programme que FluidEQ ouvre seulement pour vous, comme votre navigateur, n'est pas FluidEQ et n'apparaît pas.",
   'app.processes.ioNote':
     "E/S compte chaque lecture et écriture : des fichiers, mais aussi les processus de FluidEQ qui se passent du travail, comme l'interface qui confie son dessin aux Graphismes. Le chiffre du seul disque, celui de la colonne Disque du Gestionnaire des tâches, Windows ne le donne qu'aux programmes lancés en administrateur.",
   'app.processes.sharedTag': 'hors total',

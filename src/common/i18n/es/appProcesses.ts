@@ -44,6 +44,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.games': 'Detección de juegos',
   'app.processes.what.games':
     'Le dice a FluidEQ qué programa está en primer plano, para que un juego tenga su propio sonido en cuanto cambias a él. Solo funciona mientras un juego tiene sonido propio o la página Presets de juego está abierta.',
+  'app.processes.name.gameCard': 'Notificación de juego',
+  'app.processes.what.gameCard':
+    'La notificación del escritorio que dice que el sonido de un juego está activo cuando empieza y que vuelve tu sonido de música cuando lo cierras. Aparece unos segundos y se cierra sola.',
   'app.processes.name.outputs': 'Vigilante de salidas',
   'app.processes.what.outputs':
     'Escucha cuando Windows avisa de que una salida se conectó, se desconectó o cambió, para que FluidEQ pase al perfil de esa salida aunque su ventana esté oculta. Funciona mientras FluidEQ esté abierto.',
@@ -100,7 +103,7 @@ const appProcesses: Record<keyof typeof en, string> = {
     'También se cuenta aquí, iniciado por este proceso: {names}',
   'app.processes.totalLabel': 'FluidEQ en total',
   'app.processes.totalWhat':
-    'Todas las filas de arriba salvo el servicio de audio de Windows, que comparten otros programas.',
+    'Todas las filas de arriba salvo el servicio de audio de Windows, que comparten otros programas. Un programa que FluidEQ solo abre por ti, como tu navegador, no es FluidEQ y no aparece.',
   'app.processes.ioNote':
     'E/S cuenta cada lectura y escritura: archivos, y también los procesos de FluidEQ pasándose trabajo, como la interfaz entregando su dibujo a Gráficos. La cifra solo de disco de la columna Disco del Administrador de tareas Windows solo se la da a programas ejecutados como administrador.',
   'app.processes.sharedTag': 'fuera del total',

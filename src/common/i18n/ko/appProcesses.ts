@@ -44,6 +44,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.games': '게임 감지',
   'app.processes.what.games':
     'FluidEQ에 어떤 프로그램이 앞에 있는지 알려주므로 해당 프로그램으로 전환하는 순간 게임이 고유한 사운드를 들을 수 있습니다. 게임에 자체 사운드가 있거나 게임 프리셋 페이지가 열려 있는 동안에만 실행됩니다.',
+  'app.processes.name.gameCard': '게임 알림',
+  'app.processes.what.gameCard':
+    '게임을 시작하면 게임 사운드가 켜졌다고, 게임을 닫으면 음악 사운드로 돌아왔다고 알려 주는 바탕 화면 알림입니다. 몇 초 동안 표시된 뒤 저절로 닫힙니다.',
   'app.processes.name.outputs': '출력 감시자',
   'app.processes.what.outputs':
     'Windows에서 출력이 연결되었거나 분리되었거나 변경되었다는 메시지가 들리면 FluidEQ는 창이 숨겨진 동안에도 해당 출력 프로필로 이동합니다. FluidEQ가 실행되는 동안 실행됩니다.',
@@ -99,7 +102,7 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.started': '이 프로세스가 시작한 것도 여기에 포함: {names}',
   'app.processes.totalLabel': 'FluidEQ 합계',
   'app.processes.totalWhat':
-    '위의 모든 행. 단, 다른 프로그램과 함께 쓰는 Windows 오디오 서비스는 제외합니다.',
+    '위의 모든 행. 단, 다른 프로그램과 함께 쓰는 Windows 오디오 서비스는 제외합니다. 브라우저처럼 FluidEQ가 열어 주기만 하는 프로그램은 FluidEQ가 아니므로 표시되지 않습니다.',
   'app.processes.ioNote':
     'I/O는 모든 읽기와 쓰기를 셉니다. 파일뿐 아니라 인터페이스가 그림을 그래픽에 넘기는 것처럼 FluidEQ 프로세스끼리 주고받는 작업도 포함합니다. 작업 관리자 디스크 열의 디스크만의 수치는 Windows가 관리자 권한으로 실행된 프로그램에만 제공합니다.',
   'app.processes.sharedTag': '합계 제외',

@@ -65,9 +65,13 @@ export type TProcessRole =
    */
   | 'games'
   /**
+   * The card that says a game got a sound of its own, a window of its own on
+   * the desktop for a few seconds (`gameToast.ts`).
+   */
+  | 'gameCard'
+  /**
    * `FluidEQ-Media.exe`, which is told what other apps are playing for the
-   * transport bar (`systemMedia.ts`), and the short-lived PowerShell that
-   * sends them a command.
+   * transport bar (`systemMedia.ts`).
    */
   | 'mediaWatch'
   /** Chromium's audio service, which is what the browser-side player uses. */
@@ -226,17 +230,35 @@ export interface IElectronProcess {
 export interface IRoleContext {
   /** The renderer of the app's own window. */
   appWindowPid: number;
+  /** The renderer of the game card, while one is on the desktop. */
+  gameCardPids?: ReadonlySet<number>;
 }
+
+/**
+ * Whether a page is the game card's, by the document it loads
+ * (`gameToast.ts`). Its renderer is an Electron tab like an Online Media page,
+ * and was listed as one: "A page open in the Online Media tab".
+ */
+export const isGameCardPage = (url: string): boolean => {
+  try {
+    return new URL(url).pathname.endsWith('/game-toast.html');
+  } catch {
+    return false;
+  }
+};
 
 export const roleFor = (
   metric: IElectronProcess,
-  { appWindowPid }: IRoleContext,
+  { appWindowPid, gameCardPids }: IRoleContext,
 ): TProcessRole => {
   if (metric.type === 'Browser') {
     return 'core';
   }
   if (metric.type === 'Tab') {
-    return metric.pid === appWindowPid ? 'window' : 'page';
+    if (metric.pid === appWindowPid) {
+      return 'window';
+    }
+    return gameCardPids?.has(metric.pid) ? 'gameCard' : 'page';
   }
   if (metric.type === 'GPU') {
     return 'graphics';
@@ -268,7 +290,6 @@ export const EXECUTABLE_ROLES: Readonly<Record<string, TProcessRole>> = {
   'fluideq-volume.exe': 'volume',
   'fluideq-outputs.exe': 'outputs',
   'fluideq-games.exe': 'games',
-  'powershell.exe': 'mediaWatch',
   'fluideq-media.exe': 'mediaWatch',
   'fluideq-dsp.exe': 'engine',
   'fluideq-lighting.exe': 'lighting',
@@ -279,14 +300,43 @@ export const EXECUTABLE_ROLES: Readonly<Record<string, TProcessRole>> = {
 };
 
 /**
+ * The programs the app runs for a moment of work and gives no row: Windows'
+ * own tools (the PowerShell scripts that read the audio devices and the
+ * microphone, send a media command or check an update's signature; the
+ * console host Windows starts beside every console program; `tar`, `fsutil`,
+ * `taskkill`) and the engine's setup helper. Each is part of what the process
+ * that started it costs, and is counted in its row.
+ *
+ * Anything else the app started that has no role is a program it only
+ * opened for the listener — the browser for a link, FluidWallpapers,
+ * Equalizer APO's editor or installer, Razer's app — and is that program's,
+ * never FluidEQ's: counted, one browser started by a link put a whole
+ * browser in FluidEQ's total. PowerShell used to be the media watcher's row
+ * by its name alone, so every device scan appeared as "Other apps' media".
+ */
+const OWN_TOOLS: ReadonlySet<string> = new Set([
+  'powershell.exe',
+  'cmd.exe',
+  'conhost.exe',
+  'openconsole.exe',
+  'taskkill.exe',
+  'tar.exe',
+  'fsutil.exe',
+  'fluideq-engine-setup.exe',
+]);
+
+export const isOwnTool = (executable: string | undefined): boolean =>
+  executable !== undefined && OWN_TOOLS.has(executable.toLowerCase());
+
+/**
  * The role of a process the app started that Electron did not list.
  *
  * A copy of the app's own executable that Electron did not list is Chromium's
  * crash reporter: it is the one process Chromium starts that way and keeps
  * out of `getAppMetrics`. (The Studio's chat relay is a copy too, but is
  * found by its id, before this is asked.) Anything else unknown has no row of
- * its own: its figures join the row of the process that started it
- * (`processRows.ts`).
+ * its own: one of the app's tools joins the row of the process that started
+ * it, and any other program is left out (`processRows.ts`).
  */
 export const roleForExecutable = (
   executable: string | undefined,
@@ -328,6 +378,7 @@ const ROLE_ORDER: readonly TProcessRole[] = [
   'volume',
   'outputs',
   'games',
+  'gameCard',
   'mediaWatch',
   'chatRelay',
   'studioChat',

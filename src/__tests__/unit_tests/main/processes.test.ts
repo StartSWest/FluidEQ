@@ -8,6 +8,7 @@ import { EventEmitter } from 'events';
 
 const handlers = new Map<string, () => unknown>();
 const getAppMetrics = jest.fn();
+const allWebContents = jest.fn((): unknown[] => []);
 
 jest.mock('electron', () => ({
   app: { getAppMetrics: () => getAppMetrics(), on: jest.fn() },
@@ -17,7 +18,7 @@ jest.mock('electron', () => ({
     on: jest.fn(),
     removeListener: jest.fn(),
   },
-  webContents: { getAllWebContents: () => [] },
+  webContents: { getAllWebContents: () => allWebContents() },
 }));
 
 // eslint-disable-next-line import/first -- Electron must be mocked before import.
@@ -176,6 +177,44 @@ describe('process diagnostics IPC', () => {
       'network',
       'devices',
     ]);
+  });
+
+  it('names the game card’s renderer, and leaves other pages as pages', async () => {
+    const page = (pid: number, url: string, destroyed = false) => ({
+      // Electron throws on asking a closed page anything.
+      getOSProcessId: () => {
+        if (destroyed) {
+          throw new Error('Object has been destroyed');
+        }
+        return pid;
+      },
+      getURL: () => {
+        if (destroyed) {
+          throw new Error('Object has been destroyed');
+        }
+        return url;
+      },
+      isDestroyed: () => destroyed,
+    });
+    allWebContents.mockReturnValueOnce([
+      page(51, 'file:///C:/FluidEQ/resources/app.asar/game-toast.html'),
+      // The control: a video page in its own renderer, and a closed card
+      // whose renderer number has been given to another page.
+      page(52, 'https://www.youtube.com/watch?v=1'),
+      page(53, 'file:///C:/FluidEQ/game-toast.html', true),
+    ]);
+    const rows = await rowsFor([
+      metric({ pid: 1, type: 'Tab' }),
+      metric({ pid: 51, type: 'Tab' }),
+      metric({ pid: 52, type: 'Tab' }),
+      metric({ pid: 53, type: 'Tab' }),
+    ]);
+    expect(Object.fromEntries(rows.map((row) => [row.pid, row.role]))).toEqual({
+      1: 'window',
+      51: 'gameCard',
+      52: 'page',
+      53: 'page',
+    });
   });
 
   it("hands on each Electron process's running CPU total", async () => {

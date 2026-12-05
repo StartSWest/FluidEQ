@@ -38,8 +38,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * and each GPU engine over the one same span.
  *
  * It also answers which programs a process started, and which those started
- * in turn. The app starts helpers of its own — one desktop visualizer helper
- * per monitor, the audio sharing capture under its helper, the console host
+ * in turn. The app starts helpers of its own — the output and game watchers,
+ * the audio sharing capture under its helper, the console host
  * Windows gives every console program, a chat's Claude Code and whatever that
  * runs — that nothing in Electron knows about, and a list that only shows the
  * processes somebody remembered to register misses the next one added.

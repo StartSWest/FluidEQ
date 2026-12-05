@@ -44,6 +44,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.games': 'Spielerkennung',
   'app.processes.what.games':
     'Sagt FluidEQ, welches Programm im Vordergrund ist, damit ein Spiel seinen eigenen Klang bekommt, sobald Sie zu ihm wechseln. Läuft nur, solange ein Spiel einen eigenen Klang hat oder die Seite Spiel-Presets geöffnet ist.',
+  'app.processes.name.gameCard': 'Spielmeldung',
+  'app.processes.what.gameCard':
+    'Die Meldung auf dem Desktop, die sagt, dass der Klang eines Spiels aktiv ist, sobald es startet, und dass Ihr Musikklang zurück ist, wenn es endet. Sie bleibt ein paar Sekunden und schließt sich von selbst.',
   'app.processes.name.outputs': 'Ausgabewächter',
   'app.processes.what.outputs':
     'Hört, wenn Windows meldet, dass eine Ausgabe angeschlossen, getrennt oder geändert wurde, damit FluidEQ auch bei verborgenem Fenster zum Profil dieser Ausgabe wechselt. Läuft, solange FluidEQ läuft.',
@@ -100,7 +103,7 @@ const appProcesses: Record<keyof typeof en, string> = {
     'Hier mitgezählt, von diesem Prozess gestartet: {names}',
   'app.processes.totalLabel': 'FluidEQ insgesamt',
   'app.processes.totalWhat':
-    'Alle Zeilen oben außer dem Windows-Audiodienst, den andere Programme mitnutzen.',
+    'Alle Zeilen oben außer dem Windows-Audiodienst, den andere Programme mitnutzen. Ein Programm, das FluidEQ nur für Sie öffnet, etwa Ihr Browser, gehört nicht zu FluidEQ und wird nicht aufgeführt.',
   'app.processes.ioNote':
     'E/A zählt jedes Lesen und Schreiben: Dateien, aber auch FluidEQs Prozesse, die einander Arbeit übergeben, etwa die Oberfläche, die ihre Zeichnung an die Grafik reicht. Den reinen Datenträgerwert aus der Spalte „Datenträger“ im Task-Manager gibt Windows nur Programmen, die als Administrator laufen.',
   'app.processes.sharedTag': 'nicht in der Summe',
