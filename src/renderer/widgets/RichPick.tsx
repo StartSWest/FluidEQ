@@ -48,6 +48,12 @@ interface IRichPickProps {
   entries: readonly IRichPickEntry[];
   /** The heading for a group key, or `''` for a group that gets no heading. */
   groupLabel: (group: string) => string;
+  /**
+   * Each heading also says how many rows it heads, counted from what the list
+   * shows: a search counts only what still matches, so the number is never one
+   * the reader cannot find under it.
+   */
+  countGroups?: boolean;
   activeId: string;
   onPick: (id: string) => void;
   /** What the trigger says when `activeId` matches nothing. */
@@ -191,6 +197,7 @@ const walkMenu = (event: KeyboardEvent, menu: Element) => {
 const RichPick = ({
   entries,
   groupLabel,
+  countGroups,
   activeId,
   onPick,
   placeholder,
@@ -342,6 +349,16 @@ const RichPick = ({
     );
   }, [entries, groupLabel, query]);
 
+  const groupSizes = useMemo(() => {
+    const sizes = new Map<string, number>();
+    if (countGroups) {
+      matches.forEach((entry) => {
+        sizes.set(entry.group, (sizes.get(entry.group) ?? 0) + 1);
+      });
+    }
+    return sizes;
+  }, [countGroups, matches]);
+
   const pick = (id: string) => {
     setIsOpen(false);
     onPick(id);
@@ -447,6 +464,11 @@ const RichPick = ({
               {heading && entry.group !== matches[index - 1]?.group && (
                 <span className="rich-pick__group" role="presentation">
                   {heading}
+                  {countGroups && (
+                    <span className="rich-pick__group-count">
+                      {groupSizes.get(entry.group)}
+                    </span>
+                  )}
                 </span>
               )}
               {favourites && !favourites.exclude?.includes(entry.id) ? (

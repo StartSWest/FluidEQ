@@ -35,6 +35,8 @@ const studio = {
   'studio.picture.fit': '핏',
   'studio.project.previous': '이전 프로젝트',
   'studio.project.next': '다음 프로젝트',
+  'studio.project.position': '{at} / {total}',
+  'studio.project.positionNone': '– / {total}',
   'studio.title': '스튜디오',
   'studio.description': 'AI로 장면을 만들고 라이브로 시청하세요',
   'studio.rail.blurb': '나만의 장면 만들기',

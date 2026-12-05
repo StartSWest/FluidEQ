@@ -31,6 +31,8 @@ const studio = {
   'studio.picture.fit': 'Ajuster',
   'studio.project.previous': 'Projet précédent',
   'studio.project.next': 'Projet suivant',
+  'studio.project.position': '{at} sur {total}',
+  'studio.project.positionNone': '– sur {total}',
   'studio.title': 'Studio',
   'studio.description':
     'Créez des scènes avec votre IA et regardez-les en direct',

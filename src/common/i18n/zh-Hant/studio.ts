@@ -34,6 +34,8 @@ const studio = {
   'studio.picture.fit': '適合',
   'studio.project.previous': '以前的專案',
   'studio.project.next': '下一個專案',
+  'studio.project.position': '{at} / {total}',
+  'studio.project.positionNone': '– / {total}',
   'studio.title': '工作室',
   'studio.description': '使用 AI 製作場景並觀看直播',
   'studio.rail.blurb': '建構自己的場景',

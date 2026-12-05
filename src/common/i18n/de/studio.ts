@@ -31,6 +31,8 @@ const studio = {
   'studio.picture.fit': 'Einpassen',
   'studio.project.previous': 'Vorheriges Projekt',
   'studio.project.next': 'Nächstes Projekt',
+  'studio.project.position': '{at} von {total}',
+  'studio.project.positionNone': '– von {total}',
   'studio.title': 'Studio',
   'studio.description': 'Szenen mit Ihrer KI bauen und live ansehen',
   'studio.rail.blurb': 'Eigene Szenen bauen',

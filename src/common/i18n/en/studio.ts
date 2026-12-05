@@ -39,6 +39,8 @@ const studio = {
   'studio.picture.fit': 'Fit',
   'studio.project.previous': 'Previous project',
   'studio.project.next': 'Next project',
+  'studio.project.position': '{at} of {total}',
+  'studio.project.positionNone': '– of {total}',
   'studio.title': 'Studio',
   'studio.description': 'Make scenes with your AI and watch them live',
   'studio.rail.blurb': 'Build your own scenes',

@@ -31,6 +31,8 @@ const studio = {
   'studio.picture.fit': '全体表示',
   'studio.project.previous': '前のプロジェクト',
   'studio.project.next': '次のプロジェクト',
+  'studio.project.position': '{at} / {total}',
+  'studio.project.positionNone': '– / {total}',
   'studio.title': 'スタジオ',
   'studio.description': 'AI でシーンを作り、ライブで確かめる',
   'studio.rail.blurb': '自分だけのシーンを作る',

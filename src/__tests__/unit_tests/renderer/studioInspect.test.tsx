@@ -159,10 +159,14 @@ describe("the Studio's list of projects", () => {
     );
     const headings = screen
       .getAllByText(/^studio\.project\.group/)
-      .map((heading) => heading.textContent);
+      // Each heading says how many projects it heads (`countGroups`).
+      .map((heading) => [
+        heading.firstChild?.textContent,
+        heading.querySelector('.rich-pick__group-count')?.textContent,
+      ]);
     expect(headings).toEqual([
-      'studio.project.group',
-      'studio.project.groupOfficial',
+      ['studio.project.group', '1'],
+      ['studio.project.groupOfficial', '1'],
     ]);
   });
 

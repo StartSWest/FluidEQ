@@ -31,6 +31,8 @@ const studio = {
   'studio.picture.fit': 'फ़िट करें',
   'studio.project.previous': 'पिछला प्रोजेक्ट',
   'studio.project.next': 'अगला प्रोजेक्ट',
+  'studio.project.position': '{total} में से {at}',
+  'studio.project.positionNone': '{total} में से –',
   'studio.title': 'स्टूडियो',
   'studio.description': 'अपने AI के साथ सीन बनाएँ और उन्हें लाइव देखें',
   'studio.rail.blurb': 'अपने खुद के सीन बनाएँ',
