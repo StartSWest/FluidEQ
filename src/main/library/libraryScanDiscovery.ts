@@ -42,6 +42,7 @@ import {
 } from '../../common/library/types';
 import {
   isLibraryPlayable,
+  isTagWriteCopy,
   isUltraStarText,
   karaokeChartCandidates,
   libraryFileKind,
@@ -358,7 +359,9 @@ export const discoverDirectory = async (
 
   for (let index = 0; index < fileEntries.length; index += 1) {
     const entry = fileEntries[index];
-    const kind = libraryFileKind(entry.name);
+    const kind = isTagWriteCopy(entry.name)
+      ? undefined
+      : libraryFileKind(entry.name);
     if (kind) {
       if (context.isCancelled()) {
         state.cancelled = true;

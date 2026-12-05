@@ -56,3 +56,39 @@ index 8296d9d..812b7c0 100644
          };
          await trakBox.readAtoms(this.tokenizer, async (child, remaining) => {
              const payLoadLength = child.getPayloadLength(remaining);
+diff --git a/lib/mpeg/MpegParser.js b/lib/mpeg/MpegParser.js
+index 3f8b4ef..c691e14 100644
+--- a/lib/mpeg/MpegParser.js
++++ b/lib/mpeg/MpegParser.js
+@@ -288,15 +288,29 @@ export class MpegParser extends AbstractID3Parser {
+     finalize() {
+         const format = this.metadata.format;
+         const hasID3v1 = !!this.metadata.native.ID3v1;
++        // Where the frames end. An APEv2 tag sits after the last frame (before
++        // a Lyrics3 and an ID3v1 tag, which it therefore also accounts for),
++        // and counting it as audio made a CBR file without a Xing header read
++        // longer by the tag's size over the bitrate: a 214KB cover that
++        // node-taglib-sharp writes into the APE tag as well as into ID3v2 put
++        // 8.9 s on a 185.6 s song at 192 kbps, and FluidEQ's tag writer then
++        // refused the copy as "not the same song". `scanAppendingHeaders`
++        // found the footer before this parser started and left it in options;
++        // its offset is where the items start, the header (if any) 32 bytes
++        // before that.
++        const ape = this.options.apeHeader;
++        const audioEnd = ape && !ape.footer.flags.isHeader
++            ? ape.offset - (ape.footer.flags.containsHeader ? 32 : 0)
++            : this.tokenizer.fileInfo.size - (hasID3v1 ? 128 : 0);
+         if (this.mpegOffset !== null) {
+             if (format.duration && this.tokenizer.fileInfo.size) {
+-                const mpegSize = this.tokenizer.fileInfo.size - this.mpegOffset - (hasID3v1 ? 128 : 0);
++                const mpegSize = audioEnd - this.mpegOffset;
+                 if (format.codecProfile && format.codecProfile[0] === 'V') {
+                     this.metadata.setFormat('bitrate', mpegSize * 8 / format.duration);
+                 }
+             }
+             if (this.tokenizer.fileInfo.size && format.codecProfile === 'CBR') {
+-                const mpegSize = this.tokenizer.fileInfo.size - this.mpegOffset - (hasID3v1 ? 128 : 0);
++                const mpegSize = audioEnd - this.mpegOffset;
+                 if (this.frame_size !== null && this.samplesPerFrame !== null) {
+                     const numberOfSamples = Math.round(mpegSize / this.frame_size) * this.samplesPerFrame;
+                     this.metadata.setFormat('numberOfSamples', numberOfSamples);

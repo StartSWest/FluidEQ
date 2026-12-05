@@ -191,6 +191,20 @@ describe('scanning a folder', () => {
     }
   });
 
+  it('skips the copy a tag write left beside a song, which keeps the song extension', async () => {
+    // The copy is named like a song so the tag check reads it like one; a
+    // crash mid-write leaves it behind, and it must not become a second song.
+    const dir = folder({
+      'Lithium.mp3': 'x',
+      '.Lithium.mp3.0a1b2c3d.fluideq-tags.mp3': 'x',
+      '.hidden.mp3': 'x',
+    });
+    const walk = recordWalk();
+    await scan(dir, walk);
+    // Control: a dot-named song that is no copy is still listed.
+    expect(baseNames(walk.songs())).toEqual(['.hidden.mp3', 'Lithium.mp3']);
+  });
+
   it('keeps a song with its own .lrc beside it: that is its lyrics', async () => {
     // It used to be excluded as a karaoke song, and every song the Library
     // gave lyrics (it writes them as that .lrc) vanished at the next scan.

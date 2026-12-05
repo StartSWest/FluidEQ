@@ -225,7 +225,6 @@ export const createTagJobs = (deps: ITagJobDeps): ITagJobs => {
           filePath,
           format: source.format,
           edit: source.edit,
-          durationMs: source.track.durationMs,
           undoFolder: job.undoFolder,
           undoName: `${job.items.indexOf(item)}`,
           makeWritable: item.makeWritable,

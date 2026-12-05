@@ -39,6 +39,7 @@ import type {
   TTagFailReason,
   TTagFormat,
 } from '../../common/library/tagFields';
+import { TAG_WRITE_COPY_MARK } from '../../common/library/files';
 import { applyTagEdit, type IValidatedEdit } from './tagApply';
 import { openTagFile } from './tagFormats';
 import { keepForUndo, rebuildFromUndo, type TUndoPiece } from './tagUndo';
@@ -70,10 +71,16 @@ export const isLockError = (error: unknown): boolean =>
   'code' in error &&
   (error.code === 'EBUSY' || error.code === 'EPERM' || error.code === 'EACCES');
 
+/**
+ * Ends in the song's own extension: the reader picks its parser by
+ * extension, so the check reads the copy the way the Library reads the
+ * song. Ending in the mark sent the reader to guessing from the bytes
+ * instead. The scan skips the copy by its mark (`isTagWriteCopy`).
+ */
 const temporaryBeside = (filePath: string): string =>
   path.join(
     path.dirname(filePath),
-    `.${path.basename(filePath)}.${randomBytes(4).toString('hex')}.fluideq-tags`,
+    `.${path.basename(filePath)}.${randomBytes(4).toString('hex')}${TAG_WRITE_COPY_MARK}${path.extname(filePath)}`,
   );
 
 const removeQuietly = async (filePath: string): Promise<void> => {
@@ -93,8 +100,6 @@ export interface IFileWriteRequest {
   filePath: string;
   format: TTagFormat;
   edit: IValidatedEdit;
-  /** The length the Library holds for the song, for the after-write check. */
-  durationMs?: number;
   undoFolder: string;
   undoName: string;
   /** "Make writable and write": clear read-only for this write only. */
@@ -104,11 +109,18 @@ export interface IFileWriteRequest {
 /**
  * Re-reads the copy as the Library would: it must parse, keep its length,
  * and not have grown past its new cover.
+ *
+ * The length is compared with the same copy read the same way just before
+ * its tags changed, never with the length the Library stored at its last
+ * scan: a reader that has changed since (as it did for MP3s carrying an
+ * APEv2 tag, whose bytes it used to count as audio) would otherwise refuse
+ * every song it measured differently, whatever the write did.
  */
 const checkWritten = async (
   request: IFileWriteRequest,
   temporary: string,
   beforeSize: number,
+  beforeDurationMs: number | undefined,
 ): Promise<boolean> => {
   const afterSize = (await fs.promises.stat(temporary)).size;
   const coverBytes = request.edit.cover ? request.edit.cover.bytes.length : 0;
@@ -121,16 +133,20 @@ const checkWritten = async (
   }
   const facts = await readLibraryTags(temporary);
   if (facts.readFailed) {
+    // eslint-disable-next-line no-console -- see above
+    console.error(
+      `Refused a tag write whose copy of ${request.filePath} no longer reads`,
+    );
     return false;
   }
   if (
-    request.durationMs !== undefined &&
-    facts.durationMs !== undefined &&
-    Math.abs(facts.durationMs - request.durationMs) > DURATION_TOLERANCE_MS
+    beforeDurationMs !== undefined &&
+    (facts.durationMs === undefined ||
+      Math.abs(facts.durationMs - beforeDurationMs) > DURATION_TOLERANCE_MS)
   ) {
     // eslint-disable-next-line no-console -- see above
     console.error(
-      `Refused a tag write that changed the length of ${request.filePath}`,
+      `Refused a tag write that changed the length of ${request.filePath} from ${beforeDurationMs} to ${facts.durationMs} ms`,
     );
     return false;
   }
@@ -167,6 +183,7 @@ export const writeTagsToFile = async (
   try {
     // The copy carries the read-only attribute with it.
     await fs.promises.chmod(temporary, 0o666);
+    const { durationMs: beforeDurationMs } = await readLibraryTags(temporary);
     const file = openTagFile(temporary, request.format);
     try {
       applyTagEdit(file, request.format, request.edit);
@@ -174,7 +191,9 @@ export const writeTagsToFile = async (
     } finally {
       file.dispose();
     }
-    if (!(await checkWritten(request, temporary, stats.size))) {
+    if (
+      !(await checkWritten(request, temporary, stats.size, beforeDurationMs))
+    ) {
       await removeQuietly(temporary);
       return { state: 'failed', reason: 'check' };
     }
