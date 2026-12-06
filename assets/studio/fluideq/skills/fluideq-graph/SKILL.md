@@ -178,7 +178,15 @@ dFdx:
 - A background that is the place the graph stands in - a dark studio glass,
   a horizon, a field of soft light that follows the bass - makes a graph a
   scene. Keep it at least five times dimmer than the bars, and let it run on
-  past the panel like any scene's.
+  past the panel like any scene's. It answers the music as a whole - uBands,
+  uLevel, the beat, which check_grid holds still - or the spectrum averaged
+  over the whole range it stands for, never one point of it: a light that
+  follows one frequency is read as the graph lit in the wrong place looking
+  closer.
+- Anything soft laid along the width from the spectrum - a fog, a haze, a
+  glow on the floor - reads it at steps a quarter of an octave apart or
+  closer, each read wide (specSmooth over the step). A fog read at twenty
+  steps half an octave apart put a tone up to 0.28 octave off its line.
 - By day (Daylight 100) the graph sits in a light window: dark, saturated
   bars and lines on a light, airy floor read best, and the glow becomes a
   soft shadow of the same hue. Make both, and dusk between them.

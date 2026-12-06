@@ -24,9 +24,16 @@ listener looks. What follows from it:
 - Everything that carries a frequency stands at the axis's depth, along the
   axis: the columns, their peaks, the line of light. Something nearer the
   camera than the axis is drawn spread out from the middle, something
-  further drawn in, by its distance - a second row behind the first is off
-  the grid however exact its own numbers are. Depth belongs to what carries
-  no frequency: the floor, the hall, the sky, the haze.
+  further drawn in, by its distance - a second row behind the first, laid
+  with the same numbers, is off the grid. Something that carries a
+  frequency further back stands on the line from the camera through its
+  frequency's place on the row: x = camX + (xRow - camX) x depth / rowDepth,
+  where depth is camZ - its z and rowDepth is camZ - the axis's z, and it is
+  wider by the same depth / rowDepth to cover the same third of an octave.
+  Name the camera's place in "vars" and use those names in the camera and in
+  that formula alike, so a slow push keeps it on its lines. Depth otherwise
+  belongs to what carries no frequency: the floor, the hall, the sky, the
+  haze.
 - Run the axis along the world's x, level, and look at it square: the
   camera's x at the axis's middle, its target straight in front of it
   ([0, y, 0] for the axis above). Look level - the target at the camera's
@@ -142,9 +149,16 @@ ribbon that never reaches past the grid's ends.
   most.
 - "bloom": { "strength": 0.5 to 0.8, "radius": 0.5 to 0.7, "threshold": 1 },
   "toneMapping": "aces", and a little "vignette" (0.3).
+- Everything that is not the row answers the music as a whole: uBands,
+  uLevel and the beat, which check_grid holds still while it plays its
+  tones, or uSpectrumSlow averaged over the whole range it stands for.
+  Never one point of the spectrum - a jellyfish or a lamp glowing with
+  texture(uSpectrumSlow, vec2(0.45, 0.5)): looking closer, check_grid reads
+  that light as the graph lit in the wrong place. A column glows from its
+  own frequency, at its own place, and from nothing else.
 - The sky (scene.frag) is the hall or the night behind the row: a deep
-  gradient, a soft glow low on the horizon that swells with the bass on
-  uSpectrumSlow. It never draws the columns as well while the world plays
+  gradient, a soft glow low on the horizon that swells with the bass
+  (uBands.x). It never draws the columns as well while the world plays
   (they would show through as ghosts): draw a flat graph there only while
   uParam_world < 0.5 (A 3D WORLD), so an older FluidEQ, or a machine that
   cannot build the world, still shows a graph.

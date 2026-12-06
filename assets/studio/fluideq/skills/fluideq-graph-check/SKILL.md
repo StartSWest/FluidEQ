@@ -62,14 +62,21 @@ Each place that fails says how, tone by tone:
   "axis" whose two points are not where its row's 20 Hz and 20 kHz stand.
 - OFF - some tones right and others not. The axis bends or is drawn
   unevenly: a curve, a warp, a row tilted away from the camera, columns
-  nearer or further than the axis, or a bar count that changes where the
-  tones lie.
+  nearer or further than the axis and off the camera's line through their
+  frequency, or a bar count that changes where the tones lie. Or a soft
+  layer - a fog, a haze - read from the spectrum at coarse steps: half an
+  octave apart put a tone up to 0.28 octave off; a quarter octave, each step
+  read wide, keeps it on.
 
 And the patterns across places, which check_grid names as well:
 
 - Right across the whole span, wrong looking closer: the scene is placed by
   the panel, or r is clamped into 0..1, or it fades or stops at the panel's
   sides. Place every frequency by r alone; let the band run past the panel.
+  Or scenery - a sky, a creature, a lamp - glows with one point of the
+  spectrum and is read as the graph lit in the wrong place: let it answer
+  uBands, uLevel and the beat, which this check holds still, or the
+  spectrum averaged over a wide range.
 - Right on the EQ graph, wrong on the other panels: frequencies placed by
   the graph's proportions - fixed fractions of the panel - instead of r.x
   and r.y.
