@@ -272,8 +272,11 @@ export const MAXIMIZER_PRESET_BY_ID = {
     id: 'tape',
     labelKey: 'dsp.eqPreset.tape',
     group: 'repair',
-    // A small fixed lift after the restoration and Exciter.
-    settings: profile(0.75, -1, 5, 100),
+    // A small fixed lift after the restoration and Exciter. 0.7, not 0.75:
+    // the Tape denoiser stopped taking 0.07 LU of the music with the hiss
+    // (b97cf4c71), so more reached this stage and Hotel California lost
+    // 1.259 LU to it, over the factory audit's 1.25 budget.
+    settings: profile(0.7, -1, 5, 100),
   },
   lossy: {
     id: 'lossy',
