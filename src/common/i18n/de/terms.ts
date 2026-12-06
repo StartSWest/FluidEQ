@@ -176,7 +176,7 @@ const terms = {
   'terms.never.p4':
     'Ihre Studio-Projekte, deren Fotos und 3D-Modelle und Ihre Notizen, es sei denn, Sie exportieren oder veröffentlichen eine Szene. Der Prompt, den Sie für Ihren KI-Assistenten kopieren, und der Liedtext, den der Karaoke Maker für einen kopiert, gelangen nur dorthin, wo Sie sie einfügen.',
   'terms.never.p5':
-    'Was sich FluidEQ auf Ihrem Computer merkt, um zu funktionieren: Ihre Desktophintergründe und Beleuchtung, Ihre Bibliothek (die Ordner, die Sie hinzugefügt haben, was aus deren Dateien gelesen wurde, und die Coverbilder), die Szenenversionen, die Sie gesehen haben, und jede Szene, die ein Zurücksetzen Ihres Grafiktreibers ausgelöst hat.',
+    'Was sich FluidEQ auf Ihrem Computer merkt, um zu funktionieren: Ihre Beleuchtung, Ihre Bibliothek (die Ordner, die Sie hinzugefügt haben, was aus deren Dateien gelesen wurde, und die Coverbilder), die Szenenversionen, die Sie gesehen haben, und jede Szene, die ein Zurücksetzen Ihres Grafiktreibers ausgelöst hat.',
 
   'terms.protect.title': 'Wie es geschützt ist',
   'terms.protect.p1': 'Jede Anfrage wird verschlüsselt übertragen.',
@@ -277,7 +277,7 @@ const terms = {
   'terms.elsewhere.p6':
     '„Problem melden“: Öffnet ein öffentliches GitHub-Issue in Ihrem Browser oder eine private E-Mail an den Macher von FluidEQ in Ihrem E-Mail-Programm oder kopiert den Bericht für Sie, mit aktuellen Logzeilen, die Sie lesen können, bevor Sie ihn senden. FluidEQ selbst sendet nichts.',
   'terms.elsewhere.p7':
-    'Beleuchtung und Desktophintergründe: Die Beleuchtung kommuniziert nur mit Razer Chroma und Windows auf diesem Computer, und Desktophintergründe gehen nie online.',
+    'Beleuchtung: Sie kommuniziert nur mit Razer Chroma und Windows auf diesem Computer.',
   'terms.elsewhere.p8':
     'Ihr Browser: Die Zahlung für Credits und für Plus bei Stripe, die Seite von Stripe zum Verwalten Ihres Plus und die Seite, zu der sie zurückführt, die Support-Links, die GitHub-Anmeldung des Forums und eine Suche nach Liedtexten oder Untertiteln, die LRCLIB, Genius, Musixmatch oder eine Untertitelseite nur mit Interpret und Titel des Songs oder dem Titel des Videos öffnet, öffnen sich dort, unter den Bedingungen dieser Seiten.',
   'terms.elsewhere.p8Payouts':

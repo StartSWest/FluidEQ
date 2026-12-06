@@ -44,6 +44,7 @@ export const PLUS_TERMS_CHANGES: Readonly<Record<number, TranslationKey>> = {
   14: 'termsNotice.change.14',
   15: 'termsNotice.change.15',
   16: 'termsNotice.change.16',
+  17: 'termsNotice.change.17',
 };
 
 export interface IPlusTermsNoticeFacts {

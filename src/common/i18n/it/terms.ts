@@ -175,7 +175,7 @@ const terms = {
   'terms.never.p4':
     'I tuoi progetti dello Studio, le loro foto, i loro modelli 3D e le tue note, a meno che tu non esporti o pubblichi una scena. Il prompt che copi per il tuo assistente IA, e il testo che il Karaoke Maker copia per uno, vanno solo dove li incolli.',
   'terms.never.p5':
-    'Ciò che FluidEQ ricorda sul tuo computer per funzionare: i tuoi sfondi del desktop e l’illuminazione, la tua Libreria (le cartelle che hai aggiunto, ciò che ha letto dai file al loro interno e le copertine), le versioni delle scene che hai visto, e ogni scena che ha fatto ripristinare il tuo driver grafico.',
+    'Ciò che FluidEQ ricorda sul tuo computer per funzionare: l’illuminazione, la tua Libreria (le cartelle che hai aggiunto, ciò che ha letto dai file al loro interno e le copertine), le versioni delle scene che hai visto, e ogni scena che ha fatto ripristinare il tuo driver grafico.',
 
   'terms.protect.title': 'Come è protetto',
   'terms.protect.p1': 'Ogni richiesta viaggia cifrata.',
@@ -276,7 +276,7 @@ const terms = {
   'terms.elsewhere.p6':
     'Segnala un problema: apre una issue pubblica di GitHub nel tuo browser o un’email privata al creatore di FluidEQ nella tua app di posta, oppure copia la segnalazione per te, con le righe di log recenti che puoi leggere prima di inviarla. FluidEQ non invia nulla da sé.',
   'terms.elsewhere.p7':
-    'Illuminazione e sfondi del desktop: l’illuminazione comunica solo con Razer Chroma e Windows su questo computer, e gli sfondi del desktop non vanno mai online.',
+    'Illuminazione: comunica solo con Razer Chroma e Windows su questo computer.',
   'terms.elsewhere.p8':
     'Il tuo browser: il pagamento dei crediti e di Plus su Stripe, la pagina di Stripe per gestire il tuo Plus e la pagina a cui riporta, i link di supporto, l’accesso con GitHub del Forum e una ricerca di testi o sottotitoli, che apre LRCLIB, Genius, Musixmatch o un sito di sottotitoli solo con l’artista e il titolo del brano o il titolo del video, si aprono lì, secondo le condizioni di quei siti.',
   'terms.elsewhere.p8Payouts':

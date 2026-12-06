@@ -217,28 +217,64 @@ describe('the terms in every language', () => {
   });
 });
 
-describe('terms revision 16: a free trial of Plus, once, seven days, no card', () => {
+describe('terms revision 17: FluidEQ keeps no desktop backgrounds', () => {
   it('is the revision this build carries', () => {
-    expect(PLUS_TERMS_VERSION).toBe(16);
+    expect(PLUS_TERMS_VERSION).toBe(17);
   });
 
+  it('name no desktop backgrounds in what FluidEQ remembers, or beside the lighting, in any language', () => {
+    const KEYS = ['terms.never.p5', 'terms.elsewhere.p7'] as const;
+    // Each language's own word for them, as revision 16 printed it.
+    const BACKGROUNDS =
+      /desktop backgrounds|fondos de escritorio|Desktophintergr|arrière-plans du Bureau|डेस्कटॉप बैकग्राउंड|sfondi del desktop|デスクトップの背景|바탕 화면 배경|fundos da área de trabalho|фоны рабочего стола|桌面背景/;
+    const still = (Object.keys(TERMS) as TCode[]).flatMap((code) =>
+      KEYS.filter((key) => BACKGROUNDS.test(TERMS[code][key])).map(
+        (key) => `${code} ${key}`,
+      ),
+    );
+    expect(still).toEqual([]);
+    // The control: the lighting is still named in both, in every language,
+    // so an emptied sentence cannot pass.
+    const LIGHTING =
+      /lighting|iluminación|beleuchtung|éclairage|लाइटिंग|illuminazione|ライティング|조명|iluminação|подсветк|燈光|灯光/i;
+    const unlit = (Object.keys(TERMS) as TCode[]).flatMap((code) =>
+      KEYS.filter((key) => !LIGHTING.test(TERMS[code][key])).map(
+        (key) => `${code} ${key}`,
+      ),
+    );
+    expect(unlit).toEqual([]);
+    expect(BACKGROUNDS.test(NOTICE.es['termsNotice.change.17'] ?? '')).toBe(
+      true,
+    );
+  });
+});
+
+describe('terms revision 16: a free trial of Plus, once, seven days, no card', () => {
   it('say in every language that the trial is once, seven days, with no card, and ends by itself', () => {
     expect(enTerms['terms.subscription.p2']).toContain(
       'may be offered one free trial of Plus, once: seven days, with no card.',
     );
-    expect(enTerms['terms.subscription.p2']).toContain('it simply ends, unless you get Plus.');
-    expect(enTerms['terms.subscription.p2']).not.toContain('There is no free trial');
-    expect(esTerms['terms.subscription.p2']).not.toContain('No hay prueba gratuita');
+    expect(enTerms['terms.subscription.p2']).toContain(
+      'it simply ends, unless you get Plus.',
+    );
+    expect(enTerms['terms.subscription.p2']).not.toContain(
+      'There is no free trial',
+    );
+    expect(esTerms['terms.subscription.p2']).not.toContain(
+      'No hay prueba gratuita',
+    );
     // Every language says it in seven days, as its own number or word.
     const unsaid = (Object.keys(TERMS) as TCode[]).filter(
-      (code) => !/7|seven|siete|sieben|sept|sette|sete|семь|सात|七|7일/.test(TERMS[code]['terms.subscription.p2']),
+      (code) =>
+        !/7|seven|siete|sieben|sept|sette|sete|семь|सात|七|7일/.test(
+          TERMS[code]['terms.subscription.p2'],
+        ),
     );
     expect(unsaid).toEqual([]);
   });
 });
 
 describe('terms revision 15: Plus is the scene subscription', () => {
-
   /**
    * Nobody holds the old Plus membership (Ivan, 2026-11-27: "No hay nadie
    * con plus viejo"), so the terms say nothing of it, of Buy Me a Coffee

@@ -33,6 +33,8 @@ const termsNotice = {
     'Plus 现在是按月或按年的订阅，在有效期间可在 FluidEQ 和 FluidWallpapers 中播放“场景”里的所有场景。Plus 结束后，你只通过 Plus 拥有的场景会停止播放，其下载内容会被删除；你用点数获取的场景永久归你。你用链接分享的预设会保存在 FluidEQ 的服务中，以便链接能打开；每个账户每天的场景下载会被计数，以执行限额。',
   'termsNotice.change.16':
     '从未拥有过 Plus 的账户可能获得一次免费试用：七天，无需银行卡，除非你开通 Plus，否则到期直接结束。它绝不收费。',
+  'termsNotice.change.17':
+    'FluidEQ 不再设置桌面背景，因此不会在你的电脑上记住任何桌面背景。壁纸在 FluidWallpapers 里，使用同一个账户。',
 } as const;
 
 export default termsNotice;

@@ -175,7 +175,7 @@ const terms = {
   'terms.never.p4':
     'Tus proyectos del Estudio, sus fotos, sus modelos 3D y tus notas, salvo que exportes o publiques una escena. El prompt que copias para tu asistente de IA, y la letra que el Karaoke Maker copia para uno, solo van adonde los pegues.',
   'terms.never.p5':
-    'Lo que FluidEQ recuerda en tu ordenador para funcionar: tus fondos de escritorio y tu iluminación, tu Biblioteca (las carpetas que añadiste, lo que leyó de los archivos que contienen y sus carátulas), las versiones de escenas que has visto y cualquier escena que haya hecho reiniciarse tu controlador gráfico.',
+    'Lo que FluidEQ recuerda en tu ordenador para funcionar: tu iluminación, tu Biblioteca (las carpetas que añadiste, lo que leyó de los archivos que contienen y sus carátulas), las versiones de escenas que has visto y cualquier escena que haya hecho reiniciarse tu controlador gráfico.',
 
   'terms.protect.title': 'Cómo se protege',
   'terms.protect.p1': 'Cada petición viaja cifrada.',
@@ -276,7 +276,7 @@ const terms = {
   'terms.elsewhere.p6':
     'Informar de un problema: abre una incidencia pública de GitHub en tu navegador o un correo privado para el creador de FluidEQ en tu aplicación de correo, o te copia el informe, con líneas recientes del registro que puedes leer antes de enviarlo. FluidEQ no envía nada por su cuenta.',
   'terms.elsewhere.p7':
-    'Iluminación y fondos de escritorio: la iluminación solo se comunica con Razer Chroma y con Windows en este ordenador, y los fondos de escritorio nunca salen a internet.',
+    'Iluminación: solo se comunica con Razer Chroma y con Windows en este ordenador.',
   'terms.elsewhere.p8':
     'Tu navegador: el pago de créditos y de Plus en Stripe, la página de Stripe para gestionar tu Plus y la página a la que vuelve, los enlaces de soporte, el inicio de sesión con GitHub del Foro y una búsqueda de letras o subtítulos, que abre LRCLIB, Genius, Musixmatch o un sitio de subtítulos solo con el artista y el título de la canción o el título del vídeo, se abren ahí, según las condiciones de esos sitios.',
   'terms.elsewhere.p8Payouts':

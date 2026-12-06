@@ -71,7 +71,8 @@ const terms = {
   'terms.sent.subscriptionClaim.who':
     '与你的账户一起保存，确保只计算一次。在你的 Plus 已付费期间，该场景的作者会从中获得 0.5 点数，但永远不会知道是谁。',
   'terms.sent.agreement.what': '你同意了哪个版本的条款，以及同意的时间',
-  'terms.sent.agreement.when': '当你继续支付点数或 Plus、开始免费试用、导出或发布场景时',
+  'terms.sent.agreement.when':
+    '当你继续支付点数或 Plus、开始免费试用、导出或发布场景时',
   'terms.sent.agreement.who': '作者。它会随你的账户保存，即使你最终没有付款。',
   'terms.sent.looks.what':
     '你的登录令牌，以及你已安装且有新版本的 FluidEQ 场景的 ID，用于下载这些新版本',
@@ -160,7 +161,7 @@ const terms = {
   'terms.never.p4':
     '你的工作室项目、其中的照片和 3D 模型以及你的备注，除非你导出或发布场景。你为 AI 助手复制的提示词，以及 Karaoke Maker 为 AI 复制的歌词，只会去往你粘贴的地方。',
   'terms.never.p5':
-    'FluidEQ 为了正常工作而在你电脑上记住的内容：你的桌面背景和灯光、你的媒体库（你添加的文件夹、从其中文件读取的内容，以及封面图片）、你看过的场景版本，以及任何曾导致你的显卡驱动重置的场景。',
+    'FluidEQ 为了正常工作而在你电脑上记住的内容：你的灯光、你的媒体库（你添加的文件夹、从其中文件读取的内容，以及封面图片）、你看过的场景版本，以及任何曾导致你的显卡驱动重置的场景。',
 
   'terms.protect.title': '如何保护',
   'terms.protect.p1': '每个请求在传输中都经过加密。',
@@ -260,8 +261,7 @@ const terms = {
     '“在线媒体”：YouTube、Bandcamp、Twitch 以及你在 FluidEQ 中打开的其他网站，会按其自身条款接收你在那里进行的操作。',
   'terms.elsewhere.p6':
     '“报告问题”：在你的浏览器中打开一个公开的 GitHub 议题，或在你的邮件应用中打开一封发给 FluidEQ 作者的私密邮件，或为你复制报告，其中附有最近的日志行，你可以在发送前阅读。FluidEQ 本身不发送任何内容。',
-  'terms.elsewhere.p7':
-    '灯光和桌面背景：灯光只与这台电脑上的 Razer Chroma 和 Windows 通信，桌面背景从不联网。',
+  'terms.elsewhere.p7': '灯光：只与这台电脑上的 Razer Chroma 和 Windows 通信。',
   'terms.elsewhere.p8':
     '你的浏览器：在 Stripe 上为点数和 Plus 付款、用于管理你的 Plus 的 Stripe 页面及其返回的页面、支持链接、论坛的 GitHub 登录，以及歌词或字幕搜索（只带歌曲的艺术家和标题或视频标题打开 LRCLIB、Genius、Musixmatch 或字幕网站）都会在浏览器中打开，适用这些网站自己的条款。',
   'terms.elsewhere.p8Payouts':

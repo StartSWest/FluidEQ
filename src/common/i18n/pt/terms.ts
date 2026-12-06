@@ -176,7 +176,7 @@ const terms = {
   'terms.never.p4':
     'Seus projetos do Estúdio, as fotos e os modelos 3D deles e suas notas, a menos que você exporte ou publique uma cena. O prompt que você copia para seu assistente de IA, e a letra que o Karaoke Maker copia para um, só vão para onde você os colar.',
   'terms.never.p5':
-    'O que o FluidEQ memoriza no seu computador para funcionar: seus fundos da área de trabalho e a iluminação, sua Biblioteca (as pastas que você adicionou, o que ele leu dos arquivos delas e as capas), as versões de cenas que você já viu e qualquer cena que tenha feito seu driver de vídeo reiniciar.',
+    'O que o FluidEQ memoriza no seu computador para funcionar: a iluminação, sua Biblioteca (as pastas que você adicionou, o que ele leu dos arquivos delas e as capas), as versões de cenas que você já viu e qualquer cena que tenha feito seu driver de vídeo reiniciar.',
 
   'terms.protect.title': 'Como é protegido',
   'terms.protect.p1': 'Cada pedido viaja criptografado.',
@@ -277,7 +277,7 @@ const terms = {
   'terms.elsewhere.p6':
     'Relatar um problema: abre uma issue pública do GitHub no seu navegador ou um email privado para o criador do FluidEQ no seu aplicativo de email, ou copia o relatório para você, com linhas recentes do registro que você pode ler antes de enviá-lo. O próprio FluidEQ não envia nada.',
   'terms.elsewhere.p7':
-    'Iluminação e fundos da área de trabalho: a iluminação se comunica só com o Razer Chroma e o Windows neste computador, e os fundos da área de trabalho nunca vão à internet.',
+    'Iluminação: ela se comunica só com o Razer Chroma e o Windows neste computador.',
   'terms.elsewhere.p8':
     'Seu navegador: o pagamento de créditos e do Plus na Stripe, a página da Stripe para gerenciar o seu Plus e a página à qual ela volta, os links de suporte, o login do GitHub do Fórum e uma busca de letras ou legendas, que abre o LRCLIB, o Genius, o Musixmatch ou um site de legendas só com o artista e o título da música ou o título do vídeo, abrem lá, sob os termos desses sites.',
   'terms.elsewhere.p8Payouts':

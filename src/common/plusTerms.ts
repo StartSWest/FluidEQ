@@ -250,6 +250,19 @@
  * nobody has to agree again to buy. FluidWallpapers carries these files
  * (carried/fluideq) until its next vendor sync.
  */
+/**
+ * 17: FluidEQ no longer sets desktop backgrounds (d7770b2c2; Ivan,
+ * 2026-12-05: "quita los fondos de los términos"). What FluidEQ remembers on
+ * the computer names the lighting alone, and the lighting line under Where
+ * else FluidEQ connects no longer promises anything about backgrounds. A
+ * raise, not an amendment, because 2.6.1 carried 16 to the public, and an
+ * agreement on record has to name one text. Edition 11: what FluidEQ keeps
+ * on the computer changed. The Plus and credit sentences still say a scene
+ * plays on the desktop: they cover the account in FluidEQ and FluidWallpapers
+ * alike, and FluidWallpapers does. No floor moves and the server needs
+ * nothing: it records an agreement above its own `plus_terms_version()`, and
+ * the trial asks for 16 or more.
+ */
 /** Internal acceptance revision used by checkout, publishing and saved agreements.
  * Do not reset it: pre-release revisions may already be recorded by the server.
  *
@@ -260,14 +273,14 @@
  * carries the text all the same, or its record names a text it has not
  * published.
  */
-export const PLUS_TERMS_VERSION = 16;
+export const PLUS_TERMS_VERSION = 17;
 
 /** Published editions. Pre-release acceptance revisions are not editions. */
-export const PLUS_TERMS_EDITION = 10;
+export const PLUS_TERMS_EDITION = 11;
 export const PLUS_TERMS_FIRST_PUBLIC_REVISION = 7;
 
 /** The day this version took effect, as a calendar date. */
-export const PLUS_TERMS_EFFECTIVE = '2026-12-02';
+export const PLUS_TERMS_EFFECTIVE = '2026-12-05';
 
 /**
  * Days Plus keeps working without the server confirming the subscription: a

@@ -166,7 +166,7 @@ const terms = {
   'terms.never.p4':
     '장면을 내보내거나 게시하지 않는 한 Studio 프로젝트, 해당 사진, 3D 모델 및 메모. AI 어시스턴트용으로 복사한 프롬프트와 Karaoke Maker가 AI용으로 복사하는 가사는 붙여넣은 위치에만 표시됩니다.',
   'terms.never.p5':
-    'FluidEQ가 작동하기 위해 컴퓨터에서 기억하는 것: 바탕 화면 배경 및 조명, 라이브러리 — 추가한 폴더, 그 안의 파일에서 읽은 내용, 표지 사진 — 본 장면 버전, 그래픽 드라이버를 재설정한 모든 장면.',
+    'FluidEQ가 작동하기 위해 컴퓨터에서 기억하는 것: 조명, 라이브러리 — 추가한 폴더, 그 안의 파일에서 읽은 내용, 표지 사진 — 본 장면 버전, 그래픽 드라이버를 재설정한 모든 장면.',
   'terms.protect.title': '보호 방법',
   'terms.protect.p1': '모든 요청은 도중에 암호화됩니다.',
   'terms.protect.p2':
@@ -261,7 +261,7 @@ const terms = {
   'terms.elsewhere.p6':
     '문제 보고: 브라우저에서 공개 GitHub 문제를 열거나 메일 앱에서 FluidEQ 제작자에게 보내는 개인 이메일을 열거나 보내기 전에 읽을 수 있는 최근 로그 라인과 함께 보고서를 복사합니다. FluidEQ는 자체적으로 아무것도 전송하지 않습니다.',
   'terms.elsewhere.p7':
-    '조명 및 바탕 화면 배경: 조명은 이 컴퓨터의 Razer Chroma 및 Windows에만 연결되며 바탕 화면 배경은 온라인 상태가 되지 않습니다.',
+    '조명: 이 컴퓨터의 Razer Chroma 및 Windows에만 연결됩니다.',
   'terms.elsewhere.p8':
     '귀하의 브라우저: Stripe의 크레딧 및 Plus 결제, Plus를 관리하는 Stripe 페이지와 그곳에서 돌아오는 페이지, 지원 링크, 포럼의 GitHub 로그인, 그리고 가사나 자막 검색(곡의 아티스트와 제목 또는 동영상 제목만으로 LRCLIB, Genius, Musixmatch 또는 자막 사이트를 엽니다)이 브라우저에서 열리며, 해당 사이트의 자체 조건을 따릅니다.',
   'terms.elsewhere.p8Payouts':

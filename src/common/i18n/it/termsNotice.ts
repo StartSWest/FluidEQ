@@ -33,6 +33,8 @@ const termsNotice = {
     'Plus ora è un abbonamento, mensile o annuale, che riproduce ogni scena di Scene in FluidEQ e FluidWallpapers finché dura. Quando termina, le scene che avevi solo tramite Plus smettono di riprodursi e i loro download vengono cancellati; le scene ottenute con i crediti restano tue per sempre. Un preset che condividi con un link viene conservato sul servizio di FluidEQ perché il link si apra, e i download di scene di ogni account vengono contati per giorno per rispettare un limite.',
   'termsNotice.change.16':
     'A un account che non ha mai avuto Plus può essere offerta una prova gratuita, una sola volta: sette giorni, senza carta, che finisce e basta a meno che tu non passi a Plus. Non viene mai addebitato nulla.',
+  'termsNotice.change.17':
+    'FluidEQ non imposta più sfondi del desktop, quindi non ne ricorda nessuno sul tuo computer. Gli sfondi vivono in FluidWallpapers, con lo stesso account.',
 } as const;
 
 export default termsNotice;

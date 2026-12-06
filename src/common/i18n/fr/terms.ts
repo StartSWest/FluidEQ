@@ -179,7 +179,7 @@ const terms = {
   'terms.never.p4':
     'Vos projets du Studio, leurs photos, leurs modèles 3D et vos notes, sauf si vous exportez ou publiez une scène. Le prompt que vous copiez pour votre assistant IA, et les paroles que le Karaoke Maker copie pour l’un d’eux, ne vont que là où vous les collez.',
   'terms.never.p5':
-    'Ce que FluidEQ mémorise sur votre ordinateur pour fonctionner : vos arrière-plans du Bureau et votre éclairage, votre Bibliothèque (les dossiers que vous avez ajoutés, ce qu’il a lu dans leurs fichiers et leurs pochettes), les versions de scènes que vous avez vues, et toute scène qui a provoqué la réinitialisation de votre pilote graphique.',
+    'Ce que FluidEQ mémorise sur votre ordinateur pour fonctionner : votre éclairage, votre Bibliothèque (les dossiers que vous avez ajoutés, ce qu’il a lu dans leurs fichiers et leurs pochettes), les versions de scènes que vous avez vues, et toute scène qui a provoqué la réinitialisation de votre pilote graphique.',
 
   'terms.protect.title': 'Comment c’est protégé',
   'terms.protect.p1': 'Chaque requête voyage chiffrée.',
@@ -280,7 +280,7 @@ const terms = {
   'terms.elsewhere.p6':
     'Signaler un problème : ouvre une issue GitHub publique dans votre navigateur ou un e-mail privé au créateur de FluidEQ dans votre application de messagerie, ou copie le rapport pour vous, avec des lignes récentes du journal que vous pouvez lire avant de l’envoyer. FluidEQ n’envoie rien lui-même.',
   'terms.elsewhere.p7':
-    'Éclairage et arrière-plans du Bureau : l’éclairage ne communique qu’avec Razer Chroma et Windows sur cet ordinateur, et les arrière-plans du Bureau ne passent jamais par Internet.',
+    'Éclairage : il ne communique qu’avec Razer Chroma et Windows sur cet ordinateur.',
   'terms.elsewhere.p8':
     'Votre navigateur : le paiement des crédits et de Plus sur Stripe, la page de Stripe pour gérer votre Plus et la page vers laquelle elle revient, les liens d’assistance, la connexion GitHub du Forum et une recherche de paroles ou de sous-titres, qui ouvre LRCLIB, Genius, Musixmatch ou un site de sous-titres avec seulement l’artiste et le titre de la chanson ou le titre de la vidéo, s’y ouvrent, selon les conditions de ces sites.',
   'terms.elsewhere.p8Payouts':

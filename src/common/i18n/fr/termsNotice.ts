@@ -33,6 +33,8 @@ const termsNotice = {
     'Plus est désormais un abonnement, mensuel ou annuel, qui lance toutes les scènes de Scènes dans FluidEQ et FluidWallpapers tant qu’il dure. Quand il prend fin, les scènes que vous n’aviez que par Plus cessent de se lancer et leurs téléchargements sont supprimés ; les scènes obtenues avec des crédits restent à vous pour toujours. Un préréglage que vous partagez par lien est gardé sur le service de FluidEQ pour que le lien s’ouvre, et les téléchargements de scènes de chaque compte sont comptés par jour pour tenir une limite.',
   'termsNotice.change.16':
     'Un compte qui n’a jamais eu Plus peut se voir proposer un essai gratuit, une seule fois : sept jours, sans carte, qui s’arrête tout seul sauf si vous passez à Plus. Il n’est jamais facturé.',
+  'termsNotice.change.17':
+    'FluidEQ ne pose plus d’arrière-plans du Bureau et n’en mémorise donc aucun sur votre ordinateur. Les fonds d’écran vivent dans FluidWallpapers, avec le même compte.',
 } as const;
 
 export default termsNotice;

@@ -36,6 +36,8 @@ const termsNotice = {
     '이제 Plus는 월간 또는 연간 구독으로, 유지되는 동안 FluidEQ와 FluidWallpapers에서 ‘장면’의 모든 장면을 재생합니다. 종료되면 Plus로만 이용하던 장면은 재생이 중지되고 다운로드한 사본은 삭제됩니다. 크레딧으로 얻은 장면은 영원히 귀하의 것입니다. 링크로 공유한 프리셋은 링크가 열리도록 FluidEQ 서비스에 보관되며, 각 계정의 장면 다운로드는 한도를 유지하기 위해 날마다 집계됩니다.',
   'termsNotice.change.16':
     'Plus를 가진 적이 없는 계정에는 무료 체험이 한 번 제공될 수 있습니다. 카드 없이 7일 동안이며, Plus에 가입하지 않으면 그냥 끝납니다. 요금은 청구되지 않습니다.',
+  'termsNotice.change.17':
+    'FluidEQ는 더 이상 바탕 화면 배경을 설정하지 않으므로 컴퓨터에 배경을 기억하지 않습니다. 배경화면은 같은 계정으로 FluidWallpapers에서 사용할 수 있습니다.',
 } satisfies Partial<Dictionary>;
 
 export default termsNotice;

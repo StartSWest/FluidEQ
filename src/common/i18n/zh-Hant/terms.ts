@@ -72,7 +72,8 @@ const terms = {
   'terms.sent.subscriptionClaim.who':
     '儲存在您的帳戶中，確保只計算一次。在您的 Plus 已付費期間，該場景的製作者會從中獲得一半的點數，但永遠不會知道是誰。',
   'terms.sent.agreement.what': '您同意這些條款的哪個版本以及何時',
-  'terms.sent.agreement.when': '當您繼續支付點數或 Plus、開始免費試用、匯出或發布場景時',
+  'terms.sent.agreement.when':
+    '當您繼續支付點數或 Plus、開始免費試用、匯出或發布場景時',
   'terms.sent.agreement.who':
     '製造者。即使您不繼續付款，它也會儲存在您的帳戶中。',
   'terms.sent.looks.what':
@@ -160,7 +161,7 @@ const terms = {
   'terms.never.p4':
     '您的 Studio 專案、它們的照片、3D 模型和您的筆記，除非您匯出或發布場景。您為 AI 助理複製的提示，以及 Karaoke Maker 為 AI 複製的歌詞，僅會出現在您貼上的位置。',
   'terms.never.p5':
-    'FluidEQ 在您的電腦上記住的工作內容：您的桌面背景和燈光、您的庫 - 您新增的資料夾、從其中的檔案中讀取的內容以及它們的封面圖片 - 您見過的場景版本，以及使圖形驅動程式重設的任何場景。',
+    'FluidEQ 在您的電腦上記住的工作內容：您的燈光、您的庫 - 您新增的資料夾、從其中的檔案中讀取的內容以及它們的封面圖片 - 您見過的場景版本，以及使圖形驅動程式重設的任何場景。',
   'terms.protect.title': '它是如何受到保護的',
   'terms.protect.p1': '每個請求在傳輸過程中都會加密。',
   'terms.protect.p2':
@@ -255,7 +256,7 @@ const terms = {
   'terms.elsewhere.p6':
     '報告問題：在瀏覽器中開啟公共 GitHub 問題，或在郵件應用程式中開啟傳送給 FluidEQ 製造者的私人電子郵件，或為您複製報告，其中包含您可以在傳送之前閱讀的最新日誌行。 FluidEQ 本身不會傳送任何內容。',
   'terms.elsewhere.p7':
-    '燈光和桌面背景：燈光僅與這臺電腦上的 Razer Chroma 幻彩和 Windows 對話，桌面背景永遠不會上線。',
+    '燈光：僅與這臺電腦上的 Razer Chroma 幻彩和 Windows 對話。',
   'terms.elsewhere.p8':
     '您的瀏覽器：在 Stripe 上為點數和 Plus 付款、用於管理您的 Plus 的 Stripe 頁面及其返回的頁面、支援連結、論壇的 GitHub 登入，以及歌詞或字幕搜尋（只帶歌曲的藝人和標題或影片標題開啟 LRCLIB、Genius、Musixmatch 或字幕網站）都會在瀏覽器中開啟，適用這些網站自己的條款。',
   'terms.elsewhere.p8Payouts':
