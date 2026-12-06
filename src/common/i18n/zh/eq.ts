@@ -104,6 +104,7 @@ const eq: Partial<Dictionary> = {
   'eq.mode.yourEq': '自定义 EQ',
   'eq.mode.curves': '校正',
   'graph.resize': '拖动可调整频响图大小',
+  'graph.foldHint': '松开以隐藏频响图',
   'graph.view.title': '图表占用的屏幕空间',
   'graph.view.normal': '视图',
   'graph.view.fullscreen': '全屏',

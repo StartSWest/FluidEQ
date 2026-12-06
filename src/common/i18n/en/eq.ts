@@ -106,6 +106,7 @@ const eq = {
   'eq.mode.yourEq': 'Your EQ',
   'eq.mode.curves': 'Corrections',
   'graph.resize': 'Drag to resize the graph',
+  'graph.foldHint': 'Release to hide the graph',
   'graph.view.title': 'How much of the screen the graph gets',
   'graph.view.normal': 'View',
   'graph.view.fullscreen': 'Full screen',

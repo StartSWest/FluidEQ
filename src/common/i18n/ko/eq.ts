@@ -91,6 +91,7 @@ const eq = {
   'eq.mode.yourEq': '내 EQ',
   'eq.mode.curves': '보정',
   'graph.resize': '그래프 크기를 조정하려면 드래그하세요.',
+  'graph.foldHint': '놓으면 그래프가 숨겨집니다',
   'graph.view.title': '그래프가 차지하는 화면의 양',
   'graph.view.normal': '보기',
   'graph.view.fullscreen': '전체 화면',

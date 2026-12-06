@@ -108,6 +108,7 @@ const eq: Partial<Dictionary> = {
   'eq.mode.yourEq': 'Tu EQ',
   'eq.mode.curves': 'Correcciones',
   'graph.resize': 'Arrastra para cambiar el tamaño de la gráfica',
+  'graph.foldHint': 'Suelta para ocultar la gráfica',
   'graph.view.title': 'Cuánto espacio ocupa la gráfica',
   'graph.view.normal': 'Vista',
   'graph.view.fullscreen': 'Pantalla completa',

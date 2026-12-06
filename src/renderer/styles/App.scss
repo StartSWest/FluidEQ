@@ -2025,7 +2025,7 @@ $sound-pane-ease: 300ms cubic-bezier(0.32, 0.72, 0, 1);
     gap: 0;
   }
 
-  > .center-workspace > .pane-resizer,
+  > .center-workspace > .graph-pane-splitter,
   .workspace-tabs {
     display: none;
   }
@@ -2174,14 +2174,8 @@ $sound-pane-ease: 300ms cubic-bezier(0.32, 0.72, 0, 1);
   overflow: hidden;
 }
 
-// The divider between the graph and the page is its hairline and nothing
-// else (Ivan, 2026-09-25: "put the viz so there is no bg separation from the
-// splitter line"). It was a 12px strip with the line across its middle, so a
-// visualizer stopped six pixels short of the line on a band of bare floor.
-// The strip is still what a press lands on — a one-pixel line is a thing you
-// hunt for — but it is drawn over the two panes instead of between them,
-// above both: the graph stands at 2 and the page at 1. `paneSizes.ts`
-// measures the divider's box, so the split counts the one pixel it takes.
+// The divider stands over the two panes, above both: the graph stands at 2
+// and the page at 1, the divider at 3 (`.graph-pane-splitter`, below).
 // A menu open on the graph stands over the divider too: menus are always on
 // top (Ivan, 2026-11-16: "I should not be able to resize the graph while that
 // menu is on top"). The graph's 2 holds every menu it opens, so while one is
@@ -2191,22 +2185,7 @@ $sound-pane-ease: 300ms cubic-bezier(0.32, 0.72, 0, 1);
   z-index: 4;
 }
 
-.center-workspace > .pane-resizer {
-  z-index: 3;
-  height: 1px;
-
-  &::before {
-    top: 0;
-  }
-
-  &::after {
-    position: absolute;
-    inset: -6px 0;
-    content: '';
-  }
-}
-
-// The EQ page's divider (`GraphPaneSplitter`): the Library's splitter in a
+// Every page's divider (`GraphPaneSplitter`): the Library's splitter in a
 // box the column can order and the split can measure (`paneSizes.ts`), on
 // the divider's layer, under a menu the graph has open.
 .center-workspace > .graph-pane-splitter {
@@ -2865,39 +2844,28 @@ $graph-card-pages: list.join(
   }
 }
 
-// Between a section card and the graph the divider is a strip of floor, its
-// grip in the middle and no line (Ivan, 2026-09-27: "remove the graph
-// division splitter line and add a gap so the rounded pane separated from
-// the graph"). The card hung straight off the line, which doubled the card's
-// own top edge and ran on past its rounded corners. The strip is as tall as
-// the card stands in from the column's sides, so it has the same 10px of
-// floor all round; and it is the divider's own box, which the split already
-// counts (`paneSizes.ts`) and which keeps the grip centred in the gap.
-.center-workspace:has(> .pane-resizer):has(
-    > .middle-content > :is(#{$graph-card-pages})
+// Plus and the forum have no card of their own to open into the graph's:
+// their rails and places are cards inside the panel. Between those and the
+// graph's card the divider is a strip of floor with its grip in the middle
+// (Ivan, 2026-09-27: "remove the graph division splitter line and add a gap
+// so the rounded pane separated from the graph"), as tall as the cards
+// stand in from the column's sides, so the floor is 10px all round. It is
+// the divider's own box, which the split counts (`paneSizes.ts`).
+.center-workspace:not(.is-graph-first, .is-graph-full):has(
+    > .graph-pane-splitter
+  ):has(
+    > .middle-content
+      > :is(.workspace-tab-panel--community, .workspace-tab-panel--forum)
   ) {
-  > .pane-resizer {
+  > .graph-pane-splitter {
     height: 10px;
 
-    &::before {
-      display: none;
-    }
-
-    // The strip is the target, and a little over it at both edges.
-    &::after {
-      inset: -3px 0;
+    > .karaoke-pane-splitter.is-horizontal {
+      height: 100%;
     }
   }
 
-  // Above a graph (DSP, Share Audio) the strip is the card's gap at its foot.
-  &:not(.is-graph-first) > .middle-content > :is(#{$section-card-pages}) {
-    margin-bottom: 0;
-  }
-
-  // And Plus's and the forum's cards stand on the strip the same way, with
-  // no padding of the panel's under them.
-  &:not(.is-graph-first)
-    > .middle-content
+  > .middle-content
     > :is(.workspace-tab-panel--community, .workspace-tab-panel--forum) {
     padding-bottom: 0;
   }
@@ -3225,22 +3193,100 @@ $graph-card-pages: list.join(
   }
 }
 
-// A graph under a page's card (DSP, Share Audio) stands on a card of its
-// own too, the same card as the EQ pages' above theirs, in from the column's
-// sides and foot as the page's card is and parted from it by the divider's
-// strip (Ivan, 2026-09-27: "fix the graph when is on the bottom to be inside
-// card same way and for all cases too, standard and plus and backdrop"). A
+// A graph under its page stands on a card (Ivan, 2026-09-27: "fix the graph
+// when is on the bottom to be inside card same way and for all cases too,
+// standard and plus and backdrop"), out to the column's sides with the
+// page's card above it (2026-11-17) and 10px up from the column's foot. A
 // Plus visualizer here is drawn in the plot, which takes the card's corners
 // (`.graph-plot`). Its foot is counted out of the split with the divider
-// (`measureSeam`), so at the graph's floor the page is not pushed down.
+// (`measureGraphMargins`), so at the graph's floor the page is not pushed
+// down.
 .center-workspace:not(.is-graph-first, .is-graph-full):has(
     > .middle-content > :is(#{$graph-card-pages})
   )
   > .graph-wrapper {
   @include section-card;
   width: auto;
-  // Out to the column's sides with the page's card above it (2026-11-17).
   margin: 0 0 10px;
+}
+
+// THE PAGE AND ITS GRAPH ARE ONE CARD (Ivan's pick A, 2026-12-05: "show it
+// in a unified card like in the main, but on the bottom, for the other
+// pages; main is perfect"). Every page on a section card opens its card at
+// the foot and the graph's card opens at its top, so the page and the graph
+// under it read as one surface with one edge round it, as the EQ page's
+// head, graph and bands do. They were two cards with a 10px strip of floor
+// between them, and the graph, at three tenths of the column, opened with
+// its legend folded to dots (it opens at four tenths now, `paneSizes.ts`).
+//
+// What parts them is the graph's own top edge, the card's rule between its
+// parts (`$card-edge`), with the divider's grip lying on it. The divider
+// takes no room and the split counts it as nothing (`measureSeam`): its
+// 12px strip hangs half over the page and half over the graph and takes a
+// drag along the whole width. Not with the graph expanded or full screen,
+// which are frames of their own.
+.center-workspace:not(.is-graph-first, .is-graph-full):has(
+    > .graph-wrapper
+  ):has(> .middle-content > :is(#{$section-card-pages})) {
+  > .middle-content > :is(#{$section-card-pages}) {
+    margin-bottom: 0;
+    border-bottom: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  // The plot takes its corners from here (`.graph-plot` inherits the
+  // radius), square at the top where the page goes on above it.
+  > .graph-wrapper {
+    border-top-right-radius: 0;
+    border-top-left-radius: 0;
+  }
+
+  > .graph-pane-splitter {
+    height: 0;
+
+    > .karaoke-pane-splitter.is-horizontal {
+      position: absolute;
+      top: -6px;
+      left: 0;
+    }
+  }
+}
+
+// Carried past the graph's floor, the divider puts the graph away on release
+// (`useGraphPaneResize`, Ivan's pick A: "drag the seam to the bottom and the
+// page takes the whole card"). While it would, the graph fades back and a
+// note under the grip says what letting go does, so the release is never a
+// surprise; carried back up, both go.
+.center-workspace.is-graph-folding > .graph-wrapper {
+  opacity: 0.28;
+}
+
+// Only for the length of a drag: no other mode of the graph's fades it.
+.center-workspace.is-resizing > .graph-wrapper {
+  transition: opacity $motion-fast $ease-out;
+}
+
+.graph-pane-splitter__fold {
+  position: absolute;
+  z-index: 1;
+  top: 22px;
+  left: 50%;
+  padding: 6px 14px;
+  border: 1px solid $menu-edge;
+  border-radius: $radius-pill;
+  background: $surface-menu;
+  color: $text-primary;
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: $menu-arrival;
+
+  &:empty {
+    display: none;
+  }
 }
 
 // The five EQ pages start with the section rail, and it sits on the card's own

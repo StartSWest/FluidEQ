@@ -17,7 +17,14 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { Activity, useEffect, useEffectEvent, useRef, useState } from 'react';
+import {
+  Activity,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
 import { ErrorCode, ErrorDescription } from 'common/errors';
 import { useKaraokeBackgroundChoice } from './karaoke/karaokeWorkspacePrefs';
 import usePerformanceContext from './utils/performanceContext';
@@ -107,7 +114,6 @@ import {
   SOUND_PANE_DRAWER_QUERY,
 } from './shell/workspaceGroups';
 import {
-  GraphPaneResizer,
   GraphPaneSplitter,
   MiddleContent,
   useGraphPaneResize,
@@ -468,7 +474,13 @@ const AppContent = () => {
   } else if (isShortWindow && activeWorkspaceTab !== 'eq') {
     paneKey = shortWindowPaneKey(activeWorkspaceTab);
   }
-  const resize = useGraphPaneResize(paneKey, isGraphFirst);
+  // A graph under its page dragged to the column's foot is put away, as its
+  // switch puts it away (`useGraphPaneResize`).
+  const foldGraph = useCallback(
+    () => setActiveTabGraphVisibility(false),
+    [setActiveTabGraphVisibility],
+  );
+  const resize = useGraphPaneResize(paneKey, isGraphFirst, foldGraph);
 
   // The live capture's own failure, read once and reported once.
   //
@@ -658,7 +670,9 @@ const AppContent = () => {
               : ''
           }${
             resize.isResizingPanes ? ' is-resizing' : ''
-          }${isGraphFirst ? ' is-graph-first' : ''}`}
+          }${resize.isFoldingGraph ? ' is-graph-folding' : ''}${
+            isGraphFirst ? ' is-graph-first' : ''
+          }`}
           onDoubleClickCapture={(event) => {
             if (!isGraphAppFullScreen) {
               return;
@@ -773,26 +787,20 @@ const AppContent = () => {
               <GamingLinkReceiver />
             </MiddleContent>
           </EqGraphAboveContext.Provider>
-          {/* One divider, both tabs, always in the same place: the seam between
-              whatever is above and the graph. In full screen there is nothing
-              above the graph, so there is nothing to divide. */}
+          {/* One divider on every page, always at the seam between the graph
+              and its page, above or below it. In full screen there is
+              nothing beside the graph, so there is nothing to divide. */}
           {/* Asleep behind the amp, like the pages: hiding the graph on a tab
               already unmounts it, so its loops and its claim on the capture
               are known to stop and start cleanly. */}
           <Activity mode={behindAmp}>
-            {showsGraph && !isGraphFullScreen && isGraphFirst && (
+            {showsGraph && !isGraphFullScreen && (
               <GraphPaneSplitter
                 paneKey={paneKey}
                 ariaLabel={t('graph.resize')}
-                onStart={resize.handleGraphResizeStart}
-                onDrag={resize.handleGraphResizeDrag}
-                onEnd={resize.handleGraphResizeEnd}
-              />
-            )}
-            {showsGraph && !isGraphFullScreen && !isGraphFirst && (
-              <GraphPaneResizer
-                paneKey={paneKey}
-                ariaLabel={t('graph.resize')}
+                foldHint={
+                  resize.isFoldingGraph ? t('graph.foldHint') : undefined
+                }
                 onStart={resize.handleGraphResizeStart}
                 onDrag={resize.handleGraphResizeDrag}
                 onEnd={resize.handleGraphResizeEnd}

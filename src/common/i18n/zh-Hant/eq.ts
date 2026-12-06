@@ -87,6 +87,7 @@ const eq = {
   'eq.mode.yourEq': '您的 EQ',
   'eq.mode.curves': '校正',
   'graph.resize': '拖曳以調整圖表大小',
+  'graph.foldHint': '放開以隱藏圖表',
   'graph.view.title': '圖表佔據了多少螢幕空間',
   'graph.view.normal': '檢視',
   'graph.view.fullscreen': '全螢幕',

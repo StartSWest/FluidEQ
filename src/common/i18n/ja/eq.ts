@@ -110,6 +110,7 @@ const eq: Partial<Dictionary> = {
   'eq.mode.yourEq': 'ユーザーEQ',
   'eq.mode.curves': '補正',
   'graph.resize': 'ドラッグしてグラフの大きさを変更',
+  'graph.foldHint': '離すとグラフを隠します',
   'graph.view.title': 'グラフが使用する画面領域',
   'graph.view.normal': '表示',
   'graph.view.fullscreen': '全画面',
