@@ -65,6 +65,7 @@ export const restoredManifest = (pack: IScenePack) =>
       ...(pack.ambient ? { ambient: pack.ambient } : {}),
       ...(pack.world ? { worldFile: RESTORED_WORLD_FILE } : {}),
       ...(pack.camera ? { camera: pack.camera } : {}),
+      ...(pack.graph ? { graph: pack.graph } : {}),
       ...(pack.framing ? { framing: pack.framing } : {}),
       ...(pack.pointer ? { pointer: pack.pointer } : {}),
       // The points, and the keys an older FluidEQ reads beside them.

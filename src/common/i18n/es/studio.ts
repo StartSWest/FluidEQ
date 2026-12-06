@@ -200,11 +200,13 @@ const studio = {
   'studio.publish.missing.name': 'tu nombre y @usuario, arriba',
   'studio.publish.missing.category': 'una categoría',
   'studio.publish.missing.size': 'una escena más pequeña',
+  'studio.publish.missing.grid': 'una comprobación de la cuadrícula superada',
   'studio.publish.missing.note': 'una línea sobre lo nuevo',
   'studio.publish.missing.noteFirst': 'una línea sobre la escena',
   'studio.publish.missing.under': '{what}, en {section}',
   'studio.publish.writingButton': 'Escribiendo la línea…',
   'studio.publish.recordingButton': 'Grabando la vista previa…',
+  'studio.publish.gridButton': 'Comprobando la cuadrícula…',
   'studio.publish.needNote': 'Di primero qué hay de nuevo en esta versión',
   'studio.publish.noteFirst': 'Sobre esta escena',
   'studio.publish.notePlaceholderFirst':
@@ -268,6 +270,42 @@ const studio = {
   'studio.publish.sizeCode': 'Código y ajustes',
   'studio.publish.tooLarge':
     'Esta escena supera {limit}, lo máximo con que se puede publicar una escena. Haz su arte más ligero (menos imágenes o más pequeñas) o pídele a tu IA que la aligere.',
+  'studio.publish.grid': 'Cuadrícula de frecuencias',
+  'studio.publish.gridChecking': 'Comprobando {done} de {total}',
+  'studio.publish.gridPassed': 'En la cuadrícula',
+  'studio.publish.gridFailed': 'Fuera de la cuadrícula',
+  'studio.publish.gridStopped': 'Detenida',
+  'studio.publish.gridUnchecked': 'Sin comprobar',
+  'studio.publish.gridCheckingLine':
+    'Se le toca cada tono a la escena y se busca en la gráfica: en cada panel, en cada rango y de cerca.',
+  'studio.publish.gridPassedLine':
+    'Cada tono cae sobre su línea: en cada panel, en cada rango y de cerca.',
+  'studio.publish.gridStoppedLine':
+    'Una escena de gráfica se publica una vez comprobada.',
+  'studio.publish.gridUncheckedLine':
+    'Este equipo no pudo dibujar la comprobación. La escena se puede publicar sin ella.',
+  'studio.publish.gridDark':
+    'Nada se ilumina donde suena un tono. Una escena de gráfica dibuja el sonido a lo largo de la gráfica: los graves a la izquierda, los agudos a la derecha.',
+  'studio.publish.gridShiftedUp':
+    'Cada tono cae {octaves} octavas a la derecha de su línea, hacia los agudos.',
+  'studio.publish.gridShiftedDown':
+    'Cada tono cae {octaves} octavas a la izquierda de su línea, hacia los graves.',
+  'studio.publish.gridStretchedWide':
+    'Los tonos quedan más separados que las líneas de la cuadrícula: la escena reparte el sonido sobre más que la gráfica.',
+  'studio.publish.gridStretchedNarrow':
+    'Los tonos quedan más juntos que las líneas de la cuadrícula: la escena aprieta el sonido en menos que la gráfica.',
+  'studio.publish.gridUneven': 'Algunos tonos caen fuera de sus líneas.',
+  'studio.publish.gridFixHint':
+    'El chat de la escena puede hacer esta misma comprobación y arreglarlo. La comprobación vuelve a hacerse sola cada vez que la escena cambia.',
+  'studio.publish.gridOnGraph': 'Gráfica del EQ',
+  'studio.publish.gridCloser': '{times}× más cerca en {hz}',
+  'studio.publish.gridStop': 'Detener',
+  'studio.publish.gridCheck': 'Comprobar',
+  'studio.publish.gridAgain': 'Comprobar de nuevo',
+  'studio.publish.gridAskChat': 'Pedirle al chat que lo arregle',
+  'studio.publish.gridChatWorking': 'El chat está trabajando…',
+  'studio.publish.gridRequest':
+    'La publicación está detenida: esta escena de gráfica está fuera de la cuadrícula del EQ. {problem} ({where}) Ejecuta check_grid, arregla dónde dibuja la escena cada frecuencia para que cada tono caiga sobre su línea, y vuelve a ejecutar check_grid hasta que pase.',
   'studio.publish.failed':
     'No se pudo publicar la escena. Vuelve a intentarlo.',
   'studio.publish.officialCopy':

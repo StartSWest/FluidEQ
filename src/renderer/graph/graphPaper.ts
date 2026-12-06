@@ -9,7 +9,17 @@ it under the terms of the GNU General Public License version 3 or later.
 import type { NumberValue, ScaleLinear, ScaleLogarithmic } from 'd3';
 import { MAX_GAIN, MIN_GAIN } from 'common/constants';
 import type { ILiveCurveData, IMarginLike } from './ChartController';
-import { LIVE_FULL_SCALE_DB } from './liveSpectrumFrames';
+import {
+  decadeSteps,
+  finenessFor,
+  isOneTwoFive,
+  isWholeStep,
+} from './frequencyGrid';
+import {
+  LIVE_FULL_SCALE_DB,
+  MAX_FREQUENCY,
+  MIN_FREQUENCY,
+} from './liveSpectrumFrames';
 import { getWaveTransform } from './liveTracePaint';
 import signedTick from './signedTick';
 
@@ -126,62 +136,8 @@ export const getDrawingPadding = (
 // ticks in an effect's dependencies, and an array rebuilt each render re-ruled
 // the whole plot on every render.
 
-/**
- * THE FREQUENCY AXIS AS A PRO ANALYSER DRAWS IT (Ivan, 2026-11-16: "we need
- * to show the frequencies and the distances between them, so it is like the
- * pro ones"). A line at every step of every decade the plot shows — 20, 30
- * … 90, 100, 200 … 900, 1k … — so the log spacing can be seen, the 1-2-5
- * steps a shade stronger, and names on a readable set of them. Built from
- * the range on screen, never a fixed list: the plot spans 10 Hz to 20 kHz now
- * and may be given another span (`graphFrequencyRange`). The plot's own two
- * edges are its border, and draw no line.
- */
-export interface IFrequencyGrid {
-  /** The 1-2-5 steps, the stronger lines. */
-  major: number[];
-  /** Every other step of each decade, the fainter lines. */
-  minor: number[];
-}
-
-const isOneTwoFive = (step: number) => step === 1 || step === 2 || step === 5;
-
-/** Every step of every decade strictly inside `[low, high]`. */
-const decadeSteps = (low: number, high: number) => {
-  const steps: Array<{ hz: number; step: number }> = [];
-  for (
-    let decade = 10 ** Math.floor(Math.log10(low));
-    decade < high;
-    decade *= 10
-  ) {
-    for (let step = 1; step <= 9; step += 1) {
-      // Rounded, or 3 × 10^-x arithmetic leaves 30.000000000000004.
-      const hz = Math.round(step * decade * 1e6) / 1e6;
-      if (hz > low && hz < high) {
-        steps.push({ hz, step });
-      }
-    }
-  }
-  return steps;
-};
-
-// One grid per span: the rules list their ticks in an effect's dependencies,
-// and a list rebuilt each render re-ruled the whole plot on every render.
-const grids = new Map<string, IFrequencyGrid>();
-
-export const frequencyGridFor = (low: number, high: number): IFrequencyGrid => {
-  const key = `${low}-${high}`;
-  const known = grids.get(key);
-  if (known) {
-    return known;
-  }
-  const steps = decadeSteps(low, high);
-  const grid = {
-    major: steps.filter(({ step }) => isOneTwoFive(step)).map(({ hz }) => hz),
-    minor: steps.filter(({ step }) => !isOneTwoFive(step)).map(({ hz }) => hz),
-  };
-  grids.set(key, grid);
-  return grid;
-};
+// The lines themselves are ruled in `frequencyGrid.ts`, beside this paper.
+export { frequencyGridFor, type IFrequencyGrid } from './frequencyGrid';
 
 /**
  * The minor lines, a step under the decades, at the opacity the theme solves
@@ -433,6 +389,10 @@ const ESTIMATED_ROOM: IFrequencyLabelRoom = {
  * "16k Hz" reached 40px from the right edge and "−80 dB" took 54, so at
  * 2560px the two ran into each other (Ivan, 2026-11-17: "things not good on
  * those numbers").
+ *
+ * A span ruled finer (a graph scene's plot looking closer) offers every whole
+ * step after the 3s and 4s, then the halves, then the tenths, so a plot from
+ * 1 to 2 kHz still names its lines.
  */
 export const frequencyLabelTicksFor = (
   frequency: ScaleLogarithmic<number, number>,
@@ -440,16 +400,26 @@ export const frequencyLabelTicksFor = (
 ): number[] => {
   const [low, high] = frequency.domain().map(Number);
   const [left, right] = frequency.range().map(Number);
-  const steps = decadeSteps(low, high);
-  const named = steps
-    .filter(({ step }) => isOneTwoFive(step))
-    .map(({ hz }) => hz);
-  if (high <= 20000 && low < 16000) {
+  const fineness = finenessFor(low, high);
+  const steps = decadeSteps(low, high, fineness);
+  const hzWhere = (is: (step: number) => boolean) =>
+    steps.filter(({ step }) => is(step)).map(({ hz }) => hz);
+  const named = hzWhere(isOneTwoFive);
+  if (high <= 20000 && low < 16000 && fineness === 1) {
     named.push(16000);
   }
-  const extra = steps
-    .filter(({ step }) => step === 3 || step === 4)
-    .map(({ hz }) => hz);
+  const extra = hzWhere((step) => step === 3 || step === 4);
+  if (fineness !== 1) {
+    // Tier by tier, so the names run in a series (1.2k, 1.4k, 1.6k) rather
+    // than wherever the first fitted (1.2k, 1.3k, 2.2k, 2.7k).
+    const tenth = (step: number) => Math.round(step * 10) % 10;
+    extra.push(
+      ...hzWhere((step) => isWholeStep(step) && step > 5),
+      ...hzWhere((step) => tenth(step) === 5),
+      ...hzWhere((step) => tenth(step) !== 0 && tenth(step) % 2 === 0),
+      ...hzWhere((step) => tenth(step) % 2 === 1 && tenth(step) !== 5),
+    );
+  }
   const boxOf = (hz: number) => {
     const x = Number(frequency(hz));
     const half = room.nameWidth(hz) / 2;
@@ -478,10 +448,22 @@ export const frequencyLabelTicksFor = (
 
 /**
  * Where a scene filling the whole box draws its spectrum, `[left, right,
- * bottom, top]` from the bottom-left: the frequency scale's ends and the live
- * scale's quietest and loudest readings, measured in that box. The scene fills
- * the panel while the scales live inside the svg's gutters, so this shares
- * their actual endpoints rather than estimating a second mapping.
+ * bottom, top]` from the bottom-left: where the spectrum's own first and last
+ * frequencies (20 Hz and 20 kHz, the ends of the texture a scene samples) sit
+ * on the frequency scale, and the live scale's quietest and loudest readings,
+ * measured in that box. The scene fills the panel while the scales live inside
+ * the svg's gutters, so this shares their actual positions rather than
+ * estimating a second mapping.
+ *
+ * The left and right are the spectrum's ends, never the plot's. They used to
+ * be the scale's range — the plot's edges, which are 10 Hz and 20 kHz on the
+ * default span, 10 Hz and 30 kHz on the widest and 16 kHz on the right with
+ * the grid off — so every scene that placed frequency `f` at
+ * `mix(left, right, f)`, as the scene contract says to, was stretched over
+ * frequencies it has no sound for: on the default span the scene painted
+ * 700 Hz under the grid's 500 Hz line (Ivan, 2026-12-06). Where the plot shows
+ * less than the spectrum the band reaches past the panel, and the scene's own
+ * clipping keeps what is visible exactly under its line.
  */
 export const sceneSpectrumRectFor = ({
   frequency,
@@ -496,10 +478,11 @@ export const sceneSpectrumRectFor = ({
   width: number;
   height: number;
 }): readonly [number, number, number, number] => {
-  const range = frequency.range().map(Number);
+  const low = Number(frequency(MIN_FREQUENCY));
+  const high = Number(frequency(MAX_FREQUENCY));
   return [
-    (margins.left + range[0]) / Math.max(1, width),
-    (margins.left + range[1]) / Math.max(1, width),
+    (margins.left + low) / Math.max(1, width),
+    (margins.left + high) / Math.max(1, width),
     1 - (margins.top + Number(level(MIN_GAIN))) / Math.max(1, height),
     1 - (margins.top + Number(level(MAX_GAIN))) / Math.max(1, height),
   ];

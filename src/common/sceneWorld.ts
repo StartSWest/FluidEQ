@@ -4,6 +4,8 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import type { IWorldAxis } from './sceneWorldAxis';
+
 /**
  * A 3D scene, as data: what a scene pack's optional `world` holds.
  *
@@ -371,6 +373,8 @@ export interface ISceneWorld {
   materials: Readonly<Record<string, IWorldMaterial>>;
   models: Readonly<Record<string, IWorldModel>>;
   nodes: TWorldNode[];
+  /** A graph world's line from 20 Hz to 20 kHz (`sceneWorldAxis.ts`). */
+  axis?: IWorldAxis;
 }
 
 /** Bounds on what a world may ask a GPU for, whatever its author wrote. */

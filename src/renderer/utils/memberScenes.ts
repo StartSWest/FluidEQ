@@ -38,6 +38,11 @@ export interface IUsableMemberScene {
   windowColours?: IScenePack['windowColours'];
   /** And at the five hours of its day, when its pack names them. */
   windowColourStops?: IScenePack['windowColourStops'];
+  /**
+   * It draws each frequency over its grid line (`common/sceneGraph.ts`):
+   * the graph may then look closer, before the scene has loaded.
+   */
+  graph?: true;
   own: boolean;
   /** Kept from the maker's Studio project as it stood (`IMemberSceneSummary`). */
   fromBench?: true;
@@ -203,6 +208,7 @@ const recompute = () => {
           ...(scene.windowColourStops
             ? { windowColourStops: scene.windowColourStops }
             : {}),
+          ...(scene.graph ? { graph: scene.graph } : {}),
         }))
     : [];
   locked = canDraw

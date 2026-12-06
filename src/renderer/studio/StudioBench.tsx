@@ -697,6 +697,7 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
           running={publishing.publishing}
           phase={publishing.phase}
           tuning={tuner.tuning}
+          wave={tuner.wave}
           onCapture={publishing.capture}
           onChoose={publishing.choose}
           onPublish={publishing.publish}

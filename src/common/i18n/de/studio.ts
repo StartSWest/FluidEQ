@@ -203,11 +203,13 @@ const studio = {
   'studio.publish.missing.name': 'Ihr Name und @Handle, ganz oben',
   'studio.publish.missing.category': 'eine Kategorie',
   'studio.publish.missing.size': 'eine kleinere Szene',
+  'studio.publish.missing.grid': 'eine bestandene Rasterprüfung',
   'studio.publish.missing.note': 'eine Zeile zu den Neuerungen',
   'studio.publish.missing.noteFirst': 'eine Zeile über die Szene',
   'studio.publish.missing.under': '{what}, unter {section}',
   'studio.publish.writingButton': 'Zeile wird geschrieben …',
   'studio.publish.recordingButton': 'Vorschau wird aufgenommen …',
+  'studio.publish.gridButton': 'Raster wird geprüft …',
   'studio.publish.needNote': 'Sagen Sie zuerst, was in dieser Version neu ist',
   'studio.publish.noteFirst': 'Über diese Szene',
   'studio.publish.notePlaceholderFirst':
@@ -272,6 +274,42 @@ const studio = {
   'studio.publish.sizeCode': 'Code und Einstellungen',
   'studio.publish.tooLarge':
     'Diese Szene ist größer als {limit}, die maximale Größe für eine Veröffentlichung. Machen Sie das Artwork kleiner (weniger oder kleinere Bilder) oder bitten Sie Ihre KI, sie zu verschlanken.',
+  'studio.publish.grid': 'Frequenzraster',
+  'studio.publish.gridChecking': 'Prüfung {done} von {total}',
+  'studio.publish.gridPassed': 'Auf dem Raster',
+  'studio.publish.gridFailed': 'Neben dem Raster',
+  'studio.publish.gridStopped': 'Angehalten',
+  'studio.publish.gridUnchecked': 'Nicht geprüft',
+  'studio.publish.gridCheckingLine':
+    'Jeder Ton wird der Szene vorgespielt und im Diagramm gesucht: in jeder Ansicht, in jedem Bereich und vergrößert.',
+  'studio.publish.gridPassedLine':
+    'Jeder Ton landet auf seiner Linie: in jeder Ansicht, in jedem Bereich und vergrößert.',
+  'studio.publish.gridStoppedLine':
+    'Eine Diagramm-Szene wird erst veröffentlicht, wenn sie geprüft wurde.',
+  'studio.publish.gridUncheckedLine':
+    'Dieser Computer konnte die Prüfung nicht zeichnen. Die Szene kann auch ohne sie veröffentlicht werden.',
+  'studio.publish.gridDark':
+    'Wo ein Ton spielt, leuchtet nichts auf. Eine Diagramm-Szene zeichnet den Klang entlang des Diagramms: die Bässe links, die Höhen rechts.',
+  'studio.publish.gridShiftedUp':
+    'Jeder Ton landet {octaves} Oktaven rechts von seiner Linie, zu den Höhen hin.',
+  'studio.publish.gridShiftedDown':
+    'Jeder Ton landet {octaves} Oktaven links von seiner Linie, zu den Bässen hin.',
+  'studio.publish.gridStretchedWide':
+    'Die Töne liegen weiter auseinander als die Linien des Rasters: Die Szene verteilt den Klang über mehr als das Diagramm.',
+  'studio.publish.gridStretchedNarrow':
+    'Die Töne liegen enger beieinander als die Linien des Rasters: Die Szene drängt den Klang auf weniger als das Diagramm zusammen.',
+  'studio.publish.gridUneven': 'Einige Töne landen neben ihren Linien.',
+  'studio.publish.gridFixHint':
+    'Der Chat der Szene kann dieselbe Prüfung ausführen und es beheben. Die Prüfung läuft von selbst erneut, sobald sich die Szene ändert.',
+  'studio.publish.gridOnGraph': 'EQ-Diagramm',
+  'studio.publish.gridCloser': '{times}× vergrößert bei {hz}',
+  'studio.publish.gridStop': 'Anhalten',
+  'studio.publish.gridCheck': 'Prüfen',
+  'studio.publish.gridAgain': 'Erneut prüfen',
+  'studio.publish.gridAskChat': 'Den Chat um eine Korrektur bitten',
+  'studio.publish.gridChatWorking': 'Der Chat arbeitet …',
+  'studio.publish.gridRequest':
+    'Die Veröffentlichung ist angehalten: Diese Diagramm-Szene liegt neben dem EQ-Raster. {problem} ({where}) Führe check_grid aus, korrigiere, wo die Szene jede Frequenz zeichnet, damit jeder Ton auf seiner Linie landet, und führe check_grid erneut aus, bis es besteht.',
   'studio.publish.failed':
     'Die Szene konnte nicht veröffentlicht werden. Versuchen Sie es erneut.',
   'studio.publish.officialCopy':

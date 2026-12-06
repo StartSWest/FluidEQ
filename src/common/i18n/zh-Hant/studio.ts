@@ -179,11 +179,13 @@ const studio = {
   'studio.publish.missing.name': '您的名字和 @帳號（在最上方）',
   'studio.publish.missing.category': '一個分類',
   'studio.publish.missing.size': '更小的場景',
+  'studio.publish.missing.grid': '通過的網格檢查',
   'studio.publish.missing.note': '一句新內容說明',
   'studio.publish.missing.noteFirst': '一句場景介紹',
   'studio.publish.missing.under': '{what}（在「{section}」中）',
   'studio.publish.writingButton': '正在寫這一句…',
   'studio.publish.recordingButton': '正在錄製預覽…',
+  'studio.publish.gridButton': '正在檢查網格…',
   'studio.publish.needNote': '先說一下這個版本有什麼新內容',
   'studio.publish.noteFirst': '關於這個場景',
   'studio.publish.notePlaceholderFirst':
@@ -238,6 +240,41 @@ const studio = {
   'studio.publish.sizeCode': '程式碼與設定',
   'studio.publish.tooLarge':
     '此場景超過了 {limit}，即場景可發佈的上限。請縮小其美術圖（減少圖片或使用更小的圖片），或請你的 AI 為它瘦身。',
+  'studio.publish.grid': '頻率網格',
+  'studio.publish.gridChecking': '檢查中 {done}/{total}',
+  'studio.publish.gridPassed': '對齊網格',
+  'studio.publish.gridFailed': '偏離網格',
+  'studio.publish.gridStopped': '已停止',
+  'studio.publish.gridUnchecked': '未檢查',
+  'studio.publish.gridCheckingLine':
+    '每個音調都會播放給場景，並在圖表上找出位置：每個面板、每個範圍，以及放大後的畫面。',
+  'studio.publish.gridPassedLine':
+    '每個音調都落在自己的線上：每個面板、每個範圍，以及放大後的畫面都是。',
+  'studio.publish.gridStoppedLine': '圖表場景要檢查過才會發佈。',
+  'studio.publish.gridUncheckedLine':
+    '這台電腦無法繪製檢查。場景仍可在沒有檢查的情況下發佈。',
+  'studio.publish.gridDark':
+    '音調響起的地方沒有任何亮起。圖表場景會沿著圖表繪製聲音：低音在左，高音在右。',
+  'studio.publish.gridShiftedUp':
+    '每個音調都落在自己線的右邊 {octaves} 個八度，偏向高音。',
+  'studio.publish.gridShiftedDown':
+    '每個音調都落在自己線的左邊 {octaves} 個八度，偏向低音。',
+  'studio.publish.gridStretchedWide':
+    '音調之間比網格的線還要分散：場景把聲音鋪在比圖表更寬的範圍。',
+  'studio.publish.gridStretchedNarrow':
+    '音調之間比網格的線還要緊密：場景把聲音擠在比圖表更窄的範圍。',
+  'studio.publish.gridUneven': '部分音調沒有落在自己的線上。',
+  'studio.publish.gridFixHint':
+    '場景的聊天可以執行同樣的檢查並修正它。場景每次改變，檢查都會自動重新執行。',
+  'studio.publish.gridOnGraph': 'EQ 圖表',
+  'studio.publish.gridCloser': '在 {hz} 放大 {times}×',
+  'studio.publish.gridStop': '停止',
+  'studio.publish.gridCheck': '檢查',
+  'studio.publish.gridAgain': '重新檢查',
+  'studio.publish.gridAskChat': '請聊天修正',
+  'studio.publish.gridChatWorking': '聊天正在處理…',
+  'studio.publish.gridRequest':
+    '發佈已暫停：這個圖表場景偏離了 EQ 網格。{problem}（{where}）執行 check_grid，修正場景繪製每個頻率的位置，讓每個音調都落在自己的線上，再執行 check_grid，直到通過為止。',
   'studio.publish.failed': '該場景無法發布。再試一次。',
   'studio.publish.officialCopy':
     '該場景大部分是 FluidEQ 自己的場景之一。從他們那裡獲取想法，但在發布之前將場景變成你自己的。',

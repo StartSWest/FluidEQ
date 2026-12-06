@@ -1,0 +1,116 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+import { Fragment, type CSSProperties } from 'react';
+import {
+  hzName,
+  type ICheckingTone,
+  type IRulerLines,
+  type IRulerTone,
+} from './publishGridWords';
+
+const placed = (at: number): CSSProperties => ({ left: `${at * 100}%` });
+
+/** Between a tone's line and where it lit, whichever side that is on. */
+const missSpan = (at: number, lit: number): CSSProperties => ({
+  left: `${Math.min(at, lit) * 100}%`,
+  width: `${Math.abs(lit - at) * 100}%`,
+});
+
+interface IStudioPublishGridRulerProps {
+  lines: IRulerLines;
+  /** The judged tones and where they lit; or, while checking, how far it is. */
+  tones: IRulerTone[] | ICheckingTone[];
+}
+
+/**
+ * A tone the scene lit nowhere has no place of its own to stand at, so its
+ * mark stands hollow on the tone's line rather than vanishing.
+ */
+const markOf = (lit: number | undefined, ok: boolean) => {
+  if (lit === undefined) {
+    return 'dark';
+  }
+  return ok ? 'on' : 'off';
+};
+
+const isChecking = (
+  tones: IRulerTone[] | ICheckingTone[],
+): tones is ICheckingTone[] => tones.some((tone) => 'state' in tone);
+
+/**
+ * A strip of the EQ graph's own grid with the check's tones on it: while it
+ * runs, each tone's line lights as it is tried and stays lit once done;
+ * answered, a mark stands where the scene lit for each tone - on its line,
+ * or off it with the miss drawn between. A picture of what the sentence
+ * under it says, so it is hidden from a screen reader.
+ */
+export default function StudioPublishGridRuler({
+  lines,
+  tones,
+}: IStudioPublishGridRulerProps) {
+  const checking = isChecking(tones);
+  return (
+    <div
+      className={`studio-publish-grid__ruler${checking ? ' is-checking' : ''}`}
+      aria-hidden="true"
+    >
+      <div className="studio-publish-grid__plot">
+        {lines.minor.map((at) => (
+          <span
+            key={`minor-${at}`}
+            className="studio-publish-grid__rule is-minor"
+            style={placed(at)}
+          />
+        ))}
+        {lines.major.map((at) => (
+          <span
+            key={`major-${at}`}
+            className="studio-publish-grid__rule is-major"
+            style={placed(at)}
+          />
+        ))}
+        {checking
+          ? tones.map(({ hz, at, state }) => (
+              <span
+                key={hz}
+                className={`studio-publish-grid__tone is-${state}`}
+                style={placed(at)}
+              />
+            ))
+          : tones.map(({ hz, at, lit, ok }) => (
+              <Fragment key={hz}>
+                <span
+                  className={`studio-publish-grid__tone ${ok ? 'is-on' : 'is-off'}`}
+                  style={placed(at)}
+                />
+                {lit !== undefined && !ok && (
+                  <span
+                    className="studio-publish-grid__miss"
+                    style={missSpan(at, lit)}
+                  />
+                )}
+                <span
+                  className={`studio-publish-grid__mark is-${markOf(lit, ok)}`}
+                  style={placed(lit ?? at)}
+                />
+              </Fragment>
+            ))}
+      </div>
+      <div className="studio-publish-grid__names">
+        {tones.map(({ hz, at }) => (
+          <span
+            key={hz}
+            className="studio-publish-grid__name"
+            style={placed(at)}
+          >
+            {hzName(hz)}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}

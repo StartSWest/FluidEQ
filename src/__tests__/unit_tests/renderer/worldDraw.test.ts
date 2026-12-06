@@ -112,6 +112,7 @@ const fakeWorld = () => {
       setViewOffset: jest.fn(),
     } as unknown as PerspectiveCamera,
     aim: jest.fn(),
+    fit: jest.fn(),
     advance: jest.fn(),
     prepare: jest.fn(),
     renderMain,
@@ -119,6 +120,7 @@ const fakeWorld = () => {
     editor: {
       frame: jest.fn(),
       aim: jest.fn(),
+      steering: jest.fn(() => false),
       place: jest.fn(),
       measure: jest.fn(),
       report: jest.fn(),

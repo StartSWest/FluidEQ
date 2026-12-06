@@ -18,6 +18,7 @@ import {
   readWebpSize,
 } from '../../common/sceneArtwork';
 import type { TAgentProject } from '../studioAgent/agentProject';
+import { GRID_SCHEMA } from '../studioAgent/gridTool';
 import { LOOK_SCHEMA } from '../studioAgent/lookRequest';
 import { VIEWS_SCHEMA } from '../studioAgent/viewsTool';
 import watchPictures from '../studioAgent/watchPictures';
@@ -86,6 +87,14 @@ const WATCH_WITHOUT_FOLDER = {
   ),
 };
 
+/** And for the grid checked. */
+const GRID_WITHOUT_FOLDER = {
+  ...GRID_SCHEMA,
+  properties: Object.fromEntries(
+    Object.entries(GRID_SCHEMA.properties).filter(([key]) => key !== 'folder'),
+  ),
+};
+
 /** And for the song watched. */
 const SONG_WITHOUT_FOLDER = {
   ...SONG_SCHEMA,
@@ -107,6 +116,9 @@ const ownLookTools = (door: IStudioLook, folder: string): IMcpTool[] =>
     }
     if (tool.name === 'look_at_views') {
       return { ...tool, inputSchema: VIEWS_WITHOUT_FOLDER };
+    }
+    if (tool.name === 'check_grid') {
+      return { ...tool, inputSchema: GRID_WITHOUT_FOLDER };
     }
     if (tool.name === 'watch_the_song') {
       return { ...tool, inputSchema: SONG_WITHOUT_FOLDER };

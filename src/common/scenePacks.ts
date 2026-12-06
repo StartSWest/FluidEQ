@@ -2,7 +2,8 @@ import type { GraphStyle } from './graphStyles';
 import type { LocaleCode } from './i18n';
 import { normalizeSceneAmbient, type ISceneAmbient } from './sceneAmbient';
 import { normalizeSceneArtwork, type ISceneArtwork } from './sceneArtwork';
-import { readSceneCamera, type ISceneCameraLimits } from './sceneCamera';
+import type { ISceneCameraLimits } from './sceneCamera';
+import { readSceneGraph, sceneCameraOf } from './sceneGraph';
 import { readSceneFraming, type ISceneFraming } from './sceneFraming';
 import { readScenePointer, type IScenePointer } from './scenePointer';
 import {
@@ -167,6 +168,8 @@ export interface IScenePack {
    * (`sceneCamera.ts`). Absent means the scene cannot be turned.
    */
   camera?: ISceneCameraLimits;
+  /** It draws each frequency over its grid line (`sceneGraph.ts`). */
+  graph?: true;
   /**
    * What the scene keeps in view on a screen narrower (or, when it says,
    * wider) than it was composed for (`sceneFraming.ts`). Absent, it is drawn
@@ -367,8 +370,9 @@ export const normalizeScenePack = (given: unknown): IScenePack | null => {
     raw.ambient === undefined
       ? undefined
       : normalizeSceneAmbient(raw.ambient, artwork);
+  const graph = readSceneGraph(raw.graph);
   // Kept in range rather than refused, as a wave is.
-  const camera = readSceneCamera(raw.camera);
+  const camera = sceneCameraOf(raw.camera, graph === true);
   // Kept in range too; nothing usable is the scene framed as it always was.
   const framing = readSceneFraming(raw.framing);
   // And what it throws from the hand, which may name its elements.
@@ -399,6 +403,7 @@ export const normalizeScenePack = (given: unknown): IScenePack | null => {
     ...(ambient ? { ambient } : {}),
     ...(world ? { world } : {}),
     ...(camera ? { camera } : {}),
+    ...(graph ? { graph } : {}),
     ...(framing ? { framing } : {}),
     ...(pointer ? { pointer } : {}),
     ...(windowColours ? { windowColours } : {}),

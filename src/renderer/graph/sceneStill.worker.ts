@@ -1,15 +1,12 @@
 import type { IScenePack } from 'common/scenePacks';
-import { SILENT_RHYTHM } from 'common/sceneRhythm';
 import type { IWorldReport } from 'common/worldNotes';
-import {
-  STUDIO_AGENT_SILENCE_S,
-  type IStudioAgentMoment,
-} from 'common/studioAgent';
-import type { ISceneFrame } from './sceneGl';
+import { STUDIO_AGENT_SILENCE_S } from 'common/studioAgent';
+import momentOf from './sceneAgentMoment';
 import { decodeSceneArtwork } from './sceneArtwork';
 import { compileScene, createSceneContext } from './sceneGl';
 import { sceneProgramKey } from './sceneLinkTurns';
 import { measureBuiltFlashing } from './sceneStillFlash';
+import { measureGrid } from './sceneStillGrid';
 import {
   capturedRun,
   handedRun,
@@ -249,32 +246,6 @@ const renderStill = async (
 
 type TAgentReply = Omit<Extract<TSceneStillReply, { kind: 'agent' }>, 'id'>;
 
-/** What the music was doing at `frame`, as the scene heard it. */
-const momentOf = (frame: ISceneFrame): IStudioAgentMoment => {
-  const rhythm = frame.rhythm ?? SILENT_RHYTHM;
-  return {
-    beatPhase: rhythm.beatPhase,
-    barPhase: rhythm.barPhase,
-    tempo: rhythm.tempo,
-    confidence: rhythm.confidence,
-    kick: rhythm.kick,
-    snare: rhythm.snare,
-    hat: rhythm.hat,
-    intensity: rhythm.intensity,
-    build: rhythm.build,
-    drop: rhythm.drop,
-    drops: rhythm.dropSerial,
-    balance: frame.stereo?.[0] ?? 0,
-    width: frame.stereo?.[1] ?? 0,
-    level: frame.level,
-    beat: frame.beat,
-    accent: frame.musicAccent[0],
-    voiceOpen: frame.voice?.[0] ?? 0,
-    voicePitch: frame.voice?.[1] ?? 0,
-    voiceSure: frame.voice?.[2] ?? 0,
-  };
-};
-
 /** One attempt at the member's AI's picture. */
 const drawAgentPicture = async (
   request: Extract<TSceneStillRequest, { kind: 'agent' }>,
@@ -453,6 +424,33 @@ const answer = async (request: TSceneStillRequest) => {
       id: request.id,
       ...measured,
       ...(!built.ok && built.log ? { log: built.log } : {}),
+      ...refusalOf(key),
+    });
+    return;
+  }
+  if (request.kind === 'grid') {
+    // A timing verdict is set aside, as for the AI's pictures
+    // (`renderForAgent`); a reset or a lost context stands.
+    if (refused.get(key) === 'too-heavy') {
+      refused.delete(key);
+    }
+    const measured = await measureGrid(
+      // Read at each build: the page may have been covered or shown since.
+      () => build(request.pack, hidden.signal),
+      request,
+      refuserOf(request.pack),
+      (done, total) =>
+        scope.postMessage({
+          kind: 'grid-progress',
+          id: request.id,
+          done,
+          total,
+        }),
+    ).catch(() => ({}));
+    scope.postMessage({
+      kind: 'grid',
+      id: request.id,
+      ...measured,
       ...refusalOf(key),
     });
     return;

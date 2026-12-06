@@ -113,6 +113,10 @@ world.json:
 - camera: fov in degrees, position, target and roll may be formulas; near
   and far are numbers. With a "camera" in pack.json the viewer's turn and
   zoom are applied after your formulas, about what the camera looks at.
+- axis, in a graph scene only (see A GRAPH SCENE): { "from": [x, y, z],
+  "to": [x, y, z] }, where 20 Hz and 20 kHz stand on the world's line of
+  bars. FluidEQ fits the lens to it every frame, so those two points land
+  on r.x and r.y whatever the camera does.
 - toneMapping "aces", "agx", "neutral" or "none"; environment "studio" (soft
   reflections) or "none".
 - "multisample": false for a world made only of glows and soft sprites

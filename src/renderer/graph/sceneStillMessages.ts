@@ -1,3 +1,4 @@
+import type { IGridToneReading, TGridRect } from 'common/sceneGridCheck';
 import type { IScenePack } from 'common/scenePacks';
 import type { IStudioAgentMoment, TStudioAgentSound } from 'common/studioAgent';
 import type { IWorldReport } from 'common/worldNotes';
@@ -85,6 +86,26 @@ export type TSceneStillRequest =
       frames: readonly ISceneFrame[];
       width: number;
       height: number;
+    }
+  | {
+      /**
+       * Where a graph scene lights up for each of `tones`, drawn at each of
+       * `cases` (`sceneStillGrid.ts`), for the grid check
+       * (`common/sceneGridCheck.ts`). Answered by progress as it goes, then
+       * once. Run in a worker of its own (`sceneGridMeasure.ts`), which is
+       * told when the page cannot be seen, as the shared one is.
+       */
+      kind: 'grid';
+      id: number;
+      pack: IScenePack;
+      accent: readonly [number, number, number];
+      daylight: number;
+      tones: readonly number[];
+      cases: readonly {
+        width: number;
+        height: number;
+        spectrumRect: TGridRect;
+      }[];
     };
 
 /**
@@ -157,6 +178,21 @@ export type TSceneStillReply =
       filmstrip?: Blob[];
       /** Which of them is the worst moment. */
       worst?: number;
+      /** The shader did not compile, in the driver's words. */
+      log?: string;
+      refused?: TSceneStillRefusal;
+    }
+  | {
+      kind: 'grid-progress';
+      id: number;
+      done: number;
+      total: number;
+    }
+  | {
+      kind: 'grid';
+      id: number;
+      /** For each case, each tone in the order asked; undefined if unmeasured. */
+      readings?: IGridToneReading[][];
       /** The shader did not compile, in the driver's words. */
       log?: string;
       refused?: TSceneStillRefusal;

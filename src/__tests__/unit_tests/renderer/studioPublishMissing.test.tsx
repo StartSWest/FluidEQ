@@ -89,6 +89,7 @@ import type { IScenePack } from '../../../common/scenePacks';
 import { VERSION_NOTE_LOCALES } from '../../../common/sceneVersionNote';
 import StudioPublishDialog from '../../../renderer/studio/StudioPublishDialog';
 import type { IPublishDraft } from '../../../renderer/studio/useStudioPublish';
+import { DEFAULT_STUDIO_WAVE } from '../../../renderer/studio/studioWave';
 /* eslint-enable import/first */
 
 const pack = {
@@ -121,6 +122,7 @@ const dialog = (
     identity="alpine"
     pack={pack}
     tuning={{}}
+    wave={DEFAULT_STUDIO_WAVE}
     onCapture={jest.fn()}
     onChoose={jest.fn()}
     draft={{ shots: [], chosen: 0, missed: false, agreed: true, ...more }}

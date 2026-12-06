@@ -198,11 +198,13 @@ const studio = {
   'studio.publish.missing.name': '名前と @ハンドル（いちばん上）',
   'studio.publish.missing.category': 'カテゴリ',
   'studio.publish.missing.size': 'もっと小さいシーン',
+  'studio.publish.missing.grid': 'グリッドの確認の合格',
   'studio.publish.missing.note': '新しい点の一文',
   'studio.publish.missing.noteFirst': 'シーンについての一文',
   'studio.publish.missing.under': '{what}（「{section}」）',
   'studio.publish.writingButton': '一文を書いています…',
   'studio.publish.recordingButton': 'プレビューを録画しています…',
+  'studio.publish.gridButton': 'グリッドを確認しています…',
   'studio.publish.needNote': '先にこのバージョンの新しい点を書いてください',
   'studio.publish.noteFirst': 'このシーンについて',
   'studio.publish.notePlaceholderFirst':
@@ -263,6 +265,42 @@ const studio = {
   'studio.publish.sizeCode': 'コードと設定',
   'studio.publish.tooLarge':
     'このシーンは公開できる上限の {limit} を超えています。アートワークを小さくする（画像を減らす・小さくする）か、AI に軽量化を頼んでください。',
+  'studio.publish.grid': '周波数グリッド',
+  'studio.publish.gridChecking': '確認中 {done}/{total}',
+  'studio.publish.gridPassed': 'グリッドどおり',
+  'studio.publish.gridFailed': 'グリッドからずれています',
+  'studio.publish.gridStopped': '中止しました',
+  'studio.publish.gridUnchecked': '未確認',
+  'studio.publish.gridCheckingLine':
+    '各トーンをシーンに鳴らし、グラフ上で位置を探します。すべてのパネル、すべての範囲、拡大した表示で確認します。',
+  'studio.publish.gridPassedLine':
+    'すべてのトーンが自分の線の上に来ています。すべてのパネル、すべての範囲、拡大した表示でも同じです。',
+  'studio.publish.gridStoppedLine':
+    'グラフのシーンは確認が済んでから公開されます。',
+  'studio.publish.gridUncheckedLine':
+    'このコンピューターでは確認を描画できませんでした。シーンは確認なしでも公開できます。',
+  'studio.publish.gridDark':
+    'トーンが鳴っている場所で何も光りません。グラフのシーンは音をグラフに沿って描きます。低音は左、高音は右です。',
+  'studio.publish.gridShiftedUp':
+    'すべてのトーンが自分の線より {octaves} オクターブ右（高音側）に来ています。',
+  'studio.publish.gridShiftedDown':
+    'すべてのトーンが自分の線より {octaves} オクターブ左（低音側）に来ています。',
+  'studio.publish.gridStretchedWide':
+    'トーンの間隔がグリッドの線より広がっています。シーンが音をグラフより広い範囲に描いています。',
+  'studio.publish.gridStretchedNarrow':
+    'トーンの間隔がグリッドの線より詰まっています。シーンが音をグラフより狭い範囲に描いています。',
+  'studio.publish.gridUneven': '一部のトーンが自分の線からずれています。',
+  'studio.publish.gridFixHint':
+    'シーンのチャットは同じ確認を実行して直せます。シーンが変わるたびに、確認は自動でやり直されます。',
+  'studio.publish.gridOnGraph': 'EQ のグラフ',
+  'studio.publish.gridCloser': '{hz} 付近を {times}× 拡大',
+  'studio.publish.gridStop': '中止',
+  'studio.publish.gridCheck': '確認する',
+  'studio.publish.gridAgain': 'もう一度確認',
+  'studio.publish.gridAskChat': 'チャットに直してもらう',
+  'studio.publish.gridChatWorking': 'チャットが作業中…',
+  'studio.publish.gridRequest':
+    '公開が止まっています。このグラフのシーンは EQ のグリッドからずれています。{problem}（{where}）check_grid を実行して、すべてのトーンが自分の線の上に来るようにシーンが各周波数を描く位置を直し、合格するまで check_grid をもう一度実行して。',
   'studio.publish.failed':
     'シーンを公開できませんでした。もう一度お試しください。',
   'studio.publish.officialCopy':

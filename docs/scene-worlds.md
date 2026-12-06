@@ -85,6 +85,37 @@ to look down and moved in or out, after its own formulas, the way a shader is
 told to read `uCamera`, so the world and its sky turn together. Allow only
 what looks designed from every angle it reaches.
 
+### A graph world
+
+A pack marked `"graph": true` (`src/common/sceneGraph.ts`) draws each
+frequency over the EQ graph's grid line for it: bars, columns or a line laid
+out along the spectrum. FluidEQ draws its grid on top of the scene, lets the
+listener look closer at the frequencies (Ctrl and the wheel over the graph,
+`src/renderer/graph/graphSceneZoom.ts`), and keeps the viewer's camera from
+turning sideways or zooming; looking down stays, where `camera` allows it.
+
+A world says where its line runs with `axis`
+(`src/common/sceneWorldAxis.ts`):
+
+```json
+"axis": { "from": [-8, -1, 0], "to": [8, -1, 0] }
+```
+
+`from` is where 20 Hz stands and `to` where 20 kHz does, in world units,
+with the frequencies between them evenly in octaves (`u` along the line, as
+`spec(u)` reads them). Every frame, after the camera's own formulas and the
+viewer's tilt, FluidEQ shifts and magnifies the lens so the two ends land on
+the graph's 20 Hz and 20 kHz (`src/renderer/graph/world/worldGraphFit.ts`):
+how far away the camera stands and how wide its `fov` is stop mattering to
+the grid, and looking closer at the frequencies magnifies the world with it.
+The height is magnified alike, so nothing is squashed; the magnification
+stays between a sixteenth and sixteen times. An end behind the camera, or a
+line seen end on, leaves the lens alone for that frame.
+
+Keep the line straight, at one depth and square to the camera: the lens is
+fitted to its two ends, so a line tilted away from the camera puts the
+frequencies between them off their grid lines however exact the ends are.
+
 Per copy (instances, points, ribbons) also: `i`, `n`, `u` (0..1 along the
 set), `rand`, `rand2`, `rand3` (repeatable per copy), `x`, `y`, `z` (the
 layout's place) and `angle` (round the vertical axis).

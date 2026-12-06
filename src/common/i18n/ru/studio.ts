@@ -196,11 +196,13 @@ const studio = {
   'studio.publish.missing.name': 'ваше имя и @имя пользователя — вверху',
   'studio.publish.missing.category': 'категория',
   'studio.publish.missing.size': 'сцена поменьше',
+  'studio.publish.missing.grid': 'пройденная проверка сетки',
   'studio.publish.missing.note': 'строка о том, что нового',
   'studio.publish.missing.noteFirst': 'строка о сцене',
   'studio.publish.missing.under': '{what} — в разделе «{section}»',
   'studio.publish.writingButton': 'Пишется строка…',
   'studio.publish.recordingButton': 'Записывается предпросмотр…',
+  'studio.publish.gridButton': 'Проверяется сетка…',
   'studio.publish.needNote': 'Сначала напишите, что нового в этой версии',
   'studio.publish.noteFirst': 'Об этой сцене',
   'studio.publish.notePlaceholderFirst':
@@ -260,6 +262,42 @@ const studio = {
   'studio.publish.sizeCode': 'Код и настройки',
   'studio.publish.tooLarge':
     'Эта сцена больше {limit} — предела для публикации сцены. Уменьшите графику (меньше изображений или изображения меньшего размера) или попросите ИИ облегчить её.',
+  'studio.publish.grid': 'Сетка частот',
+  'studio.publish.gridChecking': 'Проверка {done} из {total}',
+  'studio.publish.gridPassed': 'По сетке',
+  'studio.publish.gridFailed': 'Мимо сетки',
+  'studio.publish.gridStopped': 'Остановлена',
+  'studio.publish.gridUnchecked': 'Не проверена',
+  'studio.publish.gridCheckingLine':
+    'Каждый тон проигрывается сцене и ищется на графике: на каждой панели, в каждом диапазоне и вблизи.',
+  'studio.publish.gridPassedLine':
+    'Каждый тон ложится на свою линию: на каждой панели, в каждом диапазоне и вблизи.',
+  'studio.publish.gridStoppedLine':
+    'Сцена-график публикуется только после проверки.',
+  'studio.publish.gridUncheckedLine':
+    'Этот компьютер не смог нарисовать проверку. Сцену можно опубликовать и без неё.',
+  'studio.publish.gridDark':
+    'Там, где звучит тон, ничего не загорается. Сцена-график рисует звук вдоль графика: басы слева, верхи справа.',
+  'studio.publish.gridShiftedUp':
+    'Каждый тон ложится правее своей линии на {octaves} октавы, в сторону верхов.',
+  'studio.publish.gridShiftedDown':
+    'Каждый тон ложится левее своей линии на {octaves} октавы, в сторону басов.',
+  'studio.publish.gridStretchedWide':
+    'Тоны стоят шире, чем линии сетки: сцена растягивает звук больше, чем на график.',
+  'studio.publish.gridStretchedNarrow':
+    'Тоны стоят теснее, чем линии сетки: сцена сжимает звук меньше, чем в график.',
+  'studio.publish.gridUneven': 'Некоторые тоны ложатся мимо своих линий.',
+  'studio.publish.gridFixHint':
+    'Чат сцены может запустить эту же проверку и исправить это. Проверка сама запускается снова, как только сцена меняется.',
+  'studio.publish.gridOnGraph': 'График EQ',
+  'studio.publish.gridCloser': 'в {times}× ближе у {hz}',
+  'studio.publish.gridStop': 'Остановить',
+  'studio.publish.gridCheck': 'Проверить',
+  'studio.publish.gridAgain': 'Проверить снова',
+  'studio.publish.gridAskChat': 'Попросить чат исправить',
+  'studio.publish.gridChatWorking': 'Чат работает…',
+  'studio.publish.gridRequest':
+    'Публикация остановлена: эта сцена-график не совпадает с сеткой EQ. {problem} ({where}) Запусти check_grid, исправь, где сцена рисует каждую частоту, чтобы каждый тон ложился на свою линию, и запускай check_grid снова, пока проверка не пройдёт.',
   'studio.publish.failed': 'Не удалось опубликовать сцену. Попробуйте ещё раз.',
   'studio.publish.officialCopy':
     'Эта сцена почти целиком повторяет одну из сцен FluidEQ. Берите из них идеи, но сделайте сцену своей, прежде чем публиковать её.',

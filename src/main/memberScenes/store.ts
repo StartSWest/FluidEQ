@@ -74,6 +74,8 @@ export interface IMemberSceneSummary {
   windowColourStops?: ISceneWindowColourStops;
   /** How far its camera turns and zooms, for the gallery's 3D label. */
   camera?: IScenePack['camera'];
+  /** Each frequency over its grid line: the graph may zoom before it loads. */
+  graph?: true;
   /**
    * From the store: built on this computer by the account it is stored
    * under, rather than installed or sent. Through `visibleScenes`: made by
@@ -353,6 +355,7 @@ export const createMemberSceneStore = ({
         ? { windowColourStops: pack.windowColourStops }
         : {}),
       ...(pack.camera ? { camera: pack.camera } : {}),
+      ...(pack.graph ? { graph: pack.graph } : {}),
       own: !imported,
       ...(fromBench ? { fromBench: true as const } : {}),
       ...(imported ? { authorName: imported.authorName } : {}),

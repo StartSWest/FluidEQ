@@ -96,6 +96,9 @@ const eq = {
   'graph.view.normal': '보기',
   'graph.view.fullscreen': '전체 화면',
   'graph.scene.resetView': '보기 재설정',
+  'graph.scene.zoomAll': '전체 보기',
+  'graph.scene.zoomHint':
+    'Ctrl+스크롤 또는 핀치: 주파수 확대 · Shift+스크롤: 좌우 이동',
   'graph.contents.everything': '전체',
   'graph.contents.waveCurves': '파형과 곡선',
   'graph.contents.layers': '파형 위 레이어',

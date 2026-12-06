@@ -207,11 +207,13 @@ const studio = {
   'studio.publish.missing.name': 'your name and @handle, at the top',
   'studio.publish.missing.category': 'a category',
   'studio.publish.missing.size': 'a smaller scene',
+  'studio.publish.missing.grid': 'a passed grid check',
   'studio.publish.missing.note': 'a line on what is new',
   'studio.publish.missing.noteFirst': 'a line about the scene',
   'studio.publish.missing.under': '{what}, under {section}',
   'studio.publish.writingButton': 'Writing the line…',
   'studio.publish.recordingButton': 'Recording the preview…',
+  'studio.publish.gridButton': 'Checking the grid…',
   'studio.publish.needNote': 'Say what is new in this version first',
   'studio.publish.noteFirst': 'About this scene',
   'studio.publish.notePlaceholderFirst':
@@ -271,6 +273,42 @@ const studio = {
   'studio.publish.sizeCode': 'Code and settings',
   'studio.publish.tooLarge':
     'This scene is over {limit}, the most a scene can be published at. Make its artwork smaller (fewer or smaller pictures), or ask your AI to slim it down.',
+  'studio.publish.grid': 'Frequency grid',
+  'studio.publish.gridChecking': 'Checking {done} of {total}',
+  'studio.publish.gridPassed': 'On the grid',
+  'studio.publish.gridFailed': 'Off the grid',
+  'studio.publish.gridStopped': 'Stopped',
+  'studio.publish.gridUnchecked': 'Not checked',
+  'studio.publish.gridCheckingLine':
+    'Each tone is played to the scene and found on the graph: on every panel, at every span and looking closer.',
+  'studio.publish.gridPassedLine':
+    'Every tone lands on its line: on every panel, at every span and looking closer.',
+  'studio.publish.gridStoppedLine':
+    'A graph scene is published once it has been checked.',
+  'studio.publish.gridUncheckedLine':
+    'This computer could not draw the check. The scene can be published without it.',
+  'studio.publish.gridDark':
+    'Nothing lights up where a tone plays. A graph scene draws the sound along the graph: the bass on the left, the treble on the right.',
+  'studio.publish.gridShiftedUp':
+    'Every tone lands {octaves} octaves to the right of its line, toward the treble.',
+  'studio.publish.gridShiftedDown':
+    'Every tone lands {octaves} octaves to the left of its line, toward the bass.',
+  'studio.publish.gridStretchedWide':
+    'The tones stand wider apart than the grid’s lines: the scene spreads the sound over more than the graph.',
+  'studio.publish.gridStretchedNarrow':
+    'The tones stand closer together than the grid’s lines: the scene squeezes the sound into less than the graph.',
+  'studio.publish.gridUneven': 'Some tones land off their lines.',
+  'studio.publish.gridFixHint':
+    'The scene’s chat can run this same check and fix it. The check runs again by itself whenever the scene changes.',
+  'studio.publish.gridOnGraph': 'EQ graph',
+  'studio.publish.gridCloser': '{times}× closer at {hz}',
+  'studio.publish.gridStop': 'Stop',
+  'studio.publish.gridCheck': 'Check',
+  'studio.publish.gridAgain': 'Check again',
+  'studio.publish.gridAskChat': 'Ask the chat to fix it',
+  'studio.publish.gridChatWorking': 'The chat is working…',
+  'studio.publish.gridRequest':
+    'Publishing is held: this graph scene is off the EQ grid. {problem} ({where}) Run check_grid, fix where the scene draws each frequency so every tone lands on its line, and run check_grid again until it passes.',
   'studio.publish.failed': 'The scene could not be published. Try again.',
   'studio.publish.officialCopy':
     'Most of this scene is one of FluidEQ’s own. Take ideas from them, but make the scene your own before you publish it.',

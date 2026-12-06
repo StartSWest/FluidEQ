@@ -27,6 +27,7 @@ import {
   type TWorldToneMapping,
 } from './sceneWorld';
 import { readWorldNodes } from './sceneWorldNodes';
+import { readWorldAxis } from './sceneWorldAxis';
 import isBase64 from './base64';
 import {
   isWorldRecord,
@@ -455,6 +456,7 @@ const normalizeSceneWorld = (
     typeof raw.backdrop === 'string' && WORLD_HEX.test(raw.backdrop)
       ? raw.backdrop.toLowerCase()
       : 'shader';
+  const axis = readWorldAxis(raw.axis);
   return {
     camera: readCamera(raw.camera, scopes),
     vars,
@@ -470,6 +472,7 @@ const normalizeSceneWorld = (
     materials,
     models,
     nodes,
+    ...(axis ? { axis } : {}),
   };
 };
 export default normalizeSceneWorld;

@@ -113,6 +113,9 @@ const eq: Partial<Dictionary> = {
   'graph.view.normal': 'Вид',
   'graph.view.fullscreen': 'Полный экран',
   'graph.scene.resetView': 'Сбросить вид',
+  'graph.scene.zoomAll': 'Показать всё',
+  'graph.scene.zoomHint':
+    'Ctrl+колесо или щипок: увеличить частоты · Shift+колесо: прокрутка',
   'graph.contents.everything': 'Всё',
   'graph.contents.waveCurves': 'Волна с кривыми',
   'graph.contents.layers': 'Слои поверх волны',

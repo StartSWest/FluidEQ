@@ -20,7 +20,12 @@ import { MAX_GAIN, MIN_GAIN } from '../../../common/constants';
 import {
   frequencyScale,
   gainScale,
+  graphFrequencyRange,
 } from '../../../renderer/graph/ChartController';
+import {
+  GRAPH_FREQUENCY_RANGES,
+  GRAPH_FREQUENCY_SPANS,
+} from '../../../renderer/graph/graphFrequencyRanges';
 import {
   frequencyGridFor,
   GAIN_AXIS_TICKS,
@@ -199,29 +204,78 @@ describe('the frequency labels', () => {
 });
 
 describe("a scene's band on the graph", () => {
-  it('is the plot box inside the gutters, measured in the whole panel', () => {
-    const margins = { left: 30, top: 54, right: 30, bottom: 10 };
-    const width = 1200;
-    const height = 480;
-    const padding = getAxisPadding(false);
-    const drawnWidth = width - margins.left - margins.right;
-    const drawnHeight = height - margins.top - margins.bottom;
-    const frequency = frequencyScale(drawnWidth, padding.left, padding.right);
-    const level = gainScale(drawnHeight, padding.top, padding.bottom);
-    const [left, right, bottom, top] = sceneSpectrumRectFor({
+  const margins = { left: 30, top: 54, right: 30, bottom: 10 };
+  const width = 1200;
+  const height = 480;
+  const padding = getAxisPadding(false);
+  const drawnWidth = width - margins.left - margins.right;
+  const drawnHeight = height - margins.top - margins.bottom;
+  const level = gainScale(drawnHeight, padding.top, padding.bottom);
+  const bandOn = (range: readonly [number, number]) => {
+    const frequency = frequencyScale(
+      drawnWidth,
+      padding.left,
+      padding.right,
+      range,
+    );
+    return {
       frequency,
-      level,
-      margins,
-      width,
-      height,
-    });
+      band: sceneSpectrumRectFor({ frequency, level, margins, width, height }),
+    };
+  };
+  // Where the scene contract puts frequency `hz`: u = 0 at 20 Hz, u = 1 at
+  // 20 kHz, log-spaced, at `mix(left, right, u)` of the panel.
+  const sceneX = (band: readonly number[], hz: number) => {
+    const u = Math.log(hz / 20) / Math.log(1000);
+    return (band[0] + (band[1] - band[0]) * u) * width;
+  };
+  const spans: [string, readonly [number, number]][] = [
+    ...GRAPH_FREQUENCY_RANGES.map(
+      (name): [string, readonly [number, number]] => [
+        name,
+        GRAPH_FREQUENCY_SPANS[name],
+      ],
+    ),
+    ['the grid off', graphFrequencyRange(true)],
+  ];
+
+  it.each(spans)(
+    'on %s, puts each frequency under its own grid line',
+    (_name, range) => {
+      const { frequency, band } = bandOn(range);
+      [50, 100, 500, 1000, 5000, 10000].forEach((hz) => {
+        expect(sceneX(band, hz)).toBeCloseTo(
+          margins.left + Number(frequency(hz)),
+          6,
+        );
+      });
+    },
+  );
+
+  it('is not the plot edges where the plot starts below 20 Hz', () => {
+    // The control: the default span starts at 10 Hz, and the plot's own
+    // edges as the band - what the graph used to hand a scene - paint
+    // 700 Hz under the 500 Hz line, 55 px off on this 1140 px plot.
+    const { frequency, band } = bandOn(GRAPH_FREQUENCY_SPANS.extended);
+    const plotEdges = frequency.range().map((x) => (margins.left + x) / width);
+    expect(band[0]).toBeGreaterThan(plotEdges[0]);
+    const line = margins.left + Number(frequency(500));
+    expect(Math.abs(sceneX(plotEdges, 500) - line)).toBeGreaterThan(50);
+    expect(sceneX(band, 500)).toBeCloseTo(line, 6);
+  });
+
+  it('reaches past the panel where the plot ends below 20 kHz', () => {
+    const { band } = bandOn(GRAPH_FREQUENCY_SPANS.music);
+    expect(band[1]).toBeGreaterThan((margins.left + drawnWidth) / width);
+  });
+
+  it('runs from the quietest to the loudest reading of the level scale', () => {
+    const { band } = bandOn(GRAPH_FREQUENCY_SPANS.extended);
     // Only the 14 a handle at +20 dB needs on top: the gain, level and
     // frequency figures stand inside the plot's edges and foot since
-    // 2026-11-16, so the scene reaches both sides and the foot.
-    expect(left).toBeCloseTo(30 / 1200);
-    expect(right).toBeCloseTo((30 + drawnWidth) / 1200);
-    expect(bottom).toBeCloseTo(1 - (54 + drawnHeight) / 480);
-    expect(top).toBeCloseTo(1 - (54 + 14) / 480);
+    // 2026-11-16, so the scene reaches the foot.
+    expect(band[2]).toBeCloseTo(1 - (54 + drawnHeight) / 480);
+    expect(band[3]).toBeCloseTo(1 - (54 + 14) / 480);
   });
 });
 

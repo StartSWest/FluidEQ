@@ -201,11 +201,13 @@ const studio = {
   'studio.publish.missing.name': 'il tuo nome e @handle, in alto',
   'studio.publish.missing.category': 'una categoria',
   'studio.publish.missing.size': 'una scena più leggera',
+  'studio.publish.missing.grid': 'un controllo della griglia superato',
   'studio.publish.missing.note': 'una riga sulle novità',
   'studio.publish.missing.noteFirst': 'una riga sulla scena',
   'studio.publish.missing.under': '{what}, in {section}',
   'studio.publish.writingButton': 'Scrittura della riga…',
   'studio.publish.recordingButton': 'Registrazione dell’anteprima…',
+  'studio.publish.gridButton': 'Controllo della griglia…',
   'studio.publish.needNote': 'Dì prima cosa c’è di nuovo in questa versione',
   'studio.publish.noteFirst': 'Su questa scena',
   'studio.publish.notePlaceholderFirst':
@@ -269,6 +271,42 @@ const studio = {
   'studio.publish.sizeCode': 'Codice e impostazioni',
   'studio.publish.tooLarge':
     'Questa scena supera {limit}, il massimo con cui si può pubblicare una scena. Alleggerisci la grafica (meno immagini o più piccole) oppure chiedi alla tua IA di snellirla.',
+  'studio.publish.grid': 'Griglia delle frequenze',
+  'studio.publish.gridChecking': 'Controllo {done} di {total}',
+  'studio.publish.gridPassed': 'Sulla griglia',
+  'studio.publish.gridFailed': 'Fuori dalla griglia',
+  'studio.publish.gridStopped': 'Interrotto',
+  'studio.publish.gridUnchecked': 'Non controllata',
+  'studio.publish.gridCheckingLine':
+    'Ogni tono viene suonato alla scena e cercato sul grafico: in ogni pannello, in ogni intervallo e da vicino.',
+  'studio.publish.gridPassedLine':
+    'Ogni tono cade sulla sua linea: in ogni pannello, in ogni intervallo e da vicino.',
+  'studio.publish.gridStoppedLine':
+    'Una scena grafico viene pubblicata dopo essere stata controllata.',
+  'studio.publish.gridUncheckedLine':
+    'Questo computer non è riuscito a disegnare il controllo. La scena può essere pubblicata anche senza.',
+  'studio.publish.gridDark':
+    'Dove suona un tono non si illumina niente. Una scena grafico disegna il suono lungo il grafico: i bassi a sinistra, gli acuti a destra.',
+  'studio.publish.gridShiftedUp':
+    'Ogni tono cade {octaves} ottave a destra della sua linea, verso gli acuti.',
+  'studio.publish.gridShiftedDown':
+    'Ogni tono cade {octaves} ottave a sinistra della sua linea, verso i bassi.',
+  'studio.publish.gridStretchedWide':
+    'I toni sono più distanti delle linee della griglia: la scena distribuisce il suono su più del grafico.',
+  'studio.publish.gridStretchedNarrow':
+    'I toni sono più vicini delle linee della griglia: la scena stringe il suono in meno del grafico.',
+  'studio.publish.gridUneven': 'Alcuni toni cadono fuori dalle loro linee.',
+  'studio.publish.gridFixHint':
+    'La chat della scena può fare questo stesso controllo e correggerlo. Il controllo si ripete da solo ogni volta che la scena cambia.',
+  'studio.publish.gridOnGraph': 'Grafico dell’EQ',
+  'studio.publish.gridCloser': '{times}× più vicino a {hz}',
+  'studio.publish.gridStop': 'Interrompi',
+  'studio.publish.gridCheck': 'Controlla',
+  'studio.publish.gridAgain': 'Controlla di nuovo',
+  'studio.publish.gridAskChat': 'Chiedi alla chat di correggerlo',
+  'studio.publish.gridChatWorking': 'La chat sta lavorando…',
+  'studio.publish.gridRequest':
+    'La pubblicazione è ferma: questa scena grafico è fuori dalla griglia dell’EQ. {problem} ({where}) Esegui check_grid, correggi dove la scena disegna ogni frequenza perché ogni tono cada sulla sua linea, ed esegui di nuovo check_grid finché non passa.',
   'studio.publish.failed':
     'Non è stato possibile pubblicare la scena. Riprova.',
   'studio.publish.officialCopy':

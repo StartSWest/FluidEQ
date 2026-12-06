@@ -116,6 +116,9 @@ const eq: Partial<Dictionary> = {
   'graph.view.normal': 'Affichage',
   'graph.view.fullscreen': 'Plein écran',
   'graph.scene.resetView': 'Réinitialiser la vue',
+  'graph.scene.zoomAll': 'Tout afficher',
+  'graph.scene.zoomHint':
+    'Ctrl+molette ou pincement : zoomer sur les fréquences · Maj+molette : se déplacer',
   'graph.contents.everything': 'Tout',
   'graph.contents.waveCurves': 'Onde et courbes',
   'graph.contents.layers': 'Calques sur l’onde',

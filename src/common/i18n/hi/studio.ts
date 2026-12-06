@@ -198,11 +198,13 @@ const studio = {
   'studio.publish.missing.name': 'आपका नाम और @हैंडल, सबसे ऊपर',
   'studio.publish.missing.category': 'एक श्रेणी',
   'studio.publish.missing.size': 'छोटा सीन',
+  'studio.publish.missing.grid': 'ग्रिड की पास हुई जाँच',
   'studio.publish.missing.note': 'नया क्या है, इस पर एक पंक्ति',
   'studio.publish.missing.noteFirst': 'सीन के बारे में एक पंक्ति',
   'studio.publish.missing.under': '{what}, {section} में',
   'studio.publish.writingButton': 'पंक्ति लिखी जा रही है…',
   'studio.publish.recordingButton': 'प्रीव्यू रिकॉर्ड हो रहा है…',
+  'studio.publish.gridButton': 'ग्रिड जाँचा जा रहा है…',
   'studio.publish.needNote': 'पहले बताएँ कि इस संस्करण में नया क्या है',
   'studio.publish.noteFirst': 'इस सीन के बारे में',
   'studio.publish.notePlaceholderFirst':
@@ -263,6 +265,42 @@ const studio = {
   'studio.publish.sizeCode': 'कोड और सेटिंग्स',
   'studio.publish.tooLarge':
     'यह सीन {limit} से बड़ा है, जो किसी सीन को प्रकाशित करने की अधिकतम सीमा है। इसका आर्टवर्क छोटा करें (कम या छोटी तस्वीरें), या अपने AI से इसे हल्का करने को कहें।',
+  'studio.publish.grid': 'आवृत्ति ग्रिड',
+  'studio.publish.gridChecking': 'जाँच {done} / {total}',
+  'studio.publish.gridPassed': 'ग्रिड पर',
+  'studio.publish.gridFailed': 'ग्रिड से बाहर',
+  'studio.publish.gridStopped': 'रोकी गई',
+  'studio.publish.gridUnchecked': 'जाँची नहीं गई',
+  'studio.publish.gridCheckingLine':
+    'हर टोन सीन को सुनाया जाता है और ग्राफ़ पर खोजा जाता है: हर पैनल पर, हर दायरे में और पास से।',
+  'studio.publish.gridPassedLine':
+    'हर टोन अपनी रेखा पर पड़ता है: हर पैनल पर, हर दायरे में और पास से।',
+  'studio.publish.gridStoppedLine':
+    'ग्राफ़ सीन जाँच के बाद ही प्रकाशित होता है।',
+  'studio.publish.gridUncheckedLine':
+    'यह कंप्यूटर जाँच नहीं बना सका। सीन इसके बिना भी प्रकाशित किया जा सकता है।',
+  'studio.publish.gridDark':
+    'जहाँ टोन बजता है वहाँ कुछ नहीं चमकता। ग्राफ़ सीन आवाज़ को ग्राफ़ के साथ-साथ बनाता है: बेस बाईं ओर, ट्रेबल दाईं ओर।',
+  'studio.publish.gridShiftedUp':
+    'हर टोन अपनी रेखा से {octaves} ऑक्टेव दाईं ओर, ट्रेबल की तरफ़ पड़ता है।',
+  'studio.publish.gridShiftedDown':
+    'हर टोन अपनी रेखा से {octaves} ऑक्टेव बाईं ओर, बेस की तरफ़ पड़ता है।',
+  'studio.publish.gridStretchedWide':
+    'टोन ग्रिड की रेखाओं से ज़्यादा दूर-दूर हैं: सीन आवाज़ को ग्राफ़ से ज़्यादा जगह में फैलाता है।',
+  'studio.publish.gridStretchedNarrow':
+    'टोन ग्रिड की रेखाओं से ज़्यादा पास-पास हैं: सीन आवाज़ को ग्राफ़ से कम जगह में समेटता है।',
+  'studio.publish.gridUneven': 'कुछ टोन अपनी रेखाओं से हटकर पड़ते हैं।',
+  'studio.publish.gridFixHint':
+    'सीन की चैट यही जाँच चला सकती है और इसे ठीक कर सकती है। सीन बदलते ही जाँच अपने आप फिर से चलती है।',
+  'studio.publish.gridOnGraph': 'EQ ग्राफ़',
+  'studio.publish.gridCloser': '{hz} पर {times}× पास से',
+  'studio.publish.gridStop': 'रोकें',
+  'studio.publish.gridCheck': 'जाँचें',
+  'studio.publish.gridAgain': 'फिर से जाँचें',
+  'studio.publish.gridAskChat': 'चैट से ठीक करने को कहें',
+  'studio.publish.gridChatWorking': 'चैट काम कर रही है…',
+  'studio.publish.gridRequest':
+    'प्रकाशन रुका हुआ है: यह ग्राफ़ सीन EQ ग्रिड से बाहर है। {problem} ({where}) check_grid चलाओ, सीन हर आवृत्ति को जहाँ बनाता है उसे ठीक करो ताकि हर टोन अपनी रेखा पर पड़े, और check_grid तब तक फिर चलाओ जब तक वह पास न हो जाए।',
   'studio.publish.failed': 'सीन प्रकाशित नहीं हो सका। फिर कोशिश करें।',
   'studio.publish.officialCopy':
     'यह सीन ज़्यादातर FluidEQ के एक सीन जैसा ही है। उनसे आइडिया लें, लेकिन प्रकाशित करने से पहले सीन को अपना बनाएँ।',

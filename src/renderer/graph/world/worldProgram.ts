@@ -28,6 +28,7 @@ import type { TSceneArtworkArrival, TWorldCompileResult } from '../sceneGl';
 import { markSceneStep, timeSceneStep } from '../sceneLoadMarks';
 import { createWorldBloom } from './worldBloom';
 import createWorldCamera from './worldCamera';
+import createWorldGraphFit from './worldGraphFit';
 import { createWorldComposite } from './worldComposite';
 import { createWorldSceneProgram } from './worldDraw';
 import { createFormula } from './worldFormula';
@@ -267,6 +268,7 @@ const compileWorld = async (
       inputs,
       pack.camera?.pivot,
     );
+    const fit = createWorldGraphFit(world.axis, camera, inputs);
 
     // Only the colour is read after the world is drawn, so only the colour
     // is resolved out of the samples. Three resolves the depth as well unless
@@ -463,6 +465,8 @@ const compileWorld = async (
         aim(aspect);
         editor.aim();
       },
+      // Not under the Studio's own camera, which looks from anywhere.
+      fit: (frame) => (editor.steering() ? undefined : fit(frame)),
       advance: (seconds) => {
         build.update(seconds);
         editor.place();

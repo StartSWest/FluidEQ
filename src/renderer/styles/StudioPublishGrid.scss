@@ -1,0 +1,233 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License version 3 or later.
+*/
+
+@use 'color' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+
+// A graph scene's place on the EQ's grid on the publish screen
+// (`StudioPublishGrid.tsx`), in the side column under the package size and
+// on its rhythm (`StudioPublishSize.scss`).
+.studio-publish-grid {
+  display: grid;
+  align-self: start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.studio-publish-grid__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.studio-publish-grid__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: $text-primary;
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+  font-variant-numeric: tabular-nums;
+
+  .is-passed & {
+    color: $ink-added;
+  }
+
+  .is-failed & {
+    color: $ink-removed;
+  }
+
+  .is-stopped &,
+  .is-unchecked & {
+    color: $text-dim;
+  }
+}
+
+.studio-publish-grid__icon {
+  flex: 0 0 auto;
+  width: 13px;
+  height: 13px;
+  align-self: center;
+}
+
+// Where the failing case was drawn: the panel, the span, the closer look.
+.studio-publish-grid__where {
+  color: $text-primary;
+  font-size: $text-small;
+  font-weight: $weight-medium;
+}
+
+// The ruler: the grid's own lines, the tones' lines over them, and under
+// them the tones' names. Everything on it is placed by `left` as a share of
+// its width, so it is the same picture at every width the column takes.
+.studio-publish-grid__ruler {
+  // The marks reach past the ends by half their width.
+  padding: 0 5px;
+}
+
+.studio-publish-grid__plot {
+  position: relative;
+  height: 26px;
+
+  // The plot's floor line, the length of the span.
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: 0;
+    height: 2px;
+    margin-top: -1px;
+    border-radius: $radius-pill;
+    background: $track-well;
+  }
+}
+
+.studio-publish-grid__rule,
+.studio-publish-grid__tone,
+.studio-publish-grid__mark,
+.studio-publish-grid__name {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.studio-publish-grid__rule {
+  top: 50%;
+  width: 1px;
+
+  &.is-minor {
+    height: 8px;
+    margin-top: -4px;
+    background: color-mix(in srgb, $text-primary 14%, transparent);
+  }
+
+  &.is-major {
+    height: 14px;
+    margin-top: -7px;
+    background: color-mix(in srgb, $text-primary 30%, transparent);
+  }
+}
+
+// A tone's line, across the whole plot.
+.studio-publish-grid__tone {
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, $text-primary 22%, transparent);
+  transition: background-color $motion-base $ease-out;
+
+  &.is-done,
+  &.is-on {
+    background: color-mix(in srgb, $secondary-default 80%, transparent);
+  }
+
+  &.is-trying {
+    background: $secondary-default;
+    animation: publish-grid-trying 1.1s ease-in-out infinite alternate;
+  }
+
+  &.is-off {
+    background: color-mix(in srgb, $ink-removed 45%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &.is-trying {
+      animation: none;
+    }
+  }
+}
+
+@keyframes publish-grid-trying {
+  from {
+    opacity: 0.35;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+// The miss, between a tone's line and where the scene lit for it.
+.studio-publish-grid__miss {
+  position: absolute;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: repeating-linear-gradient(
+    90deg,
+    $ink-removed 0 4px,
+    transparent 4px 7px
+  );
+}
+
+// Where the scene lit for a tone.
+.studio-publish-grid__mark {
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 50%;
+
+  &.is-on {
+    background: $ink-added;
+  }
+
+  &.is-off {
+    background: $ink-removed;
+  }
+
+  // Nothing lit: a ring on the line where a mark should stand.
+  &.is-dark {
+    border: 2px solid $ink-removed;
+  }
+}
+
+.studio-publish-grid__names {
+  position: relative;
+  height: 14px;
+}
+
+.studio-publish-grid__name {
+  top: 1px;
+  color: $text-dim;
+  font-size: $text-micro;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.studio-publish-grid__line,
+.studio-publish-grid__hint {
+  margin: 0;
+  font-size: $text-small;
+  line-height: 1.45;
+}
+
+.studio-publish-grid__line {
+  color: $text-dim;
+
+  .is-failed & {
+    color: $text-primary;
+  }
+}
+
+.studio-publish-grid__hint {
+  color: $text-dim;
+}
+
+.studio-publish-grid__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

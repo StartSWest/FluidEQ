@@ -46,6 +46,8 @@ export interface IWorldEditor {
   frame(edit: ISceneEdit | undefined): void;
   /** After the scene's own camera is aimed: the Studio's, if it has one. */
   aim(): void;
+  /** Whether the Studio's camera is the one looking, not the scene's. */
+  steering(): boolean;
   /** After the world's formulas have placed everything: the hand's moves. */
   place(): void;
   /** After the world is drawn, its matrices fresh: the answer. */
@@ -372,6 +374,7 @@ const createWorldEditor = (
       camera.lookAt(look.set(...view.target));
       camera.updateMatrixWorld();
     },
+    steering: () => edit?.camera !== undefined,
     place: () => {
       // What last frame moved or hid is put back first. A fixed thing is
       // placed once, at the build, and a live one has just been placed.

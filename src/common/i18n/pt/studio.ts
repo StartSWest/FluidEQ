@@ -199,11 +199,13 @@ const studio = {
   'studio.publish.missing.name': 'seu nome e @usuário, no topo',
   'studio.publish.missing.category': 'uma categoria',
   'studio.publish.missing.size': 'uma cena menor',
+  'studio.publish.missing.grid': 'uma verificação da grade aprovada',
   'studio.publish.missing.note': 'uma linha sobre o que há de novo',
   'studio.publish.missing.noteFirst': 'uma linha sobre a cena',
   'studio.publish.missing.under': '{what}, em {section}',
   'studio.publish.writingButton': 'Escrevendo a linha…',
   'studio.publish.recordingButton': 'Gravando a prévia…',
+  'studio.publish.gridButton': 'Verificando a grade…',
   'studio.publish.needNote': 'Diga primeiro o que há de novo nesta versão',
   'studio.publish.noteFirst': 'Sobre esta cena',
   'studio.publish.notePlaceholderFirst':
@@ -266,6 +268,42 @@ const studio = {
   'studio.publish.sizeCode': 'Código e configurações',
   'studio.publish.tooLarge':
     'Esta cena passa de {limit}, o máximo com que uma cena pode ser publicada. Deixe a arte mais leve (menos imagens ou imagens menores) ou peça à sua IA para enxugá-la.',
+  'studio.publish.grid': 'Grade de frequências',
+  'studio.publish.gridChecking': 'Verificando {done} de {total}',
+  'studio.publish.gridPassed': 'Na grade',
+  'studio.publish.gridFailed': 'Fora da grade',
+  'studio.publish.gridStopped': 'Interrompida',
+  'studio.publish.gridUnchecked': 'Não verificada',
+  'studio.publish.gridCheckingLine':
+    'Cada tom é tocado para a cena e procurado no gráfico: em cada painel, em cada faixa e de perto.',
+  'studio.publish.gridPassedLine':
+    'Cada tom cai na sua linha: em cada painel, em cada faixa e de perto.',
+  'studio.publish.gridStoppedLine':
+    'Uma cena de gráfico é publicada depois de verificada.',
+  'studio.publish.gridUncheckedLine':
+    'Este computador não conseguiu desenhar a verificação. A cena pode ser publicada sem ela.',
+  'studio.publish.gridDark':
+    'Nada acende onde um tom toca. Uma cena de gráfico desenha o som ao longo do gráfico: os graves à esquerda, os agudos à direita.',
+  'studio.publish.gridShiftedUp':
+    'Cada tom cai {octaves} oitava à direita da sua linha, na direção dos agudos.',
+  'studio.publish.gridShiftedDown':
+    'Cada tom cai {octaves} oitava à esquerda da sua linha, na direção dos graves.',
+  'studio.publish.gridStretchedWide':
+    'Os tons ficam mais afastados que as linhas da grade: a cena espalha o som por mais que o gráfico.',
+  'studio.publish.gridStretchedNarrow':
+    'Os tons ficam mais próximos que as linhas da grade: a cena aperta o som em menos que o gráfico.',
+  'studio.publish.gridUneven': 'Alguns tons caem fora das suas linhas.',
+  'studio.publish.gridFixHint':
+    'O chat da cena pode fazer esta mesma verificação e corrigir. A verificação roda de novo sozinha sempre que a cena muda.',
+  'studio.publish.gridOnGraph': 'Gráfico do EQ',
+  'studio.publish.gridCloser': '{times}× mais perto em {hz}',
+  'studio.publish.gridStop': 'Parar',
+  'studio.publish.gridCheck': 'Verificar',
+  'studio.publish.gridAgain': 'Verificar de novo',
+  'studio.publish.gridAskChat': 'Pedir ao chat para corrigir',
+  'studio.publish.gridChatWorking': 'O chat está trabalhando…',
+  'studio.publish.gridRequest':
+    'A publicação está parada: esta cena de gráfico está fora da grade do EQ. {problem} ({where}) Rode check_grid, corrija onde a cena desenha cada frequência para que cada tom caia na sua linha, e rode check_grid de novo até passar.',
   'studio.publish.failed': 'Não foi possível publicar a cena. Tente de novo.',
   'studio.publish.officialCopy':
     'Quase toda esta cena é uma das cenas do FluidEQ. Tire ideias delas, mas faça a cena ser sua antes de publicá-la.',

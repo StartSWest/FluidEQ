@@ -17,6 +17,8 @@ import { useSceneAudio } from '../audio/SceneAudioContext';
 import type { ISceneFrame } from '../graph/sceneGl';
 import { createSceneInteraction } from '../graph/sceneInteraction';
 import { readSceneCameraControl } from '../utils/sceneCameraControlStore';
+import { graphFrequencyRange } from '../graph/ChartController';
+import { useGraphFrequencyRange } from '../utils/graphScaleSettings';
 
 import ScenePointerLayer from '../graph/ScenePointerLayer';
 import SceneViewReset from '../graph/SceneViewReset';
@@ -31,7 +33,7 @@ import StudioGraphPaper from './StudioGraphPaper';
 import { forgetSceneDraw, reportSceneDraw } from '../utils/sceneDrawStats';
 import StudioStageLoading from './StudioStageLoading';
 import StudioStageDemoTag from './StudioStageDemoTag';
-import { studioPaper } from './studioPaper';
+import { magnifiedPaper, studioPaper } from './studioPaper';
 import { studioSpectrumRect, type IStudioWave } from './studioWave';
 import {
   createStudioSignalBuffers,
@@ -358,12 +360,25 @@ export default function StudioStage({
   const paperHeight = isUltra
     ? Math.round(screen.height * ULTRA_WIDE_BAND.height)
     : screen.height;
+  // The span the member's graph shows, from its View menu.
+  const frequencySpan = graphFrequencyRange(false, useGraphFrequencyRange());
   const paper = useMemo(
     () =>
       isPapered
-        ? studioPaper(paperWidth, paperHeight, { spectrumRange }, wave)
+        ? studioPaper(
+            paperWidth,
+            paperHeight,
+            { spectrumRange },
+            wave,
+            frequencySpan,
+          )
         : undefined,
-    [isPapered, paperWidth, paperHeight, spectrumRange, wave],
+    [isPapered, paperWidth, paperHeight, spectrumRange, wave, frequencySpan],
+  );
+  // The same rules on a closer look, where the picture under them is drawn.
+  const shownPaper = useMemo(
+    () => (paper ? magnifiedPaper(paper, view.scale) : undefined),
+    [paper, view.scale],
   );
   // The plate and the reset stand inside the grid's ruled plot when the grid
   // covers the stage; round a preview's window they stand at the stage's own
@@ -474,26 +489,27 @@ export default function StudioStage({
                 : {}),
             }}
           />
-          {/* The grid and the starter's labels are drawn for the whole
-              picture: on a closer look they would stand on the wrong part. */}
-          {paper &&
-            screen.width > 0 &&
-            !zoom.zoomed &&
-            (isUltra ? (
-              <div
-                className="studio-stage__band"
-                style={{
-                  left: `${ULTRA_WIDE_BAND.left * 100}%`,
-                  top: `${ULTRA_WIDE_BAND.top * 100}%`,
-                  width: paperWidth,
-                  height: paperHeight,
-                }}
-              >
-                <StudioGraphPaper paper={paper} />
-              </div>
-            ) : (
-              <StudioGraphPaper paper={paper} />
-            ))}
+          {/* The grid follows a closer look, magnified and moved with the
+              picture, so every line stays over the frequency it names. */}
+          {shownPaper && screen.width > 0 && (
+            <div
+              className="studio-stage__band"
+              style={{
+                left:
+                  (isUltra ? ULTRA_WIDE_BAND.left * screen.width : 0) *
+                    view.scale +
+                  (zoom.zoomed ? view.x : 0),
+                top:
+                  (isUltra ? ULTRA_WIDE_BAND.top * screen.height : 0) *
+                    view.scale +
+                  (zoom.zoomed ? view.y : 0),
+                width: paperWidth * view.scale,
+                height: paperHeight * view.scale,
+              }}
+            >
+              <StudioGraphPaper paper={shownPaper} />
+            </div>
+          )}
           {/* What the scene throws from the hand, over it: never gated here,
               where trying the hands is the point. */}
           {isEditing ? (

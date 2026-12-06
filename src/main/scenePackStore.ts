@@ -78,6 +78,11 @@ export interface IScenePackSummary {
   windowColours?: ISceneWindowColours;
   /** And the sets it names at the five hours of its day (`windowColourStops`). */
   windowColourStops?: ISceneWindowColourStops;
+  /**
+   * It draws each frequency over its grid line (`common/sceneGraph.ts`):
+   * the graph may then look closer, before the scene has loaded.
+   */
+  graph?: true;
   /** How far its camera turns and zooms, for the gallery's 3D label. */
   camera?: IScenePack['camera'];
 }
@@ -252,6 +257,7 @@ export const createScenePackStore = ({
       ? { windowColourStops: pack.windowColourStops }
       : {}),
     ...(pack.camera ? { camera: pack.camera } : {}),
+    ...(pack.graph ? { graph: pack.graph } : {}),
   });
 
   /** Both names a pack can be stored under; see `packPath`. */

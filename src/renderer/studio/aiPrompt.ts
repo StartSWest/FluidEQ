@@ -26,6 +26,7 @@ import type { TranslationKey } from 'common/i18n';
 import { CONTROLS_SECTION } from './aiPromptControls';
 import { connectSection, type IPromptConnection } from './aiPromptConnect';
 import { AIM_HIGH, HELPERS, QUICK_TO_BUILD } from './aiPromptCraft';
+import graphSection from './aiPromptGraph';
 import { HEAR_SECTION } from './aiPromptHear';
 import { lookSection, type TPromptReach } from './aiPromptLook';
 import { DANCING_SECTION } from './aiPromptMotion';
@@ -237,6 +238,9 @@ ${CONTROLS_SECTION}- response (optional): how the scene answers the music, which
   wide strip rather than draw its whole height there.
 - camera (optional): how far the viewer may turn the scene and move in and
   out (see THE VIEWER'S HANDS). Leave it out and the scene cannot be turned.
+- graph (optional): true for a scene that lays the spectrum across the width
+  where the EQ graph draws it, each frequency over its grid line (see A GRAPH
+  SCENE). Leave it out for every other scene.
 - ambient (optional): the scene's elements around the app (see AMBIENT).
 - pointer (optional): what it throws from the listener's hand (see THROWN
   FROM THE HAND).
@@ -444,17 +448,20 @@ FIT THE PANEL AND MY WAVE
   landscape stays where it stands whatever the sliders say.
 - A wave, a ribbon or a line is the subject too, not the background: keep it
   in the middle of the band at about half its height, over a background of
-  its own, and let it fade out before the panel's sides. Stretched from the
+  its own, and let it fade out before the panel's sides (a graph scene never
+  does: see A GRAPH SCENE). Stretched from the
   bottom of the panel to the top and from edge to edge, it hides the
   background and looks pulled out of shape.
-- Anything drawn along the spectrum lines up with it: frequency f is at
-  uv.x = mix(r.x, r.y, f), and a reading v (0..1) at uv.y = mix(r.z, r.w, v).
+- Anything drawn along the spectrum lines up with it: the place f along the
+  spectrum (0 at 20 Hz to 1 at 20 kHz, evenly in octaves, as uSpectrum reads
+  it) is at uv.x = mix(r.x, r.y, f), and a reading v (0..1) at
+  uv.y = mix(r.z, r.w, v).
 - In a 3D scene, fit the subject to the band with the lens (the 1.6 in the
   ray's forward term: larger is narrower) or by moving the subject, never by
   backing the camera away: a small band took one camera out of its own
   stage, and it showed the room from outside.
 
-ANSWERING THE MUSIC
+${graphSection(reach)}ANSWERING THE MUSIC
 - Answer it in more than one way: let bass, mids and treble each move or
   light a different part, and let separate elements follow their own place
   in the spectrum.

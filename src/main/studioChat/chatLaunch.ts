@@ -107,6 +107,7 @@ const ALLOWED = [
   `mcp__${DOOR_SERVER}__watch_scene`,
   `mcp__${DOOR_SERVER}__watch_the_song`,
   `mcp__${DOOR_SERVER}__look_at_views`,
+  `mcp__${DOOR_SERVER}__check_grid`,
   `mcp__${DOOR_SERVER}__hear_the_music`,
   `mcp__${DOOR_SERVER}__pack_artwork`,
   `mcp__${DOOR_SERVER}__look_at_animation`,

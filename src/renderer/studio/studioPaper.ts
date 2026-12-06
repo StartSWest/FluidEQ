@@ -12,6 +12,7 @@ import type { IScenePack } from 'common/scenePacks';
 import {
   frequencyScale,
   gainScale,
+  graphFrequencyRange,
   type IMarginLike,
 } from '../graph/ChartController';
 import {
@@ -64,11 +65,18 @@ export interface IStudioPaper {
   spectrumRect: readonly [number, number, number, number];
 }
 
+/**
+ * `range` is the span the graph's View menu shows, so a line on the stage is
+ * where the member's own graph draws it: the stage used to rule the default
+ * span whatever they had chosen, and a scene measured there sat elsewhere on
+ * their graph.
+ */
 export const studioPaper = (
   width: number,
   height: number,
   pack: Pick<IScenePack, 'spectrumRange'>,
   wave: IStudioWave,
+  range: readonly [number, number] = graphFrequencyRange(false),
 ): IStudioPaper => {
   const margins: IMarginLike = {
     top: plotTopMargin(false),
@@ -79,7 +87,12 @@ export const studioPaper = (
   const padding = getAxisPadding(false);
   const drawnWidth = Math.max(width - margins.left - margins.right, 0);
   const drawnHeight = Math.max(height - margins.top - margins.bottom, 0);
-  const frequency = frequencyScale(drawnWidth, padding.left, padding.right);
+  const frequency = frequencyScale(
+    drawnWidth,
+    padding.left,
+    padding.right,
+    range,
+  );
   const gain = gainScale(drawnHeight, padding.top, padding.bottom);
   const level = liveLevelScaleFor({
     gain,
@@ -106,6 +119,52 @@ export const studioPaper = (
       width,
       height,
     }),
+  };
+};
+
+const grow = (margin: IMarginLike, scale: number): IMarginLike => ({
+  top: margin.top * scale,
+  right: margin.right * scale,
+  bottom: margin.bottom * scale,
+  left: margin.left * scale,
+});
+
+/**
+ * The paper as a closer look at the stage shows it: every rule at `scale`
+ * times its place and the type at its own size, with as many names along each
+ * scale as the larger plot has room for.
+ *
+ * The band stays the unmagnified paper's. A closer look is the same picture
+ * drawn larger — the scene is handed the same band at every zoom — so a
+ * frequency stays under its line however far in the member looks. The grid
+ * used to be taken off the stage the moment it was zoomed, which left nothing
+ * to measure a wave against exactly when somebody was looking closely.
+ */
+export const magnifiedPaper = (
+  paper: IStudioPaper,
+  scale: number,
+): IStudioPaper => {
+  const frequency = paper.frequency
+    .copy()
+    .range(paper.frequency.range().map((x) => x * scale));
+  const gain = paper.gain
+    .copy()
+    .range(paper.gain.range().map((y) => y * scale));
+  const level = paper.level
+    .copy()
+    .range(paper.level.range().map((y) => y * scale));
+  return {
+    margins: grow(paper.margins, scale),
+    padding: grow(paper.padding, scale),
+    width: paper.width * scale,
+    height: paper.height * scale,
+    frequency,
+    gain,
+    level,
+    gainTicks: gainAxisTicksFor(gain),
+    levelTicks: liveLevelTicksFor(level),
+    frequencyLabels: frequencyLabelTicksFor(frequency),
+    spectrumRect: paper.spectrumRect,
   };
 };
 

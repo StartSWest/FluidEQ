@@ -53,6 +53,11 @@ export interface ILookRequest {
   camera?: Partial<ISceneCamera>;
   pointer?: IStudioAgentPointer;
   tap?: IStudioAgentTap;
+  /**
+   * check_grid's look (`gridTool.ts`): the picture, and where the scene
+   * lights up for each grid tone. Never an argument a caller can pass.
+   */
+  grid?: true;
 }
 
 /** Long enough for any real folder; nothing past it is a path. */

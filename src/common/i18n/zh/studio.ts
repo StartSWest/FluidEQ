@@ -179,11 +179,13 @@ const studio = {
   'studio.publish.missing.name': '你的名字和 @用户名（在最上方）',
   'studio.publish.missing.category': '一个分类',
   'studio.publish.missing.size': '更小的场景',
+  'studio.publish.missing.grid': '通过的网格检查',
   'studio.publish.missing.note': '一句新内容说明',
   'studio.publish.missing.noteFirst': '一句场景介绍',
   'studio.publish.missing.under': '{what}（在“{section}”中）',
   'studio.publish.writingButton': '正在写这一句…',
   'studio.publish.recordingButton': '正在录制预览…',
+  'studio.publish.gridButton': '正在检查网格…',
   'studio.publish.needNote': '请先写下这一版有什么新变化',
   'studio.publish.noteFirst': '关于这个场景',
   'studio.publish.notePlaceholderFirst':
@@ -238,6 +240,41 @@ const studio = {
   'studio.publish.sizeCode': '代码和设置',
   'studio.publish.tooLarge':
     '此场景超过了 {limit}，即场景可发布的上限。请缩小其美术图（减少图片或使用更小的图片），或让你的 AI 为它瘦身。',
+  'studio.publish.grid': '频率网格',
+  'studio.publish.gridChecking': '检查中 {done}/{total}',
+  'studio.publish.gridPassed': '对齐网格',
+  'studio.publish.gridFailed': '偏离网格',
+  'studio.publish.gridStopped': '已停止',
+  'studio.publish.gridUnchecked': '未检查',
+  'studio.publish.gridCheckingLine':
+    '每个音调都会播放给场景，并在图表上找出位置：每个面板、每个范围，以及放大后的画面。',
+  'studio.publish.gridPassedLine':
+    '每个音调都落在自己的线上：每个面板、每个范围，以及放大后的画面都是。',
+  'studio.publish.gridStoppedLine': '图表场景要检查过才会发布。',
+  'studio.publish.gridUncheckedLine':
+    '这台电脑无法绘制检查。场景仍可在没有检查的情况下发布。',
+  'studio.publish.gridDark':
+    '音调响起的地方没有任何亮起。图表场景会沿着图表绘制声音：低音在左，高音在右。',
+  'studio.publish.gridShiftedUp':
+    '每个音调都落在自己线的右边 {octaves} 个八度，偏向高音。',
+  'studio.publish.gridShiftedDown':
+    '每个音调都落在自己线的左边 {octaves} 个八度，偏向低音。',
+  'studio.publish.gridStretchedWide':
+    '音调之间比网格的线更分散：场景把声音铺在比图表更宽的范围。',
+  'studio.publish.gridStretchedNarrow':
+    '音调之间比网格的线更紧密：场景把声音挤在比图表更窄的范围。',
+  'studio.publish.gridUneven': '部分音调没有落在自己的线上。',
+  'studio.publish.gridFixHint':
+    '场景的聊天可以运行同样的检查并修正它。场景每次改变，检查都会自动重新运行。',
+  'studio.publish.gridOnGraph': 'EQ 图表',
+  'studio.publish.gridCloser': '在 {hz} 放大 {times}×',
+  'studio.publish.gridStop': '停止',
+  'studio.publish.gridCheck': '检查',
+  'studio.publish.gridAgain': '重新检查',
+  'studio.publish.gridAskChat': '让聊天修正',
+  'studio.publish.gridChatWorking': '聊天正在处理…',
+  'studio.publish.gridRequest':
+    '发布已暂停：这个图表场景偏离了 EQ 网格。{problem}（{where}）运行 check_grid，修正场景绘制每个频率的位置，让每个音调都落在自己的线上，再运行 check_grid，直到通过为止。',
   'studio.publish.failed': '无法发布场景。请重试。',
   'studio.publish.officialCopy':
     '这个场景的大部分内容与 FluidEQ 的某个场景相同。可以从中汲取灵感，但请先把它变成你自己的场景再发布。',

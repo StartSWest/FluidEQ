@@ -203,11 +203,13 @@ const studio = {
   'studio.publish.missing.name': 'votre nom et votre @identifiant, en haut',
   'studio.publish.missing.category': 'une catégorie',
   'studio.publish.missing.size': 'une scène plus légère',
+  'studio.publish.missing.grid': 'une vérification de la grille réussie',
   'studio.publish.missing.note': 'une ligne sur les nouveautés',
   'studio.publish.missing.noteFirst': 'une ligne sur la scène',
   'studio.publish.missing.under': '{what}, sous {section}',
   'studio.publish.writingButton': 'Rédaction de la ligne…',
   'studio.publish.recordingButton': 'Enregistrement de l’aperçu…',
+  'studio.publish.gridButton': 'Vérification de la grille…',
   'studio.publish.needNote':
     'Dites d’abord ce qui est nouveau dans cette version',
   'studio.publish.noteFirst': 'À propos de cette scène',
@@ -272,6 +274,42 @@ const studio = {
   'studio.publish.sizeCode': 'Code et réglages',
   'studio.publish.tooLarge':
     'Cette scène dépasse {limit}, la taille maximale pour publier une scène. Allégez ses illustrations (moins d’images ou des images plus petites), ou demandez à votre IA de l’alléger.',
+  'studio.publish.grid': 'Grille des fréquences',
+  'studio.publish.gridChecking': 'Vérification {done} sur {total}',
+  'studio.publish.gridPassed': 'Sur la grille',
+  'studio.publish.gridFailed': 'Hors de la grille',
+  'studio.publish.gridStopped': 'Arrêtée',
+  'studio.publish.gridUnchecked': 'Non vérifiée',
+  'studio.publish.gridCheckingLine':
+    'Chaque son est joué à la scène et retrouvé sur le graphique : dans chaque vue, sur chaque plage et de plus près.',
+  'studio.publish.gridPassedLine':
+    'Chaque son tombe sur sa ligne : dans chaque vue, sur chaque plage et de plus près.',
+  'studio.publish.gridStoppedLine':
+    'Une scène de graphique est publiée une fois vérifiée.',
+  'studio.publish.gridUncheckedLine':
+    'Cet ordinateur n’a pas pu dessiner la vérification. La scène peut être publiée sans elle.',
+  'studio.publish.gridDark':
+    'Rien ne s’allume là où un son est joué. Une scène de graphique dessine le son le long du graphique : les graves à gauche, les aigus à droite.',
+  'studio.publish.gridShiftedUp':
+    'Chaque son tombe {octaves} octave à droite de sa ligne, vers les aigus.',
+  'studio.publish.gridShiftedDown':
+    'Chaque son tombe {octaves} octave à gauche de sa ligne, vers les graves.',
+  'studio.publish.gridStretchedWide':
+    'Les sons sont plus écartés que les lignes de la grille : la scène étale le son sur plus que le graphique.',
+  'studio.publish.gridStretchedNarrow':
+    'Les sons sont plus serrés que les lignes de la grille : la scène resserre le son sur moins que le graphique.',
+  'studio.publish.gridUneven': 'Certains sons tombent à côté de leur ligne.',
+  'studio.publish.gridFixHint':
+    'Le chat de la scène peut faire cette même vérification et corriger cela. La vérification se refait d’elle-même dès que la scène change.',
+  'studio.publish.gridOnGraph': 'Graphique de l’EQ',
+  'studio.publish.gridCloser': '{times}× plus près autour de {hz}',
+  'studio.publish.gridStop': 'Arrêter',
+  'studio.publish.gridCheck': 'Vérifier',
+  'studio.publish.gridAgain': 'Vérifier à nouveau',
+  'studio.publish.gridAskChat': 'Demander au chat de corriger',
+  'studio.publish.gridChatWorking': 'Le chat travaille…',
+  'studio.publish.gridRequest':
+    'La publication est bloquée : cette scène de graphique est hors de la grille de l’EQ. {problem} ({where}) Lance check_grid, corrige l’endroit où la scène dessine chaque fréquence pour que chaque son tombe sur sa ligne, et relance check_grid jusqu’à ce qu’il passe.',
   'studio.publish.failed': 'La scène n’a pas pu être publiée. Réessayez.',
   'studio.publish.officialCopy':
     'Cette scène est pour l’essentiel une scène de FluidEQ. Inspirez-vous-en, mais faites-en votre propre scène avant de la publier.',

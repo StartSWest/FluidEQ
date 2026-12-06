@@ -109,6 +109,9 @@ const eq: Partial<Dictionary> = {
   'graph.view.normal': '视图',
   'graph.view.fullscreen': '全屏',
   'graph.scene.resetView': '重置视角',
+  'graph.scene.zoomAll': '显示全部',
+  'graph.scene.zoomHint':
+    'Ctrl+滚轮或双指捏合：缩放频率 · Shift+滚轮：左右移动',
   'graph.contents.everything': '全部',
   'graph.contents.waveCurves': '波形与曲线',
   'graph.contents.layers': '波形上的图层',

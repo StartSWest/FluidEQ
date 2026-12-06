@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { ISceneCamera } from './sceneCamera';
+import type { IGridCaseReading } from './sceneGridCheck';
 import type { IScenePack } from './scenePacks';
 import type { ISceneWave } from './sceneWave';
 import type { ISongMap } from './songMap';
@@ -212,6 +213,11 @@ export interface IStudioAgentDrawAsk {
    * what the scene is playing at on the member's screen.
    */
   daylight?: number;
+  /**
+   * check_grid: beside the picture, where the scene lights up for each grid
+   * tone in every case the grid check draws (`studioGridCheck.ts`).
+   */
+  grid?: true;
 }
 
 /**
@@ -251,6 +257,8 @@ export type TStudioAgentDrawAnswer =
        * or a part of it left out. The picture alone cannot say which.
        */
       world?: IWorldReport;
+      /** Where each grid tone lit, when the ask was check_grid's. */
+      grid?: IGridCaseReading[];
     }
   | TStudioAgentDrawFailure;
 
