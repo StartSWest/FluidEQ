@@ -350,11 +350,13 @@ export const DSP_DEFAULTS: IDspSettings = {
     profileSource: 'scanned',
     hiss: {
       enabled: true,
-      amount: 0.15,
-      // Enabling the stage must not make clean material sound processed. At
-      // this amount the worst-bin gain remains above 0.87 (-1.2 dB), while a
-      // user with an actual noise problem can deliberately choose a deeper
-      // profile. The old 50% / -18 dB start was the sound-quality complaint.
+      amount: 0.7,
+      // The Default profile's (`denoisePresets.ts`, which says why 0.15 took
+      // out 1.4 dB at most). Enabling the stage must not make clean material
+      // sound processed: at this strength a clean pop master loses 0.2 dB
+      // between 6 and 10 kHz and 0.8-1.0 above, where 0.15 took 1.0 and 1.3
+      // with the floor reading the music. The old 50% / -18 dB start was the
+      // sound-quality complaint, and the -6 dB floor stays.
       floorDb: -6,
       sensitivityDb: -1,
       smoothing: 0.95,

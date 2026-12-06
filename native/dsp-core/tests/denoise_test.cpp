@@ -134,34 +134,41 @@ void test_adaptive_finds_the_floor_without_a_scan() {
  * in the file.
  *
  * Asserted rather than commented, because the day it changes is a day someone
- * needs to know the trade has moved.
+ * needs to know the trade has moved. It has moved under 1.5 kHz: the floor
+ * may rise no faster than 3 dB an octave below the quietest band between 1.5
+ * and 8 kHz (`denoise_floor.h`), and a held note down there now stands far
+ * over that line, so it is left alone. Above the anchor the method's limit
+ * is what it was.
  */
 void test_adaptive_suppresses_an_endlessly_held_tone() {
   const uint32_t length = kFrames * 700;
-  const double tone_hz = 1000.0;
+  const auto held = [&](double tone_hz) {
+    Noise source;
+    std::vector<float> input(length, 0.0f);
+    for (uint32_t i = 0; i < length; i += 1) {
+      input[i] = static_cast<float>(
+          0.1 * std::sin(2.0 * kPi * tone_hz * static_cast<double>(i) / kRate) +
+          0.001 * source.next());
+    }
 
-  Noise source;
-  std::vector<float> input(length, 0.0f);
-  for (uint32_t i = 0; i < length; i += 1) {
-    input[i] = static_cast<float>(
-        0.1 * std::sin(2.0 * kPi * tone_hz * static_cast<double>(i) / kRate) +
-        0.001 * source.next());
-  }
+    FeqDenoiseSettings settings = bypassed_modules();
+    settings.hiss.enabled = 1;
+    settings.hiss.amount = 1.0;
+    settings.hiss.floor_db = -30.0;
+    settings.profile_source = FEQ_DENOISE_PROFILE_ADAPTIVE;
 
-  FeqDenoiseSettings settings = bypassed_modules();
-  settings.hiss.enabled = 1;
-  settings.hiss.amount = 1.0;
-  settings.hiss.floor_db = -30.0;
-  settings.profile_source = FEQ_DENOISE_PROFILE_ADAPTIVE;
+    const std::vector<float> processed = run(settings, input, nullptr);
+    const std::vector<float> bypassed = run(bypassed_modules(), input, nullptr);
 
-  const std::vector<float> processed = run(settings, input, nullptr);
-  const std::vector<float> bypassed = run(bypassed_modules(), input, nullptr);
-
-  const uint32_t from = kFrames * 450;
-  const double held_in = tone_level_db(bypassed, tone_hz, from, 48000);
-  const double held_out = tone_level_db(processed, tone_hz, from, 48000);
-  check(held_out < held_in - 12.0,
-        "adaptive: a permanently held tone IS suppressed, as the method must");
+    const uint32_t from = kFrames * 450;
+    return tone_level_db(processed, tone_hz, from, 48000) -
+           tone_level_db(bypassed, tone_hz, from, 48000);
+  };
+  check(held(10000.0) < -12.0,
+        "adaptive: a permanently held tone over the anchor IS suppressed, as "
+        "the method must");
+  check(std::fabs(held(1000.0)) < 1.0,
+        "adaptive: the same tone under the anchor is held by the floor's shape");
 }
 
 /* ----------------------------------------------------------------- clicks -- */
@@ -280,6 +287,13 @@ void test_click_leaves_percussion_alone() {
  * The reason the weighting exists is in `hiss_weight`: every floor estimator
  * here finds noise by asking what the quietest thing a band ever does is, and
  * bass never goes quiet, so it answers "the bass".
+ *
+ * The control's note is at 10 kHz, over the floor's anchor: a held note
+ * anywhere under 1.5 kHz is now also kept by the floor's shape (see the held
+ * tone above), and at 500 Hz the control stopped firing. That shape keeps the
+ * 50 Hz note here too, so the weighting alone is held by the scanned test
+ * below, whose profile overstates every band and gives the shape nothing to
+ * limit.
  */
 void test_bass_is_out_of_reach() {
   // Twelve and a half seconds. The measurement below runs to 12.0 s, and the
@@ -292,7 +306,7 @@ void test_bass_is_out_of_reach() {
   for (uint32_t i = 0; i < length; i += 1) {
     const double t = static_cast<double>(i) / kRate;
     input[i] = static_cast<float>(0.1 * std::sin(2.0 * kPi * 50.0 * t) +
-                                  0.1 * std::sin(2.0 * kPi * 500.0 * t) +
+                                  0.1 * std::sin(2.0 * kPi * 10000.0 * t) +
                                   0.001 * source.next());
   }
 
@@ -311,12 +325,12 @@ void test_bass_is_out_of_reach() {
 
   const double bass = tone_level_db(processed, 50.0, from, count) -
                       tone_level_db(bypassed, 50.0, from, count);
-  const double mid = tone_level_db(processed, 500.0, from, count) -
-                     tone_level_db(bypassed, 500.0, from, count);
+  const double treble = tone_level_db(processed, 10000.0, from, count) -
+                        tone_level_db(bypassed, 10000.0, from, count);
 
   check(std::fabs(bass) < 0.5, "bass: a held 50 Hz note is left alone");
-  check(mid < -3.0,
-        "bass: POSITIVE CONTROL, the same held note at 500 Hz is suppressed");
+  check(treble < -3.0,
+        "bass: POSITIVE CONTROL, the same held note at 10 kHz is suppressed");
 }
 
 /**
@@ -328,9 +342,8 @@ void test_bass_is_out_of_reach() {
  * throughout, the tenth percentile of the 50 Hz band is still the bass. Two
  * different estimators, one shared assumption, one shared failure.
  *
- * So the profile here is deliberately the kind a real scan produces on
- * gapless material — the low bands overstated by 40 dB, far above the actual
- * noise in the signal — and the question is whether the stage honours it.
+ * So the profile here deliberately overstates the noise, far above what is
+ * actually in the signal, and the question is whether the stage honours it.
  * Below the taper it must not, above it must, and the pairing is what
  * separates "protected" from "doing nothing at all".
  *
@@ -353,10 +366,14 @@ void test_bass_is_out_of_reach_when_scanned() {
   }
 
   const double variance = noise_amplitude * noise_amplitude / 3.0;
-  const double density_db = 10.0 * std::log10(variance / (kRate * 0.5));
 
   /*
-   * Below 800 Hz the profile claims a floor far above anything in the signal.
+   * Every band claims a floor far above anything in the signal. Only the low
+   * bands did once; a scan is now held to the shape of hiss from its own
+   * quietest band between 1.5 and 8 kHz, which cut a low-only overstatement
+   * back to 3 dB an octave before the taper was ever asked, and the 500 Hz
+   * control stopped firing. Overstated everywhere, the shape limits nothing
+   * and the taper is the only thing between the profile and the bass.
    *
    * Deliberately past what a scan would ever report, because the assertion is
    * about REACH and not about calibration: an overstatement that only just
@@ -369,8 +386,7 @@ void test_bass_is_out_of_reach_when_scanned() {
    */
   FeqNoiseProfile profile{};
   for (uint32_t band = 0; band < FEQ_DENOISE_PROFILE_BANDS; band += 1) {
-    const bool low = feq_denoise_band_hz(band) < 800.0;
-    profile.bands_db[band] = low ? -30.0 : density_db;
+    profile.bands_db[band] = -30.0;
   }
   profile.floor_dbfs = 20.0 * std::log10(std::sqrt(variance));
   profile.hum_hz = 0.0;
@@ -385,7 +401,11 @@ void test_bass_is_out_of_reach_when_scanned() {
   const std::vector<float> processed = run(settings, input, &profile);
   const std::vector<float> bypassed = run(bypassed_modules(), input, &profile);
 
-  const uint32_t from = kFrames * 60;
+  // Read while the scan alone decides: once the live floor has covered its
+  // 1.5 s look-back the scan is held under it, and the live floor's shape keeps
+  // every held note under 1.5 kHz, the 500 Hz control's included
+  // (`denoise_floor_test.cpp`, `test_a_scan_is_held_under_the_live_floor`).
+  const uint32_t from = kFrames * 30;
   const uint32_t count = 48000;
 
   const double bass = tone_level_db(processed, 50.0, from, count) -
@@ -400,31 +420,32 @@ void test_bass_is_out_of_reach_when_scanned() {
 }
 
 /**
- * What is LEFT is flatter than what came in.
+ * What is LEFT is flatter than what came in, and nothing goes under the dial.
  *
- * Whitening's whole claim. The input floor is tilted hard — brown-ish noise,
- * far more energy low than high — and after processing the residue must be
- * closer to flat than it started, because each bin is aimed at a common
- * residual level rather than at a common attenuation.
+ * Whitening's claim. The input floor is tilted — a one-pole low-pass on white
+ * noise, far more energy low than high — and each bin's limit is aimed at a
+ * common residual level, the geometric mean of the noise over the bins the
+ * stage acts on, so the residue comes out closer to flat than it went in.
  *
- * Measured above the frequency weighting's taper so this reads the whitening
- * and not the bass protection, and paired with the bypassed run, which must
- * still show the original tilt: without that control a stage that had merely
- * gone quiet everywhere would also look "flat".
+ * It flattens by LIFTING the limit of a bin quieter than that level, never by
+ * taking a louder bin under the dial: a floor read 30 dB high in the low mids,
+ * which is what a dense song gives either estimate, was taken 11 dB past the
+ * limit that way, and the melody went down 21 dB under a dial saying -18. So
+ * the two assertions are a pair: the loud bands sit exactly on the limit, and
+ * the quiet top keeps more than they do. Measured: the bands from 200 Hz to
+ * 5.6 kHz at -6.0 dB, 8-11 kHz at -5.1, 14-20 kHz at -2.4 — 3.5 dB flatter
+ * between 2 kHz and the top. The bypassed run is the control that the noise
+ * really is tilted there; without it a stage that had merely gone quiet
+ * everywhere would also look flat.
  *
  * The REDUCTION LIMIT has to be shallow for this to measure anything, and that
- * is a property of the feature rather than a convenience. Whitening shapes the
- * limit; the limit only has an effect where it actually binds, and at -24 dB
- * the estimator's own gain on noise-only material already sits below it — so
- * the shaped floor is never reached and the residue keeps its tilt. Measured:
- * 1.4 dB of flattening at -24, 4.2 at -12, 9.3 at -6. A test written at -24
- * would have been testing nothing and would have looked like a broken feature.
+ * is a property of the feature rather than a convenience: on noise alone the
+ * estimator's own gain sits under a deep limit, so a limit lifted by a few
+ * decibels is still never reached and the residue keeps its tilt.
  */
 void test_whitening_flattens_the_residue() {
   const uint32_t length = kFrames * 400;
 
-  // A one-pole low-pass on white noise: a 6 dB per octave tilt, so the 500 Hz
-  // region sits far above the 8 kHz region.
   Noise source;
   std::vector<float> input(length, 0.0f);
   double memory = 0.0;
@@ -445,17 +466,21 @@ void test_whitening_flattens_the_residue() {
   const uint32_t from = kFrames * 250;
   const uint32_t count = 48000;
 
-  // Two bands, both well above the taper, three octaves apart. The tilt is the
-  // difference between them; flattening is that difference shrinking.
-  const double tilt_in = band_level_db(bypassed, 500.0, 700.0, from, count) -
-                         band_level_db(bypassed, 4000.0, 5600.0, from, count);
-  const double tilt_out = band_level_db(processed, 500.0, 700.0, from, count) -
-                          band_level_db(processed, 4000.0, 5600.0, from, count);
+  const auto change = [&](double low, double high) {
+    return band_level_db(processed, low, high, from, count) -
+           band_level_db(bypassed, low, high, from, count);
+  };
+  const double loud = change(2000.0, 2800.0);
+  const double quiet = change(14000.0, 20000.0);
+  const double tilt_in = band_level_db(bypassed, 2000.0, 2800.0, from, count) -
+                         band_level_db(bypassed, 14000.0, 20000.0, from, count);
 
-  check(tilt_out < tilt_in - 4.0,
+  check(quiet > loud + 2.0,
         "whitening: the residue is flatter than the noise that entered");
-  check(tilt_in > 12.0,
+  check(tilt_in > 4.0,
         "whitening: POSITIVE CONTROL, the untouched noise really is tilted");
+  check(std::fabs(change(500.0, 700.0) + 6.0) < 0.5 && std::fabs(loud + 6.0) < 0.5,
+        "whitening: the loud bands sit on the dial's limit, not under it");
 }
 
 /**

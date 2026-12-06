@@ -113,9 +113,14 @@ add_library(fluideq-dsp-core STATIC
   dsp-core/src/denoise.cpp
   dsp-core/src/denoise_transfer.cpp
   dsp-core/src/denoise_spectral.cpp
+  dsp-core/src/denoise_spectral_gain.cpp
+  dsp-core/src/denoise_floor.cpp
+  dsp-core/src/denoise_floor_gap.cpp
   dsp-core/src/denoise_hum.cpp
   dsp-core/src/denoise_live_hum.cpp
   dsp-core/src/denoise_click.cpp
+  dsp-core/src/denoise_click_ar.cpp
+  dsp-core/src/denoise_click_rebuild.cpp
   dsp-core/src/denoise_voice.cpp
   dsp-core/src/denoise_voice_blend.cpp
   dsp-core/src/denoise_voice_model.cpp
@@ -349,6 +354,14 @@ add_test(NAME denoise-bounds COMMAND fluideq-denoise-bounds-test)
 add_executable(fluideq-denoise-live-test dsp-core/tests/denoise_live_test.cpp)
 target_link_libraries(fluideq-denoise-live-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME denoise-live COMMAND fluideq-denoise-live-test)
+
+add_executable(fluideq-denoise-floor-test dsp-core/tests/denoise_floor_test.cpp)
+target_link_libraries(fluideq-denoise-floor-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME denoise-floor COMMAND fluideq-denoise-floor-test)
+
+add_executable(fluideq-denoise-click-test dsp-core/tests/denoise_click_test.cpp)
+target_link_libraries(fluideq-denoise-click-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME denoise-click COMMAND fluideq-denoise-click-test)
 
 add_executable(fluideq-meters-test dsp-core/tests/meters_test.cpp)
 target_link_libraries(fluideq-meters-test PRIVATE fluideq-dsp-core feq_strict)

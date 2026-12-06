@@ -29,9 +29,7 @@ bool carries(const FeqDenoise* prepared, const FeqDenoise* previous) {
       prepared->profile_ready || previous->profile_ready ||
       prepared->settings.enabled != previous->settings.enabled ||
       prepared->settings.hiss.enabled != previous->settings.hiss.enabled ||
-      prepared->settings.click.enabled != previous->settings.click.enabled ||
-      prepared->settings.click.max_repair_samples !=
-          previous->settings.click.max_repair_samples) {
+      prepared->settings.click.enabled != previous->settings.click.enabled) {
     return false;
   }
   const bool fresh_voice = prepared->voice.load(std::memory_order_acquire) != nullptr;
@@ -59,6 +57,7 @@ extern "C" int feq_denoise_transfer_state(FeqDenoise* prepared, FeqDenoise* prev
   using std::swap;
   swap(prepared->spectral, previous->spectral);
   swap(prepared->click, previous->click);
+  denoise_click_apply_dial(prepared);
   swap(prepared->dry_delay, previous->dry_delay);
   swap(prepared->dry_cursor, previous->dry_cursor);
   swap(prepared->live_floor_db, previous->live_floor_db);

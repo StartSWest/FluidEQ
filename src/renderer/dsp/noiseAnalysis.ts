@@ -59,15 +59,27 @@ const MINIMUM_FRAMES = 16;
  * where nothing decides it — the quartile 4.5 dB, a tenth 4.0 dB. Away from
  * the tone every band lands within half a decibel at a tenth.
  *
+ * Now three in a hundred. On the reference song, a dense 128 kbps MP3 of a
+ * crackly record, a tenth still read the low mids up to 30 dB over the noise
+ * in the song's own gaps — a tenth of a dense song's minima there is music —
+ * and three hundredths 15. The engine holds a scan to the shape of hiss from
+ * its quietest band between 1.5 and 8 kHz besides (`denoise_spectral.cpp`),
+ * so what is left of that is cut back before it is subtracted.
+ *
  * Lower is not automatically better. The percentile is taken over the pooled
- * sub-window minima of every bin in the band, so a tenth still has hundreds of
- * observations beneath it on a real track, while a hundredth would start
- * reporting the quietest accident in the file.
+ * sub-window minima of every bin in the band and of both sides, so in the
+ * narrowest band of a three-minute track three hundredths still has a hundred
+ * observations beneath it, while a thousandth would start reporting the
+ * quietest accident in the file.
  */
-const FLOOR_PERCENTILE = 0.1;
+const FLOOR_PERCENTILE = 0.03;
 
 /**
- * How far below the true noise power that quartile sits, as a factor.
+ * How far below the true noise power that percentile sits, as a factor.
+ *
+ * 21.77 dB for the tenth; 27.27 for three hundredths of each side's minima,
+ * measured the same way and the same for hiss both sides share and hiss each
+ * side has of its own.
  *
  * MEASURED, not derived, and the derivation is written down here because it is
  * wrong in an instructive way. The idealisation says sixteen frames at
@@ -85,7 +97,7 @@ const FLOOR_PERCENTILE = 0.1;
  * change to the window, the overlap or the percentile fails there rather than
  * quietly re-tuning every noise floor the app has ever measured.
  */
-const MINIMUM_BIAS_DB = 21.77;
+const MINIMUM_BIAS_DB = 27.27;
 const MINIMUM_BIAS = 10 ** (MINIMUM_BIAS_DB / 10);
 
 /**
@@ -190,12 +202,23 @@ export const createNoiseProfileAnalyzer = (
     windowEnergy += shape[i] * shape[i];
   }
 
+  /*
+   * Each side measured on its own: the floor is what the engine subtracts from
+   * each channel. A mono sum read hiss each side has of its own 3 dB low —
+   * half of two independent noises cancels — while hiss both sides share came
+   * through at its level, so the same tape read differently by how it was
+   * mixed. Both sides go through one transform, the left as its real part and
+   * the right as its imaginary, and are taken apart by symmetry, so measuring
+   * two costs what measuring their sum did.
+   */
+  const sides = channelCount > 1 ? 2 : 1;
   const frame = new Float64Array(window);
+  const frameRight = new Float64Array(window);
   const real = new Float64Array(window);
   const imaginary = new Float64Array(window);
   let fill = 0;
 
-  const subMinimum = new Float64Array(bins).fill(Infinity);
+  const subMinimum = new Float64Array(bins * sides).fill(Infinity);
   /**
    * Which band each transform bin belongs to, resolved once.
    *
@@ -276,24 +299,45 @@ export const createNoiseProfileAnalyzer = (
   let clicks = 0;
   let samples = 0;
 
+  const keepMinimum = (slot: number, power: number) => {
+    if (power < subMinimum[slot]) {
+      subMinimum[slot] = power;
+    }
+  };
+
   const processFrame = () => {
     for (let i = 0; i < window; i += 1) {
       real[i] = frame[i] * shape[i];
-      imaginary[i] = 0;
+      imaginary[i] = sides > 1 ? frameRight[i] * shape[i] : 0;
     }
     fftInPlace(real, imaginary, false);
     for (let bin = 0; bin < bins; bin += 1) {
-      const power = real[bin] * real[bin] + imaginary[bin] * imaginary[bin];
-      if (power < subMinimum[bin]) {
-        subMinimum[bin] = power;
+      if (sides === 1) {
+        keepMinimum(
+          bin,
+          real[bin] * real[bin] + imaginary[bin] * imaginary[bin],
+        );
+      } else {
+        // Z = L + iR, so L[k] = (Z[k] + conj Z[N-k]) / 2 and
+        // R[k] = (Z[k] - conj Z[N-k]) / 2i.
+        const mirror = (window - bin) % window;
+        const leftReal = 0.5 * (real[bin] + real[mirror]);
+        const leftImaginary = 0.5 * (imaginary[bin] - imaginary[mirror]);
+        const rightReal = 0.5 * (imaginary[bin] + imaginary[mirror]);
+        const rightImaginary = 0.5 * (real[mirror] - real[bin]);
+        keepMinimum(bin, leftReal * leftReal + leftImaginary * leftImaginary);
+        keepMinimum(
+          bins + bin,
+          rightReal * rightReal + rightImaginary * rightImaginary,
+        );
       }
     }
     subFrames += 1;
     if (subFrames >= MINIMUM_FRAMES) {
-      for (let bin = 1; bin < bins; bin += 1) {
-        const band = bandOfBin[bin];
+      for (let slot = 0; slot < bins * sides; slot += 1) {
+        const band = bandOfBin[slot % bins];
         if (band >= 0) {
-          const observed = Math.max(POWER_EPSILON, subMinimum[bin]);
+          const observed = Math.max(POWER_EPSILON, subMinimum[slot]);
           const db = 10 * Math.log10(observed);
           const bucket = Math.max(
             0,
@@ -305,12 +349,13 @@ export const createNoiseProfileAnalyzer = (
           histogram[band * HISTOGRAM_BUCKETS + bucket] += 1;
           bandTotals[band] += 1;
         }
-        subMinimum[bin] = Infinity;
+        subMinimum[slot] = Infinity;
       }
       subFrames = 0;
       completedSubWindows += 1;
     }
     frame.copyWithin(0, hop);
+    frameRight.copyWithin(0, hop);
   };
 
   const processHumFrame = () => {
@@ -359,14 +404,14 @@ export const createNoiseProfileAnalyzer = (
       const left = channels[0];
       const right = channelCount > 1 ? channels[1] : channels[0];
       for (let i = from; i < to; i += 1) {
-        // Mono sum. A noise floor is a property of the recording rather than
-        // of one side of it, and measuring each channel separately would
-        // double the work to produce two numbers the engine averages anyway.
+        // The floor is measured per side (see `frameRight`); hum and clicks
+        // are read from the mono sum, where both sides' share of them adds.
         const value = (left[i] + right[i]) * 0.5;
         samples += 1;
         feedClick(value);
 
-        frame[window - hop + fill] = value;
+        frame[window - hop + fill] = left[i];
+        frameRight[window - hop + fill] = right[i];
         fill += 1;
         if (fill === hop) {
           processFrame();

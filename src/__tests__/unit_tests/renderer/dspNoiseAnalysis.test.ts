@@ -88,7 +88,10 @@ describe('noise profile band geometry', () => {
 
 describe('createNoiseProfileAnalyzer', () => {
   it('recovers the density of white noise to within a decibel and a half', () => {
-    const length = RATE * 8;
+    // Thirty seconds, because the floor is three hundredths of the minima: in
+    // eight, the narrowest band here had a handful under that line and read
+    // 2.4 dB off (1.1 in thirty), where a song is minutes long.
+    const length = RATE * 30;
     const amplitude = 0.002;
     const source = makeNoise(9_281);
     const signal = new Float32Array(length);
@@ -115,7 +118,9 @@ describe('createNoiseProfileAnalyzer', () => {
   });
 
   it('measures the floor under music rather than the music', () => {
-    const length = RATE * 8;
+    // Thirty seconds, for the reason the test above gives: in eight, a band
+    // away from the tone read 1.5 dB apart; in thirty, 0.5.
+    const length = RATE * 30;
     const amplitude = 0.002;
     const variance = (amplitude * amplitude) / 3;
     const source = makeNoise(4_412);
@@ -172,6 +177,46 @@ describe('createNoiseProfileAnalyzer', () => {
     const programmeDb = 10 * Math.log10(0.5 * 0.5 * 0.5);
     const noiseDb = 10 * Math.log10(variance);
     expect(programmeDb - noiseDb).toBeGreaterThan(40);
+  });
+
+  it('reads hiss each side has of its own at the level it reads shared hiss', () => {
+    // The engine subtracts the floor from each channel, so each channel's
+    // noise is what has to be read. A mono sum read two independent noises
+    // 3 dB low — half of them cancels — and shared noise at its level.
+    const length = RATE * 8;
+    const amplitude = 0.002;
+    const leftSource = makeNoise(17);
+    const rightSource = makeNoise(29);
+    const left = new Float32Array(length);
+    const right = new Float32Array(length);
+    const half = new Float32Array(length);
+    for (let i = 0; i < length; i += 1) {
+      left[i] = amplitude * leftSource();
+      right[i] = amplitude * rightSource();
+      half[i] = left[i] / Math.SQRT2;
+    }
+    const meanDb = (first: Float32Array, second: Float32Array) => {
+      const analyzer = createNoiseProfileAnalyzer(RATE, 2);
+      for (let at = 0; at < length; at += RATE) {
+        analyzer.feed([first, second], at, Math.min(length, at + RATE));
+      }
+      const { bandsDb } = analyzer.finish();
+      let sum = 0;
+      for (let band = 20; band < 34; band += 1) {
+        sum += bandsDb[band];
+      }
+      return sum / 14;
+    };
+
+    const own = meanDb(left, right);
+    const shared = meanDb(left, left);
+    // Measured -0.11 dB apart.
+    expect(Math.abs(own - shared)).toBeLessThan(0.5);
+    // The positive control: the same reading sees the 3 dB a mono sum lost,
+    // so the agreement above is not a reading that moves for nothing.
+    const quieter = meanDb(half, half);
+    expect(shared - quieter).toBeGreaterThan(2.5);
+    expect(shared - quieter).toBeLessThan(3.5);
   });
 
   it('finds a drifting mains fundamental and its partials', () => {
