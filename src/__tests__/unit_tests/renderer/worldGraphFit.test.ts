@@ -5,7 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { PerspectiveCamera, Vector3 } from 'three';
-import type { IWorldAxis } from '../../../common/sceneWorld';
+import type { IWorldAxis } from '../../../common/sceneWorldAxis';
 import type { ISceneFrame } from '../../../renderer/graph/sceneGl';
 import type { TSceneView } from '../../../renderer/graph/sceneView';
 import createWorldGraphFit from '../../../renderer/graph/world/worldGraphFit';

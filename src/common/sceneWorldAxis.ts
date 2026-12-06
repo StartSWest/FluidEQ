@@ -4,12 +4,15 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { WORLD_LIMITS, type IWorldAxis } from './sceneWorld';
+// Nothing from `sceneWorld.ts` is imported here, and nothing may be: that
+// file names this one's type, and the server's function bundler refuses two
+// modules whose code imports each other. The server also signs worlds with
+// FluidWallpapers' copy of the world files, which has no axis, so this file
+// is what it reads one with.
 import { isWorldRecord } from './sceneWorldValues';
 
-/*
- * Where a graph world draws its frequencies (`IWorldAxis`, declared with the
- * world's other shapes): the point it puts 20 Hz at
+/**
+ * Where a graph world draws its frequencies: the point it puts 20 Hz at
  * (`from`) and the point it puts 20 kHz at (`to`), in the world's own units,
  * frequencies spread between them on the log scale every scene uses
  * (`u = log(f / 20) / log(1000)`, the `u` of `spec(u)`).
@@ -27,12 +30,17 @@ import { isWorldRecord } from './sceneWorldValues';
  * Plain numbers, never formulas: the line is the graph's, and a graph's
  * frequencies do not move.
  */
+export interface IWorldAxis {
+  from: readonly [number, number, number];
+  to: readonly [number, number, number];
+}
 
 /** Closer than this, the two ends are one point and name no direction. */
 const SHORTEST_AXIS = 1e-6;
 
 const readPoint = (
   value: unknown,
+  extent: number,
 ): readonly [number, number, number] | undefined => {
   if (
     !Array.isArray(value) ||
@@ -45,7 +53,7 @@ const readPoint = (
     return undefined;
   }
   const [x, y, z] = value.map((entry) =>
-    Math.min(WORLD_LIMITS.extent, Math.max(-WORLD_LIMITS.extent, entry)),
+    Math.min(extent, Math.max(-extent, entry)),
   );
   return [x, y, z];
 };
@@ -54,13 +62,20 @@ const readPoint = (
  * The axis a pack's `world.axis` names, or none. Dropped rather than guessed: an end
  * that cannot be read leaves the world drawn as its camera frames it, which is
  * what every FluidEQ before the axis does with the same pack.
+ *
+ * Each end is held inside `extent`, the bound of the world it is read with
+ * (`WORLD_LIMITS.extent` of that reader), so the line never reaches further
+ * than the world's own objects may.
  */
-const readWorldAxis = (value: unknown): IWorldAxis | undefined => {
+const readWorldAxis = (
+  value: unknown,
+  extent: number,
+): IWorldAxis | undefined => {
   if (!isWorldRecord(value)) {
     return undefined;
   }
-  const from = readPoint(value.from);
-  const to = readPoint(value.to);
+  const from = readPoint(value.from, extent);
+  const to = readPoint(value.to, extent);
   if (!from || !to) {
     return undefined;
   }

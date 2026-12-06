@@ -456,7 +456,7 @@ const normalizeSceneWorld = (
     typeof raw.backdrop === 'string' && WORLD_HEX.test(raw.backdrop)
       ? raw.backdrop.toLowerCase()
       : 'shader';
-  const axis = readWorldAxis(raw.axis);
+  const axis = readWorldAxis(raw.axis, WORLD_LIMITS.extent);
   return {
     camera: readCamera(raw.camera, scopes),
     vars,

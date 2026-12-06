@@ -4,6 +4,8 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import type { IWorldAxis } from './sceneWorldAxis';
+
 /**
  * A 3D scene, as data: what a scene pack's optional `world` holds.
  *
@@ -344,18 +346,6 @@ export type TWorldNode =
 export interface IWorldModel {
   /** A binary glTF, base64: everything embedded, nothing fetched. */
   data: string;
-}
-
-/**
- * Where a graph world puts 20 Hz (`from`) and 20 kHz (`to`), in its own
- * units; read, and what it does to the lens, in `sceneWorldAxis.ts`. Declared
- * here with the world's other shapes because the reader needs this file's
- * limits: the server bundles these files and refuses two that import each
- * other, type-only or not.
- */
-export interface IWorldAxis {
-  from: readonly [number, number, number];
-  to: readonly [number, number, number];
 }
 
 export interface ISceneWorld {
