@@ -9,7 +9,6 @@ import { STUDIO_SCENE_KIND, type TSceneKind } from '../../common/sceneKind';
 import type { IScenePack } from '../../common/scenePacks';
 import type { TVersionNotes } from '../../common/sceneVersionNote';
 import storedScenePack from '../../common/sceneStoredPack';
-import { worldHasWords } from '../../common/sceneWorldKept';
 import { headers, type IAuthorised } from './galleryApi';
 import { previewPackSha256 } from './scenePreviewApi';
 
@@ -67,13 +66,6 @@ export type TPublishFailure =
    * the Studio shows is wrong with the scene, and editing it will not help.
    */
   | 'pack-differs'
-  /**
-   * The scene has words in its 3D world, which the gallery cannot take yet:
-   * told apart from `pack-differs` and `refused`, because the answer is to
-   * take the words out or to wait, not to fix the scene or to send a bug
-   * report.
-   */
-  | 'world-words'
   /**
    * The admin took this scene down: it takes no new version, and comes back
    * only as it was, if the admin restores it (server migration 0038).
@@ -195,14 +187,6 @@ const publishReason = (
   if (status === 422 && reason === 'pack_differs') {
     return 'pack-differs';
   }
-  // A world the server would lose an object of, or read as nothing at all;
-  // `wordsRefusal` tells the words apart from anything else.
-  if (
-    status === 422 &&
-    (reason === 'world-dropped' || reason === 'bad-world')
-  ) {
-    return 'world-words';
-  }
   if (status === 422 && reason === 'preview') {
     return 'preview-invalid';
   }
@@ -253,34 +237,6 @@ const callPublish = async (
   } catch {
     return undefined;
   }
-};
-
-/**
- * A refusal of a scene with words in its world, as the words' refusal.
- *
- * A server whose reader knows no words rebuilds the world without them, its
- * digest then differs from the app's, and it refuses before it signs or
- * keeps anything (`pack_differs`). A world of words alone it reads as no
- * world, and refuses as bad before it compares (`bad-world`). One that reads
- * words refuses a world it would still lose an object of (`world-dropped`).
- * Each way the words are what the gallery could not take, and the author is
- * told so plainly; a scene with no words is told what was refused, as
- * before.
- *
- * Kept beside the words of every other refusal, so that the day every server
- * reads words this is the one place that changes.
- */
-const wordsRefusal = (
-  pack: IScenePack,
-  refusal: IPublishRefusal,
-): IPublishRefusal => {
-  const words = worldHasWords(pack.world);
-  if (refusal.reason === 'world-words' && !words) {
-    return { reason: 'refused' };
-  }
-  return refusal.reason === 'pack-differs' && words
-    ? { reason: 'world-words' }
-    : refusal;
 };
 
 export const publishScene = async (
@@ -342,7 +298,7 @@ export const publishScene = async (
     return { ok: false, reason: 'offline' };
   }
   if (!response.ok) {
-    return { ok: false, ...wordsRefusal(pack, await publishFailure(response)) };
+    return { ok: false, ...(await publishFailure(response)) };
   }
   // A member's publication waits for the admin (fluideq-premium 0037), and
   // the answer says so; the admin's own goes straight out and says nothing of

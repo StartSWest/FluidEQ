@@ -62,7 +62,6 @@ const PUBLISH_FAILURES: Record<string, TranslationKey> = {
   'official-copy': 'studio.publish.officialCopy',
   'version-not-raised': 'studio.publish.versionTaken',
   'pack-differs': 'studio.publish.packDiffers',
-  'world-words': 'studio.publish.worldWords',
   'taken-down': 'studio.publish.takenDown',
   deleted: 'studio.publish.deleted',
   'inspect-only': 'studio.inspect.locked',

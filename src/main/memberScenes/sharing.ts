@@ -11,7 +11,7 @@ import {
   type IScenePackEnvelope,
 } from '../../common/scenePacks';
 import storedScenePack from '../../common/sceneStoredPack';
-import { worldHasWords, worldKeptWhole } from '../../common/sceneWorldKept';
+import { worldKeptWhole } from '../../common/sceneWorldKept';
 import { verifyMemberSceneEnvelope } from '../scenePackVerify';
 
 /**
@@ -43,11 +43,6 @@ export type TExportFailure =
   | 'refused'
   /** Most of the scene is one of FluidEQ's own, which is only to learn from. */
   | 'official-copy'
-  /**
-   * The scene has words in its 3D world, which the server cannot sign yet:
-   * no file is written without them.
-   */
-  | 'world-words'
   | 'server';
 
 export type TSignOutcome =
@@ -60,12 +55,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 /** The refusal's word, and a block's end and scope when it carries one. */
 const refusalOf = async (
   response: Response,
-): Promise<{
-  word: string;
-  reason?: string;
-  blockedUntil?: string;
-  blockScope?: unknown;
-}> => {
+): Promise<{ word: string; blockedUntil?: string; blockScope?: unknown }> => {
   try {
     const body: unknown = await response.json();
     if (!isRecord(body)) {
@@ -73,7 +63,6 @@ const refusalOf = async (
     }
     return {
       word: typeof body.error === 'string' ? body.error : '',
-      ...(typeof body.reason === 'string' ? { reason: body.reason } : {}),
       ...(typeof body.blockedUntil === 'string' &&
       Number.isFinite(Date.parse(body.blockedUntil))
         ? { blockedUntil: body.blockedUntil, blockScope: body.blockScope }
@@ -116,8 +105,7 @@ export const signMemberScene = async ({
     return { ok: false, reason: 'signed-out' };
   }
   if (!response.ok) {
-    const { word, reason, blockedUntil, blockScope } =
-      await refusalOf(response);
+    const { word, blockedUntil, blockScope } = await refusalOf(response);
     if (response.status === 403 && word === 'banned' && blockedUntil) {
       return {
         ok: false,
@@ -142,14 +130,6 @@ export const signMemberScene = async ({
     }
     if (response.status === 422 && word === 'official_copy') {
       return { ok: false, reason: 'official-copy' };
-    }
-    // A world the server would lose an object of, or read as nothing at all:
-    // a world of words alone, to a server whose reader knows no words.
-    if (
-      response.status === 422 &&
-      (reason === 'world-dropped' || reason === 'bad-world')
-    ) {
-      return { ok: false, reason: lostFromWorld(pack) };
     }
     if (response.status === 422 || response.status === 413) {
       return { ok: false, reason: 'refused' };
@@ -177,7 +157,7 @@ export const signMemberScene = async ({
   // from it would lose that object for good: what was sent is counted
   // against what came back, and nothing is written short.
   if (!worldKeptWhole(storedScenePack(pack).world, signedWorldOf(payload))) {
-    return { ok: false, reason: lostFromWorld(pack) };
+    return { ok: false, reason: 'refused' };
   }
   return { ok: true, envelope };
 };
@@ -193,13 +173,6 @@ const signedWorldOf = (payload: string): unknown => {
     return undefined;
   }
 };
-
-/**
- * Why a world came back short, or would have: its words, which no server
- * read before them, or something it should never lose.
- */
-const lostFromWorld = (pack: IScenePack): TExportFailure =>
-  worldHasWords(pack.world) ? 'world-words' : 'refused';
 
 export type TReadFailure = 'unreadable' | 'changed';
 

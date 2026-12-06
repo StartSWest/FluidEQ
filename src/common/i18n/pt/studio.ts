@@ -313,8 +313,6 @@ const studio = {
     'Esta cena foi publicada de novo há pouco. Tente outra vez e ela sairá como a versão seguinte.',
   'studio.publish.packDiffers':
     'Nada foi publicado: a galeria leu esta cena de forma diferente de como ela aparece aqui. Atualize o FluidEQ e publique de novo; se acontecer outra vez, envie um relatório de erro.',
-  'studio.publish.worldWords':
-    'Nada foi publicado: a galeria ainda não aceita letreiros no mundo 3D de uma cena. Tire o letreiro do mundo 3D para publicar agora, ou mantenha-o e publique depois.',
   'studio.publish.takenDown':
     'O FluidEQ retirou esta cena da galeria, então ela não aceita versões novas. Ela só pode voltar como estava, se o FluidEQ a restaurar.',
   'studio.publish.deleted':
@@ -400,8 +398,6 @@ const studio = {
   'studio.export.failed': 'Não foi possível exportar a cena. Tente de novo.',
   'studio.export.officialCopy':
     'Quase toda esta cena é uma das cenas do FluidEQ. Tire ideias delas, mas faça a cena ser sua antes de exportá-la.',
-  'studio.export.worldWords':
-    'Nada foi exportado: os arquivos de cena ainda não podem levar letreiros em um mundo 3D. Tire o letreiro do mundo 3D para exportar agora, ou mantenha-o e exporte depois.',
   'studio.inspect.title': 'Uma cena do FluidEQ, para ver por dentro',
   'studio.inspect.body':
     'Veja como ela é feita e tire ideias para suas próprias cenas. Teste aqui as mudanças que quiser; ela não pode ser adicionada aos seus visuais, publicada nem exportada.',

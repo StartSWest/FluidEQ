@@ -283,8 +283,6 @@ const studio = {
     '这个场景刚刚又发布了一次。请再试一次，它会以下一个版本发布。',
   'studio.publish.packDiffers':
     '没有发布任何内容：图库读取到的场景与这里播放的不一致。请更新 FluidEQ 后重新发布；如果再次出现，请发送错误报告。',
-  'studio.publish.worldWords':
-    '没有发布任何内容：图库暂时还不能接收场景 3D 世界中的文字。若要现在发布，请从 3D 世界中移除文字；也可以保留文字，稍后再发布。',
   'studio.publish.takenDown':
     'FluidEQ 已将此场景从图库下架，因此不能提交新版本。只有 FluidEQ 恢复它时，它才能以原样回来。',
   'studio.publish.deleted':
@@ -356,8 +354,6 @@ const studio = {
   'studio.export.failed': '场景未能导出。请重试。',
   'studio.export.officialCopy':
     '这个场景的大部分内容与 FluidEQ 的某个场景相同。可以从中汲取灵感，但请先把它变成你自己的场景再导出。',
-  'studio.export.worldWords':
-    '没有导出任何内容：场景文件暂时还不能包含 3D 世界中的文字。若要现在导出，请从 3D 世界中移除文字；也可以保留文字，稍后再导出。',
   'studio.inspect.title': '用于查看内部的 FluidEQ 场景',
   'studio.inspect.body':
     '看看它是怎么做的，为你自己的场景汲取灵感。你可以在这里随意尝试修改，但它不能添加到你的外观、发布或导出。',

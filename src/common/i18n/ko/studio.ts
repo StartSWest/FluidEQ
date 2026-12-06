@@ -307,8 +307,6 @@ const studio = {
     '이 장면은 얼마 전 또 공개됐습니다. 한 번 더 시도하면 다음 버전으로 출시됩니다.',
   'studio.publish.packDiffers':
     '아무것도 게시되지 않았습니다. 갤러리가 이 장면을 여기서 재생되는 것과 다르게 읽었습니다. FluidEQ를 업데이트한 뒤 다시 게시해 주세요. 또 발생하면 버그 보고서를 보내 주세요.',
-  'studio.publish.worldWords':
-    '아무것도 게시되지 않았습니다. 갤러리는 아직 장면의 3D 월드에 있는 글자를 받을 수 없습니다. 지금 게시하려면 3D 월드에서 글자를 빼고, 아니면 그대로 두었다가 나중에 게시하세요.',
   'studio.publish.takenDown':
     'FluidEQ가 이 장면을 갤러리에서 내려왔으므로 새 버전을 사용할 수 없습니다. FluidEQ가 복원하는 경우에만 원래대로 돌아올 수 있습니다.',
   'studio.publish.deleted':
@@ -389,8 +387,6 @@ const studio = {
   'studio.export.failed': '장면을 내보낼 수 없습니다. 다시 시도해 보세요.',
   'studio.export.officialCopy':
     '이 장면의 대부분은 FluidEQ의 장면 중 하나입니다. 여기에서 아이디어를 얻고 내보내기 전에 장면을 자신만의 것으로 만드세요.',
-  'studio.export.worldWords':
-    '아무것도 내보내지 않았습니다. 장면 파일은 아직 3D 월드에 있는 글자를 담을 수 없습니다. 지금 내보내려면 3D 월드에서 글자를 빼고, 아니면 그대로 두었다가 나중에 내보내세요.',
   'studio.inspect.title': 'FluidEQ 장면, 내부 살펴보기',
   'studio.inspect.body':
     '어떻게 만들어지는지 확인하고 자신만의 장면에 대한 아이디어를 얻어보세요. 여기에서 원하는 대로 변경해 보세요. 스타일에 추가하거나 게시하거나 내보낼 수 없습니다.',

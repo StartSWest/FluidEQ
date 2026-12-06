@@ -9,9 +9,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
  *
  * The server signs the world its own reader rebuilds from what the app sent.
  * A reader that does not know a kind of object leaves it out and signs the
- * rest, so a scene's words could reach a member's file without them and its
- * author be told nothing. The app counts what it sent against what came back,
- * and says so when any is missing.
+ * rest, so a scene could reach a member's file without part of its world and
+ * its author be told nothing. The app counts what it sent against what came
+ * back, and writes no file when any is missing.
  *
  * Counted on the JSON as it is, the way the server counts what it was sent:
  * every entry of `nodes`
@@ -46,15 +46,6 @@ export const worldEntries = (world: unknown): number => {
     count += 1;
   });
   return count;
-};
-
-/** Whether a world has words anywhere in it. */
-export const worldHasWords = (world: unknown): boolean => {
-  let found = false;
-  walk(world, (entry) => {
-    found ||= isRecord(entry) && entry.type === 'words';
-  });
-  return found;
 };
 
 /** Whether `kept` holds as many entries as `sent`: nothing left out. */

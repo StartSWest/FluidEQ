@@ -318,8 +318,6 @@ const studio = {
     'This scene was published again a moment ago. Try once more and it will go out as the next version.',
   'studio.publish.packDiffers':
     'Nothing was published: the gallery read this scene differently from how it plays here. Update FluidEQ and publish again; if it happens again, send a bug report.',
-  'studio.publish.worldWords':
-    'Nothing was published: the gallery can’t take lettering in a scene’s 3D world yet. Take the lettering out of the 3D world to publish now, or keep it and publish later.',
   'studio.publish.takenDown':
     "FluidEQ took this scene down from the gallery, so it can't take a new version. It can only come back as it was, if FluidEQ restores it.",
   'studio.publish.deleted':
@@ -406,8 +404,6 @@ const studio = {
   'studio.export.failed': 'The scene could not be exported. Try again.',
   'studio.export.officialCopy':
     'Most of this scene is one of FluidEQ’s own. Take ideas from them, but make the scene your own before you export it.',
-  'studio.export.worldWords':
-    'Nothing was exported: scene files can’t carry lettering in a 3D world yet. Take the lettering out of the 3D world to export now, or keep it and export later.',
   'studio.inspect.title': 'A FluidEQ scene, to look inside',
   'studio.inspect.body':
     'See how it is made and take ideas for your own scenes. Try any change here you like; it can’t be added to your looks, published or exported.',

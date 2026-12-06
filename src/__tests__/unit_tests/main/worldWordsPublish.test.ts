@@ -9,16 +9,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 /**
- * Words standing in a scene's 3D world reach a server that may not read them
- * yet. Until it does, the scene must never go out without its words and its
- * author told nothing: every way the server can say so ends in one plain
- * answer, and nothing is published or written.
+ * A scene with words in its 3D world goes out like any other: the server
+ * reads words and signs them. What the app still guards is the file an export
+ * writes: the server signs the world its own reader rebuilt, and a reader
+ * that left an object out would sign the rest without a word, so a signed
+ * copy holding fewer objects than were sent is never written.
  */
 
 import type { IAccountConfig } from '../../../common/accountConfig';
 import type { IScenePack } from '../../../common/scenePacks';
 import type { ISceneWorld } from '../../../common/sceneWorld';
-import { worldEntries, worldHasWords } from '../../../common/sceneWorldKept';
+import { worldEntries, worldKeptWhole } from '../../../common/sceneWorldKept';
 import normalizeSceneWorld from '../../../common/sceneWorldRead';
 import { signMemberScene } from '../../../main/memberScenes/sharing';
 import { publishScene } from '../../../main/plus/galleryPublishApi';
@@ -54,13 +55,9 @@ const worldOf = (raw: unknown): ISceneWorld => {
 };
 
 const WITH_WORDS = memberPack({ world: worldOf(RAW_WORLD) });
-/** The same world as a server that knows no words rebuilds it. */
+/** The same world as a reader that knows no words rebuilds it. */
 const WITHOUT_WORDS = memberPack({
   world: worldOf({ nodes: [RAW_WORLD.nodes[0], { type: 'group' }] }),
-});
-/** A title alone over the scene's own sky. */
-const WORDS_ONLY = memberPack({
-  world: worldOf({ nodes: [{ type: 'words', text: 'NIGHT DRIVE' }] }),
 });
 
 describe('a world’s objects, counted', () => {
@@ -74,73 +71,16 @@ describe('a world’s objects, counted', () => {
     expect(worldEntries({ nodes: 'none' })).toBe(0);
   });
 
-  it('finds words wherever they stand', () => {
-    expect(worldHasWords(WITH_WORDS.world)).toBe(true);
-    expect(worldHasWords(WITHOUT_WORDS.world)).toBe(false);
-    expect(worldHasWords(undefined)).toBe(false);
+  it('calls a world whole only when nothing it was sent is missing', () => {
+    expect(worldKeptWhole(WITH_WORDS.world, WITH_WORDS.world)).toBe(true);
+    expect(worldKeptWhole(WITH_WORDS.world, WITHOUT_WORDS.world)).toBe(false);
+    // No world sent, none to lose.
+    expect(worldKeptWhole(undefined, undefined)).toBe(true);
   });
 });
 
 describe('publishing a scene with words', () => {
-  const publish = (pack: IScenePack, status: number, body: unknown) =>
-    publishScene(
-      {
-        config,
-        accessToken: 'token',
-        fetchImpl: jest.fn(async () => fakeResponse(status, body)),
-      },
-      { termsVersion: 5, category: 'space', pack, picture: 'UklGRg==' },
-    );
-
-  // A server whose reader knows no words rebuilds the world without them,
-  // its digest no longer matches the app's, and it refuses before it signs
-  // or keeps anything.
-  it('says plainly that words cannot be published yet, when a server read the scene without them', async () => {
-    expect(
-      await publish(WITH_WORDS, 422, {
-        error: 'refused',
-        reason: 'pack_differs',
-      }),
-    ).toEqual({ ok: false, reason: 'world-words' });
-    // The control: a scene with no words read differently is still that.
-    expect(
-      await publish(memberPack(), 422, {
-        error: 'refused',
-        reason: 'pack_differs',
-      }),
-    ).toEqual({ ok: false, reason: 'pack-differs' });
-  });
-
-  it('says the same when the server refuses a world it would lose words of', async () => {
-    expect(
-      await publish(WITH_WORDS, 422, {
-        error: 'refused',
-        reason: 'world-dropped',
-      }),
-    ).toEqual({ ok: false, reason: 'world-words' });
-    expect(
-      await publish(memberPack(), 422, {
-        error: 'refused',
-        reason: 'world-dropped',
-      }),
-    ).toEqual({ ok: false, reason: 'refused' });
-  });
-
-  // A server that knows no words reads a world of words alone as no world,
-  // and refuses it as bad before comparing anything.
-  it('says the same of a world made only of words', async () => {
-    expect(
-      await publish(WORDS_ONLY, 422, { error: 'refused', reason: 'bad-world' }),
-    ).toEqual({ ok: false, reason: 'world-words' });
-    expect(
-      await publish(WITHOUT_WORDS, 422, {
-        error: 'refused',
-        reason: 'bad-world',
-      }),
-    ).toEqual({ ok: false, reason: 'refused' });
-  });
-
-  it('sends a pack with words as it is', async () => {
+  it('sends the pack with its words as it is, and takes the answer', async () => {
     const fetchImpl = jest.fn(async () => fakeResponse(200, {}));
     expect(
       await publishScene(
@@ -160,15 +100,31 @@ describe('publishing a scene with words', () => {
     const sent = JSON.parse(String(init.body)) as { pack: IScenePack };
     expect(sent.pack.world).toEqual(WITH_WORDS.world);
   });
+
+  it('reports a refused world the way any refused world is reported', async () => {
+    const refused = (pack: IScenePack) =>
+      publishScene(
+        {
+          config,
+          accessToken: 'token',
+          fetchImpl: jest.fn(async () =>
+            fakeResponse(422, { error: 'refused', reason: 'world-dropped' }),
+          ),
+        },
+        { termsVersion: 5, category: 'space', pack, picture: 'UklGRg==' },
+      );
+    // Words or not, the same answer: nothing about the words is singled out.
+    expect(await refused(WITH_WORDS)).toEqual(await refused(memberPack()));
+  });
 });
 
 describe('exporting a scene with words', () => {
   /** A server that signs `kept` whatever it was sent. */
-  const signing = (kept: IScenePack) =>
+  const signing = (sent: IScenePack, kept: IScenePack) =>
     signMemberScene({
       config,
       accessToken: 'token',
-      pack: WITH_WORDS,
+      pack: sent,
       termsVersion: 5,
       fetchImpl: jest.fn(async () =>
         fakeResponse(200, {
@@ -177,58 +133,26 @@ describe('exporting a scene with words', () => {
       ),
     });
 
-  // A server whose reader knows no words signs the world it rebuilt, words
-  // left out, and says nothing: written to a file, the scene would lose
-  // them silently.
-  it('writes no file without the words, and says plainly why', async () => {
-    expect(await signing(WITHOUT_WORDS)).toEqual({
+  it('writes the file when the signed copy kept the words', async () => {
+    expect(await signing(WITH_WORDS, WITH_WORDS)).toMatchObject({ ok: true });
+  });
+
+  // A reader that knows no words signs the world it rebuilt, words left out,
+  // and says nothing: written to a file, the scene would lose them silently.
+  it('writes no file from a signed copy that lost any object', async () => {
+    expect(await signing(WITH_WORDS, WITHOUT_WORDS)).toEqual({
       ok: false,
-      reason: 'world-words',
+      reason: 'refused',
     });
-    expect(await signing(WITH_WORDS)).toMatchObject({ ok: true });
-  });
-
-  it('says the same when the server refuses a world it would lose words of', async () => {
-    const refused = await signMemberScene({
-      config,
-      accessToken: 'token',
-      pack: WITH_WORDS,
-      termsVersion: 5,
-      fetchImpl: jest.fn(async () =>
-        fakeResponse(422, { error: 'refused', reason: 'world-dropped' }),
-      ),
-    });
-    expect(refused).toEqual({ ok: false, reason: 'world-words' });
-    const wordsOnly = await signMemberScene({
-      config,
-      accessToken: 'token',
-      pack: WORDS_ONLY,
-      termsVersion: 5,
-      fetchImpl: jest.fn(async () =>
-        fakeResponse(422, { error: 'refused', reason: 'bad-world' }),
-      ),
-    });
-    expect(wordsOnly).toEqual({ ok: false, reason: 'world-words' });
-  });
-
-  it('refuses a signed copy that lost any other object too, without blaming words', async () => {
     const sent = memberPack({
       world: worldOf({ nodes: [RAW_WORLD.nodes[0], { type: 'group' }] }),
     });
     const lostMesh = memberPack({
       world: worldOf({ nodes: [{ type: 'group' }] }),
     });
-    const outcome = await signMemberScene({
-      config,
-      accessToken: 'token',
-      pack: sent,
-      termsVersion: 5,
-      fetchImpl: jest.fn(async () =>
-        fakeResponse(200, {
-          envelope: signedEnvelope(memberPayload({ pack: lostMesh })),
-        }),
-      ),
+    expect(await signing(sent, lostMesh)).toEqual({
+      ok: false,
+      reason: 'refused',
     });
-    expect(outcome).toEqual({ ok: false, reason: 'refused' });
   });
 });
