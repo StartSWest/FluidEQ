@@ -230,6 +230,18 @@ const studioChatBridge = {
       ipcRenderer.removeListener('studio-chat-entry', wrapped);
     };
   },
+  /**
+   * FluidWallpapers wrote a chat shared with it, took its turn in it or
+   * ended it (`studioShare/sharedChats.ts`): the chat is read again.
+   */
+  onStudioChatShared: (listener: (change: { projectId: string }) => void) => {
+    const wrapped = (_event: IpcRendererEvent, change: { projectId: string }) =>
+      listener(change);
+    ipcRenderer.on('studio-chat-shared', wrapped);
+    return () => {
+      ipcRenderer.removeListener('studio-chat-shared', wrapped);
+    };
+  },
 };
 
 export default studioChatBridge;

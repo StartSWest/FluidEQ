@@ -74,6 +74,8 @@ export interface IMemberScenesIpcDeps {
   tidyProject?: (folder: string) => void;
   /** The member trusted a scene from outside FluidEQ (`studioProjectsIpc.ts`). */
   onTrusted?: (id: string) => void;
+  /** A project's folder was renamed: its shared chat follows it (`studioProjectsIpc.ts`). */
+  onFolderMoved?: (from: string, to: string) => void;
   /** A look removed from this computer: its last build goes with it (`sceneBuilds.ts`). */
   forgetBuild?: (lookId: string) => void;
   /**
@@ -112,6 +114,8 @@ export interface IMemberScenesIpcRegistration {
   openInspection(pack: IScenePack): Promise<TInspection>;
   /** The Studio's list, as far as the member's AI may reach it. */
   agentProject: IStudioProjectsIpcRegistration['agentProject'];
+  /** A listed project's folder, by its id: where its shared chat is kept. */
+  folderOf: IStudioProjectsIpcRegistration['folderOf'];
   /** Whether a project's chat must ask before every command (`projectOrigin.ts`). */
   chatMustAsk: IStudioProjectsIpcRegistration['chatMustAsk'];
   /** The member's own project folders, for a look that will not play (`sceneRecovery.ts`). */
@@ -150,6 +154,7 @@ export const registerMemberScenesIpc = ({
   tidyProject,
   forgetBuild,
   onTrusted,
+  onFolderMoved,
   onPlayed,
 }: IMemberScenesIpcDeps): IMemberScenesIpcRegistration => {
   const store = createMemberSceneStore({ userDataDir, logger });
@@ -206,6 +211,7 @@ export const registerMemberScenesIpc = ({
     ...(adoptPublished ? { adoptPublished } : {}),
     ...(tidyProject ? { tidyProject } : {}),
     ...(onTrusted ? { onTrusted } : {}),
+    ...(onFolderMoved ? { onFolderMoved } : {}),
   });
 
   // A buy, a publication, an account changing, Plus: which scenes play
@@ -260,6 +266,7 @@ export const registerMemberScenesIpc = ({
     restoreOwnProject: studio.restoreOwnProject,
     openInspection: studio.openInspection,
     agentProject: studio.agentProject,
+    folderOf: studio.folderOf,
     chatMustAsk: studio.chatMustAsk,
     ownProjectFolders: studio.ownProjectFolders,
     announce: announceScenes,

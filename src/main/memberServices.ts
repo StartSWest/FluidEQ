@@ -75,6 +75,7 @@ import registerFluidWallpapersIpc from './fluidWallpapers/register';
 import { createMovedNotice } from './fluidWallpapers/movedNotice';
 import { createSceneLookLoader } from './sceneLooks';
 import registerSceneBuildsIpc from './ipc/sceneBuilds';
+import { moveSharedChat, sharedChatsRoot } from './studioShare/sharedChats';
 import { createSceneBuilds, type ISceneBuilds } from './sceneBuilds';
 import { registerSceneFailureIpc } from './sceneFailures';
 
@@ -268,9 +269,16 @@ const registerMemberServices = ({
   // The Studio's chat is made after the projects it works in, so the trust
   // a project is given reaches it through this, once it exists.
   const chatTrust: { trusted?: (id: string) => void } = {};
+  // The Studio's chats, kept in the member's own folder by each project's
+  // folder and shared with FluidWallpapers: the same chat in either app
+  // (`studioShare/sharedChats.ts`).
+  const sharedChats = sharedChatsRoot(app.getPath('home'));
   const memberScenesIpc = registerMemberScenesIpc({
     onPlayed: (lookId) => galleryCatalog.played(lookId),
     onTrusted: (id) => chatTrust.trusted?.(id),
+    onFolderMoved: (from, to) => {
+      moveSharedChat(sharedChats, from, to, 'fluideq');
+    },
     forgetBuild: (lookId) => sceneBuilds?.forget(lookId),
     getMainWindow,
     userDataDir,
@@ -500,6 +508,8 @@ const registerMemberServices = ({
   // pictures, videos and models made with the member's own Higgsfield.
   const studioChat = createStudioChat({
     userDataDir,
+    sharedRoot: sharedChats,
+    folderOf: (id) => memberScenesIpc.folderOf(id),
     getMainWindow,
     agentProject: (folder) => memberScenesIpc.agentProject(folder),
     door: {

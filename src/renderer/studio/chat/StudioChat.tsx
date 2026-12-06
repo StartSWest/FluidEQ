@@ -28,6 +28,7 @@ import StudioChatQueue from './StudioChatQueue';
 import StudioChatSetup from './StudioChatSetup';
 import StudioChatMemberCopy from './StudioChatMemberCopy';
 import StudioChatOutside from './StudioChatOutside';
+import StudioChatElsewhere from './StudioChatElsewhere';
 import StudioChatThread from './StudioChatThread';
 import useChatZoomWheel from './useChatZoomWheel';
 import {
@@ -219,6 +220,10 @@ export default function StudioChat({
         {ask && ask.projectId === chat?.projectId && (
           <StudioChatAsk ask={ask} />
         )}
+        {/* The chat is shared with FluidWallpapers, which is answering in
+            it now: what is sent waits for its reply to end. */}
+        {chat?.projectId === project.id &&
+          chat.elsewhere === 'fluidwallpapers' && <StudioChatElsewhere />}
         <StudioChatQueue
           queued={chat?.queued ?? []}
           onSendNow={sendNowStudioChat}

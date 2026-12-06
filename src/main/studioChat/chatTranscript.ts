@@ -227,9 +227,20 @@ export const readEntry = (raw: unknown): TStudioChatEntry | undefined => {
   };
 };
 
-export const createTranscripts = (root: string) => {
+/**
+ * Each project's chat file: under `root`, in a folder named for the
+ * project's id, or in the folder `root` names for it (the chats shared
+ * with FluidEQ are kept by the project's folder, `studioShare/sharedChats.ts`).
+ */
+export const createTranscripts = (
+  root: string | ((projectId: string) => string),
+) => {
+  const dirOf =
+    typeof root === 'string'
+      ? (projectId: string) => path.join(root, encodeURIComponent(projectId))
+      : root;
   const fileOf = (projectId: string) =>
-    path.join(root, encodeURIComponent(projectId), 'chat.json');
+    path.join(dirOf(projectId), 'chat.json');
 
   const read = (projectId: string): IChatTranscript => {
     try {
@@ -266,9 +277,9 @@ export const createTranscripts = (root: string) => {
 
   /** Where the versions of a project's replies are kept. */
   const versionsOf = (projectId: string) =>
-    path.join(root, encodeURIComponent(projectId), 'versions');
+    path.join(dirOf(projectId), 'versions');
 
-  return { read, write, versionsOf };
+  return { read, write, versionsOf, fileOf, dirOf };
 };
 
 export type TTranscripts = ReturnType<typeof createTranscripts>;

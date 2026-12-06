@@ -157,6 +157,9 @@ const studioChat = {
     'Escena de un miembro: la IA pregunta antes de cada comando',
   'studioChat.memberCopy.body':
     'El texto de sus archivos podría pedirle a la IA que ejecute algo, así que te pregunta antes de cada comando. Una escena de un miembro no se puede marcar como de confianza.',
+  'studioChat.elsewhere.title':
+    'FluidWallpapers está respondiendo en este chat.',
+  'studioChat.elsewhere.body': 'Lo que envíes espera hasta que termine.',
   'studioChat.past.title': 'Chats anteriores',
   'studioChat.past.empty':
     'Aún no hay chats anteriores. Al empezar un chat nuevo, este se guarda aquí.',

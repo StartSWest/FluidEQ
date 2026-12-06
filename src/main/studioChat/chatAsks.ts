@@ -38,6 +38,8 @@ interface IPending {
 
 export interface IChatAsksDeps {
   root: string;
+  /** Each project's chat folder; under `root` by the project's id when left out. */
+  dirOf?: (projectId: string) => string;
   /** Tells the window an ask appeared, or (undefined) that it went. */
   show(projectId: string, ask: TStudioChatAsk | undefined): void;
   /**
@@ -49,6 +51,7 @@ export interface IChatAsksDeps {
 
 export const createChatAsks = ({
   root,
+  dirOf = (projectId) => path.join(root, encodeURIComponent(projectId)),
   show,
   stillOutside = () => true,
 }: IChatAsksDeps) => {
@@ -61,7 +64,7 @@ export const createChatAsks = ({
    */
   const allowedTools = new Map<string, Set<string>>();
   const alwaysFileOf = (projectId: string) =>
-    path.join(root, encodeURIComponent(projectId), ALWAYS_FILE);
+    path.join(dirOf(projectId), ALWAYS_FILE);
   const toolsOf = (projectId: string) => {
     const known = allowedTools.get(projectId);
     if (known) {

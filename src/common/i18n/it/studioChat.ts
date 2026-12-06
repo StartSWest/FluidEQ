@@ -160,6 +160,9 @@ const studioChat = {
     'Scena di un membro: l’IA chiede prima di ogni comando',
   'studioChat.memberCopy.body':
     'Il testo nei suoi file potrebbe dire all’IA di eseguire qualcosa, quindi ti chiede prima di ogni comando. La scena di un membro non può essere segnata come attendibile.',
+  'studioChat.elsewhere.title':
+    'FluidWallpapers sta rispondendo in questa chat.',
+  'studioChat.elsewhere.body': 'Quello che invii aspetta finché non finisce.',
   'studioChat.past.title': 'Chat precedenti',
   'studioChat.past.empty':
     'Ancora nessuna chat precedente. Quando inizi una nuova chat, questa viene conservata qui.',

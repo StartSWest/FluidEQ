@@ -29,6 +29,11 @@ export interface IStudioProjectRenamingDeps {
     | 'start'
     | 'refreshNames'
   >;
+  /**
+   * A project's folder was renamed: its chat, shared with FluidWallpapers
+   * by its folder (`studioShare/sharedChats.ts`), follows it.
+   */
+  onFolderMoved?: (from: string, to: string) => void;
   logger?: { warn(message: string): void };
 }
 
@@ -37,6 +42,7 @@ export const registerStudioProjectRenaming = ({
   list,
   adopt,
   bench,
+  onFolderMoved,
   logger,
 }: IStudioProjectRenamingDeps) => {
   // Renames a project's scene and its folder, where the folder already is,
@@ -75,6 +81,15 @@ export const registerStudioProjectRenaming = ({
           return renamed.reason;
         }
         adopt(withProjectFolder(list(), project.id, renamed.folder));
+        if (renamed.folder !== project.folder) {
+          try {
+            onFolderMoved?.(project.folder, renamed.folder);
+          } catch (error) {
+            logger?.warn(
+              `A renamed project's chat did not follow its folder: ${String(error)}`,
+            );
+          }
+        }
         return 'renamed';
       } catch (error) {
         logger?.warn(`Renaming a Studio project failed: ${String(error)}`);

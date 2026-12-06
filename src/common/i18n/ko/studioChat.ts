@@ -157,6 +157,9 @@ const studioChat = {
   'studioChat.memberCopy.title': '멤버의 장면: AI가 명령마다 먼저 묻습니다',
   'studioChat.memberCopy.body':
     '이 장면의 파일 속 텍스트가 AI에게 무언가를 실행하라고 할 수 있으므로, 명령마다 먼저 묻습니다. 멤버의 장면은 신뢰함으로 표시할 수 없습니다.',
+  'studioChat.elsewhere.title':
+    'FluidWallpapers가 이 채팅에서 답하고 있습니다.',
+  'studioChat.elsewhere.body': '보내는 내용은 답이 끝날 때까지 기다립니다.',
   'studioChat.past.title': '지난 채팅',
   'studioChat.past.empty':
     '아직 이전 채팅이 없습니다. 새 채팅을 시작하면 이 채팅이 여기에 유지됩니다.',

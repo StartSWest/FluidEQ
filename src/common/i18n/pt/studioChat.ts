@@ -157,6 +157,9 @@ const studioChat = {
     'Cena de um membro: a IA pergunta antes de cada comando',
   'studioChat.memberCopy.body':
     'O texto nos arquivos dela pode pedir à IA que execute algo, então ela pergunta a você antes de cada comando. A cena de um membro não pode ser marcada como confiável.',
+  'studioChat.elsewhere.title':
+    'O FluidWallpapers está respondendo neste chat.',
+  'studioChat.elsewhere.body': 'O que você enviar espera até ele terminar.',
   'studioChat.past.title': 'Conversas anteriores',
   'studioChat.past.empty':
     'Ainda não há conversas anteriores. Ao começar uma conversa nova, esta fica guardada aqui.',

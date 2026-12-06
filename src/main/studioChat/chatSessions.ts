@@ -40,6 +40,11 @@ import { findClaudeCode, systemEnv } from './claudeCode';
 
 interface IChatSessionsDeps {
   root: string;
+  /**
+   * A reply left running by the app before this one goes on here: its chat
+   * is this app's to write again (`studioShare/sharedChats.ts`).
+   */
+  onResumed?: (projectId: string, folder: string) => void;
   /** Each project's running Claude Code, kept here and read by the chat. */
   sessions: Map<string, IChatSession>;
   launcher: IChatLauncher;
@@ -95,6 +100,7 @@ interface IChatSessionsDeps {
  */
 const createChatSessions = ({
   root,
+  onResumed,
   sessions,
   launcher,
   transcriptOf,
@@ -344,6 +350,7 @@ const createChatSessions = ({
       });
     }
     if (one.reply) {
+      onResumed?.(projectId, folder);
       turns.resume(projectId, session, one.reply.id);
       session.replyFrom = one.reply.from;
     }

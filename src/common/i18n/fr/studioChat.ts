@@ -160,6 +160,9 @@ const studioChat = {
     'Scène d’un membre : l’IA demande avant chaque commande',
   'studioChat.memberCopy.body':
     'Le texte de ses fichiers pourrait demander à l’IA d’exécuter quelque chose, elle vous demande donc avant chaque commande. La scène d’un membre ne peut pas être marquée comme fiable.',
+  'studioChat.elsewhere.title': 'FluidWallpapers répond dans ce chat.',
+  'studioChat.elsewhere.body':
+    'Ce que vous envoyez attend la fin de sa réponse.',
   'studioChat.past.title': 'Discussions précédentes',
   'studioChat.past.empty':
     'Pas encore de discussion précédente. Quand vous en commencez une nouvelle, celle-ci est gardée ici.',

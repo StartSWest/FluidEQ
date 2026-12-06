@@ -160,6 +160,10 @@ const studioChat = {
     'Szene eines Mitglieds: Die KI fragt vor jedem Befehl',
   'studioChat.memberCopy.body':
     'Text in ihren Dateien könnte die KI anweisen, etwas auszuführen, deshalb fragt sie Sie vor jedem Befehl. Die Szene eines Mitglieds kann nicht als vertrauenswürdig markiert werden.',
+  'studioChat.elsewhere.title':
+    'FluidWallpapers antwortet gerade in diesem Chat.',
+  'studioChat.elsewhere.body':
+    'Was Sie senden, wartet, bis die Antwort fertig ist.',
   'studioChat.past.title': 'Frühere Chats',
   'studioChat.past.empty':
     'Noch keine früheren Chats. Wenn Sie einen neuen Chat beginnen, wird dieser hier aufbewahrt.',

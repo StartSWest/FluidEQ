@@ -85,7 +85,14 @@ const moveIfThere = (from: string, to: string) => {
 };
 
 export interface IPastChatsDeps {
+  /** FluidEQ's own chat folder. */
   root: string;
+  /**
+   * Each project's chat folder, its past chats in it; shared with
+   * FluidWallpapers (`studioShare/sharedChats.ts`). Under `root` by the
+   * project's id when left out.
+   */
+  dirOf?: (projectId: string) => string;
   transcripts: TTranscripts;
   agentProject(): TAgentProject;
   fromWindow(event: IpcMainInvokeEvent): boolean;
@@ -102,6 +109,7 @@ export interface IPastChatsDeps {
 
 export const createPastChats = ({
   root,
+  dirOf,
   transcripts,
   agentProject,
   fromWindow,
@@ -111,7 +119,7 @@ export const createPastChats = ({
   logger,
 }: IPastChatsDeps) => {
   const projectDir = (projectId: string) =>
-    path.join(root, encodeURIComponent(projectId));
+    dirOf ? dirOf(projectId) : path.join(root, encodeURIComponent(projectId));
   const pastDir = (projectId: string) =>
     path.join(projectDir(projectId), PAST_DIR);
 

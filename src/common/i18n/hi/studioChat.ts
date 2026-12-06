@@ -154,6 +154,9 @@ const studioChat = {
   'studioChat.memberCopy.title': 'सदस्य का सीन: AI हर कमांड से पहले पूछता है',
   'studioChat.memberCopy.body':
     'इसकी फ़ाइलों का टेक्स्ट AI से कुछ चलाने को कह सकता है, इसलिए वह हर कमांड से पहले आपसे पूछता है। किसी सदस्य के सीन को भरोसेमंद नहीं बनाया जा सकता।',
+  'studioChat.elsewhere.title': 'FluidWallpapers इस चैट में जवाब दे रहा है।',
+  'studioChat.elsewhere.body':
+    'आप जो भेजेंगे, वह जवाब पूरा होने तक रुका रहेगा।',
   'studioChat.past.title': 'पिछली चैट',
   'studioChat.past.empty':
     'अभी कोई पिछली चैट नहीं। नई चैट शुरू करने पर यह चैट यहाँ रखी जाती है।',

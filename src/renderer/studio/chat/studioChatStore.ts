@@ -245,6 +245,14 @@ const listen = () => {
         },
       });
     }),
+    // The chat is shared with FluidWallpapers, which wrote it, took its turn
+    // or ended it: read again, so its entries and whose turn it is show
+    // here (`studioShare/sharedChats.ts`).
+    api?.onStudioChatShared?.(({ projectId }) => {
+      if (state.chat?.projectId === projectId) {
+        loadStudioChat().catch(() => undefined);
+      }
+    }),
     api?.onStudioChatQueue?.(({ projectId, queued }) => {
       if (state.chat?.projectId === projectId) {
         set({ chat: { ...state.chat, queued } });

@@ -140,6 +140,12 @@ export type TStudioChatEntry =
       version?: number;
     };
 
+/**
+ * The apps a Studio chat is kept by: the same chat in both, written by one
+ * at a time (`main/studioShare/sharedChats.ts`).
+ */
+export type TStudioChatApp = 'fluidwallpapers' | 'fluideq';
+
 export interface IStudioChat {
   projectId: string;
   entries: TStudioChatEntry[];
@@ -153,6 +159,12 @@ export interface IStudioChat {
   context?: IStudioChatContext;
   /** This chat's own model and effort; none until it has been given any. */
   picks?: IStudioChatPicks;
+  /**
+   * Another app is answering in this chat now (FluidWallpapers, or a second
+   * FluidEQ): it shows here as it goes, and nothing is sent from here until
+   * that reply ends.
+   */
+  elsewhere?: TStudioChatApp;
 }
 
 /**

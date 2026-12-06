@@ -118,6 +118,12 @@ const ownLookTools = (door: IStudioLook, folder: string): IMcpTool[] =>
 
 export interface IChatPicturesDeps {
   root: string;
+  /**
+   * Each project's chat folder, shared with FluidWallpapers
+   * (`studioShare/sharedChats.ts`): its "Always allow" is kept there.
+   * Under `root` by the project's id when left out.
+   */
+  chatDirOf?: (projectId: string) => string;
   pageOf(): WebContents | undefined;
   fromWindow(event: IpcMainInvokeEvent): boolean;
   /** The Studio's project in `folder`, if the member may use it now. */
@@ -210,6 +216,7 @@ const readPacked = (
 
 export const createChatPictures = ({
   root,
+  chatDirOf,
   pageOf,
   fromWindow,
   projectAt,
@@ -221,6 +228,7 @@ export const createChatPictures = ({
 }: IChatPicturesDeps) => {
   const asks = createChatAsks({
     root,
+    ...(chatDirOf ? { dirOf: chatDirOf } : {}),
     show: (projectId, ask) =>
       pageOf()?.send('studio-chat-ask', { projectId, ask }),
     ...(stillOutside ? { stillOutside } : {}),
