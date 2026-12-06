@@ -1,14 +1,14 @@
 {
   "schema": 3,
-  "measuredAt": "2026-12-05T16:37:17.088Z",
+  "measuredAt": "2026-12-06T02:08:27.061Z",
   "sampleRateHz": 48000,
   "method": "Original-level offline renders of the factory rack and curve, with no source gain supplied.",
   "headphoneCorrection": false,
   "liveApplicationSettings": false,
   "outputDevicesOpened": false,
   "manifestSha256": "9307239f0bb2ee52a1b3dd4a0c08de2913c29dcd1f429f25fc94a428088f5431",
-  "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-  "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
+  "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+  "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
   "processingSources": {
     "files": [
       ".erb/scripts/build-native-dsp.ts",
@@ -98,11 +98,18 @@
       "native/dsp-core/src/deesser_process.cpp",
       "native/dsp-core/src/denoise.cpp",
       "native/dsp-core/src/denoise_click.cpp",
+      "native/dsp-core/src/denoise_click.h",
+      "native/dsp-core/src/denoise_click_ar.cpp",
+      "native/dsp-core/src/denoise_click_rebuild.cpp",
+      "native/dsp-core/src/denoise_floor.cpp",
+      "native/dsp-core/src/denoise_floor.h",
+      "native/dsp-core/src/denoise_floor_gap.cpp",
       "native/dsp-core/src/denoise_hum.cpp",
       "native/dsp-core/src/denoise_internal.h",
       "native/dsp-core/src/denoise_live_hum.cpp",
       "native/dsp-core/src/denoise_live_hum.h",
       "native/dsp-core/src/denoise_spectral.cpp",
+      "native/dsp-core/src/denoise_spectral_gain.cpp",
       "native/dsp-core/src/denoise_transfer.cpp",
       "native/dsp-core/src/denoise_voice.cpp",
       "native/dsp-core/src/denoise_voice_blend.cpp",
@@ -414,9 +421,9 @@
       "src/renderer/dsp/oversample.ts",
       "src/renderer/dsp/truePeak.ts"
     ],
-    "sha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c"
+    "sha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee"
   },
-  "fixtureSha256": "5864b4470c50e1522aa11ebe80a559fd201b2c27fdf45d64ff2b4711199dc7d7",
+  "fixtureSha256": "23ac02a1220a02d80515384f282ae8c171364609ae68b6b12aea54bb5ca13f82",
   "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
   "media": [
     {
@@ -1098,9 +1105,9 @@
       "id": "pop",
       "chainId": "pop",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -1118,7 +1125,7 @@
       "gains": [
         1, 0.8, 1, 0.4, -0.6, -1.3, -0.8, -0.2, 0, 0.2, 0.5, 0.5, 0.4, 0.3, 0.1
       ],
-      "configurationSha256": "672f4d96249fc83ea8914d2c778893aa26985ca47e38e94af85b9c1ea47618b7",
+      "configurationSha256": "f7e67e9b2d7dd66d5744fe20ff0fe962381940a0d52d5153a626eca7f5d9439c",
       "settings": {
         "enabled": true,
         "presetId": "pop",
@@ -1134,7 +1141,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -1940,9 +1947,9 @@
       "id": "dancePop",
       "chainId": "dancePop",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -1960,7 +1967,7 @@
       "gains": [
         -0.3, 0, 1.7, 0.4, -1.1, -1.5, -1.1, 0, 0.3, 0.4, 1, 0.3, -0.7, 1.5, 1.6
       ],
-      "configurationSha256": "229315331d05d0cf6f95ca1ba84ba688052447ec865a06dc3a671cde9508995d",
+      "configurationSha256": "2ad44bc565f6d193f3d732d750aa9479dc5008c7d1182551f21cd5ac58224d42",
       "settings": {
         "enabled": true,
         "presetId": "dancePop",
@@ -1976,7 +1983,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -2782,9 +2789,9 @@
       "id": "indiePop",
       "chainId": "indiePop",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -2803,7 +2810,7 @@
         -0.1, 0, 0.2, 0.8, 0, -1.8, -1.4, 0.6, 1.4, 0.7, -0.49, -0.5, 1.18,
         0.51, 1.34
       ],
-      "configurationSha256": "eeb67ccca6d34033a1c1720d1dc6ed46e365826b1ef430cb061db4244b432faa",
+      "configurationSha256": "bff31dee9af1a297eb26ff5c63389d4d7a669af7714196362609a0b481ee9df5",
       "settings": {
         "enabled": true,
         "presetId": "indiePop",
@@ -2819,7 +2826,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -3623,9 +3630,9 @@
       "id": "synthPop",
       "chainId": "synthPop",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -3644,7 +3651,7 @@
         -1.6, -0.4, 1.49, 1.81, -0.37, -1.57, -1.37, -1.2, 0.51, 0.99, 0.8, 0,
         -0.6, -1.2, -1.8
       ],
-      "configurationSha256": "c2e0ed2396aa9271903854ff36cf3afe466b8a2021e7579435d70c609d0bbcb4",
+      "configurationSha256": "43ec6ef78e6fe0aecdd3868eb97e1b19168cd43b02f3ef9e74d97e32accdd625",
       "settings": {
         "enabled": true,
         "presetId": "synthPop",
@@ -3660,7 +3667,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -4464,9 +4471,9 @@
       "id": "newWave",
       "chainId": "newWave",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -4485,7 +4492,7 @@
         -1.9, -0.9, 0.69, 0.8, -1.47, -1.28, -1.77, 0.87, 0.75, 1.7, 0.69, 1.01,
         0.3, 0.5, 0.5
       ],
-      "configurationSha256": "2453061c825a46ef74bb24845a512297282a24991f1be92b745ede2b0a07673b",
+      "configurationSha256": "d6a7a557bf7124d0e669f99ed9e4bbe6f67b910c96f66b6d3eba535000529da4",
       "settings": {
         "enabled": true,
         "presetId": "newWave",
@@ -4501,7 +4508,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -5305,9 +5312,9 @@
       "id": "kPop",
       "chainId": "kPop",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -5325,7 +5332,7 @@
       "gains": [
         -0.1, -0.35, 2, 0.9, -0.5, -1.1, -0.9, -0.3, 0, 0.1, 0, 0, -0.2, 0, 0
       ],
-      "configurationSha256": "944369f0c9b22c7efc854619d8023ca68d885597232557e374967e2598fb27ff",
+      "configurationSha256": "0e0927990befd07e01e8e04710616fcd4497a33fd5e4228e852265526eaba723",
       "settings": {
         "enabled": true,
         "presetId": "kPop",
@@ -5341,7 +5348,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -6139,9 +6146,9 @@
       "id": "jPop",
       "chainId": "jPop",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -6160,7 +6167,7 @@
         -0.4, -0.1, 0.4, 0.7, 0.5, -0.6, -0.8, -0.1, 0.7, 0.5, -0.3, -0.3, 0.5,
         0.5, 0.1
       ],
-      "configurationSha256": "0bb51ba29fcd384d8105f254cf389f4c5a0c743e1c4e3e5cf3540753ea5067cc",
+      "configurationSha256": "72a33ad7a845c51b21ccf0a9113289818da3d67be17307302217fc2de664e013",
       "settings": {
         "enabled": true,
         "presetId": "jPop",
@@ -6176,7 +6183,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -6980,9 +6987,9 @@
       "id": "cPop",
       "chainId": "cPop",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -7001,7 +7008,7 @@
         1.9, 1.2, 1.4, 1.8, 0.8, -1.41, -1.91, -1.62, -0.47, -0.96, -0.14, 0.5,
         0.64, 0.59, 1.74
       ],
-      "configurationSha256": "111bf4e24fa8c00c8428c3afaaba7bdfdbb4d62d9af1d646a43ea9a3bee5ff37",
+      "configurationSha256": "7a9be55bae2258529e62b34357ce6e7af2fc4336c914bff52385dd582815c27e",
       "settings": {
         "enabled": true,
         "presetId": "cPop",
@@ -7017,7 +7024,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -7821,9 +7828,9 @@
       "id": "ballad",
       "chainId": "ballad",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -7842,7 +7849,7 @@
         -1.4, 0, 0.1, 0.8, 0.5, -1.1, -1.3, -0.4, -0.2, 0.56, 0.97, 0.66, -1.5,
         0.3, -0.2
       ],
-      "configurationSha256": "aae6a0c3a8a868afe219465cc2612248245c29aef856c9a2232b86e2206cf0a4",
+      "configurationSha256": "4c63bc638599b487b897da01ad7632421596d1bb165371b7f00044afeb9934c1",
       "settings": {
         "enabled": true,
         "presetId": "ballad",
@@ -7858,7 +7865,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -8654,9 +8661,9 @@
       "id": "rock",
       "chainId": "rock",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -8675,7 +8682,7 @@
         0.5, 0.5, 1.59, 0.9, -1.51, -1.34, -1.49, -0.5, 0.41, 0.79, 1.1, 0.6,
         0.1, -0.1, -0.3
       ],
-      "configurationSha256": "206acc227dda013241a7836045e90f52d14dab12c9061413aa831f5a81aecadc",
+      "configurationSha256": "cd582d6f411faf9ec19701a66571c7a3c3ec69ed630a2b5f95002c9919f1f5e8",
       "settings": {
         "enabled": true,
         "presetId": "rock",
@@ -8691,7 +8698,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -9495,9 +9502,9 @@
       "id": "popRock",
       "chainId": "popRock",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -9516,7 +9523,7 @@
         -1.6, -0.3, 1.2, 0.5, -0.8, -1.7, -1.5, -0.4, 0.3, 1.2, 1.6, 0.1, -0.3,
         0.2, 0.2
       ],
-      "configurationSha256": "6516afcb9f78d1db88b1f8d912280dc5a106e1e8e60ebff9c9a809f39064e34e",
+      "configurationSha256": "6a18fd64bfe853221c24be6222cafcf6df394d5690131f4cc8d7f75b48a9c351",
       "settings": {
         "enabled": true,
         "presetId": "popRock",
@@ -9532,7 +9539,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -10336,9 +10343,9 @@
       "id": "classicRock",
       "chainId": "classicRock",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -10357,7 +10364,7 @@
         -3.2, -1.5, 0.8, 1.7, 0.6, -1.8, -1.8, 0.1, 1.1, 0.9, -1, -1.2, -0.7,
         0.1, 0.3
       ],
-      "configurationSha256": "2439aaab8025e0770a10800345a1a1ca083a15d01d6072b40df17b9f9ba344a8",
+      "configurationSha256": "6cef00427ae71eb4eef964bce3804551a7795330c71eaba4b45a314346bdea98",
       "settings": {
         "enabled": true,
         "presetId": "classicRock",
@@ -10373,7 +10380,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -11177,9 +11184,9 @@
       "id": "alternativeRock",
       "chainId": "alternativeRock",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -11198,7 +11205,7 @@
         -1.6, -0.5, 1.5, 1.88, 0.7, -1.97, -1.25, -1.32, -0.84, 1.5, 1.48, 0,
         -0.5, -0.3, -0.1
       ],
-      "configurationSha256": "d7b268f34bef507ab655bc1110ee2d7c7d2e69bc9d850ac1e086422bfdd41527",
+      "configurationSha256": "c1087deeb312c08b14f25a4f9f5ba4a6f34e866b60b12c4837393d61f8365baa",
       "settings": {
         "enabled": true,
         "presetId": "alternativeRock",
@@ -11214,7 +11221,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -12018,9 +12025,9 @@
       "id": "indieRock",
       "chainId": "indieRock",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -12039,7 +12046,7 @@
         -0.96, -0.96, -0.96, -0.38, -0.26, -0.95, -0.25, 1.3, 0.54, 0.74, 0.44,
         -0.38, -0.82, -0.96, -0.96
       ],
-      "configurationSha256": "619ce961e7287bd3e228d9a034fbb03bb2b76b48ace0779cb91934b7cc9f9b0f",
+      "configurationSha256": "2e0311a5235d303038ab7d2ea98bf4522839e046ab06eb454a777fd574d10d97",
       "settings": {
         "enabled": true,
         "presetId": "indieRock",
@@ -12055,7 +12062,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -12851,9 +12858,9 @@
       "id": "progressiveRock",
       "chainId": "progressiveRock",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -12872,7 +12879,7 @@
         -1, 0, 1.5, 1.79, 0.3, -2.02, -1.2, -1.1, -1.12, -0.4, 0.5, 1.6, 1.4,
         1.6, 1.4
       ],
-      "configurationSha256": "a4376db8129c2ade314308898c3ff352026d54052854e655f078503ce5e19959",
+      "configurationSha256": "8ca0975a4a2b773ca35c33ac2b0b753fb3b4a5427fdac69d7be0dc5b927746a5",
       "settings": {
         "enabled": true,
         "presetId": "progressiveRock",
@@ -12888,7 +12895,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -13684,9 +13691,9 @@
       "id": "hardRock",
       "chainId": "hardRock",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -13705,7 +13712,7 @@
         0.7, 0.6, 1.69, 1, -1.58, -1.26, -1.27, -1.41, -0.18, 1.9, 1.8, 0.9,
         -0.7, -1, -1
       ],
-      "configurationSha256": "0ce2023f5b9cd6d5323d8083b4f9f2237431d9759058533b6aa3c5377bd109bb",
+      "configurationSha256": "2ad0db780874dcb8dc85cce5df2714e63e6260cf4fdcc3176e1026392fe91963",
       "settings": {
         "enabled": true,
         "presetId": "hardRock",
@@ -13721,7 +13728,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -14525,9 +14532,9 @@
       "id": "metal",
       "chainId": "metal",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -14546,7 +14553,7 @@
         -1.5, -3.11, 0.7, 0.82, -1.76, -1.26, -1.34, -1.5, 0.38, 1.25, 1.06,
         0.92, 1.09, -0.2, -0.77
       ],
-      "configurationSha256": "67383ce70fd1f1a503b5a285029f5be003335b6df581b9df5845ede820ef9a1d",
+      "configurationSha256": "42e149bccb28a2f0cf62d64d872a7bf39d5271e45d428e082ac017ec7288dfc1",
       "settings": {
         "enabled": true,
         "presetId": "metal",
@@ -14562,7 +14569,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -15366,9 +15373,9 @@
       "id": "punk",
       "chainId": "punk",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -15387,7 +15394,7 @@
         -2.8, -0.9, 1.3, 0.71, -1.26, -1.4, -1.66, 0.69, 1.12, 2.16, -0.13,
         -1.53, -1.45, -1.75, -0.69
       ],
-      "configurationSha256": "fb98b15af27cd84145202040291b66a8775302f69bc3fa2b3f686fd6d1121068",
+      "configurationSha256": "eee25f702e4e03667efd5485bf62ba299ddf84a86e2797cd10589afda5d2a131",
       "settings": {
         "enabled": true,
         "presetId": "punk",
@@ -15403,7 +15410,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -16207,9 +16214,9 @@
       "id": "popPunk",
       "chainId": "popPunk",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -16228,7 +16235,7 @@
         -0.8, -0.2, 1, 1.3, 0.51, -1.19, -1.42, -1.19, 0.51, 1.1, 0.3, 0.3, 1.1,
         0.6, 0
       ],
-      "configurationSha256": "819feef8e6852e2ccd26a6917da1d9801d753812fab837817785bd21de8ca9a0",
+      "configurationSha256": "ce868468f373b154065b910c4a4eadb0e2bd8fd3ee06f825660e36ee1a0051fa",
       "settings": {
         "enabled": true,
         "presetId": "popPunk",
@@ -16244,7 +16251,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -17048,9 +17055,9 @@
       "id": "grunge",
       "chainId": "grunge",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -17069,7 +17076,7 @@
         1.8, 1.01, 1.49, 1.61, 1.25, -0.3, -1.2, -1.4, -1.71, -1.22, -1.24,
         -1.02, -1.4, -0.96, -2.34
       ],
-      "configurationSha256": "9ef3c1be2b748529c22b38b43af0036e23e4464cb981f9f880995ab17a3cef7a",
+      "configurationSha256": "5530aa70e32537df8d30ac06e27b9553f580c731db88c1bfa756bcbe80f8c9c4",
       "settings": {
         "enabled": true,
         "presetId": "grunge",
@@ -17085,7 +17092,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -17881,9 +17888,9 @@
       "id": "country",
       "chainId": "country",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -17902,7 +17909,7 @@
         -0.51, -0.28, 0.14, 0.77, -0.39, -0.92, -0.22, -1.16, 0.03, 1.06, 0.12,
         0.42, 0.6, -0.08, -0.16
       ],
-      "configurationSha256": "d173df64fc9cb95d22438c2fbf47af76c0d5b86e617035818782565b0c0094af",
+      "configurationSha256": "906df0fa51f5f3e6969d18ce1e54693062b69a074259ab27a5019093b64fe6db",
       "settings": {
         "enabled": true,
         "presetId": "country",
@@ -17918,7 +17925,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -18722,9 +18729,9 @@
       "id": "modernCountry",
       "chainId": "modernCountry",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -18743,7 +18750,7 @@
         -1.7, -0.5, 1.6, 1.79, 0.1, -2.35, -1.07, -1.61, -0.48, 0.59, 0.9, 0.7,
         0.3, 0.6, 0.4
       ],
-      "configurationSha256": "1189802b5a522dc010e20385306fdc2c5c848a532288fe65c94d194a28ab9ea4",
+      "configurationSha256": "4eeed768d4e429e7bc5353f3733c29cc5b8d3206243e7ce009ac1c68588dcf93",
       "settings": {
         "enabled": true,
         "presetId": "modernCountry",
@@ -18759,7 +18766,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -19555,9 +19562,9 @@
       "id": "americana",
       "chainId": "americana",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -19576,7 +19583,7 @@
         -1.7, -0.9, 0.49, 1.87, 1.25, -0.4, -1.27, -0.82, -1.05, 0.95, 1.21,
         -0.31, -0.5, 0.2, 0.3
       ],
-      "configurationSha256": "58d96b41595a62db35e1857aa4009b184812935b050db78092978525dbc11a6f",
+      "configurationSha256": "f0fd82224963d277ff7bc34346d5f8acbf4d8718e4a56c820165bc10e4d10a40",
       "settings": {
         "enabled": true,
         "presetId": "americana",
@@ -19592,7 +19599,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -20396,9 +20403,9 @@
       "id": "bluegrass",
       "chainId": "bluegrass",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -20417,7 +20424,7 @@
         -0.8, -0.9, -1.1, -0.8, -0.2, -0.1, -0.2, -0.29, -0.19, 0.52, 0.75,
         0.69, 0.66, 0.58, 0.89
       ],
-      "configurationSha256": "f090cb7ebacf0ac8e7a11d6943cea37a3b280ff940d45f89b86320ec43001845",
+      "configurationSha256": "5aa3c018aac665befe8ab4466b431e3b5d53d23861fb1bad5a372a9774b9bacf",
       "settings": {
         "enabled": true,
         "presetId": "bluegrass",
@@ -20433,7 +20440,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -21229,9 +21236,9 @@
       "id": "folk",
       "chainId": "folk",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -21250,7 +21257,7 @@
         -0.8, -0.6, -0.5, 0, 0.6, 0.4, -0.3, -0.6, -0.3, 0.6, 1, 0.8, 0.5, 0.8,
         1
       ],
-      "configurationSha256": "2ad05b024d6d75b03fca4849f23066ec56fff16178c7167b3ae1e723236705ae",
+      "configurationSha256": "9fcf20415bc842a9cb3388fd3ba12315cfc1e0693e05214ff3bdb603485ecfc6",
       "settings": {
         "enabled": true,
         "presetId": "folk",
@@ -21266,7 +21273,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -22070,9 +22077,9 @@
       "id": "acoustic",
       "chainId": "acoustic",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -22091,7 +22098,7 @@
         -1.1, -0.4, 0.6, 1.1, -0.3, -0.7, -0.7, -0.3, 0.2, 0.9, 1.1, -1.9, -0.2,
         1.6, 1.6
       ],
-      "configurationSha256": "2d0df5e5ecfa5e40b1e0bb7efed34644cd5f1426286c5ab0951a4f2052e7edab",
+      "configurationSha256": "e6ed3aaa7efaea2d157a1bf85857186f8a74ec4ad290d2337fc093b53003e693",
       "settings": {
         "enabled": true,
         "presetId": "acoustic",
@@ -22107,7 +22114,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -22913,9 +22920,9 @@
       "id": "singerSongwriter",
       "chainId": "singerSongwriter",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -22934,7 +22941,7 @@
         -1, -0.9, -1.2, -0.6, 0.1, -0.09, -0.81, 0.04, 0.91, 0.75, 0.81, -0.71,
         0.21, 0.9, 1.1
       ],
-      "configurationSha256": "c2298325abcbe7368339f9ffb58ef40a7655be555a9c6bdf7e1c954565ebc635",
+      "configurationSha256": "442085f25b2fb3519029dce300897bed7cb226b6ec1d00ebd127204c7ec5123e",
       "settings": {
         "enabled": true,
         "presetId": "singerSongwriter",
@@ -22950,7 +22957,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -23754,9 +23761,9 @@
       "id": "hiphop",
       "chainId": "hiphop",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -23775,7 +23782,7 @@
         1.89, 1.12, 1.01, 1.4, -1.81, -0.63, -0.84, -0.39, -0.76, 0.09, 1.29,
         0.36, -0.99, -1.7, -2.2
       ],
-      "configurationSha256": "faa524e80d4703b4761fc171761c214442c834bc98da5234c3229e5da3fc692b",
+      "configurationSha256": "cff51a37cd0c591967c62cdd1ebc661a936b6d08e3e8ef396fc51189075028d6",
       "settings": {
         "enabled": true,
         "presetId": "hiphop",
@@ -23791,7 +23798,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -24587,9 +24594,9 @@
       "id": "rap",
       "chainId": "rap",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -24608,7 +24615,7 @@
         1.8, 1.19, 0.91, -0.51, -1.57, -1.29, -1.01, -0.09, 0.99, 1.4, 1, -0.1,
         -0.9, -1.1, -1.4
       ],
-      "configurationSha256": "f9294d252a9ad684178f35110efe8498534a786ae10d9d34f9e300d461e664fa",
+      "configurationSha256": "8f6de9bbe56de6757a2db7003efd60139fee0f58467f5158bd6fdb4120a97738",
       "settings": {
         "enabled": true,
         "presetId": "rap",
@@ -24624,7 +24631,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -25420,9 +25427,9 @@
       "id": "trap",
       "chainId": "trap",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -25441,7 +25448,7 @@
         -0.95, 0.01, 0.64, 0.67, -2.84, 0.34, -0.99, -0.39, -0.89, 0.18, 0.81,
         0.28, 0.24, 0.19, 1.41
       ],
-      "configurationSha256": "d220eb8238fdc4f5ee991ce0cf13163a08e211fdd780190a426efcc065f9f2d9",
+      "configurationSha256": "41871f82b3a53d3ea70f5d419669131747f916033f675b836f1c130f4afa5ebf",
       "settings": {
         "enabled": true,
         "presetId": "trap",
@@ -25457,7 +25464,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -26261,9 +26268,9 @@
       "id": "rnb",
       "chainId": "rnb",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -26282,7 +26289,7 @@
         2.1, 2.1, 1.8, 1.1, -0.09, -1.51, -1.32, -0.98, -0.62, -0.77, -0.9,
         -0.23, 1.46, 0.44, 1.81
       ],
-      "configurationSha256": "342f038bd0d7570b8d2eabbb343f0c16b4eebd08521124366f6874db42e0ebee",
+      "configurationSha256": "f40acd85fe862a55040640ed9b16970a025c7bc49ee8927d5a299d6e57af3a35",
       "settings": {
         "enabled": true,
         "presetId": "rnb",
@@ -26298,7 +26305,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -27094,9 +27101,9 @@
       "id": "soul",
       "chainId": "soul",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -27115,7 +27122,7 @@
         -0.6, 0.7, 1.9, 1.9, 0.4, -1.7, -1.4, 0.09, 0.09, -1.03, -0.59, -1.02,
         -1.45, -0.96, -2.32
       ],
-      "configurationSha256": "3d2996a3823a69f0d206b90fa4a65ada04622152fda04acbf8217da86cfb8b62",
+      "configurationSha256": "ca15ae5dbf23cb01d6a61df498ad4522a6f64c73ce99815a1ed4b193794cfacb",
       "settings": {
         "enabled": true,
         "presetId": "soul",
@@ -27131,7 +27138,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -27927,9 +27934,9 @@
       "id": "neoSoul",
       "chainId": "neoSoul",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -27948,7 +27955,7 @@
         0.9, 1.3, 1.9, 2.1, 1.2, -1.1, -1.46, -0.98, -0.63, -0.75, -0.68, -0.87,
         -0.68, -0.9, -1.51
       ],
-      "configurationSha256": "2f19acf066c83154642b8d4376153904139a5f3486b7f170ed56a550c2552411",
+      "configurationSha256": "a75ad0f9177ad1999c7f261b830e76e8ab0739c0f0753f370d01328737751329",
       "settings": {
         "enabled": true,
         "presetId": "neoSoul",
@@ -27964,7 +27971,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -28760,9 +28767,9 @@
       "id": "funk",
       "chainId": "funk",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -28781,7 +28788,7 @@
         -1.4, 0, 2.29, 0.9, -1.45, -1.28, -1.27, -1.97, 1.31, 1.69, 0.5, -0.2,
         -1.1, -1.8, -2.4
       ],
-      "configurationSha256": "2677d0e1b0a2bc41f56ec509bf83621d9af368a3aa6c47b54f7e0e2ce97079b3",
+      "configurationSha256": "d54ed47441101c0ff47c98f0206c2139cfe079e94d159e018ed783b6ed8333e7",
       "settings": {
         "enabled": true,
         "presetId": "funk",
@@ -28797,7 +28804,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -29601,9 +29608,9 @@
       "id": "disco",
       "chainId": "disco",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -29622,7 +29629,7 @@
         0, 0.81, 1.91, 1.22, -1.12, -1.35, -1.31, -0.99, -0.61, -0.96, -0.34,
         1.13, 0.72, 0.77, 0.79
       ],
-      "configurationSha256": "d28e41379cb721c343f3feb8be659de2f41805e1dd09de620b5c90839dfcdb43",
+      "configurationSha256": "444a76c74a77a4e1f766a3d85e7bfbbc72e72392d566d20a05003d2a46f77e1a",
       "settings": {
         "enabled": true,
         "presetId": "disco",
@@ -29638,7 +29645,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -30442,9 +30449,9 @@
       "id": "jazz",
       "chainId": "jazz",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -30463,7 +30470,7 @@
         -1.77, -0.81, 1.49, 0.76, 1.45, -0.58, -1.54, -0.03, -0.33, -0.1, -1.52,
         0.65, 0.52, 0.09, 1.28
       ],
-      "configurationSha256": "82af00954bd81d1f23c6ca04348714373be3f1a4cbcb3e880768cf979b76a0e9",
+      "configurationSha256": "be14e2ce13b5d5d118ed570d931b074441f14c593a7c41c454a81be90eeab6fa",
       "settings": {
         "enabled": true,
         "presetId": "jazz",
@@ -30479,7 +30486,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -31275,9 +31282,9 @@
       "id": "smoothJazz",
       "chainId": "smoothJazz",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -31296,7 +31303,7 @@
         1.83, 1.14, 1.16, 1.57, -0.94, -0.97, -2.24, 0.42, -0.85, -0.67, -0.78,
         -0.88, 1.08, 0.5, 1.2
       ],
-      "configurationSha256": "c3bd8e677b0103e84634fd3ba20e6f5d59bd67e627cd16cc2a8efa5feae58f09",
+      "configurationSha256": "dc87e65d2b6c08b1ace350680174323fa7e3b5f0f6a28552453eba9a4ba5cadb",
       "settings": {
         "enabled": true,
         "presetId": "smoothJazz",
@@ -31312,7 +31319,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -32108,9 +32115,9 @@
       "id": "fusion",
       "chainId": "fusion",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -32129,7 +32136,7 @@
         0.6, 1.09, 1.29, 1.51, -1.74, -0.92, -1.13, -0.59, 0.21, -0.21, -0.1,
         0.78, 0.69, 0.51, 1.12
       ],
-      "configurationSha256": "0587f1c02e06bdefbd8ff685ac2125d77c4ca86151f2f826bcb1e00f331b7490",
+      "configurationSha256": "bd9785935d948f8b75e5acd65c0b15c876551932fd63f02f62974a062558b346",
       "settings": {
         "enabled": true,
         "presetId": "fusion",
@@ -32145,7 +32152,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -32933,9 +32940,9 @@
       "id": "blues",
       "chainId": "blues",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -32954,7 +32961,7 @@
         -2.2, -1.1, 0.3, 0.8, 0.7, 0.31, 0.38, 0.66, 0.04, -0.94, 0, -0.46,
         -0.41, -0.47, -1.3
       ],
-      "configurationSha256": "aea3c4efccf585d44c6abafc7e06fabff8cf9d1be8e382c87cc77917c708d1cd",
+      "configurationSha256": "6cc413b921ad39abb92ca6d511277d250c9d71d0a636fca21664c53aa34a9129",
       "settings": {
         "enabled": true,
         "presetId": "blues",
@@ -32970,7 +32977,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -33766,9 +33773,9 @@
       "id": "classical",
       "chainId": "classical",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -33787,7 +33794,7 @@
         0.32, 0.54, 0.49, 0.55, 0.51, -0.64, -0.52, -0.49, -0.48, -0.65, -0.03,
         0.69, 0.47, 0.37, 0.83
       ],
-      "configurationSha256": "5a9b57b85821a93fc8ffeccb7fa97be4352f7aebd6de302d438d062312a83bb1",
+      "configurationSha256": "d2d3ce2a18e94dd4976018edf728f694b321b6751c5e8cf4ab0ab130d7722850",
       "settings": {
         "enabled": true,
         "presetId": "classical",
@@ -33803,7 +33810,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -34585,9 +34592,9 @@
       "id": "orchestra",
       "chainId": "orchestra",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -34606,7 +34613,7 @@
         0, 0.1, -0.6, -0.3, 0.19, -0.4, -0.54, -0.48, -0.5, -0.5, -0.2, -0.04,
         0.62, 0.36, 0.85
       ],
-      "configurationSha256": "7ca799fe0d59e0f0fb62bca171c3cab955a252ceba2337f14d27e9cd253c45b0",
+      "configurationSha256": "a1302d6c0bd32fef21a5ccf138febb324082b4fcb90485d5b8c1663c61943096",
       "settings": {
         "enabled": true,
         "presetId": "orchestra",
@@ -34622,7 +34629,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -35402,9 +35409,9 @@
       "id": "opera",
       "chainId": "opera",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -35423,7 +35430,7 @@
         -0.9, -0.5, 0.09, 0.1, -0.39, -0.57, -0.75, 0.74, 0.53, 0.52, -0.21,
         0.48, 0.5, 0.36, 0.83
       ],
-      "configurationSha256": "7fcf8bd0791a676a28835c7b5145959d53994f18d70d8cceb010fd9e4623ded8",
+      "configurationSha256": "8974b584db7a743811dabdf1c0c2f95ebb6915a16b433ef1f94bea2973a9d6cd",
       "settings": {
         "enabled": true,
         "presetId": "opera",
@@ -35439,7 +35446,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -36229,9 +36236,9 @@
       "id": "piano",
       "chainId": "piano",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -36250,7 +36257,7 @@
         -0.2, -0.03, 0.61, 0.74, -0.29, -0.65, -0.54, -0.31, -0.59, -0.11, 0.69,
         0.5, 0.49, 0.52, 0.25
       ],
-      "configurationSha256": "1e4cc86a626999867599a3a38a62116dce19693409ee007169967fb6bd7bf719",
+      "configurationSha256": "b309eb8bab90bee752cdc4a2678f1cc5c6571824e1a5dbe845a50592ef9baba9",
       "settings": {
         "enabled": true,
         "presetId": "piano",
@@ -36266,7 +36273,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -37048,9 +37055,9 @@
       "id": "strings",
       "chainId": "strings",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -37069,7 +37076,7 @@
         -0.77, -0.57, 0.02, 0.77, 0.12, 0.37, 0.69, -0.97, -0.09, -0.24, -0.41,
         -0.66, 0.93, -0.18, 1.16
       ],
-      "configurationSha256": "a797bbea82fc6c9e0fae7702ed9cd40070f5de242a6dc01998c745d461416645",
+      "configurationSha256": "50dba7246644dc90c46252081814da8c9a1506481f9531bbc534a6bc199d1782",
       "settings": {
         "enabled": true,
         "presetId": "strings",
@@ -37085,7 +37092,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -37867,9 +37874,9 @@
       "id": "electronic",
       "chainId": "electronic",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -37888,7 +37895,7 @@
         0.82, 0.62, 0.47, 0.02, -1.42, 0.22, -0.03, -1.2, 0.04, -0.11, 0.42,
         0.14, -0.14, 0.16, 1.09
       ],
-      "configurationSha256": "31895f763ed0a2469a9246563d61d71ccd21e81bdc73ed5d6934f8661870835c",
+      "configurationSha256": "2b0e6a52c0bd5ed30d740dec41f1d851d4ace628dad712cb5becfad3e92da351",
       "settings": {
         "enabled": true,
         "presetId": "electronic",
@@ -37904,7 +37911,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -38700,9 +38707,9 @@
       "id": "edm",
       "chainId": "edm",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -38721,7 +38728,7 @@
         -0.7, -0.41, 1, 0.23, -1.67, -1.16, -1.31, -1.05, -0.66, 0.11, 0.94,
         0.79, 0.73, 0.56, 1.25
       ],
-      "configurationSha256": "e2a962c3a6bd960e1400352168585be92fc744cc218ed68cc32bceaa5441f481",
+      "configurationSha256": "9325cc5d80bf03e7a6f0f707d1fc6bcafc91b442b88cbf69f7f5de7b1249beda",
       "settings": {
         "enabled": true,
         "presetId": "edm",
@@ -38737,7 +38744,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -39533,9 +39540,9 @@
       "id": "house",
       "chainId": "house",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -39554,7 +39561,7 @@
         0.7, 0.6, 2, 1.89, 0.1, -2.38, -1.12, -1.06, -0.64, -0.65, -0.1, 0.1,
         -0.71, -1.15, -2.36
       ],
-      "configurationSha256": "178328f5cba16104f1b022b59e0e49c4f62db4224bca42fc1dec472bd02c1b0f",
+      "configurationSha256": "6ffc1a6c62938f88c5fb1f7608e3028fea19fb876a343c31b77ae771df225242",
       "settings": {
         "enabled": true,
         "presetId": "house",
@@ -39570,7 +39577,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -40366,9 +40373,9 @@
       "id": "techno",
       "chainId": "techno",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -40387,7 +40394,7 @@
         -0.8, -0.6, 1.1, 0.9, -0.3, -0.6, -1.3, -1.4, -1, -0.5, -0.1, 0.3, 0.3,
         -0.1, -0.8
       ],
-      "configurationSha256": "0ee8e147960125bd50da366f1c5ce60637a1d406433c4d177207eb8e8f7bea85",
+      "configurationSha256": "e30e420b6121bb0832724393c7127d7bfb86ee4ed9295c6797b9d994066c5778",
       "settings": {
         "enabled": true,
         "presetId": "techno",
@@ -40403,7 +40410,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -41199,9 +41206,9 @@
       "id": "trance",
       "chainId": "trance",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -41220,7 +41227,7 @@
         1.3, 1.3, 1.49, 0.31, -1.52, -1.18, -1.83, -0.39, 0.09, 0.31, -0.7,
         0.77, 0.81, 0.56, 1.27
       ],
-      "configurationSha256": "e906a2e7fb0b2b155e05bf36f06f410e698107396332eb906eca5a5f914eb177",
+      "configurationSha256": "098a641e14a921e8d7b0bd824564a42595497aee9f2dfcd1bf914455b85a0737",
       "settings": {
         "enabled": true,
         "presetId": "trance",
@@ -41236,7 +41243,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -42024,9 +42031,9 @@
       "id": "drumBass",
       "chainId": "drum-bass",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -42045,7 +42052,7 @@
         -0.63, 0.05, 0.52, -0.01, -1.27, -0.41, -0.75, -0.63, -1.16, 1.62, 0.08,
         0.46, 0.96, 0.28, -1.49
       ],
-      "configurationSha256": "f34fafb6014773094e8b68c3b533bb2f4db6845e3c7dddf15cdf5d34a191900e",
+      "configurationSha256": "af6fbf33b9731abdba793b7fdd3fe81d7ee5697f8b517369173cd038fb5d013a",
       "settings": {
         "enabled": true,
         "presetId": "drum-bass",
@@ -42061,7 +42068,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -42857,9 +42864,9 @@
       "id": "dubstep",
       "chainId": "dubstep",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -42878,7 +42885,7 @@
         -0.2, -0.1, 2.78, 2.1, -0.94, -1.48, -1.32, -0.99, -0.74, -0.46, 0.2,
         0.69, 0.6, -0.3, -1.6
       ],
-      "configurationSha256": "c99fcdcd95b702d19b9157809de7f14f112f29e41668fef5f9c82ab6691e0f8c",
+      "configurationSha256": "9cdf6032d15215d3a92eeffb31d0c6d0fe5e189f34f322b664cc689b39dab2bb",
       "settings": {
         "enabled": true,
         "presetId": "dubstep",
@@ -42894,7 +42901,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -43682,9 +43689,9 @@
       "id": "downtempo",
       "chainId": "downtempo",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -43703,7 +43710,7 @@
         2.1, 1.9, 1.8, 1.1, 0.89, 0.2, -1.26, -1.08, -0.62, -0.76, -0.61, -0.99,
         -1.42, -0.96, -2.35
       ],
-      "configurationSha256": "a73732660505a832156e6e14a6d56ebfa7c8a8a1e13dc2f624f709412cb57668",
+      "configurationSha256": "be1d26516723ec69cb42ceade92216da52bcc057fdba350042cb15618fb92293",
       "settings": {
         "enabled": true,
         "presetId": "downtempo",
@@ -43719,7 +43726,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -44515,9 +44522,9 @@
       "id": "chillout",
       "chainId": "chillout",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -44536,7 +44543,7 @@
         1.6, 1.4, 1.6, 1.6, 0.4, -1.51, -1.1, -0.63, -0.75, -0.75, -0.83, -0.76,
         0.99, 0.61, 1.28
       ],
-      "configurationSha256": "a5a7f512a39d0f483f1c0bff6152662841425629df6e6a6f3cec731c6a39c06b",
+      "configurationSha256": "2921cb1a25e94cf756753a543e9c28eef522f197b36fc0779e15729c539d00fe",
       "settings": {
         "enabled": true,
         "presetId": "chillout",
@@ -44552,7 +44559,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -45350,9 +45357,9 @@
       "id": "lofi",
       "chainId": "lofi",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -45371,7 +45378,7 @@
         -2.4, -1.3, 0.5, 1.6, 1.61, 0.95, 0.43, -0.71, -0.54, -0.4, -0.14, -0.4,
         -0.74, -0.48, -2.06
       ],
-      "configurationSha256": "6ab4c58045d607c30609d72eda7c26a4dbc3d36a3f4257cf1d4d08d7d6e87b59",
+      "configurationSha256": "c1b1836d646c3b1543a08a1a27c574b1a7afa453618bd5438355e7b5e75c6f68",
       "settings": {
         "enabled": true,
         "presetId": "lofi",
@@ -45387,7 +45394,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -46183,9 +46190,9 @@
       "id": "ambient",
       "chainId": "ambient",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -46204,7 +46211,7 @@
         0.74, 0.66, 0.51, 0.14, -0.4, -0.37, -0.3, -0.24, -0.06, -0.01, -0.83,
         0.05, 0.62, 0.75, 0.66
       ],
-      "configurationSha256": "5e16c7f30f9c53d057f09c9e096541557e3310d09bfe5b1166294c3066bbb46f",
+      "configurationSha256": "458e7745c8d817a6ba71146f09aca218da4ea4dacf11a2048a47b5a5d8d44768",
       "settings": {
         "enabled": true,
         "presetId": "ambient",
@@ -46220,7 +46227,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -47008,9 +47015,9 @@
       "id": "newAge",
       "chainId": "newAge",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -47029,7 +47036,7 @@
         0.7, 0.3, 0.2, 0.6, 0.9, 0.4, -0.1, -0.5, -1, -1.2, -1.2, -0.8, 0.2,
         0.6, 0.7
       ],
-      "configurationSha256": "36e598b930c44bd0d2a9a52a655de392eb2204dd83dc3d83256edb1ed18bb6bc",
+      "configurationSha256": "a61af13d34e131874265c500d8c399129459016c7a534327b1529815ea42dab0",
       "settings": {
         "enabled": true,
         "presetId": "newAge",
@@ -47045,7 +47052,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -47841,9 +47848,9 @@
       "id": "reggae",
       "chainId": "reggae",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -47862,7 +47869,7 @@
         2.65, 0.93, -0.72, 3, -1.36, -1.23, -0.65, -0.6, -0.08, -0.59, -0.01,
         -0.45, -0.72, -0.4, -2.23
       ],
-      "configurationSha256": "5ad7671c9281d3c3669d2177e6c0722fa8d4e541cdb3cc52a803fcc0fb534fce",
+      "configurationSha256": "a581d269a2a296a4c537df6afcc1e01b4b812a35abe47c866e383d6979954dcd",
       "settings": {
         "enabled": true,
         "presetId": "reggae",
@@ -47878,7 +47885,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -48674,9 +48681,9 @@
       "id": "dub",
       "chainId": "dub",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -48695,7 +48702,7 @@
         0.5, 0.4, 0.46, 0.26, -0.15, -0.24, -0.22, -0.17, -0.11, -0.14, -0.13,
         0.06, 0.1, 0.02, -0.14
       ],
-      "configurationSha256": "4ddf1f657c6232b5a51c6d091a9cb0bd0c155971c8e5c4880808d6ab8cc99d93",
+      "configurationSha256": "d801515b3aa7be5e774718d803b8fc3b7dc4bff148eb804eea1f911c1e455fec",
       "settings": {
         "enabled": true,
         "presetId": "dub",
@@ -48711,7 +48718,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -49507,9 +49514,9 @@
       "id": "dancehall",
       "chainId": "dancehall",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -49528,7 +49535,7 @@
         0.3, 1.1, 2.29, 0.19, -2.9, -0.89, -2.21, 0.42, 1.18, 0.6, -0.9, -0.5,
         0.1, 0.1, -0.2
       ],
-      "configurationSha256": "aa9d2014130801295985e71cbb8b2797a4a308b957af5de420ee4b5a5811d1eb",
+      "configurationSha256": "8cacf2e6ec9f3e98ca4078fae243e3838b6e67f2fc0b37ee683ab1747a3ba7cd",
       "settings": {
         "enabled": true,
         "presetId": "dancehall",
@@ -49544,7 +49551,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -50340,9 +50347,9 @@
       "id": "ska",
       "chainId": "ska",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -50361,7 +50368,7 @@
         -2.5, -0.61, 1.81, 0.1, -1.66, -1.2, -1.54, 0, 1.3, 1.49, 1.2, 0.4,
         -1.2, -1.2, -1.5
       ],
-      "configurationSha256": "af15735782e7c495a5bdb1460c237e188003e2d9439f611cddf2be520611063d",
+      "configurationSha256": "108c563f2e026b750e937ccc9d2ad8ca1895b0fa5739ee46ca81c24ee7838fbf",
       "settings": {
         "enabled": true,
         "presetId": "ska",
@@ -50377,7 +50384,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -51173,9 +51180,9 @@
       "id": "latin",
       "chainId": "latin",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -51194,7 +51201,7 @@
         -2.1, -0.3, 2.4, 0.92, -1.66, -1.24, -1.3, -1.26, -0.2, 1.17, 0.82, 0.9,
         -0.51, -0.99, -1.5
       ],
-      "configurationSha256": "4a13db2706d9885483bd8078682cc6c39dfce7cf1e57dfc8929a92f30da373bd",
+      "configurationSha256": "1e9590e05c6c2bc252f49abf706af179ea6e8913e7dd5e59157376ab7932573d",
       "settings": {
         "enabled": true,
         "presetId": "latin",
@@ -51210,7 +51217,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -52006,9 +52013,9 @@
       "id": "latinPop",
       "chainId": "latinPop",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -52027,7 +52034,7 @@
         0.5, 0.99, 1.71, -0.03, -1.67, -1.11, -1.98, -0.39, 0.19, 0.9, 1.4, 0.2,
         -0.3, 0.5, 0.2
       ],
-      "configurationSha256": "0ce2c877dcb1de2bcc6dc773c8275872e5e789aae3c4fc15d6828a4b732def47",
+      "configurationSha256": "67e84eab2f307633350f34abed5b9f724e67f35fa5ff5698f1299e06aa200d04",
       "settings": {
         "enabled": true,
         "presetId": "latinPop",
@@ -52043,7 +52050,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -52855,9 +52862,9 @@
       "id": "reggaeton",
       "chainId": "reggaeton",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -52876,7 +52883,7 @@
         3, 1.46, 1.75, -0.44, -1.6, -1.17, -1.34, -1.13, 0.11, 0.49, 0.8, 1.03,
         0.75, 0.54, -0.11
       ],
-      "configurationSha256": "8f5e03829bd71c22441e4b855b6c9cda1f7e73cdc2dcaee52385012f8f037414",
+      "configurationSha256": "5b3e117c715bc10ba92996e2860487cce032776f0627c363836a5e026e341237",
       "settings": {
         "enabled": true,
         "presetId": "reggaeton",
@@ -52892,7 +52899,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -53688,9 +53695,9 @@
       "id": "salsa",
       "chainId": "salsa",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -53709,7 +53716,7 @@
         -2, -0.5, 1.79, 1.61, -0.98, -1.25, -2.86, 0.21, 1.49, 0.5, -0.1, -0.3,
         -1, -1.5, -2.1
       ],
-      "configurationSha256": "b88ac3e75ef5552941458bd7cdbbd5752f1227efb0241da509f445f63a56354c",
+      "configurationSha256": "dcf45f4d9929056b2348c5391d97b0e3a96bec21516bc20476377b9015363759",
       "settings": {
         "enabled": true,
         "presetId": "salsa",
@@ -53725,7 +53732,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -54529,9 +54536,9 @@
       "id": "bachata",
       "chainId": "bachata",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -54550,7 +54557,7 @@
         2.2, 1.2, 0.9, 0.5, -0.8, -2.1, -1.3, -0.3, 1.1, 0.9, -0.1, -0.5, -0.8,
         -1.3, -2.2
       ],
-      "configurationSha256": "c076ea10e5df1c62a0f7846c9ba21f4fb549e2c3e8da1318ba81381ccae9921d",
+      "configurationSha256": "bc021ce8d4b1c75e46fdde3001b1eb68db213b984d8f584aafbc0877ba79e2fd",
       "settings": {
         "enabled": true,
         "presetId": "bachata",
@@ -54566,7 +54573,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -55362,9 +55369,9 @@
       "id": "merengue",
       "chainId": "merengue",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -55383,7 +55390,7 @@
         -0.8, 0, 1.5, 1.1, -0.1, -1.9, -1.2, 0.2, 0.8, 0.2, 0.3, -0.7, -0.9,
         -0.7, -1.2
       ],
-      "configurationSha256": "a1760e2eac313df5f4e84a3acb6afb567b2129e24813310195f37ab2d2aef3d4",
+      "configurationSha256": "d129893fa011e00e4d961d7d2345b1e5b6c9b7d2ae9a1feeb7b84dc32c00c729",
       "settings": {
         "enabled": true,
         "presetId": "merengue",
@@ -55399,7 +55406,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -56203,9 +56210,9 @@
       "id": "cumbia",
       "chainId": "cumbia",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -56224,7 +56231,7 @@
         -2.1, -0.3, 1.7, 2, 0.3, -2.5, -1.8, 0.4, 0.2, -0.1, -0.11, -0.6, -1.82,
         -0.91, -2.35
       ],
-      "configurationSha256": "9207427a7c22b7509f1857787edaf37d833c7ce06753a211e16ad08bc7f8b73d",
+      "configurationSha256": "b8782934da8445d4f6a1cd1e73d352c5ff869aea5a7de5854eaa3c133ececb27",
       "settings": {
         "enabled": true,
         "presetId": "cumbia",
@@ -56240,7 +56247,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -57044,9 +57051,9 @@
       "id": "bossaNova",
       "chainId": "bossaNova",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -57065,7 +57072,7 @@
         -2, -0.6, 1.4, 1.89, 1.7, -1.29, -1.13, -0.83, -0.68, -0.68, 0.3, 0.69,
         0.6, 0.2, -0.3
       ],
-      "configurationSha256": "833ff51ac5ba622ebb3cb235c965fa6a6ac96d85f29e8ddcc52ec01b2df86589",
+      "configurationSha256": "0e5e14d0a4eaf5a91ec052de3fa61039def64cdb959f38ea4f32bdeb8ce6279a",
       "settings": {
         "enabled": true,
         "presetId": "bossaNova",
@@ -57081,7 +57088,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -57885,9 +57892,9 @@
       "id": "samba",
       "chainId": "samba",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -57906,7 +57913,7 @@
         -1.3, 0.2, 1.3, 1.5, -1.1, -2.2, -1.5, 0, 0.3, -0.2, 0.4, 1.1, 0.8,
         -0.6, -2
       ],
-      "configurationSha256": "e06cf680a29778f0e38dff51778d8b3e6ccc1fb6d822e449db83d417b4c06bd3",
+      "configurationSha256": "441181d992964105c9a4519f3984479f375ab06be4e08d5d574bc77687356605",
       "settings": {
         "enabled": true,
         "presetId": "samba",
@@ -57922,7 +57929,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -58726,9 +58733,9 @@
       "id": "flamenco",
       "chainId": "flamenco",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -58747,7 +58754,7 @@
         -1.5, -0.9, -0.4, 0.6, 0.9, -0.8, -0.9, -0.1, 1.2, 1.3, 1.09, 0.3,
         -1.25, -0.69, -2.24
       ],
-      "configurationSha256": "87af1b57533e89c21f56aba206860c4c5b4206542ee4051727dc1ec57794e3f9",
+      "configurationSha256": "007d65a31e82181ed5d945f15943deae81701e3b47efdb5af2984803bd1f3383",
       "settings": {
         "enabled": true,
         "presetId": "flamenco",
@@ -58763,7 +58770,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -59567,9 +59574,9 @@
       "id": "regionalMexican",
       "chainId": "regionalMexican",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -59588,7 +59595,7 @@
         -1.7, -0.6, 1.59, 1.62, -0.9, -1.48, -1.97, 1.21, 2.09, -0.4, -0.94,
         -0.71, -1.61, -0.93, -2.67
       ],
-      "configurationSha256": "5ccb6285c7e80ca0c0af52c5d9cf7e5c44b3cc95241c187e10f6bf6df9bd3261",
+      "configurationSha256": "87b041624fd149b3997224a24bc847671ef5e0b9de95f135d2a568dba4316d7a",
       "settings": {
         "enabled": true,
         "presetId": "regionalMexican",
@@ -59604,7 +59611,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -60408,9 +60415,9 @@
       "id": "corridos",
       "chainId": "corridos",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -60429,7 +60436,7 @@
         2.1, 1.3, 1.79, 1.01, -1.24, -1.36, -1.42, -0.51, 0.01, 0.49, 0.69,
         -0.5, -1.55, -0.99, -2.63
       ],
-      "configurationSha256": "19ab5f51f4025e740c2e23519a7d96731efb705cf01474ad6752d041049be12b",
+      "configurationSha256": "1b3c55f8dba8f4e458dba046809001b612d1059ac3cb9299e684801aba08716d",
       "settings": {
         "enabled": true,
         "presetId": "corridos",
@@ -60445,7 +60452,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -61243,9 +61250,9 @@
       "id": "afrobeat",
       "chainId": "afrobeat",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -61264,7 +61271,7 @@
         -3.5, -1.1, 1.88, 1.59, -2.1, -0.85, -2.41, 2.56, 0.72, -0.27, -0.77,
         -1.48, -0.69, -0.21, 0.1
       ],
-      "configurationSha256": "66e0ead5c31b9fafbbddb7ca68ba3a4d6753c49a4d560b3f85bf0aa96a517811",
+      "configurationSha256": "ebb50606e7cb44dd46e7382309903e946fb448d5482952be4265bcd25ad490d4",
       "settings": {
         "enabled": true,
         "presetId": "afrobeat",
@@ -61280,7 +61287,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -62092,9 +62099,9 @@
       "id": "afrobeats",
       "chainId": "afrobeats",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -62113,7 +62120,7 @@
         3, 1.9, 1.6, 1, -0.17, -1.46, -1.33, -0.98, -0.63, -0.91, -0.38, 0.6,
         1.1, 1.1, 1.4
       ],
-      "configurationSha256": "012bd98d431220a4402533b027d4adca59358b5112f8c994a682fbc603ef16a4",
+      "configurationSha256": "dfeb3d76f2e5bde4a2fcac2e99e6ff17fff359db4938f24adff043b424f750d2",
       "settings": {
         "enabled": true,
         "presetId": "afrobeats",
@@ -62129,7 +62136,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -62925,9 +62932,9 @@
       "id": "amapiano",
       "chainId": "amapiano",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -62945,7 +62952,7 @@
       "gains": [
         -1, -0.4, 1.1, 2, 1.1, -1.5, -1.4, -1.2, -1, -0.4, 0, -0.3, 0.8, 0.7, 0
       ],
-      "configurationSha256": "536c8bc720710c4d0a88907e1f281c3713eed256c12af359d4ec8513a9915829",
+      "configurationSha256": "442ef4aaa5a35beec0254e65028d43b56d4c6859675d22831f595e9b97564e53",
       "settings": {
         "enabled": true,
         "presetId": "amapiano",
@@ -62961,7 +62968,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -63757,9 +63764,9 @@
       "id": "highlife",
       "chainId": "highlife",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -63778,7 +63785,7 @@
         -1.4, -0.2, 1.29, 0.3, -1.77, -0.83, -1.07, -0.64, -0.2, 1.28, 0.43,
         1.82, 0.29, 0.31, 0.3
       ],
-      "configurationSha256": "91ec37958c018c36805e924fb8783488f3a826ab6f1dd774ed79787c84607e11",
+      "configurationSha256": "0e2e44ff6b80342db5ca5c885bcbaa50469e0d68a13fd16f84cad9e9d6f6fe06",
       "settings": {
         "enabled": true,
         "presetId": "highlife",
@@ -63794,7 +63801,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -64600,9 +64607,9 @@
       "id": "world",
       "chainId": "world",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -64621,7 +64628,7 @@
         -0.3, -0.2, 0.1, 0.3, 0.1, -0.5, -0.4, 0.1, 0.3, 0.5, 0.6, 0.6, 0.6,
         0.6, 0.6
       ],
-      "configurationSha256": "9ac01d3992b6533791de5c1470d13f21a1ffe564a87cd1e26375559621e51b9e",
+      "configurationSha256": "f9faf8e1622e8327b2b62073efa394ef77a7ec40a5cda5b327a0ca8acbc9b4a1",
       "settings": {
         "enabled": true,
         "presetId": "world",
@@ -64637,7 +64644,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -65425,9 +65432,9 @@
       "id": "bollywood",
       "chainId": "bollywood",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -65446,7 +65453,7 @@
         -0.2, 0.29, 1.21, -0.51, -1.56, -1.05, -2.65, 0.44, 1.02, 0.76, 0.76,
         0.57, 0.75, 0.56, 1.25
       ],
-      "configurationSha256": "23c343b0a84ca7df1376a530d4de1217866b85d5ea2c23e673b9fefc5d3e8929",
+      "configurationSha256": "f8b9e69768864639f125627f07bf78568d37a094b97f843d8665964399cdcc19",
       "settings": {
         "enabled": true,
         "presetId": "bollywood",
@@ -65462,7 +65469,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -66266,9 +66273,9 @@
       "id": "bhangra",
       "chainId": "bhangra",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -66287,7 +66294,7 @@
         0.6, -0.3, -0.2, 0.1, 0.4, -1.6, -2.1, -1.1, 0.3, 1.4, 0.9, -0.2, -0.8,
         -1.4, -1.9
       ],
-      "configurationSha256": "27cffba2778ca689f8efa7c48c0c0763540414fc905ad188c604697193307378",
+      "configurationSha256": "79e8a8ba70c94cb54f432a04baaaef5d76493312fbd1d1a4fd4d769ec2eeddbe",
       "settings": {
         "enabled": true,
         "presetId": "bhangra",
@@ -66303,7 +66310,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -67107,9 +67114,9 @@
       "id": "indianClassical",
       "chainId": "indianClassical",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -67128,7 +67135,7 @@
         -1.2, 0.6, 0.67, 0.04, -0.98, -0.67, 0.2, 0.73, 0.64, -0.77, -0.57,
         -0.54, 0.77, 0.34, 0.91
       ],
-      "configurationSha256": "dc94e7ff2ac6d8b69cbae119b0060c6f05b19a849d023cfedc70f80ab4a79c55",
+      "configurationSha256": "aed11a360b5e810761b5e8de2fa10004f39ece674ae5fea3d6261ad773aed386",
       "settings": {
         "enabled": true,
         "presetId": "indianClassical",
@@ -67144,7 +67151,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -67926,9 +67933,9 @@
       "id": "arabicPop",
       "chainId": "arabicPop",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -67947,7 +67954,7 @@
         -1.3, -0.2, 1.39, 1.31, -0.78, -1.45, -1.43, -1.28, 1.38, 1.01, 0.09,
         -0.91, -0.09, 0, 0
       ],
-      "configurationSha256": "00ee6648ae8c55a20203184ab51b5df92e58518dae6f987844922048a670c194",
+      "configurationSha256": "51a1ace10b40d9cfacb0ec25a78025f086048bb722d076929d3cafe9b9b29189",
       "settings": {
         "enabled": true,
         "presetId": "arabicPop",
@@ -67963,7 +67970,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -68775,9 +68782,9 @@
       "id": "turkishPop",
       "chainId": "turkishPop",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -68796,7 +68803,7 @@
         -0.6, 0.3, 1.69, 0.39, -2.8, -0.98, -2.32, 1.78, 0.71, 0.98, 0.34, -1.1,
         -1.49, -1.3, -1
       ],
-      "configurationSha256": "76aab3c74bac99c82c13771a044103578dc35cf77204b4b0989e2acbdb01e0c5",
+      "configurationSha256": "76a2794cdf49ccf4be2cabf62056bbf8a79b9dd54b59e86c313030477656110d",
       "settings": {
         "enabled": true,
         "presetId": "turkishPop",
@@ -68812,7 +68819,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -69624,9 +69631,9 @@
       "id": "gospel",
       "chainId": "gospel",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -69645,7 +69652,7 @@
         -2.2, -0.2, 2.48, 1.59, -1.84, -0.93, -1.26, -0.05, 0.61, 0.69, 0.6,
         -0.3, -0.8, -0.6, -0.5
       ],
-      "configurationSha256": "2438914a76d931c01786ef214783955e5f3ba05d664a27d90c75fbfc491973d5",
+      "configurationSha256": "a5a8c9455b805ba0ae407f79d348f42e9c888a7745a645bdb2881f4376b09e84",
       "settings": {
         "enabled": true,
         "presetId": "gospel",
@@ -69661,7 +69668,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95
@@ -70457,9 +70464,9 @@
       "id": "christian",
       "chainId": "christian",
       "provenance": {
-        "nativeEngineSha256": "d036e8b064bf47364ed17fbd992b2f0fcdca2a3cd76110c2baff5eafed792713",
-        "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
-        "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
+        "nativeEngineSha256": "3cbb7a38b159b3795bd953585cbb0e6afd8ac5f96e035dffd18c3497aa49ac21",
+        "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
+        "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -70478,7 +70485,7 @@
         0.72, 0.84, 0.9, 1.49, 0.07, -1.92, -1.52, -1.12, -0.88, 0.24, 0.56,
         0.32, 0.32, 0.24, -0.16
       ],
-      "configurationSha256": "813b82fcb852e977fe144e232c712ca64d6532705be0678edf83073caed587d4",
+      "configurationSha256": "dfa5bb95ce307be0d27b977cfe0dd22309955a0d53423f75c6349329a95aabf0",
       "settings": {
         "enabled": true,
         "presetId": "christian",
@@ -70494,7 +70501,7 @@
           "profileSource": "scanned",
           "hiss": {
             "enabled": true,
-            "amount": 0.15,
+            "amount": 0.7,
             "floorDb": -6,
             "sensitivityDb": -1,
             "smoothing": 0.95

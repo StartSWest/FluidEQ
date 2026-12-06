@@ -4,9 +4,9 @@
   "method": "Offline live Graph at original levels with no level facts. Room examples use the bundled medium head.",
   "headphoneCorrection": false,
   "outputDevicesOpened": false,
-  "processingSha256": "8e3612a7aa05031d0ab47128c24f6a6f8de8d7201684392bcac9d58f8cd7288c",
-  "graphSha256": "43ed68c1da96457fe35300ab0bc0103ba1d1bdbccbf6979cb63f58fdc29a26b8",
-  "nativeMeterSha256": "50a98590f933e6a78ceb0be480cf407a31070a15e28e309a7df8fa3818cee9d0",
+  "processingSha256": "7b8fa6638a587790183a4e0a509ffff51f3b54c50b1c22050d924b4a9b2052ee",
+  "graphSha256": "a150e3d85ecdf02f8d5a6db73ed44a87ccd0f45acef2dde7cd5e9300c7624946",
+  "nativeMeterSha256": "b2b91be343bb4432abe895482138ae480806cb3574411892f4b73fce8256b212",
   "roomHeadSha256": "21fac3dffc1874a7bb86d0903cc5c5761a86734a1dcc676ad3d5ce536582e9cb",
   "manifestSha256": "cc6eb7f7ba4d3073baa024b3cb1359b54489a0a9ab3f23580664bfb0d94dec06",
   "completeCatalogue": true,
@@ -15,7 +15,7 @@
       "id": "empty",
       "group": "basic",
       "sourceGroup": "music",
-      "configurationSha256": "dc95a078c2fa8dca3e86e4762a63e81407d2639e88a52fe319983a283491126a",
+      "configurationSha256": "4536dba03dd83ab4d8e5df6ac62a86446340aba09661225921b9049af27cd885",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": false,
@@ -87,7 +87,7 @@
       "id": "balanced",
       "group": "basic",
       "sourceGroup": "music",
-      "configurationSha256": "901d13fb0284141c6fb55b526a55b113789ea6009958b022bda48f3de4521f4c",
+      "configurationSha256": "9dd5ecb3ddda8ce5e343422c0f93c25ba24a155f3ad1c647e0fa7f48a06a4a0f",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": false,
@@ -217,7 +217,7 @@
       "id": "reference",
       "group": "basic",
       "sourceGroup": "music",
-      "configurationSha256": "b8434d37988cbd1dafd5e2d9a88ba544501dedc08ba9b1b7e10d1a3bfaea752e",
+      "configurationSha256": "3d4b948a7043b719fd51ada67e9193e2c0a2af6bbf26e850fed0209027da6e5f",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": false,
@@ -305,7 +305,7 @@
       "id": "music",
       "group": "basic",
       "sourceGroup": "music",
-      "configurationSha256": "909da08fc4232dc19ab93a317433845696f803fd979d08f282520c8abf30ea38",
+      "configurationSha256": "3c3dbf1d167d0b5a94c10e5cc170808e5fa5b55a68dc9c4140e7c0a071cdc63f",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": false,
@@ -421,7 +421,7 @@
       "id": "music-room",
       "group": "basic",
       "sourceGroup": "music",
-      "configurationSha256": "fa5f3164f30ef6a419d66b236f6125fc0c316a6d02e70129b79714e1ed45c843",
+      "configurationSha256": "d406d0e492d2ad342571859986cc55ff8a92cbbde702780b3b03f9bbcc006d67",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": false,
@@ -551,7 +551,7 @@
       "id": "warm",
       "group": "basic",
       "sourceGroup": "music",
-      "configurationSha256": "563f11afcb360700b99b135baa3256a043ab5e3171516c4a31018f00a270d757",
+      "configurationSha256": "268066c84a43460f5546750055c46067ad753bd8dd9246c7430d24dd4f56e7f5",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": false,
@@ -681,7 +681,7 @@
       "id": "clarity",
       "group": "basic",
       "sourceGroup": "music",
-      "configurationSha256": "b74cfe75e75a92d1f5bd101acd433786fa51abd2bc0d8f53290d7b0a058ab80e",
+      "configurationSha256": "ad951d0c029eda65e21d5b043825e20e8e3d6c36a6686c24fac1ca8e60454cc8",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": false,
@@ -811,7 +811,7 @@
       "id": "punch",
       "group": "basic",
       "sourceGroup": "music",
-      "configurationSha256": "db0e5cba1b012c8822d434b7edefdbb2fbd954036553219c23badee5a7056c2e",
+      "configurationSha256": "fcc77269d824ef4cb80b0bc39c52721d9e78324fb46ecd65e59fb26b6caa6fb6",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": false,
@@ -941,7 +941,7 @@
       "id": "expansive",
       "group": "basic",
       "sourceGroup": "music",
-      "configurationSha256": "88fce6a7a9e5d1c23784c1fa971048c50d6830c42c612a73c4c11f8716990713",
+      "configurationSha256": "dc070fd30db392fa85c3f086412f09995efd7e06e61b1c181369c09b87f6acec",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": false,
@@ -1043,7 +1043,7 @@
       "id": "late-night",
       "group": "basic",
       "sourceGroup": "music",
-      "configurationSha256": "4872ab1fd38a7f607fa772a5a468f3d368508b2e82f8b94a9710a81722df8a97",
+      "configurationSha256": "c8f2bd48e6ce7d26fb0eca167eb4522be2f87e523fcbb9921b726920b553551f",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": false,
@@ -1173,7 +1173,7 @@
       "id": "speech",
       "group": "scene",
       "sourceGroup": "speech",
-      "configurationSha256": "5d5530af32725da879aec672b8e135678ad460effd7e0b0e20d6e93953bfd590",
+      "configurationSha256": "62b3d27798326e2ed0e2091deabe2f5e8133e08a3ff5c7ff8b803866b6beb0db",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": false,
@@ -1275,7 +1275,7 @@
       "id": "headphones",
       "group": "scene",
       "sourceGroup": "music",
-      "configurationSha256": "bc07ddb1cad4072fb2f86a94a642155aac74c0b87367fbb322937250ea31e30e",
+      "configurationSha256": "35e155df7d74274ed701a1f040aec93106ff1eba34bc7079658ed4976fa73cfa",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": false,
@@ -1405,7 +1405,7 @@
       "id": "speakers",
       "group": "scene",
       "sourceGroup": "music",
-      "configurationSha256": "75e1c40e2c0e01bba93961166057c5e8b7c2cbbdf6dcd528491371c832c9aecd",
+      "configurationSha256": "6838a1ba2808e579a5177ed804e5f6f314ef4b07cce210ce84c6a2d98d679581",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": false,
@@ -1521,7 +1521,7 @@
       "id": "laptop",
       "group": "scene",
       "sourceGroup": "music",
-      "configurationSha256": "4cfce312c19ae9d6a304ff92bb3e8bfcb387c2aff3f63ce9238f8dc7c6263b48",
+      "configurationSha256": "d2993fd2d5c72d5df5bf1bd2c080bc5759f7027686a8365aa4c354d1d4ac1129",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": false,
@@ -1651,7 +1651,7 @@
       "id": "car",
       "group": "scene",
       "sourceGroup": "music",
-      "configurationSha256": "790f1a0ab0b9b5274ac7250692f836d03cab38c9480a8b31665e7b356ab394e7",
+      "configurationSha256": "8c88f9b27597a36f70ad90511b4263257131f076724d370521339c99ea4bfa91",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": false,
@@ -1781,7 +1781,7 @@
       "id": "gaming",
       "group": "scene",
       "sourceGroup": "gaming",
-      "configurationSha256": "29eac3068ff257973f16b520724066c16b0e992e72cd632e541c2cc2ad437c19",
+      "configurationSha256": "6a89575891766bdc6bef271405a08cfd7205602156d6af6d8c4193d07a500b91",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": true,
@@ -1897,7 +1897,7 @@
       "id": "gaming-room",
       "group": "scene",
       "sourceGroup": "gaming",
-      "configurationSha256": "48dee9d959459dd7d9548c986b0ecd211d2fb03eacaa223423c3012ec321d348",
+      "configurationSha256": "7db794378424b863cfc145dcf88bd20fb24d65dfb5436fc5f9cc84736641094e",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": true,
@@ -2027,7 +2027,7 @@
       "id": "gaming-competitive",
       "group": "scene",
       "sourceGroup": "gaming",
-      "configurationSha256": "76547115fd806dd8cc6a51ff17d9a3d8a302edf88533a61a1a478516c6fb2ae0",
+      "configurationSha256": "4a0b12c41a1f8cc9364851e87869cba13f166e4e58ce127c4c8230ffb0a51cf7",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": true,
@@ -2157,7 +2157,7 @@
       "id": "movie",
       "group": "scene",
       "sourceGroup": "cinema",
-      "configurationSha256": "89796ec167a4b6fa4ebeb323639ad4715727a21f51c0089534b54b3094b8bef8",
+      "configurationSha256": "a6c7e216e9233fc9617e154aad3bfcc30e71c0d06cd61fd69662f111d12e684f",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": false,
@@ -2273,7 +2273,7 @@
       "id": "movie-room",
       "group": "scene",
       "sourceGroup": "cinema",
-      "configurationSha256": "80cc85ddfff56c372071bebc2ddc85f7e1139f52641f91ff70900d1f17d4a333",
+      "configurationSha256": "7e0a79ff9d0ef4758731541afbae36f60c46d6f2c9840974493a241c47ea8f9e",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": false,
@@ -2389,7 +2389,7 @@
       "id": "lossy-repair",
       "group": "repair",
       "sourceGroup": "repair",
-      "configurationSha256": "528423822889b8710608199ecf1c678ecf84b2d1f450c8259a8e80059a01cce8",
+      "configurationSha256": "8cd43cdb9b191669ca57b12d965097018328ed731bda62a3eeeaa280bad90416",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": false,
@@ -2505,7 +2505,7 @@
       "id": "vinyl-restore",
       "group": "repair",
       "sourceGroup": "repair",
-      "configurationSha256": "b78cfd9dd34d341216e8df57c973c5d4e9894b3e76c1c41226dbbd7f42127112",
+      "configurationSha256": "9fb1cd38f34855754b43ccdec8c28f8ff6fec4688d53cbfa5fee05ed84ac1dd7",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": false,
@@ -2524,7 +2524,7 @@
           "name": "Hotel California — Eagles",
           "origin": "https://music.apple.com/us/song/635770202",
           "sourceSha256": "1d7db240ffc4840f0a1c723ef0ad85922af586cf43d3626bd01cea6004c5175d",
-          "latencyFrames": 3152,
+          "latencyFrames": 3450,
           "dry": {
             "integratedLufs": -13.620983503,
             "maxShortTermLufs": -11.848481133,
@@ -2533,44 +2533,44 @@
             "blockRmsRangeDb": 5.192411088
           },
           "output": {
-            "integratedLufs": -14.242808191,
-            "maxShortTermLufs": -12.597106036,
-            "truePeakDbtp": -0.999889082,
-            "crestDb": 16.729350821,
-            "blockRmsRangeDb": 4.675630827
+            "integratedLufs": -14.162628154,
+            "maxShortTermLufs": -12.57136245,
+            "truePeakDbtp": -0.999999128,
+            "crestDb": 16.647117348,
+            "blockRmsRangeDb": 4.609310033
           },
-          "loudnessDeltaLu": -0.6218246880000002,
-          "limiterLossLu": 1.0533161910000004,
-          "limiterCrestLossDb": 2.581806053000001,
-          "limiterPhraseLossDb": 0.24283258899999982,
+          "loudnessDeltaLu": -0.5416446510000004,
+          "limiterLossLu": 1.0238251629999997,
+          "limiterCrestLossDb": 2.6329639640000018,
+          "limiterPhraseLossDb": 0.30075990200000025,
           "effects": [
             {
               "stage": "denoise",
-              "loudnessDeltaLu": -0.08919007000000079,
-              "peakDeltaDb": 0.00011062699999997427,
-              "crestDeltaDb": 0.08802521800000207,
-              "phraseDeltaDb": 0.07236675900000034
+              "loudnessDeltaLu": -0.009010033000000917,
+              "peakDeltaDb": 5.809999999994986e-7,
+              "crestDeltaDb": 0.005791744999999793,
+              "phraseDeltaDb": 0.0060459650000002085
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.06968343800000021,
-              "peakDeltaDb": -0.000003496000000047239,
-              "crestDeltaDb": 0.07688935000000185,
-              "phraseDeltaDb": -0.023807998999999747
+              "loudnessDeltaLu": -0.051939556000000664,
+              "peakDeltaDb": -0.000019159000000046333,
+              "crestDeltaDb": 0.05885481499999656,
+              "phraseDeltaDb": 0.0203753889999998
             },
             {
               "stage": "dimension",
-              "loudnessDeltaLu": -0.028684924000000223,
-              "peakDeltaDb": -0.000029279000000048683,
-              "crestDeltaDb": 0.014202325999999488,
-              "phraseDeltaDb": 0.030251587999999607
+              "loudnessDeltaLu": -0.031271922000000174,
+              "peakDeltaDb": -0.00003117500000004991,
+              "crestDeltaDb": 0.016050667999998325,
+              "phraseDeltaDb": 0.022573035999999824
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": 0.06074835899999975,
-              "peakDeltaDb": 0.00011062699999997427,
-              "crestDeltaDb": 0.18373416200000037,
-              "phraseDeltaDb": -0.5501950750000004
+              "loudnessDeltaLu": 0.09621365199999943,
+              "peakDeltaDb": 5.809999999994986e-7,
+              "crestDeltaDb": 0.1451540989999991,
+              "phraseDeltaDb": -0.45141382600000046
             }
           ]
         },
@@ -2579,7 +2579,7 @@
           "name": "Take Five — The Dave Brubeck Quartet",
           "origin": "https://music.apple.com/us/song/316475543",
           "sourceSha256": "1f5a28315d747a957ab62061886477db552e4411b2273df89e0a1b77bcb0f5d2",
-          "latencyFrames": 3152,
+          "latencyFrames": 3450,
           "dry": {
             "integratedLufs": -20.173838998,
             "maxShortTermLufs": -17.992393661,
@@ -2588,44 +2588,44 @@
             "blockRmsRangeDb": 9.478797894
           },
           "output": {
-            "integratedLufs": -20.337868343,
-            "maxShortTermLufs": -17.993568244,
-            "truePeakDbtp": -1.200851418,
-            "crestDb": 22.032085254,
-            "blockRmsRangeDb": 10.30742312
+            "integratedLufs": -20.392027674,
+            "maxShortTermLufs": -18.014737833,
+            "truePeakDbtp": -1.20500723,
+            "crestDb": 22.057285257,
+            "blockRmsRangeDb": 10.402096516
           },
-          "loudnessDeltaLu": -0.16402934499999944,
+          "loudnessDeltaLu": -0.21818867600000047,
           "limiterLossLu": 0,
-          "limiterCrestLossDb": 0,
-          "limiterPhraseLossDb": -1.0999999133787242e-8,
+          "limiterCrestLossDb": 5.949999994925292e-7,
+          "limiterPhraseLossDb": 1.000000082740371e-9,
           "effects": [
             {
               "stage": "denoise",
-              "loudnessDeltaLu": -0.0388532469999987,
-              "peakDeltaDb": -0.002435242000000004,
-              "crestDeltaDb": 0.021589285999997543,
-              "phraseDeltaDb": 0.07738284299999876
+              "loudnessDeltaLu": -0.09301257799999973,
+              "peakDeltaDb": -0.006591054000000041,
+              "crestDeltaDb": 0.04678928899999946,
+              "phraseDeltaDb": 0.17205623899999978
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.005610222000001386,
-              "peakDeltaDb": 0.1567723889999999,
-              "crestDeltaDb": 0.170584268999999,
-              "phraseDeltaDb": 0.054652346999999324
+              "loudnessDeltaLu": -0.005676753999999562,
+              "peakDeltaDb": 0.15758030099999987,
+              "crestDeltaDb": 0.17147116699999998,
+              "phraseDeltaDb": 0.056345589000001084
             },
             {
               "stage": "dimension",
-              "loudnessDeltaLu": -0.2098730979999992,
-              "peakDeltaDb": -0.03222218600000004,
-              "crestDeltaDb": 0.17404854699999817,
-              "phraseDeltaDb": 0.2316892949999989
+              "loudnessDeltaLu": -0.20808012200000192,
+              "peakDeltaDb": -0.03460394400000011,
+              "crestDeltaDb": 0.17065175900000185,
+              "phraseDeltaDb": 0.23334507700000096
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": -0.22531929200000178,
-              "peakDeltaDb": 0.682043975,
-              "crestDeltaDb": 1.1674946449999979,
-              "phraseDeltaDb": 0.14935460599999928
+              "loudnessDeltaLu": -0.24139169900000113,
+              "peakDeltaDb": 0.6872017129999999,
+              "crestDeltaDb": 1.1780483749999995,
+              "phraseDeltaDb": 0.18969294100000056
             }
           ]
         }
@@ -2635,7 +2635,7 @@
       "id": "tape-restore",
       "group": "repair",
       "sourceGroup": "repair",
-      "configurationSha256": "60b4b39e851606e5bea3b6f299f75049fd8473c1a7b39b9e7d01abe803d5abd9",
+      "configurationSha256": "9fe68ec22b47bd3b4848806cbda058706b5edac096bebfad48144b2b632b2d92",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": false,
@@ -2643,7 +2643,7 @@
       "maximizer": {
         "enabled": true,
         "presetId": "tape",
-        "driveDb": 0.75,
+        "driveDb": 0.7,
         "ceilingDb": -1,
         "lookAheadMs": 5,
         "releaseMs": 100
@@ -2663,44 +2663,44 @@
             "blockRmsRangeDb": 5.192411088
           },
           "output": {
-            "integratedLufs": -13.594351237,
-            "maxShortTermLufs": -11.937777316,
-            "truePeakDbtp": -0.999998547,
-            "crestDb": 16.312075186,
-            "blockRmsRangeDb": 4.373181175
+            "integratedLufs": -13.564015463,
+            "maxShortTermLufs": -11.920303283,
+            "truePeakDbtp": -0.999999709,
+            "crestDb": 16.282341424,
+            "blockRmsRangeDb": 4.317894202
           },
-          "loudnessDeltaLu": 0.026632266000000016,
-          "limiterLossLu": 1.2354462589999997,
-          "limiterCrestLossDb": 2.402212538999997,
-          "limiterPhraseLossDb": 0.1856337159999999,
+          "loudnessDeltaLu": 0.05696803999999922,
+          "limiterLossLu": 1.233344979,
+          "limiterCrestLossDb": 2.3796741200000007,
+          "limiterPhraseLossDb": 0.24682117700000017,
           "effects": [
             {
               "stage": "denoise",
-              "loudnessDeltaLu": -0.0700230279999996,
-              "peakDeltaDb": 5.809999999994986e-7,
-              "crestDeltaDb": 0.06473864000000162,
-              "phraseDeltaDb": 0.08350795700000013
+              "loudnessDeltaLu": -0.015698036999999943,
+              "peakDeltaDb": 0,
+              "crestDeltaDb": 0.010795010999999022,
+              "phraseDeltaDb": 0.022294617000000017
             },
             {
               "stage": "exciter",
-              "loudnessDeltaLu": -0.12398418499999941,
-              "peakDeltaDb": 0.0000011619999999989972,
-              "crestDeltaDb": 0.10104188600000086,
-              "phraseDeltaDb": 0.07887381000000016
+              "loudnessDeltaLu": -0.1255887540000007,
+              "peakDeltaDb": 0,
+              "crestDeltaDb": 0.1021974219999997,
+              "phraseDeltaDb": 0.06751493999999969
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.025869762999999324,
-              "peakDeltaDb": 0.0000011619999999989972,
-              "crestDeltaDb": 0.027271249000001774,
-              "phraseDeltaDb": 0.15312166699999974
+              "loudnessDeltaLu": -0.02960916299999994,
+              "peakDeltaDb": 0,
+              "crestDeltaDb": 0.030899064999999837,
+              "phraseDeltaDb": 0.1443531870000001
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": 0.49031318699999993,
-              "peakDeltaDb": 0.0000011619999999989972,
-              "crestDeltaDb": 0.03556410600000248,
-              "phraseDeltaDb": -0.5276185010000001
+              "loudnessDeltaLu": 0.49032473399999965,
+              "peakDeltaDb": 0,
+              "crestDeltaDb": 0.03259436699999796,
+              "phraseDeltaDb": -0.39421748300000026
             }
           ]
         },
@@ -2718,44 +2718,44 @@
             "blockRmsRangeDb": 9.478797894
           },
           "output": {
-            "integratedLufs": -19.272298329,
-            "maxShortTermLufs": -17.118222777,
-            "truePeakDbtp": -1.000300636,
-            "crestDb": 21.149350562,
-            "blockRmsRangeDb": 10.385624321
+            "integratedLufs": -19.411698931,
+            "maxShortTermLufs": -17.19358605,
+            "truePeakDbtp": -1.000283443,
+            "crestDb": 21.252365956,
+            "blockRmsRangeDb": 10.543456195
           },
-          "loudnessDeltaLu": 0.9015406689999992,
-          "limiterLossLu": 0.09042541300000195,
-          "limiterCrestLossDb": 0.8490899600000006,
-          "limiterPhraseLossDb": -0.03290812800000076,
+          "loudnessDeltaLu": 0.7621400670000007,
+          "limiterLossLu": 0.08597693600000156,
+          "limiterCrestLossDb": 0.8003466279999998,
+          "limiterPhraseLossDb": -0.03096436999999952,
           "effects": [
             {
               "stage": "denoise",
-              "loudnessDeltaLu": -0.05813558700000243,
-              "peakDeltaDb": 0.000005360999999926008,
-              "crestDeltaDb": 0.03371351499999875,
-              "phraseDeltaDb": 0.13765117500000024
+              "loudnessDeltaLu": -0.152382008,
+              "peakDeltaDb": 0.000006372999999948448,
+              "crestDeltaDb": 0.09161277299999782,
+              "phraseDeltaDb": 0.29725405899999835
             },
             {
               "stage": "exciter",
-              "loudnessDeltaLu": 0.0390451039999995,
-              "peakDeltaDb": -0.00030092699999995087,
-              "crestDeltaDb": -0.04242495200000107,
-              "phraseDeltaDb": -0.11885288100000047
+              "loudnessDeltaLu": 0.03362736400000088,
+              "peakDeltaDb": -0.00028373400000003546,
+              "crestDeltaDb": -0.03422569600000003,
+              "phraseDeltaDb": -0.11334403700000095
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.006646615000001077,
-              "peakDeltaDb": -0.000023171999999904713,
-              "crestDeltaDb": 0.01442085299999718,
-              "phraseDeltaDb": 0.028968751000000736
+              "loudnessDeltaLu": -0.006828336000001656,
+              "peakDeltaDb": -0.000022667999999947952,
+              "crestDeltaDb": 0.014689690999997396,
+              "phraseDeltaDb": 0.03038176099999923
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": 0.20483830399999903,
-              "peakDeltaDb": 0.11282212400000002,
-              "crestDeltaDb": 0.2114245429999997,
-              "phraseDeltaDb": 0.8741629470000003
+              "loudnessDeltaLu": 0.18445992899999908,
+              "peakDeltaDb": 0.2130909219999999,
+              "crestDeltaDb": 0.3265329109999975,
+              "phraseDeltaDb": 0.9099537229999992
             }
           ]
         }
@@ -2793,44 +2793,44 @@
             "blockRmsRangeDb": 3.785600176
           },
           "output": {
-            "integratedLufs": -26.107138037,
-            "maxShortTermLufs": -25.44113027,
-            "truePeakDbtp": -14.185674899,
-            "crestDb": 14.452470779,
-            "blockRmsRangeDb": 3.813401571
+            "integratedLufs": -26.092015517,
+            "maxShortTermLufs": -25.420912151,
+            "truePeakDbtp": -14.185675562,
+            "crestDb": 14.437113347,
+            "blockRmsRangeDb": 3.783076727
           },
-          "loudnessDeltaLu": 0.607086271,
-          "limiterLossLu": 1.000000082740371e-9,
+          "loudnessDeltaLu": 0.6222087909999985,
+          "limiterLossLu": 0,
           "limiterCrestLossDb": 0,
-          "limiterPhraseLossDb": 9.99999993922529e-9,
+          "limiterPhraseLossDb": -2.000000165480742e-9,
           "effects": [
             {
               "stage": "denoise",
-              "loudnessDeltaLu": -0.015092441000000179,
-              "peakDeltaDb": 0.0000033139999988662794,
-              "crestDeltaDb": 0.01535056300000015,
-              "phraseDeltaDb": 0.030271373999999796
+              "loudnessDeltaLu": 0.00003007899999829533,
+              "peakDeltaDb": 0.0000026509999990764754,
+              "crestDeltaDb": -0.00000686899999990942,
+              "phraseDeltaDb": -0.00005347000000011093
             },
             {
               "stage": "deEsser",
-              "loudnessDeltaLu": -0.04774458300000006,
-              "peakDeltaDb": -0.0006540929999996337,
-              "crestDeltaDb": 0.017551669999999575,
-              "phraseDeltaDb": 0.02614141400000003
+              "loudnessDeltaLu": -0.047568087999998454,
+              "peakDeltaDb": -0.0006537059999995876,
+              "crestDeltaDb": 0.017483318000000025,
+              "phraseDeltaDb": 0.025563350000000096
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.011089807999997703,
-              "peakDeltaDb": -0.1092265819999998,
-              "crestDeltaDb": -0.09694157000000025,
-              "phraseDeltaDb": 0.0026991779999998577
+              "loudnessDeltaLu": -0.011095076000000148,
+              "peakDeltaDb": -0.10922707799999998,
+              "crestDeltaDb": -0.09693741899999964,
+              "phraseDeltaDb": 0.00271789999999994
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": -0.2124942059999988,
-              "peakDeltaDb": -0.5185434129999997,
-              "crestDeltaDb": -0.2425997510000002,
-              "phraseDeltaDb": 0.027193703000000014
+              "loudnessDeltaLu": -0.21316540600000167,
+              "peakDeltaDb": -0.5185438760000007,
+              "crestDeltaDb": -0.24202038399999992,
+              "phraseDeltaDb": -0.0006303139999999097
             }
           ]
         },
@@ -2848,44 +2848,44 @@
             "blockRmsRangeDb": 8.078767318
           },
           "output": {
-            "integratedLufs": -19.783643572,
-            "maxShortTermLufs": -18.676152283,
-            "truePeakDbtp": -1.444070371,
-            "crestDb": 21.04328906,
-            "blockRmsRangeDb": 8.53740915
+            "integratedLufs": -19.770409569,
+            "maxShortTermLufs": -18.665678305,
+            "truePeakDbtp": -1.422410179,
+            "crestDb": 21.04937743,
+            "blockRmsRangeDb": 8.5485075
           },
-          "loudnessDeltaLu": 1.9870108339999994,
-          "limiterLossLu": -3.000000248221113e-9,
-          "limiterCrestLossDb": 2.000000165480742e-9,
-          "limiterPhraseLossDb": 1.899999979571021e-8,
+          "loudnessDeltaLu": 2.000244836999997,
+          "limiterLossLu": 1.000000082740371e-9,
+          "limiterCrestLossDb": 6.110000008163752e-7,
+          "limiterPhraseLossDb": -2.6999998681276338e-8,
           "effects": [
             {
               "stage": "denoise",
-              "loudnessDeltaLu": -0.013247946999999982,
-              "peakDeltaDb": -0.02166755500000006,
-              "crestDeltaDb": -0.006087282999999388,
-              "phraseDeltaDb": -0.011184571999999449
+              "loudnessDeltaLu": -0.000013944000002652501,
+              "peakDeltaDb": -0.000007363000000149,
+              "crestDeltaDb": 0.0000010870000011209413,
+              "phraseDeltaDb": -0.0000862220000001912
             },
             {
               "stage": "deEsser",
-              "loudnessDeltaLu": -0.0035609229999984393,
+              "loudnessDeltaLu": -0.003548898000001799,
               "peakDeltaDb": 0,
-              "crestDeltaDb": 0.0015265189999986717,
-              "phraseDeltaDb": 0.029338259000001088
+              "crestDeltaDb": 0.0015214850000013769,
+              "phraseDeltaDb": 0.02931656500000024
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.0023034419999987676,
-              "peakDeltaDb": 0.29477022799999997,
-              "crestDeltaDb": 0.27672306499999877,
-              "phraseDeltaDb": 0.007668988000000709
+              "loudnessDeltaLu": -0.0023014070000009212,
+              "peakDeltaDb": 0.295260356,
+              "crestDeltaDb": 0.2760290689999998,
+              "phraseDeltaDb": 0.007652157999999076
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": 1.1096952800000004,
-              "peakDeltaDb": 2.175273868,
-              "crestDeltaDb": 1.1808663069999987,
-              "phraseDeltaDb": 0.44998193099999995
+              "loudnessDeltaLu": 1.109273468999998,
+              "peakDeltaDb": 2.1901068759999998,
+              "crestDeltaDb": 1.1933913390000015,
+              "phraseDeltaDb": 0.4674863029999994
             }
           ]
         }
@@ -2923,44 +2923,44 @@
             "blockRmsRangeDb": 3.785600176
           },
           "output": {
-            "integratedLufs": -25.926631367,
-            "maxShortTermLufs": -25.267912297,
-            "truePeakDbtp": -13.911661343,
-            "crestDb": 14.516843166,
-            "blockRmsRangeDb": 4.056698743
+            "integratedLufs": -25.913514764,
+            "maxShortTermLufs": -25.250548964,
+            "truePeakDbtp": -13.911660979,
+            "crestDb": 14.503526907,
+            "blockRmsRangeDb": 4.038531031
           },
-          "loudnessDeltaLu": 0.7875929409999998,
-          "limiterLossLu": 0,
-          "limiterCrestLossDb": -0.000001283999999657226,
-          "limiterPhraseLossDb": -7.999999773744548e-9,
+          "loudnessDeltaLu": 0.800709544,
+          "limiterLossLu": -4.000000330961484e-9,
+          "limiterCrestLossDb": 6.460000001595745e-7,
+          "limiterPhraseLossDb": -2.9999993600426933e-9,
           "effects": [
             {
               "stage": "denoise",
-              "loudnessDeltaLu": -0.013195180000000306,
-              "peakDeltaDb": 0.000002720999999539231,
-              "crestDeltaDb": 0.013350570000000062,
-              "phraseDeltaDb": 0.018201727000000112
+              "loudnessDeltaLu": -0.0000785770000000241,
+              "peakDeltaDb": 0.0000030849999994586597,
+              "crestDeltaDb": 0.00003431100000028664,
+              "phraseDeltaDb": 0.00003401499999977631
             },
             {
               "stage": "deEsser",
-              "loudnessDeltaLu": -0.028508911999999498,
-              "peakDeltaDb": 0.002761349000000024,
-              "crestDeltaDb": 0.013504822999999888,
-              "phraseDeltaDb": -0.010548883000000231
+              "loudnessDeltaLu": -0.02847909499999801,
+              "peakDeltaDb": 0.002762273000000093,
+              "crestDeltaDb": 0.013494128999999688,
+              "phraseDeltaDb": -0.01054708900000012
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.011003406000000382,
-              "peakDeltaDb": -0.2502911100000009,
-              "crestDeltaDb": -0.23887623800000135,
-              "phraseDeltaDb": 0.0115786120000001
+              "loudnessDeltaLu": -0.011007300999999359,
+              "peakDeltaDb": -0.2502902990000013,
+              "crestDeltaDb": -0.23887153100000091,
+              "phraseDeltaDb": 0.011581446000000106
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": 0.603325366,
-              "peakDeltaDb": 0.40630142599999886,
-              "crestDeltaDb": -0.171178127000001,
-              "phraseDeltaDb": 0.268768696
+              "loudnessDeltaLu": 0.6030005660000022,
+              "peakDeltaDb": 0.4063019239999992,
+              "crestDeltaDb": -0.17087044600000034,
+              "phraseDeltaDb": 0.2528303399999996
             }
           ]
         },
@@ -2978,44 +2978,44 @@
             "blockRmsRangeDb": 8.078767318
           },
           "output": {
-            "integratedLufs": -20.101285219,
-            "maxShortTermLufs": -19.063640727,
-            "truePeakDbtp": -3.036972154,
-            "crestDb": 19.650688386,
-            "blockRmsRangeDb": 7.715789376
+            "integratedLufs": -20.089704983,
+            "maxShortTermLufs": -19.055085476,
+            "truePeakDbtp": -3.03574381,
+            "crestDb": 19.640202385,
+            "blockRmsRangeDb": 7.716626727
           },
-          "loudnessDeltaLu": 1.6693691869999974,
-          "limiterLossLu": 0.04737668900000003,
-          "limiterCrestLossDb": 0.408211455,
-          "limiterPhraseLossDb": 0.2814989189999997,
+          "loudnessDeltaLu": 1.6809494229999977,
+          "limiterLossLu": 0.04789657599999941,
+          "limiterCrestLossDb": 0.4120736150000006,
+          "limiterPhraseLossDb": 0.28544558999999925,
           "effects": [
             {
               "stage": "denoise",
-              "loudnessDeltaLu": -0.01151781000000085,
-              "peakDeltaDb": -0.0012291950000000718,
-              "crestDeltaDb": 0.010423045999999658,
-              "phraseDeltaDb": -0.0008578940000001367
+              "loudnessDeltaLu": 0.00006242599999950471,
+              "peakDeltaDb": -8.510000002459606e-7,
+              "crestDeltaDb": -0.0000629550000006418,
+              "phraseDeltaDb": -0.000020542999999761946
             },
             {
               "stage": "deEsser",
-              "loudnessDeltaLu": -0.0006567190000019707,
-              "peakDeltaDb": 0.000016685999999932477,
-              "crestDeltaDb": 0.0003976209999976277,
-              "phraseDeltaDb": 0.0034424949999998233
+              "loudnessDeltaLu": -0.0006549309999996922,
+              "peakDeltaDb": 0.000015907999999953404,
+              "crestDeltaDb": 0.0003962979999982963,
+              "phraseDeltaDb": 0.0034309770000007234
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.022982132000002764,
-              "peakDeltaDb": 0.04597174799999992,
-              "crestDeltaDb": 0.06333610899999798,
-              "phraseDeltaDb": -0.1605296049999998
+              "loudnessDeltaLu": -0.023231194000000954,
+              "peakDeltaDb": 0.045465366000000174,
+              "crestDeltaDb": 0.06273716899999826,
+              "phraseDeltaDb": -0.16332303599999953
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": 1.4381090929999978,
-              "peakDeltaDb": 1.2310615170000005,
-              "crestDeltaDb": -0.21031483900000225,
-              "phraseDeltaDb": -0.37136241900000044
+              "loudnessDeltaLu": 1.4376702590000008,
+              "peakDeltaDb": 1.2265969,
+              "crestDeltaDb": -0.2148075750000018,
+              "phraseDeltaDb": -0.364345812999999
             }
           ]
         }
@@ -3025,7 +3025,7 @@
       "id": "game-pinpoint",
       "group": "gaming",
       "sourceGroup": "gaming",
-      "configurationSha256": "80d2bd2730f1fbf525310facbe33fc3ea755f6498a475aec79c3ea7d48df8647",
+      "configurationSha256": "04fcdec12ef3d452517dfc9bb234c29a687c3ccab59daad91db14a434e51b782",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": true,
@@ -3141,7 +3141,7 @@
       "id": "game-blast",
       "group": "gaming",
       "sourceGroup": "gaming",
-      "configurationSha256": "87899321f46ece06b2cfd4b7fd1245ef7638936f6f986561eda1a118718e3bc0",
+      "configurationSha256": "7e1481050608586ad5a2c509d995fad3c8722133549d5d613ca9f9852f36135d",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": true,
@@ -3257,7 +3257,7 @@
       "id": "game-stealth",
       "group": "gaming",
       "sourceGroup": "gaming",
-      "configurationSha256": "bbf56438df2b292d9eba7649b99efba055d197c4e11407af4fbd2219f978c546",
+      "configurationSha256": "e9f4e216e9c1ecc700e7a381dcc66d60c1391f0612726b626eae45482185e67b",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": true,
@@ -3373,7 +3373,7 @@
       "id": "game-cinematic",
       "group": "gaming",
       "sourceGroup": "gaming",
-      "configurationSha256": "fde742782ccffb4188fdcb973d57a941bc0542bae8a83c70a5d793ab7310bcd3",
+      "configurationSha256": "a9acf8ff6d3508700a7d5ad985998d70a5d99b430fb3cdca4b826d4f931d3ffc",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": true,
@@ -3489,7 +3489,7 @@
       "id": "game-dread",
       "group": "gaming",
       "sourceGroup": "gaming",
-      "configurationSha256": "c1663b9f873fce04032406eba85d243723b8fd98739ddb6c98327603af0fdeb6",
+      "configurationSha256": "bae29f588700084f226cfa1a63b3a5754b4076512afe6aef58a6ebbc6a3fe1db",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": true,
@@ -3605,7 +3605,7 @@
       "id": "game-topdown",
       "group": "gaming",
       "sourceGroup": "gaming",
-      "configurationSha256": "3b80293782e7b75cfd48a02d83ad7b547a67ed8c04495b1690f4e043284aa0c1",
+      "configurationSha256": "5f0d2e7ce8570d58efb4d53aace1708e3aab325c15aff324997cf11c833427c0",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": true,
@@ -3721,7 +3721,7 @@
       "id": "game-worlds",
       "group": "gaming",
       "sourceGroup": "gaming",
-      "configurationSha256": "f977c1b0d9a79c58d088addc9bae04c5ab1be2661c375fe7a3d6d32e90765916",
+      "configurationSha256": "9ea4144573112fc06e4c55f5fc8c77ed29050545f919896cbbe4f8ef0a32d42d",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": true,
@@ -3837,7 +3837,7 @@
       "id": "game-speed",
       "group": "gaming",
       "sourceGroup": "gaming",
-      "configurationSha256": "0ef6b5588584f1ff4a782b3b01bc9a37c7808edc28a38d271b1fd7bdf85540cd",
+      "configurationSha256": "bed67b87c71df6f74c374e92de908b75ef26dd389759ba5f8a2337093324792f",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": true,
@@ -3953,7 +3953,7 @@
       "id": "game-impact",
       "group": "gaming",
       "sourceGroup": "gaming",
-      "configurationSha256": "10ff9b59b5fad0a13de81d991f892387874aa49a4102d30836014620bd291b8b",
+      "configurationSha256": "2f7ea1a9e0f4f9050dba811000cdde47ae6709a9f22d8934b1dcf3c599ad2fa2",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": true,
@@ -4069,7 +4069,7 @@
       "id": "game-night",
       "group": "gaming",
       "sourceGroup": "gaming",
-      "configurationSha256": "20d8e96c1316436f37c805335476f7afbd4cc464c42f5491dfe69cb334c52f83",
+      "configurationSha256": "a4ead9449e00129ae74d1f2f1b97635db2be5cca5f4dab61bfa89d47786e524b",
       "normalizerMode": "off",
       "adaptiveMaster": false,
       "gameMode": true,
