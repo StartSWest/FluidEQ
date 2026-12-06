@@ -320,6 +320,8 @@ const studio = {
     'Diese Szene wurde gerade eben erneut veröffentlicht. Versuchen Sie es noch einmal, dann geht sie als nächste Version hinaus.',
   'studio.publish.packDiffers':
     'Es wurde nichts veröffentlicht: Die Galerie hat diese Szene anders gelesen, als sie hier läuft. Aktualisieren Sie FluidEQ und veröffentlichen Sie erneut; wenn es wieder passiert, senden Sie einen Fehlerbericht.',
+  'studio.publish.worldWords':
+    'Nichts wurde veröffentlicht: Einen Schriftzug in der 3D-Welt einer Szene kann die Galerie noch nicht annehmen. Entfernen Sie den Schriftzug aus der 3D-Welt, um jetzt zu veröffentlichen, oder behalten Sie ihn und veröffentlichen Sie später.',
   'studio.publish.takenDown':
     'FluidEQ hat diese Szene aus der Galerie entfernt, daher nimmt sie keine neue Version an. Sie kann nur unverändert zurückkehren, wenn FluidEQ sie wiederherstellt.',
   'studio.publish.deleted':
@@ -410,6 +412,8 @@ const studio = {
     'Die Szene konnte nicht exportiert werden. Versuchen Sie es erneut.',
   'studio.export.officialCopy':
     'Diese Szene ist größtenteils eine von FluidEQ. Holen Sie sich gern Ideen daraus, aber machen Sie die Szene zu Ihrer eigenen, bevor Sie sie exportieren.',
+  'studio.export.worldWords':
+    'Nichts wurde exportiert: Szenendateien können noch keinen Schriftzug in einer 3D-Welt enthalten. Entfernen Sie den Schriftzug aus der 3D-Welt, um jetzt zu exportieren, oder behalten Sie ihn und exportieren Sie später.',
   'studio.inspect.title': 'Eine FluidEQ-Szene zum Hineinschauen',
   'studio.inspect.body':
     'Sehen Sie, wie sie gemacht ist, und holen Sie sich Ideen für Ihre eigenen Szenen. Probieren Sie hier jede Änderung aus; sie kann nicht zu Ihren Darstellungen hinzugefügt, veröffentlicht oder exportiert werden.',
@@ -1072,6 +1076,7 @@ const studio = {
   'studio.edit.kind.model': '3D-Modell',
   'studio.edit.kind.light': 'Licht',
   'studio.edit.kind.group': 'Gruppe',
+  'studio.edit.kind.words': 'Schriftzug',
   'studio.edit.unnamed': '{kind} {number}',
   'studio.edit.hide': 'Ausblenden',
   'studio.edit.rename': 'Umbenennen',

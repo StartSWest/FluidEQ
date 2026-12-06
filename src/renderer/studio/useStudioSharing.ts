@@ -31,6 +31,7 @@ const EXPORT_FAILURES: Record<string, TranslationKey> = {
   unconfirmed: 'store.error.unconfirmed',
   'no-build': 'studio.export.refused',
   'official-copy': 'studio.export.officialCopy',
+  'world-words': 'studio.export.worldWords',
   'inspect-only': 'studio.inspect.locked',
   server: 'studio.export.failed',
 };

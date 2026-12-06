@@ -11,6 +11,7 @@ import {
   type IScenePackEnvelope,
 } from '../../common/scenePacks';
 import storedScenePack from '../../common/sceneStoredPack';
+import { worldHasWords, worldKeptWhole } from '../../common/sceneWorldKept';
 import { verifyMemberSceneEnvelope } from '../scenePackVerify';
 
 /**
@@ -42,6 +43,11 @@ export type TExportFailure =
   | 'refused'
   /** Most of the scene is one of FluidEQ's own, which is only to learn from. */
   | 'official-copy'
+  /**
+   * The scene has words in its 3D world, which the server cannot sign yet:
+   * no file is written without them.
+   */
+  | 'world-words'
   | 'server';
 
 export type TSignOutcome =
@@ -54,7 +60,12 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 /** The refusal's word, and a block's end and scope when it carries one. */
 const refusalOf = async (
   response: Response,
-): Promise<{ word: string; blockedUntil?: string; blockScope?: unknown }> => {
+): Promise<{
+  word: string;
+  reason?: string;
+  blockedUntil?: string;
+  blockScope?: unknown;
+}> => {
   try {
     const body: unknown = await response.json();
     if (!isRecord(body)) {
@@ -62,6 +73,7 @@ const refusalOf = async (
     }
     return {
       word: typeof body.error === 'string' ? body.error : '',
+      ...(typeof body.reason === 'string' ? { reason: body.reason } : {}),
       ...(typeof body.blockedUntil === 'string' &&
       Number.isFinite(Date.parse(body.blockedUntil))
         ? { blockedUntil: body.blockedUntil, blockScope: body.blockScope }
@@ -104,7 +116,8 @@ export const signMemberScene = async ({
     return { ok: false, reason: 'signed-out' };
   }
   if (!response.ok) {
-    const { word, blockedUntil, blockScope } = await refusalOf(response);
+    const { word, reason, blockedUntil, blockScope } =
+      await refusalOf(response);
     if (response.status === 403 && word === 'banned' && blockedUntil) {
       return {
         ok: false,
@@ -130,6 +143,14 @@ export const signMemberScene = async ({
     if (response.status === 422 && word === 'official_copy') {
       return { ok: false, reason: 'official-copy' };
     }
+    // A world the server would lose an object of, or read as nothing at all:
+    // a world of words alone, to a server whose reader knows no words.
+    if (
+      response.status === 422 &&
+      (reason === 'world-dropped' || reason === 'bad-world')
+    ) {
+      return { ok: false, reason: lostFromWorld(pack) };
+    }
     if (response.status === 422 || response.status === 413) {
       return { ok: false, reason: 'refused' };
     }
@@ -144,11 +165,41 @@ export const signMemberScene = async ({
   const envelope = isRecord(body) ? body.envelope : undefined;
   // What came back must be a member file the app itself would import — a
   // server answering with something else is not a success.
-  if (!isScenePackEnvelope(envelope) || !verifyMemberSceneEnvelope(envelope)) {
+  if (!isScenePackEnvelope(envelope)) {
     return { ok: false, reason: 'server' };
+  }
+  const payload = verifyMemberSceneEnvelope(envelope);
+  if (!payload) {
+    return { ok: false, reason: 'server' };
+  }
+  // The server signs the world its own reader rebuilt. One that does not
+  // know a kind of object signs the rest without a word, and a file written
+  // from it would lose that object for good: what was sent is counted
+  // against what came back, and nothing is written short.
+  if (!worldKeptWhole(storedScenePack(pack).world, signedWorldOf(payload))) {
+    return { ok: false, reason: lostFromWorld(pack) };
   }
   return { ok: true, envelope };
 };
+
+/** The world inside a signed payload, as the JSON holds it. */
+const signedWorldOf = (payload: string): unknown => {
+  try {
+    const parsed: unknown = JSON.parse(payload);
+    return isRecord(parsed) && isRecord(parsed.pack)
+      ? parsed.pack.world
+      : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+/**
+ * Why a world came back short, or would have: its words, which no server
+ * read before them, or something it should never lose.
+ */
+const lostFromWorld = (pack: IScenePack): TExportFailure =>
+  worldHasWords(pack.world) ? 'world-words' : 'refused';
 
 export type TReadFailure = 'unreadable' | 'changed';
 

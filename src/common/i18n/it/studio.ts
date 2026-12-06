@@ -317,6 +317,8 @@ const studio = {
     'Questa scena è stata pubblicata di nuovo poco fa. Riprova e uscirà come versione successiva.',
   'studio.publish.packDiffers':
     'Non è stato pubblicato nulla: la galleria ha letto questa scena in modo diverso da come appare qui. Aggiorna FluidEQ e pubblica di nuovo; se succede ancora, invia una segnalazione di bug.',
+  'studio.publish.worldWords':
+    'Non è stato pubblicato nulla: la galleria non accetta ancora scritte nel mondo 3D di una scena. Togli la scritta dal mondo 3D per pubblicare ora, oppure tienila e pubblica più tardi.',
   'studio.publish.takenDown':
     'FluidEQ ha ritirato questa scena dalla galleria, quindi non accetta nuove versioni. Può tornare solo com’era, se FluidEQ la ripristina.',
   'studio.publish.deleted':
@@ -403,6 +405,8 @@ const studio = {
   'studio.export.failed': 'Non è stato possibile esportare la scena. Riprova.',
   'studio.export.officialCopy':
     'Questa scena è in gran parte una di quelle di FluidEQ. Prendi pure idee, ma rendi la scena tua prima di esportarla.',
+  'studio.export.worldWords':
+    'Non è stato esportato nulla: i file delle scene non possono ancora contenere scritte in un mondo 3D. Togli la scritta dal mondo 3D per esportare ora, oppure tienila ed esporta più tardi.',
   'studio.inspect.title': 'Una scena di FluidEQ, da guardare dentro',
   'studio.inspect.body':
     'Scopri come è fatta e prendi idee per le tue scene. Prova qui tutte le modifiche che vuoi; non si può aggiungere ai tuoi aspetti, pubblicare o esportare.',
@@ -1055,6 +1059,7 @@ const studio = {
   'studio.edit.kind.model': 'Modello 3D',
   'studio.edit.kind.light': 'Luce',
   'studio.edit.kind.group': 'Gruppo',
+  'studio.edit.kind.words': 'Scritta',
   'studio.edit.unnamed': '{kind} {number}',
   'studio.edit.hide': 'Nascondi',
   'studio.edit.rename': 'Rinomina',

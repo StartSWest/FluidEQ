@@ -284,6 +284,8 @@ const studio = {
     '剛才這個場景又被發布了。再試一次，它將作為下一個版本發布。',
   'studio.publish.packDiffers':
     '沒有發布任何內容：相簿讀取到的場景與這裡播放的不一致。請更新 FluidEQ 後重新發布；如果再次發生，請傳送錯誤報告。',
+  'studio.publish.worldWords':
+    '沒有發布任何內容：圖庫暫時還不能接收場景 3D 世界中的文字。若要現在發布，請從 3D 世界中移除文字；也可以保留文字，稍後再發布。',
   'studio.publish.takenDown':
     'FluidEQ 從相簿中刪除了該場景，因此無法採用新版本。只有 FluidEQ 恢復它，它才能恢復原樣。',
   'studio.publish.deleted':
@@ -350,6 +352,8 @@ const studio = {
   'studio.export.failed': '場景無法匯出。再試一次。',
   'studio.export.officialCopy':
     '該場景大部分是 FluidEQ 自己的場景之一。從他們那裡汲取靈感，但在匯出之前將場景變成您自己的場景。',
+  'studio.export.worldWords':
+    '沒有匯出任何內容：場景檔案暫時還不能包含 3D 世界中的文字。若要現在匯出，請從 3D 世界中移除文字；也可以保留文字，稍後再匯出。',
   'studio.inspect.title': 'FluidEQ 場景，看看裡面',
   'studio.inspect.body':
     '看看它是如何製作的，並為您自己的場景汲取靈感。在這裡嘗試任何你喜歡的改變；它無法新增到您的外觀、發布或匯出。',
@@ -919,6 +923,7 @@ const studio = {
   'studio.edit.kind.model': '3D 模型',
   'studio.edit.kind.light': '燈光',
   'studio.edit.kind.group': '群組',
+  'studio.edit.kind.words': '文字',
   'studio.edit.unnamed': '{kind} {number}',
   'studio.edit.hide': '隱藏',
   'studio.edit.rename': '重新命名',

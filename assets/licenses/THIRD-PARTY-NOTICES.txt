@@ -44,6 +44,25 @@ directory but beside the data it covers, as ../room/heads/LICENSES.md, which
 also records what was adapted — the horizontal ring of the compact set,
 diffuse-field equalised and resampled.
 
+Words in a scene's 3D world are drawn in six fonts that ship inside the
+application, as Google Fonts' own woff2 subsets of each (Latin, Latin
+Extended and, for all but Rokkitt, Cyrillic), from https://fonts.google.com.
+Each is used under the SIL Open Font License, Version 1.1, included as
+OFL-1.1-LICENSE.txt beside this notice, and none has a Reserved Font Name.
+
+  Montserrat      Copyright 2024 The Montserrat.Git Project Authors
+                  (https://github.com/JulietaUla/Montserrat.git)
+  Open Sans       Copyright 2020 The Open Sans Project Authors
+                  (https://github.com/googlefonts/opensans)
+  EB Garamond     Copyright 2017 The EB Garamond Project Authors
+                  (https://github.com/octaviopardo/EBGaramond12)
+  Rokkitt         Copyright 2016 The Rokkit Project Authors
+                  (https://github.com/googlefonts/RokkittFont)
+  JetBrains Mono  Copyright 2020 The JetBrains Mono Project Authors
+                  (https://github.com/JetBrains/JetBrainsMono)
+  Oswald          Copyright 2016 The Oswald Project Authors
+                  (https://github.com/googlefonts/OswaldFont)
+
 
 Karaoke Maker and Denoise models
 --------------------------------

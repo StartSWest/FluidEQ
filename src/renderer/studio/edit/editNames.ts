@@ -18,6 +18,7 @@ export const KIND_NAMES: Record<TWorldNode['type'], TranslationKey> = {
   model: 'studio.edit.kind.model',
   light: 'studio.edit.kind.light',
   group: 'studio.edit.kind.group',
+  words: 'studio.edit.kind.words',
 };
 
 /** The node a path names; of one copy of many, the node that makes it. */
@@ -92,4 +93,6 @@ export const KIND_ICONS: Record<TWorldNode['type'], string> = {
     'M5.6 9.6a4 4 0 1 1 4.8 0c-.5.4-.8.9-.8 1.5v.4H6.4v-.4c0-.6-.3-1.1-.8-1.5zM6.6 13.8h2.8',
   // A folder.
   group: 'M1.8 4.2h4l1.4 1.6h7v7H1.8z',
+  // A capital A standing on a line.
+  words: 'M3.5 12L8 2.5l4.5 9.5M5.2 8.6h5.6M1.8 14.2h12.4',
 };

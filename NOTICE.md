@@ -91,6 +91,14 @@ The terms and the list of what was changed travel with the files themselves as
 assets/room/heads/LICENSES.md. HeSuVi's virtualisation files are recordings of
 other companies' products and are used here in no form.
 
+Words in a scene's 3D world are drawn in six fonts the application ships:
+Montserrat, Open Sans, EB Garamond, Rokkitt, JetBrains Mono and Oswald, as
+Google Fonts' own woff2 subsets, each under the SIL Open Font License 1.1 with
+no Reserved Font Name. Each family's copyright line is in
+`assets/licenses/THIRD-PARTY-NOTICES.txt` and the licence is
+`assets/licenses/OFL-1.1-LICENSE.txt`, both installed beside the application;
+each family's own `OFL.txt` sits beside its files in the source.
+
 The Karaoke Maker's melody detector falls back to **SwiftF0** by Lars
 Nieradzik, and its weights are the one machine-learning model FluidEQ
 redistributes: 398 KB of ONNX in `assets/models/swift-f0.onnx`, installed with

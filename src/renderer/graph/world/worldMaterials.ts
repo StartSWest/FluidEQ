@@ -22,6 +22,7 @@ import {
   PointsMaterial,
   RGBADepthPacking,
   SRGBColorSpace,
+  ShaderChunk,
   SrcAlphaFactor,
   ZeroFactor,
   type IUniform,
@@ -96,7 +97,46 @@ export interface IWorldMaterialVariant {
    * refuses every frame, and was missing from its own reflection.
    */
   mirror?: boolean;
+  /**
+   * A words node's letters (`worldWords.ts`): a one-byte texture, in its red,
+   * that the material's alpha is multiplied by. Below `maskCutoff` a pixel
+   * is not drawn, so the plane round the letters writes no depth to hide
+   * what stands behind it.
+   */
+  mask?: Texture;
+  maskCutoff?: number;
 }
+
+/**
+ * Three's alpha map read from the texture's red instead of its green: a
+ * one-byte texture has only red, and WebGL 2 cannot swizzle one. Empty if a
+ * three.js of another shape no longer reads green there, which a test
+ * catches before the letters vanish.
+ */
+export const MASK_FROM_RED = ShaderChunk.alphamap_fragment.includes(').g;')
+  ? ShaderChunk.alphamap_fragment.replace(').g;', ').r;')
+  : '';
+
+/**
+ * Makes `material`'s alpha map a one-byte mask: its program reads the red,
+ * and is cached apart from the same material reading green.
+ */
+export const readMaskFromRed = (material: Material): void => {
+  /* eslint-disable no-param-reassign -- a material is set up by assigning its hooks */
+  const before = material.onBeforeCompile.bind(material);
+  const keyOf = material.customProgramCacheKey.bind(material);
+  material.onBeforeCompile = (shader, renderer) => {
+    before(shader, renderer);
+    Object.assign(shader, {
+      fragmentShader: shader.fragmentShader.replace(
+        '#include <alphamap_fragment>',
+        MASK_FROM_RED,
+      ),
+    });
+  };
+  material.customProgramCacheKey = () => `${keyOf()}\u0000mask-from-red`;
+  /* eslint-enable no-param-reassign */
+};
 
 /** Far below anything visible, and above 0: see `gated`. */
 const FEATURE_FLOOR = 1e-4;
@@ -272,6 +312,13 @@ export const buildWorldMaterial = (
     blending: NormalBlending,
     vertexColors: variant.vertexColours === true,
     ...(map ? { map } : {}),
+    ...(variant.mask
+      ? {
+          alphaMap: variant.mask,
+          transparent: true,
+          alphaTest: variant.maskCutoff ?? 0,
+        }
+      : {}),
   });
   if (def.additive || def.kind === 'glow') {
     makeAdditive(material);
@@ -359,6 +406,10 @@ export const buildWorldMaterial = (
       }\u0000${context.declarations}`,
     )}`;
     material.customProgramCacheKey = () => key;
+  }
+  // After the hooks, which it wraps.
+  if (variant.mask) {
+    readMaskFromRed(material);
   }
   const moves = hooks.vertex !== undefined || hooks.terrain;
   const shadow = moves

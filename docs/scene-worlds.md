@@ -172,6 +172,20 @@ held within ±10,000. Kinds:
   faces, put it in a `group` that moves and give it a target in the group's
   own space.
 - `group` — only its transform and children.
+- `words` — fixed lettering standing in the world as a flat plane of its
+  `material`, lit, glowing and moving like any mesh: `text` (several lines
+  split on `\n`), `font`, `weight` (400 or 700), `italic`, `height` (the
+  letters' size in world units, as a font's size; a formula), `align`
+  (`start`, `centre`, `end`), `anchor` (`top`, `middle`, `bottom`: which part
+  stands at the node's position), `lineSpacing` (0.6 to 4, default 1.2) and
+  `letterSpacing` (-0.2 to 1) in the letters' size, and `faceCamera` to turn
+  it toward the camera every frame. The text is fixed: nothing a scene reads
+  can change what it says. Fonts are only those FluidEQ ships, so a scene
+  looks the same on every PC — `montserrat` (the default), `open-sans`,
+  `eb-garamond`, `rokkitt`, `jetbrains-mono` and `oswald`, each under the SIL
+  Open Font License 1.1 — and a character none of them has is drawn in the
+  system's font for it. A FluidEQ before words leaves the node out and keeps
+  the rest of the world.
 
 Geometry kinds: `box` (`size`), `sphere`, `icosahedron`, `octahedron`,
 `tetrahedron`, `dodecahedron` (`radius`, `detail` 0 to 6), `torus`
@@ -323,7 +337,8 @@ a vertex every grid three builds draws.
 
 512 nodes, 8 deep; 60,000 copies and points in all; 64 materials; 16 lights,
 2 casting shadows; ribbons of up to 2048 segments, geometry of up to 256,
-terrain up to 256 by 256 with 256 rows. Models: 16, and between them 6 MB,
+terrain up to 256 by 256 with 256 rows; 8 words nodes of up to 200
+characters, drawn into 16 million texture pixels between them. Models: 16, and between them 6 MB,
 500,000 triangles and 16 million pixels of pictures; each at most 1024
 nodes, 8 morph targets a mesh and 1024 channels in a clip. 32 KB per GLSL
 piece and 256 KB for all of a world's GLSL together; material and model ids

@@ -19,6 +19,7 @@ import {
 } from './sceneWorld';
 import {
   affordInFrame,
+  affordWords,
   copyCost,
   createWorldBudget,
   geometryVertices,
@@ -40,6 +41,7 @@ import {
   readVec3,
   type IWorldScopes,
 } from './sceneWorldValues';
+import { readWords, wordsTextureSize } from './sceneWorldWords';
 import type { IModelCost } from './worldModelCheck';
 
 /**
@@ -200,6 +202,7 @@ interface IReadState {
   instances: number;
   lights: number;
   shadows: number;
+  words: number;
   /** The frame's budget (`sceneWorldCost.ts`), which every node is charged. */
   budget: IWorldBudget;
 }
@@ -468,6 +471,24 @@ const readNode = (
       };
       break;
     }
+    case 'words': {
+      if (state.words >= WORLD_LIMITS.wordsNodes) {
+        return null;
+      }
+      const words = readWords(value, scope);
+      if (!words || !affordWords(state.budget, wordsTextureSize(words))) {
+        return null;
+      }
+      state.words += 1;
+      shaded = 4;
+      node = {
+        ...common,
+        type: 'words',
+        ...words,
+        material: materialId(value.material, materials),
+      };
+      break;
+    }
     default:
       // A kind of object a newer FluidEQ draws: this one leaves it out.
       return null;
@@ -506,6 +527,7 @@ export const readWorldNodes = (
     instances: 0,
     lights: 0,
     shadows: 0,
+    words: 0,
     budget: createWorldBudget(passes),
   };
   const nodes: TWorldNode[] = [];

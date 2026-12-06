@@ -311,6 +311,8 @@ const studio = {
     'このシーンは少し前に再公開されました。もう一度お試しください。次のバージョンとして公開されます。',
   'studio.publish.packDiffers':
     '何も公開されませんでした。ギャラリーがこのシーンを、ここでの表示とは異なる内容で読み取りました。FluidEQ を更新してもう一度公開してください。再発する場合はバグレポートを送信してください。',
+  'studio.publish.worldWords':
+    '何も公開されませんでした。シーンの 3D ワールドにある文字は、まだギャラリーで扱えません。今すぐ公開するには 3D ワールドから文字を取り除くか、文字を残して後で公開してください。',
   'studio.publish.takenDown':
     'FluidEQ がこのシーンをギャラリーから取り下げたため、新しいバージョンは送れません。FluidEQ が復元した場合にのみ、元のまま戻ります。',
   'studio.publish.deleted':
@@ -399,6 +401,8 @@ const studio = {
     'シーンをエクスポートできませんでした。もう一度お試しください。',
   'studio.export.officialCopy':
     'このシーンの大部分は FluidEQ のシーンのひとつと同じです。アイデアは自由に取り入れて、自分のシーンにしてからエクスポートしてください。',
+  'studio.export.worldWords':
+    '何もエクスポートされませんでした。3D ワールドにある文字は、まだシーンファイルに含められません。今すぐエクスポートするには 3D ワールドから文字を取り除くか、文字を残して後でエクスポートしてください。',
   'studio.inspect.title': '中を見るための FluidEQ のシーン',
   'studio.inspect.body':
     'どう作られているかを見て、自分のシーンのアイデアにしてください。ここでは自由に変更を試せますが、マイ表示への追加、公開、エクスポートはできません。',
@@ -1046,6 +1050,7 @@ const studio = {
   'studio.edit.kind.model': '3D モデル',
   'studio.edit.kind.light': 'ライト',
   'studio.edit.kind.group': 'グループ',
+  'studio.edit.kind.words': '文字',
   'studio.edit.unnamed': '{kind} {number}',
   'studio.edit.hide': '隠す',
   'studio.edit.rename': '名前を変更',

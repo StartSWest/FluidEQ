@@ -24,6 +24,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import type { IScenePack } from 'common/scenePacks';
 import { worldHasMirror, worldVarUniform } from 'common/sceneWorld';
 import { controlDeclarations } from 'common/sceneUniformContract';
+import { worldWordsFonts } from 'common/sceneWorldWords';
 import type { TSceneArtworkArrival, TWorldCompileResult } from '../sceneGl';
 import { markSceneStep, timeSceneStep } from '../sceneLoadMarks';
 import { createWorldBloom } from './worldBloom';
@@ -53,6 +54,7 @@ import {
   drawWithEverythingShown,
   silentTrialFrame,
 } from './worldTrial';
+import { loadWorldFonts } from './worldWords';
 
 /**
  * A 3D world as a scene program: the same `draw`, on the same context, into
@@ -202,9 +204,15 @@ const compileWorld = async (
 
     const inputs = createWorldInputs(pack, contractArtwork);
     disposables.push(inputs);
-    const read = await timeSceneStep('world-models', () =>
-      parseWorldModels(world.models),
-    );
+    // The fonts of its words, if it has any, beside its models: the words
+    // are drawn as they are built, and only once (`worldWords.ts`).
+    const fonts = worldWordsFonts(world.nodes);
+    const [read] = await Promise.all([
+      timeSceneStep('world-models', () => parseWorldModels(world.models)),
+      fonts.length > 0
+        ? timeSceneStep('world-fonts', () => loadWorldFonts(fonts))
+        : undefined,
+    ]);
     const buildStartedAt = performance.now();
     models = read.parsed;
     const { notes } = read;
