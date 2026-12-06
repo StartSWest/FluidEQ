@@ -14,8 +14,8 @@ import { SCENE_TAP_AGE_LIMIT_S } from 'common/sceneUniformContract';
  *
  * Written because a uniform a model is only listed is a uniform it uses
  * badly: told "x = beat phase", it moves a dancer by the phase straight, and
- * the dancer keeps dancing through silence and into a calm desktop, where
- * the clock is held and only its certainty says so. Every formula here is
+ * the dancer keeps dancing through silence, where the clock is held and
+ * only its certainty says so. Every formula here is
  * one the contract answers exactly as described; change them together.
  *
  * English, like the rest of the prompt: it is read by a model.
@@ -33,8 +33,8 @@ a dancer and something twitching.
 - Weigh everything you hang on the clock by how sure it is,
     float sure = smoothstep(0.25, 0.65, uRhythm.w);
   and blend from an idle motion (a slow breath on uTime) to the dance with it.
-  uRhythm.w falls to 0 in silence, on a calm desktop background and in music
-  with no steady beat, and the clock holds still between songs: weighed like
+  uRhythm.w falls to 0 in silence and in music with no steady beat, and the
+  clock holds still between songs: weighed like
   this, the dancer comes to rest instead of dancing to nothing, or freezing
   mid-step.
 - EVERY MOVE SMOOTH, AND AT REST ON THE BEAT. FluidEQ nudges the clock onto
@@ -94,8 +94,8 @@ a dancer and something twitching.
 export const HANDS_SECTION = `THE VIEWER'S HANDS
 The listener can reach into a scene: point at it, tap it, and turn a 3D one
 with the mouse. It is a gift, never the point. Most of the time nobody
-touches it, and nobody ever can on the desktop background or the desk
-lights, so the scene is whole with uPointer.w at 0, and whatever the pointer
+touches it, and nobody ever can on the desk lights, so the scene is whole
+with uPointer.w at 0, and whatever the pointer
 does fades with uPointer.w.
 - uPointer: light that follows the hand, eyes that watch it, fur that parts
   or water that ripples under it, the world leaning towards it. xy is where

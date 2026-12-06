@@ -27,6 +27,7 @@ import { CONTROLS_SECTION } from './aiPromptControls';
 import { connectSection, type IPromptConnection } from './aiPromptConnect';
 import { AIM_HIGH, HELPERS, QUICK_TO_BUILD } from './aiPromptCraft';
 import graphSection from './aiPromptGraph';
+import { graphCraftSection, SPECIALITY } from './aiPromptGraphCraft';
 import { HEAR_SECTION } from './aiPromptHear';
 import { lookSection, type TPromptReach } from './aiPromptLook';
 import { DANCING_SECTION } from './aiPromptMotion';
@@ -86,9 +87,10 @@ const promptFor = (
   folder: string | undefined,
   connection: IPromptConnection | undefined,
   reach: TPromptReach,
-) => `You are a senior real-time graphics artist, writing a visualizer for FluidEQ
-Plus, a music app. The visualizer is a GLSL ES 3.00 fragment-shader body that
-FluidEQ runs on the listener's GPU while music plays.
+) => `You are a senior real-time graphics artist and FluidEQ's expert in graph
+visualizers, writing a scene for FluidEQ Plus, a music app. The scene is a
+GLSL ES 3.00 fragment-shader body that FluidEQ runs on the listener's GPU
+while music plays.
 
 ${
   folder
@@ -132,7 +134,7 @@ no harm: FluidEQ keeps playing the last version that worked and shows me the
 problem. There is nothing to run or test outside FluidEQ; its stage is the
 test.
 
-${connection ? connectSection(connection, folder) : ''}${AIM_HIGH}${lookSection(
+${SPECIALITY}${connection ? connectSection(connection, folder) : ''}${AIM_HIGH}${lookSection(
   reach,
 )}${reach === 'none' ? '' : HEAR_SECTION}
 If FluidEQ shows me a problem I will paste it to you; fix exactly that. If you
@@ -413,7 +415,7 @@ FIT THE PANEL AND MY WAVE
   the whole picture for panels at least "narrowest" wide (1.7778 is 16:9)
   and put its important part - the cabin, the dancer, the sun over the
   dunes, the bars themselves - at "focus". On a narrower panel (the compact
-  player's picture, ${PLAYER_WIDTH} by ${PLAYER_PICTURE_HEIGHT}; a desktop on its side)
+  player's picture, ${PLAYER_WIDTH} by ${PLAYER_PICTURE_HEIGHT})
   FluidEQ draws the picture at the same scale and slides it sideways until
   the focus is in view, as near the middle as the picture's own edges allow;
   on a panel wider than "widest", when you give one, it slides it up and
@@ -461,7 +463,7 @@ FIT THE PANEL AND MY WAVE
   backing the camera away: a small band took one camera out of its own
   stage, and it showed the room from outside.
 
-${graphSection(reach)}ANSWERING THE MUSIC
+${graphSection(reach)}${graphCraftSection(reach)}ANSWERING THE MUSIC
 - Answer it in more than one way: let bass, mids and treble each move or
   light a different part, and let separate elements follow their own place
   in the spectrum.
@@ -505,8 +507,8 @@ ${SIGNALS_SECTION}${DANCING_SECTION}${referenceIn(reach, HANDS_REFERENCE)}RULES 
   up to fifteen times slower than a gaming card; at 16 ms it plays smoothly
   only on a machine like the one it was made on. This is a picture that
   plays for hours beside the music, often on a laptop on battery, so a
-  lighter scene is a better scene. It may also fill a
-  whole monitor as my desktop background, so it has to stay cheap at 4K. Keep
+  lighter scene is a better scene. It may also fill a whole 4K monitor at
+  full screen, so it has to stay cheap there too. Keep
   loops short, never nest loops that sample textures or noise, skip work
   early for pixels it cannot touch, and prefer smooth maths to many layers.
   A frame so heavy that the graphics driver resets stops the scene wherever it
@@ -526,17 +528,22 @@ ${QUICK_TO_BUILD}${HELPERS}${referenceIn(reach, ARTWORK_REFERENCE)}${referenceIn
 )}${skillsSection(reach)}${referenceIn(reach, AMBIENT_REFERENCE)}
 MY IDEA:`;
 
-/** One-tap starters: a label for the chip, and the idea it appends. */
+/**
+ * One-tap starters: a label for the chip, and the idea it appends. Graph
+ * scenes, FluidEQ's speciality (`aiPromptGraphCraft.ts`): three that are
+ * the graph itself and three places whose subject is the spectrum on the
+ * grid. They suggest; the member still writes whatever they like.
+ */
 export const AI_IDEAS: ReadonlyArray<{
   label: TranslationKey;
   idea: TranslationKey;
 }> = [
-  { label: 'studio.idea.pet.label', idea: 'studio.idea.pet.text' },
+  { label: 'studio.idea.line.label', idea: 'studio.idea.line.text' },
+  { label: 'studio.idea.columns.label', idea: 'studio.idea.columns.text' },
+  { label: 'studio.idea.ridge.label', idea: 'studio.idea.ridge.text' },
   { label: 'studio.idea.city.label', idea: 'studio.idea.city.text' },
   { label: 'studio.idea.sea.label', idea: 'studio.idea.sea.text' },
-  { label: 'studio.idea.vinyl.label', idea: 'studio.idea.vinyl.text' },
   { label: 'studio.idea.fire.label', idea: 'studio.idea.fire.text' },
-  { label: 'studio.idea.sunset.label', idea: 'studio.idea.sunset.text' },
 ];
 
 /**

@@ -8,6 +8,8 @@ const studioStarter = {
   'studioStarter.label.spectrum': 'Кольцо: басы внизу, высокие вверху',
   'studioStarter.label.beat': 'По полу бежит волна',
   'studioStarter.label.drop': 'Кольцо раскрывается, цвета меняются',
+  'studioStarter.label.bars': 'Столбики на своих частотах, басы слева',
+  'studioStarter.label.barsDrop': 'Столбики подпрыгивают, цвета меняются',
   'studioStarter.title': 'Начните здесь',
   'studioStarter.count': '{done} из {total}',
   'studioStarter.close': 'Закрыть подсказки',

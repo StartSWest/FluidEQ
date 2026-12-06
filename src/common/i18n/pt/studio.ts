@@ -423,24 +423,24 @@ const studio = {
     'Esse arquivo foi alterado depois de exportado, então o FluidEQ não vai reproduzi-lo.',
   'studio.import.blocked': 'Essa cena não está mais disponível.',
 
-  'studio.idea.pet.label': 'Meu pet, vivo',
-  'studio.idea.pet.text':
-    'A foto do meu pet, viva com a música: ele respira suave com os graves, uma borda de luz contorna sua silhueta a cada batida, suas cores esquentam com os médios e pequenas faíscas sobem ao redor com os agudos. A cada grande momento, uma chuva de confete explode atrás dele, cada vez de uma cor. No silêncio ele só respira, devagar. Controles para o brilho, as faíscas e o quanto ele se mexe. Ao redor do app, no modo Ambiente: pegadas de patinhas e corações passando devagar.',
+  'studio.idea.line.label': 'Linha de estúdio',
+  'studio.idea.line.text':
+    'Um analisador de espectro tão fino quanto um equipamento de estúdio: uma única linha luminosa sobre as frequências reais do gráfico, cada frequência sobre a sua própria linha da grade, suave e nítida por mais perto que eu olhe. Embaixo, um preenchimento suave respira com a música, uma segunda linha mais fraca fica onde a música acabou de passar, e tudo se reflete numa mesa de estúdio preta e polida. A linha vai do azul nos graves ao dourado nos agudos. Em silêncio ela descansa baixa e calma. Controles para o brilho, a suavidade e a inclinação.',
+  'studio.idea.columns.label': 'Colunas de vidro',
+  'studio.idea.columns.text':
+    'Uma fileira em 3D de colunas de vidro sobre um piso espelhado, uma para cada terço de oitava, cada uma exatamente sobre a sua frequência na grade do gráfico. Elas saltam com a música e descem rápido, enquanto um pico brilhante acima de cada uma fica no alto e desce devagar. Os topos brilham nas notas fortes, o piso reflete cada coluna e um salão azul profundo some no escuro atrás delas. Em silêncio repousam como tocos curtos e luminosos. Controles para o brilho, a retenção dos picos e a cor.',
+  'studio.idea.ridge.label': 'Crista de aurora',
+  'studio.idea.ridge.text':
+    'Uma paisagem noturna cuja crista de montanhas é o meu espectro: cada pico do horizonte fica sobre a sua própria frequência na grade do gráfico, graves à esquerda e agudos à direita, subindo e assentando com a música. Acima, uma aurora ondula com os médios e as estrelas cintilam com os agudos. A cada grande momento uma onda de luz percorre a crista. Em silêncio a crista fica baixa sob um céu parado. Controles para a aurora, a altura da crista e as estrelas.',
   'studio.idea.city.label': 'Cidade neon',
   'studio.idea.city.text':
-    'Uma cidade neon à noite, depois da chuva. O horizonte de prédios é o meu espectro: cada torre sobe com a sua parte da música, os graves à esquerda e os agudos à direita, onde a altura e a posição da minha onda o colocam. As janelas acendem com os médios, as luzes dos telhados piscam a cada batida e a cada grande momento um trem cruza a ponte da frente. A rua molhada reflete tudo e ondula com a forma de onda. No silêncio só o trânsito anda, devagar. Controles para a chuva, as janelas e o brilho do neon. Ao redor do app, no modo Ambiente: luzes suaves da cidade flutuando como bokeh.',
+    'Uma cidade neon à noite depois da chuva. O horizonte é o meu espectro: cada torre fica sobre a sua própria frequência na grade do gráfico, graves à esquerda e agudos à direita, e sobe com a sua parte da música. As janelas acendem com os médios, os sinalizadores dos telhados piscam na batida e a rua molhada reflete tudo. A cada grande momento um trem cruza a ponte da frente. No silêncio só o trânsito anda, devagar. Controles para a chuva, as janelas e o brilho do neon.',
   'studio.idea.sea.label': 'Mar profundo',
   'studio.idea.sea.text':
-    'O fundo do oceano à noite. Uma água-viva luminosa flutua dentro da minha onda: o corpo pulsa com os graves e os longos tentáculos balançam com os médios, enquanto o plâncton cintila com os agudos e raios de luz fracos descem lá de cima. Um pequeno cardume passa rápido a cada batida e a cada grande momento a sombra de uma baleia desliza ao fundo. No silêncio tudo fica calmo e lento. Controles para o brilho, a profundidade e quantas águas-vivas aparecem. Ao redor do app, no modo Ambiente: bolhas subindo devagar.',
-  'studio.idea.vinyl.label': 'Vinil',
-  'studio.idea.vinyl.text':
-    'Uma vitrola vista de cima, num quarto quente e na penumbra. O disco gira em velocidade constante e os sulcos acendem em anéis: os graves perto do selo e os agudos na borda. A agulha brilha e solta faisquinhas a cada batida, as cores do selo mudam com os médios e a poeira flutua na luz do abajur com os agudos. A cada grande momento um anel de luz corre pelo disco para fora. No silêncio ele continua girando, com uma luz suave. Controles para a velocidade, o brilho e a poeira. Ao redor do app, no modo Ambiente: notas musicais subindo devagar.',
+    'No fundo do oceano, à noite. Sobre o leito do mar, um recife de coral luminoso é o meu espectro: cada ramo fica sobre a sua própria frequência na grade do gráfico e cresce com a sua parte da música. Uma água-viva pulsa com os graves acima do recife, o plâncton cintila com os agudos e raios de luz descem com os médios. A cada grande momento a sombra de uma baleia desliza ao fundo. Em silêncio o recife brilha fraco e balança. Controles para o brilho, a profundidade e o plâncton.',
   'studio.idea.fire.label': 'Fogueira',
   'studio.idea.fire.text':
-    'Uma fogueira numa floresta de pinheiros sob as estrelas. As chamas são o meu espectro, de pé dentro da minha onda: cada língua de fogo salta com a sua parte da música. As brasas voam com os pratos, as toras ficam mais vermelhas com os graves, as árvores ao redor pegam o brilho do fogo com os médios e as estrelas cintilam com os agudos. A cada grande momento uma espiral de faíscas sobe para a noite. No silêncio ela queima baixa e tranquila. Controles para o tamanho do fogo, as brasas e a fumaça. Ao redor do app, no modo Ambiente: vaga-lumes passeando e algumas faíscas subindo.',
-  'studio.idea.sunset.label': 'Hora dourada',
-  'studio.idea.sunset.text':
-    'Um vale entre montanhas na hora dourada. As cristas ao longe são o meu espectro: sobem e descem com a sua parte da música dentro da minha onda e se perdem na névoa com a distância. O sol baixo cresce suave com os graves, as nuvens coram com os médios e o rio lá embaixo cintila com os agudos. A cada grande momento um bando de pássaros cruza na frente do sol, cada vez por um caminho diferente. No silêncio só as nuvens se movem. Controles para a altura do sol, a névoa e as nuvens. Ao redor do app, no modo Ambiente: alguns pássaros planando de vez em quando.',
+    'Uma fogueira num pinheiral sob as estrelas. As chamas são o meu espectro: cada língua de fogo fica sobre a sua própria frequência na grade do gráfico e salta com a sua parte da música. As brasas voam com os pratos, as toras brilham mais fundo com os graves, as árvores recebem a luz do fogo com os médios e as estrelas cintilam com os agudos. A cada grande momento uma espiral de faíscas sobe pela noite. Em silêncio ela queima baixa e constante. Controles para o tamanho do fogo, as brasas e a fumaça.',
 
   'studio.prompt.label': 'O prompt para IA',
 

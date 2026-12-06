@@ -12,6 +12,8 @@ const studioStarter = {
   'studioStarter.label.spectrum': '링: 하단은 저음, 상단은 고음',
   'studioStarter.label.beat': '잔물결이 바닥을 가로지른다',
   'studioStarter.label.drop': '반지가 열리고, 색깔이 변해요',
+  'studioStarter.label.bars': '막대는 각자의 주파수에, 저음은 왼쪽',
+  'studioStarter.label.barsDrop': '막대가 솟구치고, 색깔이 변해요',
   'studioStarter.title': '여기서 시작하세요',
   'studioStarter.count': '{total}의 {done}',
   'studioStarter.close': '가이드 닫기',

@@ -17,8 +17,16 @@ it under the terms of the GNU General Public License version 3 or later.
 
 // ---------------------------------------------------------------- labels
 
-// Over the scene, under the plate and the draft's tag; it takes no pointer,
-// so the scene's hands still work through it.
+// Both top corners of the stage hold a plate: the stage's own on the right,
+// Edit's on the left (`.studio-stage__bar` in StudioWork.scss and
+// StudioEdit.scss) - one row of 28px buttons in 4px of padding and a
+// border, 8px from the top; the stage's never wraps, it cuts its words
+// short. A label starts under it, or the plate covers the label's name.
+$starter-plate-bottom: $spacing-s + $control-height-xs + 2 * 4px + 2px;
+$starter-plate-clear: $starter-plate-bottom + $spacing-s;
+
+// Over the scene, under the plates; it takes no pointer, so the scene's
+// hands still work through it.
 .studio-starter-labels {
   position: absolute;
   z-index: 1;
@@ -27,6 +35,12 @@ it under the terms of the GNU General Public License version 3 or later.
   // and its height can be asked.
   container: studio-starter-labels / size;
   pointer-events: none;
+}
+
+// One box a side. On a tall stage it lays nothing out (each label stands at
+// its part's height); on a short one it stacks its side under the plates.
+.studio-starter-labels__side {
+  display: contents;
 }
 
 // Glass chips at the stage's two edges, at the heights of the parts they
@@ -58,13 +72,7 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 
   &.is-sky {
-    top: 15%;
-  }
-
-  // The plate stands in the top right corner, two rows deep on the
-  // narrowest stage: the right-hand sky label keeps under it.
-  &.is-sky.is-right {
-    top: max(15%, 68px);
+    top: max(15%, #{$starter-plate-clear});
   }
 
   &.is-orb {
@@ -144,41 +152,51 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
-// A short stage has no room for a label under the plate before the orb's
-// row: the treble joins the left-hand column, four rows down that side and
-// two down the other, each clear of the next and of the draft's tag at the
-// shortest stage there is (185px).
-@container studio-starter-labels (max-height: 300px) {
-  .studio-starter-label {
-    transform: translateY(-50%);
+// Under 380px a label under a plate meets the orb's row (its middle at 40%,
+// a sentence wrapped to two lines in a long language): each side stacks its
+// three from under its corner's plate instead, the left under Edit's, the
+// right under the stage's.
+@container studio-starter-labels (max-height: 380px) {
+  .studio-starter-labels__side {
+    position: absolute;
+    top: $starter-plate-clear;
+    display: flex;
+    max-width: min(34%, 230px);
+    flex-direction: column;
+    gap: 6px;
 
-    &.is-mids {
-      top: 11%;
-    }
-
-    &.is-treble.is-right {
-      top: 31%;
-      right: auto;
+    &.is-left {
       left: 2.5%;
-      text-align: left;
+      align-items: flex-start;
     }
 
-    &.is-bass {
-      top: 51%;
-    }
-
-    &.is-beat,
-    &.is-drop {
-      top: 71%;
-    }
-
-    &.is-spectrum {
-      top: 45%;
+    &.is-right {
+      right: 2.5%;
+      align-items: flex-end;
     }
   }
 
-  .studio-starter-label.is-treble .studio-starter-label__track i {
-    transform-origin: left center;
+  // As specific as a row's own rule (`.is-orb`'s transform), and after it.
+  .studio-starter-labels__side .studio-starter-label {
+    position: static;
+    max-width: 100%;
+    transform: none;
+  }
+}
+
+// The smallest stage, the window at its floor with the page zoomed in
+// (348 by 148 at 125%), holds three a side only as slim chips, closer under
+// the plates.
+@container studio-starter-labels (max-height: 220px) {
+  .studio-starter-labels__side {
+    top: $starter-plate-bottom + 4px;
+    gap: 4px;
+  }
+
+  .studio-starter-labels__side .studio-starter-label {
+    min-width: 56px;
+    gap: 2px;
+    padding: 3px 7px 4px;
   }
 }
 

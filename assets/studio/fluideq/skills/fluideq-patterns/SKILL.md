@@ -140,7 +140,7 @@ float lampStrength() {
 ## 5. The pointer and a tap
 
 A gift for the listener who reaches in, and nothing at all when nobody
-does - which is always the case on the desktop background.
+does - which is most of the time.
 
 ```glsl
 // col: the scene so far, linear; uv as sceneColour is given it.

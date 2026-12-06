@@ -56,8 +56,8 @@ export const HANDS_REFERENCE: IReferenceSkill = {
 The listener can reach into a scene: point at it, tap it, and turn a 3D one
 with the mouse (uPointer, uTap, uCamera; "camera" in pack.json says how
 far), and FluidEQ can throw pieces from their pointer over it (pack.json
-"pointer"). It is a gift, never the point: nobody can touch the desktop
-background or the desk lights, so the scene is whole with uPointer.w at 0.
+"pointer"). It is a gift, never the point: nobody can touch the desk
+lights, so the scene is whole with uPointer.w at 0.
 The formulas, the camera's ranges and pivot, and the pointer's format and
 bounds are in the fluideq-hands skill: load it BEFORE you use any of those
 uniforms or write "camera" or "pointer".

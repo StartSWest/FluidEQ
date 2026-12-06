@@ -41,6 +41,19 @@ describe("the Studio chat's brief", () => {
     expect(brief).not.toContain('CONNECT TO FLUIDEQ FIRST');
   });
 
+  // Two graph scenes built from Spanish idea chips (2026-12-06) each ended
+  // their chat on the update note's English line: the note is the last
+  // thing written, and nothing said the answer after it is the member's.
+  // FluidEQ's own asks for the English line (noteDue.ts) stay allowed.
+  it("answers in the member's language, never with the update note", () => {
+    expect(brief).toContain(
+      'Write them in the language the\n  member writes in, the answer after the update note too',
+    );
+    expect(brief).toContain(
+      'the note goes to\n  write_whats_new, not into the bubble, unless FluidEQ itself asks for it.',
+    );
+  });
+
   // The member's own Claude Code tools and plugins are Claude's in the chat,
   // each put to the member first (Ivan, 2026-11-07: "claude need to have
   // access to all plugins that claude has").

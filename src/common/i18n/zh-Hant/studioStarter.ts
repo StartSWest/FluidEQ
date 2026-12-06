@@ -12,6 +12,8 @@ const studioStarter = {
   'studioStarter.label.spectrum': '環：低音在底部，高音在頂部',
   'studioStarter.label.beat': '地板上泛起漣漪',
   'studioStarter.label.drop': '戒指開啟，顏色轉變',
+  'studioStarter.label.bars': '柱條各在自己的頻率上，低音在左',
+  'studioStarter.label.barsDrop': '柱條躍起，顏色轉變',
   'studioStarter.title': '從這裡開始',
   'studioStarter.count': '{done} 的 {total}',
   'studioStarter.close': '關閉指南',

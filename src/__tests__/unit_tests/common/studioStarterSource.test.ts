@@ -12,6 +12,7 @@ import fs from 'fs';
 import path from 'path';
 import { NIGHT_BACKGROUND_MOST } from '../../../common/sceneDaylight';
 import STUDIO_STARTER_SOURCE, {
+  isRingStarterSource,
   isStarterSource,
 } from '../../../common/studioStarterSource';
 import {
@@ -38,6 +39,17 @@ const PULSE_2026_11_09 = fs.readFileSync(
   'utf8',
 );
 
+/** The starter from 2026-11-11, its spectrum a ring round the orb. */
+const PULSE_2026_11_11 = fs.readFileSync(
+  path.join(
+    __dirname,
+    '../../data/read_only/studioStarter/pulse-2026-11-11.frag',
+  ),
+  'utf8',
+);
+
+const EARLIER = [PULSE_2026_10_24, PULSE_2026_11_09, PULSE_2026_11_11];
+
 describe('telling the starter from a scene somebody changed', () => {
   it('knows the starter New project writes now', () => {
     expect(isStarterSource(STUDIO_STARTER_SOURCE)).toBe(true);
@@ -46,21 +58,28 @@ describe('telling the starter from a scene somebody changed', () => {
   // A project made before the starter changed still holds the old text; its
   // labels still fit it and nobody has asked an AI about it yet.
   it('knows an earlier starter, untouched, as a starter too', () => {
-    expect(PULSE_2026_10_24).not.toBe(STUDIO_STARTER_SOURCE);
-    expect(isStarterSource(PULSE_2026_10_24)).toBe(true);
-    expect(PULSE_2026_11_09).not.toBe(STUDIO_STARTER_SOURCE);
-    expect(PULSE_2026_11_09).not.toBe(PULSE_2026_10_24);
-    expect(isStarterSource(PULSE_2026_11_09)).toBe(true);
+    expect(new Set([...EARLIER, STUDIO_STARTER_SOURCE]).size).toBe(4);
+    EARLIER.forEach((earlier) => {
+      expect(isStarterSource(earlier)).toBe(true);
+    });
   });
 
-  it('knows neither once one number in it is changed', () => {
-    expect(isStarterSource(STUDIO_STARTER_SOURCE.replace('0.26', '0.27'))).toBe(
-      false,
-    );
-    expect(isStarterSource(PULSE_2026_10_24.replace('0.26', '0.27'))).toBe(
-      false,
-    );
-    expect(isStarterSource(PULSE_2026_11_09.replace('0.26', '0.27'))).toBe(
+  it('knows none once one number in it is changed', () => {
+    [STUDIO_STARTER_SOURCE, ...EARLIER].forEach((source) => {
+      const edited = source.replace('0.26', '0.27');
+      expect(edited).not.toBe(source);
+      expect(isStarterSource(edited)).toBe(false);
+    });
+  });
+
+  // Their labels name a ring round the orb; the starter's now name bars on
+  // the graph (`studioStarterParts.ts`).
+  it('tells an earlier starter, whose spectrum is a ring, from the one now', () => {
+    EARLIER.forEach((earlier) => {
+      expect(isRingStarterSource(earlier)).toBe(true);
+    });
+    expect(isRingStarterSource(STUDIO_STARTER_SOURCE)).toBe(false);
+    expect(isRingStarterSource(PULSE_2026_11_11.replace('0.26', '0.27'))).toBe(
       false,
     );
   });
@@ -146,5 +165,30 @@ describe("the starter's night", () => {
     );
     expect(Number(found?.[1])).toBeLessThanOrEqual(0.03);
     expect(Number(found?.[2])).toBeGreaterThanOrEqual(0.5);
+  });
+});
+
+// Every new project begins as this scene, and the member's AI builds on what
+// it finds: the starter is a graph scene, and its bars stand on the grid.
+describe("the starter's spectrum on the graph", () => {
+  it('is marked a graph scene, so the grid check and Publish hold it to it', () => {
+    const pack = JSON.parse(starterManifest('My First Scene', 'my-first'));
+    expect(pack.graph).toBe(true);
+  });
+
+  it('measures the axis in the graph’s own octaves, and centres a bar on 1 kHz', () => {
+    expect(floatOf('OCTAVES')).toBeCloseTo(Math.log2(1000), 5);
+    // fract(perOctave * log2(50)) moves the bars so one is centred on 1 kHz,
+    // 50 times 20 Hz: then 100 Hz, 10 kHz and every third-octave line the
+    // grid check plays fall on a bar's middle.
+    expect(STUDIO_STARTER_SOURCE).toContain(
+      `fract(perOctave * ${Math.log2(50).toFixed(6)})`,
+    );
+  });
+
+  it('reads the spectrum through the band, never across the panel', () => {
+    expect(STUDIO_STARTER_SOURCE).toMatch(
+      /uSpectrumRect\.y - uSpectrumRect\.x/,
+    );
   });
 });

@@ -50,6 +50,7 @@ import StudioStageArea from './StudioStageArea';
 import StudioStageControls from './StudioStageControls';
 import StudioStageStart from './StudioStageStart';
 import StudioStarterLabels from './StudioStarterLabels';
+import { RING_STARTER_PARTS, STARTER_PARTS } from './studioStarterParts';
 import StudioStarterLabelsToggle from './StudioStarterLabelsToggle';
 import { studioBenchCost, studioBenchStatus } from './studioBenchStatus';
 import { useStarterLabelsShown } from './studioStarterGuide';
@@ -414,7 +415,12 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
         }
         labels={
           starter.untouched &&
-          labelsShown && <StudioStarterLabels feed={starter.labels} />
+          labelsShown && (
+            <StudioStarterLabels
+              feed={starter.labels}
+              parts={starter.ring ? RING_STARTER_PARTS : STARTER_PARTS}
+            />
+          )
         }
       />
     );

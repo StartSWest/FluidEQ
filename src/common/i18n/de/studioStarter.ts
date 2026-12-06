@@ -8,6 +8,8 @@ const studioStarter = {
   'studioStarter.label.spectrum': 'Der Ring: Bässe unten, Höhen oben',
   'studioStarter.label.beat': 'Eine Welle läuft über den Boden',
   'studioStarter.label.drop': 'Der Ring öffnet sich, seine Farben wechseln',
+  'studioStarter.label.bars': 'Balken auf ihrer Frequenz, Bässe links',
+  'studioStarter.label.barsDrop': 'Die Balken springen, ihre Farben wechseln',
   'studioStarter.title': 'Hier anfangen',
   'studioStarter.count': '{done} von {total}',
   'studioStarter.close': 'Anleitung schließen',

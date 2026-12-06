@@ -79,7 +79,7 @@ it is code. Add them when the idea has something that belongs around it:
   is playing in. FluidEQ draws the whole layer of them at most 42% over the
   window, however many of them overlap, so nothing here can hide a word; an
   element's opacity is its strength inside that layer - 1 is as strong as the
-  layer lets anything be, and under 0.3 it is lost on a bright desktop.
+  layer lets anything be, and under 0.3 it is lost on a bright window.
 - If I ask for them heavier than that - a thick flock, a veil over the app,
   something that has to be noticed - say in one line, before you write it,
   that it will sit over FluidEQ's buttons and words and make them harder to

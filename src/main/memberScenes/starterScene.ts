@@ -66,11 +66,13 @@ export const STARTER_ART_FILES = [
  * own dials, of a response and of the ambient layer for the AI to build on.
  *
  * Pulse (`common/studioStarterSource.ts`): an orb that swells with the bass,
- * a ring that is the spectrum, a sky the mids warm, sparks the treble lights
- * and a floor a ripple crosses on every beat; a picture in the orb and a
- * swallow flying over it, one of each of the Studio's other two kinds of
- * thing. Each dial is named for the one part it changes, so moving one
- * teaches what a dial is.
+ * the spectrum standing on the horizon on the EQ graph's grid, a sky the
+ * mids warm, sparks the treble lights and a floor a ripple crosses on every
+ * beat; a picture in the orb and a swallow flying over it, one of each of
+ * the Studio's other two kinds of thing. Each dial is named for the one part
+ * it changes, so moving one teaches what a dial is. A graph scene, so a
+ * first project is already the kind the Studio's AI is FluidEQ's expert in,
+ * and passes the grid check Publish holds it to.
  *
  * The scene keeps the member rules (`memberSceneRules.ts`) and this manifest
  * passes the project check (`readProject`). A test holds both.
@@ -99,20 +101,20 @@ const STARTER_PARAMS = [
     value: 0.6,
   },
   {
-    id: 'ring',
+    id: 'bars',
     names: {
-      en: 'Ring height',
-      es: 'Altura del anillo',
-      pt: 'Altura do anel',
-      fr: "Hauteur de l'anneau",
-      de: 'Höhe des Rings',
-      it: "Altezza dell'anello",
-      ru: 'Высота кольца',
-      zh: '光环的高度',
-      'zh-Hant': '光環高度',
-      ko: '고리 높이',
-      ja: 'リングの高さ',
-      hi: 'छल्ले की ऊँचाई',
+      en: 'Bar height',
+      es: 'Altura de las barras',
+      pt: 'Altura das barras',
+      fr: 'Hauteur des barres',
+      de: 'Höhe der Balken',
+      it: 'Altezza delle barre',
+      ru: 'Высота столбиков',
+      zh: '柱条的高度',
+      'zh-Hant': '柱條高度',
+      ko: '막대 높이',
+      ja: 'バーの高さ',
+      hi: 'बार की ऊँचाई',
     },
     min: 0,
     max: 1,
@@ -273,6 +275,9 @@ export const starterManifest = (name: string, id: string) =>
       // (`sceneWindowColours.ts`).
       windowColours: { surface: '#0a0c22', accent: '#ff5c9d', glow: '#9fe6ff' },
       sourceFile: 'scene.frag',
+      // Each bar of its spectrum stands over its frequency on the graph's
+      // grid, and follows it when the graph is looked at closer.
+      graph: true,
       // The time of day first, as the Studio asks of every scene
       // (`sceneDaylight.ts`): the shader draws night at 0 and day at 100.
       params: [SCENE_DAYLIGHT_CONTROL, ...STARTER_PARAMS],

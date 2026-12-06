@@ -429,24 +429,24 @@ const studio = {
     'That file was changed after it was exported, so FluidEQ will not play it.',
   'studio.import.blocked': 'That scene is no longer available.',
 
-  'studio.idea.pet.label': 'My pet, alive',
-  'studio.idea.pet.text':
-    "My pet's photo, alive with the music. It breathes gently with the bass, a soft rim of light traces its outline on every beat, its colours warm with the mids, and tiny sparkles rise around it with the treble. On each big moment, a burst of confetti blooms behind it in a new colour. In silence it only breathes, slowly. Sliders for glow, sparkles and how much it moves. Around the app in Ambient mode: little paw prints and hearts drifting by.",
+  'studio.idea.line.label': 'Studio line',
+  'studio.idea.line.text':
+    "A spectrum analyser as fine as studio gear: one glowing line over the graph's real frequencies, each frequency over its own grid line, smooth and sharp however close I look. A soft fill under it breathes with the music, a dimmer second line lingers where the music just was, and it all reflects in a polished black studio desk. The line warms from blue in the bass to gold in the treble. In silence it rests low and calm. Sliders for glow, smoothness and tilt.",
+  'studio.idea.columns.label': 'Glass columns',
+  'studio.idea.columns.text':
+    "A 3D row of glass columns on a mirror floor, one for each third of an octave, each standing exactly over its frequency on the graph's grid. They leap with the music and drop back quickly, while a bright peak above each one holds and floats down slowly. Their tops glow on loud notes, the floor reflects every column, and a deep blue hall fades into the dark behind them. In silence they rest as short glowing stubs. Sliders for glow, peak hold and colour.",
+  'studio.idea.ridge.label': 'Aurora ridge',
+  'studio.idea.ridge.text':
+    "A night landscape whose mountain ridge is my spectrum: every peak of the skyline stands over its own frequency on the graph's grid, bass on the left and treble on the right, rising and settling with the music. An aurora above it ripples with the mids and the stars twinkle with the treble. On each big moment a wave of light runs along the ridge. In silence the ridge lies low under a still sky. Sliders for aurora, ridge height and stars.",
   'studio.idea.city.label': 'Neon city',
   'studio.idea.city.text':
-    "A neon city at night after the rain. The skyline is my spectrum: each tower rises with its own part of the music, bass on the left and treble on the right, standing where my wave's height and position put it. Windows flicker on with the mids, rooftop beacons blink on the beat, and on each big moment a train crosses the bridge in front. The wet street mirrors it all and ripples with the waveform. In silence only the traffic crawls. Sliders for rain, windows and neon glow. Around the app in Ambient mode: soft city lights drifting like bokeh.",
+    "A neon city at night after the rain. The skyline is my spectrum: each tower stands over its own frequency on the graph's grid, bass on the left and treble on the right, and rises with its part of the music. Windows flicker on with the mids, rooftop beacons blink on the beat, and the wet street mirrors it all. On each big moment a train crosses the bridge in front. In silence only the traffic crawls. Sliders for rain, windows and neon glow.",
   'studio.idea.sea.label': 'Deep sea',
   'studio.idea.sea.text':
-    "Deep in the ocean at night. A glowing jellyfish floats inside my wave, its bell pulsing with the bass and its long tentacles swaying with the mids, while plankton sparkles with the treble and faint light rays drift down from above. A small school of fish darts past on the beat, and on each big moment a whale's shadow glides across the back. Everything slows to a calm drift in silence. Sliders for glow, depth and how many jellyfish. Around the app in Ambient mode: bubbles rising slowly.",
-  'studio.idea.vinyl.label': 'Vinyl',
-  'studio.idea.vinyl.text':
-    "A record player seen from above, in a dim, warm room. The record spins at a steady speed and its grooves light up in rings, bass near the label and treble at the edge. The stylus glows and throws tiny sparks on every beat, the label's colours shift with the mids, and dust floats in the lamp light with the treble. On each big moment a ring of light sweeps out across the record. In silence it keeps turning, softly lit. Sliders for spin speed, glow and dust. Around the app in Ambient mode: musical notes drifting upward.",
+    "Deep in the ocean at night. Across the seabed, a reef of glowing coral is my spectrum: each branch stands over its own frequency on the graph's grid and grows with its part of the music. A jellyfish pulses with the bass above the reef, plankton sparkles with the treble and light rays drift down with the mids. On each big moment a whale's shadow glides across the back. In silence the reef glows faintly and sways. Sliders for glow, depth and plankton.",
   'studio.idea.fire.label': 'Campfire',
   'studio.idea.fire.text':
-    'A campfire in a pine forest under the stars. The flames are my spectrum, standing in my wave: each tongue of fire leaps with its own part of the music. Embers fly up on the hi-hats, the logs glow deeper with the bass, the trees around catch the firelight with the mids, and the stars twinkle with the treble. On each big moment a spiral of sparks climbs into the night. In silence it burns low and steady. Sliders for fire size, embers and smoke. Around the app in Ambient mode: fireflies wandering and a few sparks rising.',
-  'studio.idea.sunset.label': 'Golden hour',
-  'studio.idea.sunset.text':
-    'A mountain valley at golden hour. The far ridgelines are my spectrum, rising and settling with their own parts of the music inside my wave, fading into haze with distance. The low sun swells softly with the bass, the clouds blush with the mids, and the river below glitters with the treble. On each big moment a flock of birds sweeps across the sun, a different way each time. In silence only the clouds drift. Sliders for sun height, haze and clouds. Around the app in Ambient mode: a few birds gliding across now and then.',
+    "A campfire in a pine forest under the stars. The flames are my spectrum: each tongue of fire stands over its own frequency on the graph's grid and leaps with its part of the music. Embers fly up on the hi-hats, the logs glow deeper with the bass, the trees catch the firelight with the mids and the stars twinkle with the treble. On each big moment a spiral of sparks climbs into the night. In silence it burns low and steady. Sliders for fire size, embers and smoke.",
 
   'studio.prompt.label': 'The AI prompt',
 

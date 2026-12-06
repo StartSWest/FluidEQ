@@ -8,6 +8,8 @@ const studioStarter = {
   'studioStarter.label.spectrum': '光环：低音在下，高音在上',
   'studioStarter.label.beat': '涟漪掠过地面',
   'studioStarter.label.drop': '光环张开，颜色变换',
+  'studioStarter.label.bars': '柱条各在自己的频率上，低音在左',
+  'studioStarter.label.barsDrop': '柱条跃起，颜色变换',
   'studioStarter.title': '从这里开始',
   'studioStarter.count': '{done} / {total}',
   'studioStarter.close': '关闭引导',

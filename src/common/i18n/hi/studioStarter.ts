@@ -8,6 +8,8 @@ const studioStarter = {
   'studioStarter.label.spectrum': 'छल्ला: बेस नीचे, ट्रेबल ऊपर',
   'studioStarter.label.beat': 'फ़र्श पर एक लहर दौड़ती है',
   'studioStarter.label.drop': 'छल्ला खुलता है, रंग बदलते हैं',
+  'studioStarter.label.bars': 'बार अपनी-अपनी आवृत्ति पर, बेस बाईं ओर',
+  'studioStarter.label.barsDrop': 'बार उछलते हैं, रंग बदलते हैं',
   'studioStarter.title': 'यहाँ से शुरू करें',
   'studioStarter.count': '{total} में से {done}',
   'studioStarter.close': 'गाइड बंद करें',

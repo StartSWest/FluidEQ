@@ -55,6 +55,7 @@ const UNSAID: Record<string, string> = {
 const TOOLS = [
   'look_at_scene',
   'look_at_views',
+  'check_grid',
   'watch_scene',
   'hear_the_music',
   'pack_artwork',

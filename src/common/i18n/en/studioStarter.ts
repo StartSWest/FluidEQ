@@ -11,6 +11,8 @@ const studioStarter = {
   'studioStarter.label.spectrum': 'The ring: bass at the bottom, treble on top',
   'studioStarter.label.beat': 'A ripple crosses the floor',
   'studioStarter.label.drop': 'The ring opens, its colours turn',
+  'studioStarter.label.bars': 'Bars on their frequencies, bass on the left',
+  'studioStarter.label.barsDrop': 'The bars leap, their colours turn',
   'studioStarter.title': 'Start here',
   'studioStarter.count': '{done} of {total}',
   'studioStarter.close': 'Close the guide',

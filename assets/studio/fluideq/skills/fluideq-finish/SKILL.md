@@ -1,12 +1,12 @@
 ---
 name: fluideq-finish
-description: The steps that finish any change to a FluidEQ scene - the three views checked, motion watched, frame sheets made animations, and the update note written so it is there when the member publishes. Use at the end of every reply that changed a scene, before telling the member it is done, and whenever the member says "done?", "finish", "publish", "update notes", "what's new" or "release notes".
+description: The steps that finish any change to a FluidEQ scene - the three views checked, a graph scene proved on the grid, motion watched, frame sheets made animations, and the update note written so it is there when the member publishes. Use at the end of every reply that changed a scene, before telling the member it is done, and whenever the member says "done?", "finish", "publish", "update notes", "what's new" or "release notes".
 ---
 
 # Finishing a change to a FluidEQ scene
 
 A change is finished when a listener would see it right everywhere and the
-member can publish it without doing your part for you. Four steps, in this
+member can publish it without doing your part for you. Five steps, in this
 order, every time something a listener could notice changed. Skip a step
 only when it cannot apply, never because the change looked small.
 
@@ -85,7 +85,17 @@ LIGHT is not finished, however dark it looks to you. Then look at `50`
 (a dusk of its own) and `100` (a bright day, nothing burnt white).
 (The fluideq-night-and-day skill has how a night is made black.)
 
-## 2. Motion
+## 2. The grid, for a graph scene
+
+If the scene is a graph ("graph": true in `pack.json`) and the change could
+have moved where the spectrum is drawn - its layout, its use of the band, a
+world's axis, camera or row - `check_grid`, and fix until it PASSES. FluidEQ
+will not publish a graph scene that fails it. Then one `look_at_scene` with
+`closer` (four to eight times, about the bass and about the treble): bars
+split and on their lines, the line a smooth curve, nothing blurred or
+blocky. (The fluideq-graph-check skill has what each failure means.)
+
+## 3. Motion
 
 If the change was about how something moves - or added something that
 moves - `watch_scene` it, cut close round the thing: the right direction,
@@ -100,7 +110,7 @@ scene at rest, in a plain bar, at the top of a build, as the drop lands and
 in the bar after. NOTHING ANSWERS THE MUSIC and THE DROP DOES NOT SHOW are
 not finished: with the sound off, someone must be able to point at the drop.
 
-## 3. Animations
+## 4. Animations
 
 A sheet of frames is an animation, never a picture. If you made or changed
 frames, they went through `build_sheet` (or `pose_sheet`), `look_at_animation`
@@ -110,7 +120,7 @@ an animation, you have written it again with `build_sheet` and
 `replace: true` with its real frame count, fps, loop and ground.
 (The fluideq-animation skill has the rest.)
 
-## 4. The update note - always last, never skipped
+## 5. The update note - always last, never skipped
 
 Write what changed with the `write_whats_new` tool when you have it (the
 Studio's chat does): it writes the line in every language and keeps the
@@ -142,8 +152,10 @@ A new scene that has never been published needs no note.
 
 ## Then answer
 
-Two to four plain sentences: what the member will now see and hear. Not
-the steps above, not the pictures, not the numbers - unless they ask.
+Two to four plain sentences, in the language the member writes in: what
+the member will now see and hear. Not the steps above, not the pictures,
+not the numbers - unless they ask - and not the update note, which is
+already saved and is often in another language.
 
 If any step showed a fault you could not fix, say which and what it looks
 like. Never say done over a view you did not look at.

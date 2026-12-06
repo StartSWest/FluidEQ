@@ -8,6 +8,8 @@ const studioStarter = {
   'studioStarter.label.spectrum': 'El anillo: graves abajo, agudos arriba',
   'studioStarter.label.beat': 'Una onda cruza el suelo',
   'studioStarter.label.drop': 'El anillo se abre y cambia de color',
+  'studioStarter.label.bars': 'Barras en su frecuencia, graves a la izquierda',
+  'studioStarter.label.barsDrop': 'Las barras saltan y cambian de color',
   'studioStarter.title': 'Empieza aquí',
   'studioStarter.count': '{done} de {total}',
   'studioStarter.close': 'Cerrar la guía',
