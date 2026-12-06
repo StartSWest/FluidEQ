@@ -30,6 +30,14 @@ import {
 import type { IDraftCover } from './tagDrafts';
 import { coverSearchUrl, openInBrowser } from './tagWebSearch';
 
+/** A picture the songs show, offered for all of them. */
+export interface ICoverChoice {
+  trackId: string;
+  artId: string;
+  /** Read from that song's file, or from the album folder's picture. */
+  from: 'song' | 'folder';
+}
+
 interface ILibraryTagCoverProps {
   /** The Library's thumbnail of what the file carries now. */
   artId?: string;
@@ -50,7 +58,7 @@ interface ILibraryTagCoverProps {
    * so one of them can be given to every song (Ivan, 2026-11-16: "4
    * portadas distintas ... poder escoger ... y que se cambien en todas").
    */
-  choices?: ReadonlyArray<{ trackId: string; artId: string }>;
+  choices?: readonly ICoverChoice[];
   /** The album and its artist, for a cover search opened in the browser. */
   search?: { artist?: string; album?: string };
   size: 'panel' | 'set';
@@ -150,10 +158,13 @@ const LibraryTagCover = ({
       .catch(() => setRefusal(t('library.tags.cover.refused')));
   };
 
-  const takeSongCover = (trackId: string) => {
+  const takeChoice = (trackId: string, from: 'song' | 'folder') => {
     setIsMenuOpen(false);
-    window.electron.ipcRenderer
-      .readLibraryTagTrackCover(trackId)
+    const { ipcRenderer } = window.electron;
+    (from === 'song'
+      ? ipcRenderer.readLibraryTagTrackCover(trackId)
+      : ipcRenderer.readLibraryTagFolderCover(trackId)
+    )
       .then((picked) =>
         picked.state === 'ok'
           ? readCoverBlob(new Blob([new Uint8Array(picked.bytes)]))
@@ -229,10 +240,18 @@ const LibraryTagCover = ({
         className="library-list__menu"
         ariaLabel={t('library.tags.cover.change')}
       >
-        {choices.length > 1 && (
+        {/* Offered for one cover too: an album where 13 songs had it and
+            3 had none offered no way to give it to the 3 (Ivan, 2026-12-06:
+            "a way to re set pics so all files get the pics"), and a cover
+            all songs share can be written again whenever it is wanted. */}
+        {choices.length > 0 && (
           <>
             <p className="library-list__menu-subject">
-              {t('library.tags.cover.useOne')}
+              {t(
+                choices.length > 1
+                  ? 'library.tags.cover.useOne'
+                  : 'library.tags.cover.useThis',
+              )}
             </p>
             <div className="library-tags__cover-choices">
               {choices.map((choice) => (
@@ -242,7 +261,7 @@ const LibraryTagCover = ({
                   className="library-tags__cover-choice"
                   aria-label={t('library.tags.cover.useThis')}
                   title={t('library.tags.cover.useThis')}
-                  onClick={() => takeSongCover(choice.trackId)}
+                  onClick={() => takeChoice(choice.trackId, choice.from)}
                 >
                   <LibraryCoverArt artId={choice.artId} label="" size="cover" />
                 </button>

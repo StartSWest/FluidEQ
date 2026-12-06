@@ -21,7 +21,7 @@ import type { ILibraryTrack } from '../../../common/library/types';
 import MenuIcon from '../../icons/MenuIcon';
 import { useTranslation } from '../../utils/I18nContext';
 import LibraryCoverArt from '../LibraryCoverArt';
-import LibraryTagCover from './LibraryTagCover';
+import LibraryTagCover, { type ICoverChoice } from './LibraryTagCover';
 import type { IDraftCover } from './tagDrafts';
 
 interface ILibraryTagSetCoverProps {
@@ -106,13 +106,19 @@ const LibraryTagSetCover = ({
       size="set"
       stack={stack}
       search={search}
-      choices={distinct.flatMap((artId) => {
-        const sheet = sheets.find(
-          (each) =>
-            each.cover !== undefined &&
-            tracks.get(each.trackId)?.artId === artId,
+      choices={distinct.flatMap((artId): ICoverChoice[] => {
+        const shown = sheets.filter(
+          (each) => tracks.get(each.trackId)?.artId === artId,
         );
-        return sheet ? [{ trackId: sheet.trackId, artId }] : [];
+        const carried = shown.find((each) => each.cover !== undefined);
+        if (carried) {
+          return [{ trackId: carried.trackId, artId, from: 'song' }];
+        }
+        // A picture the Library shows that no file carries is the album
+        // folder's (folder.jpg, front.jpg): offered too, so what is seen
+        // can be written into every file.
+        const [any] = shown;
+        return any ? [{ trackId: any.trackId, artId, from: 'folder' }] : [];
       })}
       canRemove={distinct.length > 0}
       onPick={(picked) => {
