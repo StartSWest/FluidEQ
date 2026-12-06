@@ -34,17 +34,28 @@ listener looks. What follows from it:
   that formula alike, so a slow push keeps it on its lines. Depth otherwise
   belongs to what carries no frequency: the floor, the hall, the sky, the
   haze.
-- Run the axis along the world's x, level, and look at it square: the
-  camera's x at the axis's middle, its target straight in front of it
-  ([0, y, 0] for the axis above). Look level - the target at the camera's
-  own height - and put the row where it belongs in the picture by where the
-  camera stands, not by tilting it: a camera looking down draws the tops of
-  tall columns nearer, and so further out the further they are from the
-  middle.
-- Never orbit, sway or roll the camera. A slow push in and out, or a slow
-  rise, is free: the lens fit undoes the distance. A pack.json "camera" may
-  allow only a little pitch (FluidEQ holds a graph's camera to looking up
-  and down); leave it out if the scene is not designed for it.
+- Run the axis along the world's x, level, with the camera's x at the
+  axis's middle and its target in front of it ([0, y, 0] for the axis
+  above). FluidEQ stands a graph world's camera upright where it is, facing
+  the axis square and level: its look down becomes a shift of the lens, so
+  the row stays at the height on screen the camera framed it at, and its
+  roll is dropped. Whatever rises from the row or hangs under it then rises
+  straight up its frequency's grid line, so look down on the row as much as
+  the picture wants. A camera turned more than a third of a turn away from
+  facing the axis is left as it is, tilt, roll and all: face the axis.
+- Looking closer spreads the world across and keeps its height, as the
+  grid's level scale stays: the row's columns widen as the grid's lines
+  spread apart and stand as tall as before. Scenery that should keep its
+  shape - a lamp, a statue, a pillar of the hall - narrows itself in its
+  material's worldDisplace by dividing its x and z by
+  max(1.0, uSpectrumRect.y - uSpectrumRect.x), which is 1 in every view of
+  the whole graph; its place still spreads with the rest.
+- Never orbit or sway the camera: FluidEQ faces it back to the axis, and
+  only its moving place is left, which moves everything off the row's depth
+  across its lines. A slow push in and out, or a slow rise, is free: the
+  lens fit undoes the distance. A pack.json "camera" may let the viewer
+  tilt a little (viewPitch); a camera formula that reads it, and any vars
+  worked out from that camera, read it alike.
 
 ## A row of columns on the grid's frequencies
 

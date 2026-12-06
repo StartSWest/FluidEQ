@@ -61,7 +61,9 @@ Each place that fails says how, tone by tone:
   belongs, 20 kHz taken as 1 of a range that ends at 16 kHz); a world's
   "axis" whose two points are not where its row's 20 Hz and 20 kHz stand.
 - OFF - some tones right and others not. The axis bends or is drawn
-  unevenly: a curve, a warp, a row tilted away from the camera, columns
+  unevenly: a curve, a warp, a camera turned more than a third of a turn
+  from facing the row (FluidEQ stands up and squares only a camera nearer
+  than that), columns
   nearer or further than the axis and off the camera's line through their
   frequency, or a bar count that changes where the tones lie. Or a soft
   layer - a fog, a haze - read from the spectrum at coarse steps: half an
@@ -94,10 +96,12 @@ Look at the bass, the middle and the treble, four to eight times closer.
 Bars should have split into narrower bars and kept their gaps, a line
 should be a smooth curve - not a chain of straight pieces - with its
 thickness and glow the same pixels as before, and nothing should have
-blown up into a blur or a blocky staircase. If it has, the fluideq-graph
-skill (or fluideq-graph-3d) has why: sizes given in uv instead of pixels,
-the spectrum read with straight lines between its points, or one bar count
-for every zoom.
+blown up into a blur or a blocky staircase. A world's columns widen with
+the grid's spacing and keep their height; its lamps and pillars keep their
+shape. If not, the fluideq-graph skill (or fluideq-graph-3d) has why: sizes
+given in uv instead of pixels, the spectrum read with straight lines
+between its points, one bar count for every zoom, or scenery that does not
+narrow itself as the world spreads.
 
 ## When it will not pass
 
