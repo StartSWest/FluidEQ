@@ -55,6 +55,7 @@ export type TFixSource =
   | 'spelling'
   | 'hand'
   | 'artistInTitle'
+  | 'albumArtist'
   | 'cue'
   | TFolderSource;
 
@@ -723,6 +724,35 @@ export const proposeFixes = (
         }
       });
     }
+  }
+
+  // A song with no artist on an album that names its artist: the album
+  // artist is who performs it. Every player shows it there already, and
+  // Fix used to find "nothing to fix" on an album whose every artist was
+  // empty under one album artist (Ivan, 2026-12-06). Only where every song
+  // names the same album artist, and never a "Various Artists".
+  const albumArtists = new Set(
+    songs.map((song) => current.get(song.trackId)?.albumArtist ?? ''),
+  );
+  const [albumArtist] = [...albumArtists];
+  if (
+    albumArtists.size === 1 &&
+    albumArtist !== undefined &&
+    albumArtist !== '' &&
+    !isVariousArtists(albumArtist)
+  ) {
+    songs.forEach((song) => {
+      if ((current.get(song.trackId)?.artist ?? '') === '') {
+        add({
+          kind: 'fill',
+          field: 'artist',
+          trackId: song.trackId,
+          before: '',
+          after: albumArtist,
+          source: 'albumArtist',
+        });
+      }
+    });
   }
 
   songs.forEach((song) =>

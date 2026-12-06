@@ -28,10 +28,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import {
   ByteVector,
+  CombinedTag,
   File,
   Id3v2Tag,
   Picture,
   PictureType,
+  type Tag,
   TagTypes,
 } from 'node-taglib-sharp';
 import type {
@@ -70,14 +72,17 @@ const hasType = (types: TagTypes, type: TagTypes): boolean =>
  * Writes every field the file already has into the tags just created, so a
  * new ID3v1 or RIFF INFO starts as a copy of the rest rather than empty.
  */
-const fillNewTags = (file: File, before: TTagFields): void => {
-  (Object.keys(before) as TTagFieldKey[]).forEach((key) => {
-    const value = before[key];
+const writeTagFields = (tag: Tag, fields: TTagFields): void => {
+  (Object.keys(fields) as TTagFieldKey[]).forEach((key) => {
+    const value = fields[key];
     if (value !== undefined) {
-      writeTagField(file.tag, key, value);
+      writeTagField(tag, key, value);
     }
   });
 };
+
+const fillNewTags = (file: File, before: TTagFields): void =>
+  writeTagFields(file.tag, before);
 
 const replaceCover = (
   file: File,
@@ -109,10 +114,12 @@ export const applyTagEdit = (
   const family = FAMILY_BY_FORMAT[format];
   const before = readTagFields(file.tag);
   let created = false;
+  let primary: Tag | undefined;
 
   if (family === 'id3') {
     const hadId3v2 = hasType(onDisk, TagTypes.Id3v2);
     const id3 = file.getTag(TagTypes.Id3v2, true);
+    primary = id3;
     if (id3 instanceof Id3v2Tag) {
       if (edit.id3v2Version !== undefined) {
         id3.version = edit.id3v2Version;
@@ -128,11 +135,11 @@ export const applyTagEdit = (
       file.getTag(TagTypes.RiffInfo, true);
     }
   } else if (family === 'xiph') {
-    file.getTag(TagTypes.Xiph, true);
+    primary = file.getTag(TagTypes.Xiph, true);
   } else if (family === 'apple') {
-    file.getTag(TagTypes.Apple, true);
+    primary = file.getTag(TagTypes.Apple, true);
   } else {
-    file.getTag(TagTypes.Asf, true);
+    primary = file.getTag(TagTypes.Asf, true);
   }
 
   // The choice is offered on an MP3 or AAC; anywhere else an ID3v1 a file
@@ -148,6 +155,16 @@ export const applyTagEdit = (
   if (created) {
     fillNewTags(file, before);
   }
+  // Every other tag the file carries — an MP3's ID3v1 and APEv2, a WAV's
+  // RIFF INFO, a FLAC's leftover ID3 — is brought in step with what the
+  // editor showed, which is the main tag's. An edit reached every tag, but
+  // the fields nobody touched stayed as an older program left them: Ivan's
+  // "Exitos (Lolita)" album (2026-12-06) is "Exitos" in its ID3v1, and a
+  // player that reads ID3v1 went on showing that after every save.
+  const everyTag = file.tag instanceof CombinedTag ? file.tag.tags : [file.tag];
+  everyTag
+    .filter((tag) => tag !== primary)
+    .forEach((tag) => writeTagFields(tag, before));
 
   (Object.keys(edit.fields) as TTagFieldKey[]).forEach((key) => {
     const value = edit.fields[key];

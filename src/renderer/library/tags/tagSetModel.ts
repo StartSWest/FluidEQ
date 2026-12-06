@@ -33,6 +33,8 @@ import {
   type TTagFieldKey,
   type TTagFields,
 } from '../../../common/library/tagFields';
+import { isPlaceholderName } from '../../../common/library/tagFix';
+import { isVariousArtists } from '../../../common/library/tagFolder';
 import { countValues } from '../../../common/library/tagText';
 import type { IDraftCover } from './tagDrafts';
 
@@ -87,8 +89,36 @@ export const initialSetState = (ids: readonly string[]): ISetState => ({
   version: 'keep',
 });
 
+/**
+ * The album artist a song's artist takes from a typed album artist: every
+ * song whose artist says nothing, or says what its album artist said, gets
+ * the new one. Two fields the page showed apart, so an album artist typed
+ * for all left every song's artist "missing" beside it (Ivan, 2026-12-06).
+ * A "Various Artists" names no song's performer and is never followed.
+ */
+export const followedAlbumArtist = (
+  state: ISetState,
+  sheet: ITrackTagSheet,
+): string | undefined => {
+  const { albumArtist } = state.shared;
+  if (
+    albumArtist === undefined ||
+    albumArtist.trim() === '' ||
+    isVariousArtists(albumArtist)
+  ) {
+    return undefined;
+  }
+  const artist = sheet.fields.artist ?? '';
+  const wasAlbumArtist = sheet.fields.albumArtist ?? '';
+  const follows =
+    artist === '' ||
+    isPlaceholderName(artist) ||
+    (wasAlbumArtist !== '' && artist === wasAlbumArtist);
+  return follows ? albumArtist : undefined;
+};
+
 /** What a song shows for a field: its cell, else the shared value, else the
- * file's own. */
+ * album artist it follows (artist only), else the file's own. */
 export const effectiveValue = (
   state: ISetState,
   sheet: ITrackTagSheet,
@@ -96,6 +126,7 @@ export const effectiveValue = (
 ): string =>
   state.cells.get(sheet.trackId)?.[key] ??
   state.shared[key] ??
+  (key === 'artist' ? followedAlbumArtist(state, sheet) : undefined) ??
   sheet.fields[key] ??
   '';
 
@@ -156,6 +187,10 @@ export const changedFields = (
     ...[...state.cells.values()].flatMap(
       (fields) => Object.keys(fields) as TTagFieldKey[],
     ),
+    // A typed album artist reaches the artists that follow it.
+    ...(state.shared.albumArtist === undefined
+      ? []
+      : (['artist'] as TTagFieldKey[])),
   ]);
   sheets.forEach((sheet) => {
     const fields: TTagFields = {};
