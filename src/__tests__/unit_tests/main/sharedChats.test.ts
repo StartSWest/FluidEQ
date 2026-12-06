@@ -353,6 +353,146 @@ describe('bringing an old chat in', () => {
   });
 });
 
+describe('an old chat read in place, then brought in by its own app', () => {
+  // FluidWallpapers shows FluidEQ's old chat where it is and writes only
+  // what is said after it, with a `history` field; the FluidEQ that shares
+  // the chats brings its old chat in at its start.
+  const from = () => path.join(outer, 'legacy', ID);
+  const to = () => path.join(outer, 'shared', ID);
+  const deps = machine(100, [100]);
+
+  /** A shared chat going on from the old chat's entry `last`. */
+  const goingOn = (ids: string[], last: string, sessionId?: string) =>
+    JSON.stringify({
+      ...(JSON.parse(chat(ids, 'and slower', sessionId)) as object),
+      context: { used: 1000, size: 200000 },
+      history: { app: 'fluideq', last },
+    });
+
+  const read = (file: string) =>
+    JSON.parse(fs.readFileSync(file, 'utf8')) as Record<string, unknown>;
+
+  it('joins the two into one chat: the old entries, then what was said since, each once', () => {
+    write(
+      path.join(from(), 'chat.json'),
+      chat(['m1', 'r1'], 'make it glow', 'session-feq'),
+      BOOT,
+    );
+    write(path.join(from(), 'versions', 'r1', 'pack.json'), 'feq');
+    write(
+      path.join(to(), 'chat.json'),
+      goingOn(['m2', 'r2'], 'r1', 'session-feq'),
+      BOOT + 1000,
+    );
+    write(path.join(to(), 'versions', 'r2', 'pack.json'), 'fw');
+
+    expect(bringChatInto(from(), to(), 'fluideq', deps)).toBe('merged');
+
+    const joined = read(path.join(to(), 'chat.json'));
+    expect(idsIn(path.join(to(), 'chat.json'))).toEqual([
+      'm1',
+      'r1',
+      'm2',
+      'r2',
+    ]);
+    expect(joined.history).toBeUndefined();
+    expect(joined.sessionId).toBe('session-feq');
+    expect(joined.context).toEqual({ used: 1000, size: 200000 });
+    // Both chats' versions, side by side.
+    expect(fs.readdirSync(path.join(to(), 'versions')).sort()).toEqual([
+      'r1',
+      'r2',
+    ]);
+    // One chat: no past chat made, nothing left behind.
+    expect(fs.existsSync(path.join(to(), 'past'))).toBe(false);
+    expect(fs.readdirSync(from())).toEqual([]);
+  });
+
+  it('shows an entry the shared chat holds too only once', () => {
+    write(path.join(from(), 'chat.json'), chat(['m1', 'r1']), BOOT);
+    write(path.join(to(), 'chat.json'), goingOn(['r1', 'm2'], 'r1'), BOOT);
+
+    bringChatInto(from(), to(), 'fluideq', deps);
+
+    expect(idsIn(path.join(to(), 'chat.json'))).toEqual(['m1', 'r1', 'm2']);
+  });
+
+  it('keeps the shared chat its own conversation once it has one', () => {
+    write(
+      path.join(from(), 'chat.json'),
+      chat(['m1', 'r1'], 'make it glow', 'session-feq'),
+    );
+    write(path.join(to(), 'chat.json'), goingOn(['m2'], 'r1', 'session-fw'));
+
+    bringChatInto(from(), to(), 'fluideq', deps);
+
+    expect(read(path.join(to(), 'chat.json')).sessionId).toBe('session-fw');
+  });
+
+  it('keeps what the old app said after it as a past chat: nothing lost', () => {
+    // An older FluidEQ went on in its old chat meanwhile.
+    write(path.join(from(), 'chat.json'), chat(['m1', 'r1', 'm3', 'r3']), BOOT);
+    write(path.join(to(), 'chat.json'), goingOn(['m2', 'r2'], 'r1'), BOOT);
+
+    bringChatInto(from(), to(), 'fluideq', deps);
+
+    expect(idsIn(path.join(to(), 'chat.json'))).toEqual([
+      'm1',
+      'r1',
+      'm2',
+      'r2',
+    ]);
+    const past = fs.readdirSync(path.join(to(), 'past'));
+    expect(past).toHaveLength(1);
+    expect(
+      idsIn(path.join(to(), 'past', past[0] as string, 'chat.json')),
+    ).toEqual(['m1', 'r1', 'm3', 'r3']);
+    expect(fs.existsSync(path.join(from(), 'chat.json'))).toBe(false);
+  });
+
+  it('lets the old chat go when it was put aside whole, its history with it', () => {
+    write(path.join(from(), 'chat.json'), chat(['m1', 'r1']), BOOT + 1000);
+    write(path.join(to(), 'chat.json'), chat([]), BOOT);
+    write(path.join(to(), 'past', 'p1', 'chat.json'), chat(['m1', 'r1', 'm2']));
+
+    bringChatInto(from(), to(), 'fluideq', deps);
+
+    expect(idsIn(path.join(to(), 'chat.json'))).toEqual([]);
+    expect(fs.readdirSync(path.join(to(), 'past'))).toEqual(['p1']);
+    expect(fs.existsSync(path.join(from(), 'chat.json'))).toBe(false);
+  });
+
+  it('lets it go too when the chat put aside kept only its latest entries', () => {
+    write(
+      path.join(from(), 'chat.json'),
+      chat(['m1', 'r1', 'm2']),
+      BOOT + 1000,
+    );
+    write(path.join(to(), 'chat.json'), chat([]), BOOT);
+    write(path.join(to(), 'past', 'p1', 'chat.json'), chat(['r1', 'm2', 'r2']));
+
+    bringChatInto(from(), to(), 'fluideq', deps);
+
+    expect(fs.readdirSync(path.join(to(), 'past'))).toEqual(['p1']);
+    expect(fs.existsSync(path.join(from(), 'chat.json'))).toBe(false);
+  });
+
+  it("goes on only from its own app's old chat", () => {
+    write(path.join(from(), 'chat.json'), chat(['m1', 'r1']), BOOT);
+    write(path.join(to(), 'chat.json'), goingOn(['m2'], 'r1'), BOOT + 1000);
+
+    // FluidWallpapers' own old chat, with the same ids: not FluidEQ's.
+    bringChatInto(from(), to(), 'fluidwallpapers', deps);
+
+    expect(read(path.join(to(), 'chat.json')).history).toEqual({
+      app: 'fluideq',
+      last: 'r1',
+    });
+    expect(idsIn(path.join(to(), 'chat.json'))).toEqual(['m2']);
+    expect(fs.readdirSync(path.join(to(), 'past'))).toHaveLength(1);
+  });
+});
+
 describe('bringing every old chat in', () => {
   const legacy = () => path.join(outer, 'userData', 'studio-chat');
   const shared = () => path.join(outer, 'shared');

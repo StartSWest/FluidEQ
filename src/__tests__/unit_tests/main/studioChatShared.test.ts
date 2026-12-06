@@ -235,6 +235,98 @@ describe('a chat shared with FluidWallpapers', () => {
     expect(shown.elsewhere).toBeUndefined();
   });
 
+  it('joins its old chat with what FluidWallpapers said after it, read in place there: each entry once', async () => {
+    // FluidWallpapers showed FluidEQ's old chat where it is and wrote only
+    // what was said after it, going on from its last entry.
+    const old = path.join(userData, 'studio-chat', PROJECT);
+    fs.mkdirSync(old, { recursive: true });
+    fs.writeFileSync(
+      path.join(old, 'chat.json'),
+      JSON.stringify({
+        sessionId: SESSION,
+        entries: [
+          { kind: 'me', id: 'me-1', text: 'Rain on the glass' },
+          {
+            kind: 'claude',
+            id: 'reply-1',
+            text: 'Raining.',
+            steps: [],
+            state: 'done',
+          },
+        ],
+      }),
+    );
+    fs.mkdirSync(sharedDir(), { recursive: true });
+    fs.writeFileSync(
+      sharedFile(),
+      JSON.stringify({
+        sessionId: SESSION,
+        history: { app: 'fluideq', last: 'reply-1' },
+        entries: [
+          { kind: 'me', id: 'me-2', text: 'And thunder' },
+          {
+            kind: 'claude',
+            id: 'reply-2',
+            text: 'Thunder rolls.',
+            steps: [],
+            state: 'done',
+          },
+        ],
+      }),
+    );
+
+    start();
+
+    const shown = await call<IStudioChat>('studio-chat-load');
+    expect(shown.entries.map(({ id }) => id)).toEqual([
+      'me-1',
+      'reply-1',
+      'me-2',
+      'reply-2',
+    ]);
+    const written = JSON.parse(fs.readFileSync(sharedFile(), 'utf8'));
+    expect(written.history).toBeUndefined();
+    expect(written.sessionId).toBe(SESSION);
+    expect(fs.existsSync(path.join(old, 'chat.json'))).toBe(false);
+    expect(fs.existsSync(path.join(sharedDir(), 'past'))).toBe(false);
+  });
+
+  it('keeps what the shared chat goes on from when it writes it, to be joined at a later start', async () => {
+    // FluidWallpapers was answering at this start: the old chat stays.
+    const old = path.join(userData, 'studio-chat', PROJECT);
+    fs.mkdirSync(old, { recursive: true });
+    fs.writeFileSync(
+      path.join(old, 'chat.json'),
+      JSON.stringify({
+        entries: [{ kind: 'me', id: 'me-1', text: 'Rain on the glass' }],
+      }),
+    );
+    wallpapersTakes();
+    fs.writeFileSync(
+      sharedFile(),
+      JSON.stringify({
+        history: { app: 'fluideq', last: 'me-1' },
+        entries: [{ kind: 'me', id: 'me-2', text: 'And thunder' }],
+      }),
+    );
+    start();
+    expect(fs.existsSync(path.join(old, 'chat.json'))).toBe(true);
+    fs.rmSync(path.join(sharedDir(), CHAT_LOCK_FILE));
+
+    await ask('And wind');
+    await until(() => started.length === 1);
+
+    const written = JSON.parse(fs.readFileSync(sharedFile(), 'utf8'));
+    // Written by this start, with what was said here and its reply...
+    const said = (written.entries as { kind: string; text: string }[])
+      .filter(({ kind }) => kind === 'me')
+      .map(({ text }) => text);
+    expect(said).toEqual(['And thunder', 'And wind']);
+    expect(written.entries).toHaveLength(3);
+    // ...and still going on from the old chat.
+    expect(written.history).toEqual({ app: 'fluideq', last: 'me-1' });
+  });
+
   it('takes the chat for a reply, and lets it go when the reply ends', async () => {
     start();
     await ask('Make it rain');

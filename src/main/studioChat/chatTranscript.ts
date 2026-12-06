@@ -20,6 +20,10 @@ import {
   STUDIO_CHAT_SAID_MAX,
 } from '../../common/studioChatStop';
 import writeFileAtomically from '../atomicWrite';
+import {
+  readChatHistoryMark,
+  type IChatHistoryMark,
+} from '../studioShare/sharedChats';
 import { readChatContext } from './chatUsage';
 import { settledMade } from './higgsfieldJobs';
 import { PICTURE_HASH } from './picturesOnce';
@@ -43,6 +47,12 @@ export interface IChatTranscript {
    * they go aside with it and come back with it (`pastChats.ts`).
    */
   picks?: IStudioChatPicks;
+  /**
+   * FluidEQ's own old chat this one goes on from, as FluidWallpapers wrote
+   * it while it read that chat in place (`studioShare/sharedChats.ts`):
+   * kept as read, so bringing the old chat in joins the two.
+   */
+  history?: IChatHistoryMark;
 }
 
 /** A long chat keeps its latest entries; the session itself keeps the rest. */
@@ -252,7 +262,9 @@ export const createTranscripts = (
       }
       const context = readChatContext(raw.context);
       const picks = readStudioChatPicks(raw.picks);
+      const history = readChatHistoryMark(raw.history);
       return {
+        ...(history ? { history } : {}),
         ...(context ? { context } : {}),
         ...(picks ? { picks } : {}),
         ...(typeof raw.sessionId === 'string' &&

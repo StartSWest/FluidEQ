@@ -43,6 +43,15 @@ import path from 'path';
  * stays; when they went separate ways, the newer stays the chat and the
  * other becomes one of its past chats.
  *
+ * **An old chat read in place.** Neither app ever writes the other's
+ * userData: each brings only its own old chats in. Until it does, the
+ * other app reads that old chat where it is and shows it as the chat's
+ * history; what is said after it is written here alone, under a `history`
+ * field (`IChatHistoryMark`) naming the old chat's app and its last entry.
+ * When that app brings its old chat in, the two become one chat: its
+ * entries up to that one, then what was said here, each once. A chat put
+ * aside with its history whole stays a past chat, and the old one goes.
+ *
  * Nothing here follows a link: a linked file or folder is left where it is.
  *
  * SHARED WITH FLUIDEQ: copied byte for byte into FluidEQ at the same path.
@@ -71,6 +80,17 @@ export const SHARED_CHAT_FOLDERS = [VERSIONS_DIR, PAST_DIR] as const;
 export const CHAT_LOCK_FILE = 'writer.lock';
 /** Which apps a chat has been used in, and the project's folder. */
 export const CHAT_MARK_FILE = 'project.json';
+
+/**
+ * A shared chat that goes on from an app's old chat, still in that app's
+ * userData: `chat.json`'s `history` field. The old chat's entries up to
+ * `last` come first, then the shared chat's own.
+ */
+export interface IChatHistoryMark {
+  app: TStudioApp;
+  /** The id of the old chat's last entry the shared chat goes on from. */
+  last: string;
+}
 
 /** Where the shared chats are: `<home>/.ivancosoftware/studio-chat`. */
 export const sharedChatsRoot = (home: string = os.homedir()): string =>
@@ -155,6 +175,17 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const isApp = (value: unknown): value is TStudioApp =>
   value === 'fluidwallpapers' || value === 'fluideq';
+
+/** A `history` field as written, or undefined for anything else. */
+export const readChatHistoryMark = (
+  raw: unknown,
+): IChatHistoryMark | undefined =>
+  isRecord(raw) &&
+  isApp(raw.app) &&
+  typeof raw.last === 'string' &&
+  raw.last.length > 0
+    ? { app: raw.app, last: raw.last }
+    : undefined;
 
 /** What stands at `target`, never followed: undefined when nothing does. */
 const statOf = (target: string): fs.Stats | undefined => {
@@ -463,9 +494,13 @@ const foldersIn = (dir: string): string[] => {
 };
 
 interface IReadChat {
+  /** The file as written, every field kept. */
+  raw: Record<string, unknown>;
+  entries: Record<string, unknown>[];
   ids: string[];
   sessionId?: string;
   title: string;
+  history?: IChatHistoryMark;
 }
 
 const TITLE_LENGTH = 80;
@@ -478,12 +513,16 @@ const readChatFile = (file: string): IReadChat | undefined => {
       return undefined;
     }
     const entries = raw.entries.filter(isRecord);
+    const history = readChatHistoryMark(raw.history);
     const first = entries.find((entry) => entry.kind === 'me');
     const line =
       typeof first?.text === 'string'
         ? (first.text.split(/\r?\n/)[0] ?? '').trim()
         : '';
     return {
+      raw,
+      entries,
+      ...(history ? { history } : {}),
       ids: entries.flatMap((entry) =>
         typeof entry.id === 'string' ? [entry.id] : [],
       ),
@@ -503,6 +542,57 @@ const readChatFile = (file: string): IReadChat | undefined => {
 const holdsAll = (outer: IReadChat, inner: IReadChat) => {
   const known = new Set(outer.ids);
   return inner.ids.every((id) => known.has(id));
+};
+
+/**
+ * Whether `outer` begins with `inner`, up to and with its last entry: every
+ * entry of `inner`, or its latest ones where a long chat kept only those.
+ */
+const goesOnFrom = (outer: IReadChat, inner: IReadChat) => {
+  const end = outer.ids.indexOf(inner.ids[inner.ids.length - 1] ?? '');
+  const known = new Set(inner.ids);
+  return end >= 0 && outer.ids.slice(0, end + 1).every((id) => known.has(id));
+};
+
+/** Whether one of `to`'s past chats is `chat`, put aside whole and gone on. */
+const pastHolds = (to: string, chat: IReadChat) =>
+  foldersIn(path.join(to, PAST_DIR)).some((id) => {
+    const past = readChatFile(path.join(to, PAST_DIR, id, CHAT_FILE));
+    return past !== undefined && goesOnFrom(past, chat);
+  });
+
+/**
+ * The entry of `ours` that `theirs` goes on from, by its `history` field:
+ * its index, or -1 when `theirs` does not go on from `app`'s old chat.
+ */
+const historyEnd = (theirs: IReadChat, ours: IReadChat, app: TStudioApp) =>
+  theirs.history?.app === app ? ours.ids.indexOf(theirs.history.last) : -1;
+
+/**
+ * `theirs` written whole again as the one chat it goes on from: `ours`'
+ * entries up to and with `end`, then its own, each once. Its conversation,
+ * context and the rest stay its own; the history field goes.
+ */
+const joinHistory = (
+  toChat: string,
+  theirs: IReadChat,
+  ours: IReadChat,
+  end: number,
+) => {
+  const head = ours.entries.slice(0, end + 1);
+  const known = new Set(ours.ids.slice(0, end + 1));
+  const joined: Record<string, unknown> = {
+    ...(ours.sessionId ? { sessionId: ours.sessionId } : {}),
+    ...theirs.raw,
+    entries: [
+      ...head,
+      ...theirs.entries.filter(
+        (entry) => typeof entry.id !== 'string' || !known.has(entry.id),
+      ),
+    ],
+  };
+  delete joined.history;
+  writeWhole(toChat, JSON.stringify(joined));
 };
 
 /** Each entry of `from` moved into `to` where `to` has none of that name; the rest removed. */
@@ -536,10 +626,13 @@ const mergeFolder = (from: string, to: string) => {
   }
 };
 
-/** `chat.json` and its versions put aside as a past chat of `to`, under a new id. */
+/**
+ * `chat.json` and its versions put aside as a past chat of `to`, under a new
+ * id; without `versions`, the chat alone.
+ */
 const putAside = (
   chatFile: string,
-  versions: string,
+  versions: string | undefined,
   to: string,
   savedAt: number,
 ) => {
@@ -554,7 +647,7 @@ const putAside = (
       ...(read?.sessionId ? { sessionId: read.sessionId } : {}),
     }),
   );
-  if (isPlainFolder(versions)) {
+  if (versions !== undefined && isPlainFolder(versions)) {
     move(versions, path.join(dir, VERSIONS_DIR));
   }
   move(chatFile, path.join(dir, CHAT_FILE));
@@ -627,9 +720,23 @@ export const bringChatInto = (
       const ours = readChatFile(fromChat);
       const theirsAt = statOf(toChat)?.mtimeMs ?? 0;
       const oursAt = statOf(fromChat)?.mtimeMs ?? 0;
+      const end = ours && theirs ? historyEnd(theirs, ours, app) : -1;
       if (ours && theirs && holdsAll(theirs, ours)) {
         // Every entry of ours is there already.
         fs.rmSync(fromChat, { force: true });
+      } else if (ours && pastHolds(to, ours)) {
+        // Put aside whole, history and all, by the app that read it in place.
+        fs.rmSync(fromChat, { force: true });
+      } else if (ours && theirs && end >= 0) {
+        // Theirs goes on from ours: one chat. What ours said after the
+        // entry theirs goes on from is another way, kept as a past chat;
+        // its versions join the chat's, which they belong to as well.
+        joinHistory(toChat, theirs, ours, end);
+        if (end < ours.ids.length - 1) {
+          putAside(fromChat, undefined, to, oursAt);
+        } else {
+          fs.rmSync(fromChat, { force: true });
+        }
       } else if (ours && theirs && holdsAll(ours, theirs)) {
         // Ours goes further: it takes the place of theirs.
         fs.rmSync(toChat, { force: true });
