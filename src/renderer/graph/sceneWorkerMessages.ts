@@ -4,6 +4,7 @@ import type { IWorldReport } from 'common/worldNotes';
 import type { ISceneFrame } from './sceneGl';
 import type { ISceneCostReading } from './sceneHealth';
 import type { TSceneProbeRect } from './sceneInk';
+import type { IWorkerError, IWorkerUncaught } from './workerErrors';
 
 /**
  * The frames the worker has put on the canvas: a running count and the
@@ -147,4 +148,10 @@ export type TSceneWorkerReply =
   | { kind: 'probed'; id: number; luminances: number[] }
   /** Nothing is linking and nothing is held: the worker may be ended. */
   | { kind: 'retired' }
-  | { kind: 'error'; log: string };
+  /**
+   * A frame threw: `log` says so, `error` carries it with the worker's stack
+   * for the page to report (`workerErrors.ts`).
+   */
+  | { kind: 'error'; log: string; error?: IWorkerError }
+  /** An error the worker could not handle (`relayUncaughtErrors`). */
+  | IWorkerUncaught;

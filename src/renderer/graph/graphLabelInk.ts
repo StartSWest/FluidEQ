@@ -15,6 +15,8 @@ import {
   type ISceneInkFollower,
   type TSceneInk,
 } from './sceneInk';
+import { isWorkerUncaught, type IWorkerUncaught } from './workerErrors';
+import { hearWorkerErrors } from './workerErrorHearing';
 
 /**
  * Which ink each of the graph's scale labels wears — the gain and level
@@ -216,9 +218,21 @@ const readingWorker = (): Worker => {
       window.location.href,
     ),
   );
-  started.onmessage = applyRead;
+  const errors = hearWorkerErrors('label ink');
+  started.onmessage = (
+    event: MessageEvent<ILabelInkReply | IWorkerUncaught>,
+  ) => {
+    if (isWorkerUncaught(event.data)) {
+      errors.heard(event.data.error);
+      return;
+    }
+    applyRead(event as MessageEvent<ILabelInkReply>);
+  };
   started.onerror = (event) => {
-    reportError('Reading the graph behind its scale labels', event.message);
+    reportError(
+      'Reading the graph behind its scale labels',
+      errors.failed(event),
+    );
     started.terminate();
     if (worker === started) {
       worker = undefined;

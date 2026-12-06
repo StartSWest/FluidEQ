@@ -13,6 +13,8 @@ import type {
   TSceneStillReply,
   TSceneStillRequest,
 } from './sceneStillMessages';
+import { isWorkerUncaught, type IWorkerUncaught } from './workerErrors';
+import { hearWorkerErrors } from './workerErrorHearing';
 
 /**
  * How much of a scene flashes, for the review of a scene before it is
@@ -115,9 +117,19 @@ export const createFlashMeasurer =
       };
       const onAbort = () => finish(ABORTED);
       signal?.addEventListener('abort', onAbort, { once: true });
-      worker.onerror = () => finish(UNAVAILABLE);
+      const errors = hearWorkerErrors('scene still');
+      worker.onerror = (event) => {
+        errors.failed(event);
+        finish(UNAVAILABLE);
+      };
       worker.onmessageerror = () => finish(UNAVAILABLE);
-      worker.onmessage = ({ data }: MessageEvent<TSceneStillReply>) => {
+      worker.onmessage = ({
+        data,
+      }: MessageEvent<TSceneStillReply | IWorkerUncaught>) => {
+        if (isWorkerUncaught(data)) {
+          errors.heard(data.error);
+          return;
+        }
         if (data.kind === 'flash-progress') {
           onProgress?.({
             framesDone: data.framesDone,
