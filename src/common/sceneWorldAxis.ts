@@ -4,11 +4,12 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { WORLD_LIMITS } from './sceneWorld';
+import { WORLD_LIMITS, type IWorldAxis } from './sceneWorld';
 import { isWorldRecord } from './sceneWorldValues';
 
-/**
- * Where a graph world draws its frequencies: the point it puts 20 Hz at
+/*
+ * Where a graph world draws its frequencies (`IWorldAxis`, declared with the
+ * world's other shapes): the point it puts 20 Hz at
  * (`from`) and the point it puts 20 kHz at (`to`), in the world's own units,
  * frequencies spread between them on the log scale every scene uses
  * (`u = log(f / 20) / log(1000)`, the `u` of `spec(u)`).
@@ -26,10 +27,6 @@ import { isWorldRecord } from './sceneWorldValues';
  * Plain numbers, never formulas: the line is the graph's, and a graph's
  * frequencies do not move.
  */
-export interface IWorldAxis {
-  from: readonly [number, number, number];
-  to: readonly [number, number, number];
-}
 
 /** Closer than this, the two ends are one point and name no direction. */
 const SHORTEST_AXIS = 1e-6;
@@ -58,7 +55,7 @@ const readPoint = (
  * that cannot be read leaves the world drawn as its camera frames it, which is
  * what every FluidEQ before the axis does with the same pack.
  */
-export const readWorldAxis = (value: unknown): IWorldAxis | undefined => {
+const readWorldAxis = (value: unknown): IWorldAxis | undefined => {
   if (!isWorldRecord(value)) {
     return undefined;
   }
@@ -70,3 +67,5 @@ export const readWorldAxis = (value: unknown): IWorldAxis | undefined => {
   const length = Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
   return length > SHORTEST_AXIS ? { from, to } : undefined;
 };
+
+export default readWorldAxis;

@@ -5,7 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { Matrix4, Vector3, type PerspectiveCamera } from 'three';
-import type { IWorldAxis } from 'common/sceneWorldAxis';
+import type { IWorldAxis } from 'common/sceneWorld';
 import type { ISceneFrame } from '../sceneGl';
 import { FULL_VIEW } from '../sceneView';
 import type { IWorldInputs } from './worldInputs';

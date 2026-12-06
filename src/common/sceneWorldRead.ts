@@ -27,7 +27,7 @@ import {
   type TWorldToneMapping,
 } from './sceneWorld';
 import { readWorldNodes } from './sceneWorldNodes';
-import { readWorldAxis } from './sceneWorldAxis';
+import readWorldAxis from './sceneWorldAxis';
 import isBase64 from './base64';
 import {
   isWorldRecord,
