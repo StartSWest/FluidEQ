@@ -9,6 +9,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'theme' as *;
 @use 'libraryTokens' as *;
 @use 'lookPickerDiscover';
+@use 'lookPickerStar';
 @use 'lookPickerTiles';
 
 // The graph's look picker (`LookPicker.tsx`), laid out as the Library is
@@ -548,6 +549,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 @include lookPickerDiscover.styles;
 @include lookPickerTiles.styles;
+@include lookPickerStar.styles;
 
 // The look on the graph changed since it was last played: a dot on the
 // closed trigger, in the accent.

@@ -2,6 +2,7 @@ import { useState, type MouseEvent } from 'react';
 import { isMemberLookId } from 'common/memberScenes';
 import { isPremiumLookId, packIdOfLook } from 'common/scenePacks';
 import { useTranslation } from '../utils/I18nContext';
+import { forgetLookFavorite } from '../utils/lookFavorites';
 import { refreshMemberScenes } from '../utils/memberScenes';
 import { refreshScenePacks } from '../utils/scenePacks';
 import '../styles/GraphSceneRemove.scss';
@@ -37,6 +38,9 @@ export default function GraphSceneRemove({
       if (!removed) {
         throw new Error('Scene was not removed');
       }
+      // Gone from the picker, gone from Favorites: downloaded again later,
+      // it is not already starred by somebody who threw it away.
+      forgetLookFavorite(lookId);
       if (official) {
         await refreshScenePacks(true);
       } else {

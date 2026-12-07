@@ -8,6 +8,7 @@ import type { RefObject } from 'react';
 import { isPlusCategory } from 'common/plusGallery';
 import MenuIcon from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
+import { useLookFavorites } from '../utils/lookFavorites';
 import {
   DEFAULT_LOOK_SORTS,
   orderLooks,
@@ -43,6 +44,7 @@ import {
 import {
   categoryName,
   FAMILY_KEYS,
+  favoriteKeyOfStyle,
   type IPlusRow,
   type IStyleRow,
 } from './lookPickerRows';
@@ -111,6 +113,8 @@ const LookPickerBody = ({
   onLeave,
 }: ILookPickerBodyProps) => {
   const { t, locale } = useTranslation();
+  const starred = useLookFavorites();
+  const favorites = new Set(starred);
 
   const freshness = new Map<string, TFreshness>();
   plusRows.forEach((row) => {
@@ -137,7 +141,7 @@ const LookPickerBody = ({
     at: TPickerPlace | undefined,
     by: TPickerFrom,
     typed: string,
-  ) => selectLooks(styleRows, plusRows, freshness, at, by, typed);
+  ) => selectLooks(styleRows, plusRows, freshness, favorites, at, by, typed);
   const picked = select(activePlace, activeFrom, query);
   // In the order the arrows walk (`orderLooks`): every place but New and
   // updates is the walk with what it does not hold left out.
@@ -164,6 +168,9 @@ const LookPickerBody = ({
   const nameOf = (at: TPickerPlace) => {
     if (at === 'everything') {
       return t('graph.picker.everything');
+    }
+    if (at === 'favorites') {
+      return t('graph.picker.favorites');
     }
     if (at === 'fresh') {
       return t('graph.picker.fresh');
@@ -198,6 +205,17 @@ const LookPickerBody = ({
     ) {
       return (
         <LookPickerEmptyCategory category={activePlace} onLeave={onLeave} />
+      );
+    }
+    if (!searching && activeFrom === 'all' && activePlace === 'favorites') {
+      return (
+        <div className="look-picker__empty look-picker__empty--favorites">
+          <MenuIcon name="star" className="look-picker__empty-star" />
+          <p>
+            <strong>{t('graph.picker.noFavorites')}</strong>
+            {t('graph.picker.noFavoritesHint')}
+          </p>
+        </div>
       );
     }
     const fresh = !searching && activePlace === 'fresh';
@@ -242,6 +260,7 @@ const LookPickerBody = ({
               row={row}
               fresh={freshness.get(row.id)}
               selected={row.id === value}
+              starred={favorites.has(row.id)}
               tabbable={row.id === stop}
               onChoose={onChoose}
               onLeave={onLeave}
@@ -262,6 +281,7 @@ const LookPickerBody = ({
               key={row.id}
               row={row}
               selected={row.id === value}
+              starred={favorites.has(favoriteKeyOfStyle(row))}
               tabbable={row.id === stop}
               onChoose={onChoose}
             />
@@ -286,6 +306,7 @@ const LookPickerBody = ({
         styles={styles}
         scenes={scenes}
         freshness={freshness}
+        favorites={favorites}
         stop={stop}
         onChoose={onChoose}
         onLeave={onLeave}

@@ -375,6 +375,12 @@ const eq: Partial<Dictionary> = {
   'graph.picker.emptyCategory': 'このカテゴリのシーンはまだありません。',
   'graph.picker.browseCategory': 'ギャラリーでこのカテゴリを見る',
   'graph.picker.everything': 'すべて',
+  'graph.picker.favorites': 'お気に入り',
+  'graph.picker.star': '「{name}」をお気に入りに追加',
+  'graph.picker.unstar': '「{name}」をお気に入りから外す',
+  'graph.picker.noFavorites': 'お気に入りはまだありません',
+  'graph.picker.noFavoritesHint':
+    'スタイルやシーンの星を押すと、ここに残ります。',
   'graph.picker.fresh': '新着と更新',
   'graph.picker.allScenes': 'すべてのシーン',
   'graph.picker.places': 'スタイルとシーンを見る',

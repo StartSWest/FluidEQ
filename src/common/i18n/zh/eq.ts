@@ -348,6 +348,12 @@ const eq: Partial<Dictionary> = {
   'graph.picker.emptyCategory': '你在这个分类中还没有场景。',
   'graph.picker.browseCategory': '在图库中查看这个分类',
   'graph.picker.everything': '全部',
+  'graph.picker.favorites': '收藏',
+  'graph.picker.star': '将“{name}”加入收藏',
+  'graph.picker.unstar': '将“{name}”移出收藏',
+  'graph.picker.noFavorites': '还没有收藏',
+  'graph.picker.noFavoritesHint':
+    '点击任意样式或场景上的星标，即可将其保留在这里。',
   'graph.picker.fresh': '新增和更新',
   'graph.picker.allScenes': '所有场景',
   'graph.picker.places': '浏览样式和场景',

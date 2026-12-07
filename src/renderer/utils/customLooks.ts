@@ -24,6 +24,7 @@ import {
   parseCustomLooks,
   serializeCustomLooks,
 } from 'common/customLooks';
+import { forgetLookFavorite } from './lookFavorites';
 
 /**
  * The looks the user has made, held outside React.
@@ -108,6 +109,7 @@ export const deleteCustomLook = (id: string): void => {
   const next = looks.filter((look) => look.id !== id);
   if (next.length !== looks.length) {
     publish(next);
+    forgetLookFavorite(id);
   }
 };
 

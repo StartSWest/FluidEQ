@@ -193,6 +193,7 @@ const list = () =>
       styles={STYLES}
       scenes={[SCENE]}
       freshness={new Map()}
+      favorites={new Set()}
       stop="analyzer"
       onChoose={jest.fn()}
     />,

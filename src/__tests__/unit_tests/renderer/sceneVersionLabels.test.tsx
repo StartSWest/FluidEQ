@@ -131,6 +131,7 @@ describe('the version in the graph’s look picker', () => {
           row={row}
           fresh={row.latest !== undefined ? 'newer' : undefined}
           selected={false}
+          starred={false}
           tabbable
           onChoose={jest.fn()}
         />

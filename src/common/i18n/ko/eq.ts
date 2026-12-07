@@ -339,6 +339,12 @@ const eq = {
   'graph.picker.emptyCategory': '이 카테고리에는 아직 장면이 없습니다.',
   'graph.picker.browseCategory': '갤러리에서 이 카테고리 보기',
   'graph.picker.everything': '전체',
+  'graph.picker.favorites': '즐겨찾기',
+  'graph.picker.star': '“{name}”을(를) 즐겨찾기에 추가',
+  'graph.picker.unstar': '“{name}”을(를) 즐겨찾기에서 제거',
+  'graph.picker.noFavorites': '아직 즐겨찾기가 없습니다',
+  'graph.picker.noFavoritesHint':
+    '스타일이나 장면의 별을 누르면 여기에 남습니다.',
   'graph.picker.fresh': '새 항목과 업데이트',
   'graph.picker.allScenes': '모든 장면',
   'graph.picker.places': '스타일과 장면 둘러보기',

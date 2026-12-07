@@ -377,6 +377,12 @@ const eq: Partial<Dictionary> = {
   'graph.picker.emptyCategory': 'У вас пока нет сцен в этой категории.',
   'graph.picker.browseCategory': 'Открыть эту категорию в галерее',
   'graph.picker.everything': 'Всё',
+  'graph.picker.favorites': 'Избранное',
+  'graph.picker.star': 'Добавить «{name}» в избранное',
+  'graph.picker.unstar': 'Убрать «{name}» из избранного',
+  'graph.picker.noFavorites': 'В избранном пока пусто',
+  'graph.picker.noFavoritesHint':
+    'Нажмите на звезду у любого стиля или сцены, чтобы оставить их здесь.',
   'graph.picker.fresh': 'Новые и обновлённые',
   'graph.picker.allScenes': 'Все сцены',
   'graph.picker.places': 'Обзор стилей и сцен',

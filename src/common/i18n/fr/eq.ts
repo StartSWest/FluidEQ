@@ -385,6 +385,12 @@ const eq: Partial<Dictionary> = {
     'Vous n’avez encore aucune scène dans cette catégorie.',
   'graph.picker.browseCategory': 'Voir cette catégorie dans la galerie',
   'graph.picker.everything': 'Tout',
+  'graph.picker.favorites': 'Favoris',
+  'graph.picker.star': 'Ajouter « {name} » aux favoris',
+  'graph.picker.unstar': 'Retirer « {name} » des favoris',
+  'graph.picker.noFavorites': 'Aucun favori pour l’instant',
+  'graph.picker.noFavoritesHint':
+    'Cliquez sur l’étoile d’un style ou d’une scène pour le garder ici.',
   'graph.picker.fresh': 'Nouveautés et mises à jour',
   'graph.picker.allScenes': 'Toutes les scènes',
   'graph.picker.places': 'Parcourir les styles et les scènes',

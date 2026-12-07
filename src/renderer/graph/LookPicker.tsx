@@ -23,6 +23,7 @@ import { useCustomLooks } from '../utils/customLooks';
 import { useHoldGraphAutoCycle } from '../utils/graphAutoCycle';
 import { getSelectableLooks, useGraphPalette } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
+import { useLookFavorites } from '../utils/lookFavorites';
 import { setLookSort, useLookSorts } from '../utils/lookOrder';
 import {
   isUnseenSceneVersion,
@@ -149,6 +150,7 @@ const LookPicker = ({
   const [place, setPlace] = useState(lastPlace);
   const [from, setFrom] = useState(lastFrom);
   const sorts = useLookSorts();
+  const favorites = useLookFavorites();
   const [view, setView] = useState(lastView);
   // What counts as new is decided as the picker opens, not while it is open.
   const [openedAt, setOpenedAt] = useState<number | undefined>(undefined);
@@ -340,10 +342,11 @@ const LookPicker = ({
   // window opens: the rows are rebuilt from the gallery while it is open,
   // and a look whose row arrived after the press was decided without.
   if (following && current) {
+    const starred = new Set(favorites);
     const shows =
       'look' in current
-        ? keepStyleIn(current, place)
-        : keepSceneIn(current, place, freshnessOf(current, openedAt));
+        ? keepStyleIn(current, place, starred)
+        : keepSceneIn(current, place, freshnessOf(current, openedAt), starred);
     if (!shows) {
       const own: TPickerPlace =
         'look' in current ? current.family : 'all-scenes';

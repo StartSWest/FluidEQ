@@ -9,10 +9,12 @@ import { useTranslation } from '../utils/I18nContext';
 import { useOnePlaying, useTileAttention } from '../utils/onePlaying';
 import GraphSceneRemove from './GraphSceneRemove';
 import GraphSceneReport from './GraphSceneReport';
+import LookFavoriteStar from './LookFavoriteStar';
 import type { TFreshness } from './lookPickerFilter';
 import {
   categoryName,
   FAMILY_KEYS,
+  favoriteKeyOfStyle,
   type IPlusRow,
   type IStyleRow,
 } from './lookPickerRows';
@@ -27,6 +29,8 @@ interface ILookPickerDetailsProps {
   styles: readonly IStyleRow[];
   scenes: readonly IPlusRow[];
   freshness: ReadonlyMap<string, TFreshness>;
+  /** The starred looks (`lookFavorites.ts`). */
+  favorites: ReadonlySet<string>;
   /** The list's one Tab stop. */
   stop: string | undefined;
   onChoose: (lookId: string) => void;
@@ -51,6 +55,7 @@ export default function LookPickerDetails({
   styles,
   scenes,
   freshness,
+  favorites,
   stop,
   onChoose,
   onLeave,
@@ -76,6 +81,7 @@ export default function LookPickerDetails({
           row={row}
           fresh={freshness.get(row.id)}
           selected={row.id === value}
+          starred={favorites.has(row.id)}
           tabbable={row.id === stop}
           onChoose={onChoose}
           onLeave={onLeave}
@@ -89,6 +95,7 @@ export default function LookPickerDetails({
             key={row.id}
             row={row}
             selected={row.id === value}
+            starred={favorites.has(favoriteKeyOfStyle(row))}
             tabbable={row.id === stop}
             onChoose={onChoose}
           />
@@ -101,11 +108,13 @@ export default function LookPickerDetails({
 function StyleRow({
   row,
   selected,
+  starred,
   tabbable,
   onChoose,
 }: {
   row: IStyleRow;
   selected: boolean;
+  starred: boolean;
   tabbable: boolean;
   onChoose: (lookId: string) => void;
 }) {
@@ -150,6 +159,12 @@ function StyleRow({
         </span>
         <span className="look-picker__cell" />
       </button>
+      <LookFavoriteStar
+        favoriteKey={favoriteKeyOfStyle(row)}
+        name={row.name}
+        starred={starred}
+        tabbable={tabbable || attention}
+      />
     </div>
   );
 }
@@ -158,6 +173,7 @@ function SceneRow({
   row,
   fresh,
   selected,
+  starred,
   tabbable,
   onChoose,
   onLeave,
@@ -165,6 +181,7 @@ function SceneRow({
   row: IPlusRow;
   fresh: TFreshness | undefined;
   selected: boolean;
+  starred: boolean;
   tabbable: boolean;
   onChoose: (lookId: string) => void;
   onLeave?: () => void;
@@ -236,6 +253,12 @@ function SceneRow({
       <span className="look-picker__cell look-picker__cell--from look-picker__cell--maker">
         <SceneMaker row={row} text={text} namesMaker onLeave={onLeave} />
       </span>
+      <LookFavoriteStar
+        favoriteKey={row.id}
+        name={row.name}
+        starred={starred}
+        tabbable={tabbable || attention}
+      />
       {row.author && <GraphSceneReport lookId={row.id} name={row.name} />}
       <GraphSceneRemove lookId={row.id} name={row.name} />
     </div>

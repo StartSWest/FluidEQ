@@ -370,6 +370,12 @@ const eq: Partial<Dictionary> = {
   'graph.picker.emptyCategory': 'इस श्रेणी में अभी आपका कोई सीन नहीं है।',
   'graph.picker.browseCategory': 'यह श्रेणी गैलरी में देखें',
   'graph.picker.everything': 'सब कुछ',
+  'graph.picker.favorites': 'पसंदीदा',
+  'graph.picker.star': '“{name}” को पसंदीदा में जोड़ें',
+  'graph.picker.unstar': '“{name}” को पसंदीदा से हटाएँ',
+  'graph.picker.noFavorites': 'अभी कोई पसंदीदा नहीं',
+  'graph.picker.noFavoritesHint':
+    'किसी भी स्टाइल या सीन का तारा दबाएँ, वह यहाँ रहेगा।',
   'graph.picker.fresh': 'नए और अपडेट किए गए',
   'graph.picker.allScenes': 'सभी सीन',
   'graph.picker.places': 'शैलियाँ और सीन देखें',

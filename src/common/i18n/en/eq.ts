@@ -389,6 +389,12 @@ const eq = {
   'graph.picker.emptyCategory': 'None of your scenes are in this category yet.',
   'graph.picker.browseCategory': 'See this category in the gallery',
   'graph.picker.everything': 'Everything',
+  'graph.picker.favorites': 'Favourites',
+  'graph.picker.star': 'Add “{name}” to Favourites',
+  'graph.picker.unstar': 'Remove “{name}” from Favourites',
+  'graph.picker.noFavorites': 'No favourites yet',
+  'graph.picker.noFavoritesHint':
+    'Press the star on any style or scene to keep it here.',
   'graph.picker.fresh': 'New and updated',
   'graph.picker.allScenes': 'All scenes',
   'graph.picker.places': 'Browse styles and scenes',

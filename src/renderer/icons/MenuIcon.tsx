@@ -139,6 +139,11 @@ const PATHS: Record<string, string> = {
   // so a favourited row can be picked out of a hundred at a glance rather
   // than compared stroke by stroke against its neighbours.
   star: 'M12 4l2.3 4.7 5.2.8-3.75 3.65.9 5.15L12 15.9l-4.65 2.4.9-5.15L4.5 9.5l5.2-.8L12 4z',
+  // A four-pointed sparkle and a small one beside it: something new. The
+  // look picker's New and updated wore the star until Favorites took it, so
+  // the star means one thing only (Ivan, 2026-12-07).
+  sparkle:
+    'M11 4c.6 4 2.9 6.4 7 7-4.1.6-6.4 3-7 7-.6-4-2.9-6.4-7-7 4.1-.6 6.4-3 7-7zM18.5 15c.2 1.4 1.1 2.3 2.5 2.5-1.4.2-2.3 1.1-2.5 2.5-.2-1.4-1.1-2.3-2.5-2.5 1.4-.2 2.3-1.1 2.5-2.5z',
   // Rails with a note hanging off the end: a named run of songs, distinct
   // from the plain `menu` rails which mean "more actions".
   playlist:

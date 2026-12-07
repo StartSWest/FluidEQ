@@ -380,6 +380,12 @@ const eq: Partial<Dictionary> = {
   'graph.picker.emptyCategory': 'Você ainda não tem cenas nesta categoria.',
   'graph.picker.browseCategory': 'Ver esta categoria na galeria',
   'graph.picker.everything': 'Tudo',
+  'graph.picker.favorites': 'Favoritos',
+  'graph.picker.star': 'Adicionar “{name}” aos Favoritos',
+  'graph.picker.unstar': 'Remover “{name}” dos Favoritos',
+  'graph.picker.noFavorites': 'Ainda não há favoritos',
+  'graph.picker.noFavoritesHint':
+    'Clique na estrela de qualquer estilo ou cena para guardá-lo aqui.',
   'graph.picker.fresh': 'Novas e atualizadas',
   'graph.picker.allScenes': 'Todas as cenas',
   'graph.picker.places': 'Explorar estilos e cenas',

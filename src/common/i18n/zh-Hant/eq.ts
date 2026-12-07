@@ -322,6 +322,12 @@ const eq = {
   'graph.picker.emptyCategory': '您在這個分類中還沒有場景。',
   'graph.picker.browseCategory': '在畫廊中查看這個分類',
   'graph.picker.everything': '全部',
+  'graph.picker.favorites': '收藏夾',
+  'graph.picker.star': '將「{name}」加入收藏夾',
+  'graph.picker.unstar': '將「{name}」移出收藏夾',
+  'graph.picker.noFavorites': '還沒有收藏',
+  'graph.picker.noFavoritesHint':
+    '按一下任一樣式或場景上的星號，即可將其保留在這裡。',
   'graph.picker.fresh': '新增與更新',
   'graph.picker.allScenes': '所有場景',
   'graph.picker.places': '瀏覽樣式和場景',
