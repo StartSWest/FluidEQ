@@ -293,7 +293,10 @@ const GraphViewMenu = ({
               </>
             )}
             {sceneLookId && (
-              <FluidWallpapersMenuLine onChoose={() => setIsOpen(false)} />
+              <FluidWallpapersMenuLine
+                sceneLookId={sceneLookId}
+                onChoose={() => setIsOpen(false)}
+              />
             )}
           </Group>
 

@@ -54,11 +54,16 @@ export function FluidWallpapersButton({
 
 /**
  * The graph view menu's last row while a scene plays, where "Desktop
- * background…" stood: the question, and the app that answers it.
+ * background…" stood: the question, and the app that answers it — opened on
+ * the scene playing (Ivan, 2026-12-06: "open the scene's detail view in
+ * FluidWallpapers, or the gallery").
  */
 export function FluidWallpapersMenuLine({
+  sceneLookId,
   onChoose,
 }: {
+  /** The scene the graph plays, which FluidWallpapers opens on. */
+  sceneLookId: string;
   /** Closes the menu the row sits in. */
   onChoose: () => void;
 }) {
@@ -71,7 +76,7 @@ export function FluidWallpapersMenuLine({
       className="fw-menu-line"
       onClick={() => {
         onChoose();
-        openFluidWallpapers();
+        openFluidWallpapers(sceneLookId);
       }}
     >
       <FluidWallpapersMark className="fw-menu-line__mark" />

@@ -139,7 +139,12 @@ describe("the graph view menu's line", () => {
   it('closes the menu and goes to FluidWallpapers in one press', async () => {
     giveBridge({ installed: true });
     const onChoose = jest.fn();
-    render(<FluidWallpapersMenuLine onChoose={onChoose} />);
+    render(
+      <FluidWallpapersMenuLine
+        sceneLookId="premium:synthwave"
+        onChoose={onChoose}
+      />,
+    );
     await settle();
     const line = screen.getByRole('menuitem');
     expect(line).toHaveTextContent('fluidWallpapers.menu.ask');
@@ -147,6 +152,10 @@ describe("the graph view menu's line", () => {
     fireEvent.click(line);
     expect(onChoose).toHaveBeenCalledTimes(1);
     expect(bridge.openFluidWallpapers).toHaveBeenCalledTimes(1);
+    // On the scene the graph plays (Ivan, 2026-12-06).
+    expect(bridge.openFluidWallpapers).toHaveBeenCalledWith(
+      'premium:synthwave',
+    );
   });
 });
 

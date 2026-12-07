@@ -20,7 +20,7 @@ import { useSyncExternalStore } from 'react';
 
 interface IFluidWallpapersBridge {
   fluidWallpapersInstalled?: () => Promise<unknown>;
-  openFluidWallpapers?: () => Promise<void>;
+  openFluidWallpapers?: (lookId?: string) => Promise<void>;
 }
 
 const bridge = (): IFluidWallpapersBridge | undefined =>
@@ -71,10 +71,14 @@ export const resetFluidWallpapersStoreForTesting = () => {
   installed = false;
 };
 
-/** FluidWallpapers itself when it is installed, its download page when not. */
-export const openFluidWallpapers = (): void => {
+/**
+ * FluidWallpapers itself when it is installed, its download page when not.
+ * Given the scene playing, FluidWallpapers opens on that scene's page, or on
+ * its gallery when it does not have it (main composes the link).
+ */
+export const openFluidWallpapers = (lookId?: string): void => {
   bridge()
-    ?.openFluidWallpapers?.()
+    ?.openFluidWallpapers?.(lookId)
     .catch((error: unknown) => {
       // eslint-disable-next-line no-console -- the one trace of a press main could not carry out; nothing else is left to try from here
       console.error('FluidWallpapers: it could not be opened', error);

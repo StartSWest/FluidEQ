@@ -16,8 +16,9 @@ const fluidWallpapersBridge = {
   /** Main's answer is `unknown` here on purpose: the window checks it. */
   fluidWallpapersInstalled: (): Promise<unknown> =>
     ipcRenderer.invoke(FLUIDWALLPAPERS_CHANNELS.installed),
-  openFluidWallpapers: (): Promise<void> =>
-    ipcRenderer.invoke(FLUIDWALLPAPERS_CHANNELS.open) as Promise<void>,
+  /** With the look playing, that scene's page in FluidWallpapers. */
+  openFluidWallpapers: (lookId?: string): Promise<void> =>
+    ipcRenderer.invoke(FLUIDWALLPAPERS_CHANNELS.open, lookId) as Promise<void>,
   desktopMovedDue: (): Promise<unknown> =>
     ipcRenderer.invoke(FLUIDWALLPAPERS_CHANNELS.movedDue),
   desktopMovedAnswered: (): Promise<void> =>

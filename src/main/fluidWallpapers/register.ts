@@ -17,6 +17,10 @@ import {
   FLUIDWALLPAPERS_CHANNELS,
   FLUIDWALLPAPERS_DOWNLOAD,
 } from '../../common/fluidWallpapers';
+import {
+  FLUIDWALLPAPERS_GALLERY_LINK,
+  fluidWallpapersSceneLink,
+} from '../../common/fluidWallpapersSceneLink';
 import { bindInstallCalls, createInstalledCheck } from './installed';
 import type { IMovedNotice } from './movedNotice';
 
@@ -34,8 +38,10 @@ export interface IFluidWallpapersIpcDeps {
  * The main window's asks about FluidWallpapers: is it installed, open it (or
  * its download page when it is not), and is a listener whose desktop
  * background played here owed the word that it moved. Nothing crosses from the window
- * but the ask: the link opened is always one of two fixed addresses, decided
- * here by a fresh check, so a page cannot make main open anything else.
+ * but the ask, and for a scene its look id: the link opened is a fixed
+ * address or one composed here from a look id that parses as a scene's
+ * (`fluidWallpapersSceneLink`), decided by a fresh check, so a page cannot
+ * make main open anything else.
  */
 const registerFluidWallpapersIpc = ({
   getMainWindow,
@@ -66,18 +72,30 @@ const registerFluidWallpapersIpc = ({
     fromMainWindow(event);
     return installed();
   });
-  ipcMain.handle(C.open, async (event) => {
+  ipcMain.handle(C.open, async (event, lookId: unknown) => {
     fromMainWindow(event);
+    // Asked from a scene: that scene's page, or the gallery for a look that
+    // is no scene FluidWallpapers could have. Asked from anywhere else: its
+    // wallpapers, as before.
+    const fromScene =
+      lookId === undefined
+        ? undefined
+        : (fluidWallpapersSceneLink(lookId) ?? FLUIDWALLPAPERS_GALLERY_LINK);
     const link = installed()
-      ? FLUIDWALLPAPERS_APP_LINK
+      ? (fromScene ?? FLUIDWALLPAPERS_APP_LINK)
       : FLUIDWALLPAPERS_DOWNLOAD;
     try {
       await openExternal(link);
     } catch (error) {
       // An app link Windows cannot hand to anyone (FluidWallpapers removed
       // since the check) still leaves the listener somewhere to get it.
-      log.warn(`FluidWallpapers: ${link} did not open: ${String(error)}`);
-      if (link === FLUIDWALLPAPERS_APP_LINK) {
+      // A scene's link is named by its form: an author's id has no place in
+      // a log a bug report carries.
+      const named = link.startsWith('fluidwallpapers://wallpaper/')
+        ? 'fluidwallpapers://wallpaper/…'
+        : link;
+      log.warn(`FluidWallpapers: ${named} did not open: ${String(error)}`);
+      if (link !== FLUIDWALLPAPERS_DOWNLOAD) {
         await openExternal(FLUIDWALLPAPERS_DOWNLOAD);
       }
     }

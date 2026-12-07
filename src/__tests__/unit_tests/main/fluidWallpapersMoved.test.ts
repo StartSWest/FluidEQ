@@ -28,8 +28,11 @@ import {
   DESKTOP_BACKGROUNDS_FILE,
 } from 'main/fluidWallpapers/movedNotice';
 import registerFluidWallpapersIpc from 'main/fluidWallpapers/register';
+import { FLUIDWALLPAPERS_GALLERY_LINK } from 'common/fluidWallpapersSceneLink';
+import { memberLookId } from 'common/memberScenes';
+import log from 'electron-log';
 
-type THandler = (event: IpcMainInvokeEvent) => unknown;
+type THandler = (event: IpcMainInvokeEvent, ...args: unknown[]) => unknown;
 const mockHandlers = new Map<string, THandler>();
 
 jest.mock('electron', () => ({
@@ -134,15 +137,23 @@ const windowWith = (webContents: WebContents) =>
   }) as unknown as BrowserWindow;
 
 /** An ask from `sender`'s own page, or from a frame inside it. */
-const ask = (channel: string, sender: WebContents, fromInnerFrame = false) => {
+const ask = (
+  channel: string,
+  sender: WebContents,
+  fromInnerFrame = false,
+  ...args: unknown[]
+) => {
   const handler = mockHandlers.get(channel);
   if (!handler) {
     throw new Error(`${channel} was never registered`);
   }
-  return handler({
-    sender,
-    senderFrame: fromInnerFrame ? {} : sender.mainFrame,
-  } as unknown as IpcMainInvokeEvent);
+  return handler(
+    {
+      sender,
+      senderFrame: fromInnerFrame ? {} : sender.mainFrame,
+    } as unknown as IpcMainInvokeEvent,
+    ...args,
+  );
 };
 
 const setup = (installed: boolean) => {
@@ -234,6 +245,69 @@ describe('sending a listener to FluidWallpapers', () => {
     expect(openExternal).not.toHaveBeenCalled();
     // Nothing a stranger asked answered the notice.
     expect(await ask(C.movedDue, owner)).toBe(true);
+  });
+
+  const AUTHOR = '0A1B2C3D-4E5F-4061-8728-394A5B6C7D8E';
+
+  it('opens the playing scene’s own page, an official one by its pack', async () => {
+    const { owner, openExternal } = setup(true);
+    await ask(C.open, owner, false, 'premium:alpine');
+    expect(openExternal.mock.calls).toEqual([
+      ['fluidwallpapers://wallpaper/alpine'],
+    ]);
+  });
+
+  it('names a member’s scene by its author in lowercase, then its pack', async () => {
+    const { owner, openExternal } = setup(true);
+    await ask(C.open, owner, false, memberLookId(AUTHOR, 'neon-rain'));
+    expect(openExternal.mock.calls).toEqual([
+      [`fluidwallpapers://wallpaper/${AUTHOR.toLowerCase()}/neon-rain`],
+    ]);
+  });
+
+  it('opens the gallery for anything a page sends that is no scene', async () => {
+    const { owner, openExternal } = setup(true);
+    const strays = [
+      'classic',
+      'premium:../../etc',
+      'premium:Alpine',
+      'member:not-an-author:pack',
+      `member:${AUTHOR}`,
+      'https://example.com',
+      42,
+      null,
+      { lookId: 'premium:alpine' },
+    ];
+    // One press at a time, as a listener presses.
+    await strays.reduce<Promise<unknown>>(
+      (pressed, stray) => pressed.then(() => ask(C.open, owner, false, stray)),
+      Promise.resolve(),
+    );
+    expect(openExternal.mock.calls).toEqual(
+      strays.map(() => [FLUIDWALLPAPERS_GALLERY_LINK]),
+    );
+    // The control: a real scene through the same handler gets its own page.
+    openExternal.mockClear();
+    await ask(C.open, owner, false, 'premium:alpine');
+    expect(openExternal.mock.calls).toEqual([
+      ['fluidwallpapers://wallpaper/alpine'],
+    ]);
+  });
+
+  it('sends a scene’s press to the download page while the app is missing', async () => {
+    const { owner, openExternal } = setup(false);
+    await ask(C.open, owner, false, 'premium:alpine');
+    expect(openExternal.mock.calls).toEqual([[FLUIDWALLPAPERS_DOWNLOAD]]);
+  });
+
+  it('falls back to the download page when a scene link opens nothing, and logs no author', async () => {
+    const { owner, openExternal } = setup(true);
+    openExternal.mockRejectedValueOnce(new Error('No application'));
+    await ask(C.open, owner, false, memberLookId(AUTHOR, 'neon-rain'));
+    expect(openExternal.mock.calls[1]).toEqual([FLUIDWALLPAPERS_DOWNLOAD]);
+    const logged = JSON.stringify(jest.mocked(log.warn).mock.calls);
+    expect(logged).toContain('fluidwallpapers://wallpaper/…');
+    expect(logged.toLowerCase()).not.toContain(AUTHOR.toLowerCase());
   });
 
   it('takes every handler away when disposed', () => {
