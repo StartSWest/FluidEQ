@@ -104,17 +104,40 @@ A world says where its line runs with `axis`
 `from` is where 20 Hz stands and `to` where 20 kHz does, in world units,
 with the frequencies between them evenly in octaves (`u` along the line, as
 `spec(u)` reads them). Every frame, after the camera's own formulas and the
-viewer's tilt, FluidEQ shifts and magnifies the lens so the two ends land on
+viewer's tilt, FluidEQ stands the camera upright where it is, facing the line
+square and level, then shifts and magnifies the lens so the two ends land on
 the graph's 20 Hz and 20 kHz (`src/renderer/graph/world/worldGraphFit.ts`):
 how far away the camera stands and how wide its `fov` is stop mattering to
-the grid, and looking closer at the frequencies magnifies the world with it.
-The height is magnified alike, so nothing is squashed; the magnification
-stays between a sixteenth and sixteen times. An end behind the camera, or a
-line seen end on, leaves the lens alone for that frame.
+the grid. The camera's look down becomes a shift of the lens, so the line
+stays at the height on screen the camera framed it at; its roll is dropped.
+In every view of the whole graph the picture is magnified alike, so nothing
+is squashed; the magnification stays between a sixteenth and sixteen times.
+Looking closer at the frequencies spreads the world across with them and
+keeps its height, as the grid's level scale stays: a closer look shows a
+world wider, never taller, so what rises with the music stays in the
+picture. The band then runs past the panel's sides by
+`max(1.0, uSpectrumRect.y - uSpectrumRect.x)`, which is 1 in every view of
+the whole graph; a piece of scenery that should keep its shape (a balloon, a
+tree) narrows itself by that much in its `worldDisplace`, and its place still
+spreads with the rest. `uSpectrumRect` reached a material's hooks with the
+closer look; an older FluidEQ cannot compile a hook that reads it and draws
+the pack's shader in the world's place, so an official world that must keep
+playing there lets its scenery widen instead. An end behind the camera, or
+a line seen end on, leaves the lens alone for that frame, and a camera
+turned more than a third of a turn from facing the line is fitted as it is,
+not stood up.
 
-Keep the line straight, at one depth and square to the camera: the lens is
-fitted to its two ends, so a line tilted away from the camera puts the
-frequencies between them off their grid lines however exact the ends are.
+Keep the line straight and at one depth: the lens is fitted to its two ends,
+so a line that bends puts the frequencies between them off their grid lines
+however exact the ends are. Standing upright, the camera keeps everything
+above and below the line over its frequency, so a bar or a summit rising
+with the music rises straight up its grid line. Anything nearer or further
+than the line is drawn spread out or drawn in by its distance: a second row,
+or labels on the ground in front, stand on the line from the camera through
+their frequency's point on the line — `camX + (x - camX) * depth / lineDepth`,
+depths measured level from the camera. Formulas are not told where the
+camera is; a world that needs it works it out from its own camera formula
+and `viewPitch`, as Ridgeline's `camX` and `axisDepth` do.
 
 Per copy (instances, points, ribbons) also: `i`, `n`, `u` (0..1 along the
 set), `rand`, `rand2`, `rand3` (repeatable per copy), `x`, `y`, `z` (the

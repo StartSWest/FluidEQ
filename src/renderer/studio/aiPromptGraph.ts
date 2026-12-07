@@ -51,9 +51,19 @@ the points in the world where 20 Hz and 20 kHz stand on its row of bars.
 FluidEQ fits the lens to those two points every frame, so they land on r.x
 and r.y whatever the camera does and however close the listener looks. Lay
 the row straight between them, evenly in octaves (a copy's u along the row is
-its frequency: spec(u)), at one depth and square to the camera: a row tilted
-away from the camera, or curved, puts every frequency between the two ends
-off its line however exact the ends are.
+its frequency: spec(u)), at one depth: a curved row puts every frequency
+between the two ends off its line however exact the ends are. FluidEQ stands
+the camera upright facing the row square, the look down kept as a shift of
+the lens, so whatever rises from the row or hangs under it stays over its
+frequency. What stands nearer or further than the row is drawn spread out or
+drawn in by its distance: put anything that must read as a frequency (a
+second row, labels) on the row's own depth, or on the line from the camera
+through its frequency's point on the row. Looking closer spreads the whole
+world across and keeps its height, so the row's bars widen like the grid's
+spacing; scenery that should keep its shape (a balloon, a tree) divides its
+x and z by max(1.0, uSpectrumRect.y - uSpectrumRect.x) in its worldDisplace
+(an older FluidEQ, which has no closer look, cannot compile a hook that reads
+it and plays the scene's shader in place of the world).
 CHECK IT. ${reach === 'none' ? "If you have FluidEQ's check_grid tool, use it: it" : 'check_grid'} plays pure tones at ${GRID_CHECK_TONES.map(hz).join(', ')} one at a
 time, finds where the scene lights up for each, and says how far that is from
 the grid's line, at the graph's shapes and looking closer - "shifted" or

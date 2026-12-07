@@ -91,8 +91,15 @@ vec3 worldTerrainNormal(vec2 at) {
  * sRGB values), so a hook can tile textures of its own from it: a material's
  * `map` repeats the artwork only when its region is the whole picture, and a
  * world with bark and ground in one atlas had no way to tile either.
+ *
+ * `uSpectrumRect` too: a closer look on the graph spreads the world across,
+ * and scenery that keeps its shape narrows itself by how far the band runs
+ * past the panel. Every material was handed its value from the start and
+ * none could declare it, so the first hook that read it (Ridgeline's
+ * balloons) failed to compile and the world was drawn as its sky.
  */
 const CONTRACT_UNIFORMS = `
+uniform vec4 uSpectrumRect;
 uniform float uTime;
 uniform float uLevel;
 uniform float uBeat;
