@@ -669,6 +669,8 @@ const studio = {
   'studio.settings.percent': '{percent}%',
   'studio.settings.ms': '{ms} 毫秒',
   'studio.settings.reset': '重置',
+  'studio.settings.undo': '撤销',
+  'studio.settings.undoHint': '恢复重置之前的设置。',
   'studio.settings.resetsToScene': '“重置”会恢复为场景自身的设置。',
   'studio.settings.resetsToPublished': '“重置”会恢复为你发布的版本 {version}。',
   'studio.settings.carries': '松开时保存到场景里：你的外观和图库也会一起更新。',

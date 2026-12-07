@@ -721,6 +721,8 @@ const studio = {
   'studio.settings.percent': '{percent}%',
   'studio.settings.ms': '{ms}ms',
   'studio.settings.reset': '재설정',
+  'studio.settings.undo': '실행 취소',
+  'studio.settings.undoHint': '재설정하기 전의 설정으로 되돌립니다.',
   'studio.settings.resetsToScene':
     '재설정은 이를 장면의 자체 설정으로 되돌립니다.',
   'studio.settings.resetsToPublished':

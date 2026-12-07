@@ -13,6 +13,7 @@ import {
 } from '../utils/percentSnaps';
 import { useTranslation } from '../utils/I18nContext';
 import StudioInfo from './StudioInfo';
+import StudioResetButton from './StudioResetButton';
 import { Setting } from './StudioSettings';
 import { STUDIO_WAVE_MIN_HEIGHT, type IStudioWave } from './studioWave';
 
@@ -29,6 +30,8 @@ interface IStudioWaveControlsProps {
   /** Back to the wave the scene was published with, or opened with. */
   onReset: () => void;
   canReset: boolean;
+  /** Right after a Reset, until the wave is moved again (`useResetUndo.ts`). */
+  onUndo?: (() => void) | undefined;
   /** Nothing is on the stage: the sliders wait, unlit, where they will be. */
   idle: boolean;
 }
@@ -51,6 +54,7 @@ export default function StudioWaveControls({
   onCommit,
   onReset,
   canReset,
+  onUndo,
   idle,
 }: IStudioWaveControlsProps) {
   const { t } = useTranslation();
@@ -66,14 +70,12 @@ export default function StudioWaveControls({
       <div className="studio-tune__head">
         <span className="studio-card__eyebrow">{t('studio.wave.title')}</span>
         <StudioInfo text={t('studio.wave.hint')} />
-        <button
-          type="button"
-          className="studio-settings__reset"
-          disabled={disabled || !canReset}
-          onClick={onReset}
-        >
-          {t('studio.settings.reset')}
-        </button>
+        <StudioResetButton
+          canReset={canReset}
+          onReset={onReset}
+          onUndo={onUndo}
+          idle={disabled}
+        />
       </div>
       <Setting
         label={t('graph.waveHeight')}

@@ -211,3 +211,69 @@ it('reads one of FluidEQ’s own scenes as published, with nothing for Reset to 
   );
   expect(result.current.settings).toBeUndefined();
 });
+
+// Ivan, 2026-12-07: "add undo for when I reset what AI did on those
+// parameters to go back to prev changes".
+describe('undoing a Reset', () => {
+  it('puts the controls back as they were before the Reset', async () => {
+    askPublished.mockResolvedValue(published({ params: { glow: 0.2 } }));
+    const { result } = tuner();
+    await waitFor(() => expect(result.current.tuning.publishedVersion).toBe(5));
+    // Nothing to undo before a Reset.
+    expect(result.current.tuning.undoParams).toBeUndefined();
+
+    await act(async () => result.current.tuning.resetParams());
+    expect(result.current.tuning.values.glow).toBeCloseTo(0.2);
+    const undo = result.current.tuning.undoParams;
+    expect(undo).toBeDefined();
+
+    await act(async () => undo?.());
+    expect(result.current.tuning.values.glow).toBeCloseTo(0.9);
+    // The pack still says 0.9, so nothing differs to write; what matters is
+    // that the values are back and Undo is spent.
+    expect(result.current.tuning.undoParams).toBeUndefined();
+    expect(result.current.tuning.canResetParams).toBe(true);
+  });
+
+  it('lets the Undo go once a control moves after the Reset', async () => {
+    askPublished.mockResolvedValue(published({ params: { glow: 0.2 } }));
+    const { result } = tuner();
+    await waitFor(() => expect(result.current.tuning.publishedVersion).toBe(5));
+    await act(async () => result.current.tuning.resetParams());
+    expect(result.current.tuning.undoParams).toBeDefined();
+
+    act(() => result.current.tuning.setParam('glow', 0.5));
+    expect(result.current.tuning.undoParams).toBeUndefined();
+    // Back where the Reset put it by hand: the old values are not offered
+    // again, since this is no longer the Reset being undone.
+    act(() => result.current.tuning.setParam('glow', 0.2));
+    expect(result.current.tuning.undoParams).toBeUndefined();
+  });
+
+  it('undoes a Reset of the response and of the wave on their own', async () => {
+    askPublished.mockResolvedValue(
+      published({
+        response: { sensitivity: 2, threshold: 0.1, attack: 40, release: 300 },
+      }),
+    );
+    const { result } = tuner();
+    await waitFor(() => expect(result.current.tuning.publishedVersion).toBe(5));
+    const before = result.current.tuning.response;
+
+    await act(async () => result.current.tuning.resetResponse());
+    expect(result.current.tuning.response.sensitivity).toBeCloseTo(2);
+    // Only the group that was reset offers an Undo.
+    expect(result.current.tuning.undoParams).toBeUndefined();
+    expect(result.current.tuning.undoWave).toBeUndefined();
+
+    await act(async () => result.current.tuning.undoResponse?.());
+    expect(result.current.tuning.response).toEqual(before);
+    expect(result.current.tuning.undoResponse).toBeUndefined();
+
+    act(() => result.current.tuning.setWave({ height: 0.5, position: 0.2 }));
+    await act(async () => result.current.tuning.resetWave());
+    expect(result.current.tuning.undoWave).toBeDefined();
+    await act(async () => result.current.tuning.undoWave?.());
+    expect(result.current.tuning.wave).toEqual({ height: 0.5, position: 0.2 });
+  });
+});

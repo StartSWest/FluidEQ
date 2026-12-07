@@ -761,6 +761,9 @@ const studio = {
   'studio.settings.percent': '{percent} %',
   'studio.settings.ms': '{ms} ms',
   'studio.settings.reset': 'Zurücksetzen',
+  'studio.settings.undo': 'Rückgängig',
+  'studio.settings.undoHint':
+    'Rückgängig stellt die Einstellungen wieder her, die vor dem Zurücksetzen galten.',
   'studio.settings.resetsToScene':
     'Zurücksetzen bringt sie auf die eigenen Einstellungen der Szene.',
   'studio.settings.resetsToPublished':

@@ -734,6 +734,9 @@ const studio = {
   'studio.settings.percent': '{percent}%',
   'studio.settings.ms': '{ms} ms',
   'studio.settings.reset': 'रीसेट करें',
+  'studio.settings.undo': 'पूर्ववत करें',
+  'studio.settings.undoHint':
+    'पूर्ववत करें वे सेटिंग्स वापस लाता है जो रीसेट से पहले थीं।',
   'studio.settings.resetsToScene':
     '“रीसेट” इन्हें सीन की अपनी सेटिंग पर लौटा देता है।',
   'studio.settings.resetsToPublished':

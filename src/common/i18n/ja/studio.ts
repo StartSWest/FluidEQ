@@ -745,6 +745,8 @@ const studio = {
   'studio.settings.percent': '{percent}%',
   'studio.settings.ms': '{ms} ms',
   'studio.settings.reset': 'リセット',
+  'studio.settings.undo': '元に戻す',
+  'studio.settings.undoHint': 'リセットする前の設定に戻します。',
   'studio.settings.resetsToScene': '「リセット」でシーン本来の設定に戻ります。',
   'studio.settings.resetsToPublished':
     '「リセット」で公開したバージョン {version} に戻ります。',

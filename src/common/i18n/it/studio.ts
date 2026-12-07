@@ -750,6 +750,9 @@ const studio = {
   'studio.settings.percent': '{percent}%',
   'studio.settings.ms': '{ms} ms',
   'studio.settings.reset': 'Ripristina',
+  'studio.settings.undo': 'Annulla',
+  'studio.settings.undoHint':
+    'Annulla rimette le impostazioni che avevi prima di ripristinare.',
   'studio.settings.resetsToScene':
     'Ripristina li riporta alle impostazioni della scena stessa.',
   'studio.settings.resetsToPublished':

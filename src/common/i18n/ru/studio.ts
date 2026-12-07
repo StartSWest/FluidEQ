@@ -742,6 +742,8 @@ const studio = {
   'studio.settings.percent': '{percent}%',
   'studio.settings.ms': '{ms} мс',
   'studio.settings.reset': 'Сбросить',
+  'studio.settings.undo': 'Отменить',
+  'studio.settings.undoHint': 'Возвращает настройки, которые были до сброса.',
   'studio.settings.resetsToScene':
     '«Сбросить» вернёт их к собственным настройкам сцены.',
   'studio.settings.resetsToPublished':

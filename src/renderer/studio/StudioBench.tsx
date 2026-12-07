@@ -460,6 +460,7 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
         onWaveCommit={tuner.commit}
         onWaveReset={tuner.resetWave}
         canResetWave={tuner.canResetWave}
+        onWaveUndo={tuner.undoWave}
         idle={idle}
         windowColours={
           <StudioWindowColours state={windowColours} idle={idle} />
@@ -480,6 +481,8 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
             onCommit={tuner.commit}
             onResetParams={tuner.resetParams}
             onResetResponse={tuner.resetResponse}
+            onUndoParams={tuner.undoParams}
+            onUndoResponse={tuner.undoResponse}
             ambient={ambient}
             palettes={palettes}
             colours={colourControls}

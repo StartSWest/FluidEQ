@@ -653,6 +653,8 @@ const studio = {
   'studio.settings.percent': '{percent}%',
   'studio.settings.ms': '{ms} 毫秒',
   'studio.settings.reset': '重設',
+  'studio.settings.undo': '復原',
+  'studio.settings.undoHint': '恢復重設之前的設定。',
   'studio.settings.resetsToScene': '重設將它們恢復為場景自己的設定。',
   'studio.settings.resetsToPublished':
     '重設會將這些還原到您發布的版本 {version}。',

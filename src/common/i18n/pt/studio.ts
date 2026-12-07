@@ -742,6 +742,9 @@ const studio = {
   'studio.settings.percent': '{percent}%',
   'studio.settings.ms': '{ms} ms',
   'studio.settings.reset': 'Redefinir',
+  'studio.settings.undo': 'Desfazer',
+  'studio.settings.undoHint':
+    'Desfazer devolve as configurações que você tinha antes de redefinir.',
   'studio.settings.resetsToScene':
     'Redefinir volta aos ajustes da própria cena.',
   'studio.settings.resetsToPublished':

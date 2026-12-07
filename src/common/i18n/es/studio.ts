@@ -752,6 +752,9 @@ const studio = {
   'studio.settings.percent': '{percent}%',
   'studio.settings.ms': '{ms} ms',
   'studio.settings.reset': 'Restablecer',
+  'studio.settings.undo': 'Deshacer',
+  'studio.settings.undoHint':
+    'Deshacer vuelve a poner los ajustes que tenías antes de restablecer.',
   'studio.settings.resetsToScene':
     'Restablecer los devuelve a los ajustes propios de la escena.',
   'studio.settings.resetsToPublished':
