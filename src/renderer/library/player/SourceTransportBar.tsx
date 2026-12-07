@@ -27,6 +27,7 @@ import SongEqBadge from '../../components/SongEqBadge';
 import SongSoundChip from '../../components/SongSoundChip';
 import LibraryCoverArt from '../LibraryCoverArt';
 import { useTranslation } from '../../utils/I18nContext';
+import useLetGoAnywhere from '../../utils/useLetGoAnywhere';
 import { TransportIcon, formatDuration } from './NowPlayingBar';
 import '../../styles/NowPlayingBar.scss';
 
@@ -129,14 +130,24 @@ const SourceTransportBar = ({
   // `NowPlayingBar` holds its own: `change` fires on every pointer move, and
   // asking a decoder for a new position dozens of times a second is heard as
   // a fragment of the audio repeating.
+  // Read through a ref, as `NowPlayingBar` does: a state updater is not the
+  // place to seek from (React may run one twice).
+  const scrubRef = useRef<number | undefined>(undefined);
+  const startScrub = useCallback((value: number) => {
+    scrubRef.current = value;
+    setScrubMs(value);
+  }, []);
   const commitScrub = useCallback(() => {
-    setScrubMs((current) => {
-      if (current !== undefined) {
-        source.seek?.(current);
-      }
-      return undefined;
-    });
+    const value = scrubRef.current;
+    if (value === undefined) {
+      return;
+    }
+    scrubRef.current = undefined;
+    setScrubMs(undefined);
+    source.seek?.(value);
   }, [source]);
+  // Let go anywhere, over the line or off it (`useLetGoAnywhere`).
+  const holdScrub = useLetGoAnywhere(commitScrub);
 
   const nudge = (direction: 1 | -1) => {
     // The source's own step first: where there is one, it is because this end
@@ -323,9 +334,8 @@ const SourceTransportBar = ({
                     } as CSSProperties
                   }
                   aria-label={t('library.position')}
-                  onChange={(event) => setScrubMs(Number(event.target.value))}
-                  onPointerUp={commitScrub}
-                  onPointerCancel={commitScrub}
+                  onChange={(event) => startScrub(Number(event.target.value))}
+                  onPointerDown={holdScrub}
                   onKeyUp={commitScrub}
                   onBlur={commitScrub}
                 />
