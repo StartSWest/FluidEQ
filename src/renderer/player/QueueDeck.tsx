@@ -4,10 +4,17 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { Fragment, useLayoutEffect, useRef, useState } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import type { DragEvent } from 'react';
 import { useTransportSources } from '../audio/transportSource';
 import LibraryCoverArt from '../library/LibraryCoverArt';
+import LibraryPlayingBars from '../library/LibraryPlayingBars';
 import LibraryScanProgress from '../library/LibraryScanProgress';
 import { formatDuration } from '../library/player/NowPlayingBar';
 import { useTranslation } from '../utils/I18nContext';
@@ -15,6 +22,7 @@ import PlayerIcon from './PlayerIcon';
 import { QueueSurpriseButton, useNothingToPlay } from './PlayerSurprise';
 import QueueDropNotice from './QueueDropNotice';
 import QueueNaming from './QueueSave';
+import PlayerQueueMenu, { type IQueueMenuTarget } from './PlayerQueueMenu';
 import { useLibraryDeck } from './libraryDeck';
 import type { TMusicDrop } from './useMusicDrop';
 
@@ -66,6 +74,9 @@ const QueueDeck = ({
   // The row being dragged, and the row it would land before.
   const [draggingAt, setDraggingAt] = useState<number>();
   const [dropAt, setDropAt] = useState<number>();
+  // The row a right click landed on (`PlayerQueueMenu`).
+  const [menu, setMenu] = useState<IQueueMenuTarget>();
+  const closeMenu = useCallback(() => setMenu(undefined), []);
   const nowRef = useRef<HTMLButtonElement>(null);
   const position = library?.position;
   const hasQueue = library !== undefined && library.total > 0;
@@ -383,12 +394,20 @@ const QueueDeck = ({
                       markerAt === item.position && draggingAt !== item.position
                         ? ' is-drop-before'
                         : ''
-                    }`}
+                    }${menu?.item.position === item.position ? ' is-menu-open' : ''}`}
                     aria-current={isNow ? 'true' : undefined}
                     title={t('player.queue.play', { title: item.title })}
                     draggable={canMove(item.position)}
                     onClick={() => play(item.position)}
                     onDoubleClick={() => restart(item.position)}
+                    onContextMenu={(event) => {
+                      event.preventDefault();
+                      setMenu({
+                        anchor: event.currentTarget,
+                        item,
+                        isAhead: canMove(item.position),
+                      });
+                    }}
                     onDragStart={(event) =>
                       onRowDragStart(event, item.position)
                     }
@@ -396,10 +415,26 @@ const QueueDeck = ({
                     onDrop={(event) => onRowDrop(event, item.position)}
                     onDragEnd={endRowDrag}
                   >
-                    <PlayerIcon
-                      name="grip"
-                      className="player-icon player-queue__grip"
-                    />
+                    {/* The song playing wears the Library's playing bars
+                        where the others have their grip (it cannot be
+                        dragged), still while paused: what plays is told by
+                        the bars, never by the highlight, which is the row a
+                        right click or the keyboard is on (Ivan, 2026-12-06:
+                        "we show the playing bars in the one playing and the
+                        highlight colour on the selected one"). */}
+                    {isNow ? (
+                      <span
+                        className="player-queue__bars"
+                        title={t('library.nowPlaying')}
+                      >
+                        <LibraryPlayingBars isHeld={!transport?.isPlaying} />
+                      </span>
+                    ) : (
+                      <PlayerIcon
+                        name="grip"
+                        className="player-icon player-queue__grip"
+                      />
+                    )}
                     <span className="player-queue__art">
                       <LibraryCoverArt
                         artId={item.artId}
@@ -469,6 +504,14 @@ const QueueDeck = ({
             </button>
           </div>
         </div>
+      )}
+      {library && (
+        <PlayerQueueMenu
+          target={menu}
+          onPlay={play}
+          onRemove={library.remove}
+          onClose={closeMenu}
+        />
       )}
     </section>
   );

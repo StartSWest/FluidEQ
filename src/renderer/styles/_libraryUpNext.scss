@@ -724,6 +724,24 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     background: $studio-raise;
   }
 
+  // The row its right-click menu is about is the selected one while the menu
+  // is up, in the Library's one mark (`_libraryList.scss`: the faint accent
+  // fill and the line on its leading edge), so the menu says which song it
+  // acts on (Ivan, 2026-12-06).
+  &.is-menu-open {
+    background: color-mix(in srgb, $secondary-default 8%, transparent);
+
+    &::before {
+      position: absolute;
+      top: $studio-mark-air;
+      bottom: $studio-mark-air;
+      left: 0;
+      width: $studio-mark-line;
+      background: $secondary-default;
+      content: '';
+    }
+  }
+
   &.is-dragging {
     opacity: 0.4;
   }

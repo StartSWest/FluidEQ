@@ -45,6 +45,7 @@ import LibraryTrackMenu from './LibraryTrackMenu';
 import { useSongSoundIndex } from '../audio/songSoundIndex';
 import librarySoundTag from './librarySoundTag';
 import useAlbumTileMenu from './useAlbumTileMenu';
+import usePlaylistTileMenu from './usePlaylistTileMenu';
 import LibraryTrackRow from './LibraryTrackRow';
 import { usePlaylists } from './PlaylistContext';
 import { libraryRows } from './libraryRows';
@@ -216,6 +217,7 @@ const LibraryListView = ({
     librarySoundTag(track, soundIndex);
   // An album row's menu, as a grid tile's (Auto EQ).
   const albumMenu = useAlbumTileMenu();
+  const playlistMenu = usePlaylistTileMenu();
   const covers = usePlaylistCovers(browseMode === 'playlist' ? playlists : []);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const rows = useMemo(
@@ -737,6 +739,11 @@ const LibraryListView = ({
         isPending={false}
         isSelected={activeId === playlist.id}
         onOpen={openGroup(onOpenPlaylist)}
+        // Play, Up next, rename, delete; the row it is about is selected.
+        onContextMenu={(anchor) => {
+          rememberActive(playlist.id);
+          playlistMenu.open(anchor, playlist.id);
+        }}
       />
     );
   };
@@ -1001,6 +1008,7 @@ const LibraryListView = ({
           />
         )}
       {albumMenu.menu}
+      {playlistMenu.menu}
       {editTags && selectedIds.size > 1 && (
         <LibrarySelectionBar
           trackIds={Array.from(selectedIds)}

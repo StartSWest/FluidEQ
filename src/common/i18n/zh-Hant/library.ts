@@ -319,6 +319,7 @@ const library = {
   'library.playlist.removeFrom': '從此播放清單中刪除',
   'library.playlist.new': '新播放清單',
   'library.playlist.newName': '播放清單名稱',
+  'library.playlist.actions': '這個播放清單可以做什麼',
   'library.playlist.create': '建立',
   'library.playlist.rename': '重新命名',
   'library.playlist.keep': '保留它',

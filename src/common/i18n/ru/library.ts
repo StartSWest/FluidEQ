@@ -369,6 +369,7 @@ const library: Partial<Dictionary> = {
   'library.playlist.removeFrom': 'Убрать из этого плейлиста',
   'library.playlist.new': 'Новый плейлист',
   'library.playlist.newName': 'Название плейлиста',
+  'library.playlist.actions': 'Что сделать с этим плейлистом',
   'library.playlist.create': 'Создать',
   'library.playlist.rename': 'Переименовать',
   'library.playlist.keep': 'Оставить',

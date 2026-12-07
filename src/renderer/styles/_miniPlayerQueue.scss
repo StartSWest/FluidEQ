@@ -116,6 +116,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
     background: color-mix(in srgb, #{$edge-tint} 6%, transparent);
   }
 
+  // The selected row: the one its right-click menu is about
+  // (`PlayerQueueMenu`). What plays is told by its bars and its ring.
+  &.is-menu-open {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+
   &:focus-visible {
     @include focus-ring;
   }
@@ -143,10 +149,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
     cursor: grabbing;
   }
 
-  // The song under the playhead: tinted and ringed in the accent, its name in
-  // the accent's light.
+  // The song under the playhead: its playing bars, ringed in the accent and
+  // its name in the accent's light. No wash: that is the selected row's.
   &.is-now {
-    background: color-mix(in srgb, var(--accent) 14%, transparent);
     box-shadow: inset 0 0 0 1px
       color-mix(in srgb, var(--accent) 30%, transparent);
 

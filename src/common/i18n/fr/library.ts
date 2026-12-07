@@ -376,6 +376,7 @@ const library: Partial<Dictionary> = {
   'library.playlist.removeFrom': 'Retirer de cette playlist',
   'library.playlist.new': 'Nouvelle playlist',
   'library.playlist.newName': 'Nom de la playlist',
+  'library.playlist.actions': 'Que faire de cette playlist',
   'library.playlist.create': 'Créer',
   'library.playlist.rename': 'Renommer',
   'library.playlist.keep': 'La garder',

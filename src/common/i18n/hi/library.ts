@@ -363,6 +363,7 @@ const library: Partial<Dictionary> = {
   'library.playlist.removeFrom': 'इस प्लेलिस्ट से हटाएँ',
   'library.playlist.new': 'नई प्लेलिस्ट',
   'library.playlist.newName': 'प्लेलिस्ट का नाम',
+  'library.playlist.actions': 'इस प्लेलिस्ट का क्या करें',
   'library.playlist.create': 'बनाएँ',
   'library.playlist.rename': 'नाम बदलें',
   'library.playlist.keep': 'रहने दें',

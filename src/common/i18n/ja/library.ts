@@ -368,6 +368,7 @@ const library: Partial<Dictionary> = {
   'library.playlist.removeFrom': 'このプレイリストから削除',
   'library.playlist.new': '新しいプレイリスト',
   'library.playlist.newName': 'プレイリスト名',
+  'library.playlist.actions': 'このプレイリストをどうしますか',
   'library.playlist.create': '作成',
   'library.playlist.rename': '名前を変更',
   'library.playlist.keep': 'そのままにする',

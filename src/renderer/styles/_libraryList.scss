@@ -973,6 +973,24 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
+// A question's two answers, at the menu's far edge as a dialog's are.
+.library-list__menu-field--end {
+  justify-content: flex-end;
+}
+
+// What a page of the menu asks before an irreversible press ("Delete …? The
+// songs stay in your library."). Wraps, unlike an entry: it is read once, not
+// scanned, and a question cut short by an ellipsis is not a question. The
+// menu's own width holds it, so a long name never widens the menu past it.
+.library-list__menu-question {
+  contain: inline-size;
+  margin: 2px 10px 4px;
+  color: $secondary-light;
+  font-size: $text-small;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
 // The busy "Sending to Karaoke…" entry. The glyph breathes rather than
 // spinning: this app's `Spinner` is five balls wide and would be furniture
 // beside a 15px icon.

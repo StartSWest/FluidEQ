@@ -350,6 +350,7 @@ const library: Partial<Dictionary> = {
   'library.playlist.removeFrom': '从这个播放列表中移除',
   'library.playlist.new': '新建播放列表',
   'library.playlist.newName': '播放列表名称',
+  'library.playlist.actions': '对这个播放列表做什么',
   'library.playlist.create': '创建',
   'library.playlist.rename': '重命名',
   'library.playlist.keep': '保留',

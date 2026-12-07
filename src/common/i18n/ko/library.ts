@@ -333,6 +333,7 @@ const library = {
   'library.playlist.removeFrom': '이 재생목록에서 삭제',
   'library.playlist.new': '새 재생목록',
   'library.playlist.newName': '재생목록 이름',
+  'library.playlist.actions': '이 재생목록으로 무엇을 할까요?',
   'library.playlist.create': '만들기',
   'library.playlist.rename': '이름 바꾸기',
   'library.playlist.keep': '유지',

@@ -33,6 +33,7 @@ import LibraryFolderTree from './LibraryFolderTree';
 import LibraryRootsMenu from './LibraryRootsMenu';
 import { useLibraryPlace } from './useLibraryPlace';
 import { type ILibraryShelfCounts } from './useLibraryAnswer';
+import usePlaylistTileMenu from './usePlaylistTileMenu';
 
 /** The shelves that read the files, in the order the chips had them. */
 const SHELVES = [
@@ -103,6 +104,9 @@ const LibraryShelfRail = ({
     return counts[mode];
   };
   const isPlaylistShelf = browseMode === 'playlist';
+  // A playlist's menu from its name here, as from its tile: play, Up next,
+  // rename, delete. The name it is about is raised while it is open.
+  const playlistMenu = usePlaylistTileMenu();
 
   /**
    * The rail's own scroll, kept across a tab switch and a restart like the
@@ -203,10 +207,16 @@ const LibraryShelfRail = ({
             <button
               key={playlist.id}
               type="button"
-              className={`library-rail__item${isActive ? ' is-active' : ''}`}
+              className={`library-rail__item${isActive ? ' is-active' : ''}${
+                playlistMenu.openId === playlist.id ? ' is-open' : ''
+              }`}
               aria-current={isActive ? 'page' : undefined}
               title={name}
               onClick={() => onShowPlaylist(playlist.id)}
+              onContextMenu={(event) => {
+                event.preventDefault();
+                playlistMenu.open(event.currentTarget, playlist.id);
+              }}
             >
               <MenuIcon
                 name={isFavourites ? 'star' : 'playlist'}
@@ -222,6 +232,7 @@ const LibraryShelfRail = ({
           );
         })}
       </div>
+      {playlistMenu.menu}
       <LibraryRootsMenu
         roots={roots}
         onAddFolder={onAddFolder}

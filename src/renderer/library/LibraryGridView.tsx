@@ -50,6 +50,7 @@ import { ILibraryRows, libraryRows, TLibraryRow } from './libraryRows';
 import type { ILibraryList } from './useLibraryList';
 import usePlaylistCovers from './usePlaylistCovers';
 import useAlbumTileMenu from './useAlbumTileMenu';
+import usePlaylistTileMenu from './usePlaylistTileMenu';
 import { useLibraryPlace } from './useLibraryPlace';
 
 interface ILibraryGridViewProps {
@@ -514,6 +515,8 @@ const LibraryGridView = ({
   // An album's menu from its tile, the record header's own (Auto EQ: an
   // album's sound is picked from here too).
   const albumMenu = useAlbumTileMenu();
+  // A playlist's from its tile: play, Up next, rename, delete.
+  const playlistMenu = usePlaylistTileMenu();
 
   const renderTile = (
     row: number,
@@ -565,19 +568,25 @@ const LibraryGridView = ({
         onClick={(event) =>
           openItem(tile.id, event.detail, tile.isFolder === true)
         }
-        onContextMenu={
-          item?.kind === 'album'
-            ? (event) => {
-                event.preventDefault();
-                albumMenu.open(event.currentTarget, {
-                  id: item.id,
-                  title: item.title,
-                  artist: item.artist,
-                  trackCount: item.trackCount,
-                });
-              }
-            : undefined
-        }
+        onContextMenu={(event) => {
+          if (isPlaylists) {
+            // The tile the menu is about is the selected one, so a right
+            // click on another never leaves the first lit beside it.
+            event.preventDefault();
+            rememberActive(tile.id);
+            playlistMenu.open(event.currentTarget, tile.id);
+            return;
+          }
+          if (item?.kind === 'album') {
+            event.preventDefault();
+            albumMenu.open(event.currentTarget, {
+              id: item.id,
+              title: item.title,
+              artist: item.artist,
+              trackCount: item.trackCount,
+            });
+          }
+        }}
       >
         <span
           className={`library-grid__art${
@@ -671,6 +680,7 @@ const LibraryGridView = ({
         <div aria-hidden="true" style={spacer(gridWindow.below)} />
       )}
       {albumMenu.menu}
+      {playlistMenu.menu}
     </div>
   );
 };

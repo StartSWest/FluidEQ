@@ -361,6 +361,7 @@ const library = {
   'library.playlist.removeFrom': 'Remove from this playlist',
   'library.playlist.new': 'New playlist',
   'library.playlist.newName': 'Playlist name',
+  'library.playlist.actions': 'What to do with this playlist',
   'library.playlist.create': 'Create',
   'library.playlist.rename': 'Rename',
   'library.playlist.keep': 'Keep it',

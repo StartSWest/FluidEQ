@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import LibraryCoverArt from '../library/LibraryCoverArt';
+import usePlaylistTileMenu from '../library/usePlaylistTileMenu';
 import { useTranslation } from '../utils/I18nContext';
 import PlayerIcon from './PlayerIcon';
 import { usePlaylistDeck } from './playlistDeck';
@@ -19,10 +20,14 @@ import { usePlaylistDeck } from './playlistDeck';
  * The playlists are the Library's, published from its providers
  * (`playlistDeck.ts`); before the Library has opened there are none to list,
  * which the page says, with the way to the Library.
+ *
+ * A right click opens the playlist's menu — play, Up next, rename, delete —
+ * the same one the Library's lists open (`PlaylistMenu`).
  */
 const PlaylistsDeck = ({ onOpenLibrary }: { onOpenLibrary: () => void }) => {
   const { t } = useTranslation();
   const deck = usePlaylistDeck();
+  const menu = usePlaylistTileMenu();
 
   if (!deck || deck.playlists.length === 0) {
     return (
@@ -43,39 +48,57 @@ const PlaylistsDeck = ({ onOpenLibrary }: { onOpenLibrary: () => void }) => {
   }
 
   return (
-    <ul className="player-lists" aria-label={t('library.browse.playlist')}>
-      {deck.playlists.map((playlist) => {
-        const name = playlist.isFavorites
-          ? t('library.playlist.favorites')
-          : playlist.name;
-        const isEmpty = playlist.count === 0;
-        return (
-          <li key={playlist.id} className="player-lists__row">
-            <span className="player-lists__art">
-              <LibraryCoverArt artId={playlist.artId} label={name} size="row" />
-            </span>
-            <span className="player-lists__words">
-              <span className="player-lists__name">{name}</span>
-              <span className="player-lists__count">
-                {playlist.count === 1
-                  ? t('library.playlist.songCountOne')
-                  : t('library.playlist.songCount', { count: playlist.count })}
-              </span>
-            </span>
-            <button
-              type="button"
-              className="player-lists__play"
-              aria-label={`${t('library.play')} ${name}`}
-              title={isEmpty ? t('library.playlist.empty') : undefined}
-              disabled={isEmpty}
-              onClick={() => deck.play(playlist.id)}
+    <>
+      <ul className="player-lists" aria-label={t('library.browse.playlist')}>
+        {deck.playlists.map((playlist) => {
+          const name = playlist.isFavorites
+            ? t('library.playlist.favorites')
+            : playlist.name;
+          const isEmpty = playlist.count === 0;
+          return (
+            <li
+              key={playlist.id}
+              className={`player-lists__row${
+                menu.openId === playlist.id ? ' is-menu-open' : ''
+              }`}
+              onContextMenu={(event) => {
+                event.preventDefault();
+                menu.open(event.currentTarget, playlist.id);
+              }}
             >
-              {t('library.play')}
-            </button>
-          </li>
-        );
-      })}
-    </ul>
+              <span className="player-lists__art">
+                <LibraryCoverArt
+                  artId={playlist.artId}
+                  label={name}
+                  size="row"
+                />
+              </span>
+              <span className="player-lists__words">
+                <span className="player-lists__name">{name}</span>
+                <span className="player-lists__count">
+                  {playlist.count === 1
+                    ? t('library.playlist.songCountOne')
+                    : t('library.playlist.songCount', {
+                        count: playlist.count,
+                      })}
+                </span>
+              </span>
+              <button
+                type="button"
+                className="player-lists__play"
+                aria-label={`${t('library.play')} ${name}`}
+                title={isEmpty ? t('library.playlist.empty') : undefined}
+                disabled={isEmpty}
+                onClick={() => deck.play(playlist.id)}
+              >
+                {t('library.play')}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {menu.menu}
+    </>
   );
 };
 
