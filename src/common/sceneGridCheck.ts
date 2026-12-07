@@ -4,9 +4,17 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import {
+  judgeGridHeights,
+  type IGridHeightsVerdict,
+  type IGridLevelReading,
+} from './sceneGridHeights';
+import type { ISceneWave } from './sceneWave';
+
 /**
  * Whether a graph scene (`sceneGraph.ts`) draws each frequency over the
- * graph's line for it, judged from where it lights up for pure tones.
+ * graph's line for it, judged from where it lights up for pure tones, and
+ * each level at the dB scale's height for it (`sceneGridHeights.ts`).
  *
  * The window plays each tone to the scene alone, at every shape and span a
  * graph is drawn in and looking closer, and reads where the picture changed
@@ -46,6 +54,12 @@ export interface IGridCase {
   range: readonly [number, number];
   /** A closer look: the frequency it is about, and how many times closer. */
   closer?: { hz: number; times: number };
+  /**
+   * The wave's height and position, where the case sets its own: a lowered
+   * or lifted wave, which moves the dB scale and the band with it. Absent,
+   * the wave the check was asked about.
+   */
+  wave?: ISceneWave;
   spectrumRect: TGridRect;
 }
 
@@ -60,6 +74,11 @@ export interface IGridToneReading {
 
 export interface IGridCaseReading extends IGridCase {
   tones: IGridToneReading[];
+  /**
+   * How far up the band each level of `GRID_CHECK_LEVELS` reached
+   * (`sceneGridHeights.ts`). Absent, the heights were not measured.
+   */
+  levels?: IGridLevelReading[];
 }
 
 /**
@@ -109,6 +128,11 @@ export interface IGridCaseVerdict {
   shiftOctaves: number;
   /** How much wider than the band the scene spaces frequencies: 1 is right. */
   stretch: number;
+  /**
+   * Whether it draws the music at the dB scale's heights; absent where they
+   * were not measured. A case passes only when both halves do.
+   */
+  heights?: IGridHeightsVerdict;
 }
 
 export interface IGridVerdict {
@@ -209,15 +233,23 @@ export const judgeGridCase = (reading: IGridCaseReading): IGridCaseVerdict => {
     toneVerdict(reading.spectrumRect, tone),
   );
   const { shift, slope } = fitMisses(tones);
-  const { shape, range, closer, spectrumRect } = reading;
+  const { shape, range, closer, wave, spectrumRect, levels } = reading;
   const diagnosis = diagnose(tones, shift, slope);
+  const heights = levels ? judgeGridHeights(spectrumRect, levels) : undefined;
   return {
-    case: { shape, range, spectrumRect, ...(closer ? { closer } : {}) },
+    case: {
+      shape,
+      range,
+      spectrumRect,
+      ...(closer ? { closer } : {}),
+      ...(wave ? { wave } : {}),
+    },
     tones,
-    ok: diagnosis === 'pass',
+    ok: diagnosis === 'pass' && (heights?.ok ?? true),
     diagnosis,
     shiftOctaves: shift,
     stretch: 1 + slope / BAND_OCTAVES,
+    ...(heights ? { heights } : {}),
   };
 };
 

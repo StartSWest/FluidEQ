@@ -240,16 +240,16 @@ const studio = {
   'studio.publish.sizeCode': '代码和设置',
   'studio.publish.tooLarge':
     '此场景超过了 {limit}，即场景可发布的上限。请缩小其美术图（减少图片或使用更小的图片），或让你的 AI 为它瘦身。',
-  'studio.publish.grid': '频率网格',
+  'studio.publish.grid': '网格与刻度',
   'studio.publish.gridChecking': '检查中 {done}/{total}',
   'studio.publish.gridPassed': '对齐网格',
   'studio.publish.gridFailed': '偏离网格',
   'studio.publish.gridStopped': '已停止',
   'studio.publish.gridUnchecked': '未检查',
   'studio.publish.gridCheckingLine':
-    '每个音调都会播放给场景，并在图表上找出位置：每个面板、每个范围，以及放大后的画面。',
+    '每个音调和每个电平都会播放给场景，并在图表和它的 dB 刻度上找出位置：每个面板、每个范围、放大后的画面，以及调低波形后的画面。',
   'studio.publish.gridPassedLine':
-    '每个音调都落在自己的线上：每个面板、每个范围，以及放大后的画面都是。',
+    '每个音调都落在自己的线上，每个电平都落在 dB 刻度上：每个面板、每个范围、放大后的画面，以及调低波形后的画面都是。',
   'studio.publish.gridStoppedLine': '图表场景要检查过才会发布。',
   'studio.publish.gridUncheckedLine':
     '这台电脑无法绘制检查。场景仍可在没有检查的情况下发布。',
@@ -264,6 +264,20 @@ const studio = {
   'studio.publish.gridStretchedNarrow':
     '音调之间比网格的线更紧密：场景把声音挤在比图表更窄的范围。',
   'studio.publish.gridUneven': '部分音调没有落在自己的线上。',
+  'studio.publish.gridCheckingHeights': '检查高度 {done}/{total}',
+  'studio.publish.gridHeightsFlat':
+    '音乐播放时没有任何东西升起。图表场景会沿着图表旁的 dB 刻度画出每个电平：最上面的线是 0 dB，底部是 −40 dB。',
+  'studio.publish.gridHeightsLow':
+    '每个电平都比图表旁 dB 刻度上自己的线低约 {db} dB。',
+  'studio.publish.gridHeightsHigh':
+    '每个电平都比图表旁 dB 刻度上自己的线高约 {db} dB。',
+  'studio.publish.gridHeightsSquashed':
+    '响的音乐和轻的音乐挨得太近：场景只升到图表旁 dB 刻度的 {percent}。',
+  'studio.publish.gridHeightsStill':
+    '响的音乐和轻的音乐在同一高度：场景没有沿着图表旁的 dB 刻度升起。',
+  'studio.publish.gridHeightsStretched':
+    '响的音乐和轻的音乐隔得太远：场景升到图表旁 dB 刻度的 {percent}。',
+  'studio.publish.gridHeightsUneven': '部分电平没有落在 dB 刻度上自己的线上。',
   'studio.publish.gridFixHint':
     '场景的聊天可以运行同样的检查并修正它。场景每次改变，检查都会自动重新运行。',
   'studio.publish.gridOnGraph': 'EQ 图表',
@@ -274,7 +288,7 @@ const studio = {
   'studio.publish.gridAskChat': '让聊天修正',
   'studio.publish.gridChatWorking': '聊天正在处理…',
   'studio.publish.gridRequest':
-    '发布已暂停：这个图表场景偏离了 EQ 网格。{problem}（{where}）运行 check_grid，修正场景绘制每个频率的位置，让每个音调都落在自己的线上，再运行 check_grid，直到通过为止。',
+    '发布已暂停：这个图表场景偏离了 EQ 网格或它的 dB 刻度。{problem}（{where}）运行 check_grid，修正它报告的问题，再运行 check_grid，直到通过为止。',
   'studio.publish.failed': '无法发布场景。请重试。',
   'studio.publish.officialCopy':
     '这个场景的大部分内容与 FluidEQ 的某个场景相同。可以从中汲取灵感，但请先把它变成你自己的场景再发布。',

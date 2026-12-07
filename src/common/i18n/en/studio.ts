@@ -273,16 +273,16 @@ const studio = {
   'studio.publish.sizeCode': 'Code and settings',
   'studio.publish.tooLarge':
     'This scene is over {limit}, the most a scene can be published at. Make its artwork smaller (fewer or smaller pictures), or ask your AI to slim it down.',
-  'studio.publish.grid': 'Frequency grid',
+  'studio.publish.grid': 'Grid and scale',
   'studio.publish.gridChecking': 'Checking {done} of {total}',
   'studio.publish.gridPassed': 'On the grid',
   'studio.publish.gridFailed': 'Off the grid',
   'studio.publish.gridStopped': 'Stopped',
   'studio.publish.gridUnchecked': 'Not checked',
   'studio.publish.gridCheckingLine':
-    'Each tone is played to the scene and found on the graph: on every panel, at every span and looking closer.',
+    'Each tone and each level is played to the scene and found on the graph and its dB scale: on every panel, at every span, looking closer and with the wave lowered.',
   'studio.publish.gridPassedLine':
-    'Every tone lands on its line: on every panel, at every span and looking closer.',
+    'Every tone lands on its line and every level on the dB scale: on every panel, at every span, looking closer and with the wave lowered.',
   'studio.publish.gridStoppedLine':
     'A graph scene is published once it has been checked.',
   'studio.publish.gridUncheckedLine':
@@ -298,6 +298,21 @@ const studio = {
   'studio.publish.gridStretchedNarrow':
     'The tones stand closer together than the grid’s lines: the scene squeezes the sound into less than the graph.',
   'studio.publish.gridUneven': 'Some tones land off their lines.',
+  'studio.publish.gridCheckingHeights': 'Checking heights {done} of {total}',
+  'studio.publish.gridHeightsFlat':
+    'Nothing rises when the music plays. A graph scene draws each level up the dB scale beside the graph: 0 dB on its top line, −40 dB at its floor.',
+  'studio.publish.gridHeightsLow':
+    'Every level stands about {db} dB under its line on the dB scale beside the graph.',
+  'studio.publish.gridHeightsHigh':
+    'Every level stands about {db} dB over its line on the dB scale beside the graph.',
+  'studio.publish.gridHeightsSquashed':
+    'Loud and quiet music stand too close together: the scene rises only {percent} as far as the dB scale beside the graph.',
+  'studio.publish.gridHeightsStill':
+    'Loud and quiet music stand at the same height: the scene does not rise along the dB scale beside the graph.',
+  'studio.publish.gridHeightsStretched':
+    'Loud and quiet music stand too far apart: the scene rises {percent} as far as the dB scale beside the graph.',
+  'studio.publish.gridHeightsUneven':
+    'Some levels stand off their lines on the dB scale.',
   'studio.publish.gridFixHint':
     'The scene’s chat can run this same check and fix it. The check runs again by itself whenever the scene changes.',
   'studio.publish.gridOnGraph': 'EQ graph',
@@ -308,7 +323,7 @@ const studio = {
   'studio.publish.gridAskChat': 'Ask the chat to fix it',
   'studio.publish.gridChatWorking': 'The chat is working…',
   'studio.publish.gridRequest':
-    'Publishing is held: this graph scene is off the EQ grid. {problem} ({where}) Run check_grid, fix where the scene draws each frequency so every tone lands on its line, and run check_grid again until it passes.',
+    'Publishing is held: this graph scene is off the EQ grid or its dB scale. {problem} ({where}) Run check_grid, fix what it reports, and run check_grid again until it passes.',
   'studio.publish.failed': 'The scene could not be published. Try again.',
   'studio.publish.officialCopy':
     'Most of this scene is one of FluidEQ’s own. Take ideas from them, but make the scene your own before you publish it.',

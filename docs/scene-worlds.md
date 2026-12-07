@@ -142,6 +142,45 @@ depths measured level from the camera. Formulas are not told where the
 camera is; a world that needs it works it out from its own camera formula
 and `viewPitch`, as Ridgeline's `camX` and `axisDepth` do.
 
+What rises with the music stands on the graph's dB scale too: a level `v`
+belongs on the line `mix(r.z, r.w, v)` of the panel, as in a flat graph
+scene (`src/common/sceneGridHeights.ts`, which the grid check holds every
+graph scene to). The camera looks down on the row, so that height is solved
+in the material's `worldDisplace`, never guessed with a formula. Every
+material is handed `uWorldGraphCamera`
+(`src/renderer/graph/world/worldGraphCamera.ts`): the camera the frame is
+drawn with, after the fit, with the canvas round the panel under the
+Backdrop taken back off, so `c = uWorldGraphCamera * vec4(p, 1.0)` puts a
+point at `c.xy / c.w = 2.0 * panelUv - 1.0` — the measure `uSpectrumRect` is
+in. Three's own `viewMatrix` and `projectionMatrix` will not do: in a
+shadow's pass they are the light's. `c.y / c.w` is a ratio of two lines in
+the point's height, so the height at which a point at `(x, z)` lands on
+level `v`'s line is solved in one step:
+
+```glsl
+uniform vec4 uSpectrumRect;
+uniform mat4 uWorldGraphCamera;
+
+float levelHeight(vec2 xz, float level, float fallback) {
+  float t = 2.0 * mix(uSpectrumRect.z, uSpectrumRect.w, level) - 1.0;
+  vec4 c0 = uWorldGraphCamera * vec4(xz.x, 0.0, xz.y, 1.0);
+  vec4 c1 = uWorldGraphCamera[1];
+  float slope = c1.y - t * c1.w;
+  return abs(slope) < 1e-6 ? fallback : (t * c0.w - c0.y) / slope;
+}
+```
+
+The contract declares neither uniform, so a hook declares both itself, and
+an older FluidEQ, which sets no `uWorldGraphCamera`, compiles that hook all
+the same and hands it zeros: the slope is 0 and the hook's own height
+stands. The matrix is zeros until the first fit as well. A copy's level
+that only a formula keeps (a `decay`, a held peak) travels in the copy's own
+height and is read back in the hook from
+`modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)`: a material that
+dresses instances alone may read `instanceMatrix` directly, as Coral's,
+Bloom's and Ridgeline's hooks do, since hooks refuse preprocessor
+directives and `#ifdef USE_INSTANCING` is not theirs to write.
+
 Per copy (instances, points, ribbons) also: `i`, `n`, `u` (0..1 along the
 set), `rand`, `rand2`, `rand3` (repeatable per copy), `x`, `y`, `z` (the
 layout's place) and `angle` (round the vertical axis).

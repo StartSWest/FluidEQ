@@ -1,4 +1,5 @@
 import { GRID_CHECK_TONES } from 'common/sceneGridCheck';
+import { GRID_CHECK_LEVELS } from 'common/sceneGridHeights';
 import type { TPromptReach } from './aiPromptLook';
 
 const hz = (value: number) =>
@@ -45,6 +46,12 @@ and reads the spectrum at (i + 0.5) / n. Never spread bars over the panel
 instead of the band, never add margins of your own at the sides, never
 stretch, curve or warp the frequency axis, and never draw a frequency below
 20 Hz or above 20 kHz: there is no sound there to draw.
+HEIGHTS. r.z and r.w are also the dB scale beside the graph - r.z 40 dB under
+the peak, r.w the peak - and move and shrink with the wave on my View menu.
+The spectrum is on that scale, so the top of whatever stands for a level v
+goes exactly at y = mix(r.z, r.w, v), with nothing of its own lifting it: a
+"response" of sensitivity 1 and threshold 0. "spectrumRange" moves band and
+scale together.
 A 3D WORLD that is a graph gives world.json an "axis" (see A 3D WORLD):
     "axis": { "from": [-8, -1, 0], "to": [8, -1, 0] }
 the points in the world where 20 Hz and 20 kHz stand on its row of bars.
@@ -64,14 +71,18 @@ spacing; scenery that should keep its shape (a balloon, a tree) divides its
 x and z by max(1.0, uSpectrumRect.y - uSpectrumRect.x) in its worldDisplace,
 declaring uniform vec4 uSpectrumRect; in that hook itself (FluidEQ hands it
 to every material but does not declare it, so declaring it is what lets the
-hook read it, on every FluidEQ).
+hook read it, on every FluidEQ). Its heights on the scale are solved
+through uniform mat4 uWorldGraphCamera, never guessed: fluideq-graph-3d has
+the recipe.
 CHECK IT. ${reach === 'none' ? "If you have FluidEQ's check_grid tool, use it: it" : 'check_grid'} plays pure tones at ${GRID_CHECK_TONES.map(hz).join(', ')} one at a
 time, finds where the scene lights up for each, and says how far that is from
 the grid's line, at the graph's shapes and looking closer - "shifted" or
-"stretched" when the whole layout is off, and by how many octaves. Run it
-after anything that moves where the spectrum is drawn, fix what it reports,
-and run it again until it passes: FluidEQ will not publish a graph scene
-that does not.
+"stretched" when the whole layout is off, and by how many octaves. Then it
+plays the whole spectrum at ${GRID_CHECK_LEVELS.map((db) => `${db} dB`).join(', ')}, with the wave full and lowered,
+and says how high the scene rose against the scale - "low", "high",
+"squashed". Run it after anything that moves where or how high the spectrum
+is drawn, fix what it reports, and run it again until it passes: FluidEQ
+will not publish a graph scene that does not.
 
 `;
 

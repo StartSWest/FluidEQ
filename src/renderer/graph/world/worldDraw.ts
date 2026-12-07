@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type {
+  Matrix4,
   PerspectiveCamera,
   WebGLRenderer,
   WebGLRenderTarget,
@@ -14,6 +15,7 @@ import { walkBands } from '../sceneStillBands';
 import { FULL_VIEW, isFullView, panelSize } from '../sceneView';
 import type { IWorldComposite } from './worldComposite';
 import type { IWorldEditor } from './worldEditor';
+import writeWorldGraphCamera from './worldGraphCamera';
 import type { IWorldInputs } from './worldInputs';
 import type { IWorldPass } from './worldPasses';
 import type { IExternalTargets } from './worldRenderer';
@@ -109,6 +111,11 @@ export const createWorldSceneProgram = (
       );
     }
     parts.fit(frame);
+    writeWorldGraphCamera(
+      camera,
+      view,
+      inputs.uniforms.uWorldGraphCamera.value as Matrix4,
+    );
     parts.advance((frame.deltaMs ?? 0) / 1000);
   };
 

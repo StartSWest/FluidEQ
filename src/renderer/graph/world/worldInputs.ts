@@ -8,6 +8,7 @@ import {
   ClampToEdgeWrapping,
   DataTexture,
   LinearFilter,
+  Matrix4,
   RGBAFormat,
   RedFormat,
   SRGBColorSpace,
@@ -176,6 +177,11 @@ export const createWorldInputs = (
     // Half the panel's height, for a point's size at a distance
     // (`buildPointsMaterial`).
     uWorldPointScale: { value: 1 },
+    // The camera as the band measures it, written once the graph fit has
+    // run (`worldGraphCamera.ts`): a graph world solves its heights by it.
+    // Zeros until then, as an older FluidEQ hands it: the hook keeps its own
+    // placement rather than solve through an identity no camera has.
+    uWorldGraphCamera: { value: new Matrix4().makeScale(0, 0, 0) },
     // Where the scene's panel stands on the canvas (`sceneView.ts`): the
     // composite reads its sky and its vignette across the panel, and the
     // world's own picture across the canvas.

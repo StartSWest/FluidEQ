@@ -262,16 +262,16 @@ const studio = {
   'studio.publish.sizeCode': '코드 및 설정',
   'studio.publish.tooLarge':
     '이 장면은 게시할 수 있는 최대 크기인 {limit}를 넘습니다. 아트워크를 줄이거나(이미지 수를 줄이거나 더 작게) AI에게 가볍게 만들어 달라고 요청하세요.',
-  'studio.publish.grid': '주파수 격자',
+  'studio.publish.grid': '격자와 눈금',
   'studio.publish.gridChecking': '확인 중 {done}/{total}',
   'studio.publish.gridPassed': '격자에 맞음',
   'studio.publish.gridFailed': '격자에서 벗어남',
   'studio.publish.gridStopped': '중지됨',
   'studio.publish.gridUnchecked': '확인 안 됨',
   'studio.publish.gridCheckingLine':
-    '각 톤을 장면에 들려주고 그래프에서 찾습니다. 모든 패널, 모든 범위, 확대한 화면에서 확인합니다.',
+    '각 톤과 각 레벨을 장면에 들려주고 그래프와 dB 눈금에서 찾습니다. 모든 패널, 모든 범위, 확대한 화면, 파형을 낮춘 화면에서 확인합니다.',
   'studio.publish.gridPassedLine':
-    '모든 톤이 제 선 위에 놓입니다. 모든 패널, 모든 범위, 확대한 화면에서도 마찬가지입니다.',
+    '모든 톤이 제 선 위에, 모든 레벨이 dB 눈금 위에 놓입니다. 모든 패널, 모든 범위, 확대한 화면, 파형을 낮춘 화면에서도 마찬가지입니다.',
   'studio.publish.gridStoppedLine':
     '그래프 장면은 확인을 마친 뒤에 게시됩니다.',
   'studio.publish.gridUncheckedLine':
@@ -287,6 +287,21 @@ const studio = {
   'studio.publish.gridStretchedNarrow':
     '톤 사이가 격자 선보다 좁습니다. 장면이 소리를 그래프보다 좁게 몰아 그립니다.',
   'studio.publish.gridUneven': '일부 톤이 제 선에서 벗어나 있습니다.',
+  'studio.publish.gridCheckingHeights': '높이 확인 중 {done}/{total}',
+  'studio.publish.gridHeightsFlat':
+    '음악이 나와도 아무것도 올라오지 않습니다. 그래프 장면은 각 레벨을 그래프 옆 dB 눈금을 따라 그립니다. 맨 위 선이 0 dB, 바닥이 −40 dB입니다.',
+  'studio.publish.gridHeightsLow':
+    '모든 레벨이 그래프 옆 dB 눈금의 제 선보다 약 {db} dB 낮게 놓입니다.',
+  'studio.publish.gridHeightsHigh':
+    '모든 레벨이 그래프 옆 dB 눈금의 제 선보다 약 {db} dB 높게 놓입니다.',
+  'studio.publish.gridHeightsSquashed':
+    '큰 소리와 작은 소리가 너무 가깝게 놓입니다. 장면이 그래프 옆 dB 눈금의 {percent}만큼만 올라옵니다.',
+  'studio.publish.gridHeightsStill':
+    '큰 소리와 작은 소리가 같은 높이에 놓입니다. 장면이 그래프 옆 dB 눈금을 따라 올라오지 않습니다.',
+  'studio.publish.gridHeightsStretched':
+    '큰 소리와 작은 소리가 너무 멀리 떨어져 놓입니다. 장면이 그래프 옆 dB 눈금의 {percent}만큼 올라옵니다.',
+  'studio.publish.gridHeightsUneven':
+    '일부 레벨이 dB 눈금의 제 선에서 벗어나 있습니다.',
   'studio.publish.gridFixHint':
     '장면의 채팅이 같은 확인을 실행하고 고칠 수 있습니다. 장면이 바뀔 때마다 확인이 자동으로 다시 실행됩니다.',
   'studio.publish.gridOnGraph': 'EQ 그래프',
@@ -297,7 +312,7 @@ const studio = {
   'studio.publish.gridAskChat': '채팅에 고쳐 달라고 하기',
   'studio.publish.gridChatWorking': '채팅이 작업 중…',
   'studio.publish.gridRequest':
-    '게시가 멈춰 있어. 이 그래프 장면이 EQ 격자에서 벗어나 있어. {problem} ({where}) check_grid를 실행하고, 모든 톤이 제 선 위에 놓이도록 장면이 각 주파수를 그리는 위치를 고친 다음, 통과할 때까지 check_grid를 다시 실행해 줘.',
+    '게시가 멈춰 있어. 이 그래프 장면이 EQ 격자나 dB 눈금에서 벗어나 있어. {problem} ({where}) check_grid를 실행하고, 알려 주는 문제를 고친 다음, 통과할 때까지 check_grid를 다시 실행해 줘.',
   'studio.publish.failed': '장면을 게시할 수 없습니다. 다시 시도해 보세요.',
   'studio.publish.officialCopy':
     '이 장면의 대부분은 FluidEQ의 장면 중 하나입니다. 그들로부터 아이디어를 얻고, 게시하기 전에 장면을 자신만의 것으로 만드십시오.',

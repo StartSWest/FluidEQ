@@ -265,16 +265,16 @@ const studio = {
   'studio.publish.sizeCode': 'कोड और सेटिंग्स',
   'studio.publish.tooLarge':
     'यह सीन {limit} से बड़ा है, जो किसी सीन को प्रकाशित करने की अधिकतम सीमा है। इसका आर्टवर्क छोटा करें (कम या छोटी तस्वीरें), या अपने AI से इसे हल्का करने को कहें।',
-  'studio.publish.grid': 'आवृत्ति ग्रिड',
+  'studio.publish.grid': 'ग्रिड और स्केल',
   'studio.publish.gridChecking': 'जाँच {done} / {total}',
   'studio.publish.gridPassed': 'ग्रिड पर',
   'studio.publish.gridFailed': 'ग्रिड से बाहर',
   'studio.publish.gridStopped': 'रोकी गई',
   'studio.publish.gridUnchecked': 'जाँची नहीं गई',
   'studio.publish.gridCheckingLine':
-    'हर टोन सीन को सुनाया जाता है और ग्राफ़ पर खोजा जाता है: हर पैनल पर, हर दायरे में और पास से।',
+    'हर टोन और हर स्तर सीन को सुनाया जाता है और ग्राफ़ और उसके dB स्केल पर खोजा जाता है: हर पैनल पर, हर दायरे में, पास से और तरंग नीची करके।',
   'studio.publish.gridPassedLine':
-    'हर टोन अपनी रेखा पर पड़ता है: हर पैनल पर, हर दायरे में और पास से।',
+    'हर टोन अपनी रेखा पर और हर स्तर dB स्केल पर पड़ता है: हर पैनल पर, हर दायरे में, पास से और तरंग नीची करके।',
   'studio.publish.gridStoppedLine':
     'ग्राफ़ सीन जाँच के बाद ही प्रकाशित होता है।',
   'studio.publish.gridUncheckedLine':
@@ -290,6 +290,21 @@ const studio = {
   'studio.publish.gridStretchedNarrow':
     'टोन ग्रिड की रेखाओं से ज़्यादा पास-पास हैं: सीन आवाज़ को ग्राफ़ से कम जगह में समेटता है।',
   'studio.publish.gridUneven': 'कुछ टोन अपनी रेखाओं से हटकर पड़ते हैं।',
+  'studio.publish.gridCheckingHeights': 'ऊँचाइयों की जाँच {done} / {total}',
+  'studio.publish.gridHeightsFlat':
+    'संगीत बजने पर कुछ भी ऊपर नहीं उठता। ग्राफ़ सीन हर स्तर को ग्राफ़ के पास वाले dB स्केल पर ऊपर की ओर बनाता है: सबसे ऊपर की रेखा पर 0 dB, तल पर −40 dB।',
+  'studio.publish.gridHeightsLow':
+    'हर स्तर ग्राफ़ के पास वाले dB स्केल पर अपनी रेखा से लगभग {db} dB नीचे खड़ा है।',
+  'studio.publish.gridHeightsHigh':
+    'हर स्तर ग्राफ़ के पास वाले dB स्केल पर अपनी रेखा से लगभग {db} dB ऊपर खड़ा है।',
+  'studio.publish.gridHeightsSquashed':
+    'तेज़ और धीमा संगीत बहुत पास-पास खड़े हैं: सीन ग्राफ़ के पास वाले dB स्केल का केवल {percent} ही ऊपर उठता है।',
+  'studio.publish.gridHeightsStill':
+    'तेज़ और धीमा संगीत एक ही ऊँचाई पर खड़े हैं: सीन ग्राफ़ के पास वाले dB स्केल के साथ ऊपर नहीं उठता।',
+  'studio.publish.gridHeightsStretched':
+    'तेज़ और धीमा संगीत बहुत दूर-दूर खड़े हैं: सीन ग्राफ़ के पास वाले dB स्केल का {percent} ऊपर उठता है।',
+  'studio.publish.gridHeightsUneven':
+    'कुछ स्तर dB स्केल पर अपनी रेखाओं से हटकर खड़े हैं।',
   'studio.publish.gridFixHint':
     'सीन की चैट यही जाँच चला सकती है और इसे ठीक कर सकती है। सीन बदलते ही जाँच अपने आप फिर से चलती है।',
   'studio.publish.gridOnGraph': 'EQ ग्राफ़',
@@ -300,7 +315,7 @@ const studio = {
   'studio.publish.gridAskChat': 'चैट से ठीक करने को कहें',
   'studio.publish.gridChatWorking': 'चैट काम कर रही है…',
   'studio.publish.gridRequest':
-    'प्रकाशन रुका हुआ है: यह ग्राफ़ सीन EQ ग्रिड से बाहर है। {problem} ({where}) check_grid चलाओ, सीन हर आवृत्ति को जहाँ बनाता है उसे ठीक करो ताकि हर टोन अपनी रेखा पर पड़े, और check_grid तब तक फिर चलाओ जब तक वह पास न हो जाए।',
+    'प्रकाशन रुका हुआ है: यह ग्राफ़ सीन EQ ग्रिड या उसके dB स्केल से बाहर है। {problem} ({where}) check_grid चलाओ, जो वह बताए उसे ठीक करो, और check_grid तब तक फिर चलाओ जब तक वह पास न हो जाए।',
   'studio.publish.failed': 'सीन प्रकाशित नहीं हो सका। फिर कोशिश करें।',
   'studio.publish.officialCopy':
     'यह सीन ज़्यादातर FluidEQ के एक सीन जैसा ही है। उनसे आइडिया लें, लेकिन प्रकाशित करने से पहले सीन को अपना बनाएँ।',

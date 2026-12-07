@@ -10,16 +10,18 @@ import {
   judgeGrid,
   type IGridVerdict,
 } from 'common/sceneGridCheck';
+import { GRID_CHECK_LEVELS } from 'common/sceneGridHeights';
 import type { IScenePack } from 'common/scenePacks';
 import { pageDaylight } from '../graph/sceneDaylight';
 import { checkSceneGrid } from './studioGridCheck';
 import type { IStudioWave } from './studioWave';
 
 /**
- * A graph scene is published only once it stands on the EQ's grid
- * (`common/sceneGridCheck.ts`): the check starts as the publish dialog opens
- * and runs while the member chooses the rest, in a worker of its own, and
- * runs again whenever the scene changes — the chat fixing it included.
+ * A graph scene is published only once it stands on the EQ's grid and its
+ * dB scale (`common/sceneGridCheck.ts`, `common/sceneGridHeights.ts`): the
+ * check starts as the publish dialog opens and runs while the member chooses
+ * the rest, in a worker of its own, and runs again whenever the scene
+ * changes — the chat fixing it included.
  *
  * It runs at the page's own time of day, as the Studio's AI runs the same
  * check (`studioAgentDraw.ts`), so the two never disagree about one scene.
@@ -30,7 +32,10 @@ import type { IStudioWave } from './studioWave';
 export type TPublishGridState =
   | {
       phase: 'checking';
-      /** Scene builds done: one without a tone, then one per tone. */
+      /**
+       * Scene builds done: one without a tone, then one per tone, then one
+       * per level (`sceneStillGrid.ts`).
+       */
       done: number;
       total: number;
     }
@@ -51,7 +56,7 @@ export interface IPublishGrid {
 const STARTING: TPublishGridState = {
   phase: 'checking',
   done: 0,
-  total: GRID_CHECK_TONES.length + 1,
+  total: GRID_CHECK_TONES.length + GRID_CHECK_LEVELS.length + 1,
 };
 
 /**

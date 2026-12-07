@@ -268,16 +268,16 @@ const studio = {
   'studio.publish.sizeCode': 'Código e configurações',
   'studio.publish.tooLarge':
     'Esta cena passa de {limit}, o máximo com que uma cena pode ser publicada. Deixe a arte mais leve (menos imagens ou imagens menores) ou peça à sua IA para enxugá-la.',
-  'studio.publish.grid': 'Grade de frequências',
+  'studio.publish.grid': 'Grade e escala',
   'studio.publish.gridChecking': 'Verificando {done} de {total}',
   'studio.publish.gridPassed': 'Na grade',
   'studio.publish.gridFailed': 'Fora da grade',
   'studio.publish.gridStopped': 'Interrompida',
   'studio.publish.gridUnchecked': 'Não verificada',
   'studio.publish.gridCheckingLine':
-    'Cada tom é tocado para a cena e procurado no gráfico: em cada painel, em cada faixa e de perto.',
+    'Cada tom e cada nível é tocado para a cena e procurado no gráfico e na sua escala em dB: em cada painel, em cada faixa, de perto e com a onda abaixada.',
   'studio.publish.gridPassedLine':
-    'Cada tom cai na sua linha: em cada painel, em cada faixa e de perto.',
+    'Cada tom cai na sua linha e cada nível na escala em dB: em cada painel, em cada faixa, de perto e com a onda abaixada.',
   'studio.publish.gridStoppedLine':
     'Uma cena de gráfico é publicada depois de verificada.',
   'studio.publish.gridUncheckedLine':
@@ -293,6 +293,21 @@ const studio = {
   'studio.publish.gridStretchedNarrow':
     'Os tons ficam mais próximos que as linhas da grade: a cena aperta o som em menos que o gráfico.',
   'studio.publish.gridUneven': 'Alguns tons caem fora das suas linhas.',
+  'studio.publish.gridCheckingHeights': 'Verificando alturas {done} de {total}',
+  'studio.publish.gridHeightsFlat':
+    'Nada sobe quando a música toca. Uma cena de gráfico desenha cada nível subindo pela escala em dB ao lado do gráfico: 0 dB na sua linha de cima, −40 dB na sua base.',
+  'studio.publish.gridHeightsLow':
+    'Cada nível fica cerca de {db} dB abaixo da sua linha na escala em dB ao lado do gráfico.',
+  'studio.publish.gridHeightsHigh':
+    'Cada nível fica cerca de {db} dB acima da sua linha na escala em dB ao lado do gráfico.',
+  'studio.publish.gridHeightsSquashed':
+    'A música alta e a baixa ficam juntas demais: a cena sobe só {percent} do que sobe a escala em dB ao lado do gráfico.',
+  'studio.publish.gridHeightsStill':
+    'A música alta e a baixa ficam na mesma altura: a cena não sobe com a escala em dB ao lado do gráfico.',
+  'studio.publish.gridHeightsStretched':
+    'A música alta e a baixa ficam separadas demais: a cena sobe {percent} do que sobe a escala em dB ao lado do gráfico.',
+  'studio.publish.gridHeightsUneven':
+    'Alguns níveis caem fora das suas linhas na escala em dB.',
   'studio.publish.gridFixHint':
     'O chat da cena pode fazer esta mesma verificação e corrigir. A verificação roda de novo sozinha sempre que a cena muda.',
   'studio.publish.gridOnGraph': 'Gráfico do EQ',
@@ -303,7 +318,7 @@ const studio = {
   'studio.publish.gridAskChat': 'Pedir ao chat para corrigir',
   'studio.publish.gridChatWorking': 'O chat está trabalhando…',
   'studio.publish.gridRequest':
-    'A publicação está parada: esta cena de gráfico está fora da grade do EQ. {problem} ({where}) Rode check_grid, corrija onde a cena desenha cada frequência para que cada tom caia na sua linha, e rode check_grid de novo até passar.',
+    'A publicação está parada: esta cena de gráfico está fora da grade do EQ ou da sua escala em dB. {problem} ({where}) Rode check_grid, corrija o que ele apontar, e rode check_grid de novo até passar.',
   'studio.publish.failed': 'Não foi possível publicar a cena. Tente de novo.',
   'studio.publish.officialCopy':
     'Quase toda esta cena é uma das cenas do FluidEQ. Tire ideias delas, mas faça a cena ser sua antes de publicá-la.',

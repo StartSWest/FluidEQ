@@ -6,7 +6,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { Fragment, type CSSProperties } from 'react';
 import {
-  hzName,
   type ICheckingTone,
   type IRulerLines,
   type IRulerTone,
@@ -22,7 +21,10 @@ const missSpan = (at: number, lit: number): CSSProperties => ({
 
 interface IStudioPublishGridRulerProps {
   lines: IRulerLines;
-  /** The judged tones and where they lit; or, while checking, how far it is. */
+  /**
+   * The judged tones or levels and where they lit; or, while checking, how
+   * far it is.
+   */
   tones: IRulerTone[] | ICheckingTone[];
 }
 
@@ -42,11 +44,12 @@ const isChecking = (
 ): tones is ICheckingTone[] => tones.some((tone) => 'state' in tone);
 
 /**
- * A strip of the EQ graph's own grid with the check's tones on it: while it
- * runs, each tone's line lights as it is tried and stays lit once done;
- * answered, a mark stands where the scene lit for each tone - on its line,
- * or off it with the miss drawn between. A picture of what the sentence
- * under it says, so it is hidden from a screen reader.
+ * A strip of the EQ graph's own grid with the check's tones on it, or of the
+ * dB scale with its levels: while it runs, each line lights as it is tried
+ * and stays lit once done; answered, a mark stands where the scene lit or
+ * reached for each - on its line, or off it with the miss drawn between. A
+ * picture of what the sentence under it says, so it is hidden from a screen
+ * reader.
  */
 export default function StudioPublishGridRuler({
   lines,
@@ -74,15 +77,15 @@ export default function StudioPublishGridRuler({
           />
         ))}
         {checking
-          ? tones.map(({ hz, at, state }) => (
+          ? tones.map(({ key, at, state }) => (
               <span
-                key={hz}
+                key={key}
                 className={`studio-publish-grid__tone is-${state}`}
                 style={placed(at)}
               />
             ))
-          : tones.map(({ hz, at, lit, ok }) => (
-              <Fragment key={hz}>
+          : tones.map(({ key, at, lit, ok }) => (
+              <Fragment key={key}>
                 <span
                   className={`studio-publish-grid__tone ${ok ? 'is-on' : 'is-off'}`}
                   style={placed(at)}
@@ -101,13 +104,13 @@ export default function StudioPublishGridRuler({
             ))}
       </div>
       <div className="studio-publish-grid__names">
-        {tones.map(({ hz, at }) => (
+        {tones.map(({ key, name, at }) => (
           <span
-            key={hz}
+            key={key}
             className="studio-publish-grid__name"
             style={placed(at)}
           >
-            {hzName(hz)}
+            {name}
           </span>
         ))}
       </div>

@@ -145,8 +145,13 @@ it('halves nothing by accident: the chat reads a third less at its start', () =>
   // (`aiPromptGraphCraft.ts`) and the three graph skills listed, about 4,200
   // more. Every scene again: what the AI makes when an idea gives no
   // direction is decided before any skill is loaded; the recipes stay in the
-  // skills.
-  expect(CHAT.length).toBeLessThan(91000);
+  // skills. 91,000 until 2026-12-07, when a graph scene's heights joined the
+  // rule it is held to (HEIGHTS and check_grid's levels in `aiPromptGraph.ts`),
+  // about 800: Publish holds a graph scene that is off the dB scale (Ivan:
+  // "wave height 100% to reach 0 db always"), so every graph scene is told
+  // before any skill is loaded; the recipes, a 3D world's solve through
+  // uWorldGraphCamera included, stay in the graph skills.
+  expect(CHAT.length).toBeLessThan(92000);
   // The control: everything else the chat is told is still there.
   [
     'WHAT THE SCENE RECEIVES',

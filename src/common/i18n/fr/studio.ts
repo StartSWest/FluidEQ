@@ -274,16 +274,16 @@ const studio = {
   'studio.publish.sizeCode': 'Code et réglages',
   'studio.publish.tooLarge':
     'Cette scène dépasse {limit}, la taille maximale pour publier une scène. Allégez ses illustrations (moins d’images ou des images plus petites), ou demandez à votre IA de l’alléger.',
-  'studio.publish.grid': 'Grille des fréquences',
+  'studio.publish.grid': 'Grille et échelle',
   'studio.publish.gridChecking': 'Vérification {done} sur {total}',
   'studio.publish.gridPassed': 'Sur la grille',
   'studio.publish.gridFailed': 'Hors de la grille',
   'studio.publish.gridStopped': 'Arrêtée',
   'studio.publish.gridUnchecked': 'Non vérifiée',
   'studio.publish.gridCheckingLine':
-    'Chaque son est joué à la scène et retrouvé sur le graphique : dans chaque vue, sur chaque plage et de plus près.',
+    'Chaque son et chaque niveau est joué à la scène et retrouvé sur le graphique et son échelle en dB : dans chaque vue, sur chaque plage, de plus près et avec l’onde abaissée.',
   'studio.publish.gridPassedLine':
-    'Chaque son tombe sur sa ligne : dans chaque vue, sur chaque plage et de plus près.',
+    'Chaque son tombe sur sa ligne et chaque niveau sur l’échelle en dB : dans chaque vue, sur chaque plage, de plus près et avec l’onde abaissée.',
   'studio.publish.gridStoppedLine':
     'Une scène de graphique est publiée une fois vérifiée.',
   'studio.publish.gridUncheckedLine':
@@ -299,6 +299,22 @@ const studio = {
   'studio.publish.gridStretchedNarrow':
     'Les sons sont plus serrés que les lignes de la grille : la scène resserre le son sur moins que le graphique.',
   'studio.publish.gridUneven': 'Certains sons tombent à côté de leur ligne.',
+  'studio.publish.gridCheckingHeights':
+    'Vérification des hauteurs {done} sur {total}',
+  'studio.publish.gridHeightsFlat':
+    'Rien ne monte quand la musique joue. Une scène de graphique dessine chaque niveau le long de l’échelle en dB à côté du graphique : 0 dB sur sa ligne du haut, −40 dB à sa base.',
+  'studio.publish.gridHeightsLow':
+    'Chaque niveau se tient environ {db} dB sous sa ligne sur l’échelle en dB à côté du graphique.',
+  'studio.publish.gridHeightsHigh':
+    'Chaque niveau se tient environ {db} dB au-dessus de sa ligne sur l’échelle en dB à côté du graphique.',
+  'studio.publish.gridHeightsSquashed':
+    'La musique forte et la musique douce sont trop rapprochées : la scène ne monte qu’à {percent} de ce que monte l’échelle en dB à côté du graphique.',
+  'studio.publish.gridHeightsStill':
+    'La musique forte et la musique douce sont à la même hauteur : la scène ne monte pas avec l’échelle en dB à côté du graphique.',
+  'studio.publish.gridHeightsStretched':
+    'La musique forte et la musique douce sont trop écartées : la scène monte à {percent} de ce que monte l’échelle en dB à côté du graphique.',
+  'studio.publish.gridHeightsUneven':
+    'Certains niveaux tombent à côté de leur ligne sur l’échelle en dB.',
   'studio.publish.gridFixHint':
     'Le chat de la scène peut faire cette même vérification et corriger cela. La vérification se refait d’elle-même dès que la scène change.',
   'studio.publish.gridOnGraph': 'Graphique de l’EQ',
@@ -309,7 +325,7 @@ const studio = {
   'studio.publish.gridAskChat': 'Demander au chat de corriger',
   'studio.publish.gridChatWorking': 'Le chat travaille…',
   'studio.publish.gridRequest':
-    'La publication est bloquée : cette scène de graphique est hors de la grille de l’EQ. {problem} ({where}) Lance check_grid, corrige l’endroit où la scène dessine chaque fréquence pour que chaque son tombe sur sa ligne, et relance check_grid jusqu’à ce qu’il passe.',
+    'La publication est bloquée : cette scène de graphique est hors de la grille de l’EQ ou de son échelle en dB. {problem} ({where}) Lance check_grid, corrige ce qu’il signale, et relance check_grid jusqu’à ce qu’il passe.',
   'studio.publish.failed': 'La scène n’a pas pu être publiée. Réessayez.',
   'studio.publish.officialCopy':
     'Cette scène est pour l’essentiel une scène de FluidEQ. Inspirez-vous-en, mais faites-en votre propre scène avant de la publier.',

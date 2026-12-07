@@ -271,16 +271,16 @@ const studio = {
   'studio.publish.sizeCode': 'Codice e impostazioni',
   'studio.publish.tooLarge':
     'Questa scena supera {limit}, il massimo con cui si può pubblicare una scena. Alleggerisci la grafica (meno immagini o più piccole) oppure chiedi alla tua IA di snellirla.',
-  'studio.publish.grid': 'Griglia delle frequenze',
+  'studio.publish.grid': 'Griglia e scala',
   'studio.publish.gridChecking': 'Controllo {done} di {total}',
   'studio.publish.gridPassed': 'Sulla griglia',
   'studio.publish.gridFailed': 'Fuori dalla griglia',
   'studio.publish.gridStopped': 'Interrotto',
   'studio.publish.gridUnchecked': 'Non controllata',
   'studio.publish.gridCheckingLine':
-    'Ogni tono viene suonato alla scena e cercato sul grafico: in ogni pannello, in ogni intervallo e da vicino.',
+    'Ogni tono e ogni livello viene suonato alla scena e cercato sul grafico e sulla sua scala in dB: in ogni pannello, in ogni intervallo, da vicino e con l’onda abbassata.',
   'studio.publish.gridPassedLine':
-    'Ogni tono cade sulla sua linea: in ogni pannello, in ogni intervallo e da vicino.',
+    'Ogni tono cade sulla sua linea e ogni livello sulla scala in dB: in ogni pannello, in ogni intervallo, da vicino e con l’onda abbassata.',
   'studio.publish.gridStoppedLine':
     'Una scena grafico viene pubblicata dopo essere stata controllata.',
   'studio.publish.gridUncheckedLine':
@@ -296,6 +296,21 @@ const studio = {
   'studio.publish.gridStretchedNarrow':
     'I toni sono più vicini delle linee della griglia: la scena stringe il suono in meno del grafico.',
   'studio.publish.gridUneven': 'Alcuni toni cadono fuori dalle loro linee.',
+  'studio.publish.gridCheckingHeights': 'Controllo altezze {done} di {total}',
+  'studio.publish.gridHeightsFlat':
+    'Niente sale quando suona la musica. Una scena grafico disegna ogni livello su per la scala in dB accanto al grafico: 0 dB sulla sua linea in alto, −40 dB alla sua base.',
+  'studio.publish.gridHeightsLow':
+    'Ogni livello sta circa {db} dB sotto la sua linea sulla scala in dB accanto al grafico.',
+  'studio.publish.gridHeightsHigh':
+    'Ogni livello sta circa {db} dB sopra la sua linea sulla scala in dB accanto al grafico.',
+  'studio.publish.gridHeightsSquashed':
+    'La musica forte e quella piano stanno troppo vicine: la scena sale solo del {percent} rispetto alla scala in dB accanto al grafico.',
+  'studio.publish.gridHeightsStill':
+    'La musica forte e quella piano stanno alla stessa altezza: la scena non sale lungo la scala in dB accanto al grafico.',
+  'studio.publish.gridHeightsStretched':
+    'La musica forte e quella piano stanno troppo distanti: la scena sale del {percent} rispetto alla scala in dB accanto al grafico.',
+  'studio.publish.gridHeightsUneven':
+    'Alcuni livelli cadono fuori dalle loro linee sulla scala in dB.',
   'studio.publish.gridFixHint':
     'La chat della scena può fare questo stesso controllo e correggerlo. Il controllo si ripete da solo ogni volta che la scena cambia.',
   'studio.publish.gridOnGraph': 'Grafico dell’EQ',
@@ -306,7 +321,7 @@ const studio = {
   'studio.publish.gridAskChat': 'Chiedi alla chat di correggerlo',
   'studio.publish.gridChatWorking': 'La chat sta lavorando…',
   'studio.publish.gridRequest':
-    'La pubblicazione è ferma: questa scena grafico è fuori dalla griglia dell’EQ. {problem} ({where}) Esegui check_grid, correggi dove la scena disegna ogni frequenza perché ogni tono cada sulla sua linea, ed esegui di nuovo check_grid finché non passa.',
+    'La pubblicazione è ferma: questa scena grafico è fuori dalla griglia dell’EQ o dalla sua scala in dB. {problem} ({where}) Esegui check_grid, correggi ciò che segnala, ed esegui di nuovo check_grid finché non passa.',
   'studio.publish.failed':
     'Non è stato possibile pubblicare la scena. Riprova.',
   'studio.publish.officialCopy':

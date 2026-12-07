@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { IGridToneReading, TGridRect } from 'common/sceneGridCheck';
+import type { IGridLevelReading } from 'common/sceneGridHeights';
 import type { IScenePack } from 'common/scenePacks';
 import { pageAccent, startSceneStillWorker } from './sceneStillClient';
 import type {
@@ -38,10 +39,20 @@ export interface IGridMeasureOptions {
   onProgress?: (progress: { done: number; total: number }) => void;
   /** The time of day, 0 night to 100 day. */
   daylight: number;
+  /**
+   * Levels, in dB under the peak, to read the scene's heights at after the
+   * tones (`common/sceneGridHeights.ts`). Absent: heights are not measured.
+   */
+  levels?: readonly number[];
 }
 
 export type TGridMeasurement =
-  | { ok: true; readings: IGridToneReading[][] }
+  | {
+      ok: true;
+      readings: IGridToneReading[][];
+      /** For each case, each level in the order asked, where levels were. */
+      levelReadings?: IGridLevelReading[][];
+    }
   | {
       ok: false;
       reason: 'compile' | 'unavailable' | 'aborted' | TSceneStillRefusal;
@@ -65,8 +76,8 @@ export interface IGridMeasureParts {
  * The answer, read as the page reads any worker's: exactly a reading per
  * case and per tone, or nothing.
  */
-const readingsOf = (
-  readings: IGridToneReading[][] | undefined,
+const readingsOf = <TReading>(
+  readings: TReading[][] | undefined,
   cases: number,
   tones: number,
 ) =>
@@ -82,7 +93,7 @@ export const createGridMeasurer =
     pack: IScenePack,
     tones: readonly number[],
     cases: readonly IGridDrawCase[],
-    { signal, onProgress, daylight }: IGridMeasureOptions,
+    { signal, onProgress, daylight, levels }: IGridMeasureOptions,
   ): Promise<TGridMeasurement> => {
     if (signal?.aborted) {
       return Promise.resolve(ABORTED);
@@ -93,7 +104,10 @@ export const createGridMeasurer =
     } catch {
       return Promise.resolve(UNAVAILABLE);
     }
-    onProgress?.({ done: 0, total: tones.length + 1 });
+    onProgress?.({
+      done: 0,
+      total: tones.length + (levels?.length ?? 0) + 1,
+    });
     return new Promise((resolve) => {
       const listening = new AbortController();
       let done = false;
@@ -141,8 +155,18 @@ export const createGridMeasurer =
           return;
         }
         const readings = readingsOf(data.readings, cases.length, tones.length);
-        if (readings) {
-          finish({ ok: true, readings });
+        // Asked for, the heights are part of the answer: a reply without
+        // them is no more an answer than one missing a tone.
+        const levelReadings =
+          levels === undefined
+            ? undefined
+            : readingsOf(data.levelReadings, cases.length, levels.length);
+        if (readings && (levels === undefined || levelReadings)) {
+          finish({
+            ok: true,
+            readings,
+            ...(levelReadings ? { levelReadings } : {}),
+          });
         } else if (data.log !== undefined) {
           finish({ ok: false, reason: 'compile', log: data.log });
         } else if (data.refused) {
@@ -158,6 +182,7 @@ export const createGridMeasurer =
         accent: parts.accent(),
         daylight,
         tones,
+        ...(levels ? { levels } : {}),
         cases,
       };
       try {

@@ -274,16 +274,16 @@ const studio = {
   'studio.publish.sizeCode': 'Code und Einstellungen',
   'studio.publish.tooLarge':
     'Diese Szene ist größer als {limit}, die maximale Größe für eine Veröffentlichung. Machen Sie das Artwork kleiner (weniger oder kleinere Bilder) oder bitten Sie Ihre KI, sie zu verschlanken.',
-  'studio.publish.grid': 'Frequenzraster',
+  'studio.publish.grid': 'Raster und Skala',
   'studio.publish.gridChecking': 'Prüfung {done} von {total}',
   'studio.publish.gridPassed': 'Auf dem Raster',
   'studio.publish.gridFailed': 'Neben dem Raster',
   'studio.publish.gridStopped': 'Angehalten',
   'studio.publish.gridUnchecked': 'Nicht geprüft',
   'studio.publish.gridCheckingLine':
-    'Jeder Ton wird der Szene vorgespielt und im Diagramm gesucht: in jeder Ansicht, in jedem Bereich und vergrößert.',
+    'Jeder Ton und jeder Pegel wird der Szene vorgespielt und im Diagramm und auf seiner dB-Skala gesucht: in jeder Ansicht, in jedem Bereich, vergrößert und mit abgesenkter Welle.',
   'studio.publish.gridPassedLine':
-    'Jeder Ton landet auf seiner Linie: in jeder Ansicht, in jedem Bereich und vergrößert.',
+    'Jeder Ton landet auf seiner Linie und jeder Pegel auf der dB-Skala: in jeder Ansicht, in jedem Bereich, vergrößert und mit abgesenkter Welle.',
   'studio.publish.gridStoppedLine':
     'Eine Diagramm-Szene wird erst veröffentlicht, wenn sie geprüft wurde.',
   'studio.publish.gridUncheckedLine':
@@ -299,6 +299,21 @@ const studio = {
   'studio.publish.gridStretchedNarrow':
     'Die Töne liegen enger beieinander als die Linien des Rasters: Die Szene drängt den Klang auf weniger als das Diagramm zusammen.',
   'studio.publish.gridUneven': 'Einige Töne landen neben ihren Linien.',
+  'studio.publish.gridCheckingHeights': 'Prüfung der Höhen {done} von {total}',
+  'studio.publish.gridHeightsFlat':
+    'Nichts steigt, wenn die Musik spielt. Eine Diagramm-Szene zeichnet jeden Pegel die dB-Skala neben dem Diagramm hinauf: 0 dB auf ihrer obersten Linie, −40 dB an ihrem Boden.',
+  'studio.publish.gridHeightsLow':
+    'Jeder Pegel steht etwa {db} dB unter seiner Linie auf der dB-Skala neben dem Diagramm.',
+  'studio.publish.gridHeightsHigh':
+    'Jeder Pegel steht etwa {db} dB über seiner Linie auf der dB-Skala neben dem Diagramm.',
+  'studio.publish.gridHeightsSquashed':
+    'Laute und leise Musik stehen zu dicht beieinander: Die Szene steigt nur {percent} so weit wie die dB-Skala neben dem Diagramm.',
+  'studio.publish.gridHeightsStill':
+    'Laute und leise Musik stehen gleich hoch: Die Szene steigt nicht mit der dB-Skala neben dem Diagramm.',
+  'studio.publish.gridHeightsStretched':
+    'Laute und leise Musik stehen zu weit auseinander: Die Szene steigt {percent} so weit wie die dB-Skala neben dem Diagramm.',
+  'studio.publish.gridHeightsUneven':
+    'Einige Pegel stehen neben ihren Linien auf der dB-Skala.',
   'studio.publish.gridFixHint':
     'Der Chat der Szene kann dieselbe Prüfung ausführen und es beheben. Die Prüfung läuft von selbst erneut, sobald sich die Szene ändert.',
   'studio.publish.gridOnGraph': 'EQ-Diagramm',
@@ -309,7 +324,7 @@ const studio = {
   'studio.publish.gridAskChat': 'Den Chat um eine Korrektur bitten',
   'studio.publish.gridChatWorking': 'Der Chat arbeitet …',
   'studio.publish.gridRequest':
-    'Die Veröffentlichung ist angehalten: Diese Diagramm-Szene liegt neben dem EQ-Raster. {problem} ({where}) Führe check_grid aus, korrigiere, wo die Szene jede Frequenz zeichnet, damit jeder Ton auf seiner Linie landet, und führe check_grid erneut aus, bis es besteht.',
+    'Die Veröffentlichung ist angehalten: Diese Diagramm-Szene liegt neben dem EQ-Raster oder seiner dB-Skala. {problem} ({where}) Führe check_grid aus, behebe, was es meldet, und führe check_grid erneut aus, bis es besteht.',
   'studio.publish.failed':
     'Die Szene konnte nicht veröffentlicht werden. Versuchen Sie es erneut.',
   'studio.publish.officialCopy':

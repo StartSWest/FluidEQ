@@ -4,10 +4,11 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import type {
-  PerspectiveCamera,
-  WebGLRenderer,
-  WebGLRenderTarget,
+import {
+  Matrix4,
+  type PerspectiveCamera,
+  type WebGLRenderer,
+  type WebGLRenderTarget,
 } from 'three';
 import type { ISceneFrame } from '../../../renderer/graph/sceneGl';
 import {
@@ -99,17 +100,24 @@ const fakeWorld = () => {
   const pass = { use: jest.fn(), scene: {}, camera: {} };
   const composite = { material: { composite: true } };
   const external = { point: jest.fn() };
+  // Zeros, as `createWorldInputs` starts it: a draw that never writes the
+  // graph camera leaves it so.
+  const graphCamera = { value: new Matrix4().makeScale(0, 0, 0) };
   const parts = {
     gl: gl as unknown as WebGL2RenderingContext,
     renderer: renderer as unknown as WebGLRenderer,
     inputs: {
       update: jest.fn(),
       settled: jest.fn(() => true),
+      uniforms: { uWorldGraphCamera: graphCamera },
     } as unknown as IWorldInputs,
     camera: {
       view: null,
       clearViewOffset: jest.fn(),
       setViewOffset: jest.fn(),
+      updateMatrixWorld: jest.fn(),
+      projectionMatrix: new Matrix4().makeScale(2, 3, 1),
+      matrixWorldInverse: new Matrix4().makeTranslation(0, -1, -5),
     } as unknown as PerspectiveCamera,
     aim: jest.fn(),
     fit: jest.fn(),
@@ -139,6 +147,7 @@ const fakeWorld = () => {
   return {
     program: createWorldSceneProgram(parts),
     parts,
+    graphCamera,
     gl,
     renderer,
     pass,
@@ -179,6 +188,29 @@ describe('a world drawn a frame at a time', () => {
     );
     expect(world.gl.enable).toHaveBeenLastCalledWith(GL.SCISSOR_TEST);
     expect(world.gl.scissor).toHaveBeenLastCalledWith(...SCISSOR);
+  });
+
+  it('hands the hooks the camera the graph fit left, every frame', () => {
+    const world = fakeWorld();
+    const camera = world.parts.camera as unknown as {
+      updateMatrixWorld: jest.Mock;
+      projectionMatrix: Matrix4;
+    };
+    world.program.draw(frameAt(1), 640, 360);
+    // Written after the fit has placed the camera, from the camera itself:
+    // the whole view here, so nothing is taken back off for a Backdrop.
+    const [fitAt] = (world.parts.fit as jest.Mock).mock.invocationCallOrder;
+    const [readAt] = camera.updateMatrixWorld.mock.invocationCallOrder;
+    expect(readAt).toBeGreaterThan(fitAt);
+    expect(world.graphCamera.value.elements).toEqual(
+      new Matrix4()
+        .makeScale(2, 3, 1)
+        .multiply(new Matrix4().makeTranslation(0, -1, -5)).elements,
+    );
+    // The next frame's camera, not the first one's kept.
+    camera.projectionMatrix.makeScale(4, 3, 1);
+    world.program.draw(frameAt(2), 640, 360);
+    expect(world.graphCamera.value.elements[0]).toBe(4);
   });
 
   it('touches nothing on a lost context, not even to ask what is bound', () => {

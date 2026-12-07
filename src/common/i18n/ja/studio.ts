@@ -265,16 +265,16 @@ const studio = {
   'studio.publish.sizeCode': 'コードと設定',
   'studio.publish.tooLarge':
     'このシーンは公開できる上限の {limit} を超えています。アートワークを小さくする（画像を減らす・小さくする）か、AI に軽量化を頼んでください。',
-  'studio.publish.grid': '周波数グリッド',
+  'studio.publish.grid': 'グリッドと目盛り',
   'studio.publish.gridChecking': '確認中 {done}/{total}',
   'studio.publish.gridPassed': 'グリッドどおり',
   'studio.publish.gridFailed': 'グリッドからずれています',
   'studio.publish.gridStopped': '中止しました',
   'studio.publish.gridUnchecked': '未確認',
   'studio.publish.gridCheckingLine':
-    '各トーンをシーンに鳴らし、グラフ上で位置を探します。すべてのパネル、すべての範囲、拡大した表示で確認します。',
+    '各トーンと各レベルをシーンに鳴らし、グラフとその dB 目盛りの上で位置を探します。すべてのパネル、すべての範囲、拡大した表示、波形を下げた表示で確認します。',
   'studio.publish.gridPassedLine':
-    'すべてのトーンが自分の線の上に来ています。すべてのパネル、すべての範囲、拡大した表示でも同じです。',
+    'すべてのトーンが自分の線の上に、すべてのレベルが dB 目盛りの上に来ています。すべてのパネル、すべての範囲、拡大した表示、波形を下げた表示でも同じです。',
   'studio.publish.gridStoppedLine':
     'グラフのシーンは確認が済んでから公開されます。',
   'studio.publish.gridUncheckedLine':
@@ -290,6 +290,21 @@ const studio = {
   'studio.publish.gridStretchedNarrow':
     'トーンの間隔がグリッドの線より詰まっています。シーンが音をグラフより狭い範囲に描いています。',
   'studio.publish.gridUneven': '一部のトーンが自分の線からずれています。',
+  'studio.publish.gridCheckingHeights': '高さを確認中 {done}/{total}',
+  'studio.publish.gridHeightsFlat':
+    '音楽が鳴っても何も上がりません。グラフのシーンは各レベルをグラフ横の dB 目盛りに沿って描きます。一番上の線が 0 dB、底が −40 dB です。',
+  'studio.publish.gridHeightsLow':
+    'どのレベルも、グラフ横の dB 目盛りの線より約 {db} dB 低く描かれています。',
+  'studio.publish.gridHeightsHigh':
+    'どのレベルも、グラフ横の dB 目盛りの線より約 {db} dB 高く描かれています。',
+  'studio.publish.gridHeightsSquashed':
+    '大きな音と小さな音の差が小さすぎます。シーンはグラフ横の dB 目盛りの {percent} しか上がりません。',
+  'studio.publish.gridHeightsStill':
+    '大きな音と小さな音が同じ高さです。シーンがグラフ横の dB 目盛りに沿って上がりません。',
+  'studio.publish.gridHeightsStretched':
+    '大きな音と小さな音の差が大きすぎます。シーンはグラフ横の dB 目盛りの {percent} まで上がります。',
+  'studio.publish.gridHeightsUneven':
+    '一部のレベルが dB 目盛りの線からずれています。',
   'studio.publish.gridFixHint':
     'シーンのチャットは同じ確認を実行して直せます。シーンが変わるたびに、確認は自動でやり直されます。',
   'studio.publish.gridOnGraph': 'EQ のグラフ',
@@ -300,7 +315,7 @@ const studio = {
   'studio.publish.gridAskChat': 'チャットに直してもらう',
   'studio.publish.gridChatWorking': 'チャットが作業中…',
   'studio.publish.gridRequest':
-    '公開が止まっています。このグラフのシーンは EQ のグリッドからずれています。{problem}（{where}）check_grid を実行して、すべてのトーンが自分の線の上に来るようにシーンが各周波数を描く位置を直し、合格するまで check_grid をもう一度実行して。',
+    '公開が止まっています。このグラフのシーンは EQ のグリッドか dB 目盛りからずれています。{problem}（{where}）check_grid を実行して、指摘されたところを直し、合格するまで check_grid をもう一度実行して。',
   'studio.publish.failed':
     'シーンを公開できませんでした。もう一度お試しください。',
   'studio.publish.officialCopy':

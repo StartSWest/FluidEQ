@@ -63,6 +63,42 @@ listener looks. What follows from it:
   tilt a little (viewPitch); a camera formula that reads it, and any vars
   worked out from that camera, read it alike.
 
+## On the dB scale
+
+A level v from the spectrum (0 at -40 dB, 1 at the peak) stands on the
+panel's line mix(r.z, r.w, v): the band's floor and ceiling are the dB scale
+beside the graph, and they move and shrink with the wave's height and
+position on the View menu (A GRAPH SCENE, HEIGHTS). The camera looks down
+on the row, so in a world that height is solved, never guessed with a
+formula: FluidEQ hands every material the camera it draws the frame with,
+after the fit, as uWorldGraphCamera, and a material's vertex file finds the
+height at which a point at (x, z) is drawn on a level's line:
+
+    uniform vec4 uSpectrumRect;
+    uniform mat4 uWorldGraphCamera;
+
+    // The height at which a point at (x, z) is drawn on level's line on the
+    // scale, or fallback where FluidEQ hands no camera (an older one).
+    float levelHeight(vec2 xz, float level, float fallback) {
+      float t = 2.0 * mix(uSpectrumRect.z, uSpectrumRect.w, level) - 1.0;
+      vec4 c0 = uWorldGraphCamera * vec4(xz.x, 0.0, xz.y, 1.0);
+      vec4 c1 = uWorldGraphCamera[1];
+      float slope = c1.y - t * c1.w;
+      return abs(slope) < 1e-6 ? fallback : (t * c0.w - c0.y) / slope;
+    }
+
+- Declare both uniforms in the hook: FluidEQ hands them to every material
+  and declares neither. An older FluidEQ hands zeros: the slope is 0 and the
+  fallback - the height the world had before - stands.
+- Solve each thing at its own (x, z): a row behind the axis given the
+  axis's height stands under its line.
+- The flat spectrum reads 0 at -40 dB, so a silent row stands on r.z: put
+  the band's floor where the row's foot is on screen with "spectrumRange"
+  in pack.json (look at the picture with the music off), and let a column
+  never shrink under a sliver.
+- Nothing lifts a height off its line: no gain, tilt, curve, beat or random
+  height of its own. A "response" stays at sensitivity 1 and threshold 0.
+
 ## A row of columns on the grid's frequencies
 
 Columns a third of an octave wide, at the standard centres from 25 Hz to
@@ -78,8 +114,9 @@ the axis above:
     "materials": {
       "column": { "kind": "physical", "colour": "#0e1626", "roughness": 0.18,
                   "clearcoat": 1, "emissive": "#000000",
-                  "fragmentFile": "column.frag" },
-      "peak":   { "kind": "glow", "colour": "#d6f1ff", "emissiveIntensity": 2.4 },
+                  "vertexFile": "column.vert", "fragmentFile": "column.frag" },
+      "peak":   { "kind": "glow", "colour": "#d6f1ff", "emissiveIntensity": 2.4,
+                  "vertexFile": "peak.vert" },
       "floor":  { "kind": "standard", "colour": "#04060b", "roughness": 0.45,
                   "metalness": 0.2, "mirror": 0.5, "mirrorBlur": 0.35 }
     },
@@ -88,31 +125,54 @@ the axis above:
         "geometry": { "kind": "plane", "size": [160, 80] },
         "rotation": [-1.5708, 0, 0], "receiveShadow": true },
       { "type": "instances", "name": "Columns", "material": "column",
-        "geometry": { "kind": "box", "size": [1, 1, 1] },
+        "geometry": { "kind": "box", "size": [0.42, 1, 0.42] },
         "layout": { "kind": "line", "count": 29,
                     "from": [-7.50136, 0, 0], "to": [7.48325, 0, 0] },
         "instance": {
-          "position": ["x", "0.5 * (0.04 + 5.5 * decay(max(spec(0.0311651 + 0.936538 * u - 0.01), max(spec(0.0311651 + 0.936538 * u), spec(0.0311651 + 0.936538 * u + 0.01))), 0.12))", "z"],
-          "scale": [0.42, "0.04 + 5.5 * decay(max(spec(0.0311651 + 0.936538 * u - 0.01), max(spec(0.0311651 + 0.936538 * u), spec(0.0311651 + 0.936538 * u + 0.01))), 0.12)", 0.42],
+          "position": ["x", "decay(max(spec(0.0311651 + 0.936538 * u - 0.01), max(spec(0.0311651 + 0.936538 * u), spec(0.0311651 + 0.936538 * u + 0.01))), 0.12)", "z"],
           "colour": { "hsl": ["0.6 - 0.42 * u", 0.85, 0.55] } } },
       { "type": "instances", "name": "Peaks", "material": "peak",
-        "geometry": { "kind": "box", "size": [1, 1, 1] },
+        "geometry": { "kind": "box", "size": [0.42, 0.05, 0.42] },
         "layout": { "kind": "line", "count": 29,
                     "from": [-7.50136, 0, 0], "to": [7.48325, 0, 0] },
         "instance": {
-          "position": ["x", "0.12 + 5.5 * decay(max(spec(0.0311651 + 0.936538 * u - 0.01), max(spec(0.0311651 + 0.936538 * u), spec(0.0311651 + 0.936538 * u + 0.01))), 0.8)", "z"],
-          "scale": [0.42, 0.05, 0.42] } }
+          "position": ["x", "decay(max(spec(0.0311651 + 0.936538 * u - 0.01), max(spec(0.0311651 + 0.936538 * u), spec(0.0311651 + 0.936538 * u + 0.01))), 0.8)", "z"] } }
     ]
+
+Each copy is lifted by its level, 0..1, which only a formula can keep (its
+decay is per copy), and its vertex file reads that level back from where
+the copy stands and builds the column from the floor to the level's line
+(levelHeight is the one above, On the dB scale):
+
+    // column.vert: from the floor to its level's line on the scale.
+    vec3 worldDisplace(vec3 position, vec3 normal, WorldVertex v) {
+      // Only the columns wear this material, and they are instances.
+      vec4 origin = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+      float level = origin.y;
+      float top = max(levelHeight(origin.xz, level, 0.04 + 5.5 * level), 0.04);
+      return vec3(position.x, (position.y + 0.5) * top - origin.y, position.z);
+    }
+
+    // peak.vert: the held peak's top on the line of the level it holds.
+    vec3 worldDisplace(vec3 position, vec3 normal, WorldVertex v) {
+      vec4 origin = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+      float held = origin.y;
+      float rest = levelHeight(origin.xz, held, 0.12 + 5.5 * held) - 0.025;
+      return position + vec3(0.0, rest - origin.y, 0.0);
+    }
 
 - A column's level is the loudest of three reads across its third of an
   octave (0.01 either side of its centre, in u): one read at the centre
   alone misses a tone between two columns.
 - decay(x, s) jumps up with the music and falls back with a half-life of s
   seconds, per copy: 0.12 is an analyser's quick fall, and the same read at
-  0.8 is a held peak that floats down after its column. A box's centre is its
-  middle, so it stands on the floor at half its height. Each formula keeps a
-  memory of its own, and the two columns' formulas read the same music, so
-  the height and the place always agree.
+  0.8 is a held peak that floats down after its column. Each formula keeps a
+  memory of its own, and both read the same music, so a held peak's top
+  meets its column's top while the music holds.
+- The node stands at the world's origin and the copies at no scale of their
+  own: the hook's numbers are then the world's. The fallbacks are the
+  heights this recipe had before the scale, for a FluidEQ that hands no
+  camera.
 - Columns may be any width up to the third of an octave they own (0.535
   here, 0.42 leaves a gap); thinner reads as glass, wider as a wall.
 
@@ -142,15 +202,34 @@ curve. Past 1 everywhere, the whole row is one blur.
 ## A line of light
 
 A glowing line along the axis - alone, or over the columns' tops - is a
-ribbon at the axis's depth. It faces the camera, which is right for light:
+thin tube at the axis's depth, laid along the row by its vertex file so each
+point stands on its level's line (a ribbon's points are formulas, which
+cannot solve a height):
 
-    { "type": "ribbon", "name": "Line", "segments": 512,
-      "point": ["-8 + 16 * u", "0.06 + 5.5 * slow(u)", 0],
-      "width": 0.05, "colour": "#9fe8ff" }
+    "line": { "kind": "glow", "colour": "#9fe8ff", "emissiveIntensity": 2,
+              "vertexFile": "line.vert" }
 
-Read slow(u), the eased spectrum, for a line: spec(u) along 512 segments is
-a comb that shimmers. A line drawn from 20 Hz to 20 kHz exactly is the one
-ribbon that never reaches past the grid's ends.
+    { "type": "mesh", "name": "Line", "material": "line",
+      "geometry": { "kind": "cylinder", "radius": 0.025, "tube": 0.025,
+                    "size": [1, 1, 1], "segments": [6, 256], "open": true } }
+
+    // line.vert: the cylinder's length is the row, 20 Hz to 20 kHz.
+    vec3 linePoint(float t) {
+      float x = mix(-8.0, 8.0, t);
+      float level = clamp(textureLod(uSpectrumSlow, vec2(t, 0.5), 0.0).r, 0.0, 1.0);
+      return vec3(x, levelHeight(vec2(x, 0.0), level, 0.06 + 5.5 * level), 0.0);
+    }
+    vec3 worldDisplace(vec3 position, vec3 normal, WorldVertex v) {
+      float t = clamp(position.y + 0.5, 0.0, 1.0);
+      vec3 here = linePoint(t);
+      vec3 along = normalize(linePoint(min(t + 0.004, 1.0)) - linePoint(max(t - 0.004, 0.0)));
+      vec3 side = normalize(cross(along, vec3(0.0, 1.0, 0.0)));
+      return here + cross(side, along) * position.x + side * position.z;
+    }
+
+Read uSpectrumSlow, the eased spectrum, for a line: uSpectrum along 256
+rings is a comb that shimmers. A line drawn from 20 Hz to 20 kHz exactly
+never reaches past the grid's ends.
 
 ## The place round it
 
@@ -168,11 +247,14 @@ ribbon that never reaches past the grid's ends.
   "toneMapping": "aces", and a little "vignette" (0.3).
 - Everything that is not the row answers the music as a whole: uBands,
   uLevel and the beat, which check_grid holds still while it plays its
-  tones, or uSpectrumSlow averaged over the whole range it stands for.
-  Never one point of the spectrum - a jellyfish or a lamp glowing with
-  texture(uSpectrumSlow, vec2(0.45, 0.5)): looking closer, check_grid reads
-  that light as the graph lit in the wrong place. A column glows from its
-  own frequency, at its own place, and from nothing else.
+  tones and its levels. Never the spectrum: not one point of it - a
+  jellyfish or a lamp glowing with texture(uSpectrumSlow, vec2(0.45, 0.5)),
+  which check_grid reads, looking closer, as the graph lit in the wrong
+  place - and not its average over a range either, which lights with every
+  level played: Jellyfish's jellies glowed with the midrange's average, swam
+  over the meadow, and read as the meadow standing 4 dB high. uBands.y is
+  that midrange. A column glows from its own frequency, at its own place,
+  and from nothing else.
 - The sky (scene.frag) is the hall or the night behind the row: a deep
   gradient, a soft glow low on the horizon that swells with the bass
   (uBands.x). It never draws the columns as well while the world plays

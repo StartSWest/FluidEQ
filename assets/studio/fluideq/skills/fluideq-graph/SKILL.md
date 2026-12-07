@@ -78,14 +78,12 @@ a sixth for a lively line, a third for a calm one - with five reads weighted
   fallen in 420. A line or a bar follows uSpectrum. Every area that changes
   brightness - a fill, a glow, a floor's reflection - follows uSpectrumSlow,
   or it flickers (RULES: nothing flashes).
-- A record's treble lies 20 to 40 dB under its bass, so a spectrum drawn as
-  it comes is a slope that dies on the right. A "Tilt" slider (0 to 1, about
-  0.5 by default) that adds up to 4.5 dB an octave above 1 kHz and takes it
-  off below lifts the treble into view the way analysers do. 0..1 of the
-  reading spans 40 dB, so 4.5 dB an octave is 0.1125 a unit of octave:
-
-      float tilt = uParam_tilt * 0.1125 * (u * OCTAVES - LOG2_50);
-      float v = clamp(specSmooth(uSpectrum, u, 0.25) + tilt, 0.0, 1.0);
+- 0..1 of the reading spans 40 dB under the music's peak, and so does the
+  dB scale FluidEQ draws beside the graph, between r.z and r.w: a reading v
+  stands at mix(r.z, r.w, v), exactly (HEIGHTS, below). A record's treble
+  lies 20 to 40 dB under its bass, and the scale says so: draw it as it
+  comes. A tilt, a gain or a curve of the scene's own lifts the reading off
+  its line on the scale, and check_grid's heights fail it.
 
 - Colour belongs to the frequency, never to the pixel: take a bar's or the
   line's hue from its u, so the bass keeps its colour while the listener
@@ -172,17 +170,27 @@ dFdx:
 - Never draw your own grid, frequency names or dB numbers: FluidEQ draws
   them, on the right frequencies, in the listener's language. Two grids
   never line up.
-- The bars and the line rise from r.z toward r.w: the listener's wave sliders
-  move and flip them (r.w below r.z hangs them from the top), and the scene
-  follows by reading t = (uv.y - r.z) / (r.w - r.z) as above.
+- HEIGHTS. The bars and the line rise from r.z toward r.w, and those are
+  the dB scale beside the graph: r.z 40 dB under the music's peak, r.w the
+  peak. The listener's wave sliders move, shrink and flip them (r.w below
+  r.z hangs them from the top), and the scene follows by reading
+  t = (uv.y - r.z) / (r.w - r.z) as above, so a bar's top, a cap's top and
+  the line stand exactly on their level's line. Size a glow, an outline or
+  a cap by pixels or by the band (r.w - r.z), never by the panel, or a
+  lowered wave stands it off the scale; and keep a "response" at
+  sensitivity 1 and threshold 0. A glow over the top is fine as long as it
+  is under half the top's own brightness: check_grid reads the top where
+  the light falls to half (Alpine's aurora, its curtain brightest just over
+  its hem, had to stand its hem 2 dB under the level).
 - A background that is the place the graph stands in - a dark studio glass,
   a horizon, a field of soft light that follows the bass - makes a graph a
   scene. Keep it at least five times dimmer than the bars, and let it run on
   past the panel like any scene's. It answers the music as a whole - uBands,
-  uLevel, the beat, which check_grid holds still - or the spectrum averaged
-  over the whole range it stands for, never one point of it: a light that
-  follows one frequency is read as the graph lit in the wrong place looking
-  closer.
+  uLevel, the beat, which check_grid holds still - never the spectrum: a
+  light that follows one frequency is read as the graph lit in the wrong
+  place looking closer, and one that follows the spectrum's average over a
+  range lights with every level check_grid plays, and where it stands over
+  the graph it is read as the graph standing high.
 - Anything soft laid along the width from the spectrum - a fog, a haze, a
   glow on the floor - reads it at steps a quarter of an octave apart or
   closer, each read wide (specSmooth over the step). A fog read at twenty

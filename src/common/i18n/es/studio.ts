@@ -270,16 +270,16 @@ const studio = {
   'studio.publish.sizeCode': 'Código y ajustes',
   'studio.publish.tooLarge':
     'Esta escena supera {limit}, lo máximo con que se puede publicar una escena. Haz su arte más ligero (menos imágenes o más pequeñas) o pídele a tu IA que la aligere.',
-  'studio.publish.grid': 'Cuadrícula de frecuencias',
+  'studio.publish.grid': 'Cuadrícula y escala',
   'studio.publish.gridChecking': 'Comprobando {done} de {total}',
   'studio.publish.gridPassed': 'En la cuadrícula',
   'studio.publish.gridFailed': 'Fuera de la cuadrícula',
   'studio.publish.gridStopped': 'Detenida',
   'studio.publish.gridUnchecked': 'Sin comprobar',
   'studio.publish.gridCheckingLine':
-    'Se le toca cada tono a la escena y se busca en la gráfica: en cada panel, en cada rango y de cerca.',
+    'Se le toca cada tono y cada nivel a la escena y se busca en la gráfica y en su escala en dB: en cada panel, en cada rango, de cerca y con la onda bajada.',
   'studio.publish.gridPassedLine':
-    'Cada tono cae sobre su línea: en cada panel, en cada rango y de cerca.',
+    'Cada tono cae sobre su línea y cada nivel sobre la escala en dB: en cada panel, en cada rango, de cerca y con la onda bajada.',
   'studio.publish.gridStoppedLine':
     'Una escena de gráfica se publica una vez comprobada.',
   'studio.publish.gridUncheckedLine':
@@ -295,6 +295,21 @@ const studio = {
   'studio.publish.gridStretchedNarrow':
     'Los tonos quedan más juntos que las líneas de la cuadrícula: la escena aprieta el sonido en menos que la gráfica.',
   'studio.publish.gridUneven': 'Algunos tonos caen fuera de sus líneas.',
+  'studio.publish.gridCheckingHeights': 'Comprobando alturas {done} de {total}',
+  'studio.publish.gridHeightsFlat':
+    'Nada sube cuando suena la música. Una escena de gráfica dibuja cada nivel subiendo por la escala en dB junto a la gráfica: 0 dB en su línea de arriba, −40 dB en su base.',
+  'studio.publish.gridHeightsLow':
+    'Cada nivel queda unos {db} dB por debajo de su línea en la escala en dB junto a la gráfica.',
+  'studio.publish.gridHeightsHigh':
+    'Cada nivel queda unos {db} dB por encima de su línea en la escala en dB junto a la gráfica.',
+  'studio.publish.gridHeightsSquashed':
+    'La música fuerte y la suave quedan demasiado juntas: la escena sube solo un {percent} de lo que sube la escala en dB junto a la gráfica.',
+  'studio.publish.gridHeightsStill':
+    'La música fuerte y la suave quedan a la misma altura: la escena no sube con la escala en dB junto a la gráfica.',
+  'studio.publish.gridHeightsStretched':
+    'La música fuerte y la suave quedan demasiado separadas: la escena sube un {percent} de lo que sube la escala en dB junto a la gráfica.',
+  'studio.publish.gridHeightsUneven':
+    'Algunos niveles quedan fuera de sus líneas en la escala en dB.',
   'studio.publish.gridFixHint':
     'El chat de la escena puede hacer esta misma comprobación y arreglarlo. La comprobación vuelve a hacerse sola cada vez que la escena cambia.',
   'studio.publish.gridOnGraph': 'Gráfica del EQ',
@@ -305,7 +320,7 @@ const studio = {
   'studio.publish.gridAskChat': 'Pedirle al chat que lo arregle',
   'studio.publish.gridChatWorking': 'El chat está trabajando…',
   'studio.publish.gridRequest':
-    'La publicación está detenida: esta escena de gráfica está fuera de la cuadrícula del EQ. {problem} ({where}) Ejecuta check_grid, arregla dónde dibuja la escena cada frecuencia para que cada tono caiga sobre su línea, y vuelve a ejecutar check_grid hasta que pase.',
+    'La publicación está detenida: esta escena de gráfica está fuera de la cuadrícula del EQ o de su escala en dB. {problem} ({where}) Ejecuta check_grid, arregla lo que indique, y vuelve a ejecutar check_grid hasta que pase.',
   'studio.publish.failed':
     'No se pudo publicar la escena. Vuelve a intentarlo.',
   'studio.publish.officialCopy':

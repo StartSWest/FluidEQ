@@ -5,11 +5,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { IGridToneReading } from 'common/sceneGridCheck';
+import type { IGridLevelReading } from 'common/sceneGridHeights';
 import type { IScenePack } from 'common/scenePacks';
 import { createStudioSignalBuffers } from '../studio/studioSignals';
 import {
   columnChanges,
+  fillLevelSpectrum,
   fillToneSpectrum,
+  levelReach,
   litPlace,
   luminanceOf,
 } from './sceneGridReading';
@@ -24,9 +27,10 @@ import { createSceneTuner } from './sceneTuner';
 
 /**
  * The grid check as the scene still worker runs it (`sceneStill.worker.ts`):
- * the scene played a pure tone at a time, and the same instant without one,
- * each drawn at every case the window asked for and read back in the task
- * that drew it (`sceneGridReading.ts` says where it lit).
+ * the scene played a pure tone at a time, then the whole band at a level at
+ * a time, and the same instant without either, each drawn at every case the
+ * window asked for and read back in the task that drew it
+ * (`sceneGridReading.ts` says where a tone lit and how high a level rose).
  *
  * Every tone is a scene built afresh. A scene keeps the spectrum it heard
  * in more than one place - the slow copy, its own response's easing, a 3D
@@ -63,18 +67,23 @@ const HEARD_BANDS = [0.3, 0.3, 0.3] as const;
 const STAMP_WIDTH = 64;
 const STAMP_HEIGHT = 36;
 
+/** What the spectrum holds while the scene is played: a tone, a level, nothing. */
+type TSounding = (spectrum: Uint8Array) => void;
+
+const silence: TSounding = (spectrum) => fillToneSpectrum(spectrum);
+
 /**
- * The tone at `hz`, or nothing, through the scene's own response, as
- * `silenceRun` plays silence (`sceneShowcaseRun.ts`).
+ * `sounding` through the scene's own response, as `silenceRun` plays
+ * silence (`sceneShowcaseRun.ts`).
  */
 const toneRun = (
   pack: IScenePack,
   accent: readonly [number, number, number],
   daylight: number,
-  hz: number | undefined,
+  sounding: TSounding,
 ): TFrameRun => {
   const buffers = createStudioSignalBuffers();
-  fillToneSpectrum(buffers.spectrum, hz);
+  sounding(buffers.spectrum);
   const tuner = createSceneTuner();
   const base = Object.fromEntries(
     pack.params.map((param) => [param.id, param.value]),
@@ -113,7 +122,7 @@ const drawTone = async (
   build: () => Promise<TGridBuilt>,
   request: TGridRequest,
   refuse: (reason: TSceneStillRefusal) => void,
-  hz: number | undefined,
+  sounding: TSounding,
 ): Promise<Float32Array[] | { log?: string }> => {
   const built = await build();
   if (!built.ok) {
@@ -122,7 +131,12 @@ const drawTone = async (
   const { gl, program } = built;
   try {
     const watch = watchDraws(gl, program, refuse);
-    const run = toneRun(request.pack, request.accent, request.daylight, hz);
+    const run = toneRun(
+      request.pack,
+      request.accent,
+      request.daylight,
+      sounding,
+    );
     const rect = request.cases[0]?.spectrumRect;
     let last: ISceneFrame | undefined;
     for (let frame = run(); frame; frame = run()) {
@@ -162,6 +176,8 @@ const drawTone = async (
 export interface IStillGridResult {
   /** For each case, each tone in the order asked: where it lit. */
   readings?: IGridToneReading[][];
+  /** For each case, each level in the order asked: how far up it reached. */
+  levelReadings?: IGridLevelReading[][];
   log?: string;
 }
 
@@ -171,8 +187,9 @@ export const measureGrid = async (
   refuse: (reason: TSceneStillRefusal) => void,
   progress: (done: number, total: number) => void,
 ): Promise<IStillGridResult> => {
-  const total = request.tones.length + 1;
-  const without = await drawTone(build, request, refuse, undefined);
+  const levels = request.levels ?? [];
+  const total = request.tones.length + levels.length + 1;
+  const without = await drawTone(build, request, refuse, silence);
   if (!Array.isArray(without)) {
     return without;
   }
@@ -182,7 +199,9 @@ export const measureGrid = async (
   for (let index = 0; index < request.tones.length; index += 1) {
     const hz = request.tones[index];
     // eslint-disable-next-line no-await-in-loop -- one build at a time on the shared context
-    const withTone = await drawTone(build, request, refuse, hz);
+    const withTone = await drawTone(build, request, refuse, (spectrum) =>
+      fillToneSpectrum(spectrum, hz),
+    );
     if (!Array.isArray(withTone)) {
       return withTone;
     }
@@ -195,5 +214,30 @@ export const measureGrid = async (
     });
     progress(index + 2, total);
   }
-  return { readings };
+  if (request.levels === undefined) {
+    return { readings };
+  }
+  const levelReadings: IGridLevelReading[][] = request.cases.map(() => []);
+  for (let index = 0; index < levels.length; index += 1) {
+    const db = levels[index];
+    // eslint-disable-next-line no-await-in-loop -- one build at a time on the shared context
+    const withLevel = await drawTone(build, request, refuse, (spectrum) =>
+      fillLevelSpectrum(spectrum, db),
+    );
+    if (!Array.isArray(withLevel)) {
+      return withLevel;
+    }
+    request.cases.forEach(({ width, height, spectrumRect }, at) => {
+      const reach = levelReach(
+        without[at],
+        withLevel[at],
+        width,
+        height,
+        spectrumRect,
+      );
+      levelReadings[at].push(reach === undefined ? { db } : { db, reach });
+    });
+    progress(request.tones.length + index + 2, total);
+  }
+  return { readings, levelReadings };
 };

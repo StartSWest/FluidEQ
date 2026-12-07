@@ -1,48 +1,58 @@
 ---
 name: fluideq-graph-check
-description: Proving a FluidEQ graph scene stands on the EQ grid - running check_grid, reading its eleven places, the fix for NOTHING LIT, SHIFTED, STRETCHED and OFF, and looking closer with look_at_scene's closer. Load before you say a graph scene is done, whenever check_grid fails, and whenever the member says the bars miss the grid, the frequencies are off or zooming breaks it.
+description: Proving a FluidEQ graph scene stands on the EQ grid and its dB scale - running check_grid, reading its thirteen places, the fix for each verdict across and in height, and looking closer with look_at_scene's closer. Load before you say a graph scene is done, whenever check_grid fails, and whenever the member says the bars miss the grid or the dB numbers, or lowering the wave or zooming breaks it.
 ---
 
-# Proving a graph scene is on the grid
+# Proving a graph scene is on the grid and on its scale
 
 A graph scene is right when the grid measures it: a tone at 1 kHz lights the
 scene over the grid's 1 kHz line and nowhere else, at every panel, every
-span and as close as the listener looks. That is measured, never judged
-from a picture, by check_grid - the same check FluidEQ runs before it
-publishes a graph scene.
+span and as close as the listener looks, and the whole spectrum played at
+-15 dB raises it to the -15 line of the dB scale beside the graph, with the
+wave full or lowered. That is measured, never judged from a picture, by
+check_grid - the same check FluidEQ runs before it publishes a graph scene.
 
 ## When to run it
 
 - After the first save of a graph scene, and after anything that moves
-  where the spectrum is drawn: the layout, the band's use (r), a column's
-  place, the world's axis or camera.
+  where or how high the spectrum is drawn: the layout, the band's use (r),
+  a column's place or height, a glow over the tops, the world's axis or
+  camera.
 - Again after every fix, until it passes.
 - Last, before you tell the member it is done (fluideq-finish).
 
-It builds the scene again for every tone, so it takes some seconds. Run it
-when something could have moved, not after a change of colour.
+It builds the scene again for every tone and level, so it takes a while.
+Run it when something could have moved, not after a change of colour.
 
 ## What it does
 
 It plays the scene pure tones at 50, 100, 200 and 500 Hz and 1, 2, 5 and
 10 kHz, one at a time, with the level and the bands held still, and finds
-where the picture lights up for each. It does that in eleven places:
+where the picture lights up for each. Then it plays the whole spectrum at
+0, -15 and -30 dB, one level at a time, and finds how high the picture
+changed for each. It does both in thirteen places:
 
 - the four panels a graph is drawn on - the EQ graph, the ultra-wide graph,
   the Compact player's picture and full screen - at the graph's usual span;
 - the graph at each other span of its View menu;
 - looking closer, as a listener does with Ctrl and the wheel: four times
   about 70 Hz, five times about 316 Hz, four times about 1 kHz and three
-  and a half times about 6 kHz.
+  and a half times about 6 kHz;
+- the EQ graph with the wave's height at half, standing on the bottom and
+  lifted half way: the dB scale moves and shrinks with the wave, and the
+  scene has to follow it.
 
 Each tone passes when it lights within a sixth of an octave of its line, or
 within half the width it lit (a bar a third of an octave wide lights its
 whole width), and never more than half an octave off. A tone within a third
-of an octave of a place's edge is not judged there.
+of an octave of a place's edge is not judged there. A level passes when the
+top of what rose for it - where the change falls to half, in three of four
+columns across the band's middle - is within 2 dB of its line on the scale.
 
 ## Reading what it says
 
-Each place that fails says how, tone by tone:
+Each place that fails says how, tone by tone (Across) and level by level
+(Heights). Across:
 
 - NOTHING LIT - no tone changed the picture. The scene draws from uBands,
   uLevel or the beat, not from uSpectrum along the width; or a threshold,
@@ -70,6 +80,26 @@ Each place that fails says how, tone by tone:
   octave apart put a tone up to 0.28 octave off; a quarter octave, each step
   read wide, keeps it on.
 
+Heights, each level with the dB it stood at:
+
+- NOTHING ROSE - no level changed the picture in the band. The scene does
+  not draw the music up the band between r.z and r.w, or something opaque
+  covers it there.
+- DRAWN LOW or DRAWN HIGH, by so many dB on average - every level off by
+  one amount. A floor or a lift of the scene's own (a column that starts
+  over r.z, a glow, a cap or a curtain over the tops brighter than half the
+  top itself), or in a world a height given by a formula instead of solved
+  on the scale (fluideq-graph-3d, On the dB scale).
+- SQUASHED or STRETCHED UP, rising so many percent as far as the scale -
+  the scene draws its own heights: a gain, a tilt, a curve, the beat or the
+  song's average lifting the reading, a response of another sensitivity, or
+  heights in fixed fractions of the panel. A reading v stands at
+  mix(r.z, r.w, v), and nothing else lifts it.
+- UNEVEN - some levels on their lines and others not: a curve on the
+  reading, or scenery that answers the spectrum standing over the graph at
+  one level - a creature or a lamp glowing with the spectrum's average over
+  a range lights with every level played.
+
 And the patterns across places, which check_grid names as well:
 
 - Right across the whole span, wrong looking closer: the scene is placed by
@@ -77,8 +107,9 @@ And the patterns across places, which check_grid names as well:
   sides. Place every frequency by r alone; let the band run past the panel.
   Or scenery - a sky, a creature, a lamp - glows with one point of the
   spectrum and is read as the graph lit in the wrong place: let it answer
-  uBands, uLevel and the beat, which this check holds still, or the
-  spectrum averaged over a wide range.
+  uBands, uLevel and the beat, which this check holds still.
+- Heights right with the wave full and wrong with it lowered: heights,
+  glows or outlines sized by the panel instead of by the band (r.w - r.z).
 - Right on the EQ graph, wrong on the other panels: frequencies placed by
   the graph's proportions - fixed fractions of the panel - instead of r.x
   and r.y.

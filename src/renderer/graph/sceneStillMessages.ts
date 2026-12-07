@@ -1,4 +1,5 @@
 import type { IGridToneReading, TGridRect } from 'common/sceneGridCheck';
+import type { IGridLevelReading } from 'common/sceneGridHeights';
 import type { IScenePack } from 'common/scenePacks';
 import type { IStudioAgentMoment, TStudioAgentSound } from 'common/studioAgent';
 import type { IWorldReport } from 'common/worldNotes';
@@ -101,6 +102,12 @@ export type TSceneStillRequest =
       accent: readonly [number, number, number];
       daylight: number;
       tones: readonly number[];
+      /**
+       * Levels in dB under the peak, each played across the whole band
+       * after the tones, and read for how far up the band they reach
+       * (`common/sceneGridHeights.ts`). Absent: heights are not measured.
+       */
+      levels?: readonly number[];
       cases: readonly {
         width: number;
         height: number;
@@ -193,6 +200,8 @@ export type TSceneStillReply =
       id: number;
       /** For each case, each tone in the order asked; undefined if unmeasured. */
       readings?: IGridToneReading[][];
+      /** For each case, each level in the order asked, where levels were. */
+      levelReadings?: IGridLevelReading[][];
       /** The shader did not compile, in the driver's words. */
       log?: string;
       refused?: TSceneStillRefusal;

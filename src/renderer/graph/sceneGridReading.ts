@@ -10,6 +10,7 @@ import {
   type IGridToneReading,
   type TGridRect,
 } from 'common/sceneGridCheck';
+import { levelFraction } from 'common/sceneGridHeights';
 import { SPECTRUM_TEXELS } from 'common/sceneUniformContract';
 
 /**
@@ -49,6 +50,119 @@ export const fillToneSpectrum = (spectrum: Uint8Array, hz?: number) => {
       255 * TONE_LEVEL * Math.exp(-(away * away) / 2),
     );
   }
+};
+
+/**
+ * `spectrum` at one level across the whole band, `db` under the peak, on the
+ * scale the live spectrum is packed on (`fillSpectrumTexels`: 0 at -40 dB,
+ * 1 at the peak). The whole band, not a tone: a scene of towers reads each
+ * tower at its middle, and a tone falling between two would stand both of
+ * them lower than it is.
+ */
+export const fillLevelSpectrum = (spectrum: Uint8Array, db: number) => {
+  spectrum.fill(Math.round(255 * Math.min(1, Math.max(0, levelFraction(db)))));
+};
+
+/**
+ * Under this, a pixel did not change for the level: one of the eight-bit
+ * picture's levels in twenty. A scene that rises for the music changes the
+ * pixels it rises over by far more.
+ */
+const LEAST_PIXEL_CHANGE = 12 / 255;
+
+/** Fewer columns than this share of the band changed: nothing rose. */
+const LEAST_RISEN_SHARE = 0.25;
+
+/**
+ * Only the band's middle is read: its ends are where a scene tapers its
+ * scenery into the panel's edges, by design.
+ */
+const BAND_END_SHARE = 0.2;
+
+/**
+ * How far past the band's floor, as a share of the band, a change is still
+ * weighed as the graph's: a scene drawn up to ten decibels low still reads
+ * as low, and scenery lit well under the band is not weighed at all.
+ * Ridgeline's frozen lake lights under its band at every level, by more
+ * than its summits' snow changes against a dusk sky; weighed with it, the
+ * 0 dB summits of a half-height wave read 13 dB short, at their snow line,
+ * where the dark rock starts.
+ */
+const UNDER_FLOOR_SHARE = 0.25;
+
+/**
+ * Across the columns, the reach that this share of them fall short of. A
+ * row of peaks stands at its level on its summits, not in the dips between
+ * them, and the middle column read Ridgeline's 0 dB at a half-height wave
+ * 2.5 dB short: the band is 43 pixels tall there and the tolerance two. A
+ * quarter of the columns standing higher (scenery in front of the graph, a
+ * glow) still moves it no further than the highest of the rest.
+ */
+const REACH_SHARE = 0.75;
+
+/**
+ * How far up the panel the picture changed for a level, 0 at the bottom edge
+ * to 1 at the top, or undefined when nothing rose: in each column of the
+ * band's middle, the change furthest from the band's floor that is half the
+ * largest in that column - so a tower's own top counts and the faint glow
+ * round it does not - and across the columns the reach three in four fall
+ * short of (`REACH_SHARE`). Only the rows the graph can stand in are
+ * weighed: from a little under the floor to the panel's edge past the
+ * ceiling. The luminance is as `readPixels` returns it, its first row the
+ * bottom one.
+ */
+export const levelReach = (
+  without: Float32Array,
+  withLevel: Float32Array,
+  width: number,
+  height: number,
+  rect: TGridRect,
+): number | undefined => {
+  const left = Math.max(0, Math.min(1, rect[0]));
+  const right = Math.max(0, Math.min(1, rect[1]));
+  const inset = (right - left) * BAND_END_SHARE;
+  const from = Math.floor((left + inset) * width);
+  const to = Math.min(width - 1, Math.ceil((right - inset) * width) - 1);
+  if (to < from) {
+    return undefined;
+  }
+  // From the ceiling's side towards the floor's: the band can be drawn
+  // hanging from the top, its floor above its ceiling.
+  const upright = rect[3] >= rect[2];
+  const under = Math.abs(rect[3] - rect[2]) * UNDER_FLOOR_SHARE;
+  const first = upright
+    ? Math.max(0, Math.floor((rect[2] - under) * height))
+    : 0;
+  const last = upright
+    ? height - 1
+    : Math.min(height - 1, Math.ceil((rect[2] + under) * height) - 1);
+  if (last < first) {
+    return undefined;
+  }
+  const reaches: number[] = [];
+  for (let column = from; column <= to; column += 1) {
+    let most = 0;
+    for (let row = first; row <= last; row += 1) {
+      const at = row * width + column;
+      most = Math.max(most, Math.abs(withLevel[at] - without[at]));
+    }
+    if (most >= LEAST_PIXEL_CHANGE) {
+      for (let step = 0; step <= last - first; step += 1) {
+        const row = upright ? last - step : first + step;
+        const at = row * width + column;
+        if (Math.abs(withLevel[at] - without[at]) >= most / 2) {
+          reaches.push(upright ? (row + 1) / height : row / height);
+          break;
+        }
+      }
+    }
+  }
+  if (reaches.length < (to - from + 1) * LEAST_RISEN_SHARE) {
+    return undefined;
+  }
+  // Further is up for a band standing on its floor, down for one hanging.
+  reaches.sort((a, b) => (upright ? a - b : b - a));
+  return reaches[Math.floor((reaches.length - 1) * REACH_SHARE)];
 };
 
 /** Rec. 709 luminance of every pixel of `rgba`, 0..1, into `into`. */

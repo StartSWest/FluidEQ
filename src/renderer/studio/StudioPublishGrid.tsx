@@ -6,13 +6,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { ReactNode } from 'react';
 import { GRID_CHECK_TONES, type IGridCaseVerdict } from 'common/sceneGridCheck';
+import { GRID_CHECK_LEVELS } from 'common/sceneGridHeights';
 import type { TranslationKey } from 'common/i18n';
 import MenuIcon, { type MenuIconName } from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
 import { sendToStudioChat, useStudioChat } from './chat/studioChatStore';
 import StudioPublishGridRuler from './StudioPublishGridRuler';
 import {
+  checkingHeightRuler,
   checkingRuler,
+  checkingStatus,
+  heightRulerOf,
   problemOf,
   rulerOf,
   shownCase,
@@ -43,11 +47,12 @@ interface IStudioPublishGridProps {
 /**
  * A graph scene's place on the EQ's grid, on the publish screen
  * (`usePublishGridCheck.ts`): the check running from the dialog's first
- * second with how far it is, then whether every tone landed on its line —
- * drawn on a strip of the grid, and said in a sentence — and, when one did
- * not, the scene's chat to fix it, which runs the same check. A scene off
- * the grid is held back like any part still missing (`publishMissing.ts`),
- * and so is one whose check was stopped.
+ * second with how far it is, then whether every tone landed on its line and
+ * every level on the dB scale — drawn on a strip of the grid and one of the
+ * scale, and said in a sentence — and, when one did not, the scene's chat to
+ * fix it, which runs the same check. A scene off the grid is held back like
+ * any part still missing (`publishMissing.ts`), and so is one whose check
+ * was stopped.
  */
 export default function StudioPublishGrid({
   identity,
@@ -58,18 +63,34 @@ export default function StudioPublishGrid({
   const chat = useStudioChat();
   const { state } = grid;
   const status = STATUS[state.phase];
+  const checking = checkingStatus(
+    GRID_CHECK_TONES,
+    GRID_CHECK_LEVELS,
+    state.phase === 'checking' ? state.done : 0,
+  );
   const shown: IGridCaseVerdict | undefined =
     state.phase === 'passed' || state.phase === 'failed'
       ? shownCase(state.verdict)
       : undefined;
 
   let ruler: ReactNode = null;
+  let scale: ReactNode = null;
   if (state.phase === 'checking') {
     const { tones, ...lines } = checkingRuler(GRID_CHECK_TONES, state.done);
     ruler = <StudioPublishGridRuler lines={lines} tones={tones} />;
+    const { tones: levels, ...ticks } = checkingHeightRuler(
+      GRID_CHECK_LEVELS,
+      GRID_CHECK_TONES,
+      state.done,
+    );
+    scale = <StudioPublishGridRuler lines={ticks} tones={levels} />;
   } else if (shown) {
     const { tones, ...lines } = rulerOf(shown);
     ruler = <StudioPublishGridRuler lines={lines} tones={tones} />;
+    if (shown.heights) {
+      const { tones: levels, ...ticks } = heightRulerOf(shown.heights);
+      scale = <StudioPublishGridRuler lines={ticks} tones={levels} />;
+    }
   }
 
   let line: string;
@@ -125,15 +146,7 @@ export default function StudioPublishGrid({
         <span className="studio-publish-grid__status" role="status">
           <MenuIcon name={status.icon} className="studio-publish-grid__icon" />
           {state.phase === 'checking'
-            ? t(status.key, {
-                // The tone being tried, of the tones the strip draws: "4 of 9"
-                // builds beside eight tone lines read as a miscount. The
-                // first build is the silent reference, counted with tone 1.
-                done: String(
-                  Math.min(GRID_CHECK_TONES.length, Math.max(1, state.done)),
-                ),
-                total: String(GRID_CHECK_TONES.length),
-              })
+            ? t(checking.key, checking.values)
             : t(status.key)}
         </span>
       </div>
@@ -143,6 +156,7 @@ export default function StudioPublishGrid({
         </span>
       )}
       {ruler}
+      {scale}
       <p className="studio-publish-grid__line">{line}</p>
       {state.phase === 'failed' && (
         <p className="studio-publish-grid__hint">

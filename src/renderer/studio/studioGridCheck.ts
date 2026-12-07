@@ -9,6 +9,7 @@ import {
   type IGridCase,
   type IGridCaseReading,
 } from 'common/sceneGridCheck';
+import { GRID_CHECK_LEVELS } from 'common/sceneGridHeights';
 import type { IScenePack } from 'common/scenePacks';
 import {
   STUDIO_AGENT_SHAPES,
@@ -31,10 +32,12 @@ import type { IStudioWave } from './studioWave';
 /**
  * The places the grid check (`common/sceneGridCheck.ts`) draws a graph
  * scene: every panel a graph is drawn on, every span the View menu offers,
- * and looking closer at the bass, the low mids, the middle and the treble.
- * The band in each is the graph's own (`studioPaper.ts`, its gutters worked
- * out for that panel's size, the plot's frequencies narrowed for a closer
- * look), so a scene that passes here stands on the grid's lines in each.
+ * looking closer at the bass, the low mids, the middle and the treble, and
+ * the graph with its wave lowered and lifted. The band in each is the
+ * graph's own (`studioPaper.ts`, its gutters worked out for that panel's
+ * size, the plot's frequencies narrowed for a closer look, its floor and
+ * ceiling the dB scale's for that wave), so a scene that passes here stands
+ * on the grid's lines and the scale's in each.
  */
 
 /**
@@ -60,6 +63,19 @@ const CLOSER: readonly { hz: number; times: number }[] = [
   { hz: 316, times: 5 },
   { hz: 1000, times: 4 },
   { hz: 6000, times: 3.5 },
+];
+
+/**
+ * The wave lowered to half the panel, and lowered and lifted to the middle:
+ * the dB scale on the graph's right shrinks and moves with the wave
+ * (`liveLevelScaleFor`) and so does the scene's band, so a scene that drew
+ * its own heights stays on the scale at the full wave alone (Ivan,
+ * 2026-12-07: "if user reduces it we need to scale the graph down too so it
+ * always matches the dbs on the right").
+ */
+const WAVES: readonly IStudioWave[] = [
+  { height: 0.5, position: 0 },
+  { height: 0.5, position: 0.5 },
 ];
 
 /** No case is drawn wider: the tones are read to a few pixels at this size. */
@@ -93,6 +109,7 @@ export const gridCheckCases = (
     shape: TStudioAgentShape,
     range: readonly [number, number],
     closer?: { hz: number; times: number },
+    ownWave?: IStudioWave,
   ): IGridCheckCase => {
     const { width, height } = STUDIO_AGENT_SHAPES[shape];
     const drawnWidth = Math.min(MOST_DRAWN_WIDTH, width);
@@ -100,9 +117,11 @@ export const gridCheckCases = (
       shape,
       range,
       ...(closer ? { closer } : {}),
+      ...(ownWave ? { wave: ownWave } : {}),
       // At the panel's own size: the gutters are pixels, so a band worked
       // out at the drawn size would sit wider than the graph's.
-      spectrumRect: studioPaper(width, height, pack, wave, range).spectrumRect,
+      spectrumRect: studioPaper(width, height, pack, ownWave ?? wave, range)
+        .spectrumRect,
       width: drawnWidth,
       height: Math.max(1, Math.round((drawnWidth * height) / width)),
     };
@@ -115,6 +134,7 @@ export const gridCheckCases = (
     ...CLOSER.map((closer) =>
       caseOf('graph', closerRange(span, closer.hz, closer.times), closer),
     ),
+    ...WAVES.map((own) => caseOf('graph', span, undefined, own)),
   ];
 };
 
@@ -123,14 +143,14 @@ export type TGridCheck =
   | Extract<TGridMeasurement, { ok: false }>;
 
 /**
- * Where `pack` lights up for every grid tone in every case, for the judge
- * (`judgeGrid`) - which main runs for the Studio's AI and Publish runs
- * before it lets a graph scene go.
+ * Where `pack` lights up for every grid tone, and how far up it reaches for
+ * every grid level, in every case, for the judge (`judgeGrid`) - which main
+ * runs for the Studio's AI and Publish runs before it lets a graph scene go.
  */
 export const checkSceneGrid = async (
   pack: IScenePack,
   wave: IStudioWave,
-  options: IGridMeasureOptions,
+  options: Omit<IGridMeasureOptions, 'levels'>,
 ): Promise<TGridCheck> => {
   const cases = gridCheckCases(pack, wave);
   const measured = await measureSceneGrid(
@@ -141,19 +161,25 @@ export const checkSceneGrid = async (
       height,
       spectrumRect,
     })),
-    options,
+    { ...options, levels: GRID_CHECK_LEVELS },
   );
   if (!measured.ok) {
     return measured;
   }
   return {
     ok: true,
-    readings: cases.map(({ shape, range, closer, spectrumRect }, at) => ({
-      shape,
-      range,
-      ...(closer ? { closer } : {}),
-      spectrumRect,
-      tones: measured.readings[at],
-    })),
+    readings: cases.map(
+      ({ shape, range, closer, wave: own, spectrumRect }, at) => ({
+        shape,
+        range,
+        ...(closer ? { closer } : {}),
+        ...(own ? { wave: own } : {}),
+        spectrumRect,
+        tones: measured.readings[at],
+        ...(measured.levelReadings
+          ? { levels: measured.levelReadings[at] }
+          : {}),
+      }),
+    ),
   };
 };
