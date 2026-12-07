@@ -92,14 +92,15 @@ vec3 worldTerrainNormal(vec2 at) {
  * `map` repeats the artwork only when its region is the whole picture, and a
  * world with bark and ground in one atlas had no way to tile either.
  *
- * `uSpectrumRect` too: a closer look on the graph spreads the world across,
- * and scenery that keeps its shape narrows itself by how far the band runs
- * past the panel. Every material was handed its value from the start and
- * none could declare it, so the first hook that read it (Ridgeline's
- * balloons) failed to compile and the world was drawn as its sky.
+ * `uSpectrumRect` is handed to every material but deliberately NOT declared
+ * here: a hook that reads it declares it itself, as Glacier's tubes,
+ * Galaxy's arms and Hyperdrive's metal always have. Declaring it here too
+ * made each of those a redefinition, and the three worlds failed to compile
+ * and played their skies (2026-12-07). A hook declaring it also compiles on
+ * every FluidEQ before the closer look, where the band never runs past the
+ * panel and `max(1.0, uSpectrumRect.y - uSpectrumRect.x)` is 1.
  */
 const CONTRACT_UNIFORMS = `
-uniform vec4 uSpectrumRect;
 uniform float uTime;
 uniform float uLevel;
 uniform float uBeat;

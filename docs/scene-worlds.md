@@ -119,10 +119,13 @@ picture. The band then runs past the panel's sides by
 `max(1.0, uSpectrumRect.y - uSpectrumRect.x)`, which is 1 in every view of
 the whole graph; a piece of scenery that should keep its shape (a balloon, a
 tree) narrows itself by that much in its `worldDisplace`, and its place still
-spreads with the rest. `uSpectrumRect` reached a material's hooks with the
-closer look; an older FluidEQ cannot compile a hook that reads it and draws
-the pack's shader in the world's place, so an official world that must keep
-playing there lets its scenery widen instead. An end behind the camera, or
+spreads with the rest. Every material is handed `uSpectrumRect`, but the
+contract does not declare it: a hook that reads it declares
+`uniform vec4 uSpectrumRect;` itself, as Glacier's, Galaxy's and
+Hyperdrive's always have, and a second declaration in the contract is a
+redefinition that fails every such hook. Declared, it compiles on every
+FluidEQ; one from before the closer look never runs the band past the panel,
+so nothing narrows there. An end behind the camera, or
 a line seen end on, leaves the lens alone for that frame, and a camera
 turned more than a third of a turn from facing the line is fitted as it is,
 not stood up.

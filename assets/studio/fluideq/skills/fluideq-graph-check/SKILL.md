@@ -101,8 +101,8 @@ the grid's spacing and keep their height, and its scenery widens with them
 unless its shape must hold. If not, the fluideq-graph skill (or
 fluideq-graph-3d) has why: sizes given in uv instead of pixels, the
 spectrum read with straight lines between its points, one bar count for
-every zoom, or a statue stretched past recognition that could narrow
-itself, at the cost the 3D skill names.
+every zoom, or a balloon or statue stretched past recognition that should
+narrow itself, as the 3D skill shows.
 
 ## When it will not pass
 

@@ -61,9 +61,10 @@ second row, labels) on the row's own depth, or on the line from the camera
 through its frequency's point on the row. Looking closer spreads the whole
 world across and keeps its height, so the row's bars widen like the grid's
 spacing; scenery that should keep its shape (a balloon, a tree) divides its
-x and z by max(1.0, uSpectrumRect.y - uSpectrumRect.x) in its worldDisplace
-(an older FluidEQ, which has no closer look, cannot compile a hook that reads
-it and plays the scene's shader in place of the world).
+x and z by max(1.0, uSpectrumRect.y - uSpectrumRect.x) in its worldDisplace,
+declaring uniform vec4 uSpectrumRect; in that hook itself (FluidEQ hands it
+to every material but does not declare it, so declaring it is what lets the
+hook read it, on every FluidEQ).
 CHECK IT. ${reach === 'none' ? "If you have FluidEQ's check_grid tool, use it: it" : 'check_grid'} plays pure tones at ${GRID_CHECK_TONES.map(hz).join(', ')} one at a
 time, finds where the scene lights up for each, and says how far that is from
 the grid's line, at the graph's shapes and looking closer - "shifted" or
