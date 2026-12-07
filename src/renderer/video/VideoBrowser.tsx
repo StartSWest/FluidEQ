@@ -275,7 +275,12 @@ const VideoBrowser = ({
     isHiddenRef,
   });
 
-  useVideoPlayerOnly({ webviewRef, isHidden, isGuestReady, graphView });
+  useVideoPlayerOnly({
+    webviewRef,
+    isHidden,
+    isGuestReady,
+    isPlayerOnly: isFullScreen || graphView !== 'normal',
+  });
 
   // Written on every navigation rather than on close. There is no reliable
   // "about to quit" moment in a renderer — the window can go with the audio

@@ -24,7 +24,6 @@ import {
   PLAYER_ONLY_CSS,
 } from './videoPlayerScripts';
 import { type IWebview } from './videoWebview';
-import { type TGraphView } from '../utils/graphViewSettings';
 
 /**
  * Which run of the page-stripping is the current one.
@@ -38,20 +37,30 @@ interface IVideoPlayerOnlyInput {
   webviewRef: RefObject<IWebview | null>;
   isHidden: boolean;
   isGuestReady: boolean;
-  graphView: TGraphView;
+  /**
+   * The picture is everything on screen: the graph expanded or full screen
+   * over it, or the video's own full screen.
+   */
+  isPlayerOnly: boolean;
 }
 
 /**
- * The guest page under an expanded graph: its own full screen left, and the
- * page stripped down to its player pinned to the viewport, in the ordinary
- * layers where the graph can be drawn on top. Put back when the graph
- * returns to normal or the tab is left.
+ * The guest page under an expanded graph, or in the video's own full screen:
+ * its own full screen left, and the page stripped down to its player pinned to
+ * the viewport, in the ordinary layers where the graph can be drawn on top.
+ * Put back when the picture is a page again or the tab is left.
+ *
+ * The video's own full screen used to be left out, keyed on the graph's view
+ * alone, so a double-click on the film or the site's full-screen button took
+ * the window full screen with the whole watch page in it - header,
+ * recommendations, comments - and the film at its windowed size (Ivan,
+ * 2026-12-06: "it sets the app in fullscreen but not the YouTube video").
  */
 const useVideoPlayerOnly = ({
   webviewRef,
   isHidden,
   isGuestReady,
-  graphView,
+  isPlayerOnly,
 }: IVideoPlayerOnlyInput) => {
   /**
    * Strip the page back to its player while the graph is over it.
@@ -77,7 +86,7 @@ const useVideoPlayerOnly = ({
    */
   useEffect(() => {
     const view = webviewRef.current;
-    if (!view || isHidden || !isGuestReady || graphView === 'normal') {
+    if (!view || isHidden || !isGuestReady || !isPlayerOnly) {
       return;
     }
     try {
@@ -92,11 +101,11 @@ const useVideoPlayerOnly = ({
     } catch {
       // The guest went away, and took its fullscreen with it.
     }
-  }, [graphView, isGuestReady, isHidden, webviewRef]);
+  }, [isGuestReady, isHidden, isPlayerOnly, webviewRef]);
 
   useEffect(() => {
     const view = webviewRef.current;
-    if (!view || isHidden || !isGuestReady || graphView === 'normal') {
+    if (!view || isHidden || !isGuestReady || !isPlayerOnly) {
       return undefined;
     }
     let key: string | undefined;
@@ -183,7 +192,7 @@ const useVideoPlayerOnly = ({
     //
     // Whatever replaces this has to sequence the teardown against the setup
     // rather than let React interleave them.
-  }, [graphView, isGuestReady, isHidden, webviewRef]);
+  }, [isGuestReady, isHidden, isPlayerOnly, webviewRef]);
 };
 
 export default useVideoPlayerOnly;

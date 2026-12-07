@@ -2122,6 +2122,22 @@ $sound-pane-ease: 300ms cubic-bezier(0.32, 0.72, 0, 1);
   }
 }
 
+// The film under the graph's full screen meets the screen's edges as it does
+// in its own (Ivan, 2026-12-06: "even if I double-click the graph it still
+// has some border issues"). The page card's 8px under the titlebar and 10px
+// over the foot stayed on it, so the player sat on a strip of the window's
+// floor at the top and the bottom. Window full screen only: an expanded graph
+// over the column keeps the page where its card stands.
+.app-workspace.is-app-full
+  > .center-workspace.is-graph-full
+  > .middle-content
+  > .is-playback-backdrop {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
 .side-bar {
   grid-area: side-bar;
 }
@@ -2851,6 +2867,9 @@ $graph-card-pages: list.join(
 // so the rounded pane separated from the graph"), as tall as the cards
 // stand in from the column's sides, so the floor is 10px all round. It is
 // the divider's own box, which the split counts (`paneSizes.ts`).
+// The Scenes tab's page card (`.community--plus`) overrides this below and
+// opens into the graph's as every page's card does; its checking spinner and
+// the signed-out page keep the strip.
 .center-workspace:not(.is-graph-first, .is-graph-full):has(
     > .graph-pane-splitter
   ):has(
@@ -3249,6 +3268,40 @@ $graph-card-pages: list.join(
       position: absolute;
       top: -6px;
       left: 0;
+    }
+  }
+}
+
+// The Scenes tab the same way (Ivan, 2026-12-06: "in the scene the graph
+// still has the rounded border, fix like the other pages"). Its page card is
+// the tab's own `.community--plus` inside the panel, not the panel, so it
+// was left on the forum's strip of floor with the graph a card apart. The
+// panel's foot padding is already 0 under a graph (the strip's rule); this
+// outranks that rule's 10px divider.
+.center-workspace:not(.is-graph-first, .is-graph-full):has(
+    > .graph-wrapper
+  ):has(
+    > .middle-content > .workspace-tab-panel--community > .community--plus
+  ) {
+  > .middle-content > .workspace-tab-panel--community > .community--plus {
+    border-bottom: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  > .graph-wrapper {
+    border-top-right-radius: 0;
+    border-top-left-radius: 0;
+  }
+
+  > .graph-pane-splitter {
+    height: 0;
+
+    > .karaoke-pane-splitter.is-horizontal {
+      position: absolute;
+      top: -6px;
+      left: 0;
+      height: 12px;
     }
   }
 }

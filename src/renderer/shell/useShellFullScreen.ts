@@ -31,6 +31,7 @@ import {
   toggleGraphFullScreen,
 } from '../utils/graphStyle';
 import {
+  setGraphOverFilm,
   toggleFilmFullScreenTopBar,
   toggleFullScreenTopBar,
   useFilmFullScreenTopBar,
@@ -56,6 +57,8 @@ export interface IShellFullScreenInput {
   graphView: ReturnType<typeof getGraphView>;
   /** Switches the open tab's graph on or off, for the graph shortcuts. */
   setActiveTabGraphVisibility: (next: boolean) => void;
+  /** An expanded graph is drawn over a film: Online Media or the Library. */
+  isFilmBehindGraph: boolean;
 }
 
 /**
@@ -68,6 +71,7 @@ const useShellFullScreen = ({
   showsGraph,
   graphView,
   setActiveTabGraphVisibility,
+  isFilmBehindGraph,
 }: IShellFullScreenInput) => {
   // WHICH playback workspace owns the native-window full screen, not merely
   // whether one does. Karaoke originated the control and Library and Online
@@ -97,8 +101,15 @@ const useShellFullScreen = ({
   // show the app header"), and its row carries the same pin as every other
   // page's (2026-11-16: "the same base bar for all the screens"). The graph's
   // full screen, Karaoke's and the stage's share the other.
+  // The graph's full screen over a film is the same screen with the drawing
+  // over it, and keeps the film's pin too (`useGraphFullScreenTopBar`).
   const isFilmFullScreen =
-    mediaFullScreenOwner === 'library' || mediaFullScreenOwner === 'video';
+    mediaFullScreenOwner === 'library' ||
+    mediaFullScreenOwner === 'video' ||
+    (isGraphAppFullScreen && isFilmBehindGraph);
+  useEffect(() => {
+    setGraphOverFilm(isFilmBehindGraph);
+  }, [isFilmBehindGraph]);
   const prefersFullScreenTopBar = useFullScreenTopBar();
   const prefersFilmTopBar = useFilmFullScreenTopBar();
   const hasFullScreenBottomBar = useFullScreenBottomBar();

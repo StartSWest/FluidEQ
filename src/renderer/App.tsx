@@ -390,6 +390,8 @@ const AppContent = () => {
     showsGraph,
     graphView,
     setActiveTabGraphVisibility,
+    isFilmBehindGraph:
+      mounts.showsMediaGraphBackdrop || mounts.showsLibraryGraphBackdrop,
   });
   const {
     mediaFullScreenOwner,

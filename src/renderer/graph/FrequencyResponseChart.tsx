@@ -121,8 +121,8 @@ import {
 } from '../utils/graphStyle';
 import { useLookColouringAvailable } from '../utils/windowInk';
 import {
-  toggleFullScreenTopBar,
-  useFullScreenTopBar,
+  toggleGraphFullScreenTopBar,
+  useGraphFullScreenTopBar,
 } from '../utils/fullScreenPins';
 import FullScreenToggles from '../widgets/FullScreenToggles';
 import ViewBar from '../widgets/ViewBar';
@@ -600,7 +600,7 @@ const FrequencyResponseChart = ({
   }, []);
   const isFullScreen = useGraphFullScreen();
   const isChromeIdle = useIsGraphChromeIdle();
-  const hasTopBar = useFullScreenTopBar();
+  const hasTopBar = useGraphFullScreenTopBar();
   const overlayOpacity = useOverlayOpacity();
   const overlayBlur = useOverlayBlur();
   // Over a playback picture with the graph's own scene drawn on the card,
@@ -1772,7 +1772,7 @@ const FrequencyResponseChart = ({
           <FullScreenToggles
             isFullScreen={graphView === 'fullscreen'}
             hasTopBar={hasTopBar}
-            onToggleTopBar={toggleFullScreenTopBar}
+            onToggleTopBar={toggleGraphFullScreenTopBar}
             onToggleFullScreen={toggleGraphFullScreen}
           />
         </GraphGalleryKeys>
