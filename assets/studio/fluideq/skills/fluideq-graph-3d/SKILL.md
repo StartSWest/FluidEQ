@@ -45,11 +45,16 @@ listener looks. What follows from it:
   facing the axis is left as it is, tilt, roll and all: face the axis.
 - Looking closer spreads the world across and keeps its height, as the
   grid's level scale stays: the row's columns widen as the grid's lines
-  spread apart and stand as tall as before. Scenery that should keep its
-  shape - a lamp, a statue, a pillar of the hall - narrows itself in its
-  material's worldDisplace by dividing its x and z by
-  max(1.0, uSpectrumRect.y - uSpectrumRect.x), which is 1 in every view of
-  the whole graph; its place still spreads with the rest.
+  spread apart and stand as tall as before. Scenery widening with them is
+  usually right - a hall that opens up as the listener leans in - and every
+  FluidEQ plays it. Scenery whose shape must hold - a statue, a balloon -
+  can narrow itself in its material's worldDisplace by dividing its x and z
+  by max(1.0, uSpectrumRect.y - uSpectrumRect.x), which is 1 in every view
+  of the whole graph; its place still spreads with the rest. That costs the
+  world on an older FluidEQ, which has no closer look and cannot compile a
+  hook that reads uSpectrumRect: it plays the scene's shader instead, so the
+  sky's flat graph (below) is what those listeners see. Narrow only what
+  looks wrong wide.
 - Never orbit or sway the camera: FluidEQ faces it back to the axis, and
   only its moving place is left, which moves everything off the row's depth
   across its lines. A slow push in and out, or a slow rise, is free: the

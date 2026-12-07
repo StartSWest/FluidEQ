@@ -97,11 +97,12 @@ Bars should have split into narrower bars and kept their gaps, a line
 should be a smooth curve - not a chain of straight pieces - with its
 thickness and glow the same pixels as before, and nothing should have
 blown up into a blur or a blocky staircase. A world's columns widen with
-the grid's spacing and keep their height; its lamps and pillars keep their
-shape. If not, the fluideq-graph skill (or fluideq-graph-3d) has why: sizes
-given in uv instead of pixels, the spectrum read with straight lines
-between its points, one bar count for every zoom, or scenery that does not
-narrow itself as the world spreads.
+the grid's spacing and keep their height, and its scenery widens with them
+unless its shape must hold. If not, the fluideq-graph skill (or
+fluideq-graph-3d) has why: sizes given in uv instead of pixels, the
+spectrum read with straight lines between its points, one bar count for
+every zoom, or a statue stretched past recognition that could narrow
+itself, at the cost the 3D skill names.
 
 ## When it will not pass
 
