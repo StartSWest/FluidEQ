@@ -62,6 +62,8 @@ jest.mock('../../../renderer/graph/sceneProbe', () => ({
 type TScope = {
   onmessage: (event: { data: unknown }) => void;
   postMessage: jest.Mock;
+  /** Where the worker hangs its uncaught-error relay (`workerErrors.ts`). */
+  addEventListener: jest.Mock;
   requestAnimationFrame: (callback: (now: number) => void) => number;
   cancelAnimationFrame: (handle: number) => void;
 };
@@ -79,6 +81,7 @@ const settle = async () => {
 const startWorker = async (): Promise<TScope> => {
   const scope = globalThis as unknown as TScope;
   scope.postMessage = jest.fn();
+  scope.addEventListener = jest.fn();
   scope.requestAnimationFrame = (callback) => {
     ticks.push(callback);
     return ticks.length;

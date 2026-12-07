@@ -136,6 +136,7 @@ import './StudioPublishNote.scss';
 import './StudioPublishCovers.scss';
 import './StudioPublishSize.scss';
 import './StudioPublishShapes.scss';
+import './StudioPublishGrid.scss';
 import './StudioPictures.scss';
 import './StudioPictureLightbox.scss';
 import './StudioPictureCopy.scss';

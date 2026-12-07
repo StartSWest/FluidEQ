@@ -260,12 +260,25 @@ describe('the ultra-wide graph on the Studio stage', () => {
     expect(queryByTestId('labels')).toBeNull();
   });
 
-  it('control: the stage itself is framed whole, with no band', () => {
+  it('control: the stage itself is framed whole, its grid over all of it', () => {
     const { container } = render(stage('stage', { isGridShown: true }));
     measured();
     expect(shaped().view).toBeUndefined();
     expect(container.querySelector('.studio-ultra-frame')).toBeNull();
-    expect(container.querySelector('.studio-stage__band')).toBeNull();
+    // The grid has a layer of its own on every shape, so it can follow a
+    // closer look (2026-12-06); on the stage itself that layer is the whole
+    // stage, where in Ultra wide it is the band alone.
+    const expected = stageScreen(
+      { width: WIDTH, height: HEIGHT },
+      'stage',
+      undefined,
+    );
+    const band = container.querySelector<HTMLElement>('.studio-stage__band');
+    expect(band?.querySelector('.studio-paper')).not.toBeNull();
+    expect(band?.style.left).toBe('0px');
+    expect(band?.style.top).toBe('0px');
+    expect(band?.style.width).toBe(`${expected.width}px`);
+    expect(band?.style.height).toBe(`${expected.height}px`);
   });
 
   it('control: the stage itself is no window', () => {

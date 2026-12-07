@@ -246,6 +246,15 @@ export const SETTING_STEMS: readonly string[] = [
   'fluideq.library.openGenre',
   'fluideq.library.openPlaylist',
   'fluideq.library.folderTree',
+  // The Library's search as it was left, whether its order and an opened
+  // folder were the reader's, the rail's unfolded folders and where each
+  // view was scrolled to (`libraryWorkspacePrefs.ts`, `libraryPlaces.ts`):
+  // where the page was left, so a reset opens it at its start.
+  'fluideq.library.search',
+  'fluideq.library.searchSortChosen',
+  'fluideq.library.searchFolderOpened',
+  'fluideq.library.treeOpen',
+  'fluideq.library.places',
   'fluideq.karaoke.maker-open',
   'fluideq.karaoke.maker-preview-open',
   // The Maker preview's dragged height, kept for every song alike.

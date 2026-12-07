@@ -332,6 +332,10 @@ const NOT_SETTING_FILES = [
   // (`oldAnimatorChats.ts`).
   'allowed-tools.json',
   'retired-sessions.json',
+  // A chat shared with FluidWallpapers marks which apps it has been used in
+  // and its project's folder (`sharedChats.ts`): the chat's own record,
+  // inside its folder, never a choice of the app's.
+  'project.json',
   // The settings file a chat in a scene from outside starts with, which
   // puts every command and outside tool to the member (`chatLaunch.ts`):
   // written by FluidEQ at each launch, never chosen by the member.

@@ -25,6 +25,8 @@ jest.mock('../../../renderer/graph/sceneArtwork', () => ({
 type TScope = {
   onmessage: (event: { data: unknown }) => void;
   postMessage: jest.Mock;
+  /** Where the worker hangs its uncaught-error relay (`workerErrors.ts`). */
+  addEventListener: jest.Mock;
 };
 
 const deferred = <T>() => {
@@ -55,6 +57,7 @@ const turnOver = () =>
 const startWorker = (): TScope => {
   const scope = globalThis as unknown as TScope;
   scope.postMessage = jest.fn();
+  scope.addEventListener = jest.fn();
   jest.isolateModules(() => {
     // eslint-disable-next-line global-require -- the worker installs itself on load
     require('../../../renderer/graph/sceneRenderer.worker');
