@@ -35,20 +35,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   white-space: nowrap;
 }
 
-// The caret segment width, shared by the segment itself and by the bubble that
-// starts where the label ends rather than past it.
 $eq-caret-width: 24px;
-
-// The face for the moment a correction lands: the resting face with a breath
-// of the "on" colour in it, opaque like the face it replaces. It was the "on"
-// colour at a fifth into the menu's lighter slate, a mint slab beside the
-// mint of the filled Smart EQ button it spoke for, the brightest thing in the
-// header (Ivan, 2026-09-26: "fix the bubble smart eq"). The edge and the
-// words carry the moment now; the face stays dark and nothing glows.
-$eq-bubble-applied-face: color-mix(in srgb, $active 8%, $surface-floating);
-
-// And how long that moment is. Long enough to catch, short enough to miss.
-$eq-bubble-applied-hold: 1.5s;
 
 // The longest a band's track gets, the graph on or off (`_mainContentGrid`).
 // 340px (Ivan, 2026-11-17: "the EQ needs to grow a bit more while keeping a

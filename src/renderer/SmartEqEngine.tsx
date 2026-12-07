@@ -66,7 +66,6 @@ import { flashCorrection } from './utils/correctionFlash';
 import { planBandReveal, revealBands } from './utils/bandReveal';
 import {
   registerSmartEqControl,
-  setSmartEqListening,
   setSmartEqRunning,
   setSmartEqStatus,
   useSmartEqRun,
@@ -118,8 +117,8 @@ import {
  * the residual loop meant the answer depended on where it started. Both were
  * heard, and both are gone with the loop.
  *
- * Both halves live here together on purpose. They share one status bubble
- * and only one of them may run: the loop stands down while a one-shot runs
+ * Both halves live here together on purpose. They share one status line
+ * (`useSmartEqStatus`) and only one of them may run: the loop stands down while a one-shot runs
  * (`isRunning` is in its dependencies) and the button tears the loop down
  * itself before asking for a tap (see `continuousAbortRef`).
  */
@@ -293,13 +292,6 @@ const SmartEqEngine = () => {
     }
     // `live` is made once and never changes; named so the rule can see it.
   }, [songKey, live]);
-  /**
-   * The running mode's phase in a word, for the bubble: a condition rather
-   * than a remark (`useSmartEqStatus`), and written only when it changes, since
-   * the EQ page's editor subscribes to it. The heard seconds live in the
-   * preview store, read by the two small things that draw them.
-   */
-  const listeningForRef = useRef('');
   /**
    * Which tap the loop should open, read from a ref: the callbacks inside a
    * measurement are held for as long as it runs, so reading it through state
@@ -725,7 +717,7 @@ const SmartEqEngine = () => {
    * writes nothing. The tilt fit still needs a wide trusted span.
    *
    * Judged against what played before the song's curve started coming in
-   * (`endForming`), so "written" and what the bubble names are the change
+   * (`endForming`), so "written" and what the remark names are the change
    * the song got, not the last step of it. Written through `smartEqLive`:
    * given the tap, a curve more than a step from what plays walks in on it.
    * It used to refuse while a write was in flight, which once kept two
@@ -761,7 +753,7 @@ const SmartEqEngine = () => {
       live.keep();
       return { outcome: 'unchanged', gains, layer: measured };
     }
-    // The ranges that actually moved, for the graph to light and the bubble
+    // The ranges that actually moved, for the graph to light and the remark
     // to name — not every range the write happened to carry.
     const moved = isNew
       ? movedRanges(report.regions, gains, gainsOf(before))
@@ -808,16 +800,6 @@ const SmartEqEngine = () => {
     if (isHeldRef.current || controller.signal.aborted) {
       return;
     }
-    const phase = phaseOf(report);
-    const word = tRef.current(
-      phase === 'settling'
-        ? 'autoEq.smart.phase.settling'
-        : 'autoEq.smart.phase.listening',
-    );
-    if (word !== listeningForRef.current) {
-      listeningForRef.current = word;
-      setSmartEqListening(word);
-    }
     if (!isReadyToHold(report)) {
       return;
     }
@@ -836,8 +818,6 @@ const SmartEqEngine = () => {
       noteSmartEqHeld(layer);
     }
     showHeld(report, outcome, gains);
-    listeningForRef.current = '';
-    setSmartEqListening('');
     // Closes the tap, unless the song's curve is walking in on its music.
     if (!live.isWalkingOn(controller)) {
       controller.abort();
@@ -895,8 +875,6 @@ const SmartEqEngine = () => {
         gains:
           again.gains && atStrength(again.gains, smartEqRef.current?.intensity),
       });
-      listeningForRef.current = '';
-      setSmartEqListening('');
       return () => {
         isHeldRef.current = false;
         endSmartEqPreview();
@@ -907,10 +885,6 @@ const SmartEqEngine = () => {
     continuousAbortRef.current = controller;
     isHeldRef.current = false;
     startSmartEqPreview();
-    // A fresh session has heard nothing yet, and saying otherwise would leave
-    // the bubble asserting a condition from the last one.
-    listeningForRef.current = tRef.current('autoEq.smart.phase.listening');
-    setSmartEqListening(listeningForRef.current);
 
     const measurement = measureSource(
       {
@@ -953,8 +927,6 @@ const SmartEqEngine = () => {
       // And what its curve put on comes off with it.
       unformRef.current();
       endSmartEqPreview();
-      listeningForRef.current = '';
-      setSmartEqListening('');
       setSmartEqStatus(
         error instanceof Error
           ? error.message

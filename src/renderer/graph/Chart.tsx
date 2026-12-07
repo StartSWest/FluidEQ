@@ -52,6 +52,7 @@ import {
 import { toggleChromeNow } from '../utils/idleChrome';
 import CoverageOverlay from './CoverageOverlay';
 import SmartEqDust from './SmartEqDust';
+import SmartEqChip from './SmartEqChip';
 import SlopeLine from './SlopeLine';
 import Curve from './Curve';
 import EditablePoint from './EditablePoint';
@@ -536,17 +537,23 @@ const Chart = ({
       {/* Smart correction's curve forming, where the coverage bars are: over
           the curves' plot, and not while the response is off it. */}
       {!isLiveOutputForeground && (
-        <SmartEqDust
-          xScale={xScaleFreq}
-          yScale={yScaleEq}
-          width={svgWidth}
-          height={svgHeight}
-          offsetLeft={margins.left}
-          offsetTop={margins.top}
-          plotLeft={padding.left}
-          plotRight={padding.left + plotWidth}
-          plotBottom={drawingFloor}
-        />
+        <>
+          <SmartEqDust
+            xScale={xScaleFreq}
+            yScale={yScaleEq}
+            width={svgWidth}
+            height={svgHeight}
+            offsetLeft={margins.left}
+            offsetTop={margins.top}
+            plotLeft={padding.left}
+            plotRight={padding.left + plotWidth}
+            plotBottom={drawingFloor}
+          />
+          <SmartEqChip
+            left={margins.left + padding.left + plotWidth / 2}
+            top={margins.top}
+          />
+        </>
       )}
       <svg
         ref={svgRef}

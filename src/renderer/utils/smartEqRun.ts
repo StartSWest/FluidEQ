@@ -52,13 +52,11 @@ export interface ISmartEqControl {
 }
 
 interface IRunState {
-  /** The running measurement, which is a condition rather than a remark. */
-  listeningFor: string;
   /** Whether the one-shot is in progress, which is what the button says. */
   isRunning: boolean;
 }
 
-let state: IRunState = { listeningFor: '', isRunning: false };
+let state: IRunState = { isRunning: false };
 let control: ISmartEqControl | undefined;
 const listeners = new Set<() => void>();
 
@@ -67,18 +65,13 @@ const emit = () => listeners.forEach((listener) => listener());
 const update = (next: Partial<IRunState>) => {
   // Compared before publishing, because these are written from a callback that
   // fires at every checkpoint and each publish re-renders the toolbar.
-  if (
-    (next.listeningFor ?? state.listeningFor) === state.listeningFor &&
-    (next.isRunning ?? state.isRunning) === state.isRunning
-  ) {
+  if ((next.isRunning ?? state.isRunning) === state.isRunning) {
     return;
   }
   state = { ...state, ...next };
   emit();
 };
 
-export const setSmartEqListening = (listeningFor: string) =>
-  update({ listeningFor });
 export const setSmartEqRunning = (isRunning: boolean) => update({ isRunning });
 
 /**
@@ -128,7 +121,7 @@ export interface ISmartEqStatus {
 
 let status: ISmartEqStatus | undefined;
 let lastStatusId = 0;
-/** What is showing the status now: the EQ page's bubble, the player's line. */
+/** What is showing the status now: Auto EQ's panel, while it is open. */
 const statusViews = new Set<() => void>();
 
 const emitStatus = () => statusViews.forEach((listener) => listener());

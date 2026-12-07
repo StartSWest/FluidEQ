@@ -28,7 +28,6 @@ import {
   responseAt,
   smoothstep,
 } from './smartEqDustDraw';
-import SmartEqChip from './SmartEqChip';
 import { SUPPORTING_CURVE_OPACITY } from './chartCurves';
 import { ColorEnum } from '../styles/color';
 
@@ -38,7 +37,8 @@ import { ColorEnum } from '../styles/color';
  * A canvas of its own over the chart's SVG (`chart-smart-dust`). The store says what to
  * draw (`smartEqPreview.ts`); the drawing runs on animation frames only while
  * there is something moving, and stops itself when the song is held and its
- * arrival has played.
+ * arrival has played. Drawn on the graph (`Chart`, with its word,
+ * `SmartEqChip`) and over the amp's top panel (`PlayerSmartEqDust`).
  */
 
 const CONFIDENCE_EASE_S = 0.35;
@@ -349,18 +349,12 @@ const SmartEqDust = ({
   }, [field]);
 
   return (
-    <>
-      <canvas
-        ref={canvasRef}
-        className="chart-smart-dust"
-        style={{ left: offsetLeft, top: offsetTop, width, height }}
-        aria-hidden
-      />
-      <SmartEqChip
-        left={offsetLeft + (plotLeft + plotRight) / 2}
-        top={offsetTop}
-      />
-    </>
+    <canvas
+      ref={canvasRef}
+      className="chart-smart-dust"
+      style={{ left: offsetLeft, top: offsetTop, width, height }}
+      aria-hidden
+    />
   );
 };
 

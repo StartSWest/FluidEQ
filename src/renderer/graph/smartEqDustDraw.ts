@@ -217,6 +217,16 @@ export const confidenceAt = (
  */
 const spreadDb = (confidence: number) => 0.3 + 4.6 * (1 - confidence);
 
+/**
+ * The fewest pixels a decibel of spray spreads over. The spread is in dB so
+ * a range's scatter means the same on any axis, and the graph's gives a
+ * decibel 6-8 px; the amp's top panel gives it under 3 (`PlayerSmartEqDust`),
+ * where the spray of a range barely heard lay almost on its line and read as
+ * a dotted line, not points gathering (Ivan, 2026-12-06: "fix the particles
+ * not showing while building up"). Only the spray: the curve keeps the axis.
+ */
+const SPRAY_MIN_PX_PER_DB = 4.5;
+
 const rgba = (rgb: readonly number[], alpha: number) =>
   `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${clamp01(alpha).toFixed(3)})`;
 
@@ -404,6 +414,9 @@ export const drawDust = (
   // and onto the line's own height there, and grows to the stroke's width:
   // three to a slice of five pixels, so neighbours overlap into a chain.
   if (frame.presence > 0.003) {
+    const pixelsPerDb = Math.abs(yOf(1) - yOf(0));
+    const sprayScale =
+      pixelsPerDb > 0 ? Math.max(1, SPRAY_MIN_PX_PER_DB / pixelsPerDb) : 1;
     context.globalCompositeOperation = paint.blend;
     field.dots.forEach((dot) => {
       const closed = frame.closed[dot.slice];
@@ -421,7 +434,8 @@ export const drawDust = (
       const wander =
         dot.g0 * Math.cos(dot.speed * frame.seconds) +
         dot.g1 * Math.sin(dot.speed * frame.seconds);
-      const spread = spreadDb(confidence) * (0.35 + 0.65 * taper) * open * open;
+      const spread =
+        spreadDb(confidence) * sprayScale * (0.35 + 0.65 * taper) * open * open;
       const scattered = yOf(frame.curve[dot.slice] + wander * spread * 0.95);
       // On the stroke itself once closed, never on its slice's step.
       const onLine = lineYAt(ys, dot.slice + across);

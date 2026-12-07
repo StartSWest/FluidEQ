@@ -23,7 +23,7 @@ import {
 } from 'renderer/utils/smartEqRun';
 import isOwnAnimationEnd from 'renderer/utils/ownAnimationEnd';
 
-/** Stands in for the bubble and the player's line, which show it the same way. */
+/** Stands in for Auto EQ's panel, which shows it the same way. */
 const Remark = () => {
   const status = useSmartEqStatus();
   if (!status) {

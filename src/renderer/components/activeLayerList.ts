@@ -473,7 +473,7 @@ export const collectLayers = ({
       icon: 'smart',
       label: t('eq.layers.smart'),
       // What the correction is *doing* used to be here as well and has moved to
-      // the bubble on the button. This row is a list of what is applied, read
+      // Auto EQ's panel and the graph's chip. This row is a list of what is applied, read
       // at a glance; a sentence that changes as it works belongs with the
       // thing that is working, and having it in both places made the row shift
       // under the eye while nothing about the layer had actually changed. The

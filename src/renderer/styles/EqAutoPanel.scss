@@ -439,6 +439,57 @@ button.eq-auto-now__plays {
   color: $text-faint;
 }
 
+// What Smart correction just said (`AutoEqSmartRemark`): a sentence under its
+// part, one step brighter than the note, lit in the "on" colour's readable
+// ink for the moment its correction reaches the sound. It was a bubble with
+// the pet floating off the button (taken out 2026-12-06).
+.eq-auto-smart__remark {
+  min-width: 0;
+  margin: 0;
+  color: $text-muted;
+  overflow-wrap: anywhere;
+}
+
+.eq-auto-smart__remark.is-applied .eq-auto-smart__remark-face {
+  color: $active-ink;
+  animation: eq-remark-applied 1.5s linear;
+}
+
+// Each moment is a hold on the element showing it, whose end is what ends it
+// (`correctionFlash.ts`, `smartEqRun.ts`). `visibility` only, which the text
+// already has: a hold changes nothing that can be seen, and an opacity one
+// would put the text on a layer of its own, where it loses subpixel
+// antialiasing (`_motion.scss`).
+.eq-auto-smart__remark-text {
+  animation: smart-eq-status-hold $smart-eq-status-hold linear;
+}
+
+@keyframes eq-remark-applied {
+  from,
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes smart-eq-status-hold {
+  from,
+  to {
+    visibility: visible;
+  }
+}
+
+// Not movements, and they have to end for their moments to: reduced motion's
+// 1ms (`App.scss`) would take them down before they could be read.
+:root[data-motion='reduced'] {
+  .eq-auto-smart__remark.is-applied .eq-auto-smart__remark-face {
+    animation: eq-remark-applied 1.5s linear !important;
+  }
+
+  .eq-auto-smart__remark-text {
+    animation: smart-eq-status-hold $smart-eq-status-hold linear !important;
+  }
+}
+
 // Held on the panel's bottom edge while the rest scrolls under it: where the
 // panel is capped to the room above its button (1100 by 800 on the white
 // window's taller rows), Manage and Measure once fell below the fold and the
