@@ -522,6 +522,8 @@ const studio = {
   'studio.stage.resize': 'Потяните, чтобы изменить размер предпросмотра',
   'studio.stage.zoomHint':
     'Ctrl + колесо — масштаб; зажмите пробел и перетаскивайте, чтобы двигать',
+  'studio.stage.sceneZoomHint':
+    'Ctrl + Shift + колесо — масштаб частот сцены; Shift + колесо — прокрутка по ним',
   'studio.stage.startTitle': 'Здесь будет ваша сцена',
   'studio.stage.startBody':
     'Создайте проект, и FluidEQ подготовит его папку со сценой, которая уже движется. Дальше её меняет ваш ИИ.',

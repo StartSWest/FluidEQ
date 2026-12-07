@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { CSSProperties } from 'react';
 import { useTranslation } from '../utils/I18nContext';
+import type { IStudioPaper } from './studioPaper';
 import { ULTRA_WIDE_BAND } from './studioStageScreen';
 import { toggleUltraWhole, useUltraWholeShown } from './studioUltraWhole';
 
@@ -32,13 +33,21 @@ const percent = (share: number) => `${share * 100}%`;
  */
 export default function StudioUltraWideFrame({
   style,
+  paper,
 }: {
   /** Where a closer look has moved and sized it, as it does the scene. */
   style?: CSSProperties;
+  /** The grid drawn on the band, at the size the band is shown, if any. */
+  paper?: IStudioPaper;
 }) {
   const { t } = useTranslation();
   const whole = useUltraWholeShown();
   const bandFoot = ULTRA_WIDE_BAND.top + ULTRA_WIDE_BAND.height;
+  // The band's name stands past the gain figures the grid prints inside the
+  // band's top-left corner, where it lay over "+20 dB" (2026-12-07), as the
+  // stage's own controls stand past them.
+  const tagLeft =
+    paper && paper.margins.left + paper.padding.left + paper.sideReach[0] + 8;
   return (
     <div
       className={`studio-ultra-frame${whole ? ' is-whole' : ''}`}
@@ -54,7 +63,14 @@ export default function StudioUltraWideFrame({
           height: percent(ULTRA_WIDE_BAND.height),
         }}
       >
-        <span className="studio-ultra-frame__tag">
+        <span
+          className="studio-ultra-frame__tag"
+          style={
+            tagLeft === undefined
+              ? undefined
+              : { left: tagLeft, maxWidth: `calc(100% - ${tagLeft + 6}px)` }
+          }
+        >
           {t('studio.stage.ultraBand')}
         </span>
       </div>

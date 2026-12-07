@@ -466,6 +466,8 @@ const studio = {
   'studio.stage.ultraWholeHint': '把应用后面的部分也按原亮度显示',
   'studio.stage.resize': '拖动可调整预览大小',
   'studio.stage.zoomHint': 'Ctrl + 滚轮缩放；按住空格键拖动即可移动',
+  'studio.stage.sceneZoomHint':
+    'Ctrl + Shift + 滚轮缩放场景的频率；Shift + 滚轮左右移动',
   'studio.stage.startTitle': '你的场景在这里播放',
   'studio.stage.startBody':
     '新建一个项目，FluidEQ 会为它准备好文件夹，里面已有一个会动的场景。之后由你的 AI 来修改它。',

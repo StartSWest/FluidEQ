@@ -454,6 +454,8 @@ const studio = {
   'studio.stage.ultraWholeHint': '將應用程式後面的部分也以原亮度顯示',
   'studio.stage.resize': '拖曳以調整預覽大小',
   'studio.stage.zoomHint': 'Ctrl + 滾輪縮放；按住空白鍵拖曳即可移動',
+  'studio.stage.sceneZoomHint':
+    'Ctrl + Shift + 滾輪縮放場景的頻率；Shift + 滾輪左右移動',
   'studio.stage.startTitle': '您的場景在這裡播放',
   'studio.stage.startBody':
     '啟動一個專案，FluidEQ 會建立其資料夾，其中包含已移動的場景。你的人工智慧會從那裡改變它。',

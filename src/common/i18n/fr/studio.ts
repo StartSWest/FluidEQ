@@ -533,6 +533,8 @@ const studio = {
   'studio.stage.resize': 'Faites glisser pour redimensionner l’aperçu',
   'studio.stage.zoomHint':
     'Ctrl + molette pour zoomer ; maintenez la barre d’espace et faites glisser pour vous déplacer',
+  'studio.stage.sceneZoomHint':
+    'Ctrl + Maj + molette pour zoomer sur les fréquences de la scène ; Maj + molette pour vous y déplacer',
   'studio.stage.startTitle': 'Votre scène s’affiche ici',
   'studio.stage.startBody':
     'Créez un projet : FluidEQ prépare son dossier avec une scène qui bouge déjà. Votre IA la modifie à partir de là.',

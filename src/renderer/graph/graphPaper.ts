@@ -261,75 +261,6 @@ export const liveLevelScaleFor = ({
 };
 
 /**
- * Near-flat waves cannot carry five legible labels. Thin the same scale
- * rather than letting labels overlap; the remaining marks stay exact.
- */
-export const liveLevelTicksFor = (
-  level: ScaleLinear<number, number>,
-): number[] => {
-  const span = Math.abs(Number(level(MAX_GAIN)) - Number(level(MIN_GAIN)));
-  if (span < 22) {
-    return [MAX_GAIN];
-  }
-  if (span < 44) {
-    return [MIN_GAIN, MAX_GAIN];
-  }
-  if (span < 88) {
-    return [MIN_GAIN, 0, MAX_GAIN];
-  }
-  return GAIN_AXIS_TICKS;
-};
-
-/** The gain labels a short plot keeps: its two ends and unity. */
-const GAIN_AXIS_ENDS_AND_UNITY = [MIN_GAIN, 0, MAX_GAIN];
-
-/**
- * Pixels an end of the EQ's axis needs before it takes a label of its own:
- * two lines of 0.75rem text and the air between them. At 26 (a 300px graph)
- * "+60 dB" and "+20 dB" read as one smudge; from about 36 they read apart.
- */
-const OVERFLOW_LABEL_ROOM = 36;
-
-/**
- * The gain labels down the left, thinned the way the live scale's are above.
- *
- * They were all five at every height, and a graph at its floor — which is
- * where a short window's pages open it (`shortWindowPaneKey`) — printed +20
- * through -20 over one another in a 55px plot while the right-hand scale beside
- * them had already thinned itself to two. Unity is the one label kept to the
- * last: it is the line every curve is read against.
- */
-export const gainAxisTicksFor = (
-  gain: ScaleLinear<number, number>,
-): number[] => {
-  const span = Math.abs(Number(gain(MAX_GAIN)) - Number(gain(MIN_GAIN)));
-  const inner = (() => {
-    if (span < 44) {
-      return UNITY_TICKS;
-    }
-    if (span < 88) {
-      return GAIN_AXIS_ENDS_AND_UNITY;
-    }
-    return GAIN_AXIS_TICKS;
-  })();
-  // The EQ's axis compresses what lies past ±20 dB into the plot's ends
-  // (`eqGainScale`); each end is named by how far it reaches, once it is
-  // tall enough to hold a label clear of the ±20 one beside it.
-  const domain = gain.domain().map(Number);
-  const low = Math.min(...domain);
-  const high = Math.max(...domain);
-  const reach = Math.abs(Number(gain(high)) - Number(gain(MAX_GAIN)));
-  if (
-    inner === UNITY_TICKS ||
-    high <= MAX_GAIN ||
-    reach < OVERFLOW_LABEL_ROOM
-  ) {
-    return inner;
-  }
-  return [low, ...inner, high];
-};
-
-/**
  * Air between two frequency names, and between a name and a side scale's
  * figure on the same row: a name hard against the next reads as one word
  * ("20 Hz100 Hz"), and one hard against "−80 dB" as one figure.
@@ -365,8 +296,8 @@ export interface IFrequencyLabelRoom {
  * The room a caller that measures nothing gets: every name forty pixels wide
  * ("10k Hz" at 0.75rem) and forty kept clear at each end, which is the rule
  * the names were placed by before the chart measured them — a name's centre
- * 60px from either edge and 52px from the next. The Studio's paper still
- * places its names by it (`studioPaper.ts`).
+ * 60px from either edge and 52px from the next. The graph and the Studio's
+ * paper both measure instead (`footRowRoom.ts`).
  */
 const ESTIMATED_ROOM: IFrequencyLabelRoom = {
   nameWidth: () => 40,

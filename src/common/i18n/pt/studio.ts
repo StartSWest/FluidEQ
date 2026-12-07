@@ -523,6 +523,8 @@ const studio = {
   'studio.stage.resize': 'Arraste para redimensionar a prévia',
   'studio.stage.zoomHint':
     'Ctrl + roda para zoom; segure a barra de espaço e arraste para mover',
+  'studio.stage.sceneZoomHint':
+    'Ctrl + Shift + roda para ampliar as frequências da cena; Shift + roda para deslocar',
   'studio.stage.startTitle': 'Sua cena aparece aqui',
   'studio.stage.startBody':
     'Crie um projeto e o FluidEQ prepara a pasta dele com uma cena que já se mexe. Sua IA a muda a partir daí.',

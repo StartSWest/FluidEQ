@@ -18,8 +18,9 @@ import useSpaceHeld from './useSpaceHeld';
  * costs at most what full screen on a 4K monitor does.
  *
  * Ctrl with the wheel (or a pinch) zooms about the pointer; it is the
- * view's here, and the plain wheel stays the camera's, as everywhere a scene
- * can be turned. With Space held a drag moves the zoomed view instead of
+ * view's here, Ctrl and Shift with the wheel are a graph scene's closer look
+ * at its frequencies (`useStudioSceneZoom.ts`), and the plain wheel stays the
+ * camera's, as everywhere a scene can be turned. With Space held a drag moves the zoomed view instead of
  * turning the scene. Both are taken on the stage's well, before the scene's
  * own hands hear them (`sceneInteraction.ts` listens on the stage inside).
  */
@@ -190,7 +191,9 @@ export default function useStageZoom(
         : { x: live.current.width / 2, y: live.current.height / 2 };
     };
     const onWheel = (event: WheelEvent) => {
-      if (!(event.ctrlKey || event.metaKey)) {
+      // With Shift as well it is the scene's own closer look, at its
+      // frequencies (`useStudioSceneZoom.ts`).
+      if (!(event.ctrlKey || event.metaKey) || event.shiftKey) {
         return;
       }
       event.preventDefault();

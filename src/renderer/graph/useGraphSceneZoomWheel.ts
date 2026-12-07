@@ -30,7 +30,7 @@ import {
  */
 
 /** A wheel counted in lines, as a mouse set to scroll by lines reports it. */
-const PX_PER_LINE = 33;
+export const PX_PER_LINE = 33;
 
 /** What keeps its own wheel: the scene's rule (`sceneInteraction.ts`). */
 const OWNED =

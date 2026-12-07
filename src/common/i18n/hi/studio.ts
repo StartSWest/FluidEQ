@@ -517,6 +517,8 @@ const studio = {
   'studio.stage.resize': 'प्रीव्यू का आकार बदलने के लिए खींचें',
   'studio.stage.zoomHint':
     'Ctrl + व्हील से ज़ूम करें; घुमाने के लिए Space दबाए रखें और खींचें',
+  'studio.stage.sceneZoomHint':
+    'Ctrl + Shift + व्हील से सीन की आवृत्तियाँ ज़ूम करें; Shift + व्हील से उनमें आगे-पीछे जाएँ',
   'studio.stage.startTitle': 'आपका सीन यहाँ चलेगा',
   'studio.stage.startBody':
     'प्रोजेक्ट बनाइए, और FluidEQ उसका फ़ोल्डर एक ऐसे सीन के साथ तैयार कर देगा जो पहले से चलता है। वहाँ से आपका AI उसे बदलता है।',

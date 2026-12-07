@@ -532,6 +532,8 @@ const studio = {
   'studio.stage.resize': 'Drag to resize the preview',
   'studio.stage.zoomHint':
     'Ctrl + wheel zooms; hold Space and drag to move round',
+  'studio.stage.sceneZoomHint':
+    "Ctrl + Shift + wheel zooms the scene's frequencies; Shift + wheel moves along them",
   'studio.stage.startTitle': 'Your scene plays here',
   'studio.stage.startBody':
     'Start a project and FluidEQ makes its folder, with a scene that already moves. Your AI changes it from there.',

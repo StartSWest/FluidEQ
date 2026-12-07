@@ -539,6 +539,8 @@ const studio = {
   'studio.stage.resize': 'Ziehen, um die Größe der Vorschau zu ändern',
   'studio.stage.zoomHint':
     'Strg + Mausrad zoomt; Leertaste halten und ziehen, um das Bild zu verschieben',
+  'studio.stage.sceneZoomHint':
+    'Strg + Umschalt + Mausrad zoomt die Frequenzen der Szene; Umschalt + Mausrad verschiebt sie',
   'studio.stage.startTitle': 'Hier läuft Ihre Szene',
   'studio.stage.startBody':
     'Legen Sie ein Projekt an, und FluidEQ richtet seinen Ordner mit einer Szene ein, die sich schon bewegt. Ihre KI ändert sie von dort aus.',

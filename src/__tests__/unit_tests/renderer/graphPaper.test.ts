@@ -31,12 +31,15 @@ import {
   GAIN_AXIS_TICKS,
   UNITY_TICKS,
   frequencyLabelTicksFor,
-  gainAxisTicksFor,
   getAxisPadding,
   liveLevelScaleFor,
-  liveLevelTicksFor,
   sceneSpectrumRectFor,
 } from '../../../renderer/graph/graphPaper';
+import {
+  gainAxisTicksFor,
+  liveLevelRulesFor,
+  liveLevelTicksFor,
+} from '../../../renderer/graph/sideFigureTicks';
 import {
   GRID_BOTTOM_MARGIN,
   GRID_SIDE_MARGIN,
@@ -112,26 +115,60 @@ describe('the live level scale', () => {
 describe('the level labels', () => {
   it('keeps all five on a tall wave and thins them on a flat one', () => {
     expect(liveLevelTicksFor(gainScale(400, 0, 0))).toEqual(GAIN_AXIS_TICKS);
-    expect(liveLevelTicksFor(gainScale(60, 0, 0))).toEqual([
+    expect(liveLevelTicksFor(gainScale(100, 0, 0))).toEqual([
       MIN_GAIN,
       0,
       MAX_GAIN,
     ]);
+    expect(liveLevelTicksFor(gainScale(60, 0, 0))).toEqual([
+      MIN_GAIN,
+      MAX_GAIN,
+    ]);
     expect(liveLevelTicksFor(gainScale(10, 0, 0))).toEqual([MAX_GAIN]);
+  });
+
+  it('keeps the highest figure clear of the one under it', () => {
+    // Inside the plot the highest figure hangs under its line while the next
+    // stands over its own: the Studio's 130px stage printed "+20 dB" 2px
+    // over "+10 dB" with all five, 32px apart.
+    expect(liveLevelTicksFor(gainScale(130, 0, 0))).toEqual([
+      MIN_GAIN,
+      0,
+      MAX_GAIN,
+    ]);
+    expect(liveLevelTicksFor(gainScale(144, 0, 0))).toEqual(GAIN_AXIS_TICKS);
+  });
+});
+
+describe('the level rules of a paper with no figures', () => {
+  it('thins only as far as rules need, so the player keeps its rules', () => {
+    expect(liveLevelRulesFor(gainScale(130, 0, 0))).toEqual(GAIN_AXIS_TICKS);
+    expect(liveLevelRulesFor(gainScale(60, 0, 0))).toEqual([
+      MIN_GAIN,
+      0,
+      MAX_GAIN,
+    ]);
+    expect(liveLevelRulesFor(gainScale(30, 0, 0))).toEqual([
+      MIN_GAIN,
+      MAX_GAIN,
+    ]);
+    expect(liveLevelRulesFor(gainScale(10, 0, 0))).toEqual([MAX_GAIN]);
   });
 });
 
 describe('the gain labels', () => {
   it('keeps all five on a tall plot and thins them on a short one', () => {
-    // A graph at its floor is 55px of plot, where all five printed over one
-    // another while the level scale beside them had already thinned itself.
     expect(gainAxisTicksFor(gainScale(400, 0, 0))).toEqual(GAIN_AXIS_TICKS);
-    expect(gainAxisTicksFor(gainScale(60, 0, 0))).toEqual([
+    expect(gainAxisTicksFor(gainScale(130, 0, 0))).toEqual([
       MIN_GAIN,
       0,
       MAX_GAIN,
     ]);
-    // Unity is the last one kept: it is the line every curve is read against.
+    // A graph at its floor is 55px of plot: "+20 dB" hanging under its line
+    // and "0 dB" standing over its own, 27px apart, printed one over the
+    // other. Unity is the last one kept: it is the line every curve is read
+    // against.
+    expect(gainAxisTicksFor(gainScale(55, 0, 0))).toEqual(UNITY_TICKS);
     expect(gainAxisTicksFor(gainScale(30, 0, 0))).toEqual(UNITY_TICKS);
   });
 });

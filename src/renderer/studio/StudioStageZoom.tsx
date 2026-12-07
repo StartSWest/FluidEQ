@@ -10,10 +10,23 @@ import type { TStageZoom } from './useStageZoom';
  *
  * A step with nowhere further to go says so with `aria-disabled` rather than
  * `disabled`, so pressing − to the end with the keyboard keeps the focus.
+ *
+ * Over a graph scene the hint names the scene's own closer look at its
+ * frequencies too (`useStudioSceneZoom.ts`), which has no buttons: it is
+ * taken about the pointer, as on the graph.
  */
-export default function StudioStageZoom({ zoom }: { zoom: TStageZoom }) {
+export default function StudioStageZoom({
+  zoom,
+  isGraph,
+}: {
+  zoom: TStageZoom;
+  /** Whether the scene is marked a graph. */
+  isGraph: boolean;
+}) {
   const { t } = useTranslation();
-  const hint = t('studio.stage.zoomHint');
+  const hint = isGraph
+    ? `${t('studio.stage.zoomHint')}\n${t('studio.stage.sceneZoomHint')}`
+    : t('studio.stage.zoomHint');
   const zoomOut = t('studio.picture.zoomOut');
   const zoomIn = t('studio.picture.zoomIn');
   const fit = t('studio.picture.fit');
