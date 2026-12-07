@@ -202,13 +202,25 @@ $rail-glyph-centre: math.div($studio-rail-folded, 2);
 // straight line of them: 6px of foot, the card's edge, then half the
 // picture. Written as 15px (a 30px picture) after the picture grew to 36px,
 // which put it 3px right of the column.
+//
+// Flat, as the rail's rows are (Ivan, 2026-12-06: "make scene account card
+// flat dont show border"): no edge and no face at rest, the rows' own fill
+// under the pointer. The border stays as a transparent pixel so the picture
+// keeps its place in the glyphs' column, which the inset counts.
 .community--plus .community__account {
   padding-inline-start: $rail-glyph-centre - 6px -
     1px - math.div($plus-account-avatar, 2);
+  border-color: transparent;
+  background: transparent;
   transition:
     border-color $motion-base $ease-out,
     background $motion-base $ease-out,
     box-shadow $motion-fast $ease-out;
+
+  &:hover {
+    border-color: transparent;
+    background: $fill-hover;
+  }
 }
 
 // *** Folded to its glyphs (`StudioRail`) ***********************************
