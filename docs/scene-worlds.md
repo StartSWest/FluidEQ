@@ -161,12 +161,12 @@ level `v`'s line is solved in one step:
 uniform vec4 uSpectrumRect;
 uniform mat4 uWorldGraphCamera;
 
-float levelHeight(vec2 xz, float level, float fallback) {
+float levelHeight(vec2 xz, float level, float before) {
   float t = 2.0 * mix(uSpectrumRect.z, uSpectrumRect.w, level) - 1.0;
   vec4 c0 = uWorldGraphCamera * vec4(xz.x, 0.0, xz.y, 1.0);
   vec4 c1 = uWorldGraphCamera[1];
   float slope = c1.y - t * c1.w;
-  return abs(slope) < 1e-6 ? fallback : (t * c0.w - c0.y) / slope;
+  return abs(slope) < 1e-6 ? before : (t * c0.w - c0.y) / slope;
 }
 ```
 

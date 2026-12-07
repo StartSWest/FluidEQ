@@ -73,21 +73,21 @@ describe('the camera a graph world solves its heights by', () => {
   /**
    * The hook's solve, as the 3D graph guide teaches it and Ridgeline's
    * hooks write it in GLSL: the height at (x, z) drawn at `line` up the
-   * panel, or `fallback` where the matrix holds no camera.
+   * panel, or `before` where the matrix holds no camera.
    */
   const levelHeight = (
     matrix: Matrix4,
     x: number,
     z: number,
     line: number,
-    fallback: number,
+    before: number,
   ) => {
     const t = 2 * line - 1;
     const c0 = new Vector4(x, 0, z, 1).applyMatrix4(matrix);
     // GLSL's uWorldGraphCamera[1]: the second column.
     const [, c1y, , c1w] = matrix.elements.slice(4, 8);
     const slope = c1y - t * c1w;
-    return Math.abs(slope) < 1e-6 ? fallback : (t * c0.w - c0.y) / slope;
+    return Math.abs(slope) < 1e-6 ? before : (t * c0.w - c0.y) / slope;
   };
 
   const POINTS = [

@@ -78,18 +78,18 @@ height at which a point at (x, z) is drawn on a level's line:
     uniform mat4 uWorldGraphCamera;
 
     // The height at which a point at (x, z) is drawn on level's line on the
-    // scale, or fallback where FluidEQ hands no camera (an older one).
-    float levelHeight(vec2 xz, float level, float fallback) {
+    // scale, or before where FluidEQ hands no camera (an older one).
+    float levelHeight(vec2 xz, float level, float before) {
       float t = 2.0 * mix(uSpectrumRect.z, uSpectrumRect.w, level) - 1.0;
       vec4 c0 = uWorldGraphCamera * vec4(xz.x, 0.0, xz.y, 1.0);
       vec4 c1 = uWorldGraphCamera[1];
       float slope = c1.y - t * c1.w;
-      return abs(slope) < 1e-6 ? fallback : (t * c0.w - c0.y) / slope;
+      return abs(slope) < 1e-6 ? before : (t * c0.w - c0.y) / slope;
     }
 
 - Declare both uniforms in the hook: FluidEQ hands them to every material
   and declares neither. An older FluidEQ hands zeros: the slope is 0 and the
-  fallback - the height the world had before - stands.
+  height the world had before (the last argument) stands.
 - Solve each thing at its own (x, z): a row behind the axis given the
   axis's height stands under its line.
 - The flat spectrum reads 0 at -40 dB, so a silent row stands on r.z: put
@@ -170,7 +170,7 @@ the copy stands and builds the column from the floor to the level's line
   memory of its own, and both read the same music, so a held peak's top
   meets its column's top while the music holds.
 - The node stands at the world's origin and the copies at no scale of their
-  own: the hook's numbers are then the world's. The fallbacks are the
+  own: the hook's numbers are then the world's. The last arguments are the
   heights this recipe had before the scale, for a FluidEQ that hands no
   camera.
 - Columns may be any width up to the third of an octave they own (0.535
