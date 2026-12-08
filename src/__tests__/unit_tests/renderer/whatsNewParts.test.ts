@@ -33,11 +33,13 @@ const VISUALS = [
   'studio-stage',
   'studio-ai',
   'scene-controls',
-  'studio-edit',
   'studio-fullscreen',
   'studio-watch',
   'studio-makers',
   'studio-code',
+  // The maker's note at the end of the Visualizers' own; the sound's has a
+  // copy of its own, 'support-the-work' (Ivan, 2026-12-08).
+  'support-the-work-visuals',
 ];
 
 const VERSIONS = [
@@ -96,13 +98,13 @@ describe("What's New: the sound's and the visualizers'", () => {
     expect(
       visuals.filter((slide) => slide.release === '2.5').map((s) => s.id),
     ).toEqual([
-      'studio-edit',
       'studio-fullscreen',
       'studio-watch',
       'studio-makers',
       'studio-code',
     ]);
-    expect(visuals[0].id).toBe('studio-edit');
+    // Edit mode's slide stood first until the Studio let it go (2026-12-08).
+    expect(visuals[0].id).toBe('studio-fullscreen');
   });
 
   it('keeps 2.4’s visualizers as new in the Visualizers’ own', () => {
@@ -125,7 +127,6 @@ describe("What's New: the sound's and the visualizers'", () => {
     expect(
       newInPart(featureTourFor('2.5.0'), 'visuals', '2.5.0').map((s) => s.id),
     ).toEqual([
-      'studio-edit',
       'studio-fullscreen',
       'studio-watch',
       'studio-makers',

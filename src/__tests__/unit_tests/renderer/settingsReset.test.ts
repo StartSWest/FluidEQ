@@ -41,6 +41,10 @@ const KEPT = [
   // Each microphone's delay as measured from the singing
   // (`karaokeSingerLag.ts`): a measurement of the device, not a choice.
   'fluideq.karaoke.microphoneLag',
+  // When the maker's note was last shown (`supportNote.ts`): its weekly
+  // schedule, not a choice. Cleared by a reset, the note would come back at
+  // the next launch, which reads as a reset that asks for money.
+  'fluideq.supportNote.lastShown',
   // What the listener made or saved.
   // The looks starred in the look picker (`lookFavorites.ts`).
   'fluideq.lookFavorites',

@@ -84,14 +84,16 @@ describe('the notes as fields', () => {
     const onSaved = jest.fn();
     render(notes(notesFile('A lake'), { onSaved }));
     expect(
-      screen.queryByRole('button', { name: 'studio.edit.save' }),
+      screen.queryByRole('button', { name: 'studio.notes.save' }),
     ).not.toBeInTheDocument();
     fireEvent.change(description(), { target: { value: 'A lake\nat dawn' } });
     fireEvent.change(whatsNew(), { target: { value: '  Morning   light ' } });
     expect(saveStudioNotes).not.toHaveBeenCalled();
     expect(screen.getByText('studio.notes.unsaved')).toBeInTheDocument();
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'studio.edit.save' }));
+      fireEvent.click(
+        screen.getByRole('button', { name: 'studio.notes.save' }),
+      );
     });
     expect(saveStudioNotes).toHaveBeenCalledWith('lake', {
       description: 'A lake\nat dawn',
@@ -104,7 +106,7 @@ describe('the notes as fields', () => {
     render(notes(notesFile('A lake')));
     fireEvent.change(description(), { target: { value: 'Something else' } });
     fireEvent.click(
-      screen.getByRole('button', { name: 'studio.edit.discard' }),
+      screen.getByRole('button', { name: 'studio.notes.discard' }),
     );
     expect(description()).toHaveValue('A lake');
     expect(saveStudioNotes).not.toHaveBeenCalled();
@@ -115,7 +117,9 @@ describe('the notes as fields', () => {
     render(notes(notesFile('A lake')));
     fireEvent.change(description(), { target: { value: 'Mine' } });
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'studio.edit.save' }));
+      fireEvent.click(
+        screen.getByRole('button', { name: 'studio.notes.save' }),
+      );
     });
     expect(screen.getByRole('alert')).toHaveTextContent(
       'studio.notes.saveFailed',
@@ -153,7 +157,7 @@ describe('a scene opened to look inside', () => {
     expect(whatsNew()).toHaveAttribute('readonly');
     fireEvent.change(description(), { target: { value: 'changed' } });
     expect(
-      screen.queryByRole('button', { name: 'studio.edit.save' }),
+      screen.queryByRole('button', { name: 'studio.notes.save' }),
     ).not.toBeInTheDocument();
     expect(screen.getByText('studio.code.viewOnly')).toBeInTheDocument();
   });
