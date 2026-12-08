@@ -111,9 +111,6 @@ const eq = {
   'graph.view.normal': 'View',
   'graph.view.fullscreen': 'Full screen',
   'graph.scene.resetView': 'Reset view',
-  'graph.scene.zoomAll': 'Show all',
-  'graph.scene.zoomHint':
-    'Ctrl+scroll or pinch: zoom the frequencies · Shift+scroll: move along',
   'graph.contents.everything': 'Everything',
   'graph.contents.waveCurves': 'Wave with curves',
   'graph.contents.layers': 'Layers over wave',

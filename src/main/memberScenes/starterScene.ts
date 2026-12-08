@@ -276,7 +276,7 @@ export const starterManifest = (name: string, id: string) =>
       windowColours: { surface: '#0a0c22', accent: '#ff5c9d', glow: '#9fe6ff' },
       sourceFile: 'scene.frag',
       // Each bar of its spectrum stands over its frequency on the graph's
-      // grid, and follows it when the graph is looked at closer.
+      // grid, on every panel and span.
       graph: true,
       // The time of day first, as the Studio asks of every scene
       // (`sceneDaylight.ts`): the shader draws night at 0 and day at 100.

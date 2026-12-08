@@ -17,8 +17,8 @@ import type { ISceneWave } from './sceneWave';
  * each level at the dB scale's height for it (`sceneGridHeights.ts`).
  *
  * The window plays each tone to the scene alone, at every shape and span a
- * graph is drawn in and looking closer, and reads where the picture changed
- * against the same instant without it (`sceneGridReading.ts`). This is what
+ * graph is drawn in, and reads where the picture changed against the same
+ * instant without it (`sceneGridReading.ts`). This is what
  * that reading is held to - the same judge for the Studio's AI
  * (`check_grid`) and for Publish - so a scene the AI was told passes is one
  * Publish lets through.
@@ -27,8 +27,7 @@ import type { ISceneWave } from './sceneWave';
 /**
  * The tones, one at a time. Two to an octave's neighbourhood on each side of
  * the middle and three decades apart at the ends, so a shift, a stretch and
- * a bend each show; and two inside every closer look the check takes
- * (`studioGridCheck.ts`), so a closer look can say stretched too.
+ * a bend each show.
  */
 export const GRID_CHECK_TONES: readonly number[] = [
   50, 100, 200, 500, 1000, 2000, 5000, 10000,
@@ -46,14 +45,12 @@ const hzAt = (u: number) => 20 * 1000 ** u;
 /** `[left, right, bottom, top]` of the band on the panel, as `uSpectrumRect`. */
 export type TGridRect = readonly [number, number, number, number];
 
-/** One place the check draws the scene: a shape, the span shown, how close. */
+/** One place the check draws the scene: a shape, the span shown, the wave. */
 export interface IGridCase {
   /** The panel it is drawn on, as `STUDIO_AGENT_SHAPES` names it. */
   shape: string;
   /** The frequencies across the plot, low to high, as the graph shows them. */
   range: readonly [number, number];
-  /** A closer look: the frequency it is about, and how many times closer. */
-  closer?: { hz: number; times: number };
   /**
    * The wave's height and position, where the case sets its own: a lowered
    * or lifted wave, which moves the dB scale and the band with it. Absent,
@@ -233,7 +230,7 @@ export const judgeGridCase = (reading: IGridCaseReading): IGridCaseVerdict => {
     toneVerdict(reading.spectrumRect, tone),
   );
   const { shift, slope } = fitMisses(tones);
-  const { shape, range, closer, wave, spectrumRect, levels } = reading;
+  const { shape, range, wave, spectrumRect, levels } = reading;
   const diagnosis = diagnose(tones, shift, slope);
   const heights = levels ? judgeGridHeights(spectrumRect, levels) : undefined;
   return {
@@ -241,7 +238,6 @@ export const judgeGridCase = (reading: IGridCaseReading): IGridCaseVerdict => {
       shape,
       range,
       spectrumRect,
-      ...(closer ? { closer } : {}),
       ...(wave ? { wave } : {}),
     },
     tones,

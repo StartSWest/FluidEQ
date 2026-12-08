@@ -281,9 +281,9 @@ const studio = {
   'studio.publish.gridStopped': 'Arrêtée',
   'studio.publish.gridUnchecked': 'Non vérifiée',
   'studio.publish.gridCheckingLine':
-    'Chaque son et chaque niveau est joué à la scène et retrouvé sur le graphique et son échelle en dB : dans chaque vue, sur chaque plage, de plus près et avec l’onde abaissée.',
+    'Chaque son et chaque niveau est joué à la scène et retrouvé sur le graphique et son échelle en dB : dans chaque vue, sur chaque plage et avec l’onde abaissée.',
   'studio.publish.gridPassedLine':
-    'Chaque son tombe sur sa ligne et chaque niveau sur l’échelle en dB : dans chaque vue, sur chaque plage, de plus près et avec l’onde abaissée.',
+    'Chaque son tombe sur sa ligne et chaque niveau sur l’échelle en dB : dans chaque vue, sur chaque plage et avec l’onde abaissée.',
   'studio.publish.gridStoppedLine':
     'Une scène de graphique est publiée une fois vérifiée.',
   'studio.publish.gridUncheckedLine':
@@ -318,7 +318,6 @@ const studio = {
   'studio.publish.gridFixHint':
     'Le chat de la scène peut faire cette même vérification et corriger cela. La vérification se refait d’elle-même dès que la scène change.',
   'studio.publish.gridOnGraph': 'Graphique de l’EQ',
-  'studio.publish.gridCloser': '{times}× plus près autour de {hz}',
   'studio.publish.gridStop': 'Arrêter',
   'studio.publish.gridCheck': 'Vérifier',
   'studio.publish.gridAgain': 'Vérifier à nouveau',
@@ -533,8 +532,6 @@ const studio = {
   'studio.stage.resize': 'Faites glisser pour redimensionner l’aperçu',
   'studio.stage.zoomHint':
     'Ctrl + molette pour zoomer ; maintenez la barre d’espace et faites glisser pour vous déplacer',
-  'studio.stage.sceneZoomHint':
-    'Ctrl + Maj + molette pour zoomer sur les fréquences de la scène ; Maj + molette pour vous y déplacer',
   'studio.stage.startTitle': 'Votre scène s’affiche ici',
   'studio.stage.startBody':
     'Créez un projet : FluidEQ prépare son dossier avec une scène qui bouge déjà. Votre IA la modifie à partir de là.',

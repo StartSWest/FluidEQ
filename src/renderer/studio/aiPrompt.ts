@@ -27,7 +27,7 @@ import { CONTROLS_SECTION } from './aiPromptControls';
 import { connectSection, type IPromptConnection } from './aiPromptConnect';
 import { AIM_HIGH, HELPERS, QUICK_TO_BUILD } from './aiPromptCraft';
 import graphSection from './aiPromptGraph';
-import { graphCraftSection, SPECIALITY } from './aiPromptGraphCraft';
+import { GRAPH_CRAFT, SPECIALITY } from './aiPromptGraphCraft';
 import { HEAR_SECTION } from './aiPromptHear';
 import { lookSection, type TPromptReach } from './aiPromptLook';
 import { DANCING_SECTION } from './aiPromptMotion';
@@ -463,7 +463,7 @@ FIT THE PANEL AND MY WAVE
   backing the camera away: a small band took one camera out of its own
   stage, and it showed the room from outside.
 
-${graphSection(reach)}${graphCraftSection(reach)}ANSWERING THE MUSIC
+${graphSection(reach)}${GRAPH_CRAFT}ANSWERING THE MUSIC
 - Answer it in more than one way: let bass, mids and treble each move or
   light a different part, and let separate elements follow their own place
   in the spectrum.

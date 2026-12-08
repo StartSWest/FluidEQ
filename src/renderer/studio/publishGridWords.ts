@@ -78,24 +78,17 @@ const waveWords = (wave: ISceneWave, t: TTranslate, locale: string) => {
 
 /**
  * Where the case was drawn: the panel by its Studio name, the graph at a
- * span other than its own with that span, a closer look with how much
- * closer and at what, and a wave of its own by its two sliders.
+ * span other than its own with that span, and a wave of its own by its two
+ * sliders.
  */
 export const whereOf = (
-  { shape, range, closer, wave }: IGridCase,
+  { shape, range, wave }: IGridCase,
   t: TTranslate,
   locale: string,
 ): string => {
   const named = SHAPE_NAME.get(shape);
   const parts = [named ? t(named) : t('studio.publish.gridOnGraph')];
-  if (closer) {
-    parts.push(
-      t('studio.publish.gridCloser', {
-        times: new Intl.NumberFormat(locale).format(closer.times),
-        hz: hzWords(closer.hz),
-      }),
-    );
-  } else if (
+  if (
     !named &&
     !sameSpan(range, GRAPH_FREQUENCY_SPANS[DEFAULT_GRAPH_FREQUENCY_RANGE])
   ) {

@@ -88,7 +88,7 @@ function Stage({
           </span>
         </div>
       </div>
-      <StudioStageZoom zoom={zoom} isGraph={false} />
+      <StudioStageZoom zoom={zoom} />
     </div>
   );
 }

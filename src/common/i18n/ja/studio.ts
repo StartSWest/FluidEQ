@@ -272,9 +272,9 @@ const studio = {
   'studio.publish.gridStopped': '中止しました',
   'studio.publish.gridUnchecked': '未確認',
   'studio.publish.gridCheckingLine':
-    '各トーンと各レベルをシーンに鳴らし、グラフとその dB 目盛りの上で位置を探します。すべてのパネル、すべての範囲、拡大した表示、波形を下げた表示で確認します。',
+    '各トーンと各レベルをシーンに鳴らし、グラフとその dB 目盛りの上で位置を探します。すべてのパネル、すべての範囲、波形を下げた表示で確認します。',
   'studio.publish.gridPassedLine':
-    'すべてのトーンが自分の線の上に、すべてのレベルが dB 目盛りの上に来ています。すべてのパネル、すべての範囲、拡大した表示、波形を下げた表示でも同じです。',
+    'すべてのトーンが自分の線の上に、すべてのレベルが dB 目盛りの上に来ています。すべてのパネル、すべての範囲、波形を下げた表示でも同じです。',
   'studio.publish.gridStoppedLine':
     'グラフのシーンは確認が済んでから公開されます。',
   'studio.publish.gridUncheckedLine':
@@ -308,7 +308,6 @@ const studio = {
   'studio.publish.gridFixHint':
     'シーンのチャットは同じ確認を実行して直せます。シーンが変わるたびに、確認は自動でやり直されます。',
   'studio.publish.gridOnGraph': 'EQ のグラフ',
-  'studio.publish.gridCloser': '{hz} 付近を {times}× 拡大',
   'studio.publish.gridStop': '中止',
   'studio.publish.gridCheck': '確認する',
   'studio.publish.gridAgain': 'もう一度確認',
@@ -526,8 +525,6 @@ const studio = {
   'studio.stage.resize': 'ドラッグしてプレビューの大きさを変更',
   'studio.stage.zoomHint':
     'Ctrl + ホイールで拡大縮小、Space を押しながらドラッグで移動',
-  'studio.stage.sceneZoomHint':
-    'Ctrl + Shift + ホイールでシーンの周波数を拡大縮小、Shift + ホイールで左右に移動',
   'studio.stage.startTitle': 'ここにシーンが映ります',
   'studio.stage.startBody':
     'プロジェクトを作ると、FluidEQ がすでに動くシーン入りのフォルダーを用意します。そこから先は AI が変えていきます。',

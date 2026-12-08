@@ -103,27 +103,6 @@ const readWorldNote = (raw: unknown): TWorldNote | undefined => {
   }
 };
 
-/**
- * A closer look's plot, low to high in Hz, inside what any graph draws; or
- * nothing. It is said to the AI as numbers, so a window that sent anything
- * else sent nothing.
- */
-const readFrequencySpan = (
-  raw: unknown,
-): readonly [number, number] | undefined => {
-  if (!Array.isArray(raw) || raw.length !== 2) {
-    return undefined;
-  }
-  const [low, high] = raw as unknown[];
-  return typeof low === 'number' &&
-    typeof high === 'number' &&
-    low >= 1 &&
-    high <= 100000 &&
-    low < high
-    ? [low, high]
-    : undefined;
-};
-
 /** A world's report from the window, or nothing when it is not one. */
 const readWorldReport = (raw: unknown): IWorldReport | undefined => {
   if (typeof raw !== 'object' || raw === null) {
@@ -148,7 +127,7 @@ const readWorldReport = (raw: unknown): IWorldReport | undefined => {
  */
 export const readDrawAnswer = (
   raw: unknown,
-  ask: Pick<IStudioAgentDrawAsk, 'shape' | 'grid' | 'closer'>,
+  ask: Pick<IStudioAgentDrawAsk, 'shape' | 'grid'>,
 ): TStudioAgentDrawAnswer => {
   const unavailable: TStudioAgentDrawAnswer = {
     ok: false,
@@ -191,12 +170,6 @@ export const readDrawAnswer = (
     if (ask.grid && !grid) {
       return unavailable;
     }
-    const closerSpan = ask.closer
-      ? readFrequencySpan(answer.closerSpan)
-      : undefined;
-    if (ask.closer && !closerSpan) {
-      return unavailable;
-    }
     return {
       ok: true,
       image,
@@ -214,7 +187,6 @@ export const readDrawAnswer = (
       moment,
       ...(world ? { world } : {}),
       ...(grid ? { grid } : {}),
-      ...(closerSpan ? { closerSpan } : {}),
     };
   }
   switch (answer.reason) {

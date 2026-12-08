@@ -280,9 +280,9 @@ const studio = {
   'studio.publish.gridStopped': 'Stopped',
   'studio.publish.gridUnchecked': 'Not checked',
   'studio.publish.gridCheckingLine':
-    'Each tone and each level is played to the scene and found on the graph and its dB scale: on every panel, at every span, looking closer and with the wave lowered.',
+    'Each tone and each level is played to the scene and found on the graph and its dB scale: on every panel, at every span and with the wave lowered.',
   'studio.publish.gridPassedLine':
-    'Every tone lands on its line and every level on the dB scale: on every panel, at every span, looking closer and with the wave lowered.',
+    'Every tone lands on its line and every level on the dB scale: on every panel, at every span and with the wave lowered.',
   'studio.publish.gridStoppedLine':
     'A graph scene is published once it has been checked.',
   'studio.publish.gridUncheckedLine':
@@ -316,7 +316,6 @@ const studio = {
   'studio.publish.gridFixHint':
     'The scene’s chat can run this same check and fix it. The check runs again by itself whenever the scene changes.',
   'studio.publish.gridOnGraph': 'EQ graph',
-  'studio.publish.gridCloser': '{times}× closer at {hz}',
   'studio.publish.gridStop': 'Stop',
   'studio.publish.gridCheck': 'Check',
   'studio.publish.gridAgain': 'Check again',
@@ -532,8 +531,6 @@ const studio = {
   'studio.stage.resize': 'Drag to resize the preview',
   'studio.stage.zoomHint':
     'Ctrl + wheel zooms; hold Space and drag to move round',
-  'studio.stage.sceneZoomHint':
-    "Ctrl + Shift + wheel zooms the scene's frequencies; Shift + wheel moves along them",
   'studio.stage.startTitle': 'Your scene plays here',
   'studio.stage.startBody':
     'Start a project and FluidEQ makes its folder, with a scene that already moves. Your AI changes it from there.',

@@ -90,10 +90,8 @@ LIGHT is not finished, however dark it looks to you. Then look at `50`
 If the scene is a graph ("graph": true in `pack.json`) and the change could
 have moved where the spectrum is drawn - its layout, its use of the band, a
 world's axis, camera or row - `check_grid`, and fix until it PASSES. FluidEQ
-will not publish a graph scene that fails it. Then one `look_at_scene` with
-`closer` (four to eight times, about the bass and about the treble): bars
-split and on their lines, the line a smooth curve, nothing blurred or
-blocky. (The fluideq-graph-check skill has what each failure means.)
+will not publish a graph scene that fails it. (The fluideq-graph-check skill
+has what each failure means.)
 
 ## 3. Motion
 

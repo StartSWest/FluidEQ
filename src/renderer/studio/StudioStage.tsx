@@ -1,7 +1,6 @@
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -22,7 +21,6 @@ import { graphFrequencyRange } from '../graph/ChartController';
 import { useGraphFrequencyRange } from '../utils/graphScaleSettings';
 
 import { FOOT_WORD_LIFT } from '../graph/analysis/footWords';
-import GraphSceneZoomBar from '../graph/GraphSceneZoomBar';
 import ScenePointerLayer from '../graph/ScenePointerLayer';
 import SceneViewReset from '../graph/SceneViewReset';
 import type { ISceneDrawReport } from '../graph/sceneRunnerTypes';
@@ -36,8 +34,8 @@ import StudioGraphPaper from './StudioGraphPaper';
 import { forgetSceneDraw, reportSceneDraw } from '../utils/sceneDrawStats';
 import StudioStageLoading from './StudioStageLoading';
 import StudioStageDemoTag from './StudioStageDemoTag';
-import { SPECTRUM_RANGE } from './studioSceneWindow';
-import type { IStudioWave } from './studioWave';
+import { magnifiedPaper, studioPaper } from './studioPaper';
+import { studioSpectrumRect, type IStudioWave } from './studioWave';
 import {
   createStudioSignalBuffers,
   shapeStudioFrame,
@@ -56,9 +54,7 @@ import StudioUltraWideFrame from './StudioUltraWideFrame';
 import StudioStageZoom from './StudioStageZoom';
 import useStageBox from './useStageBox';
 import useStageFullscreen from './useStageFullscreen';
-import useStageBand from './useStageBand';
 import useStageZoom, { LEAST_EDIT_ZOOM } from './useStageZoom';
-import useStudioSceneZoom from './useStudioSceneZoom';
 import StudioEditBar from './edit/StudioEditBar';
 import StudioEditOverlay from './edit/StudioEditOverlay';
 import StudioEditPanel from './edit/StudioEditPanel';
@@ -353,40 +349,47 @@ export default function StudioStage({
     isEditing && !isWindowed,
   );
   const { view } = zoom;
+  const { spectrumRange } = pack;
   // The graph's grid on the stage and on the ultra-wide graph; the Compact
   // player draws none behind a scene (`PlayerHero`), so none is laid over it.
   const isPapered = isGridShown && !isPlayer;
+  // In Ultra wide the graph is the band on its window, so its grid - and the
+  // wave's place, which the grid's plot decides - is the band's.
+  const paperWidth = isUltra
+    ? Math.round(screen.width * ULTRA_WIDE_BAND.width)
+    : screen.width;
+  const paperHeight = isUltra
+    ? Math.round(screen.height * ULTRA_WIDE_BAND.height)
+    : screen.height;
   // The span the member's graph shows, from its View menu.
   const frequencySpan = graphFrequencyRange(false, useGraphFrequencyRange());
-  // A graph scene's closer look at its frequencies, beside the canvas's.
-  const spectrumEndsRef = useRef<readonly [number, number]>([0, 0]);
-  const sceneZoom = useStudioSceneZoom({
-    wellRef,
-    screenRef,
-    identity,
-    isGraph: pack.graph === true,
-    range: isPapered ? frequencySpan : SPECTRUM_RANGE,
-    spectrumEndsRef,
-  });
-  const { paper, shownPaper, paperWidth, paperHeight, spectrumRect, ends } =
-    useStageBand({
-      isPapered,
-      isUltra,
-      screen,
-      view,
-      zoomed: zoom.zoomed,
-      spectrumRange: pack.spectrumRange,
-      wave,
-      span: frequencySpan,
-      window: sceneZoom.window,
-    });
-  useLayoutEffect(() => {
-    spectrumEndsRef.current = ends;
-  }, [ends]);
-  // The plate, the reset and the frequencies' bar stand inside the grid's
-  // ruled plot when the grid covers the stage, clear of its scales' figures;
-  // round a preview's window they stand at the stage's own corners, off the
-  // window.
+  const paper = useMemo(
+    () =>
+      isPapered
+        ? studioPaper(
+            paperWidth,
+            paperHeight,
+            { spectrumRange },
+            wave,
+            frequencySpan,
+          )
+        : undefined,
+    [isPapered, paperWidth, paperHeight, spectrumRange, wave, frequencySpan],
+  );
+  // The same rules on a closer look, where the picture under them is drawn.
+  const shownPaper = useMemo(
+    () => (paper ? magnifiedPaper(paper, view.scale) : undefined),
+    [paper, view.scale],
+  );
+  // One array per band, not per render: the runner redraws whenever the band
+  // it is handed changes identity.
+  const gridless = useMemo(
+    () => studioSpectrumRect({ spectrumRange }, wave),
+    [spectrumRange, wave],
+  );
+  // The plate and the reset stand inside the grid's ruled plot when the grid
+  // covers the stage, clear of its scales' figures; round a preview's window
+  // they stand at the stage's own corners, off the window.
   const plot = isWindowed ? undefined : paper;
   // The plot's corners inside its figures: the side scales' up the edges,
   // the frequency names along the foot (`FOOT_WORD_LIFT`, as the graph lifts
@@ -412,7 +415,7 @@ export default function StudioStage({
     // A pan moves the picture without resizing it: the runner measures the
     // part on screen again, or what the pan brought in is never drawn.
     moved: `${view.x},${view.y}`,
-    spectrumRect,
+    spectrumRect: paper?.spectrumRect ?? gridless,
     shapeFrame,
     ...(tuning ? { tuning } : {}),
     onHeard,
@@ -611,7 +614,7 @@ export default function StudioStage({
               pushed full screen, the player and the grid past the bottom of a
               small stage, which shows the plate in no more than two rows. */}
           <div className="studio-stage__tools">
-            <StudioStageZoom zoom={zoom} isGraph={pack.graph === true} />
+            <StudioStageZoom zoom={zoom} />
             {controls}
           </div>
           {/* On screen whenever the screen is full, as the browser says it:
@@ -682,18 +685,6 @@ export default function StudioStage({
           // figures, over the names along the foot.
           style={
             inset ? { right: inset.right, bottom: inset.bottom } : undefined
-          }
-        />
-        {/* A graph scene's closer look at its frequencies, in the corner
-            opposite the reset, as the graph shows it. */}
-        <GraphSceneZoomBar
-          window={sceneZoom.window}
-          onAll={sceneZoom.all}
-          hint="studio.stage.sceneZoomHint"
-          style={
-            inset
-              ? { left: inset.left, bottom: inset.bottom }
-              : { left: 8, bottom: 8 }
           }
         />
         {waiting && <StudioStageLoading name={pack.names.en} />}

@@ -33,8 +33,7 @@ it under the terms of the GNU General Public License version 3 or later.
 // bright scene reads straight through, so it stands on the frosted plate the
 // Studio's corner reading stands on. Where the plate stands is each
 // surface's; it is there only while the view has been turned.
-.scene-view-reset,
-.graph-scene-zoom {
+.scene-view-reset {
   position: absolute;
   z-index: 2;
   border-radius: $radius-xs;
@@ -56,26 +55,6 @@ it under the terms of the GNU General Public License version 3 or later.
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
-}
-
-// The stretch a graph scene's plot is looking at, on the same plate, and the
-// way back to all of it (`GraphSceneZoomBar`). The figures are tabular so the
-// plate keeps its width while the wheel turns.
-.graph-scene-zoom {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  max-width: calc(100% - 16px);
-  padding-left: 10px;
-}
-
-.graph-scene-zoom__span {
-  overflow: hidden;
-  color: $text-muted;
-  font-size: $text-small;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 // Away unless the camera's key is held over the scene (`SceneViewReset`),

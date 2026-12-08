@@ -32,12 +32,10 @@ import type { IStudioWave } from './studioWave';
 /**
  * The places the grid check (`common/sceneGridCheck.ts`) draws a graph
  * scene: every panel a graph is drawn on, every span the View menu offers,
- * looking closer at the bass, the low mids, the middle and the treble, and
- * the graph with its wave lowered and lifted. The band in each is the
+ * and the graph with its wave lowered and lifted. The band in each is the
  * graph's own (`studioPaper.ts`, its gutters worked out for that panel's
- * size, the plot's frequencies narrowed for a closer look, its floor and
- * ceiling the dB scale's for that wave), so a scene that passes here stands
- * on the grid's lines and the scale's in each.
+ * size, its floor and ceiling the dB scale's for that wave), so a scene that
+ * passes here stands on the grid's lines and the scale's in each.
  */
 
 /**
@@ -51,18 +49,6 @@ const PANELS: readonly TStudioAgentShape[] = [
   'ultra-wide-graph',
   'compact-player',
   'full-screen',
-];
-
-/**
- * The closer looks, on the graph at its default span: about a frequency,
- * that many times closer. Each holds two tones or more a third of an octave
- * clear of its ends, so each can say "stretched" as well as "shifted".
- */
-const CLOSER: readonly { hz: number; times: number }[] = [
-  { hz: 70, times: 4 },
-  { hz: 316, times: 5 },
-  { hz: 1000, times: 4 },
-  { hz: 6000, times: 3.5 },
 ];
 
 /**
@@ -81,22 +67,6 @@ const WAVES: readonly IStudioWave[] = [
 /** No case is drawn wider: the tones are read to a few pixels at this size. */
 const MOST_DRAWN_WIDTH = 640;
 
-/** `range` looked at `times` closer about `hz`, slid to lie inside it. */
-export const closerRange = (
-  range: readonly [number, number],
-  hz: number,
-  times: number,
-): readonly [number, number] => {
-  const floor = Math.log(range[0]);
-  const ceiling = Math.log(range[1]);
-  const span = (ceiling - floor) / times;
-  const from = Math.min(
-    ceiling - span,
-    Math.max(floor, Math.log(hz) - span / 2),
-  );
-  return [Math.exp(from), Math.exp(from + span)];
-};
-
 export interface IGridCheckCase extends IGridCase, IGridDrawCase {}
 
 /** Every case, in the order they are reported. */
@@ -108,7 +78,6 @@ export const gridCheckCases = (
   const caseOf = (
     shape: TStudioAgentShape,
     range: readonly [number, number],
-    closer?: { hz: number; times: number },
     ownWave?: IStudioWave,
   ): IGridCheckCase => {
     const { width, height } = STUDIO_AGENT_SHAPES[shape];
@@ -116,7 +85,6 @@ export const gridCheckCases = (
     return {
       shape,
       range,
-      ...(closer ? { closer } : {}),
       ...(ownWave ? { wave: ownWave } : {}),
       // At the panel's own size: the gutters are pixels, so a band worked
       // out at the drawn size would sit wider than the graph's.
@@ -131,10 +99,7 @@ export const gridCheckCases = (
     ...GRAPH_FREQUENCY_RANGES.filter(
       (range) => range !== DEFAULT_GRAPH_FREQUENCY_RANGE,
     ).map((range) => caseOf('graph', GRAPH_FREQUENCY_SPANS[range])),
-    ...CLOSER.map((closer) =>
-      caseOf('graph', closerRange(span, closer.hz, closer.times), closer),
-    ),
-    ...WAVES.map((own) => caseOf('graph', span, undefined, own)),
+    ...WAVES.map((own) => caseOf('graph', span, own)),
   ];
 };
 
@@ -168,18 +133,13 @@ export const checkSceneGrid = async (
   }
   return {
     ok: true,
-    readings: cases.map(
-      ({ shape, range, closer, wave: own, spectrumRect }, at) => ({
-        shape,
-        range,
-        ...(closer ? { closer } : {}),
-        ...(own ? { wave: own } : {}),
-        spectrumRect,
-        tones: measured.readings[at],
-        ...(measured.levelReadings
-          ? { levels: measured.levelReadings[at] }
-          : {}),
-      }),
-    ),
+    readings: cases.map(({ shape, range, wave: own, spectrumRect }, at) => ({
+      shape,
+      range,
+      ...(own ? { wave: own } : {}),
+      spectrumRect,
+      tones: measured.readings[at],
+      ...(measured.levelReadings ? { levels: measured.levelReadings[at] } : {}),
+    })),
   };
 };

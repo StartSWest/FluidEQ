@@ -117,9 +117,6 @@ const eq: Partial<Dictionary> = {
   'graph.view.normal': 'Ansicht',
   'graph.view.fullscreen': 'Vollbild',
   'graph.scene.resetView': 'Ansicht zurücksetzen',
-  'graph.scene.zoomAll': 'Alles zeigen',
-  'graph.scene.zoomHint':
-    'Strg+Mausrad oder Zwei-Finger-Zoom: Frequenzen vergrößern · Umschalt+Mausrad: verschieben',
   'graph.contents.everything': 'Alles',
   'graph.contents.waveCurves': 'Welle mit Kurven',
   'graph.contents.layers': 'Ebenen über der Welle',

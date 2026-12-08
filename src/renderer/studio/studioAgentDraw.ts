@@ -6,7 +6,6 @@ import {
 } from 'common/studioAgent';
 import { pageDaylight } from '../graph/sceneDaylight';
 import { drawForAgentInWorker } from '../graph/sceneStillClient';
-import { closerPaper, withCloserGrid } from './studioAgentCloser';
 import { checkSceneGrid } from './studioGridCheck';
 import { studioSpectrumRect } from './studioWave';
 
@@ -24,13 +23,7 @@ export const drawForAgent = async (
   ask: IStudioAgentDrawAsk,
 ): Promise<TStudioAgentDrawAnswer> => {
   const { width, height } = STUDIO_AGENT_SHAPES[ask.shape];
-  // A closer look is the graph's, gutters and all; any other look is the
-  // stage's, which has none.
-  const paper = ask.closer
-    ? closerPaper(ask.shape, ask.pack, ask.wave, ask.closer)
-    : undefined;
-  const spectrumRect =
-    paper?.spectrumRect ?? studioSpectrumRect(ask.pack, ask.wave);
+  const spectrumRect = studioSpectrumRect(ask.pack, ask.wave);
   // The Compact player's column: the picture is taller than the panel, and
   // the scene runs on under it.
   const view = studioAgentViewOf(ask.shape);
@@ -88,15 +81,9 @@ export const drawForAgent = async (
           reason: grid.reason === 'aborted' ? 'unavailable' : grid.reason,
         };
   }
-  const image = paper
-    ? await withCloserGrid(reply.image, paper, width, height)
-    : reply.image;
-  if (!image) {
-    return { ok: false, reason: 'unavailable' };
-  }
   return {
     ok: true,
-    image: new Uint8Array(await image.arrayBuffer()),
+    image: new Uint8Array(await reply.image.arrayBuffer()),
     width,
     height,
     drawMs: reply.drawMs,
@@ -106,13 +93,5 @@ export const drawForAgent = async (
     moment: reply.moment,
     ...(reply.world ? { world: reply.world } : {}),
     ...(grid ? { grid: grid.readings } : {}),
-    ...(paper
-      ? {
-          closerSpan: [
-            Number(paper.frequency.domain()[0]),
-            Number(paper.frequency.domain()[1]),
-          ] as const,
-        }
-      : {}),
   };
 };

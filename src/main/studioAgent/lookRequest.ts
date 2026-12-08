@@ -10,13 +10,9 @@ import type { ISceneCamera } from '../../common/sceneCamera';
 import { SCENE_TAP_AGE_LIMIT_S } from '../../common/sceneUniformContract';
 import {
   isStudioAgentShape,
-  STUDIO_AGENT_CLOSER_HZ,
-  STUDIO_AGENT_CLOSER_SHAPES,
-  STUDIO_AGENT_CLOSER_TIMES,
   STUDIO_AGENT_MAX_SECONDS,
   STUDIO_AGENT_MIN_SECONDS,
   STUDIO_AGENT_SHAPES,
-  type IStudioAgentCloser,
   type IStudioAgentPointer,
   type IStudioAgentTap,
   type TStudioAgentShape,
@@ -26,7 +22,6 @@ import {
   isNumber,
   isRecord,
   readCamera,
-  readCloser,
   readPointer,
   readTap,
 } from './lookValues';
@@ -70,8 +65,6 @@ export interface ILookRequest {
    * lights up for each grid tone. Never an argument a caller can pass.
    */
   grid?: true;
-  /** A closer look at the graph, the grid's lines drawn over it. */
-  closer?: IStudioAgentCloser;
 }
 
 /** Long enough for any real folder; nothing past it is a path. */
@@ -213,28 +206,6 @@ export const LOOK_SCHEMA = {
       description:
         'A tap (uTap) at x, y in uv, this many seconds before the picture: take pictures at 0.1, 0.5 and 1.5 to see what a tap does.',
     },
-    closer: {
-      type: 'object',
-      properties: {
-        hz: {
-          type: 'number',
-          minimum: STUDIO_AGENT_CLOSER_HZ[0],
-          maximum: STUDIO_AGENT_CLOSER_HZ[1],
-          description:
-            'The frequency looked at, in Hz: it stands in the middle of the picture unless that would pass an end of the graph.',
-        },
-        times: {
-          type: 'number',
-          minimum: STUDIO_AGENT_CLOSER_TIMES[0],
-          maximum: STUDIO_AGENT_CLOSER_TIMES[1],
-          description:
-            'How many times closer: 4 shows under three octaves across the graph, 10 about one.',
-        },
-      },
-      required: ['hz', 'times'],
-      additionalProperties: false,
-      description: `A graph scene looked at closer, as a listener does with Ctrl and the wheel: the graph's frequencies narrowed this many times about hz, the band in the graph's own margins, and the grid's frequency lines and their names drawn over the picture. Shapes ${STUDIO_AGENT_CLOSER_SHAPES.join(', ')} only; with no shape, the graph. Use it once check_grid passes, to see what a listener sees up close: bars that split into narrower ones, a line that stays smooth, each peak on its frequency's line.`,
-    },
   },
   additionalProperties: false,
 };
@@ -268,7 +239,6 @@ export const readLookRequest = (
     camera,
     pointer,
     tap,
-    closer,
   } = args;
   if (
     folder !== undefined &&
@@ -404,23 +374,9 @@ export const readLookRequest = (
   if (tap !== undefined && !chosenTap) {
     return `tap must be { "x": 0 to 1, "y": 0 to 1, "seconds": 0 to ${SCENE_TAP_AGE_LIMIT_S} }.`;
   }
-  const chosenCloser = closer === undefined ? undefined : readCloser(closer);
-  if (closer !== undefined && !chosenCloser) {
-    return `closer must be { "hz": ${STUDIO_AGENT_CLOSER_HZ[0]} to ${STUDIO_AGENT_CLOSER_HZ[1]}, "times": ${STUDIO_AGENT_CLOSER_TIMES[0]} to ${STUDIO_AGENT_CLOSER_TIMES[1]} }.`;
-  }
-  if (
-    chosenCloser &&
-    isStudioAgentShape(shape) &&
-    !STUDIO_AGENT_CLOSER_SHAPES.includes(shape)
-  ) {
-    return `closer is a look at the graph: give shape ${STUDIO_AGENT_CLOSER_SHAPES.join(', ')}, or leave shape out for the graph.`;
-  }
-  // A closer look with no shape is the graph's, whatever the stage shows:
-  // the player's column has no grid to look closer at.
-  const unnamed = chosenCloser ? 'graph' : fallbackShape;
   return {
     ...(typeof folder === 'string' ? { folder } : {}),
-    shape: isStudioAgentShape(shape) ? shape : unnamed,
+    shape: isStudioAgentShape(shape) ? shape : fallbackShape,
     sound: sound === 'silence' ? 'silence' : 'music',
     ...(moment === undefined ? {} : { seconds: moment }),
     ...(isNumber(tempo) ? { tempo } : {}),
@@ -431,6 +387,5 @@ export const readLookRequest = (
     ...(chosenCamera ? { camera: chosenCamera } : {}),
     ...(chosenPointer ? { pointer: chosenPointer } : {}),
     ...(chosenTap ? { tap: chosenTap } : {}),
-    ...(chosenCloser ? { closer: chosenCloser } : {}),
   };
 };

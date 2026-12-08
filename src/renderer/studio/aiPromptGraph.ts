@@ -29,11 +29,12 @@ exactly over the grid's line for it, or the grid measures the wrong thing.
 A picture that only moves with the music - a landscape, a dancer, a sky - is
 not a graph, and is never marked one.
 Mark it "graph": true in pack.json, and FluidEQ:
-- lets the listener look closer at the frequencies (Ctrl and the wheel over
-  the graph) and moves r with the grid: r.x and r.y then lie far outside
-  0..1, the band reaching past the panel. Draw by r alone: never clamp r into
-  the panel, never assume r.x >= 0 or r.y <= 1, and never fade or stop the
-  spectrum at the panel's sides - what lies outside is simply not seen.
+- moves r with the span chosen on the graph's View menu (10 Hz to 30 kHz at
+  its widest, 20 Hz to 16 kHz at its narrowest), so r.y can lie past 1, the
+  band reaching
+  past the panel. Draw by r alone: never clamp r into the panel, never assume
+  r.x >= 0 or r.y <= 1, and never fade or stop the spectrum at the panel's
+  sides - what lies outside is simply not seen.
 - holds the viewer's camera to looking up and down (where "camera" allows
   it): turning sideways or zooming would move every frequency off its line.
 THE RULE. The spectrum runs from 20 Hz at its left end (u = 0) to 20 kHz at
@@ -56,27 +57,23 @@ A 3D WORLD that is a graph gives world.json an "axis" (see A 3D WORLD):
     "axis": { "from": [-8, -1, 0], "to": [8, -1, 0] }
 the points in the world where 20 Hz and 20 kHz stand on its row of bars.
 FluidEQ fits the lens to those two points every frame, so they land on r.x
-and r.y whatever the camera does and however close the listener looks. Lay
-the row straight between them, evenly in octaves (a copy's u along the row is
-its frequency: spec(u)), at one depth: a curved row puts every frequency
-between the two ends off its line however exact the ends are. FluidEQ stands
-the camera upright facing the row square, the look down kept as a shift of
-the lens, so whatever rises from the row or hangs under it stays over its
-frequency. What stands nearer or further than the row is drawn spread out or
-drawn in by its distance: put anything that must read as a frequency (a
-second row, labels) on the row's own depth, or on the line from the camera
-through its frequency's point on the row. Looking closer spreads the whole
-world across and keeps its height, so the row's bars widen like the grid's
-spacing; scenery that should keep its shape (a balloon, a tree) divides its
-x and z by max(1.0, uSpectrumRect.y - uSpectrumRect.x) in its worldDisplace,
-declaring uniform vec4 uSpectrumRect; in that hook itself (FluidEQ hands it
-to every material but does not declare it, so declaring it is what lets the
-hook read it, on every FluidEQ). Its heights on the scale are solved
-through uniform mat4 uWorldGraphCamera, never guessed: fluideq-graph-3d has
-the recipe.
+and r.y wherever the camera stands. The camera is the world's own: FluidEQ
+never moves or turns it, so frame the world as it should look. Between the
+two ends a frequency lands on its line only where it is placed through the
+camera, because a camera looking down or swaying draws what stands higher,
+nearer or further spread out or drawn in. So anything that must read as a
+frequency - a bar, its top, a point of a ridge, a marker, a label - solves
+its x through uniform mat4 uWorldGraphCamera at its own height and depth,
+and its height on the scale the same way, never by eye: fluideq-graph-3d has
+both recipes. A hook that reads them declares uniform vec4 uSpectrumRect;
+and uniform mat4 uWorldGraphCamera; itself (FluidEQ hands both to every
+material and declares neither). On a FluidEQ that hands no camera the matrix
+is all zeros, and the recipes keep the world's own placement, which
+should still look right. Scenery that is not a frequency (a balloon, a
+tree, the ground) stands where you put it.
 CHECK IT. ${reach === 'none' ? "If you have FluidEQ's check_grid tool, use it: it" : 'check_grid'} plays pure tones at ${GRID_CHECK_TONES.map(hz).join(', ')} one at a
 time, finds where the scene lights up for each, and says how far that is from
-the grid's line, at the graph's shapes and looking closer - "shifted" or
+the grid's line, on the graph's panels and spans - "shifted" or
 "stretched" when the whole layout is off, and by how many octaves. Then it
 plays the whole spectrum at ${GRID_CHECK_LEVELS.map((db) => `${db} dB`).join(', ')}, with the wave full and lowered,
 and says how high the scene rose against the scale - "low", "high",

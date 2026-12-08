@@ -1,6 +1,6 @@
 ---
 name: fluideq-graph-3d
-description: A graph scene as a 3D world - solid columns, glass towers, a line of light, held peaks, a polished floor reflecting it, bloom - with the world's axis on FluidEQ's grid, so every frequency stands over its line at every zoom. Load with the world format before you write a graph world, and whenever the member asks for a 3D spectrum, 3D bars, columns, towers or a graph with depth.
+description: A graph scene as a 3D world - solid columns, glass towers, a line of light, held peaks, a polished floor reflecting it, bloom - with the world's axis on FluidEQ's grid and every frequency solved onto its line through the camera, so it stands over its line on every panel and span. Load with the world format before you write a graph world, and whenever the member asks for a 3D spectrum, 3D bars, columns, towers or a graph with depth.
 ---
 
 # A graph that stands in a world
@@ -8,71 +8,53 @@ description: A graph scene as a 3D world - solid columns, glass towers, a line o
 A graph world is a real place - a dark studio floor, a glass hall, a field
 at night - with the spectrum standing in it as solid things, lit, reflected
 and glowing. It is held to the same rule as a flat graph (A GRAPH SCENE):
-every frequency over the grid's line for it, at every span and as close as
-the listener looks. FluidEQ makes that possible with the world's "axis",
-and this skill is how to build on it.
+every frequency over the grid's line for it, on every panel and at every
+span. FluidEQ makes that possible with the world's "axis" and the camera it
+hands every material, and this skill is how to build on them.
 
-## The axis, and the one depth that is on the grid
+## The axis, and the camera that stays yours
 
     "axis": { "from": [-8, 0, 0], "to": [8, 0, 0] }
 
 is where 20 Hz and 20 kHz stand in the world. FluidEQ fits the lens to those
-two points every frame, so the frequencies between them, evenly in octaves,
-land on their grid lines wherever the camera stands and however close the
-listener looks. What follows from it:
+two points every frame - a magnification and a shift of the picture, never a
+move of the camera - so the two ends land on their grid lines wherever the
+camera stands. The camera is the world's own: FluidEQ never turns, raises or
+moves it, so frame the world as it should look. What follows from it:
 
-- Everything that carries a frequency stands at the axis's depth, along the
-  axis: the columns, their peaks, the line of light. Something nearer the
-  camera than the axis is drawn spread out from the middle, something
-  further drawn in, by its distance - a second row behind the first, laid
-  with the same numbers, is off the grid. Something that carries a
-  frequency further back stands on the line from the camera through its
-  frequency's place on the row: x = camX + (xRow - camX) x depth / rowDepth,
-  where depth is camZ - its z and rowDepth is camZ - the axis's z, and it is
-  wider by the same depth / rowDepth to cover the same third of an octave.
-  Name the camera's place in "vars" and use those names in the camera and in
-  that formula alike, so a slow push keeps it on its lines. Depth otherwise
-  belongs to what carries no frequency: the floor, the hall, the sky, the
-  haze.
-- Run the axis along the world's x, level, with the camera's x at the
-  axis's middle and its target in front of it ([0, y, 0] for the axis
-  above). FluidEQ stands a graph world's camera upright where it is, facing
-  the axis square and level: its look down becomes a shift of the lens, so
-  the row stays at the height on screen the camera framed it at, and its
-  roll is dropped. Whatever rises from the row or hangs under it then rises
-  straight up its frequency's grid line, so look down on the row as much as
-  the picture wants. A camera turned more than a third of a turn away from
-  facing the axis is left as it is, tilt, roll and all: face the axis.
-- Looking closer spreads the world across and keeps its height, as the
-  grid's level scale stays: the row's columns widen as the grid's lines
-  spread apart and stand as tall as before. Scenery widening with them is
-  often right - a hall that opens up as the listener leans in. Scenery
-  whose shape must hold - a balloon, a tree, a statue - narrows itself in
-  its material's worldDisplace by dividing its x and z by
-  max(1.0, uSpectrumRect.y - uSpectrumRect.x), which is 1 in every view of
-  the whole graph; its place still spreads with the rest. The hook declares
-  `uniform vec4 uSpectrumRect;` itself: FluidEQ hands the value to every
-  material but leaves it out of the contract, because hooks have always
-  declared it. Declared, it compiles on every FluidEQ, and one from before
-  the closer look never runs the band past the panel, so nothing narrows
-  there.
-- Never orbit or sway the camera: FluidEQ faces it back to the axis, and
-  only its moving place is left, which moves everything off the row's depth
-  across its lines. A slow push in and out, or a slow rise, is free: the
-  lens fit undoes the distance. A pack.json "camera" may let the viewer
-  tilt a little (viewPitch); a camera formula that reads it, and any vars
-  worked out from that camera, read it alike.
+- Run the axis along the world's x, level, across the middle of what the
+  camera sees, and keep the camera in front of it: an axis seen end on, or
+  an end behind the camera, leaves nothing to fit.
+- Between the two ends, the camera's perspective draws whatever stands
+  higher, lower, nearer or further than the axis spread out or drawn in: a
+  column rising straight up from its place on the axis leans off its grid
+  line as it rises when the camera looks down, and a second row behind the
+  first, laid with the same numbers, is off the grid. So everything that
+  carries a frequency - a column, its top, a held peak, a line of light, a
+  label on the floor - solves where it stands in its vertex file, through
+  the camera, at its own height and depth (On the grid and on the dB scale,
+  below). Depth otherwise belongs to what carries no frequency: the floor,
+  the hall, the sky, the haze, the scenery, which stand where you put them.
+- A slow sway, push or rise of the camera is yours to keep: the lens fit
+  and the solves follow it every frame. A pack.json "camera" may let the
+  viewer tilt a little (viewPitch); FluidEQ keeps the viewer from turning a
+  graph world sideways or zooming it.
+- Where FluidEQ hands no camera (an older one), every solve keeps the
+  world's own placement, and that is what it draws: lay the row along the
+  axis at its depth so that placement is already a good picture.
 
-## On the dB scale
+## On the grid and on the dB scale
 
-A level v from the spectrum (0 at -40 dB, 1 at the peak) stands on the
-panel's line mix(r.z, r.w, v): the band's floor and ceiling are the dB scale
-beside the graph, and they move and shrink with the wave's height and
-position on the View menu (A GRAPH SCENE, HEIGHTS). The camera looks down
-on the row, so in a world that height is solved, never guessed with a
-formula: FluidEQ hands every material the camera it draws the frame with,
-after the fit, as uWorldGraphCamera, and a material's vertex file finds the
-height at which a point at (x, z) is drawn on a level's line:
+A frequency u (0 at 20 Hz, 1 at 20 kHz) stands on the panel's line
+mix(r.x, r.y, u), and a level v from the spectrum (0 at -40 dB, 1 at the
+peak) on the line mix(r.z, r.w, v): the band's floor and ceiling are the dB
+scale beside the graph, and they move and shrink with the wave's height and
+position on the View menu (A GRAPH SCENE, HEIGHTS). In a world both are
+solved, never guessed with a formula: FluidEQ hands every material the
+camera it draws the frame with, after the fit, as uWorldGraphCamera, and
+c = uWorldGraphCamera * vec4(p, 1.0) puts a point p at
+c.xy / c.w = 2.0 * panelUv - 1.0. Each of c.x / c.w and c.y / c.w is a ratio
+of two lines in the point's x and height, so they solve in one step:
 
     uniform vec4 uSpectrumRect;
     uniform mat4 uWorldGraphCamera;
@@ -87,11 +69,40 @@ height at which a point at (x, z) is drawn on a level's line:
       return abs(slope) < 1e-6 ? before : (t * c0.w - c0.y) / slope;
     }
 
+    // The x at which a point at height y and depth z is drawn on frequency
+    // u's grid line, or before where FluidEQ hands no camera.
+    float lineX(float y, float z, float u, float before) {
+      float t = 2.0 * mix(uSpectrumRect.x, uSpectrumRect.y, u) - 1.0;
+      vec4 c0 = uWorldGraphCamera * vec4(0.0, y, z, 1.0);
+      vec4 cx = uWorldGraphCamera[0];
+      float slope = cx.x - t * cx.w;
+      return abs(slope) < 1e-6 ? before : (t * c0.w - c0.x) / slope;
+    }
+
+    // The point at depth z drawn on frequency u's line AND level's line - a
+    // column's top, a peak, a point of a line of light: both lines at once,
+    // two equations in x and y. before is (x, y) where there is no camera.
+    vec2 graphPoint(float u, float level, float z, vec2 before) {
+      float tx = 2.0 * mix(uSpectrumRect.x, uSpectrumRect.y, u) - 1.0;
+      float ty = 2.0 * mix(uSpectrumRect.z, uSpectrumRect.w, level) - 1.0;
+      vec4 c0 = uWorldGraphCamera * vec4(0.0, 0.0, z, 1.0);
+      vec4 cx = uWorldGraphCamera[0];
+      vec4 cy = uWorldGraphCamera[1];
+      float a = cx.x - tx * cx.w, b = cy.x - tx * cy.w, e = tx * c0.w - c0.x;
+      float c = cx.y - ty * cx.w, d = cy.y - ty * cy.w, f = ty * c0.w - c0.y;
+      float det = a * d - b * c;
+      return abs(det) < 1e-9 ? before : vec2(e * d - b * f, a * f - e * c) / det;
+    }
+
 - Declare both uniforms in the hook: FluidEQ hands them to every material
-  and declares neither. An older FluidEQ hands zeros: the slope is 0 and the
-  height the world had before (the last argument) stands.
-- Solve each thing at its own (x, z): a row behind the axis given the
-  axis's height stands under its line.
+  and declares neither. An older FluidEQ hands zeros: the slope and the
+  determinant are 0 and the world's own placement (the last argument)
+  stands.
+- A column stands on its line from foot to top: its foot is at
+  lineX(0.0, z, u, x), its top at graphPoint, and because the solved x
+  moves in a straight line with the height, mix(foot, top, along) keeps the
+  whole spine on the line. Solve each thing at its own depth: a row behind
+  the axis given the axis's numbers stands off its lines.
 - The flat spectrum reads 0 at -40 dB, so a silent row stands on r.z: put
   the band's floor where the row's foot is on screen with "spectrumRange"
   in pack.json (look at the picture with the music off), and let a column
@@ -141,24 +152,30 @@ the axis above:
 
 Each copy is lifted by its level, 0..1, which only a formula can keep (its
 decay is per copy), and its vertex file reads that level back from where
-the copy stands and builds the column from the floor to the level's line
-(levelHeight is the one above, On the dB scale):
+the copy stands and builds the column from the floor to the level's line,
+on its frequency's line all the way up (the recipes are the ones above):
 
-    // column.vert: from the floor to its level's line on the scale.
+    // column.vert: from the floor to its level's line, on its grid line.
     vec3 worldDisplace(vec3 position, vec3 normal, WorldVertex v) {
       // Only the columns wear this material, and they are instances.
       vec4 origin = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
       float level = origin.y;
-      float top = max(levelHeight(origin.xz, level, 0.04 + 5.5 * level), 0.04);
-      return vec3(position.x, (position.y + 0.5) * top - origin.y, position.z);
+      float u = 0.0311651 + 0.0334478 * floor(v.instance.z + 0.5);
+      vec2 top = graphPoint(u, level, origin.z, vec2(origin.x, 0.04 + 5.5 * level));
+      float height = max(top.y, 0.04);
+      float along = position.y + 0.5;                      // 0 at its foot, 1 at its top
+      float foot = lineX(0.0, origin.z, u, origin.x);
+      float x = mix(foot, top.x, along) + position.x;
+      return vec3(x - origin.x, along * height - origin.y, position.z);
     }
 
     // peak.vert: the held peak's top on the line of the level it holds.
     vec3 worldDisplace(vec3 position, vec3 normal, WorldVertex v) {
       vec4 origin = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
       float held = origin.y;
-      float rest = levelHeight(origin.xz, held, 0.12 + 5.5 * held) - 0.025;
-      return position + vec3(0.0, rest - origin.y, 0.0);
+      float u = 0.0311651 + 0.0334478 * floor(v.instance.z + 0.5);
+      vec2 rest = graphPoint(u, held, origin.z, vec2(origin.x, 0.12 + 5.5 * held));
+      return position + vec3(rest.x - origin.x, rest.y - 0.025 - origin.y, 0.0);
     }
 
 - A column's level is the loudest of three reads across its third of an
@@ -171,8 +188,8 @@ the copy stands and builds the column from the floor to the level's line
   meets its column's top while the music holds.
 - The node stands at the world's origin and the copies at no scale of their
   own: the hook's numbers are then the world's. The last arguments are the
-  heights this recipe had before the scale, for a FluidEQ that hands no
-  camera.
+  places this recipe had before the solves, for a FluidEQ that hands no
+  camera. v.instance.z is the copy's number, as in the fragment file below.
 - Columns may be any width up to the third of an octave they own (0.535
   here, 0.42 leaves a gap); thinner reads as glass, wider as a wall.
 
@@ -203,8 +220,8 @@ curve. Past 1 everywhere, the whole row is one blur.
 
 A glowing line along the axis - alone, or over the columns' tops - is a
 thin tube at the axis's depth, laid along the row by its vertex file so each
-point stands on its level's line (a ribbon's points are formulas, which
-cannot solve a height):
+point stands on its frequency's line and its level's line (a ribbon's points
+are formulas, which cannot solve them):
 
     "line": { "kind": "glow", "colour": "#9fe8ff", "emissiveIntensity": 2,
               "vertexFile": "line.vert" }
@@ -217,7 +234,8 @@ cannot solve a height):
     vec3 linePoint(float t) {
       float x = mix(-8.0, 8.0, t);
       float level = clamp(textureLod(uSpectrumSlow, vec2(t, 0.5), 0.0).r, 0.0, 1.0);
-      return vec3(x, levelHeight(vec2(x, 0.0), level, 0.06 + 5.5 * level), 0.0);
+      vec2 p = graphPoint(t, level, 0.0, vec2(x, 0.06 + 5.5 * level));
+      return vec3(p, 0.0);
     }
     vec3 worldDisplace(vec3 position, vec3 normal, WorldVertex v) {
       float t = clamp(position.y + 0.5, 0.0, 1.0);
@@ -249,12 +267,12 @@ never reaches past the grid's ends.
   uLevel and the beat, which check_grid holds still while it plays its
   tones and its levels. Never the spectrum: not one point of it - a
   jellyfish or a lamp glowing with texture(uSpectrumSlow, vec2(0.45, 0.5)),
-  which check_grid reads, looking closer, as the graph lit in the wrong
-  place - and not its average over a range either, which lights with every
-  level played: Jellyfish's jellies glowed with the midrange's average, swam
-  over the meadow, and read as the meadow standing 4 dB high. uBands.y is
-  that midrange. A column glows from its own frequency, at its own place,
-  and from nothing else.
+  which check_grid reads as the graph lit in the wrong place - and not its
+  average over a range either, which lights with every level played:
+  Jellyfish's jellies glowed with the midrange's average, swam over the
+  meadow, and read as the meadow standing 4 dB high. uBands.y is that
+  midrange. A column glows from its own frequency, at its own place, and
+  from nothing else.
 - The sky (scene.frag) is the hall or the night behind the row: a deep
   gradient, a soft glow low on the horizon that swells with the bass
   (uBands.x). It never draws the columns as well while the world plays
@@ -283,7 +301,9 @@ format describes, is how to go past a few hundred.
 ## A ridge or a waterfall
 
 A terrain node lays the spectrum's recent past over depth, the newest row at
-its far edge. Only the row at the axis's depth is on the grid; every row in
-front of it is drawn spread out by its distance. Such a scene can pass only
-when its depth is small against the camera's distance from it: build it,
-then let check_grid say, and prefer columns or a line when it does not.
+its far edge. Its rows are built by FluidEQ, not by a vertex file of yours,
+so none of them is solved: only the row at the axis's depth is on the grid,
+and every row in front of it is drawn spread out by its distance. Such a
+scene can pass only when its depth is small against the camera's distance
+from it: build it, then let check_grid say, and prefer columns or a line
+when it does not.

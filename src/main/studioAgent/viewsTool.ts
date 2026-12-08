@@ -83,9 +83,7 @@ export const stageViewLine = (shape: TStudioAgentShape): string =>
 export const VIEWS_SCHEMA = {
   ...LOOK_SCHEMA,
   properties: Object.fromEntries(
-    Object.entries(LOOK_SCHEMA.properties).filter(
-      ([key]) => key !== 'shape' && key !== 'closer',
-    ),
+    Object.entries(LOOK_SCHEMA.properties).filter(([key]) => key !== 'shape'),
   ),
 };
 
@@ -128,11 +126,6 @@ export const createViewsTool = <TOutcome>({
     if (Object.prototype.hasOwnProperty.call(args, 'shape')) {
       return failure(
         'look_at_views draws all three views and takes no shape. For one view, use look_at_scene.',
-      );
-    }
-    if (Object.prototype.hasOwnProperty.call(args, 'closer')) {
-      return failure(
-        'look_at_views takes no closer: one of its views is the Compact player, which has no grid to look closer at. For a closer look, use look_at_scene.',
       );
     }
     const request = readLookRequest(args);

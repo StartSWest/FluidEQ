@@ -62,14 +62,6 @@ import GenrePins, { useGenrePinSpots } from './GenrePins';
 import { useFluidEqContext } from '../utils/FluidEqContext';
 import LiveTraceCanvas from './LiveTraceCanvas';
 import ScenePlot from './ScenePlot';
-import GraphSceneZoomBar from './GraphSceneZoomBar';
-import { FOOT_WORD_LIFT } from './analysis/footWords';
-import {
-  bandsInWindow,
-  setGraphSceneZoom,
-  useGraphSceneWindow,
-} from './graphSceneZoom';
-import useGraphSceneZoomWheel from './useGraphSceneZoomWheel';
 import SceneTroubleState from './SceneTroubleState';
 import { useSceneTrouble } from './sceneTrouble';
 import {
@@ -218,18 +210,8 @@ const Chart = ({
     [svgHeight, padding],
   );
 
-  const chosenScene = useSceneLook();
-  const chosenSceneTrouble = useSceneTrouble();
-  const scene = livePicture ? undefined : chosenScene;
-  const sceneTrouble = livePicture ? undefined : chosenSceneTrouble;
-  const hasScene = Boolean(scene);
-
   // The range the View menu names with the grid on, trimmed to where records
-  // have sound with it off (`graphFrequencyRange`); over a graph scene, the
-  // stretch of it the listener is looking closer at (`graphSceneZoom.ts`).
-  const wholeRange = graphFrequencyRange(isGridHidden, frequencyRangeChoice);
-  const zoomLookId = scene?.graph ? scene.lookId : undefined;
-  const zoomWindow = useGraphSceneWindow(zoomLookId, wholeRange);
+  // have sound with it off (`graphFrequencyRange`).
   // Two gain axes: the EQ's own (`yScaleEq`), which compresses what is past
   // ±20 dB into the plot's ends so an output curve carried down by the
   // preamp is drawn whole, and the plain ±20 one the analyser and the scenes
@@ -240,13 +222,14 @@ const Chart = ({
       height: svgHeight,
       padding,
       drawingPadding,
-      frequencyRange: zoomWindow ?? wholeRange,
+      frequencyRange: graphFrequencyRange(isGridHidden, frequencyRangeChoice),
     });
-  const bandsInView = useMemo(
-    () => bandsInWindow(editablePoints, zoomWindow),
-    [editablePoints, zoomWindow],
-  );
 
+  const chosenScene = useSceneLook();
+  const chosenSceneTrouble = useSceneTrouble();
+  const scene = livePicture ? undefined : chosenScene;
+  const sceneTrouble = livePicture ? undefined : chosenSceneTrouble;
+  const hasScene = Boolean(scene);
   // Only to decide whether the level scale describes what is drawn; the
   // trace subscribes to the look itself and is not re-rendered from here.
   const chosenLook = useGraphLook();
@@ -339,13 +322,6 @@ const Chart = ({
     data.find((curve) => curve.id === 'EQ Response')?.line.gradientStops || [];
 
   const svgRef = useRef<SVGSVGElement>(null);
-  useGraphSceneZoomWheel({
-    svgRef,
-    lookId: zoomLookId,
-    range: wholeRange,
-    window: zoomWindow,
-    frequency: xScaleFreq,
-  });
   // The scale labels take dark ink where what is drawn behind them is bright
   // (`graphLabelInk.ts`).
   useEffect(() => {
@@ -479,38 +455,19 @@ const Chart = ({
           // A scene owns the whole plot and the 2D trace is not drawn under
           // it. The scene itself runs above the pages (`GraphScene`); the
           // plot says where it is and shows its loading.
-          <>
-            <ScenePlot
-              scene={scene}
-              width={width}
-              height={height}
-              spectrumRect={sceneSpectrumRect}
-              // Clear of the axes: their labels live in the padding inside the
-              // drawing, not in its margins.
-              inset={{
-                right: margins.right + drawingPadding.right,
-                bottom: margins.bottom + drawingPadding.bottom,
-              }}
-              isPartOfWindow={isPlotPartOfWindow}
-            />
-            {zoomLookId !== undefined && (
-              // The opposite corner from the scene's Reset view, and over the
-              // frequency names rather than on them: zoomed, the names are
-              // what says where the plot is looking.
-              <GraphSceneZoomBar
-                window={zoomWindow}
-                onAll={() => setGraphSceneZoom(zoomLookId, undefined)}
-                hint="graph.scene.zoomHint"
-                style={{
-                  left: margins.left + drawingPadding.left + 8,
-                  bottom:
-                    margins.bottom +
-                    drawingPadding.bottom +
-                    (isGridHidden ? 8 : FOOT_WORD_LIFT),
-                }}
-              />
-            )}
-          </>
+          <ScenePlot
+            scene={scene}
+            width={width}
+            height={height}
+            spectrumRect={sceneSpectrumRect}
+            // Clear of the axes: their labels live in the padding inside the
+            // drawing, not in its margins.
+            inset={{
+              right: margins.right + drawingPadding.right,
+              bottom: margins.bottom + drawingPadding.bottom,
+            }}
+            isPartOfWindow={isPlotPartOfWindow}
+          />
         ) : (
           <LiveTraceCanvas
             curves={liveCurves}
@@ -762,7 +719,7 @@ const Chart = ({
           isHidden={isLiveOutputForeground}
         />
         <BandLabels
-          points={bandsInView}
+          points={editablePoints}
           pins={genrePins?.pins}
           legend={legendPlace}
           bandSetReplacement={bandSetReplacement}
@@ -841,7 +798,7 @@ const Chart = ({
           plot's edge stood under "−40 dB" and its number read through it
           (Ivan, 2026-11-17: "the graph's nodes have to go above the dB
           labels"). */}
-        {bandsInView.map((point) => (
+        {editablePoints.map((point) => (
           <EditablePoint
             key={point.id}
             point={point}

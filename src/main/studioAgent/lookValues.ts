@@ -1,16 +1,13 @@
 import type { ISceneCamera } from '../../common/sceneCamera';
 import { SCENE_TAP_AGE_LIMIT_S } from '../../common/sceneUniformContract';
-import {
-  STUDIO_AGENT_CLOSER_HZ,
-  STUDIO_AGENT_CLOSER_TIMES,
-  type IStudioAgentCloser,
-  type IStudioAgentPointer,
-  type IStudioAgentTap,
+import type {
+  IStudioAgentPointer,
+  IStudioAgentTap,
 } from '../../common/studioAgent';
 
 /**
- * The small objects a look may carry - a camera, a pointer, a tap, a closer
- * look - each read as a stranger's (`lookRequest.ts`): no key the tool does
+ * The small objects a look may carry - a camera, a pointer, a tap - each
+ * read as a stranger's (`lookRequest.ts`): no key the tool does
  * not name, every number finite and inside its range, or nothing at all.
  */
 
@@ -34,10 +31,6 @@ const TAP_RANGES = {
   x: [0, 1],
   y: [0, 1],
   seconds: [0, SCENE_TAP_AGE_LIMIT_S],
-} as const;
-const CLOSER_RANGES = {
-  hz: STUDIO_AGENT_CLOSER_HZ,
-  times: STUDIO_AGENT_CLOSER_TIMES,
 } as const;
 
 /**
@@ -120,12 +113,4 @@ export const readTap = (value: unknown): IStudioAgentTap | undefined => {
     return undefined;
   }
   return { x: read.x, y: read.y, seconds: read.seconds };
-};
-
-export const readCloser = (value: unknown): IStudioAgentCloser | undefined => {
-  const read = readNumbers(value, CLOSER_RANGES, ['hz', 'times']);
-  if (!read || read.hz === undefined || read.times === undefined) {
-    return undefined;
-  }
-  return { hz: read.hz, times: read.times };
 };

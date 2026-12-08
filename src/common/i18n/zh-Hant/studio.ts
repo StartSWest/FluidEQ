@@ -247,9 +247,9 @@ const studio = {
   'studio.publish.gridStopped': '已停止',
   'studio.publish.gridUnchecked': '未檢查',
   'studio.publish.gridCheckingLine':
-    '每個音調和每個電平都會播放給場景，並在圖表和它的 dB 刻度上找出位置：每個面板、每個範圍、放大後的畫面，以及調低波形後的畫面。',
+    '每個音調和每個電平都會播放給場景，並在圖表和它的 dB 刻度上找出位置：每個面板、每個範圍，以及調低波形後的畫面。',
   'studio.publish.gridPassedLine':
-    '每個音調都落在自己的線上，每個電平都落在 dB 刻度上：每個面板、每個範圍、放大後的畫面，以及調低波形後的畫面都是。',
+    '每個音調都落在自己的線上，每個電平都落在 dB 刻度上：每個面板、每個範圍，以及調低波形後的畫面都是。',
   'studio.publish.gridStoppedLine': '圖表場景要檢查過才會發佈。',
   'studio.publish.gridUncheckedLine':
     '這台電腦無法繪製檢查。場景仍可在沒有檢查的情況下發佈。',
@@ -281,7 +281,6 @@ const studio = {
   'studio.publish.gridFixHint':
     '場景的聊天可以執行同樣的檢查並修正它。場景每次改變，檢查都會自動重新執行。',
   'studio.publish.gridOnGraph': 'EQ 圖表',
-  'studio.publish.gridCloser': '在 {hz} 放大 {times}×',
   'studio.publish.gridStop': '停止',
   'studio.publish.gridCheck': '檢查',
   'studio.publish.gridAgain': '重新檢查',
@@ -454,8 +453,6 @@ const studio = {
   'studio.stage.ultraWholeHint': '將應用程式後面的部分也以原亮度顯示',
   'studio.stage.resize': '拖曳以調整預覽大小',
   'studio.stage.zoomHint': 'Ctrl + 滾輪縮放；按住空白鍵拖曳即可移動',
-  'studio.stage.sceneZoomHint':
-    'Ctrl + Shift + 滾輪縮放場景的頻率；Shift + 滾輪左右移動',
   'studio.stage.startTitle': '您的場景在這裡播放',
   'studio.stage.startBody':
     '啟動一個專案，FluidEQ 會建立其資料夾，其中包含已移動的場景。你的人工智慧會從那裡改變它。',

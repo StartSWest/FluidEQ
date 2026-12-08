@@ -92,9 +92,6 @@ const eq = {
   'graph.view.normal': '檢視',
   'graph.view.fullscreen': '全螢幕',
   'graph.scene.resetView': '重設檢視',
-  'graph.scene.zoomAll': '顯示全部',
-  'graph.scene.zoomHint':
-    'Ctrl+捲動或雙指縮放：縮放頻率 · Shift+捲動：左右移動',
   'graph.contents.everything': '全部',
   'graph.contents.waveCurves': '波形與曲線',
   'graph.contents.layers': '波形上的圖層',

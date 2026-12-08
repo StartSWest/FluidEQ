@@ -247,9 +247,9 @@ const studio = {
   'studio.publish.gridStopped': '已停止',
   'studio.publish.gridUnchecked': '未检查',
   'studio.publish.gridCheckingLine':
-    '每个音调和每个电平都会播放给场景，并在图表和它的 dB 刻度上找出位置：每个面板、每个范围、放大后的画面，以及调低波形后的画面。',
+    '每个音调和每个电平都会播放给场景，并在图表和它的 dB 刻度上找出位置：每个面板、每个范围，以及调低波形后的画面。',
   'studio.publish.gridPassedLine':
-    '每个音调都落在自己的线上，每个电平都落在 dB 刻度上：每个面板、每个范围、放大后的画面，以及调低波形后的画面都是。',
+    '每个音调都落在自己的线上，每个电平都落在 dB 刻度上：每个面板、每个范围，以及调低波形后的画面都是。',
   'studio.publish.gridStoppedLine': '图表场景要检查过才会发布。',
   'studio.publish.gridUncheckedLine':
     '这台电脑无法绘制检查。场景仍可在没有检查的情况下发布。',
@@ -281,7 +281,6 @@ const studio = {
   'studio.publish.gridFixHint':
     '场景的聊天可以运行同样的检查并修正它。场景每次改变，检查都会自动重新运行。',
   'studio.publish.gridOnGraph': 'EQ 图表',
-  'studio.publish.gridCloser': '在 {hz} 放大 {times}×',
   'studio.publish.gridStop': '停止',
   'studio.publish.gridCheck': '检查',
   'studio.publish.gridAgain': '重新检查',
@@ -466,8 +465,6 @@ const studio = {
   'studio.stage.ultraWholeHint': '把应用后面的部分也按原亮度显示',
   'studio.stage.resize': '拖动可调整预览大小',
   'studio.stage.zoomHint': 'Ctrl + 滚轮缩放；按住空格键拖动即可移动',
-  'studio.stage.sceneZoomHint':
-    'Ctrl + Shift + 滚轮缩放场景的频率；Shift + 滚轮左右移动',
   'studio.stage.startTitle': '你的场景在这里播放',
   'studio.stage.startBody':
     '新建一个项目，FluidEQ 会为它准备好文件夹，里面已有一个会动的场景。之后由你的 AI 来修改它。',

@@ -136,31 +136,6 @@ export interface IStudioAgentTap {
 }
 
 /**
- * A graph scene looked at closer, as a listener does with Ctrl and the
- * wheel: the graph's default span narrowed `times` over about `hz`, the band
- * in the graph's own gutters, and the grid's frequency lines drawn over the
- * picture so a peak can be read against the line of its frequency.
- */
-export interface IStudioAgentCloser {
-  hz: number;
-  times: number;
-}
-
-/**
- * How much closer: the graph zooms to an octave at most
- * (`graphSceneZoom.ts`), and its default span is eleven.
- */
-export const STUDIO_AGENT_CLOSER_TIMES: readonly [number, number] = [1, 10];
-export const STUDIO_AGENT_CLOSER_HZ: readonly [number, number] = [20, 20000];
-
-/** The panels a graph zooms on, and so the shapes a closer look is drawn in. */
-export const STUDIO_AGENT_CLOSER_SHAPES: readonly TStudioAgentShape[] = [
-  'graph',
-  'ultra-wide-graph',
-  'full-screen',
-];
-
-/**
  * What the music was doing at a picture's instant, as the scene heard it:
  * uRhythm, uDrums and uSong, and the older readings beside them. An AI
  * tuning a dance can then tell which pose belongs to which part of the beat.
@@ -243,8 +218,6 @@ export interface IStudioAgentDrawAsk {
    * tone in every case the grid check draws (`studioGridCheck.ts`).
    */
   grid?: true;
-  /** The picture as a closer look at the graph shows it, grid drawn over. */
-  closer?: IStudioAgentCloser;
 }
 
 /**
@@ -286,8 +259,6 @@ export type TStudioAgentDrawAnswer =
       world?: IWorldReport;
       /** Where each grid tone lit, when the ask was check_grid's. */
       grid?: IGridCaseReading[];
-      /** The plot's lowest and highest frequency, for a closer look. */
-      closerSpan?: readonly [number, number];
     }
   | TStudioAgentDrawFailure;
 

@@ -272,9 +272,9 @@ const studio = {
   'studio.publish.gridStopped': 'रोकी गई',
   'studio.publish.gridUnchecked': 'जाँची नहीं गई',
   'studio.publish.gridCheckingLine':
-    'हर टोन और हर स्तर सीन को सुनाया जाता है और ग्राफ़ और उसके dB स्केल पर खोजा जाता है: हर पैनल पर, हर दायरे में, पास से और तरंग नीची करके।',
+    'हर टोन और हर स्तर सीन को सुनाया जाता है और ग्राफ़ और उसके dB स्केल पर खोजा जाता है: हर पैनल पर, हर दायरे में और तरंग नीची करके।',
   'studio.publish.gridPassedLine':
-    'हर टोन अपनी रेखा पर और हर स्तर dB स्केल पर पड़ता है: हर पैनल पर, हर दायरे में, पास से और तरंग नीची करके।',
+    'हर टोन अपनी रेखा पर और हर स्तर dB स्केल पर पड़ता है: हर पैनल पर, हर दायरे में और तरंग नीची करके।',
   'studio.publish.gridStoppedLine':
     'ग्राफ़ सीन जाँच के बाद ही प्रकाशित होता है।',
   'studio.publish.gridUncheckedLine':
@@ -308,7 +308,6 @@ const studio = {
   'studio.publish.gridFixHint':
     'सीन की चैट यही जाँच चला सकती है और इसे ठीक कर सकती है। सीन बदलते ही जाँच अपने आप फिर से चलती है।',
   'studio.publish.gridOnGraph': 'EQ ग्राफ़',
-  'studio.publish.gridCloser': '{hz} पर {times}× पास से',
   'studio.publish.gridStop': 'रोकें',
   'studio.publish.gridCheck': 'जाँचें',
   'studio.publish.gridAgain': 'फिर से जाँचें',
@@ -517,8 +516,6 @@ const studio = {
   'studio.stage.resize': 'प्रीव्यू का आकार बदलने के लिए खींचें',
   'studio.stage.zoomHint':
     'Ctrl + व्हील से ज़ूम करें; घुमाने के लिए Space दबाए रखें और खींचें',
-  'studio.stage.sceneZoomHint':
-    'Ctrl + Shift + व्हील से सीन की आवृत्तियाँ ज़ूम करें; Shift + व्हील से उनमें आगे-पीछे जाएँ',
   'studio.stage.startTitle': 'आपका सीन यहाँ चलेगा',
   'studio.stage.startBody':
     'प्रोजेक्ट बनाइए, और FluidEQ उसका फ़ोल्डर एक ऐसे सीन के साथ तैयार कर देगा जो पहले से चलता है। वहाँ से आपका AI उसे बदलता है।',

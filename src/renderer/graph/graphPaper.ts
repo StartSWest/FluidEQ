@@ -9,12 +9,7 @@ it under the terms of the GNU General Public License version 3 or later.
 import type { NumberValue, ScaleLinear, ScaleLogarithmic } from 'd3';
 import { MAX_GAIN, MIN_GAIN } from 'common/constants';
 import type { ILiveCurveData, IMarginLike } from './ChartController';
-import {
-  decadeSteps,
-  finenessFor,
-  isOneTwoFive,
-  isWholeStep,
-} from './frequencyGrid';
+import { decadeSteps, isOneTwoFive } from './frequencyGrid';
 import {
   LIVE_FULL_SCALE_DB,
   MAX_FREQUENCY,
@@ -320,10 +315,6 @@ const ESTIMATED_ROOM: IFrequencyLabelRoom = {
  * "16k Hz" reached 40px from the right edge and "−80 dB" took 54, so at
  * 2560px the two ran into each other (Ivan, 2026-11-17: "things not good on
  * those numbers").
- *
- * A span ruled finer (a graph scene's plot looking closer) offers every whole
- * step after the 3s and 4s, then the halves, then the tenths, so a plot from
- * 1 to 2 kHz still names its lines.
  */
 export const frequencyLabelTicksFor = (
   frequency: ScaleLogarithmic<number, number>,
@@ -331,26 +322,16 @@ export const frequencyLabelTicksFor = (
 ): number[] => {
   const [low, high] = frequency.domain().map(Number);
   const [left, right] = frequency.range().map(Number);
-  const fineness = finenessFor(low, high);
-  const steps = decadeSteps(low, high, fineness);
-  const hzWhere = (is: (step: number) => boolean) =>
-    steps.filter(({ step }) => is(step)).map(({ hz }) => hz);
-  const named = hzWhere(isOneTwoFive);
-  if (high <= 20000 && low < 16000 && fineness === 1) {
+  const steps = decadeSteps(low, high);
+  const named = steps
+    .filter(({ step }) => isOneTwoFive(step))
+    .map(({ hz }) => hz);
+  if (high <= 20000 && low < 16000) {
     named.push(16000);
   }
-  const extra = hzWhere((step) => step === 3 || step === 4);
-  if (fineness !== 1) {
-    // Tier by tier, so the names run in a series (1.2k, 1.4k, 1.6k) rather
-    // than wherever the first fitted (1.2k, 1.3k, 2.2k, 2.7k).
-    const tenth = (step: number) => Math.round(step * 10) % 10;
-    extra.push(
-      ...hzWhere((step) => isWholeStep(step) && step > 5),
-      ...hzWhere((step) => tenth(step) === 5),
-      ...hzWhere((step) => tenth(step) !== 0 && tenth(step) % 2 === 0),
-      ...hzWhere((step) => tenth(step) % 2 === 1 && tenth(step) !== 5),
-    );
-  }
+  const extra = steps
+    .filter(({ step }) => step === 3 || step === 4)
+    .map(({ hz }) => hz);
   const boxOf = (hz: number) => {
     const x = Number(frequency(hz));
     const half = room.nameWidth(hz) / 2;

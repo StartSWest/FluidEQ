@@ -285,7 +285,6 @@ export const createStudioAgentDoor = ({
       // stage (`sceneDaylight.ts`), and would draw over the slider's value.
       ...(chosenDaylight === undefined ? {} : { daylight: chosenDaylight }),
       ...(request.grid ? { grid: true } : {}),
-      ...(request.closer ? { closer: request.closer } : {}),
     });
     if (answer === 'no-window') {
       return { ok: false, reason: 'no-window' };

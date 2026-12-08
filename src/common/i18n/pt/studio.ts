@@ -275,9 +275,9 @@ const studio = {
   'studio.publish.gridStopped': 'Interrompida',
   'studio.publish.gridUnchecked': 'Não verificada',
   'studio.publish.gridCheckingLine':
-    'Cada tom e cada nível é tocado para a cena e procurado no gráfico e na sua escala em dB: em cada painel, em cada faixa, de perto e com a onda abaixada.',
+    'Cada tom e cada nível é tocado para a cena e procurado no gráfico e na sua escala em dB: em cada painel, em cada faixa e com a onda abaixada.',
   'studio.publish.gridPassedLine':
-    'Cada tom cai na sua linha e cada nível na escala em dB: em cada painel, em cada faixa, de perto e com a onda abaixada.',
+    'Cada tom cai na sua linha e cada nível na escala em dB: em cada painel, em cada faixa e com a onda abaixada.',
   'studio.publish.gridStoppedLine':
     'Uma cena de gráfico é publicada depois de verificada.',
   'studio.publish.gridUncheckedLine':
@@ -311,7 +311,6 @@ const studio = {
   'studio.publish.gridFixHint':
     'O chat da cena pode fazer esta mesma verificação e corrigir. A verificação roda de novo sozinha sempre que a cena muda.',
   'studio.publish.gridOnGraph': 'Gráfico do EQ',
-  'studio.publish.gridCloser': '{times}× mais perto em {hz}',
   'studio.publish.gridStop': 'Parar',
   'studio.publish.gridCheck': 'Verificar',
   'studio.publish.gridAgain': 'Verificar de novo',
@@ -523,8 +522,6 @@ const studio = {
   'studio.stage.resize': 'Arraste para redimensionar a prévia',
   'studio.stage.zoomHint':
     'Ctrl + roda para zoom; segure a barra de espaço e arraste para mover',
-  'studio.stage.sceneZoomHint':
-    'Ctrl + Shift + roda para ampliar as frequências da cena; Shift + roda para deslocar',
   'studio.stage.startTitle': 'Sua cena aparece aqui',
   'studio.stage.startBody':
     'Crie um projeto e o FluidEQ prepara a pasta dele com uma cena que já se mexe. Sua IA a muda a partir daí.',

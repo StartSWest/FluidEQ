@@ -92,12 +92,10 @@ const percent = (share: number) => `${Math.round(share * 100)}%`;
 const waveName = ({ height, position }: ISceneWave) =>
   `the wave's height at ${percent(height)}${position > 0 ? ` and its position at ${percent(position)}` : ''}`;
 
-const placeOf = ({ shape, range, closer, wave }: IGridCase) => {
+const placeOf = ({ shape, range, wave }: IGridCase) => {
   const span = `${hzName(range[0])}-${hzName(range[1])}`;
   const panel = PANEL_NAMES[shape] ?? shape;
-  const where = closer
-    ? `${panel}, looking ${closer.times} times closer about ${hzName(closer.hz)} (${span} across)`
-    : `${panel}, ${span} across`;
+  const where = `${panel}, ${span} across`;
   return wave ? `${where}, with ${waveName(wave)}` : where;
 };
 
@@ -234,17 +232,10 @@ const hints = (verdict: IGridVerdict, pack: IScenePack): string[] => {
   const lines: string[] = [];
   // Across first: a lowered wave moves the band, never the frequencies.
   const across = (c: IGridCaseVerdict) => c.diagnosis === 'pass';
-  const whole = verdict.cases.filter(
-    ({ case: place }) => !place.closer && !place.wave,
-  );
-  const closer = verdict.cases.filter(({ case: place }) => place.closer);
+  const whole = verdict.cases.filter(({ case: place }) => !place.wave);
   if (verdict.cases.every(({ diagnosis }) => diagnosis === 'dark')) {
     lines.push(
       'No tone lit anything anywhere: the scene does not draw the spectrum along the width. A graph scene draws each frequency at mix(r.x, r.y, u) (A GRAPH SCENE).',
-    );
-  } else if (whole.every(across) && closer.some((c) => !across(c))) {
-    lines.push(
-      'It stands on its lines across the whole span and comes off them looking closer: the spectrum is placed by the panel, or r is clamped into 0..1. Place every frequency by r alone.',
     );
   } else if (
     whole.length > 0 &&
@@ -252,7 +243,7 @@ const hints = (verdict: IGridVerdict, pack: IScenePack): string[] => {
     whole.slice(1).some((c) => !across(c))
   ) {
     lines.push(
-      "Right on the EQ graph and wrong on other panels: the scene places frequencies by the graph's proportions. Use r.x and r.y, never fixed fractions of the panel.",
+      "Right on the EQ graph and wrong on other panels or spans: the scene places frequencies by the graph's proportions, or clamps r into 0..1. Place every frequency by r.x and r.y alone, never by fixed fractions of the panel.",
     );
   }
   lines.push(...heightHints(verdict, pack));
@@ -280,12 +271,12 @@ export const gridText = (verdict: IGridVerdict, pack: IScenePack): string => {
     ? 'how far each tone lit from its line on the grid (Across) and how high each level stood against its line on the dB scale (Heights)'
     : 'how far each tone lit from its line on the grid';
   const head = verdict.ok
-    ? `check_grid PASSES: in all ${verdict.cases.length} places - every panel a graph is drawn on, every span of the graph's View menu, looking closer at the bass, the low mids, the middle and the treble${heights ? ', and with the wave lowered' : ''} - ${passed}.`
+    ? `check_grid PASSES: in all ${verdict.cases.length} places - every panel a graph is drawn on, every span of the graph's View menu${heights ? ', and with the wave lowered and lifted' : ''} - ${passed}.`
     : `check_grid FAILS in ${failed} of ${verdict.cases.length} places. Each line is a place the scene was drawn, ${read}. Fix the cause, save, and run check_grid again until it passes: FluidEQ will not publish a graph scene that fails it.`;
   const tail =
     verdict.ok && !pack.graph
       ? [
-          'pack.json does not mark this scene "graph": true yet: add it, so the listener can look closer and the scene follows the grid.',
+          'pack.json does not mark this scene "graph": true yet: add it, so FluidEQ fits it to the grid and holds it there.',
         ]
       : [];
   return [
@@ -303,7 +294,7 @@ export const createGridTool = <TOutcome>({
   name: 'check_grid',
   title: 'Check the scene against the grid',
   description:
-    "Checks that a graph scene draws every frequency over the EQ graph's grid line for it, and every level at its height on the dB scale beside the graph. It plays the scene pure tones from 50 Hz to 10 kHz, one at a time, and finds where the scene lights up for each; then the whole spectrum at 0, -15 and -30 dB, and finds how high the scene rises for each - on every panel a graph is drawn on, at every span of the graph's View menu, looking closer at four stretches of frequencies, and with the wave lowered to half. It says per place how far each tone lit from its line and each level stood from its height, whether the whole layout is shifted, stretched, too low or squashed, and what that pattern usually means. Run it on a graph scene (\"graph\": true in pack.json) after any change to where or how high the spectrum is drawn, and before you call it done: FluidEQ will not publish a graph scene that fails it. It takes look_at_scene's sliders, palettes, colours and wave, changes nothing, and takes a little while, since the scene is built again for every tone and level.",
+    "Checks that a graph scene draws every frequency over the EQ graph's grid line for it, and every level at its height on the dB scale beside the graph. It plays the scene pure tones from 50 Hz to 10 kHz, one at a time, and finds where the scene lights up for each; then the whole spectrum at 0, -15 and -30 dB, and finds how high the scene rises for each - on every panel a graph is drawn on, at every span of the graph's View menu, and with the wave lowered and lifted. It says per place how far each tone lit from its line and each level stood from its height, whether the whole layout is shifted, stretched, too low or squashed, and what that pattern usually means. Run it on a graph scene (\"graph\": true in pack.json) after any change to where or how high the spectrum is drawn, and before you call it done: FluidEQ will not publish a graph scene that fails it. It takes look_at_scene's sliders, palettes, colours and wave, changes nothing, and takes a little while, since the scene is built again for every tone and level.",
   inputSchema: GRID_SCHEMA,
   annotations: {
     readOnlyHint: true,

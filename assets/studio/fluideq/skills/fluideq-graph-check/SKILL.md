@@ -1,13 +1,13 @@
 ---
 name: fluideq-graph-check
-description: Proving a FluidEQ graph scene stands on the EQ grid and its dB scale - running check_grid, reading its thirteen places, the fix for each verdict across and in height, and looking closer with look_at_scene's closer. Load before you say a graph scene is done, whenever check_grid fails, and whenever the member says the bars miss the grid or the dB numbers, or lowering the wave or zooming breaks it.
+description: Proving a FluidEQ graph scene stands on the EQ grid and its dB scale - running check_grid, reading its nine places and the fix for each verdict across and in height. Load before you say a graph scene is done, whenever check_grid fails, and whenever the member says the bars miss the grid or the dB numbers, or lowering the wave or changing the span breaks it.
 ---
 
 # Proving a graph scene is on the grid and on its scale
 
 A graph scene is right when the grid measures it: a tone at 1 kHz lights the
-scene over the grid's 1 kHz line and nowhere else, at every panel, every
-span and as close as the listener looks, and the whole spectrum played at
+scene over the grid's 1 kHz line and nowhere else, on every panel and at
+every span, and the whole spectrum played at
 -15 dB raises it to the -15 line of the dB scale beside the graph, with the
 wave full or lowered. That is measured, never judged from a picture, by
 check_grid - the same check FluidEQ runs before it publishes a graph scene.
@@ -30,14 +30,11 @@ It plays the scene pure tones at 50, 100, 200 and 500 Hz and 1, 2, 5 and
 10 kHz, one at a time, with the level and the bands held still, and finds
 where the picture lights up for each. Then it plays the whole spectrum at
 0, -15 and -30 dB, one level at a time, and finds how high the picture
-changed for each. It does both in thirteen places:
+changed for each. It does both in nine places:
 
 - the four panels a graph is drawn on - the EQ graph, the ultra-wide graph,
   the Compact player's picture and full screen - at the graph's usual span;
 - the graph at each other span of its View menu;
-- looking closer, as a listener does with Ctrl and the wheel: four times
-  about 70 Hz, five times about 316 Hz, four times about 1 kHz and three
-  and a half times about 6 kHz;
 - the EQ graph with the wave's height at half, standing on the bottom and
   lifted half way: the dB scale moves and shrinks with the wave, and the
   scene has to follow it.
@@ -71,11 +68,10 @@ Each place that fails says how, tone by tone (Across) and level by level
   belongs, 20 kHz taken as 1 of a range that ends at 16 kHz); a world's
   "axis" whose two points are not where its row's 20 Hz and 20 kHz stand.
 - OFF - some tones right and others not. The axis bends or is drawn
-  unevenly: a curve, a warp, a camera turned more than a third of a turn
-  from facing the row (FluidEQ stands up and squares only a camera nearer
-  than that), columns
-  nearer or further than the axis and off the camera's line through their
-  frequency, or a bar count that changes where the tones lie. Or a soft
+  unevenly: a curve, a warp, or in a world columns, their tops or a line
+  placed by the world's own numbers instead of solved onto their lines
+  through the camera (fluideq-graph-3d, On the grid and on the dB scale),
+  or a bar count that changes where the tones lie. Or a soft
   layer - a fog, a haze - read from the spectrum at coarse steps: half an
   octave apart put a tone up to 0.28 octave off; a quarter octave, each step
   read wide, keeps it on.
@@ -102,12 +98,13 @@ Heights, each level with the dB it stood at:
 
 And the patterns across places, which check_grid names as well:
 
-- Right across the whole span, wrong looking closer: the scene is placed by
-  the panel, or r is clamped into 0..1, or it fades or stops at the panel's
-  sides. Place every frequency by r alone; let the band run past the panel.
-  Or scenery - a sky, a creature, a lamp - glows with one point of the
-  spectrum and is read as the graph lit in the wrong place: let it answer
-  uBands, uLevel and the beat, which this check holds still.
+- Right on the usual span, wrong on 20 Hz to 16 kHz: r is clamped into
+  0..1, or the scene fades or stops at the panel's sides. Place every
+  frequency by r alone; let the band run past the panel.
+- One tone lit in the wrong place on every panel: scenery - a sky, a
+  creature, a lamp - glows with one point of the spectrum and is read as
+  the graph: let it answer uBands, uLevel and the beat, which this check
+  holds still.
 - Heights right with the wave full and wrong with it lowered: heights,
   glows or outlines sized by the panel instead of by the band (r.w - r.z).
 - Right on the EQ graph, wrong on the other panels: frequencies placed by
@@ -115,25 +112,14 @@ And the patterns across places, which check_grid names as well:
   and r.y.
 - A 3D world with no "axis": the lens cannot be fitted. Name the two points.
 
-## Looking closer yourself
+## Looking at it yourself
 
 check_grid measures; a picture shows whether it still looks finished.
-look_at_scene's "closer" draws the graph the way a listener sees it after
-Ctrl and the wheel, with the grid's lines over it:
-
-    { "shape": "graph", "closer": { "hz": 1000, "times": 4 } }
-
-Look at the bass, the middle and the treble, four to eight times closer.
-Bars should have split into narrower bars and kept their gaps, a line
-should be a smooth curve - not a chain of straight pieces - with its
-thickness and glow the same pixels as before, and nothing should have
-blown up into a blur or a blocky staircase. A world's columns widen with
-the grid's spacing and keep their height, and its scenery widens with them
-unless its shape must hold. If not, the fluideq-graph skill (or
-fluideq-graph-3d) has why: sizes given in uv instead of pixels, the
-spectrum read with straight lines between its points, one bar count for
-every zoom, or a balloon or statue stretched past recognition that should
-narrow itself, as the 3D skill shows.
+look_at_views draws the scene on its panels: bars should keep their gaps and a line should be a smooth curve - not a
+chain of straight pieces - with the same thickness and glow on the small
+panel as in full screen. If not, the fluideq-graph skill has why: sizes
+given in uv instead of pixels, or the spectrum read with straight lines
+between its points.
 
 ## When it will not pass
 

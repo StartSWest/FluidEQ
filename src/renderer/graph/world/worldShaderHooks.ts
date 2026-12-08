@@ -96,9 +96,7 @@ vec3 worldTerrainNormal(vec2 at) {
  * here: a hook that reads it declares it itself, as Glacier's tubes,
  * Galaxy's arms and Hyperdrive's metal always have. Declaring it here too
  * made each of those a redefinition, and the three worlds failed to compile
- * and played their skies (2026-12-07). A hook declaring it also compiles on
- * every FluidEQ before the closer look, where the band never runs past the
- * panel and `max(1.0, uSpectrumRect.y - uSpectrumRect.x)` is 1.
+ * and played their skies (2026-12-07).
  */
 const CONTRACT_UNIFORMS = `
 uniform float uTime;

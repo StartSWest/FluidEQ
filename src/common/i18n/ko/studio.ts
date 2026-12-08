@@ -269,9 +269,9 @@ const studio = {
   'studio.publish.gridStopped': '중지됨',
   'studio.publish.gridUnchecked': '확인 안 됨',
   'studio.publish.gridCheckingLine':
-    '각 톤과 각 레벨을 장면에 들려주고 그래프와 dB 눈금에서 찾습니다. 모든 패널, 모든 범위, 확대한 화면, 파형을 낮춘 화면에서 확인합니다.',
+    '각 톤과 각 레벨을 장면에 들려주고 그래프와 dB 눈금에서 찾습니다. 모든 패널, 모든 범위, 파형을 낮춘 화면에서 확인합니다.',
   'studio.publish.gridPassedLine':
-    '모든 톤이 제 선 위에, 모든 레벨이 dB 눈금 위에 놓입니다. 모든 패널, 모든 범위, 확대한 화면, 파형을 낮춘 화면에서도 마찬가지입니다.',
+    '모든 톤이 제 선 위에, 모든 레벨이 dB 눈금 위에 놓입니다. 모든 패널, 모든 범위, 파형을 낮춘 화면에서도 마찬가지입니다.',
   'studio.publish.gridStoppedLine':
     '그래프 장면은 확인을 마친 뒤에 게시됩니다.',
   'studio.publish.gridUncheckedLine':
@@ -305,7 +305,6 @@ const studio = {
   'studio.publish.gridFixHint':
     '장면의 채팅이 같은 확인을 실행하고 고칠 수 있습니다. 장면이 바뀔 때마다 확인이 자동으로 다시 실행됩니다.',
   'studio.publish.gridOnGraph': 'EQ 그래프',
-  'studio.publish.gridCloser': '{hz}에서 {times}× 확대',
   'studio.publish.gridStop': '중지',
   'studio.publish.gridCheck': '확인',
   'studio.publish.gridAgain': '다시 확인',
@@ -505,8 +504,6 @@ const studio = {
   'studio.stage.resize': '미리보기 크기를 조정하려면 드래그하세요.',
   'studio.stage.zoomHint':
     'Ctrl + 휠로 확대/축소, Space를 누른 채 드래그해 이동',
-  'studio.stage.sceneZoomHint':
-    'Ctrl + Shift + 휠로 장면의 주파수 확대/축소, Shift + 휠로 좌우 이동',
   'studio.stage.startTitle': '여기서 장면이 재생됩니다.',
   'studio.stage.startBody':
     '프로젝트를 시작하면 FluidEQ가 이미 움직이는 장면이 포함된 폴더를 만듭니다. 당신의 AI가 거기에서 그것을 변경합니다.',

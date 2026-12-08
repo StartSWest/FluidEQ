@@ -62,14 +62,11 @@ const readCase = (raw: unknown): IGridCaseReading | undefined => {
   }
   const range = readPair(reading.range);
   const rect = reading.spectrumRect;
-  const closer = fields(reading.closer);
   if (
     !range ||
     !Array.isArray(rect) ||
     rect.length !== 4 ||
     !rect.every(finite) ||
-    (reading.closer !== undefined &&
-      !(closer && positive(closer.hz) && positive(closer.times))) ||
     !Array.isArray(reading.tones) ||
     reading.tones.length === 0 ||
     reading.tones.length > MOST_TONES
@@ -83,9 +80,6 @@ const readCase = (raw: unknown): IGridCaseReading | undefined => {
   return {
     shape: reading.shape,
     range,
-    ...(closer && positive(closer.hz) && positive(closer.times)
-      ? { closer: { hz: closer.hz, times: closer.times } }
-      : {}),
     spectrumRect: [rect[0], rect[1], rect[2], rect[3]],
     tones,
   };

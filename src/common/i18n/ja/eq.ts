@@ -115,9 +115,6 @@ const eq: Partial<Dictionary> = {
   'graph.view.normal': '表示',
   'graph.view.fullscreen': '全画面',
   'graph.scene.resetView': '視点をリセット',
-  'graph.scene.zoomAll': 'すべて表示',
-  'graph.scene.zoomHint':
-    'Ctrl+ホイールまたはピンチ: 周波数を拡大 · Shift+ホイール: 左右に移動',
   'graph.contents.everything': 'すべて',
   'graph.contents.waveCurves': '波形とカーブ',
   'graph.contents.layers': '波形上のレイヤー',

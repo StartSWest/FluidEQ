@@ -25,7 +25,6 @@ import { createSongTool } from './songTool';
 import { createWatchTool, type IWatchPictures } from './watchTool';
 import windowColourLines from './windowColourLines';
 import compileNoteLines from './compileNoteLines';
-import closerLines from './closerLines';
 
 /**
  * The two tools the Studio's agent door offers: look at the scene, and hear
@@ -335,7 +334,6 @@ const describe = (
   const lines = [
     `${nameOf(pack)} (id ${pack.id}, version ${pack.version}), drawn by FluidEQ on this computer's GPU exactly as it plays: ${answer.width}x${answer.height} (${request.shape}), ${heard}.`,
     ...worldLines(answer.world),
-    ...closerLines(request.closer, answer.closerSpan),
     `The member's wave: height ${wave.height}, position ${wave.position}, so uSpectrumRect was (${answer.spectrumRect.map((edge) => Number(edge.toFixed(3))).join(', ')}).`,
     slidersLine(pack, request.sliders),
     ...palettesLine(pack),

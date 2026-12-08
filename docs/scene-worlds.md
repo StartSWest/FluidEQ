@@ -89,10 +89,9 @@ what looks designed from every angle it reaches.
 
 A pack marked `"graph": true` (`src/common/sceneGraph.ts`) draws each
 frequency over the EQ graph's grid line for it: bars, columns or a line laid
-out along the spectrum. FluidEQ draws its grid on top of the scene, lets the
-listener look closer at the frequencies (Ctrl and the wheel over the graph,
-`src/renderer/graph/graphSceneZoom.ts`), and keeps the viewer's camera from
-turning sideways or zooming; looking down stays, where `camera` allows it.
+out along the spectrum. FluidEQ draws its grid on top of the scene, and
+keeps the viewer's camera from turning sideways or zooming; looking down
+stays, where `camera` allows it.
 
 A world says where its line runs with `axis`
 (`src/common/sceneWorldAxis.ts`):
@@ -104,43 +103,25 @@ A world says where its line runs with `axis`
 `from` is where 20 Hz stands and `to` where 20 kHz does, in world units,
 with the frequencies between them evenly in octaves (`u` along the line, as
 `spec(u)` reads them). Every frame, after the camera's own formulas and the
-viewer's tilt, FluidEQ stands the camera upright where it is, facing the line
-square and level, then shifts and magnifies the lens so the two ends land on
-the graph's 20 Hz and 20 kHz (`src/renderer/graph/world/worldGraphFit.ts`):
-how far away the camera stands and how wide its `fov` is stop mattering to
-the grid. The camera's look down becomes a shift of the lens, so the line
-stays at the height on screen the camera framed it at; its roll is dropped.
-In every view of the whole graph the picture is magnified alike, so nothing
-is squashed; the magnification stays between a sixteenth and sixteen times.
-Looking closer at the frequencies spreads the world across with them and
-keeps its height, as the grid's level scale stays: a closer look shows a
-world wider, never taller, so what rises with the music stays in the
-picture. The band then runs past the panel's sides by
-`max(1.0, uSpectrumRect.y - uSpectrumRect.x)`, which is 1 in every view of
-the whole graph; a piece of scenery that should keep its shape (a balloon, a
-tree) narrows itself by that much in its `worldDisplace`, and its place still
-spreads with the rest. Every material is handed `uSpectrumRect`, but the
-contract does not declare it: a hook that reads it declares
-`uniform vec4 uSpectrumRect;` itself, as Glacier's, Galaxy's and
-Hyperdrive's always have, and a second declaration in the contract is a
-redefinition that fails every such hook. Declared, it compiles on every
-FluidEQ; one from before the closer look never runs the band past the panel,
-so nothing narrows there. An end behind the camera, or
-a line seen end on, leaves the lens alone for that frame, and a camera
-turned more than a third of a turn from facing the line is fitted as it is,
-not stood up.
+viewer's tilt, FluidEQ magnifies and shifts the picture as a lens would, so
+the two ends land on the graph's 20 Hz and 20 kHz
+(`src/renderer/graph/world/worldGraphFit.ts`): never a stretch, so nothing
+is squashed, and never a move of the camera, so the world's perspective is
+its author's. The magnification is taken about the axis's own height, which
+stays where the camera framed it, and stays between a sixteenth and sixteen
+times. An end behind the camera, a line seen end on, or 20 kHz landing left
+of 20 Hz leaves the lens alone for that frame.
 
-Keep the line straight and at one depth: the lens is fitted to its two ends,
-so a line that bends puts the frequencies between them off their grid lines
-however exact the ends are. Standing upright, the camera keeps everything
-above and below the line over its frequency, so a bar or a summit rising
-with the music rises straight up its grid line. Anything nearer or further
-than the line is drawn spread out or drawn in by its distance: a second row,
-or labels on the ground in front, stand on the line from the camera through
-their frequency's point on the line — `camX + (x - camX) * depth / lineDepth`,
-depths measured level from the camera. Formulas are not told where the
-camera is; a world that needs it works it out from its own camera formula
-and `viewPitch`, as Ridgeline's `camX` and `axisDepth` do.
+The fit holds the two ends. Between them a frequency lands on its grid line
+only where it is placed through the camera: a camera that looks down, sways
+or stands off to one side draws what stands higher, nearer or further spread
+out or drawn in, so a column rising straight up from its place on the line
+leans off its grid line as it rises, and a row that bows puts every
+frequency between the ends off its line however exact the ends are.
+Anything that must read as a frequency — a column and its top, a summit, a
+marker, a label — solves its own x in its `worldDisplace`, at its own
+height and depth, from the camera the frame is drawn with; and what rises
+with the music solves its height the same way.
 
 What rises with the music stands on the graph's dB scale too: a level `v`
 belongs on the line `mix(r.z, r.w, v)` of the panel, as in a flat graph
@@ -180,6 +161,30 @@ height and is read back in the hook from
 dresses instances alone may read `instanceMatrix` directly, as Coral's,
 Bloom's and Ridgeline's hooks do, since hooks refuse preprocessor
 directives and `#ifdef USE_INSTANCING` is not theirs to write.
+
+The x at which a point at height `y` and depth `z` lands on frequency
+`u`'s grid line is solved the same way, `c.x / c.w` being a ratio of two
+lines in the point's x:
+
+```glsl
+float lineX(float y, float z, float u, float before) {
+  float t = 2.0 * mix(uSpectrumRect.x, uSpectrumRect.y, u) - 1.0;
+  vec4 c0 = uWorldGraphCamera * vec4(0.0, y, z, 1.0);
+  vec4 cx = uWorldGraphCamera[0];
+  float slope = cx.x - t * cx.w;
+  return abs(slope) < 1e-6 ? before : (t * c0.w - c0.x) / slope;
+}
+```
+
+Solved at the foot and at the top of a column, the x between them is exact
+along its whole spine (`mix(footX, topX, along)`, because the solved x
+moves in a straight line with the height), so the column stands on its grid
+line from the floor to its summit whatever the camera does. A point that is
+both a frequency and a level — a column's top, a point of a line of light —
+solves the two together, two equations in its x and height
+(`graphPoint` in the Studio's fluideq-graph-3d skill). The world's own
+placement is the `before` of both recipes, and it is what an older FluidEQ
+draws: keep it a good picture on its own.
 
 Per copy (instances, points, ribbons) also: `i`, `n`, `u` (0..1 along the
 set), `rand`, `rand2`, `rand3` (repeatable per copy), `x`, `y`, `z` (the

@@ -1,6 +1,6 @@
 ---
 name: fluideq-graph
-description: Bars, a line, a filled curve, a glowing ridge, held peaks - a graph scene in scene.frag on FluidEQ's real frequencies, standing on the EQ grid and sharp as the listener looks closer. Load before you build or change one, whenever the member says graph, spectrum, analyser, bars, EQ, curve, peaks or frequencies, and whenever an idea gives no direction. A graph as a 3D world is fluideq-graph-3d.
+description: Bars, a line, a filled curve, a glowing ridge, held peaks - a graph scene in scene.frag on FluidEQ's real frequencies, standing on the EQ grid and sharp at every size. Load before you build or change one, whenever the member says graph, spectrum, analyser, bars, EQ, curve, peaks or frequencies, and whenever an idea gives no direction. A graph as a 3D world is fluideq-graph-3d.
 ---
 
 # A graph scene that is worth showing
@@ -9,9 +9,9 @@ FluidEQ is an equalizer, and its scenes play inside the EQ graph: the
 listener's own EQ curve, its band handles and the grid's lines and names are
 drawn on top of the scene. A graph scene is the spectrum itself, drawn so
 well that the grid reads it: every frequency over its own grid line, at every
-span of the graph's View menu and as close as the listener looks (Ctrl and
-the wheel over the graph). The rule and the "graph": true mark are in A GRAPH
-SCENE; this is how to make one that looks finished.
+span of the graph's View menu and on every panel, from the Compact player to
+full screen. The rule and the "graph": true mark are in A GRAPH SCENE; this
+is how to make one that looks finished.
 
 ## The axis, in pixels
 
@@ -24,29 +24,29 @@ consts at the top of the file and build from them:
     // Where along the spectrum this pixel is: 0 at 20 Hz, 1 at 20 kHz.
     float uAt(float x, vec4 r) { return (x - r.x) / (r.y - r.x); }
 
-    // How many pixels one octave covers now. It grows as the listener looks
-    // closer, and it is what every size of yours is measured against.
+    // How many pixels one octave covers now. It grows with the panel and the
+    // span, and it is what every size of yours is measured against.
     float pxPerOctave(vec4 r) { return abs(r.y - r.x) * uResolution.x / OCTAVES; }
 
 - Give every width that is not a frequency - a gap, a line's thickness, a
   glow's reach, a cap's height - in pixels (uResolution), never in uv: in uv
-  a 2-pixel line becomes 8 when the listener looks four times closer, and a
-  hairline on a 4K panel.
+  a 2-pixel line on the Compact player is 8 in full screen, and a hairline
+  on a small panel.
 - Give every width that IS a frequency - a bar, a smoothing window - in
-  octaves. Then the listener looking closer widens the bars exactly as the
-  grid's lines spread apart, and every bar stays on its line.
+  octaves. Then a wider panel or span widens the bars exactly as the grid's
+  lines spread apart, and every bar stays on its line.
 - Never reach past r: a bar or a point of the line whose frequency is below
   20 Hz or above 20 kHz is not drawn, and nothing ends at the panel's side
-  (the band runs on past it when the listener looks closer).
+  (the band runs on past it on the 20 Hz to 16 kHz span).
 
 ## Reading the spectrum well
 
 uSpectrum holds 512 readings, evenly in octaves from 20 Hz to 20 kHz -
 reading i at u = i / 511 - made from the analyser's 320 points, about 32 an
-octave. texture() joins them with straight lines. On the whole graph that is
-fine; on a graph 1500 pixels wide looked at four times closer, one octave is
-about 550 pixels, the analyser's points stand 17 pixels apart, and every one
-of them shows as a corner. Read it as a curve:
+octave. texture() joins them with straight lines. On a small panel that is
+fine; on a full-screen graph 3600 pixels wide one octave is about 330
+pixels, the analyser's points stand 10 pixels apart, and every one of them
+shows as a corner. Read it as a curve:
 
     // The spectrum at u as a smooth curve through the four readings round it
     // (Catmull-Rom). Use it wherever the reading is drawn as a line or a top.
@@ -86,16 +86,16 @@ a sixth for a lively line, a third for a calm one - with five reads weighted
   its line on the scale, and check_grid's heights fail it.
 
 - Colour belongs to the frequency, never to the pixel: take a bar's or the
-  line's hue from its u, so the bass keeps its colour while the listener
-  looks closer at it. Brightness and warmth may follow the level.
+  line's hue from its u, so the bass keeps its colour on every panel and
+  span. Brightness and warmth may follow the level.
 
-## Bars that split as the listener looks closer
+## Bars that split as the panel grows
 
 Bars a third of an octave wide have their centres at 1000 x 2^(j / 3) Hz,
 and among them are 50, 100, 200, 500 Hz and 1, 2, 5, 10 kHz to a hundredth of
 an octave - the grid's own lines. Halve them (6 an octave, then 12, 24) and
 the centres of the wider bars are still among the narrower ones', so bars can
-split in two as the listener looks closer and never leave their lines. Pick
+split in two as the panel grows and never leave their lines. Pick
 the count from the pixels an octave covers, keep every bar at least about 16
 pixels wide, and fade from one count to the next so nothing pops:
 
@@ -118,7 +118,7 @@ pixels wide, and fade from one count to the next so nothing pops:
       return vec2(inside * tall, level);
     }
 
-    // In sceneColour: the count for this zoom, and the next one fading in.
+    // In sceneColour: the count for this width, and the next one fading in.
     float steps = clamp(log2(pxPerOctave(r) / (3.0 * 16.0)), 0.0, 3.0);
     float near = floor(steps);
     vec2 a = barAt(uv, r, 3.0 * exp2(near));
@@ -188,7 +188,7 @@ dFdx:
   past the panel like any scene's. It answers the music as a whole - uBands,
   uLevel, the beat, which check_grid holds still - never the spectrum: a
   light that follows one frequency is read as the graph lit in the wrong
-  place looking closer, and one that follows the spectrum's average over a
+  place, and one that follows the spectrum's average over a
   range lights with every level check_grid plays, and where it stands over
   the graph it is read as the graph standing high.
 - Anything soft laid along the width from the spectrum - a fog, a haze, a

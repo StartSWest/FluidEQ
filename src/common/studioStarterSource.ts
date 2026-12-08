@@ -23,8 +23,8 @@ import textDigest from './textDigest';
  * A graph scene (`"graph": true` in its pack.json), because graph scenes are
  * what the Studio's AI is FluidEQ's expert in (Ivan, 2026-12-06): its
  * spectrum stands on the EQ graph's grid, each bar over its own frequency
- * and following the grid when the graph is zoomed, and it passes the grid
- * check Publish holds every graph scene to. So only part 3 reads the
+ * on every panel and span, and it passes the grid check Publish holds
+ * every graph scene to. So only part 3 reads the
  * spectrum: the sky and the orb listen to uBands, which the grid check holds
  * still, and a grid tone lights its own bar and nothing else. The spectrum
  * was a ring round the orb until then, which no graph could lay its
@@ -236,10 +236,9 @@ vec3 orb(vec3 c, vec2 p) {
 // ---- 3. SPECTRUM: stands on the EQ graph ------------------------------------
 // A bar for every third of an octave, standing on the horizon. Each one is
 // placed by uSpectrumRect, never by the panel: on the EQ graph a bar stands
-// over its own frequency on the grid, and when the listener looks closer
-// (Ctrl and the wheel) FluidEQ moves uSpectrumRect, so the bars follow the
-// grid. Looked at closer, a bar that would grow wider than BAR_PX pixels
-// splits in two, so a close look shows finer detail, never fat slabs.
+// over its own frequency on the grid, on every panel and at every span of
+// the View menu. On a wide panel a bar that would grow wider than BAR_PX
+// pixels splits in two, so full screen shows finer detail, never fat slabs.
 // "graph": true in pack.json promises all of this, and the Studio's grid
 // check measures it. uParam_bars is the Bars dial. When a drop lands
 // (uSong.z) the bars leap, and each drop turns their colours (uSong.w counts
@@ -301,13 +300,12 @@ vec3 bars(vec3 c, vec2 p) {
   if (p.y < gHorizon - 0.02 || p.y > gHorizon + 0.5) {
     return c;
   }
-  // Three bars an octave on the whole graph; six, twelve, then twenty-four
-  // as the listener looks closer, each set fading in as the one before it
-  // grows too wide.
+  // Three bars an octave on a small panel; six, twelve, then twenty-four as
+  // the panel grows, each set fading in as the one before it grows too wide.
   float octavePx = uResolution.x * (uSpectrumRect.y - uSpectrumRect.x) / OCTAVES;
-  float zoom = clamp(log2(octavePx / (3.0 * BAR_PX)), 0.0, 3.0);
-  float split = floor(zoom);
-  float fade = split < 3.0 ? smoothstep(0.7, 1.0, zoom - split) : 0.0;
+  float steps = clamp(log2(octavePx / (3.0 * BAR_PX)), 0.0, 3.0);
+  float split = floor(steps);
+  float fade = split < 3.0 ? smoothstep(0.7, 1.0, steps - split) : 0.0;
   vec4 bar = barLayer(p, 3.0 * exp2(split));
   if (fade > 0.0) {
     bar = mix(bar, barLayer(p, 6.0 * exp2(split)), fade);

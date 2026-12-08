@@ -278,9 +278,9 @@ const studio = {
   'studio.publish.gridStopped': 'Interrotto',
   'studio.publish.gridUnchecked': 'Non controllata',
   'studio.publish.gridCheckingLine':
-    'Ogni tono e ogni livello viene suonato alla scena e cercato sul grafico e sulla sua scala in dB: in ogni pannello, in ogni intervallo, da vicino e con l’onda abbassata.',
+    'Ogni tono e ogni livello viene suonato alla scena e cercato sul grafico e sulla sua scala in dB: in ogni pannello, in ogni intervallo e con l’onda abbassata.',
   'studio.publish.gridPassedLine':
-    'Ogni tono cade sulla sua linea e ogni livello sulla scala in dB: in ogni pannello, in ogni intervallo, da vicino e con l’onda abbassata.',
+    'Ogni tono cade sulla sua linea e ogni livello sulla scala in dB: in ogni pannello, in ogni intervallo e con l’onda abbassata.',
   'studio.publish.gridStoppedLine':
     'Una scena grafico viene pubblicata dopo essere stata controllata.',
   'studio.publish.gridUncheckedLine':
@@ -314,7 +314,6 @@ const studio = {
   'studio.publish.gridFixHint':
     'La chat della scena può fare questo stesso controllo e correggerlo. Il controllo si ripete da solo ogni volta che la scena cambia.',
   'studio.publish.gridOnGraph': 'Grafico dell’EQ',
-  'studio.publish.gridCloser': '{times}× più vicino a {hz}',
   'studio.publish.gridStop': 'Interrompi',
   'studio.publish.gridCheck': 'Controlla',
   'studio.publish.gridAgain': 'Controlla di nuovo',
@@ -530,8 +529,6 @@ const studio = {
   'studio.stage.resize': 'Trascina per ridimensionare l’anteprima',
   'studio.stage.zoomHint':
     'Ctrl + rotellina per lo zoom; tieni premuta la barra spaziatrice e trascina per spostarti',
-  'studio.stage.sceneZoomHint':
-    'Ctrl + Maiusc + rotellina per ingrandire le frequenze della scena; Maiusc + rotellina per scorrerle',
   'studio.stage.startTitle': 'La tua scena si vede qui',
   'studio.stage.startBody':
     'Crea un progetto e FluidEQ prepara la sua cartella con una scena che si muove già. La tua IA la cambia da lì.',

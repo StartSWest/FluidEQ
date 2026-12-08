@@ -281,9 +281,9 @@ const studio = {
   'studio.publish.gridStopped': 'Angehalten',
   'studio.publish.gridUnchecked': 'Nicht geprüft',
   'studio.publish.gridCheckingLine':
-    'Jeder Ton und jeder Pegel wird der Szene vorgespielt und im Diagramm und auf seiner dB-Skala gesucht: in jeder Ansicht, in jedem Bereich, vergrößert und mit abgesenkter Welle.',
+    'Jeder Ton und jeder Pegel wird der Szene vorgespielt und im Diagramm und auf seiner dB-Skala gesucht: in jeder Ansicht, in jedem Bereich und mit abgesenkter Welle.',
   'studio.publish.gridPassedLine':
-    'Jeder Ton landet auf seiner Linie und jeder Pegel auf der dB-Skala: in jeder Ansicht, in jedem Bereich, vergrößert und mit abgesenkter Welle.',
+    'Jeder Ton landet auf seiner Linie und jeder Pegel auf der dB-Skala: in jeder Ansicht, in jedem Bereich und mit abgesenkter Welle.',
   'studio.publish.gridStoppedLine':
     'Eine Diagramm-Szene wird erst veröffentlicht, wenn sie geprüft wurde.',
   'studio.publish.gridUncheckedLine':
@@ -317,7 +317,6 @@ const studio = {
   'studio.publish.gridFixHint':
     'Der Chat der Szene kann dieselbe Prüfung ausführen und es beheben. Die Prüfung läuft von selbst erneut, sobald sich die Szene ändert.',
   'studio.publish.gridOnGraph': 'EQ-Diagramm',
-  'studio.publish.gridCloser': '{times}× vergrößert bei {hz}',
   'studio.publish.gridStop': 'Anhalten',
   'studio.publish.gridCheck': 'Prüfen',
   'studio.publish.gridAgain': 'Erneut prüfen',
@@ -539,8 +538,6 @@ const studio = {
   'studio.stage.resize': 'Ziehen, um die Größe der Vorschau zu ändern',
   'studio.stage.zoomHint':
     'Strg + Mausrad zoomt; Leertaste halten und ziehen, um das Bild zu verschieben',
-  'studio.stage.sceneZoomHint':
-    'Strg + Umschalt + Mausrad zoomt die Frequenzen der Szene; Umschalt + Mausrad verschiebt sie',
   'studio.stage.startTitle': 'Hier läuft Ihre Szene',
   'studio.stage.startBody':
     'Legen Sie ein Projekt an, und FluidEQ richtet seinen Ordner mit einer Szene ein, die sich schon bewegt. Ihre KI ändert sie von dort aus.',
