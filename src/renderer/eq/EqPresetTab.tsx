@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { TranslationKey } from '../../common/i18n/en';
+import { searchMatcher } from '../../common/searchText';
 import {
   NONE_CHAIN_ID,
   QUICK_DSP_PRESETS,
@@ -227,14 +228,16 @@ const EqPresetTab = () => {
     apply(presetId).catch(() => undefined);
   };
 
-  // A search looks in every group at once, each preset once.
+  // A search looks in every group at once, each preset once, with the app's
+  // one smart search: "jpop" finds J-pop (`common/searchText.ts`).
+  const matchesQuery = searchMatcher(query);
   const searched = Array.from(
     new Map(
       groups
         .flatMap((one) => members[one])
         .map((preset) => [preset.id, preset] as const),
     ).values(),
-  ).filter((preset) => preset.name.toLocaleLowerCase().includes(query));
+  ).filter((preset) => matchesQuery(preset.name));
   let shown: IDspCatalogEntry[] = [];
   if (query) {
     shown = searched;

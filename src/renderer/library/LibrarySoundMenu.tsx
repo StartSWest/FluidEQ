@@ -10,7 +10,7 @@ import { type ISongIdentity, libraryTrackIdentity } from 'common/songIdentity';
 import type { TSavedSound } from 'common/songSound';
 import type { ISongSoundParts } from 'common/songSoundEvents';
 import type { IEqLink } from 'common/savedEq';
-import { normalizeForSearch } from 'common/library/grouping';
+import { searchMatcher } from 'common/searchText';
 import { pickCovers } from 'common/songSoundChoices';
 import MenuIcon from '../icons/MenuIcon';
 import TextInput from '../widgets/TextInput';
@@ -186,9 +186,9 @@ const LibrarySoundMenu = ({
   }
 
   if (isChoosing) {
-    const needle = normalizeForSearch(search);
-    const isFound = (name: string) =>
-      needle === '' || normalizeForSearch(name).includes(needle);
+    // The app's one smart search (`common/searchText.ts`): punctuation and
+    // spaces folded, so "jpop" finds J-pop (Ivan, 2026-12-08).
+    const isFound = searchMatcher(search);
     const shown = entries.filter((entry) => isFound(entry.name));
     const shownEqs = [...eqs]
       .filter((eq) => isFound(eq.name))
