@@ -870,6 +870,11 @@ const AppContent = () => {
           engine={engine}
           isNewsObscured={isSoundPaneOverPage && isSoundPaneShown}
           isEngineUnchosen={isEngineUnchosen}
+          isSupportNoteHeld={
+            activeWorkspaceTab === 'karaoke' ||
+            activeWorkspaceTab === 'video' ||
+            isAppFullScreen
+          }
           selectTopWorkspaceTab={selectTopWorkspaceTab}
         />
         {/* The on/off key: here, outside every page and the amp, because it

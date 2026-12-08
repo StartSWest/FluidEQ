@@ -4,13 +4,16 @@ import MenuIcon from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
 import '../styles/SponsorLink.scss';
 
+/** The maker's GitHub Sponsors page, which every build offers. */
+export const GITHUB_SPONSORS_URL = 'https://github.com/sponsors/StartSWest';
+
 /** Uses the same default-browser route as the existing support links. */
 export default function SponsorLink() {
   const { t } = useTranslation();
   return (
     <a
       className="button small subtle support-sponsor"
-      href="https://github.com/sponsors/StartSWest"
+      href={GITHUB_SPONSORS_URL}
       target="_blank"
       rel="noreferrer noopener"
     >

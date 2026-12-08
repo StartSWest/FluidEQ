@@ -109,6 +109,7 @@ import mic from './mic';
 import libraryTags from './libraryTags';
 import edit from './edit';
 import scene from './scene';
+import supportNote from './supportNote';
 
 const en = {
   ...karaoke,
@@ -181,6 +182,7 @@ const en = {
   ...libraryTags,
   ...edit,
   ...scene,
+  ...supportNote,
 };
 
 export type TranslationKey = keyof typeof en;

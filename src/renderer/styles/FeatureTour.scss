@@ -524,6 +524,13 @@ it under the terms of the GNU General Public License version 3 or later.
   .tour-slide--feature {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  // The maker's photo on the last page (`SupportSlide`) would be the row left
+  // under the text, a strip across his forehead; his face stays in the
+  // signature beside his name.
+  .tour-slide__art.support-slide__portrait {
+    display: none;
+  }
 }
 
 // The frame stacked: the rail is the head, and the list one row of entries

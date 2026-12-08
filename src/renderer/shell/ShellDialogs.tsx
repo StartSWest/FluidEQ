@@ -55,6 +55,7 @@ import WhatsNewDialog from '../components/WhatsNewDialog';
 import SceneReportHost from '../plus/SceneReportHost';
 import PrereqMissingModal from '../PrereqMissingModal';
 import SupportDialog from '../SupportDialog';
+import SupportNoteHost from '../support/SupportNoteHost';
 import { prereqBannerEngine } from '../utils/audioEngineApi';
 import { useFluidEqShell } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
@@ -79,6 +80,11 @@ export interface IShellDialogsProps {
    */
   isEngineUnchosen: boolean;
   isNewsObscured?: boolean;
+  /**
+   * Karaoke or Online Media in front, or a page full screen: someone singing
+   * or watching, whom the maker's note waits for.
+   */
+  isSupportNoteHeld?: boolean;
   selectTopWorkspaceTab: (tab: TWorkspaceTab) => void;
 }
 
@@ -91,6 +97,7 @@ const ShellDialogs = ({
   engine,
   isEngineUnchosen,
   isNewsObscured = false,
+  isSupportNoteHeld = false,
   selectTopWorkspaceTab,
 }: IShellDialogsProps) => {
   const { globalError, isBlockingError, isLoading, setGlobalError } =
@@ -114,6 +121,29 @@ const ShellDialogs = ({
     whatsNewScope,
     setWhatsNewScope,
   } = dialogs;
+  const markContributed = () => {
+    localStorage.setItem(SUPPORT_CONTRIBUTED_KEY, 'true');
+    dialogs.setHasContributed(true);
+  };
+  // Everything the shell knows of that the maker's note must not cover. It
+  // asks again as each of these closes, so on a first launch it follows the
+  // licence gate and the welcome tour rather than landing on top of them.
+  const isSupportNoteBlocked =
+    isSupportNoteHeld ||
+    gateOpen ||
+    isLoading ||
+    isEngineUnchosen ||
+    Boolean(globalError && isBlockingError) ||
+    engine.showEngineDialog ||
+    engine.audioRestart.isOpen ||
+    showFeatureTour ||
+    whatsNewScope !== null ||
+    showBugReport ||
+    showAbout ||
+    showTroubleshooter ||
+    dialogs.showSupportDialog ||
+    dialogs.showProcessesDialog ||
+    dialogs.accountDialogPage !== undefined;
   return (
     <>
       {/* Only a genuinely fatal condition takes the screen. Anything else is
@@ -351,10 +381,7 @@ const ShellDialogs = ({
           onShowReleaseNotes={() => setWhatsNewScope('all')}
           isCovered={whatsNewScope !== null}
           hasContributed={dialogs.hasContributed}
-          onContributed={() => {
-            localStorage.setItem(SUPPORT_CONTRIBUTED_KEY, 'true');
-            dialogs.setHasContributed(true);
-          }}
+          onContributed={markContributed}
           // Development only — the button that calls this is compiled out of
           // a release build. Both halves have to go: the badge is what gates
           // the game, and a run left standing would carry its streak into an
@@ -367,6 +394,12 @@ const ShellDialogs = ({
           onClose={() => dialogs.setShowSupportDialog(false)}
         />
       )}
+      <SupportNoteHost
+        blocked={isSupportNoteBlocked}
+        hasContributed={dialogs.hasContributed}
+        onSupported={markContributed}
+      />
+
       {/* Last, and in this order, because these two are the only things that
           arrive over the top of the workspace on their own.
 

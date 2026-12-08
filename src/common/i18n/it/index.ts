@@ -88,6 +88,7 @@ import files from './files';
 import libraryTags from './libraryTags';
 import edit from './edit';
 import scene from './scene';
+import supportNote from './supportNote';
 
 const it: Partial<Dictionary> = {
   ...karaoke,
@@ -160,6 +161,7 @@ const it: Partial<Dictionary> = {
   ...libraryTags,
   ...edit,
   ...scene,
+  ...supportNote,
 };
 
 export default it;

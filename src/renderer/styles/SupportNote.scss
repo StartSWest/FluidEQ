@@ -1,0 +1,218 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'dialog' as dialog;
+@use 'spacing' as *;
+@use 'theme' as *;
+
+// The maker's note asking for support (`SupportNoteDialog`), layout A,
+// "Carta": his photo across the rail's top, three facts at its foot, his
+// words and history on the right. The ways to support reuse the support
+// window's own cards (`Support.scss`).
+
+// With the support window's layer: the two are never up together, and What's
+// New (1425) and the release notes (1450) stay in front of both.
+.support-note-backdrop {
+  @include dialog.backdrop(1400);
+}
+
+.dialog-frame.support-note {
+  @include dialog.size(1000px, 860px);
+
+  // As tall as it may be from the first frame, so turning into the thank-you
+  // after Support, which says far less, does not shrink it under the pointer.
+  height: min(860px, calc(100vh - #{dialog.$edge} * 2));
+}
+
+// Taller than the Account panel's scene: a face, not a landscape, and the
+// frame's mask still fades it into the rail under the title.
+.support-note .dialog-frame__cover {
+  height: 13rem;
+}
+
+.support-note__portrait {
+  display: block;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+// Three figures standing at the rail's foot, under a hairline, so the column
+// under the title is not left empty beside a long body.
+.support-note__facts {
+  display: grid;
+  gap: 10px;
+  margin: auto 0 0;
+  padding-top: 14px;
+  border-top: dialog.$seam;
+
+  > div {
+    display: grid;
+    grid-template-columns: 3.2rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  dt {
+    color: $text-primary;
+    font-size: 1.15rem;
+    font-weight: $weight-bold;
+    line-height: 1.2;
+  }
+
+  dd {
+    margin: 0;
+    color: $text-faint;
+    font-size: $text-body;
+    line-height: 1.35;
+  }
+}
+
+// His words first, at the size a letter is read at; why FluidEQ exists a step
+// quieter under them; his name and face as the signature.
+.support-note__pitch {
+  color: $text-primary;
+  font-size: $text-lead;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.support-note__why {
+  color: $text-muted;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.support-note__sign {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: $text-primary;
+  font-weight: $weight-semibold;
+
+  img {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 50% 25%;
+  }
+}
+
+// Each part under the floor's hairline, the signature's included: the frame's
+// sections only part one section from the next.
+.dialog-frame__section.support-note__section {
+  padding: 18px 0 0;
+  border-top: dialog.$seam;
+}
+
+.support-note__story {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  b {
+    color: $text-accent;
+    font-size: $text-body;
+    font-weight: $weight-bold;
+    line-height: 1.7;
+  }
+
+  span {
+    color: $text-muted;
+    text-wrap: pretty;
+  }
+
+  // Where the story is now, in the brighter ink.
+  li:last-child span {
+    color: $text-primary;
+  }
+}
+
+// The two ways side by side only where each keeps room for its words beside
+// its code, otherwise one above the other: decided by the cards' own width.
+// At 19rem a card in the 1000px dialog left 177px for its words, and
+// Japanese's "GitHub でスポンサーになる" ran out of its column.
+.support-note__ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 12px;
+
+  .support-method--qr .qr-code {
+    width: 108px;
+    height: 108px;
+    padding: 6px;
+  }
+}
+
+.support-note__site {
+  justify-self: start;
+}
+
+.support-note__thanks {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 12px;
+  min-height: 14rem;
+
+  h3 {
+    margin: 0;
+    color: $text-primary;
+    font-size: 1.45rem;
+    font-weight: $weight-bold;
+    line-height: 1.15;
+  }
+
+  p {
+    color: $text-primary;
+    font-size: $text-lead;
+    line-height: 1.6;
+  }
+}
+
+// *** The last page of What's New ********************************************
+
+// The two ways in one row, wrapping in a long translation.
+.tour-slide__how.support-slide__ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-s;
+}
+
+// His photo filling the page's picture frame, where the other pages draw.
+.tour-slide__art.support-slide__portrait {
+  padding: 0;
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+}
+
+// A narrow window makes the rail the head (`DialogFrame.scss`) and hides the
+// photo there; the facts go with it, or they would push the note itself off
+// the first screen. The history stacks its date over its words.
+@media (max-width: $bp-md) {
+  .support-note__facts {
+    display: none;
+  }
+
+  .support-note__story li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}

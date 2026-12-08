@@ -93,6 +93,12 @@ export const LATEST_RELEASE_URL = `${REPOSITORY_URL}/releases/latest`;
 export const OFFICIAL_SITE_URL = 'https://fluideq.com';
 
 /**
+ * The maker's own site, with his work and a way to reach him: where the
+ * support note's word to companies that could hire him leads.
+ */
+export const MAKER_SITE_URL = 'https://ivancosoftware.com';
+
+/**
  * The brand mark, as geometry rather than as a component.
  *
  * A path and a viewBox travel anywhere — main process, canvas, an SVG written

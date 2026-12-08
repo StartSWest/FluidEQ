@@ -10,6 +10,7 @@ import type { ComponentType } from 'react';
 import type { TranslationKey } from '../../../common/i18n';
 import { featureTourKey, type TTourPart } from '../../../common/featureTour';
 import ShareAudioSlide from './ShareAudioSlide';
+import SupportSlide from './SupportSlide';
 import {
   CustomLooksSlide,
   DspSlide,
@@ -677,8 +678,8 @@ const STANDING_17: TSlideEntry[] = RELEASE_17.filter(
  * never opened it. A release's new slides join this list once the next
  * release takes their place, so nothing announced once disappears from the
  * tour. Always after the new ones, always in this order: the most recent
- * arrivals first, then the tabs, ending on Online Media so the tour closes on
- * the thing most people came for.
+ * arrivals first, then the tabs, ending on Online Media, the thing most
+ * people came for; only the maker's note (`SUPPORT_PAGES`) comes after it.
  */
 const ALWAYS: TSlideEntry[] = [
   ...STANDING_17,
@@ -723,10 +724,35 @@ const ALWAYS: TSlideEntry[] = [
   },
 ];
 
+/**
+ * The last page of both What's News, for whoever reads to the end: the
+ * maker's note asking for support (Ivan, 2026-12-08). One entry per part, as
+ * a slide belongs to one part only.
+ */
+const SUPPORT_PAGES: TSlideEntry[] = [
+  {
+    id: 'support-the-work',
+    titleKey: 'supportNote.tour.name',
+    subtitleKey: 'supportNote.tour.subtitle',
+    Body: SupportSlide,
+  },
+  {
+    id: 'support-the-work-visuals',
+    part: 'visuals',
+    titleKey: 'supportNote.tour.name',
+    subtitleKey: 'supportNote.tour.subtitle',
+    Body: SupportSlide,
+  },
+];
+
 export const featureTourFor = (version: string): ITourSlide[] => {
   const featured = NEW_BY_RELEASE[featureTourKey(version)] ?? [];
   const featuredIds = new Set(featured.map((entry) => entry.id));
-  return [...featured, ...ALWAYS.filter((entry) => !featuredIds.has(entry.id))];
+  return [
+    ...featured,
+    ...ALWAYS.filter((entry) => !featuredIds.has(entry.id)),
+    ...SUPPORT_PAGES,
+  ];
 };
 
 /** A part's slides, in the tour's order. */
