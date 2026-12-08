@@ -16,12 +16,41 @@ import useModalKeys from '../utils/useModalKeys';
 import '../styles/Support.scss';
 import '../styles/SupportNote.scss';
 
-/** His history, oldest first, each step's two keys. */
-const STORY_STEPS = [1, 2, 3, 4, 5, 6, 7] as const;
-const storyKey = (
-  step: (typeof STORY_STEPS)[number],
-  part: 'when' | 'what',
-): TranslationKey => `supportNote.story.${step}.${part}`;
+/**
+ * His history, oldest first, each step's two keys - written out, not built:
+ * the dictionaries' check reads the keys in use from the source, and a key
+ * spelled from a template read as one nothing used.
+ */
+const STORY: ReadonlyArray<{ when: TranslationKey; what: TranslationKey }> = [
+  {
+    when: 'supportNote.story.1.when',
+    what: 'supportNote.story.1.what',
+  },
+  {
+    when: 'supportNote.story.2.when',
+    what: 'supportNote.story.2.what',
+  },
+  {
+    when: 'supportNote.story.3.when',
+    what: 'supportNote.story.3.what',
+  },
+  {
+    when: 'supportNote.story.4.when',
+    what: 'supportNote.story.4.what',
+  },
+  {
+    when: 'supportNote.story.5.when',
+    what: 'supportNote.story.5.what',
+  },
+  {
+    when: 'supportNote.story.6.when',
+    what: 'supportNote.story.6.what',
+  },
+  {
+    when: 'supportNote.story.7.when',
+    what: 'supportNote.story.7.what',
+  },
+];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -182,10 +211,10 @@ export default function SupportNoteDialog({
                 {t('supportNote.story')}
               </h3>
               <ol className="support-note__story">
-                {STORY_STEPS.map((step) => (
-                  <li key={step}>
-                    <b>{t(storyKey(step, 'when'))}</b>
-                    <span>{t(storyKey(step, 'what'), { languages })}</span>
+                {STORY.map(({ when, what }) => (
+                  <li key={when}>
+                    <b>{t(when)}</b>
+                    <span>{t(what, { languages })}</span>
                   </li>
                 ))}
               </ol>

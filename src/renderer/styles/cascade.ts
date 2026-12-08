@@ -97,6 +97,7 @@ import './MemoryTrace.scss';
 import './ShareScore.scss';
 import './RhythmGame.scss';
 import './Support.scss';
+import './SupportNote.scss';
 import './SponsorLink.scss';
 import './ProfileNameForm.scss';
 import './SceneHands.scss';
