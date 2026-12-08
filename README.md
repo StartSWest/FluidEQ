@@ -734,6 +734,15 @@ maintained and the next ideas out of the same workshop.
 A one-off tip, no account needed. Click the link, or scan the code with your
 phone.
 
+<br clear="left">
+
+<a href="https://github.com/sponsors/StartSWest"><img src="assets/support-sponsors-qr.png" alt="QR code for Ivan Carmenates Garcia's GitHub Sponsors page" width="200" align="left" hspace="20"></a>
+
+**[github.com/sponsors/StartSWest](https://github.com/sponsors/StartSWest)**
+
+Monthly or one-off, through your GitHub account. Click the link, or scan the
+code with your phone.
+
 Prefer to contribute time? Issues and pull requests are just as welcome — see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
