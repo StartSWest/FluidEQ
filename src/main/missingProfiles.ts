@@ -13,6 +13,7 @@ import {
   type IPresetV2,
 } from '../common/constants';
 import type { IRecoveredProfile } from '../common/recoveredProfiles';
+import { isWriteTemporary } from './asyncWriter';
 import { doesPresetExist, fetchPreset, savePreset } from './flush';
 import { isGameCopyName } from './gameSound';
 import neutralProfileSound from './neutralProfileSound';
@@ -60,7 +61,7 @@ const ownProfiles = (dir: string): string[] => {
     return newestFirst(
       fs
         .readdirSync(dir, { withFileTypes: true })
-        .filter((entry) => entry.isFile())
+        .filter((entry) => entry.isFile() && !isWriteTemporary(entry.name))
         .map((entry) => path.join(dir, entry.name)),
     );
   } catch {

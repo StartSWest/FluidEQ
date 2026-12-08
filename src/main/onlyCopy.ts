@@ -31,6 +31,7 @@ import {
 } from './presetLinks';
 import { karaokeMakerDraftDir } from './karaokeMakerStorage';
 import { karaokeStemsDir } from './karaokeSeparation';
+import profileFolders from './profileFolders';
 import { START_IN_TRAY_ARG } from './startWithWindows';
 import { isBesideCopy } from './besideCopy';
 import {
@@ -185,21 +186,26 @@ const claimTheOnlyCopy = ({
     // each one for good — tens of megabytes for the index or a stem. Swept
     // here, once this copy holds the app, so a second launch handing over can
     // never sweep a write the first is still making; not waited for. The
-    // engine's folder is swept by `engineOwnerPipe.ts`.
-    [userDataDir, karaokeStemsDir(), karaokeMakerDraftDir(userDataDir)].forEach(
-      (directory) => {
-        sweepAbandonedWrites(directory)
-          .then((swept) => {
-            if (swept > 0) {
-              log.info(
-                `Swept ${swept} unfinished write(s) an earlier run left in ${directory}.`,
-              );
-            }
-            return swept;
-          })
-          .catch(() => undefined);
-      },
-    );
+    // engine's folder is swept by `engineOwnerPipe.ts`. The profile folders
+    // too: a profile saved that way left "Kraken V4 Pro.55996-..." beside the
+    // profile, listed as one of its own (Ivan, 2026-12-08).
+    [
+      userDataDir,
+      karaokeStemsDir(),
+      karaokeMakerDraftDir(userDataDir),
+      ...profileFolders(userDataDir),
+    ].forEach((directory) => {
+      sweepAbandonedWrites(directory)
+        .then((swept) => {
+          if (swept > 0) {
+            log.info(
+              `Swept ${swept} unfinished write(s) an earlier run left in ${directory}.`,
+            );
+          }
+          return swept;
+        })
+        .catch(() => undefined);
+    });
     return true;
   };
 

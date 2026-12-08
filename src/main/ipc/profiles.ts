@@ -71,6 +71,7 @@ import { IOutputFormatChange, createOutputFormats } from '../outputFormat';
 import { readRoomHeadText } from '../roomHead';
 import type { IMainSession } from '../mainSession';
 import putPresetInState from '../presetIntoState';
+import { isWriteTemporary } from '../asyncWriter';
 import { ROOM_HEADS } from '../../common/dsp/chain';
 import {
   createProfileMutationListener,
@@ -378,7 +379,11 @@ export const registerProfilesIpc = (deps: IProfilesIpcDeps): IProfilesIpc => {
     try {
       const dir = activeBaselineDir(profileRequestDeviceId(arg?.[0]));
       const names = fs.existsSync(dir)
-        ? fs.readdirSync(dir).filter((name) => !isAutomaticPresetName(name))
+        ? fs
+            .readdirSync(dir)
+            .filter(
+              (name) => !isAutomaticPresetName(name) && !isWriteTemporary(name),
+            )
         : [];
       const reply: TSuccess<string[]> = { result: names };
       event.reply(channel, reply);
@@ -593,7 +598,10 @@ export const registerProfilesIpc = (deps: IProfilesIpcDeps): IProfilesIpc => {
       const fileNames: string[] = fs.existsSync(dir)
         ? fs
             .readdirSync(dir)
-            .filter((fileName) => !isAutomaticPresetName(fileName))
+            .filter(
+              (fileName) =>
+                !isAutomaticPresetName(fileName) && !isWriteTemporary(fileName),
+            )
         : [];
       log.info(`Fetched ${fileNames.length} files`);
       const reply: TSuccess<string[]> = { result: fileNames };
@@ -795,7 +803,11 @@ export const registerProfilesIpc = (deps: IProfilesIpcDeps): IProfilesIpc => {
       current,
       names: fs
         .readdirSync(presetDirForDevice(deviceId))
-        .filter((name) => !isAutomaticPresetName(name) || name === current)
+        .filter(
+          (name) =>
+            !isWriteTemporary(name) &&
+            (!isAutomaticPresetName(name) || name === current),
+        )
         .sort(),
     };
   });
