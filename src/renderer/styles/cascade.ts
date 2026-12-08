@@ -98,6 +98,7 @@ import './ShareScore.scss';
 import './RhythmGame.scss';
 import './Support.scss';
 import './SupportNote.scss';
+import './ShareFluidEq.scss';
 import './SponsorLink.scss';
 import './ProfileNameForm.scss';
 import './SceneHands.scss';
