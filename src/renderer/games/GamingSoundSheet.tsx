@@ -54,7 +54,6 @@ interface ISectionProps {
   /** The rack's chain beside the heading, for the DSP part. */
   aside?: string;
   part: TGamingStage;
-  isChosen: boolean;
   className: string;
   tuneHint: string;
   onTune: (part: TGamingStage) => void;
@@ -64,14 +63,14 @@ interface ISectionProps {
 
 /**
  * One part of the sound: its name over one hairline, and Tune, which puts
- * the game's sound on and opens that part. The part chosen in the rail
- * wears the accent on its line, so the rail reads as this page's index.
+ * the game's sound on and opens that part. Nothing is marked as chosen:
+ * no part is open while the sound is off, and the rail marks none either
+ * (Ivan, 2026-12-08: "is confusing not showing nothing on the filters").
  */
 const Section = ({
   title,
   aside,
   part,
-  isChosen,
   className,
   tuneHint,
   onTune,
@@ -80,10 +79,7 @@ const Section = ({
 }: ISectionProps) => {
   const { t } = useTranslation();
   return (
-    <section
-      className={`gaming-sheet__part ${className}${isChosen ? ' is-chosen' : ''}`}
-      aria-label={title}
-    >
+    <section className={`gaming-sheet__part ${className}`} aria-label={title}>
       <header className="gaming-sheet__head">
         <h3 className="gaming-sheet__name">{title}</h3>
         {aside && <span className="gaming-sheet__aside">{aside}</span>}
@@ -125,8 +121,6 @@ interface IGamingSoundSheetProps {
   sound: IGameCopySound;
   /** The curve has been tuned away from the profile's. */
   isCurveTuned: boolean;
-  /** The part chosen in the rail. */
-  stage: TGamingStage;
   onTune: (part: TGamingStage) => void;
   isBusy: boolean;
 }
@@ -144,7 +138,6 @@ const GamingSoundSheet = ({
   gameName,
   sound,
   isCurveTuned,
-  stage,
   onTune,
   isBusy,
 }: IGamingSoundSheetProps) => {
@@ -164,7 +157,6 @@ const GamingSoundSheet = ({
   const steps = dsp.footsteps;
   const hintFor = (nameKey: TranslationKey) =>
     t('gaming.sheet.tuneHint', { game: gameName, part: t(nameKey) });
-  const isRackPart = !['footsteps', 'mainEq', 'curve'].includes(stage);
 
   const lift = steps.lift * FOOTSTEPS_MAX_LIFT_DB;
   const voices = steps.voices * VOICES_MAX_LIFT_DB;
@@ -198,7 +190,6 @@ const GamingSoundSheet = ({
       <Section
         title={t('gaming.stage.footsteps')}
         part="footsteps"
-        isChosen={stage === 'footsteps'}
         className="gaming-sheet__part--filter"
         tuneHint={hintFor('gaming.stage.footsteps')}
         onTune={onTune}
@@ -249,7 +240,6 @@ const GamingSoundSheet = ({
         title={t('dsp.curve.title')}
         aside={curveName}
         part="curve"
-        isChosen={stage === 'curve'}
         className="gaming-sheet__part--curve"
         tuneHint={hintFor('dsp.curve.title')}
         onTune={onTune}
@@ -285,8 +275,7 @@ const GamingSoundSheet = ({
       <Section
         title={t('gaming.rail.dsp')}
         aside={chainName}
-        part={isRackPart ? stage : (playing[0]?.id ?? 'normalizer')}
-        isChosen={isRackPart}
+        part={playing[0]?.id ?? 'normalizer'}
         className="gaming-sheet__part--rack"
         tuneHint={t('gaming.sheet.tuneRackHint', { game: gameName })}
         onTune={onTune}
@@ -300,9 +289,7 @@ const GamingSoundSheet = ({
                 <li key={id} className="gaming-sheet__stage-row">
                   <button
                     type="button"
-                    className={`button plain small gaming-sheet__stage${
-                      id === stage ? ' is-chosen' : ''
-                    }`}
+                    className="button plain small gaming-sheet__stage"
                     title={hintFor(labelKey)}
                     disabled={isBusy}
                     onClick={() => onTune(id)}

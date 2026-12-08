@@ -179,15 +179,10 @@ export const GamingPartsDrawing = () => {
           <div className="gaming-lab__main">
             <section className="gaming-panel" aria-label={shown.name}>
               <div className="dsp-body gaming-panel__body">
-                <GamingStageRail
-                  active="footsteps"
-                  onSelect={nothing}
-                  tuned={TUNED}
-                />
+                <GamingStageRail onSelect={nothing} tuned={TUNED} />
                 <GamingStageWaiting
                   game={shown}
                   sound={soundOfProfile(gamingProfileOf(shown))}
-                  stage="footsteps"
                   tuned={TUNED}
                   isBusy={false}
                   onTune={nothing}

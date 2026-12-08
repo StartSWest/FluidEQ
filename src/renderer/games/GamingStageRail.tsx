@@ -26,7 +26,14 @@ interface IGamingPlaying {
 }
 
 interface IGamingStageRailProps {
-  active: TGamingStage;
+  /**
+   * The part open beside the rail; absent while the game's sound is not the
+   * one on, when no part is open - only the summary of the sound stands
+   * there - and a row marked as chosen over it read as a filter that showed
+   * nothing (Ivan, 2026-12-08: "is confusing not showing nothing on the
+   * filters"). A row pressed then puts the sound on and opens that part.
+   */
+  active?: TGamingStage;
   onSelect: (stage: TGamingStage) => void;
   /**
    * Absent while the game's sound is not the one on: there is then no card to

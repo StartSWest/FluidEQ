@@ -167,6 +167,15 @@ const GamingGamePanel = ({
     startFrom(id);
   };
 
+  /**
+   * A part asked for while the game's sound is off: the sound put on, and
+   * that part opened - from its Tune in the summary, or its row in the rail.
+   */
+  const tune = (part: TGamingStage) => {
+    setStage(part);
+    run(() => putGameSoundOn(game, readDspSettings()));
+  };
+
   const playing = isLoaded
     ? {
         lamps: Object.fromEntries(
@@ -330,8 +339,8 @@ const GamingGamePanel = ({
 
       <div className="dsp-body gaming-panel__body">
         <GamingStageRail
-          active={stage}
-          onSelect={setStage}
+          active={isLoaded ? stage : undefined}
+          onSelect={isLoaded ? setStage : tune}
           playing={playing}
           tuned={tuned}
         />
@@ -342,12 +351,8 @@ const GamingGamePanel = ({
             game={game}
             sound={copySound}
             tuned={tuned}
-            stage={stage}
             isBusy={busy}
-            onTune={(part) => {
-              setStage(part);
-              run(() => putGameSoundOn(game, readDspSettings()));
-            }}
+            onTune={tune}
           />
         )}
       </div>

@@ -108,12 +108,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
   @include dsp-section-head;
 }
 
-// The part chosen in the rail: its line in the accent, so the rail reads as
-// this page's index.
-.gaming-sheet__part.is-chosen > .gaming-sheet__head {
-  border-bottom-color: $secondary-default;
-}
-
 // The rail's own group names (`dsp-rail-group-label`), so a part's name here
 // reads as the same word down the side.
 .gaming-sheet__name {
@@ -260,10 +254,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .button.gaming-sheet__stage {
   gap: 8px;
-
-  &.is-chosen {
-    color: $text-accent;
-  }
 }
 
 // The rail's lamp (`dsp-rail-lamp`): only stages that play are listed, so

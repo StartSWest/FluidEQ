@@ -17,8 +17,6 @@ interface IGamingStageWaitingProps {
   sound?: IGameCopySound;
   /** The parts tuned away from the profile. */
   tuned: readonly TGamingStage[];
-  /** The part chosen in the rail. */
-  stage: TGamingStage;
   /** Puts the game's sound on and opens that part. */
   onTune: (part: TGamingStage) => void;
   isBusy: boolean;
@@ -39,7 +37,6 @@ const GamingStageWaiting = ({
   game,
   sound,
   tuned,
-  stage,
   onTune,
   isBusy,
 }: IGamingStageWaitingProps) => {
@@ -62,7 +59,6 @@ const GamingStageWaiting = ({
           gameName={game.name}
           sound={sound}
           isCurveTuned={tuned.includes('curve')}
-          stage={stage}
           onTune={onTune}
           isBusy={isBusy}
         />
