@@ -180,6 +180,9 @@ const trigger = () => {
 const playing = () =>
   trigger().querySelector('.graph-look-name')?.textContent ?? '';
 
+/** New and updated's place in the rail: after Everything and Favourites. */
+const FRESH = 2;
+
 const railPlace = (index: number) => {
   const place = document.querySelectorAll<HTMLElement>('.look-picker__place')[
     index
@@ -263,9 +266,15 @@ const expectNextToReadTheMenu = () => {
   return menu;
 };
 
+// A style's tile is an item too, since Favourites put a star beside every
+// pick: a scene is the item whose pick is not a style's.
 const scenesOf = (menu: readonly ITile[]) =>
   menu
-    .filter((tile) => tile.element.closest('.look-picker__item'))
+    .filter(
+      (tile) =>
+        tile.element.closest('.look-picker__item') &&
+        !tile.element.closest('.look-picker__tile--style'),
+    )
     .map((tile) => (tile.locked ? `${tile.name} (locked)` : tile.name));
 
 beforeEach(() => {
@@ -379,7 +388,7 @@ describe('the orders the arrows do not follow', () => {
     fireEvent.click(sortButton());
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Most used' }));
 
-    fireEvent.click(railPlace(1));
+    fireEvent.click(railPlace(FRESH));
     expect(sortButton()).toHaveTextContent('Sort: Newest');
     // Koi Pond came out a day ago, Aurora three: newest first, where the
     // alphabet and the adds would both put Aurora first.
@@ -391,7 +400,7 @@ describe('the orders the arrows do not follow', () => {
     expect(scenesOf(tiles())).toEqual(['Aurora', 'Koi Pond']);
     fireEvent.click(railPlace(0));
     expect(sortButton()).toHaveTextContent('Sort: Most used');
-    fireEvent.click(railPlace(1));
+    fireEvent.click(railPlace(FRESH));
     expect(sortButton()).toHaveTextContent('Sort: Name');
     shut();
     const menu = expectNextToReadTheMenu();
@@ -405,7 +414,7 @@ describe('the orders the arrows do not follow', () => {
     // The control: where there are scenes, the Sort menu is there to use.
     expect(sortButton()).toBeEnabled();
     const standards = tiles()
-      .filter((tile) => !tile.element.closest('.look-picker__item'))
+      .filter((tile) => tile.element.closest('.look-picker__tile--style'))
       .map((tile) => tile.name);
 
     const analysis = Array.from(
