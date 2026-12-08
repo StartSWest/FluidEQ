@@ -158,6 +158,20 @@
   justify-self: start;
 }
 
+// "Can't donate? Share it": the line and the button that opens the share
+// window, beside each other where there is room.
+.support-note__share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-s $spacing-m;
+
+  > p {
+    flex: 1 1 20rem;
+    margin: 0;
+  }
+}
+
 .support-note__thanks {
   display: grid;
   align-content: center;

@@ -39,6 +39,19 @@ const supportNote: Record<keyof typeof en, string> = {
   'supportNote.github.hint':
     'Chaque mois ou une seule fois, depuis votre compte GitHub.',
   'supportNote.qr.github': 'Code QR de la page GitHub Sponsors',
+  'supportNote.share': 'Vous ne pouvez pas donner ? Partagez-le',
+  'supportNote.share.hint':
+    'Partager FluidEQ aide tout autant : chaque personne qui le découvre grâce à vous le fait grandir. Une fois partagé, « Je soutiens déjà FluidEQ » range ce mot pour de bon.',
+  'supportNote.shareOpen': 'Partager FluidEQ',
+  'supportNote.shareWindow.eyebrow': 'Faites passer le mot',
+  'supportNote.shareWindow.description':
+    'Vous ne pouvez pas faire de don ? Une publication aide tout autant.',
+  'supportNote.shareWindow.hint':
+    'Copiez la carte, ouvrez votre réseau et collez-la dans votre publication.',
+  'supportNote.shareWindow.note':
+    'X reprend aussi le texte ; LinkedIn et Facebook seulement le lien : collez donc la carte et le texte.',
+  'supportNote.card.free': 'Gratuit',
+  'supportNote.card.openSource': 'Open source',
   'supportNote.hire': 'Travaillons ensemble',
   'supportNote.hire.body':
     'J’ai construit FluidEQ avec soin et avec amour, attentif à chaque détail : comment une courbe se lit d’un coup d’œil, ce que fait une molette quand on la tourne lentement, quels mots vont sur un bouton. Si votre entreprise a besoin de quelqu’un qui construit ainsi, du moteur audio jusqu’au dernier pixel, parlons-en.',

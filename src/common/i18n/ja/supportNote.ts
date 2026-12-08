@@ -38,6 +38,19 @@ const supportNote: Record<keyof typeof en, string> = {
   'supportNote.ways': '支援の方法',
   'supportNote.github.hint': '毎月または一回だけ、GitHub アカウントから。',
   'supportNote.qr.github': 'GitHub Sponsors ページの QR コード',
+  'supportNote.share': '寄付が難しいなら、シェアしてください',
+  'supportNote.share.hint':
+    'FluidEQ をシェアすることも同じくらい力になります。あなたを通じて知った人が一人増えるたびに、FluidEQ は広がっていきます。シェアしたら「すでに FluidEQ を支援しています」を押すと、このメッセージはもう表示されません。',
+  'supportNote.shareOpen': 'FluidEQ をシェア',
+  'supportNote.shareWindow.eyebrow': '広めてください',
+  'supportNote.shareWindow.description':
+    '寄付が難しいなら、投稿も同じくらい力になります。',
+  'supportNote.shareWindow.hint':
+    'カードをコピーし、SNS を開いて投稿に貼り付けてください。',
+  'supportNote.shareWindow.note':
+    'X には文章も渡ります。LinkedIn と Facebook はリンクだけなので、カードと文章を貼り付けてください。',
+  'supportNote.card.free': '無料',
+  'supportNote.card.openSource': 'オープンソース',
   'supportNote.hire': '一緒に仕事をしませんか',
   'supportNote.hire.body':
     'FluidEQ は、細部の一つひとつまで気を配り、心を込めて作りました。カーブがひと目でどう読めるか、ノブをゆっくり回したときに何が起きるか、ボタンにどんな言葉を置くか。オーディオエンジンから最後の 1 ピクセルまで、こうした作り方ができる人を御社が必要としているなら、ぜひお話ししましょう。',

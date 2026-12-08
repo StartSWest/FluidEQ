@@ -38,6 +38,19 @@ const supportNote: Record<keyof typeof en, string> = {
   'supportNote.ways': 'साथ देने के तरीके',
   'supportNote.github.hint': 'हर महीने या एक बार, अपने GitHub खाते से।',
   'supportNote.qr.github': 'GitHub Sponsors पेज का QR कोड',
+  'supportNote.share': 'दान नहीं कर सकते? इसे शेयर करें',
+  'supportNote.share.hint':
+    'FluidEQ को शेयर करना भी उतनी ही मदद है: आपके ज़रिए इसे खोजने वाला हर व्यक्ति इसे आगे बढ़ाता है। शेयर करने के बाद, “मैं पहले से FluidEQ का समर्थक हूँ” दबाने से यह संदेश हमेशा के लिए हट जाएगा।',
+  'supportNote.shareOpen': 'FluidEQ शेयर करें',
+  'supportNote.shareWindow.eyebrow': 'बात फैलाएँ',
+  'supportNote.shareWindow.description':
+    'दान नहीं कर सकते? एक पोस्ट भी उतनी ही मदद करती है।',
+  'supportNote.shareWindow.hint':
+    'कार्ड कॉपी करें, अपना नेटवर्क खोलें और उसे अपनी पोस्ट में पेस्ट करें।',
+  'supportNote.shareWindow.note':
+    'X टेक्स्ट भी लेता है; LinkedIn और Facebook सिर्फ़ लिंक लेते हैं, इसलिए कार्ड और टेक्स्ट दोनों पेस्ट करें।',
+  'supportNote.card.free': 'मुफ़्त',
+  'supportNote.card.openSource': 'ओपन सोर्स',
   'supportNote.hire': 'मेरे साथ काम करें',
   'supportNote.hire.body':
     'मैंने FluidEQ परवाह और प्यार से बनाया है, हर छोटी से छोटी बात पर ध्यान देकर: एक नज़र में कर्व कैसा पढ़ा जाता है, धीरे घुमाने पर नॉब क्या करता है, बटन पर कौन-से शब्द जाते हैं। अगर आपकी कंपनी को ऐसे ही बनाने वाले किसी व्यक्ति की ज़रूरत है, ऑडियो इंजन से लेकर आख़िरी पिक्सेल तक, तो आइए बात करें।',

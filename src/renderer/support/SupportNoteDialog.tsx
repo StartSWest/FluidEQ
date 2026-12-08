@@ -13,6 +13,7 @@ import { GITHUB_SPONSORS_URL } from '../components/SponsorLink';
 import MenuIcon from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
 import useModalKeys from '../utils/useModalKeys';
+import ShareFluidEq from './ShareFluidEq';
 import '../styles/Support.scss';
 import '../styles/SupportNote.scss';
 
@@ -280,6 +281,16 @@ export default function SupportNoteDialog({
                     size={124}
                   />
                 </div>
+              </div>
+            </section>
+
+            <section className="dialog-frame__section support-note__section">
+              <h3 className="dialog-frame__section-title">
+                {t('supportNote.share')}
+              </h3>
+              <div className="support-note__share">
+                <p>{t('supportNote.share.hint')}</p>
+                <ShareFluidEq />
               </div>
             </section>
 

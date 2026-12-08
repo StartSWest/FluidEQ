@@ -5,6 +5,7 @@ import { AUTHOR_NAME } from 'common/branding';
 import { getSupportMethods, SUPPORT_CONFIG } from 'common/support';
 import makerPortrait from '../../../../assets/support/maker.jpg';
 import MenuIcon from '../../icons/MenuIcon';
+import ShareFluidEq from '../../support/ShareFluidEq';
 import { markSupportNoteShown } from '../../support/useSupportNoteSchedule';
 import { useTranslation } from '../../utils/I18nContext';
 import SponsorLink from '../SponsorLink';
@@ -49,6 +50,7 @@ export default function SupportSlide() {
             </a>
           )}
           <SponsorLink />
+          <ShareFluidEq />
         </div>
       </div>
 

@@ -37,6 +37,17 @@ const supportNote: Record<keyof typeof en, string> = {
   'supportNote.ways': '支持的方式',
   'supportNote.github.hint': '每月或一次性，通过你的 GitHub 账号。',
   'supportNote.qr.github': 'GitHub Sponsors 页面的二维码',
+  'supportNote.share': '无法捐助？那就分享它',
+  'supportNote.share.hint':
+    '分享 FluidEQ 同样是帮助：每一个通过你认识它的人，都让它成长。分享之后，点“我已经在支持 FluidEQ”，这条消息就不会再出现。',
+  'supportNote.shareOpen': '分享 FluidEQ',
+  'supportNote.shareWindow.eyebrow': '帮忙传播',
+  'supportNote.shareWindow.description': '无法捐助？发一条帖子同样有帮助。',
+  'supportNote.shareWindow.hint': '复制卡片，打开你的社交网络，粘贴到帖子里。',
+  'supportNote.shareWindow.note':
+    'X 会一并带上文字；LinkedIn 和 Facebook 只带链接，所以请粘贴卡片和文字。',
+  'supportNote.card.free': '免费',
+  'supportNote.card.openSource': '开源',
   'supportNote.hire': '和我合作',
   'supportNote.hire.body':
     '我用心、用爱打造 FluidEQ，留意每一个细节：曲线如何一眼读懂，旋钮慢慢转动时会发生什么，按钮上该写哪些字。如果你的公司需要这样做事的人，从音频引擎到最后一个像素，我们聊聊吧。',

@@ -37,6 +37,19 @@ const supportNote: Record<keyof typeof en, string> = {
   'supportNote.ways': '후원 방법',
   'supportNote.github.hint': '매월 또는 한 번, GitHub 계정으로.',
   'supportNote.qr.github': 'GitHub Sponsors 페이지 QR 코드',
+  'supportNote.share': '후원이 어렵다면 공유해 주세요',
+  'supportNote.share.hint':
+    'FluidEQ를 공유하는 것도 똑같이 큰 도움이 됩니다. 여러분을 통해 알게 된 한 사람 한 사람이 FluidEQ를 키웁니다. 공유한 뒤 “이미 FluidEQ를 후원하고 있어요”를 누르면 이 메시지는 다시 나타나지 않습니다.',
+  'supportNote.shareOpen': 'FluidEQ 공유하기',
+  'supportNote.shareWindow.eyebrow': '널리 알려 주세요',
+  'supportNote.shareWindow.description':
+    '후원이 어렵다면? 게시물 하나도 똑같이 도움이 됩니다.',
+  'supportNote.shareWindow.hint':
+    '카드를 복사하고 SNS를 열어 게시물에 붙여 넣으세요.',
+  'supportNote.shareWindow.note':
+    'X는 글도 함께 받지만 LinkedIn과 Facebook은 링크만 받으니 카드와 글을 붙여 넣으세요.',
+  'supportNote.card.free': '무료',
+  'supportNote.card.openSource': '오픈 소스',
   'supportNote.hire': '함께 일해요',
   'supportNote.hire.body':
     'FluidEQ는 정성과 애정을 담아, 아주 작은 부분까지 신경 써서 만들었습니다. 곡선이 한눈에 어떻게 읽히는지, 노브를 천천히 돌리면 무엇이 일어나는지, 버튼에 어떤 말을 넣을지까지요. 오디오 엔진부터 마지막 픽셀까지 이렇게 만드는 사람이 귀사에 필요하다면, 이야기 나눠요.',

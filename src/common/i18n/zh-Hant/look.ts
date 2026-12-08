@@ -123,8 +123,8 @@ const look = {
   'support.game.shareTitle': '分享你的分數',
   'support.game.shareNote':
     '儲存卡片，然後將其附加到您的貼文中 - 這些網路都無法從連結中提取影像。',
-  'support.game.shareSave': '儲存卡',
-  'support.game.shareCopyCard': '影印卡',
+  'support.game.shareSave': '儲存卡片',
+  'support.game.shareCopyCard': '複製卡片',
   'support.game.cardScore': '來挑戰我的 Fluid 分數',
   'support.game.cardStreak': '連擊',
   'support.game.cardTagline': '免費等化器，支援 Windows、macOS 和 Linux',
@@ -139,7 +139,7 @@ const look = {
   'support.game.postRun':
     '它還藏著一個節奏遊戲，我剛在 ×{peak} 拿到 {points} 分。',
   'support.game.postRunShort': '它藏著一個節奏遊戲：×{peak}，{points} 分。',
-  'support.game.shareCardCopied': '已複製-貼上到',
+  'support.game.shareCardCopied': '已複製，貼上即可',
   'support.game.shareCopy': '複製文字',
   'support.game.shareCopied': '已複製',
   'support.game.shareLinkOnly': '僅共享連結 - 自行貼上文本',

@@ -42,6 +42,19 @@ const supportNote = {
   'supportNote.ways': 'Ways to support',
   'supportNote.github.hint': 'Monthly or one-time, from your GitHub account.',
   'supportNote.qr.github': 'QR code for the GitHub Sponsors page',
+  'supportNote.share': 'Can’t donate? Share it',
+  'supportNote.share.hint':
+    'Sharing FluidEQ helps just as much: every listener who finds it through you keeps it growing. Once you have shared it, “I already support FluidEQ” puts this note away for good.',
+  'supportNote.shareOpen': 'Share FluidEQ',
+  'supportNote.shareWindow.eyebrow': 'Spread the word',
+  'supportNote.shareWindow.description':
+    'Can’t donate? A post helps just as much.',
+  'supportNote.shareWindow.hint':
+    'Copy the card, open your network and paste it into your post.',
+  'supportNote.shareWindow.note':
+    'X takes the words too; LinkedIn and Facebook take only the link, so paste the card and the text.',
+  'supportNote.card.free': 'Free',
+  'supportNote.card.openSource': 'Open source',
   'supportNote.hire': 'Work with me',
   'supportNote.hire.body':
     "I built FluidEQ with care and love, paying attention to every single detail: how a curve reads at a glance, what a knob does when you drag it slowly, which words go on a button. If your company needs someone who builds like this, from the audio engine to the last pixel, let's talk.",
