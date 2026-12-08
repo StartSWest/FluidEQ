@@ -46,32 +46,22 @@ const heard = jest.fn();
 
 /**
  * A stage of 800 by 450, the way `StudioStage` lays its parts; `least` under
- * 1 is Edit mode's canvas, as the stage asks for it while Edit is on.
+ * 1 lets it stand back past the whole picture, as the stage asks for it.
  */
 function Stage({
   least = 1,
   shape = 'stage',
   width = 800,
   height = 450,
-  canvas = least < 1,
 }: {
   least?: number;
   shape?: string;
   width?: number;
   height?: number;
-  canvas?: boolean;
 }) {
   const well = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
-  const zoom = useStageZoom(
-    well,
-    screenRef,
-    width,
-    height,
-    least,
-    shape,
-    canvas,
-  );
+  const zoom = useStageZoom(well, screenRef, width, height, least, shape);
   return (
     <div ref={well} data-testid="well">
       <div
@@ -190,42 +180,6 @@ it('takes no Space while the stage is not zoomed', () => {
   expect(fireEvent.keyDown(document, { code: 'Space', key: ' ' })).toBe(false);
 });
 
-// Ivan, 2026-11-11: "if the user hits space while in the editor, show the
-// hand cursor so they can move the scene".
-it("moves the scene on Edit mode's canvas with Space held, at its own size", () => {
-  render(<Stage least={0.25} />);
-  const stage = screen.getByTestId('stage');
-  act(() => {
-    // Taken from the page: no button pressed, no music started or stopped.
-    expect(fireEvent.keyDown(document, { code: 'Space', key: ' ' })).toBe(
-      false,
-    );
-  });
-  // The stage says the hand is the view's, which the cursor follows.
-  expect(screen.getByTestId('view')).toHaveAttribute('data-panning', 'true');
-  fireEvent.pointerDown(stage, { button: 0, clientX: 400, clientY: 200 });
-  fireEvent.pointerMove(stage, { clientX: 300, clientY: 260 });
-  fireEvent.pointerUp(stage, { clientX: 300, clientY: 260 });
-  expect(view()).toBe('1.00 -100 60');
-  // Nothing under the hand was picked or moved.
-  expect(heard).not.toHaveBeenCalled();
-  // However far it goes, a fifth of the scene stays on screen to grab.
-  fireEvent.pointerDown(stage, { button: 0, clientX: 400, clientY: 200 });
-  fireEvent.pointerMove(stage, { clientX: 4000, clientY: 200 });
-  fireEvent.pointerUp(stage, { clientX: 4000, clientY: 200 });
-  expect(view()).toBe('1.00 640 60');
-  act(() => {
-    fireEvent.keyUp(document, { code: 'Space', key: ' ' });
-  });
-  expect(screen.getByTestId('view')).toHaveAttribute('data-panning', 'false');
-  // A space typed into a field is a space.
-  const field = document.createElement('input');
-  document.body.append(field);
-  expect(fireEvent.keyDown(field, { code: 'Space', key: ' ' })).toBe(true);
-  expect(screen.getByTestId('view')).toHaveAttribute('data-panning', 'false');
-  field.remove();
-});
-
 // Ivan, 2026-11-12: "when I come back from the Amp view to the other one it
 // must resize properly". A look taken on the Amp's narrow column, its scale
 // and its offsets in the column's pixels, was laid on the wide stage.
@@ -278,11 +232,11 @@ it('moves a zoomed view with the middle button alone, which an untouched stage l
   expect(heard).toHaveBeenCalledTimes(1);
 });
 
-// Ivan, 2026-11-12: full screen "parecido a lo que hacemos en edit": the
-// stage stands back as far as Edit's, but an untouched one keeps Space for
-// play and pause.
-it('stands back past the whole picture outside Edit mode, and only then takes Space', () => {
-  render(<Stage least={0.25} canvas={false} />);
+// Ivan, 2026-11-12: "I need to be able to pan it and zoom so I can see all
+// of it": the stage stands back past the whole picture, but an untouched one
+// keeps Space for play and pause.
+it('stands back past the whole picture, and only then takes Space', () => {
+  render(<Stage least={0.25} />);
   expect(fireEvent.keyDown(document, { code: 'Space', key: ' ' })).toBe(true);
   fireEvent.keyUp(document, { code: 'Space', key: ' ' });
   fireEvent.click(
@@ -300,21 +254,4 @@ it('stands back past the whole picture outside Edit mode, and only then takes Sp
   fireEvent.pointerUp(stage, { clientX: 300, clientY: 200 });
   expect(view()).toBe('0.70 20 68');
   expect(heard).not.toHaveBeenCalled();
-});
-
-it('lays the scene back on the screen when Edit mode ends', () => {
-  const { rerender } = render(<Stage least={0.25} />);
-  const stage = screen.getByTestId('stage');
-  act(() => {
-    fireEvent.keyDown(document, { code: 'Space', key: ' ' });
-  });
-  fireEvent.pointerDown(stage, { button: 0, clientX: 400, clientY: 200 });
-  fireEvent.pointerMove(stage, { clientX: 300, clientY: 260 });
-  fireEvent.pointerUp(stage, { clientX: 300, clientY: 260 });
-  act(() => {
-    fireEvent.keyUp(document, { code: 'Space', key: ' ' });
-  });
-  expect(view()).toBe('1.00 -100 60');
-  rerender(<Stage />);
-  expect(view()).toBe('1.00 0 0');
 });

@@ -778,6 +778,11 @@ const studio = {
   'studio.grid.label': '그래프 그리드 표시',
   'studio.grid.hint':
     '장면 위의 주파수 및 레벨 선과 그래프에서 공간을 차지하므로 파도와 장면의 각 부분이 어디에 도달하는지 측정할 수 있습니다.',
+  'studio.scale.label': '주파수 범위와 기울기',
+  'studio.scale.hint':
+    '그래프가 보여 주는 주파수와 장면이 듣는 스펙트럼의 기울기',
+  'studio.scale.note':
+    '그래프의 보기 메뉴와 같은 설정입니다. 그곳도 함께 바뀝니다.',
   'studio.performance.title': '성능',
   'studio.performance.hint':
     '그래프와 이 스테이지에 하나의 선택: 그래프 메뉴와 같은 항목입니다.',
@@ -941,6 +946,8 @@ const studio = {
     '이 버전에 대한 한 줄입니다. 게시할 때 메모로 제안됩니다.',
   'studio.notes.count': '{count} / {max}',
   'studio.notes.unsaved': '저장 안 됨',
+  'studio.notes.save': '저장',
+  'studio.notes.discard': '버리기',
   'studio.notes.showFile': '파일 보기',
   'studio.notes.saveFailed': '메모를 저장할 수 없습니다. 다시 시도하세요.',
   'studio.notes.changedOutside':
@@ -993,118 +1000,6 @@ const studio = {
   'studio.agent.hearing': 'AI 듣기',
   'studio.agent.hearingIdle': '장면에 원하는 노래를 재생하세요.',
   'studio.agent.hearingSong': '지금까지 이 노래의 {time}',
-  'studio.edit.switch': '편집',
-  'studio.edit.switchHint':
-    '장면 속 사물을 골라 직접 움직이거나 AI에게 알려 줄 수 있습니다',
-  'studio.edit.tool.move': '이동',
-  'studio.edit.tool.turn': '회전',
-  'studio.edit.tool.size': '크기 조절',
-  'studio.edit.snap': '스냅',
-  'studio.edit.snapHint': '4분의 1 단위로 이동, 15° 단위로 회전',
-  'studio.edit.freeze': '음악 멈추기',
-  'studio.edit.freezeHint': '편집하는 동안 장면을 멈춰 둡니다',
-  'studio.edit.undo': '실행 취소',
-  'studio.edit.redo': '다시 실행',
-  'studio.edit.saving': '저장 중…',
-  'studio.edit.view.free': '둘러보기',
-  'studio.edit.view.freeHint':
-    '드래그하면 둘러보고, Shift+드래그하면 옆으로 이동하고, 휠로 가까이 갑니다. 장면 자체의 카메라는 그대로입니다.',
-  'studio.edit.view.top': '위',
-  'studio.edit.view.front': '앞',
-  'studio.edit.view.side': '옆',
-  'studio.edit.view.keep': '장면의 카메라로 사용',
-  'studio.edit.view.keepHint': '보는 사람이 여기에서 장면을 보게 됩니다',
-  'studio.edit.list.title': '이 장면 안',
-  'studio.edit.list.find': '사물 찾기…',
-  'studio.edit.list.empty': '일치하는 항목이 없습니다.',
-  'studio.edit.kind.mesh': '도형',
-  'studio.edit.kind.instances': '복사본들',
-  'studio.edit.kind.points': '점들',
-  'studio.edit.kind.ribbon': '리본',
-  'studio.edit.kind.terrain': '지면',
-  'studio.edit.kind.model': '3D 모델',
-  'studio.edit.kind.light': '조명',
-  'studio.edit.kind.group': '그룹',
-  'studio.edit.kind.words': '글자',
-  'studio.edit.unnamed': '{kind} {number}',
-  'studio.edit.hide': '숨기기',
-  'studio.edit.rename': '이름 바꾸기',
-  'studio.edit.copy': '복사본 만들기',
-  'studio.edit.group': '그룹으로 묶기',
-  'studio.edit.delete': '삭제',
-  'studio.edit.ask': '이것에 대해 AI에게 묻기',
-  'studio.edit.add': '추가',
-  'studio.edit.add.box': '상자',
-  'studio.edit.add.ball': '공',
-  'studio.edit.add.light': '조명',
-  'studio.edit.add.group': '빈 그룹',
-  'studio.edit.add.ask': 'AI에게 만들어 달라고 하기',
-  'studio.edit.add.askDraft': '장면에 추가해 줘: ',
-  'studio.edit.place': '위치',
-  'studio.edit.turn': '회전',
-  'studio.edit.size': '크기',
-  'studio.edit.shadow': '그림자를 드리움',
-  'studio.edit.follows': '스스로 움직임',
-  'studio.edit.stay': '여기에 고정하기',
-  'studio.edit.stayHint':
-    '움직임을 표시된 숫자로 바꿉니다. 드래그하면 움직임을 유지한 채 옮깁니다.',
-  'studio.edit.hint':
-    '사물을 클릭해 선택하세요. 다시 클릭하면 그 일부를 선택합니다.',
-  'studio.edit.flat.title': '그려진 장면',
-  'studio.edit.flat.body':
-    '이 장면은 코드로 그린 한 장의 그림이라 따로 잡을 수 있는 사물이 없습니다. 원하는 부분을 표시하면 AI가 그 부분만 바꿉니다.',
-  'studio.edit.flat.pin': '지점 표시',
-  'studio.edit.flat.box': '영역 표시',
-  'studio.edit.flat.clear': '표시 지우기',
-  'studio.edit.flat.removeMark': '표시 {number} 지우기',
-  'studio.edit.flat.send': '표시를 AI에게 보내기',
-  'studio.edit.flat.rebuild': 'AI에게 3D로 다시 만들어 달라고 하기',
-  'studio.edit.flat.rebuildWhy':
-    '사물을 직접 드래그하려면 3D 장면이 필요합니다.',
-  'studio.edit.flat.rebuildDraft':
-    '이 장면을 같은 모습의 3D 월드로 다시 만들어서 사물을 직접 움직일 수 있게 해 줘.',
-  'studio.edit.failure.mismatch':
-    '이 장면 파일의 일부 사물이 그려지지 않아 직접 편집할 수 없습니다. AI에게 장면을 고쳐 달라고 하세요.',
-  'studio.edit.failure.formula':
-    '이 값의 수식이 너무 길어 더 옮길 수 없습니다. AI에게 바꿔 달라고 하세요.',
-  'studio.edit.failure.refused': '장면에 그 변경을 담을 수 없습니다.',
-  'studio.edit.failure.missing':
-    '선택한 뒤에 그 사물이 바뀌었습니다. 다시 선택하세요.',
-  'studio.edit.failure.failed': '변경 사항을 저장하지 못했습니다.',
-  'studio.edit.save': '저장',
-  'studio.edit.saveHint': '저장하기 전에는 장면에 아무것도 기록되지 않습니다',
-  'studio.edit.discard': '버리기',
-  'studio.edit.discardHint':
-    '마지막 저장 이후의 모든 변경을 잊고 장면을 원래대로 되돌립니다',
-  'studio.edit.unsaved': '저장 안 됨 {count}개',
-  'studio.edit.many': '{count}개',
-  'studio.edit.show': '보이기',
-  'studio.edit.lockShort': '잠금',
-  'studio.edit.parent': '전체',
-  'studio.edit.parentHint': '이것이 속한 전체를 선택합니다',
-  'studio.edit.solo': '솔로',
-  'studio.edit.soloHint':
-    '작업하는 동안 선택한 것만 보여 주고 나머지는 숨깁니다. 장면은 아무것도 바뀌지 않습니다.',
-  'studio.edit.copyNote':
-    '하나의 규칙이 그리는 여러 복사본 중 하나입니다. 이것만 바꾸려면 AI에게 요청하고, 모두 움직이려면 전체를 선택하세요.',
-  'studio.edit.expand': '펼치기',
-  'studio.edit.collapse': '접기',
-  'studio.edit.unlock': '잠금 해제',
-  'studio.edit.lockedHint':
-    '잠김: 고르고 AI에게 물어볼 수는 있지만 움직일 수는 없습니다. 누르면 잠금이 풀립니다.',
-  'studio.edit.unlockedHint':
-    '잠금 해제됨: 움직일 수 있습니다. 누르면 다시 잠급니다.',
-  'studio.edit.lockedWhy':
-    '잠겨 있습니다. 움직이거나 삭제하려면 잠금을 해제하세요.',
-  'studio.edit.hideHint':
-    '편집하는 동안만 숨깁니다. 장면 자체는 바뀌지 않습니다.',
-  'studio.edit.soloOn': '단독으로 표시 중입니다. 누르면 모두 다시 보입니다.',
-  'studio.edit.soloInside': '안에 있는 것이 단독으로 표시됩니다',
-  'studio.edit.offInScene': '장면에서 꺼짐',
-  'studio.edit.turnOn': '켜기',
-  'studio.edit.turnOnHint':
-    '장면 자체에서 꺼져 있습니다. 다시 켜면 저장할 때 유지됩니다.',
-  'studio.edit.panHint': 'Space를 누른 채 끌면 보기를 옮길 수 있습니다.',
 } satisfies Partial<Dictionary>;
 
 export default studio;

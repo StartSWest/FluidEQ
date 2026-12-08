@@ -813,6 +813,11 @@ const studio = {
   'studio.grid.label': 'Mostrar la cuadrícula de la gráfica',
   'studio.grid.hint':
     'Sus líneas de frecuencia y nivel sobre la escena, con el espacio que ocupan en la gráfica, para medir dónde caen la onda y cada parte de la escena.',
+  'studio.scale.label': 'Rango de frecuencias y pendiente',
+  'studio.scale.hint':
+    'Cómo abarca el gráfico las frecuencias e inclina el espectro que oye la escena',
+  'studio.scale.note':
+    'La misma opción que en el menú Vista del gráfico: también cambia allí.',
 
   'studio.performance.title': 'Rendimiento',
   'studio.performance.hint':
@@ -983,6 +988,8 @@ const studio = {
     'Una línea sobre esta versión. Publicar la ofrece como nota.',
   'studio.notes.count': '{count} / {max}',
   'studio.notes.unsaved': 'Sin guardar',
+  'studio.notes.save': 'Guardar',
+  'studio.notes.discard': 'Descartar',
   'studio.notes.showFile': 'Ver el archivo',
   'studio.notes.saveFailed':
     'No se pudieron guardar las notas. Inténtalo de nuevo.',
@@ -1039,117 +1046,6 @@ const studio = {
   'studio.agent.hearing': 'Escuchando para tu IA',
   'studio.agent.hearingIdle': 'Pon la canción para la que quieres la escena.',
   'studio.agent.hearingSong': '{time} de esta canción hasta ahora',
-  'studio.edit.switch': 'Editar',
-  'studio.edit.switchHint':
-    'Elige cosas de la escena para moverlas a mano o hablarle de ellas a la IA',
-  'studio.edit.tool.move': 'Mover',
-  'studio.edit.tool.turn': 'Girar',
-  'studio.edit.tool.size': 'Cambiar tamaño',
-  'studio.edit.snap': 'Ajustar',
-  'studio.edit.snapHint': 'Mueve en pasos de un cuarto y gira en pasos de 15°',
-  'studio.edit.freeze': 'Congelar la música',
-  'studio.edit.freezeHint': 'Deja la escena quieta mientras editas',
-  'studio.edit.undo': 'Deshacer',
-  'studio.edit.redo': 'Rehacer',
-  'studio.edit.saving': 'Guardando…',
-  'studio.edit.view.free': 'Mirar alrededor',
-  'studio.edit.view.freeHint':
-    'Arrastra para mirar alrededor, Mayús y arrastra para desplazarte, la rueda para acercarte. La cámara de la escena no cambia.',
-  'studio.edit.view.top': 'Arriba',
-  'studio.edit.view.front': 'Frente',
-  'studio.edit.view.side': 'Lado',
-  'studio.edit.view.keep': 'Usar como cámara de la escena',
-  'studio.edit.view.keepHint': 'Quien la vea verá la escena desde aquí',
-  'studio.edit.list.title': 'En esta escena',
-  'studio.edit.list.find': 'Buscar una cosa…',
-  'studio.edit.list.empty': 'Nada coincide.',
-  'studio.edit.kind.mesh': 'Forma',
-  'studio.edit.kind.instances': 'Copias',
-  'studio.edit.kind.points': 'Puntos',
-  'studio.edit.kind.ribbon': 'Cinta',
-  'studio.edit.kind.terrain': 'Suelo',
-  'studio.edit.kind.model': 'Modelo 3D',
-  'studio.edit.kind.light': 'Luz',
-  'studio.edit.kind.group': 'Grupo',
-  'studio.edit.kind.words': 'Letras',
-  'studio.edit.unnamed': '{kind} {number}',
-  'studio.edit.hide': 'Ocultar',
-  'studio.edit.rename': 'Cambiar nombre',
-  'studio.edit.copy': 'Hacer una copia',
-  'studio.edit.group': 'Agrupar',
-  'studio.edit.delete': 'Eliminar',
-  'studio.edit.ask': 'Preguntar a la IA por esto',
-  'studio.edit.add': 'Añadir',
-  'studio.edit.add.box': 'Caja',
-  'studio.edit.add.ball': 'Bola',
-  'studio.edit.add.light': 'Luz',
-  'studio.edit.add.group': 'Grupo vacío',
-  'studio.edit.add.ask': 'Pedir a la IA que haga algo',
-  'studio.edit.add.askDraft': 'Añade a la escena: ',
-  'studio.edit.place': 'Lugar',
-  'studio.edit.turn': 'Giro',
-  'studio.edit.size': 'Tamaño',
-  'studio.edit.shadow': 'Proyecta sombra',
-  'studio.edit.follows': 'Se mueve sola',
-  'studio.edit.stay': 'Dejarla quieta aquí',
-  'studio.edit.stayHint':
-    'Cambia su movimiento por los números que ves. Arrastrar mantiene el movimiento y lo desplaza.',
-  'studio.edit.hint':
-    'Haz clic en una cosa para elegirla. Haz clic otra vez para elegir una parte.',
-  'studio.edit.flat.title': 'Una escena pintada',
-  'studio.edit.flat.body':
-    'Esta escena es una sola imagen pintada con código, así que no tiene cosas sueltas que agarrar. Marca la parte que quieres y la IA cambia solo eso.',
-  'studio.edit.flat.pin': 'Marcar un punto',
-  'studio.edit.flat.box': 'Recuadrar una zona',
-  'studio.edit.flat.clear': 'Borrar marcas',
-  'studio.edit.flat.removeMark': 'Quitar la marca {number}',
-  'studio.edit.flat.send': 'Enviar las marcas a la IA',
-  'studio.edit.flat.rebuild': 'Pedir a la IA que la rehaga en 3D',
-  'studio.edit.flat.rebuildWhy':
-    'Para arrastrar cosas a mano hace falta una escena 3D.',
-  'studio.edit.flat.rebuildDraft':
-    'Rehaz esta escena como un mundo 3D, con el mismo aspecto, para que pueda mover sus cosas a mano.',
-  'studio.edit.failure.mismatch':
-    'Hay cosas en el archivo de esta escena que no se dibujan, así que no se puede editar a mano. Pide a la IA que arregle la escena.',
-  'studio.edit.failure.formula':
-    'La fórmula de este valor es demasiado larga para desplazarla más. Pide a la IA que la cambie.',
-  'studio.edit.failure.refused': 'La escena no admite ese cambio.',
-  'studio.edit.failure.missing':
-    'Esa cosa cambió desde que la elegiste. Elígela otra vez.',
-  'studio.edit.failure.failed': 'No se pudo guardar el cambio.',
-  'studio.edit.save': 'Guardar',
-  'studio.edit.saveHint': 'Nada se escribe en tu escena hasta que guardas',
-  'studio.edit.discard': 'Descartar',
-  'studio.edit.discardHint':
-    'Olvida todos los cambios desde el último guardado: la escena vuelve a estar exactamente como estaba',
-  'studio.edit.unsaved': '{count} sin guardar',
-  'studio.edit.many': '{count} cosas',
-  'studio.edit.show': 'Mostrar',
-  'studio.edit.lockShort': 'Bloquear',
-  'studio.edit.parent': 'Conjunto',
-  'studio.edit.parentHint': 'Elige la cosa entera de la que esto forma parte',
-  'studio.edit.solo': 'Solo',
-  'studio.edit.soloHint':
-    'Muestra solo lo elegido y oculta el resto mientras trabajas. No cambia nada en la escena.',
-  'studio.edit.copyNote':
-    'Una copia de muchas que dibuja una sola regla. Para cambiar solo esta, pídeselo a la IA; para moverlas todas, elige el conjunto.',
-  'studio.edit.expand': 'Abrir',
-  'studio.edit.collapse': 'Cerrar',
-  'studio.edit.unlock': 'Desbloquear',
-  'studio.edit.lockedHint':
-    'Bloqueado: puedes elegirlo y preguntar por él, pero no moverlo. Pulsa para desbloquear.',
-  'studio.edit.unlockedHint':
-    'Desbloqueado: se puede mover. Pulsa para bloquearlo otra vez.',
-  'studio.edit.lockedWhy': 'Bloqueado. Desbloquéalo para moverlo o eliminarlo.',
-  'studio.edit.hideHint': 'Ocultar mientras editas. La escena en sí no cambia.',
-  'studio.edit.soloOn': 'Se muestra solo. Pulsa para volver a mostrarlo todo.',
-  'studio.edit.soloInside': 'Algo de dentro se muestra solo',
-  'studio.edit.offInScene': 'Apagado en la escena',
-  'studio.edit.turnOn': 'Encender',
-  'studio.edit.turnOnHint':
-    'Está apagado en la propia escena. Vuelve a encenderlo; Guardar lo conserva.',
-  'studio.edit.panHint':
-    'Mantén pulsado Espacio y arrastra para mover la vista.',
 } as const;
 
 export default studio;

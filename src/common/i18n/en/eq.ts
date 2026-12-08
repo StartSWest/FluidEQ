@@ -143,7 +143,7 @@ const eq = {
   'graph.analyserSlopeValue': '{value} dB/oct',
   'graph.legend.slope': 'Slope {value} dB/oct',
   'graph.analyserSlopeLookHint':
-    'Only the Analysis looks draw a spectrum this can tip',
+    'Only the Analysis looks and the scenes draw a spectrum this can tip',
   'graph.item.grid': 'grid',
   'graph.item.meter': 'level meter',
   'graph.waveHeight': 'Wave height',

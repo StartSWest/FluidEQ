@@ -78,7 +78,10 @@ const ChoiceRow = ({
 
 interface IGraphScaleChoicesProps {
   isGridHidden: boolean;
-  /** A Plus scene draws the plot itself; the analyser's slope is not on it. */
+  /**
+   * A Plus scene draws the plot itself, and hears the slope on its spectrum
+   * (`sceneSlope.ts`), whatever the look under it.
+   */
   hasScene: boolean;
 }
 
@@ -91,8 +94,9 @@ interface IGraphScaleChoicesProps {
  * Greyed rather than removed while they change nothing, with the reason on
  * the row: the range with the grid off, where the graph is a picture trimmed
  * to 20 Hz to 16 kHz (`graphFrequencyRange`), and the slope over a look that
- * draws no spectrum to tip (`hasGraphTilt`). The row above says why at a
- * glance, as the orientation row's does under the wave's switch.
+ * draws no spectrum to tip (`hasGraphTilt`) with no scene on it. The row
+ * above says why at a glance, as the orientation row's does under the wave's
+ * switch.
  */
 const GraphScaleChoices = ({
   isGridHidden,
@@ -102,7 +106,9 @@ const GraphScaleChoices = ({
   const range = useGraphFrequencyRange();
   const slope = useGraphAnalyserSlope();
   const look = useGraphLook();
-  const slopeApplies = !hasScene && hasGraphTilt(look.style);
+  // A scene hears it (Ivan, 2026-12-08: "make slope available for plus
+  // scenes in graph"); it used to be greyed under every one.
+  const slopeApplies = hasScene || hasGraphTilt(look.style);
   return (
     <>
       <ChoiceRow

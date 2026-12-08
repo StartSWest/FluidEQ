@@ -17,11 +17,10 @@ it under the terms of the GNU General Public License version 3 or later.
 
 // ---------------------------------------------------------------- labels
 
-// Both top corners of the stage hold a plate: the stage's own on the right,
-// Edit's on the left (`.studio-stage__bar` in StudioWork.scss and
-// StudioEdit.scss) - one row of 28px buttons in 4px of padding and a
-// border, 8px from the top; the stage's never wraps, it cuts its words
-// short. A label starts under it, or the plate covers the label's name.
+// The stage's top right corner holds its plate (`.studio-stage__bar` in
+// StudioWork.scss) - one row of 28px buttons in 4px of padding and a
+// border, 8px from the top; it never wraps, it cuts its words short. A
+// label starts under it, or the plate covers the label's name.
 $starter-plate-bottom: $spacing-s + $control-height-xs + 2 * 4px + 2px;
 $starter-plate-clear: $starter-plate-bottom + $spacing-s;
 
@@ -154,8 +153,7 @@ $starter-plate-clear: $starter-plate-bottom + $spacing-s;
 
 // Under 380px a label under a plate meets the orb's row (its middle at 40%,
 // a sentence wrapped to two lines in a long language): each side stacks its
-// three from under its corner's plate instead, the left under Edit's, the
-// right under the stage's.
+// three from under the plates' row instead.
 @container studio-starter-labels (max-height: 380px) {
   .studio-starter-labels__side {
     position: absolute;

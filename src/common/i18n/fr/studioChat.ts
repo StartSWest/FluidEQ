@@ -266,10 +266,6 @@ const studioChat = {
   'studioChat.queue.sendNowHint':
     'Arrête l’étape en cours de Claude et les lit maintenant, en un seul message',
   'studioChat.step.times': '×{count}',
-  'studioChat.picked.lead':
-    'Choisi dans la scène (ne change que cela, sauf indication contraire) :',
-  'studioChat.picked.label': 'Choisi dans la scène',
-  'studioChat.picked.remove': 'Retirer {name}',
   'studioChat.accounts.higgsfield': 'Higgsfield',
   'studioChat.accounts.higgsfieldReady': 'Connecté via votre Claude Code',
   'studioChat.accounts.higgsfieldNote':

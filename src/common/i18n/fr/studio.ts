@@ -815,6 +815,11 @@ const studio = {
   'studio.grid.label': 'Afficher la grille du graphique',
   'studio.grid.hint':
     'Ses lignes de fréquence et de niveau sur la scène, avec la place qu’elles prennent sur le graphique, pour mesurer où tombent l’onde et chaque partie de la scène.',
+  'studio.scale.label': 'Plage de fréquences et pente',
+  'studio.scale.hint':
+    'Les fréquences que couvre le graphique et l’inclinaison du spectre qu’entend la scène',
+  'studio.scale.note':
+    'Le même choix que dans le menu Affichage du graphique : il change là aussi.',
 
   'studio.performance.title': 'Performance',
   'studio.performance.hint':
@@ -992,6 +997,8 @@ const studio = {
     'Une ligne sur cette version. Publier la propose comme note.',
   'studio.notes.count': '{count} / {max}',
   'studio.notes.unsaved': 'Non enregistré',
+  'studio.notes.save': 'Enregistrer',
+  'studio.notes.discard': 'Abandonner',
   'studio.notes.showFile': 'Voir le fichier',
   'studio.notes.saveFailed':
     "Les notes n'ont pas pu être enregistrées. Réessayez.",
@@ -1049,121 +1056,6 @@ const studio = {
   'studio.agent.hearingIdle':
     'Lancez la chanson pour laquelle vous voulez la scène.',
   'studio.agent.hearingSong': '{time} de cette chanson jusqu’ici',
-  'studio.edit.switch': 'Modifier',
-  'studio.edit.switchHint':
-    "Choisissez des éléments de la scène pour les déplacer à la main ou en parler à l'IA",
-  'studio.edit.tool.move': 'Déplacer',
-  'studio.edit.tool.turn': 'Tourner',
-  'studio.edit.tool.size': 'Redimensionner',
-  'studio.edit.snap': 'Aimanter',
-  'studio.edit.snapHint': "Déplace par quarts d'unité, tourne par pas de 15°",
-  'studio.edit.freeze': 'Figer la musique',
-  'studio.edit.freezeHint': 'Garde la scène immobile pendant que vous modifiez',
-  'studio.edit.undo': 'Annuler',
-  'studio.edit.redo': 'Rétablir',
-  'studio.edit.saving': 'Enregistrement…',
-  'studio.edit.view.free': 'Regarder autour',
-  'studio.edit.view.freeHint':
-    'Faites glisser pour regarder autour, Maj + glisser pour vous décaler, la molette pour vous approcher. La caméra de la scène ne change pas.',
-  'studio.edit.view.top': 'Dessus',
-  'studio.edit.view.front': 'Face',
-  'studio.edit.view.side': 'Côté',
-  'studio.edit.view.keep': 'Utiliser comme caméra de la scène',
-  'studio.edit.view.keepHint': "Les spectateurs verront la scène d'ici",
-  'studio.edit.list.title': 'Dans cette scène',
-  'studio.edit.list.find': 'Chercher un élément…',
-  'studio.edit.list.empty': 'Aucun résultat.',
-  'studio.edit.kind.mesh': 'Forme',
-  'studio.edit.kind.instances': 'Copies',
-  'studio.edit.kind.points': 'Points',
-  'studio.edit.kind.ribbon': 'Ruban',
-  'studio.edit.kind.terrain': 'Sol',
-  'studio.edit.kind.model': 'Modèle 3D',
-  'studio.edit.kind.light': 'Lumière',
-  'studio.edit.kind.group': 'Groupe',
-  'studio.edit.kind.words': 'Lettrage',
-  'studio.edit.unnamed': '{kind} {number}',
-  'studio.edit.hide': 'Masquer',
-  'studio.edit.rename': 'Renommer',
-  'studio.edit.copy': 'Faire une copie',
-  'studio.edit.group': 'Grouper',
-  'studio.edit.delete': 'Supprimer',
-  'studio.edit.ask': "Interroger l'IA à ce sujet",
-  'studio.edit.add': 'Ajouter',
-  'studio.edit.add.box': 'Boîte',
-  'studio.edit.add.ball': 'Boule',
-  'studio.edit.add.light': 'Lumière',
-  'studio.edit.add.group': 'Groupe vide',
-  'studio.edit.add.ask': "Demander à l'IA de créer quelque chose",
-  'studio.edit.add.askDraft': 'Ajoute à la scène : ',
-  'studio.edit.place': 'Position',
-  'studio.edit.turn': 'Rotation',
-  'studio.edit.size': 'Taille',
-  'studio.edit.shadow': 'Projette une ombre',
-  'studio.edit.follows': 'Bouge tout seul',
-  'studio.edit.stay': 'Le laisser ici',
-  'studio.edit.stayHint':
-    'Remplace son mouvement par les nombres affichés. Le faire glisser garde le mouvement et le décale.',
-  'studio.edit.hint':
-    "Cliquez sur un élément pour le choisir. Cliquez encore pour choisir l'une de ses parties.",
-  'studio.edit.flat.title': 'Une scène peinte',
-  'studio.edit.flat.body':
-    "Cette scène est une seule image peinte par du code : elle n'a pas d'éléments séparés à saisir. Marquez la partie voulue et l'IA ne change que celle-là.",
-  'studio.edit.flat.pin': 'Épingler un point',
-  'studio.edit.flat.box': 'Encadrer une zone',
-  'studio.edit.flat.clear': 'Effacer les marques',
-  'studio.edit.flat.removeMark': 'Retirer la marque {number}',
-  'studio.edit.flat.send': "Envoyer les marques à l'IA",
-  'studio.edit.flat.rebuild': "Demander à l'IA de la refaire en 3D",
-  'studio.edit.flat.rebuildWhy':
-    'Déplacer des éléments à la main demande une scène 3D.',
-  'studio.edit.flat.rebuildDraft':
-    'Refais cette scène en monde 3D, avec le même aspect, pour que je puisse déplacer ses éléments à la main.',
-  'studio.edit.failure.mismatch':
-    "Certains éléments du fichier de cette scène ne sont pas dessinés : elle ne peut pas être modifiée à la main. Demandez à l'IA de réparer la scène.",
-  'studio.edit.failure.formula':
-    "La formule de cette valeur est trop longue pour être décalée davantage. Demandez à l'IA de la changer.",
-  'studio.edit.failure.refused': 'La scène ne peut pas recevoir ce changement.',
-  'studio.edit.failure.missing':
-    "Cet élément a changé depuis que vous l'avez choisi. Choisissez-le à nouveau.",
-  'studio.edit.failure.failed': "Le changement n'a pas pu être enregistré.",
-  'studio.edit.save': 'Enregistrer',
-  'studio.edit.saveHint':
-    "Rien n'est écrit dans votre scène tant que vous n'enregistrez pas",
-  'studio.edit.discard': 'Abandonner',
-  'studio.edit.discardHint':
-    'Oublie tous les changements depuis le dernier enregistrement : la scène redevient exactement comme avant',
-  'studio.edit.unsaved': '{count} non enregistrés',
-  'studio.edit.many': '{count} éléments',
-  'studio.edit.show': 'Afficher',
-  'studio.edit.lockShort': 'Verrouiller',
-  'studio.edit.parent': 'Ensemble',
-  'studio.edit.parentHint':
-    "Choisir l'élément entier dont celui-ci fait partie",
-  'studio.edit.solo': 'Solo',
-  'studio.edit.soloHint':
-    "Affiche seulement ce qui est choisi et masque le reste pendant que vous travaillez. Rien n'est changé dans la scène.",
-  'studio.edit.copyNote':
-    "Une copie parmi beaucoup, dessinées par une seule règle. Pour ne changer que celle-ci, demandez à l'IA ; pour les déplacer toutes, choisissez l'ensemble.",
-  'studio.edit.expand': 'Ouvrir',
-  'studio.edit.collapse': 'Fermer',
-  'studio.edit.unlock': 'Déverrouiller',
-  'studio.edit.lockedHint':
-    'Verrouillé : vous pouvez le choisir et poser une question à son sujet, mais pas le déplacer. Appuyez pour déverrouiller.',
-  'studio.edit.unlockedHint':
-    'Déverrouillé : il peut être déplacé. Appuyez pour le verrouiller à nouveau.',
-  'studio.edit.lockedWhy':
-    'Verrouillé. Déverrouillez-le pour le déplacer ou le supprimer.',
-  'studio.edit.hideHint':
-    "Masquer pendant l'édition. La scène elle-même ne change pas.",
-  'studio.edit.soloOn': 'Affiché seul. Appuyez pour tout afficher à nouveau.',
-  'studio.edit.soloInside': "Quelque chose à l'intérieur est affiché seul",
-  'studio.edit.offInScene': 'Éteint dans la scène',
-  'studio.edit.turnOn': 'Allumer',
-  'studio.edit.turnOnHint':
-    'Éteint dans la scène elle-même. Rallumez-le ; Enregistrer le conserve.',
-  'studio.edit.panHint':
-    'Maintenez Espace et faites glisser pour déplacer la vue.',
 } as const;
 
 export default studio;

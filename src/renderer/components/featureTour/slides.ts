@@ -62,7 +62,6 @@ import SignedSlide from './release25Sound';
 import SongLevelSlide from './release24Sound';
 import {
   CodeSlide,
-  EditSlide,
   FullscreenSlide,
   MakersSlide,
   WatchSlide,
@@ -439,18 +438,11 @@ const SONG_LEVEL: TSlideEntry = {
 };
 
 /**
- * 2.5's visualizers, all of them in the Visualizers' own What's New: Edit
- * mode, full screen, the AI that watches a scene, Higgsfield and the Code tab,
+ * 2.5's visualizers, all of them in the Visualizers' own What's New: full
+ * screen, the AI that watches a scene, Higgsfield and the Code tab,
  * with the rest of the release listed under the last.
  */
 const RELEASE_25: TSlideEntry[] = [
-  {
-    id: 'studio-edit',
-    part: 'visuals',
-    titleKey: 'tour.edit.title',
-    subtitleKey: 'tour.edit.subtitle',
-    Body: EditSlide,
-  },
   {
     id: 'studio-fullscreen',
     part: 'visuals',

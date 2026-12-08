@@ -48,7 +48,6 @@ interface IShowcaseSlideProps {
     | 'tour.ai'
     | 'tour.controls'
     | 'tour.level'
-    | 'tour.edit'
     | 'tour.watch'
     | 'tour.makers'
     | 'tour.code'

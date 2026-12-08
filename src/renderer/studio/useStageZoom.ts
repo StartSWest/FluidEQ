@@ -36,12 +36,12 @@ export const MOST_STAGE_ZOOM = 4;
 
 /** The buttons' steps. */
 /**
- * The furthest the stage is stood back from, in Edit mode: a quarter of its
- * size, with the editor's grid round it (Ivan, 2026-11-11: "it is the user
- * who decides to zoom out to see more"). Everywhere else the whole picture is
- * the furthest there is.
+ * The furthest the stage is stood back from: a quarter of its size (Ivan,
+ * 2026-11-11: "it is the user who decides to zoom out to see more";
+ * 2026-11-12: "I need to be able to pan it and zoom so I can see all of
+ * it"). Left out, the whole picture is the furthest there is.
  */
-export const LEAST_EDIT_ZOOM = 0.25;
+export const LEAST_STAGE_ZOOM = 0.25;
 
 const STOPS = [0.25, 0.35, 0.5, 0.7, 1, 1.5, 2, 3, 4];
 
@@ -55,18 +55,15 @@ const clamp = (value: number, low: number, high: number) =>
   Math.min(high, Math.max(low, value));
 
 /**
- * How much of the picture stays on screen however far Edit mode's canvas is
+ * How much of the picture stays on screen however far a stood-back stage is
  * moved: enough to be grabbed again and brought back.
  */
 const KEPT_IN_VIEW = 0.2;
 
 /**
- * A view that keeps the screen covered by the picture — or, on Edit mode's
- * canvas (`least` under 1), keeps a fifth of the picture on it. There the
- * member moves the scene out from under the panels that float over it, as
- * on any editor's canvas, at whatever size it is (Ivan, 2026-11-11: "if the
- * user hits space while in the editor, show the hand cursor so they can move
- * the scene"); held to the screen, a scene at its own size could not move.
+ * A view that keeps the screen covered by the picture — or, where the stage
+ * may stand back past it (`least` under 1), keeps a fifth of the picture on
+ * it, so a scene moved aside can always be grabbed again.
  */
 const held = (
   view: IStageView,
@@ -124,7 +121,7 @@ export default function useStageZoom(
   screenRef: RefObject<HTMLDivElement | null>,
   width: number,
   height: number,
-  /** How far the stage may be stood back from: 1, or less in Edit mode. */
+  /** How far the stage may be stood back from: 1, or less. */
   least = 1,
   /**
    * Which view the stage shows the scene in (its preview and its size): a
@@ -136,13 +133,6 @@ export default function useStageZoom(
    * the other one it must resize properly").
    */
   shape = '',
-  /**
-   * Whether the view can be moved at its own size: Edit mode's canvas. Out
-   * of it a view moves once it has been zoomed or stood back from, so an
-   * untouched stage takes nothing from the keyboard (Space plays and
-   * pauses).
-   */
-  canvas = least < 1,
 ) {
   const [kept, keep] = useState<{ shape: string; view: IStageView }>({
     shape,
@@ -170,9 +160,8 @@ export default function useStageZoom(
     Math.abs(view.x) > 0.5 ||
     Math.abs(view.y) > 0.5;
   // Space is the view's only while there is a view to move: unzoomed, a
-  // stage takes nothing from the keyboard — except Edit mode's canvas,
-  // where the scene can always be moved.
-  const movable = zoomed || canvas;
+  // stage takes nothing from the keyboard (Space plays and pauses).
+  const movable = zoomed;
   const spaceHeld = useSpaceHeld(movable);
   const [dragging, setDragging] = useState(false);
   const live = useRef({ view, width, height, spaceHeld, movable, least });
@@ -215,7 +204,7 @@ export default function useStageZoom(
       { pointer: number; x: number; y: number; from: IStageView } | undefined;
     const onDown = (event: PointerEvent) => {
       const now = live.current;
-      // Space and the left button, as in Edit mode, or the middle button
+      // Space and the left button, as on any canvas, or the middle button
       // alone, which the scene's own hands never take.
       const panning =
         (now.spaceHeld && event.button === 0) || event.button === 1;

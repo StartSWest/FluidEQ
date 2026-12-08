@@ -152,22 +152,6 @@ const tour24 = {
     'A rack you already have keeps its settings until you pick its factory preset again on the DSP page.',
   'tour.level.open': 'Open DSP',
 
-  'tour.edit.kicker': 'STUDIO · EDIT MODE',
-  'tour.edit.title': 'Move things in your scene by hand',
-  'tour.edit.subtitle':
-    'Everything locked until you free it, nothing kept until Save',
-  'tour.edit.lead':
-    'Press Edit on the stage and pick anything in a 3D scene: a shape, a light, a 3D model or a group. Everything starts locked, so nothing moves by accident; one press on its lock frees it.',
-  'tour.edit.point1':
-    'Move, turn or resize it with its handles, with Snap for quarter steps and 15° turns. Hold Space to move the canvas, and Edit mode stays open in every view of the stage, the Ultra-wide graph and the Compact player included.',
-  'tour.edit.point2':
-    'Everything is in one list to search, rename, group, lock, solo and hide. Solo and Hide are for working only and never change the scene for listeners, and Solo is marked even inside a group.',
-  'tour.edit.point3':
-    'Nothing touches your scene until you press Save. Discard throws the changes away, and Undo and Redo step through them.',
-  'tour.edit.how': 'Open a 3D scene in the Studio and press Edit on its stage.',
-  'tour.edit.open': 'Open Scenes',
-  'tour.edit.imageAlt':
-    'A scene on the Studio’s stage with one shape picked, its lock open and its handles out, the Move, Turn and Resize tools above it, and the list beside it with everything else locked and the picked shape shown alone.',
   'tour.watch.kicker': 'STUDIO · YOUR AI',
   'tour.watch.title': 'An AI that watches your scene move',
   'tour.watch.subtitle': 'Frames along the music, three views, the song',

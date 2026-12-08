@@ -145,7 +145,7 @@ const eq: Partial<Dictionary> = {
   'graph.analyserSlopeValue': '{value} дБ/окт',
   'graph.legend.slope': 'Наклон {value} дБ/окт',
   'graph.analyserSlopeLookHint':
-    'Наклонить можно только спектр, который рисуют оформления «Анализ»',
+    'Наклонить можно только спектр, который рисуют оформления «Анализ» и сцены',
   'graph.item.grid': 'сетку',
   'graph.item.meter': 'индикатор уровня',
   'graph.waveHeight': 'Высота волны',

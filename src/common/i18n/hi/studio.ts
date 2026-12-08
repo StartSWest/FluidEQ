@@ -794,6 +794,11 @@ const studio = {
   'studio.grid.label': 'ग्राफ़ की ग्रिड दिखाएँ',
   'studio.grid.hint':
     'सीन के ऊपर ग्राफ़ की आवृत्ति और स्तर की रेखाएँ, ग्राफ़ पर जितनी जगह वे लेती हैं उतनी ही जगह के साथ, ताकि आप माप सकें कि तरंग और सीन का हर हिस्सा कहाँ पड़ता है।',
+  'studio.scale.label': 'फ़्रीक्वेंसी रेंज और ढलान',
+  'studio.scale.hint':
+    'ग्राफ़ कितनी फ़्रीक्वेंसी दिखाता है और सीन जो स्पेक्ट्रम सुनता है उसे कितना झुकाता है',
+  'studio.scale.note':
+    'यह ग्राफ़ के दृश्य मेन्यू वाला ही विकल्प है: वहाँ भी बदल जाता है।',
 
   'studio.performance.title': 'प्रदर्शन',
   'studio.performance.hint':
@@ -962,6 +967,8 @@ const studio = {
     'इस संस्करण के बारे में एक पंक्ति। प्रकाशित करते समय यही नोट के रूप में दी जाती है।',
   'studio.notes.count': '{count} / {max}',
   'studio.notes.unsaved': 'सहेजा नहीं गया',
+  'studio.notes.save': 'सहेजें',
+  'studio.notes.discard': 'छोड़ें',
   'studio.notes.showFile': 'फ़ाइल दिखाएँ',
   'studio.notes.saveFailed': 'नोट्स सहेजे नहीं जा सके। फिर से कोशिश करें।',
   'studio.notes.changedOutside':
@@ -1017,118 +1024,6 @@ const studio = {
   'studio.agent.hearing': 'आपके AI के लिए सुन रहा है',
   'studio.agent.hearingIdle': 'वह गाना चलाएँ जिसके लिए आप सीन चाहते हैं।',
   'studio.agent.hearingSong': 'इस गाने का अब तक {time}',
-  'studio.edit.switch': 'संपादन',
-  'studio.edit.switchHint':
-    'दृश्य की चीज़ें चुनें, उन्हें हाथ से हिलाएँ या AI को उनके बारे में बताएँ',
-  'studio.edit.tool.move': 'हिलाएँ',
-  'studio.edit.tool.turn': 'घुमाएँ',
-  'studio.edit.tool.size': 'आकार बदलें',
-  'studio.edit.snap': 'स्नैप',
-  'studio.edit.snapHint': 'चौथाई कदमों में हिलाएँ, 15° के कदमों में घुमाएँ',
-  'studio.edit.freeze': 'संगीत रोकें',
-  'studio.edit.freezeHint': 'संपादन के दौरान दृश्य को स्थिर रखता है',
-  'studio.edit.undo': 'पूर्ववत करें',
-  'studio.edit.redo': 'फिर से करें',
-  'studio.edit.saving': 'सहेजा जा रहा है…',
-  'studio.edit.view.free': 'चारों ओर देखें',
-  'studio.edit.view.freeHint':
-    'चारों ओर देखने के लिए खींचें, खिसकने के लिए Shift के साथ खींचें, पास जाने के लिए पहिया घुमाएँ। दृश्य का अपना कैमरा नहीं बदलता।',
-  'studio.edit.view.top': 'ऊपर',
-  'studio.edit.view.front': 'सामने',
-  'studio.edit.view.side': 'बगल',
-  'studio.edit.view.keep': 'दृश्य का कैमरा बनाएँ',
-  'studio.edit.view.keepHint': 'देखने वाले दृश्य को यहीं से देखेंगे',
-  'studio.edit.list.title': 'इस दृश्य में',
-  'studio.edit.list.find': 'कोई चीज़ खोजें…',
-  'studio.edit.list.empty': 'कुछ नहीं मिला।',
-  'studio.edit.kind.mesh': 'आकृति',
-  'studio.edit.kind.instances': 'प्रतियाँ',
-  'studio.edit.kind.points': 'बिंदु',
-  'studio.edit.kind.ribbon': 'रिबन',
-  'studio.edit.kind.terrain': 'ज़मीन',
-  'studio.edit.kind.model': '3D मॉडल',
-  'studio.edit.kind.light': 'रोशनी',
-  'studio.edit.kind.group': 'समूह',
-  'studio.edit.kind.words': 'टेक्स्ट',
-  'studio.edit.unnamed': '{kind} {number}',
-  'studio.edit.hide': 'छिपाएँ',
-  'studio.edit.rename': 'नाम बदलें',
-  'studio.edit.copy': 'प्रति बनाएँ',
-  'studio.edit.group': 'समूह बनाएँ',
-  'studio.edit.delete': 'हटाएँ',
-  'studio.edit.ask': 'इसके बारे में AI से पूछें',
-  'studio.edit.add': 'जोड़ें',
-  'studio.edit.add.box': 'डिब्बा',
-  'studio.edit.add.ball': 'गेंद',
-  'studio.edit.add.light': 'रोशनी',
-  'studio.edit.add.group': 'खाली समूह',
-  'studio.edit.add.ask': 'AI से कुछ बनाने को कहें',
-  'studio.edit.add.askDraft': 'दृश्य में जोड़ो: ',
-  'studio.edit.place': 'स्थान',
-  'studio.edit.turn': 'घुमाव',
-  'studio.edit.size': 'आकार',
-  'studio.edit.shadow': 'छाया डालता है',
-  'studio.edit.follows': 'अपने आप चलता है',
-  'studio.edit.stay': 'यहीं रहने दें',
-  'studio.edit.stayHint':
-    'इसकी गति की जगह दिख रही संख्याएँ रख देता है। खींचने पर गति बनी रहती है और खिसक जाती है।',
-  'studio.edit.hint':
-    'किसी चीज़ को चुनने के लिए उस पर क्लिक करें। उसका कोई हिस्सा चुनने के लिए फिर क्लिक करें।',
-  'studio.edit.flat.title': 'चित्रित दृश्य',
-  'studio.edit.flat.body':
-    'यह दृश्य कोड से बनाया गया एक ही चित्र है, इसलिए इसमें पकड़ने लायक अलग चीज़ें नहीं हैं। जो हिस्सा चाहिए उसे चिह्नित करें और AI केवल वही बदलेगा।',
-  'studio.edit.flat.pin': 'एक जगह पिन करें',
-  'studio.edit.flat.box': 'एक क्षेत्र घेरें',
-  'studio.edit.flat.clear': 'चिह्न हटाएँ',
-  'studio.edit.flat.removeMark': 'निशान {number} हटाएँ',
-  'studio.edit.flat.send': 'चिह्न AI को भेजें',
-  'studio.edit.flat.rebuild': 'AI से इसे 3D में दोबारा बनाने को कहें',
-  'studio.edit.flat.rebuildWhy':
-    'चीज़ों को हाथ से खींचने के लिए 3D दृश्य चाहिए।',
-  'studio.edit.flat.rebuildDraft':
-    'इस दृश्य को इसी रूप में 3D दुनिया के तौर पर दोबारा बनाओ, ताकि मैं इसकी चीज़ें हाथ से हिला सकूँ।',
-  'studio.edit.failure.mismatch':
-    'इस दृश्य की फ़ाइल की कुछ चीज़ें नहीं बनाई जा रहीं, इसलिए इसे हाथ से संपादित नहीं किया जा सकता। AI से दृश्य ठीक करने को कहें।',
-  'studio.edit.failure.formula':
-    'इस मान का सूत्र इतना लंबा है कि इसे और नहीं खिसकाया जा सकता। AI से इसे बदलने को कहें।',
-  'studio.edit.failure.refused': 'दृश्य में यह बदलाव नहीं समा सकता।',
-  'studio.edit.failure.missing':
-    'चुनने के बाद वह चीज़ बदल गई है। उसे फिर से चुनें।',
-  'studio.edit.failure.failed': 'बदलाव सहेजा नहीं जा सका।',
-  'studio.edit.save': 'सहेजें',
-  'studio.edit.saveHint':
-    'जब तक आप सहेजते नहीं, आपके दृश्य में कुछ नहीं लिखा जाता',
-  'studio.edit.discard': 'छोड़ें',
-  'studio.edit.discardHint':
-    'पिछली बार सहेजने के बाद के सभी बदलाव भूल जाता है: दृश्य ठीक पहले जैसा हो जाता है',
-  'studio.edit.unsaved': '{count} सहेजे नहीं गए',
-  'studio.edit.many': '{count} चीज़ें',
-  'studio.edit.show': 'दिखाएँ',
-  'studio.edit.lockShort': 'लॉक',
-  'studio.edit.parent': 'पूरा',
-  'studio.edit.parentHint': 'वह पूरी चीज़ चुनें जिसका यह हिस्सा है',
-  'studio.edit.solo': 'सोलो',
-  'studio.edit.soloHint':
-    'काम करते समय केवल चुनी हुई चीज़ें दिखाता है और बाक़ी छिपा देता है। दृश्य में कुछ नहीं बदलता।',
-  'studio.edit.copyNote':
-    'एक ही नियम से बनी कई प्रतियों में से एक। केवल इसे बदलने के लिए AI से कहें; सबको हिलाने के लिए पूरा चुनें।',
-  'studio.edit.expand': 'खोलें',
-  'studio.edit.collapse': 'बंद करें',
-  'studio.edit.unlock': 'अनलॉक करें',
-  'studio.edit.lockedHint':
-    'लॉक है: आप इसे चुन सकते हैं और इसके बारे में पूछ सकते हैं, पर हिला नहीं सकते। अनलॉक करने के लिए दबाएँ।',
-  'studio.edit.unlockedHint':
-    'अनलॉक है: इसे हिलाया जा सकता है। फिर से लॉक करने के लिए दबाएँ।',
-  'studio.edit.lockedWhy': 'लॉक है। हिलाने या मिटाने के लिए इसे अनलॉक करें।',
-  'studio.edit.hideHint': 'संपादन के दौरान छिपाएँ। दृश्य ख़ुद नहीं बदलता।',
-  'studio.edit.soloOn':
-    'अकेला दिखाया गया है। सब कुछ फिर से दिखाने के लिए दबाएँ।',
-  'studio.edit.soloInside': 'इसके अंदर की कोई चीज़ अकेली दिखाई गई है',
-  'studio.edit.offInScene': 'दृश्य में बंद',
-  'studio.edit.turnOn': 'चालू करें',
-  'studio.edit.turnOnHint':
-    'यह दृश्य में ही बंद है। इसे फिर से चालू करें; सहेजने पर यह बना रहता है।',
-  'studio.edit.panHint': 'दृश्य खिसकाने के लिए Space दबाए रखें और खींचें।',
 } as const;
 
 export default studio;

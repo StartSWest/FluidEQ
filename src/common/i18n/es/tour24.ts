@@ -157,23 +157,6 @@ const tour24 = {
     'Un rack que ya tienes conserva sus ajustes hasta que vuelvas a elegir su preajuste de fábrica en la página DSP.',
   'tour.level.open': 'Abrir DSP',
 
-  'tour.edit.kicker': 'ESTUDIO · MODO EDICIÓN',
-  'tour.edit.title': 'Mueve las cosas de tu escena a mano',
-  'tour.edit.subtitle':
-    'Todo bloqueado hasta que lo liberes, nada se guarda hasta Guardar',
-  'tour.edit.lead':
-    'Pulsa Editar en el escenario y elige cualquier cosa de una escena 3D: una forma, una luz, un modelo 3D o un grupo. Todo empieza bloqueado, así que nada se mueve por accidente; una pulsación en su candado lo libera.',
-  'tour.edit.point1':
-    'Muévela, gírala o cámbiale el tamaño con sus controles, con Ajustar para pasos de un cuarto y giros de 15°. Mantén Espacio para mover el lienzo; el modo Editar sigue abierto en todas las vistas del escenario, incluidas la Gráfica ultrapanorámica y el Reproductor compacto.',
-  'tour.edit.point2':
-    'Todo está en una lista donde puedes buscar, renombrar, agrupar, bloquear, poner en Solo y ocultar. Solo y Ocultar son solo para trabajar y nunca cambian la escena para quien escucha, y Solo se marca incluso dentro de un grupo.',
-  'tour.edit.point3':
-    'Nada toca tu escena hasta que pulsas Guardar. Descartar tira los cambios, y Deshacer y Rehacer los recorren.',
-  'tour.edit.how':
-    'Abre una escena 3D en el Estudio y pulsa Editar en su escenario.',
-  'tour.edit.open': 'Abrir Escenas',
-  'tour.edit.imageAlt':
-    'Una escena en el escenario del Estudio con una forma elegida, su candado abierto y sus controles a la vista, las herramientas Mover, Girar y Tamaño encima, y al lado la lista con todo lo demás bloqueado y la forma elegida mostrada sola.',
   'tour.watch.kicker': 'ESTUDIO · TU IA',
   'tour.watch.title': 'Una IA que mira cómo se mueve tu escena',
   'tour.watch.subtitle': 'Fotogramas con la música, tres vistas, la canción',

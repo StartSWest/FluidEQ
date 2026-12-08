@@ -151,22 +151,6 @@ const tour24 = {
     'Um rack que você já tem mantém as configurações até você escolher de novo o preset de fábrica dele na página DSP.',
   'tour.level.open': 'Abrir DSP',
 
-  'tour.edit.kicker': 'ESTÚDIO · MODO EDIÇÃO',
-  'tour.edit.title': 'Mova as coisas da sua cena à mão',
-  'tour.edit.subtitle': 'Tudo travado até você liberar, nada fica até Salvar',
-  'tour.edit.lead':
-    'Pressione Editar no palco e escolha qualquer coisa numa cena 3D: uma forma, uma luz, um modelo 3D ou um grupo. Tudo começa travado, então nada se move por acidente; um toque no cadeado libera.',
-  'tour.edit.point1':
-    'Mova, gire ou redimensione com as alças, com Encaixar para passos de um quarto e giros de 15°. Segure Espaço para mover a tela; o modo Editar continua aberto em todas as vistas do palco, inclusive no Gráfico ultrawide e no Player compacto.',
-  'tour.edit.point2':
-    'Tudo fica numa lista onde você pode buscar, renomear, agrupar, travar, pôr em Solo e ocultar. Solo e Ocultar servem só para trabalhar e nunca mudam a cena para quem ouve, e o Solo aparece marcado mesmo dentro de um grupo.',
-  'tour.edit.point3':
-    'Nada muda na sua cena até você pressionar Salvar. Descartar joga as mudanças fora, e Desfazer e Refazer passam por elas.',
-  'tour.edit.how':
-    'Abra uma cena 3D no Estúdio e pressione Editar no palco dela.',
-  'tour.edit.open': 'Abrir Cenas',
-  'tour.edit.imageAlt':
-    'Uma cena no palco do Estúdio com uma forma escolhida, o cadeado aberto e as alças à mostra, as ferramentas Mover, Girar e Tamanho em cima, e ao lado a lista com todo o resto travado e a forma escolhida mostrada sozinha.',
   'tour.watch.kicker': 'ESTÚDIO · SUA IA',
   'tour.watch.title': 'Uma IA que vê sua cena se mover',
   'tour.watch.subtitle': 'Quadros ao longo da música, três vistas, a música',

@@ -4,8 +4,10 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { useEffect } from 'react';
 import PlayerIcon from '../player/PlayerIcon';
 import { useTranslation } from '../utils/I18nContext';
+import StudioScaleMenu from './StudioScaleMenu';
 import { setStudioGridShown, useStudioGridShown } from './studioPaper';
 import type { TStagePreview } from './studioStageScreen';
 import { FULLSCREEN_ICON } from './studioTestIcons';
@@ -50,6 +52,9 @@ interface IStudioStageControlsProps {
  * five and a half times as wide as tall, and the player's column (Ivan,
  * 2026-11-09).
  *
+ * The graph's scale - its frequency range and slope - opens from the plate
+ * too (`StudioScaleMenu`), the graph's own View rows.
+ *
  * While the player is shown the grid's place holds the player's parts
  * instead: the player draws no grid behind a scene, so the grid has nothing
  * to change there, and the plate keeps its width. The scene alone in the
@@ -67,6 +72,33 @@ export default function StudioStageControls({
 }: IStudioStageControlsProps) {
   const { t } = useTranslation();
   const isGridShown = useStudioGridShown();
+  // Ctrl+G shows and hides the grid, as on the graph (Ivan, 2026-12-08:
+  // "make the grid show and hide in the studio with control g like in the
+  // graph"). Never while typing: the chat and the Code tab take keys.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (
+        !(event.ctrlKey || event.metaKey) ||
+        event.altKey ||
+        event.shiftKey ||
+        event.repeat ||
+        event.key.toLowerCase() !== 'g'
+      ) {
+        return;
+      }
+      const target = event.target as HTMLElement | null;
+      if (
+        target?.isContentEditable ||
+        target?.closest('input, textarea, select, [contenteditable]')
+      ) {
+        return;
+      }
+      event.preventDefault();
+      setStudioGridShown(!isGridShown);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isGridShown]);
   const fullName = t('studio.size.full');
   const ultraWideName = t('studio.size.ultraWide');
   const playerName = t('studio.size.player');
@@ -144,6 +176,7 @@ export default function StudioStageControls({
         {/* The glyph the window's own switch to the player wears. */}
         <PlayerIcon name="player" />
       </button>
+      <StudioScaleMenu isRangeIdle={preview === 'player' || !isGridShown} />
       {preview === 'player' ? (
         <button
           type="button"
@@ -166,7 +199,7 @@ export default function StudioStageControls({
           aria-pressed={isGridShown}
           aria-label={gridName}
           // The name first, then what it is for: a drawing alone says neither.
-          title={`${gridName}\n${t('studio.grid.hint')}`}
+          title={`${gridName} (Ctrl+G)\n${t('studio.grid.hint')}`}
           onClick={() => setStudioGridShown(!isGridShown)}
         >
           <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">

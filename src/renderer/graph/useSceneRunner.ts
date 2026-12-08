@@ -70,6 +70,8 @@ import {
   parseAccent,
 } from './sceneUniforms';
 import { blurredScale, drawnScale } from './sceneBlurScale';
+import { createSceneSlope } from './sceneSlope';
+import { getGraphAnalyserSlope } from '../utils/graphScaleSettings';
 
 export type { ISceneRunnerOptions, ISceneSource } from './sceneRunnerTypes';
 export type { ISceneTuning } from './sceneTuner';
@@ -234,6 +236,8 @@ export default function useSceneRunner({
   /** The flywheel's angle, turned in the scene's own time. */
   const runRef = useRef(0);
   const spectrumRef = useRef(createSpectrumTexels());
+  /** The graph's slope on what the scene hears (`sceneSlope.ts`). */
+  const slopeRef = useRef(createSceneSlope());
   const waveformRef = useRef(createWaveformTexels());
   const ladderRef = useRef<ICostLadder>(
     sceneRulesFor(source.madeBy).createLadder(
@@ -568,8 +572,16 @@ export default function useSceneRunner({
         isPlaying ? fresh?.stereo : undefined,
         realDeltaMs,
       );
+      // The spectrum alone is tipped: the energy above, which the bands and
+      // the beat come from, is the music's and not the graph's view of it.
       fillSpectrumTexels(
-        currentPoints,
+        slopeRef.current.apply(
+          currentPoints,
+          getGraphAnalyserSlope(),
+          MIN_GAIN,
+          MAX_GAIN,
+          realDeltaMs,
+        ),
         spectrumRef.current,
         MIN_GAIN,
         MAX_GAIN,
@@ -722,7 +734,6 @@ export default function useSceneRunner({
             outputHeight: output.height,
             fsr: finish.fsr,
             fxaa: finish.fxaa,
-            ...(result.edit ? { edit: result.edit } : {}),
           };
           drawnRef.current?.(frame, scale, result.accent, shaped, report);
           // A scene or an engine look behind the graph's scale labels.

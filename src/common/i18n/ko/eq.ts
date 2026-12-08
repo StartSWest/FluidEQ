@@ -126,7 +126,7 @@ const eq = {
   'graph.analyserSlopeValue': '{value}dB/oct',
   'graph.legend.slope': '경사 {value}dB/oct',
   'graph.analyserSlopeLookHint':
-    '기울일 수 있는 스펙트럼은 분석 스타일만 그립니다',
+    '기울일 수 있는 스펙트럼은 분석 스타일과 장면만 그립니다',
   'graph.item.grid': '그리드',
   'graph.item.meter': '레벨 미터',
   'graph.waveHeight': '파형 높이',

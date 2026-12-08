@@ -804,6 +804,10 @@ const studio = {
   'studio.grid.label': 'グラフのグリッドを表示',
   'studio.grid.hint':
     'グラフと同じ余白で、周波数とレベルの線をシーンに重ねます。波形やシーンの各部分がどこに来るかを測れます。',
+  'studio.scale.label': '周波数範囲と傾き',
+  'studio.scale.hint': 'グラフが表示する周波数と、シーンが聞くスペクトルの傾き',
+  'studio.scale.note':
+    'グラフの表示メニューと同じ設定です。そちらも変わります。',
 
   'studio.performance.title': 'パフォーマンス',
   'studio.performance.hint':
@@ -974,6 +978,8 @@ const studio = {
     'このバージョンについての 1 行。公開時にメモとして提示されます。',
   'studio.notes.count': '{count} / {max}',
   'studio.notes.unsaved': '未保存',
+  'studio.notes.save': '保存',
+  'studio.notes.discard': '破棄',
   'studio.notes.showFile': 'ファイルを表示',
   'studio.notes.saveFailed':
     'メモを保存できませんでした。もう一度お試しください。',
@@ -1030,117 +1036,6 @@ const studio = {
   'studio.agent.hearing': 'AI のために聴いています',
   'studio.agent.hearingIdle': 'シーンを作りたい曲を再生してください。',
   'studio.agent.hearingSong': 'この曲をここまで {time}',
-  'studio.edit.switch': '編集',
-  'studio.edit.switchHint':
-    'シーン内のものを選んで、手で動かしたり AI に伝えたりできます',
-  'studio.edit.tool.move': '移動',
-  'studio.edit.tool.turn': '回転',
-  'studio.edit.tool.size': 'サイズ変更',
-  'studio.edit.snap': 'スナップ',
-  'studio.edit.snapHint': '4 分の 1 刻みで移動、15° 刻みで回転',
-  'studio.edit.freeze': '音楽を止める',
-  'studio.edit.freezeHint': '編集中はシーンを静止させます',
-  'studio.edit.undo': '元に戻す',
-  'studio.edit.redo': 'やり直す',
-  'studio.edit.saving': '保存中…',
-  'studio.edit.view.free': '見回す',
-  'studio.edit.view.freeHint':
-    'ドラッグで見回し、Shift + ドラッグでスライド、ホイールで近づきます。シーン自体のカメラは変わりません。',
-  'studio.edit.view.top': '上',
-  'studio.edit.view.front': '正面',
-  'studio.edit.view.side': '横',
-  'studio.edit.view.keep': 'シーンのカメラにする',
-  'studio.edit.view.keepHint': '視聴者はここからシーンを見ることになります',
-  'studio.edit.list.title': 'このシーンの中身',
-  'studio.edit.list.find': 'ものを探す…',
-  'studio.edit.list.empty': '一致するものがありません。',
-  'studio.edit.kind.mesh': '形',
-  'studio.edit.kind.instances': 'コピー群',
-  'studio.edit.kind.points': '点群',
-  'studio.edit.kind.ribbon': 'リボン',
-  'studio.edit.kind.terrain': '地面',
-  'studio.edit.kind.model': '3D モデル',
-  'studio.edit.kind.light': 'ライト',
-  'studio.edit.kind.group': 'グループ',
-  'studio.edit.kind.words': '文字',
-  'studio.edit.unnamed': '{kind} {number}',
-  'studio.edit.hide': '隠す',
-  'studio.edit.rename': '名前を変更',
-  'studio.edit.copy': 'コピーを作成',
-  'studio.edit.group': 'グループ化',
-  'studio.edit.delete': '削除',
-  'studio.edit.ask': 'これについて AI に聞く',
-  'studio.edit.add': '追加',
-  'studio.edit.add.box': '箱',
-  'studio.edit.add.ball': '球',
-  'studio.edit.add.light': 'ライト',
-  'studio.edit.add.group': '空のグループ',
-  'studio.edit.add.ask': 'AI に何か作ってもらう',
-  'studio.edit.add.askDraft': 'シーンに追加して: ',
-  'studio.edit.place': '位置',
-  'studio.edit.turn': '回転',
-  'studio.edit.size': 'サイズ',
-  'studio.edit.shadow': '影を落とす',
-  'studio.edit.follows': '自動で動いています',
-  'studio.edit.stay': 'ここに固定する',
-  'studio.edit.stayHint':
-    '動きを表示中の数値に置き換えます。ドラッグした場合は動きを保ったままずらします。',
-  'studio.edit.hint':
-    'クリックして選択します。もう一度クリックすると、その一部を選択できます。',
-  'studio.edit.flat.title': '描かれたシーン',
-  'studio.edit.flat.body':
-    'このシーンはコードで描かれた 1 枚の絵なので、つかめる個別のものはありません。変えたい部分に印を付けると、AI がそこだけを変更します。',
-  'studio.edit.flat.pin': '点に印を付ける',
-  'studio.edit.flat.box': '範囲を囲む',
-  'studio.edit.flat.clear': '印を消す',
-  'studio.edit.flat.removeMark': 'マーク {number} を削除',
-  'studio.edit.flat.send': '印を AI に送る',
-  'studio.edit.flat.rebuild': 'AI に 3D で作り直してもらう',
-  'studio.edit.flat.rebuildWhy':
-    'ものを手でドラッグするには 3D シーンが必要です。',
-  'studio.edit.flat.rebuildDraft':
-    'このシーンを見た目はそのままに 3D ワールドとして作り直して、中のものを手で動かせるようにして。',
-  'studio.edit.failure.mismatch':
-    'このシーンのファイルには描画されていないものがあるため、手で編集できません。AI にシーンの修正を依頼してください。',
-  'studio.edit.failure.formula':
-    'この値の数式は長すぎて、これ以上ずらせません。AI に変更を依頼してください。',
-  'studio.edit.failure.refused': 'シーンにはその変更を収められません。',
-  'studio.edit.failure.missing':
-    '選択した後にそのものが変更されました。もう一度選択してください。',
-  'studio.edit.failure.failed': '変更を保存できませんでした。',
-  'studio.edit.save': '保存',
-  'studio.edit.saveHint': '保存するまで、シーンには何も書き込まれません',
-  'studio.edit.discard': '破棄',
-  'studio.edit.discardHint':
-    '前回の保存以降の変更をすべて取り消し、シーンを元どおりに戻します',
-  'studio.edit.unsaved': '未保存 {count} 件',
-  'studio.edit.many': '{count} 個',
-  'studio.edit.show': '表示',
-  'studio.edit.lockShort': 'ロック',
-  'studio.edit.parent': '全体',
-  'studio.edit.parentHint': 'これを含む全体を選択します',
-  'studio.edit.solo': 'ソロ',
-  'studio.edit.soloHint':
-    '作業中、選択したものだけを表示し、ほかを隠します。シーンは何も変更されません。',
-  'studio.edit.copyNote':
-    '1 つのルールが描く多数のコピーの 1 つです。これだけを変えるには AI に依頼し、すべてを動かすには全体を選択してください。',
-  'studio.edit.expand': '開く',
-  'studio.edit.collapse': '閉じる',
-  'studio.edit.unlock': 'ロック解除',
-  'studio.edit.lockedHint':
-    'ロック中: 選んだり AI に尋ねたりはできますが、動かせません。押すとロックを解除します。',
-  'studio.edit.unlockedHint':
-    'ロック解除中: 動かせます。押すと再びロックします。',
-  'studio.edit.lockedWhy':
-    'ロック中です。動かしたり削除したりするにはロックを解除してください。',
-  'studio.edit.hideHint': '編集中だけ隠します。シーン自体は変わりません。',
-  'studio.edit.soloOn': '単独で表示中。押すとすべてを再び表示します。',
-  'studio.edit.soloInside': '中のものが単独で表示されています',
-  'studio.edit.offInScene': 'シーンでオフ',
-  'studio.edit.turnOn': 'オンにする',
-  'studio.edit.turnOnHint':
-    'シーン自体でオフになっています。オンに戻すと、保存で残ります。',
-  'studio.edit.panHint': 'Space を押したままドラッグすると表示を動かせます。',
 } as const;
 
 export default studio;

@@ -102,7 +102,8 @@ const GraphCornerLegend = ({
   const slope = useGraphAnalyserSlope();
   const look = useGraphLook();
   const scene = useSceneLook();
-  const hasSlope = slope !== 0 && !scene && hasGraphTilt(look.style);
+  // A scene hears the slope too (`sceneSlope.ts`), whatever the look.
+  const hasSlope = slope !== 0 && (!!scene || hasGraphTilt(look.style));
   const isListShown = isShown && (!isFolded || isOpen);
   const wasListShown = useRef(isListShown);
   useEffect(() => {

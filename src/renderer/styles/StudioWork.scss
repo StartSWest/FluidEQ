@@ -384,6 +384,44 @@ it under the terms of the GNU General Public License version 3 or later.
   gap: 4px;
 }
 
+// The graph's scale, opened from the plate (`StudioScaleMenu`): the View
+// menu's own list over the window, from an anchor laid exactly on the
+// button (the stage clips what it holds), as the band menu's is. Named with
+// the View menu's own classes, whose sheet loads after this one.
+.graph-view-menu.studio-scale-menu {
+  position: fixed;
+  z-index: 1000;
+  display: block;
+  pointer-events: none;
+}
+
+// Hung under the plate's edge rather than the button's.
+.graph-view-menu__list.studio-scale-menu__list {
+  top: calc(100% + 9px);
+  right: -5px;
+  pointer-events: auto;
+
+  &.is-above {
+    top: auto;
+    bottom: calc(100% + 9px);
+  }
+
+  &.is-left {
+    right: auto;
+    left: -5px;
+  }
+}
+
+// That one choice serves the graph as well, said once over the rows.
+.studio-scale-menu__note {
+  max-width: 340px;
+  margin: 0;
+  padding: 4px 8px 6px;
+  color: $text-faint;
+  font-size: $text-small;
+  line-height: 1.4;
+}
+
 // The closer look and the stage's controls, one row on the plate, parted by
 // the plate's own hairline.
 .studio-stage__tools {

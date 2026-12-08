@@ -152,23 +152,6 @@ const tour24 = {
     'Ein Rack, das Sie schon haben, behält seine Einstellungen, bis Sie sein Werkspreset auf der DSP-Seite erneut wählen.',
   'tour.level.open': 'DSP öffnen',
 
-  'tour.edit.kicker': 'STUDIO · BEARBEITEN',
-  'tour.edit.title': 'Dinge in Ihrer Szene von Hand bewegen',
-  'tour.edit.subtitle':
-    'Alles gesperrt, bis Sie es freigeben, nichts bleibt vor dem Speichern',
-  'tour.edit.lead':
-    'Drücken Sie auf der Bühne Bearbeiten und wählen Sie etwas in einer 3D-Szene: eine Form, ein Licht, ein 3D-Modell oder eine Gruppe. Alles ist zuerst gesperrt, damit sich nichts versehentlich bewegt; ein Druck auf sein Schloss gibt es frei.',
-  'tour.edit.point1':
-    'Bewegen, drehen oder skalieren Sie es mit seinen Griffen, mit Einrasten für Viertelschritte und 15°-Drehungen. Halten Sie die Leertaste, um die Fläche zu verschieben; der Bearbeitungsmodus bleibt in jeder Ansicht der Bühne offen, auch im Ultrabreiten Diagramm und im Kompakten Player.',
-  'tour.edit.point2':
-    'Alles steht in einer Liste, in der Sie suchen, umbenennen, gruppieren, sperren, solo schalten und ausblenden können. Solo und Ausblenden sind nur zum Arbeiten da und ändern die Szene für Zuhörer nie, und Solo ist auch innerhalb einer Gruppe markiert.',
-  'tour.edit.point3':
-    'Nichts ändert Ihre Szene, bis Sie Speichern drücken. Verwerfen wirft die Änderungen weg, Rückgängig und Wiederholen gehen sie durch.',
-  'tour.edit.how':
-    'Öffnen Sie eine 3D-Szene im Studio und drücken Sie auf ihrer Bühne Bearbeiten.',
-  'tour.edit.open': 'Szenen öffnen',
-  'tour.edit.imageAlt':
-    'Eine Szene auf der Bühne des Studios mit einer gewählten Form, ihr Schloss offen und ihre Griffe zu sehen, darüber die Werkzeuge Bewegen, Drehen und Größe, daneben die Liste mit allem anderen gesperrt und der gewählten Form allein gezeigt.',
   'tour.watch.kicker': 'STUDIO · IHRE KI',
   'tour.watch.title': 'Eine KI, die Ihrer Szene beim Bewegen zusieht',
   'tour.watch.subtitle': 'Bilder entlang der Musik, drei Ansichten, der Song',

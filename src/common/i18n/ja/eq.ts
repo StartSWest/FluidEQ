@@ -145,7 +145,7 @@ const eq: Partial<Dictionary> = {
   'graph.analyserSlopeValue': '{value} dB/oct',
   'graph.legend.slope': '傾き {value} dB/oct',
   'graph.analyserSlopeLookHint':
-    '傾けられるスペクトルを描くのは解析の表示だけです',
+    '傾けられるスペクトルを描くのは解析の表示とシーンだけです',
   'graph.item.grid': 'グリッド',
   'graph.item.meter': 'レベルメーター',
   'graph.waveHeight': '波形の高さ',

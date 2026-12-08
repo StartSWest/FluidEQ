@@ -4,7 +4,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
   type MutableRefObject,
   type ReactNode,
   type RefObject,
@@ -54,12 +53,7 @@ import StudioUltraWideFrame from './StudioUltraWideFrame';
 import StudioStageZoom from './StudioStageZoom';
 import useStageBox from './useStageBox';
 import useStageFullscreen from './useStageFullscreen';
-import useStageZoom, { LEAST_EDIT_ZOOM } from './useStageZoom';
-import StudioEditBar from './edit/StudioEditBar';
-import StudioEditOverlay from './edit/StudioEditOverlay';
-import StudioEditPanel from './edit/StudioEditPanel';
-import useStageEdit from './edit/useStageEdit';
-import { nodeAt, thingName } from './edit/editNames';
+import useStageZoom, { LEAST_STAGE_ZOOM } from './useStageZoom';
 
 export type TStudioSize = 'graph' | 'full';
 
@@ -226,23 +220,8 @@ export default function StudioStage({
     fullscreenRef,
   );
 
-  // Edit mode (`edit/stageEditStore.ts`): what is picked and moved rides the
-  // frame, and the stage's own gestures give way to it while it is on.
-  const edit = useStageEdit(identity, pack);
-  const isEditing = useSyncExternalStore(edit.subscribe, () => edit.state().on);
-  const draftVersion = useSyncExternalStore(
-    edit.subscribe,
-    () => edit.state().version,
-  );
-  // What the stage plays: the scene with Edit mode's unsaved changes made
-  // to it. The project's files hold `pack` until the member saves.
-  const shownPack = useMemo(
-    () => edit.draft(pack),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `draftVersion` counts the changes `draft` applies
-    [edit, pack, draftVersion],
-  );
-  const packRef = useRef(shownPack);
-  packRef.current = shownPack;
+  const packRef = useRef(pack);
+  packRef.current = pack;
   const troubleRef = useRef(onTrouble);
   troubleRef.current = onTrouble;
 
@@ -250,7 +229,7 @@ export default function StudioStage({
     () => ({
       identity,
       surface: 'studio',
-      version: `${String(serial)}.${String(draftVersion)}`,
+      version: String(serial),
       name: packRef.current.names.en,
       load: () => Promise.resolve(packRef.current),
       block: () => troubleRef.current({ kind: 'unavailable' }),
@@ -274,7 +253,7 @@ export default function StudioStage({
       // they have watched (`sceneRules.ts`).
       madeBy: 'listener',
     }),
-    [identity, serial, draftVersion],
+    [identity, serial],
   );
 
   const buffers = useMemo(createStudioSignalBuffers, []);
@@ -305,9 +284,9 @@ export default function StudioStage({
       } else if (isUltraRef.current) {
         view = ULTRA_WIDE_PANEL_VIEW;
       }
-      return edit.shape(view ? { ...shaped, view } : shaped);
+      return view ? { ...shaped, view } : shaped;
     },
-    [buffers, edit],
+    [buffers],
   );
 
   const drawnRef = useRef(onDrawn);
@@ -318,10 +297,9 @@ export default function StudioStage({
     (frame, drawnScale, accent, heard, report) => {
       // The Processes dialog says what it is costing.
       reportSceneDraw('studio', nameRef.current, report);
-      edit.heard(report.edit);
       drawnRef.current(frame, drawnScale, accent, heard, report);
     },
-    [edit],
+    [],
   );
   // Its line in the Processes dialog goes with the stage: the Studio
   // closing, another project taking the bench, the stage stood down for a
@@ -338,15 +316,12 @@ export default function StudioStage({
     screenRef,
     screen.width,
     screen.height,
-    // The member may stand back from the scene and move it, in every view,
-    // as Edit mode always let them (Ivan, 2026-11-12: "I need to be able to
-    // pan it and zoom so I can see all of it", "parecido a lo que hacemos
-    // en edit"); the scene itself stays put until they do.
-    LEAST_EDIT_ZOOM,
+    // The member may stand back from the scene and move it, in every view
+    // (Ivan, 2026-11-12: "I need to be able to pan it and zoom so I can see
+    // all of it"); the scene itself stays put until they do.
+    LEAST_STAGE_ZOOM,
     // A closer look belongs to the view it was taken in, full screen apart.
     `${preview}:${isFullscreen ? 'full' : 'window'}`,
-    // Only Edit mode's canvas moves before it has been zoomed.
-    isEditing && !isWindowed,
   );
   const { view } = zoom;
   const { spectrumRange } = pack;
@@ -441,23 +416,13 @@ export default function StudioStage({
   useEffect(() => {
     const frame = frameRef.current;
     const host = sceneRef.current;
-    // In Edit mode a press picks and a drag moves; neither is the scene's.
-    if (!frame || !host || isEditing) {
+    if (!frame || !host) {
       return undefined;
     }
     return interaction.attach(frame, {
       frame: () => host.getBoundingClientRect(),
     });
-  }, [interaction, sceneRef, isEditing]);
-  // A save's build over, well or badly: Edit mode stops waiting on it.
-  useEffect(() => {
-    if (!updating) {
-      edit.buildEnded();
-    }
-  }, [updating, edit]);
-  const zoomed = zoom.zoomed
-    ? { transform: `translate(${view.x}px, ${view.y}px)` }
-    : undefined;
+  }, [interaction, sceneRef]);
 
   return (
     <div
@@ -468,7 +433,7 @@ export default function StudioStage({
         ref={frameRef}
         // Shaped for full screen once the screen is full, never at the press:
         // the size is what was asked for (`useFullscreenShown.ts`).
-        className={`studio-stage studio-stage--${isFullscreen ? 'full' : 'graph'}${isWindowed ? ' studio-stage--windowed' : ''}${isEditing && !isWindowed ? ' is-editing' : ''}${zoom.zoomed && !isWindowed ? ' is-moved' : ''}`}
+        className={`studio-stage studio-stage--${isFullscreen ? 'full' : 'graph'}${isWindowed ? ' studio-stage--windowed' : ''}${zoom.zoomed && !isWindowed ? ' is-moved' : ''}`}
         data-testid="studio-stage"
         aria-busy={waiting}
       >
@@ -522,26 +487,12 @@ export default function StudioStage({
           )}
           {/* What the scene throws from the hand, over it: never gated here,
               where trying the hands is the point. */}
-          {isEditing ? (
-            <StudioEditOverlay
-              store={edit}
-              is3d={pack.world !== undefined}
-              nameOf={(path) => {
-                const node = nodeAt(shownPack.world?.nodes ?? [], path);
-                return node ? thingName(node, path, t) : '';
-              }}
-              width={screen.width * view.scale}
-              height={screen.height * view.scale}
-              style={zoomed}
-            />
-          ) : (
-            <ScenePointerLayer
-              gestures={interaction.onGesture}
-              pointer={pack.pointer}
-              ambient={pack.ambient}
-              artwork={pack.artwork}
-            />
-          )}
+          <ScenePointerLayer
+            gestures={interaction.onGesture}
+            pointer={pack.pointer}
+            ambient={pack.ambient}
+            artwork={pack.artwork}
+          />
           {/* The player's parts over the scene when asked for, moved and
               magnified by a closer look as the scene under them is. */}
           {isPlayer && hasPlayerParts && screen.height > 0 && (
@@ -631,53 +582,6 @@ export default function StudioStage({
             </button>
           )}
         </div>
-        {/* Edit mode: its switch in the top left corner and, while it is on,
-            the scene's things down the left side. On a preview's window too:
-            Edit mode, its panes, its picks and its draft stay through every
-            change of view (Ivan, 2026-11-11: "if I select ultra-wide it hides
-            the editor panes"), and the picks land right in each, the scene
-            measuring and picking through the camera that framed it. */}
-        {!isEditing && (
-          <StudioEditBar
-            store={edit}
-            is3d={pack.world !== undefined}
-            roomy={box.height >= 460}
-            style={inset ? { top: inset.top, left: inset.left } : undefined}
-          />
-        )}
-        {isEditing && (
-          <StudioEditPanel
-            store={edit}
-            pack={shownPack}
-            projectId={identity}
-            bar={
-              <StudioEditBar
-                store={edit}
-                is3d={pack.world !== undefined}
-                roomy
-                isDocked
-              />
-            }
-            style={
-              plot && inset
-                ? {
-                    top: inset.top,
-                    left: inset.left,
-                    right: inset.right,
-                    bottom: plot.margins.bottom + plot.padding.bottom + 8,
-                  }
-                : undefined
-            }
-            capture={() =>
-              captureVisibleStage(
-                sceneRef.current,
-                view,
-                screen.width,
-                screen.height,
-              )
-            }
-          />
-        )}
         <SceneViewReset
           interaction={interaction}
           className="studio-stage__reset"

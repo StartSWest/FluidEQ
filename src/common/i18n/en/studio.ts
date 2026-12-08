@@ -819,6 +819,11 @@ const studio = {
   'studio.grid.label': 'Show the graph grid',
   'studio.grid.hint':
     'Its frequency and level lines over the scene, with the room they take on the graph, so you can measure where the wave and each part of the scene land.',
+  'studio.scale.label': 'Frequency range and slope',
+  'studio.scale.hint':
+    'How the graph spans the frequencies and tips the spectrum the scene hears',
+  'studio.scale.note':
+    'The same choice as in the graph’s View menu: it changes there too.',
 
   'studio.performance.title': 'Performance',
   'studio.performance.hint':
@@ -986,6 +991,8 @@ const studio = {
     'One line about this version. Publish offers it as the note.',
   'studio.notes.count': '{count} / {max}',
   'studio.notes.unsaved': 'Not saved',
+  'studio.notes.save': 'Save',
+  'studio.notes.discard': 'Discard',
   'studio.notes.showFile': 'Show the file',
   'studio.notes.saveFailed': "The notes couldn't be saved. Try again.",
   'studio.notes.changedOutside':
@@ -1040,116 +1047,6 @@ const studio = {
   'studio.agent.hearing': 'Listening for your AI',
   'studio.agent.hearingIdle': 'Play the song you want the scene for.',
   'studio.agent.hearingSong': '{time} of this song so far',
-  'studio.edit.switch': 'Edit',
-  'studio.edit.switchHint':
-    'Pick things in the scene to move them by hand or tell the AI about them',
-  'studio.edit.tool.move': 'Move',
-  'studio.edit.tool.turn': 'Turn',
-  'studio.edit.tool.size': 'Resize',
-  'studio.edit.snap': 'Snap',
-  'studio.edit.snapHint': 'Move in quarter steps, turn in 15° steps',
-  'studio.edit.freeze': 'Freeze the music',
-  'studio.edit.freezeHint': 'Hold the scene still while you edit',
-  'studio.edit.undo': 'Undo',
-  'studio.edit.redo': 'Redo',
-  'studio.edit.saving': 'Saving…',
-  'studio.edit.view.free': 'Look around',
-  'studio.edit.view.freeHint':
-    "Drag to look around, Shift-drag to slide, wheel to move closer. The scene's own camera stays as it is.",
-  'studio.edit.view.top': 'Top',
-  'studio.edit.view.front': 'Front',
-  'studio.edit.view.side': 'Side',
-  'studio.edit.view.keep': "Use as the scene's camera",
-  'studio.edit.view.keepHint': 'Viewers will see the scene from here',
-  'studio.edit.list.title': 'In this scene',
-  'studio.edit.list.find': 'Find a thing…',
-  'studio.edit.list.empty': 'Nothing matches.',
-  'studio.edit.kind.mesh': 'Shape',
-  'studio.edit.kind.instances': 'Copies',
-  'studio.edit.kind.points': 'Points',
-  'studio.edit.kind.ribbon': 'Ribbon',
-  'studio.edit.kind.terrain': 'Ground',
-  'studio.edit.kind.model': '3D model',
-  'studio.edit.kind.light': 'Light',
-  'studio.edit.kind.group': 'Group',
-  'studio.edit.kind.words': 'Lettering',
-  'studio.edit.unnamed': '{kind} {number}',
-  'studio.edit.hide': 'Hide',
-  'studio.edit.rename': 'Rename',
-  'studio.edit.copy': 'Make a copy',
-  'studio.edit.group': 'Group',
-  'studio.edit.delete': 'Delete',
-  'studio.edit.ask': 'Ask the AI about this',
-  'studio.edit.add': 'Add',
-  'studio.edit.add.box': 'Box',
-  'studio.edit.add.ball': 'Ball',
-  'studio.edit.add.light': 'Light',
-  'studio.edit.add.group': 'Empty group',
-  'studio.edit.add.ask': 'Ask the AI to make something',
-  'studio.edit.add.askDraft': 'Add to the scene: ',
-  'studio.edit.place': 'Place',
-  'studio.edit.turn': 'Turn',
-  'studio.edit.size': 'Size',
-  'studio.edit.shadow': 'Casts a shadow',
-  'studio.edit.follows': 'Moves on its own',
-  'studio.edit.stay': 'Make it stay here',
-  'studio.edit.stayHint':
-    'Replaces its motion with the numbers shown. Dragging keeps the motion and shifts it.',
-  'studio.edit.hint':
-    'Click a thing to pick it. Click it again to pick a part of it.',
-  'studio.edit.flat.title': 'A painted scene',
-  'studio.edit.flat.body':
-    'This scene is one picture painted by code, so it has no separate things to grab. Mark the part you mean and the AI changes just that.',
-  'studio.edit.flat.pin': 'Pin a spot',
-  'studio.edit.flat.box': 'Box an area',
-  'studio.edit.flat.clear': 'Clear marks',
-  'studio.edit.flat.removeMark': 'Remove mark {number}',
-  'studio.edit.flat.send': 'Send the marks to the AI',
-  'studio.edit.flat.rebuild': 'Ask the AI to rebuild it in 3D',
-  'studio.edit.flat.rebuildWhy': 'Dragging things by hand needs a 3D scene.',
-  'studio.edit.flat.rebuildDraft':
-    'Rebuild this scene as a 3D world, keeping its look, so I can move its things by hand.',
-  'studio.edit.failure.mismatch':
-    "Some things in this scene's file aren't drawn, so it can't be edited by hand. Ask the AI to fix the scene.",
-  'studio.edit.failure.formula':
-    "This value's formula is too long to shift any further. Ask the AI to change it.",
-  'studio.edit.failure.refused': "The scene can't hold that change.",
-  'studio.edit.failure.missing':
-    'That thing changed since you picked it. Pick it again.',
-  'studio.edit.failure.failed': "The change couldn't be saved.",
-  'studio.edit.save': 'Save',
-  'studio.edit.saveHint': 'Nothing is written to your scene until you save',
-  'studio.edit.discard': 'Discard',
-  'studio.edit.discardHint':
-    'Forget every change since the last save: the scene goes back exactly as it was',
-  'studio.edit.unsaved': '{count} not saved',
-  'studio.edit.many': '{count} things',
-  'studio.edit.show': 'Show',
-  'studio.edit.lockShort': 'Lock',
-  'studio.edit.parent': 'Whole',
-  'studio.edit.parentHint': 'Pick the whole thing this is a part of',
-  'studio.edit.solo': 'Solo',
-  'studio.edit.soloHint':
-    'Show only what is picked and hide the rest while you work. Nothing in the scene is changed.',
-  'studio.edit.copyNote':
-    'One copy of many that a single rule draws. To change just this one, ask the AI; to move them all, pick the whole.',
-  'studio.edit.expand': 'Open',
-  'studio.edit.collapse': 'Close',
-  'studio.edit.unlock': 'Unlock',
-  'studio.edit.lockedHint':
-    'Locked: you can pick it and ask about it, but not move it. Press to unlock.',
-  'studio.edit.unlockedHint':
-    'Unlocked: it can be moved. Press to lock it again.',
-  'studio.edit.lockedWhy': 'Locked. Unlock it to move or delete it.',
-  'studio.edit.hideHint':
-    "Hide while editing. The scene itself doesn't change.",
-  'studio.edit.soloOn': 'Shown alone. Press to show everything again.',
-  'studio.edit.soloInside': 'Something inside is shown alone',
-  'studio.edit.offInScene': 'Off in the scene',
-  'studio.edit.turnOn': 'Turn on',
-  'studio.edit.turnOnHint':
-    'Switched off in the scene itself. Turn it back on; Save keeps it.',
-  'studio.edit.panHint': 'Hold Space and drag to move the view.',
 } as const;
 
 export default studio;

@@ -145,7 +145,7 @@ const eq: Partial<Dictionary> = {
   'graph.analyserSlopeValue': '{value} dB/ott',
   'graph.legend.slope': 'Pendenza {value} dB/ott',
   'graph.analyserSlopeLookHint':
-    'Solo gli aspetti Analisi disegnano uno spettro che si può inclinare',
+    'Solo gli aspetti Analisi e le scene disegnano uno spettro che si può inclinare',
   'graph.item.grid': 'la griglia',
   'graph.item.meter': 'il misuratore di livello',
   'graph.waveHeight': 'Altezza dell’onda',

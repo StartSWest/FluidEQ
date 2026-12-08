@@ -144,7 +144,7 @@ const eq: Partial<Dictionary> = {
   'graph.analyserSlopeValue': '{value} dB/ऑक्टेव',
   'graph.legend.slope': 'ढलान {value} dB/ऑक्टेव',
   'graph.analyserSlopeLookHint':
-    'केवल विश्लेषण वाले रूप ही ऐसा स्पेक्ट्रम बनाते हैं जिसे झुकाया जा सके',
+    'केवल विश्लेषण वाले रूप और सीन ही ऐसा स्पेक्ट्रम बनाते हैं जिसे झुकाया जा सके',
   'graph.item.grid': 'ग्रिड',
   'graph.item.meter': 'स्तर मीटर',
   'graph.waveHeight': 'तरंग की ऊँचाई',

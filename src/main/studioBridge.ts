@@ -238,12 +238,6 @@ const writeStudioCode = (file: string, text: string) =>
     import('./memberScenes/projectCodeDraft').TCodeWrite
   >;
 
-/** Edit mode's Save: every change since the last, into the scene's world. */
-const editStudioWorld = (ops: import('../common/sceneEdit').TWorldEditOp[]) =>
-  ipcRenderer.invoke('studio-world-edit', ops) as Promise<
-    import('../common/sceneEdit').TWorldEditOutcome
-  >;
-
 /** The file manager opened on an animation's sheet, by its name. */
 const showStudioAnimation = (name: string) =>
   ipcRenderer.invoke('studio-animation-show', name) as Promise<
@@ -460,7 +454,6 @@ const studioBridge = {
   importStudioAnimation,
   studioAnimationHistory,
   readStudioArtworkSources,
-  editStudioWorld,
   readStudioProjectCode,
   checkStudioCode,
   writeStudioCode,

@@ -802,6 +802,11 @@ const studio = {
   'studio.grid.label': 'Показать сетку графика',
   'studio.grid.hint':
     'Линии частот и уровней графика поверх сцены, с теми же полями, что на графике, — чтобы измерить, где оказываются волна и каждая часть сцены.',
+  'studio.scale.label': 'Диапазон частот и наклон',
+  'studio.scale.hint':
+    'Какие частоты охватывает график и как он наклоняет спектр, который слышит сцена',
+  'studio.scale.note':
+    'Тот же выбор, что в меню «Вид» графика: там он тоже меняется.',
 
   'studio.performance.title': 'Производительность',
   'studio.performance.hint':
@@ -970,6 +975,8 @@ const studio = {
     'Одна строка об этой версии. При публикации она предлагается как заметка.',
   'studio.notes.count': '{count} / {max}',
   'studio.notes.unsaved': 'Не сохранено',
+  'studio.notes.save': 'Сохранить',
+  'studio.notes.discard': 'Отменить всё',
   'studio.notes.showFile': 'Показать файл',
   'studio.notes.saveFailed':
     'Не удалось сохранить заметки. Попробуйте ещё раз.',
@@ -1026,120 +1033,6 @@ const studio = {
   'studio.agent.hearing': 'Слушает для вашего ИИ',
   'studio.agent.hearingIdle': 'Включите песню, для которой нужна сцена.',
   'studio.agent.hearingSong': 'Услышано {time} этой песни',
-  'studio.edit.switch': 'Правка',
-  'studio.edit.switchHint':
-    'Выбирайте объекты сцены, чтобы двигать их вручную или рассказать о них ИИ',
-  'studio.edit.tool.move': 'Двигать',
-  'studio.edit.tool.turn': 'Вращать',
-  'studio.edit.tool.size': 'Размер',
-  'studio.edit.snap': 'Привязка',
-  'studio.edit.snapHint': 'Двигать шагами в четверть, вращать шагами в 15°',
-  'studio.edit.freeze': 'Заморозить музыку',
-  'studio.edit.freezeHint': 'Сцена стоит на месте, пока вы правите',
-  'studio.edit.undo': 'Отменить',
-  'studio.edit.redo': 'Повторить',
-  'studio.edit.saving': 'Сохранение…',
-  'studio.edit.view.free': 'Осмотреться',
-  'studio.edit.view.freeHint':
-    'Тяните, чтобы осмотреться, с Shift — чтобы сдвинуться, колесо — чтобы приблизиться. Камера самой сцены не меняется.',
-  'studio.edit.view.top': 'Сверху',
-  'studio.edit.view.front': 'Спереди',
-  'studio.edit.view.side': 'Сбоку',
-  'studio.edit.view.keep': 'Сделать камерой сцены',
-  'studio.edit.view.keepHint': 'Зрители будут видеть сцену отсюда',
-  'studio.edit.list.title': 'В этой сцене',
-  'studio.edit.list.find': 'Найти объект…',
-  'studio.edit.list.empty': 'Ничего не найдено.',
-  'studio.edit.kind.mesh': 'Фигура',
-  'studio.edit.kind.instances': 'Копии',
-  'studio.edit.kind.points': 'Точки',
-  'studio.edit.kind.ribbon': 'Лента',
-  'studio.edit.kind.terrain': 'Земля',
-  'studio.edit.kind.model': '3D-модель',
-  'studio.edit.kind.light': 'Свет',
-  'studio.edit.kind.group': 'Группа',
-  'studio.edit.kind.words': 'Надпись',
-  'studio.edit.unnamed': '{kind} {number}',
-  'studio.edit.hide': 'Скрыть',
-  'studio.edit.rename': 'Переименовать',
-  'studio.edit.copy': 'Сделать копию',
-  'studio.edit.group': 'Сгруппировать',
-  'studio.edit.delete': 'Удалить',
-  'studio.edit.ask': 'Спросить ИИ об этом',
-  'studio.edit.add': 'Добавить',
-  'studio.edit.add.box': 'Куб',
-  'studio.edit.add.ball': 'Шар',
-  'studio.edit.add.light': 'Свет',
-  'studio.edit.add.group': 'Пустая группа',
-  'studio.edit.add.ask': 'Попросить ИИ что-нибудь создать',
-  'studio.edit.add.askDraft': 'Добавь в сцену: ',
-  'studio.edit.place': 'Положение',
-  'studio.edit.turn': 'Поворот',
-  'studio.edit.size': 'Размер',
-  'studio.edit.shadow': 'Отбрасывает тень',
-  'studio.edit.follows': 'Движется сам',
-  'studio.edit.stay': 'Оставить здесь',
-  'studio.edit.stayHint':
-    'Заменяет движение показанными числами. Перетаскивание сохраняет движение и сдвигает его.',
-  'studio.edit.hint':
-    'Щёлкните объект, чтобы выбрать его. Щёлкните ещё раз, чтобы выбрать его часть.',
-  'studio.edit.flat.title': 'Нарисованная сцена',
-  'studio.edit.flat.body':
-    'Эта сцена — одна картинка, нарисованная кодом, поэтому в ней нет отдельных объектов. Отметьте нужное место, и ИИ изменит только его.',
-  'studio.edit.flat.pin': 'Отметить точку',
-  'studio.edit.flat.box': 'Обвести область',
-  'studio.edit.flat.clear': 'Убрать метки',
-  'studio.edit.flat.removeMark': 'Убрать отметку {number}',
-  'studio.edit.flat.send': 'Отправить метки ИИ',
-  'studio.edit.flat.rebuild': 'Попросить ИИ пересобрать её в 3D',
-  'studio.edit.flat.rebuildWhy':
-    'Чтобы двигать объекты вручную, нужна 3D-сцена.',
-  'studio.edit.flat.rebuildDraft':
-    'Пересобери эту сцену как 3D-мир, сохранив её вид, чтобы я мог двигать её объекты вручную.',
-  'studio.edit.failure.mismatch':
-    'Некоторые объекты из файла этой сцены не рисуются, поэтому править её вручную нельзя. Попросите ИИ исправить сцену.',
-  'studio.edit.failure.formula':
-    'Формула этого значения слишком длинная, чтобы сдвигать её дальше. Попросите ИИ изменить её.',
-  'studio.edit.failure.refused': 'Сцена не может вместить это изменение.',
-  'studio.edit.failure.missing':
-    'Этот объект изменился с тех пор, как вы его выбрали. Выберите его снова.',
-  'studio.edit.failure.failed': 'Не удалось сохранить изменение.',
-  'studio.edit.save': 'Сохранить',
-  'studio.edit.saveHint':
-    'В сцену ничего не записывается, пока вы не сохраните',
-  'studio.edit.discard': 'Отменить всё',
-  'studio.edit.discardHint':
-    'Забывает все изменения с последнего сохранения: сцена снова точно такая, какой была',
-  'studio.edit.unsaved': 'Не сохранено: {count}',
-  'studio.edit.many': 'Объектов: {count}',
-  'studio.edit.show': 'Показать',
-  'studio.edit.lockShort': 'Закрепить',
-  'studio.edit.parent': 'Целое',
-  'studio.edit.parentHint':
-    'Выбрать весь объект, частью которого является этот',
-  'studio.edit.solo': 'Соло',
-  'studio.edit.soloHint':
-    'Показывает только выбранное и скрывает остальное, пока вы работаете. В сцене ничего не меняется.',
-  'studio.edit.copyNote':
-    'Одна из многих копий, которые рисует одно правило. Чтобы изменить только её, попросите ИИ; чтобы двигать все, выберите целое.',
-  'studio.edit.expand': 'Раскрыть',
-  'studio.edit.collapse': 'Свернуть',
-  'studio.edit.unlock': 'Разблокировать',
-  'studio.edit.lockedHint':
-    'Заблокировано: можно выбрать и спросить о нём, но не двигать. Нажмите, чтобы разблокировать.',
-  'studio.edit.unlockedHint':
-    'Разблокировано: можно двигать. Нажмите, чтобы снова заблокировать.',
-  'studio.edit.lockedWhy':
-    'Заблокировано. Разблокируйте, чтобы двигать или удалить.',
-  'studio.edit.hideHint': 'Скрыть на время правки. Сама сцена не меняется.',
-  'studio.edit.soloOn': 'Показано отдельно. Нажмите, чтобы снова показать всё.',
-  'studio.edit.soloInside': 'Что-то внутри показано отдельно',
-  'studio.edit.offInScene': 'Выключено в сцене',
-  'studio.edit.turnOn': 'Включить',
-  'studio.edit.turnOnHint':
-    'Выключено в самой сцене. Включите снова; «Сохранить» это сохранит.',
-  'studio.edit.panHint':
-    'Удерживайте пробел и перетаскивайте, чтобы сдвинуть вид.',
 } as const;
 
 export default studio;

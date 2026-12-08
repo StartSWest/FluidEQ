@@ -76,7 +76,7 @@ interface IStudioCodeNotesProps {
  * with their real line breaks — not the JSON that holds them, where a line
  * break reads as \n. The file itself is one press away, as it is on disk.
  *
- * NOTHING IS WRITTEN UNTIL SAVE, as in Edit mode: what is typed is a draft,
+ * NOTHING IS WRITTEN UNTIL SAVE: what is typed is a draft,
  * Discard forgets it, and Save writes through the notes' own writer
  * (`studioNotes.ts` in main), which keeps what is not shown here — an
  * earlier idea an old brief carried.
@@ -171,7 +171,7 @@ export default function StudioCodeNotes({
                   disabled={saving}
                   onClick={save}
                 >
-                  {t('studio.edit.save')}
+                  {t('studio.notes.save')}
                 </button>
                 <button
                   type="button"
@@ -179,7 +179,7 @@ export default function StudioCodeNotes({
                   disabled={saving}
                   onClick={discard}
                 >
-                  {t('studio.edit.discard')}
+                  {t('studio.notes.discard')}
                 </button>
               </>
             )}

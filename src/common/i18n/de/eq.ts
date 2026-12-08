@@ -149,7 +149,7 @@ const eq: Partial<Dictionary> = {
   'graph.analyserSlopeValue': '{value} dB/Okt',
   'graph.legend.slope': 'Neigung {value} dB/Okt',
   'graph.analyserSlopeLookHint':
-    'Nur die Analyse-Darstellungen zeichnen ein Spektrum, das sich neigen lässt',
+    'Nur die Analyse-Darstellungen und die Szenen zeichnen ein Spektrum, das sich neigen lässt',
   'graph.item.grid': 'Raster',
   'graph.item.meter': 'Pegelanzeige',
   'graph.waveHeight': 'Wellenhöhe',

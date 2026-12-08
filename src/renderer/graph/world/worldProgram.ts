@@ -37,7 +37,6 @@ import { createWorldInputs } from './worldInputs';
 import type { IWorldMaterialContext } from './worldMaterials';
 import { createWorldMirror } from './worldMirror';
 import { parseWorldModels, type IWorldModelAsset } from './worldModels';
-import createWorldEditor, { worldKeyOf } from './worldEditor';
 import { buildWorldNodes } from './worldNodes';
 import { createWorldPass } from './worldPasses';
 import {
@@ -263,12 +262,6 @@ const compileWorld = async (
     const build = buildWorldNodes(world, inputs, context, models, camera);
     disposables.push(build);
     scene.add(build.root);
-    // The Studio's Edit mode; idle unless a frame asks for it.
-    const editor = createWorldEditor(
-      build.root,
-      camera,
-      worldKeyOf([world.nodes, world.camera]),
-    );
     renderer.shadowMap.enabled = build.shadows;
     const aim = createWorldCamera(
       world.camera,
@@ -469,23 +462,12 @@ const compileWorld = async (
       renderer,
       inputs,
       camera,
-      aim: (aspect) => {
-        aim(aspect);
-        editor.aim();
-      },
-      // Not under the Studio's own camera, which looks from anywhere.
-      fit: (frame) => (editor.steering() ? undefined : fit(frame)),
-      advance: (seconds) => {
-        build.update(seconds);
-        editor.place();
-      },
+      aim,
+      fit,
+      advance: (seconds) => build.update(seconds),
       prepare,
       renderMain,
-      finish: (width, height) => {
-        finish(width, height);
-        editor.measure();
-      },
-      editor,
+      finish,
       composite,
       pass,
       shown,
