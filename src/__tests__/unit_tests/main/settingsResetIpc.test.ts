@@ -332,6 +332,10 @@ const NOT_SETTING_FILES = [
   // (`oldAnimatorChats.ts`).
   'allowed-tools.json',
   'retired-sessions.json',
+  // The draft the sound chat is trying, in that chat's own folder
+  // (`soundChat/soundChat.ts`): what its versions keep and bring back, part
+  // of the conversation as a scene's files are part of a scene's.
+  'profile.json',
   // A chat shared with FluidWallpapers marks which apps it has been used in
   // and its project's folder (`sharedChats.ts`): the chat's own record,
   // inside its folder, never a choice of the app's.

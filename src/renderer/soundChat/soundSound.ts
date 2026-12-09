@@ -1,0 +1,173 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+import type { IDspSettings, IEqSettings } from '../../common/dsp/chain';
+import { FilterTypeEnum, type IVoicingSettings } from '../../common/constants';
+import {
+  dspPresetVoicing,
+  dspVoicingCurve,
+  dspVoicingPresetId,
+} from '../../common/dsp/presetVoicing';
+import {
+  SOUND_DRAFT_ID,
+  type ISoundBefore,
+  type ISoundProfile,
+} from '../../common/soundChat/soundChat';
+import { SOUND_FILTERS } from '../../common/soundChat/soundDraft';
+import { releaseRackHold } from '../dsp/rackHeldForApo';
+import {
+  applyDspSettings,
+  persistDspSettings,
+  readDspSettings,
+} from '../dsp/store';
+import {
+  addUserDspPreset,
+  keepUserDspPresetAs,
+  putUserDspPresetAt,
+} from '../dsp/userDspPresets';
+import { setVoicing as setVoicingApi } from '../utils/equalizerApi';
+
+/**
+ * The sound as the sound chat reads it and puts it on: the rack on the
+ * output being listened to and the Preset layer of the main EQ, through the
+ * same doors a picked chain goes through (`useDspPresetSelection.ts`), so a
+ * draft is heard exactly as a preset would be.
+ */
+
+/** The Preset layer, and how the window is told it changed. */
+export interface ISoundLayers {
+  voicing?: IVoicingSettings | undefined;
+  bypassed: readonly string[];
+  setVoicing(next: IVoicingSettings): void;
+}
+
+const BAND_WORDS: Partial<Record<FilterTypeEnum, string>> = {
+  [FilterTypeEnum.PK]: 'peak',
+  [FilterTypeEnum.LSC]: 'low_shelf',
+  [FilterTypeEnum.HSC]: 'high_shelf',
+};
+
+/** A curve as the assistant reads it and writes it back. */
+export const curveInWords = (curve: IEqSettings | undefined) =>
+  (curve?.enabled ? curve.bands : [])
+    .filter((band) => band.enabled)
+    .map((band) => ({
+      type: BAND_WORDS[band.type as FilterTypeEnum] ?? band.type,
+      hz: Math.round(band.frequency * 10) / 10,
+      db: Math.round(band.gainDb * 10) / 10,
+      q: Math.round(band.quality * 100) / 100,
+      ...(band.dynamic ? { dynamic: true } : {}),
+    }));
+
+/** The filters a draft may change, each with every value it holds. */
+export const filtersInWords = (settings: IDspSettings) =>
+  Object.fromEntries(
+    SOUND_FILTERS.map((filter) => {
+      const {
+        presetId: _id,
+        isolate: _isolate,
+        ...values
+      } = settings[filter] as unknown as Record<string, unknown>;
+      // The rack Equaliser's own bands are a list a draft cannot change.
+      const { bands: _bands, ...rest } = values;
+      return [filter, filter === 'eq' ? rest : values];
+    }),
+  );
+
+/** The Curve as it is heard now: none while the Preset layer is switched off. */
+export const heardCurve = (layers: ISoundLayers): IEqSettings | undefined =>
+  layers.bypassed.includes('voicing')
+    ? undefined
+    : dspVoicingCurve(layers.voicing);
+
+/** The sound as it is, to come back to. */
+export const soundBefore = (layers: ISoundLayers): ISoundBefore => {
+  const curve = dspVoicingCurve(layers.voicing);
+  return {
+    settings: readDspSettings(),
+    layer: {
+      profileId: layers.voicing?.profileId ?? '',
+      intensity: layers.voicing?.intensity ?? 1,
+      ...(curve ? { curve } : {}),
+    },
+  };
+};
+
+const putCurve = async (
+  id: string,
+  curve: IEqSettings | undefined,
+  layers: ISoundLayers,
+) => {
+  if (curve) {
+    const layer = dspPresetVoicing(id, curve);
+    await setVoicingApi(layer.profileId, 1, curve);
+    layers.setVoicing(layer);
+  } else {
+    await setVoicingApi('', 1);
+    layers.setVoicing({ profileId: '', intensity: 1 });
+  }
+};
+
+/** A draft put on: kept as the draft preset, then played as a chain is. */
+export const playSoundDraft = async (
+  profile: ISoundProfile,
+  layers: ISoundLayers,
+) => {
+  await putUserDspPresetAt(
+    SOUND_DRAFT_ID,
+    profile.name,
+    profile.settings,
+    profile.curve,
+  );
+  await putCurve(SOUND_DRAFT_ID, profile.curve, layers);
+  releaseRackHold();
+  const { modifiedFrom: _from, ...settings } = profile.settings;
+  applyDspSettings({ ...settings, presetId: SOUND_DRAFT_ID });
+  persistDspSettings();
+};
+
+/** The sound from before the chat, put back as it was. */
+export const playSoundBefore = async (
+  before: ISoundBefore,
+  layers: ISoundLayers,
+) => {
+  const { layer } = before;
+  const chain = dspVoicingPresetId({
+    profileId: layer.profileId,
+    intensity: layer.intensity,
+  });
+  if (chain !== undefined && layer.curve) {
+    // The curve was kept at the strength it played at.
+    await putCurve(chain, layer.curve, layers);
+  } else {
+    await setVoicingApi(layer.profileId, layer.intensity);
+    layers.setVoicing({
+      profileId: layer.profileId,
+      intensity: layer.intensity,
+    });
+  }
+  applyDspSettings(before.settings);
+  persistDspSettings();
+};
+
+/**
+ * The draft saved as a preset of the member's own, under a name no other
+ * has, and played as that preset from then on. The draft itself goes.
+ */
+export const keepSoundDraft = async (
+  name: string,
+  profile: ISoundProfile,
+  layers: ISoundLayers,
+) => {
+  // The draft is in the list under its own id from the moment it was put
+  // on; kept, it is that entry under a new one. Should it be gone - the
+  // list was cleared from outside - the profile itself is saved instead.
+  const saved =
+    (await keepUserDspPresetAs(SOUND_DRAFT_ID, name)) ??
+    (await addUserDspPreset(name, profile.settings, profile.curve));
+  await putCurve(saved.id, profile.curve, layers);
+  // The draft's own rack, whichever of Before and Draft was being heard.
+  const { modifiedFrom: _from, ...settings } = profile.settings;
+  applyDspSettings({ ...settings, presetId: saved.id });
+  persistDspSettings();
+  return saved;
+};

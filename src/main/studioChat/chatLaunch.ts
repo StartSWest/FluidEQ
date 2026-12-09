@@ -187,6 +187,16 @@ export interface IClaudeLaunch {
    * allow (`chatForeign.ts`).
    */
   careful?: boolean;
+  /**
+   * A chat that is not a scene's and needs nothing of the member's Claude
+   * Code but the model: the sound chat (`soundChat/soundChat.ts`). Only the
+   * built-in tools named, only FluidEQ's own tool server, and none of the
+   * member's settings, plugins, skills or hooks - its folder is FluidEQ's
+   * own and empty, so the only settings read are the ones that are not there.
+   * Checked on Claude Code 2.1.336: started so, it lists the tools named
+   * and no server but the door.
+   */
+  closed?: { tools: string; allowed: readonly string[] };
 }
 
 /**
@@ -205,6 +215,7 @@ export const claudeCodeCommand = ({
   sessionId,
   skills,
   careful = false,
+  closed,
 }: IClaudeLaunch): IChatCommand => {
   const briefFile = path.join(own, 'brief.txt');
   writeFileAtomically(briefFile, brief, 0o600);
@@ -233,9 +244,9 @@ export const claudeCodeCommand = ({
     '--permission-prompt-tool',
     'stdio',
     '--tools',
-    chatTools(),
+    closed?.tools ?? chatTools(),
     '--allowedTools',
-    ...ALLOWED,
+    ...(closed?.allowed ?? ALLOWED),
     // FluidEQ's door (`--mcp-config` below) joins the member's own tool
     // servers rather than replacing them, signed in or not as in their own
     // Claude Code; their schemas load when used (ToolSearch, chatTools).
@@ -244,7 +255,8 @@ export const claudeCodeCommand = ({
     // allow rules and hooks in a folder's .claude wherever it trusts that
     // folder.
     '--setting-sources',
-    'user',
+    closed ? 'project' : 'user',
+    ...(closed ? ['--strict-mcp-config'] : []),
     // A line by Claude Code's own name for it, which Claude Code resolves to
     // that line's newest model: the name the list shows was read from the
     // same Claude Code (`claudeModels.ts`), so the two cannot drift apart.
@@ -276,7 +288,7 @@ export const claudeCodeCommand = ({
     writeFileAtomically(carefulFile, JSON.stringify(CAREFUL_SETTINGS), 0o600);
     args.push('--settings', carefulFile);
   }
-  if (skills) {
+  if (skills && !closed) {
     // FluidEQ's own skills, from FluidEQ's own folder: the member's plugins
     // still come through their settings, and a scene folder's never do.
     args.push('--plugin-dir', skills);

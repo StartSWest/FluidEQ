@@ -176,6 +176,7 @@ import registerNativeDialogsIpc from './ipc/nativeDialogs';
 import registerWindowsAudioIpc from './ipc/windowsAudio';
 import registerSystemMediaIpc from './ipc/systemMedia';
 import registerMemberServices from './memberServices';
+import type { ISoundLibrary } from './soundChat/soundChat';
 import { applyLaunchSwitches, isDebug } from './launchSwitches';
 import claimTheOnlyCopy from './onlyCopy';
 import { isBesideCopy } from './besideCopy';
@@ -746,10 +747,14 @@ registerGamesIpc({ getMainWindow });
 // that slider — see `systemVolume.ts`.
 registerSystemVolumeIpc(getMainWindow);
 
+// The Library is opened further down; the sound chat asks for it only once
+// a member measures a song, long after.
+const soundLibrary: { ipc?: ISoundLibrary } = {};
 const members = registerMemberServices({
   getMainWindow,
   userDataDir,
   getEngine: () => session.audioEngine,
+  getLibrary: () => soundLibrary.ipc,
 });
 
 // The tools menu's animations row: the saved choice, and the one this launch
@@ -913,6 +918,7 @@ const libraryIpc = registerLibraryIpc({
   userDataDir,
   getMainWindow,
 });
+soundLibrary.ipc = libraryIpc;
 
 registerLibraryPlaylistsIpc({
   userDataDir,

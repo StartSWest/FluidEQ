@@ -61,6 +61,7 @@ import { registerPlusSubscription } from './plusSubscriptionServices';
 import openExternalIfSafe from './safeExternal';
 import { createStudioAgentDoor } from './studioAgent/studioAgentDoor';
 import { createStudioChat } from './studioChat/studioChat';
+import type { ISoundLibrary } from './soundChat/soundChat';
 import {
   readShippedSkills,
   removePlacedSkills,
@@ -84,6 +85,11 @@ export interface IMemberServicesDeps {
   userDataDir: string;
   /** The audio engine chosen on this computer, for its anonymous daily count. */
   getEngine: () => TAudioEngine | null;
+  /**
+   * The Library's questions, for the sound chat to find and measure the
+   * member's songs; nothing until the Library is open.
+   */
+  getLibrary?: () => ISoundLibrary | undefined;
 }
 
 /**
@@ -100,6 +106,7 @@ const registerMemberServices = ({
   getMainWindow,
   userDataDir,
   getEngine,
+  getLibrary,
 }: IMemberServicesDeps) => {
   // DEVELOPMENT ONLY, and compiled to nothing in a packaged build:
   // `isPackaged` is decided by the binary's name, which nothing here can
@@ -526,6 +533,7 @@ const registerMemberServices = ({
     isPublished: (folder) =>
       publishedRecords.has(folder) || galleryTimes.has(sceneIdOf(folder) ?? ''),
     galleryAt: (sceneId) => galleryTimes.get(sceneId),
+    ...(getLibrary ? { library: getLibrary } : {}),
     logger: log,
   });
   chatTrust.trusted = studioChat.trusted;

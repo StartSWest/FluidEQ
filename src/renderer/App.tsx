@@ -40,6 +40,7 @@ import GameSound from './games/GameSound';
 import EngineKeySwitch from './components/EngineKeySwitch';
 import SceneDownloadsPausedNotice from './plus/SceneDownloadsPausedNotice';
 import RackFollowsEngine from './dsp/RackFollowsEngine';
+import SoundChatResponder from './soundChat/SoundChatResponder';
 import useMainEditorWhile from './utils/useMainEditorWhile';
 import PresetToneFeed from './dsp/PresetToneFeed';
 import PresetEditLive from './eq/ownPresets/PresetEditLive';
@@ -775,6 +776,9 @@ const AppContent = () => {
               {/* A preset's rack across an engine switch, which is made in a
                 dialog over whichever page is open. */}
               <RackFollowsEngine />
+              {/* The window's half of Tune with AI's tools: a reply goes on
+                  while the member is on another page. */}
+              <SoundChatResponder />
               {/* And its curve, told to the rack's Maximizer from wherever the
                 curve changes: a preset, its chip, the EQ mode menu. */}
               <PresetToneFeed />
@@ -865,6 +869,7 @@ const AppContent = () => {
           isNoticeHidden={engine.suppressAudioNotices}
           onConfigureApo={engine.handleConfigureEqualizerApo}
           onAttachFluidEngine={engine.handleAttachFluidEngine}
+          isDspPage={activeWorkspaceTab === 'dsp'}
         />
         <ShellDialogs
           dialogs={dialogs}

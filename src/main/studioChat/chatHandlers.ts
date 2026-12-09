@@ -21,6 +21,8 @@ import { claudeCodeAvailability, signInToClaudeCode } from './claudeCode';
 interface IChatHandlersDeps {
   handle: ReturnType<typeof createChatWindow>['handle'];
   agentProject(): TAgentProject;
+  /** A version was brought back in a project's chat: its files are that version's. */
+  restored?(projectId: string): void;
   isBusy(projectId: string): boolean;
   activeChat(): IStudioChat | undefined;
   /** The member's model and effort for the open chat (`chatShown.ts`). */
@@ -54,6 +56,7 @@ interface IChatHandlersDeps {
 const registerChatHandlers = ({
   handle,
   agentProject,
+  restored,
   isBusy,
   activeChat,
   setPicks,
@@ -113,14 +116,19 @@ const registerChatHandlers = ({
       if (!project.ok) {
         return { ok: false, reason: 'no-project' };
       }
-      return isBusy(project.id)
-        ? { ok: false, reason: 'busy' }
-        : restoreReplyVersion(
-            entriesOf(project.id),
-            versionsOf(project.id),
-            project.folder,
-            entryId,
-          );
+      if (isBusy(project.id)) {
+        return { ok: false, reason: 'busy' };
+      }
+      const back = restoreReplyVersion(
+        entriesOf(project.id),
+        versionsOf(project.id),
+        project.folder,
+        entryId,
+      );
+      if (back.ok) {
+        restored?.(project.id);
+      }
+      return back;
     },
   );
 };

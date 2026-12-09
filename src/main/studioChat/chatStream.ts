@@ -10,6 +10,8 @@ import type {
   TStudioChatFailure,
 } from '../../common/studioChat';
 import { ANIMATION_NAME } from '../../common/studioAnimation';
+import type { TSoundCard } from '../../common/soundChat/soundChat';
+import { soundCardOf, soundStepOf } from '../soundChat/soundSteps';
 import { higgsfieldJobsOf, type IHiggsfieldJob } from './higgsfieldJobs';
 import { pictureHashOfDataUrl } from './picturesOnce';
 import {
@@ -55,6 +57,8 @@ export type TChatStreamEvent =
       picture?: string;
       /** The hash of that picture's bytes as the tool handed them back. */
       pictureHash?: string;
+      /** The card one of the sound chat's tools answered with. */
+      sound?: TSoundCard;
       /**
        * The Higgsfield jobs its answer told of (`higgsfieldJobs.ts`): read
        * from any tool's answer, as the answer alone does not say whose it
@@ -153,6 +157,10 @@ export const stepOf = (
   name: string,
   input: unknown,
 ): IStudioChatStep => {
+  const sound = soundStepOf(id, name, DOOR_SERVER);
+  if (sound) {
+    return sound;
+  }
   if (
     name === LOOK_TOOL ||
     name === WATCH_TOOL ||
@@ -426,6 +434,8 @@ export const readStreamLine = (
           return [];
         }
         const picture = pictureOf(block.content);
+        const sound =
+          block.is_error === true ? undefined : soundCardOf(block.content);
         const jobs =
           block.is_error === true ? [] : higgsfieldJobsOf(block.content);
         return [
@@ -436,6 +446,7 @@ export const readStreamLine = (
             ...(picture ? { picture } : {}),
             ...(picture ? { pictureHash: pictureHashOfDataUrl(picture) } : {}),
             ...(jobs.length > 0 ? { jobs } : {}),
+            ...(sound ? { sound } : {}),
           },
         ];
       });

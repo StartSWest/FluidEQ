@@ -12,6 +12,7 @@ import type {
   TStudioChatRestore,
 } from 'common/studioChat';
 import Glyph from '../../community/Glyph';
+import SoundStepCard from '../../soundChat/SoundStepCard';
 import { useTranslation } from '../../utils/I18nContext';
 import ChatText from './ChatText';
 import StudioChatCopy from './StudioChatCopy';
@@ -44,6 +45,8 @@ const shownSteps = (steps: readonly IStudioChatStep[]) =>
       !last.step.picture &&
       !step.made &&
       !last.step.made &&
+      // Nor one of the sound chat's: each measurement and draft is its own.
+      !step.sound &&
       last.step.kind === step.kind &&
       (quiet || last.step.file === step.file)
     ) {
@@ -207,6 +210,12 @@ function Step({
         >
           <img src={step.picture} alt={label} />
         </button>
+      )}
+      {/* What a sound tool answered with: a measurement, a draft. */}
+      {step.sound?.card && (
+        <div className="studio-chat__sound">
+          <SoundStepCard card={step.sound.card} />
+        </div>
       )}
     </li>
   );

@@ -44,6 +44,13 @@ import {
 import { removeOwnPreset } from '../eq/ownPresets/ownPresetRemoval';
 import { editedPresetName } from '../eq/ownPresets/presetEditSession';
 import type { ErrorDescription } from '../../common/errors';
+import { isSoundDraftId } from '../../common/soundChat/soundChat';
+import MenuIcon from '../icons/MenuIcon';
+import {
+  closeSoundChat,
+  openSoundChat,
+  useSoundChat,
+} from '../soundChat/soundChatStore';
 
 interface IDspChainPresetBarProps {
   settings: IDspSettings;
@@ -69,6 +76,9 @@ const DspChainPresetBar = ({
   const heardCurve = bypassed.includes('voicing')
     ? undefined
     : dspVoicingCurve(voicing);
+  const { open: isTuning } = useSoundChat();
+  // The sound chat's draft plays as a chain of its own, in no list.
+  const isDraft = isSoundDraftId(settings.presetId);
   const [notice, setNotice] = useState('');
   const [isImporting, setIsImporting] = useState(false);
   const [isNaming, setIsNaming] = useState(false);
@@ -239,6 +249,9 @@ const DspChainPresetBar = ({
           onPick={applyPreset}
           // A preset being made is in no list yet: its own name, not Custom.
           placeholder={
+            (isDraft
+              ? findUserDspPreset(settings.presetId)?.name
+              : undefined) ??
             editedPresetName(settings.presetId) ??
             (originName === undefined
               ? t('dsp.eqPreset.custom')
@@ -354,8 +367,22 @@ const DspChainPresetBar = ({
           <DspBarIcon name="import" />
           {t('dsp.eqPreset.import')}
         </button>
-        {/* Kept ones only: a preset still being made has nothing to delete. */}
-        {findUserDspPreset(settings.presetId) && (
+        {/* Tune with AI: the chat that measures a reference and drafts a
+            chain for it, in the sound panel beside this page
+            (`soundChat/SoundChat.tsx`). Lit while it is open. */}
+        <button
+          type="button"
+          className={`button small subtle dsp-tune-key${isTuning ? ' is-on' : ''}`}
+          title={t('soundChat.key.hint')}
+          aria-pressed={isTuning}
+          onClick={isTuning ? closeSoundChat : openSoundChat}
+        >
+          <MenuIcon name="sparkle" />
+          {t('soundChat.title')}
+        </button>
+        {/* Kept ones only: a preset still being made has nothing to delete,
+            and the sound chat's draft is not one of the listener's yet. */}
+        {findUserDspPreset(settings.presetId) && !isDraft && (
           <button
             type="button"
             className="button small subtle"

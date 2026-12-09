@@ -77,6 +77,12 @@ export const answerPermission = (
   event: Extract<TChatStreamEvent, { type: 'permission' }>,
   signal: AbortSignal,
   careful?: string,
+  /**
+   * Whether an "Always allow" also becomes a rule in the member's own
+   * Claude Code settings. Not in a chat that reads none of them (the sound
+   * chat): there the chat's own memory of it is all there is.
+   */
+  keepsRules = true,
 ): Promise<void> => {
   if (careful !== undefined && needsNoCard(careful, event.name, event.input)) {
     process.write(permissionAnswerLine(event.requestId, event.input, true));
@@ -99,7 +105,7 @@ export const answerPermission = (
           event.requestId,
           event.input,
           answer !== 'no',
-          answer === 'chat' && careful === undefined
+          answer === 'chat' && careful === undefined && keepsRules
             ? keptRules(event.suggestions)
             : [],
         ),

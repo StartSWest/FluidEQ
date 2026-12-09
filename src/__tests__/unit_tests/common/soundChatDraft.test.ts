@@ -1,0 +1,238 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+/**
+ * A draft as the sound chat's assistant asks for it: what it may change,
+ * what it is told when it asks for something else, and what the member's
+ * card says changed - read off the two profiles, never off its words.
+ */
+import { DSP_DEFAULTS } from 'common/dsp/chain';
+import { FilterTypeEnum } from 'common/constants';
+import {
+  SOUND_DRAFT_ID,
+  readSoundCard,
+  soundCardOfText,
+  SOUND_BAND_HZ,
+} from 'common/soundChat/soundChat';
+import {
+  makeSoundDraft,
+  type ISoundDraftWords,
+} from 'common/soundChat/soundDraft';
+
+const words: ISoundDraftWords = {
+  on: 'On',
+  off: 'Off',
+  none: '-',
+  band: (index) => `Band ${index}`,
+  bandType: (type) => type,
+  filter: (filter) => filter,
+};
+
+const start = { settings: DSP_DEFAULTS };
+const nothing = { measured: false, heard: false };
+
+const draft = (raw: unknown, has = nothing, from = start) =>
+  makeSoundDraft(raw, from, has, words);
+
+describe('what a draft may change', () => {
+  it('lays the values named over the sound it starts from', () => {
+    const made = draft({
+      name: 'Warm',
+      basis: 'notes',
+      curve: [{ type: 'low_shelf', hz: 90, db: 2, why: 'round bass' }],
+      filters: { maximizer: { enabled: true } },
+      why: { maximizer: 'holds the peak' },
+    });
+    if (!made.ok) {
+      throw new Error(made.reason);
+    }
+    expect(made.profile.settings.maximizer.enabled).toBe(true);
+    // Everything not named is the sound it started from.
+    expect(made.profile.settings.exciter).toEqual(DSP_DEFAULTS.exciter);
+    expect(made.profile.settings.presetId).toBe(SOUND_DRAFT_ID);
+    expect(made.profile.curve?.bands[0]).toMatchObject({
+      type: FilterTypeEnum.LSC,
+      frequency: 90,
+      gainDb: 2,
+    });
+    expect(made.rows).toEqual([
+      {
+        what: 'Band 1',
+        detail: 'low_shelf · 90 Hz',
+        from: '-',
+        to: '+2.0',
+        down: false,
+        why: 'round bass',
+      },
+      {
+        what: 'maximizer',
+        from: 'Off',
+        to: 'On',
+        down: false,
+        why: 'holds the peak',
+      },
+    ]);
+  });
+
+  it('says what a filter does hold when asked for a setting it has not', () => {
+    const made = draft({
+      name: 'X',
+      basis: 'notes',
+      filters: { maximizer: { loudnessPlease: 9 } },
+    });
+    expect(made).toMatchObject({ ok: false });
+    expect(made.ok ? '' : made.reason).toContain('driveDb');
+  });
+
+  it.each(['room', 'normalizer', 'crossfade', 'surround', 'footsteps'])(
+    "refuses %s, which is the listener's",
+    (filter) => {
+      const made = draft({
+        name: 'X',
+        basis: 'notes',
+        filters: { [filter]: { enabled: true } },
+      });
+      expect(made.ok).toBe(false);
+    },
+  );
+
+  it('refuses a value of the wrong kind rather than guessing at it', () => {
+    const made = draft({
+      name: 'X',
+      basis: 'notes',
+      filters: { maximizer: { enabled: 'yes' } },
+    });
+    expect(made.ok).toBe(false);
+  });
+
+  it("holds a band to the page's own reach", () => {
+    const made = draft({
+      name: 'X',
+      basis: 'notes',
+      curve: [{ type: 'peak', hz: 1000, db: 18 }],
+    });
+    expect(made.ok).toBe(false);
+  });
+
+  it("clamps what it takes through the rack's own clamp", () => {
+    const made = draft({
+      name: 'X',
+      basis: 'notes',
+      filters: { maximizer: { enabled: true, ceilingDb: 12 } },
+    });
+    if (!made.ok) {
+      throw new Error(made.reason);
+    }
+    expect(made.profile.settings.maximizer.ceilingDb).toBeLessThanOrEqual(0);
+  });
+
+  it('refuses a draft that changes nothing', () => {
+    expect(draft({ name: 'Same', basis: 'notes' }).ok).toBe(false);
+  });
+});
+
+describe('where a draft says it comes from', () => {
+  const asked = (basis: string) => ({
+    name: 'X',
+    basis,
+    filters: { maximizer: { enabled: true } },
+  });
+
+  it('is not taken at its word for a measurement nobody made', () => {
+    expect(draft(asked('measured')).ok).toBe(false);
+    expect(draft(asked('heard')).ok).toBe(false);
+  });
+
+  it('may say measured once the chat has measured, heard once it has heard', () => {
+    expect(draft(asked('measured'), { measured: true, heard: false }).ok).toBe(
+      true,
+    );
+    expect(draft(asked('heard'), { measured: false, heard: true }).ok).toBe(
+      true,
+    );
+  });
+
+  it('may always say notes or knowledge', () => {
+    expect(draft(asked('notes')).ok).toBe(true);
+    expect(draft(asked('knowledge')).ok).toBe(true);
+  });
+
+  it('has to say one', () => {
+    expect(draft(asked('certain')).ok).toBe(false);
+  });
+});
+
+describe('the card a tool answer draws', () => {
+  const figures = {
+    seconds: 60,
+    spectrumDb: SOUND_BAND_HZ.map(() => -30),
+    integratedLufs: -16.9,
+  };
+
+  it('is read from the very words the assistant was handed', () => {
+    const card = soundCardOfText(
+      JSON.stringify({
+        card: 'measure',
+        basis: 'measured',
+        title: 'Peg',
+        figures,
+        note: 'for the assistant alone',
+      }),
+    );
+    expect(card).toEqual({
+      card: 'measure',
+      basis: 'measured',
+      title: 'Peg',
+      figures,
+    });
+  });
+
+  it('draws nothing from words that are no card', () => {
+    expect(soundCardOfText('The song could not be opened.')).toBeUndefined();
+    expect(soundCardOfText('{"tracks":[]}')).toBeUndefined();
+    expect(soundCardOfText('{not json')).toBeUndefined();
+  });
+
+  it('draws no spectrum that is not thirty-one levels', () => {
+    expect(
+      readSoundCard({
+        card: 'measure',
+        basis: 'measured',
+        title: 'Peg',
+        figures: { seconds: 60, spectrumDb: [1, 2, 3] },
+      }),
+    ).toBeUndefined();
+  });
+
+  it("keeps a draft's rows and leaves out what is not one", () => {
+    const card = readSoundCard({
+      card: 'draft',
+      name: 'Warm',
+      basis: 'knowledge',
+      rows: [
+        { what: 'Band 1', from: '-3.2', to: '-1.0', down: false },
+        { what: 'no from or to' },
+        'not a row',
+      ],
+    });
+    expect(card).toMatchObject({ card: 'draft', basis: 'knowledge' });
+    expect(card?.card === 'draft' ? card.rows : []).toHaveLength(1);
+  });
+});
+
+describe('which way a row went', () => {
+  it('reads a new band that cuts as down, one that lifts as up', () => {
+    // A band that was not there came from 0 dB: a new cut was drawn as a lift.
+    const made = draft({
+      name: 'X',
+      basis: 'notes',
+      curve: [
+        { type: 'low_shelf', hz: 90, db: 2 },
+        { type: 'peak', hz: 3400, db: -2 },
+      ],
+    });
+    expect(made.ok ? made.rows.map((row) => row.down) : []).toEqual([
+      false,
+      true,
+    ]);
+  });
+});

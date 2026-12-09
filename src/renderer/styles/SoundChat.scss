@@ -1,0 +1,287 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+
+// Tune with AI: the Studio's chat in the sound panel of the DSP page
+// (`soundChat/SoundChat.tsx`). The conversation is the Studio chat's own
+// stylesheet; here is the panel's fit, the draft's line, and the cards a
+// sound tool answers with.
+//
+// The panel is some 313px wide beside the page (measured at a 1600px
+// window) and 324px where it opens over it, so everything in here is laid
+// out for that width first and given room only where a container has it.
+
+// A draft is neither saved nor the listener's own sound: the rack's own ink
+// for "changed since the preset was picked", which is what it is.
+$sound-draft-ink: var(--dsp-applied);
+
+// The chat takes the panel's whole column under its head, where the
+// output's cards scroll.
+.right-content__panel > .sound-chat {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 $sound-pane-fold-inset $sound-pane-fold-inset;
+}
+
+.right-content__tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: 8px;
+
+  .segmented__option {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.right-content__scroll[hidden] {
+  display: none;
+}
+
+// The DSP page's key, lit while the chat is open.
+.dsp-tune-key.is-on {
+  color: $text-accent;
+  border-color: color-mix(in srgb, $text-accent 55%, transparent);
+  background: color-mix(in srgb, $secondary-default 12%, transparent);
+}
+
+.sound-chat__head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: $control-height;
+  padding: 4px 8px 4px 14px;
+  border-bottom: 1px solid $menu-rule;
+}
+
+.sound-chat__plan {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: $text-faint;
+  font-size: $text-small;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// *** The draft's line *******************************************************
+
+// What is playing on its own line, then what it means beside the two
+// buttons. On one row the name and both buttons do not fit the panel: Keep
+// fell under the rest by itself, the loud button alone on a line of its own.
+.sound-chat__draft {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 6px 8px;
+  align-items: center;
+  margin: 0;
+  padding: 8px 10px 8px 14px;
+  border-bottom: 1px solid $menu-rule;
+  background: color-mix(in srgb, $sound-draft-ink 12%, transparent);
+  font-size: $text-body;
+
+  strong {
+    flex: none;
+    color: $text-primary;
+    font-weight: $weight-semibold;
+  }
+
+  small {
+    color: $text-faint;
+    font-size: $text-small;
+    line-height: 1.35;
+  }
+
+  &.is-kept {
+    display: block;
+    color: $ink-added;
+    background: none;
+    font-weight: $weight-semibold;
+  }
+}
+
+.sound-chat__draft-what {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+
+// The Studio's box, fitted to a chat with no stage to photograph and a
+// panel a fifth narrower than the Studio's column: the camera, which is the
+// first of the two picture buttons, goes, and the effort keeps its dots and
+// gives up its word, which was cut to "Mediu…" here.
+.sound-chat {
+  .studio-chat__attach:has(+ .studio-chat__attach) {
+    display: none;
+  }
+
+  .studio-chat__effort-name {
+    display: none;
+  }
+}
+
+.sound-chat__draft-lamp {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: $sound-draft-ink;
+}
+
+.sound-chat__draft-name {
+  min-width: 0;
+  overflow: hidden;
+  color: $text-muted;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// *** A measurement under way ************************************************
+
+.sound-chat__progress {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 8px;
+  align-items: center;
+  padding: 8px 12px;
+  border-top: 1px solid $menu-rule;
+  font-size: $text-small;
+
+  small {
+    grid-column: 1 / -1;
+    color: $text-faint;
+  }
+}
+
+.sound-chat__progress-words {
+  min-width: 0;
+  overflow: hidden;
+  color: $text-primary;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sound-chat__progress-bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: $radius-pill;
+  background: var(--track-well);
+
+  i {
+    display: block;
+    height: 100%;
+    border-radius: $radius-pill;
+    background: $secondary-default;
+    transition: width $motion-fast linear;
+  }
+}
+
+// *** Before the first message ***********************************************
+
+.sound-chat__empty {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 18px 14px 14px;
+  overflow-y: auto;
+
+  h3 {
+    margin: 0;
+    color: $text-primary;
+    font-size: $text-title;
+    font-weight: $weight-bold;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0;
+    color: $text-faint;
+    font-size: $text-body;
+    line-height: 1.45;
+  }
+
+  ul {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  button {
+    display: grid;
+    grid-template-columns: $control-height-xs minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    padding: 8px 10px;
+    color: $text-primary;
+    border: 1px solid $card-edge;
+    border-radius: $radius-m;
+    background: $surface-well;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color $motion-fast $ease-out;
+
+    &:hover {
+      border-color: color-mix(in srgb, $text-accent 55%, transparent);
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    strong {
+      display: block;
+      font-size: $text-body;
+      font-weight: $weight-semibold;
+    }
+
+    small {
+      display: block;
+      color: $text-faint;
+      font-size: $text-small;
+      line-height: 1.35;
+    }
+  }
+
+  .sound-chat__fine {
+    margin-top: auto;
+    color: $text-dim;
+    font-size: $text-small;
+  }
+}
+
+.sound-chat__way-mark {
+  display: grid;
+  width: $control-height-xs;
+  height: $control-height-xs;
+  place-items: center;
+  color: $text-accent;
+  border-radius: $radius-s;
+  background: color-mix(in srgb, $edge-tint 8%, transparent);
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}

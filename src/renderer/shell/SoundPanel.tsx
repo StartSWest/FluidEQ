@@ -17,9 +17,17 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { Activity, type ComponentProps, type RefObject, useRef } from 'react';
+import {
+  Activity,
+  type ComponentProps,
+  type RefObject,
+  useEffect,
+  useRef,
+} from 'react';
 import type { TAudioEngine } from 'common/audioEngine';
 import { OFFICIAL_SITE_URL } from 'common/branding';
+import SoundChat from '../soundChat/SoundChat';
+import { closeSoundChat, useSoundChat } from '../soundChat/soundChatStore';
 import DriverPicker from '../components/DriverPicker';
 import EqModeCard from '../components/eqMode/EqModeCard';
 import DeviceProfiles from '../DeviceProfiles';
@@ -54,6 +62,12 @@ export interface ISoundPanelProps {
   isNoticeHidden: boolean;
   onConfigureApo: TDeviceProfilesProps['onConfigureApo'];
   onAttachFluidEngine: TDeviceProfilesProps['onAttachFluidEngine'];
+  /**
+   * The DSP page is the one in view: the only page the sound chat takes the
+   * panel on (`soundChat/SoundChat.tsx`). On any other the panel is the
+   * output's again, and the chat's own store is the Studio's.
+   */
+  isDspPage: boolean;
 }
 
 /**
@@ -71,9 +85,24 @@ const SoundPanel = ({
   isNoticeHidden,
   onConfigureApo,
   onAttachFluidEngine,
+  isDspPage,
 }: ISoundPanelProps) => {
   const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
+  // Tune with AI, in the panel's place while it is open on the DSP page.
+  const { open: isChatOpen, asked } = useSoundChat();
+  const isChatShown = isChatOpen && isDspPage;
+  // The DSP page's key brings a folded panel out with the chat in it.
+  const askedSeen = useRef(asked);
+  useEffect(() => {
+    if (asked === askedSeen.current) {
+      return;
+    }
+    askedSeen.current = asked;
+    if (!isShown) {
+      onToggle();
+    }
+  }, [asked, isShown, onToggle]);
   return (
     <div
       className={`right-content${isDrawerOpen ? ' is-open' : ''}${
@@ -105,8 +134,41 @@ const SoundPanel = ({
               />
             </svg>
           </button>
+          {/* The way back to the output's cards, beside what took their
+              place: the chat goes on behind it, and the key brings it back. */}
+          {isChatShown && isShown && (
+            <div
+              className="segmented right-content__tabs"
+              role="group"
+              aria-label={t('app.soundPanel')}
+            >
+              <button
+                type="button"
+                className="segmented__option"
+                aria-pressed={false}
+                onClick={closeSoundChat}
+              >
+                {t('soundChat.tab.sound')}
+              </button>
+              <button
+                type="button"
+                className="segmented__option is-selected"
+                aria-pressed
+              >
+                {t('soundChat.title')}
+              </button>
+            </div>
+          )}
         </div>
-        <div ref={scrollRef} className="right-content__scroll" inert={!isShown}>
+        {isChatShown && isShown && <SoundChat />}
+        {/* Kept under the chat, hidden: the second output's mirror plays from
+            a card in here, and would stop with it. */}
+        <div
+          ref={scrollRef}
+          className="right-content__scroll"
+          inert={!isShown || isChatShown}
+          hidden={isChatShown}
+        >
           {/* The EQ mode menu, pinned beside the graph it changes: first,
               because it is the one card here that belongs to the page beside
               it. Only on the EQ page (`eqModePin.ts`). */}

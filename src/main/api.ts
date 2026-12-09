@@ -63,6 +63,7 @@ import { creatorBridge } from './creatorBridge';
 import { plusReviewBridge } from './plusReviewBridge';
 import { studioAgentBridge } from './studioAgentBridge';
 import studioChatBridge from './studioChatBridge';
+import soundChatBridge from './soundChatBridge';
 
 export type Channels = string;
 
@@ -426,6 +427,7 @@ export default {
     ...plusReviewBridge,
     ...studioAgentBridge,
     ...studioChatBridge,
+    ...soundChatBridge,
     ...engineHealthBridge,
     ...lightingBridge,
     ...fluidWallpapersBridge,

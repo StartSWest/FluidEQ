@@ -89,6 +89,20 @@ interface IChatSessionsDeps {
    * Code started on the account signed in now.
    */
   retired?: (projectId: string, folder: string) => void;
+  /**
+   * A chat that is not a scene's, by its key: what its Claude Code is
+   * started with in place of the member's whole one, and where its own
+   * tools are (`soundChat/soundChat.ts`). Nothing for a scene's chat.
+   */
+  closedOf?: (projectId: string) =>
+    | {
+        closed: { tools: string; allowed: readonly string[] };
+        address(at?: {
+          port: number;
+          key: string;
+        }): Promise<{ url: string; key: string }>;
+      }
+    | undefined;
   logger?: { info(message: string): void; warn(message: string): void };
 }
 
@@ -115,6 +129,7 @@ const createChatSessions = ({
   offered,
   refuse,
   mustAsk,
+  closedOf,
   following,
   retired,
   logger,
@@ -182,6 +197,9 @@ const createChatSessions = ({
             startedCareful(session.brief) && (mustAsk?.(projectId) ?? true)
               ? session.folder
               : undefined,
+            // A closed chat reads none of the member's settings, so an
+            // "Always allow" is this chat's alone and writes no rule there.
+            closedOf?.(projectId) === undefined,
           ).catch(() => undefined);
           return;
         }
@@ -251,8 +269,10 @@ const createChatSessions = ({
     effort: TStudioChatEffort,
     careful: boolean,
   ): IChatSession => {
-    const shipped = skills?.();
+    const own = closedOf?.(projectId);
+    const shipped = own ? undefined : skills?.();
     const command = claudeCodeCommand({
+      ...(own ? { closed: own.closed } : {}),
       own: ownOf(projectId),
       folder,
       executable,
@@ -343,11 +363,14 @@ const createChatSessions = ({
     sessions.set(projectId, session);
     const at = one.door ? doorAt(one.door) : undefined;
     if (at) {
-      pictures.address(projectId, folder, at).catch((error: unknown) => {
-        logger?.warn(
-          `The Studio chat's tools did not open again: ${String(error)}`,
-        );
-      });
+      const own = closedOf?.(projectId);
+      (own ? own.address(at) : pictures.address(projectId, folder, at)).catch(
+        (error: unknown) => {
+          logger?.warn(
+            `The Studio chat's tools did not open again: ${String(error)}`,
+          );
+        },
+      );
     }
     if (one.reply) {
       onResumed?.(projectId, folder);
@@ -406,7 +429,8 @@ const createChatSessions = ({
       const careful =
         running?.reply !== undefined
           ? startedCareful(running.brief)
-          : (mustAsk?.(projectId) ?? false);
+          : closedOf?.(projectId) === undefined &&
+            (mustAsk?.(projectId) ?? false);
       // A model, an effort and a brief are fixed for a Claude Code process:
       // a new pick, or a newer brief - FluidEQ updated, or its brief changed
       // in development (Ivan, 2026-11-08: "make sure to update the latest AI
@@ -436,7 +460,10 @@ const createChatSessions = ({
       }
       let tools: { url: string; key: string } | undefined;
       try {
-        tools = await pictures.address(projectId, folder);
+        const own = closedOf?.(projectId);
+        tools = await (own
+          ? own.address()
+          : pictures.address(projectId, folder));
       } catch (error) {
         // Claude still answers; it cannot look, hear or make pictures.
         logger?.warn(`The Studio chat's tools did not open: ${String(error)}`);

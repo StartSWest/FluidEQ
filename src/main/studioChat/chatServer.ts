@@ -10,7 +10,11 @@ import {
   AGENT_PATH,
   createAgentServer,
 } from '../studioAgent/agentServer';
-import { createMcpHandler, type IMcpTool } from '../studioAgent/mcpProtocol';
+import {
+  createMcpHandler,
+  type IMcpServerInfo,
+  type IMcpTool,
+} from '../studioAgent/mcpProtocol';
 
 /**
  * The tools Claude in the Studio's chat reaches FluidEQ through: the agent
@@ -46,6 +50,11 @@ export interface IChatServerDeps {
   logger?: { info(message: string): void; warn(message: string): void };
   /** The address and key a running Claude Code already has for this door. */
   at?: { port: number; key: string };
+  /**
+   * What the door says it is, for a chat that is not a scene's: the sound
+   * chat's tools read and write the sound, and say so (`soundChat.ts`).
+   */
+  about?: Pick<IMcpServerInfo, 'name' | 'title' | 'instructions'>;
 }
 
 export const createChatServer = ({
@@ -53,16 +62,17 @@ export const createChatServer = ({
   version,
   logger,
   at,
+  about,
 }: IChatServerDeps) => {
   const key = at?.key ?? randomBytes(32).toString('base64url');
   const server = createAgentServer({
     key: () => key,
     handle: createMcpHandler(
       {
-        name: 'fluideq-studio-chat',
-        title: 'FluidEQ Studio',
+        name: about?.name ?? 'fluideq-studio-chat',
+        title: about?.title ?? 'FluidEQ Studio',
         version,
-        instructions: INSTRUCTIONS,
+        instructions: about?.instructions ?? INSTRUCTIONS,
       },
       tools,
     ),

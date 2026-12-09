@@ -21,7 +21,17 @@ import '../../styles/StudioChatAsk.scss';
  * The cards that asked before ChatGPT made a picture, and which of two
  * makers to use, went with GPT (Ivan, 2026-11-11).
  */
-export default function StudioChatAsk({ ask }: { ask: TStudioChatAsk }) {
+export default function StudioChatAsk({
+  ask,
+  body,
+}: {
+  ask: TStudioChatAsk;
+  /**
+   * What the tool is for, where it is not one of the member's own: the sound
+   * chat has none of their plugins, and what it asks to use is the web.
+   */
+  body?: string;
+}) {
   const { t } = useTranslation();
   const answer = (choice: 'yes' | 'chat' | 'no') => {
     answerStudioChat(ask.id, choice).catch(() => undefined);
@@ -38,7 +48,9 @@ export default function StudioChatAsk({ ask }: { ask: TStudioChatAsk }) {
         <p className="studio-chat__ask-title">
           {t('studioChat.ask.toolTitle', { tool: ask.tool })}
         </p>
-        <p className="studio-chat__ask-body">{t('studioChat.ask.toolBody')}</p>
+        <p className="studio-chat__ask-body">
+          {body ?? t('studioChat.ask.toolBody')}
+        </p>
         {ask.foreign && (
           <p className="studio-chat__ask-need">{t('studioChat.ask.foreign')}</p>
         )}

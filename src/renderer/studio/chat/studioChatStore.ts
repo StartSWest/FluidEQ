@@ -20,6 +20,8 @@ import {
 } from 'common/studioChat';
 import { readStored, writeStored } from '../../utils/graphStorage';
 import chatBrief from './chatBrief';
+import SOUND_BRIEF from '../../../common/soundChat/soundBrief';
+import { SOUND_CHAT_KEY } from '../../../common/soundChat/soundChat';
 import { chatPicksOf, noteChatPicks, setChatModel } from './chatPicks';
 import packArtwork from './chatPack';
 import videoFrames from './chatVideo';
@@ -137,6 +139,15 @@ const initialState = (): IChatState => ({
 });
 
 let state: IChatState = initialState();
+
+/**
+ * The brief a message goes with: the chat in front's own. The sound chat is
+ * the Studio's chat on another brief (`soundChat/SoundChat.tsx`), and a
+ * scene's brief sent with its messages would start its Claude Code as a
+ * scene maker.
+ */
+const briefNow = (): string =>
+  state.chat?.projectId === SOUND_CHAT_KEY ? SOUND_BRIEF : chatBrief();
 
 /**
  * Every account's last reading heard in this window, by its key
@@ -373,7 +384,7 @@ export const signInToStudioChat = async () => {
  */
 export const retryStudioChat = () =>
   bridge()?.studioChatRetry?.({
-    brief: chatBrief(),
+    brief: briefNow(),
     ...scenePicks(),
   }) ?? Promise.resolve();
 
@@ -448,7 +459,7 @@ export const stepStudioChatZoom = (direction: -1 | 0 | 1) => {
 export const sendToStudioChat = (text: string, stage?: Uint8Array) =>
   bridge()?.studioChatSend?.({
     text,
-    brief: chatBrief(),
+    brief: briefNow(),
     ...scenePicks(),
     ...(stage ? { stage } : {}),
   }) ?? Promise.resolve();
@@ -459,7 +470,7 @@ export const sendToStudioChat = (text: string, stage?: Uint8Array) =>
  */
 export const compactStudioChat = () =>
   bridge()?.studioChatCompact?.({
-    brief: chatBrief(),
+    brief: briefNow(),
     ...scenePicks(),
   }) ?? Promise.resolve();
 
@@ -477,7 +488,7 @@ export const askStudioChatForNote = ({
   pressed?: boolean;
 }): Promise<boolean> =>
   bridge()?.studioChatAskNote?.({
-    brief: chatBrief(),
+    brief: briefNow(),
     ...scenePicks(),
     ...(first ? { first: true } : {}),
     ...(pressed ? { pressed: true } : {}),
@@ -499,7 +510,7 @@ export const askStudioChatToTranslateNote = (
   from: string,
 ): Promise<boolean> =>
   bridge()?.studioChatAskNote?.({
-    brief: chatBrief(),
+    brief: briefNow(),
     ...scenePicks(),
     translate: { line, from },
     pressed: true,
@@ -509,7 +520,7 @@ export const askStudioChatToTranslateNote = (
 /** What waits in the queue, read by Claude now, on the member's picks. */
 export const sendNowStudioChat = () =>
   bridge()?.studioChatSendNow?.({
-    brief: chatBrief(),
+    brief: briefNow(),
     ...scenePicks(),
   }) ?? Promise.resolve();
 

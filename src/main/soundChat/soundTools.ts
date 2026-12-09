@@ -1,0 +1,452 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+import type { IDspSettings, IEqSettings } from '../../common/dsp/chain';
+import type {
+  ISoundDraftCard,
+  ISoundDraftCheck,
+  ISoundFigures,
+  ISoundMeasureCard,
+  ISoundProfile,
+  ISoundProgress,
+  TSoundAnswer,
+  TSoundAskWhat,
+  TSoundKept,
+} from '../../common/soundChat/soundChat';
+import type { IMcpTool, IMcpToolResult } from '../studioAgent/mcpProtocol';
+import soundToolList from './soundToolList';
+import {
+  SOUND_MEASURE_MOST_SECONDS,
+  type TSoundRender,
+  type TSoundRendered,
+} from './soundRender';
+
+/**
+ * The tools the sound chat's assistant has, and all it has: reading the
+ * sound and FluidEQ's own research, measuring the member's music, and
+ * putting a draft on. Each answers in JSON, and a card in the chat is drawn
+ * from that same answer (`soundCardOfText`), so what the member sees is what
+ * the assistant was told.
+ *
+ * Nothing here takes a path, and nothing hands one back: a song is named by
+ * the Library's id for it.
+ */
+
+export interface ISoundTrack {
+  id: string;
+  file: string;
+  title: string;
+  artist?: string;
+  album?: string;
+  genre?: string;
+  year?: number;
+  seconds?: number;
+  /** What the Library already measured of it, when it has. */
+  integratedLufs?: number;
+  truePeakDbtp?: number;
+}
+
+export interface ISoundToolsDeps {
+  /** Work the window does, asked of it; nothing while there is no window. */
+  ask(what: TSoundAskWhat): Promise<TSoundAnswer>;
+  library: {
+    find(query: string): ISoundTrack[];
+    track(id: string): ISoundTrack | undefined;
+  };
+  render: TSoundRender;
+  /** A measurement begun: its signal ends with the member's Cancel or Stop. */
+  measuring(): { signal: AbortSignal; end(): void };
+  progress(progress: ISoundProgress): void;
+  /** What this chat has really measured and heard so far. */
+  facts: {
+    measured(): boolean;
+    heard(): boolean;
+    noteMeasured(): void;
+    noteHeard(): void;
+  };
+  kept: {
+    read(): TSoundKept | undefined;
+    write(kept: TSoundKept | undefined): void;
+  };
+}
+
+const said = (value: unknown): IMcpToolResult => ({
+  content: [{ type: 'text', text: JSON.stringify(value) }],
+});
+
+const failed = (reason: string): IMcpToolResult => ({
+  content: [{ type: 'text', text: reason }],
+  isError: true,
+});
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const WHY_NOT: Record<Exclude<TSoundRendered, { ok: true }>['reason'], string> =
+  {
+    'no-host':
+      "FluidEQ's player could not be started to measure with. Work from the notes or from listen_live, and tell the member the song could not be measured.",
+    unreadable:
+      'That song could not be opened: its file may have moved. Try another, and say this one was not measured.',
+    cancelled:
+      'The member cancelled this measurement. Do not start it again unless they ask; work from what you have and say what was not measured.',
+    failed:
+      'The measurement did not finish. Try once more; if it fails again, say the song was not measured.',
+  };
+
+/** A minute from a third of the way in: past the intro, into the song. */
+const excerptOf = (track: ISoundTrack, args: Record<string, unknown>) => {
+  const whole = track.seconds ?? 180;
+  const seconds = Math.min(
+    typeof args.seconds === 'number' && args.seconds >= 10 ? args.seconds : 60,
+    120,
+    whole,
+  );
+  const from =
+    typeof args.from_seconds === 'number' && args.from_seconds >= 0
+      ? Math.min(args.from_seconds, Math.max(0, whole - seconds))
+      : Math.max(0, Math.min(whole / 3, whole - seconds));
+  return { from, seconds };
+};
+
+const createSoundTools = ({
+  ask,
+  library,
+  render,
+  measuring,
+  progress,
+  facts,
+  kept,
+}: ISoundToolsDeps): IMcpTool[] => {
+  /** A read the window answers, handed on as it came. */
+  const fromWindow =
+    (what: (args: Record<string, unknown>) => TSoundAskWhat | string) =>
+    async (args: Record<string, unknown>): Promise<IMcpToolResult> => {
+      const asked = what(args);
+      if (typeof asked === 'string') {
+        return failed(asked);
+      }
+      const answer = await ask(asked);
+      return answer.ok ? said(answer.value) : failed(answer.reason);
+    };
+
+  const measured = async (
+    track: ISoundTrack,
+    from: number,
+    seconds: number,
+    through?: { settings: IDspSettings; curve?: IEqSettings },
+    step?: [number, number],
+  ): Promise<TSoundRendered> => {
+    const { signal, end } = measuring();
+    const [at, of] = step ?? [0, 1];
+    try {
+      return await render.render({
+        file: track.file,
+        from,
+        seconds,
+        signal,
+        ...(through ? { through } : {}),
+        onProgress: (done, total) =>
+          progress({
+            title: track.title,
+            done: at * total + done,
+            total: of * total,
+          }),
+      });
+    } finally {
+      end();
+      if (at + 1 === of) {
+        progress({ done: 0, total: 0 });
+      }
+    }
+  };
+
+  const trackOf = (args: Record<string, unknown>): ISoundTrack | string => {
+    const track =
+      typeof args.track === 'string' ? library.track(args.track) : undefined;
+    return (
+      track ??
+      'No song has that id. Call find_tracks and use an id exactly as it gives it.'
+    );
+  };
+
+  const named = (track: ISoundTrack) => ({
+    title: track.title,
+    ...(track.artist ? { artist: track.artist } : {}),
+    ...(track.album ? { album: track.album } : {}),
+  });
+
+  const measureTrack = async (
+    args: Record<string, unknown>,
+  ): Promise<IMcpToolResult> => {
+    const track = trackOf(args);
+    if (typeof track === 'string') {
+      return failed(track);
+    }
+    const whole = track.seconds ?? 240;
+    const from =
+      typeof args.from_seconds === 'number' && args.from_seconds > 0
+        ? Math.min(args.from_seconds, whole)
+        : 0;
+    const seconds = Math.min(
+      typeof args.seconds === 'number' && args.seconds >= 10
+        ? args.seconds
+        : whole - from,
+      SOUND_MEASURE_MOST_SECONDS,
+    );
+    const result = await measured(track, from, Math.max(10, seconds));
+    if (!result.ok) {
+      return failed(WHY_NOT[result.reason]);
+    }
+    facts.noteMeasured();
+    const card: ISoundMeasureCard = {
+      card: 'measure',
+      basis: 'measured',
+      ...named(track),
+      figures: result.figures,
+    };
+    return said({
+      ...card,
+      bandsHz:
+        'spectrumDb holds 31 third-octave bands from 20 Hz to 20 kHz, dB relative to full scale',
+    });
+  };
+
+  const checkDraft = async (
+    args: Record<string, unknown>,
+  ): Promise<IMcpToolResult> => {
+    const track = trackOf(args);
+    if (typeof track === 'string') {
+      return failed(track);
+    }
+    const playing = await ask({ what: 'playing' });
+    if (!playing.ok) {
+      return failed(playing.reason);
+    }
+    const profile = isRecord(playing.value)
+      ? (playing.value.profile as ISoundProfile | undefined)
+      : undefined;
+    if (!profile) {
+      return failed('FluidEQ could not read the profile playing.');
+    }
+    const { from, seconds } = excerptOf(track, args);
+    const dry = await measured(track, from, seconds, undefined, [0, 2]);
+    if (!dry.ok) {
+      progress({ done: 0, total: 0 });
+      return failed(WHY_NOT[dry.reason]);
+    }
+    const through = await measured(track, from, seconds, profile, [1, 2]);
+    if (!through.ok) {
+      return failed(WHY_NOT[through.reason]);
+    }
+    facts.noteMeasured();
+    const card: ISoundMeasureCard = {
+      card: 'measure',
+      basis: 'measured',
+      ...named(track),
+      figures: dry.figures,
+      through: through.figures,
+    };
+    return said({
+      ...card,
+      note: `figures is the song itself; through is the same ${Math.round(seconds)} s played through "${profile.name}", the Curve and the filters and nothing else of the member's sound.`,
+    });
+  };
+
+  /** A draft's check on a song: its peak, its crest, its level against before. */
+  const checkOn = async (
+    track: ISoundTrack,
+    before: { settings: IDspSettings; curve?: IEqSettings },
+    draft: ISoundProfile,
+  ): Promise<
+    | { ok: true; check: ISoundDraftCheck; figures: ISoundFigures }
+    | { ok: false; reason: string }
+  > => {
+    const { from, seconds } = excerptOf(track, {});
+    const was = await measured(track, from, seconds, before, [0, 2]);
+    if (!was.ok) {
+      progress({ done: 0, total: 0 });
+      return { ok: false, reason: WHY_NOT[was.reason] };
+    }
+    const now = await measured(track, from, seconds, draft, [1, 2]);
+    if (!now.ok) {
+      return { ok: false, reason: WHY_NOT[now.reason] };
+    }
+    const { truePeakDbtp, integratedLufs, crestDb } = now.figures;
+    if (
+      truePeakDbtp === undefined ||
+      integratedLufs === undefined ||
+      crestDb === undefined ||
+      was.figures.integratedLufs === undefined
+    ) {
+      return {
+        ok: false,
+        reason:
+          'That stretch of the song is silence: nothing to check a draft on. Name another song.',
+      };
+    }
+    return {
+      ok: true,
+      figures: now.figures,
+      check: {
+        title: track.title,
+        truePeakDbtp,
+        crestDb,
+        againstBeforeLu:
+          Math.round((integratedLufs - was.figures.integratedLufs) * 10) / 10,
+      },
+    };
+  };
+
+  const tryDraft = async (
+    args: Record<string, unknown>,
+  ): Promise<IMcpToolResult> => {
+    const { check_on: checkId, ...draft } = args;
+    const track =
+      typeof checkId === 'string' ? library.track(checkId) : undefined;
+    if (checkId !== undefined && !track) {
+      return failed(
+        'check_on names no song. Use an id exactly as find_tracks gives it, or leave check_on out.',
+      );
+    }
+    const asking = {
+      what: 'draft' as const,
+      draft,
+      measured: facts.measured(),
+      heard: facts.heard(),
+    };
+    const made = await ask({ ...asking, apply: false });
+    if (!made.ok) {
+      return failed(made.reason);
+    }
+    let check: ISoundDraftCheck | undefined;
+    if (track && isRecord(made.value)) {
+      const checked = await checkOn(
+        track,
+        made.value.before as { settings: IDspSettings; curve?: IEqSettings },
+        made.value.profile as ISoundProfile,
+      );
+      if (!checked.ok) {
+        return failed(`The draft was not put on. ${checked.reason}`);
+      }
+      check = checked.check;
+      if (check.truePeakDbtp > -0.95 || Math.abs(check.againstBeforeLu) > 1) {
+        return failed(
+          `The draft was not put on: on "${track.title}" it peaks at ${check.truePeakDbtp} dBTP and plays ${check.againstBeforeLu} LU against the profile from before. Keep the peak at or under -1.0 dBTP and the loudness within 1 LU, then call try_draft again.`,
+        );
+      }
+    }
+    const put = await ask({
+      ...asking,
+      apply: true,
+      ...(check ? { check } : {}),
+    });
+    if (!put.ok) {
+      return failed(put.reason);
+    }
+    const value = isRecord(put.value) ? put.value : {};
+    kept.write(value.kept as TSoundKept | undefined);
+    const card = value.card as ISoundDraftCard | undefined;
+    return said({
+      ...card,
+      note: `${
+        check
+          ? 'It is playing now, checked.'
+          : 'It is playing now, NOT checked on any song: say so, or check it with check_on or check_draft.'
+      }${
+        card?.curveOnly
+          ? ' Equalizer APO is the engine: only the Curve is heard across the system; the filters play in the Library player alone. Tell the member.'
+          : ''
+      }`,
+    });
+  };
+
+  const listenLive = async (
+    args: Record<string, unknown>,
+  ): Promise<IMcpToolResult> => {
+    const seconds = Math.max(
+      5,
+      Math.min(typeof args.seconds === 'number' ? args.seconds : 20, 30),
+    );
+    const answer = await ask({ what: 'live', seconds });
+    if (!answer.ok) {
+      return failed(answer.reason);
+    }
+    facts.noteHeard();
+    return said(answer.value);
+  };
+
+  const keep = async (
+    args: Record<string, unknown>,
+  ): Promise<IMcpToolResult> => {
+    const name = typeof args.name === 'string' ? args.name.trim() : '';
+    if (!name) {
+      return failed('Give the preset a name.');
+    }
+    const answer = await ask({ what: 'keep', name });
+    if (!answer.ok) {
+      return failed(answer.reason);
+    }
+    kept.write(undefined);
+    return said(answer.value);
+  };
+
+  const bringBack = async (): Promise<IMcpToolResult> => {
+    const now = kept.read();
+    if (!now) {
+      return failed(
+        'There is nothing to bring back: no draft of this chat is playing.',
+      );
+    }
+    const back: TSoundKept = { kind: 'before', before: now.before };
+    const answer = await ask({ what: 'apply', kept: back });
+    if (!answer.ok) {
+      return failed(answer.reason);
+    }
+    kept.write(back);
+    return said({
+      done: 'The sound from before the chat is playing again. The draft is still in the chat: the member can bring it back from its card.',
+    });
+  };
+
+  const findTracks = async (
+    args: Record<string, unknown>,
+  ): Promise<IMcpToolResult> => {
+    const query = typeof args.query === 'string' ? args.query.trim() : '';
+    if (!query) {
+      return failed('Give words to search for.');
+    }
+    const found = library.find(query);
+    return said({
+      tracks: found.map(({ file: _file, ...track }) => track),
+      ...(found.length === 0
+        ? {
+            note: 'Nothing in the Library matches. The member may not have it: say so, and offer listen_live while they play it in any program.',
+          }
+        : {}),
+    });
+  };
+
+  return soundToolList({
+    read_sound: fromWindow(() => ({ what: 'read' })),
+    list_presets: fromWindow(() => ({ what: 'presets' })),
+    read_preset: fromWindow((args) =>
+      typeof args.preset === 'string'
+        ? { what: 'preset', preset: args.preset }
+        : 'Give the preset: an id from list_presets.',
+    ),
+    read_genre_notes: fromWindow((args) =>
+      typeof args.genre === 'string'
+        ? { what: 'genre', genre: args.genre }
+        : "Give the genre: a genre preset's id from list_presets.",
+    ),
+    find_tracks: findTracks,
+    measure_track: measureTrack,
+    listen_live: listenLive,
+    check_draft: checkDraft,
+    try_draft: tryDraft,
+    keep_as_preset: keep,
+    bring_back: bringBack,
+  });
+};
+
+export default createSoundTools;

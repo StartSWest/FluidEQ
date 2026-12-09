@@ -25,7 +25,10 @@ import {
 } from 'electron';
 import fs from 'fs';
 import path from 'path';
-import type { ILibrarySummary } from '../../common/library/query';
+import type {
+  ILibrarySummary,
+  TLibraryRequest,
+} from '../../common/library/query';
 import type { ILibraryNormalizationAnalysis } from '../../common/library/types';
 import {
   currentTrackIdOf,
@@ -122,6 +125,8 @@ export interface ILibraryIpcDeps {
 export interface ILibraryIpc {
   /** The file a track id names — the media protocol's one lookup. */
   readonly trackPath: (trackId: string) => string | undefined;
+  /** The library's questions, for the sound chat's own (`soundChat.ts`). */
+  readonly answer: (request: TLibraryRequest) => unknown;
   /**
    * The main window, each time one is made. The first one shown starts the
    * one rescan every launch gets, so a walk of every folder never competes
@@ -480,6 +485,7 @@ export const registerLibraryIpc = (deps: ILibraryIpcDeps): ILibraryIpc => {
   };
   return {
     trackPath: mediaTrackPath,
+    answer: (request) => queries.answer(request),
     watchWindow: (window) => {
       if (launchRescanStarted) {
         return;

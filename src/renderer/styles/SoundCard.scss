@@ -1,0 +1,360 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'motion' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+
+// The cards one of Tune with AI's tools answers with, in a reply of the
+// chat (`soundChat/SoundStepCard.tsx`): a measurement, a draft, a preset
+// saved. Laid out for the sound panel's 313px first, and given room only
+// where the card itself has it. The pane around them is `SoundChat.scss`.
+
+// A draft is neither saved nor the listener's own sound: the rack's own ink
+// for "changed since the preset was picked", which is what it is.
+$sound-draft-ink: var(--dsp-applied);
+
+.sound-card__spring {
+  flex: 1 1 0;
+}
+
+// *** The cards a sound tool answers with ************************************
+
+.studio-chat__sound {
+  flex: 1 0 100%;
+  min-width: 0;
+  margin: 2px 0 6px;
+}
+
+.sound-card {
+  container: sound-card / inline-size;
+  margin: 0;
+  overflow: hidden;
+  color: $text-primary;
+  border: 1px solid $card-edge;
+  border-radius: $radius-m;
+  background: $surface-well;
+  font-size: $text-body;
+  line-height: 1.4;
+
+  &.is-kept {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    padding: 8px 10px;
+    color: $ink-added;
+    font-weight: $weight-semibold;
+
+    span {
+      color: $text-faint;
+      font-weight: $weight-regular;
+    }
+  }
+}
+
+.sound-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 8px 10px 6px;
+
+  strong {
+    font-weight: $weight-semibold;
+  }
+}
+
+.sound-card__who {
+  min-width: 0;
+  color: $text-faint;
+  font-size: $text-small;
+  overflow-wrap: anywhere;
+}
+
+// Where a figure came from, said on every card: measured from a file,
+// heard live, FluidEQ's own notes, or nobody's measurement at all.
+.sound-card__basis {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 1px 6px;
+  color: var(--basis);
+  border-radius: $radius-2xs;
+  background: color-mix(in srgb, var(--basis) 14%, transparent);
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+  @include tracking(0.04em);
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  &::before {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--basis);
+    content: '';
+  }
+
+  &.is-measured {
+    --basis: #{$ink-added};
+  }
+
+  &.is-heard {
+    --basis: #{$text-accent};
+  }
+
+  &.is-notes {
+    --basis: #{$sound-draft-ink};
+  }
+
+  &.is-knowledge {
+    --basis: #{$ink-caution};
+  }
+}
+
+.sound-card__spectrum {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sound-card__rule {
+  stroke: $menu-rule;
+
+  &.is-zero {
+    stroke: $border-subtle;
+  }
+}
+
+.sound-card__tick {
+  fill: $text-dim;
+  font-size: 8.5px;
+}
+
+.sound-card__area {
+  fill: color-mix(in srgb, var(--dsp-sky) 22%, transparent);
+}
+
+.sound-card__line {
+  fill: none;
+  stroke: var(--dsp-sky);
+  stroke-width: 1.2;
+}
+
+.sound-card__through {
+  fill: none;
+  stroke: $text-primary;
+  stroke-width: 1.5;
+}
+
+.sound-card__moved {
+  fill: $secondary-default;
+
+  &.is-down {
+    fill: $ink-caution;
+  }
+}
+
+.sound-card__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 2px 10px 6px;
+  color: $text-faint;
+  font-size: $text-small;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    &::before {
+      width: 14px;
+      border-top: 2px solid var(--dsp-sky);
+      content: '';
+    }
+  }
+
+  .is-through::before {
+    border-top-color: $text-primary;
+  }
+}
+
+.sound-card__figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  border-top: 1px solid $menu-rule;
+  background: $menu-rule;
+
+  @container sound-card (min-width: 420px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  > div {
+    min-width: 0;
+    padding: 7px 10px;
+    background: $surface-well;
+  }
+
+  dt {
+    color: $text-dim;
+    font-size: $text-micro;
+    font-weight: $weight-semibold;
+    @include tracking(0.06em);
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin: 1px 0 0;
+    font-size: $text-lead;
+    font-weight: $weight-semibold;
+    white-space: nowrap;
+
+    small {
+      margin-left: 3px;
+      color: $text-faint;
+      font-size: $text-micro;
+      font-weight: $weight-regular;
+    }
+  }
+}
+
+// The same figure through the profile, marked with the legend's white line
+// rather than its four words again under each number.
+.sound-card__through-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: $text-muted;
+  font-size: $text-small;
+
+  &::before {
+    width: 12px;
+    border-top: 2px solid $text-primary;
+    content: '';
+  }
+}
+
+.sound-card__rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 8px;
+    align-items: baseline;
+    padding: 6px 10px;
+    border-top: 1px solid $menu-rule;
+
+    @container sound-card (min-width: 420px) {
+      grid-template-columns: 124px 118px minmax(0, 1fr);
+    }
+  }
+}
+
+.sound-card__what {
+  min-width: 0;
+  font-weight: $weight-semibold;
+
+  small {
+    display: block;
+    color: $text-faint;
+    font-size: $text-small;
+    font-weight: $weight-regular;
+  }
+}
+
+.sound-card__move {
+  color: $text-accent;
+  font-family: $font-mono;
+  font-size: $text-small;
+  white-space: nowrap;
+
+  &.is-down {
+    color: $ink-caution;
+  }
+
+  s {
+    color: $text-dim;
+    text-decoration: none;
+  }
+
+  i {
+    margin: 0 4px;
+    color: $text-dim;
+    font-style: normal;
+  }
+}
+
+.sound-card__why {
+  grid-column: 1 / -1;
+  color: $text-faint;
+  font-size: $text-small;
+
+  @container sound-card (min-width: 420px) {
+    grid-column: auto;
+  }
+}
+
+.sound-card__check,
+.sound-card__note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 0;
+  padding: 7px 10px;
+  color: $text-faint;
+  border-top: 1px solid $menu-rule;
+  font-size: $text-small;
+
+  b {
+    color: $ink-added;
+    font-weight: $weight-semibold;
+  }
+}
+
+.sound-card__note {
+  color: $ink-caution;
+}
+
+// At the panel's width Before / Draft takes a row of its own and the two
+// buttons the next, together: wrapping as it came, Keep - the loud one -
+// fell to a line by itself under the rest (German, "Behalten").
+.sound-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 10px;
+  border-top: 1px solid $menu-rule;
+
+  .segmented {
+    flex: 1 0 100%;
+  }
+
+  .sound-card__spring {
+    display: none;
+  }
+
+  @container sound-card (min-width: 420px) {
+    .segmented {
+      flex: none;
+    }
+
+    .sound-card__spring {
+      display: block;
+    }
+  }
+}

@@ -23,8 +23,14 @@ export const CLAUDE_CODE_INSTALL_URL = 'https://code.claude.com/docs/en/setup';
  */
 export default function StudioChatSetup({
   availability,
+  missingTitle,
+  fine,
 }: {
   availability: Exclude<TStudioChatAvailability, { state: 'ready' }>;
+  /** What the chat is for, where it is not the Studio's (the sound chat). */
+  missingTitle?: string;
+  /** The small print under the buttons, in place of the Studio's. */
+  fine?: string;
 }) {
   const { t } = useTranslation();
   const { signingIn } = useStudioChat();
@@ -48,7 +54,9 @@ export default function StudioChatSetup({
         <Glyph name="studio" />
       </span>
       <h3>
-        {t(missing ? 'studioChat.missingTitle' : 'studioChat.signInTitle')}
+        {missing
+          ? (missingTitle ?? t('studioChat.missingTitle'))
+          : t('studioChat.signInTitle')}
       </h3>
       <p>{t(missing ? 'studioChat.missingBody' : 'studioChat.signInBody')}</p>
       <div className="studio-chat__setup-actions">
@@ -80,7 +88,7 @@ export default function StudioChatSetup({
         </button>
       </div>
       <p className="studio-chat__fine">
-        {t('studioChat.plans')} {t('studioChat.otherAiNote')}
+        {t('studioChat.plans')} {fine ?? t('studioChat.otherAiNote')}
       </p>
     </div>
   );

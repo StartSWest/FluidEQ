@@ -88,6 +88,10 @@ const withEvent = (
         ? {
             ...step,
             state: event.failed ? 'failed' : 'done',
+            // A sound tool's card, on the step of the tool that drew it.
+            ...(step.sound && event.sound
+              ? { sound: { ...step.sound, card: event.sound } }
+              : {}),
             ...(picture ? { picture } : {}),
             // What it is compared by, so it shows once (`picturesOnce.ts`).
             ...(picture && event.pictureHash

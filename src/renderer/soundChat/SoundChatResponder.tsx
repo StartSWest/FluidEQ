@@ -1,0 +1,353 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+import { useEffect, useEffectEvent, useRef } from 'react';
+import { DSP_PRESETS } from '../../common/dsp/presets';
+import type { TranslationKey } from '../../common/i18n/en';
+import {
+  isSoundDraftId,
+  type ISoundDraftCard,
+  type ISoundMeasureCard,
+  type TSoundAnswer,
+  type TSoundAsk,
+  type TSoundKept,
+} from '../../common/soundChat/soundChat';
+import {
+  makeSoundDraft,
+  type ISoundDraftWords,
+  type TSoundFilter,
+} from '../../common/soundChat/soundDraft';
+import {
+  useLiveAudioControl,
+  useLiveAudioFrames,
+} from '../audio/LiveAudioContext';
+import {
+  dspPresetName,
+  resolveDspPreset,
+  resolveDspPresetCurve,
+} from '../dsp/dspPresetCatalog';
+import { readDspSettings, useDspSettings } from '../dsp/store';
+import {
+  ensureUserDspPresetsLoaded,
+  findUserDspPreset,
+} from '../dsp/userDspPresets';
+import { useFluidEqContext, useFluidEqLayers } from '../utils/FluidEqContext';
+import { useTranslation } from '../utils/I18nContext';
+import { useKnownAudioEngineStatus } from '../utils/useAudioEngineStatus';
+import {
+  answerSoundAsk,
+  keepSoundPlaying,
+  loadSoundKept,
+  noteSoundSaved,
+  onSoundAsk,
+  onSoundProgress,
+  readSoundChat,
+  setSoundHearing,
+  setSoundProgress,
+} from './soundChatStore';
+import { listenToOutput } from './soundLive';
+import {
+  readGenreNotes,
+  readPreset,
+  readPresets,
+  readSound,
+} from './soundReads';
+import {
+  heardCurve,
+  keepSoundDraft,
+  playSoundBefore,
+  playSoundDraft,
+  soundBefore,
+} from './soundSound';
+
+const FILTER_TITLES: Record<TSoundFilter, TranslationKey> = {
+  denoise: 'dsp.denoise.title',
+  deEsser: 'dsp.deEsser.title',
+  exciter: 'dsp.exciter.title',
+  bassForge: 'dsp.bassForge.title',
+  eq: 'dsp.eq.title',
+  bassPunch: 'dsp.bassPunch.title',
+  dimension: 'dsp.dimension.title',
+  dynamics: 'dsp.dynamics.title',
+  maximizer: 'dsp.maximizer.title',
+  master: 'dsp.master.title',
+};
+
+const BAND_TYPES = {
+  peak: 'soundChat.row.type.peak',
+  low_shelf: 'soundChat.row.type.low_shelf',
+  high_shelf: 'soundChat.row.type.high_shelf',
+} as const;
+
+const no = (reason: string): TSoundAnswer => ({ ok: false, reason });
+const yes = (value: unknown): TSoundAnswer => ({ ok: true, value });
+
+/** Set while the output is being listened to; its Cancel flips it. */
+let listening: { cancelled: boolean } | undefined;
+
+/** The member's Cancel on the "Listening" line. */
+export const cancelSoundListening = () => {
+  if (listening) {
+    listening.cancelled = true;
+  }
+};
+
+/**
+ * The window's half of the sound chat's tools, wherever the member is: a
+ * reply goes on while they look at another page, and a tool that reads the
+ * sound or puts a draft on still has to be answered. Mounted with the app,
+ * it draws nothing.
+ *
+ * It is also where a draft left playing when FluidEQ was closed is taken
+ * off again: a draft is a thing being tried in a chat, and the sound a
+ * member starts the day with is their own.
+ */
+const SoundChatResponder = () => {
+  const { t } = useTranslation();
+  const layers = useFluidEqLayers();
+  const { isLoading } = useFluidEqContext();
+  const status = useKnownAudioEngineStatus();
+  const frames = useLiveAudioFrames();
+  const { claim } = useLiveAudioControl();
+
+  const words = (): ISoundDraftWords => ({
+    on: t('soundChat.row.on'),
+    off: t('soundChat.row.off'),
+    none: t('soundChat.row.none'),
+    band: (index) => t('soundChat.row.band', { index: String(index) }),
+    bandType: (type) => t(BAND_TYPES[type]),
+    filter: (filter) => t(FILTER_TITLES[filter]),
+  });
+
+  const draftOf = async (
+    ask: Extract<TSoundAsk, { what: 'draft' }>,
+  ): Promise<TSoundAnswer> => {
+    await ensureUserDspPresetsLoaded();
+    const raw = ask.draft as Record<string, unknown>;
+    const { kept } = readSoundChat();
+    const fromId =
+      typeof raw.start_from === 'string' ? raw.start_from : undefined;
+    let start = { settings: readDspSettings(), curve: heardCurve(layers) };
+    let from: string | undefined;
+    if (fromId !== undefined) {
+      const settings = resolveDspPreset(fromId, readDspSettings());
+      const factory = DSP_PRESETS.find((preset) => preset.id === fromId);
+      from =
+        findUserDspPreset(fromId)?.name ??
+        (factory ? dspPresetName(factory, t) : undefined);
+      if (!settings || from === undefined || isSoundDraftId(fromId)) {
+        return no(
+          'start_from names no preset. Use an id exactly as list_presets gives it.',
+        );
+      }
+      start = { settings, curve: resolveDspPresetCurve(fromId) };
+    }
+    const { start_from: _start, ...draft } = raw;
+    const made = makeSoundDraft(
+      draft,
+      start,
+      { measured: ask.measured, heard: ask.heard },
+      words(),
+    );
+    if (!made.ok) {
+      return no(made.reason);
+    }
+    // The sound to come back to: the one from before this chat's first
+    // draft, kept for as long as a draft of it is playing.
+    const before =
+      kept && isSoundDraftId(readDspSettings().presetId)
+        ? kept.before
+        : soundBefore(layers);
+    const card: ISoundDraftCard = {
+      card: 'draft',
+      name: made.profile.name,
+      basis: made.basis,
+      rows: made.rows,
+      curveOnly: status?.engine === 'apo',
+      ...(from ? { from } : {}),
+      ...(ask.check ? { check: ask.check } : {}),
+    };
+    if (!ask.apply) {
+      return yes({
+        profile: made.profile,
+        before: { settings: start.settings, curve: start.curve },
+        card,
+      });
+    }
+    const next: TSoundKept = { kind: 'draft', profile: made.profile, before };
+    await playSoundDraft(made.profile, layers);
+    keepSoundPlaying(next, false);
+    return yes({ card, kept: next });
+  };
+
+  const live = async (seconds: number): Promise<TSoundAnswer> => {
+    const mine = { cancelled: false };
+    listening = mine;
+    const release = claim('display');
+    try {
+      const heard = await listenToOutput({
+        frames,
+        seconds,
+        onProgress: (done, total) =>
+          setSoundProgress({ done, total, live: true }),
+        isCancelled: () => mine.cancelled,
+      });
+      if (!heard.ok) {
+        return no(
+          heard.reason === 'silent'
+            ? 'Nothing is playing: no sound came out for four seconds. Ask the member to play the music, then listen again.'
+            : 'The member stopped the listening. Do not start it again unless they ask.',
+        );
+      }
+      const card: ISoundMeasureCard = {
+        card: 'measure',
+        basis: 'heard',
+        title: t('soundChat.live.title'),
+        figures: heard.figures,
+      };
+      return yes({
+        ...card,
+        note: 'Heard at the output, after the profile playing: its Curve and filters are in it. spectrumDb is a shape, 31 third-octave bands from 20 Hz to 20 kHz anchored to the output meter; there is no loudness or true peak from a live listen.',
+      });
+    } finally {
+      release();
+      if (listening === mine) {
+        listening = undefined;
+      }
+      setSoundProgress(undefined);
+    }
+  };
+
+  const answer = async (ask: TSoundAsk): Promise<TSoundAnswer> => {
+    switch (ask.what) {
+      case 'read':
+        return yes(readSound(layers, status?.engine, t));
+      case 'presets':
+        await ensureUserDspPresetsLoaded();
+        return yes(readPresets(t));
+      case 'preset': {
+        await ensureUserDspPresetsLoaded();
+        const preset = readPreset(ask.preset, t);
+        return preset
+          ? yes(preset)
+          : no(
+              'No preset has that id. Use one exactly as list_presets gives it.',
+            );
+      }
+      case 'genre': {
+        const notes = readGenreNotes(ask.genre, t);
+        return notes
+          ? yes(notes)
+          : no(
+              'That preset has no notes: only the genre presets do (hasNotes in list_presets).',
+            );
+      }
+      case 'live':
+        return live(ask.seconds);
+      case 'draft':
+        return draftOf(ask);
+      case 'playing': {
+        const settings = readDspSettings();
+        const curve = heardCurve(layers);
+        return yes({
+          profile: {
+            name:
+              findUserDspPreset(settings.presetId)?.name ??
+              t('soundChat.playingNow'),
+            settings,
+            ...(curve ? { curve } : {}),
+          },
+        });
+      }
+      case 'keep': {
+        const { kept } = readSoundChat();
+        if (kept?.kind !== 'draft') {
+          return no('No draft is playing: there is nothing to save.');
+        }
+        const saved = await keepSoundDraft(ask.name, kept.profile, layers);
+        keepSoundPlaying(undefined, false);
+        noteSoundSaved(saved.name);
+        return yes({ card: 'kept', name: saved.name });
+      }
+      case 'apply': {
+        if (ask.kept.kind === 'draft') {
+          await playSoundDraft(ask.kept.profile, layers);
+        } else {
+          // Said first, so the watch on the sound keeps the draft as the
+          // chat's own while the sound from before goes on.
+          setSoundHearing('before');
+          await playSoundBefore(ask.kept.before, layers);
+        }
+        keepSoundPlaying(ask.kept, false);
+        return yes({});
+      }
+      default:
+        return no('FluidEQ does not know that request.');
+    }
+  };
+
+  const onAsk = useEffectEvent((ask: TSoundAsk) => {
+    answer(ask)
+      .catch((error: unknown) =>
+        no(`FluidEQ could not do that: ${String(error)}`),
+      )
+      .then((result) => answerSoundAsk(ask.id, result))
+      .catch(() => undefined);
+  });
+
+  useEffect(() => onSoundAsk(onAsk), []);
+  useEffect(
+    () =>
+      onSoundProgress((progress) =>
+        setSoundProgress(progress.total > 0 ? progress : undefined),
+      ),
+    [],
+  );
+
+  // Once the sound is read from disk: a draft that was playing when FluidEQ
+  // closed gives way to the sound from before it. The draft stays in the
+  // chat, a press away.
+  const settled = useRef(false);
+  const settle = useEffectEvent(async () => {
+    const kept = await loadSoundKept();
+    if (kept?.kind !== 'draft') {
+      return;
+    }
+    const playing = readDspSettings().presetId;
+    if (isSoundDraftId(playing)) {
+      // Said first: the watch below reads it as the sound changes.
+      setSoundHearing('before');
+      await playSoundBefore(kept.before, layers);
+    } else if (playing === kept.before.settings.presetId) {
+      setSoundHearing('before');
+    } else {
+      // Another chain was picked since: the draft is no longer in play.
+      keepSoundPlaying(undefined);
+    }
+  });
+  useEffect(() => {
+    if (isLoading || settled.current) {
+      return;
+    }
+    settled.current = true;
+    settle().catch(() => undefined);
+  }, [isLoading]);
+
+  // A chain picked from any list while the draft plays takes its place: the
+  // draft is then nobody's sound, and its line goes. Heard from Before, the
+  // draft is still the chat's and stays.
+  const { presetId } = useDspSettings();
+  useEffect(() => {
+    const { kept, hearing } = readSoundChat();
+    if (
+      kept?.kind === 'draft' &&
+      hearing === 'draft' &&
+      !isSoundDraftId(presetId)
+    ) {
+      keepSoundPlaying(undefined);
+    }
+  }, [presetId]);
+
+  return null;
+};
+
+export default SoundChatResponder;
