@@ -236,3 +236,54 @@ describe('which way a row went', () => {
     ]);
   });
 });
+
+describe('which bands a draft changed', () => {
+  const curve = (bands: [string, number, number][]) => ({
+    ...DSP_DEFAULTS.eq,
+    enabled: true,
+    bands: bands.map(([type, frequency, gainDb]) => ({
+      enabled: true,
+      type,
+      frequency,
+      gainDb,
+      quality: 0.7,
+      dynamic: false,
+      thresholdDb: -24,
+    })),
+  });
+
+  it('knows a band by its shape and frequency, wherever it stands', () => {
+    // Read by place, a shorter list made every band after the first gap a
+    // change: nine bands over fifteen listed sixteen rows for five moves.
+    const from = {
+      settings: DSP_DEFAULTS,
+      curve: curve([
+        [FilterTypeEnum.LSC, 32, -3.2],
+        [FilterTypeEnum.PK, 200, 0.6],
+        [FilterTypeEnum.PK, 3100, -1],
+      ]),
+    };
+    const made = draft(
+      {
+        name: 'X',
+        basis: 'notes',
+        curve: [
+          { type: 'low_shelf', hz: 32, db: -1, q: 0.7 },
+          { type: 'peak', hz: 3100, db: -1, q: 0.7 },
+        ],
+      },
+      nothing,
+      from,
+    );
+    if (!made.ok) {
+      throw new Error(made.reason);
+    }
+    // The shelf moved, the 3.1 kHz bell did not, and the 200 Hz bell went.
+    expect(made.rows.map(({ what, from: was, to }) => [what, was, to])).toEqual(
+      [
+        ['Band 1', '−3.2', '−1.0'],
+        ['Band 2', '+0.6', '-'],
+      ],
+    );
+  });
+});

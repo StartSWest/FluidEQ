@@ -7,29 +7,36 @@ SPDX-License-Identifier: GPL-3.0-or-later
 const soundChat = {
   'soundChat.title': 'AI で調整',
   'soundChat.label': '「AI で調整」チャット',
-  'soundChat.key.hint': '曲、アーティスト、ジャンルを伝えると、音楽を測定してサウンドプロファイルを作ります',
+  'soundChat.key.hint':
+    '曲、アーティスト、ジャンルを伝えると、音楽を測定してサウンドプロファイルを作ります',
   'soundChat.tab.sound': 'サウンド',
-  'soundChat.empty.title': '目指す音を伝えてください。Claude が測定してプロファイルを作ります。',
-  'soundChat.empty.body': '曲、アーティスト、ジャンル、あるいは言葉だけでも。「メタル、でも刺さらない音」など。',
+  'soundChat.empty.title':
+    '目指す音を伝えてください。Claude が測定してプロファイルを作ります。',
+  'soundChat.empty.body':
+    '曲、アーティスト、ジャンル、あるいは言葉だけでも。「メタル、でも刺さらない音」など。',
   'soundChat.empty.song': '曲',
   'soundChat.empty.songHint': 'ライブラリの曲を丸ごと測定',
   'soundChat.empty.songSay': 'この曲のような音にして：',
   'soundChat.empty.artist': 'アーティスト',
-  'soundChat.empty.artistHint': 'ライブラリにある作品、またはそのアーティストについて知られていること',
+  'soundChat.empty.artistHint':
+    'ライブラリにある作品、またはそのアーティストについて知られていること',
   'soundChat.empty.artistSay': 'このアーティストのスタイルで：',
   'soundChat.empty.genre': 'ジャンル',
   'soundChat.empty.genreHint': 'FluidEQ のリサーチノートから',
   'soundChat.empty.genreSay': 'このジャンル用のプロファイル：',
   'soundChat.empty.live': '今再生中の音',
   'soundChat.empty.liveHint': 'どのプログラムでも。数秒間聴きます',
-  'soundChat.empty.liveSay': '今再生している音を聴いて、それに合わせて調整して。',
+  'soundChat.empty.liveSay':
+    '今再生している音を聴いて、それに合わせて調整して。',
   'soundChat.placeholderFirst': '参考にしたい音を伝える…',
   'soundChat.placeholder': '変更を頼むか、別の参考を伝える',
   'soundChat.missingTitle': 'AI とチャットして音を調整',
-  'soundChat.fine': 'アシスタントに届くのは音楽の数値だけです（帯域ごとのレベルとラウドネス）。音声そのものは送られません。',
+  'soundChat.fine':
+    'アシスタントに届くのは音楽の数値だけです（帯域ごとのレベルとラウドネス）。音声そのものは送られません。',
   'soundChat.draft.playing': '下書きを再生中',
   'soundChat.draft.before': '以前の音を聴いています',
-  'soundChat.draft.note': '未保存です。チャット前の音にはワンクリックで戻せます。',
+  'soundChat.draft.note':
+    '未保存です。チャット前の音にはワンクリックで戻せます。',
   'soundChat.draft.keep': '残す',
   'soundChat.draft.keepHint': 'この下書きを自分のプリセットとして保存',
   'soundChat.draft.bringBackHint': 'チャット前の音に戻します',
@@ -39,7 +46,8 @@ const soundChat = {
   'soundChat.draft.kept': '{name} として保存しました',
   'soundChat.draft.keptWhere': 'プリセットに追加',
   'soundChat.draft.from': '{name} から',
-  'soundChat.draft.curveOnly': 'Equalizer APO ではシステム全体で聞こえるのはカーブだけです。フィルターはライブラリのプレーヤーで働きます。',
+  'soundChat.draft.curveOnly':
+    'Equalizer APO ではシステム全体で聞こえるのはカーブだけです。フィルターはライブラリのプレーヤーで働きます。',
   'soundChat.draft.checked': '{title} で確認',
   'soundChat.draft.peak': 'ピーク {value} dBTP',
   'soundChat.draft.crest': 'クレスト {value} dB',
@@ -94,7 +102,10 @@ const soundChat = {
   'soundChat.step.bring_backNow': '元の音に戻しています',
   'soundChat.step.other': '音を調整しました',
   'soundChat.step.otherNow': '音を調整中',
-  'soundChat.ask.web': '作品やアーティストについてウェブで調べるためです。見つかった内容は「未測定」と表示されます。',
+  'soundChat.ask.web':
+    '作品やアーティストについてウェブで調べるためです。見つかった内容は「未測定」と表示されます。',
+  'soundChat.curve.draft':
+    '{name}（「AI で調整」の下書き）。チャット前のカーブを後ろに表示しています。',
 } as const;
 
 export default soundChat;

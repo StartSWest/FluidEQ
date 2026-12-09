@@ -7,15 +7,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
 const soundChat = {
   'soundChat.title': 'Afinar con IA',
   'soundChat.label': 'Chat de Afinar con IA',
-  'soundChat.key.hint': 'Nombra una canción, un artista o un género: se mide tu música y se crea un perfil de sonido para ella',
+  'soundChat.key.hint':
+    'Nombra una canción, un artista o un género: se mide tu música y se crea un perfil de sonido para ella',
   'soundChat.tab.sound': 'Sonido',
   'soundChat.empty.title': 'Nombra un sonido. Claude lo mide y crea tu perfil.',
-  'soundChat.empty.body': 'Una canción, un artista, un género o solo palabras: «metal, pero menos áspero».',
+  'soundChat.empty.body':
+    'Una canción, un artista, un género o solo palabras: «metal, pero menos áspero».',
   'soundChat.empty.song': 'Una canción',
   'soundChat.empty.songHint': 'De tu Biblioteca, medida entera',
   'soundChat.empty.songSay': 'Haz que suene como la canción ',
   'soundChat.empty.artist': 'Un artista',
-  'soundChat.empty.artistHint': 'Sus discos en tu Biblioteca, o lo que se sabe de ellos',
+  'soundChat.empty.artistHint':
+    'Sus discos en tu Biblioteca, o lo que se sabe de ellos',
   'soundChat.empty.artistSay': 'Al estilo del artista ',
   'soundChat.empty.genre': 'Un género',
   'soundChat.empty.genreHint': 'De las notas de investigación de FluidEQ',
@@ -26,10 +29,12 @@ const soundChat = {
   'soundChat.placeholderFirst': 'Nombra una referencia…',
   'soundChat.placeholder': 'Pide un cambio o nombra otra referencia',
   'soundChat.missingTitle': 'Afina tu sonido chateando con tu IA',
-  'soundChat.fine': 'Al asistente solo le llegan números de tu música: niveles por banda y volumen. Nunca el audio.',
+  'soundChat.fine':
+    'Al asistente solo le llegan números de tu música: niveles por banda y volumen. Nunca el audio.',
   'soundChat.draft.playing': 'Borrador sonando',
   'soundChat.draft.before': 'Oyes tu sonido de antes',
-  'soundChat.draft.note': 'Sin guardar. Tu sonido de antes del chat está a una pulsación.',
+  'soundChat.draft.note':
+    'Sin guardar. Tu sonido de antes del chat está a una pulsación.',
   'soundChat.draft.keep': 'Conservar',
   'soundChat.draft.keepHint': 'Guarda este borrador como un preset tuyo',
   'soundChat.draft.bringBackHint': 'Pone tu sonido como estaba antes del chat',
@@ -39,7 +44,8 @@ const soundChat = {
   'soundChat.draft.kept': 'Guardado como {name}',
   'soundChat.draft.keptWhere': 'En tus presets',
   'soundChat.draft.from': 'desde {name}',
-  'soundChat.draft.curveOnly': 'Con Equalizer APO solo la curva se oye en todo el sistema. Los filtros suenan en el reproductor de la Biblioteca.',
+  'soundChat.draft.curveOnly':
+    'Con Equalizer APO solo la curva se oye en todo el sistema. Los filtros suenan en el reproductor de la Biblioteca.',
   'soundChat.draft.checked': 'Comprobado con {title}',
   'soundChat.draft.peak': 'pico {value} dBTP',
   'soundChat.draft.crest': 'cresta {value} dB',
@@ -94,7 +100,10 @@ const soundChat = {
   'soundChat.step.bring_backNow': 'Recuperando tu sonido',
   'soundChat.step.other': 'Trabajó en el sonido',
   'soundChat.step.otherNow': 'Trabajando en el sonido',
-  'soundChat.ask.web': 'Para leer en la web sobre un disco o un artista. Lo que encuentre se marca como sin medir.',
+  'soundChat.ask.web':
+    'Para leer en la web sobre un disco o un artista. Lo que encuentre se marca como sin medir.',
+  'soundChat.curve.draft':
+    '{name}, un borrador de Afinar con IA. Tu curva de antes del chat está dibujada detrás.',
 } as const;
 
 export default soundChat;

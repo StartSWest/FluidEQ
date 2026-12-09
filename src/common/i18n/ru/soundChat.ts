@@ -7,15 +7,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 const soundChat = {
   'soundChat.title': 'Настроить с ИИ',
   'soundChat.label': 'Чат «Настроить с ИИ»',
-  'soundChat.key.hint': 'Назовите песню, исполнителя или жанр: ваша музыка будет измерена, и для неё будет создан звуковой профиль',
+  'soundChat.key.hint':
+    'Назовите песню, исполнителя или жанр: ваша музыка будет измерена, и для неё будет создан звуковой профиль',
   'soundChat.tab.sound': 'Звук',
-  'soundChat.empty.title': 'Назовите звук. Claude измерит его и создаст ваш профиль.',
-  'soundChat.empty.body': 'Песня, исполнитель, жанр или просто слова: «метал, но мягче».',
+  'soundChat.empty.title':
+    'Назовите звук. Claude измерит его и создаст ваш профиль.',
+  'soundChat.empty.body':
+    'Песня, исполнитель, жанр или просто слова: «метал, но мягче».',
   'soundChat.empty.song': 'Песня',
   'soundChat.empty.songHint': 'Из вашей Библиотеки, измеряется целиком',
   'soundChat.empty.songSay': 'Сделай звук как в песне ',
   'soundChat.empty.artist': 'Исполнитель',
-  'soundChat.empty.artistHint': 'Его записи в вашей Библиотеке или то, что о них известно',
+  'soundChat.empty.artistHint':
+    'Его записи в вашей Библиотеке или то, что о них известно',
   'soundChat.empty.artistSay': 'В стиле исполнителя ',
   'soundChat.empty.genre': 'Жанр',
   'soundChat.empty.genreHint': 'По исследовательским заметкам FluidEQ',
@@ -26,7 +30,8 @@ const soundChat = {
   'soundChat.placeholderFirst': 'Назовите ориентир…',
   'soundChat.placeholder': 'Попросите изменить или назовите другой ориентир',
   'soundChat.missingTitle': 'Настройте звук в чате со своим ИИ',
-  'soundChat.fine': 'Помощнику передаются только числа о вашей музыке: уровни по полосам и громкость. Никогда не звук.',
+  'soundChat.fine':
+    'Помощнику передаются только числа о вашей музыке: уровни по полосам и громкость. Никогда не звук.',
   'soundChat.draft.playing': 'Играет черновик',
   'soundChat.draft.before': 'Вы слышите прежний звук',
   'soundChat.draft.note': 'Не сохранено. Ваш звук до чата — в одном нажатии.',
@@ -39,7 +44,8 @@ const soundChat = {
   'soundChat.draft.kept': 'Сохранено как {name}',
   'soundChat.draft.keptWhere': 'В ваших пресетах',
   'soundChat.draft.from': 'на основе {name}',
-  'soundChat.draft.curveOnly': 'С Equalizer APO во всей системе слышна только кривая. Фильтры работают в проигрывателе Библиотеки.',
+  'soundChat.draft.curveOnly':
+    'С Equalizer APO во всей системе слышна только кривая. Фильтры работают в проигрывателе Библиотеки.',
   'soundChat.draft.checked': 'Проверено на {title}',
   'soundChat.draft.peak': 'пик {value} dBTP',
   'soundChat.draft.crest': 'крест-фактор {value} дБ',
@@ -94,7 +100,10 @@ const soundChat = {
   'soundChat.step.bring_backNow': 'Возвращает ваш звук',
   'soundChat.step.other': 'Поработал над звуком',
   'soundChat.step.otherNow': 'Работает над звуком',
-  'soundChat.ask.web': 'Чтобы прочитать в интернете о записи или исполнителе. Найденное помечается как неизмеренное.',
+  'soundChat.ask.web':
+    'Чтобы прочитать в интернете о записи или исполнителе. Найденное помечается как неизмеренное.',
+  'soundChat.curve.draft':
+    '{name} — черновик из «Настроить с ИИ». Ваша кривая до чата нарисована за ним.',
 } as const;
 
 export default soundChat;

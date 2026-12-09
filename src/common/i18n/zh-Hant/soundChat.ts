@@ -7,10 +7,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 const soundChat = {
   'soundChat.title': '用人工智慧調音',
   'soundChat.label': '「用人工智慧調音」聊天',
-  'soundChat.key.hint': '說出一首歌、一位藝人或一種曲風：會測量你的音樂並為它建立聲音設定檔',
+  'soundChat.key.hint':
+    '說出一首歌、一位藝人或一種曲風：會測量你的音樂並為它建立聲音設定檔',
   'soundChat.tab.sound': '聲音',
   'soundChat.empty.title': '說出你想要的聲音。Claude 會測量並建立你的設定檔。',
-  'soundChat.empty.body': '一首歌、一位藝人、一種曲風，或只是幾個詞：「金屬，但別那麼刺耳」。',
+  'soundChat.empty.body':
+    '一首歌、一位藝人、一種曲風，或只是幾個詞：「金屬，但別那麼刺耳」。',
   'soundChat.empty.song': '一首歌',
   'soundChat.empty.songHint': '來自你的媒體庫，整首測量',
   'soundChat.empty.songSay': '讓它聽起來像這首歌：',
@@ -26,7 +28,8 @@ const soundChat = {
   'soundChat.placeholderFirst': '說出一個參考…',
   'soundChat.placeholder': '提出修改，或說出另一個參考',
   'soundChat.missingTitle': '與你的人工智慧聊天來調校聲音',
-  'soundChat.fine': '助理只會收到關於你音樂的數字：各頻段音量和響度。絕不會收到音訊。',
+  'soundChat.fine':
+    '助理只會收到關於你音樂的數字：各頻段音量和響度。絕不會收到音訊。',
   'soundChat.draft.playing': '正在播放草稿',
   'soundChat.draft.before': '正在聽你之前的聲音',
   'soundChat.draft.note': '尚未儲存。按一下即可回到聊天之前的聲音。',
@@ -39,7 +42,8 @@ const soundChat = {
   'soundChat.draft.kept': '已儲存為 {name}',
   'soundChat.draft.keptWhere': '在你的預設組中',
   'soundChat.draft.from': '以 {name} 為基礎',
-  'soundChat.draft.curveOnly': '使用 Equalizer APO 時，整個系統只能聽到曲線。濾波器在媒體庫播放器中生效。',
+  'soundChat.draft.curveOnly':
+    '使用 Equalizer APO 時，整個系統只能聽到曲線。濾波器在媒體庫播放器中生效。',
   'soundChat.draft.checked': '已用 {title} 檢查',
   'soundChat.draft.peak': '峰值 {value} dBTP',
   'soundChat.draft.crest': '峰值因數 {value} dB',
@@ -94,7 +98,10 @@ const soundChat = {
   'soundChat.step.bring_backNow': '正在恢復你的聲音',
   'soundChat.step.other': '調整了聲音',
   'soundChat.step.otherNow': '正在調整聲音',
-  'soundChat.ask.web': '用於在網路上查閱唱片或藝人的資料。查到的內容會標為未測量。',
+  'soundChat.ask.web':
+    '用於在網路上查閱唱片或藝人的資料。查到的內容會標為未測量。',
+  'soundChat.curve.draft':
+    '{name}，來自「用人工智慧調音」的草稿。聊天之前的曲線畫在它後面。',
 } as const;
 
 export default soundChat;

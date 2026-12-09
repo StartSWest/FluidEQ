@@ -7,29 +7,35 @@ SPDX-License-Identifier: GPL-3.0-or-later
 const soundChat = {
   'soundChat.title': 'Ajustar com IA',
   'soundChat.label': 'Chat de Ajustar com IA',
-  'soundChat.key.hint': 'Diga uma música, um artista ou um gênero: sua música é medida e um perfil de som é criado para ela',
+  'soundChat.key.hint':
+    'Diga uma música, um artista ou um gênero: sua música é medida e um perfil de som é criado para ela',
   'soundChat.tab.sound': 'Som',
   'soundChat.empty.title': 'Diga um som. O Claude mede e cria o seu perfil.',
-  'soundChat.empty.body': 'Uma música, um artista, um gênero ou só palavras: “metal, mas menos áspero”.',
+  'soundChat.empty.body':
+    'Uma música, um artista, um gênero ou só palavras: “metal, mas menos áspero”.',
   'soundChat.empty.song': 'Uma música',
   'soundChat.empty.songHint': 'Da sua Biblioteca, medida inteira',
   'soundChat.empty.songSay': 'Faça soar como a música ',
   'soundChat.empty.artist': 'Um artista',
-  'soundChat.empty.artistHint': 'Os discos dele na sua Biblioteca, ou o que se sabe deles',
+  'soundChat.empty.artistHint':
+    'Os discos dele na sua Biblioteca, ou o que se sabe deles',
   'soundChat.empty.artistSay': 'No estilo do artista ',
   'soundChat.empty.genre': 'Um gênero',
   'soundChat.empty.genreHint': 'Das notas de pesquisa do FluidEQ',
   'soundChat.empty.genreSay': 'Um perfil para o gênero ',
   'soundChat.empty.live': 'O que está tocando agora',
   'soundChat.empty.liveHint': 'Qualquer programa. Escuta por alguns segundos',
-  'soundChat.empty.liveSay': 'Escute o que está tocando agora e ajuste para isso.',
+  'soundChat.empty.liveSay':
+    'Escute o que está tocando agora e ajuste para isso.',
   'soundChat.placeholderFirst': 'Diga uma referência…',
   'soundChat.placeholder': 'Peça uma mudança ou diga outra referência',
   'soundChat.missingTitle': 'Ajuste o seu som conversando com a sua IA',
-  'soundChat.fine': 'Só números sobre a sua música chegam ao assistente: níveis por banda e volume. Nunca o áudio.',
+  'soundChat.fine':
+    'Só números sobre a sua música chegam ao assistente: níveis por banda e volume. Nunca o áudio.',
   'soundChat.draft.playing': 'Rascunho tocando',
   'soundChat.draft.before': 'Você está ouvindo o seu som de antes',
-  'soundChat.draft.note': 'Não salvo. O seu som de antes do chat está a um clique.',
+  'soundChat.draft.note':
+    'Não salvo. O seu som de antes do chat está a um clique.',
   'soundChat.draft.keep': 'Manter',
   'soundChat.draft.keepHint': 'Salvar este rascunho como um preset seu',
   'soundChat.draft.bringBackHint': 'Toca o seu som como estava antes do chat',
@@ -39,7 +45,8 @@ const soundChat = {
   'soundChat.draft.kept': 'Salvo como {name}',
   'soundChat.draft.keptWhere': 'Nos seus presets',
   'soundChat.draft.from': 'a partir de {name}',
-  'soundChat.draft.curveOnly': 'Com o Equalizer APO só a curva é ouvida em todo o sistema. Os filtros tocam no player da Biblioteca.',
+  'soundChat.draft.curveOnly':
+    'Com o Equalizer APO só a curva é ouvida em todo o sistema. Os filtros tocam no player da Biblioteca.',
   'soundChat.draft.checked': 'Verificado em {title}',
   'soundChat.draft.peak': 'pico de {value} dBTP',
   'soundChat.draft.crest': 'crista de {value} dB',
@@ -94,7 +101,10 @@ const soundChat = {
   'soundChat.step.bring_backNow': 'Trazendo o seu som de volta',
   'soundChat.step.other': 'Trabalhou no som',
   'soundChat.step.otherNow': 'Trabalhando no som',
-  'soundChat.ask.web': 'Para ler na web sobre um disco ou um artista. O que for encontrado é marcado como não medido.',
+  'soundChat.ask.web':
+    'Para ler na web sobre um disco ou um artista. O que for encontrado é marcado como não medido.',
+  'soundChat.curve.draft':
+    '{name}, um rascunho de Ajustar com IA. A sua curva de antes do chat está desenhada atrás.',
 } as const;
 
 export default soundChat;

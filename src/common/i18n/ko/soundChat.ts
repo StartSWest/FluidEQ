@@ -7,10 +7,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 const soundChat = {
   'soundChat.title': 'AI로 조율하기',
   'soundChat.label': 'AI로 조율하기 채팅',
-  'soundChat.key.hint': '곡, 아티스트, 장르를 말하면 음악을 측정해 사운드 프로필을 만듭니다',
+  'soundChat.key.hint':
+    '곡, 아티스트, 장르를 말하면 음악을 측정해 사운드 프로필을 만듭니다',
   'soundChat.tab.sound': '사운드',
-  'soundChat.empty.title': '원하는 소리를 말해 보세요. Claude가 측정해서 프로필을 만듭니다.',
-  'soundChat.empty.body': '곡, 아티스트, 장르, 아니면 그냥 말로도 됩니다. “메탈인데 덜 거칠게”처럼요.',
+  'soundChat.empty.title':
+    '원하는 소리를 말해 보세요. Claude가 측정해서 프로필을 만듭니다.',
+  'soundChat.empty.body':
+    '곡, 아티스트, 장르, 아니면 그냥 말로도 됩니다. “메탈인데 덜 거칠게”처럼요.',
   'soundChat.empty.song': '곡',
   'soundChat.empty.songHint': '라이브러리의 곡을 통째로 측정',
   'soundChat.empty.songSay': '이 곡처럼 들리게 해 줘: ',
@@ -22,14 +25,17 @@ const soundChat = {
   'soundChat.empty.genreSay': '이 장르용 프로필: ',
   'soundChat.empty.live': '지금 재생 중인 소리',
   'soundChat.empty.liveHint': '어떤 프로그램이든. 몇 초간 듣습니다',
-  'soundChat.empty.liveSay': '지금 재생 중인 소리를 듣고 거기에 맞춰 조율해 줘.',
+  'soundChat.empty.liveSay':
+    '지금 재생 중인 소리를 듣고 거기에 맞춰 조율해 줘.',
   'soundChat.placeholderFirst': '기준이 될 소리를 말해 보세요…',
   'soundChat.placeholder': '변경을 요청하거나 다른 기준을 말해 보세요',
   'soundChat.missingTitle': 'AI와 채팅하며 소리를 조율하세요',
-  'soundChat.fine': '어시스턴트에게는 음악에 대한 숫자만 전달됩니다. 대역별 레벨과 라우드니스이며, 오디오는 전달되지 않습니다.',
+  'soundChat.fine':
+    '어시스턴트에게는 음악에 대한 숫자만 전달됩니다. 대역별 레벨과 라우드니스이며, 오디오는 전달되지 않습니다.',
   'soundChat.draft.playing': '초안 재생 중',
   'soundChat.draft.before': '이전 소리를 듣는 중',
-  'soundChat.draft.note': '저장되지 않았습니다. 채팅 전의 소리는 한 번만 누르면 돌아옵니다.',
+  'soundChat.draft.note':
+    '저장되지 않았습니다. 채팅 전의 소리는 한 번만 누르면 돌아옵니다.',
   'soundChat.draft.keep': '유지',
   'soundChat.draft.keepHint': '이 초안을 내 프리셋으로 저장',
   'soundChat.draft.bringBackHint': '채팅 전의 소리로 되돌립니다',
@@ -39,7 +45,8 @@ const soundChat = {
   'soundChat.draft.kept': '{name}(으)로 저장됨',
   'soundChat.draft.keptWhere': '내 프리셋에 있음',
   'soundChat.draft.from': '{name}에서 시작',
-  'soundChat.draft.curveOnly': 'Equalizer APO에서는 시스템 전체에 커브만 들립니다. 필터는 라이브러리 플레이어에서 작동합니다.',
+  'soundChat.draft.curveOnly':
+    'Equalizer APO에서는 시스템 전체에 커브만 들립니다. 필터는 라이브러리 플레이어에서 작동합니다.',
   'soundChat.draft.checked': '{title}(으)로 확인',
   'soundChat.draft.peak': '피크 {value} dBTP',
   'soundChat.draft.crest': '크레스트 {value} dB',
@@ -94,7 +101,10 @@ const soundChat = {
   'soundChat.step.bring_backNow': '소리를 되돌리는 중',
   'soundChat.step.other': '소리를 다듬음',
   'soundChat.step.otherNow': '소리를 다듬는 중',
-  'soundChat.ask.web': '음반이나 아티스트에 대해 웹에서 읽기 위해서입니다. 찾은 내용은 측정 안 됨으로 표시됩니다.',
+  'soundChat.ask.web':
+    '음반이나 아티스트에 대해 웹에서 읽기 위해서입니다. 찾은 내용은 측정 안 됨으로 표시됩니다.',
+  'soundChat.curve.draft':
+    '{name}, AI로 조율하기의 초안입니다. 채팅 전의 커브가 뒤에 그려져 있습니다.',
 } as const;
 
 export default soundChat;

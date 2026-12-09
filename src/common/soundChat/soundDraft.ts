@@ -211,6 +211,16 @@ const curveOf = (
     : { ok: false, reason: 'curve could not be read.' };
 };
 
+/** A band as the same band across two curves: its shape at its frequency. */
+const bandKey = (band: IEqSettings['bands'][number]): string =>
+  `${band.type}@${Math.round(band.frequency)}`;
+
+/**
+ * What a draft did to the Curve, band by band. A band is the same band where
+ * it has the same shape at the same frequency, wherever it stands in the
+ * list: read by place, a draft of nine bands over a curve of fifteen listed
+ * sixteen changes for the five it made.
+ */
 const curveRows = (
   before: IEqSettings | undefined,
   after: IEqSettings | undefined,
@@ -219,33 +229,44 @@ const curveRows = (
 ): ISoundDraftRow[] => {
   const was = before?.bands.filter((band) => band.enabled) ?? [];
   const now = after?.bands.filter((band) => band.enabled) ?? [];
-  const rows: ISoundDraftRow[] = [];
-  for (let index = 0; index < Math.max(was.length, now.length); index += 1) {
-    const old = was[index];
-    const next = now[index];
+  const left = new Map(was.map((band, index) => [bandKey(band), index]));
+  const row = (
+    index: number,
+    old: IEqSettings['bands'][number] | undefined,
+    next: IEqSettings['bands'][number] | undefined,
+    why?: string,
+  ): ISoundDraftRow => {
+    const shown = next ?? old;
+    const type = shown ? bandWordOf(shown.type as FilterTypeEnum) : undefined;
+    return {
+      what: words.band(index + 1),
+      ...(shown
+        ? {
+            detail: `${type ? words.bandType(type) : shown.type} · ${hertz(shown.frequency)}`,
+          }
+        : {}),
+      from: old ? said(old.gainDb, true) : words.none,
+      to: next ? said(next.gainDb, true) : words.none,
+      // A band that was not there came from nothing: 0 dB.
+      down: next === undefined || next.gainDb < (old?.gainDb ?? 0),
+      ...(why ? { why } : {}),
+    };
+  };
+  const rows = now.flatMap((next, index) => {
+    const at = left.get(bandKey(next));
+    const old = at === undefined ? undefined : was[at];
+    left.delete(bandKey(next));
     const same =
       old !== undefined &&
-      next !== undefined &&
-      old.type === next.type &&
-      Math.abs(old.frequency - next.frequency) < 0.5 &&
       Math.abs(old.gainDb - next.gainDb) < 0.05 &&
       Math.abs(old.quality - next.quality) < 0.005;
-    if (!same) {
-      const shown = next ?? old;
-      const type = bandWordOf(shown.type as FilterTypeEnum);
-      const why = whys[index];
-      rows.push({
-        what: words.band(index + 1),
-        detail: `${type ? words.bandType(type) : shown.type} · ${hertz(shown.frequency)}`,
-        from: old ? said(old.gainDb, true) : words.none,
-        to: next ? said(next.gainDb, true) : words.none,
-        // A band that was not there came from nothing: 0 dB.
-        down: next === undefined || next.gainDb < (old?.gainDb ?? 0),
-        ...(why ? { why } : {}),
-      });
-    }
-  }
-  return rows;
+    return same ? [] : [row(index, old, next, whys[index])];
+  });
+  // What the draft took out, named by where it stood.
+  return [
+    ...rows,
+    ...[...left.values()].map((at) => row(at, was[at], undefined)),
+  ];
 };
 
 const valueRows = (

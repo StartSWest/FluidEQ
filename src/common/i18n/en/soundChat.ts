@@ -11,15 +11,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 const soundChat = {
   'soundChat.title': 'Tune with AI',
   'soundChat.label': 'Tune with AI chat',
-  'soundChat.key.hint': 'Name a song, an artist or a genre: your music is measured and a sound profile is built for it',
+  'soundChat.key.hint':
+    'Name a song, an artist or a genre: your music is measured and a sound profile is built for it',
   'soundChat.tab.sound': 'Sound',
-  'soundChat.empty.title': 'Name a sound. Claude measures it and builds your profile.',
-  'soundChat.empty.body': 'A song, an artist, a genre, or just words: “metal, but less harsh”.',
+  'soundChat.empty.title':
+    'Name a sound. Claude measures it and builds your profile.',
+  'soundChat.empty.body':
+    'A song, an artist, a genre, or just words: “metal, but less harsh”.',
   'soundChat.empty.song': 'A song',
   'soundChat.empty.songHint': 'From your Library, measured whole',
   'soundChat.empty.songSay': 'Make it sound like the song ',
   'soundChat.empty.artist': 'An artist',
-  'soundChat.empty.artistHint': 'Their records in your Library, or what is known of them',
+  'soundChat.empty.artistHint':
+    'Their records in your Library, or what is known of them',
   'soundChat.empty.artistSay': 'In the style of the artist ',
   'soundChat.empty.genre': 'A genre',
   'soundChat.empty.genreHint': 'From FluidEQ’s research notes',
@@ -30,10 +34,12 @@ const soundChat = {
   'soundChat.placeholderFirst': 'Name a reference…',
   'soundChat.placeholder': 'Ask for a change, or name another reference',
   'soundChat.missingTitle': 'Tune your sound by chatting with your AI',
-  'soundChat.fine': 'Only numbers about your music reach the assistant: levels per band and loudness. Never the audio.',
+  'soundChat.fine':
+    'Only numbers about your music reach the assistant: levels per band and loudness. Never the audio.',
   'soundChat.draft.playing': 'Draft playing',
   'soundChat.draft.before': 'Hearing your sound from before',
-  'soundChat.draft.note': 'Not saved. Your sound from before the chat is one press away.',
+  'soundChat.draft.note':
+    'Not saved. Your sound from before the chat is one press away.',
   'soundChat.draft.keep': 'Keep',
   'soundChat.draft.keepHint': 'Save this draft as a preset of your own',
   'soundChat.draft.bringBackHint': 'Play your sound as it was before the chat',
@@ -43,7 +49,8 @@ const soundChat = {
   'soundChat.draft.kept': 'Saved as {name}',
   'soundChat.draft.keptWhere': 'In your presets',
   'soundChat.draft.from': 'from {name}',
-  'soundChat.draft.curveOnly': 'With Equalizer APO only the curve is heard across the system. The filters play in the Library player.',
+  'soundChat.draft.curveOnly':
+    'With Equalizer APO only the curve is heard across the system. The filters play in the Library player.',
   'soundChat.draft.checked': 'Checked on {title}',
   'soundChat.draft.peak': '{value} dBTP peak',
   'soundChat.draft.crest': '{value} dB crest',
@@ -98,7 +105,10 @@ const soundChat = {
   'soundChat.step.bring_backNow': 'Bringing your sound back',
   'soundChat.step.other': 'Worked on the sound',
   'soundChat.step.otherNow': 'Working on the sound',
-  'soundChat.ask.web': 'To read about a record or an artist on the web. What it finds is marked as not measured.',
+  'soundChat.ask.web':
+    'To read about a record or an artist on the web. What it finds is marked as not measured.',
+  'soundChat.curve.draft':
+    '{name}, a draft from Tune with AI. Your curve from before the chat is drawn behind it.',
 } as const;
 
 export default soundChat;
