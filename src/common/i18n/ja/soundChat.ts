@@ -138,6 +138,7 @@ const soundChat = {
   'soundChat.mode.tuneHint': '今再生中の音への変更',
   'soundChat.pin.output': '今の出力の音',
   'soundChat.pin.outputHint': '再生中の音すべて。1 曲に限りません',
+  'soundChat.draft.listed': 'ここで作成、まだ保存されていません',
 } as const;
 
 export default soundChat;

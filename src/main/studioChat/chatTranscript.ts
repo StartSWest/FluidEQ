@@ -19,6 +19,7 @@ import {
   readStudioChatLimitHit,
   STUDIO_CHAT_SAID_MAX,
 } from '../../common/studioChatStop';
+import { isSoundTool, readSoundCard } from '../../common/soundChat/soundChat';
 import writeFileAtomically from '../atomicWrite';
 import {
   readChatHistoryMark,
@@ -87,8 +88,31 @@ const STEP_KINDS = new Set<IStudioChatStep['kind']>([
   'animation',
   'sheet',
   'compact',
+  'sound',
   'other',
 ]);
+
+/**
+ * A sound tool's step as it was saved: which tool, and the card it drew. Read
+ * back like everything else in the file, so a card is a card FluidEQ could
+ * have drawn. Left out, as it was, every card of the sound chat - a draft's
+ * Before, Draft and Keep with it - was gone after any restart of FluidEQ,
+ * and the reply read as words with nothing under them (Ivan, 2026-12-09:
+ * "where I dont see a shit").
+ */
+const soundOf = (
+  raw: unknown,
+): Pick<IStudioChatStep, 'sound'> | Record<string, never> => {
+  if (
+    !isRecord(raw) ||
+    typeof raw.tool !== 'string' ||
+    !isSoundTool(raw.tool)
+  ) {
+    return {};
+  }
+  const card = readSoundCard(raw.card);
+  return { sound: { tool: raw.tool, ...(card ? { card } : {}) } };
+};
 
 /**
  * Kinds a saved chat may hold that are no longer shown as such: the scene's
@@ -185,6 +209,7 @@ const readStep = (raw: unknown): IStudioChatStep | undefined => {
     ...pictureOf(raw.picture),
     ...tokensOf(raw.tokens),
     ...madeOf(raw.made),
+    ...soundOf(raw.sound),
     // A picture already shown above keeps its hash and no picture, read
     // back as saved: the chat opens with each picture once, as it was.
     ...(typeof raw.pictureHash === 'string' &&

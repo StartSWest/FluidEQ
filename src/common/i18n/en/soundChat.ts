@@ -141,6 +141,7 @@ const soundChat = {
   'soundChat.mode.tuneHint': 'Changes to the sound that is playing now',
   'soundChat.pin.output': 'The output, as it sounds now',
   'soundChat.pin.outputHint': 'Whatever plays, not one song',
+  'soundChat.draft.listed': 'Made here, not kept yet',
 } as const;
 
 export default soundChat;

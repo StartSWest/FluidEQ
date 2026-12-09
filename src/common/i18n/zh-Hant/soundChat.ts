@@ -133,6 +133,7 @@ const soundChat = {
   'soundChat.mode.tuneHint': '在目前播放的聲音上做變更',
   'soundChat.pin.output': '目前的輸出聲音',
   'soundChat.pin.outputHint': '無論播放什麼，不限於一首歌',
+  'soundChat.draft.listed': '在這裡製作，尚未保留',
 } as const;
 
 export default soundChat;

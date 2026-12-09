@@ -136,6 +136,7 @@ const soundChat = {
   'soundChat.mode.tuneHint': '지금 재생 중인 소리에 대한 변경',
   'soundChat.pin.output': '지금 들리는 출력',
   'soundChat.pin.outputHint': '무엇이 재생되든, 한 곡이 아닙니다',
+  'soundChat.draft.listed': '여기서 만든, 아직 저장하지 않은 소리',
 } as const;
 
 export default soundChat;

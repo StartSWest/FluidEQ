@@ -187,12 +187,29 @@ const SoundChatResponder = () => {
     if (!made.ok) {
       return no(made.reason);
     }
+    // A draft that changes a preset is that preset, changed, and is called
+    // so wherever it is named (Ivan, 2026-12-09: "if we are tuning something
+    // we need to set Preset original name (Custom) for example Disco
+    // (Custom)"): the words the DSP page already gives a chain changed by
+    // hand. Only a new preset takes the name the assistant gave it; a draft
+    // changed again keeps the name it has.
+    const playingId = readDspSettings().presetId;
+    const playingFactory = DSP_PRESETS.find((one) => one.id === playingId);
+    const base =
+      fromId === undefined
+        ? (findUserDspPreset(playingId)?.name ??
+          (playingFactory ? dspPresetName(playingFactory, t) : undefined))
+        : from;
+    if (fromId !== SOUND_NEW_START && base !== undefined) {
+      made.profile.name =
+        fromId === undefined && isSoundDraftId(playingId)
+          ? base
+          : t('dsp.chainModified', { name: base });
+    }
     // The sound to come back to: the one from before this chat's first
     // draft, kept for as long as a draft of it is playing.
     const before =
-      kept && isSoundDraftId(readDspSettings().presetId)
-        ? kept.before
-        : soundBefore(layers);
+      kept && isSoundDraftId(playingId) ? kept.before : soundBefore(layers);
     const card: ISoundDraftCard = {
       card: 'draft',
       name: made.profile.name,
@@ -371,26 +388,20 @@ const SoundChatResponder = () => {
     [],
   );
 
-  // Once the sound is read from disk: a draft that was playing when FluidEQ
-  // closed gives way to the sound from before it. The draft stays in the
-  // chat, a press away.
+  // Once the sound is read from disk: the draft the chat left is the chat's
+  // again, playing or not. A draft playing when FluidEQ closed goes on
+  // playing (Ivan, 2026-12-09: "it needs to keeps is custom setting until
+  // user manually resets"); it used to give way to the sound from before.
   const settled = useRef(false);
   const settle = useEffectEvent(async () => {
     const kept = await loadSoundKept();
     if (kept?.kind !== 'draft') {
       return;
     }
-    const playing = readDspSettings().presetId;
-    if (isSoundDraftId(playing)) {
-      // Said first: the watch below reads it as the sound changes.
-      setSoundHearing('before');
-      await playSoundBefore(kept.before, layers);
-    } else if (playing === kept.before.settings.presetId) {
-      setSoundHearing('before');
-    } else {
-      // Another chain was picked since: the draft is no longer in play.
-      keepSoundPlaying(undefined);
-    }
+    keepSoundPlaying(kept, false);
+    setSoundHearing(
+      isSoundDraftId(readDspSettings().presetId) ? 'draft' : 'before',
+    );
   });
   useEffect(() => {
     if (isLoading || settled.current) {
@@ -400,18 +411,20 @@ const SoundChatResponder = () => {
     settle().catch(() => undefined);
   }, [isLoading]);
 
-  // A chain picked from any list while the draft plays takes its place: the
-  // draft is then nobody's sound, and its line goes. Heard from Before, the
-  // draft is still the chat's and stays.
+  // A chain that takes the draft's place - picked from a list, or put on by
+  // the next song's own sound - leaves the draft the chat's: its card keeps
+  // Before, Draft and Keep, and the DSP page lists it. It used to be let go
+  // there, and a song changing took the draft and every way back to it
+  // (2026-12-09). Picked again from that list, it is the one heard.
   const { presetId } = useDspSettings();
   useEffect(() => {
     const { kept, hearing } = readSoundChat();
-    if (
-      kept?.kind === 'draft' &&
-      hearing === 'draft' &&
-      !isSoundDraftId(presetId)
-    ) {
-      keepSoundPlaying(undefined);
+    if (kept?.kind !== 'draft') {
+      return;
+    }
+    const heard = isSoundDraftId(presetId) ? 'draft' : 'before';
+    if (heard !== hearing) {
+      setSoundHearing(heard);
     }
   }, [presetId]);
 

@@ -44,7 +44,10 @@ import {
 import { removeOwnPreset } from '../eq/ownPresets/ownPresetRemoval';
 import { editedPresetName } from '../eq/ownPresets/presetEditSession';
 import type { ErrorDescription } from '../../common/errors';
-import { isSoundDraftId } from '../../common/soundChat/soundChat';
+import {
+  SOUND_DRAFT_ID,
+  isSoundDraftId,
+} from '../../common/soundChat/soundChat';
 import MenuIcon from '../icons/MenuIcon';
 import {
   closeSoundChat,
@@ -97,7 +100,7 @@ const DspChainPresetBar = ({
     refreshUserPresets,
     favourites,
     setFavourites,
-  } = useDspChainEntries(scope);
+  } = useDspChainEntries(scope, true);
 
   const { apply: selectPreset, selecting } = useDspPresetSelection(
     settings,
@@ -243,7 +246,7 @@ const DspChainPresetBar = ({
               setFavourites(toggleFavouriteDspPreset(id, ordered)),
             addLabel: t('library.playlist.addToFavorites'),
             removeLabel: t('library.playlist.removeFromFavorites'),
-            exclude: [NONE_CHAIN_ID],
+            exclude: [NONE_CHAIN_ID, SOUND_DRAFT_ID],
           }}
           activeId={settings.presetId}
           onPick={applyPreset}

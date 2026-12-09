@@ -138,6 +138,7 @@ const soundChat = {
   'soundChat.mode.tuneHint': 'Изменения звука, который играет сейчас',
   'soundChat.pin.output': 'Выход, как он звучит сейчас',
   'soundChat.pin.outputHint': 'Что бы ни играло, не одна песня',
+  'soundChat.draft.listed': 'Создан здесь, ещё не сохранён',
 } as const;
 
 export default soundChat;

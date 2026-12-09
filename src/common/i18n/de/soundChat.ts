@@ -142,6 +142,7 @@ const soundChat = {
   'soundChat.mode.tuneHint': 'Änderungen am Klang, der gerade läuft',
   'soundChat.pin.output': 'Die Ausgabe, wie sie jetzt klingt',
   'soundChat.pin.outputHint': 'Was auch läuft, kein einzelner Song',
+  'soundChat.draft.listed': 'Hier erstellt, noch nicht behalten',
 } as const;
 
 export default soundChat;
