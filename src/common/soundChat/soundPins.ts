@@ -16,6 +16,7 @@
 export const SOUND_PIN_KINDS = [
   'library',
   'playing',
+  'output',
   'preset',
   'genre',
   'artist',
@@ -27,12 +28,18 @@ export interface ISoundPin {
   kind: TSoundPinKind;
   /** What it is called, as the member sees it and the assistant reads it. */
   name: string;
+  /**
+   * A Library song's own id: the file it is, whatever is playing by the
+   * time the assistant gets to it. Only a song of the Library has one.
+   */
+  id?: string;
 }
 
 /** What each kind is called in the line the assistant reads. */
 const WORDS: Record<TSoundPinKind, string> = {
   library: 'song',
   playing: 'playing',
+  output: 'output',
   preset: 'preset',
   genre: 'genre',
   artist: 'artist',
@@ -46,6 +53,7 @@ const WORDS: Record<TSoundPinKind, string> = {
 const ALIASES: Record<TSoundPinKind, readonly string[]> = {
   library: ['library', 'library-sound', 'song', 'track'],
   playing: ['playing', 'now', 'current'],
+  output: ['output', 'out', 'live'],
   preset: ['preset', 'presets'],
   genre: ['genre', 'gendre', 'style'],
   artist: ['artist', 'band'],
@@ -67,18 +75,62 @@ export const withPin = (
   pins: readonly ISoundPin[],
   pin: ISoundPin,
 ): ISoundPin[] => {
-  const next = { kind: pin.kind, name: cleanPinName(pin.name) };
+  const next: ISoundPin = {
+    kind: pin.kind,
+    name: cleanPinName(pin.name),
+    ...(pin.id ? { id: pin.id } : {}),
+  };
   if (!next.name || pins.some((one) => samePin(one, next))) {
     return [...pins];
   }
   return [...pins, next].slice(-SOUND_PINS_MAX);
 };
 
+/** An id as one word of the line: nothing in it that ends the word. */
+const idWord = (id: string): string => id.replace(/[^\w.:-]/g, '');
+
+/**
+ * One pin as the assistant reads it. A Library song carries its id, so the
+ * file measured is the one pinned; the output has no name, being whatever
+ * comes out.
+ */
+const pinWord = (pin: ISoundPin): string => {
+  if (pin.kind === 'output') {
+    return '@output';
+  }
+  const named = `@${WORDS[pin.kind]} "${cleanPinName(pin.name)}"`;
+  return pin.id && idWord(pin.id) ? `${named} id:${idWord(pin.id)}` : named;
+};
+
 /** The pins as the first line of a message, or nothing with none. */
 export const pinsLine = (pins: readonly ISoundPin[]): string =>
-  pins
-    .map((pin) => `@${WORDS[pin.kind]} "${cleanPinName(pin.name)}"`)
-    .join('  ');
+  pins.map(pinWord).join('  ');
+
+const plain = (words: string): string =>
+  cleanPinName(words)
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+
+/**
+ * Whether what is playing is the song a pin named: its title in the pin's
+ * words, and its artist too where the pin has more than the title. Names
+ * are compared as words, so a dash or a comma written another way is the
+ * same song.
+ */
+export const isPinnedSong = (
+  pinned: string,
+  playing: { title: string; artist?: string },
+): boolean => {
+  const wanted = plain(pinned);
+  const title = plain(playing.title);
+  if (!wanted || !title || !wanted.includes(title)) {
+    return false;
+  }
+  const rest = wanted.replace(title, ' ').trim();
+  const artist = plain(playing.artist ?? '');
+  return !rest || !artist || rest.includes(artist) || artist.includes(rest);
+};
 
 /**
  * What a draft starts from when it is a new preset: nothing. The word the

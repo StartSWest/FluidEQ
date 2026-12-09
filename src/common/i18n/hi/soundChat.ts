@@ -135,6 +135,8 @@ const soundChat = {
   'soundChat.mode.tune': 'जो बज रहा है उसे ट्यून करें',
   'soundChat.mode.newHint': 'आप जो बताएँ उसके लिए शून्य से बना नया प्रीसेट',
   'soundChat.mode.tuneHint': 'अभी बज रही ध्वनि में बदलाव',
+  'soundChat.pin.output': 'आउटपुट, जैसा अभी सुनाई देता है',
+  'soundChat.pin.outputHint': 'जो भी बजे, कोई एक गाना नहीं',
 } as const;
 
 export default soundChat;

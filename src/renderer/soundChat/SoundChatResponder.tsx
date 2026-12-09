@@ -20,7 +20,11 @@ import {
   useLiveAudioControl,
   useLiveAudioFrames,
 } from '../audio/LiveAudioContext';
-import { SOUND_NEW_START } from '../../common/soundChat/soundPins';
+import {
+  SOUND_NEW_START,
+  isPinnedSong,
+} from '../../common/soundChat/soundPins';
+import { useNowPlayingIdentity } from '../audio/nowPlayingIdentity';
 import {
   NONE_CHAIN_ID,
   dspPresetName,
@@ -83,6 +87,15 @@ const BAND_TYPES = {
 const no = (reason: string): TSoundAnswer => ({ ok: false, reason });
 const yes = (value: unknown): TSoundAnswer => ({ ok: true, value });
 
+/**
+ * What is playing, as the window knows it now: read while a listening is
+ * under way, which a render's own copy would not follow.
+ */
+let playingNow: { title: string; artist?: string } | undefined;
+
+const namedAs = (song: { title: string; artist?: string }): string =>
+  song.artist ? `${song.title} — ${song.artist}` : song.title;
+
 /** Set while the output is being listened to; its Cancel flips it. */
 let listening: { cancelled: boolean } | undefined;
 
@@ -110,6 +123,18 @@ const SoundChatResponder = () => {
   const status = useKnownAudioEngineStatus();
   const frames = useLiveAudioFrames();
   const { claim } = useLiveAudioControl();
+  const { identity: playingIdentity, isPlaying } = useNowPlayingIdentity();
+  const playingTitle = isPlaying ? playingIdentity?.title : undefined;
+  const playingArtist = isPlaying ? playingIdentity?.artist : undefined;
+  useEffect(() => {
+    playingNow =
+      playingTitle === undefined
+        ? undefined
+        : {
+            title: playingTitle,
+            ...(playingArtist ? { artist: playingArtist } : {}),
+          };
+  }, [playingTitle, playingArtist]);
 
   const words = (): ISoundDraftWords => ({
     on: t('soundChat.row.on'),
@@ -190,7 +215,19 @@ const SoundChatResponder = () => {
     return yes({ card, kept: next });
   };
 
-  const live = async (seconds: number): Promise<TSoundAnswer> => {
+  const live = async (
+    seconds: number,
+    song: string | undefined,
+  ): Promise<TSoundAnswer> => {
+    // A listening for a pinned song hears that song or nothing: the Library
+    // moves on to the next one while the assistant works (Ivan, 2026-12-09:
+    // "I reference song A ... then the lib started to play next song B").
+    const first = playingNow;
+    if (song && first && !isPinnedSong(song, first)) {
+      return no(
+        `What is playing now is "${namedAs(first)}", not the pinned "${song}". Do not listen to it in the pinned song's place. Tell the member, and ask them to play "${song}" again, or work from what is known of it and mark the draft "knowledge".`,
+      );
+    }
     const mine = { cancelled: false };
     listening = mine;
     const release = claim('display');
@@ -201,7 +238,18 @@ const SoundChatResponder = () => {
         onProgress: (done, total) =>
           setSoundProgress({ done, total, live: true }),
         isCancelled: () => mine.cancelled,
+        // The song a listening was for giving way to another ends it.
+        isOver: () =>
+          song !== undefined &&
+          playingNow !== undefined &&
+          !isPinnedSong(song, playingNow),
       });
+      if (!heard.ok && heard.reason === 'changed') {
+        return no(
+          `The song changed while listening: "${playingNow ? namedAs(playingNow) : 'another song'}" is playing now, not the pinned "${song ?? ''}". Nothing heard was kept. Tell the member, and ask them to play it again from its start, or work from what is known of it.`,
+        );
+      }
+      const last = playingNow;
       if (!heard.ok) {
         return no(
           heard.reason === 'silent'
@@ -212,12 +260,21 @@ const SoundChatResponder = () => {
       const card: ISoundMeasureCard = {
         card: 'measure',
         basis: 'heard',
-        title: t('soundChat.live.title'),
+        title: last ? last.title : t('soundChat.live.title'),
+        ...(last?.artist ? { artist: last.artist } : {}),
         figures: heard.figures,
       };
+      // With no song asked for, two songs may be in what was heard.
+      const moved =
+        first && last && namedAs(first) !== namedAs(last)
+          ? ` The song changed on the way: it began on "${namedAs(first)}".`
+          : '';
       return yes({
         ...card,
-        note: 'Heard at the output, after the profile playing: its Curve and filters are in it. spectrumDb is a shape, 31 third-octave bands from 20 Hz to 20 kHz anchored to the output meter; there is no loudness or true peak from a live listen.',
+        playing: last
+          ? namedAs(last)
+          : 'FluidEQ cannot tell which song this was: no player named it.',
+        note: `${song && !first ? 'FluidEQ could not tell what was playing, so this may not be the pinned song: say so. ' : ''}Heard at the output, after the profile playing: its Curve and filters are in it. spectrumDb is a shape, 31 third-octave bands from 20 Hz to 20 kHz anchored to the output meter; there is no loudness or true peak from a live listen.${moved}`,
       });
     } finally {
       release();
@@ -253,7 +310,7 @@ const SoundChatResponder = () => {
             );
       }
       case 'live':
-        return live(ask.seconds);
+        return live(ask.seconds, ask.song);
       case 'draft':
         return draftOf(ask);
       case 'playing': {

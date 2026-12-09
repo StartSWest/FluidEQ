@@ -12,6 +12,7 @@ import {
   withPin,
   withPins,
   withoutMention,
+  isPinnedSong,
 } from 'common/soundChat/soundPins';
 
 describe('an @ in the box', () => {
@@ -32,7 +33,9 @@ describe('an @ in the box', () => {
   });
 
   it('means the kinds its letters begin, and every kind with none', () => {
-    expect(pinKindsFor('')).toHaveLength(6);
+    expect(pinKindsFor('')).toHaveLength(7);
+    expect(pinKindsFor('output')).toEqual(['output']);
+    expect(pinKindsFor('current')).toEqual(['playing']);
     expect(pinKindsFor('library-sound')).toEqual(['library']);
     expect(pinKindsFor('presets')).toEqual(['preset']);
     expect(pinKindsFor('s')).toEqual(['library', 'genre', 'sound']);
@@ -84,5 +87,46 @@ describe('the pins of a message', () => {
       one,
     );
     expect(many).toHaveLength(SOUND_PINS_MAX);
+  });
+});
+
+describe('a reference stays the thing that was pinned', () => {
+  it('names a Library song by its own id, and the output by no name', () => {
+    expect(
+      pinsLine([
+        { kind: 'library', name: 'Peg — Steely Dan', id: 'a1b2-c3' },
+        { kind: 'output', name: 'The output, as it sounds now' },
+      ]),
+    ).toBe('@song "Peg — Steely Dan" id:a1b2-c3  @output');
+    // An id is one word of the line, whatever it was given as.
+    expect(pinsLine([{ kind: 'library', name: 'Peg', id: 'a b"c' }])).toBe(
+      '@song "Peg" id:abc',
+    );
+    expect(withPin([], { kind: 'library', name: 'Peg', id: 'x1' })).toEqual([
+      { kind: 'library', name: 'Peg', id: 'x1' },
+    ]);
+  });
+
+  it('knows the pinned song from the one that started after it', () => {
+    const pinned = 'Storm the Sorrow — Epica';
+    expect(
+      isPinnedSong(pinned, { title: 'Storm the Sorrow', artist: 'Epica' }),
+    ).toBe(true);
+    // Written another way by the player, it is the same song.
+    expect(
+      isPinnedSong(pinned, { title: 'storm the sorrow', artist: 'EPICA' }),
+    ).toBe(true);
+    expect(isPinnedSong(pinned, { title: 'Storm the Sorrow' })).toBe(true);
+    // The next song of the same artist is not it, nor the same title by another.
+    expect(isPinnedSong(pinned, { title: 'Unleashed', artist: 'Epica' })).toBe(
+      false,
+    );
+    expect(
+      isPinnedSong(pinned, { title: 'Storm the Sorrow', artist: 'Nightwish' }),
+    ).toBe(false);
+    expect(isPinnedSong('Peg', { title: 'Peg', artist: 'Steely Dan' })).toBe(
+      true,
+    );
+    expect(isPinnedSong('', { title: 'Peg' })).toBe(false);
   });
 });

@@ -131,6 +131,8 @@ const soundChat = {
   'soundChat.mode.tune': '調整正在播放的',
   'soundChat.mode.newHint': '依你說的參考，從零開始做一個新的預設組',
   'soundChat.mode.tuneHint': '在目前播放的聲音上做變更',
+  'soundChat.pin.output': '目前的輸出聲音',
+  'soundChat.pin.outputHint': '無論播放什麼，不限於一首歌',
 } as const;
 
 export default soundChat;

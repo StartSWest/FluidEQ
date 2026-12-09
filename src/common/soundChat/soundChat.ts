@@ -301,7 +301,12 @@ export type TSoundAskWhat =
   | { what: 'presets' }
   | { what: 'preset'; preset: string }
   | { what: 'genre'; genre: string }
-  | { what: 'live'; seconds: number }
+  | {
+      what: 'live';
+      seconds: number;
+      /** The pinned song this listening is for; refused when another plays. */
+      song?: string;
+    }
   | {
       what: 'draft';
       draft: unknown;

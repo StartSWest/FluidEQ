@@ -136,6 +136,8 @@ const soundChat = {
   'soundChat.mode.newHint':
     '指定した参考に合わせて、ゼロから作る新しいプリセット',
   'soundChat.mode.tuneHint': '今再生中の音への変更',
+  'soundChat.pin.output': '今の出力の音',
+  'soundChat.pin.outputHint': '再生中の音すべて。1 曲に限りません',
 } as const;
 
 export default soundChat;

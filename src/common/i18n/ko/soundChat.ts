@@ -134,6 +134,8 @@ const soundChat = {
   'soundChat.mode.tune': '재생 중인 소리 조정',
   'soundChat.mode.newHint': '말한 기준에 맞춰 처음부터 만드는 새 프리셋',
   'soundChat.mode.tuneHint': '지금 재생 중인 소리에 대한 변경',
+  'soundChat.pin.output': '지금 들리는 출력',
+  'soundChat.pin.outputHint': '무엇이 재생되든, 한 곡이 아닙니다',
 } as const;
 
 export default soundChat;

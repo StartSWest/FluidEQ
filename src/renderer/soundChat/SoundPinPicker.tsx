@@ -10,6 +10,7 @@ import {
 } from 'react';
 import type { TranslationKey } from '../../common/i18n/en';
 import type { ILibraryTrack } from '../../common/library/types';
+import type { ISongIdentity } from '../../common/songIdentity';
 import {
   mentionAtEnd,
   pinKindsFor,
@@ -42,9 +43,14 @@ const KINDS: Record<
     hint: 'soundChat.pin.libraryHint',
   },
   playing: {
-    icon: 'waveform',
+    icon: 'play',
     label: 'soundChat.pin.playing',
     hint: 'soundChat.pin.playingHint',
+  },
+  output: {
+    icon: 'volume',
+    label: 'soundChat.pin.output',
+    hint: 'soundChat.pin.outputHint',
   },
   preset: {
     icon: 'eqBars',
@@ -71,13 +77,17 @@ const KINDS: Record<
 export const SOUND_PIN_ICONS: Record<TSoundPinKind, MenuIconName> = {
   library: KINDS.library.icon,
   playing: KINDS.playing.icon,
+  output: KINDS.output.icon,
   preset: KINDS.preset.icon,
   genre: KINDS.genre.icon,
   artist: KINDS.artist.icon,
   sound: KINDS.sound.icon,
 };
 
-const SEARCH: Record<Exclude<TSoundPinKind, 'playing'>, TranslationKey> = {
+/** The kinds with a list or a name to give; the other two are pinned as they are. */
+type TListedKind = Exclude<TSoundPinKind, 'playing' | 'output'>;
+
+const SEARCH: Record<TListedKind, TranslationKey> = {
   library: 'soundChat.pin.searchLibrary',
   preset: 'soundChat.pin.searchPreset',
   genre: 'soundChat.pin.searchGenre',
@@ -104,6 +114,23 @@ export interface ISoundPinPickerHandle {
 const songName = (track: Pick<ILibraryTrack, 'title' | 'artist'>): string =>
   track.artist ? `${track.title} — ${track.artist}` : track.title;
 
+/** A Library identity's key is the word and the song's own id. */
+const LIBRARY_KEY = 'library:';
+
+/**
+ * The pin of what is playing. A song playing from the Library is a file:
+ * pinned as that file, it is measured whole and stays the reference when the
+ * next song starts (Ivan, 2026-12-09: "I reference song A ... then the lib
+ * started to play next song B"). What another program plays has no file
+ * here, and is pinned by its name.
+ */
+const pinOfPlaying = (identity: ISongIdentity): ISoundPin => {
+  const name = songName(identity);
+  return identity.source === 'library' && identity.key.startsWith(LIBRARY_KEY)
+    ? { kind: 'library', name, id: identity.key.slice(LIBRARY_KEY.length) }
+    : { kind: 'playing', name };
+};
+
 interface ISoundPinPickerProps {
   ref: Ref<ISoundPinPickerHandle>;
   draft: string;
@@ -121,8 +148,9 @@ export default function SoundPinPicker({
   const { t } = useTranslation();
   const { identity } = useNowPlayingIdentity();
   const playing = identity ? songName(identity) : undefined;
+  const playingPin = identity ? pinOfPlaying(identity) : undefined;
   /** The kind chosen, whose list is open; none while kinds are listed. */
-  const [kind, setKind] = useState<Exclude<TSoundPinKind, 'playing'>>();
+  const [kind, setKind] = useState<TListedKind>();
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   /** Opened from the Pin key, with no `@` in the box. */
@@ -194,9 +222,13 @@ export default function SoundPinPicker({
 
   const choose = (chosen: TSoundPinKind) => {
     if (chosen === 'playing') {
-      if (playing) {
-        pin({ kind: 'playing', name: playing });
+      if (playingPin) {
+        pin(playingPin);
       }
+      return;
+    }
+    if (chosen === 'output') {
+      pin({ kind: 'output', name: t('soundChat.pin.output') });
       return;
     }
     if (word !== undefined) {
@@ -237,7 +269,7 @@ export default function SoundPinPicker({
   }));
 
   const typed = query.trim();
-  const own = (made: Exclude<TSoundPinKind, 'playing'>): IRow[] =>
+  const own = (made: TListedKind): IRow[] =>
     typed
       ? [
           {
@@ -260,7 +292,7 @@ export default function SoundPinPicker({
               icon: KINDS.playing.icon,
               title: playing,
               hint: t('soundChat.pin.playing'),
-              pin: { kind: 'playing' as const, name: playing },
+              pin: playingPin ?? { kind: 'playing' as const, name: playing },
             },
           ]
         : []),
@@ -273,7 +305,11 @@ export default function SoundPinPicker({
               hint: [track.artist, track.album].filter(Boolean).join(' · '),
             }
           : {}),
-        pin: { kind: 'library' as const, name: songName(track) },
+        pin: {
+          kind: 'library' as const,
+          name: songName(track),
+          id: track.id,
+        },
       })),
     ];
   } else if (kind === 'preset' || kind === 'genre') {

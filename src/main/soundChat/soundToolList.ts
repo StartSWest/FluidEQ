@@ -98,8 +98,18 @@ const SPECS: Record<TSoundTool, TSpec> = {
     name: 'listen_live',
     title: 'Listen to what is playing',
     description:
-      'Measures what is coming out of the computer now, from any program, for up to 30 seconds: where its energy sits, band by band, at the output and so after the profile playing. Needs music playing; the member sees it listening and can stop it.',
-    inputSchema: { ...OBJECT, properties: { seconds: { type: 'number' } } },
+      'Measures what is coming out of the computer now, from any program, for up to 30 seconds: where its energy sits, band by band, at the output and so after the profile playing. The answer says what was playing. It hears whatever plays at that moment, which may no longer be the reference the member gave: for a pinned song, pass song. Needs music playing; the member sees it listening and can stop it.',
+    inputSchema: {
+      ...OBJECT,
+      properties: {
+        seconds: { type: 'number' },
+        song: {
+          type: 'string',
+          description:
+            'The pinned song this listening is for, as its @playing pin names it. FluidEQ then refuses when another song is playing, or when the song changes on the way. Leave it out only to hear the output as it is, whatever plays.',
+        },
+      },
+    },
     annotations: READS,
   },
   check_draft: {

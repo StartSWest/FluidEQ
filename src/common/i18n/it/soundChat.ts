@@ -140,6 +140,8 @@ const soundChat = {
   'soundChat.mode.newHint':
     'Un nuovo preset, costruito da zero per quello che nomini',
   'soundChat.mode.tuneHint': 'Modifiche al suono che sta suonando ora',
+  'soundChat.pin.output': 'L’uscita, così come suona ora',
+  'soundChat.pin.outputHint': 'Qualunque cosa suoni, non un brano',
 } as const;
 
 export default soundChat;

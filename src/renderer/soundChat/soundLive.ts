@@ -30,13 +30,15 @@ const ENOUGH_SECONDS = 5;
 
 export type TSoundHeard =
   | { ok: true; figures: ISoundFigures }
-  | { ok: false; reason: 'silent' | 'cancelled' };
+  | { ok: false; reason: 'silent' | 'cancelled' | 'changed' };
 
 export interface ISoundListenAsk {
   frames: ILiveFrameStore;
   seconds: number;
   onProgress(done: number, total: number): void;
   isCancelled(): boolean;
+  /** What was to be heard is no longer what plays: nothing heard is kept. */
+  isOver(): boolean;
 }
 
 /** The third-octave band a frequency falls in, or none outside them. */
@@ -50,6 +52,7 @@ export const listenToOutput = ({
   seconds,
   onProgress,
   isCancelled,
+  isOver,
 }: ISoundListenAsk): Promise<TSoundHeard> =>
   new Promise((resolve) => {
     const bands = new Float64Array(SOUND_BAND_HZ.length);
@@ -68,6 +71,10 @@ export const listenToOutput = ({
       last = now;
       if (isCancelled()) {
         resolve({ ok: false, reason: 'cancelled' });
+        return;
+      }
+      if (isOver()) {
+        resolve({ ok: false, reason: 'changed' });
         return;
       }
       const { graphPoints, outputLevels } = frames.read();

@@ -367,7 +367,12 @@ const createSoundTools = ({
       5,
       Math.min(typeof args.seconds === 'number' ? args.seconds : 20, 30),
     );
-    const answer = await ask({ what: 'live', seconds });
+    const song = typeof args.song === 'string' ? args.song.trim() : '';
+    const answer = await ask({
+      what: 'live',
+      seconds,
+      ...(song ? { song } : {}),
+    });
     if (!answer.ok) {
       return failed(answer.reason);
     }
