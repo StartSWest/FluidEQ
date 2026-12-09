@@ -43,6 +43,14 @@ export default {
   'gaming.save.resetHint':
     'Throws away this game’s tuning and starts again from the profile.',
   'gaming.save.rename': 'Rename this copy…',
+  'gaming.save.renameProfile': 'Rename {profile}…',
+  'gaming.save.renameProfileHint':
+    'Every game that starts from it shows the new name.',
+  'gaming.save.share': 'Share {profile}',
+  'gaming.save.shareHint': 'A link, a file, Community or the forum.',
+  'gaming.save.shareTuned':
+    'Shares {profile} as it is saved. This game’s tuning goes in once you update the profile.',
+  'gaming.save.back': 'Back',
   'gaming.save.delete': 'Delete this copy',
   'gaming.save.deleteHint':
     'Removes this game and its tuning. The profile stays as it is.',
@@ -68,6 +76,8 @@ export default {
     '{copy}: this game’s copy of {profile}. Tuned: {parts}. The profile itself is untouched.',
   'gaming.status.gone':
     'The profile this game started from was deleted. Its sound stays with this game; Save as a new profile keeps it as one again.',
+  'gaming.status.sameNamed':
+    '{copy}: same as the profile. Whatever you change here stays with this game; the profile itself never changes.',
   'gaming.status.same':
     'Same as the profile. Whatever you change here stays with this game; the profile itself never changes.',
   'gaming.rail.game': 'Game',

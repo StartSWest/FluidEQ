@@ -142,7 +142,11 @@ const GamingLabDrawing = () => {
                     onSaveNew={nothing}
                     onUpdate={nothing}
                     onReset={nothing}
-                    onRename={nothing}
+                    rename={{
+                      target: 'copy',
+                      current: profile.name,
+                      onRename: nothing,
+                    }}
                     onDelete={nothing}
                   />
                   <button type="button" className="button small">

@@ -37,6 +37,13 @@ export default {
   'gaming.save.reset': '重設為 {profile}',
   'gaming.save.resetHint': '捨棄這個遊戲的調整，從設定檔重新開始。',
   'gaming.save.rename': '重新命名此副本…',
+  'gaming.save.renameProfile': '重新命名 {profile}…',
+  'gaming.save.renameProfileHint': '從它開始的每個遊戲都會顯示新名稱。',
+  'gaming.save.share': '分享 {profile}',
+  'gaming.save.shareHint': '連結、檔案、社群或論壇。',
+  'gaming.save.shareTuned':
+    '依儲存時的樣子分享 {profile}。更新設定檔後，這個遊戲的調整才會包含在內。',
+  'gaming.save.back': '返回',
   'gaming.save.delete': '刪除此副本',
   'gaming.save.deleteHint': '移除這個遊戲及其調整。設定檔本身維持不變。',
   'gaming.edit.copy': '編輯 {profile} 的副本',
@@ -60,6 +67,8 @@ export default {
     '{copy}：這個遊戲的 {profile} 副本。已調整：{parts}。設定檔本身未被更動。',
   'gaming.status.gone':
     '這個遊戲所根據的設定檔已被刪除。它的聲音仍留在這個遊戲中；「另存為新設定檔」可以再次把它存為設定檔。',
+  'gaming.status.sameNamed':
+    '{copy}：與設定檔相同。您在這裡的任何變更都只屬於這個遊戲；設定檔本身永遠不會改變。',
   'gaming.status.same':
     '與設定檔相同。您在這裡的任何變更都只屬於這個遊戲；設定檔本身永遠不會改變。',
   'gaming.rail.game': '遊戲',

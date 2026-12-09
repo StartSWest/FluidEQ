@@ -367,6 +367,7 @@ const GamingProfilesView = ({
       {renaming && (
         <DspPresetSaveDialog
           existing={[]}
+          initialName={renaming.name}
           titleKey="gaming.profiles.renameTitle"
           hintKey="gaming.profiles.renameHint"
           placeholderKey="gaming.saveDialog.placeholder"

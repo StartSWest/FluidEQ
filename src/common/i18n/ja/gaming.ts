@@ -40,6 +40,14 @@ export default {
   'gaming.save.resetHint':
     'このゲームの調整を破棄して、プロファイルからやり直します。',
   'gaming.save.rename': 'このコピーの名前を変更…',
+  'gaming.save.renameProfile': '{profile} の名前を変更…',
+  'gaming.save.renameProfileHint':
+    'これをもとにしたすべてのゲームに新しい名前が表示されます。',
+  'gaming.save.share': '{profile} を共有',
+  'gaming.save.shareHint': 'リンク、ファイル、コミュニティ、フォーラム。',
+  'gaming.save.shareTuned':
+    '{profile} を保存されたとおりに共有します。このゲームの調整は、プロファイルを更新すると含まれます。',
+  'gaming.save.back': '戻る',
   'gaming.save.delete': 'このコピーを削除',
   'gaming.save.deleteHint':
     'このゲームとその調整を削除します。プロファイルはそのまま残ります。',
@@ -65,6 +73,8 @@ export default {
     '{copy}: このゲーム用の {profile} のコピー。調整済み: {parts}。プロファイル自体は変わっていません。',
   'gaming.status.gone':
     'このゲームの元のプロファイルは削除されました。音はこのゲームに残ります。「新しいプロファイルとして保存」で再びプロファイルにできます。',
+  'gaming.status.sameNamed':
+    '{copy}：プロファイルと同じです。ここで変えたものはこのゲームにだけ残り、プロファイル自体は変わりません。',
   'gaming.status.same':
     'プロファイルと同じです。ここで変えたものはこのゲームにだけ残り、プロファイル自体は変わりません。',
   'gaming.rail.game': 'ゲーム',

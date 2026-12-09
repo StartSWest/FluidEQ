@@ -29,6 +29,7 @@ import useOutputName from '../player/useOutputName';
 import { useFluidEqContext } from '../utils/FluidEqContext';
 import {
   deleteGameSound,
+  renameGamingProfile,
   resetGameSound,
   saveGamingProfile,
   updateGamingProfile,
@@ -106,6 +107,11 @@ const GamingGamePanel = ({
   // One of Yours this game started from, deleted since: nothing can be
   // updated, edited, reset to or compared with, so nothing offers to.
   const isGone = profile.kind === 'gone';
+  /** The saved one of Yours the game plays from, while it is still there. */
+  const own =
+    yoursId?.kind === 'yours'
+      ? yours.find((one) => one.id === yoursId.id)
+      : undefined;
   const [stage, setStage] = useState<TGamingStage>('footsteps');
   const [busy, setBusy] = useState(false);
   const copySound = useGameCopySound(game.id, profileId, isLoaded);
@@ -246,7 +252,7 @@ const GamingGamePanel = ({
             <GamingSaveMenu
               gameName={game.name}
               profileName={profile.name}
-              isYours={!isGone && yoursId?.kind === 'yours'}
+              isYours={own !== undefined}
               // While a copy is open its bar is the way to keep it or not.
               isBusy={busy || isEditing}
               onSaveNew={(name) =>
@@ -274,25 +280,51 @@ const GamingGamePanel = ({
               }
               onEdit={
                 isLoaded && !trying && !isGone
-                  ? (own) =>
+                  ? () =>
                       run(async () => {
+                        // One of Yours in place; a ready-made one, which
+                        // cannot change, as a copy that becomes one of Yours.
                         await profileEdit.begin({
                           gameId: game.id,
                           gameName: game.name,
                           name: own
-                            ? profile.name
+                            ? own.name
                             : t('eq.own.copyName', { name: profile.name }),
-                          ...(own && yoursId?.kind === 'yours'
-                            ? { yoursId: yoursId.id }
-                            : {}),
+                          ...(own ? { yoursId: own.id } : {}),
                         });
                         setStage('curve');
                       })
                   : undefined
               }
               onReset={isGone ? undefined : () => startFrom(profileId)}
-              onRename={(name) =>
-                updateGameProfile(game.id, { copyName: name })
+              rename={
+                own
+                  ? {
+                      target: 'profile',
+                      current: own.name,
+                      // The game's copy loses a name of its own with it:
+                      // two names for one sound is what made a rename look
+                      // like it did nothing (Ivan, 2026-12-08).
+                      onRename: (name) =>
+                        run(async () => {
+                          await renameGamingProfile(own.id, name);
+                          updateGameProfile(game.id, { copyName: undefined });
+                          sayGamingProfilesChanged();
+                        }),
+                    }
+                  : {
+                      target: 'copy',
+                      current: game.copyName ?? profile.name,
+                      onRename: (name) =>
+                        updateGameProfile(game.id, { copyName: name }),
+                    }
+              }
+              // Not while somebody's profile is tried: the head names that
+              // one, and Share would send the game's own.
+              share={
+                own && !trying
+                  ? { profile: own, isTuned: tuned.length > 0 }
+                  : undefined
               }
               onDelete={() =>
                 run(async () => {

@@ -40,6 +40,14 @@ export default {
   'gaming.save.resetHint':
     'Butta via la regolazione di questo gioco e riparte dal profilo.',
   'gaming.save.rename': 'Rinomina questa copia…',
+  'gaming.save.renameProfile': 'Rinomina {profile}…',
+  'gaming.save.renameProfileHint':
+    'Ogni gioco che parte da questo mostra il nuovo nome.',
+  'gaming.save.share': 'Condividi {profile}',
+  'gaming.save.shareHint': 'Un link, un file, la Community o il forum.',
+  'gaming.save.shareTuned':
+    'Condivide {profile} così com’è salvato. La regolazione di questo gioco entra solo quando aggiorni il profilo.',
+  'gaming.save.back': 'Indietro',
   'gaming.save.delete': 'Elimina questa copia',
   'gaming.save.deleteHint':
     'Toglie questo gioco e la sua regolazione. Il profilo resta com’è.',
@@ -65,6 +73,8 @@ export default {
     '{copy}: la copia di {profile} di questo gioco. Regolato: {parts}. Il profilo in sé resta intatto.',
   'gaming.status.gone':
     'Il profilo da cui è partito questo gioco è stato eliminato. Il suo suono resta a questo gioco; Salva come nuovo profilo lo rende di nuovo un profilo.',
+  'gaming.status.sameNamed':
+    '{copy}: uguale al profilo. Quello che cambi qui resta a questo gioco; il profilo in sé non cambia mai.',
   'gaming.status.same':
     'Uguale al profilo. Quello che cambi qui resta a questo gioco; il profilo in sé non cambia mai.',
   'gaming.rail.game': 'Gioco',

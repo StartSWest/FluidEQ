@@ -37,6 +37,13 @@ export default {
   'gaming.save.reset': '重置为 {profile}',
   'gaming.save.resetHint': '丢弃这个游戏的调整，从配置重新开始。',
   'gaming.save.rename': '重命名此副本…',
+  'gaming.save.renameProfile': '重命名 {profile}…',
+  'gaming.save.renameProfileHint': '从它开始的每个游戏都会显示新名称。',
+  'gaming.save.share': '分享 {profile}',
+  'gaming.save.shareHint': '链接、文件、社区或论坛。',
+  'gaming.save.shareTuned':
+    '按保存时的样子分享 {profile}。更新配置后，这个游戏的调整才会包含在内。',
+  'gaming.save.back': '返回',
   'gaming.save.delete': '删除此副本',
   'gaming.save.deleteHint': '移除这个游戏及其调整。配置本身保持不变。',
   'gaming.edit.copy': '编辑 {profile} 的副本',
@@ -60,6 +67,8 @@ export default {
     '{copy}：这个游戏的 {profile} 副本。已调整：{parts}。配置本身未被改动。',
   'gaming.status.gone':
     '这个游戏所基于的配置已被删除。它的声音仍留在这个游戏中；“另存为新配置”可以再次把它存为配置。',
+  'gaming.status.sameNamed':
+    '{copy}：与配置相同。你在这里的任何更改都只属于这个游戏；配置本身永远不会改变。',
   'gaming.status.same':
     '与配置相同。你在这里的任何更改都只属于这个游戏；配置本身永远不会改变。',
   'gaming.rail.game': '游戏',

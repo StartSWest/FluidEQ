@@ -40,6 +40,14 @@ export default {
   'gaming.save.resetHint':
     '이 게임의 조정을 버리고 프로필에서 다시 시작합니다.',
   'gaming.save.rename': '이 복사본 이름 바꾸기…',
+  'gaming.save.renameProfile': '{profile} 이름 바꾸기…',
+  'gaming.save.renameProfileHint':
+    '이 프로필에서 시작한 모든 게임에 새 이름이 표시됩니다.',
+  'gaming.save.share': '{profile} 공유',
+  'gaming.save.shareHint': '링크, 파일, 커뮤니티 또는 포럼.',
+  'gaming.save.shareTuned':
+    '{profile}을(를) 저장된 그대로 공유합니다. 이 게임의 조정은 프로필을 업데이트해야 들어갑니다.',
+  'gaming.save.back': '뒤로',
   'gaming.save.delete': '이 복사본 삭제',
   'gaming.save.deleteHint':
     '이 게임과 그 조정을 지웁니다. 프로필은 그대로 남습니다.',
@@ -65,6 +73,8 @@ export default {
     '{copy}: 이 게임용 {profile} 복사본. 조정됨: {parts}. 프로필 자체는 그대로입니다.',
   'gaming.status.gone':
     '이 게임이 시작한 프로필이 삭제되었습니다. 소리는 이 게임에 그대로 남고, 새 프로필로 저장하면 다시 프로필이 됩니다.',
+  'gaming.status.sameNamed':
+    '{copy}: 프로필과 같습니다. 여기서 바꾼 것은 이 게임에만 남고, 프로필 자체는 절대 바뀌지 않습니다.',
   'gaming.status.same':
     '프로필과 같습니다. 여기서 바꾼 것은 이 게임에만 남고, 프로필 자체는 절대 바뀌지 않습니다.',
   'gaming.rail.game': '게임',

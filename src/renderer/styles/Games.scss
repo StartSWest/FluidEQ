@@ -315,6 +315,76 @@ SPDX-License-Identifier: GPL-3.0-or-later
   background: $menu-rule;
 }
 
+// A share item and the rule above it, laid out as the list's own rows.
+.gaming-save__group {
+  display: grid;
+  gap: 2px;
+}
+
+// Share opens its list in place: the arrow at the row's end says so, at the
+// first line like the icon before it.
+.gaming-save__icon.is-way-in {
+  margin-left: auto;
+}
+
+// The way back is the share list's heading: the profile's name, so the
+// reader knows what is going out, with the arrow that leads back before it.
+.gaming-save__back {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-bottom: 2px;
+  padding: 8px 10px;
+  border: 0;
+  border-bottom: 1px solid $menu-rule;
+  border-radius: $radius-s $radius-s 0 0;
+  background: none;
+  color: $text-primary;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  .gaming-save__icon {
+    margin-top: 0;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: $fill-hover;
+  }
+}
+
+.gaming-save__back-title {
+  overflow: hidden;
+  font-size: $text-body;
+  font-weight: $weight-semibold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gaming-save__note,
+.gaming-save__said {
+  margin: 0;
+  padding: 6px 10px;
+  font-size: $text-small;
+  line-height: 1.35;
+}
+
+.gaming-save__note {
+  color: $text-faint;
+}
+
+// What a press came to, at the list's foot, where the reader still is.
+.gaming-save__said {
+  border-top: 1px solid $menu-rule;
+  color: $text-muted;
+
+  &.is-done {
+    color: $active-ink;
+  }
+}
+
 // ---- Adding a game ---------------------------------------------------------
 
 // Sized like every framed dialog, height included: with a width alone it

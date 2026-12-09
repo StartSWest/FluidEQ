@@ -40,6 +40,15 @@ export default {
   'gaming.save.resetHint':
     'Verwirft die Abstimmung dieses Spiels und beginnt wieder beim Profil.',
   'gaming.save.rename': 'Diese Kopie umbenennen…',
+  'gaming.save.renameProfile': '{profile} umbenennen…',
+  'gaming.save.renameProfileHint':
+    'Jedes Spiel, das davon ausgeht, zeigt den neuen Namen.',
+  'gaming.save.share': '{profile} teilen',
+  'gaming.save.shareHint':
+    'Ein Link, eine Datei, die Community oder das Forum.',
+  'gaming.save.shareTuned':
+    'Teilt {profile}, wie es gespeichert ist. Die Abstimmung dieses Spiels kommt erst hinein, wenn Sie das Profil aktualisieren.',
+  'gaming.save.back': 'Zurück',
   'gaming.save.delete': 'Diese Kopie löschen',
   'gaming.save.deleteHint':
     'Entfernt dieses Spiel und seine Abstimmung. Das Profil bleibt, wie es ist.',
@@ -65,6 +74,8 @@ export default {
     '{copy}: die Kopie dieses Spiels von {profile}. Angepasst: {parts}. Das Profil selbst bleibt unberührt.',
   'gaming.status.gone':
     'Das Profil, von dem dieses Spiel ausging, wurde gelöscht. Sein Klang bleibt bei diesem Spiel; „Als neues Profil speichern“ macht wieder ein Profil daraus.',
+  'gaming.status.sameNamed':
+    '{copy}: wie das Profil. Was Sie hier ändern, bleibt bei diesem Spiel; das Profil selbst ändert sich nie.',
   'gaming.status.same':
     'Wie das Profil. Was Sie hier ändern, bleibt bei diesem Spiel; das Profil selbst ändert sich nie.',
   'gaming.rail.game': 'Spiel',

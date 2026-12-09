@@ -32,6 +32,12 @@ interface IDspPresetSaveDialogProps {
    * and the dialog says that.
    */
   takenText?: (name: string) => string;
+  /**
+   * The name a rename starts from, selected so typing replaces it and an
+   * arrow key keeps it: a rename that opened empty made the listener type
+   * the whole name again to change a letter.
+   */
+  initialName?: string;
   onSave: (name: string) => void;
   onClose: () => void;
 }
@@ -52,11 +58,12 @@ const DspPresetSaveDialog = ({
   placeholderKey,
   nameMax,
   takenText,
+  initialName = '',
   onSave,
   onClose,
 }: IDspPresetSaveDialogProps) => {
   const { t } = useTranslation();
-  const [name, setName] = useState('');
+  const [name, setName] = useState(initialName);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Escape reads whichever `onClose` is current, and the name field is focused
@@ -71,6 +78,7 @@ const DspPresetSaveDialog = ({
 
   useEffect(() => {
     inputRef.current?.focus();
+    inputRef.current?.select();
     const onKey = (event: KeyboardEvent) => closeOnEscape(event);
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

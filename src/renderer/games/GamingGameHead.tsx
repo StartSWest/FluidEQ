@@ -264,7 +264,11 @@ export const GamingGameStatus = ({
     // over a copy of a deleted one named a profile nobody can open.
     status = t('gaming.status.gone');
   } else if (tuned.length === 0) {
-    status = t('gaming.status.same');
+    // A name given to the copy is said here too: kept for the tuned line
+    // alone, a rename showed nothing until something was tuned.
+    status = copyName
+      ? t('gaming.status.sameNamed', { copy: copyName })
+      : t('gaming.status.same');
   } else if (copyName) {
     status = t('gaming.status.tunedNamed', {
       copy: copyName,
