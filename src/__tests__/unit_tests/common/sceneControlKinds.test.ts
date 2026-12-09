@@ -57,10 +57,8 @@ const pack = (params: unknown[]) =>
     params,
   });
 
-// Contract 9 brought these controls; 11 (the whole spectrum) is the newest
-// the app speaks, and a contract-9 pack reads as it always did.
-it('speaks contract 9 and later', () => {
-  expect(SCENE_CONTRACT_VERSION).toBe(11);
+it('speaks contract 9', () => {
+  expect(SCENE_CONTRACT_VERSION).toBe(9);
 });
 
 describe('reading', () => {

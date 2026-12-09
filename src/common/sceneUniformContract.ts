@@ -38,14 +38,20 @@ import { uniformNameForColour } from './sceneColourControl';
  * `"type": "colour"` entry is a `uniform vec3 uColour_<id>` in linear light
  * (`sceneColourControl.ts`); a `"choice"` is a slider's uniform with named
  * options (`sceneChoice.ts`); and any control may say when the Studio shows
- * it (`sceneShowWhen.ts`). 10 is FluidWallpapers' overlays, which FluidEQ
- * does not draw yet: a pack's overlays are left out and its base plays. 11
- * added the whole spectrum, `uSpectrumFull`, its eased twin
- * `uSpectrumFullSlow` and `uSpectrumFullData` (`sceneSpectrumFull.ts`), from
- * 10 Hz to wherever the measurement stops;
- * `uSpectrum` keeps its 20 Hz to 20 kHz byte for byte.
+ * it (`sceneShowWhen.ts`).
+ *
+ * One numbering for FluidEQ and FluidWallpapers, each number adding one
+ * thing, and this says what FluidEQ draws IN FULL: it stays 9 until
+ * everything up to a higher number is here. 10 is FluidWallpapers' overlays,
+ * which FluidEQ does not draw yet (a pack's overlays are left out and its
+ * base plays). FluidEQ already provides 11 - the whole spectrum,
+ * `uSpectrumFull`, its eased twin `uSpectrumFullSlow` and `uSpectrumFullData`
+ * (`sceneSpectrumFull.ts`), 10 Hz to wherever the measurement stops, and the
+ * world formulas `specFull` and `slowFull` - while `uSpectrum` keeps its
+ * 20 Hz to 20 kHz byte for byte. Agreed with FluidWallpapers' coordinator on
+ * 2026-12-09.
  */
-export const SCENE_CONTRACT_VERSION = 11;
+export const SCENE_CONTRACT_VERSION = 9;
 
 /**
  * Texture widths. The 320 log-spaced spectrum points resample to 512 texels;
