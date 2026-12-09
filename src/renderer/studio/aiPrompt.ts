@@ -22,7 +22,6 @@ import {
 import { LIGHT_FRAME_MS } from 'common/studioAgent';
 import { STUDIO_NOTES_CONTRACT } from 'common/studioNotes';
 import { MAX_VERSION_NOTE } from 'common/sceneVersionNote';
-import type { TranslationKey } from 'common/i18n';
 import { CONTROLS_SECTION } from './aiPromptControls';
 import { connectSection, type IPromptConnection } from './aiPromptConnect';
 import { AIM_HIGH, HELPERS, QUICK_TO_BUILD } from './aiPromptCraft';
@@ -527,24 +526,6 @@ ${QUICK_TO_BUILD}${HELPERS}${referenceIn(reach, ARTWORK_REFERENCE)}${referenceIn
   WORLD_REFERENCE,
 )}${skillsSection(reach)}${referenceIn(reach, AMBIENT_REFERENCE)}
 MY IDEA:`;
-
-/**
- * One-tap starters: a label for the chip, and the idea it appends. Graph
- * scenes, FluidEQ's speciality (`aiPromptGraphCraft.ts`): three that are
- * the graph itself and three places whose subject is the spectrum on the
- * grid. They suggest; the member still writes whatever they like.
- */
-export const AI_IDEAS: ReadonlyArray<{
-  label: TranslationKey;
-  idea: TranslationKey;
-}> = [
-  { label: 'studio.idea.line.label', idea: 'studio.idea.line.text' },
-  { label: 'studio.idea.columns.label', idea: 'studio.idea.columns.text' },
-  { label: 'studio.idea.ridge.label', idea: 'studio.idea.ridge.text' },
-  { label: 'studio.idea.city.label', idea: 'studio.idea.city.text' },
-  { label: 'studio.idea.sea.label', idea: 'studio.idea.sea.text' },
-  { label: 'studio.idea.fire.label', idea: 'studio.idea.fire.text' },
-];
 
 /**
  * The prompt with an idea written after its last line; with `connection`,

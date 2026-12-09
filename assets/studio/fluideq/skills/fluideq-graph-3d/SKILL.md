@@ -109,18 +109,34 @@ of two lines in the point's x and height, so they solve in one step:
   never shrink under a sliver.
 - Nothing lifts a height off its line: no gain, tilt, curve, beat or random
   height of its own. A "response" stays at sensitivity 1 and threshold 0.
+  The graph's analyser slope tips the spectrum the world hears (its View
+  menu, up to 6 dB an octave about 1 kHz): draw every reading as it comes,
+  and never assume the bass is the loud end.
+
+## The row runs on past the axis
+
+The axis's two points are 20 Hz and 20 kHz, the ends of the spectrum, and
+the graph draws wider: 10 Hz to 20 kHz on its usual span, 10 Hz to 30 kHz at
+its widest. Whatever carries the music stops at the axis's ends only if you
+stop it there, and then the listener's graph starts with an empty strip.
+Carry it on: more columns past both points, a line that runs on to the
+panel's sides, each reading the end band (spec(u) and the textures hold
+their edge's value past 0 and 1), a little lower the further out if you
+like. check_grid fails a world whose row stops at the axis (STOPS AT 20 Hz).
 
 ## A row of columns on the grid's frequencies
 
-Columns a third of an octave wide, at the standard centres from 25 Hz to
-16 kHz, put a column under 50 Hz, 100 Hz, 1 kHz and every other line of the
-grid. Their centres are evenly spaced in octaves, so a "line" layout lays
-them exactly - but a line layout puts its first and last copies AT "from"
-and "to", so it runs from the first centre to the last, never from axis end
-to axis end. On an axis from x = A to x = B, the 29 centres run from
-A + (B - A) x 0.0311651 to A + (B - A) x 0.967703, and copy u (0..1 along
-the set) is the frequency 0.0311651 + 0.936538 x u along the spectrum. For
-the axis above:
+Columns a third of an octave wide, at the standard centres, put a column
+under 50 Hz, 100 Hz, 1 kHz and every other line of the grid: 29 from 25 Hz
+to 16 kHz carry the spectrum, and four under it (10, 12.5, 16 and 20 Hz)
+and three over it (20, 25 and 31.5 kHz) carry the row on to the plot's ends,
+on the end bands. Their centres are evenly spaced in octaves, so a "line"
+layout lays them exactly - but a line layout puts its first and last copies
+AT "from" and "to", so it runs from the first centre to the last, never from
+axis end to axis end. On an axis from x = A to x = B, the 36 centres run
+from A + (B - A) x -0.1026322 to A + (B - A) x 1.0680400, and copy u (0..1
+along the set) is the frequency -0.1026322 + 1.170672 x u along the
+spectrum. For the axis above:
 
     "materials": {
       "column": { "kind": "physical", "colour": "#0e1626", "roughness": 0.18,
@@ -137,17 +153,17 @@ the axis above:
         "rotation": [-1.5708, 0, 0], "receiveShadow": true },
       { "type": "instances", "name": "Columns", "material": "column",
         "geometry": { "kind": "box", "size": [0.42, 1, 0.42] },
-        "layout": { "kind": "line", "count": 29,
-                    "from": [-7.50136, 0, 0], "to": [7.48325, 0, 0] },
+        "layout": { "kind": "line", "count": 36,
+                    "from": [-9.64212, 0, 0], "to": [9.08864, 0, 0] },
         "instance": {
-          "position": ["x", "decay(max(spec(0.0311651 + 0.936538 * u - 0.01), max(spec(0.0311651 + 0.936538 * u), spec(0.0311651 + 0.936538 * u + 0.01))), 0.12)", "z"],
+          "position": ["x", "decay(max(spec(-0.1026322 + 1.170672 * u - 0.01), max(spec(-0.1026322 + 1.170672 * u), spec(-0.1026322 + 1.170672 * u + 0.01))), 0.12)", "z"],
           "colour": { "hsl": ["0.6 - 0.42 * u", 0.85, 0.55] } } },
       { "type": "instances", "name": "Peaks", "material": "peak",
         "geometry": { "kind": "box", "size": [0.42, 0.05, 0.42] },
-        "layout": { "kind": "line", "count": 29,
-                    "from": [-7.50136, 0, 0], "to": [7.48325, 0, 0] },
+        "layout": { "kind": "line", "count": 36,
+                    "from": [-9.64212, 0, 0], "to": [9.08864, 0, 0] },
         "instance": {
-          "position": ["x", "decay(max(spec(0.0311651 + 0.936538 * u - 0.01), max(spec(0.0311651 + 0.936538 * u), spec(0.0311651 + 0.936538 * u + 0.01))), 0.8)", "z"] } }
+          "position": ["x", "decay(max(spec(-0.1026322 + 1.170672 * u - 0.01), max(spec(-0.1026322 + 1.170672 * u), spec(-0.1026322 + 1.170672 * u + 0.01))), 0.8)", "z"] } }
     ]
 
 Each copy is lifted by its level, 0..1, which only a formula can keep (its
@@ -160,7 +176,7 @@ on its frequency's line all the way up (the recipes are the ones above):
       // Only the columns wear this material, and they are instances.
       vec4 origin = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
       float level = origin.y;
-      float u = 0.0311651 + 0.0334478 * floor(v.instance.z + 0.5);
+      float u = -0.1026322 + 0.0334478 * floor(v.instance.z + 0.5);
       vec2 top = graphPoint(u, level, origin.z, vec2(origin.x, 0.04 + 5.5 * level));
       float height = max(top.y, 0.04);
       float along = position.y + 0.5;                      // 0 at its foot, 1 at its top
@@ -173,7 +189,7 @@ on its frequency's line all the way up (the recipes are the ones above):
     vec3 worldDisplace(vec3 position, vec3 normal, WorldVertex v) {
       vec4 origin = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
       float held = origin.y;
-      float u = 0.0311651 + 0.0334478 * floor(v.instance.z + 0.5);
+      float u = -0.1026322 + 0.0334478 * floor(v.instance.z + 0.5);
       vec2 rest = graphPoint(u, held, origin.z, vec2(origin.x, 0.12 + 5.5 * held));
       return position + vec3(rest.x - origin.x, rest.y - 0.025 - origin.y, 0.0);
     }
@@ -202,7 +218,7 @@ so it never flickers - with the copy's own colour as its light:
     // column.frag
     void worldSurface(inout vec4 colour, inout vec3 emissive, WorldSurface s) {
       float copy = floor(s.instance.z + 0.5);             // round: it arrives a hair off
-      float centre = 0.0311651 + 0.0334478 * copy;        // this column's frequency, as u
+      float centre = -0.1026322 + 0.0334478 * copy;        // this column's frequency, as u
       float level = texture(uSpectrumSlow, vec2(centre, 0.5)).r;
       float up = clamp(s.local.y + 0.5, 0.0, 1.0);        // 0 at its foot, 1 at its top
       float rim = smoothstep(0.42, 0.5, max(abs(s.local.x), abs(s.local.z)));
@@ -230,24 +246,26 @@ are formulas, which cannot solve them):
       "geometry": { "kind": "cylinder", "radius": 0.025, "tube": 0.025,
                     "size": [1, 1, 1], "segments": [6, 256], "open": true } }
 
-    // line.vert: the cylinder's length is the row, 20 Hz to 20 kHz.
+    // line.vert: the cylinder's length is the row, 10 Hz to 31.5 kHz: past
+    // 20 Hz and 20 kHz (t under 0 and over 1) it reads the edge's value.
     vec3 linePoint(float t) {
       float x = mix(-8.0, 8.0, t);
-      float level = clamp(textureLod(uSpectrumSlow, vec2(t, 0.5), 0.0).r, 0.0, 1.0);
+      float level = clamp(textureLod(uSpectrumSlow, vec2(clamp(t, 0.0, 1.0), 0.5), 0.0).r, 0.0, 1.0);
       vec2 p = graphPoint(t, level, 0.0, vec2(x, 0.06 + 5.5 * level));
       return vec3(p, 0.0);
     }
     vec3 worldDisplace(vec3 position, vec3 normal, WorldVertex v) {
-      float t = clamp(position.y + 0.5, 0.0, 1.0);
+      float t = mix(-0.1026322, 1.0680400, clamp(position.y + 0.5, 0.0, 1.0));
       vec3 here = linePoint(t);
-      vec3 along = normalize(linePoint(min(t + 0.004, 1.0)) - linePoint(max(t - 0.004, 0.0)));
+      vec3 along = normalize(linePoint(t + 0.004) - linePoint(t - 0.004));
       vec3 side = normalize(cross(along, vec3(0.0, 1.0, 0.0)));
       return here + cross(side, along) * position.x + side * position.z;
     }
 
 Read uSpectrumSlow, the eased spectrum, for a line: uSpectrum along 256
-rings is a comb that shimmers. A line drawn from 20 Hz to 20 kHz exactly
-never reaches past the grid's ends.
+rings is a comb that shimmers. The line runs from 10 Hz to 31.5 kHz (t from
+-0.1026322 to 1.0680400), on past the axis's ends to the plot's sides,
+level with its edge reading out there.
 
 ## The place round it
 
@@ -291,7 +309,7 @@ must pass).
 
 ## What it costs
 
-Two rows of 29 copies, each with a few formulas, a 512-segment ribbon and a
+Two rows of 36 copies, each with a few formulas, a 512-segment ribbon and a
 mirror cost well under the frame's budget. The mirror draws the world twice
 and glass (transmission) draws it again behind itself: columns that only
 look like glass - clearcoat, a dark body and an emissive rim - cost nothing

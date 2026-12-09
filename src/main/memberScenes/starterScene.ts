@@ -103,18 +103,18 @@ const STARTER_PARAMS = [
   {
     id: 'bars',
     names: {
-      en: 'Bar height',
-      es: 'Altura de las barras',
-      pt: 'Altura das barras',
-      fr: 'Hauteur des barres',
-      de: 'Höhe der Balken',
-      it: 'Altezza delle barre',
-      ru: 'Высота столбиков',
-      zh: '柱条的高度',
-      'zh-Hant': '柱條高度',
-      ko: '막대 높이',
-      ja: 'バーの高さ',
-      hi: 'बार की ऊँचाई',
+      en: 'Bar width',
+      es: 'Ancho de las barras',
+      pt: 'Largura das barras',
+      fr: 'Largeur des barres',
+      de: 'Breite der Balken',
+      it: 'Larghezza delle barre',
+      ru: 'Ширина столбиков',
+      zh: '柱条的宽度',
+      'zh-Hant': '柱條寬度',
+      ko: '막대 너비',
+      ja: 'バーの幅',
+      hi: 'बार की चौड़ाई',
     },
     min: 0,
     max: 1,
@@ -164,11 +164,14 @@ const STARTER_PARAMS = [
 
 /**
  * Falls eased over a quarter of a second: the analyser moves in 30 Hz steps,
- * and a light dropping to each one flickers.
+ * and a light dropping to each one flickers. Sensitivity 1 and threshold 0,
+ * so the spectrum the bars read is still on the graph's dB scale: a
+ * threshold of 0.04 cut the quiet end off it, and the grid check read the
+ * starter's bars squashed into a fifth of the scale.
  */
 const STARTER_RESPONSE = {
   sensitivity: 1,
-  threshold: 0.04,
+  threshold: 0,
   attack: 20,
   release: 260,
 };
@@ -278,6 +281,11 @@ export const starterManifest = (name: string, id: string) =>
       // Each bar of its spectrum stands over its frequency on the graph's
       // grid, on every panel and span.
       graph: true,
+      // The graph's dB scale from the horizon to just over the orb's middle:
+      // the bars stand on the floor and a 0 dB bar reaches the orb, as the
+      // skyline stood in front of the moon before its heights were the
+      // scale's.
+      spectrumRange: [0.26, 0.64],
       // The time of day first, as the Studio asks of every scene
       // (`sceneDaylight.ts`): the shader draws night at 0 and day at 100.
       params: [SCENE_DAYLIGHT_CONTROL, ...STARTER_PARAMS],

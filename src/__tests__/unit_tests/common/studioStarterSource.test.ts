@@ -48,6 +48,15 @@ const PULSE_2026_11_11 = fs.readFileSync(
   'utf8',
 );
 
+/** The starter from 2026-12-06, its bars stopping at 20 Hz. */
+const PULSE_2026_12_06 = fs.readFileSync(
+  path.join(
+    __dirname,
+    '../../data/read_only/studioStarter/pulse-2026-12-06.frag',
+  ),
+  'utf8',
+);
+
 const EARLIER = [PULSE_2026_10_24, PULSE_2026_11_09, PULSE_2026_11_11];
 
 describe('telling the starter from a scene somebody changed', () => {
@@ -58,8 +67,10 @@ describe('telling the starter from a scene somebody changed', () => {
   // A project made before the starter changed still holds the old text; its
   // labels still fit it and nobody has asked an AI about it yet.
   it('knows an earlier starter, untouched, as a starter too', () => {
-    expect(new Set([...EARLIER, STUDIO_STARTER_SOURCE]).size).toBe(4);
-    EARLIER.forEach((earlier) => {
+    expect(
+      new Set([...EARLIER, PULSE_2026_12_06, STUDIO_STARTER_SOURCE]).size,
+    ).toBe(5);
+    [...EARLIER, PULSE_2026_12_06].forEach((earlier) => {
       expect(isStarterSource(earlier)).toBe(true);
     });
   });
@@ -79,6 +90,8 @@ describe('telling the starter from a scene somebody changed', () => {
       expect(isRingStarterSource(earlier)).toBe(true);
     });
     expect(isRingStarterSource(STUDIO_STARTER_SOURCE)).toBe(false);
+    // The bars of 2026-12-06 are bars, untouched or not.
+    expect(isRingStarterSource(PULSE_2026_12_06)).toBe(false);
     expect(isRingStarterSource(PULSE_2026_11_11.replace('0.26', '0.27'))).toBe(
       false,
     );

@@ -122,10 +122,14 @@ A graph scene ("graph": true) is laid by the band, so each view moves its
 frequencies with the grid, and the views judge everything else:
 
 - **STANDARD** and **ULTRA WIDE**: the spectrum runs the band's whole width,
-  from 20 Hz to 20 kHz; on the ultra wide every bar is wider in pixels and
-  the line longer, so a line's thickness and a bar's gap, given in pixels,
-  stay as they were. The place round the graph - the floor, the hall, the
-  sky - carries on past both ends.
+  from 20 Hz to 20 kHz, and the graph itself runs past it - its usual span
+  starts at 10 Hz, an octave under the spectrum, and its widest ends at
+  30 kHz - so the line, the fill and the row of bars carry on to the
+  panel's sides on the edge's values, never stopping at r.x or r.y. On the
+  ultra wide every bar is wider in pixels and the line longer, so a line's
+  thickness and a bar's gap, given in pixels, stay as they were. The place
+  round the graph - the floor, the hall, the sky - carries on past both
+  ends.
 - **MOBILE**: the player's picture is narrower, so an octave is fewer
   pixels: bars at their fewest per octave, a line smoothed rather than
   spiky. Under the panel, the graph's floor or its reflection carries on

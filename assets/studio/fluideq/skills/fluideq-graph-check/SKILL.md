@@ -1,16 +1,18 @@
 ---
 name: fluideq-graph-check
-description: Proving a FluidEQ graph scene stands on the EQ grid and its dB scale - running check_grid, reading its nine places and the fix for each verdict across and in height. Load before you say a graph scene is done, whenever check_grid fails, and whenever the member says the bars miss the grid or the dB numbers, or lowering the wave or changing the span breaks it.
+description: Proving a FluidEQ graph scene stands on the EQ grid and its dB scale and fills the plot to its ends - running check_grid, reading its ten places and the fix for each verdict across, in height, at the edges and with the slope on. Load before you say a graph scene is done, whenever check_grid fails, and whenever the member says the bars miss the grid or the dB numbers, the scene stops at 20 Hz or leaves the side of the graph empty, or lowering the wave, changing the span or turning on the slope breaks it.
 ---
 
 # Proving a graph scene is on the grid and on its scale
 
 A graph scene is right when the grid measures it: a tone at 1 kHz lights the
 scene over the grid's 1 kHz line and nowhere else, on every panel and at
-every span, and the whole spectrum played at
+every span, with the analyser slope off or on; the whole spectrum played at
 -15 dB raises it to the -15 line of the dB scale beside the graph, with the
-wave full or lowered. That is measured, never judged from a picture, by
-check_grid - the same check FluidEQ runs before it publishes a graph scene.
+wave full or lowered; and the scene fills the plot to its ends, past the
+spectrum's 20 Hz and 20 kHz. That is measured, never judged from a picture,
+by check_grid - the same check FluidEQ runs before it publishes a graph
+scene.
 
 ## When to run it
 
@@ -30,14 +32,22 @@ It plays the scene pure tones at 50, 100, 200 and 500 Hz and 1, 2, 5 and
 10 kHz, one at a time, with the level and the bands held still, and finds
 where the picture lights up for each. Then it plays the whole spectrum at
 0, -15 and -30 dB, one level at a time, and finds how high the picture
-changed for each. It does both in nine places:
+changed for each, and how much of the plot past 20 Hz and 20 kHz changed
+with it. It does all of that in nine places:
 
 - the four panels a graph is drawn on - the EQ graph, the ultra-wide graph,
-  the Compact player's picture and full screen - at the graph's usual span;
-- the graph at each other span of its View menu;
+  the Compact player's picture and full screen - at the graph's usual span,
+  10 Hz to 20 kHz;
+- the graph at each other span of its View menu: 20 Hz to 20 kHz, 10 Hz to
+  30 kHz and 20 Hz to 16 kHz;
 - the EQ graph with the wave's height at half, standing on the bottom and
   lifted half way: the dB scale moves and shrinks with the wave, and the
   scene has to follow it.
+
+And a tenth: the tones again on the EQ graph with the analyser slope at 4.5
+dB an octave, which tips the spectrum the scene hears - 50 Hz about 19 dB
+quieter than with it off. Heights are not judged there: a level comes out
+tilted by design, and the flat places already hold the heights.
 
 Each tone passes when it lights within a sixth of an octave of its line, or
 within half the width it lit (a bar a third of an octave wide lights its
@@ -45,6 +55,11 @@ whole width), and never more than half an octave off. A tone within a third
 of an octave of a place's edge is not judged there. A level passes when the
 top of what rose for it - where the change falls to half, in three of four
 columns across the band's middle - is within 2 dB of its line on the scale.
+A strip past the spectrum - 10 Hz to 20 Hz on the usual span, 20 kHz to
+30 kHz on the widest - passes when at least half of its width moved with
+the music, each column by a quarter of what the band's middle moved or
+more: carried on at the edge's value it all moves, and a body that fades
+gently to the panel's side still moves most of it.
 
 ## Reading what it says
 
@@ -95,6 +110,27 @@ Heights, each level with the dB it stood at:
   reading, or scenery that answers the spectrum standing over the graph at
   one level - a creature or a lamp glowing with the spectrum's average over
   a range lights with every level played.
+
+Edges, each strip with how much of it moved:
+
+- STOPS AT 20 Hz (or 20 kHz) - only so much of the strip past the spectrum
+  moves with the music. The scene tests u < 0.0 or u > 1.0 and returns its
+  background, discards there, fades its body or its line to nothing at the
+  band's ends, or lays its bars only from 20 Hz to 20 kHz. Carry the body,
+  the floor and the line on to the panel's sides: read the spectrum at
+  clamp(u, 0.0, 1.0) so the line runs on level with its edge, or ease it
+  down gently towards the side; let the row of bars go on past the band, each
+  bar out there on the edge's value (fluideq-graph, The panel is wider than
+  the spectrum). In a world, more copies past the axis's two points.
+- could not be read - nothing rose in the band itself; fix the heights first.
+
+With the slope on (the tenth place):
+
+- a tone that lit nothing, or lit off its line, only there - the scene does
+  not draw the spectrum as it comes: a threshold, a gate, a floor or a curve
+  of its own hides the bass once the slope lets it down, or a scale of its
+  own stretches the treble once the slope lifts it. Draw every reading as it
+  comes, and never assume a flat spectrum.
 
 And the patterns across places, which check_grid names as well:
 

@@ -4,19 +4,26 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { MAX_GAIN, MIN_GAIN } from 'common/constants';
 import {
   BAND_OCTAVES,
+  spectrumHzAt,
   spectrumU,
   type IGridToneReading,
   type TGridRect,
 } from 'common/sceneGridCheck';
+import type { IGridEdgeStrip } from 'common/sceneGridEdges';
 import { levelFraction } from 'common/sceneGridHeights';
 import { SPECTRUM_TEXELS } from 'common/sceneUniformContract';
+import { createSceneSlope } from './sceneSlope';
+import { fillSpectrumTexels } from './sceneUniforms';
 
 /**
  * How the grid check (`common/sceneGridCheck.ts`) reads a scene: the tone it
- * plays it, and where the picture changed for it. Pure, so the worker that
- * draws (`sceneStillGrid.ts`) and the tests share every number.
+ * plays it, and where the picture changed for it, how high a level rose, and
+ * how much of the plot past the spectrum moved (`common/sceneGridEdges.ts`).
+ * Pure, so the worker that draws (`sceneStillGrid.ts`) and the tests share
+ * every number.
  */
 
 /**
@@ -111,21 +118,21 @@ const REACH_SHARE = 0.75;
  * ceiling. The luminance is as `readPixels` returns it, its first row the
  * bottom one.
  */
-export const levelReach = (
-  without: Float32Array,
-  withLevel: Float32Array,
-  width: number,
-  height: number,
-  rect: TGridRect,
-): number | undefined => {
+/** The columns of the band's middle, or undefined when it has none. */
+const bandMiddleColumns = (rect: TGridRect, width: number) => {
   const left = Math.max(0, Math.min(1, rect[0]));
   const right = Math.max(0, Math.min(1, rect[1]));
   const inset = (right - left) * BAND_END_SHARE;
   const from = Math.floor((left + inset) * width);
   const to = Math.min(width - 1, Math.ceil((right - inset) * width) - 1);
-  if (to < from) {
-    return undefined;
-  }
+  return to < from ? undefined : { from, to };
+};
+
+/**
+ * The rows the graph can stand in: from a little under the band's floor to
+ * the panel's edge past its ceiling, or undefined when there are none.
+ */
+const bandRows = (rect: TGridRect, height: number) => {
   // From the ceiling's side towards the floor's: the band can be drawn
   // hanging from the top, its floor above its ceiling.
   const upright = rect[3] >= rect[2];
@@ -136,16 +143,43 @@ export const levelReach = (
   const last = upright
     ? height - 1
     : Math.min(height - 1, Math.ceil((rect[2] + under) * height) - 1);
-  if (last < first) {
+  return last < first ? undefined : { upright, first, last };
+};
+
+/** The largest change in one column over the rows `first` to `last`. */
+const columnMost = (
+  without: Float32Array,
+  withLevel: Float32Array,
+  width: number,
+  column: number,
+  first: number,
+  last: number,
+) => {
+  let most = 0;
+  for (let row = first; row <= last; row += 1) {
+    const at = row * width + column;
+    most = Math.max(most, Math.abs(withLevel[at] - without[at]));
+  }
+  return most;
+};
+
+export const levelReach = (
+  without: Float32Array,
+  withLevel: Float32Array,
+  width: number,
+  height: number,
+  rect: TGridRect,
+): number | undefined => {
+  const columns = bandMiddleColumns(rect, width);
+  const rows = bandRows(rect, height);
+  if (!columns || !rows) {
     return undefined;
   }
+  const { from, to } = columns;
+  const { upright, first, last } = rows;
   const reaches: number[] = [];
   for (let column = from; column <= to; column += 1) {
-    let most = 0;
-    for (let row = first; row <= last; row += 1) {
-      const at = row * width + column;
-      most = Math.max(most, Math.abs(withLevel[at] - without[at]));
-    }
+    const most = columnMost(without, withLevel, width, column, first, last);
     if (most >= LEAST_PIXEL_CHANGE) {
       for (let step = 0; step <= last - first; step += 1) {
         const row = upright ? last - step : first + step;
@@ -264,4 +298,108 @@ export const litPlace = (
     }
   }
   return { x: moment / weight / width, width: (last - first + 1) / width };
+};
+
+/**
+ * A column counts as moving with the music when it changed by this share of
+ * what the band's moving columns changed by: the scene's body carried on,
+ * not the faint edge of a glow round a line that ends at 20 Hz.
+ */
+const EDGE_SHARE_OF_BAND = 1 / 4;
+
+/**
+ * What the band's moving columns changed by is read at this quantile of all
+ * of them, not their median: a row of thin bars leaves most of the band's
+ * columns as unmoved gaps, and its median is nothing.
+ */
+const MOVING_QUANTILE = 0.9;
+
+/** Under this share of the band's middle moving, there is nothing to compare. */
+const LEAST_BAND_MOVED = 0.1;
+
+/** The share of `moves`' columns from `from` to `to` that clear `bar`. */
+const shareMoved = (
+  moves: (column: number) => number,
+  from: number,
+  to: number,
+  bar: number,
+) => {
+  let moved = 0;
+  for (let column = from; column <= to; column += 1) {
+    if (moves(column) >= bar) {
+      moved += 1;
+    }
+  }
+  return moved / (to - from + 1);
+};
+
+/**
+ * How much of `strip` (`common/sceneGridEdges.ts`) moved with a level played
+ * across the whole band, against how much of the band's middle did: the
+ * share of each one's columns whose largest change, in the rows the graph
+ * stands in, clears a quarter of what the band's moving columns changed by,
+ * the strip's over the band's, at most 1. Against the band, so a row of thin
+ * bars carried on past 20 Hz, whose gaps move nothing anywhere, reads as
+ * carried on: measured alone, bars a third of their slot wide covered a
+ * third of a strip they filled exactly as they fill the band. The strip's
+ * outermost column on each side is left out: the panel's own edge and a
+ * scene's anti-aliasing account for them. Undefined when the band's middle
+ * did not move, or the strip is narrower than three columns: there is
+ * nothing to hold it to.
+ */
+export const edgeCoverage = (
+  without: Float32Array,
+  withLevel: Float32Array,
+  width: number,
+  height: number,
+  rect: TGridRect,
+  strip: Pick<IGridEdgeStrip, 'left' | 'right'>,
+): number | undefined => {
+  const columns = bandMiddleColumns(rect, width);
+  const rows = bandRows(rect, height);
+  const from = Math.max(0, Math.floor(strip.left * width) + 1);
+  const to = Math.min(width - 1, Math.ceil(strip.right * width) - 2);
+  if (!columns || !rows || to - from + 1 < 3) {
+    return undefined;
+  }
+  const moves = (column: number) =>
+    columnMost(without, withLevel, width, column, rows.first, rows.last);
+  const band = new Float32Array(columns.to - columns.from + 1);
+  for (let column = columns.from; column <= columns.to; column += 1) {
+    band[column - columns.from] = moves(column);
+  }
+  band.sort();
+  const typical = band[Math.floor((band.length - 1) * MOVING_QUANTILE)];
+  if (typical < LEAST_PIXEL_CHANGE) {
+    return undefined;
+  }
+  const bar = Math.max(LEAST_PIXEL_CHANGE, typical * EDGE_SHARE_OF_BAND);
+  const bandMoved = shareMoved(moves, columns.from, columns.to, bar);
+  if (bandMoved < LEAST_BAND_MOVED) {
+    return undefined;
+  }
+  return Math.min(1, shareMoved(moves, from, to, bar) / bandMoved);
+};
+
+/**
+ * `spectrum` as a scene hears it with the graph's analyser slope at
+ * `dbPerOctave`: through the scene runner's own slope (`sceneSlope.ts`),
+ * from texels to the points it tips and back (`fillSpectrumTexels`, which
+ * maps one texel to one point exactly). Applied once, it is the slope's
+ * steady state for a spectrum held still: the room it lets the whole
+ * spectrum down by is taken at once, and comes back only once the music no
+ * longer needs it, which a held spectrum never stops doing.
+ */
+export const tiltSpectrum = (spectrum: Uint8Array, dbPerOctave: number) => {
+  const last = Math.max(1, spectrum.length - 1);
+  const points = Array.from(spectrum, (texel, index) => ({
+    x: spectrumHzAt(index / last),
+    y: MIN_GAIN + ((MAX_GAIN - MIN_GAIN) * texel) / 255,
+  }));
+  fillSpectrumTexels(
+    createSceneSlope().apply(points, dbPerOctave, MIN_GAIN, MAX_GAIN, 0),
+    spectrum,
+    MIN_GAIN,
+    MAX_GAIN,
+  );
 };

@@ -5,16 +5,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { IGridToneReading } from 'common/sceneGridCheck';
+import { edgeStripsOf, type IGridEdgeReading } from 'common/sceneGridEdges';
 import type { IGridLevelReading } from 'common/sceneGridHeights';
 import type { IScenePack } from 'common/scenePacks';
 import { createStudioSignalBuffers } from '../studio/studioSignals';
 import {
   columnChanges,
+  edgeCoverage,
   fillLevelSpectrum,
   fillToneSpectrum,
   levelReach,
   litPlace,
   luminanceOf,
+  tiltSpectrum,
 } from './sceneGridReading';
 import type { ISceneFrame } from './sceneGl';
 import { STILL_FRAME_MS, type TFrameRun } from './sceneShowcaseRun';
@@ -30,7 +33,9 @@ import { createSceneTuner } from './sceneTuner';
  * the scene played a pure tone at a time, then the whole band at a level at
  * a time, and the same instant without either, each drawn at every case the
  * window asked for and read back in the task that drew it
- * (`sceneGridReading.ts` says where a tone lit and how high a level rose).
+ * (`sceneGridReading.ts` says where a tone lit, how high a level rose and
+ * how much of the plot past the spectrum moved with it); then, where asked,
+ * the tones again with the graph's analyser slope tipping them.
  *
  * Every tone is a scene built afresh. A scene keeps the spectrum it heard
  * in more than one place - the slow copy, its own response's easing, a 3D
@@ -41,6 +46,7 @@ import { createSceneTuner } from './sceneTuner';
  */
 
 type TGridRequest = Extract<TSceneStillRequest, { kind: 'grid' }>;
+type TGridDrawCase = TGridRequest['cases'][number];
 
 /** A scene built on the worker's context, or why not. */
 export type TGridBuilt =
@@ -121,6 +127,7 @@ const toneRun = (
 const drawTone = async (
   build: () => Promise<TGridBuilt>,
   request: TGridRequest,
+  cases: readonly TGridDrawCase[],
   refuse: (reason: TSceneStillRefusal) => void,
   sounding: TSounding,
 ): Promise<Float32Array[] | { log?: string }> => {
@@ -137,7 +144,7 @@ const drawTone = async (
       request.daylight,
       sounding,
     );
-    const rect = request.cases[0]?.spectrumRect;
+    const rect = cases[0]?.spectrumRect;
     let last: ISceneFrame | undefined;
     for (let frame = run(); frame; frame = run()) {
       last = rect ? { ...frame, spectrumRect: rect } : frame;
@@ -149,11 +156,11 @@ const drawTone = async (
       return {};
     }
     const largest = Math.max(
-      ...request.cases.map(({ width, height }) => width * height),
+      ...cases.map(({ width, height }) => width * height),
     );
     const pixels = new Uint8Array(largest * 4);
     const drawn: Float32Array[] = [];
-    const every = request.cases.every(({ width, height, spectrumRect }) => {
+    const every = cases.every(({ width, height, spectrumRect }) => {
       // The same instant again at no elapsed time: what the stamp reached.
       if (!watch({ ...last, deltaMs: 0, spectrumRect }, width, height)) {
         return false;
@@ -178,8 +185,29 @@ export interface IStillGridResult {
   readings?: IGridToneReading[][];
   /** For each case, each level in the order asked: how far up it reached. */
   levelReadings?: IGridLevelReading[][];
+  /** For each case, each strip past the spectrum: how much of it moved. */
+  edgeReadings?: IGridEdgeReading[][];
+  /** For each slope case, each tone in the order asked: where it lit. */
+  slopeReadings?: IGridToneReading[][];
   log?: string;
 }
+
+/** The most of each strip any level moved: a scene answers loud music most. */
+const keepMost = (
+  kept: IGridEdgeReading[],
+  read: readonly IGridEdgeReading[],
+) =>
+  read.forEach(({ side, covered }) => {
+    const before = kept.find((edge) => edge.side === side);
+    if (!before) {
+      kept.push(covered === undefined ? { side } : { side, covered });
+    } else if (
+      covered !== undefined &&
+      (before.covered === undefined || covered > before.covered)
+    ) {
+      before.covered = covered;
+    }
+  });
 
 export const measureGrid = async (
   build: () => Promise<TGridBuilt>,
@@ -188,8 +216,19 @@ export const measureGrid = async (
   progress: (done: number, total: number) => void,
 ): Promise<IStillGridResult> => {
   const levels = request.levels ?? [];
-  const total = request.tones.length + levels.length + 1;
-  const without = await drawTone(build, request, refuse, silence);
+  const slopeCases = (request.slope?.cases ?? []).flatMap((at) => {
+    const drawn = request.cases[at];
+    return drawn ? [{ at, drawn }] : [];
+  });
+  const slopeTones = slopeCases.length > 0 ? request.tones.length : 0;
+  const total = request.tones.length + levels.length + slopeTones + 1;
+  const without = await drawTone(
+    build,
+    request,
+    request.cases,
+    refuse,
+    silence,
+  );
   if (!Array.isArray(without)) {
     return without;
   }
@@ -199,8 +238,12 @@ export const measureGrid = async (
   for (let index = 0; index < request.tones.length; index += 1) {
     const hz = request.tones[index];
     // eslint-disable-next-line no-await-in-loop -- one build at a time on the shared context
-    const withTone = await drawTone(build, request, refuse, (spectrum) =>
-      fillToneSpectrum(spectrum, hz),
+    const withTone = await drawTone(
+      build,
+      request,
+      request.cases,
+      refuse,
+      (spectrum) => fillToneSpectrum(spectrum, hz),
     );
     if (!Array.isArray(withTone)) {
       return withTone;
@@ -214,30 +257,92 @@ export const measureGrid = async (
     });
     progress(index + 2, total);
   }
-  if (request.levels === undefined) {
-    return { readings };
-  }
-  const levelReadings: IGridLevelReading[][] = request.cases.map(() => []);
-  for (let index = 0; index < levels.length; index += 1) {
-    const db = levels[index];
-    // eslint-disable-next-line no-await-in-loop -- one build at a time on the shared context
-    const withLevel = await drawTone(build, request, refuse, (spectrum) =>
-      fillLevelSpectrum(spectrum, db),
-    );
-    if (!Array.isArray(withLevel)) {
-      return withLevel;
-    }
-    request.cases.forEach(({ width, height, spectrumRect }, at) => {
-      const reach = levelReach(
-        without[at],
-        withLevel[at],
-        width,
-        height,
-        spectrumRect,
+  const result: IStillGridResult = { readings };
+  if (request.levels !== undefined) {
+    const levelReadings: IGridLevelReading[][] = request.cases.map(() => []);
+    const edgeReadings: IGridEdgeReading[][] = request.cases.map(() => []);
+    for (let index = 0; index < levels.length; index += 1) {
+      const db = levels[index];
+      // eslint-disable-next-line no-await-in-loop -- one build at a time on the shared context
+      const withLevel = await drawTone(
+        build,
+        request,
+        request.cases,
+        refuse,
+        (spectrum) => fillLevelSpectrum(spectrum, db),
       );
-      levelReadings[at].push(reach === undefined ? { db } : { db, reach });
-    });
-    progress(request.tones.length + index + 2, total);
+      if (!Array.isArray(withLevel)) {
+        return withLevel;
+      }
+      request.cases.forEach(({ width, height, spectrumRect, range }, at) => {
+        const reach = levelReach(
+          without[at],
+          withLevel[at],
+          width,
+          height,
+          spectrumRect,
+        );
+        levelReadings[at].push(reach === undefined ? { db } : { db, reach });
+        keepMost(
+          edgeReadings[at],
+          edgeStripsOf(range, spectrumRect).map((strip) => {
+            const covered = edgeCoverage(
+              without[at],
+              withLevel[at],
+              width,
+              height,
+              spectrumRect,
+              strip,
+            );
+            return covered === undefined
+              ? { side: strip.side }
+              : { side: strip.side, covered };
+          }),
+        );
+      });
+      progress(request.tones.length + index + 2, total);
+    }
+    result.levelReadings = levelReadings;
+    result.edgeReadings = edgeReadings;
   }
-  return { readings, levelReadings };
+  const slope = request.slope?.dbPerOctave;
+  if (slope === undefined || slopeCases.length === 0) {
+    return result;
+  }
+  // Silence is not tipped (the slope lets go of the floor), so the frames
+  // without a tone are the ones already drawn at the same cases.
+  const drawnCases = slopeCases.map(({ drawn }) => drawn);
+  const slopeReadings: IGridToneReading[][] = slopeCases.map(() => []);
+  for (let index = 0; index < request.tones.length; index += 1) {
+    const hz = request.tones[index];
+    // eslint-disable-next-line no-await-in-loop -- one build at a time on the shared context
+    const withTone = await drawTone(
+      build,
+      request,
+      drawnCases,
+      refuse,
+      (spectrum) => {
+        fillToneSpectrum(spectrum, hz);
+        tiltSpectrum(spectrum, slope);
+      },
+    );
+    if (!Array.isArray(withTone)) {
+      return withTone;
+    }
+    slopeCases.forEach(({ at, drawn }, slopeAt) => {
+      const lit = litPlace(
+        columnChanges(
+          without[at],
+          withTone[slopeAt],
+          drawn.width,
+          drawn.height,
+        ),
+        drawn.spectrumRect,
+      );
+      slopeReadings[slopeAt].push(lit ? { hz, lit } : { hz });
+    });
+    progress(request.tones.length + levels.length + index + 2, total);
+  }
+  result.slopeReadings = slopeReadings;
+  return result;
 };

@@ -11,6 +11,7 @@ import type {
   IGridCaseVerdict,
   IGridVerdict,
 } from 'common/sceneGridCheck';
+import type { IGridEdgesVerdict } from 'common/sceneGridEdges';
 import {
   BAND_DEPTH_DB,
   type IGridHeightsVerdict,
@@ -28,8 +29,9 @@ import signedTick from '../graph/signedTick';
  * (`StudioPublishGrid.tsx`): one case — the first that failed, or the graph
  * itself when every case passed — on a ruler of the EQ's own lines, with
  * where each tone lit, and on a strip of the dB scale, with how high each
- * level stood (`common/sceneGridHeights.ts`), and what is wrong in one
- * sentence.
+ * level stood (`common/sceneGridHeights.ts`), with the plot's strips past
+ * the spectrum shaded in (`common/sceneGridEdges.ts`), and what is wrong in
+ * one sentence.
  */
 
 type TTranslate = (key: TranslationKey, vars?: TranslateVars) => string;
@@ -78,11 +80,11 @@ const waveWords = (wave: ISceneWave, t: TTranslate, locale: string) => {
 
 /**
  * Where the case was drawn: the panel by its Studio name, the graph at a
- * span other than its own with that span, and a wave of its own by its two
- * sliders.
+ * span other than its own with that span, a wave of its own by its two
+ * sliders, and the analyser slope by the View menu's own row.
  */
 export const whereOf = (
-  { shape, range, wave }: IGridCase,
+  { shape, range, wave, slope }: IGridCase,
   t: TTranslate,
   locale: string,
 ): string => {
@@ -96,6 +98,11 @@ export const whereOf = (
   }
   if (wave) {
     parts.push(waveWords(wave, t, locale));
+  }
+  if (slope !== undefined) {
+    parts.push(
+      `${t('graph.analyserSlope')} ${t('graph.analyserSlopeValue', { value: String(slope) })}`,
+    );
   }
   return parts.join(' · ');
 };
@@ -146,11 +153,36 @@ const heightsProblemOf = (
 };
 
 /**
+ * Where the scene stops, in one sentence, by the spectrum's ends it stops
+ * at. No figures for the plot's own ends: the ruler above shades the empty
+ * strip, and each language writes its own units for 20 Hz and 20 kHz.
+ */
+const edgesProblemOf = ({ strips }: IGridEdgesVerdict): TWords | undefined => {
+  const low = strips.some(({ side, ok }) => side === 'low' && !ok);
+  const high = strips.some(({ side, ok }) => side === 'high' && !ok);
+  if (low && high) {
+    return { key: 'studio.publish.gridStopsBoth' };
+  }
+  if (low) {
+    return { key: 'studio.publish.gridStopsLow' };
+  }
+  return high ? { key: 'studio.publish.gridStopsHigh' } : undefined;
+};
+
+/**
  * What is wrong, in one sentence, with the values it carries: across first,
  * because a scene drawn at the wrong frequencies is read at the wrong
- * heights as well, and the heights once every tone is on its line.
+ * heights as well; then where it stops short of the plot's ends, which the
+ * same ruler shows; and the heights once those are right.
  */
 export const problemOf = (shown: IGridCaseVerdict, locale: string): TWords => {
+  const edges =
+    shown.diagnosis === 'pass' && shown.edges && !shown.edges.ok
+      ? edgesProblemOf(shown.edges)
+      : undefined;
+  if (edges) {
+    return edges;
+  }
   if (shown.diagnosis === 'pass' && shown.heights && !shown.heights.ok) {
     return heightsProblemOf(shown.heights, locale);
   }
@@ -189,6 +221,15 @@ export const problemOf = (shown: IGridCaseVerdict, locale: string): TWords => {
 export interface IRulerLines {
   major: number[];
   minor: number[];
+}
+
+/** A strip of the plot past the spectrum, on the frequency ruler. */
+export interface IRulerStrip {
+  key: string;
+  /** Its ends across the ruler, 0..1. */
+  left: number;
+  right: number;
+  ok: boolean;
 }
 
 /** A tone on the frequency ruler, or a level on the dB strip. */
@@ -233,14 +274,27 @@ const linesOver = (low: number, high: number) => {
   };
 };
 
-/** The case's plot as a ruler: its lines, its tones and where they lit. */
+/**
+ * The case's plot as a ruler: its lines, its tones and where they lit, and
+ * its strips past the spectrum, each passed or not.
+ */
 export const rulerOf = ({
   case: drawn,
   tones,
-}: IGridCaseVerdict): IRulerLines & { tones: IRulerTone[] } => {
+  edges,
+}: IGridCaseVerdict): IRulerLines & {
+  tones: IRulerTone[];
+  strips: IRulerStrip[];
+} => {
   const { across, lines } = linesOver(drawn.range[0], drawn.range[1]);
   return {
     ...lines,
+    strips: (edges?.strips ?? []).map(({ side, fromHz, toHz, ok }) => ({
+      key: side,
+      left: across(fromHz),
+      right: across(toHz),
+      ok,
+    })),
     tones: tones.map(({ hz, litHz, ok }) => ({
       key: String(hz),
       name: hzName(hz),
@@ -252,22 +306,40 @@ export const rulerOf = ({
 };
 
 /**
+ * How many tones of the pass with the slope on are done, `done` builds of
+ * the whole check in, or undefined before that pass: it follows the tones
+ * and the levels, and needs no build without a tone of its own
+ * (`sceneStillGrid.ts`).
+ */
+const slopeDoneOf = (
+  tones: readonly number[],
+  levels: readonly number[],
+  done: number,
+) => {
+  const slopeDone = done - tones.length - levels.length - 1;
+  return slopeDone >= 0 ? slopeDone : undefined;
+};
+
+/**
  * The graph's ruler while the check runs, each tone done once its build is.
- * The build without a tone comes first (`sceneStillGrid.ts`).
+ * The build without a tone comes first (`sceneStillGrid.ts`); the levels
+ * leave it whole; and the pass with the slope on sweeps it again.
  */
 export const checkingRuler = (
   tones: readonly number[],
+  levels: readonly number[],
   done: number,
 ): IRulerLines & { tones: ICheckingTone[] } => {
   const [low, high] = GRAPH_FREQUENCY_SPANS[DEFAULT_GRAPH_FREQUENCY_RANGE];
   const { across, lines } = linesOver(low, high);
+  const slopeDone = slopeDoneOf(tones, levels, done);
   return {
     ...lines,
     tones: tones.map((hz, index) => ({
       key: String(hz),
       name: hzName(hz),
       at: across(hz),
-      state: progressOf(index, done - 1),
+      state: progressOf(index, slopeDone ?? done - 1),
     })),
   };
 };
@@ -334,14 +406,25 @@ export const checkingHeightRuler = (
 /**
  * What the status says while the check runs: the tone being tried of the
  * tones the ruler draws, then the level being tried of the levels the strip
- * draws. "4 of 12" builds beside eight tone lines read as a miscount; the
- * first build is the silent reference, counted with tone 1.
+ * draws, then the tone being tried again with the slope on. "4 of 12" builds
+ * beside eight tone lines read as a miscount; the first build is the silent
+ * reference, counted with tone 1.
  */
 export const checkingStatus = (
   tones: readonly number[],
   levels: readonly number[],
   done: number,
 ): TWords => {
+  const slopeDone = slopeDoneOf(tones, levels, done);
+  if (slopeDone !== undefined) {
+    return {
+      key: 'studio.publish.gridCheckingSlope',
+      values: {
+        done: String(Math.min(tones.length, slopeDone + 1)),
+        total: String(tones.length),
+      },
+    };
+  }
   const levelsDone = done - tones.length - 1;
   if (levelsDone >= 0 && levels.length > 0) {
     return {

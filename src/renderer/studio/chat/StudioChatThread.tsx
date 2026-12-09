@@ -8,9 +8,10 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { IStudioChat, TStudioChatRestore } from 'common/studioChat';
 import Glyph from '../../community/Glyph';
 import { useTranslation } from '../../utils/I18nContext';
-import { AI_IDEAS } from '../aiPrompt';
+import { AI_IDEAS, type IStudioIdea } from '../aiIdeas';
 import useStudioPictureMenu from '../useStudioPictureMenu';
 import ChatText from './ChatText';
+import StudioChatIdeas from './StudioChatIdeas';
 import StudioChatCopy from './StudioChatCopy';
 import type { IZoomView } from '../pictureZoom';
 import StudioChatPictureDraw from './StudioChatPictureDraw';
@@ -51,6 +52,12 @@ interface IStudioChatThreadProps {
    */
   sceneName?: string | undefined;
   /**
+   * Changes to offer in that empty chat on an open scene (`AI_CHANGES`), each
+   * into the message box like an idea; none where the new project's guide
+   * above already offers its own.
+   */
+  changes?: readonly IStudioIdea[];
+  /**
    * A picture from the chat, drawn on in the picture viewer, for this chat's
    * message box: the viewer offers Draw only where it is given.
    */
@@ -71,6 +78,7 @@ export default function StudioChatThread({
   onRetry,
   onRestore,
   sceneName,
+  changes = [],
   onAttachPicture,
 }: IStudioChatThreadProps) {
   const { t } = useTranslation();
@@ -224,28 +232,23 @@ export default function StudioChatThread({
             <>
               <h3>{t('studioChat.welcomeSceneTitle', { name: sceneName })}</h3>
               <p>{t('studioChat.welcomeSceneBody')}</p>
+              {changes.length > 0 && (
+                <StudioChatIdeas
+                  label={t('studioChat.changeIdeas')}
+                  ideas={changes}
+                  onIdea={onIdea}
+                />
+              )}
             </>
           ) : (
             <>
               <h3>{t('studioChat.welcomeTitle')}</h3>
               <p>{t('studioChat.welcomeBody')}</p>
-              <div
-                className="studio-chat__ideas"
-                role="group"
-                aria-label={t('studio.maker.examples')}
-              >
-                {AI_IDEAS.map((entry) => (
-                  <button
-                    key={entry.label}
-                    type="button"
-                    className="studio-idea"
-                    title={t(entry.idea)}
-                    onClick={() => onIdea(t(entry.idea))}
-                  >
-                    {t(entry.label)}
-                  </button>
-                ))}
-              </div>
+              <StudioChatIdeas
+                label={t('studioChat.startIdeas')}
+                ideas={AI_IDEAS}
+                onIdea={onIdea}
+              />
             </>
           )}
         </div>

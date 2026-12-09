@@ -222,6 +222,8 @@ const studioChat = {
   'studioChat.welcomeSceneTitle': 'O que deve mudar em {name}?',
   'studioChat.welcomeSceneBody':
     'Diga ao Claude o que mudar: a aparência, como se move com a música, as cores ou a luz. O Claude edita esta cena e toca cada versão no palco.',
+  'studioChat.startIdeas': 'Comece por uma ideia',
+  'studioChat.changeIdeas': 'Mudanças para testar',
   'studioChat.queue.title': 'Na fila · o Claude lê juntas no próximo passo',
   'studioChat.queue.send': 'Pôr na fila: o Claude lê no próximo passo',
   'studioChat.queue.remove': 'Retirar',

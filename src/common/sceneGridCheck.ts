@@ -5,6 +5,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import {
+  judgeGridEdges,
+  type IGridEdgeReading,
+  type IGridEdgesVerdict,
+} from './sceneGridEdges';
+import {
   judgeGridHeights,
   type IGridHeightsVerdict,
   type IGridLevelReading,
@@ -14,7 +19,9 @@ import type { ISceneWave } from './sceneWave';
 /**
  * Whether a graph scene (`sceneGraph.ts`) draws each frequency over the
  * graph's line for it, judged from where it lights up for pure tones, and
- * each level at the dB scale's height for it (`sceneGridHeights.ts`).
+ * each level at the dB scale's height for it (`sceneGridHeights.ts`), and
+ * whether it carries on past the spectrum to the plot's ends
+ * (`sceneGridEdges.ts`).
  *
  * The window plays each tone to the scene alone, at every shape and span a
  * graph is drawn in, and reads where the picture changed against the same
@@ -40,7 +47,7 @@ export const BAND_OCTAVES = Math.log2(1000);
 export const spectrumU = (hz: number) => Math.log(hz / 20) / Math.log(1000);
 
 /** The frequency at `u` along the band. */
-const hzAt = (u: number) => 20 * 1000 ** u;
+export const spectrumHzAt = (u: number) => 20 * 1000 ** u;
 
 /** `[left, right, bottom, top]` of the band on the panel, as `uSpectrumRect`. */
 export type TGridRect = readonly [number, number, number, number];
@@ -57,6 +64,11 @@ export interface IGridCase {
    * the wave the check was asked about.
    */
   wave?: ISceneWave;
+  /**
+   * The graph's analyser slope, in dB an octave, where the case turns it
+   * on: it tips the spectrum the scene hears (`sceneSlope.ts`). Absent, off.
+   */
+  slope?: number;
   spectrumRect: TGridRect;
 }
 
@@ -76,6 +88,12 @@ export interface IGridCaseReading extends IGridCase {
    * (`sceneGridHeights.ts`). Absent, the heights were not measured.
    */
   levels?: IGridLevelReading[];
+  /**
+   * How much of each strip of the plot past the spectrum moved with the
+   * music (`sceneGridEdges.ts`), one per strip the case has. Absent, the
+   * strips were not measured.
+   */
+  edges?: IGridEdgeReading[];
 }
 
 /**
@@ -130,6 +148,12 @@ export interface IGridCaseVerdict {
    * were not measured. A case passes only when both halves do.
    */
   heights?: IGridHeightsVerdict;
+  /**
+   * Whether it carries on past the spectrum to the plot's ends; absent where
+   * the strips were not measured, and empty of strips on a span that has
+   * none. A case passes only when this passes too.
+   */
+  edges?: IGridEdgesVerdict;
 }
 
 export interface IGridVerdict {
@@ -163,7 +187,7 @@ const toneVerdict = (
   return {
     hz,
     expectedX,
-    litHz: hzAt(litU),
+    litHz: spectrumHzAt(litU),
     errorOctaves,
     toleranceOctaves,
     ok: Math.abs(errorOctaves) <= toleranceOctaves,
@@ -229,23 +253,26 @@ export const judgeGridCase = (reading: IGridCaseReading): IGridCaseVerdict => {
   const tones = judgedTones(reading).map((tone) =>
     toneVerdict(reading.spectrumRect, tone),
   );
-  const { shift, slope } = fitMisses(tones);
-  const { shape, range, wave, spectrumRect, levels } = reading;
-  const diagnosis = diagnose(tones, shift, slope);
+  const { shift, slope: spread } = fitMisses(tones);
+  const { shape, range, wave, slope, spectrumRect, levels, edges } = reading;
+  const diagnosis = diagnose(tones, shift, spread);
   const heights = levels ? judgeGridHeights(spectrumRect, levels) : undefined;
+  const ends = edges ? judgeGridEdges(range, spectrumRect, edges) : undefined;
   return {
     case: {
       shape,
       range,
       spectrumRect,
       ...(wave ? { wave } : {}),
+      ...(slope === undefined ? {} : { slope }),
     },
     tones,
-    ok: diagnosis === 'pass' && (heights?.ok ?? true),
+    ok: diagnosis === 'pass' && (heights?.ok ?? true) && (ends?.ok ?? true),
     diagnosis,
     shiftOctaves: shift,
-    stretch: 1 + slope / BAND_OCTAVES,
+    stretch: 1 + spread / BAND_OCTAVES,
     ...(heights ? { heights } : {}),
+    ...(ends ? { edges: ends } : {}),
   };
 };
 

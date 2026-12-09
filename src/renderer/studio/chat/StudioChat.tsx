@@ -15,8 +15,10 @@ import { resolveSceneName } from 'common/scenePacks';
 import type { IStudioProject } from 'main/ipc/studioProjectTypes';
 import Glyph from '../../community/Glyph';
 import { useTranslation } from '../../utils/I18nContext';
+import { AI_CHANGES } from '../aiIdeas';
 import StudioMaker from '../StudioMaker';
 import StudioStartHere from '../StudioStartHere';
+import { useStarterGuide } from '../studioStarterGuide';
 import { takeAskFocus, useSceneChatAsked } from './askSceneChat';
 import StudioChatAccounts from './StudioChatAccounts';
 import StudioChatAsk from './StudioChatAsk';
@@ -176,6 +178,14 @@ export default function StudioChat({
   const sceneName = project?.names
     ? resolveSceneName({ names: project.names }, locale)
     : undefined;
+  // A new project's guide offers its own first changes until one is asked
+  // for; the empty chat under it offers none then, or the column would hold
+  // two rows of suggestions for the same thing.
+  const guide = useStarterGuide(project?.id);
+  const guideOffersChanges =
+    project?.member === undefined &&
+    guide !== undefined &&
+    !guide.steps.includes('asked');
 
   let body;
   if (view === 'accounts') {
@@ -204,6 +214,7 @@ export default function StudioChat({
         <StudioChatThread
           chat={chat}
           sceneName={sceneName}
+          changes={guideOffersChanges ? [] : AI_CHANGES}
           version={version}
           onIdea={setDraft}
           onCarryOn={() => {

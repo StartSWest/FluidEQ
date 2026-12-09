@@ -281,9 +281,9 @@ const studio = {
   'studio.publish.gridStopped': 'Arrêtée',
   'studio.publish.gridUnchecked': 'Non vérifiée',
   'studio.publish.gridCheckingLine':
-    'Chaque son et chaque niveau est joué à la scène et retrouvé sur le graphique et son échelle en dB : dans chaque vue, sur chaque plage et avec l’onde abaissée.',
+    'Chaque son et chaque niveau est joué à la scène et retrouvé sur le graphique et son échelle en dB : dans chaque vue, sur chaque plage, avec l’onde abaissée et avec la pente, jusqu’aux bords du graphique.',
   'studio.publish.gridPassedLine':
-    'Chaque son tombe sur sa ligne et chaque niveau sur l’échelle en dB : dans chaque vue, sur chaque plage et avec l’onde abaissée.',
+    'Chaque son tombe sur sa ligne et chaque niveau sur l’échelle en dB, et la scène atteint les bords du graphique : dans chaque vue, sur chaque plage, avec l’onde abaissée et avec la pente.',
   'studio.publish.gridStoppedLine':
     'Une scène de graphique est publiée une fois vérifiée.',
   'studio.publish.gridUncheckedLine':
@@ -301,6 +301,8 @@ const studio = {
   'studio.publish.gridUneven': 'Certains sons tombent à côté de leur ligne.',
   'studio.publish.gridCheckingHeights':
     'Vérification des hauteurs {done} sur {total}',
+  'studio.publish.gridCheckingSlope':
+    'Vérification avec la pente {done} sur {total}',
   'studio.publish.gridHeightsFlat':
     'Rien ne monte quand la musique joue. Une scène de graphique dessine chaque niveau le long de l’échelle en dB à côté du graphique : 0 dB sur sa ligne du haut, −40 dB à sa base.',
   'studio.publish.gridHeightsLow':
@@ -315,6 +317,12 @@ const studio = {
     'La musique forte et la musique douce sont trop écartées : la scène monte à {percent} de ce que monte l’échelle en dB à côté du graphique.',
   'studio.publish.gridHeightsUneven':
     'Certains niveaux tombent à côté de leur ligne sur l’échelle en dB.',
+  'studio.publish.gridStopsLow':
+    'La scène s’arrête à 20 Hz : le graphique continue en dessous, et cette bande reste vide.',
+  'studio.publish.gridStopsHigh':
+    'La scène s’arrête à 20 kHz : le graphique continue au-dessus, et cette bande reste vide.',
+  'studio.publish.gridStopsBoth':
+    'La scène s’arrête à 20 Hz et à 20 kHz : le graphique continue au-delà des deux, et ces bandes restent vides.',
   'studio.publish.gridFixHint':
     'Le chat de la scène peut faire cette même vérification et corriger cela. La vérification se refait d’elle-même dès que la scène change.',
   'studio.publish.gridOnGraph': 'Graphique de l’EQ',
@@ -446,24 +454,49 @@ const studio = {
     'Ce fichier a été modifié après son exportation, FluidEQ ne le jouera donc pas.',
   'studio.import.blocked': 'Cette scène n’est plus disponible.',
 
-  'studio.idea.line.label': 'Ligne studio',
+  'studio.idea.line.label': 'Ligne lumineuse',
   'studio.idea.line.text':
-    'Un analyseur de spectre aussi fin qu’un équipement de studio : une seule ligne lumineuse sur les vraies fréquences du graphique, chaque fréquence sur sa propre ligne de la grille, douce et nette d’aussi près que je regarde. Dessous, un remplissage doux respire avec la musique, une deuxième ligne plus faible s’attarde là où la musique vient de passer, et tout se reflète dans un bureau de studio noir et poli. La ligne passe du bleu dans les basses à l’or dans les aigus. Dans le silence, elle repose, basse et calme. Des réglages pour la lueur, la douceur et l’inclinaison.',
-  'studio.idea.columns.label': 'Colonnes de verre',
-  'studio.idea.columns.text':
-    'Une rangée en 3D de colonnes de verre sur un sol miroir, une par tiers d’octave, chacune exactement au-dessus de sa fréquence sur la grille du graphique. Elles bondissent avec la musique et retombent vite, tandis qu’un pic lumineux au-dessus de chacune reste en haut puis redescend lentement. Leurs sommets brillent sur les notes fortes, le sol reflète chaque colonne et une salle d’un bleu profond se perd dans l’obscurité derrière elles. Dans le silence, elles reposent en courts moignons lumineux. Des réglages pour la lueur, le maintien des pics et la couleur.',
-  'studio.idea.ridge.label': 'Crête d’aurore',
-  'studio.idea.ridge.text':
-    'Un paysage de nuit dont la crête de montagnes est mon spectre : chaque sommet de l’horizon se tient au-dessus de sa propre fréquence sur la grille du graphique, les basses à gauche et les aigus à droite, et monte puis se pose avec la musique. Au-dessus, une aurore ondule avec les médiums et les étoiles scintillent avec les aigus. À chaque grand moment, une vague de lumière court le long de la crête. Dans le silence, la crête reste basse sous un ciel immobile. Des réglages pour l’aurore, la hauteur de la crête et les étoiles.',
-  'studio.idea.city.label': 'Ville néon',
+    'Un analyseur de spectre aussi fin qu’un équipement de studio : une ligne lumineuse sur les vraies fréquences du graphique, chaque fréquence sur sa propre ligne de la grille et à sa hauteur sur l’échelle en dB à côté du graphique, d’un bord à l’autre de tout le graphique. Dessous, un remplissage doux respire avec la musique, une deuxième ligne plus faible s’attarde là où la musique vient de passer, et tout se reflète dans un sol noir poli. La ligne se réchauffe du bleu dans les graves à l’or dans les aigus. Dans le silence, elle repose à plat, calme. Curseurs pour la lueur, le lissage et l’épaisseur de la ligne.',
+  'studio.idea.mirror.label': 'Onde en miroir',
+  'studio.idea.mirror.text':
+    'Une forme d’onde comme dans un éditeur de studio : le spectre dessiné comme une onde reflétée au-dessus et au-dessous d’une fine ligne centrale lumineuse, chaque fréquence sur sa propre ligne de la grille, la moitié haute à son niveau sur l’échelle en dB et la moitié basse son reflet, d’un bord à l’autre de tout le graphique. Un violet profond dans les graves qui devient bleu glacier dans les aigus, avec une douce lueur sur les crêtes. Dans le silence, elle n’est qu’une fine ligne immobile. Curseurs pour la lueur, le lissage et la profondeur du miroir.',
+  'studio.idea.peaks.label': 'Barres à crêtes',
+  'studio.idea.peaks.text':
+    'Des barres d’un tiers d’octave, chacune exactement sur sa fréquence dans la grille du graphique et aussi haute que le dit l’échelle en dB, surmontée d’un chapeau lumineux qui reste un instant au sommet puis retombe lentement. La rangée va d’un bord à l’autre de tout le graphique, sur un sol sombre et poli qui la reflète. Rose dans les graves, puis or, jusqu’au cyan dans les aigus. Dans le silence, les barres reposent en courts moignons coiffés de leur chapeau. Curseurs pour la largeur des barres, le maintien des crêtes et la lueur.',
+  'studio.idea.led.label': 'Vumètre LED',
+  'studio.idea.led.text':
+    'Un vrai vumètre à LED sur le graphique : une colonne de petits segments allumés pour chaque tiers d’octave, chacune sur sa propre fréquence de la grille et allumée jusqu’au niveau de la musique sur l’échelle en dB, vert en bas, ambre plus haut et rouge près de 0 dB, les segments éteints à peine visibles. Les colonnes vont d’un bord à l’autre de tout le graphique, et un segment de crête reste un bref instant en haut avant de retomber. Dans le silence, seuls les segments éteints se voient. Curseurs pour la taille des segments, le maintien des crêtes et la luminosité.',
+  'studio.idea.scope.label': 'Oscilloscope',
+  'studio.idea.scope.text':
+    'Une trace d’oscilloscope du spectre : un fin faisceau vert phosphore sur les vraies fréquences du graphique, chacune sur sa propre ligne de la grille et à sa hauteur sur l’échelle en dB, d’un bord à l’autre de tout le graphique, laissant une rémanence qui s’efface là où la musique vient de passer. Un doux halo autour du faisceau et de fines lignes de balayage sur un écran d’un noir profond. Dans le silence, le faisceau repose à plat, stable. Curseurs pour l’épaisseur du faisceau, la rémanence et la lueur.',
+  'studio.idea.fill.label': 'Spectre doux',
+  'studio.idea.fill.text':
+    'Le spectre comme une forme pleine et douce : un corps lisse et arrondi qui monte du sol du graphique jusqu’au niveau de chaque fréquence sur l’échelle en dB, sur sa propre ligne de la grille, d’un bord à l’autre de tout le graphique. Sa crête brille, son corps passe d’une couleur vive en haut à un noir presque complet au sol, et les couleurs dérivent lentement avec la musique. Dans le silence, il reste bas et calme. Curseurs pour le lissage, la lueur et la couleur.',
+  'studio.idea.city.label': 'Ligne d’horizon néon',
   'studio.idea.city.text':
-    'Une ville néon la nuit, après la pluie. Les toits de la ville sont mon spectre : chaque tour se tient au-dessus de sa propre fréquence sur la grille du graphique, les basses à gauche et les aigus à droite, et monte avec sa part de la musique. Les fenêtres s’allument avec les médiums, les balises des toits clignotent sur le temps et la rue mouillée reflète tout. À chaque grand moment, un train traverse le pont au premier plan. Dans le silence, seule la circulation avance au ralenti. Des réglages pour la pluie, les fenêtres et l’éclat du néon.',
-  'studio.idea.sea.label': 'Grands fonds',
-  'studio.idea.sea.text':
-    'Au fond de l’océan, la nuit. Sur le fond marin, un récif de corail lumineux est mon spectre : chaque branche se tient au-dessus de sa propre fréquence sur la grille du graphique et grandit avec sa part de la musique. Une méduse bat avec les basses au-dessus du récif, le plancton scintille avec les aigus et des rayons de lumière descendent avec les médiums. À chaque grand moment, l’ombre d’une baleine glisse au fond. Dans le silence, le récif luit faiblement et ondule. Des réglages pour la lueur, la profondeur et le plancton.',
-  'studio.idea.fire.label': 'Feu de camp',
-  'studio.idea.fire.text':
-    'Un feu de camp dans une pinède sous les étoiles. Les flammes sont mon spectre : chaque langue de feu se tient au-dessus de sa propre fréquence sur la grille du graphique et bondit avec sa part de la musique. Les braises s’envolent sur les cymbales, les bûches rougeoient plus fort avec les basses, les arbres prennent la lueur du feu avec les médiums et les étoiles scintillent avec les aigus. À chaque grand moment, une spirale d’étincelles monte dans la nuit. Dans le silence, il brûle bas et régulier. Des réglages pour la taille du feu, les braises et la fumée.',
+    'La ligne d’horizon d’une ville néon, la nuit, après la pluie. Les tours sont mon spectre : chacune se dresse sur sa propre fréquence dans la grille du graphique, aussi haute que le dit l’échelle en dB, et l’horizon va d’un bord à l’autre de tout le graphique. Les fenêtres s’allument avec les médiums, les balises des toits clignotent sur le temps, et la rue mouillée reflète tout. Dans le silence, les tours reposent, sombres et basses. Curseurs pour la pluie, les fenêtres et la lueur des néons.',
+
+  'studio.change.bass.label': 'Plus de punch dans les graves',
+  'studio.change.bass.text':
+    'Fais réagir davantage la scène aux graves : que les grosses caisses et les notes graves frappent plus fort par la lumière, la lueur et la pulsation, pour qu’on sente le bas du spectre, sans rien soulever de sa ligne de la grille ni de sa hauteur sur l’échelle en dB.',
+  'studio.change.peaks.label': 'Des crêtes qui tiennent',
+  'studio.change.peaks.text':
+    'Ajoute des crêtes qui tiennent : une marque lumineuse au-dessus de la musique sur chaque fréquence, qui reste un instant à son plus haut puis retombe lentement, chacune sur sa propre ligne de la grille et sur l’échelle en dB.',
+  'studio.change.smooth.label': 'Ligne plus lisse',
+  'studio.change.smooth.text':
+    'Rends la ligne et les sommets plus lisses : lis le spectre comme une courbe et lisse-le sur une fraction d’octave, pour qu’il coule au lieu de trembler, sans déplacer aucune fréquence de sa ligne de la grille.',
+  'studio.change.glow.label': 'Lueur sur les forts',
+  'studio.change.glow.text':
+    'Ajoute plus de lueur aux moments forts : que les passages les plus forts de la musique s’épanouissent en lumière puis se calment, la lueur restant plus douce que les sommets eux-mêmes pour que l’échelle en dB les lise encore, et rien qui clignote.',
+  'studio.change.calm.label': 'Plus calme quand c’est doux',
+  'studio.change.calm.text':
+    'Rends la scène plus calme dans les passages doux : moins de mouvement, une lumière plus douce et des changements plus lents tant que la musique est douce, et toute sa vie quand elle redevient forte.',
+  'studio.change.colours.label': 'Nouvelles couleurs',
+  'studio.change.colours.text':
+    'Donne à la scène une nouvelle palette qui lui va bien, de nuit comme de jour, en gardant la couleur de chaque partie de la musique liée à sa fréquence.',
+  'studio.change.edges.label': 'Jusqu’aux deux bords',
+  'studio.change.edges.text':
+    'Fais que la scène atteigne les deux bords du graphique à chaque plage du menu Affichage : le graphique va de 10 Hz à 30 kHz dans la plus large, au-delà des 20 Hz et 20 kHz du spectre. Prolonge la ligne, son corps et son sol jusqu’aux côtés du panneau, sans jamais laisser de bande vide, puis lance check_grid jusqu’à ce qu’il réussisse.',
 
   'studio.prompt.label': 'Le prompt IA',
 

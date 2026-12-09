@@ -49,8 +49,8 @@ const STUDIO_STARTER_SOURCE = `// My first FluidEQ scene. Ask your AI to change 
 //   2. ORB      listens to the bass: it swells and its light reaches further.
 //   3. SPECTRUM stands on the EQ graph: a bar for every part of the music,
 //               each over its own frequency on the graph's grid, the
-//               deepest bass on the left. A drop makes the bars leap and
-//               turns their colours.
+//               deepest bass on the left, and as tall as its dB scale
+//               says. A drop makes the bars flare and turns their colours.
 //   4. FLOOR    listens to the beat: a ripple runs out on every beat.
 //   And the SPARKS in the air twinkle with the treble.
 //
@@ -69,7 +69,8 @@ const STUDIO_STARTER_SOURCE = `// My first FluidEQ scene. Ask your AI to change 
 //                  20 kHz at x = 1: an octave every tenth or so
 //   uSpectrumSlow  the same, eased, for light that must never flicker
 //   uSpectrumRect  where the EQ graph puts that spectrum on the panel: x is
-//                  where 20 Hz stands and y where 20 kHz does (see 3)
+//                  where 20 Hz stands and y where 20 kHz does, z the dB
+//                  scale's floor and w its top (see 3)
 //   uRhythm        x the beat: 0 on a beat, rising to 1 by the next one
 //   uDrums         x kick, y snare, z hats: 1 at a hit, then falling away
 //   uSong          z a drop landing (1, then falling); w how many so far
@@ -98,16 +99,6 @@ float cycle(float turnsPerHour) { return TAU * floor(turnsPerHour) * uTime / 360
 
 float slowAt(float u) { return texture(uSpectrumSlow, vec2(clamp(u, 0.0, 1.0), 0.5)).r; }
 float fastAt(float u) { return texture(uSpectrum, vec2(clamp(u, 0.0, 1.0), 0.5)).r; }
-
-// Songs are loud in the bass and quiet in the treble. This reads one part of
-// the spectrum against what songs usually do there, so every bar gets to
-// move, not only the bass ones.
-float heard(float f, float reading) {
-  float lift = smoothstep(0.03, 0.14, f);
-  float quiet = max(0.0, mix(0.45, 0.67, lift) - 1.25 * max(f - 0.2, 0.0));
-  float loud = mix(0.8, 0.93, lift) - 0.92 * max(f - 0.14, 0.0);
-  return smoothstep(quiet, max(loud, quiet + 0.1), reading);
-}
 
 float gBass;    // the orb
 float gMids;    // the sky
@@ -140,7 +131,9 @@ float gRadius;   // the orb at rest
 void place() {
   gAspect = uResolution.x / max(1.0, uResolution.y);
   gPx = 1.0 / max(1.0, uResolution.y);
-  gHorizon = 0.26;
+  // The floor of the graph's dB scale: the bars stand on it (see 3).
+  // pack.json's "spectrumRange" puts it near 0.26 of the panel.
+  gHorizon = clamp(uSpectrumRect.z, 0.06, 0.8);
   gCentre = vec2(gAspect * 0.5, 0.6);
   // A tall, narrow panel gets a smaller orb, so it still fits.
   gRadius = min(0.11, gAspect * 0.14);
@@ -237,13 +230,19 @@ vec3 orb(vec3 c, vec2 p) {
 // A bar for every third of an octave, standing on the horizon. Each one is
 // placed by uSpectrumRect, never by the panel: on the EQ graph a bar stands
 // over its own frequency on the grid, on every panel and at every span of
-// the View menu. On a wide panel a bar that would grow wider than BAR_PX
-// pixels splits in two, so full screen shows finer detail, never fat slabs.
-// "graph": true in pack.json promises all of this, and the Studio's grid
-// check measures it. uParam_bars is the Bars dial. When a drop lands
-// (uSong.z) the bars leap, and each drop turns their colours (uSong.w counts
-// them).
-// TRY: change 0.32 in barLayer to 0.45, and the bars close up into a wall.
+// the View menu, and its top on the graph's dB scale - a reading of the
+// spectrum goes straight between the scale's floor (uSpectrumRect.z, 40 dB
+// under the music's peak) and its top (.w), with nothing of the scene's own
+// lifting it, so a bar at -15 dB stands on the scale's -15 dB line.
+// The graph runs past the spectrum - from 10 Hz on its usual span, to 30 kHz
+// at its widest - so the row carries on to the panel's sides, each bar out
+// there on the nearest reading. On a wide panel a bar that would grow wider
+// than BAR_PX pixels splits in two, so full screen shows finer detail, never
+// fat slabs. "graph": true in pack.json promises all of this, and the
+// Studio's grid check measures it. uParam_bars is the Bar width dial. When a
+// drop lands (uSong.z) the bars flare, and each drop turns their colours
+// (uSong.w counts them).
+// TRY: change 0.12 in barLayer to 0.3, and the bars close up into a wall.
 
 // Where a frequency stands across the panel, in the units of p.x, for u
 // from 0 at 20 Hz to 1 at 20 kHz; and the frequency under a point.
@@ -269,35 +268,48 @@ vec4 barLayer(vec2 p, float perOctave) {
   float shift = fract(perOctave * 5.643856);
   float slot = floor(uAt(p.x) * slots - shift + 0.5);
   float centre = (slot + shift) / slots;
-  if (centre < 0.0 || centre > 1.0) {
-    return vec4(0.0);
-  }
+  // Past 20 Hz and 20 kHz there is no sound to read: the bars there carry on
+  // with the nearest reading, so the row reaches the panel's sides.
+  float read = clamp(centre, 0.0, 1.0);
   // The loudest of three readings across the bar, so a note between two
   // readings still lifts it.
   float side = 0.3 / slots;
-  float slow = max(slowAt(centre), max(slowAt(centre - side), slowAt(centre + side)));
-  float level = heard(centre, slow);
+  float level = max(slowAt(read), max(slowAt(read - side), slowAt(read + side)));
   // The cap rides the quick spectrum: it jumps with every hit, and the bar
   // follows it eased.
-  float peak = max(level, heard(centre, fastAt(centre)));
-  float tallest = 0.34 * uParam_bars * (1.0 + 0.3 * uSong.z);
-  float width = 0.32 * (xAt(1.0) - xAt(0.0)) / slots;
+  float peak = max(level, fastAt(read));
+  // Up the band from the scale's floor; the listener's wave sliders can hang
+  // it from the top, which turns "up" round.
+  vec4 r = uSpectrumRect;
+  float up = r.w >= r.z ? 1.0 : -1.0;
+  float dy = (p.y - r.z) * up;
+  float top = max(abs(r.w - r.z) * level, 0.006);
+  float capAt = max(abs(r.w - r.z) * peak, 0.006);
+  float width = (0.12 + 0.31 * uParam_bars) * (xAt(1.0) - xAt(0.0)) / slots;
   float dx = abs(p.x - xAt(centre)) - width;
-  float dy = p.y - gHorizon;
-  float body = max(dx, max(-dy, dy - 0.006 - tallest * level));
-  float cap = max(dx, abs(dy - 0.014 - tallest * peak) - 0.0025);
+  float body = max(dx, max(-dy, dy - top));
+  // The cap is three pixels, its top on the quick reading's line: in
+  // pixels and under the line, so it stands on the scale at every height of
+  // the wave. A cap sized in panel heights over the line read 2 dB high
+  // with the wave lowered to half.
+  float capHalf = 1.5 * gPx;
+  float cap = max(dx, abs(dy - capAt + capHalf) - capHalf);
   float edge = min(body, cap);
   float cover = smoothstep(gPx, -gPx, edge);
   vec3 tint = barColour(centre);
   // By day a quiet bar stays bright: dimmed, it went brown against the sky.
-  vec3 colour = tint * mix(0.55 + 0.75 * level, 0.85 + 0.25 * level, gDay);
+  // A drop flares them, never lifts them: a bar's top is its level's line.
+  vec3 colour = tint * mix(0.55 + 0.75 * level, 0.85 + 0.25 * level, gDay) * (1.0 + 0.5 * uSong.z);
+  // The cap whiter than its bar, so it reads as a cap resting on the top.
+  colour = mix(colour, mix(tint, vec3(1.0), 0.55), smoothstep(gPx, -gPx, cap) * (1.0 - 0.4 * gDay));
   // A soft glow round each bar, brighter as it grows.
   vec3 glow = tint * exp(-max(edge, 0.0) / 0.01) * 0.22 * peak * (1.0 - 0.6 * gDay);
   return vec4(colour * cover + glow * (1.0 - cover), cover);
 }
 
 vec3 bars(vec3 c, vec2 p) {
-  if (p.y < gHorizon - 0.02 || p.y > gHorizon + 0.5) {
+  vec4 r = uSpectrumRect;
+  if (p.y < min(r.z, r.w) - 0.03 || p.y > max(r.z, r.w) + 0.03) {
     return c;
   }
   // Three bars an octave on a small panel; six, twelve, then twenty-four as
@@ -446,13 +458,16 @@ vec4 sceneColour(vec2 uv) {
 /**
  * Every earlier starter's text, by `textDigest`: a project made before the
  * starter changed still holds the old text untouched, and is still a starter
- * nobody has asked an AI about - its orb, ring and floor are where the labels
- * say, and its guide must not tick "Ask your AI". A digest, not a copy: the
- * text is 12 KB each time. Whenever the text above changes, add the digest
- * of the text it replaces (`studioStarterSource.test.ts` holds the earlier
- * texts to this list from copies of them).
+ * nobody has asked an AI about - its orb, its spectrum and floor are where
+ * the labels say, and its guide must not tick "Ask your AI". A digest, not a
+ * copy: the text is 12 to 19 KB each time. Whenever the text above changes,
+ * add the digest of the text it replaces (`studioStarterSource.test.ts`
+ * holds the earlier texts to these lists from copies of them).
+ *
+ * The first three drew the spectrum as a ring round the orb, so their labels
+ * name the ring; the ones after drew bars on the graph, as this one does.
  */
-const EARLIER_STARTER_DIGESTS: readonly string[] = [
+const RING_STARTER_DIGESTS: readonly string[] = [
   // 2026-10-24 to 2026-11-09: Pulse before its picture and its swallow.
   '9g5.1vfw0ju',
   // 2026-11-09 to 2026-11-11: before its night was made black.
@@ -461,17 +476,30 @@ const EARLIER_STARTER_DIGESTS: readonly string[] = [
   'cy7.5bkubl',
 ];
 
+const BAR_STARTER_DIGESTS: readonly string[] = [
+  // 2026-12-06 to 2026-12-09: its bars stopping at 20 Hz, their heights its
+  // own rather than the graph's dB scale.
+  'f0q.1k09dkb',
+];
+
 /** Whether a scene's text is FluidEQ's starter, this one or an earlier one. */
-export const isStarterSource = (text: string): boolean =>
-  text === STUDIO_STARTER_SOURCE ||
-  EARLIER_STARTER_DIGESTS.includes(textDigest(text));
+export const isStarterSource = (text: string): boolean => {
+  if (text === STUDIO_STARTER_SOURCE) {
+    return true;
+  }
+  const digest = textDigest(text);
+  return (
+    RING_STARTER_DIGESTS.includes(digest) ||
+    BAR_STARTER_DIGESTS.includes(digest)
+  );
+};
 
 /**
- * Whether a scene's text is an earlier starter, untouched: every one of them
- * drew the spectrum as a ring round the orb, so its labels name the ring.
+ * Whether a scene's text is an earlier starter, untouched, from the ones
+ * that drew the spectrum as a ring round the orb: its labels name the ring.
  */
 export const isRingStarterSource = (text: string): boolean =>
   text !== STUDIO_STARTER_SOURCE &&
-  EARLIER_STARTER_DIGESTS.includes(textDigest(text));
+  RING_STARTER_DIGESTS.includes(textDigest(text));
 
 export default STUDIO_STARTER_SOURCE;

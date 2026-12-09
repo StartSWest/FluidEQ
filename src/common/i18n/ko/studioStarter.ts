@@ -13,7 +13,7 @@ const studioStarter = {
   'studioStarter.label.beat': '잔물결이 바닥을 가로지른다',
   'studioStarter.label.drop': '반지가 열리고, 색깔이 변해요',
   'studioStarter.label.bars': '막대는 각자의 주파수에, 저음은 왼쪽',
-  'studioStarter.label.barsDrop': '막대가 솟구치고, 색깔이 변해요',
+  'studioStarter.label.barsDrop': '막대가 환하게 빛나고, 색깔이 변해요',
   'studioStarter.title': '여기서 시작하세요',
   'studioStarter.count': '{total}의 {done}',
   'studioStarter.close': '가이드 닫기',
@@ -29,11 +29,11 @@ const studioStarter = {
   'studioStarter.step.publishHint':
     '작업이 완료되고 그래프에서 테스트되면 다른 사람들이 갤러리에서 이를 찾습니다.',
   'studioStarter.ideas': '물어볼 아이디어',
-  'studioStarter.idea.planet': '구체를 고리 행성으로 바꾸세요',
-  'studioStarter.idea.rain': '비를 내려, 킥을 할 때마다 더 세게',
+  'studioStarter.idea.line': '막대를 빛나는 선으로 바꿔 줘',
+  'studioStarter.idea.peaks': '막대에 머물렀다가 천천히 떨어지는 캡을 달아 줘',
+  'studioStarter.idea.led': '막대를 LED 미터 세그먼트로 만들어 줘',
+  'studioStarter.idea.mirror': '막대를 위아래로 비친 파형으로 바꿔 줘',
   'studioStarter.idea.sunset': '하늘에 일몰 색상을 부여하세요',
-  'studioStarter.idea.city': '베이스로 빛나는 도시 스카이라인 추가',
-  'studioStarter.idea.galaxy': '천천히 회전하는 은하계를 구 뒤에 놓으십시오.',
   'studioStarter.idea.calm': '느린 노래를 차분하게 만들어 보세요.',
 } satisfies Partial<Dictionary>;
 

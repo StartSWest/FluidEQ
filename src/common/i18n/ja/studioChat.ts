@@ -219,6 +219,8 @@ const studioChat = {
   'studioChat.welcomeSceneTitle': '{name} のどこを変えますか？',
   'studioChat.welcomeSceneBody':
     '見た目、音楽に合わせた動き、色、光など、変えたいところを Claude に伝えてください。Claude はこのシーンを編集し、各バージョンをステージで再生します。',
+  'studioChat.startIdeas': 'アイデアから始める',
+  'studioChat.changeIdeas': '試せる変更',
   'studioChat.queue.title': '待機中 · Claude は次のステップでまとめて読みます',
   'studioChat.queue.send': 'キューに入れる：Claude は次のステップで読みます',
   'studioChat.queue.remove': '取り消す',

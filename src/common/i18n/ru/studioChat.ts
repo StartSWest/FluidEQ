@@ -221,6 +221,8 @@ const studioChat = {
   'studioChat.welcomeSceneTitle': 'Что изменить в {name}?',
   'studioChat.welcomeSceneBody':
     'Скажите Claude, что изменить: внешний вид, движение под музыку, цвета или свет. Claude редактирует эту сцену и показывает каждую версию на сцене.',
+  'studioChat.startIdeas': 'Начните с идеи',
+  'studioChat.changeIdeas': 'Изменения, чтобы попробовать',
   'studioChat.queue.title':
     'В очереди · Claude прочитает всё вместе на следующем шаге',
   'studioChat.queue.send': 'В очередь: Claude прочитает на следующем шаге',

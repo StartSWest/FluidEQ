@@ -278,9 +278,9 @@ const studio = {
   'studio.publish.gridStopped': 'Interrotto',
   'studio.publish.gridUnchecked': 'Non controllata',
   'studio.publish.gridCheckingLine':
-    'Ogni tono e ogni livello viene suonato alla scena e cercato sul grafico e sulla sua scala in dB: in ogni pannello, in ogni intervallo e con l’onda abbassata.',
+    'Ogni tono e ogni livello viene suonato alla scena e cercato sul grafico e sulla sua scala in dB: in ogni pannello, in ogni intervallo, con l’onda abbassata e con la pendenza, fino ai bordi del grafico.',
   'studio.publish.gridPassedLine':
-    'Ogni tono cade sulla sua linea e ogni livello sulla scala in dB: in ogni pannello, in ogni intervallo e con l’onda abbassata.',
+    'Ogni tono cade sulla sua linea e ogni livello sulla scala in dB, e la scena arriva ai bordi del grafico: in ogni pannello, in ogni intervallo, con l’onda abbassata e con la pendenza.',
   'studio.publish.gridStoppedLine':
     'Una scena grafico viene pubblicata dopo essere stata controllata.',
   'studio.publish.gridUncheckedLine':
@@ -297,6 +297,8 @@ const studio = {
     'I toni sono più vicini delle linee della griglia: la scena stringe il suono in meno del grafico.',
   'studio.publish.gridUneven': 'Alcuni toni cadono fuori dalle loro linee.',
   'studio.publish.gridCheckingHeights': 'Controllo altezze {done} di {total}',
+  'studio.publish.gridCheckingSlope':
+    'Controllo con pendenza {done} di {total}',
   'studio.publish.gridHeightsFlat':
     'Niente sale quando suona la musica. Una scena grafico disegna ogni livello su per la scala in dB accanto al grafico: 0 dB sulla sua linea in alto, −40 dB alla sua base.',
   'studio.publish.gridHeightsLow':
@@ -311,6 +313,12 @@ const studio = {
     'La musica forte e quella piano stanno troppo distanti: la scena sale del {percent} rispetto alla scala in dB accanto al grafico.',
   'studio.publish.gridHeightsUneven':
     'Alcuni livelli cadono fuori dalle loro linee sulla scala in dB.',
+  'studio.publish.gridStopsLow':
+    'La scena si ferma a 20 Hz: il grafico prosegue sotto e quella fascia resta vuota.',
+  'studio.publish.gridStopsHigh':
+    'La scena si ferma a 20 kHz: il grafico prosegue sopra e quella fascia resta vuota.',
+  'studio.publish.gridStopsBoth':
+    'La scena si ferma a 20 Hz e a 20 kHz: il grafico prosegue oltre entrambi e quelle fasce restano vuote.',
   'studio.publish.gridFixHint':
     'La chat della scena può fare questo stesso controllo e correggerlo. Il controllo si ripete da solo ogni volta che la scena cambia.',
   'studio.publish.gridOnGraph': 'Grafico dell’EQ',
@@ -442,24 +450,49 @@ const studio = {
     'Quel file è stato modificato dopo l’esportazione, quindi FluidEQ non lo riprodurrà.',
   'studio.import.blocked': 'Quella scena non è più disponibile.',
 
-  'studio.idea.line.label': 'Linea da studio',
+  'studio.idea.line.label': 'Linea luminosa',
   'studio.idea.line.text':
-    'Un analizzatore di spettro raffinato come un’attrezzatura da studio: una sola linea luminosa sulle frequenze reali del grafico, ogni frequenza sulla propria linea della griglia, morbida e nitida per quanto mi avvicini. Sotto, un riempimento morbido respira con la musica, una seconda linea più tenue resta dove la musica è appena passata, e tutto si riflette su una scrivania da studio nera e lucida. La linea va dal blu nei bassi all’oro negli acuti. Nel silenzio riposa bassa e calma. Cursori per il bagliore, la morbidezza e l’inclinazione.',
-  'studio.idea.columns.label': 'Colonne di vetro',
-  'studio.idea.columns.text':
-    'Una fila in 3D di colonne di vetro su un pavimento a specchio, una per ogni terzo d’ottava, ciascuna esattamente sopra la sua frequenza sulla griglia del grafico. Saltano con la musica e ricadono in fretta, mentre un picco luminoso sopra ciascuna resta in alto e scende piano. Le loro cime brillano sulle note forti, il pavimento riflette ogni colonna e una sala blu profondo svanisce nel buio dietro di loro. Nel silenzio riposano come brevi monconi luminosi. Cursori per il bagliore, la tenuta dei picchi e il colore.',
-  'studio.idea.ridge.label': 'Cresta d’aurora',
-  'studio.idea.ridge.text':
-    'Un paesaggio notturno la cui cresta di montagne è il mio spettro: ogni vetta dell’orizzonte sta sopra la propria frequenza sulla griglia del grafico, bassi a sinistra e acuti a destra, e sale e si posa con la musica. Sopra, un’aurora ondeggia con i medi e le stelle brillano con gli acuti. A ogni grande momento un’onda di luce corre lungo la cresta. Nel silenzio la cresta resta bassa sotto un cielo fermo. Cursori per l’aurora, l’altezza della cresta e le stelle.',
-  'studio.idea.city.label': 'Città al neon',
+    'Un analizzatore di spettro raffinato come un’attrezzatura da studio: una linea luminosa sulle frequenze reali del grafico, ogni frequenza sulla propria linea della griglia e alla sua altezza sulla scala in dB accanto al grafico, da un bordo all’altro di tutto il grafico. Sotto, un riempimento morbido respira con la musica, una seconda linea più tenue resta dove la musica è appena passata, e tutto si riflette su un pavimento nero lucido. La linea si scalda dal blu dei bassi all’oro degli acuti. Nel silenzio resta piatta e calma. Cursori per bagliore, morbidezza e spessore della linea.',
+  'studio.idea.mirror.label': 'Onda a specchio',
+  'studio.idea.mirror.text':
+    'Una forma d’onda come in un editor da studio: lo spettro disegnato come un’onda riflessa sopra e sotto una sottile linea centrale luminosa, ogni frequenza sulla propria linea della griglia, la metà superiore al suo livello sulla scala in dB e quella inferiore il suo riflesso, da un bordo all’altro di tutto il grafico. Viola profondo nei bassi che diventa azzurro ghiaccio negli acuti, con un bagliore morbido sulle creste. Nel silenzio resta una linea sottile e ferma. Cursori per bagliore, morbidezza e profondità dello specchio.',
+  'studio.idea.peaks.label': 'Barre con picchi',
+  'studio.idea.peaks.text':
+    'Barre larghe un terzo d’ottava, ognuna esattamente sopra la sua frequenza sulla griglia del grafico e alta quanto dice la scala in dB, con un cappello luminoso sopra che resta un attimo sul picco e poi scende piano. La fila va da un bordo all’altro di tutto il grafico, su un pavimento scuro e lucido che la riflette. Rosa nei bassi, poi oro, fino al ciano negli acuti. Nel silenzio le barre restano corti moncherini con il loro cappello sopra. Cursori per larghezza delle barre, tenuta dei picchi e bagliore.',
+  'studio.idea.led.label': 'Misuratore LED',
+  'studio.idea.led.text':
+    'Un vero misuratore a LED sul grafico: una colonna di piccoli segmenti accesi per ogni terzo d’ottava, ognuna sopra la propria frequenza sulla griglia e accesa fino al livello della musica sulla scala in dB, verde in basso, ambra più in alto e rosso vicino a 0 dB, con i segmenti spenti appena visibili. Le colonne vanno da un bordo all’altro di tutto il grafico, e un segmento di picco resta un attimo in cima prima di scendere. Nel silenzio si vedono solo i segmenti spenti. Cursori per dimensione dei segmenti, tenuta dei picchi e luminosità.',
+  'studio.idea.scope.label': 'Oscilloscopio',
+  'studio.idea.scope.text':
+    'Una traccia da oscilloscopio dello spettro: un sottile fascio verde fosforo sulle frequenze reali del grafico, ognuna sulla propria linea della griglia e alla sua altezza sulla scala in dB, da un bordo all’altro di tutto il grafico, che lascia una scia che svanisce dove la musica è appena passata. Un alone morbido intorno al fascio e sottili linee di scansione su uno schermo nero profondo. Nel silenzio il fascio resta piatto e stabile. Cursori per spessore del fascio, scia e bagliore.',
+  'studio.idea.fill.label': 'Spettro morbido',
+  'studio.idea.fill.text':
+    'Lo spettro come una forma piena e morbida: un corpo liscio e arrotondato che sale dal pavimento del grafico fino al livello di ogni frequenza sulla scala in dB, sopra la propria linea della griglia, da un bordo all’altro di tutto il grafico. La sua cresta brilla, il corpo sfuma da un colore vivo in alto a quasi nero sul pavimento, e i colori scorrono piano con la musica. Nel silenzio resta basso e calmo. Cursori per morbidezza, bagliore e colore.',
+  'studio.idea.city.label': 'Skyline al neon',
   'studio.idea.city.text':
-    'Una città al neon di notte dopo la pioggia. Lo skyline è il mio spettro: ogni torre sta sopra la propria frequenza sulla griglia del grafico, bassi a sinistra e acuti a destra, e sale con la sua parte di musica. Le finestre si accendono con i medi, i segnali sui tetti lampeggiano a tempo e la strada bagnata riflette tutto. A ogni grande momento un treno attraversa il ponte in primo piano. Nel silenzio si muove solo il traffico, lento. Cursori per la pioggia, le finestre e il bagliore del neon.',
-  'studio.idea.sea.label': 'Mare profondo',
-  'studio.idea.sea.text':
-    'Nel profondo dell’oceano, di notte. Sul fondale, una barriera di coralli luminosi è il mio spettro: ogni ramo sta sopra la propria frequenza sulla griglia del grafico e cresce con la sua parte di musica. Una medusa pulsa con i bassi sopra la barriera, il plancton scintilla con gli acuti e raggi di luce scendono con i medi. A ogni grande momento l’ombra di una balena scivola sullo sfondo. Nel silenzio la barriera brilla appena e ondeggia. Cursori per il bagliore, la profondità e il plancton.',
-  'studio.idea.fire.label': 'Falò',
-  'studio.idea.fire.text':
-    'Un falò in una pineta sotto le stelle. Le fiamme sono il mio spettro: ogni lingua di fuoco sta sopra la propria frequenza sulla griglia del grafico e salta con la sua parte di musica. Le braci volano con i piatti, i ceppi ardono più a fondo con i bassi, gli alberi prendono la luce del fuoco con i medi e le stelle brillano con gli acuti. A ogni grande momento una spirale di scintille sale nella notte. Nel silenzio brucia basso e tranquillo. Cursori per la grandezza del fuoco, le braci e il fumo.',
+    'Lo skyline di una città al neon di notte, dopo la pioggia. I grattacieli sono il mio spettro: ognuno si alza sopra la propria frequenza sulla griglia del grafico, alto quanto dice la scala in dB, e lo skyline va da un bordo all’altro di tutto il grafico. Le finestre si accendono con i medi, i fari sui tetti lampeggiano a tempo e la strada bagnata riflette tutto. Nel silenzio i grattacieli restano bui e bassi. Cursori per pioggia, finestre e bagliore del neon.',
+
+  'studio.change.bass.label': 'Più spinta sui bassi',
+  'studio.change.bass.text':
+    'Fai reagire di più la scena ai bassi: che cassa e note basse colpiscano più forte con luce, bagliore e pulsazione, così che il basso si senta, senza alzare nulla dalla sua linea della griglia o dalla sua altezza sulla scala in dB.',
+  'studio.change.peaks.label': 'Picchi che restano',
+  'studio.change.peaks.text':
+    'Aggiungi picchi che restano: un segno luminoso sopra la musica su ogni frequenza, che resta un attimo al punto più alto e poi scende piano, ognuno sopra la propria linea della griglia e sulla scala in dB.',
+  'studio.change.smooth.label': 'Linea più morbida',
+  'studio.change.smooth.text':
+    'Rendi più morbide la linea e le cime: leggi lo spettro come una curva e ammorbidiscilo su una frazione d’ottava, così che scorra invece di tremolare, senza spostare nessuna frequenza dalla sua linea della griglia.',
+  'studio.change.glow.label': 'Bagliore sui forti',
+  'studio.change.glow.text':
+    'Aggiungi più bagliore nei momenti forti: lascia che i punti più forti della musica sboccino di luce e poi si calmino, con il bagliore più tenue delle cime stesse perché la scala in dB le legga ancora, e niente che lampeggi.',
+  'studio.change.calm.label': 'Più calma nei piani',
+  'studio.change.calm.text':
+    'Rendi la scena più calma nei passaggi piano: meno movimento, luce più morbida e cambi più lenti finché la musica è bassa, e tutta la sua vita quando torna forte.',
+  'studio.change.colours.label': 'Nuovi colori',
+  'studio.change.colours.text':
+    'Dai alla scena una nuova tavolozza di colori che le stia bene, di notte come di giorno, mantenendo il colore di ogni parte della musica legato alla sua frequenza.',
+  'studio.change.edges.label': 'Fino ai due bordi',
+  'studio.change.edges.text':
+    'Fai arrivare la scena a entrambi i bordi del grafico in ogni intervallo del menu Vista: il grafico va da 10 Hz a 30 kHz nel più ampio, oltre i 20 Hz e i 20 kHz dello spettro. Prolunga la linea, il suo corpo e il suo pavimento fino ai lati del pannello, senza mai lasciare una fascia vuota, poi esegui check_grid finché non passa.',
 
   'studio.prompt.label': 'Il prompt per IA',
 

@@ -281,9 +281,9 @@ const studio = {
   'studio.publish.gridStopped': 'Angehalten',
   'studio.publish.gridUnchecked': 'Nicht geprüft',
   'studio.publish.gridCheckingLine':
-    'Jeder Ton und jeder Pegel wird der Szene vorgespielt und im Diagramm und auf seiner dB-Skala gesucht: in jeder Ansicht, in jedem Bereich und mit abgesenkter Welle.',
+    'Jeder Ton und jeder Pegel wird der Szene vorgespielt und im Diagramm und auf seiner dB-Skala gesucht: in jeder Ansicht, in jedem Bereich, mit abgesenkter Welle und mit Neigung, bis an die Ränder des Diagramms.',
   'studio.publish.gridPassedLine':
-    'Jeder Ton landet auf seiner Linie und jeder Pegel auf der dB-Skala: in jeder Ansicht, in jedem Bereich und mit abgesenkter Welle.',
+    'Jeder Ton landet auf seiner Linie und jeder Pegel auf der dB-Skala, und die Szene reicht bis an die Ränder des Diagramms: in jeder Ansicht, in jedem Bereich, mit abgesenkter Welle und mit Neigung.',
   'studio.publish.gridStoppedLine':
     'Eine Diagramm-Szene wird erst veröffentlicht, wenn sie geprüft wurde.',
   'studio.publish.gridUncheckedLine':
@@ -300,6 +300,7 @@ const studio = {
     'Die Töne liegen enger beieinander als die Linien des Rasters: Die Szene drängt den Klang auf weniger als das Diagramm zusammen.',
   'studio.publish.gridUneven': 'Einige Töne landen neben ihren Linien.',
   'studio.publish.gridCheckingHeights': 'Prüfung der Höhen {done} von {total}',
+  'studio.publish.gridCheckingSlope': 'Prüfung mit Neigung {done} von {total}',
   'studio.publish.gridHeightsFlat':
     'Nichts steigt, wenn die Musik spielt. Eine Diagramm-Szene zeichnet jeden Pegel die dB-Skala neben dem Diagramm hinauf: 0 dB auf ihrer obersten Linie, −40 dB an ihrem Boden.',
   'studio.publish.gridHeightsLow':
@@ -314,6 +315,12 @@ const studio = {
     'Laute und leise Musik stehen zu weit auseinander: Die Szene steigt {percent} so weit wie die dB-Skala neben dem Diagramm.',
   'studio.publish.gridHeightsUneven':
     'Einige Pegel stehen neben ihren Linien auf der dB-Skala.',
+  'studio.publish.gridStopsLow':
+    'Die Szene endet bei 20 Hz: Das Diagramm reicht weiter hinunter, und dieser Streifen bleibt leer.',
+  'studio.publish.gridStopsHigh':
+    'Die Szene endet bei 20 kHz: Das Diagramm reicht weiter hinauf, und dieser Streifen bleibt leer.',
+  'studio.publish.gridStopsBoth':
+    'Die Szene endet bei 20 Hz und 20 kHz: Das Diagramm reicht über beide hinaus, und diese Streifen bleiben leer.',
   'studio.publish.gridFixHint':
     'Der Chat der Szene kann dieselbe Prüfung ausführen und es beheben. Die Prüfung läuft von selbst erneut, sobald sich die Szene ändert.',
   'studio.publish.gridOnGraph': 'EQ-Diagramm',
@@ -452,24 +459,49 @@ const studio = {
     'Diese Datei wurde nach dem Export verändert, daher spielt FluidEQ sie nicht ab.',
   'studio.import.blocked': 'Diese Szene ist nicht mehr verfügbar.',
 
-  'studio.idea.line.label': 'Studiolinie',
+  'studio.idea.line.label': 'Leuchtlinie',
   'studio.idea.line.text':
-    'Ein Spektrumanalysator so fein wie Studiotechnik: eine einzige leuchtende Linie über den echten Frequenzen des Graphen, jede Frequenz über ihrer eigenen Rasterlinie, glatt und scharf, wie nah ich auch hinsehe. Darunter atmet eine weiche Füllung mit der Musik, eine zweite, schwächere Linie verweilt dort, wo die Musik gerade war, und alles spiegelt sich in einem polierten schwarzen Studiotisch. Die Linie wird von Blau im Bass zu Gold in den Höhen wärmer. In der Stille ruht sie tief und ruhig. Regler für Leuchten, Glätte und Neigung.',
-  'studio.idea.columns.label': 'Glassäulen',
-  'studio.idea.columns.text':
-    'Eine 3D-Reihe aus Glassäulen auf einem Spiegelboden, eine pro Terz, jede genau über ihrer Frequenz im Raster des Graphen. Sie springen mit der Musik und fallen schnell zurück, während über jeder eine helle Spitze stehen bleibt und langsam herabschwebt. Ihre Spitzen leuchten bei lauten Tönen, der Boden spiegelt jede Säule, und hinter ihnen verliert sich eine tiefblaue Halle im Dunkel. In der Stille ruhen sie als kurze leuchtende Stümpfe. Regler für Leuchten, Spitzenhaltung und Farbe.',
-  'studio.idea.ridge.label': 'Polarlicht-Grat',
-  'studio.idea.ridge.text':
-    'Eine Nachtlandschaft, deren Bergkamm mein Spektrum ist: Jeder Gipfel der Silhouette steht über seiner eigenen Frequenz im Raster des Graphen, Bässe links und Höhen rechts, und hebt und senkt sich mit der Musik. Darüber wogt ein Polarlicht mit den Mitten, und die Sterne funkeln mit den Höhen. Bei jedem großen Moment läuft eine Lichtwelle den Kamm entlang. In der Stille liegt der Kamm tief unter einem stillen Himmel. Regler für Polarlicht, Kammhöhe und Sterne.',
-  'studio.idea.city.label': 'Neonstadt',
+    'Ein Spektrumanalysator so fein wie Studiotechnik: eine leuchtende Linie über den echten Frequenzen des Graphen, jede Frequenz über ihrer eigenen Rasterlinie und auf ihrer Höhe auf der dB-Skala neben dem Graphen, von Rand zu Rand über den ganzen Graphen. Darunter atmet eine weiche Füllung mit der Musik, eine zweite, schwächere Linie verweilt dort, wo die Musik gerade war, und alles spiegelt sich in einem polierten schwarzen Boden. Die Linie wird von Blau im Bass zu Gold in den Höhen wärmer. In der Stille ruht sie flach und still. Regler für Leuchten, Glättung und Linienbreite.',
+  'studio.idea.mirror.label': 'Gespiegelte Welle',
+  'studio.idea.mirror.text':
+    'Eine Wellenform wie in einem Studio-Editor: das Spektrum als Welle, gespiegelt über und unter einer dünnen leuchtenden Mittellinie, jede Frequenz über ihrer eigenen Rasterlinie, die obere Hälfte auf ihrem Pegel auf der dB-Skala und die untere ihr Spiegelbild, von Rand zu Rand über den ganzen Graphen. Tiefes Violett im Bass, das in den Höhen zu Eisblau wird, mit einem weichen Leuchten auf den Kämmen. In der Stille liegt sie als dünne, ruhige Linie da. Regler für Leuchten, Glättung und Spiegeltiefe.',
+  'studio.idea.peaks.label': 'Balken mit Spitzen',
+  'studio.idea.peaks.text':
+    'Balken eine Terz breit, jeder genau über seiner Frequenz auf dem Raster des Graphen und so hoch, wie die dB-Skala sagt, mit einer hellen Kappe darüber, die einen Moment an der Spitze bleibt und dann langsam fällt. Die Reihe läuft von Rand zu Rand über den ganzen Graphen, auf einem dunklen polierten Boden, der sie spiegelt. Pink im Bass über Gold bis Cyan in den Höhen. In der Stille ruhen die Balken als kurze Stummel mit ihren Kappen obenauf. Regler für Balkenbreite, Spitzenhalten und Leuchten.',
+  'studio.idea.led.label': 'LED-Anzeige',
+  'studio.idea.led.text':
+    'Eine echte LED-Pegelanzeige über dem Graphen: eine Säule kleiner leuchtender Segmente für jede Terz, jede über ihrer eigenen Frequenz auf dem Raster und bis zum Pegel der Musik auf der dB-Skala erleuchtet, unten grün, höher bernstein und rot nahe 0 dB, die dunklen Segmente schwach sichtbar. Die Säulen laufen von Rand zu Rand über den ganzen Graphen, und ein Spitzensegment bleibt kurz oben, bevor es fällt. In der Stille sind nur die dunklen Segmente zu sehen. Regler für Segmentgröße, Spitzenhalten und Helligkeit.',
+  'studio.idea.scope.label': 'Oszilloskop',
+  'studio.idea.scope.text':
+    'Eine Oszilloskop-Spur des Spektrums: ein dünner phosphorgrüner Strahl über den echten Frequenzen des Graphen, jede über ihrer eigenen Rasterlinie und auf ihrer Höhe auf der dB-Skala, von Rand zu Rand über den ganzen Graphen, mit einem verblassenden Nachleuchten dort, wo die Musik gerade war. Ein weiches Glühen um den Strahl und feine Scanlinien auf einem tiefschwarzen Schirm. In der Stille ruht der Strahl flach und ruhig. Regler für Strahlbreite, Nachleuchten und Leuchten.',
+  'studio.idea.fill.label': 'Weiches Spektrum',
+  'studio.idea.fill.text':
+    'Das Spektrum als weiche, gefüllte Form: ein glatter, runder Körper, der vom Boden des Graphen bis zum Pegel jeder Frequenz auf der dB-Skala steigt, über ihrer eigenen Rasterlinie, von Rand zu Rand über den ganzen Graphen. Sein Kamm leuchtet, sein Körper verblasst von kräftiger Farbe oben zu fast Schwarz am Boden, und die Farben wandern langsam mit der Musik. In der Stille liegt es tief und ruhig. Regler für Glättung, Leuchten und Farbe.',
+  'studio.idea.city.label': 'Neon-Skyline',
   'studio.idea.city.text':
-    'Eine Neonstadt bei Nacht nach dem Regen. Die Skyline ist mein Spektrum: Jeder Turm steht über seiner eigenen Frequenz im Raster des Graphen, Bässe links und Höhen rechts, und wächst mit seinem Teil der Musik. Fenster flackern mit den Mitten auf, Dachleuchten blinken im Takt, und die nasse Straße spiegelt alles. Bei jedem großen Moment fährt ein Zug über die Brücke im Vordergrund. In der Stille kriecht nur der Verkehr. Regler für Regen, Fenster und Neonglanz.',
-  'studio.idea.sea.label': 'Tiefsee',
-  'studio.idea.sea.text':
-    'Tief im Ozean bei Nacht. Über den Meeresboden zieht sich ein Riff aus leuchtenden Korallen, und es ist mein Spektrum: Jeder Ast steht über seiner eigenen Frequenz im Raster des Graphen und wächst mit seinem Teil der Musik. Über dem Riff pulsiert eine Qualle mit dem Bass, Plankton glitzert mit den Höhen, und Lichtstrahlen sinken mit den Mitten herab. Bei jedem großen Moment gleitet hinten der Schatten eines Wals vorbei. In der Stille glimmt das Riff schwach und wiegt sich. Regler für Leuchten, Tiefe und Plankton.',
-  'studio.idea.fire.label': 'Lagerfeuer',
-  'studio.idea.fire.text':
-    'Ein Lagerfeuer in einem Kiefernwald unter den Sternen. Die Flammen sind mein Spektrum: Jede Flammenzunge steht über ihrer eigenen Frequenz im Raster des Graphen und springt mit ihrem Teil der Musik. Glut fliegt mit den Becken auf, die Scheite glühen mit dem Bass tiefer, die Bäume fangen mit den Mitten den Feuerschein ein, und die Sterne funkeln mit den Höhen. Bei jedem großen Moment steigt eine Funkenspirale in die Nacht. In der Stille brennt es niedrig und gleichmäßig. Regler für Feuergröße, Glut und Rauch.',
+    'Eine Neon-Skyline bei Nacht nach dem Regen. Die Türme sind mein Spektrum: jeder steht über seiner eigenen Frequenz auf dem Raster des Graphen, so hoch, wie die dB-Skala sagt, und die Skyline läuft von Rand zu Rand über den ganzen Graphen. Fenster flackern mit den Mitten auf, Leuchtfeuer auf den Dächern blinken im Takt, und die nasse Straße spiegelt alles. In der Stille ruhen die Türme dunkel und niedrig. Regler für Regen, Fenster und Neonleuchten.',
+
+  'studio.change.bass.label': 'Mehr Bass-Wucht',
+  'studio.change.bass.text':
+    'Lass die Szene stärker auf den Bass reagieren: Kicks und Basstöne sollen über Licht, Leuchten und Puls härter treffen, damit man den Tiefton spürt, ohne etwas von seiner Rasterlinie oder seiner Höhe auf der dB-Skala zu heben.',
+  'studio.change.peaks.label': 'Spitzen, die halten',
+  'studio.change.peaks.text':
+    'Füge Spitzen hinzu, die halten: eine helle Marke über der Musik auf jeder Frequenz, die einen Moment an ihrem höchsten Punkt bleibt und dann langsam fällt, jede über ihrer eigenen Rasterlinie und auf der dB-Skala.',
+  'studio.change.smooth.label': 'Glattere Linie',
+  'studio.change.smooth.text':
+    'Mach die Linie und die Spitzen glatter: Lies das Spektrum als Kurve und glätte es über einen Bruchteil einer Oktave, damit es fließt statt zu zittern, ohne eine Frequenz von ihrer Rasterlinie zu verschieben.',
+  'studio.change.glow.label': 'Leuchten bei Lautem',
+  'studio.change.glow.text':
+    'Mehr Leuchten in lauten Momenten: Lass die lautesten Stellen der Musik in Licht aufblühen und danach wieder zur Ruhe kommen, das Leuchten schwächer als die Spitzen selbst, damit die dB-Skala sie noch liest, und nichts blitzt.',
+  'studio.change.calm.label': 'Ruhiger, wenn leise',
+  'studio.change.calm.text':
+    'Mach die Szene in leisen Passagen ruhiger: weniger Bewegung, sanfteres Licht und langsamere Wechsel, solange die Musik leise ist, und ihr volles Leben zurück, wenn sie laut wird.',
+  'studio.change.colours.label': 'Neue Farben',
+  'studio.change.colours.text':
+    'Gib der Szene eine frische Farbpalette, die zu ihr passt, für Nacht und Tag gleichermaßen, und lass die Farbe jedes Teils der Musik an seine Frequenz gebunden.',
+  'studio.change.edges.label': 'Bis an beide Ränder',
+  'studio.change.edges.text':
+    'Lass die Szene bei jedem Bereich des Ansicht-Menüs bis an beide Ränder des Graphen reichen: Der Graph läuft im weitesten Bereich von 10 Hz bis 30 kHz, über die 20 Hz und 20 kHz des Spektrums hinaus. Führe die Linie, ihren Körper und ihren Boden bis an die Seiten des Bereichs weiter, ohne einen leeren Streifen, und führe dann check_grid aus, bis es besteht.',
 
   'studio.prompt.label': 'Der KI-Prompt',
 

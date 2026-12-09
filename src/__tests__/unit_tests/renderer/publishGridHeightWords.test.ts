@@ -175,7 +175,7 @@ describe('Publish’s strip of the dB scale', () => {
     expect(states(builds + 3)).toEqual(['done', 'done', 'done']);
   });
 
-  it('counts tones, then heights, in the status', () => {
+  it('counts tones, then heights, then the slope, in the status', () => {
     const builds = GRID_CHECK_TONES.length + 1;
     const say = (done: number) =>
       checkingStatus(GRID_CHECK_TONES, GRID_CHECK_LEVELS, done);
@@ -188,9 +188,14 @@ describe('Publish’s strip of the dB scale', () => {
       key: 'studio.publish.gridCheckingHeights',
       values: { done: '1', total: String(GRID_CHECK_LEVELS.length) },
     });
-    expect(say(builds + GRID_CHECK_LEVELS.length).values).toEqual({
+    expect(say(builds + GRID_CHECK_LEVELS.length - 1).values).toEqual({
       done: String(GRID_CHECK_LEVELS.length),
       total: String(GRID_CHECK_LEVELS.length),
+    });
+    // Then the tones again with the analyser slope on, from the first.
+    expect(say(builds + GRID_CHECK_LEVELS.length)).toEqual({
+      key: 'studio.publish.gridCheckingSlope',
+      values: { done: '1', total: String(GRID_CHECK_TONES.length) },
     });
   });
 });

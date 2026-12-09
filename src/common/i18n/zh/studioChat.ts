@@ -206,6 +206,8 @@ const studioChat = {
   'studioChat.welcomeSceneTitle': '{name} 要改哪里？',
   'studioChat.welcomeSceneBody':
     '告诉 Claude 要改什么：外观、随音乐的动作、颜色或光线。Claude 会编辑这个场景，并在舞台上播放每个版本。',
+  'studioChat.startIdeas': '从一个想法开始',
+  'studioChat.changeIdeas': '可以试试的改动',
   'studioChat.queue.title': '排队中 · Claude 会在下一步一起读取',
   'studioChat.queue.send': '加入队列：Claude 会在下一步读取',
   'studioChat.queue.remove': '撤回',

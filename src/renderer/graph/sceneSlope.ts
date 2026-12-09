@@ -1,5 +1,5 @@
 import { TILT_PIVOT_HZ } from 'common/graphAnalysis';
-import { easeFactor } from './analysis/analysisFrame';
+import easeFactor from './analysis/easeFactor';
 
 /**
  * The graph's analyser slope, on the spectrum a scene hears.

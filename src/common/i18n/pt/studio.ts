@@ -275,9 +275,9 @@ const studio = {
   'studio.publish.gridStopped': 'Interrompida',
   'studio.publish.gridUnchecked': 'Não verificada',
   'studio.publish.gridCheckingLine':
-    'Cada tom e cada nível é tocado para a cena e procurado no gráfico e na sua escala em dB: em cada painel, em cada faixa e com a onda abaixada.',
+    'Cada tom e cada nível é tocado para a cena e procurado no gráfico e na sua escala em dB: em cada painel, em cada faixa, com a onda abaixada e com a inclinação, até as bordas do gráfico.',
   'studio.publish.gridPassedLine':
-    'Cada tom cai na sua linha e cada nível na escala em dB: em cada painel, em cada faixa e com a onda abaixada.',
+    'Cada tom cai na sua linha e cada nível na escala em dB, e a cena chega às bordas do gráfico: em cada painel, em cada faixa, com a onda abaixada e com a inclinação.',
   'studio.publish.gridStoppedLine':
     'Uma cena de gráfico é publicada depois de verificada.',
   'studio.publish.gridUncheckedLine':
@@ -294,6 +294,8 @@ const studio = {
     'Os tons ficam mais próximos que as linhas da grade: a cena aperta o som em menos que o gráfico.',
   'studio.publish.gridUneven': 'Alguns tons caem fora das suas linhas.',
   'studio.publish.gridCheckingHeights': 'Verificando alturas {done} de {total}',
+  'studio.publish.gridCheckingSlope':
+    'Verificando com inclinação {done} de {total}',
   'studio.publish.gridHeightsFlat':
     'Nada sobe quando a música toca. Uma cena de gráfico desenha cada nível subindo pela escala em dB ao lado do gráfico: 0 dB na sua linha de cima, −40 dB na sua base.',
   'studio.publish.gridHeightsLow':
@@ -308,6 +310,12 @@ const studio = {
     'A música alta e a baixa ficam separadas demais: a cena sobe {percent} do que sobe a escala em dB ao lado do gráfico.',
   'studio.publish.gridHeightsUneven':
     'Alguns níveis caem fora das suas linhas na escala em dB.',
+  'studio.publish.gridStopsLow':
+    'A cena para em 20 Hz: o gráfico continua abaixo e essa faixa fica vazia.',
+  'studio.publish.gridStopsHigh':
+    'A cena para em 20 kHz: o gráfico continua acima e essa faixa fica vazia.',
+  'studio.publish.gridStopsBoth':
+    'A cena para em 20 Hz e em 20 kHz: o gráfico continua além dos dois e essas faixas ficam vazias.',
   'studio.publish.gridFixHint':
     'O chat da cena pode fazer esta mesma verificação e corrigir. A verificação roda de novo sozinha sempre que a cena muda.',
   'studio.publish.gridOnGraph': 'Gráfico do EQ',
@@ -437,24 +445,49 @@ const studio = {
     'Esse arquivo foi alterado depois de exportado, então o FluidEQ não vai reproduzi-lo.',
   'studio.import.blocked': 'Essa cena não está mais disponível.',
 
-  'studio.idea.line.label': 'Linha de estúdio',
+  'studio.idea.line.label': 'Linha luminosa',
   'studio.idea.line.text':
-    'Um analisador de espectro tão fino quanto um equipamento de estúdio: uma única linha luminosa sobre as frequências reais do gráfico, cada frequência sobre a sua própria linha da grade, suave e nítida por mais perto que eu olhe. Embaixo, um preenchimento suave respira com a música, uma segunda linha mais fraca fica onde a música acabou de passar, e tudo se reflete numa mesa de estúdio preta e polida. A linha vai do azul nos graves ao dourado nos agudos. Em silêncio ela descansa baixa e calma. Controles para o brilho, a suavidade e a inclinação.',
-  'studio.idea.columns.label': 'Colunas de vidro',
-  'studio.idea.columns.text':
-    'Uma fileira em 3D de colunas de vidro sobre um piso espelhado, uma para cada terço de oitava, cada uma exatamente sobre a sua frequência na grade do gráfico. Elas saltam com a música e descem rápido, enquanto um pico brilhante acima de cada uma fica no alto e desce devagar. Os topos brilham nas notas fortes, o piso reflete cada coluna e um salão azul profundo some no escuro atrás delas. Em silêncio repousam como tocos curtos e luminosos. Controles para o brilho, a retenção dos picos e a cor.',
-  'studio.idea.ridge.label': 'Crista de aurora',
-  'studio.idea.ridge.text':
-    'Uma paisagem noturna cuja crista de montanhas é o meu espectro: cada pico do horizonte fica sobre a sua própria frequência na grade do gráfico, graves à esquerda e agudos à direita, subindo e assentando com a música. Acima, uma aurora ondula com os médios e as estrelas cintilam com os agudos. A cada grande momento uma onda de luz percorre a crista. Em silêncio a crista fica baixa sob um céu parado. Controles para a aurora, a altura da crista e as estrelas.',
-  'studio.idea.city.label': 'Cidade neon',
+    'Um analisador de espectro tão fino quanto um equipamento de estúdio: uma linha luminosa sobre as frequências reais do gráfico, cada frequência sobre a sua própria linha da grade e na sua altura na escala em dB ao lado do gráfico, de borda a borda por todo o gráfico. Embaixo, um preenchimento suave respira com a música, uma segunda linha mais fraca fica onde a música acabou de passar, e tudo se reflete num chão preto polido. A linha esquenta do azul nos graves ao dourado nos agudos. No silêncio ela repousa plana e calma. Controles de brilho, suavidade e espessura da linha.',
+  'studio.idea.mirror.label': 'Onda espelhada',
+  'studio.idea.mirror.text':
+    'Uma forma de onda como a de um editor de estúdio: o espectro desenhado como uma onda espelhada acima e abaixo de uma fina linha central luminosa, cada frequência sobre a sua própria linha da grade, a metade de cima no seu nível na escala em dB e a de baixo o seu reflexo, de borda a borda por todo o gráfico. Violeta profundo nos graves que vira azul-gelo nos agudos, com um brilho suave nas cristas. No silêncio ela fica como uma linha fina e parada. Controles de brilho, suavidade e profundidade do espelho.',
+  'studio.idea.peaks.label': 'Barras com picos',
+  'studio.idea.peaks.text':
+    'Barras de um terço de oitava, cada uma exatamente sobre a sua frequência na grade do gráfico e tão alta quanto diz a escala em dB, com uma tampa brilhante em cima que fica um instante no pico e depois cai devagar. A fileira vai de borda a borda por todo o gráfico, sobre um chão escuro e polido que a reflete. Rosa nos graves, passando pelo dourado, até o ciano nos agudos. No silêncio as barras repousam como tocos curtos com a tampa em cima. Controles de largura das barras, retenção dos picos e brilho.',
+  'studio.idea.led.label': 'Medidor LED',
+  'studio.idea.led.text':
+    'Um medidor de LED de verdade sobre o gráfico: uma coluna de pequenos segmentos acesos para cada terço de oitava, cada uma sobre a sua própria frequência na grade e acesa até o nível da música na escala em dB, verde embaixo, âmbar mais acima e vermelho perto de 0 dB, com os segmentos apagados levemente visíveis. As colunas vão de borda a borda por todo o gráfico, e um segmento de pico fica um instante no topo antes de cair. No silêncio só os segmentos apagados aparecem. Controles de tamanho dos segmentos, retenção dos picos e brilho.',
+  'studio.idea.scope.label': 'Osciloscópio',
+  'studio.idea.scope.text':
+    'Um traço de osciloscópio do espectro: um fino feixe verde-fósforo sobre as frequências reais do gráfico, cada uma sobre a sua própria linha da grade e na sua altura na escala em dB, de borda a borda por todo o gráfico, deixando um rastro que se apaga onde a música acabou de passar. Um brilho suave em volta do feixe e linhas de varredura discretas numa tela preta profunda. No silêncio o feixe repousa plano e estável. Controles de espessura do feixe, rastro e brilho.',
+  'studio.idea.fill.label': 'Espectro suave',
+  'studio.idea.fill.text':
+    'O espectro como uma forma preenchida e suave: um corpo liso e arredondado que sobe do chão do gráfico até o nível de cada frequência na escala em dB, sobre a sua própria linha da grade, de borda a borda por todo o gráfico. A crista brilha, o corpo passa de uma cor viva no alto a quase preto no chão, e as cores se deslocam devagar com a música. No silêncio ele fica baixo e calmo. Controles de suavidade, brilho e cor.',
+  'studio.idea.city.label': 'Horizonte neon',
   'studio.idea.city.text':
-    'Uma cidade neon à noite depois da chuva. O horizonte é o meu espectro: cada torre fica sobre a sua própria frequência na grade do gráfico, graves à esquerda e agudos à direita, e sobe com a sua parte da música. As janelas acendem com os médios, os sinalizadores dos telhados piscam na batida e a rua molhada reflete tudo. A cada grande momento um trem cruza a ponte da frente. No silêncio só o trânsito anda, devagar. Controles para a chuva, as janelas e o brilho do neon.',
-  'studio.idea.sea.label': 'Mar profundo',
-  'studio.idea.sea.text':
-    'No fundo do oceano, à noite. Sobre o leito do mar, um recife de coral luminoso é o meu espectro: cada ramo fica sobre a sua própria frequência na grade do gráfico e cresce com a sua parte da música. Uma água-viva pulsa com os graves acima do recife, o plâncton cintila com os agudos e raios de luz descem com os médios. A cada grande momento a sombra de uma baleia desliza ao fundo. Em silêncio o recife brilha fraco e balança. Controles para o brilho, a profundidade e o plâncton.',
-  'studio.idea.fire.label': 'Fogueira',
-  'studio.idea.fire.text':
-    'Uma fogueira num pinheiral sob as estrelas. As chamas são o meu espectro: cada língua de fogo fica sobre a sua própria frequência na grade do gráfico e salta com a sua parte da música. As brasas voam com os pratos, as toras brilham mais fundo com os graves, as árvores recebem a luz do fogo com os médios e as estrelas cintilam com os agudos. A cada grande momento uma espiral de faíscas sobe pela noite. Em silêncio ela queima baixa e constante. Controles para o tamanho do fogo, as brasas e a fumaça.',
+    'O horizonte de uma cidade neon à noite, depois da chuva. As torres são o meu espectro: cada uma se ergue sobre a sua própria frequência na grade do gráfico, tão alta quanto diz a escala em dB, e o horizonte vai de borda a borda por todo o gráfico. As janelas piscam com os médios, os faróis dos telhados pulsam na batida e a rua molhada reflete tudo. No silêncio as torres repousam escuras e baixas. Controles de chuva, janelas e brilho do neon.',
+
+  'studio.change.bass.label': 'Mais pegada nos graves',
+  'studio.change.bass.text':
+    'Faça a cena reagir mais aos graves: que bumbos e notas graves batam mais forte com luz, brilho e pulso, para que o grave se sinta, sem tirar nada da sua linha da grade nem da sua altura na escala em dB.',
+  'studio.change.peaks.label': 'Picos que seguram',
+  'studio.change.peaks.text':
+    'Adicione picos que seguram: uma marca brilhante acima da música em cada frequência, que fica um instante no ponto mais alto e depois cai devagar, cada uma sobre a sua própria linha da grade e na escala em dB.',
+  'studio.change.smooth.label': 'Linha mais suave',
+  'studio.change.smooth.text':
+    'Deixe a linha e os topos mais suaves: leia o espectro como uma curva e suavize-o sobre uma fração de oitava, para que ele flua em vez de tremer, sem tirar nenhuma frequência da sua linha da grade.',
+  'studio.change.glow.label': 'Brilho nos fortes',
+  'studio.change.glow.text':
+    'Adicione mais brilho nos momentos fortes: deixe as partes mais fortes da música florescerem em luz e depois se acalmarem, com o brilho mais suave que os próprios topos para a escala em dB ainda os ler, e nada piscando.',
+  'studio.change.calm.label': 'Mais calma no suave',
+  'studio.change.calm.text':
+    'Deixe a cena mais calma nos trechos suaves: menos movimento, luz mais suave e mudanças mais lentas enquanto a música está baixa, e toda a sua vida de volta quando ela ficar forte.',
+  'studio.change.colours.label': 'Cores novas',
+  'studio.change.colours.text':
+    'Dê à cena uma nova paleta de cores que combine com ela, de noite e de dia, mantendo a cor de cada parte da música ligada à sua frequência.',
+  'studio.change.edges.label': 'Até as duas bordas',
+  'studio.change.edges.text':
+    'Faça a cena chegar às duas bordas do gráfico em cada faixa do menu Visualização: o gráfico vai de 10 Hz a 30 kHz na mais larga, além dos 20 Hz e 20 kHz do espectro. Leve a linha, o corpo e o chão até os lados do painel, sem nunca deixar uma faixa vazia, e depois rode o check_grid até passar.',
 
   'studio.prompt.label': 'O prompt para IA',
 

@@ -12,6 +12,10 @@ import {
   type IGridVerdict,
 } from '../../common/sceneGridCheck';
 import {
+  LEAST_EDGE_COVERED,
+  type IGridEdgesVerdict,
+} from '../../common/sceneGridEdges';
+import {
   LEVEL_TOLERANCE_DB,
   type IGridHeightsVerdict,
 } from '../../common/sceneGridHeights';
@@ -30,6 +34,12 @@ import type { IMcpTool, IMcpToolResult } from './mcpProtocol';
  * 2026-12-07: "wave height 100% to reach 0 db always but if user reduces it
  * we need to scale the graph down too"): the four graph scenes FluidEQ
  * shipped passed the first half with their heights their own.
+ *
+ * And whether it carries on past the spectrum to the plot's ends, and lands
+ * its tones with the analyser slope on (Ivan, 2026-12-09: "is the agent
+ * taking into consideration all freq ranges and slopes?"): an AI-made scene
+ * that stopped at 20 Hz, leaving the octave under it empty at the graph's
+ * usual span, passed every other part.
  *
  * The window plays the scene pure tones and reads where it lit, then the
  * whole band at three levels and reads how high it rose
@@ -92,12 +102,37 @@ const percent = (share: number) => `${Math.round(share * 100)}%`;
 const waveName = ({ height, position }: ISceneWave) =>
   `the wave's height at ${percent(height)}${position > 0 ? ` and its position at ${percent(position)}` : ''}`;
 
-const placeOf = ({ shape, range, wave }: IGridCase) => {
+const placeOf = ({ shape, range, wave, slope }: IGridCase) => {
   const span = `${hzName(range[0])}-${hzName(range[1])}`;
   const panel = PANEL_NAMES[shape] ?? shape;
   const where = `${panel}, ${span} across`;
-  return wave ? `${where}, with ${waveName(wave)}` : where;
+  const settings = [
+    ...(wave ? [waveName(wave)] : []),
+    ...(slope === undefined
+      ? []
+      : [`the analyser slope at ${slope} dB an octave`]),
+  ];
+  return settings.length > 0
+    ? `${where}, with ${settings.join(' and ')}`
+    : where;
 };
+
+/** "left of the band, 10 Hz-20 Hz", "right of the band, 20 kHz-30 kHz". */
+const stripName = (side: 'low' | 'high', fromHz: number, toHz: number) =>
+  `${hzName(fromHz)}-${hzName(toHz)} strip ${side === 'low' ? 'left' : 'right'} of the band`;
+
+/** The third part of a place: each strip past the spectrum. */
+const edgesOf = ({ strips }: IGridEdgesVerdict) =>
+  strips
+    .filter(({ ok }) => !ok)
+    .map(({ side, fromHz, toHz, covered }) => {
+      const edge = side === 'low' ? '20 Hz' : '20 kHz';
+      const strip = stripName(side, fromHz, toHz);
+      return covered === undefined
+        ? `the ${strip} could not be read: nothing rose in the band itself`
+        : `STOPS AT ${edge} - only ${percent(covered)} of the ${strip} moves with the music (${percent(LEAST_EDGE_COVERED)} needed)`;
+    })
+    .join('; ');
 
 /** "+3.7 dB", "-1.2 dB", and an unsigned "0.0 dB" for what rounds to none. */
 const decibels = (value: number) => {
@@ -182,7 +217,53 @@ const caseLine = (verdict: IGridCaseVerdict) => {
   const heights = verdict.heights
     ? ` Heights: ${heightsOf(verdict.heights)}.`
     : '';
-  return `- ${place}: Across: ${acrossOf(verdict)}.${heights}`;
+  const edges =
+    verdict.edges && !verdict.edges.ok
+      ? ` Edges: ${edgesOf(verdict.edges)}.`
+      : '';
+  return `- ${place}: Across: ${acrossOf(verdict)}.${heights}${edges}`;
+};
+
+/** What failing strips past the spectrum say the scene is doing wrong. */
+const edgeHints = (verdict: IGridVerdict, pack: IScenePack): string[] => {
+  const failing = verdict.cases.flatMap(({ edges }) =>
+    edges ? edges.strips.filter(({ ok }) => !ok) : [],
+  );
+  if (failing.length === 0) {
+    return [];
+  }
+  const sides = new Set(failing.map(({ side }) => side));
+  const ends = [
+    ...(sides.has('low') ? ['under 20 Hz (r.x)'] : []),
+    ...(sides.has('high') ? ['over 20 kHz (r.y)'] : []),
+  ].join(' and ');
+  const lines = [
+    `The scene stops where the spectrum does: nothing moves with the music ${ends}, and the graph's View menu draws past both - 10 Hz to 20 kHz by default, 10 Hz to 30 kHz at its widest - so the strip there stands empty. The spectrum only knows 20 Hz to 20 kHz; carry the body, the floor and the line on past r.x and r.y to the panel's sides, reading the spectrum at the edge (u clamped into 0..1, so the line runs on level with its last reading) or letting it fall away gently towards the side. Never return the background, discard, or test u < 0.0 / u > 1.0 to stop drawing there (A GRAPH SCENE).`,
+  ];
+  if (pack.world) {
+    lines.push(
+      "In a 3D world, carry the row on past the axis's two points to the panel's sides: the copies there read the end band (a little lower the further out, if you like), never nothing.",
+    );
+  }
+  return lines;
+};
+
+/** What a slope place failing while the flat ones pass says. */
+const slopeHints = (verdict: IGridVerdict): string[] => {
+  const tipped = verdict.cases.filter(
+    ({ case: place }) => place.slope !== undefined,
+  );
+  const flat = verdict.cases.filter(
+    ({ case: place }) => place.slope === undefined,
+  );
+  const across = (c: IGridCaseVerdict) => c.diagnosis === 'pass';
+  if (!tipped.some((c) => !across(c)) || !flat.every(across)) {
+    return [];
+  }
+  const slope = tipped[0]?.case.slope ?? 0;
+  return [
+    `Right with the analyser slope off and wrong with it on. The slope (the graph's View menu) tips the spectrum the scene hears by ${slope} dB an octave about 1 kHz - at this slope 50 Hz comes in about 19 dB lower than with it off, and the whole spectrum is let down to keep the treble in. A threshold, a floor, a gate or a curve of the scene's own hides the quieter end then: draw every reading as it comes, and never assume the spectrum is flat or that the bass is the loudest part.`,
+  ];
 };
 
 /** What the pattern of height failures says the scene is doing wrong. */
@@ -230,9 +311,12 @@ const heightHints = (verdict: IGridVerdict, pack: IScenePack): string[] => {
 /** What the pattern of failures says the scene is doing wrong. */
 const hints = (verdict: IGridVerdict, pack: IScenePack): string[] => {
   const lines: string[] = [];
-  // Across first: a lowered wave moves the band, never the frequencies.
+  // Across first: a lowered wave moves the band, never the frequencies, and
+  // the slope's place has a hint of its own.
   const across = (c: IGridCaseVerdict) => c.diagnosis === 'pass';
-  const whole = verdict.cases.filter(({ case: place }) => !place.wave);
+  const whole = verdict.cases.filter(
+    ({ case: place }) => !place.wave && place.slope === undefined,
+  );
   if (verdict.cases.every(({ diagnosis }) => diagnosis === 'dark')) {
     lines.push(
       'No tone lit anything anywhere: the scene does not draw the spectrum along the width. A graph scene draws each frequency at mix(r.x, r.y, u) (A GRAPH SCENE).',
@@ -247,6 +331,8 @@ const hints = (verdict: IGridVerdict, pack: IScenePack): string[] => {
     );
   }
   lines.push(...heightHints(verdict, pack));
+  lines.push(...edgeHints(verdict, pack));
+  lines.push(...slopeHints(verdict));
   if (pack.world && !pack.world.axis) {
     lines.push(
       'This is a 3D world with no "axis" in world.json: without it FluidEQ cannot fit the lens to the band, and the row stands wherever the camera puts it. Name the two points where 20 Hz and 20 kHz stand on the row (A GRAPH SCENE).',
@@ -264,14 +350,34 @@ const hints = (verdict: IGridVerdict, pack: IScenePack): string[] => {
 export const gridText = (verdict: IGridVerdict, pack: IScenePack): string => {
   const failed = verdict.cases.filter(({ ok }) => !ok).length;
   const heights = verdict.cases.some((c) => c.heights !== undefined);
-  const passed = heights
-    ? 'every tone lit on its own line of the grid, and every level stood at its own height on the dB scale beside the graph'
-    : 'every tone lit on its own line of the grid';
-  const read = heights
-    ? 'how far each tone lit from its line on the grid (Across) and how high each level stood against its line on the dB scale (Heights)'
-    : 'how far each tone lit from its line on the grid';
+  const edges = verdict.cases.some((c) => (c.edges?.strips.length ?? 0) > 0);
+  const slope = verdict.cases.some((c) => c.case.slope !== undefined);
+  const passed = [
+    'every tone lit on its own line of the grid',
+    ...(heights
+      ? ['every level stood at its own height on the dB scale beside the graph']
+      : []),
+    ...(edges
+      ? ["the scene carried on past 20 Hz and 20 kHz to the plot's ends"]
+      : []),
+  ].join(', and ');
+  const read = [
+    'how far each tone lit from its line on the grid (Across)',
+    ...(heights
+      ? ['how high each level stood against its line on the dB scale (Heights)']
+      : []),
+    ...(edges
+      ? [
+          'how much of the plot past 20 Hz and 20 kHz moved with the music (Edges)',
+        ]
+      : []),
+  ].join(', ');
+  const settings = [
+    ...(heights ? ['with the wave lowered and lifted'] : []),
+    ...(slope ? ['with the analyser slope on'] : []),
+  ];
   const head = verdict.ok
-    ? `check_grid PASSES: in all ${verdict.cases.length} places - every panel a graph is drawn on, every span of the graph's View menu${heights ? ', and with the wave lowered and lifted' : ''} - ${passed}.`
+    ? `check_grid PASSES: in all ${verdict.cases.length} places - every panel a graph is drawn on, every span of the graph's View menu${settings.length > 0 ? `, ${settings.join(' and ')}` : ''} - ${passed}.`
     : `check_grid FAILS in ${failed} of ${verdict.cases.length} places. Each line is a place the scene was drawn, ${read}. Fix the cause, save, and run check_grid again until it passes: FluidEQ will not publish a graph scene that fails it.`;
   const tail =
     verdict.ok && !pack.graph
@@ -294,7 +400,7 @@ export const createGridTool = <TOutcome>({
   name: 'check_grid',
   title: 'Check the scene against the grid',
   description:
-    "Checks that a graph scene draws every frequency over the EQ graph's grid line for it, and every level at its height on the dB scale beside the graph. It plays the scene pure tones from 50 Hz to 10 kHz, one at a time, and finds where the scene lights up for each; then the whole spectrum at 0, -15 and -30 dB, and finds how high the scene rises for each - on every panel a graph is drawn on, at every span of the graph's View menu, and with the wave lowered and lifted. It says per place how far each tone lit from its line and each level stood from its height, whether the whole layout is shifted, stretched, too low or squashed, and what that pattern usually means. Run it on a graph scene (\"graph\": true in pack.json) after any change to where or how high the spectrum is drawn, and before you call it done: FluidEQ will not publish a graph scene that fails it. It takes look_at_scene's sliders, palettes, colours and wave, changes nothing, and takes a little while, since the scene is built again for every tone and level.",
+    "Checks that a graph scene draws every frequency over the EQ graph's grid line for it, every level at its height on the dB scale beside the graph, and carries on past the spectrum's ends (20 Hz, 20 kHz) to the plot's sides - the graph draws 10 Hz to 20 kHz by default and 10 Hz to 30 kHz at its widest. It plays the scene pure tones from 50 Hz to 10 kHz, one at a time, and finds where the scene lights up for each; then the whole spectrum at 0, -15 and -30 dB, and finds how high the scene rises for each and how much of each strip past 20 Hz and 20 kHz moves with it - on every panel a graph is drawn on, at every span of the graph's View menu, and with the wave lowered and lifted; and the tones again with the graph's analyser slope on, which tips the spectrum the scene hears. It says per place how far each tone lit from its line, each level stood from its height and how much of each strip moved, whether the whole layout is shifted, stretched, too low, squashed or stops at 20 Hz, and what that pattern usually means. Run it on a graph scene (\"graph\": true in pack.json) after any change to where or how high the spectrum is drawn, and before you call it done: FluidEQ will not publish a graph scene that fails it. It takes look_at_scene's sliders, palettes, colours and wave, changes nothing, and takes a little while, since the scene is built again for every tone and level.",
   inputSchema: GRID_SCHEMA,
   annotations: {
     readOnlyHint: true,

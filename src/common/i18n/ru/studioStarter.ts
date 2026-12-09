@@ -9,7 +9,7 @@ const studioStarter = {
   'studioStarter.label.beat': 'По полу бежит волна',
   'studioStarter.label.drop': 'Кольцо раскрывается, цвета меняются',
   'studioStarter.label.bars': 'Столбики на своих частотах, басы слева',
-  'studioStarter.label.barsDrop': 'Столбики подпрыгивают, цвета меняются',
+  'studioStarter.label.barsDrop': 'Столбики вспыхивают, цвета меняются',
   'studioStarter.title': 'Начните здесь',
   'studioStarter.count': '{done} из {total}',
   'studioStarter.close': 'Закрыть подсказки',
@@ -24,13 +24,13 @@ const studioStarter = {
   'studioStarter.step.publishHint':
     'Когда сцена готова и проверена на графике: другие найдут её в галерее.',
   'studioStarter.ideas': 'Идеи для просьбы',
-  'studioStarter.idea.planet': 'Преврати шар в планету с кольцами',
-  'studioStarter.idea.rain': 'Пусть идёт дождь, сильнее на каждой бочке',
+  'studioStarter.idea.line': 'Преврати столбики в светящуюся линию',
+  'studioStarter.idea.peaks':
+    'Дай столбикам шапочки, которые держатся и медленно падают',
+  'studioStarter.idea.led':
+    'Сделай столбики сегментами светодиодного индикатора',
+  'studioStarter.idea.mirror': 'Отрази столбики в волну',
   'studioStarter.idea.sunset': 'Раскрась небо в цвета заката',
-  'studioStarter.idea.city':
-    'Добавь силуэт города, который загорается от басов',
-  'studioStarter.idea.galaxy':
-    'Помести за шаром медленно вращающуюся галактику',
   'studioStarter.idea.calm': 'Сделай сцену спокойнее для медленных песен',
 } as const;
 

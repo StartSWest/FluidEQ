@@ -221,6 +221,8 @@ const studioChat = {
   'studioChat.welcomeSceneTitle': '{name}에서 무엇을 변경해야 합니까?',
   'studioChat.welcomeSceneBody':
     'Claude에게 무엇을 바꿔야 하는지 알려주세요. 어떻게 보이는지, 음악에 맞춰 움직이는 방법, 색상, 빛 등을 알려주세요. Claude는 이 장면을 편집하고 무대에서 각 버전을 재생합니다.',
+  'studioChat.startIdeas': '아이디어로 시작하기',
+  'studioChat.changeIdeas': '해 볼 만한 변경',
   'studioChat.queue.title':
     '대기 중 · Claude는 다음 단계에서 이 내용을 함께 읽습니다.',
   'studioChat.queue.send': '대기열: Claude가 다음 단계에서 대기열을 읽습니다.',

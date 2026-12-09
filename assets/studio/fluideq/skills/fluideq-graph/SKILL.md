@@ -35,9 +35,31 @@ consts at the top of the file and build from them:
 - Give every width that IS a frequency - a bar, a smoothing window - in
   octaves. Then a wider panel or span widens the bars exactly as the grid's
   lines spread apart, and every bar stays on its line.
-- Never reach past r: a bar or a point of the line whose frequency is below
-  20 Hz or above 20 kHz is not drawn, and nothing ends at the panel's side
-  (the band runs on past it on the 20 Hz to 16 kHz span).
+- Never place a frequency by the panel: r.x and r.y move with the span and
+  the panel, and on the 20 Hz to 16 kHz span r.y lies past the panel's
+  right side.
+
+## The panel is wider than the spectrum
+
+uSpectrum holds 20 Hz to 20 kHz (r.x to r.y), and that is all of the music
+FluidEQ hears. The graph draws wider: its View menu runs 10 Hz to 20 kHz by
+default - an octave of plot under 20 Hz - and 10 Hz to 30 kHz at its widest,
+with plot past 20 kHz as well. So on the span most listeners keep, r.x sits
+well inside the panel, and whatever the scene leaves empty left of it is an
+empty strip at the start of their graph.
+
+- Draw the whole panel. Past r.x and r.y the scene carries on: the line runs
+  on level with its last reading (read the spectrum at clamp(u, 0.0, 1.0) -
+  specCurve already does) or eases down gently towards the panel's side; the
+  fill, the floor and the reflection carry on under it; the row of bars
+  carries on, each bar out there reading the edge's value, a little lower
+  the further out if you like.
+- Never stop at 20 Hz or 20 kHz: no test of u < 0.0 or u > 1.0 that returns
+  the background, no discard, no fade to nothing at the band's ends. A scene
+  that ends at r.x ends in the middle of the listener's graph, and check_grid
+  fails it (STOPS AT 20 Hz).
+- Out there the bars keep their rhythm: the third-octave centres go on past
+  the band (16, 12.5, 10 Hz under it; 25, 31.5 kHz over it).
 
 ## Reading the spectrum well
 
@@ -74,6 +96,13 @@ a sixth for a lively line, a third for a calm one - with five reads weighted
         + 0.0625 * (specCurve(s, u - 2.0 * w) + specCurve(s, u + 2.0 * w));
     }
 
+- The graph's analyser slope (its View menu: 0, 1.5, 3, 4.5 or 6 dB an
+  octave, about 1 kHz) tips what the scene hears too: at 4.5 the bass comes
+  in about 19 dB lower at 50 Hz and the treble higher, and the whole
+  spectrum comes down at once when the treble would pass the top. Never
+  assume a flat spectrum, a loud bass or a quiet treble: no threshold or
+  floor of your own that hides the quieter end, no gain or tilt that
+  "corrects" it. check_grid plays its tones again with the slope on.
 - uSpectrum is the music now; uSpectrumSlow the same, risen in 180 ms and
   fallen in 420. A line or a bar follows uSpectrum. Every area that changes
   brightness - a fill, a glow, a floor's reflection - follows uSpectrumSlow,
@@ -81,8 +110,8 @@ a sixth for a lively line, a third for a calm one - with five reads weighted
 - 0..1 of the reading spans 40 dB under the music's peak, and so does the
   dB scale FluidEQ draws beside the graph, between r.z and r.w: a reading v
   stands at mix(r.z, r.w, v), exactly (HEIGHTS, below). A record's treble
-  lies 20 to 40 dB under its bass, and the scale says so: draw it as it
-  comes. A tilt, a gain or a curve of the scene's own lifts the reading off
+  lies 20 to 40 dB under its bass, and the scale says so - unless the slope
+  tips it up: draw it as it comes. A tilt, a gain or a curve of the scene's own lifts the reading off
   its line on the scale, and check_grid's heights fail it.
 
 - Colour belongs to the frequency, never to the pixel: take a bar's or the
@@ -105,10 +134,11 @@ pixels wide, and fade from one count to the next so nothing pops:
       float j = floor(octave * perOctave + 0.5);          // this pixel's bar
       float centre = (LOG2_50 + j / perOctave) / OCTAVES; // its frequency, as u
       float halfWide = 0.5 / (perOctave * OCTAVES);       // half its width, in u
-      if (centre - halfWide < 0.0 || centre + halfWide > 1.0) return vec2(0.0);
-      float level = max(specCurve(uSpectrum, centre),
-        max(texture(uSpectrum, vec2(centre - 0.6 * halfWide, 0.5)).r,
-            texture(uSpectrum, vec2(centre + 0.6 * halfWide, 0.5)).r));
+      // Past 20 Hz and 20 kHz the row carries on, each bar on the edge's value.
+      float read = clamp(centre, halfWide, 1.0 - halfWide);
+      float level = max(specCurve(uSpectrum, read),
+        max(texture(uSpectrum, vec2(read - 0.6 * halfWide, 0.5)).r,
+            texture(uSpectrum, vec2(read + 0.6 * halfWide, 0.5)).r));
       float barPx = pxPerOctave(r) / perOctave;
       float edgePx = (0.5 - abs(octave * perOctave - j)) * barPx;
       float gapPx = max(2.0, barPx * 0.16);

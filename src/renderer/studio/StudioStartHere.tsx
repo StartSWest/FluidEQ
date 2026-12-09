@@ -43,13 +43,18 @@ const STEPS: readonly IGuideStep[] = [
   },
 ];
 
-/** One sentence each, for the member's AI: what a first change can be. */
+/**
+ * One sentence each, for the member's AI: what a first change can be. The
+ * starter's spectrum made into the audio displays people come to the Studio
+ * for, and one change to its place (Ivan, 2026-12-09: "guide users more
+ * toward creating waveforms and audio display things").
+ */
 const IDEAS: readonly TranslationKey[] = [
-  'studioStarter.idea.planet',
-  'studioStarter.idea.rain',
+  'studioStarter.idea.line',
+  'studioStarter.idea.peaks',
+  'studioStarter.idea.led',
+  'studioStarter.idea.mirror',
   'studioStarter.idea.sunset',
-  'studioStarter.idea.city',
-  'studioStarter.idea.galaxy',
   'studioStarter.idea.calm',
 ];
 

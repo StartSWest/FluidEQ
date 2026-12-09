@@ -280,9 +280,9 @@ const studio = {
   'studio.publish.gridStopped': 'Stopped',
   'studio.publish.gridUnchecked': 'Not checked',
   'studio.publish.gridCheckingLine':
-    'Each tone and each level is played to the scene and found on the graph and its dB scale: on every panel, at every span and with the wave lowered.',
+    'Each tone and each level is played to the scene and found on the graph and its dB scale: on every panel, at every span, with the wave lowered and with the slope on, and out to the graph’s ends.',
   'studio.publish.gridPassedLine':
-    'Every tone lands on its line and every level on the dB scale: on every panel, at every span and with the wave lowered.',
+    'Every tone lands on its line and every level on the dB scale, and the scene reaches the graph’s ends: on every panel, at every span, with the wave lowered and with the slope on.',
   'studio.publish.gridStoppedLine':
     'A graph scene is published once it has been checked.',
   'studio.publish.gridUncheckedLine':
@@ -299,6 +299,8 @@ const studio = {
     'The tones stand closer together than the grid’s lines: the scene squeezes the sound into less than the graph.',
   'studio.publish.gridUneven': 'Some tones land off their lines.',
   'studio.publish.gridCheckingHeights': 'Checking heights {done} of {total}',
+  'studio.publish.gridCheckingSlope':
+    'Checking with the slope {done} of {total}',
   'studio.publish.gridHeightsFlat':
     'Nothing rises when the music plays. A graph scene draws each level up the dB scale beside the graph: 0 dB on its top line, −40 dB at its floor.',
   'studio.publish.gridHeightsLow':
@@ -313,6 +315,12 @@ const studio = {
     'Loud and quiet music stand too far apart: the scene rises {percent} as far as the dB scale beside the graph.',
   'studio.publish.gridHeightsUneven':
     'Some levels stand off their lines on the dB scale.',
+  'studio.publish.gridStopsLow':
+    'The scene stops at 20 Hz: the graph runs on below it, and that strip stays empty.',
+  'studio.publish.gridStopsHigh':
+    'The scene stops at 20 kHz: the graph runs on above it, and that strip stays empty.',
+  'studio.publish.gridStopsBoth':
+    'The scene stops at 20 Hz and 20 kHz: the graph runs on past both, and those strips stay empty.',
   'studio.publish.gridFixHint':
     'The scene’s chat can run this same check and fix it. The check runs again by itself whenever the scene changes.',
   'studio.publish.gridOnGraph': 'EQ graph',
@@ -443,24 +451,49 @@ const studio = {
     'That file was changed after it was exported, so FluidEQ will not play it.',
   'studio.import.blocked': 'That scene is no longer available.',
 
-  'studio.idea.line.label': 'Studio line',
+  'studio.idea.line.label': 'Glowing line',
   'studio.idea.line.text':
-    "A spectrum analyser as fine as studio gear: one glowing line over the graph's real frequencies, each frequency over its own grid line, smooth and sharp however close I look. A soft fill under it breathes with the music, a dimmer second line lingers where the music just was, and it all reflects in a polished black studio desk. The line warms from blue in the bass to gold in the treble. In silence it rests low and calm. Sliders for glow, smoothness and tilt.",
-  'studio.idea.columns.label': 'Glass columns',
-  'studio.idea.columns.text':
-    "A 3D row of glass columns on a mirror floor, one for each third of an octave, each standing exactly over its frequency on the graph's grid. They leap with the music and drop back quickly, while a bright peak above each one holds and floats down slowly. Their tops glow on loud notes, the floor reflects every column, and a deep blue hall fades into the dark behind them. In silence they rest as short glowing stubs. Sliders for glow, peak hold and colour.",
-  'studio.idea.ridge.label': 'Aurora ridge',
-  'studio.idea.ridge.text':
-    "A night landscape whose mountain ridge is my spectrum: every peak of the skyline stands over its own frequency on the graph's grid, bass on the left and treble on the right, rising and settling with the music. An aurora above it ripples with the mids and the stars twinkle with the treble. On each big moment a wave of light runs along the ridge. In silence the ridge lies low under a still sky. Sliders for aurora, ridge height and stars.",
-  'studio.idea.city.label': 'Neon city',
+    "A spectrum analyser as fine as studio gear: one glowing line over the graph's real frequencies, each frequency over its own grid line and at its height on the dB scale beside the graph, running edge to edge across the whole graph. A soft fill under it breathes with the music, a dimmer second line lingers where the music just was, and it all reflects in a polished black floor. The line warms from blue in the bass to gold in the treble. In silence it rests flat and calm. Sliders for glow, smoothness and line width.",
+  'studio.idea.mirror.label': 'Mirrored wave',
+  'studio.idea.mirror.text':
+    "A waveform like a studio editor's: the spectrum drawn as a wave mirrored above and below a thin glowing centre line, each frequency over its own grid line, the upper half standing at its level on the dB scale and the lower half its reflection, edge to edge across the whole graph. Deep violet in the bass turning to ice blue in the treble, with a soft glow along the crests. In silence it lies as a still, thin line. Sliders for glow, smoothness and mirror depth.",
+  'studio.idea.peaks.label': 'Peak bars',
+  'studio.idea.peaks.text':
+    "Bars a third of an octave wide, each standing exactly over its frequency on the graph's grid and as tall as the dB scale says, with a bright cap above each one that holds at the peak for a moment and then falls slowly. The row runs edge to edge across the whole graph, on a dark polished floor that reflects it. Pink in the bass through gold to cyan in the treble. In silence the bars rest as short stubs with their caps on top. Sliders for bar width, peak hold and glow.",
+  'studio.idea.led.label': 'LED meter',
+  'studio.idea.led.text':
+    "A hardware LED meter across the graph: a column of small lit segments for every third of an octave, each over its own frequency on the grid and lit up to the music's level on the dB scale, green low, amber higher and red near 0 dB, the unlit segments faintly visible. The columns run edge to edge across the whole graph, and a peak segment holds briefly at the top before it drops. In silence only the unlit segments show. Sliders for segment size, peak hold and brightness.",
+  'studio.idea.scope.label': 'Scope trace',
+  'studio.idea.scope.text':
+    "An oscilloscope trace of the spectrum: one thin phosphor-green beam over the graph's real frequencies, each over its own grid line and at its height on the dB scale, edge to edge across the whole graph, leaving a fading afterglow where the music just was. A soft bloom round the beam and faint scanlines on a deep black screen. In silence the beam rests flat and steady. Sliders for beam width, afterglow and glow.",
+  'studio.idea.fill.label': 'Soft spectrum',
+  'studio.idea.fill.text':
+    "The spectrum as a soft, filled shape: a smooth rounded body rising from the graph's floor to each frequency's level on the dB scale, over its own grid line, edge to edge across the whole graph. Its crest glows, its body fades from bright colour at the top to near black at the floor, and the colours drift slowly with the music. In silence it lies low and calm. Sliders for smoothness, glow and colour.",
+  'studio.idea.city.label': 'Neon skyline',
   'studio.idea.city.text':
-    "A neon city at night after the rain. The skyline is my spectrum: each tower stands over its own frequency on the graph's grid, bass on the left and treble on the right, and rises with its part of the music. Windows flicker on with the mids, rooftop beacons blink on the beat, and the wet street mirrors it all. On each big moment a train crosses the bridge in front. In silence only the traffic crawls. Sliders for rain, windows and neon glow.",
-  'studio.idea.sea.label': 'Deep sea',
-  'studio.idea.sea.text':
-    "Deep in the ocean at night. Across the seabed, a reef of glowing coral is my spectrum: each branch stands over its own frequency on the graph's grid and grows with its part of the music. A jellyfish pulses with the bass above the reef, plankton sparkles with the treble and light rays drift down with the mids. On each big moment a whale's shadow glides across the back. In silence the reef glows faintly and sways. Sliders for glow, depth and plankton.",
-  'studio.idea.fire.label': 'Campfire',
-  'studio.idea.fire.text':
-    "A campfire in a pine forest under the stars. The flames are my spectrum: each tongue of fire stands over its own frequency on the graph's grid and leaps with its part of the music. Embers fly up on the hi-hats, the logs glow deeper with the bass, the trees catch the firelight with the mids and the stars twinkle with the treble. On each big moment a spiral of sparks climbs into the night. In silence it burns low and steady. Sliders for fire size, embers and smoke.",
+    "A neon city skyline at night after the rain. The towers are my spectrum: each stands over its own frequency on the graph's grid, as tall as the dB scale says, and the skyline runs edge to edge across the whole graph. Windows flicker on with the mids, rooftop beacons blink on the beat, and the wet street mirrors it all. In silence the towers rest dark and low. Sliders for rain, windows and neon glow.",
+
+  'studio.change.bass.label': 'More bass punch',
+  'studio.change.bass.text':
+    'Make the scene react more to the bass: let kicks and bass notes hit harder through light, glow and pulse, so the low end is easy to feel, without lifting anything off its grid line or its height on the dB scale.',
+  'studio.change.peaks.label': 'Peaks that hold',
+  'studio.change.peaks.text':
+    'Add peaks that hold: a bright mark above the music on every frequency that stays at its highest for a moment and then falls slowly, each one over its own grid line and on the dB scale.',
+  'studio.change.smooth.label': 'Smoother line',
+  'studio.change.smooth.text':
+    'Make the line and the tops smoother: read the spectrum as a curve and smooth it over a fraction of an octave, so it flows instead of jittering, without moving any frequency off its grid line.',
+  'studio.change.glow.label': 'Glow on loud parts',
+  'studio.change.glow.text':
+    'Add more glow on loud moments: let the loudest parts of the music bloom with light and calm down again after, keeping the glow softer than the tops themselves so the dB scale still reads them, and nothing flashing.',
+  'studio.change.calm.label': 'Calmer when quiet',
+  'studio.change.calm.text':
+    'Make the scene calmer in quiet passages: less movement, softer light and slower changes while the music is soft, and its full life back when it gets loud.',
+  'studio.change.colours.label': 'New colours',
+  'studio.change.colours.text':
+    "Give the scene a fresh colour palette that suits it, for night and day alike, keeping each part of the music's colour tied to its frequency.",
+  'studio.change.edges.label': 'Reach both edges',
+  'studio.change.edges.text':
+    "Make the scene reach both edges of the graph at every span of the View menu: the graph runs from 10 Hz to 30 kHz at its widest, past the spectrum's 20 Hz and 20 kHz. Carry the line, its body and its floor on to the panel's sides, never leaving an empty strip, then run check_grid until it passes.",
 
   'studio.prompt.label': 'The AI prompt',
 

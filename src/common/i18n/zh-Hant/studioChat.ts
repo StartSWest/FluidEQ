@@ -211,6 +211,8 @@ const studioChat = {
   'studioChat.welcomeSceneTitle': '{name} 應更改哪些內容？',
   'studioChat.welcomeSceneBody':
     '告訴克勞德要改變什麼：它的外觀、它如何隨著音樂移動、它的顏色或它的光線。克勞德剪輯了這個場景並在舞臺上播放了每個版本。',
+  'studioChat.startIdeas': '從一個想法開始',
+  'studioChat.changeIdeas': '可以試試的改動',
   'studioChat.queue.title': '排隊 · 克勞德在下一步中一起閱讀這些內容',
   'studioChat.queue.send': '佇列：克勞德在下一步讀取它',
   'studioChat.queue.remove': '收回',

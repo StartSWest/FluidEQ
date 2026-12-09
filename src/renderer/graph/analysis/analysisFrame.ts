@@ -9,6 +9,7 @@ import type { TLegendKey } from 'common/graphAnalysis';
 import type { ResolvedGraphPalette } from 'common/graphStyles';
 import { rampAt } from '../lookColours';
 import type { ITexturePose } from '../textureMotion';
+import easeFactor from './easeFactor';
 
 /**
  * What every measuring view is handed, and what it keeps between frames.
@@ -515,8 +516,7 @@ export const followReadings = (
   return moved;
 };
 
-export const easeFactor = (deltaMs: number, halfLifeMs: number): number =>
-  halfLifeMs <= 0 ? 1 : 1 - 2 ** (-deltaMs / halfLifeMs);
+export { easeFactor };
 
 /**
  * A peak hold: instant up, a pause, then a steady fall.
