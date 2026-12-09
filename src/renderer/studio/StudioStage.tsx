@@ -375,6 +375,37 @@ export default function StudioStage({
     right: plot.margins.right + plot.padding.right + plot.sideReach[1] + 8,
     bottom: plot.margins.bottom + plot.padding.bottom + FOOT_WORD_LIFT,
   };
+  // The plate keeps one place whether the grid is shown or not (Ivan,
+  // 2026-12-09: "so when turning grid on and off in studio that option pane
+  // doesnt move"): at the stage's top, and in from the right by as much as
+  // the grid's dB figures reach, laid out for the stage's size even while
+  // the grid is hidden. It used to drop into the ruled plot under the grid's
+  // top line, so Ctrl+G moved the button that had just been pressed.
+  const plateRight = useMemo(() => {
+    if (isWindowed) {
+      return undefined;
+    }
+    const layout =
+      paper ??
+      studioPaper(
+        paperWidth,
+        paperHeight,
+        { spectrumRange },
+        wave,
+        frequencySpan,
+      );
+    return (
+      layout.margins.right + layout.padding.right + layout.sideReach[1] + 8
+    );
+  }, [
+    isWindowed,
+    paper,
+    paperWidth,
+    paperHeight,
+    spectrumRange,
+    wave,
+    frequencySpan,
+  ]);
 
   // The viewer's hands, as a listener's would be on the graph: the author
   // turns the scene to see it from every angle it allows, and taps it.
@@ -529,8 +560,8 @@ export default function StudioStage({
         {/* One plate in the top right corner (Ivan, 2026-09-27: "join all
             into one with runs smoothly and put it on the right top"): how the
             scene is keeping up, the sizes, the grid and, full screen, the way
-            out. With the grid over the scene it stands inside the ruled plot,
-            clear of the scales' labels, as the reset below does.
+            out. It stands at the stage's top and in from the right past the
+            dB scale's figures, the same with the grid on or off.
             The reading is NOT gated on the stage having settled: frames
             arrive — and are timed — while the runner still says it is
             waiting, so a reading that waited for that stayed empty over a
@@ -539,7 +570,7 @@ export default function StudioStage({
         <div
           ref={barRef}
           className="studio-stage__bar"
-          style={inset ? { top: inset.top, right: inset.right } : undefined}
+          style={plateRight === undefined ? undefined : { right: plateRight }}
         >
           {/* The demo song the scene moves to while nothing plays. */}
           <StudioStageDemoTag demo={demo} />
