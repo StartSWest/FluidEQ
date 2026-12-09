@@ -276,8 +276,14 @@ export default function SupportNoteDialog({
                 {t('supportNote.ways')}
               </h3>
               <div className="support-note__ways">
+                {/* The two codes stand at opposite edges, Buy Me a Coffee's
+                    on the left of its card and GitHub's on the right of
+                    its own, so a phone's camera never frames both and locks
+                    onto the wrong one (Ivan, 2026-12-09: "iphone not
+                    detecting it and goes to detect the top one").
+                    `SupportNote.scss`, support-method--code-left. */}
                 {hasCoffee && (
-                  <div className="dialog-frame__group support-method support-method--qr">
+                  <div className="dialog-frame__group support-method support-method--qr support-method--code-left">
                     <div className="support-method__text">
                       <h4 className="support-method__label">
                         {t('support.coffee')}

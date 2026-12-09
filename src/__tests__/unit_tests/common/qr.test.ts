@@ -17,10 +17,34 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import { encodeQr, qrToPath } from 'common/qr';
+import reference from './qrReference.fixtures.json';
 
 const COFFEE_URL = 'https://buymeacoffee.com/startswest';
 
+/** A fixture row back to its modules (qrReference.fixtures.json). */
+const fromHex = (rows: string[]): boolean[][] =>
+  rows.map((row) =>
+    [...row]
+      .flatMap((nibble) =>
+        parseInt(nibble, 16).toString(2).padStart(4, '0').split(''),
+      )
+      .slice(0, rows.length)
+      .map((bit) => bit === '1'),
+  );
+
 describe('qr', () => {
+  // Every code this encoder drew until 2026-12-09 failed its checksum in a
+  // real decoder (ZXing, jsQR; Ivan: "cant be scanned with the phone"), while
+  // all the structural tests below passed: the zigzag wrote column 4 twice and
+  // never reached column 0, and the format bits stood in reverse order. These
+  // hold every version to an encoder written apart from ours (the qrcode
+  // package, same version and mask), whose codes both decoders read.
+  describe('matches a reference encoder module for module', () => {
+    it.each(reference.codes)('version $version: $url', ({ url, rows }) => {
+      expect(encodeQr(url)).toEqual(fromHex(rows));
+    });
+  });
+
   const encoded = encodeQr(COFFEE_URL);
 
   it('encodes the support URL', () => {

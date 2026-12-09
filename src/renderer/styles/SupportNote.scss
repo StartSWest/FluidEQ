@@ -152,6 +152,39 @@
     height: 108px;
     padding: 6px;
   }
+
+  // The two codes at opposite edges (SupportNoteDialog, "Ways to support"):
+  // side by side they stood a card's width apart only on paper, the first
+  // code touching the second card's words, and stacked they stood one above
+  // the other on the same edge, where a phone framed both and read the top
+  // one. Coffee's code leads its card; GitHub's keeps the right.
+  .support-method--code-left {
+    grid-template-columns: auto minmax(0, 1fr);
+
+    .qr-code {
+      grid-row: 1;
+      grid-column: 1;
+    }
+  }
+}
+
+// Narrow, each code goes under its words (Support.scss): coffee's then keeps
+// to the left and GitHub's goes to the right, so the two are still apart.
+@media (max-width: 560px) {
+  .support-note__ways {
+    .support-method--code-left {
+      grid-template-columns: minmax(0, 1fr);
+
+      .qr-code {
+        grid-row: auto;
+        grid-column: auto;
+      }
+    }
+
+    .support-method--qr:not(.support-method--code-left) .qr-code {
+      justify-self: end;
+    }
+  }
 }
 
 .support-note__site {

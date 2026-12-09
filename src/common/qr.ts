@@ -291,10 +291,16 @@ const buildMatrix = (version: number, codewords: number[], mask: number) => {
     }
   });
 
+  // The columns are taken in pairs from the right edge, and the vertical
+  // timing pattern takes column 6 whole, so every pair from there on stands
+  // one column further left: (5,4), (3,2), (1,0). Shifting only the pair that
+  // met column 6 wrote column 4 twice and never reached column 0, and every
+  // code this encoder drew failed its checksum in a real decoder (Ivan,
+  // 2026-12-09: "cant be scanned with the phone").
   let bitIndex = 0;
   let upward = true;
-  for (let col = size - 1; col > 0; col -= 2) {
-    const column = col === 6 ? col - 1 : col;
+  for (let right = size - 1; right >= 1; right -= 2) {
+    const column = right <= 6 ? right - 1 : right;
     for (let step = 0; step < size; step += 1) {
       const row = upward ? size - 1 - step : step;
       for (let offset = 0; offset < 2; offset += 1) {
@@ -353,25 +359,31 @@ const writeFormat = (matrix: Matrix, mask: number) => {
   }
   const format = ((data << 10) | value) ^ 0b101010000010010;
 
+  // Bit 0 is the least significant. These positions used to be written in
+  // the reverse bit order, so a decoder read another mask than the one drawn
+  // and the code failed its checksum even once its data was in place
+  // (2026-12-09); the qr test decodes the output with a real decoder.
   for (let i = 0; i < 15; i += 1) {
     const bit = ((format >>> i) & 1) as 0 | 1;
-    // Copy one: around the top-left finder.
+    // Copy one, around the top-left finder: bits 0-5 down column 8, 6 and 7
+    // on either side of the timing row, 8 left of the corner, and 9-14 along
+    // row 8 from column 5 towards the edge.
     if (i < 6) {
-      matrix[8][i] = bit;
+      matrix[i][8] = bit;
     } else if (i < 8) {
-      matrix[8][i + 1] = bit;
+      matrix[i + 1][8] = bit;
     } else if (i === 8) {
-      matrix[7][8] = bit;
+      matrix[8][7] = bit;
     } else {
-      matrix[14 - i][8] = bit;
+      matrix[8][14 - i] = bit;
     }
-    // Copy two: seven modules up column 8 from the bottom, then eight along
-    // row 8 from the right. The split is at seven, not eight — module
-    // (size - 8, 8) is the always-dark module and is not part of the format.
-    if (i < 7) {
-      matrix[size - 1 - i][8] = bit;
+    // Copy two: bits 0-7 along row 8 from the right edge, then 8-14 down
+    // column 8 to the bottom. Module (size - 8, 8), just above them, is the
+    // always-dark module and not part of the format.
+    if (i < 8) {
+      matrix[8][size - 1 - i] = bit;
     } else {
-      matrix[8][size - 15 + i] = bit;
+      matrix[size - 15 + i][8] = bit;
     }
   }
 };
