@@ -502,7 +502,8 @@ const studio = {
   'studio.hears.mid': 'voci e accordi',
   'studio.hears.treble': 'piatti e aria',
   'studio.hears.voice': 'la voce che canta: quanto si apre e la nota',
-  'studio.hears.spectrum': 'ogni frequenza, veloce o morbida',
+  'studio.hears.spectrum':
+    'ogni frequenza, da 10 Hz fin dove è stata misurata; tratteggiato dove non è stato misurato nulla',
   'studio.hears.accent': 'un grande momento, ogni pochi secondi',
   'studio.hears.balance': 'da che parte pende la musica, sinistra o destra',
   'studio.hears.width': 'quanto è ampio lo stereo',

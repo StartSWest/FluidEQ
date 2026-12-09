@@ -130,12 +130,22 @@ it under the terms of the GNU General Public License version 3 or later.
   font-variant-numeric: tabular-nums;
 }
 
+// The whole spectrum the scene is handed, 10 Hz to 40.96 kHz: bars where it
+// was measured, hatched where nothing was, uSpectrum's two ends ticked over
+// it and named under it.
 .studio-meters__spectrum {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 2px;
+}
+
+.studio-meters__bars {
+  position: relative;
   display: flex;
   align-items: flex-end;
   gap: 2px;
   height: 30px;
-  margin-top: 2px;
 
   i {
     flex: 1 1 0;
@@ -148,6 +158,39 @@ it under the terms of the GNU General Public License version 3 or later.
     );
     transform: scaleY(0.03);
     transform-origin: center bottom;
+
+    &.is-unmeasured {
+      background: repeating-linear-gradient(
+        135deg,
+        color-mix(in srgb, $text-dim 26%, transparent) 0 1px,
+        transparent 1px 4px
+      );
+    }
+  }
+}
+
+.studio-meters__band-end {
+  position: absolute;
+  top: -2px;
+  bottom: 0;
+  width: 1px;
+  background: color-mix(in srgb, $text-dim 45%, transparent);
+  pointer-events: none;
+}
+
+.studio-meters__axis {
+  position: relative;
+  height: 11px;
+  color: $text-dim;
+  font-size: $text-micro;
+  line-height: 11px;
+  font-variant-numeric: tabular-nums;
+
+  span {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
   }
 }
 

@@ -115,9 +115,12 @@ describe("Publish on a scene that stops short of the plot's ends", () => {
       ['high', true],
     ]);
     // The ruler spans 10 Hz to 30 kHz: the low strip starts at its left end
-    // and the high one ends at its right.
+    // and the high one ends at the check's 24 kHz Nyquist, short of its right.
     expect(strips[0].left).toBeCloseTo(0, 9);
-    expect(strips[1].right).toBeCloseTo(1, 9);
+    expect(strips[1].right).toBeCloseTo(
+      Math.log(24000 / 10) / Math.log(30000 / 10),
+      9,
+    );
     expect(strips[0].right).toBeCloseTo(
       Math.log(20 / 10) / Math.log(30000 / 10),
       9,

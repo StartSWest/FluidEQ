@@ -47,6 +47,14 @@ export interface IExpressionRuntime {
   /** Seconds since the last frame, for the stateful functions. */
   dt: number;
   spectrum(u: number): number;
+  /**
+   * Contract 11's whole spectrum at `u` on its own axis, 0 at 10 Hz to 1 at
+   * 40.96 kHz (`sceneSpectrumFull.ts`), 0 where nothing was measured. Absent
+   * where a runtime has none, and then read as 0.
+   */
+  full?(u: number): number;
+  /** `full` eased as `slow` is; absent, read as 0. */
+  slowFull?(u: number): number;
   slow(u: number): number;
   wave(u: number): number;
   /**
@@ -230,6 +238,12 @@ const parse = (tokens: TToken[], scope: IExpressionScope) => {
       const [u] = args.map((part) => part.evaluate);
       if (name === 'spec') {
         return { evaluate: (rt) => rt.spectrum(u(rt)) };
+      }
+      if (name === 'specFull') {
+        return { evaluate: (rt) => rt.full?.(u(rt)) ?? 0 };
+      }
+      if (name === 'slowFull') {
+        return { evaluate: (rt) => rt.slowFull?.(u(rt)) ?? 0 };
       }
       if (name === 'slow') {
         return { evaluate: (rt) => rt.slow(u(rt)) };

@@ -115,28 +115,34 @@ of two lines in the point's x and height, so they solve in one step:
 
 ## The row runs on past the axis
 
-The axis's two points are 20 Hz and 20 kHz, the ends of the spectrum, and
-the graph draws wider: 10 Hz to 20 kHz on its usual span, 10 Hz to 30 kHz at
-its widest. Whatever carries the music stops at the axis's ends only if you
-stop it there, and then the listener's graph starts with an empty strip.
-Carry it on: more columns past both points, a line that runs on to the
-panel's sides, each reading the end band (spec(u) and the textures hold
-their edge's value past 0 and 1), a little lower the further out if you
-like. check_grid fails a world whose row stops at the axis (STOPS AT 20 Hz).
+The axis's two points are 20 Hz and 20 kHz, the ends of uSpectrum and of
+spec(u), and the graph draws wider: 10 Hz to 20 kHz on its usual span, 10 Hz
+to 30 kHz at its widest. Whatever carries the music stops at the axis's ends
+only if you stop it there, and then the listener's graph starts with an
+empty strip. Carry it on: more columns past both points, a line that runs on
+to the panel's sides, each reading its own frequency's real music from the
+whole spectrum - specFull(u) in a formula, uSpectrumFull in GLSL, both at
+u = log2(hz / 10) / 12, 10 Hz to 40.96 kHz. Past uSpectrumFullData.y (in a
+formula, past Nyquist: 24 kHz on a 48 kHz output) nothing was measured and
+it reads 0, so a column there rests on the floor. Never the end band carried
+on: check_grid plays 14 Hz and 22 kHz, which only the whole spectrum
+carries, and fails a world whose row stops at the axis (STOPS AT 20 Hz). An
+older FluidEQ cannot read specFull and plays the world's shader instead.
 
 ## A row of columns on the grid's frequencies
 
 Columns a third of an octave wide, at the standard centres, put a column
 under 50 Hz, 100 Hz, 1 kHz and every other line of the grid: 29 from 25 Hz
-to 16 kHz carry the spectrum, and four under it (10, 12.5, 16 and 20 Hz)
+to 16 kHz stand inside the band, and four under it (10, 12.5, 16 and 20 Hz)
 and three over it (20, 25 and 31.5 kHz) carry the row on to the plot's ends,
-on the end bands. Their centres are evenly spaced in octaves, so a "line"
+each on the music measured at its own frequency. Their centres are evenly spaced in octaves, so a "line"
 layout lays them exactly - but a line layout puts its first and last copies
 AT "from" and "to", so it runs from the first centre to the last, never from
 axis end to axis end. On an axis from x = A to x = B, the 36 centres run
 from A + (B - A) x -0.1026322 to A + (B - A) x 1.0680400, and copy u (0..1
 along the set) is the frequency -0.1026322 + 1.170672 x u along the
-spectrum. For the axis above:
+spectrum - and the frequency -0.0019009 + 0.9722222 x u on the whole
+spectrum's axis, which is what each copy reads. For the axis above:
 
     "materials": {
       "column": { "kind": "physical", "colour": "#0e1626", "roughness": 0.18,
@@ -156,14 +162,14 @@ spectrum. For the axis above:
         "layout": { "kind": "line", "count": 36,
                     "from": [-9.64212, 0, 0], "to": [9.08864, 0, 0] },
         "instance": {
-          "position": ["x", "decay(max(spec(-0.1026322 + 1.170672 * u - 0.01), max(spec(-0.1026322 + 1.170672 * u), spec(-0.1026322 + 1.170672 * u + 0.01))), 0.12)", "z"],
+          "position": ["x", "decay(max(specFull(-0.0019009 + 0.9722222 * u - 0.0083), max(specFull(-0.0019009 + 0.9722222 * u), specFull(-0.0019009 + 0.9722222 * u + 0.0083))), 0.12)", "z"],
           "colour": { "hsl": ["0.6 - 0.42 * u", 0.85, 0.55] } } },
       { "type": "instances", "name": "Peaks", "material": "peak",
         "geometry": { "kind": "box", "size": [0.42, 0.05, 0.42] },
         "layout": { "kind": "line", "count": 36,
                     "from": [-9.64212, 0, 0], "to": [9.08864, 0, 0] },
         "instance": {
-          "position": ["x", "decay(max(spec(-0.1026322 + 1.170672 * u - 0.01), max(spec(-0.1026322 + 1.170672 * u), spec(-0.1026322 + 1.170672 * u + 0.01))), 0.8)", "z"] } }
+          "position": ["x", "decay(max(specFull(-0.0019009 + 0.9722222 * u - 0.0083), max(specFull(-0.0019009 + 0.9722222 * u), specFull(-0.0019009 + 0.9722222 * u + 0.0083))), 0.8)", "z"] } }
     ]
 
 Each copy is lifted by its level, 0..1, which only a formula can keep (its
@@ -195,8 +201,9 @@ on its frequency's line all the way up (the recipes are the ones above):
     }
 
 - A column's level is the loudest of three reads across its third of an
-  octave (0.01 either side of its centre, in u): one read at the centre
-  alone misses a tone between two columns.
+  octave (0.0083 either side of its centre on the whole spectrum's axis, a
+  tenth of an octave): one read at the centre alone misses a tone between
+  two columns.
 - decay(x, s) jumps up with the music and falls back with a half-life of s
   seconds, per copy: 0.12 is an analyser's quick fall, and the same read at
   0.8 is a held peak that floats down after its column. Each formula keeps a
@@ -219,7 +226,8 @@ so it never flickers - with the copy's own colour as its light:
     void worldSurface(inout vec4 colour, inout vec3 emissive, WorldSurface s) {
       float copy = floor(s.instance.z + 0.5);             // round: it arrives a hair off
       float centre = -0.1026322 + 0.0334478 * copy;        // this column's frequency, as u
-      float level = texture(uSpectrumSlow, vec2(centre, 0.5)).r;
+      // The whole spectrum, eased: every column on its own music.
+      float level = texture(uSpectrumFullSlow, vec2((1.0 + 9.965784 * centre) / 12.0, 0.5)).r;
       float up = clamp(s.local.y + 0.5, 0.0, 1.0);        // 0 at its foot, 1 at its top
       float rim = smoothstep(0.42, 0.5, max(abs(s.local.x), abs(s.local.z)));
       emissive = s.tint * (0.08 + level * (0.35 + 1.4 * up * up) + 0.5 * rim * level);
@@ -246,11 +254,16 @@ are formulas, which cannot solve them):
       "geometry": { "kind": "cylinder", "radius": 0.025, "tube": 0.025,
                     "size": [1, 1, 1], "segments": [6, 256], "open": true } }
 
-    // line.vert: the cylinder's length is the row, 10 Hz to 31.5 kHz: past
-    // 20 Hz and 20 kHz (t under 0 and over 1) it reads the edge's value.
+    // line.vert: the cylinder's length is the row, 10 Hz to 31.5 kHz, each
+    // point on its own frequency's eased music; past what was measured it
+    // reads 0.
+    float fullAt(float t) {
+      float f = max((1.0 + 9.965784 * t) / 12.0, uSpectrumFullData.x);
+      return textureLod(uSpectrumFullSlow, vec2(f, 0.5), 0.0).r;
+    }
     vec3 linePoint(float t) {
       float x = mix(-8.0, 8.0, t);
-      float level = clamp(textureLod(uSpectrumSlow, vec2(clamp(t, 0.0, 1.0), 0.5), 0.0).r, 0.0, 1.0);
+      float level = clamp(fullAt(t), 0.0, 1.0);
       vec2 p = graphPoint(t, level, 0.0, vec2(x, 0.06 + 5.5 * level));
       return vec3(p, 0.0);
     }
@@ -262,10 +275,11 @@ are formulas, which cannot solve them):
       return here + cross(side, along) * position.x + side * position.z;
     }
 
-Read uSpectrumSlow, the eased spectrum, for a line: uSpectrum along 256
-rings is a comb that shimmers. The line runs from 10 Hz to 31.5 kHz (t from
--0.1026322 to 1.0680400), on past the axis's ends to the plot's sides,
-level with its edge reading out there.
+Read uSpectrumFullSlow, the eased whole spectrum, for a line: the quick one
+along 256 rings is a comb that shimmers. The line runs from
+10 Hz to 31.5 kHz (t from -0.1026322 to 1.0680400), on past the axis's ends
+to the plot's sides on the music measured there, down to the floor past
+Nyquist.
 
 ## The place round it
 

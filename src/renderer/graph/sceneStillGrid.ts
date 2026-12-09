@@ -8,6 +8,7 @@ import type { IGridToneReading } from 'common/sceneGridCheck';
 import { edgeStripsOf, type IGridEdgeReading } from 'common/sceneGridEdges';
 import type { IGridLevelReading } from 'common/sceneGridHeights';
 import type { IScenePack } from 'common/scenePacks';
+import { createSpectrumFullTexels } from 'common/sceneSpectrumFull';
 import { createStudioSignalBuffers } from '../studio/studioSignals';
 import {
   columnChanges,
@@ -19,6 +20,12 @@ import {
   luminanceOf,
   tiltSpectrum,
 } from './sceneGridReading';
+import {
+  GRID_FULL_DATA,
+  fillLevelSpectrumFull,
+  fillToneSpectrumFull,
+  tiltSpectrumFull,
+} from './sceneGridReadingFull';
 import type { ISceneFrame } from './sceneGl';
 import { STILL_FRAME_MS, type TFrameRun } from './sceneShowcaseRun';
 import { watchDraws, type IBuiltScene } from './sceneStillKeep';
@@ -73,10 +80,16 @@ const HEARD_BANDS = [0.3, 0.3, 0.3] as const;
 const STAMP_WIDTH = 64;
 const STAMP_HEIGHT = 36;
 
-/** What the spectrum holds while the scene is played: a tone, a level, nothing. */
-type TSounding = (spectrum: Uint8Array) => void;
+/**
+ * What the spectra hold while the scene is played - a tone, a level,
+ * nothing - in `uSpectrum` and in the whole spectrum (`uSpectrumFull`) alike.
+ */
+type TSounding = (spectrum: Uint8Array, full: Uint8Array) => void;
 
-const silence: TSounding = (spectrum) => fillToneSpectrum(spectrum);
+const silence: TSounding = (spectrum, full) => {
+  fillToneSpectrum(spectrum);
+  fillToneSpectrumFull(full);
+};
 
 /**
  * `sounding` through the scene's own response, as `silenceRun` plays
@@ -89,7 +102,11 @@ const toneRun = (
   sounding: TSounding,
 ): TFrameRun => {
   const buffers = createStudioSignalBuffers();
-  sounding(buffers.spectrum);
+  const spectrumFull = {
+    texels: createSpectrumFullTexels(),
+    data: GRID_FULL_DATA,
+  };
+  sounding(buffers.spectrum, spectrumFull.texels);
   const tuner = createSceneTuner();
   const base = Object.fromEntries(
     pack.params.map((param) => [param.id, param.value]),
@@ -111,6 +128,7 @@ const toneRun = (
       accent,
       fade: 1,
       spectrum: buffers.spectrum,
+      spectrumFull,
       waveform: buffers.waveform,
       params: {},
     };
@@ -243,7 +261,10 @@ export const measureGrid = async (
       request,
       request.cases,
       refuse,
-      (spectrum) => fillToneSpectrum(spectrum, hz),
+      (spectrum, full) => {
+        fillToneSpectrum(spectrum, hz);
+        fillToneSpectrumFull(full, hz);
+      },
     );
     if (!Array.isArray(withTone)) {
       return withTone;
@@ -269,7 +290,10 @@ export const measureGrid = async (
         request,
         request.cases,
         refuse,
-        (spectrum) => fillLevelSpectrum(spectrum, db),
+        (spectrum, full) => {
+          fillLevelSpectrum(spectrum, db);
+          fillLevelSpectrumFull(full, db);
+        },
       );
       if (!Array.isArray(withLevel)) {
         return withLevel;
@@ -321,9 +345,10 @@ export const measureGrid = async (
       request,
       drawnCases,
       refuse,
-      (spectrum) => {
+      (spectrum, full) => {
         fillToneSpectrum(spectrum, hz);
         tiltSpectrum(spectrum, slope);
+        tiltSpectrumFull(full, slope, fillToneSpectrumFull(full, hz));
       },
     );
     if (!Array.isArray(withTone)) {

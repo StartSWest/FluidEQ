@@ -108,7 +108,9 @@ describe('what check_grid tells the AI', () => {
     expect(text).toContain(
       'STOPS AT 20 Hz - only 6% of the 10 Hz-20 Hz strip left of the band moves with the music (50% needed)',
     );
-    expect(text).toContain('u clamped into 0..1');
+    // The real music out there, never the edge carried on.
+    expect(text).toContain('read uSpectrumFull there');
+    expect(text).not.toContain('u clamped into 0..1');
     expect(text).not.toContain('Right with the analyser slope off');
   });
 

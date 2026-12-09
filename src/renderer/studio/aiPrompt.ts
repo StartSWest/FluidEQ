@@ -281,6 +281,11 @@ WHAT THE SCENE RECEIVES (already declared; just use them)
                            spans the 40 dB under the song's own peak. Fast.
   sampler2D uSpectrumSlow  the same, eased (180 ms up, 420 ms down). Use for
                            light and glow that must not flicker.
+  sampler2D uSpectrumFull  the whole spectrum, same scale, at
+                           u = log2(hz / 10.0) / 12.0 (10 Hz to 40.96 kHz);
+                           0 where nothing was measured. uSpectrumFullSlow
+                           is it eased.
+  vec2  uSpectrumFullData  the u of its first and last measured texels.
   vec2  uMusicAccent x = envelope 0..1 of a rare, strong musical moment (at
                      least 7 s apart); y = its event number. Use y as a random
                      seed so each moment looks different (where lightning

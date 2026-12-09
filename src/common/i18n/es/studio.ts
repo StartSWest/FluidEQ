@@ -503,7 +503,8 @@ const studio = {
   'studio.hears.mid': 'voces y acordes',
   'studio.hears.treble': 'platillos y aire',
   'studio.hears.voice': 'la voz que canta: cuánto se abre y la nota',
-  'studio.hears.spectrum': 'cada frecuencia, rápida o suave',
+  'studio.hears.spectrum':
+    'cada frecuencia, desde 10 Hz hasta donde se midió; rayado donde no se midió nada',
   'studio.hears.accent': 'un gran momento, cada pocos segundos',
   'studio.hears.balance':
     'hacia dónde se inclina la música, izquierda o derecha',

@@ -493,7 +493,8 @@ const studio = {
   'studio.hears.mid': 'आवाज़ें और कॉर्ड',
   'studio.hears.treble': 'झाँझ और हवा',
   'studio.hears.voice': 'गाती आवाज़: कितनी खुली, और कौन-सा सुर',
-  'studio.hears.spectrum': 'हर आवृत्ति, तेज़ या सहज',
+  'studio.hears.spectrum':
+    'हर आवृत्ति, 10 Hz से वहाँ तक जहाँ तक मापा गया; जहाँ कुछ नहीं मापा गया वहाँ धारीदार',
   'studio.hears.accent': 'हर कुछ सेकंड में एक बड़ा पल',
   'studio.hears.balance': 'संगीत किस ओर झुका है, बाएँ या दाएँ',
   'studio.hears.width': 'स्टीरियो कितना चौड़ा है',

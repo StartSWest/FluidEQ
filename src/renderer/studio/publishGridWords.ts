@@ -20,6 +20,8 @@ import type { ISceneWave } from 'common/sceneWave';
 import {
   DEFAULT_GRAPH_FREQUENCY_RANGE,
   GRAPH_FREQUENCY_SPANS,
+  SPECTRUM_END,
+  SPECTRUM_START,
 } from '../graph/graphFrequencyRanges';
 import { frequencyGridFor } from '../graph/frequencyGrid';
 import signedTick from '../graph/signedTick';
@@ -323,15 +325,16 @@ const slopeDoneOf = (
 /**
  * The graph's ruler while the check runs, each tone done once its build is.
  * The build without a tone comes first (`sceneStillGrid.ts`); the levels
- * leave it whole; and the pass with the slope on sweeps it again.
+ * leave it whole; and the pass with the slope on sweeps it again. Over every
+ * span the graph has, 10 Hz to 30 kHz, so the tones past 20 Hz and 20 kHz
+ * stand where they are played rather than piled on an end.
  */
 export const checkingRuler = (
   tones: readonly number[],
   levels: readonly number[],
   done: number,
 ): IRulerLines & { tones: ICheckingTone[] } => {
-  const [low, high] = GRAPH_FREQUENCY_SPANS[DEFAULT_GRAPH_FREQUENCY_RANGE];
-  const { across, lines } = linesOver(low, high);
+  const { across, lines } = linesOver(SPECTRUM_START, SPECTRUM_END);
   const slopeDone = slopeDoneOf(tones, levels, done);
   return {
     ...lines,

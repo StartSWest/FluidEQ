@@ -497,7 +497,8 @@ const studio = {
   'studio.hears.mid': '声とコード',
   'studio.hears.treble': 'シンバルと空気感',
   'studio.hears.voice': '歌声：口の開きと音程',
-  'studio.hears.spectrum': 'すべての周波数、速くもなめらかにも',
+  'studio.hears.spectrum':
+    '10 Hz から測定できた上限までのすべての周波数。斜線は何も測定されていない部分',
   'studio.hears.accent': '数秒おきの大きな山場',
   'studio.hears.balance': '音が左右どちらに寄っているか',
   'studio.hears.width': 'ステレオの広がり',

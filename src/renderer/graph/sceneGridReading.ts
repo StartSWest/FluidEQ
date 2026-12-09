@@ -33,10 +33,10 @@ import { fillSpectrumTexels } from './sceneUniforms';
  * at each bar's middle still sees a tone that falls between two of them, and
  * lights both by as much as each stands from it.
  */
-const TONE_SIGMA_OCTAVES = 1 / 8;
-const TONE_LEVEL = 0.9;
+export const TONE_SIGMA_OCTAVES = 1 / 8;
+export const TONE_LEVEL = 0.9;
 /** Past three sigmas the peak is under a level and is left at nothing. */
-const TONE_REACH = 3;
+export const TONE_REACH = 3;
 
 /** `spectrum` silent, or carrying a pure tone at `hz`. */
 export const fillToneSpectrum = (spectrum: Uint8Array, hz?: number) => {

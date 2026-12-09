@@ -224,6 +224,10 @@ const caseLine = (verdict: IGridCaseVerdict) => {
   return `- ${place}: Across: ${acrossOf(verdict)}.${heights}${edges}`;
 };
 
+/** How the whole spectrum is read, said once to every hint that needs it. */
+const READ_FULL =
+  'read uSpectrumFull there, the real music from 10 Hz up to where it was measured: at panel x, hz = 20.0 * pow(1000.0, (x - r.x) / (r.y - r.x)) and the reading is texture(uSpectrumFull, vec2(max(log2(hz / 10.0) / 12.0, uSpectrumFullData.x), 0.5)).r; above uSpectrumFullData.y nothing was measured and it reads 0, so the music rests on its floor there while the scenery runs on (THE WHOLE SPECTRUM)';
+
 /** What failing strips past the spectrum say the scene is doing wrong. */
 const edgeHints = (verdict: IGridVerdict, pack: IScenePack): string[] => {
   const failing = verdict.cases.flatMap(({ edges }) =>
@@ -238,14 +242,36 @@ const edgeHints = (verdict: IGridVerdict, pack: IScenePack): string[] => {
     ...(sides.has('high') ? ['over 20 kHz (r.y)'] : []),
   ].join(' and ');
   const lines = [
-    `The scene stops where the spectrum does: nothing moves with the music ${ends}, and the graph's View menu draws past both - 10 Hz to 20 kHz by default, 10 Hz to 30 kHz at its widest - so the strip there stands empty. The spectrum only knows 20 Hz to 20 kHz; carry the body, the floor and the line on past r.x and r.y to the panel's sides, reading the spectrum at the edge (u clamped into 0..1, so the line runs on level with its last reading) or letting it fall away gently towards the side. Never return the background, discard, or test u < 0.0 / u > 1.0 to stop drawing there (A GRAPH SCENE).`,
+    `The scene stops at the band's ends: nothing moves with the music ${ends}, and the graph's View menu draws past both - 10 Hz to 20 kHz by default, 10 Hz to 30 kHz at its widest - so the strip there stands empty. Carry the body, the floor and the line on to the panel's sides, and ${READ_FULL}. Never return the background, discard, or test u < 0.0 / u > 1.0 to stop drawing there (A GRAPH SCENE).`,
   ];
   if (pack.world) {
     lines.push(
-      "In a 3D world, carry the row on past the axis's two points to the panel's sides: the copies there read the end band (a little lower the further out, if you like), never nothing.",
+      "In a 3D world, carry the row on past the axis's two points to the panel's sides: the copies there read specFull(u), u = log2(hz / 10) / 12, at their own frequency, never nothing and never the end band carried on.",
     );
   }
   return lines;
+};
+
+/**
+ * What a tone past 20 Hz or 20 kHz lighting nothing, or lighting the wrong
+ * place, says: the scene fills those octaves with something other than the
+ * music measured there - most often `uSpectrum`'s edge carried on, which
+ * holds nothing of a 14 Hz or a 22 kHz tone.
+ */
+const edgeToneHints = (verdict: IGridVerdict, pack: IScenePack): string[] => {
+  const missed = new Set(
+    verdict.cases.flatMap(({ tones }) =>
+      tones
+        .filter(({ hz, ok }) => !ok && (hz < 20 || hz > 20000))
+        .map(({ hz }) => hzName(hz)),
+    ),
+  );
+  if (missed.size === 0) {
+    return [];
+  }
+  return [
+    `${[...missed].join(' and ')} ${missed.size === 1 ? 'is' : 'are'} played in uSpectrumFull alone, past the band uSpectrum holds, and the scene does not stand ${missed.size === 1 ? 'it' : 'them'} on ${missed.size === 1 ? 'its line' : 'their lines'}: it fills the octaves past 20 Hz and 20 kHz with something other than the music measured there, most often uSpectrum's edge value carried on. ${pack.world ? 'Read specFull(u) for the copies out there' : `Past r.x and r.y, ${READ_FULL}`}.`,
+  ];
 };
 
 /** What a slope place failing while the flat ones pass says. */
@@ -332,6 +358,7 @@ const hints = (verdict: IGridVerdict, pack: IScenePack): string[] => {
   }
   lines.push(...heightHints(verdict, pack));
   lines.push(...edgeHints(verdict, pack));
+  lines.push(...edgeToneHints(verdict, pack));
   lines.push(...slopeHints(verdict));
   if (pack.world && !pack.world.axis) {
     lines.push(

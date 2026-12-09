@@ -6,7 +6,8 @@ import {
   type MutableRefObject,
 } from 'react';
 import { isNeutralResponse, type ISceneResponse } from 'common/sceneResponse';
-import { SPECTRUM_TEXELS } from 'common/sceneUniformContract';
+import { SPECTRUM_FULL_TEXELS, spectrumFullU } from 'common/sceneSpectrumFull';
+import { createSpectrumFullOfFrame } from '../graph/sceneSpectrumFullFrame';
 import { useTranslation } from '../utils/I18nContext';
 import StudioCardGroup from './StudioCardGroup';
 import {
@@ -118,8 +119,35 @@ const SONG: readonly ILevelMeter[] = [
   },
 ];
 
-/** Bars in the spectrum strip: enough to read its shape, few enough to draw. */
-const SPECTRUM_BARS = 32;
+/**
+ * Bars in the spectrum strip, four to an octave across the whole spectrum a
+ * scene hears (`uSpectrumFull`, 10 Hz to 40.96 kHz): enough to read its
+ * shape and where the measurement stops, few enough to draw.
+ */
+const SPECTRUM_BARS = 48;
+
+/** The texel each bar shows: the one under its middle. */
+const BAR_TEXELS = Array.from({ length: SPECTRUM_BARS }, (_, index) =>
+  Math.floor(((index + 0.5) / SPECTRUM_BARS) * SPECTRUM_FULL_TEXELS),
+);
+
+/** Where each bar's texel stands, as `uSpectrumFullData` gives the ends. */
+const BAR_US = BAR_TEXELS.map((texel) => (texel + 0.5) / SPECTRUM_FULL_TEXELS);
+
+/**
+ * `uSpectrum`'s two ends, marked over the strip and named under it, so what
+ * only the whole spectrum carries - the octave under 20 Hz, the top past
+ * 20 kHz - shows as such; and two decades between them for scale.
+ */
+const BAND_ENDS: readonly number[] = [20, 20000];
+const STRIP_NAMES: readonly { hz: number; name: string }[] = [
+  { hz: 20, name: '20' },
+  { hz: 100, name: '100' },
+  { hz: 1000, name: '1k' },
+  { hz: 20000, name: '20k' },
+];
+
+const across = (hz: number) => `${(spectrumFullU(hz) * 100).toFixed(3)}%`;
 
 interface IStudioMetersProps {
   /** The stage calls this with every frame, the moment it is made. */
@@ -144,6 +172,9 @@ export default function StudioMeters({ feed, response }: IStudioMetersProps) {
   const titleId = useId();
   const drawers = useRef(new Map<string, TMeterDraw>());
   const bars = useRef<Array<HTMLElement | null>>([]);
+  /** Whether each bar was last drawn as past the measurement. */
+  const unmeasured = useRef<boolean[]>([]);
+  const fullOf = useRef(createSpectrumFullOfFrame());
   const register = useCallback<TMeterRegister>((key, draw) => {
     if (draw) {
       drawers.current.set(key, draw);
@@ -162,11 +193,23 @@ export default function StudioMeters({ feed, response }: IStudioMetersProps) {
   useEffect(() => {
     feed.current = (frame, heard, musicAccent) => {
       drawers.current.forEach((draw) => draw(frame, heard, musicAccent));
-      const step = SPECTRUM_TEXELS / SPECTRUM_BARS;
+      // The whole spectrum the scene is handed, as it is handed it: past
+      // the measurement - above Nyquist, or outside 20 Hz-20 kHz where only
+      // that was heard - it holds nothing, and the bars there say so.
+      const full = fullOf.current(frame);
+      const [from, to] = full.data;
       bars.current.forEach((bar, index) => {
         if (bar) {
-          const texel = frame.spectrum[Math.floor(index * step + step / 2)];
-          bar.style.transform = `scaleY(${Math.max(0.03, texel / 255)})`;
+          const texel = full.texels[BAR_TEXELS[index]] ?? 0;
+          const past = BAR_US[index] < from || BAR_US[index] > to;
+          // Unmeasured stands full height, hatched: nothing, not silence.
+          bar.style.transform = past
+            ? 'none'
+            : `scaleY(${Math.max(0.03, texel / 255)})`;
+          if (unmeasured.current[index] !== past) {
+            unmeasured.current[index] = past;
+            bar.classList.toggle('is-unmeasured', past);
+          }
         }
       });
     };
@@ -203,16 +246,32 @@ export default function StudioMeters({ feed, response }: IStudioMetersProps) {
           aria-hidden="true"
           title={t('studio.hears.spectrum')}
         >
-          {Array.from({ length: SPECTRUM_BARS }, (_, index) => (
-            <i
-              // The bars are positions on a fixed axis, never reordered.
-              // eslint-disable-next-line react/no-array-index-key
-              key={index}
-              ref={(element) => {
-                bars.current[index] = element;
-              }}
-            />
-          ))}
+          <div className="studio-meters__bars">
+            {Array.from({ length: SPECTRUM_BARS }, (_, index) => (
+              <i
+                // The bars are positions on a fixed axis, never reordered.
+                // eslint-disable-next-line react/no-array-index-key
+                key={index}
+                ref={(element) => {
+                  bars.current[index] = element;
+                }}
+              />
+            ))}
+            {BAND_ENDS.map((hz) => (
+              <b
+                key={hz}
+                className="studio-meters__band-end"
+                style={{ left: across(hz) }}
+              />
+            ))}
+          </div>
+          <div className="studio-meters__axis">
+            {STRIP_NAMES.map(({ hz, name }) => (
+              <span key={hz} style={{ left: across(hz) }}>
+                {name}
+              </span>
+            ))}
+          </div>
         </div>
         {bent && (
           <span className="studio-meters__legend">

@@ -39,12 +39,17 @@ describe('the strips of a plot past the spectrum', () => {
     expect(low.left).toBeCloseTo(RECT[0] - 0.8 / Math.log2(1000), 9);
   });
 
-  it('finds both ends on the widest span', () => {
+  it('finds both ends on the widest span, the high one up to Nyquist', () => {
     const strips = edgeStripsOf([10, 30000], RECT);
     expect(strips.map(({ side }) => side)).toEqual(['low', 'high']);
     const high = strips[1];
     expect(high.left).toBeCloseTo(RECT[1], 9);
-    expect(high.right).toBeCloseTo(RECT[0] + 0.8 * spectrumU(30000), 9);
+    // The check's music is measured at 48 kHz: nothing past 24 kHz moves
+    // with it, and nothing is asked of the scene there.
+    expect(high.toHz).toBe(24000);
+    expect(high.right).toBeCloseTo(RECT[0] + 0.8 * spectrumU(24000), 9);
+    // The control: 24 kHz is short of the plot's 30 kHz end.
+    expect(high.right).toBeLessThan(RECT[0] + 0.8 * spectrumU(30000));
   });
 
   it('finds none on a span inside the spectrum', () => {

@@ -511,7 +511,8 @@ const studio = {
   'studio.hears.mid': 'Stimmen und Akkorde',
   'studio.hears.treble': 'Becken und Luft',
   'studio.hears.voice': 'die Singstimme: wie weit offen, und der Ton',
-  'studio.hears.spectrum': 'jede Frequenz, schnell oder geglättet',
+  'studio.hears.spectrum':
+    'jede Frequenz, von 10 Hz bis dorthin, wo gemessen wurde; schraffiert, wo nichts gemessen wurde',
   'studio.hears.accent': 'ein großer Moment, alle paar Sekunden',
   'studio.hears.balance': 'wohin die Musik neigt, links oder rechts',
   'studio.hears.width': 'wie breit das Stereobild ist',

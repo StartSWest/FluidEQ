@@ -125,6 +125,31 @@ const follow = (
       halfLifeOf(to > from ? response.attack : response.release),
     );
 
+/**
+ * `heard`'s texels through `response` into `out`, each followed from where
+ * `state` had it: the spectrum's half of `respond`, and the whole
+ * spectrum's (contract 11, `sceneTuner.ts`), which is bent the same way so
+ * the two agree wherever they overlap.
+ */
+export const respondTexels = (
+  heard: Uint8Array,
+  response: ISceneResponse,
+  state: Float32Array,
+  elapsedMs: number,
+  out: Uint8Array,
+): void => {
+  const texels = Math.min(heard.length, out.length, state.length);
+  for (let texel = 0; texel < texels; texel += 1) {
+    state[texel] = follow(
+      state[texel],
+      gate(heard[texel] / 255, response),
+      elapsedMs,
+      response,
+    );
+    out[texel] = Math.round(state[texel] * 255);
+  }
+};
+
 export interface IHeardMusic {
   level: number;
   beat: number;
@@ -157,16 +182,13 @@ export const respond = (
       response,
     ),
   ) as [number, number, number];
-  const texels = Math.min(heard.spectrum.length, out.spectrum.length);
-  for (let texel = 0; texel < texels; texel += 1) {
-    state.spectrum[texel] = follow(
-      state.spectrum[texel],
-      gate(heard.spectrum[texel] / 255, response),
-      elapsedMs,
-      response,
-    );
-    out.spectrum[texel] = Math.round(state.spectrum[texel] * 255);
-  }
+  respondTexels(
+    heard.spectrum,
+    response,
+    state.spectrum,
+    elapsedMs,
+    out.spectrum,
+  );
   const samples = Math.min(heard.waveform.length, out.waveform.length);
   for (let sample = 0; sample < samples; sample += 1) {
     out.waveform[sample] = Math.min(

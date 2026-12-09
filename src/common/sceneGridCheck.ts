@@ -34,10 +34,17 @@ import type { ISceneWave } from './sceneWave';
 /**
  * The tones, one at a time. Two to an octave's neighbourhood on each side of
  * the middle and three decades apart at the ends, so a shift, a stretch and
- * a bend each show.
+ * a bend each show - and one past each end of `uSpectrum`, where only the
+ * whole spectrum (`uSpectrumFull`, `sceneSpectrumFull.ts`) carries them:
+ * 14 Hz, inside every span that opens at 10 Hz by more than the third of an
+ * octave a tone is kept from the plot's end (`EDGE_OCTAVES`), and 22 kHz,
+ * under the check's Nyquist (`GRID_CHECK_NYQUIST_HZ`) and judged on the
+ * 30 kHz span alone. A scene that fills those octaves with its edge reading
+ * carried on lights nothing for either and fails there, where real sound is
+ * measured; one that reads the whole spectrum lights each on its line.
  */
 export const GRID_CHECK_TONES: readonly number[] = [
-  50, 100, 200, 500, 1000, 2000, 5000, 10000,
+  14, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 22000,
 ];
 
 /** Octaves from 20 Hz to 20 kHz: the band's whole length. */

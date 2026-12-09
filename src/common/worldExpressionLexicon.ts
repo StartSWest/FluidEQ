@@ -121,12 +121,20 @@ export const ARITY: Readonly<Record<string, number>> = {
   decay: 2,
   integrate: 1,
   spec: 1,
+  specFull: 1,
   slow: 1,
+  slowFull: 1,
   wave: 1,
 };
 
 export const STATEFUL = new Set(['smooth', 'decay', 'integrate']);
-export const MUSIC = new Set(['spec', 'slow', 'wave']);
+/**
+ * `specFull(u)` and `slowFull(u)` are contract 11's whole spectrum and its
+ * eased twin, `u` on their own axis (`sceneSpectrumFull.ts`): an older
+ * FluidEQ calls them unknown functions, and the world plays its shader, as
+ * any world it cannot read does.
+ */
+export const MUSIC = new Set(['spec', 'specFull', 'slow', 'slowFull', 'wave']);
 
 export const tokenize = (text: string): TToken[] | string => {
   const tokens: TToken[] = [];

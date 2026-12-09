@@ -494,7 +494,8 @@ const studio = {
   'studio.hears.mid': 'голоса и аккорды',
   'studio.hears.treble': 'тарелки и воздух',
   'studio.hears.voice': 'поющий голос: насколько открыт и какая нота',
-  'studio.hears.spectrum': 'каждая частота, быстро или плавно',
+  'studio.hears.spectrum':
+    'каждая частота, от 10 Гц до предела измерения; штриховка там, где ничего не измерено',
   'studio.hears.accent': 'яркий момент раз в несколько секунд',
   'studio.hears.balance': 'куда смещена музыка, влево или вправо',
   'studio.hears.width': 'насколько широкое стерео',

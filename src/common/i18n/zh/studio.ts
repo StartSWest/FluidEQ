@@ -449,7 +449,8 @@ const studio = {
   'studio.hears.mid': '人声与和弦',
   'studio.hears.treble': '镲片与空气感',
   'studio.hears.voice': '歌声：张口大小与音高',
-  'studio.hears.spectrum': '每个频率，快速或平滑',
+  'studio.hears.spectrum':
+    '从 10 Hz 到测量上限的每个频率；斜线处表示没有测量到任何内容',
   'studio.hears.accent': '每隔几秒一次的高光时刻',
   'studio.hears.balance': '音乐偏向哪一边，左或右',
   'studio.hears.width': '立体声有多宽',

@@ -38,9 +38,14 @@ import { uniformNameForColour } from './sceneColourControl';
  * `"type": "colour"` entry is a `uniform vec3 uColour_<id>` in linear light
  * (`sceneColourControl.ts`); a `"choice"` is a slider's uniform with named
  * options (`sceneChoice.ts`); and any control may say when the Studio shows
- * it (`sceneShowWhen.ts`).
+ * it (`sceneShowWhen.ts`). 10 is FluidWallpapers' overlays, which FluidEQ
+ * does not draw yet: a pack's overlays are left out and its base plays. 11
+ * added the whole spectrum, `uSpectrumFull`, its eased twin
+ * `uSpectrumFullSlow` and `uSpectrumFullData` (`sceneSpectrumFull.ts`), from
+ * 10 Hz to wherever the measurement stops;
+ * `uSpectrum` keeps its 20 Hz to 20 kHz byte for byte.
  */
-export const SCENE_CONTRACT_VERSION = 9;
+export const SCENE_CONTRACT_VERSION = 11;
 
 /**
  * Texture widths. The 320 log-spaced spectrum points resample to 512 texels;
@@ -150,6 +155,17 @@ uniform sampler2D uSpectrum;
 // Contract 5: the same calibrated spectrum, eased with 180 ms attack and
 // 420 ms release half-lives. Independent of the immediate musical accents.
 uniform sampler2D uSpectrumSlow;
+// Contract 11: the whole spectrum, on uSpectrum's scale, from 10 Hz at u = 0
+// to 40.96 kHz at u = 1: u = log2(f / 10.0) / 12.0, every texel's centre on
+// its own frequency. Red channel, 0..1. Zero wherever nothing was measured:
+// above Nyquist, and outside 20 Hz-20 kHz where only that was heard.
+uniform sampler2D uSpectrumFull;
+// Contract 11: uSpectrumFull eased as uSpectrumSlow is, for light that must
+// never flicker across the whole width.
+uniform sampler2D uSpectrumFullSlow;
+// Contract 11: the u of the first and last texels of uSpectrumFull that hold
+// measured sound; clamp a reading's u into it to read the measurement's end.
+uniform vec2 uSpectrumFullData;
 // Contract 6: occasional qualified musical accent (envelope, event serial).
 // New events require a beat onset with bass/mid energy and 4.8–7.2 s separation.
 uniform vec2 uMusicAccent;

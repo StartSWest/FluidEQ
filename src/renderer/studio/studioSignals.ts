@@ -35,9 +35,15 @@ import {
   STUDIO_TEST_DROP_BEAT,
 } from 'common/studioTestMusic';
 import { VOICE_HIGH_HZ, VOICE_LOW_HZ } from 'common/voiceReading';
+import { createSpectrumFullTexels } from 'common/sceneSpectrumFull';
 import type { ILiveSound } from '../graph/liveSound';
 import { MAX_FREQUENCY, MIN_FREQUENCY } from '../graph/liveSpectrumFrames';
 import type { ISceneFrame } from '../graph/sceneGl';
+import {
+  createSpectrumFullOfFrame,
+  type ISceneSpectrumFull,
+} from '../graph/sceneSpectrumFullFrame';
+import { fillMadeUpSpectrumFull, soloSpectrumFull } from './studioSignalsFull';
 
 /**
  * The Studio's test signals: what a scene hears when the member wants to
@@ -329,15 +335,23 @@ export const studioStereo = (
 const gaussian = (x: number, centre: number, width: number) =>
   Math.exp(-(((x - centre) / width) ** 2));
 
+/**
+ * The made-up music's energy at `f` along 20 Hz to 20 kHz (0..1 there, and
+ * past either end for the whole spectrum, `studioSignalsFull.ts`), 0..1.
+ */
+export const studioEnergyAt = (bands: IBands, f: number) =>
+  Math.min(
+    1,
+    bands.bass * gaussian(f, 0.16, 0.12) +
+      bands.mid * gaussian(f, 0.5, 0.16) +
+      bands.treble * gaussian(f, 0.82, 0.13),
+  );
+
 /** Fills `spectrum` with the three bands laid out where they live in hertz. */
 export const fillStudioSpectrum = (bands: IBands, spectrum: Uint8Array) => {
   for (let texel = 0; texel < SPECTRUM_TEXELS; texel += 1) {
     const f = texel / (SPECTRUM_TEXELS - 1);
-    const energy =
-      bands.bass * gaussian(f, 0.16, 0.12) +
-      bands.mid * gaussian(f, 0.5, 0.16) +
-      bands.treble * gaussian(f, 0.82, 0.13);
-    spectrum[texel] = Math.round(Math.min(1, energy) * 255);
+    spectrum[texel] = Math.round(studioEnergyAt(bands, f) * 255);
   }
 };
 
@@ -356,26 +370,40 @@ const NOISE_STEPS_PER_S = 9;
  * moves every frame — so bars, peaks and anything reading the spectrum have
  * something to do.
  */
+/**
+ * The showcase's energy at `f` along 20 Hz to 20 kHz, its noise drawn for
+ * the spectrum texel nearest `f` (one past the band's ends for the whole
+ * spectrum, `studioSignalsFull.ts`, so the two agree inside it), 0..1.
+ */
+export const showcaseEnergyAt = (bands: IBands, seconds: number, f: number) => {
+  const clock = seconds * NOISE_STEPS_PER_S;
+  const step = Math.floor(clock);
+  const blend = clock - step;
+  const eased = blend * blend * (3 - 2 * blend);
+  const texel = Math.round(f * (SPECTRUM_TEXELS - 1));
+  const noise =
+    hashed(texel, step) * (1 - eased) + hashed(texel, step + 1) * eased;
+  const tilt = 0.62 - 0.4 * f;
+  return Math.min(
+    1,
+    Math.max(
+      0,
+      tilt * (0.45 + 0.55 * noise) * (0.6 + 0.4 * bands.level) +
+        0.55 * bands.bass * gaussian(f, 0.14, 0.1) +
+        0.4 * bands.mid * gaussian(f, 0.48, 0.14) +
+        0.35 * bands.treble * gaussian(f, 0.8, 0.12),
+    ),
+  );
+};
+
 export const fillShowcaseSpectrum = (
   bands: IBands,
   seconds: number,
   spectrum: Uint8Array,
 ) => {
-  const clock = seconds * NOISE_STEPS_PER_S;
-  const step = Math.floor(clock);
-  const blend = clock - step;
-  const eased = blend * blend * (3 - 2 * blend);
   for (let texel = 0; texel < SPECTRUM_TEXELS; texel += 1) {
     const f = texel / (SPECTRUM_TEXELS - 1);
-    const noise =
-      hashed(texel, step) * (1 - eased) + hashed(texel, step + 1) * eased;
-    const tilt = 0.62 - 0.4 * f;
-    const energy =
-      tilt * (0.45 + 0.55 * noise) * (0.6 + 0.4 * bands.level) +
-      0.55 * bands.bass * gaussian(f, 0.14, 0.1) +
-      0.4 * bands.mid * gaussian(f, 0.48, 0.14) +
-      0.35 * bands.treble * gaussian(f, 0.8, 0.12);
-    spectrum[texel] = Math.round(Math.min(1, energy) * 255);
+    spectrum[texel] = Math.round(showcaseEnergyAt(bands, seconds, f) * 255);
   }
 };
 
@@ -394,6 +422,10 @@ export const fillStudioWaveform = (
 
 export interface IStudioSignalBuffers {
   spectrum: Uint8Array;
+  /** Contract 11: the whole spectrum the stage's scene hears. */
+  spectrumFull: ISceneSpectrumFull;
+  /** The live frame's whole spectrum, for a part of it on its own. */
+  fullOf: (frame: ISceneFrame) => ISceneSpectrumFull;
   waveform: Uint8Array;
   /** The music with one part left in, measured as the graph measures music. */
   solo: {
@@ -424,6 +456,8 @@ const texelHertz = (texel: number) =>
 
 export const createStudioSignalBuffers = (): IStudioSignalBuffers => ({
   spectrum: new Uint8Array(SPECTRUM_TEXELS),
+  spectrumFull: { texels: createSpectrumFullTexels(), data: [0, 0] },
+  fullOf: createSpectrumFullOfFrame(),
   waveform: new Uint8Array(WAVEFORM_TEXELS),
   solo: {
     energy: createEnergyState(),
@@ -573,6 +607,9 @@ const soloFrame = (
   const energy = sound
     ? hearSolo(solo, sound.take(solo.cursor), signal)
     : advanceEnergy(solo.energy, solo.points, MAX_GAIN, musicMs, true);
+  const heardFull = buffers.fullOf(frame);
+  soloSpectrumFull(heardFull.texels, [from, to], buffers.spectrumFull.texels);
+  buffers.spectrumFull.data = heardFull.data;
   const left = whole > 0 ? Math.sqrt(kept / whole) : 0;
   for (let sample = 0; sample < WAVEFORM_TEXELS; sample += 1) {
     buffers.waveform[sample] = Math.round((frame.waveform[sample] ?? 0) * left);
@@ -592,6 +629,7 @@ const soloFrame = (
       signal === 'treble' ? energy.treble : 0,
     ],
     spectrum: buffers.spectrum,
+    spectrumFull: buffers.spectrumFull,
     waveform: buffers.waveform,
     // That part's own time and drums: the kick under Bass, the hats under
     // Treble, as the graph would hear them with the rest taken out.
@@ -632,8 +670,16 @@ export const shapeStudioFrame = (
   const bands = studioBands(signal, seconds, tempo);
   if (signal === 'showcase') {
     fillShowcaseSpectrum(bands, seconds, buffers.spectrum);
+    buffers.spectrumFull.data = fillMadeUpSpectrumFull(
+      buffers.spectrumFull.texels,
+      (f) => showcaseEnergyAt(bands, seconds, f),
+    );
   } else {
     fillStudioSpectrum(bands, buffers.spectrum);
+    buffers.spectrumFull.data = fillMadeUpSpectrumFull(
+      buffers.spectrumFull.texels,
+      (f) => studioEnergyAt(bands, f),
+    );
   }
   fillStudioWaveform(bands, seconds, buffers.waveform);
   const rhythm = studioRhythm(signal, seconds, tempo);
@@ -643,6 +689,7 @@ export const shapeStudioFrame = (
     beat: bands.beat,
     bands: [bands.bass, bands.mid, bands.treble],
     spectrum: buffers.spectrum,
+    spectrumFull: buffers.spectrumFull,
     waveform: buffers.waveform,
     // Made-up music is music being played, whatever the room is doing;
     // Silence is nothing played, and rests as the graph does in silence.

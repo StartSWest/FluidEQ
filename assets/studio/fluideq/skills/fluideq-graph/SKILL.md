@@ -19,10 +19,14 @@ Everything about a graph scene is measured along one axis. Keep these as
 consts at the top of the file and build from them:
 
     const float OCTAVES = 9.965784;   // log2(1000): 20 Hz to 20 kHz
-    const float LOG2_50 = 5.643856;   // log2(50): octaves from 20 Hz to 1 kHz
+    const float LOG2_100 = 6.643856;  // log2(100): octaves from 10 Hz to 1 kHz
 
-    // Where along the spectrum this pixel is: 0 at 20 Hz, 1 at 20 kHz.
+    // Where along the band this pixel is: 0 at 20 Hz (r.x), 1 at 20 kHz (r.y).
     float uAt(float x, vec4 r) { return (x - r.x) / (r.y - r.x); }
+
+    // The same place on uSpectrumFull's own axis, 0 at 10 Hz and 1/12 an
+    // octave: u = log2(hz / 10.0) / 12.0 (20 Hz is an octave over 10 Hz).
+    float fullAt(float x, vec4 r) { return (1.0 + uAt(x, r) * OCTAVES) / 12.0; }
 
     // How many pixels one octave covers now. It grows with the panel and the
     // span, and it is what every size of yours is measured against.
@@ -39,21 +43,30 @@ consts at the top of the file and build from them:
   the panel, and on the 20 Hz to 16 kHz span r.y lies past the panel's
   right side.
 
-## The panel is wider than the spectrum
+## The panel is wider than the band, and so is the music
 
-uSpectrum holds 20 Hz to 20 kHz (r.x to r.y), and that is all of the music
-FluidEQ hears. The graph draws wider: its View menu runs 10 Hz to 20 kHz by
-default - an octave of plot under 20 Hz - and 10 Hz to 30 kHz at its widest,
-with plot past 20 kHz as well. So on the span most listeners keep, r.x sits
-well inside the panel, and whatever the scene leaves empty left of it is an
-empty strip at the start of their graph.
+uSpectrum holds only 20 Hz to 20 kHz (r.x to r.y). The graph draws wider:
+its View menu runs 10 Hz to 20 kHz by default - an octave of plot under
+20 Hz - and 10 Hz to 30 kHz at its widest. uSpectrumFull carries the music
+across all of it: 10 Hz at u = 0 to 40.96 kHz at u = 1, twelve octaves,
+64 readings to an octave, on uSpectrum's own scale (0 at -40 dB, 1 at the
+peak, the slope applied). Read the whole width from it, the band too, so
+the line has no seam at r.x or r.y.
 
-- Draw the whole panel. Past r.x and r.y the scene carries on: the line runs
-  on level with its last reading (read the spectrum at clamp(u, 0.0, 1.0) -
-  specCurve already does) or eases down gently towards the panel's side; the
-  fill, the floor and the reflection carry on under it; the row of bars
-  carries on, each bar out there reading the edge's value, a little lower
-  the further out if you like.
+- uSpectrumFullData.x and .y are where the measured readings start and stop.
+  Both textures share them. Below 20 kHz everything a listener plays is
+  measured; above it the
+  measurement stops at Nyquist - 22.05 kHz on a 44.1 kHz output, 24 kHz on
+  a 48 kHz one, 30 kHz (the graph's top) only from 96 kHz - and past .y it
+  reads 0: nothing, never silence made up. A FluidEQ fed only 20 Hz to
+  20 kHz says so in .x and .y the same way.
+- Draw the whole panel. Past r.x the line and the bars carry the real
+  10-20 Hz music; past .y the music rests on its floor (the line on r.z, a
+  bar a sliver) while the fill's floor, the reflection and the scenery run
+  on to the panel's side. Never hold the last reading on past .y, and never
+  carry uSpectrum's edge value on past r.x or r.y: check_grid plays tones at
+  14 Hz and 22 kHz that only uSpectrumFull carries, and a carried-on edge
+  lights nothing for them.
 - Never stop at 20 Hz or 20 kHz: no test of u < 0.0 or u > 1.0 that returns
   the background, no discard, no fade to nothing at the band's ends. A scene
   that ends at r.x ends in the middle of the listener's graph, and check_grid
@@ -63,23 +76,24 @@ empty strip at the start of their graph.
 
 ## Reading the spectrum well
 
-uSpectrum holds 512 readings, evenly in octaves from 20 Hz to 20 kHz -
-reading i at u = i / 511 - made from the analyser's 320 points, about 32 an
-octave. texture() joins them with straight lines. On a small panel that is
-fine; on a full-screen graph 3600 pixels wide one octave is about 330
-pixels, the analyser's points stand 10 pixels apart, and every one of them
-shows as a corner. Read it as a curve:
+uSpectrumFull holds 768 readings, 64 to an octave, each at the centre of its
+texel: reading i is the frequency at u = (i + 0.5) / 768, made from the
+graph's own analyser, a reading every twelfth of an octave. texture() joins
+them with straight lines. On a small panel that is fine; on a full-screen
+graph 3600 pixels wide one octave is about 330 pixels, and every joint shows
+as a corner. Read it as a curve:
 
-    // The spectrum at u as a smooth curve through the four readings round it
-    // (Catmull-Rom). Use it wherever the reading is drawn as a line or a top.
-    float specCurve(sampler2D s, float u) {
-      float x = clamp(u, 0.0, 1.0) * 511.0;
-      int i = int(floor(x));
-      float t = x - float(i);
-      float a = texelFetch(s, ivec2(max(i - 1, 0), 0), 0).r;
-      float b = texelFetch(s, ivec2(i, 0), 0).r;
-      float c = texelFetch(s, ivec2(min(i + 1, 511), 0), 0).r;
-      float d = texelFetch(s, ivec2(min(i + 2, 511), 0), 0).r;
+    // The whole spectrum at u (fullAt) as a smooth curve through the four
+    // readings round it (Catmull-Rom), never under the first measured one.
+    // Use it wherever the reading is drawn as a line or a top.
+    float specCurve(float u) {
+      float x = max(u, uSpectrumFullData.x) * 768.0 - 0.5;
+      int i = clamp(int(floor(x)), 0, 767);
+      float t = clamp(x - float(i), 0.0, 1.0);
+      float a = texelFetch(uSpectrumFull, ivec2(max(i - 1, 0), 0), 0).r;
+      float b = texelFetch(uSpectrumFull, ivec2(i, 0), 0).r;
+      float c = texelFetch(uSpectrumFull, ivec2(min(i + 1, 767), 0), 0).r;
+      float d = texelFetch(uSpectrumFull, ivec2(min(i + 2, 767), 0), 0).r;
       return clamp(b + 0.5 * t * (c - a + t * (2.0 * a - 5.0 * b + 4.0 * c - d
         + t * (3.0 * (b - c) + d - a))), 0.0, 1.0);
     }
@@ -89,11 +103,11 @@ room. A line that reads as music is smoothed over a fraction of an octave -
 a sixth for a lively line, a third for a calm one - with five reads weighted
 1, 4, 6, 4, 1:
 
-    float specSmooth(sampler2D s, float u, float octaves) {
-      float w = 0.5 * octaves / OCTAVES;
-      return 0.375 * specCurve(s, u)
-        + 0.25 * (specCurve(s, u - w) + specCurve(s, u + w))
-        + 0.0625 * (specCurve(s, u - 2.0 * w) + specCurve(s, u + 2.0 * w));
+    float specSmooth(float u, float octaves) {
+      float w = 0.5 * octaves / 12.0;
+      return 0.375 * specCurve(u)
+        + 0.25 * (specCurve(u - w) + specCurve(u + w))
+        + 0.0625 * (specCurve(u - 2.0 * w) + specCurve(u + 2.0 * w));
     }
 
 - The graph's analyser slope (its View menu: 0, 1.5, 3, 4.5 or 6 dB an
@@ -103,10 +117,11 @@ a sixth for a lively line, a third for a calm one - with five reads weighted
   assume a flat spectrum, a loud bass or a quiet treble: no threshold or
   floor of your own that hides the quieter end, no gain or tilt that
   "corrects" it. check_grid plays its tones again with the slope on.
-- uSpectrum is the music now; uSpectrumSlow the same, risen in 180 ms and
-  fallen in 420. A line or a bar follows uSpectrum. Every area that changes
-  brightness - a fill, a glow, a floor's reflection - follows uSpectrumSlow,
-  or it flickers (RULES: nothing flashes).
+- uSpectrumFull is the music now; uSpectrumFullSlow the same, risen in
+  180 ms and fallen in 420 (uSpectrumSlow is that for 20 Hz to 20 kHz
+  alone). A line or a bar follows uSpectrumFull. Every area that changes
+  brightness - a fill, a glow, a floor's reflection - follows
+  uSpectrumFullSlow, or it flickers (RULES: nothing flashes).
 - 0..1 of the reading spans 40 dB under the music's peak, and so does the
   dB scale FluidEQ draws beside the graph, between r.z and r.w: a reading v
   stands at mix(r.z, r.w, v), exactly (HEIGHTS, below). A record's treble
@@ -130,15 +145,15 @@ pixels wide, and fade from one count to the next so nothing pops:
 
     // One bar set: 1 inside this pixel's bar, its level in .y.
     vec2 barAt(vec2 uv, vec4 r, float perOctave) {
-      float octave = uAt(uv.x, r) * OCTAVES - LOG2_50;    // octaves from 1 kHz
+      float octave = fullAt(uv.x, r) * 12.0 - LOG2_100;   // octaves from 1 kHz
       float j = floor(octave * perOctave + 0.5);          // this pixel's bar
-      float centre = (LOG2_50 + j / perOctave) / OCTAVES; // its frequency, as u
-      float halfWide = 0.5 / (perOctave * OCTAVES);       // half its width, in u
-      // Past 20 Hz and 20 kHz the row carries on, each bar on the edge's value.
-      float read = clamp(centre, halfWide, 1.0 - halfWide);
-      float level = max(specCurve(uSpectrum, read),
-        max(texture(uSpectrum, vec2(read - 0.6 * halfWide, 0.5)).r,
-            texture(uSpectrum, vec2(read + 0.6 * halfWide, 0.5)).r));
+      float centre = (LOG2_100 + j / perOctave) / 12.0;   // its frequency, as u
+      float halfWide = 0.5 / (perOctave * 12.0);          // half its width, in u
+      // Every bar on its own music, 10 Hz to the top; past what was measured
+      // the reads are 0 and the bar rests on the floor.
+      float level = max(specCurve(centre),
+        max(specCurve(centre - 0.6 * halfWide),
+            specCurve(centre + 0.6 * halfWide)));
       float barPx = pxPerOctave(r) / perOctave;
       float edgePx = (0.5 - abs(octave * perOctave - j)) * barPx;
       float gapPx = max(2.0, barPx * 0.16);
@@ -159,7 +174,7 @@ pixels wide, and fade from one count to the next so nothing pops:
 A bar's level is the loudest of three reads across it - one at the middle
 alone misses a tone between two bars. Its top can be rounded, lit along its
 rim, or carry a cap: draw the cap 2 to 3 pixels high at max(level, the same
-read from uSpectrumSlow), and it rides on the bar as it rises and floats
+read from uSpectrumFullSlow), and it rides on the bar as it rises and floats
 down after it on the slow spectrum's fall - a peak that lingers, without
 the memory a flat shader does not have. Real held peaks that wait and then
 fall need a 3D world's decay() (fluideq-graph-3d).
@@ -233,6 +248,6 @@ dFdx:
 
 One pixel draws one bar or one stretch of line: work out which from u and
 read the spectrum there, never loop over all the bars. The bars above are
-two bar sets of six reads each; the smoothed line is twenty texelFetch
+two bar sets of twelve reads each; the smoothed line is twenty texelFetch
 reads. Both stay well under a millisecond a frame. A loop over every bar,
 each reading the spectrum, is the first thing that makes a graph slow.

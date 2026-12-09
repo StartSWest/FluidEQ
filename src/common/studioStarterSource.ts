@@ -65,12 +65,15 @@ const STUDIO_STARTER_SOURCE = `// My first FluidEQ scene. Ask your AI to change 
 // What the music gives every scene, each 0..1 unless it says otherwise:
 //   uLevel         how loud it is now
 //   uBands         x the bass, y the mids, z the treble
-//   uSpectrum      the whole spectrum as a texture, from 20 Hz at x = 0 to
-//                  20 kHz at x = 1: an octave every tenth or so
-//   uSpectrumSlow  the same, eased, for light that must never flicker
-//   uSpectrumRect  where the EQ graph puts that spectrum on the panel: x is
-//                  where 20 Hz stands and y where 20 kHz does, z the dB
-//                  scale's floor and w its top (see 3)
+//   uSpectrumFull  the whole spectrum as a texture, from 10 Hz at x = 0 to
+//                  40.96 kHz at x = 1, an octave every twelfth: the music
+//                  wherever the graph can show it, 0 where nothing was
+//                  measured (above the output's top note, its Nyquist)
+//   uSpectrumFullSlow  the same, eased, for light that must never flicker
+//   uSpectrumFullData  x and y: where the measured part starts and stops
+//   uSpectrumRect  where the EQ graph puts its 20 Hz to 20 kHz on the
+//                  panel: x is where 20 Hz stands and y where 20 kHz does,
+//                  z the dB scale's floor and w its top (see 3)
 //   uRhythm        x the beat: 0 on a beat, rising to 1 by the next one
 //   uDrums         x kick, y snare, z hats: 1 at a hit, then falling away
 //   uSong          z a drop landing (1, then falling); w how many so far
@@ -97,8 +100,12 @@ float cycle(float turnsPerHour) { return TAU * floor(turnsPerHour) * uTime / 360
 
 // ---- What the music is doing ------------------------------------------------
 
-float slowAt(float u) { return texture(uSpectrumSlow, vec2(clamp(u, 0.0, 1.0), 0.5)).r; }
-float fastAt(float u) { return texture(uSpectrum, vec2(clamp(u, 0.0, 1.0), 0.5)).r; }
+// u runs 0 at 20 Hz to 1 at 20 kHz, as uSpectrumRect places it; on the whole
+// spectrum's own scale 20 Hz is a twelfth of the way along (an octave over
+// 10 Hz). Never under the first measured reading.
+float fullU(float u) { return max((1.0 + u * OCTAVES) / 12.0, uSpectrumFullData.x); }
+float slowAt(float u) { return texture(uSpectrumFullSlow, vec2(fullU(u), 0.5)).r; }
+float fastAt(float u) { return texture(uSpectrumFull, vec2(fullU(u), 0.5)).r; }
 
 float gBass;    // the orb
 float gMids;    // the sky
@@ -234,11 +241,13 @@ vec3 orb(vec3 c, vec2 p) {
 // spectrum goes straight between the scale's floor (uSpectrumRect.z, 40 dB
 // under the music's peak) and its top (.w), with nothing of the scene's own
 // lifting it, so a bar at -15 dB stands on the scale's -15 dB line.
-// The graph runs past the spectrum - from 10 Hz on its usual span, to 30 kHz
-// at its widest - so the row carries on to the panel's sides, each bar out
-// there on the nearest reading. On a wide panel a bar that would grow wider
-// than BAR_PX pixels splits in two, so full screen shows finer detail, never
-// fat slabs. "graph": true in pack.json promises all of this, and the
+// The graph runs past 20 Hz and 20 kHz - from 10 Hz on its usual span, to
+// 30 kHz at its widest - so the row carries on to the panel's sides, each
+// bar out there on the music measured at its own frequency, and resting as a
+// sliver above what the output can carry (uSpectrumFullData.y). On a wide
+// panel a bar that would grow wider than BAR_PX pixels splits in two, so
+// full screen shows finer detail, never fat slabs. "graph": true in
+// pack.json promises all of this, and the
 // Studio's grid check measures it. uParam_bars is the Bar width dial. When a
 // drop lands (uSong.z) the bars flare, and each drop turns their colours
 // (uSong.w counts them).
@@ -268,9 +277,8 @@ vec4 barLayer(vec2 p, float perOctave) {
   float shift = fract(perOctave * 5.643856);
   float slot = floor(uAt(p.x) * slots - shift + 0.5);
   float centre = (slot + shift) / slots;
-  // Past 20 Hz and 20 kHz there is no sound to read: the bars there carry on
-  // with the nearest reading, so the row reaches the panel's sides.
-  float read = clamp(centre, 0.0, 1.0);
+  // Every bar on its own frequency's music, past 20 Hz and 20 kHz too.
+  float read = centre;
   // The loudest of three readings across the bar, so a note between two
   // readings still lifts it.
   float side = 0.3 / slots;
@@ -480,6 +488,9 @@ const BAR_STARTER_DIGESTS: readonly string[] = [
   // 2026-12-06 to 2026-12-09: its bars stopping at 20 Hz, their heights its
   // own rather than the graph's dB scale.
   'f0q.1k09dkb',
+  // 2026-12-09: its bars past 20 Hz and 20 kHz on the edge's reading
+  // carried on, before the whole spectrum reached scenes.
+  'fwi.ow20pc',
 ];
 
 /** Whether a scene's text is FluidEQ's starter, this one or an earlier one. */

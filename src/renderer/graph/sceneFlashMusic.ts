@@ -11,6 +11,7 @@ import { connectDemoReader } from '../studio/publishDemoAudio';
 import type { ILiveFrame } from './liveFrameReader';
 import type { ISceneFrame } from './sceneGl';
 import { musicFrameOf } from './sceneMusicFrame';
+import createLiveSpectrumFull from './sceneSpectrumFullLive';
 import { isSilentWaveform } from './sceneRest';
 import { fillSpectrumTexels, fillWaveformTexels } from './sceneUniforms';
 import { createStereoFollower } from './stereoImage';
@@ -44,6 +45,7 @@ export const demoSecondsToMeasure = (duration: number): number =>
 const createFrameMaker = (accent: readonly [number, number, number]) => {
   let run = 0;
   const stereo = createStereoFollower();
+  const full = createLiveSpectrumFull();
   return (live: ILiveFrame, atSeconds: number): ISceneFrame | undefined => {
     const energy = live.sound?.music();
     if (!energy) {
@@ -54,6 +56,10 @@ const createFrameMaker = (accent: readonly [number, number, number]) => {
     fillSpectrumTexels(live.points, spectrum, MIN_GAIN, MAX_GAIN);
     const waveform = new Uint8Array(WAVEFORM_TEXELS);
     fillWaveformTexels(live.waveform, waveform);
+    // With no slope: the review hears the song as played, as `spectrum` is.
+    const heardFull = live.sampleRate
+      ? full.read(live.graphPoints, live.sampleRate, 0, STEP_MS)
+      : undefined;
     return {
       timeSeconds: atSeconds,
       musicSeconds: atSeconds,
@@ -63,6 +69,14 @@ const createFrameMaker = (accent: readonly [number, number, number]) => {
       fade: 1,
       playing: live.points.length > 0 && !isSilentWaveform(live.waveform),
       spectrum,
+      ...(heardFull
+        ? {
+            spectrumFull: {
+              texels: heardFull.texels.slice(),
+              data: heardFull.data,
+            },
+          }
+        : {}),
       waveform,
       params: {},
       stereo: stereo(live.stereo, STEP_MS),

@@ -482,7 +482,8 @@ const studio = {
   'studio.hears.mid': '보이스와 코드',
   'studio.hears.treble': '하이햇과 공기',
   'studio.hears.voice': '노래하는 목소리: 얼마나 개방적이며 음표는',
-  'studio.hears.spectrum': '모든 주파수에서 빠르거나 부드럽습니다.',
+  'studio.hears.spectrum':
+    '10 Hz부터 측정된 곳까지의 모든 주파수입니다. 빗금은 아무것도 측정되지 않은 곳입니다.',
   'studio.hears.accent': '몇 초마다 드물게 일어나는 큰 순간',
   'studio.hears.balance': '음악이 왼쪽이나 오른쪽으로 기울어지는 곳',
   'studio.hears.width': '스테레오의 폭은 얼마나 됩니까?',

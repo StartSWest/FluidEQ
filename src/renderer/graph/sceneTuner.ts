@@ -7,9 +7,14 @@ import {
   createResponseState,
   isNeutralResponse,
   respond,
+  respondTexels,
   type ISceneResponse,
 } from 'common/sceneResponse';
 import { SPECTRUM_TEXELS } from 'common/sceneUniformContract';
+import {
+  SPECTRUM_FULL_TEXELS,
+  createSpectrumFullTexels,
+} from 'common/sceneSpectrumFull';
 import type { ISceneFrame } from './sceneGl';
 import { createSpectrumTexels, createWaveformTexels } from './sceneUniforms';
 
@@ -63,9 +68,37 @@ export interface ISceneTuner {
  */
 export const createSceneTuner = (): ISceneTuner => {
   let state = createResponseState(SPECTRUM_TEXELS);
+  // Contract 11: the whole spectrum, bent as the spectrum is, followed from
+  // where it had got to.
+  let fullState = new Float32Array(SPECTRUM_FULL_TEXELS);
   const answered = {
     spectrum: createSpectrumTexels(),
     waveform: createWaveformTexels(),
+  };
+  const answeredFull = createSpectrumFullTexels();
+  /**
+   * `shaped`'s whole spectrum through `response`, where its producer
+   * measured one; absent, the program lays the spectrum the response has
+   * already bent on the full axis (`sceneSpectrumFullFrame.ts`).
+   */
+  const respondFull = (
+    shaped: ISceneFrame,
+    response: ISceneResponse,
+    deltaMs: number,
+  ) => {
+    if (!shaped.spectrumFull) {
+      return {};
+    }
+    respondTexels(
+      shaped.spectrumFull.texels,
+      response,
+      fullState,
+      deltaMs,
+      answeredFull,
+    );
+    return {
+      spectrumFull: { texels: answeredFull, data: shaped.spectrumFull.data },
+    };
   };
   let merged: {
     base: Record<string, number> | undefined;
@@ -190,6 +223,7 @@ export const createSceneTuner = (): ISceneTuner => {
         : {
             ...shaped,
             ...respond(shaped, response, state, deltaMs, answered),
+            ...respondFull(shaped, response, deltaMs),
           };
       const params = paramsOf(pack, base, tuning?.params);
       const palettes = palettesOf(pack, tuning?.palettes);
@@ -221,6 +255,7 @@ export const createSceneTuner = (): ISceneTuner => {
     },
     reset: () => {
       state = createResponseState(SPECTRUM_TEXELS);
+      fullState = new Float32Array(SPECTRUM_FULL_TEXELS);
     },
   };
 };

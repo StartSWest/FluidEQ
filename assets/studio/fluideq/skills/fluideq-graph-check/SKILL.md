@@ -28,9 +28,12 @@ Run it when something could have moved, not after a change of colour.
 
 ## What it does
 
-It plays the scene pure tones at 50, 100, 200 and 500 Hz and 1, 2, 5 and
-10 kHz, one at a time, with the level and the bands held still, and finds
-where the picture lights up for each. Then it plays the whole spectrum at
+It plays the scene pure tones at 14, 50, 100, 200 and 500 Hz and 1, 2, 5,
+10 and 22 kHz, one at a time, with the level and the bands held still, and
+finds where the picture lights up for each. 14 Hz and 22 kHz lie past the
+band uSpectrum holds and reach the scene through uSpectrumFull alone; the
+music it plays is measured at 48 kHz, so uSpectrumFull holds it from 10 Hz
+to 24 kHz and nothing above. Then it plays the whole spectrum at
 0, -15 and -30 dB, one level at a time, and finds how high the picture
 changed for each, and how much of the plot past 20 Hz and 20 kHz changed
 with it. It does all of that in nine places:
@@ -52,14 +55,16 @@ tilted by design, and the flat places already hold the heights.
 Each tone passes when it lights within a sixth of an octave of its line, or
 within half the width it lit (a bar a third of an octave wide lights its
 whole width), and never more than half an octave off. A tone within a third
-of an octave of a place's edge is not judged there. A level passes when the
+of an octave of a place's edge is not judged there: 14 Hz is judged on
+every span that opens at 10 Hz, 22 kHz on the 30 kHz span alone. A level passes when the
 top of what rose for it - where the change falls to half, in three of four
 columns across the band's middle - is within 2 dB of its line on the scale.
-A strip past the spectrum - 10 Hz to 20 Hz on the usual span, 20 kHz to
-30 kHz on the widest - passes when at least half of its width moved with
-the music, each column by a quarter of what the band's middle moved or
-more: carried on at the edge's value it all moves, and a body that fades
-gently to the panel's side still moves most of it.
+A strip past the band - 10 Hz to 20 Hz on the usual span, 20 kHz to the
+check's 24 kHz Nyquist on the widest - passes when at least half of its
+width moved with the music, each column by a quarter of what the band's
+middle moved or more: a scene reading uSpectrumFull out there moves it all,
+and a body that fades gently to the panel's side still moves most of it.
+Above 24 kHz nothing is measured, and nothing is asked of the scene.
 
 ## Reading what it says
 
@@ -67,7 +72,7 @@ Each place that fails says how, tone by tone (Across) and level by level
 (Heights). Across:
 
 - NOTHING LIT - no tone changed the picture. The scene draws from uBands,
-  uLevel or the beat, not from uSpectrum along the width; or a threshold,
+  uLevel or the beat, not from the spectrum along the width; or a threshold,
   a floor of its own or the response's threshold hides a single tone; or
   everything it draws for the spectrum is under something opaque. Draw each
   frequency's own reading at its own place.
@@ -90,6 +95,11 @@ Each place that fails says how, tone by tone (Across) and level by level
   layer - a fog, a haze - read from the spectrum at coarse steps: half an
   octave apart put a tone up to 0.28 octave off; a quarter octave, each step
   read wide, keeps it on.
+- 14 Hz or 22 kHz lit nothing (or off its line) while the band's tones pass:
+  the octaves past 20 Hz and 20 kHz are filled with something other than
+  the music measured there, most often uSpectrum's edge carried on, which
+  holds nothing of either tone. Read uSpectrumFull out there (fluideq-graph,
+  The panel is wider than the band); in a world, specFull(u) for the copies.
 
 Heights, each level with the dB it stood at:
 
@@ -117,11 +127,10 @@ Edges, each strip with how much of it moved:
   moves with the music. The scene tests u < 0.0 or u > 1.0 and returns its
   background, discards there, fades its body or its line to nothing at the
   band's ends, or lays its bars only from 20 Hz to 20 kHz. Carry the body,
-  the floor and the line on to the panel's sides: read the spectrum at
-  clamp(u, 0.0, 1.0) so the line runs on level with its edge, or ease it
-  down gently towards the side; let the row of bars go on past the band, each
-  bar out there on the edge's value (fluideq-graph, The panel is wider than
-  the spectrum). In a world, more copies past the axis's two points.
+  the floor and the line on to the panel's sides on uSpectrumFull's real
+  readings; let the row of bars go on past the band, each bar on its own
+  frequency (fluideq-graph, The panel is wider than the band). In a world,
+  more copies past the axis's two points, each reading specFull(u).
 - could not be read - nothing rose in the band itself; fix the heights first.
 
 With the slope on (the tenth place):

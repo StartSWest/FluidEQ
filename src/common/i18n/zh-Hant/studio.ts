@@ -441,7 +441,8 @@ const studio = {
   'studio.hears.mid': '聲音和和絃',
   'studio.hears.treble': '踩鈸和空氣',
   'studio.hears.voice': '歌聲：多麼開放，以及音符',
-  'studio.hears.spectrum': '每個頻率，快速或平滑',
+  'studio.hears.spectrum':
+    '從 10 Hz 到測量上限的每個頻率；斜線處表示沒有測量到任何內容',
   'studio.hears.accent': '一個罕見的重要時刻，每隔幾秒鐘',
   'studio.hears.balance': '音樂傾斜的地方，向左或向右',
   'studio.hears.width': '立體聲有多寬',

@@ -11,10 +11,11 @@ import type { TGridRect } from './sceneGridCheck';
  * plot's ends: the grid check's third part, beside the frequencies
  * (`sceneGridCheck.ts`) and the heights (`sceneGridHeights.ts`).
  *
- * The spectrum a scene hears runs from 20 Hz to 20 kHz (`uSpectrum`, the
- * shared points), and the graph's View menu draws wider than that: 10 Hz to
- * 20 kHz by default, and 10 Hz to 30 kHz at its widest
- * (`graphFrequencyRanges.ts`). A scene that draws only between r.x and r.y
+ * `uSpectrum`, the shared points, runs from 20 Hz to 20 kHz, and the graph's
+ * View menu draws wider than that: 10 Hz to 20 kHz by default, and 10 Hz to
+ * 30 kHz at its widest (`graphFrequencyRanges.ts`). The whole spectrum,
+ * `uSpectrumFull` (`sceneSpectrumFull.ts`), carries the music out there as
+ * far as it was measured. A scene that draws only between r.x and r.y
  * leaves an empty strip at the plot's side - Ivan's screenshot of
  * "Afterglow Wave" on 2026-12-09, its wave and its body starting at 20 Hz
  * with nothing in the octave under it - and the check passed it, because
@@ -23,13 +24,24 @@ import type { TGridRect } from './sceneGridCheck';
  *
  * The window plays the whole band at each of the check's levels and reads,
  * in each strip, how much of it moved with the music against the band's own
- * middle (`edgeCoverage` in `sceneGridReading.ts`). A scene that reads the
- * spectrum at its edge out there (u clamped into 0..1), or lets its body
- * fall away towards the plot's side by design, moves most of the strip; a
- * scene that stops at 20 Hz moves none of it.
+ * middle (`edgeCoverage` in `sceneGridReading.ts`), on both spectra. A
+ * scene that reads the whole spectrum out there, or lets its body fall away
+ * towards the plot's side by design, moves most of the strip; a scene that
+ * stops at 20 Hz moves none of it. One that carries `uSpectrum`'s edge
+ * reading on moves it too - a level is everywhere - and is caught by the
+ * tones past each end instead (`GRID_CHECK_TONES`), which light nothing in
+ * it.
  */
 
 export type TGridEdgeSide = 'low' | 'high';
+
+/**
+ * The check plays music measured at 48 kHz, the commonest output: the whole
+ * spectrum it hands a scene stops at Nyquist, 24 kHz, with nothing above, as
+ * a listener's graph usually does. Above it there is nothing for a scene to
+ * move with, so a strip is judged only up to it.
+ */
+export const GRID_CHECK_NYQUIST_HZ = 24000;
 
 /** The spectrum's own ends: what the band's two sides stand for. */
 export const SPECTRUM_LOW_HZ = 20;
@@ -38,8 +50,9 @@ export const SPECTRUM_HIGH_HZ = 20000;
 /**
  * Under this, a plot's end past the spectrum is not a strip to judge: a
  * sliver the panel's own edge and a scene's anti-aliasing account for.
- * Every span the View menu offers has either none or a third of an octave
- * and more (10 Hz is an octave under 20 Hz, 30 kHz 0.58 over 20 kHz).
+ * Every span the View menu offers has either none or a quarter of an octave
+ * and more (10 Hz is an octave under 20 Hz; the check's 24 kHz Nyquist, under
+ * the 30 kHz span, 0.26 over 20 kHz).
  */
 const LEAST_STRIP_OCTAVES = 1 / 4;
 
@@ -62,7 +75,8 @@ const panelX = (rect: TGridRect, hz: number) =>
 
 /**
  * The strips of a plot spanning `range` that lie past the spectrum, given
- * where the band stands (`rect`). None on a span inside 20 Hz-20 kHz.
+ * where the band stands (`rect`), the high one up to the check's Nyquist at
+ * most. None on a span inside 20 Hz-20 kHz.
  */
 export const edgeStripsOf = (
   range: readonly [number, number],
@@ -83,8 +97,9 @@ export const edgeStripsOf = (
   if (Math.log2(SPECTRUM_LOW_HZ / range[0]) >= LEAST_STRIP_OCTAVES) {
     strip('low', range[0], SPECTRUM_LOW_HZ);
   }
-  if (Math.log2(range[1] / SPECTRUM_HIGH_HZ) >= LEAST_STRIP_OCTAVES) {
-    strip('high', SPECTRUM_HIGH_HZ, range[1]);
+  const top = Math.min(range[1], GRID_CHECK_NYQUIST_HZ);
+  if (Math.log2(top / SPECTRUM_HIGH_HZ) >= LEAST_STRIP_OCTAVES) {
+    strip('high', SPECTRUM_HIGH_HZ, top);
   }
   return strips;
 };

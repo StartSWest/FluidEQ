@@ -17,7 +17,12 @@ const hz = (value: number) =>
  * a 3D row of columns fitted by eye with the camera, and - told never to draw
  * under 20 Hz - "Afterglow Wave" stopping at 20 Hz with the octave of plot
  * under it empty (Ivan, 2026-12-09: "is the agent taking into consideration
- * all freq ranges and slopes?").
+ * all freq ranges and slopes?"). Told then to carry the edge's value on, the
+ * agent said so to Ivan the same day, and he asked for the real spectrum
+ * there instead ("is the what to listen broken not providing the full 10 Hz
+ * to 30k spectrum for all graph modes? fix it"): THE WHOLE SPECTRUM is
+ * `uSpectrumFull` (`common/sceneSpectrumFull.ts`), and check_grid's tones
+ * past both ends fail an edge filled by invention.
  *
  * English, like the rest of the prompt: it is read by a model.
  */
@@ -39,21 +44,22 @@ Mark it "graph": true in pack.json, and FluidEQ:
   fade or stop the spectrum at the panel's sides.
 - holds the viewer's camera to looking up and down (where "camera" allows
   it): turning sideways or zooming would move every frequency off its line.
-THE RULE. The spectrum runs from 20 Hz at its left end (u = 0) to 20 kHz at
-its right end (u = 1), evenly in octaves. Frequency hz is at
+THE RULE. r.x is 20 Hz and r.y 20 kHz, evenly in octaves: frequency hz is at
     float u = log(hz / 20.0) / log(1000.0);   // and uv.x = mix(r.x, r.y, u)
-and texture(uSpectrum, vec2(u, 0.5)) is the level there. A bar, a column or
-a point of the line stands with its CENTRE at its frequency's uv.x: for n
-bars across the spectrum, bar i is centred at mix(r.x, r.y, (i + 0.5) / n)
-and reads the spectrum at (i + 0.5) / n. Never spread bars over the panel
-instead of the band, never add margins of your own at the sides, never
+and uSpectrum holds 20 Hz-20 kHz there. A bar, a column or a point of the
+line stands with its CENTRE at its frequency's uv.x. Never spread bars over
+the panel instead, never add margins of your own at the sides, never
 stretch, curve or warp the frequency axis.
-PAST THE SPECTRUM. The spectrum stops at 20 Hz and 20 kHz; the graph does
-not: by default an octave of plot lies left of r.x, and at its widest plot
-lies right of r.y too. Carry the scene on to the panel's sides - the line,
-its fill and floor, the row of bars - reading the edge's value (u clamped
-into 0..1) or easing down gently. Never an empty strip, a hard stop or bare
-background past the band's ends.
+THE WHOLE SPECTRUM. The plot runs past r.x and r.y (by default an octave
+under 20 Hz), and uSpectrumFull carries the real music out there. Read the
+whole width from it, the band too, with d = uSpectrumFullData:
+    float hz = 20.0 * pow(1000.0, (x - r.x) / (r.y - r.x));   // x across
+    float v = texture(uSpectrumFull, vec2(max(log2(hz / 10.0) / 12.0, d.x), 0.5)).r;
+Never fill past r.x or r.y with uSpectrum's edge value carried on. Above
+d.y nothing was measured (Nyquist: 24 kHz at 48 kHz, 22.05 at 44.1) and
+it reads 0: there the music rests on its floor, the scenery runs on to the
+panel's side - never hold the last value, never a bare strip. Eased, it is
+uSpectrumFullSlow.
 THE SLOPE. The graph's analyser slope (View menu, up to 6 dB an octave about
 1 kHz) tips the spectrum the scene hears: never assume it flat or the bass
 loudest, and add no threshold or floor that hides the quieter end.
@@ -88,7 +94,8 @@ the grid's line, on the graph's panels and spans - "shifted" or
 plays the whole spectrum at ${GRID_CHECK_LEVELS.map((db) => `${db} dB`).join(', ')}, with the wave full and lowered,
 and says how high the scene rose against the scale - "low", "high",
 "squashed" - and how much of the plot past 20 Hz and 20 kHz moved ("stops at
-20 Hz"); and plays the tones again with the slope on. Run it after anything that moves where or how high the spectrum
+20 Hz"); and plays the tones again with the slope on. Its 14 Hz and 22 kHz
+tones are in uSpectrumFull alone: an edge carried on lights nothing there. Run it after anything that moves where or how high the spectrum
 is drawn, fix what it reports, and run it again until it passes: FluidEQ
 will not publish a graph scene that does not.
 
