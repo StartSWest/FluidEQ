@@ -348,6 +348,41 @@ const ChoiceRow = ({
   </div>
 );
 
+/**
+ * The graph's scale, as `GraphScaleChoices` writes its two rows: the
+ * frequency range and the analyser's slope, on the window's defaults unless
+ * told otherwise. The Studio's plate opens the same two (`StudioScaleMenu`).
+ */
+export const ScaleChoiceRows = ({
+  range = DEFAULT_GRAPH_FREQUENCY_RANGE,
+  tilt = DEFAULT_GRAPH_TILT,
+}: {
+  range?: (typeof GRAPH_FREQUENCY_RANGES)[number];
+  tilt?: (typeof GRAPH_TILTS)[number];
+}) => {
+  const { t } = useTranslation();
+  return (
+    <>
+      <ChoiceRow
+        icon={
+          <path d="M1.5 13.5h13M3 13.5v-3M6 13.5V8M10 13.5V5M13 13.5V2.5" />
+        }
+        name={t('graph.frequencyRange')}
+        choices={FREQUENCY_SPANS}
+        chosen={GRAPH_FREQUENCY_RANGES.indexOf(range)}
+      />
+      <ChoiceRow
+        icon={<path d="M1.5 12.5l13-6M1.5 13.5h13" />}
+        name={t('graph.analyserSlope')}
+        choices={GRAPH_TILTS.map((each) =>
+          each === 0 ? t('look.off') : String(each),
+        )}
+        chosen={GRAPH_TILTS.indexOf(tilt)}
+      />
+    </>
+  );
+};
+
 /** The View menu, open, as `GraphViewMenu` lays it out on a standard style. */
 const ViewMenuList = () => {
   const { t } = useTranslation();
@@ -404,22 +439,7 @@ const ViewMenuList = () => {
           isOn
           onToggle={nothing}
         />
-        <ChoiceRow
-          icon={
-            <path d="M1.5 13.5h13M3 13.5v-3M6 13.5V8M10 13.5V5M13 13.5V2.5" />
-          }
-          name={t('graph.frequencyRange')}
-          choices={FREQUENCY_SPANS}
-          chosen={GRAPH_FREQUENCY_RANGES.indexOf(DEFAULT_GRAPH_FREQUENCY_RANGE)}
-        />
-        <ChoiceRow
-          icon={<path d="M1.5 12.5l13-6M1.5 13.5h13" />}
-          name={t('graph.analyserSlope')}
-          choices={GRAPH_TILTS.map((tilt) =>
-            tilt === 0 ? t('look.off') : String(tilt),
-          )}
-          chosen={GRAPH_TILTS.indexOf(DEFAULT_GRAPH_TILT)}
-        />
+        <ScaleChoiceRows />
         <ViewMenuSwitch
           icon={<path d="M6 13.5V2.5h4v11zM6 8.5h4" />}
           name={t('graph.switch.meter')}

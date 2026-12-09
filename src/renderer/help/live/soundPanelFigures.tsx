@@ -1,7 +1,9 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type { ReactNode } from 'react';
+import type { IOwnEffect } from 'common/audioEngine';
 import type { TEqModeScope } from 'common/eqMode';
+import type { IAudioDevice } from 'common/profileTypes';
 import { DEFAULT_CURVE_SMOOTHING } from 'common/eqShape';
 import { DEFAULT_TREBLE_DESIGN } from 'common/filterDesign';
 import { EqModeReset, EqModeRows } from '../../components/eqMode/EqModeRows';
@@ -10,7 +12,9 @@ import type {
   TEqModeRowKind,
 } from '../../components/eqMode/useEqModeChoices';
 import { EQ_MODE_SCOPES } from '../../components/eqMode/useEqModeChoices';
+import OutputSpatialSound from '../../components/OutputSpatialSound';
 import SidebarSection from '../../components/SidebarSection';
+import Chevron from '../../icons/Chevron';
 import EqModeIcon from '../../icons/EqModeIcon';
 import MenuIcon from '../../icons/MenuIcon';
 import ProfileActionIcon from '../../icons/ProfileActionIcon';
@@ -22,6 +26,8 @@ import Switch from '../../widgets/Switch';
 import helpEqState from './helpEqState';
 import '../../styles/Dsp.scss';
 import '../../styles/EqModeSelect.scss';
+import '../../styles/ExtraOutputs.scss';
+import '../../styles/OutputOwnEffects.scss';
 
 /**
  * The sound panel beside the EQ page, as `SoundPanel` stacks it: the EQ mode
@@ -43,8 +49,11 @@ const nowhere = async () => undefined;
 
 /** The panel's width on a wide window. */
 const PANEL_WIDTH = 330;
-/** Tall enough for every card open, so none is clipped by the panel's scroll. */
-const PANEL_HEIGHT = 1100;
+/**
+ * Tall enough for every card open, so none is clipped by the panel's scroll:
+ * the Output card grew by its own effects and spatial sound in 2.7.
+ */
+const PANEL_HEIGHT = 1400;
 
 const VALUE = helpEqState();
 
@@ -233,7 +242,118 @@ const ProfileAction = ({
   </div>
 );
 
-const OutputCard = () => {
+/**
+ * What a made-up headset's maker runs on it beside the FluidEQ Engine, and
+ * one effect of Windows' own. Made-up names: a real maker's would put words
+ * in that maker's mouth.
+ */
+const OWN_EFFECTS: readonly IOwnEffect[] = [
+  {
+    clsid: '{0A1B2C3D-0000-4000-8000-000000000001}',
+    name: 'Northwind Surround',
+    maker: 'Northwind Audio',
+  },
+  {
+    clsid: '{0A1B2C3D-0000-4000-8000-000000000002}',
+    name: 'Northwind Voice EQ',
+    maker: 'Northwind Audio',
+  },
+  {
+    clsid: '{0A1B2C3D-0000-4000-8000-000000000003}',
+    name: 'Audio Enhancements',
+    windows: true,
+  },
+];
+
+/**
+ * `OutputOwnEffects` as it stands opened, on or switched off, its markup
+ * class for class: the real one asks the setup helper about the output and
+ * its switch asks Windows.
+ */
+const OwnEffectsStill = ({ on }: { on: boolean }) => {
+  const { t } = useTranslation();
+  return (
+    <section
+      className={`output-own is-open${on ? '' : ' is-off'}`}
+      aria-label={t('output.own.title')}
+    >
+      <div className="extra-outputs__row">
+        <Switch
+          id="help-output-own"
+          isOn={on}
+          isDisabled={false}
+          handleToggle={nothing}
+          ariaLabel={t('output.own.title')}
+        />
+        <span className="extra-outputs__text">
+          <span className="extra-outputs__name">{t('output.own.title')}</span>
+          <span className="extra-outputs__profile output-own__state">
+            {t(on ? 'output.own.on' : 'output.own.off')}
+          </span>
+        </span>
+        <button
+          type="button"
+          className="output-own__fold"
+          aria-expanded
+          aria-label={t('output.own.hideEffects')}
+        >
+          <Chevron />
+        </button>
+      </div>
+      <div className="output-own__reveal">
+        <div className="output-own__details">
+          <ul className="output-own__list">
+            {OWN_EFFECTS.map((effect) => (
+              <li key={effect.clsid} className="output-own__effect">
+                <span
+                  className={on ? 'device-dot active' : 'device-dot'}
+                  aria-hidden="true"
+                />
+                <span className="output-own__words">
+                  <span className="output-own__name">{effect.name}</span>
+                  <span className="output-own__maker">
+                    {effect.windows ? t('output.own.windows') : effect.maker}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="output-own__inside">
+            <span className="output-own__inside-lead">
+              {t('output.own.inside')}
+            </span>
+            {t('output.own.insideAbout')}
+          </p>
+          <p className="output-own__press is-idle">{t('output.own.prompt')}</p>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/** The made-up headset, with Windows' spatial sound on in the given format. */
+const headsetWith = (name: string, spatial: string): IAudioDevice => ({
+  id: 'help-headset',
+  name,
+  guid: '{0A1B2C3D-0000-4000-8000-0000000000AA}',
+  isDefault: true,
+  isActive: true,
+  spatialSound: spatial,
+  spatialSoundName: spatial,
+});
+
+/**
+ * The Output card on a made-up headset: the outputs, the profiles, the
+ * headset's own effects and Windows' spatial sound on it. `ownOn` and
+ * `spatial` (Windows' identifier for a format) are what What's New moves.
+ */
+export const OutputCard = ({
+  ownOn = true,
+  spatial = 'WindowsSonic',
+}: {
+  ownOn?: boolean;
+  spatial?: string;
+}) => {
   const { t } = useTranslation();
   const headset = t('help.profiles.sampleHeadset');
   return (
@@ -308,6 +428,8 @@ const OutputCard = () => {
         </div>
       </div>
       <p className="device-profiles__hint">{t('output.hint')}</p>
+      <OwnEffectsStill on={ownOn} />
+      <OutputSpatialSound device={headsetWith(headset, spatial)} />
     </SidebarSection>
   );
 };
@@ -418,25 +540,32 @@ const DriverType = () => {
   );
 };
 
-export default function SoundPanelDrawing() {
-  return (
-    <FluidEqProviderWrapper value={VALUE}>
-      <div
-        className="right-content is-shown"
-        style={{ width: PANEL_WIDTH, height: PANEL_HEIGHT }}
-      >
-        <div className="right-content__panel">
-          <div
-            className="right-content__scroll"
-            style={{ overflow: 'visible' }}
-          >
-            <EqModeCardStill />
-            <OutputCard />
-            <SecondOutput />
-            <DriverType />
-          </div>
+/**
+ * The panel the cards stand in, at its width on a wide window, over the
+ * made-up EQ state. What's New stands the Output card in it alone.
+ */
+export const SoundPanelFrame = ({ children }: { children: ReactNode }) => (
+  <FluidEqProviderWrapper value={VALUE}>
+    <div
+      className="right-content is-shown"
+      style={{ width: PANEL_WIDTH, height: PANEL_HEIGHT }}
+    >
+      <div className="right-content__panel">
+        <div className="right-content__scroll" style={{ overflow: 'visible' }}>
+          {children}
         </div>
       </div>
-    </FluidEqProviderWrapper>
+    </div>
+  </FluidEqProviderWrapper>
+);
+
+export default function SoundPanelDrawing() {
+  return (
+    <SoundPanelFrame>
+      <EqModeCardStill />
+      <OutputCard />
+      <SecondOutput />
+      <DriverType />
+    </SoundPanelFrame>
   );
 }

@@ -3,6 +3,7 @@
 import { useMemo, useRef } from 'react';
 import type { TPlusCategory } from 'common/plusGallery';
 import LookPickerBody from '../../graph/LookPickerBody';
+import type { TPickerPlace } from '../../graph/lookPickerFilter';
 import {
   buildStyleRows,
   type IPlusRow,
@@ -129,8 +130,18 @@ const plusRowOf = (scene: IMadeUpScene): IPlusRow => ({
 
 const PLUS_ROWS = SCENES.map(plusRowOf);
 
-/** The picker as it opens, on the first of the styles. */
-const LookPickerDrawing = () => {
+/**
+ * The looks starred in the drawing: two scenes, one of them a member's, and
+ * two styles, kept under their forms as `favoriteKeyOfStyle` keeps them.
+ * Made up, never this computer's own stars.
+ */
+const STARRED = ['help-aurora', 'help-reef-light', 'neonbars', 'ledbars'];
+
+/**
+ * The picker open on `place`, on the first of the styles. What's New walks
+ * it between Everything and Favourites.
+ */
+export const LookPickerAt = ({ place }: { place: TPickerPlace }) => {
   const { t } = useTranslation();
   const palette = useGraphPalette();
   const searchRef = useRef<HTMLInputElement>(null);
@@ -149,7 +160,7 @@ const LookPickerDrawing = () => {
         styleRows={styleRows}
         plusRows={PLUS_ROWS}
         query=""
-        place="everything"
+        place={place}
         from="all"
         view="grid"
         onQuery={nothing}
@@ -159,9 +170,13 @@ const LookPickerDrawing = () => {
         onView={nothing}
         onChoose={nothing}
         searchRef={searchRef}
+        starred={STARRED}
       />
     </div>
   );
 };
+
+/** The picker as it opens, on Everything. */
+const LookPickerDrawing = () => <LookPickerAt place="everything" />;
 
 export default LookPickerDrawing;

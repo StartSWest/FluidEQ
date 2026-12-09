@@ -383,15 +383,16 @@ const SOUND_CHAPTERS = [
   ...CORRECTION_CHAPTERS,
   {
     // The sound panel drawn by its own sections (help/live/soundPanelFigures),
-    // from the Output card down: made-up outputs and profiles, a second
-    // output on. The EQ mode card above it has its own chapter.
+    // from the Output card down: made-up outputs and profiles, the headset's
+    // own effects and Windows' spatial sound on it (2.7), a second output on.
+    // The EQ mode card above it has its own chapter.
     id: 'profiles',
     group: 'sound',
     figures: [
       {
         live: 'sound-panel',
         width: 330,
-        height: 520,
+        height: 800,
         frame:
           '.device-profiles, .extra-outputs, .extra-outputs + .sidebar-section',
         still: 'help/sound-panel.png',
@@ -415,6 +416,18 @@ const SOUND_CHAPTERS = [
             target: '.profile-actions__save',
             name: 'profiles.update',
             text: 'help.profiles.update',
+          },
+          {
+            // The switch, not the section: the effects listed under it are
+            // what it moves, and a line to the whole block crossed them.
+            target: '.output-own .switch',
+            name: 'output.own.title',
+            text: 'help.profiles.own',
+          },
+          {
+            target: '.output-spatial__light',
+            name: 'output.spatial.title',
+            text: 'help.profiles.spatial',
           },
           {
             target: '.extra-outputs__rule .switch',
