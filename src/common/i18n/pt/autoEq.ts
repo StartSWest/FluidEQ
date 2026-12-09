@@ -159,4 +159,14 @@ export default {
   'autoEq.eqs.replaceReach': 'Usado por {what}. Eles vão tocar o som novo.',
   'autoEq.eqs.replace': 'Substituir',
   'autoEq.songs.follows': 'Segue {name}',
+  'autoEq.state.linked': 'Compartilhado',
+  'autoEq.chip.linked': 'Compartilhado · {preset}',
+  'autoEq.chip.changedLinked': 'Alterado à mão. A música chegou com {preset}',
+  'autoEq.now.linked': 'o som de {name}',
+  'autoEq.now.linkedSound': 'Som de {name}: {preset}',
+  'autoEq.now.linkedWhy':
+    'Chegou com a música de {name} e só toca enquanto ela toca.',
+  'autoEq.now.linkedOther':
+    '{name} enviou outro som para esta música. O seu está tocando.',
+  'autoEq.songs.linked': 'O som de {name} está tocando. Salve para mantê-lo.',
 };

@@ -34,7 +34,15 @@ beforeEach(() => {
   resetTransportSource();
   resetPlaybackOwner();
   Object.assign(window, {
-    electron: { ipcRenderer: { sendRemoteAudioLanSignal } },
+    electron: {
+      ipcRenderer: {
+        sendRemoteAudioLanSignal,
+        // The sender asks main for its song’s sound, and listens for changes
+        // to what is kept (`useSongSoundToSend`): nothing answers here.
+        on: jest.fn(() => () => undefined),
+        sendMessage: jest.fn(),
+      },
+    },
   });
 });
 

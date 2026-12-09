@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import type { Translate } from 'common/i18n';
 import { type ISavedEqSummary, libraryTrackIdOf } from 'common/songSoundMemory';
 import type { ISongSound } from 'common/songSound';
+import type { TSongSoundOwner } from 'common/songSoundRecorder';
 import {
   type ISongSoundNow,
   revertSongSound,
@@ -18,16 +19,17 @@ import songSoundPresetName from '../components/songSoundPresetName';
 
 /**
  * Whose sound the playing song plays, as its card on the player says it:
- * the song's own, its album's, or one of them changed by hand — `kind`
- * picks the ink the Library's Sound column uses.
+ * the song's own, its album's, a linked computer's, or one of them changed
+ * by hand — `kind` picks the ink the Library's Sound column uses, and a
+ * linked computer's, kept nowhere here, wears none of its own.
  */
 export interface ISongCardSound {
-  kind: 'song' | 'album' | 'changed';
+  kind: 'song' | 'album' | 'linked' | 'changed';
   text: string;
   /** Changed by hand over a saved sound: whose it is and its name, for Back
    * to it — `revertSongSound`, or asked for afresh where what the session
    * holds as the saved sound is not the one kept (`isAstray`). */
-  back?: { owner: 'song' | 'album'; name: string; isAstray?: boolean };
+  back?: { owner: TSongSoundOwner; name: string; isAstray?: boolean };
 }
 
 /**
@@ -40,7 +42,8 @@ export const storedPresetOf = (
   index: Pick<ISongSoundIndexView, 'songs' | 'albums'>,
 ): string | undefined => {
   const { identity, owner } = now;
-  if (!identity || !owner) {
+  // A linked computer's sound is kept nowhere here.
+  if (!identity || !owner || owner === 'linked') {
     return undefined;
   }
   let entry: { presetId: string; eqId?: string } | undefined;
@@ -66,7 +69,7 @@ export const savedSoundOf = (
   now: ISongSoundNow,
   eqById: ReadonlyMap<string, ISavedEqSummary>,
   t: Translate,
-): { owner: 'song' | 'album'; name: string } | undefined => {
+): { owner: TSongSoundOwner; name: string } | undefined => {
   if (!now.owner || !now.saved) {
     return undefined;
   }
@@ -168,6 +171,9 @@ export const songCardSound = (
       text: t('library.sound.tagChanged', { preset }),
       ...(back ? { back } : {}),
     };
+  }
+  if (now.owner === 'linked') {
+    return { kind: 'linked', text: t('autoEq.chip.linked', { preset }) };
   }
   return now.owner === 'song'
     ? { kind: 'song', text: t('autoEq.chip.song', { preset }) }

@@ -16,8 +16,45 @@ import { ISongSound, TSavedSound } from './songSound';
 
 export type TSongSoundPhase = 'playing' | 'suspended';
 
-/** Whose saved sound a song plays: its own, or its album's. */
-export type TSongSoundOwner = 'song' | 'album';
+/**
+ * Whose saved sound a song plays: its own, its album's, or — for a song
+ * arriving over Share Audio, with neither here — the one the computer
+ * sending it plays for it (`ILinkedSoundMatch`).
+ */
+export type TSongSoundOwner = 'song' | 'album' | 'linked';
+
+/**
+ * The sound a linked computer sent with the song it plays here
+ * (`remoteSongSound.ts`): what its own Auto EQ plays for the song.
+ *
+ * It plays only where this computer keeps nothing of its own for the song
+ * or its album — the listener's own always wins, and is told so (Ivan,
+ * 2026-12-09: "if there is another preset set for that same song on that pc
+ * that pc has priority sure but it needs to tell it") — and under the same
+ * switch as a sound of its kind kept here. It is lent like any song's
+ * sound and handed back the same way; nothing files it, and "Save for this
+ * song" keeps it as the song's own.
+ */
+export interface ILinkedSoundMatch {
+  /** The sender's name for the sound, the same for as long as it is. */
+  key: string;
+  /** Whose it is over there: the song's own, or its album's. */
+  kind: 'song' | 'album';
+  sound: TSavedSound;
+  /** The linked computer's name, as the Share Audio page shows it. */
+  from: string;
+  /** The album's name, for an album's sound, as the sender tagged it. */
+  albumTitle?: string;
+}
+
+/**
+ * What a notice says about a linked computer's sound: that it plays (owner
+ * `linked`), or that the listener's own plays over it.
+ */
+export type TLinkedNote = Pick<
+  ILinkedSoundMatch,
+  'from' | 'kind' | 'albumTitle'
+>;
 
 export interface ISongSoundSession {
   identity: ISongIdentity;
@@ -54,6 +91,12 @@ export interface ISongSoundSession {
    * and plays the listener's own (`applied` in `songSoundRecorder.ts`).
    */
   goingOn?: ISongSound;
+  /**
+   * The linked computer's sound the listener was told their own plays over,
+   * by its key: told once for each sound sent, and not again every time the
+   * song is looked up.
+   */
+  linkedNoted?: string;
   /**
    * Something other than the listener's hand reached it — a profile loaded or
    * saved, a game's sound, an output switch: nothing is saved for it and
@@ -157,6 +200,8 @@ export type TSongSoundEvent =
       album?: IAlbumSoundMatch;
       /** The answer to a `picked` lookup: it plays, over a change made since. */
       isPick?: boolean;
+      /** What the linked computer this song arrives from plays for it. */
+      linked?: ILinkedSoundMatch;
     }
   /**
    * An `apply` finished: `asked` is the effect's own sound, `landed` what the
@@ -236,13 +281,18 @@ export type TSongSoundEffect =
   | { kind: 'release' }
   /** File what plays as the song's own: a press, never the song's end. */
   | { kind: 'save'; identity: ISongIdentity; sound: ISongSound }
-  /** A saved sound went on: the song's own, or its album's. */
+  /**
+   * A saved sound went on: the song's own, its album's, or the linked
+   * computer's (`linked` says whose). Over the song's own or its album's,
+   * `linked` says the linked computer sent another, which does not play.
+   */
   | {
       kind: 'notice';
       identity: ISongIdentity;
       owner: TSongSoundOwner;
       sound: ISongSound;
       albumTitle?: string;
+      linked?: TLinkedNote;
     }
   | { kind: 'forget'; identity: ISongIdentity };
 

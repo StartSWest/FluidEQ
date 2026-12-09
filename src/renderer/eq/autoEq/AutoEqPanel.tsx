@@ -133,6 +133,10 @@ const AutoEqPanel = ({ button }: { button: TAutoEqButton }) => {
     songLine = t('autoEq.songs.follows', { name: songEq.name });
   } else if (identity && now.owner === 'song') {
     songLine = t('autoEq.songs.saved');
+  } else if (identity && now.linked) {
+    // A linked computer's sound plays: Save for this song beside it is how
+    // it is kept here, where it plays only while that computer's song does.
+    songLine = t('autoEq.songs.linked', { name: now.linked.from });
   } else if (identity) {
     songLine = t('autoEq.songs.none');
   }

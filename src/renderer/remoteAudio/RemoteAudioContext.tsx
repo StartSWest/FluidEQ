@@ -14,16 +14,15 @@ import type {
   ILanSavedJoin,
 } from '../../common/remoteAudio';
 import { useFluidEqShell } from '../utils/FluidEqContext';
-import { setSinglePlayerFromLink } from '../utils/singlePlayer';
 import { measureRemoteAudioChunk } from './meter';
 import {
   ALL_ON,
   applySwitches,
   type ILinkRecord,
+  heardHere,
   linkPaused,
   linkPhase,
   linkViews,
-  heardHere,
   playsHere,
   sendsThere,
 } from './linkRecords';
@@ -52,6 +51,8 @@ import useRemoteNowPlayingSource from './useRemoteNowPlayingSource';
 import createLinkSwitchWrites from './linkSwitchWrites';
 import useRemoteAudioRecovery from './useRemoteAudioRecovery';
 import GroupMediaTransportHost from './GroupMediaTransportHost';
+import { createLinkedSoundBook } from './linkedSoundBook';
+import acceptNowPlaying from './nowPlayingSignal';
 
 /**
  * Share Audio: the computers linked with this one, both ways, all to all.
@@ -117,6 +118,7 @@ const RemoteAudioProvider = ({ children }: { children: ReactNode }) => {
     [bridge],
   );
   const recordsRef = useRef(new Map<string, ILinkRecord>());
+  const linkedSoundsRef = useRef(createLinkedSoundBook());
   const [links, setLinks] = useState<IRemoteAudioLink[]>([]);
   const playbackBlockedRef = useRef(false);
   const generationRef = useRef(0);
@@ -128,6 +130,7 @@ const RemoteAudioProvider = ({ children }: { children: ReactNode }) => {
   /** The picture of every link, and the page's one word for it, redrawn. */
   const publish = useCallback(() => {
     const records = recordsRef.current;
+    linkedSoundsRef.current.keepOnly(records.keys());
     setLinks(linkViews(records));
     const settled = phaseRef.current;
     if (settled === 'ready' || settled === 'playback-blocked') {
@@ -346,29 +349,13 @@ const RemoteAudioProvider = ({ children }: { children: ReactNode }) => {
         return;
       }
       if (signal.kind === 'now-playing') {
-        record.nowPlaying = signal.playing;
-        publish();
-        // Paused, its players and its one-player switch reach nothing here.
-        if (linkPaused(record)) {
-          return;
-        }
-        // The one-player switch, changed over there: the same switch here.
-        if (signal.singlePlayer !== undefined) {
-          setSinglePlayerFromLink(signal.singlePlayer, peerId);
-        }
-        // The press, acted on as it arrives and never stored: a description
-        // kept in state gets re-read every time anything else changes, and
-        // reading a press twice is what stopping the music twice looks like.
-        // `started` is the other computer's word that somebody pressed play
-        // there — see `startedHere` — and it counts only where that
-        // computer's sound is played here.
-        if (
-          signal.started === true &&
-          signal.playing?.isPlaying === true &&
-          heardHere(record, bothWays)
-        ) {
-          acceptRemoteStart(peerId);
-        }
+        acceptNowPlaying(peerId, record, signal, {
+          records,
+          sounds: linkedSoundsRef.current,
+          bothWays,
+          publish,
+          acceptRemoteStart,
+        });
         return;
       }
       if (signal.kind === 'transport') {

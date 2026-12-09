@@ -13,6 +13,13 @@ const songSound = {
   'songSound.albumNoticeBody': '{title}에 앨범의 {preset} 사운드가 적용됩니다',
   'songSound.noPresetName': '내 프리셋',
   'songSound.undo': '실행 취소',
+  'songSound.linkedNoticeTitle': '{name}에서 온 사운드',
+  'songSound.linkedNoticeBody':
+    '{title}은(는) {name}의 사운드로 재생됩니다: {preset}',
+  'songSound.linkedAlbumNoticeBody':
+    '{album}은(는) {name}의 사운드로 재생됩니다: {preset}',
+  'songSound.linkedOtherBody':
+    '{name}에는 다른 사운드가 있습니다. 내 사운드가 적용됩니다.',
 } satisfies Partial<Dictionary>;
 
 export default songSound;

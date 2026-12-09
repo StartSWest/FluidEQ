@@ -15,10 +15,10 @@ import {
   close,
   giveBack,
   giveEverythingBack,
-  matched,
   nowPlaying,
   TStep,
 } from './songSoundSteps';
+import matched from './songSoundMatched';
 import deviceChanged from './songSoundOutputs';
 import { withWorking, withoutWorking } from './songSoundWorking';
 import {
@@ -33,6 +33,7 @@ import {
 export { getInitialSongSoundState } from './songSoundEvents';
 export type {
   IAlbumSoundMatch,
+  ILinkedSoundMatch,
   ISongSoundOwed,
   ISongSoundParts,
   ISongSoundSession,
@@ -219,6 +220,7 @@ export const reduceSongSound = (
           event.song,
           event.album,
           event.isPick === true,
+          event.linked,
         ),
       );
 

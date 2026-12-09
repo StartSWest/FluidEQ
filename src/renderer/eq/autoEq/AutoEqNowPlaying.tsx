@@ -105,22 +105,24 @@ const AutoEqNowPlaying = ({
       : playingPresetName(now.presetId, t);
 
   if (back) {
+    let kept = t('autoEq.now.songSound', { preset: back.name });
+    if (back.owner === 'album') {
+      kept = t('autoEq.now.albumSound', { preset: back.name });
+    } else if (back.owner === 'linked') {
+      kept = t('autoEq.now.linkedSound', {
+        name: now.linked?.from ?? '',
+        preset: back.name,
+      });
+    }
     return (
       <NowCard
-        owner={back.owner === 'album' ? 'album' : 'song'}
+        owner={back.owner}
         title={identity.title}
         artist={identity.artist}
       >
         <span className="eq-auto-now__plays">
           <span className="eq-auto-now__dot" aria-hidden="true" />
-          <strong className="eq-auto-now__kept">
-            {t(
-              back.owner === 'album'
-                ? 'autoEq.now.albumSound'
-                : 'autoEq.now.songSound',
-              { preset: back.name },
-            )}
-          </strong>
+          <strong className="eq-auto-now__kept">{kept}</strong>
         </span>
         <span className="eq-auto-now__restore">
           <span className="eq-auto-now__why">
@@ -151,6 +153,9 @@ const AutoEqNowPlaying = ({
       ? t('autoEq.now.album', { album: now.albumTitle })
       : t('autoEq.now.albumUnnamed');
     why = t('autoEq.now.albumWhy');
+  } else if (now.owner === 'linked' && now.linked) {
+    from = t('autoEq.now.linked', { name: now.linked.from });
+    why = t('autoEq.now.linkedWhy', { name: now.linked.from });
   }
   const chip = (
     <>
@@ -185,6 +190,14 @@ const AutoEqNowPlaying = ({
         <span className="eq-auto-now__plays">{chip}</span>
       )}
       <span className="eq-auto-now__why">{why}</span>
+      {/* The listener's own wins over what a linked computer sent, and says
+        so (Ivan, 2026-12-09: "that pc has priority sure but it needs to
+        tell it"). */}
+      {now.linkedOther && (
+        <span className="eq-auto-now__why">
+          {t('autoEq.now.linkedOther', { name: now.linkedOther.from })}
+        </span>
+      )}
     </NowCard>
   );
 };

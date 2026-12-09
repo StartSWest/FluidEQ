@@ -142,6 +142,17 @@ const remoteAudio = {
     'FluidEQ could not start the lossless audio engine. Restart FluidEQ and try again.',
   'remoteAudio.error.connection':
     'The encrypted audio connection stopped. FluidEQ keeps looking for the other computer; it reconnects by itself when that computer is back.',
+  'remoteAudio.sound.inSong': 'With its song sound',
+  'remoteAudio.sound.inAlbum': 'With its album sound',
+  'remoteAudio.sound.outSong': 'Sent with its song sound',
+  'remoteAudio.sound.outAlbum': 'Sent with its album sound',
+  'remoteAudio.sound.playsHere': 'Plays here',
+  'remoteAudio.sound.ownPlays': 'Your own sound plays',
+  'remoteAudio.sound.eqOnly': 'EQ only',
+  'remoteAudio.sound.inHint':
+    'The sound its Auto EQ plays for this song. It plays here only where you keep no sound of your own for the song or its album.',
+  'remoteAudio.sound.outHint':
+    'The sound your Auto EQ plays for this song goes with it, so a computer without it can play it too.',
 } as const;
 
 export default remoteAudio;

@@ -15,4 +15,10 @@ export default {
   'songSound.albumNoticeBody': '{title} एल्बम के {preset} से बजता है',
   'songSound.noPresetName': 'आपका प्रीसेट',
   'songSound.undo': 'पूर्ववत',
+  'songSound.linkedNoticeTitle': '{name} से आई आवाज़',
+  'songSound.linkedNoticeBody': '{title} {name} की आवाज़ से बजता है: {preset}',
+  'songSound.linkedAlbumNoticeBody':
+    '{album} {name} की आवाज़ से बजता है: {preset}',
+  'songSound.linkedOtherBody':
+    '{name} के पास इसके लिए दूसरी आवाज़ है। आपकी आवाज़ बज रही है।',
 };

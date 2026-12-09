@@ -13,6 +13,10 @@ const songSound = {
   'songSound.albumNoticeBody': '{title} 使用專輯的 {preset}',
   'songSound.noPresetName': '您的預設',
   'songSound.undo': '撤銷',
+  'songSound.linkedNoticeTitle': '來自 {name} 的聲音',
+  'songSound.linkedNoticeBody': '{title} 使用 {name} 的聲音：{preset}',
+  'songSound.linkedAlbumNoticeBody': '{album} 使用 {name} 的聲音：{preset}',
+  'songSound.linkedOtherBody': '{name} 為它準備了另一個聲音。正在使用您的。',
 } satisfies Partial<Dictionary>;
 
 export default songSound;

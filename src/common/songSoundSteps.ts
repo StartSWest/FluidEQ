@@ -5,24 +5,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { ISongIdentity } from './songIdentity';
+import { ISongSound, sameSongSound } from './songSound';
 import {
-  ISongSound,
-  TSavedSound,
-  isWholeSound,
-  sameSongSound,
-  soundToPlay,
-} from './songSound';
-import {
-  IAlbumSoundMatch,
   ISongSoundOwed,
-  ISongSoundParts,
   ISongSoundSession,
   ISongSoundState,
   TSongSoundEffect,
-  TSongSoundOwner,
 } from './songSoundEvents';
 import { SONG_EQ_SUSPEND_GRACE_MS } from './songEqTiming';
-import { withoutWorking, workingToPlay } from './songSoundWorking';
 
 /**
  * Each thing that can happen to Auto EQ's song and album sounds, as a step
@@ -46,7 +36,7 @@ const scopeOf = (isPresetOnly: boolean): { presetOnly?: true } =>
  * is always asked for: the loan held may be a whole song's, which has to give
  * the listener their bands back under it.
  */
-const lend = (
+export const lend = (
   state: ISongSoundState,
   sound: ISongSound,
   isHeld: boolean,
@@ -137,8 +127,10 @@ export const open = (
  * output switch parks the hand-back with that output (`deviceChanged` in
  * `songSoundOutputs.ts`), so nothing is left here to tell apart.
  */
-const settleOwed = (state: ISongSoundState, owed: ISongSoundOwed): TStep =>
-  handBackTo({ ...state, owed: undefined }, owed.sound);
+export const settleOwed = (
+  state: ISongSoundState,
+  owed: ISongSoundOwed,
+): TStep => handBackTo({ ...state, owed: undefined }, owed.sound);
 
 /** Ask what is kept for the open song, when it may play any of it. */
 export const lookupOpen = (state: ISongSoundState): TSongSoundEffect[] => {
@@ -246,168 +238,6 @@ export const giveBack = (
       },
     },
     effects,
-  ];
-};
-
-/** Which saved sound plays, by the switches: the song's own, then its album's. */
-const pick = (
-  parts: ISongSoundParts,
-  song: TSavedSound | undefined,
-  album: IAlbumSoundMatch | undefined,
-): { saved: TSavedSound; owner: TSongSoundOwner } | undefined => {
-  if (parts.songs && song) {
-    return { saved: song, owner: 'song' };
-  }
-  if (parts.albums && album) {
-    return { saved: album.sound, owner: 'album' };
-  }
-  return undefined;
-};
-
-/**
- * The answer to a lookup, for the song it was asked about. The hand-back held
- * over from the last song is settled here either way: replaced by this
- * song's own sound, lent over it, or put on (`settleOwed`).
- *
- * Asked again while the song plays (`reconsider`, a switch), it starts from
- * the sound the song borrowed from, never from the saved sound it plays now.
- */
-export const matched = (
-  state: ISongSoundState,
-  identity: ISongIdentity,
-  song: TSavedSound | undefined,
-  album: IAlbumSoundMatch | undefined,
-  /** The answer to a pick made for this song or its album (`picked`). */
-  isPick = false,
-): TStep => {
-  const { session } = state;
-  if (!session || identity.key !== session.identity.key) {
-    return [state, []];
-  }
-  const { owed } = state;
-  // What the song would play with if it had no sound of its own: what it
-  // borrowed from, the listener's own sound owed to it, or what was last asked
-  // for and has not landed, or what plays. Never what the last saved song
-  // played or was changed to.
-  const before = session.handBack ?? owed?.sound ?? state.pending ?? state.live;
-  const chosen =
-    state.isOn && !session.isLoaded
-      ? pick(state.parts, song, album)
-      : undefined;
-  // Nothing to hand back is nothing to lend against: the window has not heard
-  // the sound yet, or it is one this memory does not cover.
-  if (!chosen || !before) {
-    if (session.handBack) {
-      // It lost the sound it played: forgotten, or a switch turned off.
-      return giveBack(state, session, {});
-    }
-    if (!owed) {
-      return [{ ...state, session: { ...session, owner: undefined } }, []];
-    }
-    const [settled, effects] = settleOwed(state, owed);
-    return [
-      {
-        ...settled,
-        session: {
-          ...session,
-          owner: undefined,
-          baseline: owed.sound,
-        },
-      },
-      effects,
-    ];
-  }
-  // The saved sound, and what plays: the song's working version where the
-  // listener changed it and kept neither, shown as changed over the saved
-  // one. A pick replaces both, and a working version made over a saved
-  // sound changed since is dropped with it.
-  const saved = soundToPlay(chosen.saved, before);
-  const { key } = session.identity;
-  const working = isPick
-    ? undefined
-    : workingToPlay(state, key, saved, !isWholeSound(chosen.saved));
-  const base = working ? state : withoutWorking(state, key);
-  const sound = working?.sound ?? saved;
-  // A preset alone covers the preset, and the bands under it stay the
-  // listener's — unless its working version changed them too.
-  const isPresetOnly = !isWholeSound(chosen.saved) && !working?.isWhole;
-  if (
-    session.handBack &&
-    session.owner === chosen.owner &&
-    state.live &&
-    !state.pending &&
-    sameSongSound(state.live, sound)
-  ) {
-    // Asked again and the answer is what already plays — a saved EQ the song
-    // follows, updated with what plays: that is the saved sound now. Nothing
-    // to put on, and no notice for a sound that did not change.
-    return [{ ...base, session: { ...session, baseline: saved } }, []];
-  }
-  if (
-    !isPick &&
-    session.handBack &&
-    session.owner === chosen.owner &&
-    session.baseline &&
-    sameSongSound(session.baseline, saved)
-  ) {
-    // Asked again (`reconsider`: something else was saved while it plays) and
-    // the answer is the sound it already holds: nothing to put on. Lending it
-    // again would undo a change the listener made over it since, which stays
-    // offered for Save changes. Never for a pick: the listener just chose
-    // this sound for this song or its album, over the change (`picked`).
-    return [base, []];
-  }
-  const cleared: ISongSoundState = { ...base, owed: undefined };
-  const lentTo = (
-    next: ISongSoundState,
-    effects: TSongSoundEffect[],
-  ): ISongSoundState => ({
-    ...next,
-    session: {
-      ...session,
-      owner: chosen.owner,
-      baseline: saved,
-      handBack: before,
-      isPresetOnly,
-      // Only an ask made here puts the saved sound on; one already playing
-      // under the loan held is asked for by nothing.
-      goingOn: effects.some(({ kind }) => kind === 'apply')
-        ? next.pending
-        : undefined,
-    },
-  });
-  if (sameSongSound(before, sound)) {
-    // The song's sound is the listener's own: it goes on as theirs is, lent
-    // all the same (`lendAsOwn`), with nothing to announce.
-    const [lent, effects] = lendAsOwn(cleared, before, isPresetOnly);
-    return [lentTo(lent, effects), effects];
-  }
-  const [lent, effects] = lend(
-    cleared,
-    sound,
-    session.handBack !== undefined || owed !== undefined,
-    isPresetOnly,
-  );
-  const isNews =
-    session.owner !== chosen.owner ||
-    !session.baseline ||
-    !sameSongSound(session.baseline, saved);
-  return [
-    lentTo(lent, effects),
-    isNews
-      ? [
-          ...effects,
-          {
-            kind: 'notice',
-            identity: session.identity,
-            owner: chosen.owner,
-            sound,
-            ...(chosen.owner === 'album' && album
-              ? { albumTitle: album.title }
-              : {}),
-          },
-        ]
-      : effects,
   ];
 };
 

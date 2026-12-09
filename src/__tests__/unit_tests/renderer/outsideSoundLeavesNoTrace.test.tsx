@@ -72,6 +72,10 @@ beforeEach(() => {
   window.electron = {
     ipcRenderer: {
       sendRemoteAudioLanSignal,
+      // The sender asks main for its song’s sound, and listens for changes
+      // to what is kept (`useSongSoundToSend`): nothing answers here.
+      on: jest.fn(() => () => undefined),
+      sendMessage: jest.fn(),
       pauseOtherSystemPlayers: jest.fn().mockResolvedValue(undefined),
     },
   } as unknown as typeof original;

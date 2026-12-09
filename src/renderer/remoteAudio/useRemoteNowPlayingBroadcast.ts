@@ -23,17 +23,23 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * when a listener (re)connects, because a listener that joined mid-song has
  * not heard the description yet.
  *
+ * EACH CARRIES THE SONG'S SOUND BY ITS KEY, AND ITS CONTENT ONCE. What this
+ * computer's Auto EQ plays for the song (`useSongSoundToSend`) goes out
+ * whole on the first message that names it to each computer, and as its key
+ * on every one after (`remoteSongSound.ts`).
+ *
  * AND ONE OF THOSE MESSAGES SAYS SOMEBODY PRESSED PLAY HERE. That is the only
  * thing the listener's one-player rule acts on, and it is raised here because
  * this is the only end that can tell a press from a description: see
  * `startedHere`.
  */
 
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import type {
   IRemoteNowPlaying,
   TRemoteTransportCommand,
 } from '../../common/remoteAudio';
+import type { IRemoteSongSoundWire } from '../../common/remoteSongSound';
 import { usePlaybackOwner } from '../audio/playbackOwner';
 import type { TPlaybackOwner } from '../audio/playbackOwner';
 import pickTransportOwner from '../audio/transportRouting';
@@ -44,6 +50,9 @@ import {
 import type { ITransportSource } from '../audio/transportSource';
 import { onSinglePlayerChange } from '../utils/singlePlayer';
 import performLocalTransport from './localTransportCommand';
+import useSongSoundToSend, {
+  type ISongSoundToSend,
+} from './useSongSoundToSend';
 
 /** A player's clock, made safe for the wire: whole, finite, not negative. */
 const wireMs = (value: number): number =>
@@ -162,10 +171,36 @@ export const startedHere = (
 ): boolean =>
   source !== undefined && source.isPlaying && seen.get(source.owner) !== true;
 
+/**
+ * The song's sound as it goes to one computer: its content only where that
+ * computer has not been told this key yet. `told` holds the last key each
+ * computer was told, and no more — the listener keeps a few, and a sender
+ * that assumed it kept more would name a key it no longer has.
+ */
+export const soundForPeer = (
+  sound: ISongSoundToSend | undefined,
+  told: Map<string, string>,
+  peerId: string,
+): IRemoteSongSoundWire | undefined => {
+  if (!sound) {
+    return undefined;
+  }
+  if (told.get(peerId) === sound.key) {
+    return { key: sound.key, kind: sound.kind };
+  }
+  told.set(peerId, sound.key);
+  return { key: sound.key, kind: sound.kind, told: sound.content };
+};
+
 /** Everything a message would say, so two that say the same are one. */
-const wireKey = (playing: IRemoteNowPlaying | undefined): string =>
+const wireKey = (
+  playing: IRemoteNowPlaying | undefined,
+  sound: ISongSoundToSend | undefined,
+): string =>
   playing
     ? JSON.stringify([
+        sound?.key,
+        sound?.kind,
         playing.title,
         playing.subtitle,
         playing.artist,
@@ -193,9 +228,17 @@ const useRemoteNowPlayingBroadcast = (
   sourceRef.current = source;
 
   const playing = describeForRemote(source);
-  const key = wireKey(playing);
+  // Asked about only while a computer is linked to send it to.
+  const sound = useSongSoundToSend(
+    peerIds.length > 0 ? source?.identity : undefined,
+  );
+  const key = wireKey(playing, sound);
   const playingRef = useRef(playing);
   playingRef.current = playing;
+  const soundRef = useRef(sound);
+  soundRef.current = sound;
+  /** The last sound key each computer was told the content of. */
+  const soundToldRef = useRef(new Map<string, string>());
 
   /**
    * What each of this machine's players was last seen doing.
@@ -209,6 +252,15 @@ const useRemoteNowPlayingBroadcast = (
   const startedRef = useRef(false);
   startedRef.current = startedHere(seenRef.current, source);
 
+  // Stable: it reads everything through refs.
+  const withSound = useCallback(
+    (peerId: string): { sound?: IRemoteSongSoundWire } => {
+      const wire = soundForPeer(soundRef.current, soundToldRef.current, peerId);
+      return wire ? { sound: wire } : {};
+    },
+    [],
+  );
+
   // Peer ids never contain a newline: they are the transport's own tokens.
   const peerKey = [...peerIds].sort().join('\n');
   /** The computers that have heard the description as it stands. */
@@ -220,6 +272,7 @@ const useRemoteNowPlayingBroadcast = (
     [...told].forEach((id) => {
       if (!ids.includes(id)) {
         told.delete(id);
+        soundToldRef.current.delete(id);
       }
     });
     // A new description goes to every computer, and only a new description
@@ -241,11 +294,12 @@ const useRemoteNowPlayingBroadcast = (
             // message it does not understand the same way it always has, and
             // a message that says nothing about a press is the safe one.
             ...(changed && startedRef.current ? { started: true } : {}),
+            ...withSound(peerId),
           },
         })
         .catch(() => undefined);
     });
-  }, [key, peerKey]);
+  }, [key, peerKey, withSound]);
 
   // The one-player switch follows across the links: changed here, it goes to
   // every linked computer; changed on one, it goes on to the others and never
@@ -267,12 +321,15 @@ const useRemoteNowPlayingBroadcast = (
                   kind: 'now-playing',
                   playing: playingRef.current,
                   singlePlayer,
+                  // Every now-playing message says the song's sound: one
+                  // without it says the song has none.
+                  ...withSound(peerId),
                 },
               })
               .catch(() => undefined);
           });
       }),
-    [],
+    [withSound],
   );
 
   // After the send, and on every render rather than on a change: a player

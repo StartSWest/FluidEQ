@@ -6,7 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useSyncExternalStore } from 'react';
 import type { ISongIdentity } from 'common/songIdentity';
-import type { TSongSoundOwner } from 'common/songSoundEvents';
+import type { TLinkedNote, TSongSoundOwner } from 'common/songSoundEvents';
 
 /**
  * The card Auto EQ's song and album sounds put up (`SongSoundNotice`): one
@@ -21,6 +21,9 @@ export interface ISongSoundNoticeContent {
   owner: TSongSoundOwner;
   presetId: string;
   albumTitle?: string;
+  /** Whose sound plays, for a linked computer's; over the song's own or
+   * its album's, the linked computer that sent another. */
+  linked?: TLinkedNote;
 }
 
 export type TSongSoundNotice = ISongSoundNoticeContent & { id: number };

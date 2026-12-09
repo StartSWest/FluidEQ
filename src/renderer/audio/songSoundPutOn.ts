@@ -12,7 +12,10 @@ import {
   isWholeSound,
 } from 'common/songSound';
 import type { ISongSoundMatch } from 'common/songSoundMemory';
-import type { TSongSoundEvent } from 'common/songSoundRecorder';
+import type {
+  ILinkedSoundMatch,
+  TSongSoundEvent,
+} from 'common/songSoundRecorder';
 import {
   applyDspSettings,
   endDspLoan,
@@ -67,9 +70,14 @@ export const matchedEvent = (
   match: ISongSoundMatch,
   live: ISongSound | undefined,
   isPick = false,
+  /** What the linked computer the song arrives from sent with it. */
+  linked: ILinkedSoundMatch | undefined = undefined,
 ): TSongSoundEvent => {
   const song = playable(match.song, live);
   const albumSound = playable(match.album?.sound, live);
+  // Its chain was lent before anything asks for it (`linkedPresets.ts`); a
+  // factory chain this FluidEQ does not have is gone like a deleted one.
+  const linkedSound = playable(linked?.sound, live);
   return {
     kind: 'matched',
     identity,
@@ -78,6 +86,9 @@ export const matchedEvent = (
       ? { album: { sound: albumSound, title: match.album.title } }
       : {}),
     ...(isPick ? { isPick } : {}),
+    ...(linked && linkedSound
+      ? { linked: { ...linked, sound: linkedSound } }
+      : {}),
   };
 };
 

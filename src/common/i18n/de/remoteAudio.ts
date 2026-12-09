@@ -139,6 +139,17 @@ const remoteAudio: Partial<Dictionary> = {
     'FluidEQ konnte die verlustfreie Audio-Engine nicht starten. Starten Sie FluidEQ neu und versuchen Sie es erneut.',
   'remoteAudio.error.connection':
     'Die verschlüsselte Audioverbindung wurde unterbrochen. FluidEQ sucht weiter nach dem anderen Computer und verbindet sich von selbst, sobald er wieder da ist.',
+  'remoteAudio.sound.inSong': 'Mit seinem Song-Klang',
+  'remoteAudio.sound.inAlbum': 'Mit seinem Album-Klang',
+  'remoteAudio.sound.outSong': 'Mit Song-Klang gesendet',
+  'remoteAudio.sound.outAlbum': 'Mit Album-Klang gesendet',
+  'remoteAudio.sound.playsHere': 'Spielt hier',
+  'remoteAudio.sound.ownPlays': 'Ihrer spielt',
+  'remoteAudio.sound.eqOnly': 'Nur EQ',
+  'remoteAudio.sound.inHint':
+    'Der Klang, den sein Auto-EQ für diesen Song nutzt. Er spielt hier nur, wenn Sie keinen eigenen Klang für den Song oder sein Album gespeichert haben.',
+  'remoteAudio.sound.outHint':
+    'Der Klang, den Ihr Auto-EQ für diesen Song nutzt, geht mit, damit ein Computer ohne ihn ihn ebenfalls nutzen kann.',
 };
 
 export default remoteAudio;

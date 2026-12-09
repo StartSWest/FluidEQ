@@ -11,6 +11,7 @@ import type {
   IRemoteDuplex,
   IRemoteNowPlaying,
 } from '../../common/remoteAudio';
+import type { ILinkedSongSound } from '../../common/remoteSongSound';
 import type { TRemoteAudioMeterListener } from './meter';
 
 export type { ILinkSwitches };
@@ -22,6 +23,9 @@ export interface IRemoteAudioComputer {
   name: string;
   /** What its bar is showing, as it last told us. Absent until it says. */
   nowPlaying?: IRemoteNowPlaying;
+  /** The sound its Auto EQ plays for that song, where it sent one
+   * (`remoteSongSound.ts`). */
+  linkedSound?: ILinkedSongSound;
 }
 
 /** One linked computer, as the Share Audio page draws it. */

@@ -147,6 +147,14 @@ const autoEq = {
   'autoEq.eqs.replaceReach': '{what} 正在使用它。它們將播放新的聲音。',
   'autoEq.eqs.replace': '取代',
   'autoEq.songs.follows': '跟隨 {name}',
+  'autoEq.state.linked': '共享',
+  'autoEq.chip.linked': '共享 · {preset}',
+  'autoEq.chip.changedLinked': '已手動變更。這首歌帶著 {preset} 而來',
+  'autoEq.now.linked': '{name} 的聲音',
+  'autoEq.now.linkedSound': '{name} 的聲音：{preset}',
+  'autoEq.now.linkedWhy': '隨這首歌從 {name} 而來，只在這首歌播放時生效。',
+  'autoEq.now.linkedOther': '{name} 為這首歌傳來了另一個聲音。正在使用您的。',
+  'autoEq.songs.linked': '正在使用 {name} 的聲音。儲存即可保留。',
 } satisfies Partial<Dictionary>;
 
 export default autoEq;

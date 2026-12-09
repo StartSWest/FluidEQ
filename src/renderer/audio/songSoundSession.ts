@@ -14,11 +14,9 @@ import {
   ISongSoundState,
   TSongSoundEffect,
   TSongSoundEvent,
-  TSongSoundOwner,
   getInitialSongSoundState,
   reduceSongSound,
 } from 'common/songSoundRecorder';
-import { isSongSoundChanged } from 'common/songSoundChoices';
 import { endDspLoan } from '../dsp/store';
 import {
   forgetSongSound,
@@ -31,36 +29,21 @@ import { matchedEvent, putSongSoundOn } from './songSoundPutOn';
 import { readOutputEditor } from '../utils/outputEditor';
 import { readAutoEqParts, writeAutoEqParts } from './autoEqParts';
 import { dismissSongSoundNotice, showSongSoundNotice } from './songSoundNotice';
+import { linkedSoundFor, onLinkedSoundChange } from './linkedSongSound';
+import { adoptLinkedPreset } from '../dsp/linkedPresets';
+import {
+  type ISongSoundLookupNames,
+  type ISongSoundNow,
+  songSoundNowOf,
+} from './songSoundNowOf';
+
+export type { ISongSoundNow } from './songSoundNowOf';
 
 /**
  * Runs songSoundRecorder effects in order, bound to their original editor.
  * Module state preserves loans across tab unmounts. One queue prevents old
  * hand-backs overtaking a new song; yieldSongSound waits for that queue.
  */
-
-/** What Auto EQ's panel says about the song that plays. */
-export interface ISongSoundNow {
-  identity?: ISongIdentity;
-  isPlaying: boolean;
-  /** Whose saved sound plays, or nothing for the listener's own. */
-  owner?: TSongSoundOwner;
-  /** The preset playing, as the picker names it (`songSoundOf`). */
-  presetId?: string;
-  /** The album whose sound plays, when it is its album's. */
-  albumTitle?: string;
-  /** "Save for this song" would file what plays now. */
-  canSave: boolean;
-  /**
-   * The saved sound as it plays — the song's own or its album's — for the
-   * panel's list of what it holds. Absent over the listener's own sound.
-   */
-  saved?: ISongSound;
-  /** It plays a saved sound, changed since and not saved: Save changes and
-   * Back to saved are offered. */
-  isChanged: boolean;
-  /** The saved EQ the saved sound playing follows, when it follows one. */
-  eqId?: string;
-}
 
 const listeners = new Set<() => void>();
 const emit = (): void => listeners.forEach((listener) => listener());
@@ -80,11 +63,8 @@ let now: ISongSoundNow = {
   canSave: false,
   isChanged: false,
 };
-/** The album named by the last lookup, for the song it was about. */
-let lastAlbum: { key: string; title: string } | undefined;
-/** The saved EQs the last lookup's answers follow, for the song it was
- * about: the song's own, and its album's. */
-let lastEqs: { key: string; song?: string; album?: string } | undefined;
+/** What the last lookup named, for the song it was about. */
+let names: ISongSoundLookupNames = {};
 let queue: Promise<void> = Promise.resolve();
 /** Saves pressed this session (`useSongSoundSaveTick`). */
 let saveTick = 0;
@@ -162,18 +142,39 @@ const performEffects = (effects: TSongSoundEffect[]): Promise<void> => {
             if (!isCurrentEditor(target)) {
               return undefined;
             }
-            lastAlbum = match.album
-              ? { key: identity.key, title: match.album.title }
-              : undefined;
-            lastEqs = {
-              key: identity.key,
-              ...(match.songEqId === undefined ? {} : { song: match.songEqId }),
-              ...(match.album?.eqId === undefined
-                ? {}
-                : { album: match.album.eqId }),
+            // Read as the answer lands, not when it was asked: the linked
+            // computer's sound usually arrives a moment after its song.
+            const linked = linkedSoundFor(identity.key);
+            names = {
+              ...(match.album
+                ? { album: { key: identity.key, title: match.album.title } }
+                : {}),
+              eqs: {
+                key: identity.key,
+                ...(match.songEqId === undefined
+                  ? {}
+                  : { song: match.songEqId }),
+                ...(match.album?.eqId === undefined
+                  ? {}
+                  : { album: match.album.eqId }),
+              },
+              ...(linked
+                ? {
+                    linked: {
+                      key: identity.key,
+                      note: {
+                        from: linked.from,
+                        kind: linked.kind,
+                        ...(linked.albumTitle === undefined
+                          ? {}
+                          : { albumTitle: linked.albumTitle }),
+                      },
+                    },
+                  }
+                : {}),
             };
             return dispatchSongSound(
-              matchedEvent(identity, match, state.live, isPick),
+              matchedEvent(identity, match, state.live, isPick, linked),
             );
           })
           .catch(() => {
@@ -241,9 +242,14 @@ const performEffects = (effects: TSongSoundEffect[]): Promise<void> => {
         last = enqueue(() => returnHeldSongSound(target));
         break;
       case 'save':
-        saveSongSound(effect.identity, effect.sound).catch((error: unknown) => {
-          log.error('A song’s sound could not be saved', error);
-        });
+        // A chain a linked computer lent is made the listener's own first,
+        // under the id it plays under, or the sound saved would name a
+        // chain this computer forgets (`linkedPresets.ts`).
+        adoptLinkedPreset(effect.sound.presetId)
+          .then(() => saveSongSound(effect.identity, effect.sound))
+          .catch((error: unknown) => {
+            log.error('A song’s sound could not be saved', error);
+          });
         break;
       case 'notice':
         showSongSoundNotice({
@@ -253,6 +259,7 @@ const performEffects = (effects: TSongSoundEffect[]): Promise<void> => {
           ...(effect.albumTitle === undefined
             ? {}
             : { albumTitle: effect.albumTitle }),
+          ...(effect.linked ? { linked: effect.linked } : {}),
         });
         break;
       case 'forget':
@@ -276,50 +283,7 @@ const performEffects = (effects: TSongSoundEffect[]): Promise<void> => {
   return last;
 };
 
-/** What the panel shows, kept as one object while nothing it says changes. */
-const readNow = (): ISongSoundNow => {
-  const { session, playing, live, pending } = state;
-  const identity = session?.identity ?? playing?.identity;
-  const owner = session?.owner;
-  const canSave =
-    !!session &&
-    !session.isLoaded &&
-    state.parts.songs &&
-    !isHeld &&
-    !pending &&
-    live !== undefined;
-  const isPlaying = playing?.isPlaying ?? false;
-  const presetId = live?.presetId;
-  const albumTitle =
-    owner === 'album' && lastAlbum?.key === identity?.key
-      ? lastAlbum?.title
-      : undefined;
-  const saved = owner ? session?.baseline : undefined;
-  const isChanged = isSongSoundChanged(state) && !isHeld;
-  const eqId =
-    owner && lastEqs?.key === identity?.key ? lastEqs?.[owner] : undefined;
-  return now.identity?.key === identity?.key &&
-    now.owner === owner &&
-    now.canSave === canSave &&
-    now.isPlaying === isPlaying &&
-    now.presetId === presetId &&
-    now.albumTitle === albumTitle &&
-    now.saved === saved &&
-    now.isChanged === isChanged &&
-    now.eqId === eqId
-    ? now
-    : {
-        ...(identity ? { identity } : {}),
-        ...(owner ? { owner } : {}),
-        ...(presetId === undefined ? {} : { presetId }),
-        ...(albumTitle === undefined ? {} : { albumTitle }),
-        ...(saved ? { saved } : {}),
-        ...(eqId === undefined ? {} : { eqId }),
-        canSave,
-        isPlaying,
-        isChanged,
-      };
-};
+const readNow = (): ISongSoundNow => songSoundNowOf(state, isHeld, names, now);
 
 const dispatchSongSound = (event: TSongSoundEvent): Promise<void> => {
   const [next, effects] = reduceSongSound(state, event, Date.now());
@@ -369,6 +333,17 @@ export const feedSongSound = (event: TSongSoundEvent): void => {
     // Reported where the effect failed (`enqueue`).
   });
 };
+
+// The linked computer's sound coming, changing or going while its song
+// plays asks about the song again, as anything kept for it changing does:
+// it usually arrives a moment after the song, once the sender has looked
+// its own sound up, and its first answer has been given by then.
+onLinkedSoundChange((identityKeys) => {
+  const key = state.session?.identity.key;
+  if (key !== undefined && identityKeys.includes(key)) {
+    feedSongSound({ kind: 'reconsider' });
+  }
+});
 
 /** Another picker waits for the loan to finish before applying its sound. */
 export const yieldSongSound = (): Promise<void> =>
@@ -503,8 +478,7 @@ export const resetSongSoundSession = (): void => {
   isHeld = false;
   state = getInitialSongSoundState(chosenParts);
   dismissSongSoundNotice();
-  lastAlbum = undefined;
-  lastEqs = undefined;
+  names = {};
   now = { isPlaying: false, canSave: false, isChanged: false };
   queue = Promise.resolve();
   stateEditor = undefined;

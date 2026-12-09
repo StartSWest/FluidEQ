@@ -156,6 +156,18 @@ const autoEq = {
     '{what}에서 사용 중입니다. 새 사운드로 재생됩니다.',
   'autoEq.eqs.replace': '바꾸기',
   'autoEq.songs.follows': '{name} 따름',
+  'autoEq.state.linked': '공유',
+  'autoEq.chip.linked': '공유 · {preset}',
+  'autoEq.chip.changedLinked':
+    '직접 변경했습니다. 이 노래는 {preset}와 함께 왔습니다',
+  'autoEq.now.linked': '{name}의 사운드',
+  'autoEq.now.linkedSound': '{name}의 사운드: {preset}',
+  'autoEq.now.linkedWhy':
+    '{name}에서 노래와 함께 왔으며 그 노래가 재생되는 동안만 적용됩니다.',
+  'autoEq.now.linkedOther':
+    '{name}에서 이 노래의 다른 사운드를 보냈습니다. 내 사운드가 적용됩니다.',
+  'autoEq.songs.linked':
+    '{name}의 사운드가 적용 중입니다. 저장하면 유지됩니다.',
 } satisfies Partial<Dictionary>;
 
 export default autoEq;

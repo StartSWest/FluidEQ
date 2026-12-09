@@ -158,4 +158,16 @@ export default {
     '{what} が使用中です。新しいサウンドで再生されます。',
   'autoEq.eqs.replace': '置き換える',
   'autoEq.songs.follows': '{name} に従う',
+  'autoEq.state.linked': '共有',
+  'autoEq.chip.linked': '共有 · {preset}',
+  'autoEq.chip.changedLinked':
+    '手動で変更されました。この曲は {preset} と一緒に届きました',
+  'autoEq.now.linked': '{name} のサウンド',
+  'autoEq.now.linkedSound': '{name} のサウンド：{preset}',
+  'autoEq.now.linkedWhy':
+    '{name} から曲と一緒に届き、その曲の再生中だけ使われます。',
+  'autoEq.now.linkedOther':
+    '{name} からこの曲の別のサウンドが届きました。あなたのサウンドが使われています。',
+  'autoEq.songs.linked':
+    '{name} のサウンドが使われています。保存すると残せます。',
 };

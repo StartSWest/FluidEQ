@@ -149,4 +149,12 @@ export default {
   'autoEq.eqs.replaceReach': '{what} 正在使用它。它们将播放新的声音。',
   'autoEq.eqs.replace': '替换',
   'autoEq.songs.follows': '跟随 {name}',
+  'autoEq.state.linked': '共享',
+  'autoEq.chip.linked': '共享 · {preset}',
+  'autoEq.chip.changedLinked': '已手动更改。这首歌带着 {preset} 而来',
+  'autoEq.now.linked': '{name} 的声音',
+  'autoEq.now.linkedSound': '{name} 的声音：{preset}',
+  'autoEq.now.linkedWhy': '随这首歌从 {name} 而来，只在这首歌播放时生效。',
+  'autoEq.now.linkedOther': '{name} 为这首歌发来了另一个声音。正在使用你的。',
+  'autoEq.songs.linked': '正在使用 {name} 的声音。保存即可保留。',
 };

@@ -15,4 +15,11 @@ export default {
   'songSound.albumNoticeBody': '{title} spielt {preset}, den Klang des Albums',
   'songSound.noPresetName': 'Ihr Preset',
   'songSound.undo': 'Rückgängig',
+  'songSound.linkedNoticeTitle': 'Klang von {name}',
+  'songSound.linkedNoticeBody':
+    '{title} spielt mit dem Klang von {name}: {preset}',
+  'songSound.linkedAlbumNoticeBody':
+    '{album} spielt mit dem Klang von {name}: {preset}',
+  'songSound.linkedOtherBody':
+    '{name} hat einen anderen Klang dafür. Ihrer spielt.',
 };

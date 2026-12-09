@@ -35,6 +35,7 @@ import {
   findUserDspPreset,
   readUserDspPresets,
 } from './userDspPresets';
+import { findLinkedPreset } from './linkedPresets';
 
 /**
  * The chains most people come for, in the order both pickers lead with them:
@@ -181,7 +182,9 @@ export const resolveDspPreset = (
     const none = dspPresetSettings(NONE_CHAIN_ID, current);
     return none && { ...none, enabled: false, gameMode: false };
   }
-  const saved = findUserDspPreset(id);
+  // A chain a linked computer sent with its song plays as a saved one while
+  // it is lent (`linkedPresets.ts`).
+  const saved = findUserDspPreset(id) ?? findLinkedPreset(id);
   return saved
     ? clampDspSettings({
         // Kept out of a saved chain like the crossfade (`presets.ts`).
@@ -216,7 +219,7 @@ export const resolveDspPresetCurve = (id: string): IEqSettings | undefined => {
   if (id === 'none') {
     return undefined;
   }
-  const saved = findUserDspPreset(id);
+  const saved = findUserDspPreset(id) ?? findLinkedPreset(id);
   return saved ? saved.curve : dspPresetCurve(id);
 };
 
@@ -248,7 +251,7 @@ export const presetLayerNameOf = (id: string, t: Translate): string => {
   if (id === GAME_OWN_CURVE_ID) {
     return t('gaming.curve.own');
   }
-  const saved = findUserDspPreset(id);
+  const saved = findUserDspPreset(id) ?? findLinkedPreset(id);
   const factory = DSP_PRESETS.find((preset) => preset.id === id);
   if (saved) {
     return saved.name;

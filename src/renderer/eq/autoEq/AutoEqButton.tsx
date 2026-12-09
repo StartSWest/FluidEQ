@@ -70,6 +70,8 @@ const AutoEqButton = () => {
     state = t('autoEq.state.song');
   } else if (now.owner === 'album') {
     state = t('autoEq.state.album');
+  } else if (now.owner === 'linked') {
+    state = t('autoEq.state.linked');
   } else if (isAnyOn) {
     state = t('autoEq.state.yours');
   }

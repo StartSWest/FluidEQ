@@ -139,6 +139,17 @@ const remoteAudio: Partial<Dictionary> = {
     'FluidEQ non ha potuto avviare il motore audio senza perdita. Riavvia FluidEQ e riprova.',
   'remoteAudio.error.connection':
     'La connessione audio cifrata si è interrotta. FluidEQ continua a cercare l’altro computer e si ricollega da solo quando torna.',
+  'remoteAudio.sound.inSong': 'Con il suono del brano',
+  'remoteAudio.sound.inAlbum': 'Con il suono dell’album',
+  'remoteAudio.sound.outSong': 'Inviato con il suono del brano',
+  'remoteAudio.sound.outAlbum': 'Inviato con il suono dell’album',
+  'remoteAudio.sound.playsHere': 'Suona qui',
+  'remoteAudio.sound.ownPlays': 'Suona il tuo',
+  'remoteAudio.sound.eqOnly': 'Solo EQ',
+  'remoteAudio.sound.inHint':
+    'Il suono che il suo EQ automatico usa per questo brano. Qui suona solo se non hai un suono tuo per il brano o il suo album.',
+  'remoteAudio.sound.outHint':
+    'Il suono che il tuo EQ automatico usa per questo brano viaggia con esso, così anche un computer che non lo ha può usarlo.',
 };
 
 export default remoteAudio;

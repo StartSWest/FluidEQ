@@ -80,6 +80,10 @@ describe('a computer announcing a press', () => {
       electron: {
         ipcRenderer: {
           sendRemoteAudioLanSignal,
+          // The sender asks main for its song’s sound, and listens for changes
+          // to what is kept (`useSongSoundToSend`): nothing answers here.
+          on: jest.fn(() => () => undefined),
+          sendMessage: jest.fn(),
           sendSystemMediaCommand: jest.fn(),
           pauseOtherSystemPlayers,
         },
@@ -212,6 +216,10 @@ describe('a computer told of a press', () => {
       electron: {
         ipcRenderer: {
           sendRemoteAudioLanSignal,
+          // The sender asks main for its song’s sound, and listens for changes
+          // to what is kept (`useSongSoundToSend`): nothing answers here.
+          on: jest.fn(() => () => undefined),
+          sendMessage: jest.fn(),
           sendSystemMediaCommand,
           pauseOtherSystemPlayers,
         },

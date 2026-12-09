@@ -133,6 +133,17 @@ const remoteAudio = {
     'FluidEQ 無法啟動無損音訊引擎。重新啟動 FluidEQ 並重試。',
   'remoteAudio.error.connection':
     '加密音訊連線停止。 FluidEQ 不斷尋找另一臺電腦；當該電腦恢復時，它會自行重新連線。',
+  'remoteAudio.sound.inSong': '附帶歌曲聲音',
+  'remoteAudio.sound.inAlbum': '附帶專輯聲音',
+  'remoteAudio.sound.outSong': '隨歌曲聲音傳送',
+  'remoteAudio.sound.outAlbum': '隨專輯聲音傳送',
+  'remoteAudio.sound.playsHere': '在這裡使用',
+  'remoteAudio.sound.ownPlays': '正在使用您的',
+  'remoteAudio.sound.eqOnly': '僅 EQ',
+  'remoteAudio.sound.inHint':
+    '它的 Auto EQ 為這首歌使用的聲音。只有當您沒有為這首歌或它的專輯儲存自己的聲音時，才會在這裡使用。',
+  'remoteAudio.sound.outHint':
+    '您的 Auto EQ 為這首歌使用的聲音會隨歌曲一起傳送，沒有它的電腦也能使用。',
 } satisfies Partial<Dictionary>;
 
 export default remoteAudio;

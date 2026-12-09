@@ -16,4 +16,11 @@ export default {
     '{title} suona con {preset}, il suono dell’album',
   'songSound.noPresetName': 'Il tuo preset',
   'songSound.undo': 'Annulla',
+  'songSound.linkedNoticeTitle': 'Suono da {name}',
+  'songSound.linkedNoticeBody':
+    '{title} suona con il suono di {name}: {preset}',
+  'songSound.linkedAlbumNoticeBody':
+    '{album} suona con il suono di {name}: {preset}',
+  'songSound.linkedOtherBody':
+    '{name} ha un altro suono per questo brano. Suona il tuo.',
 };

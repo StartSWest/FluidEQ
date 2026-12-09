@@ -63,13 +63,14 @@ const SongSoundChip = ({ className }: { className: string }) => {
   if (!sound) {
     return null;
   }
-  const isAlbum = back?.owner === 'album';
   let label = t('autoEq.chip.title', { sound: sound.text });
   if (back) {
-    label = t(
-      isAlbum ? 'autoEq.chip.changedAlbum' : 'autoEq.chip.changedSong',
-      { preset: back.name },
-    );
+    const changed = {
+      song: 'autoEq.chip.changedSong',
+      album: 'autoEq.chip.changedAlbum',
+      linked: 'autoEq.chip.changedLinked',
+    } as const;
+    label = t(changed[back.owner], { preset: back.name });
   }
 
   return (

@@ -163,4 +163,15 @@ export default {
     'Verwendet von {what}. Sie spielen dann den neuen Klang.',
   'autoEq.eqs.replace': 'Ersetzen',
   'autoEq.songs.follows': 'Folgt {name}',
+  'autoEq.state.linked': 'Geteilt',
+  'autoEq.chip.linked': 'Geteilt · {preset}',
+  'autoEq.chip.changedLinked': 'Von Hand geändert. Der Song kam mit {preset}',
+  'autoEq.now.linked': 'Klang von {name}',
+  'autoEq.now.linkedSound': 'Klang von {name}: {preset}',
+  'autoEq.now.linkedWhy':
+    'Kam mit dem Song von {name} und spielt nur, solange er läuft.',
+  'autoEq.now.linkedOther':
+    '{name} hat einen anderen Klang für diesen Song gesendet. Ihrer spielt.',
+  'autoEq.songs.linked':
+    'Der Klang von {name} spielt. Speichern Sie ihn, um ihn zu behalten.',
 };

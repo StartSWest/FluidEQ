@@ -16,4 +16,11 @@ export default {
     '{title} suena con {preset}, el sonido del álbum',
   'songSound.noPresetName': 'Tu preset',
   'songSound.undo': 'Deshacer',
+  'songSound.linkedNoticeTitle': 'Sonido de {name}',
+  'songSound.linkedNoticeBody':
+    '{title} suena con el sonido de {name}: {preset}',
+  'songSound.linkedAlbumNoticeBody':
+    '{album} suena con el sonido de {name}: {preset}',
+  'songSound.linkedOtherBody':
+    '{name} tiene otro sonido para ella. Suena el tuyo.',
 };

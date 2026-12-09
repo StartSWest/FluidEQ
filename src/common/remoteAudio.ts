@@ -240,6 +240,15 @@ export type TRemoteAudioSignal =
        * FluidEQ ignores a field it does not know and refuses a kind.
        */
       singlePlayer?: boolean;
+      /**
+       * The sound the sender's Auto EQ plays for this song, as
+       * `IRemoteSongSoundWire` (`remoteSongSound.ts`). `unknown` because
+       * nothing here checks it: a field the validator refuses refuses the
+       * whole packet, and a sound that does not read must cost the
+       * listener the sound and never the song. The window reads it with
+       * `readRemoteSongSound`.
+       */
+      sound?: unknown;
     }
   /** Listener → sender: a press on the listener's bar, carried out there. */
   | ({ kind: 'transport' } & TRemoteTransportCommand)

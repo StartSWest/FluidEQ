@@ -29,6 +29,11 @@ import useRemoteNowPlayingBroadcast from 'renderer/remoteAudio/useRemoteNowPlayi
 import useRemoteNowPlayingSource from 'renderer/remoteAudio/useRemoteNowPlayingSource';
 import usePublishedTransport from 'renderer/library/player/usePublishedTransport';
 import type { ILibraryTrack } from 'common/library/types';
+import type { ILinkedSongSound } from 'common/remoteSongSound';
+import {
+  linkedSoundFor,
+  resetLinkedSongSound,
+} from 'renderer/audio/linkedSongSound';
 
 const sendRemoteAudioLanSignal = jest.fn();
 
@@ -36,10 +41,15 @@ beforeEach(() => {
   sendRemoteAudioLanSignal.mockReset().mockResolvedValue(undefined);
   resetTransportSource();
   resetPlaybackOwner();
+  resetLinkedSongSound();
   Object.assign(window, {
     electron: {
       ipcRenderer: {
         sendRemoteAudioLanSignal,
+        // The sender asks main for its song’s sound, and listens for changes
+        // to what is kept (`useSongSoundToSend`): nothing answers here.
+        on: jest.fn(() => () => undefined),
+        sendMessage: jest.fn(),
         sendSystemMediaCommand: jest.fn(),
         pauseOtherSystemPlayers: jest.fn().mockResolvedValue(undefined),
       },
@@ -303,5 +313,57 @@ describe('the listening computer', () => {
     });
     expect(result.current.identity?.albumKey).toBeUndefined();
     expect(result.current.identity?.fromLinkedLibrary).toBeUndefined();
+  });
+
+  describe('the sound its song comes with', () => {
+    const theirs: ILinkedSongSound = {
+      key: 'k1',
+      kind: 'album',
+      sound: { presetId: 'none' },
+    };
+    const sending = (title: string, linkedSound?: ILinkedSongSound) => ({
+      ...office(described(title, { album: 'Kind of Blue' })),
+      ...(linkedSound ? { linkedSound } : {}),
+    });
+
+    it('is lent to Auto EQ beside that song, with whose it is', () => {
+      const { result } = renderListener([sending('Blue in Green', theirs)]);
+      const key = result.current.identity?.key ?? '';
+      expect(linkedSoundFor(key)).toEqual({
+        key: 'k1',
+        kind: 'album',
+        sound: { presetId: 'none' },
+        from: 'OFFICE-PC',
+        albumTitle: 'Kind of Blue',
+      });
+    });
+
+    it('is taken away with the song: the link paused, unlinked or dropped', () => {
+      const { result, rerender } = renderListener([
+        sending('Blue in Green', theirs),
+      ]);
+      const key = result.current.identity?.key ?? '';
+      act(() => rerender({ list: [] }));
+      expect(linkedSoundFor(key)).toBeUndefined();
+    });
+
+    it('belongs to its song alone: the next song carries its own or none', () => {
+      const { result, rerender } = renderListener([
+        sending('Blue in Green', theirs),
+      ]);
+      const first = result.current.identity?.key ?? '';
+      act(() => rerender({ list: [sending('So What')] }));
+      const second = result.current.identity?.key ?? '';
+      expect(second).not.toBe(first);
+      expect(linkedSoundFor(first)).toBeUndefined();
+      expect(linkedSoundFor(second)).toBeUndefined();
+    });
+
+    it('control: a sender that sends none lends nothing, as before', () => {
+      const { result } = renderListener([sending('Blue in Green')]);
+      expect(
+        linkedSoundFor(result.current.identity?.key ?? ''),
+      ).toBeUndefined();
+    });
   });
 });
