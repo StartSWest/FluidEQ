@@ -45,6 +45,27 @@ describe('qr', () => {
     });
   });
 
+  // The mask is chosen for the cameras that read it: the penalty counts a
+  // finder-like run once, with the quiet zone as light (qr.ts, rule 3). The
+  // GitHub Sponsors code took mask 2 under the old count and read 8 times in
+  // 12 in ZXing; mask 7 reads 11 in 12, and 12 in jsQR. Read back from the
+  // code's own format bits (bits 0-7 along row 8 from the right edge, 8-14
+  // down column 8), as a decoder reads it.
+  it('picks the mask a camera reads best for the GitHub Sponsors code', () => {
+    const matrix = encodeQr(
+      'https://github.com/sponsors/StartSWest',
+    ) as boolean[][];
+    const size = matrix.length;
+    let format = 0;
+    for (let i = 0; i < 15; i += 1) {
+      const dark = i < 8 ? matrix[8][size - 1 - i] : matrix[size - 15 + i][8];
+      format += dark ? 2 ** i : 0;
+    }
+    // Unmasked with the standard's 101010000010010; the mask is bits 10-12.
+    // eslint-disable-next-line no-bitwise -- reading packed format bits
+    expect(((format ^ 0b101010000010010) >> 10) & 0b111).toBe(7);
+  });
+
   const encoded = encodeQr(COFFEE_URL);
 
   it('encodes the support URL', () => {

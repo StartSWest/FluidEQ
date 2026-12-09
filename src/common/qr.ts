@@ -450,31 +450,33 @@ const penalty = (matrix: Matrix): number => {
     }
   }
 
-  // Rule 3: finder-like 1:1:3:1:1 sequences.
-  const PATTERNS = [
-    [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0],
-    [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1],
-  ];
+  // Rule 3: a finder-like 1:1:3:1:1 run "preceded or followed by" four light
+  // modules, once per run, with the quiet zone around the symbol counting as
+  // light, as it is on the paper or screen a camera reads. This encoder and
+  // the qrcode package both looked only inside the symbol, so a mask could
+  // stand a false finder against the edge for nothing, and counted a run
+  // twice when it was light on both sides; readers paid for both. Measured
+  // over 26 addresses and all eight masks (ZXing and jsQR at six sizes,
+  // sharp and blurred), the mask chosen this way read perfectly for 23
+  // against 21 and its worst case was 11 of 12 reads against 8; over 24
+  // fresh addresses, 18 against 15 and 10 against 6. The GitHub Sponsors
+  // code Ivan's iPhone could not read (2026-12-09) moved from mask 2 (8 of
+  // 12 in ZXing) to mask 7 (11 of 12, and 12 of 12 in jsQR).
+  const CORE = [1, 0, 1, 1, 1, 0, 1];
+  const cell = (r: number, c: number) =>
+    r < 0 || c < 0 || r >= size || c >= size ? 0 : at(r, c);
+  const finderLike = (read: (k: number) => number, start: number) =>
+    CORE.every((value, k) => read(start + k) === value) &&
+    ([1, 2, 3, 4].every((k) => read(start - k) === 0) ||
+      [7, 8, 9, 10].every((k) => read(start + k) === 0));
   for (let i = 0; i < size; i += 1) {
-    for (let j = 0; j + 11 <= size; j += 1) {
-      PATTERNS.forEach((pattern) => {
-        let horizontal = true;
-        let vertical = true;
-        for (let k = 0; k < 11; k += 1) {
-          if (at(i, j + k) !== pattern[k]) {
-            horizontal = false;
-          }
-          if (at(j + k, i) !== pattern[k]) {
-            vertical = false;
-          }
-        }
-        if (horizontal) {
-          score += 40;
-        }
-        if (vertical) {
-          score += 40;
-        }
-      });
+    for (let j = 0; j + 7 <= size; j += 1) {
+      if (finderLike((k) => cell(i, k), j)) {
+        score += 40;
+      }
+      if (finderLike((k) => cell(k, i), j)) {
+        score += 40;
+      }
     }
   }
 
