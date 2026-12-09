@@ -19,6 +19,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   and puts a draft on. Type @ to pin a Library song, what is playing, a
   preset, a genre, an artist or any name to a message, and choose New
   preset to have one made from nothing instead of changing the one playing.
+  A pinned song stays the reference even when the player moves on to the
+  next one, and the pin "The output, as it sounds now" tunes whatever is
+  playing.
 - **Heard beside your sound from before.** Compare the draft with the sound
   you had, then keep it as a preset of your own or go back. Each draft lists
   what it changed, and one checked on a song never peaks over -1 dBTP or
@@ -80,6 +83,11 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   This computer plays it if it keeps no sound of its own for that song or
   its album, keeps its own if it does, and Auto EQ says which; both rows of
   the Share Audio page say which sound went out or arrived.
+- **An edited preset keeps playing.** Edit a preset while a song's or an
+  album's sound plays it (it reads "Disco (modified)") and it keeps playing
+  as edited when the next song asks for the same preset, from that album or
+  any other. Another preset, or None, still switches; when the loan ends
+  your own sound comes back as it was, and nothing is saved by itself.
 - **Right-click menus on Up next and on playlists,** in the Compact player
   and the full app.
 - **Resize the list's columns.** A dragged column widens alone, and the table
@@ -97,13 +105,15 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 #### Supporting FluidEQ
 
 - **A note from the maker.** Who makes FluidEQ, with Buy Me a Coffee and
-  GitHub Sponsors and their QR codes. It shows after the first launch and
+  GitHub Sponsors and their QR codes, which a phone scans, one on each side
+  so a camera finds one at a time. It shows after the first launch and
   then once a week until you say you already support FluidEQ; never to Plus
   members. It is also the last page of What's New.
 - **Open it any time:** Support the work in Help, in the actions menu and on
   the title bar's pet. The old support window with the pet's beat game is
   gone.
-- **Share FluidEQ,** from a card and a share window of its own.
+- **Share FluidEQ,** from a card and a share window of its own; the card
+  carries a QR code to the support page.
 
 #### Window and small things
 
@@ -148,6 +158,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   sparkle.
 - **The style editor shows only what a style uses.** Settings a style
   ignores are hidden instead of greyed out.
+- **No heart on your own unpublished scenes.** A scene of yours that is not
+  in the gallery no longer shows a heart nobody could press.
 - **Textures and pictures on the Spectrogram,** printed where the picture
   is, as strongly as it is there.
 

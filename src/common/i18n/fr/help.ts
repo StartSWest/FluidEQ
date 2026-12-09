@@ -99,7 +99,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.plus':
     'Scènes : la galerie, le Studio et l’Éclairage dynamique.',
   'help.window.support':
-    'Fluid, la mascotte de FluidEQ. Un clic ouvre le mot de son créateur, avec les façons de soutenir le travail.',
+    'Fluid, la mascotte de FluidEQ. Un clic ouvre le mot de son créateur, avec les façons de soutenir le travail. Chaque façon a un code QR qu’un téléphone peut lire, et Partager FluidEQ crée une carte qui porte un code vers la page de soutien.',
   'help.window.help':
     'Ce guide, Nouveautés, Notes de version complètes, Forum, le dépannage audio, Signaler un problème, Soutenir le projet et À propos de FluidEQ. Les notes complètes s’ouvrent directement. À propos propose des liens vers ses sections et, si le lien de soutien est disponible, une carte Buy Me a Coffee avec code QR.',
   'help.window.actions':

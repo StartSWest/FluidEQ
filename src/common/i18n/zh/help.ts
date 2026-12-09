@@ -90,7 +90,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.karaoke': '跟着唱，也可以用你自己的歌曲制作卡拉OK。',
   'help.window.plus': '场景：图库、工作室和动态灯光。',
   'help.window.support':
-    'Fluid，FluidEQ 的宠物。点它会打开作者的留言，里面有支持这份工作的方式。',
+    'Fluid，FluidEQ 的宠物。点它会打开作者的留言，里面有支持这份工作的方式。每种方式都有可用手机扫描的二维码，“分享 FluidEQ”会生成一张带有支持页面二维码的卡片。',
   'help.window.help':
     '打开本指南、更新内容、完整发行说明、论坛、音频故障排除、报告问题、支持本项目和关于 FluidEQ。完整发行说明可以直接打开。“关于”包含各章节的跳转链接；支持链接可用时，还会显示带二维码的 Buy Me a Coffee 卡片。',
   'help.window.actions':

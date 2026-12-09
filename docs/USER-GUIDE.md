@@ -116,7 +116,7 @@ The header takes you between FluidEQ’s pages and shows the sound as it plays. 
 2. **Library** — Your music files, albums and play queue.
 3. **Karaoke** — Sing along, and make karaoke out of your own songs.
 4. **Online Media** — YouTube, YouTube Music, Bandcamp, Twitch and Suno, played inside FluidEQ with your EQ on them.
-5. **Support the work** — Fluid, FluidEQ’s pet. A press opens the maker’s note, with the ways to support the work.
+5. **Support the work** — Fluid, FluidEQ’s pet. A press opens the maker’s note, with the ways to support the work. Each way has a QR code a phone can scan, and Share FluidEQ makes a card that carries a code to the support page.
 6. **FluidEQ actions** — Two columns. Commands and behaviour: the engine, Fix audio problems, Restart Windows audio, the On/off key (a shortcut that turns all FluidEQ processing off and on while another app is in front; none at first, and a card above your other windows confirms each switch), importing EQ settings or an impulse response, Processes, Reset all settings, animations, Start with Windows and the language. Looks: Brightness, Tint and its second colour, Tint app icon and the EQ sliders.
 7. **Help** — This guide, What’s new, Full release notes, Forum, the audio troubleshooter, Report a problem, Support the work and About FluidEQ. Full release notes opens all the notes directly. About has links to its sections and, where the support link is available, a Buy Me a Coffee card with a QR code.
 
@@ -521,9 +521,10 @@ Auto EQ, on the EQ page, decides each song’s sound: the sound saved for the so
 2. While a song plays, press Save for this song to keep the sound you hear. When it plays again its sound comes back, and when a song with nothing saved follows, your own sound comes back.
 3. Change the preset, the Tone or a band while a saved song plays and you hear it at once. Save changes keeps it for the song, and so does the Save beside Auto EQ without opening it; Restore, followed by the saved sound’s name, puts the saved sound on again. A change you leave unsaved is not kept: next time the song plays its saved sound. A change on a song with nothing saved becomes your sound instead.
 4. In the Library, right-click a song, a selection or an album, or use an album’s Album sound, to choose a preset or keep what is playing now. A song’s own sound beats its album’s; albums change only in the Library.
-5. Manage lists every saved song and album, with Forget. Reset all settings turns Auto EQ off and keeps them.
-6. Your saved EQs are in the Save EQ menu in Your EQ’s tools: keep what plays as a named EQ, update the one that is on, put another on, or open Manage saved EQs…. A song saved while a saved EQ is on follows it: update that EQ and the song plays the new version.
-7. A song that arrives over Share Audio can bring its sound: Auto EQ plays it as Shared, with that computer’s name, only where you keep none of your own, and Save for this song keeps it.
+5. A preset you edit while a song’s or album’s sound plays it, so that it reads “Disco (modified)”, keeps playing as edited when the next song asks for the same preset, from that album or any other. Another preset, or None, still switches; when the loan ends your own sound comes back as it was, and nothing is saved by itself.
+6. Manage lists every saved song and album, with Forget. Reset all settings turns Auto EQ off and keeps them.
+7. Your saved EQs are in the Save EQ menu in Your EQ’s tools: keep what plays as a named EQ, update the one that is on, put another on, or open Manage saved EQs…. A song saved while a saved EQ is on follows it: update that EQ and the song plays the new version.
+8. A song that arrives over Share Audio can bring its sound: Auto EQ plays it as Shared, with that computer’s name, only where you keep none of your own, and Save for this song keeps it.
 
 > **Good to know:** Songs from Spotify, YouTube or the browser are known by the title and artist the player reports, and keep their sounds apart from the Library’s. Films and videos never get a song’s sound. Auto EQ steps aside while DSP is off, a Gaming chain is on or a game plays its own sound.
 
@@ -601,7 +602,7 @@ Tune with AI builds a sound profile from a reference you name, in a chat beside 
 
 1. Open DSP and press Tune with AI in the bar at the top: the chat takes the sound panel beside the page. Sound, at the top of the panel, brings the output’s cards back while the chat goes on.
 2. Over the box, New preset builds a preset from nothing for what you name, and Tune what plays changes the sound that is playing. It starts on New preset while nothing is playing, and goes back to Tune what plays once a message has gone.
-3. Name a reference: a song from your Library, an artist, a genre, what is playing now, or just words, like “metal, but less harsh”. Type @ in the box, or press Pin over it, to pin a Library song, what is playing, a preset, a genre, an artist or a sound you name to the message.
+3. Name a reference: a song from your Library, an artist, a genre, what is playing now, or just words, like “metal, but less harsh”. Type @ in the box, or press Pin over it, to pin a Library song, what is playing, a preset, a genre, an artist or a sound you name to the message. A pinned song stays the reference even when the player moves on to the next one, and “The output, as it sounds now” tunes whatever is playing.
 4. The assistant measures the songs it picks without playing them, listens for a few seconds to what is playing when it needs to, and reads FluidEQ’s genre notes and presets. Its cards show what it measured, and each draft says what it rests on: measured, heard, FluidEQ’s notes, or knowledge alone.
 5. A draft changes the Curve and the rack’s stages, never the Normalizer, the Room or Crossfade. Before it goes on it can be checked on one of your songs: a draft that would peak over −1 dBTP or change the loudness by more than 1 LU is refused.
 6. While a draft plays, Before and Draft on its card let you compare. Keep saves it as a preset of your own; Bring back plays your sound from before the chat. Every reply that changed the sound is a version you can bring back.

@@ -5,7 +5,7 @@ const tour27 = {
   'tour.v27.tune.kicker': 'DSP · AJUSTAR COM IA',
   'tour.v27.tune.title': 'Diga um som e ouça um perfil feito para ele',
   'tour.v27.tune.lead':
-    'Na página DSP, diga uma música, um artista, um gênero ou só como deve soar. Suas músicas são medidas sem tocar, e um rascunho entra para você ouvir ao lado do seu som de antes. Grátis, com o seu próprio Claude Code.',
+    'Na página DSP, diga uma música, um artista, um gênero ou só como deve soar. Suas músicas são medidas sem tocar, e um rascunho entra para você ouvir ao lado do seu som de antes. Grátis, com o seu próprio Claude Code. Uma música fixada continua sendo a referência enquanto o player avança, e “A saída, como soa agora” ajusta o que estiver tocando.',
   'tour.v27.tune.point1':
     'O rascunho tocando, ao lado do seu som de antes: Manter salva como um preset seu, Trazer de volta toca o seu som de novo.',
   'tour.v27.tune.point2':
@@ -83,14 +83,12 @@ const tour27 = {
     'A Redução de ruído tira o chiado que cada perfil promete, e o reparador de cliques não acrescenta mais cliques.',
   'tour.v27.also.normalizer':
     'O Normalizador, a Transição cruzada e o Master continuam ligados quando uma música empresta o próprio rack.',
-  'tour.v27.also.search':
-    'Toda busca de presets encontra o que você quer: “jpop” encontra J-pop.',
   'tour.v27.also.library':
-    'A Biblioteca volta exatamente onde você a deixou, e a música que está tocando recebe as novas tags na hora.',
-  'tour.v27.also.seek':
-    'Uma barra de posição solta fora dela vai até onde você soltou, e a Transição cruzada não pula mais uma música a cada duas.',
+    'A Biblioteca volta onde você a deixou, a música tocando recebe as novas tags na hora e a barra de posição não trava mais.',
   'tour.v27.also.shareSound':
     'Uma música tocada pelo Compartilhar áudio traz o som dela; se você tiver um seu, toca o seu, e o Auto EQ diz qual toca.',
+  'tour.v27.also.presetKept':
+    'Um preset que você edita enquanto o som de uma música o empresta continua tocando editado quando a próxima música pede o mesmo preset.',
 
   'tour.v27.grid.name': 'Cenas de gráfico na grade',
   'tour.v27.grid.subtitle': 'Cada frequência na sua linha',

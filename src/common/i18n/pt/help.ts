@@ -98,7 +98,7 @@ const help: Record<keyof typeof en, string> = {
     'Cante junto e transforme suas próprias músicas em karaokê.',
   'help.window.plus': 'Cenas: a galeria, o Estúdio e a Iluminação dinâmica.',
   'help.window.support':
-    'Fluid, o mascote do FluidEQ. Um clique abre o recado do criador, com as formas de apoiar o desenvolvimento.',
+    'Fluid, o mascote do FluidEQ. Um clique abre o recado do criador, com as formas de apoiar o desenvolvimento. Cada forma tem um código QR que o celular lê, e Compartilhar o FluidEQ cria um cartão com um código para a página de apoio.',
   'help.window.help':
     'Este guia, Novidades, Notas de versão completas, Fórum, a solução de problemas de áudio, Relatar um problema, Apoie o projeto e Sobre o FluidEQ. As notas completas abrem diretamente. Sobre tem links para suas seções e, quando o link de apoio está disponível, um cartão do Buy Me a Coffee com código QR.',
   'help.window.actions':

@@ -98,7 +98,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.plus':
     'Szenen: die Galerie, das Studio und die dynamische Beleuchtung.',
   'help.window.support':
-    'Fluid, das Maskottchen von FluidEQ. Ein Klick öffnet die Notiz des Entwicklers mit den Möglichkeiten, die Arbeit zu unterstützen.',
+    'Fluid, das Maskottchen von FluidEQ. Ein Klick öffnet die Notiz des Entwicklers mit den Möglichkeiten, die Arbeit zu unterstützen. Jede Möglichkeit hat einen QR-Code, den ein Handy lesen kann, und FluidEQ teilen erstellt eine Karte mit einem Code zur Unterstützerseite.',
   'help.window.help':
     'Dieser Leitfaden, Neuigkeiten, Vollständige Versionshinweise, Forum, die Audio-Fehlerbehebung, Problem melden, Projekt unterstützen und Über FluidEQ. Die vollständigen Hinweise öffnen sich direkt. Über FluidEQ bietet Sprunglinks zu seinen Abschnitten und, wenn der Unterstützungslink verfügbar ist, eine Buy-Me-a-Coffee-Karte mit QR-Code.',
   'help.window.actions':

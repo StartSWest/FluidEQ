@@ -5,7 +5,7 @@ const tour27 = {
   'tour.v27.tune.kicker': 'DSP · AFINAR CON IA',
   'tour.v27.tune.title': 'Nombra un sonido y escucha un perfil hecho para él',
   'tour.v27.tune.lead':
-    'En la página DSP, nombra una canción, un artista, un género o simplemente cómo debe sonar. Tus canciones se miden sin reproducirlas y se pone un borrador que escuchas junto a tu sonido de antes. Gratis, con tu propio Claude Code.',
+    'En la página DSP, nombra una canción, un artista, un género o simplemente cómo debe sonar. Tus canciones se miden sin reproducirlas y se pone un borrador que escuchas junto a tu sonido de antes. Gratis, con tu propio Claude Code. Una canción anclada sigue siendo la referencia aunque el reproductor avance, y «La salida, tal como suena ahora» afina lo que suene.',
   'tour.v27.tune.point1':
     'El borrador sonando junto a tu sonido de antes: Conservar lo guarda como un preset tuyo, Recuperar vuelve a poner tu sonido.',
   'tour.v27.tune.point2':
@@ -82,14 +82,12 @@ const tour27 = {
     'Reducción de ruido quita el siseo que promete cada perfil, y el reparador de clics ya no añade clics.',
   'tour.v27.also.normalizer':
     'El Normalizador, el Fundido cruzado y el Master siguen encendidos cuando una canción presta su propio rack.',
-  'tour.v27.also.search':
-    'Cada búsqueda de presets encuentra lo que buscas: «jpop» encuentra J-pop.',
   'tour.v27.also.library':
-    'La Biblioteca vuelve justo donde la dejaste, y la canción que suena recibe sus nuevas etiquetas al momento.',
-  'tour.v27.also.seek':
-    'Una barra de posición soltada fuera de ella salta adonde la soltaste, y el Fundido cruzado ya no se salta una canción de cada dos.',
+    'La Biblioteca vuelve donde la dejaste, la canción que suena recibe sus etiquetas al momento y la barra de posición ya no se congela.',
   'tour.v27.also.shareSound':
     'Una canción que llega por Compartir audio trae su sonido; si tienes uno propio suena el tuyo, y Auto EQ dice cuál suena.',
+  'tour.v27.also.presetKept':
+    'Un preset que editas mientras el sonido de una canción lo presta sigue sonando editado cuando la siguiente canción pide el mismo preset.',
 
   'tour.v27.grid.name': 'Escenas de gráfica en la cuadrícula',
   'tour.v27.grid.subtitle': 'Cada frecuencia en su línea',

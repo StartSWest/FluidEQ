@@ -99,7 +99,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.plus':
     'Escenas: la galería, el Estudio y la Iluminación dinámica.',
   'help.window.support':
-    'Fluid, la mascota de FluidEQ. Al pulsarla se abre la nota de su creador, con las formas de apoyar el desarrollo.',
+    'Fluid, la mascota de FluidEQ. Al pulsarla se abre la nota de su creador, con las formas de apoyar el desarrollo. Cada forma tiene un código QR que se escanea con el móvil, y Compartir FluidEQ crea una tarjeta con un código a la página de apoyo.',
   'help.window.help':
     'Esta guía, Novedades, Notas de la versión completas, Foro, el diagnóstico de audio, Informar de un problema, Apoya el proyecto y Acerca de FluidEQ. Las notas completas se abren directamente. Acerca de incluye enlaces a sus secciones y, si el enlace de apoyo está disponible, una tarjeta de Buy Me a Coffee con código QR.',
   'help.window.actions':

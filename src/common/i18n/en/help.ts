@@ -100,7 +100,7 @@ const help = {
   'help.window.karaoke': 'Sing along, and make karaoke out of your own songs.',
   'help.window.plus': 'Scenes: the gallery, the Studio and Dynamic lighting.',
   'help.window.support':
-    'Fluid, FluidEQ’s pet. A press opens the maker’s note, with the ways to support the work.',
+    'Fluid, FluidEQ’s pet. A press opens the maker’s note, with the ways to support the work. Each way has a QR code a phone can scan, and Share FluidEQ makes a card that carries a code to the support page.',
   'help.window.help':
     'This guide, What’s new, Full release notes, Forum, the audio troubleshooter, Report a problem, Support the work and About FluidEQ. Full release notes opens all the notes directly. About has links to its sections and, where the support link is available, a Buy Me a Coffee card with a QR code.',
   'help.window.actions':

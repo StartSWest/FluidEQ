@@ -92,7 +92,7 @@ const help = {
   'help.window.karaoke': '따라 부르고, 자신의 노래로 노래방을 만들어 보세요.',
   'help.window.plus': '장면: 갤러리, 스튜디오 및 동적 조명.',
   'help.window.support':
-    'FluidEQ의 펫, Fluid. 누르면 제작자의 메모가 열리고, 개발을 후원하는 방법이 나옵니다.',
+    'FluidEQ의 펫, Fluid. 누르면 제작자의 메모가 열리고, 개발을 후원하는 방법이 나옵니다. 방법마다 휴대폰으로 읽을 수 있는 QR 코드가 있고, FluidEQ 공유하기는 후원 페이지로 가는 코드가 담긴 카드를 만듭니다.',
   'help.window.help':
     '이 가이드, 새로운 기능, 전체 릴리스 노트, 포럼, 오디오 문제 해결, 문제 보고, 개발 후원, FluidEQ 정보를 열 수 있습니다. 전체 릴리스 노트는 바로 열립니다. 정보에는 각 섹션으로 이동하는 링크와, 후원 링크가 제공되는 경우 QR 코드가 있는 Buy Me a Coffee 카드가 있습니다.',
   'help.window.actions':

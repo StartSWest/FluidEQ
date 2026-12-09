@@ -9,7 +9,7 @@ const tour27 = {
   'tour.v27.tune.kicker': 'DSP · TUNE WITH AI',
   'tour.v27.tune.title': 'Name a sound, and hear a profile made for it',
   'tour.v27.tune.lead':
-    'On the DSP page, name a song, an artist, a genre or just how it should sound. Your songs are measured without playing them, and a draft goes on that you hear beside your sound from before. Free, on your own Claude Code.',
+    'On the DSP page, name a song, an artist, a genre or just how it should sound. Your songs are measured without playing them, and a draft goes on that you hear beside your sound from before. Free, on your own Claude Code. A pinned song stays the reference while the player moves on, and “The output, as it sounds now” tunes whatever plays.',
   'tour.v27.tune.point1':
     'The draft playing, beside your sound from before: Keep saves it as a preset of your own, Bring back plays your sound again.',
   'tour.v27.tune.point2':
@@ -86,14 +86,12 @@ const tour27 = {
     'Denoise removes the hiss each profile promises, and the click repairer no longer adds clicks.',
   'tour.v27.also.normalizer':
     'The Normalizer, Crossfade and Master stay on when a song lends its own rack.',
-  'tour.v27.also.search':
-    'Every preset search finds what you mean: “jpop” finds J-pop.',
   'tour.v27.also.library':
-    'The Library comes back exactly where you left it, and the song playing takes new tags at once.',
-  'tour.v27.also.seek':
-    'A seek bar let go outside it seeks, and Crossfade no longer skips every second song.',
+    'The Library comes back where you left it, the song playing takes new tags at once, and the seek bar never freezes.',
   'tour.v27.also.shareSound':
     'A song played over Share Audio brings its sound; yours plays if you keep one, and Auto EQ says whose plays.',
+  'tour.v27.also.presetKept':
+    'A preset you edit while a song’s sound lends it keeps playing as edited when the next song asks for the same preset.',
 
   'tour.v27.grid.name': 'Graph scenes on the grid',
   'tour.v27.grid.subtitle': 'Every frequency on its line',

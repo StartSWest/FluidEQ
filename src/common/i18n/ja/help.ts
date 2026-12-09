@@ -96,7 +96,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.plus':
     'シーン：ギャラリー、スタジオ、ダイナミックライティング。',
   'help.window.support':
-    'FluidEQ のペット、Fluid。押すと作者からのメッセージが開き、開発を応援する方法が分かります。',
+    'FluidEQ のペット、Fluid。押すと作者からのメッセージが開き、開発を応援する方法が分かります。どの方法にもスマートフォンで読める QR コードがあり、「FluidEQ をシェア」では応援ページへのコード入りのカードを作れます。',
   'help.window.help':
     'このガイド、更新情報、完全なリリースノート、フォーラム、音声のトラブル解決、問題の報告、プロジェクトを支援する、FluidEQについてを開けます。完全なリリースノートは直接開きます。「FluidEQについて」には各節へのリンクと、支援リンクが利用できる場合はQRコード付きのBuy Me a Coffeeカードがあります。',
   'help.window.actions':

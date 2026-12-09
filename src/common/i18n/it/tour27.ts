@@ -5,7 +5,7 @@ const tour27 = {
   'tour.v27.tune.kicker': 'DSP · REGOLA CON L’IA',
   'tour.v27.tune.title': 'Nomina un suono e ascolta un profilo fatto per lui',
   'tour.v27.tune.lead':
-    'Nella pagina DSP, nomina un brano, un artista, un genere o semplicemente come deve suonare. I tuoi brani vengono misurati senza riprodurli, e parte una bozza che ascolti accanto al tuo suono di prima. Gratis, con il tuo Claude Code.',
+    'Nella pagina DSP, nomina un brano, un artista, un genere o semplicemente come deve suonare. I tuoi brani vengono misurati senza riprodurli, e parte una bozza che ascolti accanto al tuo suono di prima. Gratis, con il tuo Claude Code. Un brano fissato resta il riferimento mentre il lettore va avanti, e «L’uscita, così come suona ora» regola quello che suona.',
   'tour.v27.tune.point1':
     'La bozza in riproduzione, accanto al tuo suono di prima: Tieni la salva come un tuo preset, Ripristina rimette il tuo suono.',
   'tour.v27.tune.point2':
@@ -82,14 +82,12 @@ const tour27 = {
     'La Riduzione del rumore toglie il fruscio promesso da ogni profilo, e il riparatore di clic non aggiunge più clic.',
   'tour.v27.also.normalizer':
     'Il Normalizzatore, la Dissolvenza incrociata e il Master restano accesi quando un brano presta il proprio rack.',
-  'tour.v27.also.search':
-    'Ogni ricerca dei preset trova ciò che intendi: «jpop» trova J-pop.',
   'tour.v27.also.library':
-    'La Libreria torna esattamente dove l’hai lasciata, e il brano in riproduzione riceve subito i nuovi tag.',
-  'tour.v27.also.seek':
-    'Una barra di avanzamento rilasciata fuori va dove l’hai lasciata, e la Dissolvenza incrociata non salta più un brano ogni due.',
+    'La Libreria torna dove l’hai lasciata, il brano in riproduzione riceve subito i nuovi tag e la barra di avanzamento non si blocca più.',
   'tour.v27.also.shareSound':
     'Un brano suonato tramite Condividi audio porta il suo suono; se ne hai uno tuo suona il tuo, e Auto EQ dice quale suona.',
+  'tour.v27.also.presetKept':
+    'Un preset che modifichi mentre il suono di un brano lo presta continua a suonare modificato quando il brano successivo chiede lo stesso preset.',
 
   'tour.v27.grid.name': 'Scene del grafico sulla griglia',
   'tour.v27.grid.subtitle': 'Ogni frequenza sulla sua linea',

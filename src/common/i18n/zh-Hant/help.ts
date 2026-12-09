@@ -90,7 +90,7 @@ const help = {
   'help.window.karaoke': '跟著唱，用自己的歌製作卡拉 OK。',
   'help.window.plus': '場景：畫廊、工作室和動態照明。',
   'help.window.support':
-    'Fluid，FluidEQ 的寵物。按一下會開啟作者的留言，裡面有支持這份工作的方式。',
+    'Fluid，FluidEQ 的寵物。按一下會開啟作者的留言，裡面有支持這份工作的方式。每種方式都有可用手機掃描的 QR 碼，「分享 FluidEQ」會產生一張附有支持頁面 QR 碼的卡片。',
   'help.window.help':
     '開啟本指南、更新內容、完整版本說明、論壇、音訊疑難排解、回報問題、支持開發和關於 FluidEQ。完整版本說明可直接開啟。「關於」包含各節的跳轉連結；支援連結可用時，也會顯示附 QR 碼的 Buy Me a Coffee 卡片。',
   'help.window.actions':

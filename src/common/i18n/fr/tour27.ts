@@ -5,7 +5,7 @@ const tour27 = {
   'tour.v27.tune.kicker': 'DSP · RÉGLER AVEC L’IA',
   'tour.v27.tune.title': 'Nommez un son et écoutez un profil fait pour lui',
   'tour.v27.tune.lead':
-    'Sur la page DSP, nommez un morceau, un artiste, un genre ou simplement le son voulu. Vos morceaux sont mesurés sans être lus, et un brouillon se met en place, que vous écoutez à côté de votre son d’avant. Gratuit, avec votre propre Claude Code.',
+    'Sur la page DSP, nommez un morceau, un artiste, un genre ou simplement le son voulu. Vos morceaux sont mesurés sans être lus, et un brouillon se met en place, que vous écoutez à côté de votre son d’avant. Gratuit, avec votre propre Claude Code. Un morceau épinglé reste la référence pendant que le lecteur avance, et « La sortie, telle qu’elle sonne maintenant » règle ce qui joue.',
   'tour.v27.tune.point1':
     'Le brouillon qui joue, à côté de votre son d’avant : Garder l’enregistre comme un préréglage à vous, Rétablir remet votre son.',
   'tour.v27.tune.point2':
@@ -83,14 +83,12 @@ const tour27 = {
     'Le Débruitage retire le souffle promis par chaque profil, et le réparateur de clics n’en ajoute plus.',
   'tour.v27.also.normalizer':
     'Le Normaliseur, le Fondu enchaîné et le Master restent allumés quand un morceau prête son propre rack.',
-  'tour.v27.also.search':
-    'Chaque recherche de presets trouve ce que vous voulez dire : « jpop » trouve J-pop.',
   'tour.v27.also.library':
-    'La Bibliothèque revient exactement où vous l’avez laissée, et le morceau en cours reçoit ses nouveaux tags aussitôt.',
-  'tour.v27.also.seek':
-    'Une barre de lecture relâchée hors d’elle va là où vous l’avez lâchée, et le Fondu enchaîné ne saute plus un morceau sur deux.',
+    'La Bibliothèque revient où vous l’avez laissée, le morceau en cours reçoit ses tags aussitôt, et la barre de lecture ne se fige plus.',
   'tour.v27.also.shareSound':
     'Un morceau joué par « Partager l’audio » apporte son son ; si vous en avez un, c’est le vôtre qui joue, et Auto EQ dit lequel.',
+  'tour.v27.also.presetKept':
+    'Un préréglage que vous modifiez pendant que le son d’un morceau le prête continue de jouer modifié quand le morceau suivant demande le même.',
 
   'tour.v27.grid.name': 'Les scènes de graphique sur la grille',
   'tour.v27.grid.subtitle': 'Chaque fréquence sur sa ligne',

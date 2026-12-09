@@ -6,7 +6,7 @@ const tour27 = {
   'tour.v27.tune.title':
     'Nennen Sie einen Klang, und hören Sie ein Profil dafür',
   'tour.v27.tune.lead':
-    'Nennen Sie auf der DSP-Seite einen Song, einen Künstler, ein Genre oder einfach, wie es klingen soll. Ihre Songs werden gemessen, ohne sie abzuspielen, und ein Entwurf läuft an, den Sie neben Ihrem bisherigen Klang hören. Kostenlos, mit Ihrem eigenen Claude Code.',
+    'Nennen Sie auf der DSP-Seite einen Song, einen Künstler, ein Genre oder einfach, wie es klingen soll. Ihre Songs werden gemessen, ohne sie abzuspielen, und ein Entwurf läuft an, den Sie neben Ihrem bisherigen Klang hören. Kostenlos, mit Ihrem eigenen Claude Code. Ein angehefteter Song bleibt die Referenz, während der Player weitergeht, und „Die Ausgabe, wie sie jetzt klingt“ stimmt ab, was läuft.',
   'tour.v27.tune.point1':
     'Der laufende Entwurf neben Ihrem bisherigen Klang: Behalten speichert ihn als eigenes Preset, Zurückholen spielt wieder Ihren Klang.',
   'tour.v27.tune.point2':
@@ -83,14 +83,12 @@ const tour27 = {
     'Die Rauschentfernung nimmt das Rauschen, das jedes Profil verspricht, und der Klick-Reparierer fügt keine Klicks mehr hinzu.',
   'tour.v27.also.normalizer':
     'Normalisierung, Überblendung und Master bleiben eingeschaltet, wenn ein Song sein eigenes Rack leiht.',
-  'tour.v27.also.search':
-    'Jede Preset-Suche findet, was Sie meinen: „jpop“ findet J-Pop.',
   'tour.v27.also.library':
-    'Die Bibliothek kommt genau dort zurück, wo Sie sie verlassen haben, und der laufende Song bekommt neue Tags sofort.',
-  'tour.v27.also.seek':
-    'Eine außerhalb losgelassene Positionsleiste springt dorthin, wo Sie losgelassen haben, und die Überblendung überspringt nicht mehr jeden zweiten Song.',
+    'Die Bibliothek kommt dort zurück, wo Sie sie verlassen haben, der laufende Song bekommt neue Tags sofort, und die Positionsleiste friert nie mehr ein.',
   'tour.v27.also.shareSound':
     'Ein über „Audio teilen“ gespielter Song bringt seinen Klang mit; haben Sie einen eigenen, spielt Ihrer, und Auto-EQ sagt, wessen spielt.',
+  'tour.v27.also.presetKept':
+    'Ein Preset, das Sie bearbeiten, während der Klang eines Songs es leiht, spielt bearbeitet weiter, wenn der nächste Song dasselbe Preset verlangt.',
 
   'tour.v27.grid.name': 'Diagrammszenen im Raster',
   'tour.v27.grid.subtitle': 'Jede Frequenz auf ihrer Linie',
