@@ -113,18 +113,19 @@ export default function ShareFluidEqDialog({
   const tagline = t('app.tagline');
   const free = t('supportNote.card.free');
   const openSource = t('supportNote.card.openSource');
+  const support = t('supportNote.tour.subtitle');
   useEffect(() => {
     const canvas = canvasRef.current;
     if (canvas && picture) {
       drawFluidShareCard(
         canvas,
         picture,
-        { tagline, chips: [free, openSource, PLATFORMS] },
+        { tagline, chips: [free, openSource, PLATFORMS], support },
         OFFICIAL_SITE_URL,
       );
       setIsDrawn(true);
     }
-  }, [picture, accent, tagline, free, openSource]);
+  }, [picture, accent, tagline, free, openSource, support]);
 
   // Read at the key: an opener may hand a new `onClose` on every render.
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {

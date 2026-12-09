@@ -1,5 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import { encodeQr } from 'common/qr';
 import { drawBrand, tailStartFor } from '../components/shareCardBrand';
 import {
   alphaOf,
@@ -64,7 +65,43 @@ export interface IFluidCardWords {
   tagline: string;
   /** What it costs and where it runs, one pill each, the first lit. */
   chips: readonly string[];
+  /** Beside the code, "Support the work". */
+  support: string;
 }
+
+/**
+ * The code at the column's foot (Ivan, 2026-12-09: "can the share card also
+ * have the QR for support the work? so when it is everywhere it is simpler
+ * to support"): one code, to the site's /support, which offers both ways and
+ * the download. Square modules, dark on a white plate whose margin is the
+ * standard's four-module quiet zone; 3.5 px a module, seven device pixels at
+ * the card's 2x, so the modules land on whole pixels, and the plate a fifth
+ * of the card's height, read from a phone showing the card in a feed.
+ */
+const CODE = { module: 3.5, quiet: 4, bottom: 36, gap: 24 };
+const CODE_INK = '#03101a';
+
+/** Where the card's code goes and what it opens; undefined for a site too long to encode. */
+export const supportCodeOf = (siteUrl: string) => {
+  const url = `${siteUrl.replace(/\/$/u, '')}/support`;
+  const matrix = encodeQr(url);
+  if (!matrix) {
+    return undefined;
+  }
+  const side = (matrix.length + CODE.quiet * 2) * CODE.module;
+  return {
+    url,
+    matrix,
+    side,
+    left: COLUMN.x,
+    top: CARD_HEIGHT - CODE.bottom - side,
+    /** The words beside it start here and run to the column's end. */
+    wordsLeft: COLUMN.x + side + 28,
+    wordsRight: COLUMN.x + COLUMN.width,
+    cardHeight: CARD_HEIGHT,
+    windowLeft: SHOT.left,
+  };
+};
 
 /**
  * The window's turn, as the browser's own `perspective() rotateY()` draws it:
@@ -197,6 +234,7 @@ const drawShot = (
 const taglineLines = (
   context: CanvasRenderingContext2D,
   text: string,
+  largest = 54,
 ): { lines: string[]; size: number } => {
   const sentences = text
     .split(/(?<=[.。，、।!?！？])\s*/u)
@@ -226,7 +264,7 @@ const taglineLines = (
   // A sentence a line is worth a few pixels of size: "En cada / dispositivo."
   // broken at 54 px read worse than "En cada dispositivo." whole at 46.
   if (sentences.length <= 3) {
-    for (let size = 54; size >= 38; size -= 2) {
+    for (let size = largest; size >= Math.min(38, largest); size -= 2) {
       context.font = `700 ${size}px ${FONT_STACK}`;
       if (fits(sentences)) {
         return { lines: sentences, size };
@@ -234,7 +272,7 @@ const taglineLines = (
     }
   }
   let wrapped: string[] = [];
-  for (let size = 54; size >= 34; size -= 2) {
+  for (let size = largest; size >= 34; size -= 2) {
     context.font = `700 ${size}px ${FONT_STACK}`;
     wrapped = wrap();
     if (wrapped.length <= 3) {
@@ -244,41 +282,163 @@ const taglineLines = (
   return { lines: wrapped, size: 34 };
 };
 
-/** The pills, wrapped to the column; returns where the last row ends. */
+/**
+ * The pills, smaller since the code took the column's foot: 36 px rather
+ * than 44, so two rows of them stand where one and a half did.
+ */
+const CHIP = {
+  height: 36,
+  padding: 15,
+  gap: 8,
+  font: `600 19px ${FONT_STACK}`,
+};
+
+interface IChipPlace {
+  text: string;
+  x: number;
+  y: number;
+  width: number;
+}
+
+/** Where the pills stand, wrapped to the column, and where the last row ends. */
+const placeChips = (
+  context: CanvasRenderingContext2D,
+  chips: readonly string[],
+  top: number,
+): { places: IChipPlace[]; bottom: number } => {
+  context.save();
+  context.font = CHIP.font;
+  let { x } = COLUMN;
+  let y = top;
+  const places = chips.map((text) => {
+    const width = context.measureText(text).width + CHIP.padding * 2;
+    if (x > COLUMN.x && x + width > COLUMN.x + COLUMN.width) {
+      x = COLUMN.x;
+      y += CHIP.height + CHIP.gap;
+    }
+    const place = { text, x, y, width };
+    x += width + CHIP.gap;
+    return place;
+  });
+  context.restore();
+  return { places, bottom: y + CHIP.height };
+};
+
 const drawChips = (
   context: CanvasRenderingContext2D,
   inks: IShareCardInks,
-  chips: readonly string[],
-  top: number,
-): number => {
-  const height = 44;
-  const padding = 18;
-  const gap = 10;
+  places: IChipPlace[],
+) => {
   context.save();
-  context.font = `600 22px ${FONT_STACK}`;
+  context.font = CHIP.font;
   context.textBaseline = 'middle';
-  let { x } = COLUMN;
-  let y = top;
-  chips.forEach((chip, index) => {
-    const width = context.measureText(chip).width + padding * 2;
-    if (x > COLUMN.x && x + width > COLUMN.x + COLUMN.width) {
-      x = COLUMN.x;
-      y += height + gap;
-    }
+  places.forEach(({ text, x, y, width }, index) => {
     const lit = index === 0;
     context.beginPath();
-    context.roundRect(x, y, width, height, height / 2);
+    context.roundRect(x, y, width, CHIP.height, CHIP.height / 2);
     context.fillStyle = 'rgba(4, 24, 32, 0.55)';
     context.fill();
     context.lineWidth = 1.5;
     context.strokeStyle = lit ? hexOf(inks.accent) : alphaOf(inks.light, 0.35);
     context.stroke();
     context.fillStyle = lit ? hexOf(inks.light) : CHIP_INK;
-    context.fillText(chip, x + padding, y + height / 2 + 1);
-    x += width + gap;
+    context.fillText(text, x + CHIP.padding, y + CHIP.height / 2 + 1);
   });
   context.restore();
-  return y + height;
+};
+
+/**
+ * The code, on its white plate at the column's foot, ringed in the accent's
+ * light as the pills are, so it reads as part of the card rather than a
+ * sticker on it. Returns the plate's edge.
+ */
+const drawCode = (
+  context: CanvasRenderingContext2D,
+  inks: IShareCardInks,
+  matrix: boolean[][],
+  top: number,
+): number => {
+  const side = (matrix.length + CODE.quiet * 2) * CODE.module;
+  const { x } = COLUMN;
+  context.save();
+  context.beginPath();
+  context.roundRect(x - 5, top - 5, side + 10, side + 10, 16);
+  context.lineWidth = 1.5;
+  context.strokeStyle = alphaOf(inks.light, 0.35);
+  context.stroke();
+  context.beginPath();
+  context.roundRect(x, top, side, side, 11);
+  context.fillStyle = '#ffffff';
+  context.fill();
+  context.fillStyle = CODE_INK;
+  const origin = CODE.quiet * CODE.module;
+  matrix.forEach((row, y) => {
+    row.forEach((dark, column) => {
+      if (dark) {
+        context.fillRect(
+          x + origin + column * CODE.module,
+          top + origin + y * CODE.module,
+          CODE.module,
+          CODE.module,
+        );
+      }
+    });
+  });
+  context.restore();
+  return side;
+};
+
+/**
+ * The words beside the code: "Support the work" over the site's address, as
+ * large as fits the room the code leaves, on two lines where one is too long.
+ */
+const drawCodeWords = (
+  context: CanvasRenderingContext2D,
+  inks: IShareCardInks,
+  support: string,
+  site: string,
+  left: number,
+  top: number,
+  side: number,
+) => {
+  const room = COLUMN.x + COLUMN.width - left;
+  context.save();
+  context.textBaseline = 'alphabetic';
+  let size = 28;
+  let lines = [support];
+  for (; size >= 20; size -= 2) {
+    context.font = `700 ${size}px ${FONT_STACK}`;
+    if (context.measureText(support).width <= room) {
+      break;
+    }
+  }
+  if (context.measureText(support).width > room) {
+    size = 22;
+    context.font = `700 ${size}px ${FONT_STACK}`;
+    const spaced = /\s/u.test(support);
+    const units = spaced ? support.split(/(\s+)/u) : Array.from(support);
+    lines = [''];
+    units.forEach((unit) => {
+      const last = lines.length - 1;
+      if (lines[last] && context.measureText(lines[last] + unit).width > room) {
+        lines.push(unit.trimStart());
+      } else {
+        lines[last] += unit;
+      }
+    });
+  }
+  const siteSize = 30;
+  const block = lines.length * size * 1.15 + 12 + siteSize;
+  let baseline = top + (side - block) / 2 + size;
+  context.fillStyle = INK;
+  lines.forEach((line) => {
+    context.fillText(line.trim(), left, baseline);
+    baseline += size * 1.15;
+  });
+  context.font = `700 ${siteSize}px ${FONT_STACK}`;
+  context.fillStyle = hexOf(inks.light);
+  context.fillText(site, left, baseline - size * 1.15 + 12 + siteSize);
+  context.restore();
 };
 
 /** The brand's word height; the logo and its gap follow the title bar's. */
@@ -316,32 +476,59 @@ export const drawFluidShareCard = (
     seed: 7,
   });
 
-  const { lines, size } = taglineLines(context, words.tagline);
-  const lineHeight = size * 1.1;
+  // The code's place is fixed at the column's foot; the line and the pills
+  // take what is above it, the line stepping down a size at a time until the
+  // pills end clear of the code.
+  const site = siteUrl.replace(/\/$/u, '');
+  const code = supportCodeOf(site);
+  const room = code ? code.top - CODE.gap - 5 : CARD_HEIGHT - 52 - 30 - 24;
+  const brandBottom = COLUMN.top + BRAND_WORD * (44 / 36);
+  const layoutFor = (largest: number) => {
+    const { lines, size } = taglineLines(context, words.tagline, largest);
+    const lineHeight = size * 1.1;
+    const firstBaseline = brandBottom + 40 + size * 0.8;
+    const taglineBottom =
+      firstBaseline + (lines.length - 1) * lineHeight + size * 0.25;
+    const chips = placeChips(context, words.chips, taglineBottom + 24);
+    return { lines, size, lineHeight, firstBaseline, chips };
+  };
+  let layout = layoutFor(54);
+  for (let largest = 52; largest >= 34 && layout.chips.bottom > room;) {
+    layout = layoutFor(largest);
+    largest -= 2;
+  }
+  const { lines, size, lineHeight, firstBaseline, chips } = layout;
   context.save();
   context.font = `700 ${size}px ${FONT_STACK}`;
   context.letterSpacing = `${-0.015 * size}px`;
   context.fillStyle = INK;
   context.textBaseline = 'alphabetic';
-  const brandBottom = COLUMN.top + BRAND_WORD * (44 / 36);
-  const firstBaseline = brandBottom + 40 + size * 0.8;
   lines.forEach((line, index) => {
     context.fillText(line, COLUMN.x, firstBaseline + index * lineHeight);
   });
   context.restore();
-  const taglineBottom =
-    firstBaseline + (lines.length - 1) * lineHeight + size * 0.25;
-  drawChips(context, inks, words.chips, taglineBottom + 28);
+  drawChips(context, inks, chips.places);
 
-  // Where to get it, the one thing on the card still read at a chat's 300px.
-  context.save();
-  context.font = `700 30px ${FONT_STACK}`;
-  context.fillStyle = hexOf(inks.light);
-  context.textBaseline = 'alphabetic';
-  context.fillText(
-    siteUrl.replace(/^https?:\/\//u, '').replace(/\/$/u, ''),
-    COLUMN.x,
-    CARD_HEIGHT - 52,
+  // Where to get it, the one thing on the card still read at a chat's 300px,
+  // beside the code that opens the page to support the work. A site too long
+  // to encode (a fork's) keeps the address alone, where it always stood.
+  const address = site.replace(/^https?:\/\//u, '');
+  if (!code) {
+    context.save();
+    context.font = `700 30px ${FONT_STACK}`;
+    context.fillStyle = hexOf(inks.light);
+    context.fillText(address, COLUMN.x, CARD_HEIGHT - 52);
+    context.restore();
+    return;
+  }
+  drawCode(context, inks, code.matrix, code.top);
+  drawCodeWords(
+    context,
+    inks,
+    words.support,
+    address,
+    code.wordsLeft,
+    code.top,
+    code.side,
   );
-  context.restore();
 };
