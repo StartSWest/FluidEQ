@@ -80,9 +80,26 @@ export const pinsLine = (pins: readonly ISoundPin[]): string =>
     .map((pin) => `@${WORDS[pin.kind]} "${cleanPinName(pin.name)}"`)
     .join('  ');
 
-/** A message with its pins ahead of the member's own words. */
-export const withPins = (pins: readonly ISoundPin[], text: string): string =>
-  pins.length === 0 ? text : `${pinsLine(pins)}\n\n${text}`.trim();
+/**
+ * What a draft starts from when it is a new preset: nothing. The word the
+ * member's choice travels as, and the `start_from` a draft answers it with.
+ */
+export const SOUND_NEW_START = 'new';
+
+/**
+ * A message with its pins ahead of the member's own words, and `@new`
+ * ahead of those when what they asked for is a new preset.
+ */
+export const withPins = (
+  pins: readonly ISoundPin[],
+  text: string,
+  isNew = false,
+): string => {
+  const line = [...(isNew ? [`@${SOUND_NEW_START}`] : []), pinsLine(pins)]
+    .filter(Boolean)
+    .join('  ');
+  return line ? `${line}\n\n${text}`.trim() : text;
+};
 
 /**
  * The `@word` being typed at the end of the box, without its `@`: what the

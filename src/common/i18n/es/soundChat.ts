@@ -129,6 +129,12 @@ const soundChat = {
   'soundChat.pin.searchGenre': 'Nombra un género…',
   'soundChat.pin.searchArtist': 'Nombra un artista…',
   'soundChat.pin.searchSound': 'Nombra el sonido…',
+  'soundChat.mode.label': 'De qué parte el borrador',
+  'soundChat.mode.new': 'Preset nuevo',
+  'soundChat.mode.tune': 'Ajustar lo que suena',
+  'soundChat.mode.newHint':
+    'Un preset nuevo, hecho desde cero para lo que nombres',
+  'soundChat.mode.tuneHint': 'Cambios sobre el sonido que suena ahora',
 } as const;
 
 export default soundChat;

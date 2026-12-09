@@ -130,6 +130,12 @@ const soundChat = {
   'soundChat.pin.searchGenre': 'ジャンル名を入力…',
   'soundChat.pin.searchArtist': 'アーティスト名を入力…',
   'soundChat.pin.searchSound': 'サウンドに名前を付ける…',
+  'soundChat.mode.label': '下書きの出発点',
+  'soundChat.mode.new': '新しいプリセット',
+  'soundChat.mode.tune': '再生中の音を調整',
+  'soundChat.mode.newHint':
+    '指定した参考に合わせて、ゼロから作る新しいプリセット',
+  'soundChat.mode.tuneHint': '今再生中の音への変更',
 } as const;
 
 export default soundChat;

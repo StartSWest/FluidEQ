@@ -129,6 +129,11 @@ const soundChat = {
   'soundChat.pin.searchGenre': '장르 이름…',
   'soundChat.pin.searchArtist': '아티스트 이름…',
   'soundChat.pin.searchSound': '사운드 이름…',
+  'soundChat.mode.label': '초안의 출발점',
+  'soundChat.mode.new': '새 프리셋',
+  'soundChat.mode.tune': '재생 중인 소리 조정',
+  'soundChat.mode.newHint': '말한 기준에 맞춰 처음부터 만드는 새 프리셋',
+  'soundChat.mode.tuneHint': '지금 재생 중인 소리에 대한 변경',
 } as const;
 
 export default soundChat;

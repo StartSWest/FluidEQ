@@ -20,7 +20,9 @@ import {
   useLiveAudioControl,
   useLiveAudioFrames,
 } from '../audio/LiveAudioContext';
+import { SOUND_NEW_START } from '../../common/soundChat/soundPins';
 import {
+  NONE_CHAIN_ID,
   dspPresetName,
   resolveDspPreset,
   resolveDspPresetCurve,
@@ -128,7 +130,16 @@ const SoundChatResponder = () => {
       typeof raw.start_from === 'string' ? raw.start_from : undefined;
     let start = { settings: readDspSettings(), curve: heardCurve(layers) };
     let from: string | undefined;
-    if (fromId !== undefined) {
+    if (fromId === SOUND_NEW_START) {
+      // A new preset starts from a rack with nothing in it and no curve.
+      // None is that rack switched off; a draft is one that plays.
+      const clean = resolveDspPreset(NONE_CHAIN_ID, readDspSettings());
+      if (!clean) {
+        return no('A new preset cannot be started here.');
+      }
+      from = t('soundChat.mode.new');
+      start = { settings: { ...clean, enabled: true }, curve: undefined };
+    } else if (fromId !== undefined) {
       const settings = resolveDspPreset(fromId, readDspSettings());
       const factory = DSP_PRESETS.find((preset) => preset.id === fromId);
       from =

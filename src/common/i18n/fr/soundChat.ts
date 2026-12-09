@@ -137,6 +137,12 @@ const soundChat = {
   'soundChat.pin.searchGenre': 'Nommez un genre…',
   'soundChat.pin.searchArtist': 'Nommez un artiste…',
   'soundChat.pin.searchSound': 'Nommez le son…',
+  'soundChat.mode.label': 'D’où part le brouillon',
+  'soundChat.mode.new': 'Nouveau préréglage',
+  'soundChat.mode.tune': 'Ajuster ce qui joue',
+  'soundChat.mode.newHint':
+    'Un nouveau préréglage, construit de zéro pour ce que vous nommez',
+  'soundChat.mode.tuneHint': 'Des changements sur le son qui joue maintenant',
 } as const;
 
 export default soundChat;

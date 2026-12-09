@@ -121,7 +121,7 @@ const SPECS: Record<TSoundTool, TSpec> = {
   try_draft: {
     name: 'try_draft',
     title: 'Put a draft on',
-    description: `Puts a draft on for the member to hear; it saves nothing. Over the profile playing, or over a preset named in start_from. curve replaces the Curve whole: a list of bands {type: peak | low_shelf | high_shelf, hz, db, q, why}. filters changes only the values named, filter by filter (${SOUND_FILTERS.join(', ')}), with the names read_sound uses; why gives one line a filter. With check_on (a Library song's id) the draft is first played through that song unheard, and is refused, with the figures, if it peaks over -1.0 dBTP or moves the loudness by more than 1 LU.`,
+    description: `Puts a draft on for the member to hear; it saves nothing. Over the profile playing, over a preset named in start_from, or as a new preset built from nothing with start_from "new" (an empty rack and no curve: everything the sound needs is in this draft). curve replaces the Curve whole: a list of bands {type: peak | low_shelf | high_shelf, hz, db, q, why}. filters changes only the values named, filter by filter (${SOUND_FILTERS.join(', ')}), with the names read_sound uses; why gives one line a filter. With check_on (a Library song's id) the draft is first played through that song unheard, and is refused, with the figures, if it peaks over -1.0 dBTP or moves the loudness by more than 1 LU.`,
     inputSchema: {
       type: 'object',
       properties: {
@@ -132,7 +132,8 @@ const SPECS: Record<TSoundTool, TSpec> = {
         },
         start_from: {
           type: 'string',
-          description: 'A preset id from list_presets to build on.',
+          description:
+            'A preset id from list_presets to build on, or "new" for a new preset from nothing.',
         },
         curve: { type: 'array', items: { type: 'object' } },
         filters: { type: 'object' },

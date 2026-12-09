@@ -126,6 +126,11 @@ const soundChat = {
   'soundChat.pin.searchGenre': '说出一种流派…',
   'soundChat.pin.searchArtist': '说出一位艺人…',
   'soundChat.pin.searchSound': '给声音起个名字…',
+  'soundChat.mode.label': '草稿从哪里开始',
+  'soundChat.mode.new': '新建预设',
+  'soundChat.mode.tune': '调整正在播放的',
+  'soundChat.mode.newHint': '按你说的参考，从零开始做一个新预设',
+  'soundChat.mode.tuneHint': '在当前播放的声音上做改动',
 } as const;
 
 export default soundChat;

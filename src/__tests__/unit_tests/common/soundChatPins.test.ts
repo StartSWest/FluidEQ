@@ -56,6 +56,17 @@ describe('the pins of a message', () => {
     expect(withPins([], 'just words')).toBe('just words');
   });
 
+  it('follow @new when what is asked for is a new preset', () => {
+    expect(withPins([], 'a warm seventies sound', true)).toBe(
+      '@new\n\na warm seventies sound',
+    );
+    expect(
+      withPins([{ kind: 'genre', name: 'Dub' }], 'for my speakers', true),
+    ).toBe('@new  @genre "Dub"\n\nfor my speakers');
+    // Unasked, a message is the member's words and nothing else.
+    expect(withPins([], 'less bass', false)).toBe('less bass');
+  });
+
   it('cannot end their own quotes or run over a line', () => {
     expect(pinsLine([{ kind: 'sound', name: 'the "big"\nroom' }])).toBe(
       '@sound "the \'big\' room"',

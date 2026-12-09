@@ -20,7 +20,9 @@ import {
  * measurement has got.
  */
 
-export interface ISoundChatState {
+export type TSoundStart = 'new' | 'tune';
+
+interface ISoundChatState {
   /** The chat is in the sound panel, in place of the output's cards. */
   open: boolean;
   /** Counts each press of the DSP page's key, so the panel can come out. */
@@ -33,6 +35,12 @@ export interface ISoundChatState {
   savedAs?: string;
   /** The references pinned to the message being written. */
   pins: readonly ISoundPin[];
+  /**
+   * What the next draft starts from, once the member has said: a new preset
+   * made from nothing, or the sound that is playing. Unsaid, it follows what
+   * plays (`SoundStartPick.tsx`).
+   */
+  start?: TSoundStart;
   /** A song being measured, or the output being listened to. */
   progress?: ISoundProgress & { live?: boolean };
 }
@@ -118,6 +126,8 @@ export const pinSoundReference = (pin: ISoundPin) =>
 
 export const unpinSoundReference = (pin: ISoundPin) =>
   set({ pins: state.pins.filter((one) => !samePin(one, pin)) });
+
+export const setSoundStart = (start: TSoundStart) => set({ start });
 
 /** The message went: its pins went with it. */
 export const clearSoundPins = () => set({ pins: [] });

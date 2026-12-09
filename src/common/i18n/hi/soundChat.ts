@@ -130,6 +130,11 @@ const soundChat = {
   'soundChat.pin.searchGenre': 'कोई शैली बताइए…',
   'soundChat.pin.searchArtist': 'कोई कलाकार बताइए…',
   'soundChat.pin.searchSound': 'ध्वनि को नाम दीजिए…',
+  'soundChat.mode.label': 'ड्राफ़्ट कहाँ से शुरू होता है',
+  'soundChat.mode.new': 'नया प्रीसेट',
+  'soundChat.mode.tune': 'जो बज रहा है उसे ट्यून करें',
+  'soundChat.mode.newHint': 'आप जो बताएँ उसके लिए शून्य से बना नया प्रीसेट',
+  'soundChat.mode.tuneHint': 'अभी बज रही ध्वनि में बदलाव',
 } as const;
 
 export default soundChat;

@@ -130,6 +130,12 @@ const soundChat = {
   'soundChat.pin.searchGenre': 'Назовите жанр…',
   'soundChat.pin.searchArtist': 'Назовите исполнителя…',
   'soundChat.pin.searchSound': 'Назовите звук…',
+  'soundChat.mode.label': 'С чего начинается черновик',
+  'soundChat.mode.new': 'Новый пресет',
+  'soundChat.mode.tune': 'Настроить текущий',
+  'soundChat.mode.newHint':
+    'Новый пресет, собранный с нуля под то, что вы назовёте',
+  'soundChat.mode.tuneHint': 'Изменения звука, который играет сейчас',
 } as const;
 
 export default soundChat;
