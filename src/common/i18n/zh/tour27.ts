@@ -1,0 +1,123 @@
+// 2.7 新功能（`renderer/components/featureTour/release27.tsx`）。
+const tour27 = {
+  'tour.v27.gaming.name': '分享游戏配置',
+  'tour.v27.gaming.subtitle': '精选、社区和“分享”菜单',
+  'tour.v27.gaming.kicker': '游戏实验室 · 分享',
+  'tour.v27.gaming.title': '像预设一样分享游戏配置',
+  'tour.v27.gaming.lead':
+    '游戏实验室汇集了 FluidEQ 精选的配置和其他成员分享的配置。先在你的游戏里试听，再决定是否保留；你自己的配置可以用链接、论坛帖子或文件分享出去。',
+  'tour.v27.gaming.point1':
+    '正在你玩的游戏里试听一个配置：“用于”会保留它，“停止试听”让游戏恢复原样。',
+  'tour.v27.gaming.point2':
+    '精选：FluidEQ 挑选的配置，每个都有自己的曲线、游戏滤镜和适用的游戏。',
+  'tour.v27.gaming.point3':
+    '你的每个配置都有“分享”：在社区中展示、发布到论坛、复制链接或导出为文件。',
+  'tour.v27.gaming.open': '打开游戏实验室',
+
+  'tour.v27.output.name': '输出自带的效果',
+  'tour.v27.output.subtitle': '关闭耳机厂商的效果',
+  'tour.v27.output.kicker': '输出 · 自带效果',
+  'tour.v27.output.title': '你的耳机上只留 FluidEQ，随你选',
+  'tour.v27.output.lead':
+    '很多耳机和声卡会在 FluidEQ 旁边运行厂商自己的效果。“输出”卡片会列出它们的名称，一个开关就能全部关闭，还会显示 Windows 空间音效的名称。',
+  'tour.v27.output.point1':
+    '一个开关关闭厂商的效果，只需一次 Windows 授权，并能原样恢复。',
+  'tour.v27.output.point2':
+    '设备内部或厂商应用里运行的处理也会说明，因为 Windows 的任何开关都管不到那里。',
+  'tour.v27.output.point3':
+    '此输出上的 Windows 空间音效及其名称，并可直接前往 Windows 的“声音”页面。',
+  'tour.v27.output.open': '打开均衡器',
+
+  'tour.v27.mic.name': '麦克风：在 Windows 中',
+  'tour.v27.mic.subtitle': 'Windows 如何处理你的麦克风',
+  'tour.v27.mic.kicker': '麦克风 · 在 WINDOWS 中',
+  'tour.v27.mic.title': '看看 Windows 对你的麦克风做了什么',
+  'tour.v27.mic.lead':
+    '“麦克风”标签页现在会读取 Windows 自己对麦克风做的事，从驱动里的增益到正在录音的应用，并告诉你需要留意什么。',
+  'tour.v27.mic.point1':
+    '当 Windows 里有东西影响你的声音时，侧栏最后一行会亮起。',
+  'tour.v27.mic.point2':
+    'Windows 做的每件事各占一行：通话默认麦克风、增益、正在录音的应用、通话时压低其他声音。',
+  'tour.v27.mic.point3':
+    '只读取，从不更改：Windows 的声音设置一键可达，“重新查看”会重新读取。',
+  'tour.v27.mic.open': '打开“麦克风”',
+
+  'tour.v27.library.name': '媒体库菜单',
+  'tour.v27.library.subtitle': '右键菜单和可调宽度的列',
+  'tour.v27.library.kicker': '媒体库',
+  'tour.v27.library.title': '右键点播放列表，拖动列宽',
+  'tour.v27.library.lead':
+    '“接下来播放”和每个播放列表都有右键菜单，完整窗口和迷你播放器里都有；列表的每一列都可以调宽或调窄。',
+  'tour.v27.library.point1':
+    '播放列表的菜单：播放、加入“接下来播放”、重命名或删除。',
+  'tour.v27.library.point2':
+    '拖动列标题的边缘，只有这一列会变宽；需要时表格可以横向滚动。',
+  'tour.v27.library.point3':
+    '“接下来播放”里的歌曲也有菜单：播放、加星标、在资源管理器中显示或移出。',
+  'tour.v27.library.open': '打开媒体库',
+
+  'tour.v27.also': '2.7 的其他新功能',
+  'tour.v27.also.curve':
+    '统一的“曲线”滤镜：预设或游戏的音色在 DSP 页面和游戏实验室里都有自己的卡片，随时可以重新塑形。',
+  'tour.v27.also.denoise':
+    '降噪会去掉每个配置承诺去掉的嘶声，咔嗒声修复也不再自己制造咔嗒声。',
+  'tour.v27.also.normalizer':
+    '当歌曲借用自己的效果链时，标准化、交叉淡化和母带保持开启。',
+  'tour.v27.also.search':
+    '每个预设搜索都能找到你想要的：输入“jpop”就能找到 J-pop。',
+  'tour.v27.also.library':
+    '媒体库会回到你离开时的确切位置，正在播放的歌曲也能立即写入新标签。',
+  'tour.v27.also.seek':
+    '在进度条外松开鼠标也会跳到松开的位置；交叉淡化不再每隔一首跳过一首。',
+
+  'tour.v27.grid.name': '贴合网格的图表场景',
+  'tour.v27.grid.subtitle': '每个频率都在它的线上',
+  'tour.v27.grid.kicker': '场景 · 网格',
+  'tour.v27.grid.title': '图表场景立在均衡器的网格上',
+  'tour.v27.grid.lead':
+    '绘制频谱的场景会把每个频率放在网格中属于它的那条线上，波形升到最高时正好到 0 dB。发布前会先检查这一点。',
+  'tour.v27.grid.point1': '图表上的场景，每个频率都落在图表为它画的那条线上。',
+  'tour.v27.grid.point2':
+    '网格与刻度：八个音和三个电平，各自标在场景画出它的位置。',
+  'tour.v27.grid.point3': '检查发现的问题，用你的语言说明，之后场景才能发布。',
+  'tour.v27.grid.open': '打开“场景”',
+
+  'tour.v27.favourites.name': '收藏',
+  'tour.v27.favourites.subtitle': '每个样式和场景都有星标',
+  'tour.v27.favourites.kicker': '场景 · 外观',
+  'tour.v27.favourites.title': '把喜爱的外观放进“收藏”',
+  'tour.v27.favourites.lead':
+    '外观选择器里的每个样式和场景，包括你自己的，都有一颗星。加星后，它就在“收藏”里等你，只保存在这台电脑上。',
+  'tour.v27.favourites.point1': '“全部”下方的“收藏”汇集所有加了星的外观。',
+  'tour.v27.favourites.point2': '外观的星标，加星后一直亮着。',
+  'tour.v27.favourites.point3':
+    '“新增和更新”现在用闪光图标，星标只代表一种意思。',
+  'tour.v27.favourites.open': '打开图表',
+
+  'tour.v27.studio.name': '更简单的工作室',
+  'tour.v27.studio.subtitle': '为图表场景而生',
+  'tour.v27.studio.kicker': '工作室',
+  'tour.v27.studio.title': '更简单的工作室，为图表而生',
+  'tour.v27.studio.lead':
+    '编辑模式已移除：AI、“代码”标签和“调整”负责一切。工作室的 AI 是 FluidEQ 的图表专家，你要什么它就做什么。',
+  'tour.v27.studio.point1': '你的项目，以及当前在其中的位置：“3 / 23”。',
+  'tour.v27.studio.point2':
+    '舞台的操作条，刻度从这里打开；Ctrl+G 显示或隐藏舞台的网格。',
+  'tour.v27.studio.point3':
+    '图表的频率范围和斜率，与图表“视图”菜单是同一个设置。',
+  'tour.v27.studio.open': '打开“场景”',
+
+  'tour.v27.alsoScenes': '2.7 的其他新功能',
+  'tour.v27.alsoScenes.slope':
+    '场景会听到图表的斜率：“视图”菜单中的“分析器斜率”会倾斜每个场景听到的频谱。',
+  'tour.v27.alsoScenes.editor':
+    '样式编辑器只显示样式用到的设置，声谱图也能使用纹理和图片。',
+  'tour.v27.alsoScenes.words':
+    '3D 世界里可以放文字，使用 FluidEQ 自带的六种字体。',
+  'tour.v27.alsoScenes.undo':
+    '在“调整”里刚点过“重置”时，“撤销”能放回原来的内容，包括 AI 做的修改。',
+  'tour.v27.alsoScenes.wallpapers':
+    '桌面背景现在在 FluidWallpapers 中：“想把场景放到桌面上？”会在那里打开这个场景。',
+} as const;
+
+export default tour27;

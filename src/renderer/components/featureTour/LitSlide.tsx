@@ -5,7 +5,7 @@ import type { TranslationKey } from '../../../common/i18n';
 import { useTranslation } from '../../utils/I18nContext';
 
 /**
- * Every 2.6 slide but the first: look A, the one Ivan picked on 2026-11-25
+ * Every 2.6 slide but the first, and every 2.7 slide: look A, the one Ivan picked on 2026-11-25
  * ("A"): the words on one line over a large live picture of the real page,
  * and three numbered points under it whose numbers stand on the parts of
  * the picture they name (`TourLiveFigure`'s marks).
@@ -23,7 +23,14 @@ export type TLitPrefix =
   | 'tour.v26.looks'
   | 'tour.v26.colours'
   | 'tour.v26.plus'
-  | 'tour.v26.publish';
+  | 'tour.v26.publish'
+  | 'tour.v27.gaming'
+  | 'tour.v27.output'
+  | 'tour.v27.mic'
+  | 'tour.v27.library'
+  | 'tour.v27.grid'
+  | 'tour.v27.favourites'
+  | 'tour.v27.studio';
 
 const POINTS = [1, 2, 3] as const;
 

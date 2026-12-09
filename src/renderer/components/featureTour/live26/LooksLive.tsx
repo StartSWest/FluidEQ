@@ -7,6 +7,8 @@ import { getSelectableLooks, useGraphPalette } from '../../../utils/graphStyle';
 import { useTranslation } from '../../../utils/I18nContext';
 
 const nothing = () => undefined;
+/** No look starred: the picture never shows this computer's own stars. */
+const NO_STARS: readonly string[] = [];
 
 /**
  * The look picker open on its Animated looks, each on its shipped still as
@@ -43,6 +45,7 @@ export default function LooksLive() {
         onView={nothing}
         onChoose={nothing}
         searchRef={searchRef}
+        starred={NO_STARS}
       />
     </div>
   );

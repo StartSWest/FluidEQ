@@ -1,6 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { micProfileSettings } from '../../../../common/mic/micProfiles';
 import MenuIcon from '../../../icons/MenuIcon';
 import MicStage from '../../../mic/MicStage';
@@ -36,6 +36,30 @@ const nothing = () => undefined;
  * and a picture of a page writes nothing a reset would have to find.
  */
 export default function MicLive() {
+  return <MicPageLive stage={STAGE} />;
+}
+
+interface IMicPageLiveProps {
+  /** The stage open on the rail. */
+  stage: TMicStage;
+  /**
+   * The card the page shows for it, where it is not one of the rack's
+   * (`MicStage`): the mic's own effects (2.7's What's New).
+   */
+  card?: ReactNode;
+  /** The own-effects row's mark: how many things in Windows spoil the voice. */
+  ownWarnings?: number;
+  /** The mic's own effects, running beside the engine. */
+  ownOn?: boolean;
+}
+
+/** The Mic tab around one stage, on the made-up voice. */
+export function MicPageLive({
+  stage,
+  card,
+  ownWarnings = 0,
+  ownOn = false,
+}: IMicPageLiveProps) {
   const { t } = useTranslation();
   const latest = useRef<IMicLevel | undefined>(undefined);
   const history = useRef<IMicLevel[]>([]);
@@ -80,7 +104,7 @@ export default function MicLive() {
       >
         <MicStageRail
           heading={MIC_NAME}
-          active={STAGE}
+          active={stage}
           settings={SETTINGS}
           onSelect={nothing}
           onToggle={nothing}
@@ -88,9 +112,9 @@ export default function MicLive() {
           delays={{ denoise: 10, maximizer: 2 }}
           latest={latest}
           live
-          ownEffects={{ on: false, available: true }}
+          ownEffects={{ on: ownOn, available: true }}
           onOwnToggle={nothing}
-          ownWarnings={0}
+          ownWarnings={ownWarnings}
         />
       </StudioRail>
       <div className="mic-page__main">
@@ -143,17 +167,21 @@ export default function MicLive() {
             />
           </div>
         </header>
-        <MicStage
-          stage={STAGE}
-          settings={SETTINGS}
-          isSystemWide
-          lowCutKept={undefined}
-          onPatch={nothing}
-          onCommit={nothing}
-          onSwitchLowCut={nothing}
-          latest={latest}
-          live
-        />
+        {card ? (
+          <div className="mic-stage dsp-stage">{card}</div>
+        ) : (
+          <MicStage
+            stage={stage}
+            settings={SETTINGS}
+            isSystemWide
+            lowCutKept={undefined}
+            onPatch={nothing}
+            onCommit={nothing}
+            onSwitchLowCut={nothing}
+            latest={latest}
+            live
+          />
+        )}
       </div>
     </div>
   );

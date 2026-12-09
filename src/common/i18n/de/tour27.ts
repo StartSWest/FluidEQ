@@ -1,0 +1,129 @@
+// Neu in 2.7 (`renderer/components/featureTour/release27.tsx`).
+const tour27 = {
+  'tour.v27.gaming.name': 'Gaming-Profile teilen',
+  'tour.v27.gaming.subtitle': 'Empfohlen, Community und ein Teilen-Menü',
+  'tour.v27.gaming.kicker': 'GAMING-LABOR · TEILEN',
+  'tour.v27.gaming.title': 'Gaming-Profile, geteilt wie Presets',
+  'tour.v27.gaming.lead':
+    'Das Gaming-Labor sammelt die Profile, die FluidEQ auswählt, und die, die andere Mitglieder teilen. Probieren Sie eines in Ihrem Spiel aus, bevor Sie es behalten, und teilen Sie Ihre eigenen per Link, Forenbeitrag oder Datei.',
+  'tour.v27.gaming.point1':
+    'Ein Profil wird im laufenden Spiel ausprobiert: Nutzen behält es, Ausprobieren beenden stellt das Spiel wieder her, wie es war.',
+  'tour.v27.gaming.point2':
+    'Empfohlen: Profile, die FluidEQ auswählt, jedes mit seiner Kurve, seinem Spielfilter und den Spielen, für die es gemacht ist.',
+  'tour.v27.gaming.point3':
+    'Teilen bei jedem Ihrer Profile: In der Community zeigen, Im Forum posten, Link kopieren oder In eine Datei exportieren.',
+  'tour.v27.gaming.open': 'Gaming-Labor öffnen',
+
+  'tour.v27.output.name': 'Die eigenen Effekte einer Ausgabe',
+  'tour.v27.output.subtitle': 'Effekte des Headset-Herstellers ausschalten',
+  'tour.v27.output.kicker': 'AUSGABE · EIGENE EFFEKTE',
+  'tour.v27.output.title': 'Nur FluidEQ auf Ihrem Headset, wenn Sie möchten',
+  'tour.v27.output.lead':
+    'Viele Headsets und Soundkarten lassen neben FluidEQ die Effekte ihres Herstellers laufen. Die Karte Ausgabe nennt sie, schaltet sie mit einem Schalter aus und nennt auch den Raumklang von Windows.',
+  'tour.v27.output.point1':
+    'Ein Schalter schaltet die Effekte des Herstellers aus, mit einer Windows-Berechtigung, und stellt sie genau so wieder her, wie sie waren.',
+  'tour.v27.output.point2':
+    'Was im Gerät selbst oder in der App seines Herstellers läuft, wird ebenfalls genannt, denn kein Schalter in Windows erreicht es.',
+  'tour.v27.output.point3':
+    'Der Raumklang von Windows auf dieser Ausgabe, mit Namen, und der Weg zur Sound-Seite von Windows.',
+  'tour.v27.output.open': 'EQ öffnen',
+
+  'tour.v27.mic.name': 'Mikrofon: in Windows',
+  'tour.v27.mic.subtitle': 'Was Windows mit Ihrem Mikrofon macht',
+  'tour.v27.mic.kicker': 'MIKROFON · IN WINDOWS',
+  'tour.v27.mic.title': 'Sehen Sie, was Windows mit Ihrem Mikrofon macht',
+  'tour.v27.mic.lead':
+    'Der Tab Mikrofon liest jetzt, was Windows selbst rund um Ihr Mikrofon tut, von einer Verstärkung im Treiber bis zu den Apps, die es aufnehmen, und sagt, worauf Sie achten sollten.',
+  'tour.v27.mic.point1':
+    'Die letzte Zeile der Leiste leuchtet auf, wenn etwas in Windows Ihre Stimme verdirbt.',
+  'tour.v27.mic.point2':
+    'Eine Zeile für alles, was Windows tut: das Standardmikrofon für Anrufe, eine Verstärkung, die Apps, die aufnehmen, Anrufe, die andere Töne leiser stellen.',
+  'tour.v27.mic.point3':
+    'Nur gelesen, nie geändert: Die Soundeinstellungen von Windows sind einen Klick entfernt, und Erneut nachsehen liest alles neu.',
+  'tour.v27.mic.open': 'Mikrofon öffnen',
+
+  'tour.v27.library.name': 'Menüs der Bibliothek',
+  'tour.v27.library.subtitle': 'Rechtsklickmenüs und Spalten nach Maß',
+  'tour.v27.library.kicker': 'BIBLIOTHEK',
+  'tour.v27.library.title': 'Rechtsklick auf eine Playlist, eine Spalte ziehen',
+  'tour.v27.library.lead':
+    'Als Nächstes und jede Playlist haben ein Rechtsklickmenü, im ganzen Fenster wie im kompakten Player, und jede Spalte der Liste lässt sich breiter oder schmaler machen.',
+  'tour.v27.library.point1':
+    'Das Menü einer Playlist: abspielen, zu Als Nächstes hinzufügen, umbenennen oder löschen.',
+  'tour.v27.library.point2':
+    'Ziehen Sie den Rand einer Spaltenüberschrift, und nur diese Spalte wird breiter; die Tabelle scrollt seitlich, wenn nötig.',
+  'tour.v27.library.point3':
+    'Auch die Songs in Als Nächstes haben ein Menü: abspielen, mit Stern markieren, im Explorer zeigen oder herausnehmen.',
+  'tour.v27.library.open': 'Bibliothek öffnen',
+
+  'tour.v27.also': 'Außerdem in 2.7',
+  'tour.v27.also.curve':
+    'Ein einziger Kurvenfilter: Der Klang eines Presets oder Spiels hat eine eigene Karte auf der DSP-Seite und im Gaming-Labor, bereit zum Umformen.',
+  'tour.v27.also.denoise':
+    'Die Rauschentfernung nimmt das Rauschen, das jedes Profil verspricht, und der Klick-Reparierer fügt keine Klicks mehr hinzu.',
+  'tour.v27.also.normalizer':
+    'Normalisierung, Überblendung und Master bleiben eingeschaltet, wenn ein Song sein eigenes Rack leiht.',
+  'tour.v27.also.search':
+    'Jede Preset-Suche findet, was Sie meinen: „jpop“ findet J-Pop.',
+  'tour.v27.also.library':
+    'Die Bibliothek kommt genau dort zurück, wo Sie sie verlassen haben, und der laufende Song bekommt neue Tags sofort.',
+  'tour.v27.also.seek':
+    'Eine außerhalb losgelassene Positionsleiste springt dorthin, wo Sie losgelassen haben, und die Überblendung überspringt nicht mehr jeden zweiten Song.',
+
+  'tour.v27.grid.name': 'Diagrammszenen im Raster',
+  'tour.v27.grid.subtitle': 'Jede Frequenz auf ihrer Linie',
+  'tour.v27.grid.kicker': 'SZENEN · IM RASTER',
+  'tour.v27.grid.title': 'Diagrammszenen stehen auf dem Raster des EQ',
+  'tour.v27.grid.lead':
+    'Eine Szene, die das Spektrum zeichnet, legt jede Frequenz auf ihre eigene Rasterlinie und erreicht 0 dB bei voller Wellenhöhe. Veröffentlichen prüft das, bevor die Szene hinausgeht.',
+  'tour.v27.grid.point1':
+    'Die Szene im Diagramm, jede Frequenz auf der Linie, die das Diagramm für sie hat.',
+  'tour.v27.grid.point2':
+    'Raster und Skala: acht Töne und drei Pegel, jeder dort markiert, wo die Szene ihn gezeichnet hat.',
+  'tour.v27.grid.point3':
+    'Was die Prüfung gefunden hat, in Ihrer Sprache, bevor die Szene veröffentlicht werden kann.',
+  'tour.v27.grid.open': 'Szenen öffnen',
+
+  'tour.v27.favourites.name': 'Favoriten',
+  'tour.v27.favourites.subtitle': 'Ein Stern an jedem Stil und jeder Szene',
+  'tour.v27.favourites.kicker': 'SZENEN · DARSTELLUNGEN',
+  'tour.v27.favourites.title':
+    'Behalten Sie Ihre liebsten Darstellungen in Favoriten',
+  'tour.v27.favourites.lead':
+    'Jeder Stil und jede Szene in der Auswahl der Darstellungen, Ihre eigenen eingeschlossen, hat einen Stern. Mit Stern wartet sie in Favoriten, gespeichert auf diesem Computer.',
+  'tour.v27.favourites.point1':
+    'Favoriten, unter Alles, sammelt jede Darstellung mit Stern.',
+  'tour.v27.favourites.point2':
+    'Der Stern einer Darstellung, der leuchtet, solange sie markiert ist.',
+  'tour.v27.favourites.point3':
+    'Neu und aktualisiert trägt jetzt ein Funkeln, damit der Stern nur eines bedeutet.',
+  'tour.v27.favourites.open': 'Diagramm öffnen',
+
+  'tour.v27.studio.name': 'Ein einfacheres Studio',
+  'tour.v27.studio.subtitle': 'Für Diagrammszenen gemacht',
+  'tour.v27.studio.kicker': 'STUDIO',
+  'tour.v27.studio.title': 'Ein einfacheres Studio, für das Diagramm gemacht',
+  'tour.v27.studio.lead':
+    'Der Bearbeitungsmodus ist weg: Die KI, der Tab Code und Abstimmen erledigen die Arbeit. Die KI des Studios ist FluidEQs Spezialistin für Diagramme und baut, was Sie sich wünschen.',
+  'tour.v27.studio.point1':
+    'Ihre Projekte und wo Sie unter ihnen stehen: „3 von 23“.',
+  'tour.v27.studio.point2':
+    'Die Platte der Bühne, an der sich die Skala öffnet; Strg+G zeigt und verbirgt das Raster der Bühne.',
+  'tour.v27.studio.point3':
+    'Frequenzbereich und Neigung des Diagramms, dieselbe Einstellung wie im Menü Ansicht des Diagramms.',
+  'tour.v27.studio.open': 'Szenen öffnen',
+
+  'tour.v27.alsoScenes': 'Außerdem in 2.7',
+  'tour.v27.alsoScenes.slope':
+    'Szenen hören die Neigung des Diagramms: Die Analyzer-Neigung im Menü Ansicht kippt, was jede Szene hört.',
+  'tour.v27.alsoScenes.editor':
+    'Der Stil-Editor zeigt nur, was ein Stil nutzt, und das Spektrogramm nimmt Texturen und Bilder an.',
+  'tour.v27.alsoScenes.words':
+    'Schrift in 3D-Welten, in sechs Schriftarten, die FluidEQ mitbringt.',
+  'tour.v27.alsoScenes.undo':
+    'Direkt nach einem Zurücksetzen in Abstimmen holt Rückgängig zurück, was da war, auch die Arbeit der KI.',
+  'tour.v27.alsoScenes.wallpapers':
+    'Desktop-Hintergründe leben jetzt in FluidWallpapers: „Eine Szene auf dem Desktop?“ öffnet die Szene dort.',
+} as const;
+
+export default tour27;

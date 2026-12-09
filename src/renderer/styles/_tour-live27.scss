@@ -1,0 +1,112 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+@use 'color' as *;
+@use 'theme' as *;
+
+// *** 2.7's drawings' own room *********************************************
+//
+// Each live drawing is a page laid out at a fixed size (`release27.tsx`,
+// `release27Visuals.tsx`); these give the pages the room their window would
+// and place what a drawing draws instead of the reader's (a menu that hangs
+// off a press, a scene's still behind the graph).
+
+// The Gaming Lab's profiles page, with the trying bar over it as the Lab
+// stands it, and room on the left for the numbers beside its parts.
+.tour-live27-gaming {
+  display: grid;
+  padding: 14px 16px 16px 34px;
+  background: $surface-panel;
+  gap: 12px;
+}
+
+// The menu hangs off the playlist it was opened on (`LibraryMenusLive`
+// measures where that row is), over the page, as `AnchoredMenu` stands it
+// over the window.
+.tour-live27-library {
+  position: relative;
+}
+
+.tour-live27-library__anchor {
+  position: absolute;
+  z-index: 2;
+  transform: translateY(-100%);
+}
+
+// The graph's card over a scene's still, and Publish's section under it.
+.tour-live27-grid {
+  display: grid;
+  padding: 16px 16px 16px 34px;
+  background: $surface-panel;
+  gap: 18px;
+}
+
+.tour-live27-grid__graph {
+  position: relative;
+  overflow: hidden;
+  border-radius: $radius-m;
+}
+
+.tour-live27-grid__scene {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+}
+
+// The dialog's section stands alone here: its frame's own rules give it no
+// rule above, and the dialog's padding is the drawing's.
+.tour-live27-grid__publish {
+  padding: 0;
+  border: 0;
+}
+
+// Featured beside Yours, on one row: two shared profiles, then one of the
+// listener's own, so the page reads at the slide's width.
+.tour-live27-gaming__row {
+  align-items: start;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+
+  > :first-child .gaming-profiles__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  > :last-child .gaming-profiles__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// The project picker over the stage, and the plate's scale list open beside
+// it, standing where it would hang from the plate's button.
+.tour-live27-studio {
+  display: grid;
+  align-items: end;
+  padding: 36px 16px 16px 24px;
+  background: $surface-panel;
+  gap: 40px;
+  grid-template-columns: 520px max-content;
+}
+
+.tour-live27-studio__bench {
+  display: grid;
+  gap: 12px;
+
+  .studio-stage__well {
+    height: 250px;
+  }
+}
+
+.graph-view-menu.studio-scale-menu.tour-live27-studio__menu {
+  position: static;
+
+  .studio-scale-menu__list {
+    position: static;
+  }
+}
+
+// The sound panel's Output card, read from its own effects down: the panel
+// scrolls inside the slide's column (`OutputLive`), as it does beside the EQ.
+.tour-live27-output {
+  height: 560px;
+  overflow: hidden;
+}

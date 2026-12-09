@@ -37,6 +37,14 @@ const VISUALS = [
   'studio-watch',
   'studio-makers',
   'studio-code',
+  // 2.6's and 2.7's, in the Scenes tab's own.
+  'plus-26',
+  'looks-26',
+  'publish-26',
+  'colours-26',
+  'grid-27',
+  'favourites-27',
+  'studio-27',
   // The maker's note at the end of the Visualizers' own; the sound's has a
   // copy of its own, 'support-the-work' (Ivan, 2026-12-08).
   'support-the-work-visuals',
@@ -51,6 +59,8 @@ const VERSIONS = [
   '2.3.0',
   '2.4.0',
   '2.5.0',
+  '2.6.0',
+  '2.7.0',
 ];
 
 describe("What's New: the sound's and the visualizers'", () => {

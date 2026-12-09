@@ -83,6 +83,13 @@ import {
   PlusSlide26,
   PublishSlide,
 } from './release26Visuals';
+import {
+  GamingShareSlide,
+  LibraryMenusSlide,
+  MicAroundSlide,
+  OutputSlide,
+} from './release27';
+import { FavouritesSlide, GridSlide, StudioSlide27 } from './release27Visuals';
 
 /**
  * The workspace tabs a slide can send the user to. `community` is Plus;
@@ -569,6 +576,65 @@ const RELEASE_26: TSlideEntry[] = [
   },
 ];
 
+/**
+ * 2.7's sound (look A, as 2.6's): Gaming profiles shared from the Lab, an
+ * output's own effects and Windows' spatial sound, what Windows does around
+ * a mic, and the Library's right-click menus and columns; and in the Scenes
+ * tab's own, graph scenes on the EQ's grid with Publish's check, Favourites
+ * in the look picker, and the simpler Studio.
+ */
+const RELEASE_27: TSlideEntry[] = [
+  {
+    id: 'gaming-share-27',
+    titleKey: 'tour.v27.gaming.name',
+    subtitleKey: 'tour.v27.gaming.subtitle',
+    Body: GamingShareSlide,
+  },
+  {
+    id: 'output-27',
+    titleKey: 'tour.v27.output.name',
+    subtitleKey: 'tour.v27.output.subtitle',
+    Body: OutputSlide,
+  },
+  {
+    id: 'mic-27',
+    titleKey: 'tour.v27.mic.name',
+    subtitleKey: 'tour.v27.mic.subtitle',
+    Body: MicAroundSlide,
+  },
+  // SHARE AUDIO, 2.7: a song shared over Share Audio carries its saved song
+  // or album sound to the other computer. Its slide goes here, before the
+  // Library's (which carries the release's "Also" list), once session 0
+  // says the feature has landed; until then nothing describes it.
+  {
+    id: 'library-27',
+    titleKey: 'tour.v27.library.name',
+    subtitleKey: 'tour.v27.library.subtitle',
+    Body: LibraryMenusSlide,
+  },
+  {
+    id: 'grid-27',
+    part: 'visuals',
+    titleKey: 'tour.v27.grid.name',
+    subtitleKey: 'tour.v27.grid.subtitle',
+    Body: GridSlide,
+  },
+  {
+    id: 'favourites-27',
+    part: 'visuals',
+    titleKey: 'tour.v27.favourites.name',
+    subtitleKey: 'tour.v27.favourites.subtitle',
+    Body: FavouritesSlide,
+  },
+  {
+    id: 'studio-27',
+    part: 'visuals',
+    titleKey: 'tour.v27.studio.name',
+    subtitleKey: 'tour.v27.studio.subtitle',
+    Body: StudioSlide27,
+  },
+];
+
 const announced = (release: string, entries: TSlideEntry[]): ITourSlide[] =>
   entries.map((entry) => ({ ...entry, release }));
 
@@ -585,6 +651,23 @@ const announced = (release: string, entries: TSlideEntry[]): ITourSlide[] =>
  * from decides what is new to them, not the version they are going to.
  */
 const NEW_BY_RELEASE: Record<string, ITourSlide[]> = {
+  // 2.7 first, then 2.6 still new under its number for whoever skipped it,
+  // then everything before, no longer announced.
+  '2.7': [
+    ...announced('2.7', RELEASE_27),
+    ...announced('2.6', RELEASE_26),
+    SIGNED,
+    ...RELEASE_25,
+    SONG_LEVEL,
+    ...RELEASE_24,
+    ...RELEASE_23,
+    // The walkthrough film opens from 2.5's first page, so it is not shown twice.
+    ...RELEASE_22.filter((entry) => entry.id !== WALKTHROUGH_FILM),
+    ...RELEASE_21.filter((entry) => !RELEASE_23.includes(entry)),
+    ...RELEASE_20.filter(
+      (entry) => !RELEASE_21.includes(entry) && !RELEASE_23.includes(entry),
+    ),
+  ],
   // 2.6 first, then 2.5 still new under its number for whoever skipped it
   // (its signing page, and the Studio's slides in the Scenes part), then
   // everything before, no longer announced.

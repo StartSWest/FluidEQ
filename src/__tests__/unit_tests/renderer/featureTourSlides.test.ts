@@ -7,6 +7,42 @@ const idsOf = (version: string, release?: string) =>
     .filter((slide) => slide.release === release)
     .map((slide) => slide.id);
 
+describe("What's new in 2.7", () => {
+  it('opens on Gaming profile sharing, then keeps 2.6 as new under its number', () => {
+    expect(idsOf('2.7.0', '2.7')).toEqual([
+      'gaming-share-27',
+      'output-27',
+      'mic-27',
+      'library-27',
+      'grid-27',
+      'favourites-27',
+      'studio-27',
+    ]);
+    expect(featureTourFor('2.7.0')[0].id).toBe('gaming-share-27');
+    expect(idsOf('2.7.0', '2.6')).toEqual(idsOf('2.6.0', '2.6'));
+    // 2.5 is no longer announced once 2.7 is out, as 2.4 was not in 2.6.
+    expect(idsOf('2.7.0', '2.5')).toEqual([]);
+    expect(idsOf('2.6.0', '2.7')).toEqual([]);
+  });
+
+  it('keeps every earlier feature once, in three groups', () => {
+    const slides = featureTourFor('2.7.0');
+    const ids = slides.map((slide) => slide.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    featureTourFor('2.6.0').forEach((slide) => expect(ids).toContain(slide.id));
+    const groups = slides.map((slide) => slide.release ?? 'always');
+    expect(
+      groups.filter(
+        (group, index) => index === 0 || group !== groups[index - 1],
+      ),
+    ).toEqual(['2.7', '2.6', 'always']);
+  });
+
+  it('keeps the same content on a 2.7 patch', () => {
+    expect(featureTourFor('2.7.3')).toEqual(featureTourFor('2.7.0'));
+  });
+});
+
 describe("What's new in 2.4", () => {
   it('opens on the Studio, then keeps the Gaming Lab as new under 2.3', () => {
     expect(idsOf('2.4.0', '2.4')).toEqual([
