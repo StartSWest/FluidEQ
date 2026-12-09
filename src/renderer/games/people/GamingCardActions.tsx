@@ -3,13 +3,16 @@
 import { useState } from 'react';
 import type { ErrorDescription } from '../../../common/errors';
 import type { IGameProfile } from '../../../common/games';
-import type { IYoursGamingProfile } from '../../../common/gaming';
+import {
+  type IYoursGamingProfile,
+  yoursGamingProfileId,
+} from '../../../common/gaming';
 import { useDspSettings } from '../../dsp/store';
 import { useFluidEqContext } from '../../utils/FluidEqContext';
 import { addGamingProfile } from '../../utils/gamingShareApi';
 import { useTranslation } from '../../utils/I18nContext';
 import { sayGamingProfilesChanged } from '../useGamingData';
-import type { IGamingPeopleProfile } from './gamingPeople';
+import { type IGamingPeopleProfile, yoursOfPost } from './gamingPeople';
 import { tryOnGame, useGamingTrial } from './gamingTrial';
 
 /** The game a shared profile can be tried on now: the one being played. */
@@ -24,6 +27,8 @@ interface IGamingPeopleActionsProps {
   yours: readonly IYoursGamingProfile[];
   tryTarget?: IGamingTryTarget;
   onUseShared: (shared: IGamingPeopleProfile) => void;
+  /** Use for a game with a profile of the listener's own, by its Lab id. */
+  onUse: (profileId: string) => void;
 }
 
 /**
@@ -36,6 +41,7 @@ const GamingPeopleActions = ({
   yours,
   tryTarget,
   onUseShared,
+  onUse,
 }: IGamingPeopleActionsProps) => {
   const { t } = useTranslation();
   const { setGlobalError } = useFluidEqContext();
@@ -51,10 +57,11 @@ const GamingPeopleActions = ({
   };
 
   // In Yours already when a listed profile of the listener's came from this
-  // very post: a second Add would only make a second copy of one sound.
-  const isInYours = yours.some(
-    (one) => one.listed !== false && one.people?.post === shared.post,
-  );
+  // very post, or went out as it: a second Add would only make a second copy
+  // of one sound, and a trial of one's own profile would say nothing is kept
+  // of a profile that is kept already.
+  const own = yoursOfPost(yours, shared.post);
+  const isInYours = own !== undefined;
   const isTrying =
     trial !== undefined &&
     trial.shared.post === shared.post &&
@@ -78,7 +85,7 @@ const GamingPeopleActions = ({
       >
         {isInYours ? t('gaming.details.inYours') : t('gaming.details.add')}
       </button>
-      {tryTarget && (
+      {tryTarget && !own && (
         <button
           type="button"
           className={`button small subtle${busy === 'try' ? ' is-running' : ''}`}
@@ -97,7 +104,9 @@ const GamingPeopleActions = ({
       <button
         type="button"
         className="button small subtle"
-        onClick={() => onUseShared(shared)}
+        onClick={() =>
+          own ? onUse(yoursGamingProfileId(own.id)) : onUseShared(shared)
+        }
       >
         {t('gaming.profiles.use')}
       </button>

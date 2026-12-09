@@ -11,6 +11,7 @@ import type { Translate } from '../../../common/i18n';
 import { presetSound } from '../../../common/userPresetsFile';
 import type { TListOutcome } from '../../eq/people/communityListing';
 import { GAMING_BOARD, startGamingTopic } from '../../forum/gamingTopic';
+import { readGamingProfiles } from '../../utils/gamingApi';
 import {
   gamingProfileCode,
   markGamingProfile,
@@ -232,6 +233,27 @@ export const takeGamingOutOfCommunity = async (
   sayGamingProfilesChanged();
   dropPostedGamingProfile(kept.post);
   return 'unlisted';
+};
+
+/**
+ * A post deleted from the forum (`deleteOwnPreset`), as presets forget theirs
+ * (`forgetPresetPost`): out of the Lab's Community on this window at once —
+ * the window keeps the feed it fetched for its life, so the card stayed after
+ * the post was gone (Ivan, 2026-12-08: "after deleted it from the forums
+ * still showing there") — and forgotten by the profile that went out as it,
+ * so Show in Community makes a new post rather than reopen one that is gone.
+ */
+export const forgetGamingPost = async (post: number): Promise<void> => {
+  dropPostedGamingProfile(post);
+  const posted = (await readGamingProfiles()).filter(
+    (profile) => profile.forumPost?.post === post,
+  );
+  await Promise.all(
+    posted.map((profile) => markGamingProfile(profile.id, { forumPost: null })),
+  );
+  if (posted.length > 0) {
+    sayGamingProfilesChanged();
+  }
 };
 
 /** Writes the profile's sound now into its post, with the choices it went with. */

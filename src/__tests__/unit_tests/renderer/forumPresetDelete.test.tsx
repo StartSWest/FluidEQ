@@ -12,6 +12,12 @@ import type {
 } from '../../../common/forum/forumTypes';
 import ForumPanel from '../../../renderer/forum/ForumPanel';
 import { resetForumStore } from '../../../renderer/forum/forumStore';
+import { forgetGamingPost } from '../../../renderer/games/people/gamingListing';
+
+// Its own case is in gamingOwnPost.test.tsx; here, only that it is asked.
+jest.mock('../../../renderer/games/people/gamingListing', () => ({
+  forgetGamingPost: jest.fn(() => Promise.resolve()),
+}));
 
 jest.mock('../../../renderer/utils/I18nContext', () => ({
   useTranslation: () => ({
@@ -246,6 +252,8 @@ describe('the confirmation', () => {
     // Back on the list, without the deleted post and with the other one.
     expect(await screen.findByText('Preset 99')).toBeInTheDocument();
     expect(screen.queryByText('Preset 41')).not.toBeInTheDocument();
+    // And out of the Gaming Lab's Community too, whichever board it was on.
+    expect(forgetGamingPost).toHaveBeenCalledWith(41);
   });
 
   it('says why it failed, keeps the question, and keeps the post', async () => {

@@ -20,7 +20,7 @@ import {
   gamingProfileEntry,
 } from './gamingCatalog';
 import { gamingStageLabelKey, TGamingStage } from './gamingStages';
-import type { IGamingPeopleProfile } from './people/gamingPeople';
+import { type IGamingPeopleProfile, yoursOfPost } from './people/gamingPeople';
 import {
   gamingPickEntries,
   type IGamingPickEntry,
@@ -118,6 +118,7 @@ export const GamingProfilePick = ({
         people: community.people,
         now: Date.now(),
         byline: (one) => t('gaming.people.by', { author: one.author }),
+        isYoursPost: (post) => yoursOfPost(yours, post) !== undefined,
       })
     : entries;
   const trying = community?.trying;

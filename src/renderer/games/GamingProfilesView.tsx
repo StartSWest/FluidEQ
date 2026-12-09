@@ -243,6 +243,7 @@ const GamingProfilesView = ({
               yours={yours}
               tryTarget={tryTarget}
               onUseShared={onUseShared}
+              onUse={onUse}
             />
           }
         />

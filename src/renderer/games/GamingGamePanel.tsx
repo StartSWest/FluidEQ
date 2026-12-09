@@ -58,6 +58,7 @@ import {
   findGamingPeople,
   isGamingPeopleId,
   useGamingPeople,
+  yoursOfPost,
 } from './people/gamingPeople';
 import {
   forgetTrialFor,
@@ -153,11 +154,17 @@ const GamingGamePanel = ({
       sayGameCopyChanged();
     });
 
-  const pickProfile = (id: string) => {
+  const pickProfile = (picked: string) => {
+    const shared = isGamingPeopleId(picked)
+      ? findGamingPeople(picked)
+      : undefined;
+    // A post that is one of Yours already is that profile, picked as Yours
+    // is: no trial over a profile that is the listener's own.
+    const inYours = shared ? yoursOfPost(yours, shared.post) : undefined;
+    const id = inYours ? yoursGamingProfileId(inYours.id) : picked;
     // A Community profile is tried first, never made the game's at once
     // (Ivan accepted the call on 2026-12-03); the bar over the Lab keeps it.
     if (isGamingPeopleId(id)) {
-      const shared = findGamingPeople(id);
       if (shared && shared.id !== trying?.id) {
         run(() => tryOnGame(game, shared, readDspSettings(), isLoaded));
       }

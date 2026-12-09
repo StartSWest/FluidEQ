@@ -1,6 +1,7 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { useSyncExternalStore } from 'react';
+import type { IYoursGamingProfile } from '../../../common/gaming';
 import {
   readGamingShareCode,
   type ISharedGamingProfile,
@@ -161,6 +162,25 @@ export const dropPostedGamingProfile = (post: number): void => {
 export const resetGamingPeople = (): void => {
   publish({ state: 'idle', profiles: [] });
 };
+
+/**
+ * The profile in Yours a Community post already is: the one the listener
+ * posted it from, or the one added from it. A post of the listener's own
+ * came back from the feed as somebody's, and picking it started a trial with
+ * "Nothing is kept until you use it" over a profile that was theirs all
+ * along (Ivan, 2026-12-08: "if that preset is mine why needs to add to
+ * yours"). A profile kept only for a game (`listed: false`) is not in Yours.
+ */
+export const yoursOfPost = (
+  yours: readonly IYoursGamingProfile[],
+  post: number,
+): IYoursGamingProfile | undefined =>
+  yours.find(
+    (one) =>
+      one.listed !== false &&
+      (one.people?.post === post ||
+        (one.forumPost?.own === true && one.forumPost.post === post)),
+  );
 
 /** Whether a shared profile says it was made for `game`, by name. */
 export const isMadeFor = (one: IGamingPeopleProfile, game: string): boolean => {

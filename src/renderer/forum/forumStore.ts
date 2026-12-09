@@ -18,6 +18,8 @@ import {
 } from './forumState';
 import { markTopicRead, readForumRead, readUpTo } from './forumUnread';
 import { forgetPresetPost } from '../eq/people/communityListing';
+import { forgetGamingPost } from '../games/people/gamingListing';
+import { reportError } from '../utils/logger';
 
 export {
   type IForumState,
@@ -428,7 +430,11 @@ export const deleteOwnPreset = async (
   if (now.view.kind === 'topic' && now.view.number === number) {
     backToList();
   }
+  // Either board's: the number is the discussion's, unique across both.
   forgetPresetPost(number);
+  forgetGamingPost(number).catch((error: unknown) => {
+    reportError(`Could not forget the deleted Gaming post ${number}`, error);
+  });
   // The board's count beside its name.
   loadBoards().catch(() => undefined);
   return result;

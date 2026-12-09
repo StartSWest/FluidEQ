@@ -37,6 +37,7 @@ export const gamingPickEntries = ({
   people,
   now,
   byline,
+  isYoursPost,
 }: {
   gameName: string;
   /** The Lab's own profiles, Yours first (`gamingProfileEntries`). */
@@ -45,7 +46,15 @@ export const gamingPickEntries = ({
   now: number;
   /** "by <author>" in the reader's language. */
   byline: (one: IGamingPeopleProfile) => string;
+  /**
+   * A post that is one of Yours already (`yoursOfPost`): listed under Yours
+   * alone, never a second time as somebody's.
+   */
+  isYoursPost?: (post: number) => boolean;
 }): IGamingPickEntry[] => {
+  const others = isYoursPost
+    ? people.filter((one) => !isYoursPost(one.post))
+    : people;
   const wanted = searchFold(gameName.trim());
   const isForGame = (entry: IGamingProfileEntry) =>
     entry.group !== 'yours' &&
@@ -63,11 +72,11 @@ export const gamingPickEntries = ({
       .filter(isForGame)
       .map((entry) => ({ ...entry, group: 'forGame' as const })),
     ...entries.filter((entry) => entry.group === 'yours'),
-    ...communityForGame(people, gameName, now)
+    ...communityForGame(others, gameName, now)
       .slice(0, PICK_COMMUNITY_MAX)
       .map((one) => shared(one, 'community')),
     ...sortCommunity(
-      people.filter((one) => one.featured),
+      others.filter((one) => one.featured),
       'top',
       now,
     ).map((one) => shared(one, 'featured')),
