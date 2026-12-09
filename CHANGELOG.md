@@ -6,6 +6,219 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 
 ---
 
+## 2.7.0
+
+### FluidEQ
+
+#### Share your Gaming profiles
+
+- **Gaming profiles are shared the way presets are.** The Gaming Lab's
+  profiles stand in three groups: FluidEQ's own, **Featured**, the ones
+  FluidEQ picks, and **Community**. Each one shows who made it, its curve,
+  the games it was made for and what it switches on.
+- **A Share menu on each of yours:** **Show in Community** (then **Update in
+  Community** or **Take out of Community**), **Post on the forum…**, **Copy
+  link** and **Export to a file**. **Import** takes a pasted code or a file.
+  Your headphone correction stays home unless you include it.
+- **Try a Community profile on your game.** Picking one plays it on that
+  game, with a bar over the Lab that says so: **Use** keeps it as one of
+  yours, **Stop** puts the game back as it was.
+- **A shared link opens in FluidEQ,** in the Gaming Lab, asking whether to
+  try the profile or keep it.
+- **Gaming presets have a board of their own on the forum,** where a post
+  that carries a profile shows it as a card.
+- **One Edit, in the Save menu.** One of yours is edited in place and a
+  ready-made profile as a copy, under the same violet bar as a preset copy,
+  with **Save profile** and **Discard**. **Rename** renames the profile the
+  picker shows, and **Share** is in the same menu.
+- **Your own post in Community is your own profile,** listed under Yours
+  only, and a post you delete from the forum leaves the Lab at once.
+- **A game whose profile was deleted says so** and keeps its sound.
+- **While a game's own sound is off, none of its parts is marked** in the
+  Lab's list; pressing one puts the game's sound on and opens that part.
+
+#### One Curve filter
+
+- **A preset's or a game's tone is a filter of its own: Curve.** It stands
+  just before the Equaliser on the DSP page and in the Gaming Lab, with its
+  graph and numbered dots, each band's values, **Add band**, **Start from**
+  (genre presets, your presets, Gaming profiles and My curves), **Strength**
+  from 0 to 150% and its own switch.
+- **"Changed from" a preset** shows what you moved, with the original curve
+  drawn dashed behind it and the way back. A dot on the DSP rail marks every
+  filter you changed since the preset was picked.
+- **A copy of a preset is edited on the DSP page,** opening on its Curve
+  under the violet bar; **Save** and **Discard** take you back to the EQ
+  page's Preset tab.
+- **The Gaming Lab's list reads Game, Level, Filters and Output,** like the
+  DSP page's. A game's own bands and Tone become part of its curve without
+  changing what you hear.
+
+#### Your outputs
+
+- **Switch off an output's own effects.** Many headsets and sound cards run
+  their maker's effects beside FluidEQ (THX, Nahimic, a driver's EQ). Under
+  the FluidEQ Engine, the Output card lists them by the names Windows has for
+  them, takes them all off with one switch and one Windows permission, and
+  puts them back exactly as they were.
+- **The card says what the switch cannot reach:** anything playing inside
+  the device itself or in its maker's app keeps playing either way, and is
+  turned off in that app.
+- **Windows' spatial sound is named on the Output card,** Windows Sonic,
+  Dolby Atmos for Headphones, DTS Headphone:X or any other, on any headset,
+  with a button to Windows' Sound page, the one place that can turn it off.
+  The card follows a change the moment Windows makes it.
+- **Each output in the list names its profile,** and a second output's
+  profile can be renamed where it is picked.
+- **No more ghost profiles.** A profile saved at the very moment FluidEQ
+  closed could leave a copy with a long number in its name that could not be
+  deleted. Such leftovers are never listed, and FluidEQ clears them when it
+  starts.
+
+#### Your microphone
+
+- **In Windows, around this mic.** The Mic tab shows what Windows itself does
+  with the microphone: whether it is the default mic and the default for
+  calls, Bluetooth call mode, muted or at level 0, a boost or the driver's
+  automatic gain, "Listen to this device", the apps recording it now, an app
+  that can take it for itself, and calls turning other sounds down. It is
+  read, never changed; the rows that spoil your voice light up the rail, and
+  **Look again** reads them afresh.
+
+#### The DSP rack and presets
+
+- **Denoise removes the hiss each profile promises,** where it used to take
+  off a fraction of it, and leaves the music under it; the click repairer no
+  longer adds clicks of its own.
+- **The Normalizer, Crossfade and Master stay switched on** while a song or
+  an album lends its own rack, and come back as you left them.
+- **Importing a chain bundle keeps everything in it:** the rack, the cuts,
+  the phase and the Treble choice.
+- **Every preset search finds what you mean:** "jpop" finds J-pop, in the
+  Album sound menu, the saved EQs, Smart EQ's list, the Preset tab and the
+  genre field alike.
+- **Smart correction says what it did in Auto EQ's panel,** where the pet's
+  bubble used to float over the Auto EQ button, and the Compact player draws
+  the correction forming over the song.
+- **The Tone tab stops with FluidEQ's switch** like every other layer, and
+  turning a dial while its layer is off switches the layer back on, so you
+  hear the move.
+
+#### The Library and the players
+
+- **Right-click menus on Up next and on playlists,** in the full window and
+  the Compact player. A song: play it, star it, show it in Explorer or take
+  it out of what is still to come. A playlist: play it, add it to Up next,
+  rename it or delete it (Favourites keeps its name). A press away closes a
+  menu without playing the song under it.
+- **Resize the list's columns.** Drag a heading's edge and that column alone
+  widens; the table scrolls sideways once it is wider than the window.
+  Double-click an edge to go back to the table that fits the window.
+- **The Library comes back exactly where you left it,** across a tab switch
+  and a restart: every list's scroll, the marked song, Cover Flow's cover,
+  the search and the folders open in the rail.
+- **Crossfade no longer skips every second song** of an album.
+- **A seek bar let go outside it seeks** to where you let go and follows the
+  song again, where it used to stand frozen, in the Library, under other
+  sources and in the Compact player.
+- **Tags:** the song playing is written at once, pausing for a moment and
+  playing on; an MP3 with an APE tag takes a new cover again; an album artist
+  you type fills in the songs with no artist, and Fix tags does the same;
+  every tag version in a file is kept in step; and any cover the album shows,
+  from a file or from the folder's picture, can be given to every song.
+
+#### Support the work
+
+- **A note from the maker:** who makes FluidEQ and why, with Buy Me a Coffee
+  and GitHub Sponsors and their QR codes. It opens after the first launch and
+  then once a week until you answer it, and never for Plus members; **I
+  already support FluidEQ** stops it for good. It is also the last page of
+  both What's News.
+- **Open it any time** from **Help → Support the work**, the actions menu or
+  the pet in the title bar. If you already support FluidEQ, it thanks you.
+  The old support window and the pet's beat game are gone.
+- **Can't donate? Share it.** **Share FluidEQ** makes a card of FluidEQ to
+  save, copy or post.
+
+#### The window
+
+- **The graph under a page is one card with it,** as on the EQ page. Drag the
+  seam far enough down and the graph puts itself away; the side panel brings
+  it back at the height it had.
+- **Full screen over a film fills the same screen edge to edge,** whichever
+  way you go into it.
+- **The Processes window counts FluidEQ's own processes only:** a browser or
+  another program FluidEQ opened for you is no longer added to its total.
+- **Fluid, FluidEQ's pet, stands in About's rail.**
+
+### Scenes
+
+#### Graph scenes on the grid
+
+- **Graph scenes stand on the EQ grid.** A scene that draws the spectrum
+  from left to right puts every frequency on its own grid line, at every span
+  the View menu offers and on every panel.
+- **And on the dB scale.** The music reaches 0 dB at the wave's full height,
+  and a lower wave scales the whole picture down with the dB ruler on the
+  right. Ridgeline, Jellyfish, Neon City and Alpine are redrawn to it.
+- **Neon City is a whole city again:** towers edge to edge past both ends of
+  the axis, each rising and falling with its band, at the band's level.
+- **Scenes hear the graph's slope.** The Analyzer slope in the View menu tips
+  the spectrum every scene hears, as it tips the analyser's line, and is no
+  longer greyed out while a scene plays.
+
+#### Looks
+
+- **Favourites in the look picker.** A star on every style and scene, your
+  own included, keeps it in a new **Favourites** place under Everything. It
+  is kept on this computer, not a like, and a look you remove leaves it too.
+  **New and updated** now wears a sparkle.
+- **The style editor shows only what a style uses:** the settings a style
+  does not read are hidden instead of greyed out.
+- **The Spectrogram takes textures and pictures,** printed where the picture
+  is and as strongly as it is there.
+- **"Want a scene on your desktop?"** in the graph's View menu opens the
+  scene playing in FluidWallpapers.
+
+#### Desktop backgrounds move to FluidWallpapers
+
+- **FluidEQ no longer sets desktop backgrounds.** Scenes play on the graph,
+  in the players, in the Studio and on your lights; for the desktop, FluidEQ
+  sends you to FluidWallpapers, its companion app, where Plus plays every
+  scene too. If you had a background playing, FluidEQ tells you once, and the
+  gallery ends on a card that opens FluidWallpapers. The terms say so in
+  every language.
+
+#### Studio
+
+- **A simpler Studio: Edit mode is gone.** The AI, the Code tab and Tune do
+  the work.
+- **The stage's plate opens the graph's frequency range and slope,** one
+  setting with the graph's View menu, and **Ctrl+G** shows and hides the
+  stage's grid. The grid prints its dB figures inside the plot, as the graph
+  does.
+- **The Studio's AI is FluidEQ's graph specialist.** It builds whatever you
+  ask, and an idea with no direction becomes a graph scene that is also a
+  place. A new project opens on bars standing on the grid.
+- **Publish checks "Grid and scale."** It plays the music at three levels in
+  nine places and says, in your language, when a graph scene draws off its
+  lines, too low, too high, squashed or uneven, with **Ask the chat to fix
+  it**. The Studio's AI gets the same answer and builds every graph scene to
+  pass it.
+- **Words in 3D worlds,** in six fonts FluidEQ ships, lit and moving like any
+  object. A scene with words publishes and exports like any other.
+- **Undo after a Reset in Tune.** Right after a Reset, the same word reads
+  **Undo** and puts back what the group had, the AI's work included, until
+  something moves again.
+- **"3 of 23" between the project arrows,** and every picker heading counts
+  its rows.
+- **One chat with FluidWallpapers.** A project's chat is the same chat in
+  both apps, and while FluidWallpapers is answering in it, what you send
+  waits its turn.
+- **The Scenes rail's account card is flat,** like the rows around it.
+
+---
+
 ## 2.6.1
 
 ### FluidEQ
