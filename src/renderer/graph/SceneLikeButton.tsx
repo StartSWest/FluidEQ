@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import { parseMemberLookId } from 'common/memberScenes';
 import { resolveSceneName, type TLocalizedName } from 'common/scenePacks';
 import type { ILikeStatus } from 'main/memberScenes/social';
 import { patchGalleryScene } from '../plus/galleryStore';
+import { useSceneStore } from '../plus/sceneStore';
 import { useTranslation } from '../utils/I18nContext';
 import {
   fetchMemberSceneLikes,
@@ -47,8 +49,20 @@ export default function SceneLikeButton({ scene }: ISceneLikeButtonProps) {
   const [offline, setOffline] = useState(false);
   const [busy, setBusy] = useState(false);
   const { lookId, own } = scene;
+  const { store } = useSceneStore();
+  // A member's own scene that is not in the gallery has no likes to show and
+  // none to give (Ivan, 2026-12-09: "if I cannot mark them as love because
+  // they are not published dont show the heart"): the server answers 0 for
+  // any id, so the heart read "0" over every scene kept only in the looks.
+  const packId = parseMemberLookId(lookId)?.packId;
+  const unpublishedOwn =
+    own &&
+    !(packId !== undefined && (store?.published?.includes(packId) ?? false));
 
   useEffect(() => {
+    if (unpublishedOwn) {
+      return undefined;
+    }
     let current = true;
     setStatus(undefined);
     setOffline(false);
@@ -68,7 +82,7 @@ export default function SceneLikeButton({ scene }: ISceneLikeButtonProps) {
     return () => {
       current = false;
     };
-  }, [lookId]);
+  }, [lookId, unpublishedOwn]);
 
   const name = resolveSceneName(scene, locale);
   const byline = own
@@ -78,7 +92,7 @@ export default function SceneLikeButton({ scene }: ISceneLikeButtonProps) {
       })}`;
 
   if (own) {
-    return status ? (
+    return status && !unpublishedOwn ? (
       <button
         type="button"
         className="graph-solo graph-like is-count"
