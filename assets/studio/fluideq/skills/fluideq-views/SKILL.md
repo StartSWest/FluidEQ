@@ -134,8 +134,12 @@ frequencies with the grid, and the views judge everything else:
   ends.
 - **MOBILE**: the player's picture is narrower, so an octave is fewer
   pixels: bars at their fewest per octave, a line smoothed rather than
-  spiky. Under the panel, the graph's floor or its reflection carries on
-  down, never black.
+  spiky. It draws no grid: the band runs its whole width (20 Hz at its left
+  edge, 20 kHz at its right) and stands on the player's transport - its
+  floor, -40 dB, at the top of the seek bar's row, under the song's title;
+  0 dB at the picture's top. Read the band (r) as everywhere and the scene
+  lands there by itself. Under the panel, the graph's floor or its
+  reflection carries on down, never black.
 - Whether every frequency is on its line in each of them is check_grid's to
   say, not a picture's (the fluideq-graph-check skill).
 

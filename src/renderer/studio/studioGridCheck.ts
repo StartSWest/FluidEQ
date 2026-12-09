@@ -16,6 +16,7 @@ import {
   STUDIO_AGENT_SHAPES,
   type TStudioAgentShape,
 } from 'common/studioAgent';
+import { COMPACT_PLAYER_COVERED_SHARE } from 'common/stageShapes';
 import {
   DEFAULT_GRAPH_FREQUENCY_RANGE,
   GRAPH_FREQUENCY_RANGES,
@@ -28,7 +29,11 @@ import {
   type TGridMeasurement,
 } from '../graph/sceneGridMeasure';
 import { studioPaper } from './studioPaper';
-import type { IStudioWave } from './studioWave';
+import {
+  bandAboveControls,
+  studioSpectrumRect,
+  type IStudioWave,
+} from './studioWave';
 
 /**
  * The places the grid check (`common/sceneGridCheck.ts`) draws a graph
@@ -86,6 +91,14 @@ const WAVES: readonly IStudioWave[] = [
  */
 export const GRID_CHECK_SLOPE: TGraphTilt = 4.5;
 
+/**
+ * What the Compact player's picture spans: the spectrum edge to edge. The
+ * amp draws no grid and hands a scene its band across the whole picture,
+ * standing on the transport (`PlayerStage`); the check used to draw this
+ * place with the graph's gutters and scale, a band the amp never hands.
+ */
+const PLAYER_SPAN: readonly [number, number] = [20, 20000];
+
 /** No case is drawn wider: the tones are read to a few pixels at this size. */
 const MOST_DRAWN_WIDTH = 640;
 
@@ -104,20 +117,29 @@ export const gridCheckCases = (
   ): IGridCheckCase => {
     const { width, height } = STUDIO_AGENT_SHAPES[shape];
     const drawnWidth = Math.min(MOST_DRAWN_WIDTH, width);
+    const placeWave = ownWave ?? wave;
     return {
       shape,
       range,
       ...(ownWave ? { wave: ownWave } : {}),
       // At the panel's own size: the gutters are pixels, so a band worked
-      // out at the drawn size would sit wider than the graph's.
-      spectrumRect: studioPaper(width, height, pack, ownWave ?? wave, range)
-        .spectrumRect,
+      // out at the drawn size would sit wider than the graph's. The Compact
+      // player's is the amp's own.
+      spectrumRect:
+        shape === 'compact-player'
+          ? bandAboveControls(
+              studioSpectrumRect(pack, placeWave),
+              COMPACT_PLAYER_COVERED_SHARE,
+            )
+          : studioPaper(width, height, pack, placeWave, range).spectrumRect,
       width: drawnWidth,
       height: Math.max(1, Math.round((drawnWidth * height) / width)),
     };
   };
   return [
-    ...PANELS.map((shape) => caseOf(shape, span)),
+    ...PANELS.map((shape) =>
+      caseOf(shape, shape === 'compact-player' ? PLAYER_SPAN : span),
+    ),
     ...GRAPH_FREQUENCY_RANGES.filter(
       (range) => range !== DEFAULT_GRAPH_FREQUENCY_RANGE,
     ).map((range) => caseOf('graph', GRAPH_FREQUENCY_SPANS[range])),

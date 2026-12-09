@@ -22,7 +22,11 @@ import useSceneRunner from '../../../renderer/graph/useSceneRunner';
 import StudioStage from '../../../renderer/studio/StudioStage';
 import StudioStageControls from '../../../renderer/studio/StudioStageControls';
 import { studioPaper } from '../../../renderer/studio/studioPaper';
-import { studioSpectrumRect } from '../../../renderer/studio/studioWave';
+import {
+  bandAboveControls,
+  studioSpectrumRect,
+} from '../../../renderer/studio/studioWave';
+import { COMPACT_PLAYER_COVERED_SHARE } from '../../../common/stageShapes';
 
 jest.mock('../../../renderer/audio/LiveAudioContext', () => ({
   useLiveAudioCapture: jest.fn(),
@@ -99,7 +103,7 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-const stage = (isGridShown: boolean) => (
+const stage = (isGridShown: boolean, preview: 'stage' | 'player' = 'stage') => (
   <StudioStage
     identity="one"
     pack={pack}
@@ -107,7 +111,7 @@ const stage = (isGridShown: boolean) => (
     signal="live"
     demo={false}
     size="graph"
-    preview="stage"
+    preview={preview}
     wave={wave}
     isGridShown={isGridShown}
     readingRef={{ current: null }}
@@ -142,6 +146,21 @@ it("draws the graph's grid and hands the scene the graph's band with it on", () 
   const expected = studioPaper(WIDTH, HEIGHT, {}, wave).spectrumRect;
   expect(lastBand()).toEqual(expected);
   // The control: the gridded band is not the whole frame.
+  expect(lastBand()).not.toEqual(studioSpectrumRect({}, wave));
+});
+
+it("hands the Compact player's preview the amp's band, standing on its transport", () => {
+  render(stage(true, 'player'));
+  measured();
+  // No grid over the player, whatever the button says, and the band the amp
+  // hands: the whole width, its floor on the transport (2026-12-09).
+  const expected = bandAboveControls(
+    studioSpectrumRect({}, wave),
+    COMPACT_PLAYER_COVERED_SHARE,
+  );
+  expect(lastBand()).toEqual(expected);
+  expect(lastBand()[2]).toBeCloseTo(COMPACT_PLAYER_COVERED_SHARE, 6);
+  // The control: the stage's own, gridless, is the whole frame.
   expect(lastBand()).not.toEqual(studioSpectrumRect({}, wave));
 });
 

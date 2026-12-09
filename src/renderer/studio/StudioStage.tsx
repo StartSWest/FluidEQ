@@ -11,6 +11,7 @@ import {
 import type { TranslationKey } from 'common/i18n';
 import type { IScenePack } from 'common/scenePacks';
 import type { IWorldReport } from 'common/worldNotes';
+import { COMPACT_PLAYER_COVERED_SHARE } from 'common/stageShapes';
 import { useLiveAudioCapture } from '../audio/LiveAudioContext';
 import { useSceneAudio } from '../audio/SceneAudioContext';
 import type { ISceneFrame } from '../graph/sceneGl';
@@ -34,7 +35,11 @@ import { forgetSceneDraw, reportSceneDraw } from '../utils/sceneDrawStats';
 import StudioStageLoading from './StudioStageLoading';
 import StudioStageDemoTag from './StudioStageDemoTag';
 import { magnifiedPaper, studioPaper } from './studioPaper';
-import { studioSpectrumRect, type IStudioWave } from './studioWave';
+import {
+  bandAboveControls,
+  studioSpectrumRect,
+  type IStudioWave,
+} from './studioWave';
 import {
   createStudioSignalBuffers,
   shapeStudioFrame,
@@ -358,9 +363,15 @@ export default function StudioStage({
   );
   // One array per band, not per render: the runner redraws whenever the band
   // it is handed changes identity.
+  // The Compact player's preview hands the band the amp hands: standing on
+  // its transport.
   const gridless = useMemo(
-    () => studioSpectrumRect({ spectrumRange }, wave),
-    [spectrumRange, wave],
+    () =>
+      bandAboveControls(
+        studioSpectrumRect({ spectrumRange }, wave),
+        isPlayer ? COMPACT_PLAYER_COVERED_SHARE : 0,
+      ),
+    [spectrumRange, wave, isPlayer],
   );
   // The plate and the reset stand inside the grid's ruled plot when the grid
   // covers the stage, clear of its scales' figures; round a preview's window

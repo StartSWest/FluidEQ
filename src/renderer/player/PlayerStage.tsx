@@ -58,6 +58,38 @@ const PlayerStage = ({
 }: IPlayerStageProps) => {
   const layerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<TSceneView>(FULL_VIEW);
+  // How much of the panel the transport stands over, from its foot: the
+  // scene's band stands on it (`bandAboveControls`).
+  const [coveredShare, setCoveredShare] = useState(0);
+  useLayoutEffect(() => {
+    const host = panel ?? layerRef.current?.closest('.player-top');
+    const transport = host?.querySelector('.player-dock');
+    if (
+      !(host instanceof HTMLElement) ||
+      !(transport instanceof HTMLElement) ||
+      typeof ResizeObserver === 'undefined'
+    ) {
+      setCoveredShare(0);
+      return undefined;
+    }
+    const measure = () => {
+      const panelBox = layoutBoxIn(host, host);
+      const transportBox = layoutBoxIn(transport, host);
+      const share =
+        panelBox && transportBox && panelBox.height > 0
+          ? (panelBox.top + panelBox.height - transportBox.top) /
+            panelBox.height
+          : 0;
+      setCoveredShare((before) =>
+        Math.abs(before - share) < 0.002 ? before : share,
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(host);
+    observer.observe(transport);
+    return () => observer.disconnect();
+  }, [panel]);
   // Which scene has drawn its first frame: Auto counts a look's time on
   // screen from it, as the graph's canvas does (`SceneCanvas`), so a scene
   // still compiling is never passed over before it has drawn.
@@ -153,6 +185,7 @@ const PlayerStage = ({
           label={scene.label}
           tuning={scene.tuning}
           wave={scene.wave}
+          coveredShare={coveredShare}
           onTrouble={onTrouble}
           onVersionFailed={onVersionFailed}
           onDrawn={onDrawn}

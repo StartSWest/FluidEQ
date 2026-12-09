@@ -10,7 +10,7 @@ import { createSceneInteraction } from '../graph/sceneInteraction';
 import { readSceneCameraControl } from '../utils/sceneCameraControlStore';
 
 import SceneViewReset from '../graph/SceneViewReset';
-import { studioSpectrumRect } from '../studio/studioWave';
+import { bandAboveControls, studioSpectrumRect } from '../studio/studioWave';
 import { lastSceneBuild, reportSceneBuilt } from '../utils/sceneBuilds';
 import useSceneRunner, {
   type ISceneSource,
@@ -62,6 +62,12 @@ interface IScenePreviewProps {
    */
   wave?: ISceneWave;
   /**
+   * The share of the panel's height, from its foot, that controls stand
+   * over - the Compact player's seek bar, transport and volume row: the
+   * band's floor stands on them (`bandAboveControls`). Absent, none.
+   */
+  coveredShare?: number;
+  /**
    * The time of day to draw at, read every frame; absent, the page's
    * (Brightness or the listener's own choice). The Publish dialog sets its
    * own, so the cover and the preview video are shot at the hour the maker
@@ -110,6 +116,7 @@ export default function ScenePreview({
   captureFrames,
   captureSize,
   wave: listenerWave,
+  coveredShare = 0,
   daylight,
   blurPx,
   look,
@@ -213,8 +220,14 @@ export default function ScenePreview({
   const { height: waveHeight, position: wavePosition } = wave;
   const spectrumRect = useMemo(
     () =>
-      studioSpectrumRect(pack, { height: waveHeight, position: wavePosition }),
-    [pack, waveHeight, wavePosition],
+      bandAboveControls(
+        studioSpectrumRect(pack, {
+          height: waveHeight,
+          position: wavePosition,
+        }),
+        coveredShare,
+      ),
+    [pack, waveHeight, wavePosition, coveredShare],
   );
 
   // The viewer's hands: turned and tapped wherever a preview can be reached

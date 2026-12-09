@@ -320,6 +320,13 @@ export const PLAYER_DEFAULT_HEIGHT = 1080;
  * amp at its width by this, and the Studio previews it at that shape.
  */
 export const PLAYER_PICTURE_HEIGHT = 309;
+/**
+ * The transport at the foot of that picture, in CSS pixels: the seek bar,
+ * the keys and the volume row (`.player-dock`, 129 of the 309; measured 128
+ * of 308 in the amp at 380, 440 and 520 wide on 2026-12-09). A scene's band
+ * stands on it (`bandAboveControls`), where the amp measures it live.
+ */
+export const PLAYER_TRANSPORT_HEIGHT = 129;
 
 // The index is optional: APO ignores whatever sits between `Filter` and the
 // colon, and exporters differ — AutoEq numbers its lines, OPRA does not.

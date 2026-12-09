@@ -40,7 +40,9 @@ with it. It does all of that in nine places:
 
 - the four panels a graph is drawn on - the EQ graph, the ultra-wide graph,
   the Compact player's picture and full screen - at the graph's usual span,
-  10 Hz to 20 kHz;
+  10 Hz to 20 kHz (the Compact player's picture spans 20 Hz to 20 kHz edge
+  to edge, with its band standing on the player's transport, as the player
+  draws it);
 - the graph at each other span of its View menu: 20 Hz to 20 kHz, 10 Hz to
   30 kHz and 20 Hz to 16 kHz;
 - the EQ graph with the wave's height at half, standing on the bottom and
