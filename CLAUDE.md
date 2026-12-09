@@ -367,6 +367,26 @@ Everything worth knowing about them is available through commands:
   it holds a quit for its writes and again when it lets it go — a first line
   with no second is a quit that stalled. A change to either patch reaches
   `pnpm dev` only after `pnpm install` in that checkout and a restart.
+- **Tune with AI is the Studio's chat on another brief, and its Claude Code
+  is closed** (Ivan, 2026-12-09: "the agents mesures and do the stuffs").
+  One chat core serves both: the sound chat is a chat with its own key
+  (`SOUND_CHAT_KEY`), folder, brief and door (`main/soundChat/soundChat.ts`),
+  reached where a scene's is reached with its project's, and `sound-chat-front`
+  says which of the two the window is on - its pane is the sound panel's on
+  the DSP page alone, so one store never shows two chats. Where a scene's chat
+  is the member's whole Claude Code, this one is started with the web to read
+  and FluidEQ's eleven sound tools and nothing else (`chatLaunch.ts`,
+  `closed`: `--strict-mcp-config`, `--setting-sources project` in a folder of
+  FluidEQ's own); do not hand it files or a shell. A draft is a preset kept
+  under `SOUND_DRAFT_ID`, left out of every list (`userDspPresets.ts`,
+  `shown`), so it plays, restarts and follows its output as any chain does;
+  anything that lists presets from `state.presets` instead of `shown` shows
+  it as saved. A card is drawn from the very JSON a tool answered the
+  assistant with (`soundCardOfText`), and `try_draft` refuses a basis the
+  chat has not earned (`makeSoundDraft`): keep both, they are what "never
+  invents" rests on. New files stay out of `src/common/dsp`, whose every
+  file is in the DSP receipts' fingerprint. Under Equalizer APO only the
+  Curve plays system-wide; the card says so (`curveOnly`).
 - **In dev, the Studio's chats outlive a main restart; a real quit ends
   them.** Under electronmon each chat's Claude Code runs beneath a helper
   started apart from main (`chatRelayBoot.cjs`, Electron as Node), through
@@ -848,7 +868,15 @@ Everything worth knowing about them is available through commands:
   audio. The shared `points`
   stay 20 Hz to 20 kHz on the old 40 dB mapping, because the Studio scenes
   stretch them across their texels by position and Smart EQ's presence marks
-  read them — change those only with the scenes' calibration. The plot spans
+  read them — change those only with the scenes' calibration. A scene that
+  needs the plot's whole width reads `uSpectrumFull` and its eased twin
+  (contract 11, `sceneSpectrumFull.ts`, Ivan 2026-12-09: "providing the full
+  10 Hz to 30k spectrum for all graph modes"): the graphs' own points, 10 Hz
+  to the lower of Nyquist and 30 kHz, on the scenes' 40 dB, on a fixed
+  twelve-octave axis, and zero past what was measured with
+  `uSpectrumFullData` saying where that is. `uSpectrum` stays byte for byte
+  (`sceneSpectrumUnchanged.test.ts`), and the grid check's 14 Hz and 22 kHz
+  tones reach a scene through the whole spectrum alone. The plot spans
   10 Hz to 25 kHz with the grid on and 20 Hz to 16 kHz with it off (and in
   the player's gridless decks), `graphFrequencyRange`, labelled on the 1-2-5
   series.
