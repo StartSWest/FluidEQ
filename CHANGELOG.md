@@ -16,17 +16,19 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   Tune with AI and name a song, an artist, a genre, or just how you want it
   to sound. The assistant measures songs from your Library without playing
   them, listens to what is playing, reads FluidEQ's genre notes and presets,
-  and puts a draft on. Type @ to pin a Library song, what is playing, a
-  preset, a genre, an artist or any name to a message, and choose New
-  preset to have one made from nothing instead of changing the one playing.
-  A pinned song stays the reference even when the player moves on to the
-  next one, and the pin "The output, as it sounds now" tunes whatever is
-  playing.
+  and puts a draft on. Type @ to pin a Library song, an album, what is
+  playing, a preset, a genre, an artist or any name to a message. Pin an
+  album and it tunes one preset for the whole album from a few of its
+  songs. A pinned song stays the reference even when the player moves on to
+  the next one, and the pin "The output, as it sounds now" tunes whatever
+  is playing; a listening that needs music pauses and asks for it.
 - **Heard beside your sound from before.** Compare the draft with the sound
   you had, then keep it as a preset of your own or go back. Each draft lists
   what it changed, and one checked on a song never peaks over -1 dBTP or
   moves the loudness by more than 1 LU. Every reply that changed the sound
-  can be brought back.
+  can be brought back, and every draft in the chat plays again from its
+  card ("Play this one"). The draft is listed on the DSP page's preset
+  picker under Tune with AI while it plays.
 - **Free, on your own Claude Code.** It runs on your own Claude Code,
   signed in, as the Studio's chat does. Only numbers about your music reach
   the assistant, never the audio. Under Equalizer APO only the curve part

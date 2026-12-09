@@ -375,7 +375,7 @@ Everything worth knowing about them is available through commands:
   says which of the two the window is on - its pane is the sound panel's on
   the DSP page alone, so one store never shows two chats. Where a scene's chat
   is the member's whole Claude Code, this one is started with the web to read
-  and FluidEQ's eleven sound tools and nothing else (`chatLaunch.ts`,
+  and FluidEQ's twelve sound tools and nothing else (`chatLaunch.ts`,
   `closed`: `--strict-mcp-config`, `--setting-sources project` in a folder of
   FluidEQ's own); do not hand it files or a shell. A draft is a preset kept
   under `SOUND_DRAFT_ID`, left out of every list (`userDspPresets.ts`,
