@@ -2,6 +2,7 @@
 
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { SOUND_CHAT_KEY } from '../../common/soundChat/soundChat';
+import { withPins } from '../../common/soundChat/soundPins';
 import Glyph from '../community/Glyph';
 import StudioChatAsk from '../studio/chat/StudioChatAsk';
 import StudioChatComposer from '../studio/chat/StudioChatComposer';
@@ -34,7 +35,13 @@ import {
   SoundDraftLine,
   SoundProgressLine,
 } from './SoundChatParts';
-import { tellSoundChatFront } from './soundChatStore';
+import {
+  clearSoundPins,
+  readSoundChat,
+  tellSoundChatFront,
+} from './soundChatStore';
+import SoundPinPicker, { type ISoundPinPickerHandle } from './SoundPinPicker';
+import SoundPinRow from './SoundPinRow';
 import '../styles/StudioChat.scss';
 import '../styles/SoundCard.scss';
 import '../styles/SoundChat.scss';
@@ -59,6 +66,7 @@ export default function SoundChat() {
   const [view, setView] = useState<'chat' | 'past'>('chat');
   const draft = useChatDraft(SOUND_CHAT_KEY);
   const setDraft = (text: string) => setChatDraftText(SOUND_CHAT_KEY, text);
+  const picker = useRef<ISoundPinPickerHandle>(null);
 
   useEffect(() => {
     checkStudioChat().catch(() => undefined);
@@ -125,6 +133,19 @@ export default function SoundChat() {
           onSendNow={sendNowStudioChat}
           onUnqueue={unqueueStudioChat}
         />
+        {/* The references pinned to the message, and the picker an `@`
+            in the box opens (`SoundPinPicker.tsx`). */}
+        <SoundPinPicker
+          ref={picker}
+          draft={draft.text}
+          onDraft={setDraft}
+          onDone={() =>
+            pane.current
+              ?.querySelector<HTMLTextAreaElement>('textarea')
+              ?.focus()
+          }
+        />
+        <SoundPinRow onPin={() => picker.current?.open()} />
         <StudioChatComposer
           chatKey={SOUND_CHAT_KEY}
           draft={draft.text}
@@ -135,7 +156,13 @@ export default function SoundChat() {
           placeholder={t(
             started ? 'soundChat.placeholder' : 'soundChat.placeholderFirst',
           )}
-          onSend={sendToStudioChat}
+          // The pins go as the message's first line, and go with it.
+          onSend={(text, stage) => {
+            const { pins } = readSoundChat();
+            clearSoundPins();
+            return sendToStudioChat(withPins(pins, text), stage);
+          }}
+          onKey={(event) => picker.current?.key(event) ?? false}
           onStop={stopStudioChat}
           meter={<StudioChatContext />}
         />

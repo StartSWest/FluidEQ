@@ -105,6 +105,31 @@ const soundChat = {
     'Para ler na web sobre um disco ou um artista. O que for encontrado é marcado como não medido.',
   'soundChat.curve.draft':
     '{name}, um rascunho de Ajustar com IA. A sua curva de antes do chat está desenhada atrás.',
+  'soundChat.pin.add': 'Fixar',
+  'soundChat.pin.addHint':
+    'Fixe uma referência nesta mensagem. Digitar @ na caixa abre a mesma lista',
+  'soundChat.pin.remove': 'Soltar {name}',
+  'soundChat.pin.use': 'Fixar “{name}”',
+  'soundChat.pin.none': 'Nada na sua Biblioteca corresponde',
+  'soundChat.pin.nothingPlaying': 'Nada está tocando',
+  'soundChat.pin.library': 'Uma música da sua Biblioteca',
+  'soundChat.pin.libraryHint': 'Busque; o que está tocando fica no topo',
+  'soundChat.pin.playing': 'O que está tocando agora',
+  'soundChat.pin.playingHint': 'Qualquer programa, fixado como está tocando',
+  'soundChat.pin.preset': 'Um preset',
+  'soundChat.pin.presetHint': 'Um do FluidEQ ou seu',
+  'soundChat.pin.genre': 'Um gênero',
+  'soundChat.pin.genreHint': 'Um com notas do FluidEQ, ou o que você disser',
+  'soundChat.pin.artist': 'Um artista',
+  'soundChat.pin.artistHint':
+    'Qualquer nome: primeiro a sua Biblioteca, depois a web',
+  'soundChat.pin.sound': 'Um som',
+  'soundChat.pin.soundHint': 'Um nome seu para o que você procura',
+  'soundChat.pin.searchLibrary': 'Busque na sua Biblioteca…',
+  'soundChat.pin.searchPreset': 'Busque nos presets…',
+  'soundChat.pin.searchGenre': 'Diga um gênero…',
+  'soundChat.pin.searchArtist': 'Diga um artista…',
+  'soundChat.pin.searchSound': 'Dê um nome ao som…',
 } as const;
 
 export default soundChat;

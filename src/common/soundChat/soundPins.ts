@@ -1,0 +1,106 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+/**
+ * References pinned to a message of the sound chat (Ivan, 2026-12-09: "I
+ * want to pin songs, or anything ... @library-sound it list and show search
+ * or current playing on top ... @presets or @artist @sound and what ever
+ * name custom names ... as base or material to work with").
+ *
+ * A pin names one thing to work from: a song of the Library, what is playing
+ * now, a preset, a genre, or a name of the member's own - an artist, a
+ * sound - that nothing lists. It travels as the first line of the message,
+ * `@kind "name"`, which is also how the member wrote it, so the bubble in
+ * the chat reads as what was sent and the assistant needs no second channel.
+ */
+
+export const SOUND_PIN_KINDS = [
+  'library',
+  'playing',
+  'preset',
+  'genre',
+  'artist',
+  'sound',
+] as const;
+export type TSoundPinKind = (typeof SOUND_PIN_KINDS)[number];
+
+export interface ISoundPin {
+  kind: TSoundPinKind;
+  /** What it is called, as the member sees it and the assistant reads it. */
+  name: string;
+}
+
+/** What each kind is called in the line the assistant reads. */
+const WORDS: Record<TSoundPinKind, string> = {
+  library: 'song',
+  playing: 'playing',
+  preset: 'preset',
+  genre: 'genre',
+  artist: 'artist',
+  sound: 'sound',
+};
+
+/**
+ * What the member may type after `@` for each kind, besides its own name:
+ * `@library-sound` and `@song` are the Library, `@presets` a preset.
+ */
+const ALIASES: Record<TSoundPinKind, readonly string[]> = {
+  library: ['library', 'library-sound', 'song', 'track'],
+  playing: ['playing', 'now', 'current'],
+  preset: ['preset', 'presets'],
+  genre: ['genre', 'gendre', 'style'],
+  artist: ['artist', 'band'],
+  sound: ['sound', 'name'],
+};
+
+/** A pin's name, on one line and with nothing that ends its quotes. */
+export const cleanPinName = (name: string): string =>
+  name.replace(/["“”]/g, "'").replace(/\s+/g, ' ').trim().slice(0, 120);
+
+export const samePin = (a: ISoundPin, b: ISoundPin): boolean =>
+  a.kind === b.kind && a.name.toLowerCase() === b.name.toLowerCase();
+
+/** Most pins a message carries: more is a list, not a reference. */
+export const SOUND_PINS_MAX = 6;
+
+/** `pins` with one more, never the same one twice, never past the most. */
+export const withPin = (
+  pins: readonly ISoundPin[],
+  pin: ISoundPin,
+): ISoundPin[] => {
+  const next = { kind: pin.kind, name: cleanPinName(pin.name) };
+  if (!next.name || pins.some((one) => samePin(one, next))) {
+    return [...pins];
+  }
+  return [...pins, next].slice(-SOUND_PINS_MAX);
+};
+
+/** The pins as the first line of a message, or nothing with none. */
+export const pinsLine = (pins: readonly ISoundPin[]): string =>
+  pins
+    .map((pin) => `@${WORDS[pin.kind]} "${cleanPinName(pin.name)}"`)
+    .join('  ');
+
+/** A message with its pins ahead of the member's own words. */
+export const withPins = (pins: readonly ISoundPin[], text: string): string =>
+  pins.length === 0 ? text : `${pinsLine(pins)}\n\n${text}`.trim();
+
+/**
+ * The `@word` being typed at the end of the box, without its `@`: what the
+ * picker opens on. Only at the end, and only after a space or at the start:
+ * an address in the middle of a sentence is a word of the member's.
+ */
+export const mentionAtEnd = (text: string): string | undefined => {
+  const found = /(?:^|\s)@([\p{L}-]{0,24})$/u.exec(text);
+  return found ? found[1].toLowerCase() : undefined;
+};
+
+/** The box's words with the `@word` at their end taken off. */
+export const withoutMention = (text: string): string =>
+  text.replace(/(^|\s)@[\p{L}-]{0,24}$/u, '$1');
+
+/** The kinds a typed word may mean, in their own order; all of them for none. */
+export const pinKindsFor = (word: string): TSoundPinKind[] =>
+  SOUND_PIN_KINDS.filter(
+    (kind) =>
+      word === '' || ALIASES[kind].some((alias) => alias.startsWith(word)),
+  );

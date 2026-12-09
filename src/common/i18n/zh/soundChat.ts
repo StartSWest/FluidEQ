@@ -102,6 +102,30 @@ const soundChat = {
     '用于在网上查阅唱片或艺人的资料。查到的内容会标为未测量。',
   'soundChat.curve.draft':
     '{name}，来自“用 AI 调音”的草稿。聊天之前的曲线画在它后面。',
+  'soundChat.pin.add': '固定',
+  'soundChat.pin.addHint':
+    '为这条消息固定一个参考。在输入框中输入 @ 会打开同一个列表',
+  'soundChat.pin.remove': '取消固定 {name}',
+  'soundChat.pin.use': '固定“{name}”',
+  'soundChat.pin.none': '你的媒体库中没有匹配项',
+  'soundChat.pin.nothingPlaying': '没有正在播放的声音',
+  'soundChat.pin.library': '媒体库中的一首歌',
+  'soundChat.pin.libraryHint': '可以搜索；正在播放的在最上面',
+  'soundChat.pin.playing': '正在播放的声音',
+  'soundChat.pin.playingHint': '任何程序，按播放的样子固定',
+  'soundChat.pin.preset': '一个预设',
+  'soundChat.pin.presetHint': 'FluidEQ 的或你自己的',
+  'soundChat.pin.genre': '一种流派',
+  'soundChat.pin.genreHint': 'FluidEQ 有笔记的，或你说出的任何流派',
+  'soundChat.pin.artist': '一位艺人',
+  'soundChat.pin.artistHint': '任何名字：先查你的媒体库，再查网络',
+  'soundChat.pin.sound': '一种声音',
+  'soundChat.pin.soundHint': '你给想要的声音起的名字',
+  'soundChat.pin.searchLibrary': '搜索你的媒体库…',
+  'soundChat.pin.searchPreset': '搜索预设…',
+  'soundChat.pin.searchGenre': '说出一种流派…',
+  'soundChat.pin.searchArtist': '说出一位艺人…',
+  'soundChat.pin.searchSound': '给声音起个名字…',
 } as const;
 
 export default soundChat;

@@ -102,6 +102,30 @@ const soundChat = {
     '用於在網路上查閱唱片或藝人的資料。查到的內容會標為未測量。',
   'soundChat.curve.draft':
     '{name}，來自「用人工智慧調音」的草稿。聊天之前的曲線畫在它後面。',
+  'soundChat.pin.add': '釘選',
+  'soundChat.pin.addHint':
+    '為這則訊息釘選一個參考。在輸入框中輸入 @ 會開啟同一個清單',
+  'soundChat.pin.remove': '取消釘選 {name}',
+  'soundChat.pin.use': '釘選「{name}」',
+  'soundChat.pin.none': '你的媒體庫中沒有符合的項目',
+  'soundChat.pin.nothingPlaying': '沒有正在播放的聲音',
+  'soundChat.pin.library': '媒體庫中的一首歌',
+  'soundChat.pin.libraryHint': '可以搜尋；正在播放的在最上面',
+  'soundChat.pin.playing': '正在播放的聲音',
+  'soundChat.pin.playingHint': '任何程式，依播放的樣子釘選',
+  'soundChat.pin.preset': '一個預設組',
+  'soundChat.pin.presetHint': 'FluidEQ 的或你自己的',
+  'soundChat.pin.genre': '一種曲風',
+  'soundChat.pin.genreHint': 'FluidEQ 有筆記的，或你說出的任何曲風',
+  'soundChat.pin.artist': '一位藝人',
+  'soundChat.pin.artistHint': '任何名字：先查你的媒體庫，再查網路',
+  'soundChat.pin.sound': '一種聲音',
+  'soundChat.pin.soundHint': '你為想要的聲音取的名字',
+  'soundChat.pin.searchLibrary': '搜尋你的媒體庫…',
+  'soundChat.pin.searchPreset': '搜尋預設組…',
+  'soundChat.pin.searchGenre': '說出一種曲風…',
+  'soundChat.pin.searchArtist': '說出一位藝人…',
+  'soundChat.pin.searchSound': '為聲音取個名字…',
 } as const;
 
 export default soundChat;

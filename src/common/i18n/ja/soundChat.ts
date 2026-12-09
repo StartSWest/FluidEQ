@@ -106,6 +106,30 @@ const soundChat = {
     '作品やアーティストについてウェブで調べるためです。見つかった内容は「未測定」と表示されます。',
   'soundChat.curve.draft':
     '{name}（「AI で調整」の下書き）。チャット前のカーブを後ろに表示しています。',
+  'soundChat.pin.add': 'ピン留め',
+  'soundChat.pin.addHint':
+    'このメッセージに参考をピン留めします。入力欄で @ を打っても同じ一覧が開きます',
+  'soundChat.pin.remove': '{name} を外す',
+  'soundChat.pin.use': '「{name}」をピン留め',
+  'soundChat.pin.none': 'ライブラリに一致するものがありません',
+  'soundChat.pin.nothingPlaying': '再生中の音がありません',
+  'soundChat.pin.library': 'ライブラリの曲',
+  'soundChat.pin.libraryHint': '検索できます。再生中の曲は一番上に表示',
+  'soundChat.pin.playing': '今再生中の音',
+  'soundChat.pin.playingHint': 'どのプログラムでも、再生中のままピン留め',
+  'soundChat.pin.preset': 'プリセット',
+  'soundChat.pin.presetHint': 'FluidEQ のもの、または自分のもの',
+  'soundChat.pin.genre': 'ジャンル',
+  'soundChat.pin.genreHint': 'FluidEQ にノートがあるもの、または任意の名前',
+  'soundChat.pin.artist': 'アーティスト',
+  'soundChat.pin.artistHint': '任意の名前：まずライブラリ、次にウェブ',
+  'soundChat.pin.sound': 'サウンド',
+  'soundChat.pin.soundHint': '目指す音に付ける自分の名前',
+  'soundChat.pin.searchLibrary': 'ライブラリを検索…',
+  'soundChat.pin.searchPreset': 'プリセットを検索…',
+  'soundChat.pin.searchGenre': 'ジャンル名を入力…',
+  'soundChat.pin.searchArtist': 'アーティスト名を入力…',
+  'soundChat.pin.searchSound': 'サウンドに名前を付ける…',
 } as const;
 
 export default soundChat;

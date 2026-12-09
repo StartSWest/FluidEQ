@@ -105,6 +105,30 @@ const soundChat = {
     '음반이나 아티스트에 대해 웹에서 읽기 위해서입니다. 찾은 내용은 측정 안 됨으로 표시됩니다.',
   'soundChat.curve.draft':
     '{name}, AI로 조율하기의 초안입니다. 채팅 전의 커브가 뒤에 그려져 있습니다.',
+  'soundChat.pin.add': '고정',
+  'soundChat.pin.addHint':
+    '이 메시지에 기준을 고정합니다. 입력란에 @를 입력해도 같은 목록이 열립니다',
+  'soundChat.pin.remove': '{name} 고정 해제',
+  'soundChat.pin.use': '“{name}” 고정',
+  'soundChat.pin.none': '라이브러리에 일치하는 항목이 없습니다',
+  'soundChat.pin.nothingPlaying': '재생 중인 소리가 없습니다',
+  'soundChat.pin.library': '라이브러리의 곡',
+  'soundChat.pin.libraryHint': '검색해 보세요. 재생 중인 곡이 맨 위에 있습니다',
+  'soundChat.pin.playing': '지금 재생 중인 소리',
+  'soundChat.pin.playingHint': '어떤 프로그램이든, 재생되는 그대로 고정',
+  'soundChat.pin.preset': '프리셋',
+  'soundChat.pin.presetHint': 'FluidEQ의 것 또는 내 것',
+  'soundChat.pin.genre': '장르',
+  'soundChat.pin.genreHint': 'FluidEQ 노트가 있는 장르, 또는 직접 말한 장르',
+  'soundChat.pin.artist': '아티스트',
+  'soundChat.pin.artistHint': '어떤 이름이든: 먼저 라이브러리, 그다음 웹',
+  'soundChat.pin.sound': '사운드',
+  'soundChat.pin.soundHint': '원하는 소리에 붙이는 나만의 이름',
+  'soundChat.pin.searchLibrary': '라이브러리 검색…',
+  'soundChat.pin.searchPreset': '프리셋 검색…',
+  'soundChat.pin.searchGenre': '장르 이름…',
+  'soundChat.pin.searchArtist': '아티스트 이름…',
+  'soundChat.pin.searchSound': '사운드 이름…',
 } as const;
 
 export default soundChat;

@@ -106,6 +106,30 @@ const soundChat = {
     'किसी रिकॉर्ड या कलाकार के बारे में वेब पर पढ़ने के लिए। जो मिलता है उसे ‘मापा नहीं गया’ बताया जाता है।',
   'soundChat.curve.draft':
     '{name}, AI से ट्यून कीजिए का एक ड्राफ़्ट। चैट से पहले का आपका कर्व इसके पीछे बना है।',
+  'soundChat.pin.add': 'पिन करें',
+  'soundChat.pin.addHint':
+    'इस संदेश पर कोई संदर्भ पिन कीजिए। बॉक्स में @ लिखने पर भी यही सूची खुलती है',
+  'soundChat.pin.remove': '{name} हटाएँ',
+  'soundChat.pin.use': '“{name}” पिन करें',
+  'soundChat.pin.none': 'आपकी लाइब्रेरी में कुछ नहीं मिला',
+  'soundChat.pin.nothingPlaying': 'कुछ नहीं बज रहा',
+  'soundChat.pin.library': 'आपकी लाइब्रेरी का एक गाना',
+  'soundChat.pin.libraryHint': 'खोजिए; जो बज रहा है वह सबसे ऊपर है',
+  'soundChat.pin.playing': 'जो अभी बज रहा है',
+  'soundChat.pin.playingHint': 'कोई भी प्रोग्राम, जैसा बज रहा है वैसा पिन',
+  'soundChat.pin.preset': 'एक प्रीसेट',
+  'soundChat.pin.presetHint': 'FluidEQ का या आपका अपना',
+  'soundChat.pin.genre': 'एक शैली',
+  'soundChat.pin.genreHint': 'जिसके नोट्स FluidEQ में हैं, या जो भी आप बताएँ',
+  'soundChat.pin.artist': 'एक कलाकार',
+  'soundChat.pin.artistHint': 'कोई भी नाम: पहले आपकी लाइब्रेरी, फिर वेब',
+  'soundChat.pin.sound': 'एक ध्वनि',
+  'soundChat.pin.soundHint': 'आप जो खोज रहे हैं उसके लिए आपका अपना नाम',
+  'soundChat.pin.searchLibrary': 'अपनी लाइब्रेरी में खोजिए…',
+  'soundChat.pin.searchPreset': 'प्रीसेट में खोजिए…',
+  'soundChat.pin.searchGenre': 'कोई शैली बताइए…',
+  'soundChat.pin.searchArtist': 'कोई कलाकार बताइए…',
+  'soundChat.pin.searchSound': 'ध्वनि को नाम दीजिए…',
 } as const;
 
 export default soundChat;

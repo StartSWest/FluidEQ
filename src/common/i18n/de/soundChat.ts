@@ -108,6 +108,32 @@ const soundChat = {
     'Um im Web über eine Aufnahme oder einen Künstler zu lesen. Was dabei gefunden wird, ist als nicht gemessen markiert.',
   'soundChat.curve.draft':
     '{name}, ein Entwurf von „Mit KI abstimmen“. Ihre Kurve von vor dem Chat ist dahinter gezeichnet.',
+  'soundChat.pin.add': 'Anheften',
+  'soundChat.pin.addHint':
+    'Eine Referenz an diese Nachricht anheften. Ein @ im Feld öffnet dieselbe Liste',
+  'soundChat.pin.remove': '{name} lösen',
+  'soundChat.pin.use': '„{name}“ anheften',
+  'soundChat.pin.none': 'Nichts in Ihrer Bibliothek passt',
+  'soundChat.pin.nothingPlaying': 'Es läuft nichts',
+  'soundChat.pin.library': 'Ein Song aus Ihrer Bibliothek',
+  'soundChat.pin.libraryHint': 'Suchen Sie ihn; was gerade läuft, steht oben',
+  'soundChat.pin.playing': 'Was gerade läuft',
+  'soundChat.pin.playingHint': 'Jedes Programm, angeheftet, wie es läuft',
+  'soundChat.pin.preset': 'Ein Preset',
+  'soundChat.pin.presetHint': 'Eines von FluidEQ oder ein eigenes',
+  'soundChat.pin.genre': 'Ein Genre',
+  'soundChat.pin.genreHint':
+    'Eines mit Notizen von FluidEQ oder ein beliebiges',
+  'soundChat.pin.artist': 'Ein Künstler',
+  'soundChat.pin.artistHint':
+    'Beliebiger Name: erst Ihre Bibliothek, dann das Web',
+  'soundChat.pin.sound': 'Ein Klang',
+  'soundChat.pin.soundHint': 'Ein eigener Name für das, was Sie suchen',
+  'soundChat.pin.searchLibrary': 'Ihre Bibliothek durchsuchen…',
+  'soundChat.pin.searchPreset': 'Presets durchsuchen…',
+  'soundChat.pin.searchGenre': 'Ein Genre nennen…',
+  'soundChat.pin.searchArtist': 'Einen Künstler nennen…',
+  'soundChat.pin.searchSound': 'Den Klang benennen…',
 } as const;
 
 export default soundChat;

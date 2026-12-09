@@ -104,6 +104,32 @@ const soundChat = {
     'Чтобы прочитать в интернете о записи или исполнителе. Найденное помечается как неизмеренное.',
   'soundChat.curve.draft':
     '{name} — черновик из «Настроить с ИИ». Ваша кривая до чата нарисована за ним.',
+  'soundChat.pin.add': 'Закрепить',
+  'soundChat.pin.addHint':
+    'Закрепите ориентир за этим сообщением. Символ @ в поле открывает тот же список',
+  'soundChat.pin.remove': 'Открепить {name}',
+  'soundChat.pin.use': 'Закрепить «{name}»',
+  'soundChat.pin.none': 'В вашей Библиотеке ничего не найдено',
+  'soundChat.pin.nothingPlaying': 'Ничего не играет',
+  'soundChat.pin.library': 'Песня из вашей Библиотеки',
+  'soundChat.pin.libraryHint': 'Найдите её; то, что играет, стоит первым',
+  'soundChat.pin.playing': 'То, что играет сейчас',
+  'soundChat.pin.playingHint': 'Любая программа, закрепляется как играет',
+  'soundChat.pin.preset': 'Пресет',
+  'soundChat.pin.presetHint': 'Из FluidEQ или ваш собственный',
+  'soundChat.pin.genre': 'Жанр',
+  'soundChat.pin.genreHint':
+    'С заметками FluidEQ или любой, который вы назовёте',
+  'soundChat.pin.artist': 'Исполнитель',
+  'soundChat.pin.artistHint':
+    'Любое имя: сначала ваша Библиотека, затем интернет',
+  'soundChat.pin.sound': 'Звук',
+  'soundChat.pin.soundHint': 'Ваше название того, что вы ищете',
+  'soundChat.pin.searchLibrary': 'Поиск в вашей Библиотеке…',
+  'soundChat.pin.searchPreset': 'Поиск по пресетам…',
+  'soundChat.pin.searchGenre': 'Назовите жанр…',
+  'soundChat.pin.searchArtist': 'Назовите исполнителя…',
+  'soundChat.pin.searchSound': 'Назовите звук…',
 } as const;
 
 export default soundChat;

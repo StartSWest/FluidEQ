@@ -7,6 +7,11 @@ import type {
   TSoundAsk,
   TSoundKept,
 } from '../../common/soundChat/soundChat';
+import {
+  samePin,
+  withPin,
+  type ISoundPin,
+} from '../../common/soundChat/soundPins';
 
 /**
  * What the window knows of the sound chat besides its conversation, which
@@ -26,11 +31,18 @@ export interface ISoundChatState {
   hearing: 'draft' | 'before';
   /** The name the last draft was saved under, until the next draft. */
   savedAs?: string;
+  /** The references pinned to the message being written. */
+  pins: readonly ISoundPin[];
   /** A song being measured, or the output being listened to. */
   progress?: ISoundProgress & { live?: boolean };
 }
 
-let state: ISoundChatState = { open: false, asked: 0, hearing: 'draft' };
+let state: ISoundChatState = {
+  open: false,
+  asked: 0,
+  hearing: 'draft',
+  pins: [],
+};
 const listeners = new Set<() => void>();
 
 const set = (patch: Partial<ISoundChatState>) => {
@@ -99,6 +111,16 @@ export const setSoundProgress = (
   state = progress && progress.total > 0 ? { ...rest, progress } : { ...rest };
   listeners.forEach((listener) => listener());
 };
+
+/** One more reference on the message being written. */
+export const pinSoundReference = (pin: ISoundPin) =>
+  set({ pins: withPin(state.pins, pin) });
+
+export const unpinSoundReference = (pin: ISoundPin) =>
+  set({ pins: state.pins.filter((one) => !samePin(one, pin)) });
+
+/** The message went: its pins went with it. */
+export const clearSoundPins = () => set({ pins: [] });
 
 export const cancelSoundMeasure = () =>
   bridge()?.soundChatCancel?.() ?? Promise.resolve();

@@ -104,6 +104,31 @@ const soundChat = {
     'Para leer en la web sobre un disco o un artista. Lo que encuentre se marca como sin medir.',
   'soundChat.curve.draft':
     '{name}, un borrador de Afinar con IA. Tu curva de antes del chat está dibujada detrás.',
+  'soundChat.pin.add': 'Anclar',
+  'soundChat.pin.addHint':
+    'Ancla una referencia a este mensaje. Escribir @ en la caja abre la misma lista',
+  'soundChat.pin.remove': 'Quitar {name}',
+  'soundChat.pin.use': 'Anclar «{name}»',
+  'soundChat.pin.none': 'Nada en tu Biblioteca coincide',
+  'soundChat.pin.nothingPlaying': 'No suena nada',
+  'soundChat.pin.library': 'Una canción de tu Biblioteca',
+  'soundChat.pin.libraryHint': 'Búscala; lo que suena va arriba',
+  'soundChat.pin.playing': 'Lo que suena ahora',
+  'soundChat.pin.playingHint': 'Cualquier programa, anclado tal como suena',
+  'soundChat.pin.preset': 'Un preset',
+  'soundChat.pin.presetHint': 'Uno de FluidEQ o tuyo',
+  'soundChat.pin.genre': 'Un género',
+  'soundChat.pin.genreHint': 'Uno con notas de FluidEQ, o el que nombres',
+  'soundChat.pin.artist': 'Un artista',
+  'soundChat.pin.artistHint':
+    'Cualquier nombre: primero tu Biblioteca, luego la web',
+  'soundChat.pin.sound': 'Un sonido',
+  'soundChat.pin.soundHint': 'Un nombre tuyo para lo que buscas',
+  'soundChat.pin.searchLibrary': 'Busca en tu Biblioteca…',
+  'soundChat.pin.searchPreset': 'Busca en los presets…',
+  'soundChat.pin.searchGenre': 'Nombra un género…',
+  'soundChat.pin.searchArtist': 'Nombra un artista…',
+  'soundChat.pin.searchSound': 'Nombra el sonido…',
 } as const;
 
 export default soundChat;

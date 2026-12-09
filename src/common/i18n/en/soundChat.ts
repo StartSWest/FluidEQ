@@ -109,6 +109,30 @@ const soundChat = {
     'To read about a record or an artist on the web. What it finds is marked as not measured.',
   'soundChat.curve.draft':
     '{name}, a draft from Tune with AI. Your curve from before the chat is drawn behind it.',
+  'soundChat.pin.add': 'Pin',
+  'soundChat.pin.addHint':
+    'Pin a reference to this message. Typing @ in the box opens the same list',
+  'soundChat.pin.remove': 'Unpin {name}',
+  'soundChat.pin.use': 'Pin “{name}”',
+  'soundChat.pin.none': 'Nothing in your Library matches',
+  'soundChat.pin.nothingPlaying': 'Nothing is playing',
+  'soundChat.pin.library': 'A song from your Library',
+  'soundChat.pin.libraryHint': 'Search it; what is playing is on top',
+  'soundChat.pin.playing': 'What is playing now',
+  'soundChat.pin.playingHint': 'Any program, pinned as it plays',
+  'soundChat.pin.preset': 'A preset',
+  'soundChat.pin.presetHint': 'One of FluidEQ’s or your own',
+  'soundChat.pin.genre': 'A genre',
+  'soundChat.pin.genreHint': 'One FluidEQ has notes for, or any you name',
+  'soundChat.pin.artist': 'An artist',
+  'soundChat.pin.artistHint': 'Any name: your Library first, then the web',
+  'soundChat.pin.sound': 'A sound',
+  'soundChat.pin.soundHint': 'A name of your own for what you are after',
+  'soundChat.pin.searchLibrary': 'Search your Library…',
+  'soundChat.pin.searchPreset': 'Search the presets…',
+  'soundChat.pin.searchGenre': 'Name a genre…',
+  'soundChat.pin.searchArtist': 'Name an artist…',
+  'soundChat.pin.searchSound': 'Name the sound…',
 } as const;
 
 export default soundChat;

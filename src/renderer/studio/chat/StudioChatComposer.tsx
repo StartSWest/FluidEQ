@@ -44,6 +44,12 @@ interface IStudioChatComposerProps {
   meter?: ReactNode;
   /** A picture of the stage as it is now; absent while nothing plays. */
   captureStage?: () => Promise<Uint8Array | undefined>;
+  /**
+   * A key in the box, offered first to whoever stands over it - the sound
+   * chat's picker of pinned references, open on an `@`. True when it took
+   * the key: Enter then picks there and sends nothing.
+   */
+  onKey?: (event: KeyboardEvent<HTMLTextAreaElement>) => boolean;
 }
 
 /**
@@ -71,6 +77,7 @@ export default function StudioChatComposer({
   onStop,
   meter,
   captureStage,
+  onKey,
 }: IStudioChatComposerProps) {
   const { t } = useTranslation();
   const [capturing, setCapturing] = useState(false);
@@ -127,6 +134,10 @@ export default function StudioChatComposer({
     Array.from(event.dataTransfer.types).includes('Files');
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (onKey?.(event)) {
+      event.preventDefault();
+      return;
+    }
     if (
       event.key === 'Enter' &&
       !event.shiftKey &&
