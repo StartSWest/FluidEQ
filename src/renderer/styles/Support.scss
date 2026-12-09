@@ -18,87 +18,19 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 @use 'color' as *;
 @use 'constant' as *;
-@use 'dialog' as dialog;
-@use 'motion' as *;
-@use 'spacing' as *;
 @use 'theme' as *;
 
-// Under the About panel and the release notes (1450), which open on top of
-// it from its own foot.
-.support-backdrop {
-  @include dialog.backdrop(1400);
-}
-
-// Support the work on the dialog frame (`DialogFrame`): the pet and her game
-// in the rail, the ask on the right, the release notes and "I contributed"
-// in the foot.
-// Every dialog's own glass (`dialog.surface-look`). It lifted and glowed with
-// the pet's streak, a lit ring and two halos round the whole panel, and read
-// as a drop shadow that would not go away (Ivan, 2026-09-27: "remove all
-// crappy dropshadow from all modal").
-.dialog-frame.support-dialog {
-  @include dialog.size(1000px, 860px);
-}
-
-// Nothing in the rail is selectable. The game is played by hammering space
-// and clicking the creature, and both of those are text-selection gestures to
-// a browser: a run of taps left the title and the instruction sitting in a
-// blue selection block, which looks like the panel has broken rather than
-// like a game being played. The addresses and the words on the right are
-// deliberately NOT included — those are there to be selected and copied by
-// hand, and a copy button is not a substitute for being able to check what
-// you are about to paste.
-.support-dialog .dialog-frame__rail {
-  user-select: none;
-}
-
-// The creature and the game she is jumping, centred on one axis: the target
-// line sits at the middle of the trace (`RhythmGame.tsx`), so centring her
-// over it puts her over the line exactly, with nothing to measure and
-// nothing to keep in sync on resize.
-.support-dialog__stage {
-  display: grid;
-  min-width: 0;
-  justify-items: center;
-  gap: 6px;
-  text-align: center;
-
-  > .rhythm-game {
-    width: 100%;
-  }
-}
-
-// *** The ways to give *******************************************************
-
-// The ask: the frame's card for controls used together — the page, the code
-// that scans to it and the button that opens it — with the accent in it,
-// because this is the one card in the dialog asking for something.
-.support-dialog__give {
-  gap: 16px;
-  padding: 18px 18px 18px 20px;
-  border-color: color-mix(in srgb, $secondary-default 30%, transparent);
-  background:
-    radial-gradient(
-      100% 120% at 0% 0%,
-      color-mix(in srgb, $secondary-default 13%, transparent),
-      transparent 70%
-    ),
-    $card-glow, $surface-card;
-}
+// The ways to give, as the maker's note (`SupportNoteDialog`) shows them,
+// and the button style it, the share window and What's New's last page
+// share. The support window these began in, with the pet's beat game, was
+// replaced by the note on 2026-12-08.
 
 // One way to give: its name, what it is, and what opens it, with a code to
-// scan beside them where there is one. A crypto address is a card of its own
-// (`dialog-frame__group`) in the same shape.
+// scan beside them.
 .support-method {
   display: grid;
   min-width: 0;
   gap: 10px;
-}
-
-// Two ways in the one card, parted by the floor's hairline.
-.support-dialog__give > .support-method + .support-method {
-  padding-top: 16px;
-  border-top: dialog.$seam;
 }
 
 // Name, blurb and button travel together so a code beside them cannot pull
@@ -111,23 +43,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 }
 
 .support-method__label {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
   margin: 0;
   color: $text-primary;
   font-size: $text-title;
   font-weight: $weight-bold;
   line-height: 1.3;
-
-  // Ticker, so a donor can match the chain at a glance.
-  em {
-    color: $text-accent;
-    font-size: $text-micro;
-    font-style: normal;
-    font-weight: $weight-bold;
-    @include tracking(0.06em);
-  }
 }
 
 .support-method__hint {
@@ -137,39 +57,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   line-height: 1.5;
 }
 
-// The address must stay readable and selectable; a donor sending to the wrong
-// string cannot get their money back, so it never truncates.
-.support-method__address {
-  padding: 9px 10px;
-  color: $secondary-light;
-  border: 1px solid $border-field;
-  border-radius: $radius-xs;
-  // A well in the card, a step down from it, as every field is.
-  background: color-mix(in srgb, $surface-base 55%, transparent);
-  font-family: $font-mono;
-  font-size: $text-body;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-  user-select: all;
-}
-
-.support-method__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $spacing-s;
-}
-
-// Text on the left, scannable code on the right. An address and its buttons
-// stay full width underneath it — a truncated address is a lost donation.
+// Text on the left, scannable code on the right.
 .support-method--qr {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 20px;
-
-  .support-method__address,
-  .support-method__actions {
-    grid-column: 1 / -1;
-  }
 
   // Framed rather than a bare white square. A QR has to stay high-contrast to
   // scan, so the white cannot go — but at full size it was the brightest
@@ -196,69 +88,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     flex: 0 0 auto;
     width: 15px;
     height: 15px;
-  }
-}
-
-// *** Why ********************************************************************
-
-.support-dialog__pitch {
-  color: $text-muted;
-  font-size: $text-lead;
-  line-height: 1.65;
-}
-
-// The maker speaking, not the ask: his words in italic and his name under
-// them, and nothing drawn round either — a box or a rule down its side made a
-// third frame in the column.
-.support-dialog__quote {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-
-  blockquote {
-    margin: 0;
-    color: $text-muted;
-    font-size: $text-body;
-    font-style: italic;
-    line-height: 1.65;
-  }
-
-  figcaption {
-    color: $text-faint;
-    font-size: $text-small;
-  }
-}
-
-// *** The foot ***************************************************************
-
-.support-dialog__time a {
-  color: $secondary-light;
-  text-decoration: none;
-
-  &:hover,
-  &:focus-visible {
-    text-decoration: underline;
-  }
-}
-
-// A status in the place of "I contributed", not a control: a star and a line
-// saying this happened. In the accent, with the star alone in gold.
-.support-dialog__thanks {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  color: $secondary-light;
-  font-size: $text-body;
-  font-weight: $weight-semibold;
-  line-height: 1.4;
-
-  &::before {
-    flex: 0 0 auto;
-    color: $amber;
-    content: '★';
-    font-size: 1.05rem;
-    line-height: 1;
   }
 }
 
@@ -293,18 +122,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
-// *** Narrow *****************************************************************
-
-// A narrow window lays the rail across the top; the pet and her game stand
-// side by side there, so the ask is still on the first screen under them.
-@media (max-width: $bp-md) {
-  .support-dialog__stage {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: 16px;
-  }
-}
-
 // The QR moves under the text rather than squeezing it into a column two
 // words wide.
 @media (max-width: 560px) {
@@ -315,164 +132,29 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
-// *** The badge, earned ******************************************************
-
-// The badge is already saved when this starts. The portal clears itself on
-// animationend, so the celebration never delays the unlock or clips inside
-// the dialog's scrolling body.
-.support-earn {
-  position: fixed;
-  z-index: 1500;
-  top: 50%;
-  left: 50%;
-  pointer-events: none;
-}
-
-// The one in the middle: a star that arrives, swells and hands over. Its exit
-// is what the new panel appears out of.
-.support-earn__core {
-  position: absolute;
-  color: $neon-yellow;
-  font-size: 3.4rem;
-  line-height: 1;
-  animation: support-earn-core 1500ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  text-shadow:
-    0 0 18px rgba($neon-yellow, 0.9),
-    0 0 46px rgba($neon-yellow, 0.55);
-  translate: -50% -50%;
-}
-
-// The ring. Each one travels along its own angle, which is set per element —
-// so the spacing is exact rather than a dozen hand-written rules that drift
-// apart the moment the count changes.
-.support-earn__star {
-  position: absolute;
-  color: $neon-yellow;
-  font-size: 1.5rem;
-  line-height: 1;
-  opacity: 0;
-  animation: support-earn-star 1150ms cubic-bezier(0.16, 0.9, 0.3, 1) forwards;
-  animation-delay: var(--star-delay, 0ms);
-  rotate: var(--star-angle, 0deg);
-  text-shadow: 0 0 12px rgba($neon-yellow, 0.8);
-  translate: -50% -50%;
-}
-
-@keyframes support-earn-core {
-  0% {
-    opacity: 0;
-    scale: 0.2;
-  }
-
-  22% {
-    opacity: 1;
-    scale: 1.25;
-  }
-
-  55% {
-    opacity: 1;
-    scale: 1;
-  }
-
-  100% {
-    opacity: 0;
-    scale: 2.6;
-  }
-}
-
-// Rotated by the element, so a single translate along Y is a different
-// direction for every star and the ring needs no per-star maths beyond an
-// angle.
-@keyframes support-earn-star {
-  0% {
-    opacity: 0;
-    translate: -50% -50%;
-    scale: 0.4;
-  }
-
-  30% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-    translate: -50% -260px;
-    scale: 1;
-  }
-}
-
-// Someone who asked for less motion still gets the badge, and still gets told
-// it happened — the star appears, holds and goes. What is removed is the ring
-// flying outwards, which is the part that is motion for its own sake.
-@media (prefers-reduced-motion: reduce) {
-  .support-earn__star {
-    display: none;
-  }
-
-  .support-earn__core {
-    animation: support-earn-core-still 1500ms ease-out forwards;
-  }
-
-  @keyframes support-earn-core-still {
-    0%,
-    100% {
-      opacity: 0;
-    }
-
-    20%,
-    70% {
-      opacity: 1;
-    }
-  }
-}
-
-// TWO MOMENTS, HELD BY THE ELEMENTS THAT SHOW THEM.
+// "COPIED", HELD BY THE ELEMENT THAT SHOWS IT (the share window's copy
+// buttons). It was a timer beside the word on screen; it is now a hold on the
+// word, and the hold's end is what ends the moment (`ShareFluidEqDialog`) -
+// so a window that stops painting stops the moment with it, instead of ending
+// it unseen.
 //
-// "Copied" on an address's button, and the face a tap earned the creature.
-// Each was a timer beside the thing on screen; each is now a hold on it, and
-// the hold's end is what ends the moment (`SupportDialog.tsx`) — so a window
-// that stops painting stops the moment with it, instead of ending it unseen.
-//
-// Both hold `visibility`, which neither changes, so nothing is drawn by them:
-// an opacity hold would have put each on a compositor layer of its own for its
-// length, where text loses subpixel antialiasing (`_motion.scss`). Neither is
-// a movement, and each has to end for its moment to, so both stay under
-// reduced motion — against the stand-down's 1ms (`App.scss`) with a class
-// more than its `*` and `!important` to meet its own.
+// It holds `visibility`, which it never changes, so nothing is drawn by it:
+// an opacity hold would have put the word on a compositor layer of its own for
+// its length, where text loses subpixel antialiasing (`_motion.scss`). Not a
+// movement, and it has to end for its moment to, so it stays under reduced
+// motion - against the stand-down's 1ms (`App.scss`) with a class more than
+// its `*` and `!important` to meet its own.
 $support-copied: 2s;
-$support-pet-mood: 700ms;
 
 .support-method__confirmed {
   animation: support-copied $support-copied linear;
-}
-
-// Nothing to see: the face is the button's classes (`SupportPet.scss`). This
-// is only how long they stay, so it takes no room and no pointer.
-.support-pet-tap__mood {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-  pointer-events: none;
-  animation: support-pet-mood $support-pet-mood linear;
 }
 
 :root[data-motion='reduced'] .support-method__confirmed {
   animation: support-copied $support-copied linear !important;
 }
 
-:root[data-motion='reduced'] .support-pet-tap__mood {
-  animation: support-pet-mood $support-pet-mood linear !important;
-}
-
 @keyframes support-copied {
-  from,
-  to {
-    visibility: visible;
-  }
-}
-
-@keyframes support-pet-mood {
   from,
   to {
     visibility: visible;

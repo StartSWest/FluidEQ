@@ -19,7 +19,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 /**
  * COLOURFUL MODE IS ALWAYS ON, AND HAS NO SWITCH (Ivan, 2026-11-18: "let's
  * remove the Colourful mode from the top, there is no more of it: Colourful
- * mode is always on"). It was a prize won in the rhythm game, then always on
+ * mode is always on"). It was a prize won in the beat game (gone with the
+ * support window on 2026-12-08), then always on
  * with a switch in the menus, a pill on the signal and Ctrl+E to turn it off.
  * What it draws in is now the window's own pair of colours
  * (`windowTint.ts`): one colour unless the listener gives the Tint a second,
@@ -34,13 +35,16 @@ import { useSyncExternalStore } from 'react';
 
 /**
  * What older versions stored the mode under: the unlock, the first switch and
- * the last one. Read by nothing now, and forgotten on launch so a choice made
- * while the mode could be switched off does not linger in the profile.
+ * the last one; and the beat game's best run, the game the mode began as the
+ * prize of, which left with the support window (2026-12-08). Read by nothing
+ * now, and forgotten on launch so none of it lingers in the profile.
  */
 const RETIRED_KEYS = [
   'fluideq-euphoria-reached',
   'fluideq-euphoria-enabled',
   'fluideq-rainbow',
+  'fluideq-rhythm-high-score',
+  'fluideq-rhythm-best-multiplier',
 ] as const;
 
 export const forgetColourfulModeSwitch = () => {

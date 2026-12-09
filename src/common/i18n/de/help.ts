@@ -100,7 +100,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.support':
     'Möglichkeiten, die Arbeit an FluidEQ zu unterstützen.',
   'help.window.help':
-    'Dieser Leitfaden, Neuigkeiten, Vollständige Versionshinweise, Forum, die Audio-Fehlerbehebung, Problem melden und Über FluidEQ. Die vollständigen Hinweise öffnen sich direkt. Über FluidEQ bietet Sprunglinks zu seinen Abschnitten und, wenn der Unterstützungslink verfügbar ist, eine Buy-Me-a-Coffee-Karte mit QR-Code.',
+    'Dieser Leitfaden, Neuigkeiten, Vollständige Versionshinweise, Forum, die Audio-Fehlerbehebung, Problem melden, Projekt unterstützen und Über FluidEQ. Die vollständigen Hinweise öffnen sich direkt. Über FluidEQ bietet Sprunglinks zu seinen Abschnitten und, wenn der Unterstützungslink verfügbar ist, eine Buy-Me-a-Coffee-Karte mit QR-Code.',
   'help.window.actions':
     'Zwei Spalten. Befehle und Verhalten: die Engine, Audioprobleme beheben, Windows-Audio neu starten, die Ein/Aus-Taste (ein Kürzel, das die ganze Verarbeitung von FluidEQ aus- und einschaltet, während eine andere App vorne ist; anfangs keines, und eine Karte über Ihren anderen Fenstern bestätigt jeden Wechsel), der Import von EQ-Einstellungen oder einer Impulsantwort, Prozesse, Alle Einstellungen zurücksetzen, die Animationen, Mit Windows starten und die Sprache. Aussehen: Helligkeit, Farbton und seine zweite Farbe, App-Symbol einfärben und die EQ-Schieberegler.',
   'help.window.systemEq':

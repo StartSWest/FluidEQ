@@ -94,8 +94,6 @@ import './BandLabels.scss';
 import './RestartAudioDialog.scss';
 import './SupportPet.scss';
 import './MemoryTrace.scss';
-import './ShareScore.scss';
-import './RhythmGame.scss';
 import './Support.scss';
 import './SupportNote.scss';
 import './ShareFluidEq.scss';

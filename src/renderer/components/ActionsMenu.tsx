@@ -464,13 +464,17 @@ const ActionsMenu = ({
               </Item>
               {/* What left the titlebar for want of room, so nothing it held is
               out of reach (Ivan, 2026-09-28: "shed small things"): Help's
-              entries, less fixing audio, which heads this menu already, and
-              the switch to the compact player, in its own drawing. */}
+              entries, less fixing audio and supporting the work, which this
+              menu has rows of its own for, and the switch to the compact
+              player, in its own drawing. */}
               {isToolsShed && help && (
                 <>
                   <hr className="actions-menu__rule" />
                   {helpMenuActions(t, help, requestHelpGuide)
-                    .filter((action) => action.id !== 'fixAudio')
+                    .filter(
+                      (action) =>
+                        action.id !== 'fixAudio' && action.id !== 'support',
+                    )
                     .map((action) => (
                       <Fragment key={action.id}>
                         <Item icon={action.icon} onSelect={run(action.run)}>

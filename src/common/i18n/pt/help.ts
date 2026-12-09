@@ -99,7 +99,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.plus': 'Cenas: a galeria, o Estúdio e a Iluminação dinâmica.',
   'help.window.support': 'Formas de apoiar o desenvolvimento do FluidEQ.',
   'help.window.help':
-    'Este guia, Novidades, Notas de versão completas, Fórum, a solução de problemas de áudio, Relatar um problema e Sobre o FluidEQ. As notas completas abrem diretamente. Sobre tem links para suas seções e, quando o link de apoio está disponível, um cartão do Buy Me a Coffee com código QR.',
+    'Este guia, Novidades, Notas de versão completas, Fórum, a solução de problemas de áudio, Relatar um problema, Apoie o projeto e Sobre o FluidEQ. As notas completas abrem diretamente. Sobre tem links para suas seções e, quando o link de apoio está disponível, um cartão do Buy Me a Coffee com código QR.',
   'help.window.actions':
     'Duas colunas. Comandos e comportamento: o motor, Corrigir problemas de áudio, Reiniciar o áudio do Windows, a Tecla liga/desliga (um atalho que desliga e liga todo o processamento do FluidEQ enquanto outro app está na frente; nenhum no início, e um cartão sobre as outras janelas confirma cada troca), a importação de configurações de EQ ou de uma resposta ao impulso, Processos, Redefinir todas as configurações, as animações, Iniciar com o Windows e o idioma. Aparência: Brilho, Tom e a segunda cor dele, Colorir o ícone e os deslizantes do EQ.',
   'help.window.systemEq':

@@ -74,8 +74,6 @@ export interface IFurFrame {
   starTurn: number;
   /** How far a press has squashed her, 0..1. */
   press: number;
-  /** The face a tap in the Support dialog earned. */
-  mood: '' | 'perfect' | 'miss';
 }
 
 const paintEye = (
@@ -332,8 +330,7 @@ export const paintFace = (
   context.beginPath();
   context.arc(faceX, faceY + radius * 0.2, radius * 0.3, 0, Math.PI * 2);
   context.fill();
-  const perfect = frame.mood === 'perfect';
-  const squint = perfect ? 0.55 : 1 - frame.joy * 0.3;
+  const squint = 1 - frame.joy * 0.3;
   const size = radius * 0.2 * pose.eyeWide;
   paintEye(
     context,
@@ -369,13 +366,14 @@ export const paintFace = (
     context.arc(cx, cy, radius * 0.16, 0, Math.PI * 2);
     context.fill();
   });
-  let smile = pose.smile + frame.joy * 0.5;
-  if (perfect) {
-    smile = 1.3;
-  } else if (frame.mood === 'miss') {
-    smile = -1;
-  }
-  paintMouth(context, frame, faceX, faceY, radius, smile);
+  paintMouth(
+    context,
+    frame,
+    faceX,
+    faceY,
+    radius,
+    pose.smile + frame.joy * 0.5,
+  );
 };
 
 /** The star a supporter's pet wears, over her right ear. */

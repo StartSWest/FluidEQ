@@ -1,6 +1,5 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { CARD_HEIGHT, CARD_WIDTH } from '../components/shareCardArt';
 import { drawBrand, tailStartFor } from '../components/shareCardBrand';
 import {
   alphaOf,
@@ -25,6 +24,13 @@ import {
  * Canvas, like the score card, and always dark: it is a picture for somebody
  * else's feed. No shadow anywhere; depth is light and the turn.
  */
+
+/**
+ * 1200×630 is the preview box every one of the three networks crops to. Any
+ * other ratio gets cut somewhere, and it is never cut the same way twice.
+ */
+const CARD_WIDTH = 1200;
+const CARD_HEIGHT = 630;
 
 /** Drawn at 2x and scaled down, so the words are not soft on a HiDPI screen. */
 const CARD_SCALE = 2;

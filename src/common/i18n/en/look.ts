@@ -133,71 +133,28 @@ const look = {
   'look.meter.flow': 'Flow',
   'look.meter.center': 'Centre',
   'look.meter.off': 'Off',
-  'support.eyebrow': 'ENTIRELY OPTIONAL',
-  'support.petHint': 'Press space to make it jump',
-  'support.game.hint': 'Tap on the beat when the spike reaches the line',
-  'support.game.howTo':
-    'Play music, then tap the pet or press Space as a spike reaches the centre line.',
-  'support.game.thanks':
-    'If any of this made you smile, ideas and support are what keep it coming.',
-  'support.game.noAudio': 'Play something and the beat shows up here',
-  'support.game.listening': 'Listening for the beat…',
-  'support.game.share': 'Share',
-  'support.game.shareEuphoria': 'Share score',
-  'support.game.shareTitle': 'Share your score',
-  'support.game.shareNote':
-    'Save the card, then attach it to your post — none of these networks can pull an image out of a link.',
-  'support.game.shareSave': 'Save card',
-  'support.game.shareCopyCard': 'Copy card',
-  'support.game.cardScore': 'Beat my Fluid score',
-  'support.game.cardStreak': 'streak',
-  'support.game.cardTagline': 'Free EQ for Windows, macOS and Linux',
-  'support.game.postX':
-    '{name} is a free, open-source system-wide equaliser for Windows, macOS and Linux. Tune an output once and every app follows, with headphone correction and voicing curves. {run}',
-  'support.game.postLinkedIn':
-    '{name} is a free, open-source system-wide equaliser for Windows, macOS and Linux. Every setting belongs to the output it was made on, so the right tuning follows the right device with nothing to switch by hand: a published measurement for your exact headphones, curated voicing curves, and an Auto EQ that remembers the sound you gave each song, all drawn over the live response. {run}',
-  'support.game.postFacebook':
-    'If your headphones sound wrong in half the apps you use, this fixes it once. {name} is a free, open-source system-wide equaliser for Windows, macOS and Linux. Tune each output once, with a correction for your exact headphone model, voicing curves and an Auto EQ that remembers each song’s sound, and it follows that device around by itself. {run}',
-  'support.game.postCopy':
-    '{name} is a free, open-source system-wide equaliser for Windows, macOS and Linux. Tune each output once, with headphone correction, voicing curves and an Auto EQ that remembers each song’s sound, and the right tuning follows the right device by itself. {run}',
-  'support.game.postRun':
-    'It also hides a beat game, where I just scored {points} points at ×{peak}.',
-  'support.game.postRunShort':
-    'It hides a beat game: {points} points at ×{peak}.',
-  'support.game.shareCardCopied': 'Copied — paste it in',
-  'support.game.shareCopy': 'Copy text',
-  'support.game.shareCopied': 'Copied',
-  'support.game.shareLinkOnly':
-    'Shares the link only — paste the text yourself',
-  'support.game.perfect': 'Perfect',
-  'support.game.great': 'Great',
-  'support.game.good': 'Good',
-  'support.game.miss': 'Missed',
-  'support.title': 'Support the work',
+  'share.save': 'Save card',
+  'share.copyCard': 'Copy card',
+  'share.post.x':
+    '{name} is a free, open-source system-wide equaliser for Windows, macOS and Linux. Tune an output once and every app follows, with headphone correction and voicing curves.',
+  'share.post.linkedin':
+    '{name} is a free, open-source system-wide equaliser for Windows, macOS and Linux. Every setting belongs to the output it was made on, so the right tuning follows the right device with nothing to switch by hand: a published measurement for your exact headphones, curated voicing curves, and an Auto EQ that remembers the sound you gave each song, all drawn over the live response.',
+  'share.post.facebook':
+    'If your headphones sound wrong in half the apps you use, this fixes it once. {name} is a free, open-source system-wide equaliser for Windows, macOS and Linux. Tune each output once, with a correction for your exact headphone model, voicing curves and an Auto EQ that remembers each song’s sound, and it follows that device around by itself.',
+  'share.post.copy':
+    '{name} is a free, open-source system-wide equaliser for Windows, macOS and Linux. Tune each output once, with headphone correction, voicing curves and an Auto EQ that remembers each song’s sound, and the right tuning follows the right device by itself.',
+  'share.cardCopied': 'Copied — paste it in',
+  'share.copyText': 'Copy text',
+  'share.copied': 'Copied',
+  'share.linkOnly': 'Shares the link only — paste the text yourself',
   'support.close': 'Close',
-  'support.pitch':
-    'FluidEQ is free and open source, and it stays that way — the source is public, you can always build it yourself for nothing, and nothing here is ever tracked. Every build is signed, ready to run and free for everyone; nothing about FluidEQ itself is sold. If it earned a place in your setup, a contribution funds the time that keeps it maintained and the next ideas that come out of the same workshop.',
-  'support.craft':
-    'This is one person’s work, built with a lot of love and an unreasonable amount of attention to detail. Every panel was drawn by hand and argued over: how the response curve reads at a glance, the way a menu unfolds, what a knob does when you drag it slowly, which words go on a button. Nothing here is a stock component with a theme on top.',
-  'support.card': 'Card or wallet',
-  'support.card.hint':
-    'Secure checkout hosted by Stripe. Opens in your browser — the app never sees your card details.',
   'support.coffee': 'Buy me a coffee',
   'support.github': 'Sponsor on GitHub',
   'support.coffee.hint':
     'A one-off tip, no account needed. Click to open it in your browser, or scan the code with your phone.',
-  'support.verify': 'Verify the address before sending.',
-  'support.copy': 'Copy address',
-  'support.copied': 'Copied',
-  'support.openWallet': 'Open in wallet',
-  'support.contributed': 'I contributed',
-  'support.thanks': 'Thank you — your pet has its star and dance.',
-  'support.footerBefore':
-    'Prefer to contribute time instead? Issues and pull requests are just as welcome on',
   'support.pet.title': 'Support the work',
   'support.pet.thanks': 'Thank you for supporting FluidEQ',
   'support.qr.coffee': 'QR code for the Buy me a coffee page',
-  'support.qr.address': 'QR code for the {asset} address',
 } as const;
 
 export default look;

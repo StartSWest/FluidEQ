@@ -286,6 +286,7 @@ describe('Help and the compact switch, while the titlebar has no room for them',
     onTroubleshoot: jest.fn(),
     onReport: jest.fn(),
     onForum: jest.fn(),
+    onSupport: jest.fn(),
     onAbout: jest.fn(),
   });
 
@@ -328,6 +329,21 @@ describe('Help and the compact switch, while the titlebar has no room for them',
     fireEvent.click(fixes[0]);
     expect(actions.onTroubleshoot).toHaveBeenCalledTimes(1);
     expect(help.onTroubleshoot).not.toHaveBeenCalled();
+  });
+
+  it('offers Support the work once, as the menu’s own row', () => {
+    mockToolsShed = true;
+    const help = helpHandlers();
+    const { actions, trigger } = show('ready', { help });
+    open(trigger);
+
+    const supports = screen.getAllByRole('menuitem', {
+      name: 'Support the work',
+    });
+    expect(supports).toHaveLength(1);
+    fireEvent.click(supports[0]);
+    expect(actions.onSupport).toHaveBeenCalledTimes(1);
+    expect(help.onSupport).not.toHaveBeenCalled();
   });
 
   it('switches to the compact player', () => {

@@ -255,6 +255,7 @@ const AppTitlebar = ({
             onTroubleshoot={help.onTroubleshoot}
             onReport={help.onReport}
             onForum={help.onForum}
+            onSupport={help.onSupport}
             onAbout={help.onAbout}
             forumOpen={isForumOpen}
           />

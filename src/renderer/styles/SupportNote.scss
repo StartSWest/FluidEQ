@@ -194,6 +194,28 @@
   }
 }
 
+// In the foot, in place of "I already support FluidEQ", for somebody who
+// said so and opened the note by hand: a status, not a control - a star and
+// a line saying this happened, in the accent with the star alone in gold.
+.support-note__supported {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: $secondary-light;
+  font-size: $text-body;
+  font-weight: $weight-semibold;
+  line-height: 1.4;
+
+  &::before {
+    flex: 0 0 auto;
+    color: $amber;
+    content: '★';
+    font-size: 1.05rem;
+    line-height: 1;
+  }
+}
+
 // *** The last page of What's New ********************************************
 
 // The two ways in one row, wrapping in a long translation.

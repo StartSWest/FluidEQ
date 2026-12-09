@@ -3,7 +3,7 @@
 import { LOCALES, loadLocale, translate } from 'common/i18n';
 import { STARTER_CREDITS } from 'common/sceneStore';
 
-// Help and the support dialog are prose, so nothing reads the number or the
+// Help and the maker's note are prose, so nothing reads the number or the
 // edition from code: these hold them to what the app does. A new account
 // starts with STARTER_CREDITS (the signed-out Scenes page and the welcome say
 // it), and since 2.5 every build is signed and free, so nothing of FluidEQ
@@ -28,8 +28,8 @@ it.each(codes.filter((code) => code !== 'en'))(
   },
 );
 
-it('says nothing of a sold build in the support pitch', () => {
-  const pitch = translate('en', 'support.pitch');
-  expect(pitch).toContain('free for everyone');
+it("says nothing of a sold build in the maker's note", () => {
+  const pitch = translate('en', 'supportNote.pitch');
+  expect(pitch).toContain('completely free');
   expect(pitch).not.toMatch(/what is sold|ready-to-run build/i);
 });

@@ -111,66 +111,28 @@ const look = {
   'look.meter.flow': '流量',
   'look.meter.center': '中心',
   'look.meter.off': '關閉',
-  'support.eyebrow': '完全可選',
-  'support.petHint': '按空白鍵使其跳躍',
-  'support.game.hint': '當尖峰到達線時點選節拍',
-  'support.game.howTo': '播放音樂，然後在尖刺到達中心線時點選寵物或按空白鍵。',
-  'support.game.thanks': '如果這些讓你微笑，那麼想法和支援就是讓你微笑的動力。',
-  'support.game.noAudio': '播放一些東西，節拍就會出現在這裡',
-  'support.game.listening': '聆聽節拍…',
-  'support.game.share': '分享',
-  'support.game.shareEuphoria': '分享分數',
-  'support.game.shareTitle': '分享你的分數',
-  'support.game.shareNote':
-    '儲存卡片，然後將其附加到您的貼文中 - 這些網路都無法從連結中提取影像。',
-  'support.game.shareSave': '儲存卡片',
-  'support.game.shareCopyCard': '複製卡片',
-  'support.game.cardScore': '來挑戰我的 Fluid 分數',
-  'support.game.cardStreak': '連擊',
-  'support.game.cardTagline': '免費等化器，支援 Windows、macOS 和 Linux',
-  'support.game.postX':
-    '{name} 是免費開源的全系統等化器，支援 Windows、macOS 和 Linux。一個輸出只需調一次，上面的所有應用程式都會跟著。{run}',
-  'support.game.postLinkedIn':
-    '{name} 是免費開源的全系統等化器，支援 Windows、macOS 和 Linux。每項設定都屬於建立它的輸出，所以正確的調音會自動跟著正確的裝置，不用手動切換：為你的耳機型號發布的量測資料、精選的聲音曲線，以及記住每首歌聲音的 Auto EQ，全部畫在即時響應之上。{run}',
-  'support.game.postFacebook':
-    '如果你的耳機在一半的應用程式裡聽起來不對，這個能一次解決。{name} 是免費開源的全系統等化器，支援 Windows、macOS 和 Linux。每個輸出只需調一次，帶有針對你耳機型號的校正、聲音曲線和記住每首歌聲音的 Auto EQ，它會自動跟著那個裝置。{run}',
-  'support.game.postCopy':
-    '{name} 是免費開源的全系統等化器，支援 Windows、macOS 和 Linux。每個輸出只需調一次，帶有耳機校正、聲音曲線和記住每首歌聲音的 Auto EQ，正確的調音會自動跟著正確的裝置。{run}',
-  'support.game.postRun':
-    '它還藏著一個節奏遊戲，我剛在 ×{peak} 拿到 {points} 分。',
-  'support.game.postRunShort': '它藏著一個節奏遊戲：×{peak}，{points} 分。',
-  'support.game.shareCardCopied': '已複製，貼上即可',
-  'support.game.shareCopy': '複製文字',
-  'support.game.shareCopied': '已複製',
-  'support.game.shareLinkOnly': '僅共享連結 - 自行貼上文本',
-  'support.game.perfect': '完美',
-  'support.game.great': '太棒了',
-  'support.game.good': '好',
-  'support.game.miss': '錯過了',
-  'support.title': '支持開發',
+  'share.save': '儲存卡片',
+  'share.copyCard': '複製卡片',
+  'share.post.x':
+    '{name} 是免費開源的全系統等化器，支援 Windows、macOS 和 Linux。一個輸出只需調一次，上面的所有應用程式都會跟著。',
+  'share.post.linkedin':
+    '{name} 是免費開源的全系統等化器，支援 Windows、macOS 和 Linux。每項設定都屬於建立它的輸出，所以正確的調音會自動跟著正確的裝置，不用手動切換：為你的耳機型號發布的量測資料、精選的聲音曲線，以及記住每首歌聲音的 Auto EQ，全部畫在即時響應之上。',
+  'share.post.facebook':
+    '如果你的耳機在一半的應用程式裡聽起來不對，這個能一次解決。{name} 是免費開源的全系統等化器，支援 Windows、macOS 和 Linux。每個輸出只需調一次，帶有針對你耳機型號的校正、聲音曲線和記住每首歌聲音的 Auto EQ，它會自動跟著那個裝置。',
+  'share.post.copy':
+    '{name} 是免費開源的全系統等化器，支援 Windows、macOS 和 Linux。每個輸出只需調一次，帶有耳機校正、聲音曲線和記住每首歌聲音的 Auto EQ，正確的調音會自動跟著正確的裝置。',
+  'share.cardCopied': '已複製，貼上即可',
+  'share.copyText': '複製文字',
+  'share.copied': '已複製',
+  'share.linkOnly': '僅共享連結 - 自行貼上文本',
   'support.close': '關閉',
-  'support.pitch':
-    'FluidEQ 是免費且開源的，而且一直如此 — 原始碼是公開的，您始終可以免費自行建立它，並且這裡的任何內容都不會被追蹤。每個版本都已簽署、可立即執行，並且對所有人免費；FluidEQ 本身不出售任何東西。如果它在您的設定中贏得了一席之地，則可以透過捐款來資助維護它的時間以及同一研討會中提出的下一個想法。',
-  'support.craft':
-    '這是一個人傾注熱情、反覆琢磨細節的作品。每個面板都經過親手設計和反覆推敲：響應曲線能否一目了然、選單如何展開、緩慢拖曳旋鈕時如何反應，以及按鈕上應該寫哪些文字。這裡的元件都經過專門設計，每一處外觀與操作都有考量。',
-  'support.card': '卡或錢包',
-  'support.card.hint':
-    '由 Stripe 託管的安全結賬。在您的瀏覽器中開啟 - 該應用程式永遠不會看到您的卡片詳細資訊。',
   'support.coffee': '請我喝杯咖啡',
   'support.github': '在 GitHub 上贊助',
   'support.coffee.hint':
     '一次性小費，無需帳戶。點選在瀏覽器中開啟它，或使用手機掃描程式碼。',
-  'support.verify': '傳送前驗證地址。',
-  'support.copy': '複製地址',
-  'support.copied': '已複製',
-  'support.openWallet': '在錢包裡開啟',
-  'support.contributed': '我已贊助',
-  'support.thanks': '謝謝您的支持！您的吉祥物獲得一顆星，還會跳舞。',
-  'support.footerBefore': '更願意貢獻時間？問題和拉取請求同樣受歡迎',
   'support.pet.title': '支持開發',
   'support.pet.thanks': '感謝您支持 FluidEQ',
   'support.qr.coffee': '給我買杯咖啡頁面的二維碼',
-  'support.qr.address': '{asset} 位址的二維碼',
 } satisfies Partial<Dictionary>;
 
 export default look;

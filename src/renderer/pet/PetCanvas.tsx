@@ -61,8 +61,6 @@ interface IPetCanvasProps {
   /** The sound has not let go (`hasLetGo`); a figure is always awake. */
   isListening?: boolean;
   isPaused?: boolean;
-  /** The face a tap in the Support dialog earned. */
-  mood?: '' | 'perfect' | 'miss';
 }
 
 /**
@@ -104,7 +102,6 @@ export default function PetCanvas({
   isCelebrating,
   isListening = true,
   isPaused = false,
-  mood = '',
 }: IPetCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const probeRef = useRef<HTMLSpanElement>(null);
@@ -113,16 +110,15 @@ export default function PetCanvas({
     isCelebrating,
     isListening,
     isPaused,
-    mood,
   });
-  propsRef.current = { readMusic, isCelebrating, isListening, isPaused, mood };
+  propsRef.current = { readMusic, isCelebrating, isListening, isPaused };
   const kickRef = useRef<() => void>(() => undefined);
   const pad = padFor(art);
   const side = art + pad * 2;
 
   useEffect(() => {
     kickRef.current();
-  }, [isCelebrating, isListening, isPaused, mood, readMusic]);
+  }, [isCelebrating, isListening, isPaused, readMusic]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -219,7 +215,6 @@ export default function PetCanvas({
         starScale: reduced ? 1 : 1 + 0.07 * Math.sin(sinceBirth * 2.4),
         starTurn: reduced ? 0 : Math.sin(sinceBirth * 1.2) * 0.2,
         press: shownPress,
-        mood: state.mood,
       });
       const easing =
         Math.abs(pressTarget - shownPress) > 0.002 ||

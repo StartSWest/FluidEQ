@@ -91,7 +91,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.plus': '场景：图库、工作室和动态灯光。',
   'help.window.support': '支持 FluidEQ 开发工作的几种方式。',
   'help.window.help':
-    '打开本指南、更新内容、完整发行说明、论坛、音频故障排除、报告问题和关于 FluidEQ。完整发行说明可以直接打开。“关于”包含各章节的跳转链接；支持链接可用时，还会显示带二维码的 Buy Me a Coffee 卡片。',
+    '打开本指南、更新内容、完整发行说明、论坛、音频故障排除、报告问题、支持本项目和关于 FluidEQ。完整发行说明可以直接打开。“关于”包含各章节的跳转链接；支持链接可用时，还会显示带二维码的 Buy Me a Coffee 卡片。',
   'help.window.actions':
     '分为两列。命令与行为：引擎、修复音频问题、重启 Windows 音频、开关快捷键（在其他应用位于前台时开关 FluidEQ 的全部处理；起初没有分配，每次切换都会在其他窗口上方显示一张卡片确认）、导入均衡设置或脉冲响应、进程、重置所有设置、动画、随 Windows 启动和语言。外观：亮度、色调及其第二种颜色、为应用图标着色和 EQ 滑块。',
   'help.window.systemEq':

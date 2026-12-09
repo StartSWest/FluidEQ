@@ -1,16 +1,22 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AUTHOR_NAME, MAKER_SITE_URL } from 'common/branding';
 import { LOCALES, type TranslationKey } from 'common/i18n';
 import { getSupportMethods, SUPPORT_CONFIG } from 'common/support';
+import { isAdBlockRevealChord } from 'common/videoAdBlock';
 import makerPortrait from '../../../assets/support/maker.jpg';
 import supportQrImage from '../../../assets/support-qr.png';
 import DialogFrame from '../components/DialogFrame';
 import { FLUIDEQ_BEGAN_AT } from '../components/featureTour/liveFor';
+import MemoryTraceButton from '../components/MemoryTraceButton';
 import QrCode from '../components/QrCode';
 import { GITHUB_SPONSORS_URL } from '../components/SponsorLink';
 import MenuIcon from '../icons/MenuIcon';
+import {
+  toggleAdBlockRevealed,
+  useIsAdBlockRevealed,
+} from '../utils/adBlockReveal';
 import { useTranslation } from '../utils/I18nContext';
 import useModalKeys from '../utils/useModalKeys';
 import ShareFluidEq from './ShareFluidEq';
@@ -55,11 +61,18 @@ const STORY: ReadonlyArray<{ when: TranslationKey; what: TranslationKey }> = [
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+// Webpack substitutes NODE_ENV, so a release build drops the controls below.
+const IS_DEV = process.env.NODE_ENV !== 'production';
+
 interface ISupportNoteDialogProps {
+  /** Already answered "I already support": thanked instead of asked. */
+  hasContributed: boolean;
   /** Put away until next week: the ×, Escape, "Not yet". */
   onClose: () => void;
   /** "I already support FluidEQ", or "Done" after pressing Support. */
   onSupported: () => void;
+  /** Development only: forgets the supporter flag. */
+  onResetContribution: () => void;
 }
 
 /**
@@ -73,14 +86,37 @@ interface ISupportNoteDialogProps {
  * thank-you that asks whether it went through, because the app cannot know.
  */
 export default function SupportNoteDialog({
+  hasContributed,
   onClose,
   onSupported,
+  onResetContribution,
 }: ISupportNoteDialogProps) {
   const { t, locale } = useTranslation();
   const surfaceRef = useRef<HTMLDivElement>(null);
   const supportRef = useRef<HTMLAnchorElement>(null);
   const [stage, setStage] = useState<'ask' | 'thanks'>('ask');
   useModalKeys(surfaceRef, supportRef, { busy: false, onCancel: onClose });
+  // Only the development button reads this, so its label says which way it
+  // is about to go. The chord itself says nothing at all.
+  const isAdBlockShown = useIsAdBlockRevealed();
+
+  // Ctrl+Shift+Alt+B, and only while this note is open: puts the ad
+  // blocker's switch into the video tab's bar, or takes it away, silently -
+  // a switch announced would stop being something somebody went looking for,
+  // which is the whole reason it is not in the interface. Here because the
+  // note is reachable from anywhere and the player is not: the answer lives
+  // in a root-level flag the player reads when it mounts. It moved here with
+  // the support window the note replaced.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (isAdBlockRevealChord(event)) {
+        event.preventDefault();
+        toggleAdBlockRevealed();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const hasCoffee = getSupportMethods().includes('coffee');
   // A build with no Buy Me a Coffee page (a fork) still has GitHub Sponsors.
@@ -154,13 +190,22 @@ export default function SupportNoteDialog({
             <div className="dialog-frame__actions">
               {stage === 'ask' ? (
                 <>
-                  <button
-                    type="button"
-                    className="button small subtle"
-                    onClick={onSupported}
-                  >
-                    {t('supportNote.already')}
-                  </button>
+                  {/* Somebody who already said they support FluidEQ, and
+                      opened the note by hand, is thanked rather than asked
+                      the same question again. */}
+                  {hasContributed ? (
+                    <p className="support-note__supported">
+                      {t('support.pet.thanks')}
+                    </p>
+                  ) : (
+                    <button
+                      type="button"
+                      className="button small subtle"
+                      onClick={onSupported}
+                    >
+                      {t('supportNote.already')}
+                    </button>
+                  )}
                   <a
                     ref={supportRef}
                     className="button small support-dialog__action"
@@ -309,6 +354,33 @@ export default function SupportNoteDialog({
                 <MenuIcon name="external" />
               </a>
             </section>
+
+            {/* A Mac keyboard cannot type Ctrl+Shift+Alt+B, so development
+                gets a button for it, and the memory trace stays out of the
+                crowded titlebar. Debug labels, deliberately untranslated. */}
+            {IS_DEV && (
+              <div className="support-dialog__dev-row">
+                <button
+                  type="button"
+                  className="support-dialog__dev-reset"
+                  title="Development build only — clears the contributed flag"
+                  onClick={onResetContribution}
+                >
+                  dev: remove badge
+                </button>
+                <button
+                  type="button"
+                  className="support-dialog__dev-reset"
+                  title="Development build only — shows or hides the ad blocker's switch in the Video tab. Same as Ctrl+Shift+Alt+B."
+                  onClick={toggleAdBlockRevealed}
+                >
+                  {isAdBlockShown
+                    ? 'dev: hide ad blocker switch'
+                    : 'dev: show ad blocker switch'}
+                </button>
+                <MemoryTraceButton />
+              </div>
+            )}
           </>
         )}
       </DialogFrame>

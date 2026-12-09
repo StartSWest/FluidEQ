@@ -136,71 +136,28 @@ const look: Partial<Dictionary> = {
   'look.meter.flow': 'Flux',
   'look.meter.center': 'Centre',
   'look.meter.off': 'Désactivé',
-  'support.eyebrow': 'ENTIÈREMENT FACULTATIF',
-  'support.petHint': 'Appuyez sur espace pour le faire sauter',
-  'support.game.hint': 'Appuyez en rythme quand le pic atteint la ligne',
-  'support.game.howTo':
-    'Lancez de la musique, puis touchez la mascotte ou appuyez sur Espace quand un pic atteint la ligne centrale.',
-  'support.game.thanks':
-    'Si tout cela vous a fait sourire, vos idées et votre soutien sont ce qui fait avancer le projet.',
-  'support.game.noAudio': 'Lancez un morceau et le rythme apparaîtra ici',
-  'support.game.listening': 'Recherche du rythme…',
-  'support.game.share': 'Partager',
-  'support.game.shareEuphoria': 'Partager le score',
-  'support.game.shareTitle': 'Partagez votre score',
-  'support.game.shareNote':
-    "Enregistrez la carte puis joignez-la à votre publication : aucun de ces réseaux ne peut extraire une image d'un lien.",
-  'support.game.shareSave': 'Enregistrer la carte',
-  'support.game.shareCopyCard': 'Copier la carte',
-  'support.game.cardScore': 'Battez mon score Fluid',
-  'support.game.cardStreak': 'série',
-  'support.game.cardTagline': 'Égaliseur gratuit pour Windows, macOS et Linux',
-  'support.game.postX':
-    '{name} est un égaliseur pour tout le système, gratuit et open source, pour Windows, macOS et Linux. Réglez une sortie une fois et toutes ses applis suivent. {run}',
-  'support.game.postLinkedIn':
-    '{name} est un égaliseur pour tout le système, gratuit et open source, pour Windows, macOS et Linux. Chaque réglage appartient à la sortie où il a été fait, donc le bon réglage suit le bon appareil sans rien changer à la main : une mesure publiée de votre casque exact, des courbes de son choisies et un Auto EQ qui retient le son que vous avez donné à chaque morceau, le tout dessiné sur la réponse en direct. {run}',
-  'support.game.postFacebook':
-    'Si votre casque sonne mal dans la moitié de vos applis, ceci règle le problème une fois pour toutes. {name} est un égaliseur pour tout le système, gratuit et open source, pour Windows, macOS et Linux. Réglez chaque sortie une fois, avec une correction pour votre modèle exact de casque, des courbes de son et un Auto EQ qui retient le son de chaque morceau, et il suit cet appareil tout seul. {run}',
-  'support.game.postCopy':
-    '{name} est un égaliseur pour tout le système, gratuit et open source, pour Windows, macOS et Linux. Réglez chaque sortie une fois, avec la correction du casque, des courbes de son et un Auto EQ qui retient le son de chaque morceau, et le bon réglage suit le bon appareil tout seul. {run}',
-  'support.game.postRun':
-    'Il cache aussi un jeu de rythme, où je viens de faire {points} points à ×{peak}.',
-  'support.game.postRunShort':
-    'Il cache un jeu de rythme : {points} points à ×{peak}.',
-  'support.game.shareCardCopied': 'Copiée — collez-la',
-  'support.game.shareCopy': 'Copier le texte',
-  'support.game.shareCopied': 'Copié',
-  'support.game.shareLinkOnly':
-    'Partage seulement le lien : collez le texte vous-même',
-  'support.game.perfect': 'Parfait',
-  'support.game.great': 'Excellent',
-  'support.game.good': 'Bien',
-  'support.game.miss': 'Raté',
-  'support.title': 'Soutenir le projet',
+  'share.save': 'Enregistrer la carte',
+  'share.copyCard': 'Copier la carte',
+  'share.post.x':
+    '{name} est un égaliseur pour tout le système, gratuit et open source, pour Windows, macOS et Linux. Réglez une sortie une fois et toutes ses applis suivent.',
+  'share.post.linkedin':
+    '{name} est un égaliseur pour tout le système, gratuit et open source, pour Windows, macOS et Linux. Chaque réglage appartient à la sortie où il a été fait, donc le bon réglage suit le bon appareil sans rien changer à la main : une mesure publiée de votre casque exact, des courbes de son choisies et un Auto EQ qui retient le son que vous avez donné à chaque morceau, le tout dessiné sur la réponse en direct.',
+  'share.post.facebook':
+    'Si votre casque sonne mal dans la moitié de vos applis, ceci règle le problème une fois pour toutes. {name} est un égaliseur pour tout le système, gratuit et open source, pour Windows, macOS et Linux. Réglez chaque sortie une fois, avec une correction pour votre modèle exact de casque, des courbes de son et un Auto EQ qui retient le son de chaque morceau, et il suit cet appareil tout seul.',
+  'share.post.copy':
+    '{name} est un égaliseur pour tout le système, gratuit et open source, pour Windows, macOS et Linux. Réglez chaque sortie une fois, avec la correction du casque, des courbes de son et un Auto EQ qui retient le son de chaque morceau, et le bon réglage suit le bon appareil tout seul.',
+  'share.cardCopied': 'Copiée — collez-la',
+  'share.copyText': 'Copier le texte',
+  'share.copied': 'Copié',
+  'share.linkOnly': 'Partage seulement le lien : collez le texte vous-même',
   'support.close': 'Fermer',
-  'support.pitch':
-    'FluidEQ est libre et open source, et le restera : le code est public, vous pouvez toujours le compiler vous-même gratuitement, et rien n’est jamais pisté. Chaque version est signée, prête à l’emploi et gratuite pour tous : rien de FluidEQ lui-même n’est vendu. S’il a gagné sa place dans votre installation, une contribution finance le temps qui le maintient et les prochaines idées sorties du même atelier.',
-  'support.craft':
-    'C’est le travail d’une seule personne, fait avec beaucoup d’amour et un souci du détail déraisonnable. Chaque panneau a été dessiné à la main et discuté : comment la courbe se lit d’un coup d’œil, la façon dont un menu se déplie, ce que fait un bouton rotatif quand on le tourne lentement, quels mots vont sur un bouton. Rien ici n’est un composant tout fait avec un thème par-dessus.',
-  'support.card': 'Carte ou portefeuille',
-  'support.card.hint':
-    'Paiement sécurisé hébergé par Stripe. S’ouvre dans votre navigateur : l’application ne voit jamais vos données bancaires.',
   'support.coffee': 'Offrez-moi un café',
   'support.github': 'Sponsoriser sur GitHub',
   'support.coffee.hint':
     'Un pourboire ponctuel, sans compte. Cliquez pour l’ouvrir dans le navigateur, ou scannez le code avec votre téléphone.',
-  'support.verify': 'Vérifiez l’adresse avant d’envoyer.',
-  'support.copy': 'Copier l’adresse',
-  'support.copied': 'Copiée',
-  'support.openWallet': 'Ouvrir dans le portefeuille',
-  'support.contributed': 'J’ai contribué',
-  'support.thanks': 'Merci — votre mascotte a son étoile et sa danse.',
-  'support.footerBefore':
-    'Vous préférez donner du temps ? Les tickets et les pull requests sont tout aussi bienvenus sur',
   'support.pet.title': 'Soutenir le travail',
   'support.pet.thanks': 'Merci de soutenir FluidEQ',
   'support.qr.coffee': 'Code QR de la page Buy me a coffee',
-  'support.qr.address': 'Code QR de l’adresse {asset}',
 };
 
 export default look;

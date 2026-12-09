@@ -87,9 +87,11 @@ const KEPT = [
   // account (`starterWelcome.ts`): reset away, a member who pressed Later
   // would be offered the dialog again as if it were their first sign-in.
   'fluideq.starterWelcome.',
+  // The beat game's best run: the launch forgets it since the game went
+  // (`euphoriaMode.ts`), so a reset has nothing of its own to do with it.
   'fluideq-rhythm-best-multiplier',
   'fluideq-rhythm-high-score',
-  // Each song's sung scores, the best and the last six: won, like the above.
+  // Each song's sung scores, the best and the last six: won, and kept.
   'fluideq-karaoke-score-history',
   // What is playing and where in it, and where Online Media was left — not
   // where each page was, which a reset puts back (Ivan, 2026-10-26).

@@ -21,78 +21,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 // The pet is drawn on a canvas (`pet/PetCanvas.tsx`): every motion of hers
 // is the choreography's, in its own frames. What is left here is the button
-// she sits in, the box she is centred in, and the Support dialog's hop.
-
-$pet-hop-duration: 520ms;
-
-// The hop grows with the streak. At rest the scale is 1 and the numbers in the
-// keyframes below are exactly what they read as; at x10 the creature clears
-// more than twice the height. Custom properties resolve when the animation
-// runs, so each new hop picks up the current streak without the keyframes
-// needing to be rewritten.
-:root {
-  --pet-hop-scale: calc(1 + var(--pet-joy, 0) * 1.3);
-}
-
-// One hop, as a mixin so the two alternating copies below cannot drift apart.
-//
-// The animation itself is declared `linear` and every segment brings its own
-// easing, because a hop is not one motion — it is a crouch, a launch, a fall
-// and a landing, and each obeys something different.
-@mixin pet-hop-keyframes {
-  0% {
-    translate: 0 0;
-    scale: 1 1;
-    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
-  }
-
-  // Anticipation, brief and shallow: delighted, not straining.
-  14% {
-    translate: 0 calc(3px * var(--pet-hop-scale, 1));
-    scale: 1.05 0.91;
-    animation-timing-function: cubic-bezier(0.12, 0.7, 0.3, 1);
-  }
-
-  // Off the ground and stretched along the direction of travel.
-  30% {
-    translate: 0 calc(-11px * var(--pet-hop-scale, 1));
-    scale: 0.95 1.07;
-    animation-timing-function: cubic-bezier(0.25, 0.6, 0.5, 1);
-  }
-
-  // The apex, where it hangs, back to its resting shape.
-  48% {
-    translate: 0 calc(-16px * var(--pet-hop-scale, 1));
-    scale: 1 1;
-    animation-timing-function: cubic-bezier(0.6, 0, 0.85, 0.45);
-  }
-
-  // Coming down fast, stretched again.
-  70% {
-    translate: 0 calc(-7px * var(--pet-hop-scale, 1));
-    scale: 0.96 1.06;
-    animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.6);
-  }
-
-  // Impact, taken as a squash.
-  80% {
-    translate: 0 0;
-    scale: 1.09 0.89;
-    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
-  }
-
-  // A small overshoot on the recovery, so it settles rather than stopping.
-  90% {
-    translate: 0 calc(-2px * var(--pet-hop-scale, 1));
-    scale: 0.98 1.03;
-    animation-timing-function: ease-out;
-  }
-
-  100% {
-    translate: 0 0;
-    scale: 1 1;
-  }
-}
+// she sits in and the box she is centred in.
 
 .support-pet {
   position: relative;
@@ -114,36 +43,6 @@ $pet-hop-duration: 520ms;
     border-color: color-mix(in srgb, $secondary-light 32%, transparent);
     background: color-mix(in srgb, $secondary-default 10%, transparent);
     outline: none;
-  }
-}
-
-// The Support dialog's pet: tapped in time, she hops. A bare button, so it
-// adds a hit target and a focus ring and nothing else.
-.support-pet-tap {
-  display: block;
-  padding: 0;
-  border: 0;
-  border-radius: $radius-l;
-  background: none;
-  cursor: pointer;
-  // Feet, not centre. A creature that squashes about its middle sinks into the
-  // floor on the way down and lifts off it on the way up.
-  transform-origin: 50% 100%;
-
-  &:focus-visible {
-    @include focus-ring;
-    outline: none;
-  }
-
-  // Two identical animations, alternated tap by tap. Re-applying an
-  // animation-name an element already carries does nothing at all, so a second
-  // tap during the first hop would be swallowed; swapping the name restarts it.
-  &.is-hopping-a {
-    animation: pet-hop $pet-hop-duration linear;
-  }
-
-  &.is-hopping-b {
-    animation: pet-hop-alt $pet-hop-duration linear;
   }
 }
 
@@ -219,20 +118,5 @@ $pet-hop-duration: 520ms;
   &:focus-visible {
     border-color: transparent;
     background: transparent;
-  }
-}
-
-@keyframes pet-hop {
-  @include pet-hop-keyframes;
-}
-
-@keyframes pet-hop-alt {
-  @include pet-hop-keyframes;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .support-pet-tap.is-hopping-a,
-  .support-pet-tap.is-hopping-b {
-    animation: none;
   }
 }

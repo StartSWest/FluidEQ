@@ -14,6 +14,8 @@ export interface IHelpHandlers {
   onReport: () => void;
   /** Shows the Forum — the project's GitHub Discussions — in the workspace. */
   onForum: () => void;
+  /** The maker's note, the one that otherwise comes by itself weekly. */
+  onSupport: () => void;
   onAbout: () => void;
 }
 
@@ -27,6 +29,7 @@ export interface IHelpAction {
     | 'fixAudio'
     | 'report'
     | 'forum'
+    | 'support'
     | 'about';
   label: string;
   run: () => void;
@@ -52,6 +55,7 @@ const helpMenuActions = (
     onTroubleshoot,
     onReport,
     onForum,
+    onSupport,
     onAbout,
   }: IHelpHandlers,
   onGuide: () => void,
@@ -87,6 +91,14 @@ const helpMenuActions = (
     icon: 'flag',
   },
   { id: 'forum', label: t('tabs.forum'), run: onForum, icon: 'forum' },
+  // The maker's note on demand (Ivan, 2026-12-08: "it will show auto every
+  // week but also there as a link"), beside About, which names who makes it.
+  {
+    id: 'support',
+    label: t('app.menu.support'),
+    run: onSupport,
+    icon: 'support',
+  },
   {
     id: 'about',
     label: t('app.menu.about', { product: PRODUCT_NAME }),

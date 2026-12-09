@@ -10,7 +10,7 @@ type TCopyState = 'idle' | 'copying' | 'copied' | 'failed';
  * Copying a picture, and the word that says how it went: "Copy image" until
  * pressed, "Copying…" while its PNG is made — up to a second for a large
  * piece, so the press shows at once — then "Copied" — or "Could not copy" — for its moment, as the
- * share card says it (`ShareScoreCard.tsx`). How long the word stays is the
+ * share card says it (`ShareFluidEqDialog.tsx`). How long the word stays is the
  * hold of its own animation (`studio-picture-copied`), and its end is what
  * puts the label back; never a timer.
  *

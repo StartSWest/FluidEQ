@@ -100,7 +100,7 @@ const help: Record<keyof typeof en, string> = {
     'Scene: la galleria, lo Studio e l’Illuminazione dinamica.',
   'help.window.support': 'Modi per sostenere il lavoro su FluidEQ.',
   'help.window.help':
-    'Questa guida, Novità, Note di rilascio complete, Forum, la risoluzione dei problemi audio, Segnala un problema e Informazioni su FluidEQ. Le note complete si aprono direttamente. Informazioni include collegamenti alle sezioni e, se il link di supporto è disponibile, una scheda Buy Me a Coffee con codice QR.',
+    'Questa guida, Novità, Note di rilascio complete, Forum, la risoluzione dei problemi audio, Segnala un problema, Sostieni il progetto e Informazioni su FluidEQ. Le note complete si aprono direttamente. Informazioni include collegamenti alle sezioni e, se il link di supporto è disponibile, una scheda Buy Me a Coffee con codice QR.',
   'help.window.actions':
     'Due colonne. Comandi e comportamento: il motore, Risolvi problemi audio, Riavvia l’audio di Windows, il Tasto acceso/spento (una scorciatoia che spegne e riaccende tutta l’elaborazione di FluidEQ mentre un’altra app è in primo piano; all’inizio nessuna, e una scheda sopra le altre finestre conferma ogni cambio), l’importazione di impostazioni EQ o di una risposta all’impulso, Processi, Ripristina tutte le impostazioni, le animazioni, Avvia con Windows e la lingua. Aspetto: Luminosità, Tinta e il suo secondo colore, Colora l’icona e i cursori dell’EQ.',
   'help.window.systemEq':

@@ -54,12 +54,10 @@ import UpdateNotice from '../components/UpdateNotice';
 import WhatsNewDialog from '../components/WhatsNewDialog';
 import SceneReportHost from '../plus/SceneReportHost';
 import PrereqMissingModal from '../PrereqMissingModal';
-import SupportDialog from '../SupportDialog';
 import SupportNoteHost from '../support/SupportNoteHost';
 import { prereqBannerEngine } from '../utils/audioEngineApi';
 import { useFluidEqShell } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
-import { resetRhythmRun } from '../utils/rhythmRun';
 import type { TWorkspaceTab } from '../workspaceTabs';
 import { ImportNotice, RecoverableErrorNotice } from './ShellNotices';
 import {
@@ -372,32 +370,22 @@ const ShellDialogs = ({
         />
       )}
 
-      {dialogs.showSupportDialog && (
-        <SupportDialog
-          // Opens on top rather than replacing this one. Reading the
-          // notes is a detour from deciding whether to contribute, not a
-          // departure from it — closing them should put you back where you
-          // were, not leave you staring at the workspace.
-          onShowReleaseNotes={() => setWhatsNewScope('all')}
-          isCovered={whatsNewScope !== null}
-          hasContributed={dialogs.hasContributed}
-          onContributed={markContributed}
-          // Development only — the button that calls this is compiled out of
-          // a release build. Both halves have to go: the badge is what gates
-          // the game, and a run left standing would carry its streak into an
-          // install that has just been reset to never having played.
-          onResetContribution={() => {
-            localStorage.removeItem(SUPPORT_CONTRIBUTED_KEY);
-            dialogs.setHasContributed(false);
-            resetRhythmRun();
-          }}
-          onClose={() => dialogs.setShowSupportDialog(false)}
-        />
-      )}
+      {/* The maker's note, weekly by itself and on demand: the titlebar's
+          pet and "Support the work" in the actions menu and in Help open it.
+          It replaced the support window with the pet's beat game (Ivan,
+          2026-12-08: "that window needs to replace the game window"). */}
       <SupportNoteHost
         blocked={isSupportNoteBlocked}
         hasContributed={dialogs.hasContributed}
+        asked={dialogs.showSupportDialog}
+        onAskedClose={() => dialogs.setShowSupportDialog(false)}
         onSupported={markContributed}
+        // Development only: the button that calls this is compiled out of a
+        // release build.
+        onResetContribution={() => {
+          localStorage.removeItem(SUPPORT_CONTRIBUTED_KEY);
+          dialogs.setHasContributed(false);
+        }}
       />
 
       {/* Last, and in this order, because these two are the only things that

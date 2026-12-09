@@ -128,68 +128,28 @@ const look: Partial<Dictionary> = {
   'look.meter.flow': '流动',
   'look.meter.center': '居中',
   'look.meter.off': '关闭',
-  'support.eyebrow': '完全自愿',
-  'support.petHint': '按空格键让它跳一下',
-  'support.game.hint': '波峰到达线上时跟着节拍按下',
-  'support.game.howTo': '播放音乐，当波峰到达中央线时，点击宠物或按空格键。',
-  'support.game.thanks':
-    '如果这让你会心一笑，你的想法和支持就是它继续下去的动力。',
-  'support.game.noAudio': '播放音乐后节拍会显示在这里',
-  'support.game.listening': '正在寻找节拍…',
-  'support.game.share': '分享',
-  'support.game.shareEuphoria': '分享分数',
-  'support.game.shareTitle': '分享你的分数',
-  'support.game.shareNote':
-    '先保存卡片，再附加到你的帖子里：这些平台都无法从链接中取出图片。',
-  'support.game.shareSave': '保存卡片',
-  'support.game.shareCopyCard': '复制卡片',
-  'support.game.cardScore': '来挑战我的 Fluid 分数',
-  'support.game.cardStreak': '连击',
-  'support.game.cardTagline': '免费均衡器，支持 Windows、macOS 和 Linux',
-  'support.game.postX':
-    '{name} 是免费开源的全系统均衡器，支持 Windows、macOS 和 Linux。一个输出只需调一次，上面的所有应用都会跟随。{run}',
-  'support.game.postLinkedIn':
-    '{name} 是免费开源的全系统均衡器，支持 Windows、macOS 和 Linux。每项设置都属于创建它的输出，所以正确的调音会自动跟随正确的设备，无需手动切换：为你的耳机型号发布的测量数据、精选的声音曲线，以及记住每首歌声音的 Auto EQ，全部绘制在实时响应之上。{run}',
-  'support.game.postFacebook':
-    '如果你的耳机在一半的应用里听起来不对，这个能一次解决。{name} 是免费开源的全系统均衡器，支持 Windows、macOS 和 Linux。每个输出只需调一次，带有针对你耳机型号的校正、声音曲线和记住每首歌声音的 Auto EQ，它会自动跟随那个设备。{run}',
-  'support.game.postCopy':
-    '{name} 是免费开源的全系统均衡器，支持 Windows、macOS 和 Linux。每个输出只需调一次，带有耳机校正、声音曲线和记住每首歌声音的 Auto EQ，正确的调音会自动跟随正确的设备。{run}',
-  'support.game.postRun':
-    '它还藏着一个节奏游戏，我刚在 ×{peak} 拿到 {points} 分。',
-  'support.game.postRunShort': '它藏着一个节奏游戏：×{peak}，{points} 分。',
-  'support.game.shareCardCopied': '已复制 — 直接粘贴',
-  'support.game.shareCopy': '复制文字',
-  'support.game.shareCopied': '已复制',
-  'support.game.shareLinkOnly': '只会分享链接，文字请自行粘贴',
-  'support.game.perfect': '完美',
-  'support.game.great': '很棒',
-  'support.game.good': '不错',
-  'support.game.miss': '未命中',
-  'support.title': '支持这份工作',
+  'share.save': '保存卡片',
+  'share.copyCard': '复制卡片',
+  'share.post.x':
+    '{name} 是免费开源的全系统均衡器，支持 Windows、macOS 和 Linux。一个输出只需调一次，上面的所有应用都会跟随。',
+  'share.post.linkedin':
+    '{name} 是免费开源的全系统均衡器，支持 Windows、macOS 和 Linux。每项设置都属于创建它的输出，所以正确的调音会自动跟随正确的设备，无需手动切换：为你的耳机型号发布的测量数据、精选的声音曲线，以及记住每首歌声音的 Auto EQ，全部绘制在实时响应之上。',
+  'share.post.facebook':
+    '如果你的耳机在一半的应用里听起来不对，这个能一次解决。{name} 是免费开源的全系统均衡器，支持 Windows、macOS 和 Linux。每个输出只需调一次，带有针对你耳机型号的校正、声音曲线和记住每首歌声音的 Auto EQ，它会自动跟随那个设备。',
+  'share.post.copy':
+    '{name} 是免费开源的全系统均衡器，支持 Windows、macOS 和 Linux。每个输出只需调一次，带有耳机校正、声音曲线和记住每首歌声音的 Auto EQ，正确的调音会自动跟随正确的设备。',
+  'share.cardCopied': '已复制 — 直接粘贴',
+  'share.copyText': '复制文字',
+  'share.copied': '已复制',
+  'share.linkOnly': '只会分享链接，文字请自行粘贴',
   'support.close': '关闭',
-  'support.pitch':
-    'FluidEQ 是免费且开源的，以后也一样：源码是公开的，你随时可以自己免费构建，也从不做任何追踪。每个版本都已签名、开箱即用，并且对所有人免费；FluidEQ 本身不出售任何东西。如果它在你的设备里挣到了一席之地，一份支持就是在为维护它的时间、以及同一间工作室里接下来的想法买单。',
-  'support.craft':
-    '这是一个人的作品，投入了大量心血，以及近乎不讲道理的细节打磨。每一块面板都是手工画出来、反复推敲过的：频响曲线一眼看过去是什么感觉、菜单怎么展开、旋钮慢慢拖动时该有什么反应、按钮上该写哪几个字。这里没有一处是套了主题的现成组件。',
-  'support.card': '银行卡或钱包',
-  'support.card.hint':
-    '由 Stripe 托管的安全结账。会在浏览器中打开——应用永远看不到你的卡片信息。',
   'support.coffee': '请我喝杯咖啡',
   'support.github': '在 GitHub 上赞助',
   'support.coffee.hint':
     '一次性的小费，不需要注册账号。点击可在浏览器中打开，也可以用手机扫码。',
-  'support.verify': '发送前请核对地址。',
-  'support.copy': '复制地址',
-  'support.copied': '已复制',
-  'support.openWallet': '在钱包中打开',
-  'support.contributed': '我支持过了',
-  'support.thanks': '谢谢！你的宠物有了星星和舞蹈。',
-  'support.footerBefore':
-    '更想用时间来贡献？在这里提 issue 和 pull request 同样受欢迎：',
   'support.pet.title': '支持这份工作',
   'support.pet.thanks': '感谢你支持 FluidEQ',
   'support.qr.coffee': 'Buy me a coffee 页面的二维码',
-  'support.qr.address': '{asset} 地址的二维码',
 };
 
 export default look;

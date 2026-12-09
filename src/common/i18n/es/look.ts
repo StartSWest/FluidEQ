@@ -134,71 +134,28 @@ const look: Partial<Dictionary> = {
   'look.meter.flow': 'Flujo',
   'look.meter.center': 'Centro',
   'look.meter.off': 'Apagado',
-  'support.eyebrow': 'TOTALMENTE OPCIONAL',
-  'support.petHint': 'Pulsa espacio para hacerlo saltar',
-  'support.game.hint': 'Pulsa al ritmo cuando el pico llegue a la línea',
-  'support.game.howTo':
-    'Reproduce música y toca la mascota o pulsa Espacio cuando un pico llegue a la línea central.',
-  'support.game.thanks':
-    'Si algo de esto te ha sacado una sonrisa, tus ideas y tu apoyo son lo que lo mantiene vivo.',
-  'support.game.noAudio': 'Pon algo de música y el ritmo aparecerá aquí',
-  'support.game.listening': 'Buscando el ritmo…',
-  'support.game.share': 'Compartir',
-  'support.game.shareEuphoria': 'Compartir puntuación',
-  'support.game.shareTitle': 'Comparte tu puntuación',
-  'support.game.shareNote':
-    'Guarda la tarjeta y adjúntala a tu publicación: ninguna de estas redes puede sacar una imagen de un enlace.',
-  'support.game.shareSave': 'Guardar tarjeta',
-  'support.game.shareCopyCard': 'Copiar tarjeta',
-  'support.game.cardScore': 'Supera mi puntuación Fluid',
-  'support.game.cardStreak': 'racha',
-  'support.game.cardTagline': 'Ecualizador gratis para Windows, macOS y Linux',
-  'support.game.postX':
-    '{name} es un ecualizador para todo el sistema, gratis y de código abierto, para Windows, macOS y Linux. Ajusta una salida una vez y todas sus apps la siguen. {run}',
-  'support.game.postLinkedIn':
-    '{name} es un ecualizador para todo el sistema, gratis y de código abierto, para Windows, macOS y Linux. Cada ajuste pertenece a la salida en la que se hizo, así que la afinación correcta sigue al dispositivo correcto sin cambiar nada a mano: una medición publicada de tus auriculares exactos, curvas de sonido seleccionadas y un Auto EQ que recuerda el sonido que le diste a cada canción, todo dibujado sobre la respuesta en vivo. {run}',
-  'support.game.postFacebook':
-    'Si tus auriculares suenan mal en la mitad de las apps que usas, esto lo arregla de una vez. {name} es un ecualizador para todo el sistema, gratis y de código abierto, para Windows, macOS y Linux. Ajusta cada salida una vez, con una corrección para tu modelo exacto de auriculares, curvas de sonido y un Auto EQ que recuerda el sonido de cada canción, y sigue a ese dispositivo por sí solo. {run}',
-  'support.game.postCopy':
-    '{name} es un ecualizador para todo el sistema, gratis y de código abierto, para Windows, macOS y Linux. Ajusta cada salida una vez, con corrección de auriculares, curvas de sonido y un Auto EQ que recuerda el sonido de cada canción, y la afinación correcta sigue al dispositivo correcto por sí sola. {run}',
-  'support.game.postRun':
-    'También esconde un juego de ritmo, donde acabo de hacer {points} puntos a ×{peak}.',
-  'support.game.postRunShort':
-    'Esconde un juego de ritmo: {points} puntos a ×{peak}.',
-  'support.game.shareCardCopied': 'Copiada — pégala ahí',
-  'support.game.shareCopy': 'Copiar texto',
-  'support.game.shareCopied': 'Copiado',
-  'support.game.shareLinkOnly':
-    'Solo comparte el enlace: pega el texto tú mismo',
-  'support.game.perfect': 'Perfecto',
-  'support.game.great': 'Muy bien',
-  'support.game.good': 'Bien',
-  'support.game.miss': 'Fallaste',
-  'support.title': 'Apoya el proyecto',
+  'share.save': 'Guardar tarjeta',
+  'share.copyCard': 'Copiar tarjeta',
+  'share.post.x':
+    '{name} es un ecualizador para todo el sistema, gratis y de código abierto, para Windows, macOS y Linux. Ajusta una salida una vez y todas sus apps la siguen.',
+  'share.post.linkedin':
+    '{name} es un ecualizador para todo el sistema, gratis y de código abierto, para Windows, macOS y Linux. Cada ajuste pertenece a la salida en la que se hizo, así que la afinación correcta sigue al dispositivo correcto sin cambiar nada a mano: una medición publicada de tus auriculares exactos, curvas de sonido seleccionadas y un Auto EQ que recuerda el sonido que le diste a cada canción, todo dibujado sobre la respuesta en vivo.',
+  'share.post.facebook':
+    'Si tus auriculares suenan mal en la mitad de las apps que usas, esto lo arregla de una vez. {name} es un ecualizador para todo el sistema, gratis y de código abierto, para Windows, macOS y Linux. Ajusta cada salida una vez, con una corrección para tu modelo exacto de auriculares, curvas de sonido y un Auto EQ que recuerda el sonido de cada canción, y sigue a ese dispositivo por sí solo.',
+  'share.post.copy':
+    '{name} es un ecualizador para todo el sistema, gratis y de código abierto, para Windows, macOS y Linux. Ajusta cada salida una vez, con corrección de auriculares, curvas de sonido y un Auto EQ que recuerda el sonido de cada canción, y la afinación correcta sigue al dispositivo correcto por sí sola.',
+  'share.cardCopied': 'Copiada — pégala ahí',
+  'share.copyText': 'Copiar texto',
+  'share.copied': 'Copiado',
+  'share.linkOnly': 'Solo comparte el enlace: pega el texto tú mismo',
   'support.close': 'Cerrar',
-  'support.pitch':
-    'FluidEQ es libre y de código abierto, y va a seguir siéndolo: el código es público, siempre puedes compilarlo tú mismo sin pagar nada, y nunca se rastrea nada. Cada compilación está firmada, lista para usar y es gratis para todos: nada de FluidEQ en sí se vende. Si se ha ganado un sitio en tu equipo, una contribución financia el tiempo que lo mantiene vivo y las próximas ideas que salgan del mismo taller.',
-  'support.craft':
-    'Esto es el trabajo de una sola persona, hecho con muchísimo cariño y una atención al detalle poco razonable. Cada panel está dibujado a mano y discutido: cómo se lee la curva de un vistazo, cómo se despliega un menú, qué hace un mando cuando lo giras despacio, qué palabras van en un botón. Aquí no hay componentes de catálogo con un tema encima.',
-  'support.card': 'Tarjeta o monedero',
-  'support.card.hint':
-    'Pago seguro alojado por Stripe. Se abre en tu navegador: la aplicación nunca ve los datos de tu tarjeta.',
   'support.coffee': 'Invítame a un café',
   'support.github': 'Patrocinar en GitHub',
   'support.coffee.hint':
     'Una propina puntual, sin necesidad de cuenta. Pulsa para abrirlo en el navegador o escanea el código con el móvil.',
-  'support.verify': 'Comprueba la dirección antes de enviar.',
-  'support.copy': 'Copiar dirección',
-  'support.copied': 'Copiada',
-  'support.openWallet': 'Abrir en el monedero',
-  'support.contributed': 'He contribuido',
-  'support.thanks': 'Gracias: tu mascota tiene su estrella y su baile.',
-  'support.footerBefore':
-    '¿Prefieres aportar tiempo? Las incidencias y los pull requests son igual de bienvenidos en',
   'support.pet.title': 'Apoya el trabajo',
   'support.pet.thanks': 'Gracias por apoyar FluidEQ',
   'support.qr.coffee': 'Código QR de la página de Buy me a coffee',
-  'support.qr.address': 'Código QR de la dirección de {asset}',
 };
 
 export default look;

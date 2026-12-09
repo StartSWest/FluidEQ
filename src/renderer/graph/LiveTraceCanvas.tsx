@@ -358,8 +358,8 @@ const LiveTraceCanvas = ({
   // Picking a look against silence shows nothing, so changing one plays a
   // single frame of spectrum and then lets go. Placed here rather than at the
   // source because it is a property of the drawing, not of the measurement:
-  // nothing else reading the analyser — the meter, the Smart EQ solver, the
-  // rhythm game — should ever see an invented frame.
+  // nothing else reading the analyser — the meter, the Smart EQ solver —
+  // should ever see an invented frame.
   // Silence on the frequencies the music was last measured at, so the trace
   // falls where it was heard (`silentFloor.ts`).
   const silentFloor = useSilentFloor(livePoints);

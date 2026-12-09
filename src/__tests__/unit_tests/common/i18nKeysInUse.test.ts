@@ -90,9 +90,6 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
       'store.welcome.*.*',
     ],
   ],
-  'src/renderer/components/RhythmGame.tsx': [
-    ['support.game.{perfect,great,good,miss}', 'support.game.*'],
-  ],
   // Each slide is a prefix and a fixed set of suffixes, both typed unions in
   // the slide's own file; these are them.
   'src/renderer/components/featureTour/FeatureSlide.tsx': [

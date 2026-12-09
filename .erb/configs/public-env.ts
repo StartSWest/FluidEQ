@@ -21,19 +21,7 @@ const PUBLIC_ENV_DEFAULTS = {
   // for the installer version, so what the UI shows can never disagree with
   // what was actually shipped.
   FLUIDEQ_VERSION: version,
-  FLUIDEQ_STRIPE_URL: '',
   FLUIDEQ_COFFEE_URL: '',
-  FLUIDEQ_BITCOIN_ADDRESS: '',
-  FLUIDEQ_ETHEREUM_ADDRESS: '',
-  FLUIDEQ_LITECOIN_ADDRESS: '',
-  FLUIDEQ_DOGECOIN_ADDRESS: '',
-  FLUIDEQ_MONERO_ADDRESS: '',
-  FLUIDEQ_SOLANA_ADDRESS: '',
-  FLUIDEQ_CARDANO_ADDRESS: '',
-  FLUIDEQ_TRON_ADDRESS: '',
-  FLUIDEQ_CRYPTO_LABEL: '',
-  FLUIDEQ_REPOSITORY_URL: '',
-  FLUIDEQ_DOWNLOAD_URL: '',
   // Empty like the rest, and for a sharper reason than the others: a fork
   // building from this source must not ship somebody else's support address.
   // With none set the private route is simply not offered, and the public one

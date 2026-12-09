@@ -100,7 +100,7 @@ const help: Record<keyof typeof en, string> = {
     'Scènes : la galerie, le Studio et l’Éclairage dynamique.',
   'help.window.support': 'Des façons de soutenir le travail sur FluidEQ.',
   'help.window.help':
-    'Ce guide, Nouveautés, Notes de version complètes, Forum, le dépannage audio, Signaler un problème et À propos de FluidEQ. Les notes complètes s’ouvrent directement. À propos propose des liens vers ses sections et, si le lien de soutien est disponible, une carte Buy Me a Coffee avec code QR.',
+    'Ce guide, Nouveautés, Notes de version complètes, Forum, le dépannage audio, Signaler un problème, Soutenir le projet et À propos de FluidEQ. Les notes complètes s’ouvrent directement. À propos propose des liens vers ses sections et, si le lien de soutien est disponible, une carte Buy Me a Coffee avec code QR.',
   'help.window.actions':
     'Deux colonnes. Commandes et comportement : le moteur, Résoudre les problèmes audio, Redémarrer l’audio de Windows, la Touche marche/arrêt (un raccourci qui coupe et rallume tout le traitement de FluidEQ pendant qu’une autre app est au premier plan ; aucun au départ, et une carte au-dessus de vos autres fenêtres confirme chaque bascule), l’importation de réglages d’égalisation ou d’une réponse impulsionnelle, Processus, Réinitialiser tous les réglages, les animations, Démarrer avec Windows et la langue. Apparence : Luminosité, Teinte et sa deuxième couleur, Teinter l’icône et les curseurs de l’EQ.',
   'help.window.systemEq':

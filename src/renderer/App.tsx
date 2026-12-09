@@ -382,6 +382,7 @@ const AppContent = () => {
     onTroubleshoot: () => dialogs.setShowTroubleshooter(true),
     onReport: () => dialogs.setShowBugReport(true),
     onForum: () => selectTopWorkspaceTab('forum'),
+    onSupport: () => dialogs.setShowSupportDialog(true),
     onAbout: () => dialogs.setShowAbout(true),
   };
 

@@ -132,70 +132,29 @@ const look: Partial<Dictionary> = {
   'look.meter.flow': 'フロー',
   'look.meter.center': 'センター',
   'look.meter.off': 'オフ',
-  'support.eyebrow': '完全に任意です',
-  'support.petHint': 'スペースキーで跳ねさせられます',
-  'support.game.hint': 'ピークが線に達したらリズムに合わせて押します',
-  'support.game.howTo':
-    '音楽を再生し、波のピークが中央の線に来たらペットをタップするかスペースキーを押します。',
-  'support.game.thanks':
-    '少しでも楽しんでいただけたなら、アイデアや支援がこの先を作ります。',
-  'support.game.noAudio': '何か再生するとビートがここに出ます',
-  'support.game.listening': 'ビートを探しています…',
-  'support.game.share': '共有',
-  'support.game.shareEuphoria': 'スコアを共有',
-  'support.game.shareTitle': 'スコアを共有',
-  'support.game.shareNote':
-    'カードを保存して投稿に添付してください。これらのサービスはリンクから画像を取り込めません。',
-  'support.game.shareSave': 'カードを保存',
-  'support.game.shareCopyCard': 'カードをコピー',
-  'support.game.cardScore': '私の Fluid スコアを超えてみて',
-  'support.game.cardStreak': '連続',
-  'support.game.cardTagline': 'Windows・macOS・Linux 対応の無料イコライザー',
-  'support.game.postX':
-    '{name} は Windows・macOS・Linux 対応の無料オープンソースのシステム全体イコライザー。出力を一度調整すれば、その上のすべてのアプリが従います。{run}',
-  'support.game.postLinkedIn':
-    '{name} は Windows・macOS・Linux 対応の無料オープンソースのシステム全体イコライザーです。すべての設定は作られた出力に属するので、正しい調整が手動の切り替えなしで正しい機器についていきます。あなたのヘッドホンそのものの公開測定、厳選されたサウンドカーブ、そして曲ごとのサウンドを覚える Auto EQ を、すべてライブの特性の上に描きます。{run}',
-  'support.game.postFacebook':
-    'アプリの半分でヘッドホンの音がおかしいなら、これで一度に直ります。{name} は Windows・macOS・Linux 対応の無料オープンソースのシステム全体イコライザーです。出力ごとに一度調整するだけで、ヘッドホンの機種に合わせた補正、サウンドカーブ、曲ごとのサウンドを覚える Auto EQ が、その機器に自動でついていきます。{run}',
-  'support.game.postCopy':
-    '{name} は Windows・macOS・Linux 対応の無料オープンソースのシステム全体イコライザーです。出力ごとに一度調整するだけで、ヘッドホン補正、サウンドカーブ、曲ごとのサウンドを覚える Auto EQ とともに、正しい調整が正しい機器に自動でついていきます。{run}',
-  'support.game.postRun':
-    'リズムゲームも隠れていて、×{peak} で {points} 点を取りました。',
-  'support.game.postRunShort': 'リズムゲーム入り：×{peak} で {points} 点。',
-  'support.game.shareCardCopied': 'コピーしました — 貼り付けてください',
-  'support.game.shareCopy': 'テキストをコピー',
-  'support.game.shareCopied': 'コピーしました',
-  'support.game.shareLinkOnly':
+  'share.save': 'カードを保存',
+  'share.copyCard': 'カードをコピー',
+  'share.post.x':
+    '{name} は Windows・macOS・Linux 対応の無料オープンソースのシステム全体イコライザー。出力を一度調整すれば、その上のすべてのアプリが従います。',
+  'share.post.linkedin':
+    '{name} は Windows・macOS・Linux 対応の無料オープンソースのシステム全体イコライザーです。すべての設定は作られた出力に属するので、正しい調整が手動の切り替えなしで正しい機器についていきます。あなたのヘッドホンそのものの公開測定、厳選されたサウンドカーブ、そして曲ごとのサウンドを覚える Auto EQ を、すべてライブの特性の上に描きます。',
+  'share.post.facebook':
+    'アプリの半分でヘッドホンの音がおかしいなら、これで一度に直ります。{name} は Windows・macOS・Linux 対応の無料オープンソースのシステム全体イコライザーです。出力ごとに一度調整するだけで、ヘッドホンの機種に合わせた補正、サウンドカーブ、曲ごとのサウンドを覚える Auto EQ が、その機器に自動でついていきます。',
+  'share.post.copy':
+    '{name} は Windows・macOS・Linux 対応の無料オープンソースのシステム全体イコライザーです。出力ごとに一度調整するだけで、ヘッドホン補正、サウンドカーブ、曲ごとのサウンドを覚える Auto EQ とともに、正しい調整が正しい機器に自動でついていきます。',
+  'share.cardCopied': 'コピーしました — 貼り付けてください',
+  'share.copyText': 'テキストをコピー',
+  'share.copied': 'コピーしました',
+  'share.linkOnly':
     '共有されるのはリンクのみです。テキストはご自身で貼り付けてください',
-  'support.game.perfect': 'パーフェクト',
-  'support.game.great': 'グレート',
-  'support.game.good': 'グッド',
-  'support.game.miss': 'ミス',
-  'support.title': 'この仕事を支える',
   'support.close': '閉じる',
-  'support.pitch':
-    'FluidEQ は無料でオープンソースです。これからもそうです — ソースは公開されていて、いつでも無償で自分でビルドできますし、何も追跡しません。どのビルドも署名済みですぐ使え、誰でも無料です。FluidEQ そのものは何も販売していません。あなたの環境で居場所を得られたなら、支援はこれを保守する時間と、同じ工房から次に生まれるアイデアに使われます。',
-  'support.craft':
-    'これは一人の手による仕事で、たっぷりの愛情と、常識外れなほどの細部へのこだわりで作られています。どのパネルも手描きで、何度も考え直しました。周波数特性が一瞬でどう見えるか、メニューがどう開くか、ノブをゆっくり動かしたときにどう反応するか、ボタンにどの言葉を置くか。既製の部品にテーマを被せただけの箇所はひとつもありません。',
-  'support.card': 'カード / ウォレット',
-  'support.card.hint':
-    'Stripe による安全な決済です。ブラウザで開きます — アプリがカード情報を見ることはありません。',
   'support.coffee': 'コーヒーをおごる',
   'support.github': 'GitHub でスポンサーになる',
   'support.coffee.hint':
     'アカウント不要の一回きりの寄付です。クリックでブラウザが開きます。スマートフォンでコードを読み取ることもできます。',
-  'support.verify': '送る前にアドレスを確認してください。',
-  'support.copy': 'アドレスをコピー',
-  'support.copied': 'コピーしました',
-  'support.openWallet': 'ウォレットで開く',
-  'support.contributed': '支援しました',
-  'support.thanks': 'ありがとう！ペットに星とダンスが加わりました。',
-  'support.footerBefore':
-    '時間で貢献したいですか？ Issue や Pull Request も同じように歓迎です：',
   'support.pet.title': '開発を応援する',
   'support.pet.thanks': 'FluidEQ を応援していただきありがとうございます',
   'support.qr.coffee': 'Buy me a coffee のページの QR コード',
-  'support.qr.address': '{asset} アドレスの QR コード',
 };
 
 export default look;

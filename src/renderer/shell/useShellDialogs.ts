@@ -49,6 +49,8 @@ export const FEATURE_TOUR_DISMISSED_KEY = 'fluideq.featureTourDismissed';
 const useShellDialogs = (
   selectTopWorkspaceTab: (tab: TWorkspaceTab) => void,
 ) => {
+  // The maker's note, asked for by hand (`SupportNoteHost`); the weekly one
+  // keeps its own schedule.
   const [showSupportDialog, setShowSupportDialog] = useState(false);
   // Which page of the Account panel is open, or none. A page rather than a
   // flag because a link to the terms opens it straight on them.

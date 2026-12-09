@@ -1,11 +1,15 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import '@testing-library/jest-dom';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { LOCALES, loadLocale, translate } from 'common/i18n';
 import { SUPPORT_CONFIG } from 'common/support';
 import AboutDialog from 'renderer/components/AboutDialog';
-import SupportDialog from 'renderer/SupportDialog';
+import SupportNoteDialog from 'renderer/support/SupportNoteDialog';
+import {
+  isAdBlockRevealed,
+  toggleAdBlockRevealed,
+} from 'renderer/utils/adBlockReveal';
 import { I18nProvider } from 'renderer/utils/I18nContext';
 import installFakeIpcRenderer from '../../utils/fakeIpcRenderer';
 
@@ -32,24 +36,19 @@ const COFFEE = 'https://www.buymeacoffee.com/startswest';
 const SPONSOR = 'https://github.com/sponsors/StartSWest';
 const originalCoffee = SUPPORT_CONFIG.coffeeUrl;
 
-const panels = [
-  {
-    name: 'About',
-    render: () => <AboutDialog hasContributed={false} onClose={jest.fn()} />,
-  },
-  {
-    name: 'Support',
-    render: () => (
-      <SupportDialog
-        hasContributed={false}
-        onContributed={jest.fn()}
-        onResetContribution={jest.fn()}
-        onClose={jest.fn()}
-        onShowReleaseNotes={jest.fn()}
-      />
-    ),
-  },
-];
+const about = () => <AboutDialog hasContributed={false} onClose={jest.fn()} />;
+
+const note = ({
+  hasContributed = false,
+  onSupported = jest.fn(),
+}: { hasContributed?: boolean; onSupported?: () => void } = {}) => (
+  <SupportNoteDialog
+    hasContributed={hasContributed}
+    onClose={jest.fn()}
+    onSupported={onSupported}
+    onResetContribution={jest.fn()}
+  />
+);
 
 beforeAll(() => Promise.all(LOCALES.map(({ code }) => loadLocale(code))));
 beforeEach(() => {
@@ -61,12 +60,12 @@ afterEach(() => {
   SUPPORT_CONFIG.coffeeUrl = originalCoffee;
 });
 
-describe.each(panels)('$name support links', ({ render: panel }) => {
+describe('About support links', () => {
   it.each(LOCALES)(
     'keeps coffee first and offers Sponsors in $code',
     ({ code }) => {
       window.localStorage.setItem('fluideq.locale', code);
-      const view = render(<I18nProvider>{panel()}</I18nProvider>);
+      const view = render(<I18nProvider>{about()}</I18nProvider>);
       const coffee = screen.getByRole('link', {
         name: translate(code, 'support.coffee'),
       });
@@ -100,11 +99,79 @@ describe.each(panels)('$name support links', ({ render: panel }) => {
 
   it('still offers Sponsors in a build with no coffee destination', () => {
     SUPPORT_CONFIG.coffeeUrl = '';
-    render(panel());
+    render(about());
     expect(
       screen.getByRole('link', { name: 'Sponsor on GitHub' }),
     ).toHaveAttribute('href', SPONSOR);
     expect(screen.queryByRole('link', { name: 'Buy me a coffee' })).toBeNull();
     expect(screen.queryByRole('img', { name: /coffee/i })).toBeNull();
+  });
+});
+
+// The maker's note replaced the support window with the pet's beat game
+// (2026-12-08): the two ways to give, each with its code, and the foot's one
+// loud button.
+describe("the maker's note's support links", () => {
+  it('offers Buy Me a Coffee then GitHub Sponsors, each with its code', () => {
+    render(<I18nProvider>{note()}</I18nProvider>);
+    const coffee = screen.getByRole('link', { name: 'Buy me a coffee' });
+    const sponsor = screen.getByRole('link', { name: 'Sponsor on GitHub' });
+    expect(coffee).toHaveAttribute('href', COFFEE);
+    expect(sponsor).toHaveAttribute('href', SPONSOR);
+    expect(sponsor).toHaveAttribute('rel', 'noreferrer noopener');
+    const links = screen.getAllByRole('link');
+    expect(links.indexOf(coffee)).toBeLessThan(links.indexOf(sponsor));
+    expect(
+      screen.getByRole('img', { name: 'QR code for the Buy me a coffee page' }),
+    ).toHaveAttribute('width', '124');
+    // The foot's Support is the loud one, and goes to the coffee page.
+    const support = screen.getByRole('link', { name: 'Support FluidEQ' });
+    expect(support).toHaveAttribute('href', COFFEE);
+    expect(support).not.toHaveClass('subtle');
+  });
+
+  it('sends the foot to GitHub Sponsors in a build with no coffee page', () => {
+    SUPPORT_CONFIG.coffeeUrl = '';
+    render(<I18nProvider>{note()}</I18nProvider>);
+    expect(
+      screen.getByRole('link', { name: 'Support FluidEQ' }),
+    ).toHaveAttribute('href', SPONSOR);
+    expect(screen.queryByRole('link', { name: 'Buy me a coffee' })).toBeNull();
+  });
+
+  it('asks who has not said, and thanks who has', () => {
+    const onSupported = jest.fn();
+    const view = render(<I18nProvider>{note({ onSupported })}</I18nProvider>);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'I already support FluidEQ' }),
+    );
+    expect(onSupported).toHaveBeenCalledTimes(1);
+    view.unmount();
+
+    render(<I18nProvider>{note({ hasContributed: true })}</I18nProvider>);
+    expect(
+      screen.queryByRole('button', { name: 'I already support FluidEQ' }),
+    ).toBeNull();
+    expect(
+      screen.getByText('Thank you for supporting FluidEQ'),
+    ).toBeInTheDocument();
+  });
+
+  // The ad blocker's hidden switch moved here with the window it lived in:
+  // the chord works only while the note is open, and says nothing.
+  it('toggles the hidden ad blocker switch on its chord while open', () => {
+    const before = isAdBlockRevealed();
+    const chord = { code: 'KeyB', ctrlKey: true, shiftKey: true, altKey: true };
+    // The control: with the note closed, the chord does nothing.
+    fireEvent.keyDown(document, chord);
+    expect(isAdBlockRevealed()).toBe(before);
+
+    const view = render(<I18nProvider>{note()}</I18nProvider>);
+    fireEvent.keyDown(document, chord);
+    expect(isAdBlockRevealed()).toBe(!before);
+    view.unmount();
+    // Put the flag back for whatever runs next.
+    act(() => toggleAdBlockRevealed());
+    expect(isAdBlockRevealed()).toBe(before);
   });
 });

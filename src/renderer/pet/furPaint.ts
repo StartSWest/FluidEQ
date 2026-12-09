@@ -324,7 +324,6 @@ export const drawFurPet = (
     }
     return big ? many : some;
   };
-  const shrink = frame.mood === 'miss' ? 0.95 : 1;
   context.save();
   context.translate(
     side / 2 + pose.swayX * radius,
@@ -332,8 +331,8 @@ export const drawFurPet = (
   );
   context.rotate(pose.lean);
   context.scale(
-    pose.scaleX * (1 + frame.press * 0.04) * shrink,
-    pose.scaleY * (1 - frame.press * 0.08) * shrink,
+    pose.scaleX * (1 + frame.press * 0.04),
+    pose.scaleY * (1 - frame.press * 0.08),
   );
   const centreY = -radius * 0.98;
   paintEar(context, frame, -1, centreY, radius, !small);

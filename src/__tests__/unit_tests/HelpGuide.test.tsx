@@ -88,6 +88,7 @@ const showMenu = (forumOpen = false) => {
   const onAbout = jest.fn();
   const onForum = jest.fn();
   const onReleaseNotes = jest.fn();
+  const onSupport = jest.fn();
   render(
     <I18nProvider>
       <HelpMenu
@@ -97,11 +98,12 @@ const showMenu = (forumOpen = false) => {
         onReport={jest.fn()}
         onTroubleshoot={jest.fn()}
         onForum={onForum}
+        onSupport={onSupport}
         forumOpen={forumOpen}
       />
     </I18nProvider>,
   );
-  return { onAbout, onForum, onReleaseNotes };
+  return { onAbout, onForum, onReleaseNotes, onSupport };
 };
 
 it('offers every version’s notes right under What’s new', () => {
@@ -113,6 +115,22 @@ it('offers every version’s notes right under What’s new', () => {
   expect(items.indexOf(notes)).toBe(items.indexOf(whatsNew) + 1);
   fireEvent.click(notes);
   expect(onReleaseNotes).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+});
+
+// The maker's note comes by itself weekly, and is also here to open at any
+// time (Ivan, 2026-12-08: "it will show auto every week but also there as a
+// link"), just above About.
+it("opens the maker's note from Support the work, above About", () => {
+  const { onSupport, onAbout } = showMenu();
+  fireEvent.click(screen.getByRole('button', { name: 'Help' }));
+  const items = screen.getAllByRole('menuitem');
+  const support = screen.getByRole('menuitem', { name: 'Support the work' });
+  const about = screen.getByRole('menuitem', { name: /About FluidEQ/ });
+  expect(items.indexOf(about)).toBe(items.indexOf(support) + 1);
+  fireEvent.click(support);
+  expect(onSupport).toHaveBeenCalledTimes(1);
+  expect(onAbout).not.toHaveBeenCalled();
   expect(screen.queryByRole('menu')).not.toBeInTheDocument();
 });
 

@@ -134,71 +134,28 @@ const look: Partial<Dictionary> = {
   'look.meter.flow': 'Fluxo',
   'look.meter.center': 'Centro',
   'look.meter.off': 'Desligado',
-  'support.eyebrow': 'TOTALMENTE OPCIONAL',
-  'support.petHint': 'Pressione Espaço para fazê-lo pular',
-  'support.game.hint': 'Toque no ritmo quando o pico chegar à linha',
-  'support.game.howTo':
-    'Reproduza música e toque no mascote ou pressione Espaço quando um pico chegar à linha central.',
-  'support.game.thanks':
-    'Se algo aqui fez você sorrir, ideias e apoio são o que mantêm isto vivo.',
-  'support.game.noAudio': 'Toque algo e o ritmo aparece aqui',
-  'support.game.listening': 'Procurando o ritmo…',
-  'support.game.share': 'Compartilhar',
-  'support.game.shareEuphoria': 'Compartilhar pontuação',
-  'support.game.shareTitle': 'Compartilhe sua pontuação',
-  'support.game.shareNote':
-    'Salve o cartão e anexe-o à publicação: nenhuma destas redes consegue tirar uma imagem de um link.',
-  'support.game.shareSave': 'Salvar cartão',
-  'support.game.shareCopyCard': 'Copiar cartão',
-  'support.game.cardScore': 'Supere minha pontuação Fluid',
-  'support.game.cardStreak': 'sequência',
-  'support.game.cardTagline': 'Equalizador grátis para Windows, macOS e Linux',
-  'support.game.postX':
-    '{name} é um equalizador para todo o sistema, grátis e de código aberto, para Windows, macOS e Linux. Ajuste uma saída uma vez e todos os apps nela a seguem. {run}',
-  'support.game.postLinkedIn':
-    '{name} é um equalizador para todo o sistema, grátis e de código aberto, para Windows, macOS e Linux. Cada ajuste pertence à saída em que foi feito, então a afinação certa segue o dispositivo certo sem trocar nada à mão: uma medição publicada dos seus fones exatos, curvas de som selecionadas e um Auto EQ que lembra o som que você deu a cada música, tudo desenhado sobre a resposta ao vivo. {run}',
-  'support.game.postFacebook':
-    'Se os seus fones soam mal em metade dos apps que você usa, isto resolve de uma vez. {name} é um equalizador para todo o sistema, grátis e de código aberto, para Windows, macOS e Linux. Ajuste cada saída uma vez, com uma correção para o seu modelo exato de fone, curvas de som e um Auto EQ que lembra o som de cada música, e ele acompanha esse dispositivo sozinho. {run}',
-  'support.game.postCopy':
-    '{name} é um equalizador para todo o sistema, grátis e de código aberto, para Windows, macOS e Linux. Ajuste cada saída uma vez, com correção de fones, curvas de som e um Auto EQ que lembra o som de cada música, e a afinação certa segue o dispositivo certo sozinha. {run}',
-  'support.game.postRun':
-    'Ele também esconde um jogo de ritmo, em que acabei de fazer {points} pontos a ×{peak}.',
-  'support.game.postRunShort':
-    'Esconde um jogo de ritmo: {points} pontos a ×{peak}.',
-  'support.game.shareCardCopied': 'Copiado — cole-o',
-  'support.game.shareCopy': 'Copiar texto',
-  'support.game.shareCopied': 'Copiado',
-  'support.game.shareLinkOnly':
-    'Compartilha apenas o link: cole o texto você mesmo',
-  'support.game.perfect': 'Perfeito',
-  'support.game.great': 'Muito bom',
-  'support.game.good': 'Bom',
-  'support.game.miss': 'Errou',
-  'support.title': 'Apoie o projeto',
+  'share.save': 'Salvar cartão',
+  'share.copyCard': 'Copiar cartão',
+  'share.post.x':
+    '{name} é um equalizador para todo o sistema, grátis e de código aberto, para Windows, macOS e Linux. Ajuste uma saída uma vez e todos os apps nela a seguem.',
+  'share.post.linkedin':
+    '{name} é um equalizador para todo o sistema, grátis e de código aberto, para Windows, macOS e Linux. Cada ajuste pertence à saída em que foi feito, então a afinação certa segue o dispositivo certo sem trocar nada à mão: uma medição publicada dos seus fones exatos, curvas de som selecionadas e um Auto EQ que lembra o som que você deu a cada música, tudo desenhado sobre a resposta ao vivo.',
+  'share.post.facebook':
+    'Se os seus fones soam mal em metade dos apps que você usa, isto resolve de uma vez. {name} é um equalizador para todo o sistema, grátis e de código aberto, para Windows, macOS e Linux. Ajuste cada saída uma vez, com uma correção para o seu modelo exato de fone, curvas de som e um Auto EQ que lembra o som de cada música, e ele acompanha esse dispositivo sozinho.',
+  'share.post.copy':
+    '{name} é um equalizador para todo o sistema, grátis e de código aberto, para Windows, macOS e Linux. Ajuste cada saída uma vez, com correção de fones, curvas de som e um Auto EQ que lembra o som de cada música, e a afinação certa segue o dispositivo certo sozinha.',
+  'share.cardCopied': 'Copiado — cole-o',
+  'share.copyText': 'Copiar texto',
+  'share.copied': 'Copiado',
+  'share.linkOnly': 'Compartilha apenas o link: cole o texto você mesmo',
   'support.close': 'Fechar',
-  'support.pitch':
-    'O FluidEQ é livre e de código aberto, e vai continuar assim: o código é público, você sempre pode compilá-lo por conta própria sem pagar nada, e nada é rastreado. Toda compilação é assinada, pronta para usar e gratuita para todos: nada do FluidEQ em si é vendido. Se ele conquistou um lugar no seu setup, uma contribuição financia o tempo que o mantém e as próximas ideias que saírem da mesma oficina.',
-  'support.craft':
-    'Isto é o trabalho de uma pessoa só, feito com muito carinho e um cuidado com os detalhes que beira o exagero. Cada painel foi desenhado à mão e discutido: como a curva se lê num relance, como um menu se abre, o que um botão giratório faz quando você gira devagar, que palavras entram num botão. Aqui não há componente de prateleira com um tema por cima.',
-  'support.card': 'Cartão ou carteira',
-  'support.card.hint':
-    'Pagamento seguro hospedado pela Stripe. Abre no seu navegador — o aplicativo nunca vê os dados do cartão.',
   'support.coffee': 'Me pague um café',
   'support.github': 'Apoiar no GitHub',
   'support.coffee.hint':
     'Uma contribuição única, sem precisar de conta. Clique para abrir no navegador ou escaneie o código com o celular.',
-  'support.verify': 'Confira o endereço antes de enviar.',
-  'support.copy': 'Copiar endereço',
-  'support.copied': 'Copiado',
-  'support.openWallet': 'Abrir na carteira',
-  'support.contributed': 'Eu contribuí',
-  'support.thanks': 'Obrigado — seu mascote tem sua estrela e sua dança.',
-  'support.footerBefore':
-    'Prefere contribuir com tempo? Issues e pull requests são igualmente bem-vindos no',
   'support.pet.title': 'Apoie o trabalho',
   'support.pet.thanks': 'Obrigado por apoiar o FluidEQ',
   'support.qr.coffee': 'QR code da página do Buy me a coffee',
-  'support.qr.address': 'QR code do endereço de {asset}',
 };
 
 export default look;

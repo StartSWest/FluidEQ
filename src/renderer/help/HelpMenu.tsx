@@ -30,6 +30,7 @@ export default function HelpMenu({
   onTroubleshoot,
   onReport,
   onForum,
+  onSupport,
   onAbout,
   forumOpen,
 }: IHelpMenuProps) {
@@ -99,7 +100,15 @@ export default function HelpMenu({
 
   const actions = helpMenuActions(
     t,
-    { onTour, onReleaseNotes, onTroubleshoot, onReport, onForum, onAbout },
+    {
+      onTour,
+      onReleaseNotes,
+      onTroubleshoot,
+      onReport,
+      onForum,
+      onSupport,
+      onAbout,
+    },
     () => setShowGuide(true),
   );
   // "Help · New: 12" — two names the app already has in every language,
