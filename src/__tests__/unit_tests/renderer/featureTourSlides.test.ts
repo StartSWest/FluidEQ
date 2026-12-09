@@ -8,8 +8,9 @@ const idsOf = (version: string, release?: string) =>
     .map((slide) => slide.id);
 
 describe("What's new in 2.7", () => {
-  it('opens on Gaming profile sharing, then keeps 2.6 as new under its number', () => {
+  it('opens on Tune with AI, then keeps 2.6 as new under its number', () => {
     expect(idsOf('2.7.0', '2.7')).toEqual([
+      'tune-27',
       'gaming-share-27',
       'output-27',
       'mic-27',
@@ -18,7 +19,7 @@ describe("What's new in 2.7", () => {
       'favourites-27',
       'studio-27',
     ]);
-    expect(featureTourFor('2.7.0')[0].id).toBe('gaming-share-27');
+    expect(featureTourFor('2.7.0')[0].id).toBe('tune-27');
     expect(idsOf('2.7.0', '2.6')).toEqual(idsOf('2.6.0', '2.6'));
     // 2.5 is no longer announced once 2.7 is out, as 2.4 was not in 2.6.
     expect(idsOf('2.7.0', '2.5')).toEqual([]);

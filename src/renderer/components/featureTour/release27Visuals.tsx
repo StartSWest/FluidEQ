@@ -14,9 +14,6 @@ import type { ISlideActions } from './slides';
  * look picker, and the simpler Studio with the rest of the release under it.
  * Desktop backgrounds, 3D wallpapers and scenes with words belong to
  * FluidWallpapers now, so words in 3D worlds are not news here.
- *
- * ITEM 47, 2.7: graph scenes reaching both edges at every span and the
- * Studio's idea chips go in once they are in the app.
  */
 
 export function GridSlide({ actions }: { actions: ISlideActions }) {
@@ -85,6 +82,7 @@ export function StudioSlide27({ actions }: { actions: ISlideActions }) {
         heading: 'tour.v27.alsoScenes',
         lines: [
           'tour.v27.alsoScenes.slope',
+          'tour.v27.alsoScenes.edges',
           'tour.v27.alsoScenes.editor',
           'tour.v27.alsoScenes.undo',
           'tour.v27.alsoScenes.wallpapers',

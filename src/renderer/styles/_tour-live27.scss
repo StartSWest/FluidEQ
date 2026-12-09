@@ -106,6 +106,17 @@
 
 // The sound panel's Output card, read from its own effects down: the panel
 // scrolls inside the slide's column (`OutputLive`), as it does beside the EQ.
+// Tune with AI's pane in the sound panel's column, as tall as the panel
+// stands beside the DSP page: the conversation scrolls inside it and follows
+// its end, as it does there.
+.tour-live27-tune {
+  display: flex;
+  flex-direction: column;
+  height: 580px;
+  padding: 8px;
+  background: $surface-panel;
+}
+
 .tour-live27-output {
   height: 560px;
   overflow: hidden;

@@ -1,5 +1,24 @@
 // Novità della 2.7 (`renderer/components/featureTour/release27.tsx`).
 const tour27 = {
+  'tour.v27.tune.name': 'Regola con l’IA',
+  'tour.v27.tune.subtitle': 'Nomina un suono, ascolta un profilo',
+  'tour.v27.tune.kicker': 'DSP · REGOLA CON L’IA',
+  'tour.v27.tune.title': 'Nomina un suono e ascolta un profilo fatto per lui',
+  'tour.v27.tune.lead':
+    'Nella pagina DSP, nomina un brano, un artista, un genere o semplicemente come deve suonare. I tuoi brani vengono misurati senza riprodurli, e parte una bozza che ascolti accanto al tuo suono di prima. Gratis, con il tuo Claude Code.',
+  'tour.v27.tune.point1':
+    'La bozza in riproduzione, accanto al tuo suono di prima: Tieni la salva come un tuo preset, Ripristina rimette il tuo suono.',
+  'tour.v27.tune.point2':
+    'Cosa ha cambiato la bozza, banda per banda, e la sua verifica sul brano stesso: il picco e la loudness rispetto a prima.',
+  'tour.v27.tune.point3':
+    'Ogni risposta che ha cambiato il suono è una versione che puoi ripristinare.',
+  'tour.v27.tune.open': 'Apri il DSP',
+  'tour.v27.tune.ask': 'Fallo suonare come {song}, ma meno aspro in alto.',
+  'tour.v27.tune.reply':
+    'La tua bozza è attiva, verificata sul brano stesso: più calda sotto i 150 Hz, meno mordente a 3 kHz.',
+  'tour.v27.tune.why1': 'Il brano è più caldo qui sotto',
+  'tour.v27.tune.why2': 'Meno mordente dove il brano è morbido',
+
   'tour.v27.gaming.name': 'Condividere i profili gaming',
   'tour.v27.gaming.subtitle': 'In evidenza, Community e un menu Condividi',
   'tour.v27.gaming.kicker': 'LABORATORIO GAMING · CONDIVISIONE',
@@ -117,6 +136,8 @@ const tour27 = {
   'tour.v27.alsoScenes': 'Anche nella 2.7',
   'tour.v27.alsoScenes.slope':
     'Le scene sentono la pendenza del grafico: la Pendenza dell’analizzatore nel menu Vista inclina ciò che sente ogni scena.',
+  'tour.v27.alsoScenes.edges':
+    'Le scene del grafico arrivano ai bordi del grafico oltre i 20 Hz e i 20 kHz e tengono le loro linee con la pendenza attiva, e una chat vuota dello Studio suggerisce visualizzazioni audio da cui partire.',
   'tour.v27.alsoScenes.editor':
     'L’editor degli stili mostra solo ciò che uno stile usa, e lo Spettrogramma accetta texture e immagini.',
   'tour.v27.alsoScenes.undo':

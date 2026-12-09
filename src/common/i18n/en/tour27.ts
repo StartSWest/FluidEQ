@@ -4,6 +4,25 @@
 // frequency zoom and the upright 3D camera of 12-06 and 12-07 were taken
 // back out before the release, so nothing here names them.
 const tour27 = {
+  'tour.v27.tune.name': 'Tune with AI',
+  'tour.v27.tune.subtitle': 'Name a sound, hear a profile for it',
+  'tour.v27.tune.kicker': 'DSP · TUNE WITH AI',
+  'tour.v27.tune.title': 'Name a sound, and hear a profile made for it',
+  'tour.v27.tune.lead':
+    'On the DSP page, name a song, an artist, a genre or just how it should sound. Your songs are measured without playing them, and a draft goes on that you hear beside your sound from before. Free, on your own Claude Code.',
+  'tour.v27.tune.point1':
+    'The draft playing, beside your sound from before: Keep saves it as a preset of your own, Bring back plays your sound again.',
+  'tour.v27.tune.point2':
+    'What the draft changed, band by band, and its check on the song itself: the peak and the loudness against before.',
+  'tour.v27.tune.point3':
+    'Every reply that changed the sound is a version you can bring back.',
+  'tour.v27.tune.open': 'Open DSP',
+  'tour.v27.tune.ask': 'Make it sound like {song}, but less harsh up top.',
+  'tour.v27.tune.reply':
+    'Your draft is on, checked on the song itself: warmer under 150 Hz, less bite at 3 kHz.',
+  'tour.v27.tune.why1': 'The song is warmer down here',
+  'tour.v27.tune.why2': 'Less bite where the song is soft',
+
   'tour.v27.gaming.name': 'Share Gaming profiles',
   'tour.v27.gaming.subtitle': 'Featured, Community and a Share menu',
   'tour.v27.gaming.kicker': 'GAMING LAB · SHARING',
@@ -121,6 +140,8 @@ const tour27 = {
   'tour.v27.alsoScenes': 'Also in 2.7',
   'tour.v27.alsoScenes.slope':
     'Scenes hear the graph’s slope: the Analyzer slope in the View menu tips what every scene hears.',
+  'tour.v27.alsoScenes.edges':
+    'Graph scenes reach the graph’s ends past 20 Hz and 20 kHz and keep their lines with the slope on, and an empty Studio chat suggests audio displays to start from.',
   'tour.v27.alsoScenes.editor':
     'The style editor shows only what a style uses, and the Spectrogram takes textures and pictures.',
   'tour.v27.alsoScenes.undo':

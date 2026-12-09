@@ -1,5 +1,23 @@
 // 2.7 新功能（`renderer/components/featureTour/release27.tsx`）。
 const tour27 = {
+  'tour.v27.tune.name': '用 AI 调音',
+  'tour.v27.tune.subtitle': '说出声音，听为它做的配置',
+  'tour.v27.tune.kicker': 'DSP · 用 AI 调音',
+  'tour.v27.tune.title': '说出想要的声音，听一个为它做的配置',
+  'tour.v27.tune.lead':
+    '在 DSP 页面上说出一首歌、一位艺人、一种流派，或者只说想要怎样的声音。你的歌曲不用播放就能测量，随后套上一份草稿，你可以和之前的声音对比着听。免费，使用你自己的 Claude Code。',
+  'tour.v27.tune.point1':
+    '正在播放的草稿与之前的声音：“保留”把它存为你自己的预设，“恢复”重新播放你的声音。',
+  'tour.v27.tune.point2':
+    '草稿改了什么，逐个频段列出，以及在这首歌上的检查：峰值和相对之前的响度。',
+  'tour.v27.tune.point3': '每条改变了声音的回复都是一个可以恢复的版本。',
+  'tour.v27.tune.open': '打开 DSP',
+  'tour.v27.tune.ask': '让它听起来像 {song}，但高音别那么刺耳。',
+  'tour.v27.tune.reply':
+    '草稿已套上，并在这首歌上检查过：150 Hz 以下更温暖，3 kHz 处没那么尖。',
+  'tour.v27.tune.why1': '这首歌这里更温暖',
+  'tour.v27.tune.why2': '歌曲柔和处少些尖锐',
+
   'tour.v27.gaming.name': '分享游戏配置',
   'tour.v27.gaming.subtitle': '精选、社区和“分享”菜单',
   'tour.v27.gaming.kicker': '游戏实验室 · 分享',
@@ -112,6 +130,8 @@ const tour27 = {
   'tour.v27.alsoScenes': '2.7 的其他新功能',
   'tour.v27.alsoScenes.slope':
     '场景会听到图表的斜率：“视图”菜单中的“分析器斜率”会倾斜每个场景听到的频谱。',
+  'tour.v27.alsoScenes.edges':
+    '图表场景会延伸到 20 Hz 和 20 kHz 之外的图表边缘，打开斜率时也保持在线上；空的工作室聊天会推荐音频可视化作为起点。',
   'tour.v27.alsoScenes.editor':
     '样式编辑器只显示样式用到的设置，声谱图也能使用纹理和图片。',
   'tour.v27.alsoScenes.undo':

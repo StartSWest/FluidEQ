@@ -88,6 +88,7 @@ import {
   LibraryMenusSlide,
   MicAroundSlide,
   OutputSlide,
+  TuneSlide,
 } from './release27';
 import { FavouritesSlide, GridSlide, StudioSlide27 } from './release27Visuals';
 
@@ -585,9 +586,12 @@ const RELEASE_26: TSlideEntry[] = [
  * in the look picker, and the simpler Studio.
  */
 const RELEASE_27: TSlideEntry[] = [
-  // ITEM 48, 2.7: Tune with AI, the release's headline: its slide goes
-  // first, in the wording Ivan approves for it. Until then nothing here
-  // describes it.
+  {
+    id: 'tune-27',
+    titleKey: 'tour.v27.tune.name',
+    subtitleKey: 'tour.v27.tune.subtitle',
+    Body: TuneSlide,
+  },
   {
     id: 'gaming-share-27',
     titleKey: 'tour.v27.gaming.name',

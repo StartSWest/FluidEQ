@@ -1,5 +1,24 @@
 // 2.7의 새 기능(`renderer/components/featureTour/release27.tsx`).
 const tour27 = {
+  'tour.v27.tune.name': 'AI로 조율하기',
+  'tour.v27.tune.subtitle': '소리를 말하면 프로필을 들려줍니다',
+  'tour.v27.tune.kicker': 'DSP · AI로 조율하기',
+  'tour.v27.tune.title': '원하는 소리를 말하고, 그에 맞춘 프로필을 들어 보세요',
+  'tour.v27.tune.lead':
+    'DSP 페이지에서 곡, 아티스트, 장르, 아니면 그냥 원하는 소리를 말하세요. 곡은 재생하지 않고 측정되며, 초안이 적용되어 이전 소리와 나란히 들어 볼 수 있습니다. 무료이며 내 Claude Code로 작동합니다.',
+  'tour.v27.tune.point1':
+    '재생 중인 초안과 이전 소리: 유지는 내 프리셋으로 저장하고, 다시 가져와는 내 소리를 다시 들려줍니다.',
+  'tour.v27.tune.point2':
+    '초안이 바꾼 내용을 대역별로, 그리고 그 곡 자체에서 한 확인: 피크와 이전 대비 라우드니스.',
+  'tour.v27.tune.point3':
+    '소리를 바꾼 답변은 모두 다시 가져올 수 있는 버전입니다.',
+  'tour.v27.tune.open': 'DSP 열기',
+  'tour.v27.tune.ask': '{song}처럼 들리게 해 줘. 고음은 덜 거칠게.',
+  'tour.v27.tune.reply':
+    '초안을 적용하고 그 곡 자체로 확인했습니다. 150 Hz 아래는 더 따뜻하게, 3 kHz는 덜 날카롭게 했습니다.',
+  'tour.v27.tune.why1': '이 곡은 저음이 더 따뜻합니다',
+  'tour.v27.tune.why2': '곡이 부드러운 대역의 날카로움을 줄임',
+
   'tour.v27.gaming.name': '게이밍 프로필 공유',
   'tour.v27.gaming.subtitle': '추천, 커뮤니티, 공유 메뉴',
   'tour.v27.gaming.kicker': '게이밍 랩 · 공유',
@@ -116,6 +135,8 @@ const tour27 = {
   'tour.v27.alsoScenes': '2.7의 다른 새 기능',
   'tour.v27.alsoScenes.slope':
     '장면이 그래프의 경사를 듣습니다: 보기 메뉴의 분석기 경사가 모든 장면이 듣는 스펙트럼을 기울입니다.',
+  'tour.v27.alsoScenes.edges':
+    '그래프 장면이 20 Hz와 20 kHz 너머 그래프 끝까지 닿고 경사를 켜도 선을 지키며, 빈 스튜디오 채팅은 시작할 오디오 디스플레이를 제안합니다.',
   'tour.v27.alsoScenes.editor':
     '스타일 편집기는 스타일이 쓰는 설정만 보여 주고, 스펙트로그램은 텍스처와 그림을 받습니다.',
   'tour.v27.alsoScenes.undo':

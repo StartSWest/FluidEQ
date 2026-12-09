@@ -1,5 +1,25 @@
 // Nouveautés de la 2.7 (`renderer/components/featureTour/release27.tsx`).
 const tour27 = {
+  'tour.v27.tune.name': 'Régler avec l’IA',
+  'tour.v27.tune.subtitle': 'Nommez un son, écoutez son profil',
+  'tour.v27.tune.kicker': 'DSP · RÉGLER AVEC L’IA',
+  'tour.v27.tune.title': 'Nommez un son et écoutez un profil fait pour lui',
+  'tour.v27.tune.lead':
+    'Sur la page DSP, nommez un morceau, un artiste, un genre ou simplement le son voulu. Vos morceaux sont mesurés sans être lus, et un brouillon se met en place, que vous écoutez à côté de votre son d’avant. Gratuit, avec votre propre Claude Code.',
+  'tour.v27.tune.point1':
+    'Le brouillon qui joue, à côté de votre son d’avant : Garder l’enregistre comme un préréglage à vous, Rétablir remet votre son.',
+  'tour.v27.tune.point2':
+    'Ce que le brouillon a changé, bande par bande, et sa vérification sur le morceau lui-même : la crête et la sonie par rapport à avant.',
+  'tour.v27.tune.point3':
+    'Chaque réponse qui a changé le son est une version que vous pouvez rétablir.',
+  'tour.v27.tune.open': 'Ouvrir le DSP',
+  'tour.v27.tune.ask':
+    'Fais que ça sonne comme {song}, mais moins agressif dans les aigus.',
+  'tour.v27.tune.reply':
+    'Votre brouillon est en place, vérifié sur le morceau lui-même : plus chaud sous 150 Hz, moins de mordant à 3 kHz.',
+  'tour.v27.tune.why1': 'Le morceau est plus chaud ici',
+  'tour.v27.tune.why2': 'Moins de mordant là où le morceau est doux',
+
   'tour.v27.gaming.name': 'Partager des profils gaming',
   'tour.v27.gaming.subtitle': 'À la une, Communauté et un menu Partager',
   'tour.v27.gaming.kicker': 'LABO GAMING · PARTAGE',
@@ -118,6 +138,8 @@ const tour27 = {
   'tour.v27.alsoScenes': 'Aussi dans la 2.7',
   'tour.v27.alsoScenes.slope':
     'Les scènes entendent la pente du graphique : la Pente de l’analyseur, dans le menu Affichage, incline ce qu’entend chaque scène.',
+  'tour.v27.alsoScenes.edges':
+    'Les scènes de graphique vont jusqu’aux bords du graphique au-delà de 20 Hz et 20 kHz et gardent leurs lignes avec la pente activée, et une discussion vide du Studio propose des affichages audio pour commencer.',
   'tour.v27.alsoScenes.editor':
     'L’éditeur de styles ne montre que ce qu’un style utilise, et le Spectrogramme accepte textures et images.',
   'tour.v27.alsoScenes.undo':

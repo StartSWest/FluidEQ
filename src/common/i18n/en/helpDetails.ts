@@ -20,6 +20,15 @@ const helpDetails = {
     'If a voice lisps or the music loses air, reduce Sensitivity or the maximum reduction. This is playback processing, not a microphone effect.',
   'help.deesser.keywords':
     'de-esser, deesser, de essing, sibilance, sharp voice, harsh voice, spectral, centre only, center only, cymbals, isolate',
+  'help.tune.title': 'Tune with AI',
+  'help.tune.intro':
+    'Tune with AI builds a sound profile from a reference you name, in a chat beside the DSP page. It is free, and runs on your own Claude Code, signed in on this computer, as the Studio’s chat does. Only numbers about your music reach the assistant, never the audio.',
+  'help.tune.steps':
+    'Open DSP and press Tune with AI in the bar at the top: the chat takes the sound panel beside the page. Sound, at the top of the panel, brings the output’s cards back while the chat goes on.\nOver the box, New preset builds a preset from nothing for what you name, and Tune what plays changes the sound that is playing. It starts on New preset while nothing is playing, and goes back to Tune what plays once a message has gone.\nName a reference: a song from your Library, an artist, a genre, what is playing now, or just words, like “metal, but less harsh”. Type @ in the box, or press Pin over it, to pin a Library song, what is playing, a preset, a genre, an artist or a sound you name to the message.\nThe assistant measures the songs it picks without playing them, listens for a few seconds to what is playing when it needs to, and reads FluidEQ’s genre notes and presets. Its cards show what it measured, and each draft says what it rests on: measured, heard, FluidEQ’s notes, or knowledge alone.\nA draft changes the Curve and the rack’s stages, never the Normalizer, the Room or Crossfade. Before it goes on it can be checked on one of your songs: a draft that would peak over −1 dBTP or change the loudness by more than 1 LU is refused.\nWhile a draft plays, Before and Draft on its card let you compare. Keep saves it as a preset of your own; Bring back plays your sound from before the chat. Every reply that changed the sound is a version you can bring back.\nUnder Equalizer APO only the Curve is heard across the system; the rest of the draft plays in the Library player.',
+  'help.tune.tip':
+    'After a draft, say what to change in your own words, “less bass” or “brighter voices”, or name another reference. A draft left playing when FluidEQ closes gives way to your sound from before at the next start.',
+  'help.tune.keywords':
+    'ai, assistant, chat, tune with ai, tuning, sound profile, sound like a song, match, reference, artist, genre, measure, analyse, analyze, draft, compare, claude, claude code, @, pin, new preset',
   'help.normalizer.title': 'Normalizer and live level control',
   'help.normalizer.intro':
     'The Normalizer changes the source level before the creative stages. Library files can be measured in full; other system audio is learned while it plays. It stands apart from the chains: picking one never changes it.',

@@ -12,6 +12,7 @@ import DspSideTabs from '../../dsp/DspSideTabs';
 import useBarWords from '../../dsp/useBarWords';
 import { InfoMark } from '../../dsp/GenreNotesParts';
 import type { TDspSection } from '../../dsp/sections';
+import MenuIcon from '../../icons/MenuIcon';
 import VoicingIcon from '../../icons/VoicingIcon';
 import type { ILibraryRailWidth } from '../../library/LibraryRailSplitter';
 import { useTranslation } from '../../utils/I18nContext';
@@ -66,7 +67,10 @@ const RAIL: ILibraryRailWidth = {
 
 const MAXIMIZER = { ...DSP_DEFAULTS.maximizer, enabled: true, driveDb: 4 };
 
-/** The chain bar's four actions, as `DspChainPresetBar` writes them. */
+/**
+ * The chain bar's four actions, as `DspChainPresetBar` writes them; Tune
+ * with AI follows them there, drawn after them here.
+ */
 const TRANSFER: readonly {
   icon: 'reset' | 'save' | 'share' | 'import';
   label: TranslationKey;
@@ -134,6 +138,10 @@ function ChainBar() {
             {t(label)}
           </button>
         ))}
+        <button type="button" className="button small subtle dsp-tune-key">
+          <MenuIcon name="sparkle" />
+          {t('soundChat.title')}
+        </button>
       </div>
     </div>
   );

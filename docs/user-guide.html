@@ -443,32 +443,33 @@
           ><a href="#songs">14 &nbsp; Auto EQ: each song’s sound</a
           ><a href="#config">15 &nbsp; Inspect &amp; back up a chain</a
           ><a href="#dsp">16 &nbsp; Explore the DSP rack</a
-          ><a href="#normalizer">17 &nbsp; Normalizer and live level control</a
-          ><a href="#denoise">18 &nbsp; Denoise &amp; source analysis</a
-          ><a href="#deesser">19 &nbsp; De-esser: soften sharp voices</a
-          ><a href="#dynamics">20 &nbsp; Dynamics: quiet and loud passages</a
-          ><a href="#room">21 &nbsp; The Room: surround on headphones</a
-          ><a href="#crossfade">22 &nbsp; Crossfade and custom fade curves</a
-          ><a href="#mic">23 &nbsp; Your microphone’s sound</a
+          ><a href="#tune">17 &nbsp; Tune with AI</a
+          ><a href="#normalizer">18 &nbsp; Normalizer and live level control</a
+          ><a href="#denoise">19 &nbsp; Denoise &amp; source analysis</a
+          ><a href="#deesser">20 &nbsp; De-esser: soften sharp voices</a
+          ><a href="#dynamics">21 &nbsp; Dynamics: quiet and loud passages</a
+          ><a href="#room">22 &nbsp; The Room: surround on headphones</a
+          ><a href="#crossfade">23 &nbsp; Crossfade and custom fade curves</a
+          ><a href="#mic">24 &nbsp; Your microphone’s sound</a
           ><span class="part">See your music</span
-          ><a href="#graph">24 &nbsp; The graph and its controls</a
-          ><a href="#looks">25 &nbsp; Styles and scenes</a
+          ><a href="#graph">25 &nbsp; The graph and its controls</a
+          ><a href="#looks">26 &nbsp; Styles and scenes</a
           ><span class="part">Scenes and your account</span
-          ><a href="#plus">26 &nbsp; Your account, Plus and credits</a
-          ><a href="#gallery">27 &nbsp; The Scenes gallery</a
-          ><a href="#studio">28 &nbsp; Make scenes in the Studio</a
-          ><a href="#desktop">29 &nbsp; Desktop backgrounds</a
-          ><a href="#lighting">30 &nbsp; Dynamic lighting (beta)</a
+          ><a href="#plus">27 &nbsp; Your account, Plus and credits</a
+          ><a href="#gallery">28 &nbsp; The Scenes gallery</a
+          ><a href="#studio">29 &nbsp; Make scenes in the Studio</a
+          ><a href="#desktop">30 &nbsp; Desktop backgrounds</a
+          ><a href="#lighting">31 &nbsp; Dynamic lighting (beta)</a
           ><span class="part">Listen, sing and share</span
-          ><a href="#online">31 &nbsp; Listen with Online Media</a
-          ><a href="#library">32 &nbsp; Browse and tidy your Library</a
-          ><a href="#queue">33 &nbsp; Records, Up next and lyrics</a
-          ><a href="#karaoke">34 &nbsp; Sing with Karaoke</a
-          ><a href="#maker">35 &nbsp; Create in Karaoke Maker</a
-          ><a href="#share">36 &nbsp; Share audio between computers</a
+          ><a href="#online">32 &nbsp; Listen with Online Media</a
+          ><a href="#library">33 &nbsp; Browse and tidy your Library</a
+          ><a href="#queue">34 &nbsp; Records, Up next and lyrics</a
+          ><a href="#karaoke">35 &nbsp; Sing with Karaoke</a
+          ><a href="#maker">36 &nbsp; Create in Karaoke Maker</a
+          ><a href="#share">37 &nbsp; Share audio between computers</a
           ><span class="part">When you need help</span
-          ><a href="#trouble">37 &nbsp; When something sounds wrong</a
-          ><a href="#forum">38 &nbsp; Ask in the Forum</a>
+          ><a href="#trouble">38 &nbsp; When something sounds wrong</a
+          ><a href="#forum">39 &nbsp; Ask in the Forum</a>
         </nav>
       </aside>
       <main>
@@ -481,7 +482,7 @@
             at your own pace.
           </p>
           <span class="badge"
-            >38 chapters · 59 pictures of the interface · Offline</span
+            >39 chapters · 59 pictures of the interface · Offline</span
           >
           <p><strong>In FluidEQ: Help → User guide, or press F1.</strong></p>
           <button type="button" id="print">Print / Save as PDF</button>
@@ -3295,6 +3296,17 @@
             <li>
               <span class="n">16</span
               ><span
+                ><span class="name"><strong>Tune with AI</strong></span
+                ><span class="text"
+                  >A chat that measures a reference you name and puts a draft of
+                  the rack on for you to hear. It has a chapter of its
+                  own.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">17</span
+              ><span
                 ><span class="name"><strong>Chain actions</strong></span
                 ><span class="text"
                   >Reset puts the chain back; Save keeps the rack as a chain of
@@ -3304,7 +3316,7 @@
               >
             </li>
             <li>
-              <span class="n">17</span
+              <span class="n">18</span
               ><span
                 ><span class="name"><strong>Rack switches</strong></span
                 ><span class="text"
@@ -3315,7 +3327,7 @@
               >
             </li>
             <li>
-              <span class="n">18</span
+              <span class="n">19</span
               ><span
                 ><span class="name"><strong>Stage preset</strong></span
                 ><span class="text"
@@ -3376,9 +3388,75 @@
             </p>
           </aside>
         </section>
-        <section id="normalizer">
+        <section id="tune">
           <header class="chapter-heading">
             <span class="number">17</span>
+            <h2>Tune with AI</h2>
+          </header>
+          <p>
+            Tune with AI builds a sound profile from a reference you name, in a
+            chat beside the DSP page. It is free, and runs on your own Claude
+            Code, signed in on this computer, as the Studio’s chat does. Only
+            numbers about your music reach the assistant, never the audio.
+          </p>
+
+          <h3>Try it</h3>
+          <ol>
+            <li>
+              Open DSP and press Tune with AI in the bar at the top: the chat
+              takes the sound panel beside the page. Sound, at the top of the
+              panel, brings the output’s cards back while the chat goes on.
+            </li>
+            <li>
+              Over the box, New preset builds a preset from nothing for what you
+              name, and Tune what plays changes the sound that is playing. It
+              starts on New preset while nothing is playing, and goes back to
+              Tune what plays once a message has gone.
+            </li>
+            <li>
+              Name a reference: a song from your Library, an artist, a genre,
+              what is playing now, or just words, like “metal, but less harsh”.
+              Type @ in the box, or press Pin over it, to pin a Library song,
+              what is playing, a preset, a genre, an artist or a sound you name
+              to the message.
+            </li>
+            <li>
+              The assistant measures the songs it picks without playing them,
+              listens for a few seconds to what is playing when it needs to, and
+              reads FluidEQ’s genre notes and presets. Its cards show what it
+              measured, and each draft says what it rests on: measured, heard,
+              FluidEQ’s notes, or knowledge alone.
+            </li>
+            <li>
+              A draft changes the Curve and the rack’s stages, never the
+              Normalizer, the Room or Crossfade. Before it goes on it can be
+              checked on one of your songs: a draft that would peak over −1 dBTP
+              or change the loudness by more than 1 LU is refused.
+            </li>
+            <li>
+              While a draft plays, Before and Draft on its card let you compare.
+              Keep saves it as a preset of your own; Bring back plays your sound
+              from before the chat. Every reply that changed the sound is a
+              version you can bring back.
+            </li>
+            <li>
+              Under Equalizer APO only the Curve is heard across the system; the
+              rest of the draft plays in the Library player.
+            </li>
+          </ol>
+          <aside class="tip">
+            <strong>Good to know</strong>
+            <p>
+              After a draft, say what to change in your own words, “less bass”
+              or “brighter voices”, or name another reference. A draft left
+              playing when FluidEQ closes gives way to your sound from before at
+              the next start.
+            </p>
+          </aside>
+        </section>
+        <section id="normalizer">
+          <header class="chapter-heading">
+            <span class="number">18</span>
             <h2>Normalizer and live level control</h2>
           </header>
           <p>
@@ -3433,7 +3511,7 @@
         </section>
         <section id="denoise">
           <header class="chapter-heading">
-            <span class="number">18</span>
+            <span class="number">19</span>
             <h2>Denoise &amp; source analysis</h2>
           </header>
           <p>
@@ -3580,7 +3658,7 @@
         </section>
         <section id="deesser">
           <header class="chapter-heading">
-            <span class="number">19</span>
+            <span class="number">20</span>
             <h2>De-esser: soften sharp voices</h2>
           </header>
           <p>
@@ -3689,7 +3767,7 @@
         </section>
         <section id="dynamics">
           <header class="chapter-heading">
-            <span class="number">20</span>
+            <span class="number">21</span>
             <h2>Dynamics: quiet and loud passages</h2>
           </header>
           <p>
@@ -3796,7 +3874,7 @@
         </section>
         <section id="room">
           <header class="chapter-heading">
-            <span class="number">21</span>
+            <span class="number">22</span>
             <h2>The Room: surround on headphones</h2>
           </header>
           <p>
@@ -3957,7 +4035,7 @@
         </section>
         <section id="crossfade">
           <header class="chapter-heading">
-            <span class="number">22</span>
+            <span class="number">23</span>
             <h2>Crossfade and custom fade curves</h2>
           </header>
           <p>
@@ -4001,7 +4079,7 @@
         </section>
         <section id="mic">
           <header class="chapter-heading">
-            <span class="number">23</span>
+            <span class="number">24</span>
             <h2>Your microphone’s sound</h2>
           </header>
           <p>
@@ -4151,7 +4229,7 @@
         <section id="graph">
           <span class="eyebrow part">See your music</span>
           <header class="chapter-heading">
-            <span class="number">24</span>
+            <span class="number">25</span>
             <h2>The graph and its controls</h2>
           </header>
           <p>
@@ -4473,7 +4551,7 @@
         </section>
         <section id="looks">
           <header class="chapter-heading">
-            <span class="number">25</span>
+            <span class="number">26</span>
             <h2>Styles and scenes</h2>
           </header>
           <p>
@@ -4599,7 +4677,7 @@
         <section id="plus">
           <span class="eyebrow part">Scenes and your account</span>
           <header class="chapter-heading">
-            <span class="number">26</span>
+            <span class="number">27</span>
             <h2>Your account, Plus and credits</h2>
           </header>
           <p>
@@ -4743,7 +4821,7 @@
         </section>
         <section id="gallery">
           <header class="chapter-heading">
-            <span class="number">27</span>
+            <span class="number">28</span>
             <h2>The Scenes gallery</h2>
           </header>
           <p>
@@ -4889,7 +4967,7 @@
         </section>
         <section id="studio">
           <header class="chapter-heading">
-            <span class="number">28</span>
+            <span class="number">29</span>
             <h2>Make scenes in the Studio</h2>
           </header>
           <p>
@@ -4994,7 +5072,8 @@
               Or type what should change in the chat beside the stage: Claude
               Code on this computer, signed in with your own plan, edits the
               scene and plays each version. Every reply keeps its version, with
-              Bring back.
+              Bring back. An empty chat offers ideas to start from, mostly audio
+              displays, and on an open scene, changes to try.
             </li>
             <li>
               Watch the stage as files are saved and try the test signals. Then
@@ -5015,9 +5094,10 @@
             <li>
               As Publish… opens, a graph scene is checked for Grid and scale:
               every frequency on its grid line and every level on the dB scale,
-              in nine places at three levels. If something is off, Publish says
-              what in your language, and Ask the chat to fix it hands it to the
-              scene’s chat.
+              in ten places at three levels, one of them with the slope on, and
+              out to the graph’s ends past 20 Hz and 20 kHz. If something is
+              off, Publish says what in your language, and Ask the chat to fix
+              it hands it to the scene’s chat.
             </li>
             <li>
               In Tune, right after a Reset, the same button reads Undo and puts
@@ -5042,7 +5122,7 @@
         </section>
         <section id="desktop">
           <header class="chapter-heading">
-            <span class="number">29</span>
+            <span class="number">30</span>
             <h2>Desktop backgrounds</h2>
           </header>
           <p>
@@ -5078,7 +5158,7 @@
         </section>
         <section id="lighting">
           <header class="chapter-heading">
-            <span class="number">30</span>
+            <span class="number">31</span>
             <h2>Dynamic lighting (beta)</h2>
           </header>
           <p>
@@ -5191,7 +5271,7 @@
         <section id="online">
           <span class="eyebrow part">Listen, sing and share</span>
           <header class="chapter-heading">
-            <span class="number">31</span>
+            <span class="number">32</span>
             <h2>Listen with Online Media</h2>
           </header>
           <p>
@@ -5309,7 +5389,7 @@
         </section>
         <section id="library">
           <header class="chapter-heading">
-            <span class="number">32</span>
+            <span class="number">33</span>
             <h2>Browse and tidy your Library</h2>
           </header>
           <p>
@@ -5642,7 +5722,7 @@
         </section>
         <section id="queue">
           <header class="chapter-heading">
-            <span class="number">33</span>
+            <span class="number">34</span>
             <h2>Records, Up next and lyrics</h2>
           </header>
           <p>
@@ -5944,7 +6024,7 @@
         </section>
         <section id="karaoke">
           <header class="chapter-heading">
-            <span class="number">34</span>
+            <span class="number">35</span>
             <h2>Sing with Karaoke</h2>
           </header>
           <p>
@@ -6418,7 +6498,7 @@
         </section>
         <section id="maker">
           <header class="chapter-heading">
-            <span class="number">35</span>
+            <span class="number">36</span>
             <h2>Create in Karaoke Maker</h2>
           </header>
           <p>
@@ -6813,7 +6893,7 @@
         </section>
         <section id="share">
           <header class="chapter-heading">
-            <span class="number">36</span>
+            <span class="number">37</span>
             <h2>Share audio between computers</h2>
           </header>
           <p>
@@ -6956,7 +7036,7 @@
         <section id="trouble">
           <span class="eyebrow part">When you need help</span>
           <header class="chapter-heading">
-            <span class="number">37</span>
+            <span class="number">38</span>
             <h2>When something sounds wrong</h2>
           </header>
           <p>
@@ -7047,7 +7127,7 @@
         </section>
         <section id="forum">
           <header class="chapter-heading">
-            <span class="number">38</span>
+            <span class="number">39</span>
             <h2>Ask in the Forum</h2>
           </header>
           <p>

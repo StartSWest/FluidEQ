@@ -126,7 +126,7 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
       '*.*',
     ],
     [
-      'tour.v27.{gaming,output,mic,library,grid,favourites,studio}.{kicker,title,lead,open,point1,point2,point3}',
+      'tour.v27.{tune,gaming,output,mic,library,grid,favourites,studio}.{kicker,title,lead,open,point1,point2,point3}',
       '*.*',
     ],
   ],

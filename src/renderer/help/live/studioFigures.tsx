@@ -22,8 +22,8 @@ import StudioVersionLine from '../../studio/StudioVersionLine';
 import { studioVersionLine } from '../../studio/versionLine';
 import StudioWorkTabs from '../../studio/StudioWorkTabs';
 import { useTranslation } from '../../utils/I18nContext';
-import Dropdown from '../../widgets/Dropdown';
 import aurora from '../../../../assets/tour/scene-aurora.jpg';
+import { EffortDots, ModelPick } from './chatBoxFigures';
 import { PlusTab } from './plusFigures';
 import '../../styles/Studio.scss';
 import '../../styles/StudioStage.scss';
@@ -51,62 +51,6 @@ import '../../styles/StudioWork.scss';
 
 const nothing = () => undefined;
 
-/** The five effort dots, Low to Max, as `StudioChatEffortDots` draws them. */
-const EFFORT_DOTS = [
-  'studioChat.effortLow',
-  'studioChat.effortMedium',
-  'studioChat.effortHigh',
-  'studioChat.effortXhigh',
-  'studioChat.effortMax',
-] as const;
-const EFFORT_AT = 1;
-
-/** The box's model pick, closed on Default (`ClaudeModelPick`). */
-const ModelPick = () => {
-  const { t } = useTranslation();
-  const label = t('studioChat.modelDefault');
-  return (
-    <Dropdown
-      name={t('studioChat.model')}
-      className="studio-chat__model"
-      menuClassName="studio-chat__model-menu"
-      placement="up"
-      isDisabled={false}
-      value="default"
-      options={[{ value: 'default', label, display: label }]}
-      handleChange={nothing}
-    />
-  );
-};
-
-/** The box's effort dots on Medium (`StudioChatEffortDots`). */
-const EffortDots = () => {
-  const { t } = useTranslation();
-  return (
-    <div className="studio-chat__effort" title={t('studioChat.effortHint')}>
-      <div
-        className="studio-chat__effort-dots"
-        role="radiogroup"
-        aria-label={t('studioChat.effort')}
-      >
-        {EFFORT_DOTS.map((word, index) => (
-          <button
-            key={word}
-            type="button"
-            role="radio"
-            aria-checked={index === EFFORT_AT}
-            aria-label={t(word)}
-            className={index <= EFFORT_AT ? 'is-lit' : undefined}
-            tabIndex={index === EFFORT_AT ? 0 : -1}
-          />
-        ))}
-      </div>
-      <span className="studio-chat__effort-name" aria-hidden="true">
-        {t(EFFORT_DOTS[EFFORT_AT])}
-      </span>
-    </div>
-  );
-};
 const NOTHING_RESTORED = () =>
   Promise.resolve({ ok: false, reason: 'failed' } as const);
 

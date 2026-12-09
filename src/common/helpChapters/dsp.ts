@@ -90,6 +90,11 @@ const DSP_CHAPTERS = [
             text: 'help.dsp.presets',
           },
           {
+            target: '.dsp-studio__bar .dsp-tune-key',
+            name: 'soundChat.title',
+            text: 'help.dsp.tune',
+          },
+          {
             target: '.dsp-studio__bar .dsp-chain-transfer',
             name: 'help.dsp.chainActionsName',
             text: 'help.dsp.chainActions',
@@ -108,6 +113,7 @@ const DSP_CHAPTERS = [
       },
     ],
   },
+  { id: 'tune', group: 'sound', figures: [] },
   { id: 'normalizer', group: 'sound', figures: [] },
   {
     id: 'denoise',

@@ -31,40 +31,41 @@ Every picture is drawn by FluidEQ's own interface, in English and its default co
 14. [Auto EQ: each song’s sound](#songs)
 15. [Inspect & back up a chain](#config)
 16. [Explore the DSP rack](#dsp)
-17. [Normalizer and live level control](#normalizer)
-18. [Denoise & source analysis](#denoise)
-19. [De-esser: soften sharp voices](#deesser)
-20. [Dynamics: quiet and loud passages](#dynamics)
-21. [The Room: surround on headphones](#room)
-22. [Crossfade and custom fade curves](#crossfade)
-23. [Your microphone’s sound](#mic)
+17. [Tune with AI](#tune)
+18. [Normalizer and live level control](#normalizer)
+19. [Denoise & source analysis](#denoise)
+20. [De-esser: soften sharp voices](#deesser)
+21. [Dynamics: quiet and loud passages](#dynamics)
+22. [The Room: surround on headphones](#room)
+23. [Crossfade and custom fade curves](#crossfade)
+24. [Your microphone’s sound](#mic)
 
 **See your music**
 
-24. [The graph and its controls](#graph)
-25. [Styles and scenes](#looks)
+25. [The graph and its controls](#graph)
+26. [Styles and scenes](#looks)
 
 **Scenes and your account**
 
-26. [Your account, Plus and credits](#plus)
-27. [The Scenes gallery](#gallery)
-28. [Make scenes in the Studio](#studio)
-29. [Desktop backgrounds](#desktop)
-30. [Dynamic lighting (beta)](#lighting)
+27. [Your account, Plus and credits](#plus)
+28. [The Scenes gallery](#gallery)
+29. [Make scenes in the Studio](#studio)
+30. [Desktop backgrounds](#desktop)
+31. [Dynamic lighting (beta)](#lighting)
 
 **Listen, sing and share**
 
-31. [Listen with Online Media](#online)
-32. [Browse and tidy your Library](#library)
-33. [Records, Up next and lyrics](#queue)
-34. [Sing with Karaoke](#karaoke)
-35. [Create in Karaoke Maker](#maker)
-36. [Share audio between computers](#share)
+32. [Listen with Online Media](#online)
+33. [Browse and tidy your Library](#library)
+34. [Records, Up next and lyrics](#queue)
+35. [Sing with Karaoke](#karaoke)
+36. [Create in Karaoke Maker](#maker)
+37. [Share audio between computers](#share)
 
 **When you need help**
 
-37. [When something sounds wrong](#trouble)
-38. [Ask in the Forum](#forum)
+38. [When something sounds wrong](#trouble)
+39. [Ask in the Forum](#forum)
 
 <a id="start"></a>
 
@@ -572,9 +573,10 @@ The DSP rack is a chain of studio stages. Under the FluidEQ Engine it processes 
 13. **Curve** — A preset’s or a game’s tone, played on top of Your EQ. Drag a dot to change it.
 14. **Crossfade** — Blends one Library track into the next.
 15. **Whole chain** — Ready-made chains for music, genres, devices and repairs. Picking one sets every stage at once.
-16. **Chain actions** — Reset puts the chain back; Save keeps the rack as a chain of your own; Export and Import carry it to another computer.
-17. **Rack switches** — All channels runs the rack on every channel of a surround output, or on the front pair alone; On switches the whole rack.
-18. **Stage preset** — The open stage’s own presets, with its arrows, Reset and Save, which keep this stage alone.
+16. **Tune with AI** — A chat that measures a reference you name and puts a draft of the rack on for you to hear. It has a chapter of its own.
+17. **Chain actions** — Reset puts the chain back; Save keeps the rack as a chain of your own; Export and Import carry it to another computer.
+18. **Rack switches** — All channels runs the rack on every channel of a surround output, or on the front pair alone; On switches the whole rack.
+19. **Stage preset** — The open stage’s own presets, with its arrows, Reset and Save, which keep this stage alone.
 
 ### Try it
 
@@ -588,6 +590,24 @@ The DSP rack is a chain of studio stages. Under the FluidEQ Engine it processes 
 8. The Curve, just before the Equaliser, is the preset’s tone: drag its dots, Add band, Start from another curve, or set its Strength. A dot on the rail marks each stage changed since the chain was picked. The Normalizer, Crossfade and Master stay as you set them, even while a song or an album lends its own rack.
 
 > **Good to know:** Louder often sounds better simply because it is louder, so compare at matched levels. Ctrl-click a dial to return it to its default.
+
+<a id="tune"></a>
+
+## Tune with AI
+
+Tune with AI builds a sound profile from a reference you name, in a chat beside the DSP page. It is free, and runs on your own Claude Code, signed in on this computer, as the Studio’s chat does. Only numbers about your music reach the assistant, never the audio.
+
+### Try it
+
+1. Open DSP and press Tune with AI in the bar at the top: the chat takes the sound panel beside the page. Sound, at the top of the panel, brings the output’s cards back while the chat goes on.
+2. Over the box, New preset builds a preset from nothing for what you name, and Tune what plays changes the sound that is playing. It starts on New preset while nothing is playing, and goes back to Tune what plays once a message has gone.
+3. Name a reference: a song from your Library, an artist, a genre, what is playing now, or just words, like “metal, but less harsh”. Type @ in the box, or press Pin over it, to pin a Library song, what is playing, a preset, a genre, an artist or a sound you name to the message.
+4. The assistant measures the songs it picks without playing them, listens for a few seconds to what is playing when it needs to, and reads FluidEQ’s genre notes and presets. Its cards show what it measured, and each draft says what it rests on: measured, heard, FluidEQ’s notes, or knowledge alone.
+5. A draft changes the Curve and the rack’s stages, never the Normalizer, the Room or Crossfade. Before it goes on it can be checked on one of your songs: a draft that would peak over −1 dBTP or change the loudness by more than 1 LU is refused.
+6. While a draft plays, Before and Draft on its card let you compare. Keep saves it as a preset of your own; Bring back plays your sound from before the chat. Every reply that changed the sound is a version you can bring back.
+7. Under Equalizer APO only the Curve is heard across the system; the rest of the draft plays in the Library player.
+
+> **Good to know:** After a draft, say what to change in your own words, “less bass” or “brighter voices”, or name another reference. A draft left playing when FluidEQ closes gives way to your sound from before at the next start.
 
 <a id="normalizer"></a>
 
@@ -910,11 +930,11 @@ The Studio turns a description into a scene. Your own AI assistant writes the sc
 
 1. Open Scenes → Studio and press New project…. Give it a name; FluidEQ makes its folder with a scene that already moves.
 2. Describe your idea, open the folder in your AI assistant, and paste the prompt from Copy AI prompt.
-3. Or type what should change in the chat beside the stage: Claude Code on this computer, signed in with your own plan, edits the scene and plays each version. Every reply keeps its version, with Bring back.
+3. Or type what should change in the chat beside the stage: Claude Code on this computer, signed in with your own plan, edits the scene and plays each version. Every reply keeps its version, with Bring back. An empty chat offers ideas to start from, mostly audio displays, and on an open scene, changes to try.
 4. Watch the stage as files are saved and try the test signals. Then Add to my looks, Publish… or Export….
 5. In Publish…, write a line about the scene or press Write with AI, then Send for review: FluidEQ records the silent ten-second preview for the Gallery on the demo song as it sends.
 6. The arrows beside the project’s name step through your projects, with where you are between them, such as 3 of 23. The stage’s plate opens the graph’s frequency range and slope, the same setting as the graph’s View menu, and Ctrl+G shows or hides the stage’s grid.
-7. As Publish… opens, a graph scene is checked for Grid and scale: every frequency on its grid line and every level on the dB scale, in nine places at three levels. If something is off, Publish says what in your language, and Ask the chat to fix it hands it to the scene’s chat.
+7. As Publish… opens, a graph scene is checked for Grid and scale: every frequency on its grid line and every level on the dB scale, in ten places at three levels, one of them with the slope on, and out to the graph’s ends past 20 Hz and 20 kHz. If something is off, Publish says what in your language, and Ask the chat to fix it hands it to the scene’s chat.
 8. In Tune, right after a Reset, the same button reads Undo and puts back what was there, the AI’s work included.
 
 > **Good to know:** Double-click the stage for full screen. Look inside a FluidEQ scene… opens one of FluidEQ’s own scenes to learn from; it cannot be published. Scenes that flash hard or run too heavy are held back. A scene you publish is read by FluidEQ’s maker first, and once it is approved it plays free for you everywhere. A scene can be published at up to 10 MB, and a chat opens again where you left it. The Studio’s AI specialises in visualizers for your music on the EQ grid, and still builds whatever you ask. A project’s chat is the same chat in FluidWallpapers’ Studio; while FluidWallpapers answers in it, what you send waits its turn.

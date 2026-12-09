@@ -1,5 +1,23 @@
 // 2.7 新功能（`renderer/components/featureTour/release27.tsx`）。
 const tour27 = {
+  'tour.v27.tune.name': '用人工智慧調音',
+  'tour.v27.tune.subtitle': '說出聲音，聽為它做的設定檔',
+  'tour.v27.tune.kicker': 'DSP · 用人工智慧調音',
+  'tour.v27.tune.title': '說出想要的聲音，聽一個為它做的設定檔',
+  'tour.v27.tune.lead':
+    '在 DSP 頁面上說出一首歌、一位藝人、一種曲風，或只說想要怎樣的聲音。你的歌曲不必播放就能測量，接著套上一份草稿，你可以和之前的聲音對照著聽。免費，使用你自己的 Claude Code。',
+  'tour.v27.tune.point1':
+    '正在播放的草稿與之前的聲音：「保留」把它存為你自己的預設組，「帶回來」重新播放你的聲音。',
+  'tour.v27.tune.point2':
+    '草稿改了什麼，逐個頻段列出，以及在這首歌上的檢查：峰值和相對之前的響度。',
+  'tour.v27.tune.point3': '每則改變了聲音的回覆都是一個可以帶回來的版本。',
+  'tour.v27.tune.open': '開啟 DSP',
+  'tour.v27.tune.ask': '讓它聽起來像 {song}，但高音別那麼刺耳。',
+  'tour.v27.tune.reply':
+    '草稿已套上，並在這首歌上檢查過：150 Hz 以下更溫暖，3 kHz 處沒那麼尖。',
+  'tour.v27.tune.why1': '這首歌這裡更溫暖',
+  'tour.v27.tune.why2': '歌曲柔和處少些尖銳',
+
   'tour.v27.gaming.name': '分享遊戲設定檔',
   'tour.v27.gaming.subtitle': '精選、社群和「分享」選單',
   'tour.v27.gaming.kicker': '遊戲實驗室 · 分享',
@@ -113,6 +131,8 @@ const tour27 = {
   'tour.v27.alsoScenes': '2.7 的其他新功能',
   'tour.v27.alsoScenes.slope':
     '場景會聽到圖表的坡度：「檢視」選單中的「分析器坡度」會傾斜每個場景聽到的頻譜。',
+  'tour.v27.alsoScenes.edges':
+    '圖表場景會延伸到 20 Hz 和 20 kHz 之外的圖表邊緣，開啟坡度時也保持在線上；空白的工作室聊天會推薦音訊視覺化作為起點。',
   'tour.v27.alsoScenes.editor':
     '樣式編輯器只顯示樣式用到的設定，頻譜圖也能使用紋理和圖片。',
   'tour.v27.alsoScenes.undo':

@@ -6,15 +6,39 @@ import GamingShareLive from './live27/GamingShareLive';
 import LibraryMenusLive from './live27/LibraryMenusLive';
 import MicAroundLive from './live27/MicAroundLive';
 import OutputLive from './live27/OutputLive';
+import TuneLive from './live27/TuneLive';
 import type { ISlideActions } from './slides';
 
 /**
- * 2.7's sound, in the sound's What's New, in 2.6's look A: Gaming profiles
- * shared from the Lab first, then what else shapes an output and a mic
+ * 2.7's sound, in the sound's What's New, in 2.6's look A: Tune with AI
+ * first, the release's headline, then Gaming profiles shared from the Lab, then what else shapes an output and a mic
  * beside FluidEQ, then the Library's menus and columns with the rest of the
  * release under it. Each on a live picture of the page it is on, drawn on
  * made-up data, never the listener's.
  */
+
+export function TuneSlide({ actions }: { actions: ISlideActions }) {
+  return (
+    <LitSlide
+      prefix="tour.v27.tune"
+      isTall
+      onOpen={() => actions.openTab('dsp')}
+      figure={
+        <TourLiveFigure
+          Drawing={TuneLive}
+          width={360}
+          height={580}
+          // On the draft once it is on: the three are there from then on.
+          marks={[
+            { target: '.sound-chat__draft', side: 'left' },
+            { target: '.sound-card.is-draft .sound-card__check', side: 'left' },
+            { target: '.studio-chat__version', side: 'left' },
+          ]}
+        />
+      }
+    />
+  );
+}
 
 export function GamingShareSlide({ actions }: { actions: ISlideActions }) {
   return (

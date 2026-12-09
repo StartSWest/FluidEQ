@@ -1,5 +1,23 @@
 // 2.7 の新機能（`renderer/components/featureTour/release27.tsx`）。
 const tour27 = {
+  'tour.v27.tune.name': 'AI で調整',
+  'tour.v27.tune.subtitle': '音を伝えると、そのプロファイルが鳴る',
+  'tour.v27.tune.kicker': 'DSP · AI で調整',
+  'tour.v27.tune.title': '音を伝えるだけで、そのためのプロファイルが聞ける',
+  'tour.v27.tune.lead':
+    'DSP ページで、曲、アーティスト、ジャンル、あるいはどう鳴らしたいかを伝えます。曲は再生せずに測定され、下書きがかかるので、以前の音と聞き比べられます。無料で、ご自身の Claude Code で動きます。',
+  'tour.v27.tune.point1':
+    '再生中の下書きと以前の音。「残す」で自分のプリセットとして保存し、「元に戻す」で自分の音に戻します。',
+  'tour.v27.tune.point2':
+    '下書きが変えた内容を帯域ごとに。その曲自体でのチェック結果（ピークと、以前と比べたラウドネス）も表示します。',
+  'tour.v27.tune.point3': '音を変えた返答はどれも、元に戻せるバージョンです。',
+  'tour.v27.tune.open': 'DSP を開く',
+  'tour.v27.tune.ask': '{song} みたいな音にして。でも高域はもっと柔らかく。',
+  'tour.v27.tune.reply':
+    '下書きをかけ、その曲自体でチェックしました。150 Hz 以下を温かく、3 kHz の刺さりを控えめにしています。',
+  'tour.v27.tune.why1': 'この曲は低域が温かい',
+  'tour.v27.tune.why2': '曲が柔らかい帯域の刺さりを抑える',
+
   'tour.v27.gaming.name': 'ゲーミングプロファイルを共有',
   'tour.v27.gaming.subtitle': 'おすすめ、コミュニティ、共有メニュー',
   'tour.v27.gaming.kicker': 'ゲーミングラボ · 共有',
@@ -117,6 +135,8 @@ const tour27 = {
   'tour.v27.alsoScenes': '2.7 のその他の新機能',
   'tour.v27.alsoScenes.slope':
     'シーンがグラフの傾きを聞くように：「表示」メニューの「アナライザーの傾き」が、各シーンの聞くスペクトルを傾けます。',
+  'tour.v27.alsoScenes.edges':
+    'グラフのシーンが 20 Hz と 20 kHz の先、グラフの端まで届き、傾きをオンにしても線の上に保たれます。空のスタジオチャットは、始めるためのオーディオ表示を提案します。',
   'tour.v27.alsoScenes.editor':
     'スタイルエディターはスタイルが使う設定だけを表示し、スペクトログラムはテクスチャーと画像に対応しました。',
   'tour.v27.alsoScenes.undo':

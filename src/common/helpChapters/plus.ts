@@ -149,9 +149,6 @@ const PLUS_CHAPTERS = [
     ],
   },
   {
-    // ITEM 47, 2.7: graph scenes reaching both edges at every span, checked
-    // with the slope on, and the chat's idea chips join this chapter's text
-    // once they are in the app.
     id: 'studio',
     group: 'plus',
     figures: [

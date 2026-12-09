@@ -238,8 +238,26 @@ export default function TourLiveFigure({
     const again = () => place.current();
     const SETTLED = ['load', 'animationend', 'transitionend'] as const;
     SETTLED.forEach((type) => drawing.addEventListener(type, again, true));
-    return () =>
+    // A drawing that moves on its own (`useTourFrames`) renders inside
+    // itself and never renders this figure again, so its parts are found
+    // again whenever its markup changes: Tune with AI's draft, its card and
+    // its version arrive a moment after the slide opens, and their numbers
+    // stayed where nothing was. The marks stand outside the drawing, so
+    // placing them changes nothing this watches.
+    const changes =
+      typeof MutationObserver === 'undefined'
+        ? undefined
+        : new MutationObserver(again);
+    changes?.observe(drawing, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+    });
+    return () => {
       SETTLED.forEach((type) => drawing.removeEventListener(type, again, true));
+      changes?.disconnect();
+    };
   }, [isInSight]);
 
   const shown = zoom > 0;

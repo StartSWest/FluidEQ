@@ -24,6 +24,7 @@ export type TLitPrefix =
   | 'tour.v26.colours'
   | 'tour.v26.plus'
   | 'tour.v26.publish'
+  | 'tour.v27.tune'
   | 'tour.v27.gaming'
   | 'tour.v27.output'
   | 'tour.v27.mic'

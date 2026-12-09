@@ -1,5 +1,25 @@
 // Novidades da 2.7 (`renderer/components/featureTour/release27.tsx`).
 const tour27 = {
+  'tour.v27.tune.name': 'Ajustar com IA',
+  'tour.v27.tune.subtitle': 'Diga um som e ouça um perfil',
+  'tour.v27.tune.kicker': 'DSP · AJUSTAR COM IA',
+  'tour.v27.tune.title': 'Diga um som e ouça um perfil feito para ele',
+  'tour.v27.tune.lead':
+    'Na página DSP, diga uma música, um artista, um gênero ou só como deve soar. Suas músicas são medidas sem tocar, e um rascunho entra para você ouvir ao lado do seu som de antes. Grátis, com o seu próprio Claude Code.',
+  'tour.v27.tune.point1':
+    'O rascunho tocando, ao lado do seu som de antes: Manter salva como um preset seu, Trazer de volta toca o seu som de novo.',
+  'tour.v27.tune.point2':
+    'O que o rascunho mudou, banda por banda, e o teste dele na própria música: o pico e o volume em relação a antes.',
+  'tour.v27.tune.point3':
+    'Cada resposta que mudou o som é uma versão que você pode trazer de volta.',
+  'tour.v27.tune.open': 'Abrir DSP',
+  'tour.v27.tune.ask':
+    'Deixa com o som de {song}, mas menos áspero nos agudos.',
+  'tour.v27.tune.reply':
+    'Seu rascunho está tocando, testado na própria música: mais quente abaixo de 150 Hz, menos mordida em 3 kHz.',
+  'tour.v27.tune.why1': 'A música é mais quente aqui embaixo',
+  'tour.v27.tune.why2': 'Menos mordida onde a música é suave',
+
   'tour.v27.gaming.name': 'Compartilhar perfis gamer',
   'tour.v27.gaming.subtitle': 'Destaques, Comunidade e um menu Compartilhar',
   'tour.v27.gaming.kicker': 'LABORATÓRIO GAMER · COMPARTILHAR',
@@ -118,6 +138,8 @@ const tour27 = {
   'tour.v27.alsoScenes': 'Também na 2.7',
   'tour.v27.alsoScenes.slope':
     'As cenas ouvem a inclinação do gráfico: a Inclinação do analisador, no menu Visualização, inclina o que cada cena ouve.',
+  'tour.v27.alsoScenes.edges':
+    'As cenas de gráfico chegam às bordas do gráfico além de 20 Hz e 20 kHz e mantêm suas linhas com a inclinação ligada, e um chat vazio do Estúdio sugere visualizações de áudio para começar.',
   'tour.v27.alsoScenes.editor':
     'O editor de estilos mostra só o que cada estilo usa, e o Espectrograma aceita texturas e imagens.',
   'tour.v27.alsoScenes.undo':

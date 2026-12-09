@@ -1,5 +1,25 @@
 // Neu in 2.7 (`renderer/components/featureTour/release27.tsx`).
 const tour27 = {
+  'tour.v27.tune.name': 'Mit KI abstimmen',
+  'tour.v27.tune.subtitle': 'Einen Klang nennen, ein Profil dafür hören',
+  'tour.v27.tune.kicker': 'DSP · MIT KI ABSTIMMEN',
+  'tour.v27.tune.title':
+    'Nennen Sie einen Klang, und hören Sie ein Profil dafür',
+  'tour.v27.tune.lead':
+    'Nennen Sie auf der DSP-Seite einen Song, einen Künstler, ein Genre oder einfach, wie es klingen soll. Ihre Songs werden gemessen, ohne sie abzuspielen, und ein Entwurf läuft an, den Sie neben Ihrem bisherigen Klang hören. Kostenlos, mit Ihrem eigenen Claude Code.',
+  'tour.v27.tune.point1':
+    'Der laufende Entwurf neben Ihrem bisherigen Klang: Behalten speichert ihn als eigenes Preset, Zurückholen spielt wieder Ihren Klang.',
+  'tour.v27.tune.point2':
+    'Was der Entwurf geändert hat, Band für Band, und seine Prüfung am Song selbst: Spitze und Lautheit gegenüber vorher.',
+  'tour.v27.tune.point3':
+    'Jede Antwort, die den Klang geändert hat, ist eine Version, die Sie zurückholen können.',
+  'tour.v27.tune.open': 'DSP öffnen',
+  'tour.v27.tune.ask': 'Lass es wie {song} klingen, aber oben weniger scharf.',
+  'tour.v27.tune.reply':
+    'Ihr Entwurf läuft, am Song selbst geprüft: wärmer unter 150 Hz, weniger Biss bei 3 kHz.',
+  'tour.v27.tune.why1': 'Der Song ist hier unten wärmer',
+  'tour.v27.tune.why2': 'Weniger Biss, wo der Song weich ist',
+
   'tour.v27.gaming.name': 'Gaming-Profile teilen',
   'tour.v27.gaming.subtitle': 'Empfohlen, Community und ein Teilen-Menü',
   'tour.v27.gaming.kicker': 'GAMING-LABOR · TEILEN',
@@ -119,6 +139,8 @@ const tour27 = {
   'tour.v27.alsoScenes': 'Außerdem in 2.7',
   'tour.v27.alsoScenes.slope':
     'Szenen hören die Neigung des Diagramms: Die Analyzer-Neigung im Menü Ansicht kippt, was jede Szene hört.',
+  'tour.v27.alsoScenes.edges':
+    'Diagrammszenen reichen bis an die Ränder des Diagramms jenseits von 20 Hz und 20 kHz und halten ihre Linien mit eingeschalteter Neigung, und ein leerer Studio-Chat schlägt Audioanzeigen zum Start vor.',
   'tour.v27.alsoScenes.editor':
     'Der Stil-Editor zeigt nur, was ein Stil nutzt, und das Spektrogramm nimmt Texturen und Bilder an.',
   'tour.v27.alsoScenes.undo':
