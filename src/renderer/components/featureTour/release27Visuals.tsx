@@ -8,10 +8,15 @@ import StudioLive from './live27/StudioLive';
 import type { ISlideActions } from './slides';
 
 /**
- * 2.7 in the Scenes tab's own What's New, in look A: graph scenes standing
- * on the EQ's grid and Publish's check of it first, the main thing of the
- * release for scenes; then Favourites in the look picker, and the simpler
- * Studio with the rest of the release under it.
+ * 2.7 in the Scenes tab's own What's New, in look A: scenes as visualizers
+ * for the music, standing on the EQ's grid, and Publish's check of it first,
+ * the direction of the release (Ivan, 2026-12-09); then Favourites in the
+ * look picker, and the simpler Studio with the rest of the release under it.
+ * Desktop backgrounds, 3D wallpapers and scenes with words belong to
+ * FluidWallpapers now, so words in 3D worlds are not news here.
+ *
+ * ITEM 47, 2.7: graph scenes reaching both edges at every span and the
+ * Studio's idea chips go in once they are in the app.
  */
 
 export function GridSlide({ actions }: { actions: ISlideActions }) {
@@ -81,9 +86,9 @@ export function StudioSlide27({ actions }: { actions: ISlideActions }) {
         lines: [
           'tour.v27.alsoScenes.slope',
           'tour.v27.alsoScenes.editor',
-          'tour.v27.alsoScenes.words',
           'tour.v27.alsoScenes.undo',
           'tour.v27.alsoScenes.wallpapers',
+          'tour.v27.alsoScenes.plus',
         ],
       }}
     />

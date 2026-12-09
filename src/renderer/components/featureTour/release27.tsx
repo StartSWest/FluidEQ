@@ -113,6 +113,7 @@ export function LibraryMenusSlide({ actions }: { actions: ISlideActions }) {
           'tour.v27.also.search',
           'tour.v27.also.library',
           'tour.v27.also.seek',
+          'tour.v27.also.shareSound',
         ],
       }}
     />

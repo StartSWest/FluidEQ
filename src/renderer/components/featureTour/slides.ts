@@ -579,11 +579,15 @@ const RELEASE_26: TSlideEntry[] = [
 /**
  * 2.7's sound (look A, as 2.6's): Gaming profiles shared from the Lab, an
  * output's own effects and Windows' spatial sound, what Windows does around
- * a mic, and the Library's right-click menus and columns; and in the Scenes
+ * a mic, and the Library's right-click menus and columns (a song shared
+ * over Share Audio bringing its sound is in their "Also"); and in the Scenes
  * tab's own, graph scenes on the EQ's grid with Publish's check, Favourites
  * in the look picker, and the simpler Studio.
  */
 const RELEASE_27: TSlideEntry[] = [
+  // ITEM 48, 2.7: Tune with AI, the release's headline: its slide goes
+  // first, in the wording Ivan approves for it. Until then nothing here
+  // describes it.
   {
     id: 'gaming-share-27',
     titleKey: 'tour.v27.gaming.name',
@@ -602,10 +606,6 @@ const RELEASE_27: TSlideEntry[] = [
     subtitleKey: 'tour.v27.mic.subtitle',
     Body: MicAroundSlide,
   },
-  // SHARE AUDIO, 2.7: a song shared over Share Audio carries its saved song
-  // or album sound to the other computer. Its slide goes here, before the
-  // Library's (which carries the release's "Also" list), once session 0
-  // says the feature has landed; until then nothing describes it.
   {
     id: 'library-27',
     titleKey: 'tour.v27.library.name',

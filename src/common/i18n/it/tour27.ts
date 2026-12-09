@@ -69,13 +69,16 @@ const tour27 = {
     'La Libreria torna esattamente dove l’hai lasciata, e il brano in riproduzione riceve subito i nuovi tag.',
   'tour.v27.also.seek':
     'Una barra di avanzamento rilasciata fuori va dove l’hai lasciata, e la Dissolvenza incrociata non salta più un brano ogni due.',
+  'tour.v27.also.shareSound':
+    'Un brano suonato tramite Condividi audio porta il suo suono; se ne hai uno tuo suona il tuo, e Auto EQ dice quale suona.',
 
   'tour.v27.grid.name': 'Scene del grafico sulla griglia',
   'tour.v27.grid.subtitle': 'Ogni frequenza sulla sua linea',
   'tour.v27.grid.kicker': 'SCENE · SULLA GRIGLIA',
-  'tour.v27.grid.title': 'Le scene del grafico stanno sulla griglia dell’EQ',
+  'tour.v27.grid.title':
+    'Visualizzatori per la tua musica, sulla griglia dell’EQ',
   'tour.v27.grid.lead':
-    'Una scena che disegna lo spettro mette ogni frequenza sulla sua linea della griglia e arriva a 0 dB con l’onda alla massima altezza. Pubblica lo controlla prima che la scena esca.',
+    'Le scene ora puntano su visualizzatori per la tua musica: onde, spettri, barre e linee, ogni frequenza sulla sua linea della griglia e ogni livello sulla scala dei dB. Pubblica lo controlla prima che la scena esca.',
   'tour.v27.grid.point1':
     'La scena nel grafico, ogni frequenza sulla linea che il grafico ha per lei.',
   'tour.v27.grid.point2':
@@ -103,7 +106,7 @@ const tour27 = {
   'tour.v27.studio.kicker': 'STUDIO',
   'tour.v27.studio.title': 'Uno Studio più semplice, fatto per il grafico',
   'tour.v27.studio.lead':
-    'La modalità Modifica non c’è più: l’IA, la scheda Codice e Regola fanno il lavoro. L’IA dello Studio è la specialista dei grafici di FluidEQ, e crea tutto ciò che chiedi.',
+    'La modalità Modifica non c’è più: l’IA, la scheda Codice e Regola fanno il lavoro. L’IA dello Studio è specializzata in visualizzatori per la tua musica, e crea comunque tutto ciò che chiedi.',
   'tour.v27.studio.point1': 'I tuoi progetti, e dove sei tra loro: «3 di 23».',
   'tour.v27.studio.point2':
     'La placca del palco, dove si apre la scala; Ctrl+G mostra e nasconde la griglia del palco.',
@@ -116,12 +119,12 @@ const tour27 = {
     'Le scene sentono la pendenza del grafico: la Pendenza dell’analizzatore nel menu Vista inclina ciò che sente ogni scena.',
   'tour.v27.alsoScenes.editor':
     'L’editor degli stili mostra solo ciò che uno stile usa, e lo Spettrogramma accetta texture e immagini.',
-  'tour.v27.alsoScenes.words':
-    'Parole nei mondi 3D, in sei caratteri che FluidEQ porta con sé.',
   'tour.v27.alsoScenes.undo':
     'Subito dopo un Ripristina in Regola, Annulla rimette ciò che c’era, anche il lavoro dell’IA.',
   'tour.v27.alsoScenes.wallpapers':
-    'Gli sfondi del desktop ora vivono in FluidWallpapers: «Vuoi una scena sul desktop?» apre lì la scena.',
+    'Gli sfondi del desktop, gli sfondi 3D e le scene con parole vivono in FluidWallpapers, una nuova app: «Vuoi una scena sul desktop?» apre lì la scena.',
+  'tour.v27.alsoScenes.plus':
+    'Un solo abbonamento Plus e un solo saldo di crediti valgono in FluidEQ e in FluidWallpapers.',
 } as const;
 
 export default tour27;

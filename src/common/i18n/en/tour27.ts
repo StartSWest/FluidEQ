@@ -73,13 +73,15 @@ const tour27 = {
     'The Library comes back exactly where you left it, and the song playing takes new tags at once.',
   'tour.v27.also.seek':
     'A seek bar let go outside it seeks, and Crossfade no longer skips every second song.',
+  'tour.v27.also.shareSound':
+    'A song played over Share Audio brings its sound; yours plays if you keep one, and Auto EQ says whose plays.',
 
   'tour.v27.grid.name': 'Graph scenes on the grid',
   'tour.v27.grid.subtitle': 'Every frequency on its line',
   'tour.v27.grid.kicker': 'SCENES · ON THE GRID',
-  'tour.v27.grid.title': 'Graph scenes stand on the EQ grid',
+  'tour.v27.grid.title': 'Visualizers for your music, on the EQ grid',
   'tour.v27.grid.lead':
-    'A scene that draws the spectrum puts every frequency on its own grid line and reaches 0 dB at the wave’s full height. Publish checks it before the scene goes out.',
+    'Scenes now lean towards visualizers for your music: waves, spectrums, bars and lines, each frequency on its own grid line and each level on the dB scale. Publish checks it before a scene goes out.',
   'tour.v27.grid.point1':
     'The scene on the graph, every frequency on the grid line the graph has for it.',
   'tour.v27.grid.point2':
@@ -107,7 +109,7 @@ const tour27 = {
   'tour.v27.studio.kicker': 'STUDIO',
   'tour.v27.studio.title': 'A simpler Studio, made for the graph',
   'tour.v27.studio.lead':
-    'Edit mode is gone: the AI, the Code tab and Tune do the work. The Studio’s AI is FluidEQ’s graph specialist, and builds whatever you ask.',
+    'Edit mode is gone: the AI, the Code tab and Tune do the work. The Studio’s AI specialises in visualizers for your music, and still builds whatever you ask.',
   'tour.v27.studio.point1':
     'Your projects, and where you are among them: “3 of 23”.',
   'tour.v27.studio.point2':
@@ -121,12 +123,12 @@ const tour27 = {
     'Scenes hear the graph’s slope: the Analyzer slope in the View menu tips what every scene hears.',
   'tour.v27.alsoScenes.editor':
     'The style editor shows only what a style uses, and the Spectrogram takes textures and pictures.',
-  'tour.v27.alsoScenes.words':
-    'Words stand in 3D worlds, in six fonts FluidEQ ships.',
   'tour.v27.alsoScenes.undo':
     'Right after a Reset in Tune, Undo puts back what was there, the AI’s work included.',
   'tour.v27.alsoScenes.wallpapers':
-    'Desktop backgrounds live in FluidWallpapers now: “Want a scene on your desktop?” opens the scene there.',
+    'Desktop backgrounds, 3D wallpapers and scenes with words live in FluidWallpapers, a new app: “Want a scene on your desktop?” opens the scene there.',
+  'tour.v27.alsoScenes.plus':
+    'One Plus subscription and one balance of credits work in FluidEQ and FluidWallpapers alike.',
 } as const;
 
 export default tour27;

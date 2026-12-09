@@ -69,13 +69,16 @@ const tour27 = {
     'A Biblioteca volta exatamente onde você a deixou, e a música que está tocando recebe as novas tags na hora.',
   'tour.v27.also.seek':
     'Uma barra de posição solta fora dela vai até onde você soltou, e a Transição cruzada não pula mais uma música a cada duas.',
+  'tour.v27.also.shareSound':
+    'Uma música tocada pelo Compartilhar áudio traz o som dela; se você tiver um seu, toca o seu, e o Auto EQ diz qual toca.',
 
   'tour.v27.grid.name': 'Cenas de gráfico na grade',
   'tour.v27.grid.subtitle': 'Cada frequência na sua linha',
   'tour.v27.grid.kicker': 'CENAS · NA GRADE',
-  'tour.v27.grid.title': 'As cenas de gráfico ficam sobre a grade do EQ',
+  'tour.v27.grid.title':
+    'Visualizadores para a sua música, sobre a grade do EQ',
   'tour.v27.grid.lead':
-    'Uma cena que desenha o espectro põe cada frequência na sua própria linha da grade e chega a 0 dB com a onda na altura máxima. Publicar confere isso antes de a cena sair.',
+    'As cenas agora puxam para visualizadores da sua música: ondas, espectros, barras e linhas, cada frequência na sua própria linha da grade e cada nível na escala de dB. Publicar confere isso antes de a cena sair.',
   'tour.v27.grid.point1':
     'A cena no gráfico, cada frequência na linha que o gráfico tem para ela.',
   'tour.v27.grid.point2':
@@ -103,7 +106,7 @@ const tour27 = {
   'tour.v27.studio.kicker': 'ESTÚDIO',
   'tour.v27.studio.title': 'Um Estúdio mais simples, feito para o gráfico',
   'tour.v27.studio.lead':
-    'O modo Edição saiu: a IA, a aba Código e Ajustar fazem o trabalho. A IA do Estúdio é a especialista em gráficos do FluidEQ, e cria o que você pedir.',
+    'O modo Edição saiu: a IA, a aba Código e Ajustar fazem o trabalho. A IA do Estúdio é especialista em visualizadores para a sua música, e mesmo assim cria o que você pedir.',
   'tour.v27.studio.point1':
     'Seus projetos, e onde você está entre eles: “3 de 23”.',
   'tour.v27.studio.point2':
@@ -117,12 +120,12 @@ const tour27 = {
     'As cenas ouvem a inclinação do gráfico: a Inclinação do analisador, no menu Visualização, inclina o que cada cena ouve.',
   'tour.v27.alsoScenes.editor':
     'O editor de estilos mostra só o que cada estilo usa, e o Espectrograma aceita texturas e imagens.',
-  'tour.v27.alsoScenes.words':
-    'Palavras nos mundos 3D, com seis fontes que vêm com o FluidEQ.',
   'tour.v27.alsoScenes.undo':
     'Logo depois de um Redefinir em Ajustar, Desfazer devolve o que havia, inclusive o trabalho da IA.',
   'tour.v27.alsoScenes.wallpapers':
-    'Os planos de fundo da área de trabalho agora ficam no FluidWallpapers: “Quer uma cena na sua área de trabalho?” abre a cena lá.',
+    'Planos de fundo da área de trabalho, papéis de parede 3D e cenas com palavras agora ficam no FluidWallpapers, um app novo: “Quer uma cena na sua área de trabalho?” abre a cena lá.',
+  'tour.v27.alsoScenes.plus':
+    'Uma só assinatura Plus e um só saldo de créditos valem no FluidEQ e no FluidWallpapers.',
 } as const;
 
 export default tour27;

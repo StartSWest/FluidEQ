@@ -69,13 +69,15 @@ const tour27 = {
     '媒體庫會回到你離開時的確切位置，正在播放的歌曲也能立即寫入新標籤。',
   'tour.v27.also.seek':
     '在進度列外放開滑鼠也會跳到放開的位置；交叉淡入淡出不再每隔一首跳過一首。',
+  'tour.v27.also.shareSound':
+    '透過「分享音訊」播放的歌曲會帶上它的聲音；如果你有自己的，就播放你的，Auto EQ 會說明播放的是誰的。',
 
   'tour.v27.grid.name': '貼合網格的圖表場景',
   'tour.v27.grid.subtitle': '每個頻率都在它的線上',
   'tour.v27.grid.kicker': '場景 · 網格',
-  'tour.v27.grid.title': '圖表場景立在等化器的網格上',
+  'tour.v27.grid.title': '為你的音樂而做的視覺化，立在等化器網格上',
   'tour.v27.grid.lead':
-    '繪製頻譜的場景會把每個頻率放在網格中屬於它的那條線上，波形升到最高時正好到 0 dB。發布前會先檢查這一點。',
+    '場景現在偏重為你的音樂做視覺化：波形、頻譜、長條和線條，每個頻率都在它的網格線上，每個電平都在 dB 刻度上。發布前會先檢查這一點。',
   'tour.v27.grid.point1': '圖表上的場景，每個頻率都落在圖表為它畫的那條線上。',
   'tour.v27.grid.point2':
     '網格與刻度：八個音和三個電平，各自標在場景畫出它的位置。',
@@ -100,7 +102,7 @@ const tour27 = {
   'tour.v27.studio.kicker': '工作室',
   'tour.v27.studio.title': '更簡單的工作室，為圖表而生',
   'tour.v27.studio.lead':
-    '編輯模式已移除：AI、「程式碼」分頁和「調音」負責一切。工作室的 AI 是 FluidEQ 的圖表專家，你要什麼它就做什麼。',
+    '編輯模式已移除：AI、「程式碼」分頁和「調音」負責一切。工作室的 AI 專做為你的音樂服務的視覺化，你要什麼它仍然都會做。',
   'tour.v27.studio.point1': '你的專案，以及目前在其中的位置：「3 / 23」。',
   'tour.v27.studio.point2':
     '舞台的操作列，刻度從這裡開啟；Ctrl+G 顯示或隱藏舞台的網格。',
@@ -113,12 +115,12 @@ const tour27 = {
     '場景會聽到圖表的坡度：「檢視」選單中的「分析器坡度」會傾斜每個場景聽到的頻譜。',
   'tour.v27.alsoScenes.editor':
     '樣式編輯器只顯示樣式用到的設定，頻譜圖也能使用紋理和圖片。',
-  'tour.v27.alsoScenes.words':
-    '3D 世界裡可以放文字，使用 FluidEQ 內附的六種字型。',
   'tour.v27.alsoScenes.undo':
     '在「調音」裡剛按過「重設」時，「復原」能放回原來的內容，包括 AI 做的修改。',
   'tour.v27.alsoScenes.wallpapers':
-    '桌面背景現在在 FluidWallpapers 中：「想把場景放到桌面上？」會在那裡開啟這個場景。',
+    '桌面背景、3D 桌布和帶文字的場景現在都在 FluidWallpapers 這個新應用程式裡：「想把場景放到桌面上？」會在那裡開啟這個場景。',
+  'tour.v27.alsoScenes.plus':
+    '同一個 Plus 訂閱和同一份點數餘額在 FluidEQ 和 FluidWallpapers 中都可使用。',
 } as const;
 
 export default tour27;

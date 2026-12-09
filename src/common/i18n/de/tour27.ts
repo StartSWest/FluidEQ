@@ -69,13 +69,16 @@ const tour27 = {
     'Die Bibliothek kommt genau dort zurück, wo Sie sie verlassen haben, und der laufende Song bekommt neue Tags sofort.',
   'tour.v27.also.seek':
     'Eine außerhalb losgelassene Positionsleiste springt dorthin, wo Sie losgelassen haben, und die Überblendung überspringt nicht mehr jeden zweiten Song.',
+  'tour.v27.also.shareSound':
+    'Ein über „Audio teilen“ gespielter Song bringt seinen Klang mit; haben Sie einen eigenen, spielt Ihrer, und Auto-EQ sagt, wessen spielt.',
 
   'tour.v27.grid.name': 'Diagrammszenen im Raster',
   'tour.v27.grid.subtitle': 'Jede Frequenz auf ihrer Linie',
   'tour.v27.grid.kicker': 'SZENEN · IM RASTER',
-  'tour.v27.grid.title': 'Diagrammszenen stehen auf dem Raster des EQ',
+  'tour.v27.grid.title':
+    'Visualisierungen für Ihre Musik, auf dem Raster des EQ',
   'tour.v27.grid.lead':
-    'Eine Szene, die das Spektrum zeichnet, legt jede Frequenz auf ihre eigene Rasterlinie und erreicht 0 dB bei voller Wellenhöhe. Veröffentlichen prüft das, bevor die Szene hinausgeht.',
+    'Szenen gehen jetzt in Richtung Visualisierungen für Ihre Musik: Wellen, Spektren, Balken und Linien, jede Frequenz auf ihrer Rasterlinie und jeder Pegel auf der dB-Skala. Veröffentlichen prüft das, bevor die Szene hinausgeht.',
   'tour.v27.grid.point1':
     'Die Szene im Diagramm, jede Frequenz auf der Linie, die das Diagramm für sie hat.',
   'tour.v27.grid.point2':
@@ -104,7 +107,7 @@ const tour27 = {
   'tour.v27.studio.kicker': 'STUDIO',
   'tour.v27.studio.title': 'Ein einfacheres Studio, für das Diagramm gemacht',
   'tour.v27.studio.lead':
-    'Der Bearbeitungsmodus ist weg: Die KI, der Tab Code und Abstimmen erledigen die Arbeit. Die KI des Studios ist FluidEQs Spezialistin für Diagramme und baut, was Sie sich wünschen.',
+    'Der Bearbeitungsmodus ist weg: Die KI, der Tab Code und Abstimmen erledigen die Arbeit. Die KI des Studios ist auf Visualisierungen für Ihre Musik spezialisiert und baut trotzdem, was Sie sich wünschen.',
   'tour.v27.studio.point1':
     'Ihre Projekte und wo Sie unter ihnen stehen: „3 von 23“.',
   'tour.v27.studio.point2':
@@ -118,12 +121,12 @@ const tour27 = {
     'Szenen hören die Neigung des Diagramms: Die Analyzer-Neigung im Menü Ansicht kippt, was jede Szene hört.',
   'tour.v27.alsoScenes.editor':
     'Der Stil-Editor zeigt nur, was ein Stil nutzt, und das Spektrogramm nimmt Texturen und Bilder an.',
-  'tour.v27.alsoScenes.words':
-    'Schrift in 3D-Welten, in sechs Schriftarten, die FluidEQ mitbringt.',
   'tour.v27.alsoScenes.undo':
     'Direkt nach einem Zurücksetzen in Abstimmen holt Rückgängig zurück, was da war, auch die Arbeit der KI.',
   'tour.v27.alsoScenes.wallpapers':
-    'Desktop-Hintergründe leben jetzt in FluidWallpapers: „Eine Szene auf dem Desktop?“ öffnet die Szene dort.',
+    'Desktop-Hintergründe, 3D-Hintergründe und Szenen mit Schrift leben in FluidWallpapers, einer neuen App: „Eine Szene auf dem Desktop?“ öffnet die Szene dort.',
+  'tour.v27.alsoScenes.plus':
+    'Ein Plus-Abo und ein Guthaben an Credits gelten in FluidEQ und FluidWallpapers gleichermaßen.',
 } as const;
 
 export default tour27;

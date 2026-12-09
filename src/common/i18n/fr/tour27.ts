@@ -69,14 +69,16 @@ const tour27 = {
     'La Bibliothèque revient exactement où vous l’avez laissée, et le morceau en cours reçoit ses nouveaux tags aussitôt.',
   'tour.v27.also.seek':
     'Une barre de lecture relâchée hors d’elle va là où vous l’avez lâchée, et le Fondu enchaîné ne saute plus un morceau sur deux.',
+  'tour.v27.also.shareSound':
+    'Un morceau joué par « Partager l’audio » apporte son son ; si vous en avez un, c’est le vôtre qui joue, et Auto EQ dit lequel.',
 
   'tour.v27.grid.name': 'Les scènes de graphique sur la grille',
   'tour.v27.grid.subtitle': 'Chaque fréquence sur sa ligne',
   'tour.v27.grid.kicker': 'SCÈNES · SUR LA GRILLE',
   'tour.v27.grid.title':
-    'Les scènes de graphique posées sur la grille de l’égaliseur',
+    'Des visualiseurs pour votre musique, sur la grille de l’égaliseur',
   'tour.v27.grid.lead':
-    'Une scène qui dessine le spectre place chaque fréquence sur sa propre ligne de la grille et atteint 0 dB quand l’onde est à pleine hauteur. Publier le vérifie avant que la scène ne parte.',
+    'Les scènes penchent désormais vers des visualiseurs pour votre musique : ondes, spectres, barres et lignes, chaque fréquence sur sa ligne de la grille et chaque niveau sur l’échelle des dB. Publier le vérifie avant que la scène ne parte.',
   'tour.v27.grid.point1':
     'La scène sur le graphique, chaque fréquence sur la ligne que le graphique a pour elle.',
   'tour.v27.grid.point2':
@@ -104,7 +106,7 @@ const tour27 = {
   'tour.v27.studio.kicker': 'STUDIO',
   'tour.v27.studio.title': 'Un Studio plus simple, fait pour le graphique',
   'tour.v27.studio.lead':
-    'Le mode Modification a disparu : l’IA, l’onglet Code et Réglages font le travail. L’IA du Studio est la spécialiste des graphiques de FluidEQ, et crée tout ce que vous demandez.',
+    'Le mode Modification a disparu : l’IA, l’onglet Code et Réglages font le travail. L’IA du Studio est spécialisée dans les visualiseurs pour votre musique, et crée quand même tout ce que vous demandez.',
   'tour.v27.studio.point1':
     'Vos projets, et où vous en êtes parmi eux : « 3 sur 23 ».',
   'tour.v27.studio.point2':
@@ -118,12 +120,12 @@ const tour27 = {
     'Les scènes entendent la pente du graphique : la Pente de l’analyseur, dans le menu Affichage, incline ce qu’entend chaque scène.',
   'tour.v27.alsoScenes.editor':
     'L’éditeur de styles ne montre que ce qu’un style utilise, et le Spectrogramme accepte textures et images.',
-  'tour.v27.alsoScenes.words':
-    'Des mots dans les mondes 3D, en six polices fournies avec FluidEQ.',
   'tour.v27.alsoScenes.undo':
     'Juste après une Réinitialisation dans Réglages, Annuler remet ce qu’il y avait, travail de l’IA compris.',
   'tour.v27.alsoScenes.wallpapers':
-    'Les fonds d’écran vivent désormais dans FluidWallpapers : « Une scène sur votre Bureau ? » y ouvre la scène.',
+    'Les fonds d’écran, les fonds 3D et les scènes avec des mots vivent dans FluidWallpapers, une nouvelle application : « Une scène sur votre Bureau ? » y ouvre la scène.',
+  'tour.v27.alsoScenes.plus':
+    'Un seul abonnement Plus et un seul solde de crédits valent dans FluidEQ comme dans FluidWallpapers.',
 } as const;
 
 export default tour27;
