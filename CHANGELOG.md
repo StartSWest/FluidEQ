@@ -16,9 +16,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   Tune with AI and name a song, an artist, a genre, or just how you want it
   to sound. The assistant measures songs from your Library without playing
   them, listens to what is playing, reads FluidEQ's genre notes and presets,
-  and puts a draft on. Type @ to pin a song, what is playing, a preset or an
-  artist to a message, and choose New preset to build one from nothing or
-  Tune what plays to change the sound you have.
+  and puts a draft on. Type @ to pin a Library song, what is playing, a
+  preset, a genre, an artist or any name to a message, and choose New
+  preset to have one made from nothing instead of changing the one playing.
 - **Heard beside your sound from before.** Compare the draft with the sound
   you had, then keep it as a preset of your own or go back. Each draft lists
   what it changed, and one checked on a song never peaks over -1 dBTP or
@@ -163,7 +163,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   same verdict and fixes it.
 - **Ideas to start from.** An empty Studio chat suggests audio displays to
   begin with (a glowing line, a mirrored wave, peak bars, an LED meter, a
-  scope trace, a soft spectrum), and on an open scene, changes to try.
+  scope trace, a soft spectrum) and one scenery idea, a neon skyline; on an
+  open scene, it suggests changes to try.
 - **A simpler Studio.** Edit mode is gone; the AI, the Code tab and Tune do
   the work.
 - **The stage's plate holds the graph's frequency range and slope,** the
