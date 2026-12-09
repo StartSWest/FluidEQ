@@ -77,7 +77,6 @@ const look = {
   'look.axis.loud': '크게',
   'look.pieces': '조각',
   'look.gap': '갭',
-  'look.continuous': '이 형태는 하나의 연속된 도형으로 그려집니다.',
   'look.attack': '어택',
   'look.release': '릴리스',
   'look.releaseHint': '피크가 떨어지기 전까지 유지되는 시간',
@@ -89,7 +88,6 @@ const look = {
   'look.glow': '글로우',
   'look.off': '끔',
   'look.glowHint': '비트에 따라 그 모습이 얼마나 부풀어 오르고 밝아지는지.',
-  'look.glowNotForForm': '이 형태에는 빛이 없습니다.',
   'look.rainbowBorder': '다채로운 테두리',
   'look.rainbowBorderHint':
     '창의 색상을 통해 이동하는 색상으로 그래프를 링합니다.',

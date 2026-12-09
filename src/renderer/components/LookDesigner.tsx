@@ -22,13 +22,13 @@ import {
   MAX_GRAPH_COLUMNS,
   MIN_GRAPH_COLUMNS,
   getGraphLook,
-  canGraphFill,
   canGraphGlow,
   hasGraphGap,
   isDiscreteGraphStyle,
   resolveGraphPalette,
 } from 'common/graphStyles';
 import { type ILookStop, lookStopsFromColours } from 'common/lookGradient';
+import { lookSettingsOf, printsLookTexture } from 'common/lookSettings';
 import { GRAPH_CHANNELS } from 'common/graphChannels';
 import {
   ICustomLook,
@@ -265,13 +265,16 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
   const isDiscrete = isDiscreteGraphStyle(style);
   // Pieces and Gap are different questions — see `hasGraphGap`.
   const canGap = hasGraphGap(style);
-  // Whether painting this form draws anything at all — see `canGraphFill`.
-  // On the ones it does not, the choice below is not offered and the setting
-  // is read as stroked whatever an older saved look happens to hold.
-  const canFill = canGraphFill(style);
   // And whether it glows at all — see `canGraphGlow`.
   const canGlow = canGraphGlow(style);
-  const isFilled = canFill && tuning.filled;
+  // What else the form reads (`lookSettings.ts`). A row for a setting the
+  // form ignores is left out rather than greyed: a dead control invites "why
+  // can I not have that?", and the answer is the drawing's, not the user's.
+  const settings = lookSettingsOf(style);
+  const isFilled = settings.drawnAs && tuning.filled;
+  const showsFill = settings.drawnAs ? isFilled : settings.fill;
+  const showsWeight = settings.drawnAs ? !isFilled : settings.weight;
+  const showsTexture = printsLookTexture(style, tuning.filled);
   const fallbackName = t(`graph.styleName.${style}` as TranslationKey);
   const isFull = !origin.isEditing && isCustomLookListFull();
   /**
@@ -481,42 +484,41 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
           )}
         </div>
 
-        <SettingRow
-          id="look-designer-columns"
-          label={t('look.pieces')}
-          value={isDiscrete ? String(tuning.columns) : '—'}
-          isDisabled={!isDiscrete}
-          hint={isDiscrete ? undefined : t('look.continuous')}
-        >
-          <SettingSlider
+        {isDiscrete && (
+          <SettingRow
             id="look-designer-columns"
-            min={MIN_GRAPH_COLUMNS}
-            max={MAX_GRAPH_COLUMNS}
-            value={tuning.columns}
-            isDisabled={!isDiscrete}
-            onChange={(columns) => tune({ columns })}
-          />
-        </SettingRow>
+            label={t('look.pieces')}
+            value={String(tuning.columns)}
+          >
+            <SettingSlider
+              id="look-designer-columns"
+              min={MIN_GRAPH_COLUMNS}
+              max={MAX_GRAPH_COLUMNS}
+              value={tuning.columns}
+              onChange={(columns) => tune({ columns })}
+            />
+          </SettingRow>
+        )}
 
         {/* Beside Pieces because it is the other half of the same question:
             how many, and how much room each one gets. Only for the forms made
             of columns — a curve has nothing to leave a gap between. */}
-        <SettingRow
-          id="look-designer-gap"
-          label={t('look.gap')}
-          value={canGap ? `${Math.round(tuning.gap * 100)}%` : '—'}
-          isDisabled={!canGap}
-        >
-          <SettingSlider
+        {canGap && (
+          <SettingRow
             id="look-designer-gap"
-            min={MIN_BAR_GAP}
-            max={MAX_BAR_GAP}
-            step={0.05}
-            value={tuning.gap}
-            isDisabled={!canGap}
-            onChange={(gap) => tune({ gap })}
-          />
-        </SettingRow>
+            label={t('look.gap')}
+            value={`${Math.round(tuning.gap * 100)}%`}
+          >
+            <SettingSlider
+              id="look-designer-gap"
+              min={MIN_BAR_GAP}
+              max={MAX_BAR_GAP}
+              step={0.05}
+              value={tuning.gap}
+              onChange={(gap) => tune({ gap })}
+            />
+          </SettingRow>
+        )}
 
         <SettingRow
           id="look-designer-attack"
@@ -562,7 +564,7 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
             pair of pills invites the question "why can I not have that?", and
             the answer — a hatch has no inside to paint — is a property of the
             drawing rather than of anything the user did. */}
-        {canFill ? (
+        {settings.drawnAs ? (
           <div className="look-designer__row">
             <span className="look-designer__caption">
               <span>{t('look.drawnAs')}</span>
@@ -592,11 +594,10 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
           </div>
         ) : null}
 
-        {/* One control, because only one of the two ever applies: a painted
+        {/* One of the two where the form has the choice above: a painted
             figure has no stroke to widen and a stroked one has nothing to set
-            the opacity of. Showing both would leave a dead slider on screen
-            whichever way the choice above went. */}
-        {isFilled ? (
+            the opacity of. A form with no such choice shows each it reads. */}
+        {showsFill && (
           <SettingRow
             id="look-designer-fill"
             label={t('look.fill')}
@@ -611,7 +612,8 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
               onChange={(fillOpacity) => tune({ fillOpacity })}
             />
           </SettingRow>
-        ) : (
+        )}
+        {showsWeight && (
           <SettingRow
             id="look-designer-width"
             label={t('look.weight')}
@@ -630,7 +632,7 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
         {/* Only where there is an inside to print on. A stroked figure has
             none, and the row would be a dead one — the same reason the
             filled/stroked pair above is hidden rather than greyed. */}
-        {isFilled ? (
+        {showsTexture ? (
           <LookTextureRow
             texture={tuning.texture}
             image={tuning.textureImage}
@@ -645,56 +647,58 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
         {/* One figure or two. Left above the line and right below it, which
             is the only way a hard-panned mix or a channel that has dropped
             out can be seen at all. */}
-        <div className="look-designer__row">
-          <span className="look-designer__caption">
-            <span>{t('look.channels')}</span>
-          </span>
-          <div
-            className="look-designer__choice"
-            role="group"
-            aria-label={t('look.channels')}
-          >
-            {GRAPH_CHANNELS.map((choice) => (
-              <button
-                key={choice}
-                type="button"
-                className={`look-designer__pill${
-                  tuning.channels === choice ? ' is-on' : ''
-                }`}
-                aria-pressed={tuning.channels === choice}
-                onClick={() => tune({ channels: choice })}
-              >
-                {t(`look.channels.${choice}` as TranslationKey)}
-              </button>
-            ))}
+        {settings.channels && (
+          <div className="look-designer__row">
+            <span className="look-designer__caption">
+              <span>{t('look.channels')}</span>
+            </span>
+            <div
+              className="look-designer__choice"
+              role="group"
+              aria-label={t('look.channels')}
+            >
+              {GRAPH_CHANNELS.map((choice) => (
+                <button
+                  key={choice}
+                  type="button"
+                  className={`look-designer__pill${
+                    tuning.channels === choice ? ' is-on' : ''
+                  }`}
+                  aria-pressed={tuning.channels === choice}
+                  onClick={() => tune({ channels: choice })}
+                >
+                  {t(`look.channels.${choice}` as TranslationKey)}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* The glow: the figure's own light, in any mode. It lived under the
             rainbow heading and was disabled outside the mode, which made it a
             dead slider on every ordinary look; the halo is the figure's own
             colour and has nothing to do with the hue sweep. */}
-        <SettingRow
-          id="look-designer-glow"
-          label={t('look.glow')}
-          value={
-            canGlow && tuning.glow > 0
-              ? `${Math.round(tuning.glow * 100)}%`
-              : t('look.off')
-          }
-          isDisabled={!canGlow}
-          hint={canGlow ? t('look.glowHint') : t('look.glowNotForForm')}
-        >
-          <SettingSlider
+        {canGlow && (
+          <SettingRow
             id="look-designer-glow"
-            min={MIN_GLOW}
-            max={MAX_GLOW}
-            step={0.05}
-            value={canGlow ? tuning.glow : 0}
-            isDisabled={!canGlow}
-            onChange={(glow) => tune({ glow })}
-          />
-        </SettingRow>
+            label={t('look.glow')}
+            value={
+              tuning.glow > 0
+                ? `${Math.round(tuning.glow * 100)}%`
+                : t('look.off')
+            }
+            hint={t('look.glowHint')}
+          >
+            <SettingSlider
+              id="look-designer-glow"
+              min={MIN_GLOW}
+              max={MAX_GLOW}
+              step={0.05}
+              value={tuning.glow}
+              onChange={(glow) => tune({ glow })}
+            />
+          </SettingRow>
+        )}
 
         {/* The border rings the graph in the window's colours, always:
             it waited on Colourful mode, which has no switch any more. */}
@@ -716,21 +720,21 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
           </span>
         </div>
 
-        <SettingRow
-          id="look-designer-border-width"
-          label={t('look.borderWeight')}
-          value={`${tuning.borderWidth} px`}
-          isDisabled={!tuning.border}
-        >
-          <SettingSlider
+        {tuning.border && (
+          <SettingRow
             id="look-designer-border-width"
-            min={MIN_BORDER_WIDTH}
-            max={MAX_BORDER_WIDTH}
-            value={tuning.borderWidth}
-            isDisabled={!tuning.border}
-            onChange={(borderWidth) => tune({ borderWidth })}
-          />
-        </SettingRow>
+            label={t('look.borderWeight')}
+            value={`${tuning.borderWidth} px`}
+          >
+            <SettingSlider
+              id="look-designer-border-width"
+              min={MIN_BORDER_WIDTH}
+              max={MAX_BORDER_WIDTH}
+              value={tuning.borderWidth}
+              onChange={(borderWidth) => tune({ borderWidth })}
+            />
+          </SettingRow>
+        )}
 
         {/* One switch, where there used to be five rows.
             "Lit peaks", "Fill peaks", "Peak position", "Mark" — eighteen
@@ -741,18 +745,22 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
             yes or no and wears the form's own mark. The fields behind the
             other four remain in the tuning so every saved look still
             loads and still draws exactly as it did. */}
-        <div className="look-designer__row look-designer__row--switch">
-          <div className="look-designer__caption">
-            <label htmlFor="look-designer-accents">{t('look.litPeaks')}</label>
-            <Switch
-              id="look-designer-accents"
-              ariaLabel={t('look.litPeaks')}
-              isOn={tuning.accents}
-              isDisabled={false}
-              handleToggle={() => tune({ accents: !tuning.accents })}
-            />
+        {settings.litPeaks && (
+          <div className="look-designer__row look-designer__row--switch">
+            <div className="look-designer__caption">
+              <label htmlFor="look-designer-accents">
+                {t('look.litPeaks')}
+              </label>
+              <Switch
+                id="look-designer-accents"
+                ariaLabel={t('look.litPeaks')}
+                isOn={tuning.accents}
+                isDisabled={false}
+                handleToggle={() => tune({ accents: !tuning.accents })}
+              />
+            </div>
           </div>
-        </div>
+        )}
 
         {/* The label is the row, so the field it names is inside it. */}
         <label className="look-designer__row" htmlFor="look-designer-name">

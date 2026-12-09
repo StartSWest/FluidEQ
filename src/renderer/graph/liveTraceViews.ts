@@ -17,6 +17,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import { analysisNeeds, type TAnalysisStyle } from 'common/graphAnalysis';
+import { printsLookTexture } from 'common/lookSettings';
 import {
   canGraphGlow,
   type GraphStyle,
@@ -264,7 +265,7 @@ export const drawMeasuringFrame = ({
     lettered = false;
     if (read) {
       const input = engineInputFor(chosen);
-      readAnalysisLookInput(input, read.readings, { width, height });
+      readAnalysisLookInput(input, chosen, read.readings, { width, height });
       moved = step(read.readings, request.state, input) || read.moving;
       if (!isHanding) {
         read.readings.forEach((reading) => {
@@ -382,7 +383,14 @@ export const drawSceneViewFrame = ({
     if (read) {
       const input = engineInputFor(chosen);
       readLookInput(input, read.reading);
-      writeLookTexture(input, tuning, ratio, plot, texturePose);
+      writeLookTexture(
+        input,
+        tuning,
+        printsLookTexture(chosen, tuning.filled),
+        ratio,
+        plot,
+        texturePose,
+      );
       moved = step(read.reading, sceneViewRef.current, input) || read.moving;
     }
     if (isHanding) {

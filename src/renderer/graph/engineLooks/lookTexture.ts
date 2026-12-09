@@ -30,6 +30,9 @@ import type { IEngineLookInput } from './engineLookInput';
  * strength it prints at, by the page's own rule, so the shader is the one it
  * always was and costs what it always did.
  *
+ * `prints` is whether the look prints a texture at all (`printsLookTexture`):
+ * in its body while Filled, and always on a form with no Filled to choose.
+ *
  * Nothing while the texture is not ready yet: the engine draws the figure
  * plain for those frames, as the page does, and the page's next frame after
  * it lands carries it (`onTextureReady`).
@@ -38,18 +41,14 @@ export const writeLookTexture = (
   input: IEngineLookInput,
   tuning: Pick<
     ILookTuning,
-    | 'filled'
-    | 'texture'
-    | 'textureImage'
-    | 'textureFit'
-    | 'textureSize'
-    | 'patternSize'
+    'texture' | 'textureImage' | 'textureFit' | 'textureSize' | 'patternSize'
   >,
+  prints: boolean,
   scale: number,
   area: ITextureArea,
   pose?: ITexturePose,
 ): void => {
-  if (!tuning.filled || tuning.texture === 'none') {
+  if (!prints || tuning.texture === 'none') {
     input.texture = undefined;
     return;
   }

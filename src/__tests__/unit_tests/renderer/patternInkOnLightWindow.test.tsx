@@ -171,14 +171,14 @@ describe("the engine's pattern", () => {
 
   it('is told the ink, and keeps the one white tile whatever the side', async () => {
     const dark = input();
-    writeLookTexture(dark, tuning, 1, area);
+    writeLookTexture(dark, tuning, true, 1, area);
     await settle();
-    writeLookTexture(dark, tuning, 1, area);
+    writeLookTexture(dark, tuning, true, 1, area);
     expect(dark.texture?.ink).toBe('white');
     expect(dark.texture?.mode).toBe(1);
     setLightWindow(true);
     const light = input();
-    writeLookTexture(light, tuning, 1, area);
+    writeLookTexture(light, tuning, true, 1, area);
     expect(light.texture?.ink).toBe('black');
     // The same pixels under the same key: a change of side sends no bitmap.
     expect(light.texture?.key).toBe(dark.texture?.key);

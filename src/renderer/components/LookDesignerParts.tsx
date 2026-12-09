@@ -97,7 +97,6 @@ interface ISettingRowProps {
   id: string;
   label: string;
   value: string;
-  isDisabled?: boolean;
   hint?: string;
   children: ReactNode;
 }
@@ -107,20 +106,17 @@ interface ISettingRowProps {
  *
  * The number matters more here than on most sliders: these are milliseconds and
  * counts that somebody may want to reproduce on another form, and a thumb
- * position is not something you can write down.
+ * position is not something you can write down. A setting the form does not
+ * read gets no row at all (`lookSettings.ts`), so a row is never greyed.
  */
 export const SettingRow = ({
   id,
   label,
   value,
-  isDisabled = false,
   hint,
   children,
 }: ISettingRowProps) => (
-  <div
-    className={`look-designer__row${isDisabled ? ' is-disabled' : ''}`}
-    aria-disabled={isDisabled}
-  >
+  <div className="look-designer__row">
     <label className="look-designer__caption" htmlFor={id}>
       <span>{label}</span>
       <span className="look-designer__value">{value}</span>
@@ -136,7 +132,6 @@ interface ISettingSliderProps {
   max: number;
   step?: number;
   value: number;
-  isDisabled?: boolean;
   onChange: (value: number) => void;
 }
 
@@ -146,7 +141,6 @@ export const SettingSlider = ({
   max,
   step = 1,
   value,
-  isDisabled = false,
   onChange,
 }: ISettingSliderProps) => (
   <input
@@ -158,7 +152,6 @@ export const SettingSlider = ({
     step={step}
     value={value}
     style={rangeFill(value, min, max)}
-    disabled={isDisabled}
     onChange={(event) => onChange(Number(event.target.value))}
   />
 );

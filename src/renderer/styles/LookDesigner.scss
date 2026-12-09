@@ -133,14 +133,8 @@ it under the terms of the GNU General Public License version 3 or later.
   flex-direction: column;
   gap: 5px;
 
-  // Dimmed rather than removed.
-  //
-  // A setting that vanishes on some forms makes the panel change height as the
-  // form changes, and leaves nowhere to say why it is not available. Greyed
-  // out with its reason underneath answers the question instead of raising it.
-  &.is-disabled {
-    opacity: $disabled-opacity;
-  }
+  // No dimmed state: a setting the form does not read has no row at all
+  // (`lookSettings.ts`; Ivan, 2026-12-08: "hide those options if not used").
 
   &--switch {
     flex-direction: row;

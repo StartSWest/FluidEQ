@@ -90,7 +90,6 @@ const look = {
   'look.axis.loud': 'Loud',
   'look.pieces': 'Pieces',
   'look.gap': 'Gap',
-  'look.continuous': 'This form is drawn as one continuous figure',
   'look.attack': 'Attack',
   'look.release': 'Release',
   'look.releaseHint': 'How long a peak hangs before it falls away',
@@ -102,7 +101,6 @@ const look = {
   'look.glow': 'Glow',
   'look.off': 'Off',
   'look.glowHint': 'How hard the figure swells and brightens on a beat.',
-  'look.glowNotForForm': 'This form has no glow.',
   'look.rainbowBorder': 'Colourful border',
   'look.rainbowBorderHint':
     'Rings the graph in a colour that travels through the window’s colours.',

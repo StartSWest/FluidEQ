@@ -94,7 +94,6 @@ const look: Partial<Dictionary> = {
   'look.axis.loud': 'Laut',
   'look.pieces': 'Teile',
   'look.gap': 'Abstand',
-  'look.continuous': 'Diese Form wird als durchgehende Figur gezeichnet',
   'look.attack': 'Attack',
   'look.release': 'Release',
   'look.releaseHint': 'Wie lange eine Spitze stehen bleibt, bevor sie abfällt',
@@ -106,7 +105,6 @@ const look: Partial<Dictionary> = {
   'look.glow': 'Leuchten',
   'look.off': 'Aus',
   'look.glowHint': 'Wie stark die Form im Takt wächst und aufleuchtet.',
-  'look.glowNotForForm': 'Diese Form hat kein Leuchten.',
   'look.rainbowBorder': 'Bunter Rand',
   'look.rainbowBorderHint':
     'Umrahmt das Diagramm mit einer Farbe, die die Farben des Fensters durchläuft.',

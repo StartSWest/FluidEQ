@@ -58,8 +58,13 @@ vec4 spectrogramStrip(vec4 picture, vec2 p, int copy, int strip, vec4 band, int 
   float shown = clamp(mix(spectrogramLevel(strip, at, seg), spectrogramLevel(strip, at, seg + 1), toward), 0.0, 1.0);
   int palette = anPalette();
   float stop = palette == 1 ? anAcross(p.x) : (palette == 0 ? 0.0 : shown);
-  float alpha = clamp(shown * ${ROW_FADE_IN.toFixed(1)}, 0.0, 1.0) * anOpacity(copy) * anFillOpacity();
-  return lookOver(picture, lookPaint(anRamp(strip == 1, stop), alpha));
+  float cover = clamp(shown * ${ROW_FADE_IN.toFixed(1)}, 0.0, 1.0) * anOpacity(copy);
+  picture = lookOver(picture, lookPaint(anRamp(strip == 1, stop), cover * anFillOpacity()));
+  // The look's texture, printed where the picture is and as strongly as it
+  // is there (Ivan, 2026-12-08: "the texture or image doesn't work on the
+  // spectrogram graph and it needs to"): silence takes none, as it takes no
+  // colour, so the empty plot never fills with pattern.
+  return lookTextured(picture, p, cover, anFillOpacity());
 }
 
 vec4 sceneColour(vec2 uv) {

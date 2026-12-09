@@ -94,7 +94,6 @@ const look: Partial<Dictionary> = {
   'look.axis.loud': 'Fort',
   'look.pieces': 'Éléments',
   'look.gap': 'Écart',
-  'look.continuous': 'Cette forme est dessinée d’un seul tenant',
   'look.attack': 'Attaque',
   'look.release': 'Relâchement',
   'look.releaseHint': 'Durée pendant laquelle un pic reste avant de retomber',
@@ -106,7 +105,6 @@ const look: Partial<Dictionary> = {
   'look.glow': 'Lueur',
   'look.off': 'Désactivée',
   'look.glowHint': 'Intensité du gonflement et de la lueur sur le rythme.',
-  'look.glowNotForForm': "Cette forme n'a pas de halo.",
   'look.rainbowBorder': 'Bordure colorée',
   'look.rainbowBorderHint':
     'Entoure le graphique d’une couleur qui parcourt les couleurs de la fenêtre.',

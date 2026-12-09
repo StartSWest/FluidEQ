@@ -5,6 +5,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { ResolvedGraphPalette } from 'common/graphStyles';
+import type { TAnalysisStyle } from 'common/graphAnalysis';
+import { printsLookTexture } from 'common/lookSettings';
 import { parseCssColour } from '../../utils/oklab';
 import { rampAt } from '../lookColours';
 import { placeLevel, type IAnalysisReading } from '../analysis/analysisFrame';
@@ -73,6 +75,7 @@ export const writeCurves = (
 
 export const readAnalysisLookInput = (
   input: IEngineLookInput,
+  style: TAnalysisStyle,
   readings: readonly IAnalysisReading[],
   window: { width: number; height: number },
 ): void => {
@@ -109,5 +112,12 @@ export const readAnalysisLookInput = (
   input.mateInkCount = writeInks(input.mateInks, first.mate);
   // The scale's rules follow the window's ink, as the 2D views' `readInk`.
   writeWindowInk(input);
-  writeLookTexture(input, tuning, first.ratio, plot, first.texturePose);
+  writeLookTexture(
+    input,
+    tuning,
+    printsLookTexture(style, tuning.filled),
+    first.ratio,
+    plot,
+    first.texturePose,
+  );
 };

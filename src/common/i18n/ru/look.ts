@@ -93,7 +93,6 @@ const look: Partial<Dictionary> = {
   'look.axis.loud': 'Громко',
   'look.pieces': 'Части',
   'look.gap': 'Зазор',
-  'look.continuous': 'Эта форма рисуется как единая фигура',
   'look.attack': 'Атака',
   'look.release': 'Спад',
   'look.releaseHint': 'Сколько пик держится перед спадом',
@@ -105,7 +104,6 @@ const look: Partial<Dictionary> = {
   'look.glow': 'Свечение',
   'look.off': 'Выкл.',
   'look.glowHint': 'Насколько фигура увеличивается и светится в такт.',
-  'look.glowNotForForm': 'У этой формы нет свечения.',
   'look.rainbowBorder': 'Цветная рамка',
   'look.rainbowBorderHint':
     'Обводит график цветом, проходящим через цвета окна.',

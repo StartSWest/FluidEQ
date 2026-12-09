@@ -92,7 +92,6 @@ const look: Partial<Dictionary> = {
   'look.axis.loud': 'तेज़',
   'look.pieces': 'खंड',
   'look.gap': 'अंतर',
-  'look.continuous': 'यह आकार एक लगातार आकृति के रूप में बनता है',
   'look.attack': 'अटैक',
   'look.release': 'रिलीज़',
   'look.releaseHint': 'गिरने से पहले शिखर कितनी देर ठहरे',
@@ -104,7 +103,6 @@ const look: Partial<Dictionary> = {
   'look.glow': 'चमक',
   'look.off': 'बंद',
   'look.glowHint': 'बीट पर आकृति कितनी फैलती और चमकती है।',
-  'look.glowNotForForm': 'इस आकार में चमक नहीं है।',
   'look.rainbowBorder': 'रंगीन बॉर्डर',
   'look.rainbowBorderHint':
     'विंडो के रंगों से होकर घूमते रंग से ग्राफ़ को घेरता है।',
