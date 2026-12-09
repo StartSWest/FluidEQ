@@ -186,7 +186,12 @@ export default function SupportNoteDialog({
         onClose={onClose}
         footer={
           <>
-            <p className="dialog-frame__note">{t('supportNote.note')}</p>
+            {/* "Comes back once a week until you answer it" is not true of
+                somebody who has answered: the note never comes by itself
+                to a supporter, only when they open it. */}
+            {!hasContributed && (
+              <p className="dialog-frame__note">{t('supportNote.note')}</p>
+            )}
             <div className="dialog-frame__actions">
               {stage === 'ask' ? (
                 <>

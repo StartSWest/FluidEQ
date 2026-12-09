@@ -142,6 +142,8 @@ describe("the maker's note's support links", () => {
   it('asks who has not said, and thanks who has', () => {
     const onSupported = jest.fn();
     const view = render(<I18nProvider>{note({ onSupported })}</I18nProvider>);
+    // The control: the weekly promise is made to who has not answered.
+    expect(screen.getByText(/once a week/)).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole('button', { name: 'I already support FluidEQ' }),
     );
@@ -155,6 +157,8 @@ describe("the maker's note's support links", () => {
     expect(
       screen.getByText('Thank you for supporting FluidEQ'),
     ).toBeInTheDocument();
+    // Never by itself to a supporter, so it does not say it comes back.
+    expect(screen.queryByText(/once a week/)).toBeNull();
   });
 
   // The ad blocker's hidden switch moved here with the window it lived in:
