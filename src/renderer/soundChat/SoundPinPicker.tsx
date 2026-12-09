@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { TranslationKey } from '../../common/i18n/en';
+import type { ILibraryAlbumItem } from '../../common/library/query';
 import type { ILibraryTrack } from '../../common/library/types';
 import type { ISongIdentity } from '../../common/songIdentity';
 import {
@@ -22,6 +22,12 @@ import { useNowPlayingIdentity } from '../audio/nowPlayingIdentity';
 import MenuIcon, { type MenuIconName } from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
 import { pinSoundReference } from './soundChatStore';
+import { SoundPinClose, useShutOutside } from './SoundPinClose';
+import {
+  SOUND_PIN_KIND_ROWS,
+  SOUND_PIN_SEARCH,
+  type TListedKind,
+} from './soundPinKinds';
 import { readPresets } from './soundReads';
 
 /**
@@ -32,68 +38,6 @@ import { readPresets } from './soundReads';
  * with what is playing on top, the presets, the genres it has notes for),
  * and a name of the member's own where nothing lists it.
  */
-
-const KINDS: Record<
-  TSoundPinKind,
-  { icon: MenuIconName; label: TranslationKey; hint: TranslationKey }
-> = {
-  library: {
-    icon: 'song',
-    label: 'soundChat.pin.library',
-    hint: 'soundChat.pin.libraryHint',
-  },
-  playing: {
-    icon: 'play',
-    label: 'soundChat.pin.playing',
-    hint: 'soundChat.pin.playingHint',
-  },
-  output: {
-    icon: 'volume',
-    label: 'soundChat.pin.output',
-    hint: 'soundChat.pin.outputHint',
-  },
-  preset: {
-    icon: 'eqBars',
-    label: 'soundChat.pin.preset',
-    hint: 'soundChat.pin.presetHint',
-  },
-  genre: {
-    icon: 'genre',
-    label: 'soundChat.pin.genre',
-    hint: 'soundChat.pin.genreHint',
-  },
-  artist: {
-    icon: 'artist',
-    label: 'soundChat.pin.artist',
-    hint: 'soundChat.pin.artistHint',
-  },
-  sound: {
-    icon: 'sparkle',
-    label: 'soundChat.pin.sound',
-    hint: 'soundChat.pin.soundHint',
-  },
-};
-
-export const SOUND_PIN_ICONS: Record<TSoundPinKind, MenuIconName> = {
-  library: KINDS.library.icon,
-  playing: KINDS.playing.icon,
-  output: KINDS.output.icon,
-  preset: KINDS.preset.icon,
-  genre: KINDS.genre.icon,
-  artist: KINDS.artist.icon,
-  sound: KINDS.sound.icon,
-};
-
-/** The kinds with a list or a name to give; the other two are pinned as they are. */
-type TListedKind = Exclude<TSoundPinKind, 'playing' | 'output'>;
-
-const SEARCH: Record<TListedKind, TranslationKey> = {
-  library: 'soundChat.pin.searchLibrary',
-  preset: 'soundChat.pin.searchPreset',
-  genre: 'soundChat.pin.searchGenre',
-  artist: 'soundChat.pin.searchArtist',
-  sound: 'soundChat.pin.searchSound',
-};
 
 /** A row of the picker: what it shows, and the pin it makes. */
 interface IRow {
@@ -158,6 +102,7 @@ export default function SoundPinPicker({
   /** The words the box held when Escape shut the picker: shut until they change. */
   const [shutOn, setShutOn] = useState<string>();
   const [songs, setSongs] = useState<ILibraryTrack[]>([]);
+  const [albums, setAlbums] = useState<ILibraryAlbumItem[]>([]);
   const input = useRef<HTMLInputElement>(null);
 
   const word = mentionAtEnd(draft);
@@ -168,20 +113,25 @@ export default function SoundPinPicker({
   // The Library's answer to what is typed, the latest asked only.
   useEffect(() => {
     const asking = query.trim();
-    if (kind !== 'library' || !asking) {
+    if ((kind !== 'library' && kind !== 'album') || !asking) {
       setSongs([]);
+      setAlbums([]);
       return undefined;
     }
+    const shelf = kind === 'album' ? 'albums' : 'tracks';
     let isLatest = true;
     window.electron?.ipcRenderer
       .queryLibrary?.({
         type: 'page',
-        query: { shelf: 'tracks', scope: {}, search: asking, direction: 'asc' },
+        query: { shelf, scope: {}, search: asking, direction: 'asc' },
         offset: 0,
         limit: 8,
       })
       .then((page) => {
         if (isLatest) {
+          setAlbums(
+            page.items.flatMap((item) => (item.kind === 'album' ? [item] : [])),
+          );
           setSongs(
             page.items.flatMap((item) =>
               item.kind === 'track' && item.track.kind === 'audio'
@@ -210,6 +160,14 @@ export default function SoundPinPicker({
     setActive(0);
     setAsked(false);
   };
+
+  // The × and a press outside: shut like Escape, for these words too.
+  const close = () => {
+    setShutOn(draft);
+    shut();
+  };
+  const box = useRef<HTMLDivElement>(null);
+  useShutOutside(box, listing || kind !== undefined, close);
 
   const pin = (made: ISoundPin) => {
     pinSoundReference(made);
@@ -274,7 +232,7 @@ export default function SoundPinPicker({
       ? [
           {
             key: 'own',
-            icon: KINDS[made].icon,
+            icon: SOUND_PIN_KIND_ROWS[made].icon,
             title: t('soundChat.pin.use', { name: typed }),
             pin: { kind: made, name: typed },
           },
@@ -289,7 +247,7 @@ export default function SoundPinPicker({
         ? [
             {
               key: 'playing',
-              icon: KINDS.playing.icon,
+              icon: SOUND_PIN_KIND_ROWS.playing.icon,
               title: playing,
               hint: t('soundChat.pin.playing'),
               pin: playingPin ?? { kind: 'playing' as const, name: playing },
@@ -298,7 +256,7 @@ export default function SoundPinPicker({
         : []),
       ...songs.map((track) => ({
         key: track.id,
-        icon: KINDS.library.icon,
+        icon: SOUND_PIN_KIND_ROWS.library.icon,
         title: track.title,
         ...(track.artist || track.album
           ? {
@@ -312,6 +270,23 @@ export default function SoundPinPicker({
         },
       })),
     ];
+  } else if (kind === 'album') {
+    rows = albums.map((album) => ({
+      key: album.id,
+      icon: SOUND_PIN_KIND_ROWS.album.icon,
+      title: album.title,
+      hint: [
+        album.artist,
+        t('soundChat.pin.albumSongs', { count: String(album.trackCount) }),
+      ]
+        .filter(Boolean)
+        .join(' · '),
+      pin: {
+        kind: 'album' as const,
+        name: album.artist ? `${album.title} — ${album.artist}` : album.title,
+        id: album.id,
+      },
+    }));
   } else if (kind === 'preset' || kind === 'genre') {
     const listed = readPresets(t)
       .presets.filter(
@@ -323,7 +298,7 @@ export default function SoundPinPicker({
     rows = [
       ...listed.map((preset) => ({
         key: preset.id,
-        icon: KINDS[kind].icon,
+        icon: SOUND_PIN_KIND_ROWS[kind].icon,
         title: preset.name,
         pin: { kind, name: preset.name },
       })),
@@ -347,48 +322,61 @@ export default function SoundPinPicker({
 
   if (kind === undefined) {
     return (
-      <div className="sound-pins__picker" role="listbox">
-        {kinds.map((one, index) => {
-          const idle = one === 'playing' && !playing;
-          return (
-            <button
-              key={one}
-              type="button"
-              role="option"
-              aria-selected={index === Math.min(active, kinds.length - 1)}
-              className="sound-pins__row"
-              disabled={idle}
-              onMouseEnter={() => setActive(index)}
-              onClick={() => choose(one)}
-            >
-              <MenuIcon name={KINDS[one].icon} />
-              <span>
-                <strong>{t(KINDS[one].label)}</strong>
-                <small>
-                  {one === 'playing' && playing
-                    ? playing
-                    : t(
-                        idle ? 'soundChat.pin.nothingPlaying' : KINDS[one].hint,
-                      )}
-                </small>
-              </span>
-            </button>
-          );
-        })}
+      <div ref={box} className="sound-pins__picker">
+        <div className="sound-pins__head">
+          <span>{t('soundChat.pin.add')}</span>
+          <SoundPinClose
+            onClose={() => {
+              close();
+              onDone();
+            }}
+          />
+        </div>
+        <div className="sound-pins__rows" role="listbox">
+          {kinds.map((one, index) => {
+            const idle = one === 'playing' && !playing;
+            return (
+              <button
+                key={one}
+                type="button"
+                role="option"
+                aria-selected={index === Math.min(active, kinds.length - 1)}
+                className="sound-pins__row"
+                disabled={idle}
+                onMouseEnter={() => setActive(index)}
+                onClick={() => choose(one)}
+              >
+                <MenuIcon name={SOUND_PIN_KIND_ROWS[one].icon} />
+                <span>
+                  <strong>{t(SOUND_PIN_KIND_ROWS[one].label)}</strong>
+                  <small>
+                    {one === 'playing' && playing
+                      ? playing
+                      : t(
+                          idle
+                            ? 'soundChat.pin.nothingPlaying'
+                            : SOUND_PIN_KIND_ROWS[one].hint,
+                        )}
+                  </small>
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="sound-pins__picker">
+    <div ref={box} className="sound-pins__picker">
       <div className="sound-pins__search">
-        <MenuIcon name={KINDS[kind].icon} />
+        <MenuIcon name={SOUND_PIN_KIND_ROWS[kind].icon} />
         <input
           ref={input}
           type="text"
           value={query}
-          placeholder={t(SEARCH[kind])}
-          aria-label={t(SEARCH[kind])}
+          placeholder={t(SOUND_PIN_SEARCH[kind])}
+          aria-label={t(SOUND_PIN_SEARCH[kind])}
           onChange={(event) => {
             setQuery(event.target.value);
             setActive(0);
@@ -417,6 +405,12 @@ export default function SoundPinPicker({
             }
           }}
         />
+        <SoundPinClose
+          onClose={() => {
+            close();
+            onDone();
+          }}
+        />
       </div>
       <div className="sound-pins__rows" role="listbox">
         {rows.map((row, index) => (
@@ -439,9 +433,9 @@ export default function SoundPinPicker({
         {rows.length === 0 && (
           <p className="sound-pins__none">
             {t(
-              kind === 'library' && typed
+              (kind === 'library' || kind === 'album') && typed
                 ? 'soundChat.pin.none'
-                : KINDS[kind].hint,
+                : SOUND_PIN_KIND_ROWS[kind].hint,
             )}
           </p>
         )}

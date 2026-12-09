@@ -15,6 +15,7 @@
 
 export const SOUND_PIN_KINDS = [
   'library',
+  'album',
   'playing',
   'output',
   'preset',
@@ -29,8 +30,9 @@ export interface ISoundPin {
   /** What it is called, as the member sees it and the assistant reads it. */
   name: string;
   /**
-   * A Library song's own id: the file it is, whatever is playing by the
-   * time the assistant gets to it. Only a song of the Library has one.
+   * A Library song's own id, or a Library album's: the file it is, or the
+   * album it is, whatever is playing by the time the assistant gets to it.
+   * Nothing else has one.
    */
   id?: string;
 }
@@ -38,6 +40,7 @@ export interface ISoundPin {
 /** What each kind is called in the line the assistant reads. */
 const WORDS: Record<TSoundPinKind, string> = {
   library: 'song',
+  album: 'album',
   playing: 'playing',
   output: 'output',
   preset: 'preset',
@@ -52,6 +55,7 @@ const WORDS: Record<TSoundPinKind, string> = {
  */
 const ALIASES: Record<TSoundPinKind, readonly string[]> = {
   library: ['library', 'library-sound', 'song', 'track'],
+  album: ['album', 'albums', 'record'],
   playing: ['playing', 'now', 'current'],
   output: ['output', 'out', 'live'],
   preset: ['preset', 'presets'],
@@ -133,25 +137,16 @@ export const isPinnedSong = (
 };
 
 /**
- * What a draft starts from when it is a new preset: nothing. The word the
- * member's choice travels as, and the `start_from` a draft answers it with.
+ * What a draft starts from when it is a new preset: nothing. The
+ * `start_from` the assistant gives when the member's words ask for one; a
+ * switch for it over the box was taken out the day it went in (Ivan,
+ * 2026-12-09: "I dont think we need those two option").
  */
 export const SOUND_NEW_START = 'new';
 
-/**
- * A message with its pins ahead of the member's own words, and `@new`
- * ahead of those when what they asked for is a new preset.
- */
-export const withPins = (
-  pins: readonly ISoundPin[],
-  text: string,
-  isNew = false,
-): string => {
-  const line = [...(isNew ? [`@${SOUND_NEW_START}`] : []), pinsLine(pins)]
-    .filter(Boolean)
-    .join('  ');
-  return line ? `${line}\n\n${text}`.trim() : text;
-};
+/** A message with its pins ahead of the member's own words. */
+export const withPins = (pins: readonly ISoundPin[], text: string): string =>
+  pins.length === 0 ? text : `${pinsLine(pins)}\n\n${text}`.trim();
 
 /**
  * The `@word` being typed at the end of the box, without its `@`: what the

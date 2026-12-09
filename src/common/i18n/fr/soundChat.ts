@@ -137,15 +137,23 @@ const soundChat = {
   'soundChat.pin.searchGenre': 'Nommez un genre…',
   'soundChat.pin.searchArtist': 'Nommez un artiste…',
   'soundChat.pin.searchSound': 'Nommez le son…',
-  'soundChat.mode.label': 'D’où part le brouillon',
   'soundChat.mode.new': 'Nouveau préréglage',
-  'soundChat.mode.tune': 'Ajuster ce qui joue',
-  'soundChat.mode.newHint':
-    'Un nouveau préréglage, construit de zéro pour ce que vous nommez',
-  'soundChat.mode.tuneHint': 'Des changements sur le son qui joue maintenant',
   'soundChat.pin.output': 'La sortie, telle qu’elle sonne maintenant',
   'soundChat.pin.outputHint': 'Ce qui joue, pas un seul morceau',
   'soundChat.draft.listed': 'Créé ici, pas encore conservé',
+  'soundChat.pin.album': 'Un album de votre Bibliothèque',
+  'soundChat.pin.albumHint': 'Un préréglage pour tout l’album',
+  'soundChat.pin.searchAlbum': 'Chercher dans vos albums…',
+  'soundChat.pin.albumSongs': '{count} morceaux',
+  'soundChat.step.measure_album': 'Album mesuré',
+  'soundChat.step.measure_albumNow': 'Mesure d’un album',
+  'soundChat.draft.playThis': 'Écouter celle-ci',
+  'soundChat.draft.playThisHint':
+    'Remet cette version ; Avant, Brouillon et Conserver agissent alors sur elle',
+  'soundChat.progress.waitingSilent':
+    'En pause : rien ne joue. Relancez la lecture et l’écoute reprend',
+  'soundChat.progress.waitingOther':
+    'En pause : un autre morceau joue. Relancez « {title} » et l’écoute reprend',
 } as const;
 
 export default soundChat;

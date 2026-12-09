@@ -129,15 +129,23 @@ const soundChat = {
   'soundChat.pin.searchGenre': 'Nombra un género…',
   'soundChat.pin.searchArtist': 'Nombra un artista…',
   'soundChat.pin.searchSound': 'Nombra el sonido…',
-  'soundChat.mode.label': 'De qué parte el borrador',
   'soundChat.mode.new': 'Preset nuevo',
-  'soundChat.mode.tune': 'Ajustar lo que suena',
-  'soundChat.mode.newHint':
-    'Un preset nuevo, hecho desde cero para lo que nombres',
-  'soundChat.mode.tuneHint': 'Cambios sobre el sonido que suena ahora',
   'soundChat.pin.output': 'La salida, tal como suena ahora',
   'soundChat.pin.outputHint': 'Lo que suene, no una canción',
   'soundChat.draft.listed': 'Hecho aquí, aún sin guardar',
+  'soundChat.pin.album': 'Un álbum de tu Biblioteca',
+  'soundChat.pin.albumHint': 'Un preset para todo el álbum',
+  'soundChat.pin.searchAlbum': 'Busca en tus álbumes…',
+  'soundChat.pin.albumSongs': '{count} canciones',
+  'soundChat.step.measure_album': 'Midió un álbum',
+  'soundChat.step.measure_albumNow': 'Midiendo un álbum',
+  'soundChat.draft.playThis': 'Poner esta',
+  'soundChat.draft.playThisHint':
+    'Vuelve a poner esta versión; Antes, Borrador y Guardar actúan sobre ella',
+  'soundChat.progress.waitingSilent':
+    'En pausa: no suena nada. Vuelve a ponerlo y la escucha continúa',
+  'soundChat.progress.waitingOther':
+    'En pausa: suena otra canción. Vuelve a poner «{title}» y la escucha continúa',
 } as const;
 
 export default soundChat;

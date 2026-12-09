@@ -126,14 +126,23 @@ const soundChat = {
   'soundChat.pin.searchGenre': '说出一种流派…',
   'soundChat.pin.searchArtist': '说出一位艺人…',
   'soundChat.pin.searchSound': '给声音起个名字…',
-  'soundChat.mode.label': '草稿从哪里开始',
   'soundChat.mode.new': '新建预设',
-  'soundChat.mode.tune': '调整正在播放的',
-  'soundChat.mode.newHint': '按你说的参考，从零开始做一个新预设',
-  'soundChat.mode.tuneHint': '在当前播放的声音上做改动',
   'soundChat.pin.output': '当前的输出声音',
   'soundChat.pin.outputHint': '无论播放什么，不限于一首歌',
   'soundChat.draft.listed': '在这里制作，尚未保留',
+  'soundChat.pin.album': '媒体库中的一张专辑',
+  'soundChat.pin.albumHint': '为整张专辑做一个预设',
+  'soundChat.pin.searchAlbum': '搜索你的专辑…',
+  'soundChat.pin.albumSongs': '{count} 首歌',
+  'soundChat.step.measure_album': '已测量一张专辑',
+  'soundChat.step.measure_albumNow': '正在测量专辑',
+  'soundChat.draft.playThis': '播放这一版',
+  'soundChat.draft.playThisHint':
+    '重新用上这一版；“之前”“草稿”“保留”随后都作用于它',
+  'soundChat.progress.waitingSilent':
+    '已暂停：没有声音在播放。重新播放后会继续聆听',
+  'soundChat.progress.waitingOther':
+    '已暂停：正在播放另一首歌。重新播放“{title}”后会继续聆听',
 } as const;
 
 export default soundChat;

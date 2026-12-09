@@ -134,15 +134,23 @@ const soundChat = {
   'soundChat.pin.searchGenre': 'Ein Genre nennen…',
   'soundChat.pin.searchArtist': 'Einen Künstler nennen…',
   'soundChat.pin.searchSound': 'Den Klang benennen…',
-  'soundChat.mode.label': 'Womit der Entwurf beginnt',
   'soundChat.mode.new': 'Neues Preset',
-  'soundChat.mode.tune': 'Laufendes anpassen',
-  'soundChat.mode.newHint':
-    'Ein neues Preset, von Grund auf für das gebaut, was Sie nennen',
-  'soundChat.mode.tuneHint': 'Änderungen am Klang, der gerade läuft',
   'soundChat.pin.output': 'Die Ausgabe, wie sie jetzt klingt',
   'soundChat.pin.outputHint': 'Was auch läuft, kein einzelner Song',
   'soundChat.draft.listed': 'Hier erstellt, noch nicht behalten',
+  'soundChat.pin.album': 'Ein Album aus Ihrer Bibliothek',
+  'soundChat.pin.albumHint': 'Ein Preset für das ganze Album',
+  'soundChat.pin.searchAlbum': 'Ihre Alben durchsuchen…',
+  'soundChat.pin.albumSongs': '{count} Songs',
+  'soundChat.step.measure_album': 'Ein Album gemessen',
+  'soundChat.step.measure_albumNow': 'Misst ein Album',
+  'soundChat.draft.playThis': 'Diese abspielen',
+  'soundChat.draft.playThisHint':
+    'Legt diese Version wieder auf; Vorher, Entwurf und Behalten gelten dann für sie',
+  'soundChat.progress.waitingSilent':
+    'Pausiert: Es läuft nichts. Spielen Sie es erneut ab, dann geht das Zuhören weiter',
+  'soundChat.progress.waitingOther':
+    'Pausiert: Es läuft ein anderer Song. Spielen Sie „{title}“ erneut ab, dann geht das Zuhören weiter',
 } as const;
 
 export default soundChat;

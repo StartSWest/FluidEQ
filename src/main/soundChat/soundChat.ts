@@ -179,6 +179,43 @@ export const createSoundChat = ({
           )
           .map(trackOf);
       },
+      // An album's own songs, in its running order. A page of them is all
+      // that is read: the songs that stand for it are chosen from these.
+      album: (id) => {
+        const page = library()?.answer({
+          type: 'page',
+          query: {
+            shelf: 'tracks',
+            scope: { album: id },
+            direction: 'asc',
+            natural: 'album',
+          },
+          offset: 0,
+          limit: 200,
+        });
+        const items =
+          isRecord(page) && Array.isArray(page.items) ? page.items : [];
+        const songs = items
+          .map((item: unknown) =>
+            isRecord(item) && item.kind === 'track'
+              ? (item.track as ILibraryTrack)
+              : undefined,
+          )
+          .filter(
+            (track): track is ILibraryTrack =>
+              track !== undefined && isSong(track),
+          );
+        const [first] = songs;
+        if (!first) {
+          return undefined;
+        }
+        const artist = first.albumArtist ?? first.artist;
+        return {
+          title: first.album ?? first.title,
+          ...(artist ? { artist } : {}),
+          tracks: songs.map(trackOf),
+        };
+      },
       track: (id) => {
         const found = library()?.answer({ type: 'tracks', ids: [id] });
         const track = Array.isArray(found)

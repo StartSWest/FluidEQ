@@ -1,6 +1,11 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type { IDspSettings, IEqSettings } from '../dsp/chain';
+import {
+  clampDspSettings,
+  type IDspSettings,
+  type IEqSettings,
+} from '../dsp/chain';
+import { portableDspCurve } from '../dsp/dspChainPresetFile';
 import { USER_DSP_PRESET_PREFIX } from '../userPresetsFile';
 
 /**
@@ -58,6 +63,7 @@ export const SOUND_TOOLS = [
   'read_genre_notes',
   'find_tracks',
   'measure_track',
+  'measure_album',
   'listen_live',
   'check_draft',
   'try_draft',
@@ -137,6 +143,14 @@ export interface ISoundDraftCard {
   check?: ISoundDraftCheck;
   /** Under Equalizer APO the filters play in the Library player alone. */
   curveOnly: boolean;
+  /**
+   * The sound itself, whole: what makes each draft of a chat one the member
+   * can put on again from its own card and choose between (Ivan,
+   * 2026-12-09: "add link to tuned preset ... every time is a new
+   * modification so user can load each modification"). Absent on a draft
+   * that was only made and told, and on the cards of chats from before.
+   */
+  profile?: ISoundProfile;
 }
 
 export interface ISoundKeptCard {
@@ -248,6 +262,19 @@ export const readSoundCard = (raw: unknown): TSoundCard | undefined => {
     }
     const from = text(raw.from, 60);
     const check = isRecord(raw.check) ? raw.check : undefined;
+    // Read as a preset's file is read: through the rack's own clamp, so a
+    // card from the chat's file can put on only a sound FluidEQ could play.
+    const curve = isRecord(raw.profile)
+      ? portableDspCurve(raw.profile.curve)
+      : undefined;
+    const profile: ISoundProfile | undefined =
+      isRecord(raw.profile) && isRecord(raw.profile.settings)
+        ? {
+            name,
+            settings: clampDspSettings(raw.profile.settings),
+            ...(curve ? { curve } : {}),
+          }
+        : undefined;
     const checkTitle = check ? text(check.title, 120) : undefined;
     return {
       card: 'draft',
@@ -259,6 +286,7 @@ export const readSoundCard = (raw: unknown): TSoundCard | undefined => {
         .filter((row): row is ISoundDraftRow => row !== undefined),
       curveOnly: raw.curveOnly === true,
       ...(from ? { from } : {}),
+      ...(profile ? { profile } : {}),
       ...(check &&
       checkTitle &&
       level(check.truePeakDbtp) &&

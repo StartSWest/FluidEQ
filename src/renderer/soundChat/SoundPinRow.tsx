@@ -4,7 +4,7 @@ import Glyph from '../community/Glyph';
 import MenuIcon from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
 import { unpinSoundReference, useSoundChat } from './soundChatStore';
-import { SOUND_PIN_ICONS } from './SoundPinPicker';
+import { SOUND_PIN_ICONS } from './soundPinKinds';
 
 /**
  * What is pinned to the message being written, over its box: each reference

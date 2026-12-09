@@ -176,10 +176,10 @@
 
 .sound-pins__search {
   display: grid;
-  grid-template-columns: 16px minmax(0, 1fr);
+  grid-template-columns: 16px minmax(0, 1fr) auto;
   gap: 10px;
   align-items: center;
-  padding: 2px 8px;
+  padding: 2px 2px 2px 8px;
   border-bottom: 1px solid $menu-rule;
 
   > svg {
@@ -216,24 +216,42 @@
   font-size: $text-small;
 }
 
-// *** New preset, or the sound playing ****************************************
+// The picker's own way out, at the end of its first line: the heading over
+// the kinds, the search over a list.
+.sound-pins__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 2px 2px 8px;
+  color: $text-faint;
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+}
 
-// The choice of what a draft starts from, on a line of its own over the pins:
-// the app's two-way switch at the pane's width, each half taking half.
-.sound-start {
+.sound-pins__close {
+  display: grid;
   flex: none;
-  padding: 10px 12px 0;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  padding: 0;
+  color: $text-faint;
+  border: 0;
+  border-radius: $radius-xs;
+  background: none;
+  cursor: pointer;
 
-  .segmented {
-    display: flex;
-    width: 100%;
+  svg {
+    width: 11px;
+    height: 11px;
   }
 
-  .segmented__option {
-    flex: 1 1 0;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  &:hover {
+    color: $text-primary;
+    background: color-mix(in srgb, $edge-tint 12%, transparent);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
   }
 }

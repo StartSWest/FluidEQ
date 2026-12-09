@@ -38,13 +38,10 @@ import {
 import {
   clearSoundPins,
   readSoundChat,
-  setSoundStart,
   tellSoundChatFront,
 } from './soundChatStore';
 import SoundPinPicker, { type ISoundPinPickerHandle } from './SoundPinPicker';
 import SoundPinRow from './SoundPinRow';
-import SoundStartPick, { soundStartOf } from './SoundStartPick';
-import { readDspSettings } from '../dsp/store';
 import '../styles/SoundPins.scss';
 import '../styles/StudioChat.scss';
 import '../styles/SoundCard.scss';
@@ -149,7 +146,6 @@ export default function SoundChat() {
               ?.focus()
           }
         />
-        <SoundStartPick />
         <SoundPinRow onPin={() => picker.current?.open()} />
         <StudioChatComposer
           chatKey={SOUND_CHAT_KEY}
@@ -163,13 +159,9 @@ export default function SoundChat() {
           )}
           // The pins go as the message's first line, and go with it.
           onSend={(text, stage) => {
-            const { pins, start } = readSoundChat();
-            const isNew =
-              soundStartOf(start, readDspSettings().presetId) === 'new';
+            const { pins } = readSoundChat();
             clearSoundPins();
-            // What comes next works on the draft this one makes.
-            setSoundStart('tune');
-            return sendToStudioChat(withPins(pins, text, isNew), stage);
+            return sendToStudioChat(withPins(pins, text), stage);
           }}
           onKey={(event) => picker.current?.key(event) ?? false}
           onStop={stopStudioChat}

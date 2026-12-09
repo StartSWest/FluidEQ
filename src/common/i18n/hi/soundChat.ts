@@ -130,14 +130,23 @@ const soundChat = {
   'soundChat.pin.searchGenre': 'कोई शैली बताइए…',
   'soundChat.pin.searchArtist': 'कोई कलाकार बताइए…',
   'soundChat.pin.searchSound': 'ध्वनि को नाम दीजिए…',
-  'soundChat.mode.label': 'ड्राफ़्ट कहाँ से शुरू होता है',
   'soundChat.mode.new': 'नया प्रीसेट',
-  'soundChat.mode.tune': 'जो बज रहा है उसे ट्यून करें',
-  'soundChat.mode.newHint': 'आप जो बताएँ उसके लिए शून्य से बना नया प्रीसेट',
-  'soundChat.mode.tuneHint': 'अभी बज रही ध्वनि में बदलाव',
   'soundChat.pin.output': 'आउटपुट, जैसा अभी सुनाई देता है',
   'soundChat.pin.outputHint': 'जो भी बजे, कोई एक गाना नहीं',
   'soundChat.draft.listed': 'यहाँ बना, अभी रखा नहीं गया',
+  'soundChat.pin.album': 'आपकी लाइब्रेरी का एक एल्बम',
+  'soundChat.pin.albumHint': 'पूरे एल्बम के लिए एक प्रीसेट',
+  'soundChat.pin.searchAlbum': 'अपने एल्बम खोजिए…',
+  'soundChat.pin.albumSongs': '{count} गाने',
+  'soundChat.step.measure_album': 'एल्बम मापा गया',
+  'soundChat.step.measure_albumNow': 'एल्बम मापा जा रहा है',
+  'soundChat.draft.playThis': 'यह वाला चलाएँ',
+  'soundChat.draft.playThisHint':
+    'यह संस्करण फिर से लगाता है; पहले, ड्राफ़्ट और रखें फिर इसी पर लागू होते हैं',
+  'soundChat.progress.waitingSilent':
+    'रुका हुआ: कुछ नहीं बज रहा। फिर से चलाइए, सुनना आगे बढ़ेगा',
+  'soundChat.progress.waitingOther':
+    'रुका हुआ: कोई और गाना बज रहा है। “{title}” फिर से चलाइए, सुनना आगे बढ़ेगा',
 } as const;
 
 export default soundChat;

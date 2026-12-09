@@ -130,15 +130,23 @@ const soundChat = {
   'soundChat.pin.searchGenre': 'Назовите жанр…',
   'soundChat.pin.searchArtist': 'Назовите исполнителя…',
   'soundChat.pin.searchSound': 'Назовите звук…',
-  'soundChat.mode.label': 'С чего начинается черновик',
   'soundChat.mode.new': 'Новый пресет',
-  'soundChat.mode.tune': 'Настроить текущий',
-  'soundChat.mode.newHint':
-    'Новый пресет, собранный с нуля под то, что вы назовёте',
-  'soundChat.mode.tuneHint': 'Изменения звука, который играет сейчас',
   'soundChat.pin.output': 'Выход, как он звучит сейчас',
   'soundChat.pin.outputHint': 'Что бы ни играло, не одна песня',
   'soundChat.draft.listed': 'Создан здесь, ещё не сохранён',
+  'soundChat.pin.album': 'Альбом из вашей Библиотеки',
+  'soundChat.pin.albumHint': 'Один пресет для всего альбома',
+  'soundChat.pin.searchAlbum': 'Поиск по альбомам…',
+  'soundChat.pin.albumSongs': 'Песен: {count}',
+  'soundChat.step.measure_album': 'Альбом измерен',
+  'soundChat.step.measure_albumNow': 'Измеряет альбом',
+  'soundChat.draft.playThis': 'Включить эту',
+  'soundChat.draft.playThisHint':
+    'Снова включает эту версию; «До», «Черновик» и «Сохранить» относятся к ней',
+  'soundChat.progress.waitingSilent':
+    'Пауза: ничего не играет. Включите снова, и прослушивание продолжится',
+  'soundChat.progress.waitingOther':
+    'Пауза: играет другая песня. Включите «{title}» снова, и прослушивание продолжится',
 } as const;
 
 export default soundChat;

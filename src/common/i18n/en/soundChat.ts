@@ -133,15 +133,23 @@ const soundChat = {
   'soundChat.pin.searchGenre': 'Name a genre…',
   'soundChat.pin.searchArtist': 'Name an artist…',
   'soundChat.pin.searchSound': 'Name the sound…',
-  'soundChat.mode.label': 'What the draft starts from',
   'soundChat.mode.new': 'New preset',
-  'soundChat.mode.tune': 'Tune what plays',
-  'soundChat.mode.newHint':
-    'A new preset, built from nothing for what you name',
-  'soundChat.mode.tuneHint': 'Changes to the sound that is playing now',
   'soundChat.pin.output': 'The output, as it sounds now',
   'soundChat.pin.outputHint': 'Whatever plays, not one song',
   'soundChat.draft.listed': 'Made here, not kept yet',
+  'soundChat.pin.album': 'An album from your Library',
+  'soundChat.pin.albumHint': 'One preset for the whole album',
+  'soundChat.pin.searchAlbum': 'Search your albums…',
+  'soundChat.pin.albumSongs': '{count} songs',
+  'soundChat.step.measure_album': 'Measured an album',
+  'soundChat.step.measure_albumNow': 'Measuring an album',
+  'soundChat.draft.playThis': 'Play this one',
+  'soundChat.draft.playThisHint':
+    'Puts this version on again; Before, Draft and Keep then act on it',
+  'soundChat.progress.waitingSilent':
+    'Paused: nothing is playing. Play it again and the listening goes on',
+  'soundChat.progress.waitingOther':
+    'Paused: another song is playing. Play “{title}” again and the listening goes on',
 } as const;
 
 export default soundChat;

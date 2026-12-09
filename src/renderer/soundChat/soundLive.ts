@@ -25,6 +25,15 @@ const DB_PER_PLOT = GRAPH_ANALYZER_RANGE_DB / (MAX_GAIN - MIN_GAIN);
 
 /** With no sound for this long, nothing is playing. */
 const QUIET_SECONDS = 4;
+/**
+ * How long a listening waits for the music to come back before it gives
+ * up: counted in painted frames like everything here, while the chat's line
+ * asks the member to play it again.
+ */
+const WAIT_SECONDS = 120;
+
+/** Why a listening is paused: nothing sounds, or another song does. */
+export type TSoundWaiting = 'silent' | 'other';
 /** Music that stops early is still told, once this much of it was heard. */
 const ENOUGH_SECONDS = 5;
 
@@ -35,9 +44,13 @@ export type TSoundHeard =
 export interface ISoundListenAsk {
   frames: ILiveFrameStore;
   seconds: number;
-  onProgress(done: number, total: number): void;
+  /** `waiting` while it is paused for the music to come back. */
+  onProgress(done: number, total: number, waiting?: TSoundWaiting): void;
   isCancelled(): boolean;
-  /** What was to be heard is no longer what plays: nothing heard is kept. */
+  /**
+   * What was to be heard is not what plays just now. The listening pauses,
+   * keeps what it heard of the right song, and goes on when it is back.
+   */
   isOver(): boolean;
 }
 
@@ -73,16 +86,18 @@ export const listenToOutput = ({
         resolve({ ok: false, reason: 'cancelled' });
         return;
       }
-      if (isOver()) {
-        resolve({ ok: false, reason: 'changed' });
-        return;
-      }
       const { graphPoints, outputLevels } = frames.read();
       const loudest = outputLevels.reduce(
         (most, channel) => Math.max(most, channel.levelDb),
         -Infinity,
       );
-      if (graphPoints.length > 0 && loudest > -70) {
+      // The music stopping, or another song taking its place, pauses the
+      // listening instead of ending it (Ivan, 2026-12-09: "if the sound stop
+      // or changed the agent needs to ask the user to play it again so it
+      // continue measuring"): what was heard is kept, the chat's line asks
+      // for it, and the count goes on when it is back.
+      const other = isOver();
+      if (!other && graphPoints.length > 0 && loudest > -70) {
         frame.fill(0);
         let total = 0;
         graphPoints.forEach((point) => {
@@ -106,10 +121,16 @@ export const listenToOutput = ({
       } else {
         waited += elapsed;
       }
-      onProgress(Math.min(heard, seconds), seconds);
-      // Enough heard, or the music stopped with enough heard to go by.
       const stopped = waited >= QUIET_SECONDS;
-      if (heard >= seconds || (stopped && heard >= ENOUGH_SECONDS)) {
+      let waiting: TSoundWaiting | undefined;
+      if (other) {
+        waiting = 'other';
+      } else if (stopped) {
+        waiting = 'silent';
+      }
+      onProgress(Math.min(heard, seconds), seconds, waiting);
+      // Enough heard, or the music stopped with enough heard to go by.
+      if (heard >= seconds || (stopped && !other && heard >= ENOUGH_SECONDS)) {
         const anchor = 10 * Math.log10(level / counted);
         resolve({
           ok: true,
@@ -125,8 +146,8 @@ export const listenToOutput = ({
         });
         return;
       }
-      if (stopped) {
-        resolve({ ok: false, reason: 'silent' });
+      if (waited >= WAIT_SECONDS) {
+        resolve({ ok: false, reason: other ? 'changed' : 'silent' });
         return;
       }
       window.requestAnimationFrame(step);

@@ -260,27 +260,8 @@ export default function TuneLive() {
             <small>{t('soundChat.progress.note')}</small>
           </div>
         )}
-        {/* Over the box, as `SoundStartPick` and `SoundPinRow` draw them:
-            once the message has gone the choice is back on Tune what plays,
-            and nothing is pinned to the next one yet. */}
-        <div className="sound-start">
-          <div
-            className="segmented"
-            role="group"
-            aria-label={t('soundChat.mode.label')}
-          >
-            <button type="button" className="segmented__option">
-              {t('soundChat.mode.new')}
-            </button>
-            <button
-              type="button"
-              className="segmented__option is-selected"
-              aria-pressed
-            >
-              {t('soundChat.mode.tune')}
-            </button>
-          </div>
-        </div>
+        {/* Over the box, as `SoundPinRow` draws it: nothing is pinned to the
+            next message yet. */}
         <div className="sound-pins">
           <button type="button" className="sound-pins__add">
             <span aria-hidden="true">@</span>

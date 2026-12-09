@@ -126,14 +126,23 @@ const soundChat = {
   'soundChat.pin.searchGenre': '說出一種曲風…',
   'soundChat.pin.searchArtist': '說出一位藝人…',
   'soundChat.pin.searchSound': '為聲音取個名字…',
-  'soundChat.mode.label': '草稿從哪裡開始',
   'soundChat.mode.new': '新增預設組',
-  'soundChat.mode.tune': '調整正在播放的',
-  'soundChat.mode.newHint': '依你說的參考，從零開始做一個新的預設組',
-  'soundChat.mode.tuneHint': '在目前播放的聲音上做變更',
   'soundChat.pin.output': '目前的輸出聲音',
   'soundChat.pin.outputHint': '無論播放什麼，不限於一首歌',
   'soundChat.draft.listed': '在這裡製作，尚未保留',
+  'soundChat.pin.album': '媒體庫中的一張專輯',
+  'soundChat.pin.albumHint': '為整張專輯做一個預設組',
+  'soundChat.pin.searchAlbum': '搜尋你的專輯…',
+  'soundChat.pin.albumSongs': '{count} 首歌',
+  'soundChat.step.measure_album': '已測量一張專輯',
+  'soundChat.step.measure_albumNow': '正在測量專輯',
+  'soundChat.draft.playThis': '播放這一版',
+  'soundChat.draft.playThisHint':
+    '重新套用這一版；「之前」「草稿」「保留」隨後都作用於它',
+  'soundChat.progress.waitingSilent':
+    '已暫停：沒有聲音在播放。重新播放後會繼續聆聽',
+  'soundChat.progress.waitingOther':
+    '已暫停：正在播放另一首歌。重新播放「{title}」後會繼續聆聽',
 } as const;
 
 export default soundChat;

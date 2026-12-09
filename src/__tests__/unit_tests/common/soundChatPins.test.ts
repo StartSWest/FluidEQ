@@ -33,8 +33,9 @@ describe('an @ in the box', () => {
   });
 
   it('means the kinds its letters begin, and every kind with none', () => {
-    expect(pinKindsFor('')).toHaveLength(7);
+    expect(pinKindsFor('')).toHaveLength(8);
     expect(pinKindsFor('output')).toEqual(['output']);
+    expect(pinKindsFor('album')).toEqual(['album']);
     expect(pinKindsFor('current')).toEqual(['playing']);
     expect(pinKindsFor('library-sound')).toEqual(['library']);
     expect(pinKindsFor('presets')).toEqual(['preset']);
@@ -57,17 +58,6 @@ describe('the pins of a message', () => {
       '@song "Peg — Steely Dan"  @preset "Classic Rock"\n\nwarmer than this',
     );
     expect(withPins([], 'just words')).toBe('just words');
-  });
-
-  it('follow @new when what is asked for is a new preset', () => {
-    expect(withPins([], 'a warm seventies sound', true)).toBe(
-      '@new\n\na warm seventies sound',
-    );
-    expect(
-      withPins([{ kind: 'genre', name: 'Dub' }], 'for my speakers', true),
-    ).toBe('@new  @genre "Dub"\n\nfor my speakers');
-    // Unasked, a message is the member's words and nothing else.
-    expect(withPins([], 'less bass', false)).toBe('less bass');
   });
 
   it('cannot end their own quotes or run over a line', () => {

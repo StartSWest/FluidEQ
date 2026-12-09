@@ -13,6 +13,7 @@ import type {
   TSoundKept,
 } from '../../common/soundChat/soundChat';
 import type { IMcpTool, IMcpToolResult } from '../studioAgent/mcpProtocol';
+import createMeasureAlbum, { type ISoundAlbum } from './soundAlbumTool';
 import soundToolList from './soundToolList';
 import {
   SOUND_MEASURE_MOST_SECONDS,
@@ -51,6 +52,7 @@ export interface ISoundToolsDeps {
   library: {
     find(query: string): ISoundTrack[];
     track(id: string): ISoundTrack | undefined;
+    album(id: string): ISoundAlbum | undefined;
   };
   render: TSoundRender;
   /** A measurement begun: its signal ends with the member's Cancel or Stop. */
@@ -446,6 +448,15 @@ const createSoundTools = ({
     ),
     find_tracks: findTracks,
     measure_track: measureTrack,
+    measure_album: createMeasureAlbum({
+      album: library.album,
+      measured: (track, from, seconds, step) =>
+        measured(track, from, seconds, undefined, step),
+      ended: () => progress({ done: 0, total: 0 }),
+      noteMeasured: facts.noteMeasured,
+      said,
+      failed,
+    }),
     listen_live: listenLive,
     check_draft: checkDraft,
     try_draft: tryDraft,

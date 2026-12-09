@@ -1,5 +1,9 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import {
+  SOUND_ALBUM_SECONDS,
+  SOUND_ALBUM_SONGS,
+} from '../../common/soundChat/soundAlbum';
 import { SOUND_FILTERS } from '../../common/soundChat/soundDraft';
 import type { TSoundTool } from '../../common/soundChat/soundChat';
 import type { IMcpTool } from '../studioAgent/mcpProtocol';
@@ -91,6 +95,22 @@ const SPECS: Record<TSoundTool, TSpec> = {
         seconds: { type: 'number' },
       },
       required: ['track'],
+    },
+    annotations: READS,
+  },
+  measure_album: {
+    name: 'measure_album',
+    title: 'Measure an album',
+    description: `Measures an album of the member's Library as one sound, without playing it, from the id of its @album pin. FluidEQ chooses up to ${SOUND_ALBUM_SONGS} songs that stand for it, from its quietest to its loudest, measures ${SOUND_ALBUM_SECONDS} seconds of each, and answers with their mean, each song's own figures and how far apart they are. The limit is the same for any album. Takes a few seconds a song; the member sees its progress and can cancel.`,
+    inputSchema: {
+      ...OBJECT,
+      properties: {
+        album: {
+          type: 'string',
+          description: "An album's id, exactly as its @album pin gives it.",
+        },
+      },
+      required: ['album'],
     },
     annotations: READS,
   },

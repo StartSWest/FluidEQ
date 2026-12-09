@@ -66,6 +66,10 @@ const SOUND_STEP_WORDS: Record<TSoundTool, TStepWords> = {
     done: 'soundChat.step.measure_track',
     now: 'soundChat.step.measure_trackNow',
   },
+  measure_album: {
+    done: 'soundChat.step.measure_album',
+    now: 'soundChat.step.measure_albumNow',
+  },
   listen_live: {
     done: 'soundChat.step.listen_live',
     now: 'soundChat.step.listen_liveNow',

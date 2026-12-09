@@ -229,7 +229,9 @@ const SoundChatResponder = () => {
     const next: TSoundKept = { kind: 'draft', profile: made.profile, before };
     await playSoundDraft(made.profile, layers);
     keepSoundPlaying(next, false);
-    return yes({ card, kept: next });
+    // The card of a draft that played carries the sound itself, so this
+    // very draft can be put on again later, from its card.
+    return yes({ card: { ...card, profile: made.profile }, kept: next });
   };
 
   const live = async (
@@ -239,12 +241,9 @@ const SoundChatResponder = () => {
     // A listening for a pinned song hears that song or nothing: the Library
     // moves on to the next one while the assistant works (Ivan, 2026-12-09:
     // "I reference song A ... then the lib started to play next song B").
+    // While another plays, or nothing does, the listening waits and its line
+    // in the chat asks the member to play it.
     const first = playingNow;
-    if (song && first && !isPinnedSong(song, first)) {
-      return no(
-        `What is playing now is "${namedAs(first)}", not the pinned "${song}". Do not listen to it in the pinned song's place. Tell the member, and ask them to play "${song}" again, or work from what is known of it and mark the draft "knowledge".`,
-      );
-    }
     const mine = { cancelled: false };
     listening = mine;
     const release = claim('display');
@@ -252,8 +251,14 @@ const SoundChatResponder = () => {
       const heard = await listenToOutput({
         frames,
         seconds,
-        onProgress: (done, total) =>
-          setSoundProgress({ done, total, live: true }),
+        onProgress: (done, total, waiting) =>
+          setSoundProgress({
+            done,
+            total,
+            live: true,
+            ...(waiting ? { waiting } : {}),
+            ...(waiting === 'other' && song ? { title: song } : {}),
+          }),
         isCancelled: () => mine.cancelled,
         // The song a listening was for giving way to another ends it.
         isOver: () =>
@@ -263,14 +268,14 @@ const SoundChatResponder = () => {
       });
       if (!heard.ok && heard.reason === 'changed') {
         return no(
-          `The song changed while listening: "${playingNow ? namedAs(playingNow) : 'another song'}" is playing now, not the pinned "${song ?? ''}". Nothing heard was kept. Tell the member, and ask them to play it again from its start, or work from what is known of it.`,
+          `"${playingNow ? namedAs(playingNow) : 'Another song'}" is playing, not the pinned "${song ?? ''}", and the member did not play it again in the two minutes FluidEQ asked them to. Nothing of the other song was used. Tell the member, and go on from what you measured or know; listen again only when they say it is playing.`,
         );
       }
       const last = playingNow;
       if (!heard.ok) {
         return no(
           heard.reason === 'silent'
-            ? 'Nothing is playing: no sound came out for four seconds. Ask the member to play the music, then listen again.'
+            ? 'Nothing is playing: FluidEQ asked the member to play the music and waited two minutes with no sound. Tell them, and listen again only when they say it is playing.'
             : 'The member stopped the listening. Do not start it again unless they ask.',
         );
       }

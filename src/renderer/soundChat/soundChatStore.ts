@@ -1,6 +1,7 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { useSyncExternalStore } from 'react';
+import type { TSoundWaiting } from './soundLive';
 import type {
   ISoundProgress,
   TSoundAnswer,
@@ -20,8 +21,6 @@ import {
  * measurement has got.
  */
 
-export type TSoundStart = 'new' | 'tune';
-
 interface ISoundChatState {
   /** The chat is in the sound panel, in place of the output's cards. */
   open: boolean;
@@ -35,14 +34,8 @@ interface ISoundChatState {
   savedAs?: string;
   /** The references pinned to the message being written. */
   pins: readonly ISoundPin[];
-  /**
-   * What the next draft starts from, once the member has said: a new preset
-   * made from nothing, or the sound that is playing. Unsaid, it follows what
-   * plays (`SoundStartPick.tsx`).
-   */
-  start?: TSoundStart;
   /** A song being measured, or the output being listened to. */
-  progress?: ISoundProgress & { live?: boolean };
+  progress?: ISoundProgress & { live?: boolean; waiting?: TSoundWaiting };
 }
 
 let state: ISoundChatState = {
@@ -113,7 +106,8 @@ export const setSoundHearing = (hearing: 'draft' | 'before') =>
   set({ hearing });
 
 export const setSoundProgress = (
-  progress: (ISoundProgress & { live?: boolean }) | undefined,
+  progress:
+    (ISoundProgress & { live?: boolean; waiting?: TSoundWaiting }) | undefined,
 ) => {
   const { progress: _was, ...rest } = state;
   state = progress && progress.total > 0 ? { ...rest, progress } : { ...rest };
@@ -126,8 +120,6 @@ export const pinSoundReference = (pin: ISoundPin) =>
 
 export const unpinSoundReference = (pin: ISoundPin) =>
   set({ pins: state.pins.filter((one) => !samePin(one, pin)) });
-
-export const setSoundStart = (start: TSoundStart) => set({ start });
 
 /** The message went: its pins went with it. */
 export const clearSoundPins = () => set({ pins: [] });

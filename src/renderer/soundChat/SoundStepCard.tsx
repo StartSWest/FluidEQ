@@ -6,12 +6,13 @@ import {
   type ISoundDraftCard,
   type ISoundFigures,
   type ISoundMeasureCard,
+  type ISoundProfile,
   type TSoundBasis,
   type TSoundCard,
 } from '../../common/soundChat/soundChat';
 import { useTranslation } from '../utils/I18nContext';
 import { useSoundChat } from './soundChatStore';
-import SoundDraftActions from './SoundDraftActions';
+import SoundDraftActions, { SoundDraftAgain } from './SoundDraftActions';
 import '../styles/SoundCard.scss';
 
 /**
@@ -186,12 +187,26 @@ function MeasureCard({ card }: { card: ISoundMeasureCard }) {
   );
 }
 
+/** Two drafts are one when they sound the same: rack and Curve alike. */
+const sameSound = (a: ISoundProfile, b: ISoundProfile): boolean => {
+  const { presetId: _a, modifiedFrom: _am, ...one } = a.settings;
+  const { presetId: _b, modifiedFrom: _bm, ...other } = b.settings;
+  return (
+    JSON.stringify([one, a.curve ?? null]) ===
+    JSON.stringify([other, b.curve ?? null])
+  );
+};
+
 function DraftCard({ card }: { card: ISoundDraftCard }) {
   const { t } = useTranslation();
   const { kept } = useSoundChat();
-  // Only the draft playing has anything to press: an earlier draft's card
-  // is a record of what was tried.
-  const playing = kept?.kind === 'draft' && kept.profile.name === card.name;
+  // The draft that is the chat's now has Before, Draft and Keep; an earlier
+  // one has its own key, which makes it the chat's draft again. Drafts of
+  // one preset share its name, so a card is told from the next by its sound.
+  const playing =
+    kept?.kind === 'draft' &&
+    kept.profile.name === card.name &&
+    (card.profile === undefined || sameSound(kept.profile, card.profile));
   return (
     <div className="sound-card is-draft">
       <div className="sound-card__head">
@@ -247,6 +262,7 @@ function DraftCard({ card }: { card: ISoundDraftCard }) {
         <p className="sound-card__note">{t('soundChat.draft.curveOnly')}</p>
       )}
       {playing && <SoundDraftActions />}
+      {!playing && card.profile && <SoundDraftAgain profile={card.profile} />}
     </div>
   );
 }

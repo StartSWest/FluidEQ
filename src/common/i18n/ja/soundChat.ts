@@ -130,15 +130,23 @@ const soundChat = {
   'soundChat.pin.searchGenre': 'ジャンル名を入力…',
   'soundChat.pin.searchArtist': 'アーティスト名を入力…',
   'soundChat.pin.searchSound': 'サウンドに名前を付ける…',
-  'soundChat.mode.label': '下書きの出発点',
   'soundChat.mode.new': '新しいプリセット',
-  'soundChat.mode.tune': '再生中の音を調整',
-  'soundChat.mode.newHint':
-    '指定した参考に合わせて、ゼロから作る新しいプリセット',
-  'soundChat.mode.tuneHint': '今再生中の音への変更',
   'soundChat.pin.output': '今の出力の音',
   'soundChat.pin.outputHint': '再生中の音すべて。1 曲に限りません',
   'soundChat.draft.listed': 'ここで作成、まだ保存されていません',
+  'soundChat.pin.album': 'ライブラリのアルバム',
+  'soundChat.pin.albumHint': 'アルバム全体に 1 つのプリセット',
+  'soundChat.pin.searchAlbum': 'アルバムを検索…',
+  'soundChat.pin.albumSongs': '{count} 曲',
+  'soundChat.step.measure_album': 'アルバムを測定しました',
+  'soundChat.step.measure_albumNow': 'アルバムを測定中',
+  'soundChat.draft.playThis': 'これを再生',
+  'soundChat.draft.playThisHint':
+    'このバージョンをもう一度かけます。「前」「下書き」「保存」はこれに対して働きます',
+  'soundChat.progress.waitingSilent':
+    '一時停止：何も再生されていません。もう一度再生すると聴き取りを続けます',
+  'soundChat.progress.waitingOther':
+    '一時停止：別の曲が再生されています。「{title}」をもう一度再生すると聴き取りを続けます',
 } as const;
 
 export default soundChat;

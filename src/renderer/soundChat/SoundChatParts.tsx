@@ -60,6 +60,13 @@ export function SoundDraftLine() {
 }
 
 /** A song being measured, or the output being listened to: how far, and Cancel. */
+/** What the listening line says: going on, or paused and asking. */
+const LISTENING = {
+  on: 'soundChat.progress.listening',
+  silent: 'soundChat.progress.waitingSilent',
+  other: 'soundChat.progress.waitingOther',
+} as const;
+
 export function SoundProgressLine() {
   const { t } = useTranslation();
   const { progress } = useSoundChat();
@@ -71,7 +78,9 @@ export function SoundProgressLine() {
     <div className="sound-chat__progress" role="status">
       <span className="sound-chat__progress-words">
         {progress.live
-          ? t('soundChat.progress.listening')
+          ? t(LISTENING[progress.waiting ?? 'on'], {
+              title: progress.title ?? '',
+            })
           : t('soundChat.progress.measuring', { title: progress.title ?? '' })}
       </span>
       <button

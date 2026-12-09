@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { ErrorDescription } from '../../common/errors';
+import type { ISoundProfile } from '../../common/soundChat/soundChat';
 import { useFluidEqLayers } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
 import {
@@ -10,7 +11,12 @@ import {
   setSoundHearing,
   useSoundChat,
 } from './soundChatStore';
-import { keepSoundDraft, playSoundBefore, playSoundDraft } from './soundSound';
+import {
+  keepSoundDraft,
+  playSoundBefore,
+  playSoundDraft,
+  soundBefore,
+} from './soundSound';
 
 /**
  * What the member does with the draft playing, themselves, without asking
@@ -62,6 +68,15 @@ export const useSoundDraftActions = () => {
         keepSoundPlaying({ kind: 'before', before: kept.before });
       });
     },
+    /** An earlier draft, the chat's again: the sound from before stays the
+     * one from before the chat's first draft. */
+    playAgain: (profile: ISoundProfile) => {
+      const before = kept?.before ?? soundBefore(layers);
+      run(async () => {
+        await playSoundDraft(profile, layers);
+        keepSoundPlaying({ kind: 'draft', profile, before });
+      });
+    },
     keep: () => {
       if (kept?.kind !== 'draft') {
         return;
@@ -78,6 +93,30 @@ export const useSoundDraftActions = () => {
     },
   };
 };
+
+/**
+ * An earlier draft's own key: it is put on and is the chat's draft again,
+ * with Before, Draft and Keep on its card, so the member goes from one
+ * modification to another and keeps the one they like.
+ */
+export function SoundDraftAgain({ profile }: { profile: ISoundProfile }) {
+  const { t } = useTranslation();
+  const { working, playAgain } = useSoundDraftActions();
+  return (
+    <div className="sound-card__actions">
+      <span className="sound-card__spring" />
+      <button
+        type="button"
+        className="button small subtle"
+        title={t('soundChat.draft.playThisHint')}
+        disabled={working}
+        onClick={() => playAgain(profile)}
+      >
+        {t('soundChat.draft.playThis')}
+      </button>
+    </div>
+  );
+}
 
 /** Before / Draft, Bring back and Keep, on the card of the draft playing. */
 export default function SoundDraftActions() {
