@@ -689,7 +689,7 @@ const help = {
   'help.studio.stage':
     'The scene, playing on your music. Double-click for full screen. Its plate opens the graph’s frequency range and slope, and Ctrl+G shows or hides its grid.',
   'help.studio.hears':
-    'What the scene receives: level, beat, bass, mids, treble.',
+    'What the scene receives: level, beat, bass, mids, treble. The spectrum runs from 10 Hz up to the output’s limit, hatched where nothing was measured.',
   'help.studio.tabs':
     'Tune tries the wave and the scene’s own settings, Code shows its code as your AI saves it, Performance how it runs here, and What it hears now is open below.',
   'help.studio.chat':

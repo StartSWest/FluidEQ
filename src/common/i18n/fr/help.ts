@@ -699,7 +699,7 @@ const help: Record<keyof typeof en, string> = {
   'help.studio.stage':
     'La scène, en direct sur votre musique. Double-cliquez pour le plein écran. Sa plaque ouvre la plage de fréquences et la pente du graphique, et Ctrl+G affiche ou masque sa grille.',
   'help.studio.hears':
-    'Ce que reçoit la scène : niveau, temps, basses, médiums, aigus.',
+    'Ce que reçoit la scène : niveau, temps, basses, médiums, aigus. Le spectre va de 10 Hz jusqu’à la limite de la sortie, hachuré là où rien n’a été mesuré.',
   'help.studio.tabs':
     'Réglages essaie l’onde et les réglages propres à la scène, Code montre son code à chaque enregistrement de votre IA, Performance comment elle tourne ici, et Ce qu’elle entend maintenant est ouvert en dessous.',
   'help.studio.chat':

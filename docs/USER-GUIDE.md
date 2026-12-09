@@ -925,7 +925,7 @@ The Studio turns a description into a scene. Your own AI assistant writes the sc
 4. **Make with AI** — Ask Claude for a change in your own words. Each reply that changed the scene can bring that version back.
 5. **Work on the scene** — Tune tries the wave and the scene’s own settings, Code shows its code as your AI saves it, Performance how it runs here, and What it hears now is open below.
 6. **Preview audio** — Test signals that drive only this preview.
-7. **What it hears now** — What the scene receives: level, beat, bass, mids, treble.
+7. **What it hears now** — What the scene receives: level, beat, bass, mids, treble. The spectrum runs from 10 Hz up to the output’s limit, hatched where nothing was measured.
 
 ### Try it
 

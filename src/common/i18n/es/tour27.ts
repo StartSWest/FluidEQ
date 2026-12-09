@@ -135,7 +135,7 @@ const tour27 = {
 
   'tour.v27.alsoScenes': 'También en la 2.7',
   'tour.v27.alsoScenes.slope':
-    'Las escenas oyen la pendiente de la gráfica: la Pendiente del analizador del menú Vista inclina lo que oye cada escena.',
+    'Las escenas oyen todo el espectro que dibuja la gráfica, desde 10 Hz hasta el límite de la salida, y su pendiente: la Pendiente del analizador del menú Vista inclina lo que oye cada escena.',
   'tour.v27.alsoScenes.edges':
     'Las escenas de gráfica llegan a los bordes de la gráfica más allá de 20 Hz y 20 kHz y mantienen sus líneas con la pendiente puesta, y un chat vacío del Estudio sugiere visualizaciones de audio para empezar.',
   'tour.v27.alsoScenes.editor':

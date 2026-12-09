@@ -135,7 +135,7 @@ const tour27 = {
 
   'tour.v27.alsoScenes': 'Também na 2.7',
   'tour.v27.alsoScenes.slope':
-    'As cenas ouvem a inclinação do gráfico: a Inclinação do analisador, no menu Visualização, inclina o que cada cena ouve.',
+    'As cenas ouvem todo o espectro que o gráfico desenha, de 10 Hz até o limite da saída, e a sua inclinação: a Inclinação do analisador, no menu Visualização, inclina o que cada cena ouve.',
   'tour.v27.alsoScenes.edges':
     'As cenas de gráfico chegam às bordas do gráfico além de 20 Hz e 20 kHz e mantêm suas linhas com a inclinação ligada, e um chat vazio do Estúdio sugere visualizações de áudio para começar.',
   'tour.v27.alsoScenes.editor':

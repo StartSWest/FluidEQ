@@ -699,7 +699,7 @@ const help: Record<keyof typeof en, string> = {
   'help.studio.stage':
     'La escena, reproduciéndose con tu música. Haz doble clic para verla a pantalla completa. Su placa abre el rango de frecuencias y la pendiente de la gráfica, y Ctrl+G muestra u oculta su cuadrícula.',
   'help.studio.hears':
-    'Lo que recibe la escena: nivel, golpe, graves, medios, agudos.',
+    'Lo que recibe la escena: nivel, golpe, graves, medios, agudos. El espectro va desde 10 Hz hasta el límite de la salida, rayado donde no hay medición.',
   'help.studio.tabs':
     'Ajustar prueba la onda y los ajustes propios de la escena, Código muestra su código a medida que tu IA lo guarda, Rendimiento cómo funciona aquí, y debajo está abierto Lo que escucha ahora.',
   'help.studio.chat':

@@ -137,7 +137,7 @@ const tour27 = {
 
   'tour.v27.alsoScenes': 'Also in 2.7',
   'tour.v27.alsoScenes.slope':
-    'Scenes hear the graph’s slope: the Analyzer slope in the View menu tips what every scene hears.',
+    'Scenes hear the whole spectrum the graph draws, from 10 Hz up to the output’s limit, and its slope: the Analyzer slope in the View menu tips what every scene hears.',
   'tour.v27.alsoScenes.edges':
     'Graph scenes reach the graph’s ends past 20 Hz and 20 kHz and keep their lines with the slope on, and an empty Studio chat suggests audio displays to start from.',
   'tour.v27.alsoScenes.editor':

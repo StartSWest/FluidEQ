@@ -688,7 +688,7 @@ const help: Record<keyof typeof en, string> = {
   'help.studio.stage':
     'A cena, tocando com sua música. Clique duas vezes para tela cheia. A placa dela abre a faixa de frequências e a inclinação do gráfico, e Ctrl+G mostra ou esconde a grade.',
   'help.studio.hears':
-    'O que a cena recebe: nível, batida, graves, médios, agudos.',
+    'O que a cena recebe: nível, batida, graves, médios, agudos. O espectro vai de 10 Hz até o limite da saída, hachurado onde nada foi medido.',
   'help.studio.tabs':
     'Ajustar testa a onda e as configurações próprias da cena, Código mostra o código conforme sua IA o salva, Desempenho como ela roda aqui, e abaixo está aberto O que ela ouve agora.',
   'help.studio.chat':

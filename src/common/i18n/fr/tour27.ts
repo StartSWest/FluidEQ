@@ -135,7 +135,7 @@ const tour27 = {
 
   'tour.v27.alsoScenes': 'Aussi dans la 2.7',
   'tour.v27.alsoScenes.slope':
-    'Les scènes entendent la pente du graphique : la Pente de l’analyseur, dans le menu Affichage, incline ce qu’entend chaque scène.',
+    'Les scènes entendent tout le spectre que dessine le graphique, de 10 Hz jusqu’à la limite de la sortie, et sa pente : la Pente de l’analyseur, dans le menu Affichage, incline ce qu’entend chaque scène.',
   'tour.v27.alsoScenes.edges':
     'Les scènes de graphique vont jusqu’aux bords du graphique au-delà de 20 Hz et 20 kHz et gardent leurs lignes avec la pente activée, et une discussion vide du Studio propose des affichages audio pour commencer.',
   'tour.v27.alsoScenes.editor':

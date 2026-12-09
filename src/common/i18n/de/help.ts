@@ -704,7 +704,7 @@ const help: Record<keyof typeof en, string> = {
   'help.studio.stage':
     'Die Szene, live zu Ihrer Musik. Doppelklick für Vollbild. Ihre Platte öffnet Frequenzbereich und Neigung des Diagramms, und Strg+G zeigt oder verbirgt ihr Raster.',
   'help.studio.hears':
-    'Was die Szene empfängt: Pegel, Schlag, Bass, Mitten, Höhen.',
+    'Was die Szene empfängt: Pegel, Schlag, Bass, Mitten, Höhen. Das Spektrum reicht von 10 Hz bis zur Grenze der Ausgabe, schraffiert, wo nichts gemessen wurde.',
   'help.studio.tabs':
     'Abstimmen testet die Welle und die eigenen Einstellungen der Szene, Code zeigt ihren Code, sobald Ihre KI ihn speichert, Leistung, wie sie hier läuft, und darunter ist „Was sie gerade hört“ geöffnet.',
   'help.studio.chat':

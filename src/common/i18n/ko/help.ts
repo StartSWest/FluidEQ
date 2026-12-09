@@ -655,7 +655,8 @@ const help = {
   'help.studio.stageName': '무대',
   'help.studio.stage':
     '당신의 음악을 연주하는 장면. 전체 화면을 보려면 두 번 클릭하세요. 플레이트에서 그래프의 주파수 범위와 경사를 열고, Ctrl+G로 격자를 보이거나 숨깁니다.',
-  'help.studio.hears': '장면이 수신하는 것: 레벨, 비트, 베이스, 미드, 트레블.',
+  'help.studio.hears':
+    '장면이 수신하는 것: 레벨, 비트, 베이스, 미드, 트레블. 스펙트럼은 10 Hz부터 출력의 한계까지이며, 측정이 없는 곳은 빗금으로 표시됩니다.',
   'help.studio.tabs':
     'Tune은 웨이브와 장면의 자체 설정을 시도하고, Code는 AI가 저장하는 코드를 보여주고, Performance는 여기에서 실행되며, 지금 듣는 내용은 아래에 열려 있습니다.',
   'help.studio.chat':

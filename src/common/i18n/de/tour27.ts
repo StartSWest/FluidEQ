@@ -136,7 +136,7 @@ const tour27 = {
 
   'tour.v27.alsoScenes': 'Außerdem in 2.7',
   'tour.v27.alsoScenes.slope':
-    'Szenen hören die Neigung des Diagramms: Die Analyzer-Neigung im Menü Ansicht kippt, was jede Szene hört.',
+    'Szenen hören das ganze Spektrum, das das Diagramm zeichnet, von 10 Hz bis zur Grenze der Ausgabe, und seine Neigung: Die Analyzer-Neigung im Menü Ansicht kippt, was jede Szene hört.',
   'tour.v27.alsoScenes.edges':
     'Diagrammszenen reichen bis an die Ränder des Diagramms jenseits von 20 Hz und 20 kHz und halten ihre Linien mit eingeschalteter Neigung, und ein leerer Studio-Chat schlägt Audioanzeigen zum Start vor.',
   'tour.v27.alsoScenes.editor':

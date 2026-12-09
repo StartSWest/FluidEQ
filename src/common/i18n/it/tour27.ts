@@ -133,7 +133,7 @@ const tour27 = {
 
   'tour.v27.alsoScenes': 'Anche nella 2.7',
   'tour.v27.alsoScenes.slope':
-    'Le scene sentono la pendenza del grafico: la Pendenza dell’analizzatore nel menu Vista inclina ciò che sente ogni scena.',
+    'Le scene sentono tutto lo spettro che il grafico disegna, da 10 Hz fino al limite dell’uscita, e la sua pendenza: la Pendenza dell’analizzatore nel menu Vista inclina ciò che sente ogni scena.',
   'tour.v27.alsoScenes.edges':
     'Le scene del grafico arrivano ai bordi del grafico oltre i 20 Hz e i 20 kHz e tengono le loro linee con la pendenza attiva, e una chat vuota dello Studio suggerisce visualizzazioni audio da cui partire.',
   'tour.v27.alsoScenes.editor':

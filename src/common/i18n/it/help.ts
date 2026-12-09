@@ -695,7 +695,7 @@ const help: Record<keyof typeof en, string> = {
   'help.studio.stage':
     'La scena, dal vivo con la tua musica. Doppio clic per lo schermo intero. La sua placca apre l’intervallo di frequenze e la pendenza del grafico, e Ctrl+G mostra o nasconde la sua griglia.',
   'help.studio.hears':
-    'Ciò che riceve la scena: livello, battito, bassi, medi, acuti.',
+    'Ciò che riceve la scena: livello, battito, bassi, medi, acuti. Lo spettro va da 10 Hz fino al limite dell’uscita, tratteggiato dove non c’è misura.',
   'help.studio.tabs':
     'Regola prova l’onda e le impostazioni proprie della scena, Codice mostra il suo codice a ogni salvataggio della tua IA, Prestazioni come gira qui, e sotto è aperto Cosa sente adesso.',
   'help.studio.chat':

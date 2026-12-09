@@ -151,6 +151,10 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   Ridgeline, Jellyfish, Neon City and Alpine were redrawn to it.
 - **Neon City is a whole city again,** edge to edge, every tower rising and
   falling with its band at its level on the dB scale.
+- **Scenes hear the whole spectrum the graph draws,** from 10 Hz up to
+  30 kHz or the output's limit (about 22 to 24 kHz at 44.1 and 48 kHz),
+  instead of 20 Hz to 20 kHz. Nothing past what was measured is invented,
+  and published scenes play exactly as before.
 - **Scenes hear the graph's slope.** The Analyzer slope in the View menu tips
   the spectrum every scene hears, as it tips the analyser's line.
 - **Favourites in the styles and scenes picker.** A star on every style and
@@ -173,6 +177,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   high, squashed or uneven, stops short of the graph's ends past 20 Hz and
   20 kHz, or leaves its lines with the analyser slope on; the AI gets the
   same verdict and fixes it.
+- **"What it hears now" shows the whole spectrum** a scene is handed,
+  hatched where nothing was measured. The Studio's AI and the Grid and
+  scale check use its real edges, with tones at 14 Hz and 22 kHz.
 - **Ideas to start from.** An empty Studio chat suggests audio displays to
   begin with (a glowing line, a mirrored wave, peak bars, an LED meter, a
   scope trace, a soft spectrum) and one scenery idea, a neon skyline; on an

@@ -623,7 +623,8 @@ const help = {
   'help.studio.stageName': '舞臺',
   'help.studio.stage':
     '場景，播放著您的音樂。雙擊全螢幕。它的操作列可以開啟圖表的頻率範圍和坡度，Ctrl+G 顯示或隱藏網格。',
-  'help.studio.hears': '場景接收的內容：電平、節拍、低音、中音、高音。',
+  'help.studio.hears':
+    '場景接收的內容：電平、節拍、低音、中音、高音。頻譜從 10 Hz 一直到輸出的上限，沒有測量的地方以斜線標示。',
   'help.studio.tabs':
     'Tune 嘗試波形和場景自己的設定，Code 在您的 AI 儲存時顯示其程式碼，Performance 它如何在此處執行，以及它現在聽到的內容在下面開啟。',
   'help.studio.chat':

@@ -638,7 +638,8 @@ const help: Record<keyof typeof en, string> = {
   'help.studio.stageName': '舞台',
   'help.studio.stage':
     '随你的音乐播放的场景。双击可全屏。它的操作条可以打开图表的频率范围和斜率，Ctrl+G 显示或隐藏网格。',
-  'help.studio.hears': '场景接收到的内容：音量、节拍、低音、中音、高音。',
+  'help.studio.hears':
+    '场景接收到的内容：音量、节拍、低音、中音、高音。频谱从 10 Hz 一直到输出的上限，没有测量的地方以斜线标出。',
   'help.studio.tabs':
     '“调整”用来试波形和场景自己的设置，“代码”在你的 AI 保存时显示场景代码，“性能”显示它在这里运行得如何，下方打开的是“它此刻听到的”。',
   'help.studio.chat':
