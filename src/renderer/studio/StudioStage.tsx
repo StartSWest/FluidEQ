@@ -570,7 +570,16 @@ export default function StudioStage({
         <div
           ref={barRef}
           className="studio-stage__bar"
-          style={plateRight === undefined ? undefined : { right: plateRight }}
+          // Held inside the stage's left edge too, as the sheet's own
+          // max-width does for the corner it used to stand in.
+          style={
+            plateRight === undefined
+              ? undefined
+              : {
+                  right: plateRight,
+                  maxWidth: `calc(100% - ${plateRight + 8}px)`,
+                }
+          }
         >
           {/* The demo song the scene moves to while nothing plays. */}
           <StudioStageDemoTag demo={demo} />
