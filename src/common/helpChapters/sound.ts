@@ -5,6 +5,9 @@ import CORRECTION_CHAPTERS from './corrections';
 
 /** Shaping the sound on the EQ page: bands, EQ mode, games, corrections, outputs and the config. */
 const SOUND_CHAPTERS = [
+  // ITEM 48, 2.7: Tune with AI gets its chapter, or its part of the DSP
+  // page's, in the wording Ivan approves for it. Nothing in Help describes
+  // it until then.
   {
     id: 'eq',
     group: 'sound',

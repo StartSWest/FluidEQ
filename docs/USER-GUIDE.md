@@ -522,6 +522,7 @@ Auto EQ, on the EQ page, decides each song’s sound: the sound saved for the so
 4. In the Library, right-click a song, a selection or an album, or use an album’s Album sound, to choose a preset or keep what is playing now. A song’s own sound beats its album’s; albums change only in the Library.
 5. Manage lists every saved song and album, with Forget. Reset all settings turns Auto EQ off and keeps them.
 6. Your saved EQs are in the Save EQ menu in Your EQ’s tools: keep what plays as a named EQ, update the one that is on, put another on, or open Manage saved EQs…. A song saved while a saved EQ is on follows it: update that EQ and the song plays the new version.
+7. A song that arrives over Share Audio can bring its sound: Auto EQ plays it as Shared, with that computer’s name, only where you keep none of your own, and Save for this song keeps it.
 
 > **Good to know:** Songs from Spotify, YouTube or the browser are known by the title and artist the player reports, and keep their sounds apart from the Library’s. Films and videos never get a song’s sound. Auto EQ steps aside while DSP is off, a Gaming chain is on or a game plays its own sound.
 
@@ -916,13 +917,13 @@ The Studio turns a description into a scene. Your own AI assistant writes the sc
 7. As Publish… opens, a graph scene is checked for Grid and scale: every frequency on its grid line and every level on the dB scale, in nine places at three levels. If something is off, Publish says what in your language, and Ask the chat to fix it hands it to the scene’s chat.
 8. In Tune, right after a Reset, the same button reads Undo and puts back what was there, the AI’s work included.
 
-> **Good to know:** Double-click the stage for full screen. Look inside a FluidEQ scene… opens one of FluidEQ’s own scenes to learn from; it cannot be published. Scenes that flash hard or run too heavy are held back. A scene you publish is read by FluidEQ’s maker first, and once it is approved it plays free for you everywhere. A scene can be published at up to 10 MB, and a chat opens again where you left it. The Studio’s AI specialises in graph scenes on the EQ grid and still builds whatever you ask. A project’s chat is the same chat in FluidWallpapers’ Studio; while FluidWallpapers answers in it, what you send waits its turn.
+> **Good to know:** Double-click the stage for full screen. Look inside a FluidEQ scene… opens one of FluidEQ’s own scenes to learn from; it cannot be published. Scenes that flash hard or run too heavy are held back. A scene you publish is read by FluidEQ’s maker first, and once it is approved it plays free for you everywhere. A scene can be published at up to 10 MB, and a chat opens again where you left it. The Studio’s AI specialises in visualizers for your music on the EQ grid, and still builds whatever you ask. A project’s chat is the same chat in FluidWallpapers’ Studio; while FluidWallpapers answers in it, what you send waits its turn.
 
 <a id="desktop"></a>
 
 ## Desktop backgrounds
 
-FluidEQ draws scenes in its graph, its players and the Studio. To put one behind your desktop icons, on one monitor or on all of them, use FluidWallpapers, its companion app.
+FluidEQ draws scenes in its graph, its players and the Studio. Desktop backgrounds, 3D wallpapers and scenes with words live in FluidWallpapers, its companion app, on one monitor or on all of them.
 
 ### Try it
 
@@ -930,7 +931,7 @@ FluidEQ draws scenes in its graph, its players and the Studio. To put one behind
 2. Sign in to FluidWallpapers with the same account: Plus plays every scene there too.
 3. Once FluidWallpapers is installed, those same buttons open it.
 
-> **Good to know:** One subscription for FluidEQ and FluidWallpapers: get it in either app and it counts in both.
+> **Good to know:** One Plus subscription and one balance of credits for FluidEQ and FluidWallpapers: with the same account they count in both apps.
 
 <a id="lighting"></a>
 
@@ -1243,6 +1244,7 @@ Share Audio links computers on the same private network into one group, and each
 4. Pause, Resume and Unlink are in each computer’s menu. A computer that is away stays listed as Offline, and the group finds itself again after a restart, sleep, a network drop or an engine switch.
 5. Turn Fluid on beside Share for music over a connection that stalls. It adds a small playback cushion; switch it off when lower delay matters more.
 6. For a saved computer that stays Offline, open its ••• menu and choose Reconnect. It tries the saved code again without forgetting the link; if the other computer’s address changed, copy and paste its current code.
+7. A song played over Share Audio brings the sound its Auto EQ plays for it, its song sound or its album sound. Here it plays only where you keep no sound of your own for that song or its album; otherwise yours plays, and Auto EQ says so. Each computer’s row says which sound went out or arrived.
 
 > **Good to know:** Keep the connection code private: it authorizes linking. Under the FluidEQ Engine this computer keeps its DSP on while it shares, and the computer playing its sound applies its own. Playing and sending at once needs Windows on that computer; elsewhere a link runs one way.
 
