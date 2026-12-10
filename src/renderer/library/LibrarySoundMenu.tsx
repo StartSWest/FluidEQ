@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useState } from 'react';
 import log from 'electron-log/renderer';
 import { type ISongIdentity, libraryTrackIdentity } from 'common/songIdentity';
-import type { TSavedSound } from 'common/songSound';
+import type { TSavedSound, ISongSound } from 'common/songSound';
 import type { ISongSoundParts } from 'common/songSoundEvents';
 import type { IEqLink } from 'common/savedEq';
 import { searchMatcher } from 'common/searchText';
@@ -31,8 +31,10 @@ import AutoEqMiniCurve from '../eq/autoEq/AutoEqMiniCurve';
 import LibrarySoundPartOff from './LibrarySoundPartOff';
 import {
   recordPresetGaps,
+  type IRecordOf,
   type IRecordPreset,
 } from '../../common/recordPresets';
+import { keepRackFor } from '../audio/songSoundOwnRack';
 import {
   recordPresetOf,
   removeRecordPreset,
@@ -189,6 +191,33 @@ const LibrarySoundMenu = ({
           preset,
           count: countText(t, 'library.trackCount', trackIds.length),
         });
+  };
+
+  // What is playing, kept whole: over a rack changed by hand, which names
+  // no preset, the rack is kept as the record's own first, or the sound
+  // would carry its Tone and bands and no filters (`songSoundOwnRack.ts`).
+  // One song or an album; a selection of several has no one record.
+  const keepHeard = async (heard: ISongSound) => {
+    let record: IRecordOf | undefined;
+    if (subject.kind === 'album') {
+      const { key, title, artist } = subject.album;
+      record = {
+        kind: 'album',
+        key,
+        name: artist ? `${title} — ${artist}` : title,
+        ...(trackIds[0] ? { trackId: trackIds[0] } : {}),
+      };
+    } else if (isOne) {
+      const [identity] = await identitiesOf(trackIds);
+      record = identity && {
+        kind: 'song',
+        key: trackIds[0],
+        name: identity.artist
+          ? `${identity.title} — ${identity.artist}`
+          : identity.title,
+      };
+    }
+    keep(record ? (await keepRackFor(record, heard)).sound : heard);
   };
 
   if (partOff) {
@@ -409,7 +438,11 @@ const LibrarySoundMenu = ({
           ›
         </span>
       </button>
-      <button type="button" disabled={!live} onClick={() => live && keep(live)}>
+      <button
+        type="button"
+        disabled={!live}
+        onClick={() => live && keepHeard(live).catch(report)}
+      >
         <MenuIcon name="waveform" className="library-list__menu-icon" />
         <span>{t('library.sound.usePlaying')}</span>
         <span className="library-list__menu-key" aria-hidden="true">

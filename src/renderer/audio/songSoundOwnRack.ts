@@ -1,6 +1,7 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { rackModifiedFrom } from '../../common/dsp/rackEdited';
+import type { IRecordOf } from '../../common/recordPresets';
 import type { IEqLink } from '../../common/savedEq';
 import type { ISongIdentity } from '../../common/songIdentity';
 import type { ISongSound } from '../../common/songSound';
@@ -37,34 +38,43 @@ export interface ISoundToSave<T> {
   ownsRack: boolean;
 }
 
-const withOwnRack = async <T extends ISongSound | IEqLink>(
-  identity: ISongIdentity,
+/**
+ * `sound` naming `record`'s own preset, made of the rack playing, where
+ * the rack playing has no name; `sound` as it came otherwise.
+ */
+export const keepRackFor = async <T extends ISongSound | IEqLink>(
+  record: IRecordOf,
   sound: T,
 ): Promise<ISoundToSave<T>> => {
   const rack = readDspSettings();
-  if (
-    !('filters' in sound) ||
-    sound.presetId !== '' ||
-    !rack.enabled ||
-    identity.source !== 'library' ||
-    !identity.key.startsWith(LIBRARY_KEY)
-  ) {
+  if (!('filters' in sound) || sound.presetId !== '' || !rack.enabled) {
     return { sound, ownsRack: false };
   }
   const from = rackModifiedFrom(rack);
   const { modifiedFrom: _from, ...settings } = rack;
   const { preset } = await putRecordPreset(
-    {
-      kind: 'song',
-      key: identity.key.slice(LIBRARY_KEY.length),
-      name: identity.artist
-        ? `${identity.title} — ${identity.artist}`
-        : identity.title,
-    },
+    record,
     settings,
     from ? resolveDspPresetCurve(from) : undefined,
   );
   return { sound: { ...sound, presetId: preset.id }, ownsRack: true };
 };
+
+const withOwnRack = <T extends ISongSound | IEqLink>(
+  identity: ISongIdentity,
+  sound: T,
+): Promise<ISoundToSave<T>> =>
+  identity.source === 'library' && identity.key.startsWith(LIBRARY_KEY)
+    ? keepRackFor(
+        {
+          kind: 'song',
+          key: identity.key.slice(LIBRARY_KEY.length),
+          name: identity.artist
+            ? `${identity.title} — ${identity.artist}`
+            : identity.title,
+        },
+        sound,
+      )
+    : Promise.resolve({ sound, ownsRack: false });
 
 export default withOwnRack;
