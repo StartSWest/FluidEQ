@@ -4,11 +4,11 @@
   "method": "Offline live Graph at original levels with no level facts. Room examples use the bundled medium head.",
   "headphoneCorrection": false,
   "outputDevicesOpened": false,
-  "processingSha256": "29e4a705e44e1f60a7701637a13e316d49f3e62a868753d096a197a31af25407",
-  "graphSha256": "7b1a22271ca9307ea9d4e2d8456829dd08b8b9012a58c3f223f42a839949a778",
+  "processingSha256": "2a3bff0e30d0f4d0de47d215da370cd8e635961c20f44f1afbff0999579d99ab",
+  "graphSha256": "a542e4437fd6e3fbe8180c1668eb48033a058017ecf50a522bc6db781d534953",
   "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
   "roomHeadSha256": "21fac3dffc1874a7bb86d0903cc5c5761a86734a1dcc676ad3d5ce536582e9cb",
-  "manifestSha256": "cc6eb7f7ba4d3073baa024b3cb1359b54489a0a9ab3f23580664bfb0d94dec06",
+  "manifestSha256": "0f64d98b4b1d46d13c77c3b7477b9ea85cfdf18972191a5d19aace461123f917",
   "completeCatalogue": true,
   "presets": [
     {

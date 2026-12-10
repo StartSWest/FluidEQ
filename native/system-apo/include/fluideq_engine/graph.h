@@ -163,11 +163,21 @@ class Graph {
    * The history outlives every graph; null records nothing.
    */
   void set_history(InputHistory* history) noexcept { history_ = history; }
-  /** Watcher thread: old graphs keep their source's history alive until retired. */
-  void own_history(std::shared_ptr<InputHistory> history) noexcept {
+  /**
+   * Watcher thread: old graphs keep their source's history alive until
+   * retired. `raw` is the same music as it ARRIVES, before the rack, for a
+   * level judged through a new rack as well (`level_prediction.h`); null
+   * records none, and such a level is then judged through the EQ alone.
+   */
+  void own_history(std::shared_ptr<InputHistory> history,
+                   std::shared_ptr<InputHistory> raw = nullptr) noexcept {
     history_owner_ = std::move(history);
     history_ = history_owner_.get();
+    raw_history_owner_ = std::move(raw);
+    raw_history_ = raw_history_owner_.get();
   }
+  /** As `set_history`, for the music as it arrives. */
+  void set_raw_history(InputHistory* raw) noexcept { raw_history_ = raw; }
 
   /**
    * Watcher thread, before publication: where this output's settled level is
@@ -186,6 +196,17 @@ class Graph {
   void expect_level(const LevelMailbox* mailbox, uint32_t generation) noexcept {
     level_mailbox_ = mailbox;
     level_generation_ = generation;
+  }
+
+  /**
+   * Watcher thread, before publication, with `expect_level`: where the
+   * level is likely to land, from what is remembered of this chain
+   * (`chain_level_memory.h`). The handover starts the held level there
+   * rather than at the curve's worst case; the level that arrives settles it.
+   */
+  void hint_level(float shift_db) noexcept {
+    level_hint_db_ = shift_db;
+    level_hinted_ = true;
   }
 
   /**
@@ -367,6 +388,8 @@ class Graph {
   /** The rack and the channels it holds back; then everything after it. */
   void run_rack(float* const* planar, uint32_t frames) noexcept;
   void run_tail(float* const* planar, uint32_t frames) noexcept;
+  /** Audio thread: the block as it arrived, into `raw_history_` if there is one. */
+  void keep_arriving(const float* const* planar, uint32_t frames) noexcept;
   /** The two graphs' outputs, from the one still playing to this one. */
   void mix_crossing(float* const* planar, uint32_t frames) noexcept;
 
@@ -375,6 +398,9 @@ class Graph {
   bool transfer_state_ = false;
   InputHistory* history_ = nullptr;
   std::shared_ptr<InputHistory> history_owner_;
+  // The music as it arrives, before the rack (`own_history`).
+  InputHistory* raw_history_ = nullptr;
+  std::shared_ptr<InputHistory> raw_history_owner_;
   // Held so the guard's borrowed pointer outlives this graph wherever the
   // guard goes (`adopt_state` swaps guards between graphs).
   std::shared_ptr<AutoLevelMemory> auto_level_;
@@ -382,8 +408,21 @@ class Graph {
   const LevelMailbox* level_mailbox_ = nullptr;
   uint32_t level_generation_ = 0;
   bool level_pending_ = false;
-  /** Either handover's level: held for one on its way, or found the old way. */
-  void hand_level_over(bool sound_changed, uint32_t settling) noexcept;
+  // A first look still to come for it (`LevelMailbox::take_first`), and
+  // where the watcher expects the level to land (`hint_level`).
+  bool first_look_pending_ = false;
+  float level_hint_db_ = 0.0f;
+  bool level_hinted_ = false;
+  /**
+   * Either handover's level: held for one on its way, or found the old way.
+   * `sound_changed` says what reaches the guard changed; `eq_changed` that
+   * the EQ did, which is what the old way's drop and climb answer — a rack
+   * that changed alone, with no level on its way, is left to the guard as it
+   * always was. `unheard` is a graph about to cross over, nothing of
+   * whose output is audible yet (`OutputGuard::estimate`).
+   */
+  void hand_level_over(bool sound_changed, bool eq_changed, uint32_t settling,
+                       bool unheard = false) noexcept;
   /** Audio thread: this graph's level, once it has arrived. */
   void take_arrived_level() noexcept;
   bool auto_preamp_ = false;

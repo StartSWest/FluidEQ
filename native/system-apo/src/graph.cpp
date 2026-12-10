@@ -369,6 +369,7 @@ void Graph::process(float* const* planar, uint32_t frames) noexcept {
   if (passthrough_) {
     return;
   }
+  keep_arriving(planar, frames);
   if (source_ == nullptr) {
     run_rack(planar, frames);
     run_tail(planar, frames);

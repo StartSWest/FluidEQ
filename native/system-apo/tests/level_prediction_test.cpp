@@ -26,6 +26,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "../src/level_mailbox.h"
 #include "fluideq/primitives.h"
 #include "graph_test_support.h"
+#include "level_test_support.h"
 
 using namespace fluideq_engine_test;
 using fluideq_engine::Chain;
@@ -35,69 +36,6 @@ using fluideq_engine::LevelPredictor;
 using fluideq_engine::LevelMailbox;
 
 namespace {
-
-const std::function<bool()> kNeverStop = [] { return false; };
-
-/**
- * Something with a level worth judging: a kick every half second, a pad and
- * a hat, repeating exactly, so the loudest peak of any stretch longer than a
- * second is the same peak whichever stretch is taken.
- */
-std::vector<float> music(uint32_t frames, double scale = 1.0) {
-  std::vector<float> out(frames);
-  uint32_t noise = 12345u;
-  for (uint32_t at = 0; at < frames; ++at) {
-    const double t = static_cast<double>(at) / kRate;
-    const double beat = std::fmod(t, 0.5);
-    const double kick = 0.3 * std::exp(-beat * 18.0) *
-                        std::sin(2.0 * kPi * 58.0 * beat);
-    const double pad = 0.15 * (std::sin(2.0 * kPi * 440.0 * t) +
-                               0.6 * std::sin(2.0 * kPi * 660.0 * t));
-    noise = noise * 1664525u + 1013904223u;
-    const double hat_env = std::exp(-std::fmod(t, 0.25) * 60.0);
-    const double hat = 0.06 * hat_env *
-                       (static_cast<double>(noise >> 8) / 8388608.0 - 1.0);
-    out[at] = static_cast<float>(scale * (kick + pad + hat));
-  }
-  return out;
-}
-
-/** `samples` into `history` in blocks of 480, the same on both channels. */
-void record(InputHistory& history, const std::vector<float>& samples,
-            uint32_t block = 480) {
-  for (uint32_t at = 0; at < samples.size(); at += block) {
-    const float* planes[2] = {samples.data() + at, samples.data() + at};
-    history.record(planes,
-                   std::min<uint32_t>(block, static_cast<uint32_t>(samples.size()) - at));
-  }
-}
-
-Chain auto_chain(const std::string& filters, double preamp) {
-  return chain_from(filters + "Preamp: " + std::to_string(preamp) +
-                    " dB\n# FluidEQAutoPreamp: ON\n# FluidEQCurveStage: ON\n");
-}
-
-const char* kBass6 = "Filter: ON LSC Fc 100 Hz Gain 6 dB Q 0.71\n";
-
-/**
- * The loudest true peak `chain` makes of `samples` past the replay's own
- * warm-up, in dBFS: what the prediction should agree with.
- */
-double measured_peak_db(const Chain& chain, const std::vector<float>& samples) {
-  Graph graph(fluideq_engine::replay_chain_of(chain), kRate, 2, 4096);
-  std::vector<float> left = samples;
-  std::vector<float> right = samples;
-  for (uint32_t at = 0; at < left.size(); at += 4096) {
-    float* planes[2] = {left.data() + at, right.data() + at};
-    graph.process(planes, std::min<uint32_t>(4096, static_cast<uint32_t>(left.size()) - at));
-  }
-  const uint32_t skip = kRate / 2 + graph.latency_frames() + FEQ_TRUE_PEAK_LATENCY;
-  FeqTruePeak detector{};
-  feq_true_peak_init(&detector, 4);
-  const double peak = feq_true_peak_block(
-      &detector, left.data() + skip, static_cast<uint32_t>(left.size()) - skip);
-  return 20.0 * std::log10(std::max(peak, 1e-12));
-}
 
 void history_keeps_the_window_and_what_it_was_given() {
   std::printf("the history keeps the last window as it was given\n");
@@ -177,6 +115,52 @@ void the_level_moves_by_what_the_new_eq_does_to_this_music() {
   predictor.accept(bass, history.written());
   const auto back = predictor.predict(flat, history, kNeverStop);
   CHECK(back.has_value() && std::abs(back->shift_db + level->shift_db) < 0.05);
+}
+
+/**
+ * A level is what the peaks allow, never their plain difference: the guard
+ * holds 0 dB at most, so under the ceiling a louder EQ asks nothing of it.
+ */
+void under_the_ceiling_an_edit_moves_nothing() {
+  std::printf("music under the ceiling: an edit moves nothing\n");
+  const std::vector<float> heard = music(kRate * 12, kUnderTheCeiling);
+  InputHistory history(kRate, 2, fluideq_engine::kLevelHistorySeconds);
+  record(history, heard);
+  LevelPredictor predictor(kRate, 2, history.window_frames());
+  const Chain flat = auto_chain("", -0.2);
+  const Chain bass = auto_chain(kBass6, -6.2);
+  predictor.accept(flat, history.written());
+  const auto level = predictor.predict(bass, history, kNeverStop);
+  CHECK(level.has_value());
+  if (!level) return;
+  const std::vector<float> window(
+      heard.end() - static_cast<std::ptrdiff_t>(history.window_frames()),
+      heard.end());
+  const double before = measured_peak_db(flat, window);
+  const double after = measured_peak_db(bass, window);
+  std::printf("  peaks %.2f -> %.2f dBFS, predicted %+.3f dB\n", before, after,
+              level->shift_db);
+  // POSITIVE CONTROL: the boost raises this music's peak as it raises a hot
+  // master's (`the_level_moves_by_what_the_new_eq_does_to_this_music`), and
+  // the plain difference of the two peaks would have taken that off.
+  CHECK(after - before > 1.0);
+  CHECK(after < -1.0);
+  CHECK(std::abs(level->shift_db) < 1e-9);
+}
+
+/** What a first look is weighed against before it is taken (`watcher_level.cpp`). */
+void where_a_level_waits_is_how_much_lower_its_curve_stands() {
+  std::printf("where a level waits is how much lower its curve stands\n");
+  LevelPredictor predictor(kRate, 2, kRate * 10);
+  const Chain flat = auto_chain("", -0.2);
+  const Chain bass = auto_chain(kBass6, -6.2);
+  CHECK(predictor.held_estimate(bass) == 0.0);
+  predictor.accept(flat, 0);
+  CHECK(std::abs(predictor.held_estimate(bass) + 6.0) < 1e-9);
+  CHECK(predictor.held_estimate(flat) == 0.0);
+  // A quieter curve never lifts a waiting level.
+  predictor.accept(bass, 0);
+  CHECK(predictor.held_estimate(flat) == 0.0);
 }
 
 void a_curve_is_judged_on_less_music_and_still_right() {
@@ -280,13 +264,19 @@ void nothing_to_go_on_is_no_prediction() {
   CHECK(predictor.judge(bass) == Judgement::kChanged);
   CHECK(!predictor.predict(bass, quiet, kNeverStop));
   CHECK(!predictor.predict(bass, short_one, kNeverStop));
-  // The EQ unchanged: a rack change, or a preamp the app sized again. Its
-  // level is the level already settled, which the judgement says unreplayed.
+  // The EQ unchanged under a preamp the app sized again: its level is the
+  // level already settled, which the judgement says unreplayed.
+  Chain resized = flat;
+  resized.auto_preamp_start_db = -3.0;
+  CHECK(!predictor.predict(resized, loud, kNeverStop));
+  CHECK(predictor.judge(resized) == Judgement::kSame);
+  // The EQ unchanged under another rack: nothing for this replay to say,
+  // and a change all the same (`level_whole_chain_test.cpp`).
   Chain rack_only = flat;
   rack_only.dsp_values = {1.0, 2.0};
-  rack_only.auto_preamp_start_db = -3.0;
   CHECK(!predictor.predict(rack_only, loud, kNeverStop));
-  CHECK(predictor.judge(rack_only) == Judgement::kSame);
+  CHECK(predictor.judge(rack_only) == Judgement::kChanged);
+  CHECK(predictor.rack_changed(rack_only) && !predictor.eq_changed(rack_only));
   // Auto normalize off on either side.
   const Chain manual = chain_from(std::string(kBass6) +
                                   "Preamp: -6 dB\n# FluidEQAutoPreamp: OFF\n");
@@ -481,6 +471,8 @@ int main() {
   history_keeps_the_window_and_what_it_was_given();
   a_graph_records_the_music_as_it_reaches_the_eq();
   the_level_moves_by_what_the_new_eq_does_to_this_music();
+  under_the_ceiling_an_edit_moves_nothing();
+  where_a_level_waits_is_how_much_lower_its_curve_stands();
   a_curve_is_judged_on_less_music_and_still_right();
   what_the_guard_measured_stands_in_for_a_replay();
   a_chain_in_linear_phase_is_replayed();

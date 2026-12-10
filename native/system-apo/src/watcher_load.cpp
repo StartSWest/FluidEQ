@@ -208,6 +208,13 @@ void Watcher::load_chain() {
       }
     }
     graph->request_state_transfer();
+    // As the rack just built was given it, for a replay of that rack
+    // (`whole_level`) — less the voice cleaner's model and runtime.
+    replay_source_ = source;
+    replay_source_.voice_available = false;
+    replay_source_.voice_model.clear();
+    replay_source_.voice_runtime.clear();
+    replay_source_.voice_model_guard.reset();
     const bool level_owed = plan_level(chain, *graph);
     // Said once, as the graph that did it is replaced: a count that only
     // ever lived on the audio thread, where nothing may write a log line.
@@ -254,7 +261,7 @@ void Watcher::load_chain() {
 void Watcher::publish(std::unique_ptr<Graph> graph) {
   if (analysis_) graph->set_meters(analysis_->meters(), analysis_->activity());
   if (analysis_) graph->set_output_meters(&analysis_->output_gain, &analysis_->output_enabled, &analysis_->output_active);
-  graph->own_history(history_);
+  graph->own_history(history_, raw_history_);
   if (leveling_) graph->remember_level_in(leveling_->auto_level());
   // Ownership is recorded before the graph becomes reachable: if this
   // allocation throws, the unique_ptr still holds the only reference and

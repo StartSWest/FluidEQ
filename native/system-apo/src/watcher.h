@@ -297,6 +297,12 @@ class Watcher {
   bool plan_level(const Chain& chain, Graph& graph);
   void owe_level(const Chain& chain, bool owed);
   void settle_level();
+  /**
+   * The owed level of a chain whose rack is another, through the whole
+   * chain: a first look posted on the way, then the level itself. Nothing
+   * when it had nothing to go on, or gave way to a newer edit.
+   */
+  std::optional<float> whole_level();
   void accept_level(const Chain& chain, uint64_t heard_frames);
   void reclaim();
   void log_chain(const Chain& chain, const Graph& graph, bool owner_present);
@@ -360,7 +366,15 @@ class Watcher {
   // as that EQ starts to play. Null if either could not be allocated: every
   // edit's level is then found the old way.
   std::shared_ptr<InputHistory> history_;
+  // The same music as it arrives, before the rack: what a new rack's level
+  // is replayed on. Null with `history_`, and then such a level is judged
+  // through the EQ alone, as it was before 2026-12-10.
+  std::shared_ptr<InputHistory> raw_history_;
   std::unique_ptr<LevelPredictor> predictor_;
+  // What the newest graph's rack was built with besides its chain, for a
+  // replay of it: the source as that graph was given it, less a voice
+  // cleaner's model, which a replay must not load a second time.
+  SourceAnalysis replay_source_;
   // Where each published graph's level is sent, and the number the last one
   // was published under (0 is never one).
   LevelMailbox level_mailbox_;
@@ -372,7 +386,11 @@ class Watcher {
     uint32_t generation = 0;
     // The history's frame count at its publish.
     uint64_t published_at = 0;
+    // Its graph started where the chain is remembered (`Graph::hint_level`).
+    bool hinted = false;
   };
+  // Whether the graph `plan_level` last planned for was given a hint.
+  bool hinted_ = false;
   std::optional<OwedLevel> owed_level_;
   // The history's frame count at the first publish since the predictor last
   // accepted a chain: from there the measured peaks are not that chain's.

@@ -95,6 +95,13 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **The DSP switch turns off the whole preset.** Off, it takes the preset's
   Curve with the rack, and On brings both back; a Curve you had switched
   off yourself stays off.
+- **A preset switch lands at its own volume.** With Auto normalize on under
+  the FluidEQ Engine, picking a preset used to leave the music a few
+  decibels too quiet for half a minute, and going back to None a few too
+  loud for a second or two. The volume is now judged through the whole
+  preset, its rack included: it moves once, to where it belongs, and a
+  preset you have already heard starts there. An EQ boost on music that
+  sits under the ceiling no longer turns it down either.
 
 #### Gaming Lab
 

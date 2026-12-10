@@ -251,6 +251,25 @@ void OutputGuard::hold(double curve_level_db, uint32_t settling_frames,
   quiet_seconds_ = 0;
 }
 
+void OutputGuard::estimate(double shift_db, bool unheard) noexcept {
+  if (!holding_ || !std::isfinite(shift_db)) {
+    return;
+  }
+  // The ceiling does not move with it: whatever this guess gets wrong on the
+  // loud side the limiter holds, until the level that settles it arrives.
+  move_target(std::min(0.0, held_db_ + shift_db));
+  quiet_seconds_ = 0;
+  if (unheard) {
+    // As `take_level` seeds a guard that is about to cross over: its line
+    // is empty, so the gain it starts from is heard by nobody.
+    glide_left_ = 0;
+    const double gain = std::pow(10.0, target_db_ / 20.0);
+    state_.limiter.gain = gain;
+    state_.limiter.detector_gain = gain;
+    state_.limiter.release_hold_remaining = 0;
+  }
+}
+
 void OutputGuard::settle(double shift_db, uint32_t settling_frames) noexcept {
   if (!holding_) {
     return;

@@ -8,11 +8,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <utility>
 
+#include "chain_level_memory.h"
 #include "chain_signature.h"
 #include "fluideq/primitives.h"
 #include "fluideq_engine/graph.h"
+#include "room_head.h"
+#include "source_analysis.h"
 
 namespace fluideq_engine {
 
@@ -65,6 +69,22 @@ double to_db(double linear) {
   return 20.0 * std::log10(std::max(linear, 1e-12));
 }
 
+/** The output guard's ceiling, in dBTP (`output_guard.cpp`). */
+constexpr double kCeilingDb = -1.0;
+
+/**
+ * The level the guard can hold a chain at whose loudest peak is `peak_db`:
+ * as far under 0 dB as the peak is over the ceiling, and 0 dB for a peak
+ * under it (the header: the level is what the peaks allow).
+ */
+double allowed_db(double peak_db) {
+  return std::min(0.0, kCeilingDb - peak_db);
+}
+
+bool same_rack(const Chain& one, const Chain& other) {
+  return one.dsp_values == other.dsp_values && one.low_latency == other.low_latency;
+}
+
 }  // namespace
 
 Chain replay_chain_of(const Chain& chain) {
@@ -82,6 +102,16 @@ Chain replay_chain_of(const Chain& chain) {
   replay.files_read.clear();
   replay.ignored.clear();
   return replay;
+}
+
+Chain whole_replay_chain_of(const Chain& chain) {
+  Chain replay = replay_chain_of(chain);
+  replay.dsp_values = chain.dsp_values;
+  return replay;
+}
+
+std::string LevelPredictor::whole_signature(const Chain& chain) {
+  return signature_of(whole_replay_chain_of(chain));
 }
 
 struct LevelPredictor::Replay {
@@ -112,11 +142,18 @@ LevelPredictor::LevelPredictor(uint32_t rate, uint32_t channels,
 LevelPredictor::~LevelPredictor() = default;
 
 std::unique_ptr<LevelPredictor::Replay> LevelPredictor::start(
-    const Chain& replay_chain, std::string signature, uint64_t from) const {
+    const Chain& replay_chain, std::string signature, uint64_t from,
+    const Surroundings* around) const {
   auto replay = std::make_unique<Replay>();
   replay->signature = std::move(signature);
-  replay->graph = std::make_unique<Graph>(replay_chain, rate_, channels_,
-                                          kReplayBlock);
+  // A rack replayed is built as the playing one is, but for the output's
+  // leveling memory: a replay would write what it learned of ten replayed
+  // seconds over what the playing chain learned of the song.
+  replay->graph = around == nullptr
+      ? std::make_unique<Graph>(replay_chain, rate_, channels_, kReplayBlock)
+      : std::make_unique<Graph>(replay_chain, rate_, channels_, kReplayBlock,
+                                nullptr, around->channel_mask, around->room_head,
+                                false, nullptr, around->source);
   replay->detectors.resize(channels_);
   for (FeqTruePeak& detector : replay->detectors) {
     feq_true_peak_init(&detector, 4);
@@ -196,9 +233,16 @@ LevelPredictor::Judgement LevelPredictor::judge(const Chain& next) const {
       !next.output_guard) {
     return Judgement::kNone;
   }
-  return signature_of(replay_chain_of(next)) == current_signature_
-             ? Judgement::kSame
-             : Judgement::kChanged;
+  return !eq_changed(next) && !rack_changed(next) ? Judgement::kSame
+                                                  : Judgement::kChanged;
+}
+
+bool LevelPredictor::rack_changed(const Chain& next) const {
+  return current_.has_value() && !same_rack(*current_, next);
+}
+
+bool LevelPredictor::eq_changed(const Chain& next) const {
+  return signature_of(replay_chain_of(next)) != current_signature_;
 }
 
 std::optional<LevelPredictor::Prediction> LevelPredictor::predict(
@@ -275,11 +319,141 @@ std::optional<LevelPredictor::Prediction> LevelPredictor::predict(
   if (before < kSilenceDb || after < kSilenceDb) {
     return std::nullopt;
   }
-  return Prediction{before - after, static_cast<double>(hi - lo) / rate_};
+  return Prediction{allowed_db(after) - allowed_db(before),
+                    static_cast<double>(hi - lo) / rate_};
+}
+
+std::optional<LevelPredictor::Prediction> LevelPredictor::predict_whole(
+    const Chain& next, const InputHistory& history, const InputHistory& raw,
+    const Surroundings& around, double window_seconds,
+    const std::function<bool()>& stop_requested, uint64_t others_from) {
+  if (!current_ || !current_->auto_preamp || !next.auto_preamp ||
+      !next.output_guard) {
+    return std::nullopt;
+  }
+  // One count for both: every block is recorded in the two of them.
+  const uint64_t now = std::min(history.written(), raw.written());
+  const uint64_t window = std::min(
+      raw.window_frames(), static_cast<uint64_t>(rate_ * std::max(0.0, window_seconds)));
+  const uint64_t from = now > window ? now - window : 0;
+  if (now - from <
+      static_cast<uint64_t>(rate_ * (kWarmUpSeconds + kLeastSeconds))) {
+    return std::nullopt;
+  }
+  std::unique_ptr<Replay> candidate =
+      start(whole_replay_chain_of(next), std::string(), from, &around);
+  if (candidate->graph->is_voice()) {
+    return std::nullopt;
+  }
+  const uint64_t heard_until =
+      std::min(others_from, now - std::min(now, 2 * uint64_t{chunk_frames_}));
+  const bool heard =
+      plays_as_replayed(*current_) &&
+      std::max(current_since_, whole_since_) + rate_ / 10 <= candidate->valid_from &&
+      heard_until > candidate->valid_from &&
+      heard_until - candidate->valid_from >= static_cast<uint64_t>(rate_ * kLeastSeconds);
+  std::unique_ptr<Replay> playing;
+  if (!heard) {
+    playing = start(whole_replay_chain_of(*current_), std::string(), from, &around);
+    if (playing->graph->is_voice() || !advance(*playing, raw, now, stop_requested)) {
+      return std::nullopt;
+    }
+  }
+  if (!advance(*candidate, raw, now, stop_requested)) {
+    return std::nullopt;
+  }
+  const uint64_t lo = std::max(
+      {from, candidate->valid_from, heard ? from : playing->valid_from});
+  const uint64_t hi =
+      heard ? heard_until : std::min(playing->rendered_to, candidate->rendered_to);
+  if (hi <= lo || hi - lo < static_cast<uint64_t>(rate_ * kLeastSeconds)) {
+    return std::nullopt;
+  }
+  double before = 0.0;
+  if (heard) {
+    const std::optional<double> measured = history.peak_over(lo, hi);
+    if (!measured) {
+      return std::nullopt;
+    }
+    before = to_db(*measured);
+  } else {
+    before = to_db(peak_over(*playing, lo, hi));
+  }
+  const double after = to_db(peak_over(*candidate, lo, hi));
+  if (before < kSilenceDb || after < kSilenceDb) {
+    return std::nullopt;
+  }
+  Prediction prediction{allowed_db(after) - allowed_db(before),
+                        static_cast<double>(hi - lo) / rate_,
+                        std::numeric_limits<double>::quiet_NaN(),
+                        std::numeric_limits<double>::quiet_NaN()};
+  const std::optional<double> arrived = raw.peak_over(lo, hi);
+  if (arrived && to_db(*arrived) >= kSilenceDb) {
+    prediction.playing_gain_db = before - to_db(*arrived);
+    prediction.next_gain_db = after - to_db(*arrived);
+  }
+  return prediction;
+}
+
+std::optional<double> LevelPredictor::hint(const Chain& next,
+                                           const InputHistory& history,
+                                           const InputHistory& raw,
+                                           ChainLevelMemory& memory,
+                                           uint64_t others_from) const {
+  if (!current_ || !current_->auto_preamp || !next.auto_preamp ||
+      !next.output_guard) {
+    return std::nullopt;
+  }
+  const std::optional<double> next_gain = memory.recall(whole_signature(next));
+  if (!next_gain) {
+    return std::nullopt;
+  }
+  const uint64_t now = std::min(history.written(), raw.written());
+  const uint64_t window = raw.window_frames();
+  const uint64_t from = now > window ? now - window : 0;
+  if (now - from < static_cast<uint64_t>(rate_ * kLeastSeconds)) {
+    return std::nullopt;
+  }
+  const std::optional<double> arrived = raw.peak_over(from, now);
+  if (!arrived || to_db(*arrived) < kSilenceDb) {
+    return std::nullopt;
+  }
+  const double arrived_db = to_db(*arrived);
+  // The chain playing: measured where it has played this window alone, which
+  // is also the moment to remember it afresh; what is remembered of it else.
+  const std::string playing = whole_signature(*current_);
+  double before = 0.0;
+  if (plays_as_replayed(*current_) && others_from >= now &&
+      std::max(current_since_, whole_since_) + rate_ / 10 <= from) {
+    const std::optional<double> measured = history.peak_over(from, now);
+    if (!measured) {
+      return std::nullopt;
+    }
+    before = to_db(*measured);
+    if (before >= kSilenceDb) {
+      memory.remember(playing, before - arrived_db);
+    }
+  } else {
+    const std::optional<double> playing_gain = memory.recall(playing);
+    if (!playing_gain) {
+      return std::nullopt;
+    }
+    before = arrived_db + *playing_gain;
+  }
+  if (before < kSilenceDb) {
+    return std::nullopt;
+  }
+  return allowed_db(arrived_db + *next_gain) - allowed_db(before);
 }
 
 void LevelPredictor::accept(const Chain& published, uint64_t heard_frames) {
   std::string signature = signature_of(replay_chain_of(published));
+  // The guard's peaks are the whole chain's: after another rack as after
+  // another EQ, what it measured before is not this chain's.
+  if (signature != current_signature_ || !current_ ||
+      !same_rack(*current_, published)) {
+    whole_since_ = heard_frames;
+  }
   if (signature != current_signature_) {
     current_since_ = heard_frames;
   }

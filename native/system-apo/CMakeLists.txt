@@ -134,6 +134,27 @@ target_link_libraries(fluideq-engine-level-prediction-test
 add_test(NAME engine-level-prediction
   COMMAND fluideq-engine-level-prediction-test)
 
+# The same for a preset switch, where the rack is another too: the music kept
+# as it arrives, the level judged through the whole chain, the first look and
+# what an output remembers of a chain it has played.
+add_executable(fluideq-engine-level-whole-chain-test
+  tests/level_whole_chain_test.cpp src/level_prediction.cpp
+  src/chain_signature.cpp src/paths.cpp src/log.cpp)
+target_link_libraries(fluideq-engine-level-whole-chain-test
+  PRIVATE fluideq-engine-dsp feq_strict)
+add_test(NAME engine-level-whole-chain
+  COMMAND fluideq-engine-level-whole-chain-test)
+
+# And the switch itself taking that level at the handover: remembered, at a
+# first look, settled; crossing over or carried across; never a click.
+add_executable(fluideq-engine-level-handover-test
+  tests/level_handover_test.cpp src/level_prediction.cpp
+  src/chain_signature.cpp src/paths.cpp src/log.cpp)
+target_link_libraries(fluideq-engine-level-handover-test
+  PRIVATE fluideq-engine-dsp feq_strict)
+add_test(NAME engine-level-handover
+  COMMAND fluideq-engine-level-handover-test)
+
 add_executable(fluideq-engine-graph-slot-test tests/graph_slot_test.cpp)
 target_link_libraries(fluideq-engine-graph-slot-test
   PRIVATE fluideq-engine-dsp feq_strict)

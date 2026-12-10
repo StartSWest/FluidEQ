@@ -23,6 +23,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "curve_stage.h"
 #include "eq_phase.h"
 #include "iir_cascade.h"
+#include "input_history.h"
 #include "level_mailbox.h"
 #include "output_guard.h"
 
@@ -109,6 +110,7 @@ bool Graph::start_crossing(Graph* previous) noexcept {
   crossing_hold_.store(source, std::memory_order_release);
   // Only this graph writes what the window reads from here on.
   source->history_ = nullptr;
+  source->raw_history_ = nullptr;
   source->output_gain_ = nullptr;
   source->output_enabled_ = nullptr;
   source->output_active_ = nullptr;
@@ -133,10 +135,32 @@ bool Graph::start_crossing(Graph* previous) noexcept {
   // empty with the rest of this graph.
   if (output_guard_ && source->output_guard_) {
     output_guard_->take_level(*source->output_guard_);
-    hand_level_over(auto_preamp_, std::max(latency_frames_, source->latency_frames_) +
-                                      sample_rate_ / 20);
+    hand_level_over(auto_preamp_, auto_preamp_,
+                    std::max(latency_frames_, source->latency_frames_) + sample_rate_ / 20,
+                    true);
   }
   return true;
+}
+
+void Graph::keep_arriving(const float* const* planar, uint32_t frames) noexcept {
+  // The music as it arrives, for a level judged through another rack
+  // (`level_prediction.h`), and its loudest sample: what a chain adds to
+  // the peaks is remembered against it (`chain_level_memory.h`).
+  if (raw_history_ == nullptr) {
+    return;
+  }
+  raw_history_->record(planar, frames);
+  float loudest = 0.0f;
+  for (uint32_t channel = 0; channel < channels_; ++channel) {
+    const float* buffer = planar[channel];
+    if (buffer == nullptr) {
+      continue;
+    }
+    for (uint32_t at = 0; at < frames; ++at) {
+      loudest = std::max(loudest, std::fabs(buffer[at]));
+    }
+  }
+  raw_history_->record_peak(loudest);
 }
 
 void Graph::remember_level_in(std::shared_ptr<AutoLevelMemory> memory) noexcept {
@@ -144,28 +168,44 @@ void Graph::remember_level_in(std::shared_ptr<AutoLevelMemory> memory) noexcept 
   if (output_guard_) output_guard_->remember_level_in(auto_level_.get());
 }
 
-void Graph::hand_level_over(bool sound_changed, uint32_t settling) noexcept {
+void Graph::hand_level_over(bool sound_changed, bool eq_changed,
+                            uint32_t settling, bool unheard) noexcept {
   if (level_mailbox_ != nullptr && auto_preamp_) {
     output_guard_->hold(curve_level_db_, settling, sound_changed);
     level_pending_ = output_guard_->holding();
+    first_look_pending_ = level_pending_;
+    // What is remembered of this chain beats the curve's worst case, which
+    // knows nothing of what the rack does to the level.
+    if (level_pending_ && level_hinted_) {
+      output_guard_->estimate(level_hint_db_, unheard);
+    }
     return;
   }
   // Nothing on its way: down by the curve's worst case, then back up as the
   // music shows how much of it was needed.
   output_guard_->release_hold();
   output_guard_->set_curve_level(curve_level_db_);
-  if (sound_changed) {
+  if (eq_changed) {
     output_guard_->reassess(settling);
   }
 }
 
 void Graph::take_arrived_level() noexcept {
   float shift_db = 0.0f;
-  if (output_guard_ == nullptr || level_mailbox_ == nullptr ||
-      !level_mailbox_->take(level_generation_, shift_db)) {
+  if (output_guard_ == nullptr || level_mailbox_ == nullptr) {
+    return;
+  }
+  if (!level_mailbox_->take(level_generation_, shift_db)) {
+    // Not settled yet: a first look, taken once, moves the held level.
+    if (first_look_pending_ &&
+        level_mailbox_->take_first(level_generation_, shift_db)) {
+      first_look_pending_ = false;
+      output_guard_->estimate(shift_db);
+    }
     return;
   }
   level_pending_ = false;
+  first_look_pending_ = false;
   // The EQ has been playing since the handover, so only the stages' delay
   // is left to settle if the level has to be found the old way.
   output_guard_->settle(shift_db, latency_frames_ + sample_rate_ / 20);
@@ -253,15 +293,20 @@ void Graph::adopt_state(Graph* previous) noexcept {
 
   if (output_guard_ && previous->output_guard_) {
     output_guard_.swap(previous->output_guard_);
-    const bool sound_changed =
+    const bool eq_changed =
         auto_preamp_ &&
         (!same_bands || !same_eq_phase ||
          preamp_linear_ != previous->preamp_linear_ ||
          curve_identity() != previous->curve_identity() ||
          impulse_identity_ != previous->impulse_identity_ ||
          impulse_.size() != previous->impulse_.size());
-    hand_level_over(sound_changed, std::max(latency_frames_, previous->latency_frames_) +
-                                       sample_rate_ / 20);
+    // Another rack changes how loud the music reaches the guard as surely as
+    // another EQ does: a preset whose rack keeps the delay is handed over
+    // here, and used to keep the old rack's level with nothing held for the
+    // new one's (2026-12-10: 3 to 5 dB off after a preset switch).
+    const bool rack_changed = auto_preamp_ && rack_ != previous->rack_;
+    hand_level_over(eq_changed || rack_changed, eq_changed,
+                    std::max(latency_frames_, previous->latency_frames_) + sample_rate_ / 20);
   }
   if (impulse_identity_ != nullptr && impulse_identity_ == previous->impulse_identity_ &&
       impulse_.size() == previous->impulse_.size()) {

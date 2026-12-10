@@ -50,7 +50,8 @@ class OutputGuard {
    * before it had is kept as the basis the prediction will be applied to,
    * and until it arrives the level goes by the curve's own level against the
    * basis's — down as far as a louder curve needs, back up as a drag returns
-   * towards where it started, never above the basis. A second edit before
+   * towards where it started, never above the basis (`estimate` is the one
+   * way above it, from music heard rather than from the curve). A second edit before
    * the first's level has arrived keeps the same basis: the prediction that
    * settles it is made against the chain the basis was the level for.
    *
@@ -63,6 +64,23 @@ class OutputGuard {
             bool sound_changed) noexcept;
   /** Whether a held edit is waiting for its level. */
   bool holding() const noexcept { return holding_; }
+  /**
+   * A better guess than the curve's worst case for a held edit whose level
+   * is still being worked out: the basis moved by `shift_db`, up or down,
+   * and the hold kept, because the level that settles it is still to come.
+   * For a preset switch, where the rack changes how loud the music reaches
+   * this guard and the curve's level knows nothing of it: what is remembered
+   * of the new preset (`chain_level_memory.h`), then a first look on the
+   * last moments of music (`level_mailbox.h`). Nothing happens unless a hold
+   * is running, or for a NaN.
+   *
+   * `unheard` says nothing this guard puts out is audible yet — a graph
+   * still filling before it crosses over (`graph.h`) — and the level is then
+   * simply there, limiter included. Heard, a level going up arrives at the
+   * limiter's own release, a third of a second for 6 dB, and a preset that
+   * crossed over was heard swelling up to its level instead of at it.
+   */
+  void estimate(double shift_db, bool unheard = false) noexcept;
   /**
    * The held edit's level has arrived: the basis moved by `shift_db`, and
    * none of the after-edit catching up that `reassess` does, because what
