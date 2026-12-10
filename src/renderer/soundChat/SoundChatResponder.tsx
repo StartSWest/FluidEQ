@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef } from 'react';
 import { DSP_PRESETS } from '../../common/dsp/presets';
+import { rackModifiedFrom } from '../../common/dsp/rackEdited';
 import type { TranslationKey } from '../../common/i18n/en';
 import {
   isSoundDraftId,
@@ -49,6 +50,7 @@ import {
   readSoundChat,
   setSoundHearing,
   setSoundProgress,
+  soundDraftOrigin,
 } from './soundChatStore';
 import { listenToOutput } from './soundLive';
 import {
@@ -193,18 +195,30 @@ const SoundChatResponder = () => {
     // (Custom)"): the words the DSP page already gives a chain changed by
     // hand. Only a new preset takes the name the assistant gave it; a draft
     // changed again keeps the name it has.
-    const playingId = readDspSettings().presetId;
-    const playingFactory = DSP_PRESETS.find((one) => one.id === playingId);
+    const playingNowSettings = readDspSettings();
+    const playingId = playingNowSettings.presetId;
+    // The preset this draft is a version of: the one named, the one playing,
+    // the one a draft already playing came from, or the one a rack changed
+    // by hand was picked as.
+    let origin: string | undefined;
+    if (fromId === SOUND_NEW_START) {
+      origin = undefined;
+    } else if (fromId !== undefined) {
+      origin = fromId;
+    } else if (isSoundDraftId(playingId)) {
+      origin = soundDraftOrigin();
+    } else {
+      origin = playingId || rackModifiedFrom(playingNowSettings);
+    }
+    const originFactory = DSP_PRESETS.find((one) => one.id === origin);
     const base =
-      fromId === undefined
-        ? (findUserDspPreset(playingId)?.name ??
-          (playingFactory ? dspPresetName(playingFactory, t) : undefined))
-        : from;
-    if (fromId !== SOUND_NEW_START && base !== undefined) {
-      made.profile.name =
-        fromId === undefined && isSoundDraftId(playingId)
-          ? base
-          : t('dsp.chainModified', { name: base });
+      origin === undefined
+        ? undefined
+        : (findUserDspPreset(origin)?.name ??
+          (originFactory ? dspPresetName(originFactory, t) : undefined));
+    if (origin !== undefined && base !== undefined) {
+      made.profile.name = t('dsp.chainModified', { name: base });
+      made.profile.tunedFrom = origin;
     }
     // The sound to come back to: the one from before this chat's first
     // draft, kept for as long as a draft of it is playing.

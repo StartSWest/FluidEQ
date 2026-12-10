@@ -333,28 +333,48 @@ $sound-draft-ink: var(--dsp-applied);
 // fell to a line by itself under the rest (German, "Behalten").
 .sound-card__actions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 6px;
   padding: 8px 10px;
   border-top: 1px solid $menu-rule;
 
+  // Before and Draft take the room the two keys leave, on the same line.
   .segmented {
-    flex: 1 0 100%;
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .segmented__option {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .button {
+    display: inline-flex;
+    flex: none;
+    gap: 6px;
+    align-items: center;
+
+    svg {
+      flex: none;
+      width: 13px;
+      height: 13px;
+    }
   }
 
   .sound-card__spring {
-    display: none;
+    flex: 1 1 auto;
   }
+}
 
-  @container sound-card (min-width: 420px) {
-    .segmented {
-      flex: none;
-    }
-
-    .sound-card__spring {
-      display: block;
-    }
-  }
+// A key that is its mark alone: square, at the height of the keys beside it.
+.sound-card__mark {
+  justify-content: center;
+  padding-inline: 0;
+  aspect-ratio: 1;
 }

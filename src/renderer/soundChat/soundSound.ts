@@ -21,8 +21,11 @@ import {
 } from '../dsp/store';
 import {
   addUserDspPreset,
+  findUserDspPreset,
+  type IUserDspPreset,
   keepUserDspPresetAs,
   putUserDspPresetAt,
+  readUserDspPresets,
 } from '../dsp/userDspPresets';
 import { setVoicing as setVoicingApi } from '../utils/equalizerApi';
 
@@ -153,6 +156,16 @@ export const playSoundBefore = async (
  * The draft saved as a preset of the member's own, under a name no other
  * has, and played as that preset from then on. The draft itself goes.
  */
+/** Two kept chains that are one sound: the rack and the Curve, ids aside. */
+const sameKeptSound = (a: IUserDspPreset, b: IUserDspPreset): boolean => {
+  const { presetId: _a, modifiedFrom: _am, ...one } = a.settings;
+  const { presetId: _b, modifiedFrom: _bm, ...other } = b.settings;
+  return (
+    JSON.stringify([one, a.curve ?? null]) ===
+    JSON.stringify([other, b.curve ?? null])
+  );
+};
+
 export const keepSoundDraft = async (
   name: string,
   profile: ISoundProfile,
@@ -161,7 +174,16 @@ export const keepSoundDraft = async (
   // The draft is in the list under its own id from the moment it was put
   // on; kept, it is that entry under a new one. Should it be gone - the
   // list was cleared from outside - the profile itself is saved instead.
+  // Kept already: the very sound, under one of the member's own presets.
+  // That one is played, and no second copy is made. Each press of Play this
+  // one and Keep on the same card used to add a preset - "(2)", "(3)", up
+  // to "(5)" (Ivan, 2026-12-09: "it keeps adding number").
+  const draft = findUserDspPreset(SOUND_DRAFT_ID);
+  const already = draft
+    ? readUserDspPresets().find((one) => sameKeptSound(one, draft))
+    : undefined;
   const saved =
+    already ??
     (await keepUserDspPresetAs(SOUND_DRAFT_ID, name)) ??
     (await addUserDspPreset(name, profile.settings, profile.curve));
   await putCurve(saved.id, profile.curve, layers);

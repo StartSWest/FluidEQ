@@ -791,6 +791,13 @@ const dsp = {
   'dsp.scope.rawSender': '正在傳送原始音訊。效果應用於接收 PC。',
   'tabs.dsp': 'DSP',
   'dsp.eqPresetGroup.mic': '麥克風',
+  'dsp.chainUpdate.button': '更新',
+  'dsp.chainUpdate.hint': '用目前播放的聲音更新 {name}',
+  'dsp.chainUpdate.title': '更新 {name}？',
+  'dsp.chainUpdate.body': '{name} 會變成目前播放的聲音，不再顯示為已修改。',
+  'dsp.chainUpdate.warning':
+    '它原有的內容會被取代。FluidEQ 內建的預設組永遠不會被更改。',
+  'dsp.chainUpdate.done': '已更新 {name}。',
 } satisfies Partial<Dictionary>;
 
 export default dsp;

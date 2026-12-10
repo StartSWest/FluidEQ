@@ -816,6 +816,14 @@ const dsp = {
     '원시 오디오가 전송되고 있습니다. 효과는 수신 PC에 적용됩니다.',
   'tabs.dsp': 'DSP',
   'dsp.eqPresetGroup.mic': '마이크',
+  'dsp.chainUpdate.button': '업데이트',
+  'dsp.chainUpdate.hint': '지금 재생 중인 소리로 {name}을(를) 업데이트합니다',
+  'dsp.chainUpdate.title': '{name}을(를) 업데이트할까요?',
+  'dsp.chainUpdate.body':
+    '{name}이(가) 지금 재생 중인 소리가 되고, 수정됨 표시가 사라집니다.',
+  'dsp.chainUpdate.warning':
+    '이전 내용은 대체됩니다. FluidEQ의 프리셋은 바뀌지 않습니다.',
+  'dsp.chainUpdate.done': '{name}을(를) 업데이트했습니다.',
 } satisfies Partial<Dictionary>;
 
 export default dsp;

@@ -846,6 +846,14 @@ const dsp = {
     'Передаётся необработанный звук. Эффекты применяются на принимающем ПК.',
   'tabs.dsp': 'DSP',
   'dsp.eqPresetGroup.mic': 'Микрофон',
+  'dsp.chainUpdate.button': 'Обновить',
+  'dsp.chainUpdate.hint': 'Обновить {name} звуком, который играет сейчас',
+  'dsp.chainUpdate.title': 'Обновить {name}?',
+  'dsp.chainUpdate.body':
+    '{name} станет звуком, который играет сейчас, и больше не будет помечен как изменённый.',
+  'dsp.chainUpdate.warning':
+    'Прежнее содержимое будет заменено. Собственные пресеты FluidEQ никогда не изменяются.',
+  'dsp.chainUpdate.done': '{name} обновлён.',
 };
 
 export default dsp;

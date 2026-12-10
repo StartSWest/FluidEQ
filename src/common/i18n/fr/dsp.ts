@@ -850,6 +850,15 @@ const dsp = {
     'Le son est envoyé sans traitement. Les effets sont appliqués sur le PC récepteur.',
   'tabs.dsp': 'DSP',
   'dsp.eqPresetGroup.mic': 'Micro',
+  'dsp.chainUpdate.button': 'Mettre à jour',
+  'dsp.chainUpdate.hint':
+    'Mettre à jour {name} avec le son qui joue maintenant',
+  'dsp.chainUpdate.title': 'Mettre à jour {name} ?',
+  'dsp.chainUpdate.body':
+    '{name} devient le son qui joue maintenant et n’apparaît plus comme modifié.',
+  'dsp.chainUpdate.warning':
+    'Son contenu précédent est remplacé. Les préréglages de FluidEQ ne sont jamais modifiés.',
+  'dsp.chainUpdate.done': '{name} mis à jour.',
 };
 
 export default dsp;

@@ -14,20 +14,6 @@ const soundChat = {
     'कोई ध्वनि बताइए। Claude उसे मापकर आपकी प्रोफ़ाइल बनाता है।',
   'soundChat.empty.body':
     'कोई गाना, कलाकार, शैली या बस शब्द: “मेटल, पर कम कर्कश”।',
-  'soundChat.empty.song': 'एक गाना',
-  'soundChat.empty.songHint': 'आपकी लाइब्रेरी से, पूरा मापा गया',
-  'soundChat.empty.songSay': 'इसे इस गाने जैसा बनाइए: ',
-  'soundChat.empty.artist': 'एक कलाकार',
-  'soundChat.empty.artistHint':
-    'आपकी लाइब्रेरी में उनके रिकॉर्ड, या उनके बारे में जो ज्ञात है',
-  'soundChat.empty.artistSay': 'इस कलाकार की शैली में: ',
-  'soundChat.empty.genre': 'एक शैली',
-  'soundChat.empty.genreHint': 'FluidEQ के शोध नोट्स से',
-  'soundChat.empty.genreSay': 'इस शैली के लिए प्रोफ़ाइल: ',
-  'soundChat.empty.live': 'जो अभी बज रहा है',
-  'soundChat.empty.liveHint': 'कोई भी प्रोग्राम। कुछ सेकंड सुनता है',
-  'soundChat.empty.liveSay':
-    'जो अभी बज रहा है उसे सुनिए और उसी के अनुसार ट्यून कीजिए।',
   'soundChat.placeholderFirst': 'कोई संदर्भ बताइए…',
   'soundChat.placeholder': 'कोई बदलाव माँगिए, या दूसरा संदर्भ बताइए',
   'soundChat.missingTitle': 'अपने AI से चैट करके अपनी ध्वनि ट्यून कीजिए',

@@ -8,6 +8,7 @@ import {
   albumStretch,
   pickAlbumSongs,
 } from '../../common/soundChat/soundAlbum';
+import { albumKeyOfPinId } from '../../common/soundChat/soundPins';
 import type {
   ISoundFigures,
   ISoundMeasureCard,
@@ -58,7 +59,9 @@ const createMeasureAlbum =
   }: ISoundAlbumToolDeps) =>
   async (args: Record<string, unknown>): Promise<IMcpToolResult> => {
     const found =
-      typeof args.album === 'string' ? album(args.album) : undefined;
+      typeof args.album === 'string'
+        ? album(albumKeyOfPinId(args.album.trim()))
+        : undefined;
     if (!found || found.tracks.length === 0) {
       return failed(
         'No album of the Library has that id. Use the id of an @album pin as it is; with none, find_tracks for its songs and measure_track one to three of them.',

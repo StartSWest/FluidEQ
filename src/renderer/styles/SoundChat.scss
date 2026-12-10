@@ -220,7 +220,7 @@ $sound-draft-ink: var(--dsp-applied);
 
   ul {
     display: grid;
-    gap: 6px;
+    gap: 4px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -232,7 +232,7 @@ $sound-draft-ink: var(--dsp-applied);
     gap: 10px;
     align-items: center;
     width: 100%;
-    padding: 8px 10px;
+    padding: 5px 10px;
     color: $text-primary;
     border: 1px solid $card-edge;
     border-radius: $radius-m;

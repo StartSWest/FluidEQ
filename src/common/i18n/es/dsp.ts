@@ -847,6 +847,14 @@ const dsp = {
     'Se envía audio sin procesar. Los efectos se aplican en el PC receptor.',
   'tabs.dsp': 'DSP',
   'dsp.eqPresetGroup.mic': 'Micrófono',
+  'dsp.chainUpdate.button': 'Actualizar',
+  'dsp.chainUpdate.hint': 'Actualiza {name} con el sonido que suena ahora',
+  'dsp.chainUpdate.title': '¿Actualizar {name}?',
+  'dsp.chainUpdate.body':
+    '{name} pasa a ser el sonido que suena ahora y deja de aparecer como modificado.',
+  'dsp.chainUpdate.warning':
+    'Lo que tenía antes se reemplaza. Los presets de FluidEQ nunca se cambian.',
+  'dsp.chainUpdate.done': '{name} actualizado.',
 };
 
 export default dsp;

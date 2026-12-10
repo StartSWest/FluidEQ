@@ -42,6 +42,13 @@ export interface ISoundProfile {
   name: string;
   settings: IDspSettings;
   curve?: IEqSettings;
+  /**
+   * The preset a draft is a changed version of, by its id; none on a new
+   * preset. What lets the next song of an album set to that preset keep the
+   * draft playing, the DSP page offer to update the preset with it, and a
+   * kept copy take the preset's name.
+   */
+  tunedFrom?: string;
 }
 
 /** The member's sound as it was before the chat's first draft. */
@@ -273,6 +280,10 @@ export const readSoundCard = (raw: unknown): TSoundCard | undefined => {
             name,
             settings: clampDspSettings(raw.profile.settings),
             ...(curve ? { curve } : {}),
+            ...(typeof raw.profile.tunedFrom === 'string' &&
+            raw.profile.tunedFrom.length <= 200
+              ? { tunedFrom: raw.profile.tunedFrom }
+              : {}),
           }
         : undefined;
     const checkTitle = check ? text(check.title, 120) : undefined;

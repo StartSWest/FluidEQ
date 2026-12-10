@@ -55,6 +55,10 @@ const bridge = () => window.electron?.ipcRenderer;
 
 export const readSoundChat = (): ISoundChatState => state;
 
+/** The preset the chat's draft is a changed version of, while it has one. */
+export const soundDraftOrigin = (): string | undefined =>
+  state.kept?.kind === 'draft' ? state.kept.profile.tunedFrom : undefined;
+
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => {

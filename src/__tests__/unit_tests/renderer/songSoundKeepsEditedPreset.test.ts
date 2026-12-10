@@ -129,6 +129,21 @@ describe('which rack is kept', () => {
     expect(playingPresetKept(songAsking(PRESET), true, playing)).toBe(playing);
   });
 
+  it('is the playing rack when it is a changed version of the asked preset', () => {
+    // Tune with AI's draft of the preset plays under an id of its own, and a
+    // rack changed by hand under none: either is still that preset, changed.
+    const draft = { ...playing, presetId: 'user-chain:tune-draft' };
+    expect(playingPresetKept(songAsking(PRESET), true, draft, PRESET)).toBe(
+      draft,
+    );
+    // The control: with no word of where it came from, the preset is loaded.
+    expect(playingPresetKept(songAsking(PRESET), true, draft)).toBe(undefined);
+    // A version of another preset gives way to the one the song asks for.
+    expect(playingPresetKept(songAsking(PRESET), true, draft, OTHER)).toBe(
+      undefined,
+    );
+  });
+
   it('is none for a hand-back, another preset, None, or a rack held off', () => {
     expect(playingPresetKept(songAsking(PRESET), false, playing)).toBe(
       undefined,

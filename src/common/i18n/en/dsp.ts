@@ -855,6 +855,14 @@ const dsp = {
     'Raw audio is being sent. Effects are applied on the receiving PC.',
   'tabs.dsp': 'DSP',
   'dsp.eqPresetGroup.mic': 'Microphone',
+  'dsp.chainUpdate.button': 'Update',
+  'dsp.chainUpdate.hint': 'Update {name} with the sound that is playing now',
+  'dsp.chainUpdate.title': 'Update {name}?',
+  'dsp.chainUpdate.body':
+    '{name} becomes the sound that is playing now, and stops reading as modified.',
+  'dsp.chainUpdate.warning':
+    'What it held before is replaced. FluidEQ’s own presets are never changed.',
+  'dsp.chainUpdate.done': 'Updated {name}.',
 };
 
 export default dsp;

@@ -841,6 +841,14 @@ const dsp = {
     'ऑडियो बिना प्रोसेसिंग भेजा जा रहा है। इफ़ेक्ट प्राप्त करने वाले पीसी पर लागू होते हैं।',
   'tabs.dsp': 'DSP',
   'dsp.eqPresetGroup.mic': 'माइक्रोफ़ोन',
+  'dsp.chainUpdate.button': 'अपडेट करें',
+  'dsp.chainUpdate.hint': 'अभी बज रही ध्वनि से {name} को अपडेट करें',
+  'dsp.chainUpdate.title': '{name} को अपडेट करें?',
+  'dsp.chainUpdate.body':
+    '{name} अभी बज रही ध्वनि बन जाएगा और संशोधित नहीं दिखेगा।',
+  'dsp.chainUpdate.warning':
+    'इसमें पहले जो था वह बदल जाएगा। FluidEQ के अपने प्रीसेट कभी नहीं बदलते।',
+  'dsp.chainUpdate.done': '{name} अपडेट हुआ।',
 };
 
 export default dsp;

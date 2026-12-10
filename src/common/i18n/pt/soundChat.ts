@@ -13,20 +13,6 @@ const soundChat = {
   'soundChat.empty.title': 'Diga um som. O Claude mede e cria o seu perfil.',
   'soundChat.empty.body':
     'Uma música, um artista, um gênero ou só palavras: “metal, mas menos áspero”.',
-  'soundChat.empty.song': 'Uma música',
-  'soundChat.empty.songHint': 'Da sua Biblioteca, medida inteira',
-  'soundChat.empty.songSay': 'Faça soar como a música ',
-  'soundChat.empty.artist': 'Um artista',
-  'soundChat.empty.artistHint':
-    'Os discos dele na sua Biblioteca, ou o que se sabe deles',
-  'soundChat.empty.artistSay': 'No estilo do artista ',
-  'soundChat.empty.genre': 'Um gênero',
-  'soundChat.empty.genreHint': 'Das notas de pesquisa do FluidEQ',
-  'soundChat.empty.genreSay': 'Um perfil para o gênero ',
-  'soundChat.empty.live': 'O que está tocando agora',
-  'soundChat.empty.liveHint': 'Qualquer programa. Escuta por alguns segundos',
-  'soundChat.empty.liveSay':
-    'Escute o que está tocando agora e ajuste para isso.',
   'soundChat.placeholderFirst': 'Diga uma referência…',
   'soundChat.placeholder': 'Peça uma mudança ou diga outra referência',
   'soundChat.missingTitle': 'Ajuste o seu som conversando com a sua IA',

@@ -12,6 +12,7 @@ import type { ILibraryAlbumItem } from '../../common/library/query';
 import type { ILibraryTrack } from '../../common/library/types';
 import type { ISongIdentity } from '../../common/songIdentity';
 import {
+  albumPinId,
   mentionAtEnd,
   pinKindsFor,
   withoutMention,
@@ -53,6 +54,8 @@ export interface ISoundPinPickerHandle {
   key(event: KeyboardEvent<HTMLTextAreaElement>): boolean;
   /** The Pin key: the kinds, with nothing typed. */
   open(): void;
+  /** One kind, asked for by name: its list, or its pin where it has none. */
+  pick(kind: TSoundPinKind): void;
 }
 
 const songName = (track: Pick<ILibraryTrack, 'title' | 'artist'>): string =>
@@ -204,6 +207,16 @@ export default function SoundPinPicker({
       setActive(0);
       setAsked(true);
     },
+    pick: (asked) => {
+      setShutOn(undefined);
+      setActive(0);
+      // With nothing playing there is nothing to pin: the list says so.
+      if (asked === 'playing' && !playingPin) {
+        setAsked(true);
+        return;
+      }
+      choose(asked);
+    },
     key: (event) => {
       if (!listing || kinds.length === 0) {
         return false;
@@ -284,7 +297,7 @@ export default function SoundPinPicker({
       pin: {
         kind: 'album' as const,
         name: album.artist ? `${album.title} — ${album.artist}` : album.title,
-        id: album.id,
+        id: albumPinId(album.id),
       },
     }));
   } else if (kind === 'preset' || kind === 'genre') {

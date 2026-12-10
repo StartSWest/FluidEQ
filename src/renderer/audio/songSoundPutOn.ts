@@ -31,6 +31,9 @@ import {
 } from '../dsp/dspPresetCatalog';
 import { type ISongSoundLending, applySongSound } from '../utils/songSoundApi';
 import songSoundOf from './songSoundOf';
+import { rackModifiedFrom } from '../../common/dsp/rackEdited';
+import { isSoundDraftId } from '../../common/soundChat/soundChat';
+import { soundDraftOrigin } from '../soundChat/soundChatStore';
 
 /**
  * Putting a song's sound on — main's bands, Tone and curve, and the window's
@@ -112,13 +115,29 @@ export const playingPresetKept = (
   sound: ISongSound,
   isLent: boolean,
   playing: IDspSettings,
+  /**
+   * The preset the rack playing is a changed version of, where it no longer
+   * carries that preset's id: a rack changed by hand (`rackModifiedFrom`),
+   * or Tune with AI's draft of it, which plays under an id of its own.
+   * Without it the next song of an album set to Boogie Disco put Boogie
+   * Disco back over "Boogie Disco (modified)" (Ivan, 2026-12-09: "when the
+   * new song is playing it restores the original preset needs to keep same
+   * modified version").
+   */
+  origin: string | undefined = undefined,
 ): IDspSettings | undefined =>
   isLent &&
   playing.enabled &&
   sound.presetId !== 'none' &&
-  playing.presetId === sound.presetId
+  (playing.presetId === sound.presetId || origin === sound.presetId)
     ? playing
     : undefined;
+
+/** What the rack playing is a changed version of, if it is one. */
+const originOf = (playing: IDspSettings): string | undefined =>
+  isSoundDraftId(playing.presetId)
+    ? soundDraftOrigin()
+    : rackModifiedFrom(playing);
 
 /**
  * A hand-back restores the exact borrowed rack, including manual changes,
@@ -136,7 +155,7 @@ export const putSongSoundOn = async (
   lending: ISongSoundLending = {},
 ): Promise<ISongSound | undefined> => {
   const playing = readDspSettings();
-  const keptRack = playingPresetKept(sound, isLent, playing);
+  const keptRack = playingPresetKept(sound, isLent, playing, originOf(playing));
   if (lending.asOwn) {
     const landed = await applySongSound(
       sound,
@@ -163,9 +182,12 @@ export const putSongSoundOn = async (
   // None, or a preset with no curve, takes a preset's curve away (`null`); a
   // hand-back main puts back from its loan, or a preset nobody can name,
   // leaves the voicing alone (`undefined`).
-  const curve = rack
-    ? (resolveDspPresetCurve(sound.presetId) ?? null)
-    : undefined;
+  // A draft kept playing keeps its own curve too: its tone is half of it.
+  const curveOf =
+    keptRack && isSoundDraftId(keptRack.presetId)
+      ? keptRack.presetId
+      : sound.presetId;
+  const curve = rack ? (resolveDspPresetCurve(curveOf) ?? null) : undefined;
   const landed = await applySongSound(
     sound,
     isLent,

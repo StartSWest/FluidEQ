@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import type { ErrorDescription } from '../../common/errors';
 import type { ISoundProfile } from '../../common/soundChat/soundChat';
+import { findUserDspPreset } from '../dsp/userDspPresets';
+import MenuIcon from '../icons/MenuIcon';
 import { useFluidEqLayers } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
 import {
@@ -82,8 +84,15 @@ export const useSoundDraftActions = () => {
         return;
       }
       run(async () => {
+        // A changed version of one of the member's own is kept under that
+        // preset's name, numbered like any copy: "Boogie Disco (2)". Under
+        // its draft's name it was "Boogie Disco (modified) (2)" the second
+        // time (Ivan, 2026-12-09: "which is confusing").
+        const own = kept.profile.tunedFrom
+          ? findUserDspPreset(kept.profile.tunedFrom)
+          : undefined;
         const preset = await keepSoundDraft(
-          kept.profile.name,
+          own?.name ?? kept.profile.name,
           kept.profile,
           layers,
         );
@@ -112,6 +121,7 @@ export function SoundDraftAgain({ profile }: { profile: ISoundProfile }) {
         disabled={working}
         onClick={() => playAgain(profile)}
       >
+        <MenuIcon name="play" />
         {t('soundChat.draft.playThis')}
       </button>
     </div>
@@ -146,15 +156,18 @@ export default function SoundDraftActions() {
           </button>
         ))}
       </div>
-      <span className="sound-card__spring" />
+      {/* One line: Bring back is its mark alone, named by its title, so
+          Before, Draft and Keep fit beside it at the panel's width (Ivan,
+          2026-12-09: "one line or so with icons"). */}
       <button
         type="button"
-        className="button small subtle"
+        className="button small subtle sound-card__mark"
+        aria-label={t('studioChat.bringBack')}
         title={t('soundChat.draft.bringBackHint')}
         disabled={working}
         onClick={bringBack}
       >
-        {t('studioChat.bringBack')}
+        <MenuIcon name="reset" />
       </button>
       <button
         type="button"
@@ -163,6 +176,7 @@ export default function SoundDraftActions() {
         disabled={working}
         onClick={keep}
       >
+        <MenuIcon name="save" />
         {t('soundChat.draft.keep')}
       </button>
     </div>

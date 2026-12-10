@@ -835,6 +835,14 @@ const dsp = {
     '未処理の音声を送信しています。エフェクトは受信側のPCで適用されます。',
   'tabs.dsp': 'DSP',
   'dsp.eqPresetGroup.mic': 'マイク',
+  'dsp.chainUpdate.button': '更新',
+  'dsp.chainUpdate.hint': '今再生中の音で {name} を更新します',
+  'dsp.chainUpdate.title': '{name} を更新しますか？',
+  'dsp.chainUpdate.body':
+    '{name} が今再生中の音になり、「変更済み」の表示が消えます。',
+  'dsp.chainUpdate.warning':
+    '以前の内容は置き換えられます。FluidEQ のプリセットは変更されません。',
+  'dsp.chainUpdate.done': '{name} を更新しました。',
 };
 
 export default dsp;

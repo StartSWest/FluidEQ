@@ -14,21 +14,6 @@ const soundChat = {
     'Nomina un suono. Claude lo misura e crea il tuo profilo.',
   'soundChat.empty.body':
     'Un brano, un artista, un genere o solo parole: «metal, ma meno aspro».',
-  'soundChat.empty.song': 'Un brano',
-  'soundChat.empty.songHint': 'Dalla tua Libreria, misurato per intero',
-  'soundChat.empty.songSay': 'Fallo suonare come il brano ',
-  'soundChat.empty.artist': 'Un artista',
-  'soundChat.empty.artistHint':
-    'I suoi dischi nella tua Libreria, o quello che se ne sa',
-  'soundChat.empty.artistSay': 'Nello stile dell’artista ',
-  'soundChat.empty.genre': 'Un genere',
-  'soundChat.empty.genreHint': 'Dalle note di ricerca di FluidEQ',
-  'soundChat.empty.genreSay': 'Un profilo per il genere ',
-  'soundChat.empty.live': 'Quello che suona ora',
-  'soundChat.empty.liveHint':
-    'Qualsiasi programma. Ascolta per qualche secondo',
-  'soundChat.empty.liveSay':
-    'Ascolta quello che suona ora e regola di conseguenza.',
   'soundChat.placeholderFirst': 'Nomina un riferimento…',
   'soundChat.placeholder': 'Chiedi una modifica o nomina un altro riferimento',
   'soundChat.missingTitle': 'Regola il tuo suono chattando con la tua IA',

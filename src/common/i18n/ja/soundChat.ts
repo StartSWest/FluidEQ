@@ -14,20 +14,6 @@ const soundChat = {
     '目指す音を伝えてください。Claude が測定してプロファイルを作ります。',
   'soundChat.empty.body':
     '曲、アーティスト、ジャンル、あるいは言葉だけでも。「メタル、でも刺さらない音」など。',
-  'soundChat.empty.song': '曲',
-  'soundChat.empty.songHint': 'ライブラリの曲を丸ごと測定',
-  'soundChat.empty.songSay': 'この曲のような音にして：',
-  'soundChat.empty.artist': 'アーティスト',
-  'soundChat.empty.artistHint':
-    'ライブラリにある作品、またはそのアーティストについて知られていること',
-  'soundChat.empty.artistSay': 'このアーティストのスタイルで：',
-  'soundChat.empty.genre': 'ジャンル',
-  'soundChat.empty.genreHint': 'FluidEQ のリサーチノートから',
-  'soundChat.empty.genreSay': 'このジャンル用のプロファイル：',
-  'soundChat.empty.live': '今再生中の音',
-  'soundChat.empty.liveHint': 'どのプログラムでも。数秒間聴きます',
-  'soundChat.empty.liveSay':
-    '今再生している音を聴いて、それに合わせて調整して。',
   'soundChat.placeholderFirst': '参考にしたい音を伝える…',
   'soundChat.placeholder': '変更を頼むか、別の参考を伝える',
   'soundChat.missingTitle': 'AI とチャットして音を調整',

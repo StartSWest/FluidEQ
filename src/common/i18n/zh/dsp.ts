@@ -809,6 +809,13 @@ const dsp = {
   'dsp.scope.rawSender': '正在发送未经处理的音频。效果在接收电脑上应用。',
   'tabs.dsp': 'DSP',
   'dsp.eqPresetGroup.mic': '麦克风',
+  'dsp.chainUpdate.button': '更新',
+  'dsp.chainUpdate.hint': '用当前播放的声音更新 {name}',
+  'dsp.chainUpdate.title': '更新 {name}？',
+  'dsp.chainUpdate.body': '{name} 将变为当前播放的声音，不再显示为已修改。',
+  'dsp.chainUpdate.warning':
+    '它原有的内容会被替换。FluidEQ 自带的预设永远不会被更改。',
+  'dsp.chainUpdate.done': '已更新 {name}。',
 };
 
 export default dsp;

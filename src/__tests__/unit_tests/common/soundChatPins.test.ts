@@ -13,6 +13,8 @@ import {
   withPins,
   withoutMention,
   isPinnedSong,
+  albumPinId,
+  albumKeyOfPinId,
 } from 'common/soundChat/soundPins';
 
 describe('an @ in the box', () => {
@@ -118,5 +120,26 @@ describe('a reference stays the thing that was pinned', () => {
       true,
     );
     expect(isPinnedSong('', { title: 'Peg' })).toBe(false);
+  });
+});
+
+describe('an album pinned by its id', () => {
+  it('travels whole, whatever its name is made of', () => {
+    // The Library's key: the album and its artist with a separator between.
+    const key = `the very best of earth, wind & fire (remastered)${String.fromCharCode(31)}earth, wind & fire`;
+    const word = albumPinId(key);
+    expect(word).toMatch(/^x[0-9a-f]+$/);
+    expect(pinsLine([{ kind: 'album', name: 'The Very Best', id: word }])).toBe(
+      `@album "The Very Best" id:${word}`,
+    );
+    expect(albumKeyOfPinId(word)).toBe(key);
+    expect(albumKeyOfPinId(albumPinId('ひまわり 2020'))).toBe('ひまわり 2020');
+    // The control: written into the line as it is, the key lost its
+    // spaces, its punctuation and its separator, and named no album.
+    expect(pinsLine([{ kind: 'album', name: 'A', id: key }])).not.toContain(
+      'earth, wind',
+    );
+    // Anything that is not such a word is taken as it came.
+    expect(albumKeyOfPinId('plain-id')).toBe('plain-id');
   });
 });

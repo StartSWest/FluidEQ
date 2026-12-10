@@ -21,6 +21,7 @@ import { exportDspChainPreset } from '../utils/equalizerApi';
 import RichPick from '../widgets/RichPick';
 import DspBarIcon from './DspBarIcon';
 import DspPresetImportDialog from './DspPresetImportDialog';
+import DspChainUpdate from './DspChainUpdate';
 import DspPresetSaveDialog from './DspPresetSaveDialog';
 import GenreNotesPreview from './GenreNotesPreview';
 import { InfoMark } from './GenreNotesParts';
@@ -347,6 +348,17 @@ const DspChainPresetBar = ({
           <DspBarIcon name="save" />
           {t('dsp.eqSave.save')}
         </button>
+        <DspChainUpdate
+          settings={settings}
+          heardCurve={heardCurve}
+          disabled={disabled || selecting}
+          onUpdated={(saved) => {
+            refreshUserPresets();
+            selectPreset(saved.id);
+            setNotice(t('dsp.chainUpdate.done', { name: saved.name }));
+          }}
+          onError={setGlobalError}
+        />
         <button
           type="button"
           className="button small subtle"

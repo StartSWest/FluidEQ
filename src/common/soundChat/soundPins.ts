@@ -168,3 +168,28 @@ export const pinKindsFor = (word: string): TSoundPinKind[] =>
     (kind) =>
       word === '' || ALIASES[kind].some((alias) => alias.startsWith(word)),
   );
+
+/**
+ * An album's id as one word of the pins' line. The Library's key for an
+ * album is its name and its artist's with a separator between them: spaces,
+ * punctuation, any script. Written into the line as it is, it was cut down
+ * to its letters by `idWord`, and measure_album was handed a key no album
+ * has (Ivan's first album, 2026-12-09: the assistant "didn't recognise the
+ * album's ID" and measured seven songs one by one). It travels as the hex of
+ * its UTF-8 bytes behind an `x`, which is a word in any line.
+ */
+export const albumPinId = (key: string): string =>
+  `x${Array.from(new TextEncoder().encode(key), (byte) =>
+    byte.toString(16).padStart(2, '0'),
+  ).join('')}`;
+
+/** The Library's key back from `albumPinId`; anything else as it came. */
+export const albumKeyOfPinId = (id: string): string => {
+  if (!/^x(?:[0-9a-f]{2})+$/.test(id)) {
+    return id;
+  }
+  const bytes = new Uint8Array(
+    (id.slice(1).match(/../g) ?? []).map((pair) => parseInt(pair, 16)),
+  );
+  return new TextDecoder().decode(bytes);
+};

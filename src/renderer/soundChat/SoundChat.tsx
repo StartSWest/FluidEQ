@@ -123,7 +123,7 @@ export default function SoundChat() {
             onRestore={restoreStudioChatVersion}
           />
         ) : (
-          <SoundChatEmpty onPick={setDraft} />
+          <SoundChatEmpty onKind={(kind) => picker.current?.pick(kind)} />
         )}
         <SoundProgressLine />
         {ask && ask.projectId === SOUND_CHAT_KEY && (

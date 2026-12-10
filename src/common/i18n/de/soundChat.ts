@@ -14,20 +14,6 @@ const soundChat = {
     'Nennen Sie einen Klang. Claude misst ihn und erstellt Ihr Profil.',
   'soundChat.empty.body':
     'Ein Song, ein Künstler, ein Genre oder einfach Worte: „Metal, aber weniger scharf“.',
-  'soundChat.empty.song': 'Ein Song',
-  'soundChat.empty.songHint': 'Aus Ihrer Bibliothek, vollständig gemessen',
-  'soundChat.empty.songSay': 'Lass es klingen wie den Song ',
-  'soundChat.empty.artist': 'Ein Künstler',
-  'soundChat.empty.artistHint':
-    'Seine Aufnahmen in Ihrer Bibliothek oder was über sie bekannt ist',
-  'soundChat.empty.artistSay': 'Im Stil des Künstlers ',
-  'soundChat.empty.genre': 'Ein Genre',
-  'soundChat.empty.genreHint': 'Aus den Recherchenotizen von FluidEQ',
-  'soundChat.empty.genreSay': 'Ein Profil für das Genre ',
-  'soundChat.empty.live': 'Was gerade läuft',
-  'soundChat.empty.liveHint': 'Jedes Programm. Hört einige Sekunden zu',
-  'soundChat.empty.liveSay':
-    'Hör dir an, was gerade läuft, und stimme darauf ab.',
   'soundChat.placeholderFirst': 'Nennen Sie eine Referenz…',
   'soundChat.placeholder':
     'Bitten Sie um eine Änderung oder nennen Sie eine andere Referenz',

@@ -1,8 +1,12 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type { TranslationKey } from '../../common/i18n/en';
-import MenuIcon, { type MenuIconName } from '../icons/MenuIcon';
+import MenuIcon from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
+import {
+  SOUND_PIN_KINDS,
+  type TSoundPinKind,
+} from '../../common/soundChat/soundPins';
+import { SOUND_PIN_KIND_ROWS } from './soundPinKinds';
 import { cancelSoundListening } from './SoundChatResponder';
 import { cancelSoundMeasure, useSoundChat } from './soundChatStore';
 import { useSoundDraftActions } from './SoundDraftActions';
@@ -104,55 +108,33 @@ export function SoundProgressLine() {
   );
 }
 
-const WAYS: readonly {
-  icon: MenuIconName;
-  title: TranslationKey;
-  hint: TranslationKey;
-  say: TranslationKey;
-}[] = [
-  {
-    icon: 'song',
-    title: 'soundChat.empty.song',
-    hint: 'soundChat.empty.songHint',
-    say: 'soundChat.empty.songSay',
-  },
-  {
-    icon: 'artist',
-    title: 'soundChat.empty.artist',
-    hint: 'soundChat.empty.artistHint',
-    say: 'soundChat.empty.artistSay',
-  },
-  {
-    icon: 'genre',
-    title: 'soundChat.empty.genre',
-    hint: 'soundChat.empty.genreHint',
-    say: 'soundChat.empty.genreSay',
-  },
-  {
-    icon: 'waveform',
-    title: 'soundChat.empty.live',
-    hint: 'soundChat.empty.liveHint',
-    say: 'soundChat.empty.liveSay',
-  },
-];
-
-/** The chat before its first message: four ways to name a reference. */
-export function SoundChatEmpty({ onPick }: { onPick: (say: string) => void }) {
+/**
+ * The chat before its first message: every kind of reference, the very ones
+ * the pin list holds, each opening that list on its kind (Ivan, 2026-12-09:
+ * "complete the options on top to match the card below"). It was four ways
+ * of its own that wrote a sentence into the box, while the list under it
+ * offered seven others.
+ */
+export function SoundChatEmpty({
+  onKind,
+}: {
+  onKind: (kind: TSoundPinKind) => void;
+}) {
   const { t } = useTranslation();
   return (
     <div className="sound-chat__empty">
       <h3>{t('soundChat.empty.title')}</h3>
       <p>{t('soundChat.empty.body')}</p>
       <ul>
-        {WAYS.map((way) => (
-          <li key={way.title}>
-            <button type="button" onClick={() => onPick(t(way.say))}>
+        {SOUND_PIN_KINDS.map((kind) => (
+          <li key={kind}>
+            <button type="button" onClick={() => onKind(kind)}>
               <span className="sound-chat__way-mark" aria-hidden="true">
-                <MenuIcon name={way.icon} />
+                <MenuIcon name={SOUND_PIN_KIND_ROWS[kind].icon} />
               </span>
               <span>
-                <strong>{t(way.title)}</strong>
-                <small>{t(way.hint)}</small>
+                <strong>{t(SOUND_PIN_KIND_ROWS[kind].label)}</strong>
+                <small>{t(SOUND_PIN_KIND_ROWS[kind].hint)}</small>
               </span>
             </button>
           </li>
