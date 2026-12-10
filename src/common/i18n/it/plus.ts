@@ -55,6 +55,7 @@ const plus = {
     'Questo account non è autorizzato a caricare queste scene.',
   'plus.gallery.retry': 'Riprova',
 
+  'plus.category.spectrums': 'Spettri audio',
   'plus.category.nature': 'Natura',
   'plus.category.cities': 'Città',
   'plus.category.space': 'Spazio',

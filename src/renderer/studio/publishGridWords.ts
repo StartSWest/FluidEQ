@@ -38,11 +38,31 @@ import signedTick from '../graph/signedTick';
 
 type TTranslate = (key: TranslationKey, vars?: TranslateVars) => string;
 
-/** The case the dialog shows. */
+/** How many octaves a case's plot spans. */
+const octavesOf = ({ case: { range } }: IGridCaseVerdict) =>
+  Math.log2(range[1] / range[0]);
+
+/**
+ * The case the dialog shows: the first that failed, or, when every case
+ * passed, the graph at its widest span, whose ruler has every tone on it -
+ * the two past 20 Hz and 20 kHz included, which the sentence under it says
+ * the scene reaches and the graph's own span leaves one of out. Of two as
+ * wide, the one measured for heights, which the dB strip needs.
+ */
 export const shownCase = (
   verdict: IGridVerdict,
 ): IGridCaseVerdict | undefined =>
-  verdict.cases.find(({ ok }) => !ok) ?? verdict.cases[0];
+  verdict.cases.find(({ ok }) => !ok) ??
+  verdict.cases.reduce<IGridCaseVerdict | undefined>(
+    (widest, each) =>
+      each.case.shape === 'graph' &&
+      each.heights &&
+      (!widest || octavesOf(each) > octavesOf(widest))
+        ? each
+        : widest,
+    undefined,
+  ) ??
+  verdict.cases[0];
 
 /** As the graph names its own lines: "50", "1k", "10k". */
 export const hzName = (hz: number) => d3.format('~s')(hz);

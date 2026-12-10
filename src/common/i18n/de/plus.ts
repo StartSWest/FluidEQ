@@ -58,6 +58,7 @@ const plus = {
     'Dieses Konto hat keine Berechtigung, diese Szenen zu laden.',
   'plus.gallery.retry': 'Erneut versuchen',
 
+  'plus.category.spectrums': 'Spektren',
   'plus.category.nature': 'Natur',
   'plus.category.cities': 'Städte',
   'plus.category.space': 'Weltraum',

@@ -56,6 +56,7 @@ const plus = {
   'plus.gallery.moreError':
     '더 많은 장면을 로드할 수 없습니다. 다시 시도해 보세요.',
   'plus.gallery.retry': '다시 시도',
+  'plus.category.spectrums': '스펙트럼',
   'plus.category.nature': '자연',
   'plus.category.cities': '도시',
   'plus.category.space': '공간',
@@ -63,7 +64,7 @@ const plus = {
   'plus.category.fire-light': '불과 빛',
   'plus.category.retro-games': '레트로 게임',
   'plus.category.animals': '동물',
-  'plus.category.abstract': '초록',
+  'plus.category.abstract': '추상',
   'plus.category.worlds-3d': '3D 세계',
   'plus.card.by': '작성자: {name}',
   'plus.card.byYou': '당신에 의해',

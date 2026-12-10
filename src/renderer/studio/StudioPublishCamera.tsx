@@ -7,6 +7,7 @@ import {
   type MutableRefObject,
   type RefObject,
 } from 'react';
+import { COMPACT_PLAYER_COVERED_SHARE } from 'common/stageShapes';
 import { createPortal } from 'react-dom';
 import { SCENE_DAYLIGHT_MIN } from 'common/sceneDaylight';
 import type { IScenePack } from 'common/scenePacks';
@@ -326,6 +327,12 @@ export default function StudioPublishCamera({
                 onTrouble={stageTrouble}
                 onDrawn={onDrawn}
                 shapeFrame={shapeFrame}
+                // The player's transport stands over the foot of its picture:
+                // the band stands on it there, as the amp and the Studio's
+                // stage draw it.
+                coveredShare={
+                  shape === 'amp' ? COMPACT_PLAYER_COVERED_SHARE : undefined
+                }
                 tuning={tuning}
                 daylight={readDaylight}
               />

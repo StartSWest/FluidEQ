@@ -53,6 +53,7 @@ const plus = {
     'इस खाते को ये सीन लोड करने की अनुमति नहीं है।',
   'plus.gallery.retry': 'फिर कोशिश करें',
 
+  'plus.category.spectrums': 'स्पेक्ट्रम',
   'plus.category.nature': 'प्रकृति',
   'plus.category.cities': 'शहर',
   'plus.category.space': 'अंतरिक्ष',

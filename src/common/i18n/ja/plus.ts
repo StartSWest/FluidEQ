@@ -56,6 +56,7 @@ const plus = {
     'このアカウントには、これらのシーンを読み込む権限がありません。',
   'plus.gallery.retry': '再試行',
 
+  'plus.category.spectrums': 'スペクトラム',
   'plus.category.nature': '自然',
   'plus.category.cities': '都市',
   'plus.category.space': '宇宙',

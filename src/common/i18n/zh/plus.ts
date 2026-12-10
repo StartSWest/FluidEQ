@@ -48,6 +48,7 @@ const plus = {
   'plus.gallery.error.forbidden': '此账户无权加载这些场景。',
   'plus.gallery.retry': '重试',
 
+  'plus.category.spectrums': '频谱',
   'plus.category.nature': '自然',
   'plus.category.cities': '城市',
   'plus.category.space': '太空',

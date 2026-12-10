@@ -57,6 +57,7 @@ const plus = {
     'This account does not have permission to load these scenes.',
   'plus.gallery.retry': 'Try again',
 
+  'plus.category.spectrums': 'Spectrums',
   'plus.category.nature': 'Nature',
   'plus.category.cities': 'Cities',
   'plus.category.space': 'Space',

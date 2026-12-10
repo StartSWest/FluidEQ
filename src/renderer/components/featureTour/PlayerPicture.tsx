@@ -195,8 +195,14 @@ const PictureDock = ({ picture }: { picture: TPlayerPicture }) => {
         </span>
       </div>
       <div className="player-dock__keys">
-        {key('previous', t('library.previous'))}
-        {key('back5', t('library.back5'))}
+        {/* Three columns, as the dock's are: play in the middle, a side on
+            each hand. Laid in one row they filled the grid's three columns
+            and the last three keys fell to a second line. */}
+        <span className="player-dock__side is-before">
+          <span className="player-dock__slot" />
+          {key('previous', t('library.previous'))}
+          {key('back5', t('library.back5'))}
+        </span>
         <button
           type="button"
           className="player-dock__play"
@@ -204,9 +210,11 @@ const PictureDock = ({ picture }: { picture: TPlayerPicture }) => {
         >
           <PlayerIcon name="pause" />
         </button>
-        {key('forward5', t('library.forward5'))}
-        {key('next', t('library.next'))}
-        {key('stop', t('library.stop'))}
+        <span className="player-dock__side is-after">
+          {key('forward5', t('library.forward5'))}
+          {key('next', t('library.next'))}
+          {key('stop', t('library.stop'))}
+        </span>
       </div>
       <div className="player-dock__row">
         <div className="player-volume">

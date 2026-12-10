@@ -56,6 +56,7 @@ const plus = {
     'Esta cuenta no tiene permiso para cargar estas escenas.',
   'plus.gallery.retry': 'Reintentar',
 
+  'plus.category.spectrums': 'Espectros de audio',
   'plus.category.nature': 'Naturaleza',
   'plus.category.cities': 'Ciudades',
   'plus.category.space': 'Espacio',

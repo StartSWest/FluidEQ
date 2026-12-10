@@ -15,6 +15,8 @@ import type { TPickerPlace } from './lookPickerFilter';
  * shelves. None of them had a picture before: they were words on pills.
  */
 const CATEGORY_PATHS: Record<TPlusCategory, string> = {
+  spectrums:
+    'M1 11.5c2 0 1.8-7 3.5-7s1.6 5 3.2 5 1.8-7.5 3.6-7.5 1.6 7.5 3.7 8M1 14.5h14',
   nature: 'M8 14c0-5 3-9 7-11-1 6-3 9-7 11zM8 14C6 11 3 10 1 10c2 3 4 4 7 4z',
   cities: 'M2 14V7h4v7M6 14V3h5v11M11 14V8h3v6M1 14h14',
   space:
@@ -48,6 +50,7 @@ const GLYPHS: Record<TPickerPlace, { menu: MenuIconName } | { path: string }> =
     fills: { menu: 'graph' },
     bars: { menu: 'eqBars' },
     points: { menu: 'eqBars' },
+    spectrums: { path: CATEGORY_PATHS.spectrums },
     nature: { path: CATEGORY_PATHS.nature },
     cities: { path: CATEGORY_PATHS.cities },
     space: { path: CATEGORY_PATHS.space },

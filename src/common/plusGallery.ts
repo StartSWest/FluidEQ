@@ -49,10 +49,11 @@ export const likedSceneOf = (lookId: string): IMemberLookRef | undefined =>
 
 /**
  * The categories a member files a scene under, in the order they are offered.
- * The server holds the same list (`gallery_categories()` in migration 0012 and
+ * The server holds the same list (`gallery_categories()`, 0012 and 0151, and
  * `publish-member-scene`); a new one is added to all three in one release.
  */
 export const PLUS_CATEGORIES = [
+  'spectrums',
   'nature',
   'cities',
   'space',
@@ -338,6 +339,18 @@ export const readSecondCategory = (
 ): { category2?: TPlusCategory } =>
   isPlusCategory(value) && value !== first ? { category2: value } : {};
 
+/**
+ * A row's category, filed as abstract where it is one this app does not know:
+ * a category added since (`spectrums` was the first) used to cost the row, so
+ * a scene filed under it was in nobody's gallery until they updated.
+ */
+const readCategory = (value: unknown): TPlusCategory | undefined => {
+  if (isPlusCategory(value)) {
+    return value;
+  }
+  return typeof value === 'string' && value !== '' ? 'abstract' : undefined;
+};
+
 /** A maker's display name as a row carries it: cleaned and bounded, or null. */
 export const readAuthorName = (value: unknown): string | null =>
   sanitizeDisplayText(value)?.slice(0, MAX_AUTHOR_NAME) || null;
@@ -374,6 +387,7 @@ export const parseGalleryRow = (value: unknown): IGalleryScene | undefined => {
   const likes = readCount(value.likes);
   const likesWeek = readCount(value.likes_week);
   const adds = readCount(value.adds);
+  const category = readCategory(value.category);
   const updatedAt = readDate(value.updated_at);
   // Read as the pack's own is, so the card and the scene agree on whether it
   // moves; a value that lets the camera move nowhere is no camera.
@@ -386,7 +400,7 @@ export const parseGalleryRow = (value: unknown): IGalleryScene | undefined => {
     likesWeek === undefined ||
     adds === undefined ||
     !updatedAt ||
-    !isPlusCategory(value.category)
+    !category
   ) {
     return undefined;
   }
@@ -403,8 +417,8 @@ export const parseGalleryRow = (value: unknown): IGalleryScene | undefined => {
         ? 'fluideq'
         : readAuthorHandle(value.author_handle),
     version,
-    category: value.category,
-    ...readSecondCategory(value.category2, value.category),
+    category,
+    ...readSecondCategory(value.category2, category),
     names,
     swatch,
     hasPhoto: value.has_photo === true,
@@ -502,6 +516,7 @@ export const parsePublishedRow = (
   const version = readCount(value.version);
   const likes = readCount(value.likes);
   const adds = readCount(value.adds);
+  const category = readCategory(value.category);
   const publishedAt = readDate(value.published_at);
   const updatedAt = readDate(value.updated_at);
   if (
@@ -513,15 +528,15 @@ export const parsePublishedRow = (
     adds === undefined ||
     !publishedAt ||
     !updatedAt ||
-    !isPlusCategory(value.category)
+    !category
   ) {
     return undefined;
   }
   return {
     sceneId,
     version,
-    category: value.category,
-    ...readSecondCategory(value.category2, value.category),
+    category,
+    ...readSecondCategory(value.category2, category),
     names,
     swatch,
     likes,

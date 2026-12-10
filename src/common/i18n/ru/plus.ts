@@ -54,6 +54,7 @@ const plus = {
     'У этого аккаунта нет разрешения на загрузку этих сцен.',
   'plus.gallery.retry': 'Повторить',
 
+  'plus.category.spectrums': 'Спектры',
   'plus.category.nature': 'Природа',
   'plus.category.cities': 'Города',
   'plus.category.space': 'Космос',

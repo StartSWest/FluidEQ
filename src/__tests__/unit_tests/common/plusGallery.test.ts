@@ -78,7 +78,7 @@ describe('a gallery row', () => {
   });
 
   it.each([
-    ['a category not on the list', { category: 'weapons' }],
+    ['no category', { category: '' }],
     ['a swatch that is not colours', { swatch: ['red', 'blue'] }],
     ['a swatch of one colour', { swatch: ['#000000'] }],
     ['no English name', { names: { es: 'Ciudad' } }],
@@ -89,6 +89,17 @@ describe('a gallery row', () => {
     ['no version', { version: 0 }],
   ])('drops a row with %s', (_label, over) => {
     expect(parseGalleryRow(row(over))).toBeUndefined();
+  });
+
+  it('files a category newer than this app under abstract, never losing the scene', () => {
+    // `spectrums` came after the first eight (2026-12-10), and an app that
+    // dropped the row would have shown nobody the scene until they updated.
+    expect(parseGalleryRow(row({ category: 'newer' }))?.category).toBe(
+      'abstract',
+    );
+    expect(parseGalleryRow(row({ category: 'spectrums' }))?.category).toBe(
+      'spectrums',
+    );
   });
 
   it('cleans every name and drops the ones that do not fit', () => {
