@@ -29,6 +29,7 @@ const smartPreset = {
   'smartPreset.measured.songs': '{count} de {total} canciones',
   'smartPreset.style.label': 'Estilo',
   'smartPreset.style.none': 'Sin estilo',
+  'smartPreset.style.noneHint': 'Hecho solo con la medición',
   'smartPreset.style.hint': 'El preset de género del que parte este',
   'smartPreset.style.fromTags': 'Leído de las etiquetas del disco',
   'smartPreset.style.fromYou': 'Elegido por ti',

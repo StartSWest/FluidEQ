@@ -140,13 +140,19 @@ const SmartEqRunner = () => {
     if (!ask) {
       return;
     }
-    await ensureUserDspPresetsLoaded();
-
     // The record, measured - or the one already measured, made again.
     let run: ISmartRun;
     if (ask.what === 'new') {
+      // Said before anything is waited for: the press shows from its first
+      // moment, and a failure on the way has a run to be told on. Set after
+      // the presets were read, a failed read left the pane as if nothing had
+      // been pressed.
       run = { subject: ask.subject, phase: 'measuring', retouch: {} };
       setSmartRun(run);
+      await ensureUserDspPresetsLoaded();
+      if (!isMine()) {
+        return;
+      }
       const measured = await bridge()?.smartEqMeasure?.(ask.subject.reference);
       if (!isMine()) {
         return;
@@ -182,6 +188,7 @@ const SmartEqRunner = () => {
       if (!was?.measured) {
         return;
       }
+      await ensureUserDspPresetsLoaded();
       // The draft made before stays on its card until the next one plays.
       const { failure: _failure, ...kept } = was;
       run = {

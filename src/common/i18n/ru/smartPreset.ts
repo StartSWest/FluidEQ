@@ -28,6 +28,7 @@ const smartPreset = {
   'smartPreset.measured.songs': '{count} из {total} песен',
   'smartPreset.style.label': 'Стиль',
   'smartPreset.style.none': 'Без стиля',
+  'smartPreset.style.noneHint': 'Создан только по измерению',
   'smartPreset.style.hint': 'Жанровый пресет, от которого он отталкивается',
   'smartPreset.style.fromTags': 'Прочитан из тегов записи',
   'smartPreset.style.fromYou': 'Выбран вами',

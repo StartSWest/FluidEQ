@@ -171,6 +171,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
   min-width: 0;
 }
 
+// The style's list (portalled, so named by its own class): a name keeps to
+// one line and is cut with an ellipsis where it is ever longer than its row.
+.smart-eq-style-menu .rich-pick__item strong {
+  @include truncate;
+}
+
 .smart-eq__note,
 .smart-eq__fine {
   margin: 0;

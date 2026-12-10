@@ -28,6 +28,7 @@ const smartPreset = {
   'smartPreset.measured.songs': '{total}곡 중 {count}곡',
   'smartPreset.style.label': '스타일',
   'smartPreset.style.none': '스타일 없음',
+  'smartPreset.style.noneHint': '측정만으로 만듦',
   'smartPreset.style.hint': '이 프리셋의 바탕이 되는 장르 프리셋',
   'smartPreset.style.fromTags': '음반의 태그에서 읽음',
   'smartPreset.style.fromYou': '직접 선택함',

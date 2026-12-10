@@ -29,6 +29,7 @@ const smartPreset = {
   'smartPreset.measured.songs': '{count} chansons sur {total}',
   'smartPreset.style.label': 'Style',
   'smartPreset.style.none': 'Aucun style',
+  'smartPreset.style.noneHint': 'Fait à partir de la mesure seule',
   'smartPreset.style.hint': 'Le préréglage de genre dont celui-ci part',
   'smartPreset.style.fromTags': 'Lu dans les étiquettes du disque',
   'smartPreset.style.fromYou': 'Choisi par vous',

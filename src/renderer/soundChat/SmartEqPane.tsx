@@ -5,8 +5,9 @@ import type { TranslationKey } from '../../common/i18n/en';
 import type { ISmartRetouch } from '../../common/smartPreset/smartPreset';
 import type { TSmartFailure } from '../../common/smartPreset/smartRun';
 import { useNowPlayingIdentity } from '../audio/nowPlayingIdentity';
-import { dspPresetName } from '../dsp/dspPresetCatalog';
+import { dspPresetName, dspPresetRowHint } from '../dsp/dspPresetCatalog';
 import MenuIcon from '../icons/MenuIcon';
+import VoicingIcon from '../icons/VoicingIcon';
 import { useTranslation } from '../utils/I18nContext';
 import RichPick from '../widgets/RichPick';
 import {
@@ -148,21 +149,27 @@ function Progress({ run }: { run: ISmartRun }) {
 function Controls({ run }: { run: ISmartRun }) {
   const { t } = useTranslation();
   const isWorking = run.phase !== 'done';
+  // Each row with its mark, as every list of presets has: the row is laid
+  // out mark first, and a row given none put its name in the mark's 18px,
+  // where "Smooth Jazz" broke onto two lines (Ivan, 2026-12-10: "fix so it
+  // is one line").
   const entries = [
     {
       id: '',
       name: t('smartPreset.style.none'),
-      hint: '',
+      hint: t('smartPreset.style.noneHint'),
       group: '',
-      icon: null,
+      icon: <VoicingIcon className="rich-pick__glyph" />,
     },
     ...DSP_PRESETS.filter((preset) => preset.group === 'genre').map(
       (preset) => ({
         id: preset.id,
         name: dspPresetName(preset, t),
-        hint: '',
+        hint: dspPresetRowHint(preset, t),
         group: 'genre',
-        icon: null,
+        icon: (
+          <VoicingIcon profileId={preset.id} className="rich-pick__glyph" />
+        ),
       }),
     ),
   ];
@@ -184,9 +191,10 @@ function Controls({ run }: { run: ISmartRun }) {
           placeholder={t('smartPreset.style.none')}
           triggerAriaLabel={t('smartPreset.style.label')}
           triggerTitle={t('smartPreset.style.hint')}
-          placeholderIcon={null}
+          placeholderIcon={<VoicingIcon className="rich-pick__glyph" />}
           disabled={isWorking}
           className="smart-eq__style"
+          menuClassName="smart-eq-style-menu"
         />
         <small>{t(from)}</small>
       </div>

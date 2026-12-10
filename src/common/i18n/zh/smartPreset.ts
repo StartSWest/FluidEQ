@@ -27,6 +27,7 @@ const smartPreset = {
   'smartPreset.measured.songs': '{total} 首中的 {count} 首',
   'smartPreset.style.label': '风格',
   'smartPreset.style.none': '无风格',
+  'smartPreset.style.noneHint': '仅根据测量制作',
   'smartPreset.style.hint': '这个预设所依据的流派预设',
   'smartPreset.style.fromTags': '读取自唱片的标签',
   'smartPreset.style.fromYou': '由你选择',

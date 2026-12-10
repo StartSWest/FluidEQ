@@ -29,6 +29,7 @@ const smartPreset = {
   'smartPreset.measured.songs': '{total} में से {count} गाने',
   'smartPreset.style.label': 'शैली',
   'smartPreset.style.none': 'कोई शैली नहीं',
+  'smartPreset.style.noneHint': 'केवल माप से बना',
   'smartPreset.style.hint': 'वह शैली प्रीसेट जिससे यह शुरू होता है',
   'smartPreset.style.fromTags': 'रिकॉर्ड के टैग से पढ़ी गई',
   'smartPreset.style.fromYou': 'आपकी चुनी हुई',

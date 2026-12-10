@@ -28,6 +28,7 @@ const smartPreset = {
   'smartPreset.measured.songs': '{total} 曲中 {count} 曲',
   'smartPreset.style.label': 'スタイル',
   'smartPreset.style.none': 'スタイルなし',
+  'smartPreset.style.noneHint': '測定だけで作成',
   'smartPreset.style.hint': 'このプリセットの出発点になるジャンルプリセット',
   'smartPreset.style.fromTags': 'レコードのタグから読み取り',
   'smartPreset.style.fromYou': 'あなたが選択',
