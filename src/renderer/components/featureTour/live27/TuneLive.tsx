@@ -14,6 +14,7 @@ import type {
   TStudioChatEntry,
 } from '../../../../common/studioChat';
 import Glyph from '../../../community/Glyph';
+import MenuIcon from '../../../icons/MenuIcon';
 import { EffortDots, ModelPick } from '../../../help/live/chatBoxFigures';
 import StudioChatThread from '../../../studio/chat/StudioChatThread';
 import { useTranslation } from '../../../utils/I18nContext';
@@ -230,12 +231,19 @@ export default function TuneLive() {
               <span className="sound-chat__draft-name">{SONG}</span>
             </p>
             <small>{t('soundChat.draft.note')}</small>
-            <button type="button" className="button small subtle">
-              {t('studioChat.bringBack')}
-            </button>
-            <button type="button" className="button small">
-              {t('soundChat.draft.keep')}
-            </button>
+            <div className="sound-chat__draft-keys">
+              <button type="button" className="button small subtle">
+                <MenuIcon name="reset" />
+                {t('studioChat.bringBack')}
+              </button>
+              <button
+                type="button"
+                className="button small sound-chat__draft-keep"
+              >
+                <MenuIcon name="save" />
+                {t('soundChat.draft.keep')}
+              </button>
+            </div>
           </div>
         )}
         <StudioChatThread

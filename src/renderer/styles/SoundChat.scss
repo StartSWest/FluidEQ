@@ -235,11 +235,9 @@ $sound-chat-page-min: 560px;
 .sound-chat__draft {
   display: grid;
   flex: none;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 6px 8px;
-  align-items: center;
+  gap: 4px;
   margin: 0;
-  padding: 8px 10px 8px 14px;
+  padding: 10px 12px 10px 14px;
   border-bottom: 1px solid $menu-rule;
   background: color-mix(in srgb, $sound-draft-ink 12%, transparent);
   font-size: $text-body;
@@ -264,9 +262,37 @@ $sound-chat-page-min: 560px;
   }
 }
 
+// The line's keys: Bring back and As a preset at their own width, and the
+// one it recommends taking what is left of the row, so the row always ends
+// flush with the pane. Where the words are long it wraps to a row of its
+// own and fills that. A menu icon has no size of its own inside a button.
+.sound-chat__draft-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+
+  .button {
+    display: inline-flex;
+    flex: none;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .menu-icon {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+
+  .sound-chat__draft-keep {
+    flex: 1 1 auto;
+  }
+}
+
 .sound-chat__draft-what {
   display: flex;
-  grid-column: 1 / -1;
   align-items: center;
   gap: 8px;
   min-width: 0;

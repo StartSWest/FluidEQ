@@ -61,17 +61,22 @@ export function SoundDraftLine() {
         <span className="sound-chat__draft-name">{kept.profile.name}</span>
       </p>
       <small>{t('soundChat.draft.note')}</small>
-      <button
-        type="button"
-        className="button small subtle"
-        title={t('soundChat.draft.bringBackHint')}
-        disabled={working}
-        onClick={bringBack}
-      >
-        {t('studioChat.bringBack')}
-      </button>
-      {target ? (
-        <>
+      {/* One row of keys, each with its mark: the two quiet ones first, and
+          the one the line recommends filling what is left of the row - or a
+          row of its own where the words are long (Ivan, 2026-12-10:
+          "improve this ui and add icons"). */}
+      <div className="sound-chat__draft-keys">
+        <button
+          type="button"
+          className="button small subtle"
+          title={t('soundChat.draft.bringBackHint')}
+          disabled={working}
+          onClick={bringBack}
+        >
+          <MenuIcon name="reset" />
+          {t('studioChat.bringBack')}
+        </button>
+        {target && (
           <button
             type="button"
             className="button small subtle"
@@ -79,29 +84,23 @@ export function SoundDraftLine() {
             disabled={working || hearing !== 'draft'}
             onClick={keep}
           >
+            <MenuIcon name="duplicate" />
             {t('soundChat.draft.asPreset')}
           </button>
-          <button
-            type="button"
-            className="button small"
-            title={t(KEEP_HINT[target.kind])}
-            disabled={working || hearing !== 'draft'}
-            onClick={keepForRecord}
-          >
-            {t(KEEP_WORD[target.kind])}
-          </button>
-        </>
-      ) : (
+        )}
         <button
           type="button"
-          className="button small"
-          title={t('soundChat.draft.keepHint')}
+          className="button small sound-chat__draft-keep"
+          title={t(
+            target ? KEEP_HINT[target.kind] : 'soundChat.draft.keepHint',
+          )}
           disabled={working || hearing !== 'draft'}
-          onClick={keep}
+          onClick={target ? keepForRecord : keep}
         >
-          {t('soundChat.draft.keep')}
+          <MenuIcon name="save" />
+          {t(target ? KEEP_WORD[target.kind] : 'soundChat.draft.keep')}
         </button>
-      )}
+      </div>
     </div>
   );
 }
