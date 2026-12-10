@@ -1,6 +1,7 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import ColumnResizer from '../components/ColumnResizer';
 import useColumnWidth from '../studio/useColumnWidth';
 import { useTranslation } from '../utils/I18nContext';
@@ -15,13 +16,77 @@ const CHAT_MIN = 320;
 /** The least the DSP page keeps beside it, with the hairline between. */
 const PAGE_MIN = 560;
 
+/** What the centre column is told of the pane: where it stands, how wide. */
+const PLACE = [
+  '--sound-chat-left',
+  '--sound-chat-top',
+  '--sound-chat-bottom',
+  '--sound-chat-width-now',
+  '--sound-chat-room',
+] as const;
+
+/**
+ * Where the pane stands in the centre column, written onto that column from
+ * the room the DSP page keeps for it: under the chain's bar and down to the
+ * column's foot, beside the page AND the graph under it. Followed through a
+ * resize observer on both, so a window resize, a drag of the divider, the
+ * bar growing a row or the page going out of view all land in the same
+ * frame, and nothing here renders.
+ *
+ * `over` is the narrow card, where the pane takes the page's place alone
+ * (the sheet says so on the room, `--sound-chat-over`) and the graph keeps
+ * its width.
+ */
+const followRoom = (room: HTMLElement, column: HTMLElement) => {
+  const place = () => {
+    const at = room.getBoundingClientRect();
+    const within = column.getBoundingClientRect();
+    if (at.width === 0 || at.height === 0) {
+      // The page is out of view: so is the pane.
+      column.removeAttribute('data-sound-chat');
+      return;
+    }
+    const isOver =
+      getComputedStyle(room).getPropertyValue('--sound-chat-over').trim() ===
+      '1';
+    const px = (value: number) => `${Math.max(0, Math.round(value))}px`;
+    column.style.setProperty('--sound-chat-left', px(at.left - within.left));
+    column.style.setProperty('--sound-chat-top', px(at.top - within.top));
+    column.style.setProperty('--sound-chat-width-now', px(at.width));
+    column.style.setProperty(
+      '--sound-chat-bottom',
+      isOver ? px(within.bottom - at.bottom) : '0px',
+    );
+    column.style.setProperty(
+      '--sound-chat-room',
+      isOver ? '0px' : px(within.right - at.left),
+    );
+    column.setAttribute('data-sound-chat', isOver ? 'over' : 'beside');
+  };
+  const observer = new ResizeObserver(place);
+  observer.observe(room);
+  observer.observe(column);
+  place();
+  return () => {
+    observer.disconnect();
+    column.removeAttribute('data-sound-chat');
+    PLACE.forEach((property) => column.style.removeProperty(property));
+  };
+};
+
 /**
  * Tune with AI's pane, beside the DSP page: a column of its own with a
  * divider to drag, as the Studio's chat stands beside its stage (Ivan,
  * 2026-12-09: "put the side chat in a separate pane like we do on studio
  * and when user opens it it auto hides the right pane ... and the chat pane
- * will have splitter to resize it same as studio"). It used to take the
- * sound panel's place, at that panel's fixed 313px.
+ * will have splitter to resize it same as studio").
+ *
+ * The page keeps a room for it in its own grid, which is what narrows the
+ * page and takes the drag; the pane itself hangs from the centre column, so
+ * it runs the column's whole height under the bar, past the graph that
+ * stands under the page (the next day: "the chat needs to go full height").
+ * Inside the page's grid it stopped where the page did, with the graph
+ * running under it to the window's edge.
  *
  * While it is up the sound panel is folded to its rail, and comes back as
  * the member left it when the pane closes or the page is left. Its width is
@@ -29,8 +94,19 @@ const PAGE_MIN = 560;
  */
 export default function SoundChatColumn() {
   const { t } = useTranslation();
-  const column = useRef<HTMLElement>(null);
-  const { style, resizer } = useColumnWidth(column, {
+  const room = useRef<HTMLDivElement>(null);
+  // The centre column the page stands in; null in a view that has no such
+  // column, where the pane stays in its room; undefined until the room is on
+  // the page and can be asked. The pane waits for the answer: drawn in the
+  // room first, the whole chat mounted there and then again in the column.
+  const [column, setColumn] = useState<HTMLElement | null>();
+  const keepRoom = useCallback((element: HTMLDivElement | null) => {
+    room.current = element;
+    if (element) {
+      setColumn(element.closest<HTMLElement>('.center-workspace'));
+    }
+  }, []);
+  const { style, resizer } = useColumnWidth(room, {
     storageKey: 'fluideq.soundChat.width',
     property: '--sound-chat-width',
     least: CHAT_MIN,
@@ -40,8 +116,14 @@ export default function SoundChatColumn() {
     holdSoundPaneForSoundChat();
     return releaseSoundPaneFromSoundChat;
   }, []);
-  return (
-    <aside ref={column} className="dsp-studio__chat" style={style}>
+  useEffect(
+    () =>
+      room.current && column ? followRoom(room.current, column) : undefined,
+    [column],
+  );
+
+  const pane = (
+    <aside className="sound-chat-column">
       <ColumnResizer
         ariaLabel={t('studioChat.resize')}
         valuePercent={resizer.valuePercent}
@@ -52,5 +134,10 @@ export default function SoundChatColumn() {
       />
       <SoundChat />
     </aside>
+  );
+  return (
+    <div ref={keepRoom} className="dsp-studio__chat" style={style}>
+      {column ? createPortal(pane, column) : column === null && pane}
+    </div>
   );
 }

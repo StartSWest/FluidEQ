@@ -26,15 +26,15 @@ $sound-draft-ink: var(--dsp-applied);
 
 // *** The pane ***************************************************************
 
-// Tune with AI's pane: a third column of the DSP page's grid, the card's
-// height under the chain's bar, beside the rail and the page, parted from
-// them by a hairline with the divider on it (`SoundChatColumn.tsx`). As
-// the Studio's chat stands beside its stage: the card's own tone, no card
-// inside the card.
+// Tune with AI's pane (`SoundChatColumn.tsx`). The DSP page keeps a room for
+// it: a third column of its grid, under the chain's bar, which is what
+// narrows the page and takes the divider's drag. The pane itself hangs from
+// the centre column at that room's place and runs to the column's foot,
+// beside the graph under the page too, which gives it the same width.
 //
-// Its width is the member's drag (`--sound-chat-width`) or, never dragged,
-// 30% of the card between the two measures, and never so wide the page
-// keeps less than its least.
+// The room's width is the member's drag (`--sound-chat-width`) or, never
+// dragged, 30% of the card between the two measures, and never so wide the
+// page keeps less than its least.
 $sound-chat-min: 320px;
 $sound-chat-max: 460px;
 $sound-chat-page-min: 560px;
@@ -61,6 +61,17 @@ $sound-chat-page-min: 560px;
   grid-row: 2;
   min-width: 0;
   min-height: 0;
+}
+
+// The pane, in its room where there is no centre column to hang from, and
+// from the centre column everywhere in the window.
+.sound-chat-column {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
   border-left: 1px solid $studio-hair;
 
   // The divider's middle on the hairline.
@@ -81,26 +92,70 @@ $sound-chat-page-min: 560px;
   }
 }
 
+.center-workspace > .sound-chat-column {
+  position: absolute;
+  // Over the graph and the page's divider, under a menu the graph opens.
+  z-index: 3;
+  top: var(--sound-chat-top, 0);
+  bottom: var(--sound-chat-bottom, 0);
+  left: var(--sound-chat-left, 0);
+  display: none;
+  width: var(--sound-chat-width-now, 0);
+  // The page's card behind its upper part, the open floor behind the rest:
+  // one surface of its own, so it reads as one pane top to bottom.
+  background: $surface-card;
+}
+
+.center-workspace[data-sound-chat]:not(.is-graph-full) > .sound-chat-column {
+  display: flex;
+}
+
+// The graph under the page, and the divider over it, stop where the pane
+// begins.
+.center-workspace[data-sound-chat='beside']:not(.is-graph-full) {
+  // By width: the graph's box is the column's whole width by its own rule,
+  // which a margin only pushed out past the column's edge.
+  > .graph-wrapper,
+  > .graph-pane-splitter {
+    width: calc(100% - var(--sound-chat-room, 0px));
+    // The graph's width is set again by a stronger rule of its own; its
+    // most is set by nobody.
+    max-width: calc(100% - var(--sound-chat-room, 0px));
+  }
+}
+
 // A card too narrow for the page and the chat side by side: the chat takes
 // the page's place under the bar, whole, and the key or its own close gives
-// the page back. Nothing to drag there.
+// the page back. Nothing to drag there, and the graph keeps its width.
 // `studio-page` is the workspace page's own container, the DSP card's width.
 @container studio-page (max-width: 880px) {
   .dsp-studio__chat {
+    --sound-chat-over: 1;
+
     z-index: 3;
     width: auto;
     grid-column: 1 / -1;
     grid-row: 2;
-    border-left: 0;
-    background: $surface-card;
-
-    > .column-resizer {
-      display: none;
-    }
   }
 }
 
-// The DSP page's key, lit while the chat is open.
+.center-workspace[data-sound-chat='over'] > .sound-chat-column {
+  border-left: 0;
+
+  > .column-resizer {
+    display: none;
+  }
+}
+
+// The DSP page's key: its mark at the size of the bar's other marks (it is
+// the menus' drawing, which has no size of its own here and drew at nothing
+// beside the word), and lit while the chat is open.
+.dsp-tune-key .menu-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
 .dsp-tune-key.is-on {
   color: $text-accent;
   border-color: color-mix(in srgb, $text-accent 55%, transparent);

@@ -50,6 +50,7 @@ import {
   isSoundDraftId,
 } from '../../common/soundChat/soundChat';
 import MenuIcon from '../icons/MenuIcon';
+import useDocumentShown from '../utils/useDocumentShown';
 import {
   closeSoundChat,
   openSoundChat,
@@ -81,6 +82,7 @@ const DspChainPresetBar = ({
     ? undefined
     : dspVoicingCurve(voicing);
   const { open: isTuning } = useSoundChat();
+  const isShown = useDocumentShown();
   // The sound chat's draft plays as a chain of its own, in no list.
   const isDraft = isSoundDraftId(settings.presetId);
   const [notice, setNotice] = useState('');
@@ -387,7 +389,9 @@ const DspChainPresetBar = ({
             (`soundChat/SoundChat.tsx`). Lit while it is open. */}
         <button
           type="button"
-          className={`button small subtle dsp-tune-key${isTuning ? ' is-on' : ''}`}
+          // The light round its edge (`button.is-beckoning`) while the chat
+          // is shut and the window can be seen: the page's one invitation.
+          className={`button small subtle dsp-tune-key${isTuning ? ' is-on' : ''}${!isTuning && isShown && !disabled ? ' is-beckoning' : ''}`}
           title={t('soundChat.key.hint')}
           aria-pressed={isTuning}
           onClick={isTuning ? closeSoundChat : openSoundChat}
