@@ -34,6 +34,7 @@ export function SoundDraftLine() {
     hearing,
     working,
     saved,
+    isYours,
     savedFor,
     target,
     bringBack,
@@ -60,7 +61,9 @@ export function SoundDraftLine() {
         </strong>
         <span className="sound-chat__draft-name">{kept.profile.name}</span>
       </p>
-      <small>{t('soundChat.draft.note')}</small>
+      <small>
+        {t(isYours ? 'soundChat.draft.yours' : 'soundChat.draft.note')}
+      </small>
       {/* One row of keys, each with its mark: the two quiet ones first, and
           the one the line recommends filling what is left of the row - or a
           row of its own where the words are long (Ivan, 2026-12-10:

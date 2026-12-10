@@ -153,6 +153,8 @@ const soundChat = {
   'soundChat.draft.asPreset': 'प्रीसेट के रूप में',
   'soundChat.draft.keptSong': '{name} अब इस गाने के साथ बजता है',
   'soundChat.draft.keptAlbum': '{name} अब इस एल्बम के साथ बजता है',
+  'soundChat.draft.yours':
+    'आपके अपने बदलावों के साथ। रखें इसे वैसे ही सहेजता है जैसा आप सुन रहे हैं; चैट का संस्करण उसके कार्ड से फिर बजता है।',
 } as const;
 
 export default soundChat;

@@ -4,7 +4,11 @@ import type { TAudioEngine } from '../../common/audioEngine';
 import { DSP_PRESETS } from '../../common/dsp/presets';
 import type { Translate } from '../../common/i18n';
 import type { TranslationKey } from '../../common/i18n/en';
-import { isSoundDraftId } from '../../common/soundChat/soundChat';
+import {
+  isSoundDraftChanged,
+  isSoundDraftId,
+  playsSoundDraft,
+} from '../../common/soundChat/soundChat';
 import {
   dspPresetName,
   resolveDspPreset,
@@ -68,7 +72,13 @@ export const readSound = (
     playing: {
       id: settings.presetId,
       name: nameOf(settings.presetId, t) ?? '',
-      isDraft: isSoundDraftId(settings.presetId),
+      isDraft: playsSoundDraft(settings),
+      ...(isSoundDraftChanged(settings)
+        ? {
+            changedByMember:
+              'The member changed your draft by hand after you put it on. What plays, and what the filters below say, is THEIR version.',
+          }
+        : {}),
       ...(settings.modifiedFrom
         ? { changedSince: nameOf(settings.modifiedFrom, t) }
         : {}),

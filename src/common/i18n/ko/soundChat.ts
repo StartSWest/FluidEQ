@@ -153,6 +153,8 @@ const soundChat = {
   'soundChat.draft.asPreset': '프리셋으로',
   'soundChat.draft.keptSong': '{name}이(가) 이제 이 곡과 함께 재생됩니다',
   'soundChat.draft.keptAlbum': '{name}이(가) 이제 이 앨범과 함께 재생됩니다',
+  'soundChat.draft.yours':
+    '직접 바꾼 내용이 들어 있습니다. 보관하면 지금 들리는 그대로 저장되고, 채팅의 버전은 해당 카드에서 다시 재생할 수 있습니다.',
 } as const;
 
 export default soundChat;

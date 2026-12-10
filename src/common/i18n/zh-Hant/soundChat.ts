@@ -151,6 +151,8 @@ const soundChat = {
   'soundChat.draft.asPreset': '存為預設',
   'soundChat.draft.keptSong': '{name} 現在隨這首歌播放',
   'soundChat.draft.keptAlbum': '{name} 現在隨這張專輯播放',
+  'soundChat.draft.yours':
+    '包含你自己的改動。保留會按你聽到的樣子保存；對話的版本可從它的卡片再次播放。',
 } as const;
 
 export default soundChat;

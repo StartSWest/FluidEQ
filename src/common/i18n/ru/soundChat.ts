@@ -154,6 +154,8 @@ const soundChat = {
   'soundChat.draft.asPreset': 'Как пресет',
   'soundChat.draft.keptSong': '{name} теперь играет с этой песней',
   'soundChat.draft.keptAlbum': '{name} теперь играет с этим альбомом',
+  'soundChat.draft.yours':
+    'С вашими собственными изменениями. «Оставить» сохранит звук таким, каким вы его слышите; версия чата снова включается с её карточки.',
 } as const;
 
 export default soundChat;

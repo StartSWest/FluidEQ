@@ -40,10 +40,12 @@ export const ensureRecordPresetsLoaded = (): Promise<void> => {
     loading ??
     (bridge()?.loadRecordPresets?.() ?? Promise.resolve([]))
       .then((list) => {
-        readRecordPresetList(list).forEach((preset) =>
-          kept.set(preset.id, preset),
-        );
-        told();
+        const read = readRecordPresetList(list);
+        read.forEach((preset) => kept.set(preset.id, preset));
+        // Only when there is news: an empty store told nobody anything.
+        if (read.length > 0) {
+          told();
+        }
         return undefined;
       })
       .catch(() => {

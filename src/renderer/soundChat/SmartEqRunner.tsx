@@ -7,7 +7,7 @@ import { DSP_PRESETS } from '../../common/dsp/presets';
 import type { Translate } from '../../common/i18n';
 import type { TranslationKey } from '../../common/i18n/en';
 import {
-  isSoundDraftId,
+  playsSoundDraft,
   type ISoundDraftCard,
   type ISoundDraftCheck,
   type ISoundMeasureCard,
@@ -201,7 +201,7 @@ const SmartEqRunner = () => {
     // The sound to come back to: the one from before the first draft, kept
     // for as long as a draft of it is playing (as the chat keeps it).
     const { kept } = readSoundChat();
-    const isDraftPlaying = isSoundDraftId(readDspSettings().presetId);
+    const isDraftPlaying = playsSoundDraft(readDspSettings());
     const before = kept && isDraftPlaying ? kept.before : soundBefore(layers);
     const beforeCurve =
       kept && isDraftPlaying ? before.layer.curve : heardCurve(layers);

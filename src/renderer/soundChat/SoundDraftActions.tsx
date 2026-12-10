@@ -2,8 +2,13 @@
 
 import { useState } from 'react';
 import type { ErrorDescription } from '../../common/errors';
-import type { ISoundProfile } from '../../common/soundChat/soundChat';
-import { findUserDspPreset } from '../dsp/userDspPresets';
+import {
+  SOUND_DRAFT_ID,
+  isSoundDraftChanged,
+  type ISoundProfile,
+} from '../../common/soundChat/soundChat';
+import { useDspSettings } from '../dsp/store';
+import { findUserDspPreset, putUserDspPresetAt } from '../dsp/userDspPresets';
 import MenuIcon from '../icons/MenuIcon';
 import { useFluidEqLayers } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
@@ -14,6 +19,7 @@ import {
   useSoundChat,
 } from './soundChatStore';
 import {
+  heardCurve,
   keepSoundDraft,
   playSoundBefore,
   playSoundDraft,
@@ -43,6 +49,19 @@ export const useSoundDraftActions = () => {
   // for that record first, and as a preset beside it (`soundKeep.ts`).
   const target = soundKeepTarget(pins);
   const [working, setWorking] = useState(false);
+  // The draft with the member's own changes on it: Keep keeps it as it is
+  // heard, and the chat's own version plays again from its card.
+  const rack = useDspSettings();
+  const isYours = kept?.kind === 'draft' && isSoundDraftChanged(rack);
+  const heardProfile = (profile: ISoundProfile): ISoundProfile => {
+    if (!isYours) {
+      return profile;
+    }
+    const { modifiedFrom: _from, ...settings } = rack;
+    const curve = heardCurve(layers);
+    const { curve: _was, ...rest } = profile;
+    return { ...rest, settings, ...(curve ? { curve } : {}) };
+  };
 
   const run = (work: () => Promise<void>) => {
     setWorking(true);
@@ -58,6 +77,7 @@ export const useSoundDraftActions = () => {
     hearing,
     working,
     saved,
+    isYours,
     savedFor,
     target,
     /** Kept as the pinned song's or album's own sound. */
@@ -68,7 +88,7 @@ export const useSoundDraftActions = () => {
       run(async () => {
         const { name, keptFor } = await keepSoundDraftFor(
           target,
-          kept.profile,
+          heardProfile(kept.profile),
           kept.before,
           layers,
         );
@@ -80,6 +100,12 @@ export const useSoundDraftActions = () => {
     hear: (side: 'draft' | 'before') => {
       if (kept?.kind !== 'draft' || side === hearing) {
         return;
+      }
+      // With the member's own changes on it, that is the draft Draft comes
+      // back to: Before played the sound from before over them, and Draft
+      // then played the chat's version, their tuning gone for a listen.
+      if (isYours) {
+        keepSoundPlaying({ ...kept, profile: heardProfile(kept.profile) });
       }
       // Said before the sound changes: what watches the sound reads it.
       setSoundHearing(side);
@@ -123,9 +149,20 @@ export const useSoundDraftActions = () => {
         const own = kept.profile.tunedFrom
           ? findUserDspPreset(kept.profile.tunedFrom)
           : undefined;
+        // The draft's entry is what Keep copies: with the member's hand
+        // on it, their version goes into it first.
+        const profile = heardProfile(kept.profile);
+        if (isYours) {
+          await putUserDspPresetAt(
+            SOUND_DRAFT_ID,
+            profile.name,
+            profile.settings,
+            profile.curve,
+          );
+        }
         const preset = await keepSoundDraft(
           own?.name ?? kept.profile.name,
-          kept.profile,
+          profile,
           layers,
         );
         keepSoundPlaying(undefined);

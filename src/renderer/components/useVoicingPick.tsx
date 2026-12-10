@@ -20,6 +20,10 @@ import {
   useDspSettings,
 } from '../dsp/store';
 import { useDspPresetSelection } from '../dsp/useDspPresetSelection';
+import {
+  findRecordPreset,
+  useRecordPresetsVersion,
+} from '../dsp/recordPresets';
 import { toggleFavouriteDspPreset } from '../dsp/favouriteDspPresets';
 import VoicingIcon from '../icons/VoicingIcon';
 import { useFluidEqLayers } from '../utils/FluidEqContext';
@@ -89,7 +93,26 @@ export const usePlayingPreset = () => {
   const tried = trying ? findPeoplePreset(trying) : undefined;
   let activeId =
     chosen === undefined || chosen === NONE_CHAIN_ID ? 'none' : chosen;
-  let active = catalog.find((preset) => preset.id === activeId);
+  // A song's or an album's own preset is in no catalogue - it is in no
+  // list - and is still the preset playing, by its name: unfound, the
+  // titlebar called a song's sound tuned by hand "Custom" (Ivan,
+  // 2026-12-10: "we show instead of Custom the preset and modified").
+  useRecordPresetsVersion();
+  const named = (id: string): IDspCatalogEntry | undefined => {
+    const listed = catalog.find((preset) => preset.id === id);
+    const own = listed ? undefined : findRecordPreset(id);
+    return (
+      listed ??
+      (own && {
+        id: own.id,
+        name: own.name,
+        settings: own.settings,
+        ...(own.curve ? { curve: own.curve } : {}),
+        group: 'saved',
+      })
+    );
+  };
+  let active = named(activeId);
   if (tried) {
     activeId = tried.id;
     active = {
@@ -104,9 +127,7 @@ export const usePlayingPreset = () => {
   // the catalogue still holds it (a saved chain deleted since is Custom).
   const fromId = tried ? undefined : rackModifiedFrom(settings);
   const original =
-    settings.enabled && fromId !== undefined
-      ? catalog.find((preset) => preset.id === fromId)
-      : undefined;
+    settings.enabled && fromId !== undefined ? named(fromId) : undefined;
   return {
     settings,
     favorites,

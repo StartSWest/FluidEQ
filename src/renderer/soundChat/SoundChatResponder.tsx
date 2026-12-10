@@ -5,6 +5,7 @@ import { DSP_PRESETS } from '../../common/dsp/presets';
 import { rackModifiedFrom } from '../../common/dsp/rackEdited';
 import {
   isSoundDraftId,
+  playsSoundDraft,
   type ISoundDraftCard,
   type ISoundMeasureCard,
   type TSoundAnswer,
@@ -175,7 +176,7 @@ const SoundChatResponder = () => {
       origin = undefined;
     } else if (fromId !== undefined) {
       origin = fromId;
-    } else if (isSoundDraftId(playingId)) {
+    } else if (playsSoundDraft(playingNowSettings)) {
       origin = soundDraftOrigin();
     } else {
       origin = playingId || rackModifiedFrom(playingNowSettings);
@@ -193,7 +194,9 @@ const SoundChatResponder = () => {
     // The sound to come back to: the one from before this chat's first
     // draft, kept for as long as a draft of it is playing.
     const before =
-      kept && isSoundDraftId(playingId) ? kept.before : soundBefore(layers);
+      kept && playsSoundDraft(playingNowSettings)
+        ? kept.before
+        : soundBefore(layers);
     const card: ISoundDraftCard = {
       card: 'draft',
       name: made.profile.name,
@@ -388,9 +391,7 @@ const SoundChatResponder = () => {
       return;
     }
     keepSoundPlaying(kept, false);
-    setSoundHearing(
-      isSoundDraftId(readDspSettings().presetId) ? 'draft' : 'before',
-    );
+    setSoundHearing(playsSoundDraft(readDspSettings()) ? 'draft' : 'before');
   });
   useEffect(() => {
     if (isLoading || settled.current) {
@@ -405,17 +406,17 @@ const SoundChatResponder = () => {
   // Before, Draft and Keep, and the DSP page lists it. It used to be let go
   // there, and a song changing took the draft and every way back to it
   // (2026-12-09). Picked again from that list, it is the one heard.
-  const { presetId } = useDspSettings();
+  const isDraftHeard = playsSoundDraft(useDspSettings());
   useEffect(() => {
     const { kept, hearing } = readSoundChat();
     if (kept?.kind !== 'draft') {
       return;
     }
-    const heard = isSoundDraftId(presetId) ? 'draft' : 'before';
+    const heard = isDraftHeard ? 'draft' : 'before';
     if (heard !== hearing) {
       setSoundHearing(heard);
     }
-  }, [presetId]);
+  }, [isDraftHeard]);
 
   return null;
 };

@@ -37,6 +37,28 @@ export const SOUND_DRAFT_ID = `${USER_DSP_PRESET_PREFIX}tune-draft`;
 export const isSoundDraftId = (id: string | undefined): boolean =>
   id === SOUND_DRAFT_ID;
 
+/** A rack's two names: the preset on it, and the one it was changed from. */
+interface IRackNames {
+  presetId: string;
+  modifiedFrom?: string | undefined;
+}
+
+/**
+ * The draft with the member's own hand on it. A rack changed by hand names
+ * no preset and remembers the one it was (`rackEdited.ts`), so a draft the
+ * member then tuned themselves stopped being the draft to everything that
+ * asked by id: the chat took it for the sound from before, Keep went grey,
+ * and the next draft took it as the sound to come back to (Ivan,
+ * 2026-12-10: "AI did the preset ... but I went in and tuned it manually so
+ * that is my final adjustment").
+ */
+export const isSoundDraftChanged = (rack: IRackNames): boolean =>
+  rack.presetId === '' && isSoundDraftId(rack.modifiedFrom);
+
+/** The draft is what plays: as the chat put it on, or changed by hand since. */
+export const playsSoundDraft = (rack: IRackNames): boolean =>
+  isSoundDraftId(rack.presetId) || isSoundDraftChanged(rack);
+
 /** A profile as the chat keeps it: one file, so a version is one file. */
 export interface ISoundProfile {
   name: string;

@@ -153,6 +153,8 @@ const soundChat = {
   'soundChat.draft.asPreset': 'プリセットとして',
   'soundChat.draft.keptSong': '{name} はこの曲で再生されます',
   'soundChat.draft.keptAlbum': '{name} はこのアルバムで再生されます',
+  'soundChat.draft.yours':
+    'ご自身の変更が加わっています。保存すると今聞こえているとおりに保存され、チャットの版はそのカードからもう一度再生できます。',
 } as const;
 
 export default soundChat;

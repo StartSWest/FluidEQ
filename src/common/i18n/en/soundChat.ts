@@ -157,6 +157,8 @@ const soundChat = {
   'soundChat.draft.asPreset': 'As a preset',
   'soundChat.draft.keptSong': '{name} now plays with this song',
   'soundChat.draft.keptAlbum': '{name} now plays with this album',
+  'soundChat.draft.yours':
+    'With your own changes. Keep saves it as you hear it; the chat’s version plays again from its card.',
 } as const;
 
 export default soundChat;

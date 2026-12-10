@@ -425,14 +425,24 @@ export const putUserDspPresetAt = (
   name: string,
   settings: IDspSettings,
   curve: IEqSettings | undefined,
-): Promise<IUserDspPreset> =>
-  change((current) => {
+): Promise<IUserDspPreset> => {
+  // A record's own goes where records' presets are kept, never into this
+  // list: Update on a song's preset changed by hand wrote it here, under
+  // the record's id, where every list then showed it (`recordPresets.ts`).
+  const ofRecord = isRecordPresetId(id) ? findRecordPreset(id) : undefined;
+  if (ofRecord) {
+    return putRecordPreset(ofRecord.record, settings, curve).then(
+      (put) => put.preset,
+    );
+  }
+  return change((current) => {
     const saved = presetOf(id, cleanUserPresetName(name), settings, curve);
     return {
       next: [saved, ...current.filter((preset) => preset.id !== id)],
       value: saved,
     };
   });
+};
 
 /**
  * The preset at `id` kept as one of the listener's own, in one write: a new
