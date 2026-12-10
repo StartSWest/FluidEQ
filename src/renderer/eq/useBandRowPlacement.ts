@@ -6,7 +6,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useLayoutEffect, useState } from 'react';
 import { IBandPlacement, isSamePlacement } from './bandPlacement';
-import { applyBandPlacement, measureBandPlacement } from './bandsRail';
+import {
+  BANDS_SCROLLER,
+  applyBandPlacement,
+  measureBandPlacement,
+} from './bandsRail';
 
 /**
  * The bands in fixed places across the rail, low to high, at most
@@ -52,7 +56,7 @@ const useBandRowPlacement = (
     // Watching the row instead fed our own layout change back into the fit
     // decision and could alternate placed/scrolling forever at a fixed width.
     const rail = bands.closest('.bands-rail');
-    const scroller = bands.closest('.workspace-tab-panel__scroll');
+    const scroller = bands.closest(BANDS_SCROLLER);
     const place = () => settle(measureBandPlacement(bands, bandCount));
     place();
     if (typeof ResizeObserver === 'undefined') {

@@ -760,6 +760,8 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.aria': 'EQ のレイヤー',
   'eq.tabs.bands': 'あなたの EQ',
   'eq.tabs.preset': 'プリセット',
+  'graph.card.aria': 'グラフと EQ',
+  'graph.card.graph': 'グラフ',
   'eq.tone.reset': 'トーンをリセット',
   'eq.tone.note':
     '低音・中音・高音・チルトは独立したレイヤーで、グラフにはトーンの線として描かれます。バンドは設定したまま変わりません。',

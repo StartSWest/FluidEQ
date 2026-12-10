@@ -769,6 +769,8 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.aria': 'Livelli dell’EQ',
   'eq.tabs.bands': 'Il tuo EQ',
   'eq.tabs.preset': 'Preset',
+  'graph.card.aria': 'Grafico ed EQ',
+  'graph.card.graph': 'Grafico',
   'eq.tone.reset': 'Azzera il tono',
   'eq.tone.note':
     'Bassi, medi, alti e inclinazione sono un livello a sé, disegnato sul grafico come la linea del Tono. Le tue bande restano come le hai impostate.',

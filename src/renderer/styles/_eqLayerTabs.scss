@@ -487,7 +487,11 @@ $eq-row-ink-quiet: color-mix(in srgb, $text-primary 62%, transparent);
 // frequency, gain and Q dials with their readings under them; then in or
 // out of the chain and the bin. The bands keep the whole panel: nothing
 // stands over or under the rail any more.
-.workspace-tab-panel--eq .workspace-tab-panel__scroll > .main-content {
+:is(
+    .workspace-tab-panel--eq .workspace-tab-panel__scroll,
+    .graph-card-panel__scroll
+  )
+  > .main-content {
   position: relative;
 
   // The hairline that parted the bands from a row under them.

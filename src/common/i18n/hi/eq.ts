@@ -758,6 +758,8 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.aria': 'EQ परतें',
   'eq.tabs.bands': 'आपका EQ',
   'eq.tabs.preset': 'प्रीसेट',
+  'graph.card.aria': 'ग्राफ़ और EQ',
+  'graph.card.graph': 'ग्राफ़',
   'eq.tone.reset': 'टोन रीसेट करें',
   'eq.tone.note':
     'बास, मिड, ट्रेबल और टिल्ट अपनी अलग परत हैं, जो ग्राफ़ पर टोन रेखा के रूप में दिखती है। आपके बैंड वैसे ही रहते हैं जैसे आपने सेट किए।',

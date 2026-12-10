@@ -697,6 +697,8 @@ const eq = {
   'eq.tabs.aria': '等化層',
   'eq.tabs.bands': '你的 EQ',
   'eq.tabs.preset': '預設組',
+  'graph.card.aria': '圖表與等化器',
+  'graph.card.graph': '圖表',
   'eq.tone.reset': '重設音色',
   'eq.tone.note':
     '低音、中音、高音和傾斜是獨立的一層，在圖上畫成音色線。你的頻段維持你設定的樣子。',

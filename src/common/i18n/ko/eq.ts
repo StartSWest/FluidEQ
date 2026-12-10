@@ -730,6 +730,8 @@ const eq = {
   'eq.tabs.aria': 'EQ 레이어',
   'eq.tabs.bands': '내 EQ',
   'eq.tabs.preset': '프리셋',
+  'graph.card.aria': '그래프와 EQ',
+  'graph.card.graph': '그래프',
   'eq.tone.reset': '톤 초기화',
   'eq.tone.note':
     '저음, 중음, 고음, 틸트는 별도의 레이어로, 그래프에 톤 선으로 그려집니다. 밴드는 설정한 그대로 유지됩니다.',

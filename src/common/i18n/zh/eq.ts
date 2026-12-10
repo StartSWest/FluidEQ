@@ -721,6 +721,8 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.aria': '均衡层',
   'eq.tabs.bands': '你的均衡',
   'eq.tabs.preset': '预设',
+  'graph.card.aria': '图表与均衡器',
+  'graph.card.graph': '图表',
   'eq.tone.reset': '重置音色',
   'eq.tone.note':
     '低音、中音、高音和倾斜是独立的一层，在图上画作音色线。你的频段保持你设定的样子。',

@@ -116,7 +116,7 @@ const Group = ({
   </div>
 );
 
-/** Your EQ's tools, as `EqPageView` lays them out. */
+/** Your EQ's tools, as `EqLayerTools` lays them out. */
 const BandTools = () => {
   const { t } = useTranslation();
   return (

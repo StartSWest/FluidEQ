@@ -24,6 +24,14 @@ import { IBandPlacement, placeBandsInRail } from './bandPlacement';
 // The EQ page's band rail: its measured height, what the pane under the
 // graph needs for a full track, and the bands' places written onto the row.
 
+/**
+ * The box the band row scrolls in, whose visible width the bands are placed
+ * across: the EQ page's, or the graph card's under every other page
+ * (`GraphCardEqPanel`).
+ */
+export const BANDS_SCROLLER =
+  '.workspace-tab-panel__scroll, .graph-card-panel__scroll';
+
 /** The rail's height on the rail, which the sliders' length is worked out
  * from (`MainContent.scss`). */
 const measureRail = heightProperty('--bands-rail-height');
@@ -52,7 +60,7 @@ export const measureBandPlacement = (
   }
   const box = rail.getBoundingClientRect();
   let visible = { left: 0, right: box.width };
-  const scroller = bands.closest('.workspace-tab-panel__scroll');
+  const scroller = bands.closest(BANDS_SCROLLER);
   if (scroller instanceof HTMLElement) {
     const left =
       scroller.getBoundingClientRect().left + scroller.clientLeft - box.left;

@@ -770,6 +770,8 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.aria': 'Camadas do EQ',
   'eq.tabs.bands': 'Seu EQ',
   'eq.tabs.preset': 'Preset',
+  'graph.card.aria': 'Gráfico e EQ',
+  'graph.card.graph': 'Gráfico',
   'eq.tone.reset': 'Redefinir tom',
   'eq.tone.note':
     'Graves, médios, agudos e inclinação são uma camada própria, desenhada como a linha de Tom no gráfico. Suas bandas ficam como você as deixou.',

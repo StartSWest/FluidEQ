@@ -1,0 +1,99 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026> <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'theme' as *;
+@use 'mainContentTokens' as *;
+
+// THE GRAPH'S CARD UNDER A PAGE HAS TABS ALONG ITS TOP (Ivan, 2026-12-09:
+// "on top we add those tabs, first one is graph, the others are the ones on
+// the main page"): Graph, then the EQ page's Your EQ, Preset and Tone, each
+// opening that tab's page in the card in the graph's place (`GraphCard`).
+// The row is the EQ page's own (`LayerTabRow`, `_eqLayerTabs.scss`), dressed
+// as it is dressed there: the card's face a step darker on a dark window,
+// the card's own face between two of its edges on a light one, and 22px and
+// 16px in from the card's sides.
+.graph-card-tabs {
+  position: relative;
+  z-index: 4;
+  flex: none;
+
+  > .eq-layer-tabs {
+    padding: 0 16px 0 22px;
+    border-bottom-color: transparent;
+    background: color-mix(in srgb, #{$surface-section} 84%, #{$black});
+  }
+}
+
+:root[data-window-ink='dark'] .graph-card-tabs > .eq-layer-tabs {
+  border-bottom: 1px solid $card-edge;
+  background: none;
+}
+
+// The card's floor is the graph's floor and the row on top of it: the split
+// takes the row out of the room it divides (`measureCardRow`), so the plot
+// under it keeps its own floor whatever tab is open.
+.graph-wrapper:is(.has-card-head, .graph-card-panel) {
+  min-height: calc(150px + #{$eq-row-height});
+}
+
+// Over the graph the row is the card's head, and the plot and everything
+// laid over it stand under it: the View row, the legend in its corner and
+// the look designer were placed from the card's top.
+.graph-wrapper.has-card-head {
+  > .live-output-controls {
+    top: calc(9px + #{$eq-row-height});
+  }
+
+  > .look-designer {
+    top: calc(8px + #{$eq-row-height});
+  }
+}
+
+// In the graph's place, one of the EQ page's tabs: the row's slot above, and
+// under it the tab's page, scrolling inside the card's own height (which
+// the divider sets, as it sets the graph's), never clipped and never
+// pushing the page above it.
+.graph-card-panel {
+  min-width: 0;
+}
+
+.graph-card-panel__row {
+  flex: none;
+}
+
+.graph-card-panel__scroll {
+  @include slim-scrollbar;
+
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  box-sizing: border-box;
+  // The EQ page's 10px between its row and its page, and its 10px inset.
+  padding: 10px;
+  overflow: auto;
+  border-bottom-right-radius: inherit;
+  border-bottom-left-radius: inherit;
+  // Its own scroll: a wheel at its end does not go on to scroll the page.
+  overscroll-behavior: contain;
+}
+
+// Centred only while it fits. The EQ page always opens its pane tall enough
+// for a full track (`bandsPaneNeed.ts`); this card can be dragged down to its
+// floor, and the bands' row, centred in a box shorter than itself, spilled
+// its frequencies above the scroll's top, where no scroll reaches. Safe, it
+// starts at the top then and runs on downward, into the scroll.
+.graph-wrapper.graph-card-panel > .graph-card-panel__scroll > .main-content {
+  align-content: safe center;
+
+  // And the bands in their rail, which centres them as well: at the floor a
+  // band with its shortest track and its two readouts is taller than the
+  // rail.
+  > .bands-rail {
+    align-items: safe center;
+  }
+}

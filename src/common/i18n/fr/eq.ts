@@ -780,6 +780,8 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.aria': 'Couches de l’égaliseur',
   'eq.tabs.bands': 'Votre égaliseur',
   'eq.tabs.preset': 'Préréglage',
+  'graph.card.aria': 'Graphique et égaliseur',
+  'graph.card.graph': 'Graphique',
   'eq.tone.reset': 'Réinitialiser la tonalité',
   'eq.tone.note':
     'Graves, médiums, aigus et bascule forment une couche à part, tracée sur le graphique comme la ligne Tonalité. Vos bandes restent telles que vous les avez réglées.',

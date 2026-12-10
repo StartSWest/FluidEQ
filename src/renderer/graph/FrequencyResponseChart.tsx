@@ -403,6 +403,11 @@ interface IFrequencyResponseChartProps {
   backdropControls?: ReactNode;
   /** The app in full screen, any page's: the side bar and its meter hidden. */
   isAppFullScreen?: boolean;
+  /**
+   * The card's tab row under a page (`GraphCard`), across the card's top:
+   * the plot and everything over it stand under it.
+   */
+  head?: ReactNode;
 }
 
 /**
@@ -420,6 +425,7 @@ const FrequencyResponseChart = ({
   hasPlaybackBackdrop = false,
   backdropControls,
   isAppFullScreen = false,
+  head,
 }: IFrequencyResponseChartProps) => {
   const { t } = useTranslation();
   // The selection, not the resolved look: while the designer is open the chart
@@ -1538,7 +1544,9 @@ const FrequencyResponseChart = ({
         isGridHidden ? ' is-gridless' : ''
       }${isDisplayedGridHidden ? ' is-edge-to-edge' : ''}${
         isDesignerOpen ? ' is-designing' : ''
-      }${isClean ? ' is-clean' : ''}${hasPlaybackBackdrop ? ' has-playback-backdrop' : ''}`}
+      }${isClean ? ' is-clean' : ''}${hasPlaybackBackdrop ? ' has-playback-backdrop' : ''}${
+        head ? ' has-card-head' : ''
+      }`}
       // Read by the full-screen rules only. Handed down as variables rather
       // than as a style on the card itself, because what they actually apply to
       // is the surface layer behind the drawing — see GraphTheme.
@@ -1563,6 +1571,7 @@ const FrequencyResponseChart = ({
           scene's reset and its shade read too, and never gated again here:
           two things deciding the same question is how they come to
           disagree. */}
+      {head}
       {drawnScene && <GraphUpdateNotice />}
       {/* Its shade is its own `::before` (`GraphTheme.scss`), so it is as
           tall as its rows and comes and goes with them. */}

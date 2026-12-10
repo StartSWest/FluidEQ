@@ -779,6 +779,8 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.aria': 'EQ-Ebenen',
   'eq.tabs.bands': 'Ihr EQ',
   'eq.tabs.preset': 'Preset',
+  'graph.card.aria': 'Grafik und EQ',
+  'graph.card.graph': 'Grafik',
   'eq.tone.reset': 'Klang zurücksetzen',
   'eq.tone.note':
     'Bass, Mitten, Höhen und Neigung sind eine eigene Ebene, im Diagramm als Klang-Linie gezeichnet. Ihre Bänder bleiben, wie Sie sie eingestellt haben.',

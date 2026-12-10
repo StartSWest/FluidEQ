@@ -17,25 +17,12 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import {
-  IFilter,
-  MAX_GAIN,
-  MAX_NUM_FILTERS,
-  MIN_GAIN,
-  MIN_NUM_FILTERS,
-} from 'common/constants';
+import { IFilter, MAX_GAIN, MIN_GAIN, MIN_NUM_FILTERS } from 'common/constants';
 import { CSSProperties, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 import Spinner from '../icons/Spinner';
 import BandMenu from '../components/BandMenu';
 import OutputEditingNotice from '../OutputEditingNotice';
-import Button from '../widgets/Button';
-import MenuIcon from '../icons/MenuIcon';
-import EqPageModeSelect from '../components/eqMode/EqPageModeSelect';
-import BandLayoutMenu from '../components/BandLayoutMenu';
-import CurvesPicker from '../components/CurvesPicker';
-import ClearEqButton from '../components/ClearEqButton';
-import SavedEqKeys from './autoEq/SavedEqKeys';
 import BandLevels from '../components/BandLevels';
 import { attachRail } from './bandsRail';
 import OverflowArrow from '../components/OverflowArrow';
@@ -44,19 +31,15 @@ import { EQ_SCALE_MARKS, eqScaleLabel, eqScaleMarkClass } from './eqScaleMarks';
 import { type TEqPageBands } from './useEqPageBands';
 import { type TEqPageActions } from './useEqPageActions';
 import { type TEqLayerTab } from './eqLayerTab';
-import EqLayerTabs, { eqLayerPanelId, eqLayerTabId } from './EqLayerTabs';
+import { eqLayerPanelId, eqLayerTabId } from './EqLayerTabs';
 import { useEqRowSlot } from './eqRowSlot';
-import AutoEqButton from './autoEq/AutoEqButton';
-import EqToolGroup from './EqToolGroup';
 import {
   EqBandPopoverOnBand,
   EqBandPopoverOnGraph,
   useBandPopoverState,
 } from './EqBandPopovers';
 import EqPresetTab from './EqPresetTab';
-import EqPresetSearch from './EqPresetSearch';
 import EqToneTab from './EqToneTab';
-import NewPresetButton from './ownPresets/NewPresetButton';
 import NewPresetDialog from './ownPresets/NewPresetDialog';
 import { useNewPresetDialogOpen } from './ownPresets/newPresetDialogState';
 import useLayerWake from './useLayerWake';
@@ -64,24 +47,32 @@ import useLayerWake from './useLayerWake';
 type TEqPageViewProps = {
   bands: TEqPageBands;
   actions: TEqPageActions;
-  /** Which of the three tabs under the graph is open (`eqLayerTab.ts`). */
+  /** Which of the three tabs is open: the EQ page's, or the graph card's. */
   tab: TEqLayerTab;
+  /**
+   * The tab row over the open tab's page: the EQ page's three tabs
+   * (`EqLayerTabs`), or the graph card's four under every other page
+   * (`GraphCardTabs`). Placed where the slot says (`eqRowSlot.ts`).
+   */
+  row: ReactElement;
 };
 
 /**
  * The EQ page's markup, under its graph and divider (Ivan, 2026-11-16, "One
- * pane, inset cards"): the row of three tabs — Your EQ, Preset, Tone — with
- * the open tab's tools, and that tab's page. Your EQ is the band rail with
+ * pane, inset cards"): the tab row — Your EQ, Preset, Tone — with the open
+ * tab's tools, and that tab's page. The same markup stands in the graph's
+ * card under every other page (`GraphCardEqPanel`; Ivan, 2026-12-09), with
+ * the graph's own tab in front of the three. Your EQ is the band rail with
  * its scale and the selected band's editor beside it; Preset browses the
  * presets; Tone holds the cuts and the three dials. Holds no state of its
  * own; everything it shows comes from the bands, the actions and the tab.
  */
-const EqPageView = ({ bands, actions, tab }: TEqPageViewProps) => {
+const EqPageView = ({ bands, actions, tab, row }: TEqPageViewProps) => {
   // Whether the band popover is up and on which anchor, decided once for
   // the slider's and the graph's (`useBandPopoverState`).
   const popover = useBandPopoverState(bands);
-  // On the EQ page the row stands above the scrolling page, on the graph's
-  // surface (`eqRowSlot.ts`); elsewhere it stays inline over the bands.
+  // On the EQ page and in the graph card the row stands above the scrolling
+  // page (`eqRowSlot.ts`); elsewhere it stays inline over the bands.
   const rowSlot = useEqRowSlot();
   // A preset of the listener's own being edited is not shown here: its curve
   // is the DSP page's Curve filter and its bar stands over that page (Ivan,
@@ -92,7 +83,6 @@ const EqPageView = ({ bands, actions, tab }: TEqPageViewProps) => {
     isLoading,
     selectedFilterIds,
     hoveredFilterId,
-    t,
     frequencySortedFilters,
     density,
     bandsElement,
@@ -110,11 +100,7 @@ const EqPageView = ({ bands, actions, tab }: TEqPageViewProps) => {
     handleBandsPointerDown,
     handleBandsPointerMove,
     finishBandSelection,
-    isToneDisabled,
     handleBandFrequencyReset,
-    resetToneTab,
-    isToneTabInUse,
-    addFilter,
     addFilterBeside,
     setFiltersEnabled,
     setFiltersChannel,
@@ -137,82 +123,6 @@ const EqPageView = ({ bands, actions, tab }: TEqPageViewProps) => {
       ? selectedFilterIds.map((id) => filters[id]).filter(Boolean)
       : [bandMenuFilter];
   }
-
-  // Each tab's tools, flat (Ivan, 2026-11-17, B1 "grouped by job"). Your
-  // EQ's are in two groups under captions — BANDS: how many, add one, clear
-  // them; VIEW: the curves the graph draws, the EQ mode — and Auto EQ alone
-  // at the end, the one filled button, the action the page recommends. Clear
-  // EQ clears the bands, so it is Your EQ's alone (Ivan, 2026-11-26: "remove
-  // clear EQ on tone page and on preset page"): the Tone has Reset Tone, and
-  // a preset is taken off by picking None.
-  const rule = <span className="eq-layer-tabs__rule" aria-hidden="true" />;
-  const tools: Record<TEqLayerTab, ReactElement> = {
-    bands: (
-      <>
-        <EqToolGroup caption={t('eq.tools.bands')}>
-          {/* How many, and the layout menu with its reset. */}
-          <BandLayoutMenu formatLabel={String} />
-          <Button
-            ariaLabel={t('eq.addBandAria')}
-            title={t('eq.addBandAria')}
-            isDisabled={frequencySortedFilters.length >= MAX_NUM_FILTERS}
-            className="small subtle eq-toolbar__add"
-            handleChange={addFilter}
-          >
-            <MenuIcon name="plus" className="eq-toolbar__icon" />
-            <span className="eq-toolbar__word">{t('eq.tools.add')}</span>
-          </Button>
-          <ClearEqButton label={t('eq.tools.clear')} />
-          {/* The saved EQs next to Clear (Ivan, 2026-11-20): the name of the
-            one on, which loads, and the disk, which saves (2026-11-27). */}
-          <SavedEqKeys />
-        </EqToolGroup>
-        {rule}
-        <EqToolGroup caption={t('eq.tools.view')}>
-          {/* Every line the graph draws besides the bands, behind one
-            dropdown (Ivan, 2026-09-27: "make applied filters always on
-            curves dropdown"). */}
-          <CurvesPicker />
-          <EqPageModeSelect />
-        </EqToolGroup>
-        <AutoEqButton />
-      </>
-    ),
-    preset: (
-      <>
-        <EqPresetSearch />
-        <NewPresetButton />
-      </>
-    ),
-    // The curves menu here too: it is where the Tone's own line is switched
-    // off, and with no On on the tab this is the Tone page's way to do it
-    // without resetting the dials (Ivan, 2026-12-02).
-    tone: (
-      <>
-        <CurvesPicker />
-        {rule}
-        <Button
-          ariaLabel={t('eq.tone.reset')}
-          title={t('eq.tone.reset')}
-          isDisabled={isToneDisabled || !isToneTabInUse}
-          className="small subtle"
-          handleChange={() => {
-            resetToneTab().catch(() => undefined);
-          }}
-        >
-          <MenuIcon name="reset" className="eq-toolbar__icon" />
-          <span>{t('eq.tone.reset')}</span>
-        </Button>
-      </>
-    ),
-  };
-  const row = (
-    <EqLayerTabs
-      active={tab}
-      bandCount={frequencySortedFilters.length}
-      tools={tools[tab]}
-    />
-  );
 
   return isLoading ? (
     <div className="center full row">

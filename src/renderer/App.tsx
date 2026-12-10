@@ -77,6 +77,7 @@ import { shortWindowPaneKey, belowGraphPaneKey } from './utils/paneSizes';
 import { EqGraphAboveContext } from './utils/eqGraphAbove';
 import useWorkspaceAxis from './utils/workspaceAxis';
 import FrequencyResponseChart from './graph/FrequencyResponseChart';
+import GraphCard from './graph/GraphCard';
 import eqReachesSound from './utils/eqReachesSound';
 import useWindowFloor from './utils/windowFloor';
 import { type TEngineState } from './components/ActionsMenu';
@@ -813,22 +814,36 @@ const AppContent = () => {
                 onEnd={resize.handleGraphResizeEnd}
               />
             )}
+            {/* Under a page the card has its tabs along its top, the graph
+                first and then the EQ page's three (`GraphCard`; Ivan,
+                2026-12-09); above the EQ page and in full screen it is the
+                graph alone. */}
             {showsGraph && (
-              <FrequencyResponseChart
-                isVisible
-                // The Library's picture as well as the Karaoke's: both stay under
-                // a scene, so both get the see-through and blur controls.
-                hasPlaybackBackdrop={
-                  mounts.showsKaraokeGraphBackdrop ||
-                  mounts.showsLibraryGraphBackdrop
+              <GraphCard
+                underPage={
+                  isGraphFirst || isGraphOverlay
+                    ? undefined
+                    : activeWorkspaceTab
                 }
-                isAppFullScreen={isAnyFullScreen}
-                backdropControls={
-                  activeWorkspaceTab === 'karaoke' &&
-                  karaokeBackground === 'graph' ? (
-                    <KaraokeSceneAppearanceControls />
-                  ) : undefined
-                }
+                renderChart={(head) => (
+                  <FrequencyResponseChart
+                    head={head}
+                    isVisible
+                    // The Library's picture as well as the Karaoke's: both stay under
+                    // a scene, so both get the see-through and blur controls.
+                    hasPlaybackBackdrop={
+                      mounts.showsKaraokeGraphBackdrop ||
+                      mounts.showsLibraryGraphBackdrop
+                    }
+                    isAppFullScreen={isAnyFullScreen}
+                    backdropControls={
+                      activeWorkspaceTab === 'karaoke' &&
+                      karaokeBackground === 'graph' ? (
+                        <KaraokeSceneAppearanceControls />
+                      ) : undefined
+                    }
+                  />
+                )}
               />
             )}
             {/* The graph's Plus visualizer, beside the graph and not in it:

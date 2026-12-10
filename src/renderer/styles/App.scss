@@ -3645,6 +3645,7 @@ $graph-card-pages: list.join(
 // that did not match. `.presets-bar` lives inside a section and the selector
 // matched nothing.
 .workspace-tab-panel--eq .workspace-tab-panel__scroll > .main-content,
+.graph-card-panel__scroll > .main-content,
 .workspace-tab-panel--convolution
   .workspace-tab-panel__scroll
   > .convolution-panel {

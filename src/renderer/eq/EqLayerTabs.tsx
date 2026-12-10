@@ -4,20 +4,19 @@ Copyright (C) <2026> <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { type KeyboardEvent, type ReactNode, useRef } from 'react';
+import { type ReactNode } from 'react';
 import type { TranslationKey } from '../../common/i18n/en';
-import '../styles/EqLayers.scss';
 import {
   NONE_CHAIN_ID,
   activeDspPresetId,
   useDspPresetCatalog,
 } from '../dsp/dspPresetCatalog';
 import { useDspSettings } from '../dsp/store';
-import MenuIcon from '../icons/MenuIcon';
+import { type MenuIconName } from '../icons/MenuIcon';
 import { useFluidEqLayers } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
 import { EQ_LAYER_TABS, setEqLayerTab, type TEqLayerTab } from './eqLayerTab';
-import useToolRowFit from './useToolRowFit';
+import LayerTabRow, { type ILayerTab } from './LayerTabRow';
 
 const TAB_LABEL: Record<TEqLayerTab, TranslationKey> = {
   bands: 'eq.tabs.bands',
@@ -27,7 +26,7 @@ const TAB_LABEL: Record<TEqLayerTab, TranslationKey> = {
 
 // The glyphs they had before the row went flat (Ivan, 2026-11-17: "add
 // icons there"): the bands, the preset's tag, the Tone's speaker.
-const TAB_ICON: Record<TEqLayerTab, 'eqBars' | 'genre' | 'waveform'> = {
+const TAB_ICON: Record<TEqLayerTab, MenuIconName> = {
   bands: 'eqBars',
   preset: 'genre',
   tone: 'waveform',
@@ -37,25 +36,13 @@ const TAB_ICON: Record<TEqLayerTab, 'eqBars' | 'genre' | 'waveform'> = {
 export const eqLayerPanelId = (tab: TEqLayerTab) => `eq-layer-panel-${tab}`;
 export const eqLayerTabId = (tab: TEqLayerTab) => `eq-layer-tab-${tab}`;
 
-interface IEqLayerTabsProps {
-  active: TEqLayerTab;
-  bandCount: number;
-  /** The open tab's tools, Clear EQ among them (`EqPageView`). */
-  tools: ReactNode;
-}
-
 /**
- * The row under the EQ page's divider (Ivan, 2026-11-16, "One pane, inset
- * cards"): the three tabs on the left, each with what it holds now — how many
- * bands, which preset, whether the Tone is on — and on the right the open
- * tab's tools. It replaces the title row that stood above the graph with the
- * same tools in it.
- *
- * The tools are flat, a glyph and a word with no edge (Ivan, 2026-11-17, B1:
- * "grouped by job"), and the row is one line at every width: as it narrows
- * the groups' captions go, then the tools' words (`useToolRowFit`).
+ * The three tabs, each with what it holds now — how many bands, which
+ * preset — as the EQ page's row and the graph card's both show them.
  */
-const EqLayerTabs = ({ active, bandCount, tools }: IEqLayerTabsProps) => {
+export const useEqLayerTabList = (
+  bandCount: number,
+): ILayerTab<TEqLayerTab>[] => {
   const { t } = useTranslation();
   const settings = useDspSettings();
   const { voicing } = useFluidEqLayers();
@@ -73,77 +60,39 @@ const EqLayerTabs = ({ active, bandCount, tools }: IEqLayerTabsProps) => {
     bands: String(bandCount),
     preset: presetName,
   };
-  const tabRefs = useRef<Partial<Record<TEqLayerTab, HTMLButtonElement>>>({});
-  const row = useRef<HTMLDivElement>(null);
-  const slot = useRef<HTMLDivElement>(null);
-  const toolBox = useRef<HTMLDivElement>(null);
-  useToolRowFit(row, slot, toolBox, active);
+  return EQ_LAYER_TABS.map((tab) => ({
+    key: tab,
+    label: t(TAB_LABEL[tab]),
+    icon: TAB_ICON[tab],
+    meta: meta[tab],
+    tabId: eqLayerTabId(tab),
+    panelId: eqLayerPanelId(tab),
+  }));
+};
 
-  // The arrows walk the tabs and open the one they land on, as every tab row
-  // does; Home and End go to either end.
-  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    const at = EQ_LAYER_TABS.indexOf(active);
-    const last = EQ_LAYER_TABS.length - 1;
-    const step: Record<string, number> = {
-      ArrowRight: at === last ? 0 : at + 1,
-      ArrowLeft: at === 0 ? last : at - 1,
-      Home: 0,
-      End: last,
-    };
-    const next = step[event.key];
-    if (next === undefined) {
-      return;
-    }
-    event.preventDefault();
-    const tab = EQ_LAYER_TABS[next];
-    setEqLayerTab(tab);
-    tabRefs.current[tab]?.focus();
-  };
+interface IEqLayerTabsProps {
+  active: TEqLayerTab;
+  bandCount: number;
+  /** The open tab's tools, Clear EQ among them (`EqLayerTools`). */
+  tools: ReactNode;
+}
 
+/**
+ * The row under the EQ page's divider (Ivan, 2026-11-16, "One pane, inset
+ * cards"): the three tabs on the left and on the right the open tab's
+ * tools. It replaces the title row that stood above the graph with the
+ * same tools in it.
+ */
+const EqLayerTabs = ({ active, bandCount, tools }: IEqLayerTabsProps) => {
+  const { t } = useTranslation();
   return (
-    <div className="eq-layer-tabs" ref={row}>
-      <div
-        className="eq-layer-tabs__list"
-        role="tablist"
-        aria-label={t('eq.tabs.aria')}
-      >
-        {EQ_LAYER_TABS.map((tab) => (
-          <button
-            key={tab}
-            ref={(element) => {
-              tabRefs.current[tab] = element ?? undefined;
-            }}
-            type="button"
-            role="tab"
-            id={eqLayerTabId(tab)}
-            className="eq-layer-tabs__tab"
-            aria-selected={tab === active}
-            aria-controls={eqLayerPanelId(tab)}
-            tabIndex={tab === active ? 0 : -1}
-            onClick={() => setEqLayerTab(tab)}
-            onKeyDown={onKeyDown}
-            // Named where the row leaves it its glyph alone (`useToolRowFit`);
-            // its word stays in the button for a screen reader then.
-            title={t(TAB_LABEL[tab])}
-          >
-            <MenuIcon name={TAB_ICON[tab]} className="eq-toolbar__icon" />
-            <span className="eq-layer-tabs__word">{t(TAB_LABEL[tab])}</span>
-            {meta[tab] !== undefined && (
-              <span className="eq-layer-tabs__meta" title={meta[tab]}>
-                {meta[tab]}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-      {/* The room the tabs leave, and the tools at its end, as wide as
-          their content: the two widths are what the fit compares. */}
-      <div className="eq-layer-tabs__slot" ref={slot}>
-        <div className="eq-layer-tabs__tools" ref={toolBox}>
-          {tools}
-        </div>
-      </div>
-    </div>
+    <LayerTabRow
+      tabs={useEqLayerTabList(bandCount)}
+      active={active}
+      onSelect={setEqLayerTab}
+      ariaLabel={t('eq.tabs.aria')}
+      tools={tools}
+    />
   );
 };
 

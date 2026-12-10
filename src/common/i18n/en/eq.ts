@@ -778,6 +778,8 @@ const eq = {
   'eq.tabs.aria': 'EQ layers',
   'eq.tabs.bands': 'Your EQ',
   'eq.tabs.preset': 'Preset',
+  'graph.card.aria': 'Graph and EQ',
+  'graph.card.graph': 'Graph',
   'eq.tone.reset': 'Reset Tone',
   'eq.tone.note':
     'Bass, Mid, Treble and Tilt are a layer of their own, drawn as the Tone line on the graph. Your bands stay as you set them.',

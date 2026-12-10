@@ -389,8 +389,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // hold it gives
 // way to the floor as before (`bandsPaneNeed.ts` keeps the pane from going
 // under that); a pane taller than it leaves its room above and below the
-// row, which `align-content` centres, rather than in the tracks.
-.workspace-tab-panel--eq .workspace-tab-panel__scroll > .main-content {
+// row, which `align-content` centres, rather than in the tracks. The same
+// in the graph's card under a page, where the bands stand in the graph's
+// place (`GraphCardEqPanel`).
+:is(
+    .workspace-tab-panel--eq .workspace-tab-panel__scroll,
+    .graph-card-panel__scroll
+  )
+  > .main-content {
   min-height: 0;
   flex: 1 0 0;
   align-content: center;
