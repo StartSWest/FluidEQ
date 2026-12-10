@@ -21,6 +21,7 @@ export default {
   'wavePreset.modifiedLine': 'चुनने के बाद बदला गया',
   'wavePreset.reset': 'रीसेट',
   'wavePreset.resetHint': '{name} को पहले जैसा करें',
+  'wavePreset.lastUsed': 'हाल में इस्तेमाल किए गए',
   'wavePreset.noneHint': 'सिर्फ़ आपका EQ',
   'wavePreset.openTab': 'प्रीसेट टैब खोलें',
   'wavePreset.playingNow': 'अभी चल रहा है',

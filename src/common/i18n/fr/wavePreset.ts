@@ -22,6 +22,7 @@ export default {
   'wavePreset.modifiedLine': 'Modifié depuis que vous l’avez choisi',
   'wavePreset.reset': 'Rétablir',
   'wavePreset.resetHint': 'Remettre {name} tel qu’il était',
+  'wavePreset.lastUsed': 'Derniers utilisés',
   'wavePreset.noneHint': 'Votre égaliseur seul',
   'wavePreset.openTab': 'Ouvrir l’onglet Préréglage',
   'wavePreset.playingNow': 'En cours',

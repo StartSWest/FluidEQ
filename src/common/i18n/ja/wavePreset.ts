@@ -21,6 +21,7 @@ export default {
   'wavePreset.modifiedLine': '選んだ後に変更されています',
   'wavePreset.reset': 'リセット',
   'wavePreset.resetHint': '{name} を元に戻す',
+  'wavePreset.lastUsed': '最近使ったもの',
   'wavePreset.noneHint': '自分の EQ のみ',
   'wavePreset.openTab': 'プリセットタブを開く',
   'wavePreset.playingNow': '再生中',

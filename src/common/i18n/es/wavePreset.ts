@@ -21,6 +21,7 @@ export default {
   'wavePreset.modifiedLine': 'Cambiado desde que lo elegiste',
   'wavePreset.reset': 'Restablecer',
   'wavePreset.resetHint': 'Devolver {name} a como era',
+  'wavePreset.lastUsed': 'Últimos usados',
   'wavePreset.noneHint': 'Solo tu EQ',
   'wavePreset.openTab': 'Abrir la pestaña Preset',
   'wavePreset.playingNow': 'Sonando ahora',

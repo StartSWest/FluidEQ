@@ -2,11 +2,17 @@
 
 import { useRef, useState } from 'react';
 import type { IDspSettings } from '../../common/dsp/chain';
+import { rackModifiedFrom } from '../../common/dsp/rackEdited';
 import type { ErrorDescription } from '../../common/errors';
 import { useFluidEqLayers } from '../utils/FluidEqContext';
 import { setVoicing as setVoicingApi } from '../utils/equalizerApi';
 import { useKnownAudioEngineStatus } from '../utils/useAudioEngineStatus';
-import { resolveDspPreset, resolveDspPresetCurve } from './dspPresetCatalog';
+import {
+  activeDspPresetId,
+  resolveDspPreset,
+  resolveDspPresetCurve,
+} from './dspPresetCatalog';
+import { noteUsedPresets } from './lastUsedPresets';
 import { holdRackForApo, releaseRackHold } from './rackHeldForApo';
 import { dspPresetVoicing } from '../../common/dsp/presetVoicing';
 
@@ -44,6 +50,12 @@ export const useDspPresetSelection = (
     if (!next) {
       return;
     }
+    // What is leaving too, a preset a song or a chat put on among them: it
+    // is what a press of None is most often wanted back from.
+    noteUsedPresets([
+      activeDspPresetId(current, voicing) || rackModifiedFrom(current),
+      id,
+    ]);
     selection.current += 1;
     const revision = selection.current;
     try {

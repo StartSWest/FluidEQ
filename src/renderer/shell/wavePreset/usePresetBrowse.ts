@@ -20,6 +20,7 @@ import {
   type IDspCatalogEntry,
 } from '../../dsp/dspPresetCatalog';
 import { genreHookKey } from '../../dsp/genreNotesModel';
+import { readLastUsedPresets } from '../../dsp/lastUsedPresets';
 import { applyDspSettings, persistDspSettings } from '../../dsp/store';
 import { useDspPresetSelection } from '../../dsp/useDspPresetSelection';
 import { useFluidEqLayers } from '../../utils/FluidEqContext';
@@ -46,6 +47,9 @@ import { searchMatcher } from '../../../common/searchText';
 
 /** Rows each From people heading holds here: the rest are in the Preset tab. */
 const PEOPLE_ROWS = 4;
+
+/** Presets the Last used heading holds. */
+const LAST_USED_ROWS = 5;
 
 /** A From people heading of the panel, and the presets it holds. */
 export interface IPeopleSection {
@@ -144,11 +148,17 @@ const usePresetBrowse = (
   // the whole opening, starred here or not: given a star, it would otherwise
   // leave that row for its place among the favourites under the pointer.
   // Read as the panel opens, during the render that opens it.
-  const [opening, setOpening] = useState({ isOpen, lead: '' });
+  // And what was used last, which the pick that closes the panel changes.
+  const [opening, setOpening] = useState<{
+    isOpen: boolean;
+    lead: string;
+    lastUsed: readonly string[];
+  }>(() => ({ isOpen, lead: '', lastUsed: readLastUsedPresets() }));
   if (opening.isOpen !== isOpen) {
     setOpening({
       isOpen,
       lead: isOpen && active && !starred.has(active.id) ? active.id : '',
+      lastUsed: isOpen ? readLastUsedPresets() : opening.lastUsed,
     });
   }
   const leadId = active?.id === opening.lead ? opening.lead : '';
@@ -167,6 +177,14 @@ const usePresetBrowse = (
     active && !shownFavourites.some((preset) => preset.id === active.id)
       ? active
       : undefined;
+
+  // Under None, so going back from it is one press (Ivan, 2026-12-10). One
+  // that is a favourite stands among those as well: that list stays whole,
+  // each preset where the hand knows it.
+  const lastUsed = opening.lastUsed
+    .flatMap((id) => searchable.filter((preset) => preset.id === id))
+    .filter((preset) => preset.id !== activeId)
+    .slice(0, LAST_USED_ROWS);
 
   // Featured and Community under the favourites, as the Preset tab's rail
   // has them; a search finds them by name, after the presets the app holds.
@@ -204,7 +222,7 @@ const usePresetBrowse = (
         ...(playingElsewhere
           ? [{ id: playingElsewhere.id, isStarrable: true }]
           : []),
-        ...shownFavourites.map((preset) => ({
+        ...[...lastUsed, ...shownFavourites].map((preset) => ({
           id: preset.id,
           isStarrable: true,
         })),
@@ -252,6 +270,7 @@ const usePresetBrowse = (
     inputRef,
     edits,
     starred,
+    lastUsed,
     shownFavourites,
     playingElsewhere,
     activeId,

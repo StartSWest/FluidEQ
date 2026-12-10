@@ -20,6 +20,7 @@ export default {
   'wavePreset.modifiedLine': '고른 뒤에 바뀌었습니다',
   'wavePreset.reset': '초기화',
   'wavePreset.resetHint': '{name}을(를) 원래대로 되돌리기',
+  'wavePreset.lastUsed': '최근 사용',
   'wavePreset.noneHint': 'EQ만 사용',
   'wavePreset.openTab': '프리셋 탭 열기',
   'wavePreset.playingNow': '지금 재생 중',

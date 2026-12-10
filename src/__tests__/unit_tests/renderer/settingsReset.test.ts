@@ -58,6 +58,7 @@ const KEPT = [
   'fluideq.forum.draft.v1:',
   'fluideq.dsp.crossfadeCurves.v1',
   'fluideq.dsp.favouritePresets.v1',
+  'fluideq.dsp.lastUsedPresets.v1',
   // The Studio's pinned projects and chats, one name per account
   // (`studioPins.ts`): the member's own arrangement, like favourites.
   'fluideq.studio.pins.v1:',

@@ -21,6 +21,7 @@ export default {
   'wavePreset.modifiedLine': 'Изменён после выбора',
   'wavePreset.reset': 'Сбросить',
   'wavePreset.resetHint': 'Вернуть {name} как было',
+  'wavePreset.lastUsed': 'Недавние',
   'wavePreset.noneHint': 'Только ваш эквалайзер',
   'wavePreset.openTab': 'Открыть вкладку «Пресет»',
   'wavePreset.playingNow': 'Играет сейчас',

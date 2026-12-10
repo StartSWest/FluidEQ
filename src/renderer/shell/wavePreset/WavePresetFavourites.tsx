@@ -22,7 +22,8 @@ const TIP_UNTIL_ROWS = 6;
 
 /**
  * What the panel holds before anything is typed: None to clear the preset in
- * one press, what plays when it is no favourite, then the listener's starred
+ * one press, what plays when it is no favourite, what was used last, then
+ * the listener's starred
  * presets ("only the favs, nothing more") in the Preset tab's order, and
  * while there are few of them a word on how to add more.
  *
@@ -30,11 +31,13 @@ const TIP_UNTIL_ROWS = 6;
  */
 const WavePresetFavourites = ({ browse }: { browse: TPresetBrowse }) => {
   const { t } = useTranslation();
-  const { shownFavourites, playingElsewhere, activeId, edits } = browse;
+  const { lastUsed, shownFavourites, playingElsewhere, activeId, edits } =
+    browse;
   const leadRows = playingElsewhere ? 2 : 1;
+  const favouritesFrom = leadRows + lastUsed.length;
   const showsTip =
     edits.note === undefined &&
-    leadRows + shownFavourites.length <= TIP_UNTIL_ROWS;
+    favouritesFrom + shownFavourites.length <= TIP_UNTIL_ROWS;
   const key = t(runsOnMac() ? 'wavePreset.key.starMac' : 'wavePreset.key.star');
 
   return (
@@ -62,6 +65,19 @@ const WavePresetFavourites = ({ browse }: { browse: TPresetBrowse }) => {
           />
         )}
       </div>
+      {lastUsed.length > 0 && (
+        <span className="wave-preset-menu__group">
+          {t('wavePreset.lastUsed')}
+        </span>
+      )}
+      {lastUsed.map((preset, place) => (
+        <WavePresetPick
+          key={`used-${preset.id}`}
+          browse={browse}
+          preset={preset}
+          index={leadRows + place}
+        />
+      ))}
       <span className="wave-preset-menu__group">
         {t('dsp.favorites.title')}
         <span className="wave-preset-menu__count">{browse.starred.size}</span>
@@ -71,7 +87,7 @@ const WavePresetFavourites = ({ browse }: { browse: TPresetBrowse }) => {
           key={preset.id}
           browse={browse}
           preset={preset}
-          index={leadRows + place}
+          index={favouritesFrom + place}
           isGone={edits.gone.has(preset.id)}
         />
       ))}
