@@ -62,8 +62,13 @@ const smartPreset = {
   'smartPreset.failed.cancelled': '已取消。未作任何變更。',
   'smartPreset.failed.failed': '測量未完成。',
   'smartPreset.again': '重試',
-  'smartPreset.auto.line': '為這首歌製作完整預設組，含濾波器',
   'smartPreset.auto.make': '用 Smart EQ 調音',
+  'smartPreset.auto.hint':
+    '測量這張唱片，為它做出整套預設：曲線和濾波器。不用 AI。',
+  'smartPreset.auto.album': '它的專輯',
+  'smartPreset.graph.measuring': '測量中 {percent}%',
+  'smartPreset.graph.checking': '正在檢查預設',
+  'smartPreset.graph.done': '正在播放草稿',
 } as const;
 
 export default smartPreset;

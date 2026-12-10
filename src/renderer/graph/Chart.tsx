@@ -53,6 +53,8 @@ import { toggleChromeNow } from '../utils/idleChrome';
 import CoverageOverlay from './CoverageOverlay';
 import SmartEqDust from './SmartEqDust';
 import SmartEqChip from './SmartEqChip';
+import TuneDustChip from './TuneDustChip';
+import { tuneDustOnGraph } from '../soundChat/tuneDust';
 import SlopeLine from './SlopeLine';
 import Curve from './Curve';
 import EditablePoint from './EditablePoint';
@@ -520,6 +522,25 @@ const Chart = ({
             plotBottom={drawingFloor}
           />
           <SmartEqChip
+            left={margins.left + padding.left + plotWidth / 2}
+            top={margins.top + clearance}
+          />
+          {/* A record measured for a preset - Smart EQ, Tune with AI - on
+              the same plot with the same points, while Smart correction is
+              not measuring on it (`soundChat/tuneDust.ts`). */}
+          <SmartEqDust
+            source={tuneDustOnGraph}
+            xScale={xScaleFreq}
+            yScale={yScaleEq}
+            width={svgWidth}
+            height={svgHeight}
+            offsetLeft={margins.left}
+            offsetTop={margins.top}
+            plotLeft={padding.left}
+            plotRight={padding.left + plotWidth}
+            plotBottom={drawingFloor}
+          />
+          <TuneDustChip
             left={margins.left + padding.left + plotWidth / 2}
             top={margins.top + clearance}
           />

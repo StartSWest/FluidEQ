@@ -7,7 +7,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { gainAtFrequency, getTFCoefficients } from 'common/response';
 import { SMART_EQ_MAX_FREQUENCY, SMART_EQ_MIN_FREQUENCY } from 'common/smartEq';
 import { SMART_EQ_LAYOUT } from '../utils/smartEqSolve';
-import type { ISmartEqPreviewRegion } from '../utils/smartEqPreview';
 
 /**
  * Settling dust (Ivan, 2026-11-20, Direction D of the Smart EQ curve
@@ -180,7 +179,7 @@ export const responseAt = (
 
 /** Each slice's confidence, between the range centres on a log axis. */
 export const confidenceAt = (
-  regions: readonly ISmartEqPreviewRegion[],
+  regions: readonly { centreFrequency: number; confidence: number }[],
   frequencies: Float64Array,
   into: Float64Array,
 ): Float64Array => {

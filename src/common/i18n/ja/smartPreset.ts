@@ -76,8 +76,13 @@ const smartPreset = {
   'smartPreset.failed.cancelled': 'キャンセルしました。何も変更していません。',
   'smartPreset.failed.failed': '測定が完了しませんでした。',
   'smartPreset.again': '再試行',
-  'smartPreset.auto.line': 'この曲のためのプリセット全体（フィルター込み）',
   'smartPreset.auto.make': 'Smart EQ で調整',
+  'smartPreset.auto.hint':
+    'レコードを測定し、カーブとフィルターを含むプリセットを丸ごと作ります。AI は使いません。',
+  'smartPreset.auto.album': 'そのアルバム',
+  'smartPreset.graph.measuring': '測定中 {percent}%',
+  'smartPreset.graph.checking': 'プリセットを確認中',
+  'smartPreset.graph.done': '下書きを再生中',
 } as const;
 
 export default smartPreset;

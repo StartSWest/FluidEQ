@@ -247,3 +247,64 @@ SPDX-License-Identifier: GPL-3.0-or-later
     white-space: nowrap;
   }
 }
+
+// Smart EQ's part of Auto EQ's panel (`eq/autoEq/AutoEqSmartEqPart.tsx`):
+// the record it would work on, on a step of the accent's light, and the keys
+// under it. No edge and no shadow: the tint alone sets it apart from the
+// parts above, which only switch.
+.eq-auto-tune {
+  display: grid;
+  gap: $spacing-s;
+  min-width: 0;
+  padding: $spacing-s + 2px;
+  border-radius: $radius-m;
+  background: color-mix(in srgb, $secondary-default 7%, transparent);
+}
+
+// One line always, the song's name before its artist: the name of what
+// plays changes under the panel, and the keys below must not move for it.
+.eq-auto-tune__what {
+  display: flex;
+  align-items: baseline;
+  gap: $spacing-s;
+  min-width: 0;
+  margin: 0;
+  white-space: nowrap;
+
+  strong {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: $text-primary;
+    font-weight: $weight-semibold;
+    text-overflow: ellipsis;
+  }
+
+  span {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    color: $text-faint;
+    text-overflow: ellipsis;
+  }
+}
+
+// The loud key first, the quiet ones after it; a long language wraps them
+// to a second row instead of squeezing a word.
+.eq-auto-tune__keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-s;
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    gap: $spacing-xs + 2px;
+  }
+
+  .button svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+}

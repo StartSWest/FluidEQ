@@ -67,4 +67,10 @@ export interface ISmartProgress {
   title: string;
   done: number;
   total: number;
+  /**
+   * While a song is measured: its third-octave spectrum as read so far,
+   * for the graph's points (`renderer/soundChat/tuneDust.ts`). Not sent
+   * for a check, which reads a preset and not a record.
+   */
+  spectrumDb?: number[];
 }

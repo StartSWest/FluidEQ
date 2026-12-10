@@ -8,6 +8,15 @@ import {
   readSmartEq,
   setSmartRun,
 } from 'renderer/soundChat/smartEqStore';
+import {
+  closeSoundChat,
+  readSoundChat,
+} from 'renderer/soundChat/soundChatStore';
+import {
+  endTuneDust,
+  readTuneDust,
+  tuneDustOnGraph,
+} from 'renderer/soundChat/tuneDust';
 
 /**
  * A press on Smart EQ is told from its first moment, and a failure before
@@ -50,9 +59,9 @@ const SUBJECT = {
   name: 'A Song — A Band',
 };
 
-const press = async () => {
+const press = async (land = false) => {
   await act(async () => {
-    askSmartEqFor(SUBJECT);
+    askSmartEqFor(SUBJECT, land);
     await Promise.resolve();
     await Promise.resolve();
   });
@@ -62,6 +71,8 @@ afterEach(async () => {
   await act(async () => {
     cleanup();
     setSmartRun(undefined);
+    closeSoundChat();
+    endTuneDust();
   });
   mockPresets.fail = false;
   mockLetPresetsThrough = undefined;
@@ -88,4 +99,30 @@ it('tells a failure that comes before the measuring, on the run', async () => {
     phase: 'failed',
     failure: 'failed',
   });
+});
+
+it('puts loose points on the graph from the press, and takes them off a run that made nothing', async () => {
+  render(<SmartEqRunner />);
+  await press();
+  expect(readTuneDust().phase).toBe('listening');
+  cleanup();
+
+  mockPresets.fail = true;
+  render(<SmartEqRunner />);
+  await press();
+  expect(readTuneDust().phase).toBe('idle');
+});
+
+it('opens the pane on a failure that was being watched on the graph, and only then', async () => {
+  mockPresets.fail = true;
+  render(<SmartEqRunner />);
+  // Asked from the graph's page, and the member has left it: no graph.
+  await press(true);
+  expect(readSmartEq().run?.phase).toBe('failed');
+  expect(readSoundChat().open).toBe(false);
+
+  const off = tuneDustOnGraph.subscribe(() => undefined);
+  await press(true);
+  expect(readSoundChat().open).toBe(true);
+  off();
 });

@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent } from 'react';
 import log from 'electron-log/renderer';
-import { clampDspSettings } from '../../common/dsp/chain';
+import { clampDspSettings, type IEqSettings } from '../../common/dsp/chain';
 import { DSP_PRESETS } from '../../common/dsp/presets';
 import type { Translate } from '../../common/i18n';
 import type { TranslationKey } from '../../common/i18n/en';
@@ -33,6 +33,7 @@ import {
   resolveDspPresetCurve,
 } from '../dsp/dspPresetCatalog';
 import { curveGainDb } from '../dsp/genreNotesModel';
+import type { TDustCurve } from '../graph/dustSource';
 import { readDspSettings } from '../dsp/store';
 import { ensureUserDspPresetsLoaded } from '../dsp/userDspPresets';
 import { useFluidEqLayers } from '../utils/FluidEqContext';
@@ -49,6 +50,26 @@ import {
   type ISmartRun,
   type TSmartStyleFrom,
 } from './smartEqStore';
+import {
+  beginTuneDust,
+  endTuneDust,
+  heardTuneDust,
+  holdTuneDust,
+  isTuneDustDrawn,
+  settleTuneDust,
+  whenTuneDustArrived,
+} from './tuneDust';
+import { openSmartEq } from './smartEqOpen';
+
+/** A draft's curve as the graph's points gather onto it (`tuneDust.ts`). */
+const dustCurveOf =
+  (curve: IEqSettings | undefined): TDustCurve =>
+  (frequencies, into) => {
+    for (let index = 0; index < frequencies.length; index += 1) {
+      // eslint-disable-next-line no-param-reassign -- the dust's scratch buffer is the point
+      into[index] = curve?.enabled ? curveGainDb(curve, frequencies[index]) : 0;
+    }
+  };
 
 /**
  * Smart EQ making a preset, wherever the member is: main measures the
@@ -147,8 +168,14 @@ const SmartEqRunner = () => {
       // moment, and a failure on the way has a run to be told on. Set after
       // the presets were read, a failed read left the pane as if nothing had
       // been pressed.
-      run = { subject: ask.subject, phase: 'measuring', retouch: {} };
+      run = {
+        subject: ask.subject,
+        phase: 'measuring',
+        retouch: {},
+        ...(ask.land ? { land: true } : {}),
+      };
       setSmartRun(run);
+      beginTuneDust('smart');
       await ensureUserDspPresetsLoaded();
       if (!isMine()) {
         return;
@@ -260,6 +287,7 @@ const SmartEqRunner = () => {
     let profile = smartProfile(preset, measured.title);
     let check: ISoundDraftCheck | undefined;
     setSmartRun({ ...run, phase: 'checking' });
+    settleTuneDust('smart', dustCurveOf(profile.curve));
     for (let round = 0; round < SMART_CHECK_ROUNDS; round += 1) {
       // eslint-disable-next-line no-await-in-loop -- each round checks the preset the round before made
       const checked = await bridge()?.smartEqCheck?.({
@@ -290,6 +318,7 @@ const SmartEqRunner = () => {
       trim = next;
       preset = built(trim);
       profile = smartProfile(preset, measured.title);
+      settleTuneDust('smart', dustCurveOf(profile.curve));
     }
 
     const rows = soundDraftRows(
@@ -327,6 +356,16 @@ const SmartEqRunner = () => {
       return;
     }
     keepSoundPlaying(next);
+    holdTuneDust('smart', dustCurveOf(profile.curve));
+    if (run.land) {
+      // Watched on the graph: the pane comes out once the points have
+      // closed into the draft's line there, and not over them.
+      whenTuneDustArrived(() => {
+        if (isMine()) {
+          openSmartEq();
+        }
+      });
+    }
     const { compromiseDb: _was, ...rest } = run;
     setSmartRun({
       ...rest,
@@ -352,8 +391,19 @@ const SmartEqRunner = () => {
         }
       })
       .finally(() => {
-        // The last run asked for is over: its measuring player may go.
+        // The last run asked for is over: its measuring player may go, and
+        // one that made no draft leaves no points on the graph.
         if (readSmartEq().asked === asked) {
+          const over = readSmartEq().run;
+          if (over?.phase !== 'done') {
+            // Watched on the graph and nothing more to watch there: why is
+            // said in the pane. Not for a member who left the graph's page.
+            const wasWatched = over?.land === true && isTuneDustDrawn();
+            endTuneDust();
+            if (wasWatched) {
+              openSmartEq();
+            }
+          }
           bridge()
             ?.smartEqEnd?.()
             .catch(() => undefined);
@@ -367,6 +417,13 @@ const SmartEqRunner = () => {
         const { run } = readSmartEq();
         if (!run) {
           return;
+        }
+        if (
+          progress.phase === 'measure' &&
+          progress.spectrumDb &&
+          progress.total > 0
+        ) {
+          heardTuneDust(progress.spectrumDb, progress.done / progress.total);
         }
         const { progress: _was, ...rest } = run;
         setSmartRun(progress.total > 0 ? { ...rest, progress } : rest);

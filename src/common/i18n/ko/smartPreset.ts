@@ -72,8 +72,13 @@ const smartPreset = {
   'smartPreset.failed.cancelled': '취소했습니다. 아무것도 바뀌지 않았습니다.',
   'smartPreset.failed.failed': '측정이 끝나지 않았습니다.',
   'smartPreset.again': '다시 시도',
-  'smartPreset.auto.line': '이 노래를 위한 프리셋 전체(필터 포함)',
   'smartPreset.auto.make': 'Smart EQ로 조율하기',
+  'smartPreset.auto.hint':
+    '음반을 측정해 곡선과 필터까지 프리셋 전체를 만듭니다. AI 없이.',
+  'smartPreset.auto.album': '이 곡의 앨범',
+  'smartPreset.graph.measuring': '측정 중 {percent}%',
+  'smartPreset.graph.checking': '프리셋 확인 중',
+  'smartPreset.graph.done': '초안 재생 중',
 } as const;
 
 export default smartPreset;

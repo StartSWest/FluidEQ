@@ -11,12 +11,6 @@ import { useSongEqRecording } from '../../audio/songEqSession';
 import type { TAutoEqButton } from './useAutoEqButton';
 import AutoEqSmartStatus from './AutoEqSmartStatus';
 import AutoEqSmartRemark from './AutoEqSmartRemark';
-import { useNowPlayingIdentity } from '../../audio/nowPlayingIdentity';
-import {
-  openSmartEq,
-  smartEqFor,
-  smartSubjectOfPlaying,
-} from '../../soundChat/smartEqOpen';
 
 /**
  * Smart correction inside Auto EQ, the one way it corrects: Balance
@@ -35,7 +29,6 @@ const AutoEqSmartPart = ({ button }: { button: TAutoEqButton }) => {
   const { isContinuousRunning } = button;
   const isOn = useContinuousEq();
   const recording = useSongEqRecording();
-  const { identity, isPlaying } = useNowPlayingIdentity();
 
   // Said once it is so: a song's correction is saved the moment Smart
   // correction is done with it, with nothing to count down to (Ivan,
@@ -69,29 +62,6 @@ const AutoEqSmartPart = ({ button }: { button: TAutoEqButton }) => {
         </>
       )}
       <AutoEqSmartRemark />
-      {/* The whole preset, where this corrects the curve alone: Smart EQ's
-          pane beside the DSP page, started on the Library song that plays
-          (`soundChat/SmartEqPane.tsx`). */}
-      <div className="eq-auto-part__line">
-        <span>{t('smartPreset.auto.line')}</span>
-        <button
-          type="button"
-          className="button small subtle"
-          onClick={() => {
-            const playing = isPlaying
-              ? smartSubjectOfPlaying(identity)
-              : undefined;
-            button.setIsOpen(false);
-            if (playing) {
-              smartEqFor(playing);
-            } else {
-              openSmartEq();
-            }
-          }}
-        >
-          {t('smartPreset.auto.make')}
-        </button>
-      </div>
     </section>
   );
 };

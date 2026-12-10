@@ -100,12 +100,13 @@ const createSmartMeasure = ({
       seconds: stretch.seconds,
       signal,
       ...(through ? { through } : {}),
-      onProgress: (done, total) =>
+      onProgress: (done, total, spectrumDb) =>
         tell({
           phase,
           title: track.title,
           done: step[0] * total + done,
           total: step[1] * total,
+          ...(phase === 'measure' ? { spectrumDb } : {}),
         }),
     });
 

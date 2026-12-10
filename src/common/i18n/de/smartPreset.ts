@@ -82,8 +82,13 @@ const smartPreset = {
   'smartPreset.failed.cancelled': 'Abgebrochen. Nichts wurde geändert.',
   'smartPreset.failed.failed': 'Die Messung wurde nicht abgeschlossen.',
   'smartPreset.again': 'Erneut versuchen',
-  'smartPreset.auto.line': 'Ein ganzes Preset für diesen Song, mit Filtern',
   'smartPreset.auto.make': 'Mit Smart EQ abstimmen',
+  'smartPreset.auto.hint':
+    'Misst die Aufnahme und baut ihr ein ganzes Preset: Kurve und Filter. Ohne KI.',
+  'smartPreset.auto.album': 'Ihr Album',
+  'smartPreset.graph.measuring': 'misst {percent} %',
+  'smartPreset.graph.checking': 'prüft das Preset',
+  'smartPreset.graph.done': 'Entwurf läuft',
 } as const;
 
 export default smartPreset;

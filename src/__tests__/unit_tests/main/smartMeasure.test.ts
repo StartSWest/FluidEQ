@@ -46,6 +46,9 @@ const ALBUM = [
   song('g', -13),
 ];
 
+/** What the player says it has read of a song after its first piece. */
+const HEARD_SO_FAR = [-31, -30, -29];
+
 const made = (
   rendered: (ask: ISoundRenderAsk) => TSoundRendered | Promise<TSoundRendered>,
 ) => {
@@ -66,7 +69,7 @@ const made = (
     render: {
       render: async (ask) => {
         asks.push(ask);
-        ask.onProgress?.(1, 2);
+        ask.onProgress?.(1, 2, HEARD_SO_FAR);
         return rendered(ask);
       },
       stop: async () => {
@@ -99,6 +102,27 @@ const loudnessOf = (ask: ISoundRenderAsk): number =>
   ALBUM.find((one) => one.file === ask.file)?.integratedLufs ?? -14;
 
 describe("Smart EQ's measuring", () => {
+  it('tells the window what a song reads as so far, and not what a check reads', async () => {
+    const run = made((ask) => ({
+      ok: true,
+      figures: figures(loudnessOf(ask)),
+    }));
+    await run.measure({ kind: 'song', id: 'c' });
+    const measuring = run.told.filter(
+      (one) => one.phase === 'measure' && one.total > 0,
+    );
+    expect(measuring).toHaveLength(1);
+    expect(measuring[0].spectrumDb).toEqual(HEARD_SO_FAR);
+
+    const sound = { settings: {}, curve: undefined };
+    await run.check({ songs: ['c'], before: sound, draft: sound });
+    const checking = run.told.filter(
+      (one) => one.phase === 'check' && one.total > 0,
+    );
+    expect(checking.length).toBeGreaterThan(0);
+    checking.forEach((one) => expect(one).not.toHaveProperty('spectrumDb'));
+  });
+
   it('measures one song by its id, and checks a preset on that song', async () => {
     const run = made((ask) => ({
       ok: true,

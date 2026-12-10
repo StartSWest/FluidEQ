@@ -55,6 +55,12 @@ export interface ISmartRun {
   /** An album whose songs are this far apart: one preset is a compromise. */
   compromiseDb?: number;
   failure?: TSmartFailure;
+  /**
+   * Asked for from the graph's page with the graph out: the pane is not
+   * opened over the measuring, which is watched on the graph, but once the
+   * draft plays (`SmartEqRunner.tsx`).
+   */
+  land?: boolean;
 }
 
 interface ISmartEqState {
@@ -65,7 +71,7 @@ interface ISmartEqState {
   asked: number;
   /** What the newest ask is: a new record, or the same one made again. */
   ask?:
-    | { what: 'new'; subject: ISmartSubject }
+    | { what: 'new'; subject: ISmartSubject; land?: boolean }
     | { what: 'again'; style?: string; retouch?: ISmartRetouch };
 }
 
@@ -92,11 +98,11 @@ export const useSmartEq = (): ISmartEqState =>
 export const setSmartMode = (mode: 'smart' | 'ai') => set({ mode });
 
 /** A preset asked for a record: measured from the start. */
-export const askSmartEqFor = (subject: ISmartSubject) =>
+export const askSmartEqFor = (subject: ISmartSubject, land = false) =>
   set({
     mode: 'smart',
     asked: state.asked + 1,
-    ask: { what: 'new', subject },
+    ask: { what: 'new', subject, ...(land ? { land } : {}) },
   });
 
 /** The same record made again, with another style or another retouch. */

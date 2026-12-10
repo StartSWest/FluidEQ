@@ -74,8 +74,13 @@ const smartPreset = {
   'smartPreset.failed.cancelled': 'रद्द किया गया। कुछ नहीं बदला।',
   'smartPreset.failed.failed': 'माप पूरा नहीं हुआ।',
   'smartPreset.again': 'फिर कोशिश कीजिए',
-  'smartPreset.auto.line': 'इस गाने के लिए पूरा प्रीसेट, फ़िल्टर सहित',
   'smartPreset.auto.make': 'Smart EQ से ट्यून कीजिए',
+  'smartPreset.auto.hint':
+    'रिकॉर्ड को मापता है और उसके लिए पूरा प्रीसेट बनाता है: कर्व और फ़िल्टर। बिना AI के।',
+  'smartPreset.auto.album': 'इसका एल्बम',
+  'smartPreset.graph.measuring': 'माप रहा है {percent}%',
+  'smartPreset.graph.checking': 'प्रीसेट जाँच रहा है',
+  'smartPreset.graph.done': 'ड्राफ़्ट चल रहा है',
 } as const;
 
 export default smartPreset;

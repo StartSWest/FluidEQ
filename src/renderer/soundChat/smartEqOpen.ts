@@ -7,6 +7,7 @@ import {
   setSmartMode,
   type ISmartSubject,
 } from './smartEqStore';
+import { isTuneDustDrawn } from './tuneDust';
 
 /**
  * Smart EQ asked for from anywhere - a song's or an album's menu in the
@@ -26,6 +27,20 @@ export const openSmartEq = (): void => {
 export const smartEqFor = (subject: ISmartSubject): void => {
   openSmartEq();
   askSmartEqFor(subject);
+};
+
+/**
+ * A preset asked for from the page the EQ graph is on (Auto EQ's panel):
+ * with the graph out, the measuring is watched there - its points gather
+ * on the plot (`tuneDust.ts`) - and the pane comes out with the draft.
+ * With no graph to watch, the pane at once, as from anywhere else.
+ */
+export const smartEqFromGraph = (subject: ISmartSubject): void => {
+  if (isTuneDustDrawn()) {
+    askSmartEqFor(subject, true);
+  } else {
+    smartEqFor(subject);
+  }
 };
 
 const named = (title: string, artist: string | undefined): string =>

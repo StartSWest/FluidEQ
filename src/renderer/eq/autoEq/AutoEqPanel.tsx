@@ -24,6 +24,7 @@ import type { TAutoEqButton } from './useAutoEqButton';
 import openPresetTab from '../openPresetTab';
 import AutoEqNowPlaying from './AutoEqNowPlaying';
 import AutoEqSmartPart from './AutoEqSmartPart';
+import AutoEqSmartEqPart from './AutoEqSmartEqPart';
 import AutoEqManage, { type TManageTab } from './AutoEqManage';
 import { type TViewStep, viewClass } from '../../utils/viewStep';
 import useHasChanged from '../../utils/useHasChanged';
@@ -267,6 +268,7 @@ const AutoEqPanel = ({ button }: { button: TAutoEqButton }) => {
         </div>
       </AutoEqPart>
       <AutoEqSmartPart button={button} />
+      <AutoEqSmartEqPart onLeave={() => button.setIsOpen(false)} />
       <footer className="eq-auto-panel__foot">
         <span>
           {t('autoEq.savedCount', {

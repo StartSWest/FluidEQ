@@ -43,7 +43,11 @@ export interface ISoundRenderAsk {
   /** The profile to play it through; none measures the song itself. */
   through?: { settings: IDspSettings; curve?: IEqSettings };
   signal: AbortSignal;
-  onProgress?: (done: number, total: number) => void;
+  /**
+   * After each piece: how many are read, and the third-octave spectrum of
+   * everything read so far, for whoever draws the measurement forming.
+   */
+  onProgress?: (done: number, total: number, spectrumDb: number[]) => void;
 }
 
 export type TSoundRendered =
@@ -210,10 +214,10 @@ export const createSoundRender = (logger?: { warn(message: string): void }) => {
         play(part);
         meter.push(part);
         if (ended) {
-          ask.onProgress?.(pieces, pieces);
+          ask.onProgress?.(pieces, pieces, meter.figures().spectrumDb);
           break;
         }
-        ask.onProgress?.(index + 1, pieces);
+        ask.onProgress?.(index + 1, pieces, meter.figures().spectrumDb);
       }
       return meter
         ? { ok: true, figures: meter.figures() }

@@ -75,8 +75,13 @@ const smartPreset = {
   'smartPreset.failed.cancelled': 'Cancelado. Nada foi alterado.',
   'smartPreset.failed.failed': 'A medição não terminou.',
   'smartPreset.again': 'Tentar de novo',
-  'smartPreset.auto.line': 'Um preset completo para esta música, com filtros',
   'smartPreset.auto.make': 'Ajustar com Smart EQ',
+  'smartPreset.auto.hint':
+    'Mede o disco e monta um preset completo para ele: curva e filtros. Sem IA.',
+  'smartPreset.auto.album': 'O álbum dela',
+  'smartPreset.graph.measuring': 'medindo {percent}%',
+  'smartPreset.graph.checking': 'verificando o preset',
+  'smartPreset.graph.done': 'rascunho tocando',
 } as const;
 
 export default smartPreset;
