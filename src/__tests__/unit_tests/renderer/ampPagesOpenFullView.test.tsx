@@ -80,13 +80,18 @@ const select = (tab: TWorkspaceTab) => {
   mockSteps.push(`select ${tab}`);
 };
 
-const mountShell = (windowMode: TWindowMode, lastEqTab: TWorkspaceTab = 'eq') =>
+const mountShell = (
+  windowMode: TWindowMode,
+  lastEqTab: TWorkspaceTab = 'eq',
+  activeWorkspaceTab: TWorkspaceTab = 'eq',
+) =>
   renderHook(() =>
     useShellPageRequests({
       windowMode,
       selectTopWorkspaceTab: select,
       lastEqTab,
       showGraphOn: (tab) => mockSteps.push(`graph ${tab}`),
+      activeWorkspaceTab,
     }),
   );
 
@@ -203,6 +208,24 @@ describe('every page asked for from the amp', () => {
     act(() => requestAutoEqOpen());
     await finishLoading();
     expect(mockSteps).toEqual([]);
+  });
+
+  it('opens Auto EQ on the page in front, in its own card', async () => {
+    mountShell('app', 'eq', 'library');
+    act(() => requestAutoEqOpen());
+    await finishLoading();
+    // The Library's own graph card, on Your EQ: no page is left.
+    expect(mockSteps).toEqual(['graph library']);
+    const { result } = renderHook(() => useGraphCardTab('library'));
+    expect(result.current).toBe('bands');
+  });
+
+  it('opens Auto EQ on the EQ page when that is the page in front', async () => {
+    // The control: the EQ page has Auto EQ in its own tools.
+    mountShell('app', 'eq', 'eq');
+    act(() => requestAutoEqOpen());
+    await finishLoading();
+    expect(mockSteps).toEqual(['select eq']);
   });
 
   it('opens the amp’s own page buttons where they lead', async () => {

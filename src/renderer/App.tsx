@@ -192,6 +192,7 @@ const AppContent = () => {
     selectTopWorkspaceTab,
     lastEqTab,
     showGraphOn,
+    activeWorkspaceTab,
   });
   usePerformanceContext(activeWorkspaceTab, windowMode);
   /**

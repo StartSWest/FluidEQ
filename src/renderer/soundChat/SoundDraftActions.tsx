@@ -163,8 +163,9 @@ export function SoundDraftAgain({ profile }: { profile: ISoundProfile }) {
 /** Before / Draft, Bring back and Keep, on the card of the draft playing. */
 export default function SoundDraftActions() {
   const { t } = useTranslation();
-  const { hearing, working, hear, bringBack, keep, keepForRecord, target } =
+  const { hearing, working, hear, keep, keepForRecord, target } =
     useSoundDraftActions();
+  const isDraft = hearing === 'draft';
   return (
     <div className="sound-card__actions">
       <div
@@ -189,19 +190,11 @@ export default function SoundDraftActions() {
           </button>
         ))}
       </div>
-      {/* One line: Bring back is its mark alone, named by its title, so
-          Before, Draft and Keep fit beside it at the panel's width (Ivan,
-          2026-12-09: "one line or so with icons"). */}
-      <button
-        type="button"
-        className="button small subtle sound-card__mark"
-        aria-label={t('studioChat.bringBack')}
-        title={t('soundChat.draft.bringBackHint')}
-        disabled={working}
-        onClick={bringBack}
-      >
-        <MenuIcon name="reset" />
-      </button>
+      {/* Keep is the draft's: while Before is the side being heard it waits,
+          so nobody keeps what they are not listening to. Bring back stood
+          here too as a mark, beside Before, and read as a second way to do
+          the same thing (Ivan, 2026-12-10: "this is confusing"); it is on
+          the line over the chat. */}
       {target ? (
         <>
           {/* For the record first; as a preset is its mark alone here, and
@@ -211,7 +204,7 @@ export default function SoundDraftActions() {
             className="button small subtle sound-card__mark"
             aria-label={t('soundChat.draft.asPreset')}
             title={t('soundChat.draft.keepHint')}
-            disabled={working}
+            disabled={working || !isDraft}
             onClick={keep}
           >
             <MenuIcon name="duplicate" />
@@ -220,7 +213,7 @@ export default function SoundDraftActions() {
             type="button"
             className="button small"
             title={t(KEEP_HINT[target.kind])}
-            disabled={working}
+            disabled={working || !isDraft}
             onClick={keepForRecord}
           >
             <MenuIcon name="save" />
@@ -232,7 +225,7 @@ export default function SoundDraftActions() {
           type="button"
           className="button small"
           title={t('soundChat.draft.keepHint')}
-          disabled={working}
+          disabled={working || !isDraft}
           onClick={keep}
         >
           <MenuIcon name="save" />

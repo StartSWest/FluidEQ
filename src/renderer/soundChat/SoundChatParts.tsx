@@ -76,7 +76,7 @@ export function SoundDraftLine() {
             type="button"
             className="button small subtle"
             title={t('soundChat.draft.keepHint')}
-            disabled={working}
+            disabled={working || hearing !== 'draft'}
             onClick={keep}
           >
             {t('soundChat.draft.asPreset')}
@@ -85,7 +85,7 @@ export function SoundDraftLine() {
             type="button"
             className="button small"
             title={t(KEEP_HINT[target.kind])}
-            disabled={working}
+            disabled={working || hearing !== 'draft'}
             onClick={keepForRecord}
           >
             {t(KEEP_WORD[target.kind])}
@@ -96,7 +96,7 @@ export function SoundDraftLine() {
           type="button"
           className="button small"
           title={t('soundChat.draft.keepHint')}
-          disabled={working}
+          disabled={working || hearing !== 'draft'}
           onClick={keep}
         >
           {t('soundChat.draft.keep')}

@@ -13,7 +13,7 @@ import Glyph from '../community/Glyph';
 import SmartEqPane from './SmartEqPane';
 import SoundChat from './SoundChat';
 import { SoundDraftLine } from './SoundChatParts';
-import { closeSoundChat } from './soundChatStore';
+import { closeSoundChat, useSoundChat } from './soundChatStore';
 import { setSmartMode, useSmartEq } from './smartEqStore';
 
 /** The least the chat is dragged to: the Studio chat's own. */
@@ -100,6 +100,10 @@ const followRoom = (room: HTMLElement, column: HTMLElement) => {
 export default function SoundChatColumn() {
   const { t } = useTranslation();
   const { mode, run } = useSmartEq();
+  const { kept } = useSoundChat();
+  // Over Smart EQ as over the chat, for its Bring back: the draft's own keys
+  // at the pane's foot have none. Once kept, that foot says so itself.
+  const hasDraftLine = !run || kept?.kind === 'draft';
   const room = useRef<HTMLDivElement>(null);
   // The centre column the page stands in; null in a view that has no such
   // column, where the pane stays in its room; undefined until the room is on
@@ -180,7 +184,7 @@ export default function SoundChatColumn() {
           </header>
           {/* A draft left playing from before this window started has no
               run to show: the chat's own line keeps Keep and Bring back. */}
-          {!run && <SoundDraftLine />}
+          {hasDraftLine && <SoundDraftLine />}
           <SmartEqPane />
         </section>
       ) : (

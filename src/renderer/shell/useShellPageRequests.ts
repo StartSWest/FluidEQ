@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useCallback, useEffect } from 'react';
 import type { TWindowMode } from 'common/windowMode';
 import { OPEN_AUTO_EQ_EVENT } from '../eq/autoEq/autoEqOpen';
+import { setGraphCardTab } from '../graph/graphCardTab';
 import {
   OPEN_PRESET_EDIT_PAGE_EVENT,
   presetEditPageOf,
@@ -34,6 +35,8 @@ interface IShellPageRequests {
   lastEqTab: TWorkspaceTab;
   /** Puts a page's graph on, whichever page is open (`useTabGraph`). */
   showGraphOn: (tab: TWorkspaceTab) => void;
+  /** The page in front: what is asked for opens on it where it can. */
+  activeWorkspaceTab: TWorkspaceTab;
 }
 
 /**
@@ -56,6 +59,7 @@ const useShellPageRequests = ({
   selectTopWorkspaceTab,
   lastEqTab,
   showGraphOn,
+  activeWorkspaceTab,
 }: IShellPageRequests) => {
   const showTabFromAmp = useCallback(
     (tab: TWorkspaceTab) => {
@@ -107,13 +111,25 @@ const useShellPageRequests = ({
   // amp's own controls open over the amp (Ivan, 2026-11-27).
   useEffect(() => {
     const open = () => {
-      if (!isAmp) {
-        selectTopWorkspaceTab('eq');
+      if (isAmp) {
+        return;
       }
+      // On the page the listener is on, since the graph's card is under
+      // every page and holds Your EQ and its tools (Ivan, 2026-12-10: "it
+      // toggles the graph on that current page ... instead of always going
+      // to main EQ"): the card out of any larger mode, on its Your EQ tab,
+      // where Auto EQ's button answers the ask as it mounts.
+      if (activeWorkspaceTab === 'eq') {
+        selectTopWorkspaceTab('eq');
+        return;
+      }
+      exitGraphFullScreen();
+      showGraphOn(activeWorkspaceTab);
+      setGraphCardTab(activeWorkspaceTab, 'bands');
     };
     window.addEventListener(OPEN_AUTO_EQ_EVENT, open);
     return () => window.removeEventListener(OPEN_AUTO_EQ_EVENT, open);
-  }, [isAmp, selectTopWorkspaceTab]);
+  }, [activeWorkspaceTab, isAmp, selectTopWorkspaceTab, showGraphOn]);
 
   // Asked by a preset being edited, whose curve and rack are on the DSP
   // page, and for the presets (Auto EQ's song card, the titlebar's preset
