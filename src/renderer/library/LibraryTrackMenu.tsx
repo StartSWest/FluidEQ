@@ -25,6 +25,7 @@ import { useTranslation } from '../utils/I18nContext';
 import { usePlaylists } from './PlaylistContext';
 import LibraryPlaylistPicker from './LibraryPlaylistPicker';
 import LibrarySoundMenu from './LibrarySoundMenu';
+import LibraryTuneRow from './LibraryTuneRow';
 import { canSendTrackToKaraoke, trackAsKaraokeFile } from './libraryToKaraoke';
 import { sendFilesToKaraoke } from './karaokeHandoff';
 import { countText } from './libraryFormat';
@@ -346,6 +347,9 @@ const LibraryTrackMenu = ({
               ›
             </span>
           </button>
+          {(album || isOne) && (
+            <LibraryTuneRow record={album ?? trackIds[0]} onClose={onClose} />
+          )}
         </>
       )}
       {/* The song's own words: its tags, edited in the side panel for one,
