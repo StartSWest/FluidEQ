@@ -30,6 +30,7 @@ import {
   type TListedKind,
 } from './soundPinKinds';
 import { readPresets } from './soundReads';
+import useSoundPinSuggestions from './useSoundPinSuggestions';
 
 /**
  * The picker of pinned references, over the sound chat's box: open on an
@@ -96,6 +97,7 @@ export default function SoundPinPicker({
   const { identity } = useNowPlayingIdentity();
   const playing = identity ? songName(identity) : undefined;
   const playingPin = identity ? pinOfPlaying(identity) : undefined;
+  const suggestions = useSoundPinSuggestions();
   /** The kind chosen, whose list is open; none while kinds are listed. */
   const [kind, setKind] = useState<TListedKind>();
   const [query, setQuery] = useState('');
@@ -326,6 +328,33 @@ export default function SoundPinPicker({
     ];
   } else if (kind !== undefined) {
     rows = own(kind);
+  }
+  // What is playing, first in its kind's list: the album, the artist, the
+  // genre of the song being heard (`useSoundPinSuggestions.ts`).
+  const suggested =
+    kind === 'album' || kind === 'artist' || kind === 'genre'
+      ? suggestions[kind]
+      : undefined;
+  // Typing narrows it away like any other row: a search for another record
+  // is not answered with this one.
+  if (
+    suggested &&
+    kind !== undefined &&
+    suggested.title.toLowerCase().includes(typed.trim().toLowerCase())
+  ) {
+    rows = [
+      {
+        key: 'playing',
+        icon: SOUND_PIN_KIND_ROWS.playing.icon,
+        title: suggested.title,
+        hint: t('soundChat.pin.playing'),
+        pin: suggested.pin,
+      },
+      ...rows.filter(
+        (row) =>
+          row.pin.name.toLowerCase() !== suggested.pin.name.toLowerCase(),
+      ),
+    ];
   }
   const at = Math.min(active, Math.max(rows.length - 1, 0));
 

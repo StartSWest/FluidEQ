@@ -209,6 +209,16 @@ const forum = {
   'forum.signInPage.cancelledTitle': 'Login cancelado',
   'forum.signInPage.cancelledBody':
     'Nada foi alterado. Você pode fechar esta página.',
+  // The titlebar camera: the window pictured for a forum topic.
+  'forum.capture.key': 'Compartilhar uma imagem do FluidEQ',
+  'forum.capture.title': 'Compartilhe esta imagem no fórum',
+  'forum.capture.alt': 'A imagem do FluidEQ que foi tirada',
+  'forum.capture.body':
+    'A imagem está na sua área de transferência. Abra um novo tópico e cole-a lá com {paste}: o fórum fica no GitHub, que guarda a imagem.',
+  'forum.capture.public':
+    'Olhe antes: depois de publicada, qualquer pessoa pode vê-la.',
+  'forum.capture.post': 'Abrir um novo tópico',
+  'forum.capture.failed': 'Não foi possível tirar a imagem.',
 } as const;
 
 export default forum;

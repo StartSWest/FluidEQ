@@ -41,6 +41,12 @@ import {
   CLIPBOARD_HAS_TEXT,
   CLIPBOARD_READ_TEXT,
 } from '../common/clipboardText';
+import {
+  WINDOW_CAPTURE_COPY,
+  WINDOW_CAPTURE_DROP,
+  WINDOW_CAPTURE_TAKE,
+  type IWindowCapture,
+} from '../common/windowCapture';
 import { dspHostBridge } from './dspHost/bridge';
 import karaokeBridge from './karaokeBridge';
 import libraryBridge from './libraryBridge';
@@ -353,6 +359,16 @@ const clipboardHasText = () =>
 const readClipboardText = () =>
   ipcRenderer.invoke(CLIPBOARD_READ_TEXT) as Promise<string>;
 
+/** The window's own picture for the forum; see `common/windowCapture.ts`. */
+const takeWindowCapture = () =>
+  ipcRenderer.invoke(WINDOW_CAPTURE_TAKE) as Promise<IWindowCapture | false>;
+
+const copyWindowCapture = () =>
+  ipcRenderer.invoke(WINDOW_CAPTURE_COPY) as Promise<boolean>;
+
+const dropWindowCapture = () =>
+  ipcRenderer.invoke(WINDOW_CAPTURE_DROP) as Promise<void>;
+
 const revealVideoDownload = (filePath: string) =>
   ipcRenderer.invoke(VIDEO_DOWNLOAD_REVEAL, filePath) as Promise<boolean>;
 
@@ -405,6 +421,9 @@ export default {
     revealVideoDownload,
     clipboardHasText,
     readClipboardText,
+    takeWindowCapture,
+    copyWindowCapture,
+    dropWindowCapture,
     // Every feature's calls in a module of its own, spread rather than nested
     // so each one sits beside the calls above: the window reaches all of them
     // the same way, `window.electron.ipcRenderer.<call>`.

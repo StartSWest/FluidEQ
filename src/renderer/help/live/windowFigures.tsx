@@ -87,6 +87,13 @@ const WindowHeaderDrawing = () => {
               <span className="status-dot" />
             </button>
           </div>
+          <button
+            type="button"
+            className="workspace-header__tools-trigger capture-key"
+            aria-label={t('forum.capture.key')}
+          >
+            <MenuIcon name="camera" />
+          </button>
           <div className="workspace-header__tools help-menu">
             <button
               type="button"

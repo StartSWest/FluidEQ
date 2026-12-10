@@ -208,6 +208,16 @@ const forum = {
   'forum.signInPage.cancelledTitle': 'Accesso annullato',
   'forum.signInPage.cancelledBody':
     'Non è stato modificato nulla. Puoi chiudere questa scheda.',
+  // The titlebar camera: the window pictured for a forum topic.
+  'forum.capture.key': 'Condividi un’immagine di FluidEQ',
+  'forum.capture.title': 'Condividi questa immagine sul forum',
+  'forum.capture.alt': 'L’immagine di FluidEQ che è stata presa',
+  'forum.capture.body':
+    'L’immagine è negli appunti. Apri un nuovo argomento e incollala lì con {paste}: il forum è su GitHub, che conserva l’immagine.',
+  'forum.capture.public':
+    'Guardala prima: una volta pubblicata, chiunque può vederla.',
+  'forum.capture.post': 'Apri un nuovo argomento',
+  'forum.capture.failed': 'Non è stato possibile prendere l’immagine.',
 } as const;
 
 export default forum;

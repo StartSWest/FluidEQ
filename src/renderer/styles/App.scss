@@ -1033,7 +1033,7 @@ select option {
 // Help" still open its guide, which is drawn on a layer of its own.
 .window-titlebar[data-shed-tools]
   .titlebar-instrument
-  > :is(.help-menu, .window-mode-switch) {
+  > :is(.help-menu, .window-mode-switch, .capture-key) {
   display: none;
 }
 
@@ -1318,6 +1318,23 @@ select option {
   // buttons").
   > .help-menu {
     margin-left: 2px;
+  }
+
+  // The camera, between the menu and Help, of Help's make and 2px off the
+  // menu as Help is off it.
+  > .capture-key {
+    width: 32px;
+    min-width: 0;
+    height: $control-height-xs;
+    margin-left: 2px;
+    padding: 0;
+    border-radius: $radius-xs;
+    @include button-plain;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
   }
 
   > .help-menu > .help-menu__trigger {

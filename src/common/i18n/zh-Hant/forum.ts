@@ -188,6 +188,15 @@ const forum = {
     'GitHub 和 FluidEQ 之間出現問題。返回應用程式並重試。',
   'forum.signInPage.cancelledTitle': '登入已取消',
   'forum.signInPage.cancelledBody': '一切都沒有改變。您可以關閉此分頁。',
+  // The titlebar camera: the window pictured for a forum topic.
+  'forum.capture.key': '分享 FluidEQ 的截圖',
+  'forum.capture.title': '在論壇分享這張截圖',
+  'forum.capture.alt': '擷取的 FluidEQ 畫面',
+  'forum.capture.body':
+    '截圖已在剪貼簿中。開啟一個新主題，用 {paste} 貼上：論壇在 GitHub 上，圖片由 GitHub 保存。',
+  'forum.capture.public': '請先看一眼：發佈後，任何人都能看到。',
+  'forum.capture.post': '開啟新主題',
+  'forum.capture.failed': '無法擷取畫面。',
 } satisfies Partial<Dictionary>;
 
 export default forum;

@@ -28,6 +28,7 @@ import { countText } from './libraryFormat';
 import { eqNameOf, savedSoundName } from './librarySoundTag';
 import AutoEqMiniCurve from '../eq/autoEq/AutoEqMiniCurve';
 import LibrarySoundPartOff from './LibrarySoundPartOff';
+import { albumPinOf, tuneWithPin } from '../soundChat/soundChatOpen';
 
 /** Which playing songs a kept pick reaches (`pickCovers`). */
 type TPickReach = (playing: ISongIdentity) => boolean;
@@ -350,6 +351,21 @@ const LibrarySoundMenu = ({
           </span>
         )}
       </button>
+      {subject.kind === 'album' && (
+        <>
+          <div className="library-list__menu-rule" role="none" />
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              tuneWithPin(albumPinOf(subject.album));
+            }}
+          >
+            <MenuIcon name="sparkle" className="library-list__menu-icon" />
+            <span>{t('soundChat.title')}</span>
+          </button>
+        </>
+      )}
       {subject.kind === 'album' && (
         <button
           type="button"

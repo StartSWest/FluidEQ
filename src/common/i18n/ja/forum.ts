@@ -207,6 +207,15 @@ const forum = {
   'forum.signInPage.cancelledTitle': 'サインインをキャンセルしました',
   'forum.signInPage.cancelledBody':
     '何も変更されていません。このタブは閉じてかまいません。',
+  // The titlebar camera: the window pictured for a forum topic.
+  'forum.capture.key': 'FluidEQ の画像を共有',
+  'forum.capture.title': 'この画像をフォーラムで共有',
+  'forum.capture.alt': '撮影した FluidEQ の画像',
+  'forum.capture.body':
+    '画像はクリップボードにあります。新しいトピックを開き、{paste} で貼り付けてください。フォーラムは GitHub 上にあり、画像は GitHub が保存します。',
+  'forum.capture.public': '先に確認してください。投稿すると誰でも見られます。',
+  'forum.capture.post': '新しいトピックを開く',
+  'forum.capture.failed': '画像を撮影できませんでした。',
 } as const;
 
 export default forum;

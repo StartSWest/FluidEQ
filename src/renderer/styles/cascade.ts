@@ -42,6 +42,8 @@ import './Rainbow.scss';
 // The header's logo and name ("Signal"): over `.brand-mark`, and with
 // Rainbow mode's own turn for them.
 import './SignalBrand.scss';
+// The titlebar's camera, and the picture in its dialog.
+import './CaptureKey.scss';
 import './BandMenu.scss';
 import './ArrowButton.scss';
 import './NumberInput.scss';

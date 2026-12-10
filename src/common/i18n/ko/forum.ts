@@ -198,6 +198,15 @@ const forum = {
   'forum.signInPage.cancelledTitle': '로그인이 취소되었습니다.',
   'forum.signInPage.cancelledBody':
     '아무것도 변경되지 않았습니다. 이 탭을 닫아도 됩니다.',
+  // The titlebar camera: the window pictured for a forum topic.
+  'forum.capture.key': 'FluidEQ 화면 공유',
+  'forum.capture.title': '이 화면을 포럼에 공유',
+  'forum.capture.alt': '찍은 FluidEQ 화면',
+  'forum.capture.body':
+    '화면이 클립보드에 있습니다. 새 주제를 열고 {paste}로 붙여 넣으세요. 포럼은 GitHub에 있으며, 그림은 GitHub가 보관합니다.',
+  'forum.capture.public': '먼저 확인하세요. 게시하면 누구나 볼 수 있습니다.',
+  'forum.capture.post': '새 주제 열기',
+  'forum.capture.failed': '화면을 찍지 못했습니다.',
 } satisfies Partial<Dictionary>;
 
 export default forum;

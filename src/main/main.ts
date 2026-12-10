@@ -116,6 +116,7 @@ import { registerRemoteAudioIpc } from './ipc/remoteAudio';
 import { registerForumIpc } from './ipc/forum';
 import { registerMotionPreferenceIpc } from './ipc/motionPreference';
 import registerClipboardTextIpc from './ipc/clipboardText';
+import registerWindowCaptureIpc from './ipc/windowCapture';
 import { registerGamesIpc } from './ipc/games';
 import { registerGameSoundIpc } from './ipc/gameSound';
 import registerGamingShareIpc from './ipc/gamingShare';
@@ -773,6 +774,10 @@ const startWithWindowsIpc = registerStartWithWindowsIpc({ logger: log });
 // on a press.
 const clipboardTextIpc = registerClipboardTextIpc(getMainWindow);
 
+// The window's own picture, for the forum: taken, on the clipboard, and
+// stored nowhere (`common/windowCapture.ts`).
+const windowCaptureIpc = registerWindowCaptureIpc(getMainWindow);
+
 // The forum: the project's GitHub Discussions. Independent of the FluidEQ
 // account — reading needs nothing and writing needs a GitHub sign-in — and
 // registering contacts nothing until the Forum tab asks.
@@ -1116,6 +1121,7 @@ app.on('will-quit', () => {
   forumIpc.dispose();
   motionPreferenceIpc.dispose();
   clipboardTextIpc.dispose();
+  windowCaptureIpc.dispose();
   startWithWindowsIpc.dispose();
 });
 

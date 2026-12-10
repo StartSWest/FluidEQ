@@ -1,0 +1,36 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+
+// The picture as it will be posted, whole and at its own shape: never
+// cropped, because what is in it is what the member is checking.
+.capture-share__picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 46vh;
+  object-fit: contain;
+  border: 1px solid $edge-rest;
+  border-radius: $radius-xs;
+  background: $black;
+}
+
+.capture-share__public {
+  color: $text-muted;
+}
+
+// The key's mark, a step from its word: a menu icon has no size of its own
+// inside a button.
+.capture-share__post {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+
+  .menu-icon {
+    width: 14px;
+    height: 14px;
+  }
+}

@@ -21,6 +21,7 @@ import {
 import { OPEN_GAMING_LAB_EVENT } from '../games/gamingLabEvents';
 import type { TPlayerPage } from '../player/PlayerTitleStrip';
 import { setWindowMode } from '../player/windowModeStore';
+import { OPEN_SOUND_CHAT_EVENT } from '../soundChat/soundChatOpen';
 import { exitGraphFullScreen } from '../utils/graphStyle';
 import { reportError } from '../utils/logger';
 import { preloadTab } from '../workspacePages';
@@ -89,6 +90,14 @@ const useShellPageRequests = ({
     const open = () => showTab('games');
     window.addEventListener(OPEN_GAMING_LAB_EVENT, open);
     return () => window.removeEventListener(OPEN_GAMING_LAB_EVENT, open);
+  }, [showTab]);
+
+  // Asked for Tune with AI from another page (an album's sound menu in the
+  // Library): its pane stands beside the DSP page (`soundChatOpen.ts`).
+  useEffect(() => {
+    const open = () => showTab('dsp');
+    window.addEventListener(OPEN_SOUND_CHAT_EVENT, open);
+    return () => window.removeEventListener(OPEN_SOUND_CHAT_EVENT, open);
   }, [showTab]);
 
   // Asked for Auto EQ (the Output panel's note about the old switch, the

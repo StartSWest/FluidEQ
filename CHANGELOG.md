@@ -21,7 +21,10 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   album and it tunes one preset for the whole album from a few of its
   songs. A pinned song stays the reference even when the player moves on to
   the next one, and the pin "The output, as it sounds now" tunes whatever
-  is playing; a listening that needs music pauses and asks for it.
+  is playing; a listening that needs music pauses and asks for it. The
+  album, artist and genre of the song playing are offered first when you
+  pin, and in the Library an album's Album sound menu has Tune with AI,
+  which opens the chat with that album already pinned.
 - **Heard beside your sound from before.** Compare the draft with the sound
   you had, then keep it as a preset of your own or go back. Each draft lists
   what it changed, and one checked on a song never peaks over -1 dBTP or
@@ -146,6 +149,10 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 
 #### Window and small things
 
+- **Share a picture of FluidEQ on the forum.** The camera beside the menu,
+  at the top of the window, takes a picture of FluidEQ's own window, shows
+  it and puts it on your clipboard; Open a new topic opens the forum in
+  your browser, where you paste it. FluidEQ stores it nowhere.
 - **Full screen over a film** always lands on the same screen, edge to edge.
 - **The Processes window** lists only FluidEQ's own processes, each counted.
 - **Refreshed** account card on the Scenes rail and drawing on the About

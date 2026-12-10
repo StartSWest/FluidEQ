@@ -20,6 +20,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import { useRef, type ComponentProps, type MouseEvent } from 'react';
 import { TITLEBAR_DOUBLE_CLICK_CHANNEL } from 'common/windowMode';
 import ActionsMenu from '../components/ActionsMenu';
+import CaptureKey from '../components/CaptureKey';
 import SignalBrandMark from '../components/SignalBrandMark';
 import TrafficLightSlot from '../components/TrafficLightSlot';
 import HelpMenu from '../help/HelpMenu';
@@ -244,6 +245,9 @@ const AppTitlebar = ({
             help={help}
             onPlace={tabs.onSelect}
           />
+          {/* The camera, after the menu (Ivan, 2026-12-10): the window's own
+              picture for the forum (`CaptureKey`). */}
+          <CaptureKey />
           {/* Help, as one more glyph in the capsule beside the engine's
               (Ivan, 2026-09-22: "put the help menu as icon next to the
               other menu icon inside the pill"). It stood outside as a word

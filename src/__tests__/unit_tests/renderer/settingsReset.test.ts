@@ -165,6 +165,7 @@ const NOT_STORED = [
   'fluideq-open-gaming-lab',
   'fluideq-open-headphone-corrections',
   'fluideq-open-preset-edit-page',
+  'fluideq-open-sound-chat',
   'fluideq-opra-updated',
   'fluideq-sounding-game-tuned',
   'fluideq-output-changed',
