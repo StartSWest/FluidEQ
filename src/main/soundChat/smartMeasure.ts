@@ -25,9 +25,11 @@ import type { ISoundTrack } from './soundTools';
 /**
  * Smart EQ's measuring, asked for by the window: a song or an album of the
  * Library measured without being heard, and a preset checked on a song
- * against the sound from before. The measuring player, the choice of an
- * album's songs and the stretch of each are Tune with AI's own
- * (`soundRender.ts`, `soundAlbum.ts`); there is no chat here and no
+ * against the sound from before. The kind of measuring player, the choice
+ * of an album's songs and the stretch of each are Tune with AI's own
+ * (`soundRender.ts`, `soundAlbum.ts`), and the player itself is this one's
+ * alone: it is stopped when a run ends, which must not be somebody else's
+ * measurement ending. There is no chat here and no
  * assistant - the window decides what the figures mean (`smartPreset.ts`).
  *
  * One run at a time: a new one ends the one before.
@@ -283,6 +285,14 @@ const createSmartMeasure = ({
       logger?.warn(`Smart EQ's measuring host did not stop: ${String(error)}`);
     });
   });
+
+  return {
+    /** FluidEQ is quitting: the run ends and its player goes. */
+    dispose: async () => {
+      running?.abort();
+      await render.stop();
+    },
+  };
 };
 
 export default createSmartMeasure;

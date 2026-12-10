@@ -126,11 +126,14 @@ export const createSoundChat = ({
 
   const render = createSoundRender(logger);
   const songs = createSoundLibrary(library);
-  // Smart EQ measures with the same player and reads the same Library, with
-  // no chat and no assistant between (`smartMeasure.ts`).
-  createSmartMeasure({
+  // Smart EQ reads the same Library with no chat and no assistant between
+  // (`smartMeasure.ts`), and measures with a player of its own. It had the
+  // chat's: each stops the player when its own work ends, so a Smart EQ run
+  // ending took the player from under a reply that was measuring, and a
+  // reply ending took it from under Smart EQ.
+  const smart = createSmartMeasure({
     library: songs,
-    render,
+    render: createSoundRender(logger),
     pageOf,
     handle,
     ...(logger ? { logger } : {}),
@@ -269,6 +272,7 @@ export const createSoundChat = ({
       asks.dispose();
       await ownDoor.dispose();
       await render.stop();
+      await smart.dispose();
       await server?.close();
     },
   };
