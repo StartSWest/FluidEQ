@@ -110,6 +110,46 @@ $sound-chat-page-min: 560px;
   display: flex;
 }
 
+// "Use your own AI" (`SoundAgentLink.tsx`), the Studio's card in the pane's
+// column: scrolling with the pane, its setup wrapping at the pane's width.
+.sound-chat__own {
+  @include slim-scrollbar;
+  display: grid;
+  flex: 1 1 auto;
+  align-content: start;
+  min-height: 0;
+  padding: 12px;
+  overflow-y: auto;
+
+  .studio-agent__code {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+}
+
+// The pane and the graph beside it are one card's two halves while the pane
+// is up: the graph's corners toward the pane are square, and the pane ends
+// the card with the corner the graph gave up (Ivan, 2026-12-10: "this needs
+// to be joined no corner while chat is open and the chat card needs to have
+// the right ending corner").
+//
+// The column's class three times over: the graph card's own corners come from
+// a rule that names the page under it through two `:has()`, which outweighs
+// any plain selector here, and its corner stayed round under one.
+.center-workspace.center-workspace.center-workspace[data-sound-chat='beside']:not(
+    .is-graph-full,
+    .is-graph-first
+  ) {
+  > .graph-wrapper {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  > .sound-chat-column {
+    border-bottom-right-radius: $radius-m;
+  }
+}
+
 // The graph under the page, and the divider over it, stop where the pane
 // begins.
 .center-workspace[data-sound-chat='beside']:not(.is-graph-full) {
@@ -393,4 +433,11 @@ $sound-chat-page-min: 560px;
     width: 14px;
     height: 14px;
   }
+}
+
+// The card's keys, their mark a step from their word as on every key here.
+.sound-chat__own .studio-maker__row .button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
 }

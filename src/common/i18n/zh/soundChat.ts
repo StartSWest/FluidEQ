@@ -130,6 +130,9 @@ const soundChat = {
     '已暂停：没有声音在播放。重新播放后会继续聆听',
   'soundChat.progress.waitingOther':
     '已暂停：正在播放另一首歌。重新播放“{title}”后会继续聆听',
+  'soundChat.own.title': '使用你自己的 AI',
+  'soundChat.own.body':
+    '把 FluidEQ 的声音工具开放给你自己的 AI 助手：它会像这个聊天一样读取你的声音、测量你的歌曲、应用草稿并保留预设。仅限这台电脑，并需要你的密钥；传递的只有关于音乐的数值，绝不是音频。',
 } as const;
 
 export default soundChat;

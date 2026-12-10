@@ -136,6 +136,9 @@ const soundChat = {
     'Paused: nothing is playing. Play it again and the listening goes on',
   'soundChat.progress.waitingOther':
     'Paused: another song is playing. Play “{title}” again and the listening goes on',
+  'soundChat.own.title': 'Use your own AI',
+  'soundChat.own.body':
+    'Open FluidEQ’s sound tools to an AI assistant of your own: it reads your sound, measures your songs, puts drafts on and keeps presets, as this chat does. On this computer only, behind your key; numbers about your music, never the audio.',
 } as const;
 
 export default soundChat;

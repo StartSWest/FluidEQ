@@ -7,6 +7,7 @@ import type {
   TSoundAsk,
   TSoundKept,
 } from '../common/soundChat/soundChat';
+import type { IStudioAgentDoor } from '../common/studioAgent';
 
 /**
  * The window's side of the sound chat (`soundChat/soundChat.ts`). The chat
@@ -27,6 +28,13 @@ const soundChatBridge = {
     ipcRenderer.invoke('sound-chat-kept'),
   soundChatPlaying: (kept: TSoundKept | undefined): Promise<void> =>
     ipcRenderer.invoke('sound-chat-playing', kept ?? null),
+  /** The door for the member's own AI (`soundAgentDoor.ts`). */
+  getSoundAgentDoor: (): Promise<IStudioAgentDoor> =>
+    ipcRenderer.invoke('sound-agent-door'),
+  setSoundAgentDoor: (open: boolean): Promise<IStudioAgentDoor> =>
+    ipcRenderer.invoke('sound-agent-door-set', open),
+  newSoundAgentKey: (): Promise<IStudioAgentDoor> =>
+    ipcRenderer.invoke('sound-agent-new-key'),
   onSoundChatAsk: (listener: (ask: TSoundAsk) => void) => {
     const wrapped = (_event: IpcRendererEvent, ask: TSoundAsk) => listener(ask);
     ipcRenderer.on('sound-chat-ask', wrapped);

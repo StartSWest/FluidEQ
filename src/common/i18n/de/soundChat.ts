@@ -136,6 +136,9 @@ const soundChat = {
     'Pausiert: Es läuft nichts. Spielen Sie es erneut ab, dann geht das Zuhören weiter',
   'soundChat.progress.waitingOther':
     'Pausiert: Es läuft ein anderer Song. Spielen Sie „{title}“ erneut ab, dann geht das Zuhören weiter',
+  'soundChat.own.title': 'Eigene KI verwenden',
+  'soundChat.own.body':
+    'Öffnet die Klangwerkzeuge von FluidEQ für einen eigenen KI-Assistenten: Er liest Ihren Klang, misst Ihre Songs, legt Entwürfe auf und behält Presets, wie dieser Chat. Nur auf diesem Computer und hinter Ihrem Schlüssel; Zahlen zu Ihrer Musik, nie das Audio.',
 } as const;
 
 export default soundChat;

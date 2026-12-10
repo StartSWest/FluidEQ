@@ -159,6 +159,8 @@ const NOT_STORED = [
   // Tune with AI's conversation, named as the Studio's chats are by their
   // project (`SOUND_CHAT_KEY`): kept in main, with the Studio's.
   'fluideq:sound',
+  // What an assistant of the member's own knows its door as.
+  'fluideq-sound',
   'fluideq:open-forum-topic',
   'fluideq-open-gaming-lab',
   'fluideq-open-headphone-corrections',

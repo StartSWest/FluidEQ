@@ -135,6 +135,9 @@ const soundChat = {
     'In pausa: non suona niente. Fallo ripartire e l’ascolto continua',
   'soundChat.progress.waitingOther':
     'In pausa: suona un altro brano. Fai ripartire «{title}» e l’ascolto continua',
+  'soundChat.own.title': 'Usa la tua IA',
+  'soundChat.own.body':
+    'Apre gli strumenti audio di FluidEQ a un tuo assistente IA: legge il tuo suono, misura i tuoi brani, mette bozze e conserva preset, come questa chat. Solo su questo computer e con la tua chiave; numeri sulla tua musica, mai l’audio.',
 } as const;
 
 export default soundChat;

@@ -132,6 +132,9 @@ const soundChat = {
     '일시 정지: 재생 중인 소리가 없습니다. 다시 재생하면 듣기를 이어갑니다',
   'soundChat.progress.waitingOther':
     '일시 정지: 다른 곡이 재생 중입니다. “{title}”을(를) 다시 재생하면 듣기를 이어갑니다',
+  'soundChat.own.title': '내 AI 사용',
+  'soundChat.own.body':
+    'FluidEQ의 사운드 도구를 내 AI 어시스턴트에게 엽니다. 이 채팅처럼 소리를 읽고, 곡을 측정하고, 초안을 걸고, 프리셋을 저장합니다. 이 컴퓨터에서만, 내 키로만 접근하며, 음악에 대한 수치만 전달되고 오디오는 전달되지 않습니다.',
 } as const;
 
 export default soundChat;

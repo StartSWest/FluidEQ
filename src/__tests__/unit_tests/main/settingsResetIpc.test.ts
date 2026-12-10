@@ -249,6 +249,8 @@ const KEPT_FILES = [
   'studio.json',
   'studio-notes.json',
   'studio-agent.json',
+  // Tune with AI's, the same.
+  'sound-agent.json',
   'my-curves.json',
   'user-presets.json',
   // The account, what it owns, and what it has agreed to or been told.

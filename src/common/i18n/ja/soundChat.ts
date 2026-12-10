@@ -132,6 +132,9 @@ const soundChat = {
     '一時停止：何も再生されていません。もう一度再生すると聴き取りを続けます',
   'soundChat.progress.waitingOther':
     '一時停止：別の曲が再生されています。「{title}」をもう一度再生すると聴き取りを続けます',
+  'soundChat.own.title': '自分の AI を使う',
+  'soundChat.own.body':
+    'FluidEQ のサウンドツールを自分の AI アシスタントに開きます。このチャットと同じように、音を読み取り、曲を測定し、下書きをかけ、プリセットを保存します。このコンピューター上だけで、あなたのキーが必要です。届くのは音楽に関する数値だけで、音声は届きません。',
 } as const;
 
 export default soundChat;

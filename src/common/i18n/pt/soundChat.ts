@@ -132,6 +132,9 @@ const soundChat = {
     'Em pausa: nada está tocando. Toque de novo e a escuta continua',
   'soundChat.progress.waitingOther':
     'Em pausa: outra música está tocando. Toque “{title}” de novo e a escuta continua',
+  'soundChat.own.title': 'Use a sua própria IA',
+  'soundChat.own.body':
+    'Abre as ferramentas de som do FluidEQ para um assistente de IA seu: ele lê o seu som, mede as suas músicas, coloca rascunhos e guarda presets, como este chat. Só neste computador e com a sua chave; números sobre a sua música, nunca o áudio.',
 } as const;
 
 export default soundChat;

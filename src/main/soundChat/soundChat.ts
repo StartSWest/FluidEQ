@@ -21,6 +21,7 @@ import { DOOR_SERVER } from '../studioChat/chatStream';
 import type createChatWindow from '../studioChat/chatWindow';
 import createWindowAsks from '../studioChat/windowAsks';
 import { createSoundRender } from './soundRender';
+import { createSoundAgentDoor } from './soundAgentDoor';
 import createSoundTools, { type ISoundTrack } from './soundTools';
 
 /**
@@ -149,114 +150,126 @@ export const createSoundChat = ({
   let measure: AbortController | undefined;
   const facts = { measured: false, heard: false };
 
-  const tools = createSoundTools({
-    ask,
-    render,
-    library: {
-      find: (query) => {
-        const page = library()?.answer({
-          type: 'page',
-          query: {
-            shelf: 'tracks',
-            scope: {},
-            search: query,
-            direction: 'asc',
-          },
-          offset: 0,
-          limit: 25,
-        });
-        const items =
-          isRecord(page) && Array.isArray(page.items) ? page.items : [];
-        return items
-          .map((item: unknown) =>
-            isRecord(item) && item.kind === 'track'
-              ? (item.track as ILibraryTrack)
-              : undefined,
-          )
-          .filter(
-            (track): track is ILibraryTrack =>
-              track !== undefined && isSong(track),
-          )
-          .map(trackOf);
+  // The tools, for whoever calls them: the chat's own Claude Code, whose
+  // reply stops a measurement with it, or the member's own AI through the
+  // door (`soundAgentDoor.ts`), which has no reply to stop with.
+  const toolsFor = (replyOf: () => AbortSignal | undefined) =>
+    createSoundTools({
+      ask,
+      render,
+      library: {
+        find: (query) => {
+          const page = library()?.answer({
+            type: 'page',
+            query: {
+              shelf: 'tracks',
+              scope: {},
+              search: query,
+              direction: 'asc',
+            },
+            offset: 0,
+            limit: 25,
+          });
+          const items =
+            isRecord(page) && Array.isArray(page.items) ? page.items : [];
+          return items
+            .map((item: unknown) =>
+              isRecord(item) && item.kind === 'track'
+                ? (item.track as ILibraryTrack)
+                : undefined,
+            )
+            .filter(
+              (track): track is ILibraryTrack =>
+                track !== undefined && isSong(track),
+            )
+            .map(trackOf);
+        },
+        // An album's own songs, in its running order. A page of them is all
+        // that is read: the songs that stand for it are chosen from these.
+        album: (id) => {
+          const page = library()?.answer({
+            type: 'page',
+            query: {
+              shelf: 'tracks',
+              scope: { album: id },
+              direction: 'asc',
+              natural: 'album',
+            },
+            offset: 0,
+            limit: 200,
+          });
+          const items =
+            isRecord(page) && Array.isArray(page.items) ? page.items : [];
+          const songs = items
+            .map((item: unknown) =>
+              isRecord(item) && item.kind === 'track'
+                ? (item.track as ILibraryTrack)
+                : undefined,
+            )
+            .filter(
+              (track): track is ILibraryTrack =>
+                track !== undefined && isSong(track),
+            );
+          const [first] = songs;
+          if (!first) {
+            return undefined;
+          }
+          const artist = first.albumArtist ?? first.artist;
+          return {
+            title: first.album ?? first.title,
+            ...(artist ? { artist } : {}),
+            tracks: songs.map(trackOf),
+          };
+        },
+        track: (id) => {
+          const found = library()?.answer({ type: 'tracks', ids: [id] });
+          const track = Array.isArray(found)
+            ? (found[0] as ILibraryTrack | undefined)
+            : undefined;
+          return track && isSong(track) ? trackOf(track) : undefined;
+        },
       },
-      // An album's own songs, in its running order. A page of them is all
-      // that is read: the songs that stand for it are chosen from these.
-      album: (id) => {
-        const page = library()?.answer({
-          type: 'page',
-          query: {
-            shelf: 'tracks',
-            scope: { album: id },
-            direction: 'asc',
-            natural: 'album',
-          },
-          offset: 0,
-          limit: 200,
-        });
-        const items =
-          isRecord(page) && Array.isArray(page.items) ? page.items : [];
-        const songs = items
-          .map((item: unknown) =>
-            isRecord(item) && item.kind === 'track'
-              ? (item.track as ILibraryTrack)
-              : undefined,
-          )
-          .filter(
-            (track): track is ILibraryTrack =>
-              track !== undefined && isSong(track),
-          );
-        const [first] = songs;
-        if (!first) {
-          return undefined;
+      measuring: () => {
+        const controller = new AbortController();
+        measure = controller;
+        const reply = replyOf();
+        const stop = () => controller.abort();
+        if (reply?.aborted) {
+          controller.abort();
+        } else {
+          reply?.addEventListener('abort', stop, { once: true });
         }
-        const artist = first.albumArtist ?? first.artist;
         return {
-          title: first.album ?? first.title,
-          ...(artist ? { artist } : {}),
-          tracks: songs.map(trackOf),
+          signal: controller.signal,
+          end: () => {
+            reply?.removeEventListener('abort', stop);
+            if (measure === controller) {
+              measure = undefined;
+            }
+          },
         };
       },
-      track: (id) => {
-        const found = library()?.answer({ type: 'tracks', ids: [id] });
-        const track = Array.isArray(found)
-          ? (found[0] as ILibraryTrack | undefined)
-          : undefined;
-        return track && isSong(track) ? trackOf(track) : undefined;
-      },
-    },
-    measuring: () => {
-      const controller = new AbortController();
-      measure = controller;
-      const reply = signal();
-      const stop = () => controller.abort();
-      if (reply.aborted) {
-        controller.abort();
-      } else {
-        reply.addEventListener('abort', stop, { once: true });
-      }
-      return {
-        signal: controller.signal,
-        end: () => {
-          reply.removeEventListener('abort', stop);
-          if (measure === controller) {
-            measure = undefined;
-          }
+      progress: (progress: ISoundProgress) =>
+        pageOf()?.send('sound-chat-progress', progress),
+      facts: {
+        measured: () => facts.measured,
+        heard: () => facts.heard,
+        noteMeasured: () => {
+          facts.measured = true;
         },
-      };
-    },
-    progress: (progress: ISoundProgress) =>
-      pageOf()?.send('sound-chat-progress', progress),
-    facts: {
-      measured: () => facts.measured,
-      heard: () => facts.heard,
-      noteMeasured: () => {
-        facts.measured = true;
+        noteHeard: () => {
+          facts.heard = true;
+        },
       },
-      noteHeard: () => {
-        facts.heard = true;
-      },
-    },
-    kept,
+      kept,
+    });
+  const tools = toolsFor(signal);
+  const ownDoor = createSoundAgentDoor({
+    userDataDir,
+    tools: toolsFor(() => undefined),
+    version,
+    handle,
+    ...(logger ? { logger } : {}),
   });
 
   let server: ReturnType<typeof createChatServer> | undefined;
@@ -337,6 +350,7 @@ export const createSoundChat = ({
     },
     dispose: async () => {
       asks.dispose();
+      await ownDoor.dispose();
       await render.stop();
       await server?.close();
     },

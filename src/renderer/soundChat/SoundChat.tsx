@@ -42,6 +42,7 @@ import {
   tellSoundChatFront,
 } from './soundChatStore';
 import SoundPinPicker, { type ISoundPinPickerHandle } from './SoundPinPicker';
+import SoundAgentLink from './SoundAgentLink';
 import SoundPinRow from './SoundPinRow';
 import '../styles/SoundPins.scss';
 import '../styles/StudioChat.scss';
@@ -65,7 +66,7 @@ export default function SoundChat() {
   const { availability, chat, ask, zoom } = useStudioChat();
   const pane = useRef<HTMLElement>(null);
   useChatZoomWheel(pane);
-  const [view, setView] = useState<'chat' | 'past'>('chat');
+  const [view, setView] = useState<'chat' | 'past' | 'own'>('chat');
   const draft = useChatDraft(SOUND_CHAT_KEY);
   const setDraft = (text: string) => setChatDraftText(SOUND_CHAT_KEY, text);
   const picker = useRef<ISoundPinPickerHandle>(null);
@@ -95,11 +96,24 @@ export default function SoundChat() {
   let body;
   if (!ready) {
     body = (
-      <StudioChatSetup
-        availability={availability}
-        missingTitle={t('soundChat.missingTitle')}
-        fine={t('soundChat.fine')}
-      />
+      <>
+        <StudioChatSetup
+          availability={availability}
+          missingTitle={t('soundChat.missingTitle')}
+          fine={t('soundChat.fine')}
+        />
+        {/* Without Claude Code the tools are still there for an AI of the
+            member's own. */}
+        <div className="sound-chat__own">
+          <SoundAgentLink />
+        </div>
+      </>
+    );
+  } else if (view === 'own') {
+    body = (
+      <div className="sound-chat__own">
+        <SoundAgentLink />
+      </div>
     );
   } else if (view === 'past') {
     body = <StudioChatPast onOpened={() => setView('chat')} />;
@@ -201,6 +215,19 @@ export default function SoundChat() {
             }
           >
             <Glyph name="history" />
+          </button>
+          {/* The same tools for an assistant of the member's own. */}
+          <button
+            type="button"
+            className="studio-chat__icon"
+            title={t('soundChat.own.title')}
+            aria-label={t('soundChat.own.title')}
+            aria-pressed={view === 'own'}
+            onClick={() =>
+              setView((shown) => (shown === 'own' ? 'chat' : 'own'))
+            }
+          >
+            <Glyph name="link" />
           </button>
           {view === 'chat' && started && (
             <button
