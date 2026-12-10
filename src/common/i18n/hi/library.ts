@@ -318,6 +318,7 @@ const library: Partial<Dictionary> = {
   'library.upNext.keepPlayingHint':
     'सूची खत्म होने पर उसी शैली का और संगीत चलता रहेगा, और वह भी खत्म हो तो कोई चौंकाने वाला गाना',
   'library.upNext.surprise': 'मुझे चौंकाएँ',
+  'library.upNext.surpriseBack': 'जो चल रहा था उस पर लौटें',
   'library.upNext.surpriseHint':
     'अपनी लाइब्रेरी से कोई भी गाना बजाएँ, फिर उसी शैली का और संगीत',
   'library.upNext.surpriseStart':

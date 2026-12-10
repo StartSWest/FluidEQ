@@ -57,6 +57,9 @@ export interface ILibraryDeck {
    * song started, or null when the library had nothing it could play.
    */
   surprise: () => Promise<string | null>;
+  /** Back to what a surprise replaced, while there is such a list. */
+  canReturn: boolean;
+  returnToList: () => void;
   /**
    * Music files or folders dragged onto the queue from the computer: they join the
    * library and join at the chosen gap, or the end when no gap is named,
@@ -169,6 +172,8 @@ interface IPublishedLibraryDeck {
   cycleRepeat: () => void;
   jumpToQueuePosition: (position: number) => void;
   surprise: ILibraryDeck['surprise'];
+  canReturn: boolean;
+  returnToList: () => void;
   addFiles: ILibraryDeck['addFiles'];
   moveUpNext: (from: number, to: number) => void;
   removeUpNextAt: (position: number) => void;
@@ -191,6 +196,8 @@ export const usePublishedLibraryDeck = ({
   cycleRepeat,
   jumpToQueuePosition,
   surprise,
+  canReturn,
+  returnToList,
   addFiles,
   moveUpNext,
   removeUpNextAt,
@@ -279,6 +286,8 @@ export const usePublishedLibraryDeck = ({
       cycleRepeat,
       jumpTo: jumpToQueuePosition,
       surprise,
+      canReturn,
+      returnToList,
       addFiles,
       scanProgress: isScanning && !isScanNoticeHidden ? progress : undefined,
       cancelScan,
@@ -308,6 +317,8 @@ export const usePublishedLibraryDeck = ({
     isShuffled,
     jumpToQueuePosition,
     surprise,
+    canReturn,
+    returnToList,
     leftDurationMs,
     queue,
     repeat,

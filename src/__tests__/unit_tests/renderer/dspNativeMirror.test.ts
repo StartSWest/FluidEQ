@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { INativeBackendController } from '../../../renderer/dsp/nativeBackend';
+import { defaultCrossfadeShape } from '../../../common/dsp/crossfadeShape';
 import createNativeMirror from '../../../renderer/dsp/nativeMirror';
 
 const controllerSpy = (overrides: Record<string, unknown> = {}) => {
@@ -313,6 +314,58 @@ describe('the native mirror', () => {
 
     expect(calls).toContain('loadFor(handoff,0)');
     expect(calls.filter((call) => call.startsWith('seek'))).toEqual([]);
+  });
+
+  it('picks a song gone back to up where it was left', async () => {
+    const { controller, calls } = controllerSpy();
+    const mirror = createNativeMirror(controller, [fakeElement()]);
+    mirror.sync({
+      mediaPath: 'C:/music/surprise.wav',
+      isPlaying: true,
+      positionMs: 0,
+    });
+    await settle();
+    calls.length = 0;
+
+    mirror.sync({
+      mediaPath: 'C:/music/one.wav',
+      isPlaying: true,
+      // The surprise's own position, on the tick that changes the track.
+      positionMs: 7_000,
+      resumeMs: 42_000,
+    });
+    await settle();
+
+    expect(calls).toContain('loadFor(handoff,42)');
+  });
+
+  it('picks it up there through a fade too', async () => {
+    const { controller, calls } = controllerSpy();
+    const mirror = createNativeMirror(controller, [fakeElement()]);
+    mirror.sync({
+      mediaPath: 'C:/music/surprise.wav',
+      isPlaying: true,
+      positionMs: 0,
+    });
+    await settle();
+    calls.length = 0;
+
+    mirror.sync({
+      mediaPath: 'C:/music/one.wav',
+      isPlaying: true,
+      positionMs: 7_000,
+      resumeMs: 42_000,
+      transition: {
+        durationMs: 2_000,
+        curve: 'equalPower',
+        shape: defaultCrossfadeShape(),
+        startPositionMs: 800,
+      },
+    });
+    await settle();
+
+    expect(calls).toContain('loadFor(handoff,42)');
+    expect(calls.some((call) => call.startsWith('crossfade'))).toBe(true);
   });
 
   describe('while a track plays', () => {

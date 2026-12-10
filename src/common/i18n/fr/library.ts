@@ -331,6 +331,7 @@ const library: Partial<Dictionary> = {
   'library.upNext.keepPlayingHint':
     'Quand la liste est épuisée, poursuivre avec d’autres titres du même genre, puis avec une surprise quand il n’y en a plus',
   'library.upNext.surprise': 'Surprenez-moi',
+  'library.upNext.surpriseBack': 'Revenir à ce qui jouait',
   'library.upNext.surpriseHint':
     'Lire un titre au hasard de votre bibliothèque, puis d’autres dans le même genre',
   'library.upNext.surpriseStart':

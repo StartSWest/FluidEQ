@@ -445,10 +445,15 @@ const createNativeMirror = (
        * A handoff, not a cut: one track replacing another while playing, with
        * a fade configured. Everything needed to tell the two apart is here.
        */
-      const { transition } = want;
+      const { transition, resumeMs } = want;
       if (previous !== undefined && want.isPlaying && transition) {
         return async () => {
-          await handoff(incoming, transition);
+          await handoff(
+            incoming,
+            resumeMs === undefined
+              ? transition
+              : { ...transition, startPositionMs: resumeMs },
+          );
           settleClock();
         };
       }
@@ -465,6 +470,8 @@ const createNativeMirror = (
       let startMs = 0;
       if (previous === undefined || want.followPosition === true) {
         startMs = want.positionMs;
+      } else if (resumeMs !== undefined) {
+        startMs = resumeMs;
       } else if (spareTold?.path === incoming) {
         startMs = spareTold.startPositionMs;
       }

@@ -131,6 +131,8 @@ const PublishedDeck = () => {
     cycleRepeat: () => undefined,
     jumpToQueuePosition: () => undefined,
     surprise: () => Promise.resolve(null),
+    canReturn: false,
+    returnToList: () => undefined,
     addFiles: () => Promise.resolve('empty'),
     moveUpNext: () => undefined,
     removeUpNextAt: () => undefined,

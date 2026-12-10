@@ -834,7 +834,7 @@ const help: Record<keyof typeof en, string> = {
   'help.queue.picks':
     '自分で追加した曲です。アルバムの続きのあとに、追加した順で並びます。',
   'help.queue.surprise':
-    'ライブラリからランダムに 1 曲をすぐ再生し、その雰囲気の曲を続けます。',
+    'ライブラリからランダムに 1 曲をすぐ再生し、その雰囲気の曲を続けます。隣の矢印で、再生していた曲に戻ります。',
   'help.queue.lyricsCaption': '「歌詞」と「別の歌詞を探す」',
   'help.queue.lyricsLine':
     '歌われている行が 1 語ずつ光ります。どの行も押すとそこから再生します。',

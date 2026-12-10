@@ -13,6 +13,7 @@ import { setGraphLook, useSelectedLookId } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
 import PlayerIcon from './PlayerIcon';
 import { PlayerSurpriseKey } from './PlayerSurprise';
+import SurpriseReturnButton from '../library/SurpriseReturnButton';
 import PlayerVolume from './PlayerVolume';
 import SeekRange from './SeekRange';
 import { useLibraryDeck } from './libraryDeck';
@@ -158,6 +159,12 @@ const PlayerDock = () => {
       </div>
       <div className="player-dock__row">
         <PlayerVolume />
+        {/* Back to what Surprise me replaced, asleep until it has. */}
+        <SurpriseReturnButton
+          className="player-dock__mode"
+          canReturn={isLibrary && library.canReturn}
+          onReturn={() => library?.returnToList()}
+        />
         <button
           type="button"
           className="player-dock__mode"

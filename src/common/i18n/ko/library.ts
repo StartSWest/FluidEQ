@@ -289,6 +289,7 @@ const library = {
   'library.upNext.keepPlayingHint':
     '목록이 끝나면 같은 장르의 곡을 이어서 재생하고, 그마저 없으면 깜짝 선곡으로 이어갑니다',
   'library.upNext.surprise': '깜짝 선곡',
+  'library.upNext.surpriseBack': '듣던 곡으로 돌아가기',
   'library.upNext.surpriseHint':
     '라이브러리에서 무작위로 한 곡을 재생하고, 이어서 비슷한 스타일의 곡을 재생합니다',
   'library.upNext.surpriseStart':

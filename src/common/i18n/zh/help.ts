@@ -780,7 +780,7 @@ const help: Record<keyof typeof en, string> = {
   'help.queue.picks':
     '你自己添加的歌曲，排在专辑其余部分之后，按添加的顺序排列。',
   'help.queue.surprise':
-    '立即从你的媒体库随机播放一首歌，之后继续播放相同风格的音乐。',
+    '立即从你的媒体库随机播放一首歌，之后继续播放相同风格的音乐。旁边的箭头可返回刚才播放的内容。',
   'help.queue.lyricsCaption': '“歌词”与“查找其他歌词”',
   'help.queue.lyricsLine': '正在唱的歌词行逐词点亮。按任意一行即可从那里播放。',
   'help.queue.sourceName': '歌词来源',

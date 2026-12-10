@@ -1084,7 +1084,7 @@ A record opens under its cover without stopping what plays. Beside it, the right
 3. **Keep playing** — When the list runs out, carries on with more of the same genre, then a surprise.
 4. **What plays next** — The rest of what you were playing, headed by its record. Press a song to play it now, drag it to reorder, point at it for its ×.
 5. **Your picks** — Songs you added, after the rest of the record, in the order you added them.
-6. **Surprise me** — A random song from your Library now, then more of its style.
+6. **Surprise me** — A random song from your Library now, then more of its style. The arrow beside it takes you back to what was playing.
 
 ### Lyrics, and Find other lyrics
 

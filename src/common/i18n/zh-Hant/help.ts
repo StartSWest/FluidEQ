@@ -760,7 +760,7 @@ const help = {
   'help.queue.picks':
     '您自己加入的歌曲，排在專輯其餘部分之後，依加入的順序排列。',
   'help.queue.surprise':
-    '立即從您的媒體庫隨機播放一首歌，之後繼續播放相同風格的音樂。',
+    '立即從您的媒體庫隨機播放一首歌，之後繼續播放相同風格的音樂。旁邊的箭頭可返回剛才播放的內容。',
   'help.queue.lyricsCaption': '「歌詞」與「尋找其他歌詞」',
   'help.queue.lyricsLine': '正在唱的歌詞行逐字點亮。按任意一行即可從那裡播放。',
   'help.queue.sourceName': '歌詞來源',

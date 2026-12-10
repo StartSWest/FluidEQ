@@ -316,6 +316,7 @@ const library = {
   'library.upNext.keepPlayingHint':
     'When the list runs out, keep going with more of the same genre, then a surprise when none is left',
   'library.upNext.surprise': 'Surprise me',
+  'library.upNext.surpriseBack': 'Back to what was playing',
   'library.upNext.surpriseHint':
     'Play a random song from your library, then more of its style',
   'library.upNext.surpriseStart':

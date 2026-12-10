@@ -278,6 +278,7 @@ const library = {
   'library.upNext.keepPlayingHint':
     '清單播完後，繼續播放相同類型的音樂；沒有了就來個驚喜',
   'library.upNext.surprise': '給我驚喜',
+  'library.upNext.surpriseBack': '返回剛才播放的內容',
   'library.upNext.surpriseHint':
     '從你的媒體庫隨機播放一首歌，之後繼續播放相同風格的音樂',
   'library.upNext.surpriseStart':

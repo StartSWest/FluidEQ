@@ -322,6 +322,7 @@ const library: Partial<Dictionary> = {
   'library.upNext.keepPlayingHint':
     'Quando la lista finisce, prosegui con altra musica dello stesso genere e poi con una sorpresa quando non ne resta',
   'library.upNext.surprise': 'Sorprendimi',
+  'library.upNext.surpriseBack': 'Torna a ciò che suonava',
   'library.upNext.surpriseHint':
     'Riproduci un brano a caso dalla tua libreria, poi altro dello stesso genere',
   'library.upNext.surpriseStart':

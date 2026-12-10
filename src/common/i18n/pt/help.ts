@@ -840,7 +840,7 @@ const help: Record<keyof typeof en, string> = {
   'help.queue.picks':
     'As músicas que você adicionou, depois do resto do álbum, na ordem em que as adicionou.',
   'help.queue.surprise':
-    'Uma música aleatória da sua Biblioteca agora, depois mais do estilo dela.',
+    'Uma música aleatória da sua Biblioteca agora, depois mais do estilo dela. A seta ao lado volta ao que estava tocando.',
   'help.queue.lyricsCaption': 'Letra, e Encontrar outra letra',
   'help.queue.lyricsLine':
     'A linha sendo cantada, acesa palavra por palavra. Pressione qualquer linha para tocar a partir dela.',

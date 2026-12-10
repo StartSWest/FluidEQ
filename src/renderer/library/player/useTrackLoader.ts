@@ -59,6 +59,7 @@ import {
   normalizationChanged,
 } from './playerContract';
 import { adoptRenamedSong } from './useSongAcrossRenames';
+import { type IPendingRestore, isCuedOnly } from './pendingRestore';
 
 export interface ITrackLoaderDeps {
   /** What to load. The effect is keyed on the id alone; see above. */
@@ -85,9 +86,7 @@ export interface ITrackLoaderDeps {
   analysisJobRef: MutableRefObject<
     { trackId: string; controller: AbortController } | undefined
   >;
-  pendingRestore: MutableRefObject<
-    { trackId: string; positionMs: number } | undefined
-  >;
+  pendingRestore: MutableRefObject<IPendingRestore | undefined>;
 
   fadeIn: (element: HTMLMediaElement, durationMs?: number) => void;
   releaseBlob: (element: HTMLAudioElement) => void;
@@ -252,14 +251,15 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
       // Library, it cannot auto start playing the video"). The stage puts
       // the picture back where it was left from its own memory
       // (`readVideoPosition`), so the restore has nothing more to do here.
-      const isRestored = pendingRestore.current?.trackId === track.id;
+      const isRestored = isCuedOnly(pendingRestore.current, track.id);
       pendingRestore.current = undefined;
       setIsPlaying(!isRestored);
       return undefined;
     }
     let cancelled = false;
     let transitionStarted = false;
-    let playbackAccepted = pendingRestore.current?.trackId === track.id;
+    const isCued = isCuedOnly(pendingRestore.current, track.id);
+    let playbackAccepted = isCued;
     let handoffComplete = !isCrossfading;
     let bufferedForSwap: ArrayBuffer | undefined;
     /**
@@ -448,7 +448,7 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
     // `play()` for every track chosen afterwards — a click on a song loaded
     // it, left it silent, and left the seek bar disabled because nothing was
     // ever fetched to read a duration from.
-    if (pendingRestore.current?.trackId === track.id) {
+    if (isCued) {
       // Without a `play()` there is nothing to make the element fetch, and
       // `loadedmetadata` — where the restored position is applied — would
       // never fire.
@@ -457,7 +457,9 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
       audio.load();
       setIsPlaying(false);
     } else {
-      pendingRestore.current = undefined;
+      if (pendingRestore.current?.trackId !== track.id) {
+        pendingRestore.current = undefined;
+      }
       audio.preload = 'auto';
       audio.volume = 0;
       /**

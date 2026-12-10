@@ -76,6 +76,7 @@ const useBench = (start: ILibraryQueue | undefined) => {
     addedIdsRef: upNext.addedIdsRef,
     playedIdsRef: upNext.playedIdsRef,
     playTracks,
+    keepList: () => undefined,
     setQueue,
     setAddedIds: upNext.setAddedIds,
   });

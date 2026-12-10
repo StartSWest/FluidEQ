@@ -323,6 +323,7 @@ const library: Partial<Dictionary> = {
   'library.upNext.keepPlayingHint':
     'リストが終わったら、同じジャンルの曲を続けて再生し、それもなくなったらおまかせ再生で続けます',
   'library.upNext.surprise': 'おまかせ再生',
+  'library.upNext.surpriseBack': '再生していた曲に戻る',
   'library.upNext.surpriseHint':
     'ライブラリからランダムに1曲再生し、続けて同じ雰囲気の曲を流します',
   'library.upNext.surpriseStart':

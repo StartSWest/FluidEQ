@@ -36,6 +36,8 @@ const emptyDeck = (): ILibraryDeck => ({
   cycleRepeat: () => undefined,
   jumpTo: () => undefined,
   surprise,
+  canReturn: false,
+  returnToList: () => undefined,
   addFiles: () => Promise.resolve('added'),
   cancelScan: () => undefined,
   hideScanNotice: () => undefined,

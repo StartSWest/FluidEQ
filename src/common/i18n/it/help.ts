@@ -848,7 +848,7 @@ const help: Record<keyof typeof en, string> = {
   'help.queue.picks':
     'I brani che hai aggiunto, dopo il resto dell’album, nell’ordine in cui li hai aggiunti.',
   'help.queue.surprise':
-    'Un brano a caso della tua Libreria subito, poi altro nel suo stile.',
+    'Un brano a caso della tua Libreria subito, poi altro nel suo stile. La freccia accanto torna a ciò che suonava.',
   'help.queue.lyricsCaption': 'Testo, e Trova un altro testo',
   'help.queue.lyricsLine':
     'La riga cantata, illuminata parola per parola. Premi una riga qualsiasi per riprodurre da lì.',

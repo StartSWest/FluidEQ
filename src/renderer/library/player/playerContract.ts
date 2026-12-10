@@ -202,6 +202,10 @@ export interface ILibraryPlayerContextValue {
    * (`useSurprise`).
    */
   surprise: () => Promise<string | null>;
+  /** Whether a surprise left a list to go back to (`useSurpriseReturn`). */
+  canReturn: boolean;
+  /** Plays that list again, from the song and the second it was left at. */
+  returnToList: () => void;
   /** The last surprise started, which the Library's draw plays for. */
   lastSurprise: ILastSurprise | undefined;
   skip: (direction: 1 | -1) => void;

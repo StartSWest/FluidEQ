@@ -307,6 +307,7 @@ const library: Partial<Dictionary> = {
   'library.upNext.keepPlayingHint':
     '列表播完后，继续播放同一流派的音乐；没有了就来个惊喜',
   'library.upNext.surprise': '给我惊喜',
+  'library.upNext.surpriseBack': '返回刚才播放的内容',
   'library.upNext.surpriseHint':
     '从你的媒体库随机播放一首歌，之后继续播放相同风格的音乐',
   'library.upNext.surpriseStart':

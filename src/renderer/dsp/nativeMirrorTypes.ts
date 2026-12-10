@@ -62,6 +62,13 @@ export interface INativeMirrorState {
    */
   followPosition?: boolean;
   /**
+   * A change of track to this one is cued here, rather than at its start: a
+   * song the listener goes back to mid-way (`useSurpriseReturn`). Said of the
+   * track itself, so unlike `positionMs` it never belongs to the one it
+   * replaced, and it counts through a fade as well as a cut.
+   */
+  resumeMs?: number;
+  /**
    * The path the track on the deck had before a tag write renamed it. A
    * change of `mediaPath` from exactly this path is no change of track: the
    * host already plays the file from its new name, at the same second, put

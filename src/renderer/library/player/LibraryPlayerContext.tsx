@@ -81,6 +81,7 @@ import { useQueueControls } from './useQueueControls';
 import { useSessionMemory } from './useSessionMemory';
 import { useSurprise } from './useSurprise';
 import { useSurpriseAtEnd } from './useSurpriseAtEnd';
+import { useResumePoint, useSurpriseReturn } from './useSurpriseReturn';
 import { useTrackAnalysis } from './useTrackAnalysis';
 import { useTransportControls } from './useTransportControls';
 import { useUpNext } from './useUpNext';
@@ -204,6 +205,8 @@ export const LibraryPlayerProvider = ({
     settledTrackIdRef.current = queuedTrackId;
   }
   const trackId = settledTrackIdRef.current;
+  /** Where the song a Surprise me was taken back to picks up. */
+  const { resume, setResume } = useResumePoint(queuedTrackId);
   /** The songs read, without the ones the store has said are gone. */
   const trackById = useMemo(() => {
     const found = new Map<string, ILibraryTrack>();
@@ -276,7 +279,16 @@ export const LibraryPlayerProvider = ({
     durationMs,
     upcoming,
     renamedFromPath,
+    resumeMs:
+      resume !== undefined && resume.trackId === track?.id
+        ? resume.positionMs
+        : undefined,
   });
+  // The published playhead behind a function that never changes, so reading
+  // it at a press redraws nothing (`readPositionMs` in `playerContract.ts`).
+  const positionNowRef = useRef(publishedPositionMs);
+  positionNowRef.current = publishedPositionMs;
+  const readPositionMs = useCallback(() => positionNowRef.current, []);
   // The Library's Plays column, from the clock the transport publishes.
   usePlayCounter({
     trackId: track?.id,
@@ -547,12 +559,32 @@ export const LibraryPlayerProvider = ({
    * failure than the one closing was added to fix. Asking for a track is the
    * end of any decision to hide it.
    */
-  const playTracks = useCallback(
+  const startTracks = useCallback(
     (trackIds: readonly string[], startTrackId: string) => {
       openVideo();
       playTracksCommand(trackIds, startTrackId);
     },
     [openVideo, playTracksCommand],
+  );
+  /** The way back from a Surprise me. See `useSurpriseReturn`. */
+  const { canReturn, returnToList, keepList, forgetList } = useSurpriseReturn({
+    queueRef,
+    addedIdsRef,
+    readPositionMs,
+    renames: renamesRef.current,
+    pendingRestore,
+    setResume,
+    setQueue,
+    setAddedIds,
+    openVideo,
+  });
+  /** What every press of Play asks for; a surprise alone keeps the list. */
+  const playTracks = useCallback(
+    (trackIds: readonly string[], startTrackId: string) => {
+      forgetList();
+      startTracks(trackIds, startTrackId);
+    },
+    [forgetList, startTracks],
   );
 
   /**
@@ -597,11 +629,12 @@ export const LibraryPlayerProvider = ({
     playTracks,
   });
   /** Surprise me: a song from anywhere, and Up Next in its style. See `useSurprise`. */
-  const { surprise, lastSurprise } = useSurprise({
+  const { surprise, carryOn, lastSurprise } = useSurprise({
     queueRef,
     addedIdsRef,
     playedIdsRef,
-    playTracks,
+    playTracks: startTracks,
+    keepList,
     setQueue,
     setAddedIds,
   });
@@ -613,7 +646,7 @@ export const LibraryPlayerProvider = ({
   carryOnRef.current = useSurpriseAtEnd({
     isContinuationOn,
     trackById,
-    surprise,
+    surprise: carryOn,
     stop: stopAtEnd,
   });
   /**
@@ -694,6 +727,8 @@ export const LibraryPlayerProvider = ({
     cycleRepeat,
     jumpToQueuePosition,
     surprise,
+    canReturn,
+    returnToList,
     addFiles,
     moveUpNext,
     removeUpNextAt,
@@ -720,11 +755,6 @@ export const LibraryPlayerProvider = ({
    * read either number. The clock has one visual consumer; the session has the
    * rest, so their context boundaries now match their actual update rates.
    */
-  // The published playhead behind a function that never changes, so reading
-  // it at a press redraws nothing (`readPositionMs` in `playerContract.ts`).
-  const positionNowRef = useRef(publishedPositionMs);
-  positionNowRef.current = publishedPositionMs;
-  const readPositionMs = useCallback(() => positionNowRef.current, []);
   useEffect(() => {
     if (track !== undefined) {
       lastShown.track = track;
@@ -776,6 +806,8 @@ export const LibraryPlayerProvider = ({
       removeUpNextAt,
       moveUpNext,
       surprise,
+      canReturn,
+      returnToList,
       lastSurprise,
       skip,
       seek,
@@ -806,6 +838,8 @@ export const LibraryPlayerProvider = ({
       removeUpNextAt,
       moveUpNext,
       surprise,
+      canReturn,
+      returnToList,
       lastSurprise,
       skip,
       seek,

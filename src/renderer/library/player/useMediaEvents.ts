@@ -19,6 +19,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 import { MutableRefObject, useCallback } from 'react';
 import { claimPlayback, releasePlayback } from '../../audio/playbackOwner';
+import type { IPendingRestore } from './pendingRestore';
 
 export interface IMediaEventDeps {
   /** The deck the player is on, and the video element that outranks it. */
@@ -33,9 +34,7 @@ export interface IMediaEventDeps {
   freshLoadRef: MutableRefObject<Set<HTMLMediaElement>>;
   /** The player's own lead-in jump, which is not a seek anybody asked for. */
   leadInSeekRef: MutableRefObject<Set<HTMLMediaElement>>;
-  pendingRestore: MutableRefObject<
-    { trackId: string; positionMs: number } | undefined
-  >;
+  pendingRestore: MutableRefObject<IPendingRestore | undefined>;
   fadeInRef: MutableRefObject<
     ((element: HTMLMediaElement) => void) | undefined
   >;

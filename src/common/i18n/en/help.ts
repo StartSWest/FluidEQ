@@ -841,7 +841,7 @@ const help = {
   'help.queue.picks':
     'Songs you added, after the rest of the record, in the order you added them.',
   'help.queue.surprise':
-    'A random song from your Library now, then more of its style.',
+    'A random song from your Library now, then more of its style. The arrow beside it takes you back to what was playing.',
   'help.queue.lyricsCaption': 'Lyrics, and Find other lyrics',
   'help.queue.lyricsLine':
     'The line being sung, lit word by word. Press any line to play from it.',

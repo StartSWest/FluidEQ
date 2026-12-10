@@ -102,6 +102,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   as edited when the next song asks for the same preset, from that album or
   any other. Another preset, or None, still switches; when the loan ends
   your own sound comes back as it was, and nothing is saved by itself.
+- **Back from Surprise me.** Pressed it by accident? The arrow beside it, in
+  Up next, on the playing bar and in the Compact player, takes you back to
+  the list you were playing, on the same song at the same second.
 - **Right-click menus on Up next and on playlists,** in the Compact player
   and the full app.
 - **Resize the list's columns.** A dragged column widens alone, and the table

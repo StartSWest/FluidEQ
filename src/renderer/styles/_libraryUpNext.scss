@@ -410,6 +410,26 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
+// Surprise me across the column, and the way back from it at its end
+// (`SurpriseReturnButton`): a square as tall as the button, always there.
+.library-up-next__foot-keys {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+
+  .library-up-next__surprise {
+    flex: 1 1 auto;
+  }
+}
+
+.button.library-up-next__return {
+  flex: none;
+  width: 34px;
+  min-width: 34px;
+  padding: 0;
+  justify-content: center;
+}
+
 // The filled button a size up from the small one, in the panel's lead size
 // rather than the page's 16px: at 16px "Überraschen lassen" broke onto two
 // lines at the panel's 190px floor and stood out of scale with every other

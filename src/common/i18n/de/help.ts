@@ -859,7 +859,7 @@ const help: Record<keyof typeof en, string> = {
   'help.queue.picks':
     'Songs, die Sie hinzugefügt haben, nach dem Rest des Albums, in der Reihenfolge des Hinzufügens.',
   'help.queue.surprise':
-    'Sofort ein zufälliger Song aus Ihrer Bibliothek, danach mehr in seinem Stil.',
+    'Sofort ein zufälliger Song aus Ihrer Bibliothek, danach mehr in seinem Stil. Der Pfeil daneben führt zurück zu dem, was lief.',
   'help.queue.lyricsCaption': 'Songtext und Anderen Songtext finden',
   'help.queue.lyricsLine':
     'Die gesungene Zeile, Wort für Wort hervorgehoben. Drücken Sie eine Zeile, um ab dort zu spielen.',
