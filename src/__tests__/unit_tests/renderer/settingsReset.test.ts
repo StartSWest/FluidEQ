@@ -156,6 +156,9 @@ const NOT_STORED = [
   'fluideq-open-auto-eq',
   'fluideq-open-dsp-section',
   'fluideq:open-forum-compose',
+  // Tune with AI's conversation, named as the Studio's chats are by their
+  // project (`SOUND_CHAT_KEY`): kept in main, with the Studio's.
+  'fluideq:sound',
   'fluideq:open-forum-topic',
   'fluideq-open-gaming-lab',
   'fluideq-open-headphone-corrections',

@@ -1073,7 +1073,7 @@ const help: Record<keyof typeof en, string> = {
   'help.mic.tip':
     'Uma etapa desligada deixa a voz intacta e não adiciona atraso; se Atraso estiver alto, desligue o que você não precisa. No Equalizer APO a aba Microfone não tem onde rodar.',
   'help.mic.keywords':
-    'microfone, mic, voz, streaming, obs, discord, podcast, chamadas, reuniões, cancelamento de ruído, supressão de ruído, noise gate, gate, de-esser, compressor, limitador, reverb, efeitos de voz, cantar, microfone usb, microfone do headset, efeitos próprios, default microphone, calls, bluetooth hands-free, call mode, mic boost, automatic gain, listen to this device, exclusive mode, ducking',
+    'microfone, mic, voz, streaming, obs, discord, podcast, chamadas, reuniões, cancelamento de ruído, supressão de ruído, noise gate, gate, de-esser, compressor, limitador, reverb, efeitos de voz, cantar, microfone usb, microfone do headset, efeitos próprios, microfone padrão, chamadas, viva-voz bluetooth, modo chamada, amplificação do microfone, ganho automático, escutar o dispositivo, modo exclusivo, ducking',
   'help.mic.own':
     'O que o fabricante do microfone coloca na sua voz antes do FluidEQ, e o que o Windows faz em volta do microfone. O botão pede permissão ao Windows nos dois sentidos.',
   'help.mic.master': 'Liga ou desliga todo o rack de voz deste microfone.',

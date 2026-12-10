@@ -1087,7 +1087,7 @@ const help: Record<keyof typeof en, string> = {
   'help.mic.tip':
     'Uno stadio spento lascia intatta la voce e non aggiunge ritardo: se Ritardo è alto, spegni ciò che non ti serve. Con Equalizer APO la scheda Microfono non ha dove funzionare.',
   'help.mic.keywords':
-    'microfono, mic, voce, streaming, obs, discord, podcast, chiamate, riunioni, cancellazione del rumore, soppressione del rumore, noise gate, gate, de-esser, compressore, limitatore, riverbero, effetti voce, cantare, microfono usb, microfono cuffie, effetti propri, default microphone, calls, bluetooth hands-free, call mode, mic boost, automatic gain, listen to this device, exclusive mode, ducking',
+    'microfono, mic, voce, streaming, obs, discord, podcast, chiamate, riunioni, cancellazione del rumore, soppressione del rumore, noise gate, gate, de-esser, compressore, limitatore, riverbero, effetti voce, cantare, microfono usb, microfono cuffie, effetti propri, microfono predefinito, chiamate, vivavoce bluetooth, modalità chiamata, amplificazione del microfono, guadagno automatico, ascolta il dispositivo, modalità esclusiva, ducking',
   'help.mic.own':
     'Ciò che il produttore del microfono mette sulla tua voce prima di FluidEQ, e ciò che Windows fa attorno al microfono. Il suo interruttore chiede il permesso a Windows in entrambi i sensi.',
   'help.mic.master':

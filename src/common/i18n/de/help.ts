@@ -1096,7 +1096,7 @@ const help: Record<keyof typeof en, string> = {
   'help.mic.tip':
     'Eine ausgeschaltete Stufe lässt die Stimme unberührt und fügt keine Verzögerung hinzu; zeigt Verzögerung einen hohen Wert, schalten Sie aus, was Sie nicht brauchen. Unter Equalizer APO hat der Mikrofon-Tab nichts, worauf er laufen kann.',
   'help.mic.keywords':
-    'Mikrofon, Mic, Stimme, Streaming, OBS, Discord, Podcast, Anrufe, Meetings, Geräuschunterdrückung, Rauschunterdrückung, Noise Gate, Gate, De-Esser, Kompressor, Limiter, Hall, Stimmeffekte, Gesang, USB-Mikrofon, Headset-Mikrofon, eigene Effekte, default microphone, calls, bluetooth hands-free, call mode, mic boost, automatic gain, listen to this device, exclusive mode, ducking',
+    'Mikrofon, Mic, Stimme, Streaming, OBS, Discord, Podcast, Anrufe, Meetings, Geräuschunterdrückung, Rauschunterdrückung, Noise Gate, Gate, De-Esser, Kompressor, Limiter, Hall, Stimmeffekte, Gesang, USB-Mikrofon, Headset-Mikrofon, eigene Effekte, Standardmikrofon, Anrufe, Bluetooth-Freisprechen, Anrufmodus, Mikrofonverstärkung, automatische Verstärkung, dieses Gerät als Wiedergabequelle verwenden, exklusiver Modus, Ducking',
   'help.mic.own':
     'Was der Hersteller des Mikrofons vor FluidEQ auf Ihre Stimme legt, und was Windows rund um das Mikrofon tut. Sein Schalter fragt Windows in beide Richtungen nach der Erlaubnis.',
   'help.mic.master':

@@ -991,7 +991,7 @@ const help: Record<keyof typeof en, string> = {
   'help.mic.tip':
     '关掉的级不会改动声音，也不增加延迟；如果“延迟”读数偏高，就关掉不需要的级。在 Equalizer APO 下，“麦克风”标签页没有可运行的地方。',
   'help.mic.keywords':
-    '麦克风, 话筒, 人声, 直播, obs, discord, 播客, 通话, 会议, 降噪, 噪声抑制, 噪声门, 门限, 去齿音, 压缩器, 限制器, 混响, 人声效果, 唱歌, usb 麦克风, 耳机麦克风, 自带效果, default microphone, calls, bluetooth hands-free, call mode, mic boost, automatic gain, listen to this device, exclusive mode, ducking',
+    '麦克风, 话筒, 人声, 直播, obs, discord, 播客, 通话, 会议, 降噪, 噪声抑制, 噪声门, 门限, 去齿音, 压缩器, 限制器, 混响, 人声效果, 唱歌, usb 麦克风, 耳机麦克风, 自带效果, 默认麦克风, 通话, 蓝牙免提, 通话模式, 麦克风加强, 自动增益, 侦听此设备, 独占模式, 闪避',
   'help.mic.own':
     '麦克风厂商在 FluidEQ 之前给你的声音加的处理，以及 Windows 对麦克风做的事。它的开关每次切换都会请求 Windows 权限。',
   'help.mic.master': '打开或关闭这个麦克风的整套人声处理架。',

@@ -1091,7 +1091,7 @@ const help: Record<keyof typeof en, string> = {
   'help.mic.tip':
     'Una etapa apagada deja la voz intacta y no añade retardo; si Retardo marca alto, apaga lo que no necesites. Con Equalizer APO, la pestaña Micrófono no tiene dónde ejecutarse.',
   'help.mic.keywords':
-    'micrófono, mic, voz, streaming, obs, discord, pódcast, llamadas, reuniones, cancelación de ruido, supresión de ruido, puerta de ruido, gate, de-esser, compresor, limitador, reverberación, efectos de voz, cantar, micrófono usb, micrófono de auriculares, efectos propios, default microphone, calls, bluetooth hands-free, call mode, mic boost, automatic gain, listen to this device, exclusive mode, ducking',
+    'micrófono, mic, voz, streaming, obs, discord, pódcast, llamadas, reuniones, cancelación de ruido, supresión de ruido, puerta de ruido, gate, de-esser, compresor, limitador, reverberación, efectos de voz, cantar, micrófono usb, micrófono de auriculares, efectos propios, micrófono predeterminado, llamadas, manos libres bluetooth, modo llamada, amplificación del micrófono, ganancia automática, escuchar este dispositivo, modo exclusivo, ducking',
   'help.mic.own':
     'Lo que el fabricante del micrófono pone en tu voz antes de FluidEQ, y lo que Windows hace alrededor del micro. Su interruptor pide permiso a Windows en cada sentido.',
   'help.mic.master': 'Enciende o apaga todo el rack de voz de este micrófono.',

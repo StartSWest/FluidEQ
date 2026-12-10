@@ -1092,7 +1092,7 @@ const help: Record<keyof typeof en, string> = {
   'help.mic.tip':
     'Un étage coupé laisse la voix intacte et n’ajoute aucun délai : si Délai affiche une valeur élevée, coupez ce dont vous n’avez pas besoin. Sous Equalizer APO, l’onglet Micro n’a rien sur quoi tourner.',
   'help.mic.keywords':
-    'microphone, micro, voix, streaming, obs, discord, podcast, appels, réunions, réduction de bruit, suppression du bruit, noise gate, gate, de-esser, compresseur, limiteur, réverbération, effets de voix, chant, micro usb, micro de casque, effets propres, default microphone, calls, bluetooth hands-free, call mode, mic boost, automatic gain, listen to this device, exclusive mode, ducking',
+    'microphone, micro, voix, streaming, obs, discord, podcast, appels, réunions, réduction de bruit, suppression du bruit, noise gate, gate, de-esser, compresseur, limiteur, réverbération, effets de voix, chant, micro usb, micro de casque, effets propres, micro par défaut, appels, mains libres bluetooth, mode appel, amplification du micro, gain automatique, écouter ce périphérique, mode exclusif, ducking',
   'help.mic.own':
     'Ce que le fabricant du micro ajoute à votre voix avant FluidEQ, et ce que Windows fait autour du micro. Son interrupteur demande l’autorisation à Windows dans les deux sens.',
   'help.mic.master': 'Allume ou coupe tout le rack de voix de ce micro.',

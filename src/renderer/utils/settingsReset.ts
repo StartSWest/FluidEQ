@@ -139,6 +139,8 @@ export const SETTING_STEMS: readonly string[] = [
   // messages, and are no setting.
   'fluideq.studio.chatFolded',
   'fluideq.studio.chatWidth',
+  // Tune with AI's pane beside the DSP page (`SoundChatColumn.tsx`).
+  'fluideq.soundChat.width',
   'fluideq.studio.fullscreenChatWidth',
   'fluideq.studio.chatZoom',
   'fluideq.studio.chatModel',
@@ -232,6 +234,9 @@ export const SETTING_STEMS: readonly string[] = [
   'fluideq.outputOwnEffects.open',
   // The EQ page's open tab under its graph: the bands, the preset, the Tone.
   'fluideq.eqLayerTab',
+  // Which tab the graph's card stands on, one name per page
+  // (`graphCardTab.ts`).
+  'fluideq.graphCardTab',
   'fluideq.plusPlace',
   'fluideq.studio.workTab',
   // Which files the Code tab has open in each project: where a page was

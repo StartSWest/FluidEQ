@@ -117,7 +117,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   cursor: pointer;
 
   &:hover {
-    color: $red;
+    color: $ink-removed;
     border-color: rgba($red, 0.5);
   }
 }

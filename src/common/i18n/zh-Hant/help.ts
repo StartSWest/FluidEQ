@@ -965,7 +965,7 @@ const help = {
   'help.mic.tip':
     '關掉的級不會改動聲音，也不增加延遲；如果「延遲」讀數偏高，就關掉不需要的級。在 Equalizer APO 下，「麥克風」分頁沒有可執行的地方。',
   'help.mic.keywords':
-    '麥克風, 人聲, 直播, obs, discord, podcast, 通話, 會議, 降噪, 雜訊抑制, 噪聲門, 門限, 去齒音, 壓縮器, 限制器, 殘響, 人聲效果, 唱歌, usb 麥克風, 耳機麥克風, 內建效果, default microphone, calls, bluetooth hands-free, call mode, mic boost, automatic gain, listen to this device, exclusive mode, ducking',
+    '麥克風, 人聲, 直播, obs, discord, podcast, 通話, 會議, 降噪, 雜訊抑制, 噪聲門, 門限, 去齒音, 壓縮器, 限制器, 殘響, 人聲效果, 唱歌, usb 麥克風, 耳機麥克風, 內建效果, 預設麥克風, 藍牙免持, 通話模式, 麥克風增強, 自動增益, 接聽此裝置, 獨佔模式, 閃避',
   'help.mic.own':
     '麥克風廠商在 FluidEQ 之前給您的聲音加的處理，以及 Windows 對麥克風做的事。它的開關每次切換都會請求 Windows 權限。',
   'help.mic.master': '開啟或關閉這支麥克風的整套人聲處理架。',

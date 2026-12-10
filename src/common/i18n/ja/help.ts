@@ -1061,7 +1061,7 @@ const help: Record<keyof typeof en, string> = {
   'help.mic.tip':
     'オフにしたステージは声に手を加えず、遅延も加えません。「遅延」が大きいときは、不要なものをオフにしましょう。Equalizer APO では「マイク」タブは動く場所がありません。',
   'help.mic.keywords':
-    'マイク, マイクロフォン, 声, 配信, ストリーミング, obs, discord, ポッドキャスト, 通話, 会議, ノイズキャンセル, ノイズ抑制, ノイズゲート, ゲート, ディエッサー, コンプレッサー, リミッター, リバーブ, ボイスエフェクト, 歌, usb マイク, ヘッドセットマイク, 独自のエフェクト, default microphone, calls, bluetooth hands-free, call mode, mic boost, automatic gain, listen to this device, exclusive mode, ducking',
+    'マイク, マイクロフォン, 声, 配信, ストリーミング, obs, discord, ポッドキャスト, 通話, 会議, ノイズキャンセル, ノイズ抑制, ノイズゲート, ゲート, ディエッサー, コンプレッサー, リミッター, リバーブ, ボイスエフェクト, 歌, usb マイク, ヘッドセットマイク, 独自のエフェクト, 既定のマイク, 通話, ブルートゥースハンズフリー, 通話モード, マイクブースト, 自動ゲイン, このデバイスを聴く, 排他モード, ダッキング',
   'help.mic.own':
     'マイクのメーカーが FluidEQ の前で声にかけている処理と、Windows がマイクのまわりでしていること。スイッチを切り替えるたびに Windows が許可を求めます。',
   'help.mic.master': 'このマイクの声のラック全体をオン・オフします。',

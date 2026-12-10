@@ -1020,7 +1020,7 @@ const help = {
   'help.mic.tip':
     '끈 단계는 목소리를 건드리지 않고 지연도 더하지 않습니다. 지연이 크게 나오면 필요 없는 단계를 끄세요. Equalizer APO에서는 마이크 탭이 실행될 곳이 없습니다.',
   'help.mic.keywords':
-    '마이크, 마이크로폰, 목소리, 스트리밍, obs, discord, 팟캐스트, 통화, 회의, 노이즈 캔슬링, 노이즈 억제, 노이즈 게이트, 게이트, 디에서, 컴프레서, 리미터, 리버브, 목소리 효과, 노래, usb 마이크, 헤드셋 마이크, 자체 효과, default microphone, calls, bluetooth hands-free, call mode, mic boost, automatic gain, listen to this device, exclusive mode, ducking',
+    '마이크, 마이크로폰, 목소리, 스트리밍, obs, discord, 팟캐스트, 통화, 회의, 노이즈 캔슬링, 노이즈 억제, 노이즈 게이트, 게이트, 디에서, 컴프레서, 리미터, 리버브, 목소리 효과, 노래, usb 마이크, 헤드셋 마이크, 자체 효과, 기본 마이크, 블루투스 핸즈프리, 통화 모드, 마이크 증폭, 자동 이득, 이 장치로 듣기, 단독 모드, 더킹',
   'help.mic.own':
     '마이크 제조사가 FluidEQ보다 먼저 목소리에 거는 처리와, Windows가 마이크 주변에서 하는 일입니다. 스위치를 켤 때도 끌 때도 Windows가 권한을 묻습니다.',
   'help.mic.master': '이 마이크의 목소리 랙 전체를 켜고 끕니다.',

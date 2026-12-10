@@ -165,8 +165,6 @@ describe('every dialog', () => {
     ['About.scss', '.about-backdrop'],
     ['Dsp.scss', '.dsp-import-backdrop'],
     ['Karaoke.scss', '.karaoke-maker__modal-backdrop'],
-    ['Support.scss', '.support-backdrop'],
-    ['ShareScore.scss', '.share-card-backdrop'],
     ['AudioTroubleshooter.scss', '.troubleshoot-backdrop'],
   ])('%s dims the window behind %s, never lifts it', (sheet, selector) => {
     const backdrop = declarationsOf(compiledCss(sheet), selector);

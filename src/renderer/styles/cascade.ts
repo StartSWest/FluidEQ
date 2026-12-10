@@ -51,6 +51,8 @@ import './FrequencyBand.scss';
 import './MainContent.scss';
 // The EQ page's tabs under its graph, over the page's own rules.
 import './EqLayers.scss';
+// The same tabs on the graph's card under every other page.
+import './GraphCard.scss';
 import './MultiSelect.scss';
 import './Spinner.scss';
 import './Button.scss';
@@ -156,6 +158,11 @@ import './StudioChatAsk.scss';
 import './StudioChatPast.scss';
 import './StudioChatSketch.scss';
 import './StudioChatAccounts.scss';
+// Tune with AI: the Studio's chat on the DSP page, over the Studio chat's
+// own rules.
+import './SoundPins.scss';
+import './SoundCard.scss';
+import './SoundChat.scss';
 // The Studio's full screen: the stage, the work and the chat it lays over
 // one another, after every sheet whose rules it answers.
 import './StudioFullscreen.scss';
