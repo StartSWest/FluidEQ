@@ -1,0 +1,9 @@
+{
+  "name": "fluideq-devtoolbox",
+  "version": "2.0.0",
+  "description": "How every recurring job on FluidEQ is done, one skill per job, loaded by itself when the job comes up, plus a guard that refuses the few commands that already broke things.",
+  "author": { "name": "FluidEQ" },
+  "homepage": "https://github.com/StartSWest/FluidEQ/tree/main/devtoolbox",
+  "license": "GPL-3.0-or-later",
+  "keywords": ["fluideq", "electron", "audio", "skills"]
+}

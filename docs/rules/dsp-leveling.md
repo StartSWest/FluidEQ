@@ -1,0 +1,122 @@
+# Leveling: songs, Auto normalize, the Maximizer platform, predicted levels
+
+Part of the project rules (`CLAUDE.md`, at the root). Read it before touching this area; a new rule about it goes here, in the same commit as the code.
+
+- **Live leveling in the engine knows which song is playing, and outlives
+  its chain.** Windows re-locks an output's effect every time a stream starts,
+  stops or changes format — eight times in thirteen minutes of ordinary
+  listening — and each lock builds a new chain, so a leveler that lived in its
+  chain went back to unity mid-song. The learned state now lives in a
+  per-output `FeqLevelingMemory` (`leveling_memory.h`, kept for the life of
+  audiodg by `leveling_board.h`) that every chain adopts and publishes to, on
+  blocks that carry sound only — an idle stream on the same output publishing
+  its copy would overwrite what the playing one learned. The app names the song
+  in `fluideq-programme.txt` (`songProgramme.ts`: a hash of player, title and
+  artist, never the title), outside the chain signature so a new song never
+  rebuilds the rack; the engine reports each finished song as `lastSong` in its
+  status, and `songLevels.ts` remembers it so the next play is levelled from
+  its first second. Within a song the gain only goes down; the next song keeps
+  a cut unless it is much quieter, and never a boost: a programme the engine
+  has no level for starts at unity at most, and three seconds of digital
+  silence (counted in samples on the audio thread) take a boost away while
+  nothing is heard. In Loudness mode a song with no level is judged from its
+  first 400 ms (down only, never waiting for the 3 s window), and wherever the
+  gain is not yet decided from the song — that, or a remembered level still
+  being reached — it comes down at 10 dB/s, not 1-2. Ivan heard the old way
+  on 2026-11-08 ("when no sound is sounding for a while and I hit play on a
+  song the music suddenly higher and then it normalized"): a loud master
+  after silence stood up to 9.4 LU over the target for 10 s, and after a
+  quiet song's boost up to 14.7 LU over for 21-23 s; now only the first
+  second, the ramp itself, is over (`live_normalizer_test.cpp`,
+  `a_loud_song_after_silence_comes_in_at_the_target`, beside a control that
+  the song is that far over unprocessed). The programme text is pinned on both sides
+  (`leveling_board_test.cpp`, `songProgramme.test.ts`), like the status.
+
+- **Auto normalize starts at the curve's own level and climbs back.** The
+  app's `Preamp:` becomes the start (`auto_preamp_start_db`, captured at the
+  directive so a Preamp in the custom file stays a fixed gain); after 5 s of
+  room the level recovers 0.15 dB/s toward 0 dB. Ivan's own design ("don't
+  touch my auto normalizer", "recover to 0 dB"); 0.3 dB/s after 3 s made a
+  jazz track 10 dB dirtier in its worst second, which is how the rate was
+  chosen on five songs. Starting at 0 dB, and a 0.3 dB/s climb, were tried on
+  2026-10-26 and both taken back the same day at his word ("when I change to
+  another song it suddenly rises the volume", "keep as it was").
+  **An output that has played goes on at the level it settled at**
+  (2026-11-07, "the preamp kind of resets and needs to rise again ... we need
+  to ensure stable volume"). Every lock is a new watcher with new graphs, and
+  every lock's guard used to start over at the curve's level: -10 dB on his
+  headset, half a minute of climbing each time Windows opened the output —
+  at every FluidEQ restart, every time the Library's player started its
+  stream again, every stream on an idle output, and every switch of FluidEQ or
+  Auto normalize off and on. Each output now keeps the level and the curve
+  level it was settled under, beside its leveling memory for the life of
+  audiodg (`auto_level_memory.h`, `Leveling::auto_level`); a guard that would
+  start over starts there instead, lower by however much louder the curve is
+  now and never lifted by a quieter one (`hold`'s rule), and the curve's
+  level remains the start where nothing is remembered. Written only from
+  blocks with music, at the guard's own level (never a held edit's
+  estimate, never while off), so a silent stream on the same output cannot
+  overwrite it. Held by `output_guard_test.cpp`, `output_transition_test.cpp`
+  and the real DLL locked twice on one endpoint (`dll_level_test.cpp`).
+  **Room is music within 40 dB of what the level allows** (`kRoomRangeDb`,
+  2026-11-08). Anything further down — a fade's tail, a pause's faint noise,
+  another program idling — is read as nothing, like silence: counted as
+  room, minutes of sound at -60 dBFS lifted his headset's level from -7.3 dB
+  to 0 and the next song came in 4.7 dB loud for 20 s ("the music suddenly
+  higher and then it normalized"). The climb, its 5 s and the start are
+  unchanged; 158 of 166 reference clips play within 0.5 dB of before.
+
+- **The Maximizer's platform is the reduction a record asks of the
+  ceiling, and it is kept** (2026-11-08, same report: his rack drove 7.8 dB,
+  and every song after a pause came in 3-4 dB loud for half a second). It
+  waits through blocks under -65 dBFS, survives every `feq_chain_reset` (a
+  Library seek cleared it), and is remembered per output in
+  `FeqLevelingMemory` (`remember_platform`, `platform_start`), which
+  `feq_chain_attach_leveling_memory` gives a new chain — deeper by however
+  much more the drive pushes past the ceiling (`maximizer_hold_test.cpp`,
+  each case beside a chain whose platform is thrown away). Music, however
+  quiet, moves it at its own 150 ms and 3 s. A first version also let it go
+  over 30 s while the music stayed 6 dB under the ceiling, for fades and
+  quiet intros; it held dynamic records down through their quiet passages
+  and put the orchestra rack over its limiter-loss budget in the music
+  audit (Dvorak, 0.230 LU against 0.216), so it came out the same night. Do
+  not slow the platform on quiet music again; the pause is silence, and the
+  floor covers it.
+
+- **An edit's level is predicted, never climbed to** (engine 1.16, Ivan
+  2026-09-23: "jump straight to it and then the auto normalize just
+  finetune"). The engine keeps the last 10 s of music as it leaves the rack
+  (`input_history.h`, 8 MiB per output at most), replays that music through
+  the new EQ and moves the level by how much louder or quieter its loudest
+  true peak comes out than the chain the level was last settled for
+  (`level_prediction.h`). That chain is judged by the peaks the guard
+  measured on it while it played alone through the window in minimum phase,
+  and replayed otherwise (the shadow), so a drag's steps telescope instead of
+  counting the earlier ones again. Replays are always minimum phase (linear
+  costs 8x and shifts peaks up to 1.8 dB) and judge 4 s instead of 10 when a
+  curve or impulse is convolved. On his five songs, 25 edits: the level still
+  moving 2.14 dB in the ten seconds after an edit became 0.51. What happens
+  after — overloads, the 0.15 dB/s give-back — is untouched.
+
+- **An edit never waits for its level** (Ivan, 2026-09-26: "the EQ changes
+  are very slow noooo this needs to be instant ... when changing the preset
+  all needs to be instant and no crac"). The prediction used to run before
+  the publish — 90 to 190 ms a replay on a quiet machine, 200 to 300 inside
+  audiodg with the window busy — and every write behind it waited: a drag
+  was heard three or four times a second, a preset switch (two writes, the
+  curve then the rack) half a second late. Now the graph is published the
+  moment it is built (about 10 ms) and the level follows through a
+  one-word mailbox (`level_mailbox.h`: the graph's generation and the shift,
+  NaN for nothing to go on). The handover holds the level it replaces as the
+  basis (`OutputGuard::hold`) and waits on the curve's level against the
+  basis's — down as a louder curve needs, back as a drag returns, never
+  above the basis — until the prediction settles it from that basis
+  (`settle`). The prediction runs after the publish and gives way to any
+  newer write (`change_pending`, which is why the watch is re-armed before
+  the reload, not after), so the level lands once a drag pauses; the
+  predictor's basis moves only when a level is settled. Every level an edit
+  sets glides over 20 ms, handed to the limiter a sample at a time: stepped
+  in its 2 ms look-ahead, a 3-10 dB drop at a preset switch clicked at -79 to
+  -69 dBFS above 5 kHz (switch probe, four low tones), now at the floor.
+  Auto normalize off on either side, or no chain settled yet: the old drop by
+  the worst case and climb.

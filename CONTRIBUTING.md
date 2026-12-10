@@ -33,6 +33,13 @@ the C++ workload on Windows; `pnpm test` runs the unit tests and then the
 native smoke tests. If a check cannot run on your platform, say so clearly in
 the pull request.
 
+## With Claude Code
+
+`devtoolbox/` holds skills for every recurring job here: where each feature
+lives, how to build and test without disturbing your own audio, how to look at a
+change. Claude asks to install them the first time, or run
+`node devtoolbox/install.cjs`. See [its README](devtoolbox/README.md).
+
 ## Pull requests
 
 - Explain what changed and why.

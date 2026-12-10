@@ -51,3 +51,7 @@ assets/studio/fluideq/skills/fluideq-ambient/SKILL.md
 # runs prettier --write on JSON through this ignore list, and a reformat would
 # break the pin.
 src/common/desktopShare/vectors.json
+
+# The Claude Code skills. Sessions read them whole, so their tables stay
+# unpadded: prettier would align every column with spaces, which cost tokens.
+devtoolbox
