@@ -5,11 +5,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import {
-  isPlusCategory,
+  readCategories,
   readCount,
   readDate,
   readNames,
-  readSecondCategory,
   readSwatch,
   type TPlusCategory,
 } from './plusGallery';
@@ -134,13 +133,14 @@ export const parseSubmissionRow = (
   const swatch = readSwatch(value.swatch);
   const version = readCount(value.version);
   const submittedAt = readDate(value.submitted_at);
+  const filed = readCategories(value);
   if (
     !/^[a-z][a-z0-9-]{1,47}$/.test(sceneId) ||
     !names ||
     !swatch ||
     !version ||
     !submittedAt ||
-    !isPlusCategory(value.category) ||
+    !filed ||
     !isSubmissionState(value.state)
   ) {
     return undefined;
@@ -162,8 +162,7 @@ export const parseSubmissionRow = (
   return {
     sceneId,
     version,
-    category: value.category,
-    ...readSecondCategory(value.category2, value.category),
+    ...filed,
     names,
     swatch,
     state: value.state,

@@ -349,7 +349,7 @@ export const readSecondCategory = (
  * either is passed over: a scene is filed under what is left, or as abstract,
  * and is always in the gallery.
  */
-const readCategories = (
+export const readCategories = (
   row: Record<string, unknown>,
 ): { category: TPlusCategory; category2?: TPlusCategory } | undefined => {
   const said = Array.isArray(row.categories)
