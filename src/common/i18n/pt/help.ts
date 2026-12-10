@@ -480,7 +480,7 @@ const help: Record<keyof typeof en, string> = {
     'Cadeias prontas para música, gêneros, dispositivos e reparos. Escolher uma ajusta todas as etapas de uma vez.',
   'help.dsp.chainActionsName': 'Ações da cadeia',
   'help.dsp.chainActions':
-    'Redefinir devolve a cadeia; Salvar guarda o rack como uma cadeia sua; Exportar e Importar o levam para outro computador.',
+    'Redefinir devolve a cadeia; Salvar guarda o rack como uma cadeia sua; Exportar e Importar o levam para outro computador. Atualizar aparece enquanto um dos seus presets toca modificado, e coloca nele o som que está tocando; os presets do FluidEQ nunca são alterados.',
   'help.dsp.switchesName': 'Botões do rack',
   'help.dsp.switches':
     'Todos os canais aplica o rack a cada canal de uma saída surround, ou só ao par frontal; Ligado liga o rack inteiro.',

@@ -482,7 +482,7 @@ const help = {
     'Ready-made chains for music, genres, devices and repairs. Picking one sets every stage at once.',
   'help.dsp.chainActionsName': 'Chain actions',
   'help.dsp.chainActions':
-    'Reset puts the chain back; Save keeps the rack as a chain of your own; Export and Import carry it to another computer.',
+    'Reset puts the chain back; Save keeps the rack as a chain of your own; Export and Import carry it to another computer. Update shows while one of your own presets plays changed, and puts the sound that is playing into it; FluidEQ’s own presets are never changed.',
   'help.dsp.switchesName': 'Rack switches',
   'help.dsp.switches':
     'All channels runs the rack on every channel of a surround output, or on the front pair alone; On switches the whole rack.',

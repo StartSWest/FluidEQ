@@ -486,7 +486,7 @@ const help: Record<keyof typeof en, string> = {
     'Catene pronte per musica, generi, dispositivi e riparazioni. Sceglierne una imposta tutti gli stadi insieme.',
   'help.dsp.chainActionsName': 'Azioni della catena',
   'help.dsp.chainActions':
-    'Ripristina riporta la catena; Salva tiene il rack come una catena tua; Esporta e Importa lo portano su un altro computer.',
+    'Ripristina riporta la catena; Salva tiene il rack come una catena tua; Esporta e Importa lo portano su un altro computer. Aggiorna compare finché uno dei tuoi preset suona modificato, e vi mette il suono che sta suonando; i preset di FluidEQ non vengono mai cambiati.',
   'help.dsp.switchesName': 'Interruttori del rack',
   'help.dsp.switches':
     'Tutti i canali applica il rack a ogni canale di un’uscita surround, o solo alla coppia frontale; Acceso accende tutto il rack.',

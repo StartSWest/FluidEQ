@@ -491,7 +491,7 @@ const help: Record<keyof typeof en, string> = {
     'Fertige Ketten für Musik, Genres, Geräte und Reparaturen. Eine zu wählen, stellt alle Stufen auf einmal ein.',
   'help.dsp.chainActionsName': 'Ketten-Aktionen',
   'help.dsp.chainActions':
-    'Zurücksetzen stellt die Kette wieder her; Speichern behält das Rack als eigene Kette; Exportieren und Importieren bringen es auf einen anderen Computer.',
+    'Zurücksetzen stellt die Kette wieder her; Speichern behält das Rack als eigene Kette; Exportieren und Importieren bringen es auf einen anderen Computer. Aktualisieren erscheint, solange eines Ihrer eigenen Presets geändert läuft, und legt den laufenden Klang hinein; die Presets von FluidEQ werden nie geändert.',
   'help.dsp.switchesName': 'Rack-Schalter',
   'help.dsp.switches':
     'Alle Kanäle lässt das Rack auf jedem Kanal eines Surround-Ausgangs laufen oder nur auf dem vorderen Paar; Ein schaltet das ganze Rack.',

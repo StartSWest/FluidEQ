@@ -29,6 +29,14 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   can be brought back, and every draft in the chat plays again from its
   card ("Play this one"). The draft is listed on the DSP page's preset
   picker under Tune with AI while it plays.
+- **A pane of its own, and a tuned preset that holds.** The chat opens in a
+  pane beside the DSP page that you can drag wider or narrower, and the
+  sound panel folds away while it is open. Before the first message it
+  lists every kind of reference to pick from. A draft that changes a preset
+  plays as that preset, "(modified)", and stays on when the next song asks
+  for the same preset. Update, beside Save on the DSP bar, puts a changed
+  preset of your own into the preset itself; FluidEQ's own presets are
+  never changed.
 - **Free, on your own Claude Code.** It runs on your own Claude Code,
   signed in, as the Studio's chat does. Only numbers about your music reach
   the assistant, never the audio. Under Equalizer APO only the curve part

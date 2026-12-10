@@ -489,7 +489,7 @@ const help: Record<keyof typeof en, string> = {
     'Des chaînes prêtes pour la musique, les genres, les appareils et les réparations. En choisir une règle tous les étages d’un coup.',
   'help.dsp.chainActionsName': 'Actions de la chaîne',
   'help.dsp.chainActions':
-    'Réinitialiser remet la chaîne ; Enregistrer garde le rack comme une chaîne à vous ; Exporter et Importer l’emportent sur un autre ordinateur.',
+    'Réinitialiser remet la chaîne ; Enregistrer garde le rack comme une chaîne à vous ; Exporter et Importer l’emportent sur un autre ordinateur. Mettre à jour apparaît tant que l’un de vos préréglages joue modifié, et y met le son qui joue ; les préréglages de FluidEQ ne sont jamais modifiés.',
   'help.dsp.switchesName': 'Interrupteurs du rack',
   'help.dsp.switches':
     'Tous les canaux applique le rack à chaque canal d’une sortie surround, ou à la seule paire avant ; Activé allume tout le rack.',
