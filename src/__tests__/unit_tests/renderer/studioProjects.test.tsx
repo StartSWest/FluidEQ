@@ -362,6 +362,90 @@ describe('the publish dialog', () => {
     );
   });
 
+  // Ivan, 2026-12-10: "when the user wants to publish the categories are
+  // already preset".
+  it('opens on the categories the chat chose, until the member picks', async () => {
+    const onPublish = jest.fn();
+    const dialog = (extra: Partial<IPublishDraft>) => (
+      <StudioPublishDialog
+        name="Neon City"
+        identity={CITY}
+        pack={pack}
+        tuning={{}}
+        wave={DEFAULT_STUDIO_WAVE}
+        onCapture={jest.fn()}
+        onChoose={jest.fn()}
+        draft={draft({ suggestedNotes: FIRST_LINE, ...extra })}
+        running={false}
+        onPublish={onPublish}
+        onTranslateNote={jest.fn().mockResolvedValue(false)}
+        onCancel={jest.fn()}
+      />
+    );
+    const chosen = () =>
+      screen
+        .queryAllByRole('button', { pressed: true })
+        .map((button) => button.textContent)
+        .filter((text) => text?.startsWith('plus.category.'));
+    const { rerender } = render(dialog({}));
+    await act(async () => undefined);
+    expect(chosen()).toEqual([]);
+    // The chat's answer arrives with the dialog open.
+    rerender(dialog({ suggestedCategories: ['music', 'still-life'] }));
+    expect(chosen()).toEqual([
+      'plus.category.music1',
+      'plus.category.still-life2',
+    ]);
+    // The member's own pick: theirs from then on, whatever the chat says.
+    await userEvent.click(
+      screen.getByRole('button', { name: /plus.category.still-life/ }),
+    );
+    rerender(dialog({ suggestedCategories: ['space', 'party'] }));
+    expect(chosen()).toEqual(['plus.category.music']);
+    await userEvent.click(
+      screen.getByRole('button', { name: 'studio.publish.goReview' }),
+    );
+    expect(onPublish).toHaveBeenCalledWith(
+      'music',
+      undefined,
+      FIRST_LINE,
+      expect.anything(),
+    );
+  });
+
+  it('opens a scene in the gallery on its own categories, not the chat’s', async () => {
+    render(
+      <StudioPublishDialog
+        name="Neon City"
+        identity={CITY}
+        pack={pack}
+        tuning={{}}
+        wave={DEFAULT_STUDIO_WAVE}
+        onCapture={jest.fn()}
+        onChoose={jest.fn()}
+        draft={draft({
+          published: {
+            sceneId: 'neon-city',
+            version: 3,
+            category: 'cities',
+          } as IPublishDraft['published'],
+          suggestedCategories: ['music', 'party'],
+        })}
+        running={false}
+        onPublish={jest.fn()}
+        onTranslateNote={jest.fn().mockResolvedValue(false)}
+        onCancel={jest.fn()}
+      />,
+    );
+    await act(async () => undefined);
+    const isOn = (name: string) =>
+      screen
+        .getByRole('button', { name: `plus.category.${name}` })
+        .getAttribute('aria-pressed');
+    expect(isOn('cities')).toBe('true');
+    expect(isOn('music')).toBe('false');
+  });
+
   it('asks an update what is new, and sends it with the publication', async () => {
     const onPublish = jest.fn();
     const onTranslateNote = jest.fn().mockResolvedValue(false);

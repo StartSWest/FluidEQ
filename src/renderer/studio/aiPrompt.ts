@@ -20,7 +20,10 @@ import {
   ULTRA_WIDE_GRAPH,
 } from 'common/stageShapes';
 import { LIGHT_FRAME_MS } from 'common/studioAgent';
-import { STUDIO_NOTES_CONTRACT } from 'common/studioNotes';
+import {
+  STUDIO_CATEGORIES_CONTRACT,
+  STUDIO_NOTES_CONTRACT,
+} from 'common/studioNotes';
 import { MAX_VERSION_NOTE } from 'common/sceneVersionNote';
 import { CONTROLS_SECTION } from './aiPromptControls';
 import { connectSection, type IPromptConnection } from './aiPromptConnect';
@@ -185,6 +188,7 @@ pack.json:
   rewriting it loses my description. If you reply with the files instead
   of writing them, put the line after them.
 - ${STUDIO_NOTES_CONTRACT}
+- ${STUDIO_CATEGORIES_CONTRACT}
 - names: English required; add es, pt, fr, de, it, ru, zh, zh-Hant, ja, ko, hi if you can.
   At most 40 characters each.
 - swatch: 2 to 4 colours that represent the scene.

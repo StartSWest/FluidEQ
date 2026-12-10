@@ -480,10 +480,13 @@ export const compactStudioChat = () =>
  */
 export const askStudioChatForNote = ({
   first,
+  categories = false,
   pressed = false,
 }: {
   /** A first publication: the line says what the scene is, not what changed. */
   first: boolean;
+  /** The gallery categories alone: the line is there already. */
+  categories?: boolean;
   /** The member's press: it may start the scene's first conversation. */
   pressed?: boolean;
 }): Promise<boolean> =>
@@ -491,6 +494,7 @@ export const askStudioChatForNote = ({
     brief: briefNow(),
     ...scenePicks(),
     ...(first ? { first: true } : {}),
+    ...(categories ? { categories: true } : {}),
     ...(pressed ? { pressed: true } : {}),
   }) ?? Promise.resolve(false);
 

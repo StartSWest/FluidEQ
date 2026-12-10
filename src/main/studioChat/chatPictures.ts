@@ -46,6 +46,7 @@ import { createPictureTools } from './pictureTools';
 import sheetCodec from './sheetCodec';
 import { createSheetTools } from './sheetTools';
 import createVideoFramesTool from './videoFramesTool';
+import createCategoriesTool from './categoriesTool';
 import createWhatsNewTool from './whatsNewTool';
 import createWindowAsks from './windowAsks';
 
@@ -338,6 +339,10 @@ export const createChatPictures = ({
         }),
         // The publish line, in the one shape the Publish dialog reads.
         createWhatsNewTool({
+          project: () => boundProject(projectId, folder),
+        }),
+        // And the categories the dialog opens with.
+        createCategoriesTool({
           project: () => boundProject(projectId, folder),
         }),
       ],

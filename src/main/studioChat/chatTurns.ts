@@ -183,6 +183,7 @@ const createChatTurns = ({
     session: IChatSession,
     translation?: INoteTranslation,
     first = false,
+    categories = false,
   ) => {
     clearOldNote(session.folder, galleryAt);
     session.askingNote = true;
@@ -190,7 +191,7 @@ const createChatTurns = ({
     write(
       session,
       userLine(randomUUID(), {
-        words: noteAskWords(translation, first),
+        words: noteAskWords(translation, first, categories),
       }),
     );
   };
@@ -304,11 +305,12 @@ const createChatTurns = ({
       session: IChatSession,
       translation?: INoteTranslation,
       first = false,
+      categories = false,
     ) => {
       if (session.reply || queue.hasSent(projectId)) {
         return false;
       }
-      askNote(projectId, session, translation, first);
+      askNote(projectId, session, translation, first, categories);
       return true;
     },
 

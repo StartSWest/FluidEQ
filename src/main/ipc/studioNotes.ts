@@ -3,6 +3,7 @@ import path from 'path';
 import { ipcMain } from 'electron';
 import log from 'electron-log';
 import { writeFileOverReaders } from '../atomicWrite';
+import type { TPlusCategory } from '../../common/plusGallery';
 import type { TVersionNotes } from '../../common/sceneVersionNote';
 import {
   isNoteKey,
@@ -125,6 +126,18 @@ export const writeNoteLines = (
   return writeNotesFile(folder, { ...held, whatsNew: lines });
 };
 
+/** The scene's categories set, every other key of the file kept as it was. */
+export const writeNoteCategories = (
+  folder: string,
+  categories: readonly TPlusCategory[],
+): TNotesWrite => {
+  const raw = readRawNotes(folder);
+  return writeNotesFile(folder, {
+    ...(raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}),
+    categories,
+  });
+};
+
 /** The update note the folder's notes carry now, if any. */
 export const versionNoteOf = (folder: string): string | undefined =>
   readStudioNotes(folder)?.whatsNew;
@@ -144,6 +157,7 @@ export const clearVersionNote = (folder: string): boolean => {
   return writeStudioNotes(folder, {
     description: notes.description,
     ...(notes.earlierIdea ? { earlierIdea: notes.earlierIdea } : {}),
+    ...(notes.categories ? { categories: notes.categories } : {}),
     ...(notes.published === undefined ? {} : { published: notes.published }),
   });
 };
@@ -162,6 +176,7 @@ export const markNotesPublished = (folder: string, at: number): boolean => {
   return writeStudioNotes(folder, {
     description: notes.description,
     ...(notes.earlierIdea ? { earlierIdea: notes.earlierIdea } : {}),
+    ...(notes.categories ? { categories: notes.categories } : {}),
     published: at,
   });
 };
@@ -242,6 +257,9 @@ export const registerStudioNotesIpc = ({
       ...(notes.whatsNew ? { whatsNew: notes.whatsNew } : {}),
       ...(notes.whatsNew && whatsNewLines ? { whatsNewLines } : {}),
       ...(earlierIdea ? { earlierIdea } : {}),
+      // As the line's other languages are: the page shows no categories in
+      // its notes, so a save of them must not be what loses them.
+      ...(held?.categories ? { categories: held.categories } : {}),
       ...(held?.published === undefined ? {} : { published: held.published }),
     });
   });

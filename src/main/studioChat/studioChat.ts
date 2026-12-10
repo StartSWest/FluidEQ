@@ -30,7 +30,12 @@ import createChatSessions from './chatSessions';
 import createChatShown from './chatShown';
 import createChatTurns from './chatTurns';
 import { fetchMadeFromWeb } from './chatPicturesFlow';
-import { readNoteFirst, readNotePressed, readNoteTranslation } from './noteDue';
+import {
+  readNoteCategories,
+  readNoteFirst,
+  readNotePressed,
+  readNoteTranslation,
+} from './noteDue';
 import createChatUsage from './chatUsage';
 import createUsageRead from './chatUsageRead';
 import createChatWindow from './chatWindow';
@@ -581,7 +586,13 @@ export const createStudioChat = ({
     const session = await sessionFor(chat.key, chat.folder, picks);
     const translation = readNoteTranslation(raw);
     const asked = session
-      ? turns.askForNote(chat.key, session, translation, readNoteFirst(raw))
+      ? turns.askForNote(
+          chat.key,
+          session,
+          translation,
+          readNoteFirst(raw),
+          readNoteCategories(raw),
+        )
       : false;
     if (!asked) {
       letGoOfChat(chat.key);

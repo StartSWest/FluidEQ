@@ -49,20 +49,33 @@ export const likedSceneOf = (lookId: string): IMemberLookRef | undefined =>
 
 /**
  * The categories a member files a scene under, in the order they are offered.
- * The server holds the same list (`gallery_categories()`, 0012 and 0151, and
- * `publish-member-scene`); a new one is added to all three in one release.
+ * The server holds the same list (`gallery_categories()`, 0012 to 0154, and
+ * `publish-member-scene`); a new one is added to all three in one release,
+ * with its words for the chat (`sceneCategoryGuide.ts`).
  */
 export const PLUS_CATEGORIES = [
   'spectrums',
+  'music',
   'nature',
-  'cities',
-  'space',
+  'seasons',
   'water',
+  'cities',
+  'cozy',
+  'still-life',
+  'space',
+  'sci-fi',
+  'fantasy',
+  'characters',
+  'anime',
+  'animals',
+  'party',
+  'travel',
   'fire-light',
   'retro-games',
-  'animals',
+  'minimal',
   'abstract',
   'worlds-3d',
+  'other',
 ] as const;
 
 export type TPlusCategory = (typeof PLUS_CATEGORIES)[number];

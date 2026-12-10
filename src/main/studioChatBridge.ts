@@ -69,6 +69,8 @@ const studioChatBridge = {
       translate?: { line: string; from: string };
       /** A first publication: what the scene is, not what changed. */
       first?: true;
+      /** The categories alone: the line is there already. */
+      categories?: true;
       /** The member pressed "Write with AI": it may start the first chat. */
       pressed?: true;
     },

@@ -95,7 +95,18 @@ export const VERSION_NOTE_ASK = `FLUIDEQ, NOT THE MEMBER: the scene has changed 
  * against, so the line says what the scene is, as a listener would see and
  * hear it — the first entry on its versions page.
  */
-export const FIRST_VERSION_NOTE_ASK = `FLUIDEQ, NOT THE MEMBER: the scene is about to be published to the Gallery for the first time, and its publish line is empty. A first version needs one too. Write it now with write_whats_new: one line of at most ${MAX_VERSION_NOTE} characters saying what the scene is, as a listener would see and hear it - not how it was made - in ${VERSION_NOTE_LOCALES.join(', ')} (every listener reads their own). Change nothing in the scene. ${STUDIO_NOTES_CONTRACT} Then answer with the English line alone.`;
+export const FIRST_VERSION_NOTE_ASK = `FLUIDEQ, NOT THE MEMBER: the scene is about to be published to the Gallery for the first time, and its publish line is empty. A first version needs one too. Write it now with write_whats_new: one line of at most ${MAX_VERSION_NOTE} characters saying what the scene is, as a listener would see and hear it - not how it was made - in ${VERSION_NOTE_LOCALES.join(', ')} (every listener reads their own). Then choose its two Gallery categories with choose_categories, if you have not. Change nothing in the scene. ${STUDIO_NOTES_CONTRACT} Then answer with the English line alone.`;
+
+/**
+ * The same for a scene whose line is there and whose categories are not: the
+ * Publish dialog asks as it opens and never waits for the answer.
+ */
+export const CATEGORIES_ASK =
+  'FLUIDEQ, NOT THE MEMBER: the scene is about to be published to the Gallery for the first time, and its categories have not been chosen. Choose the two that fit it best now, with choose_categories. Change nothing in the scene and write nothing else. Then answer with the two names alone.';
+
+/** Whether the window's ask is for the categories alone. */
+export const readNoteCategories = (raw: unknown): boolean =>
+  isRecord(raw) && raw.categories === true;
 
 /** Whether the window's ask is for a first publication's line. */
 export const readNoteFirst = (raw: unknown): boolean =>
@@ -151,14 +162,19 @@ export const noteTranslationAsk = ({ line, from }: INoteTranslation): string =>
 
 /**
  * What the chat is asked: the member's line in every language, a first
- * publication's line (what the scene is), or an update's (what changed).
+ * publication's line (what the scene is), or an update's (what changed) -
+ * or, where the line is there, a first publication's categories.
  */
 export const noteAskWords = (
   translation: INoteTranslation | undefined,
   first: boolean,
+  categories = false,
 ): string => {
   if (translation) {
     return noteTranslationAsk(translation);
+  }
+  if (categories) {
+    return CATEGORIES_ASK;
   }
   return first ? FIRST_VERSION_NOTE_ASK : VERSION_NOTE_ASK;
 };

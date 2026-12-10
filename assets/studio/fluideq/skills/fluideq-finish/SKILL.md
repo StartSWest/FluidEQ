@@ -146,7 +146,10 @@ will not publish an update without one. By then the member has forgotten
 what you changed; you have not. A reply that changed the scene and left
 the note as it was is not finished.
 
-A new scene that has never been published needs no note.
+A new scene that has never been published needs the line too: what the scene
+is, as a listener would see and hear it. It also needs the two Gallery
+categories it fits best, the better first: `choose_categories`, once, when
+the scene is what it will be. The Publish dialog opens with them.
 
 ## Then answer
 
