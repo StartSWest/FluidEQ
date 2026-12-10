@@ -340,15 +340,28 @@ export const readSecondCategory = (
   isPlusCategory(value) && value !== first ? { category2: value } : {};
 
 /**
- * A row's category, filed as abstract where it is one this app does not know:
- * a category added since (`spectrums` was the first) used to cost the row, so
- * a scene filed under it was in nobody's gallery until they updated.
+ * What a row is filed under, or undefined for one that says nothing.
+ *
+ * `categories` is what its maker chose (the server's 0152); `category` and
+ * `category2` beside it never say one newer than the first nine, for the
+ * apps that drop a row over a word they do not know, as this one did until
+ * `spectrums`. So the first is read here, and a word this app does not know
+ * either is passed over: a scene is filed under what is left, or as abstract,
+ * and is always in the gallery.
  */
-const readCategory = (value: unknown): TPlusCategory | undefined => {
-  if (isPlusCategory(value)) {
-    return value;
+const readCategories = (
+  row: Record<string, unknown>,
+): { category: TPlusCategory; category2?: TPlusCategory } | undefined => {
+  const said = Array.isArray(row.categories)
+    ? row.categories
+    : [row.category, row.category2];
+  const [category, second] = said.filter(isPlusCategory);
+  if (category) {
+    return { category, ...readSecondCategory(second, category) };
   }
-  return typeof value === 'string' && value !== '' ? 'abstract' : undefined;
+  return said.some((word) => typeof word === 'string' && word !== '')
+    ? { category: 'abstract' }
+    : undefined;
 };
 
 /** A maker's display name as a row carries it: cleaned and bounded, or null. */
@@ -387,7 +400,7 @@ export const parseGalleryRow = (value: unknown): IGalleryScene | undefined => {
   const likes = readCount(value.likes);
   const likesWeek = readCount(value.likes_week);
   const adds = readCount(value.adds);
-  const category = readCategory(value.category);
+  const filed = readCategories(value);
   const updatedAt = readDate(value.updated_at);
   // Read as the pack's own is, so the card and the scene agree on whether it
   // moves; a value that lets the camera move nowhere is no camera.
@@ -400,7 +413,7 @@ export const parseGalleryRow = (value: unknown): IGalleryScene | undefined => {
     likesWeek === undefined ||
     adds === undefined ||
     !updatedAt ||
-    !category
+    !filed
   ) {
     return undefined;
   }
@@ -417,8 +430,7 @@ export const parseGalleryRow = (value: unknown): IGalleryScene | undefined => {
         ? 'fluideq'
         : readAuthorHandle(value.author_handle),
     version,
-    category,
-    ...readSecondCategory(value.category2, category),
+    ...filed,
     names,
     swatch,
     hasPhoto: value.has_photo === true,
@@ -516,7 +528,7 @@ export const parsePublishedRow = (
   const version = readCount(value.version);
   const likes = readCount(value.likes);
   const adds = readCount(value.adds);
-  const category = readCategory(value.category);
+  const filed = readCategories(value);
   const publishedAt = readDate(value.published_at);
   const updatedAt = readDate(value.updated_at);
   if (
@@ -528,15 +540,14 @@ export const parsePublishedRow = (
     adds === undefined ||
     !publishedAt ||
     !updatedAt ||
-    !category
+    !filed
   ) {
     return undefined;
   }
   return {
     sceneId,
     version,
-    category,
-    ...readSecondCategory(value.category2, category),
+    ...filed,
     names,
     swatch,
     likes,

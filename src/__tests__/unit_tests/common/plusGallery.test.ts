@@ -100,6 +100,20 @@ describe('a gallery row', () => {
     expect(parseGalleryRow(row({ category: 'spectrums' }))?.category).toBe(
       'spectrums',
     );
+    // What the server says to an app of any age, and the real ones beside.
+    expect(
+      parseGalleryRow(
+        row({ category: 'abstract', categories: ['spectrums', 'water'] }),
+      ),
+    ).toMatchObject({ category: 'spectrums', category2: 'water' });
+    expect(
+      parseGalleryRow(
+        row({ category: 'water', categories: ['someday', 'water'] }),
+      ),
+    ).toMatchObject({ category: 'water' });
+    expect(
+      parseGalleryRow(row({ category: 'abstract', categories: ['someday'] })),
+    ).toMatchObject({ category: 'abstract' });
   });
 
   it('cleans every name and drops the ones that do not fit', () => {
