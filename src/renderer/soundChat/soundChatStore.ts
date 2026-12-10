@@ -30,6 +30,11 @@ interface ISoundChatState {
   hearing: 'draft' | 'before';
   /** The name the last draft was saved under, until the next draft. */
   savedAs?: string;
+  /**
+   * Asked for from another page with this reference: the chat follows the
+   * record (`soundChatResume.ts`).
+   */
+  asked?: ISoundPin;
   /** The references pinned to the message being written. */
   pins: readonly ISoundPin[];
   /** A song being measured, or the output being listened to. */
@@ -122,7 +127,17 @@ export const pinSoundReference = (pin: ISoundPin) =>
 export const unpinSoundReference = (pin: ISoundPin) =>
   set({ pins: state.pins.filter((one) => !samePin(one, pin)) });
 
-/** The message went: its pins went with it. */
+/** The record the pane was asked for, until the pane has acted on it. */
+export const askSoundChatFor = (asked: ISoundPin | undefined) => {
+  const { asked: _was, ...rest } = state;
+  state = asked ? { ...rest, asked } : rest;
+  listeners.forEach((listener) => listener());
+};
+
+/** The pins of the conversation come back to, in place of what stood. */
+export const setSoundPins = (pins: readonly ISoundPin[]) => set({ pins });
+
+/** A new conversation starts with nothing pinned. */
 export const clearSoundPins = () => set({ pins: [] });
 
 export const cancelSoundMeasure = () =>

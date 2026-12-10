@@ -1,6 +1,12 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  useEffect,
+  useRef,
+  useState,
+  useMemo,
+} from 'react';
 import { SOUND_CHAT_KEY } from '../../common/soundChat/soundChat';
 import { withPins } from '../../common/soundChat/soundPins';
 import Glyph from '../community/Glyph';
@@ -35,11 +41,18 @@ import {
   SoundDraftLine,
   SoundProgressLine,
 } from './SoundChatParts';
+import pinsOfMessage, {
+  shownSoundMessage,
+} from '../../common/soundChat/soundPinsRead';
+import resumeOrStartSoundChat from './soundChatResume';
 import {
+  askSoundChatFor,
   clearSoundPins,
   closeSoundChat,
+  setSoundPins,
   readSoundChat,
   tellSoundChatFront,
+  useSoundChat,
 } from './soundChatStore';
 import SoundPinPicker, { type ISoundPinPickerHandle } from './SoundPinPicker';
 import SoundAgentLink from './SoundAgentLink';
@@ -70,11 +83,16 @@ export default function SoundChat() {
   const draft = useChatDraft(SOUND_CHAT_KEY);
   const setDraft = (text: string) => setChatDraftText(SOUND_CHAT_KEY, text);
   const picker = useRef<ISoundPinPickerHandle>(null);
+  // Main has been told this chat is the one in front, and answered with
+  // it: only then is "a new chat" this chat's and not a scene's.
+  const [isFront, setIsFront] = useState(false);
+  const { asked } = useSoundChat();
 
   useEffect(() => {
     checkStudioChat().catch(() => undefined);
     tellSoundChatFront(true)
       .then(loadStudioChat)
+      .then(() => setIsFront(true))
       .catch(() => undefined);
     const onFocus = () => {
       checkStudioChat().catch(() => undefined);
@@ -92,6 +110,54 @@ export default function SoundChat() {
   // The store holds the open project's chat until main has answered.
   const mine = chat?.projectId === SOUND_CHAT_KEY ? chat : undefined;
   const started = (mine?.entries.length ?? 0) > 0;
+
+  // The thread as a person reads it: the pins once where they are set, not
+  // over every message, and without their ids (`shownSoundMessage`).
+  const shown = useMemo(() => {
+    if (!mine) {
+      return undefined;
+    }
+    let before: string | undefined;
+    return {
+      ...mine,
+      entries: mine.entries.map((entry) => {
+        if (entry.kind !== 'me') {
+          return entry;
+        }
+        const text = shownSoundMessage(entry.text, before);
+        before = entry.text;
+        return { ...entry, text };
+      }),
+    };
+  }, [mine]);
+
+  // A conversation come back to - after a restart, from Past chats, from
+  // the Library - has the pins its first message went with on the box
+  // again (`soundPinsRead.ts`). Only as the conversation changes: a pin the
+  // member takes off or adds while in it stays as they left it.
+  const firstText = mine?.entries.find((entry) => entry.kind === 'me')?.text;
+  const outputName = t('soundChat.pin.output');
+  useEffect(() => {
+    if (firstText === undefined) {
+      return;
+    }
+    const pins = pinsOfMessage(firstText).map((pin) =>
+      pin.kind === 'output' ? { ...pin, name: outputName } : pin,
+    );
+    if (pins.length > 0) {
+      setSoundPins(pins);
+    }
+  }, [firstText, outputName]);
+
+  // Opened from the Library with a record: its own chat comes back, or a
+  // new one starts, once (`soundChatResume.ts`).
+  useEffect(() => {
+    if (!asked || !isFront || !mine) {
+      return;
+    }
+    askSoundChatFor(undefined);
+    resumeOrStartSoundChat(asked, mine).catch(() => undefined);
+  }, [asked, isFront, mine]);
 
   let body;
   if (!ready) {
@@ -123,7 +189,7 @@ export default function SoundChat() {
         <SoundDraftLine />
         {started ? (
           <StudioChatThread
-            chat={mine}
+            chat={shown}
             // A conversation that has begun shows no scene ideas.
             sceneName={t('soundChat.title')}
             onIdea={setDraft}
@@ -172,10 +238,11 @@ export default function SoundChat() {
           placeholder={t(
             started ? 'soundChat.placeholder' : 'soundChat.placeholderFirst',
           )}
-          // The pins go as the message's first line, and go with it.
+          // The pins go as the message's first line and stay on the box:
+          // what a conversation is about goes with every message of it, so
+          // the assistant never loses what it is working on.
           onSend={(text, stage) => {
             const { pins } = readSoundChat();
-            clearSoundPins();
             return sendToStudioChat(withPins(pins, text), stage);
           }}
           onKey={(event) => picker.current?.key(event) ?? false}
@@ -237,6 +304,7 @@ export default function SoundChat() {
               aria-label={t('studioChat.new')}
               disabled={mine?.busy}
               onClick={() => {
+                clearSoundPins();
                 newStudioChat().catch(() => undefined);
               }}
             >

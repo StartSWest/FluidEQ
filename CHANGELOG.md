@@ -26,7 +26,10 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   pin, and in the Library a song's sound menu and an album's Album sound
   menu have Tune with AI, which opens the chat with that song or album
   already pinned. The genre and year in a song's or album's tags count
-  too: the assistant reads FluidEQ's notes for that style.
+  too: the assistant reads FluidEQ's notes for that style. A conversation
+  follows its record: tune the same song or album again and its own
+  conversation comes back, another record starts a new one, and what you
+  pinned stays on the message box for the whole conversation.
 - **Heard beside your sound from before.** Compare the draft with the sound
   you had, then keep it as a preset of your own or go back. Each draft lists
   what it changed, and one checked on a song never peaks over -1 dBTP or

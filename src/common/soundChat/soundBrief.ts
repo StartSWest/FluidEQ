@@ -48,6 +48,7 @@ const SOUND_BRIEF = [
   '',
   '# Pinned references',
   'A message may begin with a line of references the member pinned, each as @kind "name". They are the material to work from; their words after it say what they want from it.',
+  'The same pins come with every message of a conversation: they say what this conversation is about, so you never lose it. A pin you have already measured or read in this conversation is not a request to do it again: go on from what you have, and measure again only when the member asks or the reference changed.',
   '- @song "Title — Artist" id:X: a song of their Library, and X is its id. measure_track on that id, as it is: the file is measured, whatever is playing meanwhile. With no id, find_tracks for it first.',
   '- @album "Title — Artist" id:X: a whole album of their Library, and X is its id. measure_album on that id: FluidEQ chooses the few songs that stand for it and answers with what they have in common. Build the preset for that common sound, so every song of the album sits well in it, not for one song. Say which songs stood for the album, and when they are far apart say that one preset is a compromise. Check the draft on its quietest and its loudest song.',
   '- @playing "Title — Artist": a song another program was playing when it was pinned, which FluidEQ has no file of. listen_live with song set to that name, every time: FluidEQ then refuses to hear another song in its place. If find_tracks has the same song, measure_track it too, which tells far more.',

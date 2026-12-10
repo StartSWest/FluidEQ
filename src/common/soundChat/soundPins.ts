@@ -38,7 +38,7 @@ export interface ISoundPin {
 }
 
 /** What each kind is called in the line the assistant reads. */
-const WORDS: Record<TSoundPinKind, string> = {
+export const SOUND_PIN_WORDS: Record<TSoundPinKind, string> = {
   library: 'song',
   album: 'album',
   playing: 'playing',
@@ -102,8 +102,25 @@ const pinWord = (pin: ISoundPin): string => {
   if (pin.kind === 'output') {
     return '@output';
   }
-  const named = `@${WORDS[pin.kind]} "${cleanPinName(pin.name)}"`;
+  const named = `@${SOUND_PIN_WORDS[pin.kind]} "${cleanPinName(pin.name)}"`;
   return pin.id && idWord(pin.id) ? `${named} id:${idWord(pin.id)}` : named;
+};
+
+/**
+ * Whether a chat is about `pin`: its first message, or the title a kept
+ * chat carries (that message's first line, cut short with an ellipsis),
+ * begins with the pin as a message writes it. By kind and name, without the
+ * id: a title is cut before the id more often than not.
+ */
+export const chatStartsWithPin = (text: string, pin: ISoundPin): boolean => {
+  const named = pinWord({ kind: pin.kind, name: pin.name });
+  const line = text.split(/\r?\n/)[0].trim();
+  if (line.startsWith(named)) {
+    return true;
+  }
+  const cut = line.endsWith('…') ? line.slice(0, -1).trimEnd() : '';
+  // A title cut inside the name: enough of it to tell two records apart.
+  return cut.length >= 16 && named.startsWith(cut);
 };
 
 /** The pins as the first line of a message, or nothing with none. */

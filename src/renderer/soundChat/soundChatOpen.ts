@@ -1,7 +1,12 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { albumPinId, type ISoundPin } from '../../common/soundChat/soundPins';
-import { openSoundChat, pinSoundReference } from './soundChatStore';
+import {
+  askSoundChatFor,
+  clearSoundPins,
+  openSoundChat,
+  pinSoundReference,
+} from './soundChatStore';
 
 /**
  * Tune with AI asked for from another page, with its reference already
@@ -14,6 +19,14 @@ export const OPEN_SOUND_CHAT_EVENT = 'fluideq-open-sound-chat';
 
 /** The chat out beside the DSP page, `pin` on the message being written. */
 export const tuneWithPin = (pin: ISoundPin): void => {
+  // One conversation to a record (Ivan, 2026-12-10): a chat under way about
+  // another one would carry its measurements into this - slower, dearer,
+  // and "the draft" meaning two things - so the pane goes back to this
+  // record's own chat or starts one (`soundChatResume.ts`). The chat it
+  // leaves goes to Past chats, of which FluidEQ keeps thirty. Unsent pins
+  // were the other record's too.
+  askSoundChatFor(pin);
+  clearSoundPins();
   pinSoundReference(pin);
   openSoundChat();
   window.dispatchEvent(new Event(OPEN_SOUND_CHAT_EVENT));
