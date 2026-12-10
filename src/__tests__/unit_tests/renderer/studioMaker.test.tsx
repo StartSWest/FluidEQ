@@ -398,7 +398,7 @@ describe('making a scene with your AI', () => {
 });
 
 describe('a new project', () => {
-  it('asks for a name only, and shows where it will go', async () => {
+  it('asks for a name, and shows where it will go', async () => {
     const onClose = jest.fn();
     bridge.createStudioProject.mockResolvedValue('written');
     render(<StudioNewProjectDialog root="D:\Studio" onClose={onClose} />);
@@ -410,8 +410,24 @@ describe('a new project', () => {
     );
     expect(screen.getByText('\\Northern Lights')).toBeInTheDocument();
     await userEvent.click(create);
-    expect(bridge.createStudioProject).toHaveBeenCalledWith('Northern Lights');
+    expect(bridge.createStudioProject).toHaveBeenCalledWith(
+      'Northern Lights',
+      'template',
+    );
     await waitFor(() => expect(onClose).toHaveBeenCalled());
+  });
+
+  it('starts blank when that is what is asked for', async () => {
+    bridge.createStudioProject.mockResolvedValue('written');
+    render(<StudioNewProjectDialog root="D:Studio" onClose={jest.fn()} />);
+    await userEvent.click(
+      screen.getByRole('radio', { name: 'studio.new.blank' }),
+    );
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'studio.new.name' }),
+      'Empty{Enter}',
+    );
+    expect(bridge.createStudioProject).toHaveBeenCalledWith('Empty', 'blank');
   });
 
   it('says so when that folder is already there, and stays open', async () => {

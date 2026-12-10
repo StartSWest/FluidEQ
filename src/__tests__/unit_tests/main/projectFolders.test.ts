@@ -92,6 +92,26 @@ describe('making a new project', () => {
     expect(build.ok && build.pack.id).toBe('northern-lights');
   });
 
+  it('makes a blank one: the scene and its manifest, and nothing to take out', async () => {
+    const made = await createProjectFolder(root, 'From Nothing', 'blank');
+    expect(made.ok).toBe(true);
+    const folder = path.join(root, 'From Nothing');
+    expect(fs.readdirSync(folder).sort()).toEqual(['pack.json', 'scene.frag']);
+    const build = await readProject(folder);
+    expect(build.ok && build.pack.names.en).toBe('From Nothing');
+    // The time of day alone, which the Studio asks of every scene.
+    expect(build.ok && build.pack.params.map(({ id }) => id)).toEqual([
+      'daylight',
+    ]);
+    expect(build.ok && build.pack.artwork).toBeUndefined();
+    expect(build.ok && build.pack.ambient).toBeUndefined();
+    // Control: the template, beside it, has all of that to take out.
+    await createProjectFolder(root, 'Template');
+    const template = await readProject(path.join(root, 'Template'));
+    expect(template.ok && template.pack.params.length).toBeGreaterThan(1);
+    expect(template.ok && template.pack.artwork).toBeDefined();
+  });
+
   it('never touches a folder that is already there', async () => {
     fs.mkdirSync(path.join(root, 'Mine'), { recursive: true });
     fs.writeFileSync(path.join(root, 'Mine', 'notes.txt'), 'keep me');

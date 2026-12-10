@@ -1,3 +1,4 @@
+import type { TProjectStart } from 'common/studioProjectStart';
 import { useSyncExternalStore } from 'react';
 import type { IScenePack } from 'common/scenePacks';
 import type {
@@ -281,8 +282,9 @@ export const publishStudioScene = async (
  */
 export const createStudioProject = async (
   name: string,
+  start: TProjectStart,
 ): Promise<TNewProjectResult> =>
-  (await bridge()?.createStudioProject?.(name)) ?? 'failed';
+  (await bridge()?.createStudioProject?.(name, start)) ?? 'failed';
 
 /** Asks, in the system dialog, where new projects should go from now on. */
 export const chooseStudioProjectsRoot = async () => {

@@ -20,9 +20,7 @@ import { SCENE_TINT_LEGACY_KEY, SCENE_TINT_MODE_KEY } from './sceneTintStore';
  *
  * The floor is 20% at the least, where the panes' text still stands on
  * something darker than any scene's bright spots; at the most it is the
- * whole floor in the full app, the Backdrop off (`BACKDROP_VEIL_OFF`), and
- * 95% in the amp, where the picture is still there to be seen. A fresh
- * install starts half way,
+ * whole floor (`BACKDROP_VEIL_OFF`). A fresh install starts half way,
  * which the slider shows as 50% transparent, in the app and the amp alike
  * (Ivan, 2026-09-28: "transparent default to 50 when app install"); it was
  * 5% in the app ("transparent 5%", 2026-09-26) and 45% in the amp, whose
@@ -33,13 +31,12 @@ export const BACKDROP_VEIL_MIN = 20;
 export const BACKDROP_VEIL_DEFAULT = 50;
 
 /**
- * THE FULL APP'S TRANSPARENCY IS THE BACKDROP'S SWITCH (Ivan, 2026-11-16:
- * "if transparency is 0 the scene doesn't play it gets unloaded from memory
- * if they turn transparency then it load the scene"). Its veil reaches the
- * whole floor, Transparency 0, where the panes hide everything behind them
- * and there is no scene to draw: the scene is let go, worker, context and
- * all (`GraphScene`). The amp's stops at 95, as it always has: the amp is
- * always the Backdrop, and solid glass would hide a scene it still draws.
+ * Transparency 0: the whole floor. In the amp, which is always the Backdrop,
+ * the scene is then its top part's alone and everything from the transport
+ * down is solid (`PlayerAmp`; Ivan, 2026-12-10: "if user selects 0
+ * transparent we don't show the transparent under the buttons, so the
+ * reflection of the wave is not shown"). It stopped at 5 until then, and at
+ * 5 the glass still let that reflection through.
  */
 export const BACKDROP_VEIL_OFF = 100;
 
@@ -49,21 +46,13 @@ export const BACKDROP_VEIL_OFF = 100;
  */
 export type TBackdropVeilScope = 'app' | 'player';
 
-const MAX: Record<TBackdropVeilScope, number> = {
-  app: BACKDROP_VEIL_OFF,
-  player: 95,
-};
-
-/** The heaviest veil a window's slider reaches. */
-export const backdropVeilMax = (of: TBackdropVeilScope) => MAX[of];
-
 const KEYS: Record<TBackdropVeilScope, string> = {
   app: 'fluideq.backdropVeil',
   player: 'fluideq.backdropVeil.player',
 };
 
-const clampVeil = (value: number, of: TBackdropVeilScope) =>
-  Math.round(Math.min(MAX[of], Math.max(BACKDROP_VEIL_MIN, value)));
+const clampVeil = (value: number) =>
+  Math.round(Math.min(BACKDROP_VEIL_OFF, Math.max(BACKDROP_VEIL_MIN, value)));
 
 /**
  * From the Backdrop as a mode to the Backdrop as the app's Transparency,
@@ -93,7 +82,7 @@ const readVeil = (of: TBackdropVeilScope) => {
   const stored = Number(raw);
   return raw === null || !Number.isFinite(stored)
     ? BACKDROP_VEIL_DEFAULT
-    : clampVeil(stored, of);
+    : clampVeil(stored);
 };
 
 migrateAppVeil();
@@ -119,7 +108,7 @@ export const applyBackdropVeilScope = (next: TBackdropVeilScope) => {
 };
 
 export const setBackdropVeil = (next: number) => {
-  const value = clampVeil(next, scope);
+  const value = clampVeil(next);
   if (value === chosen[scope]) {
     return;
   }
@@ -140,14 +129,6 @@ export const useBackdropVeil = () =>
     subscribe,
     () => chosen[scope],
     () => BACKDROP_VEIL_DEFAULT,
-  );
-
-/** Which window's choice the slider stands for now. */
-export const useBackdropVeilScope = () =>
-  useSyncExternalStore(
-    subscribe,
-    () => scope,
-    () => 'app' as const,
   );
 
 /**

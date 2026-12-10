@@ -113,7 +113,12 @@ const studio = {
     '폴더 이름을 바꿀 수 없습니다. 해당 파일을 사용하여 모든 항목을 닫은 후 다시 시도하세요.',
   'studio.new.title': '새 프로젝트',
   'studio.new.lead':
-    '이름을 지어주세요. FluidEQ는 이미 움직이는 장면으로 폴더를 만듭니다.',
+    '이름을 짓고 무엇으로 시작할지 고르세요. FluidEQ가 폴더를 만듭니다.',
+  'studio.new.start': '시작 내용',
+  'studio.new.template': '기본 템플릿',
+  'studio.new.templateAbout': '이미 움직이는 장면을 바꿔 나갑니다',
+  'studio.new.blank': '빈 프로젝트',
+  'studio.new.blankAbout': '빈 화면에서 바로 시작합니다',
   'studio.new.name': '이름',
   'studio.new.placeholder': '북극광',
   'studio.new.where': '들어간다',

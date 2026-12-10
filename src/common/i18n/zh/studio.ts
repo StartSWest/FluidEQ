@@ -105,8 +105,12 @@ const studio = {
     '无法重命名该文件夹。请关闭正在使用其中文件的程序，然后重试。',
 
   'studio.new.title': '新建项目',
-  'studio.new.lead':
-    '给它起个名字。FluidEQ 会创建它的文件夹，里面已有一个会动的场景。',
+  'studio.new.lead': '给它起个名字，再选择起始内容。FluidEQ 会创建它的文件夹。',
+  'studio.new.start': '起始内容',
+  'studio.new.template': '默认模板',
+  'studio.new.templateAbout': '已经会动的场景，随你修改',
+  'studio.new.blank': '空白项目',
+  'studio.new.blankAbout': '空白画面，无需先删除任何内容',
   'studio.new.name': '名称',
   'studio.new.placeholder': '北极光',
   'studio.new.where': '保存在',

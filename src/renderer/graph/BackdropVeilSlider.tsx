@@ -9,10 +9,9 @@ it under the terms of the GNU General Public License version 3 or later.
 import { useId, type CSSProperties } from 'react';
 import {
   BACKDROP_VEIL_MIN,
-  backdropVeilMax,
+  BACKDROP_VEIL_OFF,
   setBackdropVeil,
   useBackdropVeil,
-  useBackdropVeilScope,
 } from '../utils/backdropVeil';
 import { useTranslation } from '../utils/I18nContext';
 import {
@@ -38,23 +37,19 @@ const setTransparency = (transparency: number) =>
  * its transparency, which is what the name says, so right is more of the
  * scene.
  *
- * In the full app it is the Backdrop's switch as well (Ivan, 2026-11-16:
- * "instead of having a backdrop mode is just transparency and blur"): at 0
- * there is no scene behind the window, and above it there is. So it is live
- * whenever a Plus visualizer is chosen, which is all the Backdrop needs, and
- * dimmed with a standard look, which has no picture to show. In the amp,
- * which is always the Backdrop with a Plus visualizer, it moves the amp's
- * glass and stops short of 0 (`backdropVeil.ts`).
+ * It moves the amp's glass, the one Backdrop there is: live whenever a Plus
+ * visualizer is chosen, and dimmed with a standard look, which has no picture
+ * to show. At 0 the amp is solid from its transport down
+ * (`backdropVeil.ts`).
  */
-/** The slider's top end as a transparency, the lightest veil turned round. */
+/** The slider's two ends as transparencies, the veil turned round. */
 const MAX_SHOWN = 100 - BACKDROP_VEIL_MIN;
+const MIN_SHOWN = 100 - BACKDROP_VEIL_OFF;
 
 const BackdropVeilSlider = () => {
   const { t } = useTranslation();
   const veil = useBackdropVeil();
   const isLive = useIsSceneLook();
-  // 0 in the full app, where it turns the scene off; 5 in the amp.
-  const minShown = 100 - backdropVeilMax(useBackdropVeilScope());
   // The thumb under the pointer, the window's restyle a frame behind it
   // (`useLiveSlider`), as Brightness beside it.
   const { shown: transparency, set } = useLiveSlider(
@@ -82,7 +77,7 @@ const BackdropVeilSlider = () => {
             className="graph-view-menu__snap"
             style={
               {
-                '--snap-frac': snapFraction(snap, minShown, MAX_SHOWN),
+                '--snap-frac': snapFraction(snap, MIN_SHOWN, MAX_SHOWN),
               } as CSSProperties
             }
             aria-hidden
@@ -92,12 +87,12 @@ const BackdropVeilSlider = () => {
           id={id}
           type="range"
           aria-label={t('graph.backdropVeil')}
-          min={minShown}
+          min={MIN_SHOWN}
           max={MAX_SHOWN}
           step={1}
           disabled={!isLive}
           value={transparency}
-          style={rangeFill(transparency, minShown, MAX_SHOWN)}
+          style={rangeFill(transparency, MIN_SHOWN, MAX_SHOWN)}
           onChange={(event) => set(snapPercent(Number(event.target.value)))}
         />
       </span>

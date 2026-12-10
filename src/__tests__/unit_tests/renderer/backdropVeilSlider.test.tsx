@@ -14,8 +14,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import BackdropVeilSlider from '../../../renderer/graph/BackdropVeilSlider';
+import {
+  applyBackdropVeilScope,
+  BACKDROP_VEIL_OFF,
+  setBackdropVeil,
+} from '../../../renderer/utils/backdropVeil';
 
 const state = { lookId: 'premium:bloom' };
 
@@ -40,6 +45,21 @@ describe('the Transparency slider', () => {
   it('is live with a Plus visualizer, whatever the window’s colours', () => {
     window.localStorage.setItem('fluideq.sceneTintMode', 'pulse');
     expect(slider()).toBeEnabled();
+  });
+
+  it('goes all the way to 0, the amp’s with the app’s', () => {
+    // It stopped at 5 in the amp, where the scene’s lower half still showed
+    // through the keys (Ivan, 2026-12-10).
+    expect(slider()).toHaveAttribute('min', '0');
+    cleanup();
+    act(() => applyBackdropVeilScope('player'));
+    expect(slider()).toHaveAttribute('min', '0');
+    act(() => setBackdropVeil(BACKDROP_VEIL_OFF));
+    expect(screen.getByRole('slider')).toHaveValue('0');
+    expect(window.localStorage.getItem('fluideq.backdropVeil.player')).toBe(
+      '100',
+    );
+    act(() => applyBackdropVeilScope('app'));
   });
 
   // The control: nothing behind the panes to see through to.

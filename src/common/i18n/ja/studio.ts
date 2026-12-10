@@ -114,7 +114,12 @@ const studio = {
 
   'studio.new.title': '新しいプロジェクト',
   'studio.new.lead':
-    '名前を付けてください。FluidEQ が、すでに動くシーン入りのフォルダーを作ります。',
+    '名前を付けて、最初の内容を選んでください。FluidEQ がフォルダーを作ります。',
+  'studio.new.start': '最初の内容',
+  'studio.new.template': '標準テンプレート',
+  'studio.new.templateAbout': 'すでに動くシーン。自由に変えられます',
+  'studio.new.blank': '空のプロジェクト',
+  'studio.new.blankAbout': '何もない画面から作り始めます',
   'studio.new.name': '名前',
   'studio.new.placeholder': 'オーロラ',
   'studio.new.where': '保存先',

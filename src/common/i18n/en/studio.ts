@@ -122,7 +122,12 @@ const studio = {
 
   'studio.new.title': 'New project',
   'studio.new.lead':
-    'Give it a name. FluidEQ makes its folder, with a scene that already moves.',
+    'Give it a name and choose what it starts with. FluidEQ makes its folder.',
+  'studio.new.start': 'Start with',
+  'studio.new.template': 'Default template',
+  'studio.new.templateAbout': 'A scene that already moves, yours to change',
+  'studio.new.blank': 'Blank project',
+  'studio.new.blankAbout': 'An empty screen, nothing to remove first',
   'studio.new.name': 'Name',
   'studio.new.placeholder': 'Northern lights',
   'studio.new.where': 'It goes in',

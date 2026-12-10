@@ -117,7 +117,13 @@ const studio = {
 
   'studio.new.title': 'Neues Projekt',
   'studio.new.lead':
-    'Geben Sie ihm einen Namen. FluidEQ legt seinen Ordner an, mit einer Szene, die sich schon bewegt.',
+    'Geben Sie ihm einen Namen und wählen Sie, womit es beginnt. FluidEQ legt seinen Ordner an.',
+  'studio.new.start': 'Beginnen mit',
+  'studio.new.template': 'Standardvorlage',
+  'studio.new.templateAbout':
+    'Eine Szene, die sich schon bewegt, zum Verändern',
+  'studio.new.blank': 'Leeres Projekt',
+  'studio.new.blankAbout': 'Ein leerer Bildschirm, nichts muss vorher weg',
   'studio.new.name': 'Name',
   'studio.new.placeholder': 'Nordlichter',
   'studio.new.where': 'Es kommt nach',

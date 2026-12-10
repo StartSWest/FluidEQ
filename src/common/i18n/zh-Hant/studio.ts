@@ -106,8 +106,12 @@ const studio = {
   'studio.rename.failed':
     '無法重新命名該資料夾。關閉所有使用其檔案的內容，然後重試。',
   'studio.new.title': '新專案',
-  'studio.new.lead':
-    '給它取個名字。 FluidEQ 製作其資料夾，其中包含已移動的場景。',
+  'studio.new.lead': '給它取個名字，再選擇起始內容。FluidEQ 會建立它的資料夾。',
+  'studio.new.start': '起始內容',
+  'studio.new.template': '預設範本',
+  'studio.new.templateAbout': '已經會動的場景，隨你修改',
+  'studio.new.blank': '空白專案',
+  'studio.new.blankAbout': '空白畫面，不必先刪除任何內容',
   'studio.new.name': '名稱',
   'studio.new.placeholder': '北極光',
   'studio.new.where': '它進去了',

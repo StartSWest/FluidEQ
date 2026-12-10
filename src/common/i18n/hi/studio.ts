@@ -114,7 +114,12 @@ const studio = {
 
   'studio.new.title': 'नया प्रोजेक्ट',
   'studio.new.lead':
-    'इसे एक नाम दीजिए। FluidEQ इसका फ़ोल्डर एक ऐसे सीन के साथ बनाता है जो पहले से चलता है।',
+    'इसे एक नाम दीजिए और चुनिए कि यह किससे शुरू हो। FluidEQ इसका फ़ोल्डर बनाता है।',
+  'studio.new.start': 'इससे शुरू करें',
+  'studio.new.template': 'डिफ़ॉल्ट टेम्पलेट',
+  'studio.new.templateAbout': 'पहले से चलता सीन, जिसे आप बदल सकते हैं',
+  'studio.new.blank': 'खाली प्रोजेक्ट',
+  'studio.new.blankAbout': 'खाली स्क्रीन, पहले कुछ हटाना नहीं',
   'studio.new.name': 'नाम',
   'studio.new.placeholder': 'उत्तरी रोशनी',
   'studio.new.where': 'यहाँ जाएगा',

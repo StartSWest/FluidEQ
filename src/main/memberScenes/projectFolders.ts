@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { MAX_MEMBER_NAME_LENGTH } from '../../common/memberScenes';
+import type { TProjectStart } from '../../common/studioProjectStart';
 import { writeStarterProject } from './project';
 import { MANIFEST_FILE } from './projectFiles';
 
@@ -149,13 +150,15 @@ export type TNewProjectOutcome =
   | { ok: false; reason: 'invalid' | 'exists' | 'failed' };
 
 /**
- * Makes `root/<name>` with the starter scene in it, named `name`. The
+ * Makes `root/<name>` with the starter scene in it, or a blank one, named
+ * `name`. The
  * projects folder itself is made if it is not there yet; a folder of that
  * name already in it is never touched.
  */
 export const createProjectFolder = async (
   root: string,
   name: string,
+  start?: TProjectStart,
 ): Promise<TNewProjectOutcome> => {
   const folderName = folderNameFor(name);
   if (!folderName) {
@@ -178,10 +181,11 @@ export const createProjectFolder = async (
           : 'failed',
     };
   }
-  const written = await writeStarterProject(folder, {
-    name: folderName,
-    id: sceneIdFor(folderName),
-  });
+  const written = await writeStarterProject(
+    folder,
+    { name: folderName, id: sceneIdFor(folderName) },
+    start,
+  );
   return written === 'written'
     ? { ok: true, folder }
     : { ok: false, reason: 'exists' };

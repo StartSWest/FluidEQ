@@ -116,7 +116,12 @@ const studio = {
 
   'studio.new.title': 'Nouveau projet',
   'studio.new.lead':
-    'Donnez-lui un nom. FluidEQ crée son dossier, avec une scène qui bouge déjà.',
+    'Donnez-lui un nom et choisissez son point de départ. FluidEQ crée son dossier.',
+  'studio.new.start': 'Commencer avec',
+  'studio.new.template': 'Modèle par défaut',
+  'studio.new.templateAbout': 'Une scène qui bouge déjà, à modifier',
+  'studio.new.blank': 'Projet vierge',
+  'studio.new.blankAbout': 'Un écran vide, rien à enlever avant',
   'studio.new.name': 'Nom',
   'studio.new.placeholder': 'Aurores boréales',
   'studio.new.where': 'Il sera dans',

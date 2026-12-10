@@ -115,7 +115,12 @@ const studio = {
 
   'studio.new.title': 'Nuovo progetto',
   'studio.new.lead':
-    'Dagli un nome. FluidEQ crea la sua cartella, con una scena che si muove già.',
+    'Dagli un nome e scegli da dove parte. FluidEQ crea la sua cartella.',
+  'studio.new.start': 'Inizia con',
+  'studio.new.template': 'Modello predefinito',
+  'studio.new.templateAbout': 'Una scena che si muove già, da modificare',
+  'studio.new.blank': 'Progetto vuoto',
+  'studio.new.blankAbout': 'Uno schermo vuoto, niente da togliere prima',
   'studio.new.name': 'Nome',
   'studio.new.placeholder': 'Aurora boreale',
   'studio.new.where': 'Va in',

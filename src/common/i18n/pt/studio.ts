@@ -114,7 +114,12 @@ const studio = {
 
   'studio.new.title': 'Novo projeto',
   'studio.new.lead':
-    'Dê um nome. O FluidEQ cria a pasta dele com uma cena que já se mexe.',
+    'Dê um nome e escolha com o que ele começa. O FluidEQ cria a pasta dele.',
+  'studio.new.start': 'Começar com',
+  'studio.new.template': 'Modelo padrão',
+  'studio.new.templateAbout': 'Uma cena que já se mexe, para mudar',
+  'studio.new.blank': 'Projeto em branco',
+  'studio.new.blankAbout': 'Uma tela vazia, nada para tirar antes',
   'studio.new.name': 'Nome',
   'studio.new.placeholder': 'Aurora boreal',
   'studio.new.where': 'Fica em',

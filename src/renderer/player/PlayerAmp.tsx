@@ -4,7 +4,13 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import { isMemberLookId } from 'common/memberScenes';
 import {
   memberVersionWouldNotBuild,
@@ -17,6 +23,7 @@ import { useSelectedSceneLookId } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
 import FoldStrip from './FoldStrip';
 import FoldTrace from './FoldTrace';
+import { playerFrost, usePlayerBlur } from './playerBlur';
 import PlayerDock from './PlayerDock';
 import PlayerFoot from './PlayerFoot';
 import PlayerHeightGrip from './PlayerHeightGrip';
@@ -32,6 +39,7 @@ import {
 } from './playerLayout';
 import useGraphScenePack from './useGraphScenePack';
 import usePlayerHeightFloor from './usePlayerHeightFloor';
+import { BACKDROP_VEIL_OFF, useBackdropVeil } from '../utils/backdropVeil';
 import useIsBackdrop from '../utils/useIsBackdrop';
 import PlayerIcon from './PlayerIcon';
 import useMusicDrop from './useMusicDrop';
@@ -137,6 +145,10 @@ const PlayerAmp = ({
   // other mode a Plus visualizer is the top panel's, spreading faintly down
   // the panes under it.
   const isBackdrop = useIsBackdrop() && drawn !== undefined;
+  // Transparency 0: the picture is the top part's alone, and everything from
+  // the transport down is solid.
+  const isSolid = useBackdropVeil() >= BACKDROP_VEIL_OFF;
+  const frost = playerFrost(usePlayerBlur());
 
   // Focus inside the player, so the keys typed there are the player's: a
   // press on something that takes no focus of its own lands on the player.
@@ -150,8 +162,9 @@ const PlayerAmp = ({
       className={`mini-player${isFolded ? ' is-folded' : ''}${
         drawn ? ' has-scene' : ''
       }${isBackdrop ? ' is-backdrop' : ''}${
-        isShelfOpen ? '' : ' is-shelf-folded'
-      }`}
+        isBackdrop && isSolid ? ' is-solid' : ''
+      }${isShelfOpen ? '' : ' is-shelf-folded'}`}
+      style={{ '--player-frost': frost } as CSSProperties}
       tabIndex={-1}
       role="region"
       aria-label={t('player.aria')}

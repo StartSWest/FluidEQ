@@ -113,7 +113,12 @@ const studio = {
 
   'studio.new.title': 'Новый проект',
   'studio.new.lead':
-    'Дайте ему название. FluidEQ создаст его папку со сценой, которая уже движется.',
+    'Дайте ему название и выберите, с чего начать. FluidEQ создаст его папку.',
+  'studio.new.start': 'Начать с',
+  'studio.new.template': 'Шаблон по умолчанию',
+  'studio.new.templateAbout': 'Сцена, которая уже движется: меняйте её',
+  'studio.new.blank': 'Пустой проект',
+  'studio.new.blankAbout': 'Пустой экран, убирать ничего не нужно',
   'studio.new.name': 'Название',
   'studio.new.placeholder': 'Северное сияние',
   'studio.new.where': 'Будет в папке',

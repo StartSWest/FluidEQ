@@ -18,6 +18,7 @@ import { useTranslation } from '../utils/I18nContext';
 import useIsSceneLook from '../utils/useIsSceneLook';
 import AnchoredMenu from '../widgets/AnchoredMenu';
 import Switch from '../widgets/Switch';
+import PlayerBlurSlider from './PlayerBlurSlider';
 import PlayerIcon from './PlayerIcon';
 import { setPlayerPetShown, usePlayerPetShown } from './playerPet';
 import useMenuDismiss from './useMenuDismiss';
@@ -185,6 +186,7 @@ export const PlayerMarkMenuItems = ({
               follow day and all that same as in the full app"). */}
           {isSceneLook && (
             <>
+              <PlayerBlurSlider />
               <SceneDaylightSlider />
               <DaylightSourceChoice />
             </>

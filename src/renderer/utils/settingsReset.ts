@@ -90,6 +90,7 @@ export const SETTING_STEMS: readonly string[] = [
   'fluideq.sceneWindowColours',
   'fluideq.theme',
   'fluideq.backdropVeil',
+  'fluideq.playerBlur',
   'fluideq.windowTint',
   // The colours picked for the Tint beside its slider, the first and the
   // second its gradient runs to (`windowTint.ts`).
