@@ -30,6 +30,16 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   follows its record: tune the same song or album again and its own
   conversation comes back, another record starts a new one, and what you
   pinned stays on the message box for the whole conversation.
+- **A song's or an album's own preset.** With a Library song or album
+  pinned, Keep is for that record: Keep for this song, Keep for this album,
+  or As a preset. Kept for the record, the tuning is that record's own - it
+  plays whenever the record does, your own sound comes back after, and it
+  is in none of your preset lists except that record's Choose a sound,
+  where it comes first. It is saved in a small file beside the music, so it
+  travels with the music to another computer or through a reinstall, and
+  in FluidEQ's own folder where the music's folder cannot be written. A
+  preset tuned with filters this FluidEQ no longer has, or before filters
+  it has gained, still plays, and its menu says so.
 - **Heard beside your sound from before.** Compare the draft with the sound
   you had, then keep it as a preset of your own or go back. Each draft lists
   what it changed, and one checked on a song never peaks over -1 dBTP or

@@ -47,6 +47,14 @@ import {
   WINDOW_CAPTURE_TAKE,
   type IWindowCapture,
 } from '../common/windowCapture';
+import {
+  RECORD_PRESETS_BESIDE,
+  RECORD_PRESETS_LOAD,
+  RECORD_PRESETS_PUT,
+  RECORD_PRESETS_REMOVE,
+  type IRecordPreset,
+  type IRecordPresetPut,
+} from '../common/recordPresets';
 import { dspHostBridge } from './dspHost/bridge';
 import karaokeBridge from './karaokeBridge';
 import libraryBridge from './libraryBridge';
@@ -359,6 +367,23 @@ const clipboardHasText = () =>
 const readClipboardText = () =>
   ipcRenderer.invoke(CLIPBOARD_READ_TEXT) as Promise<string>;
 
+/** A record's own presets; see `common/recordPresets.ts`. */
+const loadRecordPresets = () =>
+  ipcRenderer.invoke(RECORD_PRESETS_LOAD) as Promise<IRecordPreset[]>;
+
+const putRecordPreset = (preset: IRecordPreset) =>
+  ipcRenderer.invoke(RECORD_PRESETS_PUT, preset) as Promise<
+    IRecordPresetPut | false
+  >;
+
+const takeRecordPresetsBeside = (trackId: string) =>
+  ipcRenderer.invoke(RECORD_PRESETS_BESIDE, trackId) as Promise<
+    IRecordPreset[]
+  >;
+
+const removeRecordPreset = (id: string) =>
+  ipcRenderer.invoke(RECORD_PRESETS_REMOVE, id) as Promise<boolean>;
+
 /** The window's own picture for the forum; see `common/windowCapture.ts`. */
 const takeWindowCapture = () =>
   ipcRenderer.invoke(WINDOW_CAPTURE_TAKE) as Promise<IWindowCapture | false>;
@@ -421,6 +446,10 @@ export default {
     revealVideoDownload,
     clipboardHasText,
     readClipboardText,
+    loadRecordPresets,
+    putRecordPreset,
+    removeRecordPreset,
+    takeRecordPresetsBeside,
     takeWindowCapture,
     copyWindowCapture,
     dropWindowCapture,

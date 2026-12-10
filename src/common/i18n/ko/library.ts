@@ -387,6 +387,13 @@ const library = {
   'library.sound.turnOnAlbums': '앨범 사운드 켜기',
   'library.sound.turnOnSongs': '노래 사운드 켜기',
   'library.sound.offWhere': 'EQ 페이지의 Auto EQ에서 다시 끌 수 있습니다.',
+  // A song's or an album's own preset, first in its own list.
+  'library.sound.ownSong': '이 곡 전용',
+  'library.sound.ownAlbum': '이 앨범 전용',
+  'library.sound.ownGone':
+    '이 FluidEQ에 없는 필터로 조정되었으며 그 필터는 재생되지 않습니다: {names}',
+  'library.sound.ownAdded':
+    '이 FluidEQ에는 이 조정보다 새로운 필터가 {count}개 있습니다. 사용하려면 다시 조정하세요.',
 } satisfies Partial<Dictionary>;
 
 export default library;

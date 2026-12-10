@@ -117,6 +117,7 @@ import { registerForumIpc } from './ipc/forum';
 import { registerMotionPreferenceIpc } from './ipc/motionPreference';
 import registerClipboardTextIpc from './ipc/clipboardText';
 import registerWindowCaptureIpc from './ipc/windowCapture';
+import registerRecordPresetsIpc from './recordPresets';
 import { registerGamesIpc } from './ipc/games';
 import { registerGameSoundIpc } from './ipc/gameSound';
 import registerGamingShareIpc from './ipc/gamingShare';
@@ -778,6 +779,15 @@ const clipboardTextIpc = registerClipboardTextIpc(getMainWindow);
 // stored nowhere (`common/windowCapture.ts`).
 const windowCaptureIpc = registerWindowCaptureIpc(getMainWindow);
 
+// A song's or an album's own preset: kept in FluidEQ's folder and beside
+// the music (`common/recordPresets.ts`).
+const recordPresetsIpc = registerRecordPresetsIpc({
+  getMainWindow,
+  userDataDir,
+  getLibrary: () => soundLibrary.ipc,
+  logger: log,
+});
+
 // The forum: the project's GitHub Discussions. Independent of the FluidEQ
 // account — reading needs nothing and writing needs a GitHub sign-in — and
 // registering contacts nothing until the Forum tab asks.
@@ -1122,6 +1132,7 @@ app.on('will-quit', () => {
   motionPreferenceIpc.dispose();
   clipboardTextIpc.dispose();
   windowCaptureIpc.dispose();
+  recordPresetsIpc.dispose();
   startWithWindowsIpc.dispose();
 });
 

@@ -419,6 +419,13 @@ const library: Partial<Dictionary> = {
   'library.sound.turnOnSongs': 'गानों की आवाज़ें चालू करें',
   'library.sound.offWhere':
     'आप इसे EQ पेज पर ऑटो EQ में फिर से बंद कर सकते हैं।',
+  // A song's or an album's own preset, first in its own list.
+  'library.sound.ownSong': 'इस गाने का अपना',
+  'library.sound.ownAlbum': 'इस एल्बम का अपना',
+  'library.sound.ownGone':
+    'ऐसे फ़िल्टरों के साथ ट्यून किया गया जो इस FluidEQ में नहीं हैं और नहीं बजते: {names}',
+  'library.sound.ownAdded':
+    'इस FluidEQ में इस ट्यूनिंग से नए {count} फ़िल्टर हैं। उन्हें इस्तेमाल करने के लिए दोबारा ट्यून कीजिए।',
 };
 
 export default library;

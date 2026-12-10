@@ -29,6 +29,11 @@ import { countText } from './libraryFormat';
 import { eqNameOf, savedSoundName } from './librarySoundTag';
 import AutoEqMiniCurve from '../eq/autoEq/AutoEqMiniCurve';
 import LibrarySoundPartOff from './LibrarySoundPartOff';
+import {
+  recordPresetGaps,
+  type IRecordPreset,
+} from '../../common/recordPresets';
+import { recordPresetOf, useRecordPresetsVersion } from '../dsp/recordPresets';
 import LibrarySmartRow from './LibrarySmartRow';
 import LibraryTuneRow from './LibraryTuneRow';
 
@@ -112,6 +117,18 @@ const LibrarySoundMenu = ({
     );
 
   const { trackIds } = subject;
+  // The record's own preset, tuned for it and kept with it: first in its
+  // own list and in no other (`recordPresets.ts`; Ivan, 2026-12-10: "it
+  // needs to show in the list as first the preset saved on disc next to the
+  // song").
+  useRecordPresetsVersion();
+  let own: IRecordPreset | undefined;
+  if (subject.kind === 'album') {
+    own = recordPresetOf('album', subject.album.key);
+  } else if (trackIds.length === 1) {
+    own = recordPresetOf('song', trackIds[0]);
+  }
+  const ownGaps = own && recordPresetGaps(own);
   const isOne = subject.kind === 'songs' && trackIds.length === 1;
   const ownCount = trackIds.filter((id) => songs.has(id)).length;
   const album =
@@ -227,6 +244,35 @@ const LibrarySoundMenu = ({
           />
         </div>
         <div className="library-sound-menu__list">
+          {own && isFound(own.name) && (
+            <div role="none">
+              <p className="library-list__menu-subject">
+                {t(
+                  subject.kind === 'album'
+                    ? 'library.sound.ownAlbum'
+                    : 'library.sound.ownSong',
+                )}
+              </p>
+              <button type="button" onClick={() => keep({ presetId: own.id })}>
+                <MenuIcon name="sparkle" className="library-list__menu-icon" />
+                <span>{own.name}</span>
+              </button>
+              {ownGaps && ownGaps.gone.length > 0 && (
+                <p className="library-sound-menu__current" role="note">
+                  {t('library.sound.ownGone', {
+                    names: ownGaps.gone.join(', '),
+                  })}
+                </p>
+              )}
+              {ownGaps && ownGaps.added.length > 0 && (
+                <p className="library-sound-menu__current" role="note">
+                  {t('library.sound.ownAdded', {
+                    count: String(ownGaps.added.length),
+                  })}
+                </p>
+              )}
+            </div>
+          )}
           {shownEqs.length > 0 && (
             <p className="library-list__menu-subject">
               {t('autoEq.eqs.title')}

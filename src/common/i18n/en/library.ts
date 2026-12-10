@@ -416,6 +416,13 @@ const library = {
   'library.sound.turnOnSongs': 'Turn on Song sounds',
   'library.sound.offWhere':
     'You can switch it off again in Auto EQ on the EQ page.',
+  // A song's or an album's own preset, first in its own list.
+  'library.sound.ownSong': 'This song’s own',
+  'library.sound.ownAlbum': 'This album’s own',
+  'library.sound.ownGone':
+    'Tuned with filters this FluidEQ does not have, which do not play: {names}',
+  'library.sound.ownAdded':
+    'This FluidEQ has {count} filters newer than this tuning. Tune it again to use them.',
 } as const;
 
 export default library;

@@ -423,6 +423,13 @@ const library: Partial<Dictionary> = {
   'library.sound.turnOnAlbums': 'アルバムのサウンドをオンにする',
   'library.sound.turnOnSongs': '曲のサウンドをオンにする',
   'library.sound.offWhere': 'EQ ページのオート EQ で、いつでもオフに戻せます。',
+  // A song's or an album's own preset, first in its own list.
+  'library.sound.ownSong': 'この曲専用',
+  'library.sound.ownAlbum': 'このアルバム専用',
+  'library.sound.ownGone':
+    'この FluidEQ にないフィルターで調整されており、それらは再生されません: {names}',
+  'library.sound.ownAdded':
+    'この FluidEQ には、この調整より新しいフィルターが {count} 個あります。使うには調整し直してください。',
 };
 
 export default library;

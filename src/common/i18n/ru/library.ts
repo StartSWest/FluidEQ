@@ -426,6 +426,13 @@ const library: Partial<Dictionary> = {
   'library.sound.turnOnSongs': 'Включить «Звук песен»',
   'library.sound.offWhere':
     'Снова выключить можно в «Авто EQ» на странице эквалайзера.',
+  // A song's or an album's own preset, first in its own list.
+  'library.sound.ownSong': 'Собственный этой песни',
+  'library.sound.ownAlbum': 'Собственный этого альбома',
+  'library.sound.ownGone':
+    'Настроен с фильтрами, которых нет в этом FluidEQ, они не играют: {names}',
+  'library.sound.ownAdded':
+    'В этом FluidEQ есть {count} фильтров новее этой настройки. Настройте заново, чтобы использовать их.',
 };
 
 export default library;

@@ -401,6 +401,13 @@ const library: Partial<Dictionary> = {
   'library.sound.turnOnAlbums': '打开专辑声音',
   'library.sound.turnOnSongs': '打开歌曲声音',
   'library.sound.offWhere': '你可以在 EQ 页面的自动均衡中再次关闭它。',
+  // A song's or an album's own preset, first in its own list.
+  'library.sound.ownSong': '这首歌自己的',
+  'library.sound.ownAlbum': '这张专辑自己的',
+  'library.sound.ownGone':
+    '调音时用了这个 FluidEQ 没有的滤波器，它们不会播放：{names}',
+  'library.sound.ownAdded':
+    '这个 FluidEQ 有 {count} 个比这次调音更新的滤波器。重新调音即可使用。',
 };
 
 export default library;

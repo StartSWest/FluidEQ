@@ -21,6 +21,12 @@ import {
 import { readUserPresets, writeUserPresets } from '../utils/equalizerApi';
 import { DSP_PRESETS_CHANGED } from './favouriteDspPresets';
 import { isSoundDraftId } from '../../common/soundChat/soundChat';
+import { isRecordPresetId } from '../../common/recordPresets';
+import {
+  ensureRecordPresetsLoaded,
+  findRecordPreset,
+  putRecordPreset,
+} from './recordPresets';
 
 export type { IUserDspPreset } from '../../common/userPresetsFile';
 export {
@@ -116,6 +122,9 @@ const forgetLeftInWindow = () => {
  * The old storage is forgotten only once main has kept what it held.
  */
 const load = async () => {
+  // With the records' own, so that a song's sound naming one resolves from
+  // the first moment the list says it is read.
+  await ensureRecordPresetsLoaded();
   const kept = readUserPresetList(await readUserPresets());
   const known = new Set(kept.map((preset) => preset.id));
   const left = leftInWindow().filter((preset) => !known.has(preset.id));
@@ -165,8 +174,10 @@ export const useUserDspPresetsState = (): IUserDspPresetsState =>
 export const readUserDspPresets = (): readonly IUserDspPreset[] =>
   shown.presets;
 
+// A record's own preset is found as any preset is - what plays has to
+// resolve - and is in no list (`recordPresets.ts`).
 export const findUserDspPreset = (id: string): IUserDspPreset | undefined =>
-  state.presets.find((preset) => preset.id === id);
+  state.presets.find((preset) => preset.id === id) ?? findRecordPreset(id);
 
 /**
  * One change to the list: `make` gets the list as it stands and returns the
@@ -334,8 +345,16 @@ export const updateUserDspPreset = (
   id: string,
   settings: IDspSettings,
   curve: IEqSettings | undefined,
-): Promise<IUserDspPreset | undefined> =>
-  change((current) => {
+): Promise<IUserDspPreset | undefined> => {
+  // A record's own is kept where records' presets are kept, and beside its
+  // music again.
+  const ofRecord = isRecordPresetId(id) ? findRecordPreset(id) : undefined;
+  if (ofRecord) {
+    return putRecordPreset(ofRecord.record, settings, curve).then(
+      (put) => put.preset,
+    );
+  }
+  return change((current) => {
     const already = current.find((preset) => preset.id === id);
     if (!already) {
       return { next: current, value: undefined };
@@ -346,6 +365,7 @@ export const updateUserDspPreset = (
       value: saved,
     };
   });
+};
 
 /**
  * A preset named again, in place. A name another preset holds is numbered;

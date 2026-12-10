@@ -429,6 +429,13 @@ const library: Partial<Dictionary> = {
   'library.sound.turnOnSongs': 'Ativar Sons das músicas',
   'library.sound.offWhere':
     'Você pode desativar de novo no EQ automático, na página EQ.',
+  // A song's or an album's own preset, first in its own list.
+  'library.sound.ownSong': 'O próprio desta música',
+  'library.sound.ownAlbum': 'O próprio deste álbum',
+  'library.sound.ownGone':
+    'Ajustado com filtros que este FluidEQ não tem e que não tocam: {names}',
+  'library.sound.ownAdded':
+    'Este FluidEQ tem {count} filtros mais novos que este ajuste. Ajuste de novo para usá-los.',
 };
 
 export default library;

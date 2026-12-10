@@ -435,6 +435,13 @@ const library: Partial<Dictionary> = {
   'library.sound.turnOnSongs': 'Activer Sons des chansons',
   'library.sound.offWhere':
     'Vous pourrez le désactiver à nouveau dans l’Égalisation auto, dans la page Égaliseur.',
+  // A song's or an album's own preset, first in its own list.
+  'library.sound.ownSong': 'Le sien, pour ce morceau',
+  'library.sound.ownAlbum': 'Le sien, pour cet album',
+  'library.sound.ownGone':
+    'Réglé avec des filtres que ce FluidEQ n’a pas et qui ne jouent pas : {names}',
+  'library.sound.ownAdded':
+    'Ce FluidEQ a {count} filtres plus récents que ce réglage. Réglez-le de nouveau pour les utiliser.',
 };
 
 export default library;

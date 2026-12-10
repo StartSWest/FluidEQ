@@ -253,6 +253,8 @@ const KEPT_FILES = [
   'sound-agent.json',
   'my-curves.json',
   'user-presets.json',
+  // A song's or an album's own preset, the copy in FluidEQ's own folder.
+  'record-presets.json',
   // The account, what it owns, and what it has agreed to or been told.
   'account.json',
   'entitlement.json',
@@ -308,6 +310,9 @@ const NOT_SETTING_FILES = [
   // What 2.4 and 2.5 pinned an older scene version with: named now only so
   // the launch can take it away (`keptVersions.ts`, 22a9cb0a0), never kept.
   'version-pins.json',
+  // A song's own preset beside the song, in the member's music folder and
+  // not in the app's (`recordPresets.ts`): the end of its file's name.
+  '.fluideq.json',
   // Inside a Studio project, a scene or a chat's own folder.
   'pack.json',
   'scene.json',

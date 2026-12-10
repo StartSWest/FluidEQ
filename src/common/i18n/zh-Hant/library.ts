@@ -369,6 +369,13 @@ const library = {
   'library.sound.turnOnAlbums': '開啟專輯聲音',
   'library.sound.turnOnSongs': '開啟歌曲聲音',
   'library.sound.offWhere': '您可以在 EQ 頁面的 Auto EQ 中再次關閉它。',
+  // A song's or an album's own preset, first in its own list.
+  'library.sound.ownSong': '這首歌自己的',
+  'library.sound.ownAlbum': '這張專輯自己的',
+  'library.sound.ownGone':
+    '調音時用了這個 FluidEQ 沒有的濾波器，它們不會播放：{names}',
+  'library.sound.ownAdded':
+    '這個 FluidEQ 有 {count} 個比這次調音更新的濾波器。重新調音即可使用。',
 } satisfies Partial<Dictionary>;
 
 export default library;

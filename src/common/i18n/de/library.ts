@@ -433,6 +433,13 @@ const library: Partial<Dictionary> = {
   'library.sound.turnOnSongs': 'Song-Klänge einschalten',
   'library.sound.offWhere':
     'Sie können es in Auto-EQ auf der EQ-Seite wieder ausschalten.',
+  // A song's or an album's own preset, first in its own list.
+  'library.sound.ownSong': 'Der eigene dieses Titels',
+  'library.sound.ownAlbum': 'Der eigene dieses Albums',
+  'library.sound.ownGone':
+    'Mit Filtern abgestimmt, die dieses FluidEQ nicht hat und die nicht spielen: {names}',
+  'library.sound.ownAdded':
+    'Dieses FluidEQ hat {count} Filter, die neuer sind als diese Abstimmung. Stimmen Sie erneut ab, um sie zu nutzen.',
 };
 
 export default library;
