@@ -137,6 +137,7 @@ export function LibraryMenusSlide({ actions }: { actions: ISlideActions }) {
           'tour.v27.also.library',
           'tour.v27.also.shareSound',
           'tour.v27.also.presetKept',
+          'tour.v27.also.graphTabs',
         ],
       }}
     />

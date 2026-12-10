@@ -89,6 +89,8 @@ const tour27 = {
     'Uma música tocada pelo Compartilhar áudio traz o som dela; se você tiver um seu, toca o seu, e o Auto EQ diz qual toca.',
   'tour.v27.also.presetKept':
     'Um preset que você edita enquanto o som de uma música o empresta continua tocando editado quando a próxima música pede o mesmo preset.',
+  'tour.v27.also.graphTabs':
+    'O gráfico sob cada página tem abas para Seu EQ, Preset e Tom.',
 
   'tour.v27.grid.name': 'Cenas de gráfico na grade',
   'tour.v27.grid.subtitle': 'Cada frequência na sua linha',

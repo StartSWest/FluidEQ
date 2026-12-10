@@ -88,6 +88,8 @@ const tour27 = {
     'Un brano suonato tramite Condividi audio porta il suo suono; se ne hai uno tuo suona il tuo, e Auto EQ dice quale suona.',
   'tour.v27.also.presetKept':
     'Un preset che modifichi mentre il suono di un brano lo presta continua a suonare modificato quando il brano successivo chiede lo stesso preset.',
+  'tour.v27.also.graphTabs':
+    'Il grafico sotto ogni pagina ha le schede Il tuo EQ, Preset e Tono.',
 
   'tour.v27.grid.name': 'Scene del grafico sulla griglia',
   'tour.v27.grid.subtitle': 'Ogni frequenza sulla sua linea',

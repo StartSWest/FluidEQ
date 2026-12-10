@@ -89,6 +89,8 @@ const tour27 = {
     'Un morceau joué par « Partager l’audio » apporte son son ; si vous en avez un, c’est le vôtre qui joue, et Auto EQ dit lequel.',
   'tour.v27.also.presetKept':
     'Un préréglage que vous modifiez pendant que le son d’un morceau le prête continue de jouer modifié quand le morceau suivant demande le même.',
+  'tour.v27.also.graphTabs':
+    'Le graphique sous chaque page a des onglets Votre égaliseur, Préréglage et Tonalité.',
 
   'tour.v27.grid.name': 'Les scènes de graphique sur la grille',
   'tour.v27.grid.subtitle': 'Chaque fréquence sur sa ligne',

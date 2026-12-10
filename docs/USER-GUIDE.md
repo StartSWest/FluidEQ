@@ -127,7 +127,7 @@ The header takes you between FluidEQ’s pages and shows the sound as it plays. 
 1. **System EQ** — FluidEQ’s power key: turns its processing on or off for everything the PC plays. The line under it names the engine; it turns red when the engine is not reaching the output you are listening to, and a press then asks about the engine.
 2. **Preamp** — Lowers the level before the EQ so boosts have room. While Auto normalize holds it, it reads AUTO; with it off, turn the dial or press its number to type a level. Ctrl+click returns it to 0 dB.
 3. **Auto normalize** — Keeps the preamp just low enough that nothing you boost can clip.
-4. **Response graph** — Shows or hides the response graph.
+4. **Response graph** — Shows or hides the response graph on this page. Under any page but EQ, the tabs along the graph’s top open Your EQ, Preset and Tone in its place.
 5. **Level meter** — The output level, left and right, in real decibels, with the louder channel’s peak above it. Press it for its next style; Ctrl+press goes back one.
 
 ### Try it
@@ -823,6 +823,7 @@ The response graph draws your EQ curves over the live sound. Its options rest ou
 4. Double-click the plot to fill the screen with it, and double-click again to come back. In full screen the window’s top edge brings the header and its bottom edge the transport; a click puts them away.
 5. Keys: Ctrl+F full screen, Esc back, Ctrl+G the grid, Ctrl+W and Ctrl+S walk Wave only, Wave with curves and Curves only, Ctrl+I which way the wave faces, Ctrl+A every band. On a band’s point, drag to move it, use the arrow keys to step it, and right-click for its menu; Ctrl+scroll changes the Q of a selected point.
 6. Press a curve’s name in the graph legend to hide or show its drawing. This leaves the sound unchanged. Remove or change the layer under Curves when you want to change what you hear.
+7. Under any page but EQ the graph shares one card with the page, with tabs along its top: Graph, then Your EQ, Preset and Tone, the EQ page’s own. Each opens in the graph’s place, so your bands, a preset or the Tone are at hand without leaving the page, and each page remembers its tab.
 
 > **Good to know:** Everything here changes only the drawing, never your sound.
 

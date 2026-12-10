@@ -92,6 +92,8 @@ const tour27 = {
     'A song played over Share Audio brings its sound; yours plays if you keep one, and Auto EQ says whose plays.',
   'tour.v27.also.presetKept':
     'A preset you edit while a song’s sound lends it keeps playing as edited when the next song asks for the same preset.',
+  'tour.v27.also.graphTabs':
+    'The graph under every page has tabs for Your EQ, Preset and Tone.',
 
   'tour.v27.grid.name': 'Graph scenes on the grid',
   'tour.v27.grid.subtitle': 'Every frequency on its line',

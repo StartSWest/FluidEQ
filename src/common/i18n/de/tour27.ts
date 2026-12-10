@@ -89,6 +89,8 @@ const tour27 = {
     'Ein über „Audio teilen“ gespielter Song bringt seinen Klang mit; haben Sie einen eigenen, spielt Ihrer, und Auto-EQ sagt, wessen spielt.',
   'tour.v27.also.presetKept':
     'Ein Preset, das Sie bearbeiten, während der Klang eines Songs es leiht, spielt bearbeitet weiter, wenn der nächste Song dasselbe Preset verlangt.',
+  'tour.v27.also.graphTabs':
+    'Die Grafik unter jeder Seite hat Reiter für Ihr EQ, Preset und Klang.',
 
   'tour.v27.grid.name': 'Diagrammszenen im Raster',
   'tour.v27.grid.subtitle': 'Jede Frequenz auf ihrer Linie',

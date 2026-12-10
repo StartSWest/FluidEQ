@@ -63,6 +63,10 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   says what Smart EQ changed, and the Compact player draws the curve as it
   forms.
 - **EQ page, Tone and curve fixes** from a full review of the EQ page.
+- **Your EQ on every page.** The graph under a page is one card with the
+  page, and tabs along its top open Your EQ, Preset and Tone in the graph's
+  place: move a band, pick a preset or turn the Tone without leaving the DSP
+  page, the Library or any other. Each page remembers its tab.
 
 #### Gaming Lab
 
@@ -120,7 +124,6 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 #### Window and small things
 
 - **Full screen over a film** always lands on the same screen, edge to edge.
-- **The graph under a page** is one card with the page.
 - **The Processes window** lists only FluidEQ's own processes, each counted.
 - **Refreshed** account card on the Scenes rail and drawing on the About
   rail.
