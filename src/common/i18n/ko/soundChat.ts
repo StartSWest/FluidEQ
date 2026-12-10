@@ -137,6 +137,12 @@ const soundChat = {
     'FluidEQ의 사운드 도구를 내 AI 어시스턴트에게 엽니다. 이 채팅처럼 소리를 읽고, 곡을 측정하고, 초안을 걸고, 프리셋을 저장합니다. 이 컴퓨터에서만, 내 키로만 접근하며, 음악에 대한 수치만 전달되고 오디오는 전달되지 않습니다.',
   'soundChat.own.paste':
     '이 내용을 내 AI와의 채팅에 붙여 넣으세요. 도구의 용도와 연결 방법이 적혀 있습니다. 연결이 끝나면 새 세션을 시작하세요.',
+  // The first message, sent by itself when Tune with AI is pressed on a
+  // record in the Library.
+  'soundChat.start.album':
+    '이 앨범에 맞는 프리셋을 조정해 주세요. 측정하고, 스타일을 고려해서, 들어 볼 수 있게 초안을 적용하고 무엇을 바꿨는지 알려 주세요.',
+  'soundChat.start.song':
+    '이 곡에 맞는 프리셋을 조정해 주세요. 측정하고, 스타일을 고려해서, 들어 볼 수 있게 초안을 적용하고 무엇을 바꿨는지 알려 주세요.',
 } as const;
 
 export default soundChat;

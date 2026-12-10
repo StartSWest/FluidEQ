@@ -24,24 +24,33 @@ import {
  * an empty one is simply used. One a reply is running in is left alone, as
  * main would leave it.
  */
+/**
+ * How the pane answered: on a conversation this record already had, which
+ * goes on from where it was, or on a new one, which has nothing in it yet.
+ */
+export type TSoundChatAnswer = 'kept' | 'new';
+
 const resumeOrStartSoundChat = async (
   pin: ISoundPin,
   open: IStudioChat,
-): Promise<void> => {
+): Promise<TSoundChatAnswer> => {
   if (open.busy) {
-    return;
+    return 'kept';
   }
   const first = open.entries.find((entry) => entry.kind === 'me');
   if (first && chatStartsWithPin(first.text, pin)) {
-    return;
+    return 'kept';
   }
   const past = (await window.electron?.ipcRenderer?.studioChatPast?.()) ?? [];
   const same = past.find((one) => chatStartsWithPin(one.title, pin));
   if (same) {
     await openPastStudioChat(same.id);
-  } else if (open.entries.length > 0) {
+    return 'kept';
+  }
+  if (open.entries.length > 0) {
     await newStudioChat();
   }
+  return 'new';
 };
 
 export default resumeOrStartSoundChat;

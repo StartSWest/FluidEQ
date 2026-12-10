@@ -152,12 +152,27 @@ export default function SoundChat() {
   // Opened from the Library with a record: its own chat comes back, or a
   // new one starts, once (`soundChatResume.ts`).
   useEffect(() => {
-    if (!asked || !isFront || !mine) {
+    // Not before Claude Code is known to be there: a first message sent to
+    // nobody is a conversation that seems to have ignored the press.
+    if (!asked || !isFront || !mine || !ready) {
       return;
     }
     askSoundChatFor(undefined);
-    resumeOrStartSoundChat(asked, mine).catch(() => undefined);
-  }, [asked, isFront, mine]);
+    // A new conversation starts by itself (Ivan, 2026-12-10: "shall not
+    // the agent start working with a nice prompt?"): pressing Tune with AI
+    // on a record already says what is wanted. One come back to goes on
+    // from where it was, with nothing sent.
+    const opening = t(
+      asked.kind === 'album' ? 'soundChat.start.album' : 'soundChat.start.song',
+    );
+    resumeOrStartSoundChat(asked, mine)
+      .then((answer) =>
+        answer === 'new'
+          ? sendToStudioChat(withPins(readSoundChat().pins, opening))
+          : undefined,
+      )
+      .catch(() => undefined);
+  }, [asked, isFront, mine, ready, t]);
 
   let body;
   if (!ready) {

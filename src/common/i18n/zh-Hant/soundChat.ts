@@ -135,6 +135,12 @@ const soundChat = {
     '把 FluidEQ 的聲音工具開放給你自己的 AI 助理：它會像這個聊天一樣讀取你的聲音、測量你的歌曲、套用草稿並保留預設組。僅限這台電腦，並需要你的金鑰；傳遞的只有關於音樂的數值，絕不是音訊。',
   'soundChat.own.paste':
     '把這段內容貼到與你的 AI 的對話中。它說明了這些工具的用途和連線方法；連線完成後請開始新的工作階段。',
+  // The first message, sent by itself when Tune with AI is pressed on a
+  // record in the Library.
+  'soundChat.start.album':
+    '為這張專輯調一個預設。先測量它，考慮它的風格，放上一個草稿讓我聽，並告訴我你改了什麼。',
+  'soundChat.start.song':
+    '為這首歌調一個預設。先測量它，考慮它的風格，放上一個草稿讓我聽，並告訴我你改了什麼。',
 } as const;
 
 export default soundChat;

@@ -141,6 +141,12 @@ const soundChat = {
     'Öffnet die Klangwerkzeuge von FluidEQ für einen eigenen KI-Assistenten: Er liest Ihren Klang, misst Ihre Songs, legt Entwürfe auf und behält Presets, wie dieser Chat. Nur auf diesem Computer und hinter Ihrem Schlüssel; Zahlen zu Ihrer Musik, nie das Audio.',
   'soundChat.own.paste':
     'Fügen Sie dies in einen Chat mit Ihrer KI ein. Es sagt ihr, wozu die Werkzeuge dienen und wie sie sich verbindet; starten Sie danach eine neue Sitzung.',
+  // The first message, sent by itself when Tune with AI is pressed on a
+  // record in the Library.
+  'soundChat.start.album':
+    'Stimme ein Preset für dieses Album ab. Miss es, berücksichtige seinen Stil, lege einen Entwurf zum Anhören auf und sag mir, was du geändert hast.',
+  'soundChat.start.song':
+    'Stimme ein Preset für diesen Titel ab. Miss ihn, berücksichtige seinen Stil, lege einen Entwurf zum Anhören auf und sag mir, was du geändert hast.',
 } as const;
 
 export default soundChat;

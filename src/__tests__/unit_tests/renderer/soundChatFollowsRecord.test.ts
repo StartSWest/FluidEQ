@@ -103,7 +103,7 @@ describe('the pane asked for a record', () => {
   const theirs = withPins([other], 'tune this album');
 
   it("stays on the open chat when it is that record's", async () => {
-    await resumeOrStartSoundChat(album, chatOf([mine]));
+    expect(await resumeOrStartSoundChat(album, chatOf([mine]))).toBe('kept');
     expect(newStudioChat).not.toHaveBeenCalled();
     expect(openPastStudioChat).not.toHaveBeenCalled();
     expect(past).not.toHaveBeenCalled();
@@ -115,19 +115,23 @@ describe('the pane asked for a record', () => {
       { id: 'p-new', title: '@album "I LOVED YESTERDAY — YUI" id:x69…' },
       { id: 'p-old', title: '@album "I LOVED YESTERDAY — YUI" id:x69…' },
     ]);
-    await resumeOrStartSoundChat(album, chatOf([theirs]));
+    // Come back to, so nothing is sent by itself: it goes on as it was.
+    expect(await resumeOrStartSoundChat(album, chatOf([theirs]))).toBe('kept');
     expect(openPastStudioChat).toHaveBeenCalledWith('p-new');
     expect(newStudioChat).not.toHaveBeenCalled();
   });
 
   it('starts a new chat over one about another record', async () => {
-    await resumeOrStartSoundChat(album, chatOf([theirs]));
+    // New: the one answer the pane sends its first message on.
+    expect(await resumeOrStartSoundChat(album, chatOf([theirs]))).toBe('new');
     expect(newStudioChat).toHaveBeenCalledTimes(1);
   });
 
   it('uses an empty chat as it is, and leaves one that is replying', async () => {
-    await resumeOrStartSoundChat(album, chatOf([]));
-    await resumeOrStartSoundChat(album, chatOf([theirs], true));
+    expect(await resumeOrStartSoundChat(album, chatOf([]))).toBe('new');
+    expect(await resumeOrStartSoundChat(album, chatOf([theirs], true))).toBe(
+      'kept',
+    );
     expect(newStudioChat).not.toHaveBeenCalled();
     expect(openPastStudioChat).not.toHaveBeenCalled();
   });
