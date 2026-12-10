@@ -9,6 +9,8 @@ import { IDspSettings, clampDspSettings } from '../../common/dsp/chain';
 import DspStageCards from './DspStageCards';
 import { useDspPageRoomLive } from './useRoomLive';
 import DspChainPresetBar from './DspChainPresetBar';
+import SoundChatColumn from '../soundChat/SoundChatColumn';
+import { useSoundChat } from '../soundChat/soundChatStore';
 import DspRackSwitches from './DspRackSwitches';
 import DspScopeNotice from './DspScopeNotice';
 import TitleRate from '../components/TitleRate';
@@ -136,6 +138,7 @@ const DspPanel = ({
   onOpenEngineDialog,
 }: IDspPanelProps) => {
   const { t } = useTranslation();
+  const { open: isTuning } = useSoundChat();
   // Which engine is carrying the audio, which decides whether the rack this
   // page edits runs on everything or only on the Library player. Read from
   // what the window holds rather than asked on every opening of the tab: each
@@ -484,6 +487,8 @@ const DspPanel = ({
           />
         </div>
       </div>
+      {/* Tune with AI, in a pane of its own beside the page. */}
+      {isTuning && <SoundChatColumn />}
     </div>
   );
 };

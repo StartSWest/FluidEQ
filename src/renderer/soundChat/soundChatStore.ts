@@ -22,10 +22,8 @@ import {
  */
 
 interface ISoundChatState {
-  /** The chat is in the sound panel, in place of the output's cards. */
+  /** The chat's pane is out beside the DSP page (`SoundChatColumn.tsx`). */
   open: boolean;
-  /** Counts each press of the DSP page's key, so the panel can come out. */
-  asked: number;
   /** What a draft or a Bring back left playing; none before the first draft. */
   kept?: TSoundKept;
   /** Which of the two the member is hearing, while a draft is kept. */
@@ -40,7 +38,6 @@ interface ISoundChatState {
 
 let state: ISoundChatState = {
   open: false,
-  asked: 0,
   hearing: 'draft',
   pins: [],
 };
@@ -69,8 +66,8 @@ const subscribe = (listener: () => void) => {
 export const useSoundChat = (): ISoundChatState =>
   useSyncExternalStore(subscribe, readSoundChat, readSoundChat);
 
-/** The DSP page's key: the chat into the sound panel, and the panel out. */
-export const openSoundChat = () => set({ open: true, asked: state.asked + 1 });
+/** The DSP page's key: the chat's pane out beside the page. */
+export const openSoundChat = () => set({ open: true });
 
 export const closeSoundChat = () => set({ open: false });
 

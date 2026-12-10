@@ -9,7 +9,6 @@ const soundChat = {
   'soundChat.label': '「用人工智慧調音」聊天',
   'soundChat.key.hint':
     '說出一首歌、一位藝人或一種曲風：會測量你的音樂並為它建立聲音設定檔',
-  'soundChat.tab.sound': '聲音',
   'soundChat.empty.title': '說出你想要的聲音。Claude 會測量並建立你的設定檔。',
   'soundChat.empty.body':
     '一首歌、一位藝人、一種曲風，或只是幾個詞：「金屬，但別那麼刺耳」。',

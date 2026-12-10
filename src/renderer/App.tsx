@@ -884,7 +884,6 @@ const AppContent = () => {
           isNoticeHidden={engine.suppressAudioNotices}
           onConfigureApo={engine.handleConfigureEqualizerApo}
           onAttachFluidEngine={engine.handleAttachFluidEngine}
-          isDspPage={activeWorkspaceTab === 'dsp'}
         />
         <ShellDialogs
           dialogs={dialogs}

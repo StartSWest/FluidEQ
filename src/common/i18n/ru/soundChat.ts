@@ -9,7 +9,6 @@ const soundChat = {
   'soundChat.label': 'Чат «Настроить с ИИ»',
   'soundChat.key.hint':
     'Назовите песню, исполнителя или жанр: ваша музыка будет измерена, и для неё будет создан звуковой профиль',
-  'soundChat.tab.sound': 'Звук',
   'soundChat.empty.title':
     'Назовите звук. Claude измерит его и создаст ваш профиль.',
   'soundChat.empty.body':

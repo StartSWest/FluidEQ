@@ -9,7 +9,6 @@ const soundChat = {
   'soundChat.label': '「AI で調整」チャット',
   'soundChat.key.hint':
     '曲、アーティスト、ジャンルを伝えると、音楽を測定してサウンドプロファイルを作ります',
-  'soundChat.tab.sound': 'サウンド',
   'soundChat.empty.title':
     '目指す音を伝えてください。Claude が測定してプロファイルを作ります。',
   'soundChat.empty.body':

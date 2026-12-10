@@ -9,7 +9,6 @@ const soundChat = {
   'soundChat.label': 'Chat de Ajustar com IA',
   'soundChat.key.hint':
     'Diga uma música, um artista ou um gênero: sua música é medida e um perfil de som é criado para ela',
-  'soundChat.tab.sound': 'Som',
   'soundChat.empty.title': 'Diga um som. O Claude mede e cria o seu perfil.',
   'soundChat.empty.body':
     'Uma música, um artista, um gênero ou só palavras: “metal, mas menos áspero”.',

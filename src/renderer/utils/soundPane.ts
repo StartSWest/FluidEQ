@@ -59,24 +59,44 @@ export const setSoundPaneFolded = (next: boolean) => {
   publish(next);
 };
 
-/** The Studio's bench came on screen: fold, remembering what was there. */
-export const holdSoundPaneForStudio = () => {
-  if (beforeHold !== undefined) {
-    return;
+/**
+ * Who holds the panel folded: the Studio's bench, and Tune with AI's pane
+ * on the DSP page, each of which stands where the panel would. Each by its
+ * own name, so one letting go does not unfold the panel under the other:
+ * the Studio's bench reports itself gone whenever it leaves the screen, and
+ * that used to be the only holder there was.
+ */
+type TSoundPaneHolder = 'studio' | 'sound-chat';
+const holders = new Set<TSoundPaneHolder>();
+
+const hold = (who: TSoundPaneHolder) => {
+  if (holders.size === 0) {
+    beforeHold = chosen;
   }
-  beforeHold = chosen;
+  holders.add(who);
   publish(true);
 };
 
-/** The Studio's bench went away: put back what the member had. */
-export const releaseSoundPaneFromStudio = () => {
-  if (beforeHold === undefined) {
+const release = (who: TSoundPaneHolder) => {
+  if (!holders.delete(who) || holders.size > 0 || beforeHold === undefined) {
     return;
   }
   const back = beforeHold;
   beforeHold = undefined;
   publish(back);
 };
+
+/** The Studio's bench came on screen: fold, remembering what was there. */
+export const holdSoundPaneForStudio = () => hold('studio');
+
+/** The Studio's bench went away: put back what the member had. */
+export const releaseSoundPaneFromStudio = () => release('studio');
+
+/** Tune with AI's pane opened beside the DSP page: the panel folds for it. */
+export const holdSoundPaneForSoundChat = () => hold('sound-chat');
+
+/** Tune with AI's pane closed, or its page was left: the panel is back. */
+export const releaseSoundPaneFromSoundChat = () => release('sound-chat');
 
 export const useSoundPaneFolded = (): boolean =>
   useSyncExternalStore(subscribe, () => folded);
@@ -179,5 +199,6 @@ export const useSoundPaneSlide = (
 export const resetSoundPaneForTesting = () => {
   chosen = readStoredFlag(STORAGE_KEY);
   beforeHold = undefined;
+  holders.clear();
   folded = chosen;
 };

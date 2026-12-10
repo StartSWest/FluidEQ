@@ -9,7 +9,6 @@ const soundChat = {
   'soundChat.label': 'AI से ट्यून कीजिए चैट',
   'soundChat.key.hint':
     'कोई गाना, कलाकार या शैली बताइए: आपका संगीत मापा जाता है और उसके लिए साउंड प्रोफ़ाइल बनाई जाती है',
-  'soundChat.tab.sound': 'साउंड',
   'soundChat.empty.title':
     'कोई ध्वनि बताइए। Claude उसे मापकर आपकी प्रोफ़ाइल बनाता है।',
   'soundChat.empty.body':

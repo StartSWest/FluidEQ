@@ -9,7 +9,6 @@ const soundChat = {
   'soundChat.label': 'Chat „Mit KI abstimmen“',
   'soundChat.key.hint':
     'Nennen Sie einen Song, einen Künstler oder ein Genre: Ihre Musik wird gemessen und ein Klangprofil dafür erstellt',
-  'soundChat.tab.sound': 'Klang',
   'soundChat.empty.title':
     'Nennen Sie einen Klang. Claude misst ihn und erstellt Ihr Profil.',
   'soundChat.empty.body':

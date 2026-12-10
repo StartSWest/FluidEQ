@@ -13,7 +13,6 @@ const soundChat = {
   'soundChat.label': 'Tune with AI chat',
   'soundChat.key.hint':
     'Name a song, an artist or a genre: your music is measured and a sound profile is built for it',
-  'soundChat.tab.sound': 'Sound',
   'soundChat.empty.title':
     'Name a sound. Claude measures it and builds your profile.',
   'soundChat.empty.body':

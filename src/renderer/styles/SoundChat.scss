@@ -9,6 +9,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'motion' as *;
 @use 'spacing' as *;
 @use 'theme' as *;
+@use 'libraryTokens' as *;
 
 // Tune with AI: the Studio's chat in the sound panel of the DSP page
 // (`soundChat/SoundChat.tsx`). The conversation is the Studio chat's own
@@ -23,27 +24,80 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // for "changed since the preset was picked", which is what it is.
 $sound-draft-ink: var(--dsp-applied);
 
-// The chat takes the panel's whole column under its head, where the
-// output's cards scroll.
-.right-content__panel > .sound-chat {
-  flex: 1 1 auto;
-  min-height: 0;
-  margin: 0 $sound-pane-fold-inset $sound-pane-fold-inset;
+// *** The pane ***************************************************************
+
+// Tune with AI's pane: a third column of the DSP page's grid, the card's
+// height under the chain's bar, beside the rail and the page, parted from
+// them by a hairline with the divider on it (`SoundChatColumn.tsx`). As
+// the Studio's chat stands beside its stage: the card's own tone, no card
+// inside the card.
+//
+// Its width is the member's drag (`--sound-chat-width`) or, never dragged,
+// 30% of the card between the two measures, and never so wide the page
+// keeps less than its least.
+$sound-chat-min: 320px;
+$sound-chat-max: 460px;
+$sound-chat-page-min: 560px;
+
+.dsp-studio:has(> .dsp-studio__chat) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
 }
 
-.right-content__tabs {
-  flex: 1 1 auto;
+.dsp-studio__chat {
+  position: relative;
+  display: flex;
+  width: clamp(
+    #{$sound-chat-min},
+    var(
+      --sound-chat-width,
+      clamp(#{$sound-chat-min}, 30cqw, #{$sound-chat-max})
+    ),
+    calc(100cqw - #{$sound-chat-page-min})
+  );
+  flex-direction: column;
+  grid-column: 3;
+  // Under the chain's bar, which keeps the card's whole width and its one
+  // row: beside it, the bar broke onto a second line.
+  grid-row: 2;
   min-width: 0;
-  margin-left: 8px;
+  min-height: 0;
+  border-left: 1px solid $studio-hair;
 
-  .segmented__option {
-    overflow: hidden;
-    text-overflow: ellipsis;
+  // The divider's middle on the hairline.
+  > .column-resizer {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    bottom: 0;
+    left: -6px;
+  }
+
+  > .sound-chat {
+    flex: 1 1 auto;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
   }
 }
 
-.right-content__scroll[hidden] {
-  display: none;
+// A card too narrow for the page and the chat side by side: the chat takes
+// the page's place under the bar, whole, and the key or its own close gives
+// the page back. Nothing to drag there.
+// `studio-page` is the workspace page's own container, the DSP card's width.
+@container studio-page (max-width: 880px) {
+  .dsp-studio__chat {
+    z-index: 3;
+    width: auto;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    border-left: 0;
+    background: $surface-card;
+
+    > .column-resizer {
+      display: none;
+    }
+  }
 }
 
 // The DSP page's key, lit while the chat is open.

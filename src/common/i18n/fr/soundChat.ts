@@ -9,7 +9,6 @@ const soundChat = {
   'soundChat.label': 'Chat Régler avec l’IA',
   'soundChat.key.hint':
     'Nommez un morceau, un artiste ou un genre : votre musique est mesurée et un profil sonore est créé pour elle',
-  'soundChat.tab.sound': 'Son',
   'soundChat.empty.title':
     'Nommez un son. Claude le mesure et crée votre profil.',
   'soundChat.empty.body':

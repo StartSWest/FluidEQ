@@ -37,6 +37,7 @@ import {
 } from './SoundChatParts';
 import {
   clearSoundPins,
+  closeSoundChat,
   readSoundChat,
   tellSoundChatFront,
 } from './soundChatStore';
@@ -215,6 +216,16 @@ export default function SoundChat() {
               <Glyph name="plus" />
             </button>
           )}
+          {/* The pane's own way out, beside the key on the DSP bar. */}
+          <button
+            type="button"
+            className="studio-chat__icon"
+            title={t('engine.close')}
+            aria-label={t('engine.close')}
+            onClick={closeSoundChat}
+          >
+            <Glyph name="close" />
+          </button>
         </header>
       )}
       {body}

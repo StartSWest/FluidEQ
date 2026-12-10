@@ -9,7 +9,6 @@ const soundChat = {
   'soundChat.label': 'Chat de Afinar con IA',
   'soundChat.key.hint':
     'Nombra una canción, un artista o un género: se mide tu música y se crea un perfil de sonido para ella',
-  'soundChat.tab.sound': 'Sonido',
   'soundChat.empty.title': 'Nombra un sonido. Claude lo mide y crea tu perfil.',
   'soundChat.empty.body':
     'Una canción, un artista, un género o solo palabras: «metal, pero menos áspero».',
