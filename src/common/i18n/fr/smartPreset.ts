@@ -81,7 +81,7 @@ const smartPreset = {
   'smartPreset.again': 'Réessayer',
   'smartPreset.auto.line':
     'Un préréglage complet pour cette chanson, filtres compris',
-  'smartPreset.auto.make': 'Créer avec Smart EQ',
+  'smartPreset.auto.make': 'Régler avec Smart EQ',
 } as const;
 
 export default smartPreset;

@@ -62,7 +62,7 @@ const smartPreset = {
   'smartPreset.failed.failed': '测量未完成。',
   'smartPreset.again': '重试',
   'smartPreset.auto.line': '为这首歌制作完整预设，含滤波器',
-  'smartPreset.auto.make': '用 Smart EQ 制作',
+  'smartPreset.auto.make': '用 Smart EQ 调音',
 } as const;
 
 export default smartPreset;

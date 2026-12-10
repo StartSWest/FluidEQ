@@ -78,7 +78,7 @@ const smartPreset = {
   'smartPreset.again': 'Riprova',
   'smartPreset.auto.line':
     'Un preset completo per questo brano, filtri inclusi',
-  'smartPreset.auto.make': 'Crea con Smart EQ',
+  'smartPreset.auto.make': 'Regola con Smart EQ',
 } as const;
 
 export default smartPreset;

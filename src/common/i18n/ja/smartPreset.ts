@@ -76,7 +76,7 @@ const smartPreset = {
   'smartPreset.failed.failed': '測定が完了しませんでした。',
   'smartPreset.again': '再試行',
   'smartPreset.auto.line': 'この曲のためのプリセット全体（フィルター込み）',
-  'smartPreset.auto.make': 'Smart EQ で作成',
+  'smartPreset.auto.make': 'Smart EQ で調整',
 } as const;
 
 export default smartPreset;

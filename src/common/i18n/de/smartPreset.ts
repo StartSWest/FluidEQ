@@ -82,7 +82,7 @@ const smartPreset = {
   'smartPreset.failed.failed': 'Die Messung wurde nicht abgeschlossen.',
   'smartPreset.again': 'Erneut versuchen',
   'smartPreset.auto.line': 'Ein ganzes Preset für diesen Song, mit Filtern',
-  'smartPreset.auto.make': 'Mit Smart EQ erstellen',
+  'smartPreset.auto.make': 'Mit Smart EQ abstimmen',
 } as const;
 
 export default smartPreset;

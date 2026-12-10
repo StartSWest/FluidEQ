@@ -71,8 +71,6 @@ export default {
   'autoEq.smart.hint':
     'Mesure chaque chanson à la source et garde sa correction pour cette chanson. Par-dessus n’importe quel préréglage.',
   'autoEq.smart.waiting': 'En attente d’une chanson',
-  'autoEq.smart.onceHint': 'Une mesure de ce qui joue, appliquée en une fois',
-  'autoEq.smart.once': 'Mesurer une fois',
   'autoEq.smart.phase.listening': 'Écoute',
   'autoEq.smart.phase.settling': 'Stabilisation',
   'autoEq.smart.phase.held': 'Figée pour cette chanson',

@@ -71,9 +71,6 @@ export default {
   'autoEq.smart.hint':
     'Misst jeden Song an der Quelle und behält seine Korrektur für diesen Song. Zusätzlich zu jedem Preset.',
   'autoEq.smart.waiting': 'Wartet auf einen Song',
-  'autoEq.smart.onceHint':
-    'Eine Messung dessen, was läuft, auf einmal angewendet',
-  'autoEq.smart.once': 'Einmal messen',
   'autoEq.smart.phase.listening': 'Hört zu',
   'autoEq.smart.phase.settling': 'Pendelt sich ein',
   'autoEq.smart.phase.held': 'Für diesen Song festgelegt',

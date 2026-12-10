@@ -69,8 +69,6 @@ export default {
   'autoEq.smart.hint':
     'Measures each song from the source and keeps its correction for that song. On top of any preset.',
   'autoEq.smart.waiting': 'Waiting for a song',
-  'autoEq.smart.onceHint': 'One measurement of what plays, applied at once',
-  'autoEq.smart.once': 'Measure once',
   'autoEq.smart.phase.listening': 'Listening',
   'autoEq.smart.phase.settling': 'Settling',
   'autoEq.smart.phase.held': 'Held for this song',

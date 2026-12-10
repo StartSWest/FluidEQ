@@ -72,7 +72,7 @@ const smartPreset = {
   'smartPreset.failed.failed': '측정이 끝나지 않았습니다.',
   'smartPreset.again': '다시 시도',
   'smartPreset.auto.line': '이 노래를 위한 프리셋 전체(필터 포함)',
-  'smartPreset.auto.make': 'Smart EQ로 만들기',
+  'smartPreset.auto.make': 'Smart EQ로 조율하기',
 } as const;
 
 export default smartPreset;

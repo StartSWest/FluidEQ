@@ -38,14 +38,7 @@ import '../../styles/EqAutoPanel.scss';
 const AutoEqButton = () => {
   const { t } = useTranslation();
   const button = useAutoEqButton();
-  const {
-    isOpen,
-    setIsOpen,
-    holder,
-    trigger,
-    isBalancing,
-    isContinuousRunning,
-  } = button;
+  const { isOpen, setIsOpen, holder, trigger, isContinuousRunning } = button;
   const parts = useSongSoundParts();
   const isHeld = useSongSoundHeld();
   const now = useSongSoundNow();
@@ -58,7 +51,7 @@ const AutoEqButton = () => {
   // A held song is measured no further (`smartEqHold.ts`): the button says
   // whose sound plays, as it does with Smart correction off.
   const isSmartHeld = useSmartEqPhase() === 'held';
-  const isMeasuring = isBalancing || (isContinuousRunning && !isSmartHeld);
+  const isMeasuring = isContinuousRunning && !isSmartHeld;
 
   // What decides the sound now, in a word after the name.
   let state = '';

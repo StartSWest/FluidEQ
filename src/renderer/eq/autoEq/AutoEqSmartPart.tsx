@@ -7,7 +7,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import Switch from '../../widgets/Switch';
 import { useTranslation } from '../../utils/I18nContext';
 import { setContinuousEq, useContinuousEq } from '../../utils/continuousEq';
-import { cancelSmartEq } from '../../utils/smartEqRun';
 import { useSongEqRecording } from '../../audio/songEqSession';
 import type { TAutoEqButton } from './useAutoEqButton';
 import AutoEqSmartStatus from './AutoEqSmartStatus';
@@ -33,17 +32,11 @@ import {
  */
 const AutoEqSmartPart = ({ button }: { button: TAutoEqButton }) => {
   const { t } = useTranslation();
-  const { isBalancing, isContinuousRunning } = button;
+  const { isContinuousRunning } = button;
   const isOn = useContinuousEq();
   const recording = useSongEqRecording();
   const { identity, isPlaying } = useNowPlayingIdentity();
 
-  const turnOff = () => {
-    setContinuousEq(false);
-    if (isBalancing) {
-      cancelSmartEq();
-    }
-  };
   // Said once it is so: a song's correction is saved the moment Smart
   // correction is done with it, with nothing to count down to (Ivan,
   // 2026-11-26: "remove the concept of saved for this song in x secs").
@@ -61,7 +54,7 @@ const AutoEqSmartPart = ({ button }: { button: TAutoEqButton }) => {
           id="eq-auto-smart"
           isOn={isOn}
           isDisabled={false}
-          handleToggle={isOn ? turnOff : () => setContinuousEq(true)}
+          handleToggle={() => setContinuousEq(!isOn)}
           ariaLabel={t('autoEq.smart.title')}
         />
       </div>
@@ -75,8 +68,6 @@ const AutoEqSmartPart = ({ button }: { button: TAutoEqButton }) => {
           )}
         </>
       )}
-      {/* Off as well: Measure once runs with the switch off, and this is
-        where it answers. */}
       <AutoEqSmartRemark />
       {/* The whole preset, where this corrects the curve alone: Smart EQ's
           pane beside the DSP page, started on the Library song that plays

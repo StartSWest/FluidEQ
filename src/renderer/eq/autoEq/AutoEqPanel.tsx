@@ -27,7 +27,6 @@ import AutoEqSmartPart from './AutoEqSmartPart';
 import AutoEqManage, { type TManageTab } from './AutoEqManage';
 import { type TViewStep, viewClass } from '../../utils/viewStep';
 import useHasChanged from '../../utils/useHasChanged';
-import AutoEqMeasureOnce from './AutoEqMeasureOnce';
 import AutoEqSongHolds from './AutoEqSongHolds';
 import AutoEqEqPicker from './AutoEqEqPicker';
 import { backToSaved, storedPresetOf } from '../../audio/songCardSound';
@@ -282,7 +281,6 @@ const AutoEqPanel = ({ button }: { button: TAutoEqButton }) => {
         >
           {t('autoEq.manage')}
         </button>
-        <AutoEqMeasureOnce isBalancing={button.isBalancing} />
       </footer>
     </div>
   );

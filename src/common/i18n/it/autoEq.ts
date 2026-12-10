@@ -70,9 +70,6 @@ export default {
   'autoEq.smart.hint':
     'Misura ogni brano dalla sorgente e conserva la sua correzione per quel brano. Sopra qualsiasi preset.',
   'autoEq.smart.waiting': 'In attesa di un brano',
-  'autoEq.smart.onceHint':
-    'Una misurazione di ciò che suona, applicata in una volta',
-  'autoEq.smart.once': 'Misura una volta',
   'autoEq.smart.phase.listening': 'In ascolto',
   'autoEq.smart.phase.settling': 'Si assesta',
   'autoEq.smart.phase.held': 'Fissata per questo brano',

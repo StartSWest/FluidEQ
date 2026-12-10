@@ -5,7 +5,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSmartEqRun } from '../../utils/smartEqRun';
 import useIsAutoEqRunning from '../../utils/autoEqRunning';
 import { isInsideAnchoredMenu } from '../../widgets/AnchoredMenu';
 import { useNoticeClaim } from '../../utils/noticeTurn';
@@ -17,7 +16,6 @@ import { useAutoEqOpenRequest } from './autoEqOpen';
  * that was Smart EQ's: nothing about the bands depends on it.
  */
 const useAutoEqButton = () => {
-  const { isRunning: isBalancing } = useSmartEqRun();
   const [isOpen, setIsOpen] = useState(false);
   const holder = useRef<HTMLSpanElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -73,7 +71,6 @@ const useAutoEqButton = () => {
     setIsOpen,
     holder,
     trigger,
-    isBalancing,
     isContinuousRunning,
   };
 };

@@ -74,7 +74,7 @@ const smartPreset = {
   'smartPreset.failed.failed': 'माप पूरा नहीं हुआ।',
   'smartPreset.again': 'फिर कोशिश कीजिए',
   'smartPreset.auto.line': 'इस गाने के लिए पूरा प्रीसेट, फ़िल्टर सहित',
-  'smartPreset.auto.make': 'Smart EQ से बनाइए',
+  'smartPreset.auto.make': 'Smart EQ से ट्यून कीजिए',
 } as const;
 
 export default smartPreset;

@@ -36,7 +36,7 @@ import {
   BALANCE_REGION_LABELS,
   REGION_ACTIVE_WEIGHT,
 } from './autoBalance';
-import { IBalanceProgress, IBalanceResult } from './autoBalanceCapture';
+import { IBalanceProgress } from './autoBalanceCapture';
 
 /**
  * The translation key for a region, from the label the capture carries.
@@ -133,112 +133,8 @@ export const describeContinuousProgress = (
       });
 };
 
-/**
- * A frequency as a listener reads it.
- *
- * The unit goes through the dictionary too, which looks like ceremony over two
- * characters until you notice that Russian writes them Гц and кГц.
- */
-export const formatBalanceFrequency = (
-  frequency: number,
-  t: Translate,
-): string =>
-  frequency >= 1000
-    ? t('eq.smart.frequency.khz', { value: Math.round(frequency / 100) / 10 })
-    : t('eq.smart.frequency.hz', { value: Math.round(frequency) });
-
-export const describeBalanceProgress = (
-  progress: IBalanceProgress,
-  t: Translate,
-): string => {
-  if (progress.isPaused) {
-    return t('eq.smart.status.pausedResume');
-  }
-  if (progress.isSilent) {
-    return t('eq.smart.status.pausedSilent');
-  }
-  if (progress.isBandLimited) {
-    return t('eq.smart.status.bandLimited');
-  }
-  if (progress.isSettling) {
-    return t('eq.smart.status.settling', { percent: progress.percent });
-  }
-  if (!progress.weakestLabel) {
-    return t('eq.smart.status.listeningPercent', { percent: progress.percent });
-  }
-  // "Waiting on" rather than "needs", for the reason written out in
-  // `describeContinuousProgress`: this names a range the measurement has not
-  // heard enough of, and "needs" reads as a request to boost it.
-  return t('eq.smart.status.waitingOn', {
-    percent: progress.percent,
-    ranges: balanceRangeName(progress.weakestLabel, t),
-  });
-};
-
-/**
- * How far a range has to average before it is worth naming, in dB.
- *
- * Under a decibel is not a thing anybody can hear on a broad band, and saying
- * it would turn a description into a readout — nine ranges all reporting a
- * fraction, none of it audible, changing every time it is looked at.
- */
-const NAMEABLE_CORRECTION_DB = 0.8;
-
 /** At most this many, biggest first. A list of nine is not a description. */
 export const MAX_NAMED_RANGES = 3;
-
-/**
- * What a correction is actually doing, in words, from the gains it applied.
- *
- * Read off the layer rather than off the measurement, and that is the whole
- * point: the measurement is what was heard, which is a claim about the room the
- * app cannot verify, while the gains are what FluidEQ has done and can be
- * checked against the config file on disk. Nothing here is inferred, guessed or
- * rounded up to sound impressive — a range is named only if the bands inside it
- * really do average that far from zero.
- *
- * By range and not by band, because "more air" is a sentence and "+1.2 at 10k,
- * +0.9 at 12.5k, +1.4 at 8k" is a table. The ranges are the same nine the
- * measurement already reports coverage for, so the words line up with the
- * columns drawn on the graph while it listens.
- */
-export const describeCorrectionShape = (
-  filters: IFilter[],
-  t: Translate,
-): string => {
-  const named = BALANCE_REGION_LABELS.map((label, index) => {
-    const low = BALANCE_REGION_EDGES[index];
-    const high = BALANCE_REGION_EDGES[index + 1];
-    const inside = filters.filter(
-      (filter) => filter.frequency >= low && filter.frequency < high,
-    );
-    const mean = inside.length
-      ? inside.reduce((total, filter) => total + filter.gain, 0) / inside.length
-      : 0;
-    return { label, mean };
-  })
-    .filter((entry) => Math.abs(entry.mean) >= NAMEABLE_CORRECTION_DB)
-    .sort((left, right) => Math.abs(right.mean) - Math.abs(left.mean))
-    .slice(0, MAX_NAMED_RANGES)
-    // Verbs, because this is a thing that was done rather than a column of
-    // numbers. "Lifted air" is what somebody would say about it out loud; "air
-    // +2.4" is what the config file already says, better.
-    //
-    // Past tense, and that is not a nicety. This is read off the gains of a
-    // finished layer and printed next to the word that says the measurement is
-    // over — "lifting air" beside "Balanced" reads as a run still going, which
-    // is the one thing the sentence must not imply.
-    //
-    // One key per clause, not a verb glued to a noun. See the note above
-    // `BALANCE_REGION_KEYS` for why that distinction is the whole of this.
-    .map((entry) =>
-      t(entry.mean > 0 ? 'eq.smart.shape.lifted' : 'eq.smart.shape.eased', {
-        range: balanceRangeName(entry.label, t),
-      }),
-    );
-
-  return asSentence(named.join(t('eq.smart.range.separator')));
-};
 
 /**
  * What the correction still owes the music, in words.
@@ -311,17 +207,4 @@ export const describeCorrectionNeed = (
     );
 
   return asSentence(named.join(t('eq.smart.range.separator')));
-};
-
-export const describeBalanceResult = (
-  result: IBalanceResult,
-  t: Translate,
-): string => {
-  if (result.status === 'ready') {
-    return t('eq.smart.result.fullRange');
-  }
-  return t('eq.smart.result.range', {
-    low: formatBalanceFrequency(result.lowFrequency, t),
-    high: formatBalanceFrequency(result.highFrequency, t),
-  });
 };

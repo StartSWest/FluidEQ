@@ -72,8 +72,6 @@ export default {
   'autoEq.smart.hint':
     'Mide cada canción desde la fuente y guarda su corrección para esa canción. Por encima de cualquier preset.',
   'autoEq.smart.waiting': 'Esperando una canción',
-  'autoEq.smart.onceHint': 'Una medición de lo que suena, aplicada de una vez',
-  'autoEq.smart.once': 'Medir una vez',
   'autoEq.smart.phase.listening': 'Escuchando',
   'autoEq.smart.phase.settling': 'Asentándose',
   'autoEq.smart.phase.held': 'Fijada para esta canción',
