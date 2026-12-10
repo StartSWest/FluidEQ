@@ -163,6 +163,49 @@ describe('the Studio’s projects', () => {
     expect(bridge.selectStudioProject).toHaveBeenLastCalledWith(SEA);
   });
 
+  it('leads with the ones last worked on, and leaves the rest in place', async () => {
+    const worked = (name: string, workedAt: number) => ({
+      id: `${name}-id`,
+      folderName: name,
+      path: `D:\\scenes\\${name}`,
+      workedAt,
+    });
+    // In folder order, worked on in another; the last is a project whose
+    // folder could not be read.
+    const projects = [
+      worked('a', 10),
+      worked('b', 90),
+      worked('c', 20),
+      worked('d', 80),
+      worked('e', 30),
+      worked('f', 70),
+      worked('g', 60),
+      { ...worked('h', 0), workedAt: undefined },
+    ];
+    const names = () =>
+      screen
+        .getAllByRole('menuitemradio')
+        .map((row) => row.querySelector('strong')?.textContent);
+    const list = (shown: typeof projects) => (
+      <StudioProjects
+        state={{ ...state, activeId: 'a-id', projects: shown }}
+        onNewProject={jest.fn()}
+        onLinkFolder={jest.fn()}
+        onOpenFile={jest.fn()}
+      />
+    );
+    const { rerender } = render(list(projects));
+    await userEvent.click(
+      screen.getByRole('button', { name: 'studio.project.label' }),
+    );
+    expect(names()).toEqual(['b', 'd', 'f', 'g', 'e', 'a', 'c', 'h']);
+    expect(screen.getByText('studio.project.groupRecent')).toBeInTheDocument();
+    // The control: a short list has no need of a heading of its own.
+    rerender(list(projects.slice(0, 6)));
+    expect(names()).toEqual(['a', 'b', 'c', 'd', 'e', 'f']);
+    expect(screen.queryByText('studio.project.groupRecent')).toBeNull();
+  });
+
   it.each([0, 1])('does not cycle a list of %s projects', (length) => {
     render(
       <StudioProjects

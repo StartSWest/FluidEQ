@@ -67,6 +67,7 @@ const studio = {
   'studio.project.groupOfficial': 'अंदर देखने के लिए FluidEQ सीन',
   'studio.project.groupMember': 'अंदर देखने के लिए सदस्यों के सीन',
   'studio.project.groupPinned': 'पिन किए गए',
+  'studio.project.groupRecent': 'हाल के',
   'studio.pin.add': 'सबसे ऊपर पिन करें',
   'studio.pin.remove': 'पिन हटाएँ',
   'studio.project.inspect': 'किसी FluidEQ सीन के अंदर देखें…',

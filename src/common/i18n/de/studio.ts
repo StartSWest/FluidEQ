@@ -68,6 +68,7 @@ const studio = {
   'studio.project.groupOfficial': 'FluidEQ-Szenen zum Hineinschauen',
   'studio.project.groupMember': 'Szenen von Mitgliedern zum Hineinschauen',
   'studio.project.groupPinned': 'Angeheftet',
+  'studio.project.groupRecent': 'Zuletzt bearbeitet',
   'studio.pin.add': 'Oben anheften',
   'studio.pin.remove': 'Lösen',
   'studio.project.inspect': 'In eine FluidEQ-Szene hineinschauen…',

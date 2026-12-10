@@ -65,6 +65,7 @@ const studio = {
   'studio.project.groupOfficial': '可查看内部的 FluidEQ 场景',
   'studio.project.groupMember': '可查看内部的成员场景',
   'studio.project.groupPinned': '已置顶',
+  'studio.project.groupRecent': '最近',
   'studio.pin.add': '置顶',
   'studio.pin.remove': '取消置顶',
   'studio.project.inspect': '查看 FluidEQ 场景的内部…',

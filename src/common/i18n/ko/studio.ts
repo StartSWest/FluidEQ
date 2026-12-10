@@ -68,6 +68,7 @@ const studio = {
   'studio.project.groupOfficial': 'FluidEQ 내부를 들여다 볼 장면',
   'studio.project.groupMember': '안을 볼 수 있는 멤버 장면',
   'studio.project.groupPinned': '고정됨',
+  'studio.project.groupRecent': '최근 작업',
   'studio.pin.add': '맨 위에 고정',
   'studio.pin.remove': '고정 해제',
   'studio.project.inspect': 'FluidEQ 장면 내부를 살펴보세요…',

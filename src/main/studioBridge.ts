@@ -315,6 +315,12 @@ const saveStudioNotes = (id: string, notes: IStudioNotes) =>
 const writeStudioPreview = (id: string, bytes: Uint8Array) =>
   ipcRenderer.invoke('studio-write-preview', id, bytes) as Promise<boolean>;
 
+/** That picture back, for the project list's thumbnails. */
+const readStudioPreview = (id: string) =>
+  ipcRenderer.invoke('studio-read-preview', id) as Promise<
+    Uint8Array | undefined
+  >;
+
 const studioTermsAgreed = () =>
   ipcRenderer.invoke('studio-terms-agreed') as Promise<number>;
 
@@ -468,6 +474,7 @@ const studioBridge = {
   readStudioNotes,
   saveStudioNotes,
   writeStudioPreview,
+  readStudioPreview,
   studioTermsAgreed,
   readStudioDemoMusic,
   exportStudioScene,

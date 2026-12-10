@@ -100,6 +100,12 @@ interface IRichPickProps {
    * under the pointer.
    */
   renderPreview?: (id: string | undefined, close: () => void) => ReactNode;
+  /**
+   * Where the list stands as it opens: on the chosen row, or at its top for
+   * a list whose first rows are the ones most wanted (the Studio's, which
+   * leads with the projects being worked on).
+   */
+  opensAt?: 'chosen' | 'top';
   /** Told each time the menu opens, for a caller that refreshes its rows. */
   onOpen?: () => void;
   /**
@@ -214,6 +220,7 @@ const RichPick = ({
   renderFooter,
   favourites,
   renderPreview,
+  opensAt = 'chosen',
   onOpen,
   renderMenu = (menu) => (
     <AnchoredMenu
@@ -322,17 +329,23 @@ const RichPick = ({
    * row inside it, so both are there by then. Stable, so it runs once per
    * opening rather than on every render.
    */
-  const arrive = useCallback((list: HTMLDivElement | null) => {
-    if (!list) {
-      return;
-    }
-    // jsdom implements neither, and the tests that open this menu are not about
-    // either one.
-    if (typeof activeRef.current?.scrollIntoView === 'function') {
-      activeRef.current.scrollIntoView({ block: 'center' });
-    }
-    searchRef.current?.focus();
-  }, []);
+  const arrive = useCallback(
+    (list: HTMLDivElement | null) => {
+      if (!list) {
+        return;
+      }
+      // jsdom implements neither, and the tests that open this menu are not
+      // about either one.
+      if (
+        opensAt === 'chosen' &&
+        typeof activeRef.current?.scrollIntoView === 'function'
+      ) {
+        activeRef.current.scrollIntoView({ block: 'center' });
+      }
+      searchRef.current?.focus();
+    },
+    [opensAt],
+  );
 
   const matches = useMemo(() => {
     if (!query.trim()) {

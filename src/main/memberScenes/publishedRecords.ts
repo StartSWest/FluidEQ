@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { createHash } from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import { PREVIEW_FILE } from '../../common/memberScenes';
 import writeFileAtomically from '../atomicWrite';
 
 /**
@@ -21,7 +22,9 @@ import writeFileAtomically from '../atomicWrite';
  * the world, which may be a file of its own), and a change anywhere in the
  * scene's folder - a new picture, an edit - is a change the member made
  * since publishing. Names starting with a dot are not the scene's: a tool's
- * own folder, the system's.
+ * own folder, the system's. Nor is the picture FluidEQ draws there each time
+ * the project is opened: counted, it marked a scene "Changed" for having
+ * been looked at (2026-12-10).
  */
 
 export interface IPublishedRecord {
@@ -44,6 +47,9 @@ const MAX_DEPTH = 4;
 
 const lineOf = (folder: string, full: string, stats: fs.Stats) =>
   `${path.relative(folder, full)}\t${stats.size}\t${Math.round(stats.mtimeMs)}`;
+
+/** FluidEQ's own picture in the folder, which is not the scene's. */
+const isPicture = (line: string) => line.startsWith(`${PREVIEW_FILE}\t`);
 
 const hashOf = (lines: string[]) =>
   createHash('sha256').update(lines.sort().join('\n')).digest('hex');
@@ -78,17 +84,15 @@ export const folderFingerprint = (folder: string): string | undefined => {
   } catch {
     return undefined;
   }
-  return hashOf(lines);
+  return hashOf(lines.filter((line) => !isPicture(line)));
 };
 
 /**
- * `folderFingerprint`, read without holding FluidEQ up: on a OneDrive folder
+ * A folder's files, read without holding FluidEQ up: on a OneDrive folder
  * each file costs about 0.1 ms, and the project list's 52 folders took 330 ms
  * read at once - on every save of the open scene.
  */
-export const readFolderFingerprint = async (
-  folder: string,
-): Promise<string | undefined> => {
+const readLines = async (folder: string): Promise<string[] | undefined> => {
   const lines: string[] = [];
   const walk = async (dir: string, depth: number): Promise<void> => {
     if (lines.length > MAX_ENTRIES) {
@@ -113,7 +117,15 @@ export const readFolderFingerprint = async (
   } catch {
     return undefined;
   }
-  return hashOf(lines);
+  return lines;
+};
+
+/** `folderFingerprint`, read without holding FluidEQ up (`readLines`). */
+export const readFolderFingerprint = async (
+  folder: string,
+): Promise<string | undefined> => {
+  const lines = await readLines(folder);
+  return lines && hashOf(lines.filter((line) => !isPicture(line)));
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -196,11 +208,16 @@ export const createPublishedRecords = (
       if (!one) {
         return undefined;
       }
-      const now = await readFolderFingerprint(folder);
+      const lines = await readLines(folder);
       return {
         sceneId: one.sceneId,
         version: one.version,
-        unchanged: now === one.fingerprint,
+        // A record made before 2026-12-10 counted the picture too.
+        unchanged:
+          lines !== undefined &&
+          (hashOf(lines.filter((line) => !isPicture(line))) ===
+            one.fingerprint ||
+            hashOf(lines) === one.fingerprint),
       };
     },
   };

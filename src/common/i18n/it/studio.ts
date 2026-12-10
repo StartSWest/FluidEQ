@@ -68,6 +68,7 @@ const studio = {
   'studio.project.groupOfficial': 'Scene di FluidEQ da guardare dentro',
   'studio.project.groupMember': 'Scene dei membri da guardare dentro',
   'studio.project.groupPinned': 'Fissati',
+  'studio.project.groupRecent': 'Recenti',
   'studio.pin.add': 'Fissa in alto',
   'studio.pin.remove': 'Sblocca',
   'studio.project.inspect': 'Guarda dentro una scena di FluidEQ…',

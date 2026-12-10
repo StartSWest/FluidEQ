@@ -218,6 +218,7 @@ export const registerStudioProjectsIpc = ({
       projectsRoot: projectsRoot(),
       names: bench.names,
       sceneIds: bench.sceneIds,
+      glances: bench.glances,
       usable,
       ...(build ? { build } : {}),
       ...(marks ? { publishedOf: marks.of } : {}),
@@ -409,6 +410,9 @@ export const registerStudioProjectsIpc = ({
     usableProject,
     mayUseActive,
     activeFolder,
+    pictureDrawn: (id) => {
+      bench.look(id).catch(() => undefined);
+    },
     // A settings save refreshes a copy already in the looks; that gives the
     // account nothing it did not have, so it asks only that this is the
     // member's own project.
@@ -459,7 +463,14 @@ export const registerStudioProjectsIpc = ({
       announceStudio();
     },
     announceStudio,
-    publishedMayHaveChanged: () => marks?.refresh(),
+    publishedMayHaveChanged: () => {
+      marks?.refresh();
+      // The reply may have been a scene other than the open one's, which
+      // nothing watches: it is the one being worked on now.
+      if (studioOpen) {
+        bench.refreshNames().catch(() => undefined);
+      }
+    },
     dispose: () => {
       bench.stop();
       disposePanes();

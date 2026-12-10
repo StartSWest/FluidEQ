@@ -9,6 +9,8 @@ import { FLUIDEQ_MAKER, openGalleryPage } from '../plus/plusNavigation';
 import { useTranslation } from '../utils/I18nContext';
 import ResizableMenu from '../widgets/ResizableMenu';
 import RichPick, { type IRichPickEntry } from '../widgets/RichPick';
+import recentProjects from './recentProjects';
+import StudioProjectPicture from './StudioProjectPicture';
 import StudioRenameProjectDialog from './StudioRenameProjectDialog';
 import SceneReviewBadge from '../plus/SceneReviewBadge';
 import { useStudioChat, type TStudioChatWork } from './chat/studioChatStore';
@@ -30,6 +32,8 @@ const GROUP_OFFICIAL = 'official';
 const GROUP_MEMBER = 'member';
 // Above every other group, whatever the pinned project's own.
 const GROUP_PINNED = 'pinned';
+// Under the pins: the member's own last worked on (`recentProjects.ts`).
+const GROUP_RECENT = 'recent';
 
 /** Where a project files in the list: the member's own first. */
 const groupOf = (project: IStudioProject) => {
@@ -48,6 +52,7 @@ const GLYPH_OF: Record<string, TCommunityGlyph> = {
 
 const GROUP_LABELS: Record<string, TranslationKey> = {
   [GROUP_PINNED]: 'studio.project.groupPinned',
+  [GROUP_RECENT]: 'studio.project.groupRecent',
   [GROUP_OWN]: 'studio.project.group',
   [GROUP_OFFICIAL]: 'studio.project.groupOfficial',
   [GROUP_MEMBER]: 'studio.project.groupMember',
@@ -181,15 +186,29 @@ export default function StudioProjects({
     // and then other members', so a project called "Aurora" of theirs is
     // never mistaken for somebody else's.
     // Pinned projects stand above all of it, newest pin first, under a
-    // heading of their own (`studioPins.ts`).
-    () =>
-      pinnedFirst(
+    // heading of their own (`studioPins.ts`); under them the ones last
+    // worked on, newest first (`recentProjects.ts`).
+    () => {
+      const pinned = new Set(pins.projects);
+      const recent = recentProjects(
+        state.projects.filter(
+          (project) =>
+            groupOf(project) === GROUP_OWN && !pinned.has(project.id),
+        ),
+      );
+      const groupIn = (project: IStudioProject) => {
+        if (pinned.has(project.id)) {
+          return GROUP_PINNED;
+        }
+        return recent.includes(project.id) ? GROUP_RECENT : groupOf(project);
+      };
+      return pinnedFirst(
         [...state.projects].sort(
           (a, b) =>
             GROUP_ORDER.indexOf(groupOf(a)) - GROUP_ORDER.indexOf(groupOf(b)) ||
             a.path.localeCompare(b.path),
         ),
-        pins.projects,
+        [...pins.projects, ...recent],
         (project) => project.id,
       ).map((project) => {
         const doing = work[project.id];
@@ -240,13 +259,12 @@ export default function StudioProjects({
             ? resolveSceneName({ names: project.names }, locale)
             : project.folderName,
           hint: project.path,
-          group: pins.projects.includes(project.id)
-            ? GROUP_PINNED
-            : groupOf(project),
+          group: groupIn(project),
           icon: (
-            <Glyph
-              name={GLYPH_OF[groupOf(project)] ?? 'folder'}
-              className="rich-pick__glyph"
+            <StudioProjectPicture
+              id={project.id}
+              pictureAt={project.pictureAt}
+              glyph={GLYPH_OF[groupOf(project)] ?? 'folder'}
             />
           ),
           // One box for the row's whole end: the row's grid has a single
@@ -263,7 +281,8 @@ export default function StudioProjects({
               }
             : {}),
         };
-      }),
+      });
+    },
     [state.projects, locale, work, t, releaseOf, pins.projects],
   );
   // Another scene's chat with news: one waiting on the member first, then a
@@ -313,6 +332,7 @@ export default function StudioProjects({
         }}
         groupLabel={(group) => t(GROUP_LABELS[group] ?? 'studio.project.group')}
         countGroups
+        opensAt="top"
         activeId={state.activeId ?? ''}
         onPick={pick}
         placeholder={t(

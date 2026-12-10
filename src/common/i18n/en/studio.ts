@@ -75,6 +75,7 @@ const studio = {
   'studio.project.groupOfficial': 'FluidEQ scenes to look inside',
   'studio.project.groupMember': 'Members’ scenes to look inside',
   'studio.project.groupPinned': 'Pinned',
+  'studio.project.groupRecent': 'Recent',
   'studio.pin.add': 'Pin to the top',
   'studio.pin.remove': 'Unpin',
   'studio.project.inspect': 'Look inside a FluidEQ scene…',

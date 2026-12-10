@@ -517,7 +517,45 @@ $studio-stage-floor: 148px;
   max-width: calc(100vw - 16px);
 
   .rich-pick__item {
-    padding-block: 6px;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 10px;
+    padding: 5px 8px 5px 6px;
+
+    &.has-trailing {
+      grid-template-columns: 56px minmax(0, 1fr) auto;
+    }
+  }
+}
+
+// What a project looks like, at the head of its row
+// (`StudioProjectPicture.tsx`): the frame is the row's from the start, with
+// the project's icon in it until its picture is read. A hairline over the
+// picture rather than a border round it, so a dark scene still has an edge on
+// a dark menu and the picture loses no pixel to it.
+.studio-projects__picture {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 56px;
+  height: 32px;
+  border-radius: $radius-xs;
+  background: color-mix(in srgb, $ink 6%, transparent);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid color-mix(in srgb, $ink 14%, transparent);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 }
 
@@ -593,6 +631,15 @@ $studio-stage-floor: 148px;
       gap: 8px;
       min-width: 0;
       @include truncate;
+    }
+
+    // The open project's own picture, the height of the name beside it.
+    > .studio-projects__picture {
+      display: grid;
+      flex: 0 0 auto;
+      width: 32px;
+      height: 18px;
+      border-radius: 3px;
     }
   }
 }
