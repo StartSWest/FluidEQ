@@ -37,6 +37,11 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   for the same preset. Update, beside Save on the DSP bar, puts a changed
   preset of your own into the preset itself; FluidEQ's own presets are
   never changed.
+- **Use your own AI.** A switch in the chat's pane opens the same tools to
+  an AI assistant of your own - Claude Code, Codex or any that speaks MCP -
+  over a connection you copy once. It reads your sound, measures your
+  songs, puts drafts on and keeps presets as the chat does, on this
+  computer only and behind your key.
 - **Free, on your own Claude Code.** It runs on your own Claude Code,
   signed in, as the Studio's chat does. Only numbers about your music reach
   the assistant, never the audio. Under Equalizer APO only the curve part
