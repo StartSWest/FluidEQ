@@ -178,12 +178,19 @@ const AppContent = () => {
   // away, so it comes back already showing it.
   const { mode: windowMode } = useWindowMode();
 
+  const { showsGraph, setActiveTabGraphVisibility, showGraphOn } = useTabGraph({
+    activeWorkspaceTab,
+    graphView,
+    isGraphViewOn,
+  });
+
   // Every page the rest of the window asks for, and the amp's way back onto
   // one: from the amp, the page loaded, chosen, and the app back on it.
   const openPageFromPlayer = useShellPageRequests({
     windowMode,
     selectTopWorkspaceTab,
     lastEqTab,
+    showGraphOn,
   });
   usePerformanceContext(activeWorkspaceTab, windowMode);
   /**
@@ -259,12 +266,6 @@ const AppContent = () => {
   const isEqReachingSound = eqReachesSound(isEngineUsable, isEngineOnOutput);
 
   const karaokeBackground = useKaraokeBackgroundChoice();
-
-  const { showsGraph, setActiveTabGraphVisibility, showGraphOn } = useTabGraph({
-    activeWorkspaceTab,
-    graphView,
-    isGraphViewOn,
-  });
 
   // The announcement of new scenes plays its first one on the EQ page's
   // graph (`SceneAnnouncementDialog`), as the gallery's own button does.

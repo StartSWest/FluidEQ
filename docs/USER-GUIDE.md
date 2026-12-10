@@ -586,7 +586,7 @@ The DSP rack is a chain of studio stages. Under the FluidEQ Engine it processes 
 3. The Normalizer stands apart from the chains: picking a chain never changes it.
 4. Compare with a stage off at a similar volume. Isolate, where a stage has it, plays only what that stage changes. Ctrl-click a dial to put it back.
 5. Save keeps the whole rack as a chain of your own; Export and Import carry it to another computer, and Reset puts the chain back as it was.
-6. All channels runs the rack on every channel of a surround output; the switch beside it turns the whole rack on or off.
+6. All channels runs the rack on every channel of a surround output; the switch beside it turns the whole rack on or off, and the preset’s Curve with it.
 7. Dynamics, De-esser, Denoise, the Room and Crossfade have chapters of their own. The Game filter is on the Gaming Lab; while a game’s own sound is on, this page rests so nothing here can overwrite it.
 8. The Curve, just before the Equaliser, is the preset’s tone: drag its dots, Add band, Start from another curve, or set its Strength. A dot on the rail marks each stage changed since the chain was picked. The Normalizer, Crossfade and Master stay as you set them, even while a song or an album lends its own rack.
 

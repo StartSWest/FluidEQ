@@ -32,7 +32,7 @@ import {
   type IPresetWords,
 } from './presetSearch';
 import useFavouriteEdits from './useFavouriteEdits';
-import openEqPresetTab from '../../eq/openEqPresetTab';
+import openPresetTab from '../../eq/openPresetTab';
 import {
   ensurePeople,
   featuredOf,
@@ -225,7 +225,7 @@ const usePresetBrowse = (
     // puts the listener's sound back when it is left.
     if (isPeopleId(id)) {
       askPeopleTry(id);
-      openEqPresetTab();
+      openPresetTab();
       return;
     }
     // The one playing is already playing: the press only closes the list.

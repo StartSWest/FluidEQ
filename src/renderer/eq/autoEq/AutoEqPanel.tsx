@@ -21,7 +21,7 @@ import { useSongSoundIndex } from '../../audio/songSoundIndex';
 import songSoundPresetName from '../../components/songSoundPresetName';
 import { countText } from '../../library/libraryFormat';
 import type { TAutoEqButton } from './useAutoEqButton';
-import openEqPresetTab from '../openEqPresetTab';
+import openPresetTab from '../openPresetTab';
 import AutoEqNowPlaying from './AutoEqNowPlaying';
 import AutoEqSmartPart from './AutoEqSmartPart';
 import AutoEqManage, { type TManageTab } from './AutoEqManage';
@@ -179,7 +179,7 @@ const AutoEqPanel = ({ button }: { button: TAutoEqButton }) => {
         back={backTo}
         onShowPreset={(presetId) => {
           button.setIsOpen(false);
-          openEqPresetTab(presetId);
+          openPresetTab(presetId);
         }}
       />
       <AutoEqPart

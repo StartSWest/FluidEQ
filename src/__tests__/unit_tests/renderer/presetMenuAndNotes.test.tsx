@@ -28,7 +28,7 @@ import { applyDspSettings, readDspSettings } from 'renderer/dsp/store';
 import EqPresetTab from 'renderer/eq/EqPresetTab';
 import AutoEqNowPlaying from 'renderer/eq/autoEq/AutoEqNowPlaying';
 import { setEqPresetQuery, useEqPresetToShow } from 'renderer/eq/eqLayerTab';
-import openEqPresetTab from 'renderer/eq/openEqPresetTab';
+import openPresetTab from 'renderer/eq/openPresetTab';
 import OwnPresetTile from 'renderer/eq/ownPresets/OwnPresetTile';
 import { FactoryPresetNotes } from 'renderer/eq/presetCard/PresetNotes';
 import PresetTile from 'renderer/eq/presetCard/PresetTile';
@@ -284,7 +284,7 @@ describe('Auto EQ’s song card', () => {
 
   it('opens the Preset tab on the preset it names', () => {
     render(
-      <AutoEqNowPlaying now={now('movie')} onShowPreset={openEqPresetTab} />,
+      <AutoEqNowPlaying now={now('movie')} onShowPreset={openPresetTab} />,
     );
     fireEvent.click(
       screen.getByRole('button', { name: new RegExp(classic.name) }),
@@ -305,7 +305,7 @@ describe('Auto EQ’s song card', () => {
   });
 
   it('follows a preset played after it, not the one it was asked for', () => {
-    act(() => openEqPresetTab('movie'));
+    act(() => openPresetTab('movie'));
     render(<EqPresetTab />);
     expect(notesName()).toBe(classic.name);
     const other = document.querySelector<HTMLElement>(
@@ -325,7 +325,7 @@ describe('Auto EQ’s song card', () => {
   it('lets the shown preset go once another starts playing elsewhere', () => {
     const before = readDspSettings();
     try {
-      act(() => openEqPresetTab('movie'));
+      act(() => openPresetTab('movie'));
       render(<EqPresetTab />);
       expect(notesName()).toBe(classic.name);
       // Speech put on from somewhere else: the titlebar's plate, a song.
@@ -339,7 +339,7 @@ describe('Auto EQ’s song card', () => {
   });
 
   it('spends the ask once the tab has taken it', () => {
-    act(() => openEqPresetTab('pop'));
+    act(() => openPresetTab('pop'));
     const { unmount } = render(<EqPresetTab />);
     unmount();
     const Probe = () => <span>{useEqPresetToShow() ?? 'nothing'}</span>;

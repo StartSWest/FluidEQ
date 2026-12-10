@@ -21,7 +21,7 @@ import {
   updateUserDspPreset,
 } from '../../dsp/userDspPresets';
 import { useFluidEqLayers } from '../../utils/FluidEqContext';
-import { setEqLayerTab } from '../eqLayerTab';
+import openPresetTab from '../openPresetTab';
 import { flatCurve } from './presetEditBands';
 import { settleDraftCurve } from './draftCurveSend';
 import { openPresetEditPage } from './presetEditPages';
@@ -110,8 +110,7 @@ const usePresetEditActions = () => {
 
   const finish = () => {
     endPresetEditSession();
-    setEqLayerTab('preset');
-    openPresetEditPage('eq');
+    openPresetTab();
   };
 
   /** Everything as it was before the session; nothing kept. */

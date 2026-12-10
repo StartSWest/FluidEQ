@@ -5,14 +5,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 /**
- * Asked of the shell by a preset being edited: it opens on the DSP page,
- * where its curve and rack are edited, and Save and Discard go back to the EQ
- * page's Preset tab. The shell owns which page is open, and the session has
- * no other way to reach it (`gamingLabEvents.ts` is the same ask).
+ * Asked of the shell, which owns which page is open: the DSP page, where a
+ * preset's curve and rack are edited, or that page with its graph's card on
+ * screen, on whose Preset tab the presets are (`openPresetTab.ts`) and where
+ * Save and Discard leave a preset that was being edited.
+ * (`gamingLabEvents.ts` is the same ask.)
  */
 export const OPEN_PRESET_EDIT_PAGE_EVENT = 'fluideq-open-preset-edit-page';
 
-export type TPresetEditPage = 'eq' | 'dsp';
+export type TPresetEditPage = 'dsp' | 'presets';
 
 export const openPresetEditPage = (page: TPresetEditPage): void => {
   window.dispatchEvent(
@@ -24,5 +25,5 @@ export const openPresetEditPage = (page: TPresetEditPage): void => {
 
 export const presetEditPageOf = (event: Event): TPresetEditPage | undefined => {
   const { detail } = event as CustomEvent<unknown>;
-  return detail === 'eq' || detail === 'dsp' ? detail : undefined;
+  return detail === 'dsp' || detail === 'presets' ? detail : undefined;
 };

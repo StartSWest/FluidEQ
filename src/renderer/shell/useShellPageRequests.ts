@@ -21,6 +21,7 @@ import {
 import { OPEN_GAMING_LAB_EVENT } from '../games/gamingLabEvents';
 import type { TPlayerPage } from '../player/PlayerTitleStrip';
 import { setWindowMode } from '../player/windowModeStore';
+import { exitGraphFullScreen } from '../utils/graphStyle';
 import { reportError } from '../utils/logger';
 import { preloadTab } from '../workspacePages';
 import type { TWorkspaceTab } from '../workspaceTabs';
@@ -30,6 +31,8 @@ interface IShellPageRequests {
   selectTopWorkspaceTab: (tab: TWorkspaceTab) => void;
   /** The EQ group's page the listener was last on: the amp's EQ goes there. */
   lastEqTab: TWorkspaceTab;
+  /** Puts a page's graph on, whichever page is open (`useTabGraph`). */
+  showGraphOn: (tab: TWorkspaceTab) => void;
 }
 
 /**
@@ -44,13 +47,14 @@ interface IShellPageRequests {
  * amp's own way out — the page loaded first, chosen, and then the window
  * back to the full app, so it comes back already showing that page rather
  * than the one it was left on and then changing. Whatever the ask set up
- * beforehand (the EQ page's Preset tab and the preset on it, a Forum draft)
+ * beforehand (the graph card's Preset tab and the preset on it, a Forum draft)
  * is held in its store until the page takes it.
  */
 const useShellPageRequests = ({
   windowMode,
   selectTopWorkspaceTab,
   lastEqTab,
+  showGraphOn,
 }: IShellPageRequests) => {
   const showTabFromAmp = useCallback(
     (tab: TWorkspaceTab) => {
@@ -102,19 +106,26 @@ const useShellPageRequests = ({
     return () => window.removeEventListener(OPEN_AUTO_EQ_EVENT, open);
   }, [isAmp, selectTopWorkspaceTab]);
 
-  // Asked for the EQ page's Preset tab (Auto EQ's song card, the titlebar's
-  // preset plate) and by a preset being edited: its curve on the EQ page,
-  // its rack on the DSP page (`presetEditPages.ts`).
+  // Asked by a preset being edited, whose curve and rack are on the DSP
+  // page, and for the presets (Auto EQ's song card, the titlebar's preset
+  // plate): the same page with its graph's card on screen, out of any larger
+  // mode, since the Preset tab asked for is that card's
+  // (`openPresetTab.ts`).
   useEffect(() => {
     const open = (event: Event) => {
       const page = presetEditPageOf(event);
-      if (page) {
-        showTab(page);
+      if (!page) {
+        return;
       }
+      if (page === 'presets') {
+        exitGraphFullScreen();
+        showGraphOn('dsp');
+      }
+      showTab('dsp');
     };
     window.addEventListener(OPEN_PRESET_EDIT_PAGE_EVENT, open);
     return () => window.removeEventListener(OPEN_PRESET_EDIT_PAGE_EVENT, open);
-  }, [showTab]);
+  }, [showGraphOn, showTab]);
 
   // Asked by a preset's Share: the Forum, on the topic it wrote
   // (`presetTopic.ts`).

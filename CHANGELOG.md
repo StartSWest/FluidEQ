@@ -80,6 +80,13 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   page, and tabs along its top open Your EQ, Preset and Tone in the graph's
   place: move a band, pick a preset or turn the Tone without leaving the DSP
   page, the Library or any other. Each page remembers its tab.
+- **Every way to the presets leads to one place.** A preset's name in Auto
+  EQ's card, the title bar's preset list and a preset being edited all end
+  on the DSP page with its graph on and the Preset tab open, so a preset's
+  list and its rack are on one screen.
+- **The DSP switch turns off the whole preset.** Off, it takes the preset's
+  Curve with the rack, and On brings both back; a Curve you had switched
+  off yourself stays off.
 
 #### Gaming Lab
 

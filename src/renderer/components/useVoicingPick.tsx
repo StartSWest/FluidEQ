@@ -26,7 +26,7 @@ import { useFluidEqLayers } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
 import { useKnownAudioEngineStatus } from '../utils/useAudioEngineStatus';
 import type { IRichPickEntry, IRichPickFavourites } from '../widgets/RichPick';
-import openEqPresetTab from '../eq/openEqPresetTab';
+import openPresetTab from '../eq/openPresetTab';
 import {
   ensurePeople,
   featuredOf,
@@ -264,7 +264,7 @@ const useVoicingPick = () => {
     apply: (id: string) => {
       if (isPeopleId(id)) {
         askPeopleTry(id);
-        openEqPresetTab();
+        openPresetTab();
         return Promise.resolve();
       }
       return apply(id);

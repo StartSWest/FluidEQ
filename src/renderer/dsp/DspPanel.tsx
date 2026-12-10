@@ -25,6 +25,7 @@ import OutputEditingNotice from '../OutputEditingNotice';
 import { rackSuspension, useRackGate } from './rackPlacement';
 import { TDspSection } from './sections';
 import { useDspRail, useOpenSectionRequests } from './useDspRail';
+import useRackPower from './useRackPower';
 import { useTranslation } from '../utils/I18nContext';
 import { useOutputEditor } from '../utils/outputEditor';
 import {
@@ -273,8 +274,9 @@ const DspPanel = ({
   const [section, setSection] = useState<TDspSection>(() =>
     readOpenDspSection('normalizer'),
   );
-  // The Curve is a curve in the main EQ, heard with the rack off and under
-  // Equalizer APO alike (`presetCurve.ts`), so its page is never inert.
+  // The Curve is a curve in the main EQ, with a switch of its own that works
+  // with the rack off and under Equalizer APO alike (`presetCurve.ts`), so
+  // its page is never inert.
   let isStageDisabled = !areControlsUsable;
   if (section === 'curve') {
     isStageDisabled = false;
@@ -352,6 +354,7 @@ const DspPanel = ({
   // click on the rail lets it go.
   useOpenSectionRequests(selectSection);
   const rows = useDspRail(settings, patch, onCommit);
+  const togglePower = useRackPower(settings, patch, onCommit);
 
   return (
     // THE LIBRARY'S LAYOUT (Ivan, 2026-11-19: "que luzca como la librería
@@ -412,10 +415,7 @@ const DspPanel = ({
               });
               onCommit();
             }}
-            onTogglePower={() => {
-              patch({ enabled: !settings.enabled }, true);
-              onCommit();
-            }}
+            onTogglePower={togglePower}
           />
         </div>
       </header>

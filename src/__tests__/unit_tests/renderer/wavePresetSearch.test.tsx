@@ -32,7 +32,7 @@ const mockStatus = {
 jest.mock('renderer/utils/useAudioEngineStatus', () => ({
   useKnownAudioEngineStatus: () => mockStatus,
 }));
-jest.mock('renderer/eq/openEqPresetTab', () => jest.fn());
+jest.mock('renderer/eq/openPresetTab', () => jest.fn());
 // The head's curve reads how the graph draws the Preset layer, which asks
 // main for the treble choice and the output's rate; with no bridge here it
 // is drawn as before either is known, as the window does too.

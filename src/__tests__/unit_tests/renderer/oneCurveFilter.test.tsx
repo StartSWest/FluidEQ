@@ -190,7 +190,7 @@ describe('the rail’s mark on a changed filter', () => {
 describe('a copy of a preset, edited on the DSP page alone', () => {
   afterEach(() => endPresetEditSession());
 
-  it('opens on the DSP page’s Curve, and Save or Discard ends on the EQ page', async () => {
+  it('opens on the DSP page’s Curve, and Save or Discard ends on the presets beside it', async () => {
     const opened: string[] = [];
     const onSection = (event: Event) =>
       opened.push(`section:${dspSectionOf(event) ?? '?'}`);
@@ -215,13 +215,13 @@ describe('a copy of a preset, edited on the DSP page alone', () => {
       });
       expect(opened).toEqual(['section:curve', 'page:dsp']);
       expect(readPresetEditSession()?.name).toBe('Mine');
-      // Nothing ever sends the session to the EQ page while it is open.
-      expect(opened).not.toContain('page:eq');
+      // Nothing sends it anywhere else while it is open.
+      expect(opened).toHaveLength(2);
       await act(async () => {
         await result.current.discard();
       });
       expect(readPresetEditSession()).toBeUndefined();
-      expect(opened[opened.length - 1]).toBe('page:eq');
+      expect(opened[opened.length - 1]).toBe('page:presets');
     } finally {
       window.removeEventListener(OPEN_DSP_SECTION_EVENT, onSection);
       window.removeEventListener(OPEN_PRESET_EDIT_PAGE_EVENT, onPage);
