@@ -135,6 +135,8 @@ const soundChat = {
   'soundChat.own.title': 'Usa tu propia IA',
   'soundChat.own.body':
     'Abre las herramientas de sonido de FluidEQ a un asistente de IA tuyo: lee tu sonido, mide tus canciones, pone borradores y guarda presets, como este chat. Solo en este equipo y con tu clave; números sobre tu música, nunca el audio.',
+  'soundChat.own.paste':
+    'Pega esto en un chat con tu IA. Le dice para qué sirven las herramientas y cómo conectarse; abre una sesión nueva cuando lo haya hecho.',
 } as const;
 
 export default soundChat;

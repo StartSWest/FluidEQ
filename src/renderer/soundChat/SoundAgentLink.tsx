@@ -5,14 +5,13 @@ import type { IStudioAgentDoor } from '../../common/studioAgent';
 import Glyph from '../community/Glyph';
 import {
   AGENT_ASSISTANTS,
-  agentSetup,
-  shownAgentSetup,
   type TAgentAssistant,
 } from '../studio/studioAgentSetup';
 import { selectAll, useStudioCopy } from '../studio/useStudioCopy';
 import { useTranslation } from '../utils/I18nContext';
 import Switch from '../widgets/Switch';
 import '../styles/StudioMaker.scss';
+import { shownSoundAgentMessage, soundAgentMessage } from './soundAgentSetup';
 
 /**
  * "Use your own AI", in Tune with AI's pane: the switch that opens FluidEQ's
@@ -30,12 +29,6 @@ const NAMES = {
   claude: 'studio.agent.claude',
   codex: 'studio.agent.codex',
   other: 'studio.agent.other',
-} as const;
-
-const HINTS = {
-  claude: 'studio.agent.claudeHint',
-  codex: 'studio.agent.codexHint',
-  other: 'studio.agent.otherHint',
 } as const;
 
 const bridge = () => window.electron?.ipcRenderer;
@@ -80,7 +73,8 @@ export default function SoundAgentLink() {
 
   const url = door?.open ? door.url : undefined;
   const key = door?.open ? door.key : undefined;
-  const setup = url && key ? agentSetup(assistant, url, key, SERVER_NAME) : '';
+  const setup =
+    url && key ? soundAgentMessage(assistant, url, key, SERVER_NAME) : '';
   const copy = useStudioCopy(setup, setupRef);
   // Refused, the whole setup is shown and selected, so Ctrl+C has it all.
   useEffect(() => {
@@ -150,9 +144,9 @@ export default function SoundAgentLink() {
           >
             {copy.refused
               ? setup
-              : shownAgentSetup(assistant, url, key, SERVER_NAME)}
+              : shownSoundAgentMessage(assistant, url, key, SERVER_NAME)}
           </pre>
-          <span className="studio-agent__hint">{t(HINTS[assistant])}</span>
+          <span className="studio-agent__hint">{t('soundChat.own.paste')}</span>
           <div className="studio-maker__row">
             <button type="button" className="button small" onClick={copy.copy}>
               <Glyph name={copy.done ? 'check' : 'copy'} />

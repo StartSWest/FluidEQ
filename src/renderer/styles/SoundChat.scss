@@ -121,7 +121,12 @@ $sound-chat-page-min: 560px;
   padding: 12px;
   overflow-y: auto;
 
+  // A message for the assistant, a screen long: it scrolls in its own box
+  // so the keys under it stay in sight.
   .studio-agent__code {
+    @include slim-scrollbar;
+    max-height: 220px;
+    overflow-y: auto;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
   }

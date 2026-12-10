@@ -22,6 +22,7 @@ import {
   useLiveSongSound,
   useSongSoundParts,
 } from '../audio/songSoundSession';
+import { SAVED_GROUP } from '../dsp/presetPickEntries';
 import useDspChainEntries from '../dsp/useDspChainEntries';
 import { pickLibrarySongSounds, setAlbumSound } from '../utils/songSoundApi';
 import { countText } from './libraryFormat';
@@ -190,7 +191,14 @@ const LibrarySoundMenu = ({
     // The app's one smart search (`common/searchText.ts`): punctuation and
     // spaces folded, so "jpop" finds J-pop (Ivan, 2026-12-08).
     const isFound = searchMatcher(search);
-    const shown = entries.filter((entry) => isFound(entry.name));
+    // The listener's own presets first, under None (Ivan, 2026-12-10:
+    // "show yours list first"): a preset tuned for this album is the one
+    // looked for here, and it stood under every favourite and classic.
+    const found = entries.filter((entry) => isFound(entry.name));
+    const rank = (group: string) => ['', SAVED_GROUP].indexOf(group) + 1 || 3;
+    const shown = [1, 2, 3].flatMap((place) =>
+      found.filter((entry) => rank(entry.group) === place),
+    );
     const shownEqs = [...eqs]
       .filter((eq) => isFound(eq.name))
       .sort((a, b) => b.updatedAt - a.updatedAt);

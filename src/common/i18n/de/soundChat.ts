@@ -139,6 +139,8 @@ const soundChat = {
   'soundChat.own.title': 'Eigene KI verwenden',
   'soundChat.own.body':
     'Öffnet die Klangwerkzeuge von FluidEQ für einen eigenen KI-Assistenten: Er liest Ihren Klang, misst Ihre Songs, legt Entwürfe auf und behält Presets, wie dieser Chat. Nur auf diesem Computer und hinter Ihrem Schlüssel; Zahlen zu Ihrer Musik, nie das Audio.',
+  'soundChat.own.paste':
+    'Fügen Sie dies in einen Chat mit Ihrer KI ein. Es sagt ihr, wozu die Werkzeuge dienen und wie sie sich verbindet; starten Sie danach eine neue Sitzung.',
 } as const;
 
 export default soundChat;

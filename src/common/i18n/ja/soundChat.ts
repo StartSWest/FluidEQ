@@ -135,6 +135,8 @@ const soundChat = {
   'soundChat.own.title': '自分の AI を使う',
   'soundChat.own.body':
     'FluidEQ のサウンドツールを自分の AI アシスタントに開きます。このチャットと同じように、音を読み取り、曲を測定し、下書きをかけ、プリセットを保存します。このコンピューター上だけで、あなたのキーが必要です。届くのは音楽に関する数値だけで、音声は届きません。',
+  'soundChat.own.paste':
+    'これを自分の AI とのチャットに貼り付けてください。ツールの用途と接続方法が書かれています。接続が済んだら新しいセッションを始めてください。',
 } as const;
 
 export default soundChat;
