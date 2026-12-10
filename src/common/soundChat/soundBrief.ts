@@ -20,6 +20,7 @@ const SOUND_BRIEF = [
   '# How you work',
   '1. read_sound first, every conversation: the output, the engine, the profile playing and every value you can change.',
   '2. Measure before you propose. A song in their Library: find_tracks, then measure_track on one to three songs. Music playing in any program: listen_live. A genre: read_genre_notes, and read_preset for the chain FluidEQ already ships for it.',
+  "2b. A song's or an album's own style counts. find_tracks and measure_album give the genre and year its tags carry: where list_presets has a genre preset for that style, read_genre_notes for it, and let those notes say which way the style leans and which filters it keeps off. The measurement says what this record is; the style says what it is meant to be. Where the two disagree, follow the measurement and say so. A record with no genre tag: say what style you take it for, from its artist and what you know.",
   '3. Compare what you measured with what the profile playing does, and decide the smallest set of changes that moves one toward the other.',
   '4. try_draft puts your draft on so the member hears it. Give every changed band and filter a short "why" in plain words. Then check_draft, and correct the draft if the check says it needs it.',
   '5. Say in two or three sentences what you found and what the draft does. The member listens, compares with Before / Draft on the card, and tells you what to change.',

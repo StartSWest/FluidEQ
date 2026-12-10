@@ -48,6 +48,35 @@ export interface ISoundAlbumToolDeps {
   failed(reason: string): IMcpToolResult;
 }
 
+/**
+ * What the album's own tags call it: its genres, the commonest first, and
+ * its years (Ivan, 2026-12-10: "is the agent considering album style or
+ * genre to tune?"). Every song's tags, not only the measured ones': the
+ * style is the record's, and a tag costs nothing to read.
+ */
+export const albumTags = (
+  tracks: readonly ISoundTrack[],
+): { genres?: string[]; years?: number[] } => {
+  const counts = new Map<string, number>();
+  tracks.forEach((track) => {
+    const genre = track.genre?.trim();
+    if (genre) {
+      counts.set(genre, (counts.get(genre) ?? 0) + 1);
+    }
+  });
+  const genres = [...counts]
+    .sort((a, b) => b[1] - a[1])
+    .map(([genre]) => genre)
+    .slice(0, 4);
+  const years = [
+    ...new Set(tracks.flatMap((track) => (track.year ? [track.year] : []))),
+  ].sort((a, b) => a - b);
+  return {
+    ...(genres.length > 0 ? { genres } : {}),
+    ...(years.length > 0 ? { years: years.slice(0, 4) } : {}),
+  };
+};
+
 const createMeasureAlbum =
   ({
     album,
@@ -117,10 +146,11 @@ const createMeasureAlbum =
           spectrumDb: song.figures.spectrumDb,
         })),
         spread: albumSpread(songs.map((song) => song.figures)),
+        ...albumTags(found.tracks),
         ...(missed.length > 0 ? { couldNotMeasure: missed } : {}),
         ...(stopped ? { cancelled: true } : {}),
       },
-      note: `figures is the album as one sound: the mean of ${songs.length} of its ${found.tracks.length} songs, ${SOUND_ALBUM_SECONDS} s of each at most, and the true peak is the highest of them. FluidEQ chose the songs, from the album's quietest to its loudest, and measures ${SOUND_ALBUM_SONGS} at most for any album: tell the member which songs stood for it, and do not measure the rest one by one to get around the limit. spread says how far apart the songs are; past about 8 dB in a band, one preset is a compromise, and say so. spectrumDb holds 31 third-octave bands from 20 Hz to 20 kHz.`,
+      note: `figures is the album as one sound: the mean of ${songs.length} of its ${found.tracks.length} songs, ${SOUND_ALBUM_SECONDS} s of each at most, and the true peak is the highest of them. FluidEQ chose the songs, from the album's quietest to its loudest, and measures ${SOUND_ALBUM_SONGS} at most for any album: tell the member which songs stood for it, and do not measure the rest one by one to get around the limit. spread says how far apart the songs are; past about 8 dB in a band, one preset is a compromise, and say so. genres and years are the album's own tags, where it has them: the style the record was made in. spectrumDb holds 31 third-octave bands from 20 Hz to 20 kHz.`,
     });
   };
 

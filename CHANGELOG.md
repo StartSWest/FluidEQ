@@ -23,8 +23,10 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   the next one, and the pin "The output, as it sounds now" tunes whatever
   is playing; a listening that needs music pauses and asks for it. The
   album, artist and genre of the song playing are offered first when you
-  pin, and in the Library an album's Album sound menu has Tune with AI,
-  which opens the chat with that album already pinned.
+  pin, and in the Library a song's sound menu and an album's Album sound
+  menu have Tune with AI, which opens the chat with that song or album
+  already pinned. The genre and year in a song's or album's tags count
+  too: the assistant reads FluidEQ's notes for that style.
 - **Heard beside your sound from before.** Compare the draft with the sound
   you had, then keep it as a preset of your own or go back. Each draft lists
   what it changed, and one checked on a song never peaks over -1 dBTP or

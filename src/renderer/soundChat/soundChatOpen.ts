@@ -19,6 +19,17 @@ export const tuneWithPin = (pin: ISoundPin): void => {
   window.dispatchEvent(new Event(OPEN_SOUND_CHAT_EVENT));
 };
 
+/** A Library song as the pin picker's own list would pin it. */
+export const songPinOf = (track: {
+  id: string;
+  title: string;
+  artist?: string;
+}): ISoundPin => ({
+  kind: 'library',
+  name: track.artist ? `${track.title} — ${track.artist}` : track.title,
+  id: track.id,
+});
+
 /** A Library album as the pin picker's own list would pin it. */
 export const albumPinOf = (album: {
   key: string;

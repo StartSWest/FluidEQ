@@ -28,7 +28,7 @@ import { countText } from './libraryFormat';
 import { eqNameOf, savedSoundName } from './librarySoundTag';
 import AutoEqMiniCurve from '../eq/autoEq/AutoEqMiniCurve';
 import LibrarySoundPartOff from './LibrarySoundPartOff';
-import { albumPinOf, tuneWithPin } from '../soundChat/soundChatOpen';
+import { albumPinOf, songPinOf, tuneWithPin } from '../soundChat/soundChatOpen';
 
 /** Which playing songs a kept pick reaches (`pickCovers`). */
 type TPickReach = (playing: ISongIdentity) => boolean;
@@ -351,6 +351,25 @@ const LibrarySoundMenu = ({
           </span>
         )}
       </button>
+      {isOne && (
+        <>
+          <div className="library-list__menu-rule" role="none" />
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              // Read from the Library itself, for the name the pin carries.
+              window.electron.ipcRenderer
+                .queryLibrary({ type: 'tracks', ids: [trackIds[0]] })
+                .then(([track]) => track && tuneWithPin(songPinOf(track)))
+                .catch(report);
+            }}
+          >
+            <MenuIcon name="sparkle" className="library-list__menu-icon" />
+            <span>{t('soundChat.title')}</span>
+          </button>
+        </>
+      )}
       {subject.kind === 'album' && (
         <>
           <div className="library-list__menu-rule" role="none" />
