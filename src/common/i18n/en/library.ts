@@ -420,7 +420,8 @@ const library = {
   'library.sound.ownSong': 'This song’s own',
   'library.sound.ownAlbum': 'This album’s own',
   'library.sound.ownGone':
-    'Tuned with filters this FluidEQ does not have, which do not play: {names}',
+    '{count} of its filters are not in this FluidEQ and do not play.',
+  'library.sound.ownDelete': 'Delete this preset',
   'library.sound.ownAdded':
     'This FluidEQ has {count} filters newer than this tuning. Tune it again to use them.',
 } as const;

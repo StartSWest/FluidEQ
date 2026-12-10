@@ -64,6 +64,18 @@ export interface IRecordPreset extends IUserDspPreset {
   stages: string[];
 }
 
+/**
+ * The rack's filters, by the names its settings keep them under: each is a
+ * part with settings of its own. The rack's plain values beside them - on
+ * or off, its name, game mode - are not filters and are not counted.
+ */
+export const rackStages = (settings: unknown): string[] =>
+  typeof settings === 'object' && settings !== null
+    ? Object.entries(settings)
+        .filter(([, part]) => typeof part === 'object' && part !== null)
+        .map(([stage]) => stage)
+    : [];
+
 export const isRecordPresetId = (id: string | undefined): boolean =>
   id !== undefined && id.startsWith(RECORD_PRESET_PREFIX);
 
@@ -111,9 +123,7 @@ export const readRecordPreset = (value: unknown): IRecordPreset | undefined => {
     return undefined;
   }
   const said = Array.isArray(value.stages) ? value.stages : undefined;
-  const stages = (
-    said ?? (isRecord(value.settings) ? Object.keys(value.settings) : [])
-  )
+  const stages = (said ?? rackStages(value.settings))
     .filter((stage): stage is string => typeof stage === 'string')
     .slice(0, 200);
   const { sharedId: _shared, forumPost: _post, ...own } = preset;
@@ -147,9 +157,11 @@ export interface IRecordPresetGaps {
 
 /** What a record's preset and this FluidEQ's rack do not share. */
 export const recordPresetGaps = (preset: IRecordPreset): IRecordPresetGaps => {
-  const now = Object.keys(preset.settings);
+  const now = rackStages(preset.settings);
   return {
-    gone: preset.stages.filter((stage) => !now.includes(stage)),
+    // Against every name the rack has, filter or not: a preset saved
+    // before only filters were listed names the rack's plain values too.
+    gone: preset.stages.filter((stage) => !(stage in preset.settings)),
     added: now.filter((stage) => !preset.stages.includes(stage)),
   };
 };

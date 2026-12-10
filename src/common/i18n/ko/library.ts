@@ -391,7 +391,8 @@ const library = {
   'library.sound.ownSong': '이 곡 전용',
   'library.sound.ownAlbum': '이 앨범 전용',
   'library.sound.ownGone':
-    '이 FluidEQ에 없는 필터로 조정되었으며 그 필터는 재생되지 않습니다: {names}',
+    '필터 중 {count}개는 이 FluidEQ에 없어 재생되지 않습니다.',
+  'library.sound.ownDelete': '이 프리셋 삭제',
   'library.sound.ownAdded':
     '이 FluidEQ에는 이 조정보다 새로운 필터가 {count}개 있습니다. 사용하려면 다시 조정하세요.',
 } satisfies Partial<Dictionary>;

@@ -372,8 +372,8 @@ const library = {
   // A song's or an album's own preset, first in its own list.
   'library.sound.ownSong': '這首歌自己的',
   'library.sound.ownAlbum': '這張專輯自己的',
-  'library.sound.ownGone':
-    '調音時用了這個 FluidEQ 沒有的濾波器，它們不會播放：{names}',
+  'library.sound.ownGone': '其中 {count} 個濾波器這個 FluidEQ 沒有，不會播放。',
+  'library.sound.ownDelete': '刪除這個預設',
   'library.sound.ownAdded':
     '這個 FluidEQ 有 {count} 個比這次調音更新的濾波器。重新調音即可使用。',
 } satisfies Partial<Dictionary>;

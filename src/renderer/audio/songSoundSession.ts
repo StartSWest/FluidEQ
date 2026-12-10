@@ -31,6 +31,7 @@ import { readAutoEqParts, writeAutoEqParts } from './autoEqParts';
 import { dismissSongSoundNotice, showSongSoundNotice } from './songSoundNotice';
 import { linkedSoundFor, onLinkedSoundChange } from './linkedSongSound';
 import { adoptLinkedPreset } from '../dsp/linkedPresets';
+import withOwnRack from './songSoundOwnRack';
 import {
   type ISongSoundLookupNames,
   type ISongSoundNow,
@@ -245,8 +246,24 @@ const performEffects = (effects: TSongSoundEffect[]): Promise<void> => {
         // A chain a linked computer lent is made the listener's own first,
         // under the id it plays under, or the sound saved would name a
         // chain this computer forgets (`linkedPresets.ts`).
-        adoptLinkedPreset(effect.sound.presetId)
-          .then(() => saveSongSound(effect.identity, effect.sound))
+        // A rack with no name is kept as the song's own first, so the
+        // song carries its filters (`songSoundOwnRack.ts`); it is then put
+        // on as the song's saved sound, which is what it now is, so the
+        // rack playing names it and nothing reads as changed. Read at the
+        // press, before anything else of this step has touched the rack.
+        Promise.all([
+          withOwnRack(effect.identity, effect.sound),
+          adoptLinkedPreset(effect.sound.presetId),
+        ])
+          .then(([{ sound, ownsRack }]) =>
+            saveSongSound(effect.identity, sound).then(() =>
+              ownsRack
+                ? songSoundPicked(
+                    (playing) => playing.key === effect.identity.key,
+                  )
+                : undefined,
+            ),
+          )
           .catch((error: unknown) => {
             log.error('A song’s sound could not be saved', error);
           });

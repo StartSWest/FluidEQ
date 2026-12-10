@@ -21,6 +21,7 @@ import {
   RECORD_PRESETS_REMOVE,
   readRecordPreset,
   recordAlbumFileName,
+  rackStages,
   recordPresetGaps,
   recordPresetId,
   type IRecordOf,
@@ -45,7 +46,7 @@ const presetFor = (record: IRecordOf): IRecordPreset => ({
   name: record.name,
   settings,
   record,
-  stages: Object.keys(settings),
+  stages: rackStages(settings),
 });
 
 const set = (inLibrary = true) => {
@@ -96,7 +97,7 @@ describe("a record's own preset", () => {
       presetFor(songRecord),
     ) as IRecordPresetPut;
     expect(put.beside).toBe(true);
-    const beside = path.join(music, '02 Rolling star.fluideq.json');
+    const beside = path.join(music, '02 Rolling star.mp3.fluideq.json');
     expect(
       readRecordPreset(JSON.parse(fs.readFileSync(beside, 'utf8'))),
     ).toEqual(put.preset);
@@ -163,7 +164,7 @@ describe("a record's own preset", () => {
       RECORD_PRESETS_PUT,
       presetFor(songRecord),
     ) as IRecordPresetPut;
-    const beside = path.join(music, '02 Rolling star.fluideq.json');
+    const beside = path.join(music, '02 Rolling star.mp3.fluideq.json');
     // A file of that name that is not this preset is somebody's: it stays.
     fs.writeFileSync(beside, '{"mine":true}');
     expect(call(RECORD_PRESETS_REMOVE, put.preset.id)).toBe(true);

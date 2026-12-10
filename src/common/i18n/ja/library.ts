@@ -427,7 +427,8 @@ const library: Partial<Dictionary> = {
   'library.sound.ownSong': 'この曲専用',
   'library.sound.ownAlbum': 'このアルバム専用',
   'library.sound.ownGone':
-    'この FluidEQ にないフィルターで調整されており、それらは再生されません: {names}',
+    'フィルターのうち {count} 個はこの FluidEQ になく、再生されません。',
+  'library.sound.ownDelete': 'このプリセットを削除',
   'library.sound.ownAdded':
     'この FluidEQ には、この調整より新しいフィルターが {count} 個あります。使うには調整し直してください。',
 };

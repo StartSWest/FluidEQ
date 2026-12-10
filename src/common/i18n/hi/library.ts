@@ -423,7 +423,8 @@ const library: Partial<Dictionary> = {
   'library.sound.ownSong': 'इस गाने का अपना',
   'library.sound.ownAlbum': 'इस एल्बम का अपना',
   'library.sound.ownGone':
-    'ऐसे फ़िल्टरों के साथ ट्यून किया गया जो इस FluidEQ में नहीं हैं और नहीं बजते: {names}',
+    'इसके {count} फ़िल्टर इस FluidEQ में नहीं हैं और नहीं बजते।',
+  'library.sound.ownDelete': 'यह प्रीसेट हटाएँ',
   'library.sound.ownAdded':
     'इस FluidEQ में इस ट्यूनिंग से नए {count} फ़िल्टर हैं। उन्हें इस्तेमाल करने के लिए दोबारा ट्यून कीजिए।',
 };

@@ -148,7 +148,7 @@ describe('the presets beside a song', () => {
     const song = path.join(root, '02 Rolling star.mp3');
     fs.writeFileSync(song, 'x');
     fs.writeFileSync(
-      path.join(root, '02 Rolling star.fluideq.json'),
+      path.join(root, '02 Rolling star.mp3.fluideq.json'),
       '{"name":"mine","settings":{}}',
     );
     const here = computer(root, song, 'new-3');

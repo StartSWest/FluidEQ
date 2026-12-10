@@ -33,7 +33,11 @@ import {
   recordPresetGaps,
   type IRecordPreset,
 } from '../../common/recordPresets';
-import { recordPresetOf, useRecordPresetsVersion } from '../dsp/recordPresets';
+import {
+  recordPresetOf,
+  removeRecordPreset,
+  useRecordPresetsVersion,
+} from '../dsp/recordPresets';
 import LibrarySmartRow from './LibrarySmartRow';
 import LibraryTuneRow from './LibraryTuneRow';
 
@@ -260,7 +264,7 @@ const LibrarySoundMenu = ({
               {ownGaps && ownGaps.gone.length > 0 && (
                 <p className="library-sound-menu__current" role="note">
                   {t('library.sound.ownGone', {
-                    names: ownGaps.gone.join(', '),
+                    count: String(ownGaps.gone.length),
                   })}
                 </p>
               )}
@@ -271,6 +275,30 @@ const LibrarySoundMenu = ({
                   })}
                 </p>
               )}
+              {/* Gone from FluidEQ's folder and from beside the music, and
+                  with it the record's sound where that sound is this one:
+                  a sound naming a preset that is gone plays nothing. */}
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  const wasPlayed =
+                    (subject.kind === 'album' ? album : single)?.presetId ===
+                    own.id;
+                  const forgotten = wasPlayed
+                    ? (subject.kind === 'album'
+                        ? setAlbumOf(null)
+                        : setSongsOf(null)
+                      ).then(songSoundPicked)
+                    : Promise.resolve();
+                  forgotten
+                    .then(() => removeRecordPreset(own.id))
+                    .catch(report);
+                }}
+              >
+                <MenuIcon name="trash" className="library-list__menu-icon" />
+                <span>{t('library.sound.ownDelete')}</span>
+              </button>
             </div>
           )}
           {shownEqs.length > 0 && (

@@ -404,8 +404,8 @@ const library: Partial<Dictionary> = {
   // A song's or an album's own preset, first in its own list.
   'library.sound.ownSong': '这首歌自己的',
   'library.sound.ownAlbum': '这张专辑自己的',
-  'library.sound.ownGone':
-    '调音时用了这个 FluidEQ 没有的滤波器，它们不会播放：{names}',
+  'library.sound.ownGone': '其中 {count} 个滤波器这个 FluidEQ 没有，不会播放。',
+  'library.sound.ownDelete': '删除这个预设',
   'library.sound.ownAdded':
     '这个 FluidEQ 有 {count} 个比这次调音更新的滤波器。重新调音即可使用。',
 };

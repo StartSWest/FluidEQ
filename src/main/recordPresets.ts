@@ -75,9 +75,11 @@ export const recordFileBeside = (
   if (!track) {
     return undefined;
   }
-  const { dir, name } = path.parse(track.path);
+  // Under the song file's whole name, its ending included: `song.mp3` and
+  // `song.flac` in one folder are two songs, and shared one file.
+  const { dir, base } = path.parse(track.path);
   return record.kind === 'song'
-    ? path.join(dir, `${name}${RECORD_SONG_FILE_END}`)
+    ? path.join(dir, `${base}${RECORD_SONG_FILE_END}`)
     : path.join(dir, recordAlbumFileName(record.key));
 };
 
@@ -246,11 +248,11 @@ const registerRecordPresetsIpc = ({
     if (!track) {
       return [];
     }
-    const { dir, name } = path.parse(track.path);
+    const { dir, base } = path.parse(track.path);
     const album = albumKey(track);
     const beside: [string, IRecordOf][] = [
       [
-        path.join(dir, `${name}${RECORD_SONG_FILE_END}`),
+        path.join(dir, `${base}${RECORD_SONG_FILE_END}`),
         { kind: 'song', key: trackId, name: '' },
       ],
       [

@@ -435,7 +435,8 @@ const library: Partial<Dictionary> = {
   'library.sound.ownSong': 'El propio de esta canción',
   'library.sound.ownAlbum': 'El propio de este álbum',
   'library.sound.ownGone':
-    'Afinado con filtros que este FluidEQ no tiene y que no suenan: {names}',
+    '{count} de sus filtros no están en este FluidEQ y no suenan.',
+  'library.sound.ownDelete': 'Borrar este preset',
   'library.sound.ownAdded':
     'Este FluidEQ tiene {count} filtros más nuevos que este afinado. Vuelve a afinarlo para usarlos.',
 };

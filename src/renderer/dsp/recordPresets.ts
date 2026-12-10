@@ -7,6 +7,7 @@ import {
   portableDspCurve,
 } from '../../common/dsp/dspChainPresetFile';
 import {
+  rackStages,
   readRecordPresetList,
   recordPresetId,
   type IRecordOf,
@@ -94,7 +95,7 @@ export const putRecordPreset = async (
     settings: portable,
     ...(tone ? { curve: tone } : {}),
     record,
-    stages: Object.keys(portable),
+    stages: rackStages(portable),
   };
   const put = await bridge()?.putRecordPreset?.(preset);
   if (!put) {
