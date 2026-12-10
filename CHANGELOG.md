@@ -41,8 +41,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   preset of your own into the preset itself; FluidEQ's own presets are
   never changed.
 - **Use your own AI.** A switch in the chat's pane opens the same tools to
-  an AI assistant of your own - Claude Code, Codex or any that speaks MCP -
-  over a connection you copy once. It reads your sound, measures your
+  an AI assistant of your own, any that speaks MCP, over a connection you
+  copy once. It reads your sound, measures your
   songs, puts drafts on and keeps presets as the chat does, on this
   computer only and behind your key.
 - **Free, on your own Claude Code.** It runs on your own Claude Code,
