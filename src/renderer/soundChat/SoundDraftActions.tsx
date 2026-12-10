@@ -19,6 +19,17 @@ import {
   playSoundDraft,
   soundBefore,
 } from './soundSound';
+import { keepSoundDraftFor, soundKeepTarget } from './soundKeep';
+
+/** The record's own Keep, by its kind. */
+export const KEEP_WORD = {
+  song: 'soundChat.draft.keepSong',
+  album: 'soundChat.draft.keepAlbum',
+} as const;
+export const KEEP_HINT = {
+  song: 'soundChat.draft.keepSongHint',
+  album: 'soundChat.draft.keepAlbumHint',
+} as const;
 
 /**
  * What the member does with the draft playing, themselves, without asking
@@ -27,7 +38,10 @@ import {
  */
 export const useSoundDraftActions = () => {
   const layers = useFluidEqLayers();
-  const { kept, hearing, savedAs: saved } = useSoundChat();
+  const { kept, hearing, savedAs: saved, savedFor, pins } = useSoundChat();
+  // The record this conversation tunes, where it tunes one: Keep is then
+  // for that record first, and as a preset beside it (`soundKeep.ts`).
+  const target = soundKeepTarget(pins);
   const [working, setWorking] = useState(false);
 
   const run = (work: () => Promise<void>) => {
@@ -44,6 +58,24 @@ export const useSoundDraftActions = () => {
     hearing,
     working,
     saved,
+    savedFor,
+    target,
+    /** Kept as the pinned song's or album's own sound. */
+    keepForRecord: () => {
+      if (kept?.kind !== 'draft' || !target) {
+        return;
+      }
+      run(async () => {
+        const { name, keptFor } = await keepSoundDraftFor(
+          target,
+          kept.profile,
+          kept.before,
+          layers,
+        );
+        keepSoundPlaying(undefined);
+        noteSoundSaved(name, keptFor);
+      });
+    },
     /** Before or Draft, heard at once; the draft stays the chat's draft. */
     hear: (side: 'draft' | 'before') => {
       if (kept?.kind !== 'draft' || side === hearing) {
@@ -131,7 +163,8 @@ export function SoundDraftAgain({ profile }: { profile: ISoundProfile }) {
 /** Before / Draft, Bring back and Keep, on the card of the draft playing. */
 export default function SoundDraftActions() {
   const { t } = useTranslation();
-  const { hearing, working, hear, bringBack, keep } = useSoundDraftActions();
+  const { hearing, working, hear, bringBack, keep, keepForRecord, target } =
+    useSoundDraftActions();
   return (
     <div className="sound-card__actions">
       <div
@@ -169,16 +202,43 @@ export default function SoundDraftActions() {
       >
         <MenuIcon name="reset" />
       </button>
-      <button
-        type="button"
-        className="button small"
-        title={t('soundChat.draft.keepHint')}
-        disabled={working}
-        onClick={keep}
-      >
-        <MenuIcon name="save" />
-        {t('soundChat.draft.keep')}
-      </button>
+      {target ? (
+        <>
+          {/* For the record first; as a preset is its mark alone here, and
+              a worded key on the line over the chat. */}
+          <button
+            type="button"
+            className="button small subtle sound-card__mark"
+            aria-label={t('soundChat.draft.asPreset')}
+            title={t('soundChat.draft.keepHint')}
+            disabled={working}
+            onClick={keep}
+          >
+            <MenuIcon name="duplicate" />
+          </button>
+          <button
+            type="button"
+            className="button small"
+            title={t(KEEP_HINT[target.kind])}
+            disabled={working}
+            onClick={keepForRecord}
+          >
+            <MenuIcon name="save" />
+            {t(KEEP_WORD[target.kind])}
+          </button>
+        </>
+      ) : (
+        <button
+          type="button"
+          className="button small"
+          title={t('soundChat.draft.keepHint')}
+          disabled={working}
+          onClick={keep}
+        >
+          <MenuIcon name="save" />
+          {t('soundChat.draft.keep')}
+        </button>
+      )}
     </div>
   );
 }

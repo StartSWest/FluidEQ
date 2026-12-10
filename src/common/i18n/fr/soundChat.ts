@@ -149,6 +149,16 @@ const soundChat = {
     'Règle un préréglage pour cet album. Mesure-le, tiens compte de son style, mets un brouillon pour que je l’écoute et dis-moi ce que tu as changé.',
   'soundChat.start.song':
     'Règle un préréglage pour ce morceau. Mesure-le, tiens compte de son style, mets un brouillon pour que je l’écoute et dis-moi ce que tu as changé.',
+  // Keep, for the song or the album the conversation tunes.
+  'soundChat.draft.keepSong': 'Garder pour ce morceau',
+  'soundChat.draft.keepAlbum': 'Garder pour cet album',
+  'soundChat.draft.keepSongHint':
+    'Enregistre ce brouillon comme le son propre de ce morceau : il joue chaque fois que le morceau joue, puis votre son revient',
+  'soundChat.draft.keepAlbumHint':
+    'Enregistre ce brouillon comme le son propre de cet album : chaque morceau de l’album le joue, puis votre son revient',
+  'soundChat.draft.asPreset': 'En préréglage',
+  'soundChat.draft.keptSong': '{name} joue maintenant avec ce morceau',
+  'soundChat.draft.keptAlbum': '{name} joue maintenant avec cet album',
 } as const;
 
 export default soundChat;

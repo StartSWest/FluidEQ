@@ -143,6 +143,16 @@ const soundChat = {
     'इस एल्बम के लिए एक प्रीसेट ट्यून कीजिए। इसे मापिए, इसकी शैली का ध्यान रखिए, मेरे सुनने के लिए एक ड्राफ़्ट लगाइए और बताइए कि आपने क्या बदला।',
   'soundChat.start.song':
     'इस गाने के लिए एक प्रीसेट ट्यून कीजिए। इसे मापिए, इसकी शैली का ध्यान रखिए, मेरे सुनने के लिए एक ड्राफ़्ट लगाइए और बताइए कि आपने क्या बदला।',
+  // Keep, for the song or the album the conversation tunes.
+  'soundChat.draft.keepSong': 'इस गाने के लिए रखें',
+  'soundChat.draft.keepAlbum': 'इस एल्बम के लिए रखें',
+  'soundChat.draft.keepSongHint':
+    'इस ड्राफ़्ट को इस गाने की अपनी ध्वनि के रूप में सहेजता है: गाना बजते ही यह बजती है, और उसके बाद आपकी अपनी ध्वनि लौट आती है',
+  'soundChat.draft.keepAlbumHint':
+    'इस ड्राफ़्ट को इस एल्बम की अपनी ध्वनि के रूप में सहेजता है: एल्बम का हर गाना इसे बजाता है, और उसके बाद आपकी अपनी ध्वनि लौट आती है',
+  'soundChat.draft.asPreset': 'प्रीसेट के रूप में',
+  'soundChat.draft.keptSong': '{name} अब इस गाने के साथ बजता है',
+  'soundChat.draft.keptAlbum': '{name} अब इस एल्बम के साथ बजता है',
 } as const;
 
 export default soundChat;

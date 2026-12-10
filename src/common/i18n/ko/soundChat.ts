@@ -143,6 +143,16 @@ const soundChat = {
     '이 앨범에 맞는 프리셋을 조정해 주세요. 측정하고, 스타일을 고려해서, 들어 볼 수 있게 초안을 적용하고 무엇을 바꿨는지 알려 주세요.',
   'soundChat.start.song':
     '이 곡에 맞는 프리셋을 조정해 주세요. 측정하고, 스타일을 고려해서, 들어 볼 수 있게 초안을 적용하고 무엇을 바꿨는지 알려 주세요.',
+  // Keep, for the song or the album the conversation tunes.
+  'soundChat.draft.keepSong': '이 곡용으로 보관',
+  'soundChat.draft.keepAlbum': '이 앨범용으로 보관',
+  'soundChat.draft.keepSongHint':
+    '이 초안을 이 곡 전용 사운드로 저장합니다. 이 곡이 재생될 때마다 적용되고, 그 뒤에는 내 사운드로 돌아옵니다',
+  'soundChat.draft.keepAlbumHint':
+    '이 초안을 이 앨범 전용 사운드로 저장합니다. 앨범의 모든 곡에 적용되고, 그 뒤에는 내 사운드로 돌아옵니다',
+  'soundChat.draft.asPreset': '프리셋으로',
+  'soundChat.draft.keptSong': '{name}이(가) 이제 이 곡과 함께 재생됩니다',
+  'soundChat.draft.keptAlbum': '{name}이(가) 이제 이 앨범과 함께 재생됩니다',
 } as const;
 
 export default soundChat;

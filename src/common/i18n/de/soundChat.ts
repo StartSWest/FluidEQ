@@ -147,6 +147,16 @@ const soundChat = {
     'Stimme ein Preset für dieses Album ab. Miss es, berücksichtige seinen Stil, lege einen Entwurf zum Anhören auf und sag mir, was du geändert hast.',
   'soundChat.start.song':
     'Stimme ein Preset für diesen Titel ab. Miss ihn, berücksichtige seinen Stil, lege einen Entwurf zum Anhören auf und sag mir, was du geändert hast.',
+  // Keep, for the song or the album the conversation tunes.
+  'soundChat.draft.keepSong': 'Für diesen Titel behalten',
+  'soundChat.draft.keepAlbum': 'Für dieses Album behalten',
+  'soundChat.draft.keepSongHint':
+    'Speichert diesen Entwurf als eigenen Klang dieses Titels: Er spielt immer, wenn der Titel läuft, danach kehrt Ihr eigener Klang zurück',
+  'soundChat.draft.keepAlbumHint':
+    'Speichert diesen Entwurf als eigenen Klang dieses Albums: Jeder Titel des Albums spielt ihn, danach kehrt Ihr eigener Klang zurück',
+  'soundChat.draft.asPreset': 'Als Preset',
+  'soundChat.draft.keptSong': '{name} spielt jetzt mit diesem Titel',
+  'soundChat.draft.keptAlbum': '{name} spielt jetzt mit diesem Album',
 } as const;
 
 export default soundChat;

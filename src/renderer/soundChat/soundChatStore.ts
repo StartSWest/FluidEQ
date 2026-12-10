@@ -30,6 +30,8 @@ interface ISoundChatState {
   hearing: 'draft' | 'before';
   /** The name the last draft was saved under, until the next draft. */
   savedAs?: string;
+  /** The record it was kept for, where it was kept for one (`soundKeep.ts`). */
+  savedFor?: 'song' | 'album';
   /**
    * Asked for from another page with this reference: the chat follows the
    * record (`soundChatResume.ts`).
@@ -91,7 +93,7 @@ export const keepSoundPlaying = (
   kept: TSoundKept | undefined,
   tellMain = true,
 ) => {
-  const { kept: _was, savedAs: _saved, ...rest } = state;
+  const { kept: _was, savedAs: _saved, savedFor: _for, ...rest } = state;
   state = {
     ...rest,
     ...(kept ? { kept } : {}),
@@ -106,7 +108,14 @@ export const keepSoundPlaying = (
 };
 
 /** The draft was saved as a preset: said until another draft is put on. */
-export const noteSoundSaved = (savedAs: string) => set({ savedAs });
+export const noteSoundSaved = (
+  savedAs: string,
+  savedFor?: 'song' | 'album',
+) => {
+  const { savedFor: _was, ...rest } = state;
+  state = { ...rest, savedAs, ...(savedFor ? { savedFor } : {}) };
+  listeners.forEach((listener) => listener());
+};
 
 export const setSoundHearing = (hearing: 'draft' | 'before') =>
   set({ hearing });

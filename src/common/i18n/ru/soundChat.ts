@@ -144,6 +144,16 @@ const soundChat = {
     'Настрой пресет для этого альбома. Измерь его, учти его стиль, включи черновик, чтобы я послушал, и скажи, что ты изменил.',
   'soundChat.start.song':
     'Настрой пресет для этой песни. Измерь её, учти её стиль, включи черновик, чтобы я послушал, и скажи, что ты изменил.',
+  // Keep, for the song or the album the conversation tunes.
+  'soundChat.draft.keepSong': 'Оставить для этой песни',
+  'soundChat.draft.keepAlbum': 'Оставить для этого альбома',
+  'soundChat.draft.keepSongHint':
+    'Сохраняет черновик как собственный звук этой песни: он играет всякий раз, когда играет песня, а затем возвращается ваш звук',
+  'soundChat.draft.keepAlbumHint':
+    'Сохраняет черновик как собственный звук этого альбома: его играет каждая песня альбома, а затем возвращается ваш звук',
+  'soundChat.draft.asPreset': 'Как пресет',
+  'soundChat.draft.keptSong': '{name} теперь играет с этой песней',
+  'soundChat.draft.keptAlbum': '{name} теперь играет с этим альбомом',
 } as const;
 
 export default soundChat;

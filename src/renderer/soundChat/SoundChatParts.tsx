@@ -9,7 +9,18 @@ import {
 import { SOUND_PIN_KIND_ROWS } from './soundPinKinds';
 import { cancelSoundListening } from './SoundChatResponder';
 import { cancelSoundMeasure, useSoundChat } from './soundChatStore';
-import { useSoundDraftActions } from './SoundDraftActions';
+import {
+  KEEP_HINT,
+  KEEP_WORD,
+  useSoundDraftActions,
+} from './SoundDraftActions';
+
+/** What the line says once kept, by where it was kept. */
+const KEPT_WORD = {
+  preset: 'soundChat.draft.kept',
+  song: 'soundChat.draft.keptSong',
+  album: 'soundChat.draft.keptAlbum',
+} as const;
 
 /**
  * The line under the chat's head while a draft is kept: which of the two
@@ -18,12 +29,21 @@ import { useSoundDraftActions } from './SoundDraftActions';
  */
 export function SoundDraftLine() {
   const { t } = useTranslation();
-  const { kept, hearing, working, saved, bringBack, keep } =
-    useSoundDraftActions();
+  const {
+    kept,
+    hearing,
+    working,
+    saved,
+    savedFor,
+    target,
+    bringBack,
+    keep,
+    keepForRecord,
+  } = useSoundDraftActions();
   if (kept?.kind !== 'draft') {
     return saved ? (
       <p className="sound-chat__draft is-kept" role="status">
-        {t('soundChat.draft.kept', { name: saved })}
+        {t(KEPT_WORD[savedFor ?? 'preset'], { name: saved })}
       </p>
     ) : null;
   }
@@ -50,15 +70,38 @@ export function SoundDraftLine() {
       >
         {t('studioChat.bringBack')}
       </button>
-      <button
-        type="button"
-        className="button small"
-        title={t('soundChat.draft.keepHint')}
-        disabled={working}
-        onClick={keep}
-      >
-        {t('soundChat.draft.keep')}
-      </button>
+      {target ? (
+        <>
+          <button
+            type="button"
+            className="button small subtle"
+            title={t('soundChat.draft.keepHint')}
+            disabled={working}
+            onClick={keep}
+          >
+            {t('soundChat.draft.asPreset')}
+          </button>
+          <button
+            type="button"
+            className="button small"
+            title={t(KEEP_HINT[target.kind])}
+            disabled={working}
+            onClick={keepForRecord}
+          >
+            {t(KEEP_WORD[target.kind])}
+          </button>
+        </>
+      ) : (
+        <button
+          type="button"
+          className="button small"
+          title={t('soundChat.draft.keepHint')}
+          disabled={working}
+          onClick={keep}
+        >
+          {t('soundChat.draft.keep')}
+        </button>
+      )}
     </div>
   );
 }

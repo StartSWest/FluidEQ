@@ -141,6 +141,16 @@ const soundChat = {
     '为这张专辑调一个预设。先测量它，考虑它的风格，放上一个草稿让我听，并告诉我你改了什么。',
   'soundChat.start.song':
     '为这首歌调一个预设。先测量它，考虑它的风格，放上一个草稿让我听，并告诉我你改了什么。',
+  // Keep, for the song or the album the conversation tunes.
+  'soundChat.draft.keepSong': '为这首歌保留',
+  'soundChat.draft.keepAlbum': '为这张专辑保留',
+  'soundChat.draft.keepSongHint':
+    '把这个草稿存为这首歌自己的声音：这首歌播放时就用它，之后恢复你自己的声音',
+  'soundChat.draft.keepAlbumHint':
+    '把这个草稿存为这张专辑自己的声音：专辑里每首歌都用它，之后恢复你自己的声音',
+  'soundChat.draft.asPreset': '存为预设',
+  'soundChat.draft.keptSong': '{name} 现在随这首歌播放',
+  'soundChat.draft.keptAlbum': '{name} 现在随这张专辑播放',
 } as const;
 
 export default soundChat;

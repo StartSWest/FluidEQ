@@ -143,6 +143,16 @@ const soundChat = {
     'このアルバム用のプリセットを調整してください。測定し、スタイルを考慮して、試聴できる下書きを適用し、何を変えたか教えてください。',
   'soundChat.start.song':
     'この曲用のプリセットを調整してください。測定し、スタイルを考慮して、試聴できる下書きを適用し、何を変えたか教えてください。',
+  // Keep, for the song or the album the conversation tunes.
+  'soundChat.draft.keepSong': 'この曲用に保存',
+  'soundChat.draft.keepAlbum': 'このアルバム用に保存',
+  'soundChat.draft.keepSongHint':
+    'この下書きをこの曲専用のサウンドとして保存します。この曲の再生中だけ適用され、その後は元のサウンドに戻ります',
+  'soundChat.draft.keepAlbumHint':
+    'この下書きをこのアルバム専用のサウンドとして保存します。アルバムの全曲で適用され、その後は元のサウンドに戻ります',
+  'soundChat.draft.asPreset': 'プリセットとして',
+  'soundChat.draft.keptSong': '{name} はこの曲で再生されます',
+  'soundChat.draft.keptAlbum': '{name} はこのアルバムで再生されます',
 } as const;
 
 export default soundChat;

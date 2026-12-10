@@ -143,6 +143,16 @@ const soundChat = {
     'Afina un preset para este álbum. Mídelo, ten en cuenta su estilo, pon un borrador para que lo escuche y dime qué cambiaste.',
   'soundChat.start.song':
     'Afina un preset para esta canción. Mídela, ten en cuenta su estilo, pon un borrador para que lo escuche y dime qué cambiaste.',
+  // Keep, for the song or the album the conversation tunes.
+  'soundChat.draft.keepSong': 'Guardar para esta canción',
+  'soundChat.draft.keepAlbum': 'Guardar para este álbum',
+  'soundChat.draft.keepSongHint':
+    'Guarda este borrador como el sonido propio de esta canción: suena siempre que suene la canción, y después vuelve tu sonido',
+  'soundChat.draft.keepAlbumHint':
+    'Guarda este borrador como el sonido propio de este álbum: lo suenan todas sus canciones, y después vuelve tu sonido',
+  'soundChat.draft.asPreset': 'Como preset',
+  'soundChat.draft.keptSong': '{name} suena ahora con esta canción',
+  'soundChat.draft.keptAlbum': '{name} suena ahora con este álbum',
 } as const;
 
 export default soundChat;
