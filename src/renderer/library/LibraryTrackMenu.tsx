@@ -25,6 +25,7 @@ import { useTranslation } from '../utils/I18nContext';
 import { usePlaylists } from './PlaylistContext';
 import LibraryPlaylistPicker from './LibraryPlaylistPicker';
 import LibrarySoundMenu from './LibrarySoundMenu';
+import LibrarySmartRow from './LibrarySmartRow';
 import LibraryTuneRow from './LibraryTuneRow';
 import { canSendTrackToKaraoke, trackAsKaraokeFile } from './libraryToKaraoke';
 import { sendFilesToKaraoke } from './karaokeHandoff';
@@ -348,7 +349,13 @@ const LibraryTrackMenu = ({
             </span>
           </button>
           {(album || isOne) && (
-            <LibraryTuneRow record={album ?? trackIds[0]} onClose={onClose} />
+            <>
+              <LibrarySmartRow
+                record={album ?? trackIds[0]}
+                onClose={onClose}
+              />
+              <LibraryTuneRow record={album ?? trackIds[0]} onClose={onClose} />
+            </>
           )}
         </>
       )}

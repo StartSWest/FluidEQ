@@ -197,7 +197,13 @@ const sameSound = (a: ISoundProfile, b: ISoundProfile): boolean => {
   );
 };
 
-function DraftCard({ card }: { card: ISoundDraftCard }) {
+function DraftCard({
+  card,
+  actions,
+}: {
+  card: ISoundDraftCard;
+  actions: boolean;
+}) {
   const { t } = useTranslation();
   const { kept } = useSoundChat();
   // The draft that is the chat's now has Before, Draft and Keep; an earlier
@@ -261,19 +267,31 @@ function DraftCard({ card }: { card: ISoundDraftCard }) {
       {card.curveOnly && (
         <p className="sound-card__note">{t('soundChat.draft.curveOnly')}</p>
       )}
-      {playing && <SoundDraftActions />}
-      {!playing && card.profile && <SoundDraftAgain profile={card.profile} />}
+      {actions && playing && <SoundDraftActions />}
+      {actions && !playing && card.profile && (
+        <SoundDraftAgain profile={card.profile} />
+      )}
     </div>
   );
 }
 
-export default function SoundStepCard({ card }: { card: TSoundCard }) {
+export default function SoundStepCard({
+  card,
+  actions = true,
+}: {
+  card: TSoundCard;
+  /**
+   * Whether a draft's card carries its own keys. Smart EQ's pane keeps
+   * them at its foot, where a long card does not scroll them away.
+   */
+  actions?: boolean;
+}) {
   const { t } = useTranslation();
   if (card.card === 'measure') {
     return <MeasureCard card={card} />;
   }
   if (card.card === 'draft') {
-    return <DraftCard card={card} />;
+    return <DraftCard card={card} actions={actions} />;
   }
   return (
     <p className="sound-card is-kept" role="status">

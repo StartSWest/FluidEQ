@@ -41,6 +41,7 @@ import EngineKeySwitch from './components/EngineKeySwitch';
 import SceneDownloadsPausedNotice from './plus/SceneDownloadsPausedNotice';
 import RackFollowsEngine from './dsp/RackFollowsEngine';
 import SoundChatResponder from './soundChat/SoundChatResponder';
+import SmartEqRunner from './soundChat/SmartEqRunner';
 import useMainEditorWhile from './utils/useMainEditorWhile';
 import PresetToneFeed from './dsp/PresetToneFeed';
 import PresetEditLive from './eq/ownPresets/PresetEditLive';
@@ -781,6 +782,7 @@ const AppContent = () => {
               {/* The window's half of Tune with AI's tools: a reply goes on
                   while the member is on another page. */}
               <SoundChatResponder />
+              <SmartEqRunner />
               {/* And its curve, told to the rack's Maximizer from wherever the
                 curve changes: a preset, its chip, the EQ mode menu. */}
               <PresetToneFeed />

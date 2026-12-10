@@ -1,0 +1,243 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+
+// Smart EQ's side of the pane beside the DSP page
+// (`soundChat/SmartEqPane.tsx`). The pane, its head, its progress line and
+// its cards are Tune with AI's own (`SoundChat.scss`, `SoundCard.scss`);
+// here is only what that side adds: the two sides' switch, the record's
+// line, the steps, and the card of the style and the retouches. Laid out
+// for the pane's 320px first.
+
+// Who tunes, over both sides. The track takes the pane's width, so the two
+// words share it and neither is cut in a long language.
+.sound-chat__sides {
+  flex: none;
+  padding: 8px 12px 0;
+
+  .segmented {
+    display: flex;
+    width: 100%;
+  }
+
+  .segmented__option {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+// The way to Smart EQ from the chat's "no Claude Code" screen.
+.sound-chat__no-ai {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  margin: 0;
+  padding: 0 14px 12px;
+}
+
+.smart-eq {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 12px;
+  overflow-y: auto;
+
+  // Each block keeps its own height and the pane scrolls: left to shrink,
+  // the cards (which clip) were squeezed and the last line drawn over them.
+  > * {
+    flex: none;
+  }
+
+  // The progress line is the chat's, which draws a rule over itself where
+  // it stands over the box; here it is a block among blocks.
+  .sound-chat__progress {
+    padding: 8px 10px;
+    border: 1px solid $card-edge;
+    border-radius: $radius-m;
+    background: $surface-well;
+  }
+}
+
+.smart-eq__subject {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+
+  .sound-pins__chip {
+    max-width: 100%;
+  }
+}
+
+// The four steps, each lit as the run reaches it.
+.smart-eq__steps {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0 2px;
+  list-style: none;
+}
+
+.smart-eq__step {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  color: $text-dim;
+  font-size: $text-small;
+
+  > span {
+    display: grid;
+    width: 18px;
+    height: 18px;
+    place-items: center;
+    border: 1px solid $card-edge;
+    border-radius: 50%;
+    font-size: $text-micro;
+    font-weight: $weight-semibold;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &.is-now {
+    color: $text-primary;
+
+    > span {
+      color: $text-accent;
+      border-color: $text-accent;
+    }
+  }
+
+  &.is-done {
+    color: $text-faint;
+
+    > span {
+      color: $ink-added;
+      border-color: color-mix(in srgb, $ink-added 55%, transparent);
+    }
+  }
+}
+
+// The style and the retouches: a label, then its control, row by row.
+.smart-eq__controls {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  overflow: visible;
+}
+
+.smart-eq__row {
+  display: grid;
+  grid-template-columns: minmax(64px, auto) minmax(0, 1fr);
+  gap: 4px 10px;
+  align-items: center;
+
+  small {
+    grid-column: 2;
+    color: $text-faint;
+    font-size: $text-small;
+  }
+
+  .segmented {
+    display: flex;
+    min-width: 0;
+  }
+
+  .segmented__option {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.smart-eq__label {
+  color: $text-muted;
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+}
+
+.smart-eq__style {
+  min-width: 0;
+}
+
+.smart-eq__note,
+.smart-eq__fine {
+  margin: 0;
+  color: $text-faint;
+  font-size: $text-small;
+  line-height: 1.4;
+}
+
+.smart-eq__fine {
+  color: $text-dim;
+}
+
+.smart-eq__failed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid $card-edge;
+  border-radius: $radius-m;
+  background: $surface-well;
+
+  p {
+    flex: 1 1 180px;
+    margin: 0;
+    color: $text-primary;
+    font-size: $text-body;
+    line-height: 1.4;
+  }
+}
+
+// The draft's keys, under the scrolling blocks: the chat's own row of them,
+// which draws its own rule over itself.
+.smart-eq__foot {
+  flex: none;
+
+  .sound-card__actions {
+    padding: 8px 12px;
+  }
+}
+
+.smart-eq__kept {
+  margin: 0;
+  padding: 10px 12px;
+  color: $ink-added;
+  border-top: 1px solid $menu-rule;
+  font-size: $text-body;
+  font-weight: $weight-semibold;
+}
+
+// What a retouch does, or how far one has got: one slot of one height, so
+// the draft's card under it never moves when a retouch is pressed.
+.smart-eq__status {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: $control-height;
+  color: $text-faint;
+  font-size: $text-small;
+  line-height: 1.35;
+
+  > span {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: $text-primary;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

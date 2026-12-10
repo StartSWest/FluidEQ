@@ -29,6 +29,7 @@ import { countText } from './libraryFormat';
 import { eqNameOf, savedSoundName } from './librarySoundTag';
 import AutoEqMiniCurve from '../eq/autoEq/AutoEqMiniCurve';
 import LibrarySoundPartOff from './LibrarySoundPartOff';
+import LibrarySmartRow from './LibrarySmartRow';
 import LibraryTuneRow from './LibraryTuneRow';
 
 /** Which playing songs a kept pick reaches (`pickCovers`). */
@@ -364,6 +365,7 @@ const LibrarySoundMenu = ({
       {subject.kind === 'album' && (
         <>
           <div className="library-list__menu-rule" role="none" />
+          <LibrarySmartRow record={subject.album} onClose={onClose} />
           <LibraryTuneRow record={subject.album} onClose={onClose} />
         </>
       )}

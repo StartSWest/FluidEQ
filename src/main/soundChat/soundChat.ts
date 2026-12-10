@@ -3,8 +3,6 @@
 import fs from 'fs';
 import path from 'path';
 import type { WebContents } from 'electron';
-import type { ILibraryTrack } from '../../common/library/types';
-import type { TLibraryRequest } from '../../common/library/query';
 import {
   SOUND_CHAT_KEY,
   SOUND_TOOLS,
@@ -22,7 +20,9 @@ import type createChatWindow from '../studioChat/chatWindow';
 import createWindowAsks from '../studioChat/windowAsks';
 import { createSoundRender } from './soundRender';
 import { createSoundAgentDoor } from './soundAgentDoor';
-import createSoundTools, { type ISoundTrack } from './soundTools';
+import createSmartMeasure from './smartMeasure';
+import createSoundLibrary, { type ISoundLibrary } from './soundLibrary';
+import createSoundTools from './soundTools';
 
 /**
  * The sound chat, as the Studio's chat carries it: a chat like a scene's,
@@ -52,9 +52,7 @@ const INSTRUCTIONS = [
 ].join(' ');
 
 /** What the Library offers the sound chat: its questions, and a song's file. */
-export interface ISoundLibrary {
-  answer(request: TLibraryRequest): unknown;
-}
+export type { ISoundLibrary } from './soundLibrary';
 
 export interface ISoundChatDeps {
   userDataDir: string;
@@ -70,26 +68,6 @@ export interface ISoundChatDeps {
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
-
-const trackOf = (track: ILibraryTrack): ISoundTrack => ({
-  id: track.id,
-  file: track.path,
-  title: track.title,
-  ...(track.artist ? { artist: track.artist } : {}),
-  ...(track.album ? { album: track.album } : {}),
-  ...(track.genre ? { genre: track.genre } : {}),
-  ...(track.year ? { year: track.year } : {}),
-  ...(track.durationMs ? { seconds: Math.round(track.durationMs / 1000) } : {}),
-  ...(track.normalization
-    ? {
-        integratedLufs: track.normalization.integratedLufs,
-        truePeakDbtp: track.normalization.truePeakDbtp,
-      }
-    : {}),
-});
-
-const isSong = (track: ILibraryTrack) =>
-  track.kind === 'audio' && track.isPlayable;
 
 export const createSoundChat = ({
   userDataDir,
@@ -147,6 +125,16 @@ export const createSoundChat = ({
   };
 
   const render = createSoundRender(logger);
+  const songs = createSoundLibrary(library);
+  // Smart EQ measures with the same player and reads the same Library, with
+  // no chat and no assistant between (`smartMeasure.ts`).
+  createSmartMeasure({
+    library: songs,
+    render,
+    pageOf,
+    handle,
+    ...(logger ? { logger } : {}),
+  });
   let measure: AbortController | undefined;
   const facts = { measured: false, heard: false };
 
@@ -157,78 +145,7 @@ export const createSoundChat = ({
     createSoundTools({
       ask,
       render,
-      library: {
-        find: (query) => {
-          const page = library()?.answer({
-            type: 'page',
-            query: {
-              shelf: 'tracks',
-              scope: {},
-              search: query,
-              direction: 'asc',
-            },
-            offset: 0,
-            limit: 25,
-          });
-          const items =
-            isRecord(page) && Array.isArray(page.items) ? page.items : [];
-          return items
-            .map((item: unknown) =>
-              isRecord(item) && item.kind === 'track'
-                ? (item.track as ILibraryTrack)
-                : undefined,
-            )
-            .filter(
-              (track): track is ILibraryTrack =>
-                track !== undefined && isSong(track),
-            )
-            .map(trackOf);
-        },
-        // An album's own songs, in its running order. A page of them is all
-        // that is read: the songs that stand for it are chosen from these.
-        album: (id) => {
-          const page = library()?.answer({
-            type: 'page',
-            query: {
-              shelf: 'tracks',
-              scope: { album: id },
-              direction: 'asc',
-              natural: 'album',
-            },
-            offset: 0,
-            limit: 200,
-          });
-          const items =
-            isRecord(page) && Array.isArray(page.items) ? page.items : [];
-          const songs = items
-            .map((item: unknown) =>
-              isRecord(item) && item.kind === 'track'
-                ? (item.track as ILibraryTrack)
-                : undefined,
-            )
-            .filter(
-              (track): track is ILibraryTrack =>
-                track !== undefined && isSong(track),
-            );
-          const [first] = songs;
-          if (!first) {
-            return undefined;
-          }
-          const artist = first.albumArtist ?? first.artist;
-          return {
-            title: first.album ?? first.title,
-            ...(artist ? { artist } : {}),
-            tracks: songs.map(trackOf),
-          };
-        },
-        track: (id) => {
-          const found = library()?.answer({ type: 'tracks', ids: [id] });
-          const track = Array.isArray(found)
-            ? (found[0] as ILibraryTrack | undefined)
-            : undefined;
-          return track && isSong(track) ? trackOf(track) : undefined;
-        },
-      },
+      library: songs,
       measuring: () => {
         const controller = new AbortController();
         measure = controller;

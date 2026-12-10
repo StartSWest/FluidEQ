@@ -9,7 +9,12 @@ import {
   holdSoundPaneForSoundChat,
   releaseSoundPaneFromSoundChat,
 } from '../utils/soundPane';
+import Glyph from '../community/Glyph';
+import SmartEqPane from './SmartEqPane';
 import SoundChat from './SoundChat';
+import { SoundDraftLine } from './SoundChatParts';
+import { closeSoundChat } from './soundChatStore';
+import { setSmartMode, useSmartEq } from './smartEqStore';
 
 /** The least the chat is dragged to: the Studio chat's own. */
 const CHAT_MIN = 320;
@@ -94,6 +99,7 @@ const followRoom = (room: HTMLElement, column: HTMLElement) => {
  */
 export default function SoundChatColumn() {
   const { t } = useTranslation();
+  const { mode, run } = useSmartEq();
   const room = useRef<HTMLDivElement>(null);
   // The centre column the page stands in; null in a view that has no such
   // column, where the pane stays in its room; undefined until the room is on
@@ -132,7 +138,54 @@ export default function SoundChatColumn() {
         onEnd={resizer.onEnd}
         onReset={resizer.onReset}
       />
-      <SoundChat />
+      {/* Who tunes: FluidEQ by its own rules, or the member's assistant
+          (Ivan, 2026-12-10: "either use claude or any external AI or use
+          FluidEQ own smart EQ"). The chat is mounted only on its side, so
+          main's chat is the sound chat only while it is the one in front. */}
+      <div className="sound-chat__sides">
+        <div
+          className="segmented"
+          role="group"
+          aria-label={t('smartPreset.sides')}
+        >
+          {(['smart', 'ai'] as const).map((side) => (
+            <button
+              key={side}
+              type="button"
+              className={`segmented__option${mode === side ? ' is-selected' : ''}`}
+              aria-pressed={mode === side}
+              onClick={() => setSmartMode(side)}
+            >
+              {t(side === 'smart' ? 'smartPreset.title' : 'soundChat.title')}
+            </button>
+          ))}
+        </div>
+      </div>
+      {mode === 'smart' ? (
+        <section
+          className="studio-chat sound-chat"
+          aria-label={t('smartPreset.label')}
+        >
+          <header className="sound-chat__head">
+            <span className="sound-chat__plan">{t('smartPreset.where')}</span>
+            <button
+              type="button"
+              className="studio-chat__icon"
+              title={t('engine.close')}
+              aria-label={t('engine.close')}
+              onClick={closeSoundChat}
+            >
+              <Glyph name="close" />
+            </button>
+          </header>
+          {/* A draft left playing from before this window started has no
+              run to show: the chat's own line keeps Keep and Bring back. */}
+          {!run && <SoundDraftLine />}
+          <SmartEqPane />
+        </section>
+      ) : (
+        <SoundChat />
+      )}
     </aside>
   );
   return (

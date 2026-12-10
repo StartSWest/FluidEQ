@@ -165,6 +165,7 @@ import './StudioChatAccounts.scss';
 import './SoundPins.scss';
 import './SoundCard.scss';
 import './SoundChat.scss';
+import './SmartEq.scss';
 // The Studio's full screen: the stage, the work and the chat it lays over
 // one another, after every sheet whose rules it answers.
 import './StudioFullscreen.scss';

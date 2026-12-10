@@ -58,6 +58,7 @@ import terms from './terms';
 import studio from './studio';
 import studioChat from './studioChat';
 import soundChat from './soundChat';
+import smartPreset from './smartPreset';
 import studioPalette from './studioPalette';
 import studioStarter from './studioStarter';
 import plus from './plus';
@@ -133,6 +134,7 @@ const ko: Dictionary = {
   ...studio,
   ...studioChat,
   ...soundChat,
+  ...smartPreset,
   ...studioPalette,
   ...studioStarter,
   ...plus,

@@ -57,6 +57,7 @@ import {
 import SoundPinPicker, { type ISoundPinPickerHandle } from './SoundPinPicker';
 import SoundAgentLink from './SoundAgentLink';
 import SoundPinRow from './SoundPinRow';
+import { setSmartMode } from './smartEqStore';
 import '../styles/SoundPins.scss';
 import '../styles/StudioChat.scss';
 import '../styles/SoundCard.scss';
@@ -183,6 +184,17 @@ export default function SoundChat() {
           missingTitle={t('soundChat.missingTitle')}
           fine={t('soundChat.fine')}
         />
+        {/* With no AI at all, FluidEQ makes the preset by its own rules.
+            The quiet key: installing is what this screen recommends. */}
+        <p className="sound-chat__no-ai">
+          <button
+            type="button"
+            className="button small subtle"
+            onClick={() => setSmartMode('smart')}
+          >
+            {t('smartPreset.noAi')}
+          </button>
+        </p>
         {/* Without Claude Code the tools are still there for an AI of the
             member's own. */}
         <div className="sound-chat__own">

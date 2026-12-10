@@ -7,6 +7,13 @@ import type {
   TSoundAsk,
   TSoundKept,
 } from '../common/soundChat/soundChat';
+import type {
+  ISmartCheckAsk,
+  ISmartProgress,
+  TSmartChecked,
+  TSmartMeasured,
+  TSmartReference,
+} from '../common/smartPreset/smartRun';
 import type { IStudioAgentDoor } from '../common/studioAgent';
 
 /**
@@ -35,6 +42,23 @@ const soundChatBridge = {
     ipcRenderer.invoke('sound-agent-door-set', open),
   newSoundAgentKey: (): Promise<IStudioAgentDoor> =>
     ipcRenderer.invoke('sound-agent-new-key'),
+  /** Smart EQ: a song or an album measured, with no chat (`smartMeasure.ts`). */
+  smartEqMeasure: (reference: TSmartReference): Promise<TSmartMeasured> =>
+    ipcRenderer.invoke('smart-eq-measure', reference),
+  /** A preset checked on a song or two against the sound from before. */
+  smartEqCheck: (ask: ISmartCheckAsk): Promise<TSmartChecked> =>
+    ipcRenderer.invoke('smart-eq-check', ask),
+  smartEqCancel: (): Promise<void> => ipcRenderer.invoke('smart-eq-cancel'),
+  /** A run is over: its measuring player may go. */
+  smartEqEnd: (): Promise<void> => ipcRenderer.invoke('smart-eq-end'),
+  onSmartEqProgress: (listener: (progress: ISmartProgress) => void) => {
+    const wrapped = (_event: IpcRendererEvent, progress: ISmartProgress) =>
+      listener(progress);
+    ipcRenderer.on('smart-eq-progress', wrapped);
+    return () => {
+      ipcRenderer.removeListener('smart-eq-progress', wrapped);
+    };
+  },
   onSoundChatAsk: (listener: (ask: TSoundAsk) => void) => {
     const wrapped = (_event: IpcRendererEvent, ask: TSoundAsk) => listener(ask);
     ipcRenderer.on('sound-chat-ask', wrapped);

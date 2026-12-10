@@ -3,7 +3,6 @@
 import { useEffect, useEffectEvent, useRef } from 'react';
 import { DSP_PRESETS } from '../../common/dsp/presets';
 import { rackModifiedFrom } from '../../common/dsp/rackEdited';
-import type { TranslationKey } from '../../common/i18n/en';
 import {
   isSoundDraftId,
   type ISoundDraftCard,
@@ -12,11 +11,7 @@ import {
   type TSoundAsk,
   type TSoundKept,
 } from '../../common/soundChat/soundChat';
-import {
-  makeSoundDraft,
-  type ISoundDraftWords,
-  type TSoundFilter,
-} from '../../common/soundChat/soundDraft';
+import { makeSoundDraft } from '../../common/soundChat/soundDraft';
 import {
   useLiveAudioControl,
   useLiveAudioFrames,
@@ -52,6 +47,7 @@ import {
   setSoundProgress,
   soundDraftOrigin,
 } from './soundChatStore';
+import soundDraftWords from './soundDraftWords';
 import { listenToOutput } from './soundLive';
 import {
   readGenreNotes,
@@ -66,25 +62,6 @@ import {
   playSoundDraft,
   soundBefore,
 } from './soundSound';
-
-const FILTER_TITLES: Record<TSoundFilter, TranslationKey> = {
-  denoise: 'dsp.denoise.title',
-  deEsser: 'dsp.deEsser.title',
-  exciter: 'dsp.exciter.title',
-  bassForge: 'dsp.bassForge.title',
-  eq: 'dsp.eq.title',
-  bassPunch: 'dsp.bassPunch.title',
-  dimension: 'dsp.dimension.title',
-  dynamics: 'dsp.dynamics.title',
-  maximizer: 'dsp.maximizer.title',
-  master: 'dsp.master.title',
-};
-
-const BAND_TYPES = {
-  peak: 'soundChat.row.type.peak',
-  low_shelf: 'soundChat.row.type.low_shelf',
-  high_shelf: 'soundChat.row.type.high_shelf',
-} as const;
 
 const no = (reason: string): TSoundAnswer => ({ ok: false, reason });
 const yes = (value: unknown): TSoundAnswer => ({ ok: true, value });
@@ -138,14 +115,7 @@ const SoundChatResponder = () => {
           };
   }, [playingTitle, playingArtist]);
 
-  const words = (): ISoundDraftWords => ({
-    on: t('soundChat.row.on'),
-    off: t('soundChat.row.off'),
-    none: t('soundChat.row.none'),
-    band: (index) => t('soundChat.row.band', { index: String(index) }),
-    bandType: (type) => t(BAND_TYPES[type]),
-    filter: (filter) => t(FILTER_TITLES[filter]),
-  });
+  const words = () => soundDraftWords(t);
 
   const draftOf = async (
     ask: Extract<TSoundAsk, { what: 'draft' }>,
