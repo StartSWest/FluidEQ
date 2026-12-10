@@ -601,13 +601,14 @@ Tune with AI builds a sound profile from a reference you name, in a chat beside 
 ### Try it
 
 1. Open DSP and press Tune with AI in the bar at the top: the chat takes the sound panel beside the page. Sound, at the top of the panel, brings the output’s cards back while the chat goes on.
-2. Name a reference: a song from your Library, an artist, a genre, what is playing now, or just words, like “metal, but less harsh”. Type @ in the box, or press Pin over it, to pin a Library song, what is playing, a preset, a genre, an artist or a sound you name to the message. A pinned song stays the reference even when the player moves on to the next one, and “The output, as it sounds now” tunes whatever is playing.
-3. The assistant measures the songs it picks without playing them, listens for a few seconds to what is playing when it needs to, and reads FluidEQ’s genre notes and presets. Its cards show what it measured, and each draft says what it rests on: measured, heard, FluidEQ’s notes, or knowledge alone.
+2. Name a reference: a song from your Library, an artist, a genre, what is playing now, or just words, like “metal, but less harsh”. Type @ in the box, or press Pin over it, to pin a Library song, what is playing, a preset, a genre, an artist or a sound you name to the message. A pinned song stays the reference even when the player moves on to the next one, and “The output, as it sounds now” tunes whatever is playing. Pin an album and FluidEQ picks a few of its songs, from the quietest to the loudest, so the assistant tunes one preset for all of it. From your words it tells whether to build a new preset or to change the one playing.
+3. The assistant measures the songs it picks without playing them, listens for a few seconds to what is playing when it needs to, and reads FluidEQ’s genre notes and presets. Its cards show what it measured, and each draft says what it rests on: measured, heard, FluidEQ’s notes, or knowledge alone. If the music stops, or another song takes over, the listening pauses and asks you to play it again, then goes on.
 4. A draft changes the Curve and the rack’s stages, never the Normalizer, the Room or Crossfade. Before it goes on it can be checked on one of your songs: a draft that would peak over −1 dBTP or change the loudness by more than 1 LU is refused.
-5. While a draft plays, Before and Draft on its card let you compare. Keep saves it as a preset of your own; Bring back plays your sound from before the chat. Every reply that changed the sound is a version you can bring back.
-6. Under Equalizer APO only the Curve is heard across the system; the rest of the draft plays in the Library player.
+5. While a draft plays, Before and Draft on its card let you compare. Keep saves it as a preset of your own; Bring back plays your sound from before the chat. Every earlier draft keeps a Play this one on its card, so you can go from one to another, and the draft is listed in the DSP page’s picker under Tune with AI until you keep it.
+6. A draft that changes a preset plays as that preset, named “Disco (modified)”, and stays on when the next song asks for the same preset. When it changes one of your own, Update, beside Save, puts the sound into the preset itself; FluidEQ’s own presets are never changed.
+7. Under Equalizer APO only the Curve is heard across the system; the rest of the draft plays in the Library player.
 
-> **Good to know:** After a draft, say what to change in your own words, “less bass” or “brighter voices”, or name another reference. A draft left playing when FluidEQ closes gives way to your sound from before at the next start.
+> **Good to know:** After a draft, say what to change in your own words, “less bass” or “brighter voices”, or name another reference. A draft left playing when FluidEQ closes is still playing at the next start.
 
 <a id="normalizer"></a>
 

@@ -11,7 +11,7 @@ const tour27 = {
   'tour.v27.tune.point2':
     'Cosa ha cambiato la bozza, banda per banda, e la sua verifica sul brano stesso: il picco e la loudness rispetto a prima.',
   'tour.v27.tune.point3':
-    'Ogni risposta che ha cambiato il suono è una versione che puoi ripristinare.',
+    'Ogni bozza della chat si può riascoltare dalla sua scheda, per scegliere tra l’una e l’altra.',
   'tour.v27.tune.open': 'Apri il DSP',
   'tour.v27.tune.ask': 'Fallo suonare come {song}, ma meno aspro in alto.',
   'tour.v27.tune.reply':

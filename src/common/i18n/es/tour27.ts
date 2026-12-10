@@ -11,7 +11,7 @@ const tour27 = {
   'tour.v27.tune.point2':
     'Lo que cambió el borrador, banda por banda, y su prueba con la propia canción: el pico y el volumen frente a antes.',
   'tour.v27.tune.point3':
-    'Cada respuesta que cambió el sonido es una versión que puedes recuperar.',
+    'Cada borrador del chat se puede volver a poner desde su tarjeta, para elegir entre ellos.',
   'tour.v27.tune.open': 'Abrir DSP',
   'tour.v27.tune.ask': 'Haz que suene como {song}, pero menos áspero arriba.',
   'tour.v27.tune.reply':

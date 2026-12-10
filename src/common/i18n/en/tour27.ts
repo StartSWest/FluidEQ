@@ -15,7 +15,7 @@ const tour27 = {
   'tour.v27.tune.point2':
     'What the draft changed, band by band, and its check on the song itself: the peak and the loudness against before.',
   'tour.v27.tune.point3':
-    'Every reply that changed the sound is a version you can bring back.',
+    'Every draft in the chat can be played again from its card, so you choose between them.',
   'tour.v27.tune.open': 'Open DSP',
   'tour.v27.tune.ask': 'Make it sound like {song}, but less harsh up top.',
   'tour.v27.tune.reply':

@@ -11,7 +11,7 @@ const tour27 = {
   'tour.v27.tune.point2':
     'Ce que le brouillon a changé, bande par bande, et sa vérification sur le morceau lui-même : la crête et la sonie par rapport à avant.',
   'tour.v27.tune.point3':
-    'Chaque réponse qui a changé le son est une version que vous pouvez rétablir.',
+    'Chaque brouillon de la discussion se relance depuis sa carte, pour choisir entre eux.',
   'tour.v27.tune.open': 'Ouvrir le DSP',
   'tour.v27.tune.ask':
     'Fais que ça sonne comme {song}, mais moins agressif dans les aigus.',

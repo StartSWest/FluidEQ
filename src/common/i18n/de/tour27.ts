@@ -12,7 +12,7 @@ const tour27 = {
   'tour.v27.tune.point2':
     'Was der Entwurf geändert hat, Band für Band, und seine Prüfung am Song selbst: Spitze und Lautheit gegenüber vorher.',
   'tour.v27.tune.point3':
-    'Jede Antwort, die den Klang geändert hat, ist eine Version, die Sie zurückholen können.',
+    'Jeder Entwurf im Chat lässt sich von seiner Karte aus erneut abspielen, sodass Sie zwischen ihnen wählen.',
   'tour.v27.tune.open': 'DSP öffnen',
   'tour.v27.tune.ask': 'Lass es wie {song} klingen, aber oben weniger scharf.',
   'tour.v27.tune.reply':

@@ -11,7 +11,7 @@ const tour27 = {
   'tour.v27.tune.point2':
     'O que o rascunho mudou, banda por banda, e o teste dele na própria música: o pico e o volume em relação a antes.',
   'tour.v27.tune.point3':
-    'Cada resposta que mudou o som é uma versão que você pode trazer de volta.',
+    'Cada rascunho do chat pode ser tocado de novo pelo seu cartão, para você escolher entre eles.',
   'tour.v27.tune.open': 'Abrir DSP',
   'tour.v27.tune.ask':
     'Deixa com o som de {song}, mas menos áspero nos agudos.',

@@ -11,7 +11,7 @@ const tour27 = {
   'tour.v27.tune.point2':
     '초안이 바꾼 내용을 대역별로, 그리고 그 곡 자체에서 한 확인: 피크와 이전 대비 라우드니스.',
   'tour.v27.tune.point3':
-    '소리를 바꾼 답변은 모두 다시 가져올 수 있는 버전입니다.',
+    '채팅의 모든 초안은 카드에서 다시 재생해 서로 비교하고 고를 수 있습니다.',
   'tour.v27.tune.open': 'DSP 열기',
   'tour.v27.tune.ask': '{song}처럼 들리게 해 줘. 고음은 덜 거칠게.',
   'tour.v27.tune.reply':
