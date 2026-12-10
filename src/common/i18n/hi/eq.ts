@@ -234,6 +234,7 @@ const eq: Partial<Dictionary> = {
   'graph.sceneColours.surface': 'सतह',
   'graph.sceneColours.yours': 'आपके',
   'graph.sceneColours.own': 'सीन के अपने',
+  'graph.sceneColours.picture': 'तस्वीर के रंग',
   'graph.sceneColours.thisScene': 'इस सीन के रंग',
   'graph.sceneColours.title': '{name} के रंग',
   'graph.sceneColours.field': 'रंग और चमक',
@@ -304,9 +305,6 @@ const eq: Partial<Dictionary> = {
     'तरंग को वहीं लौटाएँ जहाँ सीन बनाने वाले ने रखा था। तब तक आपकी ऊँचाई और स्थिति हर सीन के लिए सहेजी रहती है।',
   'graph.scene.ownControls': 'इसकी अपनी सेटिंग्स',
   'graph.scene.ownControlsHint': 'उन सेटिंग्स पर लौटें जिनके साथ यह सीन आया था',
-  'graph.scene.ownTiming': 'इसकी अपनी टाइमिंग इस्तेमाल करें',
-  'graph.scene.ownTimingHint':
-    'उसी अटैक और रिलीज़ पर लौटें जिनके साथ यह सीन आया था',
   'graph.scene.frameRate': 'फ़्रेम दर',
   'graph.scene.camera.key': 'दृश्य घुमाने की कुंजी',
   'graph.scene.camera.keyHint':

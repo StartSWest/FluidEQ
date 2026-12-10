@@ -239,6 +239,7 @@ const eq: Partial<Dictionary> = {
   'graph.sceneColours.surface': 'Superfície',
   'graph.sceneColours.yours': 'Suas',
   'graph.sceneColours.own': 'As da cena',
+  'graph.sceneColours.picture': 'Cores da imagem',
   'graph.sceneColours.thisScene': 'Cores desta cena',
   'graph.sceneColours.title': 'Cores de {name}',
   'graph.sceneColours.field': 'Cor e brilho',
@@ -313,9 +314,6 @@ const eq: Partial<Dictionary> = {
   'graph.scene.ownControls': 'Usar as configurações dele',
   'graph.scene.ownControlsHint':
     'Voltar às configurações com que esta cena veio',
-  'graph.scene.ownTiming': 'Usar o ritmo original',
-  'graph.scene.ownTimingHint':
-    'Volta ao ataque e à liberação com que esta cena veio',
   'graph.scene.frameRate': 'Quadros',
   'graph.scene.camera.key': 'Mover a vista com',
   'graph.scene.camera.keyHint':

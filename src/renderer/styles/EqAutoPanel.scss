@@ -47,7 +47,9 @@ $auto-eq-step: color-mix(in srgb, $edge-tint 8%, transparent);
 .eq-auto-panel {
   @include menu-surface;
   z-index: 1000;
-  width: 440px;
+  // Wide enough for the playing song's chip on one line: its preset, whose
+  // sound it is and the way to it (`.eq-auto-now__plays`).
+  width: 520px;
   max-width: calc(100vw - 16px);
   box-sizing: border-box;
 }
@@ -147,12 +149,15 @@ $auto-eq-step: color-mix(in srgb, $edge-tint 8%, transparent);
   white-space: nowrap;
 }
 
-// Whose sound plays, as a chip tinted with that sound's colour.
+// Whose sound plays, as a chip tinted with that sound's colour. One line
+// always: what is too long for it is cut short, the album's name before the
+// preset's, and the arrow keeps its place at the end. It wrapped, and a long
+// name left the arrow alone on a second line (Ivan, 2026-12-10: "same line").
 .eq-auto-now__plays {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   justify-self: start;
+  min-width: 0;
   gap: $spacing-xs $spacing-s;
   max-width: 100%;
   box-sizing: border-box;
@@ -162,12 +167,21 @@ $auto-eq-step: color-mix(in srgb, $edge-tint 8%, transparent);
   background: color-mix(in srgb, $secondary-default 14%, transparent);
 
   strong {
+    @include truncate;
+    min-width: 0;
+    flex: 0 1 auto;
     color: $text-primary;
     font-weight: $weight-semibold;
   }
 
   span:last-of-type {
     color: $secondary-light;
+  }
+
+  strong + span {
+    @include truncate;
+    min-width: 4em;
+    flex: 0 4 auto;
   }
 
   .is-song & {

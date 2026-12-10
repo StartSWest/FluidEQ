@@ -134,12 +134,16 @@ describe('the graph View menu', () => {
     // The drawing choices are the GPU engine's, which draws the standard
     // looks as well (Ivan, 2026-11-16: "how the scenes are drawn, not the
     // styles"), so the heading no longer changes with the look.
+    // Between the two, what the scene itself lets be changed, each block
+    // folding on its own (`GraphViewSceneGroups`).
     renderMenu({ sceneLookId: 'aurora' });
     openMenu();
     expect(headingsShown()).toEqual([
       en[OWN_GROUP_TITLE.graph],
       en[SETTINGS_GROUP_TITLE.picture],
       en[SETTINGS_GROUP_TITLE.visualizer],
+      en['studio.settings.response'],
+      en['graph.sceneTint.label'],
       `${en[SETTINGS_GROUP_TITLE.drawing]} · ${en['graph.family.scenes']}`,
     ]);
   });

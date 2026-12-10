@@ -68,6 +68,7 @@ import {
   frequencyGridFor,
   frequencyLabelTicksFor,
   GAIN_GRID_TICKS,
+  clearOfTop,
   getAxisPadding,
   getDrawingPadding,
   levelTickFormat,
@@ -130,6 +131,12 @@ interface IChartProps {
    */
   isPlotPartOfWindow?: boolean;
   /**
+   * How far down this plot's box something stands over it, in pixels: its
+   * scales start under that, so nothing it measures is drawn behind it, and
+   * its vertical rules still run the whole way (`useOptionsFoot`).
+   */
+  topClearance?: number;
+  /**
    * A double-click on the plot, off a band's handle, and whether it asked for
    * the window rather than the screen (Ctrl). Absent, a double-click does
    * nothing.
@@ -152,6 +159,7 @@ const Chart = ({
   onMarqueeSelect,
   outputOffset,
   isPlotPartOfWindow = false,
+  topClearance = 0,
   onPlotDoubleClick,
   livePicture,
 }: IChartProps) => {
@@ -187,10 +195,18 @@ const Chart = ({
   const { bandSetReplacement } = useFluidEqContext();
 
   const hasHandles = editablePoints.length > 0;
-  const padding = getAxisPadding(isGridHidden, hasHandles);
+  // Past the plot's own margin, which is already above its scales.
+  const clearance = Math.max(0, topClearance - margins.top);
+  const padding = useMemo(
+    () => clearOfTop(getAxisPadding(isGridHidden, hasHandles), clearance),
+    [isGridHidden, hasHandles, clearance],
+  );
   // The analyser's and the scenes' floor: the plot's own bottom edge when
   // the grid is off, where the handles' inset is only the handles'.
-  const drawingPadding = getDrawingPadding(isGridHidden, hasHandles);
+  const drawingPadding = useMemo(
+    () => clearOfTop(getDrawingPadding(isGridHidden, hasHandles), clearance),
+    [isGridHidden, hasHandles, clearance],
+  );
   // Where that floor is, for what is drawn over the analyser (coverage).
   const drawingFloor = Math.max(svgHeight - drawingPadding.bottom, 0);
 
@@ -505,7 +521,7 @@ const Chart = ({
           />
           <SmartEqChip
             left={margins.left + padding.left + plotWidth / 2}
-            top={margins.top}
+            top={margins.top + clearance}
           />
         </>
       )}
@@ -728,7 +744,7 @@ const Chart = ({
           bounds={{
             left: padding.left + 2,
             right: svgWidth - padding.right - 2,
-            top: 4,
+            top: clearance + 4,
             bottom: plotHeight - 4,
           }}
         />

@@ -8,11 +8,13 @@ import AppIconTintSwitch from '../graph/AppIconTintSwitch';
 import DaylightSourceChoice from '../graph/DaylightSourceChoice';
 import PointerSparksSwitch from '../graph/PointerSparksSwitch';
 import SceneDaylightSlider from '../graph/SceneDaylightSlider';
+import { ScenePictureColours } from '../graph/SceneColourControls';
 import SceneWindowColours from '../graph/SceneWindowColours';
 import WindowBrightnessSlider from '../graph/WindowBrightnessSlider';
 import WindowColourChoice from '../graph/WindowColourChoice';
 import WindowTintSlider from '../graph/WindowTintSlider';
 import { useTranslation } from '../utils/I18nContext';
+import { useSelectedLookId } from '../utils/graphStyle';
 import { useSceneTintMode, useStudioTintSource } from '../utils/sceneTintStore';
 import useIsSceneLook from '../utils/useIsSceneLook';
 
@@ -41,6 +43,7 @@ import useIsSceneLook from '../utils/useIsSceneLook';
 const WindowLookSection = () => {
   const { t } = useTranslation();
   const isSceneLook = useIsSceneLook();
+  const lookId = useSelectedLookId();
   const mode = useSceneTintMode();
   const isHeldByStudio = useStudioTintSource() !== undefined;
   const heldClass = `window-look__held${isHeldByStudio ? ' is-held' : ''}`;
@@ -68,6 +71,8 @@ const WindowLookSection = () => {
         {isSceneLook && <PointerSparksSwitch />}
         <AppIconTintSwitch />
       </div>
+      {/* What the scene itself is drawn in, whatever the window wears. */}
+      {isSceneLook && <ScenePictureColours lookId={lookId} />}
       {isSceneLook && mode !== 'off' && (
         <div className={heldClass} inert={isHeldByStudio}>
           <SceneWindowColours />

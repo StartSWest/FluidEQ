@@ -11,7 +11,9 @@ import { premiumLookId, type IScenePack } from 'common/scenePacks';
 import type { TSceneFailure } from 'main/scenePackStore';
 import { useLiveAudioCapture } from '../audio/LiveAudioContext';
 import { reportSceneColourControls } from '../utils/sceneAppColours';
-import { reportOwnParams, useListenerParams } from '../utils/sceneParamStore';
+import { reportOwnParams } from '../utils/sceneParamStore';
+import useSceneChoices from '../utils/useSceneChoices';
+import { reportOwnAmbient } from '../utils/sceneAmbientStore';
 import {
   reportOwnResponse,
   useListenerResponse,
@@ -262,17 +264,17 @@ export default function SceneCanvas({
   // graph's menu, over the timing its pack came with.
   const { lookId } = scene;
   const chosen = useListenerResponse(lookId);
-  // And the visualizer's own controls, from the same menu.
-  const chosenParams = useListenerParams(lookId);
+  // And the visualizer's own controls and colours, from the same menu.
+  const choices = useSceneChoices(lookId);
   const tuning = useMemo(
     () =>
-      chosen || chosenParams
+      chosen || choices
         ? {
             ...(chosen ? { response: chosen } : {}),
-            ...(chosenParams ? { params: chosenParams } : {}),
+            ...choices,
           }
         : undefined,
-    [chosen, chosenParams],
+    [chosen, choices],
   );
   const authorId = isMemberScene(scene) ? scene.authorId : undefined;
   const onLoaded = useCallback(
@@ -286,6 +288,8 @@ export default function SceneCanvas({
       reportOwnResponse(lookId, pack.response);
       // What the menu draws a row from: the controls this pack declares.
       reportOwnParams(lookId, pack.params);
+      // And the sliders of its elements in the window.
+      reportOwnAmbient(lookId, pack.ambient?.params);
       // And the colours it chose, which the window's own follow.
       reportSceneColourControls(lookId, pack);
       // Every version that becomes the drawn one, an update swapped in place

@@ -248,6 +248,7 @@ const eq = {
   'graph.sceneColours.surface': 'Surface',
   'graph.sceneColours.yours': 'Yours',
   'graph.sceneColours.own': "The scene's own",
+  'graph.sceneColours.picture': 'Colours of the picture',
   'graph.sceneColours.thisScene': "This scene's colours",
   'graph.sceneColours.title': "{name}'s colours",
   'graph.sceneColours.field': 'Colour and brightness',
@@ -324,9 +325,6 @@ const eq = {
     'Put the wave back where the scene’s author set it. Your own height and position are kept per scene until you do.',
   'graph.scene.ownControls': 'Use its own settings',
   'graph.scene.ownControlsHint': 'Back to the settings this scene came with',
-  'graph.scene.ownTiming': 'Use its own timing',
-  'graph.scene.ownTimingHint':
-    'Back to the attack and release this scene came with',
   'graph.scene.frameRate': 'Frame rate',
   'graph.scene.camera.key': 'Move the view with',
   'graph.scene.camera.keyHint':

@@ -27,7 +27,7 @@ import {
   sceneAppColourStops,
   useSceneColourControls,
 } from '../utils/sceneAppColours';
-import { useListenerParams } from '../utils/sceneParamStore';
+import useSceneChoices from '../utils/useSceneChoices';
 import {
   clearChosenWindowColours,
   setChosenWindowColours,
@@ -64,7 +64,7 @@ export default function SceneWindowColours() {
   const { t, locale } = useTranslation();
   const lookId = useSelectedLookId();
   const { sides, own, chosen, names, version } = useSceneWindowColours(lookId);
-  const params = useListenerParams(lookId);
+  const choices = useSceneChoices(lookId);
   const editing = SCENE_COLOURS_STOP;
   const wearing = sides[editing]?.colours;
   const ownSet = own[editing]?.colours;
@@ -130,8 +130,8 @@ export default function SceneWindowColours() {
     () =>
       version === undefined
         ? undefined
-        : () => scanSceneSky(lookId, version, params, editing),
-    [lookId, version, params, editing],
+        : () => scanSceneSky(lookId, version, choices, editing),
+    [lookId, version, choices, editing],
   );
   const finder = useColourFinder({
     subject: `${lookId} ${version ?? ''}`,
@@ -147,11 +147,8 @@ export default function SceneWindowColours() {
   // the window's own pair - the stops worn now.
   const controls = useSceneColourControls(lookId);
   const sceneStops = useMemo(
-    () =>
-      controls
-        ? sceneAppColourStops(controls, params ? { params } : {})
-        : undefined,
-    [controls, params],
+    () => (controls ? sceneAppColourStops(controls, choices) : undefined),
+    [controls, choices],
   );
   const liveStops = useRainbowStops();
   const isMeasured =

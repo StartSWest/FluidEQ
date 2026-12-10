@@ -234,6 +234,7 @@ const eq: Partial<Dictionary> = {
   'graph.sceneColours.surface': 'サーフェス',
   'graph.sceneColours.yours': 'あなたの色',
   'graph.sceneColours.own': 'シーンの色',
+  'graph.sceneColours.picture': '映像の色',
   'graph.sceneColours.thisScene': 'このシーンの色',
   'graph.sceneColours.title': '{name} の色',
   'graph.sceneColours.field': '色と明るさ',
@@ -306,9 +307,6 @@ const eq: Partial<Dictionary> = {
     'シーンの作者が決めた位置に波形を戻します。それまで、あなたの高さと位置はシーンごとに保存されます。',
   'graph.scene.ownControls': '元の設定に戻す',
   'graph.scene.ownControlsHint': 'このシーンに付属していた設定に戻します',
-  'graph.scene.ownTiming': '元のタイミングを使う',
-  'graph.scene.ownTimingHint':
-    'このシーンに元々設定されたアタックとリリースに戻します',
   'graph.scene.frameRate': 'フレームレート',
   'graph.scene.camera.key': '視点を動かすキー',
   'graph.scene.camera.keyHint':

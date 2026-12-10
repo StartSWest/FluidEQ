@@ -156,19 +156,35 @@ export const useViewMenuPlacement = (
   // fitted ran its last rows off the bottom of the window. Capped again on the
   // side it opened on — a list that jumped to the other side of its button,
   // under the pointer that had just unfolded it, would be worse.
+  //
+  // And so does a group arriving on its own — the next scene's controls, the
+  // window's colours switched on — which the list's own box says, growing
+  // while it has no cap.
   useLayoutEffect(() => {
     const root = rootRef.current;
-    if (!isOpen || !root) {
-      return;
+    const menu = menuRef.current;
+    if (!isOpen || !root || !menu) {
+      return undefined;
     }
-    const wanted = menuRef.current?.scrollHeight ?? 0;
-    const { above, below } = roomAround(root);
-    setPlacement((current) => {
-      const maxHeight = capFor(wanted, current.isAbove ? above : below);
-      return maxHeight === current.maxHeight
-        ? current
-        : { ...current, maxHeight };
-    });
+    const cap = () => {
+      const { above, below } = roomAround(root);
+      setPlacement((current) => {
+        const maxHeight = capFor(
+          menu.scrollHeight,
+          current.isAbove ? above : below,
+        );
+        return maxHeight === current.maxHeight
+          ? current
+          : { ...current, maxHeight };
+      });
+    };
+    cap();
+    if (typeof ResizeObserver === 'undefined') {
+      return undefined;
+    }
+    const grown = new ResizeObserver(cap);
+    grown.observe(menu);
+    return () => grown.disconnect();
   }, [folded, isOpen, rootRef, menuRef]);
 
   return placement;
@@ -210,6 +226,12 @@ const writeFolded = (folded: readonly string[]): void => {
   }
 };
 
+/** What a group's heading takes: whether it is open, and the press on it. */
+export type TGroupProps = (
+  group: string,
+  isFirst?: boolean,
+) => { isOpen: boolean; isFirst: boolean | undefined; onToggle: () => void };
+
 /**
  * Which groups are folded away, and what each group’s heading takes to
  * say so and to change it.
@@ -224,7 +246,7 @@ export const useFoldedGroups = () => {
       writeFolded(next);
       return next;
     });
-  const groupProps = (group: string, isFirst?: boolean) => ({
+  const groupProps: TGroupProps = (group, isFirst) => ({
     isOpen: !folded.includes(group),
     isFirst,
     onToggle: () => toggleGroup(group),

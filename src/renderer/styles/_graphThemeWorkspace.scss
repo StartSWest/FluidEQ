@@ -648,6 +648,18 @@ it under the terms of the GNU General Public License version 3 or later.
     bottom $motion-base ease;
 }
 
+// How tall the header and that row are together, whether they are out or
+// not, for the plot's scales to start under (`useOptionsFoot`).
+.graph-options-ruler {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: calc(#{$title-bar-height} + #{$view-bar-height});
+  visibility: hidden;
+  pointer-events: none;
+}
+
 // The look's credit at the plot's foot stands clear of the floating
 // transport, which comes and goes with it on the frame's one clock.
 #root.has-now-playing.is-floating-bar:not(.is-bar-idle)

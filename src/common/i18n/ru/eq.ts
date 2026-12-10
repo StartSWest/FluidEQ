@@ -237,6 +237,7 @@ const eq: Partial<Dictionary> = {
   'graph.sceneColours.surface': 'Фон',
   'graph.sceneColours.yours': 'Ваши',
   'graph.sceneColours.own': 'Цвета сцены',
+  'graph.sceneColours.picture': 'Цвета картинки',
   'graph.sceneColours.thisScene': 'Цвета этой сцены',
   'graph.sceneColours.title': 'Цвета сцены «{name}»',
   'graph.sceneColours.field': 'Цвет и яркость',
@@ -310,9 +311,6 @@ const eq: Partial<Dictionary> = {
     'Возвращает волну туда, где её оставил автор сцены. Ваши высота и положение сохраняются для каждой сцены, пока вы этого не сделаете.',
   'graph.scene.ownControls': 'Его собственные настройки',
   'graph.scene.ownControlsHint': 'Вернуть настройки, с которыми пришла сцена',
-  'graph.scene.ownTiming': 'Вернуть его собственный ритм',
-  'graph.scene.ownTimingHint':
-    'Вернуться к атаке и спаду, с которыми пришла эта сцена',
   'graph.scene.frameRate': 'Частота кадров',
   'graph.scene.camera.key': 'Вращать вид с',
   'graph.scene.camera.keyHint':

@@ -86,7 +86,11 @@ it under the terms of the GNU General Public License version 3 or later.
     --menu-origin: bottom left;
   }
 
-  button {
+  // Not the controls that come with a face of their own, the scene's colour
+  // strips and the window's swatches (`.graph-view-menu__own`): as rows, a
+  // strip's handles were as wide as the menu and had no colour. In `:where`,
+  // so the rule weighs what it always did.
+  button:not(:where(.graph-view-menu__own *)) {
     display: flex;
     width: 100%;
     align-items: center;
@@ -151,6 +155,19 @@ it under the terms of the GNU General Public License version 3 or later.
   height: 1px;
   margin: 4px 2px;
   background: color-mix(in srgb, $edge-tint 10%, transparent);
+}
+
+// Controls the menu shows as they are everywhere else, in its rows' inset.
+.graph-view-menu__own {
+  display: grid;
+  gap: 12px;
+  padding: 4px 8px 8px;
+
+  .scene-window-colours {
+    // As wide as the menu's rows and never wider: its lines wrap here.
+    width: 0;
+    min-width: 100%;
+  }
 }
 
 // What the rows under it are about. The same four groups, in the same order,

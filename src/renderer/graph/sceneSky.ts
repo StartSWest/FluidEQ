@@ -7,7 +7,7 @@ it under the terms of the GNU General Public License version 3 or later.
 */
 
 import { isPremiumLookId, packIdOfLook } from 'common/scenePacks';
-import type { IScenePack } from 'common/scenePacks';
+import type { IScenePack, IScenePackPalette } from 'common/scenePacks';
 import { loadMemberScene } from '../utils/memberScenes';
 import { loadScenePack } from '../utils/scenePacks';
 import {
@@ -16,6 +16,7 @@ import {
   type TMeasuredStop,
   type TWindowColourStop,
 } from '../utils/sceneDayColours';
+import type { ISceneColourValues } from '../utils/sceneAppColours';
 import { sceneOwnSky, skyFromWindowColours } from '../utils/sceneOwnColours';
 import type { TListenerParams } from '../utils/sceneParamStore';
 import { findSceneSky, type ISceneSky } from '../utils/sceneTint';
@@ -109,6 +110,40 @@ const withChoices = (
     ),
   };
 };
+
+/** `pack` in the colours the listener drew it in (`sceneColourChoiceStore`). */
+const withColours = (
+  pack: IScenePack,
+  choices: ISceneColourValues | undefined,
+): IScenePack => ({
+  ...pack,
+  ...(pack.palettes
+    ? {
+        palettes: pack.palettes.map(
+          ({ id, names, showWhen, ...own }): IScenePackPalette => ({
+            id,
+            names,
+            ...(showWhen ? { showWhen } : {}),
+            ...(choices?.palettes?.[id] ?? own),
+          }),
+        ),
+      }
+    : {}),
+  ...(pack.colours
+    ? {
+        colours: pack.colours.map((colour) => ({
+          ...colour,
+          value: choices?.colours?.[colour.id] ?? colour.value,
+        })),
+      }
+    : {}),
+});
+
+/** Those colours, as part of what a scan is told apart by. */
+const colourKey = (choices: ISceneColourValues | undefined) =>
+  choices?.palettes || choices?.colours
+    ? `~${JSON.stringify([choices.palettes, choices.colours])}`
+    : '';
 
 /**
  * What `pack` says it lends the window at the day's end `stop`, without
@@ -319,11 +354,11 @@ export const scanStudioSky = (
 export const scanSceneSky = (
   lookId: string,
   version: string,
-  params: TListenerParams | undefined,
+  choices: ISceneColourValues | undefined,
   stop: TWindowColourStop,
 ): Promise<TSkyMeasurement> =>
   scanned(
-    `${stopKeyOf(lookId, stop)}@${sceneSkyVersion(lookId, version, params)}`,
+    `${stopKeyOf(lookId, stop)}@${sceneSkyVersion(lookId, version, choices?.params)}${colourKey(choices)}`,
     lookId,
     async () => {
       const pack = await loadPack(lookId);
@@ -336,7 +371,10 @@ export const scanSceneSky = (
       );
       return drawnSkyOf(
         lookId,
-        withChoices(pack, chosenIn(lookId, params)),
+        withColours(
+          withChoices(pack, chosenIn(lookId, choices?.params)),
+          choices,
+        ),
         stop,
       );
     },

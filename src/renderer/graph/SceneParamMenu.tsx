@@ -107,6 +107,25 @@ function ParamSlider({
   );
 }
 
+/** The controls of `lookId` the menu shows: none until its scene has loaded. */
+export const useSceneMenuParams = (
+  lookId: string,
+): readonly IScenePackParam[] => {
+  const own = useOwnParams(lookId);
+  const chosen = useListenerParams(lookId);
+  // As the Studio shows them: a control its choices put away is not offered
+  // (`sceneShowWhen.ts`), at the listener's own choices over the scene's.
+  const standing = Object.fromEntries(
+    (own ?? []).map((param) => [param.id, chosen?.[param.id] ?? param.value]),
+  );
+  const choiceIds = new Set(
+    (own ?? []).filter((param) => param.options).map((param) => param.id),
+  );
+  return sceneSliderParams(own ?? []).filter((param) =>
+    isShownBy(param.showWhen, standing, choiceIds),
+  );
+};
+
 /**
  * The Plus visualizer's own controls, in the View menu: whatever the scene on
  * the graph declares - how many elements it scatters, how much fire it
@@ -119,22 +138,9 @@ function ParamSlider({
  */
 export default function SceneParamMenu({ lookId }: ISceneParamMenuProps) {
   const { t, locale } = useTranslation();
-  const own = useOwnParams(lookId);
   const chosen = useListenerParams(lookId);
-  // As the Studio shows them: a control its choices put away is not offered
-  // (`sceneShowWhen.ts`), at the listener's own choices over the scene's.
-  const standing = Object.fromEntries(
-    (own ?? []).map((param) => [param.id, chosen?.[param.id] ?? param.value]),
-  );
-  const choiceIds = new Set(
-    (own ?? []).filter((param) => param.options).map((param) => param.id),
-  );
-  const movable =
-    own &&
-    sceneSliderParams(own).filter((param) =>
-      isShownBy(param.showWhen, standing, choiceIds),
-    );
-  if (!movable || movable.length === 0) {
+  const movable = useSceneMenuParams(lookId);
+  if (movable.length === 0) {
     return null;
   }
   return (

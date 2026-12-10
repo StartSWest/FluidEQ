@@ -27,6 +27,7 @@ import { OWN_GROUP_TITLE, SETTINGS_GROUP_TITLE } from 'common/settingsGroups';
 import { TranslationKey } from '../../common/i18n';
 import { useTranslation } from '../utils/I18nContext';
 import useExitAnimation from '../utils/useExitAnimation';
+import { isInsideAnchoredMenu } from '../widgets/AnchoredMenu';
 import ViewMenuSwitch from './ViewMenuSwitch';
 import GraphScaleChoices from './GraphScaleChoices';
 import { FluidWallpapersMenuLine } from '../fluidWallpapers/FluidWallpapersPointers';
@@ -46,8 +47,7 @@ import {
   useFoldedGroups,
   useViewMenuPlacement,
 } from './GraphViewMenuFrame';
-import SceneParamMenu from './SceneParamMenu';
-import SceneResponseMenu from './SceneResponseMenu';
+import GraphViewSceneGroups from './GraphViewSceneGroups';
 import ScenePerformanceMenu from './ScenePerformanceMenu';
 import SceneCameraMenu from './SceneCameraMenu';
 import BackdropAppearanceControls from './BackdropAppearanceControls';
@@ -193,7 +193,12 @@ const GraphViewMenu = ({
       return undefined;
     }
     const handlePointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) {
+      // A colour strip's presets and the colour picker hang on the body
+      // (`AnchoredMenu`), and a press on them is still one in this menu.
+      if (
+        !rootRef.current?.contains(event.target as Node) &&
+        !isInsideAnchoredMenu(event.target)
+      ) {
         setIsOpen(false);
       }
     };
@@ -586,20 +591,20 @@ const GraphViewMenu = ({
               <kbd>Ctrl+Space</kbd>
             </button>
 
-            {/* And its own controls, whatever this one declares: the Studio
-              side of the glass for whoever is watching. Drawn only for a
-              visualizer that has any. */}
-            {sceneLookId && <SceneParamMenu lookId={sceneLookId} />}
-
-            {/* Beside the style rows, because they belong to the visualizer
-              being looked at rather than to the graph: in every view mode,
-              and kept for that visualizer. */}
-            {sceneLookId && <SceneResponseMenu lookId={sceneLookId} />}
-
             {/* How the camera is moved: one choice for every scene, shown
               while the one on the graph can be turned. */}
             {sceneLookId && <SceneCameraMenu />}
           </Group>
+
+          {/* And everything the scene itself lets be changed, whatever this
+              one declares: the Studio side of the glass for whoever is
+              watching, kept for that scene. */}
+          {sceneLookId && (
+            <GraphViewSceneGroups
+              lookId={sceneLookId}
+              groupProps={groupProps}
+            />
+          )}
 
           {/* Standard looks use the same GPU engine, with their own saved
               drawing choices. Gating this on a Plus id hid their controls. */}

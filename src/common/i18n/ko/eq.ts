@@ -213,6 +213,7 @@ const eq = {
   'graph.sceneColours.surface': '표면',
   'graph.sceneColours.yours': '내 색',
   'graph.sceneColours.own': '장면의 색',
+  'graph.sceneColours.picture': '그림의 색',
   'graph.sceneColours.thisScene': '이 장면의 색',
   'graph.sceneColours.title': '{name} 색',
   'graph.sceneColours.field': '색과 밝기',
@@ -282,8 +283,6 @@ const eq = {
     '장면 작성자가 설정한 위치에 웨이브를 다시 배치합니다. 당신이 그렇게 할 때까지 당신의 키와 위치는 장면별로 유지됩니다.',
   'graph.scene.ownControls': '자체 설정 사용',
   'graph.scene.ownControlsHint': '이 장면과 함께 제공된 설정으로 돌아가기',
-  'graph.scene.ownTiming': '자신만의 타이밍을 사용하라',
-  'graph.scene.ownTimingHint': '이 장면의 원래 어택과 릴리스로 되돌리기',
   'graph.scene.frameRate': '프레임 속도',
   'graph.scene.camera.key': '시점 이동 키',
   'graph.scene.camera.keyHint':

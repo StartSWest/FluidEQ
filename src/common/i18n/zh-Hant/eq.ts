@@ -201,6 +201,7 @@ const eq = {
   'graph.sceneColours.surface': '底色',
   'graph.sceneColours.yours': '你的',
   'graph.sceneColours.own': '場景自帶',
+  'graph.sceneColours.picture': '畫面顏色',
   'graph.sceneColours.thisScene': '此場景的顏色',
   'graph.sceneColours.title': '{name} 的顏色',
   'graph.sceneColours.field': '顏色和亮度',
@@ -267,8 +268,6 @@ const eq = {
     '將波浪放回場景作者設定的位置。每個場景都會保留您自己的高度和位置，直到您這樣做為止。',
   'graph.scene.ownControls': '使用自己的設定',
   'graph.scene.ownControlsHint': '返回該場景附帶的設定',
-  'graph.scene.ownTiming': '使用自己的計時',
-  'graph.scene.ownTimingHint': '回到攻擊並釋放這個場景',
   'graph.scene.frameRate': '幀率',
   'graph.scene.camera.key': '移動視角的按鍵',
   'graph.scene.camera.keyHint':

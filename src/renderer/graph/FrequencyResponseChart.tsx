@@ -72,6 +72,7 @@ import { getLineGainAtFrequency } from './utils';
 import bellGainAt from './bellDrag';
 import qualityWheelEdits from './qualityWheel';
 import { GRID_BOTTOM_MARGIN, plotTopMargin } from './plotMargins';
+import useOptionsFoot from './useOptionsFoot';
 import {
   useLiveAudioCapture,
   useLiveAudioControl,
@@ -1324,6 +1325,8 @@ const FrequencyResponseChart = ({
     setSelectedFilterIds,
   ]);
 
+  const { foot: optionsFoot, ruler: optionsRuler } = useOptionsFoot();
+
   const dimensions: ChartDimensions = {
     width,
     height,
@@ -1573,6 +1576,9 @@ const FrequencyResponseChart = ({
           disagree. */}
       {head}
       {drawnScene && <GraphUpdateNotice />}
+      {isFullScreen && (
+        <span ref={optionsRuler} className="graph-options-ruler" aria-hidden />
+      )}
       {/* Its shade is its own `::before` (`GraphTheme.scss`), so it is as
           tall as its rows and comes and goes with them. */}
       <ViewBar
@@ -1846,6 +1852,7 @@ const FrequencyResponseChart = ({
             liveCurves={liveCurves}
             isLiveOutputForeground={isLiveOutputForeground}
             isPlotPartOfWindow={isPlotPartOfWindow}
+            topClearance={optionsFoot}
             // This plot fills the screen on a double-click (see `Chart`).
             onPlotDoubleClick={() =>
               setGraphView(viewAfterPlotDoubleClick(getGraphView()))

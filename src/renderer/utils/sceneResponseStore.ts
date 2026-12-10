@@ -9,6 +9,7 @@ it under the terms of the GNU General Public License version 3 or later.
 import { useSyncExternalStore } from 'react';
 import {
   NEUTRAL_RESPONSE,
+  RESPONSE_KEYS,
   RESPONSE_LIMITS,
   type ISceneResponse,
 } from 'common/sceneResponse';
@@ -16,11 +17,10 @@ import { readStored, removeStored, writeStored } from './graphStorage';
 
 /**
  * How a Plus visualizer on the graph answers the music, as the listener set
- * it: its attack and its release, per visualizer, over the ones it came with.
- *
- * Only those two. Sensitivity and threshold decide what a scene hears at all
- * and are its author's to tune in the Studio; how quickly it rises and how
- * long it glows afterwards is taste, and taste belongs to whoever watches.
+ * it: how strongly and from what level it reacts, how quickly it rises and
+ * how long it glows, per visualizer, over the values it came with. It held
+ * the last two alone until Ivan asked for every option a scene has in the
+ * View menu (2026-12-10).
  *
  * A value the listener has not moved is not stored, so a visualizer whose
  * author retunes it in a new version brings the new timing with it; only
@@ -28,12 +28,10 @@ import { readStored, removeStored, writeStored } from './graphStorage';
  * every version of that visualizer.
  */
 
-export type TListenerResponseKey = 'attack' | 'release';
+export type TListenerResponseKey = keyof ISceneResponse;
 
-export const LISTENER_RESPONSE_KEYS: readonly TListenerResponseKey[] = [
-  'attack',
-  'release',
-];
+export const LISTENER_RESPONSE_KEYS: readonly TListenerResponseKey[] =
+  RESPONSE_KEYS;
 
 export type TListenerResponse = Readonly<
   Partial<Pick<ISceneResponse, TListenerResponseKey>>
@@ -46,7 +44,11 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const clampTo = (key: TListenerResponseKey, value: number) => {
   const [min, max] = RESPONSE_LIMITS[key];
-  return Math.round(Math.min(max, Math.max(min, value)));
+  const held = Math.min(max, Math.max(min, value));
+  // The two times in whole milliseconds, the two amounts in thousandths.
+  return key === 'attack' || key === 'release'
+    ? Math.round(held)
+    : Math.round(held * 1000) / 1000;
 };
 
 /** A stored entry, or undefined when nothing of it is usable. */
@@ -144,7 +146,7 @@ export const useListenerResponse = (lookId: string) =>
   );
 
 /**
- * Sets one of the two for `lookId`. The visualizer's own value is passed so a
+ * Sets one of them for `lookId`. The visualizer's own value is passed so a
  * slider brought back onto it forgets the choice rather than pinning a copy
  * of today's default.
  */

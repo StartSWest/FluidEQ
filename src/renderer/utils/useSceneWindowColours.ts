@@ -17,7 +17,7 @@ import {
 } from './sceneDayColours';
 import { automaticAt, automaticOfSky } from './automaticColours';
 import { sceneWindowColours } from './sceneOwnColours';
-import { useListenerParams } from './sceneParamStore';
+import useSceneChoices from './useSceneChoices';
 import { useUsableScenes } from './scenePacks';
 import { useRememberedSceneSky } from './sceneTintStore';
 import { useChosenWindowColourStops } from './sceneWindowColourStore';
@@ -53,7 +53,7 @@ export default function useSceneWindowColours(
   const scenes = useUsableScenes();
   const memberScenes = useUsableMemberScenes();
   const controls = useSceneColourControls(key);
-  const params = useListenerParams(lookId);
+  const choices = useSceneChoices(lookId);
   const nightSky = useRememberedSceneSky(key);
   const daySky = useRememberedSceneSky(key && stopKeyOf(key, '100'));
   const chosen = useChosenWindowColourStops(key);
@@ -68,10 +68,7 @@ export default function useSceneWindowColours(
     // pack's named ones, which stand for one point of the day each.
     const palette =
       controls &&
-      sceneWindowColours(
-        { ...controls, windowColours: undefined },
-        params ? { params } : undefined,
-      );
+      sceneWindowColours({ ...controls, windowColours: undefined }, choices);
     return {
       ...resolveStopColours({
         // A listing from before the points carries the one set alone.
@@ -100,7 +97,7 @@ export default function useSceneWindowColours(
     scenes,
     memberScenes,
     controls,
-    params,
+    choices,
     nightSky,
     daySky,
     chosen,

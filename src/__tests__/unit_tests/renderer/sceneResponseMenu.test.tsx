@@ -41,7 +41,7 @@ beforeEach(() => {
 describe('the View menu’s attack and release for a Plus visualizer', () => {
   it('waits for the scene to load before offering its timing', () => {
     render(<SceneResponseMenu lookId="premium:not-loaded" />);
-    const [attack, release] = sliders();
+    const [, , attack, release] = sliders();
     expect(attack).toBeDisabled();
     expect(release).toBeDisabled();
   });
@@ -49,25 +49,25 @@ describe('the View menu’s attack and release for a Plus visualizer', () => {
   it('starts from the visualizer’s own timing and shows it in milliseconds', () => {
     act(() => reportOwnResponse(LOOK, OWN));
     render(<SceneResponseMenu lookId={LOOK} />);
-    const [attack, release] = sliders();
+    const [, , attack, release] = sliders();
     expect(attack).toBeEnabled();
     expect(attack).toHaveAttribute('aria-valuetext', 'graph.scene.ms 0');
     expect(release).toHaveAttribute('aria-valuetext', 'graph.scene.ms 200');
     expect(
-      screen.getByRole('menuitem', { name: 'graph.scene.ownTiming' }),
+      screen.getByRole('menuitem', { name: 'graph.scene.ownControls' }),
     ).toBeDisabled();
   });
 
   it('takes any timing the listener likes and keeps it for that visualizer', () => {
     act(() => reportOwnResponse(LOOK, OWN));
     const { unmount } = render(<SceneResponseMenu lookId={LOOK} />);
-    slide(sliders()[1], 1500);
+    slide(sliders()[3], 1500);
     const chosen = responseFromPosition(
       'release',
       Math.round(responseToPosition('release', 1500) * RESPONSE_SLIDER_STEPS) /
         RESPONSE_SLIDER_STEPS,
     );
-    expect(sliders()[1]).toHaveAttribute(
+    expect(sliders()[3]).toHaveAttribute(
       'aria-valuetext',
       `graph.scene.ms ${chosen}`,
     );
@@ -75,7 +75,7 @@ describe('the View menu’s attack and release for a Plus visualizer', () => {
 
     // Opened again, as the menu is every time: still what was chosen.
     render(<SceneResponseMenu lookId={LOOK} />);
-    expect(sliders()[1]).toHaveAttribute(
+    expect(sliders()[3]).toHaveAttribute(
       'aria-valuetext',
       `graph.scene.ms ${chosen}`,
     );
@@ -84,12 +84,36 @@ describe('the View menu’s attack and release for a Plus visualizer', () => {
     ).toEqual({ [LOOK]: { release: chosen } });
   });
 
+  it('offers how strongly it hears, in percent, kept as it is set', () => {
+    act(() => reportOwnResponse(LOOK, OWN));
+    render(<SceneResponseMenu lookId={LOOK} />);
+    const [sensitivity, threshold] = sliders();
+    expect(sensitivity).toHaveAttribute(
+      'aria-valuetext',
+      'graph.scene.percent 100',
+    );
+    expect(threshold).toHaveAttribute(
+      'aria-valuetext',
+      'graph.scene.percent 0',
+    );
+    fireEvent.change(sensitivity, {
+      target: { value: String(RESPONSE_SLIDER_STEPS) },
+    });
+    // Not rounded to a whole number, as the two times are.
+    fireEvent.change(threshold, {
+      target: { value: String(RESPONSE_SLIDER_STEPS / 2) },
+    });
+    expect(
+      JSON.parse(window.localStorage.getItem('fluideq.sceneResponse') ?? '{}'),
+    ).toEqual({ [LOOK]: { sensitivity: 4, threshold: 0.3 } });
+  });
+
   it('falls onto the visualizer’s own value near it, and forgets the choice', () => {
     act(() => reportOwnResponse(LOOK, OWN));
     render(<SceneResponseMenu lookId={LOOK} />);
-    slide(sliders()[1], 1500);
-    slide(sliders()[1], 205);
-    expect(sliders()[1]).toHaveAttribute(
+    slide(sliders()[3], 1500);
+    slide(sliders()[3], 205);
+    expect(sliders()[3]).toHaveAttribute(
       'aria-valuetext',
       'graph.scene.ms 200',
     );
@@ -99,13 +123,13 @@ describe('the View menu’s attack and release for a Plus visualizer', () => {
   it('puts the visualizer’s own timing back from one row', () => {
     act(() => reportOwnResponse(LOOK, OWN));
     render(<SceneResponseMenu lookId={LOOK} />);
-    slide(sliders()[0], 400);
+    slide(sliders()[2], 400);
     const reset = screen.getByRole('menuitem', {
-      name: 'graph.scene.ownTiming',
+      name: 'graph.scene.ownControls',
     });
     expect(reset).toBeEnabled();
     fireEvent.click(reset);
-    expect(sliders()[0]).toHaveAttribute('aria-valuetext', 'graph.scene.ms 0');
+    expect(sliders()[2]).toHaveAttribute('aria-valuetext', 'graph.scene.ms 0');
     expect(reset).toBeDisabled();
   });
 });

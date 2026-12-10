@@ -4255,23 +4255,17 @@ $sound-pane-key-top: 13px;
   }
 }
 
-// And that row ends short of the button, by the gap between two of its own
-// (Ivan, 2026-09-27: "push the bar to the left"): it ran to the window's
-// edge and its last button, Full screen, lay under the panel's. Past a ruled
-// plot's level labels either way; the look editor says where it ends itself
-// (`--graph-controls-right`).
-$graph-controls-past-fold: calc(
-  (#{$sound-pane-rail} + #{$sound-pane-fold}) / 2 + #{$spacing-s}
-);
-
-.app-workspace.is-app-full .graph-wrapper > .live-output-controls {
-  right: var(--graph-controls-right, #{$graph-controls-past-fold});
-}
-
+// And that row runs to the window's edge, the same 10px from it as from its
+// top (Ivan, 2026-12-10: "why this space ... remove that space to the right").
+// It used to end short of the sound panel's button and of the level labels:
+// the button is not drawn over a full-screen picture any more, and the labels
+// start under the row now (`useOptionsFoot`). The look editor says where it
+// ends itself (`--graph-controls-right`).
+.app-workspace.is-app-full .graph-wrapper > .live-output-controls,
 .app-workspace.is-app-full
   .graph-wrapper:not(.is-gridless)
   > .live-output-controls {
-  right: var(--graph-controls-right, max(56px, #{$graph-controls-past-fold}));
+  right: var(--graph-controls-right, 10px);
 }
 
 // The sections scroll; the website does not. Keeping the scrollbar on this
@@ -4501,7 +4495,14 @@ $graph-controls-past-fold: calc(
   // Not the gallery's edges or its credit's title: the crystal is their
   // face. In `:where`, so the rule weighs what it always did and every rule
   // written against it still wins.
-  button:not(:where(.graph-gallery-edge, .graph-gallery-credit__title)) {
+  // Nor a control inside the View menu that wears its own.
+  button:not(
+    :where(
+      .graph-gallery-edge,
+      .graph-gallery-credit__title,
+      .graph-view-menu__own *
+    )
+  ) {
     @include ghost-button;
     min-height: $graph-strip-button;
     padding: 5px 9px;

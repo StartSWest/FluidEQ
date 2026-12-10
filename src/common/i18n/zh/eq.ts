@@ -218,6 +218,7 @@ const eq: Partial<Dictionary> = {
   'graph.sceneColours.surface': '底色',
   'graph.sceneColours.yours': '你的',
   'graph.sceneColours.own': '场景自带',
+  'graph.sceneColours.picture': '画面颜色',
   'graph.sceneColours.thisScene': '此场景的颜色',
   'graph.sceneColours.title': '{name} 的颜色',
   'graph.sceneColours.field': '颜色和亮度',
@@ -285,8 +286,6 @@ const eq: Partial<Dictionary> = {
     '把波形恢复到场景作者设定的位置。在此之前，你自己的高度和位置会按场景保存。',
   'graph.scene.ownControls': '使用它自带的设置',
   'graph.scene.ownControlsHint': '恢复此场景自带的设置',
-  'graph.scene.ownTiming': '使用其原始节奏',
-  'graph.scene.ownTimingHint': '恢复此场景自带的起音和释放',
   'graph.scene.frameRate': '帧率',
   'graph.scene.camera.key': '移动视角的按键',
   'graph.scene.camera.keyHint':

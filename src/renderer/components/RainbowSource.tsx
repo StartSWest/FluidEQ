@@ -17,7 +17,7 @@ import {
   useSceneColourControls,
   useStudioAppColours,
 } from '../utils/sceneAppColours';
-import { useListenerParams } from '../utils/sceneParamStore';
+import useSceneChoices from '../utils/useSceneChoices';
 import { rainbowBetween, setRainbowStops } from '../utils/rainbowPalette';
 import {
   stopColoursAt,
@@ -99,7 +99,7 @@ const RainbowSource = () => {
   const lookId = useSelectedLookId();
   const isScene = isPremiumLookId(lookId) || isMemberLookId(lookId);
   const controls = useSceneColourControls(isScene ? lookId : '');
-  const chosen = useListenerParams(lookId);
+  const chosen = useSceneChoices(lookId);
   const studio = useStudioAppColours();
   const studioSource = useStudioTintSource();
 
@@ -113,10 +113,7 @@ const RainbowSource = () => {
     if (studioSource || !isScene || !controls) {
       return undefined;
     }
-    return sceneAppColourStops(
-      controls,
-      chosen ? { params: chosen } : {},
-    )?.join(' ');
+    return sceneAppColourStops(controls, chosen)?.join(' ');
   }, [studio, studioSource, isScene, controls, chosen]);
 
   // The scene's window colours at its hour - the Studio's project while the
