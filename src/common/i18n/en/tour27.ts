@@ -183,7 +183,7 @@ const tour27 = {
   'tour.v27.ideas.kicker': 'STUDIO · IDEAS',
   'tour.v27.ideas.title': 'See an idea move before you choose it',
   'tour.v27.ideas.lead':
-    'The Studio’s chat draws four analyzers for you, each in its own material and colours, none like the scenes you already have.',
+    'The Studio’s chat writes four new ideas: your music’s spectrum, made of something else each time, moving with it, and never one you have seen.',
   'tour.v27.ideas.point1':
     'In the Studio’s chat, press + in the box: four ideas, a picture, or a skill such as LED meters or glass.',
   'tour.v27.ideas.point2':
@@ -193,6 +193,10 @@ const tour27 = {
   'tour.v27.ideas.open': 'Open Scenes',
   'tour.v27.ideas.ask': 'Make me something for my music.',
   'tour.v27.ideas.question': 'What should it look like?',
+  'tour.v27.ideas.string': 'Plucked string',
+  'tour.v27.ideas.aurora': 'Aurora',
+  'tour.v27.ideas.organ': 'Light organ',
+  'tour.v27.ideas.ferro': 'Ferrofluid',
 
   'tour.v27.favourites.name': 'Favourites',
   'tour.v27.favourites.subtitle': 'A star on every style and scene',

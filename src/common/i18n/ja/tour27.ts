@@ -180,7 +180,7 @@ const tour27 = {
   'tour.v27.ideas.kicker': 'スタジオ · アイデア',
   'tour.v27.ideas.title': '動くところを見てから選べます',
   'tour.v27.ideas.lead':
-    'スタジオのチャットが、素材も色も違うアナライザーを 4 つ描きます。すでにあるシーンとは似ていません。',
+    'スタジオのチャットが新しいアイデアを 4 つ書きます。音楽のスペクトルを毎回ちがう素材で描き、音楽に合わせて動き、前に見たものは出てきません。',
   'tour.v27.ideas.point1':
     'スタジオのチャットで入力欄の + を押します。4 つのアイデア、画像、LEDメーターやガラスなどのスキル。',
   'tour.v27.ideas.point2':
@@ -190,6 +190,10 @@ const tour27 = {
   'tour.v27.ideas.open': 'シーンを開く',
   'tour.v27.ideas.ask': '私の音楽に合うものを作って。',
   'tour.v27.ideas.question': 'どんな見た目にしますか？',
+  'tour.v27.ideas.string': 'はじいた弦',
+  'tour.v27.ideas.aurora': 'オーロラ',
+  'tour.v27.ideas.organ': 'カラーオルガン',
+  'tour.v27.ideas.ferro': '磁性流体',
 
   'tour.v27.favourites.name': 'お気に入り',
   'tour.v27.favourites.subtitle': 'すべてのスタイルとシーンにスター',

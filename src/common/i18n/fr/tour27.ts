@@ -181,7 +181,7 @@ const tour27 = {
   'tour.v27.ideas.kicker': 'STUDIO · IDÉES',
   'tour.v27.ideas.title': 'Voyez une idée bouger avant de la choisir',
   'tour.v27.ideas.lead':
-    'Le chat du Studio dessine pour vous quatre analyseurs, chacun dans sa matière et ses couleurs, aucun comme les scènes que vous avez déjà.',
+    'Le chat du Studio écrit quatre idées nouvelles : le spectre de votre musique, chaque fois fait d’autre chose, qui bouge avec elle, jamais une déjà vue.',
   'tour.v27.ideas.point1':
     'Dans le chat du Studio, appuyez sur + dans la zone : quatre idées, une image ou une compétence comme vumètres à LED ou verre.',
   'tour.v27.ideas.point2':
@@ -191,6 +191,10 @@ const tour27 = {
   'tour.v27.ideas.open': 'Ouvrir Scènes',
   'tour.v27.ideas.ask': 'Fais-moi quelque chose pour ma musique.',
   'tour.v27.ideas.question': 'À quoi doit-elle ressembler ?',
+  'tour.v27.ideas.string': 'Corde pincée',
+  'tour.v27.ideas.aurora': 'Aurore',
+  'tour.v27.ideas.organ': 'Orgue de lumière',
+  'tour.v27.ideas.ferro': 'Ferrofluide',
 
   'tour.v27.favourites.name': 'Favoris',
   'tour.v27.favourites.subtitle': 'Une étoile sur chaque style et chaque scène',

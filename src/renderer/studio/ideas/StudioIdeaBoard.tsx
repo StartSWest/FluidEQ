@@ -73,6 +73,8 @@ function IdeaTile({
       </button>
       <h4>{card.name}</h4>
       <p>{card.line}</p>
+      {/* Always there, so two cards side by side keep their presses level. */}
+      <span className="studio-idea-card__sound">{card.sound}</span>
       {!mixing && (
         <div className="studio-idea-card__acts">
           <button
@@ -135,7 +137,8 @@ export default function StudioIdeaBoard({
         <ul className="studio-ideas__cards">
           {ideas.map((card, index) => (
             <IdeaTile
-              key={`${card.form}-${card.name}`}
+              // Two of one board never share a name (`ideaTools.ts`).
+              key={card.name}
               card={card}
               index={index}
               picked={mix?.includes(index) ?? false}

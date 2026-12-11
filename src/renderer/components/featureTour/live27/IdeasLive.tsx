@@ -1,9 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import {
-  ideaLetter,
-  type IStudioIdeaCard,
-} from '../../../../common/studioIdeas';
+import { ideaLetter } from '../../../../common/studioIdeas';
 import type { TStudioSkillPick } from '../../../../common/studioSkillPicks';
 import Glyph from '../../../community/Glyph';
 import { HelpStudioChat } from '../../../help/live/studioBench';
@@ -16,6 +13,7 @@ import type { IWalkShot } from '../walk/walkShots';
 import TourMenuAt from './window/TourMenuAt';
 import TourStudioKnobs from './window/TourStudioKnobs';
 import TourStudioPage, { TourStudioWelcome } from './window/TourStudioPage';
+import { AURORA, FERRO, ORGAN, STRING } from './tourIdeas';
 import neonCity from '../../../../../assets/tour/scene-neon-city.jpg';
 import '../../../styles/StudioChat.scss';
 import '../../../styles/StudioChatAdd.scss';
@@ -23,7 +21,8 @@ import '../../../styles/StudioIdeaBoard.scss';
 
 /**
  * The Studio's chat before it builds, walked: ideas asked for from the + in
- * its box, the four of them drawn by the chat's own painter
+ * its box, the four of them - each a small scene of its own, as the chat
+ * writes them (`tourIdeas.ts`) - drawn by the chat's own painter
  * (`IdeaPicture`), the one pointed at moving to the demo song nobody
  * hears, and the question it asks when what is wanted is open
  * (`StudioQuestionCard`). The + menu and the tiles are `StudioChatAdd`'s and
@@ -72,43 +71,29 @@ const CHAT = 600;
 
 const nothing = () => undefined;
 
-/** Four made-up ideas, each a different analyzer in its own material. */
-const IDEAS: readonly (Omit<IStudioIdeaCard, 'name' | 'line'> & {
-  named: TStudioSkillPick;
-})[] = [
+/** Four made-up ideas: the spectrum each time, made of something else each time. */
+const IDEAS = [
   {
-    named: 'leds',
-    form: 'leds',
-    material: 'light',
-    colours: ['#39e27a', '#ffd24a', '#ff4a3d'],
-    ground: '#0a0d0c',
-    paint: 'up',
+    key: 'string',
+    source: STRING,
+    colours: ['#efe9dc', '#2b3a67', '#c0502a'],
   },
   {
-    named: 'glass',
-    form: 'tubes',
-    material: 'glass',
-    colours: ['#5fd4ff', '#8a7bff'],
-    ground: '#0b1020',
-    paint: 'across',
+    key: 'aurora',
+    source: AURORA,
+    colours: ['#04121a', '#38ff94', '#9e4cf2'],
   },
   {
-    named: 'needles',
-    form: 'needles',
-    material: 'metal',
-    colours: ['#f3e3bd', '#d9643a'],
-    ground: '#17120d',
-    paint: 'across',
+    key: 'organ',
+    source: ORGAN,
+    colours: ['#ff3b2f', '#ffb02e', '#c7dcff'],
   },
   {
-    named: 'scope',
-    form: 'scope',
-    material: 'light',
-    colours: ['#7dffb0', '#3ad17a'],
-    ground: '#06110b',
-    paint: 'across',
+    key: 'ferro',
+    source: FERRO,
+    colours: ['#2b2050', '#050508', '#fff1d6'],
   },
-];
+] as const;
 
 const ANSWERS: readonly TStudioSkillPick[] = [
   'columns',
@@ -153,17 +138,22 @@ const Board = ({ playing }: { playing: number }) => {
     <div className="studio-ideas">
       <p className="studio-ideas__hint">{t('studioChat.ideas.hint')}</p>
       <ul className="studio-ideas__cards">
-        {IDEAS.map(({ named, ...idea }, index) => {
+        {IDEAS.map(({ key, source, colours }, index) => {
           const isPlaying = playing === index;
-          const name = t(STUDIO_SKILL_NAMES[named]);
+          const name = t(`tour.v27.ideas.${key}`);
           return (
             <li
-              key={named}
+              key={key}
               className={`studio-idea-card${isPlaying ? ' is-playing' : ''}`}
             >
               <button type="button" className="studio-idea-card__picture">
                 <IdeaPicture
-                  card={{ ...idea, name, line: '' }}
+                  card={{
+                    name,
+                    line: '',
+                    colours: [...colours],
+                    source,
+                  }}
                   index={index}
                   playing={isPlaying}
                 />

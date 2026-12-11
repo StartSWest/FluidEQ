@@ -176,7 +176,7 @@ const tour27 = {
   'tour.v27.ideas.kicker': '工作室 · 點子',
   'tour.v27.ideas.title': '先看它動起來，再決定',
   'tour.v27.ideas.lead':
-    '工作室的聊天為你畫出四種頻譜，各有各的材質和顏色，都和你已有的場景不同。',
+    '工作室的聊天寫出四個新點子：你音樂的頻譜，每次用不同的東西做成，隨音樂而動，從不重複你看過的。',
   'tour.v27.ideas.point1':
     '在工作室的聊天裡，按輸入框的 +：四個點子、一張圖片，或 LED 電平表、玻璃這樣的技能。',
   'tour.v27.ideas.point2':
@@ -186,6 +186,10 @@ const tour27 = {
   'tour.v27.ideas.open': '開啟場景',
   'tour.v27.ideas.ask': '給我的音樂做點什麼。',
   'tour.v27.ideas.question': '它應該是什麼樣子？',
+  'tour.v27.ideas.string': '撥動的弦',
+  'tour.v27.ideas.aurora': '極光',
+  'tour.v27.ideas.organ': '彩光風琴',
+  'tour.v27.ideas.ferro': '磁流體',
 
   'tour.v27.favourites.name': '收藏夾',
   'tour.v27.favourites.subtitle': '每個樣式和場景都有星號',

@@ -132,6 +132,10 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
       '*.*',
     ],
   ],
+  // The four ideas in 2.7's ideas walk.
+  'src/renderer/components/featureTour/live27/IdeasLive.tsx': [
+    ['tour.v27.ideas.{string,aurora,organ,ferro}', 'tour.v27.ideas.*'],
+  ],
   // The weather choice's three chips.
   'src/renderer/components/featureTour/SceneControlsVisual.tsx': [
     ['tour.controls.{clear,rain,snow}', 'tour.controls.*'],

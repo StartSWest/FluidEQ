@@ -1,6 +1,6 @@
 ---
 name: fluideq-materials
-description: Making a FluidEQ analyzer look made of something - glass, metal or glowing light - in scene.frag, by night and by day, with the piece of GLSL for each. Load when an idea was picked, when a message begins with a line naming this skill, when a scene looks flat, plastic, painted or like paper, and whenever the member says "glass", "crystal", "ice", "metal", "chrome", "brass", "steel", "neon", "glow", "light" or "realistic". In a 3D world the materials are fluideq-3d-world's.
+description: Making a FluidEQ analyzer look made of something - glass, metal or glowing light - in scene.frag, by night and by day, with the piece of GLSL for each. Load when a picked idea is made of one of these, when a message begins with a line naming this skill, when a scene looks flat, plastic, painted or like paper, and whenever the member says "glass", "crystal", "ice", "metal", "chrome", "brass", "steel", "neon", "glow", "light" or "realistic". In a 3D world the materials are fluideq-3d-world's.
 ---
 
 # What it is made of

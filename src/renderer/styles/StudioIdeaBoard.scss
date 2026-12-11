@@ -54,7 +54,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   display: grid;
   // In a row of two, the names and the presses stand level whatever the
   // length of the line between them.
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-rows: auto auto 1fr auto auto;
   align-content: start;
   gap: 4px;
   min-width: 0;
@@ -71,6 +71,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
     font-size: calc(#{$text-small} * var(--chat-zoom, 1));
     line-height: 1.45;
   }
+}
+
+// What the music is in this idea ("the beat is rain"): the idea in a few
+// words, in the accent, under what it looks like.
+.studio-idea-card__sound {
+  color: $text-accent;
+  font-size: calc(#{$text-small} * var(--chat-zoom, 1));
+  line-height: 1.45;
 }
 
 .studio-idea-card__picture {

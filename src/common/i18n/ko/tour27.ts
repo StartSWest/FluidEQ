@@ -179,7 +179,7 @@ const tour27 = {
   'tour.v27.ideas.kicker': '스튜디오 · 아이디어',
   'tour.v27.ideas.title': '고르기 전에 움직이는 모습을 보세요',
   'tour.v27.ideas.lead':
-    '스튜디오 채팅이 재질과 색이 다른 분석기 네 개를 그려 줍니다. 이미 있는 장면과는 다릅니다.',
+    '스튜디오 채팅이 새 아이디어 네 개를 씁니다. 음악의 스펙트럼을 매번 다른 것으로 만들어 음악에 맞춰 움직이며, 전에 본 것은 나오지 않습니다.',
   'tour.v27.ideas.point1':
     '스튜디오 채팅의 입력란에서 +를 누르세요: 아이디어 네 개, 그림, 또는 LED 미터나 유리 같은 스킬.',
   'tour.v27.ideas.point2':
@@ -189,6 +189,10 @@ const tour27 = {
   'tour.v27.ideas.open': '장면 열기',
   'tour.v27.ideas.ask': '내 음악에 어울리는 걸 만들어 줘.',
   'tour.v27.ideas.question': '어떤 모습이면 좋을까요?',
+  'tour.v27.ideas.string': '튕긴 현',
+  'tour.v27.ideas.aurora': '오로라',
+  'tour.v27.ideas.organ': '라이트 오르간',
+  'tour.v27.ideas.ferro': '자성 유체',
 
   'tour.v27.favourites.name': '즐겨찾기',
   'tour.v27.favourites.subtitle': '모든 스타일과 장면에 별표',

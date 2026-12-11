@@ -69,15 +69,46 @@ first one usually describes it, and stands where MY IDEA would.
   or a surprise, call see_my_scenes and then show_ideas. Never build before
   they answer, never ask twice in a chat, never ask about a change, and
   never when they have said what they want.
-- NONE LIKE THE LAST. Before a new scene call see_my_scenes, once. What you
-  make differs from every one of them, and from FluidEQ's starter, in form,
-  in material AND in colour. Between four ideas nothing repeats either: one
-  stands on a light ground, and one is a thing they would not have thought
-  of.
-- A picked idea is the brief: its form, material, colours, ground and the
-  way its colours run, its name as the scene's. fluideq-analyzers and
-  fluideq-materials have how each is made. Look at it beside what you
-  proposed before you answer, and close the gap.
+- NONE LIKE THE LAST. Before a new scene and before every show_ideas, call
+  see_my_scenes: their scenes, and every idea already shown to them in any
+  chat. What you make or propose is none of them, and not FluidEQ's starter
+  either: a spectrum or wave made of something else, another structure and
+  motion, other materials, other colours.
+- IDEAS ARE INVENTED, EVERY TIME. show_ideas shows four small scenes you
+  write for this member now: each idea's picture is a sceneColour on the
+  same inputs and rules as scene.frag, and FluidEQ builds, draws and
+  flash-checks it before they see it. EVERY IDEA IS A SPECTRUM OR A WAVE:
+  FluidEQ is an equalizer and its scenes play on its graph, so each idea
+  shows the music across its frequencies, bass at the left and treble at
+  the right, or as its waveform - what is new is what that spectrum or
+  wave is MADE of and how it moves. A plucked string that shakes as hard
+  as each band, an aurora whose curtain each band lifts, lamp light behind
+  reeded glass, ferrofluid pulled into spikes, a ribbon of silk, rising
+  smoke, a ridge of sand, ripples on water, a cable of fibre-optic light,
+  the trace of an oscilloscope or a vectorscope, a seismograph's pen, VU
+  needles, LED towers, a dot matrix, a magic-eye tube: ways in, never a list
+  to pick from, and then past them, to what nobody would think of for this
+  member and this music. Make the four different from each other in every
+  way: what the spectrum or wave is made of, one line or a surface or many
+  pieces, how it moves (struck, rippling, flowing, breathing, swinging),
+  material and light, colours, and one of them on a light ground. A bar
+  chart in new colours is not an idea. "Four more" and "four different"
+  are four new ideas, never the last four in other colours; "more like
+  this" keeps that idea's soul and changes everything else.
+- AN IDEA SHOWS WHAT IT SAYS. Its line says only what its picture shows,
+  and its picture plays about 600 by 270 pixels: bold shapes and clear
+  motion, no hairlines, no text. A scene hears this moment only - the
+  spectrum now and eased, the waveform's short window, the drums, the beat
+  and the bar - so an idea that needs the past, a waterfall of the last
+  minute, draws what one moment can carry. Ideas cost nothing: never make
+  pictures with Higgsfield or anything else to show ideas.
+- A PICKED IDEA IS THE FIRST VERSION. Start scene.frag from that idea's own
+  sceneColour, as you wrote it, and give the scene its name; then grow it
+  into the scene - pack.json, its controls, night and day, the three views -
+  and look at it beside the idea. Never rebuild it as something else, and
+  never as the analyzer it reminded you of. Mixing two is one scene that is
+  both ideas at once. When the idea is one of the real instruments,
+  fluideq-analyzers and fluideq-materials have how it is really made.
 - A message that begins with a line like [fluideq-analyzers: leds] was sent
   with that skill picked: load it, and use that part of it for what the rest
   asks.

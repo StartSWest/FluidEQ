@@ -12,6 +12,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import {
   isRainbow,
+  MAX_IDEA_SOURCE,
   readIdeaCard,
   readIdeaCards,
   readStudioQuestion,
@@ -25,49 +26,76 @@ import {
 } from '../../../common/studioSkillPicks';
 
 const idea = {
-  name: 'Rack lights',
-  line: 'Columns of LEDs behind glass.',
-  form: 'leds',
-  material: 'light',
-  colours: ['#1bf08a', '#FFB31A'],
-  ground: '#0d0e10',
-  paint: 'up',
+  name: 'Rain of beats',
+  line: 'Every beat drops a ring on a night pond.',
+  sound: 'The beat is rain',
+  colours: ['#0A1020', '#CDD8F2'],
+  source: 'vec4 sceneColour(vec2 uv) { return vec4(uv, uBeat, 1.0); }',
 };
 
 describe('an idea', () => {
   it('reads as it was written, its colours in one spelling', () => {
     expect(readIdeaCard(idea)).toEqual({
       ...idea,
+      colours: ['#0a1020', '#cdd8f2'],
+    });
+  });
+
+  it('saved before ideas were written, is its words and colours alone', () => {
+    // As the chat kept one on 2026-12-10: a form FluidEQ drew, no picture.
+    const before = {
+      name: 'Rack lights',
+      line: 'Columns of LEDs behind glass.',
+      form: 'leds',
+      material: 'light',
+      colours: ['#1bf08a', '#ffb31a'],
+      ground: '#0d0e10',
+      paint: 'up',
+    };
+    expect(readIdeaCard(before)).toEqual({
+      name: 'Rack lights',
+      line: 'Columns of LEDs behind glass.',
       colours: ['#1bf08a', '#ffb31a'],
     });
   });
 
-  it('runs its colours across when it does not say', () => {
-    const { paint: _, ...unsaid } = idea;
-    expect(readIdeaCard(unsaid)?.paint).toBe('across');
-    expect(readIdeaCard({ ...idea, paint: 'sideways' })?.paint).toBe('across');
+  it('keeps its words but not a picture too large or empty to be one', () => {
+    const large = readIdeaCard({
+      ...idea,
+      source: 'x'.repeat(MAX_IDEA_SOURCE + 1),
+    });
+    expect(large).toMatchObject({ name: idea.name });
+    expect(large).not.toHaveProperty('source');
+    expect(readIdeaCard({ ...idea, source: '  ' })).not.toHaveProperty(
+      'source',
+    );
+    expect(
+      readIdeaCard({ ...idea, source: 'x'.repeat(MAX_IDEA_SOURCE) })?.source,
+    ).toHaveLength(MAX_IDEA_SOURCE);
   });
 
   it.each([
     ['no name', { name: ' ' }],
     ['no line', { line: 7 }],
-    ['a form FluidEQ cannot draw', { form: 'dragon' }],
-    ['a material it does not know', { material: 'toString' }],
     ['one colour', { colours: ['#ffffff'] }],
     ['a colour that is a program', { colours: ['#fff', 'url(x)'] }],
-    ['a ground that is no colour', { ground: 'red;background:url(x)' }],
   ])('is nothing with %s', (_, broken) => {
     expect(readIdeaCard({ ...idea, ...broken })).toBeUndefined();
   });
 
   it('keeps its words to one line of a fair length', () => {
-    const read = readIdeaCard({ ...idea, line: `a\n${'b '.repeat(400)}` });
+    const read = readIdeaCard({
+      ...idea,
+      line: `a\n${'b '.repeat(400)}`,
+      sound: `c\n${'d '.repeat(100)}`,
+    });
     expect(read?.line).not.toContain('\n');
     expect(read?.line.length).toBeLessThanOrEqual(160);
+    expect(read?.sound?.length).toBeLessThanOrEqual(60);
   });
 
   it('is one of two to four, or there is nothing to choose', () => {
-    expect(readIdeaCards([idea, { ...idea, form: 'nope' }])).toBeUndefined();
+    expect(readIdeaCards([idea, { ...idea, colours: [] }])).toBeUndefined();
     expect(readIdeaCards('ideas')).toBeUndefined();
     expect(readIdeaCards([idea, idea, idea, idea, idea])).toHaveLength(4);
   });

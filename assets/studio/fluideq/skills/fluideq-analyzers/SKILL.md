@@ -1,6 +1,6 @@
 ---
 name: fluideq-analyzers
-description: How the real analyzers are built, so a FluidEQ scene looks like the thing and not a drawing of it - bars and columns, waves and lines, LED meters, needles, an oscilloscope, and peaks that hold. Load when an idea was picked, when a message begins with a line naming this skill, and whenever the member says "bars", "columns", "LED", "meter", "VU", "needle", "gauge", "oscilloscope", "scope", "trace" or "peak hold".
+description: How the real analyzers are built, so a FluidEQ scene looks like the thing and not a drawing of it - bars and columns, waves and lines, LED meters, needles, an oscilloscope, and peaks that hold. Load when a picked idea is one of these instruments, when a message begins with a line naming this skill, and whenever the member says "bars", "columns", "LED", "meter", "VU", "needle", "gauge", "oscilloscope", "scope", "trace" or "peak hold".
 ---
 
 # The analyzers

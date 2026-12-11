@@ -5,16 +5,26 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 /**
- * What the Studio's chat puts in front of a member before it builds: four
- * ideas they can see move, and one question with its answers to press (Ivan,
+ * What the Studio's chat puts in front of a member before it builds: ideas
+ * they can see move, and one question with its answers to press (Ivan,
  * 2026-12: "ask user about which direction", "if user ask it to tell ideas it
  * should generate mockups with ideas").
  *
- * The assistant only names an idea in these few words; FluidEQ draws it
- * (`renderer/studio/ideas`), so an idea costs no credits, moves with the
- * music and looks like what FluidEQ's engine can really play. Everything
- * here comes from a model or from a saved chat, so it is read, never
- * trusted: an idea that does not read is left out.
+ * EACH IDEA IS A SCENE OF ITS OWN, WRITTEN FOR IT. Until 2026-12-11 an idea
+ * could only name one of nine analyzers FluidEQ drew itself, in one of four
+ * materials, and every idea was one of the same nine pictures in other
+ * colours (Ivan: "same shit mockups like it has predefined guides"), while
+ * the words under it promised rings round the moon. Now the assistant writes
+ * each idea's picture as a scene's `sceneColour` on the scene contract, held
+ * to the member scene rules and tried in the scene engine before the member
+ * sees it (`main/studioChat/ideaTools.ts`), and drawn by the engine's own
+ * program (`renderer/studio/ideas`). It costs no credits, moves with the
+ * music, and is what a scene can really play: a picked idea is the first
+ * version of the scene.
+ *
+ * Everything here comes from a model or from a saved chat, so it is read,
+ * never trusted: an idea that does not read is left out, and a picture is
+ * drawn only once it keeps the scene rules again on this side.
  */
 
 /** The chat's own tools that ask before it builds (`main/studioChat`). */
@@ -22,40 +32,25 @@ export const SHOW_IDEAS = 'show_ideas';
 export const ASK_MEMBER = 'ask_member';
 export const SEE_SCENES = 'see_my_scenes';
 
-/** What an idea is: the analyzer it draws the sound as. */
-export const IDEA_FORMS = [
-  'columns',
-  'leds',
-  'dots',
-  'tubes',
-  'caps',
-  'wave',
-  'layers',
-  'scope',
-  'needles',
-] as const;
-export type TIdeaForm = (typeof IDEA_FORMS)[number];
-
-/** What it is made of. */
-export const IDEA_MATERIALS = ['light', 'glass', 'metal', 'matte'] as const;
-export type TIdeaMaterial = (typeof IDEA_MATERIALS)[number];
-
-/** Which way its colours run: bass to treble, or floor to top. */
-export const IDEA_PAINTS = ['across', 'up'] as const;
-export type TIdeaPaint = (typeof IDEA_PAINTS)[number];
-
 export interface IStudioIdeaCard {
   /** Two or three words, in the member's language. */
   name: string;
   /** One line saying what they would see. */
   line: string;
-  form: TIdeaForm;
-  material: TIdeaMaterial;
-  /** `#rrggbb`, in the order the paint runs. */
+  /**
+   * What the spectrum or the wave is in this idea, in a few words ("the
+   * spectrum is a string").
+   * Absent on an idea saved before ideas were written.
+   */
+  sound?: string;
+  /** Two to four `#rrggbb`: its colours, which a card shows where it cannot draw. */
   colours: string[];
-  /** What it stands on, `#rrggbb`. */
-  ground: string;
-  paint: TIdeaPaint;
+  /**
+   * Its picture: GLSL ES 3.00 giving `vec4 sceneColour(vec2 uv)`, as a
+   * scene's shader does. Absent on an idea saved before ideas were written
+   * (2026-12-11), which shows its words and its colours alone.
+   */
+  source?: string;
 }
 
 /** One answer a member can press; its words are what is sent. */
@@ -75,6 +70,13 @@ export const MIN_IDEA_COLOURS = 2;
 export const MAX_IDEA_COLOURS = 4;
 export const MAX_IDEA_NAME = 40;
 export const MAX_IDEA_LINE = 160;
+export const MAX_IDEA_SOUND = 60;
+/**
+ * An idea's picture is a sketch of a scene, not a scene: a few functions.
+ * Twelve kilobytes holds a rich one (the four in 2026-12-11's comparison
+ * are 1.9 to 2.3 KB) and keeps four of them quick to build.
+ */
+export const MAX_IDEA_SOURCE = 12 * 1024;
 export const MIN_ANSWERS = 2;
 export const MAX_ANSWERS = 4;
 export const MAX_QUESTION = 140;
@@ -91,11 +93,6 @@ const wordsOf = (raw: unknown, most: number): string | undefined => {
   return words ? words.slice(0, most) : undefined;
 };
 
-const oneOf = <T extends string>(
-  raw: unknown,
-  all: readonly T[],
-): T | undefined => all.find((each) => each === raw);
-
 const HEX = /^#[0-9a-f]{6}$/;
 
 const colourOf = (raw: unknown): string | undefined => {
@@ -103,36 +100,34 @@ const colourOf = (raw: unknown): string | undefined => {
   return HEX.test(hex) ? hex : undefined;
 };
 
+/** A picture's source as written, when it is one this size can be. */
+const sourceOf = (raw: unknown): string | undefined =>
+  typeof raw === 'string' &&
+  raw.trim().length > 0 &&
+  raw.length <= MAX_IDEA_SOURCE
+    ? raw
+    : undefined;
+
 export const readIdeaCard = (raw: unknown): IStudioIdeaCard | undefined => {
   if (!isRecord(raw)) {
     return undefined;
   }
   const name = wordsOf(raw.name, MAX_IDEA_NAME);
   const line = wordsOf(raw.line, MAX_IDEA_LINE);
-  const form = oneOf(raw.form, IDEA_FORMS);
-  const material = oneOf(raw.material, IDEA_MATERIALS);
-  const ground = colourOf(raw.ground);
+  const sound = wordsOf(raw.sound, MAX_IDEA_SOUND);
+  const source = sourceOf(raw.source);
   const colours = (Array.isArray(raw.colours) ? raw.colours : [])
     .flatMap((colour) => colourOf(colour) ?? [])
     .slice(0, MAX_IDEA_COLOURS);
-  if (
-    !name ||
-    !line ||
-    !form ||
-    !material ||
-    !ground ||
-    colours.length < MIN_IDEA_COLOURS
-  ) {
+  if (!name || !line || colours.length < MIN_IDEA_COLOURS) {
     return undefined;
   }
   return {
     name,
     line,
-    form,
-    material,
+    ...(sound ? { sound } : {}),
     colours,
-    ground,
-    paint: oneOf(raw.paint, IDEA_PAINTS) ?? 'across',
+    ...(source ? { source } : {}),
   };
 };
 

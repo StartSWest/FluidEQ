@@ -13,6 +13,7 @@ import { readProjectGlance } from '../memberScenes/projectGlance';
 import type { IMcpTool, IMcpToolResult } from '../studioAgent/mcpProtocol';
 import { sameFolder } from '../studioAgent/agentProject';
 import { failure, text } from './artFolder';
+import { shownLines, type IIdeasShown } from './ideasShown';
 import type { ISheetCodec } from './sheetFiles';
 import type { IPixels } from './sheetRig';
 
@@ -20,6 +21,9 @@ import type { IPixels } from './sheetRig';
  * The member's other scenes in one picture, so the chat can make one that
  * looks like none of them. It never saw them, and so it made the same wave
  * in the same colours for every project (Ivan, 2026-12-10, of two of them).
+ * And every idea the chat has shown them, in this chat or any other
+ * (`ideasShown.ts`): four more ideas were the four before in other words
+ * (2026-12-11: "don't show same ideas").
  *
  * The pictures are the ones FluidEQ draws into each project's folder for the
  * project list (`studioPreview.ts`); only the member's own projects, never a
@@ -37,6 +41,8 @@ interface IScenesToolDeps {
   /** The member's own projects' folders. */
   folders: () => readonly string[];
   codec: ISheetCodec;
+  /** The ideas already shown to this member. */
+  shown: IIdeasShown;
 }
 
 const readPicture = async (folder: string): Promise<Buffer | undefined> => {
@@ -56,8 +62,9 @@ const readPicture = async (folder: string): Promise<Buffer | undefined> => {
 export const sheetOf = (
   pictures: readonly IPixels[],
   codec: Pick<ISheetCodec, 'resize'>,
+  most = COLUMNS,
 ): IPixels => {
-  const columns = Math.min(COLUMNS, pictures.length);
+  const columns = Math.min(most, pictures.length);
   const rows = Math.ceil(pictures.length / columns);
   const width = columns * CELL.width + (columns - 1) * GAP;
   const height = rows * CELL.height + (rows - 1) * GAP;
@@ -95,7 +102,19 @@ const createScenesTool = ({
   folder,
   folders,
   codec,
+  shown,
 }: IScenesToolDeps): IMcpTool => {
+  /** The ideas already shown, as a line to answer with; none, nothing. */
+  const ideasSaid = () => {
+    const lines = shownLines(shown);
+    return lines
+      ? [
+          text(
+            `Ideas already shown to this member, oldest first. None of them comes back, nor anything that is the same idea in other words or colours:\n${lines}`,
+          ),
+        ]
+      : [];
+  };
   const call = async (): Promise<IMcpToolResult> => {
     const others = folders().filter((each) => !sameFolder(each, folder));
     const glances = await Promise.all(
@@ -119,9 +138,8 @@ const createScenesTool = ({
     if (pictures.length === 0) {
       return {
         content: [
-          text(
-            'The member has no other scene with a picture yet, so nothing to keep away from.',
-          ),
+          text('The member has no other scene with a picture yet.'),
+          ...ideasSaid(),
         ],
       };
     }
@@ -137,8 +155,9 @@ const createScenesTool = ({
             mimeType: 'image/jpeg',
           },
           text(
-            `The member's ${pictures.length === 1 ? 'one other scene' : `${pictures.length} latest scenes`}, newest first. What you propose or make next looks like none of these: another form, another material, other colours.`,
+            `The member's ${pictures.length === 1 ? 'one other scene' : `${pictures.length} latest scenes`}, newest first. What you propose or make next is none of these: a spectrum or wave made of something else, another structure and motion, other materials, other colours.`,
           ),
+          ...ideasSaid(),
         ],
       };
     } catch {
@@ -152,7 +171,7 @@ const createScenesTool = ({
     name: SEE_SCENES,
     title: "See the member's other scenes",
     description:
-      "One picture holding the member's latest scenes, so that a new one looks like none of them. Call it once before a new scene or before show_ideas.",
+      "One picture holding the member's latest scenes, and every idea already shown to them in any chat, so that what you propose or make is none of them. Call it once before a new scene and before every show_ideas.",
     inputSchema: {
       type: 'object',
       properties: {},

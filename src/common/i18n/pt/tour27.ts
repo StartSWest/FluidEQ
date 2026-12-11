@@ -181,7 +181,7 @@ const tour27 = {
   'tour.v27.ideas.kicker': 'ESTÚDIO · IDEIAS',
   'tour.v27.ideas.title': 'Veja uma ideia se mover antes de escolher',
   'tour.v27.ideas.lead':
-    'O chat do Estúdio desenha quatro analisadores para você, cada um no seu material e nas suas cores, nenhum como as cenas que você já tem.',
+    'O chat do Estúdio escreve quatro ideias novas: o espectro da sua música, cada vez feito de outra coisa, movendo-se com ela e nunca uma que você já viu.',
   'tour.v27.ideas.point1':
     'No chat do Estúdio, pressione + na caixa: quatro ideias, uma imagem ou uma habilidade como medidores de LED ou vidro.',
   'tour.v27.ideas.point2':
@@ -191,6 +191,10 @@ const tour27 = {
   'tour.v27.ideas.open': 'Abrir Cenas',
   'tour.v27.ideas.ask': 'Faça algo para a minha música.',
   'tour.v27.ideas.question': 'Como você quer que fique?',
+  'tour.v27.ideas.string': 'Corda dedilhada',
+  'tour.v27.ideas.aurora': 'Aurora',
+  'tour.v27.ideas.organ': 'Órgão de luz',
+  'tour.v27.ideas.ferro': 'Ferrofluido',
 
   'tour.v27.favourites.name': 'Favoritos',
   'tour.v27.favourites.subtitle': 'Uma estrela em cada estilo e cena',

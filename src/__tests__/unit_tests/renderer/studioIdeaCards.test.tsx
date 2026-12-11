@@ -23,7 +23,7 @@ jest.mock('../../../renderer/utils/I18nContext', () => ({
   }),
 }));
 // The drawing is WebGL's, which this environment has none of.
-const painted: { form: string; playing: boolean }[] = [];
+const painted: { name: string; playing: boolean }[] = [];
 jest.mock(
   '../../../renderer/studio/ideas/IdeaPicture',
   () =>
@@ -34,7 +34,7 @@ jest.mock(
       card: IStudioIdeaCard;
       playing: boolean;
     }) {
-      painted.push({ form: card.form, playing });
+      painted.push({ name: card.name, playing });
       return null;
     },
 );
@@ -50,17 +50,15 @@ beforeEach(() => {
   painted.length = 0;
 });
 
-const ideas: IStudioIdeaCard[] = (
-  ['leds', 'tubes', 'scope', 'wave'] as const
-).map((form) => ({
-  name: `The ${form}`,
-  line: 'What they would see.',
-  form,
-  material: 'light',
-  colours: ['#0e3b43', '#f4d58d'],
-  ground: '#061417',
-  paint: 'across',
-}));
+const ideas: IStudioIdeaCard[] = ['leds', 'tubes', 'scope', 'wave'].map(
+  (word) => ({
+    name: `The ${word}`,
+    line: 'What they would see.',
+    sound: `The ${word} is the sound`,
+    colours: ['#0e3b43', '#f4d58d'],
+    source: 'vec4 sceneColour(vec2 uv) { return vec4(uv, 0.0, 1.0); }',
+  }),
+);
 const question = {
   question: 'What should it feel like?',
   answers: [{ label: 'Elegant', hint: 'slow' }, { label: 'Punchy' }],
@@ -134,6 +132,11 @@ describe('ideas in a reply', () => {
     expect(onSay).toHaveBeenCalledWith('studioChat.ideas.say.four');
   });
 
+  it('say what the sound is in each', () => {
+    show({ ideas });
+    expect(screen.getByText('The scope is the sound')).toBeInTheDocument();
+  });
+
   it('wait until the call that showed them has ended well', () => {
     show({ ideas, state: 'failed' });
     expect(screen.queryByText('The leds')).toBeNull();
@@ -143,15 +146,15 @@ describe('ideas in a reply', () => {
     show({ ideas });
     expect(painted.some(({ playing }) => playing)).toBe(false);
     const tiles = screen.getAllByRole('listitem');
-    const at = (form: string) =>
-      tiles.find((tile) => tile.textContent?.includes(`The ${form}`));
+    const at = (word: string) =>
+      tiles.find((tile) => tile.textContent?.includes(`The ${word}`));
     fireEvent.pointerEnter(at('tubes') as Element);
     fireEvent.pointerEnter(at('wave') as Element);
     painted.length = 0;
     fireEvent.pointerLeave(at('tubes') as Element);
-    const last = new Map(painted.map(({ form, playing }) => [form, playing]));
+    const last = new Map(painted.map(({ name, playing }) => [name, playing]));
     expect([...last].filter(([, playing]) => playing)).toHaveLength(
-      last.get('wave') === undefined ? 0 : 1,
+      last.get('The wave') === undefined ? 0 : 1,
     );
   });
 });

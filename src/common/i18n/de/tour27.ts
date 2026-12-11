@@ -179,7 +179,7 @@ const tour27 = {
   'tour.v27.ideas.kicker': 'STUDIO · IDEEN',
   'tour.v27.ideas.title': 'Sehen Sie eine Idee in Bewegung, bevor Sie wählen',
   'tour.v27.ideas.lead':
-    'Der Studio-Chat zeichnet Ihnen vier Analyzer, jeden in eigenem Material und eigenen Farben, keiner wie die Szenen, die Sie schon haben.',
+    'Der Studio-Chat schreibt vier neue Ideen: das Spektrum Ihrer Musik, jedes Mal aus etwas anderem, in Bewegung mit ihr und nie eine, die Sie schon gesehen haben.',
   'tour.v27.ideas.point1':
     'Drücken Sie im Studio-Chat das + im Feld: vier Ideen, ein Bild oder eine Fähigkeit wie LED-Anzeigen oder Glas.',
   'tour.v27.ideas.point2':
@@ -189,6 +189,10 @@ const tour27 = {
   'tour.v27.ideas.open': 'Szenen öffnen',
   'tour.v27.ideas.ask': 'Mach mir etwas für meine Musik.',
   'tour.v27.ideas.question': 'Wie soll es aussehen?',
+  'tour.v27.ideas.string': 'Gezupfte Saite',
+  'tour.v27.ideas.aurora': 'Polarlicht',
+  'tour.v27.ideas.organ': 'Lichtorgel',
+  'tour.v27.ideas.ferro': 'Ferrofluid',
 
   'tour.v27.favourites.name': 'Favoriten',
   'tour.v27.favourites.subtitle': 'Ein Stern an jedem Stil und jeder Szene',

@@ -14,70 +14,255 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { createIdeaTools } from '../../../main/studioChat/ideaTools';
+import type { TIdeaTrial } from '../../../common/studioIdeaTrial';
+import createIdeaTools from '../../../main/studioChat/ideaTools';
+import createIdeasShown, {
+  type IIdeasShown,
+  type IShownIdea,
+} from '../../../main/studioChat/ideasShown';
 import createScenesTool, { sheetOf } from '../../../main/studioChat/scenesTool';
 import { stepOf } from '../../../main/studioChat/chatStream';
 import { readEntry } from '../../../main/studioChat/chatTranscript';
 import type { ISheetCodec } from '../../../main/studioChat/sheetFiles';
 import type { IPixels } from '../../../main/studioChat/sheetRig';
 
-const tool = (name: string) => {
-  const found = createIdeaTools().find((each) => each.name === name);
+const flat = (width: number, height: number, value: number): IPixels => ({
+  data: new Uint8Array(width * height * 4).fill(value),
+  width,
+  height,
+});
+const decoded: string[] = [];
+const codec: ISheetCodec = {
+  decode: (bytes) => {
+    const said = Buffer.from(bytes).toString();
+    decoded.push(said);
+    return said === 'broken' ? undefined : flat(16, 9, 90);
+  },
+  encodePng: () => Buffer.alloc(0),
+  resize: (_, width, height) => flat(width, height, 200),
+  shown: (picture) => Buffer.from(`${picture.width}x${picture.height}`),
+};
+
+/** The ideas shown so far, kept in memory. */
+const memory = (start: IShownIdea[] = []): IIdeasShown => {
+  const kept = [...start];
+  return {
+    list: () => [...kept],
+    add: (ideas, at) =>
+      kept.push(
+        ...ideas.map(({ name, line, sound }) => ({ name, line, sound, at })),
+      ),
+  };
+};
+
+/** What the window answers for a picture: drawn, unless the test says otherwise. */
+let answerFor: (source: string) => TIdeaTrial;
+let tried: string[][];
+let shown: IIdeasShown;
+const DRAWN = (source: string): TIdeaTrial => ({
+  ok: true,
+  picture: new Uint8Array(Buffer.from(source)),
+  drawMs: 1,
+});
+beforeEach(() => {
+  answerFor = DRAWN;
+  tried = [];
+  shown = memory();
+});
+
+const tools = () =>
+  createIdeaTools({
+    tryInWindow: async (sources) => {
+      tried.push(sources);
+      return { ok: true, trials: sources.map((source) => answerFor(source)) };
+    },
+    codec,
+    shown,
+    now: () => 7,
+  });
+const tool = (name: string, made = tools()) => {
+  const found = made.find((each) => each.name === name);
   if (!found) {
     throw new Error(`No ${name}`);
   }
   return found;
 };
 
-const idea = (form: string, more: Record<string, unknown> = {}) => ({
-  name: `The ${form}`,
+const sourceOf = (name: string) =>
+  `// ${name}\nvec4 sceneColour(vec2 uv) { return vec4(uv, uLevel, 1.0); }\n`;
+const idea = (name: string, more: Record<string, unknown> = {}) => ({
+  name,
   line: 'What they would see.',
-  form,
-  material: form === 'tubes' ? 'glass' : 'light',
+  sound: 'What the sound is',
   colours: ['#0e3b43', '#f4d58d'],
-  ground: '#061417',
+  source: sourceOf(name),
   ...more,
 });
-const FOUR = ['leds', 'tubes', 'scope', 'wave'].map((form) => idea(form));
-const words = async (name: string, args: Record<string, unknown>) => {
-  const { content, isError } = await tool(name).call(args);
+const FOUR = ['Rain', 'Plate', 'Organ', 'Ferro'].map((name) => idea(name));
+const words = async (
+  name: string,
+  args: Record<string, unknown>,
+  made = tools(),
+) => {
+  const { content, isError } = await tool(name, made).call(args);
   return {
     isError: isError === true,
+    kinds: content.map(({ type }) => type),
     text: content.map((part) => (part.type === 'text' ? part.text : '')).join(),
   };
 };
 
 describe('show_ideas', () => {
-  it('shows four, and tells the reply to end there', async () => {
+  it('tries each picture in the window, shows them, and tells the reply to end there', async () => {
     const answer = await words('show_ideas', { ideas: FOUR });
     expect(answer.isError).toBe(false);
+    expect(tried).toEqual([FOUR.map(({ source }) => source)]);
+    expect(answer.kinds).toEqual(['image', 'text']);
     expect(answer.text).toMatch(/End your reply now/);
+    expect(answer.text).toMatch(/first version/);
+    // Remembered, words only, for every chat after this one.
+    expect(shown.list()).toEqual(
+      FOUR.map(({ name, line, sound }) => ({ name, line, sound, at: 7 })),
+    );
   });
 
   it.each([
     ['three', FOUR.slice(0, 3), /four ideas/],
     [
-      'the same thing twice',
-      [...FOUR.slice(0, 3), idea('leds', { name: 'Again' })],
-      /form of its own/,
+      'one with no picture',
+      [...FOUR.slice(0, 3), idea('Bare', { source: undefined })],
+      /its picture as source/,
     ],
     [
-      'four made of one thing',
-      FOUR.map((each) => ({ ...each, material: 'light' })),
-      /two materials/,
+      'one name twice',
+      [...FOUR.slice(0, 3), idea('rain!', { source: sourceOf('again') })],
+      /one name/,
     ],
     [
       'a rainbow',
       [
         ...FOUR.slice(0, 3),
-        idea('wave', { colours: ['#ff0000', '#00ff00', '#0000ff'] }),
+        idea('Prism', { colours: ['#ff0000', '#00ff00', '#0000ff'] }),
       ],
-      /"The wave" goes all the way round/,
+      /"Prism" goes all the way round/,
     ],
-  ])('sends back %s', async (_, ideas, why) => {
+    [
+      'a picture that breaks the scene rules',
+      [
+        ...FOUR.slice(0, 3),
+        idea('Loop', {
+          source:
+            '#define x 1\nvec4 sceneColour(vec2 uv) { return vec4(1.0); }',
+        }),
+      ],
+      /D "Loop":\n {2}line 1: /,
+    ],
+  ])('sends back %s, and tries nothing', async (_, ideas, why) => {
     const answer = await words('show_ideas', { ideas });
     expect(answer.isError).toBe(true);
     expect(answer.text).toMatch(why);
+    expect(tried).toEqual([]);
+    expect(shown.list()).toEqual([]);
+  });
+
+  it('never shows again an idea shown before, in any chat', async () => {
+    shown = memory([{ name: 'Rain', line: 'Old.', at: 1 }]);
+    const answer = await words('show_ideas', { ideas: FOUR });
+    expect(answer.isError).toBe(true);
+    expect(answer.text).toMatch(/"Rain" was shown to this member before/);
+    expect(tried).toEqual([]);
+  });
+
+  it.each([
+    [
+      'does not compile',
+      { ok: false, reason: 'compile', log: "ERROR: 0:2: 'x' : undeclared" },
+      /C "Organ" does not compile[^]*undeclared/,
+    ],
+    ['flashes', { ok: false, reason: 'flashes' }, /C "Organ" flashes/],
+    [
+      'is too heavy',
+      { ok: false, reason: 'too-heavy' },
+      /C "Organ" would take this computer far too long/,
+    ],
+  ] as const)(
+    'shows nothing while one %s, and names it',
+    async (_, failed, why) => {
+      answerFor = (source) =>
+        source === sourceOf('Organ') ? (failed as TIdeaTrial) : DRAWN(source);
+      const answer = await words('show_ideas', { ideas: FOUR });
+      expect(answer.isError).toBe(true);
+      expect(answer.text).toMatch(why);
+      expect(answer.text).not.toMatch(/"Rain"|"Plate"|"Ferro"/);
+      expect(shown.list()).toEqual([]);
+    },
+  );
+
+  it('tries again only what changed', async () => {
+    const made = tools();
+    answerFor = (source) =>
+      source === sourceOf('Organ')
+        ? { ok: false, reason: 'flashes' }
+        : DRAWN(source);
+    await words('show_ideas', { ideas: FOUR }, made);
+    answerFor = DRAWN;
+    const fixed = [
+      ...FOUR.slice(0, 2),
+      idea('Organ', { source: `${sourceOf('Organ')}// calmer\n` }),
+      FOUR[3],
+    ];
+    const answer = await words('show_ideas', { ideas: fixed }, made);
+    expect(answer.isError).toBe(false);
+    expect(tried[1]).toEqual([fixed[2].source]);
+  });
+
+  it('says so when no window can draw them', async () => {
+    const made = createIdeaTools({
+      tryInWindow: async () => 'no-window',
+      codec,
+      shown,
+    });
+    const answer = await words('show_ideas', { ideas: FOUR }, made);
+    expect(answer.isError).toBe(true);
+    expect(answer.text).toMatch(/open FluidEQ/);
+  });
+});
+
+describe('the ideas shown', () => {
+  let root: string;
+  beforeEach(() => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'ideas-'));
+  });
+  afterEach(() => {
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+
+  it('are kept across chats, the newest sixty, words only', () => {
+    const kept = createIdeasShown(root);
+    expect(kept.list()).toEqual([]);
+    Array.from({ length: 16 }, (_, at) =>
+      kept.add(
+        FOUR.map((each) => ({ ...each, name: `${each.name} ${at}` })),
+        at,
+      ),
+    );
+    const again = createIdeasShown(root).list();
+    expect(again).toHaveLength(60);
+    expect(again[0].name).toBe('Rain 1');
+    expect(again[59]).toEqual({
+      name: 'Ferro 15',
+      line: 'What they would see.',
+      sound: 'What the sound is',
+      at: 15,
+    });
+    expect(
+      fs.readFileSync(path.join(root, 'studio-ideas-shown.json'), 'utf8'),
+    ).not.toContain('sceneColour');
+  });
+
+  it('are none where the file cannot be read', () => {
+    fs.writeFileSync(path.join(root, 'studio-ideas-shown.json'), '{nope');
+    expect(createIdeasShown(root).list()).toEqual([]);
   });
 });
 
@@ -132,13 +317,13 @@ describe('in the chat', () => {
           }),
         ),
       );
-    const shown = {
+    const ideasStep = {
       id: 's',
       kind: 'ideas',
       state: 'done',
       ideas: stepOf('1', 'mcp__fluideq__show_ideas', { ideas: FOUR }).ideas,
     };
-    expect(saved(shown)).toMatchObject({ steps: [shown] });
+    expect(saved(ideasStep)).toMatchObject({ steps: [ideasStep] });
     const question = {
       id: 'q',
       kind: 'question',
@@ -148,7 +333,13 @@ describe('in the chat', () => {
     expect(saved(question)).toMatchObject({ steps: [question] });
     expect(
       JSON.stringify(
-        saved({ ...shown, ideas: [idea('dragon'), idea('kraken')] }),
+        saved({
+          ...ideasStep,
+          ideas: [
+            idea('dragon', { colours: [] }),
+            idea('kraken', { colours: [] }),
+          ],
+        }),
       ),
     ).not.toContain('dragon');
   });
@@ -163,22 +354,6 @@ describe('see_my_scenes', () => {
     fs.rmSync(root, { recursive: true, force: true });
   });
 
-  const flat = (width: number, height: number, value: number): IPixels => ({
-    data: new Uint8Array(width * height * 4).fill(value),
-    width,
-    height,
-  });
-  const decoded: string[] = [];
-  const codec: ISheetCodec = {
-    decode: (bytes) => {
-      const said = Buffer.from(bytes).toString();
-      decoded.push(said);
-      return said === 'broken' ? undefined : flat(16, 9, 90);
-    },
-    encodePng: () => Buffer.alloc(0),
-    resize: (_, width, height) => flat(width, height, 200),
-    shown: (picture) => Buffer.from(`${picture.width}x${picture.height}`),
-  };
   /** A project's folder, worked on `at` seconds into 2026. */
   const project = (name: string, at: number, preview?: string) => {
     const folder = path.join(root, name);
@@ -193,7 +368,12 @@ describe('see_my_scenes', () => {
   };
   const see = async (folder: string, folders: string[]) => {
     decoded.length = 0;
-    return createScenesTool({ folder, folders: () => folders, codec }).call({});
+    return createScenesTool({
+      folder,
+      folders: () => folders,
+      codec,
+      shown,
+    }).call({});
   };
 
   it('are the others, latest worked on first, without the one being made', async () => {
@@ -228,6 +408,28 @@ describe('see_my_scenes', () => {
     ]);
   });
 
+  it('come with every idea shown to the member before', async () => {
+    shown = memory([
+      {
+        name: 'Rain',
+        line: 'Rings on a pond.',
+        sound: 'The beat is rain',
+        at: 1,
+      },
+    ]);
+    const mine = project('mine', 9);
+    const { content } = await see(mine, [mine]);
+    expect(content).toEqual([
+      { type: 'text', text: expect.stringMatching(/no other scene/) },
+      {
+        type: 'text',
+        text: expect.stringContaining(
+          '- "Rain" (The beat is rain): Rings on a pond.',
+        ),
+      },
+    ]);
+  });
+
   it('are laid out in rows of three, each whole in its place', () => {
     const sheet = sheetOf(
       [flat(16, 9, 1), flat(9, 16, 1), flat(16, 9, 1), flat(16, 9, 1)],
@@ -243,5 +445,15 @@ describe('see_my_scenes', () => {
     expect(at(0, 184)).toBe(200);
     // Opaque all over, the empty places with it.
     expect(sheet.data[sheet.data.length - 1]).toBe(255);
+  });
+
+  it('are two by two for four ideas', () => {
+    const sheet = sheetOf(
+      [flat(16, 9, 1), flat(16, 9, 1), flat(16, 9, 1), flat(16, 9, 1)],
+      codec,
+      2,
+    );
+    expect(sheet.width).toBe(2 * 320 + 4);
+    expect(sheet.height).toBe(2 * 180 + 4);
   });
 });

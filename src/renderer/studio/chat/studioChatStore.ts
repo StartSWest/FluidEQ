@@ -25,6 +25,7 @@ import { SOUND_CHAT_KEY } from '../../../common/soundChat/soundChat';
 import { chatPicksOf, noteChatPicks, setChatModel } from './chatPicks';
 import packArtwork from './chatPack';
 import videoFrames from './chatVideo';
+import tryIdeas from '../ideas/ideaTrial';
 
 const ZOOM_KEY = 'fluideq.studio.chatZoom';
 
@@ -307,6 +308,17 @@ const listen = () => {
           reason: 'failed',
         }))
         .then((answer) => api.studioChatPacked?.(ask.id, answer))
+        .catch(() => undefined);
+    }),
+    // Claude's show_ideas: each idea's picture built, drawn and measured
+    // as a scene is, before the member sees any of them.
+    api?.onStudioChatIdeas?.((ask) => {
+      tryIdeas(ask)
+        .catch((error: unknown): { ok: false; reason: 'failed' } => {
+          console.error('Trying the chat ideas failed:', error);
+          return { ok: false, reason: 'failed' };
+        })
+        .then((answer) => api.studioChatIdeasTried?.(ask.id, answer))
         .catch(() => undefined);
     }),
     // Claude's video_frames: only a page decodes video, so the page draws

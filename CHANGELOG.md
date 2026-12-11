@@ -296,12 +296,15 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   begin with (a glowing line, a mirrored wave, peak bars, an LED meter, a
   scope trace, a soft spectrum) and one scenery idea, a neon skyline; on an
   open scene, it suggests changes to try.
-- **Four ideas you can see.** Ask the Studio's chat for ideas and it shows
-  four analyzers drawn in the chat, each a different thing in its own
-  material and colours - LED racks, glass tubes, meters, a scope. Point at
-  one and it moves with your music. Make it, ask for more like it, mix two,
-  or turn them down for four others. It looks at the scenes you already
-  have first, so a new one looks like none of them.
+- **Four ideas you can see, new every time.** Ask the Studio's chat for
+  ideas and it writes four small scenes for you, each the spectrum or the
+  wave of your music made of something else - a plucked string, an aurora,
+  lamp light behind reeded glass, ferrofluid pulled into spikes - drawn by
+  FluidEQ in the chat and checked like any scene before you see them.
+  Point at one and it moves with your music. Make it and it becomes the
+  scene's first version; ask for more like it, mix two, or turn them down
+  for four others. It never shows you an idea it showed you before, in this
+  chat or any other, nor one like the scenes you already have.
 - **It asks which way to go.** Ask for something open and the chat asks one
   question with its answers to press; say what you want and it builds.
 - **A + in the chat's box.** A picture of the stage, a picture from your
