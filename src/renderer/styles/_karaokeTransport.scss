@@ -128,29 +128,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     @include button-plain-accent;
   }
 
-  // Play: the one solid key, as the Library player's.
+  // Play: the one solid key, as the Library player's and the Compact
+  // player's (`play-disc`).
   .button.karaoke-transport__play {
     width: 44px;
     min-width: 44px;
     height: 44px;
     min-height: 44px;
     margin: -4px 1px;
-    color: $on-accent;
-    border-color: transparent;
-    border-radius: 50%;
-    // The filled button's face, flat outside Rainbow mode (`--control-fill`).
-    background: $secondary-default var(--control-fill) border-box;
-
-    &:hover:not([aria-disabled='true'], :disabled) {
-      color: $on-accent;
-      background: $secondary-default var(--control-fill) border-box;
-      filter: brightness(1.1);
-    }
-
-    &:active:not([aria-disabled='true'], :disabled) {
-      color: $on-accent;
-      background: $secondary-default var(--control-fill) border-box;
-    }
+    @include play-disc;
 
     // A disc filled with the accent shows its focus 2px clear.
     &:focus-visible {

@@ -72,6 +72,50 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   box-shadow: none;
 }
 
+// PLAY, AND WHAT IS MADE AS PLAY IS: one flat disc of the accent with its
+// glyph in the accent's label, no edge, no shine and no shadow; under the
+// pointer the face steps away from the glyph - lighter on a dark window,
+// deeper on a white one - and a press presses it in (Ivan, 2026-12-11: the
+// bottom bar's play keys for the Library, the Karaoke and the system's sound
+// "same look and style as the amp one that has that nice press animation and
+// is flat like it"). The Compact player's is the original
+// (`.player-dock__play`, `_miniPlayerDock.scss`). One colour to another, never
+// a gradient: a gradient cannot fade into a colour, and the amp's disc
+// vanished and came back under the pointer while it had one.
+@mixin play-disc {
+  border: 0;
+  border-radius: 50%;
+  background-color: $secondary-default;
+  background-image: none;
+  box-shadow: none;
+  color: $on-accent;
+  cursor: pointer;
+  transition:
+    transform 140ms ease,
+    background-color 160ms ease;
+
+  &:hover:not(:disabled, [aria-disabled='true']) {
+    background-color: color-mix(in oklab, $secondary-default, #{$white} 22%);
+    color: $on-accent;
+  }
+
+  :root[data-window-ink='dark'] &:hover:not(:disabled, [aria-disabled='true']) {
+    background-color: color-mix(
+      in oklab,
+      $secondary-default 86%,
+      $on-accent-far
+    );
+  }
+
+  &:active:not(:disabled, [aria-disabled='true']) {
+    transform: scale(0.96);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
 // Unavailable is the same control at half light, with no colours of its own
 // (2026-11-17): it was a dim ink and the grey hairline, a second palette
 // beside the set, and before that the plot's opaque face, which made the two

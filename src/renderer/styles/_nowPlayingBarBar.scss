@@ -667,36 +667,16 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   @include button-plain-accent;
 }
 
-// The accent disc, cut out of the bar by the crisp edge the EQ sliders' caps
-// wear (`--range-edge`, `RangeInput.scss`: the panel's own hue, lighter than
-// the panel on a dark theme and darker on a light one), with one lit pixel
-// along its top and nothing under it. It stood on 20px of black shadow and a
-// 22px cyan glow (Ivan, 2026-09-27: "I love the knob, I want you to do the
-// same border thing, no dropshadow in the play button").
+// The accent disc, flat, as the Compact player's (`play-disc`, Ivan,
+// 2026-12-11). It had the crisp edge the EQ sliders' caps wear (2026-09-27)
+// and turned to the accent's light under the pointer.
 .now-playing-bar__play {
   width: 44px;
   min-width: 44px;
   height: 44px;
   min-height: 44px;
   margin: -4px 1px;
-  color: $on-accent;
-  border: 1px solid
-    oklch(
-      from var(--surface-panel) calc(l + clamp(-0.16, (0.4 - l) * 1000, 0.08))
-        calc(c * 1.1) h
-    );
-  border-radius: 50%;
-  background: $secondary-default;
-  // Flat (2026-11-17): the lit pixel along its top read as shine.
-  box-shadow: none;
-  cursor: pointer;
-
-  // The accent's light, a deep ink on the white window whatever the accent:
-  // the floor's colour reads on it on both windows.
-  &:hover:not(:disabled) {
-    color: $surface-base;
-    background: $secondary-light;
-  }
+  @include play-disc;
 
   // A disc filled with the accent shows its focus 2px clear.
   &:focus-visible {
@@ -744,33 +724,18 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   gap: 8px;
 }
 
-// Surprise me among the toggles: a disc of the accent, flat, made exactly as
-// the play button is - the accent filled, the crisp edge the sliders' caps
-// wear, no shine and no shadow - its glyph in the filled accent's label
-// colour (Ivan, 2026-11-19: "give it a background ... like a ball", then "it's
-// having a glow, you are not keeping the theme, we are doing flat style, look
-// how the other button is done"). Three classes: the toggles' plain-accent
-// ink (`button-plain-accent`, two) would otherwise win and draw a light
-// glyph on a light disc.
+// Surprise me among the toggles: a disc of the accent made exactly as the
+// play button is (`play-disc`), its glyph in the filled accent's label colour
+// (Ivan, 2026-11-19: "give it a background ... like a ball", then "we are
+// doing flat style, look how the other button is done"). Three classes: the
+// toggles' plain-accent ink (`button-plain-accent`, two) would otherwise win
+// and draw a light glyph on a light disc.
 .now-playing-bar__surprise.now-playing-bar__toggle.library-surprise {
-  color: $on-accent;
-  border: 1px solid
-    oklch(
-      from var(--surface-panel) calc(l + clamp(-0.16, (0.4 - l) * 1000, 0.08))
-        calc(c * 1.1) h
-    );
-  background: $secondary-default;
-  box-shadow: none;
+  @include play-disc;
 
   .library-surprise__icon {
     width: 15px;
     height: 15px;
-  }
-
-  // The accent's light, as the play button answers the pointer.
-  &:hover:not(:disabled) {
-    color: $surface-base;
-    background: $secondary-light;
   }
 }
 
